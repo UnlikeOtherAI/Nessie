@@ -94,8 +94,8 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   }
   const newTitle = creation.draft.title ?? ''
   const [liveEval, setLiveEval] = useState<LiveVerificationEval | null | undefined>(undefined)
-  const add = (title: string) => act(`add:${title}`, async () => {
-    await edit({ action: 'add', title, liveVerification: liveEval ?? undefined })
+  const add = (title: string, liveVerification?: LiveVerificationEval) => act(`add:${title}`, async () => {
+    await edit({ action: 'add', title, liveVerification })
     setLiveEval(undefined)
     creation.setDraft((draft) => draft.title?.trim() === title ? {} : draft)
   })
@@ -196,13 +196,13 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
             onKeyDown={(event) => {
               if (event.key !== 'Enter') return
               event.preventDefault()
-              if (canAdd) add(newTitle.trim())
+              if (canAdd) add(newTitle.trim(), liveEval ?? undefined)
             }}
             placeholder={t('evals.newEvalPlaceholder')}
             value={newTitle}
           />
           <button className="admin-button admin-button-secondary admin-button-compact shrink-0"
-            data-task-eval-add disabled={!canAdd} onClick={() => add(newTitle.trim())} type="button">
+            data-task-eval-add disabled={!canAdd} onClick={() => add(newTitle.trim(), liveEval ?? undefined)} type="button">
             {t('evals.add')}
           </button>
         </div>

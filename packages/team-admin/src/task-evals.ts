@@ -133,3 +133,7 @@ export const writeTaskEvals = async (
   }
   return transaction ? write(transaction) : prisma.$transaction(write)
 }
+
+export { checkTicketLiveVerification } from './ticket-live-verification.js'
+export { liveVerificationSandboxWhere, readTicketVerification } from './ticket-live-verification-state.js'
+export { runSandboxTicketChallenge } from './live-verification-sandbox.js'

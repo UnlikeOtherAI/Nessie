@@ -19,10 +19,11 @@ const TicketParams = z.object({ taskId: z.string().uuid() })
 const TargetChange = z.object({ target: LiveVerificationTargetSchema.nullable() }).strict()
 const Observations = z.object({ expectedDeployedSha: DeliveryShaSchema.optional(), observations: LiveVerificationFlowSchema.omit({ title: true }).array().max(100).optional() }).strict()
 
-export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps: RouteDeps) {
+export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps: RouteDeps,
+  validateTarget = assertSafeUrl) {
   const { prisma } = deps
   app.post('/api/v1/tasks/live-verification/sandbox-ticket', { config: { public: true } }, async (request, reply) => {
-    const key = request.headers['x-nessie-live-challenge']
+    const key = request.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/u)?.[1]
     const accepted = typeof key === 'string' && await runSandboxTicketChallenge(prisma, key, resolveRuntimeSourceRevision())
     return reply.code(accepted ? 204 : 404).send()
   })
@@ -56,7 +57,7 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     const sandbox = target?.sandbox
     if (sandbox && !await deps.requireProjectModifier(actor, sandbox.projectId, reply)) return reply
     try {
-      if (target) await assertSafeUrl(target.url)
+      if (target) await validateTarget(target.url)
     } catch {
       return sendApiError(reply, 400, 'LIVE_TARGET_INVALID', 'Enter a reachable public HTTPS address.', 'url')
     }

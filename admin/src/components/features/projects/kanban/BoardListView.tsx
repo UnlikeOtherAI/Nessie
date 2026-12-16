@@ -1,4 +1,4 @@
-import { LiveVerificationPill } from '../../ticket-work/LiveVerificationPanel'
+import { LiveVerificationPill } from '../../ticket-work/LiveVerificationPill'
 import './board-list.css'
 import type { InactiveAssignmentRule } from '@nessie/schemas'
 import { InactiveAssignmentRules } from '../../ticket-work/InactiveAssignmentRules'

@@ -1,50 +1,18 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { pinnedFetch } from '@nessie/runtime'
 import {
-  DeliveryShaSchema, LiveVerificationEvalSchema, LiveVerificationProofSchema, LiveVerificationTargetSchema,
+  DeliveryShaSchema, LiveVerificationEvalSchema,
   type LiveVerificationFlow, type LiveVerificationProof,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { executeSandboxTicketEval } from './live-verification-sandbox.js'
-import { projectInTeamWhere, projectOwningTeamId } from './project-structure.js'
+import { projectOwningTeamId } from './project-structure.js'
+import { liveVerificationSandboxWhere, readTicketVerification } from './ticket-live-verification-state.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 
 const MergeReceiptSchema = z.object({ merge: z.object({ mergeCommit: DeliveryShaSchema }) })
 const revisionHeader = 'x-nessie-source-revision'
-
-export const liveVerificationSandboxWhere = (teamId: string, projectId: string, boardId: string) => ({
-  id: boardId, projectId, archivedAt: null, managedSourceId: null,
-  project: { id: projectId, deletedAt: null, archivedAt: null, AND: [projectInTeamWhere(teamId)] },
-}) satisfies Prisma.BoardWhereInput
-
-export const readTicketVerification = async (db: Prisma.TransactionClient, taskId: string) => {
-  const ticket = await db.task.findUnique({
-    where: { id: taskId }, select: {
-      id: true, projectId: true, organizationId: true, status: true, archivedAt: true,
-      liveVerificationRequired: true, liveVerificationRevision: true, liveVerification: true,
-      project: { select: { liveVerificationRequired: true, liveVerificationTarget: true,
-        liveVerificationTargetRevision: true } },
-    },
-  })
-  if (!ticket?.projectId || !ticket.project) return null
-  const { project } = ticket
-  const required = ticket.liveVerificationRequired || project.liveVerificationRequired
-  if (!required) return null
-  const target = LiveVerificationTargetSchema.safeParse(project.liveVerificationTarget).data
-  const proof = LiveVerificationProofSchema.safeParse(ticket.liveVerification).data
-  const current = proof?.projectId === ticket.projectId && proof.evalRevision === ticket.liveVerificationRevision
-    && proof.targetRevision === project.liveVerificationTargetRevision
-  return {
-    ...ticket, projectId: ticket.projectId, target, targetRevision: project.liveVerificationTargetRevision,
-    proof: current ? proof : undefined,
-  }
-}
-
-export const isLiveCompletionDenied = async (db: Prisma.TransactionClient, taskId: string) => {
-  const ticket = await readTicketVerification(db, taskId)
-  return !!ticket && ticket.status !== 'done' && (!ticket.target || ticket.proof?.state !== 'verified')
-}
 
 /** Use the same durable ticket reminder as a recorded merge. The caller holds the ticket lock. */
 export async function wakeTicketVerification(tx: Prisma.TransactionClient,

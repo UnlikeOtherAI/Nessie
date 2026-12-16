@@ -41,7 +41,7 @@ import {
   type ParentReadable,
   type TaskHierarchyError,
 } from './task-hierarchy.js'
-import { isLiveCompletionDenied } from './ticket-live-verification.js'
+import { isLiveCompletionDenied } from './ticket-live-verification-state.js'
 import { isProjectTaskTransitionValid, requiresTicketDelivery } from './project-task-status.js'
 import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-source-writeback.js'
 import { dropStalePlacements } from './project-task-move.js'

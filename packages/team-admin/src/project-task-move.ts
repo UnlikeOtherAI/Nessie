@@ -18,7 +18,7 @@ import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-so
 import { boardTaskPoolWhere, lockTaskHomeBoard, resolveBoardPlacement, resolveTaskHomeBoard, writeBoardColumnOrder } from './board-placement.js'
 import { withLockedBoardTaskPool, type BoardOrderChanged } from './board-order-transaction.js'
 import { mapProjectTask, projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
-import { isLiveCompletionDenied } from './ticket-live-verification.js'
+import { isLiveCompletionDenied } from './ticket-live-verification-state.js'
 import { isProjectTaskTransitionValid, requiresTicketDelivery } from './project-task-status.js'
 import { rehomeTaskLabels } from './task-labels.js'
 import { rehomeTaskType } from './task-type-rehome.js'

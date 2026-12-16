@@ -65,7 +65,7 @@ const personalAssistantTriggerTeamId = async (
 export const OPEN_EVENT_STAYS_OPEN =
   'this trigger listens to open events; create another trigger for a catalogue event'
 
-export { getAgentTrigger, listAgentTriggers, listDoneAgentTriggers } from './trigger-queries.js'
+export { getAgentTrigger, getAgentTriggerForHolder, listAgentTriggers, listDoneAgentTriggers } from './trigger-queries.js'
 export { issueWebhookSecret, type WebhookSecretIssue } from './trigger-webhook-secret.js'
 
 /**

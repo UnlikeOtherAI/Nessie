@@ -3,7 +3,7 @@ import {
   CreateAgentTriggerBodySchema as BaseCreateBodySchema,
   TRIGGER_CREATE_VISIBILITY_DESCRIPTION,
 } from '@nessie/schemas'
-import { listAgentTriggers } from '@nessie/team-admin'
+import { getAgentTriggerForHolder, listAgentTriggers } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { UpdateAgentTriggerBodySchema } from '../../contracts/triggers.js'
@@ -39,8 +39,7 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
       const id = agentId.parse(input.agentId)
       const requested = triggerId.parse(input.triggerId)
       const holder = await admitAgentTriggerRead(runtime.triggers, actor, id)
-      const records = await listAgentTriggers(context.prisma, id, holder, AgentTriggerListQuerySchema.parse({}))
-      const trigger = records.find(record => record.id === requested)
+      const trigger = await getAgentTriggerForHolder(context.prisma, id, requested, holder)
       return trigger ? { trigger: triggerResult(trigger) } : { code: 'NOT_FOUND', error: 'Trigger not found' }
     }),
   },

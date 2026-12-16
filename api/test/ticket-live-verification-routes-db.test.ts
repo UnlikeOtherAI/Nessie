@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import Fastify from 'fastify'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { registerTicketLiveVerificationRoutes } from '../src/routes/ticket-live-verification.js'
+import type { RouteDeps } from '../src/routes/types.js'
+import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate another team', async () => {
+  const db = new PrismaClient()
+  const app = Fastify()
+  const org = await db.organization.create({ data: { name: 'Live verification settings' } })
+  const user = await db.user.create({ data: { displayName: 'Tester' } })
+  const challengeKeys: string[] = []
+  const beforeRevision = process.env.NESSIE_SOURCE_REVISION
+  const revision = '1'.repeat(40)
+  process.env.NESSIE_SOURCE_REVISION = revision
+  try {
+    await db.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
+    const home = async (name: string) => {
+      const project = await db.project.create({ data: { organizationId: org.id, name } })
+      const team = await db.team.create({ data: { projectId: project.id, name } })
+      await db.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+      await db.teamMember.create({ data: { teamId: team.id, userId: user.id, role: 'admin' } })
+      const board = await db.board.create({ data: {
+        projectId: project.id, organizationId: org.id, name: 'Scratch', position: 0,
+      } })
+      return { project, team, board }
+    }
+    const mine = await home('Delivery')
+    const other = await home('Other team')
+    const authority = createLocalHumanAuthorityFixture(db)
+    const requireActorContext = authority.install(app, () => AuthorizedActionContextSchema.parse({
+      actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
+      tenant: { organizationId: org.id, teamId: mine.team.id },
+      actionContext: { requestId: randomUUID() },
+    }))
+    // Deliberately admit the org owner at the project modifier door. The
+    // selected team must still be enforced by the target and redemption queries.
+    registerTicketLiveVerificationRoutes(app, {
+      prisma: db, requireActorContext, requireUserActor: () => true,
+      requireProjectModifier: async () => true,
+      taskVisibilityFor: async () => ({ teamId: mine.team.id, actorUserId: user.id, accessibleProjectIds: [mine.project.id] }),
+      personDisplays: authority.personDisplays,
+    } as unknown as RouteDeps, async url => new URL(url))
+
+    const url = `/api/v1/tasks/projects/${mine.project.id}/live-verification`
+    const target = { url: 'https://live.example.test', sandbox: { projectId: mine.project.id, boardId: mine.board.id } }
+    const put = (target: unknown) => app.inject({ method: 'PUT', url, payload: { target } })
+    assert.equal((await put(target)).statusCode, 200)
+    assert.equal((await put({ ...target, url: 'https://username:password@live.example.test' })).statusCode, 400)
+    const wrong = { ...target, sandbox: { projectId: other.project.id, boardId: other.board.id } }
+    assert.equal((await put(wrong)).statusCode, 400)
+    assert.deepEqual((await app.inject({ method: 'GET', url })).json().data, { required: true, target })
+
+    const ticket = await db.task.create({ data: { organizationId: org.id, projectId: mine.project.id,
+      title: 'Acceptance', status: 'review' } })
+    const evalRow = await db.taskEval.create({ data: { taskId: ticket.id, organizationId: org.id,
+      title: 'Scratch ticket', sequence: 0, liveVerification: { method: 'sandbox_ticket' } } })
+    const current = await db.task.findUniqueOrThrow({ where: { id: ticket.id } })
+    const project = await db.project.findUniqueOrThrow({ where: { id: mine.project.id } })
+    const reserve = async (teamId: string) => {
+      const key = randomBytes(32).toString('base64url')
+      const scratchId = randomUUID()
+      const keyHash = createHash('sha256').update(key).digest('hex')
+      challengeKeys.push(keyHash)
+      await db.liveVerificationChallenge.create({ data: {
+        keyHash, taskId: ticket.id, evalId: evalRow.id,
+        projectId: project.id, teamId, scratchId, expiresAt: new Date(Date.now() + 60_000), deployedSha: revision,
+        targetRevision: project.liveVerificationTargetRevision, evalRevision: current.liveVerificationRevision,
+      } })
+      return { key, scratchId }
+    }
+    const fire = (key: string) => app.inject({
+      method: 'POST', url: '/api/v1/tasks/live-verification/sandbox-ticket', headers: { authorization: `Bearer ${key}` },
+    })
+    const foreign = await reserve(other.team.id)
+    assert.equal((await fire(foreign.key)).statusCode, 404)
+    assert.equal(await db.task.count({ where: { id: foreign.scratchId } }), 0)
+    const authorized = await reserve(mine.team.id)
+    const results = await Promise.all([fire(authorized.key), fire(authorized.key)])
+    assert.deepEqual(results.map(response => response.statusCode), [204, 204])
+    const scratch = await db.task.findUniqueOrThrow({ where: { id: authorized.scratchId } })
+    assert.equal(scratch.boardId, mine.board.id)
+    assert.ok(scratch.archivedAt)
+
+    assert.equal((await put(null)).statusCode, 200)
+    assert.deepEqual((await app.inject({ method: 'GET', url })).json().data, { required: true, target: null })
+    assert.equal((await app.inject({ method: 'GET', url: `/api/v1/tasks/${ticket.id}/live-verification` })).json().data.state, 'target_required')
+    await assert.rejects(
+      db.task.update({ where: { id: ticket.id }, data: { status: 'done' } }),
+      /LIVE_VERIFICATION_REQUIRED/,
+    )
+  } finally {
+    if (beforeRevision === undefined) delete process.env.NESSIE_SOURCE_REVISION
+    else process.env.NESSIE_SOURCE_REVISION = beforeRevision
+    await app.close()
+    await db.liveVerificationChallenge.deleteMany({ where: { keyHash: { in: challengeKeys } } })
+    await db.organization.delete({ where: { id: org.id } })
+    await db.user.delete({ where: { id: user.id } })
+    await db.$disconnect()
+  }
+})

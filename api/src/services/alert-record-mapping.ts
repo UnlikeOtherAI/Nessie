@@ -250,4 +250,3 @@ export const mapAlertRecord = (
   createdAt: alert.createdAt.toISOString(),
   isAnnouncement: alert.isAnnouncement,
 })
-

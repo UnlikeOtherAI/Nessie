@@ -5,22 +5,9 @@ import { useAdmittedQuery, useApiMutation } from '../../../facades/shared/api-ho
 import { projectSettingsPath } from '../../../navigation/project-sections'
 import { Pill } from '../../primitives/Pill'
 import { Card } from '../../shared/Card'
+import { LiveVerificationPill } from './LiveVerificationPill'
 import { LiveObservedFlows, type ObservedFlow } from './LiveObservedFlows'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
-
-const tones = {
-  target_required: 'warning',
-  awaiting_deployment: 'info',
-  awaiting_verification: 'info',
-  failed: 'danger',
-  blocked: 'warning',
-  verified: 'success',
-} as const
-
-export function LiveVerificationPill({ state }: { state?: LiveVerificationState }) {
-  const { t } = useTranslation('projects')
-  return state ? <Pill tone={tones[state]} uppercase={false}>{t(`verification.states.${state}`)}</Pill> : null
-}
 
 type Verification = {
   projectId: string
@@ -63,7 +50,7 @@ export function LiveVerificationPanel({ taskId, canCheck = false }: { taskId: st
     {proof?.flows.length ? <ul className="grid gap-2">
       {proof.flows.map(flow => <li key={flow.evalId} className="min-w-0 break-words text-sm">
         <div className="flex flex-wrap items-center gap-2"><strong>{flow.title}</strong>
-          <Pill uppercase={false} tone={flow.outcome === 'passed' ? 'success' : tones[flow.outcome]}>
+          <Pill uppercase={false} tone={flow.outcome === 'passed' ? 'success' : flow.outcome === 'failed' ? 'danger' : 'warning'}>
             {t(`verification.outcomes.${flow.outcome}`)}
           </Pill>
         </div>

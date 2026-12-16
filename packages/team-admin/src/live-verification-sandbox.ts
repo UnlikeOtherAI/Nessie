@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { pinnedFetch } from '@nessie/runtime'
 import { LiveVerificationEvalSchema, type LiveVerificationTarget } from '@nessie/schemas'
 
-import { liveVerificationSandboxWhere, readTicketVerification } from './ticket-live-verification.js'
+import { liveVerificationSandboxWhere, readTicketVerification } from './ticket-live-verification-state.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 
 const challengeHash = (key: string) => createHash('sha256').update(key).digest('hex')
@@ -33,7 +33,7 @@ export async function executeSandboxTicketEval(prisma: PrismaClient, input: {
 
   try {
     const response = await pinnedFetch(new URL(target.url + '/api/v1/tasks/live-verification/sandbox-ticket'), {
-      method: 'POST', headers: { 'x-nessie-live-challenge': key }, signal: AbortSignal.timeout(8_000),
+      method: 'POST', headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8_000),
     })
     await response.body?.cancel()
     const completed = await prisma.liveVerificationChallenge.findUnique({
@@ -67,6 +67,8 @@ export async function runSandboxTicketChallenge(prisma: PrismaClient, key: strin
     const declaration = await tx.taskEval.findFirst({ where: { id: challenge.evalId, taskId: challenge.taskId },
       select: { liveVerification: true } })
     if (LiveVerificationEvalSchema.safeParse(declaration?.liveVerification).data?.method !== 'sandbox_ticket') return false
+    await tx.$queryRaw`SELECT id FROM projects WHERE id = ${sandbox.projectId}::uuid FOR SHARE`
+    await tx.$queryRaw`SELECT id FROM boards WHERE id = ${sandbox.boardId}::uuid FOR SHARE`
     const board = await tx.board.findFirst({
       where: liveVerificationSandboxWhere(challenge.teamId, sandbox.projectId, sandbox.boardId),
       select: { id: true, projectId: true, organizationId: true },
