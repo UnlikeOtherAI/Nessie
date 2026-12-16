@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import { StandingPolicyBindRefusalReasonSchema, TicketChangedTriggerConfigSchema } from '@nessie/schemas'
@@ -197,4 +198,11 @@ test('the trigger list names the required start condition for guarded rules', ()
   assert.equal(getTicketTriggerSummary({ ...base, admission: 'manual' }), 'Only when I confirm Run now')
   assert.equal(getTicketTriggerSummary({ ...base, admission: 'assignment_and_column', combinedColumnIds: [DOING] }),
     'Assignment and column entry')
+})
+
+test('German ticket setup uses the same formal address for conflicts, guidance and retry', () => {
+  const { ticket } = JSON.parse(readFileSync(new URL('../src/i18n/locales/de/triggers.json', import.meta.url), 'utf8'))
+  for (const key of ['assignmentConflict', 'manualConflict', 'nativeOnly', 'noEpicTypes', 'bothHint', 'reviewAgain']) {
+    assert.match(ticket[key], /\bSie\b/, key)
+  }
 })

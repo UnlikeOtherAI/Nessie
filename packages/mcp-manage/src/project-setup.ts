@@ -48,10 +48,12 @@ async function workspace(ctx: Context, input: Selection, repository?: { owner: s
   // Only a specific project, via the existing read-only client. Never enumerate
   // projects or read, link or launch threads here.
   let reachable = false
+  let confirmed = false
   try {
     const client = await connect(db, resolver, organizationId, env.instanceId, AbortSignal.timeout(15_000))
     const project = await client.projectRead(input.t3ProjectId, repository)
     reachable = project.id === input.t3ProjectId
+    confirmed = reachable && project.repositoryMatches
   } catch {
     // The project cannot be confirmed. Never put a provider error in a project reply.
   }
@@ -59,7 +61,7 @@ async function workspace(ctx: Context, input: Selection, repository?: { owner: s
     id: env.id, instanceId: env.instanceId, teamId, organizationId, machineId: env.machineId,
   } })) return { granted: false, reachable: false, confirmed: false }
   return { granted: true, machineId: env.machineId, environmentId: env.id,
-    reachable, confirmed: reachable && Boolean(repository) }
+    reachable, confirmed }
 }
 
 /** Returns only project facts and action links. The worker establishes the
@@ -114,6 +116,8 @@ export async function readProjectSetup(ctx: Context, input: Selection, mode: 'pr
   const target = dev ? await workspace(ctx, selection, repository)
     : { granted: false, reachable: false, confirmed: false }
   if (!target || (saved?.t3ProjectId && !target.reachable)) return null
+  const mismatch = Boolean(selection.t3ProjectId && repository && target.reachable && !target.confirmed)
+  if (saved && mismatch) return null
   const computer = dev ? await projectSetupComputers(db, actor, agentId, encryption,
     target.machineId ?? undefined, selection.computerId) : { assigned: false, assignedIds: [], testRoute: false }
   const paired = Boolean(target.machineId && computer.assignedIds.includes(target.machineId))
@@ -133,12 +137,14 @@ export async function readProjectSetup(ctx: Context, input: Selection, mode: 'pr
   else {
     if (!computer.assigned) need('Assign the agent to a Nessie Computer', 'computer owner', '/admin/computers')
     if (!t3.granted) need('Grant the agent access to your T3 Code account', 'account owner', '/settings/accounts')
-    else if (!t3.reachable || !t3.paired) need('Check the selected T3 project and computer', 'computer owner', '/dev/machines')
+    else if (!t3.reachable || !t3.paired || mismatch) {
+      need('Check the selected T3 project and computer', 'computer owner', '/dev/machines')
+    }
     if (!computer.testRoute) need('Enable builds on an available computer', 'computer owner', '/dev/machines')
   }
   if (!operatorGranted) need('Enable optional Project operator access', 'organisation owner or admin', agentLink)
   // A plan or manual start has no column prerequisite.
-  const reference = mode === 'private' ? await db.$transaction(async tx => {
+  const reference = mode === 'private' && !mismatch ? await db.$transaction(async tx => {
     await tx.projectSetupReference.deleteMany({ where: { expiresAt: { lte: new Date() } } })
     return tx.projectSetupReference.create({ data: { ...scope, boardId: board?.id, columnIds,
       repositoryId: repository?.sourceId,

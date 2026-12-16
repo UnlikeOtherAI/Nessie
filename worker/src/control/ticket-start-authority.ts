@@ -6,8 +6,8 @@ import { resolveTicketAuthorizerPerson } from './ticket-authorizer-people.js'
 import type { TicketWorkEvent, TicketWorkTrigger } from './ticket-work-seam.js'
 
 const stamp = z.object({
-  combined: z.record(z.string()), pairedEventId: z.string().uuid().nullable(),
-  assigneeAgentId: z.string().uuid().nullish(), assignmentRevision: z.number().optional(),
+  startGeneration: z.number().int(), combined: z.record(z.string()), pairedEventId: z.string().uuid().nullable(),
+  assigneeAgentId: z.string().uuid().nullish(), assignmentRevision: z.number().int().nonnegative(),
   columnId: z.string().uuid().nullish(), toColumnId: z.string().uuid().optional(),
 })
 const receipt = z.object({
@@ -53,7 +53,8 @@ export const combinedStartCurrent = async (tx: Prisma.TransactionClient, input: 
   const current = await tx.task.findFirst({
     where: { id: task.id, projectId: task.projectId, organizationId: trigger.organizationId, archivedAt: null,
       assigneeAgentId: trigger.agentId, externalLink: null },
-    select: { assignmentEventId: true, columnEventId: true, assignmentRevision: true, projectId: true, boardId: true,
+    select: { assignmentEventId: true, columnEventId: true, assignmentRevision: true, startGeneration: true,
+      projectId: true, boardId: true,
       type: { select: { role: true } } },
   })
   if (!current?.assignmentEventId || !current.columnEventId || current.type?.role === 'epic'
@@ -69,7 +70,8 @@ export const combinedStartCurrent = async (tx: Prisma.TransactionClient, input: 
   if (rows.length !== new Set(ids).size) return false
   for (const row of rows) {
     const proof = stamp.safeParse(row.payload)
-    if (!proof.success || proof.data.combined[trigger.id] !== rule.launchRevision
+    if (!proof.success || proof.data.startGeneration !== current.startGeneration
+      || proof.data.combined[trigger.id] !== rule.launchRevision
       || (rule.ticketEventsAfter && row.createdAt <= rule.ticketEventsAfter)
       || !await currentEditor(tx, input, row.payload)) return false
     const assignment = row.id === current.assignmentEventId
@@ -80,9 +82,19 @@ export const combinedStartCurrent = async (tx: Prisma.TransactionClient, input: 
         || proof.data.assignmentRevision !== current.assignmentRevision) return false
     }
     if (row.id === current.columnEventId) {
-      const revision = current.assignmentRevision - (!assignment && event.id === current.assignmentEventId ? 1 : 0)
-      if (proof.data.assignmentRevision !== revision
-        || (row.eventType !== 'created' && row.eventType !== 'column_entered')
+      const enteredAt = proof.data.assignmentRevision
+      if (event.id === current.assignmentEventId && !assignment) {
+        if (enteredAt >= current.assignmentRevision) return false
+        // A mover may clear or change a human assignment before assigning the
+        // agent. A previous assignment to this agent consumes that entry.
+        if (current.assignmentRevision > enteredAt + 1 && await tx.taskEvent.findFirst({
+          where: { taskId: task.id, eventType: { in: ['assigned', 'created'] }, AND: [
+            { payload: { path: ['assigneeAgentId'], equals: trigger.agentId } },
+            { payload: { path: ['assignmentRevision'], gte: enteredAt, lt: current.assignmentRevision } },
+          ] }, select: { id: true },
+        })) return false
+      } else if (enteredAt !== current.assignmentRevision) return false
+      if ((row.eventType !== 'created' && row.eventType !== 'column_entered')
         || (row.eventType === 'created' ? proof.data.columnId : proof.data.toColumnId) !== columnId) return false
     }
   }

@@ -121,18 +121,18 @@ export class DevT3Client {
   async projectRead(projectId: string, expected?: GitHubRepository) {
     // Only the comparison leaves this client. A Git remote can contain a
     // credential, a local path or another team's repository.
-    const schema = expected ? outputs.t3_project_read.extend({
-      repositoryIdentity: z.object({ locator: z.object({ source: z.literal('git-remote'), remoteUrl: wireString }) }),
-    }).transform(({ repositoryIdentity, ...project }, ctx) => {
-      const remote = repositoryIdentity.locator.remoteUrl.replace(/^(?:ssh:\/\/git@github\.com\/|git@github\.com:)/i,
+    const schema = outputs.t3_project_read.extend({
+      repositoryIdentity: z.object({
+        locator: z.object({ source: z.literal('git-remote'), remoteUrl: wireString }),
+      }).nullable().catch(null),
+    }).transform(({ repositoryIdentity, ...project }) => {
+      const remote = repositoryIdentity?.locator.remoteUrl.replace(/^(?:ssh:\/\/git@github\.com\/|git@github\.com:)/i,
         'https://github.com/')
-      const found = parseGitHubRepository(remote)
-      if (!found || found.owner.toLowerCase() !== expected.owner.toLowerCase()
-        || found.repository.toLowerCase() !== expected.repository.toLowerCase()) {
-        ctx.addIssue({ code: 'custom', message: 'Unexpected project repository' })
-      }
-      return project
-    }) : outputs.t3_project_read
+      const found = expected && remote ? parseGitHubRepository(remote) : null
+      const repositoryMatches = Boolean(expected && found && found.owner.toLowerCase() === expected.owner.toLowerCase()
+        && found.repository.toLowerCase() === expected.repository.toLowerCase())
+      return { ...project, repositoryMatches }
+    })
     const result = await this.request('t3_project_read', { projectId }, schema)
     if (result.id !== projectId) throw new DevT3Error('invalid_response')
     return result

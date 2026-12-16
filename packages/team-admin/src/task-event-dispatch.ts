@@ -54,8 +54,9 @@ const admissionStamp = async (tx: TaskEventWriter, taskId: string, eventType: st
   const task = await tx.task.update({ where: { id: taskId }, data: {
     ...(assignment ? { assignmentRevision: { increment: 1 }, assignmentEventId: id }
       : { columnEventId: id, ...(assignedAtCreation ? { assignmentEventId: id } : {}) }),
-  }, select: { assigneeAgentId: true, organizationId: true, boardId: true, projectId: true, typeId: true,
-    assignmentRevision: true, assignmentEventId: true, columnEventId: true, type: { select: { role: true } } } })
+  }, select: { startGeneration: true, assigneeAgentId: true, organizationId: true, boardId: true, projectId: true,
+    typeId: true, assignmentRevision: true, assignmentEventId: true, columnEventId: true,
+    type: { select: { role: true } } } })
   const board = await resolveTaskHomeBoard(tx, task)
   const rules = board && board.organizationId === task.organizationId ? await tx.agentTrigger.findMany({
     where: { type: 'ticket_changed', scopeBoardId: board.id, retiredAt: null },
@@ -81,7 +82,8 @@ const admissionStamp = async (tx: TaskEventWriter, taskId: string, eventType: st
   return {
     ...(assignment || created ? { assignmentTriggerIds, assignmentRevision: task.assignmentRevision } : {}),
     ...(reviewedRules.length ? { reviewedRules } : {}),
-    ...(Object.keys(combined).length ? { combined, assignmentRevision: task.assignmentRevision,
+    ...(Object.keys(combined).length ? { combined, startGeneration: task.startGeneration,
+      assignmentRevision: task.assignmentRevision,
       pairedEventId: assignment ? task.columnEventId : task.assignmentEventId } : {}),
   }
 }

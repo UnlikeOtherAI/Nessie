@@ -170,6 +170,16 @@ export function readinessChecks(fixture: () => Fixture) {
       assert.equal(calls.length, 2, 'never open a changed environment')
       await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
       remoteUrl = 'https://github.com/fixtures/different'
+      const mismatch = await readProjectSetup(ctx, selection, 'project')
+      assert.equal(mismatch?.t3.reachable, true)
+      assert.equal(mismatch?.t3.confirmed, false)
+      assert.ok(mismatch?.missing.some(item => item.item === 'Check the selected T3 project and computer'))
+      assert.equal(calls.length, 3, 'one provider read reports both reachability and repository match')
+      assert.ok(!JSON.stringify(mismatch).includes(remoteUrl))
+      const privateRead = await readProjectSetup(ctx, selection, 'private')
+      assert.equal(privateRead?.t3.reachable, true)
+      assert.equal(privateRead?.t3.confirmed, false)
+      assert.equal(privateRead.reference, undefined, 'do not save a mismatched selection')
       assert.equal(await readProjectSetup(ctx, resume, 'project'), null)
       remoteUrl = 'https://github.com/fixtures/setup'
       await prisma.boardSourceAuthorityEpoch.update({ where: { id: epoch.id }, data: { revokedAt: new Date() } })

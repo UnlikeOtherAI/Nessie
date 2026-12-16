@@ -274,7 +274,7 @@ const settleMoveAgainstColumn = async (
   if (!input.resumes && !input.machineLess) return null
   const columnId = await lockTicketColumn(tx, input.task.id)
   if (input.resumes) {
-    if (input.trigger.config.admission === 'assignment_and_column'
+    if (input.work.status === 'parked' && input.trigger.config.admission === 'assignment_and_column'
       && !await combinedStartCurrent(tx, input, columnId)) return { outcome: 'refused', reason: 'no_longer_applies' }
     return inColumns(columnId, input.trigger.config.pickup?.columnIds ?? [])
       ? null
@@ -385,8 +385,10 @@ const wakeTicketWork = async (
       by: event.by, eventType: 'work_resumed', reason: null, status: 'active', work,
     })
   }
-  await queueTicketWorkRun(tx, { work, trigger, event: described, deliveryId: input.deliveryId,
+  const queued = await queueTicketWorkRun(tx, { work, trigger, event: described, deliveryId: input.deliveryId,
     deliveryTriggerId: input.deliveryTriggerId })
+  // A closed or suspended Goal cannot take a kickoff, including the final move.
+  if (queued.kind === 'suppressed') return { outcome: 'refused', reason: 'no_longer_applies' }
   return { outcome: 'woken', workId: work.id }
 }
 

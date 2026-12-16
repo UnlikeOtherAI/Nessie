@@ -374,7 +374,8 @@ export const dispatchTicketEvent = async (
         // ClaimLost leaves no misleading skip on the ticket. Check again under
         // the ticket lock in case either half changed during owner admission.
         if (config.data.admission === 'assignment_and_column'
-          && (decision.source === 'pickup' || decision.kind === 'reentry')) {
+          && (decision.source === 'pickup' || decision.kind === 'reentry'
+            || (decision.kind === 'skip' && decision.reentry))) {
           await lockTicketForWork(tx, event.task.id)
           const paired = event.facts.pairedEventId
           const assigned = event.eventType === 'assigned'

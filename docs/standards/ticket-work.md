@@ -32,7 +32,9 @@ Only selection IDs, scope, version and expiry are stored. Never forward messages
 The selected Computer must still match its environment. For a selected GitHub
 source, compare the fresh T3 project’s Git remote to that repository without
 returning its URL. A matching project ID alone means reachable. Confirmation
-requires a matching authorised repository. A plan or manual rule needs no start column. Check private
+requires a matching authorised repository. A mismatched remote leaves the
+project reachable but unconfirmed and blocks saving or resuming that selection. Compare
+the remote inside the T3 client. A plan or manual rule needs no start column. Check private
 assignments and organisation Computer grants in the selected team, then use
 Dev’s build admission for the selected machine. A Computer owner assigns the agent in Computers. The requester grants
 T3 Code in Accounts. Check a specific environment and T3 project again after
@@ -52,11 +54,16 @@ agent is bound to, and these settings:
   either order. Explicit assignment on creation counts, including creation
   directly in the selected set. Store the column IDs in `combinedColumnIds`
   with `onAssignment: false` and `pickup: null` so older dispatchers cannot
-  start from either half. Both events must match the current rule revision and remain
-  current under the ticket lock. Changing the assignment or leaving the column
-  invalidates that pair. The latest human move within the set may complete
-  the pair before delayed dispatch. Ignore superseded halves without a skip.
-  A human move into an end column still sends the final wake. A competing assignment-only rule or
+  start from either half. Starting or resuming parked work requires both events
+  to match the current rule revision and ticket start generation under lock.
+  Clearing a mover’s automatic assignment still allows the first assignment to
+  the agent. Removing and reassigning that agent requires a fresh column entry.
+  The latest human move within the set may complete the pair before delayed
+  dispatch. When a later event supersedes either half, write no skip, even
+  for a refused re-entry.
+  Re-entering a start column can wake active work after a rule edit.
+  A move into an end column requests a final wake. If the Goal is closed or
+  suspended, record the suppressed wake as skipped. A competing assignment-only rule or
   overlapping pickup for the same types is refused across shared agents.
   A different agent’s private assignment rule cannot block or identify itself.
 - `onAssignment`: a board editor assigning a ticket to this agent starts work.
@@ -424,13 +431,16 @@ reviews the server's preview and confirms one ticket. The ten-minute proof
 binds the person, team, board, rule revision, agent, assignment, column entry,
 type, title, purpose, detail, ordered Eval versions and ticket start generation.
 Confirmation consumes the generation under the ticket lock and records
-`work_start_confirmed`. Older workers ignore that event. Stop advances the
-generation again. Other tabs need a fresh review. Retrying the same press
-returns its original receipt. Dispatch checks
+`work_start_confirmed`. Older workers ignore that event. Stopping or completing a Goal advances
+the generation again and invalidates queued pairs. Other tabs need a fresh
+review. Retrying the same press returns its original receipt. Dispatch checks
 the receipt and live selection again before creating a writer. The work keeps
 its approval until the first execution claim. The worker refreshes the roster,
 locks the exact trigger revision before the ticket and checks the confirming
-editor’s current board access under those locks. Brief and Eval edits advance a revision even when the old
+editor’s current board access under those locks. Shared locks on the local
+organisation, team and project memberships prevent a revocation between that
+read and claim. An upstream UOA change after the roster read can still arrive
+after the claim. Brief and Eval edits advance a revision even when the old
 content is restored. Changed approvals cancel pending work. Both buttons are
 excluded from the page tools and ignore synthetic clicks. No agent tool,
 paired MCP call or prepared card can issue or confirm this start.

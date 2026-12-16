@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { endTicketWork } from '@nessie/executor-manage'
-import { loadTaskTicketWork, ticketStartSnapshot } from '@nessie/team-admin'
+import { goalHash, loadTaskTicketWork, ticketStartSnapshot, updateGoal } from '@nessie/team-admin'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { readMcpTaskAssignees } from '../src/mcp/task-assignees.js'
 import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
@@ -74,13 +73,27 @@ dbTest('Configure without starting, then admit one ticket — one receipt across
     const event = await prisma.taskEvent.findUniqueOrThrow({ where: { id: eventId } })
     assert.equal(event.eventType, 'work_start_confirmed')
     assert.equal(await prisma.queueJob.count({ where: { payload: { path: ['taskEventId'], equals: eventId } } }), 1)
+    const context = AuthorizedActionContextSchema.parse({ actor: { actorId: s.editor.id, actorType: 'user' },
+      actionContext: { requestId: randomUUID() }, tenant: { organizationId, teamId: s.teamId } })
+    const spec = { schemaVersion: 1, objective: 'Review', criteria: [{ id: 'result', requirement: 'Review' }] }
+    const bytes = JSON.stringify({ specification: spec })
+    const budgetRootRunId = randomUUID()
     const work = await prisma.agentTicketWork.create({ data: {
+      goalRevision: 1, goalMetadata: { budgetRootRunId, cursor: 0, noProgressTurns: 0, pausedAt: null,
+        suspension: null, settledRunIds: [], evidence: [], revisions: [{ revision: 1, spec, bytes,
+          sha256: goalHash(bytes), authorizedByUserId: s.editor.id, admittedAt: new Date().toISOString(),
+          sourceLineage: { sourceRunId: budgetRootRunId, sourceMessageId: randomUUID(), basis: [], privateSources: [] },
+        }] },
       agentId: s.cto.id, organizationId, projectId: s.project.id, taskId: task.id,
       triggerId: s.trigger.id, threadId: s.workingRecord.threadId, startedByUserId: s.editor.id,
       startedByEventId: event.id, status: 'active', startedAt: new Date(),
     } })
-    await prisma.$transaction(tx => endTicketWork(tx, { work, status: 'cancelled', reason: 'goal_stopped',
-      by: s.editor.id }))
+    const generation = async () => (await prisma.task.findUniqueOrThrow({ where: { id: task.id } })).startGeneration
+    assert.equal(await generation(), task.startGeneration + 1)
+    const stopped = await updateGoal(prisma, context, { kind: 'ticket_work', id: work.id },
+      { action: 'stop', revision: 1 })
+    assert.equal(stopped.state, 'cancelled')
+    assert.equal(await generation(), task.startGeneration + 2)
     assert.equal((await post(otherTab)).statusCode, 409, 'Stop cannot revive the second tab')
     assert.equal((await post(confirmation)).json().data.eventId, event.id, 'same press is a receipt only')
     assert.equal(await count(), 1)

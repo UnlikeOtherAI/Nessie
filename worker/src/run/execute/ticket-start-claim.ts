@@ -55,6 +55,15 @@ export async function checkFirstTicketStart(tx: Prisma.TransactionClient,
     const scope = { teamId, userId, taskId, projectId: work.projectId, organizationId: work.organizationId,
       agentId: work.agentId, triggerId: owner.id }
     try {
+      // Hold the local membership rows behind both authority checks until
+      // claim commits. Upstream roster changes still require a fresh UOA read.
+      const authorizerId = owner.ownerOrigin.userId
+      await tx.$queryRaw`SELECT id FROM organization_members WHERE organization_id = ${work.organizationId}::uuid
+        AND user_id IN (${userId}::uuid, ${authorizerId}::uuid) ORDER BY user_id FOR SHARE`
+      await tx.$queryRaw`SELECT id FROM team_members WHERE team_id = ${teamId}::uuid
+        AND user_id IN (${userId}::uuid, ${authorizerId}::uuid) ORDER BY user_id FOR SHARE`
+      await tx.$queryRaw`SELECT id FROM project_members WHERE project_id = ${work.projectId}::uuid
+        AND user_id IN (${userId}::uuid, ${authorizerId}::uuid) ORDER BY user_id FOR SHARE`
       await consumeTicketWorkOwner(tx, owner, work.projectId, workId)
       const person = await resolveTicketAuthorizerPerson(tx, { ...scope,
         ownerOrigin: owner.ownerOrigin, ownerPeople: owner.ownerPeople })

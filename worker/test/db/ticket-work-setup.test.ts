@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { PrismaClient, type Prisma } from '@prisma/client'
+import { activateTicketGoal, initialGoalBudget, updateGoal } from '@nessie/team-admin'
 import { assignProjectTask, createProjectTask, recordTaskEvent, ticketStartSnapshot, updateAgentTrigger } from '@nessie/team-admin'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { checkFirstTicketStart, prepareFirstTicketStart } from '../../src/run/execute/ticket-start-claim.js'
@@ -215,11 +216,13 @@ runDatabaseTest('first execution claim cancels a changed approval even after suc
   for (const edit of ['brief', 'eval', 'editor', 'generation', 'rule', 'unchanged']) {
     const id = await task()
     await assign(id)
-    if (edit === 'editor') {
-      await db.teamMember.create({ data: { teamId: s.teamId, userId: s.outsiderId } })
-      await db.projectMember.create({ data: { projectId: s.projectId, userId: s.outsiderId } })
+    if (edit === 'editor' || edit === 'unchanged') {
+      await db.organizationMember.updateMany({ where: { userId: s.outsiderId }, data: { deactivatedAt: null } })
+      await db.teamMember.createMany({ data: [{ teamId: s.teamId, userId: s.outsiderId }], skipDuplicates: true })
+      await db.projectMember.createMany({ data: [{ projectId: s.projectId, userId: s.outsiderId }],
+        skipDuplicates: true })
     }
-    await request(id, edit === 'editor' ? s.outsiderId : s.editorId)
+    await request(id, edit === 'editor' || edit === 'unchanged' ? s.outsiderId : s.editorId)
     await replay()
     const work = await db.agentTicketWork.findFirstOrThrow({ where: { taskId: id } })
     const run = await db.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
@@ -248,6 +251,15 @@ runDatabaseTest('first execution claim cancels a changed approval even after suc
         // A second connection cannot change the rule between verification and claim.
         await assert.rejects(db.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${s.triggerId}::uuid
           FOR NO KEY UPDATE NOWAIT`, /55P03|could not obtain lock/)
+        await assert.rejects(db.$queryRaw`SELECT id FROM organization_members
+          WHERE organization_id = ${s.organizationId}::uuid AND user_id = ${s.outsiderId}::uuid
+          FOR NO KEY UPDATE NOWAIT`, /55P03|could not obtain lock/)
+        await assert.rejects(db.$queryRaw`SELECT id FROM project_members
+          WHERE project_id = ${s.projectId}::uuid AND user_id = ${s.outsiderId}::uuid
+          FOR UPDATE NOWAIT`, /55P03|could not obtain lock/)
+        await assert.rejects(db.$queryRaw`SELECT id FROM team_members
+          WHERE team_id = ${s.teamId}::uuid AND user_id = ${s.editorId}::uuid
+          FOR UPDATE NOWAIT`, /55P03|could not obtain lock/)
       })
     }
     const { claim } = await claimRunJobExecution(deps,
@@ -302,4 +314,127 @@ runDatabaseTest('combined settlement rejects a ticket linked externally or a boa
     await replay()
     assert.equal(await count(id), 0)
   }
+})
+
+const combinedWork = async (t: TestContext, extraColumns = false) => {
+  const fixture = await setup(t, false, extraColumns)
+  const { db, s, task, assign, enter, replay } = fixture
+  const id = await task()
+  await assign(id)
+  await enter(id)
+  await replay()
+  const work = await db.agentTicketWork.findFirstOrThrow({ where: { taskId: id } })
+  assert.equal(work.status, 'active')
+  const delivery = async () => {
+    const ticket = await db.task.findUniqueOrThrow({ where: { id } })
+    assert.ok(ticket.columnEventId)
+    return db.agentTriggerDelivery.findFirst({ where: { triggerId: s.triggerId,
+      payload: { path: ['taskEventId'], equals: ticket.columnEventId } } })
+  }
+  const goal = async () => {
+    const run = await db.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
+    if (!run.goalBudgetState) await db.run.update({ where: { id: run.id },
+      data: { goalBudgetState: initialGoalBudget() as Prisma.InputJsonObject } })
+    return activateTicketGoal(db, s.actorContext, work.id, { schemaVersion: 1, objective: 'Check the plan',
+      criteria: [{ id: 'plan', requirement: 'Optional details', required: false }] })
+  }
+  return { ...fixture, work, id, goal, delivery }
+}
+
+runDatabaseTest('Stop fences a delayed combined move and both halves of a later pickup', async t => {
+  const { db, s, id, work, goal, enter, replay, count, assign } = await combinedWork(t, true)
+  const { owner } = await goal()
+  await move(db, s, id, s.columns.review)
+  const ticket = await db.task.findUniqueOrThrow({ where: { id } })
+  assert.equal((await updateGoal(db, s.actorContext, owner, { action: 'stop', revision: 1 })).state, 'cancelled')
+  await replay()
+  assert.equal(await count(id), 1, 'the delayed move must not restart work')
+  assert.equal((await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).status, 'cancelled')
+  await enter(id)
+  await replay()
+  assert.equal(await count(id), 1, 'a fresh move cannot borrow the pre-Stop assignment')
+  await assign(id, null)
+  await assign(id)
+  await move(db, s, id, s.columns.review)
+  await replay()
+  assert.equal(await count(id), 2, 'fresh assignment and entry can start again')
+  assert.ok(ticket.assignmentEventId && ticket.columnEventId)
+  const ids = [ticket.assignmentEventId, ticket.columnEventId]
+  const halves = await db.taskEvent.findMany({ where: { id: { in: ids } } })
+  assert.equal(halves.length, 2)
+  for (const half of halves) assert.equal((half.payload as Prisma.JsonObject).startGeneration, ticket.startGeneration)
+})
+
+runDatabaseTest('Goal completion consumes the ticket start generation', async t => {
+  const { db, s, id, work, goal } = await combinedWork(t)
+  const { owner } = await goal()
+  await finishRuns(db, work.threadId)
+  const before = await db.task.findUniqueOrThrow({ where: { id } })
+  const completed = await updateGoal(db, s.actorContext, owner, { action: 'complete', revision: 1 })
+  assert.equal(completed.state, 'complete')
+  const after = await db.task.findUniqueOrThrow({ where: { id } })
+  assert.equal(after.startGeneration, before.startGeneration + 1)
+})
+
+runDatabaseTest('a closed Goal suppresses the Done kickoff and records the skipped delivery', async t => {
+  const { db, s, id, work, goal, replay, delivery } = await combinedWork(t)
+  await goal()
+  await finishRuns(db, work.threadId)
+  await move(db, s, id, s.columns.done)
+  await replay()
+  assert.equal(await db.run.count({ where: { ticketWorkId: work.id } }), 1)
+  assert.equal((await delivery())?.status, 'skipped')
+  assert.equal((await delivery())?.errorMessage, 'no_longer_applies')
+})
+
+runDatabaseTest('superseded refused re-entry leaves no skip or false banner', async t => {
+  const { db, s, id, enter, replay, delivery } = await combinedWork(t)
+  await move(db, s, id, s.columns.review)
+  await enter(id, true)
+  const stale = await db.task.findUniqueOrThrow({ where: { id } })
+  assert.ok(stale.columnEventId)
+  await move(db, s, id, s.columns.review)
+  await enter(id)
+  await replay()
+  assert.equal((await delivery())?.status, 'delivered')
+  assert.equal(await db.agentTriggerDelivery.count({ where: { triggerId: s.triggerId,
+    payload: { path: ['taskEventId'], equals: stale.columnEventId } } }), 0)
+})
+
+runDatabaseTest('an edited rule can wake active work but cannot resume a parked generation', async t => {
+  for (const parked of [false, true]) {
+    const { db, s, id, work, enter, replay, delivery, count } = await combinedWork(t)
+    await finishRuns(db, work.threadId)
+    await move(db, s, id, s.columns.review)
+    if (parked) await db.agentTicketWork.update({ where: { id: work.id }, data: { status: 'parked' } })
+    const rule = await db.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+    await db.agentTrigger.update({ where: { id: rule.id }, data: {
+      config: { ...(rule.config as Prisma.InputJsonObject), instructions: { general: 'Review the changes.' } },
+    } })
+    await enter(id)
+    await replay()
+    assert.equal((await delivery())?.status, parked ? 'skipped' : 'delivered')
+    assert.equal(await count(id), 1)
+    assert.equal((await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).status,
+      parked ? 'parked' : 'active')
+  }
+})
+
+runDatabaseTest('a mover can clear their automatic assignment and assign the CTO in the same column', async t => {
+  const { db, s, task, enter, assign, replay, count } = await setup(t)
+  const id = await task()
+  await enter(id)
+  assert.equal((await db.task.findUniqueOrThrow({ where: { id } })).assigneeUserId, s.editorId)
+  await assign(id, null)
+  await assign(id)
+  await replay()
+  await replay()
+  assert.equal(await count(id), 1)
+  const stale = await task()
+  await assign(stale)
+  await enter(stale)
+  await assign(stale, null)
+  await assign(stale)
+  await replay()
+  assert.equal(await count(stale), 0, 'an entry paired with the previous CTO assignment cannot be reused')
 })
