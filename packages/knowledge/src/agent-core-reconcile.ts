@@ -1,7 +1,9 @@
 import { Readable } from 'node:stream'
 import { EMPTY_DIGEST } from './markdown-projection.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { conversableSiteAgentFilter, lockAttachmentOwnershipInTransaction, writeAuditEntryInTransaction } from '@nessie/db'
+import {
+  conversableSiteAgentFilter, lockAttachmentOwnershipInTransaction, writeAuditEntryInTransaction,
+} from '@nessie/db'
 import { assertAgentFieldAuthority, AgentEditAuthorityError, attributionFromActorContext,
   resolveAgentActorEntitlements, resolveDisclosureViewer, type AgentEditActor, type FileService } from '@nessie/runtime'
 import type { AuthorizedActionContext, ReconcileAgentCoreDocumentBody } from '@nessie/schemas'
@@ -82,7 +84,9 @@ export const reconcileAgentCoreDocument = async (
   const initial = await inspect(prisma, input)
   if (!initial) return false
   const attribution = attributionFromActorContext(context)
-  const scope = { projectId: initial.source.projectId, spaceId: initial.source.document.spaceId, teamId: initial.source.teamId }
+  const scope = {
+    projectId: initial.source.projectId, spaceId: initial.source.document.spaceId, teamId: initial.source.teamId,
+  }
   let copy: string | undefined
   let committed = false
   try {
@@ -119,7 +123,8 @@ export const reconcileAgentCoreDocument = async (
       if (!page) throw stale()
       const locked = await inspect(tx, input)
       if (!locked) return false
-      if (copy && (page.teamId !== scope.teamId || page.projectId !== scope.projectId || page.spaceId !== scope.spaceId)) throw stale()
+      if (copy && (page.teamId !== scope.teamId || page.projectId !== scope.projectId
+        || page.spaceId !== scope.spaceId)) throw stale()
       const { source, latest } = locked
       if (!copy && latest.attachmentId !== attachmentId) throw stale()
       // General Knowledge uploads need not have a drawer binding yet.

@@ -71,7 +71,8 @@ const fixture = async (t: TestContext) => {
     knowledge: null, spreadsheet: null, taskEventOrigin: { kind: 'token', keyId: 'test-board-create' },
     checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
     isProjectAccessibleToActor: (actor, id) => isProjectAccessibleToUser(prisma, {
-      organizationId: org.id, userId: actor.actor.actorId, teamId: actor.tenant.teamId!, isOrganizationAdmin: isAdminActor(actor),
+      organizationId: org.id, userId: actor.actor.actorId, teamId: actor.tenant.teamId!,
+      isOrganizationAdmin: isAdminActor(actor),
     }, id),
     getTask: id => getTask(prisma, id, org.id, { accessibleProjectIds: [project.id], actorUserId: user.id,
       teamId: team.id }, user.id, undefined, personDisplays),
@@ -308,7 +309,8 @@ dbTest('a second write-only credential starts fresh even with identical inputs',
   assert.notEqual(fresh.board.id, board.id)
   assert.equal(fresh.board.name, input.name)
   assert.deepEqual(await tool.run(independent, input), fresh)
-  assert.deepEqual((await f.receipts()).map(row => row.credentialId).sort(), [f.credential.id, second.credential.id].sort())
+  const ids = (await f.receipts()).map(row => row.credentialId).sort()
+  assert.deepEqual(ids, [f.credential.id, second.credential.id].sort())
 })
 
 dbTest('the same paired connection can use its key independently in another admitted team', async t => {
@@ -403,10 +405,11 @@ dbTest('teamUrlFor omits an unavailable address and resolves a scoped link on re
   const f = await fixture(t)
   const { context, input, prisma } = f
   const calls: string[] = []
+  let available = false
   const fetchImpl = async (url: URL) => {
     calls.push(url.pathname)
-    return new Response(JSON.stringify({ ok: true, team_slug: 'design', org_slug: 'acme' }),
-      { status: calls.length === 1 ? 503 : 200 })
+    if (!available) return new Response('{}', { status: 503 })
+    return new Response(JSON.stringify({ ok: true, team_slug: 'design', org_slug: 'acme' }))
   }
   const uoaIdentity = { subject: 'person', organizationId: 'org-acme', teamId: 'team-design', tokenVersion: 1 }
   context.teamUrl = teamUrlFor({
@@ -416,8 +419,13 @@ dbTest('teamUrlFor omits an unavailable address and resolves a scoped link on re
   })
   const created = await f.run<Created>(write, name, input)
   assert.ok(!('boardUrl' in created))
+  // The roster client may retry a transient GET within the first tool call.
+  const attempts = calls.length
+  assert.ok(attempts > 0)
+  available = true
   const replay = await tool.run(context, { ...input, copyFromBoardId: undefined }) as Created
   assert.equal(replay.board.id, created.board.id)
   assert.equal(replay.boardUrl, `https://acme.nessie.test/design/projects/${input.projectId}/board?board=${created.board.id}`)
-  assert.deepEqual(calls, ['/domain/teams/team-design/address', '/domain/teams/team-design/address'])
+  assert.equal(calls.length, attempts + 1)
+  assert.ok(calls.every(path => path === '/domain/teams/team-design/address'))
 })

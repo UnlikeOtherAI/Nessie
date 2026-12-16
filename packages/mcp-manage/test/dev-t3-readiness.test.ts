@@ -95,6 +95,14 @@ test('ACP reasoning retains its identifier and reports unclassified or conflicti
   }
 })
 
+test('a malformed project title or duplicate ID does not hide other projects', async () => {
+  const listed = { id: 'kept', title: 'Ready' }
+  const duplicate = { id: 'duplicate', title: 'Duplicate' }
+  const page = await clientFor({ projects: [listed, duplicate, duplicate, { id: 'wide', title: 'x'.repeat(201) }],
+    nextCursor: null }).projectPreview()
+  assert.deepEqual(page, { projects: [listed], projectsTruncated: true })
+})
+
 test('wire and input boundaries reject malformed envelopes and unbound selections', async () => {
   await assert.rejects(clientFor({ providers: 'wrong type' }).capabilities(), { state: 'invalid_response' })
   await assert.rejects(clientFor({ id: 'other', defaultModelSelection: null }).projectRead('project'),
@@ -127,7 +135,8 @@ test('catalogue match binds both IDs and never asserts project permission or aut
     'Provider is not authenticated.': 'unauthenticated', 'Provider status is error.': 'provider_error',
     'No V2 provider adapter is registered.': 'no_adapter', [identity]: 'unknown',
   })) {
-    const report = devT3Readiness(scope, { providers: [{ ...provider, canRunChildTask: false, constraints: [constraint] }] }, now, [])
+    const constrained = { ...provider, canRunChildTask: false, constraints: [constraint] }
+    const report = devT3Readiness(scope, { providers: [constrained] }, now, [])
     assert.equal(report.choices[0]?.status, status)
     assert.equal(report.choices[0]?.canRunChildTask, false)
     assert.equal(validateDevT3Selection(selection, { ...target, choices: report.choices }, now).catalogMatch, status === 'no_adapter')

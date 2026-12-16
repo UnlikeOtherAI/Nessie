@@ -435,6 +435,16 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const report = await readiness(context, {}, [])
     assert.deepEqual(report.environments.map((env: { environmentId: string }) => env.environmentId), [environmentId])
     assert.equal(report.environments[0].nessieAdmission, false)
+    const providers = ['primary', 'secondary'].map(providerInstanceId => ({ providerInstanceId,
+      driverKind: 'codex', canRunChildTask: true, constraints: [], models: [{ id: 'fixture' }] }))
+    const duplicate = await runDevT3Readiness(context, {}, async () => new DevT3Client(async name => ({
+      isError: false, content: [], structuredContent: name === 't3_project_list' ? { projects: [], nextCursor: null }
+        : { providers },
+    }), async () => {}))
+    const sameHost = JSON.parse(duplicate.outputPreview)
+    assert.equal(sameHost.environments[0].choices.length, 2)
+    assert.deepEqual(sameHost.machineQuotas, [{ machineId: host.id, provider: 'codex', bucket: 'unknown',
+      shared: 'unknown', checkedAt: null }])
     assert.equal(offer.machines.find((m: { id: string }) => m.id === host.id).environments[0].id, environmentId)
     assert.equal(offer.placement.pinnedMachineId, other.id)
     assert.ok(!JSON.stringify(offer).includes(hidden.id))
