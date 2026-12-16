@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { resolveApprovalRequest } from '../../../api/src/services/approvals.js'
 import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors,
   setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { checkDevThreadRequest } from '../../src/control/dev-thread-requests.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
@@ -136,9 +137,10 @@ async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: '
     await tx.agentTicketWork.update({ where: { id: work.id }, data: { wakeCount: { increment: 1 } } })
     return { outcome: 'woken', workId: work.id }
   }, startTicketWork: async () => assert.fail('The request path must not launch a writer') }) satisfies TicketWorkSeam
-  const check = () => checkDevThreadRequest(prisma, { id: sessionId, workId: work.id,
-    instanceId: env.instanceId!, triggerId }, parent.mcpSecrets!.resolver, update(), connect, routes,
-  { ring, realtimeTransport: ctx.realtimeTransport })
+  const check = (humanAuthority?: HumanAuthorityAdmission) => checkDevThreadRequest(prisma,
+    { id: sessionId, workId: work.id, instanceId: env.instanceId!, triggerId },
+    parent.mcpSecrets!.resolver, update(), connect, routes,
+    { ring, humanAuthority, realtimeTransport: ctx.realtimeTransport })
   const tool = (args: Record<string, unknown>) => runDevThread('dev_thread_coordinate', { ...args, sessionId }, ctx, connect, routes)
   const assign = async (role: string) => {
     const specialist = await prisma.agent.create({ data: { name: role + ' ' + work.id.slice(0, 8),
@@ -180,8 +182,13 @@ export async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWor
   await tester.finish('Acceptance criteria')
   await architect.finish('Can the writer reuse the existing view?')
   await researcher.finish('Finding: https://example.test/source')
+  const researchBasis = { scopeType: 'project', scopeId: seed.projectId } as const
+  await f.prisma.agentDelegation.update({
+    where: { id: researcher.item.delegationId! }, data: { resultDisclosureBasis: [researchBasis] },
+  })
   const research = await f.tool({ action: 'result', itemId: researcher.item.id })
   assert.match(JSON.stringify(research), /example.test\/source/)
+  assert.deepEqual(f.ctx.consumedSources!.list(), [researchBasis])
   await f.release(tester.item.id)
   await f.release(architect.item.id)
   await f.check()
@@ -191,10 +198,14 @@ export async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWor
   await f.prisma.run.update({ where: { id: initialRunId }, data: { status: 'completed' } })
   await returnDelegationResults(f.prisma, designResult)
   await returnDelegationResults(f.prisma, designResult)
-  const continuations = await f.prisma.run.findMany({ where: { continuationOfRunId: initialRunId } })
-  assert.equal(continuations.length, 1)
-  const resumed = continuations[0]!
-  const job = await f.prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: 'specialist-return:' + initialRunId } })
+  const deliveries = await f.prisma.agentTriggerDelivery.findMany({
+    where: { triggerId: seed.triggerId, dedupeKey: 'specialist-return:' + f.sessionId + ':' + initialRunId },
+  })
+  assert.equal(deliveries.length, 1)
+  const resumed = await f.prisma.run.findFirstOrThrow({
+    where: { ticketWorkId: f.work.id, triggerDeliveryId: deliveries[0]!.id },
+  })
+  const job = await f.prisma.queueJob.findFirstOrThrow({ where: { payload: { path: ['runId'], equals: resumed.id } } })
   const actor = (job.payload as { actorContext: typeof f.ctx.actorContext }).actorContext
   assert.equal(actor.actor.actorType, 'agent')
   assert.equal(actor.actionContext.effectiveUserId, undefined)
@@ -360,6 +371,14 @@ export async function checkTicketSpecialistRefusals(parent: Parent, seed: Ticket
   const old = await other.assign('architect')
   await old.finish('Do not deliver this after revocation.')
   await other.release(old.item.id)
+  const unavailable = async () => ({ status: 'unavailable' } as const)
+  const authUnavailable: HumanAuthorityAdmission = Object.assign(unavailable, {
+    prepare: async () => ({ decision: await unavailable() }), consume: unavailable,
+  })
+  const beforeUnavailable = other.calls.length
+  await assert.rejects(other.check(authUnavailable), /SPECIALIST_AUTHORITY_UNAVAILABLE/)
+  assert.equal(other.calls.length, beforeUnavailable)
+  assert.equal((await other.prisma.devTicketCoordination.findUniqueOrThrow({ where: { id: old.item.id } })).status, 'ready')
   await other.prisma.agentSpecialist.update({ where: { id: old.edge.id }, data: { enabled: false } })
   const beforeRevocationCheck = other.calls.length
   await assert.rejects(other.check(), /REVOKED/)
