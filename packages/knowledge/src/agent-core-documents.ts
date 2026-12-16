@@ -178,7 +178,12 @@ export const loadActiveAgentCoreDocuments = async (
     if (input.authorize) await input.authorize(document)
     // Human review can display proven empty bytes while the pending draft
     // prevents repair. Run admission still verifies the actual attachment.
-    if (input.allowProvenEmpty && sourceContentHash === EMPTY_DIGEST) return { ...document, markdown: '' }
+    if (input.allowProvenEmpty && sourceContentHash === EMPTY_DIGEST) {
+      const attachment = await prisma.attachment.findFirst({
+        where: { id: attachmentId, organizationId: input.organizationId }, select: { id: true },
+      })
+      if (!attachment) return { ...document, markdown: '' }
+    }
     const source = await readCanonicalMarkdownAttachment(
       input.readMarkdownAttachment,
       attachmentId,

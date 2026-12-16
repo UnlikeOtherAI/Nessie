@@ -175,7 +175,8 @@ dbTest('a draft arriving under the empty-source repair lock leaves no staged cop
   const count = () => f.prisma.attachment.count({ where: { organizationId: f.org.id } })
   const before = await count()
   f.provider.updateAgentCoreDocuments = async input => {
-    await f.provider.addFileVersion({ ...f.input, pageId: f.empty.pageId, attachmentId: draft.attachment.id })
+    await f.provider.addFileVersion({ organizationId: f.org.id, authorType: 'user', authorId: randomUUID(),
+      pageId: f.empty.pageId, attachmentId: draft.attachment.id })
     return update(input)
   }
   await ensureCanonicalAgentCore(f.prisma, f.provider, f.files, { ...f.input, provisionOnly: true })
