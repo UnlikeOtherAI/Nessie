@@ -7,6 +7,7 @@ import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, parseProjectId } from 
 import { createUoaHumanAdmission, isAgentAccessibleToActor } from '@nessie/runtime'
 import { PrismaClient, type AgentAccessScope } from '@prisma/client'
 import { readCanonicalAgentCore } from '@nessie/knowledge'
+import { stableStringify } from '@nessie/db'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { approvalTools } from '../src/mcp/tools/approvals.js'
 import { requestMcpDocumentPublication } from '../src/mcp/tools/document-publish.js'
@@ -93,7 +94,13 @@ dbTest('a human can inspect, decline and publish the pinned draft', async t => {
     resolution: 'approved', versionId: version.id,
     versionHash: (log.metadata as { versionHash: string }).versionHash, via: 'mcp_agent_credential',
   })
-  assert.match((log.metadata as { versionHash: string }).versionHash, /^[a-f0-9]{64}$/)
+  const versionHash = (log.metadata as { versionHash: string }).versionHash
+  assert.match(versionHash, /^[a-f0-9]{64}$/)
+  const declineLog = await prisma.auditLog.findFirstOrThrow({ where: { resourceId: declined, action: 'approval.rejected' } })
+  const decline = declineLog.metadata as { actorUserId: string; agentCredentialId: string; versionHash: string }
+  assert.ok(declineLog.entryHash)
+  assert.deepEqual([declineLog.actorId, decline.actorUserId, decline.agentCredentialId, decline.versionHash],
+    [f.s.userId, f.s.userId, context.actorContext.actionContext.agentCredentialId, versionHash])
 })
 
 dbTest('scopes, selected team, non-human actor and eligibility are enforced', async t => {
@@ -222,7 +229,11 @@ dbTest('general approval uses the same decision and chained audit receipt', asyn
     assert.equal(result.approval?.status, decision === 'approve' ? 'approved' : 'rejected', JSON.stringify(result))
     const log = await prisma.auditLog.findFirstOrThrow({ where: { resourceId: row.id, resourceType: 'approval',
       action: decision === 'approve' ? 'approval.approved' : 'approval.rejected' } })
-    assert.equal((log.metadata as { argsHash: string }).argsHash, 'reviewed-checklist-hash')
+    const metadata = log.metadata as { argsHash: string; contextHash: string; actorUserId: string; agentCredentialId: string }
+    const reviewedContextHash = createHash('sha256').update(stableStringify(row.context)).digest('hex')
+    assert.ok(log.entryHash)
+    assert.deepEqual([log.actorId, metadata.actorUserId, metadata.agentCredentialId, metadata.argsHash, metadata.contextHash],
+      [s.userId, s.userId, context.actorContext.actionContext.agentCredentialId, 'reviewed-checklist-hash', reviewedContextHash])
   }
 })
 
@@ -436,4 +447,39 @@ dbTest('a missing publication version can be declined with no content hash', asy
     argsHash: null, contextHash: (receipt.metadata as { contextHash: string }).contextHash,
     resolution: 'rejected', versionId, versionHash: null, via: 'mcp_agent_credential',
   })
+})
+
+
+for (const invalidation of ['revocation', 'token version'] as const) {
+  dbTest('an approval refuses a connection invalidated before the call by ' + invalidation, async t => {
+    const f = await publication(t)
+    const id = await f.ask()
+    if (invalidation === 'revocation') {
+      await f.prisma.agentAccessCredential.update({
+        where: { id: f.context.actorContext.actionContext.agentCredentialId }, data: { revokedAt: new Date() },
+      })
+    } else {
+      await f.prisma.user.update({ where: { id: f.s.userId }, data: { tokenVersion: { increment: 1 } } })
+    }
+    assert.equal((await get(f.context, id) as { status: number }).status, 403)
+    assert.equal((await decide(f.context, id) as { status: number }).status, 403)
+    assert.equal((await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id } })).status, 'pending')
+  })
+}
+
+dbTest('core reconciliation rechecks revocation after waiting for the page lock', async t => {
+  const f = await coreApprovalContext(t)
+  let result: Promise<unknown> | undefined
+  await f.prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM knowledge_pages WHERE id = ${f.pageId}::uuid FOR UPDATE`
+    result = call('nessie_agent_core_reconcile', f.context, {
+      ...f.body, agentId: f.agent.id, action: 'use_draft', expectedLatestVersionId: f.draft.id,
+    })
+    await waitForBlockedWriter(tx)
+    await tx.agentAccessCredential.update({
+      where: { id: f.context.actorContext.actionContext.agentCredentialId }, data: { revokedAt: new Date() },
+    })
+  })
+  assert.equal((await result as { code: string }).code, 'APPROVAL_AUTHORITY_DENIED')
+  assert.equal((await f.read()).json().data.core.state, 'draft_pending')
 })
