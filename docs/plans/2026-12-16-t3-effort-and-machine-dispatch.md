@@ -1,0 +1,76 @@
+# T3 effort, machine capacity and direct dispatch
+
+Ticket 50e8c836-ea4b-4752-a5a7-1719600fad5a. Source baseline is Nessie
+`a6ef558e4e538ced8f1603f5ae70bf9176ca79a9`, with Nessie Computer pinned at
+`a6ed9695e0a0dd273069e5af01d48ae563c8e35f`. The Computer pin is on
+`origin/t3/wave3-isolated-t3-session` and is not an ancestor of the inspected
+Computer `origin/main` (`6ead2faa4aed7280bf6ad919c9ab224eff89575f`).
+
+## Interface check
+
+- **Provider options.** The Computer's built-in `t3-code` local MCP bridge in
+  `executor/src/t3-code-mcp.ts` calls `t3 thread start --json` and only forwards
+  provider and model. Installed T3 0.1.16 also advertises repeatable `--option`.
+  The CLI launch receipt only includes thread, project and run IDs in inspected
+  T3 source. The T3 MCP `orchestrator_capabilities` catalogue reports values per
+  provider and model. Nessie already revalidates that catalogue in ticket
+  workspace selection and persists configured selection separately from run
+  evidence. Reuse the live catalogue and the typed launch/read contracts.
+- **Live machine capacity.** Computer samples hardware locally but only sends the
+  monitor while it has a viewing lease. The signed heartbeat stores snapshots
+  only during that lease. The Computer detail monitor renews it, but
+  `readDevAgentCapacity` only reads persisted snapshots. Load expires after
+  30 seconds and allowances are suppressed when load is missing. Renew the
+  existing lease for entitled machines and preserve the pairing owner's
+  allowance boundary. The separate local T3 sidebar is opt-in, excludes child
+  threads and caps rows. Its displayed row count cannot stand in for an active
+  session count. Toolchain and checkout readiness also need positive host
+  evidence. An operator workspace's installed-tools declaration only proves
+  what it declares, and stock routes currently have an empty tools list.
+- **Direct dispatch.** T3's linked-environment delegation explicitly refuses
+  worktree isolation in `RemoteDelegation.ts`. The existing alternative is a
+  top-level `t3_thread_launch` with a worktree strategy on the selected
+  environment. Nessie's `DevEnvironment`, `DevThreadLink` and ticket writer
+  already bind that direct route, admission and the request receipt. The
+  `dev_thread_start` handler requires active ticket work and a verified checkout
+  route, so a CTO's human planning turn cannot use it directly. Never use
+  linked delegation or a hand-built checkout as a substitute.
+- **CTO readiness and registration.** The runtime offers readiness to ordinary
+  shared agents. The worker requires an explicit project ID even in a DM,
+  current full project access, the direct human turn, Dev access, and
+  ownership of the specific app connection. Multiple effect failures returned
+  the same denial. The grants are descriptor-bound through Accounts. Dev
+  Machines already has the T3 Code section with Connect, Use for Dev, connection
+  state, agent grants and Runs on. The REST registration list uses the selected
+  team for registered rows but scopes its separate registration lookup globally
+  because the instance is unique. Registration and inspection need the same
+  Dev entitlement as the conversation. There is an existing surface and no
+  new screen is required.
+
+Use the existing signed heartbeat and T3 interfaces. Capacity samples must be
+bounded, fresh and scoped to the selected team's machines. Toolchain or
+workspace data that the host cannot attest must remain unknown. A request for
+approval can describe missing or unverified requirements. Setup is a human
+decision through the existing card.
+
+## Live verification after deployment
+
+These steps are pending. No post-deploy verification was run during implementation.
+
+1. Select the authorised team. In Dev › Machines, check the separately connected
+   Mac mini and Maxis environments and their Runs on bindings. Confirm the CTO
+   has the T3 Code grant in Accounts and the human has Dev access.
+2. From the person's CTO DM, call `dev_machines`. Verify fresh non-null CPU,
+   memory totals/free bytes and active T3 session readings for both machines.
+   Check OS, checkout and toolchain facts. Verify a stale reading is unknown.
+3. In the same DM, and in a joined project conversation, call
+   `dev_t3_readiness` and confirm the correct registered environment and model
+   options. Test a missing registration and a revoked agent grant in a test
+   team. Confirm the response gives the relevant setup action.
+4. Select Maxis's environment and a registered project on that host. Launch a
+   standalone T3 parent in a worktree with an advertised effort. Confirm the
+   created thread's environment and worktree in T3. Compare the configured
+   options with the run's observed model and effort. Check that missing
+   upstream observations display as unknown.
+5. Repeat with a value outside that model's catalogue. Verify the preflight
+   refuses it and no thread or worktree is created.
