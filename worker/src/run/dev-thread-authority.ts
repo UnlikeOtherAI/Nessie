@@ -24,6 +24,7 @@ export function devRunTeam(ctx: BuiltinToolRuntimeContext) {
 const setupRemedies = {
   live_turn: 'Send a new message in your DM with the agent or in a project room you have joined.',
   selected_team: 'Select the team that owns this conversation.',
+  team_membership: 'Ask a team administrator for membership in the selected team.',
   project_access: 'Choose an active project in the selected team that you can edit.',
   dev_section: 'Ask a team administrator for access to Dev.',
   supervision: 'Ask the team administrator who manages your supervised access.',
@@ -120,6 +121,10 @@ async function readSetupTurn(ctx: BuiltinToolRuntimeContext, signal: AbortSignal
   const member = await resolveLiveActingMember(ctx)
   signal.throwIfAborted()
   if (member.userId !== userId || member.teamId !== teamId) throw setupDenied('selected_team')
+  if (!member.uoaMembershipVerified && !await prisma.teamMember.count({ where: { teamId, userId } })) {
+    throw setupDenied('team_membership')
+  }
+  signal.throwIfAborted()
   if (projectId) {
     if (!await prisma.project.count({ where: { id: projectId, organizationId, ...projectInTeamWhere(teamId),
         channelRoot: false, archivedAt: null, deletedAt: null } })) throw setupDenied('project_access')

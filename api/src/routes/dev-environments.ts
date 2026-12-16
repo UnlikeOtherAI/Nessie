@@ -19,6 +19,9 @@ export function registerDevEnvironmentRoutes(app: FastifyInstance, deps: RouteDe
     const admission = await consumeActorHumanAuthority(prisma, actor)
     if (admission?.status !== 'allowed' || (admission.entitlements.kind === 'uoa'
       && !admission.entitlements.teamIds.includes(teamId))) return null
+    if (admission.entitlements.kind === 'local' && !await prisma.teamMember.count({
+      where: { teamId, userId: actor.actor.actorId },
+    })) return null
     return { organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
       uoaMembershipVerified: admission.entitlements.kind === 'uoa' }
   }

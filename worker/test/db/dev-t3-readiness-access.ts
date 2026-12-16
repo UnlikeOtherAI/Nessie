@@ -82,6 +82,13 @@ export function readinessAccessChecks(fixture: () => Fixture) {
     const unscoped = { ...turn, actorContext: { ...turn.actorContext, tenant },
       channel: { ...turn.channel, owningTeamId: seed.teamId } }
     await assert.rejects(readiness(unscoped, { environmentId }, []), /"missing":"selected_team"/)
+    const member = { teamId: seed.teamId, userId }
+    await prisma.teamMember.delete({ where: { teamId_userId: member } })
+    try {
+      await assert.rejects(readiness(turn, { environmentId }, []), /"missing":"team_membership"/)
+    } finally {
+      await prisma.teamMember.create({ data: member })
+    }
     const ungranted = await readiness(turn, { environmentId }, []) as { missing: string }
     assert.equal(ungranted.missing, 'nessie_ticket_thread_access')
     await grant(true)

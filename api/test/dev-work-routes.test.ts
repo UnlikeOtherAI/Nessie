@@ -70,6 +70,15 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     } finally {
       await prisma.teamSectionRule.delete({ where: { teamId_subject_section: scope } })
     }
+    const member = { teamId, userId }
+    await prisma.teamMember.delete({ where: { teamId_userId: member } })
+    try {
+      const response = await app.inject({ method: 'GET', url })
+      assert.equal(response.statusCode, 403)
+      assert.match(response.body, /Membership in the selected team is required/)
+    } finally {
+      await prisma.teamMember.create({ data: member })
+    }
   })
   it('shows the persisted ticket, detail and timeline after disconnect', async () => {
     const list = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/work?limit=1' })
