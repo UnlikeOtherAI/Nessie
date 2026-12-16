@@ -259,6 +259,9 @@ dbTest('a final batch supersedes a disconnect during compaction and preserves th
 })
 
 for (const [mode, name] of [
+  ['mixed', 'a final owner replaces a legacy disconnect committed between claim and publication'],
+  ['mixed-crash', 'a sweep restores an expired final claim over a legacy completed partial record'],
+  ['published', 'a failed retry cannot release a published disconnect or discard its attachment'],
   ['upgrade', 'final speech replaces a legacy completed disconnect during a rolling upgrade'],
   ['commit', 'lost publication acknowledgement preserves the committed transcript download on retry'],
   ['late', 'a late final batch replaces a committed disconnect on the same message'],
@@ -272,7 +275,7 @@ for (const [mode, name] of [
     const { readVoiceCallRecord } = await import('@nessie/schemas')
     const { claimTranscript } = await import('../src/services/voice/voice-transcript-claim.js')
     const { sweepVoiceTranscripts } = await import('../src/services/voice/voice-transcript-recovery.js')
-    const { recordVoiceTranscriptBatch, finalizeInterruptedVoiceTranscript } =
+    const { recordVoiceTranscriptBatch, finalizeInterruptedVoiceTranscript, saveSnapshot } =
       await import('../src/services/voice/voice-transcript-batches.js')
     const { rm } = await import('node:fs/promises')
     const f = await seed('voice-restart', 'shared')
@@ -291,7 +294,49 @@ for (const [mode, name] of [
         lines: [{ speaker: 'user', text: 'First', startMs: 0, endMs: 100 }] })
       const batch = { batchNumber: 2, final: true, durationMs: 3000, endedFor: 'credits_exhausted' as const,
         lines: [{ speaker: 'assistant' as const, text: 'Last answer', startMs: 110, endMs: 200 }] }
-      if (mode === 'recovery' || mode === 'legacy') {
+      if (mode === 'published') {
+        const snapshot = await claimTranscript(prisma, session.id, teamId)
+        assert(snapshot.claim)
+        await saveSnapshot(deps, snapshot, { actorContext, log })
+        const read = async () => (await prisma.voiceSession.findUniqueOrThrow({
+          where: { id: session.id },
+        })).transcriptClaim
+        const published = await read()
+        assert.equal((published as { published: boolean }).published, true)
+        const broken = { prisma, fileService: { store: async () => { throw new Error('upload unavailable') } },
+          personDisplays: createLivePersonDisplayResolver() }
+        await assert.rejects(saveSnapshot(broken as never, snapshot, { actorContext, log }), /upload unavailable/)
+        assert.deepEqual(await read(), published)
+        return
+      } else if (mode === 'mixed' || mode === 'mixed-crash') {
+        // Base snapshots its partial speech before the final batch is accepted.
+        const stale = await prisma.message.findUniqueOrThrow({ where: { id: first.messageId! } })
+        const pending = await claimTranscript(prisma, session.id, teamId, batch)
+        assert(pending.claim)
+        await prisma.$transaction(async tx => {
+          await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${session.id}::uuid FOR UPDATE`
+          await tx.message.update({ where: { id: stale.id }, data: {
+            content: stale.content, metadata: stale.metadata as object,
+          } })
+          await tx.voiceSession.update({ where: { id: session.id }, data: {
+            transcriptComplete: true, status: 'ended', endedAt: new Date(),
+          } })
+        })
+        if (mode === 'mixed') {
+          const duplicate = await recordVoiceTranscriptBatch(deps, { actorContext, session, log, ...batch })
+          assert.equal(duplicate.complete, false)
+          assert((await saveSnapshot(deps, pending, { actorContext, log })).complete)
+        } else {
+          await prisma.voiceSession.update({ where: { id: session.id },
+            data: { transcriptClaim: { ...pending.claim, expires: 0 } } })
+          await Promise.all([sweepVoiceTranscripts(deps, log), sweepVoiceTranscripts(deps, log)])
+        }
+        // Inspect before a duplicate POST could itself repair the lost generation.
+        const published = await prisma.message.findUniqueOrThrow({ where: { id: stale.id } })
+        assert.match(published.content, /Last answer/)
+        assert.equal(readVoiceCallRecord(published.metadata)?.partial, false)
+        assert((await recordVoiceTranscriptBatch(deps, { actorContext, session, log, ...batch })).complete)
+      } else if (mode === 'recovery' || mode === 'legacy') {
         const pending = await claimTranscript(prisma, session.id, teamId, batch)
         assert(pending.claim)
         const { id, generation, final } = pending.claim

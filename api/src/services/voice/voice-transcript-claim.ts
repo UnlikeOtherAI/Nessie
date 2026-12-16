@@ -39,11 +39,19 @@ export const claimTranscript = (db: PrismaClient, sessionId: string, teamId: str
   db.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${sessionId}::uuid FOR UPDATE`
     const session = await tx.voiceSession.findUniqueOrThrow({ where: { id: sessionId } })
-    const skip = { session, batches: [], claim: null, compact: false }
     const prior = TranscriptJob.safeParse(session.transcriptClaim).data
-    const legacy = batch?.final ? await legacyDisconnect(tx, session) : null
-    if ((session.transcriptComplete && !legacy) || (!batch && prior?.published)) return skip
+    const legacy = await legacyDisconnect(tx, session)
+    const skip = { session: legacy ? { ...session, transcriptComplete: false } : session,
+      batches: [], claim: null, compact: false }
     if (expiredId && (prior?.id !== expiredId || prior.expires > Date.now())) return skip
+    if (session.transcriptComplete && !legacy) {
+      // A legacy server may have committed the real final record as well.
+      if (expiredId) await tx.voiceSession.update({
+        where: { id: sessionId }, data: { transcriptClaim: Prisma.DbNull },
+      })
+      return skip
+    }
+    if ((legacy && !batch?.final && !prior?.final) || (!batch && prior?.published)) return skip
     if (batch) await tx.voiceTranscriptBatch.upsert({
       where: { voiceSessionId_batchNumber: { voiceSessionId: sessionId, batchNumber: batch.batchNumber } },
       create: { voiceSessionId: sessionId, batchNumber: batch.batchNumber,
@@ -68,7 +76,7 @@ export const claimTranscript = (db: PrismaClient, sessionId: string, teamId: str
       ? { id: randomUUID(), generation: batches.length, final, teamId, expires: Date.now() + 120_000,
         durationMs: batch?.durationMs ?? prior?.durationMs,
         endedFor: batch?.endedFor ?? prior?.endedFor,
-        attachmentId: prior?.attachmentId ?? legacy?.transcriptAttachmentId ?? null }
+        attachmentId: legacy?.transcriptAttachmentId ?? prior?.attachmentId ?? null }
       : null
     const updated = await tx.voiceSession.update({ where: { id: sessionId }, data: {
       lastTranscriptBatch: Math.max(session.lastTranscriptBatch, batch?.batchNumber ?? 0),

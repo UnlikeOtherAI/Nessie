@@ -14,7 +14,8 @@ export type VoiceRecoveryDeps = TranscriptBatchDeps & { humanAuthority: HumanAut
  * No client, provider credential or stored bearer token is needed to retry. */
 export const sweepVoiceTranscripts = async (deps: VoiceRecoveryDeps, log: TranscriptBatchLog) => {
   const rows = await deps.prisma.voiceSession.findMany({
-    where: { transcriptComplete: false, transcriptClaim: { path: ['expires'], lte: Date.now() } },
+    where: { transcriptClaim: { path: ['expires'], lte: Date.now() },
+      OR: [{ transcriptComplete: false }, { transcriptClaim: { path: ['final'], equals: true } }] },
     orderBy: { updatedAt: 'asc' }, take: 12,
   })
   for (const session of rows) {
@@ -40,7 +41,7 @@ export const sweepVoiceTranscripts = async (deps: VoiceRecoveryDeps, log: Transc
     } catch (err) {
       // Rotate a blocked job so it cannot starve the rest of the sweep.
       await deps.prisma.voiceSession.updateMany({
-        where: { id: session.id, transcriptClaim: { path: ['id'], equals: job.id } },
+        where: { id: session.id, transcriptClaim: { equals: job } },
         data: { transcriptClaim: { ...job, expires: Date.now() + 120_000 } },
       })
       log.warn({ err, sessionId: session.id }, 'Voice transcript recovery deferred')

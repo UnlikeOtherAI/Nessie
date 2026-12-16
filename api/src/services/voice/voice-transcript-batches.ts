@@ -12,7 +12,7 @@ import {
 
 import { publishMessageNew } from '../message-delivery.js'
 import { organizationPersonNames } from '../organization-person-names.js'
-import { claimTranscript, ownsTranscript, type TranscriptSnapshot } from './voice-transcript-claim.js'
+import { claimTranscript, legacyDisconnect, ownsTranscript, type TranscriptSnapshot } from './voice-transcript-claim.js'
 import { compactCallTranscript } from './voice-compaction.js'
 import { requireVoiceThreadWriteAccess } from './voice-record-access.js'
 import {
@@ -219,6 +219,7 @@ const persistTranscriptRecord = async (
   })
 
   let messageId = session.transcriptMessageId
+  let previousAttachment = snapshot.claim?.attachmentId
   let createdNewMessage = false
   let superseded = false
   let complete = false
@@ -229,14 +230,17 @@ const persistTranscriptRecord = async (
       const latest = await tx.voiceSession.findUniqueOrThrow({
         where: { id: session.id, organizationId: session.organizationId, userId: session.userId,
           agentId: session.agentId, channelId: session.channelId, threadId: session.threadId },
-        select: { id: true, transcriptClaim: true, transcriptMessageId: true, transcriptComplete: true, endedAt: true },
       })
-      if (latest.transcriptComplete || !await ownsTranscript(tx, latest, snapshot)) {
+      // Older disconnect writers can set the bit without clearing our claim.
+      // Only the final owner may replace their partial message and attachment.
+      const legacy = await legacyDisconnect(tx, latest)
+      complete = latest.transcriptComplete && !legacy
+      if (complete || (legacy && !snapshot.claim?.final) || !await ownsTranscript(tx, latest, snapshot)) {
         superseded = true
-        complete = latest.transcriptComplete
         messageId = latest.transcriptMessageId
         return
       }
+      previousAttachment = legacy?.transcriptAttachmentId ?? previousAttachment
       if (latest.transcriptMessageId) {
         await tx.message.update({
           where: { id: latest.transcriptMessageId, threadId: session.threadId, agentId: session.agentId,
@@ -296,7 +300,7 @@ const persistTranscriptRecord = async (
 
   // Files are immutable. Keep the previous attachment readable until its
   // replacement has committed, then retire just the losing upload.
-  const obsolete = superseded ? attachmentId : snapshot.claim?.attachmentId
+  const obsolete = superseded ? attachmentId : previousAttachment
   if (obsolete) await fileService.delete(obsolete, session.organizationId, attribution)
     .catch(err => input.log.warn({ err }, 'Could not remove superseded voice transcript'))
   if (superseded) {
@@ -332,9 +336,10 @@ export const saveSnapshot = async (deps: TranscriptBatchDeps, snapshot: Transcri
       endedFor: claim?.final ? claim.endedFor : undefined, log: input.log,
     })
   } catch (error) {
-    // Release just this attempt. A crash instead expires the lease.
+    // Compare the entire lease. Publication keeps its ID but adds the
+    // attachment and published flag, even when the commit response is lost.
     if (claim) await deps.prisma.voiceSession.updateMany({
-      where: { id: session.id, transcriptClaim: { path: ['id'], equals: claim.id } },
+      where: { id: session.id, transcriptClaim: { equals: claim } },
       data: { transcriptClaim: { ...claim, expires: 0 } },
     })
     throw error
