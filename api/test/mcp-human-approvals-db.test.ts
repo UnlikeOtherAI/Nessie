@@ -39,8 +39,9 @@ const paired = async (prisma: PrismaClient, human: McpToolContext['actorContext'
   const { organizationId, projectId, teamId } = human.tenant
   const userId = human.actor.actorId
   assert.ok(projectId && teamId)
-  if (!human.actionContext.uoaIdentity) await prisma.projectMember.upsert({ where: { projectId_userId: { projectId, userId } },
-    create: { projectId, userId }, update: {} })
+  if (!human.actionContext.uoaIdentity) await prisma.projectMember.upsert({
+    where: { projectId_userId: { projectId, userId } }, create: { projectId, userId }, update: {},
+  })
   const { tokenVersion } = await prisma.user.findUniqueOrThrow({
     where: { id: userId }, select: { tokenVersion: true },
   })
@@ -229,11 +230,16 @@ dbTest('general approval uses the same decision and chained audit receipt', asyn
     assert.equal(result.approval?.status, decision === 'approve' ? 'approved' : 'rejected', JSON.stringify(result))
     const log = await prisma.auditLog.findFirstOrThrow({ where: { resourceId: row.id, resourceType: 'approval',
       action: decision === 'approve' ? 'approval.approved' : 'approval.rejected' } })
-    const metadata = log.metadata as { argsHash: string; contextHash: string; actorUserId: string; agentCredentialId: string }
+    const metadata = log.metadata as {
+      argsHash: string; contextHash: string; actorUserId: string; agentCredentialId: string
+    }
     const reviewedContextHash = createHash('sha256').update(stableStringify(row.context)).digest('hex')
     assert.ok(log.entryHash)
-    assert.deepEqual([log.actorId, metadata.actorUserId, metadata.agentCredentialId, metadata.argsHash, metadata.contextHash],
-      [s.userId, s.userId, context.actorContext.actionContext.agentCredentialId, 'reviewed-checklist-hash', reviewedContextHash])
+    assert.equal(log.actorId, s.userId)
+    assert.equal(metadata.actorUserId, s.userId)
+    assert.equal(metadata.agentCredentialId, context.actorContext.actionContext.agentCredentialId)
+    assert.equal(metadata.argsHash, 'reviewed-checklist-hash')
+    assert.equal(metadata.contextHash, reviewedContextHash)
   }
 })
 

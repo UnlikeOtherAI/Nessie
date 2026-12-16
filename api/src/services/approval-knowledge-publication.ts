@@ -4,8 +4,8 @@ import {
   isAgentCoreDocumentPage, KnowledgeConflictError, KnowledgePageRevisionConflictError, loadSpaceViewer,
 } from '@nessie/knowledge'
 import {
-  captureSavedActorAuthority, consumeActorHumanAuthority, createUoaHumanAdmission, liveEntitlementsMatchReader, prepareActorHumanAuthority,
-  resolveDisclosureViewer, type HumanAuthorityAdmission,
+  captureSavedActorAuthority, consumeActorHumanAuthority, createUoaHumanAdmission, liveEntitlementsMatchReader,
+  prepareActorHumanAuthority, resolveDisclosureViewer, type HumanAuthorityAdmission,
 } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { documentTriggerOnPagePublished } from '@nessie/team-admin'
