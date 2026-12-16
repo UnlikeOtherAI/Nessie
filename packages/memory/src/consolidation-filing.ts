@@ -221,11 +221,13 @@ export const decideMemoryMerge = async (
      FROM thoughts
      WHERE organization_id = $1::uuid AND team_id = $2::uuid AND deleted_at IS NULL
        AND audience_type = $3::"ThoughtAudienceType" AND audience_id = $4::uuid
+       -- The same run can produce a similar episode and method. Only compare like kinds.
+       AND metadata->>'kind' = $7
        AND embedding IS NOT NULL AND embedding_model = $6
      ORDER BY embedding <=> $5::vector
      LIMIT 1`,
     [input.organizationId, input.teamId, input.audienceType, input.audienceId,
-      `[${input.embedding.join(',')}]`, input.embeddingModel],
+      `[${input.embedding.join(',')}]`, input.embeddingModel, input.kind],
   )
   type Nearest = { id: string; metadata: Record<string, unknown> | null; similarity: number }
   const row = nearest.rows[0] as Nearest | undefined

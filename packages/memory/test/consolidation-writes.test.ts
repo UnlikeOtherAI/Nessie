@@ -73,3 +73,11 @@ test('a proposed standing instruction with both human and agent citations stays 
   assert.deepEqual(write.target, { kind: 'person', cardSlot: null, userId: SAM })
   assert.equal(write.text, 'Use the weekly format.')
 })
+
+test('learning about an agent or a person stays in its original scope outside the nomination queue', () => {
+  for (const subject of ['agent', 'person', null] as const) {
+    const plan = planMemoryWrites(candidate({ subject, kind: 'procedure', memoryType: 'procedural' }), messages)
+    assert.equal(plan.widen, false)
+    assert.deepEqual(plan.writes.map(write => write.target), [{ kind: 'source' }])
+  }
+})

@@ -58,8 +58,7 @@ export const practiceReviewer = (prisma: PrismaClient, config: CaptureConfig, pa
   try {
     let slot = 'explicit'
     if (candidate) {
-      if (!candidate.learning || !text || candidate.subject !== 'other' || candidate.memoryCategory !== 'fact'
-        || candidate.cardSlot || candidate.agentDocument || candidate.episode) return 0
+      if (!candidate.learning || !text) return 0
       const kind = practiceKind.parse(candidate.kind)
       const evidence = practiceEvidence.parse({ messageIds: candidate.sourceMessageIds, original: candidate.content,
         ...(candidate.about ? { about: candidate.about } : {}),

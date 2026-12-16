@@ -62,7 +62,12 @@ export const planMemoryWrites = (
     ? soleHumanAuthor(candidate, messages) : null
   const subjectUserId = candidate.subject === 'person' && person ? { subjectUserId: person } : {}
   const source: MemoryWrite = { candidate, ...subjectUserId, target: { kind: 'source' }, text: candidate.content }
-  if (candidate.kind !== 'preference') return { widen: true, writes: [source] }
+  if (candidate.kind !== 'preference') {
+    // A lesson about one agent or person is ordinary source learning, never a review draft.
+    const widen = candidate.subject === 'other' && candidate.memoryCategory === 'fact'
+      && !candidate.cardSlot && !candidate.agentDocument && !candidate.episode
+    return { widen, writes: [source] }
+  }
   if (!person) return { widen: false, writes: [source] }
   return {
     widen: false,

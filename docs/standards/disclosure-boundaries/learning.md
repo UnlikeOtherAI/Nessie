@@ -63,7 +63,7 @@
     agent's configuration page. Personal preferences use a card slot (form of address,
     language, tone or answer format) when applicable, so a new value replaces the old.
   - **Room and personal repeats and corrections.** Before a memory is written its embedding is
-    compared with the same audience's active memories, with no model call: at
+    compared with active memories of its kind in the same audience. At
     `DUPLICATE_SIMILARITY` (0.95) it is a repeat that refreshes the memory it
     repeats; at `SUPERSEDE_SIMILARITY` (0.85) with the same kind and "about"
     it is a newer statement that takes the older one out of every active read
