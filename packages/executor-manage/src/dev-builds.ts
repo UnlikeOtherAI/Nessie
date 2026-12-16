@@ -231,6 +231,12 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
         return revisions?.length ? { ...job, revision: revisions[0], revisions } : job
       })
       coverage = { ...coverage, status }
+    } else if (coverage) {
+      selectedJobs = selectedJobs.map(job => {
+        const revisions = job.revisions?.map(revision => revision.status === 'historical'
+          ? revision : { ...revision, status: 'missing' as const })
+        return revisions?.length ? { ...job, revision: revisions[0], revisions } : job
+      })
     }
     const selectedWorkers = id ? workers.filter(w => w.id === selected[0]?.machineId)
       : context.taskId ? workers.filter(w => selectedJobs.some(j => j.machineId === w.id))
