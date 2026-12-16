@@ -1,8 +1,8 @@
 import { formatNessieResourceLink } from '../nessie-resource-link.js'
-import { Readable } from 'node:stream'
-import { attributionFromActorContext, type FileService } from '@nessie/runtime'
+import type { FileService } from '@nessie/runtime'
 import {
   canWriteSpace,
+  type KnowledgePageRecord,
   type KnowledgeProvider,
 } from '@nessie/knowledge'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -11,12 +11,13 @@ import { fileServiceFor } from '../file-service.js'
 import { buildSpaceViewerPrincipal } from './access.js'
 import { resolveKnowledgeAccessViewers } from './knowledge.js'
 import { versionDisclosureFromConsumedSources } from './knowledge-basis.js'
+import { storeMarkdownDocument } from './knowledge-document-io.js'
+import { publishSavedDocument } from './knowledge-document-publication.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import { prepareBoardResearchDossier } from '../board-research-dossier.js'
 
 const MAX_BODY_CHARS = 200_000
 const MAX_LABELS = 16
-const MARKDOWN_MIME = 'text/markdown'
 
 /** Filenames are the title plus `.md`, with path separators neutralised. */
 const toMarkdownFilename = (title: string): string => {
@@ -85,7 +86,7 @@ export const runKbDocumentComposeTool = async (
   // readers of the same bytes; if they disagree, the safe move is to save
   // nothing rather than file a document nobody reviewed.
   if (session && session.markdown !== markdown) {
-    await recorder?.finalizeOutstanding('save_failed')
+    if (context.toolCallId) await recorder?.finalize(context.toolCallId, 'save_failed')
     throw new Error(
       'The streamed document did not match the final arguments, so nothing was saved. '
       + 'Write the document again.',
@@ -163,20 +164,14 @@ export const runKbDocumentComposeTool = async (
   }
 
   const fileService = dependencies.files ?? fileServiceFor(context.prisma)
-  const attribution = attributionFromActorContext(context.actorContext)
   const filename = toMarkdownFilename(input.title)
-  const { attachment } = await fileService.store({
-    attribution,
-    body: Readable.from([Buffer.from(markdown, 'utf8')]),
-    filename,
-    mime: MARKDOWN_MIME,
-    organizationId,
-    scope: { projectId: space.projectId, spaceId: space.id, teamId: space.teamId },
-    uploaderId: context.actorContext.actor.actorId,
+  const { attachment, attribution } = await storeMarkdownDocument(context, fileService, {
+    content: markdown, filename, organizationId, space,
   })
 
+  let page: KnowledgePageRecord
   try {
-    const page = await provider.createPage({
+    page = await provider.createPage({
       ...(dossier ? { inferenceOrigin: null } : {}),
       attachmentId: attachment.id,
       authorId: context.agentId,
@@ -194,67 +189,71 @@ export const runKbDocumentComposeTool = async (
       taskId: input.taskId ?? null,
       title: filename,
     })
-
-    // The immutable version has the run's source basis, so publish remains safe
-    // for the subset of this home that may read it.
-    const published = space.visibility === 'private'
-    if (published) {
-      await provider.publishPage({
-        actorUserId: context.actorContext.actionContext.effectiveUserId ?? null,
-        organizationId,
-        pageId: page.id,
-      })
-    }
-
-    const versionNumber = page.latestVersion?.versionNumber ?? 1
-    // Deliberately NOT conditional on the session still being `saving`. The
-    // document exists by now, so a status this executor lost a race over is the
-    // stale fact, not this write — the fence is the claim alone. What a refusal
-    // leaves behind, and why the page stays, is in `document-session-claim.ts`.
-    const settled = session
-      ? await settleDocumentSession(context.prisma, {
-        claimToken: session.claimToken,
-        data: {
-          attachmentId: attachment.id,
-          chars: markdown.length,
-          finishedAt: new Date(),
-          pageId: page.id,
-          parentPageId,
-          published,
-          spaceId,
-          status: 'saved',
-          title: filename,
-          versionNumber,
-        },
-        sessionId: session.sessionId,
-        settle: 'save',
-      })
-      : 'applied'
-
-    if (session && settled === 'applied') await recorder?.saved(session.sessionId)
-
-    return {
-      inputSummary: `spaceId=${spaceId} title=${filename}`,
-      outputPreview:
-        `Saved ${formatNessieResourceLink({ kind: 'document', id: page.id, name: filename, spaceId })} `
-        + `(${markdown.length} characters) to space "${space.name}"`
-        + `${stored?.overrideSpaceId ? ' — the person moved it there from the document window' : ''}`
-        + `. pageId=${page.id}, version ${versionNumber}. `
-        + (published
-          ? 'It is published in that private space.'
-          : 'It is a draft; call kb_publish_request when it is ready for review.')
-        + (settled === 'superseded'
-          ? ' Another executor took this run over while the document was being filed, so the '
-            + 'document window may still show it as interrupted; the document itself is saved.'
-          : ''),
-      knowledgeDiscovery: { kind: 'write' },
-      toolName: 'kb_document_compose',
-    }
   } catch (error) {
     // Never leave bytes behind that no page points at.
     await fileService
       .delete(attachment.id, organizationId, attribution, undefined, { onlyUnreferenced: true })
       .catch(() => undefined)
+    if (context.toolCallId) await recorder?.finalize(context.toolCallId, 'save_failed')
     throw error
+  }
+
+  const version = page.latestVersion
+  if (!version) throw new Error('The saved document has no readable version.')
+  // The immutable version has the run's source basis, so publish remains safe
+  // for the subset of this home that may read it.
+  const { published, warning } = space.visibility === 'private'
+    ? await publishSavedDocument(provider, {
+        actorUserId: context.actorContext.actionContext.effectiveUserId ?? null,
+        expectedSpaceId: space.id,
+        expectedVersionId: version.id,
+        organizationId,
+        pageId: page.id,
+      })
+    : { published: false, warning: undefined }
+
+  const { versionNumber } = version
+  // Deliberately NOT conditional on the session still being `saving`. The
+  // document exists by now, so a status this executor lost a race over is the
+  // stale fact, not this write — the fence is the claim alone. What a refusal
+  // leaves behind, and why the page stays, is in `document-session-claim.ts`.
+  const settled = session
+    ? await settleDocumentSession(context.prisma, {
+      claimToken: session.claimToken,
+      data: {
+        attachmentId: attachment.id,
+        chars: markdown.length,
+        finishedAt: new Date(),
+        pageId: page.id,
+        parentPageId,
+        ...(published !== undefined ? { published } : {}),
+        spaceId,
+        status: 'saved',
+        title: filename,
+        versionNumber,
+      },
+      sessionId: session.sessionId,
+      settle: 'save',
+    })
+    : 'applied'
+
+  if (session && settled === 'applied') await recorder?.saved(session.sessionId)
+
+  return {
+    inputSummary: `spaceId=${spaceId} title=${filename}`,
+    outputPreview:
+      `Saved ${formatNessieResourceLink({ kind: 'document', id: page.id, name: filename, spaceId })} `
+      + `(${markdown.length} characters) to space "${space.name}"`
+      + `${stored?.overrideSpaceId ? ' — the person moved it there from the document window' : ''}`
+      + `. pageId=${page.id}, version ${versionNumber}, versionId=${version.id}. `
+      + (warning ?? (published
+        ? 'It is published in that private space.'
+        : 'It is a draft; call kb_publish_request when it is ready for review.'))
+      + (settled === 'superseded'
+        ? ' Another executor took this run over while the document was being filed, so the '
+          + 'document window may still show it as interrupted; the document itself is saved.'
+        : ''),
+    knowledgeDiscovery: { kind: 'write' },
+    toolName: 'kb_document_compose',
   }
 }

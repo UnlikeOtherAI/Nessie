@@ -5398,6 +5398,9 @@ model AgentBinding {
 }
 
 model Run {
+  memoryConsolidationStartedAt DateTime? @map("memory_consolidation_started_at") @db.Timestamptz(6)
+  teamPracticeReviews TeamPracticeReview[]
+  memoryProgress MemoryConsolidationProgress?
   independentAdmissionReceipt IndependentRunAdmissionReceipt?
   /// Immutable stable original authority, captured once on first enqueue of a new run.
   authorizationOrigin Json? @map("authorization_origin")
@@ -13188,6 +13191,7 @@ model VoiceSession {
   transcriptMessageId  String? @unique @map("transcript_message_id") @db.Uuid
   lastTranscriptBatch  Int     @default(0) @map("last_transcript_batch")
   transcriptComplete   Boolean @default(false) @map("transcript_complete")
+  transcriptClaim      Json?   @map("transcript_claim")
 
   startedAt DateTime  @default(now()) @map("started_at")
   endedAt   DateTime? @map("ended_at")
@@ -21044,4 +21048,49 @@ model DevBuildSample {
   @@id([stream, bucket])
   @@index([at])
   @@map("dev_build_samples")
+}
+
+model MemoryConsolidationProgress {
+  teamId String @map("team_id") @db.Uuid
+  runId String @id @map("run_id") @db.Uuid
+  run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
+  stage String
+  candidates Json?
+  sourceDigest String @map("source_digest")
+  startedAt DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+
+  @@map("memory_consolidation_progress")
+}
+
+/// Private, run-bound review receipts. Only the approved projection becomes a Thought.
+model TeamPracticeReview {
+  id          String   @id @default(uuid()) @db.Uuid
+  runId       String   @map("run_id") @db.Uuid
+  run         Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+  teamId      String   @map("team_id") @db.Uuid
+  agentId     String   @map("agent_id") @db.Uuid
+  requesterId String   @map("requester_id") @db.Uuid
+  slot        String
+  attempt     Int
+  kind        String
+  draft       Json
+  evidence    Json
+  version     String
+  decision    String   @default("pending")
+  reason      String?
+  thoughtId   String?  @unique @map("thought_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  claimedAt       DateTime? @map("claimed_at") @db.Timestamptz(6)
+  claimOwner      String?   @map("claim_owner") @db.Uuid
+  legacyDuplicateOf String? @map("legacy_duplicate_of") @db.Uuid
+  sourceDigest    String?   @map("source_digest")
+  expiresAt       DateTime? @map("expires_at") @db.Timestamptz(6)
+  retries         Int       @default(0)
+  approvedBinding String?   @map("approved_binding")
+  reviewedTools   String[]  @default([]) @map("reviewed_tools")
+
+  @@unique([runId, slot, attempt], map: "team_practice_source_attempt")
+  @@unique([teamId, version], map: "team_practice_team_version")
+  @@map("team_practice_reviews")
 }

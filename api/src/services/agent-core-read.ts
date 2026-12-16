@@ -22,6 +22,7 @@ export const readAgentCoreForPerson = async (
   try {
     return await readCanonicalAgentCore(deps.prisma, deps.fileService, {
       agentId,
+      allowProvenEmpty: true,
       authorize: async (document) => {
         const space = await coreKnowledge.provider.getSpace(
           actorContext.tenant.organizationId,

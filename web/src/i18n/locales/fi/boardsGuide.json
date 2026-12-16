@@ -112,7 +112,8 @@
     "title": "Kommentit, tiedostot, dokumentit ja tunnisteet",
     "text": [
       "Napsauta korttia avataksesi sen. Jokainen kenttä tallentuu heti, kun muutat sitä.",
-      "Tiketti näyttää koko kuvauksensa, kun avaat sen; pitkä kuvaus tekee tiketistä vieritettävän. Muuta sitä valitsemalla <strong>Muokkaa kuvausta</strong> tai napsauttamalla tekstiä."
+      "Tiketti näyttää koko kuvauksensa, kun avaat sen; pitkä kuvaus tekee tiketistä vieritettävän. Muuta sitä valitsemalla <strong>Muokkaa kuvausta</strong> tai napsauttamalla tekstiä.",
+      "Pyydä projektikanavalla jaettua agenttia, jolla on tarvittavat oikeudet, etsimään tiketti tunnuksen tai tekstin perusteella ja linkittämään siihen sovittu suunnitelma. Jos projektin jäsenet eivät voi lukea asiakirjaa, päätät itse, tehdäänkö siitä kopio."
     ],
     "items": [
       "<strong>Kommentit</strong>: kirjoita alalaidan ruutuun ja valitse <strong>Julkaise</strong>. <strong>Liitä</strong> lisää tiedoston joko dokumenttina tai liitteenä. Omia kommentteja voi muokata tai poistaa niiden valikosta.",

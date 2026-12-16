@@ -22,6 +22,7 @@ import {
   runTicketArchiveDoneTool,
   runTicketActivityTool,
 } from './pa-tools.js'
+import { runTicketDocumentLinkAddTool } from './pa-tools/ticket-document-link.js'
 import { runDevThread } from './dev-thread-tools.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { wrapTool } from './tool-util.js'
@@ -35,6 +36,8 @@ export function dispatchTicketTool(toolName: string, args: Record<string, unknow
       return wrapTool(inputSummary, () => runTicketListTool(context, args))
     case 'ticket_search':
       return wrapTool(inputSummary, () => runTicketSearchTool(context, args))
+    case 'ticket_document_link_add':
+      return wrapTool(inputSummary, () => runTicketDocumentLinkAddTool(context, args))
     case 'ticket_search_remote':
       return wrapTool(inputSummary, () => runTicketSearchRemoteTool(context, args))
     case 'ticket_people_read':

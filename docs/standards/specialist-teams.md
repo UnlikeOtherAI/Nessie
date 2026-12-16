@@ -191,6 +191,28 @@ explicit catalogue choice; a name alone is not evidence that it is cheapest.
 
 ## Assignments and return
 
+A durable assignment from a human chat with a shared agent answers the original
+question. PA presence, dashboards and client channels retain their own delivery
+paths. Find the outer assignment by root, depth, coordinator and thread.
+Extending a parked worker can move the assignment to another parent run.
+The outer coordinator recovers the author and placement from the admitted
+start and checks them against the assignment. The return runs with
+`interactive: false`. Its message and `push:reply:<rootRunId>` commit together.
+Intermediate results, inner workers and independent scheduled wakes have no
+such notification. See [push delivery](../web-push.md).
+
+Recheck the original destination and source union at settlement, admission
+and publication. When a source is revoked, stop before returning evidence to
+the model and leave one localised access notice in the authorised conversation.
+Do not send a notification for that notice. Losing the destination prevents
+even the notice. An expired receipt or a transient failure remains retryable.
+Recheck completed results and requests for more capabilities before resuming.
+Reserve the root run ID as the single return message ID. Every outcome,
+including failure before inference, commits its message with the fenced run
+transition or the durable assignment delivery. Announce a recovery notice to
+the channel after commit. Completion cleanup can replay after the question or
+agent is deleted without admitting the return again.
+
 Ordinary agents discover their available roster with `agent_specialist_status`
 and assign work with `agent_specialist_delegate`. The roster names each
 sub-agent's level (`level=low`) when it runs on the organisation's models, and

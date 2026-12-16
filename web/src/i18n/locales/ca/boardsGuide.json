@@ -112,7 +112,8 @@
     "title": "Comentaris, fitxers, documents i etiquetes",
     "text": [
       "Fes clic en una targeta per obrir-la. Cada camp es desa en canviar-lo.",
-      "Un tiquet mostra tota la seva descripció quan l'obres; una de llarga fa que el tiquet es pugui desplaçar. Tria <strong>Edita la descripció</strong>, o fes clic al text, per canviar-la."
+      "Un tiquet mostra tota la seva descripció quan l'obres; una de llarga fa que el tiquet es pugui desplaçar. Tria <strong>Edita la descripció</strong>, o fes clic al text, per canviar-la.",
+      "Al canal del projecte, demana a un agent compartit amb els permisos necessaris que cerqui un tiquet per clau o text i hi enllaci el pla acordat. Si els membres del projecte no poden llegir el document, tu decideixes si en fas una còpia."
     ],
     "items": [
       "<strong>Comentaris</strong>: escriu a la caixa de sota i tria <strong>Publica</strong>. <strong>Adjunta</strong> afegeix un fitxer, com a document o com a adjunt. Els teus propis comentaris es poden editar o suprimir des del seu menú.",

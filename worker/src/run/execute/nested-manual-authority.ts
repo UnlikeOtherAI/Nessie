@@ -9,10 +9,11 @@ import { assertNestedSponsoredAuthority } from './nested-sponsored-authority.js'
 import { prepareNestedEventPublishers } from './nested-event-publishers.js'
 import { admitSharedPresence, clearPresenceSource } from './shared-presence-authority.js'
 
-export const assertContributingRunAuthority = async (deps: WorkerHumanAuthorityDeps, runId: string): Promise<void> => {
+export const assertContributingRunAuthority = async (deps: WorkerHumanAuthorityDeps, runId: string,
+  onVoiceHandoff?: () => void): Promise<void> => {
   const publishers = await prepareNestedEventPublishers(deps, runId)
   if (publishers) await deps.prisma.$transaction(publishers)
-  await assertConversationVoiceAuthority(deps, runId)
+  if (await assertConversationVoiceAuthority(deps, runId)) onVoiceHandoff?.()
   await assertNestedSponsoredAuthority(deps, runId)
   const roots = await deps.prisma.$queryRaw<Array<{
     receipt: unknown; authority: unknown; agentId: string | null; channelId: string | null
@@ -51,24 +52,26 @@ export const assertContributingRunAuthority = async (deps: WorkerHumanAuthorityD
 }
 
 export const createNestedRunAuthority = (
-  deps: WorkerHumanAuthorityDeps, actor: AuthorizedActionContext, runId: string,
+  deps: WorkerHumanAuthorityDeps, actor: AuthorizedActionContext, runId: string, onVoiceHandoff?: () => void,
 ) => {
   const assertActor = createWorkerHumanAuthority(deps, actor)
   return async () => {
-    await assertContributingRunAuthority(deps, runId)
+    await assertContributingRunAuthority(deps, runId, onVoiceHandoff)
     return assertActor()
   }
 }
 
 /** An owner's room placement authorizes an ordinary chat reply only. */
 export const createConversationRunAuthority = (
-  deps: WorkerHumanAuthorityDeps, actor: AuthorizedActionContext, runId: string,
+  deps: WorkerHumanAuthorityDeps, actor: AuthorizedActionContext, runId: string, onVoiceHandoff?: () => void,
 ) => {
   if (actor.actor.actorType !== 'user' || !actor.actionContext.effectiveUserId
-    || actor.actionContext.effectiveUserId === actor.actor.actorId) return createNestedRunAuthority(deps, actor, runId)
+    || actor.actionContext.effectiveUserId === actor.actor.actorId) {
+    return createNestedRunAuthority(deps, actor, runId, onVoiceHandoff)
+  }
   return async () => {
     try {
-      await assertContributingRunAuthority(deps, runId)
+      await assertContributingRunAuthority(deps, runId, onVoiceHandoff)
       return await admitSharedPresence(deps, actor, runId)
     } catch (error) {
       clearPresenceSource(actor)

@@ -32,7 +32,8 @@
       "Wyślij wiadomość, aby rozpocząć rozmowę. Rozpocznij nową, gdy zmieniasz temat. Aby kontynuować w tym samym kontekście, otwórz ponownie wcześniejszą rozmowę i wspomnij o wiadomości lub pliku, którego agent ma użyć.",
       "Możesz też nacisnąć pytanie pod <strong>Spróbuj zapytać</strong>, aby wysłać je jako pierwszą wiadomość. Dopóki nie rozmawiałeś z agentem, proponuje jedno pytanie; potem trzy, wybrane z twoich ostatnich rozmów z nim.",
       "Aby kontynuować wcześniejszy temat, wybierz jego rozmowę z listy. <strong>Nowa rozmowa</strong> na tej liście otwiera pustą.",
-      "Agent odpowiada w rozmowie. Jego status pokazuje się na liście obok każdej rozmowy."
+      "Agent odpowiada w rozmowie. Jego status pokazuje się na liście obok każdej rozmowy.",
+      "Możesz wyjść, gdy agent szuka odpowiedzi na Twoje pytanie. Odpowiedź pozostanie tutaj, nawet jeśli wyciszysz powiadomienia. Kontynuuj rozmowę na czacie lub zadzwoń do agenta, jeśli widzisz przycisk połączenia."
     ]
   },
   "channels": {

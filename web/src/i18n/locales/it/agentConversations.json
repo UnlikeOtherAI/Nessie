@@ -32,7 +32,8 @@
       "Invialo per avviare la conversazione. Avvia una nuova quando cambi il soggetto. Per continuare con lo stesso contesto, riapri la conversazione precedente e menziona il messaggio o il file che vuoi che l'agente usi.",
       "Oppure premi una domanda sotto <strong>Prova a chiedere</strong> per inviarla come primo messaggio. Finché non hai parlato con l’agente ne propone una sola; in seguito, tre tratte dalle tue conversazioni recenti con lui.",
       "Per proseguire su un argomento precedente, scegli invece la sua conversazione dall’elenco. <strong>Nuova conversazione</strong> in quell’elenco ne apre una vuota.",
-      "L’agente risponde nella conversazione. Il suo stato compare nell’elenco accanto a ogni conversazione."
+      "L’agente risponde nella conversazione. Il suo stato compare nell’elenco accanto a ogni conversazione.",
+      "Puoi uscire mentre l’agente fa ricerche sulla tua domanda. La risposta resta qui anche se disattivi le notifiche. Continua in chat o chiama l’agente se è disponibile il pulsante per le chiamate."
     ]
   },
   "channels": {

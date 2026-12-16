@@ -170,6 +170,7 @@
       "<strong>Další možnosti</strong> pod pokyny obsahují <strong>Hlas a způsob</strong>: jak agent mluví s lidmi (zvolte styl, například <strong>Stručně a věcně</strong>, a pak upravte znění) a hlas, kterým mluví při hovoru. Jeho pracovní styl je uložen v <code>personality.md</code>.",
       "<strong>Pokročilé</strong> → <strong>Dokumenty</strong> je vlastní prostor agenta pro dokumenty. Ukládejte sem referenční materiál a on ho při práci čte. Dokument lze sdílet užším okruhem, než je agent sdílen.",
       "Pokud karta <strong>O aplikaci</strong> zobrazuje <strong>Obnovit povinné pokyny</strong>, někdo archivoval soubor, který agent potřebuje. Osoba, která agenta spravuje, ho může obnovit volbou <strong>Obnovit povinný soubor</strong> i s uloženou historií.",
+      "Pokud na kartě <strong>O agentovi</strong> vidíte novější koncept, zkontrolujte ho přes <strong>Otevřít koncept</strong>. Vyberte <strong>Použít koncept v…</strong> nebo <strong>Ponechat aktuální verzi</strong> a volbu potvrďte. Obě verze zůstanou v historii. Verzi můžete vybrat, pokud smíte upravovat agenta a číst všechny verze souboru.",
       "Do pokynů a dokumentů nevkládejte tajemství. Každý, kdo může číst dokumenty agenta, je může přečíst."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Agenti se učí při práci: jak chcete být oslovováni, kroky úkolu, který zvládli dobře, fakta o vaší práci. <strong>Pokročilé</strong> → <strong>Paměť</strong> ukazuje, co se agent naučil.",
     "items": [
       "<strong>Vaše</strong> obsahuje, jak si přejete být brán, a to, co se agent naučil s vámi. <strong>Sdíleno s týmem</strong> obsahuje to, co si agent uchovává pro všechny.",
+      "Požádejte agenta, aby navrhl nebo upravil postup pro tým. Jev před sdílením zkontroluje každou verzi. Původní konverzace zůstane soukromá.",
       "Co o sobě zmíníte mimochodem, například stravovací omezení, hodiny, kdy nejste k zastižení, nebo limit útraty, si agent zapamatuje zvlášť, odděleně od úkolu, na který jste se ptali. Pak na to myslí, když se ptáte na něco jiného, a jen tehdy, když se ptáte vy.",
       "Vyberte vzpomínku a zjistěte, kde se naučila. U naučené vzpomínky volba <strong>Opravit</strong> obvykle uloží koncept, zatímco se dál používá aktuální verze. Opravu neověřeného místního postupu je potřeba znovu zkontrolovat. U vzpomínky, jejíž uložení jste agentovi výslovně zadali, volba <strong>Aktualizovat vzpomínku</strong> nahradí uloženou verzi.",
       "Vypnutím <strong>Uchovávat vzpomínky pro tohoto agenta</strong> zabráníte učení znovu použitelných postupů a používání služby vzpomínek. Stávající vzpomínky můžete dál číst nebo zapomenout. <strong>Uložené vzpomínky</strong>, o jejichž uchování jste požádali, zůstanou dostupné i při vypnutých nebo odpojených naučených vzpomínkách.",

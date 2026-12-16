@@ -1,5 +1,5 @@
 import { AddTaskDocumentLinkSchema, TaskDocumentLinkParamsSchema } from '@nessie/schemas'
-import { addTaskDocumentLink, TaskDocumentLinkError, type TaskDocumentLinkContext } from '@nessie/team-admin'
+import { addTaskDocumentLink, TASK_DOCUMENT_COPY_STEP, TaskDocumentLinkError, type TaskDocumentLinkContext } from '@nessie/team-admin'
 
 import { taskActorFromContext } from '../../services/task-labels.js'
 import { taskReadableBy, taskViewerOf } from '../../services/tasks.js'
@@ -32,11 +32,6 @@ const REFUSALS: Record<TaskDocumentLinkError['code'], string> = {
   PROJECT_REQUIRED: 'Only a ticket in a project can have linked documents.',
   READ_ONLY: 'This account cannot link documents to this ticket.',
 }
-
-const PERSON_STEP = 'People in this ticket’s project cannot read this document, so nothing was linked. To add a copy, '
-  + 'open the ticket in Nessie, choose Link document or folder under Documents, pick this document and choose Make a '
-  + 'copy. Everyone with access to the project will be able to read the copy, and later changes to the original will '
-  + 'not carry over.'
 
 export const taskDocumentLinkTools = (): McpToolDefinition[] => [
   {
@@ -77,7 +72,7 @@ export const taskDocumentLinkTools = (): McpToolDefinition[] => [
         return { code: `TASK_DOCUMENT_${error.code}`, error: REFUSALS[error.code] }
       }
       if (result.status === 'copy_required') {
-        return { status: 'copy_required', linked: false, taskId: task.id, pageId, personStep: PERSON_STEP }
+        return { status: 'copy_required', linked: false, taskId: task.id, pageId, personStep: TASK_DOCUMENT_COPY_STEP }
       }
       // The route announces on the ticket's project as it stands after the write.
       const current = await context.prisma.task.findUnique({ where: { id: task.id }, select: { projectId: true } })

@@ -69,11 +69,15 @@ export const seedJourney = async (api) => {
     spaceId: seed.spaceId,
     token: seed.ownerToken,
   })
-  return { ...seed, alex, budgetId: budget.id, dana, forecastId: forecast.id ?? forecast.page?.id, mira }
+  if (!forecast.id || !forecast.latestVersion?.id) throw new Error('Forecast upload returned no page or version ID')
+  return {
+    ...seed, alex, budgetId: budget.id, dana, mira,
+    forecastId: forecast.id, forecastVersionId: forecast.latestVersion.id,
+  }
 }
 
 /**
- * The scripted agent. The scenario's `__PAGE__` is only known after the seed,
+ * The scripted agent. The page and version IDs are only known after the seed,
  * so the server starts on the raw script and is pointed at the page later; the
  * last turn is held so the agent is visibly in the room between its edit and
  * the end of the run, which is the window the leave-on-run-end proof needs.
@@ -93,8 +97,8 @@ export const startModel = async ({ holdLastTurnMs }) => {
     close: () => server.close(),
     requests,
     url: `${server.url}/v1`,
-    usePage: (pageId) => {
-      const scripted = JSON.parse(JSON.stringify(raw).replaceAll('__PAGE__', pageId))
+    usePage: (pageId, versionId) => {
+      const scripted = JSON.parse(JSON.stringify(raw).replaceAll('__PAGE__', pageId).replaceAll('__VERSION__', versionId))
       scripted.turns.at(-1).latencyMs = holdLastTurnMs
       current = parseScenario(scripted)
     },

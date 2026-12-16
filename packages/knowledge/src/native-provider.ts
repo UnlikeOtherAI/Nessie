@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { createPageInTransaction } from './native-page-create.js'
 import { lockKnowledgeTreeMoves, nextKnowledgeSiblingPosition } from './native-tree-lock.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { KnowledgeConflictError } from './errors.js'
+import { KnowledgeConflictError, KnowledgePublicationConflictError } from './errors.js'
 import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappers.js'
 import { enrichKnowledgePageRecords } from './native-list-enrichment.js'
 import { listNativeRecentPages } from './native-recent-pages.js'
@@ -210,6 +210,10 @@ const publishPage = async (
 
     const page = await getMutablePage(tx, input.organizationId, input.pageId)
     if (!page) return null
+    if (input.expectedSpaceId !== undefined && page.spaceId !== input.expectedSpaceId) {
+      // The caller's authority does not follow the page into another space.
+      throw new KnowledgeConflictError('The document moved. Check access before publishing.')
+    }
     if (input.expectedRevision !== undefined && page.revision !== input.expectedRevision) {
       throw new KnowledgePageRevisionConflictError(page.revision)
     }
@@ -225,7 +229,23 @@ const publishPage = async (
     })
     if (!latest) return null
     if (input.expectedVersionId !== undefined && latest.id !== input.expectedVersionId) {
-      throw new KnowledgeConflictError('The draft changed since you reviewed it. Review the current draft before publishing.')
+      const { publishedVersionId } = page
+      let publication: KnowledgePublicationConflictError['publication'] = 'not_current'
+      if (publishedVersionId === input.expectedVersionId) {
+        publication = 'current'
+      } else if (publishedVersionId) {
+        // A draft can be newer than both versions. Compare only the saved
+        // version and the current publication while the page is locked.
+        const pair = await tx.knowledgePageVersion.findMany({
+          where: { pageId: page.id, id: { in: [input.expectedVersionId, publishedVersionId] } },
+          select: { id: true },
+          orderBy: { versionNumber: 'desc' },
+        })
+        if (pair.length === 2 && pair[0]?.id === publishedVersionId) publication = 'newer'
+      }
+      throw new KnowledgePublicationConflictError(
+        'The draft changed since you reviewed it. Review the current draft before publishing.', publication,
+      )
     }
     await indexVersionChunks(tx, options, page, latest)
     const wasAlreadyPublished = page.status === 'published' && page.publishedVersionId === latest.id

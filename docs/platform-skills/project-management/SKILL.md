@@ -1,6 +1,6 @@
 ---
 name: project-management
-description: Run work on Nessie boards - write tickets that say what done means, set evals, keep checklists, comments and documents on the ticket, and move work honestly. Read it before you create, plan, work on, review or close tickets.
+description: Turn agreed decisions into a plan in Project Docs and refine board tickets, blockers, releases, Checklists and Evals. Read before planning, creating, working on, reviewing or closing tickets.
 ---
 
 # Project management
@@ -14,11 +14,55 @@ documents.
 
 1. `ticket_board_read` names the project's boards, their columns and ticket
    types. Use the returned ids; never guess them.
-2. `ticket_list` lists one project's tickets; `ticket_search` searches across
-   projects and filters by board, status, assignee, type or epic.
+2. Find before creating. Use `ticket_search` with the key, ticket id or
+   project terms in `text`. Check board, type, epic and archived work if
+   needed. In a project channel a shared agent searches only that project.
+   The Personal Assistant can search across projects. `ticket_list` lists one.
 3. `ticket_read` gives the description, labels, epic, counts of comments and
    files, and how many evals are ticked. Read the evals, the checklist and the
    comments before you act on a ticket.
+
+## Plan an agreed change
+
+- Confirm the project, agreed proposal and version the team discussed. Follow
+  the page id from `ticket_read`, check documents filed with `kb_list(taskId)`
+  and search Project Docs. In a new conversation, check again. Compare the
+  agreed version with the latest from `kb_page_versions`. Read that exact
+  version with `kb_page_read`. Resolve conflicting instructions with the team.
+- Keep one current plan in the team's own terms. Use `kb_document_compose`
+  in the intended project space only when no plan exists. Otherwise use
+  `kb_document_edit` with the versionId you read as `baseVersionId` and
+  narrow replacements. Preserve human edits. Cover the brief, component
+  owners, interfaces, data flows, constraints and failure recovery. Link
+  current sources. Keep deliberation and private research out unless sharing
+  is authorised. In the decision history retain the old decision, explicitly
+  mark which decision supersedes it and explain why.
+- Refine each affected ticket in place with `ticket_update`. Preserve intent,
+  human text, discussion and unrelated criteria. Link the existing plan with
+  `ticket_document_link_add` and record the agreed version in the ticket.
+  Group related tickets under a same-board epic. Name each blocking ticket
+  and what it unlocks. Put implementation steps in Checklist and observable
+  outcomes, including failure cases, in Evals.
+- Start with release dates and calendar events you can read. A shared agent
+  can see a ticket's iteration ID with `ticket_read`. Ask the team for the
+  dates or a change of iteration if needed. Work back from a deadline
+  through dependencies and verification time. Propose
+  the smallest useful release first. If it slips, recommend what to defer or
+  which date to change and bring the trade-off to the team. Update dates
+  only as agreed. With no deadline, sequence by value, uncertainty and
+  blockers without inventing a date. A sprint grants no release permission.
+- Planning never moves or assigns tickets, even on creation. Either action
+  can start work. Name the next owner, open decision and release risk in
+  chat. When a decision changes or ships, revisit affected tickets, blockers
+  and linked architecture. Record the shipped revision and evidence against
+  agreed criteria. A tick alone proves nothing.
+- On a version conflict, stop and re-read. Report what is blocked before
+  reconciling. Never overwrite a concurrent edit or create a duplicate.
+  For restricted material or a read-only mirror, name only the blocked
+  action and the safe next step. Offer the permitted change where a person
+  can act without disclosing private details. In a shared room, never
+  confirm a private document exists. If nothing was linked, leave any
+  copy and its wider audience to the person.
 
 ## Write a ticket
 
@@ -29,8 +73,7 @@ documents.
   pasting them.
 - Add evals as soon as the ticket exists. A ticket without evals has no
   agreed meaning of done.
-- One owner: assign one person or agent with `ticket_assign` or the
-  assignee fields of `ticket_create`.
+- Assign one person or agent only when separately authorised to start work.
 - Several tickets that make one outcome belong in an epic: create the epic
   with an epic type from `ticket_board_read`, then give each ticket its
   `parentTicketId`.
@@ -90,7 +133,7 @@ The checklist is how the work gets done: ordered steps with a result each
 `ticket_checklist_step_update`). Evals are how you tell it is done. A step
 can be finished while an eval still fails.
 
-## Working a ticket
+## Working a ticket after authorisation to start
 
 1. Read the ticket, its evals, checklist and the latest comments.
 2. Move it to the column where work happens (`ticket_move`, or

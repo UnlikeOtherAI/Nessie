@@ -5,6 +5,7 @@ import type {
   AgentConversationRecord,
   AgentEffort,
   AgentModelTier,
+  ReconcileAgentCoreDocumentBody,
   RestoreAgentCoreDocumentBodySchema,
   StoredAgentThinking,
 } from '@nessie/schemas'
@@ -34,6 +35,16 @@ type AgentModelFields = {
   toolPolicy?: Record<string, boolean>
   voiceName?: string | null
 }
+
+export const useReconcileAgentCoreDocument = (agentId: string) =>
+  useApiMutation<void, ReconcileAgentCoreDocumentBody>({
+    waitForInvalidation: true,
+    invalidate: (_, { pageId }) => [agentKeys.documents(agentId), knowledgeKeys.page(pageId),
+      knowledgeKeys.versions(pageId), knowledgeKeys.pagesAll],
+    mutationFn: (api, input) => api.post<void>('/api/v1/agents/' + agentId + '/core-documents/reconcile', input),
+    onError: (_error, _input, { queryClient }) =>
+      queryClient.invalidateQueries({ queryKey: agentKeys.documents(agentId) }),
+  })
 
 export const useRestoreAgentCoreDocument = (agentId: string) =>
   useApiMutation<void, z.infer<typeof RestoreAgentCoreDocumentBodySchema>>({

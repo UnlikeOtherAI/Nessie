@@ -27,15 +27,14 @@ export const startWorkerCommsSweeps = ({ abortSignal, prisma }: WorkerSweepDeps)
     }
   }, COMMS_RENEW_INTERVAL_MS)
 
-  // Explicit connector opt-in keeps webhook-backed providers out of this
-  // reconciliation path; distinct per-provider buckets honour their cadence.
+  // Keep the minute-wide idempotency buckets used by active workers during rollout.
   const COMMS_INCREMENTAL_SWEEP_INTERVAL_MS = 60 * 1000
   const commsIncrementalSweepInterval = setInterval(async () => {
     if (abortSignal.aborted) return
     try {
       const now = Date.now()
       for (const polling of listIncrementalPollingConnectors()) {
-        const bucket = Math.floor(now / polling.intervalMs)
+        const bucket = Math.floor(now / COMMS_INCREMENTAL_SWEEP_INTERVAL_MS)
         await enqueueCommsIncrementalSweep(
           prisma,
           { provider: polling.provider, bucket },

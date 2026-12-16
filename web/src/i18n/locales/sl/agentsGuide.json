@@ -170,6 +170,7 @@
       "<strong>Več možnosti</strong> pod navodili vsebuje <strong>Glas in način</strong>: kako agent govori z ljudmi (izberite slog, na primer <strong>Kratko in neposredno</strong>, nato uredite besedilo) in glas, s katerim govori pri klicu. Njegov način dela je shranjen v <code>personality.md</code>.",
       "<strong>Napredno</strong> → <strong>Dokumenti</strong> je agentov lasten prostor za dokumente. Tja dajte referenčno gradivo, agent pa ga prebere, ko dela. Dokument je lahko deljen ožje kot agent.",
       "Če je v razdelku <strong>O agentu</strong> prikazano <strong>Obnovitev zahtevanih navodil</strong>, je nekdo arhiviral datoteko, ki jo agent potrebuje. Oseba, ki upravlja agenta, lahko izbere <strong>Obnovi zahtevano datoteko</strong> in jo obnovi s shranjeno zgodovino.",
+      "Če je v razdelku <strong>O agentu</strong> novejši osnutek, ga preglejte z možnostjo <strong>Odpri osnutek</strong>. Izberite <strong>Uporabi osnutek v…</strong> ali <strong>Obdrži trenutno različico</strong> in potrdite izbiro. Obe različici ostaneta v zgodovini. Če želite izbrati različico, morate imeti dovoljenje za urejanje agenta in branje vseh različic datoteke.",
       "Skrivnosti ne vključujte v navodila in dokumente. Prebere jih lahko vsak, ki lahko bere dokumente agenta."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Agenti se učijo med delom: kako želite, da jih nagovarjate, koraki naloge, ki so jo dobro opravili, dejstva o vašem delu. <strong>Napredno</strong> → <strong>Spomini</strong> pokaže, kaj se je agent naučil.",
     "items": [
       "<strong>Vaši</strong> hranijo, kako želite, da z vami ravnajo, in kar se je agent naučil z vami. <strong>Deljeno z ekipo</strong> hrani to, kar hrani za vse.",
+      "Prosite agenta, naj predlaga ali spremeni način dela ekipe. Jev preveri vsako različico pred deljenjem. Prvotni pogovor ostane zaseben.",
       "Nekaj, kar mimogrede omenite o sebi, na primer način prehrane, ure, ko vas ni, ali omejitev porabe, si agent zapomni ločeno od naloge, o kateri ste spraševali. Nato to upošteva, ko vprašate o čem drugem, in samo takrat, ko sprašujete vi.",
       "Izberite spomin, da vidite, kje je bil naučen. Pri naučenem spominu možnost <strong>Popravi</strong> običajno shrani osnutek, trenutna različica pa ostane v uporabi. Popravek nepreverjenega lokalnega postopka je treba znova preveriti. Pri spominu, za katerega ste agenta izrecno prosili, naj ga shrani, <strong>Posodobi spomin</strong> zamenja shranjeno različico.",
       "Izklopite <strong>Ohrani spomine za tega agenta</strong>, da mu preprečite učenje postopkov za ponovno uporabo in uporabo storitve spominov. Obstoječe spomine lahko še vedno berete ali pozabite. <strong>Shranjeni spomini</strong>, za katere ste ga prosili, naj jih ohrani, ostanejo na voljo, ko je naučeni spomin izklopljen ali odklopljen.",

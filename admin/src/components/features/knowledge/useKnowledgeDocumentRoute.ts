@@ -39,9 +39,10 @@ export const useKnowledgeDocumentRoute = (
       ? '/knowledge-base/shared-with-me' : knowledgeDocumentPath(ownerPath, space, path)
     const search = new URLSearchParams(current.location.search)
     for (const key of ['pageId', 'spaceId', 'folder']) search.delete(key)
+    const currentPath = readKnowledgeDocumentPath(current.location.pathname)
+    if (currentPath?.at(-1) !== path.at(-1)) search.delete('versionId')
     const query = search.toString()
     if (pathname === current.location.pathname && (query ? `?${query}` : '') === current.location.search) return
-    const currentPath = readKnowledgeDocumentPath(current.location.pathname)
     // Finder's staged panes share a registry screen, so route Back cannot infer
     // a folder parent. Closing to an ancestor replaces this detail's entry.
     // A cold document link also has no known predecessor to pop safely.

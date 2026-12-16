@@ -39,6 +39,7 @@ import {
 } from '../../services/tasks.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
+import { admitMcpAgentActor } from './agents.js'
 import { readTaskDocuments } from './task-documents.js'
 
 /**
@@ -406,8 +407,11 @@ export const boardTools = (includeBoardTasks = false): McpToolDefinition[] => [
         return { error: PROJECT_NOT_REACHABLE }
       }
 
+      // An agent assignee is checked against the person's prepared live authority, as nessie_task_assign does.
+      const admitted = args.assigneeAgentId ? await admitMcpAgentActor(context) : { actor: context.actorContext }
+      if ('code' in admitted) return admitted
       const result = await createHumanTask(context.prisma, {
-        actorContext: context.actorContext,
+        actorContext: admitted.actor,
         createdByUserId: context.actorContext.actor.actorId,
         organizationId: context.actorContext.tenant.organizationId,
         ...args,

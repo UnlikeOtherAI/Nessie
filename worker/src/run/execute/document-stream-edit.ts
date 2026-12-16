@@ -1,5 +1,12 @@
 import type { PartialEdit } from '@nessie/schemas'
 
+// The preview and writer must agree on the target even when JSON string
+// values contain surrounding whitespace.
+export const documentEditTarget = (input: { pageId?: unknown; baseVersionId?: unknown }) => ({
+  pageId: typeof input.pageId === 'string' ? input.pageId.trim() : '',
+  baseVersionId: typeof input.baseVersionId === 'string' ? input.baseVersionId.trim() : '',
+})
+
 /**
  * Turns a streaming `edits: [{find, replace}]` array into positioned changes to
  * a document that already exists.

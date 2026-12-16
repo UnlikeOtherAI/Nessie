@@ -112,7 +112,8 @@
     "title": "Opmerkingen, bestanden, documenten en labels",
     "text": [
       "Klik op een kaart om die te openen. Elk veld wordt opgeslagen zodra je het wijzigt.",
-      "Een ticket toont de volledige beschrijving wanneer je het opent; bij een lange beschrijving scrolt het ticket. Kies <strong>Beschrijving bewerken</strong>, of klik op de tekst, om die te wijzigen."
+      "Een ticket toont de volledige beschrijving wanneer je het opent; bij een lange beschrijving scrolt het ticket. Kies <strong>Beschrijving bewerken</strong>, of klik op de tekst, om die te wijzigen.",
+      "Vraag in het projectkanaal een gedeelde agent met de juiste rechten om een ticket op sleutel of tekst te zoeken en het afgesproken plan eraan te koppelen. Als de projectleden het document niet kunnen lezen, bepaal jij of er een kopie komt."
     ],
     "items": [
       "<strong>Opmerkingen</strong>: schrijf in het vak onderaan en kies <strong>Plaatsen</strong>. <strong>Bijvoegen</strong> voegt een bestand toe, als document of als bijlage. Je eigen opmerkingen kun je bewerken of verwijderen via hun menu.",

@@ -5,6 +5,7 @@ import { publishTaskUpdated, taskTeamScope } from '@nessie/team-admin'
 import { assignTask, projectTaskForViewer, taskViewerOf } from '../../services/tasks.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
+import { admitMcpAgentActor } from './agents.js'
 import { describeWriteFailure, TASK_NOT_REACHABLE } from './boards.js'
 
 const Assignee = z.discriminatedUnion('kind', [
@@ -20,7 +21,11 @@ export const taskAssignmentTools = (): McpToolDefinition[] => [{
   run: async (context, input) => {
     requireScope(context.scopes, 'boards_read')
     if (!await context.getTask(input.taskId as string)) return { error: TASK_NOT_REACHABLE }
-    return context.taskAssignees ? context.taskAssignees() : { error: 'Ticket assignees are unavailable.' }
+    if (!context.taskAssignees) return { error: 'Ticket assignees are unavailable.' }
+    // The person's live authority, prepared as the agent tools prepare it: an
+    // unprepared actor reads no agent in a UOA team (docs/standards/paired-agents.md).
+    const admitted = await admitMcpAgentActor(context)
+    return 'code' in admitted ? admitted : context.taskAssignees(admitted.actor)
   },
 }, {
   name: 'nessie_task_assign', title: 'Assign a ticket', effect: 'write',
@@ -33,16 +38,19 @@ export const taskAssignmentTools = (): McpToolDefinition[] => [{
     const taskId = input.taskId as string
     if (!await context.getTask(taskId)) return { error: TASK_NOT_REACHABLE }
     const assignee = Assignee.parse(input.assignee)
+    const admitted = await admitMcpAgentActor(context)
+    if ('code' in admitted) return admitted
+    const actorContext = admitted.actor
     if (assignee) {
       if (!context.taskAssignees) return { error: 'Ticket assignees are unavailable.' }
-      const available = await context.taskAssignees()
+      const available = await context.taskAssignees(actorContext)
       const choices = assignee.kind === 'user' ? available.people : available.agents
       if (!choices.some(choice => choice.id === assignee.id)) {
         return { error: 'Choose a current ticket assignee from nessie_task_assignee_list.', retryable: false }
       }
     }
     const result = await assignTask(context.prisma, {
-      taskId, organizationId: context.actorContext.tenant.organizationId, actorContext: context.actorContext,
+      taskId, organizationId: actorContext.tenant.organizationId, actorContext,
       assigneeUserId: assignee?.kind === 'user' ? assignee.id : null,
       assigneeAgentId: assignee?.kind === 'agent' ? assignee.id : null,
       ...(context.taskEventOrigin ? { origin: context.taskEventOrigin } : {}),

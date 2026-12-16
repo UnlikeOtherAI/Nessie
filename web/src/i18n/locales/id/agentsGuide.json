@@ -170,6 +170,7 @@
       "<strong>Opsi lainnya</strong> di bawah instruksi berisi <strong>Suara dan gaya</strong>: cara agen berbicara dengan orang (pilih gaya seperti <strong>Singkat dan langsung</strong>, lalu edit kalimatnya) dan suara yang digunakannya dalam panggilan. Gaya kerjanya disimpan di <code>personality.md</code>.",
       "<strong>Lanjutan</strong> → <strong>Dokumen</strong> adalah ruang dokumen milik agen itu. Simpan materi referensi di sana, dan agen akan membacanya saat bekerja. Sebuah dokumen dapat dibagikan lebih sempit daripada agennya.",
       "Jika <strong>Tentang</strong> menampilkan <strong>Pulihkan petunjuk yang diperlukan</strong>, seseorang telah mengarsipkan file yang dibutuhkan agen. Orang yang mengelola agen dapat memilih <strong>Pulihkan file yang diperlukan</strong> untuk mengembalikannya beserta riwayat yang tersimpan.",
+      "Jika ada draf yang lebih baru di tab <strong>Tentang</strong>, pilih <strong>Buka draf</strong> untuk meninjaunya. Pilih <strong>Gunakan draf v…</strong> atau <strong>Pertahankan versi saat ini</strong>, lalu konfirmasi pilihan Anda. Kedua versi tetap ada di riwayat. Untuk memilih versi, Anda harus dapat mengedit agen dan membaca semua versi berkas.",
       "Jauhkan rahasia dari petunjuk dan dokumen. Siapa pun yang dapat membaca dokumen agen dapat membacanya."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Agen belajar selagi bekerja: cara Anda ingin disapa, langkah-langkah dari pekerjaan yang berhasil mereka lakukan, dan fakta tentang pekerjaan Anda. <strong>Lanjutan</strong> → <strong>Memori</strong> menampilkan apa yang telah dipelajari sebuah agen.",
     "items": [
       "<strong>Milik Anda</strong> berisi cara Anda ingin diperlakukan dan apa yang dipelajari agen bersama Anda. <strong>Dibagikan dengan tim</strong> berisi apa yang disimpannya untuk semua orang.",
+      "Minta agen mengusulkan atau memperbarui cara kerja tim. Jev memeriksa setiap versi sebelum dibagikan. Percakapan asli tetap bersifat pribadi.",
       "Sesuatu yang Anda sebutkan sambil lalu tentang diri Anda, seperti pola makan, jam-jam ketika Anda tidak ada, atau batas pengeluaran, diingat terpisah dari tugas yang sedang Anda tanyakan. Agen kemudian mempertimbangkannya saat Anda bertanya tentang hal lain, dan hanya ketika Anda sendiri yang bertanya.",
       "Pilih memori untuk melihat tempat memori itu dipelajari. Untuk memori yang dipelajari, <strong>Perbaiki</strong> biasanya menyimpan draf sementara versi saat ini tetap digunakan. Koreksi pada prosedur lokal yang belum diverifikasi perlu diperiksa lagi. Untuk memori yang secara eksplisit Anda minta agar disimpan agen, <strong>Perbarui memori</strong> menggantikan versi tersimpan.",
       "Nonaktifkan <strong>Simpan memori untuk agen ini</strong> untuk menghentikan pembelajaran prosedur yang dapat digunakan kembali dan penggunaan layanan memori. Anda masih dapat membaca atau melupakan memori yang ada. <strong>Memori tersimpan</strong> yang Anda minta untuk disimpan tetap tersedia saat memori yang dipelajari dinonaktifkan atau terputus.",

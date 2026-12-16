@@ -32,7 +32,8 @@
       "Pošaljite poruku da započnete razgovor. Započnite novi razgovor kada promijenite temu. Da nastavite s istim kontekstom, ponovo otvorite raniji razgovor i navedite poruku ili datoteku koju želite da agent koristi.",
       "Ili pritisnite pitanje ispod <strong>Probajte pitati</strong> da ga pošaljete kao prvu poruku. Dok ne razgovarate s agentom, nudi jedno pitanje; nakon toga tri, izabrana iz vaših nedavnih razgovora s njim.",
       "Da nastavite raniju temu, izaberite njen razgovor sa spiska. <strong>Novi razgovor</strong> na tom spisku otvara prazan.",
-      "Agent odgovara u razgovoru. Njegov status se prikazuje na spisku pored svakog razgovora."
+      "Agent odgovara u razgovoru. Njegov status se prikazuje na spisku pored svakog razgovora.",
+      "Možete izaći dok agent istražuje vaše pitanje. Odgovor ostaje ovdje čak i ako utišate obavijesti. Nastavite u chatu ili nazovite agenta ako je dostupno dugme za poziv."
     ]
   },
   "channels": {

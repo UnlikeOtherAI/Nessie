@@ -170,6 +170,7 @@
       "<strong>Papildu opcijas</strong> zem norādījumiem satur <strong>Balss un manieri</strong>: kā aģents runā ar cilvēkiem (izvēlieties stilu, piemēram, <strong>Īsi un tieši</strong>, un pēc tam rediģējiet formulējumu) un balsi, ar kuru runā zvanā. Tā darba stils glabājas failā <code>personality.md</code>.",
       "<strong>Papildu</strong> → <strong>Dokumenti</strong> ir paša aģenta dokumentu telpa. Ievietojiet tur atsauces materiālu, un aģents to lasa, strādājot. Dokumentu var koplietot šaurāk nekā pašu aģentu.",
       "Ja <strong>About</strong> rāda <strong>Restore required instructions</strong>, kāds ir arhivējis aģentam nepieciešamu failu. Aģenta pārvaldītājs var izvēlēties <strong>Restore required file</strong>, lai to atjaunotu kopā ar saglabāto vēsturi.",
+      "Ja cilnē <strong>Par aģentu</strong> redzams jaunāks melnraksts, atlasiet <strong>Atvērt melnrakstu</strong>, lai to pārskatītu. Izvēlieties <strong>Izmantot melnrakstu v…</strong> vai <strong>Paturēt pašreizējo versiju</strong> un apstipriniet izvēli. Abas versijas paliks vēsturē. Lai izvēlētos versiju, jums ir jābūt tiesībām rediģēt aģentu un lasīt visas faila versijas.",
       "Neglabājiet noslēpumus norādījumos un dokumentos. Ikviens, kas var lasīt aģenta dokumentus, var tos izlasīt."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Aģenti mācās, strādājot: kā jūs vēlaties, lai jūs uzrunā, veiksmīgi paveikto darba soļus, faktus par jūsu darbu. <strong>Papildu</strong> → <strong>Atmiņas</strong> rāda, ko aģents ir iemācījies.",
     "items": [
       "<strong>Jūsu</strong> satur to, kā vēlaties, lai ar jums apietas, un to, ko aģents iemācījās ar jums. <strong>Koplietots ar komandu</strong> satur to, ko tas glabā visiem.",
+      "Lūdziet aģentam ierosināt vai pārskatīt komandas darba metodi. Pirms kopīgošanas Jev pārbauda katru versiju. Sākotnējā saruna paliek privāta.",
       "Tas, ko garāmejot pieminat par sevi, piemēram, uzturs, stundas, kad neesat pieejams, vai tēriņu limits, tiek iegaumēts atsevišķi no uzdevuma, par kuru jautājāt. Pēc tam aģents to ņem vērā, kad jautājat par kaut ko citu, un tikai tad, kad jautājat jūs.",
       "Atlasiet atmiņu, lai redzētu, kur tā apgūta. Apgūtai atmiņai <strong>Correct</strong> parasti saglabā melnrakstu, kamēr pašreizējā versija paliek lietošanā. Nepārbaudītas vietējās procedūras labojums jāpārbauda vēlreiz. Atmiņai, ko skaidri lūdzāt aģentam saglabāt, <strong>Update memory</strong> aizstāj saglabāto versiju.",
       "Izslēdziet <strong>Keep memories for this agent</strong>, lai aģents vairs neapgūtu atkārtoti izmantojamas procedūras un neizmantotu atmiņu pakalpojumu. Esošās atmiņas joprojām varat lasīt vai aizmirst. <strong>Saved memories</strong>, ko lūdzāt saglabāt, paliek pieejamas arī tad, ja apgūtā atmiņa ir izslēgta vai atvienota.",

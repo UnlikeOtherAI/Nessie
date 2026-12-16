@@ -1,5 +1,6 @@
 import { runDevBuildTool } from '../dev-build-tools.js'
 import { runDevControl, runDevMachines } from '../dev-machine-tools.js'
+import { runDevT3Readiness } from '../dev-t3-readiness.js'
 import {
   runExecutorAgentAccessPrepareTool,
   runExecutorAgentGrantPrepareTool,
@@ -35,6 +36,8 @@ export const executorManagementTool = (
       return () => runDevBuildTool(context, toolName, args)
     case 'dev_machines':
       return () => runDevMachines(context)
+    case 'dev_t3_readiness':
+      return () => runDevT3Readiness(context, args)
     case 'executor_list':
       return () => runExecutorListTool(context)
     case 'executor_inspect':

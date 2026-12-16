@@ -170,6 +170,7 @@
       "<strong>Lisää asetuksia</strong> ohjeiden alla sisältää kohdan <strong>Ääni ja tapa</strong>: miten agentti puhuu ihmisille (valitse tyyli, kuten <strong>Lyhyt ja suora</strong>, ja muokkaa sitten sanamuotoa) ja puhuu puhelussa. Sen työskentelytapa tallennetaan tiedostoon <code>personality.md</code>.",
       "<strong>Tarkemmat</strong> → <strong>Dokumentit</strong> on agentin oma dokumenttitila. Laita sinne taustamateriaalia, ja se lukee sen työskennellessään. Dokumentti voidaan jakaa agenttia kapeammin.",
       "Jos <strong>Tietoja</strong> näyttää <strong>Palauta vaaditut ohjeet</strong>, joku arkistoi agentin tarvitseman tiedoston. Agenttia hallinnoiva henkilö voi valita <strong>Palauta vaadittu tiedosto</strong> ja palauttaa sen tallennetuineen historiansa kanssa.",
+      "Jos <strong>Tietoja</strong>-välilehdellä näkyy uudempi luonnos, tarkista se valitsemalla <strong>Avaa luonnos</strong>. Valitse <strong>Käytä luonnosta v…</strong> tai <strong>Säilytä nykyinen versio</strong> ja vahvista valinta. Molemmat versiot säilyvät historiassa. Version valitseminen edellyttää, että voit muokata agenttia ja lukea tiedoston kaikkia versioita.",
       "Pidä salaisuudet poissa ohjeista ja asiakirjoista. Jokainen, joka osaa lukea agentin asiakirjoja, voi lukea niitä."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Agentit oppivat työskennellessään: miten haluat tulla puhutelluksi, onnistuneen työn vaiheet ja tietoja työstäsi. <strong>Tarkemmat</strong> → <strong>Muistot</strong> näyttää, mitä agentti on oppinut.",
     "items": [
       "<strong>Omat</strong> sisältää, miten haluat tulla kohdelluksi ja mitä agentti on oppinut kanssasi. <strong>Jaettu tiimin kanssa</strong> sisältää sen, mitä se pitää kaikille tallessa.",
+      "Pyydä agenttia ehdottamaan tai muokkaamaan tiimin toimintatapaa. Jev tarkistaa jokaisen version ennen jakamista. Alkuperäinen keskustelu pysyy yksityisenä.",
       "Jokin, minkä mainitset itsestäsi ohimennen, kuten ruokavalio, tunnit, jolloin olet poissa, tai kulutusraja, muistetaan erillään tehtävästä, josta kysyit. Agentti pitää sen sitten mielessä, kun kysyt jotain muuta, ja vain silloin, kun kysyjä olet sinä.",
       "Valitse muisto nähdäksesi, missä se opittiin. Opetellulle muistille <strong>Oikea</strong> yleensä tallentaa luonnoksen, kun nykyinen versio pysyy käytössä. Vahvistamattoman paikallisen toimenpiteen korjaus on tarkistettava uudelleen. Muistille, jota olet nimenomaisesti pyytänyt agenttia tallentamaan, <strong>Päivitä muisti</strong> korvaa tallennetun version.",
       "Poista käytöstä <strong>Säilytä tämän agentin muistit</strong>, jotta se ei opi uudelleenkäytettäviä toimenpiteitä ja käytä muistipalvelua. Voit silti lukea tai unohtaa olemassa olevat muistot. <strong>Tallennetut muistot</strong> pyysit sitä pysymään käytettävissä, kun opittu muisti on pois päältä tai irrotettu.",

@@ -82,7 +82,7 @@ export const assertChatRoomAccess = async (db: WorkerHumanAuthorityDeps['prisma'
 /** Re-admit each contributing voice session even if a nested run now executes as another actor. */
 export const assertConversationVoiceAuthority = async (
   deps: WorkerHumanAuthorityDeps, runId: string,
-): Promise<void> => {
+): Promise<boolean> => {
   const roots = await deps.prisma.$queryRaw<Source[]>`
     SELECT DISTINCT chat.payload->>'parentDeliveryId' AS id, chat.payload->>'actorId' AS "userId",
       chat.payload->>'teamId' AS "teamId", chat.payload->>'organizationId' AS "organizationId",
@@ -92,4 +92,5 @@ export const assertConversationVoiceAuthority = async (
     WHERE r.id = ${runId}::uuid AND proof.verified AND chat.source = 'explicit_human_start'
       AND chat.payload->>'kind' = 'conversation_message' AND chat.payload ? 'parentDeliveryId'`
   for (const source of roots) await assertVoiceHandoffAccess(deps, source)
+  return roots.length > 0
 }

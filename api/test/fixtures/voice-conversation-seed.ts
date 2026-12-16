@@ -23,7 +23,9 @@ export const actorContextFor = (seed: Seed): AuthorizedActionContext =>
     actionContext: { requestId: randomUUID() },
   })
 
-export const seed = async (label: string): Promise<Seed> => {
+export const seed = async (label: string, kind: 'personal_assistant' | 'shared' = 'personal_assistant'): Promise<Seed> => {
+  const shared = kind === 'shared'
+  const name = shared ? 'CTO' : 'Personal Assistant'
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
@@ -43,25 +45,26 @@ export const seed = async (label: string): Promise<Seed> => {
 
   const agent = await prisma.agent.create({
     data: {
-      agentKind: 'personal_assistant',
-      delegationMode: 'act_as_requesting_user',
-      name: 'Personal Assistant',
+      agentKind: kind,
+      delegationMode: shared ? 'none' : 'act_as_requesting_user',
+      name,
       organizationId,
-      surfacePolicy: 'dm_only',
-      systemManaged: true,
+      surfacePolicy: shared ? 'shared' : 'dm_only',
+      systemManaged: !shared,
+      ...(shared ? { ownerUserId: userId, visibility: 'team' as const } : {}),
       teamId: team.id,
     },
   })
   const channel = await prisma.channel.create({
     data: {
-      dmKey: `pa:${organizationId}:${userId}`,
-      label: 'Personal Assistant',
+      dmKey: shared ? null : `pa:${organizationId}:${userId}`,
+      label: name,
       members: { create: { userId } },
       organizationId,
       projectId: project.id,
-      systemChannelType: 'personal_assistant',
+      systemChannelType: shared ? null : 'personal_assistant',
       teamId: team.id,
-      threads: { create: { title: 'Personal Assistant' } },
+      threads: { create: { title: name } },
       type: 'dm',
       visibility: 'private',
     },

@@ -170,6 +170,7 @@
       "<strong>Más opciones</strong>, bajo las instrucciones, contiene <strong>Voz y forma de hablar</strong>: cómo habla el agente con las personas (elige un estilo como <strong>Breve y directo</strong> y después edita la redacción) y la voz con la que habla en una llamada. Su estilo de trabajo se guarda en <code>personality.md</code>.",
       "<strong>Avanzado</strong> → <strong>Documentos</strong> es el espacio de documentos propio del agente. Guarda allí material de referencia y lo leerá cuando trabaje. Un documento puede compartirse de forma más restringida que el agente.",
       "Si <strong>Acerca de</strong> muestra <strong>Es necesario restaurar las instrucciones</strong>, alguien archivó un archivo que el agente necesita. La persona que gestiona el agente puede elegir <strong>Restaurar archivo necesario</strong> para recuperarlo con su historial guardado.",
+      "Si ves un borrador más reciente en <strong>Acerca de</strong>, selecciona <strong>Abrir borrador</strong> para revisarlo. Elige <strong>Usar el borrador v…</strong> o <strong>Conservar la versión actual</strong> y confirma tu elección. Ambas versiones quedan en el historial. Para elegir una versión, necesitas permiso para editar el agente y leer todas las versiones del archivo.",
       "No incluyas secretos en las instrucciones ni en los documentos. Cualquiera que pueda leer los documentos del agente también podrá leerlos."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Los agentes aprenden mientras trabajan: cómo te gusta que te traten, los pasos de un trabajo que hicieron bien, datos sobre tu trabajo. <strong>Avanzado</strong> → <strong>Recuerdos</strong> muestra lo que ha aprendido un agente.",
     "items": [
       "<strong>Tuyos</strong> recoge cómo te gusta que te traten y lo que el agente aprendió contigo. <strong>Compartidos con el equipo</strong> recoge lo que guarda para todos.",
+      "Pide al agente que proponga o revise una práctica del equipo. Jev comprueba cada versión antes de compartirla. La conversación original sigue siendo privada.",
       "Algo que mencionas de pasada sobre ti, como una dieta, las horas en que no estás o un límite de gasto, se recuerda aparte de la tarea por la que preguntabas. Después el agente lo tiene presente cuando preguntas por otra cosa, y solo cuando eres tú quien pregunta.",
       "Selecciona un recuerdo para ver dónde se aprendió. Para un recuerdo aprendido, <strong>Corregir</strong> normalmente guarda un borrador mientras la versión actual sigue en uso. Una corrección de un procedimiento local no verificado debe comprobarse de nuevo. Para un recuerdo que pediste explícitamente guardar, <strong>Actualizar recuerdo</strong> sustituye la versión guardada.",
       "Desactiva <strong>Conservar recuerdos para este agente</strong> para impedir que aprenda procedimientos reutilizables y use el servicio de recuerdos. Aún puedes leer u olvidar los recuerdos existentes. Los <strong>Recuerdos guardados</strong> que le pediste conservar seguirán disponibles aunque los recuerdos aprendidos estén desactivados o desconectados.",

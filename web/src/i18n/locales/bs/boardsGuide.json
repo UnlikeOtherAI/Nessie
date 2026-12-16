@@ -112,7 +112,8 @@
     "title": "Komentari, datoteke, dokumenti i oznake",
     "text": [
       "Kliknite karticu da je otvorite. Svako polje se čuva čim ga promijenite.",
-      "Tiket prikazuje cijeli opis kad ga otvorite; dugačak opis čini da se tiket pomiče. Izaberite <strong>Uredi opis</strong> ili kliknite tekst da ga promijenite."
+      "Tiket prikazuje cijeli opis kad ga otvorite; dugačak opis čini da se tiket pomiče. Izaberite <strong>Uredi opis</strong> ili kliknite tekst da ga promijenite.",
+      "U kanalu projekta zamolite zajedničkog agenta s potrebnim dozvolama da pronađe tiket po ključu ili tekstu i poveže ga s dogovorenim planom. Ako članovi projekta ne mogu čitati dokument, vi odlučujete hoćete li napraviti kopiju."
     ],
     "items": [
       "<strong>Komentari</strong>: pišite u polje pri dnu i izaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje datoteku, bilo kao dokument ili kao prilog. Vaše vlastite komentare možete urediti ili obrisati iz njihovog menija.",

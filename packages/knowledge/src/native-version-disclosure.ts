@@ -3,7 +3,7 @@ import { viewerSatisfiesBasis, type BasisScopeRow, type DisclosureViewer } from 
 
 /** Check retained history even if a page was soft-deleted after the caller read it. */
 export const nativePageIdsWithUnreadableVersions = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, '$queryRaw'>,
   organizationId: string,
   pageIds: readonly string[],
   viewer: DisclosureViewer,

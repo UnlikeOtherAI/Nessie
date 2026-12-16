@@ -64,6 +64,25 @@ test('a preview opt-out keeps a protected agent summary generic', async () => {
   assert.equal(apnsPayloads[0]?.body, 'An agent reply is ready.')
 })
 
+test('a private return never restores a preview and honours a later mute or departure', async () => {
+  for (const status of ['eligible', 'muted', 'removed']) {
+    const state: FakeState = {
+      channel: { label: 'Research' }, creds: [apnsCred()], deleted: [], secrets: [apnsSecret()],
+      members: status === 'removed' ? [] : [member('requester', status === 'muted')],
+      message: { agent: { name: 'CTO' }, agentId: 'agent-1', user: null,
+        basisScopes: [{ scopeId: 'channel-1', scopeType: 'channel' }],
+        content: 'Private evidence', metadata: { notificationSummary: 'Private summary' } },
+      tokens: [{ id: 't1', userId: 'requester', token: 'tok-asking', platform: 'ios' }],
+    }
+    const { apnsPayloads, senders } = recordingSenders()
+    await handlePushDispatch({ prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
+      payload({ authorUserId: undefined, contentVisibility: 'generic', genericBody: 'An agent reply is ready.',
+        interactiveReply: true, contentSnippet: '', mentionUserIds: [], recipientUserIds: ['requester'] }))
+    assert.deepEqual(apnsPayloads.map(item => item.body), status === 'eligible' ? ['An agent reply is ready.'] : [])
+    assert.ok(!JSON.stringify(apnsPayloads).includes('Private'))
+  }
+})
+
 test('a deleted agent reply does not send its queued preview', async () => {
   const state: FakeState = {
     channel: { label: 'General' },

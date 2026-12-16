@@ -170,6 +170,7 @@
       "<strong>Opsione të tjera</strong> nën udhëzime mban <strong>Zërin dhe mënyrën</strong>: si flet agjenti me njerëzit (zgjidhni një stil si <strong>Të shkurtër dhe të drejtpërdrejtë</strong>, pastaj redaktoni fjalët) dhe zërin me të cilin flet në një telefonatë. Mënyra e tij e punës mbahet në <code>personality.md</code>.",
       "<strong>Të avancuara</strong> → <strong>Dokumentet</strong> është hapësira e dokumenteve vetjake të agjentit. Vendosni aty materiale referimi, dhe ai i lexon kur punon. Një dokument mund të ndahet më ngushtë se agjenti.",
       "Nëse <strong>Rreth</strong> tregon <strong>Rivendos udhëzimet e kërkuara</strong>, dikush ka arkivuar një skedar që i nevojitet agjentit. Personi që menaxhon agjentin mund të zgjedhë <strong>Rivendos skedarin e kërkuar</strong> për ta rikthyer me historikun e ruajtur.",
+      "Nëse te skeda <strong>Rreth</strong> shfaqet një draft më i ri, zgjidh <strong>Hap draftin</strong> për ta shqyrtuar. Zgjidh <strong>Përdor draftin v…</strong> ose <strong>Mbaj versionin aktual</strong> dhe konfirmo zgjedhjen. Të dyja versionet mbeten në historik. Për të zgjedhur një version, duhet të keni leje për të redaktuar agjentin dhe për të lexuar të gjitha versionet e skedarit.",
       "Mbajini sekretet jashtë udhëzimeve dhe dokumenteve. Kushdo që mund të lexojë dokumentet e agjentit mund t’i lexojë ato."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Agjentët mësojnë ndërsa punojnë: si ju pëlqen të trajtoheni, hapat e një pune që e kryen mirë, fakte për punën tuaj. <strong>Të avancuara</strong> → <strong>Kujtesa</strong> tregon atë që ka mësuar një agjent.",
     "items": [
       "<strong>Të tuajat</strong> mban si dëshironi të trajtoheni dhe atë që agjenti mësoi me ju. <strong>Të ndara me ekipin</strong> mban atë që ruan për të gjithë.",
+      "Kërkojini agjentit të propozojë ose të rishikojë një praktikë pune të ekipit. Jev kontrollon çdo version para se të ndahet me ekipin. Biseda fillestare mbetet private.",
       "Diçka që e përmendni kalimthi për veten, si një dietë, orët kur mungoni ose një kufi shpenzimesh, mbahet mend veçmas nga detyra për të cilën po pyesnit. Më pas agjenti e ka parasysh kur pyesni për diçka tjetër, dhe vetëm kur jeni ju që pyesni.",
       "Zgjidhni një kujtesë për të parë ku u mësua. Për një kujtesë të mësuar, <strong>Korrigjo</strong> zakonisht ruan një draft ndërsa versioni aktual vazhdon të përdoret. Një korrigjim i një procedure lokale të paverifikuar duhet kontrolluar përsëri. Për një kujtesë që i kërkuat shprehimisht agjentit ta ruajë, <strong>Përditëso kujtesën</strong> zëvendëson versionin e ruajtur.",
       "Çaktivizoni <strong>Mbaj kujtesat për këtë agjent</strong> për ta ndaluar të mësojë procedura të ripërdorshme dhe të përdorë shërbimin e kujtesave. Mund të lexoni ose harroni ende kujtesat ekzistuese. <strong>Kujtesat e ruajtura</strong> që i kërkuat të mbahen mbeten të disponueshme kur kujtesa e mësuar është e çaktivizuar ose e shkëputur.",

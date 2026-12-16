@@ -32,7 +32,8 @@
       "Pošljite ga, da začnete pogovor. Ko spremenite temo, začnite novega. Če želite nadaljevati z istim kontekstom, znova odprite prejšnji pogovor in omenite sporočilo ali datoteko, ki naj jo agent uporabi.",
       "Ali pritisnite vprašanje pod <strong>Poskusite vprašati</strong>, da ga pošljete kot svoje prvo sporočilo. Dokler se z agentom niste pogovarjali, ponudi eno vprašanje; potem tri, izbrana iz vaših nedavnih pogovorov z njim.",
       "Za nadaljevanje prejšnje teme izberite njen pogovor s seznama. <strong>Nov pogovor</strong> na tem seznamu odpre praznega.",
-      "Agent odgovori v pogovoru. Njegovo stanje se prikaže v seznamu ob vsakem pogovoru."
+      "Agent odgovori v pogovoru. Njegovo stanje se prikaže v seznamu ob vsakem pogovoru.",
+      "Medtem ko agent raziskuje vaše vprašanje, lahko odidete. Odgovor ostane tukaj, tudi če utišate obvestila. Nadaljujte v klepetu ali pokličite agenta, če je na voljo gumb za klic."
     ]
   },
   "channels": {

@@ -170,6 +170,7 @@
       "<strong>Daugiau parinkčių</strong> po instrukcijomis turi <strong>Balsas ir maniera</strong>: kaip agentas kalba su žmonėmis (pasirinkite stilių, pavyzdžiui <strong>Trumpai ir tiesiai</strong>, tada redaguokite formuluotę) ir balsą, kuriuo jis kalba skambučio metu. Jo darbo stilius saugomas <code>personality.md</code>.",
       "<strong>Išplėstinė</strong> → <strong>Dokumentai</strong> yra paties agento dokumentų erdvė. Čia dėkite nuorodinę medžiagą – ją agentas skaito dirbdamas. Dokumentą galima bendrinti siauriau nei patį agentą.",
       "Jei skiltyje <strong>Apie</strong> rodoma <strong>Atkurti būtinas instrukcijas</strong>, kažkas suarchyvavo agentui reikalingą failą. Agentą valdantis asmuo gali pasirinkti <strong>Atkurti būtiną failą</strong>, kad jį atkurtų su išsaugota istorija.",
+      "Jei skiltyje <strong>Apie</strong> matote naujesnį juodraštį, pasirinkite <strong>Atverti juodraštį</strong> ir jį peržiūrėkite. Pasirinkite <strong>Naudoti juodraštį v…</strong> arba <strong>Palikti dabartinę versiją</strong> ir patvirtinkite. Abi versijos lieka istorijoje. Norėdami pasirinkti versiją, turite turėti teisę redaguoti agentą ir skaityti visas failo versijas.",
       "Nelaikykite paslapčių instrukcijose ir dokumentuose. Jas gali perskaityti kiekvienas, galintis skaityti agento dokumentus."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Agentai mokosi dirbdami: kaip norite, kad į jus kreiptųsi, sėkmingai atlikti darbo žingsniai, faktai apie jūsų darbą. <strong>Išplėstinė</strong> → <strong>Atmintis</strong> rodo, ką agentas išmoko.",
     "items": [
       "<strong>Jūsų</strong> apima tai, kaip norite, kad su jumis elgtųsi, ir ką agentas išmoko su jumis. <strong>Bendra su komanda</strong> apima tai, ką jis saugo visiems.",
+      "Paprašykite agento pasiūlyti arba pakeisti komandos darbo metodą. Prieš bendrinant Jev patikrina kiekvieną versiją. Pradinis pokalbis lieka privatus.",
       "Tai, ką apie save paminite prabėgomis, pavyzdžiui, mitybą, valandas, kai jūsų nėra, ar išlaidų limitą, įsimenama atskirai nuo užduoties, apie kurią klausėte. Vėliau agentas į tai atsižvelgia, kai klausiate apie ką nors kita, ir tik tada, kai klausiate jūs.",
       "Pasirinkite atmintį, kad pamatytumėte, kur ji išmokta. Išmoktos atminties atveju <strong>Pataisyti</strong> paprastai išsaugo juodraštį, o dabartinė versija lieka naudojama. Nepatvirtintos vietinės procedūros pataisą reikia patikrinti iš naujo. Atminčiai, kurią aiškiai paprašėte agento išsaugoti, <strong>Atnaujinti atmintį</strong> pakeičia išsaugotą versiją.",
       "Išjunkite <strong>Saugoti šio agento atmintis</strong>, kad jis nebesimokytų pakartotinai naudojamų procedūrų ir nenaudotų atminties paslaugos. Esamas atmintis vis tiek galite skaityti arba pamiršti. <strong>Išsaugotos atmintys</strong>, kurias paprašėte išlaikyti, lieka pasiekiamos, kai išmokta atmintis išjungta arba atjungta.",

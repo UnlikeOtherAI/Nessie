@@ -170,6 +170,7 @@
       "Talimatların altındaki <strong>Diğer seçenekler</strong>, <strong>Ses ve tavır</strong>’ı içerir: ajanın insanlarla nasıl konuşacağı (<strong>Kısa ve doğrudan</strong> gibi bir üslup seçin, ardından sözcükleri düzenleyin) ve bir aramada kullanacağı ses. Çalışma biçimi <code>personality.md</code> dosyasında tutulur.",
       "<strong>Gelişmiş</strong> → <strong>Belgeler</strong>, ajanın kendi belge alanıdır. Başvuru materyalini oraya koyun; ajan çalışırken onu okur. Bir belge, ajandan daha dar bir kapsamla paylaşılabilir.",
       "Eğer <strong>About</strong> shows <strong>Restore gerekli instructions</strong>, someone archived bir dosya ajan needs. The person who manages ajan ebilir choose <strong>Restore gerekli dosya</strong> içiçinde restore it ile its saved history.",
+      "<strong>Hakkında</strong> sekmesinde daha yeni bir taslak varsa incelemek için <strong>Taslağı aç</strong> seçeneğini kullanın. <strong>Taslağı kullan (v…)</strong> veya <strong>Mevcut sürümü koru</strong> seçeneğini belirleyip onaylayın. Her iki sürüm de geçmişte kalır. Bir sürüm seçebilmek için ajanı düzenleme ve dosyanın tüm sürümlerini okuma izniniz olmalıdır.",
       "Tutun secrets out of instructions ve belgeler. Anyone who ebilir read ajan’s belgeler ebilir read them."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Ajanlar çalışırken öğrenir: sizin nasıl hitap edilmek istediğinizi, iyi yaptıkları bir işin adımlarını, işiniz hakkındaki gerçekleri. <strong>Gelişmiş</strong> → <strong>Hatıralar</strong>, bir ajanın neler öğrendiğini gösterir.",
     "items": [
       "<strong>Sizin</strong> hatıralar, nasıl ele alınmak istediğinizi ve ajanın sizinle birlikte öğrendiklerini tutar. <strong>Ekiple paylaşılan</strong> ise herkes için sakladıklarını tutar.",
+      "Temsilciden ekip için bir çalışma yöntemi önermesini veya mevcut yöntemi güncellemesini isteyin. Jev her sürümü paylaşılmadan önce kontrol eder. İlk konuşma gizli kalır.",
       "Kendiniz hakkında laf arasında söz ettiğiniz bir şey, örneğin bir beslenme biçimi, müsait olmadığınız saatler ya da bir harcama sınırı, sorduğunuz görevden ayrı olarak hatırlanır. Ajan bunu daha sonra başka bir şey sorduğunuzda göz önünde bulundurur ve yalnızca soran siz olduğunuzda.",
       "Seçiçinde bir memory içiçinde gör where it olur learned. İçiçinde bir learned memory, <strong>Correct</strong> usually saves bir draft while geçerli sürüm stays içinde use. A correction içiçinde bir unverified local procedure needs checking again. İçiçinde bir memory siz explicitly asked ajan içiçinde save, <strong>Update memory</strong> replaces saved sürüm.",
       "Switch off <strong>Tutun memories for this ajan</strong> içiçinde durdur it learning reusable procedures ve using memory service. You ebilir still read veya forget existing memories. <strong>Saved memories</strong> siz asked it içiçinde keep stay kullanılabilir when learned memory olur off veya disconnected.",

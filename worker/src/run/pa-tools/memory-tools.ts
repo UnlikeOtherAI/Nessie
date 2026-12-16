@@ -13,6 +13,7 @@ import { memoryEvidenceBody, memoryRecordKind } from '../memory-record-kind.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveRunTeamId } from './access.js'
 import { buildChannelLink } from './tool-output.js'
+import { nominatePractice } from '../team-practice-batch.js'
 import { earlierVersions, type EarlierVersion } from './memory-history.js'
 
 const DEFAULT_SEARCH_LIMIT = 5
@@ -175,6 +176,8 @@ export const runMemorySearchTool = async (
 const KIND_FILING: Record<MemorySaveKind, { memoryCategory: 'fact' | 'preference'; memoryType: 'procedural' | 'semantic' }> = {
   knowledge: { memoryCategory: 'fact', memoryType: 'semantic' },
   preference: { memoryCategory: 'preference', memoryType: 'semantic' },
+  example: { memoryCategory: 'fact', memoryType: 'procedural' },
+  template: { memoryCategory: 'fact', memoryType: 'procedural' },
   procedure: { memoryCategory: 'fact', memoryType: 'procedural' },
 }
 
@@ -205,13 +208,25 @@ const scopeKey = (scope: { scopeId: string; scopeType: string }): string => `${s
  */
 export const runMemorySaveTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { content: string; kind?: unknown },
+  input: { content: string; kind?: unknown; teamPractice?: unknown },
 ): Promise<string> => {
   const { capture, run } = requireMemoryRun(context, 'memory_save')
   const content = redactDetectedSecrets(input.content).trim()
   if (!content) throw new Error('memory_save needs the memory\'s content.')
   const kind = saveKind(input.kind)
   const asker = run.consumedSources.requester()
+  if (input.teamPractice !== undefined) {
+    const teamId = resolveRunTeamId(context)
+    const share = roomShareOf(run)
+    if (!asker || context.actorContext.tenant.teamId !== teamId
+      || share.restriction.length || share.sharedBy || share.requestedBy
+      || run.consumedSources.privateConversationSources().some(source => source.sourceChannelId !== run.channel.id)
+      || Object.keys(input).some(key => !['content', 'kind', 'teamPractice'].includes(key))) {
+      throw new Error('A practice needs an authorised source in this team.')
+    }
+    return nominatePractice(context.prisma, { runId: run.run.id, agentId: run.agent.id,
+      requesterId: asker.userId, messageId: asker.messageId, teamId, kind, body: content, details: input.teamPractice })
+  }
   const shared = {
     agentId: run.agent.id,
     agentKind: run.agent.agentKind,
@@ -229,7 +244,7 @@ export const runMemorySaveTool = async (
     },
     ...KIND_FILING[kind],
     metadata: {
-      memory_origin: 'agent_memory_save',
+      memory_origin: 'agent_memory_save', kind,
       ...(asker ? { requested_by_user_id: asker.userId, source_message_id: asker.messageId } : {}),
       source_channel_id: run.channel.id,
       source_run_id: run.run.id,

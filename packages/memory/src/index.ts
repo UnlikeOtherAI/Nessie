@@ -1,3 +1,5 @@
+export { canonicalLearningMarkdown } from './learning-markdown.js'
+export { sourceNames as consolidationSourceNames } from './consolidation-writes.js'
 export { getEmbedding } from './embed.js'
 export { computeFingerprint } from './fingerprint.js'
 export { extractMetadata, type ThoughtMetadata } from './extract-metadata.js'
@@ -16,6 +18,7 @@ export {
 } from './capture.js'
 export {
   consolidateRunMemories,
+  loadPracticeContext,
   selectConsolidationCandidates,
   type ConsolidatedRunMemory,
   type ConsolidationMemoryCandidate,
@@ -118,8 +121,9 @@ export {
 } from './lifecycle.js'
 export { withTransaction } from './transaction.js'
 export * from './remember/index.js'
-export { isLearnedRole, learningMetadataOf, learningManifest,
+export { loadLearningCaptureEvidence } from './learning-evidence.js'
+export { isLearnedRole, learningMetadataOf, learningManifest, validateLearningCandidate,
   type LearningMetadata, type LearningCaptureEvidence } from './learning-record.js'
 export { applyLocalLearningEvent } from './learning-lifecycle.js'
 export { mirrorRememberLearningState } from './learning-mirror.js'
-export { retireMemoryDerivations } from './forget-derivations.js'
+export { lockPracticeMemory, tryLockPracticeMemory, retireMemoryDerivations } from './forget-derivations.js'

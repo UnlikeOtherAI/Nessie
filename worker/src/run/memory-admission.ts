@@ -45,6 +45,7 @@ type WaitingThought = {
   id: string
   metadata: Record<string, unknown>
   team_id: string
+  approved_version?: string | null
 }
 
 const ROLE_FOR_KIND: Record<string, RememberRole> = {
@@ -111,10 +112,19 @@ export const admissionFor = (
     ? store as Record<string, unknown> : null
   const seedItem = seed && typeof seed['itemId'] === 'string' ? seed['itemId'] : null
   const seedVersion = seed && typeof seed['versionId'] === 'string' ? seed['versionId'] : null
-  if (messageIds.length === 0 && (!seedItem || !seedVersion)) return null
+  const learning = learningMetadataOf(thought.metadata)
+  const practice = thought.audience_type === 'team' && thought.audience_id === input.teamId
+    && thought.metadata['memory_origin'] === 'team_practice' && learning && learning.kind === role
+    && thought.approved_version === rememberRequestHash({ title: learning.descriptor,
+      applicability: learning.applicability,
+      body: thought.content, examples: thought.metadata['examples'] })
+  if (thought.audience_type === 'team' && !seed && !practice) return null
+  if (!practice && messageIds.length === 0 && (!seedItem || !seedVersion)) return null
   // Where it was learned, by reference: the place its audience names.
   const scopeKey = `${thought.audience_type}:${thought.audience_id}`
-  const evidence: RememberEvidence[] = messageIds.length === 0 ? [{
+  const evidence: RememberEvidence[] = practice ? [{
+    relation: 'supports', source: { epoch: 1, id: thought.id, kind: 'artifact', revision: '1', rootId: thought.id, scopeKey },
+  }] : messageIds.length === 0 ? [{
     relation: 'supports' as const,
     source: { epoch: 1, id: seedItem as string, kind: 'artifact' as const, revision: '1',
       rootId: seedVersion as string, scopeKey },
@@ -128,15 +138,14 @@ export const admissionFor = (
     afterSequence: 0,
     manifestHash: rememberRequestHash({ markdownHash, thoughtId: thought.id }),
     policyVersion: 'consolidation-v1',
-    streamId: `consolidation:${input.runId}`,
+    streamId: practice ? `practice:${thought.id}` : `consolidation:${input.runId}`,
     throughSequence: 1,
   }
   const cardSlot = typeof thought.metadata['card_slot'] === 'string' ? thought.metadata['card_slot'] : null
   const about = typeof thought.metadata['about'] === 'string' ? thought.metadata['about'] : null
-  const learning = learningMetadataOf(thought.metadata)
   // Tool-call records do not yet carry a trusted effect classification. Unknown effects cannot earn auto-promotion.
-  const risk = learning?.toolNames.length ? 'consequential_write' : 'read_only'
-  if (learning) {
+  const risk = practice || learning?.toolNames.length ? 'consequential_write' : 'read_only'
+  if (learning && !practice) {
     for (const id of learning.evidence.runIds) evidence.push({ relation: 'supports',
       source: { epoch: 1, id, kind: 'run_event', revision: '1', rootId: id, scopeKey } })
     for (const id of learning.evidence.toolCallIds) evidence.push({ relation: 'supports',
@@ -195,19 +204,24 @@ export const admitWaitingMemories = async (
     askerUserId: string
     identity: UoaSessionIdentity
     person: RememberPerson
+    practiceOnly?: boolean
     runId: string
     teamId: string
   },
 ): Promise<{ admitted: number; failed: number; skipped: number }> => {
   const waiting = (await pool.query(
-    `SELECT id, content, audience_type::text AS audience_type, audience_id, team_id, metadata
-     FROM thoughts
-     WHERE team_id = $1::uuid AND deleted_at IS NULL
+    `SELECT t.id, content, audience_type::text AS audience_type, audience_id, t.team_id, metadata,
+       review.version AS approved_version
+     FROM thoughts t LEFT JOIN team_practice_reviews review ON review.thought_id = t.id
+       AND review.team_id = t.team_id AND review.agent_id::text = $2 AND review.decision = 'share'
+     WHERE t.team_id = $1::uuid AND deleted_at IS NULL
        AND metadata->>'remember_admission' = 'pending' AND metadata->>'remember_agent_id' = $2
-       AND metadata->>'remember_asker_id' = $3
-     ORDER BY created_at
+       AND (metadata->>'remember_asker_id' = $3 OR review.requester_id::text = $3)
+       AND ($4::boolean IS NULL OR ($4 AND review.run_id = $5::uuid)
+         OR (NOT $4 AND review.run_id IS DISTINCT FROM $5::uuid))
+     ORDER BY t.created_at
      LIMIT ${ADMISSION_BATCH}`,
-    [input.teamId, input.agentId, input.askerUserId],
+    [input.teamId, input.agentId, input.askerUserId, input.practiceOnly ?? null, input.runId],
   )).rows as WaitingThought[]
   let admitted = 0
   let failed = 0

@@ -1,8 +1,9 @@
+import { hasTeamPractice } from './team-practice-authority.js'
 import { resolvePageLimit } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import {
   forgetThoughtOfRecord,
-  thoughtRecordId,
+  thoughtOfRecord, thoughtRecordId,
   memoryEditGrant,
   memoryForgetGrant,
   RememberRequestError,
@@ -338,7 +339,9 @@ export const readAgentMemory = async (
     writable(deps, viewer, agentId, revision.cohort),
     describeMemorySources(deps.prisma, viewer, revision.evidence.map((evidence) => evidence.source)),
   ])
-  const changeable = canWrite && !['tombstoned', 'rejected'].includes(revision.state)
+  const changeable = canWrite && !await hasTeamPractice(deps.prisma, actor.tenant.organizationId,
+    viewer.teamId, revision.evidence.map(item => item.source), revision.recordId)
+    && !['tombstoned', 'rejected'].includes(revision.state)
   return {
     canEdit: changeable,
     canForget: canWrite,
@@ -387,7 +390,9 @@ export const editAgentMemory = async (
     return { revisionId: await changeLocalMemory(deps, actor, agentId, revisionId, input), state: 'active' }
   }
   const { revision, viewer } = await loadReadableRevision(deps, actor, agentId, revisionId)
-  if (!(await writable(deps, viewer, agentId, revision.cohort))) {
+  if (await hasTeamPractice(deps.prisma, actor.tenant.organizationId,
+    viewer.teamId, revision.evidence.map(item => item.source), revision.recordId)
+    || !(await writable(deps, viewer, agentId, revision.cohort))) {
     throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot change this memory.')
   }
   if (expectedThoughtId && revision.recordId !== thoughtRecordId(expectedThoughtId)) {
@@ -473,7 +478,7 @@ export const forgetAgentMemory = async (
   if (expectedThoughtId && revision.recordId !== thoughtRecordId(expectedThoughtId)) {
     throw new AgentMemoryError(404, 'MEMORY_NOT_FOUND', 'Memory not found')
   }
-  await forgetThoughtOfRecord(
+  const retired = await forgetThoughtOfRecord(
     {
       cohortAgentId: revision.cohort.agentId, organizationId: viewer.organizationId,
       recordId: revision.recordId, teamId: viewer.teamId,
@@ -481,6 +486,15 @@ export const forgetAgentMemory = async (
     },
     deps.pool,
   )
+  const linkedId = thoughtOfRecord(revision.recordId)
+  if (!retired && linkedId) {
+    const held = await deps.prisma.thought.findFirst({ where: { id: linkedId,
+      organizationId: viewer.organizationId, teamId: viewer.teamId,
+      metadata: { path: ['memory_origin'], equals: 'team_practice' } }, select: { metadata: true } })
+    if (held && (held.metadata as Record<string, unknown>)['remember_admission'] !== 'forgotten') {
+      throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot forget this memory.')
+    }
+  }
   await requireClient(deps).human('forget', { recordId: revision.recordId }, person(viewer, agentId, memoryForgetGrant()))
   return { forgotten: true }
 }

@@ -170,6 +170,7 @@
       "<strong>Fler alternativ</strong> under instruktionerna innehåller <strong>Röst och sätt</strong>: hur agenten talar med personer (välj en stil som <strong>Kort och rakt</strong>, och redigera sedan formuleringen) och rösten den talar med i ett samtal. Dess arbetssätt sparas i <code>personality.md</code>.",
       "<strong>Avancerat</strong> → <strong>Dokument</strong> är agentens eget dokumentutrymme. Lägg referensmaterial där, så läser den det när den arbetar. Ett dokument kan delas snävare än agenten.",
       "Om <strong>Om</strong> visar <strong>Återställ obligatoriska instruktioner</strong> har någon arkiverat en fil som agenten behöver. Den som hanterar agenten kan välja <strong>Återställ obligatorisk fil</strong> för att återställa den med sin sparade historik.",
+      "Om ett nyare utkast visas under <strong>Om</strong> kan du granska det med <strong>Öppna utkast</strong>. Välj <strong>Använd utkast v…</strong> eller <strong>Behåll aktuell version</strong> och bekräfta ditt val. Båda versionerna finns kvar i historiken. För att välja en version måste du kunna redigera agenten och läsa alla versioner av filen.",
       "Lägg inte hemligheter i instruktioner eller dokument. Alla som kan läsa agentens dokument kan läsa dem."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Agenter lär sig medan de arbetar: hur du vill bli tilltalad, stegen i ett jobb de gjorde bra, fakta om ditt arbete. <strong>Avancerat</strong> → <strong>Minnen</strong> visar vad en agent har lärt sig.",
     "items": [
       "<strong>Dina</strong> innehåller hur du vill bli bemött och vad agenten lärde sig med dig. <strong>Delat med teamet</strong> innehåller det den sparar åt alla.",
+      "Be agenten föreslå eller ändra ett arbetssätt för teamet. Jev granskar varje version innan den delas. Det ursprungliga samtalet förblir privat.",
       "Något du nämner om dig själv i förbifarten, till exempel en kost, de timmar du är borta eller en beloppsgräns, kommer agenten ihåg separat från uppgiften du frågade om. Agenten har det sedan i åtanke när du frågar om något annat, och bara när det är du som frågar.",
       "Välj ett minne för att se var det lärdes in. För ett inlärt minne sparar <strong>Rätta</strong> vanligtvis ett utkast medan den aktuella versionen fortsätter användas. En rättelse av en overifierad lokal rutin måste kontrolleras igen. För ett minne du uttryckligen bad agenten spara ersätter <strong>Uppdatera minne</strong> den sparade versionen.",
       "Stäng av <strong>Behåll minnen för den här agenten</strong> för att hindra den från att lära sig återanvändbara rutiner och använda minnestjänsten. Du kan fortfarande läsa eller glömma befintliga minnen. <strong>Sparade minnen</strong> som du bad den behålla är tillgängliga även när inlärda minnen är avstängda eller frånkopplade.",

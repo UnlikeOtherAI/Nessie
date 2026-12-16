@@ -170,6 +170,7 @@
       "<strong>Flere alternativer</strong> under instruksjonene inneholder <strong>Stemme og tone</strong>: hvordan agenten snakker med folk (velg en stil, for eksempel <strong>Kort og direkte</strong>, og rediger ordlyden etterpå), og stemmen den snakker med i et anrop. Arbeidsstilen lagres i <code>personality.md</code>.",
       "<strong>Avansert</strong> → <strong>Dokumenter</strong> er agentens eget dokumentområde. Legg referansemateriale der, så leser den det når den jobber. Et dokument kan deles smalere enn agenten.",
       "Hvis <strong>Om</strong> viser <strong>Gjenopprett nødvendige instruksjoner</strong>, har noen arkivert en fil agenten trenger. Personen som administrerer agenten, kan velge <strong>Gjenopprett nødvendig fil</strong> for å gjenopprette den med den lagrede historikken.",
+      "Hvis du ser et nyere utkast under <strong>Om</strong>, velger du <strong>Åpne utkast</strong> for å lese gjennom det. Velg <strong>Bruk utkast v…</strong> eller <strong>Behold gjeldende versjon</strong> og bekreft valget. Begge versjonene blir værende i historikken. For å velge en versjon må du kunne redigere agenten og lese alle versjonene av filen.",
       "Hold hemmeligheter borte fra instruksjoner og dokumenter. Alle som kan lese agentens dokumenter, kan lese dem."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Agenter lærer mens de jobber: hvordan du vil bli tiltalt, trinnene i en jobb som gikk godt, fakta om arbeidet ditt. <strong>Avansert</strong> → <strong>Minner</strong> viser det en agent har lært.",
     "items": [
       "<strong>Dine</strong> inneholder hvordan du vil bli behandlet, og det agenten lærte sammen med deg. <strong>Delt med teamet</strong> inneholder det den tar vare på for alle.",
+      "Be agenten foreslå eller endre en arbeidsmåte for teamet. Jev sjekker hver versjon før den deles. Den opprinnelige samtalen forblir privat.",
       "Noe du nevner om deg selv i forbifarten, for eksempel et kosthold, timene du er borte eller en beløpsgrense, huskes atskilt fra oppgaven du spurte om. Agenten har det deretter i tankene når du spør om noe annet, og bare når det er du som spør.",
       "Velg et minne for å se hvor det ble lært. For et innlært minne lagrer <strong>Korriger</strong> vanligvis et utkast mens den nåværende versjonen fortsatt er i bruk. En korrigering av en ubekreftet lokal prosedyre må kontrolleres på nytt. For et minne du uttrykkelig ba agenten lagre, erstatter <strong>Oppdater minne</strong> den lagrede versjonen.",
       "Slå av <strong>Behold minner for denne agenten</strong> for å hindre den i å lære gjenbrukbare prosedyrer og bruke minnetjenesten. Du kan fortsatt lese eller glemme eksisterende minner. <strong>Lagrede minner</strong> du ba den beholde, er fortsatt tilgjengelige når innlærte minner er slått av eller frakoblet.",

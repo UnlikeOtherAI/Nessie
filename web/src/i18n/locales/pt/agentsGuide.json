@@ -170,6 +170,7 @@
       "<strong>Mais opções</strong>, por baixo das instruções, contém <strong>Voz e maneira</strong>: a forma como o agente fala com as pessoas (escolha um estilo, como <strong>Breve e direto</strong>, e depois edite o texto) e a voz com que fala numa chamada. O seu estilo de trabalho fica guardado em <code>personality.md</code>.",
       "<strong>Avançado</strong> → <strong>Documentos</strong> é o espaço de documentos próprio do agente. Coloque aí material de referência, e ele lê-o quando trabalha. Um documento pode ser partilhado de forma mais restrita do que o agente.",
       "Se <strong>Sobre</strong> mostrar <strong>Restaurar instruções obrigatórias</strong>, alguém arquivou um arquivo de que o agente precisa. A pessoa que gerencia o agente pode escolher <strong>Restaurar arquivo obrigatório</strong> para restaurá-lo com o histórico salvo.",
+      "Se vir um rascunho mais recente no separador <strong>Sobre</strong>, selecione <strong>Abrir rascunho</strong> para o rever. Escolha <strong>Usar o rascunho v…</strong> ou <strong>Manter a versão atual</strong> e confirme a escolha. Ambas as versões ficam no histórico. Para escolher uma versão, precisa de permissão para editar o agente e ler todas as versões do ficheiro.",
       "Mantenha segredos fora das instruções e dos documentos. Qualquer pessoa que possa ler os documentos do agente também poderá lê-los."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Os agentes aprendem enquanto trabalham: como prefere ser tratado, os passos de uma tarefa que correu bem, factos sobre o seu trabalho. <strong>Avançado</strong> → <strong>Memórias</strong> mostra o que um agente aprendeu.",
     "items": [
       "<strong>Suas</strong> reúne a forma como prefere ser tratado e o que o agente aprendeu consigo. <strong>Partilhadas com a equipa</strong> reúne o que ele guarda para todos.",
+      "Peça ao agente que proponha ou reveja uma prática da equipa. O Jev verifica cada versão antes da partilha. A conversa original permanece privada.",
       "Algo que menciona de passagem sobre si, como uma dieta, as horas em que está ausente ou um limite de despesa, é lembrado à parte da tarefa sobre a qual estava a perguntar. Depois, o agente tem isso em conta quando pergunta sobre outra coisa, e apenas quando é o próprio a perguntar.",
       "Selecione uma memória para ver onde ela foi aprendida. Para uma memória aprendida, <strong>Corrigir</strong> geralmente salva um rascunho enquanto a versão atual continua em uso. Uma correção em um procedimento local não verificado precisa ser conferida novamente. Para uma memória que você pediu explicitamente ao agente para salvar, <strong>Atualizar memória</strong> substitui a versão salva.",
       "Desative <strong>Manter memórias para este agente</strong> para impedir que ele aprenda procedimentos reutilizáveis e use o serviço de memória. Você ainda pode ler ou esquecer memórias existentes. As <strong>Memórias salvas</strong> que você pediu para manter continuam disponíveis quando a memória aprendida está desativada ou desconectada.",

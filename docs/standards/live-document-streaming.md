@@ -30,6 +30,19 @@ file is the rule**.
   deliberately independent implementations and the save asserts they agree —
   never collapse them into one, or the check becomes a restatement. An
   ambiguous anchor is skipped in the preview and refused in words at save.
+  An edit requires the `baseVersionId` of the text the caller read. The
+  default `kb_page_read` prefers published text. When draft metadata is
+  allowed, a different `latestVersionId` tells the caller which version to
+  read explicitly and reconcile before editing. Compose returns its version ID.
+  The preview and writer trim both IDs identically. The preview opens only
+  for the requested base version. The writer checks the authorised space and
+  latest version under the page lock. Upload failures and save conflicts close
+  only that call with `save_failed`. Cleanup discards only an unreferenced upload.
+  Run termination also closes incomplete calls that never opened a preview.
+  Auto-publication checks both IDs again. A conflict reports whether the saved
+  version is current or a newer version is published, based on the publication
+  pointer under the lock. After a move the tool reports an unknown outcome
+  without consulting the destination’s pointer. The session stays saved.
   **Every worker-side session write rides the session's own claim**
   (`run_document_sessions.claim_token`, `execute/document-session-claim.ts`):
   it must still name this execution AND the run must still carry the same

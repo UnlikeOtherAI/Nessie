@@ -65,13 +65,14 @@ test('scoped dossier persists and reads its full bytes with chunks and links, sk
       orderBy: { versionNumber: 'desc' } })
     assert.equal(version.authorType, 'agent')
     assert.equal(version.authorId, f.researcher.id)
-    assert.ok(await f.prisma.taskDocumentLink.findUnique({ where: { taskId_pageId: { taskId: f.first.id, pageId: page.id } } }))
+    assert.ok(await f.prisma.taskDocumentLink.findUnique({
+      where: { taskId_pageId: { taskId: f.first.id, pageId: page.id } } }))
     assert.ok(await f.prisma.knowledgePageChunk.count({ where: { versionId: version.id } }))
     assert.equal(await f.prisma.queueJob.count({ where: { topic: 'knowledge.embed',
       payload: { path: ['pageId'], equals: page.id } } }), 0)
     assert.equal(await f.prisma.projectMember.count({ where: { projectId: f.project.id, userId: f.person.id } }), 0,
       'the sponsor reads this project through current admin authority without joining it')
-    await runKbDocumentEditTool(f.context, { pageId: page.id,
+    await runKbDocumentEditTool(f.context, { pageId: page.id, baseVersionId: version.id,
       edits: [{ find: 'Sourced research:', replace: 'Checked sourced research:' }] })
     const edited = await f.prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: page.id },
       orderBy: { versionNumber: 'desc' } })
@@ -81,7 +82,8 @@ test('scoped dossier persists and reads its full bytes with chunks and links, sk
     assert.equal(readback?.content, markdown.replace('Sourced research:', 'Checked sourced research:'))
     assert.equal(await f.prisma.queueJob.count({ where: { topic: 'knowledge.embed',
       payload: { path: ['pageId'], equals: page.id } } }), 0)
-    const crm = await prepareBoardResearchCrm(f.prisma, { actorContext: f.actorContext, runId: f.run.id }, f.authority.admission)
+    const crm = await prepareBoardResearchCrm(f.prisma, {
+      actorContext: f.actorContext, runId: f.run.id }, f.authority.admission)
     assert.ok(crm)
     const receipt = await crm.execute({ registryEntryId: f.tools[0]!.id, tool: 'fixture_read',
       toolCallId: randomUUID(), args: { recordId: 'fixture-company' } }, async () => ({ ok: true,
@@ -114,7 +116,8 @@ test('scoped dossier persists and reads its full bytes with chunks and links, sk
     assert.deepEqual(payload.dossierTicketLink, { taskId: f.first.id, pageId: page.id })
     t.diagnostic(JSON.stringify({ boundary: 'dossier-direct-full-readback', workId: f.work.id, eventId: event.id,
       pageId: page.id, versionId: edited.id, attachmentId: edited.attachmentId,
-      ticketLink: payload.dossierTicketLink, sha256: payload.dossierContentHash, crmReadbackEffectId: receipt.effectId }))
+      ticketLink: payload.dossierTicketLink, sha256: payload.dossierContentHash,
+      crmReadbackEffectId: receipt.effectId }))
     await runBoardResearchReadyTool(f.context, ready)
     const handoff = { ...f.job, readyEventId: work.researchReadyEventId }
     await Promise.all([dispatchBoardResearchHandoff(f.prisma, handoff, f.authority.admission),

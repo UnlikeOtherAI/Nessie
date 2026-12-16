@@ -32,7 +32,8 @@
       "Verstuur het om het gesprek te starten. Begin een nieuw gesprek wanneer je van onderwerp verandert. Wil je met dezelfde context doorgaan, open dan het eerdere gesprek opnieuw en vermeld het bericht of bestand dat de agent moet gebruiken.",
       "Of klik op een vraag onder <strong>Probeer te vragen</strong> om die als je eerste bericht te versturen. Totdat je met de agent hebt gesproken, biedt hij één vraag; daarna drie, getrokken uit je recente gesprekken met hem.",
       "Om verder te gaan met een eerder onderwerp, kies je het gesprek uit de lijst. <strong>Nieuw gesprek</strong> in die lijst opent een leeg gesprek.",
-      "De agent antwoordt in het gesprek. Zijn status verschijnt in de lijst naast elk gesprek."
+      "De agent antwoordt in het gesprek. Zijn status verschijnt in de lijst naast elk gesprek.",
+      "Je kunt weggaan terwijl de agent je vraag onderzoekt. Het antwoord blijft hier staan, ook als je meldingen dempt. Ga verder in de chat of bel de agent als de belknop beschikbaar is."
     ]
   },
   "channels": {

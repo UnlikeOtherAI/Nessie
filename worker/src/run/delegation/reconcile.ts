@@ -1,5 +1,5 @@
-import type { HumanAuthorityAdmission } from '@nessie/runtime'
-import { specialistAuthorityUnavailable, type PreparedDelegationAuthority } from './specialist-authority.js'
+import type { HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
+import { delegationAccessDenied, specialistAuthorityUnavailable, type PreparedDelegationAuthority } from './specialist-authority.js'
 import type { AgentDelegation, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { cancelAgentDelegations } from '@nessie/team-admin'
@@ -14,7 +14,7 @@ import { delegationBudgetState } from './budget.js'
 const dependenciesOf = (record: AgentDelegation): string[] => z.array(z.string().uuid()).parse(record.dependencies)
 
 const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegation,
-  humanAuthority?: HumanAuthorityAdmission): Promise<void> => {
+  humanAuthority?: HumanAuthorityAdmission, realtimeTransport?: PgRealtimeTransport): Promise<void> => {
   let prepared: PreparedDelegationAuthority | undefined
   let unavailable: string | null = null
   const completedTarget = candidate.targetRunId ? await prisma.run.findUnique({
@@ -38,6 +38,7 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
       }
     } catch (error) {
       if (specialistAuthorityUnavailable(error)) return
+      if (!delegationAccessDenied(error) && !(error instanceof InvalidDelegationTargetError)) throw error
       unavailable = 'This assignment is no longer authorized. Check the specialist relationship and requester access.'
     }
   }
@@ -127,18 +128,18 @@ const reconcileAssignment = async (prisma: PrismaClient, candidate: AgentDelegat
       status: 'failed', error: error.message, finishedAt: new Date(),
     } })
   })
-  await returnDelegationResults(prisma, candidate, { humanAuthority })
+  await returnDelegationResults(prisma, candidate, { humanAuthority, realtimeTransport })
 }
 
 /** Bounded durable recovery runs beside mailbox delivery, including after a restart. */
 export const sweepAgentDelegations = async (prisma: PrismaClient, limit = 32,
-  humanAuthority?: HumanAuthorityAdmission): Promise<void> => {
+  humanAuthority?: HumanAuthorityAdmission, realtimeTransport?: PgRealtimeTransport): Promise<void> => {
   const candidates = await prisma.agentDelegation.findMany({
     where: { deliveredAt: null }, orderBy: { updatedAt: 'asc' }, take: limit,
   })
   for (const candidate of candidates) {
     try {
-      await reconcileAssignment(prisma, candidate, humanAuthority)
+      await reconcileAssignment(prisma, candidate, humanAuthority, realtimeTransport)
     } catch (error) {
       console.error('[worker.delegation] assignment reconciliation failed', candidate.id, error)
     }

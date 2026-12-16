@@ -170,6 +170,7 @@
       "<strong>Aktar għażliet</strong> taħt l-istruzzjonijiet fih <strong>Leħen u mod</strong>: kif l-aġent jitkellem man-nies (agħżel stil bħal <strong>Qasir u dirett</strong>, imbagħad editja l-kliem) u l-leħen li jitkellem bih f’sejħa. L-istil tax-xogħol tiegħu jinżamm f’<code>personality.md</code>.",
       "<strong>Avvanzat</strong> → <strong>Dokumenti</strong> huwa l-ispazju tad-dokumenti tal-aġent stess. Poġġi hemm materjal ta’ referenza, u jaqrah meta jaħdem. Dokument jista’ jiġi kondiviż b’mod iktar ristrett mill-aġent.",
       "Jekk <strong>Dwar</strong> turi <strong>Irrestawra l-istruzzjonijiet meħtieġa</strong>, xi ħadd arkivja fajl li jeħtieġ l-aġent. Il-persuna li timmaniġġja l-aġent tista’ tagħżel <strong>Irrestawra l-fajl meħtieġ</strong> biex tirrestawrah bl-istorja ssejvjata tiegħu.",
+      "Jekk fit-tab <strong>Dwar</strong> jidher abbozz aktar ġdid, agħżel <strong>Iftaħ l-abbozz</strong> biex teżaminah. Agħżel <strong>Uża l-abbozz v…</strong> jew <strong>Żomm il-verżjoni attwali</strong> u kkonferma l-għażla tiegħek. Iż-żewġ verżjonijiet jibqgħu fil-kronoloġija. Biex tagħżel verżjoni, jeħtieġ li tkun tista’ teditja l-aġent u taqra l-verżjonijiet kollha tal-fajl.",
       "Żomm is-sigrieti barra mill-istruzzjonijiet u d-dokumenti. Kull min jista’ jaqra d-dokumenti tal-aġent jista’ jaqrahom."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "L-aġenti jitgħallmu waqt li jaħdmu: kif tixtieq li jitkellmu miegħek, l-passi ta’ xogħol li għamlu tajjeb, fatti dwar ix-xogħol tiegħek. <strong>Avvanzat</strong> → <strong>Memorji</strong> juri dak li tgħallem aġent.",
     "items": [
       "<strong>Tiegħek</strong> jżomm kif tixtieq li tiġi trattat u dak li l-aġent tgħallem miegħek. <strong>Kondiviż mat-tim</strong> jżomm dak li jżomm għal kulħadd.",
+      "Itlob lill-aġent jipproponi jew jirrevedi prattika tat-tim. Jev jiċċekkja kull verżjoni qabel ma tinqasam. Il-konverżazzjoni oriġinali tibqa’ privata.",
       "Xi ħaġa li ssemmi dwarek innifsek bla ma tagħmel enfasi fuqha, bħal dieta, is-sigħat li fihom ma tkunx hemm jew limitu ta’ nfiq, tinżamm fil-memorja separatament mill-kompitu li kont qed tistaqsi dwaru. L-aġent imbagħad iżommha f’moħħu meta tistaqsi dwar xi ħaġa oħra, u biss meta tkun int li tistaqsi.",
       "Agħżel memorja biex tara fejn tgħallmet. Għal memorja mgħallma, <strong>Ikkoreġi</strong> normalment issejvja abbozz waqt li l-verżjoni kurrenti tibqa’ tintuża. Korrezzjoni għal proċedura lokali mhux verifikata teħtieġ li terġa’ tiġi ċċekkjata. Għal memorja li tlabt b’mod espliċitu lill-aġent biex isalva, <strong>Aġġorna l-memorja</strong> tissostitwixxi l-verżjoni ssejvjata.",
       "Itfi <strong>Żomm il-memorji għal dan l-aġent</strong> biex twaqqfu jitgħallem proċeduri li jistgħu jerġgħu jintużaw u juża s-servizz tal-memorji. Xorta tista’ taqra jew tinsa memorji eżistenti. <strong>Memorji ssejvjati</strong> li tlabtu jżomm jibqgħu disponibbli meta l-memorja mgħallma tkun mitfija jew skonnettjata.",

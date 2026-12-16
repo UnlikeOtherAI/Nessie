@@ -170,6 +170,7 @@
       "<strong>More options</strong> under the instructions holds <strong>Voice and manner</strong>: how the agent talks to people (pick a style such as <strong>Brief and direct</strong>, then edit the wording) and the voice it speaks in on a call. Its working style is kept in <code>personality.md</code>.",
       "<strong>Advanced</strong> → <strong>Documents</strong> is the agent’s own document space. Put reference material there, and it reads it when it works. A document can be shared more narrowly than the agent.",
       "If <strong>About</strong> shows <strong>Restore required instructions</strong>, someone archived a file the agent needs. The person who manages the agent can choose <strong>Restore required file</strong> to restore it with its saved history.",
+      "If <strong>About</strong> shows a newer draft, choose <strong>Open draft</strong> to review it. Check the version number, choose <strong>Use draft v…</strong> or <strong>Keep current version</strong>, then confirm. Both versions stay in the file’s history. To choose a version, you need to be able to edit the agent and read every version of the file.",
       "Keep secrets out of instructions and documents. Anyone who can read the agent’s documents can read them."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Agents learn as they work: how you like to be addressed, the steps of a job they did well, facts about your work. <strong>Advanced</strong> → <strong>Memories</strong> shows what an agent has learned.",
     "items": [
       "<strong>Yours</strong> holds how you like to be treated and what the agent learned with you. <strong>Shared with the team</strong> holds what it keeps for everyone.",
+      "Ask the agent to propose or revise a team practice. Jev checks each version before it is shared. The original conversation stays private.",
       "Something you mention about yourself in passing, such as a diet, the hours you are away or a spending limit, is remembered separately from the task you were asking about. The agent then keeps it in mind when you ask about something else, and only when it is you who asks.",
       "Select a memory to see where it was learned. For a learned memory, <strong>Correct</strong> usually saves a draft while the current version stays in use. A correction to an unverified local procedure needs checking again. For a memory you explicitly asked the agent to save, <strong>Update memory</strong> replaces the saved version.",
       "Switch off <strong>Keep memories for this agent</strong> to stop it learning reusable procedures and using the memory service. You can still read or forget existing memories. <strong>Saved memories</strong> you asked it to keep stay available when learned memory is off or disconnected.",

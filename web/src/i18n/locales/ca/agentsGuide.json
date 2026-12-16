@@ -170,6 +170,7 @@
       "<strong>Més opcions</strong> sota les instruccions conté <strong>Veu i manera</strong>: com parla l'agent amb les persones (tria un estil com <strong>Breu i directe</strong> i després edita la redacció) i la veu amb què parla en una trucada. El seu estil de treball es guarda a <code>personality.md</code>.",
       "<strong>Avançat</strong> → <strong>Documents</strong> és l’espai de documents propi de l’agent. Hi posa material de referència, i el llegeix quan treballa. Un document es pot compartir més restringidament que l’agent.",
       "Si a <strong>Sobre l'agent</strong> apareix <strong>Cal restaurar les instruccions necessàries</strong>, algú ha arxivat un fitxer que l'agent necessita. La persona que administra l'agent pot triar <strong>Restaura el fitxer necessari</strong> per restaurar-lo amb l'historial desat.",
+      "Si a <strong>Sobre l’agent</strong> hi ha un esborrany més recent, trieu <strong>Obre l’esborrany</strong> per revisar-lo. Seleccioneu <strong>Utilitza l’esborrany v…</strong> o <strong>Conserva la versió actual</strong> i confirmeu la tria. Totes dues versions queden a l’historial. Per triar una versió, cal que pugueu editar l’agent i llegir totes les versions del fitxer.",
       "No incloguis secrets a les instruccions ni als documents. Qualsevol persona que pugui llegir els documents de l'agent també els podrà llegir."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Els agents aprenen mentre treballen: com vols que et diguin, els passos d’una feina que van fer bé, fets sobre la teva feina. <strong>Avançat</strong> → <strong>Memòries</strong> mostra el que un agent ha après.",
     "items": [
       "<strong>Teves</strong> conté com t'agrada que et tractin i el que l'agent ha après amb tu. <strong>Compartides amb l'equip</strong> conté el que guarda per a tothom.",
+      "Demana a l’agent que proposi o revisi una pràctica de l’equip. Jev revisa cada versió abans de compartir-la. La conversa original es manté privada.",
       "Una cosa que esmentes de passada sobre tu, com ara una dieta, les hores en què no hi ets o un límit de despesa, es recorda a part de la tasca que demanaves. Després l’agent ho té present quan preguntes per una altra cosa, i només quan ets tu qui pregunta.",
       "Selecciona una memòria per veure on s'ha après. En una memòria apresa, <strong>Corregeix</strong> normalment desa un esborrany mentre la versió actual continua en ús. Una correcció d'un procediment local no verificat s'ha de tornar a comprovar. En una memòria que has demanat explícitament que l'agent desi, <strong>Actualitza la memòria</strong> substitueix la versió desada.",
       "Desactiva <strong>Conserva les memòries d'aquest agent</strong> per impedir que aprengui procediments reutilitzables i utilitzi el servei de memòries. Encara pots llegir o oblidar les memòries existents. Les <strong>Memòries desades</strong> que li has demanat que conservi continuen disponibles quan la memòria apresa està desactivada o desconnectada.",

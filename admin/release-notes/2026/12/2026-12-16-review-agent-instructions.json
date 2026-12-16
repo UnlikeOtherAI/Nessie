@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Review drafts for agents you own",
+  "changes": [
+    "You can now publish a draft from About for an agent you own, including a private agent. You need access to the file’s full history. Publication restrictions still apply.",
+    "Choosing a version for one instruction file leaves unsaved edits in the other field intact."
+  ]
+}

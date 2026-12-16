@@ -1,3 +1,6 @@
+import { assertReturnDestination } from '../delegation/conversation-return.js'
+import { assertDelegationLineageReadable, DelegationReadDenied } from '../delegation/records.js'
+import { VOICE_READ_ONLY, VOICE_READ_TOOLS } from './run-tool-restrictions.js'
 import { canUseTeamSection } from '@nessie/db'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import type { ConfigurableTeamSection, ToolCategoryId } from '@nessie/schemas'
@@ -37,6 +40,24 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
     & Partial<Pick<McpToolEntry, 'scopeType' | 'scopeId' | 'personalCredentialOwnerUserId'>>)[]
 }) => {
   const { context, actorContext, toolName, args, executorToolNames } = input
+  if (context.voiceHandoff && context.agent.agentKind === 'shared' && !VOICE_READ_TOOLS.has(toolName)) {
+    return { message: VOICE_READ_ONLY, source: 'voice_handoff', reason: 'tool_not_granted' as const }
+  }
+  // The worker can lose a source during inference. Refuse the next operation
+  // before it opens a connector, writes a page or launches other work.
+  if (context.conversationReturn) {
+    const { source, target } = context.conversationReturn
+    try {
+      await assertReturnDestination(prisma, source, target, { sourceActor: actorContext })
+      await assertDelegationLineageReadable(prisma, source, {
+        basis: context.consumedSources.list(), privateSources: context.consumedSources.privateConversationSources(),
+      }, { sourceActor: actorContext })
+    } catch (error) {
+      if (!(error instanceof DelegationReadDenied)) throw error
+      return { message: 'Access changed. Stop this return without taking any action.',
+        source: 'conversation_return', reason: 'tool_not_granted' as const }
+    }
+  }
   if (!await personalSmsRunAuthorized(prisma, { actorContext, runId: context.run.id,
     agentId: context.agent.id, threadId: context.run.threadId })) {
     return { message: 'Personal SMS authority is no longer available.',

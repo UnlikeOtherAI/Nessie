@@ -173,6 +173,7 @@ test('recordVoiceTranscriptBatch persists numbered partial updates and finalizes
           },
         },
         voiceTranscriptBatch: {
+          count: async () => batches.size,
           upsert: async (args: { create: { batchNumber: number; lines: unknown } }) => {
             if (!batches.has(args.create.batchNumber)) batches.set(args.create.batchNumber, args.create.lines)
             return args.create

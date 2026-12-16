@@ -1,3 +1,4 @@
+import { hasTeamPractice } from './team-practice-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   MEMORY_PAIRING_PROBE,
@@ -195,6 +196,8 @@ export const decideMemorySources = async (
     && request.sources.length > 0 && request.sources.every((source) => source.scopeKey && readable.has(source.scopeKey))
   const writable = learnable || (binding.operation === 'memory.write' && request.cohort !== null
     && intent.kind !== 'read' && intent.kind !== 'learn'
+    && !(intent.kind === 'edit' && await hasTeamPractice(deps.prisma, organizationId, teamId,
+      [...request.sources, ...request.revisionSources.flatMap(row => row.sources)]))
     && await memoryCohortWritable(request.cohort, {
       agentAuthority: () => deps.agentAuthority
         ? deps.agentAuthority({ agentId: binding.agentId, teamId, userId })

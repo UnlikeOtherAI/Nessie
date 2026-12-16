@@ -112,7 +112,8 @@
     "title": "Comentarii, fișiere, documente și etichete",
     "text": [
       "Faceți clic pe un card ca să-l deschideți. Fiecare câmp se salvează pe măsură ce îl modificați.",
-      "Un tichet afișează întreaga descriere când îl deschideți; una lungă face tichetul să se deruleze. Alegeți <strong>Editați descrierea</strong>, sau faceți clic pe text, pentru a o schimba."
+      "Un tichet afișează întreaga descriere când îl deschideți; una lungă face tichetul să se deruleze. Alegeți <strong>Editați descrierea</strong>, sau faceți clic pe text, pentru a o schimba.",
+      "Pe canalul proiectului, cereți unui agent partajat cu permisiunile necesare să găsească un tichet după cheie sau text și să îl asocieze cu planul convenit. Dacă membrii proiectului nu pot citi documentul, dumneavoastră decideți dacă faceți o copie."
     ],
     "items": [
       "<strong>Comentarii</strong>: scrieți în caseta de jos și alegeți <strong>Publică</strong>. <strong>Atașează</strong> adaugă un fișier, fie ca document, fie ca atașament. Comentariile proprii pot fi editate sau șterse din meniul lor.",

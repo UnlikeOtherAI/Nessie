@@ -42,9 +42,10 @@ test('the lists access is the lent board tools, admitted only on a person’s tu
   }
   const run = { actorType: 'user', agentKind: 'shared', channelProjectId: randomUUID(), interactive: true }
   const lent = resolveProjectDelegatedToolIds(isProjectDelegatedRun(run), listsPolicy)
-  // Ticket write grants carry the ticket's own Checklist (docs/standards/ticket-activity.md).
-  const checklist = ['ticket_checklist_apply', 'ticket_checklist_read', 'ticket_checklist_step_update']
-  assert.deepEqual([...lent].sort(), [...LISTS, ...checklist].sort(), 'the granted list tools and their Checklist')
+  // Ticket write grants carry the ticket's own Checklist and Evals (docs/standards/ticket-activity.md).
+  const inherited = ['ticket_checklist_apply', 'ticket_checklist_read', 'ticket_checklist_step_update',
+    'ticket_evals_read', 'ticket_evals_update']
+  assert.deepEqual([...lent].sort(), [...LISTS, ...inherited].sort(), 'the granted list tools and their Checklist and Evals')
   assert.deepEqual([...resolveProjectDelegatedToolIds(isProjectDelegatedRun(run), {})], [], 'nothing ungranted')
   assert.equal(isProjectDelegatedRun({ ...run, interactive: false }), false, 'no person on the turn, no lists')
   assert.equal(isProjectDelegatedRun({ ...run, agentKind: 'shared', channelProjectId: null }), false,
@@ -55,7 +56,8 @@ test('the lists access is the lent board tools, admitted only on a person’s tu
       { projectDelegatedToolIds: lent }), { allowed: true }, `${toolId} admitted`)
   }
   // Editing comments and board administration stay where they were.
-  for (const toolId of ['ticket_comment_update', 'ticket_board_create', 'ticket_archive_done']) {
+  for (const toolId of ['ticket_comment_update', 'ticket_board_create', 'ticket_archive_done',
+    'ticket_search', 'ticket_document_link_add']) {
     assert.equal(authorizeToolCall(toolId, enabled, BUILTIN_TOOL_DEFINITIONS, listsPolicy, null, 'shared',
       { projectDelegatedToolIds: lent }).allowed, false, `${toolId} is not a list tool`)
   }

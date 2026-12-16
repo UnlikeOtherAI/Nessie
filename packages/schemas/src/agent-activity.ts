@@ -129,6 +129,21 @@ export const RestoreAgentCoreDocumentBodySchema = z.object({
   expectedPublishedVersionId: z.string().uuid(),
 }).strict()
 
+export const ReconcileAgentCoreDocumentBodySchema = RestoreAgentCoreDocumentBodySchema.extend({
+  expectedLatestVersionId: z.string().uuid(),
+  action: z.enum(['publish_draft', 'keep_published']),
+}).strict()
+export type ReconcileAgentCoreDocumentBody = z.infer<typeof ReconcileAgentCoreDocumentBodySchema>
+
+const PendingCoreFileSchema = RestoreAgentCoreDocumentBodySchema.extend({
+  publishedVersionNumber: z.number().int().positive(),
+  draft: z.object({
+    versionId: z.string().uuid(), versionNumber: z.number().int().positive(),
+    authorType: z.enum(['user', 'agent']), createdAt: TimestampSchema,
+  }).nullable(),
+})
+export type PendingCoreFile = z.infer<typeof PendingCoreFileSchema>
+
 export const AgentDocumentsResponseSchema = z.object({
   space: z.discriminatedUnion('canRead', [
     z.object({ canRead: z.literal(false) }),
@@ -140,6 +155,8 @@ export const AgentDocumentsResponseSchema = z.object({
   ]).nullable(),
   core: z.discriminatedUnion('state', [
     z.object({ state: z.enum(['active', 'long']) }),
+    z.object({ state: z.literal('draft_pending'), long: z.boolean(), canEdit: z.boolean(),
+      files: z.array(PendingCoreFileSchema).min(1) }),
     z.object({ state: z.literal('restore_required'), canRestore: z.boolean(), files: z.array(z.object({
       role: z.enum(['identity', 'working_rules']), pageId: z.string().uuid(),
       versionId: z.string().uuid(), filename: z.enum(['AGENTS.md', 'personality.md']),

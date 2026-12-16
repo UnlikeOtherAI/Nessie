@@ -141,6 +141,7 @@ export type ToolAuthorizationOptions = {
    * handler, which would leave the tool offered in the model's schema array.
    */
   agentSystemSlug?: string | null
+  systemManaged?: boolean
 }
 
 const hasPolicyDeny = (agentToolPolicy: ToolPolicy | null, toolId: string): boolean =>
@@ -177,6 +178,9 @@ export const authorizeToolCall = (
   if (agentKind === 'personal_assistant' && definition.sharedAgentOnly) {
     return { allowed: false, reason: 'shared_agent_only' }
   }
+
+  if (toolId === 'dev_t3_readiness' && (agentKind !== 'shared' || parentAgentId
+    || options.agentSystemSlug || options.systemManaged)) return { allowed: false, reason: 'shared_agent_only' }
 
   const intrinsicSchedule = ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS.has(toolId)
   if (!personalAssistantHolds && !intrinsicSchedule && hasPolicyDeny(agentToolPolicy, toolId)) {
@@ -295,6 +299,7 @@ export const resolveAgentTools = (
           ...(options.projectDelegatedToolIds ? { projectDelegatedToolIds: options.projectDelegatedToolIds } : {}),
           ...(options.projectOperatorToolIds ? { projectOperatorToolIds: options.projectOperatorToolIds } : {}),
           ...(options.liveRequester ? { liveRequester: true } : {}),
+          ...(options.systemManaged ? { systemManaged: true } : {}),
           ...(options.agentSystemSlug ? { agentSystemSlug: options.agentSystemSlug } : {}),
         },
       ).allowed

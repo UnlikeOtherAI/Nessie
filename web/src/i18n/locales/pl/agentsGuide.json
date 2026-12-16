@@ -170,6 +170,7 @@
       "<strong>Więcej opcji</strong> pod instrukcjami zawiera <strong>Głos i sposób</strong>: jak agent rozmawia z ludźmi (wybierz styl, na przykład <strong>Zwięźle i konkretnie</strong>, a potem edytuj sformułowania) oraz głos, którym mówi podczas połączenia. Jego styl pracy przechowywany jest w <code>personality.md</code>.",
       "<strong>Zaawansowane</strong> → <strong>Dokumenty</strong> to własna przestrzeń dokumentów agenta. Umieść tam materiały referencyjne, a agent będzie je czytał podczas pracy. Dokument można udostępnić węziej niż samego agenta.",
       "Jeśli w sekcji <strong>Informacje</strong> widnieje opcja <strong>Przywróć wymagane instrukcje</strong>, ktoś zarchiwizował plik potrzebny agentowi. Osoba zarządzająca agentem może wybrać <strong>Przywróć wymagany plik</strong>, aby odtworzyć go wraz z zapisaną historią.",
+      "Jeśli na karcie <strong>Informacje</strong> pojawi się nowsza wersja robocza, wybierz <strong>Otwórz wersję roboczą</strong>, aby ją sprawdzić. Wybierz <strong>Użyj wersji roboczej v…</strong> lub <strong>Zachowaj bieżącą wersję</strong> i potwierdź wybór. Obie wersje pozostaną w historii. Aby wybrać wersję, musisz mieć uprawnienia do edycji agenta i odczytu wszystkich wersji pliku.",
       "Nie umieszczaj sekretów w instrukcjach ani dokumentach. Każdy, kto może czytać dokumenty agenta, może je odczytać."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Agenci uczą się podczas pracy: jak wolisz, żeby się do ciebie zwracano, kroki zadania, które dobrze wykonali, fakty o twojej pracy. <strong>Zaawansowane</strong> → <strong>Wspomnienia</strong> pokazuje, czego agent się nauczył.",
     "items": [
       "<strong>Twoje</strong> zawiera to, jak chcesz być traktowany i czego agent nauczył się z tobą. <strong>Udostępnione zespołowi</strong> zawiera to, co przechowuje dla wszystkich.",
+      "Poproś agenta o zaproponowanie lub zmianę sposobu pracy zespołu. Jev sprawdza każdą wersję przed udostępnieniem. Pierwotna rozmowa pozostaje prywatna.",
       "Coś, o czym wspomnisz mimochodem na swój temat, np. dieta, godziny, w których cię nie ma, albo limit wydatków, jest zapamiętywane osobno, niezależnie od zadania, o które pytasz. Agent uwzględnia to potem, gdy pytasz o coś innego, i tylko wtedy, gdy pytasz ty.",
       "Wybierz wspomnienie, aby zobaczyć, gdzie zostało wyuczone. W przypadku wyuczonego wspomnienia opcja <strong>Popraw</strong> zwykle zapisuje wersję roboczą, a bieżąca wersja nadal jest używana. Poprawkę niezweryfikowanej lokalnej procedury trzeba ponownie sprawdzić. W przypadku wspomnienia, którego zapisanie wyraźnie zleciłeś agentowi, opcja <strong>Aktualizuj wspomnienie</strong> zastępuje zapisaną wersję.",
       "Wyłącz opcję <strong>Zachowaj wspomnienia dla tego agenta</strong>, aby zatrzymać uczenie się przez niego procedur wielokrotnego użytku i korzystanie z usługi wspomnień. Nadal możesz czytać istniejące wspomnienia lub je zapominać. <strong>Zapisane wspomnienia</strong>, których zachowanie zleciłeś, pozostają dostępne, gdy pamięć wyuczona jest wyłączona lub odłączona.",

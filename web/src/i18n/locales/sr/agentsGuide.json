@@ -170,6 +170,7 @@
       "<strong>Više opcija</strong> ispod uputstava sadrži <strong>Glas i ton</strong>: kako agent razgovara s ljudima (izaberite stil, na primer <strong>Kratko i direktno</strong>, pa izmenite formulaciju) i glas kojim govori u pozivu. Njegov način rada čuva se u <code>personality.md</code>.",
       "<strong>Napredno</strong> → <strong>Dokumenti</strong> su prostor agentovih sopstvenih dokumenata. Stavite tu referentni materijal, i on ga čita dok radi. Dokument se može deliti uže nego sam agent.",
       "Ako <strong>O agentu</strong> prikazuje <strong>Potrebno je vratiti uputstva</strong>, neko je arhivirao datoteku koja je agentu potrebna. Osoba koja upravlja agentom može odabrati <strong>Vrati potrebnu datoteku</strong> da bi je vratila sa spremljenom poviješću.",
+      "Ako se na kartici <strong>O agentu</strong> pojavi noviji nacrt, izaberite <strong>Otvori nacrt</strong> da ga pregledate. Izaberite <strong>Upotrebi nacrt v…</strong> ili <strong>Zadrži trenutnu verziju</strong> i potvrdite izbor. Obe verzije ostaju u istoriji. Da biste izabrali verziju, morate imati dozvolu da uređujete agenta i čitate sve verzije datoteke.",
       "Ne stavljajte tajne u uputstva i dokumente. Svako ko može čitati dokumente agenta može ih pročitati."
     ]
   },
@@ -352,6 +353,7 @@
     "intro": "Agenti uče dok rade: kako volite da budete oslovljavani, koraci posla koji su dobro obavili, činjenice o vašem radu. <strong>Napredno</strong> → <strong>Sećanja</strong> prikazuje šta je agent naučio.",
     "items": [
       "<strong>Vaša</strong> sadrži kako želite da budete tretirani i šta je agent naučio s vama. <strong>Deljeno sa timom</strong> sadrži ono što čuva za sve.",
+      "Zamolite agenta da predloži ili izmeni način rada tima. Jev proverava svaku verziju pre deljenja. Prvobitni razgovor ostaje privatan.",
       "Nešto što usput pomenete o sebi, na primer način ishrane, sate kada niste tu ili ograničenje potrošnje, pamti se odvojeno od zadatka o kojem ste pitali. Agent to zatim ima na umu kada pitate o nečemu drugom, i to samo kada pitate vi.",
       "Izaberite memoriju da biste videli gde je naučena. Za naučenu memoriju opcija <strong>Ispravi</strong> obično sprema skicu, dok se trenutačna verzija i dalje koristi. Ispravak neproverenog lokalnog postupka treba ponovo proveriti. Za memoriju koju ste izričito zatražili od agenta da spremi, <strong>Ažuriraj memoriju</strong> zamjenjuje spremljenu verziju.",
       "Isključite <strong>Zadrži memorije za ovog agenta</strong> da biste mu onemogućili učenje ponovo upotrebljivih postupaka i korištenje usluge memorije. I dalje možete čitati ili zaboraviti postojeće memorije. <strong>Spremljene memorije</strong> koje ste zatražili da zadrži ostaju dostupne kada je naučena memorija isključena ili odspojena.",

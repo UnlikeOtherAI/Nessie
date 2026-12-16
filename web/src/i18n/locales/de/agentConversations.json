@@ -32,7 +32,8 @@
       "Senden Sie die Nachricht, um die Unterhaltung zu beginnen. Wenn Sie das Thema wechseln, starten Sie eine neue Unterhaltung. Möchten Sie im selben Kontext weitermachen, öffnen Sie die frühere Unterhaltung erneut und nennen Sie die Nachricht oder Datei, die der Agent verwenden soll.",
       "Oder drücken Sie eine Frage unter <strong>Ausprobieren</strong>, um sie als Ihre erste Nachricht zu senden. Bis Sie mit dem Agenten gesprochen haben, bietet er eine Frage an; danach drei, die aus Ihren letzten Unterhaltungen mit ihm stammen.",
       "Um an einem früheren Thema weiterzuarbeiten, wählen Sie stattdessen dessen Unterhaltung aus der Liste. <strong>Neue Unterhaltung</strong> in dieser Liste öffnet eine leere.",
-      "Der Agent antwortet in der Unterhaltung. Sein Status erscheint in der Liste neben jeder Unterhaltung."
+      "Der Agent antwortet in der Unterhaltung. Sein Status erscheint in der Liste neben jeder Unterhaltung.",
+      "Sie können die Unterhaltung verlassen, während der Agent Ihre Frage recherchiert. Die Antwort bleibt hier, auch wenn Sie Benachrichtigungen stummschalten. Schreiben Sie im Chat weiter oder rufen Sie den Agenten an, wenn die Anruftaste verfügbar ist."
     ]
   },
   "channels": {
