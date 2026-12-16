@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream'
 import type { PrismaClient } from '@prisma/client'
 
 import { EMPTY_DIGEST, readCanonicalMarkdownAttachment, type MarkdownAttachmentReader } from './markdown-projection.js'
@@ -178,14 +179,15 @@ export const loadActiveAgentCoreDocuments = async (
     if (input.authorize) await input.authorize(document)
     // Human review can display proven empty bytes while the pending draft
     // prevents repair. Run admission still verifies the actual attachment.
-    if (input.allowProvenEmpty && sourceContentHash === EMPTY_DIGEST) {
+    const provenEmpty = input.allowProvenEmpty && sourceContentHash === EMPTY_DIGEST
+    if (provenEmpty) {
       const attachment = await prisma.attachment.findFirst({
         where: { id: attachmentId, organizationId: input.organizationId }, select: { id: true },
       })
       if (!attachment) return { ...document, markdown: '' }
     }
     const source = await readCanonicalMarkdownAttachment(
-      input.readMarkdownAttachment,
+      async (id, org) => (await input.readMarkdownAttachment(id, org)) ?? (provenEmpty ? Readable.from([]) : null),
       attachmentId,
       input.organizationId,
     )
@@ -200,7 +202,7 @@ export const loadActiveAgentCoreDocuments = async (
 }
 
 export const isAgentCoreDocumentPage = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'agentCoreDocument'>,
   pageId: string,
 ): Promise<{ agentId: string; role: CoreDocumentRole } | null> =>
   prisma.agentCoreDocument.findUnique({

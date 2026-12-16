@@ -185,7 +185,7 @@
     "published": "L’agent utilise {{file}} v{{version}}. Un brouillon plus récent est à vérifier.",
     "userDraft": "Une personne a enregistré le brouillon v{{version}} le {{date}}.",
     "agentDraft": "Un agent a enregistré le brouillon v{{version}} le {{date}}.",
-    "draftOwner": "Demandez à une personne qui peut modifier cet agent et lire le brouillon de choisir une version.",
+    "draftOwner": "Demandez à une personne qui peut modifier cet agent et lire toutes les versions du fichier de choisir une version.",
     "openDraft": "Ouvrir le brouillon",
     "useDraft": "Utiliser le brouillon v{{version}}",
     "confirmChoice": "Confirmer",

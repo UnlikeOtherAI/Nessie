@@ -44,11 +44,13 @@ values. Run `node --import tsx admin/e2e/agent-core-drafts/run.mjs` once to warm
 the server, then with `AGENT_CORE_DRAFTS_WIDTH` set to 1280 and 390. Give each
 pass its own evidence directory.
 
-The journey exercises both decisions and a conflicting autosave through the
-real HTTP handlers. It checks the version downloaded by the file viewer,
-including a newer upload between reading About and opening the file. The
-reader has no decision controls. The shell, directory and version-list
-responses are fixtures over the same scratch documents. No live agent runs.
+The journey uses the default organisation policies and real page, history,
+download, autosave and reconciliation handlers. A member who owns the agent
+publishes a draft, keeps a version and resolves one of two pending files
+while the other retains a rejected edit. A newer upload cannot change the
+version opened from About. After keeping private v9, a reader without access
+to it cannot open v11. An editor with full history access can publish v11.
+Only the shell and directory use fixtures. No live agent runs.
 
 ## Headless browser journey
 

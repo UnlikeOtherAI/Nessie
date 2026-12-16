@@ -99,18 +99,23 @@ repeats are idempotent; stale references conflict. Reads never unarchive a page,
 and soft-deleted pages are not restorable through this action. A subsequent
 normal read can repair a provably empty missing source as described above.
 
+## Reviewing instruction drafts
+
 A newer unpublished version of a mapped file fences that field on About.
 After the published pair passes its normal read gates, the documents response
 reports `core.state: 'draft_pending'`, the independent `long` advisory, `canEdit`
 and one entry per affected role in `files`. Each entry names the page and
-published version. Only a reader of the draft receives its ID, number, author
-type and time. Other readers see `draft: null`. Archive repair takes priority.
+published version. History and download require access to every retained
+version. About applies the same check before showing the draft ID, number,
+author type and time. A private version retained after a previous decision
+can therefore cause `draft: null` even when the latest upload is readable.
+Archive repair takes priority.
 PUT returns 409 `AGENT_CORE_DRAFT_PENDING` for a conflicting edit and
 `AGENT_CORE_STALE` when the published version moved.
 
 `POST /api/v1/agents/:agentId/core-documents/reconcile` takes `role`, `pageId`,
 `expectedPublishedVersionId`, `expectedLatestVersionId` and `action`.
-A human editor who can read both versions chooses `publish_draft` to publish
+A human editor with access to the full history chooses `publish_draft` to publish
 the reviewed Markdown version, or `keep_published` to publish a new copy of
 the current bytes. The writer checks the pair under the agent, source-policy
 and page locks, seals the version and preserves both histories and disclosure
@@ -120,19 +125,31 @@ never publish a pending draft. About opens the exact file version read-only
 with `?versionId=`, shows the draft number, author type and date, and asks for
 confirmation. A change to either version cancels that confirmation. A refused
 save refreshes the documents and leaves the unsaved text available to copy.
+Resolving one file preserves the other field’s local text and conflict warning.
 
 Only an interactive human can reconcile. The machine-facing decision is
-read-only reporting through `nessie_agent_get` and its `aboutPath`. A paired
-credential cannot choose a version. Ordinary document publication approval
+read-only reporting. After a source edit, `nessie_agent_get` reports
+`coreState: draft_pending`, `pendingDrafts` with readable details and
+`aboutPath`. On `AGENT_CORE_DRAFT_PENDING`, send the person to About.
+Paired credentials and machine requests receive `canEdit: false` and cannot
+choose a version through HTTP or a tool. Ordinary document publication approval
 covers a single version and cannot authorise replacing a draft with a new copy.
-Publishing the draft requires the Knowledge publication policy to permit it.
+About uses the agent field authority for publication, including for a member
+who owns a private agent. After validating the mapping and full history under
+lock, the transaction checks the page’s project and agent publication policy.
+An explicit deny or approval requirement blocks publication. An absent allow
+does not override the editor’s field authority.
 It preserves the draft's lineage and fills any missing inherited restrictions.
 Keeping the current version copies only its published lineage and omits the
-unpublished ID from audit metadata. A missing zero-byte source with a pending
-draft stays unrepaired until the person decides. About can display the proven
+unpublished ID from audit metadata. A SHA-256 digest of that ID binds a
+repeat to the reviewed draft. A missing zero-byte source with a pending
+draft stays unrepaired until the person decides, whether the attachment row
+or just its storage object is missing. About can display the proven
 empty bytes and keep them as a new version. Run admission still checks the
 attachment and retains the worker's existing missing-Markdown recovery error.
 Worker tools cannot make this choice or rewrite the instructions.
+
+## Worker admission and recovery
 
 Worker instruction admission runs inside the execution failure boundary, before
 dispatch, and preserves the run's existing source provenance. An unrecoverable
