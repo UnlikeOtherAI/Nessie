@@ -104,6 +104,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         [...options].sort((a, b) => a.id < b.id ? -1 : a.id === b.id ? 0 : 1)
       const exact = isDeepStrictEqual({ ...configured, options: ordered(configured.options) },
         { ...plan.checked.modelSelection, options: ordered(plan.checked.modelSelection.options) })
+      const firstObservation = sent.observed.executedModel === 'unknown' && sent.observed.effort === 'unknown'
+        ? null : JSON.stringify({ ...sent.observed, runId: sent.runId })
       // Capture identity even when access changed in flight. Only cleanup can use such a receipt.
       await prisma.$transaction(async tx => {
         const changed = await tx.devThreadLink.updateMany({ where: { id: link.id, threadId: null, state: { not: 'closed' } }, data: {
@@ -115,7 +117,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         if (changed.count) await tx.$executeRaw`UPDATE dev_ticket_writers SET session_id = ${sent.threadId},
           intent = intent - 'sealedStart',
           last_run_id = ${sent.runId}, configured = ${JSON.stringify(configured)}::jsonb,
-          observed = ${JSON.stringify({ ...sent.observed, runId: sent.runId })}::jsonb WHERE id = ${link.id}::uuid`
+          observed = ${firstObservation}::jsonb WHERE id = ${link.id}::uuid`
       })
       const saved = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
       if (saved.threadId !== sent.threadId) throw new Error('Conflicting T3 launch receipt.')
@@ -146,7 +148,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   }
 }
 
-function launchEvidence(writer: NonNullable<Awaited<ReturnType<typeof readWriter>>>) {
+export function launchEvidence(writer: NonNullable<Awaited<ReturnType<typeof readWriter>>>) {
   const raw = writer.observed && typeof writer.observed === 'object'
     ? writer.observed as { executedModel?: unknown; effort?: unknown } : null
   // Older rows stored the requested model as observation. The new field is

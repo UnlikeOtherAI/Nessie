@@ -32,13 +32,15 @@ export const devSessionInputPaused = async (tx: Prisma.TransactionClient,
 export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: EncryptionKeyRingInput,
   binding: { executorId: string; ticketWorkId: string | null; operationKey: string
     capabilityRevision: { descriptor: unknown } },
-  commandId: string, payload: Record<string, unknown>, now: Date) => {
+  commandId: string, payload: Record<string, unknown>, now: Date, bindingOwnerUserId?: string) => {
   const args = payload.args
   if (binding.operationKey !== 'mcp.call' || !record(args)) return null
-  const direct = args.server === 't3-code' && args.tool === 't3_thread_start'
+  const localT3 = args.server === 't3-code'
+  const direct = localT3 && args.tool === 't3_thread_start'
+  const directSend = localT3 && args.tool === 't3_thread_send'
   const native = (args.tool === 'session_start' || args.tool === 'session_send')
     && args.server === reviewedCodingSessionsServer(binding.capabilityRevision.descriptor)
-  if (!direct && !native) return null
+  if (!direct && !directSend && !native) return null
   // The already verified MCP binding only admits the private Computer's pairing
   // owner for the local T3 bridge. Ticket runs keep their existing writer path.
   if (direct && binding.ticketWorkId) return 'ticket_writer_reserved'
@@ -54,6 +56,10 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
       ? 'work_paused' : null
   }
   const machine = await tx.executor.findUniqueOrThrow({ where: { id } })
+  if ((direct || directSend) && (machine.scopeKind !== 'private' || !bindingOwnerUserId
+    || machine.pairingOwnerUserId !== bindingOwnerUserId)) return 'no_access'
+  if (directSend) return machine.devPausedAt && (!machine.devPausedUntil || machine.devPausedUntil > now)
+    ? 'work_paused' : null
   const ticket = binding.ticketWorkId && await tx.agentTicketWork.findUnique({ where: { id: binding.ticketWorkId },
     select: { taskId: true, organizationId: true, projectId: true } })
   if (binding.ticketWorkId) {

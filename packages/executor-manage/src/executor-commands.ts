@@ -123,12 +123,14 @@ export const pollExecutorCommandInTransaction = async (
       await settleUndeliveredCommand(tx, encryptionSecret, command.id, EXECUTOR_COMMAND_CANCELLED_RESULT, now)
       return null
     }
+    let bindingOwnerUserId: string
     try {
       const current = await assertExecutorCommandBindingCurrent(
         tx,
         command.bindingId,
         { now, actorContext: prepared?.actorContext },
       )
+      bindingOwnerUserId = current.owner.actorUserId
       if (current.executorId !== executorId) {
         throw new ExecutorError(
           EXECUTOR_ERROR_CODES.BINDING_FENCED,
@@ -165,7 +167,7 @@ export const pollExecutorCommandInTransaction = async (
       }, now)
       return null
     }
-    const refusal = await reserveDevStart(tx, encryptionSecret, command.binding, command.id, payload, now)
+    const refusal = await reserveDevStart(tx, encryptionSecret, command.binding, command.id, payload, now, bindingOwnerUserId)
     if (refusal) {
       await settleUndeliveredCommand(tx, encryptionSecret, command.id, { code: refusal, success: false }, now)
       return null

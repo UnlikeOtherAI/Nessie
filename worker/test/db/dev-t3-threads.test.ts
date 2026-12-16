@@ -416,7 +416,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const connect = async () => ({ client, credentialDigest: 'first' })
     const capacity = async () => JSON.parse((await runDevMachines(context, connect, routes)).outputPreview!)
     assert.deepEqual((await capacity()).unassignedEnvironments,
-      [{ id: environmentId, projects: [] }])
+      [{ id: environmentId, projects: [], repositoryCheckout: 'unknown' }])
     const elsewhere = await prisma.team.create({ data: { projectId: seed.projectId, name: 'Elsewhere' } })
     const external = await prisma.mcpServerInstance.create({ data: { organizationId, accountLabel: 'Other team',
       catalogEntryId: DEV_T3_CATALOG_ID,

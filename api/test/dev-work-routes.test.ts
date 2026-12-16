@@ -4,6 +4,7 @@ import { after, before, describe, it } from 'node:test'
 import { DevWorkDetailSchema, DevWorkListSchema } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
+import { registerDevEnvironmentRoutes } from '../src/routes/dev-environments.js'
 import { registerDevMachineRoutes } from '../src/routes/dev-machines.js'
 import { registerDevWorkRoutes } from '../src/routes/dev-work.js'
 import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
@@ -35,7 +36,7 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       VALUES (${sessionId}::uuid, ${taskId}::uuid, ${randomUUID()}::uuid, ${randomUUID()}::uuid,
         ${projectId}::uuid, ${teamId}::uuid, ${organizationId}::uuid, 1, 3, 't3', ${randomUUID()}::uuid, 'thread',
         '{"repository":{"repository":"demo/app","base":"main"},"effort":"high","provider":"private-instance"}',
-        'nessie/lib', '{"model":"selected"}', '{"model":"actual"}', '/private/local-directory')`
+        'nessie/lib', '{"model":"selected"}', '{"executedModel":"actual"}', '/private/local-directory')`
     const authority = createLocalHumanAuthorityFixture(prisma)
     const getActor = authority.install(app, () => ({
       actor: { actorType: 'user', actorId: userId, roles: ['member'] }, actionContext: { requestId: randomUUID() },
@@ -47,6 +48,7 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       }) } as never
     registerDevWorkRoutes(app, deps)
     registerDevMachineRoutes(app, deps)
+    registerDevEnvironmentRoutes(app, deps)
     origin = await app.listen({ host: '127.0.0.1', port: 0 })
   })
   after(async () => {
@@ -55,6 +57,19 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       await prisma.organization.deleteMany({ where: { id: organizationId } })
       await prisma.user.deleteMany({ where: { id: userId } })
     } finally { await prisma.$disconnect() }
+  })
+  it('rechecks the selected team Dev section before listing registrations', async () => {
+    const url = '/api/v1/executors/dev/environments'
+    const scope = { teamId, subject: userId, section: 'dev' }
+    assert.equal((await app.inject({ method: 'GET', url })).statusCode, 200)
+    await prisma.teamSectionRule.create({ data: { ...scope, allowed: false } })
+    try {
+      const response = await app.inject({ method: 'GET', url })
+      assert.equal(response.statusCode, 403)
+      assert.match(response.body, /Ask a team administrator for access to Dev/)
+    } finally {
+      await prisma.teamSectionRule.delete({ where: { teamId_subject_section: scope } })
+    }
   })
   it('shows the persisted ticket, detail and timeline after disconnect', async () => {
     const list = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/work?limit=1' })

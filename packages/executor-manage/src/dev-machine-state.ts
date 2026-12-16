@@ -66,9 +66,13 @@ export const devRunningCount = async (tx: Prisma.TransactionClient, id: string,
                               AND h.session_id::text = s.session_id))::int AS native,
            (SELECT COUNT(*) FROM dev_session_slots s WHERE s.executor_id = ${id}::uuid
               AND s.command_id IS DISTINCT FROM ${exceptCommand ?? null}::uuid
-              AND s.session_id IN ('t3-pending', 't3-accepted'))::int AS pending,
+              AND s.session_id IN ('t3-pending', 't3-accepted'))::int +
            (SELECT COUNT(*) FROM dev_thread_links l JOIN dev_environments e ON e.id = l.environment_id
-              WHERE e.machine_id = ${id}::uuid AND e.instance_id IS NOT NULL
+              WHERE e.machine_id = ${id}::uuid AND e.instance_id IS NOT NULL AND l.thread_id IS NULL
+                AND l.state IN (${Prisma.join(liveDevThreadStates)})
+                AND l.id IS DISTINCT FROM ${exceptLink ?? null}::uuid)::int AS pending,
+           (SELECT COUNT(*) FROM dev_thread_links l JOIN dev_environments e ON e.id = l.environment_id
+              WHERE e.machine_id = ${id}::uuid AND e.instance_id IS NOT NULL AND l.thread_id IS NOT NULL
                 AND l.state IN (${Prisma.join(liveDevThreadStates)})
                 AND l.id IS DISTINCT FROM ${exceptLink ?? null}::uuid)::int AS t3`
   return row!.native + row!.pending + Math.max(row!.t3, observedT3 ?? 0)

@@ -328,7 +328,8 @@ dbTest('direct T3 starts reserve one host slot and refuse stale load, missing to
     const binding = { executorId, ticketWorkId: null, operationKey: 'mcp.call', capabilityRevision: { descriptor: {} } }
     const request = { args: { server: 't3-code', tool: 't3_thread_start',
       arguments: { project: 'local', message: 'Test', worktree: 'origin/main', requires: ['git'] } } }
-    const reserve = (id = first) => db.$transaction(tx => reserveDevStart(tx, secret, binding, id, request, now))
+    const reserve = (id = first, owner = world.holderId) =>
+      db.$transaction(tx => reserveDevStart(tx, secret, binding, id, request, now, owner))
     const snapshot = (cpu: number, git: 'available' | 'missing', captured = now, activeT3Sessions = 0) =>
       db.executor.update({ where: { id: executorId }, data: { lastSeenAt: now,
         monitorCiphertext: encryptExecutorCommandJson(secret, { capturedAt: captured.toISOString(), cpu, gpu: null,
@@ -345,6 +346,7 @@ dbTest('direct T3 starts reserve one host slot and refuse stale load, missing to
     await snapshot(8, 'available', now, 1)
     assert.equal(await reserve(), 'slots_full')
     await snapshot(8, 'available')
+    assert.equal(await reserve(first, world.adminId), 'no_access')
     await db.executor.update({ where: { id: executorId }, data: { ownerPausedAt: now } })
     assert.equal(await reserve(), 'owner_paused')
     await db.executor.update({ where: { id: executorId }, data: { ownerPausedAt: null } })

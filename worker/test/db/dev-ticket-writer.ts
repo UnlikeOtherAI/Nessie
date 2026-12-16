@@ -85,7 +85,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
         latestRunId, activeRunId: null, status: stopped ? 'interrupted' : 'completed', pendingRequestCount: 0,
         runtimeMode: 'approval-required', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
         recentRuns: [{ runId: 'foreign', startedAt: at, status: 'completed', providerInstanceId: 'private', model: 'foreign' },
-          { runId: 'run', startedAt: at, status: 'completed', providerInstanceId: 'codex', model: 'reported' }],
+          { runId: 'run', startedAt: at, status: 'completed', providerInstanceId: 'codex', model: 'fixture', executedModel: 'reported' }],
         items: ['foreign', 'run', null].map((runId, position) => ({ itemId: String(position), runId,
           position, sourceThreadId: 'remote-thread', visibility: 'local', status: 'completed', type: 'command_execution',
           title: null, text: runId ?? 'unowned', textTruncated: false, updatedAt: at })),
@@ -167,8 +167,9 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   assert.ok(ctx.consumedSources!.hostOutputScopes().length)
   const page = await client.read('remote-thread', { limit: 1 })
   await recordThreadEvidence(prisma, live, page)
-  assert.equal((await readWriter(prisma, id))?.observed?.model, 'reported')
-  assert.equal((await readWriter(prisma, id))?.observed?.effort, null)
+  assert.deepEqual((await readWriter(prisma, id))?.observed, {
+    runId: 'run', provider: 'codex', executedModel: 'reported', effort: 'unknown',
+  })
   const checkTransfer = await checkPublication(prisma, live, route)
   const a = { sessionId: id, requestKey: randomUUID(), message: 'A' }
   const send = (args: typeof a) => runDevThread('dev_thread_send', args, ctx, connect, routes)
