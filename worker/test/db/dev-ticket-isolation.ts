@@ -51,6 +51,7 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
       ctx, async () => { sent = true; throw new Error() }), /Ticket authority changed/)
     assert.equal(sent, false)
     const admitted = await isolatedTicketPayload(prisma, binding, payload, create)
+    assert.ok(JSON.stringify(admitted).includes('nessie/' + taskId + '/' + work.id))
     assert.doesNotMatch(JSON.stringify(admitted), /client-a-credential|secret_mcp_/)
     assert.equal(await isolatedTicketPayload(prisma, binding, admitted), admitted)
     await assert.rejects(isolatedTicketPayload(prisma, binding, payload))

@@ -53,15 +53,17 @@ export async function isolatedTicketPayload(db: Db, binding: Binding, payload: D
   if (creation && Object.hasOwn(input, 'ticketIsolation')) return deny()
   if (!binding.ticketWorkId) return payload
   const work = await db.agentTicketWork.findUnique({ where: { id: binding.ticketWorkId },
-    select: { projectId: true, organizationId: true } })
+    select: { projectId: true, organizationId: true, taskId: true } })
   if (!work) return deny()
+  await db.$queryRaw`SELECT id FROM projects WHERE id = ${work.projectId}::uuid FOR SHARE`
   const row = await db.devTicketIsolation.findUnique({ where: { projectId: work.projectId } })
   if (!row) {
     if (input.ticketIsolation !== undefined || args.tool === 'session_start' && typeof input.root === 'string'
       && await db.devTicketIsolation.count({ where: { machineId: binding.executorId, root: input.root } })) return deny()
     return payload
   }
-  if (['session_close', 'session_interrupt', 'session_status', 'session_list'].includes(String(args.tool))) return payload
+  const passive = ['session_close', 'session_interrupt', 'session_status', 'session_list']
+  if (passive.includes(String(args.tool))) return payload
   const descriptor = binding.capabilityRevision.descriptor
   const facts = ExecutorCodingSessionsFactsSchema.safeParse(object(descriptor) ? descriptor.codingSessions : undefined)
   if (row.machineId !== binding.executorId || row.organizationId !== work.organizationId
@@ -76,7 +78,7 @@ export async function isolatedTicketPayload(db: Db, binding: Binding, payload: D
   }
   if (args.tool !== 'session_start' || input.root !== row.root || input.agent !== 'codex' || creation?.reviewer
     || input.path !== undefined && input.path !== '.') return deny()
-  const target = ticketIsolationBinding(row)
+  const target = { ...ticketIsolationBinding(row), branch: 'nessie/' + work.taskId + '/' + binding.ticketWorkId }
   if (!creation) {
     if (!object(input.ticketIsolation)) return deny()
     const { box, ...selected } = input.ticketIsolation

@@ -45,6 +45,7 @@ export async function lockWriterFence(tx: Db, fence: WriterFence) {
  * Keep old sessions in the exclusion set during rollout, without inventing a receipt. */
 export async function reserveTicketWriter(tx: Db, start: WriterStart) {
   if (!await lockWriterFence(tx, start)) return false
+  await tx.$queryRaw`SELECT id FROM projects WHERE id = ${start.projectId}::uuid FOR SHARE`
   if (start.source === 't3' && !await allowsExternalTicketLaunch(tx, start.projectId,
     'environmentId' in start.intent && typeof start.intent.environmentId === 'string'
       ? start.intent.environmentId : undefined)) return false
@@ -129,7 +130,13 @@ export async function nativeWriter(tx: Db, workId: string, executorId: string, c
   }
   const args = input && typeof input === 'object' ? input as Record<string, unknown> : {}
   const text = (key: string) => typeof args[key] === 'string' ? args[key] : null
-  return reserveTicketWriter(tx, { ...fence, id: commandId, source: 'native', requestKey: command.toolCallId,
+  // The executor row is already locked by reserveDevStart. One checkout serves one live writer.
+  const profile = args.ticketIsolation
+  const branch = 'nessie/' + fence.taskId + '/' + workId
+  if (profile && (typeof profile !== 'object' || !('branch' in profile) || profile.branch !== branch
+    || await tx.devTicketWriter.count({ where: { projectId: fence.projectId, releasedAt: null,
+      id: { not: commandId } } }))) return false
+  return reserveTicketWriter(tx, { ...fence, ...(profile ? { branch } : {}), id: commandId, source: 'native', requestKey: command.toolCallId,
     machineId: executorId, intent: { digest: command.argumentDigest, role: command.ticketStartRole ?? 'implementer',
       runId: command.binding.runId,
       ...(args.ticketIsolation && typeof args.ticketIsolation === 'object' && 'revision' in args.ticketIsolation
