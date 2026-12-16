@@ -472,3 +472,16 @@ test('edit previews wait for a complete base version and never seed from a diffe
   assert.deepEqual(published, [])
   assert.deepEqual(sessionUpdates, [])
 })
+
+test('run termination closes an incomplete edit that never opened a session', async () => {
+  const { recorder, published } = makeHarness(() => false)
+  recorder.handleToolCallDelta({
+    id: TOOL_CALL_ID, index: 0, invocationId: INVOCATION_ID,
+    text: `{"pageId":"${PAGE_ID}",`, toolName: KB_DOCUMENT_EDIT_TOOL_ID,
+  })
+  assert.equal(recorder.hasOpenSession(), true)
+  assert.equal(await recorder.settle(TOOL_CALL_ID), null)
+  await recorder.finalizeOutstanding('run_failed')
+  assert.equal(recorder.hasOpenSession(), false)
+  assert.deepEqual(published, [])
+})

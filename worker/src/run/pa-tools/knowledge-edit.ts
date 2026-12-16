@@ -1,6 +1,5 @@
 import { formatNessieResourceLink } from '../nessie-resource-link.js'
-import { Readable } from 'node:stream'
-import { attributionFromActorContext, type FileService } from '@nessie/runtime'
+import type { FileService } from '@nessie/runtime'
 import {
   canWriteSpace,
   KnowledgeFileVersionConflictError,
@@ -10,7 +9,7 @@ import {
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { fileServiceFor } from '../file-service.js'
 import { settleDocumentSession } from '../execute/document-session-claim.js'
-import { applyDocumentEdits } from '../execute/document-stream-edit.js'
+import { applyDocumentEdits, documentEditTarget } from '../execute/document-stream-edit.js'
 import { buildSpaceViewerPrincipal } from './access.js'
 import { publishSavedDocument } from './knowledge-document-publication.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
@@ -21,11 +20,10 @@ import {
   recordPageVersionRead,
   resolveKnowledgeAccessViewers,
 } from './knowledge.js'
-import { readMarkdownDocument, sectionAtOffset } from './knowledge-document-io.js'
+import { readMarkdownDocument, sectionAtOffset, storeMarkdownDocument } from './knowledge-document-io.js'
 import { writingInPage } from './collaboration-presence.js'
 
 const MAX_BODY_CHARS = 200_000
-const MARKDOWN_MIME = 'text/markdown'
 const STALE_EDIT = 'The document changed or moved. Nothing was saved. Check access and re-read with kb_page_read. '
   + 'If latestVersionId differs, use it as versionId in kb_page_read and reconcile before editing.'
 
@@ -59,11 +57,11 @@ export const runKbDocumentEditTool = async (
   input: EditInput,
   dependencies: EditDependencies = {},
 ): Promise<ToolExecutionResult> => {
-  const pageId = input.pageId?.trim()
+  const { pageId, baseVersionId } = documentEditTarget(input)
   if (!pageId) {
     throw new Error('pageId is required.')
   }
-  if (!input.baseVersionId?.trim()) {
+  if (!baseVersionId) {
     return refuseEdit(context, 'baseVersionId is required. Read the document with kb_page_read first.')
   }
   const rawEdits = input.edits ?? []
@@ -122,7 +120,7 @@ export const runKbDocumentEditTool = async (
     )
   }
 
-  if (input.baseVersionId !== document.versionId || document.spaceId !== space.id) {
+  if (baseVersionId !== document.versionId || document.spaceId !== space.id) {
     return refuseEdit(context, STALE_EDIT)
   }
 
@@ -198,15 +196,8 @@ const saveDocumentEdit = async (
     }
   }
 
-  const attribution = attributionFromActorContext(context.actorContext)
-  const { attachment } = await fileService.store({
-    attribution,
-    body: Readable.from([Buffer.from(applied, 'utf8')]),
-    filename: document.title,
-    mime: MARKDOWN_MIME,
-    organizationId,
-    scope: { projectId: space.projectId, spaceId: space.id, teamId: space.teamId },
-    uploaderId: context.actorContext.actor.actorId,
+  const { attachment, attribution } = await storeMarkdownDocument(context, fileService, {
+    content: applied, filename: document.title, organizationId, space,
   })
 
   let version: AddedFileVersion | null

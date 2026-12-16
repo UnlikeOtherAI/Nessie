@@ -1,8 +1,10 @@
+import { Readable } from 'node:stream'
 import type { PrismaClient } from '@prisma/client'
-import type { DisclosureViewer, FileService } from '@nessie/runtime'
+import { attributionFromActorContext, type DisclosureViewer, type FileService } from '@nessie/runtime'
 import {
   canReadKnowledgePageVersion,
   isMarkdownAttachment,
+  type KnowledgeSpaceRecord,
   readCanonicalMarkdownAttachment,
 } from '@nessie/knowledge'
 import { COLLAB_PRESENCE_LIMITS, type CollabSectionAnchor } from '@nessie/schemas'
@@ -168,5 +170,31 @@ export const readMarkdownDocument = async (
     parentPageId: page.parentPageId,
     spaceId: page.spaceId,
     title: page.title,
+  }
+}
+
+// Both document tools claim their live session before uploading. A failed
+// upload has no attachment to clean up, but still needs its own terminal event.
+export const storeMarkdownDocument = async (
+  context: BuiltinToolRuntimeContext,
+  files: FileService,
+  input: { content: string; filename: string; organizationId: string; space: KnowledgeSpaceRecord },
+) => {
+  const { content, filename, organizationId, space } = input
+  try {
+    const attribution = attributionFromActorContext(context.actorContext)
+    const { attachment } = await files.store({
+      attribution,
+      body: Readable.from([Buffer.from(content, 'utf8')]),
+      filename,
+      mime: 'text/markdown',
+      organizationId,
+      scope: { projectId: space.projectId, spaceId: space.id, teamId: space.teamId },
+      uploaderId: context.actorContext.actor.actorId,
+    })
+    return { attachment, attribution }
+  } catch (error) {
+    if (context.toolCallId) await context.documentStream?.finalize(context.toolCallId, 'save_failed')
+    throw error
   }
 }

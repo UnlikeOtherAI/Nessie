@@ -14,7 +14,7 @@ import { KB_DOCUMENT_COMPOSE_TOOL_ID, KB_DOCUMENT_EDIT_TOOL_ID } from '@nessie/r
 import { settleDocumentSession } from './document-session-claim.js'
 import { createDurableLane, createLiveLane } from './document-stream-lanes.js'
 import { createDocumentTargetAnnouncer } from './document-stream-target.js'
-import { createDocumentEditTracker, type DocumentEditTracker } from './document-stream-edit.js'
+import { createDocumentEditTracker, documentEditTarget, type DocumentEditTracker } from './document-stream-edit.js'
 import { createDocumentStreamDisclosureGate } from './document-stream-disclosure.js'
 import type { BasisScope } from './disclosure-basis.js'
 
@@ -335,6 +335,12 @@ export const createDocumentStreamRecorder = (
     await call.durable?.settle()
   }
 
+  const finalize = async (call: TrackedCall, reason: DocumentStreamErrorReason) => {
+    await drain(call)
+    if (!call.sessionId) call.terminal = true
+    else await terminalize(call, reason)
+  }
+
   return {
     beginInvocation: (nextInvocationId) => {
       if (closed) return
@@ -402,8 +408,8 @@ export const createDocumentStreamRecorder = (
 
       // Offsets are only meaningful against the exact text the caller read.
       if (call.mode === 'edit' && !call.created) {
-        const { pageId, baseVersionId } = call.editScanner!.fields()
-        if (!pageId || !baseVersionId?.trim()) return
+        const { pageId, baseVersionId } = documentEditTarget(call.editScanner!.fields())
+        if (!pageId || !baseVersionId) return
         call.pageId = pageId
         const tracked = call
         call.created = (async () => {
@@ -476,17 +482,11 @@ export const createDocumentStreamRecorder = (
 
     finalize: async (toolCallId, reason) => {
       const call = byToolCallId.get(toolCallId)
-      if (!call) return
-      await drain(call)
-      if (!call.sessionId) call.terminal = true
-      await terminalize(call, reason)
+      if (call) await finalize(call, reason)
     },
 
     finalizeOutstanding: async (reason) => {
-      for (const call of byToolCallId.values()) {
-        await drain(call)
-        await terminalize(call, reason)
-      }
+      for (const call of byToolCallId.values()) await finalize(call, reason)
     },
 
     close: async () => {

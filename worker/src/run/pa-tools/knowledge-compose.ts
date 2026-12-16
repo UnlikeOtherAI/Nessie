@@ -1,6 +1,5 @@
 import { formatNessieResourceLink } from '../nessie-resource-link.js'
-import { Readable } from 'node:stream'
-import { attributionFromActorContext, type FileService } from '@nessie/runtime'
+import type { FileService } from '@nessie/runtime'
 import {
   canWriteSpace,
   type KnowledgePageRecord,
@@ -12,13 +11,13 @@ import { fileServiceFor } from '../file-service.js'
 import { buildSpaceViewerPrincipal } from './access.js'
 import { resolveKnowledgeAccessViewers } from './knowledge.js'
 import { versionDisclosureFromConsumedSources } from './knowledge-basis.js'
+import { storeMarkdownDocument } from './knowledge-document-io.js'
 import { publishSavedDocument } from './knowledge-document-publication.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import { prepareBoardResearchDossier } from '../board-research-dossier.js'
 
 const MAX_BODY_CHARS = 200_000
 const MAX_LABELS = 16
-const MARKDOWN_MIME = 'text/markdown'
 
 /** Filenames are the title plus `.md`, with path separators neutralised. */
 const toMarkdownFilename = (title: string): string => {
@@ -165,16 +164,9 @@ export const runKbDocumentComposeTool = async (
   }
 
   const fileService = dependencies.files ?? fileServiceFor(context.prisma)
-  const attribution = attributionFromActorContext(context.actorContext)
   const filename = toMarkdownFilename(input.title)
-  const { attachment } = await fileService.store({
-    attribution,
-    body: Readable.from([Buffer.from(markdown, 'utf8')]),
-    filename,
-    mime: MARKDOWN_MIME,
-    organizationId,
-    scope: { projectId: space.projectId, spaceId: space.id, teamId: space.teamId },
-    uploaderId: context.actorContext.actor.actorId,
+  const { attachment, attribution } = await storeMarkdownDocument(context, fileService, {
+    content: markdown, filename, organizationId, space,
   })
 
   let page: KnowledgePageRecord
