@@ -490,6 +490,9 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     assert.ok(calls.includes('t3_thread_interrupt'))
   })
   it('moves after a refused selection and fences a lost launch after registration removal',
-    async () => checkWithdrawnLaunch(ctx, seed, environmentId))
+    async () => {
+      await grant(true)
+      await checkWithdrawnLaunch(ctx, seed, environmentId)
+    })
   it('routes setup to a Computer owner outside the ticket channel', async () => ownerCopy())
 })
