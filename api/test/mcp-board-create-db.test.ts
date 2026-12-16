@@ -1,18 +1,22 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
+import { PrismaClient } from '@prisma/client'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { isAdminActor } from '@nessie/schemas'
 import { createLivePersonDisplayResolver, isProjectAccessibleToUser, seedBoardTaskTypes } from '@nessie/team-admin'
 import { seedTicketPublication } from '../../packages/team-admin/test/ticket-publication-db-fixture.js'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
+import { teamUrlFor } from '../src/mcp/team-url.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { PROJECT_NOT_REACHABLE } from '../src/mcp/tools/boards.js'
 import {
   mintAgentAccessCredential, revokeAgentAccessCredential, verifyAgentAccessCredential,
 } from '../src/services/mcp-agent/agent-credential.js'
-import { admitAgentTeam } from '../src/services/mcp-agent/agent-teams.js'
+import { admitAgentTeam, agentConnectionTeams } from '../src/services/mcp-agent/agent-teams.js'
 import { getTask } from '../src/services/tasks.js'
 import { connectFullRegistry } from './mcp-full-registry-fixture.js'
 
@@ -25,7 +29,8 @@ type Args = Record<string, unknown>
 type Created = {
   board: { id: string; name: string; columns: { id: string; name: string; category: string }[] }
   types: { id: string; name: string; role: string }[]
-  boardUrl: string
+  boardUrl?: string
+  archived?: true
 }
 
 test('Projects lists board creation once and serves its strict schema by name', async t => {
@@ -49,16 +54,8 @@ const fixture = async (t: TestContext) => {
   const s = await seedTicketPublication()
   const { prisma, org, project, user, team } = s
   const input = { name: 'Release', projectId: project.id, idempotencyKey: randomUUID() }
-  const keys = [input.idempotencyKey]
-  const fresh = () => {
-    const idempotencyKey = randomUUID()
-    keys.push(idempotencyKey)
-    return { ...input, idempotencyKey }
-  }
-  t.after(async () => {
-    await prisma.boardCreationReceipt.deleteMany({ where: { key: { in: keys } } })
-    await s.cleanup()
-  })
+  const fresh = () => ({ ...input, idempotencyKey: randomUUID() })
+  t.after(s.cleanup)
   await prisma.projectMember.create({ data: { projectId: team.projectId, userId: user.id, role: 'member' } })
   const { token, credential } = await mintAgentAccessCredential(prisma, {
     organizationId: org.id, projectId: team.projectId, teamId: team.id, userId: user.id,
@@ -69,16 +66,15 @@ const fixture = async (t: TestContext) => {
   const personDisplays = createLivePersonDisplayResolver()
   const published: unknown[] = []
   const context: McpToolContext = {
-    actorContext: verified.actorContext, prisma, personDisplays, scopes: verified.scopes,
+    actorContext: verified.actorContext, prisma, personDisplays, scopes: verified.scopes, cursorSecret: randomUUID(),
     encryptionKeyRing: { activeVersion: 'test', keys: { test: 'test-board-create' } },
     knowledge: null, spreadsheet: null, taskEventOrigin: { kind: 'token', keyId: 'test-board-create' },
     checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
     isProjectAccessibleToActor: (actor, id) => isProjectAccessibleToUser(prisma, {
-      organizationId: org.id, userId: actor.actor.actorId, teamId: actor.tenant.teamId!, isOrganizationAdmin: false,
+      organizationId: org.id, userId: actor.actor.actorId, teamId: actor.tenant.teamId!, isOrganizationAdmin: isAdminActor(actor),
     }, id),
     getTask: id => getTask(prisma, id, org.id, { accessibleProjectIds: [project.id], actorUserId: user.id,
       teamId: team.id }, user.id, undefined, personDisplays),
-    teamUrl: async path => 'https://acme.nessie.works/product' + path,
     realtime: { publishWs: async (_scope, event) => { published.push(event); return {} as never } },
   }
   const home = { teamId: team.id, projectId: team.projectId, name: team.name, home: true }
@@ -101,7 +97,9 @@ const fixture = async (t: TestContext) => {
     return JSON.parse((response.content as { text: string }[])[0].text) as T
   }
   const count = () => prisma.board.count({ where: { organizationId: org.id } })
-  return { ...s, input, fresh, call, run, context, published, count,
+  const receipts = () => prisma.boardCreationReceipt.findMany({ where: { organizationId: org.id } })
+  const audits = () => prisma.auditLog.findMany({ where: { organizationId: org.id, action: 'board.created' } })
+  return { ...s, input, fresh, call, run, context, published, count, receipts, audits, credential,
     revoke: () => revokeAgentAccessCredential(prisma, { credentialId: credential.id, organizationId: org.id }) }
 }
 
@@ -144,14 +142,16 @@ dbTest('the selected team, active project, membership and same-project source ga
   // Even a wider read predicate cannot grant project modification rights.
   assert.deepEqual(await tool.run({ ...context, isProjectAccessibleToActor: async () => true }, input), refused)
   assert.equal(await f.count(), before + 2)
-  assert.equal(await prisma.boardCreationReceipt.findUnique({ where: { key: input.idempotencyKey } }), null)
+  assert.deepEqual(await f.receipts(), [])
+  assert.deepEqual(await f.audits(), [])
 })
 
 dbTest('a paired client creates a board, epic, child, checklist and Eval and reads them back', async t => {
-  const { run, input, prisma, user } = await fixture(t)
-  const { board, types, boardUrl } = await run<Created>(write, name, input)
+  const { run, input, prisma, user, board: original } = await fixture(t)
+  const created = await run<Created>(write, name, input)
+  const { board, types } = created
   assert.equal(board.name, input.name)
-  assert.equal(boardUrl, `https://acme.nessie.works/product/projects/${input.projectId}/board?board=${board.id}`)
+  assert.ok(!('boardUrl' in created))
   assert.equal((await prisma.board.findUniqueOrThrow({ where: { id: board.id } })).createdByUserId, user.id)
   assert.deepEqual(board.columns.map(c => c.category), ['todo', 'in_progress', 'review', 'done'])
   assert.ok(board.columns.every(c => c.id && c.name))
@@ -166,16 +166,22 @@ dbTest('a paired client creates a board, epic, child, checklist and Eval and rea
     action: 'create', title: 'Checks', steps: [{ title: 'Install' }],
   } })
   await run(write, 'nessie_task_evals_write', { taskId, change: { action: 'add', title: 'Opens offline' } })
+  assert.deepEqual(await run(write, name, input), created)
+  const directory = await run<{ boards: { id: string }[] }>(read, 'nessie_board_list', { projectId: input.projectId })
+  assert.deepEqual(directory.boards.map(b => b.id).sort(), [original.id, board.id].sort())
+  const tickets = await run<{ tasks: { id: string }[]; hasMore: boolean }>(read, 'nessie_task_search', target)
+  assert.equal(tickets.hasMore, false)
+  assert.deepEqual(tickets.tasks.map(task => task.id).sort(), [epic.task.id, taskId].sort())
   const opened = await run<{ epics: { id: string }[] }>(read, 'nessie_board_get', target)
   assert.deepEqual(opened.epics.map(e => e.id), [epic.task.id])
   assert.equal((await run<Ticket>(read, 'nessie_task_get', { taskId })).task.parentTaskId, epic.task.id)
   const list = await run<{ checklist: { steps: { title: string }[] } }>(read, 'nessie_task_checklist_read', { taskId })
-  assert.equal(list.checklist.steps[0].title, 'Install')
+  assert.deepEqual(list.checklist.steps.map(step => step.title), ['Install'])
   const result = await run<{ evals: { evals: { title: string }[] } }>(read, 'nessie_task_evals_read', { taskId })
-  assert.equal(result.evals.evals[0].title, 'Opens offline')
+  assert.deepEqual(result.evals.evals.map(item => item.title), ['Opens offline'])
 })
 
-dbTest('concurrent retries commit once, preserve source bindings and leave existing boards and mirrors alone', async t => {
+dbTest('copy retries ignore UUID case, preserve source bindings and leave existing boards and mirrors alone', async t => {
   const f = await fixture(t)
   const { prisma, project, board, source } = f
   const stateBindings = [{ sourceId: source.id, externalStateId: 'incoming' }]
@@ -190,11 +196,12 @@ dbTest('concurrent retries commit once, preserve source bindings and leave exist
   })
   const before = await snapshot()
   const args = { ...f.input, copyFromBoardId: board.id }
-  const [a, b] = await Promise.all([f.run<Created>(write, name, args), f.run<Created>(write, name, args)])
-  assert.deepEqual(a, b)
-  assert.deepEqual(await tool.run(f.context, args), a)
+  const a = await f.run<Created>(write, name, args)
+  assert.deepEqual(await f.run(write, name, {
+    ...args, copyFromBoardId: board.id.toUpperCase(), idempotencyKey: args.idempotencyKey.toUpperCase(),
+  }), a)
   assert.equal(await f.count(), 2)
-  assert.equal(f.published.length, 1)
+  assert.equal(f.published.length, 2)
   assert.equal(a.types.find(type => type.role === 'epic')?.name, 'Milestone')
   assert.equal(a.board.columns[0].name, 'Inbox')
   const stored = await prisma.board.findUniqueOrThrow({ where: { id: a.board.id }, include: { columns: true } })
@@ -203,7 +210,7 @@ dbTest('concurrent retries commit once, preserve source bindings and leave exist
   assert.deepEqual(await snapshot(), before)
 })
 
-dbTest('a spent key cannot change inputs, disclose a board across people or teams, or bypass revocation', async t => {
+dbTest('a spent key binds the request and cannot bypass revocation or reserve a key for another person', async t => {
   const f = await fixture(t)
   const { context, input, prisma, project, org } = f
   const created = await f.run<Created>(write, name, input)
@@ -218,13 +225,14 @@ dbTest('a spent key cannot change inputs, disclose a board across people or team
   assert.match(JSON.stringify(conflict), /already in use/)
   assert.deepEqual(await tool.run(context, { ...input, projectId: other.id }), conflict)
   assert.deepEqual(await tool.run(context, { ...input, copyFromBoardId: f.board.id }), conflict)
-  assert.deepEqual(await tool.run(otherPerson, input), conflict)
+  const separate = await tool.run(otherPerson, input) as Created
+  assert.notEqual(separate.board.id, created.board.id)
   const anotherTeam = { ...context, actorContext: { ...actor, tenant: { ...actor.tenant, teamId: randomUUID() } } }
   assert.deepEqual(await tool.run(anotherTeam, input), { error: PROJECT_NOT_REACHABLE })
   assert.ok(!JSON.stringify(conflict).includes(created.board.id))
   await prisma.projectMember.deleteMany({ where: { userId: f.user.id, projectId: project.id } })
   assert.deepEqual(await tool.run(context, input), { error: PROJECT_NOT_REACHABLE })
-  assert.equal(await f.count(), 2)
+  assert.equal(await f.count(), 3)
 })
 
 dbTest('team departure and credential revocation block new writes and replays before dispatch', async t => {
@@ -240,4 +248,176 @@ dbTest('team departure and credential revocation block new writes and replays be
     assert.match(JSON.stringify(await f.call(write, { name, arguments: args })), /AGENT_CREDENTIAL_REVOKED/)
   }
   assert.equal(await f.count(), 2)
+})
+
+dbTest('a missing credential, a channel root even for an admin, and an archived source write nothing', async t => {
+  const f = await fixture(t)
+  const { prisma, org, team, context, input, board } = f
+  const base = context.actorContext
+  const unpaired = { ...base, actionContext: { ...base.actionContext, agentCredentialId: undefined } }
+  const refused = { error: PROJECT_NOT_REACHABLE }
+  assert.deepEqual(await tool.run({ ...context, actorContext: unpaired }, input), refused)
+  const root = await prisma.project.create({ data: {
+    organizationId: org.id, teamId: team.id, name: 'Channels', channelRoot: true,
+  } })
+  const admin = { ...base, actor: { ...base.actor, roles: ['admin'] } }
+  assert.ok(await context.isProjectAccessibleToActor(admin, root.id))
+  assert.deepEqual(await tool.run({ ...context, actorContext: admin }, { ...input, projectId: root.id }), refused)
+  await prisma.board.update({ where: { id: board.id }, data: { archivedAt: new Date() } })
+  assert.deepEqual(await tool.run(context, { ...input, copyFromBoardId: board.id }), {
+    error: 'Board not found, or not one this account can reach in this project.',
+  })
+  assert.equal(await f.count(), 1)
+  assert.deepEqual(await f.receipts(), [])
+  assert.deepEqual(await f.audits(), [])
+  assert.deepEqual(f.published, [])
+})
+
+dbTest('an archived replay has no live link and deletion keeps the key spent', async t => {
+  const f = await fixture(t)
+  const { context, input, prisma } = f
+  context.teamUrl = async path => 'https://acme.nessie.works/product' + path
+  const { board, types, boardUrl } = await f.run<Created>(write, name, input)
+  assert.ok(boardUrl)
+  await prisma.board.update({ where: { id: board.id }, data: { archivedAt: new Date() } })
+  assert.deepEqual(await f.run(write, name, input), { board, types, archived: true })
+  await prisma.board.delete({ where: { id: board.id } })
+  assert.deepEqual(await tool.run(context, input), {
+    error: 'The board created with this key was deleted. Use a new UUID to create another board.',
+  })
+  assert.match(JSON.stringify(await tool.run(context, { ...input, name: 'Replacement' })), /already in use/)
+  assert.deepEqual((await f.receipts()).map(row => row.boardId), [board.id])
+  assert.equal((await f.audits()).length, 1)
+  assert.equal(await f.count(), 1)
+  assert.equal(f.published.length, 2)
+})
+
+dbTest('a second write-only credential starts fresh even with identical inputs', async t => {
+  const f = await fixture(t)
+  const { prisma, org, team, user, context, input } = f
+  const { board } = await f.run<Created>(write, name, input)
+  await prisma.board.update({ where: { id: board.id }, data: { name: 'Private rename' } })
+  const second = await mintAgentAccessCredential(prisma, {
+    organizationId: org.id, projectId: team.projectId, teamId: team.id, userId: user.id,
+    label: 'Independent connection', scopes: ['boards_write'],
+  })
+  const verified = await verifyAgentAccessCredential(prisma, second.token)
+  assert.ok(verified.ok)
+  const independent = { ...context, actorContext: verified.actorContext, scopes: verified.scopes }
+  const fresh = await tool.run(independent, input) as Created
+  assert.notEqual(fresh.board.id, board.id)
+  assert.equal(fresh.board.name, input.name)
+  assert.deepEqual(await tool.run(independent, input), fresh)
+  assert.deepEqual((await f.receipts()).map(row => row.credentialId).sort(), [f.credential.id, second.credential.id].sort())
+})
+
+dbTest('the same paired connection can use its key independently in another admitted team', async t => {
+  const f = await fixture(t)
+  const { prisma, org, user, context, input, credential } = f
+  const { board } = await f.run<Created>(write, name, input)
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Second' } })
+  const team = await prisma.team.create({ data: { name: 'Second team', projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
+  await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'member' } })
+  await prisma.agentAccessCredentialTeam.create({ data: {
+    credentialId: credential.id, teamId: team.id, projectId: project.id,
+  } })
+  const selected = (await agentConnectionTeams(prisma, credential)).find(entry => entry.teamId === team.id)!
+  const admitted = await admitAgentTeam(prisma, { base: context.actorContext, team: selected })
+  assert.ok(admitted.ok)
+  const remote = { ...context, actorContext: admitted.actorContext }
+  const args = { ...input, projectId: project.id }
+  assert.deepEqual(await tool.run(context, args), { error: PROJECT_NOT_REACHABLE })
+  const created = await tool.run(remote, args) as Created
+  assert.notEqual(created.board.id, board.id)
+  assert.deepEqual(await tool.run(remote, args), created)
+  assert.deepEqual((await f.receipts()).map(row => row.teamId).sort(), [team.id, f.team.id].sort())
+})
+
+// Hold both target rows until PostgreSQL shows the two connections contending
+// on one advisory lock. A project lock alone cannot meet this barrier.
+const race = async (t: TestContext, f: Awaited<ReturnType<typeof fixture>>, secondProject: string) => {
+  const url = new URL(process.env.DATABASE_URL!)
+  url.searchParams.set('connection_limit', '1')
+  const clients = [0, 1].map(() => new PrismaClient({ datasourceUrl: url.href }))
+  t.after(async () => { await Promise.all(clients.map(client => client.$disconnect())) })
+  const [a, b] = await Promise.all(clients.map(async client =>
+    (await client.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`)[0].pid))
+  assert.notEqual(a, b)
+  const projects = [f.project.id, secondProject]
+  const { pending, overlapped } = await f.prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM projects WHERE id IN (${projects[0]}::uuid, ${projects[1]}::uuid) FOR UPDATE`
+    const pending = Promise.allSettled(clients.map((prisma, i) => tool.run(
+      { ...f.context, prisma }, { ...f.input, projectId: projects[i] },
+    )))
+    const deadline = Date.now() + 2000
+    while (Date.now() < deadline) {
+      const locks = await tx.$queryRaw<{ waiting: number }[]>`
+        SELECT 1 AS waiting FROM pg_locks WHERE locktype = 'advisory' AND pid IN (${a}, ${b})
+        GROUP BY classid, objid HAVING count(DISTINCT pid) = 2 AND bool_or(NOT granted)`
+      if (locks.length) return { pending, overlapped: true }
+      await delay(10)
+    }
+    return { pending, overlapped: false }
+  })
+  const results = (await pending).map(result => {
+    if (result.status === 'rejected') throw result.reason
+    return result.value as Created | { error: string }
+  })
+  assert.ok(overlapped, 'the second transaction must wait on the scoped advisory lock')
+  assert.equal(await f.count(), 2)
+  const receipts = await f.receipts()
+  assert.equal(receipts.length, 1)
+  const audits = await f.audits()
+  assert.equal(audits.length, 1)
+  const [audit] = audits
+  assert.equal(audit.resourceId, receipts[0].boardId)
+  assert.equal(audit.actorId, f.user.id)
+  assert.equal(audit.teamId, f.team.id)
+  assert.deepEqual(audit.metadata, { agentCredentialId: f.credential.id, via: 'mcp_agent_credential' })
+  const winner = results.findIndex(result => 'board' in result && result.board.id === audit.resourceId)
+  assert.ok(winner >= 0)
+  assert.equal(audit.projectId, projects[winner])
+  return results
+}
+
+dbTest('identical overlapping calls commit one board, receipt and audit, and both repaint', async t => {
+  const f = await fixture(t)
+  const [a, b] = await race(t, f, f.project.id)
+  assert.deepEqual(a, b)
+  assert.equal(f.published.length, 2)
+})
+
+dbTest('overlapping calls for two writable projects return one board and one key conflict', async t => {
+  const f = await fixture(t)
+  const results = await race(t, f, f.team.projectId)
+  assert.deepEqual(results.filter(result => 'error' in result), [
+    { error: 'This idempotency key is already in use. Choose a new UUID for a new board.' },
+  ])
+  assert.equal(f.published.length, 1)
+})
+
+dbTest('teamUrlFor omits an unavailable address and resolves a scoped link on retry', async t => {
+  await import('./support/tenant-host-live-fixture.js')
+  const f = await fixture(t)
+  const { context, input, prisma } = f
+  const calls: string[] = []
+  const fetchImpl = async (url: URL) => {
+    calls.push(url.pathname)
+    return new Response(JSON.stringify({ ok: true, team_slug: 'design', org_slug: 'acme' }),
+      { status: calls.length === 1 ? 503 : 200 })
+  }
+  const uoaIdentity = { subject: 'person', organizationId: 'org-acme', teamId: 'team-design', tokenVersion: 1 }
+  context.teamUrl = teamUrlFor({
+    prisma, teamHostBaseDomain: 'nessie.test', rosterDeps: { fetchImpl, resolveHost: async () => ['93.184.216.34'] },
+  } as unknown as Parameters<typeof teamUrlFor>[0], {
+    ...context.actorContext, actionContext: { ...context.actorContext.actionContext, uoaIdentity },
+  })
+  const created = await f.run<Created>(write, name, input)
+  assert.ok(!('boardUrl' in created))
+  const replay = await tool.run(context, { ...input, copyFromBoardId: undefined }) as Created
+  assert.equal(replay.board.id, created.board.id)
+  assert.equal(replay.boardUrl, `https://acme.nessie.test/design/projects/${input.projectId}/board?board=${created.board.id}`)
+  assert.deepEqual(calls, ['/domain/teams/team-design/address', '/domain/teams/team-design/address'])
 })

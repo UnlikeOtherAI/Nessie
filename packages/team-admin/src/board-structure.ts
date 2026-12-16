@@ -278,7 +278,7 @@ export const createBoard = async (
   let columns: NewBoardColumn[] | undefined
   if (input.copyColumnsFromBoardId) {
     const source = await prisma.board.findFirst({
-      where: { id: input.copyColumnsFromBoardId, projectId: project.id },
+      where: { id: input.copyColumnsFromBoardId, projectId: project.id, archivedAt: null },
       include: boardInclude,
     })
     if (!source) return { error: 'BOARD_NOT_FOUND' }

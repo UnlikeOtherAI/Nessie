@@ -2,7 +2,7 @@
   "schema": 1,
   "title": "Create project boards from a paired MCP app",
   "changes": [
-    "Ask a paired app to create a board in a project you can edit. You can start with the default columns and ticket types or copy them from another board in the same project.",
-    "If the reply gets lost, the app can retry with the same key and get the original board back."
+    "Ask a paired app to create a board in a project you can edit. Start with the default columns and ticket types or copy them from an active board in the same project.",
+    "If the reply gets lost, retry with the same key, connection and team. The app reports if the board was archived or deleted. It includes a link only when the board is active and the team address is available."
   ]
 }

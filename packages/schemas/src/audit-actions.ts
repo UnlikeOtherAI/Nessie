@@ -133,6 +133,7 @@ export const AuditActionSchema = z.enum([
   'organization.member_invitation_revoked',
   'organization.member_invitation_reviewed',
   'project.created',
+  'board.created',
   'project.archived',
   'project.restored',
   'project.updated',
