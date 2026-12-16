@@ -24,7 +24,8 @@ export const applyToolStandingConsent = async (input: {
   const policyDecision = await (async () => {
     if (toolName === 'dev_thread_provision' && !verifiedApprovalId
       && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')) {
-      const setup = await provisionOwner(prisma, toolActorContext, context.agent.id, args, context.run.id).catch(() => null)
+      const setup = await provisionOwner(prisma, toolActorContext, context.agent.id, args, context.run.id)
+        .catch(() => null)
       if (!setup) return { ...rawPolicyDecision, allowed: false as const,
         approvalActionType: undefined as string | undefined, policyRuleId: undefined as string | undefined,
         reason: 'explicit_policy_deny' as const }

@@ -68,7 +68,8 @@ const outputs = {
   t3_environment_read: z.object({ environmentId: id, label: z.string(), serverVersion: z.string() }),
   t3_thread_launch: z.object({ threadId: id, projectId: id, link: z.string().optional(),
     modelSelection: z.object({ instanceId: id, model: id, options: selectionOptions.optional() }), runId: id.nullable(),
-    status: runStatus.nullable(), executedModel: id.nullish().catch(undefined), executedEffort: id.nullish().catch(undefined) }),
+    status: runStatus.nullable(), executedModel: id.nullish().catch(undefined),
+    executedEffort: id.nullish().catch(undefined) }),
   t3_thread_send: z.object({ threadId: id, runId: id, messageId: id, status: runStatus,
     delivery: z.enum(['started', 'queued', 'steered', 'restarted']) }),
   t3_thread_read: z.object({ thread, recentRuns: z.array(z.object({

@@ -95,3 +95,42 @@ These steps are pending. No post-deploy verification was run during implementati
    upstream observations display as unknown.
 5. Repeat with a value outside that model's catalogue. Verify the preflight
    refuses it and no thread or worktree is created.
+
+## Verification commands
+
+The workspace migration tree matched the requested base's Git tree
+`65b52a4c6d4afac0c559f51cb0be2aa037baf301`. Builderella snapshot
+`8e0352aca554b6aa610d3173d1d5f80ddea492b2fb776192961d7269031b87a5`
+ran the following checks in job `job_01a27effd41a779683101e4488c038ee`.
+
+```sh
+node scripts/lint-migrations.mjs
+node scripts/lint-release-notes.mjs
+node scripts/lint-translations.mjs
+```
+
+The following Computer checks passed on Linux in
+`job_01a27f0d6c117672bec9f101ee502fe6` at Computer `92fbf54e3a48`.
+That job's lint stage found an overlong import. Computer `847da8319486`
+wraps the import. The changed-file lint passed in
+`job_01a27f1120e075e5b38f808e936ca596`.
+
+```sh
+cd executor
+pnpm install --frozen-lockfile
+pnpm exec turbo run build --filter=@nessie/executor-protocol... --root-turbo-json=scripts/turbo.public.json --concurrency=1
+node scripts/run-tests.mjs --test-concurrency=1 test/t3-code-mcp.test.ts test/computer-monitor-demand.test.ts test/t3-local-sessions.test.ts
+pnpm typecheck
+pnpm exec eslint src/t3-code-catalog.ts src/t3-code-mcp.ts src/t3-session-reader.ts src/t3-local-source.ts src/dev-host-telemetry.ts src/computer-monitor.ts src/daemon-connection.ts src/daemon-server.ts src/api-client.ts packages/protocol/src/executor-monitor.ts --max-warnings 0
+node scripts/run-tests.mjs --test-name-pattern='refuses stale' test/t3-code-mcp.test.ts
+```
+
+The option guard was neutralised in that second Builderella snapshot. Its
+focused test failed with `Missing expected rejection`, then passed after the
+original guard was restored.
+
+On dictator, a disposable T3 0.1.16 server and Git checkout exercised the
+actual Computer stdio MCP bridge. The read-only loopback call returned live
+capabilities. `t3_project_checkout` resolved HEAD and reported an absent base.
+`t3_thread_start` returned `invalid_model_option`, with no new T3 thread or
+Git worktree. This used an isolated T3 profile and no production provider turn.

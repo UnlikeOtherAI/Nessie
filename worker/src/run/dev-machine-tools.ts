@@ -14,7 +14,8 @@ import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-type
 
 export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   connect = devT3Connection,
-    readRoutes: WorkspaceReader = ticketWorkspaces(context.prisma), projectId?: string): Promise<ToolExecutionResult> => {
+  readRoutes: WorkspaceReader = ticketWorkspaces(context.prisma), projectId?: string,
+): Promise<ToolExecutionResult> => {
   const { executorCommandEncryptionSecret, consumedSources } = context
   if (!executorCommandEncryptionSecret || !consumedSources) throw new Error('Machine capacity is unavailable.')
   const teamId = devRunTeam(context)

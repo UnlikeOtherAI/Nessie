@@ -251,7 +251,8 @@ const devHostFacts = {
 
 export const DevAgentCapacitySchema = z.object({
   machines: z.array(DevMachineSchema.pick({ id: true, label: true, sessions: true, now: true, load: true }).extend({
-    ...devHostFacts, kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(), allowances: z.array(DevAllowanceSchema),
+    ...devHostFacts, kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(),
+    allowances: z.array(DevAllowanceSchema),
     environments: z.array(DevCapacityEnvironmentSchema),
   })),
   unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),

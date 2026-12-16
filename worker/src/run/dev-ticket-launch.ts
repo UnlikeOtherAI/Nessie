@@ -132,7 +132,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       }
       await interruptPausedDevThreads(prisma, route.machineId, linkedDevInterrupt(prisma, mcpSecrets.resolver, connect),
         ctx.humanAuthorityAdmission)
-      return { sessionId: link.id, state: saved.state, choice: plan.choice, configured: { model: configured.model, options: configured.options }, observed: sent.observed }
+      return { sessionId: link.id, state: saved.state, choice: plan.choice,
+        configured: { model: configured.model, options: configured.options }, observed: sent.observed }
     }
     return { sessionId: link.id, state: link.state, choice: plan.choice, ...launchEvidence(writer) }
   } catch (error) {

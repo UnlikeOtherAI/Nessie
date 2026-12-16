@@ -84,11 +84,13 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     const ownsWork = !placement && !actor.actionContext.ticketWorkId && (actor.actor.actorType === 'user'
       ? actor.actor.actorId : actor.actionContext.effectiveUserId) === machine.pairingOwnerUserId
     const apps = ExecutorLocalMcpReportSchema.safeParse(machine.localMcp)
-    const freshApps = Boolean(machine.localMcpObservedAt && now.getTime() - machine.localMcpObservedAt.getTime() <= 30_000)
+    const freshApps = Boolean(machine.localMcpObservedAt
+      && now.getTime() - machine.localMcpObservedAt.getTime() <= 30_000)
     const localT3 = ownsWork && freshApps && apps.success
       ? apps.data.some(item => item.server === 't3-code' && item.available) ? 'available' as const : 'unavailable' as const
       : 'unknown' as const
-    rows.push({ ...host, localT3, id: machine.id, label: machine.label, kind: hardware.settings.kind, platform: hardware.platform,
+    rows.push({ ...host, localT3, id: machine.id, label: machine.label,
+      kind: hardware.settings.kind, platform: hardware.platform,
       sessions: { running, limit: hardware.settings.maxSessions }, load, allowances, now: {
         sessions: devMachineAdmission(machine, hardware, 'sessions', running, ownsWork, now, placement?.platform,
           placement?.pinnedMachineId),

@@ -167,7 +167,8 @@ export const pollExecutorCommandInTransaction = async (
       }, now)
       return null
     }
-    const refusal = await reserveDevStart(tx, encryptionSecret, command.binding, command.id, payload, now, bindingOwnerUserId)
+    const refusal = await reserveDevStart(tx, encryptionSecret, command.binding, command.id, payload, now,
+      bindingOwnerUserId)
     if (refusal) {
       await settleUndeliveredCommand(tx, encryptionSecret, command.id, { code: refusal, success: false }, now)
       return null

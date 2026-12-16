@@ -41,7 +41,8 @@ export async function provisionOwner(db: PrismaClient, actor: AuthorizedActionCo
     return { target, owner, label: machine.label, teamId, organizationId }
   }
   const fence = await ticketWriterFence(db, workId)
-  if (!target.environmentId || !target.taskId || !fence || fence.agentId !== agentId || fence.taskId !== target.taskId || fence.teamId !== actor.tenant.teamId
+  if (!target.environmentId || !target.taskId || !fence || fence.agentId !== agentId
+    || fence.taskId !== target.taskId || fence.teamId !== actor.tenant.teamId
     || fence.organizationId !== actor.tenant.organizationId) throw new Error('Ticket setup unavailable.')
   const { organizationId, teamId } = fence
   const env = await db.devEnvironment.findFirst({ where: { id: target.environmentId, teamId, organizationId,
