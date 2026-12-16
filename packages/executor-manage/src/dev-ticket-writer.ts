@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { ExecutorError } from './executor-errors.js'
 import { allowsExternalTicketLaunch, isolatedTicketPayload } from './dev-ticket-isolation.js'
 import { projectOwningTeamId } from '@nessie/db'
 import { ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
@@ -116,16 +117,26 @@ export async function reserveTicketWriter(tx: Db, start: WriterStart) {
 export async function nativeWriter(tx: Db, workId: string, executorId: string, commandId: string,
   input: unknown) {
   const command = await tx.executorCommand.findUniqueOrThrow({ where: { id: commandId },
-    select: { ticketStartRole: true, argumentDigest: true, toolCallId: true, binding: { include: { capabilityRevision: true } } } })
+    select: { ticketStartRole: true, argumentDigest: true, toolCallId: true, binding: { select: {
+      runId: true, executorId: true, ticketWorkId: true, operationKey: true,
+      capabilityRevision: { select: { descriptor: true } },
+    } } } })
   const fence = await ticketWriterFence(tx, workId)
   if (!fence || command.binding.ticketWorkId !== workId || command.binding.executorId !== executorId) return false
   await tx.$queryRaw`SELECT id FROM projects WHERE id = ${fence.projectId}::uuid FOR SHARE`
-  if (await tx.devTicketIsolation.count({ where: { OR: [{ projectId: fence.projectId }, { machineId: executorId }] } })) {
-    if (command.ticketStartRole === 'reviewer') return false
-    await isolatedTicketPayload(tx, command.binding, { args: {
-      server: 'coding-sessions', tool: 'session_start', arguments: input,
-    } })
-  }
+  const policy = await tx.devTicketIsolation.findUnique({ where: { projectId: fence.projectId } })
+  if (policy) {
+    if (command.ticketStartRole === 'reviewer' || policy.machineId !== executorId) return false
+    try {
+      await isolatedTicketPayload(tx, command.binding, { args: {
+        server: 'coding-sessions', tool: 'session_start', arguments: input,
+      } })
+    } catch (error) {
+      if (error instanceof ExecutorError) return false
+      throw error
+    }
+  } else if (input && typeof input === 'object' && 'ticketIsolation' in input
+    || await tx.devTicketIsolation.count({ where: { machineId: executorId } })) return false
   if (command.ticketStartRole === 'reviewer') {
     if (!await lockWriterFence(tx, fence)) return false
     // Bind the read-only role to this command, independently of any writer
@@ -147,8 +158,9 @@ export async function nativeWriter(tx: Db, workId: string, executorId: string, c
   return reserveTicketWriter(tx, { ...fence, ...(profile ? { branch } : {}), id: commandId, source: 'native', requestKey: command.toolCallId,
     machineId: executorId, intent: { digest: command.argumentDigest, role: command.ticketStartRole ?? 'implementer',
       runId: command.binding.runId,
-      ...(args.ticketIsolation && typeof args.ticketIsolation === 'object' && 'revision' in args.ticketIsolation
-        ? { isolationRevision: args.ticketIsolation.revision } : {}),
+      ...(policy ? { isolationRevision: policy.revision, repository: {
+        host: policy.host, repositoryId: policy.repositoryId,
+      } } : {}),
       root: text('root'), agent: text('agent'),
       model: text('model'), effort: text('effort') } })
 }

@@ -109,7 +109,9 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         if (replay.prior.threadId) return { sessionId: link.id, state: replay.prior.state,
           choice: replay.original.intent.choice }
       }
-      if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId, route.machineId, route.repository)) throw new Error('Ticket authority changed.')
+      if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId, route.machineId, route.repository)) {
+        throw new Error('Ticket authority changed.')
+      }
       const sent = await plan.client.launch({ clientRequestId: link.id,
         ...(input.coordination ? {} : { message: input.message }),
         title: input.title.slice(0, 135) + ' [' + link.id + ']',

@@ -74,7 +74,8 @@ export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader 
         revision: source.generation, t3ProjectId: '', repository: repo.data, providers: [], installed: [], isolation: 'stock' })
     }
   }
-  return routes.filter(route => !restricted.some(r => r.machineId === route.machineId || r.environmentId === route.environmentId
+  return routes.filter(route => !restricted.some(r => r.machineId === route.machineId
+    || r.environmentId === route.environmentId
     || r.host === route.repository.host && r.repositoryId === route.repository.repositoryId))
 }
 

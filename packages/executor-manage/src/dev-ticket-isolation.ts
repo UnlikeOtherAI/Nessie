@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { DevTicketIsolation, Prisma } from '@prisma/client'
 import { ExecutorCodingSessionsFactsSchema, readRepositorySource, repositoryVerified } from '@nessie/schemas'
-import { projectOwningTeamId } from '@nessie/db'
+import { channelInTeamWhere, projectOwningTeamId } from '@nessie/db'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { reviewedCodingSessionsServer } from './executor-coding-session-owner.js'
 
@@ -43,11 +43,14 @@ export async function currentIsolationTarget(db: Db, row: Policy) {
   })
   if (!reviewed || !reviewedProfile(reviewed.descriptor, row)) return false
   const triggers = await db.agentTrigger.findMany({ where: { type: 'webhook', scopeProjectId: projectId,
-    agent: { organizationId, deletedAt: null }, enabled: true, status: 'active', retiredAt: null,
-    targetChannel: { organizationId, projectId } }, select: { config: true } })
+    agent: { organizationId, deletedAt: null, OR: [{ teamId }, { teamId: null }] },
+    enabled: true, status: 'active', retiredAt: null,
+    targetChannel: { organizationId, projectId, AND: [channelInTeamWhere(teamId)], deletedAt: null, archivedAt: null },
+  }, select: { config: true } })
   const sources = triggers.map(({ config }) => readRepositorySource(config)).filter(s => s && repositoryVerified(s))
   // A manual ticket inherits only an unambiguous, verified project repository.
-  return sources.length > 0 && sources.every(source => source && source.projectId === projectId && source.teamId === teamId
+  return sources.length > 0 && sources.every(source => source && !source.testing
+    && source.projectId === projectId && source.teamId === teamId
     && source.repository === repository && source.host === host && source.repositoryId === repositoryId
     && (row.kind === 'ssh' || source.provider === row.kind))
 }
@@ -72,6 +75,7 @@ async function retainedSourceMatches(db: Db, row: Policy, workId: string) {
     if (remoteDeletedAt || organizationId !== row.organizationId || source.organizationId !== row.organizationId
       || source.projectId !== row.projectId || source.provider !== 'github' || source.healthState !== 'active'
       || row.host !== 'github.com' || !object(repo) || repo.kind !== 'repository'
+      || typeof repo.owner !== 'string' || typeof repo.repo !== 'string'
       || (repo.owner + '/' + repo.repo).toLowerCase() !== row.repository.toLowerCase()) return false
   }
   if (object(deliveryReceipt)) {
@@ -81,9 +85,12 @@ async function retainedSourceMatches(db: Db, row: Policy, workId: string) {
         || key !== 't3Review' && row.host !== 'github.com')) return false
     }
   }
-  const prior = await db.devTicketWriter.findMany({ where: { taskId: task.id }, select: { intent: true, teamId: true } })
-  return prior.every(({ intent, teamId }) => teamId === row.teamId && (!object(intent) || !intent.repository
-    || object(intent.repository) && intent.repository.host === row.host && intent.repository.repositoryId === row.repositoryId))
+  const prior = await db.devTicketWriter.findMany({ where: { taskId: task.id },
+    select: { intent: true, teamId: true, organizationId: true, projectId: true } })
+  return prior.every(({ intent, teamId, organizationId, projectId }) => teamId === row.teamId
+    && organizationId === row.organizationId && projectId === row.projectId && object(intent) && (!intent.repository
+    || object(intent.repository) && intent.repository.host === row.host
+      && intent.repository.repositoryId === row.repositoryId))
 }
 
 export async function allowsExternalTicketLaunch(db: Db, projectId?: string | null, environmentId?: string,
@@ -123,16 +130,18 @@ export async function requireIsolationDrain(tx: Db, row: Policy) {
         { run: { thread: { channel: { projectId } } } }] } } })
     || await tx.executorHostSession.count({ where: { executorId: machineId, status: { not: 'closed' } } })
     || await tx.executorT3Relay.count({ where: { OR: [{ executorId: machineId }, { environmentId }],
-      state: 'offered', final: false, expiresAt: { gt: new Date() } } })) return deny()
-  const [active] = await tx.$queryRaw`SELECT 1 FROM executor_commands c
+      state: { in: ['offered', 'responding'] }, final: false, expiresAt: { gt: new Date() } } })) return deny()
+  const [active] = await tx.$queryRaw<{ found: number }[]>`SELECT 1 AS found FROM executor_commands c
     JOIN executor_bindings b ON b.id=c.binding_id
     JOIN agent_ticket_work w ON w.id=b.ticket_work_id
     LEFT JOIN dev_session_slots s ON s.command_id=c.id
     LEFT JOIN executor_host_sessions h ON h.executor_id=b.executor_id
-      AND (h.session_id::text=ANY(w.session_ids) OR h.session_id::text=c.ticket_reviewer_fence->>'sessionId')
+      AND h.session_id::text=c.ticket_reviewer_fence->>'sessionId'
     WHERE (w.project_id=${projectId}::uuid OR b.executor_id=${machineId}::uuid)
       AND (s.command_id IS NOT NULL OR h.status <> 'closed'
-        OR c.ticket_reviewer_fence ? 'sessionId' AND h.status IS NULL) LIMIT 1` as unknown[]
+        OR c.ticket_reviewer_fence ? 'sessionId' AND h.status IS NULL)
+    UNION ALL SELECT 1 FROM executor_host_sessions h JOIN agent_ticket_work w ON h.session_id::text=ANY(w.session_ids)
+    WHERE w.project_id=${projectId}::uuid AND h.status <> 'closed' LIMIT 1`
   if (active) return deny()
 }
 
@@ -144,6 +153,7 @@ export async function isolatedTicketPayload(db: Db, binding: Binding, payload: D
   const input = object(args.arguments) ? args.arguments : {}
   const supplied = Object.hasOwn(input, 'ticketIsolation')
   if (supplied && (creation || !binding.ticketWorkId || args.tool !== 'session_start')) return deny()
+  await db.$queryRaw`SELECT id FROM executors WHERE id = ${binding.executorId}::uuid FOR KEY SHARE`
   const reserved = await db.devTicketIsolation.count({ where: { machineId: binding.executorId } })
   if (binding.operationKey !== 'mcp.call'
     || args.server !== reviewedCodingSessionsServer(binding.capabilityRevision.descriptor)) {
@@ -168,9 +178,12 @@ export async function isolatedTicketPayload(db: Db, binding: Binding, payload: D
   if (passive.includes(String(args.tool))) return payload
   if (!reviewedProfile(binding.capabilityRevision.descriptor, row)
     || !row.secretRef?.startsWith('secret_mcp_') || !await currentIsolationTarget(db, row)
-    || !await retainedSourceMatches(db, row, binding.ticketWorkId)
-    || !await db.mcpOAuthSecret.count({ where: { ref: row.secretRef } })) return deny()
-  if (['session_send', 'session_status', 'session_question_answer', 'session_question_status'].includes(String(args.tool))) {
+    || !await retainedSourceMatches(db, row, binding.ticketWorkId)) return deny()
+  const [available] = await db.$queryRaw<{ present: number }[]>
+    `SELECT 1 AS present FROM mcp_oauth_secret WHERE ref=${row.secretRef} FOR KEY SHARE`
+  if (!available) return deny()
+  const continuation = ['session_send', 'session_status', 'session_question_answer', 'session_question_status']
+  if (continuation.includes(String(args.tool))) {
     if (typeof input.sessionId !== 'string' || !await db.devTicketWriter.count({ where: {
       machineId: row.machineId, workId: binding.ticketWorkId, sessionId: input.sessionId, source: 'native',
       withdrawnAt: null, releasedAt: null, intent: { path: ['isolationRevision'], equals: row.revision },
@@ -180,16 +193,18 @@ export async function isolatedTicketPayload(db: Db, binding: Binding, payload: D
   if (args.tool !== 'session_start' || input.root !== row.root || input.agent !== 'codex' || creation?.reviewer
     || input.path !== undefined && input.path !== '.') return deny()
   const target = { ...ticketIsolationBinding(row), branch: 'nessie/' + work.taskId + '/' + binding.ticketWorkId }
+  const sealed = (value: unknown) => object(value)
+    && ['epk', 'iv', 'data', 'tag'].every(key => typeof value[key] === 'string' && value[key] !== '')
   if (!creation) {
     if (!object(input.ticketIsolation)) return deny()
     const { box, ...selected } = input.ticketIsolation
-    if (!object(box) || !isDeepStrictEqual(selected, target)) return deny()
+    if (!sealed(box) || !isDeepStrictEqual(selected, target)) return deny()
     return payload
   }
   try {
     const value = await creation.resolve?.(row.secretRef)
     const box: unknown = value && JSON.parse(value)
-    if (!object(box) || !['epk', 'iv', 'data', 'tag'].every(key => typeof box[key] === 'string')) return deny()
+    if (!sealed(box)) return deny()
     return { ...payload, args: { ...args, arguments: { ...input, ticketIsolation: { ...target, box } } } }
   } catch { return deny() }
 }

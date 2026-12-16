@@ -8,9 +8,12 @@ type Route = { executorId: string; environmentId: string }
 // mappings, including historical links. Aliases can narrow authority, never establish it.
 // Share the enrollment fence until the enqueue/offer transaction commits.
 export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
-  targets: readonly ExecutorT3Target[], parentRunId?: string) {
+  targets: readonly ExecutorT3Target[], parentRunId?: string, command?: unknown) {
   const { executorId, environmentId } = route
   const projects = targets.filter(t => t.kind === 'project').map(t => t.id)
+  if (command && typeof command === 'object' && 'projectId' in command && typeof command.projectId === 'string') {
+    projects.push(command.projectId)
+  }
   const threads = targets.filter(t => t.kind === 'thread').map(t => t.id)
   await tx.$executeRaw`LOCK TABLE dev_ticket_isolations IN SHARE MODE`
   const [denied] = await tx.$queryRaw<{ blocked: boolean }[]>`

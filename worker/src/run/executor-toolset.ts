@@ -149,7 +149,7 @@ export const buildExecutorToolset = async (
       ...executorToolTimeouts(() => undefined),
     }
   }
-  const [logicalTools, bindings] = await Promise.all([
+  const [logicalTools, candidates] = await Promise.all([
     ensureExecutorLogicalTools(prisma, input.organizationId),
     prisma.executorBinding.findMany({
       where: { runId: input.runId, ...(input.executorId ? { executorId: input.executorId } : {}) },
@@ -168,9 +168,16 @@ export const buildExecutorToolset = async (
         session: { select: { id: true, profile: true, status: true } },
         standingPolicyId: true,
         ticketWorkId: true,
+        ticketWork: { select: { project: { select: { ticketIsolation: { select: { machineId: true } } } } } },
       },
     }),
   ])
+  const isolated = input.ticketWork?.find(scope => scope.isolated)
+  const bindings = candidates.filter(binding => {
+    const policy = binding.ticketWork?.project.ticketIsolation
+    return !policy && !isolated || binding.executorId === isolated?.executorId
+      && (!policy || policy.machineId === binding.executorId) && binding.operationKey === 'mcp.call'
+  })
   if (!input.executorId) {
     const machines = [...new Map(bindings.map((entry) => [entry.executorId, entry])).values()]
     if (machines.length > 1) {
@@ -182,13 +189,8 @@ export const buildExecutorToolset = async (
       return combineExecutorToolsets(toolsets)
     }
   }
-  // A ticket's work bound through a standing policy gets the coding-session
-  // tools and nothing else: the author's card consented to Claude Code
-  // sessions on these machines, not to the machine's other reviewed programs.
-  // So the generic pair is never offered to it, and the dispatch fence
-  // refuses it too (`standingProgramRefusal`). Standing whenever a binding of
-  // the run says so, whether or not the ticket's coding scope loaded â€” and
-  // with no scope, not even the coding tools are offered.
+  // Standing consent covers coding sessions only. Keep generic tools out even
+  // if no coding scope loaded. Dispatch enforces the same rule in standingProgramRefusal.
   const standing = bindings.some((binding) => Boolean(binding.standingPolicyId))
   const mcpCallToolId = logicalTools.get('mcp.call')
   const ticketWork = input.ticketWork?.find((scope) => scope.executorId === bindings[0]?.executorId) ?? null

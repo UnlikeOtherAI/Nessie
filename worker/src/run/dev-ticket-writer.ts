@@ -68,7 +68,8 @@ export async function currentWriter(db: Db, writer: TicketWriter, link: DevThrea
 /** A parked assignment retains exclusivity but still loses a withdrawn grant.
  * This narrower check never authorizes a new tool call or result. */
 export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader) {
-  if (!await allowsExternalTicketLaunch(db, writer.projectId, link.environmentId, writer.machineId, writer.intent.repository)) {
+  if (!await allowsExternalTicketLaunch(db, writer.projectId, link.environmentId,
+    writer.machineId, writer.intent.repository)) {
     throw new WriterWithdrawn('Ticket workspace or grant changed.')
   }
   const route = (await readRoutes(writer)).map(r => r.isolation === 'stock'

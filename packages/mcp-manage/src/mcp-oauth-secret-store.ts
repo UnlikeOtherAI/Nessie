@@ -86,7 +86,8 @@ export const withMcpOAuthSecretLock = async <T>(
     )
     return work(tx)
   }
-  return '$transaction' in prisma ? prisma.$transaction(locked, { timeout: MCP_SECRET_LOCK_TIMEOUT_MS }) : locked(prisma)
+  return '$transaction' in prisma
+    ? prisma.$transaction(locked, { timeout: MCP_SECRET_LOCK_TIMEOUT_MS }) : locked(prisma)
 }
 
 /**

@@ -36,7 +36,8 @@ repository identity. Never register a second unmanaged copy of a client reposito
    and verify it. Register the dedicated Dev environment and select its Computer.
 2. Follow the [Computer root contract](../../executor/docs/ticket-isolation.md). Use a
    dedicated credential-free OS account. Same-account processes outside the namespace
-   can read keys and process data. Install the two fixed egress sockets. Use a dedicated clean clone on the issued ticket branch. Remove personal Git configuration.
+   can read keys and process data. Install the two fixed egress sockets. Use a dedicated
+   clean clone on the issued ticket branch. Remove personal Git configuration.
    Review the named root, pin its configuration digest and restrict the ticket agent's
    machine access to it. Do not offer general host tools, personal credentials or access to
    untrusted users on the Computer. Isolated starts support Codex on Linux only.
