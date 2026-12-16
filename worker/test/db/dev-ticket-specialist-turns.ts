@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { resolveApprovalRequest } from '../../../api/src/services/approvals.js'
-import { DevT3Client } from '@nessie/mcp-manage'
+import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors,
+  setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
 import { checkDevThreadRequest } from '../../src/control/dev-thread-requests.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
@@ -16,14 +17,24 @@ type Calls = { name: string; args: Record<string, unknown> }[]
 const response = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
 const ring = 'dev-fixture'
 
-async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, environmentId: string, kind: 'ui' | 'backend') {
+async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: 'ui' | 'backend') {
   const { prisma } = parent
   const { organizationId, teamId, projectId, agentId, channelId, triggerId } = seed
   const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
     pairingOwnerUserId: seed.editorId, label: 'Coordination', scopeKind: 'organization',
     status: 'online', lastSeenAt: new Date(), devKind: 'team', profiles: ['workspace_sandbox'], devSettings: { maxSessions: 8 } } })
-  const env = await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
-  assert.ok(env.instanceId)
+  const instance = await prisma.mcpServerInstance.create({ data: { organizationId,
+    catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: seed.editorId, installedBy: seed.editorId,
+    accountLabel: 'Coordination ' + randomUUID(), lifecycleState: 'active' } })
+  const env = await prisma.devEnvironment.create({ data: { organizationId, teamId,
+    instanceId: instance.id, machineId: machine.id } })
+  const environmentId = env.id
+  await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
+    descriptors: [DEV_T3_GRANT],
+    classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
+  const entry = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
+  await setAgentToolPolicyForRegistryEntry(prisma, { organizationId, agentId,
+    actorUserId: seed.editorId, actorTeamId: teamId, toolRegistryEntryId: entry.id, enabled: true })
   const task = await newTask(prisma, seed, { detail: 'Approved ticket requirements' })
   const thread = await prisma.thread.create({ data: { channelId, agentId } })
   const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId, agentId, taskId: task.id,
@@ -142,11 +153,11 @@ async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, environ
     sessionId, requestKey, message,
   }, ctx, connect, routes)
   return { prisma, work, task, sessionId, tool, assign, release, check, finish, query, interrupt, send,
-    calls, remote, messages, sentAnswers, connect, routes, ctx }
+    calls, remote, messages, sentAnswers, connect, routes, ctx, environmentId }
 }
 
-export async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed, environmentId: string) {
-  const f = await coordinationFixture(parent, seed, environmentId, 'ui')
+export async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) {
+  const f = await coordinationFixture(parent, seed, 'ui')
   if (!await f.prisma.agent.count({ where: { organizationId: seed.organizationId, agentKind: 'personal_assistant' } })) {
     await f.prisma.agent.create({ data: { organizationId: seed.organizationId, name: 'Personal Assistant',
       agentKind: 'personal_assistant' } })
@@ -274,7 +285,7 @@ export async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWor
   f.remote.protectedItem = null
   f.finish()
 
-  const selection = fixtureStart(seed, f.task.id, environmentId).modelSelection
+  const selection = fixtureStart(seed, f.task.id, f.environmentId).modelSelection
   const switched = await f.tool({ action: 'model', requestKey: randomUUID(), selection, reason: 'Use the admitted model' })
   assert.ok('status' in switched && switched.status === 'deferred_to_next_launch')
   await f.send('Cancelled follow-up')
@@ -288,8 +299,8 @@ export async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWor
   assert.equal(f.calls.filter(call => call.name === 't3_thread_launch').length, 1)
 }
 
-export async function checkTicketSpecialistRefusals(parent: Parent, seed: TicketWorkSeed, environmentId: string) {
-  const f = await coordinationFixture(parent, seed, environmentId, 'backend')
+export async function checkTicketSpecialistRefusals(parent: Parent, seed: TicketWorkSeed) {
+  const f = await coordinationFixture(parent, seed, 'backend')
   await assert.rejects(f.assign('design'), /no design assignment/)
   assert.ok(!(await f.query()).some(item => item.verdict === 'design'))
   const architect = await f.assign('architect')
@@ -303,6 +314,21 @@ export async function checkTicketSpecialistRefusals(parent: Parent, seed: Ticket
   await f.check()
   assert.deepEqual([...f.messages.values()].map(row => String(row.message).split('\n\n')[1]),
     ['Approved architect contribution', 'Exact acceptance cases'])
+  const selection = fixtureStart(seed, f.task.id, f.environmentId).modelSelection
+  await assert.rejects(f.tool({ action: 'model', requestKey: randomUUID(), selection,
+    reason: 'Do not switch during work' }), /Wait for the current T3 turn/)
+  await f.send('First queued instruction')
+  await f.send('Second queued instruction')
+  await f.check()
+  assert.equal(f.messages.size, 2)
+  f.finish()
+  await f.check()
+  await f.check()
+  assert.equal(f.messages.size, 3)
+  f.finish()
+  await f.check()
+  assert.deepEqual([...f.messages.values()].slice(2).map(row => row.message),
+    ['First queued instruction', 'Second queued instruction'])
   const researcher = await f.assign('researcher')
   await researcher.finish('restricted findings')
   await f.prisma.agentDelegation.update({ where: { id: researcher.item.delegationId! }, data: {
@@ -320,7 +346,7 @@ export async function checkTicketSpecialistRefusals(parent: Parent, seed: Ticket
   await assert.rejects(f.check(), /Stale/)
   assert.equal(f.calls.length, messageCount)
 
-  const other = await coordinationFixture(parent, seed, environmentId, 'backend')
+  const other = await coordinationFixture(parent, seed, 'backend')
   const old = await other.assign('architect')
   await old.finish('Do not deliver this after revocation.')
   await other.release(old.item.id)
