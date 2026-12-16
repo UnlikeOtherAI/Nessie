@@ -70,7 +70,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   } }
   const messages = new Map<string, Record<string, unknown>>()
   const sentAnswers = new Set<string>()
-  const threadId = randomUUID()
+  let threadId = randomUUID()
   const branch = 'nessie/' + task.id + '/' + work.id
   const connect = async () => ({ credentialDigest: 'first', client: new DevT3Client(async (name, args) => {
     calls.push({ name, args })
@@ -86,6 +86,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         structuredContent: { code: 'invalid_request', message: 'Unknown approved branch' } }
       assert.equal(args.message, undefined)
       assert.equal((args.workspaceStrategy as { branch: string }).branch, branch)
+      threadId = randomUUID()
       return response({ threadId, projectId: 'demo', modelSelection: args.modelSelection, runId: null, status: null })
     }
     if (name === 't3_thread_read') return response({
@@ -164,7 +165,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     { ring, humanAuthority, classifier, realtimeTransport: ctx.realtimeTransport })
   const tool = (args: Record<string, unknown>) => runDevThread('dev_thread_coordinate', { ...args, sessionId }, ctx, connect, routes)
   const assign = async (role: string, model = role === 'design' ? 'claude-fable-5' : 'fixture-model') => {
-    const specialist = await prisma.agent.create({ data: { name: role + ' ' + work.id.slice(0, 8),
+    const specialist = await prisma.agent.create({ data: { name: role + ' ' + randomUUID().slice(0, 8),
       organizationId, teamId, projectId, ownerUserId: seed.editorId, visibility: 'team', model,
       provider: role === 'design' ? 'claude' : null } })
     const edge = await prisma.agentSpecialist.create({ data: { organizationId, coordinatorAgentId: agentId,
