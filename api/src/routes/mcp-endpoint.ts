@@ -8,6 +8,7 @@ import { verifyAgentAccessCredential } from '../services/mcp-agent/agent-credent
 import { replaceAgentTeamAvatar } from '../services/mcp-agent/team-avatar.js'
 import { standingTeams, standingPathTeam, admitStandingTeam, TeamDirectoryError } from '../services/mcp-agent/standing-teams.js'
 import { createMailRuntime } from '../mcp/mail-runtime.js'
+import { teamUrlFor } from '../mcp/team-url.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
@@ -221,6 +222,7 @@ export const registerMcpEndpointRoutes = (
           return admitted.ok ? { actorContext: admitted.actorContext, inheritanceEnabled } : null
         }, disconnected.signal),
         adminOrigin: resolveAdminOrigin(deps.config),
+        teamUrl: teamUrlFor(deps, teamActor),
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
         uoaAssuranceResolver: deps.uoaAssuranceResolver,
         uoaIdentityDirectory: deps.uoaIdentityDirectory,

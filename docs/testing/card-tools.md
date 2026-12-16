@@ -1,7 +1,9 @@
 # Board card tool coverage
 
 Run `pnpm exec turbo run test:mcp-ticket-operations --filter=@nessie/api` with an
-exclusive migrated `DATABASE_URL` for paired-MCP discovery, selected-team human
+exclusive migrated `DATABASE_URL` for paired-MCP discovery, board creation and
+copying, concurrent retries, epic and child ticket creation, checklist and Eval
+readback, selected-team human
 and agent assignment, unassignment, denied scope/access, directory failure and
 managed-source refusal. The local headless admin
 `test:e2e:site-agent-cards` journey drives the production page MCP dispatcher

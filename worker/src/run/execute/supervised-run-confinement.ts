@@ -48,7 +48,7 @@ export const SUPERVISED_MEMBER_WITHHELD_TOOL_IDS: ReadonlySet<string> = new Set(
   // A tool that declares it only reads a calendar stays: a supervised
   // member's agents can read their own calendar and the team's week.
   .filter((tool) => (SUPERVISED_MEMBER_WITHHELD_CATEGORIES.has(tool.category) && tool.calendarRead !== true)
-    || tool.identityDelegatedOnly === true)
+    || tool.identityDelegatedOnly === true || tool.personalConnectorDiscovery === true)
   .map((tool) => tool.id))
 
 const REFUSAL = 'The person you are working for is supervised in this team, so this conversation cannot '

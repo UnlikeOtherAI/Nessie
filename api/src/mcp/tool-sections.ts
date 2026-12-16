@@ -43,6 +43,7 @@ import { agentTriggerTools } from './tools/agent-triggers.js'
 import { agentTools } from './tools/agents.js'
 import { deleteTicketTool } from './tools/task-delete.js'
 import { boardTools } from './tools/boards.js'
+import { boardCreateTool } from './tools/board-create.js'
 import { calendarTools } from './tools/calendar.js'
 import { channelSearchTools } from './tools/channel-search.js'
 import { channelsInboxTools } from './tools/channels-inbox.js'
@@ -153,6 +154,7 @@ export const nessieMcpToolSections = (
     tools: [
       ...projectTools(),
       ...boardTools(features.includeBoardTasks),
+      boardCreateTool,
       ...taskSearchTools(),
       deleteTicketTool,
       ...taskAssignmentTools(),

@@ -3,8 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RouteDeps } from '../routes/types.js'
 import { listGrantedMailboxes, type GrantedMailbox } from '../services/mcp-agent/mailbox-grants.js'
 import { createRateLimiter } from '../services/rate-limit.js'
-import { resolveTeamAppUrl } from '../services/team-app-address.js'
-import { resolveAdminOrigin } from '../lib/public-admin-origin.js'
+import { teamUrlFor } from './team-url.js'
 import { MailReadBusy } from './mail-results.js'
 import { withinMailDeadline } from './mail-deadline.js'
 import {
@@ -54,13 +53,7 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
       threadTokenSecret: deps.authSecret,
       externalMailRead: { signal, allowFolders: true },
     })
-    const resolveUrl = async (path: string): Promise<string | undefined> => {
-      const externalTeam = context.actionContext.uoaIdentity?.teamId
-      const base = externalTeam && deps.teamHostBaseDomain
-        ? await resolveTeamAppUrl(deps, externalTeam).catch(() => null)
-        : resolveAdminOrigin(deps.config)
-      return base ? base.replace(/\/$/, '') + path : undefined
-    }
+    const resolveUrl = teamUrlFor(deps, context)
     const actions = createMailRuntimeActions(deps, context, actor, readDeps, resolveUrl)
     const deadline = AbortSignal.any([disconnected, AbortSignal.timeout(36_000)])
     // Leave time to recheck admission and release successful groups after a slow search.

@@ -50,6 +50,7 @@ export type McpToolContext = {
   }>
   personDisplays?: LivePersonDisplayResolver
   adminOrigin?: string | null
+  teamUrl?: (path: string) => Promise<string | undefined>
   actorContext: AuthorizedActionContext
   /** Account preference resolved by credential verification for this request. */
   mcpAccessInheritanceEnabled?: boolean
@@ -218,6 +219,8 @@ export type McpToolDefinition = {
   title: string
   /** Raw Zod shape, which is what the MCP SDK turns into a JSON schema. */
   inputSchema: Record<string, ZodTypeAny>
+  /** Reject unknown fields before SDK parsing can strip them on either call path. */
+  strictInput?: boolean
   /** Shape of a successful structured result, also returned by section discovery. */
   outputSchema?: Record<string, ZodTypeAny>
   name: string

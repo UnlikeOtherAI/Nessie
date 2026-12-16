@@ -387,7 +387,7 @@
       "archiveUpload": "Palūdziet pievienotajam asistentam augšupielādēt ZIP failu sadaļā Dokumenti. Tas var saglabāt arhīvu, izpakot to mapē vai importēt <code>.wf.zip</code> kā rediģējamu saskarnes skici.",
       "rows": {
         "boardsRead": "Projektus, dēļus un uzdevumus, ar to komentāriem, failiem, etiķetēm, veidiem un kontrolsaraksti",
-        "boardsWrite": "Izveidot, rediģēt un pārvietot biļetes. Paliegti dzēst Nessie biļetes un noņemt kontrolsaraksta vienumus vai visus kontrolsarakstus.",
+        "boardsWrite": "Izveidot dēļus projektos, kurus varat rediģēt. Izveidot, rediģēt un pārvietot biļetes. Paliegti dzēst Nessie biļetes un noņemt kontrolsaraksta vienumus vai visus kontrolsarakstus.",
         "documentsRead": "Lasīt pieejamās zināšanu telpas, dokumentus, izklājlapas un tabulas.",
         "documentsWrite": "Izveidot komandas dokumentu telpas un rediģēt dokumentus un izklājlapas. Mainīt tabulas un dzēst rindas, kolonnas vai tabulas. Pārvaldīt koplietošanas politiku un atsaukt publiskās saites, kur tas ir atļauts.",
         "clientsRead": "Lasīt sarunas, kontaktus, ziņu izlaidumus, piegādes pārskatus un kanālu iestatījumus, kuriem jums ir piekļuve.",

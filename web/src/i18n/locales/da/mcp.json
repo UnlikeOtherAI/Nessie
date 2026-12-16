@@ -387,7 +387,7 @@
       "archiveUpload": "Bed din tilsluttede assistent om at uploade en ZIP-fil til Dokumenter. Den kan gemme arkivet, pakke det ud i en mappe eller importere en <code>.wf.zip</code> som en redigerbar skitse af brugerfladen.",
       "rows": {
         "boardsRead": "Projekter, tavler og tickets, med deres kommentarer, filer, etiketter, typer og tjeklister",
-        "boardsWrite": "Opret, rediger og flyt sager. Slet Nessie-sager permanent, og fjern elementer fra tjeklister eller hele checklister.",
+        "boardsWrite": "Opret tavler i projekter, du kan redigere. Opret, rediger og flyt sager. Slet Nessie-sager permanent, og fjern elementer fra tjeklister eller hele checklister.",
         "documentsRead": "Læs tilgængelige vidensrum, dokumenter, regneark og tabeller.",
         "documentsWrite": "Opret team-dokumentrum og rediger dokumenter og regneark. Rediger tabeller og slet rækker, kolonner eller tabeller. Administrer delingspolitikker og ophæv offentlige links, hvor det er tilladt.",
         "clientsRead": "Læs samtaler, kontakter, nyhedsbreve, leveringsrapporter og kanalindstillinger, du har adgang til.",

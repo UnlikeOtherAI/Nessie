@@ -7,7 +7,7 @@ import { changeAgentSessionPause } from '../src/dev-agent-session.js'
 import { reserveDevThread } from '../src/dev-thread-admission.js'
 import { devRunningCount } from '../src/dev-machine-state.js'
 import { devSessionInputPaused } from '../src/dev-session-slots.js'
-import { readDevAgentCapacity } from '../src/dev-agent-capacity.js'
+import { readDevAgentCapacity, type DevAllowanceObservation } from '../src/dev-agent-capacity.js'
 import { encryptExecutorCommandJson } from '../src/executor-command-codec.js'
 import { setT3SessionList, readT3SessionLists } from '../src/t3-local-sessions.js'
 import { devMachineSettings, readDevMachines } from '../src/dev-machines.js'
@@ -273,6 +273,32 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     assert.equal(rows[0]?.allowances[0]?.remainingPercent, 81)
     assert.equal(JSON.stringify(rows).includes(account), false)
     assert.equal(JSON.stringify(rows).includes('private-process'), false)
+    const observe = async () => {
+      const readings: DevAllowanceObservation[] = []
+      await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, now, [world.executorId], null,
+        (_, reading) => readings.push(reading))
+      return readings
+    }
+    assert.equal((await observe())[0]?.shared, 'unknown')
+    const accountKey = 'account-fingerprint'
+    const identified = { ...snapshot, subscriptions: [{ ...snapshot.subscriptions[0], accountKey,
+      windows: [...snapshot.subscriptions[0]!.windows, { id: 'b', kind: 'session', remainingPercent: 10, resetsAt: null }] }] }
+    await db.executor.update({ where: { id: world.executorId }, data: {
+      monitorCiphertext: encryptExecutorCommandJson(secret, identified),
+    } })
+    const observations = await observe()
+    assert.equal(observations[0]?.remainingPercent, 10)
+    assert.equal(observations[0]?.checkedAt, capturedAt)
+    assert.notEqual(observations[0]?.shared, 'unknown')
+    assert.deepEqual(observations, await observe())
+    assert.ok(!JSON.stringify(observations).includes(accountKey) && !JSON.stringify(observations).includes(account))
+    await db.executor.update({ where: { id: world.executorId }, data: {
+      monitorCiphertext: encryptExecutorCommandJson(secret, { ...identified, subscriptionsIncomplete: true,
+        subscriptions: [...identified.subscriptions, { ...snapshot.subscriptions[0], windows: [], status: 'unavailable' }] }),
+    } })
+    const incomplete = await observe()
+    assert.equal(incomplete[0]?.subscriptionsIncomplete, true)
+    assert.equal(incomplete[1]?.remainingPercent, null)
     const [stale] = await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, new Date(+now + 30_001))
     assert.equal(stale?.load, null)
     assert.deepEqual(stale?.allowances, [])

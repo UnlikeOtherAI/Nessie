@@ -208,8 +208,9 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     personalAssistantOnly: true,
     identityDelegatedOnly: true,
     description:
-      'Change an existing agent: its name, role, instructions, model level or own model, effort, '
-      + 'subscription, voice, exact consented local model binding, run limits, or tool policy. Read it with agent_read first and send only '
+      'Change an existing agent’s name, role, model level or own model, effort, '
+      + 'subscription, voice, exact consented local model binding, run limits, or tool policy. '
+      + 'Only a person can change standing instructions and manner on About. Read it with agent_read first and send only '
       + 'the fields that change — everything you omit is left exactly as it is, '
       + 'and toolPolicy is merged rather than replaced. Who may edit follows the '
       + 'agent: a private agent belongs only to its owner; a person-owned shared '
@@ -226,10 +227,6 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         agentId: { type: 'string', description: 'The agent to change.' },
         name: { type: 'string', description: 'New display name.' },
         role: { type: 'string', description: 'New short role label.' },
-        systemPrompt: {
-          type: 'string',
-          description: 'Replacement standing instructions, in full.',
-        },
         modelTier: modelTierParameter,
         thinking: thinkingParameter,
         model: {

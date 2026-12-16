@@ -22,6 +22,8 @@ Upstream's `apps/server/src/mcp/toolkits/project/handlers.ts` supplies the proje
 | --- | --- | --- |
 | `t3_environment_read` | Empty object | `environmentId`, `label`, `serverVersion` |
 | `t3_project_list` | Numeric `cursor` and `limit` | `projects[].{id,title}`, nullable numeric `nextCursor`. Up to 200 projects per environment. |
+| `t3_project_read` | A requested `projectId` in the granted environment | Matching ID and optional user decision in `defaultModelSelection` |
+| `orchestrator_capabilities` | Empty object, no search or refresh | Provider catalogues with bounded projections, effort options, favourites, omitted counts and provider constraints mapped to closed codes |
 | `t3_thread_launch` | `projectId`, `clientRequestId`, `title`, `message` | `threadId`, matching `projectId`, nullable `runId` and `status`, `modelSelection.{instanceId,model}` and optional `link` |
 | `t3_thread_send` | Linked `threadId`, `message`, `clientRequestId` | Matching thread, run and message IDs, run status and delivery disposition |
 | `t3_thread_read` | Linked `threadId`, `view=activity`, one exclusive position, `limit` up to 100, `maxCharsPerItem=20000`, `runLimit=1` | Thread identity, project, title, state, archive/settlement flags, model, change time, pending count and optional link. Items include source thread, visibility, ID, position, type, status, time, text and truncation. `nextPosition` and `earlierPosition` drive paging. |

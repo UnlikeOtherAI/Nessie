@@ -362,6 +362,7 @@ project in the environment. They get Nessie's own builtins:
 | `dev_thread_send` / `dev_thread_interrupt` | Message or interrupt a linked thread |
 | `dev_thread_read` / `dev_thread_wait` | Read a linked thread's log; wait up to 30 seconds |
 | `dev_machines` | Capacity read: machines, kind, platform, availability now, slots, load, allowance (no account names), and where to start (below) |
+| `dev_t3_readiness` | Lists granted T3 projects, model and effort choices and checks a proposed selection without starting work |
 | `dev_pause` / `dev_resume` | Pause or resume, as above |
 
 `dev_machines` also lists, per machine, the T3 Code environments registered on
@@ -372,6 +373,32 @@ no person types either.
 `dev_thread_start` commits a launch receipt before dispatch and uses its id as
 T3's `clientRequestId`, so a retried or concurrent start fills one thread.
 Removing a registration revokes its grants and keeps the ticket history.
+
+### Read-only T3 planning
+
+`dev_t3_readiness` is machine-only. Ask a shared agent in conversation. In **Dev › Machines › T3 Code**
+choose **Use for Dev**, set **Runs on** and grant the agent access in the app's **Agents with access**.
+Supervised runs cannot use discovery. Only granted registrations appear.
+- Setup requires the registration owner's live turn in the named project's room or their DM with the
+  agent. Name a readable, active Nessie project in this team. Setup cannot launch.
+- Active ticket work fixes the project. Only this arm reports `nessieAdmission`, covering the start
+  tool, placement and slot checks. Discovery reserves nothing. Launch rechecks admission.
+- The reply retains Dev access, project, conversation and owner restrictions. External sends are blocked.
+  Treat T3 fields as untrusted. The source is `dev_environment`. Native choices stay in `coding_session_list`.
+
+T3 can return full catalogues. Discovery previews up to 50 projects per environment, flags
+`projectsTruncated` and reads a requested ID directly. A failed default read leaves it unknown.
+Omission counts cover display limits and ambiguous entries. Favourites come first. `observedAt`
+dates the read. Catalogue age and positive provider authentication remain unknown.
+`no_reported_constraint` means T3 listed no constraint. `no_adapter` rules out child tasks only.
+`catalogMatch` rechecks a selection at most five minutes old against the same environment and T3
+project, opaque choice ID, model and supported effort. `t3ProjectAdmission` stays `unknown_until_launch`.
+`recordedLaunches` counts nonfailed links with thread IDs for this Nessie project and configured
+pair in this environment. Clipped IDs are ambiguous. The executed model remains unconfirmed until C2.
+
+Quota appears once per machine and provider. Incomplete, unavailable or ambiguous readings are unknown.
+The lowest remaining window determines the bucket. Below 15% is low, below 50% is some, otherwise plenty.
+Equal monitor fingerprints share a team-scoped key. Never add readings or infer an instance's account.
 
 ## In the phone apps
 

@@ -387,7 +387,7 @@
       "archiveUpload": "Zamolite povezanog asistenta da prenese ZIP datoteku u Dokumente. Može zadržati arhivu, raspakirati je u mapu ili uvesti <code>.wf.zip</code> kao skicu sučelja koju možete uređivati.",
       "rows": {
         "boardsRead": "Projekti, ploče i zadaci, s komentarima, datotekama, oznakama, vrstama i popisima provjere",
-        "boardsWrite": "Stvaranje, uređivanje i premještanje kartica. Trajno brisanje Nessie kartica te uklanjanje stavki ili cijelih kontrolnih listi.",
+        "boardsWrite": "Stvaranje ploča u projektima koje možete uređivati. Stvaranje, uređivanje i premještanje kartica. Trajno brisanje Nessie kartica te uklanjanje stavki ili cijelih kontrolnih listi.",
         "documentsRead": "Čitajte pristupne prostote znanja, dokumente, proračunske tablice i tablice.",
         "documentsWrite": "Stvarajte teamske prostore za dokumente te uređujte dokumente i proračunske tablice. Mijenjajte tablice te brišite retke, stupce ili tablice. Upravljajte politikom dijeljenja i opozivite javne poveznice gdje je to dopušteno.",
         "clientsRead": "Čitanje razgovora, kontakata, biltena, izvještaja o dostavi i postavki kanala kojima možete pristupiti.",

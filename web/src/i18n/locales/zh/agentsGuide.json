@@ -170,6 +170,7 @@
       "指令下方的<strong>更多选项</strong>包含<strong>语气与风格</strong>：智能体与人交谈的方式（可选择如<strong>简洁直接</strong>之类的风格，然后再编辑措辞），以及它通话时所用的声音。它的工作风格保存在 <code>personality.md</code> 中。",
       "<strong>高级</strong> → <strong>文档</strong>是智能体自己的文档空间。将参考资料放在这里，它工作时就会读取。文档的共享范围可以比智能体本身更窄。",
       "如果 <strong>About</strong> 显示 <strong>Restore required instructions</strong>，说明有人归档了 agent 需要的 file。管理该 agent 的人可以选择 <strong>Restore required file</strong>，以其保存的 history 恢复它。",
+      "如果“<strong>关于</strong>”选项卡中有更新的草稿，请选择“<strong>打开草稿</strong>”查看内容。选择“<strong>使用草稿 v…</strong>”或“<strong>保留当前版本</strong>”，然后确认。两个版本都会保存在文件历史记录中。",
       "不要将 secrets 放入 instructions 和 documents。任何能读取 agent 的 documents 的人都能读取它们。"
     ]
   },

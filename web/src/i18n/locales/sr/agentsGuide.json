@@ -170,6 +170,7 @@
       "<strong>Više opcija</strong> ispod uputstava sadrži <strong>Glas i ton</strong>: kako agent razgovara s ljudima (izaberite stil, na primer <strong>Kratko i direktno</strong>, pa izmenite formulaciju) i glas kojim govori u pozivu. Njegov način rada čuva se u <code>personality.md</code>.",
       "<strong>Napredno</strong> → <strong>Dokumenti</strong> su prostor agentovih sopstvenih dokumenata. Stavite tu referentni materijal, i on ga čita dok radi. Dokument se može deliti uže nego sam agent.",
       "Ako <strong>O agentu</strong> prikazuje <strong>Potrebno je vratiti uputstva</strong>, neko je arhivirao datoteku koja je agentu potrebna. Osoba koja upravlja agentom može odabrati <strong>Vrati potrebnu datoteku</strong> da bi je vratila sa spremljenom poviješću.",
+      "Ako se na kartici <strong>O agentu</strong> pojavi noviji nacrt, izaberite <strong>Otvori nacrt</strong> da ga pregledate. Izaberite <strong>Upotrebi nacrt v…</strong> ili <strong>Zadrži trenutnu verziju</strong> i potvrdite izbor. Obe verzije ostaju u istoriji.",
       "Ne stavljajte tajne u uputstva i dokumente. Svako ko može čitati dokumente agenta može ih pročitati."
     ]
   },

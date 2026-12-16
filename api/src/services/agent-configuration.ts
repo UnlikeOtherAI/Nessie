@@ -152,7 +152,7 @@ export const updateAgentForPerson = async (
   // authority above (and again in the core service) protects this human
   // action before FileService stages its new canonical Markdown bytes.
   if (body.systemPrompt !== undefined || body.speakingStyle !== undefined || body.instructionsVersion) {
-    await coreKnowledge.buildViewer(actorContext)
+    const viewer = await coreKnowledge.buildViewer(actorContext)
     const marker = await prisma.agentCoreDocumentMigration.findUnique({
       where: { agentId }, select: { id: true },
     })
@@ -174,6 +174,7 @@ export const updateAgentForPerson = async (
       coreKnowledge.provider,
       deps.fileService,
       {
+        viewer: viewer.disclosureViewer ? { ...viewer, disclosureViewer: viewer.disclosureViewer } : undefined,
         actor: {
           organizationId: actorContext.tenant.organizationId,
           sourceActor: actorContext, assuranceResolver: deps.humanAuthority?.assuranceResolver,

@@ -460,6 +460,14 @@ change for an agent the person may edit, and gives agents sub-agents.
   hires a ready-made agent, sets an existing agent's role or removes it.
   So a created agent is owned by the person, an edit needs that person's edit
   authority over the agent, and connecting two agents needs it over both.
+- A source edit saves a draft. `nessie_agent_get` reports
+  `coreState: draft_pending`, `pendingDrafts` with only readable version
+  details, and `aboutPath`. The machine-facing capability is deliberately
+  read-only. On `AGENT_CORE_DRAFT_PENDING`, send the person to About to
+  review and confirm which version the agent should use. Paired credentials
+  cannot reconcile through a tool or the HTTP route. The existing document
+  publication approval accepts one version and cannot approve a decision to
+  keep the published bytes as a separate new version.
 - **The call carries its own proof of the person's place in the team.** Request
   admission gives a session request a human-authority receipt that the agent
   services consume before a change. An MCP call has none, so each agent tool
@@ -749,6 +757,19 @@ updated.
 ## The tools
 
 For boards and tickets, use `nessie_project_list` to find the `projectId`.
+
+In the `projects` section, run `nessie_board_create` through `nessie_tool_run_write`
+with `projectId`, `name` and a new UUID as `idempotencyKey`. The paired person
+needs `boards_write` and permission to change that project in the selected team.
+Optional `copyFromBoardId` copies columns and ticket types from an active board
+in the same project. The answer contains `board.id`, `board.name`, `board.columns`,
+`types` (use `role: "epic"` for an epic) and, when the team address resolves,
+`boardUrl`. After a lost reply, repeat the same call on the same connection
+in the same team. OAuth refresh keeps the credential ID. Keys are independent
+across organisations, teams, people and credentials. Within that scope, changing
+the project, name or copy source returns a conflict. An archived board returns
+`archived: true` without a link. A deleted board leaves the key spent.
+See [board creation](board-lifecycle.md#paired-board-creation).
 
 `nessie_task_search` (`boards_read`) calls the Search page's
 `searchTasksForUser`, which runs `ticket_search`'s `searchProjectTasks`. Its

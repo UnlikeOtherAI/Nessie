@@ -46,6 +46,7 @@ export type AgentCoreDocumentUpdateDraft = {
  * them together.
  */
 export type AgentCoreDocumentUpdateInput = {
+  viewer?: import('./agent-core-drafts.js').CoreDraftViewer
   origin?: KnowledgeDocumentOrigin
   trust?: KnowledgeDocumentTrust
   agentId: string

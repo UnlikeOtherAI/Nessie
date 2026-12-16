@@ -387,7 +387,7 @@
       "archiveUpload": "Pyydä yhdistettyä avustajaa lataamaan ZIP-tiedosto Asiakirjoihin. Se voi säilyttää arkiston, purkaa sen kansioon tai tuoda <code>.wf.zip</code>-tiedoston muokattavaksi käyttöliittymäluonnokseksi.",
       "rows": {
         "boardsRead": "Projektit, taulut ja tiketit kommentteineen, tiedostoineen, tunnisteineen, tyyppeineen ja tarkistuslistoineen",
-        "boardsWrite": "Luo, muokkaa ja siirrä lippuja. Poista Nessie-liput pysyvästi ja poista checklist-kohdat tai kokonaiset checklistit.",
+        "boardsWrite": "Luo tauluja projekteihin, joita voit muokata. Luo, muokkaa ja siirrä lippuja. Poista Nessie-liput pysyvästi ja poista checklist-kohdat tai kokonaiset checklistit.",
         "documentsRead": "Lue käytettävissä olevat tietämysavaruudet, asiakirjat, taulukkolaskennat ja taulukot.",
         "documentsWrite": "Luo tiimin asiakirja-avaruuksia ja muokkaa asiakirjoja sekä taulukkolaskentoja. Muokkaa taulukoita ja poista rivejä, sarakkeita tai taulukoita. Hallitse jakamiskäytäntöä ja peru julkiset linkit siinä sallituissa rajoissa.",
         "clientsRead": "Lue keskustelut, yhteystiedot, uutiskirjeet, toimitusraportit ja kanava-asetukset, joihin sinulla on pääsy.",

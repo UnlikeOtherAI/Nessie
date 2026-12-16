@@ -1,3 +1,4 @@
+import { ApiClientError } from '@nessie/client-core'
 import { useQueryClient } from '@tanstack/react-query'
 import type { AgentContextStrategy, AgentModelFundingSchema, AgentThinking } from '@nessie/schemas'
 import { useEffect, useRef, useState } from 'react'
@@ -174,6 +175,7 @@ export const useAgentAutosave = ({
   // Whether this sitting's instruction saves left a version open on the server.
   const instructionsOpen = useRef(false)
   const [message, setMessage] = useState<string | null>(null)
+  const [instructionConflict, setInstructionConflict] = useState(false)
   const [conflict, setConflict] = useState(false)
   const [proposed, setProposed] = useState<readonly AgentField[]>([])
 
@@ -257,7 +259,14 @@ export const useAgentAutosave = ({
     const drawnBack = fields.filter((field) => !KEPT_ON_REFUSAL.includes(field)).flatMap(storedKeys)
     if (drawnBack.length > 0) dispatch({ fields: pick(stored.current, drawnBack), type: 'restore_fields' })
     setConflict(false)
-    setMessage(formErrorMessage(error, i18n.t('errors.saveFailed', { ns: 'agentPage' })))
+    const coreConflict = error instanceof ApiClientError && error.status === 409
+      && (error.code === 'AGENT_CORE_DRAFT_PENDING' || error.code === 'AGENT_CORE_STALE')
+    setInstructionConflict(coreConflict)
+    if (coreConflict && agent) void queryClient.invalidateQueries({ queryKey: agentKeys.documents(agent.id) })
+    setMessage(coreConflict
+      ? i18n.t(error.code === 'AGENT_CORE_DRAFT_PENDING' ? 'instructions.pendingSave' : 'instructions.changed',
+        { ns: 'agentPage' })
+      : formErrorMessage(error, i18n.t('errors.saveFailed', { ns: 'agentPage' })))
     if (reload.current) void queryClient.invalidateQueries({ queryKey: agentKeys.all })
   })
   const { flush, save, saveAfterRest } = autosave
@@ -427,7 +436,7 @@ export const useAgentAutosave = ({
     /** What the screen's one status line says. */
     status: {
       error: conflict ? i18n.t('autosave.conflict', { ns: 'common' }) : message,
-      onRetry: conflict ? undefined : () => commit(valuesOf(failedFields.current)),
+      onRetry: conflict || instructionConflict ? undefined : () => commit(valuesOf(failedFields.current)),
       state: autosave.state,
     },
   }

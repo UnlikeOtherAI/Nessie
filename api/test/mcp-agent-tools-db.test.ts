@@ -34,6 +34,7 @@ test('agent tools check their scope before reading or changing anything', async 
   const tools = nessieMcpTools()
   const args = { agentId: randomUUID(), name: 'Nobody', purpose: 'Nothing.', subAgentId: randomUUID(),
     template: 'researcher', visibility: 'private' }
+  assert.equal(tools.some(tool => tool.name === 'nessie_agent_core_reconcile'), false)
   for (const name of [...READS, ...WRITES]) {
     const tool = tools.find((entry) => entry.name === name)
     assert.ok(tool, `${name} is registered`)
@@ -88,7 +89,7 @@ dbTest('a program creates and changes agents and their sub-agents as the person 
       return async (name: string, args: Record<string, unknown>) => {
         const result = await client.callTool({ arguments: args, name })
         const text = (result.content as Array<{ text: string }>)[0]!.text
-        return { isError: result.isError === true, payload: JSON.parse(text) as Record<string, any> }
+        return { isError: result.isError === true, payload: JSON.parse(text) as Record<string, unknown> }
       }
     }
     const owner = await connect(seed.actor(seed.owner.id, 'member', seed.teamA.id), ['agents_read', 'agents_write'])
@@ -106,7 +107,8 @@ dbTest('a program creates and changes agents and their sub-agents as the person 
       role: 'checks contracts', visibility: 'private',
     })
     assert.equal(created.isError, false, JSON.stringify(created.payload))
-    assert.deepEqual({ level: created.payload.level, visibility: created.payload.visibility, yours: created.payload.yours },
+    const { level, visibility, yours } = created.payload
+    assert.deepEqual({ level, visibility, yours },
       { level: 'medium', visibility: 'private', yours: true })
     const checkerId = created.payload.id as string
     const row = await prisma.agent.findUniqueOrThrow({ where: { id: checkerId } })
@@ -131,10 +133,13 @@ dbTest('a program creates and changes agents and their sub-agents as the person 
     assert.equal(hired.isError, false, JSON.stringify(hired.payload))
     assert.equal(hired.payload.created, true)
     const researcherId = hired.payload.subAgentId as string
-    assert.deepEqual(hired.payload.team.handsWorkTo.map((edge: any) => [edge.agentId, edge.subAgentId, edge.enabled]),
+    const team = hired.payload.team as {
+      handsWorkTo: Array<{ agentId: string; subAgentId: string; enabled: boolean }>
+      readyMade: Array<{ addedAgentId: string | null; agents: number; name: string; template: string }>
+    }
+    assert.deepEqual(team.handsWorkTo.map(edge => [edge.agentId, edge.subAgentId, edge.enabled]),
       [[steward, researcherId, true]])
-    assert.deepEqual(hired.payload.team.readyMade.map((entry: { addedAgentId: string | null; agents: number;
-      name: string; template: string }) => [entry.template, entry.name, entry.agents, entry.addedAgentId]),
+    assert.deepEqual(team.readyMade.map(entry => [entry.template, entry.name, entry.agents, entry.addedAgentId]),
     [['researcher', 'Researcher', 1, researcherId]])
     assert.equal((await owner('nessie_agent_sub_agent_write', { action: 'hire', agentId: steward, template: 'researcher' }))
       .payload.created, false)
@@ -151,7 +156,7 @@ dbTest('a program creates and changes agents and their sub-agents as the person 
       subAgentId: checkerId,
     }])
     const removed = await owner('nessie_agent_sub_agent_write', { action: 'remove', agentId: privateAgent, subAgentId: checkerId })
-    assert.deepEqual(removed.payload.team.handsWorkTo, [])
+    assert.deepEqual((removed.payload.team as typeof team).handsWorkTo, [])
     assert.ok(await prisma.agent.findUnique({ where: { id: checkerId } }), 'removing a relationship deletes no agent')
 
     // A refusal is a result a program can read, never a fault, and nothing is changed.

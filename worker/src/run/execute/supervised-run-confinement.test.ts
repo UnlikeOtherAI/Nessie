@@ -19,7 +19,7 @@ import {
 test('the withheld set is exactly the categories and the agent-design tools, by declaration', () => {
   for (const tool of BUILTIN_TOOL_DEFINITIONS) {
     const expected = (SUPERVISED_MEMBER_WITHHELD_CATEGORIES.has(tool.category) && tool.calendarRead !== true)
-      || tool.identityDelegatedOnly === true
+      || tool.identityDelegatedOnly === true || tool.personalConnectorDiscovery === true
     assert.equal(SUPERVISED_MEMBER_WITHHELD_TOOL_IDS.has(tool.id), expected, tool.id)
   }
 })

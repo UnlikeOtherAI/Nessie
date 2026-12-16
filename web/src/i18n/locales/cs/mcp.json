@@ -387,7 +387,7 @@
       "archiveUpload": "Požádejte připojeného asistenta, aby nahrál ZIP do Dokumentů. Může uložit archiv, rozbalit ho do složky nebo importovat <code>.wf.zip</code> jako upravitelný návrh rozhraní.",
       "rows": {
         "boardsRead": "Projekty, nástěnky a úkoly s jejich komentáři, soubory, štítky, typy a kontrolními seznamy",
-        "boardsWrite": "Vytvářet, upravovat a přesouvat tikety. Trvale mazat tikety v Nessie a odebírat položky ze seznamů úkolů nebo celé seznamy.",
+        "boardsWrite": "Vytvářet nástěnky v projektech, které můžete upravovat. Vytvářet, upravovat a přesouvat tikety. Trvale mazat tikety v Nessie a odebírat položky ze seznamů úkolů nebo celé seznamy.",
         "documentsRead": "Číst přístupné znalostní prostory, dokumenty, tabulky a datové tabulky.",
         "documentsWrite": "Vytvářet týmové dokumentové prostory a upravovat dokumenty a tabulky. Změňovat tabulky a mazat řádky, sloupce nebo tabulky. Spravovat sdílicí zásady a odebírat veřejné odkazy tam, kde je to povoleno.",
         "clientsRead": "Číst konverzace, kontakty, zpravodaje, doručovací sestavy a nastavení kanálů, ke kterým máte přístup.",

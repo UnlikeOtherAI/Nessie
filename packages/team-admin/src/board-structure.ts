@@ -185,7 +185,7 @@ export const resolveDefaultBoard = (boards: BoardRecord[]): BoardRecord | null =
   boards.find((board) => board.isDefault) ?? boards[0] ?? null
 
 export const findBoard = async (
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   projectId: string,
   boardId: string,
 ): Promise<BoardRecord | null> => {
@@ -265,7 +265,7 @@ export const createBoardInTransaction = async (
 }
 
 export const createBoard = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   project: { id: string; organizationId: string },
   input: {
     name: string
@@ -274,10 +274,11 @@ export const createBoard = async (
     createdByUserId?: string
   },
 ): Promise<BoardRecord | BoardMutationError> => {
+  if ('$transaction' in prisma) return prisma.$transaction(tx => createBoard(tx, project, input))
   let columns: NewBoardColumn[] | undefined
   if (input.copyColumnsFromBoardId) {
     const source = await prisma.board.findFirst({
-      where: { id: input.copyColumnsFromBoardId, projectId: project.id },
+      where: { id: input.copyColumnsFromBoardId, projectId: project.id, archivedAt: null },
       include: boardInclude,
     })
     if (!source) return { error: 'BOARD_NOT_FOUND' }
@@ -291,15 +292,13 @@ export const createBoard = async (
       stateBindings: column.stateBindings as Prisma.InputJsonValue,
     }))
   }
-  // The board and its ticket types commit together: a board made from another
-  // starts with that board's vocabulary, any other with the built-in three.
-  const board = await prisma.$transaction((tx) => createBoardInTransaction(tx, project, {
+  const board = await createBoardInTransaction(prisma, project, {
     name: input.name,
     iconEmoji: input.iconEmoji,
     createdByUserId: input.createdByUserId,
     ...(columns ? { columns } : {}),
     ...(input.copyColumnsFromBoardId ? { copyTypesFromBoardId: input.copyColumnsFromBoardId } : {}),
-  }))
+  })
   return mapBoard(board)
 }
 

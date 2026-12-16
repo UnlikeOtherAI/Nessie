@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useManagedRunSources } from '../../../../facades/triggers/managed-run-sources'
 import { useAgentModelFunding } from '../../../../facades/agents/model-funding'
@@ -141,7 +141,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
     <HelpRailLayout open={help.open} wide={help.wide}
       onOpen={() => { selectAssistant('page'); help.setOpen(true) }} onClose={() => help.setOpen(false)}
       rail={<HelpRail id="agent-detail-help" onClose={() => help.setOpen(false)}
-        assistant={manages && instructionsReadable && view !== 'skills' && view !== 'memories' ? {
+        assistant={manages && instructionsReadable && documents?.data?.core?.state !== 'draft_pending' && view !== 'skills' && view !== 'memories' ? {
           label: agentsT('designer.assistant'),
           content: <Suspense fallback={<Skeleton className="p-4" variant="feed" />}>
             <DesignerChat
@@ -220,6 +220,16 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
   const modelOnly = builtIn || !canEdit
   const funding = useAgentModelFunding(agent.id, agent.teamId ?? undefined, modelOnly)
 
+  // A 409 may introduce a fence while the person is copying unsaved edits.
+  // Reset the form only when a choice lands and removes a fence.
+  const core = documents.data?.core
+  const roles = core?.state === 'draft_pending' ? core.files.map(file => file.role) : []
+  const [review, setReview] = useState({ roles, generation: 0 })
+  const resolved = review.roles.some(role => !roles.includes(role))
+  if (resolved || roles.length !== review.roles.length) {
+    setReview({ roles, generation: review.generation + Number(resolved) })
+  }
+
   if (modelOnly && funding.isPending) {
     return <div className="flex h-full min-h-0 flex-col">
       <AgentPageHeader agent={agent} builtIn={builtIn} canEdit={canEdit} onBack={onBack} />
@@ -242,7 +252,7 @@ export const AgentPage = ({ agent, onBack }: { agent: AgentRecord; onBack: () =>
         {...(instructionsReadable && documents.data?.coreDocuments
           ? { coreDocuments: documents.data.coreDocuments } : {})}
         {...(builtIn ? {} : { documents })}
-        key={`${agent.id}:${instructionsReadable ? 'ready' : 'unavailable'}`}
+        key={`${agent.id}:${review.generation}:${instructionsReadable ? 'ready' : 'unavailable'}`}
         onBack={onBack}
       />
     </DesignerAssistantPanelProvider>

@@ -1808,6 +1808,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  boardCreationReceipts BoardCreationReceipt[]
   inboundEmailSendClaims InboundEmailSendClaim[]
   financeCashBooks FinanceCashBook[]
   payrollBooks PayrollBook[]
@@ -2365,6 +2366,21 @@ model TaskFieldDefinition {
   @@unique([projectId, name])
   @@index([projectId, position])
   @@map("task_field_definitions")
+}
+
+/// A paired connection's key stays spent after board deletion, until the organisation is removed.
+model BoardCreationReceipt {
+  organizationId String @map("organization_id") @db.Uuid
+  teamId         String @map("team_id") @db.Uuid
+  userId         String @map("user_id") @db.Uuid
+  credentialId   String @map("credential_id") @db.Uuid
+  key            String @db.Uuid
+  inputHash      String @map("input_hash") @db.Char(64)
+  boardId        String @map("board_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id(name: "scope", [organizationId, teamId, userId, credentialId, key])
+  @@map("board_creation_receipts")
 }
 
 /// A container that owns its project's tickets, its columns, and a closed
