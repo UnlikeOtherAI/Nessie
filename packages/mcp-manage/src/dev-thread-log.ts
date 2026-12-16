@@ -87,9 +87,19 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
     const outgoing = disclosures.get(turn.requestKey)
     return outgoing?.runId === turn.runId && isTicketAudienceLineage(outgoing.lineage, link.projectId)
   }).map(turn => turn.runId))
-  return { ...page, thread: { ...page.thread, title: link.title },
-    items: page.items.filter(item => !!item.runId && allowed.has(item.runId) && !isQuestionToolActivity(item)) }
+  const owned = new Set(writer.turns.map(turn => turn.runId))
+  const items = page.items.flatMap(item => {
+    if (!item.runId || !owned.has(item.runId)) return []
+    if (isRequestActivity(item.type) && (!coordinated || allowed.has(item.runId))) {
+      // Legacy wakes still need request identity from a recorded run. Content never needs to travel with it.
+      return [{ ...item, title: null, text: null, textTruncated: false }]
+    }
+    return allowed.has(item.runId) && !isQuestionToolActivity(item) ? [item] : []
+  })
+  return { ...page, thread: { ...page.thread, title: link.title }, items }
 }
+
+const isRequestActivity = (type: string) => ['approval_request', 'user_input_request', 'secret_request'].includes(type)
 
 // Stock T3 projects the tool identity as the first JSON property, before input and output.
 function isQuestionToolActivity(item: { type: string; text: string | null }) {
@@ -126,7 +136,7 @@ export async function linkedThreadLog(prisma: PrismaClient, client: DevT3Client,
   return { session: linkedSession(current, machine), olderCursor: page.earlierPosition?.toString() ?? null,
     newestCursor: page.nextPosition?.toString() ?? query.after ?? null,
     entries: page.items.map(item => {
-      if (['approval_request', 'user_input_request', 'secret_request'].includes(item.type)) {
+      if (isRequestActivity(item.type)) {
         return { id: item.itemId, at: item.updatedAt, kind: 'status' as const, text: '',
           truncated: false, tool: null }
       }
