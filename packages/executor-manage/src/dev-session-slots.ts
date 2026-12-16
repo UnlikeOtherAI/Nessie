@@ -113,7 +113,8 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
   if (ticket) await recordDevAdmission(tx, ticket.taskId, result.reason)
   if (result.reason) return result.reason
   if (direct) {
-    const standalone = standaloneT3Admission(machine, hardware, count, owns, now, authority ? authority.baseRef : undefined)
+    const standalone = standaloneT3Admission(machine, hardware, count, owns, now,
+      authority ? authority.baseRef : undefined)
     if (!standalone.available) return standalone.reason ?? 't3_capacity_unknown'
     if (route) {
       await tx.devT3LaunchRoute.createMany({ data: { ...route, executorId: id, commandId }, skipDuplicates: true })
