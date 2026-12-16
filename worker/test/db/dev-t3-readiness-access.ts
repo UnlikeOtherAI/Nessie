@@ -9,27 +9,29 @@ import { runDevT3Readiness } from '../../src/run/dev-t3-readiness.js'
 import type { BuiltinToolRuntimeContext as Context } from '../../src/run/tool-types.js'
 import type { Fixture } from './dev-t3-readiness-checks.js'
 
+async function register(prisma: PrismaClient, seed: Fixture['seed'], userId: string) {
+  const { organizationId, teamId, agentId } = seed
+  const instance = await prisma.mcpServerInstance.create({ data: { organizationId, accountLabel: 'Second',
+    catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: userId, installedBy: userId,
+    lifecycleState: 'active' } })
+  const env = await prisma.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id } })
+  await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
+    descriptors: [DEV_T3_GRANT],
+    classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
+  const tool = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
+  const allow = (enabled: boolean) => setAgentToolPolicyForRegistryEntry(prisma, {
+    actorUserId: userId, actorTeamId: teamId, agentId, organizationId, toolRegistryEntryId: tool.id, enabled,
+  })
+  await allow(true)
+  return { id: env.id, instanceId: instance.id, revoke: () => allow(false) }
+}
+
 export function readinessAccessChecks(fixture: () => Fixture) {
   it('keeps grants separate by owner and stops during the first of two granted environments', async () => {
     const { setup, seed, prisma, grant, readiness, environmentId } = fixture()
-    const { organizationId, teamId, agentId, outsiderId, editorId, projectId } = seed
-    const register = async (userId: string) => {
-      const instance = await prisma.mcpServerInstance.create({ data: { organizationId, accountLabel: 'Second',
-        catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: userId, installedBy: userId,
-        lifecycleState: 'active' } })
-      const env = await prisma.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id } })
-      await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
-        descriptors: [DEV_T3_GRANT],
-        classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
-      const tool = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
-      const allow = (enabled: boolean) => setAgentToolPolicyForRegistryEntry(prisma, {
-        actorUserId: userId, actorTeamId: teamId, agentId, organizationId, toolRegistryEntryId: tool.id, enabled,
-      })
-      await allow(true)
-      return { id: env.id, revoke: () => allow(false) }
-    }
-    const other = await register(outsiderId)
-    const second = await register(editorId)
+    const { organizationId, teamId, outsiderId, editorId, projectId } = seed
+    const other = await register(prisma, seed, outsiderId)
+    const second = await register(prisma, seed, editorId)
     await grant(true)
     try {
       const ids = async (context: Context) => {
@@ -85,16 +87,20 @@ export function readinessAccessChecks(fixture: () => Fixture) {
       }
       assert.equal(result.projectId, null)
       assert.deepEqual(result.environments.map(env => env.environmentId), [environmentId])
+      const registration = await register(prisma, seed, userId)
       const otherTeam = await prisma.team.create({ data: { projectId: seed.projectId, name: 'Foreign team fixture' } })
       try {
-        await prisma.devEnvironment.update({ where: { id: environmentId }, data: { teamId: otherTeam.id } })
+        await prisma.devEnvironment.update({ where: { id: registration.id }, data: { teamId: otherTeam.id } })
         const calls: unknown[] = []
-        const foreign = await readiness(turn, { environmentId }, calls)
+        const foreign = await readiness(turn, { environmentId: registration.id }, calls)
         const absent = await readiness(turn, { environmentId: randomUUID() }, calls)
         assert.deepEqual(foreign, absent)
         assert.deepEqual(calls, [])
       } finally {
-        await prisma.devEnvironment.update({ where: { id: environmentId }, data: { teamId: seed.teamId } })
+        await prisma.devEnvironment.update({ where: { id: registration.id }, data: { teamId: seed.teamId } })
+        await registration.revoke()
+        await prisma.devEnvironment.delete({ where: { id: registration.id } })
+        await prisma.mcpServerInstance.delete({ where: { id: registration.instanceId } })
         await prisma.team.delete({ where: { id: otherTeam.id } })
       }
       const projectRoom = await readiness(await setup(), { environmentId }, []) as { projectId: string }
