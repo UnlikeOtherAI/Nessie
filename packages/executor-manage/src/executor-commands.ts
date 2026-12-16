@@ -195,7 +195,7 @@ export const pollExecutorCommandInTransaction = async (
         } else {
           const machine = await tx.executor.findUniqueOrThrow({ where: { id: executorId },
             select: { localMcp: true, localMcpObservedAt: true } })
-          const code = standaloneT3Bridge(machine, now)
+          const code = standaloneT3Bridge(machine, now, authority.baseRef)
           if (code) {
             await settleUndeliveredCommand(tx, encryptionSecret, command.id, { code, success: false }, now)
             return null

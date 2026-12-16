@@ -97,7 +97,7 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
     const prior = await tx.devT3LaunchRoute.findUnique({ where: { teamId_requestKey: route } })
     if (prior && prior.executorId !== id) return 't3_launch_wrong_computer'
     if (prior && prior.commandId !== commandId) {
-      const bridge = standaloneT3Bridge(machine, now)
+      const bridge = standaloneT3Bridge(machine, now, authority ? authority.baseRef : undefined)
       if (bridge) return bridge
       if (machine.ownerPausedAt || machine.devPausedAt && (!machine.devPausedUntil || machine.devPausedUntil > now)) {
         return 'work_paused'
@@ -113,7 +113,7 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
   if (ticket) await recordDevAdmission(tx, ticket.taskId, result.reason)
   if (result.reason) return result.reason
   if (direct) {
-    const standalone = standaloneT3Admission(machine, hardware, count, owns, now)
+    const standalone = standaloneT3Admission(machine, hardware, count, owns, now, authority ? authority.baseRef : undefined)
     if (!standalone.available) return standalone.reason ?? 't3_capacity_unknown'
     if (route) {
       await tx.devT3LaunchRoute.createMany({ data: { ...route, executorId: id, commandId }, skipDuplicates: true })

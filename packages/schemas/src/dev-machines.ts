@@ -257,6 +257,7 @@ export const StandaloneT3RepositoryStatusSchema = z.object({
   message: z.string(),
   repositories: z.array(z.object({ repository: z.string(), baseRef: z.string() })),
   repositoriesTruncated: z.boolean(),
+  repositoriesOmitted: z.number().int().nonnegative(),
 })
 
 export const DevAgentCapacitySchema = z.object({

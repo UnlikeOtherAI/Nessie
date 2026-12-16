@@ -28,6 +28,17 @@ export async function standaloneT3Repository(db: Prisma.TransactionClient, scope
     || requested === t3RepositoryIdentity(entry.host, entry.repository))
     && (!selection?.baseRef || selection.baseRef === entry.baseRef))
   const authority = eligible.length === 1 ? eligible[0] : undefined
+  const repositories: Array<{ repository: string; baseRef: string }> = []
+  // Leave room for the rest of the tool report. Selection still uses every verified choice.
+  let remaining = 5_000
+  for (const { host, repository, baseRef } of choices.slice(0, 50)) {
+    const item = { repository: `${host}/${repository}`, baseRef }
+    const cost = JSON.stringify(item).length + 1
+    if (remaining < cost) break
+    repositories.push(item)
+    remaining -= cost
+  }
+  const repositoriesOmitted = choices.length - repositories.length
   const guide: z.infer<typeof StandaloneT3RepositoryStatusSchema> = {
     ...(choices.length === 0 ? {
       code: 't3_repository_webhook_required', nextStep: 'verify_project_repository_webhook',
@@ -39,10 +50,9 @@ export async function standaloneT3Repository(db: Prisma.TransactionClient, scope
       code: 'ready', nextStep: 'check_t3_checkout',
       message: 'Check the verified repository and base on the selected Computer with t3_project_checkout.',
     }),
-    repositories: choices.slice(0, 50).map(({ host, repository, baseRef }) => ({
-      repository: `${host}/${repository}`, baseRef,
-    })),
-    repositoriesTruncated: choices.length > 50,
+    repositories,
+    repositoriesTruncated: repositoriesOmitted > 0,
+    repositoriesOmitted,
   }
   return { authority, guide }
 }

@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { channelInTeamWhere, EXPLICIT_START_DELIVERY, memberCanUseTeamSection, projectInTeamWhere } from '@nessie/db'
-import { ExecutorMcpCallArgumentsSchema, isPersonAuthoredMessageMetadata, sharedAgentDmKey,
+import { ExecutorMcpCallArgumentsSchema, isPersonAuthoredMessageMetadata, sharedAgentDmKey, STANDALONE_T3_BASE_REF_MAX,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { z } from 'zod'
@@ -8,7 +8,8 @@ import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { standaloneT3Repository } from './dev-direct-repository.js'
 
 const target = z.object({ projectId: z.string().uuid(), repository: z.string().min(1).max(474).optional(),
-  baseRef: z.string().min(1).max(262).optional(), worktree: z.string().min(1).max(262).optional() })
+  baseRef: z.string().min(1).max(STANDALONE_T3_BASE_REF_MAX).optional(),
+  worktree: z.string().min(1).max(STANDALONE_T3_BASE_REF_MAX).optional() })
 const computerLaunch = z.object({ kind: z.literal('computer_launch'), actorId: z.string(),
   subjectId: z.string(), organizationId: z.string(), teamId: z.string() })
 

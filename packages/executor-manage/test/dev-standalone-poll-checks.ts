@@ -70,10 +70,10 @@ export function standalonePollChecks(dbTest: typeof test, nativeStart: CommandFa
       const callbackId = randomUUID(), generation = randomUUID()
       const repository = { host: 'forge.example', repository: 'team/app' }
       const task = await db.task.create({ data: { organizationId, projectId, title: 'Repository fixture' } })
-      const verify = (repo: typeof repository, scopeTeam = teamId) => db.agentTrigger.create({ data: {
+      const verify = (repo: typeof repository, scopeTeam = teamId, base = 'main') => db.agentTrigger.create({ data: {
         agentId, enabled: true, status: 'active', type: 'webhook',
         scopeProjectId: projectId, targetChannelId: channelId, config: { repositorySource: {
-          ...repo, base: 'main', head: '0'.repeat(40), actor: 'tester', provider: 'forgejo', repositoryId: '1',
+          ...repo, base, head: '0'.repeat(40), actor: 'tester', provider: 'forgejo', repositoryId: '1',
           projectId, teamId: scopeTeam, pr: 1, ticketId: task.id, readable: ['checks'], generation, callbackId,
           subscribed: ['checks'], observed: [], testing: false, proof: 'confirmed', hookId: '1',
           proofCallbackId: callbackId, proofGeneration: generation, proofHookId: '1',
@@ -132,6 +132,28 @@ export function standalonePollChecks(dbTest: typeof test, nativeStart: CommandFa
       assert.equal((await result(reserved))?.code, 't3_repository_webhook_required')
       assert.equal(await db.devSessionSlot.count({ where: { commandId: reserved } }), 0)
       assert.equal(await db.devT3LaunchRoute.count({ where: { commandId: reserved } }), 0)
+
+      const release = { ...repository, repository: 'team/release' }
+      const broken = { ...repository, repository: 'team/broken' }
+      await verify(release, teamId, 'release+hotfix')
+      for (const invalid of ['-dash', 'release..hotfix', 'branch@{x}', 'branch.lock', 'a//b']) {
+        await verify(broken, teamId, invalid)
+      }
+      const invalid = await nativeStart(world, launch, 'invalid-base', { ...request, repository: 'team/broken' })
+      assert.equal(await poll(invalid), null)
+      assert.deepEqual((await result(invalid))?.repositories,
+        [{ repository: 'forge.example/team/release', baseRef: 'origin/release+hotfix' }])
+      const setVersion = (serverVersion: string) => db.executor.update({ where: { id: executorId },
+        data: { localMcp: [{ server: 't3-code', available: true, observedAt: capturedAt, serverVersion }] } })
+      const releaseRequest = { ...request, repository: 'team/release', worktree: 'origin/release+hotfix' }
+      await setVersion('2.0.0')
+      const older = await nativeStart(world, launch, 'release-on-older-bridge', releaseRequest)
+      assert.equal(await poll(older), null)
+      assert.equal((await result(older))?.code, 't3_bridge_upgrade_required')
+      await setVersion(STANDALONE_T3_BRIDGE_VERSION)
+      const current = await nativeStart(world, launch, 'release-on-current-bridge', releaseRequest)
+      assert.deepEqual((await poll(current))?.payload.standaloneT3Authority,
+        { ...authority, ...release, baseRef: 'origin/release+hotfix' })
     } finally {
       await db.project.updateMany({ where: { id: projectId }, data: { teamId: null } })
       await world.cleanup()

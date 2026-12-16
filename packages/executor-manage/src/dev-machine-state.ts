@@ -67,20 +67,25 @@ export const hasAssignedDevBuildRoute = (machines: Executor[], encryption: Encry
   machines.some(machine => devMachineAdmission(machine, readDevHardware(machine, encryption),
     'builds', 0, false, now).available)
 
-export function standaloneT3Bridge(machine: Pick<Executor, 'localMcp' | 'localMcpObservedAt'>, now: Date) {
+export function standaloneT3Bridge(machine: Pick<Executor, 'localMcp' | 'localMcpObservedAt'>, now: Date,
+  baseRef?: string) {
   const apps = ExecutorLocalMcpReportSchema.safeParse(machine.localMcp).data
   const t3 = apps?.find(report => report.server === 't3-code' && report.available)
   if (!machine.localMcpObservedAt || now.getTime() - +machine.localMcpObservedAt > 30_000
     || !t3 || !freshDevReading(t3.observedAt, now)) return 't3_bridge_unavailable'
-  return t3.serverVersion === STANDALONE_T3_BRIDGE_VERSION ? null : 't3_bridge_upgrade_required'
+  if (t3.serverVersion === STANDALONE_T3_BRIDGE_VERSION) return null
+  // Bridge 2.0 already enforces scoped launches, with a narrower ref grammar.
+  if (t3.serverVersion === '2.0.0' && (!baseRef || baseRef.length <= 200
+    && /^[\w-]+(?:\/[\w.-]+)*$/u.test(baseRef) && !baseRef.includes('..'))) return null
+  return 't3_bridge_upgrade_required'
 }
 
 export function standaloneT3Admission(machine: Executor, hardware: ReturnType<typeof readDevHardware>,
-  running: number, ownsWork: boolean, now: Date) {
+  running: number, ownsWork: boolean, now: Date, baseRef?: string) {
   const result = devMachineAdmission(machine, hardware, 'sessions', running, ownsWork, now)
   if (!result.available) return { available: false, reason: result.reason }
   if (!ownsWork || machine.scopeKind !== 'private') return { available: false, reason: 'no_access' }
-  const bridge = standaloneT3Bridge(machine, now)
+  const bridge = standaloneT3Bridge(machine, now, baseRef)
   if (bridge === 't3_bridge_upgrade_required') return { available: false, reason: bridge }
   const load = devMachineLoad(machine, hardware, now)
   const telemetry = devHostTelemetry(machine, hardware, now)

@@ -254,9 +254,16 @@ It carries no approved Git base or standalone launch authority. The verified
 repository webhook is still required. Repository setup takes an existing pull
 request and ticket. Projects before their first verified pull request cannot
 launch a standalone T3 parent. Readiness, capacity and dispatch share this
-prerequisite. When several repositories are verified, use a listed
-`host/owner/repo` and its approved base. The reports only list the current
-project's verified choices.
+prerequisite. When several repositories are verified, name the repository as
+`host/owner/repo` and use its approved base. The reports list only the current
+project's verified choices and give an omitted count for large lists. Omitted
+choices remain selectable by name.
+
+The selected Computer resolves approved Git branch names such as
+`release+hotfix` locally, passing the ref as a Git argument. Bridge 2.0 still
+handles refs within its original grammar. Ref names outside that grammar
+require bridge 2.1. If an exact run's model or effort is confirmed after the
+launch reply, the Computer records it for subsequent retries with the same key.
 
 The ordinary Computer monitor still lets a person with an explicit Computer
 `use` grant renew its viewing lease and see ordinary hardware telemetry. That
