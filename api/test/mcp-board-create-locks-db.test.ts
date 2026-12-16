@@ -11,7 +11,9 @@ import { changeChannelAccess } from '../src/services/channel-access-requests.js'
 import { mintAgentAccessCredential, verifyAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
 import { admitAgentTeam } from '../src/services/mcp-agent/agent-teams.js'
 import { retireArchivedTeamAccess } from '../src/services/team-archive.js'
-import { boardCreationFixture as fixture, contendForProjects, singleConnection } from './mcp-board-create-fixture.js'
+import { boardCallFixture, boardCreationFixture as fixture, contendForProjects, singleConnection }
+  from './mcp-board-create-fixture.js'
+import { mcpUoaFixture } from './support/mcp-uoa-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const name = 'nessie_board_create'
@@ -87,7 +89,9 @@ dbTest('revoking the credential while a write waits for the project prevents cre
   assert.deepEqual(f.published, [])
 })
 
-const refuseWhileBlocked = async (t: TestContext, f: Fixture, change: () => Promise<unknown>) => {
+const refuseWhileBlocked = async (
+  t: TestContext, f: ReturnType<typeof boardCallFixture>, change: () => Promise<unknown>,
+) => {
   const before = await f.count()
   const receipts = await f.receipts()
   const audits = await f.audits()
@@ -175,42 +179,37 @@ dbTest('losing the admitted project membership during the wait prevents creation
 // Archiving it must deny the write even when the connection itself stays live.
 for (const action of ['archive', 'revoke'] as const) {
   dbTest(`selected UOA team proof withdrawal during the project wait prevents creation (${action})`, async t => {
-    const f = await fixture(t)
-    const { prisma, org, user, team, credential, context } = f
-    const externalOrgId = randomUUID()
+    const home = await mcpUoaFixture(t)
+    const { prisma, org, user } = home
+    const { token, credential } = await mintAgentAccessCredential(prisma, {
+      ...home.input, scopes: ['boards_write'],
+    }, home.authorize)
+    const verified = await verifyAgentAccessCredential(prisma, token, home.authorize)
+    assert.ok(verified.ok)
+    const externalOrgId = home.identity.organizationId
     const externalTeamId = randomUUID()
-    const identity = { subject: randomUUID(), organizationId: externalOrgId, teamId: externalTeamId,
-      tokenVersion: 1, assuranceCredentialId: randomUUID() }
-    const home = { ...identity, teamId: randomUUID(), assuranceCredentialId: randomUUID() }
-    const ids = [identity.assuranceCredentialId, home.assuranceCredentialId]
+    const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Selected' } })
+    const team = await prisma.team.create({ data: { externalOrgId, externalTeamId, projectId: project.id } })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+    const proof = await prisma.uoaAssuranceCredential.create({ data: {
+      ...home.proof, id: randomUUID(), assuranceId: randomUUID(), teamId: externalTeamId,
+    } })
     t.after(async () => {
-      await prisma.uoaAssuranceCredential.deleteMany({ where: { id: { in: ids } } })
+      await prisma.uoaAssuranceCredential.delete({ where: { id: proof.id } })
       await prisma.$disconnect()
     })
-    await prisma.organizationMember.deleteMany({ where: { organizationId: org.id, userId: user.id } })
-    await prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: user.id } })
-    await prisma.user.update({ where: { id: user.id }, data: { uoaSub: identity.subject } })
-    await prisma.organization.update({ where: { id: org.id }, data: { externalOrgId } })
-    await prisma.team.update({ where: { id: team.id }, data: { externalOrgId, externalTeamId, name: null } })
-    const homeTeam = await prisma.team.create({ data: {
-      externalOrgId, externalTeamId: home.teamId, project: { create: { organizationId: org.id, name: 'Other' } },
+    const identity = { ...home.identity, teamId: externalTeamId, assuranceCredentialId: proof.id }
+    await prisma.agentAccessCredentialTeam.create({ data: {
+      credentialId: credential.id, teamId: team.id, projectId: project.id, uoaIdentity: identity,
     } })
-    await prisma.uoaAssuranceCredential.createMany({ data: [identity, home].map(proof => ({
-      id: proof.assuranceCredentialId, subject: proof.subject, tokenVersion: proof.tokenVersion,
-      teamId: proof.teamId, organizationId: externalOrgId, assuranceId: randomUUID(),
-      ciphertext: 'unused', authTag: 'unused', iv: 'unused', expiresAt: new Date(Date.now() + 60_000),
-    })) })
-    await prisma.agentAccessCredential.update({ where: { id: credential.id }, data: {
-      teamId: homeTeam.id, projectId: homeTeam.projectId, uoaIdentity: home,
-      teams: { create: { teamId: team.id, projectId: team.projectId, uoaIdentity: identity } },
-    } })
-    const admitted = await admitAgentTeam(prisma, { base: context.actorContext, team: {
-      home: false, teamId: team.id, name: 'Selected', projectId: team.projectId, uoaIdentity: identity,
-    } }, async () => ({ status: 'allowed', role: 'member', externalTeamIds: [externalTeamId] }))
+    const admitted = await admitAgentTeam(prisma, { base: verified.actorContext, team: {
+      home: false, teamId: team.id, name: 'Selected', projectId: project.id, uoaIdentity: identity,
+    } }, async () => ({ status: 'allowed', role: 'admin', externalTeamIds: [externalTeamId], teamRoles: {} }))
     assert.ok(admitted.ok)
-    context.actorContext = admitted.actorContext
-    const created = await tool.run(context, f.fresh()) as Created
-    assert.ok(created.board?.id)
+    const f = boardCallFixture({ prisma, org, user, project, team }, {
+      actorContext: admitted.actorContext, scopes: verified.scopes,
+    })
+    assert.ok((await tool.run(f.context, f.fresh()) as Created).board.id)
     await refuseWhileBlocked(t, f, () => action === 'archive'
       ? retireArchivedTeamAccess(prisma, { externalOrgId, externalTeamId })
       : prisma.uoaAssuranceCredential.update({

@@ -18,21 +18,14 @@ import { getTask } from '../src/services/tasks.js'
 
 type Args = Record<string, unknown>
 
-export const boardCreationFixture = async (t: TestContext) => {
-  const s = await seedTicketPublication()
-  const { prisma, org, project, user, team } = s
+export const boardCallFixture = (
+  { prisma, org, project, user, team }: {
+    prisma: PrismaClient; org: { id: string }; project: { id: string }; user: { id: string }; team: { id: string }
+  },
+  verified: Pick<McpToolContext, 'actorContext' | 'scopes'>,
+) => {
   const input = { name: 'Release', projectId: project.id, idempotencyKey: randomUUID() }
   const fresh = () => ({ ...input, idempotencyKey: randomUUID() })
-  t.after(s.cleanup)
-  // This fixture also seeds a publication trigger. Board journeys must never dispatch it.
-  await prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: { enabled: false } })
-  await prisma.projectMember.create({ data: { projectId: team.projectId, userId: user.id, role: 'member' } })
-  const { token, credential } = await mintAgentAccessCredential(prisma, {
-    organizationId: org.id, projectId: team.projectId, teamId: team.id, userId: user.id,
-    label: 'Board creation test', scopes: ['boards_read', 'boards_write'],
-  })
-  const verified = await verifyAgentAccessCredential(prisma, token)
-  assert.ok(verified.ok)
   const personDisplays = createLivePersonDisplayResolver()
   const published: unknown[] = []
   const context: McpToolContext = {
@@ -49,6 +42,27 @@ export const boardCreationFixture = async (t: TestContext) => {
       teamId: team.id }, user.id, undefined, personDisplays),
     realtime: { publishWs: async (_scope, event) => { published.push(event); return {} as never } },
   }
+  const count = () => prisma.board.count({ where: { organizationId: org.id } })
+  const receipts = () => prisma.boardCreationReceipt.findMany({ where: { organizationId: org.id } })
+  const audits = () => prisma.auditLog.findMany({ where: { organizationId: org.id, action: 'board.created' } })
+  return { prisma, project, input, fresh, context, published, count, receipts, audits }
+}
+
+export const boardCreationFixture = async (t: TestContext) => {
+  const s = await seedTicketPublication()
+  const { prisma, org, project, user, team } = s
+  t.after(s.cleanup)
+  // This fixture also seeds a publication trigger. Board journeys must never dispatch it.
+  await prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: { enabled: false } })
+  await prisma.projectMember.create({ data: { projectId: team.projectId, userId: user.id, role: 'member' } })
+  const { token, credential } = await mintAgentAccessCredential(prisma, {
+    organizationId: org.id, projectId: team.projectId, teamId: team.id, userId: user.id,
+    label: 'Board creation test', scopes: ['boards_read', 'boards_write'],
+  })
+  const verified = await verifyAgentAccessCredential(prisma, token)
+  assert.ok(verified.ok)
+  const callerFixture = boardCallFixture(s, verified)
+  const { context } = callerFixture
   const home = { teamId: team.id, projectId: team.projectId, name: team.name, home: true }
   const server = buildNessieMcpServer({ teams: [home], scopes: context.scopes, contextIn: async () => {
     const current = await verifyAgentAccessCredential(prisma, token)
@@ -68,10 +82,7 @@ export const boardCreationFixture = async (t: TestContext) => {
     assert.equal(response.isError, false, JSON.stringify(response))
     return JSON.parse((response.content as { text: string }[])[0].text) as T
   }
-  const count = () => prisma.board.count({ where: { organizationId: org.id } })
-  const receipts = () => prisma.boardCreationReceipt.findMany({ where: { organizationId: org.id } })
-  const audits = () => prisma.auditLog.findMany({ where: { organizationId: org.id, action: 'board.created' } })
-  return { ...s, input, fresh, call, run, context, published, count, receipts, audits, credential,
+  return { ...s, ...callerFixture, project, call, run, credential,
     revoke: () => revokeAgentAccessCredential(prisma, { credentialId: credential.id, organizationId: org.id }) }
 }
 
@@ -87,7 +98,7 @@ export const singleConnection = (t: TestContext) => {
 // Postgres shows the requested overlap, and always drain the pending calls.
 export const contendForProjects = async (
   t: TestContext,
-  f: Awaited<ReturnType<typeof boardCreationFixture>>,
+  f: { prisma: PrismaClient },
   projects: string[],
   run: (client: PrismaClient, index: number) => Promise<unknown>,
   waitFor: 'key' | 'project',
