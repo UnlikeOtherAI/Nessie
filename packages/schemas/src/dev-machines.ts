@@ -224,7 +224,7 @@ export const DevT3SelectionSchema = z.object({
   reason: z.string().trim().min(1).max(300), observedAt: time,
 }).strict()
 export const DevT3ReadinessInputSchema = z.object({
-  projectId: z.string().uuid().optional().describe('Nessie project. Required outside ticket work.'),
+  projectId: z.string().uuid().optional().describe('Nessie project ID. Required for setup. Ticket runs cannot read readiness.'),
   environmentId: z.string().uuid().optional(), t3ProjectId: z.string().min(1).max(200).optional(),
   announced: z.array(t3Model).max(20).optional(), selection: DevT3SelectionSchema.optional(),
 }).strict()

@@ -2,27 +2,35 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { encryptExecutorCommandJson } from '../../../packages/executor-manage/src/executor-command-codec.js'
 import { McpAuthError } from '@nessie/mcp-client'
-import { DevT3Client, readDevT3Connection, readProjectSetup } from '@nessie/mcp-manage'
+import { DevT3Client, readDevT3Connection } from '@nessie/mcp-manage'
 import { BUILTIN_TOOL_DEFINITIONS, DEV_SECTION_SCOPE, resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
-import { ensureSharedAgentDm, writeMemberSupervision } from '@nessie/team-admin'
-import { runProjectSetupRead } from '../../src/run/pa-tools/project-setup.js'
-import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
-import { loadCheckpointHostOutputScopes } from '../../src/run/executor-host-output.js'
+import { createLivePersonDisplayResolver, ensureSharedAgentDm, writeMemberSupervision } from '@nessie/team-admin'
 import { quota, runDevT3Readiness } from '../../src/run/dev-t3-readiness.js'
+import { authorizeContextSources, currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
 import type { RunContext } from '../../src/run/execute/types.js'
-import { roomShareOf, runReplyIsRestricted } from '../../src/run/execute/agent-message.js'
+import { listThreadMessages } from '../../../api/src/services/message-read-model.js'
+import { loadCheckpointHostOutputScopes } from '../../src/run/executor-host-output.js'
+import { executeBuiltinTool } from '../../src/run/tools.js'
+import { createSubAgentToolAuthorizer } from '../../src/run/execute/sub-agent-authorization.js'
+import { authorizeToolExecution } from '../../src/run/execute/tool-authorization.js'
+import { runToolConfinement } from '../../src/run/execute/run-tool-confinement.js'
+import { INLINE_WORKER_DENIED_TOOL_IDS } from '../../src/run/inline-worker-policy.js'
+import { createAgentMessage, runReplyIsRestricted } from '../../src/run/execute/agent-message.js'
 import { blocksExactSpaceEgress } from '../../src/run/execute/private-conversation-write-gate.js'
 import { SUPERVISED_MEMBER_WITHHELD_TOOL_IDS, supervisedRunRefusal,
   runWorksForSupervisedMember } from '../../src/run/execute/supervised-run-confinement.js'
 import { authorizeToolCall, resolveAgentTools } from '../../src/run/tool-policy.js'
 import type { BuiltinToolRuntimeContext as Context } from '../../src/run/tool-types.js'
 import { wrapTool } from '../../src/run/tool-util.js'
+import { readinessAccessChecks } from './dev-t3-readiness-access.js'
+import { projectSetupChecks } from './dev-t3-project-setup-checks.js'
+import { readinessBudgetChecks } from './dev-t3-readiness-budget.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
-type Fixture = {
+export type Fixture = {
   prisma: PrismaClient
   seed: TicketWorkSeed
   environmentId: string
@@ -32,197 +40,62 @@ type Fixture = {
   readiness: (ctx: Context, args: Record<string, unknown>, calls: unknown[]) => Promise<unknown>
 }
 
+async function disclosureContext(turn: Context) {
+  const { prisma, agentId, run, consumedSources } = turn
+  const channel = await prisma.channel.findUniqueOrThrow({ where: { id: turn.channel.id } })
+  const agent = await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })
+  const task = { id: randomUUID() }
+  return { agent, channel, run, task, consumedSources,
+    boundAgentIds: [agentId], emailConversationId: null } as unknown as RunContext
+}
+
+async function nextTurn(turn: Context, context: RunContext) {
+  type Args = Parameters<typeof authorizeContextSources>
+  await authorizeContextSources({ prisma: turn.prisma } as Args[0],
+    { actorContext: turn.actorContext } as Args[1], context, [currentContextSourceReceipt(context)])
+}
+
+async function persistedReply(turn: Context, context: RunContext, rootMessageId?: string) {
+  const { prisma, agentId, run: { threadId } } = turn
+  const { organizationId, teamId } = context.channel
+  const content = 'T3 report ' + randomUUID()
+  const reply = await createAgentMessage(prisma, context, { agentId, threadId, rootMessageId, content, role: 'assistant' })
+  const read = async (viewerUserId: string) => {
+    const page = await listThreadMessages(prisma, threadId, { organizationId, teamId, rootMessageId, viewerUserId,
+      personDisplays: createLivePersonDisplayResolver() })
+    const message = page.data.find(row => row.id === reply.id)
+    assert.ok(message)
+    return message.content
+  }
+  return { content, read, basis: reply.basis }
+}
+
 export function readinessChecks(fixture: () => Fixture) {
-  it('Configure without starting, then admit one ticket — resume after the Computer connects, reject borrowed authority', async () => {
-    const { prisma, setup, grant, seed, environmentId } = fixture()
-    const { projectId, boardId, agentId, organizationId, teamId, editorId: userId } = seed
-    const agent = await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })
-    const policy = agent.toolPolicy as Record<string, boolean>
-    const operator = (enabled: boolean) => prisma.agent.update({ where: { id: agentId },
-      data: { toolPolicy: { ...policy, project_operator: enabled } } })
-    await operator(true)
-    const dmId = await ensureSharedAgentDm(prisma, { ...seed, userId })
-    const args = { projectId, boardId, agentId, columnIds: [seed.columns.inProgress] }
-    const dm = await setup(userId, dmId)
-    const room = await setup()
-    const plan = JSON.parse((await runProjectSetupRead(dm, { projectId, agentId })).outputPreview)
-    assert.equal(plan.missing.some((row: { item: string }) => row.item.includes('column')), false)
-    assert.equal(plan.nextLink, plan.missing[0].link)
-    assert.equal(plan.missing.some((row: { item: string }) => row.item.includes('_')), false)
-    await prisma.toolCall.create({ data: { runId: dm.run.id, agentId, toolName: 'project_setup_read',
-      inputSummary: '', startedAt: new Date() } })
-    assert.deepEqual(await loadCheckpointHostOutputScopes(prisma, dm.run.id), [{ scopeType: 'channel', scopeId: dmId }])
-    const first = JSON.parse((await runProjectSetupRead(dm, args)).outputPreview)
-    assert.equal(first.computerAssigned, false)
-    assert.equal(first.authorisedToLaunch, false)
-    assert.ok(first.missing.some((row: { who: string }) => row.who === 'computer owner'))
-    const { id, version } = first.reference
-    const resume = { projectId, agentId, resume: { id, version } }
-    const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
-      pairingOwnerUserId: userId, status: 'online', scopeKind: 'private', label: 'Private computer',
-      privateAssignments: { create: { agentId, role: 'use', principalKind: 'agent' } } } })
-    try {
-      await grant(true)
-      await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
-      const second = await runProjectSetupRead(room, resume)
-      assert.doesNotMatch(second.outputPreview, /Which models|Private computer|example.test/)
-      const report = JSON.parse(second.outputPreview)
-      assert.equal(report.computerAssigned, true)
-      assert.deepEqual(report.columnIds, args.columnIds)
-      assert.equal(report.authorisedToLaunch, false)
-      const calls: unknown[] = []
-      const ctx = { db: prisma, actor: room.actorContext, resolver: room.mcpSecrets!.resolver,
-        connect: async () => new DevT3Client(async (tool, input) => {
-          calls.push([tool, input])
-          return { isError: false, content: [], structuredContent: { id: 'chosen', defaultModelSelection: null } }
-        }, async () => {}) }
-      const selected = { ...resume, environmentId, t3ProjectId: 'chosen' }
-      const fresh = await readProjectSetup(ctx, selected, 'project')
-      assert.deepEqual(fresh?.t3, { reachable: true, confirmed: false, granted: true, paired: true })
-      const revokedDuringRead = await readProjectSetup({ ...ctx,
-        connect: async () => new DevT3Client(async (tool, input) => {
-          calls.push([tool, input])
-          await grant(false)
-          return { isError: false, content: [], structuredContent: { id: 'chosen', defaultModelSelection: null } }
-        }, async () => {}),
-      }, selected, 'project')
-      assert.equal(revokedDuringRead?.t3.granted, false)
-      assert.equal((await readProjectSetup(ctx, selected, 'project'))?.t3.granted, false)
-      assert.deepEqual(calls, Array(2).fill(['t3_project_read', { projectId: 'chosen' }]))
-      await assert.rejects(runProjectSetupRead(dm, resume))
-      const other = AuthorizedActionContextSchema.parse({ ...room.actorContext,
-        tenant: { organizationId, teamId: randomUUID() } })
-      assert.equal(await readProjectSetup({ ...ctx, actor: other }, resume, 'project'), null)
-      await assert.rejects(runProjectSetupRead(await setup(seed.outsiderId), resume))
-      await assert.rejects(runProjectSetupRead(room, { ...resume, resume: { id, version: 2 } }))
-      await assert.rejects(runProjectSetupRead({ ...room, run: { ...room.run, interactive: false } }, resume))
-      await prisma.agentBinding.deleteMany({ where: { channelId: seed.channelId, agentId } })
-      try { await assert.rejects(runProjectSetupRead(room, resume)) } finally {
-        await prisma.agentBinding.create({ data: { channelId: seed.channelId, agentId } })
-      }
-      await operator(false)
-      await assert.rejects(runProjectSetupRead(room, resume))
-      await operator(true)
-      await prisma.projectSetupReference.update({ where: { id }, data: { expiresAt: new Date(0) } })
-      await assert.rejects(runProjectSetupRead(room, resume))
-    } finally {
-      await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
-      await prisma.executor.delete({ where: { id: machine.id } })
-      await prisma.agent.update({ where: { id: agentId }, data: { toolPolicy: policy } })
-    }
-  })
+  readinessBudgetChecks(fixture)
+  readinessAccessChecks(fixture)
+  projectSetupChecks(fixture)
 
-  it('pins the selected repository, environment, T3 project and granted team Computer across resume', async () => {
-    const { prisma, setup, grant, seed, environmentId } = fixture()
-    const { organizationId, teamId, agentId, editorId, projectId, boardId } = seed
-    const room = await setup()
-    const agent = await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })
-    const policy = agent.toolPolicy as Record<string, boolean>
-    await prisma.agent.update({ where: { id: agentId }, data: { toolPolicy: { ...policy, project_operator: true } } })
-    const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
-      pairingOwnerUserId: editorId, status: 'online', scopeKind: 'organization', devKind: 'team',
-      lastSeenAt: new Date(), label: 'Team machine' } })
-    const connection = await prisma.boardSourceConnection.create({ data: { organizationId, selectedTeamId: teamId,
-      ownerUserId: editorId, provider: 'github', externalAccountId: randomUUID() } })
-    const epoch = await prisma.boardSourceAuthorityEpoch.create({ data: { organizationId, teamId,
-      connectionId: connection.id, ownerUserId: editorId,
-      authorizerOrigin: JSON.parse(JSON.stringify(room.actorContext)),
-      accessTokenCiphertext: 'unused', keyVersion: 'fixture' } })
-    await prisma.boardSourceConnection.update({ where: { id: connection.id },
-      data: { currentAuthorityEpochId: epoch.id } })
-    const repository = await prisma.boardSource.create({ data: { organizationId, projectId, provider: 'github',
-      name: 'Fixture', createdByUserId: editorId, connectionId: connection.id, containerKey: randomUUID(),
-      container: { kind: 'repository', owner: 'fixtures', repo: 'setup' }, healthState: 'active' } })
-    try {
-      await grant(true)
-      await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
-      const calls: unknown[] = []
-      let remoteUrl = 'git@github.com:Fixtures/Setup.git'
-      const ctx = { db: prisma, actor: room.actorContext, resolver: room.mcpSecrets!.resolver,
-        encryption: room.executorCommandEncryptionSecret, humanAuthority: localFixtureAdmission(prisma),
-        connect: async () => new DevT3Client(async (name, input) => {
-          calls.push([name, input])
-          return { isError: false, content: [], structuredContent: { id: 'selected', defaultModelSelection: null,
-            repositoryIdentity: { locator: { source: 'git-remote', remoteUrl } } } }
-        }, async () => {}) }
-      const selection = { projectId, agentId, boardId, repositoryId: repository.id, computerId: machine.id,
-        environmentId, t3ProjectId: 'selected' }
-      const first = await readProjectSetup(ctx, selection, 'private')
-      assert.ok(first?.reference)
-      assert.equal(first.testRouteAvailable, true)
-      const { id, version } = first.reference
-      assert.equal(version, 1)
-      const resume = { projectId, agentId, resume: { id, version } } as const
-      const stored = await prisma.projectSetupReference.findUniqueOrThrow({ where: { id } })
-      for (const key of ['repositoryId', 'environmentId', 'computerId', 't3ProjectId'] as const) {
-        assert.equal(stored[key], selection[key])
-        assert.equal(await readProjectSetup(ctx, { ...resume, [key]: randomUUID() }, 'project'), null)
-      }
-      await prisma.executor.update({ where: { id: machine.id }, data: { devPausedAt: new Date() } })
-      const second = await readProjectSetup(ctx, resume, 'project')
-      assert.equal(second?.t3.reachable, true)
-      assert.equal(second?.t3.confirmed, true)
-      assert.equal(second?.computerAssigned, true)
-      assert.equal(second?.testRouteAvailable, false)
-      assert.deepEqual(calls, Array(2).fill(['t3_project_read', { projectId: 'selected' }]))
-      await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
-      assert.equal(await readProjectSetup(ctx, resume, 'project'), null)
-      assert.equal(calls.length, 2, 'never open a changed environment')
-      await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
-      remoteUrl = 'https://github.com/fixtures/different'
-      const mismatch = await readProjectSetup(ctx, selection, 'project')
-      assert.equal(mismatch?.t3.reachable, true)
-      assert.equal(mismatch?.t3.confirmed, false)
-      assert.ok(mismatch?.missing.some(item => item.item === 'Check the selected T3 project and computer'))
-      assert.equal(calls.length, 3, 'one provider read reports both reachability and repository match')
-      assert.ok(!JSON.stringify(mismatch).includes(remoteUrl))
-      const privateRead = await readProjectSetup(ctx, selection, 'private')
-      assert.equal(privateRead?.t3.reachable, true)
-      assert.equal(privateRead?.t3.confirmed, false)
-      assert.equal(privateRead.reference, undefined, 'do not save a mismatched selection')
-      assert.equal(await readProjectSetup(ctx, resume, 'project'), null)
-      remoteUrl = 'https://github.com/fixtures/setup'
-      await prisma.boardSourceAuthorityEpoch.update({ where: { id: epoch.id }, data: { revokedAt: new Date() } })
-      assert.equal(await readProjectSetup(ctx, resume, 'project'), null)
-      const temporary = await prisma.board.create({ data: { organizationId, projectId, name: 'Temporary', position: 99 } })
-      const reference = await prisma.projectSetupReference.create({ data: {
-        ...stored, id: randomUUID(), boardId: temporary.id,
-      } })
-      await prisma.board.delete({ where: { id: temporary.id } })
-      assert.equal(await prisma.projectSetupReference.findUnique({ where: { id: reference.id } }), null)
-      assert.ok(await prisma.projectSetupReference.findUnique({ where: { id } }))
-      const keys = await prisma.$queryRaw<{ count: number }[]>`SELECT count(*)::int AS count FROM pg_constraint
-        WHERE conrelid = 'project_setup_references'::regclass AND contype = 'f' AND confdeltype = 'c'`
-      assert.equal(keys[0]?.count, 6)
-    } finally {
-      await grant(false)
-      await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
-      await prisma.executor.delete({ where: { id: machine.id } })
-      await prisma.agent.update({ where: { id: agentId }, data: { toolPolicy: policy } })
-    }
-  })
-
-  it('Project Manager and Designer inspect setup only on the original interactive turn', async () => {
-    const { prisma, seed, setup } = fixture()
-    const { organizationId, projectId, agentId } = seed
-    for (const systemSlug of ['project-manager', 'agent-designer']) {
-      const actor = await prisma.agent.create({ data: { organizationId, name: systemSlug, systemSlug,
-        systemManaged: true } })
-      const live = await setup()
-      const { id } = await prisma.run.create({ data: { threadId: live.run.threadId, agentId: actor.id,
-        principalUserId: seed.editorId, status: 'running', triggerMessageId: live.run.messageId } })
-      const ctx = { ...live, agentId: actor.id, run: { ...live.run, id },
-        channel: { ...live.channel, systemChannelType: 'system_agent' },
-        runContext: { agent: { systemSlug } } } as unknown as Context
-      const read = (context = ctx) => runProjectSetupRead(context, { projectId, agentId })
-      assert.equal(JSON.parse((await read()).outputPreview).authorisedToLaunch, false)
-      await assert.rejects(read({ ...ctx, run: { ...ctx.run, resumedByUserId: seed.editorId } }))
-      for (const key of ['continuationOfRunId', 'restartOfRunId'] as const) {
-        await prisma.run.update({ where: { id }, data: { [key]: live.run.id } })
-        await assert.rejects(read())
-        await prisma.run.update({ where: { id }, data: { [key]: null } })
-      }
-    }
+  it('refuses ticket runs uniformly without an environment read, T3 call or disclosure stamp', async () => {
+    const { ctx, setup, seed, prisma, readiness } = fixture()
+    const expected = { state: 'ticket_run_unsupported', nextStep: 'plan_in_setup_or_launch_preflight' }
+    const consumedSources = createConsumedSourceSink()
+    const calls: unknown[] = []
+    const guarded = prisma.$extends({ query: { devEnvironment: { $allOperations() {
+      throw new Error('Unexpected environment read')
+    } } } }) as unknown as PrismaClient
+    const turn = { ...ctx, prisma: guarded, consumedSources }
+    const wrapped = await executeBuiltinTool('dev_t3_readiness', {}, turn)
+    assert.equal(wrapped.success, true, wrapped.output)
+    assert.deepEqual(JSON.parse(wrapped.output), expected)
+    const owner = await setup()
+    assert.deepEqual(await readiness({ ...turn, actorContext: owner.actorContext },
+      { projectId: seed.projectId, environmentId: randomUUID() }, calls), expected)
+    assert.deepEqual(calls, [])
+    assert.deepEqual(consumedSources.list(), [])
+    assert.deepEqual(consumedSources.hostOutputScopes(), [])
+    await prisma.toolCall.create({ data: { runId: ctx.run.id, agentId: seed.agentId,
+      toolName: 'dev_t3_readiness', inputSummary: '', startedAt: new Date() } })
+    assert.deepEqual(await loadCheckpointHostOutputScopes(prisma, ctx.run.id), [])
   })
 
   it('keeps T3 reports private in a public room and a DM even after supervision starts', async () => {
@@ -235,27 +108,38 @@ export function readinessChecks(fixture: () => Fixture) {
     const owner = await viewer(userId)
     assert.equal(owner.kind, 'user')
     const dm = await ensureSharedAgentDm(prisma, { ...seed, userId })
+    const room = async (visibility: 'public' | 'protected') => prisma.channel.create({ data: {
+      organizationId, teamId, projectId, label: 'Planning', slug: 'planning-' + randomUUID(), visibility,
+      agentBindings: { create: { agentId: seed.agentId } },
+      ...(visibility === 'protected' ? { members: { create: [{ userId }, { userId: outsiderId }] } } : {}),
+    } })
+    const protectedRoom = await room('protected')
+    const unjoined = await room('public')
     await grant(true)
     try {
-      for (const id of [seed.channelId, dm]) {
+      const refused = await setup(userId, unjoined.id)
+      const attempts: unknown[] = []
+      await assert.rejects(readiness(refused, { projectId }, attempts), /nextStep.*DM.*joined/)
+      assert.deepEqual(attempts, [])
+      await nextTurn(refused, await disclosureContext(refused))
+      for (const id of [seed.channelId, protectedRoom.id, dm]) {
         const turn = await setup(userId, id)
-        const channel = await prisma.channel.findUniqueOrThrow({ where: { id } })
         const consumedSources = createConsumedSourceSink()
         consumedSources.openRequestedReads({ userId, messageId: turn.run.messageId,
           scopeKeys: new Set(owner.scopes.map(scope => scope.scopeType + ':' + scope.scopeId)) })
-        const run = { run: turn.run, channel, consumedSources, boundAgentIds: [seed.agentId],
-          soleReaderScopes: owner.scopes, soleReaderUserId: id === dm ? userId : null,
-          emailConversationId: null } as unknown as RunContext
+        const run = await disclosureContext({ ...turn, consumedSources })
+        run.soleReaderScopes = owner.scopes
+        run.soleReaderUserId = id === dm ? userId : null
         const calls: unknown[] = []
         await readiness({ ...turn, consumedSources }, { projectId }, calls)
         assert.equal(calls.length, 2)
         assert.equal(runReplyIsRestricted(run), true)
-        const share = roomShareOf(run)
-        assert.equal(share.requestedBy, null)
-        assert.ok(share.restriction.some(s => s.scopeType === 'user' && s.scopeId === userId))
-        assert.ok(share.restriction.some(s => s.scopeType === DEV_SECTION_SCOPE))
-        assert.equal(viewerSatisfiesBasis(share.restriction, owner), true)
-        assert.equal(viewerSatisfiesBasis(share.restriction, await viewer(outsiderId)), false)
+        await nextTurn(turn, run)
+        const reply = await persistedReply(turn, run, id === seed.channelId ? turn.run.messageId : undefined)
+        assert.ok(reply.basis.some(s => s.scopeType === 'user' && s.scopeId === userId))
+        assert.ok(reply.basis.some(s => s.scopeType === DEV_SECTION_SCOPE))
+        assert.equal(await reply.read(userId), reply.content)
+        if (id !== dm) assert.equal(await reply.read(outsiderId), '')
         assert.equal(blocksExactSpaceEgress({ context: run, isExternal: true, toolName: 'web_fetch' }), true)
         if (id !== dm) continue
         await prisma.teamMember.update({ where: { teamId_userId: { teamId, userId: outsiderId } }, data: { role: 'admin' } })
@@ -264,9 +148,13 @@ export function readinessChecks(fixture: () => Fixture) {
         try {
           assert.equal(await runWorksForSupervisedMember(prisma, { organizationId, teamId,
             actorContext: turn.actorContext }), true)
+          const attempts: unknown[] = []
+          await assert.rejects(readiness(turn, { projectId }, attempts), /No access to T3 Code setup/)
+          assert.deepEqual(attempts, [])
           const admin = await viewer(outsiderId)
           assert.equal(viewerSatisfiesBasis([dev], admin), true)
-          assert.equal(viewerSatisfiesBasis(roomShareOf(run).restriction, admin), false)
+          assert.equal(await reply.read(outsiderId), '')
+          assert.equal(await reply.read(userId), reply.content)
         } finally {
           await writeMemberSupervision(prisma, { ...supervision, supervised: false })
           await prisma.teamMember.update({ where: { teamId_userId: { teamId, userId: outsiderId } }, data: { role: 'member' } })
@@ -275,8 +163,34 @@ export function readinessChecks(fixture: () => Fixture) {
     } finally { await grant(false) }
   })
 
+  it('denies readiness through the inline, supervised and system-agent dispatch paths', async () => {
+    const { prisma, setup } = fixture()
+    const turn = await setup()
+    const run = await disclosureContext(turn)
+    const id = 'dev_t3_readiness'
+    const allowedToolIds = new Set([id])
+    const toolPolicy = { [id]: true }
+    const deepWaterHandoffGuard = { suppressBuiltin: async () => false } as Parameters<typeof authorizeToolExecution>[6]['deepWaterHandoffGuard']
+    assert.ok(INLINE_WORKER_DENIED_TOOL_IDS.has(id))
+    const nested = createSubAgentToolAuthorizer(prisma, turn.actorContext, run, {
+      allowedToolIds, resolvedToolIds: allowedToolIds, toolPolicy, deepWaterHandoffGuard,
+      executorToolset: { handledNames: new Set() }, mcpToolset: { entries: [] },
+    } as Parameters<typeof createSubAgentToolAuthorizer>[3], [])
+    assert.equal((await nested(new Set([id]))(id, {})).decision, 'deny')
+    const supervised = { ...run, supervisedMember: true }
+    assert.equal((await runToolConfinement(prisma, { context: supervised, actorContext: turn.actorContext,
+      toolName: id, args: {} }))?.source, 'supervised_member_gate')
+    for (const context of [supervised, { ...run, agent: { ...run.agent, systemManaged: true } }]) {
+      const result = await authorizeToolExecution(prisma, turn.actorContext, context, id, {}, randomUUID(), {
+        agentKind: 'shared', allowedToolIds, parentAgentId: null, maySuspendForApproval: false, toolPolicy,
+      }, { deepWaterHandoffGuard, emitAudit: async () => {} })
+      assert.equal(result.decision, 'deny')
+      assert.equal(JSON.parse(result.result.output).reason, context.supervisedMember ? 'tool_not_granted' : 'shared_agent_only')
+    }
+  })
+
   it('refuses synthetic, replayed, mixed-author and misdirected runs before opening a connection', async () => {
-    const { prisma, seed, ctx, setup, grant, readiness } = fixture()
+    const { prisma, seed, setup, grant, readiness } = fixture()
     const { organizationId, agentId, projectId, triggerId, outsiderId } = seed
     const original = await setup()
     const { id: parentRunId, threadId } = original.run
@@ -301,7 +215,8 @@ export function readinessChecks(fixture: () => Fixture) {
         actionContext: { ...original.actorContext.actionContext, purpose: 'channel.policy' } } })
       await prisma.run.update({ where: { id: parentRunId }, data: { drainedMessageIds: [id] } })
       await reject(original)
-      await reject({ ...ctx, channel: { ...ctx.channel, id: randomUUID() } })
+      const wrongRoom = await setup()
+      await reject({ ...wrongRoom, channel: { ...wrongRoom.channel, id: randomUUID() } })
       const noKey = await setup()
       delete noKey.executorCommandEncryptionSecret
       await assert.rejects(readiness(noKey, { projectId }, calls), /encryption key/)
@@ -348,6 +263,71 @@ export function readinessChecks(fixture: () => Fixture) {
     } finally { await grant(false) }
   })
 
+  it('round trips the wrapped choice and keeps hostile title and model strings inside JSON fields', async () => {
+    const { seed, setup, grant, environmentId, prisma } = fixture()
+    const turn = await setup()
+    const hostile = 'https://reader:private-value@example.test'
+    const titles = [hostile, 'https://example.test:443', 'person@example.test', 'https://u:p@host.example',
+      'https://docs.google.com/document/d/1aB2cD3eF4gH5iJ6kL7mN8oP9qR0sTuvWXyz/edit',
+      'https://example.test/0123456789abcdef0123456789abcdef']
+    const projects = titles.map((title, i) => ({ id: String(i), title }))
+    const now = new Date()
+    const capturedAt = now.toISOString()
+    const monitorCiphertext = encryptExecutorCommandJson('dev-fixture', {
+      capturedAt, os: 'windows', processor: 'fixture', cores: 16, cpu: 20, gpu: null, history: [],
+      memoryUsedBytes: 2 ** 30, memoryTotalBytes: 32 * 2 ** 30, diskUsedBytes: null,
+      diskTotalBytes: null, uptimeSeconds: 10, processes: [],
+      subscriptions: [{ provider: 'codex', account: 'other@example.test', accountKey: 'other-member',
+        plan: null, status: 'ready', checkedAt: capturedAt,
+        windows: [{ id: 'a', kind: 'weekly', remainingPercent: 81, resetsAt: null }] }],
+    })
+    const machine = await prisma.executor.create({ data: { organizationId: seed.organizationId,
+      monitorCiphertext, monitorObservedAt: now,
+      pairingOwnerUserId: seed.outsiderId, pairingTeamId: seed.teamId, label: 'Other member',
+      scopeKind: 'organization', status: 'online', lastSeenAt: new Date(), profiles: ['workspace_sandbox'] } })
+    const providers = Array.from({ length: 40 }, (_, i) => ({ providerInstanceId: 'p' + i,
+      driverKind: i === 0 ? 'codex' : 'provider' + i, constraints: [], canRunChildTask: true, models: [{ id: 'usable' }, { id: hostile }] }))
+    const client = new DevT3Client(async name => ({
+      content: [], isError: false, structuredContent: name === 't3_project_read'
+        ? { id: 'demo', defaultModelSelection: { instanceId: 'p0', model: 'm'.repeat(201) } }
+        : name === 't3_project_list' ? { projects, nextCursor: null } : { providers },
+    }), async () => {})
+    const invoke = async (args: Record<string, unknown>) => {
+      const result = await wrapTool('', () =>
+        runDevT3Readiness(turn, { projectId: seed.projectId, ...args }, async () => client))
+      assert.equal(result.success, true, result.output)
+      assert.ok(!result.output.includes('private-value'))
+      return JSON.parse(result.output)
+    }
+    await grant(true)
+    try {
+      await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
+      const report = await invoke({ announced: [hostile] })
+      const [env] = report.environments
+      assert.deepEqual(env.projects.map((p: { title: string }) => p.title),
+        ['[redacted]', titles[1], titles[2], '[redacted]', '[redacted]', '[redacted]'])
+      assert.equal(env.announced[0].status, 'not_listed')
+      assert.equal(env.scope, 'machine')
+      assert.equal(env.t3ProjectCompatibility, 'unconfirmed')
+      assert.equal(env.choices[0].models.length, 1)
+      assert.equal(env.choices[0].omittedModels, 1)
+      assert.equal(env.choices[0].models[0].model, 'usable')
+      assert.deepEqual(report.machineQuotas[0], { machineId: machine.id, provider: 'codex',
+        bucket: 'unknown', shared: 'unknown', checkedAt: null })
+      assert.ok(report.omittedQuotas > 0)
+      assert.equal(report.machineQuotas.length + report.omittedQuotas, providers.length)
+      const selection = { environmentId, t3ProjectId: 'demo', choiceId: env.choices[0].choiceId,
+        model: 'usable', observedAt: env.observedAt, reason: 'Fixture' }
+      assert.equal((await invoke({ selection })).preflight.catalogMatch, true)
+      for (const model of [hostile, '[redacted]']) {
+        assert.equal((await invoke({ selection: { ...selection, model } })).preflight.refusal, 'model_unconfirmed')
+      }
+    } finally {
+      await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
+      await grant(false)
+    }
+  })
+
   it('bounds escaped JSON through the builtin wrapper and reads a project beyond the first 200 directly', async () => {
     const { seed, setup, grant } = fixture()
     const turn = await setup()
@@ -391,6 +371,14 @@ export function readinessChecks(fixture: () => Fixture) {
     let calls = 0
     const connect = () => readDevT3Connection(prisma, { resolve: async () => 'fixture' }, seed.organizationId,
       instanceId, undefined, async () => { calls++; throw new McpAuthError('Denied', { statusCode: 401 }) })
+    const controller = new AbortController()
+    const late = await readDevT3Connection(prisma, { resolve: async () => 'fixture' }, seed.organizationId,
+      instanceId, controller.signal, async () => {
+        controller.abort()
+        throw new McpAuthError('Too late', { statusCode: 401 })
+      })
+    await assert.rejects(late.capabilities(), { state: 'unreachable' })
+    assert.equal(await prisma.mcpCredentialFailure.count({ where: { instanceId, credentialRef } }), 0)
     const client = await connect()
     await assert.rejects(client.capabilities(), { state: 'signed_out' })
     assert.equal(await prisma.mcpCredentialFailure.count({ where: { instanceId, credentialRef } }), 1)

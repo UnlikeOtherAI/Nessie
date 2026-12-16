@@ -11,16 +11,20 @@ const connectT3 = async (
   prisma: PrismaClient, resolver: SecretResolver, organizationId: string, instanceId: string, triggerId: string | null,
   discovery: boolean, signal?: AbortSignal, call = callInstanceTool,
 ) => {
+  signal?.throwIfAborted()
   const instance = await prisma.mcpServerInstance.findFirst({
     where: { id: instanceId, organizationId, catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user' },
     include: { catalogEntry: true },
   })
+  signal?.throwIfAborted()
   if (!instance || instance.installedBy !== instance.scopeId) throw new DevT3Error('unreachable')
   if (instance.lifecycleState === 'pending_setup') throw new DevT3Error('signed_out')
   const credentialRef = await resolveCredentialRef(prisma, instance.id, { organizationId, userId: instance.scopeId,
     expectedInstanceScope: { scopeId: instance.scopeId, scopeType: 'user' } })
+  signal?.throwIfAborted()
   if (!credentialRef) throw new DevT3Error('signed_out')
   const secret = await resolver.resolve(credentialRef)
+  signal?.throwIfAborted()
   if (!secret) throw new DevT3Error('signed_out')
   const binding = { instanceId, credentialRef }
   // Discovery creates no trigger dependency. A confirmed rejection still affects existing dependants.
@@ -29,6 +33,7 @@ const connectT3 = async (
       where: { instanceId_credentialRef: binding }, select: { failedAt: true },
     })
     : !await recordTriggerMcpDependency(prisma, { ...binding, triggerId })
+  signal?.throwIfAborted()
   if (rejected) throw new DevT3Error('signed_out')
   if (instance.lifecycleState !== 'active') throw new DevT3Error('unreachable')
   const transport = buildAuthorizedTransport({
@@ -40,7 +45,10 @@ const connectT3 = async (
     client: new DevT3Client((toolName, args) => {
       signal?.throwIfAborted()
       return call({ transport, toolName, args, timeoutMs: 35_000, abort: signal })
-    }, async () => { await recordMcpCredentialFailure(prisma, binding) }),
+    }, async () => {
+      if (signal?.aborted) throw new DevT3Error('unreachable')
+      await recordMcpCredentialFailure(prisma, binding)
+    }),
   }
 }
 

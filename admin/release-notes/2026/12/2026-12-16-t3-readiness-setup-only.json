@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Check T3 Code models during setup",
+  "changes": [
+    "Only the connection owner with Dev access can request and read a planning report. Ask the shared agent you granted access to in a direct conversation or a project room you’ve joined. Ticket runs cannot request the report.",
+    "The report lists models and effort settings for the machine. T3 Code checks the project’s workspace when work starts. Launch counts cover tickets visible to you in Dev Work."
+  ]
+}

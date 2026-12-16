@@ -51,7 +51,7 @@ export class McpClientManager {
     notification: new Set(),
   }
 
-  async open(spec: McpConnectionSpec): Promise<McpConnectionId> {
+  async open(spec: McpConnectionSpec, signal?: AbortSignal): Promise<McpConnectionId> {
     const id = randomUUID() as McpConnectionId
     const conn = new McpConnection(id, spec, {
       onState: (state) => this.emitState(id, state),
@@ -65,7 +65,7 @@ export class McpClientManager {
     })
     this.connections.set(id, conn)
     try {
-      await conn.open()
+      await conn.open(signal)
     } catch (err) {
       this.connections.delete(id)
       await conn.close().catch((error: unknown) => {

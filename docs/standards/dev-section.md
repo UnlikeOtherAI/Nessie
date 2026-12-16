@@ -376,29 +376,41 @@ Removing a registration revokes its grants and keeps the ticket history.
 
 ### Read-only T3 planning
 
-`dev_t3_readiness` is machine-only. Ask a shared agent in conversation. In **Dev › Machines › T3 Code**
-choose **Use for Dev**, set **Runs on** and grant the agent access in the app's **Agents with access**.
-Supervised runs cannot use discovery. Only granted registrations appear.
-- Setup requires the registration owner's live turn in the named project's room or their DM with the
-  agent. Name a readable, active Nessie project in this team. Setup cannot launch.
-- Active ticket work fixes the project. Only this arm reports `nessieAdmission`, covering the start
-  tool, placement and slot checks. Discovery reserves nothing. Launch rechecks admission.
-- The reply retains Dev access, project, conversation and owner restrictions. External sends are blocked.
-  Treat T3 fields as untrusted. The source is `dev_environment`. Native choices stay in `coding_session_list`.
+Only the connection owner can read the planning report. Register T3 Code in **Dev › Machines**, grant
+the shared agent access in **Agents with access**, then ask it about an active Nessie project in your
+DM with the agent or a project room you joined. You need full project access and must send the request
+yourself. Reports retain the owner, Dev, project and host conversation scopes. Supervised runs, assistants,
+system agents and inline workers cannot use this machine-only tool.
+Each call rechecks the requesting member's Dev access and supervision before looking up their granted
+T3 instances or reading credentials. Only those instances count toward the eight-environment preview.
+Ticket runs get `ticket_run_unsupported` without reading an environment. Setup reports machine `capacity`
+when available, including current session availability. It cannot admit or launch a ticket.
+C2 must call `validateDevT3Selection` server-side inside `dev_thread_start` against
+a fresh project and catalogue read before dispatch, alongside the launch permission and capacity checks.
 
-T3 can return full catalogues. Discovery previews up to 50 projects per environment, flags
-`projectsTruncated` and reads a requested ID directly. A failed default read leaves it unknown.
-Omission counts cover display limits and ambiguous entries. Favourites come first. `observedAt`
-dates the read. Catalogue age and positive provider authentication remain unknown.
-`no_reported_constraint` means T3 listed no constraint. `no_adapter` rules out child tasks only.
-`catalogMatch` rechecks a selection at most five minutes old against the same environment and T3
-project, opaque choice ID, model and supported effort. `t3ProjectAdmission` stays `unknown_until_launch`.
-`recordedLaunches` counts nonfailed links with thread IDs for this Nessie project and configured
-pair in this environment. Clipped IDs are ambiguous. The executed model remains unconfirmed until C2.
-
-Quota appears once per machine and provider. Incomplete, unavailable or ambiguous readings are unknown.
-The lowest remaining window determines the bucket. Below 15% is low, below 50% is some, otherwise plenty.
-Equal monitor fingerprints share a team-scoped key. Never add readings or infer an instance's account.
+One 20-second deadline covers access checks, discovery, capacity, T3 reads and launch history.
+Run cancellation or earlier run expiry stops discovery. A catalogue timeout leaves the environment unknown.
+If history times out after the catalogue arrives, keep the choices with `historyIncomplete: true` and
+`recordedLaunches: "unknown"`.
+Only a confirmed 401 before cancellation or expiry records a credential rejection.
+Discovery previews 50 projects and reads a requested ID directly. An invalid default leaves only the default unknown.
+Counts cover dropped providers, models, controls, effort values and quotas. Lists flag project and environment cuts.
+Checks use all usable records before display limits. External `orchestrator_capabilities` has no caller
+workspace. Its catalogue has `scope: "machine"` and `t3ProjectCompatibility: "unconfirmed"`.
+An announced model marked `not_listed` is absent from the usable machine list and cannot be selected.
+Preflight refuses a missing model with `model_unconfirmed` and never substitutes another one.
+Only `t3_thread_launch` checks the target workspace snapshot. Incomplete records can also give
+`choice_unconfirmed` or `effort_unconfirmed`. Unknown provider diagnostics do not prove unavailability.
+Preflight checks the environment, project, choice, model and effort again. The caller supplies `observedAt`.
+The five-minute freshness check cannot prove a prior read. C2 needs a verifiable receipt if provenance matters.
+Authentication and catalogue age remain unknown. `no_adapter` concerns child tasks. T3 decides admission at launch.
+`recordedLaunches` counts nonfailed links with thread IDs for that pair in this project and environment
+on tickets visible in Dev Work, including its run disclosure checks. Dev Work uses the member's projects
+and tickets they own or are assigned. Only the general Tasks route adds `includePublicProjects`.
+Full read access to an unjoined public project alone therefore adds no launches.
+Instance IDs of 60 or more characters and model IDs of 120 or more are ambiguous. Execution remains unconfirmed.
+Quota requires the pairing owner's registration. Incomplete or ambiguous data stays unknown. For each machine
+and provider, take the lowest window (low below 15%, some below 50%, otherwise plenty). Never add shared readings.
 
 ## In the phone apps
 

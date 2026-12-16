@@ -41,12 +41,12 @@ Start with existing release dates, calendar events and documents. Link the decis
 ## 4. Make a model choice that can actually run
 
 **Delivered in C1.** [Read-only T3 readiness](../standards/dev-section.md#read-only-t3-planning)
-lets the registered owner ask the granted CTO about a readable Nessie project
-in setup. Setup cannot launch. A ticket uses its own project. Compare the
+lets only the connection owner read the report in setup. Ticket runs cannot read it.
+Plan with the granted CTO in a joined project room or your DM. Compare the
 twice-weekly findings with listed models, effort controls, favourites, a requested
-T3 project default and quota per machine and provider. Only ticket work reports
-`nessieAdmission` for Nessie's own capacity and placement checks. Preflight
-reports `catalogMatch` for the exact environment, T3 project and selection.
+T3 project default and quota per machine and provider. Setup cannot launch.
+C2 must revalidate against fresh T3 reads inside `dev_thread_start` before dispatch.
+Setup preflight reports `catalogMatch` for the exact environment, T3 project and selection.
 `no_reported_constraint` leaves authentication unknown. `no_adapter` concerns
 child tasks. `t3ProjectAdmission` remains `unknown_until_launch`. The configured
 choices in `recordedLaunches` cannot confirm which model ran. Keep native
@@ -64,7 +64,7 @@ choices in `coding_session_list`.
 
 **Left for C2.** Carry the choice and [reason](../../worker/src/run/ticket-coding-model-guidance.ts) through Dev dispatch, validate again before spending and record the actual selection and result in the launch receipt. Verify each provider independently, including Gemini. Compare similar completed work by time to acceptance, retries, measured cost and defects found in review.
 
-**Prove it.** Run the twice-weekly check across a restart. A newly announced model absent from the live list remains unavailable. Give the CTO two Codex and two Claude accounts with different grants and a duplicate login on another machine. Do not double-count capacity or leak the account owner. Compare a translation edit with an equally small permission change. Confirm a revoked choice is refused, an explicit user choice is honoured and a lost launch receipt never creates a second session.
+**Prove it.** Run the twice-weekly check across a restart. A model missing from a short or incomplete list remains unconfirmed. Refuse that selection until verified. C2 may add a targeted search. C1 sends neither search nor refresh. Give the CTO two Codex and two Claude accounts with different grants and a duplicate login on another machine. Do not double-count capacity or leak the account owner. Compare a translation edit with an equally small permission change. Confirm a revoked choice is refused, an explicit user choice is honoured and a lost launch receipt never creates a second session.
 
 ## 5. Execution and recovery in T3
 

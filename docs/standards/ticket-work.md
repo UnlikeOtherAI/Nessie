@@ -18,7 +18,9 @@ The CTO with Project operator access can use `project_setup_read` on the
 requester's own live turn. This read is machine-only through the CTO,
 Project Manager and Agent Designer tools. The board settings conversation
 is the app doorway. There is no separate HTTP setup endpoint. Background,
-restart, resume-run and continuation calls are refused. All three tools
+restart, resume-run and continuation calls are refused. The CTO reads only
+in the requester's DM with it or a project room the requester has joined,
+the same turn check as `dev_t3_readiness`. All three tools
 use the selected team and live board editor access. Read the native board,
 column and agent IDs, public room bindings and enabled ticket tools. If there is
 no board, offer the existing board creation flow. A connected GitHub repository
