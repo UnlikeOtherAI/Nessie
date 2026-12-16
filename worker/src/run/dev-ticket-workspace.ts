@@ -83,12 +83,13 @@ export async function matchingProjects(route: TicketWorkspace, client: DevT3Clie
 }
 
 export const digest = (value: unknown) => createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')
+const byOptionId = (left: { id: string }, right: { id: string }) =>
+  left.id < right.id ? -1 : left.id === right.id ? 0 : 1
 const selection = z.object({
   choiceId: field, model: field, effort: field.refine(text => text.length <= 64).optional(), options: z.array(z.object({
     id: field, value: z.union([field, z.boolean()]),
   }).strict()).max(32).default([]),
-}).strict().transform(choice => ({ ...choice, options: [...choice.options].sort((a, b) =>
-  a.id < b.id ? -1 : a.id === b.id ? 0 : 1) }))
+}).strict().transform(choice => ({ ...choice, options: [...choice.options].sort(byOptionId) }))
 export const startArgs = z.object({
   taskId: id, environmentId: id, t3ProjectId: field, requestKey: id, role: z.literal('implementer'),
   title: z.string().trim().min(1).max(300), message: z.string().trim().min(1).max(20_000),
@@ -140,7 +141,7 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client, 
     throw new Error('Select one advertised effort option.')
   }
   const options = choice.effort === undefined ? choice.options
-    : [...choice.options, { id: model!.effortOptionId!, value: choice.effort }]
+    : [...choice.options, { id: model!.effortOptionId!, value: choice.effort }].sort(byOptionId)
   const effort = choice.effort ?? optionEffort?.value
   const checked = validateDevT3Selection({ environmentId: input.environmentId, t3ProjectId: input.t3ProjectId,
     choiceId: choice.choiceId, reason: input.selectionReason, model: choice.model,

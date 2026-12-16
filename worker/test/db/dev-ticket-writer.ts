@@ -103,13 +103,15 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
         options: [{ id: 'speed', value: 'normal' }, { id: 'effort', value: 'high' }] } } }
   }, async () => {})
   const connect = async () => ({ client, credentialDigest })
-  const args = fixtureStart(seed, taskId, environmentId)
-  await checkPlacement(ctx, route, args)
-  args.modelSelection.options.push({ id: 'speed', value: 'normal' })
+  const fixture = fixtureStart(seed, taskId, environmentId)
+  await checkPlacement(ctx, route, fixture)
+  const args = { ...fixture, modelSelection: { ...fixture.modelSelection,
+    effort: 'high', options: [{ id: 'speed', value: 'normal' }] } }
   const start = (extra = {}) => runDevThread('dev_thread_start', { ...args, ...extra }, ctx, connect, routes)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, model: 'missing' } }), /model_unconfirmed/)
-  await assert.rejects(start({ modelSelection: { ...args.modelSelection, options: [{ id: 'effort', value: 'low' }] } }),
-    /effort_unconfirmed/)
+  await assert.rejects(start({ modelSelection: { ...args.modelSelection, effort: 'low' } }), /effort_unconfirmed/)
+  await assert.rejects(start({ modelSelection: { ...args.modelSelection, options: [{ id: 'effort', value: 'high' }] } }),
+    /Select one advertised effort option/)
   assert.ok(!calls.includes('t3_thread_launch'))
   await assert.rejects(start(), /unreachable/)
   assert.equal(seen.size, 1)
@@ -133,8 +135,6 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   assert.deepEqual(one, two)
   assert.equal(seen.size, 1)
   assert.deepEqual(await start(), one)
-  assert.deepEqual(await start({ modelSelection: { ...args.modelSelection,
-    options: [...args.modelSelection.options].reverse() } }), one)
   assert.deepEqual(await recover(), one)
   assert.equal((await readWriter(prisma, id))?.intent.sealedStart, undefined)
   assert.equal(await prisma.devThreadLink.count({ where: { taskId } }), 1)
