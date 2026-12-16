@@ -29,7 +29,7 @@
       "<strong>Nessie 作为一个应用从外部连接它</strong>，且只在开发者选择时才连接。开发者在 T3 Code 中批准连接，也可以在那里撤销。",
       "<strong>Nessie 为工单启动的线程就是普通的 T3 Code 线程。</strong>它会出现在 T3 Code 自己的应用中，与开发者的其他线程并列。",
       "<strong>回复和引导线程在 T3 Code 中进行。</strong>Dev 以只读方式展示线程做了什么，并通过 <strong>Open in T3 Code</strong>（在 T3 Code 中打开）在 T3 Code 中打开它。",
-      "<strong>Nessie 只读取它为工单启动的线程。</strong>开发者的其他 T3 Code 线程永远不会在 Nessie 中列出或被读取。工单会显示工作分支和上次运行使用的模型。断开连接后，请恢复原来的会话。"
+      "<strong>Nessie 只读取它为工单启动的线程。</strong>开发者的其他 T3 Code 线程永远不会在 Nessie 中列出或被读取。工单会显示工作分支和上次运行使用的模型。断开连接后，请恢复原来的会话。每次推送更改后都需要重新审核。电脑所有者会单独批准每项设置请求。"
     ],
     "native": "Nessie Computer 自己运行的编程会话仍像以前一样工作：它们出现在同样的列表中，由所有者在 Dev 中各自的页面上回复。"
   },

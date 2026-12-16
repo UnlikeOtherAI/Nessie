@@ -29,7 +29,7 @@
       "<strong>Nessie se conectează la el din exterior, ca aplicație</strong>, și numai când alege dezvoltatorul. Dezvoltatorul aprobă conexiunea în T3 Code și o poate revoca acolo.",
       "<strong>Un fir pe care Nessie îl pornește pentru un tichet este un fir T3 Code obișnuit.</strong> Apare în aplicațiile T3 Code alături de celelalte fire ale dezvoltatorului.",
       "<strong>Răspundeți firelor și le ghidați în T3 Code.</strong> Dev arată, doar în citire, ce a făcut un fir și îl deschide în T3 Code cu <strong>Open in T3 Code</strong> (Deschide în T3 Code).",
-      "<strong>Nessie citește doar firele pe care le-a pornit pentru tichete.</strong> Celelalte fire T3 Code ale unui dezvoltator nu sunt niciodată listate sau citite în Nessie. Tichetul arată ramura de lucru și modelul folosit la ultima rulare. Dacă se întrerupe conexiunea, reia aceeași sesiune."
+      "<strong>Nessie citește doar firele pe care le-a pornit pentru tichete.</strong> Celelalte fire T3 Code ale unui dezvoltator nu sunt niciodată listate sau citite în Nessie. Tichetul arată ramura de lucru și modelul folosit la ultima rulare. Dacă se întrerupe conexiunea, reia aceeași sesiune. Fiecare trimitere de modificări invalidează verificarea anterioară. Proprietarul computerului aprobă separat fiecare solicitare de configurare."
     ],
     "native": "Sesiunile de programare pe care le rulează însuși Nessie Computer funcționează ca înainte: apar în aceleași liste, iar proprietarul le răspunde pe pagina lor din Dev."
   },

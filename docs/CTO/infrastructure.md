@@ -70,7 +70,10 @@ choices in `coding_session_list`.
 
 **C2 implementation.** [Ticket writers](../standards/ticket-writers.md) reserve one implementation across
 T3 and native starts. The ticket and Dev Work show the same writer. The worker can publish the verified
-branch through Forgejo or GitHub. Operator setup and the live evaluation below remain outstanding.
+branch through Forgejo or GitHub and request a read-only review pinned to its head. Withdrawal now
+requires a host acknowledgement covering the writer, queued turns and Git access. The worker-side
+contract has isolated fixture coverage. The deployment still needs a trusted host supervisor and
+the live evaluation below.
 The external T3 launch creates a top-level thread. A parent ID is recorded only when T3 supplies one.
 
 **Reuse.** [Dev](../standards/dev-section.md) discovers connected environments and can start, read, wait, send to and interrupt a [ticket-linked thread](../../worker/src/run/dev-thread-tools.ts). The [authority check](../../worker/src/run/dev-thread-authority.ts) requires live ticket work and the right Accounts grant for an ordinary shared CTO. A person still signs in and answers protected prompts in T3. The [existing ticket start](../../api/src/routes/ticket-work.ts) checks assignment and board rules. A design discussion confers no launch permission.

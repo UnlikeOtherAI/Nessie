@@ -27,7 +27,9 @@ launch targets. Every entry must pass `workspaceSchema` in the worker.
   Worktrees alone do not enforce OS or server permissions. This is a deployment prerequisite.
 - For missing components, `dev_thread_provision` asks the Computer owner about one component and
   version. The existing one-time approval card pins the decision to that owner. Declining leaves
-  setup unchanged. Approval requests operator work. Verify the installation before updating inventory.
+  setup unchanged. A private copy reaches the owner through their assistant if they cannot read the
+  ticket channel. Only a person can decide. Approval resumes the saved operation and requests operator
+  work. Verify the installation before updating inventory.
 
 ## Start, resume and publish
 
@@ -42,15 +44,50 @@ seals the original request until it has the T3 thread ID, then drops the sealed 
 remote request ID survive a worker restart. A different selection, registration, grant or work
 generation cannot adopt an outcome. While a start or follow-up remains ambiguous, keep that writer.
 A pause or disconnect retains its reservation. The worker retries cleanup after withdrawal and needs
-an idle acknowledgement on the original connection before release. Native starts use the daemon's
+a shutdown receipt from the original host before release. Native starts use the daemon’s
 command receipt. A missing heartbeat never releases a writer.
 
-A move to another Computer needs a released reservation, the same assignment, a confirmed PR and an
+A host-confirmed refusal before work began permits a fresh selection. Once work begins,
+a move to another Computer needs a released reservation, the same assignment, a confirmed PR and an
 independent read of the published branch and head. The target checkout must already contain that
 commit. T3 starts its isolated worktree from the exact SHA. The original PR marker follows the handoff.
 
 After pushing, use `dev_thread_publish` with the session ID and full head SHA. The worker reads the
 repository ID, branch, publisher and PR independently, including both refs, ticket and writer marker.
-It posts at most once, then reconciles by reading the same host. If the first response was lost,
+It saves the proposed head before claiming the POST. A definitive refusal allows a corrected request.
+After dispatch, Nessie reads the same host to reconcile uncertainty. If the first response was lost,
 repeat the same call. A changed head requires fresh verification and invalidates review.
 An unresolved attempt stays reserved for investigation. No tool here authorizes merge or deployment.
+
+## Original host and review
+
+Set `NESSIE_TICKET_HOST_SOCKET` to the absolute path of the operator’s Unix socket. Only the
+worker and trusted host supervisor should have access. Keep the supervisor available after Dev
+registration removal. The worker has a client for this contract. A deployment needs a supervisor
+that enforces it on each approved Computer. Standard T3 MCP alone cannot revoke Git access.
+
+Each connection carries one newline-terminated JSON request and one response. The request is
+`hostRequest` in [the worker](../../worker/src/run/dev-ticket-host.ts). It binds the Computer,
+registration, instance, project, repository, branch, generation, assignment and both request IDs.
+The response contains `binding`, the SHA-256 hex digest of the canonical request JSON, and a typed
+`result`. Socket ownership supplies trust. The digest pairs a response with its exact request.
+
+- **claim** grants exclusive isolated branch access for the launch ID. Repeating a claim must be
+  idempotent. A fenced ID stays fenced permanently.
+- **lookup** reads the launch ledger by the original T3 client request ID. Return the original
+  thread ID or null. Never dispatch a start from this operation.
+- **fence** prevents future starts or sends for the claim, disables queued work, stops the writer
+  and revokes its branch credential. Acknowledge all four conditions before release. Confirm
+  `noWork` only when the host proves no work happened. For an ambiguous PR creation, a supervisor
+  with independent proof the POST never left the publisher can acknowledge
+  `publicationNeverDispatched`. The worker also checks the repository for the original PR.
+  A timeout or an absent PR alone leaves the writer reserved.
+- **review** runs the ticket policy's provider and model in an independent, read-only checkout of
+  the verified PR head. Use the review key for idempotency. Never provide a push credential. The
+  worker checks the head with the forge before and after `dev_thread_review`, then saves the
+  verdict in the ticket’s delivery receipt. A repair requires fresh publication and review.
+  This receipt alone cannot move a ticket to Done or merge its PR.
+
+Every completed send has a durable request key and message digest. Replaying an older key returns
+its receipt without selecting that turn. Dev Work and the ticket worker show only local timeline
+entries with matching authorised run receipts. Historical links without receipts show status only.

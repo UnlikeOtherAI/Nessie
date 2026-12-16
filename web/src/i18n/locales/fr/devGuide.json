@@ -29,7 +29,7 @@
       "<strong>Nessie s’y connecte de l’extérieur, en tant qu’application</strong>, et seulement si le développeur le choisit. Le développeur approuve la connexion dans T3 Code et peut l’y révoquer.",
       "<strong>Un fil que Nessie démarre pour un ticket est un fil T3 Code ordinaire.</strong> Il apparaît dans les applications de T3 Code à côté des autres fils du développeur.",
       "<strong>Vous répondez aux fils et les pilotez dans T3 Code.</strong> Dev montre, en lecture seule, ce qu’un fil a fait et l’ouvre dans T3 Code avec <strong>Ouvrir dans T3 Code</strong>.",
-      "<strong>Nessie ne lit que les fils qu’elle a démarrés pour des tickets.</strong> Les autres fils T3 Code d’un développeur ne sont jamais listés ni lus dans Nessie. Le ticket indique la branche de travail et le modèle utilisé lors de la dernière exécution. Après une déconnexion, reprenez la même session."
+      "<strong>Nessie ne lit que les fils qu’elle a démarrés pour des tickets.</strong> Les autres fils T3 Code d’un développeur ne sont jamais listés ni lus dans Nessie. Le ticket indique la branche de travail et le modèle utilisé lors de la dernière exécution. Après une déconnexion, reprenez la même session. Chaque envoi de modifications annule la validation précédente. Le propriétaire de l’ordinateur approuve chaque demande de configuration séparément."
     ],
     "native": "Les sessions de programmation que Nessie Computer exécute lui-même fonctionnent comme avant : elles figurent dans les mêmes listes et leur propriétaire y répond sur leur page dans Dev."
   },

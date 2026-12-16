@@ -29,7 +29,7 @@
       "<strong>Nessie se nanj poveže od zunaj, kot aplikacija</strong>, in samo, ko se razvijalec tako odloči. Razvijalec povezavo odobri v T3 Code in jo lahko tam prekliče.",
       "<strong>Nit, ki jo Nessie zažene za nalogo, je običajna nit v T3 Code.</strong> Pojavi se v aplikacijah samega T3 Code ob drugih razvijalčevih nitih.",
       "<strong>Na niti odgovarjate in jih usmerjate v T3 Code.</strong> Dev pokaže, kaj je nit naredila, samo za branje, in jo odpre v T3 Code z gumbom <strong>Odpri v T3 Code</strong>.",
-      "<strong>Nessie bere samo niti, ki jih je zagnal za naloge.</strong> Drugih razvijalčevih niti v T3 Code v Nessie nikoli ne navede in jih ne bere. V zahtevku vidite delovno vejo in model zadnjega zagona. Po prekinitvi povezave nadaljujte isto sejo."
+      "<strong>Nessie bere samo niti, ki jih je zagnal za naloge.</strong> Drugih razvijalčevih niti v T3 Code v Nessie nikoli ne navede in jih ne bere. V zahtevku vidite delovno vejo in model zadnjega zagona. Po prekinitvi povezave nadaljujte isto sejo. Po vsakem pošiljanju sprememb je potreben nov pregled. Lastnik računalnika odobri vsako zahtevo za nastavitev posebej."
     ],
     "native": "Programerske seje, ki jih Nessie Computer poganja sam, delujejo kot prej: prikažejo se na istih seznamih, njihov lastnik pa nanje odgovarja na njihovi strani v razdelku Dev."
   },

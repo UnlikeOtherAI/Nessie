@@ -29,7 +29,7 @@
       "<strong>Nessie ona dışarıdan, bir uygulama olarak bağlanır</strong> ve yalnızca geliştirici istediğinde. Geliştirici bağlantıyı T3 Code’da onaylar ve oradan iptal edebilir.",
       "<strong>Nessie’nin bir görev için başlattığı thread, sıradan bir T3 Code thread’idir.</strong> T3 Code’un kendi uygulamalarında geliştiricinin diğer thread’lerinin yanında görünür.",
       "<strong>Thread’leri T3 Code’da yanıtlar ve yönlendirirsiniz.</strong> Dev bir thread’in ne yaptığını salt okunur olarak gösterir ve <strong>Open in T3 Code</strong> (T3 Code’da aç) ile onu T3 Code’da açar.",
-      "<strong>Nessie yalnızca görevler için kendi başlattığı thread’leri okur.</strong> Geliştiricinin diğer T3 Code thread’leri Nessie’de hiçbir zaman listelenmez ve okunmaz. İş kaydında çalışma dalını ve son çalıştırmada kullanılan modeli görürsünüz. Bağlantı kesilirse aynı oturuma devam edin."
+      "<strong>Nessie yalnızca görevler için kendi başlattığı thread’leri okur.</strong> Geliştiricinin diğer T3 Code thread’leri Nessie’de hiçbir zaman listelenmez ve okunmaz. İş kaydında çalışma dalını ve son çalıştırmada kullanılan modeli görürsünüz. Bağlantı kesilirse aynı oturuma devam edin. Her yeni gönderim önceki incelemeyi geçersiz kılar. Bilgisayarın sahibi her kurulum isteğini ayrı ayrı onaylar."
     ],
     "native": "Nessie Computer’ın kendisinin çalıştırdığı kodlama oturumları eskisi gibi çalışır: aynı listelerde görünür ve sahibi onları Dev’deki kendi sayfalarında yanıtlar."
   },

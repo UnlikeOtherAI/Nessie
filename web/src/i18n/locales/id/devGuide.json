@@ -29,7 +29,7 @@
       "<strong>Nessie terhubung dari luar, sebagai aplikasi</strong>, dan hanya jika pengembang memilihnya. Pengembang menyetujui koneksi di T3 Code dan bisa mencabutnya di sana.",
       "<strong>Thread yang dimulai Nessie untuk sebuah tiket adalah thread T3 Code biasa.</strong> Thread itu muncul di aplikasi T3 Code bersama thread lain milik pengembang.",
       "<strong>Anda menjawab dan mengarahkan thread di T3 Code.</strong> Dev menampilkan apa yang dilakukan thread secara hanya baca, dan membukanya di T3 Code lewat <strong>Buka di T3 Code</strong>.",
-      "<strong>Nessie hanya membaca thread yang dimulainya untuk tiket.</strong> Thread T3 Code lain milik pengembang tidak pernah dicantumkan atau dibaca di Nessie. Tiket menampilkan cabang kerja dan model yang digunakan pada proses terakhir. Jika koneksi terputus, lanjutkan sesi yang sama."
+      "<strong>Nessie hanya membaca thread yang dimulainya untuk tiket.</strong> Thread T3 Code lain milik pengembang tidak pernah dicantumkan atau dibaca di Nessie. Tiket menampilkan cabang kerja dan model yang digunakan pada proses terakhir. Jika koneksi terputus, lanjutkan sesi yang sama. Setiap kali perubahan dikirim, tinjauan sebelumnya tidak berlaku lagi. Pemilik komputer menyetujui setiap permintaan penyiapan secara terpisah."
     ],
     "native": "Sesi coding yang dijalankan Nessie Computer sendiri tetap bekerja seperti sebelumnya: muncul di daftar yang sama, dan pemiliknya menjawabnya di halaman sesi tersebut di Dev."
   },
