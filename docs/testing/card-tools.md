@@ -16,6 +16,17 @@ moves into its synthetic column. Keep
 through installed Chrome’s native WebMCP `getTools`/`executeTool`; absence fails
 that run instead of installing a substitute API.
 
+`nessie_task_assignee_list`, `nessie_task_assign` and an agent assignee on
+`nessie_task_create` act as the person, admitted with `admitMcpAgentActor` as
+the agent tools are. The endpoint's team actor carries no prepared human
+authority, and a UOA team's agent entitlement reads only a prepared one, so
+without it the list held people and no agents while `nessie_agent_list` showed
+the account its agents. `test/mcp-task-assignment-uoa-db.test.ts`, in the same
+gate, uses a UOA-shaped team: its own agent is listed, assigned and replayed
+without a second event; another team's agent and someone else's private agent
+are refused; a UOA outage answers `AUTHORIZATION_UNAVAILABLE` and an identity
+outside the team `NOT_A_MEMBER`, never an empty list.
+
 The browser SDK `test` covers single-owner first-party/drop-in publication and
 bridge disposal. Its local `test:e2e:capabilities` gate with
 `SITE_AGENT_NATIVE_WEBMCP=1` and `CHROMIUM_PATH` requires a real native WebMCP

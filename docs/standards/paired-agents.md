@@ -806,19 +806,6 @@ ticket that exists. The project's access is decided before the board, labels,
 type or epic is read. A new ticket is announced to the open boards of its team,
 as one made in Nessie is.
 
-`nessie_task_assignee_list` and `nessie_task_assign` (`boards_read`,
-`boards_write`) read and assign as the person, admitted first with
-`admitMcpAgentActor` exactly as the agent tools are. The endpoint's team actor
-carries no prepared human authority, and in a UOA team the agent entitlement
-(`listAgentsForUser`, `isAgentAccessibleToActor`) reads only a prepared actor,
-so without admission the list held people and no agents while
-`nessie_agent_list` showed the same account its agents. An agent assignee on
-`nessie_task_create` is checked against the same admitted actor. A UOA outage
-answers `AUTHORIZATION_UNAVAILABLE` and an identity outside the selected team
-answers `NOT_A_MEMBER`; neither is ever an empty list.
-`api/test/mcp-task-assignment-uoa-db.test.ts` holds this against a UOA-shaped
-team.
-
 `documents` on `nessie_task_get` lists the linked pages the person may read
 (`listTaskDocumentLinks`, `knowledge_page` view policy, `documents_read`). A
 withheld link, including one whose page or folder access changed, is left out
