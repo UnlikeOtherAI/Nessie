@@ -1,12 +1,14 @@
 import { readDevAgentCapacity, type DevAllowanceObservation } from '@nessie/executor-manage'
 import { devT3Readiness, DevT3Error, DevT3ProjectUnlisted, readDevT3Connection, validateDevT3Selection,
-  type DevT3Readiness } from '@nessie/mcp-manage'
-import { DevPlacementSchema, DevT3ReadinessInputSchema, redactDetectedSecrets } from '@nessie/schemas'
+  safeDevT3Field, type DevT3Readiness } from '@nessie/mcp-manage'
+import { filterReadableRunDerivedIds } from '@nessie/runtime'
+import { projectTaskVisibilityFor, projectTaskVisibilityWhere } from '@nessie/team-admin'
+import { DevT3ReadinessInputSchema, redactDetectedSecrets } from '@nessie/schemas'
 import { authorizeDevReadiness, devReadinessEnvironments } from './dev-thread-authority.js'
 import { actorContextInTeam } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
-type Access = Awaited<ReturnType<typeof authorizeDevReadiness>>
+type Access = NonNullable<Awaited<ReturnType<typeof authorizeDevReadiness>>>
 type Environment = Awaited<ReturnType<typeof devReadinessEnvironments>>['environments'][number]
 type Client = Awaited<ReturnType<typeof readDevT3Connection>>
 type Preview = Awaited<ReturnType<Client['projectPreview']>>
@@ -25,10 +27,10 @@ async function readCatalog(ctx: BuiltinToolRuntimeContext, env: Environment, pro
   const preview = await client.projectPreview()
   signal.throwIfAborted()
   const capabilities = await client.capabilities()
+  signal.throwIfAborted()
   let project: Awaited<ReturnType<Client['projectRead']>> | 'unknown' | undefined
   let unlisted = false
   if (projectId) {
-    signal.throwIfAborted()
     try {
       project = await client.projectRead(projectId)
     } catch (error) {
@@ -37,17 +39,39 @@ async function readCatalog(ctx: BuiltinToolRuntimeContext, env: Environment, pro
       unlisted = error instanceof DevT3ProjectUnlisted
     }
   }
+  signal.throwIfAborted()
   return { ...preview, project, capabilities, unlisted, observedAt: new Date() }
 }
 
-async function launchHistory(ctx: BuiltinToolRuntimeContext, access: Access, environmentId: string) {
-  const { organizationId, teamId, projectId } = access
-  const rows = await ctx.prisma.devThreadLink.groupBy({
-    by: ['provider', 'model'],
-    where: { organizationId, teamId, projectId, environmentId, threadId: { not: null },
-      state: { not: 'failed' }, provider: { not: null }, model: { not: null } },
+async function launchHistory(ctx: BuiltinToolRuntimeContext, access: Access, environmentId: string,
+  signal: AbortSignal) {
+  const { organizationId, teamId, projectId, member } = access
+  const { prisma } = ctx
+  const where = { organizationId, teamId, projectId, environmentId, threadId: { not: null },
+    state: { not: 'failed' }, provider: { not: null }, model: { not: null } }
+  const links = await prisma.devThreadLink.groupBy({ by: ['taskId'], where })
+  signal.throwIfAborted()
+  if (!links.length) return []
+  const visibility = await projectTaskVisibilityFor(prisma, member)
+  signal.throwIfAborted()
+  const tasks = await prisma.task.findMany({
+    where: { organizationId, projectId, id: { in: links.map(link => link.taskId) },
+      AND: [projectTaskVisibilityWhere(visibility)] },
+    select: { id: true, runId: true },
+  })
+  signal.throwIfAborted()
+  const readable = await filterReadableRunDerivedIds(prisma, {
+    organizationId, sourceActor: member.actorContext, userId: member.userId,
+    uoaIdentity: member.actorContext.actionContext.uoaIdentity,
+    runIds: tasks.flatMap(task => task.runId ? [task.runId] : []),
+  })
+  signal.throwIfAborted()
+  const taskIds = tasks.filter(task => !task.runId || readable.has(task.runId)).map(task => task.id)
+  const rows = await prisma.devThreadLink.groupBy({
+    by: ['provider', 'model'], where: { ...where, taskId: { in: taskIds } },
     _count: { _all: true }, _max: { startedAt: true },
   })
+  signal.throwIfAborted()
   return rows.map(row => ({ provider: row.provider, model: row.model,
     count: row._count._all, latestAt: row._max.startedAt }))
 }
@@ -67,26 +91,18 @@ export function quota(provider: string, readings: DevAllowanceObservation[]) {
 
 async function capacityFor(ctx: BuiltinToolRuntimeContext, access: Access, environments: Environment[]) {
   const { prisma, executorCommandEncryptionSecret: encryption } = ctx
-  const placement = access.taskId ? DevPlacementSchema.parse(await prisma.devTicketPlacement.findUnique({
-    where: { taskId: access.taskId }, select: { platform: true, pinnedMachineId: true },
-  }) ?? { platform: null, pinnedMachineId: null }) : null
   const ids = environments.flatMap(env => env.machineId ? [env.machineId] : [])
   const readings = new Map<string, DevAllowanceObservation[]>()
   const machines = encryption && ids.length ? await readDevAgentCapacity(prisma, encryption,
-    actorContextInTeam(ctx.actorContext, access.teamId), ctx.agentId, new Date(), ids, placement,
+    actorContextInTeam(ctx.actorContext, access.teamId), ctx.agentId, new Date(), ids, null,
     environments.map(({ id, machineId, ownerId }) => ({
       machineId, ownerId,
       observe: (reading: DevAllowanceObservation) => readings.set(id, [...(readings.get(id) ?? []), reading]),
     }))) : []
   return (env: Environment) => {
     const machine = machines.find(item => item.id === env.machineId)
-    const admitted = env.machineId ? machine?.now.sessions.available
-      : !placement?.platform && !placement?.pinnedMachineId
     return {
       capacity: machine ? { sessions: machine.sessions, admission: machine.now.sessions } : null,
-      ...(access.taskId ? {
-        nessieAdmission: Boolean(ctx.resolvedBuiltinToolIds?.has('dev_thread_start') && admitted),
-      } : {}),
       readings: readings.get(env.id) ?? [],
     }
   }
@@ -94,8 +110,11 @@ async function capacityFor(ctx: BuiltinToolRuntimeContext, access: Access, envir
 
 // Redact fields in isolation. Scanning a credential URL in serialized JSON can consume the next field.
 function reportJson(value: unknown) {
+  // Escape URL separators and PEM delimiters after scanning each field. The wrapper's
+  // plain-text scanner must never join a URL or key fragment to a later JSON value.
   return JSON.stringify(value, (_, field) =>
-    typeof field === 'string' && redactDetectedSecrets(field) !== field ? '[redacted]' : field)
+    typeof field === 'string' && !safeDevT3Field(field) ? '[redacted]' : field)
+    .replaceAll('://', ':\\/\\/').replaceAll('-----BEGIN', '\\u002d----BEGIN')
 }
 
 // Charge complete JSON records, including string escaping. Reserve space for counters and the envelope.
@@ -129,28 +148,40 @@ function boundedCatalog(catalog: DevT3Readiness & Preview, limit: number) {
 
 export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: unknown,
   connect = readDevT3Connection): Promise<ToolExecutionResult> {
+  const unsupported = { toolName: 'dev_t3_readiness', inputSummary: '', outputPreview: JSON.stringify({
+    state: 'ticket_run_unsupported', nextStep: 'plan_in_setup_or_launch_preflight',
+  }) }
+  if (ctx.runContext?.run.ticketWorkId || ctx.actorContext.actionContext.ticketWorkId) return unsupported
+  const remainingMs = ctx.expiresBy ? Math.min(20_000, ctx.expiresBy.getTime() - Date.now()) : 20_000
+  if (remainingMs <= 0) throw new DevT3Error('unreachable')
+  const timeout = AbortSignal.timeout(remainingMs)
+  const deadline = ctx.signal ? AbortSignal.any([ctx.signal, timeout]) : timeout
+  deadline.throwIfAborted()
   const input = DevT3ReadinessInputSchema.parse(args)
-  const access = await authorizeDevReadiness(ctx, input.projectId)
+  const access = await authorizeDevReadiness(ctx, deadline, input.projectId)
+  if (!access) return unsupported
+  deadline.throwIfAborted()
   const encryption = ctx.executorCommandEncryptionSecret
   if (!encryption) throw new Error('T3 discovery requires an encryption key.')
   const environmentId = input.environmentId ?? input.selection?.environmentId
   const t3ProjectId = input.t3ProjectId ?? input.selection?.t3ProjectId
-  const { environments, emptyState, truncated } = await devReadinessEnvironments(ctx, access, environmentId)
+  const { environments, emptyState, truncated } = await devReadinessEnvironments(ctx, access, deadline, environmentId)
+  deadline.throwIfAborted()
   const capacity = await capacityFor(ctx, access, environments)
+  deadline.throwIfAborted()
   const results = []
   const quotaKeys = new Set<string>()
   const quotas = new Map<string, { machineId: string; provider: string } & ReturnType<typeof quota>>()
-  let target: DevT3Readiness['choices'] | null = null
+  let target: DevT3Readiness | null = null
   let projectConfirmed = false
-  const controller = new AbortController()
-  const deadline = controller.signal
-  const timer = setTimeout(() => controller.abort(), 20_000)
+  let stop: () => void
   const expired = new Promise<never>((_, reject) => {
-    if (!environments.length) return
-    deadline.addEventListener('abort', () => reject(new DevT3Error('unreachable')), { once: true })
+    stop = () => reject(new DevT3Error('unreachable'))
   })
+  deadline.addEventListener('abort', stop!, { once: true })
   try {
     for (const env of environments) {
+      ctx.signal?.throwIfAborted()
       const { readings, ...machine } = capacity(env)
       const base = { machineId: env.machineId, ...machine }
       let catalog
@@ -158,15 +189,19 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
         deadline.throwIfAborted()
         catalog = await Promise.race([readCatalog(ctx, env, t3ProjectId, connect, deadline), expired])
       } catch (error) {
+        ctx.signal?.throwIfAborted()
         const reason = error instanceof DevT3Error ? error.state : 'unreachable'
         results.push({ ...base, environmentId: env.id, state: 'unknown', reason, nextStep: nextStep[reason],
           source: 'dev_environment', observedAt: new Date().toISOString(), t3ProjectAdmission: 'unknown_until_launch' })
         continue
       }
+      deadline.throwIfAborted()
+      const history = await launchHistory(ctx, access, env.id, deadline)
+      deadline.throwIfAborted()
       const readiness = devT3Readiness({ ...access, environmentId: env.id, encryption }, catalog.capabilities,
-        catalog.observedAt, await launchHistory(ctx, access, env.id), input.announced, catalog.project)
+        catalog.observedAt, history, input.announced, catalog.project)
       if (input.selection) {
-        target = readiness.choices
+        target = readiness
         projectConfirmed = !!catalog.project && catalog.project !== 'unknown'
       }
       const report = boundedCatalog({ ...readiness, projects: catalog.projects,
@@ -184,16 +219,17 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
           : !env.machineId ? { nextStep: 'dev_machines_runs_on' } : {}) })
     }
   } finally {
-    clearTimeout(timer)
+    deadline.removeEventListener('abort', stop!)
   }
   const machineQuotas: Array<{ machineId: string; provider: string } & ReturnType<typeof quota>> = []
   const result = {
     ...(results.length ? { state: results.some(item => item.state === 'listed') ? 'listed' : 'unknown' }
       : { state: emptyState, nextStep: nextStep[emptyState] }),
-    arm: access.taskId ? 'ticket' : 'setup', projectId: access.projectId, environments: results,
+    arm: 'setup', projectId: access.projectId, environments: results,
     environmentsTruncated: truncated, machineQuotas, omittedQuotas: quotaKeys.size,
     ...(input.selection ? { preflight: validateDevT3Selection(input.selection, {
-      environmentId: environmentId!, t3ProjectId: t3ProjectId!, choices: target, projectConfirmed,
+      environmentId: environmentId!, t3ProjectId: t3ProjectId!, projectConfirmed,
+      choices: target?.choices ?? null, omittedProviders: target?.omittedProviders ?? 0,
     }) } : {}),
   }
   let remaining = 28_000 - reportJson(result).length
@@ -209,7 +245,7 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
     result.environmentsTruncated = true
   }
   const outputPreview = reportJson(result)
-  // Fail closed if separate fields combine into a credential pattern at the wrapper boundary.
+  // The shared wrapper must preserve this exact JSON.
   if (redactDetectedSecrets(outputPreview) !== outputPreview) throw new Error('Cannot safely display this T3 report.')
   return { toolName: 'dev_t3_readiness', inputSummary: '', outputPreview }
 }

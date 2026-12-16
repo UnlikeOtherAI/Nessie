@@ -115,7 +115,7 @@ test('wire and input boundaries reject malformed envelopes and unbound selection
 
 test('catalogue match binds both IDs and never asserts project permission or authentication', () => {
   const { choices } = devT3Readiness(scope, { providers: [provider] }, now, [])
-  const target = { environmentId: scope.environmentId, t3ProjectId: 'project', choices, projectConfirmed: true }
+  const target = { environmentId: scope.environmentId, t3ProjectId: 'project', choices, projectConfirmed: true, omittedProviders: 0 }
   assert.equal(choices[0]?.providerAuth, 'unknown')
   assert.equal(choices[0]?.status, 'no_reported_constraint')
   assert.deepEqual(validateDevT3Selection(selection, target, now), { catalogMatch: true, checkedAt: now.toISOString() })
@@ -139,8 +139,21 @@ test('catalogue match binds both IDs and never asserts project permission or aut
     const report = devT3Readiness(scope, { providers: [constrained] }, now, [])
     assert.equal(report.choices[0]?.status, status)
     assert.equal(report.choices[0]?.canRunChildTask, false)
-    assert.equal(validateDevT3Selection(selection, { ...target, choices: report.choices }, now).catalogMatch, status === 'no_adapter')
+    const result = validateDevT3Selection(selection, { ...target, choices: report.choices }, now)
+    assert.equal(result.catalogMatch, status === 'no_adapter' || status === 'unknown')
+    if (!result.catalogMatch) assert.equal(result.refusal, 'provider_unavailable')
     assert.ok(!JSON.stringify(report).includes(identity))
+  }
+})
+
+test('an omitted provider cannot prove that a choice is unlisted', async () => {
+  for (const input of [{ providers: [{}] }, { providers: [provider, provider] },
+    { providers: [{ ...provider, providerInstanceId: 'p'.repeat(201) }] }, { providers: [], omittedProviders: 2 }]) {
+    const wire = await clientFor(input).capabilities()
+    const report = devT3Readiness(scope, wire, now, [], [model.id])
+    assert.equal(report.announced[0]?.status, 'unconfirmed')
+    assert.equal(validateDevT3Selection(selection, { ...selection, ...report, projectConfirmed: true }, now).refusal,
+      'choice_unconfirmed')
   }
 })
 
@@ -148,7 +161,7 @@ test('preflight distinguishes complete negatives from dropped model and effort r
   const check = async (models: unknown[], partial: boolean) => {
     const wire = await clientFor({ providers: [{ ...provider, models, omittedModels: 0 }] }).capabilities()
     const report = devT3Readiness(scope, wire, now, [], ['missing'])
-    const target = { ...selection, projectConfirmed: true, choices: report.choices }
+    const target = { ...selection, ...report, projectConfirmed: true }
     assert.equal(report.announced[0]?.status, partial ? 'unconfirmed' : 'not_listed')
     assert.equal(validateDevT3Selection({ ...selection, model: 'missing' }, target, now).refusal,
       partial ? 'model_unconfirmed' : 'model_unlisted')
@@ -170,7 +183,7 @@ test('validation and announcement checks include providers, models and efforts b
   const report = devT3Readiness(scope, { providers }, now, [], ['m64'])
   assert.equal(report.announced[0]?.status, 'listed')
   assert.equal(validateDevT3Selection({ ...selection, choiceId: devT3ChoiceId(scope, 'p32'), model: 'm64', effort: 'e16' },
-    { ...selection, projectConfirmed: true, choices: report.choices }, now).catalogMatch, true)
+    { ...selection, ...report, projectConfirmed: true }, now).catalogMatch, true)
 })
 
 test('the storage boundary alone is ambiguous even when a longer sibling has disappeared', () => {

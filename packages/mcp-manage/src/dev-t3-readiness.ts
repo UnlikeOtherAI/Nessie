@@ -1,5 +1,5 @@
 import { keyedDigest, type EncryptionKeyRingInput } from '@nessie/runtime'
-import type { DevT3Selection } from '@nessie/schemas'
+import { detectSecrets, type DevT3Selection } from '@nessie/schemas'
 import { uniqueT3Records, type DevT3Client } from './dev-t3-client.js'
 
 type Capabilities = Awaited<ReturnType<DevT3Client['capabilities']>>
@@ -14,6 +14,12 @@ export const devT3ChoiceId = ({ encryption, organizationId, teamId, environmentI
   Buffer.from(keyedDigest(encryption, 'dev.t3-choice',
     JSON.stringify([organizationId, teamId, environmentId, instanceId])).split('.')[1]!, 'base64url')
     .toString('hex').match(/.{16}/gu)!.join('.')
+
+// Include the JSON terminator. A credential ending at @ may acquire a host from the closing quote.
+export function safeDevT3Field(value: string) {
+  const encoded = JSON.stringify(value)
+  return [value, encoded, encoded + '}'].every(text => !detectSecrets(text).length)
+}
 
 const effortKeys = new Set(['effort', 'reasoning_effort', 'reasoningEffort', 'thought_level', 'reasoning'])
 const noAdapter = 'No V2 provider adapter is registered.'
@@ -47,6 +53,7 @@ function projectDecision(scope: Scope, project: Project) {
   const selection = project.defaultModelSelection
   if (selection === undefined) return 'unknown' as const
   if (!selection) return null
+  if (!safeDevT3Field(selection.model)) return 'unknown' as const
   const options = selection.options?.filter(option => effortKeys.has(option.id)) ?? []
   const effort = options.length === 1 ? options[0] : undefined
   return { t3ProjectId: project.id, choiceId: devT3ChoiceId(scope, selection.instanceId),
@@ -71,6 +78,7 @@ export function devT3Readiness(scope: Scope, capabilities: Capabilities, observe
     const driverKind = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/u.test(provider.driverKind) ? provider.driverKind : 'other'
     const status = providerStatus(provider)
     const candidates = uniqueT3Records(provider.models, model => model.id)
+      .filter(model => model.id !== '[redacted]' && safeDevT3Field(model.id))
     candidates.sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite))
     const models = candidates.map(model => ({
       model: model.id, ...effortOf(model), userDecision: { favorite: model.favorite === true },
@@ -80,25 +88,29 @@ export function devT3Readiness(scope: Scope, capabilities: Capabilities, observe
       ? 'unauthenticated' : 'unknown', canRunChildTask: provider.canRunChildTask && !provider.constraints.length,
       models, omittedModels: (provider.omittedModels ?? 0) + provider.models.length - models.length }
   })
-  const incomplete = providers.length !== capabilities.providers.length
-    || choices.some(choice => choice.omittedModels > 0)
+  const omittedProviders = (capabilities.omittedProviders ?? 0) + capabilities.providers.length - choices.length
+  const incomplete = omittedProviders > 0 || choices.some(choice => choice.omittedModels > 0)
   const listed = new Set(choices.flatMap(choice => choice.models.map(model => model.model)))
   return {
     environmentId: scope.environmentId, source: 'dev_environment' as const, observedAt: observedAt.toISOString(),
     catalogAge: 'unknown', t3ProjectAdmission: 'unknown_until_launch', subscriptionIdentity: 'unknown',
-    executedModel: 'unconfirmed', omittedProviders: capabilities.providers.length - choices.length,
+    executedModel: 'unconfirmed', omittedProviders,
     userDecision: project ? { projectDefault: project === 'unknown' ? project : projectDecision(scope, project) } : {},
     choices, announced: announced.map(model => ({ model, status: listed.has(model) ? 'listed' : incomplete ? 'unconfirmed' : 'not_listed' })),
   }
 }
 
 export type DevT3Readiness = ReturnType<typeof devT3Readiness>
-type Refusal = 'model_unconfirmed' | 'effort_unconfirmed' | 'stale_observation' | 'choice_unlisted' | 'model_unlisted' | 'effort_unsupported'
+type Refusal = 'choice_unconfirmed' | 'model_unconfirmed' | 'effort_unconfirmed' | 'stale_observation' | 'choice_unlisted' | 'model_unlisted' | 'effort_unsupported'
   | 'provider_unavailable' | 'environment_unavailable' | 'environment_mismatch' | 'project_mismatch' | 'project_unknown'
 
-/** A positive result checks only the catalogue, never permission to launch. */
+/**
+ * C2 must call this server-side inside dev_thread_start with a fresh, full catalogue and project read.
+ * A match proves neither launch authority nor provenance of the caller's observedAt.
+ */
 export function validateDevT3Selection(selection: DevT3Selection, target: {
-  environmentId: string; t3ProjectId: string; projectConfirmed: boolean; choices: DevT3Readiness['choices'] | null
+  environmentId: string; t3ProjectId: string; projectConfirmed: boolean; omittedProviders: number
+  choices: DevT3Readiness['choices'] | null
 }, now = new Date()) {
   const checkedAt = now.toISOString()
   const refuse = (refusal: Refusal) => ({ catalogMatch: false as const, refusal, checkedAt })
@@ -109,8 +121,10 @@ export function validateDevT3Selection(selection: DevT3Selection, target: {
   const age = now.getTime() - Date.parse(selection.observedAt)
   if (!Number.isFinite(age) || age < 0 || age > 5 * 60_000) return refuse('stale_observation')
   const choice = target.choices.find(item => item.choiceId === selection.choiceId)
-  if (!choice) return refuse('choice_unlisted')
-  if (choice.status !== 'no_reported_constraint' && choice.status !== 'no_adapter') return refuse('provider_unavailable')
+  if (!choice) return refuse(target.omittedProviders ? 'choice_unconfirmed' : 'choice_unlisted')
+  if (['disabled', 'not_installed', 'unauthenticated', 'provider_error'].includes(choice.status)) {
+    return refuse('provider_unavailable')
+  }
   const model = choice.models.find(item => item.model === selection.model)
   if (!model) return refuse(choice.omittedModels ? 'model_unconfirmed' : 'model_unlisted')
   if (selection.effort !== undefined && !model.efforts.includes(selection.effort)) {

@@ -10,7 +10,6 @@ import { BUILTIN_TOOL_DEFINITIONS, DEV_SECTION_SCOPE, resolveDisclosureViewer, v
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { createLivePersonDisplayResolver, ensureSharedAgentDm, writeMemberSupervision } from '@nessie/team-admin'
 import { quota, runDevT3Readiness } from '../../src/run/dev-t3-readiness.js'
-import { authorizeDevEnvironment } from '../../src/run/dev-thread-authority.js'
 import { authorizeContextSources, currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 import { listThreadMessages } from '../../../api/src/services/message-read-model.js'
@@ -44,7 +43,8 @@ async function disclosureContext(turn: Context) {
   const channel = await prisma.channel.findUniqueOrThrow({ where: { id: turn.channel.id } })
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })
   const task = { id: randomUUID() }
-  return { agent, channel, run, task, consumedSources, boundAgentIds: [agentId], emailConversationId: null } as unknown as RunContext
+  return { agent, channel, run, task, consumedSources,
+    boundAgentIds: [agentId], emailConversationId: null } as unknown as RunContext
 }
 
 async function nextTurn(turn: Context, context: RunContext) {
@@ -69,71 +69,75 @@ async function persistedReply(turn: Context, context: RunContext, rootMessageId?
 }
 
 export function readinessChecks(fixture: () => Fixture) {
-  for (const path of ['authorizeDevEnvironment', 'readiness']) {
-    it('rechecks the ticket agent’s next turn after ' + path, async () => {
-      const { ctx, grant, environmentId, readiness, seed, prisma } = fixture()
-      const turn = { ...ctx, consumedSources: createConsumedSourceSink() }
-      const context = await disclosureContext(turn)
-      await grant(true)
-      try {
-        if (path === 'authorizeDevEnvironment') await authorizeDevEnvironment(turn, environmentId)
-        else await readiness(turn, {}, [])
-        await nextTurn(turn, context)
-        assert.deepEqual(turn.consumedSources.list(), [
-          { scopeType: 'project', scopeId: turn.channel.projectId },
-          { scopeType: 'channel', scopeId: turn.channel.id },
-        ])
-        assert.deepEqual(turn.consumedSources.hostOutputScopes(), [{ scopeType: 'channel', scopeId: seed.channelId }])
-        const reply = await persistedReply(turn, context)
-        assert.equal(await reply.read(seed.editorId), reply.content)
-        assert.equal(await reply.read(seed.outsiderId), reply.content)
-        if (path !== 'readiness') {
-          await prisma.toolCall.create({ data: { runId: turn.run.id, agentId: seed.agentId,
-            toolName: 'dev_thread_read', inputSummary: '', startedAt: new Date() } })
-          assert.deepEqual(await loadCheckpointHostOutputScopes(prisma, turn.run.id), turn.consumedSources.hostOutputScopes())
-          return
-        }
-        const { taskId } = await prisma.agentTicketWork.findFirstOrThrow({ where: { threadId: ctx.run.threadId } })
-        context.ticketWorkScope = { taskId, standing: false }
-        const args = { ticketId: taskId, body: 'Checked the available T3 choices.' }
-        assert.equal(blocksExactSpaceEgress({ context, isExternal: false, toolName: 'ticket_comment_add', args }), false)
-        assert.equal(await runToolConfinement(prisma, { context, actorContext: ctx.actorContext,
-          toolName: 'ticket_comment_add', args }), null)
-        const comment = await executeBuiltinTool('ticket_comment_add', args, turn)
-        assert.equal(comment.success, true, comment.output)
-        assert.equal(await prisma.taskComment.count({ where: { taskId, authorAgentId: seed.agentId, body: args.body } }), 1)
-      } finally { await grant(false) }
-    })
-  }
-  it('combines ticket grants from two owners without giving setup access to the other owner', async () => {
-    const { ctx, setup, seed, prisma, grant, readiness, environmentId } = fixture()
-    const { organizationId, teamId, agentId, outsiderId, projectId } = seed
-    const instance = await prisma.mcpServerInstance.create({ data: { organizationId,
-      catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: outsiderId, installedBy: outsiderId,
-      lifecycleState: 'active' } })
-    const second = await prisma.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id } })
-    await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
-      descriptors: [DEV_T3_GRANT], classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
-    const tool = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
-    const allow = (enabled: boolean) => setAgentToolPolicyForRegistryEntry(prisma, {
-      actorUserId: outsiderId, actorTeamId: teamId, agentId, organizationId, toolRegistryEntryId: tool.id, enabled,
-    })
+  it('refuses ticket runs uniformly without an environment read, T3 call or disclosure stamp', async () => {
+    const { ctx, setup, seed, prisma, readiness } = fixture()
+    const expected = { state: 'ticket_run_unsupported', nextStep: 'plan_in_setup_or_launch_preflight' }
+    const consumedSources = createConsumedSourceSink()
+    const calls: unknown[] = []
+    const guarded = prisma.$extends({ query: { devEnvironment: { $allOperations() {
+      throw new Error('Unexpected environment read')
+    } } } }) as unknown as PrismaClient
+    const turn = { ...ctx, prisma: guarded, consumedSources }
+    const wrapped = await executeBuiltinTool('dev_t3_readiness', {}, turn)
+    assert.equal(wrapped.success, true, wrapped.output)
+    assert.deepEqual(JSON.parse(wrapped.output), expected)
+    const owner = await setup()
+    assert.deepEqual(await readiness({ ...turn, actorContext: owner.actorContext },
+      { projectId: seed.projectId, environmentId: randomUUID() }, calls), expected)
+    assert.deepEqual(calls, [])
+    assert.deepEqual(consumedSources.list(), [])
+    assert.deepEqual(consumedSources.hostOutputScopes(), [])
+    await prisma.toolCall.create({ data: { runId: ctx.run.id, agentId: seed.agentId,
+      toolName: 'dev_t3_readiness', inputSummary: '', startedAt: new Date() } })
+    assert.deepEqual(await loadCheckpointHostOutputScopes(prisma, ctx.run.id), [])
+  })
+
+  it('keeps grants separate by owner and stops during the first of two granted environments', async () => {
+    const { setup, seed, prisma, grant, readiness, environmentId } = fixture()
+    const { organizationId, teamId, agentId, outsiderId, editorId, projectId } = seed
+    const register = async (userId: string) => {
+      const instance = await prisma.mcpServerInstance.create({ data: { organizationId, accountLabel: 'Second',
+        catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: userId, installedBy: userId,
+        lifecycleState: 'active' } })
+      const env = await prisma.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id } })
+      await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
+        descriptors: [DEV_T3_GRANT],
+        classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
+      const tool = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
+      const allow = (enabled: boolean) => setAgentToolPolicyForRegistryEntry(prisma, {
+        actorUserId: userId, actorTeamId: teamId, agentId, organizationId, toolRegistryEntryId: tool.id, enabled,
+      })
+      await allow(true)
+      return { id: env.id, revoke: () => allow(false) }
+    }
+    const other = await register(outsiderId)
+    const second = await register(editorId)
     await grant(true)
     try {
-      await allow(true)
-      const turn = { ...ctx, consumedSources: createConsumedSourceSink() }
       const ids = async (context: Context) => {
         const result = await readiness(context, { projectId }, []) as { environments: { environmentId: string }[] }
         return result.environments.map(env => env.environmentId).sort()
       }
-      assert.deepEqual(await ids(turn), [environmentId, second.id].sort())
-      const context = await disclosureContext(turn)
-      await nextTurn(turn, context)
-      const reply = await persistedReply(turn, context)
-      assert.equal(await reply.read(seed.editorId), reply.content)
-      assert.equal(await reply.read(outsiderId), reply.content)
-      assert.deepEqual(await ids(await setup()), [environmentId])
-    } finally { await allow(false); await grant(false) }
+      assert.deepEqual(await ids(await setup(outsiderId)), [other.id])
+      const owner = await setup()
+      assert.deepEqual(await ids(owner), [environmentId, second.id].sort())
+      const controller = new AbortController()
+      const calls: string[] = []
+      await assert.rejects(runDevT3Readiness({ ...owner, signal: controller.signal }, { projectId },
+        async (_db, _resolver, _org, id, signal) => {
+          calls.push(id)
+          return new DevT3Client(async name => {
+            calls.push(name)
+            controller.abort()
+            assert.equal(signal?.aborted, true)
+            return { content: [], isError: false, structuredContent: { projects: [], nextCursor: null } }
+          }, async () => {})
+        }), { name: 'AbortError' })
+      assert.equal(calls.length, 2)
+      assert.equal(calls[1], 't3_project_list')
+      await assert.rejects(readiness({ ...owner, expiresBy: new Date(0) }, { projectId }, calls), /unreachable/)
+      assert.equal(calls.length, 2)
+    } finally { await other.revoke(); await second.revoke(); await grant(false) }
   })
 
   it('keeps T3 reports private in a public room and a DM even after supervision starts', async () => {
@@ -184,7 +188,8 @@ export function readinessChecks(fixture: () => Fixture) {
         const supervision = { organizationId, teamId, userId, ageBand: null, updatedByUserId: outsiderId }
         await writeMemberSupervision(prisma, { ...supervision, supervised: true })
         try {
-          assert.equal(await runWorksForSupervisedMember(prisma, { organizationId, teamId, actorContext: turn.actorContext }), true)
+          assert.equal(await runWorksForSupervisedMember(prisma, { organizationId, teamId,
+            actorContext: turn.actorContext }), true)
           const admin = await viewer(outsiderId)
           assert.equal(viewerSatisfiesBasis([dev], admin), true)
           assert.equal(await reply.read(outsiderId), '')
@@ -223,27 +228,8 @@ export function readinessChecks(fixture: () => Fixture) {
     }
   })
 
-  it('requires an active ticket room and Dev in the team defaults', async () => {
-    const { prisma, seed, ctx, grant, readiness } = fixture()
-    const { teamId, channelId: id } = seed
-    const calls: unknown[] = []
-    await grant(true)
-    try {
-      for (const field of ['archivedAt', 'deletedAt']) {
-        await prisma.channel.update({ where: { id }, data: { [field]: new Date() } })
-        try { await assert.rejects(readiness(ctx, {}, calls), /No access/) }
-        finally { await prisma.channel.update({ where: { id }, data: { [field]: null } }) }
-      }
-      const data = { teamId, section: 'dev', subject: '', allowed: false }
-      await prisma.teamSectionRule.create({ data })
-      try { await assert.rejects(readiness(ctx, {}, calls), /No access/) }
-      finally { await prisma.teamSectionRule.deleteMany({ where: data }) }
-      assert.deepEqual(calls, [])
-    } finally { await grant(false) }
-  })
-
   it('refuses synthetic, replayed, mixed-author and misdirected runs before opening a connection', async () => {
-    const { prisma, seed, ctx, setup, grant, readiness } = fixture()
+    const { prisma, seed, setup, grant, readiness } = fixture()
     const { organizationId, agentId, projectId, triggerId, outsiderId } = seed
     const original = await setup()
     const { id: parentRunId, threadId } = original.run
@@ -268,7 +254,8 @@ export function readinessChecks(fixture: () => Fixture) {
         actionContext: { ...original.actorContext.actionContext, purpose: 'channel.policy' } } })
       await prisma.run.update({ where: { id: parentRunId }, data: { drainedMessageIds: [id] } })
       await reject(original)
-      await reject({ ...ctx, channel: { ...ctx.channel, id: randomUUID() } })
+      const wrongRoom = await setup()
+      await reject({ ...wrongRoom, channel: { ...wrongRoom.channel, id: randomUUID() } })
       const noKey = await setup()
       delete noKey.executorCommandEncryptionSecret
       await assert.rejects(readiness(noKey, { projectId }, calls), /encryption key/)
@@ -319,6 +306,8 @@ export function readinessChecks(fixture: () => Fixture) {
     const { seed, setup, grant, environmentId, prisma } = fixture()
     const turn = await setup()
     const hostile = 'https://reader:private-value@example.test'
+    const titles = [hostile, 'https://example.test:443', 'person@example.test', 'https://u:p@']
+    const projects = titles.map((title, i) => ({ id: String(i), title }))
     const now = new Date()
     const capturedAt = now.toISOString()
     const monitorCiphertext = encryptExecutorCommandJson('dev-fixture', {
@@ -338,7 +327,7 @@ export function readinessChecks(fixture: () => Fixture) {
     const client = new DevT3Client(async name => ({
       content: [], isError: false, structuredContent: name === 't3_project_read'
         ? { id: 'demo', defaultModelSelection: { instanceId: 'p0', model: 'm'.repeat(201) } }
-        : name === 't3_project_list' ? { projects: [{ id: 'demo', title: hostile }], nextCursor: null } : { providers },
+        : name === 't3_project_list' ? { projects, nextCursor: null } : { providers },
     }), async () => {})
     const invoke = async (args: Record<string, unknown>) => {
       const result = await wrapTool('', () => runDevT3Readiness(turn, { projectId: seed.projectId, ...args }, async () => client))
@@ -349,10 +338,14 @@ export function readinessChecks(fixture: () => Fixture) {
     await grant(true)
     try {
       await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
-      const report = await invoke({})
+      const report = await invoke({ announced: [hostile] })
       const [env] = report.environments
-      assert.equal(env.projects.length, 1)
-      assert.equal(env.choices[0].models.length, 2)
+      assert.deepEqual(env.projects.map((p: { title: string }) => p.title),
+        ['[redacted]', titles[1], titles[2], '[redacted]'])
+      assert.equal(env.announced[0].status, 'unconfirmed')
+      assert.equal(env.choices[0].models.length, 1)
+      assert.equal(env.choices[0].omittedModels, 1)
+      assert.equal(env.choices[0].models[0].model, 'usable')
       assert.deepEqual(report.machineQuotas[0], { machineId: machine.id, provider: 'codex',
         bucket: 'unknown', shared: 'unknown', checkedAt: null })
       assert.ok(report.omittedQuotas > 0)
@@ -360,6 +353,9 @@ export function readinessChecks(fixture: () => Fixture) {
       const selection = { environmentId, t3ProjectId: 'demo', choiceId: env.choices[0].choiceId,
         model: 'usable', observedAt: env.observedAt, reason: 'Fixture' }
       assert.equal((await invoke({ selection })).preflight.catalogMatch, true)
+      for (const model of [hostile, '[redacted]']) {
+        assert.equal((await invoke({ selection: { ...selection, model } })).preflight.refusal, 'model_unconfirmed')
+      }
     } finally {
       await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
       await grant(false)

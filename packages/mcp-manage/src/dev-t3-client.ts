@@ -58,7 +58,9 @@ const outputs = {
   t3_project_read: z.object({ id, defaultModelSelection: z.object({
     instanceId: id, model: id, options: selectionOptions.nullish(),
   }).nullable().optional().catch(undefined) }),
-  orchestrator_capabilities: z.object({ providers: z.array(provider.nullable().catch(null)).max(512) }),
+  orchestrator_capabilities: z.object({
+    providers: z.array(provider.nullable().catch(null)).max(512), omittedProviders: position.optional(),
+  }),
   t3_environment_read: z.object({ environmentId: id, label: z.string(), serverVersion: z.string() }),
   t3_thread_launch: z.object({ threadId: id, projectId: id, link: z.string().optional(),
     modelSelection: z.object({ instanceId: id, model: z.string() }), runId: id.nullable(),

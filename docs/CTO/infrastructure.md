@@ -37,12 +37,12 @@ Start with existing release dates, calendar events and documents. Link the decis
 ## 4. Make a model choice that can actually run
 
 **Delivered in C1.** [Read-only T3 readiness](../standards/dev-section.md#read-only-t3-planning)
-lets the registered owner ask the granted CTO about a readable Nessie project
-in setup. Setup cannot launch. A ticket uses its own project. Compare the
+lets only the connection owner read the report in setup. Ticket runs cannot read it.
+Plan with the granted CTO in a joined project room or your DM. Compare the
 twice-weekly findings with listed models, effort controls, favourites, a requested
-T3 project default and quota per machine and provider. Only ticket work reports
-`nessieAdmission` for Nessie's own capacity and placement checks. Preflight
-reports `catalogMatch` for the exact environment, T3 project and selection.
+T3 project default and quota per machine and provider. Setup cannot launch.
+C2 must revalidate against fresh T3 reads inside `dev_thread_start` before dispatch.
+Setup preflight reports `catalogMatch` for the exact environment, T3 project and selection.
 `no_reported_constraint` leaves authentication unknown. `no_adapter` concerns
 child tasks. `t3ProjectAdmission` remains `unknown_until_launch`. The configured
 choices in `recordedLaunches` cannot confirm which model ran. Keep native

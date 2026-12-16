@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Only the connection owner can read T3 Code planning reports",
+  "changes": [
+    "Correction to today’s earlier note about ticket access. Granting an agent access does not share the planning report with ticket readers. Ask the agent during setup in your direct conversation or a project room you’ve joined.",
+    "Launch counts include only tickets you can read."
+  ]
+}

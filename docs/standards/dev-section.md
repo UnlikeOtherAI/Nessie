@@ -376,26 +376,26 @@ Removing a registration revokes its grants and keeps the ticket history.
 
 ### Read-only T3 planning
 
-Ask a shared agent to check choices with `dev_t3_readiness`. Register T3 Code in **Dev › Machines** and grant
-access in **Agents with access**. Supervised runs and inline workers cannot use this machine-only tool.
+Only the connection owner can read the planning report. Register T3 Code in **Dev › Machines**, grant
+the shared agent access in **Agents with access**, then ask it about an active Nessie project in your
+DM with the agent or a project room you joined. You need full project access and must send the request
+yourself. Reports retain the owner, Dev, project and host conversation scopes. Supervised runs, assistants,
+system agents and inline workers cannot use this machine-only tool.
+Ticket runs get `ticket_run_unsupported` without reading an environment. Plan in setup. Setup cannot launch
+or report admission. C2 must call `validateDevT3Selection` server-side inside `dev_thread_start` against
+a fresh project and catalogue read before dispatch, alongside the launch permission and capacity checks.
 
-- In setup the owner names an active, readable project in their DM with the agent or a project room they joined.
-  Results retain owner, Dev, project and host conversation scopes. Setup cannot launch or report admission.
-- In active ticket work, the Accounts grant (`nessie_ticket_thread_access`) consents to showing that
-  environment's choices to the ticket's readers. Stamp the ticket project and host conversation only,
-  even with several owners. The team must enable Dev by default for discovery. The agent can comment on
-  its own ticket. Only ticket work reports `nessieAdmission` for tool, placement and slots. Launch rechecks it.
-
-After local access and capacity checks, one 20-second deadline bounds waiting for all environments' T3 reads,
-including connection setup and cleanup. History queries and report formatting can add time. A timeout leaves
-unread choices unknown. Only a confirmed 401 before expiry records a credential rejection.
+One 20-second deadline covers setup and all T3 reads. Run cancellation or earlier run expiry stops discovery.
+Only a confirmed 401 before cancellation or expiry records a credential rejection.
 Discovery previews 50 projects and reads a requested ID directly. An invalid default leaves only the default unknown.
 Counts cover dropped providers, models, controls, effort values and quotas. Lists flag project and environment cuts.
-Checks use all usable records before display limits. A missing model in an incomplete catalogue is `unconfirmed`.
-Preflight refuses uncertain choices (`model_unconfirmed`, `effort_unconfirmed`) without substitution. It matches
-the environment, project, opaque choice, model and effort within five minutes. Authentication and catalogue age
-remain unknown. `no_adapter` concerns child tasks. T3 project admission stays unknown until launch.
-`recordedLaunches` counts nonfailed links with thread IDs for the configured pair in this project and environment.
+Checks use all usable records before display limits. Incomplete lists can return `choice_unconfirmed`,
+`model_unconfirmed` or `effort_unconfirmed`. Unknown provider diagnostics do not prove unavailability.
+Preflight checks the environment, project, choice, model and effort again. The caller supplies `observedAt`.
+The five-minute freshness check cannot prove a prior read. C2 needs a verifiable receipt if provenance matters.
+Authentication and catalogue age remain unknown. `no_adapter` concerns child tasks. T3 decides admission at launch.
+`recordedLaunches` counts nonfailed links with thread IDs for that pair in this project and environment
+on readable tickets only.
 Instance IDs of 60 or more characters and model IDs of 120 or more are ambiguous. Execution remains unconfirmed.
 Quota requires the pairing owner's registration. Incomplete or ambiguous data stays unknown. For each machine
 and provider, take the lowest window (low below 15%, some below 50%, otherwise plenty). Never add shared readings.
