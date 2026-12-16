@@ -67,9 +67,11 @@ The signed monitor exchange negotiates the additional aggregate fields in its
 response. Earlier Computer clients ignore the negotiation flag. New Computers
 keep the older heartbeat shape until the server advertises support. The live
 capability read uses a short read-only T3 CLI credential on the verified local
-T3 listener. The T3 CLI starts the thread and handles the worktree. Dev treats
-the current Git identity as checkout evidence and leaves worktree admission to
-T3's base-ref validation.
+T3 listener. The T3 CLI starts the thread and handles the worktree. Dev reports
+a Computer's checkout as matched only after the T3 project identifies the
+approved Git repository. The local `t3_project_checkout` read also checks the
+requested base. Standalone admission uses telemetry up to 30 seconds old and
+refuses a host at 90% CPU use or with 10% or less available memory.
 
 ## Live verification after deployment
 
@@ -162,3 +164,46 @@ pnpm --filter @nessie/api prisma:generate
 pnpm --filter @nessie/api prisma:migrate:deploy
 pnpm --filter @nessie/executor-manage exec node --test --test-concurrency=1 --import tsx test/dev-machines-postgres.test.ts test/executor-computer-data.test.ts
 ```
+
+The final source snapshot at Nessie `507601c2a472` ran against a fresh
+PostgreSQL 17.12 database in `job_01a27f5108f9715bb195e3a4a7aa8c5b`. It reused
+same-platform dependency outputs and rebuilt schemas and the worker. The
+Computer management (11), worker (35), API (7) and MCP (18) tests passed.
+
+```sh
+pnpm install --frozen-lockfile --prefer-offline
+pnpm --filter @nessie/api prisma:generate
+pnpm --filter @nessie/api prisma:migrate:deploy
+pnpm --filter @nessie/schemas build
+pnpm --filter @nessie/worker build
+pnpm --filter @nessie/executor-manage exec node --test --test-concurrency=1 --import tsx test/dev-machines-postgres.test.ts test/executor-computer-data.test.ts
+pnpm --filter @nessie/worker test:dev-t3
+pnpm --filter @nessie/api test:dev-t3
+pnpm --filter @nessie/mcp-manage exec node --test --import tsx test/dev-t3-client.test.ts test/dev-t3-readiness.test.ts
+```
+
+The earlier package-wide `pnpm --filter @nessie/api typecheck` run in
+`job_01a27f22c6fc74a2b8dad0f91f8625f7` reported TS2339 at
+`api/src/routes/auth-login.ts:521`. Both that line's use of `upstreamStatus` and
+the `UoaBillingError` definition with `upstream.statusCode` are present in the
+requested base. The final job's scoped typecheck passed with
+`node --max-old-space-size=6144 node_modules/typescript/bin/tsc -p api/.wave45-typecheck.json`.
+That temporary project extended `api/tsconfig.build.json` with emit disabled.
+It included `src/types/*.d.ts` and the changed production files
+`src/contracts/executors.ts`, `src/routes/dev-environments.ts`,
+`src/services/dev-environments.ts` and `src/services/dev-work.ts`.
+
+The final database job neutralised 13 guards individually in its disposable
+snapshot. Each focused assertion failed during its mutation and passed after
+restoration. The cases covered selected team, current local membership in the
+conversation and REST route, duplicate effort, active session limits, CPU
+pressure, pairing owner, required tools, sample age, owner pause, connection
+grant, registration scope and REST Dev access.
+
+The selected-team mutation kept a downstream authority check in place. It
+failed the assertion for the actionable `selected_team` reason because the
+downstream check asked the original author to reauthorise instead. The harness
+looked only for a missing rejection and flagged this failure as unattributed.
+The same test passed again on restoration. This log classification produced
+the job's nonzero exit. The separate registration-scope mutation showed the
+wrong team's registration reaching the fixture response.
