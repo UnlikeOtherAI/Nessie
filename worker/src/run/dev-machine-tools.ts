@@ -101,8 +101,11 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   }
   const rows = await readDevAgentCapacity(context.prisma, executorCommandEncryptionSecret, actor, context.agentId,
     new Date(), environments.flatMap(e => e.machineId ? [e.machineId] : []), placement, work ? [] : undefined)
-  const machines = rows.map(m => ({ ...m,
-    environments: environments.filter(e => e.machineId === m.id).map(e => e.item) }))
+  const machines = rows.map(machine => {
+    const assigned = environments.filter(entry => entry.machineId === machine.id).map(entry => entry.item)
+    const repositoryCheckout = assigned.some(entry => entry.repositoryCheckout === 'matched') ? 'matched' : 'unknown'
+    return { ...machine, repositoryCheckout, environments: assigned }
+  })
   const unassignedEnvironments = environments.filter(e => !e.machineId).map(e => e.item)
   // Ticket capacity is the typed admission catalogue. verifiedTicket stamps the project.
   // Personal discovery and raw local program results retain their conversation boundary.

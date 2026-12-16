@@ -451,6 +451,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     assert.deepEqual(sameHost.machineQuotas, [{ machineId: host.id, provider: 'codex', bucket: 'unknown',
       shared: 'unknown', checkedAt: null }])
     assert.equal(offer.machines.find((m: { id: string }) => m.id === host.id).environments[0].id, environmentId)
+    assert.equal(offer.machines.find((m: { id: string }) => m.id === host.id).repositoryCheckout, 'matched')
     assert.equal(offer.catalogue, 'ticket-placement/v1')
     assert.doesNotMatch(JSON.stringify(offer), /"load"|"allowances"|"remainingPercent"|Dev host/)
     assert.equal(offer.placement.pinnedMachineId, other.id)

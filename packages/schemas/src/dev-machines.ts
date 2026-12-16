@@ -216,8 +216,9 @@ export const DevPlacementViewSchema = z.object({
 }).strict()
 export type DevPlacementView = z.infer<typeof DevPlacementViewSchema>
 
+const repositoryCheckout = z.enum(['matched', 'unknown']).optional()
 export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true, projects: true }).extend({
-  repositoryCheckout: z.enum(['matched', 'unknown']).optional(),
+  repositoryCheckout,
   writer: z.object({ requestKey: z.string().uuid(), sessionId: z.string().uuid() }).optional(),
   workspaces: z.array(z.object({
     t3ProjectId: z.string(), installed: z.array(z.string()), choices: z.array(z.object({
@@ -252,7 +253,7 @@ const devHostFacts = {
 export const DevAgentCapacitySchema = z.object({
   machines: z.array(DevMachineSchema.pick({ id: true, label: true, sessions: true, now: true, load: true }).extend({
     ...devHostFacts, kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(),
-    allowances: z.array(DevAllowanceSchema),
+    allowances: z.array(DevAllowanceSchema), repositoryCheckout,
     environments: z.array(DevCapacityEnvironmentSchema),
   })),
   unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),
@@ -265,7 +266,7 @@ export const TicketPlacementCatalogueSchema = z.object({
   catalogue: z.literal('ticket-placement/v1'),
   machines: z.array(z.object({ id: z.string().uuid(), platform: DevPlatformSchema.nullable(),
     now: z.object({ sessions: DevUseNowSchema, builds: DevUseNowSchema }),
-    environments: z.array(DevCapacityEnvironmentSchema) })),
+    repositoryCheckout, environments: z.array(DevCapacityEnvironmentSchema) })),
   unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),
   placement: DevPlacementSchema.nullable(),
 })
