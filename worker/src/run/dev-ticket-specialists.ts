@@ -1,11 +1,11 @@
 import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, HumanAuthorizationOriginSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, HumanAuthorizationOriginSchema, type AuthorizedActionContext, type HumanAuthorizationOrigin } from '@nessie/schemas'
 import { assertAgentSpecialistInvocation, canActorEditProjectBoards } from '@nessie/team-admin'
-import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { consumeActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { createDelegation, revalidateCompletedDelegationResult } from './delegation/dispatch.js'
 import { assertDelegationLineageReadable, DelegationReadDenied, delegationLineage, prepareDelegationViewer } from './delegation/records.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
-import { type CoordinationRow, type SpecialistRole, type validateCoordinator } from './dev-ticket-coordination.js'
+import { type CoordinationDb, type CoordinationRow, type SpecialistRole, type validateCoordinator } from './dev-ticket-coordination.js'
 
 type Work = Awaited<ReturnType<typeof validateCoordinator>>
 const roleBrief: Record<SpecialistRole, string> = {
@@ -15,9 +15,26 @@ const roleBrief: Record<SpecialistRole, string> = {
   design: 'Return only one self-contained HTML mockup, from <!doctype html> through </html>. Use inline assets. Do not write source.',
 }
 
+export async function mayReviewTicketDecision(db: CoordinationDb, actor: AuthorizedActionContext,
+  projectId: string, projectDecision: boolean) {
+  if (projectDecision) return canActorEditProjectBoards(db, actor, projectId)
+  const { teamId, organizationId } = actor.tenant
+  if (!teamId) return false
+  if (actor.actionContext.uoaIdentity) {
+    const current = await consumeActorHumanAuthority(db, actor)
+    return current.status === 'allowed' && current.entitlements.kind === 'uoa' && current.entitlements.teamIds.includes(teamId)
+  }
+  return !!await db.teamMember.count({ where: { teamId, userId: actor.actor.actorId, user: {
+    uoaSub: null, organizationMembers: { some: { organizationId, deactivatedAt: null } },
+  } } })
+}
+
 export async function ticketDecisionActor(prisma: PrismaClient, session: CoordinationRow, work: Work,
-  userId: string, humanAuthorityAdmission?: HumanAuthorityAdmission): Promise<AuthorizedActionContext> {
-  const origin = HumanAuthorizationOriginSchema.safeParse(work.ownerOrigin).data
+  userId: string, humanAuthorityAdmission?: HumanAuthorityAdmission,
+  options: { projectDecision?: boolean; pairedOrigin?: HumanAuthorizationOrigin } = {},
+): Promise<AuthorizedActionContext> {
+  const captured = HumanAuthorizationOriginSchema.safeParse(work.ownerOrigin).data
+  const origin = captured?.userId === userId ? captured : options.pairedOrigin
   if (origin && (origin.teamId !== session.teamId || origin.organizationId !== session.organizationId)) {
     throw new DelegationReadDenied('The original team authority changed.')
   }
@@ -34,8 +51,8 @@ export async function ticketDecisionActor(prisma: PrismaClient, session: Coordin
       ...(origin?.userId === userId && origin.uoaIdentity ? { uoaIdentity: origin.uoaIdentity } : {}) },
   })
   const authority = await prepareDelegationViewer({ actorContext, humanAuthorityAdmission })
-  if (!await canActorEditProjectBoards(prisma, authority, session.projectId)) {
-    throw new DelegationReadDenied('The original person can no longer edit this project.')
+  if (!await mayReviewTicketDecision(prisma, authority, session.projectId, options.projectDecision ?? true)) {
+    throw new DelegationReadDenied('The original person is no longer eligible for this decision.')
   }
   return authority
 }

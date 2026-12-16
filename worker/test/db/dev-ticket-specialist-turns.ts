@@ -5,6 +5,7 @@ import { DevT3Client } from '@nessie/mcp-manage'
 import { checkDevThreadRequest } from '../../src/control/dev-thread-requests.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
+import { returnDelegationResults } from '../../src/run/delegation/return.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { fixtureRead, fixtureRoute, fixtureStart } from './dev-ticket-writer.js'
@@ -164,7 +165,21 @@ export async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWor
   await f.release(architect.item.id)
   await f.check()
   assert.equal(f.messages.size, 0)
-  await design.finish(html)
+  const designResult = await design.finish(html)
+  const initialRunId = f.ctx.run.id
+  await f.prisma.run.update({ where: { id: initialRunId }, data: { status: 'completed' } })
+  await returnDelegationResults(f.prisma, designResult)
+  await returnDelegationResults(f.prisma, designResult)
+  const continuations = await f.prisma.run.findMany({ where: { continuationOfRunId: initialRunId } })
+  assert.equal(continuations.length, 1)
+  const resumed = continuations[0]!
+  const job = await f.prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: 'specialist-return:' + initialRunId } })
+  const actor = (job.payload as { actorContext: typeof f.ctx.actorContext }).actorContext
+  assert.equal(actor.actor.actorType, 'agent')
+  assert.equal(actor.actionContext.effectiveUserId, undefined)
+  assert.equal(actor.actionContext.ticketWorkId, f.work.id)
+  await f.prisma.run.update({ where: { id: resumed.id }, data: { status: 'running' } })
+  f.ctx.run.id = resumed.id
   assert.deepEqual(await f.tool({ action: 'result', itemId: design.item.id }), { status: 'completed', result: html })
   await f.release(design.item.id)
   await f.check()

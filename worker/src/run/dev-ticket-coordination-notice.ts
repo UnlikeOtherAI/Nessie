@@ -1,10 +1,10 @@
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
-import { canActorEditProjectBoards, createApprovalRequestOnce } from '@nessie/team-admin'
+import { createApprovalRequestOnce } from '@nessie/team-admin'
 import { APPROVAL_ACTIONS, HumanAuthorizationOriginSchema, UiLanguageSchema } from '@nessie/schemas'
 import { createApprovalUserAlerts, preparePrivateTicketOwnerGrant,
   type HumanAuthorityAdmission, type PgRealtimeTransport } from '@nessie/runtime'
 import { openApprovalCard } from './approval-card.js'
-import { ticketDecisionActor } from './dev-ticket-specialists.js'
+import { mayReviewTicketDecision, ticketDecisionActor } from './dev-ticket-specialists.js'
 import { coordinationScope, lockedCoordination, validateCoordinator, type CoordinationRow } from './dev-ticket-coordination.js'
 import type { TicketWriter } from './dev-ticket-writer.js'
 import type { WorkspaceReader } from './dev-ticket-workspace.js'
@@ -39,7 +39,15 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
     }, select: { installedBy: true } })
     const userId = scopeDecision ? work.task.ownerUserId ?? work.startedByUserId : connection.installedBy
     if (!userId) continue
-    const actor = await ticketDecisionActor(prisma, session, work, userId, deps.humanAuthority)
+    const machine = !scopeDecision ? await prisma.executor.findFirst({ where: {
+      id: writer.machineId, organizationId: writer.organizationId, pairingOwnerUserId: userId, removedAt: null,
+    }, select: { pairingUoaIdentity: true } }) : null
+    const pairedOrigin = HumanAuthorizationOriginSchema.safeParse({
+      organizationId: writer.organizationId, teamId: writer.teamId, userId, uoaIdentity: machine?.pairingUoaIdentity,
+    }).data
+    const actor = await ticketDecisionActor(prisma, session, work, userId, deps.humanAuthority, {
+      projectDecision: scopeDecision, pairedOrigin,
+    })
     const person = await prisma.user.findUniqueOrThrow({ where: { id: userId },
       select: { uoaSub: true, preferences: true } })
     const prefs = person.preferences
@@ -57,7 +65,7 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
       matches: () => false,
       prepare: async tx => {
         await lockedCoordination(tx, writer, link, routes)
-        if (!await canActorEditProjectBoards(tx, actor, writer.projectId)) {
+        if (!await mayReviewTicketDecision(tx, actor, writer.projectId, scopeDecision)) {
           throw new Error('The named person is no longer eligible for this decision.')
         }
         if (!await tx.devTicketCoordination.count({ where: { ...scope, id: item.id, status: 'human',
@@ -69,7 +77,8 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
     await createApprovalUserAlerts(prisma, { approvalId: approval.id, requiredApproverUserId: userId,
       actorAgentId: link.agentId, organizationId: writer.organizationId })
     if (!deps.realtimeTransport) continue
-    const origin = HumanAuthorizationOriginSchema.safeParse(work.ownerOrigin).data
+    const original = HumanAuthorizationOriginSchema.safeParse(work.ownerOrigin).data
+    const origin = original?.userId === userId ? original : pairedOrigin
     const ownerGrant = deps.humanAuthority && origin?.userId === userId && origin.uoaIdentity
       ? (await preparePrivateTicketOwnerGrant(deps.humanAuthority, { ownerUserId: userId, origin })).grant : undefined
     const content = link.openUrl ? approval.reason + '\n\n[T3 Code](' + link.openUrl + ')' : approval.reason
