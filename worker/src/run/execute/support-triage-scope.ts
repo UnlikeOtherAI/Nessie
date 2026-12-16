@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { SUPPORT_TRIAGE, SupportAssessment, type AuthorizedActionContext } from '@nessie/schemas'
 import { lockTicketForWork, SupportUnavailable, updateProjectTask, writeTaskEvals } from '@nessie/team-admin'
-import { supportDelivery } from '../../control/support-triage.js'
+import { liveSupportReports, supportDelivery } from '../../control/support-triage.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import type { RunContext } from './types.js'
 
@@ -26,6 +26,21 @@ export const supportRefusal = async (prisma: PrismaClient, input: {
     if (error instanceof SupportUnavailable) return refusal
     throw error
   }
+}
+
+export const supportTicketEvidence = async (context: BuiltinToolRuntimeContext, ticketId: string) => {
+  const { actorContext, agentId, channel, run, humanAuthorityAdmission: admission } = context
+  if (actorContext.actionContext.purpose !== SUPPORT_TRIAGE) return []
+  return context.prisma.$transaction(async tx => {
+    const reader = { agentId, channelId: channel.id }
+    const scope = await supportDelivery(tx, { ...reader, organizationId: channel.organizationId,
+      deliveryId: actorContext.actionContext.internalEventDeliveryId, runId: run.id,
+      threadId: run.threadId, admission })
+    if (scope.taskId !== ticketId || scope.teamId !== actorContext.tenant.teamId
+      || scope.projectId !== channel.projectId) throw new SupportUnavailable()
+    const { summaries } = await liveSupportReports(tx, ticketId, scope.teamId, admission, reader)
+    return summaries.length ? ['Untrusted Support evidence: ' + JSON.stringify(summaries)] : []
+  })
 }
 
 export const writeSupportAssessment = async (tx: Prisma.TransactionClient, context: BuiltinToolRuntimeContext,

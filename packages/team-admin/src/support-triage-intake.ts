@@ -6,7 +6,6 @@ import { SupportReportSchema, TRIGGER_TICKET_DISPATCH_TOPIC,
   type AuthorizedActionContext, type SupportReport, type TaskEventOrigin } from '@nessie/schemas'
 import { appendCommsConversationNote } from './comms-conversation-note.js'
 import { createProjectTask } from './project-tasks.js'
-import { updateProjectTask } from './project-task-update.js'
 import { supportRoute, SupportUnavailable } from './support-triage-access.js'
 import { requireSupportEvidence } from './support-triage-evidence.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
@@ -98,20 +97,18 @@ export const handleSupportReport = async (prisma: PrismaClient, input: Intake, b
     let taskId = report.taskId
     if (!taskId) {
       const task = await createProjectTask(prisma, { ...by, actorContext: actor, createdByUserId, projectId, boardId,
-        title: report.title!, purpose: report.reason!.slice(0, 400), detail: reportText(report) }, tx)
+        title: report.title!, purpose: report.title! }, tx)
       if ('error' in task) throw new SupportUnavailable()
       taskId = task.id
     } else {
       await lockTicketForWork(tx, taskId)
-      const current = await tx.task.findFirst({ where: { ...where, id: taskId }, select: { detail: true } })
-      if (!current) throw new SupportUnavailable()
-      const saved = await updateProjectTask(prisma, { ...by, taskId, actorId: createdByUserId,
-        fields: { detail: [current.detail, reportText(report)].filter(Boolean).join('\n\n') } }, undefined, tx)
-      if ('error' in saved) throw new SupportUnavailable()
+      if (!await tx.task.count({ where: { ...where, id: taskId } })) throw new SupportUnavailable()
       await tx.commsConversationTicket.updateMany({ where: { taskId, reportMessageId: { not: null } },
         data: { triage: 'pending' } })
     }
-    const row = await tx.commsConversationTicket.create({ data: { ...link, taskId, triage: 'pending' } })
+    const row = await tx.commsConversationTicket.create({ data: {
+      ...link, taskId, triage: 'pending', reportSummary: reportText(report),
+    } })
     // The dispatch job carries no source or customer fields. Its id resolves only to this committed report.
     await enqueueQueueJob(tx, { topic: TRIGGER_TICKET_DISPATCH_TOPIC,
       idempotencyKey: 'support:' + row.id, payload: { organizationId, supportReportId: row.id } })

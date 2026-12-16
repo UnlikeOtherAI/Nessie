@@ -16094,6 +16094,7 @@ model CommsConversationTicket {
   taskId          String?  @map("task_id") @db.Uuid
   /// Only Support reports claim an inbound message. A dismissed report has a note instead of a ticket.
   reportMessageId String?  @unique @map("report_message_id") @db.Uuid
+  reportSummary   String?  @map("report_summary")
   triage          String?
   triggerId       String?  @map("trigger_id") @db.Uuid
   noteId          String?  @map("note_id") @db.Uuid

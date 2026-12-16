@@ -25,7 +25,7 @@ export const SupportTargetSchema = z.object({
     general: z.string().trim().min(1).max(4000).describe('Guidance for technical triage.') }).strict()
     .optional().describe('How to assess the issue without starting work.'),
 })
-export const SupportDispatch = z.object({ organizationId: id, supportReportId: id }).strict()
+export const SupportDispatch = z.object({ organizationId: id, supportReportId: id, retryOf: id.optional() }).strict()
 export type SupportDispatchJob = z.infer<typeof SupportDispatch>
 export const SupportDelivery = z.object({ taskId: id, reportId: id }).strict()
 export const SupportAssessment = z.object({

@@ -214,18 +214,26 @@ export const withClientConversation = async <T extends { id: string }>(
   const links = await prisma.commsConversationTicket.findMany({
     where: { taskId: task.id, organizationId: actor.tenant.organizationId, reportMessageId: { not: null } },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    select: { conversationId: true, reportMessageId: true, triage: true },
+    select: { conversationId: true, reportMessageId: true, reportSummary: true, triage: true },
   })
   if (!links.length) return { ...task, clientConversation: await taskClientConversation(prisma, actor, task.id) }
-  const sources: { conversationId: string; channel: string }[] = []
+  type Source = { conversationId: string; channel: string; summaries: string[] }
+  const sources: Source[] = []
   const reports = await currentTicketSources(prisma, actor.tenant.organizationId, actor.tenant.teamId, links)
-  const conversations = new Map<string, string | null>()
+  const conversations = new Map<string, Source | null>()
   for (const link of links) {
-    if (conversations.get(link.conversationId) == null) conversations.set(link.conversationId, reports.channel(link))
+    const { conversationId, reportSummary } = link
+    if (!conversations.has(conversationId)) conversations.set(conversationId, null)
+    // A readable conversation may also contain withdrawn reports.
+    const channel = reports.channel(link)
+    if (channel === null) continue
+    const source: Source = conversations.get(conversationId) ?? { conversationId, channel, summaries: [] }
+    if (reportSummary) source.summaries.push(reportSummary)
+    conversations.set(conversationId, source)
   }
-  for (const [conversationId, channel] of conversations) {
-    if (channel !== null && actor.actor.actorType === 'user'
-      && await loadCommsConversationAccess(prisma, actor, conversationId)) sources.push({ conversationId, channel })
+  for (const source of conversations.values()) {
+    if (source && actor.actor.actorType === 'user'
+      && await loadCommsConversationAccess(prisma, actor, source.conversationId)) sources.push(source)
   }
   const restricted = conversations.size - sources.length
   return { ...task, clientConversation: null, supportSources: {

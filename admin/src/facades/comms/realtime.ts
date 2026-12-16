@@ -34,20 +34,13 @@ export const useCommsRealtime = () => {
         void cache.invalidateQueries({ queryKey: commsContactListKeys.all })
         void cache.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
       }
-      if (message.type === 'subscribed' || (message.type === 'event' && message.event === 'comms.updated')) {
-        void cache.invalidateQueries({ queryKey: customerCommsKeys.all })
-      }
       if (message.type === 'subscribed' || (message.type === 'event' &&
         (message.event === 'comms.updated' || message.event === 'comms.contacts.updated'))) {
+        // Both a withdrawn message and a revoked grant can unlink a ticket.
+        void cache.invalidateQueries({ queryKey: customerCommsKeys.all })
         void cache.invalidateQueries({ queryKey: commsContactKeys.all })
-      }
-      if (message.type === 'subscribed' || (message.type === 'event' &&
-        message.event === 'comms.contacts.updated')) {
         void cache.invalidateQueries({ queryKey: commsCrmKeys.all })
-        void cache.invalidateQueries({ queryKey: taskKeys.presentedAll, predicate: query => {
-          const task = query.state.data
-          return typeof task === 'object' && task !== null && ('supportSources' in task || 'clientConversation' in task)
-        } })
+        void cache.invalidateQueries({ queryKey: taskKeys.presentedAll })
       }
     } })
     return () => subscription.unsubscribe()

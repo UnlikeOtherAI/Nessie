@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
-import { TASK_EVAL_LIMIT, type RunExecuteJobPayload } from '@nessie/schemas'
+import { SupportDispatch, TRIGGER_TICKET_DISPATCH_TOPIC, TASK_EVAL_LIMIT, type RunExecuteJobPayload } from '@nessie/schemas'
 import { withMetaFixture, type MetaFixture } from '../../../api/test/comms-meta-fixture.js'
 import { supportFixture } from '../../../api/test/support-triage-fixture.js'
 import { dispatchSupportReport, supportImpact } from '../../src/control/support-triage.js'
@@ -111,5 +111,60 @@ db('the ticket work sweep recovers a dead Support dispatch once', async () => {
     await recoverLostTicketJobs(f.prisma, new Date())
     await recoverLostTicketJobs(f.prisma, new Date())
     assert.equal(await f.prisma.run.count({ where: { agentId: s.agent.id } }), 1)
+  })
+})
+
+for (const daily of [false, true]) db('wake cap queues one durable Support retry without a new report '
+  + (daily ? '(daily and hourly)' : '(hourly)'), async () => {
+  await withMetaFixture(async f => {
+    const { prisma } = f
+    const s = await supportFixture(f)
+    const { taskId } = await s.submit(s.first)
+    assert.ok(taskId)
+    const job = await reportJob(f, s.first.messageId)
+    const triggerId = s.triggerId
+    // Both limits apply when the 20th wake is recent but the oldest one is two hours old.
+    await prisma.agentTriggerDelivery.createMany({ data: Array.from({ length: daily ? 20 : 6 }, (_, i) => ({
+      triggerId, subjectKey: taskId, source: 'internal_event', payload: { outcome: 'started' },
+      status: 'delivered' as const, createdAt: new Date(Date.now() - (i < 6 ? 60_000 : 7200_000)),
+    })) })
+    const capped = await dispatchSupportReport(prisma, job)
+    assert.ok(capped?.kind === 'fired')
+    const skipped = capped.deliveries[0]!
+    assert.equal(skipped.skipReason, 'wake_limit')
+    await dispatchSupportReport(prisma, job)
+    const runs = () => prisma.run.findMany({ where: { agentId: s.agent.id } })
+    assert.equal((await runs()).length, 0)
+    const retries = await prisma.queueJob.findMany({ where: {
+      topic: TRIGGER_TICKET_DISPATCH_TOPIC, status: 'pending',
+      idempotencyKey: { startsWith: 'support:' + job.supportReportId + ':' },
+    } })
+    assert.equal(retries.length, 1, 'one durable wake retry')
+    const retry = retries[0]!
+    const delay = retry.enqueuedAt.getTime() - Date.now()
+    assert.ok(Math.abs(delay - (daily ? 22 * 3600_000 : 3540_000)) < 30_000, String(delay))
+    assert.deepEqual(retry.payload, { ...job, retryOf: skipped.deliveryId })
+    // Move the fixture clock past both windows, then consume the stored job.
+    await prisma.agentTriggerDelivery.updateMany({ where: { triggerId, status: 'delivered' },
+      data: { createdAt: new Date(Date.now() - 25 * 3600_000) } })
+    await prisma.queueJob.update({ where: { id: retry.id }, data: { enqueuedAt: new Date(0) } })
+    const due = await prisma.queueJob.findFirstOrThrow({
+      where: { id: retry.id, status: 'pending', enqueuedAt: { lte: new Date() } },
+    })
+    const payload = SupportDispatch.parse(due.payload)
+    const recovered = await dispatchSupportReport(prisma, payload)
+    assert.ok(recovered?.kind === 'fired')
+    assert.equal(recovered.deliveries[0]?.outcome, 'started')
+    await dispatchSupportReport(prisma, payload)
+    const started = await runs()
+    assert.equal(started.length, 1)
+    const run = started[0]!
+    const queued = await runJobOf(prisma, run.id)
+    assert.equal(await supportRefusal(prisma, {
+      actorContext: queued.actorContext as unknown as RunExecuteJobPayload['actorContext'],
+      toolName: 'ticket_read', args: { ticketId: taskId },
+      context: { agent: s.agent, channel: s.channel, run } as unknown as RunContext,
+    }), null)
+    assert.equal(await prisma.commsConversationTicket.count({ where: { taskId } }), 1)
   })
 })

@@ -181,7 +181,8 @@ export const TaskDetailRecordSchema = TaskRecordSchema.extend({
   progress: EpicProgressSchema.nullable().default(null),
   /** Support shows only conversations this reader can open and counts the rest. */
   supportSources: z.object({
-    sources: z.array(z.object({ conversationId: z.string().uuid(), channel: z.string() }).strict()),
+    sources: z.array(z.object({ conversationId: z.string().uuid(), channel: z.string(),
+      summaries: z.array(z.string()).optional() }).strict()),
     restricted: z.number().int().nonnegative(),
     triage: TriageState,
   }).strict().optional(),

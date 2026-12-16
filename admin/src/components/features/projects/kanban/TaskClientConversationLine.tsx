@@ -30,6 +30,8 @@ export const TaskClientConversationLine = ({ taskId }: { taskId: string }) => {
         onClick={() => void navigate('/comms/conversations/' + encodeURIComponent(row.conversationId))}>
         {t('taskDialog.openConversation')}
       </button>
+      {row.summaries?.map((summary, index) =>
+        <span key={index} className="basis-full whitespace-pre-wrap break-words">{summary}</span>)}
     </p>)}
     {support.restricted > 0 && <span>{comms('triage.restricted', { count: support.restricted })}</span>}
   </div>

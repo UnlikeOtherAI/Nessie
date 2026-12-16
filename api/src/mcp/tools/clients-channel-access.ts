@@ -4,6 +4,7 @@ import {
   setChannelGrant, setChannelMonitor,
 } from '../../services/comms/channel-access.js'
 import { ActivateInputSchema, GrantInputSchema, MonitorInputSchema, RemoveGrantInputSchema } from '../../services/comms/channel-inputs.js'
+import { contactPublisher } from './clients-contact-access.js'
 import { clientsCall } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
@@ -54,8 +55,12 @@ export const clientsChannelAccessTools = (): McpToolDefinition[] => [
       }
       if (action === 'remove') {
         RemoveGrantInputSchema.parse({ remove: input.remove })
-        return clientsCall(() => withClientsPerson(context, actor => removeChannelGrant(context.prisma, actor,
-          endpointId.parse(input.endpointId), userId.parse(input.userId))))
+        return clientsCall(() => withClientsPerson(context, async actor => {
+          const result = await removeChannelGrant(context.prisma, actor,
+            endpointId.parse(input.endpointId), userId.parse(input.userId))
+          if (actor.tenant.teamId) await contactPublisher(context)(actor.tenant.organizationId, actor.tenant.teamId)
+          return result
+        }))
       }
       return withChannelManagement(context, 'clients_write', ({ deps }, actor) =>
         setChannelMonitor(deps, actor, endpointId.parse(input.endpointId),

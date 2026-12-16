@@ -27,12 +27,16 @@ db('same inbound event replays once and an agent explicitly links a second chann
     assert.equal(task.priority, 'medium')
     assert.equal(task.status, 'inbox')
     assert.equal(task.assigneeAgentId, null)
-    assert.equal(task.detail?.split(attach.reason).length, 2)
-    assert.doesNotMatch(task.detail!, /456/)
+    assert.equal(task.purpose, s.first.title)
+    assert.ok(!JSON.stringify(task).includes(s.first.reason))
+    assert.ok(!JSON.stringify(task).includes(attach.reason))
+    assert.doesNotMatch(task.detail ?? '', /456/)
     assert.doesNotMatch(JSON.stringify(task), /NOW|réponds/)
     const detail = await withClientConversation(prisma, s.person, task)
     assert.ok('supportSources' in detail)
     assert.equal(detail.supportSources.sources.length, 2)
+    assert.deepEqual(detail.supportSources.sources.flatMap(row => row.summaries).sort(),
+      [s.first.reason, attach.reason].sort())
     for (const report of [s.first, s.second]) {
       const result = await listConversationTickets(prisma, s.person, report.conversationId)
       assert.equal(result.tickets[0]?.triage, 'pending')

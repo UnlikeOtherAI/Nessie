@@ -8,6 +8,9 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const stub = fileURLToPath(new URL('./facades.js', import.meta.url))
+const live = fileURLToPath(new URL('./live.js', import.meta.url))
+const realtime = ['providers/AuthSessionProvider', 'providers/useTeamContentContext',
+  'agents/activity-socket', 'lib/team-content-context']
 const fixtures = ['facades/comms/tickets', 'facades/tasks/hooks', 'facades/boards/hooks',
   'facades/comms/hooks', 'facades/projects/hooks', 'navigation/useOpenRoute', '/trigger-config', 'primitives/icons']
 const server = await createServer({
@@ -16,13 +19,20 @@ const server = await createServer({
   optimizeDeps: { entries: ['e2e/support-triage/index.html'] },
   plugins: [tailwind(), {
     name: 'support-triage-fixtures', enforce: 'pre',
-    resolveId(id) { return fixtures.some(name => id.endsWith(name)) ? stub : null },
+    resolveId(id) {
+      if (realtime.some(name => id.endsWith(name))) return live
+      return fixtures.some(name => id.endsWith(name)) ? stub : null
+    },
   }],
 })
 let browser
 try {
   await server.listen()
   browser = await launchBrowser()
+  if (process.env.NESSIE_TRIAGE_BROWSER_DB === '1') {
+    const { checkRevocation } = await import('./realtime.mjs')
+    await checkRevocation(browser, server.resolvedUrls.local[0] + 'e2e/support-triage/?live')
+  }
   for (const width of [390, 1200]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     const errors = []

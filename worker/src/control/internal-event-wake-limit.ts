@@ -48,6 +48,26 @@ export const subjectWakeCounts = async (
   return rows[0] ?? { hour: 0, day: 0 }
 }
 
+/** When both rolling windows next have room, using the same clock and counted rows as admission. */
+export const subjectWakeRetryDelay = async (tx: Prisma.TransactionClient, triggerId: string,
+  subjectKey: string, limits: { perHour: number; perDay: number }) => {
+  const [row] = await tx.$queryRaw<Array<{ delay: number }>>(Prisma.sql`
+    WITH wakes AS (
+      SELECT "created_at", row_number() OVER (ORDER BY "created_at" DESC) AS n
+      FROM "agent_trigger_deliveries"
+      WHERE "trigger_id" = ${triggerId}::uuid AND "subject_key" = ${subjectKey}
+        AND "created_at" > LOCALTIMESTAMP - interval '24 hours'
+        AND ("payload"->>'outcome') IN (${COUNTED})
+    )
+    SELECT ceil(extract(epoch FROM (greatest(
+      max("created_at") FILTER (WHERE n = ${limits.perHour}) + interval '1 hour',
+      max("created_at") FILTER (WHERE n = ${limits.perDay}) + interval '24 hours',
+      LOCALTIMESTAMP
+    ) - LOCALTIMESTAMP)) * 1000)::int AS delay FROM wakes
+  `)
+  return (row?.delay ?? 0) + 1000
+}
+
 export const subjectWakeAllowance = async (
   tx: Prisma.TransactionClient,
   input: { entry: InternalEventDefinition; triggerId: string; agentId: string; subjectKey: string | null },

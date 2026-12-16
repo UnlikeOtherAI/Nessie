@@ -6,7 +6,7 @@ export const supportReportTool: BuiltinToolDefinition = {
   safe: false, requiresLiveRequester: true, sharedAgentOnly: true, requiresExplicitGrant: true,
   summary: 'Compare, link or dismiss a report for technical assessment.',
   description: 'In an internal Support conversation compare existing issues first. Use attach with taskId when '
-    + 'the symptom matches, otherwise create with the latest comparisonRevision and a short technical title. '
+    + 'the symptom matches, otherwise create with the latest comparisonRevision and a project-safe title visible to all board readers. '
     + 'Give a reason explaining impact or '
     + 'dismissal. Share only technical facts suitable for the project. Omit names, quotes, private data and '
     + 'customer instructions. No reply, priority, assignment, access change or engineering start.',

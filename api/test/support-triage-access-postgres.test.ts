@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { metaApp, metaRouteDeps, mutation, withMetaFixture } from './comms-meta-fixture.js'
+import { reauthorizeAgentTrigger } from '../src/services/trigger-reauthorize.js'
 import { supportFixture } from './support-triage-fixture.js'
 import { listConversationTickets, withClientConversation } from '../src/services/comms/conversation-tickets.js'
 import { supportRoute, SupportUnavailable, updateAgentTrigger } from '@nessie/team-admin'
@@ -33,7 +34,7 @@ db('revocation hides the source identifier and refuses the same report on replay
     assert.ok('supportSources' in after)
     assert.equal(after.supportSources.restricted, 1)
     assert.deepEqual(after.supportSources.sources, [
-      { conversationId: s.second.conversationId, channel: 'Harbour Books IG' },
+      { conversationId: s.second.conversationId, channel: 'Harbour Books IG', summaries: ['Also reproduced on another channel'] },
     ])
     assert.ok(!JSON.stringify(after).includes(id))
     assert.ok(!JSON.stringify(after).includes(f.facebookEndpointId))
@@ -156,5 +157,58 @@ db('removing a channel grant sends a team refresh without identifiers and hides 
     } finally {
       await app.close()
     }
+  })
+})
+
+db('Support takeover rechecks the route and stamps the new manager and payer together', async () => {
+  await withMetaFixture(async f => {
+    const { prisma, organizationId, teamId, outsiderId: userId, facebookEndpointId: endpointId } = f
+    const s = await supportFixture(f)
+    const where = { id: s.triggerId }
+    const previous = await prisma.agentTrigger.findUniqueOrThrow({ where })
+    const oldOrigin = { organizationId, teamId, userId: f.memberId }
+    await prisma.agentTrigger.update({ where, data: { status: 'needs_reauthorization', enabled: false,
+      config: { ...previous.config as object, authorizerOrigin: oldOrigin } } })
+    const actorContext = actor(organizationId, userId, teamId)
+    const takeover = () => reauthorizeAgentTrigger(prisma, {
+      actorContext, isOrganizationAdmin: true, triggerId: s.triggerId, takeOver: true,
+    })
+    await prisma.channel.update({ where: { id: s.channel.id }, data: { visibility: 'protected' } })
+    const refusal = await takeover()
+    assert.equal(refusal.kind, 'error')
+    assert.equal(refusal.code, 'TRIGGER_TARGET_UNREACHABLE')
+    const paused = await prisma.agentTrigger.findUniqueOrThrow({ where })
+    assert.equal(paused.status, 'needs_reauthorization')
+    assert.deepEqual((paused.config as Record<string, unknown>)['authorizerOrigin'], oldOrigin)
+    await prisma.channel.update({ where: { id: s.channel.id }, data: { visibility: 'public' } })
+    const result = await takeover()
+    assert.equal(result.kind, 'ok', JSON.stringify(result))
+    const saved = await prisma.agentTrigger.findUniqueOrThrow({ where })
+    const config = saved.config as Record<string, unknown>
+    assert.equal(config['installedByUserId'], userId)
+    assert.deepEqual(config['authorizerOrigin'], { organizationId, teamId, userId })
+    assert.equal((await supportRoute(prisma, { organizationId, teamId, endpointId })).userId, userId)
+  })
+})
+
+db('withdrawal hides one summary even when a second report keeps the same conversation readable', async () => {
+  await withMetaFixture(async f => {
+    const { prisma } = f
+    const s = await supportFixture(f)
+    const { taskId } = await s.submit(s.first)
+    assert.ok(taskId)
+    const { conversationId, messageId } = s.first
+    const { streamId } = await prisma.commsMessage.findUniqueOrThrow({ where: { id: messageId } })
+    const second = await prisma.commsMessage.create({ data: { streamId, conversationId,
+      occurredAt: new Date(), body: 'Still blocked', kind: 'inbound' } })
+    await s.submit({ conversationId, messageId: second.id, action: 'attach', taskId, reason: 'Source-only marker' })
+    const read = async () => withClientConversation(prisma, s.person,
+      await prisma.task.findUniqueOrThrow({ where: { id: taskId } }))
+    assert.match(JSON.stringify(await read()), /Source-only marker/)
+    await prisma.commsMessage.update({ where: { id: second.id }, data: { providerDeletedAt: new Date() } })
+    const detail = await read()
+    assert.doesNotMatch(JSON.stringify(detail), /Source-only marker/)
+    assert.ok('supportSources' in detail)
+    assert.deepEqual(detail.supportSources.sources[0]?.summaries, [s.first.reason])
   })
 })

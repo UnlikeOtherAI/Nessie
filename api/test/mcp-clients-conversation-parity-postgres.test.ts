@@ -19,6 +19,7 @@ import { registerCommsConversationTicketRoutes } from '../src/routes/comms/conve
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
 import { registerCustomerCommsReplyRoutes } from '../src/routes/customer-comms-replies.js'
 import { registerCustomerCommsSenderRoutes } from '../src/routes/customer-comms-senders.js'
+import { registerTaskRoutes } from '../src/routes/tasks.js'
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { mintAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
@@ -102,6 +103,7 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
     registerMcpEndpointRoutes(app, deps, undefined, createMcpClientsRuntime(deps, {
       meta: null, sms: null, stages: commsStagesReaderFor(deps),
     }))
+    registerTaskRoutes(app, deps)
     registerCustomerCommsConversationRoutes(app, deps)
     registerCustomerCommsReplyRoutes(app, deps)
     registerCustomerCommsSenderRoutes(app, deps)
@@ -227,7 +229,7 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       const responder = await connect(['clients_read', 'clients_write', 'boards_read', 'boards_write'], responderId)
       assert.equal((await responder('support_report', intake)).code, 'NOT_FOUND')
       const { comparisonRevision } = await support('support_report', intake)
-      const handoff = { ...intake, comparisonRevision, action: 'create', title: 'Printer offline', reason: 'Cannot print invoices' }
+      const handoff = { ...intake, comparisonRevision, action: 'create', title: 'Printer offline', reason: 'Cannot print invoices [source-only marker]' }
       const created = await support('support_report', handoff)
       assert.equal(created.triage, 'pending', JSON.stringify(created))
       assert.deepEqual(await support('support_report', handoff), created)
@@ -238,13 +240,32 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       assert.equal(projected.task.supportSources.sources[0].conversationId, conversationId)
       assert.equal(projected.task.supportSources.triage, 'pending')
       const boardOnly = await connect(['boards_read'])
-      assert.equal((await boardOnly('task_get', taskInput)).task.supportSources, undefined)
+      const shared = (await boardOnly('task_get', taskInput)).task
+      assert.equal(shared.supportSources, undefined)
+      assert.ok(!JSON.stringify(shared).includes(handoff.reason))
+      const assertSummary = async (visible: boolean) => {
+        const response = await fetch(origin + '/api/v1/tasks/' + created.taskId)
+        assert.equal(response.status, 200, await response.clone().text())
+        const rest = (await response.json()).data
+        const paired = (await support('task_get', taskInput)).task
+        assert.deepEqual(rest.supportSources, paired.supportSources)
+        for (const task of [rest, paired]) {
+          assert.equal(JSON.stringify(task).includes(handoff.reason), visible, 'report summary visibility')
+          assert.equal(JSON.stringify(task.supportSources).includes(handoff.reason), visible)
+        }
+      }
+      await assertSummary(true)
       await prisma.commsMessage.update({ where: { id: message.id }, data: { providerDeletedAt: new Date() } })
       assert.deepEqual(await support('conversation_tickets_list', { conversationId }), linked)
       assert.deepEqual(await get('/tickets'), linked)
+      await assertSummary(false)
       const restricted = (await support('task_get', taskInput)).task.supportSources
       assert.deepEqual(restricted, { sources: [], restricted: 1, triage: 'pending' })
       await prisma.commsMessage.update({ where: { id: message.id }, data: { providerDeletedAt: null } })
+      await assertSummary(true)
+      await prisma.commsEndpoint.update({ where: { id: endpointId }, data: { status: 'disconnected' } })
+      await assertSummary(false)
+      await prisma.commsEndpoint.update({ where: { id: endpointId }, data: { status: 'active' } })
       const reader = await get()
       assert.deepEqual(detail.conversation.streams[0].replyWindow, reader.conversation.streams[0].replyWindow)
       assert.deepEqual(detail.translation, reader.translation)

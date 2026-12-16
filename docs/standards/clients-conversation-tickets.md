@@ -94,7 +94,7 @@ internal conversation in that project. Customer reply runs cannot call it.
 `clients_support_report` and `nessie_clients_support_report` take an inbound
 message and conversation. The paired tool needs Clients and Boards read and
 write scopes. Compare the board’s existing reports and judge whether the
-symptom matches. Attach by ticket ID, create with a technical title and the
+symptom matches. Attach by ticket ID, create with a project-safe title visible to all board readers and the
 latest `comparisonRevision`, or dismiss with a reason. Creation rechecks the
 comparison under a board lock. Missing or stale revisions return refreshed
 candidates for the agent to judge. A dismissal leaves one internal note
@@ -108,8 +108,10 @@ An advisory transaction lock and a unique message ID keep replay from
 creating extra tickets or notes. Deleting the ticket keeps a terminal
 `removed` claim until the conversation is deleted. Withdrawn reports no
 longer establish an Inbox or CRM association. Multiple reports can point at the same
-ticket. The ticket shows only the channel and an Open action per readable
-conversation. Restricted sources contribute only to the count. The Inbox
+ticket. Only the title becomes the shared purpose. Each report's reason and
+verified references stay on its source link. Ticket detail shows these with
+the channel and Open action after checking both the message and the viewer's
+current access. Restricted sources contribute only to the count. The Inbox
 shows the triage outcome and board status to readers with access to both.
 Support owns follow-up. Engineering work requires separate authorisation.
 
@@ -122,7 +124,11 @@ author, endpoint, project, board and agent, then groups the thread by ticket.
 Only live routes contribute to the impact. Count linked local contacts once
 and report unlinked messages separately. Under the thread lock, the actor's
 delivery must belong to the run's kickoff. The final folded delivery supplies
-the report and receives the result.
+the report and receives the result. A wake limit queues a fresh attempt for
+the next available slot in both rolling windows. The receipt and delayed job
+commit together. The CTO reads report summaries only through the pending
+wake and only from routes still authorised for that agent and channel.
+Write project-safe conclusions without quoting source material.
 
 Only the linked ticket may be read. The result tool checks the delivered
 wake, the active route and project disclosure again. One transaction writes
@@ -134,7 +140,9 @@ has no customer send, CRM write, grant, priority, assignment or coding tool.
 
 Run `api/test/support-triage*-postgres.test.ts` and
 `worker/test/db/support-triage*.test.ts` against an isolated migrated database.
-The component check is `node admin/e2e/support-triage/run.mjs`.
+The component check is `node admin/e2e/support-triage/run.mjs`. With that
+isolated database, `NESSIE_TRIAGE_BROWSER_DB=1 node --import tsx admin/e2e/support-triage/run.mjs`
+also exercises withdrawal and grant removal in two browser contexts.
 
 `test:clients-tickets` and `test:clients-translation` on `@nessie/api`, through
 Turbo with `DATABASE_URL` exported. Design history:
