@@ -157,9 +157,9 @@ export const PairingDecision = ({
                 : grantedStandard.filter((held) => held !== scope))}
           />
         ))}
-      </fieldset> : <p className="text-sm text-[color:var(--tx2)]">
+      </fieldset> : eligible.length > 0 ? <p className="text-sm text-[color:var(--tx2)]">
         {eligible.map((scope) => t(`pairedAgents.scopes.${scope}.label`)).join(t('pairedAgents.scopeSummary.separator'))}
-      </p>}
+      </p> : null}
       {approvals.map(scope => (
         <Checkbox key={scope} checked={grantedApprovals.includes(scope)}
           label={t(`pairedAgents.scopes.${scope}.label`)}
