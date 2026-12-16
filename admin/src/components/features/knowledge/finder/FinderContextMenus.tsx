@@ -228,7 +228,7 @@ export const useFinderMenus = ({
         spaceId,
       },
       newSharedFolder: onCreateRootFolder,
-        open: () => {
+      open: () => {
         openFinderMenuTarget({ first, virtualRow, rootRow, canWrite: Boolean(targetSpace?.canWrite),
           knowledge, onOpenArchive, onOpenRoot, openDocument })
       },

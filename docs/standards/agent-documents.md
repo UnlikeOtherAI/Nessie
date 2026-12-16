@@ -172,8 +172,9 @@ An authorized person may edit and publish a core Markdown revision through the
 shared Knowledge surface or the agent page's About tab. On that tab the
 instructions (`AGENTS.md`) and manner (`personality.md`) save as they change —
 when typing rests or the field is left — through the agent's existing PUT.
-The quiet-session collapse, pinned-version protection and explicit sealing
-rules above apply to both fields.
+Each changed save through About publishes a new immutable version of that field.
+When Knowledge has an unpublished draft of the file, About asks the person to
+choose which revision to use before they can continue editing that field.
 What the Design Assistant writes into them is a proposal on the fields until
 the person applies it. An agent tool may read those
 files but cannot revise, restore or publish them, even in its own home.

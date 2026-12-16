@@ -10,8 +10,9 @@
 
 > Phase B note: this document now describes the future external facade/source tier.
 > The first-party authoring envelope is implemented as `KnowledgeSpace`,
-> hierarchical `KnowledgePage`, append-only `KnowledgePageVersion`, and `PageLabel`
-> behind the `KnowledgeProvider` interface.
+> hierarchical `KnowledgePage`, `KnowledgePageVersion`, and `PageLabel` behind the
+> `KnowledgeProvider` interface. Published versions and pinned draft revisions
+> are immutable. The active draft accepts successive edits until publication.
 
 ## 1) Decision on terminology
 
@@ -808,14 +809,13 @@ declares optional `embedding vector(1024)`, `embeddingModel`, `dims`, and a
 generated `searchVector` with HNSW/GIN indexes.
 
 Embeddings are now populated asynchronously: every version save enqueues a
-`knowledge.embed` queue job (transactionally, idempotency key
-`kb-embed:<pageId>:<versionId>`), and the worker fills NULL embeddings —
-copying by `contentHash` within the org first (identical content never
-re-embeds), then batching ≤64 chunks per provider call
+`knowledge.embed` queue job with an idempotency key covering the page, version,
+model and draft revision. The worker copies matching embeddings by `contentHash`
+within the org, then batches up to 64 remaining chunks per provider call
 (`worker/src/control/knowledge-embed.ts`, billed to the token ledger as a
-system actor). Chunk rows are immutable per append-only version; superseded
-versions' chunks are deleted after a newer version embeds. Retrieval is the
-hybrid search described in §3 (TypeScript RRF fusion via `@nessie/retrieval`,
+system actor). Chunk contents are bound to one draft revision. Editing that
+draft replaces its chunks, and a stale embed job cannot overwrite the new chunks.
+Retrieval uses the hybrid search in §3 (TypeScript RRF fusion via `@nessie/retrieval`,
 not PL/pgSQL `match_*` functions). Body-ref and file-backed versions still
 need a streaming ingestion/extraction path (redesign plan Phase 5).
 

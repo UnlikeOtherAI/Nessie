@@ -330,9 +330,8 @@ export const writeCanonicalAgentCore = async (
     systemPrompt?: string
     userId: string
     /**
-     * The agent page saves each field as it is committed, so its edits are
-     * autosaves (`version-collapse.ts`); `version` also seals them, as leaving
-     * the Instructions tab does.
+     * The About editor's existing save intent. Each changed field save
+     * publishes a new immutable core version.
      */
     versionIntent?: VersionIntent
   },
