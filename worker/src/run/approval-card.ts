@@ -40,6 +40,7 @@ export const openApprovalCard = async (
     /** The run's team: an approver's copy goes to their assistant there. */
     teamId: string
     assistantCopiesOnly?: boolean
+    ownerGrant?: import('@nessie/runtime').PrivateTicketOwnerGrant
     preparedAudience?: PreparedTeamMembershipSnapshot
   },
 ): Promise<ApprovalCardTarget[]> => {
@@ -50,13 +51,29 @@ export const openApprovalCard = async (
     originChannelId: input.originChannelId,
     originSystemChannelType: input.originSystemChannelType ?? null,
     originThreadId: input.originThreadId,
-    preparedAudience: input.preparedAudience,
+    preparedAudience: input.preparedAudience, ownerGrant: input.ownerGrant,
   })
-  const written = await postApprovalCards(deps.prisma, {
-    agentId: input.agentId,
-    content: input.content,
-    gate: input.gate,
-    targets: input.assistantCopiesOnly ? targets.filter(target => target.placement === 'assistant') : targets,
+  const written = await deps.prisma.$transaction(async tx => {
+    if (input.assistantCopiesOnly) {
+      const [pending] = await tx.$queryRaw`SELECT id FROM approval_requests
+        WHERE id = ${input.gate.approvalId}::uuid AND status = 'pending' FOR UPDATE` as {id: string}[]
+      if (!pending) return []
+    }
+    const destinations = []
+    for (const target of targets) {
+      if (input.assistantCopiesOnly && (target.placement !== 'assistant' || await tx.message.count({
+        where: { threadId: target.threadId, metadata: { path: ['approvalGate', 'approvalId'], equals: input.gate.approvalId } },
+      }))) continue
+      destinations.push(target)
+    }
+    const copies = await postApprovalCards(tx, { agentId: input.agentId, content: input.content,
+      gate: input.gate, targets: destinations })
+    if (input.assistantCopiesOnly) for (const card of copies) {
+      if (card.userId) await tx.userAlert.updateMany({ where: { approvalRequestId: input.gate.approvalId,
+        organizationId: input.organizationId, userId: card.userId }, data: { messageId: card.messageId,
+        channelId: card.channelId, threadId: card.threadId } })
+    }
+    return copies
   })
 
   for (const card of written) {

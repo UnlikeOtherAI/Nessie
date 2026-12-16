@@ -1,3 +1,4 @@
+import { consumePrivateTicketOwnerGrant, type PrivateTicketOwnerGrant } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { ApprovalCardPlacement, ApprovalGateMetadata } from '@nessie/schemas'
 
@@ -70,6 +71,7 @@ const canReadChannel = async (
 const approversInTeam = async (
   tx: TransactionClient,
   input: { approverUserIds: string[]; organizationId: string; teamId: string;
+    ownerGrant?: PrivateTicketOwnerGrant
     preparedAudience?: PreparedTeamMembershipSnapshot },
 ): Promise<Set<string>> => {
   if (input.approverUserIds.length === 0) return new Set()
@@ -77,6 +79,14 @@ const approversInTeam = async (
     select: { externalOrgId: true } })
   if (!organization) return new Set()
   if (organization.externalOrgId) {
+    if (input.ownerGrant && input.approverUserIds.length === 1) {
+      const ownerUserId = input.approverUserIds[0]!
+      const decision = await consumePrivateTicketOwnerGrant(tx, input.ownerGrant,
+        { ownerUserId, organizationId: input.organizationId, teamId: input.teamId })
+      if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
+        || !decision.entitlements.teamIds.includes(input.teamId)) throw new Error('Computer owner unavailable.')
+      return new Set([ownerUserId])
+    }
     if (!input.preparedAudience) return new Set()
     const members = await consumeTeamMembershipSnapshot(tx, input.preparedAudience, input)
     const candidates = new Set(input.approverUserIds)
@@ -136,6 +146,7 @@ export const resolveApprovalCardTargets = async (
     originChannelId: string | null
     originSystemChannelType?: string | null
     originThreadId: string | null
+    ownerGrant?: PrivateTicketOwnerGrant
     preparedAudience?: PreparedTeamMembershipSnapshot
   },
 ): Promise<ApprovalCardTarget[]> => {
