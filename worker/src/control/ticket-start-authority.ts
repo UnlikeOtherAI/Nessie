@@ -12,7 +12,7 @@ const stamp = z.object({
 })
 const receipt = z.object({
   confirmationHash: z.string().regex(/^[a-f0-9]{64}$/), digest: z.string(), launchRevision: z.string(),
-  triggerId: z.string(), assigneeAgentId: z.string(), assignmentRevision: z.number(),
+  startGeneration: z.number().int(), triggerId: z.string(), assigneeAgentId: z.string(), assignmentRevision: z.number(),
 })
 
 type Input = { trigger: TicketWorkTrigger; event: TicketWorkEvent; task: { id: string; projectId: string } }
@@ -30,7 +30,7 @@ const currentEditor = async (tx: Prisma.TransactionClient, input: Input, payload
 export const confirmedStartCurrent = async (tx: Prisma.TransactionClient, input: Input) => {
   const { task, trigger, event } = input
   const row = await tx.taskEvent.findFirst({ where: { taskId: task.id, id: event.id,
-    eventType: 'work_start_requested' }, select: { payload: true } })
+    eventType: 'work_start_confirmed' }, select: { payload: true } })
   const parsed = receipt.safeParse(row?.payload)
   const teamId = trigger.ownerOrigin?.teamId
   if (!teamId || !event.by || !parsed.success || parsed.data.triggerId !== trigger.id
@@ -39,8 +39,9 @@ export const confirmedStartCurrent = async (tx: Prisma.TransactionClient, input:
     userId: event.by, taskId: task.id, projectId: task.projectId, triggerId: trigger.id, agentId: trigger.agentId })
   return snapshot && parsed.data.digest === snapshot.digest && parsed.data.launchRevision === snapshot.launchRevision
     && parsed.data.assignmentRevision === snapshot.assignmentRevision
+    && parsed.data.startGeneration === snapshot.startGeneration
     ? { teamId, userId: event.by, digest: snapshot.digest, assignmentRevision: snapshot.assignmentRevision,
-        launchRevision: snapshot.launchRevision } : null
+        startGeneration: snapshot.startGeneration, launchRevision: snapshot.launchRevision } : null
 }
 
 /** lockTicketColumn and lockTriggerLaunchRevision are held. Both proofs must

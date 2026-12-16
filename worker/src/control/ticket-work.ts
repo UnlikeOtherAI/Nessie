@@ -130,13 +130,13 @@ const startTicketWork = async (
       externalLink: { select: { localAgentAssignment: true, remoteAssigneeExternalId: true } },
     },
   })
-  const confirmed = event.eventType === 'work_start_requested'
+  const confirmed = event.eventType === 'work_start_confirmed'
   const approval = confirmed ? await confirmedStartCurrent(tx, input) : null
   if ((confirmed && !approval)
     || (trigger.config.admission === 'assignment_and_column' && !await combinedStartCurrent(tx, input, columnId))) {
     return { outcome: 'refused', reason: 'no_longer_applies' }
   }
-  const assignmentStart = event.eventType === 'assigned' || event.eventType === 'work_start_requested'
+  const assignmentStart = event.eventType === 'assigned' || event.eventType === 'work_start_confirmed'
   if (assignmentStart) {
     const row = await tx.taskEvent.findUnique({ where: { id: event.id }, select: { payload: true } })
     const payload = row?.payload as {

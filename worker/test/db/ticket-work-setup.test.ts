@@ -3,10 +3,12 @@ import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { PrismaClient, type Prisma } from '@prisma/client'
 import { assignProjectTask, createProjectTask, recordTaskEvent, ticketStartSnapshot, updateAgentTrigger } from '@nessie/team-admin'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
+import { checkFirstTicketStart, prepareFirstTicketStart } from '../../src/run/execute/ticket-start-claim.js'
 import { claimRunJobExecution } from '../../src/run/execute/ticket-question-claim.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import { runDatabaseTest } from './support.js'
-import { drainTicketJobs, move, newTask, seedTicketWork, SESSION } from './ticket-work-fixture.js'
+import { drainTicketJobs, finishRuns, move, newTask, seedTicketWork, SESSION } from './ticket-work-fixture.js'
 
 const setup = async (t: TestContext, manual = false, extraColumns = false) => {
   const db = new PrismaClient()
@@ -29,14 +31,15 @@ const setup = async (t: TestContext, manual = false, extraColumns = false) => {
       agent ? { kind: 'agent', agentId, runId: randomUUID() } : SESSION)
     assert.ok(!('error' in result), JSON.stringify(result))
   }
-  const request = async (taskId: string) => db.$transaction(async tx => {
-    const snapshot = await ticketStartSnapshot(tx, { organizationId, projectId, teamId, userId,
+  const request = async (taskId: string, by = userId) => db.$transaction(async tx => {
+    const snapshot = await ticketStartSnapshot(tx, { organizationId, projectId, teamId, userId: by,
       triggerId, agentId, taskId })
     assert.ok(snapshot)
     const { digest, assignmentRevision, launchRevision } = snapshot
-    await recordTaskEvent(tx, { taskId, eventType: 'work_start_requested', payload: {
-      digest, assignmentRevision, launchRevision, triggerId, assigneeAgentId: agentId,
-      origin: SESSION, by: userId, confirmationHash: 'a'.repeat(64),
+    await recordTaskEvent(tx, { taskId, eventType: 'work_start_confirmed', payload: {
+      digest, assignmentRevision, launchRevision, startGeneration: snapshot.startGeneration,
+      triggerId, assigneeAgentId: agentId,
+      origin: SESSION, by, confirmationHash: 'a'.repeat(64),
     } })
   })
   return { db, s, assign, enter, request, task: async () => (await newTask(db, s)).id,
@@ -76,11 +79,19 @@ runDatabaseTest('Configure without starting, then admit one ticket — both orde
   await replay()
   assert.equal(await count(a), 1)
   assert.equal(await count(b), 1)
+  assert.deepEqual(await db.agentTriggerDelivery.findMany({ where: { triggerId: s.triggerId, status: 'skipped' },
+    select: { payload: true } }), [])
   await assign(a, null)
+  const live = await db.agentTicketWork.findFirstOrThrow({ where: { taskId: b } })
+  await finishRuns(db, live.threadId!)
   await move(db, s, b, s.columns.done)
   await replay()
   const states = await db.agentTicketWork.findMany({ where: { triggerId: s.triggerId }, select: { status: true } })
   assert.deepEqual(states.map(row => row.status).sort(), ['cancelled', 'done'])
+  const runs = await db.run.findMany({ where: { ticketWorkId: live.id },
+    select: { triggerMessage: { select: { content: true } } } })
+  assert.equal(runs.length, 2)
+  assert.ok(runs.some(run => run.triggerMessage?.content.includes('which ends its work')))
 })
 
 runDatabaseTest('Reject stale or borrowed authority — move out and back, epic, agent move, changed rule', async t => {
@@ -170,15 +181,18 @@ runDatabaseTest('delayed dispatch between two selected columns admits the latest
   const work = await db.agentTicketWork.findFirstOrThrow({ where: { taskId: id } })
   const current = await db.task.findUniqueOrThrow({ where: { id } })
   assert.equal(work.startedByEventId, current.columnEventId)
+  assert.deepEqual(await db.agentTriggerDelivery.findMany({ where: { triggerId: s.triggerId, status: 'skipped' },
+    select: { payload: true } }), [])
 })
 
 runDatabaseTest('manual settlement refuses legacy requests, Eval edits and reassignment to the same CTO', async t => {
   const { db, s, assign, request, replay, count, task } = await setup(t, true)
   const legacy = await task()
   await assign(legacy)
-  await recordTaskEvent(db, { taskId: legacy, eventType: 'work_start_requested', payload: {
+  const obsolete = await recordTaskEvent(db, { taskId: legacy, eventType: 'work_start_requested', payload: {
     by: s.editorId, origin: SESSION, assigneeAgentId: s.agentId, triggerId: s.triggerId, assignmentRevision: 1,
   } })
+  assert.equal(await db.queueJob.count({ where: { payload: { path: ['taskEventId'], equals: obsolete.id } } }), 0)
   const edited = await task()
   await assign(edited)
   await request(edited)
@@ -186,18 +200,26 @@ runDatabaseTest('manual settlement refuses legacy requests, Eval edits and reass
   const assigned = await task()
   await assign(assigned)
   await request(assigned)
+  const stopped = await task()
+  await assign(stopped)
+  await request(stopped)
+  await db.task.update({ where: { id: stopped }, data: { startGeneration: { increment: 1 } } })
   await assign(assigned, null)
   await assign(assigned)
   await replay()
-  for (const id of [legacy, edited, assigned]) assert.equal(await count(id), 0, id)
+  for (const id of [legacy, edited, assigned, stopped]) assert.equal(await count(id), 0, id)
 })
 
 runDatabaseTest('first execution claim cancels a changed approval even after successful settlement', async t => {
   const { db, s, task, assign, request, replay } = await setup(t, true)
-  for (const edit of ['brief', 'eval', 'unchanged']) {
+  for (const edit of ['brief', 'eval', 'editor', 'generation', 'rule', 'unchanged']) {
     const id = await task()
     await assign(id)
-    await request(id)
+    if (edit === 'editor') {
+      await db.teamMember.create({ data: { teamId: s.teamId, userId: s.outsiderId } })
+      await db.projectMember.create({ data: { projectId: s.projectId, userId: s.outsiderId } })
+    }
+    await request(id, edit === 'editor' ? s.outsiderId : s.editorId)
     await replay()
     const work = await db.agentTicketWork.findFirstOrThrow({ where: { taskId: id } })
     const run = await db.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
@@ -208,7 +230,27 @@ runDatabaseTest('first execution claim cancels a changed approval even after suc
     }
     if (edit === 'eval') await db.taskEval.create({ data: { organizationId: s.organizationId,
       taskId: id, sequence: 1, title: 'Different acceptance criteria' } })
-    const { claim } = await claimRunJobExecution({ prisma: db } as ExecutionDependencies,
+    if (edit === 'editor') await db.organizationMember.updateMany({ where: { userId: s.outsiderId },
+      data: { deactivatedAt: new Date() } })
+    if (edit === 'generation') await db.task.update({ where: { id }, data: { startGeneration: { increment: 1 } } })
+    if (edit === 'rule') {
+      const rule = await db.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+      await db.agentTrigger.update({ where: { id: rule.id }, data: {
+        config: { ...(rule.config as Prisma.InputJsonObject), instructions: { general: 'Another brief' } },
+      } })
+    }
+    const deps = { prisma: db, humanAuthorityAdmission: localFixtureAdmission(db) } as ExecutionDependencies
+    if (edit === 'unchanged') {
+      const candidate = await prepareFirstTicketStart(deps, work.id)
+      assert.ok(candidate)
+      await db.$transaction(async tx => {
+        assert.equal(await checkFirstTicketStart(tx, candidate), work.id)
+        // A second connection cannot change the rule between verification and claim.
+        await assert.rejects(db.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${s.triggerId}::uuid
+          FOR NO KEY UPDATE NOWAIT`, /55P03|could not obtain lock/)
+      })
+    }
+    const { claim } = await claimRunJobExecution(deps,
       { run } as unknown as RunContext, run.triggerMessageId!)
     const current = await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
     assert.equal(claim?.claimed, edit === 'unchanged', edit)

@@ -3,6 +3,7 @@ ALTER TABLE tasks ADD COLUMN assignment_event_id uuid, ADD COLUMN column_event_i
 
 -- The same row lock that serializes pickup also serializes brief and Eval
 -- revisions, even for edits that restore the exact original text.
+ALTER TABLE tasks ADD COLUMN start_generation integer NOT NULL DEFAULT 0;
 ALTER TABLE tasks ADD COLUMN brief_revision integer NOT NULL DEFAULT 0;
 ALTER TABLE agent_ticket_work ADD COLUMN pending_start_approval jsonb;
 CREATE FUNCTION advance_ticket_brief() RETURNS trigger LANGUAGE plpgsql AS $$

@@ -7978,6 +7978,7 @@ model ProjectSetupReference {
 
 model Task {
   briefRevision Int @default(0) @map("brief_revision")
+  startGeneration Int @default(0) @map("start_generation")
   assignmentEventId String? @map("assignment_event_id") @db.Uuid
   columnEventId String? @map("column_event_id") @db.Uuid
   assignmentTriggerIds Json? @map("assignment_trigger_ids")

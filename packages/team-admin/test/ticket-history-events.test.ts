@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -19,10 +20,10 @@ const ADA = '44444444-4444-4444-8444-444444444444'
 const SESSION = { kind: 'session' } as const
 
 /** The change a row describes; it must list and must be statable. */
-const draftOf = (eventType: string, payload: Record<string, unknown>): TicketHistoryDraft => {
+const draftOf = (eventType: string, payload: Prisma.JsonObject): TicketHistoryDraft => {
   const history = ticketHistoryDraft(eventType, payload)
   assert.ok(history !== null, `${eventType} is history`)
-  assert.notEqual(history.draft, 'unstateable', `${eventType} is statable`)
+  assert.ok(history.draft !== 'unstateable', `${eventType} is statable`)
   return history.draft
 }
 
@@ -37,7 +38,8 @@ test('every listed journal type makes one kind of change, and each kind of chang
 test("a run's own lifecycle, agent work, research, coding sessions and a move's side effects are not ticket history", () => {
   for (const eventType of [
     'run.timing', 'run.failed', 'run.stages', 'run.checkpointed', 'tool.auto_reviewed',
-    'work_started', 'work_paused', 'work_resumed', 'work_ended', 'work_queued', 'work_start_requested',
+    'work_started', 'work_paused', 'work_resumed', 'work_ended', 'work_queued',
+    'work_start_requested', 'work_start_confirmed',
     'research_ready', 'research_resumed', 'research_handoff_superseded',
     'dev_start_admitted', 'dev_start_refused', 'dev_interrupt_pending',
     // The move's own `column_entered` says it; these only re-home what followed it.
@@ -50,7 +52,7 @@ test("a run's own lifecycle, agent work, research, coding sessions and a move's 
 
 test('every event a ticket trigger can act on is decided here, so a new one cannot arrive unconsidered', () => {
   // Work and research wake an agent; they are the ticket's work, which its own reader shows.
-  const WORK = ['research_ready', 'work_start_requested']
+  const WORK = ['research_ready', 'work_start_confirmed']
   for (const eventType of TICKET_TRIGGER_EVENT_TYPES) {
     assert.ok(WORK.includes(eventType) || TICKET_HISTORY_EVENT_TYPES.includes(eventType),
       `${eventType} is neither history nor work`)
@@ -96,7 +98,7 @@ test('every id a row names is declared as a link the reader must still be able t
 })
 
 test('an id that is present but is not an id cannot be stated', () => {
-  const cases: Array<[string, Record<string, unknown>]> = [
+  const cases: Array<[string, Prisma.JsonObject]> = [
     ['column_entered', { by: ADA, toColumnId: 'not-an-id' }],
     ['attachment_added', { by: ADA, attachmentIds: 'one file' }],
     ['labels_changed', { by: ADA, added: [ID, 7] }],
@@ -120,7 +122,7 @@ test('values the row recorded are carried as they are, or left out when they are
 })
 
 test('by names a person, an agent run, a board sync, or nobody', () => {
-  const by = (payload: Record<string, unknown>) => draftOf('detail_edited', payload).by
+  const by = (payload: Prisma.JsonObject) => draftOf('detail_edited', payload).by
   assert.equal(by({ by: ADA, origin: SESSION }), ADA)
   assert.equal(by({ by: `agent:${AGENT}`, origin: { kind: 'agent', agentId: AGENT, runId: OTHER } }), `agent:${AGENT}`)
   assert.equal(by({ by: `source:${OTHER}`, origin: { kind: 'source', boardSourceId: OTHER } }), `source:${OTHER}`)

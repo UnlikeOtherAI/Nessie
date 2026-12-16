@@ -18,7 +18,7 @@ import {
   type TriggerTicketDispatchJobPayload,
 } from '@nessie/schemas'
 import { lockTriggerLaunchRevision } from '@nessie/db'
-import { lockBoardResearchAgent, resolveProjectTaskDetailPlacement, resolveTaskHomeBoard } from '@nessie/team-admin'
+import { lockBoardResearchAgent, lockTicketForWork, resolveTaskHomeBoard } from '@nessie/team-admin'
 
 import {
   decideTicketTrigger,
@@ -125,9 +125,17 @@ const readEvent = async (
     boardId = (await resolveTaskHomeBoard(prisma, row.task))?.id ?? null
   }
   const request = row.payload as { triggerId?: unknown; pairedEventId?: string; reviewedRules?: unknown } | null
-  const requestedTriggerId = row.eventType === 'work_start_requested' && typeof request?.triggerId === 'string'
+  // An assignment is paired with the placement at the time of the edit.
+  // A later move must never turn the older assignment into a candidate.
+  const paired = row.eventType === 'assigned' && request?.pairedEventId
+    ? await prisma.taskEvent.findFirst({ where: { id: request.pairedEventId, taskId: row.task.id },
+        select: { eventType: true, payload: true } }) : null
+  const pairedColumnId = paired?.eventType === 'created'
+    ? CreatedTaskEventPayloadSchema.safeParse(paired.payload).data?.columnId
+    : ColumnEnteredTaskEventPayloadSchema.safeParse(paired?.payload).data?.toColumnId
+  const requestedTriggerId = row.eventType === 'work_start_confirmed' && typeof request?.triggerId === 'string'
     ? request.triggerId : null
-  if (row.eventType === 'work_start_requested' && !requestedTriggerId) return null
+  if (row.eventType === 'work_start_confirmed' && !requestedTriggerId) return null
   return {
     reviewedRules: Array.isArray(request?.reviewedRules) ? request.reviewedRules : [],
     requestedTriggerId,
@@ -136,10 +144,9 @@ const readEvent = async (
     createdAt: row.createdAt,
     facts: {
       eventType: row.eventType, origin, toColumnId, fromColumnId, answeredWorkIds: answeredWorkIdsOf(row.payload),
-      currentColumnId: row.eventType === 'assigned'
-        ? (await resolveProjectTaskDetailPlacement(prisma, row.task))?.columnId ?? null : null,
+      pairedColumnId,
       ticketTypeId: row.task.typeId, pairedEventId: request?.pairedEventId,
-      assignedAgentId: row.eventType === 'assigned' || row.eventType === 'work_start_requested'
+      assignedAgentId: row.eventType === 'assigned' || row.eventType === 'work_start_confirmed'
         ? ((row.payload as { assigneeAgentId?: string } | null)?.assigneeAgentId ?? null)
         : row.task.assigneeAgentId,
     },
@@ -364,6 +371,17 @@ export const dispatchTicketEvent = async (
       claim: async (tx) => {
         await lockBoardResearchAgent(tx, trigger.agentId)
         await lockTriggerLaunchRevision(tx, row.id, row.launchRevision)
+        // ClaimLost leaves no misleading skip on the ticket. Check again under
+        // the ticket lock in case either half changed during owner admission.
+        if (config.data.admission === 'assignment_and_column'
+          && (decision.source === 'pickup' || decision.kind === 'reentry')) {
+          await lockTicketForWork(tx, event.task.id)
+          const paired = event.facts.pairedEventId
+          const assigned = event.eventType === 'assigned'
+          if (!paired || !await tx.task.count({ where: { id: event.task.id,
+            assignmentEventId: assigned ? event.id : paired,
+            columnEventId: assigned ? paired : event.id } })) return false
+        }
         if (!options.retry?.reuseDeliveryId) return true
         return Boolean(await tx.agentTriggerDelivery.findFirst({
           where: { id: options.retry.reuseDeliveryId, launchRevision: row.launchRevision, status: 'failed' },

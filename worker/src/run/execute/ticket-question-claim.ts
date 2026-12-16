@@ -1,4 +1,4 @@
-import { checkFirstTicketStart } from './ticket-start-claim.js'
+import { checkFirstTicketStart, prepareFirstTicketStart } from './ticket-start-claim.js'
 import { prepareNestedEventPublishers } from './nested-event-publishers.js'
 import { randomUUID } from 'node:crypto'
 import { claimRunExecution, type RunExecutionClaimOptions } from '@nessie/db'
@@ -30,9 +30,10 @@ export const claimRunJobExecution = async (
   const ticketId = context.run.ticketWorkId
   if (!workId && !ticketId) return { claim: await claimRunForExecution(deps.prisma, runId, options, publishers) }
 
+  const start = ticketId && await prepareFirstTicketStart(deps, ticketId)
   const token = randomUUID()
   const result = await deps.prisma.$transaction(async tx => {
-    const approval = ticketId && await checkFirstTicketStart(tx, ticketId)
+    const approval = start && await checkFirstTicketStart(tx, start)
     const checked = workId && await revalidateClaimedTicketQuestions(tx, {
       agentId: context.agent.id, threadId: context.run.threadId, messageId, runId, workId,
     })

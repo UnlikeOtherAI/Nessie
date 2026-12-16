@@ -8,7 +8,7 @@ export const parseGitHubRepository = (repositoryUrl: string | null): GitHubRepos
   try {
     const url = new URL(repositoryUrl)
     if (url.protocol !== 'https:' || url.hostname.toLowerCase() !== 'github.com') return null
-    if (url.search || url.hash) return null
+    if (url.port || url.search || url.hash) return null
     const [owner, rawRepository, ...rest] = url.pathname.split('/').filter(Boolean)
     const repository = rawRepository?.replace(/\.git$/i, '')
     if (rest.length > 0 || !owner || !repository) return null

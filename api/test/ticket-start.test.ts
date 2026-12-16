@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { endTicketWork } from '@nessie/executor-manage'
 import { loadTaskTicketWork, ticketStartSnapshot } from '@nessie/team-admin'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { readMcpTaskAssignees } from '../src/mcp/task-assignees.js'
@@ -30,7 +31,7 @@ dbTest('a Start request cannot adopt a newer assignment to the same agent', asyn
     assert.equal(raced, true)
     assert.equal(response.statusCode, 409)
     assert.equal(response.json().error.code, 'TICKET_START_CHANGED')
-    assert.equal(await prisma.taskEvent.count({ where: { taskId: ticketId, eventType: 'work_start_requested' } }), 0)
+    assert.equal(await prisma.taskEvent.count({ where: { taskId: ticketId, eventType: 'work_start_confirmed' } }), 0)
   }, async (prisma) => {
     if (raced || !ticketId || !originalAgentId || !otherAgentId) return
     raced = true
@@ -52,11 +53,13 @@ dbTest('Configure without starting, then admit one ticket — one receipt across
     const url = `/api/v1/tasks/${task.id}/work/start/${s.trigger.id}`
     const review = () => app.inject({ method: 'POST', url: url + '/confirmation' })
     const post = (payload: object) => app.inject({ method: 'POST', url, payload })
-    const count = () => prisma.taskEvent.count({ where: { taskId: task.id, eventType: 'work_start_requested' } })
+    const count = () => prisma.taskEvent.count({ where: { taskId: task.id, eventType: 'work_start_confirmed' } })
     const response = await review()
     assert.equal(response.statusCode, 200, response.body)
     const { confirmation, preview } = response.json().data
     assert.equal(preview.title, task.title)
+    const otherTab = (await review()).json().data.confirmation
+    assert.notEqual(otherTab.nonce, confirmation.nonce)
     assert.equal((await post({})).statusCode, 409)
     assert.equal((await post({ ...confirmation, nonce: randomUUID() })).statusCode, 409)
     assert.equal((await app.inject({ method: 'POST', url, payload: confirmation,
@@ -67,6 +70,21 @@ dbTest('Configure without starting, then admit one ticket — one receipt across
     for (const result of presses) assert.equal(result.statusCode, 202, result.body)
     assert.equal(new Set(presses.map(r => r.json().data.eventId)).size, 1)
     assert.equal(await count(), 1)
+    const eventId = presses[0]!.json().data.eventId
+    const event = await prisma.taskEvent.findUniqueOrThrow({ where: { id: eventId } })
+    assert.equal(event.eventType, 'work_start_confirmed')
+    assert.equal(await prisma.queueJob.count({ where: { payload: { path: ['taskEventId'], equals: eventId } } }), 1)
+    const work = await prisma.agentTicketWork.create({ data: {
+      agentId: s.cto.id, organizationId, projectId: s.project.id, taskId: task.id,
+      triggerId: s.trigger.id, threadId: s.workingRecord.threadId, startedByUserId: s.editor.id,
+      startedByEventId: event.id, status: 'active', startedAt: new Date(),
+    } })
+    await prisma.$transaction(tx => endTicketWork(tx, { work, status: 'cancelled', reason: 'goal_stopped',
+      by: s.editor.id }))
+    assert.equal((await post(otherTab)).statusCode, 409, 'Stop cannot revive the second tab')
+    assert.equal((await post(confirmation)).json().data.eventId, event.id, 'same press is a receipt only')
+    assert.equal(await count(), 1)
+    assert.equal((await post((await review()).json().data.confirmation)).statusCode, 202)
   })
 })
 

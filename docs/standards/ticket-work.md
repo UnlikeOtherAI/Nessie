@@ -31,7 +31,8 @@ board, columns, chosen repository source, environment, T3 project and Computer.
 Only selection IDs, scope, version and expiry are stored. Never forward messages.
 The selected Computer must still match its environment. For a selected GitHub
 source, compare the fresh T3 project’s Git remote to that repository without
-returning its URL. A plan or manual rule needs no start column. Check private
+returning its URL. A matching project ID alone means reachable. Confirmation
+requires a matching authorised repository. A plan or manual rule needs no start column. Check private
 assignments and organisation Computer grants in the selected team, then use
 Dev’s build admission for the selected machine. A Computer owner assigns the agent in Computers. The requester grants
 T3 Code in Accounts. Check a specific environment and T3 project again after
@@ -54,7 +55,8 @@ agent is bound to, and these settings:
   start from either half. Both events must match the current rule revision and remain
   current under the ticket lock. Changing the assignment or leaving the column
   invalidates that pair. The latest human move within the set may complete
-  the pair before delayed dispatch. A competing assignment-only rule or
+  the pair before delayed dispatch. Ignore superseded halves without a skip.
+  A human move into an end column still sends the final wake. A competing assignment-only rule or
   overlapping pickup for the same types is refused across shared agents.
   A different agent’s private assignment rule cannot block or identify itself.
 - `onAssignment`: a board editor assigning a ticket to this agent starts work.
@@ -420,11 +422,15 @@ agent was assigned again. A board editor can open an assigned ticket and use
 **Run now** next to a manual or active assignment rule. The signed-in editor
 reviews the server's preview and confirms one ticket. The ten-minute proof
 binds the person, team, board, rule revision, agent, assignment, column entry,
-type, title, purpose, detail and ordered Eval versions. A stale selection
-requires another review. A retry returns the original event. Dispatch checks
+type, title, purpose, detail, ordered Eval versions and ticket start generation.
+Confirmation consumes the generation under the ticket lock and records
+`work_start_confirmed`. Older workers ignore that event. Stop advances the
+generation again. Other tabs need a fresh review. Retrying the same press
+returns its original receipt. Dispatch checks
 the receipt and live selection again before creating a writer. The work keeps
-its approval until the first execution claim, where the worker checks it under
-the ticket lock. Brief and Eval edits advance a revision even when the old
+its approval until the first execution claim. The worker refreshes the roster,
+locks the exact trigger revision before the ticket and checks the confirming
+editor’s current board access under those locks. Brief and Eval edits advance a revision even when the old
 content is restored. Changed approvals cancel pending work. Both buttons are
 excluded from the page tools and ignore synthetic clicks. No agent tool,
 paired MCP call or prepared card can issue or confirm this start.

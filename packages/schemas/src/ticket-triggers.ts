@@ -81,7 +81,7 @@ export const TICKET_TRIGGER_EVENT_TYPES = [
   'assigned',
   'unassigned',
   'research_ready',
-  'work_start_requested',
+  'work_start_confirmed',
 ] as const
 export type TicketTriggerEventType = (typeof TICKET_TRIGGER_EVENT_TYPES)[number]
 
@@ -102,7 +102,7 @@ export const TICKET_EVENT_FOLLOW_KINDS = {
   assigned: 'assignee',
   unassigned: 'assignee',
   research_ready: null,
-  work_start_requested: null,
+  work_start_confirmed: null,
 } as const satisfies Record<TicketTriggerEventType, TicketFollowKind | null>
 
 /** A column that ends the work: every column of a category, or one column. */
@@ -366,7 +366,7 @@ export const TicketTriggerDeliveryPayloadSchema = z
     taskId: uuid,
     eventType: z.enum([
       ...TICKET_TRIGGER_EVENT_TYPES, 'thread_message', 'reminder', 'quiet', 'dequeued', 'session', 'machine_back_online',
-      'research_resumed', 't3_request',
+      'research_resumed', 't3_request', 'work_start_requested', // Read historical receipts only.
     ]),
     originKind: z.enum(['session', 'token', 'agent', 'source', 'system']),
     outcome: TicketTriggerDispatchOutcomeSchema,

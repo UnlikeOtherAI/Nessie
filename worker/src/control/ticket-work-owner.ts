@@ -50,7 +50,9 @@ export const prepareTicketWorkOwner = async <T extends {
 
 /** Only immutable work provenance is consumed under the effect transaction. */
 export const consumeTicketWorkOwner = async (
-  tx: Prisma.TransactionClient, trigger: TicketWorkTrigger, projectId: string, workId?: string,
+  tx: Prisma.TransactionClient, trigger: Pick<TicketWorkTrigger,
+    'id' | 'agentId' | 'organizationId' | 'ownerPreparationError' | 'ownerGrant' | 'ownerOrigin'>,
+  projectId: string, workId?: string,
 ): Promise<void> => {
   if (trigger.ownerPreparationError) throw trigger.ownerPreparationError
   const organization = await tx.organization.findUnique({ where: { id: trigger.organizationId },

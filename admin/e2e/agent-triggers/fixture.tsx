@@ -16,7 +16,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
-
 import { BoardProjectManager } from '../../src/pages/project/settings/BoardProjectManager'
 import { AgentTriggerPanel } from '../../src/components/features/agents/AgentTriggerPanel'
 import { BoardEpicsProvider } from '../../src/components/features/projects/kanban/board-epics'
@@ -296,7 +295,8 @@ const client = {
       fixture.posted.push({ path, body })
       return path.endsWith('/confirmation') ? {
         confirmation: { nonce: 'single', proof: 'fixture', expires: 42 },
-        preview: { title: tasks[3]!.title, agent: 'CTO', evals: [{ id: '1', title: 'Check the links', links: [] }] },
+        preview: { title: tasks[3]!.title, agent: 'CTO',
+          evals: [{ id: '1', title: 'Check the links', links: [{ label: '', url: '/check' }] }] },
       } : { eventId: 'accepted' }
     }
     const personal = personalPermissionPost(path, body, fixture.posted)

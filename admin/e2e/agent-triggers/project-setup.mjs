@@ -36,6 +36,11 @@ export const projectSetup = async (browser, options) => {
         await dialog.getByLabel('Trigger name').fill('Overlapping rule')
         await save.click()
         await dialog.getByText('Another assignment rule covers these ticket types. Choose different types.', { exact: true }).waitFor()
+        const field = dialog.locator('#ticket-admission')
+        assert.equal(await field.getAttribute('aria-invalid'), 'true')
+        assert.equal(await field.getAttribute('aria-describedby'), 'admission-error')
+        assert.equal(await dialog.locator('#admission-error').evaluate(element =>
+          element.parentElement.parentElement.classList.contains('md:col-span-2')), true)
         await dialog.getByLabel('Trigger name').fill('CTO setup')
       }
       await save.click()
@@ -56,6 +61,7 @@ export const projectSetup = async (browser, options) => {
     assert.equal((await posted(page)).length, 0)
     await run.click()
     await page.getByText('Check the links').waitFor()
+    assert.equal(await page.getByText('/check', { exact: true }).count(), 1)
     await page.getByRole('button', { name: 'Cancel' }).click()
     assert.equal((await posted(page)).length, 1)
     await run.click()

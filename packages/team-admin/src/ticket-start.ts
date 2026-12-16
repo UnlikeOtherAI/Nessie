@@ -19,7 +19,7 @@ export const ticketStartSnapshot = async (tx: Prisma.TransactionClient, scope: S
       externalLink: null, AND: [taskInTeamWhere(teamId)],
       agentWork: { none: { ...(workId ? { id: { not: workId } } : {}),
         status: { in: [...TICKET_WORK_LIVE_STATUSES] } } } },
-    select: { briefRevision: true, title: true, purpose: true, detail: true,
+    select: { startGeneration: true, briefRevision: true, title: true, purpose: true, detail: true,
       assignmentRevision: true, columnEventId: true,
       boardId: true, projectId: true, typeId: true, type: { select: { role: true } },
       evals: { orderBy: { sequence: 'asc' }, select: {
@@ -50,7 +50,7 @@ export const ticketStartSnapshot = async (tx: Prisma.TransactionClient, scope: S
     rule.launchRevision, assignmentRevision, task.briefRevision, task.columnEventId,
     task.typeId, title, purpose, detail, evals,
   ])).digest('hex')
-  return { digest, assignmentRevision, launchRevision: rule.launchRevision,
+  return { digest, startGeneration: task.startGeneration, assignmentRevision, launchRevision: rule.launchRevision,
     preview: { title, purpose, detail, evals: evals.map(item => ({
       ...item, links: Array.isArray(item.links) ? item.links.flatMap(value => {
         const link = TaskEvalLinkSchema.safeParse(value)

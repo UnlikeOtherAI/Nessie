@@ -57,7 +57,7 @@ export const registerTicketStart = (app: FastifyInstance, deps: RouteDeps) => {
         organizationId, teamId, userId, taskId, triggerId, challenge,
       ])).digest('hex')
       if (confirmationHash) {
-        const previous = await tx.taskEvent.findFirst({ where: { taskId, eventType: 'work_start_requested',
+        const previous = await tx.taskEvent.findFirst({ where: { taskId, eventType: 'work_start_confirmed',
           payload: { path: ['confirmationHash'], equals: confirmationHash } }, select: { id: true } })
         if (previous) return { eventId: previous.id, replay: true }
       }
@@ -67,13 +67,16 @@ export const registerTicketStart = (app: FastifyInstance, deps: RouteDeps) => {
       const { digest, launchRevision, assignmentRevision } = snapshot
       const { nonce, expires } = challenge ?? { nonce: randomUUID(), expires: Date.now() + 10 * 60_000 }
       const proof = createHmac('sha256', deps.authSecret)
-        .update(JSON.stringify(['ticket-start-v1', nonce, expires, digest])).digest('hex')
+        .update(JSON.stringify(['ticket-start-v2', nonce, expires, digest, snapshot.startGeneration])).digest('hex')
       if (preview) return { preview: snapshot.preview, confirmation: { nonce, expires, proof } }
       if (!challenge || !confirmationHash || expires <= Date.now()
         || !timingSafeEqual(Buffer.from(proof, 'hex'), Buffer.from(challenge.proof, 'hex'))) return null
-      const event = await recordTaskEvent(tx, { taskId, eventType: 'work_start_requested',
+      // Consume every outstanding preview of this generation under the ticket lock.
+      const { startGeneration } = await tx.task.update({ where: { id: taskId },
+        data: { startGeneration: { increment: 1 } }, select: { startGeneration: true } })
+      const event = await recordTaskEvent(tx, { taskId, eventType: 'work_start_confirmed',
         payload: { by: userId, origin, triggerId, assigneeAgentId: agentId, assignmentRevision,
-          digest, launchRevision, confirmationHash }, scope: { organizationId, projectId } })
+          digest, launchRevision, startGeneration, confirmationHash }, scope: { organizationId, projectId } })
       return { eventId: event.id, replay: false }
     })
     if (!result) return preview ? unavailable() : stale()

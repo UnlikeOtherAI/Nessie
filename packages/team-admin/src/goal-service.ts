@@ -171,6 +171,10 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
   }
   await prisma.$transaction(async (tx) => {
     await requireGoalOwner(tx as PrismaClient, context, owner, true)
+    if (input.action === 'stop' && owner.kind === 'ticket_work' && 'taskId' in row && row.taskId) {
+      // Invalidate outstanding previews before locking the work row. A failed Stop rolls this back.
+      await tx.task.update({ where: { id: row.taskId }, data: { startGeneration: { increment: 1 } } })
+    }
     await lockGoal(tx, owner)
     const current = await readGoalRow(tx, owner)
     const goal = parseGoalMetadata(current.goalMetadata)

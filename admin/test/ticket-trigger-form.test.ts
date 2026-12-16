@@ -17,6 +17,7 @@ import {
   ticketWorkReminderLine,
   ticketWorkStateLine,
 } from '../src/components/features/ticket-work/ticket-work-presentation'
+import { getTicketTriggerSummary } from '../src/components/features/triggers/trigger-presentation'
 import type { ChannelRecord } from '../src/lib/api-client'
 
 // The Triggers editor's ticket_changed half (docs/standards/ticket-work.md):
@@ -189,4 +190,11 @@ test('combined storage reopens with both conditions and renders the admission re
   ] })
   assert.deepEqual(result.fields, { admission: 'Another assignment rule covers these ticket types. Choose different types.',
     boardId: 'Choose a native board for this start rule.', typeIds: 'Choose ticket types other than epics.' })
+})
+
+test('the trigger list names the required start condition for guarded rules', () => {
+  const base = { boardId: BOARD, onAssignment: false, pickup: null }
+  assert.equal(getTicketTriggerSummary({ ...base, admission: 'manual' }), 'Only when I confirm Run now')
+  assert.equal(getTicketTriggerSummary({ ...base, admission: 'assignment_and_column', combinedColumnIds: [DOING] }),
+    'Assignment and column entry')
 })

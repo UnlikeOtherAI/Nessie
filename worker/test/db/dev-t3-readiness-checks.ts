@@ -78,7 +78,7 @@ export function readinessChecks(fixture: () => Fixture) {
         }, async () => {}) }
       const selected = { ...resume, environmentId, t3ProjectId: 'chosen' }
       const fresh = await readProjectSetup(ctx, selected, 'project')
-      assert.deepEqual(fresh?.t3, { confirmed: true, granted: true, paired: true })
+      assert.deepEqual(fresh?.t3, { reachable: true, confirmed: false, granted: true, paired: true })
       const revokedDuringRead = await readProjectSetup({ ...ctx,
         connect: async () => new DevT3Client(async (tool, input) => {
           calls.push([tool, input])
@@ -160,6 +160,7 @@ export function readinessChecks(fixture: () => Fixture) {
       }
       await prisma.executor.update({ where: { id: machine.id }, data: { devPausedAt: new Date() } })
       const second = await readProjectSetup(ctx, resume, 'project')
+      assert.equal(second?.t3.reachable, true)
       assert.equal(second?.t3.confirmed, true)
       assert.equal(second?.computerAssigned, true)
       assert.equal(second?.testRouteAvailable, false)
@@ -173,6 +174,13 @@ export function readinessChecks(fixture: () => Fixture) {
       remoteUrl = 'https://github.com/fixtures/setup'
       await prisma.boardSourceAuthorityEpoch.update({ where: { id: epoch.id }, data: { revokedAt: new Date() } })
       assert.equal(await readProjectSetup(ctx, resume, 'project'), null)
+      const temporary = await prisma.board.create({ data: { organizationId, projectId, name: 'Temporary', position: 99 } })
+      const reference = await prisma.projectSetupReference.create({ data: {
+        ...stored, id: randomUUID(), boardId: temporary.id,
+      } })
+      await prisma.board.delete({ where: { id: temporary.id } })
+      assert.equal(await prisma.projectSetupReference.findUnique({ where: { id: reference.id } }), null)
+      assert.ok(await prisma.projectSetupReference.findUnique({ where: { id } }))
       const keys = await prisma.$queryRaw<{ count: number }[]>`SELECT count(*)::int AS count FROM pg_constraint
         WHERE conrelid = 'project_setup_references'::regclass AND contype = 'f' AND confdeltype = 'c'`
       assert.equal(keys[0]?.count, 6)

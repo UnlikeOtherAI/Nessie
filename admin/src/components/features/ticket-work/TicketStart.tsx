@@ -33,7 +33,7 @@ export const TicketStart = ({ taskId, trigger }: {
         {offer.preview.evals.map(item => <div key={item.id}>
           <strong>{item.title}</strong>
           <p>{item.description}</p>
-          {item.links.map((link, index) => <p key={index}>{link.label} · {link.url}</p>)}
+          {item.links.map((link, index) => <p key={index}>{link.label && `${link.label} · `}{link.url}</p>)}
         </div>)}
       </div>
       <div className="flex flex-wrap gap-2">

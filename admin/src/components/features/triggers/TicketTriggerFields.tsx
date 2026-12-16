@@ -135,6 +135,7 @@ export const TicketTriggerFields = ({
       {!privateHome && !ticket.boardResearch && <div className="grid gap-1.5 md:col-span-2">
         <label htmlFor="ticket-admission" className={fieldLabelClass}>{t('ticket.facts.startsWork')}</label>
         <select id="ticket-admission" className="admin-input" value={ticket.admission ?? 'legacy'}
+          {...triggerFieldErrorAria('admission', errors.admission)}
           onChange={event => {
             const admission = event.target.value as TicketTriggerFormState['admission']
             patch({ admission, typeIds: admission === 'legacy' ? ticket.typeIds
@@ -147,7 +148,9 @@ export const TicketTriggerFields = ({
           <option value="assignment_and_column">{t('ticket.both')}</option>
         </select>
       </div>}
-      <FieldError field="admission" message={errors.admission} />
+      {errors.admission && <div className="md:col-span-2">
+        <FieldError field="admission" message={errors.admission} />
+      </div>}
       <FieldError field="onAssignment" message={errors.onAssignment} />
       {types.length > 0 ? (
         <Section error={errors.typeIds} errorField="typeIds" title={t('ticket.typesTitle')} hint={t(legacy ? 'ticket.typesHint' : 'ticket.noEpics')}>

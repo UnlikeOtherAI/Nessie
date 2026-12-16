@@ -44,21 +44,22 @@ async function workspace(ctx: Context, input: Selection, repository?: { owner: s
   const env = accessible.length === 1 ? accessible[0] : undefined
   if (env && input.computerId && input.computerId !== env.machineId) return null
   if (!env || !resolver || !input.t3ProjectId) return { granted: accessible.length > 0,
-    machineId: env?.machineId, environmentId: env?.id, confirmed: false }
+    machineId: env?.machineId, environmentId: env?.id, reachable: false, confirmed: false }
   // Only a specific project, via the existing read-only client. Never enumerate
   // projects or read, link or launch threads here.
-  let confirmed = false
+  let reachable = false
   try {
     const client = await connect(db, resolver, organizationId, env.instanceId, AbortSignal.timeout(15_000))
     const project = await client.projectRead(input.t3ProjectId, repository)
-    confirmed = project.id === input.t3ProjectId
+    reachable = project.id === input.t3ProjectId
   } catch {
     // The project cannot be confirmed. Never put a provider error in a project reply.
   }
   if (!await ownsGrant(env.instanceId) || !await db.devEnvironment.count({ where: {
     id: env.id, instanceId: env.instanceId, teamId, organizationId, machineId: env.machineId,
-  } })) return { granted: false, confirmed: false }
-  return { granted: true, machineId: env.machineId, environmentId: env.id, confirmed }
+  } })) return { granted: false, reachable: false, confirmed: false }
+  return { granted: true, machineId: env.machineId, environmentId: env.id,
+    reachable, confirmed: reachable && Boolean(repository) }
 }
 
 /** Returns only project facts and action links. The worker establishes the
@@ -110,15 +111,16 @@ export async function readProjectSetup(ctx: Context, input: Selection, mode: 'pr
   const repository = repositories.length === 1 ? repositories[0] : undefined
   if (selection.t3ProjectId && repositories.length > 1) return null
   const dev = await memberCanUseTeamSection(db, teamId, userId, 'dev')
-  const target = dev ? await workspace(ctx, selection, repository) : { granted: false, confirmed: false }
-  if (!target || (saved?.t3ProjectId && !target.confirmed)) return null
+  const target = dev ? await workspace(ctx, selection, repository)
+    : { granted: false, reachable: false, confirmed: false }
+  if (!target || (saved?.t3ProjectId && !target.reachable)) return null
   const computer = dev ? await projectSetupComputers(db, actor, agentId, encryption,
     target.machineId ?? undefined, selection.computerId) : { assigned: false, assignedIds: [], testRoute: false }
   const paired = Boolean(target.machineId && computer.assignedIds.includes(target.machineId))
   if (selection.computerId && !computer.assigned) return null
-  const t3 = { granted: target.granted, confirmed: target.confirmed, paired }
+  const t3 = { granted: target.granted, reachable: target.reachable, confirmed: target.confirmed, paired }
   if (mode === 'private' && ((selection.environmentId && !target.granted)
-    || (selection.t3ProjectId && !target.confirmed))) return null
+    || (selection.t3ProjectId && !target.reachable))) return null
   const settings = board ? `/projects/${projectId}/boards/${board.id}/settings` : `/projects/${projectId}/board`
   const missing: { item: string; who: string; link: string }[] = []
   const need = (item: string, who: string, link: string) => missing.push({ item, who, link })
@@ -131,7 +133,7 @@ export async function readProjectSetup(ctx: Context, input: Selection, mode: 'pr
   else {
     if (!computer.assigned) need('Assign the agent to a Nessie Computer', 'computer owner', '/admin/computers')
     if (!t3.granted) need('Grant the agent access to your T3 Code account', 'account owner', '/settings/accounts')
-    else if (!t3.confirmed || !t3.paired) need('Check the selected T3 project and computer', 'computer owner', '/dev/machines')
+    else if (!t3.reachable || !t3.paired) need('Check the selected T3 project and computer', 'computer owner', '/dev/machines')
     if (!computer.testRoute) need('Enable builds on an available computer', 'computer owner', '/dev/machines')
   }
   if (!operatorGranted) need('Enable optional Project operator access', 'organisation owner or admin', agentLink)
