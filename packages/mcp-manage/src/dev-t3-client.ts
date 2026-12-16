@@ -133,7 +133,8 @@ export class DevT3Client {
     const page = await this.request('t3_project_list', { cursor: 0, limit: 50 }, z.object({
       projects: z.array(project.nullable().catch(null)).max(1024), nextCursor: position.nullable(),
     }))
-    const projects = uniqueT3Records(page.projects, item => item.id).filter(item => safeDevT3Field(item.id)).slice(0, 50)
+    const projects = uniqueT3Records(page.projects, item => item.id)
+      .filter(item => safeDevT3Field(item.id)).slice(0, 50)
     return { projects, projectsTruncated: page.nextCursor !== null || projects.length < page.projects.length }
   }
 
