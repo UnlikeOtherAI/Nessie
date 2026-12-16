@@ -1,5 +1,9 @@
 {
   "codingLaunch": "Chcete-li spouštět relace pro programování z připojené aplikace, otevřete Vaše nastavení → Zabezpečení → Nessie MCP. Vyberte aplikaci, prostředí T3 a agenta Nessie a potvrďte oprávnění. Na stejné stránce ho můžete odebrat.",
+  "approvals": {
+    "heading": "Oprávnění ke schvalování",
+    "body": "Při připojování aplikace vyberte <code>approvals_read</code>, aby viděla žádosti, které v tomto týmu čekají na vaše rozhodnutí. Vyberte <code>approvals_write</code>, pokud je smí vaším jménem schválit nebo zamítnout."
+  },
   "address": {
     "heading": "Adresa",
     "intro": "Pro Claude a další vlastní klienty použijte obecnou adresu MCP.",

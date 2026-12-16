@@ -1,5 +1,9 @@
 {
   "codingLaunch": "Lai sāktu programmēšanas sesijas no pievienotas lietotnes, atveriet Jūsu iestatījumi → Drošība → Nessie MCP. Atlasiet lietotni, T3 vidi un Nessie aģentu un apstipriniet atļauju. Tajā pašā lapā atļauju var atsaukt.",
+  "approvals": {
+    "heading": "Apstiprināšanas atļaujas",
+    "body": "Savienojot lietotni, izvēlieties <code>approvals_read</code>, lai tā varētu skatīt šīs komandas pieprasījumus, kas gaida jūsu lēmumu. Izvēlieties <code>approvals_write</code>, ja lietotne drīkst apstiprināt vai noraidīt pieprasījumus jūsu vārdā."
+  },
   "address": {
     "heading": "Adrese",
     "intro": "Claude un citiem pielāgotajiem klientiem izmantojiet vispārējo MCP adresi.",

@@ -1,0 +1,207 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test, { type TestContext } from 'node:test'
+import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, parseProjectId } from '@nessie/schemas'
+import { createUoaHumanAdmission, isAgentAccessibleToActor } from '@nessie/runtime'
+import type { AgentAccessScope, PrismaClient } from '@prisma/client'
+import { readCanonicalAgentCore } from '@nessie/knowledge'
+import { McpScopeError } from '../src/mcp/scopes.js'
+import { approvalTools } from '../src/mcp/tools/approvals.js'
+import type { McpToolContext } from '../src/mcp/tool-context.js'
+import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
+import type { RouteDeps } from '../src/routes/types.js'
+import { reconcileAgentCoreForPerson } from '../src/services/agent-core-reconcile.js'
+import { readMcpAccessPolicy } from '../src/services/mcp-agent/access-inheritance.js'
+import { requestedScopesOf } from '../src/services/mcp-agent/authorization-code.js'
+import { draftFixture, waitForBlockedWriter } from './agent-core-fixture.js'
+import { publicationDeliveryFixture } from './mcp-publish-approval-fixture.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+const scopes: AgentAccessScope[] = ['approvals_read', 'approvals_write', 'agents_write']
+const call = (name: string, context: McpToolContext, args: Record<string, unknown> = {}) =>
+  approvalTools().find(tool => tool.name === name)!.run(context, args)
+const list = (context: McpToolContext, includeRecentlyDecided = false) =>
+  call('nessie_approvals_list', context, { includeRecentlyDecided }) as Promise<{
+    approvals: Array<{ id: string; status: string; action: string }>
+  }>
+const get = (context: McpToolContext, approvalId: string) => call('nessie_approval_get', context, { approvalId })
+const decide = (context: McpToolContext, approvalId: string, decision = 'approve', expectedVersionId?: string) =>
+  call('nessie_approval_decide', context, { approvalId, decision, expectedVersionId })
+
+const paired = async (prisma: PrismaClient, human: McpToolContext['actorContext'], granted = scopes) => {
+  const { organizationId, projectId, teamId } = human.tenant
+  const userId = human.actor.actorId
+  assert.ok(projectId && teamId)
+  await prisma.projectMember.upsert({ where: { projectId_userId: { projectId, userId } },
+    create: { projectId, userId }, update: {} })
+  const credential = await prisma.agentAccessCredential.create({ data: {
+    organizationId, teamId, projectId, userId, scopes: granted,
+    expiresAt: new Date(Date.now() + 60_000), label: 'Approval tests', tokenHash: randomUUID(), tokenPrefix: 'nag1_test',
+  } })
+  return {
+    scopes: granted, prisma, humanAuthority: createUoaHumanAdmission(prisma),
+    actorContext: AuthorizedActionContextSchema.parse({ ...human,
+      actionContext: { ...human.actionContext, agentCredentialId: credential.id, requestId: randomUUID() } }),
+  }
+}
+
+const publication = async (t: TestContext) => {
+  const f = await publicationDeliveryFixture(t)
+  const context = { ...f.requester, ...await paired(f.prisma, f.resolver) }
+  return { ...f, context }
+}
+
+test('approval scopes must be named in OAuth', () => {
+  assert.ok(!requestedScopesOf(undefined).some(scope => scopes.slice(0, 2).includes(scope)))
+  assert.deepEqual(requestedScopesOf('approvals_read approvals_write'), ['approvals_read', 'approvals_write'])
+})
+
+dbTest('a human can inspect, decline and publish the pinned draft', async t => {
+  const f = await publication(t)
+  const { context, prisma } = f
+  const declined = await f.ask()
+  const version = f.page.latestVersion!
+  assert.ok((await list(context)).approvals.some(row => row.id === declined && row.action === 'knowledge.page.publish'))
+  const detail = await get(context, declined) as { approval: { requesterId: string; context: { versionId: string } } }
+  assert.equal(detail.approval.requesterId, f.s.credentialId)
+  assert.equal(detail.approval.context.versionId, version.id)
+  assert.equal((await decide(context, declined, 'decline', version.id) as { approval: { status: string } }).approval.status, 'rejected')
+  assert.equal((await f.read()).publishedVersionId, null)
+  assert.ok((await list(context, true)).approvals.some(row => row.id === declined && row.status === 'rejected'))
+  const approved = await f.ask()
+  const result = await decide(context, approved, 'approve', version.id)
+  assert.equal((result as { approval?: { documentPublicationOutcome: string } }).approval?.documentPublicationOutcome,
+    'published', JSON.stringify(result))
+  assert.equal((await f.read()).publishedVersionId, version.id)
+  const log = await prisma.auditLog.findFirstOrThrow({ where: { resourceId: approved, action: 'approval.approved' } })
+  assert.ok(log.entryHash)
+  assert.equal(log.actorId, f.s.userId)
+  assert.deepEqual({ ...log.metadata as object }, {
+    action: APPROVAL_ACTIONS.knowledgePagePublishV2, actorUserId: f.s.userId, argsHash: null,
+    agentCredentialId: context.actorContext.actionContext.agentCredentialId,
+    contextHash: (log.metadata as { contextHash: string }).contextHash,
+    resolution: 'approved', versionId: version.id,
+    versionHash: (log.metadata as { versionHash: string }).versionHash, via: 'mcp_agent_credential',
+  })
+  assert.match((log.metadata as { versionHash: string }).versionHash, /^[a-f0-9]{64}$/)
+})
+
+dbTest('scopes, selected team, non-human actor and eligibility are enforced', async t => {
+  const f = await publication(t)
+  const { prisma, context } = f
+  const approvalId = await f.ask()
+  const missing = { ...context, scopes: [] }
+  await assert.rejects(list(missing), McpScopeError)
+  await assert.rejects(get(missing, approvalId), McpScopeError)
+  const readOnly = { ...context, ...await paired(prisma, f.resolver, ['approvals_read']) }
+  assert.ok((await list(readOnly)).approvals.some(row => row.id === approvalId))
+  await assert.rejects(decide(readOnly, approvalId), McpScopeError)
+  await prisma.user.update({ where: { id: f.s.userId }, data: { mcpAccessInheritanceEnabled: true } })
+  const credential = await prisma.agentAccessCredential.findUniqueOrThrow({
+    where: { id: readOnly.actorContext.actionContext.agentCredentialId },
+  })
+  assert.ok(!(await readMcpAccessPolicy(prisma, credential)).scopes.includes('approvals_write'))
+
+  const worker = { ...context, actorContext: { ...context.actorContext,
+    actor: { ...context.actorContext.actor, actorType: 'agent' as const } } }
+  assert.equal((await decide(worker, approvalId) as { status: number }).status, 403)
+  const otherProject = await prisma.project.create({ data: { name: 'Other', organizationId: f.s.organizationId } })
+  const other = await prisma.team.create({ data: { name: 'Other', projectId: otherProject.id } })
+  await prisma.approvalRequest.update({ where: { id: approvalId }, data: { teamId: other.id } })
+  assert.equal((await get(context, approvalId) as { status: number }).status, 404)
+  assert.equal((await decide(context, approvalId) as { status: number }).status, 404)
+  assert.ok(!(await list(context)).approvals.some(row => row.id === approvalId))
+
+  await prisma.approvalRequest.update({ where: { id: approvalId },
+    data: { teamId: f.resolver.tenant.teamId, requesterId: f.s.userId } })
+  assert.equal((await decide(context, approvalId) as { code: string }).code, 'SELF_APPROVAL')
+  assert.ok(!(await list(context)).approvals.some(row => row.id === approvalId))
+})
+
+dbTest('publication conflicts on a stale draft or an explicit publication deny', async t => {
+  const f = await publication(t)
+  const id = await f.ask()
+  assert.equal((await decide(f.context, id, 'approve', randomUUID()) as { status: number }).status, 409)
+  await f.provider.updatePage(f.page.id, { ...f.author, body: 'A different revision' })
+  assert.equal((await decide(f.context, id) as { code: string }).code, 'APPROVAL_VERSION_CONFLICT')
+  const fresh = await f.ask()
+  await f.prisma.policyRule.create({ data: { organizationId: f.s.organizationId, scope: 'organization',
+    scopeId: f.s.organizationId, resourceType: 'knowledge_page', action: 'approve', effect: 'deny', createdBy: f.s.userId,
+    bindings: { create: { actorType: 'user', actorId: f.s.userId } } } })
+  assert.equal((await decide(f.context, fresh) as { status: number }).status, 403)
+  assert.equal((await f.read()).publishedVersionId, null)
+})
+
+dbTest('revocation while a decision waits for the approval lock wins', async t => {
+  const { prisma, context, ask } = await publication(t)
+  const id = await ask()
+  let pending: ReturnType<typeof decide> | undefined
+  await prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM approval_requests WHERE id = ${id}::uuid FOR UPDATE`
+    pending = decide(context, id, 'decline')
+    await waitForBlockedWriter(tx)
+    await tx.agentAccessCredential.update({
+      where: { id: context.actorContext.actionContext.agentCredentialId }, data: { revokedAt: new Date() },
+    })
+  })
+  assert.equal((await pending as { code: string }).code, 'APPROVAL_AUTHORITY_DENIED')
+  assert.equal((await prisma.approvalRequest.findUniqueOrThrow({ where: { id } })).status, 'pending')
+  assert.equal(await prisma.auditLog.count({ where: { resourceId: id, action: 'approval.rejected' } }), 0)
+})
+
+dbTest('general approval uses the same decision and chained audit receipt', async t => {
+  const { prisma, context, s } = await publication(t)
+  for (const decision of ['approve', 'decline']) {
+    const row = await prisma.approvalRequest.create({ data: {
+      organizationId: s.organizationId, teamId: context.actorContext.tenant.teamId, projectId: s.projectId,
+      action: APPROVAL_ACTIONS.agentTodoTemplatePublish, reason: 'Review the new checklist',
+      agentAccessCredentialId: s.credentialId, requiredApproverUserId: s.userId, requesterId: s.credentialId,
+      expiresAt: new Date(Date.now() + 60_000), continuationToken: randomUUID(),
+      argsHash: 'reviewed-checklist-hash', context: { templateId: randomUUID(), version: 1 },
+    } })
+    assert.ok((await list(context)).approvals.some(item => item.id === row.id))
+    const result = await decide(context, row.id, decision) as { approval?: { status: string } }
+    assert.equal(result.approval?.status, decision === 'approve' ? 'approved' : 'rejected', JSON.stringify(result))
+    const log = await prisma.auditLog.findFirstOrThrow({ where: { resourceId: row.id, resourceType: 'approval',
+      action: decision === 'approve' ? 'approval.approved' : 'approval.rejected' } })
+    assert.equal((log.metadata as { argsHash: string }).argsHash, 'reviewed-checklist-hash')
+  }
+})
+
+for (const action of ['use_draft', 'keep_published', 'decide_approve', 'decide_decline'] as const) {
+  dbTest(`a paired editor can resolve an instruction draft with ${action}`, async t => {
+    const f = await draftFixture(t, true)
+    const human = { ...f.actor, tenant: { ...f.actor.tenant, projectId: parseProjectId(f.project.id) } }
+    const deps = { prisma: f.prisma, fileService: f.files, knowledgeProvider: f.provider,
+      isAgentAccessibleToActor: (actor: typeof f.actor, id: string) => isAgentAccessibleToActor(f.prisma, actor, id),
+    } as unknown as RouteDeps
+    const context: McpToolContext = {
+      ...await paired(f.prisma, human),
+      knowledge: createKnowledgeAccess(deps),
+      checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
+      encryptionKeyRing: 'mcp-approval-test-key',
+      getTask: async () => null, isProjectAccessibleToActor: async () => true, spreadsheet: null,
+      approvalRuntime: { announce: async () => {},
+        reconcile: (actor, id, body) => reconcileAgentCoreForPerson(deps, actor, id, body, true) },
+    }
+    const found = (await list(context)).approvals.find(row => row.id === f.draft.id)
+    assert.equal(found?.status, 'draft_pending')
+    const detail = await get(context, f.draft.id) as { approval: { draft: { summary: string } } }
+    assert.equal(detail.approval.draft.summary, 'Draft words')
+    const reconcile = (choice: string, expectedLatestVersionId = f.draft.id) =>
+      call('nessie_agent_core_reconcile', context, { ...f.payload, agentId: f.agent.id, action: choice, expectedLatestVersionId })
+    assert.equal((await reconcile('use_draft', randomUUID()) as { code: string }).code, 'AGENT_CORE_STALE')
+    const result = action.startsWith('decide_')
+      ? await decide(context, f.draft.id, action === 'decide_approve' ? 'approve' : 'decline')
+      : await reconcile(action)
+    assert.equal((result as { status: string }).status, 'reconciled', JSON.stringify(result))
+    assert.equal((await readCanonicalAgentCore(f.prisma, f.files, f.input))?.speakingStyle,
+      action === 'use_draft' || action === 'decide_approve' ? 'Draft words' : '')
+    const log = await f.prisma.auditLog.findFirstOrThrow({ where: { resourceId: f.style.pageId,
+      metadata: { path: ['agentCredentialId'], equals: context.actorContext.actionContext.agentCredentialId! } } })
+    assert.ok(log.entryHash)
+    assert.equal(log.actorId, f.owner.id)
+    assert.equal((log.metadata as { reviewedDraftHash: string }).reviewedDraftHash,
+      (await f.prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: f.draft.id } })).sourceContentHash)
+  })
+}

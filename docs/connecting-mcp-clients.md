@@ -120,6 +120,26 @@ the same Programs page. The protected-resource document at
 
 ## What a connected program can do
 
+### Review approvals
+
+Ask your client to request `approvals_read` to list and inspect requests waiting
+for you in its selected team. On the connection screen, select **Read your
+approvals**. If you also want the client to approve or decline requests on your
+behalf, request `approvals_write` and select **Decide approvals for you**. Both
+permissions start unchecked, even when the connection has inherited access.
+
+Find the tools in the **Approvals** section. List requests with
+`nessie_approvals_list` and inspect the frozen target with `nessie_approval_get`.
+Use `nessie_approval_decide` after reviewing the request. Pass the reviewed
+`expectedVersionId` for a document draft to catch a change. An approval can
+publish a document or release the requested action. For AGENTS.md and
+personality.md drafts, grant `agents_write` too. Use
+`nessie_agent_core_reconcile` with the reviewed published and draft version IDs
+to choose `use_draft` or `keep_published`.
+
+Reconnect to grant either permission to an existing client. Revoke the
+connection in **Your settings › Security › Nessie MCP** to withdraw its access.
+
 ### Ask about email
 
 From **Clients › Mailboxes**, open the AI app setup in **Your settings ›
@@ -392,7 +412,7 @@ Scripts can also call a tool by its own name. See
   explicit confirmation. `nessie_clients_crm_record_confirm` answers an exact
   sealed record confirmation; `nessie_clients_crm_decision_list/get/answer`
   reaches native CRM decisions under the current person's role and requester
-  checks. These tools cannot answer publication or customer-send approvals.
+  checks. The Approvals section uses separate, opt-in decision permissions.
   `nessie_clients_task_*` handles operational follow-ups and
   `nessie_clients_crm_watch_*` the granting person's record watches. Internal
   agents discover DeepCRM's native tools and typed Clients product actions in

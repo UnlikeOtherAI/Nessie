@@ -1,8 +1,7 @@
 import { approvalVisibilityWhere } from './approval-visibility.js'
 export { approvalVisibilityWhere } from './approval-visibility.js'
-import { consumeActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { prepareRunOwnerGrant } from './run-owner-authority.js'
-import { isAdminRole } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
@@ -30,7 +29,9 @@ import {
 } from './approval-resume.js'
 
 import { emitAuditEvent } from './audit.js'
-import { deepCrmApproverRefusal } from './deepcrm-readiness.js'
+import { approvalDecisionRefusal } from './approval-eligibility.js'
+import { claimPairedApproval, type PairedApprovalDecision } from './paired-approval-decision.js'
+import { pairedApprovalWhere } from './approval-visibility.js'
 
 // The approval creator — the advisory-locked, deduplicating, ceiling-checked
 // open — lives in `@nessie/team-admin` so the worker's own doors (the PA
@@ -149,6 +150,7 @@ export const resolveApprovalRequest = async (
   humanAuthority?: HumanAuthorityAdmission,
   services: ApprovalEffectServices = {},
   outreachReview?: { expectedRevision: number },
+  paired?: PairedApprovalDecision,
 ) => {
   const approval = await prisma.approvalRequest.findFirst({
     where: {
@@ -157,7 +159,7 @@ export const resolveApprovalRequest = async (
       // Resolving is a stronger act than reading, so it takes the same gate:
       // an org member with no line of sight to the channel must not be able to
       // approve an agent action inside it.
-      AND: [approvalVisibilityWhere(actorContext)],
+      AND: [paired ? pairedApprovalWhere(actorContext) : approvalVisibilityWhere(actorContext)],
     },
   })
 
@@ -167,11 +169,11 @@ export const resolveApprovalRequest = async (
   // A message to customers, one or a batch, is sent on a person's own press, never a paired program's.
   if (resolution === 'approved'
     && (approval.toolName?.startsWith('adgoes_') || approval.toolName === 'clients_reply' || approval.action === APPROVAL_ACTIONS.clientsBatchSend)
-    && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId)) {
+    && (actorContext.actor.actorType !== 'user' || (actorContext.actionContext.agentCredentialId && !paired))) {
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
   if ((approval.action === APPROVAL_ACTIONS.clientsRecordApply || approval.toolName === 'dev_thread_provision')
-    && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId
+    && (actorContext.actor.actorType !== 'user' || (actorContext.actionContext.agentCredentialId && !paired)
       || actorContext.actionContext.machinePurpose)) {
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
@@ -180,57 +182,16 @@ export const resolveApprovalRequest = async (
     return { error: 'ALREADY_RESOLVED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
 
-  // Requester cannot approve their own request
-  if (approval.requesterId === actorContext.actor.actorId) {
-    return { error: 'SELF_APPROVAL' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
-  }
-
-  // An exact required approver outranks every other visibility rule. Approval
-  // visibility otherwise reaches any member who can read a public channel, so
-  // without this a colleague could authorise an email sent in your name.
-  if (
-    approval.requiredApproverUserId
-    && approval.requiredApproverUserId !== actorContext.actor.actorId
-  ) {
-    return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
-  }
-
-  // DeepCRM decides who may answer each of its elicitations, and the
-  // continuation is signed as the presser: a confirmation is the person the
-  // run acted for; an approval is a different team admin or owner.
-  if (approval.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
-    const refusal = deepCrmApproverRefusal(approval, actorContext)
-    if (refusal) return { error: refusal, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
-  }
-
-  // Bound roles come from this request's consumed canonical admission. Local
-  // installations still require their own live membership and exact local role.
-  if (approval.requiredApproverRole) {
-    const organization = await prisma.organization.findUnique({ where: { id: actorContext.tenant.organizationId },
-      select: { externalOrgId: true } })
-    let role: string | null = null
-    if (organization?.externalOrgId) {
-      const admitted = await consumeActorHumanAuthority(prisma, actorContext)
-      if (admitted.status === 'allowed' && admitted.entitlements.kind === 'uoa') {
-        role = admitted.entitlements.organizationRole
-      }
-    } else if (organization) {
-      const member = await prisma.organizationMember.findUnique({ where: { organizationId_userId: {
-        organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
-      } }, select: { role: true, deactivatedAt: true, user: { select: { uoaSub: true } } } })
-      if (member?.deactivatedAt === null && member.user.uoaSub === null
-        && member.role && actorContext.actor.roles?.includes(member.role)) role = member.role
-    }
-    if (!role || !(isAdminRole(approval.requiredApproverRole)
-      ? isAdminRole(role) : role === approval.requiredApproverRole)) {
-      return { error: 'ROLE_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
-    }
-  }
+  const refusal = await approvalDecisionRefusal(prisma, approval, actorContext)
+  if (refusal) return { error: refusal, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
 
   // Check expiry. Guard the transition on `status === 'pending'` so a
   // concurrent resolve can't be clobbered, and skip writing if it already
   // moved off pending.
   if (approval.expiresAt < new Date()) {
+    // An MCP decision must pass its locked admission even when the request expired.
+    // The normal expiry sweep will close it.
+    if (paired) return { error: 'EXPIRED' as const, approval: mapApprovalRequest(approval) }
     const expired = await prisma.approvalRequest.updateMany({
       where: { id: approvalId, status: 'pending' },
       data: { status: 'expired' },
@@ -293,24 +254,25 @@ export const resolveApprovalRequest = async (
   // the request is already resolved (re-reading the now-resolved row).
   // A legacy consent must never enter the approved effect queue, where an older replica could claim it.
   const legacyPublication = resolution === 'approved' && approval.action === APPROVAL_ACTIONS.knowledgePagePublish
-  const { count } = await prisma.approvalRequest.updateMany({
-    where: resolutionWhere,
-    data: legacyPublication ? {
-      status: 'expired', documentPublicationOutcome: 'review_required', resolvedAt: new Date(), resolverId: actorContext.actor.actorId,
-      resolutionNote: 'Request publication again to review the current draft.',
-    } : {
-      status: resolution,
-      ...(reviewedContext ? { context: reviewedContext } : {}),
-      effectActorContext: actorContext as Prisma.InputJsonValue,
-      effectRetryAt: new Date(),
-      resolution,
-      resolverId: actorContext.actor.actorId,
-      resolvedAt: new Date(),
-      resolutionNote: note ?? null,
-    },
-  })
+  const data: Prisma.ApprovalRequestUpdateManyMutationInput = legacyPublication ? {
+    status: 'expired', documentPublicationOutcome: 'review_required', resolvedAt: new Date(), resolverId: actorContext.actor.actorId,
+    resolutionNote: 'Request publication again to review the current draft.',
+  } : {
+    status: resolution,
+    ...(reviewedContext ? { context: reviewedContext } : {}),
+    effectActorContext: actorContext as Prisma.InputJsonValue,
+    effectRetryAt: new Date(),
+    resolution,
+    resolverId: actorContext.actor.actorId,
+    resolvedAt: new Date(),
+    resolutionNote: note ?? null,
+  }
+  const claim = paired
+    ? await claimPairedApproval(prisma, approval, actorContext, resolution, resolutionWhere, data, paired)
+    : await prisma.approvalRequest.updateMany({ where: resolutionWhere, data })
+  if ('error' in claim) return { error: claim.error, approval: mapApprovalRequest(approval) }
 
-  if (count === 0) {
+  if (claim.count === 0) {
     const current = await prisma.approvalRequest.findFirst({
       where: { id: approvalId, organizationId: actorContext.tenant.organizationId },
     })
@@ -335,7 +297,7 @@ export const resolveApprovalRequest = async (
   updated = await prisma.approvalRequest.findFirstOrThrow({ where: { id: approvalId } })
 
   const auditAction = resolution === 'approved' ? 'approval.approved' : 'approval.rejected'
-  await emitAuditEvent(prisma, {
+  if (!paired) await emitAuditEvent(prisma, {
     actorContext,
     action: auditAction as 'approval.approved' | 'approval.rejected',
     resourceType: 'approval',

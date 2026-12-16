@@ -1,5 +1,9 @@
 {
   "codingLaunch": "Aby uruchamiać sesje programowania z połączonej aplikacji, otwórz Twoje ustawienia → Bezpieczeństwo → Nessie MCP. Wybierz aplikację, środowisko T3 i agenta Nessie, a następnie potwierdź uprawnienie. Możesz je wycofać na tej samej stronie.",
+  "approvals": {
+    "heading": "Uprawnienia do zatwierdzania",
+    "body": "Podczas łączenia aplikacji wybierz <code>approvals_read</code>, aby mogła zobaczyć wnioski oczekujące na Twoją decyzję w tym zespole. Wybierz <code>approvals_write</code>, jeśli aplikacja może zatwierdzać lub odrzucać wnioski w Twoim imieniu."
+  },
   "address": {
     "heading": "Adres",
     "intro": "W przypadku Claude i innych niestandardowych klientów użyj ogólnego adresu MCP.",

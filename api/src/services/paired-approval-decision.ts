@@ -1,0 +1,111 @@
+import { createHash } from 'node:crypto'
+import { projectInTeamWhere, selectedTeamIdOf, stableStringify, writeAuditEntryInTransaction } from '@nessie/db'
+import { APPROVAL_ACTIONS, parseProjectId, type AuthorizedActionContext } from '@nessie/schemas'
+import type { ApprovalRequest, Prisma, PrismaClient } from '@prisma/client'
+import { z } from 'zod'
+import { approvalDecisionRefusal } from './approval-eligibility.js'
+import { pairedApprovalWhere } from './approval-visibility.js'
+import { documentPublicationPolicy } from './knowledge-document-policy.js'
+import { lockPairedApprovalActor, PairedApprovalAuthorityError } from './mcp-agent/approval-authority.js'
+import { checkPolicy } from './policy.js'
+
+export const publicationReviewSchema = z.object({
+  pageId: z.string().uuid(), spaceId: z.string().uuid(), versionId: z.string().uuid(),
+  revision: z.number().int().nonnegative(),
+})
+
+export type PairedApprovalDecision = { expectedVersionId?: string }
+
+export const approvalPolicyAllows = async (
+  tx: Prisma.TransactionClient, actor: AuthorizedActionContext, approval: ApprovalRequest,
+  action: 'read' | 'resolve',
+) => {
+  const policy = await checkPolicy(tx, { ...actor, tenant: { ...actor.tenant,
+    projectId: approval.projectId ? parseProjectId(approval.projectId) : undefined } }, 'approval', action, {
+    agentId: approval.agentId ?? undefined, channelId: approval.channelId ?? undefined,
+  })
+  return policy.allowed || policy.reasonCode === 'NO_MATCHING_ALLOW'
+}
+
+const hash = (value: unknown) => createHash('sha256').update(stableStringify(value)).digest('hex')
+
+export const publicationVersionHash = (version: {
+  sourceContentHash: string | null; body: string | null; bodyRef: string | null
+}) => version.sourceContentHash ?? hash([version.body, version.bodyRef])
+
+/** The pinned page and version must still be in the selected team. */
+const inspectPublication = async (
+  tx: Prisma.TransactionClient, actor: AuthorizedActionContext, approval: ApprovalRequest,
+  resolution: 'approved' | 'rejected', expectedVersionId: string | undefined,
+) => {
+  const parsed = publicationReviewSchema.safeParse(approval.context)
+  if (!parsed.success) return { error: 'DOCUMENT_REVIEW_REQUIRED' as const }
+  const review = parsed.data
+  if (expectedVersionId && expectedVersionId !== review.versionId) return { error: 'APPROVAL_VERSION_CONFLICT' as const }
+  const page = await tx.knowledgePage.findFirst({
+    where: { id: review.pageId, organizationId: approval.organizationId, deletedAt: null,
+      project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant)) } },
+    select: { id: true, projectId: true, revision: true, spaceId: true, status: true,
+      space: { select: { ownerAgentId: true } },
+      versions: { orderBy: { versionNumber: 'desc' }, take: 1, select: { id: true } } },
+  })
+  const version = page && await tx.knowledgePageVersion.findFirst({
+    where: { id: review.versionId, pageId: page.id }, select: { body: true, bodyRef: true, sourceContentHash: true },
+  })
+  if (!page || !version || (resolution === 'approved' && (
+    page.spaceId !== review.spaceId || page.revision !== review.revision || page.status === 'archived'
+    || page.versions[0]?.id !== review.versionId
+  ))) return { error: 'APPROVAL_VERSION_CONFLICT' as const }
+  if (resolution === 'approved' && !(await documentPublicationPolicy(tx, actor, page, page.space)).allowed) {
+    return { error: 'APPROVAL_AUTHORITY_DENIED' as const }
+  }
+  return { versionId: review.versionId, versionHash: publicationVersionHash(version) }
+}
+
+export const claimPairedApproval = (
+  prisma: PrismaClient, initial: ApprovalRequest, actor: AuthorizedActionContext,
+  resolution: 'approved' | 'rejected', where: Prisma.ApprovalRequestWhereInput,
+  data: Prisma.ApprovalRequestUpdateManyMutationInput, { expectedVersionId }: PairedApprovalDecision,
+) => prisma.$transaction(async tx => {
+  const review = initial.action === APPROVAL_ACTIONS.knowledgePagePublishV2
+    && publicationReviewSchema.safeParse(initial.context)
+  if (review && review.success) await tx.$queryRaw`SELECT id FROM knowledge_pages
+    WHERE id = ${review.data.pageId}::uuid AND organization_id = ${initial.organizationId}::uuid FOR NO KEY UPDATE`
+  await tx.$queryRaw`SELECT id FROM approval_requests WHERE id = ${initial.id}::uuid FOR UPDATE`
+  let current
+  try {
+    current = await lockPairedApprovalActor(tx, actor)
+  } catch (error) {
+    if (error instanceof PairedApprovalAuthorityError) return { error: error.code }
+    throw error
+  }
+  const approval = await tx.approvalRequest.findFirst({ where: {
+    id: initial.id, organizationId: current.tenant.organizationId, AND: [pairedApprovalWhere(current)],
+  } })
+  if (!approval || !await approvalPolicyAllows(tx, current, approval, 'resolve')) {
+    return { error: 'APPROVAL_AUTHORITY_DENIED' as const }
+  }
+  if (approval.status !== 'pending') return { count: 0 }
+  if (approval.expiresAt <= new Date()) return { error: 'EXPIRED' as const }
+  const refusal = await approvalDecisionRefusal(tx, approval, current)
+  if (refusal) return { error: refusal }
+  if (hash(approval.context) !== hash(initial.context)) return { error: 'APPROVAL_VERSION_CONFLICT' as const }
+  const target = approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2
+    ? await inspectPublication(tx, current, approval, resolution, expectedVersionId)
+    : expectedVersionId ? { error: 'APPROVAL_VERSION_CONFLICT' as const } : {}
+  if (target.error) return { error: target.error }
+  const result = await tx.approvalRequest.updateMany({ where, data: { ...data,
+    ...('effectActorContext' in data ? { effectActorContext: current as Prisma.InputJsonValue } : {}),
+  } })
+  if (result.count) await writeAuditEntryInTransaction(tx, {
+    organizationId: approval.organizationId, teamId: current.tenant.teamId, projectId: approval.projectId,
+    actorType: 'user', actorId: current.actor.actorId, resourceType: 'approval', resourceId: approval.id,
+    action: resolution === 'approved' ? 'approval.approved' : 'approval.rejected', outcome: 'success',
+    requestId: current.actionContext.requestId, metadata: {
+      actorUserId: current.actor.actorId, agentCredentialId: current.actionContext.agentCredentialId!,
+      via: 'mcp_agent_credential', resolution, action: approval.action,
+      argsHash: approval.argsHash, contextHash: hash(data.context ?? approval.context), ...target,
+    },
+  })
+  return result
+})

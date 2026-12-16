@@ -1,5 +1,9 @@
 {
   "codingLaunch": "Norėdami pradėti programavimo seansus iš prijungtos programėlės, atidarykite Jūsų nustatymai → Sauga → Nessie MCP. Pasirinkite programėlę, T3 aplinką ir Nessie agentą ir patvirtinkite leidimą. Tame pačiame puslapyje galite jį atšaukti.",
+  "approvals": {
+    "heading": "Patvirtinimo leidimai",
+    "body": "Prijungdami programėlę pasirinkite <code>approvals_read</code>, kad ji galėtų matyti šios komandos užklausas, laukiančias jūsų sprendimo. Pasirinkite <code>approvals_write</code>, jei programėlė gali jūsų vardu jas patvirtinti arba atmesti."
+  },
   "address": {
     "heading": "Adresas",
     "intro": "„Claude“ ir kitiems pasirinktiniams klientams naudokite bendrąjį MCP adresą.",

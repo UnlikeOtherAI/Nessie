@@ -23,7 +23,10 @@ import { SKILL_EVAL_ARM_HEADER, skillEvalArmOf, skillEvalEnabled } from '../mcp/
 import { buildNessieMcpServer } from '../mcp/server.js'
 import type { McpConnection } from '../mcp/connection-teams.js'
 import { CHATGPT_MCP_PATH } from '../services/mcp-agent/resource.js'
-import { hasAnyMailAccessScope } from '../mcp/scopes.js'
+import { hasAnyMailAccessScope, McpScopeError } from '../mcp/scopes.js'
+import { approvalToolScopes } from '../mcp/tools/approvals.js'
+import { reconcileAgentCoreForPerson } from '../services/agent-core-reconcile.js'
+import { announceApprovalResolution, approvalEffects } from '../services/approval-resolution-runtime.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
 import { credentialMatchesMcpRoute, resolveMcpResourceOrigin, resolvePublicOrigin } from '../lib/public-origin.js'
 import { createMcpCalendarRuntime } from '../mcp/calendar-runtime.js'
@@ -181,6 +184,17 @@ export const registerMcpEndpointRoutes = (
         return reply
       }
 
+      const rpc = request.body as {
+        method?: string; params?: { name?: string; arguments?: { teamId?: unknown; name?: unknown } }
+      } | null
+      const call = rpc?.method === 'tools/call' ? rpc.params : undefined
+      const calledTool = call?.name && ['nessie_tool_run_read', 'nessie_tool_run_write'].includes(call.name)
+        && typeof call.arguments?.name === 'string' ? call.arguments.name : call?.name
+      const missingApprovalScope = calledTool && approvalToolScopes.get(calledTool)
+        ?.find(scope => !credential.scopes.includes(scope))
+      if (missingApprovalScope) {
+        return sendApiError(reply, 403, 'INSUFFICIENT_SCOPE', new McpScopeError(missingApprovalScope).message)
+      }
       const publicOrigin = resolvePublicOrigin(request, deps.config)
       // Implementation inventory only. The gateway never captures this request's
       // actor; each call passes the freshly admitted selected-team context below.
@@ -232,6 +246,13 @@ export const registerMcpEndpointRoutes = (
         auditRequest: { ipAddress: request.ip, userAgent: request.headers['user-agent'] },
         taskAssignees: actor => readMcpTaskAssignees(prisma, actor, deps.uoaIdentityDirectory),
         actorContext: teamActor,
+        approvalRuntime: {
+          effects: approvalEffects(deps, app.log),
+          announce: async (actor, approval, resolution) => {
+            await announceApprovalResolution(deps.realtimeHub, actor, approval, resolution)
+          },
+          reconcile: (actor, agentId, body) => reconcileAgentCoreForPerson(deps, actor, agentId, body, true),
+        },
         mcpAccessInheritanceEnabled: request.mcpAccessInheritanceEnabled === true,
         replaceTeamAvatar: image => replaceAgentTeamAvatar(prisma, authority, credential, teamActor, image),
         requestMetadata: { ip: request.ip, userAgent: request.headers['user-agent'] },
@@ -279,10 +300,6 @@ export const registerMcpEndpointRoutes = (
       let runnerTarget: string | undefined
       let connected: AgentConnectionTeam[]
       try {
-        const rpc = request.body as {
-          method?: string; params?: { name?: string; arguments?: { teamId?: unknown } }
-        } | null
-        const call = rpc?.method === 'tools/call' ? rpc.params : undefined
         const directoryTool = call?.name === 'nessie_team_list' || call?.name === 'nessie_team_target'
         runnerTarget = typeof call?.arguments?.teamId === 'string'
           ? call.arguments.teamId : undefined

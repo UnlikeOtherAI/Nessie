@@ -24,7 +24,7 @@ export const agentsSkill: SectionSkill = {
       + 'Clients channel and a native project board.',
     'Find AGENTS.md and personality.md with nessie_agent_get. Read with nessie_doc_source_read. '
       + 'nessie_doc_source_update saves a draft. The agent still uses the published version. '
-      + 'For pendingDrafts, direct the person to aboutPath to review and choose the version in Nessie.',
+      + 'For pendingDrafts, use the Approvals section to review and choose a version with the person.',
     'No tool here deletes or transfers an agent, sets its portrait or hires a Nessie recruit: the person does '
       + 'that in Nessie.',
     'Connect, repair or rotate a GitHub or Forgejo sender in a live project conversation with the CTO. '

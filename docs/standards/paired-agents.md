@@ -584,7 +584,9 @@ connection.
 The handshake lists the available domains and their section ids from the same
 registry as `nessie_tool_section_list`. Tables appears where it is enabled.
 The `documents` domain includes the `documents` section for document sharing
-and the `spreadsheets` section for spreadsheet work.
+and the `spreadsheets` section for spreadsheet work. The `approvals` section
+exposes the granting person's selected-team queue and the shared decision
+writers. See [human approval decisions](mcp-human-approvals.md).
 
 Scripts can still call a section tool directly by name with `tools/call`.
 Direct calls and runners use the same team, scope, access and result handling.

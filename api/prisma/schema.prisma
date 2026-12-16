@@ -14717,6 +14717,8 @@ enum AgentAccessScope {
   /// Create and change agents and their sub-agents. Never granted unless the
   /// person ticks it (docs/standards/paired-agents.md).
   agents_write
+  approvals_read
+  approvals_write
   /// See the team's calendar as far as each person shows it, and the person's
   /// own working hours and time off.
   calendar_read
