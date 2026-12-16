@@ -93,8 +93,9 @@ async function grantedInstance(ctx: BuiltinToolRuntimeContext, instanceId: strin
 async function readSetupTurn(ctx: BuiltinToolRuntimeContext, signal: AbortSignal, requestedProjectId?: string) {
   const { actorContext, agentId, channel, consumedSources, prisma, run } = ctx
   const organizationId = actorContext.tenant.organizationId
-  const teamId = devRunTeam(ctx)
-  if (!consumedSources || !isConsumedSourceSink(consumedSources) || channel.organizationId !== organizationId
+  const teamId = resolveRunTeamId(ctx)
+  if (!consumedSources || !isConsumedSourceSink(consumedSources) || actorContext.tenant.teamId !== teamId
+    || channel.organizationId !== organizationId
     || (actorContext.actionContext.teamId && actorContext.actionContext.teamId !== teamId)) throw setupDenied('selected_team')
   const live = await liveRun(ctx)
   signal.throwIfAborted()

@@ -29,7 +29,7 @@ async function register(prisma: PrismaClient, seed: Fixture['seed'], userId: str
 export function readinessAccessChecks(fixture: () => Fixture) {
   it('keeps grants separate by owner and stops during the first of two granted environments', async () => {
     const { setup, seed, prisma, grant, readiness, environmentId } = fixture()
-    const { organizationId, teamId, outsiderId, editorId, projectId } = seed
+    const { teamId, outsiderId, editorId, projectId } = seed
     const other = await register(prisma, seed, outsiderId)
     const second = await register(prisma, seed, editorId)
     await grant(true)
@@ -78,6 +78,9 @@ export function readinessAccessChecks(fixture: () => Fixture) {
     const userId = seed.editorId
     const dm = await ensureSharedAgentDm(prisma, { ...seed, userId })
     const turn = await setup(userId, dm)
+    const tenant = { organizationId: turn.actorContext.tenant.organizationId }
+    const unscoped = { ...turn, actorContext: { ...turn.actorContext, tenant } }
+    await assert.rejects(readiness(unscoped, { environmentId }, []), /"missing":"selected_team"/)
     const ungranted = await readiness(turn, { environmentId }, []) as { missing: string }
     assert.equal(ungranted.missing, 'nessie_ticket_thread_access')
     await grant(true)

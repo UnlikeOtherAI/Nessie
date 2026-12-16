@@ -80,7 +80,8 @@ These steps are pending. No post-deploy verification was run during implementati
    has the T3 Code grant in Accounts and the human has Dev access.
 2. From the person's CTO DM, call `dev_machines`. Verify fresh non-null CPU,
    memory totals/free bytes and active T3 session readings for both machines.
-   Check OS, checkout and toolchain facts. Verify a stale reading is unknown.
+   Check OS, checkout and toolchain facts. On a cold read, call again after
+   the Computer's next heartbeat and sample. Verify stale readings are unknown.
 3. In the same DM, and in a joined project conversation, call
    `dev_t3_readiness` and confirm the correct registered environment and model
    options. Test a missing registration and a revoked agent grant in a test
@@ -134,3 +135,22 @@ actual Computer stdio MCP bridge. The read-only loopback call returned live
 capabilities. `t3_project_checkout` resolved HEAD and reported an absent base.
 `t3_thread_start` returned `invalid_model_option`, with no new T3 thread or
 Git worktree. This used an isolated T3 profile and no production provider turn.
+
+Headless Playwright used the Admin Dev Work fixture server on loopback. At
+desktop and phone widths it checked Use for Dev, the owned Computer selector,
+the unreachable registration state, the empty T3 state and separate configured
+and observed lineage in the ticket UI. It recorded no page errors. This used
+the existing Admin surfaces with fixture data.
+
+Builderella job `job_01a27f0213c774aa9f39d015e4b9e21c` built 47 scoped worker
+and API dependency tasks, deployed the repository migrations to a disposable
+PostgreSQL 17.12 database, and passed all 11 Computer admission and telemetry
+tests against that database. This earlier snapshot hit worker fixture and
+replay failures. The worker and API suites require the subsequent snapshot.
+
+```sh
+pnpm exec turbo run build --filter=@nessie/worker... --filter=@nessie/api^... --concurrency=1
+pnpm --filter @nessie/api prisma:generate
+pnpm --filter @nessie/api prisma:migrate:deploy
+pnpm --filter @nessie/executor-manage exec node --test --test-concurrency=1 --import tsx test/dev-machines-postgres.test.ts test/executor-computer-data.test.ts
+```
