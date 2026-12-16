@@ -265,24 +265,16 @@ export const markExecutorCommandUnknownOutcome = async (
       },
       data: { state: 'unknown_outcome' },
     })
+    // The daemon must receive the server's started receipt before performing an
+    // action. The outcome fence above prevents a delayed start after release.
+    await tx.$executeRaw`WITH released AS (
+      DELETE FROM dev_session_slots slot USING executor_commands command
+      WHERE slot.command_id = ${commandId}::uuid AND slot.session_id = 't3-pending'
+        AND command.id = slot.command_id AND command.state = 'unknown_outcome' AND command.started_at IS NULL
+      RETURNING slot.command_id
+    ) DELETE FROM dev_t3_launch_routes route USING released WHERE route.command_id = released.command_id`
   })
 }
-
-const readResultOrMarkUnknownOutcome = async (
-  prisma: PrismaClient,
-  commandId: string,
-): Promise<void> => prisma.$transaction(async (tx) => {
-  await tx.$executeRaw(Prisma.sql`
-    SELECT pg_advisory_xact_lock(hashtextextended(${`executor-command:${commandId}`}, 0))
-  `)
-  await tx.executorCommand.updateMany({
-    where: {
-      id: commandId,
-      state: { in: ['leased', 'accepted', 'started'] },
-    },
-    data: { state: 'unknown_outcome' },
-  })
-})
 
 export const waitForExecutorCommandResult = async (
   prisma: PrismaClient,
@@ -299,6 +291,6 @@ export const waitForExecutorCommandResult = async (
     await delay(250, undefined, { signal })
   }
   signal?.throwIfAborted()
-  await readResultOrMarkUnknownOutcome(prisma, commandId)
+  await markExecutorCommandUnknownOutcome(prisma, commandId)
   return readExecutorCommandResult(prisma, encryptionSecret, commandId, reader)
 }

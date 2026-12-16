@@ -68,7 +68,8 @@ export function approvedProjectChecks(fixture: () => Fixture) {
       privateAssignments: { create: { principalKind: 'agent', agentId, role: 'use' } },
     } })
     try {
-      await prisma.agent.update({ where: { id: agentId }, data: { toolPolicy: { ...(policy as object), [tool]: true } } })
+      await prisma.agent.update({ where: { id: agentId },
+        data: { toolPolicy: { ...(policy as object), [tool]: true } } })
       const channelId = await ensureSharedAgentDm(prisma, { ...seed, userId })
       const turn = { ...await setup(userId, channelId), resolvedBuiltinToolIds: new Set<string>() }
       const report = JSON.parse((await runDevMachines(turn)).outputPreview!)

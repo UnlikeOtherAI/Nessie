@@ -94,12 +94,12 @@ export const devRunningCount = async (tx: Prisma.TransactionClient, id: string,
   const [row] = await tx.$queryRaw<Array<{ native: number; pending: number; t3: number }>>`
     WITH excluded AS (
       SELECT thread_id FROM dev_thread_links WHERE id = ${exceptLink ?? null}::uuid
-    ), known AS (
+    ), linked AS (
       SELECT l.thread_id FROM dev_thread_links l JOIN dev_environments e ON e.id = l.environment_id
       JOIN executors machine ON machine.id = e.machine_id AND machine.organization_id = e.organization_id
       JOIN mcp_server_instances instance ON instance.id = e.instance_id AND instance.organization_id = e.organization_id
       JOIN teams team ON team.id = e.team_id
-      WHERE e.machine_id = ${id}::uuid AND l.thread_id IS NOT NULL
+      WHERE e.machine_id = ${id}::uuid
         AND e.team_id = l.team_id AND e.organization_id = l.organization_id
         AND machine.pairing_team_id IN (team.id::text, team.external_team_id)
         AND machine.scope_kind = 'private' AND machine.pairing_owner_user_id = instance.installed_by
@@ -109,6 +109,8 @@ export const devRunningCount = async (tx: Prisma.TransactionClient, id: string,
         AND instance.transport_config->>'url' = CONCAT('https://', machine.t3_connect_host, '/mcp')
         AND l.state IN (${Prisma.join(liveDevThreadStates)})
         AND l.id IS DISTINCT FROM ${exceptLink ?? null}::uuid
+    ), known AS (
+      SELECT thread_id FROM linked WHERE thread_id IS NOT NULL
       UNION
       SELECT substring(session_id FROM 4) FROM dev_session_slots WHERE executor_id = ${id}::uuid
         AND command_id IS DISTINCT FROM ${exceptCommand ?? null}::uuid AND session_id LIKE 't3:%'
@@ -127,10 +129,7 @@ export const devRunningCount = async (tx: Prisma.TransactionClient, id: string,
            (SELECT COUNT(*) FROM dev_session_slots s WHERE s.executor_id = ${id}::uuid
               AND s.command_id IS DISTINCT FROM ${exceptCommand ?? null}::uuid
               AND s.session_id IN ('t3-pending', 't3-accepted'))::int +
-           (SELECT COUNT(*) FROM dev_thread_links l JOIN dev_environments e ON e.id = l.environment_id
-              WHERE e.machine_id = ${id}::uuid AND e.instance_id IS NOT NULL AND l.thread_id IS NULL
-                AND l.state IN (${Prisma.join(liveDevThreadStates)})
-                AND l.id IS DISTINCT FROM ${exceptLink ?? null}::uuid)::int AS pending,
+           (SELECT COUNT(*) FROM linked WHERE thread_id IS NULL)::int AS pending,
            (SELECT COUNT(*) FROM known)::int AS t3`
   const unidentified = observed?.activeT3ThreadIds == null ? observed?.activeT3Sessions ?? 0 : 0
   return row!.native + row!.pending + row!.t3 + unidentified

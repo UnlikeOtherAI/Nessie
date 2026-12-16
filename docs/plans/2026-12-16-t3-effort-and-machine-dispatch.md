@@ -83,7 +83,9 @@ thread list and isolated branch. A retry on another Computer is refused.
 T3's CLI has no durable cross-session request key. If T3 no longer returns the
 matching thread or the local receipt was removed, the retry stays unconfirmed.
 A possibly launched reservation with no complete signed identity sample is
-retained. Evidence that a request was refused before spawn releases its slot.
+retained. A definite pre-spawn refusal releases its slot. The existing command
+deadline also releases unanswered requests whose durable started receipt was
+never issued, even when the Computer sends no telemetry.
 
 The migration is marked deploy-incompatible because earlier replicas can
 revoke access for another team when the same connection is registered twice.

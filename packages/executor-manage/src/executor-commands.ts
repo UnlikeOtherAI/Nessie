@@ -180,7 +180,13 @@ export const pollExecutorCommandInTransaction = async (
         return null
       }
       if (authority) {
-        if ((payload.args as { tool: string }).tool !== 't3_thread_start') {
+        if ((payload.args as { tool: string }).tool === 't3_thread_start') {
+          // The command deadline uses the same lock before fencing an unanswered start.
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`executor-command:${command.id}`}, 0))`
+          if (!await tx.executorCommand.count({ where: { id: command.id, state: 'leased', cancelRequestedAt: null } })) {
+            return null
+          }
+        } else {
           const machine = await tx.executor.findUniqueOrThrow({ where: { id: executorId },
             select: { localMcp: true, localMcpObservedAt: true } })
           const code = standaloneT3Bridge(machine, now)

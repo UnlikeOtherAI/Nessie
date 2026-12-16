@@ -15,7 +15,7 @@ import { setExecutorAgentAccess } from '../src/executor-direct-access.js'
 import { changeDevPause } from '../src/dev-pause.js'
 import { exchangeSessionActions, prepareSessionActions } from '../src/executor-session-actions.js'
 import { createExecutorCommand, pollExecutorCommandInTransaction } from '../src/executor-commands.js'
-import { readExecutorCommandResult } from '../src/executor-command-results.js'
+import { markExecutorCommandUnknownOutcome, readExecutorCommandResult } from '../src/executor-command-results.js'
 import { canonicalExecutorPayload, STANDALONE_T3_BRIDGE_VERSION } from '@nessie/schemas'
 import { reportExecutorHeartbeat } from '../src/executor-daemon.js'
 import { CODING_SESSIONS_FACTS, launchLocalApps, leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
@@ -419,6 +419,16 @@ dbTest('direct T3 starts reserve one host slot, reconcile by identity and refuse
       { code: 'EXECUTOR_MCP_UNAVAILABLE', success: false, startPhase: 'refused_before_spawn' }))
     assert.equal(await db.devSessionSlot.count({ where: { executorId } }), 0,
       'a definite daemon refusal releases its slot')
+    const undelivered = await nativeStart(world, launch, 'timeout-before-start')
+    assert.equal(await reserve(undelivered), null)
+    await markExecutorCommandUnknownOutcome(db, undelivered)
+    assert.equal(await devRunningCount(db, executorId), 0)
+    assert.equal(await db.devT3LaunchRoute.count({ where: { commandId: undelivered } }), 0)
+    const started = await nativeStart(world, launch, 'timeout-after-start')
+    assert.equal(await reserve(started), null)
+    await db.executorCommand.update({ where: { id: started }, data: { state: 'started', startedAt: now } })
+    await markExecutorCommandUnknownOutcome(db, started)
+    assert.equal(await devRunningCount(db, executorId), 1, 'a possibly launched command still consumes a slot')
   } finally { await world.cleanup(); await db.$disconnect() }
 })
 
