@@ -48,6 +48,7 @@ async function launchHistory(ctx: BuiltinToolRuntimeContext, access: Access, env
   signal: AbortSignal) {
   const { organizationId, teamId, projectId, member } = access
   const { prisma } = ctx
+  if (!projectId) return null
   const where = { organizationId, teamId, projectId, environmentId, threadId: { not: null },
     state: { not: 'failed' }, provider: { not: null }, model: { not: null } }
   const links = await prisma.devThreadLink.groupBy({ by: ['taskId'], where })
@@ -252,7 +253,8 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
   const machineQuotas: Array<{ machineId: string; provider: string } & ReturnType<typeof quota>> = []
   const result = {
     ...(results.length ? { state: results.some(item => item.state === 'listed') ? 'listed' : 'unknown' }
-      : { state: emptyState, nextStep: nextStep[emptyState] }),
+      : { state: emptyState, nextStep: nextStep[emptyState],
+        missing: emptyState === 'not_granted' ? 'nessie_ticket_thread_access' : 'dev_environment_registration' }),
     arm: 'setup', projectId: access.projectId, environments: results,
     environmentsTruncated: truncated, machineQuotas, omittedQuotas: quotaKeys.size,
     ...(input.selection ? { preflight: validateDevT3Selection(input.selection, {

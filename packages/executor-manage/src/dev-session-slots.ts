@@ -2,13 +2,20 @@ import { nativeResultCurrent, nativeWriter, observeNativeWriter, releaseClosedNa
 import { lockedDevPlacement, recordDevAdmission } from './dev-ticket-admission.js'
 import { projectOwningTeamId } from '@nessie/db'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { z } from 'zod'
 import { DevPlatformSchema } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { reviewedCodingSessionsServer } from './executor-coding-session-owner.js'
 import { parseCodingBridgeDocument } from './executor-coding-bridge-answer.js'
-import { devMachineAdmission, devRunningCount, readDevHardware } from './dev-machine-state.js'
+import { devHostTelemetry, devMachineAdmission, devMachineLoad, devRunningCount, readDevHardware } from './dev-machine-state.js'
 
+const directArgs = z.object({
+  worktree: z.string().min(1).max(200).optional(),
+  requires: z.array(z.string().regex(/^[a-z][a-z0-9.-]{0,39}$/u)).max(32).optional(),
+})
+const directPreflightRefusals = new Set(['invalid_arguments', 'invalid_model_option', 't3_catalog_unavailable',
+  't3_cli_unsupported_shim', 't3_preflight_refused'])
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -27,9 +34,14 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
     capabilityRevision: { descriptor: unknown } },
   commandId: string, payload: Record<string, unknown>, now: Date) => {
   const args = payload.args
-  if (binding.operationKey !== 'mcp.call' || !record(args)
-    || (args.tool !== 'session_start' && args.tool !== 'session_send')
-    || args.server !== reviewedCodingSessionsServer(binding.capabilityRevision.descriptor)) return null
+  if (binding.operationKey !== 'mcp.call' || !record(args)) return null
+  const direct = args.server === 't3-code' && args.tool === 't3_thread_start'
+  const native = (args.tool === 'session_start' || args.tool === 'session_send')
+    && args.server === reviewedCodingSessionsServer(binding.capabilityRevision.descriptor)
+  if (!direct && !native) return null
+  // The already verified MCP binding only admits the private Computer's pairing
+  // owner for the local T3 bridge. Ticket runs keep their existing writer path.
+  if (direct && binding.ticketWorkId) return 'ticket_writer_reserved'
   const id = binding.executorId
   await tx.$queryRaw`SELECT id FROM executors WHERE id = ${id}::uuid FOR NO KEY UPDATE`
   if (args.tool === 'session_send') {
@@ -52,17 +64,33 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
   }
   const placement = ticket ? await lockedDevPlacement(tx, ticket.taskId) : null
   const hardware = readDevHardware(machine, encryption)
-  const owns = !binding.ticketWorkId && record(payload.owner)
+  const owns = direct || !binding.ticketWorkId && record(payload.owner)
     && payload.owner.actorUserId === machine.pairingOwnerUserId
-  const count = await devRunningCount(tx, id, commandId)
+  const telemetry = devHostTelemetry(machine, hardware, now)
+  const count = await devRunningCount(tx, id, commandId, undefined, telemetry.activeT3Sessions)
   const result = devMachineAdmission(machine, hardware, 'sessions', count, owns, now,
     placement?.platform ? DevPlatformSchema.parse(placement.platform) : null, placement?.pinnedMachineId)
   if (ticket) await recordDevAdmission(tx, ticket.taskId, result.reason)
   if (result.reason) return result.reason
+  if (direct) {
+    const target = directArgs.safeParse(args.arguments)
+    if (!target.success) return 'invalid_arguments'
+    const load = devMachineLoad(machine, hardware, now)
+    if (load?.cpu == null || telemetry.memoryFreeBytes === null
+      || load.memoryTotalBytes === null || telemetry.activeT3Sessions === null
+      || !telemetry.toolchain) return 't3_capacity_unknown'
+    if (load.cpu >= 90 || telemetry.memoryFreeBytes <= load.memoryTotalBytes * 0.1) return 't3_machine_busy'
+    const required = new Set([...(target.data.worktree ? ['git'] : []), ...(target.data.requires ?? [])])
+    for (const tool of required) {
+      if (telemetry.toolchain[tool] === 'missing') return 't3_missing_dependency:' + tool
+      if (telemetry.toolchain[tool] !== 'available') return 't3_dependency_unknown:' + tool
+    }
+  }
   if (binding.ticketWorkId && !await nativeWriter(tx, binding.ticketWorkId, id, commandId, args.arguments)) {
     return 'ticket_writer_reserved'
   }
-  await tx.$executeRaw`INSERT INTO dev_session_slots (executor_id, command_id) VALUES (${id}::uuid, ${commandId}::uuid)
+  await tx.$executeRaw`INSERT INTO dev_session_slots (executor_id, command_id, session_id)
+    VALUES (${id}::uuid, ${commandId}::uuid, ${direct ? 't3-pending' : null})
     ON CONFLICT (command_id) DO NOTHING`
   return null
 }
@@ -86,6 +114,15 @@ export const definitiveStartRefusal = (code: string, beforeSpawn = false) =>
 export const reconcileDevStart = async (tx: Prisma.TransactionClient, executorId: string, commandId: string,
   result: Record<string, unknown>) => {
   const answer = parseCodingBridgeDocument(result)
+  const slot = await tx.devSessionSlot.findUnique({ where: { commandId }, select: { sessionId: true } })
+  if (slot?.sessionId === 't3-pending') {
+    if (answer.kind === 'answer' && typeof answer.body.threadId === 'string') {
+      await tx.devSessionSlot.update({ where: { commandId }, data: { sessionId: 't3-accepted' } })
+    } else if (answer.kind === 'bridge_error' && directPreflightRefusals.has(answer.code)) {
+      await tx.devSessionSlot.delete({ where: { commandId } })
+    }
+    return
+  }
   if (answer.kind === 'answer' && typeof answer.body.sessionId === 'string') {
     const updated = await tx.$executeRaw`UPDATE dev_session_slots SET session_id = ${answer.body.sessionId}
       WHERE command_id = ${commandId}::uuid`

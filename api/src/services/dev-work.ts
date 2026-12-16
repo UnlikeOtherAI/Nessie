@@ -88,8 +88,9 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
       'repository', coalesce(intent#>>'{repository,repository}', ''), 'branch', branch, 'base', intent#>>'{repository,base}',
       'threadId', session_id, 'parentThreadId', parent_thread_id, 'head', pr_head,
       'configuredModel', configured->>'model', 'configuredEffort', CASE WHEN source = 't3'
-        THEN intent->>'effort' ELSE configured->>'effort' END, 'observedModel', observed->>'model',
-      'observedEffort', observed->>'effort', 'active', released_at IS NULL AND withdrawn_at IS NULL) AS lineage
+        THEN intent->>'effort' ELSE configured->>'effort' END, 'observedModel', CASE WHEN source = 't3'
+        THEN nullif(observed->>'executedModel', 'unknown') ELSE observed->>'model' END,
+      'observedEffort', CASE WHEN source <> 't3' OR observed ? 'executedModel' THEN nullif(observed->>'effort', 'unknown') END, 'active', released_at IS NULL AND withdrawn_at IS NULL) AS lineage
     FROM dev_ticket_writers WHERE team_id = ${teamId}::uuid AND organization_id = ${scope.organizationId}::uuid
       AND task_id IN (${Prisma.join([...visible].map(id => Prisma.sql`${id}::uuid`))})` : []
   const bySession = new Map(writers.map(w => [[w.taskId, w.source, w.id].join('/'), w.lineage]))

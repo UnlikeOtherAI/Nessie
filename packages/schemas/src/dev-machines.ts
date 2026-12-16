@@ -217,11 +217,13 @@ export const DevPlacementViewSchema = z.object({
 export type DevPlacementView = z.infer<typeof DevPlacementViewSchema>
 
 export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true, projects: true }).extend({
+  repositoryCheckout: z.enum(['matched', 'unknown']).optional(),
   writer: z.object({ requestKey: z.string().uuid(), sessionId: z.string().uuid() }).optional(),
   workspaces: z.array(z.object({
     t3ProjectId: z.string(), installed: z.array(z.string()), choices: z.array(z.object({
       driver: z.string(), choiceId: z.string(), models: z.array(z.object({
         model: z.string(), effortOptionId: z.string().nullable(), efforts: z.array(z.string()),
+        options: z.array(z.object({ id: z.string(), values: z.array(z.union([z.string(), z.boolean()])) })).optional(),
       })),
     })),
   })).optional(),
@@ -233,16 +235,23 @@ export const DevT3SelectionSchema = z.object({
   reason: z.string().trim().min(1).max(300), observedAt: time,
 }).strict()
 export const DevT3ReadinessInputSchema = z.object({
-  projectId: z.string().uuid().optional().describe('Nessie project ID. Required for setup. Ticket runs cannot read readiness.'),
+  projectId: z.string().uuid().optional().describe('Nessie project ID for project-specific history. A direct conversation can check team registrations without it.'),
   environmentId: z.string().uuid().optional(), t3ProjectId: z.string().min(1).max(200).optional(),
   announced: z.array(t3Model).max(20).optional(), selection: DevT3SelectionSchema.optional(),
 }).strict()
 export type DevT3ReadinessInput = z.infer<typeof DevT3ReadinessInputSchema>
 export type DevT3Selection = z.infer<typeof DevT3SelectionSchema>
 
+const devHostFacts = {
+  localT3: z.enum(['available', 'unavailable', 'unknown']).optional(),
+  memoryFreeBytes: bytes.nullable().optional(),
+  activeT3Sessions: z.number().int().nonnegative().nullable().optional(),
+  toolchain: z.record(z.string(), z.enum(['available', 'missing', 'unknown'])).nullable().optional(),
+}
+
 export const DevAgentCapacitySchema = z.object({
   machines: z.array(DevMachineSchema.pick({ id: true, label: true, sessions: true, now: true, load: true }).extend({
-    kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(), allowances: z.array(DevAllowanceSchema),
+    ...devHostFacts, kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(), allowances: z.array(DevAllowanceSchema),
     environments: z.array(DevCapacityEnvironmentSchema),
   })),
   unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),

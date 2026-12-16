@@ -5,7 +5,7 @@ import { canManageExecutor, canViewExecutor, resolveExecutorHumanAccess } from '
 import { executorHeartbeatCutoff, executorTakesWork } from './executor-liveness.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { executorHumanSharingScope } from './executor-human-authority.js'
-import { devMachineAdmission, devMachineLoad, devRunningCount, readDevHardware } from './dev-machine-state.js'
+import { devHostTelemetry, devMachineAdmission, devMachineLoad, devRunningCount, readDevHardware } from './dev-machine-state.js'
 
 type Client = Prisma.TransactionClient
 type Viewer = DevMachine['viewer']
@@ -102,7 +102,8 @@ export const readDevMachines = async (db: Client, encryption: EncryptionKeyRingI
     if (!viewer) continue
     const hardware = readDevHardware(machine, encryption)
     const { settings } = hardware
-    const running = await devRunningCount(db, machine.id)
+    const running = await devRunningCount(db, machine.id, undefined, undefined,
+      devHostTelemetry(machine, hardware, now).activeT3Sessions)
     const work = !ticket && (viewer.owns || settings.kind === 'team') ? await db.executorHostSession.findMany({
       where: { executorId: machine.id, status: { in: ['starting', 'working'] } },
       select: { sessionId: true, title: true }, take: 64, orderBy: { sessionId: 'asc' },

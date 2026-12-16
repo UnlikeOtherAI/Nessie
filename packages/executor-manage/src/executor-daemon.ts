@@ -170,6 +170,7 @@ export const reportExecutorHeartbeat = async (
   t3SessionsRequest?: T3SessionsRequest
   t3SessionsSupported?: true
   monitorRequest?: { expiresAt: string } | null
+  devMonitorSupported?: true
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
   connectionEpoch: string
   status: string
@@ -219,6 +220,18 @@ export const reportExecutorHeartbeat = async (
         input.t3Sessions, observedAt, now, monitorEncryption)
       : undefined
     const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)
+    if (monitor.data.monitorObservedAt && input.monitor?.dev && input.monitor.dev.activeT3Sessions !== null) {
+      // A newer host count includes the accepted work. An ambiguous command
+      // also stops reserving after its delivery window and local CLI timeout,
+      // but only when a later signed sample can account for any work it started.
+      const sampled = Date.parse(input.monitor.dev.capturedAt)
+      await tx.$executeRaw`DELETE FROM dev_session_slots s USING executor_commands c
+        WHERE s.executor_id = ${executor.id}::uuid AND c.id = s.command_id AND (
+          (s.session_id = 't3-accepted' AND c.acknowledged_at < ${new Date(sampled - 5000)})
+          OR (s.session_id = 't3-pending' AND c.payload_expires_at < ${new Date(sampled - 65_000)}
+            AND (c.acknowledged_at IS NULL OR c.acknowledged_at < ${new Date(sampled - 65_000)}))
+        )`
+    }
     // The report this one replaces, for the session intake to compare against.
     const previousLocalMcp = input.localMcp === undefined
       ? null

@@ -3,7 +3,7 @@ import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { lockedDevPlacement, recordDevAdmission } from './dev-ticket-admission.js'
 import { DevPlatformSchema } from '@nessie/schemas'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
-import { devMachineAdmission, devRunningCount, readDevHardware } from './dev-machine-state.js'
+import { devHostTelemetry, devMachineAdmission, devRunningCount, readDevHardware } from './dev-machine-state.js'
 
 /** The caller holds the environment row and creates or reactivates its receipt in this transaction. */
 export async function devThreadAdmission(tx: Prisma.TransactionClient, encryption: EncryptionKeyRingInput | undefined,
@@ -25,7 +25,8 @@ export async function devThreadAdmission(tx: Prisma.TransactionClient, encryptio
   if (!encryption) throw new Error('Machine capacity is unavailable.')
   const hardware = readDevHardware(machine, encryption)
   if (placement?.platform && placement.platform !== hardware.platform) return 'platform_mismatch'
-  const count = await devRunningCount(tx, id, undefined, existing?.id)
+  const observed = !existing?.active ? devHostTelemetry(machine, hardware, now).activeT3Sessions : null
+  const count = await devRunningCount(tx, id, undefined, existing?.id, observed)
   return devMachineAdmission(machine, hardware, 'sessions', count,
     ownerUserId !== null && ownerUserId === machine.pairingOwnerUserId, now,
     DevPlatformSchema.nullable().parse(placement?.platform ?? null)).reason

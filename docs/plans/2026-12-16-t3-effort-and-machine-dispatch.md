@@ -53,6 +53,24 @@ workspace data that the host cannot attest must remain unknown. A request for
 approval can describe missing or unverified requirements. Setup is a human
 decision through the existing card.
 
+## Implementation path
+
+Standalone work uses the existing `executor_mcp_call` machine selector with
+`t3-code/t3_thread_start`. The Computer's owner-only app binding, command receipt
+and the existing `dev_session_slots` reservation apply to the chosen Computer.
+Ticket writers still use the registered T3 environment and ticket receipt.
+There is no new database table, endpoint, socket or service. A Computer without
+live T3 telemetry continues existing non-T3 work and refuses a new standalone
+T3 start with an explicit readiness reason.
+
+The signed monitor exchange negotiates the additional aggregate fields in its
+response. Earlier Computer clients ignore the negotiation flag. New Computers
+keep the older heartbeat shape until the server advertises support. The live
+capability read uses a short read-only T3 CLI credential on the verified local
+T3 listener. The T3 CLI starts the thread and handles the worktree. Dev treats
+the current Git identity as checkout evidence and leaves worktree admission to
+T3's base-ref validation.
+
 ## Live verification after deployment
 
 These steps are pending. No post-deploy verification was run during implementation.
@@ -67,7 +85,10 @@ These steps are pending. No post-deploy verification was run during implementati
    `dev_t3_readiness` and confirm the correct registered environment and model
    options. Test a missing registration and a revoked agent grant in a test
    team. Confirm the response gives the relevant setup action.
-4. Select Maxis's environment and a registered project on that host. Launch a
+4. Select Maxis in the Computer picker from the pairing owner's conversation.
+   In the local `t3-code` catalogue, call `orchestrator_capabilities` and check the
+   project's checkout via `t3_project_checkout`. Dispatch `t3_thread_start` using
+   Maxis's `executorId` whenever the tool schema asks for it. Launch a
    standalone T3 parent in a worktree with an advertised effort. Confirm the
    created thread's environment and worktree in T3. Compare the configured
    options with the run's observed model and effort. Check that missing

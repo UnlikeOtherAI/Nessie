@@ -71,6 +71,25 @@ export function readinessAccessChecks(fixture: () => Fixture) {
     } finally { await other.revoke(); await second.revoke(); await grant(false) }
   })
 
+  it('uses the selected-team registration in a CTO DM without requiring a project', async () => {
+    const { prisma, setup, seed, grant, readiness, environmentId } = fixture()
+    const userId = seed.editorId
+    const dm = await ensureSharedAgentDm(prisma, { ...seed, userId })
+    const turn = await setup(userId, dm)
+    const ungranted = await readiness(turn, { environmentId }, []) as { missing: string }
+    assert.equal(ungranted.missing, 'nessie_ticket_thread_access')
+    await grant(true)
+    try {
+      const result = await readiness(turn, { environmentId }, []) as {
+        projectId: string | null; environments: { environmentId: string }[]
+      }
+      assert.equal(result.projectId, null)
+      assert.deepEqual(result.environments.map(env => env.environmentId), [environmentId])
+      const projectRoom = await readiness(await setup(), { environmentId }, []) as { projectId: string }
+      assert.equal(projectRoom.projectId, seed.projectId)
+    } finally { await grant(false) }
+  })
+
   it('matches Dev Work for unjoined public projects and includes assigned tickets', async () => {
     const { prisma, seed, setup, grant, environmentId, readiness } = fixture()
     const { organizationId, teamId, agentId, editorId: userId } = seed

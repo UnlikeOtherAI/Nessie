@@ -6,7 +6,7 @@ import { getExecutorAccessView } from '../src/executor-records.js'
 import { changeAgentSessionPause } from '../src/dev-agent-session.js'
 import { reserveDevThread } from '../src/dev-thread-admission.js'
 import { devRunningCount } from '../src/dev-machine-state.js'
-import { devSessionInputPaused } from '../src/dev-session-slots.js'
+import { devSessionInputPaused, reconcileDevStart, reserveDevStart } from '../src/dev-session-slots.js'
 import { readDevAgentCapacity, type DevAllowanceObservation } from '../src/dev-agent-capacity.js'
 import { encryptExecutorCommandJson } from '../src/executor-command-codec.js'
 import { setT3SessionList, readT3SessionLists } from '../src/t3-local-sessions.js'
@@ -313,5 +313,47 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     assert.deepEqual(stale?.allowances, [])
     await db.agent.update({ where: { id: world.agentId }, data: { toolPolicy: {} } })
     assert.deepEqual(await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, now), [])
+  } finally { await world.cleanup(); await db.$disconnect() }
+})
+
+dbTest('direct T3 starts reserve one host slot and refuse stale load, missing tools and owner pause', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'private', pairingOwner: 'holder', codingSessions: true })
+  const now = new Date()
+  try {
+    const launch = await launchLocalApps(world)
+    const first = await nativeStart(world, launch, 'direct-one')
+    const second = await nativeStart(world, launch, 'direct-two')
+    const { executorId } = world
+    const binding = { executorId, ticketWorkId: null, operationKey: 'mcp.call', capabilityRevision: { descriptor: {} } }
+    const request = { args: { server: 't3-code', tool: 't3_thread_start',
+      arguments: { project: 'local', message: 'Test', worktree: 'origin/main', requires: ['git'] } } }
+    const reserve = (id = first) => db.$transaction(tx => reserveDevStart(tx, secret, binding, id, request, now))
+    const snapshot = (cpu: number, git: 'available' | 'missing', captured = now, activeT3Sessions = 0) =>
+      db.executor.update({ where: { id: executorId }, data: { lastSeenAt: now,
+        monitorCiphertext: encryptExecutorCommandJson(secret, { capturedAt: captured.toISOString(), cpu, gpu: null,
+          os: 'windows', processor: 'fixture', history: [], memoryUsedBytes: 8, memoryTotalBytes: 100,
+          diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 45, processes: [], subscriptions: [],
+          dev: { capturedAt: captured.toISOString(), activeT3Sessions, toolchain: { git } } }) } })
+    assert.equal(await reserve(), 't3_capacity_unknown')
+    await snapshot(7, 'available', new Date(+now - 31_000))
+    assert.equal(await reserve(), 't3_capacity_unknown')
+    await snapshot(94, 'available')
+    assert.equal(await reserve(), 't3_machine_busy')
+    await snapshot(8, 'missing')
+    assert.equal(await reserve(), 't3_missing_dependency:git')
+    await snapshot(8, 'available', now, 1)
+    assert.equal(await reserve(), 'slots_full')
+    await snapshot(8, 'available')
+    await db.executor.update({ where: { id: executorId }, data: { ownerPausedAt: now } })
+    assert.equal(await reserve(), 'owner_paused')
+    await db.executor.update({ where: { id: executorId }, data: { ownerPausedAt: null } })
+    const replies = await Promise.all([reserve(), reserve(second)])
+    assert.deepEqual(replies.map(String).sort(), ['null', 'slots_full'])
+    const accepted = replies[0] === null ? first : second
+    assert.equal(await reserve(accepted), null, 'the same command consumes only one slot')
+    await db.$transaction(tx => reconcileDevStart(tx, executorId, accepted, { success: false, isError: true,
+      content: [{ type: 'text', text: '{"code":"invalid_model_option","message":"Not advertised"}' }] }))
+    assert.equal(await db.devSessionSlot.count({ where: { executorId } }), 0)
   } finally { await world.cleanup(); await db.$disconnect() }
 })

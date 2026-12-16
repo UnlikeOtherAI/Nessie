@@ -35,7 +35,8 @@ export const executorManagementTool = (
     case 'dev_build_read':
       return () => runDevBuildTool(context, toolName, args)
     case 'dev_machines':
-      return () => runDevMachines(context)
+      return () => runDevMachines(context, undefined, undefined,
+        typeof args.projectId === 'string' ? args.projectId : undefined)
     case 'dev_t3_readiness':
       return () => runDevT3Readiness(context, args)
     case 'executor_list':

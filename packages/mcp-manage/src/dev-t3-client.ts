@@ -68,12 +68,13 @@ const outputs = {
   t3_environment_read: z.object({ environmentId: id, label: z.string(), serverVersion: z.string() }),
   t3_thread_launch: z.object({ threadId: id, projectId: id, link: z.string().optional(),
     modelSelection: z.object({ instanceId: id, model: id, options: selectionOptions.optional() }), runId: id.nullable(),
-      status: runStatus.nullable() }),
+    status: runStatus.nullable(), executedModel: id.nullish().catch(undefined), executedEffort: id.nullish().catch(undefined) }),
   t3_thread_send: z.object({ threadId: id, runId: id, messageId: id, status: runStatus,
     delivery: z.enum(['started', 'queued', 'steered', 'restarted']) }),
   t3_thread_read: z.object({ thread, recentRuns: z.array(z.object({
     runId: id, status: runStatus, startedAt: z.string().datetime().nullable(),
     providerInstanceId: id, model: id, effort: id.nullish(),
+    executedModel: id.nullish().catch(undefined), executedEffort: id.nullish().catch(undefined),
   })).max(50).optional(), items: z.array(timeline).max(100),
     nextPosition: position.nullable(), hasMore: z.boolean() }),
   t3_thread_wait: z.object({ threadId: id, runId: id.nullable(), status: threadStatus, timedOut: z.boolean() }),
@@ -217,7 +218,7 @@ export class DevT3Client {
   }) {
     const result = await this.request('t3_thread_launch', args, outputs.t3_thread_launch)
     if (result.projectId !== args.projectId) throw new DevT3Error('invalid_response')
-    return result
+    return { ...result, observed: t3RunObservation(result) }
   }
 
   async read(threadId: string, args: { limit: number; beforePosition?: number; afterPosition?: number },
@@ -279,4 +280,9 @@ export class DevT3Client {
     if (result.threadId !== threadId) throw new DevT3Error('invalid_response')
     return result
   }
+}
+
+export function t3RunObservation(run?: { executedModel?: string | null; executedEffort?: string | null }) {
+  const observed = (value?: string | null) => value && safeDevT3Field(value) ? value : 'unknown'
+  return { executedModel: observed(run?.executedModel), effort: observed(run?.executedEffort) }
 }

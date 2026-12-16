@@ -8,7 +8,7 @@ import type { DevEnvironment as StoredEnvironment, Prisma, PrismaClient } from '
 
 export type DevViewer = { organizationId: string; teamId: string; userId: string; uoaMembershipVerified: boolean }
 export class DevAccessError extends Error {
-  constructor(readonly code: 'NOT_FOUND' | 'CONFLICT') { super(code) }
+  constructor(readonly code: 'NOT_FOUND' | 'CONFLICT' | 'REGISTRATION_UNAVAILABLE') { super(code) }
 }
 
 const personal = (viewer: DevViewer) => ({ organizationId: viewer.organizationId, catalogEntryId: DEV_T3_CATALOG_ID,
@@ -23,7 +23,7 @@ export async function presentEnvironment(prisma: PrismaClient, resolver: SecretR
   const viewerOwns = instance.installedBy === viewer.userId && instance.scopeId === viewer.userId
   const agentIds = await devThreadGrantees(prisma, row.instanceId, viewer.organizationId)
   const agents = await prisma.agent.findMany({
-    where: { organizationId: viewer.organizationId, id: { in: agentIds }, OR: [
+    where: { organizationId: viewer.organizationId, teamId: viewer.teamId, id: { in: agentIds }, OR: [
       buildVisibleAgentWhere(viewer), ...(viewerOwns ? [mailboxPersonalAssistantWhere(viewer.userId)] : []),
     ] },
     take: 50, orderBy: [{ name: 'asc' }, { id: 'asc' }], select: { id: true, name: true },
@@ -102,7 +102,7 @@ export async function changeEnvironment(tx: Prisma.TransactionClient, viewer: De
     return tx.devEnvironment.update({ where: { id: change.id }, data: { machineId: change.machineId } })
   }
   if (instance.lifecycleState !== 'active' || await tx.devEnvironment.count({ where: { instanceId } })) {
-    throw new DevAccessError('CONFLICT')
+    throw new DevAccessError('REGISTRATION_UNAVAILABLE')
   }
   // Use for Dev inherits the computer's normal session admission checks. Never
   // infer a pairing from a label, another owner's machine or an ambiguous match.

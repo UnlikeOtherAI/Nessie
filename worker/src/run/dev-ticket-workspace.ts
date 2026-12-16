@@ -84,7 +84,7 @@ export async function matchingProjects(route: TicketWorkspace, client: DevT3Clie
 
 export const digest = (value: unknown) => createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')
 const selection = z.object({
-  choiceId: field, model: field, options: z.array(z.object({
+  choiceId: field, model: field, effort: field.refine(text => text.length <= 64).optional(), options: z.array(z.object({
     id: field, value: z.union([field, z.boolean()]),
   }).strict()).max(32).default([]),
 }).strict().transform(choice => ({ ...choice, options: [...choice.options].sort((a, b) =>
@@ -107,12 +107,19 @@ export const providersFor = (route: TicketWorkspace, capabilities: Catalogue) =>
   ? capabilities.providers.flatMap(p => p ? [p.providerInstanceId] : []) : route.providers
 export function offeredModels(route: TicketWorkspace, capabilities: Catalogue, encryption: EncryptionKeyRingInput) {
   const scope = choiceScope(route, encryption)
-  const allowed = new Set(providersFor(route, capabilities).map(provider => devT3ChoiceId(scope, provider)))
+  const instances = new Map(providersFor(route, capabilities).map(id => [devT3ChoiceId(scope, id), id]))
   return devT3Readiness(scope, capabilities, new Date(), null).choices
-    .filter(row => allowed.has(row.choiceId) && ['no_reported_constraint', 'no_adapter'].includes(row.status))
-    .slice(0, 8).map(row => ({ choiceId: row.choiceId, driver: row.driverKind,
-      models: row.models.slice(0, 25).map(m => ({ model: m.model, effortOptionId: m.effortOptionId,
-        efforts: m.efforts })) }))
+    .filter(row => instances.has(row.choiceId) && ['no_reported_constraint', 'no_adapter'].includes(row.status))
+    .slice(0, 8).map(row => {
+      const wire = capabilities.providers.find(p => p?.providerInstanceId === instances.get(row.choiceId))
+      return { choiceId: row.choiceId, driver: row.driverKind, models: row.models.slice(0, 25).map(m => {
+        const options = wire?.models.find(model => model?.id === m.model)?.options ?? []
+        return { model: m.model, effortOptionId: m.effortOptionId, efforts: m.efforts,
+          options: options.flatMap(option => option && safeDevT3Field(option.id)
+            ? [{ id: option.id, values: option.values.filter(v => typeof v !== 'string' || safeDevT3Field(v)).slice(0, 32) }]
+            : []).slice(0, 16) }
+      }) }
+    })
 }
 
 export async function verifyChoice(route: TicketWorkspace, client: DevT3Client, input: StartArgs,
@@ -128,7 +135,13 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client, 
   const report = devT3Readiness(scope, capabilities, at, null)
   const provider = report.choices.find(p => p.choiceId === choice.choiceId)
   const model = provider?.models.find(m => m.model === choice.model)
-  const effort = choice.options.find(o => o.id === model?.effortOptionId)?.value
+  const optionEffort = choice.options.find(o => o.id === model?.effortOptionId)
+  if (choice.effort !== undefined && (!model?.effortOptionId || optionEffort)) {
+    throw new Error('Select one advertised effort option.')
+  }
+  const options = choice.effort === undefined ? choice.options
+    : [...choice.options, { id: model!.effortOptionId!, value: choice.effort }]
+  const effort = choice.effort ?? optionEffort?.value
   const checked = validateDevT3Selection({ environmentId: input.environmentId, t3ProjectId: input.t3ProjectId,
     choiceId: choice.choiceId, reason: input.selectionReason, model: choice.model,
     ...(typeof effort === 'string' ? { effort } : {}), observedAt: report.observedAt },
@@ -142,7 +155,7 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client, 
   const wire = capabilities.providers.find(p => p?.providerInstanceId === instanceId)
     ?.models.find(m => m?.id === choice.model)
   const seen = new Set<string>()
-  for (const option of choice.options) {
+  for (const option of options) {
     const entries = wire?.options?.filter(o => o?.id === option.id) ?? []
     if (seen.has(option.id) || entries.length !== 1 || !entries[0]?.values.includes(option.value)
       || option.id === model.effortOptionId && typeof option.value !== 'string') {
@@ -150,6 +163,6 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client, 
     }
     seen.add(option.id)
   }
-  return { modelSelection: { instanceId, model: choice.model, options: choice.options }, driver: provider.driverKind,
+  return { modelSelection: { instanceId, model: choice.model, options }, driver: provider.driverKind,
     checkedAt: checked.checkedAt, effort: effort ?? null }
 }

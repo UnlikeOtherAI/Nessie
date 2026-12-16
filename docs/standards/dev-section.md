@@ -386,12 +386,29 @@ originating conversation. Dev logs and ticket wakeups require a matching authori
 [Ticket writer policy](ticket-writers.md) describes workspace isolation, quota, recovery, PR publication and evidence.
 The ticket and Dev Work use the same session lineage. A missing run effort stays unknown.
 
+### Standalone T3 Code on a Computer
+
+From the CTO conversation, check **Dev › Machines** and choose a Computer that grants
+local apps to that conversation. The pairing owner is the only person who can drive
+the Computer's local T3 Code bridge. Ask for the live model choices and check the
+project checkout before asking the CTO to start a separate T3 thread. The direct
+route is `executor_mcp_call` on that Computer with server `t3-code` and tool
+`t3_thread_start`. Pass a base ref and a new branch for an isolated worktree.
+A linked T3 delegate is a different operation.
+
+A cold capacity check requests a fresh signed sample. CPU, free memory, active
+T3 runs and tool availability stay unknown when the Computer cannot report them.
+The checkout match in Dev confirms the Git repository reported by T3. T3 still
+checks the worktree base when a start is requested. A missing tool or insufficient
+capacity blocks the dispatch. The owner can decide about setup on the existing
+approval card. The card does not install anything.
+
 ### Read-only T3 planning
 
 Only the connection owner can read the planning report. Register T3 Code in **Dev › Machines**, grant
-the shared agent access in **Agents with access**, then ask it about an active Nessie project in your
-DM with the agent or a project room you joined. You need full project access and must send the request
-yourself. Reports retain the owner, Dev, project and host conversation scopes. Supervised runs, assistants,
+the shared agent access in **Agents with access**, then ask it in your DM with the agent or a project room you joined. Send the request yourself.
+A DM without a project ID reads your registered environments in the selected team. A project room uses
+its own project. Project-specific history needs full project access. Reports retain the owner, Dev, project and host conversation scopes. Supervised runs, assistants,
 system agents and inline workers cannot use this machine-only tool.
 Each call rechecks the requesting member's Dev access and supervision before looking up their granted
 T3 instances or reading credentials. Only those instances count toward the eight-environment preview.
