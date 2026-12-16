@@ -1,6 +1,6 @@
 import { htmlToText } from '@nessie/agent-mail'
 import { AgentCoreConflictError } from '@nessie/knowledge'
-import { AgentEditAuthorityError, createUoaHumanAdmission } from '@nessie/runtime'
+import { AgentEditAuthorityError, createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, buildPage, decodeKeysetCursor, isFinanceProposalApprovalAction, ReconcileAgentCoreDocumentBodySchema } from '@nessie/schemas'
 import { mapApprovalRequest } from '@nessie/team-admin'
 import type { AgentAccessScope, ApprovalRequest, Prisma } from '@prisma/client'
@@ -12,12 +12,11 @@ import { type PairedCoreDecision, AgentCoreReconcileError } from '../../services
 import { pairedApprovalWhere } from '../../services/approval-visibility.js'
 import { resolveApprovalRequest } from '../../services/approvals.js'
 import { readOutreachApprovalReview } from '../../services/comms/outreach/approval-review.js'
-import { pairedApprovalPerson, PairedApprovalAuthorityError } from '../../services/mcp-agent/approval-authority.js'
+import { pairedApprovalActorWithRoles, pairedApprovalPerson, PairedApprovalAuthorityError } from '../../services/mcp-agent/approval-authority.js'
 import { recheckAgentTeamAccess } from '../../services/mcp-agent/agent-write-access.js'
 import { approvalPolicyAllows, publicationReviewSchema } from '../../services/paired-approval-decision.js'
 import { requireScopes } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { admitMcpAgentActor } from './agents.js'
 import { coreDraftApprovals } from './approval-core-drafts.js'
 import { admitMcpDocument } from './document-access.js'
 
@@ -44,9 +43,12 @@ const withPerson = async <T>(
   const humanAuthority = context.humanAuthority ?? createUoaHumanAdmission(context.prisma)
   const current = await recheckAgentTeamAccess(context.prisma, context.actorContext, ...scopes)
   if (!current) return denied
-  const admission = await admitMcpAgentActor({ ...context, actorContext: current, humanAuthority })
-  if ('code' in admission) return { ...admission, status: admission.code === 'AUTHORIZATION_UNAVAILABLE' ? 503 : 403 }
-  return work({ ...context, actorContext: admission.actor, humanAuthority })
+  const { actorContext, decision } = await prepareActorHumanAuthority(humanAuthority, current, { fresh: true })
+  if (decision.status === 'unavailable') {
+    return { status: 503, code: 'AUTHORIZATION_UNAVAILABLE', error: 'Your team access could not be verified.' }
+  }
+  const actor = actorContext && decision.status === 'allowed' && pairedApprovalActorWithRoles(actorContext, decision)
+  return actor ? work({ ...context, actorContext: actor, humanAuthority }) : denied
 }
 
 const eligible = async (context: McpToolContext, row: ApprovalRequest) => {

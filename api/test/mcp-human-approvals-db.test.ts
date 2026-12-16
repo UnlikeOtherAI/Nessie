@@ -4,7 +4,7 @@ import test, { type TestContext } from 'node:test'
 import Fastify from 'fastify'
 import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, parseProjectId } from '@nessie/schemas'
 import { createUoaHumanAdmission, isAgentAccessibleToActor } from '@nessie/runtime'
-import type { AgentAccessScope, PrismaClient } from '@prisma/client'
+import { PrismaClient, type AgentAccessScope } from '@prisma/client'
 import { readCanonicalAgentCore } from '@nessie/knowledge'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { approvalTools } from '../src/mcp/tools/approvals.js'
@@ -15,6 +15,7 @@ import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import { reconcileAgentCoreForPerson } from '../src/services/agent-core-reconcile.js'
 import { readMcpAccessPolicy } from '../src/services/mcp-agent/access-inheritance.js'
 import { requestedScopesOf } from '../src/services/mcp-agent/authorization-code.js'
+import { createCanonicalUoaAuthorityFixture } from './fixtures/canonical-uoa-authority.js'
 import { draftFixture, waitForBlockedWriter } from './agent-core-fixture.js'
 import { publicationDeliveryFixture } from './mcp-publish-approval-fixture.js'
 
@@ -34,13 +35,14 @@ const paired = async (prisma: PrismaClient, human: McpToolContext['actorContext'
   const { organizationId, projectId, teamId } = human.tenant
   const userId = human.actor.actorId
   assert.ok(projectId && teamId)
-  await prisma.projectMember.upsert({ where: { projectId_userId: { projectId, userId } },
+  if (!human.actionContext.uoaIdentity) await prisma.projectMember.upsert({ where: { projectId_userId: { projectId, userId } },
     create: { projectId, userId }, update: {} })
   const { tokenVersion } = await prisma.user.findUniqueOrThrow({
     where: { id: userId }, select: { tokenVersion: true },
   })
   const credential = await prisma.agentAccessCredential.create({ data: {
     organizationId, teamId, projectId, userId, scopes: granted, tokenVersion,
+    uoaIdentity: human.actionContext.uoaIdentity,
     expiresAt: new Date(Date.now() + 60_000), label: 'Approval tests', tokenHash: randomUUID(), tokenPrefix: 'nag1_test',
   } })
   return {
@@ -256,3 +258,42 @@ for (const action of ['use_draft', 'keep_published', 'decide_approve', 'decide_d
       (await f.prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: f.draft.id } })).sourceContentHash)
   })
 }
+
+
+dbTest('private approval visibility uses the current UOA role and the claim consumes its receipt', async t => {
+  const authorityDb = new PrismaClient()
+  t.after(() => authorityDb.$disconnect())
+  const person = { id: randomUUID(), name: 'Approval reviewer', role: 'owner' as 'owner' | 'member' }
+  const externalOrgId = randomUUID()
+  const externalTeamId = randomUUID()
+  const authority = await createCanonicalUoaAuthorityFixture(authorityDb,
+    { externalOrgId, teams: [{ externalTeamId, name: 'Review' }] }, [person])
+  t.after(authority.close)
+  const f = await publicationDeliveryFixture(t, authority.identityFor(person.id, externalTeamId))
+  const { prisma, s, resolver } = f
+  const context = { ...f.requester, ...await paired(prisma, resolver), humanAuthority: authority.humanAuthority }
+  const channel = await prisma.channel.create({ data: { organizationId: s.organizationId,
+    projectId: s.projectId, teamId: resolver.tenant.teamId!, visibility: 'private', label: 'Private', slug: randomUUID() } })
+  const approval = await prisma.approvalRequest.create({ data: {
+    organizationId: s.organizationId, projectId: s.projectId, teamId: resolver.tenant.teamId!, channelId: channel.id,
+    action: APPROVAL_ACTIONS.agentTodoTemplatePublish, requesterId: s.credentialId, reason: 'Private checklist',
+    expiresAt: new Date(Date.now() + 60_000), continuationToken: randomUUID(),
+  } })
+  assert.ok((await list(context)).approvals.some(row => row.id === approval.id))
+  person.role = 'member'
+  assert.ok(!(await list(context)).approvals.some(row => row.id === approval.id))
+  assert.equal((await get(context, approval.id) as { status: number }).status, 404)
+  assert.equal((await decide(context, approval.id) as { status: number }).status, 404)
+  assert.equal((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })).status, 'pending')
+
+  person.role = 'owner'
+  let consumedUnderLock = 0
+  const consume = authority.humanAuthority.consume
+  authority.humanAuthority.consume = async (db, scope, receipt) => {
+    if (!('$transaction' in db)) consumedUnderLock++
+    return consume(db, scope, receipt)
+  }
+  const result = await decide(context, approval.id, 'decline') as { approval?: { status: string } }
+  assert.equal(result.approval?.status, 'rejected', JSON.stringify(result))
+  assert.ok(consumedUnderLock > 0, 'the decision consumes the current UOA receipt inside its transaction')
+})

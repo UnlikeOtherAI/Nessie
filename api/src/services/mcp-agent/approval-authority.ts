@@ -1,4 +1,5 @@
 import type { AgentAccessScope, Prisma } from '@prisma/client'
+import { consumeActorHumanAuthority, liveEntitlementsMatchReader, type HumanAuthorityDecision } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { recheckAgentTeamAccess } from './agent-write-access.js'
 
@@ -14,14 +15,30 @@ export class PairedApprovalAuthorityError extends Error {
   }
 }
 
+export const pairedApprovalActorWithRoles = (
+  actor: AuthorizedActionContext, decision: Extract<HumanAuthorityDecision, { status: 'allowed' }>,
+): AuthorizedActionContext | null => {
+  const live = decision.entitlements
+  if (!liveEntitlementsMatchReader(live, actor.tenant.organizationId, actor.actor.actorId, actor.tenant.teamId)) return null
+  if (live.kind === 'local') return actor.actionContext.uoaIdentity ? null : actor
+  if (!actor.actionContext.uoaIdentity) return null
+  return { ...actor, actor: { ...actor.actor, roles: [live.organizationRole] },
+    actionContext: { ...actor.actionContext, uoaTeamRoles: { ...live.teamRoles } } }
+}
+
 /** Serialize the decision with revocation, including a revocation already waiting on this row. */
 export const lockPairedApprovalActor = async (
   tx: Prisma.TransactionClient, actor: AuthorizedActionContext, ...scopes: AgentAccessScope[]
 ): Promise<AuthorizedActionContext> => {
   const id = actor.actionContext.agentCredentialId
   if (!id || !pairedApprovalPerson(actor)) throw new PairedApprovalAuthorityError()
+  // Revoking a UOA grant locks custody before the paired credential.
+  const admission = actor.actionContext.uoaIdentity ? await consumeActorHumanAuthority(tx, actor) : undefined
+  const admitted = admission?.status === 'allowed' ? pairedApprovalActorWithRoles(actor, admission)
+    : admission ? null : actor
+  if (!admitted) throw new PairedApprovalAuthorityError()
   await tx.$queryRaw`SELECT id FROM agent_access_credentials WHERE id = ${id}::uuid FOR SHARE`
-  const current = await recheckAgentTeamAccess(tx, actor, 'approvals_write', ...scopes)
+  const current = await recheckAgentTeamAccess(tx, admitted, 'approvals_write', ...scopes)
   if (!current) throw new PairedApprovalAuthorityError()
   return current
 }
