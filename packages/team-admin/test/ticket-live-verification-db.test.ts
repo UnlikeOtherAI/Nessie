@@ -92,7 +92,7 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
 
     const observedFlow = { evalId: manualEval.id, detail: 'USB security key required at the WebAuthn prompt.' }
     const check = (outcome: 'blocked' | 'passed', reason?: 'hardware' | 'external_credential') =>
-      checkTicketLiveVerification(db, { ...credentials, expectedDeployedSha: sha, assertAuthorized: async () => true, observations: [
+      checkTicketLiveVerification(db, { ...credentials, expectedDeployedSha: sha, tester: { kind: 'user', userId: user.id }, observations: [
         { ...observedFlow, outcome, reason },
       ] })
     assert.equal(await check('blocked', 'external_credential'), 'invalid_evidence')

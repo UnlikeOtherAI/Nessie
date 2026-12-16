@@ -89,6 +89,7 @@ const E2E_FIXTURES: readonly FixtureSpec[] = [
   },
   { env: 'NESSIE_AGENT_PROPOSAL_CARD_E2E_FIXTURE', inputs: { agentProposalCard: 'e2e/agent-proposal-card/index.html' } },
   { env: 'NESSIE_AGENT_TRIGGERS_E2E_FIXTURE', inputs: { agentTriggers: 'e2e/agent-triggers/index.html' } },
+  { env: 'NESSIE_LIVE_VERIFICATION_E2E_FIXTURE', inputs: { liveVerification: 'e2e/live-verification/index.html' }, optimizeDeps: ['e2e/live-verification/index.html'], sourceAlias: true },
   { env: 'NESSIE_CHANNEL_AGENT_CONTROLS_E2E_FIXTURE', inputs: { channelAgentControls: 'e2e/channel-agent-controls/index.html' } },
   { env: 'NESSIE_CHANNEL_DECISIONS_E2E_FIXTURE', inputs: { channelDecisions: 'e2e/channel-decisions/index.html' } },
   { env: 'NESSIE_EXECUTOR_LOCAL_MCP_E2E_FIXTURE', inputs: { executorLocalMcp: 'e2e/executor-local-mcp/index.html' } },

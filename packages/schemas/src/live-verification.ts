@@ -12,6 +12,27 @@ export const LiveVerificationTargetSchema = z.object({
   sandbox: z.object({ projectId: z.string().uuid(), boardId: z.string().uuid() }).strict().optional(),
 }).strict()
 
+const ForgejoPullRequestUrl = LiveVerificationUrlSchema.refine(value => {
+  const url = new URL(value)
+  return /^\/[\w.-]+\/[\w.-]+\/pulls\/[1-9]\d*$/u.test(url.pathname)
+}, 'Enter the URL of the merged Forgejo pull request.')
+
+export const LiveVerificationAuthorityChangeSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('record_merge'), mergedSha: DeliveryShaSchema, pullRequestUrl: ForgejoPullRequestUrl }).strict(),
+  z.object({ action: z.literal('assign_tester'), agentId: z.string().uuid(), writerAgentId: z.string().uuid().nullable() }).strict(),
+  z.object({ action: z.literal('remove_tester') }).strict(),
+])
+
+export const LiveVerificationAuthoritySchema = z.object({
+  projectId: z.string().uuid(),
+  merge: z.object({ id: z.string().uuid(), mergedSha: DeliveryShaSchema, pullRequestUrl: ForgejoPullRequestUrl,
+    recordedByUserId: z.string().uuid(), recordedAt: z.string().datetime() }).optional(),
+  tester: z.object({ agentId: z.string().uuid(), writerAgentId: z.string().uuid().nullable(),
+    assignedByUserId: z.string().uuid(), assignedAt: z.string().datetime() }).optional(),
+})
+export type LiveVerificationAuthorityChange = z.infer<typeof LiveVerificationAuthorityChangeSchema>
+export type LiveVerificationAuthority = z.infer<typeof LiveVerificationAuthoritySchema>
+
 export const LiveBlockedReasonSchema = z.enum(['human_click', 'hardware', 'external_credential'])
 
 const probeOnlyPaths = new Set(['/health', '/health/ready', '/api/health', '/api/health/ready', '/api/version'])
@@ -50,19 +71,29 @@ export const LiveVerificationFlowSchema = z.object({
   reason: LiveBlockedReasonSchema.optional(),
 })
 
+export const LiveVerificationCheckSchema = z.object({
+  expectedDeployedSha: DeliveryShaSchema.optional(),
+  observations: LiveVerificationFlowSchema.omit({ title: true }).array().max(100).optional(),
+}).strict()
+
 export const LiveVerificationStateSchema = z.enum(['target_required', 'awaiting_deployment', 'awaiting_verification', 'failed', 'blocked', 'verified'])
 export type LiveVerificationState = z.infer<typeof LiveVerificationStateSchema>
 
 export const LiveVerificationProofSchema = z.object({
   state: z.enum(['awaiting_deployment', 'awaiting_verification', 'failed', 'blocked', 'verified']),
   projectId: z.string().uuid(),
-  workId: z.string().uuid(),
+  workId: z.string().uuid().optional(),
+  mergeAttestationId: z.string().uuid().optional(),
   targetRevision: z.number().int().nonnegative(),
   evalRevision: z.number().int().nonnegative(),
   mergedSha: DeliveryShaSchema,
   deployedSha: DeliveryShaSchema.optional(),
   environment: LiveVerificationUrlSchema.optional(),
   observedAt: z.string().datetime().optional(),
+  tester: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('user'), userId: z.string().uuid() }),
+    z.object({ kind: z.literal('agent'), agentId: z.string().uuid(), runId: z.string().uuid() }),
+  ]).optional(),
   flows: LiveVerificationFlowSchema.array().max(100).default([]),
 })
 

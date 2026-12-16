@@ -1225,6 +1225,17 @@
     "saveError": "Could not save the column emoji."
   },
   "verification": {
+    "authority": {
+      "title": "Merge record and tester",
+      "pullRequest": "Merged Forgejo pull request",
+      "recordMerge": "Record merge",
+      "writer": "Writer agent",
+      "externalWriter": "Person or external writer",
+      "tester": "Independent tester agent",
+      "assign": "Assign tester",
+      "remove": "Remove tester",
+      "saveError": "Could not save. Check the merge details or choose an independent agent from this project."
+    },
     "title": "Live verification",
     "states": {
       "target_required": "Set up verification",

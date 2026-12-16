@@ -1225,6 +1225,17 @@
     "saveError": "No se pudo guardar el emoji de la columna."
   },
   "verification": {
+    "authority": {
+      "title": "Registro de fusión y pruebas",
+      "pullRequest": "Solicitud de cambios fusionada en Forgejo",
+      "recordMerge": "Registrar fusión",
+      "writer": "Agente autor",
+      "externalWriter": "Persona o autor externo",
+      "tester": "Agente de pruebas independiente",
+      "assign": "Asignar agente de pruebas",
+      "remove": "Quitar agente de pruebas",
+      "saveError": "No se pudo guardar. Comprueba los datos de la fusión o elige un agente independiente de este proyecto."
+    },
     "title": "Verificación en vivo",
     "states": {
       "target_required": "Configurar la verificación",

@@ -1,4 +1,5 @@
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import type { LiveVerificationAuthorityChange } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
@@ -17,7 +18,12 @@ const triggerId = '76000000-0000-4000-8000-000000000003'
 const environment = 'https://staging.example.test'
 const sha = 'a'.repeat(40)
 const timestamp = '2026-12-16T12:00:00.000Z'
+const writerId = '76000000-0000-4000-8000-000000000004'
+const testerId = '76000000-0000-4000-8000-000000000005'
+const testingAgents = [{ id: writerId, name: 'Implementer' }, { id: testerId, name: 'Independent tester' }]
 let checked = false
+const edits: LiveVerificationAuthorityChange[] = []
+Object.assign(window, { liveVerificationEdits: edits })
 const client = {
   async get(path: string) {
     if (path.includes('/projects/') && path.endsWith('/live-verification')) return {
@@ -26,7 +32,7 @@ const client = {
     if (path === `/api/v1/tasks/${taskId}/live-verification`) {
       const state = checked ? 'failed' : 'blocked'
       return {
-        projectId, state, environment, observations: [],
+        projectId, state, environment, observations: [], authority: null, testingAgents,
         proof: {
           state, mergedSha: sha, deployedSha: sha, observedAt: timestamp,
           flows: [{ evalId: taskId, title: 'Open delivery options',
@@ -44,7 +50,13 @@ const client = {
     checked = true
     return { state: 'failed' }
   },
-  async put() { throw new Error('Invalid verification address') },
+  async put(path: string, change: LiveVerificationAuthorityChange) {
+    if (path.endsWith('/live-verification/authority')) {
+      edits.push(change)
+      return { saved: true }
+    }
+    throw new Error('Invalid verification address')
+  },
 } as unknown as ApiClient
 const registry = { agentsById: new Map(), channelsById: new Map(),
   workflowInstallationsById: new Map(), workflowTemplatesById: new Map() }
@@ -53,7 +65,7 @@ await initializeLocalization()
 activateTeamContent({ apiOrigin: location.origin, organizationId: projectId, teamId: projectId, userId: projectId })
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <AuthSessionContext.Provider value={{ me: null, token: null } as AuthSessionContextValue}>
+    <AuthSessionContext.Provider value={{ me: { user: { roleIds: ['owner'] } }, token: null } as AuthSessionContextValue}>
       <ApiClientProvider client={client}>
         <MemoryRouter>
           <main className="grid gap-5 p-4">

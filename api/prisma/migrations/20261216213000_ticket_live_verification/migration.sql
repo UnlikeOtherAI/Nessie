@@ -6,7 +6,21 @@ ALTER TABLE projects
 ALTER TABLE tasks
   ADD COLUMN live_verification_required boolean NOT NULL DEFAULT false,
   ADD COLUMN live_verification_revision integer NOT NULL DEFAULT 0,
-  ADD COLUMN live_verification jsonb;
+  ADD COLUMN live_verification jsonb,
+  ADD COLUMN live_verification_authority jsonb;
+
+CREATE FUNCTION public.invalidate_task_live_verification_authority() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.live_verification_revision := OLD.live_verification_revision + 1;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER invalidate_task_live_verification_authority
+BEFORE UPDATE OF live_verification_authority ON tasks FOR EACH ROW
+WHEN (OLD.live_verification_authority IS DISTINCT FROM NEW.live_verification_authority)
+EXECUTE FUNCTION public.invalidate_task_live_verification_authority();
 
 ALTER TABLE task_evals ADD COLUMN live_verification jsonb;
 

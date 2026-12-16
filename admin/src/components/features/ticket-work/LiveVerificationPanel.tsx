@@ -1,4 +1,4 @@
-import type { LiveVerificationFlow, LiveVerificationProof, LiveVerificationState } from '@nessie/schemas'
+import type { LiveVerificationAuthority as Authority, LiveVerificationFlow, LiveVerificationProof, LiveVerificationState } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAdmittedQuery, useApiMutation } from '../../../facades/shared/api-hooks'
@@ -8,12 +8,15 @@ import { Card } from '../../shared/Card'
 import { LiveVerificationPill } from './LiveVerificationPill'
 import { LiveObservedFlows, type ObservedFlow } from './LiveObservedFlows'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { LiveVerificationAuthority } from './LiveVerificationAuthority'
 
 type Verification = {
   projectId: string
   environment: string | null
   state: LiveVerificationState
   proof: LiveVerificationProof | null
+  authority: Authority | null
+  testingAgents?: { id: string; name: string }[]
   observations: ObservedFlow[]
 }
 
@@ -39,6 +42,8 @@ export function LiveVerificationPanel({ taskId, canCheck = false }: { taskId: st
       <LiveVerificationPill state={state} />
     </div>
     {state !== 'verified' ? <p className="text-sm text-[color:var(--tx2)]">{t(`verification.help.${state}`)}</p> : null}
+    {canCheck && isAdmin && result.testingAgents ? <LiveVerificationAuthority key={path} path={path} settings={result.authority}
+      agents={result.testingAgents} refresh={() => { void verification.refetch() }} /> : null}
     {result.environment || proof ? <dl className="grid gap-2 text-sm">
       {result.environment ? <div><dt className="text-[color:var(--tx2)]">{t('verification.environment')}</dt>
         <dd className="break-all"><a href={result.environment} target="_blank" rel="noreferrer">{result.environment}</a></dd></div> : null}

@@ -1,9 +1,10 @@
 import { Prisma } from '@prisma/client'
-import { selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { assertSafeUrl } from '@nessie/runtime'
-import { DeliveryShaSchema, LiveVerificationEvalSchema, LiveVerificationFlowSchema, LiveVerificationTargetSchema } from '@nessie/schemas'
+import { LiveVerificationAuthorityChangeSchema, LiveVerificationCheckSchema, LiveVerificationEvalSchema,
+  LiveVerificationTargetSchema } from '@nessie/schemas'
 import {
-  checkTicketLiveVerification, findAccessibleTask, liveVerificationSandboxWhere, projectInTeamWhere,
+  changeTicketLiveVerificationAuthority, checkTicketLiveVerification, findAccessibleTask, liveVerificationSandboxWhere, projectInTeamWhere,
   readTicketVerification, runSandboxTicketChallenge,
 } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
@@ -17,7 +18,6 @@ import type { RouteDeps } from './types.js'
 const ProjectParams = z.object({ projectId: z.string().uuid() })
 const TicketParams = z.object({ taskId: z.string().uuid() })
 const TargetChange = z.object({ target: LiveVerificationTargetSchema.nullable() }).strict()
-const Observations = z.object({ expectedDeployedSha: DeliveryShaSchema.optional(), observations: LiveVerificationFlowSchema.omit({ title: true }).array().max(100).optional() }).strict()
 
 export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps: RouteDeps,
   validateTarget = assertSafeUrl) {
@@ -91,15 +91,27 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
 
   app.get('/api/v1/tasks/:taskId/live-verification', async (request, reply) => {
     const params = parseInput(TicketParams, request.params, reply)
-    if (!params || !await gate(request, reply, params.taskId)) return reply
+    if (!params) return reply
+    const access = await gate(request, reply, params.taskId)
+    if (!access) return reply
     const ticket = await readTicketVerification(prisma, params.taskId)
     if (!ticket) return createApiResponse(null)
+    const teamId = access.actor.teamId
+    const testingAgents = teamId && access.actor.isOrganizationAdmin && access.actor.origin?.kind === 'session'
+      && ticket.status !== 'done' && !ticket.archivedAt ? await prisma.agent.findMany({
+        where: { organizationId: ticket.organizationId, visibility: 'team', agentKind: 'shared', deletedAt: null,
+          OR: [{ teamId }, { teamId: null }], bindings: { some: { channel: { projectId: ticket.projectId,
+            deletedAt: null, archivedAt: null, AND: [channelInTeamWhere(teamId)] } } } },
+        select: { id: true, name: true }, orderBy: [{ name: 'asc' }, { id: 'asc' }],
+      }) : undefined
     const evals = await prisma.taskEval.findMany({ where: { taskId: params.taskId, liveVerification: { not: Prisma.DbNull } },
       select: { id: true, title: true, liveVerification: true }, orderBy: { sequence: 'asc' } })
     return createApiResponse({
       projectId: ticket.projectId, environment: ticket.target?.url ?? null,
       state: ticket.target ? ticket.proof?.state ?? 'awaiting_deployment' : 'target_required',
       proof: ticket.proof ?? null,
+      authority: ticket.authority ?? null,
+      testingAgents,
       observations: evals.flatMap(entry => {
         const declaration = LiveVerificationEvalSchema.safeParse(entry.liveVerification).data
         return declaration?.method === 'observed_flow' && !declaration.mutates
@@ -108,9 +120,22 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     })
   })
 
+  app.put('/api/v1/tasks/:taskId/live-verification/authority', async (request, reply) => {
+    const params = parseInput(TicketParams, request.params, reply)
+    const change = parseInput(LiveVerificationAuthorityChangeSchema, request.body, reply)
+    if (!params || !change) return reply
+    const access = await gate(request, reply, params.taskId)
+    if (!access) return reply
+    const outcome = await changeTicketLiveVerificationAuthority(prisma, access.actor, params.taskId, change)
+    if (outcome === 'forbidden') return sendApiError(reply, 403, 'SESSION_REQUIRED', 'A signed-in project administrator must record this evidence.')
+    if (outcome === 'not_available') return sendApiError(reply, 404, 'NOT_FOUND', 'Open live verification ticket not found.')
+    if (outcome === 'tester_invalid') return sendApiError(reply, 400, 'LIVE_TESTER_INVALID', 'Choose an independent agent bound to this project.')
+    return createApiResponse({ saved: true })
+  })
+
   app.post('/api/v1/tasks/:taskId/live-verification/check', async (request, reply) => {
     const params = parseInput(TicketParams, request.params, reply)
-    const body = parseInput(Observations, request.body, reply)
+    const body = parseInput(LiveVerificationCheckSchema, request.body, reply)
     if (!params || !body) return reply
     const access = await gate(request, reply, params.taskId)
     if (!access) return reply
@@ -122,17 +147,14 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
       taskId: params.taskId, expectedProjectId: task.projectId,
       expectedTeamId: selectedTeamIdOf(access.actorContext.tenant),
       observations: body.observations, expectedDeployedSha: body.expectedDeployedSha,
-      observedBy: body.observations?.length ? access.actor.userId ?? undefined : undefined,
+      tester: body.observations?.length && access.actor.userId ? { kind: 'user', userId: access.actor.userId } : undefined,
       assertAuthorized: async tx => {
         const current = await findAccessibleTask(tx, access.actor, params.taskId)
         if (current?.projectId !== task.projectId) return false
-        if (!body.observations?.length) return true
-        const userId = access.actor.userId
-        return !!userId && access.actor.isOrganizationAdmin && !await tx.agentTicketWork.count({
-          where: { taskId: params.taskId, startedByUserId: userId, status: 'active' },
-        })
+        return !body.observations?.length || access.actor.isOrganizationAdmin
       },
     })
+    if (outcome === 'tester_forbidden') return sendApiError(reply, 403, 'LIVE_TESTER_INVALID', 'Only an independent tester can record observations.')
     if (outcome === 'invalid_evidence') return sendApiError(reply, 400, 'LIVE_EVIDENCE_INVALID', 'The observation does not match a declared live Eval.')
     if (outcome === 'changed') return sendApiError(reply, 409, 'LIVE_VERIFICATION_CHANGED', 'The ticket, access or target changed. Open the ticket and check again.')
     return createApiResponse({ state: outcome })

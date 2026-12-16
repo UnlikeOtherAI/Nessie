@@ -33,6 +33,9 @@ dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate
     }
     const mine = await home('Delivery')
     const other = await home('Other team')
+    app.addHook('onRequest', async request => {
+      if (request.headers['x-fixture-session'] === 'yes') request.authenticatedWith = 'session'
+    })
     const authority = createLocalHumanAuthorityFixture(db)
     const requireActorContext = authority.install(app, () => AuthorizedActionContextSchema.parse({
       actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
@@ -59,6 +62,20 @@ dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate
 
     const ticket = await db.task.create({ data: { organizationId: org.id, projectId: mine.project.id,
       title: 'Acceptance', status: 'review' } })
+    const foreignTicket = await db.task.create({ data: { organizationId: org.id, projectId: other.project.id,
+      title: 'Foreign', status: 'review' } })
+    const merge = { action: 'record_merge', pullRequestUrl: 'https://forgejo.example.test/team/project/pulls/34', mergedSha: revision }
+    const record = (id: string, headers?: Record<string, string>) => app.inject({ method: 'PUT',
+      url: `/api/v1/tasks/${id}/live-verification/authority`, headers, payload: merge,
+    })
+    assert.equal((await record(ticket.id)).statusCode, 403)
+    assert.equal((await record(foreignTicket.id, { 'x-fixture-session': 'yes' })).statusCode, 404)
+    assert.equal((await record(ticket.id, { 'x-fixture-session': 'yes' })).statusCode, 200)
+    const proofPath = `/api/v1/tasks/${ticket.id}/live-verification`
+    const receipt = (await app.inject({ method: 'GET', url: proofPath })).json().data.authority.merge
+    assert.equal(receipt.recordedByUserId, user.id)
+    assert.equal(receipt.mergedSha, revision)
+    await assert.rejects(db.task.update({ where: { id: ticket.id }, data: { status: 'done' } }), /LIVE_VERIFICATION_REQUIRED/)
     const evalRow = await db.taskEval.create({ data: { taskId: ticket.id, organizationId: org.id,
       title: 'Scratch ticket', sequence: 0, liveVerification: { method: 'sandbox_ticket' } } })
     const current = await db.task.findUniqueOrThrow({ where: { id: ticket.id } })

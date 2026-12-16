@@ -7990,6 +7990,7 @@ model Task {
   liveVerificationRequired Boolean @default(false) @map("live_verification_required")
   liveVerificationRevision Int @default(0) @map("live_verification_revision")
   liveVerification Json? @map("live_verification")
+  liveVerificationAuthority Json? @map("live_verification_authority")
   ticketWriters DevTicketWriter[]
   briefRevision Int @default(0) @map("brief_revision")
   startGeneration Int @default(0) @map("start_generation")

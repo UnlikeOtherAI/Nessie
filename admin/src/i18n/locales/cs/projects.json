@@ -1235,6 +1235,17 @@
     "saveError": "Emoji sloupce se nepodařilo uložit."
   },
   "verification": {
+    "authority": {
+      "title": "Záznam o sloučení a tester",
+      "pullRequest": "Sloučený požadavek na Forgejo",
+      "recordMerge": "Zaznamenat sloučení",
+      "writer": "Agent, který změnu vytvořil",
+      "externalWriter": "Člověk nebo externí autor",
+      "tester": "Nezávislý testovací agent",
+      "assign": "Přiřadit testera",
+      "remove": "Odebrat testera",
+      "saveError": "Uložení se nezdařilo. Zkontrolujte údaje o sloučení nebo vyberte nezávislého agenta z tohoto projektu."
+    },
     "title": "Ověření v nasazeném prostředí",
     "states": {
       "target_required": "Nastavit ověření",

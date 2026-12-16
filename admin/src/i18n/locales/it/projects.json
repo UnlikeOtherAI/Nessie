@@ -1225,6 +1225,17 @@
     "saveError": "Impossibile salvare l’emoji della colonna."
   },
   "verification": {
+    "authority": {
+      "title": "Registro di unione e tester",
+      "pullRequest": "Richiesta di modifica unita in Forgejo",
+      "recordMerge": "Registra unione",
+      "writer": "Agente autore",
+      "externalWriter": "Persona o autore esterno",
+      "tester": "Agente di test indipendente",
+      "assign": "Assegna tester",
+      "remove": "Rimuovi tester",
+      "saveError": "Salvataggio non riuscito. Verifica i dettagli dell’unione o scegli un agente indipendente di questo progetto."
+    },
     "title": "Verifica dal vivo",
     "states": {
       "target_required": "Configura la verifica",

@@ -1225,6 +1225,17 @@
     "saveError": "Impossible d’enregistrer l’emoji de la colonne."
   },
   "verification": {
+    "authority": {
+      "title": "Fusion et responsable des tests",
+      "pullRequest": "Demande de fusion intégrée dans Forgejo",
+      "recordMerge": "Enregistrer la fusion",
+      "writer": "Agent auteur",
+      "externalWriter": "Personne ou auteur externe",
+      "tester": "Agent de test indépendant",
+      "assign": "Attribuer les tests",
+      "remove": "Retirer l’agent de test",
+      "saveError": "Enregistrement impossible. Vérifiez les détails de la fusion ou choisissez un agent indépendant de ce projet."
+    },
     "title": "Vérification en conditions réelles",
     "states": {
       "target_required": "Configurer la vérification",

@@ -1225,6 +1225,17 @@
     "saveError": "Das Spalten-Emoji konnte nicht gespeichert werden."
   },
   "verification": {
+    "authority": {
+      "title": "Merge-Nachweis und Tester",
+      "pullRequest": "Zusammengeführter Forgejo-Pull-Request",
+      "recordMerge": "Merge erfassen",
+      "writer": "Umsetzender Agent",
+      "externalWriter": "Person oder externer Autor",
+      "tester": "Unabhängiger Testagent",
+      "assign": "Tester zuweisen",
+      "remove": "Tester entfernen",
+      "saveError": "Speichern fehlgeschlagen. Prüfen Sie die Merge-Daten oder wählen Sie einen unabhängigen Agenten aus diesem Projekt."
+    },
     "title": "Live-Prüfung",
     "states": {
       "target_required": "Prüfung einrichten",

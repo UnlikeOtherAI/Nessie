@@ -135,5 +135,6 @@ export const writeTaskEvals = async (
 }
 
 export { checkTicketLiveVerification } from './ticket-live-verification.js'
+export { changeTicketLiveVerificationAuthority } from './ticket-live-verification-authority.js'
 export { liveVerificationSandboxWhere, readTicketVerification } from './ticket-live-verification-state.js'
 export { runSandboxTicketChallenge } from './live-verification-sandbox.js'

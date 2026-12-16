@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { LiveVerificationProofSchema, LiveVerificationTargetSchema } from '@nessie/schemas'
+import { LiveVerificationAuthoritySchema, LiveVerificationProofSchema, LiveVerificationTargetSchema } from '@nessie/schemas'
 import { projectInTeamWhere, projectOwningTeamId } from './project-structure.js'
 
 export const liveVerificationSandboxWhere = (teamId: string, projectId: string, boardId: string) => ({
@@ -12,6 +12,7 @@ export const readTicketVerification = async (db: Prisma.TransactionClient, taskI
     where: { id: taskId }, select: {
       id: true, projectId: true, organizationId: true, status: true, archivedAt: true,
       liveVerificationRequired: true, liveVerificationRevision: true, liveVerification: true,
+      liveVerificationAuthority: true,
       project: { select: { liveVerificationRequired: true, liveVerificationTarget: true,
         liveVerificationTargetRevision: true, archivedAt: true, deletedAt: true } },
     },
@@ -29,10 +30,12 @@ export const readTicketVerification = async (db: Prisma.TransactionClient, taskI
     ) })) target = undefined
   }
   const proof = LiveVerificationProofSchema.safeParse(ticket.liveVerification).data
+  const authority = LiveVerificationAuthoritySchema.safeParse(ticket.liveVerificationAuthority).data
   const current = proof?.projectId === ticket.projectId && proof.evalRevision === ticket.liveVerificationRevision
     && proof.targetRevision === project.liveVerificationTargetRevision
   return {
     ...ticket, projectId: ticket.projectId, target, targetRevision: project.liveVerificationTargetRevision,
+    authority: authority?.projectId === ticket.projectId ? authority : undefined,
     proof: current ? proof : undefined,
   }
 }
