@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Resume research and keep the last words of a dropped call",
+  "changes": [
+    "Pause and continue research without receiving a notification for an unfinished answer. If you stop the run before it saves its answer, you won’t get a completion alert.",
+    "If the last part of a call arrives after a disconnect, Nessie updates the transcript in the original conversation. It can finish saving the call while you’re offline."
+  ]
+}
