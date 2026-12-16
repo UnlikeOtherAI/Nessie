@@ -85,7 +85,8 @@ matching thread or the local receipt was removed, the retry stays unconfirmed.
 A possibly launched reservation with no complete signed identity sample is
 retained. A definite pre-spawn refusal releases its slot. The existing command
 deadline also releases unanswered requests whose durable started receipt was
-never issued, even when the Computer sends no telemetry.
+never issued, even when the Computer sends no telemetry. A signed heartbeat
+applies that same deadline when the original waiting worker has stopped.
 
 The migration is marked deploy-incompatible because earlier replicas can
 revoke access for another team when the same connection is registered twice.

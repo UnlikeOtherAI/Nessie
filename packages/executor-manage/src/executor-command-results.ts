@@ -253,6 +253,7 @@ export const readExecutorCommandResult = async (
 export const markExecutorCommandUnknownOutcome = async (
   prisma: PrismaClient,
   commandId: string,
+  beforeStartOnly = false,
 ): Promise<void> => {
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
@@ -262,6 +263,7 @@ export const markExecutorCommandUnknownOutcome = async (
       where: {
         id: commandId,
         state: { in: ['leased', 'accepted', 'started'] },
+        ...(beforeStartOnly ? { startedAt: null } : {}),
       },
       data: { state: 'unknown_outcome' },
     })
@@ -274,6 +276,17 @@ export const markExecutorCommandUnknownOutcome = async (
       RETURNING slot.command_id
     ) DELETE FROM dev_t3_launch_routes route USING released WHERE route.command_id = released.command_id`
   })
+}
+
+/** A signed heartbeat can retire commands whose waiting worker stopped before their deadline. */
+export const expireUnstartedT3Commands = async (prisma: PrismaClient, executorId: string, now: Date) => {
+  const commands = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT c.id FROM dev_session_slots slot JOIN executor_commands c ON c.id = slot.command_id
+    WHERE slot.executor_id = ${executorId}::uuid AND slot.session_id = 't3-pending'
+      AND c.payload_expires_at <= ${now} AND c.started_at IS NULL
+      AND c.state IN ('leased', 'accepted', 'unknown_outcome')
+    ORDER BY c.payload_expires_at LIMIT 32`
+  for (const { id } of commands) await markExecutorCommandUnknownOutcome(prisma, id, true)
 }
 
 export const waitForExecutorCommandResult = async (

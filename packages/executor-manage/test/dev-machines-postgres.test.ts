@@ -400,9 +400,11 @@ dbTest('direct T3 starts reserve one host slot, reconcile by identity and refuse
     const payload = { executorId, connectionEpoch: '1', observedAt, monitor: { ...base, capturedAt: observedAt,
       cpu: 8, dev: { capturedAt: observedAt, toolchain: observed.toolchain,
         activeT3Sessions: observed.activeT3Sessions, activeT3ThreadIds: observed.activeT3ThreadIds } } }
-    const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', payload)),
-      keys.privateKey).toString('base64url')
-    await reportExecutorHeartbeat(db, { ...payload, signature }, now, secret)
+    const beat = (report: { executorId: string; connectionEpoch: string; observedAt: string }) =>
+      reportExecutorHeartbeat(db, { ...report, signature: sign(null, Buffer.from(
+        canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', report)), keys.privateKey).toString('base64url') },
+      new Date(report.observedAt), secret)
+    await beat(payload)
     assert.equal(await db.devSessionSlot.count({ where: { executorId } }), 0, 'signed identity retires the slot without a lease')
     const anotherHost = await db.executor.create({ data: { organizationId: world.organizationId,
       pairingOwnerUserId: world.holderId, pairingTeamId: teamId, scopeKind: 'private', status: 'online', label: 'Second' } })
@@ -421,12 +423,16 @@ dbTest('direct T3 starts reserve one host slot, reconcile by identity and refuse
       'a definite daemon refusal releases its slot')
     const undelivered = await nativeStart(world, launch, 'timeout-before-start')
     assert.equal(await reserve(undelivered), null)
-    await markExecutorCommandUnknownOutcome(db, undelivered)
+    await db.executorCommand.update({ where: { id: undelivered }, data: { payloadExpiresAt: now } })
+    await beat({ executorId, connectionEpoch: '1', observedAt: new Date(+now + 1).toISOString() })
+    assert.equal((await db.executorCommand.findUniqueOrThrow({ where: { id: undelivered } })).state, 'unknown_outcome')
     assert.equal(await devRunningCount(db, executorId), 0)
     assert.equal(await db.devT3LaunchRoute.count({ where: { commandId: undelivered } }), 0)
     const started = await nativeStart(world, launch, 'timeout-after-start')
     assert.equal(await reserve(started), null)
-    await db.executorCommand.update({ where: { id: started }, data: { state: 'started', startedAt: now } })
+    await db.executorCommand.update({ where: { id: started },
+      data: { state: 'started', startedAt: now, payloadExpiresAt: now } })
+    await beat({ executorId, connectionEpoch: '1', observedAt: new Date(+now + 2).toISOString() })
     await markExecutorCommandUnknownOutcome(db, started)
     assert.equal(await devRunningCount(db, executorId), 1, 'a possibly launched command still consumes a slot')
   } finally { await world.cleanup(); await db.$disconnect() }

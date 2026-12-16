@@ -5,6 +5,7 @@ export type { ExecutorDaemonControlType } from './executor-daemon-proof.js'
 import { receiveT3SessionList } from './t3-local-sessions.js'
 import { prepareExecutorMonitorHeartbeat } from './executor-monitor.js'
 import { retireT3DevSlots } from './dev-session-slots.js'
+import { expireUnstartedT3Commands } from './executor-command-results.js'
 import { applyExecutorCapabilityUpdate } from './executor-capability-update.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
 import { createHash } from 'node:crypto'
@@ -183,7 +184,7 @@ export const reportExecutorHeartbeat = async (
   ) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.HEARTBEAT_STALE, 'Executor heartbeat is stale.')
   }
-  return prisma.$transaction(async (tx) => {
+  const heartbeat = await prisma.$transaction(async (tx) => {
     await lockExecutorConnection(tx, input.executorId)
     const executor = await requireDaemonExecutor(tx, input.executorId, true)
     if (executor.activeConnectionEpoch.toString() !== input.connectionEpoch) {
@@ -308,6 +309,8 @@ export const reportExecutorHeartbeat = async (
       status: updated.status,
     }
   })
+  await expireUnstartedT3Commands(prisma, input.executorId, now)
+  return heartbeat
 }
 
 /**
