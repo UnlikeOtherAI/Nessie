@@ -11,12 +11,22 @@ import {
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
-const prepareActor = async (context: McpToolContext) => {
+const prepareActor = async (context: McpToolContext, fresh: boolean) => {
   if (context.actorContext.actor.actorType !== 'user' || !context.actorContext.tenant.teamId) {
-    throw new Error('Dev model preferences require an admitted person in a selected team.')
+    throw new DevModelPreferencesError(
+      'TEAM_REQUIRED',
+      400,
+      'Dev model preferences require an admitted person in a selected team.',
+    )
   }
   if (!context.humanAuthority) return context.actorContext
-  const prepared = await prepareActorHumanAuthority(context.prisma, context.humanAuthority, context.actorContext)
+  const prepared = await prepareActorHumanAuthority(context.humanAuthority, context.actorContext, { fresh })
+  if (prepared.decision.status === 'unavailable') {
+    throw new Error('Your team access could not be verified. Please retry.')
+  }
+  if (!prepared.actorContext) {
+    throw new DevModelPreferencesError('FORBIDDEN', 403, 'You do not have access to this team.')
+  }
   return prepared.actorContext
 }
 
@@ -59,8 +69,10 @@ export const devModelPreferencesTools = (): McpToolDefinition[] => [
     inputSchema: {},
     async run(context) {
       requireScope(context.scopes, 'coding_sessions_read')
-      const actor = await prepareActor(context)
-      return handlePreferencesCall(() => readDevModelPreferences(serviceDepsOf(context), actor))
+      return handlePreferencesCall(async () => {
+        const actor = await prepareActor(context, false)
+        return readDevModelPreferences(serviceDepsOf(context), actor)
+      })
     },
   },
   {
@@ -72,9 +84,11 @@ export const devModelPreferencesTools = (): McpToolDefinition[] => [
     inputSchema: DevModelPreferencesUpdateBodySchema.shape,
     async run(context, input) {
       requireScope(context.scopes, 'coding_sessions_execute')
-      const actor = await prepareActor(context)
       const body = DevModelPreferencesUpdateBodySchema.parse(input)
-      return handlePreferencesCall(() => writeDevModelPreferences(serviceDepsOf(context), actor, body))
+      return handlePreferencesCall(async () => {
+        const actor = await prepareActor(context, true)
+        return writeDevModelPreferences(serviceDepsOf(context), actor, body)
+      })
     },
   },
 ]
