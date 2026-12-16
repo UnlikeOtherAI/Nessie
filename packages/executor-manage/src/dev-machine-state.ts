@@ -80,11 +80,12 @@ export function standaloneT3Admission(machine: Executor, hardware: ReturnType<ty
   const result = devMachineAdmission(machine, hardware, 'sessions', running, ownsWork, now)
   if (!result.available) return { available: false, reason: result.reason }
   if (!ownsWork || machine.scopeKind !== 'private') return { available: false, reason: 'no_access' }
+  const bridge = standaloneT3Bridge(machine, now)
+  if (bridge === 't3_bridge_upgrade_required') return { available: false, reason: bridge }
   const load = devMachineLoad(machine, hardware, now)
   const telemetry = devHostTelemetry(machine, hardware, now)
   if (load?.cpu == null || load.memoryTotalBytes == null || telemetry.memoryFreeBytes === null
     || telemetry.activeT3ThreadIds === null) return { available: false, reason: 't3_capacity_unknown' }
-  const bridge = standaloneT3Bridge(machine, now)
   if (bridge) return { available: false, reason: bridge }
   if (load.cpu >= 90 || telemetry.memoryFreeBytes <= load.memoryTotalBytes * 0.1) {
     return { available: false, reason: 't3_machine_busy' }

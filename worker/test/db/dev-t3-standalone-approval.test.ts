@@ -64,7 +64,8 @@ test('standalone setup parks, accepts the pairing owner approval, and resumes wi
       assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'waiting_approval')
       const approved = await resolveApprovalRequest(prisma, approvalId, actorContext, 'approved', undefined, admission)
       assert.ok(approved && !('error' in approved), JSON.stringify(approved))
-      const continuation = await prisma.run.findFirstOrThrow({ where: { continuationOfRunId: run.id } })
+      const continuation = await prisma.run.findFirst({ where: { continuationOfRunId: run.id } })
+      assert.ok(continuation, approved.approval.resolutionNote ?? 'The approval did not resume the run.')
       const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
         payload: { path: ['runId'], equals: continuation.id } } })
       const next = RunExecuteJobPayloadSchema.parse(job.payload)

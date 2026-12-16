@@ -459,7 +459,7 @@ dbTest('server poll authorizes a selected-team T3 launch and uses reconcile-only
       localMcp: [{ server: 't3-code', available: true, observedAt: capturedAt, serverVersion: '1.0.0' }],
       monitorObservedAt: now, monitorCiphertext: encryptExecutorCommandJson(secret, {
         capturedAt, os: 'windows', processor: 'fixture', cpu: 4, gpu: null, history: [], memoryUsedBytes: 8,
-        memoryTotalBytes: 100, diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: null,
+        memoryTotalBytes: 100, diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 45,
         processes: [], subscriptions: [],
       }), devMonitorCiphertext: encryptExecutorCommandJson(secret, { capturedAt, activeT3Sessions: 0,
         activeT3ThreadIds: [], toolchain: { git: 'available' } }) } })

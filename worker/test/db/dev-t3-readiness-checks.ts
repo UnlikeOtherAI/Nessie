@@ -85,8 +85,8 @@ export function readinessChecks(fixture: () => Fixture) {
     const guarded = prisma.$extends({ query: { devEnvironment: { $allOperations() {
       throw new Error('Unexpected environment read')
     } } } }) as unknown as PrismaClient
-    const isolated = await prisma.run.create({ data: { agentId: ctx.agentId, status: 'completed',
-      threadId: ctx.run.threadId } })
+    const isolated = await prisma.run.create({ data: { agentId: ctx.agentId, status: 'running',
+      threadId: ctx.run.threadId, ticketWorkId: ctx.actorContext.actionContext.ticketWorkId } })
     const turn = { ...ctx, run: { ...ctx.run, id: isolated.id }, prisma: guarded, consumedSources }
     const wrapped = await executeBuiltinTool('dev_t3_readiness', {}, turn)
     assert.equal(wrapped.success, true, wrapped.output)
@@ -100,6 +100,7 @@ export function readinessChecks(fixture: () => Fixture) {
     await prisma.toolCall.create({ data: { runId: isolated.id, agentId: seed.agentId,
       toolName: 'dev_t3_readiness', inputSummary: '', startedAt: new Date() } })
     assert.deepEqual(await loadCheckpointHostOutputScopes(prisma, isolated.id), [])
+    await prisma.run.update({ where: { id: isolated.id }, data: { status: 'completed' } })
   })
 
   it('keeps T3 reports private in a public room and a DM even after supervision starts', async () => {
