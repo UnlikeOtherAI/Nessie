@@ -1,5 +1,5 @@
 import { selectedTeamIdOf, teamOrOrganizationScope } from '@nessie/db'
-import { parseAgentId, parseTaskId, type AuthorizedActionContext } from '@nessie/schemas'
+import { parseAgentId, parseChannelId, parseTaskId, type AuthorizedActionContext } from '@nessie/schemas'
 import type { mapApprovalRequest } from '@nessie/team-admin'
 import type { FastifyBaseLogger } from 'fastify'
 import type { RouteDeps } from '../routes/types.js'
@@ -18,7 +18,7 @@ export const announceApprovalResolution = (
   teamOrOrganizationScope({
     organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
   }),
-  ...(approval.channelId ? [{ kind: 'channel' as const, channelId: approval.channelId }] : []),
+  ...(approval.channelId ? [{ kind: 'channel' as const, channelId: parseChannelId(approval.channelId) }] : []),
 ], {
   data: {
     approvalId: approval.id,

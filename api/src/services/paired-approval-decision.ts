@@ -16,10 +16,10 @@ export const publicationReviewSchema = z.object({
 
 export type PairedApprovalDecision = { expectedVersionId?: string }
 
-type PairedApprovalClaim = { count: number } | {
-  error: NonNullable<Awaited<ReturnType<typeof approvalDecisionRefusal>>>
-    | 'APPROVAL_AUTHORITY_DENIED' | 'APPROVAL_VERSION_CONFLICT' | 'DOCUMENT_REVIEW_REQUIRED' | 'EXPIRED'
-}
+type PairedApprovalError = NonNullable<Awaited<ReturnType<typeof approvalDecisionRefusal>>>
+  | 'APPROVAL_AUTHORITY_DENIED' | 'APPROVAL_VERSION_CONFLICT' | 'DOCUMENT_REVIEW_REQUIRED' | 'EXPIRED'
+type PairedApprovalClaim = { count: number } | { error: PairedApprovalError }
+type PublicationReview = { versionId: string; versionHash: string } | { error: PairedApprovalError }
 
 export const approvalPolicyAllows = async (
   tx: Prisma.TransactionClient, actor: AuthorizedActionContext, approval: ApprovalRequest,
@@ -42,7 +42,7 @@ export const publicationVersionHash = (version: {
 const inspectPublication = async (
   tx: Prisma.TransactionClient, actor: AuthorizedActionContext, approval: ApprovalRequest,
   resolution: 'approved' | 'rejected', expectedVersionId: string | undefined,
-) => {
+): Promise<PublicationReview> => {
   const parsed = publicationReviewSchema.safeParse(approval.context)
   if (!parsed.success) return { error: 'DOCUMENT_REVIEW_REQUIRED' as const }
   const review = parsed.data
@@ -96,9 +96,9 @@ export const claimPairedApproval = (
   if (refusal) return { error: refusal }
   if (hash(approval.context) !== hash(initial.context)) return { error: 'APPROVAL_VERSION_CONFLICT' as const }
   const target = approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2
-    ? await inspectPublication(tx, current, approval, resolution, expectedVersionId)
-    : expectedVersionId ? { error: 'APPROVAL_VERSION_CONFLICT' as const } : {}
-  if (target.error) return { error: target.error }
+    ? await inspectPublication(tx, current, approval, resolution, expectedVersionId) : null
+  if (target && 'error' in target) return target
+  if (!target && expectedVersionId) return { error: 'APPROVAL_VERSION_CONFLICT' }
   const result = await tx.approvalRequest.updateMany({ where, data: { ...data,
     ...('effectActorContext' in data ? { effectActorContext: current as Prisma.InputJsonValue } : {}),
   } })
