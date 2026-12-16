@@ -393,7 +393,8 @@
       "Tiket prikazuje <strong>Stvoreno iz Clients razgovora</strong>, uz <strong>Otvori razgovor</strong> za osobe koje ga mogu čitati. Razgovor ispod zaglavlja navodi svoje tikete.",
       "Označene datoteke kopiraju se u tiket. Svi koji mogu otvoriti projekt mogu čitati tiket i te datoteke, čak i bez pristupa razgovoru.",
       "Ako AI nacrt nije dostupan ili vaš tim nema više kredita, napišite tiket sami u istom dijalogu. Stvaranje ne košta ništa.",
-      "U okidačima agenta tehničkog direktora odaberite tehničku procjenu za podršku, kanal u Klijentima, projekt i ploču. Podrška može povezati ponovljene prijave s jednom karticom. Prije odgovora provjerite ishod u ulaznoj pošti. Za početak razvoja potrebno je zasebno odobrenje."
+      "U okidačima agenta tehničkog direktora odaberite tehničku procjenu za podršku, kanal u Klijentima, projekt i ploču. Podrška može povezati ponovljene prijave s jednom karticom. Prije odgovora provjerite ishod u ulaznoj pošti. Za početak razvoja potrebno je zasebno odobrenje.",
+      "Kopirajte poveznicu na razgovor iz ulazne pošte u interni razgovor s agentom za podršku na projektu. Navedite poruku i zatražite usporedbu prijave s postojećim zahtjevima. Agent može otvoriti zahtjev, povezati prijavu s odgovarajućim zahtjevom ili je odbaciti uz obrazloženje u internoj bilješci."
     ]
   },
   "words": {

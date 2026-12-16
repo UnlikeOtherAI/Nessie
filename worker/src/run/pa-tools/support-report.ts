@@ -13,8 +13,10 @@ export const runSupportReport = async (context: BuiltinToolRuntimeContext, input
   const { actorContext: actor, agentId, prisma } = context
   const purpose = actor.actionContext.purpose
   const teamId = resolveRunTeamId(context)
-  if (!context.consumedSources || purpose === CLIENTS_REPLY_PURPOSE || internalEventByPurpose(purpose)
-    || !context.run.interactive || !context.channel.projectId) throw new SupportUnavailable()
+  if (actor.actor.actorType !== 'user' || !context.consumedSources || purpose === CLIENTS_REPLY_PURPOSE
+    || internalEventByPurpose(purpose) || !context.run.interactive || !context.channel.projectId) {
+    throw new SupportUnavailable()
+  }
   const report = SupportReportSchema.parse(input)
   const checks: ChannelChecks = new Map()
   const channels = await agentClientChannels(context, 'write', false, checks)
@@ -35,18 +37,16 @@ export const runSupportReport = async (context: BuiltinToolRuntimeContext, input
       const agent = await tx.agent.findFirst({ where: { id: agentId, organizationId, teamId, deletedAt: null,
         agentKind: 'shared' }, select: { toolPolicy: true } })
       if ((agent?.toolPolicy as Record<string, unknown> | null)?.[SUPPORT_INTAKE] !== true) return false
-      if (actor.actor.actorType === 'user') {
-        const userId = actor.actor.actorId
-        if (!await isLiveCommsTeamMember(tx, { organizationId, teamId, userId,
-          uoaTeamRoles: actor.actionContext.uoaTeamRoles })
-          || !await canActorEditProjectBoards(tx, actor, projectId)) return false
-        const ids = [...new Set(endpoints)]
-        if (await tx.commsEndpoint.count({ where: { organizationId, teamId, id: { in: ids },
-          AND: [commsEndpointAudienceWhere(userId), { OR: [{ audience: 'team' },
-            { grants: { some: { userId, role: { in: ['manager', 'responder'] } } } }] }] } }) !== ids.length) {
-          return false
-        }
-      } else if (actor.actor.actorType !== 'agent') return false
+      const userId = actor.actor.actorId
+      if (!await isLiveCommsTeamMember(tx, { organizationId, teamId, userId,
+        uoaTeamRoles: actor.actionContext.uoaTeamRoles })
+        || !await canActorEditProjectBoards(tx, actor, projectId)) return false
+      const ids = [...new Set(endpoints)]
+      if (await tx.commsEndpoint.count({ where: { organizationId, teamId, id: { in: ids },
+        AND: [commsEndpointAudienceWhere(userId), { OR: [{ audience: 'team' },
+          { grants: { some: { userId, role: { in: ['manager', 'responder'] } } } }] }] } }) !== ids.length) {
+        return false
+      }
       for (const endpointId of endpoints) if (!await checks.get(endpointId)?.(tx)) return false
       return true
     },

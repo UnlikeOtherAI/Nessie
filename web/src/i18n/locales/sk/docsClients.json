@@ -393,7 +393,8 @@
       "Úloha zobrazuje <strong>Vytvorené z konverzácie v Clients</strong>; ľudia, ktorí ju môžu čítať, uvidia aj <strong>Otvoriť konverzáciu</strong>. Konverzácia vypisuje svoje úlohy pod hlavičkou.",
       "Označené súbory sa skopírujú do úlohy. Každý, kto môže otvoriť projekt, môže čítať úlohu a tieto súbory, aj bez prístupu ku konverzácii.",
       "Ak je návrh AI nedostupný alebo váš tím minul kredity, napíšte úlohu sami v tom istom dialógu. Vytvorenie nestojí nič.",
-      "V spúšťačoch agenta technického riaditeľa vyberte technické posúdenie pre podporu, kanál klientov, projekt a nástenku. Podpora môže pripojiť opakované hlásenia k jednej úlohe. Pred odpoveďou skontrolujte výsledok v doručenej pošte. Začatie vývoja vyžaduje samostatné schválenie."
+      "V spúšťačoch agenta technického riaditeľa vyberte technické posúdenie pre podporu, kanál klientov, projekt a nástenku. Podpora môže pripojiť opakované hlásenia k jednej úlohe. Pred odpoveďou skontrolujte výsledok v doručenej pošte. Začatie vývoja vyžaduje samostatné schválenie.",
+      "Skopírujte odkaz na konverzáciu z doručenej pošty do interného chatu s agentom podpory projektu. Uveďte správu a požiadajte agenta, aby hlásenie porovnal s existujúcimi tiketmi. Môže vytvoriť tiket, pripojiť hlásenie k zodpovedajúcemu tiketu alebo ho zamietnuť s odôvodnením v internej poznámke."
     ]
   },
   "words": {

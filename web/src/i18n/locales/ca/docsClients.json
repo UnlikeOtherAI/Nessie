@@ -393,7 +393,8 @@
       "El tiquet mostra <strong>Creat a partir d’una conversa de Clients</strong>, amb <strong>Obre la conversa</strong> per a qui la pugui llegir. La conversa enumera els seus tiquets sota la capçalera.",
       "Els fitxers marcats es copien al tiquet. Tothom que pugui obrir el projecte pot llegir el tiquet i aquests fitxers, fins i tot sense accés a la conversa.",
       "Si el borrador d’IA no està disponible o el teu equip no té crèdits, escriu el tiquet tu mateix al mateix diàleg. Crear-lo no costa res.",
-      "Als activadors de l’agent del director tècnic, tria l’avaluació tècnica per a suport, un canal de Clients, un projecte i un tauler. Suport pot vincular els informes repetits a un sol tiquet. Consulta el resultat a la safata d’entrada abans de respondre. Iniciar el desenvolupament requereix una aprovació independent."
+      "Als activadors de l’agent del director tècnic, tria l’avaluació tècnica per a suport, un canal de Clients, un projecte i un tauler. Suport pot vincular els informes repetits a un sol tiquet. Consulta el resultat a la safata d’entrada abans de respondre. Iniciar el desenvolupament requereix una aprovació independent.",
+      "Copia l’enllaç de la conversa des de la safata d’entrada i comparteix-lo en un xat intern amb l’agent de suport del projecte. Indica el missatge i demana-li que compari l’informe amb els tiquets i que en creï un, el vinculi amb un d’existent o el descarti indicant el motiu en una nota interna."
     ]
   },
   "words": {

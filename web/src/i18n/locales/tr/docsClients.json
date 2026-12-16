@@ -393,7 +393,8 @@
       "Görevde <strong>Clients konuşmasından oluşturuldu</strong> yazısı görünür; konuşmayı okuyabilen kişiler için <strong>Konuşmayı aç</strong> seçeneği de vardır. Konuşma, başlığının altında kendi görevlerini listeler.",
       "İşaretlenen dosyalar göreve kopyalanır. Projeyi açabilen herkes, konuşmaya erişimi olmasa bile görevi ve bu dosyaları okuyabilir.",
       "Yapay zekâ taslağı kullanılamıyorsa ya da ekibinizin kredisi kalmadıysa, görevi aynı iletişim kutusunda kendiniz yazın. Oluşturmak ücret gerektirmez.",
-      "CTO aracısının tetikleyicilerinde destek için teknik değerlendirmeyi, bir müşteri kanalını, projeyi ve panoyu seçin. Destek ekibi yinelenen bildirimleri tek bir kayda bağlayabilir. Yanıt vermeden önce sonucu gelen kutusunda kontrol edin. Geliştirmeye başlamak için ayrı onay gerekir."
+      "CTO aracısının tetikleyicilerinde destek için teknik değerlendirmeyi, bir müşteri kanalını, projeyi ve panoyu seçin. Destek ekibi yinelenen bildirimleri tek bir kayda bağlayabilir. Yanıt vermeden önce sonucu gelen kutusunda kontrol edin. Geliştirmeye başlamak için ayrı onay gerekir.",
+      "Gelen kutusundan konuşma bağlantısını kopyalayıp projenin destek aracısıyla yaptığınız dahili sohbete yapıştırın. Mesajı belirtin ve bildirimi mevcut kayıtlarla karşılaştırmasını isteyin. Aracı yeni bir kayıt açabilir, bildirimi eşleşen bir kayda bağlayabilir veya gerekçesini dahili nota yazarak bildirimi reddedebilir."
     ]
   },
   "words": {

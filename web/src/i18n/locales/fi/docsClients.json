@@ -393,7 +393,8 @@
       "Tiketissä näkyy <strong>Luotu Clients-keskustelusta</strong>, ja niille, jotka voivat lukea keskustelun, myös <strong>Avaa keskustelu</strong>. Keskustelu listaa tikettinsä otsikkonsa alla.",
       "Valitut tiedostot kopioidaan tikettiin. Kaikki, jotka voivat avata projektin, voivat lukea tiketin ja nämä tiedostot, vaikka heillä ei olisi pääsyä keskusteluun.",
       "Jos tekoälyluonnos ei ole käytettävissä tai tiimilläsi ei ole krediittejä jäljellä, kirjoita tiketti itse samaan dialogiin. Luominen ei maksa mitään.",
-      "Valitse teknologiajohtajan agentin käynnistimistä tuen tekninen arviointi, asiakaskanava, projekti ja taulu. Tuki voi liittää samaa ongelmaa koskevat ilmoitukset yhteen tikettiin. Tarkista tulos saapuneista viesteistä ennen vastaamista. Kehityksen aloittaminen vaatii erillisen hyväksynnän."
+      "Valitse teknologiajohtajan agentin käynnistimistä tuen tekninen arviointi, asiakaskanava, projekti ja taulu. Tuki voi liittää samaa ongelmaa koskevat ilmoitukset yhteen tikettiin. Tarkista tulos saapuneista viesteistä ennen vastaamista. Kehityksen aloittaminen vaatii erillisen hyväksynnän.",
+      "Kopioi keskustelun linkki Saapuneet-kansiosta projektin tukiedustajan kanssa käytävään sisäiseen keskusteluun. Kerro, mitä viestiä tarkoitat, ja pyydä vertaamaan ilmoitusta tukipyyntöihin. Edustaja voi luoda tukipyynnön, liittää ilmoituksen vastaavaan pyyntöön tai hylätä sen ja kirjata syyn sisäiseen muistiinpanoon."
     ]
   },
   "words": {

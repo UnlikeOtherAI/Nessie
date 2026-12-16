@@ -39,19 +39,20 @@ export const runEventResultSubmitTool = async (
   // Trigger history may be visible outside the project. Leave technical notes on the ticket only.
   const receipt = support ? { disposition: SupportAssessment.parse(parsed.data).disposition } : parsed.data
   const hooks = fireHooksFor(run.entry.name)
+  let deliveryId = run.deliveryId
   try {
     await context.prisma.$transaction(async (tx) => {
+      if (support) deliveryId = await writeSupportAssessment(tx, context, parsed.data)
       const written = await tx.$queryRaw<Array<{ triggerId: string }>>(Prisma.sql`
         UPDATE "agent_trigger_deliveries"
            SET "result" = ${JSON.stringify(receipt)}::jsonb, "result_at" = now()
-         WHERE "id" = ${run.deliveryId}::uuid AND "result_at" IS NULL
+         WHERE "id" = ${deliveryId}::uuid AND "result_at" IS NULL
         RETURNING "trigger_id" AS "triggerId"
       `)
       const delivery = written[0]
       if (!delivery) throw new ResultAlreadySubmitted()
-      if (support) await writeSupportAssessment(tx, context, parsed.data)
       await hooks.onResult?.(tx, {
-        delivery: { id: run.deliveryId, triggerId: delivery.triggerId },
+        delivery: { id: deliveryId, triggerId: delivery.triggerId },
         runId: context.run.id,
         result: parsed.data,
       })
@@ -60,8 +61,8 @@ export const runEventResultSubmitTool = async (
     if (error instanceof ResultAlreadySubmitted) throw new Error('This delivery already has a result.')
     throw error
   }
-  return result(EVENT_RESULT_SUBMIT_TOOL_ID, `deliveryId=${run.deliveryId}`,
-    `Result recorded for delivery ${run.deliveryId} of ${run.entry.name}. Nothing more is needed for it.`)
+  return result(EVENT_RESULT_SUBMIT_TOOL_ID, `deliveryId=${deliveryId}`,
+    `Result recorded for delivery ${deliveryId} of ${run.entry.name}. Nothing more is needed for it.`)
 }
 
 /** Dispatched by id, beside the other table-dispatched tools. */

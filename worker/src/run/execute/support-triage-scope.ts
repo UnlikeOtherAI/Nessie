@@ -17,7 +17,7 @@ export const supportRefusal = async (prisma: PrismaClient, input: {
     const scope = await prisma.$transaction(tx => supportDelivery(tx, {
       deliveryId: actorContext.actionContext.internalEventDeliveryId, agentId: context.agent.id,
       organizationId: context.channel.organizationId, channelId: context.channel.id,
-      threadId: context.run.threadId, admission: context.humanAuthorityAdmission,
+      runId: context.run.id, threadId: context.run.threadId, admission: context.humanAuthorityAdmission,
     }))
     if (scope.teamId !== actorContext.tenant.teamId || scope.projectId !== context.channel.projectId
       || (toolName === 'ticket_read' && args['ticketId'] !== scope.taskId)) return refusal
@@ -34,10 +34,10 @@ export const writeSupportAssessment = async (tx: Prisma.TransactionClient, conte
   const { agentId, actorContext, channel, run, prisma } = context
   const organizationId = channel.organizationId
   const input = { deliveryId: actorContext.actionContext.internalEventDeliveryId, organizationId,
-    agentId, channelId: channel.id, threadId: run.threadId, admission: context.humanAuthorityAdmission }
+    agentId, channelId: channel.id, runId: run.id, threadId: run.threadId, admission: context.humanAuthorityAdmission }
   const { taskId } = await supportDelivery(tx, input)
   await lockTicketForWork(tx, taskId)
-  const { task, teamId, projectId } = await supportDelivery(tx, input)
+  const { task, teamId, projectId, deliveryId } = await supportDelivery(tx, input)
   if (teamId !== actorContext.tenant.teamId || projectId !== channel.projectId) throw new SupportUnavailable()
   const origin = { kind: 'agent' as const, agentId, runId: run.id }
   const detail = [task.detail, '### Technical assessment', '**Reproduction** ' + value.reproduction,
@@ -52,9 +52,10 @@ export const writeSupportAssessment = async (tx: Prisma.TransactionClient, conte
       isOrganizationAdmin: false, unattended: true }, { taskId, change: {
       action: 'add', title: value.acceptance, description: '', links: [], checked: false,
     } }, tx)
-    if ('error' in added) throw new Error(added.error)
+    if ('error' in added && added.error !== 'EVAL_LIMIT') throw new Error(added.error)
   }
   await tx.commsConversationTicket.updateMany({
     where: { taskId, organizationId, reportMessageId: { not: null } }, data: { triage: value.disposition },
   })
+  return deliveryId
 }

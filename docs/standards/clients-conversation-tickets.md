@@ -94,13 +94,20 @@ internal conversation in that project. Customer reply runs cannot call it.
 `clients_support_report` and `nessie_clients_support_report` take an inbound
 message and conversation. The paired tool needs Clients and Boards read and
 write scopes. Compare the board’s existing reports and judge whether the
-symptom matches. Attach by ticket ID, create a ticket with a technical title,
-or dismiss with a reason. A dismissal before creation leaves one internal
-note and no ticket chip. Supply only impact and project-shareable evidence
-IDs for Sentry or PostHog. The service copies no customer text or files.
+symptom matches. Attach by ticket ID, create with a technical title and the
+latest `comparisonRevision`, or dismiss with a reason. Creation rechecks the
+comparison under a board lock. Missing or stale revisions return refreshed
+candidates for the agent to judge. A dismissal leaves one internal note
+and no chip. Summarise impact in project-safe terms without customer
+identifiers or quotes. Sentry issue IDs require an accepted delivery from
+the team's active integration and its issue on that board. PostHog event
+IDs are refused until ownership can be verified. No customer text or files
+are copied automatically.
 
 An advisory transaction lock and a unique message ID keep replay from
-creating extra tickets or notes. Multiple reports can point at the same
+creating extra tickets or notes. Deleting the ticket keeps a terminal
+`removed` claim until the conversation is deleted. Withdrawn reports no
+longer establish an Inbox or CRM association. Multiple reports can point at the same
 ticket. The ticket shows only the channel and an Open action per readable
 conversation. Restricted sources contribute only to the count. The Inbox
 shows the triage outcome and board status to readers with access to both.
@@ -112,12 +119,15 @@ Support owns follow-up. Engineering work requires separate authorisation.
 endpoint. Only an explicit Support handoff
 queues a wake. The queue carries a report ID. Dispatch rechecks trigger,
 author, endpoint, project, board and agent, then groups the thread by ticket.
-Count linked local contacts once and report unlinked messages separately.
+Only live routes contribute to the impact. Count linked local contacts once
+and report unlinked messages separately. Under the thread lock, the actor's
+delivery must belong to the run's kickoff. The final folded delivery supplies
+the report and receives the result.
 
 Only the linked ticket may be read. The result tool checks the delivered
 wake, the active route and project disclosure again. One transaction writes
 the assessment to the ticket, adds a proposed unchecked acceptance case
-unless dismissed, and updates the disposition on linked reports. This wake
+unless dismissed or the Eval list is full, and updates the disposition on linked reports. This wake
 has no customer send, CRM write, grant, priority, assignment or coding tool.
 
 ## Verification

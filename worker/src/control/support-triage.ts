@@ -1,8 +1,10 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
-import { InternalEventDeliveryPayloadSchema, SupportDelivery, SUPPORT_TRIAGE, type SupportDispatchJob }
+import { internalEventKickoffOf, InternalEventDeliveryPayloadSchema,
+  SupportDelivery, SUPPORT_TRIAGE, type SupportDispatchJob }
   from '@nessie/schemas'
 import { supportRoute, SupportUnavailable } from '@nessie/team-admin'
+import { lockThreadRunSlot } from '../run/thread-serialization.js'
 import type { InternalEventFireHooks } from './internal-event-hooks.js'
 import { renderInternalEventKickoff } from './internal-event-kickoff.js'
 
@@ -25,7 +27,8 @@ const resolveReport = async (tx: Tx, scope: Scope, raw: unknown) => {
     throw new SupportUnavailable()
   }
   const message = link.reportMessageId && await tx.commsMessage.findFirst({
-    where: { id: link.reportMessageId, conversationId: link.conversationId, providerDeletedAt: null, kind: 'inbound' },
+    where: { id: link.reportMessageId, conversationId: link.conversationId, providerDeletedAt: null,
+      kind: 'inbound', stream: { conversations: { some: { conversationId: link.conversationId } } } },
     select: { stream: { select: { endpoint: { select: { id: true, teamId: true } } } } },
   })
   const endpoint = message ? message.stream?.endpoint : null
@@ -41,21 +44,39 @@ const resolveReport = async (tx: Tx, scope: Scope, raw: unknown) => {
 }
 
 /** Aggregate the current local contact links. No customer identity enters the wake. */
-export const supportImpact = async (tx: Tx, taskId: string, teamId: string) => {
+export const supportImpact = async (tx: Tx, taskId: string, teamId: string,
+  admission?: HumanAuthorityAdmission) => {
   const links = await tx.commsConversationTicket.findMany({
-    where: { taskId, reportMessageId: { not: null } }, select: { reportMessageId: true, conversationId: true },
+    where: { taskId, reportMessageId: { not: null } }, select: { reportMessageId: true, conversationId: true,
+      triggerId: true, organizationId: true, task: { select: { boardId: true, projectId: true } } },
   })
   const reports = await tx.commsMessage.findMany({ where: {
     id: { in: links.map(link => link.reportMessageId!) }, kind: 'inbound', providerDeletedAt: null,
     stream: { endpoint: { teamId, status: 'active', OR: [{ audience: 'team' }, { audience: null }] } },
   }, select: { id: true, conversationId: true, stream: { select: {
+    endpointId: true, conversations: { select: { conversationId: true } },
     identity: { select: { contact: { select: { id: true, teamId: true, mergedIntoId: true } } } },
   } } } })
   const contacts = new Set<string>()
   let unlinked = 0
-  const source = new Map(links.map(row => [row.reportMessageId, row.conversationId]))
+  const source = new Map(links.map(row => [row.reportMessageId, row]))
+  const authorised = new Map<string, boolean>()
   for (const report of reports) {
-    if (source.get(report.id) !== report.conversationId) continue
+    const link = source.get(report.id)
+    if (!link?.triggerId || link.conversationId !== report.conversationId
+      || !report.stream?.conversations.some(row => row.conversationId === link.conversationId)) continue
+    const key = link.triggerId + ':' + report.stream.endpointId
+    if (!authorised.has(key)) {
+      try {
+        const route = await supportRoute(tx, { organizationId: link.organizationId, teamId, admission,
+          triggerId: link.triggerId, endpointId: report.stream.endpointId })
+        authorised.set(key, route.boardId === link.task?.boardId && route.projectId === link.task.projectId)
+      } catch (error) {
+        if (!(error instanceof SupportUnavailable)) throw error
+        authorised.set(key, false)
+      }
+    }
+    if (!authorised.get(key)) continue
     const contact = report.stream?.identity?.contact
     if (contact?.teamId === teamId) contacts.add(contact.mergedIntoId ?? contact.id)
     else unlinked++
@@ -69,7 +90,7 @@ export const supportHooks: InternalEventFireHooks = {
       const { taskId, teamId } = await resolveReport(tx, {
         ...trigger, triggerId: trigger.id, channelId: trigger.targetChannelId, admission: humanAuthorityAdmission,
       }, fire.payload)
-      return { kind: 'ok', facts: await supportImpact(tx, taskId, teamId) }
+      return { kind: 'ok', facts: await supportImpact(tx, taskId, teamId, humanAuthorityAdmission) }
     } catch (error) {
       if (error instanceof SupportUnavailable) return { kind: 'skip', reason: 'unavailable' }
       throw error
@@ -81,18 +102,32 @@ export const supportHooks: InternalEventFireHooks = {
 }
 
 export const supportDelivery = async (tx: Tx, input: Omit<Scope, 'triggerId'> & {
-  deliveryId?: string | null; threadId: string
+  deliveryId?: string | null; threadId: string; runId: string
 }) => {
   if (!input.deliveryId) throw new SupportUnavailable()
+  // The actor keeps the delivery that queued this run. Further reports can be
+  // folded into its pending kickoff while the previous run owns the thread.
+  await lockThreadRunSlot(tx, { agentId: input.agentId, threadId: input.threadId })
+  const run = await tx.run.findFirst({
+    where: { id: input.runId, threadId: input.threadId, agentId: input.agentId },
+    select: { triggerMessage: { select: { metadata: true } } },
+  })
+  const kickoff = internalEventKickoffOf(run?.triggerMessage?.metadata)
+  if (kickoff?.event !== SUPPORT_TRIAGE || !kickoff.events.some(e => e.deliveryId === input.deliveryId)) {
+    throw new SupportUnavailable()
+  }
+  const deliveryId = kickoff.events.at(-1)!.deliveryId
   const delivery = await tx.agentTriggerDelivery.findFirst({
-    where: { id: input.deliveryId, source: 'internal_event', status: 'delivered',
+    where: { id: deliveryId, triggerId: kickoff.triggerId, source: 'internal_event', status: 'delivered',
       trigger: { agentId: input.agentId, eventName: SUPPORT_TRIAGE, targetChannelId: input.channelId } },
     select: { payload: true, triggerId: true },
   })
   const envelope = InternalEventDeliveryPayloadSchema.safeParse(delivery?.payload)
   if (!delivery || !envelope.success || envelope.data.event !== SUPPORT_TRIAGE
     || envelope.data.threadId !== input.threadId) throw new SupportUnavailable()
-  return resolveReport(tx, { ...input, triggerId: delivery.triggerId }, envelope.data.summary)
+  const scope = await resolveReport(tx, { ...input, triggerId: delivery.triggerId }, envelope.data.summary)
+  if (scope.taskId !== kickoff.subjectKey) throw new SupportUnavailable()
+  return { ...scope, deliveryId }
 }
 
 export const dispatchSupportReport = async (prisma: PrismaClient, job: SupportDispatchJob,

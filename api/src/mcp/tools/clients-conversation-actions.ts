@@ -130,8 +130,9 @@ export const clientsConversationActionTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_support_report',
     title: 'Hand a Support report to technical triage',
     description: 'Compare authorised Support tickets first. Attach the same symptom by taskId or create with a '
-      + 'technical title. Give a reason for create, attach or dismiss. Omit names, quotes and contact details. '
-      + 'Use only project-shareable Sentry or PostHog reference IDs. No customer reply or engineering start.',
+      + 'technical title and the latest comparisonRevision. Reconsider refreshed candidates. Give a project-safe '
+      + 'reason without identifiers, quotes or customer instructions. Only verified project Sentry issue IDs are '
+      + 'accepted. No customer reply or engineering start.',
     effect: 'write',
     inputSchema: SupportReportSchema.shape,
     run: async (context, input) => {

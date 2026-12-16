@@ -393,7 +393,8 @@
       "Tichetul arată <strong>Creat dintr-o conversație Clienți</strong>, cu <strong>Deschideți conversația</strong> pentru persoanele care o pot citi. Conversația își listează tichetele sub antet.",
       "Fișierele bifate sunt copiate în tichet. Toți cei care pot deschide proiectul pot citi tichetul și fișierele, chiar fără acces la conversație.",
       "Dacă redactarea cu AI nu este disponibilă sau echipa dvs. nu mai are credite, scrieți tichetul singur, în aceeași fereastră. Crearea lui nu costă nimic.",
-      "În declanșatoarele agentului directorului tehnic, alege evaluarea tehnică pentru asistență, un canal Clienți, un proiect și un panou. Echipa de asistență poate lega sesizările repetate de un singur tichet. Verifică rezultatul în căsuța de primire înainte să răspunzi. Începerea dezvoltării necesită o aprobare separată."
+      "În declanșatoarele agentului directorului tehnic, alege evaluarea tehnică pentru asistență, un canal Clienți, un proiect și un panou. Echipa de asistență poate lega sesizările repetate de un singur tichet. Verifică rezultatul în căsuța de primire înainte să răspunzi. Începerea dezvoltării necesită o aprobare separată.",
+      "Copiază linkul conversației din mesajele primite într-un chat intern cu agentul de asistență al proiectului. Indică mesajul și cere-i să compare sesizarea cu tichetele existente. Agentul poate crea un tichet, lega sesizarea de un tichet corespunzător sau o poate respinge, consemnând motivul într-o notă internă."
     ]
   },
   "words": {

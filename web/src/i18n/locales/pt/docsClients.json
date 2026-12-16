@@ -393,7 +393,8 @@
       "O ticket mostra <strong>Criado a partir de uma conversa de Clientes</strong>, com <strong>Abrir a conversa</strong> para as pessoas que a podem ler. A conversa lista os seus tickets por baixo do cabeçalho.",
       "Os ficheiros marcados são copiados para o ticket. Todas as pessoas que podem abrir o projeto podem ler o ticket e esses ficheiros, mesmo sem acesso à conversa.",
       "Se o rascunho de IA não estiver disponível ou a sua equipa já não tiver créditos, escreva o ticket você mesmo no mesmo diálogo. Criá-lo não tem custos.",
-      "Nos acionadores do agente do diretor técnico, escolha a avaliação técnica para o suporte, um canal de Clientes, um projeto e um quadro. O suporte pode associar vários relatos do mesmo problema a um único ticket. Consulte o resultado na caixa de entrada antes de responder. Iniciar o desenvolvimento requer aprovação separada."
+      "Nos acionadores do agente do diretor técnico, escolha a avaliação técnica para o suporte, um canal de Clientes, um projeto e um quadro. O suporte pode associar vários relatos do mesmo problema a um único ticket. Consulte o resultado na caixa de entrada antes de responder. Iniciar o desenvolvimento requer aprovação separada.",
+      "Copie a ligação da conversa da caixa de entrada para um chat interno com o agente de apoio do projeto. Indique a mensagem e peça ao agente que compare o relato com os pedidos existentes. O agente pode criar um pedido, associar o relato a um pedido correspondente ou rejeitá-lo com uma justificação numa nota interna."
     ]
   },
   "words": {

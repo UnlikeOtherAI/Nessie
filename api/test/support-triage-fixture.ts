@@ -45,7 +45,8 @@ export const supportFixture = async (f: MetaFixture) => {
   }, body)
   const source = (index: number) => ({
     conversationId: reports[index]!.conversationId, messageId: reports[index]!.messageId })
-  const first = { ...source(0), action: 'create' as const, title: 'Large export stalls',
+  const { comparisonRevision } = await submit({ ...source(0), action: 'compare' })
+  const first = { ...source(0), comparisonRevision, action: 'create' as const, title: 'Large export stalls',
     reason: 'Invoice download blocked' }
   return { first, second: source(1), submit, person, projectId, board, agent, channel,
     triggerId: reports[0]!.triggerId }

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
@@ -7,6 +8,7 @@ import { appendCommsConversationNote } from './comms-conversation-note.js'
 import { createProjectTask } from './project-tasks.js'
 import { updateProjectTask } from './project-task-update.js'
 import { supportRoute, SupportUnavailable } from './support-triage-access.js'
+import { requireSupportEvidence } from './support-triage-evidence.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 
 type Tx = Prisma.TransactionClient
@@ -30,8 +32,7 @@ export const handleSupportReport = async (prisma: PrismaClient, input: Intake, b
   const { organizationId } = actor.tenant
   const { conversationId, messageId, action } = report
   if (!teamId || actor.tenant.teamId !== teamId || (origin.kind !== 'agent' && origin.kind !== 'token')
-    || (origin.kind === 'token' && actor.actor.actorType !== 'user')
-    || (actor.actor.actorType === 'agent' && origin.kind === 'agent' && actor.actor.actorId !== origin.agentId)
+    || actor.actor.actorType !== 'user'
     || (action !== 'compare' && !report.reason) || (action === 'create' && !report.title)
     || (action === 'attach') !== Boolean(report.taskId)) throw new SupportUnavailable()
   return prisma.$transaction(async tx => {
@@ -65,12 +66,26 @@ export const handleSupportReport = async (prisma: PrismaClient, input: Intake, b
       }
       return { taskId: existing.taskId, triage: existing.triage }
     }
-    if (action === 'compare') return { candidates: await tx.task.findMany({
-      where, take: 50, orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-      select: { id: true, title: true, purpose: true, status: true },
-    }) }
+    if (action !== 'dismiss') {
+      // Serialize the decision to create, never the agent's symptom judgement.
+      await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${'support-board:' + boardId}, 0))`)
+      if (action !== 'attach') {
+        const candidates = await tx.task.findMany({
+          where, take: 50, orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+          select: { id: true, title: true, purpose: true, status: true, updatedAt: true },
+        })
+        const count = await tx.task.count({ where })
+        // A public version stamp, short enough for redacted tool output.
+        const comparisonRevision = createHash('sha256')
+          .update(JSON.stringify([teamId, boardId, messageId, count, candidates])).digest('hex').slice(0, 24)
+        if (action === 'compare' || report.comparisonRevision !== comparisonRevision) {
+          return { candidates, comparisonRevision }
+        }
+      }
+      await requireSupportEvidence(tx, { organizationId, teamId, projectId, boardId }, report.evidence)
+    } else if (report.evidence?.length) throw new SupportUnavailable()
     const agentId = origin.kind === 'agent' ? origin.agentId : null
-    const createdByUserId = actor.actor.actorType === 'user' ? actor.actor.actorId : route.userId
+    const createdByUserId = actor.actor.actorId
     const link = { organizationId, conversationId, reportMessageId: messageId, triggerId,
       fromMessageId: messageId, toMessageId: messageId, createdByUserId }
     if (action === 'dismiss') {

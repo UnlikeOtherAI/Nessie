@@ -393,7 +393,8 @@
       "The ticket shows <strong>Created from a Clients conversation</strong>, with <strong>Open conversation</strong> for people who can read it. The conversation lists its tickets under its header.",
       "Ticked files are copied into the ticket. Everyone who can open the project can read the ticket and those files, even without access to the conversation.",
       "If the AI draft is unavailable or your team has no credits left, write the ticket yourself in the same dialog. Creating it costs nothing.",
-      "In the CTO agent’s triggers, choose Technical triage for Support, a Clients channel, a project and a board. Support can link repeated reports to one ticket. Check the triage outcome in the Inbox before replying. Starting engineering work needs separate approval."
+      "In the CTO agent’s triggers, choose Technical triage for Support, a Clients channel, a project and a board. Support can link repeated reports to one ticket. Check the triage outcome in the Inbox before replying. Starting engineering work needs separate approval.",
+      "In the Inbox, choose More, then Copy link. Paste the conversation link into an internal chat with the project’s Support agent. Identify the message and ask the agent to compare it with existing tickets. It can create a ticket, attach the report to a match or dismiss it with a reason in an internal note."
     ]
   },
   "words": {

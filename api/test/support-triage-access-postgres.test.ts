@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
-import { withMetaFixture } from './comms-meta-fixture.js'
+import { metaApp, metaRouteDeps, mutation, withMetaFixture } from './comms-meta-fixture.js'
 import { supportFixture } from './support-triage-fixture.js'
 import { listConversationTickets, withClientConversation } from '../src/services/comms/conversation-tickets.js'
+import { supportRoute, SupportUnavailable, updateAgentTrigger } from '@nessie/team-admin'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
+import { registerCustomerCommsEndpointRoutes } from '../src/routes/customer-comms-endpoints.js'
+import { resumeAgentTrigger } from '../src/services/trigger-crud.js'
+import { readCustomerTicketRows } from '../src/services/comms/customer-tickets.js'
 import { actor } from './comms-fixture.js'
 
 const db = process.env.DATABASE_URL ? test : test.skip
@@ -47,5 +52,109 @@ db('an unrelated ticket, wrong message or destination cannot be selected', async
     await assert.rejects(s.submit({ ...s.first, taskId: randomUUID() }))
     await f.prisma.board.update({ where: { id: s.board.id }, data: { archivedAt: new Date() } })
     await assert.rejects(s.submit(s.first))
+  })
+})
+
+db('withdrawal removes the sole association from Inbox and CRM before paging or counting', async () => {
+  await withMetaFixture(async f => {
+    const { prisma, organizationId, teamId } = f
+    const s = await supportFixture(f)
+    const { taskId } = await s.submit(s.first)
+    assert.ok(taskId)
+    const authority = await prisma.commsCrmAuthority.create({ data: {
+      organizationId, teamId, provider: 'deepcrm', connectionRef: randomUUID() } })
+    const contact = await prisma.commsContact.findFirstOrThrow({ where: { organizationId, teamId } })
+    await prisma.commsContactRecordLink.create({ data: { contactId: contact.id, authorityId: authority.id,
+      recordType: 'person', providerRecordId: 'abc', source: 'manual' } })
+    const related = () => readCustomerTicketRows(prisma, s.person,
+      { provider: 'deepcrm', recordId: 'abc' }, { take: 1, after: null })
+    assert.equal((await related())[0]?.taskId, taskId)
+    const inbox = () => listConversationTickets(prisma, s.person, s.first.conversationId)
+    assert.equal((await inbox()).tickets[0]?.taskId, taskId)
+    await prisma.commsMessage.update({ where: { id: s.first.messageId }, data: { providerDeletedAt: new Date() } })
+    assert.deepEqual(await inbox(), { hidden: 0, tickets: [] })
+    assert.deepEqual(await related(), [])
+    const detail = await withClientConversation(prisma, s.person, { id: taskId })
+    assert.ok('supportSources' in detail)
+    assert.deepEqual(detail.supportSources, { triage: 'pending', restricted: 1, sources: [] })
+    await prisma.commsMessage.delete({ where: { id: s.first.messageId } })
+    assert.deepEqual(await inbox(), { hidden: 0, tickets: [] })
+    assert.deepEqual(await related(), [])
+  })
+})
+
+db('the second admin resuming a route replaces its authorizer and live UOA denial closes it', async () => {
+  await withMetaFixture(async f => {
+    const { prisma, organizationId, teamId, outsiderId: userId, facebookEndpointId: endpointId } = f
+    const s = await supportFixture(f)
+    const scope = { organizationId, triggerId: s.triggerId }
+    const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+    await prisma.agentTrigger.update({ where: { id: s.triggerId }, data: {
+      config: { ...trigger.config as object, authorizerOrigin: { organizationId, teamId, userId: f.memberId } },
+    } })
+    await updateAgentTrigger(prisma, scope, { enabled: false }, { editor: { userId: f.memberId } })
+    const uoaIdentity = { subject: 'editor', organizationId: randomUUID(), teamId: randomUUID(),
+      tokenVersion: 1, assuranceCredentialId: randomUUID() }
+    await updateAgentTrigger(prisma, scope, { enabled: true }, { editor: { userId, uoaIdentity } })
+    const edited = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+    assert.deepEqual((edited.config as Record<string, unknown>)['authorizerOrigin'],
+      { organizationId, teamId, userId, uoaIdentity })
+    await updateAgentTrigger(prisma, scope, { enabled: false }, { editor: { userId } })
+    await resumeAgentTrigger(prisma, scope, { userId: f.memberId })
+    assert.equal((await supportRoute(prisma, { ...scope, teamId, endpointId })).userId, f.memberId)
+    await updateAgentTrigger(prisma, scope, { enabled: false }, { editor: { userId: f.memberId } })
+    await resumeAgentTrigger(prisma, scope, { userId, uoaIdentity })
+    const saved = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+    assert.equal((saved.config as Record<string, unknown>)['installedByUserId'], userId)
+    const origin = { organizationId, teamId, userId, uoaIdentity }
+    assert.deepEqual((saved.config as Record<string, unknown>)['authorizerOrigin'], origin)
+    await prisma.organization.update({ where: { id: organizationId },
+      data: { externalOrgId: uoaIdentity.organizationId } })
+    await prisma.team.update({ where: { id: teamId }, data: {
+      externalOrgId: uoaIdentity.organizationId, externalTeamId: uoaIdentity.teamId } })
+    const route = (decision: object) => supportRoute(prisma, { ...scope, teamId, endpointId,
+      admission: (async input => {
+        assert.deepEqual(input, origin)
+        return decision
+      }) as HumanAuthorityAdmission })
+    const allowed = (organizationRole: string) => ({ status: 'allowed', entitlements: {
+      kind: 'uoa', userId, organizationId, organizationRole, teamIds: [teamId], teamRoles: { [uoaIdentity.teamId]: 'member' },
+    } })
+    assert.equal((await route(allowed('admin'))).userId, userId)
+    await assert.rejects(route({ status: 'denied' }), SupportUnavailable)
+    await assert.rejects(route({ status: 'unavailable' }), /UOA_AUTHORIZATION_UNAVAILABLE/)
+    await assert.rejects(route(allowed('member')), SupportUnavailable)
+  })
+})
+
+db('removing a channel grant sends a team refresh without identifiers and hides the open ticket source', async () => {
+  await withMetaFixture(async f => {
+    const { prisma, memberId, organizationId, teamId, outsiderId: userId, facebookEndpointId: endpointId } = f
+    const s = await supportFixture(f)
+    const { taskId } = await s.submit(s.first)
+    assert.ok(taskId)
+    await prisma.commsEndpoint.update({ where: { id: endpointId }, data: { grantRequired: true } })
+    await prisma.commsEndpointGrant.create({ data: { userId, endpointId, role: 'responder', grantedByUserId: memberId } })
+    const read = () => withClientConversation(prisma, actor(organizationId, userId, teamId), { id: taskId })
+    assert.ok(JSON.stringify(await read()).includes(s.first.conversationId))
+    const app = metaApp()
+    const deps = metaRouteDeps(f, memberId)
+    const sent: unknown[] = []
+    deps.realtimeHub = { publishWs: async (scope: unknown, message: unknown) => {
+      sent.push({ scope, message })
+    } } as typeof deps.realtimeHub
+    registerCustomerCommsEndpointRoutes(app, deps)
+    try {
+      const response = await app.inject(mutation('DELETE',
+        '/api/v1/comms/endpoints/' + endpointId + '/grants/' + userId, { remove: true }))
+      assert.equal(response.statusCode, 200, response.body)
+      assert.deepEqual(sent, [{ scope: [{ kind: 'team', organizationId, teamId }],
+        message: { event: 'comms.contacts.updated', data: {} } }])
+      const detail = await read()
+      assert.ok('supportSources' in detail)
+      assert.deepEqual(detail.supportSources, { sources: [], restricted: 1, triage: 'pending' })
+    } finally {
+      await app.close()
+    }
   })
 })

@@ -13,6 +13,7 @@ import type {
   TaskClientConversation,
 } from '@nessie/schemas'
 
+import { currentTicketSources } from './ticket-report-sources.js'
 import { createHumanTask } from '../tasks.js'
 import { loadCommsConversationAccess } from './access.js'
 import { CommsTicketError, requireTicketableConversation, requireTicketBoard } from './conversation-ticket-context.js'
@@ -168,11 +169,25 @@ export const listConversationTickets = async (
 ): Promise<CommsConversationTickets> => {
   const access = await loadCommsConversationAccess(prisma, actor, conversationId)
   if (!access || !actor.tenant.teamId) throw new CommsTicketError(404, 'NOT_FOUND', 'Conversation not found.')
-  const links = await prisma.commsConversationTicket.findMany({
-    where: { conversationId, organizationId: actor.tenant.organizationId, taskId: { not: null } },
-    distinct: ['taskId'],
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 50, select: { taskId: true, triage: true },
-  })
+  const links: { taskId: string | null; triage: string | null }[] = []
+  const seen = new Set<string>()
+  let cursor: { id: string } | undefined
+  while (links.length < 50) {
+    const batch = await prisma.commsConversationTicket.findMany({
+      where: { conversationId, organizationId: actor.tenant.organizationId, taskId: { not: null } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 100, cursor, skip: cursor ? 1 : 0,
+      select: { id: true, conversationId: true, reportMessageId: true, taskId: true, triage: true },
+    })
+    const sources = await currentTicketSources(prisma, actor.tenant.organizationId, actor.tenant.teamId, batch)
+    for (const link of batch) {
+      if (!link.taskId || !sources.current(link) || seen.has(link.taskId)) continue
+      seen.add(link.taskId)
+      links.push(link)
+      if (links.length === 50) break
+    }
+    if (batch.length < 100) break
+    cursor = { id: batch[batch.length - 1]!.id }
+  }
   if (links.length === 0) return { tickets: [], hidden: 0 }
   const readable = await prisma.task.findMany({
     where: { AND: [
@@ -203,20 +218,16 @@ export const withClientConversation = async <T extends { id: string }>(
   })
   if (!links.length) return { ...task, clientConversation: await taskClientConversation(prisma, actor, task.id) }
   const sources: { conversationId: string; channel: string }[] = []
-  const seen = new Set<string>()
-  let restricted = 0
+  const reports = await currentTicketSources(prisma, actor.tenant.organizationId, actor.tenant.teamId, links)
+  const conversations = new Map<string, string | null>()
   for (const link of links) {
-    if (seen.has(link.conversationId)) continue
-    const access = await loadCommsConversationAccess(prisma, actor, link.conversationId)
-    const message = access && link.reportMessageId ? await prisma.commsMessage.findFirst({
-      where: { id: link.reportMessageId, conversationId: link.conversationId, providerDeletedAt: null },
-      select: { streamId: true },
-    }) : null
-    const endpoint = access?.conversation.streams.find(row => row.stream.id === message?.streamId)?.stream.endpoint
-    if (!endpoint || endpoint.status !== 'active' || endpoint.teamId !== actor.tenant.teamId) restricted++
-    else sources.push({ conversationId: link.conversationId, channel: endpoint.label })
-    seen.add(link.conversationId)
+    if (conversations.get(link.conversationId) == null) conversations.set(link.conversationId, reports.channel(link))
   }
+  for (const [conversationId, channel] of conversations) {
+    if (channel !== null && actor.actor.actorType === 'user'
+      && await loadCommsConversationAccess(prisma, actor, conversationId)) sources.push({ conversationId, channel })
+  }
+  const restricted = conversations.size - sources.length
   return { ...task, clientConversation: null, supportSources: {
     sources, restricted, triage: TriageState.parse(links[0]!.triage),
   } }

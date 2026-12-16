@@ -10,7 +10,7 @@ export const SupportReportSchema = z.object({
   conversationId: id, messageId: id,
   action: z.enum(['compare', 'create', 'attach', 'dismiss']),
   taskId: id.optional(), title: z.string().trim().min(1).max(160).optional(),
-  reason: fact.optional(),
+  reason: fact.optional(), comparisonRevision: z.string().length(24).optional(),
   evidence: z.array(z.object({
     provider: z.enum(['sentry', 'posthog']),
     reference: z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/),

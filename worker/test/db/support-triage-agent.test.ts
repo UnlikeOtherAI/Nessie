@@ -5,6 +5,7 @@ import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { CLIENTS_REPLY_PURPOSE, SUPPORT_INTAKE } from '@nessie/schemas'
 import { setCommsEndpointAgentAccess } from '@nessie/team-admin'
 import { withMetaFixture } from '../../../api/test/comms-meta-fixture.js'
+import { actor } from '../../../api/test/comms-fixture.js'
 import { supportFixture } from '../../../api/test/support-triage-fixture.js'
 import { runSupportReport } from '../../src/run/pa-tools/support-report.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -31,11 +32,20 @@ db('only a granted interactive Support agent can submit a report, including on r
       ledgerIdentity: null, toolCallId: randomUUID(), realtimeTransport: {} as never,
       consumedSources: createConsumedSourceSink(),
     }
-    const send = () => runSupportReport(context, s.first)
+    const send = () => runSupportReport({ ...context, actorContext: s.person }, s.first)
     await assert.rejects(send())
     await grant('read')
     await assert.rejects(send())
     await grant('on_request')
+    await assert.rejects(runSupportReport(context, s.first))
+    await prisma.organizationMember.updateMany({ where: { organizationId, userId: f.outsiderId },
+      data: { role: 'member' } })
+    await prisma.commsEndpointGrant.create({ data: { endpointId: f.facebookEndpointId, userId: f.outsiderId,
+      role: 'responder', grantedByUserId: memberId } })
+    const responder = actor(organizationId, f.outsiderId, teamId)
+    responder.actor.roles = ['member']
+    await assert.rejects(runSupportReport({ ...context, actorContext: responder }, s.first))
+    context.actorContext = s.person
     await assert.rejects(runSupportReport({ ...context, actorContext: { ...context.actorContext,
       actionContext: { ...context.actorContext.actionContext, purpose: CLIENTS_REPLY_PURPOSE } } }, s.first))
     await assert.rejects(runSupportReport({ ...context, run: { ...context.run, interactive: false } }, s.first))

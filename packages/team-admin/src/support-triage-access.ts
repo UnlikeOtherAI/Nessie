@@ -6,11 +6,24 @@ import { isAdminRole, ScheduledTriggerLaunchOriginSchema,
   SUPPORT_TRIAGE, SupportTargetSchema } from '@nessie/schemas'
 import { managesCommsMetaEndpoint } from './comms-meta-comment-reach.js'
 import { canMemberEditProjectBoards } from './resource-authority.js'
+import type { InternalEventAuthor } from './trigger-internal-event-config.js'
 import type { InternalEventInstallHooks } from './internal-event-install-hooks.js'
 
 type Tx = Prisma.TransactionClient
 export class SupportUnavailable extends Error {
   constructor() { super('Support triage is unavailable for this report.') }
+}
+
+// Only the authenticated editor supplies these fields. Never preserve the
+// previous manager's identity when another person re-arms the route.
+export const supportEditorOrigin = async (tx: Tx, organizationId: string, teamId: string | null,
+  editor: InternalEventAuthor) => {
+  if (!teamId) return null
+  if (!editor.uoaIdentity && (await tx.organization.findUniqueOrThrow({
+    where: { id: organizationId }, select: { externalOrgId: true },
+  })).externalOrgId) return null
+  return ScheduledTriggerLaunchOriginSchema.parse({ organizationId, teamId, userId: editor.userId,
+    ...(editor.uoaIdentity ? { uoaIdentity: editor.uoaIdentity } : {}) })
 }
 
 export const supportInstall: InternalEventInstallHooks = {
@@ -41,6 +54,7 @@ export const supportInstall: InternalEventInstallHooks = {
     if (!board) return { path: 'boardId', reason: 'Choose a native board in a project the agent can open.' }
     if (!targetChannelId || !await tx.channel.count({ where: {
       id: targetChannelId, organizationId, projectId: target.projectId, deletedAt: null, archivedAt: null,
+      visibility: 'public', type: 'standard', systemChannelType: null, dmKey: null,
       agentBindings: { some: { agentId: agent.id } },
     } })) return { path: 'targetChannelId', reason: 'Choose a project channel the agent belongs to.' }
     return null

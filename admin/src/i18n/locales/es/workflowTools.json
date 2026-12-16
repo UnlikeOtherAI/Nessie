@@ -1,5 +1,7 @@
 {
   "tickets": {
+    "support": "Enviar un informe a revisión técnica",
+    "supportDescription": "Compara un informe de cliente con los tickets existentes, vincúlalo, crea un ticket o descártalo indicando el motivo.",
     "search": "Buscar tickets",
     "searchDescription": "Busca tickets por clave o texto. Los agentes compartidos solo buscan en el proyecto del canal.",
     "link": "Vincular un documento a un ticket",

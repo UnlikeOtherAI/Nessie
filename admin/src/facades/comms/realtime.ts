@@ -8,6 +8,7 @@ import { commsContactListKeys } from '../comms-contact-lists/keys'
 import { connectedMailKeys } from '../mail/keys'
 import { commsContactKeys } from '../comms-contacts/keys'
 import { commsCrmKeys } from '../comms-crm/keys'
+import { taskKeys } from '../tasks/keys'
 import { customerCommsKeys } from './keys'
 
 /** Inbox and open conversation share the tab's existing authenticated activity socket. */
@@ -43,6 +44,10 @@ export const useCommsRealtime = () => {
       if (message.type === 'subscribed' || (message.type === 'event' &&
         message.event === 'comms.contacts.updated')) {
         void cache.invalidateQueries({ queryKey: commsCrmKeys.all })
+        void cache.invalidateQueries({ queryKey: taskKeys.presentedAll, predicate: query => {
+          const task = query.state.data
+          return typeof task === 'object' && task !== null && ('supportSources' in task || 'clientConversation' in task)
+        } })
       }
     } })
     return () => subscription.unsubscribe()
