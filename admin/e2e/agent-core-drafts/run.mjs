@@ -183,7 +183,9 @@ try {
         agentId, agentKind: 'shared', viewerCanGrant: true, viewerCanEdit: true, teams: [] })
       if (path.endsWith('/activity')) return json({ agentId, status: 'idle', recentToolCalls: [], subAgents: [] })
       if (path.endsWith('/children')) return json([])
-      if (path.endsWith('/failures')) return json({ failures: [] })
+      if (path === agentPath + '/run-failures') return json({ failures: [] })
+      if (path === '/api/v1/agents/recruits') return json({ recruits: [] })
+      if (path === `/api/v1/agents/recruits/agents/${agentId}/setup`) return json({ recruitKey: null, items: [] })
       if (path.endsWith('/mailbox')) return json(null)
       if (path.endsWith('/conversations') || path.endsWith('/conversation-summaries')) {
         return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
@@ -210,6 +212,7 @@ try {
     const button = name => page.getByRole('button', { name, exact: true })
     const instructions = page.getByRole('textbox', { name: 'Instructions', exact: true })
     const fence = async (published, pending) => {
+      console.log('Checking About', { published, pending })
       await page.getByText(`The agent uses AGENTS.md v${published}.`, { exact: false }).waitFor()
       await page.getByText(`A person saved draft v${pending} `, { exact: false }).waitFor()
       assert.ok(await instructions.isDisabled())
