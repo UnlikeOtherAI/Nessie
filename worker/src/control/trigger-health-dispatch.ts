@@ -117,6 +117,7 @@ const loadTriggerContext = async (
   const authorizer = HumanAuthorizationOriginSchema.safeParse(settings['authorizerOrigin'] ?? settings['launchOrigin']).data
   const owner = settings['installedByUserId']
   const workflow = trigger.workflowInstallation
+  const workflowAuthor = workflow && typeof settings['authorUserId'] === 'string' ? settings['authorUserId'] : null
   const channel = workflow?.channel ?? trigger.targetChannel
   return {
     teamId: workflow?.teamId ?? trigger.agent?.teamId
@@ -124,7 +125,8 @@ const loadTriggerContext = async (
       ?? (workflow?.projectId ? await projectOwningTeamId(prisma, workflow.projectId) : null),
     authorizer,
     workflow: !!workflow,
-    configuredBy: authorizer?.userId ?? (typeof owner === 'string' ? owner : workflow?.createdByActorType === 'user' ? workflow.createdByActorId : null),
+    configuredBy: authorizer?.userId ?? workflowAuthor
+      ?? (typeof owner === 'string' ? owner : workflow?.createdByActorType === 'user' ? workflow.createdByActorId : null),
     agentOwnerUserId: trigger.agent?.ownerUserId ?? null,
     agentVisibility: trigger.agent?.visibility ?? null,
     internalEvent: trigger.eventName && trigger.scopeRef
