@@ -1,5 +1,5 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
-import { readSentryWebhookSettings, triggerVisibilityRevision } from '@nessie/schemas'
+import { readRepositorySource, readSentryWebhookSettings, triggerVisibilityRevision } from '@nessie/schemas'
 import { dispatchSentryWebhook } from './sentry-webhook.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
@@ -170,6 +170,8 @@ export const dispatchWebhookTrigger = async (
     return
   }
 
+  // Repository receipts are never ordinary agent kickoffs, even on a replay.
+  if (readRepositorySource(trigger.config)) return
   if (input.visibilityRevision !== triggerVisibilityRevision(trigger.config)) {
     // The new audience can see the delivery ledger. The body was accepted under the old authority.
     await skipped('trigger_authority_changed')

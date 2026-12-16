@@ -1,3 +1,4 @@
+import { PRIVATE_HOME } from './private-home'
 import type { AgentTriggerRecord } from '../../src/lib/api-client'
 import { ApiClientError } from '@nessie/client-core'
 
@@ -32,6 +33,21 @@ const triggers: AgentTriggerRecord[] = [
   { ...saved, id: TEAM_DONE_TRIGGER, type: 'scheduled', name: 'Finished team reminder', visibility: 'team',
     config: {}, done: true, enabled: false, status: 'paused', lastFiredAt: STAMP },
 ]
+
+const repository = new URLSearchParams(location.search).get('repository')
+if (repository) triggers.push({
+  ...saved, ...(repository === 'dm' ? { targetChannelId: PRIVATE_HOME } : {}),
+  id: '60000000-0000-4000-8000-000000000806', name: 'Repository test', enabled: false, status: 'paused',
+  type: 'webhook', visibility: 'team', hasWebhookSigningSecret: true,
+  config: { repositorySource: {
+    provider: 'github', host: 'github.com', repository: 'demo/app', repositoryId: '23', actor: 'tester',
+    teamId: CHANNEL, projectId: AGENT, ticketId: PRIVATE_TRIGGER, generation: SIGNED_TRIGGER,
+    pr: 7, head: 'a'.repeat(40), base: 'main', testing: true, hookId: '42',
+    callbackOrigin: 'https://api.example', callbackId: SIGNED_TRIGGER,
+    subscribed: ['comments', 'reviews', 'checks'], observed: ['reviews'], readable: ['reviews'],
+    ...(repository === 'verified' ? { proof: 'test', proofHookId: '42', proofCallbackId: SIGNED_TRIGGER, proofGeneration: SIGNED_TRIGGER } : {}),
+  } },
+})
 
 const enabledScenario = () => new URLSearchParams(location.search).get('scenario') === 'visibility'
 const pathOf = (id: string) => `/api/v1/workflows/triggers/${id}`

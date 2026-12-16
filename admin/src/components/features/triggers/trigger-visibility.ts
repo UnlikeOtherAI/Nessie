@@ -31,8 +31,8 @@ export const triggerVisibilityIsChosen = (
   if (!CHOICE_TYPES.includes(form.triggerType)) return false
   if (form.triggerType === 'event') return !form.email && form.internalEvent?.event === 'open'
   return !(form.triggerType === 'webhook' && (savedTrigger
-    ? savedTrigger.config?.sentry != null
-    : form.webhook?.source === 'sentry'))
+    ? savedTrigger.config?.sentry != null || savedTrigger.config?.repositorySource != null
+    : form.webhook?.source === 'sentry' || form.webhook?.source === 'repository'))
 }
 
 /** The choice the form shows and posts: what the person picked, else the default for its type. */

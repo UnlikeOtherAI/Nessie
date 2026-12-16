@@ -1,4 +1,25 @@
 {
+  "repository": {
+    "delete": "Delete this trigger in Nessie? Delivery history is retained. In {{repository}}, remove the webhook matching {{hook}} separately.",
+    "needsRepair": "The sender needs repair before verification.",
+    "coverage": "This trigger receives pull request events for the whole repository. The selected PR is used for verification.",
+    "chooseChannel": "Choose a project channel to connect a repository.",
+    "ticket": "Open verification ticket",
+    "name": "GitHub / Forgejo",
+    "launch": "Please wait for my repository setup request in this thread.",
+    "connect": "Start Local apps on your Nessie Computer. When the CTO responds, reply to the launch message yourself with the repository, pull request and ticket.",
+    "open": "Open project channel",
+    "sender": "Sender",
+    "waiting": "Waiting for a signed test",
+    "verified": "Signed delivery verified",
+    "observed": "Received for this PR",
+    "poll": "Check separately",
+    "comments": "Comments",
+    "reviews": "Reviews",
+    "checks": "Checks",
+    "limit": "Even after you enable the trigger, events wait for routing and do not start work on the ticket. Reading the current PR needs separate access.",
+    "repair": "Ask the CTO to repair the sender or rotate its secret"
+  },
   "types": {
     "all": "All types",
     "manual": "Manual",

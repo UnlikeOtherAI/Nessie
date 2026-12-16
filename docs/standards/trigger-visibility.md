@@ -319,3 +319,88 @@ must leave that run cancelled before it starts, with zero sink requests and
 no new assistant reply. The regular
 route suite exercises admission and resource reads without starting a model
 transport. An earlier unguarded HTTP 401 is excluded from execution evidence.
+
+## Project repository senders
+
+The home is **Automations → Triggers**. Choose Webhook → GitHub / Forgejo to
+open the selected agent's Local apps launcher from a live project channel.
+Private conversations and non-project channels have no setup link. The reply
+thread replaces the launcher in history so Back skips the setup prompt.
+The Computer owner confirms the launch and replies personally in its reply
+thread after the agent responds. Only that reply combines a fresh Computer
+binding under the lease with project-operator authority. The server-authored
+launch itself and ordinary top-level channel posts cannot set up a sender.
+The requester needs project access, organisation
+owner or administrator rights, and an agent with Project operator and a live
+Computer grant. The agent must be bound to the destination channel. Issue
+import and T3 PR tools are independent.
+
+The Computer owner adds a stdio app named `nessie-repository` in Local apps.
+Use an installed worker build with its workspace dependencies. Set the command
+to the following argv, replacing the paths, the public API origin and the exact
+repository URLs. Only list repositories the owner permits this app to manage.
+
+```text
+node /absolute/path/worker/dist/repository-hooks/local-app.js https://api.nessie.works https://github.com/owner/repo https://forge.example/owner/repo
+```
+
+Grant the local-apps tool pair and approve the Computer revision. Sign in on
+that Computer using `gh auth login` for GitHub. Forgejo requires an application
+token with repository webhook permissions. Store it on the Computer with
+`fj auth add-token --host <instance>` using private stdin. The app accepts only
+`Application` entries and does not refresh OAuth logins. It calls `gh api`
+with writes on stdin. For Forgejo it uses the matching host in the CLI's
+`keys.json` and calls the HTTPS instance API without redirects. For a custom
+CLI location set `FJ_KEYS_FILE` on the Computer to the file path. Never paste
+a token, signing secret, or raw CLI result into the conversation.
+
+In that live project reply use `agent_trigger_create` with `type: webhook`,
+`agentId`, `targetChannelId` and only `config.repository`. Supply `provider`
+(`github` or `forgejo`), `host`, `repository` (owner/name), `pr` (number),
+`ticketId` and, with several Computers, `executorId`. A signed test can only
+record a receipt for a live destination. It never starts a run. Check
+`agent_trigger_list` or the linked delivery history. A ping verifies the
+sender. Only matching PR or head events count towards observed coverage.
+Use `agent_trigger_update` with `enabled: true` or Resume after verification.
+
+The source receives pull request events for the entire repository. The selected
+PR and head only determine which events demonstrate coverage. A review,
+comment or check for another PR can appear in the same project's bounded
+history. Delivery IDs and signed-body fingerprints both suppress replay.
+
+Connect, repair and rotation reconcile the existing sender before writing.
+The trigger records the target callback and key before dispatch. Each setup
+lease and one-use Computer key lasts at most 55 seconds. Each write needs ten
+seconds left on both clocks. An uncertain write reserves its callback on
+both providers for another 30 seconds after lease expiry. During that time
+a retry reports when to return and cannot create a hook or claim success.
+A failed host read or refusal preserves the reservation. After the deadline,
+a fresh list determines which callback and key survived. Setup rechecks any
+duplicate's URL and ID before removal and keeps the pinned or current hook.
+Only the confirmed hook at its saved URL or an exact callback among up to
+16 issued IDs qualifies. An unfamiliar or empty attempt stops cleanup.
+
+Each installation starts paused with a fresh proof. A GitHub ping signs the
+full callback URL including origin and unique attempt, plus the hook ID.
+Forgejo signs a literal Git revision in its test push. The Computer encodes
+the generation and host hook ID with equivalent zero-generation operators
+on HEAD. This changes no branch or commit. A proof racing readback must match
+the promoted callback, generation, key and hook. A retiring key cannot
+establish coverage. Intake rechecks authority under the trigger row lock.
+
+Use `config.repository.action` set to `repair` for an inactive or invalid
+sender or a different verification PR, base or ticket in this project.
+Forgejo v15 ignores signing key changes on edit, so repair and rotation may
+replace the owned hook. Rotation keeps at most the confirmed and proposed
+keys privately. An interrupted rotation cannot block repair after readback.
+A failed authority check cannot undo a concurrent administrator's pause.
+
+An authorized administrator can delete the trigger from its detail page.
+This retires the record, preserves history, revokes intake and releases the
+connection for reuse. Remove the indicated webhook separately in the named
+repository. Deletion grants no host access.
+
+Remove the app grant after setup if desired. Enabled receipts wait for routing
+as pending delivery rows. Intake creates no work or dispatch job. Current PR
+status stays unverified without an independent read grant, including while the
+only permitted Computer is offline. The installer's login is never a polling grant.

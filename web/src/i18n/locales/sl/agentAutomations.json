@@ -134,6 +134,7 @@
       "Za pogovore, odobritve in ustavitev zagona glejte <conversations>delo z agentom</conversations>."
     ]
   },
+  "repository": "Najprej izberite kanal projekta. Če se čas za nastavitev izteče, počakajte 90 sekund in pred popravilom ali zamenjavo skrivnega ključa prosite tehničnega direktorja, naj znova vzpostavi povezavo. Med sprožilci izberite GitHub ali Forgejo in zaženite lokalne aplikacije na svojem Nessie Computer. Ko tehnični direktor odgovori, sami odgovorite na začetno sporočilo ter navedite repozitorij, zahtevo za združitev in nalogo. Za Forgejo lokalno shranite žeton aplikacije z ukazom fj auth add-token. Uporabite Nessie Computer z aplikacijo za repozitorije in pravicami za upravljanje spletnih kavljev. Po podpisanem preizkusu odprite sprožilec in nadaljujte. Preizkus ne začne dela. Tehničnega direktorja prosite za popravilo povezave ali zamenjavo skrivnega ključa. Tudi po vklopu dogodki čakajo na usmerjanje in ne sprožijo dela na nalogi. Sprožilec prejema dogodke za vse zahteve za združitev v repozitoriju. Izbrana zahteva je namenjena samo preverjanju. Po izbrisu sprožilca iz repozitorija posebej odstranite navedeni spletni kavelj.",
   "sentry": {
     "title": "Spremenite težave v Sentryju v napake v nalogah",
     "steps": [

@@ -60,3 +60,10 @@ export const assertNoSidewaysScroll = async (page, label) => {
 export const fixtureState = (page) => page.evaluate(() => window.__agentTriggersFixture)
 
 export const posted = async (page) => (await fixtureState(page)).posted
+
+export const headerAction = async (page, label) => {
+  const action = page.getByRole('button', { name: label, exact: true })
+  if (await action.isVisible()) return action.click()
+  await page.getByRole('button', { name: 'More page actions' }).click()
+  return page.getByRole('menuitem', { name: label, exact: true }).click()
+}

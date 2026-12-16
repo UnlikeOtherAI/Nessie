@@ -23,7 +23,8 @@ type ExecutorRunLauncherDialogProps = {
   agents: AgentRecord[]
   initialContent: string
   onClose: () => void
-  onLaunched: () => void
+  onLaunched: (messageId: string) => void
+  repositoryAgentId?: string
   open: boolean
   projectId?: string
   threadId?: string
@@ -111,6 +112,7 @@ export const ExecutorRunLauncherDialog = ({
   onLaunched,
   open,
   projectId,
+  repositoryAgentId,
   threadId,
 }: ExecutorRunLauncherDialogProps) => {
   const availability = useExecutorAvailability()
@@ -121,6 +123,9 @@ export const ExecutorRunLauncherDialog = ({
   resolveAvailabilityRef.current = availability.mutateAsync
   const launch = useLaunchExecutorRun()
   const { t } = useTranslation('common')
+  const { t: triggerText } = useTranslation('triggers')
+  const firstAgent = repositoryAgentId ?? agents[0]?.id ?? ''
+  const instruction = repositoryAgentId ? triggerText('repository.launch') : initialContent
   const [agentId, setAgentId] = useState('')
   const [operationValue, setOperationValue] = useState('file.list')
   const [content, setContent] = useState('')
@@ -132,14 +137,14 @@ export const ExecutorRunLauncherDialog = ({
 
   useEffect(() => {
     if (!open) return
-    setAgentId(agents[0]?.id ?? '')
-    setOperationValue('file.list')
-    setContent(initialContent)
+    setAgentId(firstAgent)
+    setOperationValue(repositoryAgentId ? 'mcp.tools+mcp.call' : 'file.list')
+    setContent(instruction)
     setCandidates([])
     setExplanation(null)
     setAvailabilityError(null)
     setSelectedHandle('')
-  }, [agents, initialContent, open])
+  }, [firstAgent, instruction, open, repositoryAgentId])
 
   useEffect(() => {
     if (!open || !agentId) return
@@ -183,15 +188,15 @@ export const ExecutorRunLauncherDialog = ({
   const submit = async () => {
     if (!canLaunch || !threadId || !selectedOperation) return
     try {
-      await launch.mutateAsync({
+      const result = await launch.mutateAsync({
         agentId,
         candidateHandle: selectedHandle,
         content: content.trim(),
         operationKeys: selectedOperation.operationKeys,
         threadId,
       })
-      onLaunched()
-      close()
+      onLaunched(result.messageId)
+      if (!repositoryAgentId) close()
     } catch {
       // The mutation retains the API error and renders it beside the action.
     }
@@ -207,11 +212,13 @@ export const ExecutorRunLauncherDialog = ({
       title="Run on a computer"
     >
       <div className="grid gap-4">
+        {repositoryAgentId ? <p className="text-sm">{triggerText('repository.connect')}</p> : null}
         {threadId ? <ExecutorLeaseLauncherNotice agents={agents} threadId={threadId} /> : null}
         <label className="grid gap-1 text-sm">
           <span className="font-semibold text-[var(--tx2)]">Agent</span>
           <select
             aria-label="Computer run agent"
+            disabled={Boolean(repositoryAgentId)}
             className="admin-input"
             onChange={(event) => setAgentId(event.target.value)}
             value={agentId}
@@ -228,6 +235,7 @@ export const ExecutorRunLauncherDialog = ({
           <span className="font-semibold text-[var(--tx2)]">What it may do</span>
           <select
             aria-label="Computer capability"
+            disabled={Boolean(repositoryAgentId)}
             className="admin-input"
             onChange={(event) => setOperationValue(event.target.value)}
             value={operationValue}

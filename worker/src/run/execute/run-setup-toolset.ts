@@ -339,6 +339,7 @@ export const admitRunToolset = async (
     runId: context.run.id,
     standing: context.ticketWorkMachine,
     toolNames: executorToolset.handledNames,
+    repositorySetup: Boolean(executorToolset.repositorySetup),
     machines: executorToolset.machines,
   })
   return {

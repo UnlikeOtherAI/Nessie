@@ -244,7 +244,7 @@ export const deleteAgentTriggerAsPerson = async (
   actor: AuthorizedActionContext,
   scope: AgentTriggerScope,
 ): Promise<void> => {
-  const deleted = await deleteSharedAgentTrigger(deps.prisma, scope, {
+  const deleted = await deleteSharedAgentTrigger(deps.prisma, { ...scope, teamId: selectedTeamIdOf(actor.tenant) }, {
     actor: { requestId: actor.actionContext.requestId, userId: actor.actor.actorId },
   })
   if (!deleted) {

@@ -1,4 +1,25 @@
 {
+  "repository": {
+    "delete": "¿Eliminar este activador de Nessie? Se conservará el historial de entregas. Elimina por separado el webhook de {{repository}} que corresponda a {{hook}}.",
+    "needsRepair": "Hay que reparar el remitente antes de verificarlo.",
+    "coverage": "Este activador recibe eventos de las solicitudes de incorporación de todo el repositorio. La solicitud seleccionada sirve para la verificación.",
+    "chooseChannel": "Elige un canal del proyecto para conectar un repositorio.",
+    "ticket": "Abrir el ticket de verificación",
+    "name": "GitHub / Forgejo",
+    "launch": "Espera mi solicitud de configuración del repositorio en este hilo.",
+    "connect": "Inicia las aplicaciones locales en tu Nessie Computer. Cuando responda el CTO, contesta personalmente al mensaje inicial con el repositorio, la pull request y el ticket.",
+    "open": "Abrir el canal del proyecto",
+    "sender": "Remitente",
+    "waiting": "Esperando una prueba firmada",
+    "verified": "Entrega firmada verificada",
+    "observed": "Recibido para esta solicitud",
+    "poll": "Comprobar por separado",
+    "comments": "Comentarios",
+    "reviews": "Revisiones",
+    "checks": "Comprobaciones",
+    "limit": "Incluso después de activar el disparador, los eventos quedan pendientes de enrutamiento y no inician el trabajo en el ticket. Leer la solicitud actual requiere un acceso independiente.",
+    "repair": "Pedir al CTO que repare el remitente o cambie la clave secreta"
+  },
   "types": {
     "all": "Todos los tipos",
     "manual": "Manual",

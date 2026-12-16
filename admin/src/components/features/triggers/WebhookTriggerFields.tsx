@@ -67,12 +67,14 @@ export const WebhookTriggerFields = ({
       <label className={fieldLabelClass} htmlFor="webhook-source">{t('sentry.source')}</label>
       <select className="admin-input" id="webhook-source" value={webhook.source} disabled={mode === 'edit'}
         onChange={event => setForm(current => ({ ...current, webhook: {
-          ...(current.webhook ?? getDefaultWebhookState()), source: event.target.value as 'generic' | 'sentry',
+          ...(current.webhook ?? getDefaultWebhookState()), source: event.target.value as typeof webhook.source,
         } }))}>
+        <option value="repository">{t('repository.name')}</option>
         <option value="generic">{t('sentry.generic')}</option><option value="sentry">{t('sentry.name')}</option>
       </select>
     </div> : null}
-    {webhook.source === 'sentry' ? <SentryWebhookFields form={form} setForm={setForm} secret={secret}
+    {webhook.source === 'repository' ? <Notice tone="info">{t('repository.connect')}</Notice>
+      : webhook.source === 'sentry' ? <SentryWebhookFields form={form} setForm={setForm} secret={secret}
       setSecret={setSecret} trigger={trigger} webhookUrl={webhookUrl} /> : trigger?.hasWebhookSigningSecret ? (
       <div className="grid gap-1.5">
         <label className={fieldLabelClass} htmlFor="trigger-webhook-endpoint">{t('facts.endpoint')}</label>

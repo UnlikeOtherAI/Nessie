@@ -51,6 +51,9 @@ export const AgentAutomationsPage = () => {
       <h2 id="from-a-conversation">{copy.chat.title}</h2>
       <RichItems items={copy.chat.items} />
 
+      <h2 id="repository">GitHub / Forgejo</h2>
+      <p>{copy.repository}</p>
+
       <h2 id="sentry">{copy.sentry.title}</h2>
       <RichSteps items={copy.sentry.steps} />
       <p>{copy.sentry.limits}</p>

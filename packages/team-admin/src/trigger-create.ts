@@ -12,6 +12,7 @@ import {
   type AgentTriggerRecord,
   type AgentTriggerType,
   type ScheduledTriggerLaunchOrigin,
+  type RepositorySource,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 
@@ -120,6 +121,7 @@ export const createAgentTrigger = async (
     authorUoaIdentity?: UoaSessionIdentity
     launchOrigin?: ScheduledTriggerLaunchOrigin
     privateVisibilityRefusal?: string
+    repository?: { source: RepositorySource; key: string }
   } = {},
 ): Promise<AgentTriggerRecord | null> => {
   // The surfaces refuse an unreleased type with its own sentence first; this
@@ -152,6 +154,9 @@ export const createAgentTrigger = async (
   const isPersonalAssistant = agent.agentKind === 'personal_assistant'
   if (isPersonalAssistant && personalAssistantTriggerTypeRefusal(input.type)) {
     return null
+  }
+  if (input.type === 'webhook' && (input.config?.repository || input.config?.repositorySource)) {
+    throw new TriggerConfigRefusalError([{ path: 'repository', reason: 'Connect the repository in a live project conversation.' }])
   }
   const clientConfig = stripServerOwnedTriggerConfig(input.config)
   const isScheduled = SCHEDULER_TRIGGER_TYPES.includes(input.type)
@@ -288,7 +293,10 @@ export const createAgentTrigger = async (
         status: input.enabled === false ? 'paused' : 'active',
         name: input.name,
         description: input.description,
-        config: config as Prisma.InputJsonValue,
+        ...(trusted.repository ? { managedSourceKey: trusted.repository.key,
+          scopeProjectId: trusted.repository.source.projectId } : {}),
+        config: (trusted.repository
+          ? { ...config, repositorySource: trusted.repository.source } : config) as Prisma.InputJsonValue,
         signingSecret: input.webhookSigningSecret,
         nextRunAt: normalizedNextRunAt ?? undefined,
         targetChannelId: target.channelId,

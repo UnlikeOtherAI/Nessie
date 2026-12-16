@@ -219,6 +219,10 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       sendApiError(reply, 409, 'TRIGGER_UNAVAILABLE', 'This trigger fires on its mailbox or Clients channel.')
       return reply
     }
+    if (trigger.type === 'webhook' && trigger.config.repositorySource) {
+      sendApiError(reply, 400, 'REPOSITORY_WEBHOOK_NOT_FIREABLE', 'Test the sender in the repository.')
+      return reply
+    }
     if (trigger.type === 'webhook' && trigger.config.sentry) {
       sendApiError(reply, 400, 'SENTRY_WEBHOOK_NOT_FIREABLE', 'Send a test webhook from the Sentry internal integration.')
       return reply

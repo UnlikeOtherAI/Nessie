@@ -15,7 +15,9 @@ const configurableTrigger: Prisma.AgentTriggerWhereInput = { OR: [
   ] } },
 ] }
 
-export type AgentTriggerScope = { organizationId: string; triggerId: string; viewerUserId?: string | null }
+export type AgentTriggerScope = {
+  organizationId: string; triggerId: string; viewerUserId?: string | null; teamId?: string
+}
 
 /** Every trigger is tenant-scoped through its agent (including bound global
  * agents) or its workflow installation; never look up a caller id bare. */

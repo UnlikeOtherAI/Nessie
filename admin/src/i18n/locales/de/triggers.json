@@ -1,4 +1,25 @@
 {
+  "repository": {
+    "delete": "Diesen Trigger in Nessie löschen? Der Zustellverlauf bleibt erhalten. Entfernen Sie in {{repository}} den zu {{hook}} gehörenden Webhook separat.",
+    "needsRepair": "Der Absender muss vor der Überprüfung repariert werden.",
+    "coverage": "Dieser Trigger empfängt Pull-Request-Ereignisse für das gesamte Repository. Der ausgewählte PR dient zur Überprüfung.",
+    "chooseChannel": "Wähle einen Projektkanal aus, um ein Repository zu verbinden.",
+    "ticket": "Ticket zur Überprüfung öffnen",
+    "name": "GitHub / Forgejo",
+    "launch": "Bitte warten Sie in diesem Thread auf meine Anfrage zur Einrichtung des Repositorys.",
+    "connect": "Starten Sie die lokalen Apps auf Ihrem Nessie Computer. Sobald der CTO antwortet, antworten Sie selbst auf die Startnachricht mit Repository, Pull Request und Ticket.",
+    "open": "Projektkanal öffnen",
+    "sender": "Absender",
+    "waiting": "Warten auf signierten Test",
+    "verified": "Signierte Zustellung bestätigt",
+    "observed": "Für diesen PR empfangen",
+    "poll": "Separat prüfen",
+    "comments": "Kommentare",
+    "reviews": "Reviews",
+    "checks": "Prüfungen",
+    "limit": "Auch nach der Aktivierung warten Ereignisse auf die Weiterleitung und starten keine Arbeit am Ticket. Zum Lesen des aktuellen PR ist ein eigener Zugriff nötig.",
+    "repair": "Den CTO bitten, den Absender zu reparieren oder den geheimen Schlüssel zu wechseln"
+  },
   "types": {
     "all": "Alle Typen",
     "manual": "Manuell",

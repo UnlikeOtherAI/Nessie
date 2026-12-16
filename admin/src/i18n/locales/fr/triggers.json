@@ -1,4 +1,25 @@
 {
+  "repository": {
+    "delete": "Supprimer ce déclencheur dans Nessie ? L’historique des livraisons sera conservé. Dans {{repository}}, supprimez séparément le webhook correspondant à {{hook}}.",
+    "needsRepair": "Réparez l’expéditeur avant la vérification.",
+    "coverage": "Ce déclencheur reçoit les événements des pull requests de tout le dépôt. La PR sélectionnée sert à la vérification.",
+    "chooseChannel": "Choisissez un canal de projet pour connecter un dépôt.",
+    "ticket": "Ouvrir le ticket de vérification",
+    "name": "GitHub / Forgejo",
+    "launch": "Veuillez attendre ma demande de configuration du dépôt dans ce fil.",
+    "connect": "Lancez les applications locales sur votre Nessie Computer. Une fois que le CTO a répondu, répondez vous-même au message de lancement en indiquant le dépôt, la pull request et le ticket.",
+    "open": "Ouvrir le canal du projet",
+    "sender": "Expéditeur",
+    "waiting": "En attente d’un test signé",
+    "verified": "Livraison signée vérifiée",
+    "observed": "Reçu pour cette PR",
+    "poll": "À vérifier séparément",
+    "comments": "Commentaires",
+    "reviews": "Revues",
+    "checks": "Contrôles",
+    "limit": "Même après l’activation, les événements restent en attente de routage et ne déclenchent aucun travail sur le ticket. La lecture de la PR actuelle nécessite un accès distinct.",
+    "repair": "Demander au CTO de réparer l’expéditeur ou de renouveler sa clé secrète"
+  },
   "types": {
     "all": "Tous les types",
     "manual": "Manuel",

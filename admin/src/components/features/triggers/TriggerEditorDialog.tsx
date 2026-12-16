@@ -18,18 +18,14 @@ import type {
 import { getBaseUrl } from '../../../lib/api-client'
 import {
   buildSubmitPayload,
-  getDefaultCreateState,
-  getEditState,
   getFormTriggerTypeLabel,
-  pinTriggerTarget,
   triggerTargetChannels,
   type BuildSubmitResult,
   type DefaultTarget,
   type TriggerFormState,
-  type TriggerTargetPin,
 } from './trigger-config'
 import { DocumentTriggerFields } from './DocumentTriggerFields'
-import { agentsForTriggerType } from './trigger-holders'
+import { useTriggerEditorDraft } from './useTriggerEditorDraft'
 import { groupDocumentRefusals } from './document-trigger-form'
 import { emailTriggerSetupErrorKeys, useEmailTriggerSave } from './useEmailTriggerSave'
 import { EventTriggerFields } from './EventTriggerFields'
@@ -45,7 +41,6 @@ import { TriggerSaveHeld, useTriggerEditAutosave } from './useTriggerEditAutosav
 import { TriggerMetaFields } from './TriggerMetaFields'
 import { WebhookTriggerFields } from './WebhookTriggerFields'
 import { isPrivateWebhookConversion, triggerVisibilityIsChosen } from './trigger-visibility'
-import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { TriggerEditorFooter } from './TriggerEditorFooter'
 import { Dialog } from '../../shared/Dialog'
 import { agentDisplayName } from '../../../facades/agents/agent-display-name'
@@ -106,55 +101,10 @@ export const TriggerEditorDialog = ({
   // A ticket or document trigger's server refusals, on the field each names.
   const [fieldErrors, setFieldErrors] = useState<TriggerFieldErrors>({})
 
-  // The trigger as stored (or the create defaults) — the draft's baseline, so a
-  // dialog opened and dismissed untouched leaves nothing behind.
-  const baseline = useMemo<TriggerFormState>(
-    () =>
-      trigger
-        ? getEditState(trigger, channels)
-        : getDefaultCreateState(agents, channels, workflowInstallations, defaultTarget),
-    [agents, channels, defaultTarget, trigger, workflowInstallations],
-  )
-
-  // Drafts (docs/navigation/overview.md → "Drafts"): a half-configured schedule survives
-  // a dismissal, keyed by the trigger being edited. Local only — a debounced
-  // PUT would re-arm a live schedule on every keystroke, so Save stays the act
-  // that changes when something fires.
-  const triggerDraft = useDraft<TriggerFormState>(
-    open ? draftKey('trigger', trigger?.id ?? draftId ?? 'new') : null,
-    { initial: baseline },
-  )
-  const setForm = triggerDraft.setDraft
-
   const mode = trigger ? 'edit' : 'create'
-
-  // Who a create wakes when the person has nothing to choose: the doorway's
-  // own agent or workflow, or the only kind of target on offer. Applied over
-  // the draft on every render rather than written into it.
-  const targetPin = useMemo<TriggerTargetPin | undefined>(() => {
-    if (trigger) return undefined
-    if (lockTarget && defaultTarget) return defaultTarget
-    if (workflowInstallations.length === 0) return { targetKind: 'agent' }
-    if (agents.length === 0) return { targetKind: 'workflow' }
-    return undefined
-  }, [agents.length, defaultTarget, lockTarget, trigger, workflowInstallations.length])
-  const form = useMemo(() => pinTriggerTarget(triggerDraft.draft, targetPin), [targetPin, triggerDraft.draft])
-  const targetLocked = lockTarget && defaultTarget !== undefined
-
-  const templatesById = useMemo(
-    () => new Map(workflowTemplates.map((template) => [template.id, template])),
-    [workflowTemplates],
-  )
-
-  const selectedAgent = useMemo(
-    () => agents.find((candidate) => candidate.id === form.agentId),
-    [agents, form.agentId],
-  )
-  // The agents this type may wake: the chooser's options and the fallback's.
-  const eligibleAgents = useMemo(
-    () => agentsForTriggerType(agents, form.triggerType),
-    [agents, form.triggerType],
-  )
+  const { eligibleAgents, form, selectedAgent, setForm, targetLocked, targetPin, templatesById, triggerDraft } =
+    useTriggerEditorDraft({ agents, channels, defaultTarget, draftId, lockTarget, open, trigger,
+      workflowInstallations, workflowTemplates })
 
   const isTicketTrigger = form.triggerType === 'ticket_changed'
   const privateTicket = isTicketTrigger && selectedAgent?.visibility === 'private'
@@ -537,6 +487,7 @@ export const TriggerEditorDialog = ({
           ) : null}
 
           <TriggerEditorFooter form={form} setForm={setForm} error={formError} joinChannelId={joinChannelId}
+            targetChannel={targetChannel}
             submitting={isSubmitting}
             saveBlocked={emailSave.readBlocked || (catalogueEvent?.name === 'board.issue_arrived'
               && !form.internalEvent?.values['sourceId'])}

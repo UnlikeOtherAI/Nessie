@@ -238,6 +238,7 @@ export type DispatchTriggerResult =
         | 'manual_dispatch_failed'
         | 'skipped_overlap'
         | 'webhook_secret_mismatch'
+        | 'repository_webhook_not_fireable'
         | 'sentry_webhook_not_fireable'
         | 'ticket_trigger_not_fireable'
         | 'document_trigger_not_fireable'

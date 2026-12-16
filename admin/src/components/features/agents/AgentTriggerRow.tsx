@@ -1,3 +1,4 @@
+import { readRepositorySource, repositoryVerified } from '@nessie/schemas'
 import { ChannelActionButton } from '../../shared/interface/ChannelActionButton'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -73,6 +74,7 @@ export const AgentTriggerRow = ({
   const detail = readOnly && typeof trigger.config?.prompt === 'string'
     ? trigger.config.prompt
     : trigger.description
+  const source = readRepositorySource(trigger.config)
   const times = [
     trigger.status === 'active' && trigger.nextRunAt
       ? t('triggers.nextRun', { time: formatTimestamp(trigger.nextRunAt) })
@@ -115,7 +117,7 @@ export const AgentTriggerRow = ({
           {healthMessage ? (
             <p className="mt-1 text-sm text-[color:var(--danger-text)]" role="status">{healthMessage}</p>
           ) : null}
-          <p className="mt-1 text-xs text-[color:var(--tx3)]">{times}</p>
+          {source ? null : <p className="mt-1 text-xs text-[color:var(--tx3)]">{times}</p>}
         </div>
       </div>
       {!readOnly && !trigger.config?.managedMailSource ? (
@@ -125,7 +127,7 @@ export const AgentTriggerRow = ({
               {triggerText('detail.runNow')}
             </ChannelActionButton>
           ) : null}
-          {trigger.status === 'needs_reauthorization' ? (
+          {source && !repositoryVerified(source) ? null : trigger.status === 'needs_reauthorization' ? (
             <ChannelActionButton className={buttonClass} onClick={() => actions.onReauthorize(trigger.id)} type="button">
               {t('triggers.reauthorize')}
             </ChannelActionButton>
@@ -138,9 +140,9 @@ export const AgentTriggerRow = ({
               {t('triggers.pause')}
             </ChannelActionButton>
           ) : null}
-          <ChannelActionButton className={buttonClass} onClick={() => actions.onEdit(trigger)} type="button">
+          {source ? null : <ChannelActionButton className={buttonClass} onClick={() => actions.onEdit(trigger)} type="button">
             {t('triggers.edit')}
-          </ChannelActionButton>
+          </ChannelActionButton>}
         </div>
       ) : null}
     </li>
