@@ -1,5 +1,8 @@
 {
   "repository": {
+    "delete": "Diesen Trigger in Nessie löschen? Der Zustellverlauf bleibt erhalten. Entfernen Sie in {{repository}} den zu {{hook}} gehörenden Webhook separat.",
+    "needsRepair": "Der Absender muss vor der Überprüfung repariert werden.",
+    "coverage": "Dieser Trigger empfängt Pull-Request-Ereignisse für das gesamte Repository. Der ausgewählte PR dient zur Überprüfung.",
     "chooseChannel": "Wähle einen Projektkanal aus, um ein Repository zu verbinden.",
     "ticket": "Ticket zur Überprüfung öffnen",
     "name": "GitHub / Forgejo",

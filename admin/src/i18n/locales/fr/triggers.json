@@ -1,5 +1,8 @@
 {
   "repository": {
+    "delete": "Supprimer ce déclencheur dans Nessie ? L’historique des livraisons sera conservé. Dans {{repository}}, supprimez séparément le webhook correspondant à {{hook}}.",
+    "needsRepair": "Réparez l’expéditeur avant la vérification.",
+    "coverage": "Ce déclencheur reçoit les événements des pull requests de tout le dépôt. La PR sélectionnée sert à la vérification.",
     "chooseChannel": "Choisissez un canal de projet pour connecter un dépôt.",
     "ticket": "Ouvrir le ticket de vérification",
     "name": "GitHub / Forgejo",

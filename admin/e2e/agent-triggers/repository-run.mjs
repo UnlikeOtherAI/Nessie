@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
-import { openDialog, openPage, VIEWPORTS, assertNoSidewaysScroll } from './helpers.mjs'
+import { headerAction, openDialog, openPage, VIEWPORTS, assertNoSidewaysScroll } from './helpers.mjs'
 
 const browser = await launchBrowser()
 try {
@@ -35,6 +35,14 @@ try {
       const repair = view.page.getByRole('link', { name: /repair the sender/ })
       if (state === 'dm') assert.equal(await repair.count(), 0)
       else assert.match(await repair.getAttribute('href'), /\?repositorySetup=.+/)
+      if (state === 'verified') {
+        view.page.setDefaultTimeout(5_000)
+        await headerAction(view.page, 'Delete trigger')
+        const confirm = view.page.getByRole('dialog', { name: 'Delete this trigger?' })
+        await confirm.waitFor()
+        assert.match(await confirm.innerText(), /#42.*https:\/\/api.example\/api\/triggers\/.+\?attempt=/s)
+        await confirm.getByRole('button', { name: 'Cancel' }).click()
+      }
       await assertNoSidewaysScroll(view.page, name)
       assert.deepEqual(view.errors, [])
       await view.context.close()

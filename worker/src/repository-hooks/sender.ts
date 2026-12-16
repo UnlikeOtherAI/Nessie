@@ -11,9 +11,9 @@ const pullSchema = z.object({ number: z.number(),
   base: z.object({ ref: z.string(), repo: z.object({ id: numericId }) }),
   head: z.object({ sha: z.string() }) })
 const hookSchema = z.object({ id: numericId,
-  config: z.object({ url: z.string().optional(), content_type: z.string().optional() }),
-  active: z.boolean(), events: z.array(z.string()).nullish().transform(value => value ?? []),
-  type: z.string().optional(), name: z.string().optional() })
+  config: z.object({ url: z.string().optional(), content_type: z.string().optional().catch(undefined) }),
+  active: z.boolean().catch(false), events: z.array(z.string()).catch([]),
+  type: z.string().optional().catch(undefined), name: z.string().optional().catch(undefined) })
 
 const accessFailure = (error: unknown, missing: number): never => {
   if (error instanceof HostFailure && [401, 403, 404].includes(error.status)) {
@@ -79,7 +79,7 @@ const owns = (url: string, address: string, id: string, expected: Sender) => {
     return false
   }
   if (id === expected.hookId && address === callback(url, expected.callbackId)) return true
-  const issued = [expected.callbackId, expected.plan.target, ...expected.plan.interrupted ?? []]
+  const issued = [expected.callbackId, expected.plan.target, ...(expected.plan.interrupted ?? [])]
   if (!issued.some(marker => marker && address === callback(url, marker))) throw new HostFailure(409)
   return true
 }
@@ -97,7 +97,7 @@ const remove = async (request: HostRequest, root: string, hook: Hook) => {
   }
 }
 
-const listOwned = async (request: HostRequest, root: string, expected: Sender, url: string, github: boolean) => {
+const listOwned = async (request: HostRequest, root: string, expected: Sender, url: string) => {
   const hooks = new Map<string, Hook>()
   for (let page = 1; page <= 100; page++) {
     const rows = z.array(z.unknown()).parse(await request(root + '?per_page=50&limit=50&page=' + page)
@@ -109,10 +109,10 @@ const listOwned = async (request: HostRequest, root: string, expected: Sender, u
         if (String((row as { id?: unknown } | null)?.id) === expected.hookId) throw new HostFailure(409)
         continue
       }
-      const hook = hookSchema.safeParse(row)
-      if (!hook.success || (github ? hook.data.name !== 'web'
-        : !['forgejo', 'gitea'].includes(hook.data.type ?? ''))) throw new HostFailure(409)
-      hooks.set(hook.data.id, hook.data)
+      // Ownership is an exact URL decision. Corrupt settings on an
+      // owned sender must remain visible to repair.
+      const hook = hookSchema.parse(row)
+      hooks.set(hook.id, hook)
     }
   }
   throw new HostFailure(409)
@@ -121,15 +121,16 @@ const listOwned = async (request: HostRequest, root: string, expected: Sender, u
 // Forgejo does not enforce callback uniqueness. A POST may commit after
 // timeout, even between the retry's list and create. Reconcile both before
 // and after mutation and verify the surviving hook with one more full read.
-const findSender = async (request: HostRequest, root: string, expected: Sender, url: string, github: boolean) => {
-  const list = () => listOwned(request, root, expected, url, github)
+const findSender = async (
+  request: HostRequest, root: string, expected: Sender, url: string, readOnly = false,
+) => {
+  const list = () => listOwned(request, root, expected, url)
   const hooks = await list()
   const target = callback(url, expected.plan.target)
   const pinned = hooks.find(hook => hook.id === expected.hookId)
   const keep = pinned ?? hooks.find(hook => hook.config.url === target) ?? hooks[0]
   if (!keep) return undefined
-  if (hooks.length > 1) {
-    if (github) throw new HostFailure(409)
+  if (hooks.length > 1 && !readOnly) {
     for (const hook of hooks) if (hook.id !== keep.id) await remove(request, root, hook)
     const remaining = await list()
     if (remaining.length !== 1 || remaining[0]?.id !== keep.id
@@ -140,33 +141,40 @@ const findSender = async (request: HostRequest, root: string, expected: Sender, 
 }
 
 export const install = async (
-  request: HostRequest, setup: RepositorySetup, expected: Sender, url: string, secret: string,
+  request: HostRequest, setup: RepositorySetup, expected: Sender, url: string, secret?: string,
 ): Promise<RepositoryReply> => {
   const github = setup.provider === 'github'
   const root = '/repos/' + setup.repository + '/hooks'
   const events = eventsFor(github)
   const { plan } = expected
-  const find = () => findSender(request, root, expected, url, github)
+  const find = () => findSender(request, root, expected, url)
   const repo = await getRepository(request, setup)
   const actor = z.object({ login: z.string() }).parse(await request('/user')).login
   if (repo.id !== expected.repositoryId || actor !== expected.actor) throw new HostFailure(409)
+  // A readback cannot consume the one-use key or touch the host. It
+  // selects the same survivor as the installation's final guarded read.
+  if (!secret) {
+    const found = await findSender(request, root, expected, url, true)
+    return { kind: 'observed', hook: found ? { hookId: found.id,
+      callbackId: found.config.url?.split('?attempt=')[1] } : null }
+  }
+  if (plan.reconcileUntil && Date.now() < plan.reconcileUntil) return { kind: 'refused', reason: 'reconciling' }
   let hook = await find()
-  const valid = (item: z.infer<typeof hookSchema>) => item.active && item.config.content_type === 'json'
+  const webHook = (item: Hook) => github ? item.name === 'web' : ['forgejo', 'gitea'].includes(item.type ?? '')
+  const valid = (item: Hook) => webHook(item) && item.active && item.config.content_type === 'json'
     && item.events.includes('pull_request') && (!github || events.every(event => item.events.includes(event)))
   const pinned = hook && hook.id === expected.hookId && hook.config.url === callback(url, expected.callbackId)
-  // Reconnect adopts the location actually present. A refused or timed-out
-  // replacement may have left the original sender completely untouched.
-  const callbackId = !github && plan.action === 'connect' && pinned && expected.callbackId
-    ? expected.callbackId : plan.target
-  const target = callback(url, callbackId)
-  if (plan.action === 'connect' && hook && (!valid(hook)
-    || (!github && (hook.config.url !== target || (!pinned && callbackId === expected.callbackId))))) {
-    throw new HostFailure(409)
+  if (hook && plan.action === 'connect' && (!valid(hook) || (!github && pinned && !expected.callbackId))) {
+    return { kind: 'needsRepair' }
   }
-  if (hook?.config.url !== target || (plan.action === 'repair' && !valid(hook))) {
+  const callbackId = plan.target
+  const target = callback(url, callbackId)
+  if (!github && plan.action === 'connect' && hook && (hook.config.url !== target
+    || (!pinned && callbackId === expected.callbackId))) throw new HostFailure(409)
+  if (hook?.config.url !== target || !valid(hook)) {
     const config = { url: target, content_type: 'json', secret, ...(github ? { insecure_ssl: '0' } : { http_method: 'post' }) }
     const data = { active: true, events: hook && plan.action === 'connect' ? hook.events : events, config }
-    if (hook && !github) {
+    if (hook && (!github || !webHook(hook))) {
       // v15 ignores config.secret on edit. Only an explicit repair or
       // rotation can replace the reconciled sender.
       if (plan.action === 'connect') throw new HostFailure(409)
@@ -182,20 +190,19 @@ export const install = async (
         if (error.status === 422) throw new HostFailure(409)
         accessFailure(error, 403)
       }
-      // Unknown write outcome. Only read back, never issue a second create.
+      // A matching hook could belong to a delayed earlier POST. A lost
+      // response leaves the reservation intact until the next reconciliation.
+      throw new HostFailure(0)
     }
     hook = await find()
   }
   if (!hook || hook.config.url !== target || !valid(hook)) throw new HostFailure(0)
-  // An earlier create may still commit after this read. Only a fresh
-  // connect started outside the grace period may request proof.
-  if (!github && plan.reconcileUntil) return { kind: 'refused', reason: 'reconciling' }
   const subscribed: RepositorySignal[] = []
   if (github || hook.events.includes('pull_request_comment')) subscribed.push('comments')
   if (github || hook.events.includes('pull_request_review')
     || hook.events.includes('pull_request_review_approved')) subscribed.push('reviews')
   if (github || FORGEJO_ACTION_EVENTS.some(event => hook.events.includes(event))) subscribed.push('checks')
-  const test = github ? '/pings' : '/tests?ref=' + encodeURIComponent(forgejoTestRef(expected.generation))
+  const test = github ? '/pings' : '/tests?ref=' + encodeURIComponent(forgejoTestRef(expected.generation, hook.id))
   await request(root + '/' + hook.id + test, 'POST').catch(error => accessFailure(error, 403))
   if (!github) {
     const final = await find()

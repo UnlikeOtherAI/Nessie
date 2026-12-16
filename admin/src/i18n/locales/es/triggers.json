@@ -1,5 +1,8 @@
 {
   "repository": {
+    "delete": "¿Eliminar este activador de Nessie? Se conservará el historial de entregas. Elimina por separado el webhook de {{repository}} que corresponda a {{hook}}.",
+    "needsRepair": "Hay que reparar el remitente antes de verificarlo.",
+    "coverage": "Este activador recibe eventos de las solicitudes de incorporación de todo el repositorio. La solicitud seleccionada sirve para la verificación.",
     "chooseChannel": "Elige un canal del proyecto para conectar un repositorio.",
     "ticket": "Abrir el ticket de verificación",
     "name": "GitHub / Forgejo",

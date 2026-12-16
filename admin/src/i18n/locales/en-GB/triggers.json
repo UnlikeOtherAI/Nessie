@@ -1,5 +1,8 @@
 {
   "repository": {
+    "delete": "Delete this trigger in Nessie? Delivery history is retained. In {{repository}}, remove the webhook matching {{hook}} separately.",
+    "needsRepair": "The sender needs repair before verification.",
+    "coverage": "This trigger receives pull request events for the whole repository. The selected PR is used for verification.",
     "chooseChannel": "Choose a project channel to connect a repository.",
     "ticket": "Open verification ticket",
     "name": "GitHub / Forgejo",

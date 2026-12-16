@@ -264,10 +264,10 @@ test('a Forgejo create landing after final readback requires reconciliation befo
   await install(request, forge, actor, url, key).catch(repositoryRefusal)
   const retry = { ...actor, generation: randomUUID(), plan: { ...actor.plan, reconcileUntil: Date.now() + 30_000 } }
   const result = await install(request, forge, retry, url, key).catch(repositoryRefusal)
-  assert.equal(hooks.length, 1)
+  assert.equal(hooks.length, 0)
   hooks.push(delayed!)
   assert.deepEqual(result, { kind: 'refused', reason: 'reconciling' })
   const final = await install(request, forge, { ...actor, generation: randomUUID() }, url, key)
   assert.equal(final.kind, 'installed')
-  assert.deepEqual(hooks.map(item => item.id), [12])
+  assert.deepEqual(hooks.map(item => item.id), [11])
 })

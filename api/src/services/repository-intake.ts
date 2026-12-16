@@ -95,34 +95,36 @@ export const decodeRepositoryDelivery = (
 
 // Event and delivery headers are not signed. Only a challenge echoed in the
 // authenticated body can prove this attempt, including a ping racing readback.
-const matchesChallenge = (source: RepositorySource, triggerId: string, body: unknown) => {
+const challengeHook = (source: RepositorySource, triggerId: string, body: unknown) => {
   const data = record(body)
   if (source.provider === 'forgejo') {
-    return data.ref === forgejoTestRef(source.generation) && Boolean(hash(data.after)) && data.before === data.after
+    const prefix = forgejoTestRef(source.generation)
+    if (typeof data.ref !== 'string' || !data.ref.startsWith(prefix)
+      || !hash(data.after) || data.before !== data.after) return
+    const suffix = data.ref.slice(prefix.length)
+    if (!/^(?:[~^]0){64}$/.test(suffix)) return
+    return id(BigInt('0b' + suffix.replaceAll('~0', '0').replaceAll('^0', '1')).toString())
   }
   const hook = record(data.hook)
-  const url = record(hook.config).url
-  if (!source.callbackOrigin) return false
   const expected = source.callbackOrigin + '/api/triggers/' + triggerId + '/webhook?attempt=' + source.generation
-  return url === expected && id(hook.id) !== undefined
-    && id(data.hook_id) === id(hook.id)
-    && (source.pendingInstall?.target === source.generation || source.hookId === id(hook.id))
+  if (source.callbackOrigin && record(hook.config).url === expected && id(data.hook_id) === id(hook.id)) {
+    return id(hook.id)
+  }
 }
 
 export const receiveRepositoryDelivery = async (
   prisma: PrismaClient, triggerId: string, source: RepositorySource, secret: string,
   headers: FastifyRequest['headers'], raw: Buffer | undefined, body: unknown,
 ) => {
-  const rotation = readRepositoryRotation(secret)
-  const proposed = rotation?.proposed ?? secret
-  const first = decodeRepositoryDelivery(source, proposed, headers, raw, body)
-  // A reconnect can find an unchanged Forgejo sender. Its test can race
-  // the install result, so tie proof to the actual key used for these bytes.
-  const retained = rotation && source.testing && source.provider === 'forgejo'
-    && source.pendingInstall?.action === 'connect' && (source.setupUntil ?? 0) > Date.now()
-    && 'error' in first && first.error === 401
-  const authenticated = retained ? rotation.confirmed : proposed
-  const event = retained ? decodeRepositoryDelivery(source, authenticated, headers, raw, body) : first
+  // Authenticate outside the lock. The row may promote either key while
+  // waiting, so decide which authority it has only from the locked state.
+  const snapshot = readRepositoryRotation(secret)
+  let authenticated = snapshot?.proposed ?? secret
+  let event = decodeRepositoryDelivery(source, authenticated, headers, raw, body)
+  if (snapshot && 'error' in event && event.error === 401) {
+    authenticated = snapshot.confirmed
+    event = decodeRepositoryDelivery(source, authenticated, headers, raw, body)
+  }
   if ('error' in event || 'ignored' in event) return event
   return prisma.$transaction(async tx => {
     // Serialize with pause, rotation and simultaneous proofs. The secret that
@@ -141,10 +143,21 @@ export const receiveRepositoryDelivery = async (
       return { error: 409 } as const
     }
     const dedupeKey = 'repository:' + event.delivery
-    const challenge = event.probe && matchesChallenge(current, triggerId, body)
-    // Only the outstanding challenge can use the retiring key. Check the
-    // lease again under lock so a queued request cannot outlive the grant.
-    if (retained && (!challenge || (current.setupUntil ?? 0) <= Date.now())) return { error: 401 } as const
+    const rotation = readRepositoryRotation(trigger.signingSecret!)
+    const retiring = rotation && authenticated === rotation.confirmed
+    const hookId = event.probe ? challengeHook(current, triggerId, body) : undefined
+    const callbackId = current.pendingInstall?.target ?? current.callbackId
+    // The fallback is only for a challenge to the confirmed sender in a
+    // still-running reconnect. A committed readback has no retiring key.
+    if (retiring && !(current.testing && current.pendingInstall?.action === 'connect'
+      && (current.setupUntil ?? 0) > Date.now() && current.callbackId && current.hookId
+      && hookId === current.hookId && callbackId === current.callbackId && rotation.target !== callbackId)) {
+      return { error: 401 } as const
+    }
+    const challenge = Boolean(hookId && callbackId && !current.needsRepair
+      && (current.pendingInstall || current.hookId === hookId)
+      && (current.provider !== 'github' || callbackId === current.generation)
+      && (!rotation || (retiring ? callbackId === current.callbackId : callbackId === rotation.target)))
     const prior = await tx.agentTriggerDelivery.findFirst({ where: { triggerId, OR: [
       { dedupeKey }, { payload: { path: ['fingerprint'], equals: event.fingerprint } },
     ] }, select: { id: true, dedupeKey: true, payload: true } })
@@ -175,13 +188,13 @@ export const receiveRepositoryDelivery = async (
     const count = current.observed.length
     if (current.testing && challenge && !current.proof) {
       current.proof = prior?.dedupeKey?.slice('repository:'.length) ?? event.delivery
-      if (current.provider === 'github') current.proofHookId = id(record(body).hook_id)
-      if (rotation && current.pendingInstall) {
-        current.proofCallbackId = retained ? current.callbackId : rotation.target
-      }
+      current.proofHookId = hookId
+      current.proofCallbackId = callbackId
       current.proofGeneration = current.generation
     }
-    if (event.known && event.signal && !current.observed.includes(event.signal)) current.observed.push(event.signal)
+    if (!retiring && event.known && event.signal && !current.observed.includes(event.signal)) {
+      current.observed.push(event.signal)
+    }
     if (current.proof !== proof || current.observed.length !== count) {
       await tx.agentTrigger.update({ where: { id: triggerId }, data: {
         config: { ...record(trigger.config), repositorySource: current } as Prisma.InputJsonValue,

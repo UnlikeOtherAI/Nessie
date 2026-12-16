@@ -82,12 +82,13 @@ for (const provider of ['github', 'forgejo'] as const) {
               'pull_request_review_rejected', 'pull_request_review_comment',
               'action_run_failure', 'action_run_success', 'action_run_recover'],
             config: { url: input.config.url, content_type: 'json', http_method: 'post' } }
-        if (writes === 1) throw new Error('Lost response after create')
       }
       return []
     }
     let loseReply = true
-    const computer: RepositoryComputer = async ({ setup, sender }) => {
+    const computer: RepositoryComputer = async ({ setup, sender, readback, attemptId }) => {
+      if (readback) return install(request, setup, { ...readback, generation: attemptId },
+        origin + '/api/triggers/' + readback.triggerId + '/webhook')
       if (!sender) return { kind: 'inspected', identity: await inspect(request, setup),
         publicKey: publicKey.export({ type: 'spki', format: 'pem' }).toString() }
       const reserved = await db.agentTrigger.findUniqueOrThrow({ where: { id: sender.triggerId } })
@@ -132,7 +133,7 @@ for (const provider of ['github', 'forgejo'] as const) {
       const live = readRepositorySource(row.config)!
       assert.ok(live.pendingInstall && live.setupUntil && live.setupUntil > Date.now())
       assert.ok(live.setupUntil - Date.now() < 60_000)
-      await assert.rejects(connect(), /in progress/)
+      assert.match(await connect(), /in progress/)
     })
     if (!github) await t.test('a retry during the commit grace cannot confirm or enable the sender', async () => {
       const pending = await afterLease('connect', 1)
@@ -304,10 +305,10 @@ for (const provider of ['github', 'forgejo'] as const) {
       assert.match(await connect(retry === 'repair' ? 'repair' : 'rotate'), /Repeat connect/)
       const replacementId = hookId
       const afterWrite = secret
-      if (retry === 'rotate') {
-        await t.test('reconcile before rotating again', async () => { await assert.rejects(afterLease(retry), /reconcile/i) })
-        await afterLease()
-      }
+      if (retry === 'rotate') await t.test('reconcile before rotating again', async () => {
+        assert.match(await connect(retry), /pending reconciliation/i)
+        assert.ok(secret === afterWrite)
+      })
       assert.match(await afterLease(retry), /pending/i)
       await t.test('requested ' + retry + ' after an interrupted install', () => {
         assert.equal(secret === afterWrite, retry !== 'rotate')
@@ -372,10 +373,10 @@ for (const provider of ['github', 'forgejo'] as const) {
     assert.match(await connect(), /webhook read and write/)
     refuseInstall = false
     await t.test('a refused connect cannot block repairing an inactive sender', async () => {
-      assert.equal(readRepositorySource((await read()).config)?.pendingInstall, undefined)
+      assert.ok(readRepositorySource((await read()).config)?.pendingInstall)
       const hook = hooks[1] as { active: boolean }
       hook.active = false
-      assert.match(await connect('repair'), /pending/i)
+      assert.match(await afterLease('repair'), /Signed test pending/i)
       assert.ok((hooks[1] as { active: boolean }).active)
     })
     refuseInstall = true
@@ -383,7 +384,7 @@ for (const provider of ['github', 'forgejo'] as const) {
     refuseInstall = false
     const beforeRotation = secret
     await t.test('rotation after a refused repair always changes the signing key', async () => {
-      assert.match(await connect('rotate'), /pending/i)
+      assert.match(await afterLease('rotate'), /Signed test pending/i)
       assert.ok(beforeRotation !== secret)
     })
     if (github) await t.test('a signed ping for a different callback origin cannot verify this attempt', async () => {
@@ -442,7 +443,7 @@ for (const provider of ['github', 'forgejo'] as const) {
       for (const action of ['rotate', 'repair'] as const) {
         await t.test('unresolved rotation blocks a second ' + action + ' before dispatch', async () => {
           refuseInstall = true
-          try { await assert.rejects(afterLease(action), /reconcile/i) } finally { refuseInstall = false }
+          try { assert.match(await connect(action), /pending reconciliation/i) } finally { refuseInstall = false }
         })
       }
       await t.test('connect recovers the live key after a lost rotation and another refusal', async () => {

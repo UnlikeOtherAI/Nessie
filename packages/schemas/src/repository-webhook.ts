@@ -30,10 +30,17 @@ export const RepositoryInstallSchema = z.object({
   action: RepositorySetupSchema.shape.action,
   target: z.string().uuid(),
   interrupted: z.array(z.string().uuid()).max(16).optional(),
-  // A retry started before this deadline must leave confirmation to a later read.
+  // A durable write reservation expires only after the lease and commit grace.
   reconcileUntil: z.number().int().positive().optional(),
 }).strict()
 export type RepositoryInstall = z.infer<typeof RepositoryInstallSchema>
+
+export const RepositoryReadbackSchema = z.object({
+  actor: z.string(), repositoryId: z.string(), triggerId: z.string().uuid(),
+  callbackId: z.string().uuid().optional(), hookId: z.string().optional(),
+  plan: RepositoryInstallSchema,
+}).strict()
+export type RepositoryReadback = z.infer<typeof RepositoryReadbackSchema>
 
 // During a rotation only, keep both values in the existing private secret
 // column. Public configuration stores callback identities, never credentials.
@@ -54,8 +61,10 @@ export const FORGEJO_ACTION_EVENTS = ['action_run_failure', 'action_run_success'
 // Forgejo v15's test endpoint resolves a Git revision and signs its literal
 // spelling as payload.ref. Both ^0 and ~0 select the same commit. Encode a
 // one-use challenge without creating a ref or changing repository contents.
-export const forgejoTestRef = (generation: string): string =>
-  'HEAD' + [...generation.replaceAll('-', '')].map(digit =>
+// Forgejo omits hook identity from test pushes. Encode the actual hook ID
+// in the signed ref alongside the unique generation reserved for its callback.
+export const forgejoTestRef = (generation: string, hookId?: string): string =>
+  'HEAD' + [...generation.replaceAll('-', '') + (hookId ? BigInt(hookId).toString(16).padStart(16, '0') : '')].map(digit =>
     parseInt(digit, 16).toString(2).padStart(4, '0').replace(/[01]/g, bit => bit === '0' ? '~0' : '^0')).join('')
 
 // Only trusted setup writes this record. No CLI credential or machine lease survives setup.
@@ -66,6 +75,7 @@ export const RepositorySourceSchema = RepositorySetupSchema.omit({ action: true,
     generation: z.string().uuid(),
     callbackId: z.string().uuid().optional(),
     callbackOrigin: z.string().url().optional(),
+    needsRepair: z.boolean().optional(),
     proofCallbackId: z.string().uuid().optional(),
     pendingInstall: RepositoryInstallSchema.optional(),
     recoveryIds: z.array(z.string().uuid()).max(16).optional(),
@@ -85,7 +95,8 @@ export const readRepositorySource = (config: unknown): RepositorySource | null =
 }
 export const repositoryVerified = (source: RepositorySource): boolean =>
   Boolean(source.hookId && source.subscribed.length && source.proof && source.proofGeneration === source.generation
-    && (source.provider !== 'github' || source.proofHookId === source.hookId)
+    && source.proofHookId === source.hookId && source.callbackId && source.proofCallbackId === source.callbackId
+    && !source.needsRepair
     && !source.pendingInstall && !source.setupUntil)
 
 export const REPOSITORY_SETUP_SERVER = 'nessie-repository'
@@ -94,7 +105,18 @@ export const RepositoryReplySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('refused'), reason: RepositoryRefusalSchema }).strict(),
   z.object({ kind: z.literal('inspected'), identity: RepositoryIdentitySchema,
     publicKey: z.string().max(1024) }).strict(),
+  z.object({ kind: z.literal('observed'), hook: z.object({
+    hookId: z.string().regex(/^[1-9]\d{0,19}$/), callbackId: z.string().uuid().optional(),
+  }).strict().nullable() }).strict(),
+  z.object({ kind: z.literal('needsRepair') }).strict(),
   z.object({ kind: z.literal('installed'), callbackId: z.string().uuid(), hookId: z.string().regex(/^[1-9]\d{0,19}$/),
     subscribed: z.array(RepositorySignalSchema).max(3) }).strict(),
 ])
 export type RepositoryReply = z.infer<typeof RepositoryReplySchema>
+
+export const repositoryCallbackLabel = (source: RepositorySource, triggerId: string) => {
+  const endpoint = (source.callbackOrigin ?? '') + '/api/triggers/' + triggerId + '/webhook'
+  const issued = new Set([source.callbackId, source.pendingInstall?.target])
+  const urls = [...issued].filter(Boolean).map(marker => endpoint + '?attempt=' + marker)
+  return (source.hookId ? '#' + source.hookId + ' ' : '') + (urls.join(' / ') || endpoint)
+}

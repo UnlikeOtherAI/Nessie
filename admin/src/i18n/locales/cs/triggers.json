@@ -1,5 +1,8 @@
 {
   "repository": {
+    "delete": "Smazat tento spouštěč v Nessie? Historie doručení zůstane zachována. V repozitáři {{repository}} samostatně odstraňte webhook odpovídající údaji {{hook}}.",
+    "needsRepair": "Před ověřením je nutné opravit odesílatele.",
+    "coverage": "Tento spouštěč přijímá události pull requestů z celého repozitáře. Vybraný PR slouží k ověření.",
     "chooseChannel": "Pro připojení repozitáře vyberte kanál projektu.",
     "ticket": "Otevřít ověřovací tiket",
     "name": "GitHub / Forgejo",

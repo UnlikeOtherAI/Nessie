@@ -363,44 +363,42 @@ record a receipt for a live destination. It never starts a run. Check
 sender. Only matching PR or head events count towards observed coverage.
 Use `agent_trigger_update` with `enabled: true` or Resume after verification.
 
-Each connect, repair or rotation pauses intake for verification and starts a
-new proof. GitHub signs the full callback URL in its ping. Its origin, path
-and attempt marker must match the URL reserved during setup. A ping can
-arrive before readback, but its signed hook ID must match the host's result.
-Forgejo signs the literal Git revision in its test push. The Computer requests
-a unique spelling of HEAD using Git's equivalent zero-generation operators.
-No branch or commit changes. A signed review can confirm coverage but cannot
-replace that challenge. Delivery IDs and SHA-256 fingerprints of the signed
-bytes both suppress replay and return the original receipt's key.
+The source receives pull request events for the entire repository. The selected
+PR and head only determine which events demonstrate coverage. A review,
+comment or check for another PR can appear in the same project's bounded
+history. Delivery IDs and signed-body fingerprints both suppress replay.
 
-Repeat the create request after a timeout. The one-use Computer key and
-setup lease each last at most 55 seconds, below the daemon's 60-second call
-timeout. Each write needs ten seconds left on both clocks. A missing or
-malformed install reply leaves the reservation in place until expiry. Retry
-also checks that the prior command has finished or expired before writing.
-For Forgejo, allow another 30 seconds after the lease for a late create to
-commit. A retry during this grace period reports pending reconciliation. It
-cannot verify the trigger. Connect again after the deadline for a fresh list
-and signed proof. A failed authority check cannot undo an administrator's pause.
+Connect, repair and rotation reconcile the existing sender before writing.
+The trigger records the target callback and key before dispatch. Each setup
+lease and one-use Computer key lasts at most 55 seconds. Each write needs ten
+seconds left on both clocks. An uncertain write reserves its callback on
+both providers for another 30 seconds after lease expiry. During that time
+a retry reports when to return and cannot create a hook or claim success.
+A failed host read or refusal preserves the reservation. After the deadline,
+a fresh list determines which callback and key survived. Setup rechecks any
+duplicate's URL and ID before removal and keeps the pinned or current hook.
+Only the confirmed hook at its saved URL or an exact callback among up to
+16 issued IDs qualifies. An unfamiliar or empty attempt stops cleanup.
 
-Set `config.repository.action` to `repair` or `rotate` in the same request.
-Repair can replace an archived proof ticket within this project. Rotation
-generates a new key and retains the confirmed key privately until readback.
-After an interrupted rotation, reconnect before another repair or rotation.
-Readback decides which callback and key survived. During a reconnect only the
-fresh signed challenge can use the retiring key, and only until lease expiry.
-Ordinary events signed with that key cannot establish coverage. Forgejo v15 ignores `config.secret` on edit,
-so replacement requires an explicit repair or rotation. A delayed create can
-leave extra Forgejo hooks. Setup lists hooks before and after writes, keeps
-the pinned or current sender and rechecks each duplicate before removing it.
-Before dispatch the trigger records up to 16 issued callback IDs. Only those
-exact callbacks or the confirmed sender at its saved URL qualify for cleanup.
-An unrecognized bare URL or empty or unfamiliar attempt marker stops setup
-before any deletion. Other hosts, paths and query parameters are left alone.
+Each installation starts paused with a fresh proof. A GitHub ping signs the
+full callback URL including origin and unique attempt, plus the hook ID.
+Forgejo signs a literal Git revision in its test push. The Computer encodes
+the generation and host hook ID with equivalent zero-generation operators
+on HEAD. This changes no branch or commit. A proof racing readback must match
+the promoted callback, generation, key and hook. A retiring key cannot
+establish coverage. Intake rechecks authority under the trigger row lock.
 
-Action checks use the run's own repository and commit. Forgejo review comments
-carrying a review type without a comment ID count towards review coverage.
-Count only events the host reports, since supported events differ across versions.
+Use `config.repository.action` set to `repair` for an inactive or invalid
+sender or a different verification PR, base or ticket in this project.
+Forgejo v15 ignores signing key changes on edit, so repair and rotation may
+replace the owned hook. Rotation keeps at most the confirmed and proposed
+keys privately. An interrupted rotation cannot block repair after readback.
+A failed authority check cannot undo a concurrent administrator's pause.
+
+An authorized administrator can delete the trigger from its detail page.
+This retires the record, preserves history, revokes intake and releases the
+connection for reuse. Remove the indicated webhook separately in the named
+repository. Deletion grants no host access.
 
 Remove the app grant after setup if desired. Enabled receipts wait for routing
 as pending delivery rows. Intake creates no work or dispatch job. Current PR

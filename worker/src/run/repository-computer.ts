@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import { REPOSITORY_SETUP_SERVER, RepositoryReplySchema, type RepositoryInstall, type RepositoryReply, type RepositorySetup } from '@nessie/schemas'
+import { REPOSITORY_SETUP_SERVER, RepositoryReplySchema, type RepositoryReadback, type RepositoryReply, type RepositorySetup } from '@nessie/schemas'
 import type { ExecutorCommandDispatch, ExecutorCommandTarget } from './executor-command-dispatch.js'
 
 export type RepositoryComputer = (input: {
   setup: RepositorySetup
   attemptId: string
-  sender?: { generation: string; expiresAt: number; plan: RepositoryInstall; callbackId?: string;
-    actor: string; repositoryId: string; hookId?: string; triggerId: string; sealed: string }
+  readback?: RepositoryReadback
+  sender?: RepositoryReadback & { generation: string; expiresAt: number; sealed: string }
 }, signal?: AbortSignal) => Promise<RepositoryReply | { kind: 'choose'; executorIds: string[] }>
 
 const response = z.object({ success: z.literal(true),

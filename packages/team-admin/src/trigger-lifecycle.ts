@@ -9,6 +9,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import { preparePrivateTicketOwnerGrantFromActor, extractTriggerEffectiveUserId, parseIntervalMinutes, parseScheduledCronConfig } from '@nessie/runtime'
 import {
+  readRepositorySource,
   HumanAuthorizationOriginSchema,
   BoardResearchAuthorizationSchema,
   isInternalEventTriggerConfig,
@@ -445,7 +446,19 @@ export const deleteAgentTrigger = async (
       where: agentTriggerScopeWhere(scope),
       select: { id: true, type: true, agentId: true, managedSourceKey: true, config: true },
     })
-    if (!trigger || trigger.managedSourceKey) return false
+    if (!trigger) return false
+    if (trigger.managedSourceKey?.startsWith('repository:') && trigger.type === 'webhook') {
+      const source = readRepositorySource(trigger.config)
+      if (!source || source.teamId !== scope.teamId) return false
+      // Keep delivery history. Revoke intake and free the unique slot for
+      // reconnect. The caller has no standing authority on the host.
+      const retired = await tx.agentTrigger.updateMany({ where: {
+        ...agentTriggerScopeWhere(scope), managedSourceKey: trigger.managedSourceKey,
+        scopeProjectId: source.projectId, config: { equals: trigger.config as Prisma.InputJsonValue },
+      }, data: { retiredAt: new Date(), enabled: false, status: 'paused', managedSourceKey: null, signingSecret: null } })
+      return retired.count === 1
+    }
+    if (trigger.managedSourceKey) return false
     if (isJsonRecord(trigger.config) && isJsonRecord(trigger.config.mailboxRouting)) {
       const retired = await tx.agentTrigger.updateMany({ where: agentTriggerScopeWhere(scope),
         data: { retiredAt: new Date(), enabled: false, status: 'paused' } })

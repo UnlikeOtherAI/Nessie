@@ -20,7 +20,7 @@ import {
   visibleTriggerWhere,
 } from '@nessie/team-admin'
 import { repositoryStatus } from './repository-setup.js'
-import { readRepositorySource, AgentTriggerStatusSchema, AgentTriggerVisibilitySchema, parseAgentId } from '@nessie/schemas'
+import { repositoryCallbackLabel, readRepositorySource, AgentTriggerStatusSchema, AgentTriggerVisibilitySchema, parseAgentId } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -227,7 +227,7 @@ export const runAgentTriggerDeleteTool = async (
   }
   await assertOwnTriggerScope(context, member, trigger.agentId, trigger, false)
   if (operatorProjectId) await assertOperatorTriggerUpdateScope(context, { args: {}, operatorProjectId, trigger })
-  if (!await deleteAgentTrigger(context.prisma, triggerScope, {
+  if (!await deleteAgentTrigger(context.prisma, { ...triggerScope, teamId: member.teamId }, {
     actor: { requestId: member.actorContext.actionContext.requestId, userId: member.actorContext.actor.actorId },
   })) {
     throw new Error('Trigger with delivery history cannot be deleted.')
@@ -246,9 +246,12 @@ export const runAgentTriggerDeleteTool = async (
     data: { agentId },
     event: 'agent.updated',
   })
+  const repository = readRepositorySource(trigger.config)
   return {
     inputSummary: `triggerId=${triggerId}`,
-    outputPreview: `Deleted triggerId=${triggerId}.`,
+    outputPreview: `Deleted triggerId=${triggerId}.` + (repository
+      ? ' On ' + repository.host + '/' + repository.repository + ', remove only the webhook for '
+        + repositoryCallbackLabel(repository, triggerId) + '. Host settings were left unchanged.' : ''),
     toolName: 'agent_trigger_delete',
   }
 }

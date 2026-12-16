@@ -43,8 +43,9 @@ if (repository) triggers.push({
     provider: 'github', host: 'github.com', repository: 'demo/app', repositoryId: '23', actor: 'tester',
     teamId: CHANNEL, projectId: AGENT, ticketId: PRIVATE_TRIGGER, generation: SIGNED_TRIGGER,
     pr: 7, head: 'a'.repeat(40), base: 'main', testing: true, hookId: '42',
+    callbackOrigin: 'https://api.example', callbackId: SIGNED_TRIGGER,
     subscribed: ['comments', 'reviews', 'checks'], observed: ['reviews'], readable: ['reviews'],
-    ...(repository === 'verified' ? { proof: 'test', proofHookId: '42', proofGeneration: SIGNED_TRIGGER } : {}),
+    ...(repository === 'verified' ? { proof: 'test', proofHookId: '42', proofCallbackId: SIGNED_TRIGGER, proofGeneration: SIGNED_TRIGGER } : {}),
   } },
 })
 

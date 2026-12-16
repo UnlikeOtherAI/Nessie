@@ -1,4 +1,4 @@
-import { readRepositorySource, repositoryVerified } from '@nessie/schemas'
+import { readRepositorySource, repositoryCallbackLabel, repositoryVerified } from '@nessie/schemas'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { PageBody, PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
@@ -173,14 +173,14 @@ export const TriggerDetailPage = () => {
 
   const source = readRepositorySource(trigger.config)
   const actions: PageHeaderAction[] = readOnly ? [] : [
-    ...(source ? [] : [{
+    {
       icon: 'trash',
       id: 'delete-trigger',
       label: deleteTrigger.isPending ? t('detail.deleting') : t('detail.delete'),
       onSelect: () => setConfirmDeleteOpen(true),
       priority: 10,
     },
-    {
+    ...(source ? [] : [{
       id: 'edit-trigger',
       label: t('detail.edit'),
       onSelect: () => setEditorOpen(true),
@@ -298,7 +298,9 @@ export const TriggerDetailPage = () => {
           />
 
           <ConfirmDialog
-            body={trigger.type === 'ticket_changed' ? t('detail.deleteTicketWarning') : t('detail.deleteWarning')}
+            body={source ? <span className="break-all">{t('repository.delete', {
+              repository: source.host + '/' + source.repository, hook: repositoryCallbackLabel(source, trigger.id),
+            })}</span> : trigger.type === 'ticket_changed' ? t('detail.deleteTicketWarning') : t('detail.deleteWarning')}
             confirmLabel={t('detail.delete')}
             destructive
             onCancel={() => setConfirmDeleteOpen(false)}
