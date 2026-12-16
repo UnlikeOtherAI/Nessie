@@ -14,11 +14,11 @@ export async function wakeStandaloneVerification(prisma: PrismaClient, tx: Prism
     run: { select: { threadId: true } } } })
   const agentId = ticket.authority?.tester?.writerAgentId ?? task?.assigneeAgentId ?? task?.agentId
   if (!agentId) return
-  const room: Prisma.ThreadWhereInput = { channel: { projectId: ticket.projectId, organizationId: ticket.organizationId,
+  const channel: Prisma.ChannelWhereInput = { projectId: ticket.projectId, organizationId: ticket.organizationId,
     deletedAt: null, archivedAt: null, systemChannelType: null, AND: [channelInTeamWhere(teamId)],
     agentBindings: { some: { agentId, principalUserId: null } } } }
-  const original = task?.run?.threadId && await tx.thread.findFirst({ where: { id: task.run.threadId, ...room }, select: { id: true } })
-  const thread = original || await tx.thread.findFirst({ where: { ...room, channel: { ...room.channel,
+  const original = task?.run?.threadId && await tx.thread.findFirst({ where: { id: task.run.threadId, channel }, select: { id: true } })
+  const thread = original || await tx.thread.findFirst({ where: { channel: { ...channel,
     visibility: 'public' } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } })
   if (!thread) return
   await setAgentReminder(prisma, { agentId, threadId: thread.id, runId: null, workId: null,
