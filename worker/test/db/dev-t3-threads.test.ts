@@ -10,6 +10,7 @@ import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors
 import { changeDevPause, interruptPausedDevThreads } from '@nessie/executor-manage'
 import { ensureSharedAgentDm } from '@nessie/team-admin'
 import { runDevMachines } from '../../src/run/dev-machine-tools.js'
+import { checkCapacityWrites, checkTicketReceipt } from './dev-ticket-provenance.js'
 import { readinessChecks } from './dev-t3-readiness-checks.js'
 import { runDevT3Readiness } from '../../src/run/dev-t3-readiness.js'
 import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
@@ -129,6 +130,14 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const result = await executeBuiltinTool('dev_thread_start', start(), ctx)
     assert.equal(result.success, false)
     assert.match(result.output, /No access/)
+  })
+  it('retains a traceable delegated project receipt on the next ticket turn', async () => {
+    await grant(true)
+    await checkTicketReceipt(ctx, environmentId, taskId, seed.editorId)
+  })
+  it('distinguishes ticket capacity from host output at the write gate', async () => {
+    await grant(true)
+    await checkCapacityWrites(ctx, async () => ({ client: await catalog([])(), credentialDigest: 'first' }))
   })
   it('reconciles a lost reply under its original credential and refuses cross-ticket or revoked access', async () => {
     await grant(true)

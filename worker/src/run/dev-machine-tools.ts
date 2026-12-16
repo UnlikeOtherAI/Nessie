@@ -41,7 +41,9 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   const machines = rows.map(m => ({ ...m,
     environments: environments.filter(e => e.machineId === m.id).map(e => e.item) }))
   const unassignedEnvironments = environments.filter(e => !e.machineId).map(e => e.item)
-  if (machines.length || environments.length) {
+  // Ticket capacity is the typed admission catalogue. verifiedTicket stamps the project.
+  // Personal discovery and raw local program results retain their conversation boundary.
+  if (!work && (machines.length || environments.length)) {
     consumedSources.addHostOutputScope(launchConversationScope(context.channel.id))
   }
   const result = DevAgentCapacitySchema.parse({ machines, unassignedEnvironments, placement })
