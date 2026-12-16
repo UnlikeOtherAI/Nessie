@@ -89,8 +89,8 @@ export const ModelPickerPopover = ({
             if (e.key === 'Enter' && cleaned) {
               e.preventDefault()
               const first = filtered.find((m) => m.slug.toLowerCase() === lower) ?? filtered[0]
-              onSelect(first ? first.slug : cleaned)
               onClose()
+              onSelect(first ? first.slug : cleaned)
             }
           }}
           placeholder={t('modelPreferences.picker.modelPlaceholder')}
@@ -116,7 +116,7 @@ export const ModelPickerPopover = ({
                 aria-selected={model.slug === selectedSlug}
                 className={optionClass(model.slug === selectedSlug)}
                 key={model.slug}
-                onClick={() => { onSelect(model.slug); onClose() }}
+                onClick={() => { onClose(); onSelect(model.slug) }}
                 role="option"
                 type="button"
               >
@@ -132,7 +132,7 @@ export const ModelPickerPopover = ({
             <button
               aria-selected={false}
               className={optionClass(false)}
-              onClick={() => { onSelect(cleaned); onClose() }}
+              onClick={() => { onClose(); onSelect(cleaned) }}
               role="option"
               type="button"
             >

@@ -70,7 +70,7 @@ try {
     await page.goto(urlFor('state=long-notes&theme=nessie&shell=1'), { timeout: 120_000 })
     await page.getByTestId('dev-model-preferences-page').waitFor({ timeout: 90_000 })
     await page.waitForTimeout(250)
-    const metrics = await page.locator('textarea[aria-label="Good for on row 1"]').evaluate((el) => {
+    const metrics = await page.locator('textarea[aria-label="What row 1 is good for"]').evaluate((el) => {
       const rect = el.getBoundingClientRect()
       return { width: rect.width, clientHeight: el.clientHeight, scrollHeight: el.scrollHeight }
     })
@@ -104,7 +104,7 @@ try {
     assert.equal(await page.locator('tbody[data-row-id]').count(), initialCount + 1)
 
     // Enter custom slug "my-local-llm" and pick it — draft row must stay visible!
-    const customInput = page.getByPlaceholder('e.g. my-local-model')
+    const customInput = page.getByPlaceholder('Search, or type a model ID')
     await customInput.waitFor({ timeout: 10_000 })
     await customInput.fill('my-local-llm')
     await customInput.press('Enter')
@@ -112,7 +112,7 @@ try {
     assert.equal(await page.locator('tbody[data-row-id]').count(), initialCount + 1)
 
     // Pick custom work type "Writing articles"
-    const customWorkInput = page.getByPlaceholder('e.g. Writing articles')
+    const customWorkInput = page.getByPlaceholder('Search, or type your own')
     await customWorkInput.waitFor({ timeout: 10_000 })
     await customWorkInput.fill('Writing articles')
     await customWorkInput.press('Enter')
@@ -120,7 +120,7 @@ try {
 
     // Fill notes and blur so autosave flushes
     const newRowIdx = initialCount + 1
-    const notesBox = page.locator(`textarea[aria-label="Good for on row ${newRowIdx}"]`)
+    const notesBox = page.locator(`textarea[aria-label="What row ${newRowIdx} is good for"]`)
     await notesBox.fill('Local drafts on studio Mac')
     await notesBox.blur()
     await page.waitForTimeout(400)
@@ -134,7 +134,7 @@ try {
     assert.match(persistedRowText, /my-local-llm/)
     assert.match(persistedRowText, /Writing articles/)
     assert.equal(
-      await page.locator(`textarea[aria-label="Good for on row ${newRowIdx}"]`).inputValue(),
+      await page.locator(`textarea[aria-label="What row ${newRowIdx} is good for"]`).inputValue(),
       'Local drafts on studio Mac',
     )
     assert.deepEqual(errors, [], 'no T1 add-row errors')
