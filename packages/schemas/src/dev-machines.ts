@@ -219,7 +219,8 @@ export type DevPlacementView = z.infer<typeof DevPlacementViewSchema>
 export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true, projects: true })
 const t3Model = z.string().min(1).max(200)
 export const DevT3SelectionSchema = z.object({
-  choiceId: z.string().min(1).max(64), model: t3Model, effort: z.string().min(1).max(64).optional(),
+  environmentId: z.string().uuid(), t3ProjectId: z.string().min(1).max(200),
+  choiceId: z.string().min(1).max(200), model: t3Model, effort: z.string().min(1).max(64).optional(),
   reason: z.string().trim().min(1).max(300), observedAt: time,
 }).strict()
 export const DevT3ReadinessInputSchema = z.object({

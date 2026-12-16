@@ -211,6 +211,7 @@ export const admitRunToolset = async (
       // carries a slug, and the tool is omitted from its schema array rather
       // than offered and denied.
       agentSystemSlug: context.agent.systemSlug ?? null,
+      systemManaged: context.agent.systemManaged === true,
       identityToolIds,
       projectDelegatedToolIds,
       projectOperatorToolIds,

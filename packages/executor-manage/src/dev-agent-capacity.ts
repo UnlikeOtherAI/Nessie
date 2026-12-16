@@ -27,7 +27,7 @@ export const devAgentComputers = async (db: Prisma.TransactionClient, actor: Aut
 }
 
 export type DevAllowanceObservation = {
-  provider: string; shared: string; checkedAt: string; remainingPercent: number
+  provider: string; shared: string; checkedAt: string; remainingPercent: number | null; subscriptionsIncomplete: boolean
 }
 
 export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encryption: EncryptionKeyRingInput,
@@ -42,17 +42,19 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     const running = await devRunningCount(db, machine.id)
     const allowances: DevAllowance[] = []
     if (load) for (const [index, subscription] of (hardware.snapshot?.subscriptions ?? []).entries()) {
-      if (subscription.status !== 'ready') continue
-      const key = subscription.accountKey ?? subscription.account ?? subscription.sourceKey ?? String(index)
-      const label = keyedDigest(encryption, 'dev.allowance', JSON.stringify([machine.id, subscription.provider, key])).slice(-16)
-      if (observe && subscription.windows.length && environmentMachines.includes(machine.id)) {
+      if (observe && environmentMachines.includes(machine.id)) {
         // Never correlate by name, plan or equal readings. Keep even the fingerprint local to this team.
         const shared = subscription.accountKey && actor.tenant.teamId
           ? keyedDigest(encryption, 'dev.shared-allowance', JSON.stringify([actor.tenant.organizationId,
             actor.tenant.teamId, subscription.provider, subscription.accountKey])).slice(-24) : 'unknown'
         observe(machine.id, { provider: subscription.provider, checkedAt: subscription.checkedAt, shared,
-          remainingPercent: Math.min(...subscription.windows.map(window => window.remainingPercent)) })
+          subscriptionsIncomplete: hardware.snapshot?.subscriptionsIncomplete === true,
+          remainingPercent: subscription.status === 'ready' && subscription.windows.length
+            ? Math.min(...subscription.windows.map(window => window.remainingPercent)) : null })
       }
+      if (subscription.status !== 'ready') continue
+      const key = subscription.accountKey ?? subscription.account ?? subscription.sourceKey ?? String(index)
+      const label = keyedDigest(encryption, 'dev.allowance', JSON.stringify([machine.id, subscription.provider, key])).slice(-16)
       for (const window of subscription.windows) {
         allowances.push({ label, provider: subscription.provider,
           remainingPercent: window.remainingPercent, resetsAt: window.resetsAt })

@@ -39,10 +39,14 @@ Start with existing release dates, calendar events and documents. Link the decis
 **Delivered in C1.** [Read-only T3 readiness](../standards/dev-section.md#read-only-t3-planning)
 lets the registered owner ask the granted CTO about a readable Nessie project
 in setup. Setup cannot launch. A ticket uses its own project. Compare the
-twice-weekly findings with listed models, effort values, favourites, a requested
-T3 project default, machine quota and prior launches for this Nessie project.
-Preflight rereads the exact choice. T3 project admission and the account behind
-a provider instance remain unknown. Keep native choices in `coding_session_list`.
+twice-weekly findings with listed models, effort controls, favourites, a requested
+T3 project default and quota per machine and provider. Only ticket work reports
+`nessieAdmission` for Nessie's own capacity and placement checks. Preflight
+reports `catalogMatch` for the exact environment, T3 project and selection.
+`no_reported_constraint` leaves authentication unknown. `no_adapter` concerns
+child tasks. `t3ProjectAdmission` remains `unknown_until_launch`. The configured
+choices in `recordedLaunches` cannot confirm which model ran. Keep native
+choices in `coding_session_list`.
 
 **Reuse.** An authorised person can set up [scheduled work](../../worker/src/run/schedule-tools.ts) with two weekdays and a time zone in conversation. Reuse that recurring task for public release research. A [ticket run](../../worker/src/run/execute/ticket-work-setup.ts) cannot create it. Keep the dated finding separate from live machine eligibility.
 

@@ -9,7 +9,7 @@ import { DevT3Client, DevT3Error } from './dev-t3-client.js'
 
 const connectT3 = async (
   prisma: PrismaClient, resolver: SecretResolver, organizationId: string, instanceId: string, triggerId: string | null,
-  discovery: boolean,
+  discovery: boolean, signal?: AbortSignal, call = callInstanceTool,
 ) => {
   const instance = await prisma.mcpServerInstance.findFirst({
     where: { id: instanceId, organizationId, catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user' },
@@ -23,7 +23,7 @@ const connectT3 = async (
   const secret = await resolver.resolve(credentialRef)
   if (!secret) throw new DevT3Error('signed_out')
   const binding = { instanceId, credentialRef }
-  // A planning read neither registers a trigger dependency nor stops a routine on a rejected token.
+  // Discovery creates no trigger dependency. A confirmed rejection still affects existing dependants.
   const rejected = discovery
     ? await prisma.mcpCredentialFailure.findUnique({
       where: { instanceId_credentialRef: binding }, select: { failedAt: true },
@@ -37,8 +37,10 @@ const connectT3 = async (
   if (transport.transport !== 'http' || !transport.url.startsWith('https://')) throw new DevT3Error('unreachable')
   return {
     credentialDigest: createHash('sha256').update(secret).digest('hex'),
-    client: new DevT3Client((toolName, args) => callInstanceTool({ transport, toolName, args, timeoutMs: 35_000 }),
-      async () => { if (!discovery) await recordMcpCredentialFailure(prisma, binding) }),
+    client: new DevT3Client((toolName, args) => {
+      signal?.throwIfAborted()
+      return call({ transport, toolName, args, timeoutMs: 35_000, abort: signal })
+    }, async () => { await recordMcpCredentialFailure(prisma, binding) }),
   }
 }
 
@@ -47,8 +49,9 @@ export const devT3Connection = (prisma: PrismaClient, resolver: SecretResolver, 
   connectT3(prisma, resolver, organizationId, instanceId, triggerId, false)
 
 export async function readDevT3Connection(prisma: PrismaClient, resolver: SecretResolver, organizationId: string,
-  instanceId: string): Promise<Pick<DevT3Client, 'capabilities' | 'projects' | 'projectRead'>> {
-  return (await connectT3(prisma, resolver, organizationId, instanceId, null, true)).client
+  instanceId: string, signal?: AbortSignal, call = callInstanceTool):
+  Promise<Pick<DevT3Client, 'capabilities' | 'projectPreview' | 'projectRead'>> {
+  return (await connectT3(prisma, resolver, organizationId, instanceId, null, true, signal, call)).client
 }
 
 export const linkedDevInterrupt = (db: PrismaClient, resolver: SecretResolver, connect = devT3Connection) =>

@@ -376,29 +376,29 @@ Removing a registration revokes its grants and keeps the ticket history.
 
 ### Read-only T3 planning
 
-`dev_t3_readiness` is machine-only. People use the CTO conversation and **Dev › Machines › T3 Code**
-(`/dev/machines`). Choose **Use for Dev**, set **Runs on** and grant the agent access in the app's
-**Agents with access**. No separate website page is needed. Only granted environments appear.
+`dev_t3_readiness` is machine-only. Ask a shared agent in conversation. In **Dev › Machines › T3 Code**
+choose **Use for Dev**, set **Runs on** and grant the agent access in the app's **Agents with access**.
+Supervised runs cannot use discovery. Only granted registrations appear.
+- Setup requires the registration owner's live turn in the named project's room or their DM with the
+  agent. Name a readable, active Nessie project in this team. Setup cannot launch.
+- Active ticket work fixes the project. Only this arm reports `nessieAdmission`, covering the start
+  tool, placement and slot checks. Discovery reserves nothing. Launch rechecks admission.
+- The reply retains Dev access, project, conversation and owner restrictions. External sends are blocked.
+  Treat T3 fields as untrusted. The source is `dev_environment`. Native choices stay in `coding_session_list`.
 
-- Setup requires the registration owner's own live turn with the shared agent in a project room
-  or their DM, and a readable Nessie project ID in the selected team. It always reports `launchable: false`.
-- Active ticket work fixes the project. A conflicting ID fails. Only this arm can report
-  `launchable: true` when the start tool and Nessie's placement and capacity checks allow work.
-  Starting rechecks admission. Discovery reserves no slots and changes no grants.
-- Both arms stamp the project, registration owner and conversation. Treat T3 fields as untrusted data.
-  The source is `dev_environment`. Native choices remain in `coding_session_list`.
+T3 can return full catalogues. Discovery previews up to 50 projects per environment, flags
+`projectsTruncated` and reads a requested ID directly. A failed default read leaves it unknown.
+Omission counts cover display limits and ambiguous entries. Favourites come first. `observedAt`
+dates the read. Catalogue age and positive provider authentication remain unknown.
+`no_reported_constraint` means T3 listed no constraint. `no_adapter` rules out child tasks only.
+`catalogMatch` rechecks a selection at most five minutes old against the same environment and T3
+project, opaque choice ID, model and supported effort. `t3ProjectAdmission` stays `unknown_until_launch`.
+`recordedLaunches` counts nonfailed links with thread IDs for this Nessie project and configured
+pair in this environment. Clipped IDs are ambiguous. The executed model remains unconfirmed until C2.
 
-T3 lists at most eight models per provider. `observedAt` dates Nessie's read. Catalogue age is unknown.
-Only launch proves project admission. Favourites and the requested listed T3 project's default are user
-decisions. Exercise counts and latest starts cover nonfailed links with thread IDs for the same Nessie
-project, environment, provider and model. Up to 20 announced IDs can be compared with the list.
-Preflight requires an observation at most five minutes old and the exact choice, model and supported
-effort on a fresh read. An absent model stays unavailable.
-
-Machine quota uses the lowest remaining window for an unambiguous provider reading and its check time.
-Below 15% is low, 15% to below 50% is some, and 50% or more is plenty. Matching monitor fingerprints
-share a team-scoped opaque key. Otherwise sharing is unknown. Never add readings across machines or
-infer which subscription a T3 instance uses.
+Quota appears once per machine and provider. Incomplete, unavailable or ambiguous readings are unknown.
+The lowest remaining window determines the bucket. Below 15% is low, below 50% is some, otherwise plenty.
+Equal monitor fingerprints share a team-scoped key. Never add readings or infer an instance's account.
 
 ## In the phone apps
 

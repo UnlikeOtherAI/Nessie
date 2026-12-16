@@ -1,39 +1,46 @@
 import { readDevAgentCapacity, type DevAllowanceObservation } from '@nessie/executor-manage'
-import { devT3Readiness, DevT3Error, readDevT3Connection, validateDevT3Selection,
+import { devT3Readiness, DevT3Error, DevT3ProjectUnlisted, readDevT3Connection, validateDevT3Selection,
   type DevT3Readiness } from '@nessie/mcp-manage'
-import { DevPlacementSchema, DevT3ReadinessInputSchema, type DevT3ReadinessInput } from '@nessie/schemas'
+import { DevPlacementSchema, DevT3ReadinessInputSchema } from '@nessie/schemas'
 import { authorizeDevReadiness, devReadinessEnvironments } from './dev-thread-authority.js'
 import { actorContextInTeam } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
 type Access = Awaited<ReturnType<typeof authorizeDevReadiness>>
 type Environment = Awaited<ReturnType<typeof devReadinessEnvironments>>['environments'][number]
+type Client = Awaited<ReturnType<typeof readDevT3Connection>>
+type Preview = Awaited<ReturnType<Client['projectPreview']>>
 
 const nextStep = {
-  no_environment: 'dev_machines_use_for_dev', not_granted: 'app_agents_with_access',
-  owner_turn_required: 'ask_registration_owner', signed_out: 'app_sign_in',
+  no_environment: 'dev_machines_use_for_dev', not_granted: 'app_agents_with_access', signed_out: 'app_sign_in',
   unreachable: 'dev_machines_check_connection', invalid_response: 'dev_machines_check_connection',
   project_unlisted: 'choose_listed_project',
 } as const
 
-async function readCatalog(ctx: BuiltinToolRuntimeContext, env: Environment, input: DevT3ReadinessInput,
-  connect: typeof readDevT3Connection) {
-  try {
-    if (!ctx.mcpSecrets) throw new DevT3Error('unreachable')
-    const client = await connect(ctx.prisma, ctx.mcpSecrets.resolver, env.organizationId, env.instanceId)
-    const projects = await client.projects()
-    if (input.t3ProjectId && !projects.some(project => project.id === input.t3ProjectId)) {
-      return { reason: 'project_unlisted' as const, projects }
+async function readCatalog(ctx: BuiltinToolRuntimeContext, env: Environment, projectId: string | undefined,
+  connect: typeof readDevT3Connection, signal: AbortSignal) {
+  if (!ctx.mcpSecrets) throw new DevT3Error('unreachable')
+  const client = await connect(ctx.prisma, ctx.mcpSecrets.resolver, env.organizationId, env.instanceId, signal)
+  signal.throwIfAborted()
+  const preview = await client.projectPreview()
+  signal.throwIfAborted()
+  const capabilities = await client.capabilities()
+  let project: Awaited<ReturnType<Client['projectRead']>> | 'unknown' | undefined
+  let unlisted = false
+  if (projectId) {
+    signal.throwIfAborted()
+    try {
+      project = await client.projectRead(projectId)
+    } catch (error) {
+      if (error instanceof DevT3Error && error.state === 'signed_out') throw error
+      project = 'unknown'
+      unlisted = error instanceof DevT3ProjectUnlisted
     }
-    const project = input.t3ProjectId ? await client.projectRead(input.t3ProjectId) : undefined
-    const capabilities = await client.capabilities()
-    return { projects, project, capabilities, observedAt: new Date() }
-  } catch (error) {
-    return { reason: error instanceof DevT3Error ? error.state : 'unreachable' as const, projects: [] }
   }
+  return { ...preview, project, capabilities, unlisted, observedAt: new Date() }
 }
 
-async function exercises(ctx: BuiltinToolRuntimeContext, access: Access, environmentId: string) {
+async function launchHistory(ctx: BuiltinToolRuntimeContext, access: Access, environmentId: string) {
   const { organizationId, teamId, projectId } = access
   const rows = await ctx.prisma.devThreadLink.groupBy({
     by: ['provider', 'model'],
@@ -46,14 +53,14 @@ async function exercises(ctx: BuiltinToolRuntimeContext, access: Access, environ
 }
 
 // The monitor knows the machine's accounts. T3 never says which one a particular instance uses.
-function quota(driver: DevT3Readiness['choices'][number]['driverKind'], readings: DevAllowanceObservation[]) {
-  const provider = driver === 'claudeAgent' ? 'claude' : driver
+export function quota(provider: string, readings: DevAllowanceObservation[]) {
   const matches = readings.filter(reading => reading.provider === provider)
   const keys = new Set(matches.map(reading => reading.shared))
-  if (!matches.length || keys.size !== 1 || (keys.has('unknown') && matches.length > 1)) {
+  if (readings.some(item => item.subscriptionsIncomplete) || matches.some(item => item.remainingPercent === null)
+    || keys.size !== 1 || (keys.has('unknown') && matches.length > 1)) {
     return { bucket: 'unknown', shared: 'unknown', checkedAt: null }
   }
-  const remaining = Math.min(...matches.map(reading => reading.remainingPercent))
+  const remaining = Math.min(...matches.map(reading => reading.remainingPercent!))
   return { bucket: remaining >= 50 ? 'plenty' : remaining >= 15 ? 'some' : 'low',
     shared: matches[0]!.shared, checkedAt: matches.map(reading => reading.checkedAt).sort()[0] }
 }
@@ -74,42 +81,102 @@ async function capacityFor(ctx: BuiltinToolRuntimeContext, access: Access, envir
       : !placement?.platform && !placement?.pinnedMachineId
     return {
       capacity: machine ? { sessions: machine.sessions, admission: machine.now.sessions } : null,
-      launchable: Boolean(access.taskId && ctx.resolvedBuiltinToolIds?.has('dev_thread_start') && admitted),
+      ...(access.taskId ? { nessieAdmission: Boolean(ctx.resolvedBuiltinToolIds?.has('dev_thread_start') && admitted) } : {}),
       readings: machine ? readings.get(machine.id) ?? [] : [],
     }
   }
+}
+
+// Charge complete JSON records, including string escaping. Reserve space for counters and the envelope.
+function boundedCatalog(catalog: DevT3Readiness & Preview, limit: number) {
+  const { choices, projects, announced, ...base } = catalog
+  let left = limit - JSON.stringify(base).length - 160
+  function fits(item: unknown, reserve = 0) {
+    const cost = JSON.stringify(item).length + 1
+    if (left < cost + reserve) return false
+    left -= cost
+    return true
+  }
+  const visible: DevT3Readiness['choices'] = []
+  const titles = projects.filter(project => fits(project, limit * 0.75))
+  const comparisons = announced.filter(item => fits(item, limit * 0.60))
+  for (const choice of choices) {
+    const entry = { ...choice, models: [] as typeof choice.models }
+    if (!fits(entry, 8)) break
+    left -= 8
+    entry.models = choice.models.filter(model => fits(model))
+    entry.omittedModels += choice.models.length - entry.models.length
+    visible.push(entry)
+  }
+  return { ...base, projects: titles, projectsTruncated: base.projectsTruncated || titles.length < projects.length,
+    choices: visible, omittedProviders: base.omittedProviders + choices.length - visible.length,
+    announced: comparisons, omittedAnnouncements: announced.length - comparisons.length }
 }
 
 export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: unknown,
   connect = readDevT3Connection): Promise<ToolExecutionResult> {
   const input = DevT3ReadinessInputSchema.parse(args)
   const access = await authorizeDevReadiness(ctx, input.projectId)
-  const { environments, emptyState } = await devReadinessEnvironments(ctx, access, input.environmentId)
+  const encryption = ctx.executorCommandEncryptionSecret
+  if (!encryption) throw new Error('T3 discovery requires an encryption key.')
+  const environmentId = input.environmentId ?? input.selection?.environmentId
+  const t3ProjectId = input.t3ProjectId ?? input.selection?.t3ProjectId
+  const { environments, emptyState, truncated } = await devReadinessEnvironments(ctx, access, environmentId)
   const capacity = await capacityFor(ctx, access, environments)
   const results = []
-  const choices: DevT3Readiness['choices'] = []
+  const quotas = new Map<string, { machineId: string; provider: string } & ReturnType<typeof quota>>()
+  let target: DevT3Readiness['choices'] | null = null
+  let projectConfirmed = false
+  const deadline = AbortSignal.timeout(20_000)
+  const expired = new Promise<never>((_, reject) => {
+    if (environments.length) deadline.addEventListener('abort', () => reject(new DevT3Error('unreachable')), { once: true })
+  })
   for (const env of environments) {
-    const catalog = await readCatalog(ctx, env, input, connect)
-    const { capacity: machine, launchable, readings } = capacity(env)
-    const base = { environmentId: env.id, machineId: env.machineId, projects: catalog.projects,
-      source: 'dev_environment', catalogAge: 'unknown' }
-    if (catalog.reason) {
-      results.push({ ...base, state: 'unknown', reason: catalog.reason, nextStep: nextStep[catalog.reason],
-        observedAt: new Date().toISOString(), launchable: false })
+    const { readings, ...machine } = capacity(env)
+    const base = { machineId: env.machineId, ...machine }
+    let catalog
+    try {
+      deadline.throwIfAborted()
+      catalog = await Promise.race([readCatalog(ctx, env, t3ProjectId, connect, deadline), expired])
+    } catch (error) {
+      const reason = error instanceof DevT3Error ? error.state : 'unreachable'
+      results.push({ ...base, environmentId: env.id, state: 'unknown', reason, nextStep: nextStep[reason],
+        source: 'dev_environment', observedAt: new Date().toISOString(), t3ProjectAdmission: 'unknown_until_launch' })
       continue
     }
-    const readiness = devT3Readiness(env.id, catalog.capabilities, catalog.observedAt,
-      await exercises(ctx, access, env.id), input.announced, catalog.project)
-    choices.push(...readiness.choices)
-    results.push({ ...base, ...readiness, state: 'listed', capacity: machine, launchable,
-      ...(!env.machineId ? { nextStep: 'dev_machines_runs_on' } : {}),
-      choices: readiness.choices.map(choice => ({ ...choice, machineQuota: quota(choice.driverKind, readings) })) })
+    const readiness = devT3Readiness({ ...access, environmentId: env.id, encryption }, catalog.capabilities,
+      catalog.observedAt, await launchHistory(ctx, access, env.id), input.announced, catalog.project)
+    if (input.selection) {
+      target = readiness.choices
+      projectConfirmed = !!catalog.project && catalog.project !== 'unknown'
+    }
+    const report = boundedCatalog({ ...readiness, projects: catalog.projects,
+      projectsTruncated: catalog.projectsTruncated }, Math.floor(21_000 / environments.length))
+    if (env.machineId) for (const choice of report.choices) {
+      const provider = choice.driverKind === 'claudeAgent' ? 'claude' : choice.driverKind
+      const key = JSON.stringify([env.machineId, provider])
+      if (!quotas.has(key)) quotas.set(key, { machineId: env.machineId, provider, ...quota(provider, readings) })
+    }
+    results.push({ ...base, ...report, state: 'listed',
+      ...(catalog.unlisted ? { reason: 'project_unlisted', nextStep: nextStep.project_unlisted }
+        : !env.machineId ? { nextStep: 'dev_machines_runs_on' } : {}) })
   }
-  const anyListed = results.some(result => result.state === 'listed')
   const result = {
-    ...(results.length ? { state: anyListed ? 'listed' : 'unknown' } : { state: emptyState, nextStep: nextStep[emptyState] }),
+    ...(results.length ? { state: results.some(item => item.state === 'listed') ? 'listed' : 'unknown' }
+      : { state: emptyState, nextStep: nextStep[emptyState] }),
     arm: access.taskId ? 'ticket' : 'setup', projectId: access.projectId, environments: results,
-    ...(input.selection ? { preflight: validateDevT3Selection(input.selection, anyListed ? choices : null) } : {}),
+    environmentsTruncated: truncated, machineQuotas: [...quotas.values()], omittedQuotas: 0,
+    ...(input.selection ? { preflight: validateDevT3Selection(input.selection, {
+      environmentId: environmentId!, t3ProjectId: t3ProjectId!, choices: target, projectConfirmed,
+    }) } : {}),
+  }
+  while (JSON.stringify(result).length > 28_000 && result.machineQuotas.length) {
+    result.machineQuotas.pop()
+    result.omittedQuotas++
+  }
+  while (JSON.stringify(result).length > 28_000 && results.length) {
+    results.pop()
+    result.environmentsTruncated = true
   }
   return { toolName: 'dev_t3_readiness', inputSummary: '', outputPreview: JSON.stringify(result) }
 }

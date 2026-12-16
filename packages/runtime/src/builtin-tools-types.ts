@@ -66,6 +66,8 @@ export type BuiltinToolDefinition = {
    * never offered, or shown as holding, a tool that can only refuse it.
    */
   sharedAgentOnly?: boolean
+  /** Personal connector discovery is withheld from supervised runs. */
+  personalConnectorDiscovery?: boolean
   /**
    * Allows an explicitly granted shared agent to use this user-authorized
    * project tool only from a live project conversation or its bounded durable

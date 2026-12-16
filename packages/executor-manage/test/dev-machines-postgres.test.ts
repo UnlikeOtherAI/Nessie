@@ -292,6 +292,13 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     assert.notEqual(observations[0]?.shared, 'unknown')
     assert.deepEqual(observations, await observe())
     assert.ok(!JSON.stringify(observations).includes(accountKey) && !JSON.stringify(observations).includes(account))
+    await db.executor.update({ where: { id: world.executorId }, data: {
+      monitorCiphertext: encryptExecutorCommandJson(secret, { ...identified, subscriptionsIncomplete: true,
+        subscriptions: [...identified.subscriptions, { ...snapshot.subscriptions[0], windows: [], status: 'unavailable' }] }),
+    } })
+    const incomplete = await observe()
+    assert.equal(incomplete[0]?.subscriptionsIncomplete, true)
+    assert.equal(incomplete[1]?.remainingPercent, null)
     const [stale] = await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, new Date(+now + 30_001))
     assert.equal(stale?.load, null)
     assert.deepEqual(stale?.allowances, [])
