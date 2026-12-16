@@ -51,7 +51,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     AT_REST_SECRET_PURPOSE.executorCommand, JSON.stringify(input))
   const branch = 'nessie/' + taskId + '/' + workId
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
-  const intent: LaunchIntent = { sealedStart, transfer, grant, policy: digest(route), instanceId: env.instanceId, environmentId,
+  const intent: LaunchIntent = { sealedStart, transfer, grant, policy: digest(route),
+    instanceId: env.instanceId, environmentId,
     t3ProjectId: input.t3ProjectId, repository: route.repository, choice: plan.choice, exhausted: plan.exhausted,
     checkedAt: plan.checked.checkedAt, reason: input.selectionReason, effort: plan.checked.effort,
     provider: plan.checked.modelSelection.instanceId }
@@ -67,7 +68,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   if (!savedRequest || reserved.id !== savedRequest.prior.id) throw new Error('Missing T3 launch receipt.')
   const { prior: link, original: writer } = savedRequest
   if (!isDeepStrictEqual(writer.intent.choice, plan.choice) || writer.intent.provider !== intent.provider
-    || !isDeepStrictEqual(writer.intent.transfer, transfer) || writer.intent.policy !== intent.policy || link.credentialDigest !== plan.credentialDigest) {
+    || !isDeepStrictEqual(writer.intent.transfer, transfer) || writer.intent.policy !== intent.policy
+    || link.credentialDigest !== plan.credentialDigest) {
     throw new Error('Conflicting T3 launch receipt.')
   }
   if (!link.threadId) {

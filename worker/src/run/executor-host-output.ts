@@ -99,7 +99,8 @@ export const loadCheckpointHostOutputScopes = async (
         OR: [
           { executorBinding: { operationKey: { in: [...HOST_OUTPUT_OPERATION_KEYS] } } },
           { toolName: { in: HOST_OUTPUT_TOOL_NAMES } },
-          // Ticket runs receive only a static refusal, never a planning report.
+          // Ticket readiness refuses. Ticket capacity is a typed project catalogue.
+          // Personal discovery on either tool retains the original conversation boundary.
           { toolName: { in: ['dev_t3_readiness', 'dev_machines'] }, run: { ticketWorkId: null } },
         ],
       },

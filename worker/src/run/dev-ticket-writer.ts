@@ -15,7 +15,8 @@ export type LaunchIntent = {
   reason: string; effort: string | boolean | null; provider: string
 }
 export type TicketWriter = WriterFence & {
-  withdrawnAt: Date | null; pendingTurn: string | null; id: string; machineId: string; sessionId: string | null; requestKey: string; branch: string; worktree: string | null
+  withdrawnAt: Date | null; pendingTurn: string | null; id: string; machineId: string;
+  sessionId: string | null; requestKey: string; branch: string; worktree: string | null
   intent: LaunchIntent; prNumber: number | null; prHead: string | null; prAttemptAt: Date | null
   lastRunId: string | null; releasedAt: Date | null; observed: { model: string; effort: string | null } | null
 }
@@ -46,8 +47,10 @@ export async function launchGrant(tx: Db, scope: WriterFence, instanceId: string
 
 export async function currentWriter(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader,
   lock = false) {
-  if (writer.releasedAt || writer.withdrawnAt || writer.id !== link.id || writer.taskId !== link.taskId || writer.agentId !== link.agentId
-    || writer.organizationId !== link.organizationId || writer.teamId !== link.teamId || writer.projectId !== link.projectId
+  if (writer.releasedAt || writer.withdrawnAt || writer.id !== link.id || writer.taskId !== link.taskId
+    || writer.agentId !== link.agentId
+    || writer.organizationId !== link.organizationId || writer.teamId !== link.teamId
+    || writer.projectId !== link.projectId
     || writer.intent.environmentId !== link.environmentId || writer.intent.t3ProjectId !== link.remoteProjectId
     || writer.sessionId !== link.threadId || (lock ? !await lockWriterFence(db, writer)
       : !sameWriterFence(writer, await ticketWriterFence(db, writer.workId)))) {
@@ -76,7 +79,8 @@ export function threadEvidence(row: TicketWriter, page: Page) {
   // The configured pair in the thread header is not evidence of a started run.
   const run = page.recentRuns?.find(run => run.runId === row.lastRunId && run.startedAt)
   return { worktree: thread.worktreePath && thread.branch === row.branch ? thread.worktreePath : null,
-    observed: run ? { runId: run.runId, provider: run.providerInstanceId, model: run.model, effort: run.effort ?? null } : null }
+    observed: run ? { runId: run.runId, provider: run.providerInstanceId, model: run.model,
+      effort: run.effort ?? null } : null }
 }
 
 export async function recordThreadEvidence(tx: Db, writer: TicketWriter, page: Page) {

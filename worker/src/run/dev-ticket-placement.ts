@@ -66,7 +66,8 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
       if (route === other) throw new Error(machine.now.sessions.reason ?? 'no_machine')
       continue
     }
-    if (input.platform && input.platform !== machine.platform || input.requires.some(dep => !other.installed.includes(dep))) {
+    if (input.platform && input.platform !== machine.platform
+      || input.requires.some(dep => !other.installed.includes(dep))) {
       if (route === other) throw new Error('Required platform or tools unavailable. Ask the Computer owner to approve setup.')
       continue
     }

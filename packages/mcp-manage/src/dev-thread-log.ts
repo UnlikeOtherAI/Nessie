@@ -32,7 +32,8 @@ export const linkedSession = (row: DevThreadLink, machine: { id: string; label: 
     id: row.id, source: 't3', role: row.role, title: row.title, state: row.state,
     waiting: row.waitingKind && row.waitingKind !== 'pending'
       ? { kind: row.waitingKind, answerableHere: false } : null,
-    machine, provider: row.provider?.slice(0, 60) ?? null, model: row.model?.slice(0, 120) ?? null, parentId: row.parentId,
+    machine, provider: row.provider?.slice(0, 60) ?? null, model: row.model?.slice(0, 120) ?? null,
+    parentId: row.parentId,
     startedAt: row.startedAt.toISOString(), updatedAt: row.updatedAt.toISOString(), openUrl: row.openUrl,
       watchPath: null,
   })
@@ -64,7 +65,8 @@ export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'>,
 }
 
 export async function linkedThreadLog(prisma: PrismaClient, client: DevT3Client, link: DevThreadLink,
-  query: DevSessionLogQuery, machine: { id: string; label: string } | null): Promise<DevSessionLog> {
+  query: DevSessionLogQuery, machine: { id: string; label: string } | null,
+  verify?: (page: Awaited<ReturnType<DevT3Client['read']>>) => Promise<void>): Promise<DevSessionLog> {
   if (!link.threadId || (query.before !== undefined
     && query.after !== undefined)) throw new RangeError('Invalid thread page')
   const page = await client.read(link.threadId, {
@@ -72,6 +74,7 @@ export async function linkedThreadLog(prisma: PrismaClient, client: DevT3Client,
     ...(query.after !== undefined ? { afterPosition: cursorOf(query.after) }
       : { beforePosition: query.before === undefined ? Number.MAX_SAFE_INTEGER : cursorOf(query.before) }),
   })
+  await verify?.(page)
   const { snapshot } = observeDevThread(link, page)
   await prisma.devThreadLink.updateMany({ where: { id: link.id, threadId: link.threadId,
     updatedAt: link.updatedAt }, data: snapshot })

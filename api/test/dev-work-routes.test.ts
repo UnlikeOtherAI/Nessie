@@ -123,7 +123,8 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     }
   })
   it('serves a machine pause and the subsequent admission refusal through the ticket HTTP endpoint', async () => {
-    const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId, pairingOwnerUserId: userId,
+    const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
+      pairingOwnerUserId: userId,
       label: 'Test host', scopeKind: 'private', devPausedAt: new Date(), status: 'online' } })
     const link = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
     const catalog = await prisma.mcpCatalogEntry.create({ data: { name: randomUUID(), label: 'T3 fixture', description: '',

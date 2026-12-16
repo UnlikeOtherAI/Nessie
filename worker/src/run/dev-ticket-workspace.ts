@@ -63,7 +63,8 @@ export function offeredModels(route: TicketWorkspace, capabilities: Catalogue, e
   return devT3Readiness(scope, capabilities, new Date(), null).choices
     .filter(row => allowed.has(row.choiceId) && ['no_reported_constraint', 'no_adapter'].includes(row.status))
     .slice(0, 8).map(row => ({ choiceId: row.choiceId, driver: row.driverKind,
-      models: row.models.slice(0, 25).map(m => ({ model: m.model, effortOptionId: m.effortOptionId, efforts: m.efforts })) }))
+      models: row.models.slice(0, 25).map(m => ({ model: m.model, effortOptionId: m.effortOptionId,
+        efforts: m.efforts })) }))
 }
 
 export async function verifyChoice(route: TicketWorkspace, client: DevT3Client, input: StartArgs,

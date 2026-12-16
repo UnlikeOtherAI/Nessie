@@ -1,10 +1,11 @@
+import { nativeTicketReceipt } from '../../src/run/ticket-native-writer.js'
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import {
   assertExecutorMcpCallPayload, closeTicketWorkSessionsInTransaction, createExecutorCommand,
   localTicketCodingBindingAvailable, pollExecutorCommand, recordExecutorCommandReceipt,
-  ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf,
+  ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf, reserveTicketWriter, ticketWriterFence,
 } from '@nessie/executor-manage'
 import { canonicalExecutorJson, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assignProjectTask } from '@nessie/team-admin'
@@ -105,6 +106,15 @@ const withDispatchedStart = async (
       { commandId, occurredAt: new Date().toISOString(), state }, undefined)
     await receipt('accepted')
     await receipt('started')
+    if (workerRole === 'implementer') {
+      assert.deepEqual(await nativeTicketReceipt(prisma, scope), {
+        kind: 'native', requestKey: polled.idempotencyKey, state: 'started', sessionId: null,
+      })
+      const fence = await ticketWriterFence(prisma, scope.workId)
+      assert.ok(fence)
+      assert.equal(await prisma.$transaction(tx => reserveTicketWriter(tx, { ...fence, id: randomUUID(),
+        source: 't3', requestKey: randomUUID(), machineId: randomUUID(), intent: {} })), false)
+    }
 
     const closes = (id: string) => prisma.executorCodingSessionCloseRequest.findMany({
       where: { executorId, sessionId: id }, select: { ownerKey: true, reason: true },
@@ -121,7 +131,15 @@ const withDispatchedStart = async (
     const digest = createHash('sha256').update(canonicalExecutorJson(result)).digest('hex')
     const ack = { commandId, occurredAt: new Date().toISOString(), resultDigest: `sha256:${digest}`,
       state: 'result_acknowledged' }
-    const acknowledge = () => recordExecutorCommandReceipt(prisma, LANE_SECRET, executorId, ack, result)
+    const acknowledge = async () => {
+      await recordExecutorCommandReceipt(prisma, LANE_SECRET, executorId, ack, result)
+      if (workerRole === 'implementer') {
+        const current = await nativeTicketReceipt(prisma, scope)
+        if (current?.kind !== 'blocked') assert.deepEqual(current, {
+          kind: 'native', requestKey: polled.idempotencyKey, state: 'result_acknowledged', sessionId,
+        })
+      }
+    }
     const statusAccess = () => assertExecutorMcpCallPayload(prisma, binding.id, {
       ...request, args: { server: 'coding-sessions', tool: 'session_status', arguments: { sessionId } },
     }, payload.actorContext)
@@ -226,6 +244,10 @@ for (const role of ['implementer', 'reviewer'] as const) {
       await acknowledge()
       await acknowledge()
       const work = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: scope.workId } })
+      if (role === 'implementer') {
+        const receipt = await nativeTicketReceipt(prisma, scope)
+        assert.equal(receipt?.kind === 'native' && receipt.sessionId, body.sessionId)
+      }
       const origin = ticketWorkSessionOriginsOf(work.sessionOrigins)[body.sessionId]
       assert.deepEqual(work.sessionIds, [body.sessionId])
       assert.deepEqual([origin?.role ?? 'implementer', origin?.actorUserId, origin?.contextId, origin?.executorId],

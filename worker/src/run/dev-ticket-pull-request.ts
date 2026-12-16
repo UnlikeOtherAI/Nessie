@@ -49,7 +49,8 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
   const prefix = 'https://' + repo.host + '/' + repo.repository + (github ? '/pull/' : '/pulls/')
   const url = input.pullRequestUrl
   const expected = url ? number.safeParse(Number(url.slice(prefix.length))).data : undefined
-  if (url && (!expected || url !== prefix + expected || writer.prNumber && writer.prNumber !== expected)) throw mismatch()
+  if (url && (!expected || url !== prefix + expected
+    || writer.prNumber && writer.prNumber !== expected)) throw mismatch()
   const marker = '<!-- nessie-ticket ' + writer.taskId + ' writer ' + (writer.intent.transfer?.marker ?? writer.id) + ' -->'
   const sameRepo = (value: z.infer<typeof repository>) => String(value.id) === repo.repositoryId
     && value.full_name.toLowerCase() === repo.repository.toLowerCase()
@@ -88,7 +89,8 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
   const value = pull.parse(await request(root + '/pulls/' + selected))
   if (value.number !== selected || value.html_url !== prefix + selected || value.user.login !== repo.publisher
     || !value.body.split(/\r?\n/).includes(marker) || !sameRepo(value.base.repo) || !sameRepo(value.head.repo)
-    || value.base.ref !== repo.base || value.head.ref !== writer.branch || value.head.sha !== input.head) throw mismatch()
+    || value.base.ref !== repo.base || value.head.ref !== writer.branch
+    || value.head.sha !== input.head) throw mismatch()
   await checkBranch()
   return { number: selected, head: input.head, pullRequestUrl: value.html_url }
 }

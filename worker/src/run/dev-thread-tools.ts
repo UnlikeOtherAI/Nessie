@@ -40,7 +40,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     if (writer) await currentWriter(prisma, writer, link, readRoutes)
   }
   await revalidate()
-  const { client, credentialDigest } = await connect(prisma, mcpSecrets.resolver, auth.organizationId, auth.env.instanceId,
+  const { client, credentialDigest } = await connect(prisma, mcpSecrets.resolver, auth.organizationId,
+    auth.env.instanceId,
     auth.triggerId)
   if (writer && credentialDigest !== link.credentialDigest) throw new Error('The T3 sign-in changed.')
   const checkAdmission = async (tx: Prisma.TransactionClient) => {
@@ -73,12 +74,22 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       const page = await confirmWorkspace()
       if (page.thread.activeRunId !== null || !page.recentRuns?.some(r => r.startedAt
         && r.runId === writer.lastRunId && r.status === 'completed')) throw new Error('Wait for the writer to finish.')
-      return publishTicket(prisma, writer, link, input, readRoutes, async () => { await revalidate(); await admission() })
+      return publishTicket(prisma, writer, link, input, readRoutes, async () => {
+        await revalidate()
+        await admission()
+      })
     }
     case 'dev_thread_read': {
       const page = linkArgs.extend({ limit: z.number().int().min(1).max(100).default(50), before: z.string().optional(),
         after: z.string().optional() }).parse(args)
-      const log = await linkedThreadLog(prisma, client, link, page, null)
+      const log = await linkedThreadLog(prisma, client, link, page, null, async response => {
+        if (!writer) return
+        if (writer.pendingTurn || response.thread.latestRunId !== writer.lastRunId) {
+          throw new Error('Reconcile the original T3 turn before reading results.')
+        }
+        await revalidate()
+        await recordThreadEvidence(prisma, writer, response)
+      })
       await revalidate()
       return log
     }
@@ -86,6 +97,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       const input = linkArgs.extend({ timeoutMs: z.number().int().min(1).max(30_000).default(10_000) }).parse(args)
       const result = await client.wait(link.threadId, input.timeoutMs)
       await revalidate()
+      if (writer && (writer.pendingTurn || result.runId !== writer.lastRunId)) {
+        throw new Error('Wait returned a different T3 turn.')
+      }
       return result
     }
     case 'dev_thread_send': {

@@ -17,7 +17,8 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
       select: { status: true, endedAt: true, task: { select: { assignmentRevision: true, startGeneration: true } } } })
     // Parking or waiting for a Computer retains the reservation and the original outcome.
     if (work && !work.endedAt && ['parked', 'waiting_machine', 'queued'].includes(work.status)
-      && work.task.assignmentRevision === writer.assignmentRevision && work.task.startGeneration === writer.generation) return
+      && work.task.assignmentRevision === writer.assignmentRevision
+      && work.task.startGeneration === writer.generation) return
     try {
       await currentWriter(db, writer, link, routes)
       return

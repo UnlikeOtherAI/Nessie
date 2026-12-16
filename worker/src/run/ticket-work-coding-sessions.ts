@@ -1,3 +1,4 @@
+import { nativeTicketReceipt } from './ticket-native-writer.js'
 import { safeDevT3Field } from '@nessie/mcp-manage'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
@@ -65,14 +66,13 @@ const refusal = (args: Record<string, unknown>, output: string): AgenticToolResu
 
 /**
  * The ticket's sessions as the record and the machine's last report hold
- * them, each with its role: a start whose answer was lost is taken back onto
- * the record here, by its forced title under the ticket's own owner key —
- * the ticket's title for the implementer, `ticketWorkReviewTitle` for the
- * reviewer. Live is `liveTicketWorkSessions`'s rule.
+ * them, each with its role. An implementation with a writer receipt must match
+ * its acknowledged daemon command. Only legacy starts rely on the forced title.
  */
 const ticketSessions = async (
   prisma: PrismaClient,
   scope: TicketWorkCodingScope,
+  receipt: Awaited<ReturnType<typeof nativeTicketReceipt>>,
 ): Promise<{ live: TicketSession[]; recorded: string[]; uncertain: Set<TicketWorkSessionRole> }> => {
   const [work, executor] = await Promise.all([
     prisma.agentTicketWork.findUnique({
@@ -90,8 +90,9 @@ const ticketSessions = async (
   const reported = reportedExecutorCodingSessions(executor?.localMcp)
     .filter((session) => session.ownerKey === scope.ownerKey)
   for (const session of reported) {
-    const role = session.title === scope.title ? 'implementer'
-      : session.title === ticketWorkReviewTitle(scope.title) ? 'reviewer' : null
+    const role = receipt?.kind === 'native' && session.sessionId === receipt.sessionId ? 'implementer'
+      : session.title === ticketWorkReviewTitle(scope.title) ? 'reviewer'
+        : !receipt && session.title === scope.title ? 'implementer' : null
     // A lost start has no origin. One with an origin was recorded and then let go — closed by the
     // agent, released when the work left, or closed in the heartbeat intake (T5) — and stays out.
     if (!recorded.includes(session.sessionId) && !origins[session.sessionId] && role && session.status !== 'closed') {
@@ -265,27 +266,24 @@ export const ticketWorkCodingSessions = (
     const args = { ...rawArgs }
     const local = localBindingAvailable ? await localTicketSessions(prisma, scope, localBindingAvailable) : null
     if (localBindingAvailable && !local) return refusal(args, 'Ticket coding access is no longer available.')
-    const sessionsForTicket = () => local ?? ticketSessions(prisma, scope)
+    const receipt = await nativeTicketReceipt(prisma, scope)
+    if (receipt?.kind === 'blocked') {
+      return refusal(args, 'Reconcile the original ticket writer before using another coding session.')
+    }
+    const sessionsForTicket = () => local ?? ticketSessions(prisma, scope, receipt)
     delete args.deliveryReviewKey
     if (TERMINAL_SESSION_TOOL_NAMES.has(toolName)) {
       return refusal(args, 'This ticket interface offers coding sessions; terminal sessions are unavailable.')
     }
-    if (toolName === CODING_SESSION_TOOL_NAMES.start) {
-      const [claim] = await prisma.$queryRaw<{ source: string; sameAssignment: boolean; sameMachine: boolean;
-        requestKey: string; sessionId: string | null }[]>`
-        SELECT source, work_id = ${scope.workId}::uuid AS "sameAssignment",
-          machine_id = ${scope.executorId}::uuid AS "sameMachine", request_key AS "requestKey", session_id AS "sessionId"
-        FROM dev_ticket_writers WHERE task_id = ${scope.taskId}::uuid AND organization_id = ${scope.organizationId}::uuid
-          AND released_at IS NULL`
-      if (claim && (claim.source !== 'native' || !claim.sameAssignment || !claim.sameMachine)) {
-        return refusal(args, 'This ticket already has a writer. Reconcile the original session before moving work.')
-      }
-      if (claim && !claim.sessionId && args.role !== 'reviewer') {
-        return refusal(args, 'A native start is unresolved. Check the original command ' + claim.requestKey + '.')
-      }
+    if (receipt && toolName === CODING_SESSION_TOOL_NAMES.start && args.role !== 'reviewer') {
+      const key = receipt.requestKey
+      return refusal(args, receipt.sessionId
+        ? 'The original start ' + key + ' returned ' + receipt.sessionId + '. Use coding_session_list.'
+        : 'The original start ' + key + ' is unresolved. Use coding_session_list to check the same command.')
     }
     if (toolName === CODING_SESSION_TOOL_NAMES.list) {
       const { live, recorded, uncertain } = await sessionsForTicket()
+      if (receipt && !live.some(item => item.sessionId === receipt.sessionId)) uncertain.add('implementer')
       if (!scope.modelCatalog) return ticketListAnswer(args, scope, live, uncertain)
       let catalog: ExecutorCodingModelCatalog | undefined
       const observed: unknown[] = []

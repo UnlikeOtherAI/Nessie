@@ -451,7 +451,8 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     // A new assignment fixture isolates pause checks from the preceding history fixtures.
     const otherTask = await newTask(prisma, seed)
     const thread = await prisma.thread.create({ data: { channelId: seed.channelId, agentId: seed.agentId } })
-    const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId: seed.projectId, agentId: seed.agentId,
+    const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId: seed.projectId,
+      agentId: seed.agentId,
       threadId: thread.id, taskId: otherTask.id, triggerId: seed.triggerId, status: 'active' } })
     const run = await prisma.run.create({ data: { threadId: thread.id, agentId: seed.agentId, triggerId: seed.triggerId,
       ticketWorkId: work.id, status: 'running' } })

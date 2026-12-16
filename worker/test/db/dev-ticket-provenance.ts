@@ -10,7 +10,8 @@ import { runDevMachines } from '../../src/run/dev-machine-tools.js'
 import { launchConversationScope } from '../../src/run/executor-host-output.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 
-export async function checkTicketReceipt(ctx: BuiltinToolRuntimeContext, environmentId: string, taskId: string, installerId: string) {
+export async function checkTicketReceipt(ctx: BuiltinToolRuntimeContext, environmentId: string, taskId: string,
+  installerId: string) {
   const consumedSources = createConsumedSourceSink()
   const auth = await authorizeDevThread({ ...ctx, consumedSources }, environmentId, taskId)
   const receipt = () => sourceReceiptFromSink('run-source:' + ctx.run.id, consumedSources)

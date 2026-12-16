@@ -7,9 +7,11 @@ import { currentWriter, readWriter } from './dev-ticket-writer.js'
 import { digest, startArgs, type WorkspaceReader } from './dev-ticket-workspace.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
-const key = z.object({ taskId: z.string().uuid(), environmentId: z.string().uuid(), requestKey: z.string().uuid() }).strict()
+const key = z.object({ taskId: z.string().uuid(), environmentId: z.string().uuid(),
+  requestKey: z.string().uuid() }).strict()
 
-export async function recoverTicketThread(ctx: BuiltinToolRuntimeContext, args: unknown, connect: typeof devT3Connection,
+export async function recoverTicketThread(ctx: BuiltinToolRuntimeContext, args: unknown,
+  connect: typeof devT3Connection,
   readRoutes: WorkspaceReader) {
   const request = key.parse(args)
   const { prisma, executorCommandEncryptionSecret: ring } = ctx
@@ -20,7 +22,8 @@ export async function recoverTicketThread(ctx: BuiltinToolRuntimeContext, args: 
   const link = await prisma.devThreadLink.findUnique({ where: { environmentId_taskId_requestKey: request } })
   const writer = link && await readWriter(prisma, link.id)
   if (!link || !writer || writer.workId !== auth.workId || writer.agentId !== ctx.agentId
-    || writer.requestKey !== request.requestKey || writer.teamId !== auth.teamId || writer.projectId !== auth.projectId) {
+    || writer.requestKey !== request.requestKey || writer.teamId !== auth.teamId
+    || writer.projectId !== auth.projectId) {
     throw new Error('No matching ticket launch.')
   }
   await currentWriter(prisma, writer, link, readRoutes)

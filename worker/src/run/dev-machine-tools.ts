@@ -1,3 +1,4 @@
+import { currentWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
 import { offeredModels, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3Connection, DevT3Error, linkedDevInterrupt } from '@nessie/mcp-manage'
 import { DevAgentCapacitySchema, DevCapacityEnvironmentSchema, DevPlacementSchema } from '@nessie/schemas'
@@ -22,7 +23,8 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   }) ?? { platform: null, pinnedMachineId: null }) : null
   const environments: Array<{ machineId: string | null; item: z.infer<typeof DevCapacityEnvironmentSchema> }> = []
   if (context.resolvedBuiltinToolIds?.has('dev_thread_start') && context.mcpSecrets) {
-    const routes = work ? await readRoutes({ organizationId: work.organizationId, teamId, projectId: work.projectId }) : []
+    const routes = work ? await readRoutes({
+      organizationId: work.organizationId, teamId, projectId: work.projectId }) : []
     const rows = await context.prisma.devEnvironment.findMany({ where: { teamId,
       organizationId: actor.tenant.organizationId, instanceId: { not: null } }, orderBy: { id: 'asc' } })
     for (const row of rows) {
@@ -37,7 +39,14 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           JOIN dev_thread_links l ON l.id = w.id WHERE w.work_id = ${work.id}::uuid AND w.released_at IS NULL
           AND w.withdrawn_at IS NULL AND l.environment_id = ${row.id}::uuid AND w.team_id = ${teamId}::uuid
           AND w.agent_id = ${context.agentId}::uuid AND w.task_id = ${work.taskId}::uuid`
-        if (active) item.writer = active
+        if (active) {
+          const writer = await readWriter(context.prisma, active.sessionId)
+          const link = await context.prisma.devThreadLink.findUnique({ where: { id: active.sessionId } })
+          if (writer && link) try {
+            await currentWriter(context.prisma, writer, link, readRoutes)
+            item.writer = active
+          } catch (error) { if (!(error instanceof WriterWithdrawn)) throw error }
+        }
       }
       try {
         const { client } = await connect(context.prisma, context.mcpSecrets.resolver,

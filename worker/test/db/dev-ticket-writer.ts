@@ -49,6 +49,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   let credentialDigest = 'first'
   let online = false
   let stopped = false
+  let latestRunId = 'run'
   const calls: string[] = []
   const client = new DevT3Client(async (tool, args) => {
     calls.push(tool)
@@ -60,12 +61,14 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
       stopped = true
       return { isError: false, content: [], structuredContent: { threadId: 'remote-thread', runId: 'run', status } }
     }
+    if (tool === 't3_thread_wait') return { isError: false, content: [], structuredContent: {
+      threadId: 'remote-thread', runId: latestRunId, status: 'completed', timedOut: false } }
     if (tool === 't3_thread_read') {
       const at = new Date().toISOString()
       return { isError: false, content: [], structuredContent: { thread: {
         threadId: 'remote-thread', projectId: 'demo', title: 'Fixture', archived: false, settled: false,
         branch: 'nessie/' + taskId + '/' + ctx.actorContext.actionContext.ticketWorkId, worktreePath: '/fixture/isolated',
-        latestRunId: 'run', activeRunId: null, status: stopped ? 'interrupted' : 'completed', pendingRequestCount: 0,
+        latestRunId, activeRunId: null, status: stopped ? 'interrupted' : 'completed', pendingRequestCount: 0,
         runtimeMode: 'approval-required', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
         recentRuns: [{ runId: 'run', startedAt: at, status: 'completed', providerInstanceId: 'codex', model: 'reported' }],
         items: [], earlierPosition: null, nextPosition: null, hasMore: false } }
@@ -128,6 +131,12 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   await checkSetupApproval(ctx, setup, seed.editorId)
   await assert.rejects(runDevThread('dev_thread_provision', setup, ctx, connect, routes))
   const link = await prisma.devThreadLink.findUniqueOrThrow({ where: { id } })
+  latestRunId = 'unexpected-turn'
+  const read = () => runDevThread('dev_thread_read', { sessionId: id }, ctx, connect, routes)
+  await assert.rejects(read(), /original T3 turn/)
+  await assert.rejects(runDevThread('dev_thread_wait', { sessionId: id }, ctx, connect, routes), /different T3 turn/)
+  latestRunId = 'run'
+  await read()
   const page = await client.read('remote-thread', { limit: 1 })
   await recordThreadEvidence(prisma, live, page)
   assert.equal((await readWriter(prisma, id))?.observed?.model, 'reported')
