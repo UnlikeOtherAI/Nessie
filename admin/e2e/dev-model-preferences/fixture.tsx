@@ -44,13 +44,15 @@ const baseModels = (): DevModelAvailable[] => [
 
 const buildFixture = (): DevModelPreferencesFixtureProps => {
   const models = baseModels()
-  const rows: DevModelPreferenceRow[] = createDefaultDevModelRows(3)
+  let rows: DevModelPreferenceRow[] = createDefaultDevModelRows(3)
   let connectedComputers = 3
   let onlineComputers = 3
   let canEdit = true
+  let corrupt = false
+  let discoveryIncomplete = false
   let upgradeNotice: DevModelPreferencesResponse['upgradeNotice'] = null
 
-  if (!['nocomputers', 'upgraded'].includes(stateName)) {
+  if (!['nocomputers', 'empty-incomplete', 'corrupt', 'upgraded'].includes(stateName)) {
     const luna = rows.find((r) => r.presetKey === 'luna-research')
     if (luna) {
       luna.notes = 'Internet research. Keep to five workers at once.'
@@ -69,10 +71,15 @@ const buildFixture = (): DevModelPreferencesFixtureProps => {
       notes: 'First drafts. Runs on our own machine, so it costs nothing per use.',
     })
   }
-  if (stateName === 'nocomputers') {
+  if (stateName === 'nocomputers' || stateName === 'empty-incomplete') {
     connectedComputers = 0
     onlineComputers = 0
     models.length = 0
+    if (stateName === 'empty-incomplete') discoveryIncomplete = true
+  }
+  if (stateName === 'corrupt') {
+    corrupt = true
+    rows = []
   }
   if (stateName === 'offline') {
     for (const slug of ['neon-4', 'inkling-2']) {
@@ -111,11 +118,13 @@ const buildFixture = (): DevModelPreferencesFixtureProps => {
   let initialData: DevModelPreferencesResponse = {
     revision: 4,
     defaultsVersion: 3,
+    corrupt,
     canEdit,
     connectedComputers,
     onlineComputers,
-    discoveryIncomplete: false,
+    discoveryIncomplete,
     availableModels: models,
+    catalogModels: known,
     rows,
     deletedPresetKeys: [],
     upgradeNotice,

@@ -67,6 +67,11 @@ export const AvailableModelsSection = ({
         <div className="flex min-h-9 items-center gap-3">
           <h2 className="text-[15px] font-semibold text-[color:var(--tx)]">{t('modelPreferences.models.title')}</h2>
         </div>
+        {discoveryIncomplete ? (
+          <Notice role="status" tone="warning">
+            {t('modelPreferences.models.discoveryIncomplete')}
+          </Notice>
+        ) : null}
         <div className="flex flex-wrap items-center gap-4 rounded-[14px] border border-dashed border-[color:var(--border-strong)] p-5">
           <div className="min-w-[240px] flex-1 space-y-1">
             <p className="text-sm font-semibold text-[color:var(--tx)]">{t('modelPreferences.empty.title')}</p>

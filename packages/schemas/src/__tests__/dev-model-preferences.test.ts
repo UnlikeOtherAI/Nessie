@@ -11,13 +11,16 @@ import {
   deriveDeletedPresetKeys,
   DEV_MODEL_PRESET_DEFAULTS,
   DevModelPreferencesUpdateBodySchema,
+  DevModelSourceModelSchema,
   effortForChangedModel,
   fenceDevModelPreferenceValue,
   findCrossVendorReviewHint,
   inferDevModelVendor,
   isAliasModelSlug,
   staleEffortsForRow,
+  StoredDevModelPreferencesSchema,
   truncateCodePoints,
+  truncateUtf16Safe,
   type DevModelDiscoverySource,
   type DevModelPreferenceRow,
 } from '../dev-model-preferences.js'
@@ -316,4 +319,142 @@ test('effortForChangedModel, vendor/alias attribution, and cross-vendor review h
     : row)
   assert.equal(findCrossVendorReviewHint(unknownVendor, {}), null)
   assert.equal(cleanDevModelPreferenceText('  ok\t\nnow  '), 'ok now')
+})
+
+test('R1/R8/R11/R13: UTF-16 clamping, prototype slugs, stored uniqueness/reserved ids & default-ignorable text', () => {
+  // R1: UTF-16 safe truncation never splits astral surrogates and satisfies schema caps.
+  const emoji100 = '🚀'.repeat(100) // 200 UTF-16 code units, 100 code points
+  const clampedName = truncateUtf16Safe(emoji100, 160)
+  assert.equal(clampedName.length, 160)
+  assert.equal(clampedName.isWellFormed(), true)
+  assert.equal(
+    DevModelSourceModelSchema.safeParse({
+      slug: 'ok-slug',
+      displayName: clampedName,
+      vendor: 'other',
+      kind: 'live',
+      efforts: [],
+    }).success,
+    true,
+  )
+  // 61 emoji = 122 UTF-16 code units -> fails schema max(120).
+  assert.equal(
+    DevModelSourceModelSchema.safeParse({
+      slug: '🚀'.repeat(61),
+      displayName: 'Emoji',
+      vendor: 'other',
+      kind: 'live',
+      efforts: [],
+    }).success,
+    false,
+  )
+
+  // R8: Prototype-property slugs ('constructor', '__proto__', 'toString') never crash compiler or pollute prototype.
+  const protoRows: DevModelPreferenceRow[] = [
+    {
+      id: 'custom:proto-1',
+      presetKey: null,
+      presetVersion: null,
+      editedFromDefault: false,
+      modelSlug: 'constructor',
+      workTypeKey: 'review',
+      workTypeCustom: '',
+      effort: 'high',
+      maxEffort: null,
+      notes: '',
+    },
+    {
+      id: 'custom:proto-2',
+      presetKey: null,
+      presetVersion: null,
+      editedFromDefault: false,
+      modelSlug: '__proto__',
+      workTypeKey: 'review',
+      workTypeCustom: '',
+      effort: 'medium',
+      maxEffort: null,
+      notes: '',
+    },
+    {
+      id: 'custom:proto-3',
+      presetKey: null,
+      presetVersion: null,
+      editedFromDefault: false,
+      modelSlug: 'toString',
+      workTypeKey: 'research',
+      workTypeCustom: '',
+      effort: 'low',
+      maxEffort: null,
+      notes: '',
+    },
+  ]
+  const compiledProto = compileDevModelPreferencesPrompt(protoRows, {})
+  assert.equal(compiledProto.rows.length, 3)
+  assert.equal(compiledProto.rows[0]!.effortCell, 'model default')
+  assert.equal(compiledProto.rows[0]!.modelCell, '`constructor`')
+  assert.deepEqual(staleEffortsForRow(protoRows[0]!, {}), [])
+  assert.equal(findCrossVendorReviewHint(protoRows, {}), null)
+  const protoAgg = aggregateCatalogModels({
+    s1: {
+      sourceId: 's1',
+      sourceKind: 't3_env',
+      checkedAt: '2026-12-16T12:00:00.000Z',
+      models: Object.fromEntries([['__proto__', {
+        slug: '__proto__',
+        displayName: 'Proto Model',
+        vendor: 'other',
+        kind: 'live',
+        efforts: ['low'],
+      }]]),
+    },
+  })
+  assert.equal(Object.prototype.hasOwnProperty.call(protoAgg.bySlug, '__proto__'), true)
+  assert.equal(({} as Record<string, unknown>).efforts, undefined)
+
+  // R11: Stored schema enforces unique ids & reserves 'preset:*' ids for matching preset rows.
+  const baseStored = createDefaultStoredDevModelPreferences()
+  const firstRow = baseStored.rows[0]!
+  assert.equal(
+    StoredDevModelPreferencesSchema.safeParse({
+      ...baseStored,
+      rows: [firstRow, { ...firstRow }],
+    }).success,
+    false,
+  )
+  const hijackedCustom: DevModelPreferenceRow = {
+    id: 'preset:sol-tiny',
+    presetKey: null,
+    presetVersion: null,
+    editedFromDefault: false,
+    modelSlug: 'inkling-2',
+    workTypeKey: null,
+    workTypeCustom: 'Docs',
+    effort: null,
+    maxEffort: null,
+    notes: '',
+  }
+  assert.equal(
+    StoredDevModelPreferencesSchema.safeParse({ ...baseStored, rows: [hijackedCustom] }).success,
+    false,
+  )
+  assert.equal(
+    DevModelPreferencesUpdateBodySchema.safeParse({ expectedRevision: 0, rows: [hijackedCustom] }).success,
+    false,
+  )
+
+  // R13: Default-ignorable-only custom workType or modelSlug rejected by write schema.
+  assert.equal(
+    DevModelPreferencesUpdateBodySchema.safeParse({
+      expectedRevision: 0,
+      rows: [{ ...hijackedCustom, id: 'custom:inv-1', workTypeCustom: '\u200B\u200C\uFEFF' }],
+    }).success,
+    false,
+  )
+  assert.equal(
+    DevModelPreferencesUpdateBodySchema.safeParse({
+      expectedRevision: 0,
+      rows: [{ ...hijackedCustom, id: 'custom:inv-2', modelSlug: '\u200B\u200D' }],
+    }).success,
+    false,
+  )
 })

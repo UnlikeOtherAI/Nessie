@@ -1056,7 +1056,10 @@
     "readOnlyLead": "Seules les personnes qui gèrent cette équipe peuvent modifier ce tableau.",
     "loadError": "Impossible de charger les préférences de modèles.",
     "save": {
-      "conflict": "Mis à jour par quelqu’un d’autre à l’instant"
+      "conflict": "Mis à jour par quelqu’un d’autre à l’instant",
+      "conflictBody": "Le dernier tableau de l’équipe est affiché ci-dessous. Réappliquez vos modifications sans écraser celles de l’autre personne, ou ignorez-les.",
+      "reapply": "Réappliquer mes modifications",
+      "discard": "Ignorer mes modifications"
     },
     "upgradeNotice": {
       "title_one": "{{count}} ligne par défaut a été mise à jour vers la version v{{version}}.",
@@ -1231,6 +1234,13 @@
       "deleted": "{{name}} supprimé",
       "rowReset": "Ligne rétablie par défaut",
       "resetDefaults": "Valeurs par défaut Nessie rétablies"
+    },
+    "corrupt": {
+      "title": "Impossible de lire les préférences de modèles enregistrées",
+      "body": "Le tableau enregistré pour cette équipe n’a pas passé la validation et n’a pas été écrasé. Réinitialisez-le aux valeurs par défaut de Nessie pour le récupérer.",
+      "readOnlyBody": "Le tableau enregistré pour cette équipe n’a pas passé la validation et n’a pas été écrasé. Demandez à un responsable de l’équipe de le réinitialiser aux valeurs par défaut de Nessie.",
+      "resetAction": "Réinitialiser aux valeurs par défaut de Nessie",
+      "resetting": "Réinitialisation…"
     }
   }
 }

@@ -51,7 +51,24 @@ test('shouldInjectDevModelPreferences gates strictly on CTO/Dev coding reach or 
     false,
   )
 
-  // Explicit Dev coding tool: included.
+  // R9: Shared ticket-only run with ONLY `dev_machines` capacity-read grant or read-only listings: excluded!
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext,
+      resolvedToolIds: new Set(['dev_machines']),
+    }),
+    false,
+  )
+  assert.equal(
+    shouldInjectDevModelPreferences({
+      ...baseContext,
+      resolvedToolIds: new Set(['dev_machines', 'coding_session_list', 'ticket_update']),
+      executorHandledNames: new Set(['coding_session_list', 't3_catalog_list']),
+    }),
+    false,
+  )
+
+  // Explicit Dev coding launch/drive tool: included.
   assert.equal(
     shouldInjectDevModelPreferences({
       ...baseContext,
@@ -76,11 +93,11 @@ test('shouldInjectDevModelPreferences gates strictly on CTO/Dev coding reach or 
     true,
   )
 
-  // Executor-handled T3/coding session tools: included.
+  // Executor-handled T3/coding session launch/drive tools: included.
   assert.equal(
     shouldInjectDevModelPreferences({
       ...baseContext,
-      executorHandledNames: new Set(['t3_session_launch']),
+      executorHandledNames: new Set(['t3_session_start']),
     }),
     true,
   )

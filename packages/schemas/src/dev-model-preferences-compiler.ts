@@ -1,8 +1,10 @@
 import {
+  cleanDevModelPreferenceText,
   DEV_MODEL_PRESET_DISPLAY_NAMES,
   DEV_MODEL_WORK_TYPE_LABELS,
   isValidDevModelEffortToken,
   KNOWN_EFFORT_ORDER,
+  ownRecordLookup,
   type CompiledDevModelPrompt,
   type CompiledDevModelRow,
   type DevModelAvailable,
@@ -93,13 +95,6 @@ export const truncateCodePoints = (value: string, maxCodePoints: number): string
   return chars.length <= maxCodePoints ? value : chars.slice(0, maxCodePoints).join('')
 }
 
-export const cleanDevModelPreferenceText = (value: string): string =>
-  String(value)
-    .replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ')
-    .replace(/[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-
 export const fenceDevModelPreferenceValue = (value: string, maxCodePoints = 280): string => {
   const cleaned = truncateCodePoints(cleanDevModelPreferenceText(value), maxCodePoints)
   if (!cleaned) return ''
@@ -117,7 +112,7 @@ export const staleEffortsForRow = (
   row: Pick<DevModelPreferenceRow, 'modelSlug' | 'effort' | 'maxEffort'>,
   knownModels: Readonly<Record<string, Pick<DevModelLastKnown, 'efforts'>>>,
 ): string[] => {
-  const known = knownModels[row.modelSlug]
+  const known = ownRecordLookup(knownModels, row.modelSlug)
   if (!known) return []
   const stale: string[] = []
   for (const level of [row.effort, row.maxEffort]) {
@@ -138,7 +133,9 @@ export const findCrossVendorReviewHint = (
 ): CrossVendorReviewHint | null => {
   const seats = rows.filter((row) => isDevModelRowComplete(row) && row.workTypeKey === 'review')
   if (seats.length < 2) return null
-  const vendors = seats.map((row) => knownModels[row.modelSlug]?.vendor ?? inferDevModelVendor(row.modelSlug))
+  const vendors = seats.map(
+    (row) => ownRecordLookup(knownModels, row.modelSlug)?.vendor ?? inferDevModelVendor(row.modelSlug),
+  )
   if (vendors.some((vendor) => vendor === 'local' || vendor === 'other' || vendor !== vendors[0])) return null
   return {
     afterRowId: seats.at(-1)!.id,
@@ -181,7 +178,7 @@ export const aggregateCatalogModels = (
     }
   }
 
-  const bySlug: Record<string, DevModelLastKnown> = {}
+  const bySlugEntries: [string, DevModelLastKnown][] = []
   const available: DevModelAvailable[] = []
   for (const [slug, bucket] of buckets.entries()) {
     const winning = bucket.onlineSources.length > 0 ? bucket.onlineSources : bucket.offlineSources
@@ -192,7 +189,8 @@ export const aggregateCatalogModels = (
     let where: string | null = null
     let lastSeenAt = winning[0]!.checkedAt
     for (const source of winning) {
-      const m = source.models[slug]!
+      const m = ownRecordLookup(source.models, slug)
+      if (!m) continue
       if (source.checkedAt > lastSeenAt) lastSeenAt = source.checkedAt
       allEfforts.push(...m.efforts)
       if (displayName === slug && m.displayName && m.displayName !== slug) displayName = m.displayName
@@ -209,13 +207,14 @@ export const aggregateCatalogModels = (
       lastSeenAt,
       ...(where ? { where } : {}),
     }
-    bySlug[slug] = lastKnown
+    bySlugEntries.push([slug, lastKnown])
     available.push({
       ...lastKnown,
       onlineComputers: bucket.onlineComputers.size,
       online: bucket.onlineComputers.size > 0,
     })
   }
+  const bySlug: Record<string, DevModelLastKnown> = Object.fromEntries(bySlugEntries)
   available.sort((a, b) => {
     if (a.online !== b.online) return a.online ? -1 : 1
     return a.displayName.localeCompare(b.displayName)
@@ -240,9 +239,9 @@ export const compileDevModelPreferencesPrompt = (
   if (ready.length === 0) return { intro: [...DEV_MODEL_PROMPT_INTRO], prompt: '', rows: [] }
   const presetByKey = new Map(presets.map((preset) => [preset.presetKey, preset]))
   const compiledRows: CompiledDevModelRow[] = ready.map((row, index) => {
-    const known = lastKnownModels[row.modelSlug]
+    const known = ownRecordLookup(lastKnownModels, row.modelSlug)
     const preset = row.presetKey ? presetByKey.get(row.presetKey) : undefined
-    const presetName = DEV_MODEL_PRESET_DISPLAY_NAMES[row.modelSlug]
+    const presetName = ownRecordLookup(DEV_MODEL_PRESET_DISPLAY_NAMES, row.modelSlug)
 
     let modelCell: string
     let modelFenced = false

@@ -9,6 +9,31 @@ export const DEV_MODEL_EFFORT_TOKEN_RE = /^[a-z0-9_-]{1,32}$/
 export const isValidDevModelEffortToken = (value: unknown): value is string =>
   typeof value === 'string' && DEV_MODEL_EFFORT_TOKEN_RE.test(value)
 
+export const ownRecordLookup = <T>(
+  record: Readonly<Record<string, T>> | null | undefined,
+  key: string,
+): T | undefined =>
+  record && Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined
+
+export const cleanDevModelPreferenceText = (value: string): string =>
+  String(value)
+    .replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ')
+    .replace(/[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+/** Truncates so UTF-16 length <= maxUtf16Length without ever splitting a surrogate pair. */
+export const truncateUtf16Safe = (value: string, maxUtf16Length: number): string => {
+  if (maxUtf16Length <= 0) return ''
+  if (value.length <= maxUtf16Length) return value
+  let out = ''
+  for (const cp of value) {
+    if (out.length + cp.length > maxUtf16Length) break
+    out += cp
+  }
+  return out
+}
+
 export const DEV_MODEL_VENDORS = ['anthropic', 'openai', 'google', 'xai', 'muse', 'local', 'other'] as const
 export type DevModelVendor = (typeof DEV_MODEL_VENDORS)[number]
 export const DevModelVendorSchema = z.enum(DEV_MODEL_VENDORS)
@@ -79,7 +104,14 @@ export type DevModelPreferenceRow = z.infer<typeof DevModelPreferenceRowSchema>
 export const DevModelPreferenceWriteRowSchema = DevModelPreferenceRowSchema.extend({
   modelSlug: NonBlankSlugSchema,
 }).superRefine((row, ctx) => {
-  if (row.workTypeKey === null && row.workTypeCustom.trim().length === 0) {
+  if (cleanDevModelPreferenceText(row.modelSlug).length === 0) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['modelSlug'],
+      message: 'Model slug must contain visible characters.',
+    })
+  }
+  if (row.workTypeKey === null && cleanDevModelPreferenceText(row.workTypeCustom).length === 0) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ['workTypeCustom'],
@@ -87,6 +119,49 @@ export const DevModelPreferenceWriteRowSchema = DevModelPreferenceRowSchema.exte
     })
   }
 })
+
+const assertUniqueAndReservedDevModelRows = (
+  rows: readonly Pick<DevModelPreferenceRow, 'id' | 'presetKey'>[],
+  ctx: z.RefinementCtx,
+) => {
+  const seenIds = new Set<string>()
+  const seenPresets = new Set<string>()
+  rows.forEach((row, index) => {
+    if (seenIds.has(row.id)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: [index, 'id'],
+        message: `Duplicate row id "${row.id}".`,
+      })
+    }
+    seenIds.add(row.id)
+    if (row.presetKey === null) {
+      if (row.id.startsWith('preset:')) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [index, 'id'],
+          message: 'Custom row ids must not use the reserved "preset:" prefix.',
+        })
+      }
+    } else {
+      if (row.id !== `preset:${row.presetKey}`) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [index, 'id'],
+          message: `Preset row id "${row.id}" must match "preset:${row.presetKey}".`,
+        })
+      }
+      if (seenPresets.has(row.presetKey)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [index, 'presetKey'],
+          message: `Duplicate preset key "${row.presetKey}".`,
+        })
+      }
+      seenPresets.add(row.presetKey)
+    }
+  })
+}
 
 export const DevModelLastKnownSchema = z.object({
   slug: NonBlankSlugSchema,
@@ -143,7 +218,9 @@ export const StoredDevModelPreferencesSchema = z.object({
   deletedPresetKeys: z.array(NonBlankPresetKeySchema).max(64).default([]),
   dismissedUpgradeVersion: z.number().int().min(1).nullable().default(null),
   lastUpgradeSummary: DevModelUpgradeSummarySchema.nullable().default(null),
-  rows: z.array(DevModelPreferenceRowSchema).max(DEV_MODEL_PREFERENCES_MAX_ROWS),
+  rows: z.array(DevModelPreferenceRowSchema)
+    .max(DEV_MODEL_PREFERENCES_MAX_ROWS)
+    .superRefine(assertUniqueAndReservedDevModelRows),
   // Legacy inline cache accepted on read for backwards compatibility; new writes keep catalog separate.
   lastKnownModels: z.record(NonBlankSlugSchema, DevModelLastKnownSchema).optional(),
 }).strict()
@@ -172,11 +249,13 @@ export type CompiledDevModelPrompt = z.infer<typeof CompiledDevModelPromptSchema
 export const DevModelPreferencesResponseSchema = z.object({
   revision: z.number().int().min(0),
   defaultsVersion: z.number().int().min(1),
+  corrupt: z.boolean().default(false),
   canEdit: z.boolean(),
   connectedComputers: z.number().int().min(0),
   onlineComputers: z.number().int().min(0),
   discoveryIncomplete: z.boolean().default(false),
   availableModels: z.array(DevModelAvailableSchema),
+  catalogModels: z.record(NonBlankSlugSchema, DevModelLastKnownSchema).default({}),
   rows: z.array(DevModelPreferenceRowSchema),
   deletedPresetKeys: z.array(z.string()),
   upgradeNotice: DevModelUpgradeSummarySchema.nullable(),
@@ -187,30 +266,7 @@ export type DevModelPreferencesResponse = z.infer<typeof DevModelPreferencesResp
 const UniqueWriteRowsSchema = z
   .array(DevModelPreferenceWriteRowSchema)
   .max(DEV_MODEL_PREFERENCES_MAX_ROWS)
-  .superRefine((rows, ctx) => {
-    const seenIds = new Set<string>()
-    const seenPresets = new Set<string>()
-    rows.forEach((row, index) => {
-      if (seenIds.has(row.id)) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: [index, 'id'],
-          message: `Duplicate row id "${row.id}".`,
-        })
-      }
-      seenIds.add(row.id)
-      if (row.presetKey) {
-        if (seenPresets.has(row.presetKey)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: [index, 'presetKey'],
-            message: `Duplicate preset key "${row.presetKey}".`,
-          })
-        }
-        seenPresets.add(row.presetKey)
-      }
-    })
-  })
+  .superRefine(assertUniqueAndReservedDevModelRows)
 
 export const DevModelPreferencesUpdateBodySchema = z.object({
   expectedRevision: z.number().int().min(0),
@@ -235,7 +291,6 @@ export {
 
 export {
   aggregateCatalogModels,
-  cleanDevModelPreferenceText,
   compareEffortLevels,
   compileDevModelPreferencesPrompt,
   DEV_MODEL_PROMPT_INTRO,

@@ -1056,7 +1056,10 @@
     "readOnlyLead": "Solo chi gestisce questo team può modificare la tabella.",
     "loadError": "Impossibile caricare le preferenze dei modelli.",
     "save": {
-      "conflict": "Aggiornato da qualcun altro proprio ora"
+      "conflict": "Aggiornato da qualcun altro proprio ora",
+      "conflictBody": "Qui sotto è mostrata la tabella più recente del team. Riapplica le tue modifiche senza sovrascrivere quelle altrui, oppure scartale.",
+      "reapply": "Riapplica le mie modifiche",
+      "discard": "Scarta le mie modifiche"
     },
     "upgradeNotice": {
       "title_one": "{{count}} riga predefinita aggiornata ai valori predefiniti v{{version}}.",
@@ -1231,6 +1234,13 @@
       "deleted": "{{name}} eliminato",
       "rowReset": "Riga ripristinata al valore predefinito",
       "resetDefaults": "Ripristinato ai predefiniti di Nessie"
+    },
+    "corrupt": {
+      "title": "Impossibile leggere le preferenze dei modelli salvate",
+      "body": "La tabella salvata per questo team non ha superato la convalida e non è stata sovrascritta. Ripristina i valori predefiniti di Nessie per recuperarla.",
+      "readOnlyBody": "La tabella salvata per questo team non ha superato la convalida e non è stata sovrascritta. Chiedi a chi gestisce il team di ripristinare i valori predefiniti di Nessie.",
+      "resetAction": "Ripristina i valori predefiniti di Nessie",
+      "resetting": "Ripristino…"
     }
   }
 }

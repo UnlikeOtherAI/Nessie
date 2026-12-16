@@ -1062,7 +1062,10 @@
     "readOnlyLead": "Tabulku mohou měnit jen lidé, kteří spravují tento tým.",
     "loadError": "Předvolby modelů se nepodařilo načíst.",
     "save": {
-      "conflict": "Někdo jiný tabulku právě upravil"
+      "conflict": "Někdo jiný tabulku právě upravil",
+      "conflictBody": "Níže je zobrazena nejnovější tabulka týmu. Znovu použijte své úpravy bez přepsání změn ostatních, nebo je zahoďte.",
+      "reapply": "Znovu použít moje změny",
+      "discard": "Zahodit moje změny"
     },
     "upgradeNotice": {
       "title_one": "{{count}} výchozí řádek byl aktualizován na výchozí nastavení v{{version}}.",
@@ -1244,6 +1247,13 @@
       "deleted": "Řádek {{name}} smazán",
       "rowReset": "Řádek obnoven na výchozí",
       "resetDefaults": "Obnoveno na výchozí Nessie"
+    },
+    "corrupt": {
+      "title": "Uložené předvolby modelů nelze načíst",
+      "body": "Uložená tabulka tohoto týmu neprošla ověřením a nebyla přepsána. Obnovíte ji resetováním na výchozí hodnoty Nessie.",
+      "readOnlyBody": "Uložená tabulka tohoto týmu neprošla ověřením a nebyla přepsána. Požádejte správce týmu o resetování na výchozí hodnoty Nessie.",
+      "resetAction": "Obnovit výchozí hodnoty Nessie",
+      "resetting": "Obnovování…"
     }
   }
 }

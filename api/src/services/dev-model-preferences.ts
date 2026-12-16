@@ -5,6 +5,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   aggregateCatalogModels,
   applyDevModelDefaultsUpgrade,
+  cleanDevModelPreferenceText,
   compileDevModelPreferencesPrompt,
   createDefaultDevModelRows,
   createDefaultStoredDevModelPreferences,
@@ -14,11 +15,10 @@ import {
   DEV_MODEL_PREFERENCES_MAX_ROWS,
   DEV_MODEL_PREFERENCES_SETTING_KEY,
   DEV_MODEL_PRESET_DEFAULTS,
+  DEV_MODEL_PROMPT_INTRO,
   DevModelPreferencesResponseSchema,
   matchesDevModelPreset,
-  StoredDevModelCatalogSchema,
   StoredDevModelPreferencesSchema,
-  type DevModelDiscoverySource,
   type DevModelPreferenceRow,
   type DevModelPreferencesResponse,
   type DevModelPreferencesUpdateBody,
@@ -29,11 +29,17 @@ import { resolveSelectedTeamManagement, SelectedTeamManagementError } from '@nes
 
 import { emitAuditEvent } from './audit.js'
 import {
+  devModelAdvisoryLockKey,
+  mergeCatalogSources,
+  parseStoredCatalog,
+  syncTeamCatalog,
+} from './dev-model-catalog-store.js'
+import {
   discoverTeamDevModels,
   type DiscoverySnapshot,
 } from './dev-model-discovery.js'
 
-export { discoverTeamDevModels, type DiscoverySnapshot }
+export { discoverTeamDevModels, mergeCatalogSources, type DiscoverySnapshot }
 
 export type DevModelPreferencesDeps = {
   prisma: PrismaClient
@@ -52,102 +58,23 @@ export class DevModelPreferencesError extends Error {
   }
 }
 
-const advisoryLockKey = (namespace: 'prefs' | 'catalog', organizationId: string, teamId: string): bigint => {
-  const hash = createHash('sha256')
-    .update(`dev.modelPreferences:${namespace}:${organizationId}:${teamId}`)
-    .digest()
-  return hash.readBigInt64BE(0)
+const extractStoredRevision = (raw: unknown): number => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return 0
+  const rev = (raw as { revision?: unknown }).revision
+  return typeof rev === 'number' && Number.isInteger(rev) && rev >= 0 ? rev : 0
 }
 
-const parseStoredPreferences = (raw: unknown): StoredDevModelPreferences => {
-  if (raw === undefined || raw === null) return createDefaultStoredDevModelPreferences()
+type ParsedStoredPreferences =
+  | { ok: true; state: StoredDevModelPreferences }
+  | { ok: false; revision: number }
+
+const parseStoredPreferencesState = (raw: unknown): ParsedStoredPreferences => {
+  if (raw === undefined || raw === null) return { ok: true, state: createDefaultStoredDevModelPreferences() }
   const parsed = StoredDevModelPreferencesSchema.safeParse(raw)
   if (!parsed.success) {
-    throw new DevModelPreferencesError(
-      'STORAGE_CORRUPT',
-      500,
-      'Stored Dev model preferences failed schema validation and were not overwritten.',
-    )
+    return { ok: false, revision: extractStoredRevision(raw) }
   }
-  return parsed.data
-}
-
-const parseStoredCatalog = (raw: unknown): StoredDevModelCatalog => {
-  if (raw === undefined || raw === null) return { version: 1, sources: {} }
-  const parsed = StoredDevModelCatalogSchema.safeParse(raw)
-  return parsed.success ? parsed.data : { version: 1, sources: {} }
-}
-
-const mergeCatalogSources = (
-  existing: StoredDevModelCatalog,
-  discovery: DiscoverySnapshot,
-): { next: StoredDevModelCatalog; changed: boolean } => {
-  const nextSources: Record<string, DevModelDiscoverySource> = {}
-  for (const [sourceId, source] of Object.entries(discovery.observedSources)) {
-    nextSources[sourceId] = source
-  }
-  for (const [sourceId, prev] of Object.entries(existing.sources)) {
-    if (nextSources[sourceId]) continue
-    // Preserve last-known evidence when a source was unreachable or discovery was partial;
-    // drop a source only when it is confirmed removed/revoked from the team.
-    if (
-      discovery.incomplete
-      || discovery.unreachableSourceIds.has(sourceId)
-      || discovery.activeSourceIds.has(sourceId)
-    ) {
-      nextSources[sourceId] = prev
-    }
-  }
-  const validated = StoredDevModelCatalogSchema.parse({ version: 1, sources: nextSources })
-  const changed = JSON.stringify(validated.sources) !== JSON.stringify(existing.sources)
-  return { next: validated, changed }
-}
-
-/**
- * Merges fresh discovery evidence into the separate `dev.modelPreferences.catalog`
- * setting under its own advisory lock. Never reads or writes `dev.modelPreferences`
- * (rows/revision), eliminating any GET/PUT overwrite race.
- */
-const syncTeamCatalog = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  teamId: string,
-  actorId: string,
-  discovery: DiscoverySnapshot,
-): Promise<StoredDevModelCatalog> => {
-  return prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${advisoryLockKey('catalog', organizationId, teamId)})`
-    const existingRow = await tx.scopedSetting.findFirst({
-      where: { organizationId, scope: 'team', teamId, key: DEV_MODEL_CATALOG_SETTING_KEY },
-      select: { id: true, value: true },
-    })
-    const existingCatalog = parseStoredCatalog(existingRow?.value)
-    const { next, changed } = mergeCatalogSources(existingCatalog, discovery)
-    if (!changed) return existingCatalog
-
-    if (existingRow) {
-      await tx.scopedSetting.update({
-        where: { id: existingRow.id },
-        data: {
-          value: next as unknown as Prisma.InputJsonObject,
-          updatedByUserId: actorId,
-        },
-      })
-    } else {
-      await tx.scopedSetting.create({
-        data: {
-          organizationId,
-          scope: 'team',
-          teamId,
-          key: DEV_MODEL_CATALOG_SETTING_KEY,
-          value: next as unknown as Prisma.InputJsonObject,
-          locked: false,
-          updatedByUserId: actorId,
-        },
-      })
-    }
-    return next
-  })
+  return { ok: true, state: parsed.data }
 }
 
 const normalizeRowsForSave = (rows: readonly DevModelPreferenceRow[]): DevModelPreferenceRow[] => {
@@ -159,15 +86,38 @@ const normalizeRowsForSave = (rows: readonly DevModelPreferenceRow[]): DevModelP
       presetKey: preset ? preset.presetKey : row.presetKey ? row.presetKey.trim() : null,
       presetVersion: preset ? (row.presetVersion ?? DEV_MODEL_PREFERENCES_DEFAULTS_VERSION) : row.presetVersion,
       editedFromDefault: false,
-      modelSlug: row.modelSlug.trim(),
+      modelSlug: cleanDevModelPreferenceText(row.modelSlug),
       workTypeKey: row.workTypeKey,
-      workTypeCustom: row.workTypeKey === null ? row.workTypeCustom.trim() : '',
+      workTypeCustom: row.workTypeKey === null ? cleanDevModelPreferenceText(row.workTypeCustom) : '',
       effort: row.effort ? row.effort.trim().toLowerCase() : null,
       maxEffort: row.maxEffort ? row.maxEffort.trim().toLowerCase() : null,
       notes: row.notes,
     }
     cleanedRow.editedFromDefault = preset ? !matchesDevModelPreset(cleanedRow, preset) : false
     return cleanedRow
+  })
+}
+
+export const decollideKeptCustomRows = (
+  defaults: readonly DevModelPreferenceRow[],
+  customRows: readonly DevModelPreferenceRow[],
+): DevModelPreferenceRow[] => {
+  const usedIds = new Set(defaults.map((row) => row.id))
+  return customRows.map((row, index) => {
+    let id = row.id.trim()
+    if (!id || id.startsWith('preset:') || usedIds.has(id)) {
+      let suffix = 0
+      do {
+        const digest = createHash('sha256')
+          .update(`${id}:${index}:${suffix}`)
+          .digest('hex')
+          .slice(0, 8)
+        id = `custom:reset-${index}-${digest}`
+        suffix += 1
+      } while (usedIds.has(id))
+    }
+    usedIds.add(id)
+    return id === row.id ? row : { ...row, id }
   })
 }
 
@@ -214,15 +164,43 @@ const toResponse = (
   return DevModelPreferencesResponseSchema.parse({
     revision: stored.revision,
     defaultsVersion: Math.max(1, stored.defaultsVersion),
+    corrupt: false,
     canEdit,
     connectedComputers: discovery.connectedComputers,
     onlineComputers: discovery.onlineComputers,
     discoveryIncomplete: discovery.incomplete,
     availableModels: available,
+    catalogModels: bySlug,
     rows: stored.rows,
     deletedPresetKeys: stored.deletedPresetKeys,
     upgradeNotice: showUpgrade ? stored.lastUpgradeSummary : null,
     compiled,
+  })
+}
+
+const toCorruptResponse = (
+  revision: number,
+  persistedCatalog: StoredDevModelCatalog,
+  discovery: DiscoverySnapshot,
+  canEdit: boolean,
+  displayCatalog: StoredDevModelCatalog = persistedCatalog,
+): DevModelPreferencesResponse => {
+  const { bySlug } = aggregateCatalogModels(persistedCatalog.sources)
+  const { available } = aggregateCatalogModels(displayCatalog.sources, discovery.onlineSourceIds)
+  return DevModelPreferencesResponseSchema.parse({
+    revision,
+    defaultsVersion: DEV_MODEL_PREFERENCES_DEFAULTS_VERSION,
+    corrupt: true,
+    canEdit,
+    connectedComputers: discovery.connectedComputers,
+    onlineComputers: discovery.onlineComputers,
+    discoveryIncomplete: discovery.incomplete,
+    availableModels: available,
+    catalogModels: bySlug,
+    rows: [],
+    deletedPresetKeys: [],
+    upgradeNotice: null,
+    compiled: { intro: [...DEV_MODEL_PROMPT_INTRO], prompt: '', rows: [] },
   })
 }
 
@@ -256,8 +234,16 @@ export const readDevModelPreferences = async (
     where: { organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
     select: { value: true },
   })
-  const stored = parseStoredPreferences(row?.value)
-  const { state: effective } = applyDevModelDefaultsUpgrade(stored)
+  const parsed = parseStoredPreferencesState(row?.value)
+  if (!parsed.ok) {
+    console.warn('[dev-model-preferences] Stored preferences failed validation; returning corrupt recovery state.', {
+      organizationId,
+      teamId,
+      storedRevision: parsed.revision,
+    })
+    return toCorruptResponse(parsed.revision, persistedCatalog, discovery, access.canManageTeam, displayCatalog)
+  }
+  const { state: effective } = applyDevModelDefaultsUpgrade(parsed.state)
   return toResponse(effective, persistedCatalog, discovery, access.canManageTeam, displayCatalog)
 }
 
@@ -282,61 +268,96 @@ export const writeDevModelPreferences = async (
   const catalog = await syncTeamCatalog(deps.prisma, organizationId, teamId, actor.actor.actorId, discovery)
 
   return deps.prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${advisoryLockKey('prefs', organizationId, teamId)})`
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(${devModelAdvisoryLockKey('prefs', organizationId, teamId)})`
     const existingRow = await tx.scopedSetting.findFirst({
       where: { organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
       select: { id: true, value: true },
     })
-    const { state: current } = applyDevModelDefaultsUpgrade(parseStoredPreferences(existingRow?.value))
-    if (input.expectedRevision !== current.revision) {
-      throw new DevModelPreferencesError(
-        'CONFLICT',
-        409,
-        'Dev model preferences were updated by someone else.',
-        toResponse(current, catalog, discovery, true),
-      )
-    }
+    const parsed = parseStoredPreferencesState(existingRow?.value)
 
-    let nextRows = current.rows
-    let nextDeleted = current.deletedPresetKeys
-    let nextUpgradeSummary = current.lastUpgradeSummary
-    let nextDismissed = current.dismissedUpgradeVersion
+    let nextStored: StoredDevModelPreferences
+    let recoveredFromCorrupt = false
 
-    if (input.resetToDefaults) {
-      const defaults = createDefaultDevModelRows(DEV_MODEL_PREFERENCES_DEFAULTS_VERSION)
-      const keptCustom = input.resetToDefaults.removeCustomRows
-        ? []
-        : current.rows.filter((row) => row.presetKey === null)
-      if (defaults.length + keptCustom.length > DEV_MODEL_PREFERENCES_MAX_ROWS) {
+    if (!parsed.ok) {
+      const corruptView = toCorruptResponse(parsed.revision, catalog, discovery, true)
+      if (!input.resetToDefaults) {
         throw new DevModelPreferencesError(
-          'VALIDATION_ERROR',
-          400,
-          `Resetting defaults while keeping ${keptCustom.length} custom rows exceeds the `
-            + `${DEV_MODEL_PREFERENCES_MAX_ROWS}-row limit. Remove custom rows or delete some rows first.`,
+          'STORAGE_CORRUPT',
+          409,
+          'Stored Dev model preferences are corrupted. Reset to Nessie defaults to recover.',
+          corruptView,
         )
       }
-      nextRows = [...defaults, ...keptCustom]
-      nextDeleted = []
-      nextUpgradeSummary = null
-      nextDismissed = DEV_MODEL_PREFERENCES_DEFAULTS_VERSION
-    } else if (input.rows !== undefined) {
-      nextRows = normalizeRowsForSave(input.rows)
-      nextDeleted = deriveDeletedPresetKeys(current.rows, current.deletedPresetKeys, nextRows)
+      if (input.expectedRevision !== parsed.revision) {
+        throw new DevModelPreferencesError(
+          'CONFLICT',
+          409,
+          'Dev model preferences were updated by someone else.',
+          corruptView,
+        )
+      }
+      recoveredFromCorrupt = true
+      nextStored = StoredDevModelPreferencesSchema.parse({
+        revision: parsed.revision + 1,
+        defaultsVersion: DEV_MODEL_PREFERENCES_DEFAULTS_VERSION,
+        deletedPresetKeys: [],
+        dismissedUpgradeVersion: DEV_MODEL_PREFERENCES_DEFAULTS_VERSION,
+        lastUpgradeSummary: null,
+        rows: createDefaultDevModelRows(DEV_MODEL_PREFERENCES_DEFAULTS_VERSION),
+      })
+    } else {
+      const { state: current } = applyDevModelDefaultsUpgrade(parsed.state)
+      if (input.expectedRevision !== current.revision) {
+        throw new DevModelPreferencesError(
+          'CONFLICT',
+          409,
+          'Dev model preferences were updated by someone else.',
+          toResponse(current, catalog, discovery, true),
+        )
+      }
+
+      let nextRows = current.rows
+      let nextDeleted = current.deletedPresetKeys
+      let nextUpgradeSummary = current.lastUpgradeSummary
+      let nextDismissed = current.dismissedUpgradeVersion
+
+      if (input.resetToDefaults) {
+        const defaults = createDefaultDevModelRows(DEV_MODEL_PREFERENCES_DEFAULTS_VERSION)
+        const keptCustom = input.resetToDefaults.removeCustomRows
+          ? []
+          : decollideKeptCustomRows(defaults, current.rows.filter((row) => row.presetKey === null))
+        if (defaults.length + keptCustom.length > DEV_MODEL_PREFERENCES_MAX_ROWS) {
+          throw new DevModelPreferencesError(
+            'VALIDATION_ERROR',
+            400,
+            `Resetting defaults while keeping ${keptCustom.length} custom rows exceeds the `
+              + `${DEV_MODEL_PREFERENCES_MAX_ROWS}-row limit. Remove custom rows or delete some rows first.`,
+          )
+        }
+        nextRows = [...defaults, ...keptCustom]
+        nextDeleted = []
+        nextUpgradeSummary = null
+        nextDismissed = DEV_MODEL_PREFERENCES_DEFAULTS_VERSION
+      } else if (input.rows !== undefined) {
+        nextRows = normalizeRowsForSave(input.rows)
+        nextDeleted = deriveDeletedPresetKeys(current.rows, current.deletedPresetKeys, nextRows)
+      }
+
+      if (input.dismissUpgradeNotice) {
+        nextDismissed = Math.max(1, current.defaultsVersion)
+      }
+
+      // Validate the complete next stored state BEFORE committing.
+      nextStored = StoredDevModelPreferencesSchema.parse({
+        revision: current.revision + 1,
+        defaultsVersion: DEV_MODEL_PREFERENCES_DEFAULTS_VERSION,
+        deletedPresetKeys: nextDeleted,
+        dismissedUpgradeVersion: nextDismissed,
+        lastUpgradeSummary: nextUpgradeSummary,
+        rows: nextRows,
+      })
     }
 
-    if (input.dismissUpgradeNotice) {
-      nextDismissed = Math.max(1, current.defaultsVersion)
-    }
-
-    // Validate the complete next stored state AND final response BEFORE committing.
-    const nextStored = StoredDevModelPreferencesSchema.parse({
-      revision: current.revision + 1,
-      defaultsVersion: DEV_MODEL_PREFERENCES_DEFAULTS_VERSION,
-      deletedPresetKeys: nextDeleted,
-      dismissedUpgradeVersion: nextDismissed,
-      lastUpgradeSummary: nextUpgradeSummary,
-      rows: nextRows,
-    })
     const response = toResponse(nextStored, catalog, discovery, true)
 
     if (existingRow) {
@@ -374,6 +395,7 @@ export const writeDevModelPreferences = async (
         revision: nextStored.revision,
         rowCount: nextStored.rows.length,
         resetToDefaults: Boolean(input.resetToDefaults),
+        ...(recoveredFromCorrupt ? { recoveredFromCorrupt: true } : {}),
       },
     })
 

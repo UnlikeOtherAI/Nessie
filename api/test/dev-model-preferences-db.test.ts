@@ -378,18 +378,58 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
     assert.equal(overflowReset.statusCode, 400)
     assert.equal(overflowReset.json().error.code, 'VALIDATION_ERROR')
 
-    // 7. B4: Corrupt stored preferences row throws 500 STORAGE_CORRUPT and is NOT overwritten with defaults.
+    // 7. R2 (B4): Corrupt stored preferences row returns typed corrupt state (200), is NOT overwritten on GET or
+    //    normal PUT, refuses wrong revision on reset, and recovers cleanly via reset with matching stored revision!
     await prisma.scopedSetting.updateMany({
       where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
-      data: { value: { broken: 'corrupt-payload' } },
+      data: { value: { revision: 4, broken: 'corrupt-payload' } },
     })
     const corruptRead = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/model-preferences' })
-    assert.equal(corruptRead.statusCode, 500)
-    assert.equal(corruptRead.json().error.code, 'STORAGE_CORRUPT')
+    assert.equal(corruptRead.statusCode, 200)
+    const corruptView = corruptRead.json().data as DevModelPreferencesResponse
+    assert.equal(corruptView.corrupt, true)
+    assert.equal(corruptView.revision, 4)
+    assert.deepEqual(corruptView.rows, [])
     const stillCorrupt = await prisma.scopedSetting.findFirst({
       where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
     })
     assert.equal(StoredDevModelPreferencesSchema.safeParse(stillCorrupt?.value).success, false)
+
+    // Non-reset PUT against corrupt row is refused with 409 STORAGE_CORRUPT and does NOT overwrite DB.
+    const normalPutOnCorrupt = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/executors/dev/model-preferences',
+      payload: { expectedRevision: 4, rows: initial.rows },
+    })
+    assert.equal(normalPutOnCorrupt.statusCode, 409)
+    assert.equal(normalPutOnCorrupt.json().error.code, 'STORAGE_CORRUPT')
+
+    // Reset with stale/wrong expectedRevision is refused with 409 CONFLICT.
+    const wrongRevReset = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/executors/dev/model-preferences',
+      payload: { expectedRevision: 0, resetToDefaults: { removeCustomRows: true } },
+    })
+    assert.equal(wrongRevReset.statusCode, 409)
+    assert.equal(wrongRevReset.json().error.code, 'CONFLICT')
+
+    // Explicit MCP recovery with stored revision 4 succeeds -> revision 5, corrupt: false, audited!
+    const mcpRecovered = await mcpSet.run(mcpContext, {
+      expectedRevision: 4,
+      resetToDefaults: { removeCustomRows: true },
+    }) as DevModelPreferencesResponse
+    assert.equal(mcpRecovered.corrupt, false)
+    assert.equal(mcpRecovered.revision, 5)
+    assert.equal(mcpRecovered.rows.length, DEV_MODEL_PRESET_DEFAULTS.length)
+    const auditRecover = await prisma.auditEvent.findFirst({
+      where: {
+        organizationId: world.organizationId,
+        action: 'setting.scoped.written',
+        resourceId: DEV_MODEL_PREFERENCES_SETTING_KEY,
+      },
+      orderBy: { createdAt: 'desc' },
+    })
+    assert.equal((auditRecover?.metadata as Record<string, unknown> | null)?.recoveredFromCorrupt, true)
   } finally {
     await app.close()
     await prisma.scopedSetting.deleteMany({ where: { organizationId: world.organizationId } }).catch(() => undefined)

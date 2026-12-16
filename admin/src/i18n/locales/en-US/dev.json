@@ -1056,7 +1056,10 @@
     "readOnlyLead": "Only people who manage this team can change the table.",
     "loadError": "Model preferences could not be loaded.",
     "save": {
-      "conflict": "Updated by someone else just now"
+      "conflict": "Updated by someone else just now",
+      "conflictBody": "The latest team table is shown below. Re-apply your edits onto it without overwriting their changes, or discard them.",
+      "reapply": "Re-apply my changes",
+      "discard": "Discard my changes"
     },
     "upgradeNotice": {
       "title_one": "{{count}} preset row upgraded to defaults v{{version}}.",
@@ -1231,6 +1234,13 @@
       "deleted": "{{name}} deleted",
       "rowReset": "Row reset to default",
       "resetDefaults": "Reset to Nessie defaults"
+    },
+    "corrupt": {
+      "title": "Stored model preferences could not be read",
+      "body": "The saved table for this team failed validation and was not overwritten. Reset to Nessie defaults to recover.",
+      "readOnlyBody": "The saved table for this team failed validation and was not overwritten. Ask someone who manages this team to reset it to Nessie defaults.",
+      "resetAction": "Reset to Nessie defaults",
+      "resetting": "Resetting…"
     }
   }
 }

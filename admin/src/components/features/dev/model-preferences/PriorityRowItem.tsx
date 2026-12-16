@@ -7,6 +7,7 @@ import {
   devModelRowOrigin,
   inferDevModelVendor,
   isDevModelRowComplete,
+  ownRecordLookup,
   staleEffortsForRow,
   type CrossVendorReviewHint,
   type DevModelAvailable,
@@ -97,13 +98,13 @@ export const PriorityRowItem = ({
   const { attributes, isDragging, listeners, setActivatorNodeRef, setNodeRef, transform, transition } =
     useSortable({ id: row.id, disabled: !canEdit })
 
-  const model = row.modelSlug ? knownBySlug[row.modelSlug] : undefined
+  const model = row.modelSlug ? ownRecordLookup(knownBySlug, row.modelSlug) : undefined
   const presetDefault = row.presetKey
     ? DEV_MODEL_PRESET_DEFAULTS.find((p) => p.presetKey === row.presetKey)
     : undefined
   const isPresetDefaultSlug = Boolean(presetDefault && presetDefault.modelSlug === row.modelSlug)
   const displayName = model?.displayName
-    || (row.modelSlug ? DEV_MODEL_PRESET_DISPLAY_NAMES[row.modelSlug] ?? row.modelSlug : '')
+    || (row.modelSlug ? ownRecordLookup(DEV_MODEL_PRESET_DISPLAY_NAMES, row.modelSlug) ?? row.modelSlug : '')
   const vendor = model?.vendor ?? (row.modelSlug ? inferDevModelVendor(row.modelSlug) : 'other')
   const levels = model?.efforts ?? []
   const stale = staleEffortsForRow(row, knownBySlug)

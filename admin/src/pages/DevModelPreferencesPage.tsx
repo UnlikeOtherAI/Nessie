@@ -1,6 +1,10 @@
 import { useCallback, useRef } from 'react'
 import { arrayMove } from '@dnd-kit/sortable'
-import { isDevModelRowComplete, type DevModelPreferenceRow } from '@nessie/schemas/dev-model-preferences'
+import {
+  isDevModelRowComplete,
+  ownRecordLookup,
+  type DevModelPreferenceRow,
+} from '@nessie/schemas/dev-model-preferences'
 import { useTranslation } from 'react-i18next'
 
 import { AvailableModelsSection } from '../components/features/dev/model-preferences/AvailableModelsSection'
@@ -58,7 +62,7 @@ export const DevModelPreferencesPage = ({
     const next = arrayMove(state.rows, from, to)
     state.commitRows(next)
     const moved = state.rows[from]!
-    const name = state.knownBySlug[moved.modelSlug]?.displayName
+    const name = ownRecordLookup(state.knownBySlug, moved.modelSlug)?.displayName
       || moved.modelSlug
       || t('modelPreferences.reorder.newRow')
     state.announce(t('modelPreferences.reorder.moved', { name, priority: to + 1, total: next.length }))
@@ -67,14 +71,15 @@ export const DevModelPreferencesPage = ({
 
   useDevModelPreferencesPageTools(rootRef, {
     canEdit: state.canEdit,
+    corrupt: state.corrupt,
     revision: state.revision,
     rows: state.rows,
     availableModels: state.availableModels,
     knownBySlug: state.knownBySlug,
     compiled: state.compiled,
-    addRow: async (input) => {
-      const next: DevModelPreferenceRow[] = [
-        ...state.rows.filter(isDevModelRowComplete),
+    addRow: async (input) => state.saveImmediate((latestRows) => ({
+      rows: [
+        ...latestRows.filter(isDevModelRowComplete),
         {
           id: newDevModelRowId(),
           presetKey: null,
@@ -82,25 +87,31 @@ export const DevModelPreferencesPage = ({
           editedFromDefault: false,
           ...input,
         },
-      ]
-      return state.saveImmediate({ rows: next })
-    },
-    updateRow: async (rowId, patch) => {
-      const next = state.rows
-        .map((row) => (row.id === rowId ? { ...row, ...patch } : row))
+      ],
+    })),
+    updateRow: async (rowId, patch) => state.saveImmediate((latestRows) => {
+      const target = latestRows.find((row) => row.id === rowId)
+      if (!target) throw new Error('Row not found.')
+      const updated: DevModelPreferenceRow = { ...target, ...patch }
+      if (!isDevModelRowComplete(updated)) {
+        throw new Error('Row must contain a visible modelSlug and work type.')
+      }
+      const next = latestRows
+        .map((row) => (row.id === rowId ? updated : row))
         .filter(isDevModelRowComplete)
-      return state.saveImmediate({ rows: next })
-    },
-    reorderRow: async (rowId, toPriority) => {
-      const from = state.rows.findIndex((r) => r.id === rowId)
-      const to = Math.max(0, Math.min(state.rows.length - 1, toPriority - 1))
-      const reordered = from >= 0 ? arrayMove(state.rows, from, to) : state.rows
-      return state.saveImmediate({ rows: reordered.filter(isDevModelRowComplete) })
-    },
-    deleteRow: async (rowId) => {
-      const next = state.rows.filter((r) => r.id !== rowId).filter(isDevModelRowComplete)
-      return state.saveImmediate({ rows: next })
-    },
+      return { rows: next }
+    }),
+    reorderRow: async (rowId, toPriority) => state.saveImmediate((latestRows) => {
+      const from = latestRows.findIndex((r) => r.id === rowId)
+      if (from < 0) throw new Error('Row not found.')
+      const to = Math.max(0, Math.min(latestRows.length - 1, toPriority - 1))
+      const reordered = arrayMove([...latestRows], from, to)
+      return { rows: reordered.filter(isDevModelRowComplete) }
+    }),
+    deleteRow: async (rowId) => state.saveImmediate((latestRows) => {
+      if (!latestRows.some((r) => r.id === rowId)) throw new Error('Row not found.')
+      return { rows: latestRows.filter((r) => r.id !== rowId).filter(isDevModelRowComplete) }
+    }),
     resetDefaults: async (removeCustomRows) => state.saveImmediate({ resetToDefaults: { removeCustomRows } }),
   })
 
@@ -109,7 +120,7 @@ export const DevModelPreferencesPage = ({
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="dev-model-preferences-page" ref={rootRef}>
       <ScreenHeader
-        actions={state.canEdit && !state.isLoading ? [{
+        actions={state.canEdit && !state.isLoading && !state.corrupt ? [{
           id: 'add-row',
           icon: 'plus',
           label: t('modelPreferences.actions.addRow'),
@@ -133,7 +144,64 @@ export const DevModelPreferencesPage = ({
             </Notice>
           ) : null}
 
-          {!state.isLoading && state.upgradeNotice ? (
+          {!state.isLoading && state.corrupt ? (
+            <Notice role="alert" tone="danger">
+              <div className="flex flex-wrap items-center justify-between gap-3" data-testid="dev-model-prefs-corrupt-notice">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="font-semibold">{t('modelPreferences.corrupt.title')}</p>
+                  <p>
+                    {state.canEdit
+                      ? t('modelPreferences.corrupt.body')
+                      : t('modelPreferences.corrupt.readOnlyBody')}
+                  </p>
+                </div>
+                {state.canEdit ? (
+                  <button
+                    className="inline-flex h-11 md:h-9 items-center justify-center rounded-lg border border-current bg-[color:var(--panel)] px-3 text-sm font-semibold text-[color:var(--tx)] hover:border-[color:var(--border-strong)] disabled:opacity-50"
+                    data-testid="dev-model-prefs-corrupt-reset-btn"
+                    disabled={state.recoveringCorrupt}
+                    onClick={() => { void state.handleRecoverCorrupt() }}
+                    type="button"
+                  >
+                    {state.recoveringCorrupt
+                      ? t('modelPreferences.corrupt.resetting')
+                      : t('modelPreferences.corrupt.resetAction')}
+                  </button>
+                ) : null}
+              </div>
+            </Notice>
+          ) : null}
+
+          {!state.isLoading && !state.corrupt && state.pendingConflict ? (
+            <Notice role="status" tone="warning">
+              <div className="flex flex-wrap items-center justify-between gap-3" data-testid="dev-model-prefs-conflict-notice">
+                <div className="min-w-0 flex-1">
+                  <strong>{t('modelPreferences.save.conflict')}.</strong>{' '}
+                  {t('modelPreferences.save.conflictBody')}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    className="inline-flex h-11 md:h-8 items-center justify-center rounded-lg bg-[color:var(--accent)] px-3 text-sm font-semibold text-[color:var(--on-accent)]"
+                    data-testid="dev-model-prefs-conflict-reapply"
+                    onClick={state.handleReapplyConflict}
+                    type="button"
+                  >
+                    {t('modelPreferences.save.reapply')}
+                  </button>
+                  <button
+                    className="inline-flex h-11 md:h-8 items-center justify-center rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] px-3 text-sm font-semibold text-[color:var(--tx)]"
+                    data-testid="dev-model-prefs-conflict-discard"
+                    onClick={state.handleDismissConflict}
+                    type="button"
+                  >
+                    {t('modelPreferences.save.discard')}
+                  </button>
+                </div>
+              </div>
+            </Notice>
+          ) : null}
+
+          {!state.isLoading && !state.corrupt && state.upgradeNotice ? (
             <Notice role="status" tone="info">
               <div className="flex items-start gap-2.5">
                 <span className="mt-0.5 shrink-0"><Icon name="circleInfo" size="sm" /></span>
@@ -159,7 +227,7 @@ export const DevModelPreferencesPage = ({
           ) : null}
 
           <AvailableModelsSection
-            canEdit={state.canEdit}
+            canEdit={state.canEdit && !state.corrupt}
             connectedComputers={state.connectedComputers}
             discoveryIncomplete={state.discoveryIncomplete}
             loading={state.isLoading}
@@ -167,34 +235,36 @@ export const DevModelPreferencesPage = ({
             onAddForModel={state.handleAddForModel}
           />
 
-          <PriorityTableSection
-            autoOpenTarget={state.autoOpenTarget}
-            canEdit={state.canEdit}
-            conflictMessage={state.conflictMsg}
-            loading={state.isLoading}
-            models={state.availableModels}
-            noComputers={state.noComputers}
-            onBlurNotes={() => state.autosave.flush()}
-            onChangeEffort={state.handleChangeEffort}
-            onChangeMaxEffort={state.handleChangeMaxEffort}
-            onChangeNotes={state.handleChangeNotes}
-            onClearAutoOpen={() => state.setAutoOpenTarget(null)}
-            onDeleteRow={state.handleDeleteRow}
-            onDragReorder={state.handleDragReorder}
-            onDuplicateRow={state.handleDuplicateRow}
-            onFixStaleEffort={state.handleFixStaleEffort}
-            onMoveRow={handleMoveRow}
-            onOpenReset={() => state.setResetOpen(true)}
-            onResetRow={state.handleResetRow}
-            onRetrySave={() => state.autosave.retry()}
-            onSelectModel={state.handleSelectModel}
-            onSelectWorkType={state.handleSelectWorkType}
-            rows={state.rows}
-            saveError={state.autosave.error instanceof Error ? state.autosave.error.message : null}
-            saveState={state.effectiveSaveState}
-          />
+          {!state.corrupt ? (
+            <PriorityTableSection
+              autoOpenTarget={state.autoOpenTarget}
+              canEdit={state.canEdit}
+              conflictMessage={state.pendingConflict ? t('modelPreferences.save.conflict') : null}
+              loading={state.isLoading}
+              models={state.availableModels}
+              noComputers={state.noComputers}
+              onBlurNotes={() => state.flushRest()}
+              onChangeEffort={state.handleChangeEffort}
+              onChangeMaxEffort={state.handleChangeMaxEffort}
+              onChangeNotes={state.handleChangeNotes}
+              onClearAutoOpen={() => state.setAutoOpenTarget(null)}
+              onDeleteRow={state.handleDeleteRow}
+              onDragReorder={state.handleDragReorder}
+              onDuplicateRow={state.handleDuplicateRow}
+              onFixStaleEffort={state.handleFixStaleEffort}
+              onMoveRow={handleMoveRow}
+              onOpenReset={() => state.setResetOpen(true)}
+              onResetRow={state.handleResetRow}
+              onRetrySave={state.retrySave}
+              onSelectModel={state.handleSelectModel}
+              onSelectWorkType={state.handleSelectWorkType}
+              rows={state.rows}
+              saveError={state.saveError instanceof Error ? state.saveError.message : null}
+              saveState={state.effectiveSaveState}
+            />
+          ) : null}
 
-          {!state.isLoading ? (
+          {!state.isLoading && !state.corrupt ? (
             <PromptPreviewSection compiled={state.compiled} onAnnounce={state.announce} />
           ) : null}
         </div>

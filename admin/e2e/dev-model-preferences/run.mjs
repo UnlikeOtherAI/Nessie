@@ -20,6 +20,7 @@ const STATES = [
   { name: 'quoted', query: 'state=quoted&theme=nessie', expectText: 'Drafts \\| outlines', widths: [1280] },
   { name: 'readonly', query: 'state=readonly&theme=nessie', expectText: 'Only people who manage this team can change the table', widths: [1280] },
   { name: 'partial-report', query: 'state=partial-report&theme=nessie', expectText: 'Nessie default — not reported by a connected computer', widths: [1280] },
+  { name: 'empty-incomplete', query: 'state=empty-incomplete&theme=nessie', expectText: 'Some computers or T3 Code environments did not respond in time', widths: [1280] },
 ]
 
 const urlFor = (query) => `${ADMIN_URL}/e2e/dev-model-preferences/index.html?${query}`
@@ -181,6 +182,25 @@ try {
     await page.waitForTimeout(200)
     assert.match(await page.getByTestId('model-pref-row-1').innerText(), /Opus 5\.5/)
     assert.deepEqual(errors, [], 'no interactive page errors')
+    await context.close()
+  }
+
+  // R2: Corrupt stored preferences recovery flow (notice + Reset to Nessie defaults button -> healthy table)
+  {
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (err) => errors.push(String(err)))
+    await page.goto(urlFor('state=corrupt&theme=nessie'), { timeout: 120_000 })
+    await page.getByTestId('dev-model-prefs-corrupt-notice').waitFor({ timeout: 90_000 })
+    const corruptShot = resolve(output, 'corrupt-1280.png')
+    await page.screenshot({ animations: 'disabled', fullPage: true, path: corruptShot })
+    screenshots.push(corruptShot)
+    await page.getByTestId('dev-model-prefs-corrupt-reset-btn').click()
+    await page.getByTestId('model-pref-row-1').waitFor({ timeout: 15_000 })
+    assert.match(await page.getByTestId('model-pref-row-1').innerText(), /Opus 5\.5/)
+    assert.equal(await page.getByTestId('dev-model-prefs-corrupt-notice').count(), 0)
+    assert.deepEqual(errors, [], 'no R2 corrupt recovery errors')
     await context.close()
   }
 

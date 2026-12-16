@@ -1056,7 +1056,10 @@
     "readOnlyLead": "Nur Personen, die dieses Team verwalten, können die Tabelle ändern.",
     "loadError": "Modellpräferenzen konnten nicht geladen werden.",
     "save": {
-      "conflict": "Gerade von jemand anderem aktualisiert"
+      "conflict": "Gerade von jemand anderem aktualisiert",
+      "conflictBody": "Unten wird die aktuelle Teamtabelle angezeigt. Wenden Sie Ihre Änderungen erneut an, ohne die anderen zu überschreiben, oder verwerfen Sie sie.",
+      "reapply": "Meine Änderungen erneut anwenden",
+      "discard": "Meine Änderungen verwerfen"
     },
     "upgradeNotice": {
       "title_one": "{{count}} Standardzeile wurde auf Standardwerte v{{version}} aktualisiert.",
@@ -1231,6 +1234,13 @@
       "deleted": "{{name}} gelöscht",
       "rowReset": "Zeile auf Standard zurückgesetzt",
       "resetDefaults": "Auf Nessie-Standards zurückgesetzt"
+    },
+    "corrupt": {
+      "title": "Gespeicherte Modellpräferenzen konnten nicht gelesen werden",
+      "body": "Die gespeicherte Tabelle dieses Teams hat die Prüfung nicht bestanden und wurde nicht überschrieben. Setzen Sie sie zur Wiederherstellung auf die Nessie-Standardwerte zurück.",
+      "readOnlyBody": "Die gespeicherte Tabelle dieses Teams hat die Prüfung nicht bestanden und wurde nicht überschrieben. Bitten Sie eine Person mit Teamverwaltung, sie auf die Nessie-Standardwerte zurückzusetzen.",
+      "resetAction": "Auf Nessie-Standardwerte zurücksetzen",
+      "resetting": "Wird zurückgesetzt…"
     }
   }
 }

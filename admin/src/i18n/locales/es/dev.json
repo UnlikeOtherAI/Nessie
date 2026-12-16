@@ -1056,7 +1056,10 @@
     "readOnlyLead": "Solo las personas que gestionan este equipo pueden cambiar la tabla.",
     "loadError": "No se pudieron cargar las preferencias de modelos.",
     "save": {
-      "conflict": "Otra persona acaba de actualizarlo"
+      "conflict": "Otra persona acaba de actualizarlo",
+      "conflictBody": "A continuación se muestra la tabla más reciente del equipo. Vuelve a aplicar tus cambios sin sobrescribir los de la otra persona, o descártalos.",
+      "reapply": "Volver a aplicar mis cambios",
+      "discard": "Descartar mis cambios"
     },
     "upgradeNotice": {
       "title_one": "{{count}} fila predefinida se actualizó a los valores predeterminados v{{version}}.",
@@ -1231,6 +1234,13 @@
       "deleted": "{{name}} eliminado",
       "rowReset": "Fila restablecida al valor predeterminado",
       "resetDefaults": "Restablecido a los valores de Nessie"
+    },
+    "corrupt": {
+      "title": "No se pudieron leer las preferencias de modelos guardadas",
+      "body": "La tabla guardada de este equipo no superó la validación y no se sobrescribió. Restablece los valores predeterminados de Nessie para recuperarla.",
+      "readOnlyBody": "La tabla guardada de este equipo no superó la validación y no se sobrescribió. Pide a alguien que gestione este equipo que restablezca los valores predeterminados de Nessie.",
+      "resetAction": "Restablecer valores predeterminados de Nessie",
+      "resetting": "Restableciendo…"
     }
   }
 }

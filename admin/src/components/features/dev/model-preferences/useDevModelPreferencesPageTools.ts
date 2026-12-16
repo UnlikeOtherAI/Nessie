@@ -1,8 +1,10 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import {
+  cleanDevModelPreferenceText,
   DEV_MODEL_WORK_TYPE_PRESET_KEYS,
   effortForChangedModel,
   isValidDevModelEffortToken,
+  ownRecordLookup,
   type CompiledDevModelPrompt,
   type DevModelAvailable,
   type DevModelPreferenceRow,
@@ -16,6 +18,7 @@ import { isCurrentTeamContent, readTeamContentContext } from '../../../../lib/te
 
 export type DevModelPreferencesLiveSurface = {
   canEdit: boolean
+  corrupt: boolean
   revision: number
   rows: readonly DevModelPreferenceRow[]
   availableModels: readonly DevModelAvailable[]
@@ -56,6 +59,79 @@ const parseOptionalEffort = (raw: unknown, field: string): string | null | undef
   return trimmed
 }
 
+export const parseNormalizedVisibleText = (raw: unknown, field: string, maxLen: number): string => {
+  if (typeof raw !== 'string') throw new Error(`${field} must be a string.`)
+  const cleaned = cleanDevModelPreferenceText(raw)
+  if (!cleaned || cleaned.length > maxLen) {
+    throw new Error(`${field} must contain 1-${maxLen} visible characters.`)
+  }
+  return cleaned
+}
+
+export const validateAddRowToolInput = (
+  raw: Record<string, unknown>,
+  knownBySlug: Readonly<Record<string, DevModelAvailable>>,
+) => {
+  const modelSlug = parseNormalizedVisibleText(raw.modelSlug, 'modelSlug', 120)
+  let workTypeKey: DevModelWorkTypePresetKey | null = null
+  if (typeof raw.workTypeKey === 'string') {
+    if (!VALID_WORK_TYPE_KEYS.has(raw.workTypeKey)) throw new Error('Unknown workTypeKey.')
+    workTypeKey = raw.workTypeKey as DevModelWorkTypePresetKey
+  }
+  const workTypeCustom = workTypeKey
+    ? ''
+    : parseNormalizedVisibleText(raw.workTypeCustom, 'workTypeCustom', 120)
+  const explicitEffort = parseOptionalEffort(raw.effort, 'effort')
+  const explicitMaxEffort = parseOptionalEffort(raw.maxEffort, 'maxEffort')
+  const modelLevels = ownRecordLookup(knownBySlug, modelSlug)?.efforts ?? []
+  const fallbackEffort = explicitEffort === undefined
+    ? effortForChangedModel(null, null, modelLevels)
+    : { effort: explicitEffort, maxEffort: explicitMaxEffort ?? null }
+  return {
+    modelSlug,
+    workTypeKey,
+    workTypeCustom,
+    effort: fallbackEffort.effort,
+    maxEffort: explicitMaxEffort !== undefined ? explicitMaxEffort : fallbackEffort.maxEffort,
+    notes: typeof raw.notes === 'string' ? raw.notes.slice(0, 280) : '',
+  }
+}
+
+export const validateUpdateRowToolInput = (
+  raw: Record<string, unknown>,
+  existing: DevModelPreferenceRow,
+  knownBySlug: Readonly<Record<string, DevModelAvailable>>,
+) => {
+  const nextSlug = raw.modelSlug !== undefined
+    ? parseNormalizedVisibleText(raw.modelSlug, 'modelSlug', 120)
+    : undefined
+  const effort = parseOptionalEffort(raw.effort, 'effort')
+  const maxEffort = parseOptionalEffort(raw.maxEffort, 'maxEffort')
+
+  const patch: Parameters<DevModelPreferencesLiveSurface['updateRow']>[1] = {}
+  if (nextSlug !== undefined) {
+    patch.modelSlug = nextSlug
+    if (effort === undefined && maxEffort === undefined && nextSlug !== existing.modelSlug) {
+      const levels = ownRecordLookup(knownBySlug, nextSlug)?.efforts ?? []
+      const adapted = effortForChangedModel(existing.effort, existing.maxEffort, levels)
+      patch.effort = adapted.effort
+      patch.maxEffort = adapted.maxEffort
+    }
+  }
+  if (typeof raw.workTypeKey === 'string') {
+    if (!VALID_WORK_TYPE_KEYS.has(raw.workTypeKey)) throw new Error('Unknown workTypeKey.')
+    patch.workTypeKey = raw.workTypeKey as DevModelWorkTypePresetKey
+    patch.workTypeCustom = ''
+  } else if (raw.workTypeCustom !== undefined) {
+    patch.workTypeKey = null
+    patch.workTypeCustom = parseNormalizedVisibleText(raw.workTypeCustom, 'workTypeCustom', 120)
+  }
+  if (effort !== undefined) patch.effort = effort
+  if (maxEffort !== undefined) patch.maxEffort = maxEffort
+  if (typeof raw.notes === 'string') patch.notes = raw.notes.slice(0, 280)
+  return patch
+}
+
 export const useDevModelPreferencesPageTools = (
   root: RefObject<HTMLElement | null>,
   live: DevModelPreferencesLiveSurface,
@@ -71,9 +147,12 @@ export const useDevModelPreferencesPageTools = (
       }
       return latest.current
     }
-    const ensureEditable = () => {
+    const ensureEditable = (allowCorrupt = false) => {
       const state = ensureLive()
       if (!state.canEdit) throw new Error('Only people who manage this team can change Dev model preferences.')
+      if (state.corrupt && !allowCorrupt) {
+        throw new Error('Stored Dev model preferences are corrupted. Reset to Nessie defaults to recover.')
+      }
       return state
     }
 
@@ -88,6 +167,7 @@ export const useDevModelPreferencesPageTools = (
           const s = ensureLive()
           return {
             canEdit: s.canEdit,
+            corrupt: s.corrupt,
             revision: s.revision,
             availableModels: s.availableModels,
             rows: s.rows,
@@ -114,34 +194,8 @@ export const useDevModelPreferencesPageTools = (
         annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: false },
         execute: async (raw) => {
           const s = ensureEditable()
-          const input = (raw ?? {}) as Record<string, unknown>
-          const modelSlug = typeof input.modelSlug === 'string' ? input.modelSlug.trim() : ''
-          if (!modelSlug || modelSlug.length > 120) throw new Error('modelSlug must be 1-120 characters.')
-          let workTypeKey: DevModelWorkTypePresetKey | null = null
-          if (typeof input.workTypeKey === 'string') {
-            if (!VALID_WORK_TYPE_KEYS.has(input.workTypeKey)) throw new Error('Unknown workTypeKey.')
-            workTypeKey = input.workTypeKey as DevModelWorkTypePresetKey
-          }
-          const workTypeCustom = workTypeKey
-            ? ''
-            : (typeof input.workTypeCustom === 'string' ? input.workTypeCustom.trim() : '')
-          if (!workTypeKey && !workTypeCustom) {
-            throw new Error('Provide either workTypeKey or a non-empty workTypeCustom.')
-          }
-          const explicitEffort = parseOptionalEffort(input.effort, 'effort')
-          const explicitMaxEffort = parseOptionalEffort(input.maxEffort, 'maxEffort')
-          const modelLevels = s.knownBySlug[modelSlug]?.efforts ?? []
-          const fallbackEffort = explicitEffort === undefined
-            ? effortForChangedModel(null, null, modelLevels)
-            : { effort: explicitEffort, maxEffort: explicitMaxEffort ?? null }
-          const saved = await s.addRow({
-            modelSlug,
-            workTypeKey,
-            workTypeCustom,
-            effort: fallbackEffort.effort,
-            maxEffort: explicitMaxEffort !== undefined ? explicitMaxEffort : fallbackEffort.maxEffort,
-            notes: typeof input.notes === 'string' ? input.notes.slice(0, 280) : '',
-          })
+          const validated = validateAddRowToolInput((raw ?? {}) as Record<string, unknown>, s.knownBySlug)
+          const saved = await s.addRow(validated)
           return { ok: true, revision: saved.revision, rowCount: saved.rows.length }
         },
       },
@@ -169,38 +223,7 @@ export const useDevModelPreferencesPageTools = (
           const rowId = typeof input.rowId === 'string' ? input.rowId.trim() : ''
           const existing = s.rows.find((r) => r.id === rowId)
           if (!existing) throw new Error('Row not found.')
-
-          const nextSlug = typeof input.modelSlug === 'string' ? input.modelSlug.trim() : undefined
-          if (nextSlug !== undefined && (!nextSlug || nextSlug.length > 120)) {
-            throw new Error('modelSlug must be 1-120 characters.')
-          }
-          const effort = parseOptionalEffort(input.effort, 'effort')
-          const maxEffort = parseOptionalEffort(input.maxEffort, 'maxEffort')
-
-          const patch: Parameters<DevModelPreferencesLiveSurface['updateRow']>[1] = {}
-          if (nextSlug !== undefined) {
-            patch.modelSlug = nextSlug
-            if (effort === undefined && maxEffort === undefined && nextSlug !== existing.modelSlug) {
-              const levels = s.knownBySlug[nextSlug]?.efforts ?? []
-              const adapted = effortForChangedModel(existing.effort, existing.maxEffort, levels)
-              patch.effort = adapted.effort
-              patch.maxEffort = adapted.maxEffort
-            }
-          }
-          if (typeof input.workTypeKey === 'string') {
-            if (!VALID_WORK_TYPE_KEYS.has(input.workTypeKey)) throw new Error('Unknown workTypeKey.')
-            patch.workTypeKey = input.workTypeKey as DevModelWorkTypePresetKey
-            patch.workTypeCustom = ''
-          } else if (typeof input.workTypeCustom === 'string') {
-            const custom = input.workTypeCustom.trim()
-            if (!custom) throw new Error('workTypeCustom must not be empty.')
-            patch.workTypeKey = null
-            patch.workTypeCustom = custom
-          }
-          if (effort !== undefined) patch.effort = effort
-          if (maxEffort !== undefined) patch.maxEffort = maxEffort
-          if (typeof input.notes === 'string') patch.notes = input.notes.slice(0, 280)
-
+          const patch = validateUpdateRowToolInput(input, existing, s.knownBySlug)
           const saved = await s.updateRow(rowId, patch)
           return { ok: true, revision: saved.revision, rowCount: saved.rows.length }
         },
@@ -261,7 +284,7 @@ export const useDevModelPreferencesPageTools = (
         },
         annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: true },
         execute: async (raw) => {
-          const s = ensureEditable()
+          const s = ensureEditable(true)
           const removeCustom = Boolean((raw as Record<string, unknown> | undefined)?.removeCustomRows)
           const saved = await s.resetDefaults(removeCustom)
           return { ok: true, revision: saved.revision, rowCount: saved.rows.length }
