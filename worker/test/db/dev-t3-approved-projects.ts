@@ -36,7 +36,7 @@ export function approvedProjectChecks(fixture: () => Fixture) {
     try {
       const dm = await ensureSharedAgentDm(prisma, { ...seed, userId: editorId })
       for (const channel of [dm, seed.channelId]) {
-        const turn = await setup(editorId, channel)
+        const turn = { ...await setup(editorId, channel), resolvedBuiltinToolIds: new Set(['dev_t3_readiness']) }
         const check = async (t3ProjectId: string) => {
           const { outputPreview } = await runDevT3Readiness(turn, { projectId, t3ProjectId },
             async () => client, async () => [source])
@@ -48,6 +48,17 @@ export function approvedProjectChecks(fixture: () => Fixture) {
         assert.equal(allowed.userDecision.projectDefault.model, 'fixture')
         assert.equal((await check('other-team')).reason, 'project_unlisted')
         assert.equal((await check('missing')).reason, 'project_unlisted')
+        const capacity = await runDevMachines(turn, async () => ({ client, credentialDigest: 'fixture' }),
+          async () => [source], projectId)
+        assert.doesNotMatch(capacity.outputPreview!, /Other team secret|Personal local title|other-team/)
+        const report = JSON.parse(capacity.outputPreview!)
+        if (channel === dm) {
+          const machine = report.machines.find((item: { id: string }) => item.id === host.id)
+          assert.equal(machine?.repositoryCheckout, 'matched')
+          assert.deepEqual(machine.environments[0].projects, allowed.projects)
+        } else {
+          assert.ok(!report.machines.some((item: { id: string }) => item.id === host.id))
+        }
       }
     } finally {
       await grant(false)

@@ -1,6 +1,7 @@
 import { hashJsonValue } from './tool-util.js'
 import type { PrismaClient } from '@prisma/client'
-import { executorInSelectedTeamWhere, standaloneT3HumanOrigin, ticketWriterFence } from '@nessie/executor-manage'
+import { executorInSelectedTeamWhere, standaloneT3HumanOrigin, ticketWriterFence,
+  verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { devThreadGrantees } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { channelInTeamWhere, memberCanUseTeamSection } from '@nessie/db'
@@ -60,6 +61,7 @@ export async function provisionOwner(db: PrismaClient, actor: AuthorizedActionCo
     AND: [await executorInSelectedTeamWhere(db, { organizationId, teamId })], removedAt: null, status: { notIn: ['revoked', 'pending_pairing'] } },
     select: { pairingOwnerUserId: true, label: true } })
   if (!env?.instanceId || !machine?.pairingOwnerUserId
+    || !await verifiedDevEnvironmentMachine(db, env, env.instanceId, target.machineId)
     || !(await devThreadGrantees(db, env.instanceId, organizationId)).includes(agentId)) {
     throw new Error('No authorised Computer owner for this setup.')
   }

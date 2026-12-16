@@ -121,7 +121,7 @@ These steps are pending. No post-deploy verification was run during implementati
    refuses it and no thread or worktree is created. Retry a confirmed test
    request using its original key and confirm that no second thread is created.
 
-## Verification commands
+## Initial implementation verification
 
 The workspace migration tree matched the requested base's Git tree
 `65b52a4c6d4afac0c559f51cb0be2aa037baf301`. Builderella snapshot
@@ -139,7 +139,7 @@ The following Computer checks passed on Linux in
 That job's lint stage found an overlong import. Computer `847da8319486`
 wraps the import. The changed-file lint passed in
 `job_01a27f1120e075e5b38f808e936ca596`.
-At the final Computer pin `7ac2707d1236`, all 14 tests, the prerequisite
+At the initial implementation's Computer pin `7ac2707d1236`, all 14 tests, the prerequisite
 protocol build, typecheck and changed-file lint passed again on Linux in
 `job_01a27f21f681719398ccffe228ade435`.
 
@@ -187,7 +187,7 @@ pnpm --filter @nessie/api prisma:migrate:deploy
 pnpm --filter @nessie/executor-manage exec node --test --test-concurrency=1 --import tsx test/dev-machines-postgres.test.ts test/executor-computer-data.test.ts
 ```
 
-The final source snapshot at Nessie `507601c2a472` ran against a fresh
+The initial implementation snapshot at Nessie `507601c2a472` ran against a fresh
 PostgreSQL 17.12 database in `job_01a27f5108f9715bb195e3a4a7aa8c5b`. It reused
 same-platform dependency outputs and rebuilt schemas and the worker. The
 Computer management (11), worker (35), API (7) and MCP (18) tests passed.
