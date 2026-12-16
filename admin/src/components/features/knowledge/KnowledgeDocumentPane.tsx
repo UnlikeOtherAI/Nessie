@@ -79,7 +79,8 @@ export const KnowledgeDocumentPane = ({
   const fileVersionUpload = useUploadFileVersion(page.id, selectedSpaceId)
   const { search } = useLocation()
   const versionId = page.kind === 'file' ? new URLSearchParams(search).get('versionId') : null
-  const { pinned, loading } = usePinnedFileVersion(page.id, (fullPage ?? page).latestVersion, versionId)
+  const reviewedVersion = (fullPage ?? page).latestVersion
+  const { pinned, loading } = usePinnedFileVersion(page.id, reviewedVersion, versionId)
   const filePage = versionId ? { ...page, latestVersion: pinned ?? null } : page
   const root = useRef<HTMLDivElement>(null)
   useFileSiteAgent(root, versionId ? filePage : fullPage ?? page, canWrite && !versionId,
