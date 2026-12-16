@@ -1,3 +1,4 @@
+import { isUntrustedInput } from '@nessie/schemas'
 import { routeParams } from '../lib/request-input.js'
 import { registerWeeklyProjection } from './trigger-weekly-projection.js'
 import { registerTriggerReadRoutes } from './trigger-reads.js'
@@ -215,6 +216,10 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
+    if (isUntrustedInput(trigger.config)) {
+      sendApiError(reply, 409, 'TRIGGER_UNAVAILABLE', 'Send a signed or key-authenticated webhook to test this source.')
+      return reply
+    }
     if (trigger.config.managedMailSource) {
       sendApiError(reply, 409, 'TRIGGER_UNAVAILABLE', 'This trigger fires on its mailbox or Clients channel.')
       return reply

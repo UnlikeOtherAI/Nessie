@@ -1,3 +1,4 @@
+import { admitUntrustedInput } from '../services/untrusted-input.js'
 import { receiveRepositoryDelivery } from '../services/repository-intake.js'
 import { routeParams } from '../lib/request-input.js'
 import { createHash, randomUUID } from 'node:crypto'
@@ -7,7 +8,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { verifyHmacSignature } from '@nessie/runtime'
 import { decodeSentryWebhook } from '@nessie/team-admin'
 import {
-  isInternalEventName,
+  isInternalEventName, isUntrustedInput,
   readSentryWebhookSettings, readRepositorySource,
   triggerVisibilityRevision,
   type SentryWebhookEvent,
@@ -92,6 +93,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     triggerId: string,
     launchRevision: string,
     visibilityRevision: string | undefined,
+    untrusted: boolean,
     sentryEvent?: SentryWebhookEvent,
   ) => {
     // The sender's own delivery id when it offers one; otherwise a key unique to
@@ -116,6 +118,18 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
 
       sendApiError(reply, 409, 'TRIGGER_UNAVAILABLE', 'Trigger is not available for execution')
       return reply
+    }
+
+    if (untrusted) {
+      const result = await admitUntrustedInput(prisma, triggerId, launchRevision,
+        (request as RequestWithRawBody).rawBody, request.body)
+      if ('error' in result && result.error !== undefined) {
+        if (result.error === 429) reply.header('Retry-After', '60')
+        sendApiError(reply, result.error, 'UNTRUSTED_INPUT_REJECTED',
+          result.error === 429 ? 'Intake is at capacity.' : 'Expected an active intake and nonempty UTF-8 JSON up to 16 KiB.')
+        return reply
+      }
+      return reply.code(202).send(createApiResponse({ accepted: true, triggerId, ...result }))
     }
 
     const payload: TriggerWebhookDispatchJobPayload = {
@@ -167,8 +181,11 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     // `20260907120000_agent_trigger_webhook_key_index`. A trigger holding a
     // `signingSecret` is excluded here exactly as before: it MUST use the
     // HMAC-signed endpoint below and bearer-key auth is never accepted for it.
-    const matched = await prisma.$queryRaw<Array<{ id: string; launchRevision: string; visibilityRevision: string | null }>>`
-      SELECT "id", "launch_revision" AS "launchRevision", "config" ->> 'visibilityRevision' AS "visibilityRevision"
+    const matched = await prisma.$queryRaw<Array<{
+      id: string; launchRevision: string; visibilityRevision: string | null; untrusted: boolean
+    }>>`
+      SELECT "id", "launch_revision" AS "launchRevision", "config" ->> 'visibilityRevision' AS "visibilityRevision",
+        "config" ? 'untrustedInput' AS "untrusted"
       FROM "agent_triggers"
       WHERE "type" = 'webhook'::"AgentTriggerType"
         AND "signing_secret" IS NULL
@@ -183,7 +200,8 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
     }
 
     return acceptVerifiedWebhook(
-      request, reply, matchedTrigger.id, matchedTrigger.launchRevision, triggerVisibilityRevision(matchedTrigger),
+      request, reply, matchedTrigger.id, matchedTrigger.launchRevision,
+      triggerVisibilityRevision(matchedTrigger), matchedTrigger.untrusted,
     )
   })
 
@@ -209,7 +227,8 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
         return reply
       }
 
-      const repository = readRepositorySource(trigger.config)
+      const untrusted = isUntrustedInput(trigger.config)
+      const repository = untrusted ? null : readRepositorySource(trigger.config)
       if (!repository && trigger.managedSourceKey?.startsWith('repository:')) {
         sendApiError(reply, 409, 'REPOSITORY_DELIVERY_REJECTED', 'Repository setup needs repair.')
         return reply
@@ -223,7 +242,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
         }
         return reply.code(202).send(createApiResponse({ accepted: true, triggerId, ...result }))
       }
-      const sentry = readSentryWebhookSettings(trigger.config)
+      const sentry = untrusted ? null : readSentryWebhookSettings(trigger.config)
       if (!verifySignedWebhookRequest(request, trigger.signingSecret, sentry !== null)) {
         sendApiError(reply, 401, 'WEBHOOK_SIGNATURE_INVALID', 'Webhook signature is missing or invalid')
         return reply
@@ -241,9 +260,10 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
         if (!event || !sentry.routes.some(route => route.projectSlug === event.projectSlug)) {
           return reply.code(202).send(createApiResponse({ accepted: true, ignored: true }))
         }
-        return acceptVerifiedWebhook(request, reply, trigger.id, trigger.launchRevision, visibilityRevision, event)
+        return acceptVerifiedWebhook(request, reply, trigger.id, trigger.launchRevision,
+          visibilityRevision, false, event)
       }
-      return acceptVerifiedWebhook(request, reply, trigger.id, trigger.launchRevision, visibilityRevision)
+      return acceptVerifiedWebhook(request, reply, trigger.id, trigger.launchRevision, visibilityRevision, untrusted)
     },
   )
 

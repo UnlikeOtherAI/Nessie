@@ -24,7 +24,7 @@
       "<strong>Schedule</strong> — once at a set time, or on a repeating schedule such as <strong>Weekdays 9:00</strong>, in the timezone you choose.",
       "<strong>Interval</strong> — every so many minutes, from a first run you choose, optionally until a <strong>Stop after</strong> time.",
       "<strong>Event</strong> — when something happens in Nessie, such as a task changing state, a workflow finishing, a new comment on the team’s Facebook Page or Instagram account, or recipients opening a newsletter.",
-      "<strong>Webhook</strong> — when another service calls Nessie with this trigger’s own key.",
+      "<strong>Webhook</strong> — when another service calls Nessie with this trigger’s own key. Choose Untrusted input and enter 2–8 categories. Jev sorts data without starting the agent or opening links. Suspicious or uncertain input stays in delivery history for review. Only you can open the original for 7 days. You can also save the category and reference in two text fields on a new DeepCRM record. This can start your CRM automations.",
       "<strong>Ticket change</strong> — when a person assigns a ticket to the agent or moves it into a start-work column. Each ticket gets its own work thread, and the agent sends that person a <strong>Started work</strong> card in their conversation with it.",
       "<strong>Document change</strong> — after a person saves a project document the agent watches. It reviews the change in a thread.",
       "<strong>Email received</strong> — when mail arrives in a mailbox: <strong>Review email</strong>, <strong>Prepare a reply</strong> or <strong>Reply automatically</strong>.",

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { fieldLabelClass } from './trigger-config'
 import { SentryWebhookFields, type SentryWebhookFieldProps } from './SentryWebhookFields'
 import { getDefaultWebhookState } from './webhook-trigger-form'
+import { UntrustedInputFields } from './UntrustedInputFields'
 import { Notice } from '../../primitives/Notice'
 
 type SigningSecretConversion = {
@@ -70,9 +71,12 @@ export const WebhookTriggerFields = ({
           ...(current.webhook ?? getDefaultWebhookState()), source: event.target.value as typeof webhook.source,
         } }))}>
         <option value="repository">{t('repository.name')}</option>
+        <option value="untrusted">{t('intake.name')}</option>
         <option value="generic">{t('sentry.generic')}</option><option value="sentry">{t('sentry.name')}</option>
       </select>
     </div> : null}
+    {webhook.source === 'untrusted'
+      ? <UntrustedInputFields form={form} setForm={setForm} locked={mode === 'edit'} /> : null}
     {webhook.source === 'repository' ? <Notice tone="info">{t('repository.connect')}</Notice>
       : webhook.source === 'sentry' ? <SentryWebhookFields form={form} setForm={setForm} secret={secret}
       setSecret={setSecret} trigger={trigger} webhookUrl={webhookUrl} /> : trigger?.hasWebhookSigningSecret ? (

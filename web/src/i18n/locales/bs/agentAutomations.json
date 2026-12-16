@@ -24,7 +24,7 @@
       "<strong>Raspored</strong> — jednom u zadano vrijeme ili po ponavljajućem rasporedu, kao što je <strong>Radnim danima 9:00</strong>, u vremenskoj zoni koju izaberete.",
       "<strong>Interval</strong> — svakih određeni broj minuta, počevši od prvog pokretanja koje izaberete, po želji do vremena <strong>Zaustavi nakon</strong>.",
       "<strong>Događaj</strong> — kad se nešto dogodi u Nessieju, kao što je promjena stanja zadatka, završetak toka posla, novi komentar na Facebook stranici ili Instagram nalogu tima ili kad primaoci otvore newsletter.",
-      "<strong>Webhook</strong> — kad neka druga usluga pozove Nessie s ključem ovog okidača.",
+      "<strong>Webhook</strong> — kad neka druga usluga pozove Nessie s ključem ovog okidača. Odaberite nepouzdan unos za razvrstavanje bez pokretanja agenta. Sumnjivi unosi čekaju pregled. Po želji se kategorija i oznaka upisuju u DeepCRM i mogu pokrenuti vaše automatizacije.",
       "<strong>Promjena tiketa</strong> — kad osoba dodijeli tiket agentu ili ga pomjeri u kolonu za početak rada. Svaki tiket dobija vlastitu nit rada, a agent toj osobi u njihovom razgovoru šalje karticu <strong>Rad je započet</strong>.",
       "<strong>Promjena dokumenta</strong> — nakon što osoba sačuva projektni dokument koji agent prati. Agent pregleda promjenu u niti.",
       "<strong>Primljena e-pošta</strong> — kad pošta stigne u sanduče: <strong>Pregledaj e-poštu</strong>, <strong>Pripremi odgovor</strong> ili <strong>Automatski odgovori</strong>.",

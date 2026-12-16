@@ -1,4 +1,25 @@
 {
+  "intake": {
+    "name": "Entrée non fiable",
+    "scope": "Privé. Jev recherche une intention malveillante sans lancer l’agent, ouvrir de liens ni lire vos fichiers. Les entrées suspectes ou ambiguës restent ici pour vérification.",
+    "categories": "2 à 8 catégories séparées par des virgules",
+    "create": "Créer une fiche DeepCRM pour les entrées sans risque détecté",
+    "automation": "Indiquez les identifiants de l’objet et de deux champs de texte. Seules la référence de livraison et la catégorie sont enregistrées. Vos automatisations CRM peuvent se déclencher.",
+    "objectType": "Identifiant de l’objet",
+    "titleField": "Identifiant du champ de titre",
+    "categoryField": "Identifiant du champ de catégorie",
+    "invalid": "Utilisez 2 à 8 catégories courtes et distinctes avec des lettres, chiffres, espaces, tirets ou tirets bas. Pour DeepCRM, choisissez deux champs de texte distincts et des identifiants en minuscules.",
+    "pending": "Analyse en cours",
+    "clear": "Classée",
+    "suspicious": "Manipulation possible",
+    "uncertain": "À vérifier",
+    "unavailable": "Analyse indisponible",
+    "inactive": "Accès ou déclencheur modifié",
+    "crmCreated": "Fiche CRM créée",
+    "crmUnconfirmed": "Écriture non confirmée. Vérifiez DeepCRM avant de réessayer.",
+    "original": "Voir l’original · conservé 7 jours",
+    "expired": "Original indisponible"
+  },
   "repository": {
     "delete": "Supprimer ce déclencheur dans Nessie ? L’historique des livraisons sera conservé. Dans {{repository}}, supprimez séparément le webhook correspondant à {{hook}}.",
     "needsRepair": "Réparez l’expéditeur avant la vérification.",

@@ -24,7 +24,7 @@
       "<strong>Ütemezés</strong> — egyszer, egy megadott időpontban, vagy ismétlődő ütemezés szerint, például <strong>Hétköznap 9:00</strong>, az Ön által választott időzónában.",
       "<strong>Időköz</strong> — adott percenként, egy Ön által választott első futtatástól kezdve, opcionálisan egy <strong>Leállítás ezután</strong> időpontig.",
       "<strong>Esemény</strong> — ha valami történik a Nessie-ben, például egy feladat állapotot vált, egy munkafolyamat befejeződik, a csapat Facebook-oldalán vagy Instagram-fiókján új hozzászólás érkezik, vagy a címzettek megnyitnak egy hírlevelet.",
-      "<strong>Webhook</strong> — ha egy másik szolgáltatás ennek a triggernek a saját kulcsával hívja meg a Nessie-t.",
+      "<strong>Webhook</strong> — ha egy másik szolgáltatás ennek a triggernek a saját kulcsával hívja meg a Nessie-t. Válassza a nem megbízható bemenetet az adatok rendezéséhez az ügynök elindítása nélkül. A gyanús bemenetek ellenőrzésre várnak. A kategória és a hivatkozás mentése a DeepCRM-be elindíthatja az automatizálásait.",
       "<strong>Jegyváltozás</strong> — amikor valaki jegyet rendel az ügynökhöz, vagy egy munkakezdő oszlopba helyezi. Minden jegynek saját munkaszála van, és az ügynök ennek a személynek a beszélgetésében <strong>Munka elindult</strong> kártyát küld.",
       "<strong>Dokumentumváltozás</strong> — miután valaki elment egy olyan projektdokumentumot, amelyet az ügynök figyel. A változást szálban vizsgálja át.",
       "<strong>Beérkező e-mail</strong> — amikor levél érkezik egy postafiókba: <strong>E-mail ellenőrzése</strong>, <strong>Válasz előkészítése</strong> vagy <strong>Automatikus válasz</strong>.",

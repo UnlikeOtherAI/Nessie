@@ -24,7 +24,7 @@
       "<strong>Grafiks</strong> — vienreiz noteiktā laikā vai atkārtotā grafikā, piemēram, <strong>Darbdienās 9:00</strong>, jūsu izvēlētajā laika joslā.",
       "<strong>Intervāls</strong> — ik pēc noteikta minūšu skaita, sākot no jūsu izvēlētās pirmās izpildes, pēc izvēles līdz laikam <strong>Apturēt pēc</strong>.",
       "<strong>Notikums</strong> — kad Nessie notiek kaut kas, piemēram, uzdevums maina statusu, darbplūsma beidzas, jaunas komentārs komandas Facebook lapā vai Instagram kontā vai saņēmēji atver jaunumu vēstuli.",
-      "<strong>Webhook</strong> — kad cits pakalpojums izsauc Nessie, izmantojot šī trigera paša atslēgu.",
+      "<strong>Webhook</strong> — kad cits pakalpojums izsauc Nessie, izmantojot šī trigera paša atslēgu. Izvēlieties neuzticamu ievadi, lai kārtotu datus, nepalaižot aģentu. Aizdomīga ievade gaida pārbaudi. Saglabājot kategoriju un atsauci DeepCRM, var tikt palaista jūsu iestatītā automatizācija.",
       "<strong>Uzdevuma izmaiņa</strong> — kad persona piešķir uzdevumu aģentam vai pārvieto to kolonnā darba sākšanai. Katram uzdevumam ir sava darba pavediens, un aģents šai personai sarunā ar to nosūta kartīti <strong>Darbs sākts</strong>.",
       "<strong>Dokumenta izmaiņa</strong> — pēc tam, kad persona saglabā projekta dokumentu, ko aģents vēro. Aģents pārskata izmaiņu pavedienā.",
       "<strong>Saņemts e-pasts</strong> — kad pastkastē ienāk pasts: <strong>Pārskatīt e-pastu</strong>, <strong>Sagatavot atbildi</strong> vai <strong>Atbildēt automātiski</strong>.",
