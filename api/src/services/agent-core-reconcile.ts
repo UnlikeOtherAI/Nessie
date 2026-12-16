@@ -30,8 +30,8 @@ export const reconcileAgentCoreForPerson = async (
         pairedDecisionNote: paired?.note,
         admitPairedDecision: paired ? async (tx, projectId) => {
           const current = await lockPairedApprovalActor(tx, actor, 'agents_write')
-          const policy = await checkPolicy(tx, { ...current, tenant: { ...current.tenant, projectId: parseProjectId(projectId) },
-          }, 'approval', 'resolve', { agentId })
+          const target = { ...current, tenant: { ...current.tenant, projectId: parseProjectId(projectId) } }
+          const policy = await checkPolicy(tx, target, 'approval', 'resolve', { agentId })
           if (!policy.allowed && policy.reasonCode !== 'NO_MATCHING_ALLOW') throw new PairedApprovalAuthorityError()
           return current
         } : undefined,

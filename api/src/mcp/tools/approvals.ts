@@ -1,9 +1,11 @@
+import { htmlToText } from '@nessie/agent-mail'
 import { AgentCoreConflictError } from '@nessie/knowledge'
 import { AgentEditAuthorityError, createUoaHumanAdmission } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, buildPage, decodeKeysetCursor, isFinanceProposalApprovalAction, ReconcileAgentCoreDocumentBodySchema } from '@nessie/schemas'
 import { mapApprovalRequest } from '@nessie/team-admin'
 import type { AgentAccessScope, ApprovalRequest, Prisma } from '@prisma/client'
 import { z } from 'zod'
+import { readableKnowledgePageVersion } from '../../routes/knowledge-base-file-access.js'
 import { APPROVAL_RESOLVE_ERROR_MAP } from '../../services/approval-resolve-errors.js'
 import { approvalDecisionRefusal } from '../../services/approval-eligibility.js'
 import { AgentCoreReconcileError } from '../../services/agent-core-reconcile.js'
@@ -76,8 +78,7 @@ const list = async (context: McpToolContext, input: Record<string, unknown>) => 
     if (!await approvalPolicyAllows(prisma, actorContext, row, 'read')) continue
     const canDecide = await eligible(context, row)
     if (!canDecide && row.status === 'pending') continue
-    const { context: _preview, ...summary } = mapApprovalRequest(row, userId)
-    approvals.push({ ...summary, canDecide })
+    approvals.push({ ...mapApprovalRequest(row, userId), context: undefined, canDecide })
     if (approvals.length > limit) break
   }
   const drafts = await coreDraftApprovals(context, actorContext)
@@ -91,8 +92,8 @@ const list = async (context: McpToolContext, input: Record<string, unknown>) => 
   return { approvals: page.data, nextCursor: page.meta.nextCursor }
 }
 
-const find = (context: McpToolContext, id: string) => context.prisma.approvalRequest.findFirst({
-  where: { id, organizationId: context.actorContext.tenant.organizationId, AND: [pairedApprovalWhere(context.actorContext)] },
+const find = ({ prisma, actorContext }: McpToolContext, id: string) => prisma.approvalRequest.findFirst({
+  where: { id, organizationId: actorContext.tenant.organizationId, AND: [pairedApprovalWhere(actorContext)] },
 })
 
 const get = async (context: McpToolContext, id: string) => {
@@ -118,10 +119,11 @@ const get = async (context: McpToolContext, id: string) => {
   if (!review.success) return { approval: { ...approval, canDecide } }
   const { pageId, versionId } = review.data
   const page = await admitMcpDocument(context, pageId, 'read')
-  const [version] = 'error' in page ? [] : await context.knowledge!.provider.listVersions(row.organizationId, pageId, versionId)
+  const version = 'error' in page || !context.knowledge ? null
+    : await readableKnowledgePageVersion(context.knowledge, row.organizationId, page.viewer, pageId, versionId)
   return { approval: { ...approval, canDecide, draft: version ? {
     versionId: version.id, versionNumber: version.versionNumber, authorType: version.authorType,
-    summary: version.body?.slice(0, 2000) ?? null,
+    summary: htmlToText(version.body).slice(0, 2000) || null,
   } : null } }
 }
 
@@ -173,7 +175,9 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
     })
     if (!('error' in result)) {
       const updated = await find(context, id)
-      if (updated) await context.approvalRuntime?.announce(context.actorContext, mapApprovalRequest(updated), resolution)
+      if (updated) {
+        await context.approvalRuntime?.announce(context.actorContext, mapApprovalRequest(updated), resolution)
+      }
     }
     return result
   }
@@ -187,8 +191,7 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
     return { status, code: result.error, error }
   }
   await context.approvalRuntime?.announce(context.actorContext, result.approval, resolution)
-  const { context: _preview, ...approval } = result.approval
-  return { approval }
+  return { approval: { ...result.approval, context: undefined } }
 }
 
 const id = z.string().uuid()

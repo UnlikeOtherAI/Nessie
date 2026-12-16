@@ -38,8 +38,11 @@ export const runKnowledgePagePublishEffect = async (
     onPagePublished: async (tx, event) => {
       if (paired) {
         const current = await lockPairedApprovalActor(tx, actorContext)
-        const space = await tx.knowledgeSpace.findUnique({ where: { id: event.spaceId }, select: { ownerAgentId: true } })
-        if (!space || !(await documentPublicationPolicy(tx, current, { id: pageId, projectId: event.projectId }, space)).allowed) {
+        const space = await tx.knowledgeSpace.findUnique({
+          where: { id: event.spaceId }, select: { ownerAgentId: true },
+        })
+        const target = { id: pageId, projectId: event.projectId }
+        if (!space || !(await documentPublicationPolicy(tx, current, target, space)).allowed) {
           throw new PairedApprovalAuthorityError()
         }
       }

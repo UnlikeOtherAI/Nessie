@@ -27,7 +27,9 @@ type Request = ReconcileAgentCoreDocumentBody & {
   agentId: string
   pairedDecisionNote?: string
   admitPairedDecision?: (tx: Prisma.TransactionClient, projectId: string) => Promise<AuthorizedActionContext>
-  assertPublicationAllowed: (tx: Prisma.TransactionClient, projectId: string, actor: AuthorizedActionContext) => Promise<void>
+  assertPublicationAllowed: (
+    tx: Prisma.TransactionClient, projectId: string, actor: AuthorizedActionContext,
+  ) => Promise<void>
   actor: AgentEditActor & { sourceActor: AuthorizedActionContext }
 }
 

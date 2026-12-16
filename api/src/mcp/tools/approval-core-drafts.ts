@@ -1,3 +1,4 @@
+import { htmlToText } from '@nessie/agent-mail'
 import { agentInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { coreDocumentFilename, pendingCoreFiles } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority, isAgentAccessibleToActor } from '@nessie/runtime'
@@ -32,7 +33,9 @@ export const coreDraftApprovals = async (
       if (error instanceof AgentEditAuthorityError) continue
       throw error
     }
-    const files = await pendingCoreFiles(prisma, organizationId, agent.id, { ...viewer, disclosureViewer: viewer.disclosureViewer })
+    const files = await pendingCoreFiles(prisma, organizationId, agent.id, {
+      ...viewer, disclosureViewer: viewer.disclosureViewer,
+    })
     for (const file of files) {
       if (!file.draft || (versionId && file.draft.versionId !== versionId)) continue
       const draft = await prisma.knowledgePageVersion.findUnique({
@@ -46,7 +49,7 @@ export const coreDraftApprovals = async (
         agentId: agent.id, agentName: agent.name, filename: coreDocumentFilename(file.role),
         role: file.role, pageId: file.pageId, expectedPublishedVersionId: file.expectedPublishedVersionId,
         publishedVersionNumber: file.publishedVersionNumber, expectedLatestVersionId: file.draft.versionId,
-        draft: { ...file.draft, summary: draft.body?.slice(0, 2000) ?? null, hash: draft.sourceContentHash },
+        draft: { ...file.draft, summary: htmlToText(draft.body).slice(0, 2000) || null, hash: draft.sourceContentHash },
         canDecide: true,
       })
     }

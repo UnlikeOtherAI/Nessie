@@ -36,7 +36,9 @@ const paired = async (prisma: PrismaClient, human: McpToolContext['actorContext'
   assert.ok(projectId && teamId)
   await prisma.projectMember.upsert({ where: { projectId_userId: { projectId, userId } },
     create: { projectId, userId }, update: {} })
-  const { tokenVersion } = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { tokenVersion: true } })
+  const { tokenVersion } = await prisma.user.findUniqueOrThrow({
+    where: { id: userId }, select: { tokenVersion: true },
+  })
   const credential = await prisma.agentAccessCredential.create({ data: {
     organizationId, teamId, projectId, userId, scopes: granted, tokenVersion,
     expiresAt: new Date(Date.now() + 60_000), label: 'Approval tests', tokenHash: randomUUID(), tokenPrefix: 'nag1_test',

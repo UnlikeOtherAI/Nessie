@@ -38,7 +38,9 @@ const answer = async (work: () => Promise<unknown>) => {
   try { return { financeProposal: await work() } }
   catch (error) {
     if (error instanceof PairedApprovalAuthorityError) return { status: 403, code: error.code, error: error.message }
-    if (error instanceof FinanceNativeAccessError) return { status: error.statusCode, code: error.message, error: error.message }
+    if (error instanceof FinanceNativeAccessError) {
+      return { status: error.statusCode, code: error.message, error: error.message }
+    }
     if (error instanceof FinanceBooksError) return { status: error.status, code: error.code, error: error.code }
     if (error instanceof FinanceCashError || error instanceof ZodError) {
       const status = error instanceof ZodError ? 400 : error.code === 'not_found' ? 404 : error.code === 'conflict' ? 409 : 403
@@ -60,7 +62,8 @@ export const createFinanceApprovalRuntime = (deps: RouteDeps) => {
       const decision = input.resolution === 'approved' ? 'approved' : 'declined'
       const intentHash = input.intentHash ?? row.argsHash
       if (!intentHash || intentHash !== row.argsHash) throw new FinanceCashError('conflict')
-      const isBooks = row.action === APPROVAL_ACTIONS.financeBooksDeclare || row.action === APPROVAL_ACTIONS.financeBooksRetire
+      const isBooks = row.action === APPROVAL_ACTIONS.financeBooksDeclare
+        || row.action === APPROVAL_ACTIONS.financeBooksRetire
       const services = () => createFinanceNativeReviewedServices(deps)
       let service = await financeProposalFor(prisma, person, row.id, () => services().settlements,
         () => services().lifecycle, () => services().delivery, () => services().association, deps.fileService)
@@ -72,13 +75,16 @@ export const createFinanceApprovalRuntime = (deps: RouteDeps) => {
         })
         service = createBooksOwnershipProposal(row.action === APPROVAL_ACTIONS.financeBooksDeclare ? 'declare' : 'retire',
           reviewed.decision === 'approved' ? {
-            books: createFinanceBooksService({ prisma, secretResolver: createMcpSecretResolver(prisma, deps.encryptionKeyRing) }),
+            books: createFinanceBooksService({
+              prisma, secretResolver: createMcpSecretResolver(prisma, deps.encryptionKeyRing),
+            }),
             preparationId: reviewed.preparationId, exclusiveSalesOwnership: reviewed.exclusiveSalesOwnership,
           } : undefined)
       } else if (input.confirmation !== undefined) {
         confirmation = FinanceNativeHumanDeclarationSchema.parse(input.confirmation)
       }
-      return service.decide(prisma, person, row.id, decision, intentHash, verifyFinanceProposalOrigin(deps, person), confirmation, {
+      const checkOrigin = verifyFinanceProposalOrigin(deps, person)
+      return service.decide(prisma, person, row.id, decision, intentHash, checkOrigin, confirmation, {
         note: input.note,
         check: async (tx: Prisma.TransactionClient) => {
           const current = await lockPairedApprovalActor(tx, actor)
