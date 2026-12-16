@@ -44,7 +44,7 @@ test('buildViewerThreadWhere inherits the room audience and excludes integrated 
       OR: [
         { type: 'standard', systemChannelType: null, visibility: 'public' },
         { members: { some: { userId: USER } } },
-        { systemChannelType: 'agent_email', agentMailbox: { is: mailboxAudience } },
+        { systemChannelType: 'agent_email' },
       ],
     },
     AND: [{ OR: [

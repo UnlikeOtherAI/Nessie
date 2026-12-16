@@ -2,6 +2,7 @@
   "schema": 1,
   "title": "Verify private plan funding and mail room access",
   "changes": [
-    "Update CI tests for private AI plan funding, clone and model replacement behavior, and mail room access."
+    "Update CI tests for private AI plan funding, clone and model replacement behavior, and mail room access.",
+    "Let ticket work record T3 thread requests and sync the conversation and computer heartbeat tests with their current contracts."
   ]
 }

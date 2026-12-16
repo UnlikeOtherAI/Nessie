@@ -138,6 +138,8 @@ dbTest('the heartbeat route answers with the machine’s open close requests', a
         connectionEpoch: '1',
         existingSessionsAllowed: true,
         status: 'online',
+        t3Discovery: true,
+        t3SessionsSupported: true,
       })
       await prisma.executor.update({ where: { id: executorId }, data: { scopeKind: 'organization' } })
       const shared = await app.inject({
