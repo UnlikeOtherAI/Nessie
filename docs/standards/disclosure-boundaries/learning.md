@@ -45,15 +45,22 @@
     personal inference and missing authority. Jev's separate privacy question
     sees exactly title, applicability, body and examples. It assesses usefulness
     and recognisability, including indirect clues. A confident revise returns
-    a bounded reason to the proposing agent alone. One rewrite goes through
+    a reason to the proposing agent alone. Jev selects a vendor dependency,
+    identifying clues, unclear verification or project-specific steps. One rewrite goes through
     all checks and a final share/private decision. Missing, malformed, uncertain
     and late answers never share. No tool or message announces the outcome.
   - **Publication.** The source run owns private `team_practice_reviews` rows.
-    A unique team/version key prevents resubmission. Each run and nomination
+    A per-team fingerprint folds Unicode and whitespace for resubmissions.
+    A separate hash binds the exact visible version. Each run and nomination
     has at most one row per attempt (zero or one), claimed before inference.
     Interrupted claims cannot authorise a write or spend a second rewrite.
-    The serializable publication transaction checks source authority and
-    version again, records approval and inserts a team Thought. It may retire
+    Checking claims expire privately after five minutes. Pending revisions
+    and durable approvals resume on delivery. Unavailable authority defers
+    work. A definite denial closes it. Publication rechecks the original
+    principal, source and exact version under a team row lock shared with
+    Forget. After waiting, each reads a fresh committed snapshot. Forget
+    also follows recalls into downstream practices and clears their vectors.
+    Approved publication inserts a team Thought. It may retire
     only named, live, same-team practices recalled by the run. Similarity
     cannot update or replace a practice. The approved body alone is embedded
     after commit. See [agent memories](../agent-memories.md#team-practices).

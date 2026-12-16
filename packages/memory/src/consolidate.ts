@@ -104,7 +104,7 @@ export type ConsolidationConfig = CaptureConfig & {
     messages: ConsolidationThreadMessage[]
     candidate?: ConsolidationMemoryCandidate
     text?: string
-  }) => Promise<number>
+  }) => Promise<{ published: number; outcome: 'as_is' | 'revised' | 'unshared' }>
   observe?: ObserveConsolidation
   /** The agent switch controls learned documents; ordinary facts and run episodes retain their existing policy. */
   learnedDocumentsEnabled?: boolean
@@ -163,7 +163,10 @@ export const selectConsolidationCandidates = (
 
   const byKey = new Map<string, ConsolidationMemoryCandidate>()
   for (const candidate of candidates) {
-    const key = normalizeConsolidationCandidateKey(candidate.content)
+    const key = candidate.learning
+      ? JSON.stringify([candidate.kind, candidate.learning.descriptor,
+        candidate.learning.applicability, candidate.content])
+      : normalizeConsolidationCandidateKey(candidate.content)
     if (!key || byKey.has(key)) {
       continue
     }
@@ -322,7 +325,7 @@ export const consolidateRunMemories = async (
   const review = shared && !unsuccessful && config.learnedDocumentsEnabled === true && teamId === source.teamId
     ? config.reviewPractice : undefined
   // Explicit nominations are independent of the extraction-worthiness gate.
-  let teamShared = review ? await review({ run, messages }) : 0
+  let teamShared = review ? (await review({ run, messages })).published : 0
   // A failed or cancelled run files only its deterministic episode: no
   // extraction call learns from it in this wave.
   const selected = unsuccessful
@@ -350,12 +353,11 @@ export const consolidateRunMemories = async (
     if (shared && candidate.classification && planned.widen && candidate.learning) {
       const text = teamShareableText({ ...candidate.classification, content: candidate.content, kind: candidate.kind })
       if (text) {
-        const published = review ? await review({ run, messages, candidate, text }) : 0
-        teamShared += published
-        if (!published) refusedWidenings++
-        // A proposed draft is private review data. Only a distinct source document
-        // can follow the existing room filing path.
-        if (review && text === candidate.content) continue
+        const result = await review?.({ run, messages, candidate, text })
+        teamShared += result?.published ?? 0
+        if (!result || result.outcome === 'unshared') refusedWidenings++
+        // The source document always keeps its original audience and disclosure basis.
+        // No revision, review feedback or team receipt belongs in this copy.
         for (const write of planned.writes) write.privatePracticeSource = true
       }
     }

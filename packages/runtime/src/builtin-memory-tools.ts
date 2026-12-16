@@ -92,10 +92,10 @@ export const MEMORY_SAVE_TOOL_DEFINITION: BuiltinToolDefinition = {
       },
       teamPractice: {
         type: 'object', additionalProperties: false,
-        description: 'Nominate privately for team review after this run. Only a reusable procedure, template or example. '
+        description: 'Nominate privately for team review after this run (four per run). Only a reusable procedure, template or example. '
           + 'Put the generic method and how to verify it in content. Use Markdown ## headings Applicability, Steps, '
           + 'Evidence and limitations. Procedures also require Inputs and Preconditions before Steps, then Completion checks '
-          + 'and Recovery after Steps. Name the observed tool in the procedure steps. Omit names, IDs and case details. '
+          + 'and Recovery after Steps. Name any observed tools in Steps. Omit names, IDs and case details. '
           + 'This does not publish or announce anything.',
         properties: { title: { type: 'string' }, applicability: { type: 'string' },
           examples: { type: 'array', items: { type: 'string' } },

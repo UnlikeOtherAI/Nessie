@@ -453,6 +453,12 @@ A shared agent can propose a procedure, template or example via `memory_save`
 or post-run extraction. The tool takes `teamPractice: {title, applicability,
 examples}` beside `kind` and a complete learned Markdown document in `content`.
 It takes no audience or evidence IDs. Only the worker sees pending proposals.
+Each run can nominate four distinct entries across both paths. The receipt
+reports when the limit is reached. Review never suppresses ordinary room
+learning. An agent cannot use direct capture to write a team, project or
+organisation memory. Private Agent Store installations remain agent-only.
+A procedure can be tool-free. Only observed tools referenced in Steps are
+carried into the approved practice for tool filtering.
 The [learning boundary](disclosure-boundaries/learning.md) governs both paths.
 
 Advanced → Memories uses the existing shared list. The published Thought has

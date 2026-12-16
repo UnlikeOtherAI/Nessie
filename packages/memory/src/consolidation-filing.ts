@@ -222,7 +222,12 @@ export const decideMemoryMerge = async (
      WHERE organization_id = $1::uuid AND team_id = $2::uuid AND deleted_at IS NULL
        AND audience_type = $3::"ThoughtAudienceType" AND audience_id = $4::uuid
        -- The same run can produce a similar episode and method. Only compare like kinds.
-       AND metadata->>'kind' = $7
+       AND COALESCE(metadata->>'kind', CASE
+         WHEN memory_type = 'episodic' THEN 'experience'
+         WHEN memory_type = 'procedural' THEN 'procedure'
+         WHEN memory_category = 'preference' THEN 'preference'
+         WHEN memory_category IN ('intent','reason') THEN 'decision'
+         ELSE 'knowledge' END) = $7
        AND embedding IS NOT NULL AND embedding_model = $6
      ORDER BY embedding <=> $5::vector
      LIMIT 1`,
@@ -235,7 +240,7 @@ export const decideMemoryMerge = async (
   const similarity = Number(row.similarity)
   if (similarity >= DUPLICATE_SIMILARITY) return { action: 'update', thoughtId: row.id }
   const sameThing = similarity >= SUPERSEDE_SIMILARITY
-    && row.metadata?.['kind'] === input.kind
+    && (row.metadata?.['kind'] ?? input.kind) === input.kind
     && aboutKey(row.metadata?.['about']) !== ''
     && aboutKey(row.metadata?.['about']) === aboutKey(input.about)
   return sameThing ? { action: 'supersede', thoughtId: row.id } : { action: 'insert' }

@@ -21050,6 +21050,10 @@ model TeamPracticeReview {
   thoughtId   String?  @unique @map("thought_id") @db.Uuid
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
+  claimedAt       DateTime? @map("claimed_at") @db.Timestamptz(6)
+  approvedBinding String?   @map("approved_binding")
+  reviewedTools   String[]  @default([]) @map("reviewed_tools")
+
   @@unique([runId, slot, attempt], map: "team_practice_source_attempt")
   @@unique([teamId, version], map: "team_practice_team_version")
   @@map("team_practice_reviews")

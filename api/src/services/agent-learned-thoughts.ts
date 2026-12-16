@@ -12,6 +12,8 @@ import { resolveMemoryAgentAuthority, resolveMemoryReadableScopeKeys } from './m
 import { memoryStateReason, lastSuccessfulMemoryRun } from './agent-memory-learning-view.js'
 import { localLearningNeedsTrials } from './agent-local-learning-risk.js'
 
+const isPractice = (thought: Thought) =>
+  (thought.metadata as Record<string, unknown>)?.['memory_origin'] === 'team_practice'
 const PREFIX = 'learned.'
 export const isLearnedThoughtId = (id: string): boolean => id.startsWith(PREFIX)
 const missing = () => new AgentMemoryError(404, 'MEMORY_NOT_FOUND', 'Memory not found')
@@ -89,11 +91,11 @@ export const readLearnedThought = async (deps: AgentMemoriesDeps, actor: Authori
   agentId: string, revisionId: string): Promise<AgentMemoryDetail> => {
   const { thought, scope, item } = await loadLearnedThought(deps, actor, agentId, revisionId)
   const last = await lastSuccessfulMemoryRun(deps.prisma, thought.id, scope.allowed)
-  return { ...item, canEdit: scope.canEdit && thought.audienceType !== 'team', canForget: scope.canEdit, correctionState: 'draft',
+  return { ...item, canEdit: scope.canEdit && !isPractice(thought), canForget: scope.canEdit, correctionState: 'draft',
     createdAt: thought.createdAt.toISOString(), descriptor: item.text, markdown: thought.content,
     learning: { ...item.learning!, lastAppliedRunId: last?.id ?? null,
       lastSuccessfulRunHref: last?.href ?? null },
-    sources: [{ count: 1, kind: 'channel', label: null,
+    sources: [{ count: 1, kind: thought.audienceType === 'team' ? 'team' : 'channel', label: null,
       href: thought.channelId ? `/channels/${thought.channelId}` : null }] }
 }
 
@@ -127,7 +129,7 @@ export const changeLearnedThought = async (deps: AgentMemoriesDeps, actor: Autho
   if (!scope.canEdit) throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot change this memory.')
   if (linked) throw new AgentMemoryError(409, 'MEMORY_LINKED', 'Change the linked memory through the memory service.')
   const learning = learningMetadataOf(thought.metadata)!
-  if (markdown !== null && thought.audienceType === 'team') {
+  if (markdown !== null && isPractice(thought)) {
     throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot change this memory.')
   }
   if (markdown !== null && validateProcedureMarkdown(markdown, learning.kind).length) {

@@ -1,3 +1,4 @@
+import { hasTeamPractice } from './team-practice-authority.js'
 import { resolvePageLimit } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -338,7 +339,8 @@ export const readAgentMemory = async (
     writable(deps, viewer, agentId, revision.cohort),
     describeMemorySources(deps.prisma, viewer, revision.evidence.map((evidence) => evidence.source)),
   ])
-  const changeable = canWrite && !revision.evidence.some(item => item.source.scopeKey?.startsWith('team:'))
+  const changeable = canWrite && !await hasTeamPractice(deps.prisma, actor.tenant.organizationId,
+    viewer.teamId, revision.evidence.map(item => item.source), revision.recordId)
     && !['tombstoned', 'rejected'].includes(revision.state)
   return {
     canEdit: changeable,
@@ -388,7 +390,8 @@ export const editAgentMemory = async (
     return { revisionId: await changeLocalMemory(deps, actor, agentId, revisionId, input), state: 'active' }
   }
   const { revision, viewer } = await loadReadableRevision(deps, actor, agentId, revisionId)
-  if (revision.evidence.some(item => item.source.scopeKey?.startsWith('team:'))
+  if (await hasTeamPractice(deps.prisma, actor.tenant.organizationId,
+    viewer.teamId, revision.evidence.map(item => item.source), revision.recordId)
     || !(await writable(deps, viewer, agentId, revision.cohort))) {
     throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot change this memory.')
   }

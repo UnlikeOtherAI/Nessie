@@ -1,23 +1,30 @@
 import { computeFingerprint, getEmbedding, rememberRequestHash, type CaptureConfig,
   type ConsolidationThreadMessage } from '@nessie/memory'
 import type { RunMemoryConsolidateJobPayload } from '@nessie/schemas'
-import type { PrismaClient, TeamPracticeReview } from '@prisma/client'
+import type { TeamPracticeReview } from '@prisma/client'
 import { practiceEvidence, practiceKind, practiceVersion, practiceEntry } from './team-practice-entry.js'
+import type { WorkerHumanAuthorityDeps } from './human-authority.js'
 import { withPracticeSource } from './team-practice-source.js'
 
-/** Decision, exact shared projection and any retirements commit as one operation. */
-export const publishPractice = async (prisma: PrismaClient, payload: RunMemoryConsolidateJobPayload,
+export const approvalBinding = (row: TeamPracticeReview, tools: string[]) => rememberRequestHash({
+  id: row.id, runId: row.runId, teamId: row.teamId, agentId: row.agentId, requesterId: row.requesterId,
+  kind: row.kind, slot: row.slot, attempt: row.attempt, version: row.version, evidence: row.evidence, tools,
+})
+
+/** Consume the durable approval, write its exact projection and retire prior versions atomically. */
+export const publishPractice = async (deps: WorkerHumanAuthorityDeps, payload: RunMemoryConsolidateJobPayload,
   config: CaptureConfig, messages: ConsolidationThreadMessage[], reviewed: TeamPracticeReview, admit: boolean) => {
+  const { prisma } = deps
   const { source: s } = payload
-  const thought = await withPracticeSource(prisma, payload, messages, async tx => {
+  const thought = await withPracticeSource(deps, payload, messages, async tx => {
     const row = await tx.teamPracticeReview.findFirstOrThrow({ where: {
       id: reviewed.id, runId: payload.runId, agentId: s.agentId, requesterId: s.userId, teamId: s.teamId,
-      slot: reviewed.slot, attempt: reviewed.attempt, kind: reviewed.kind, version: reviewed.version, decision: 'checking',
+      slot: reviewed.slot, attempt: reviewed.attempt, kind: reviewed.kind, version: reviewed.version, decision: 'approved',
     } })
     const draft = practiceEntry.parse(row.draft)
     const kind = practiceKind.parse(row.kind)
     const evidence = practiceEvidence.parse(row.evidence)
-    if (practiceVersion(draft) !== reviewed.version
+    if (row.approvedBinding !== approvalBinding(row, row.reviewedTools) || practiceVersion(draft) !== reviewed.version
       || rememberRequestHash(row.evidence) !== rememberRequestHash(reviewed.evidence)) {
       throw new Error('Practice changed during review.')
     }
@@ -38,7 +45,7 @@ export const publishPractice = async (prisma: PrismaClient, payload: RunMemoryCo
         memory_origin: 'team_practice', kind, examples: draft.examples,
         ...(admit ? { remember_admission: 'pending', remember_agent_id: s.agentId } : {}),
         learning: { kind, descriptor: draft.title, applicability: draft.applicability, state: 'candidate',
-          provenance: 'inferred', uncertainty: 1, toolNames: [], supersedes: [],
+          provenance: 'inferred', uncertainty: 1, toolNames: row.reviewedTools, supersedes: [],
           evidence: { runIds: [], toolCallIds: [] } },
       },
     } })
@@ -50,7 +57,7 @@ export const publishPractice = async (prisma: PrismaClient, payload: RunMemoryCo
         WHERE id = ${old.id}::uuid AND deleted_at IS NULL`
       if (changed !== 1) throw new Error('Stale practice revision.')
     }
-    await tx.teamPracticeReview.update({ where: { id: row.id, decision: 'checking' },
+    await tx.teamPracticeReview.update({ where: { id: row.id, decision: 'approved' },
       data: { decision: 'share', thoughtId: next.id } })
     return next
   })

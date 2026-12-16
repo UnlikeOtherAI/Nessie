@@ -225,7 +225,9 @@ export const captureThought = async (
 ): Promise<CapturedThought> => {
   const contentHash = computeFingerprint(input.content)
   const resolvedAudience = resolveAudience(input)
-  if (resolvedAudience.audienceType === 'team' && !input.privateToAgentId
+  const installed = input.privateToAgentId === input.ownerId && input.metadata?.['memory_origin'] === 'agent_store_install'
+    && resolvedAudience.audienceType === 'team'
+  if (['team', 'organization', 'project'].includes(resolvedAudience.audienceType) && !installed
     && (input.ownerType === 'agent' || input.actorType === 'agent' || input.agentId)) {
     throw new Error('Team learning requires a reviewed practice.')
   }

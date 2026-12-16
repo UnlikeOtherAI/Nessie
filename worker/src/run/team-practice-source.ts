@@ -1,7 +1,7 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunMemoryConsolidateJobPayload } from '@nessie/schemas'
 import type { ConsolidationThreadMessage } from '@nessie/memory'
-import { assertHumanRunScope, consumePreparedWorkerAuthority } from './human-authority.js'
+import { assertHumanRunScope, consumePreparedWorkerAuthority, type WorkerHumanAuthorityDeps } from './human-authority.js'
 import { createNestedRunAuthority } from './execute/nested-manual-authority.js'
 import { isClientsReplyRun } from './execute/clients-reply-setup.js'
 import { confinedInternalEventRun } from './execute/internal-event-run-setup.js'
@@ -9,8 +9,9 @@ import { confinedInternalEventRun } from './execute/internal-event-run-setup.js'
 const denied = () => new Error('Practice source unavailable.')
 
 /** Prepare the original principal outside the transaction. Never substitute a later login. */
-export const withPracticeSource = async <T>(prisma: PrismaClient, payload: RunMemoryConsolidateJobPayload,
+export const withPracticeSource = async <T>(deps: WorkerHumanAuthorityDeps, payload: RunMemoryConsolidateJobPayload,
   messages: ConsolidationThreadMessage[], write: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> => {
+  const { prisma } = deps
   const { runId, source: s } = payload
   const run = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: {
     authorizationOrigin: true, triggerMessageId: true, authorityCapturePending: true,
@@ -32,11 +33,13 @@ export const withPracticeSource = async <T>(prisma: PrismaClient, payload: RunMe
   } else if (payload.uoaIdentity || !messages.some(message => message.id === run.triggerMessageId
     && message.role === 'user' && message.user_id === s.userId && !message.agent_id)) throw denied()
 
-  const prepared = actor ? await createNestedRunAuthority({ prisma }, actor, runId)() : null
+  const prepared = actor ? await createNestedRunAuthority(deps, actor, runId)() : null
   const entitlements = prepared?.status === 'allowed' ? prepared.entitlements : null
   const hosted = entitlements?.kind === 'uoa'
   if (hosted && !entitlements.teamIds.includes(s.teamId)) throw denied()
   return prisma.$transaction(async tx => {
+    // Shared with retireMemoryDerivations. The grant query must take its snapshot AFTER waiting.
+    await tx.$queryRaw`SELECT id FROM teams WHERE id = ${s.teamId}::uuid FOR NO KEY UPDATE`
     // Lock positive grants and every message read by the model until the write commits.
     const grant = await tx.$queryRaw<{ id: string }[]>`
       SELECT r.id FROM runs r JOIN threads th ON th.id = r.thread_id
@@ -83,5 +86,5 @@ export const withPracticeSource = async <T>(prisma: PrismaClient, payload: RunMe
     }
     if (actor && prepared) await consumePreparedWorkerAuthority(tx, actor, prepared)
     return write(tx)
-  }, { isolationLevel: 'Serializable' })
+  }, { isolationLevel: 'ReadCommitted' })
 }

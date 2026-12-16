@@ -197,7 +197,8 @@ const consolidate = async (
     },
     practiceInference: async () => ({ source: 'method', identifiers: ['Acme', 'Jana'] }),
     captureConfig: { modelClient: modelClient as never, pool, decisionClient: { evaluate: async ({ questions }) =>
-      questions.practice ? { practice: { type: 'choice', choice: 'share', probabilities: { share: 1, private: 0, revise: 0 } } }
+      questions.practice ? { practice: { type: 'choice', choice: 'share', probabilities:
+        Object.fromEntries(Object.keys(questions.practice.criteria).map(k => [k, k === 'share' ? 1 : 0])) } }
         : { durable: { type: 'choice', choice: 'durable', probabilities: { durable: 1, nothing: 0 } } } } },
     prisma,
   }, payload)
@@ -453,6 +454,8 @@ runDatabaseTest('a repeated memory updates the one it repeats; a newer statement
         agentId: s.sharedAgentId, askedBy: s.ceoId, channelId: s.financeRoomId, turns,
       })
       await consolidate(prisma, pool, payload, answer('Budgets are owned by the CFO.')(ids))
+      await pool.query(`UPDATE thoughts SET metadata=metadata-'kind' WHERE organization_id=$1
+        AND content='Budgets are owned by the CFO.'`, [s.organizationId])
     }
     const repeated = (await thoughtsOf(pool, s.organizationId))
       .filter((thought) => thought.content === 'Budgets are owned by the CFO.')
@@ -479,7 +482,6 @@ runDatabaseTest('a repeated memory updates the one it repeats; a newer statement
     assert.equal(newer?.metadata?.['supersedes'], older?.id)
   })
 })
-
 
 runDatabaseTest('a retired source run cannot regenerate its episode or ask extraction on redelivery', async t => {
   await withSeed(t, async (prisma, pool, s) => {

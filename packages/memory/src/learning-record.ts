@@ -54,7 +54,7 @@ export const validateLearningCandidate = (
   if (validateProcedureMarkdown(candidate.content, candidate.kind).length > 0) return null
   const observed = new Set(evidence.tools.map(tool => tool.name))
   const names = [...new Set(candidate.procedure.toolNames)]
-  if ((candidate.kind === 'procedure' && names.length === 0) || names.some(name => !observed.has(name))) return null
+  if (names.some(name => !observed.has(name))) return null
   const steps = parseProcedureMarkdown(candidate.content).sections.find(section => section.anchor === 'steps')?.body ?? ''
   if (names.some(name => !steps.includes(name))) return null
   // Backticked call templates are structural tool identifiers, not intent matching.
