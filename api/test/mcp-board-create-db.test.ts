@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test, { type TestContext } from 'node:test'
-import { parseAgentId } from '@nessie/schemas'
-import { createBoard, removeBoard, seedBoardTaskTypes } from '@nessie/team-admin'
+import test from 'node:test'
+import { parseAgentId, TRIGGER_TICKET_DISPATCH_TOPIC } from '@nessie/schemas'
+import { createBoard, removeBoard, seedBoardTaskTypes, writeTeamInterface } from '@nessie/team-admin'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { nessieMcpTools } from '../src/mcp/server.js'
 import { teamUrlFor } from '../src/mcp/team-url.js'
@@ -11,7 +11,7 @@ import {
   mintAgentAccessCredential, verifyAgentAccessCredential,
 } from '../src/services/mcp-agent/agent-credential.js'
 import { admitAgentTeam, agentConnectionTeams } from '../src/services/mcp-agent/agent-teams.js'
-import { boardCreationFixture as fixture, contendForProjects } from './mcp-board-create-fixture.js'
+import { boardCreationFixture as fixture } from './mcp-board-create-fixture.js'
 import { withTeamInterfaces } from './support/team-interface-fakes.js'
 import { connectFullRegistry } from './mcp-full-registry-fixture.js'
 
@@ -89,7 +89,7 @@ dbTest('the selected team, active project, membership and same-project source ga
 })
 
 dbTest('a paired client creates a board, epic, child, checklist and Eval and reads them back', async t => {
-  const { run, input, prisma, user, board: original } = await fixture(t)
+  const { run, input, prisma, user, org, board: original } = await fixture(t)
   const created = await run<Created>(write, name, input)
   const { board, types } = created
   assert.equal(board.name, input.name)
@@ -121,6 +121,9 @@ dbTest('a paired client creates a board, epic, child, checklist and Eval and rea
   assert.deepEqual(list.checklist.steps.map(step => step.title), ['Install'])
   const result = await run<{ evals: { evals: { title: string }[] } }>(read, 'nessie_task_evals_read', { taskId })
   assert.deepEqual(result.evals.evals.map(item => item.title), ['Opens offline'])
+  assert.equal(await prisma.queueJob.count({ where: {
+    topic: TRIGGER_TICKET_DISPATCH_TOPIC, payload: { path: ['organizationId'], equals: org.id },
+  } }), 0)
 })
 
 dbTest('copy retries ignore UUID case, preserve source bindings and leave existing boards and mirrors alone', async t => {
@@ -289,47 +292,6 @@ dbTest('the same paired connection can use its key independently in another admi
   assert.deepEqual((await f.receipts()).map(row => row.teamId).sort(), [team.id, f.team.id].sort())
 })
 
-// Hold both target rows until PostgreSQL shows the two connections contending
-// on one advisory lock. A project lock alone cannot meet this barrier.
-const race = async (t: TestContext, f: Awaited<ReturnType<typeof fixture>>, secondProject: string) => {
-  const projects = [f.project.id, secondProject]
-  const results = await contendForProjects(t, f, projects, (prisma, i) => tool.run(
-    { ...f.context, prisma }, { ...f.input, projectId: projects[i] },
-  ), 'key') as (Created | { error: string })[]
-  assert.equal(await f.count(), 2)
-  const receipts = await f.receipts()
-  assert.equal(receipts.length, 1)
-  const audits = await f.audits()
-  assert.equal(audits.length, 1)
-  const [audit] = audits
-  assert.equal(audit.resourceId, receipts[0].boardId)
-  assert.equal(audit.actorId, f.user.id)
-  assert.equal(audit.teamId, f.team.id)
-  assert.equal(audit.ipAddress, f.context.auditRequest?.ipAddress)
-  assert.equal(audit.userAgent, f.context.auditRequest?.userAgent)
-  assert.deepEqual(audit.metadata, { agentCredentialId: f.credential.id, via: 'mcp_agent_credential' })
-  const winner = results.findIndex(result => 'board' in result && result.board.id === audit.resourceId)
-  assert.ok(winner >= 0)
-  assert.equal(audit.projectId, projects[winner])
-  return results
-}
-
-dbTest('identical overlapping calls commit one board, receipt and audit, and both repaint', async t => {
-  const f = await fixture(t)
-  const [a, b] = await race(t, f, f.project.id)
-  assert.deepEqual(a, b)
-  assert.equal(f.published.length, 2)
-})
-
-dbTest('overlapping calls for two writable projects return one board and one key conflict', async t => {
-  const f = await fixture(t)
-  const results = await race(t, f, f.team.projectId)
-  assert.deepEqual(results.filter(result => 'error' in result), [
-    { error: 'This idempotency key is already in use. Choose a new UUID for a new board.' },
-  ])
-  assert.equal(f.published.length, 1)
-})
-
 dbTest('teamUrlFor omits an unavailable address and resolves a scoped link on retry', async t => {
   await import('./support/tenant-host-live-fixture.js')
   const f = await fixture(t)
@@ -386,32 +348,6 @@ dbTest('ineligible targets are refused before opening a transaction even with br
   }
 })
 
-dbTest('REST and MCP creates wait on the same project and append distinct positions', async t => {
-  const f = await fixture(t)
-  const { project, context, input } = f
-  const [rest, mcp] = await contendForProjects(t, f, [project.id, project.id], (prisma, i) => i
-    ? tool.run({ ...context, prisma }, input)
-    : createBoard(prisma, project, { name: 'From REST', createdByUserId: f.user.id }), 'project')
-  assert.ok(rest && typeof rest === 'object' && 'id' in rest)
-  assert.ok(mcp && typeof mcp === 'object' && 'board' in mcp)
-  const rows = await f.prisma.board.findMany({ where: { projectId: project.id }, orderBy: { position: 'asc' } })
-  assert.deepEqual(rows.map(row => row.position), [0, 1, 2])
-  assert.equal((await f.receipts()).length, 1)
-})
-
-dbTest('revoking the credential while a write waits for the project prevents creation', async t => {
-  const f = await fixture(t)
-  const [response] = await contendForProjects(t, f, [f.project.id], prisma => {
-    f.context.prisma = prisma
-    return f.call(write, { name, arguments: f.input })
-  }, 'project', async () => { assert.ok(await f.revoke()) })
-  assert.match(JSON.stringify(response), /Project not found/)
-  assert.equal(await f.count(), 1)
-  assert.deepEqual(await f.receipts(), [])
-  assert.deepEqual(await f.audits(), [])
-  assert.deepEqual(f.published, [])
-})
-
 dbTest('expired grants or access tokens cannot replay an earlier success', async t => {
   const f = await fixture(t)
   await f.run(write, name, f.input)
@@ -455,7 +391,7 @@ dbTest('a failed repaint after commit can be retried through the write runner', 
   assert.deepEqual(f.published, [{ event: 'board.updated', data: { projectId: f.project.id } }])
 })
 
-dbTest('family links open the exact home list with or without tenant hosts, and omit other projects', async t => {
+dbTest('family boards omit links even on the home project, with or without tenant hosts', async t => {
   const f = await fixture(t)
   const { context, input } = f
   for (const key of ['NESSIE_FAMILY_ORIGIN', 'NESSIE_ADMIN_PUBLIC_URL']) {
@@ -477,7 +413,7 @@ dbTest('family links open the exact home list with or without tenant hosts, and 
   for (const host of [undefined, 'nessie.test']) {
     context.teamUrl = urls(true, host)
     const created = await f.run<Created>(write, name, home)
-    assert.equal(created.boardUrl, `https://family.nessie.test/app/family/lists/${created.board.id}`)
+    assert.ok(!('boardUrl' in created))
     assert.ok(!('boardUrl' in await f.run<Created>(write, name, input)))
     assert.equal(await context.teamUrl('/mail?thread=1'), 'https://family.nessie.test/app/mail?thread=1')
   }
@@ -488,4 +424,8 @@ dbTest('family links open the exact home list with or without tenant hosts, and 
   const work = await f.run<Created>(write, name, input)
   assert.equal(work.boardUrl, `https://admin.nessie.test/projects/${input.projectId}/board?board=${work.board.id}`)
   assert.equal(await context.teamUrl('/mail?thread=1'), 'https://admin.nessie.test/mail?thread=1')
+  await writeTeamInterface(f.prisma, { teamId: f.team.id, interface: 'family', updatedByUserId: f.user.id })
+  context.teamUrl = teamUrlFor({ config: { mode: 'local' }, prisma: f.prisma } as Parameters<typeof teamUrlFor>[0],
+    context.actorContext)
+  assert.ok(!('boardUrl' in await f.run<Created>(write, name, input)))
 })

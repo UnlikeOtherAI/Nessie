@@ -7,6 +7,7 @@ import {
 import { z } from 'zod'
 
 import { emitAuditEventInTransaction } from '../../services/audit.js'
+import { recheckAgentTeamAccess } from '../../services/mcp-agent/agent-write-access.js'
 import { taskActorFromContext } from '../../services/task-labels.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
@@ -26,7 +27,7 @@ export const boardCreateTool: McpToolDefinition = {
   name: 'nessie_board_create',
   title: 'Create a project board',
   description: 'Create an empty board in a project you can change. Copying leaves tickets and external sources in place. '
-    + 'Returns the board, columns and ticket types. Includes boardUrl when the app can open that board or family list. '
+    + 'Returns the board, columns and ticket types. Only work teams with an app address get boardUrl. '
     + 'An archived board returns archived: true and no link on retry. A deleted board cannot be recreated with the same key.',
   effect: 'write',
   requiredScope: 'boards_write',
@@ -63,17 +64,11 @@ export const boardCreateTool: McpToolDefinition = {
       const rows = await tx.$queryRaw<{ id: string }[]>`
         SELECT id FROM projects WHERE id = ${project.id}::uuid AND NOT channel_root
           AND archived_at IS NULL AND deleted_at IS NULL FOR UPDATE`
-      if (!rows.length || !await canModifyProject(tx, actor, project.id)) return { error: PROJECT_NOT_REACHABLE }
-      // Admission checked the token and scopes. The grant or access token can expire while waiting.
-      const now = new Date()
-      const credential = await tx.agentAccessCredential.findFirst({
-        where: {
-          id: credentialId, userId: scope.userId, revokedAt: null, expiresAt: { gt: now },
-          OR: [{ accessExpiresAt: null }, { accessExpiresAt: { gt: now } }],
-        },
-        select: { id: true },
-      })
-      if (!credential) return { error: PROJECT_NOT_REACHABLE }
+      if (!rows.length) return { error: PROJECT_NOT_REACHABLE }
+      const current = await recheckAgentTeamAccess(tx, context.actorContext, 'boards_write')
+      if (!current || !await canModifyProject(tx, taskActorFromContext(current), project.id)) {
+        return { error: PROJECT_NOT_REACHABLE }
+      }
       const receipt = await tx.boardCreationReceipt.findUnique({ where: { scope } })
       if (receipt && receipt.inputHash !== inputHash) {
         return { error: 'This idempotency key is already in use. Choose a new UUID for a new board.' }
@@ -90,27 +85,25 @@ export const boardCreateTool: McpToolDefinition = {
         })
       if (!board) return { error: 'The board created with this key was deleted. Use a new UUID to create another board.' }
       if (isBoardMutationError(board)) return { error: boardUnavailable }
+      const types = await listBoardTaskTypes(tx, board.id)
       if (!receipt) {
         await tx.boardCreationReceipt.create({ data: { ...scope, inputHash, boardId: board.id } })
         await emitAuditEventInTransaction(tx, {
           ...context.auditRequest,
           actorContext: {
-            ...context.actorContext,
-            tenant: { ...context.actorContext.tenant, projectId: parseProjectId(project.id) },
+            ...current,
+            tenant: { ...current.tenant, projectId: parseProjectId(project.id) },
           },
           action: 'board.created', resourceType: 'board', resourceId: board.id, outcome: 'success',
         })
       }
-      const types = await listBoardTaskTypes(tx, board.id)
       return { board, types }
     })
     if ('error' in result) return result
     if (context.realtime) await repaintProjectBoards(context.prisma, context.realtime, project)
     const { board, types } = result
     const path = buildEntityPath('board', { projectId: project.id, id: board.id })!
-    // Family Lists only shows the admitted team's own project.
-    const familyPath = project.id === context.actorContext.tenant.projectId ? `/family/lists/${board.id}` : null
-    const boardUrl = board.archivedAt ? undefined : await context.teamUrl?.(path, familyPath)
+    const boardUrl = board.archivedAt ? undefined : await context.teamUrl?.(path, null)
     return {
       board: {
         id: board.id, name: board.name,

@@ -8,7 +8,7 @@ import {
   type TeamInterface,
 } from '@nessie/schemas'
 
-import { createBoardInTransaction, DEFAULT_BOARD_COLUMNS, seedDefaultBoard } from './board-structure.js'
+import { createBoardInTransaction, DEFAULT_BOARD_COLUMNS, lockBoardProject, seedDefaultBoard } from './board-structure.js'
 import { createProjectInTransaction } from './project-structure.js'
 import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fences.js'
 import { writeTeamInterface } from './team-interface.js'
@@ -71,10 +71,17 @@ const ensureFamilyChat = async (
     },
   })
   const main = findTeamMainChat(channels)
+  // Participation locks the channel before its message trigger locks the project.
+  // Reserve a chat we will rename first, then avoid a SHARE -> UPDATE upgrade
+  // from the channel trigger when we repair the boards.
+  if (main?.topic === null) {
+    await tx.$queryRaw`SELECT id FROM channels WHERE id = ${main.id}::uuid FOR UPDATE`
+  }
+  await lockBoardProject(tx, team.home.id)
   // A chat's own name is free text in any language, so it is the room's
   // topic; its label stays the slug every room is addressed by.
   if (main) {
-    if (main.topic === null) await tx.channel.update({ where: { id: main.id }, data: { topic: name } })
+    if (main.topic === null) await tx.channel.updateMany({ where: { id: main.id, topic: null }, data: { topic: name } })
     return
   }
   await tx.channel.create({

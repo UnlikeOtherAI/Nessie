@@ -27,14 +27,19 @@ export const admitChannelMember = async (tx: Prisma.TransactionClient, actorCont
   if (!added.count) return null
   const request = await tx.message.findFirst({ where: pendingRequestWhere(channelId, userId),
     select: { id: true, threadId: true } })
+  // The message trigger takes FOR SHARE on the project. Board writes lock
+  // that row before the organisation audit chain, so append only after both messages.
+  if (request) {
+    await tx.message.update({ where: { id: request.id }, data: { metadata: { channelAccess: 'requestClosed' } } })
+  }
+  const notice = request && actorContext.actor.actorType === 'user'
+    ? await writeNotice(tx, request.threadId, actorContext.actor.actorId,
+      { channelAccess: 'granted', requesterId: userId, requestId: request.id }, 'Granted channel access.')
+    : null
   await emitAuditEvent(tx, { actorContext, action: 'channel.member_added', resourceId: channelId,
     resourceType: 'channel', outcome: 'success',
     metadata: { memberUserId: userId, ...(request ? { requestId: request.id } : {}) } })
-  if (!request) return null
-  await tx.message.update({ where: { id: request.id }, data: { metadata: { channelAccess: 'requestClosed' } } })
-  if (actorContext.actor.actorType !== 'user') return null
-  return writeNotice(tx, request.threadId, actorContext.actor.actorId,
-    { channelAccess: 'granted', requesterId: userId, requestId: request.id }, 'Granted channel access.')
+  return notice
 }
 
 export const changeChannelAccess = async (prisma: PrismaClient, actorContext: AuthorizedActionContext,

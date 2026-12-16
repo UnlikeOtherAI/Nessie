@@ -24,13 +24,34 @@ It checks `boards_write` and the same project access and modification rights
 as the New board dialog, including on retry. The tool rejects channel roots,
 archived or deleted projects and projects the person cannot change before
 waiting for a key. After locking the key and project, it checks the project
-again and verifies that the credential still belongs to the person and is live.
+again and rereads the credential, active scopes, token generation, organisation
+blocks, selected team grant and pairing setting. Local membership and the
+organisation role come from current rows. For UOA teams, admission checks live
+roles before dispatch. The transaction verifies the selected team's exact
+proof and expiry without calling UOA. A withdrawn proof or lost access returns
+the same refusal as an unreachable project.
 Only `projectId`, `name`, a UUID `idempotencyKey` and optional `copyFromBoardId`
 are accepted. The tool requires an active source in the same project for a
 new copy. REST can still copy an archived board. Both preserve column state
 bindings and ticket types. Tickets, source connections and external links stay
 put. REST, worker and paired creates lock the project before reading a source
 or choosing the next board position.
+
+### Lock order
+
+- Paired creates take the receipt key first. Every create takes the project
+  row for update before reading the next position, including Family repair.
+  Removal locks the project before its sources and tickets. Column editing
+  locks the project before rechecking the board and changing columns.
+- Family setup writes the interface setting when requested. If an existing
+  chat needs a topic, it locks that channel first, then locks the home project
+  before writing the chat or inspecting and repairing lists. This avoids
+  upgrading the shared project lock that a channel write would otherwise take.
+- Channel approval locks the channel, adds the member and closes the request.
+  Message writes take a shared project lock through the archive trigger.
+  Append to the organisation audit chain after all project-dependent writes.
+
+### Retries and links
 
 The PostgreSQL advisory lock and receipt use the same organisation, team,
 person, paired credential and key. Other connections and teams can use the
@@ -41,10 +62,9 @@ Changing those inputs within the same scope returns a conflict.
 Creation writes the board, receipt and a single `board.created` audit event
 in one transaction. An audit failure rolls back the write. A retry republishes
 the project update even if the first publish failed after commit.
-Family links open `/family/lists/<boardId>` in the team's own project.
-The response omits `boardUrl` for other family projects or an unavailable
-team address. An archived
-board returns its original ID with `archived: true` and no link. Deletion
+The response omits `boardUrl` for unavailable addresses and all Family teams.
+The shared Family address cannot select the right family. An archived board
+returns its original ID with `archived: true` and no link. Deletion
 leaves the key spent and a retry reports that the board was deleted.
 
 ## Column editing and ordering

@@ -24,6 +24,8 @@ export const boardCreationFixture = async (t: TestContext) => {
   const input = { name: 'Release', projectId: project.id, idempotencyKey: randomUUID() }
   const fresh = () => ({ ...input, idempotencyKey: randomUUID() })
   t.after(s.cleanup)
+  // This fixture also seeds a publication trigger. Board journeys must never dispatch it.
+  await prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: { enabled: false } })
   await prisma.projectMember.create({ data: { projectId: team.projectId, userId: user.id, role: 'member' } })
   const { token, credential } = await mintAgentAccessCredential(prisma, {
     organizationId: org.id, projectId: team.projectId, teamId: team.id, userId: user.id,
@@ -73,6 +75,14 @@ export const boardCreationFixture = async (t: TestContext) => {
     revoke: () => revokeAgentAccessCredential(prisma, { credentialId: credential.id, organizationId: org.id }) }
 }
 
+export const singleConnection = (t: TestContext) => {
+  const url = new URL(process.env.DATABASE_URL!)
+  url.searchParams.set('connection_limit', '1')
+  const client = new PrismaClient({ datasourceUrl: url.href })
+  t.after(() => client.$disconnect())
+  return client
+}
+
 // Keep each contender on a known backend. Release the project lock only once
 // Postgres shows the requested overlap, and always drain the pending calls.
 export const contendForProjects = async (
@@ -83,16 +93,29 @@ export const contendForProjects = async (
   waitFor: 'key' | 'project',
   whenBlocked?: () => Promise<void>,
 ) => {
-  const url = new URL(process.env.DATABASE_URL!)
-  url.searchParams.set('connection_limit', '1')
-  const clients = projects.map(() => new PrismaClient({ datasourceUrl: url.href }))
-  t.after(async () => { await Promise.all(clients.map(client => client.$disconnect())) })
+  const ready = projects.map(() => Promise.withResolvers<void>())
+  const clients = projects.map((_, i) => singleConnection(t).$extends({
+    query: {
+      async $executeRaw({ args, query }) {
+        if (waitFor === 'key' && JSON.stringify(args).includes('pg_advisory_xact_lock')) ready[i].resolve()
+        return query(args)
+      },
+      async $queryRaw({ args, query }) {
+        const sql = JSON.stringify(args)
+        if (waitFor === 'project' && sql.includes('FROM projects') && sql.includes('FOR UPDATE')) ready[i].resolve()
+        return query(args)
+      },
+    },
+  }) as unknown as PrismaClient)
   const pids = await Promise.all(clients.map(async client =>
     (await client.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`)[0].pid))
   assert.equal(new Set(pids).size, clients.length)
   const { pending, overlapped } = await f.prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM projects WHERE id = ANY(${projects}::uuid[]) FOR UPDATE`
-    const pending = Promise.allSettled(clients.map(run))
+    const pending = Promise.allSettled(clients.map(async (client, i) => {
+      try { return await run(client, i) } finally { ready[i].resolve() }
+    }))
+    await Promise.all(ready.map(signal => signal.promise))
     const deadline = Date.now() + 2000
     while (Date.now() < deadline) {
       const locks = waitFor === 'key'
