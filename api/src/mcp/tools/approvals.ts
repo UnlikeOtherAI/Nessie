@@ -15,6 +15,7 @@ import { readOutreachApprovalReview } from '../../services/comms/outreach/approv
 import { pairedApprovalActorWithRoles, pairedApprovalPerson, PairedApprovalAuthorityError } from '../../services/mcp-agent/approval-authority.js'
 import { recheckAgentTeamAccess } from '../../services/mcp-agent/agent-write-access.js'
 import { approvalPolicyAllows, publicationReviewSchema } from '../../services/paired-approval-decision.js'
+import { ticketCodingDecisionCurrent } from '../../services/ticket-coding-decision-review.js'
 import { requireScopes } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 import { coreDraftApprovals } from './approval-core-drafts.js'
@@ -58,6 +59,9 @@ const eligible = async (context: McpToolContext, row: ApprovalRequest) => {
     && await approvalPolicyAllows(prisma, actorContext, row, 'resolve')
 }
 
+const ticketDecisionIsCurrent = ({ prisma, actorContext }: McpToolContext, row: ApprovalRequest) =>
+  row.action !== APPROVAL_ACTIONS.ticketCodingDecision || ticketCodingDecisionCurrent(prisma, row, actorContext, 'read')
+
 const list = async (context: McpToolContext, input: Record<string, unknown>) => {
   const { prisma, actorContext } = context
   const userId = actorContext.actor.actorId
@@ -78,8 +82,9 @@ const list = async (context: McpToolContext, input: Record<string, unknown>) => 
   const approvals = []
   for (const row of rows) {
     if (!await approvalPolicyAllows(prisma, actorContext, row, 'read')) continue
-    const canDecide = await eligible(context, row)
-    if (!canDecide && row.status === 'pending') continue
+    const isEligible = await eligible(context, row)
+    if (!isEligible && row.status === 'pending') continue
+    const canDecide = isEligible && await ticketDecisionIsCurrent(context, row)
     approvals.push({ ...mapApprovalRequest(row), context: undefined, canDecide })
     if (approvals.length > limit) break
   }
@@ -105,8 +110,9 @@ const get = async (context: McpToolContext, id: string) => {
     return draft ? { approval: draft } : notFound
   }
   if (!await approvalPolicyAllows(context.prisma, context.actorContext, row, 'read')) return notFound
-  const canDecide = await eligible(context, row)
-  if (!canDecide && row.resolverId !== context.actorContext.actor.actorId) return notFound
+  const isEligible = await eligible(context, row)
+  if (!isEligible && row.resolverId !== context.actorContext.actor.actorId) return notFound
+  const canDecide = isEligible && await ticketDecisionIsCurrent(context, row)
   const approval = mapApprovalRequest(row)
   if (isFinanceProposalApprovalAction(row.action)) {
     const reviewed = await context.approvalRuntime?.finance?.read(context.actorContext, row)
