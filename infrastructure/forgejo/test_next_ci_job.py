@@ -122,6 +122,20 @@ class QueueSelection(unittest.TestCase):
         self.assertTrue(superseded(self.db, {}, str(current)))
         self.assertFalse(superseded(self.db, heads, "no such job"))
 
+    def test_only_replaced_main_push_image_jobs_are_superseded(self):
+        main = "refs/heads/main"
+        workflow = "publish-images.yml"
+        self.run_for(1, ref=main, sha="old", workflow=workflow)
+        self.run_for(2, ref=main, sha="tip", workflow=workflow)
+        self.run_for(3, ref=main, sha="old", workflow=workflow, event="schedule")
+        self.run_for(4, ref="refs/heads/feature", sha="old", workflow=workflow)
+        obsolete, current, scheduled, other_ref = (self.job(run, status=6, task=1) for run in range(1, 5))
+
+        self.assertTrue(superseded(self.db, {main: "tip"}, str(obsolete)))
+        self.assertFalse(superseded(self.db, {}, str(obsolete)))
+        for job in (current, scheduled, other_ref):
+            self.assertFalse(superseded(self.db, {main: "tip"}, str(job)))
+
     def test_two_slots_cannot_claim_the_same_job(self):
         self.run_for(1)
         first, second = self.job(1), self.job(1)

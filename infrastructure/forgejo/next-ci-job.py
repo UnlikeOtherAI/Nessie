@@ -235,7 +235,7 @@ def next_job(db, heads, slot, reserved=(), **kwargs):
 
 
 def superseded(db, heads, handle):
-    """Whether a job belongs to a merge queue candidate that its queue branch has moved past."""
+    """Whether a candidate or production image job has been replaced."""
     row = db.execute("""
         SELECT a.ref, a.commit_sha, a.trigger_event, a.workflow_id FROM action_run_job j
         JOIN action_run a ON a.id = j.run_id WHERE j.handle = ?
@@ -244,6 +244,9 @@ def superseded(db, heads, handle):
         return False
     if row[3] == "ci.yml" and row[0].startswith(QUEUE):
         return heads.get(row[0]) != row[1]
+    if row[3] == "publish-images.yml" and row[0] == MAIN:
+        main_head = heads.get(MAIN)
+        return main_head is not None and main_head != row[1]
     return False
 
 

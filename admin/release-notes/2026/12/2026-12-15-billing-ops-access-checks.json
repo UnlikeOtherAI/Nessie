@@ -7,6 +7,7 @@
     "Restore browser diagnostics for handled failures and end voice startup if the provider does not acknowledge setup.",
     "Keep build details in the web view on mobile and give their page assistant the correct route.",
     "Preserve the original provider error if Gmail draft validation fails.",
-    "Restore component test routing and keep the watch-only browser test from waiting on a closed connection."
+    "Restore component test routing and keep the watch-only browser test from waiting on a closed connection.",
+    "Free the CI worker when a newer main revision supersedes a running production image build."
   ]
 }

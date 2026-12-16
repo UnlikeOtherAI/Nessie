@@ -166,7 +166,9 @@ the first two also takes the nightly run on `main`, which runs every check with
 nothing replayed from a cache. Nothing else is run: a job queued for any other
 branch waits until Forgejo cancels it as abandoned, after a day. A job that is
 running when the queue replaces its candidate is stopped within 20 seconds, so
-the new candidate gets the slot.
+the new candidate gets the slot. The watchdog also stops a production image
+job once a newer revision is observed on `main`, freeing the worker slot even
+if Forgejo's cancellation leaves its runner alive.
 
 `next-ci-job.py` balances slots across active queue lanes (picking the lane
 with fewer running slots first, and capping any single lane to 4 slots while a
