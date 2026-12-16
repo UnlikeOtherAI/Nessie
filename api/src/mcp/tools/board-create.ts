@@ -66,7 +66,9 @@ export const boardCreateTool: McpToolDefinition = {
           AND archived_at IS NULL AND deleted_at IS NULL FOR UPDATE`
       if (!rows.length) return { error: PROJECT_NOT_REACHABLE }
       const current = await recheckAgentTeamAccess(tx, context.actorContext, 'boards_write')
-      if (!current || !await canModifyProject(tx, taskActorFromContext(current), project.id)) {
+      if (!current) return { error: PROJECT_NOT_REACHABLE }
+      const currentActor = taskActorFromContext(current)
+      if (!currentActor.userId || !await canModifyProject(tx, currentActor, project.id)) {
         return { error: PROJECT_NOT_REACHABLE }
       }
       const receipt = await tx.boardCreationReceipt.findUnique({ where: { scope } })
