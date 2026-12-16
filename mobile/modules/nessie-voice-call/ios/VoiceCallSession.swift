@@ -249,7 +249,9 @@ final class VoiceCallSession: AgentCallSession {
                 await previous?.value
                 await relay?.record(metadata)
                 if await relay?.hasPersistenceFailure() == true {
-                    self.onSessionEnded?(.failed(VoiceCallError.usageOutboxWriteFailed.localizedDescription))
+                    // Full local storage is the person's to fix, not an app fault to report.
+                    let message = VoiceCallError.usageOutboxWriteFailed.localizedDescription
+                    self.onSessionEnded?(.failed(message, fault: nil))
                 }
             }
         case .failed(let message, let fault):

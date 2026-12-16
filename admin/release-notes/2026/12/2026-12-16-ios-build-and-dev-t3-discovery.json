@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "iPhone app builds again; T3 Code discovery rule documented",
+  "changes": [
+    "The iPhone app compiles again. A merge had left the voice call module referring to an older call-state format.",
+    "The Dev section's standard now states when a Nessie Computer reports T3 Code: under All installed apps, or under Only apps you list when the list names T3 Code. On Windows, T3 Code must run without administrator rights for its sessions to appear."
+  ]
+}
