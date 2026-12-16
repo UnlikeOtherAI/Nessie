@@ -211,10 +211,16 @@ dbTest('a missing credential, a channel root even for an admin, and an archived 
   const source = await createBoard(prisma, f.project, { name: 'Old' })
   assert.ok('id' in source)
   assert.deepEqual(await removeBoard(prisma, input.projectId, source.id, { action: 'archive' }, f.user.id), { ok: true })
-  assert.deepEqual(await tool.run(context, { ...input, copyFromBoardId: source.id }), {
-    error: 'Board not found, or not one this account can reach in this project.',
-  })
-  assert.equal(await f.count(), 2)
+  try {
+    assert.deepEqual(await tool.run(context, { ...input, copyFromBoardId: source.id }), {
+      error: 'Board not found, or not one this account can reach in this project.',
+    })
+    assert.equal(await f.count(), 2)
+  } finally {
+    assert.deepEqual(await removeBoard(prisma, input.projectId, source.id, {
+      action: 'delete', confirmed: true,
+    }, f.user.id), { ok: true })
+  }
   assert.deepEqual(await f.receipts(), [])
   assert.deepEqual(await f.audits(), [])
   assert.deepEqual(f.published, [])
@@ -367,10 +373,16 @@ dbTest('ineligible targets are refused before opening a transaction even with br
     const project = await f.prisma.project.create({
       data: { organizationId: f.org.id, teamId: f.team.id, name: 'Unavailable', ...data },
     })
-    if (Object.keys(data).length) {
-      await f.prisma.projectMember.create({ data: { projectId: project.id, userId: f.user.id, role: 'member' } })
+    try {
+      if (Object.keys(data).length) {
+        await f.prisma.projectMember.create({ data: { projectId: project.id, userId: f.user.id, role: 'member' } })
+      }
+      assert.deepEqual(await tool.run(context, { ...f.input, projectId: project.id }), { error: PROJECT_NOT_REACHABLE })
+    } finally {
+      if (project.archivedAt) {
+        await f.prisma.project.update({ where: { id: project.id }, data: { archivedAt: null } })
+      }
     }
-    assert.deepEqual(await tool.run(context, { ...f.input, projectId: project.id }), { error: PROJECT_NOT_REACHABLE })
   }
 })
 
