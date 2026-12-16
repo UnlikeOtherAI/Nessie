@@ -144,6 +144,7 @@ const makeHarness = (
               parentPageId: null,
               spaceId: SPACE_ID,
               title: 'Private source.md',
+              versionId: 'version-1',
             }
           },
         }
@@ -449,4 +450,25 @@ test('a valid save completion supersedes an earlier session interruption', async
   assert.deepEqual(harness.published.filter((event) =>
     event.event === 'stream.document.error' || event.event === 'stream.document.done',
   ).map((event) => event.event), ['stream.document.error', 'stream.document.done'])
+})
+
+test('edit previews wait for a complete base version and never seed from a different revision', async () => {
+  let loads = 0
+  const { recorder, chunks, published, sessionUpdates } = makeHarness(() => false, {
+    baseDocument: 'newer text', onBaseDocumentLoad: () => { loads++ },
+  })
+  const push = (text: string) => recorder.handleToolCallDelta({
+    id: TOOL_CALL_ID, index: 0, invocationId: INVOCATION_ID, text, toolName: KB_DOCUMENT_EDIT_TOOL_ID,
+  })
+  push(`{"pageId":"${PAGE_ID}","edits":[{"find":"text","replace":"change"}],"baseVersionId":"older`)
+  assert.equal(await recorder.settle(TOOL_CALL_ID), null)
+  assert.equal(loads, 0)
+  push('"}')
+  assert.equal(await recorder.settle(TOOL_CALL_ID), null)
+  await recorder.close()
+  assert.equal(loads, 1)
+  assert.equal(recorder.hasOpenSession(), false)
+  assert.deepEqual(chunks, [])
+  assert.deepEqual(published, [])
+  assert.deepEqual(sessionUpdates, [])
 })

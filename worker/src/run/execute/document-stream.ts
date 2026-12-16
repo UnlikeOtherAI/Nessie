@@ -60,6 +60,8 @@ export type DocumentStreamRecorder = {
   settle: (toolCallId: string) => Promise<DocumentSessionHandle | null>
   /** Announce a save after its fenced session write succeeded. */
   saved: (sessionId: string) => Promise<void>
+  /** A tool failure belongs only to that call, even in a multi-document turn. */
+  finalize: (toolCallId: string, reason: DocumentStreamErrorReason) => Promise<void>
   /** Terminalize every session that never reached a terminal state. */
   finalizeOutstanding: (reason: DocumentStreamErrorReason) => Promise<void>
   /**
@@ -111,7 +113,7 @@ type RecorderInput = {
    * before the session is announced.
    */
   loadDocument?: (pageId: string) => Promise<
-    { content: string; parentPageId: string | null; spaceId: string; title: string } | null
+    { content: string; parentPageId: string | null; spaceId: string; title: string; versionId: string } | null
   >
 }
 
@@ -165,9 +167,7 @@ export const createDocumentStreamRecorder = (
       if (call.terminal || !call.sessionId) return
       call.terminal = true
       const sessionId = call.sessionId
-      // Two terminalisers ride this one write: the recorder's own (a replaced
-      // invocation, unreadable arguments) and `finalizeOutstanding`'s, which is
-      // the failure path. Fenced on the claim, so a superseded executor cannot
+      // All terminal writes are fenced on the claim, so a superseded executor cannot
       // report a document lost that its successor is still writing; and still
       // scoped to the open statuses, because a save that has already won is the
       // completed document and this is only a report about one.
@@ -328,6 +328,13 @@ export const createDocumentStreamRecorder = (
     }
   }
 
+  const drain = async (call: TrackedCall) => {
+    await call.created
+    await call.live?.settle()
+    await disclosure.settleDurableFeed()
+    await call.durable?.settle()
+  }
+
   return {
     beginInvocation: (nextInvocationId) => {
       if (closed) return
@@ -393,11 +400,10 @@ export const createDocumentStreamRecorder = (
         return
       }
 
-      // An edit session cannot open until it knows which document it edits —
-      // the base text is what every offset in the stream is relative to.
+      // Offsets are only meaningful against the exact text the caller read.
       if (call.mode === 'edit' && !call.created) {
-        const pageId = call.editScanner?.fields().pageId
-        if (!pageId) return
+        const { pageId, baseVersionId } = call.editScanner!.fields()
+        if (!pageId || !baseVersionId?.trim()) return
         call.pageId = pageId
         const tracked = call
         call.created = (async () => {
@@ -406,6 +412,10 @@ export const createDocumentStreamRecorder = (
             base = (await input.loadDocument?.(pageId)) ?? null
           } catch (error) {
             console.warn('[worker] document stream base load failed', error)
+          }
+          if (!base || base.versionId !== baseVersionId) {
+            tracked.terminal = true
+            return
           }
           await createSession(tracked, currentInvocation, base)
         })()
@@ -417,10 +427,7 @@ export const createDocumentStreamRecorder = (
     settle: async (toolCallId) => {
       const call = byToolCallId.get(toolCallId)
       if (!call) return null
-      await call.created
-      await call.live?.settle()
-      await disclosure.settleDurableFeed()
-      await call.durable?.settle()
+      await drain(call)
       if (!call.sessionId) return null
       if (call.mode === 'edit') {
         return {
@@ -467,12 +474,17 @@ export const createDocumentStreamRecorder = (
       return false
     },
 
+    finalize: async (toolCallId, reason) => {
+      const call = byToolCallId.get(toolCallId)
+      if (!call) return
+      await drain(call)
+      if (!call.sessionId) call.terminal = true
+      await terminalize(call, reason)
+    },
+
     finalizeOutstanding: async (reason) => {
       for (const call of byToolCallId.values()) {
-        await call.created
-        await call.live?.settle()
-        await disclosure.settleDurableFeed()
-        await call.durable?.settle()
+        await drain(call)
         await terminalize(call, reason)
       }
     },
@@ -480,12 +492,7 @@ export const createDocumentStreamRecorder = (
     close: async () => {
       if (closed) return
       closed = true
-      for (const call of byToolCallId.values()) {
-        await call.created
-        await call.live?.settle()
-        await disclosure.settleDurableFeed()
-        await call.durable?.settle()
-      }
+      for (const call of byToolCallId.values()) await drain(call)
     },
   }
 }

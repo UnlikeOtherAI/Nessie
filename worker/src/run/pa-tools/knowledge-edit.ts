@@ -4,6 +4,7 @@ import { attributionFromActorContext, type FileService } from '@nessie/runtime'
 import {
   canWriteSpace,
   KnowledgeFileVersionConflictError,
+  type AddedFileVersion,
   type KnowledgeProvider,
 } from '@nessie/knowledge'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -11,6 +12,7 @@ import { fileServiceFor } from '../file-service.js'
 import { settleDocumentSession } from '../execute/document-session-claim.js'
 import { applyDocumentEdits } from '../execute/document-stream-edit.js'
 import { buildSpaceViewerPrincipal } from './access.js'
+import { publishSavedDocument } from './knowledge-document-publication.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
 import { prepareBoardResearchDossier } from '../board-research-dossier.js'
 import { recordKnowledgeSpaceRead, versionDisclosureFromConsumedSources } from './knowledge-basis.js'
@@ -28,7 +30,7 @@ const STALE_EDIT = 'The document changed or moved. Nothing was saved. Check acce
   + 'If latestVersionId differs, use it as versionId in kb_page_read and reconcile before editing.'
 
 const refuseEdit = async (context: BuiltinToolRuntimeContext, message: string): Promise<never> => {
-  await context.documentStream?.finalizeOutstanding('save_failed')
+  if (context.toolCallId) await context.documentStream?.finalize(context.toolCallId, 'save_failed')
   throw new Error(message)
 }
 
@@ -207,8 +209,9 @@ const saveDocumentEdit = async (
     uploaderId: context.actorContext.actor.actorId,
   })
 
+  let version: AddedFileVersion | null
   try {
-    const version = await provider.addFileVersion({
+    version = await provider.addFileVersion({
       ...(inferenceOrigin === null ? { inferenceOrigin: null } : {}),
       expectedSpaceId: space.id,
       expectedLatestVersionId: document.versionId,
@@ -221,71 +224,69 @@ const saveDocumentEdit = async (
       pageId,
     })
     if (!version) throw new KnowledgeFileVersionConflictError()
-    const versionNumber = version.versionNumber
-    // The saved version retains the run basis. A page that was already a draft
-    // never becomes published here.
-    const published = space.ownerAgentId !== null
-      && page.status === 'published'
-    if (published) {
-      const publication = await provider.publishPage({
-        actorUserId: context.actorContext.actionContext.effectiveUserId ?? null,
-        expectedSpaceId: space.id,
-        expectedVersionId: version.id,
-        organizationId,
-        pageId,
-      })
-      if (!publication) throw new Error('Document no longer available. Nothing was published.')
-    }
-
-    // Fenced on the claim alone, never on the status: the new version exists by
-    // the time this runs, so a status written by somebody else in the meantime
-    // is the stale fact. See `execute/document-session-claim.ts`.
-    const settled = session
-      ? await settleDocumentSession(context.prisma, {
-        claimToken: session.claimToken,
-        data: {
-          attachmentId: attachment.id,
-          chars: applied.length,
-          finishedAt: new Date(),
-          pageId,
-          ...(space.ownerAgentId !== null ? { published } : {}),
-          status: 'saved',
-          versionNumber,
-        },
-        sessionId: session.sessionId,
-        settle: 'save',
-      })
-      : 'applied'
-
-    if (session && settled === 'applied') await recorder?.saved(session.sessionId)
-
-    const delta = applied.length - document.content.length
-    return {
-      inputSummary: `pageId=${pageId} edits=${edits.length}`,
-      outputPreview:
-        `Applied ${edits.length} edit${edits.length === 1 ? '' : 's'} to `
-        + `${formatNessieResourceLink({ kind: 'document', id: pageId, name: document.title, spaceId: space.id })} `
-        + `(${delta >= 0 ? '+' : ''}${delta} characters, now ${applied.length}). `
-        + `pageId=${pageId}, version ${versionNumber}, versionId=${version.id}.`
-        + (space.ownerAgentId === null
-          ? ''
-          : published
-              ? ' The new version is published in that agent-owned space.'
-              : ' The page was already a draft, so the new version remains a draft; '
-                + 'call kb_publish_request when it is ready for review.')
-        + (settled === 'superseded'
-          ? ' Another executor took this run over while the version was being filed, so the '
-            + 'document window may still show it as interrupted; the version itself is saved.'
-          : ''),
-      toolName: 'kb_document_edit',
-    }
   } catch (error) {
     // Never leave bytes behind that no version points at.
     await fileService
       .delete(attachment.id, organizationId, attribution, undefined, { onlyUnreferenced: true })
       .catch(() => undefined)
     if (error instanceof KnowledgeFileVersionConflictError) return refuseEdit(context, STALE_EDIT)
-    await recorder?.finalizeOutstanding('save_failed')
+    if (context.toolCallId) await recorder?.finalize(context.toolCallId, 'save_failed')
     throw error
+  }
+
+  const versionNumber = version.versionNumber
+  // The saved version retains the run basis. A page that was already a draft
+  // never becomes published here.
+  const { published, warning } = space.ownerAgentId !== null && page.status === 'published'
+    ? await publishSavedDocument(provider, {
+        actorUserId: context.actorContext.actionContext.effectiveUserId ?? null,
+        expectedSpaceId: space.id,
+        expectedVersionId: version.id,
+        organizationId,
+        pageId,
+      })
+    : { published: false, warning: undefined }
+
+  // Fenced on the claim alone, never on the status: the new version exists by
+  // the time this runs, so a status written by somebody else in the meantime
+  // is the stale fact. See `execute/document-session-claim.ts`.
+  const settled = session
+    ? await settleDocumentSession(context.prisma, {
+      claimToken: session.claimToken,
+      data: {
+        attachmentId: attachment.id,
+        chars: applied.length,
+        finishedAt: new Date(),
+        pageId,
+        ...(space.ownerAgentId !== null ? { published } : {}),
+        status: 'saved',
+        versionNumber,
+      },
+      sessionId: session.sessionId,
+      settle: 'save',
+    })
+    : 'applied'
+
+  if (session && settled === 'applied') await recorder?.saved(session.sessionId)
+
+  const delta = applied.length - document.content.length
+  return {
+    inputSummary: `pageId=${pageId} edits=${edits.length}`,
+    outputPreview:
+      `Applied ${edits.length} edit${edits.length === 1 ? '' : 's'} to `
+      + `${formatNessieResourceLink({ kind: 'document', id: pageId, name: document.title, spaceId: space.id })} `
+      + `(${delta >= 0 ? '+' : ''}${delta} characters, now ${applied.length}). `
+      + `pageId=${pageId}, version ${versionNumber}, versionId=${version.id}.`
+      + (warning ? ` ${warning}` : space.ownerAgentId === null
+        ? ''
+        : published
+            ? ' The new version is published in that agent-owned space.'
+            : ' The page was already a draft, so the new version remains a draft; '
+              + 'call kb_publish_request when it is ready for review.')
+      + (settled === 'superseded'
+        ? ' Another executor took this run over while the version was being filed, so the '
+          + 'document window may still show it as interrupted; the version itself is saved.'
+        : ''),
+    toolName: 'kb_document_edit',
   }
 }

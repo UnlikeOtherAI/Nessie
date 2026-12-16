@@ -161,6 +161,7 @@ runDatabaseTest(
       const recorder = {
         beginInvocation: () => undefined,
         close: async () => undefined,
+        finalize: async () => undefined,
         finalizeOutstanding: async () => undefined,
         handleToolCallDelta: () => undefined,
         hasOpenSession: () => true,

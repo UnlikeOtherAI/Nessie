@@ -34,9 +34,12 @@ file is the rule**.
   default `kb_page_read` prefers published text. When draft metadata is
   allowed, a different `latestVersionId` tells the caller which version to
   read explicitly and reconcile before editing. Compose returns its version ID.
-  The writer checks the authorised space and latest version under the page
-  lock. Auto-publication checks both again. A conflict closes the preview
-  with `save_failed`. Cleanup discards only an unreferenced upload.
+  The preview waits for both IDs and opens only if the loaded text has that
+  base version. The writer checks the authorised space and latest version under
+  the page lock. A save conflict closes only that call with `save_failed`.
+  Cleanup discards only an unreferenced upload. Auto-publication checks both
+  IDs again. If publication fails, the session records the saved draft and the
+  tool reports the publication problem separately.
   **Every worker-side session write rides the session's own claim**
   (`run_document_sessions.claim_token`, `execute/document-session-claim.ts`):
   it must still name this execution AND the run must still carry the same
