@@ -35,6 +35,7 @@ try {
       await page.getByRole('button', { name: 'Save', exact: true }).click()
       await page.getByText(/Your last saved settings are still in use/).waitFor()
       await page.getByText('Merge record and tester', { exact: true }).click()
+      await page.getByText('Merge not confirmed with the host', { exact: true }).waitFor()
       const pullRequestUrl = 'https://build1.example.test/team/project/pulls/34'
       const mergedSha = 'a'.repeat(40)
       await page.getByRole('textbox', { name: 'Merged Forgejo pull request' }).fill(pullRequestUrl)

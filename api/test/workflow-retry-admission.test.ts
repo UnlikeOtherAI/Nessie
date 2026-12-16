@@ -28,7 +28,9 @@ dbTest('MCP trigger lookup and index keep scheduled workflow alerts inside the s
   const lookup = agentTriggerTools().find(tool => tool.name === 'nessie_trigger_get')!
   const list = agentTriggerTools().find(tool => tool.name === 'nessie_trigger_list')!
   const context = (actorContext: AuthorizedActionContext) => ({ prisma, actorContext,
-    scopes: ['agents_read'], agents: {} } as unknown as McpToolContext)
+    scopes: ['agents_read'], agents: { triggers: { prisma,
+      resolveAgentTriggerHolder: async () => ({ authorUserId: null }),
+    } } } as unknown as McpToolContext)
   const own = await lookup.run(context(actor), { triggerId: row.id }) as {
     trigger: { id: string; scheduledFailures: { count: number } }
   }
@@ -45,6 +47,9 @@ dbTest('MCP trigger lookup and index keep scheduled workflow alerts inside the s
   const forbidden = { code: 'FORBIDDEN', error: 'Owner or admin access required' }
   assert.deepEqual(await lookup.run(context(member), { triggerId: row.id }), forbidden)
   assert.deepEqual(await list.run(context(member), {}), forbidden)
+  const agentId = randomUUID()
+  assert.deepEqual(await lookup.run(context(member), { triggerId: row.id, agentId }), forbidden)
+  assert.deepEqual(await list.run(context(member), { agentId }), forbidden)
 })
 
 dbTest('HTTP workflow starts and retries stamp human receipts despite contextual references', async (t) => {
