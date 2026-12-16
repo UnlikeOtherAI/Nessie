@@ -134,7 +134,7 @@
       "Za razgovore, odobrenja i zaustavljanje pokretanja pogledajte <conversations>rad s agentom</conversations>."
     ]
   },
-  "repository": "U okidačima odaberite GitHub ili Forgejo i pokrenite lokalne aplikacije na svom Nessie Computeru. Nakon odgovora tehničkog direktora sami odgovorite na početnu poruku i navedite repozitorij, zahtjev za spajanje i zadatak. Za Forgejo lokalno spremite token aplikacije pomoću naredbe fj auth add-token. Koristite Nessie Computer s aplikacijom za repozitorije i dozvolama za webhookove. Otvorite okidač i nastavite nakon potpisanog testa. Test ne pokreće rad. Zatražite od tehničkog direktora popravak veze ili zamjenu tajnog ključa. I nakon aktiviranja događaji čekaju usmjeravanje i ne pokreću rad na zadatku.",
+  "repository": "Prvo odaberite kanal projekta. Ako istekne vrijeme za postavljanje, pričekajte 90 sekundi i zamolite tehničkog direktora da se ponovo poveže prije popravke ili promjene tajnog ključa. U okidačima odaberite GitHub ili Forgejo i pokrenite lokalne aplikacije na svom Nessie Computeru. Nakon odgovora tehničkog direktora sami odgovorite na početnu poruku i navedite repozitorij, zahtjev za spajanje i zadatak. Za Forgejo lokalno spremite token aplikacije pomoću naredbe fj auth add-token. Koristite Nessie Computer s aplikacijom za repozitorije i dozvolama za webhookove. Otvorite okidač i nastavite nakon potpisanog testa. Test ne pokreće rad. Zatražite od tehničkog direktora popravak veze ili zamjenu tajnog ključa. I nakon aktiviranja događaji čekaju usmjeravanje i ne pokreću rad na zadatku.",
   "sentry": {
     "title": "Pretvorite Sentry probleme u tikete za greške",
     "steps": [

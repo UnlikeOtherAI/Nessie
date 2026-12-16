@@ -71,10 +71,18 @@ const callback = (url: string, attempt?: string) => attempt ? url + '?attempt=' 
 
 type Hook = z.infer<typeof hookSchema>
 
-// Only the canonical callback itself or its single attempt parameter belongs
-// to this trigger. A sibling path, different origin or extra query is foreign.
-const owns = (url: string, address: string) => address === url
-  || (address.startsWith(url + '?attempt=') && !/[&#?]/.test(address.slice(url.length + 9)))
+// A familiar path alone never grants permission to remove a hook.
+// An unidentified bare callback or single attempt marker stops the whole
+// sweep before deletion. Sibling paths and unrelated queries are foreign.
+const owns = (url: string, address: string, id: string, expected: Sender) => {
+  if (address !== url && !(address.startsWith(url) && /^\?attempt=[^&#?]*$/.test(address.slice(url.length)))) {
+    return false
+  }
+  if (id === expected.hookId && address === callback(url, expected.callbackId)) return true
+  const issued = [expected.callbackId, expected.plan.target, ...expected.plan.interrupted ?? []]
+  if (!issued.some(marker => marker && address === callback(url, marker))) throw new HostFailure(409)
+  return true
+}
 
 const recheck = async (request: HostRequest, root: string, hook: Hook) => {
   const current = hookSchema.parse(await request(root + '/' + hook.id).catch(error => accessFailure(error, 403)))
@@ -97,7 +105,7 @@ const listOwned = async (request: HostRequest, root: string, expected: Sender, u
     if (!rows.length) return [...hooks.values()]
     for (const row of rows) {
       const location = locator.safeParse(row)
-      if (!location.success || !owns(url, location.data.config.url)) {
+      if (!location.success || !owns(url, location.data.config.url, location.data.id, expected)) {
         if (String((row as { id?: unknown } | null)?.id) === expected.hookId) throw new HostFailure(409)
         continue
       }
@@ -179,6 +187,9 @@ export const install = async (
     hook = await find()
   }
   if (!hook || hook.config.url !== target || !valid(hook)) throw new HostFailure(0)
+  // An earlier create may still commit after this read. Only a fresh
+  // connect started outside the grace period may request proof.
+  if (!github && plan.reconcileUntil) return { kind: 'refused', reason: 'reconciling' }
   const subscribed: RepositorySignal[] = []
   if (github || hook.events.includes('pull_request_comment')) subscribed.push('comments')
   if (github || hook.events.includes('pull_request_review')

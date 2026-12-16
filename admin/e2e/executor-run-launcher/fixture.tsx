@@ -7,7 +7,7 @@ import { BrowserRouter, useLocation } from 'react-router-dom'
 
 import { useExecutorRunLauncher } from '../../src/components/features/channels/workspace/useExecutorRunLauncher'
 import { ExecutorRunLauncherDialog } from '../../src/components/features/executors/ExecutorRunLauncherDialog'
-import type { AgentRecord } from '../../src/lib/api-client'
+import type { AgentRecord, ChannelRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -45,13 +45,15 @@ const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } 
 const RepositoryLaunch = ({ agentId }: { agentId: string }) => {
   const open = useOpenRoute()
   const reply = new URLSearchParams(useLocation().search).get('reply')
+  const channel = { type: location.search.includes('private=1') ? 'dm' as const : 'standard' as const,
+    scope: 'project' as const, projectId: PROJECT_ID as ChannelRecord['projectId'] }
   const launcher = useExecutorRunLauncher({
     agents, message: 'Unrelated composer draft', projectId: PROJECT_ID, threadId: THREAD_ID,
     onLaunched: () => { throw new Error('Repository setup must open the bound reply thread') },
-    repository: { agentId, dismiss: () => open('?dismissed'), reply: (id, options) =>
+    repository: { channel, agentId, dismiss: () => open('?dismissed'), reply: (id, options) =>
       open('?reply=' + id, { replace: options?.replace }) },
   })
-  return reply ? <p data-testid="reply-root">{reply}</p> : launcher.dialog
+  return reply ? <p data-testid="reply-root">{reply}</p> : launcher.dialog ?? <p data-testid="no-repository-launch" />
 }
 const repositoryAgentId = new URLSearchParams(location.search).get('repositorySetup')
 

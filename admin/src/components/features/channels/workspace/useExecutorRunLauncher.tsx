@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 
+import { isRepositorySetupChannel, type RepositorySetupChannel } from '../../../../lib/repository-setup-channel'
 import type { OpenThreadOptions } from '../useReplyThread'
 import { ExecutorLeaseIndicator } from '../../executors/ExecutorLeaseIndicator'
 import type { AgentRecord } from '../../../../lib/api-client'
@@ -11,7 +12,12 @@ type ExecutorRunLauncherInput = {
   agents: AgentRecord[]
   message: string
   onLaunched: () => void
-  repository?: { agentId: string; dismiss: () => void; reply: (messageId: string, options: OpenThreadOptions) => void }
+  repository?: {
+    channel: RepositorySetupChannel
+    agentId: string
+    dismiss: () => void
+    reply: (messageId: string, options: OpenThreadOptions) => void
+  }
   projectId?: string
   threadId?: string
 }
@@ -31,7 +37,8 @@ export const useExecutorRunLauncher = ({
 
   // A trigger link can select an already-bound agent, never a Computer
   // or instruction. The person still confirms the normal Local apps grant.
-  const setup = threadId && repository && agents.some(agent => agent.id === repository.agentId) ? repository : null
+  const setup = threadId && repository && isRepositorySetupChannel(repository.channel)
+    && agents.some(agent => agent.id === repository.agentId) ? repository : null
   return {
     dialog: open || setup ? (
       <Suspense fallback={null}><ExecutorRunLauncherDialog

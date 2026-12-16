@@ -1,5 +1,6 @@
 {
   "repository": {
+    "chooseChannel": "Scegli un canale di progetto per collegare un repository.",
     "ticket": "Apri il ticket di verifica",
     "name": "GitHub / Forgejo",
     "launch": "Attendi la mia richiesta di configurazione del repository in questa conversazione.",

@@ -119,7 +119,8 @@ export const receiveRepositoryDelivery = async (
   // A reconnect can find an unchanged Forgejo sender. Its test can race
   // the install result, so tie proof to the actual key used for these bytes.
   const retained = rotation && source.testing && source.provider === 'forgejo'
-    && source.pendingInstall?.action === 'connect' && 'error' in first && first.error === 401
+    && source.pendingInstall?.action === 'connect' && (source.setupUntil ?? 0) > Date.now()
+    && 'error' in first && first.error === 401
   const authenticated = retained ? rotation.confirmed : proposed
   const event = retained ? decodeRepositoryDelivery(source, authenticated, headers, raw, body) : first
   if ('error' in event || 'ignored' in event) return event
@@ -141,6 +142,9 @@ export const receiveRepositoryDelivery = async (
     }
     const dedupeKey = 'repository:' + event.delivery
     const challenge = event.probe && matchesChallenge(current, triggerId, body)
+    // Only the outstanding challenge can use the retiring key. Check the
+    // lease again under lock so a queued request cannot outlive the grant.
+    if (retained && (!challenge || (current.setupUntil ?? 0) <= Date.now())) return { error: 401 } as const
     const prior = await tx.agentTriggerDelivery.findFirst({ where: { triggerId, OR: [
       { dedupeKey }, { payload: { path: ['fingerprint'], equals: event.fingerprint } },
     ] }, select: { id: true, dedupeKey: true, payload: true } })

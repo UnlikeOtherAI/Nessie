@@ -1,3 +1,4 @@
+import { PRIVATE_HOME } from './private-home'
 import type { AgentTriggerRecord } from '../../src/lib/api-client'
 import { ApiClientError } from '@nessie/client-core'
 
@@ -35,7 +36,8 @@ const triggers: AgentTriggerRecord[] = [
 
 const repository = new URLSearchParams(location.search).get('repository')
 if (repository) triggers.push({
-  ...saved, id: '60000000-0000-4000-8000-000000000806', name: 'Repository test', enabled: false, status: 'paused',
+  ...saved, ...(repository === 'dm' ? { targetChannelId: PRIVATE_HOME } : {}),
+  id: '60000000-0000-4000-8000-000000000806', name: 'Repository test', enabled: false, status: 'paused',
   type: 'webhook', visibility: 'team', hasWebhookSigningSecret: true,
   config: { repositorySource: {
     provider: 'github', host: 'github.com', repository: 'demo/app', repositoryId: '23', actor: 'tester',

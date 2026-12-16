@@ -134,7 +134,7 @@
       "Para conversas, aprovações e para parar uma execução, veja <conversations>trabalhar com um agente</conversations>."
     ]
   },
-  "repository": "Em Acionadores, escolha GitHub ou Forgejo e inicie os aplicativos locais no seu Nessie Computer. Quando o CTO responder, responda pessoalmente à mensagem inicial com o repositório, o pedido de integração e o ticket. Para o Forgejo, salve um token de aplicativo localmente com fj auth add-token. Use um Nessie Computer com a aplicação de repositórios e permissões para gerir webhooks. Abra o acionador e retome-o após o teste assinado. O teste não inicia trabalho. Peça ao CTO que repare a ligação ou substitua a chave secreta. Mesmo após a ativação, os eventos aguardam encaminhamento e não iniciam o trabalho no ticket.",
+  "repository": "Escolha primeiro um canal do projeto. Se o tempo de configuração expirar, aguarde 90 segundos e peça ao CTO para voltar a ligar o repositório antes de reparar o envio ou substituir a chave secreta. Em Acionadores, escolha GitHub ou Forgejo e inicie os aplicativos locais no seu Nessie Computer. Quando o CTO responder, responda pessoalmente à mensagem inicial com o repositório, o pedido de integração e o ticket. Para o Forgejo, salve um token de aplicativo localmente com fj auth add-token. Use um Nessie Computer com a aplicação de repositórios e permissões para gerir webhooks. Abra o acionador e retome-o após o teste assinado. O teste não inicia trabalho. Peça ao CTO que repare a ligação ou substitua a chave secreta. Mesmo após a ativação, os eventos aguardam encaminhamento e não iniciam o trabalho no ticket.",
   "sentry": {
     "title": "Transformar problemas do Sentry em tickets de erro",
     "steps": [

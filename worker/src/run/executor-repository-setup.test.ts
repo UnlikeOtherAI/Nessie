@@ -208,10 +208,66 @@ test('a timed-out Forgejo create landing during a retry leaves one exact callbac
   }
   const first = await install(request, forge, actor, url, randomUUID()).catch(repositoryRefusal)
   assert.deepEqual(first, { kind: 'refused', reason: 'uncertain' })
-  const retry = { ...actor, generation: randomUUID(), plan: { ...actor.plan, target: randomUUID() } }
+  const retry = { ...actor, generation: randomUUID(),
+    plan: { ...actor.plan, target: randomUUID(), interrupted: [actor.plan.target] } }
   const second = await install(request, forge, retry, url, randomUUID()).catch(repositoryRefusal)
   assert.equal(second.kind, 'installed')
   assert.equal(hooks.length, neighbours.length + 1)
   assert.deepEqual(hooks.slice(0, neighbours.length), neighbours)
   assert.equal(hooks.at(-1)?.id, 12)
+})
+
+for (const suffix of ['?attempt=manual', '?attempt=', '?attempt=' + randomUUID(), '']) {
+  test('an unissued Forgejo callback conflicts without deletion: ' + (suffix || 'bare path'), async () => {
+    const hook = (id: number, suffix: string) => ({ id, type: 'forgejo', active: true,
+      config: { url: url + suffix, content_type: 'json' }, events: ['pull_request'] })
+    const hooks = [hook(11, '?attempt=' + actor.plan.target), hook(12, suffix)]
+    const writes: string[] = []
+    const request: HostRequest = async (path, method) => {
+      if (method) writes.push(method)
+      if (path.includes('/hooks?')) return path.endsWith('page=2') ? [] : hooks
+      if (path.endsWith('/12')) return hooks[1]
+      return read(path)
+    }
+    const result = await install(request, { ...setup, provider: 'forgejo', host: 'forge.example' },
+      { ...actor, hookId: '11', callbackId: actor.plan.target }, url, randomUUID()).catch(repositoryRefusal)
+    assert.deepEqual(writes, [])
+    assert.deepEqual(result, { kind: 'refused', reason: 'conflict' })
+  })
+}
+
+test('a Forgejo create landing after final readback requires reconciliation before success', async () => {
+  const forge = { ...setup, provider: 'forgejo' as const, host: 'forge.example' }
+  const hook = (id: number, address: string) => ({ id, type: 'forgejo', active: true,
+    config: { url: address, content_type: 'json' }, events: ['pull_request'] })
+  const hooks: ReturnType<typeof hook>[] = []
+  let delayed: ReturnType<typeof hook> | undefined
+  const request: HostRequest = async (path, method, data) => {
+    if (path.includes('/hooks?')) return path.endsWith('page=2') ? [] : [...hooks]
+    if (path.endsWith('/hooks') && method === 'POST') {
+      const address = (data as { config: { url: string } }).config.url
+      if (!delayed) { delayed = hook(11, address); throw new HostFailure(0) }
+      hooks.push(hook(12, address))
+      return null
+    }
+    if (path.includes('/tests?')) return null
+    if (path.includes('/hooks/')) {
+      const index = hooks.findIndex(row => path.endsWith('/' + row.id))
+      if (!method) return hooks[index]
+      assert.equal(method, 'DELETE')
+      hooks.splice(index, 1)
+      return null
+    }
+    return read(path)
+  }
+  const key = randomUUID()
+  await install(request, forge, actor, url, key).catch(repositoryRefusal)
+  const retry = { ...actor, generation: randomUUID(), plan: { ...actor.plan, reconcileUntil: Date.now() + 30_000 } }
+  const result = await install(request, forge, retry, url, key).catch(repositoryRefusal)
+  assert.equal(hooks.length, 1)
+  hooks.push(delayed!)
+  assert.deepEqual(result, { kind: 'refused', reason: 'reconciling' })
+  const final = await install(request, forge, { ...actor, generation: randomUUID() }, url, key)
+  assert.equal(final.kind, 'installed')
+  assert.deepEqual(hooks.map(item => item.id), [12])
 })

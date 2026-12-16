@@ -1,5 +1,6 @@
 {
   "repository": {
+    "chooseChannel": "Pro připojení repozitáře vyberte kanál projektu.",
     "ticket": "Otevřít ověřovací tiket",
     "name": "GitHub / Forgejo",
     "launch": "Počkejte prosím v tomto vlákně na můj požadavek na nastavení repozitáře.",

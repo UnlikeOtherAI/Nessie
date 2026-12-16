@@ -1,6 +1,7 @@
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { isRepositorySetupChannel } from '../../../lib/repository-setup-channel'
 import type { ChannelRecord } from '../../../lib/api-client'
 import type { AutosaveState } from '../../../hooks/useAutosave'
 import { Notice } from '../../primitives/Notice'
@@ -27,9 +28,9 @@ export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
   const joinLink = useRef<HTMLAnchorElement>(null)
   useEffect(() => { if (joinChannelId) joinLink.current?.focus() }, [joinChannelId])
   if (form.triggerType === 'webhook' && form.targetKind === 'agent' && form.webhook?.source === 'repository') {
-    const projectChannel = targetChannel?.type === 'standard' && targetChannel.scope === 'project'
-      && targetChannel.projectId && !targetChannel.systemChannelType && !targetChannel.archivedAt
-    return <div className="flex flex-wrap justify-end gap-2">
+    const projectChannel = isRepositorySetupChannel(targetChannel)
+    return <div className="flex flex-wrap items-center justify-end gap-2">
+      {!projectChannel && <p className="mr-auto text-sm text-[color:var(--tx2)]">{t('repository.chooseChannel')}</p>}
       <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">{t('editor.cancel')}</button>
       {projectChannel && form.agentId ? <Link className="admin-button admin-button-primary"
         to={'/channels/' + form.targetChannelId + '?repositorySetup=' + form.agentId}>

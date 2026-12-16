@@ -378,18 +378,25 @@ setup lease each last at most 55 seconds, below the daemon's 60-second call
 timeout. Each write needs ten seconds left on both clocks. A missing or
 malformed install reply leaves the reservation in place until expiry. Retry
 also checks that the prior command has finished or expired before writing.
-A failed authority check cannot undo a concurrent administrator's pause.
+For Forgejo, allow another 30 seconds after the lease for a late create to
+commit. A retry during this grace period reports pending reconciliation. It
+cannot verify the trigger. Connect again after the deadline for a fresh list
+and signed proof. A failed authority check cannot undo an administrator's pause.
 
 Set `config.repository.action` to `repair` or `rotate` in the same request.
 Repair can replace an archived proof ticket within this project. Rotation
 generates a new key and retains the confirmed key privately until readback.
-Reconnect checks which callback survived an interruption, keeps the matching
-key and requests a fresh proof. Forgejo v15 ignores `config.secret` on edit,
+After an interrupted rotation, reconnect before another repair or rotation.
+Readback decides which callback and key survived. During a reconnect only the
+fresh signed challenge can use the retiring key, and only until lease expiry.
+Ordinary events signed with that key cannot establish coverage. Forgejo v15 ignores `config.secret` on edit,
 so replacement requires an explicit repair or rotation. A delayed create can
 leave extra Forgejo hooks. Setup lists hooks before and after writes, keeps
 the pinned or current sender and rechecks each duplicate before removing it.
-Only the exact callback with no query or a single `attempt` parameter belongs
-to this trigger. Other hosts, paths and query parameters are left alone.
+Before dispatch the trigger records up to 16 issued callback IDs. Only those
+exact callbacks or the confirmed sender at its saved URL qualify for cleanup.
+An unrecognized bare URL or empty or unfamiliar attempt marker stops setup
+before any deletion. Other hosts, paths and query parameters are left alone.
 
 Action checks use the run's own repository and commit. Forgejo review comments
 carrying a review type without a comment ID count towards review coverage.

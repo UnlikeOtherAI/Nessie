@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createHmac, generateKeyPairSync, privateDecrypt, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
-import { readRepositorySource, repositoryVerified, type RepositorySetup } from '@nessie/schemas'
+import { forgejoTestRef, readRepositorySource, repositoryVerified, type RepositorySetup } from '@nessie/schemas'
 import { loadConfig } from '@nessie/config'
 import { registerRawBodyJsonParser } from '../../../api/src/lib/raw-body-json-parser.js'
 import { registerTriggerIntakeRoutes } from '../../../api/src/routes/trigger-intake.js'
@@ -52,6 +52,7 @@ for (const provider of ['github', 'forgejo'] as const) {
     let pingWhileInstalling: (() => Promise<void>) | undefined
     let refuseInstall = false
     let lostBeforeWrite = false
+    let recordedBeforeWrite = false
     const request: HostRequest = async (path, method, body) => {
       if (path === '/user') return { login: 'owner' }
       if (path === '/repos/demo/team') return { id: 23, full_name: setup.repository }
@@ -89,6 +90,8 @@ for (const provider of ['github', 'forgejo'] as const) {
     const computer: RepositoryComputer = async ({ setup, sender }) => {
       if (!sender) return { kind: 'inspected', identity: await inspect(request, setup),
         publicKey: publicKey.export({ type: 'spki', format: 'pem' }).toString() }
+      const reserved = await db.agentTrigger.findUniqueOrThrow({ where: { id: sender.triggerId } })
+      recordedBeforeWrite = !!readRepositorySource(reserved.config)?.recoveryIds?.includes(sender.plan.target)
       if (lostBeforeWrite) throw new Error('timeout before host write')
       if (refuseInstall) return { kind: 'refused', reason: 'rights' }
       const url = origin + '/api/triggers/' + sender.triggerId + '/webhook'
@@ -116,10 +119,12 @@ for (const provider of ['github', 'forgejo'] as const) {
     const first = await connect()
     assert.ok(secret && !first.includes(secret))
     assert.match(first, /Repeat connect/)
-    const afterLease = async (action: RepositorySetup['action'] = 'connect') => {
+    await t.test('the issued callback is durable before dispatch', () => assert.ok(recordedBeforeWrite))
+    const afterLease = async (action: RepositorySetup['action'] = 'connect', delay = 31_000) => {
       const row = await db.agentTrigger.findFirstOrThrow({ where: { agentId } })
-      const until = readRepositorySource(row.config)?.setupUntil ?? Date.now()
-      const clock = t.mock.method(Date, 'now', () => until + 1)
+      const state = readRepositorySource(row.config)!
+      const until = state.setupUntil ?? state.pendingInstall?.reconcileUntil ?? Date.now()
+      const clock = t.mock.method(Date, 'now', () => until + delay)
       try { return await connect(action) } finally { clock.mock.restore() }
     }
     await t.test('an uncertain install holds the full lease against a second Computer', async () => {
@@ -128,6 +133,14 @@ for (const provider of ['github', 'forgejo'] as const) {
       assert.ok(live.pendingInstall && live.setupUntil && live.setupUntil > Date.now())
       assert.ok(live.setupUntil - Date.now() < 60_000)
       await assert.rejects(connect(), /in progress/)
+    })
+    if (!github) await t.test('a retry during the commit grace cannot confirm or enable the sender', async () => {
+      const pending = await afterLease('connect', 1)
+      assert.match(pending, /pending reconciliation/i)
+      const row = await db.agentTrigger.findFirstOrThrow({ where: { agentId } })
+      const source = readRepositorySource(row.config)!
+      assert.ok(source.pendingInstall && !repositoryVerified(source))
+      assert.equal(row.enabled, false)
     })
     const second = await afterLease()
     assert.ok(!second.includes(secret))
@@ -291,6 +304,10 @@ for (const provider of ['github', 'forgejo'] as const) {
       assert.match(await connect(retry === 'repair' ? 'repair' : 'rotate'), /Repeat connect/)
       const replacementId = hookId
       const afterWrite = secret
+      if (retry === 'rotate') {
+        await t.test('reconcile before rotating again', async () => { await assert.rejects(afterLease(retry), /reconcile/i) })
+        await afterLease()
+      }
       assert.match(await afterLease(retry), /pending/i)
       await t.test('requested ' + retry + ' after an interrupted install', () => {
         assert.equal(secret === afterWrite, retry !== 'rotate')
@@ -316,7 +333,7 @@ for (const provider of ['github', 'forgejo'] as const) {
     assert.ok(stranded.pendingInstall && stranded.setupUntil)
     assert.equal(stranded.pendingInstall.action, 'rotate')
     const afterCrash = hookId
-    const clock = t.mock.method(Date, 'now', () => stranded.setupUntil! + 1)
+    const clock = t.mock.method(Date, 'now', () => stranded.setupUntil! + 31_000)
     try {
       assert.match(await connect(), /pending/i)
     } finally { clock.mock.restore() }
@@ -395,6 +412,45 @@ for (const provider of ['github', 'forgejo'] as const) {
           assert.equal((await update(true)).enabled, true)
         })
       }
+    }
+    if (!github) {
+      const retiring = secret
+      loseReply = true
+      await connect('rotate')
+      const installed = secret
+      assert.ok(retiring !== installed)
+      lostBeforeWrite = true
+      await afterLease()
+      lostBeforeWrite = false
+      const current = readRepositorySource((await read()).config)!
+      await t.test('retiring keys cannot supply ordinary coverage while reconciling', async () => {
+        const response = await send(randomUUID(), { key: retiring, event: 'issue_comment',
+          body: JSON.stringify({ repository: { id: 23 }, issue: { number: 7, pull_request: {} }, comment: { id: 52 } }),
+        })
+        assert.equal(response.statusCode, 401)
+        assert.deepEqual(readRepositorySource((await read()).config)?.observed, [])
+      })
+      await t.test('retiring keys cannot prove the attempt after its lease expires', async () => {
+        const clock = t.mock.method(Date, 'now', () => current.setupUntil! + 1)
+        try {
+          const head = 'a'.repeat(40)
+          assert.equal((await send(randomUUID(), { key: retiring, event: 'push', body: JSON.stringify({
+            repository: { id: 23 }, before: head, after: head, ref: forgejoTestRef(current.generation),
+          }) })).statusCode, 401)
+        } finally { clock.mock.restore() }
+      })
+      for (const action of ['rotate', 'repair'] as const) {
+        await t.test('unresolved rotation blocks a second ' + action + ' before dispatch', async () => {
+          refuseInstall = true
+          try { await assert.rejects(afterLease(action), /reconcile/i) } finally { refuseInstall = false }
+        })
+      }
+      await t.test('connect recovers the live key after a lost rotation and another refusal', async () => {
+        assert.match(await afterLease(), /pending/i)
+        assert.ok((await read()).signingSecret === installed)
+        assert.equal((await send(randomUUID(), { event: probe })).statusCode, 202)
+        assert.equal((await update(true)).enabled, true)
+      })
     }
     assert.deepEqual(await db.board.findUnique({ where: { id: world.boardId } }), board)
     assert.deepEqual(hooks[0], other)

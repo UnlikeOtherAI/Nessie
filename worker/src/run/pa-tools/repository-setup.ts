@@ -22,7 +22,8 @@ const remedies = {
   repository: 'Confirm the exact host and owner/name with the Computer owner and allow that repository in the local app.',
   pr: 'Choose a readable pull request in this repository and check its base.',
   conflict: 'Check the saved repository, target and hook URL. Resolve duplicate matching hooks with the repository administrator. Use repair only for this sender.',
-  uncertain: 'No write was confirmed. Repeat connect after one minute to check both ends. If the signed test is missing, repair this sender.',
+  reconciling: 'Pending reconciliation. Repeat connect after 30 seconds to check for a late Forgejo hook before verification.',
+  uncertain: 'No write was confirmed. Repeat connect after 90 seconds to check both ends. If the signed test is missing, repair this sender.',
 }
 const remedy = (setup: RepositorySetup, reason: keyof typeof remedies) =>
   reason === 'signIn' && setup.provider === 'forgejo'
@@ -57,6 +58,15 @@ const lockedVersion = async (tx: Prisma.TransactionClient, id: string) => {
   const [row] = await tx.$queryRaw<{ version: string }[]>`
     SELECT xmin::text AS version FROM agent_triggers WHERE id = ${id}::uuid FOR UPDATE`
   return row?.version
+}
+
+// Keep the most recent attempted (or confirmed) callback last. Older
+// markers outside this bounded history require operator review.
+const issuedCallbacks = (source: RepositorySource | null, latest: string) => {
+  const markers = new Set([...(source?.recoveryIds ?? []), ...(source?.pendingInstall?.interrupted ?? []),
+    source?.callbackId, source?.pendingInstall?.target].filter((id): id is string => Boolean(id)))
+  markers.delete(latest)
+  return [...markers, latest].slice(-16)
 }
 
 const reserve = async (
@@ -106,6 +116,15 @@ const reserve = async (
     // sealed for a write. An unchanged Forgejo hook needs no write at all.
     const action = setup.action
     const prior = existing?.signingSecret ? readRepositoryRotation(existing.signingSecret) : null
+    // Never overwrite an unresolved proposed key, even after lease expiry.
+    // A connection read must first determine which key the host retained.
+    const until = provider === 'forgejo' && previous?.pendingInstall
+      ? previous.setupUntil ? previous.setupUntil + 30_000 : previous.pendingInstall.reconcileUntil
+      : undefined
+    const reconcileUntil = until && until > Date.now() ? until : undefined
+    if (action !== 'connect' && (prior || reconcileUntil)) {
+      throw new Error('Repeat connect to reconcile the previous installation before requesting repair or rotation.')
+    }
     const confirmed = prior?.confirmed ?? existing?.signingSecret ?? randomBytes(32).toString('hex')
     const secret = action === 'rotate' ? randomBytes(32).toString('hex') : prior?.proposed ?? confirmed
     const interrupted = prior?.target ?? previous?.pendingInstall?.target ?? previous?.recoveryIds?.at(-1)
@@ -113,10 +132,13 @@ const reserve = async (
       : interrupted && interrupted !== previous?.callbackId ? interrupted
         : (action === 'connect' ? previous?.callbackId : undefined) ?? generation
     const stored = confirmed === secret ? confirmed : JSON.stringify({ confirmed, proposed: secret, target })
+    const recoveryIds = issuedCallbacks(previous, target)
     const source: RepositorySource = {
       provider, host, repository, pr, ticketId, projectId, teamId, ...identity,
       generation, testing: true, observed: [], subscribed: [],
-      callbackOrigin: origin, pendingInstall: { action, target },
+      callbackOrigin: origin, recoveryIds,
+      pendingInstall: { action, target, interrupted: recoveryIds.slice(0, -1),
+        ...(reconcileUntil ? { reconcileUntil } : {}) },
       ...(previous?.callbackId ? { callbackId: previous.callbackId } : {}),
       ...(previous?.hookId ? { hookId: previous.hookId } : {}),
     }
@@ -171,7 +193,9 @@ export const connectRepository = async (
         generation: source.generation, expiresAt: source.setupUntil!, plan: source.pendingInstall!,
         callbackId: source.callbackId,
         repositoryId: source.repositoryId, ...(source.hookId ? { hookId: source.hookId } : {}) } }, signal)
-      if (result.kind === 'installed' || (result.kind === 'refused' && result.reason !== 'offline')) outcome = result
+      if (result.kind === 'installed') {
+        outcome = source.pendingInstall?.reconcileUntil ? { kind: 'refused', reason: 'reconciling' } : result
+      } else if (result.kind === 'refused' && result.reason !== 'offline') outcome = result
     } catch { signal?.throwIfAborted() }
   }
   const saved = await db.$transaction(async tx => {
@@ -198,6 +222,7 @@ export const connectRepository = async (
       if (!retained && callbackId !== live.pendingInstall!.target) throw new Error(remedies.conflict)
       signingSecret = retained ? confirmed : secret
       live.hookId = outcome.hookId
+      live.recoveryIds = issuedCallbacks(live, callbackId)
       live.callbackId = callbackId
       live.subscribed = outcome.subscribed
       delete live.pendingInstall
@@ -210,10 +235,9 @@ export const connectRepository = async (
       }
       delete live.proofCallbackId
     } else if (refusal || (outcome.kind === 'refused' && outcome.reason !== 'uncertain')) {
-      // A terminal refusal can release its lease. Preserve the attempted
-      // location in case the host refused only the final test request.
-      if (!refusal) live.recoveryIds = [live.pendingInstall!.target]
-      delete live.pendingInstall
+      // This command finished. A prior uncertain write can still settle,
+      // so keep its reconciliation deadline through any early retry.
+      if (!live.pendingInstall?.reconcileUntil) delete live.pendingInstall
       delete live.setupUntil
     }
     // No receipt means the local app can still be alive. Its full lease

@@ -29,7 +29,9 @@ export const RepositoryIdentitySchema = z.object({
 export const RepositoryInstallSchema = z.object({
   action: RepositorySetupSchema.shape.action,
   target: z.string().uuid(),
-  interrupted: z.array(z.string().uuid()).max(16).optional(), // pre-reconciliation records
+  interrupted: z.array(z.string().uuid()).max(16).optional(),
+  // A retry started before this deadline must leave confirmation to a later read.
+  reconcileUntil: z.number().int().positive().optional(),
 }).strict()
 export type RepositoryInstall = z.infer<typeof RepositoryInstallSchema>
 
@@ -87,7 +89,7 @@ export const repositoryVerified = (source: RepositorySource): boolean =>
     && !source.pendingInstall && !source.setupUntil)
 
 export const REPOSITORY_SETUP_SERVER = 'nessie-repository'
-export const RepositoryRefusalSchema = z.enum(['rights', 'signIn', 'repository', 'pr', 'conflict', 'uncertain', 'offline', 'missingCli'])
+export const RepositoryRefusalSchema = z.enum(['rights', 'signIn', 'repository', 'pr', 'conflict', 'uncertain', 'reconciling', 'offline', 'missingCli'])
 export const RepositoryReplySchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('refused'), reason: RepositoryRefusalSchema }).strict(),
   z.object({ kind: z.literal('inspected'), identity: RepositoryIdentitySchema,

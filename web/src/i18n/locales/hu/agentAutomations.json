@@ -134,7 +134,7 @@
       "A beszélgetésekről, jóváhagyásokról és a futtatás leállításáról lásd: <conversations>munka egy ügynökkel</conversations>."
     ]
   },
-  "repository": "Az eseményindítók között válassza a GitHubot vagy a Forgejót, és indítsa el a helyi alkalmazásokat a Nessie Computerén. A CTO válasza után személyesen válaszoljon az indító üzenetre a tároló, a pull request és a jegy megadásával. A Forgejo alkalmazástokenjét helyben mentse ezzel a paranccsal fj auth add-token. Használjon olyan Nessie Computert, amelyen elérhető a tárolóalkalmazás és a webhookok kezelési joga. Az aláírt teszt után nyissa meg és indítsa újra az eseményindítót. A teszt nem indít munkát. Kérje a CTO-t a kapcsolat javítására vagy a titkos kulcs cseréjére. Az események a bekapcsolás után is továbbításra várnak, és nem indítanak el munkát a jegyen.",
+  "repository": "Először válassz projektcsatornát. Ha lejár a beállítási idő, várj 90 másodpercet, majd kérd meg a CTO-t, hogy a javítás vagy a titkos kulcs cseréje előtt csatlakozzon újra. Az eseményindítók között válassza a GitHubot vagy a Forgejót, és indítsa el a helyi alkalmazásokat a Nessie Computerén. A CTO válasza után személyesen válaszoljon az indító üzenetre a tároló, a pull request és a jegy megadásával. A Forgejo alkalmazástokenjét helyben mentse ezzel a paranccsal fj auth add-token. Használjon olyan Nessie Computert, amelyen elérhető a tárolóalkalmazás és a webhookok kezelési joga. Az aláírt teszt után nyissa meg és indítsa újra az eseményindítót. A teszt nem indít munkát. Kérje a CTO-t a kapcsolat javítására vagy a titkos kulcs cseréjére. Az események a bekapcsolás után is továbbításra várnak, és nem indítanak el munkát a jegyen.",
   "sentry": {
     "title": "Sentry-hibákból hibajegyek készítése",
     "steps": [

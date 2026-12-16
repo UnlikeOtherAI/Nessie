@@ -20,9 +20,10 @@ try {
     await dm.dialog.locator('input[type="radio"][value="webhook"]').check()
     await dm.dialog.locator('#webhook-source').selectOption('repository')
     assert.equal(await dm.dialog.getByRole('link', { name: 'Open project channel' }).count(), 0)
+    await dm.dialog.getByText('Choose a project channel to connect a repository.').waitFor()
     await dm.context.close()
-    for (const state of ['waiting', 'verified']) {
-      const view = await openPage(browser, options, 'visibility&repository=' + state)
+    for (const state of ['waiting', 'verified', 'dm']) {
+      const view = await openPage(browser, options, 'visibility&repository=' + state + (state === 'dm' ? '&private=1' : ''))
       const row = view.page.getByTestId('agent-trigger-row').filter({ hasText: 'Repository test' })
       await row.waitFor()
       assert.equal(await row.getByRole('button', { name: 'Resume' }).count(), state === 'verified' ? 1 : 0)
@@ -32,7 +33,8 @@ try {
       const proof = view.page.getByRole('link', { name: 'Open verification ticket' })
       assert.match(await proof.getAttribute('href'), /^\/projects\/[^/]+\/board\?task=.+/)
       const repair = view.page.getByRole('link', { name: /repair the sender/ })
-      assert.match(await repair.getAttribute('href'), /\?repositorySetup=.+/)
+      if (state === 'dm') assert.equal(await repair.count(), 0)
+      else assert.match(await repair.getAttribute('href'), /\?repositorySetup=.+/)
       await assertNoSidewaysScroll(view.page, name)
       assert.deepEqual(view.errors, [])
       await view.context.close()

@@ -134,7 +134,7 @@
       "Per conversazioni, approvazioni e l’interruzione di un’esecuzione, vedi <conversations>lavorare con un agente</conversations>."
     ]
   },
-  "repository": "In Attivatori, scegli GitHub o Forgejo e avvia le app locali sul tuo Nessie Computer. Quando il CTO risponde, rispondi personalmente al messaggio iniziale indicando il repository, la pull request e il ticket. Per Forgejo, salva un token dell’applicazione in locale con fj auth add-token. Usa un Nessie Computer con l’app per i repository e i permessi per gestire i webhook. Apri il trigger e riattivalo dopo il test firmato. Il test non avvia il lavoro. Chiedi al CTO di ripristinare la connessione o cambiare la chiave segreta. Anche dopo l’attivazione, gli eventi restano in attesa di instradamento e non avviano il lavoro sul ticket.",
+  "repository": "Scegli prima un canale di progetto. Se la configurazione scade, attendi 90 secondi e chiedi al CTO di riconnettere il repository prima di riparare l’invio o cambiare la chiave segreta. In Attivatori, scegli GitHub o Forgejo e avvia le app locali sul tuo Nessie Computer. Quando il CTO risponde, rispondi personalmente al messaggio iniziale indicando il repository, la pull request e il ticket. Per Forgejo, salva un token dell’applicazione in locale con fj auth add-token. Usa un Nessie Computer con l’app per i repository e i permessi per gestire i webhook. Apri il trigger e riattivalo dopo il test firmato. Il test non avvia il lavoro. Chiedi al CTO di ripristinare la connessione o cambiare la chiave segreta. Anche dopo l’attivazione, gli eventi restano in attesa di instradamento e non avviano il lavoro sul ticket.",
   "sentry": {
     "title": "Trasformare i problemi di Sentry in ticket di bug",
     "steps": [

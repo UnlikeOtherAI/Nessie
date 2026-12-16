@@ -134,7 +134,7 @@
       "Konverzace, schvalování a zastavení běhu popisuje <conversations>práce s agentem</conversations>."
     ]
   },
-  "repository": "Ve spouštěčích vyberte GitHub nebo Forgejo a spusťte místní aplikace na svém Nessie Computer. Až CTO odpoví, sami odpovězte na úvodní zprávu a uveďte repozitář, pull request a úkol. Pro Forgejo uložte místně aplikační token příkazem fj auth add-token. Použijte Nessie Computer s aplikací pro repozitáře a oprávněním spravovat webhooky. Po podepsaném testu otevřete a obnovte spouštěč. Test nespustí práci. O opravu připojení nebo výměnu tajného klíče požádejte CTO. I po aktivaci čekají události na směrování a nespustí práci na úkolu.",
+  "repository": "Nejprve vyberte kanál projektu. Pokud vyprší čas pro nastavení, počkejte 90 sekund a před opravou nebo změnou tajného klíče požádejte CTO o opětovné připojení. Ve spouštěčích vyberte GitHub nebo Forgejo a spusťte místní aplikace na svém Nessie Computer. Až CTO odpoví, sami odpovězte na úvodní zprávu a uveďte repozitář, pull request a úkol. Pro Forgejo uložte místně aplikační token příkazem fj auth add-token. Použijte Nessie Computer s aplikací pro repozitáře a oprávněním spravovat webhooky. Po podepsaném testu otevřete a obnovte spouštěč. Test nespustí práci. O opravu připojení nebo výměnu tajného klíče požádejte CTO. I po aktivaci čekají události na směrování a nespustí práci na úkolu.",
   "sentry": {
     "title": "Proměňte problémy ze Sentry v chybové úkoly",
     "steps": [

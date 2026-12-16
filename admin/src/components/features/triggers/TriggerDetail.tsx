@@ -3,6 +3,7 @@ import { WeeklyProjectionPermission } from './WeeklyProjectionPermission'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
+import { isRepositorySetupChannel } from '../../../lib/repository-setup-channel'
 import { getBaseUrl } from '../../../lib/api-client'
 import { CopyField } from '../../shared/CopyField'
 import { WebhookSecretControl } from './WebhookSecretControl'
@@ -144,7 +145,8 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
       {source ? <div className="grid gap-2 text-sm text-[color:var(--tx2)]">
         <p>{t('repository.limit')}</p>
         {ticketPath ? <Link className="admin-link" to={ticketPath}>{t('repository.ticket')}</Link> : null}
-        {canManage && trigger.targetChannelId && trigger.agentId ? <Link className="admin-link"
+        {canManage && trigger.targetChannelId && trigger.agentId
+          && isRepositorySetupChannel(registry.channelsById.get(trigger.targetChannelId)) ? <Link className="admin-link"
           to={'/channels/' + trigger.targetChannelId + '?repositorySetup=' + trigger.agentId}>
           {t('repository.repair')}
         </Link> : null}
