@@ -3,10 +3,12 @@ import { consumeActorHumanAuthority, liveEntitlementsMatchReader, type HumanAuth
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { recheckAgentTeamAccess } from './agent-write-access.js'
 
-export const pairedApprovalPerson = (actor: AuthorizedActionContext): boolean =>
+export const pairedApprovalHuman = (actor: AuthorizedActionContext): boolean =>
   actor.actor.actorType === 'user' && Boolean(actor.actionContext.agentCredentialId)
   && !actor.actionContext.machinePurpose && !actor.actionContext.agentId && !actor.actionContext.toolId
-  && Boolean(actor.tenant.teamId)
+
+export const pairedApprovalPerson = (actor: AuthorizedActionContext): boolean =>
+  pairedApprovalHuman(actor) && Boolean(actor.tenant.teamId)
 
 export class PairedApprovalAuthorityError extends Error {
   readonly code = 'APPROVAL_AUTHORITY_DENIED'

@@ -26,6 +26,7 @@ import { CHATGPT_MCP_PATH } from '../services/mcp-agent/resource.js'
 import { hasAnyMailAccessScope, McpScopeError } from '../mcp/scopes.js'
 import { createFinanceApprovalRuntime } from '../mcp/finance-approval-runtime.js'
 import { approvalToolScopes } from '../mcp/tools/approvals.js'
+import { pairedApprovalHuman } from '../services/mcp-agent/approval-authority.js'
 import { reconcileAgentCoreForPerson } from '../services/agent-core-reconcile.js'
 import { announceApprovalResolution, approvalEffects } from '../services/approval-resolution-runtime.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
@@ -185,16 +186,21 @@ export const registerMcpEndpointRoutes = (
         return reply
       }
 
-      const rpc = request.body as {
-        method?: string; params?: { name?: string; arguments?: { teamId?: unknown; name?: unknown } }
-      } | null
-      const call = rpc?.method === 'tools/call' ? rpc.params : undefined
-      const calledTool = call?.name && ['nessie_tool_run_read', 'nessie_tool_run_write'].includes(call.name)
-        && typeof call.arguments?.name === 'string' ? call.arguments.name : call?.name
-      const missingApprovalScope = calledTool && approvalToolScopes.get(calledTool)
-        ?.find(scope => !credential.scopes.includes(scope))
-      if (missingApprovalScope) {
-        return sendApiError(reply, 403, 'INSUFFICIENT_SCOPE', new McpScopeError(missingApprovalScope).message)
+      const entries = (Array.isArray(request.body) ? request.body : [request.body]) as Array<{
+        method?: string; params?: { name?: string; arguments?: { name?: unknown } }
+      } | null>
+      for (const rpc of entries) {
+        const call = rpc?.method === 'tools/call' ? rpc.params : undefined
+        if (!call?.name) continue
+        const tool = ['nessie_tool_run_read', 'nessie_tool_run_write'].includes(call.name)
+          && typeof call.arguments?.name === 'string' ? call.arguments.name : call.name
+        const scopes = approvalToolScopes.get(tool)
+        if (!scopes) continue
+        const missing = scopes.find(scope => !credential.scopes.includes(scope))
+        if (missing) return sendApiError(reply, 403, 'INSUFFICIENT_SCOPE', new McpScopeError(missing).message)
+        if (!pairedApprovalHuman(actorContext)) {
+          return sendApiError(reply, 403, 'APPROVAL_AUTHORITY_DENIED', 'Approval tools require a paired person.')
+        }
       }
       const publicOrigin = resolvePublicOrigin(request, deps.config)
       // Implementation inventory only. The gateway never captures this request's

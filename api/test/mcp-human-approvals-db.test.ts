@@ -144,26 +144,34 @@ dbTest('the MCP transport refuses absent read and write scopes with HTTP 403', a
     where: { id: readOnly.actorContext.actionContext.agentCredentialId },
   })
   let granted: AgentAccessScope[] = []
+  let actor = readOnly.actorContext
   const app = Fastify()
   t.after(() => app.close())
   app.addHook('preHandler', async request => {
-    request.actorContext = readOnly.actorContext
+    request.actorContext = actor
     request.agentCredential = { ...credential, scopes: granted }
   })
   registerMcpEndpointRoutes(app, { prisma, config: { mode: 'local',
     api: { publicUrl: 'http://localhost', mcpAliasOrigins: [] } },
   } as RouteDeps)
-  const invoke = (name: string, args: Record<string, unknown> = {}) => app.inject({
-    method: 'POST', url: '/mcp', payload: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: {
-      name, arguments: args,
-    } },
-  })
+  const message = (name: string, args: Record<string, unknown> = {}, id = 1) =>
+    ({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } })
+  const invoke = (name: string, args?: Record<string, unknown>) =>
+    app.inject({ method: 'POST', url: '/mcp', payload: message(name, args) })
   assert.equal((await invoke('nessie_approvals_list')).statusCode, 403)
   assert.equal((await invoke('nessie_approval_get', { approvalId })).statusCode, 403)
   granted = ['approvals_read']
   const refused = await invoke('nessie_tool_run_write', { name: 'nessie_approval_decide',
     arguments: { approvalId, decision: 'approve' } })
   assert.equal(refused.statusCode, 403, refused.body)
+  const batch = await app.inject({ method: 'POST', url: '/mcp', payload: [
+    message('nessie_approvals_list'), message('nessie_approval_decide', { approvalId, decision: 'approve' }, 2),
+  ] })
+  assert.equal(batch.statusCode, 403, batch.body)
+  granted = ['approvals_read', 'approvals_write']
+  actor = { ...actor, actor: { ...actor.actor, actorType: 'agent' } }
+  const worker = await invoke('nessie_approval_decide', { approvalId, decision: 'approve' })
+  assert.equal(worker.statusCode, 403, worker.body)
   assert.equal((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })).status, 'pending')
   assert.equal((await list(context)).approvals[0]?.id, approvalId)
 })
