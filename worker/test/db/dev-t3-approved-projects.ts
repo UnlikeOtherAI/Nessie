@@ -17,7 +17,8 @@ export function approvedProjectChecks(fixture: () => Fixture) {
     const projects = [{ id: 'allowed', title: 'Personal local title' }, { id: 'other-team', title: 'Other team secret' }]
     const client = new DevT3Client(async (name, args) => {
       if (name === 't3_project_read' && !projects.some(project => project.id === args.projectId)) {
-        return { isError: true, content: [], structuredContent: { code: 'invalid_request' } }
+        return { isError: true, content: [],
+          structuredContent: { code: 'invalid_request', message: 'The project was not found.' } }
       }
       const structuredContent = name === 't3_project_list' ? { projects, nextCursor: null }
         : name === 't3_project_read' ? { id: args.projectId, repositoryIdentity: { locator: {
