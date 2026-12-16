@@ -189,9 +189,9 @@ export const registerMcpEndpointRoutes = (
       const entries = (Array.isArray(request.body) ? request.body : [request.body]) as Array<{
         method?: string; params?: { name?: string; arguments?: { name?: unknown } }
       } | null>
-      for (const rpc of entries) {
-        const call = rpc?.method === 'tools/call' ? rpc.params : undefined
-        if (!call?.name) continue
+      const calls = entries.flatMap(rpc => rpc?.method === 'tools/call' && rpc.params ? [rpc.params] : [])
+      for (const call of calls) {
+        if (!call.name) continue
         const tool = ['nessie_tool_run_read', 'nessie_tool_run_write'].includes(call.name)
           && typeof call.arguments?.name === 'string' ? call.arguments.name : call.name
         const scopes = approvalToolScopes.get(tool)
@@ -202,6 +202,7 @@ export const registerMcpEndpointRoutes = (
           return sendApiError(reply, 403, 'APPROVAL_AUTHORITY_DENIED', 'Approval tools require a paired person.')
         }
       }
+      const call = Array.isArray(request.body) ? undefined : calls[0]
       const publicOrigin = resolvePublicOrigin(request, deps.config)
       // Implementation inventory only. The gateway never captures this request's
       // actor; each call passes the freshly admitted selected-team context below.
