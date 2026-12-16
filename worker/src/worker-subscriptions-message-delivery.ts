@@ -1,3 +1,4 @@
+import { finishStoppedReturn, RETURN_STOP_TOPIC } from './run/delegation/return-recovery.js'
 import { PushDispatchJobPayloadSchema, AnnouncementReminderJobPayloadSchema } from '@nessie/schemas'
 import type { WebPushCredentials } from '@nessie/push'
 import { handlePushDispatch } from './control/push-dispatch.js'
@@ -12,6 +13,9 @@ export const registerMessageDeliverySubscriptions = (
   deps: WorkerCoreSubscriptionDeps, webPushCreds: WebPushCredentials | undefined,
 ): void => {
   const { prisma, realtimeTransport, encryptionKeyRing, abortSignal, subscribe } = deps
+  subscribe(RETURN_STOP_TOPIC, async job => {
+    await finishStoppedReturn(prisma, realtimeTransport, job.payload, { humanAuthority: deps.humanAuthorityAdmission })
+  }, { signal: abortSignal })
 // Every `push.dispatch` enqueue carries a deterministic idempotency key
 // (`push:<messageId>` from the API, `push:reply:<runId>` from a run's
 // interactive reply), so two enqueues collapse to one job; the handler then

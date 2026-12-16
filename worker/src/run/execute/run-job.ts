@@ -1,3 +1,4 @@
+import { recoverReturnError } from '../delegation/return-recovery.js'
 import { IndependentRunAdmissionError, runHasCurrentStartOccurrence } from '@nessie/db'
 import { TicketQuestionClaimBusy } from './ticket-question-claim.js'
 import { admitNarrativeInvestigations, readNarrativeAncestry } from './narrative-investigation.js'
@@ -66,7 +67,8 @@ export const executeRunJob = async (
 ): Promise<void> =>
   withRunExecutorFence(
     payload.runId,
-    () => runJobUnderFence(deps, payload, queueAttempt, options),
+    () => runJobUnderFence(deps, payload, queueAttempt, options)
+      .catch(error => recoverReturnError(deps.prisma, payload.runId, queueAttempt, error)),
   )
 
 const runJobUnderFence = async (

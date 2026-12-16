@@ -1,7 +1,7 @@
 import { stopConversationReturn } from './stop-return.js'
 import { RunFencedError } from '../execute/lifecycle.js'
 import { assertReturnDestination, loadConversationReturn } from './conversation-return.js'
-import { prepareDerivedActorHumanAuthority, prepareActorHumanAuthority } from '@nessie/runtime'
+import { prepareDerivedActorHumanAuthority, prepareActorHumanAuthority, QueueRetryAfterError } from '@nessie/runtime'
 import { consumeDelegationAuthority, specialistAuthorityUnavailable, type DelegationAuthorityDeps } from './specialist-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
@@ -15,7 +15,7 @@ import {
   assertDelegationLineageReadable, delegationActor, delegationLineage, DelegationReadDenied,
   lockDelegationJob,
 } from './records.js'
-import { assertDelegationBudget } from './budget.js'
+import { assertDelegationBudget, DelegationStopped } from './budget.js'
 import { profileRouteWithinResidency } from './profile-residency.js'
 
 /** The queue may retry transient setup failures, but its last attempt must settle the job. */
@@ -31,11 +31,14 @@ export const failDelegationSetup = async (prisma: PrismaClient, runId: string): 
   })
 }
 
+class ReturnLookupFailure extends Error {}
+
 /** Approval/checkpoint continuations stay in the same job without inheriting interactive authority. */
 export const admitDelegationRun = async (
   prisma: PrismaClient, runId: string, payload?: RunExecuteJobPayload, deps: DelegationAuthorityDeps = {},
 ): Promise<boolean> => {
   let run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+  if (run.status === 'cancelled') return false
   if (!run.delegationRootRunId && run.continuationOfRunId) {
     const parent = await prisma.run.findUnique({ where: { id: run.continuationOfRunId } })
     if (parent?.delegationRootRunId) run = await prisma.$transaction(async (tx) => {
@@ -71,6 +74,11 @@ export const admitDelegationRun = async (
   if (!run.delegationRootRunId) return true
   let returning: Awaited<ReturnType<typeof loadConversationReturn>> = null
   try {
+    returning = await loadConversationReturn(prisma, run).catch(error => {
+      if (error instanceof DelegationReadDenied) throw error
+      // A lookup outage has no confirmed destination. Leave it retryable.
+      throw new ReturnLookupFailure('Return admission lookup failed', { cause: error })
+    })
     await assertDelegationBudget(prisma, runId)
     const source = await prisma.agentDelegation.findFirstOrThrow({ where: run.delegationInvocationId
       ? { id: run.delegationInvocationId }
@@ -118,7 +126,6 @@ export const admitDelegationRun = async (
       const trigger = await prisma.message.findUniqueOrThrow({
         where: { id: run.triggerMessageId }, include: { basisScopes: true, disclosureSources: true },
       })
-      returning = await loadConversationReturn(prisma, run)
       if (returning) await assertReturnDestination(prisma, returning.source, returning.target, deps)
       await assertDelegationLineageReadable(prisma, source, {
         basis: trigger.basisScopes, privateSources: trigger.disclosureSources,
@@ -149,10 +156,14 @@ export const admitDelegationRun = async (
       const admitted = derived.decision.status === 'allowed' ? derived
         : deps.humanAuthority ? await prepareActorHumanAuthority(deps.humanAuthority, actor) : null
       if (admitted && (admitted.decision.status !== 'allowed' || !admitted.actorContext)) {
-        throw new Error(admitted.decision.status === 'unavailable'
-          ? 'SPECIALIST_AUTHORITY_UNAVAILABLE' : 'SPECIALIST_SOURCE_REVOKED')
+        if (admitted.decision.status === 'unavailable') {
+          throw new QueueRetryAfterError('SPECIALIST_AUTHORITY_UNAVAILABLE', 30_000)
+        }
+        throw new DelegationReadDenied('SPECIALIST_SOURCE_REVOKED')
       }
-      if (!admitted && actor.actionContext.uoaIdentity) throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
+      if (!admitted && actor.actionContext.uoaIdentity) {
+        throw new QueueRetryAfterError('SPECIALIST_AUTHORITY_UNAVAILABLE', 30_000)
+      }
       // The attempt's authority refresher owns this object. Preserve its reference
       // while replacing routing/approval fields with the exact admitted child.
       const target = payload.actorContext as unknown as Record<string, unknown>
@@ -164,11 +175,12 @@ export const admitDelegationRun = async (
     }
     return true
   } catch (error) {
-    if (specialistAuthorityUnavailable(error)) throw error
+    if (error instanceof ReturnLookupFailure || specialistAuthorityUnavailable(error)) throw error
     if (returning) {
-      if (!(error instanceof DelegationReadDenied)) throw error
+      if (!(error instanceof DelegationReadDenied || error instanceof DelegationStopped)) throw error
       try {
-        await stopConversationReturn(prisma, returning, run, 'cancelled', deps)
+        await stopConversationReturn(prisma, returning, run, 'cancelled', deps,
+          error instanceof DelegationStopped ? { basis: [], privateSources: [] } : undefined)
       } catch (stopError) {
         if (!(stopError instanceof RunFencedError)) throw stopError
       }

@@ -78,26 +78,27 @@ const deferAutoContinuation = async (
 }
 
 /** The continuation a stopped run plans for itself, from its own job and context. */
+export const autoContinuationPayload = (
+  payload: RunExecuteJobPayload, context: RunContext, checkpointId: string,
+): RunAutoContinuationJobPayload => ({
+  attempt: 1,
+  checkpointId,
+  source: payload,
+  stoppedRun: {
+    agentId: context.agent.id,
+    channelId: context.channel.id,
+    id: context.run.id,
+    organizationId: context.channel.organizationId,
+    principalUserId: context.run.principalUserId ?? null,
+    replyPlacement: context.run.replyPlacement,
+    threadId: context.run.threadId,
+  },
+})
+
 export const enqueueAutoContinuation = async (
-  deps: ExecutionDependencies,
-  payload: RunExecuteJobPayload,
-  context: RunContext,
-  input: { checkpointId: string },
-): Promise<string | null> =>
-  startAutoContinuation(deps.prisma, {
-    attempt: 1,
-    checkpointId: input.checkpointId,
-    source: payload,
-    stoppedRun: {
-      agentId: context.agent.id,
-      channelId: context.channel.id,
-      id: context.run.id,
-      organizationId: context.channel.organizationId,
-      principalUserId: context.run.principalUserId ?? null,
-      replyPlacement: context.run.replyPlacement,
-      threadId: context.run.threadId,
-    },
-  }, deps.humanAuthorityAdmission)
+  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext, input: { checkpointId: string },
+): Promise<string | null> => startAutoContinuation(deps.prisma,
+  autoContinuationPayload(payload, context, input.checkpointId), deps.humanAuthorityAdmission)
 
 /**
  * Start the continuation run: run + task + queue job + checkpoint claim in one
@@ -135,7 +136,9 @@ export const startAutoContinuation = async (
     if (!checkpoint || checkpoint.consumedByRunId !== null) return null
 
     const prior = await tx.run.findUniqueOrThrow({ where: { id: stoppedRun.id },
-      select: { ...runContinuationContextSelect, goalOwnerId: true, goalOwnerKind: true } })
+      select: { ...runContinuationContextSelect, goalOwnerId: true, goalOwnerKind: true,
+        delegationInvocationId: true, delegationDepth: true, replyRootMessageId: true, cancelRequestedAt: true } })
+    if (prior.cancelRequestedAt) return null
     if (prior.ticketWorkId) {
       const agent = await tx.agent.findUnique({ where: { id: stoppedRun.agentId }, select: { visibility: true } })
       if (agent?.visibility === 'private') {
@@ -163,6 +166,12 @@ export const startAutoContinuation = async (
         agentId: stoppedRun.agentId,
         ...inheritRunContextFields(prior, stoppedRun.id),
         continuationOfRunId: stoppedRun.id,
+        // Invocation children transfer their claim in admitDelegationRun.
+        // A returning coordinator must already be bound when it is enqueued.
+        ...(prior.delegationRootRunId && !prior.delegationInvocationId ? {
+          delegationRootRunId: prior.delegationRootRunId, delegationDepth: prior.delegationDepth,
+          replyRootMessageId: prior.replyRootMessageId,
+        } : {}),
         principalUserId: stoppedRun.principalUserId,
         // A continuation has the same conversation delivery contract as the
         // run that checkpointed it. Dropping `channel` here makes the resolver

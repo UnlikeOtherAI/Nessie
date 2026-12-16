@@ -160,7 +160,7 @@ export const handleRunLoopOutcome = async (
   // boundary, so a document still writing here was stopped by the person.
   if (input.loopResult.paused && !input.handoffLocator) {
     await input.documentStream.finalizeOutstanding('cancelled')
-    const hadPartialText = responseText.trim().length > 0
+    const hadPartialText = !context.conversationReturn && responseText.trim().length > 0
     const pause = await prepareRunPause(deps, payload, context, {
       goal: input.prompt,
       hadPartialText,
@@ -169,15 +169,20 @@ export const handleRunLoopOutcome = async (
       loopResult: input.loopResult,
       priorGeneration: input.setup.checkpoint?.generation ?? 0,
     })
-    await completeRunExecution(deps, payload, context, input.planContext, {
+    const stopped = await completeRunExecution(deps, payload, context, input.planContext, {
       invocations: input.loopResult.invocations,
       iterations: input.loopResult.iterations,
       memories: input.setup.memories,
       messageMetadata: { runStop: pause.runStopMetadata },
-      responseText: hadPartialText ? responseText : pause.notice.key,
+      ...(context.conversationReturn && pause.runStopMetadata.continuable ? {
+        returnHandover: { kind: 'paused' as const },
+      } : {}),
+      responseText: context.conversationReturn
+        ? pause.runStopMetadata.continuable ? pause.notice.key : ''
+        : hadPartialText ? responseText : pause.notice.key,
       toolCallsUsed: input.loopResult.toolCallsUsed,
     })
-    return 'completed'
+    return stopped ?? 'completed'
   }
 
   if (input.loopResult.exhaustedBudget && !input.handoffLocator) {
@@ -194,6 +199,15 @@ export const handleRunLoopOutcome = async (
       },
       priorGeneration: input.setup.checkpoint?.generation ?? 0,
     })
+    if (context.conversationReturn) {
+      const stopped = await completeRunExecution(deps, payload, context, input.planContext, {
+        invocations: input.loopResult.invocations, iterations: input.loopResult.iterations,
+        memories: input.setup.memories, responseText: '', toolCallsUsed: input.loopResult.toolCallsUsed,
+        ...(stopPlan.continuation.kind === 'auto' && stopPlan.checkpointId
+          ? { returnHandover: { kind: 'auto' as const, checkpointId: stopPlan.checkpointId } } : {}),
+      })
+      return stopped ?? 'completed'
+    }
     if (hadPartialText) {
       await completeRunExecution(deps, payload, context, input.planContext, {
         invocations: input.loopResult.invocations,
@@ -260,7 +274,7 @@ export const handleRunLoopOutcome = async (
   const markedDone = (input.loopResult.preparedCompleted === true && !input.reacted)
     || isMarkedDone(context.oneOnOnePlan, input.reacted, responseText)
 
-  await completeRunExecution(deps, payload, context, input.planContext, {
+  const stopped = await completeRunExecution(deps, payload, context, input.planContext, {
     invocations: input.loopResult.invocations,
     iterations: input.loopResult.iterations,
     memories: input.setup.memories,
@@ -273,5 +287,5 @@ export const handleRunLoopOutcome = async (
     ...(concludedQuietly ? { concludedQuietly: true } : {}),
     toolCallsUsed: input.loopResult.toolCallsUsed,
   })
-  return 'completed'
+  return stopped ?? 'completed'
 }

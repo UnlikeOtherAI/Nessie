@@ -94,7 +94,7 @@ export const admitRunJob = async (
   const existingRun = await deps.prisma.run.findUnique({
     where: { id: payload.runId },
     select: { ticketWorkId: true, triggerMessageId: true, status: true, finishedAt: true,
-      delegationRootRunId: true, continuationOfRunId: true },
+      delegationRootRunId: true, delegationInvocationId: true, continuationOfRunId: true },
   })
   if (!existingRun) return null
   if (existingRun.status === 'completed' || existingRun.status === 'failed' || existingRun.status === 'cancelled') {
@@ -114,7 +114,8 @@ export const admitRunJob = async (
     && !await admitDelegationRun(deps.prisma, payload.runId, payload,
       { humanAuthority: deps.humanAuthorityAdmission, realtimeTransport: deps.realtimeTransport })) return null
   const context = await loadRunContext(deps.prisma, payload).catch(async (error: unknown) => {
-    if (existingRun?.delegationRootRunId && queueAttempt.attempt >= queueAttempt.maxAttempts) {
+    if (existingRun?.delegationRootRunId && (!existingRun.continuationOfRunId || existingRun.delegationInvocationId)
+      && queueAttempt.attempt >= queueAttempt.maxAttempts) {
       await failDelegationSetup(deps.prisma, payload.runId)
     }
     throw error

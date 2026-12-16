@@ -15,6 +15,14 @@ import type { ExecutionDependencies } from '../../src/run/execute/types.js'
 import { createWorkerHumanAuthority } from '../../src/run/human-authority.js'
 import { ENCRYPTION_KEY_RING, fcmCred, fcmSecret, makeFakePrisma, recordingSenders } from '../push-dispatch-test-support.js'
 import { researchFixture } from './research-return-fixture.js'
+import { ensureRunPlanContext } from '../../src/run/plans.js'
+import { handleRunLoopOutcome } from '../../src/run/execute/run-outcome.js'
+import { startAutoContinuation } from '../../src/run/execute/continuation.js'
+import { executeRunJob } from '../../src/run/execute/run-job.js'
+import { finishStoppedReturn } from '../../src/run/delegation/return-recovery.js'
+import { RunAutoContinuationJobPayloadSchema } from '@nessie/schemas'
+import { initialGoalBudget, resumeSuspendedRun } from '@nessie/team-admin'
+import { admitDelegationRun } from '../../src/run/delegation/admission.js'
 import { runDatabaseTest } from './support.js'
 
 const pending = async (t: TestContext) => {
@@ -38,12 +46,16 @@ const pending = async (t: TestContext) => {
   context.replyRootMessageId = context.conversationReturn.target.rootMessageId
   const replies = () => prisma.message.findMany({ where: { threadId, role: 'assistant' } })
   const pushes = () => prisma.queueJob.findMany({ where: { idempotencyKey: `push:reply:${root.id}` } })
+  const planContext = await ensureRunPlanContext(prisma, {
+    agentId: fixture.agentId, channelId: fixture.channelId, createdByActorId: fixture.userId,
+    createdByActorType: 'user', goal: fixture.question, organizationId: fixture.organizationId, runId,
+  })
   const complete = (db = prisma) => completeRunExecution({ ...deps, prisma: db }, payload, context,
-    { planId: randomUUID(), rootStepId: randomUUID() },
+    planContext,
     { invocations: [], iterations: 1, memories: [], responseText: secret, toolCallsUsed: 0 })
   const cancel = (db = prisma) => finalizeCancelledRun({ ...deps, prisma: db }, payload, context, null,
     { invocations: [], hadPartialText: true, responseText: secret, notice: buildCancelStopNotice(true) })
-  return { ...fixture, context, complete, cancel, events, refresh, payload, deps, pushes, replies, runId }
+  return { ...fixture, planContext, context, complete, cancel, events, refresh, payload, deps, pushes, replies, runId }
 }
 
 // Throw from the terminal compare-and-set, after the real message and push
@@ -67,7 +79,7 @@ for (const mode of ['failure', 'unstarted', 'cancellation', 'push']) {
     await withRunExecutorFence(runId, async () => {
       if (mode !== 'unstarted') assert((await claimRunForExecution(prisma, runId)).claimed)
       if (mode === 'push') await assert.rejects(complete(broken))
-      if (mode === 'cancellation') await assert.rejects(cancel(broken))
+      if (mode === 'cancellation') await assert.rejects(cancel(broken), /simulated process exit at terminal write/)
       if (mode === 'failure') await assert.rejects(handleRunExecutionFailure(failing, payload, context,
         { error: new Error('synthetic inference failure'), planContext: null, streamStarted: false }))
       if (mode === 'unstarted') await assert.rejects(terminalizeUnstartedRun(failing, payload, context, 'fixture', {}))
@@ -155,4 +167,169 @@ runDatabaseTest('an unstarted return announces its committed interruption withou
   const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
   assert.equal(run.status, 'failed')
   assert.equal(run.executorToken, null)
+})
+
+runDatabaseTest('a committed Stop beats later successful research settlement', async t => {
+  const { prisma, runId, complete, replies, pushes, secret } = await pending(t)
+  await withRunExecutorFence(runId, async () => {
+    assert((await claimRunForExecution(prisma, runId)).claimed)
+    await prisma.run.update({ where: { id: runId }, data: { cancelRequestedAt: new Date() } })
+    await complete()
+  })
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: runId } })).status, 'cancelled')
+  assert.deepEqual(await pushes(), [])
+  assert.equal((await replies()).length, 1)
+  assert(!JSON.stringify(await replies()).includes(secret))
+})
+
+runDatabaseTest('a composer key cannot settle a research return', async t => {
+  const { prisma, threadId, userId, runId, root, complete, replies, pushes } = await pending(t)
+  await prisma.message.create({ data: { threadId, userId, role: 'user', content: 'Another question',
+    clientMessageId: `run-reply:${root.id}` } })
+  await withRunExecutorFence(runId, async () => {
+    assert((await claimRunForExecution(prisma, runId)).claimed)
+    await complete()
+  })
+  assert.deepEqual((await replies()).map(row => [row.id, row.clientMessageId]), [[root.id, null]])
+  assert.equal((await pushes()).length, 1)
+})
+
+for (const mode of ['pause', 'budget', 'budget revoked']) {
+  runDatabaseTest(mode + ' hands research back without spending the final answer', async t => {
+    const { prisma, threadId, userId, runId, root, replies, pushes, secret, calendar, deps, context,
+      payload, planContext, organizationId } = await pending(t)
+    const pause = mode === 'pause'
+    await prisma.run.update({ where: { id: root.id }, data: { goalBudgetState: initialGoalBudget() } })
+    await withRunExecutorFence(runId, async () => {
+      assert((await claimRunForExecution(prisma, runId)).claimed)
+      if (pause) await prisma.run.update({ where: { id: runId }, data: { pauseRequestedAt: new Date() } })
+      await handleRunLoopOutcome(deps, payload, context, {
+        documentStream: { finalizeOutstanding: async () => {} }, handoffLocator: null,
+        inference: { runUtility: async () => ({ outputText: 'Check April.', invocations: [] }) },
+        invocations: [], loopResult: { paused: pause, exhaustedBudget: pause ? undefined : 'tokens',
+          finalText: mode === 'budget revoked' ? '' : secret, messages: [], invocations: [], iterations: 1,
+          toolCallsUsed: 1, totalCostCents: 0, totalTokensUsed: 1, wallclockMs: 10 },
+        planContext, prompt: 'Check April.', reacted: false, setup: { memories: [] }, streamStarted: true,
+      } as never)
+    })
+    assert.deepEqual(await pushes(), [])
+    const interim = await replies()
+    assert.deepEqual(interim.map(row => row.id), pause ? [runId] : [])
+    assert(!JSON.stringify(interim).includes(secret))
+    const next = pause ? (await prisma.$transaction(tx => resumeSuspendedRun(tx, {
+      runId, suspendedStatus: null, organizationId, resumeActorContext: payload.actorContext,
+      resumedByUserId: userId, interactive: true, triggerMessageId: payload.messageId, queueKeyPrefix: 'run:resume-fixture',
+    }))).runId : await startAutoContinuation(prisma, RunAutoContinuationJobPayloadSchema.parse(
+      (await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `run:continue:return:${runId}` } })).payload),
+    deps.humanAuthorityAdmission)
+    assert(next)
+    const resumed = await prisma.run.findUniqueOrThrow({ where: { id: next } })
+    assert.equal(resumed.delegationRootRunId, root.id)
+    assert.equal(resumed.threadId, threadId)
+    const job = await prisma.queueJob.findFirstOrThrow({ where: {
+      topic: 'run.execute', payload: { path: ['runId'], equals: next },
+    } })
+    const remaining = RunExecuteJobPayloadSchema.parse(job.payload)
+    assert(!remaining.interactive)
+    await createWorkerHumanAuthority(deps, remaining.actorContext)()
+    const final = await loadRunContext(prisma, remaining)
+    assert(final?.conversationReturn)
+    if (mode === 'budget revoked') {
+      await prisma.channelMember.deleteMany({ where: { channelId: calendar.id, userId } })
+      assert.equal(await admitDelegationRun(prisma, next, remaining, {
+        humanAuthority: deps.humanAuthorityAdmission,
+      }), false)
+      assert.match((await replies())[0]!.content, /access changed/)
+      assert.deepEqual(await pushes(), [])
+      return
+    }
+    final.consumedSources = context.consumedSources
+    final.replyRootMessageId = final.conversationReturn.target.rootMessageId
+    await withRunExecutorFence(next, async () => {
+      assert((await claimRunForExecution(prisma, next)).claimed)
+      await completeRunExecution(deps, remaining, final, planContext,
+        { invocations: [], iterations: 1, memories: [], responseText: secret, toolCallsUsed: 0 })
+    })
+    assert.deepEqual((await replies()).filter(row => row.content === secret).map(row => row.id), [root.id])
+    assert.equal((await pushes()).length, 1)
+  })
+}
+
+for (const mode of ['cancelled', 'failed']) {
+  runDatabaseTest(mode + ' claimed research replays a content-free end marker', async t => {
+    const { prisma, runId, agentId, threadId, context, deps, payload, cancel } = await pending(t)
+    await withRunExecutorFence(runId, async () => {
+      assert((await claimRunForExecution(prisma, runId)).claimed)
+      if (mode === 'cancelled') await cancel()
+      else await handleRunExecutionFailure(deps, payload, context,
+        { error: new Error('synthetic inference failure'), planContext: null, streamStarted: true })
+    })
+    const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `return-stop:${runId}` } })
+    const seen: unknown[][] = []
+    const transport = { ...deps.realtimeTransport, publishSse: async (...args: unknown[]) => { seen.push(args) } }
+    for (let i = 0; i < 2; i++) await finishStoppedReturn(prisma, transport as never, job.payload, {})
+    assert.deepEqual(seen.filter(event => event[1] === 'stream.done'), Array(2).fill([
+      threadId, 'stream.done', { runId, agentId }, { idempotencyKey: `return-stop:${runId}:stream-done` },
+    ]))
+  })
+}
+
+runDatabaseTest('a return lookup outage retries then fences the run and durably recovers the notice', async t => {
+  const { prisma, runId, deps, payload, replies, pushes } = await pending(t)
+  const broken = prisma.$extends({ query: { agentDelegation: {
+    async findFirst() { throw new Error('synthetic outage') },
+  } } }) as unknown as PrismaClient
+  for (const attempt of [1, 2]) {
+    await assert.rejects(executeRunJob({ ...deps, prisma: broken }, payload, { attempt, maxAttempts: 2 }),
+      /Return admission lookup failed/)
+    const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+    assert.equal(run.status, attempt === 1 ? 'pending' : 'failed')
+    assert.equal(run.executorToken, null)
+  }
+  const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `return-stop:${runId}` } })
+  for (let i = 0; i < 2; i++) await finishStoppedReturn(prisma, deps.realtimeTransport, job.payload,
+    { humanAuthority: deps.humanAuthorityAdmission })
+  assert.equal((await replies()).length, 1)
+  assert.match((await replies())[0]!.content, /couldn’t finish/)
+  assert.deepEqual(await pushes(), [])
+})
+
+runDatabaseTest('denial of the derived coordinator authority settles before inference', async t => {
+  const { prisma, runId, payload, replies, pushes } = await pending(t)
+  const admission = createUoaHumanAdmission(prisma)
+  let refused = false
+  const admitted = await admitDelegationRun(prisma, runId, RunExecuteJobPayloadSchema.parse(payload), {
+    humanAuthority: { ...admission, prepare: async (scope, options) => {
+      if (options?.minRemainingMs) return admission.prepare(scope, options)
+      refused = true
+      return { decision: { status: 'denied', interactionRequired: true } }
+    } },
+  })
+  assert(refused)
+  assert.equal(admitted, false)
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: runId } })).status, 'cancelled')
+  assert.match((await replies())[0]!.content, /access changed/)
+  assert.deepEqual(await pushes(), [])
+})
+
+runDatabaseTest('a persistent refusal write error exhausts retries without leaving a pending return', async t => {
+  const { prisma, deps, payload, calendar, userId, runId, replies, pushes } = await pending(t)
+  await prisma.channelMember.deleteMany({ where: { channelId: calendar.id, userId } })
+  const broken = prisma.$extends({ query: { message: {
+    async create() { throw new Error('synthetic publication fault') },
+  } } }) as unknown as PrismaClient
+  for (const attempt of [1, 2]) {
+    await assert.rejects(executeRunJob({ ...deps, prisma: broken }, payload, { attempt, maxAttempts: 2 }),
+      /synthetic publication fault/)
+    const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+    assert.equal(run.status, attempt === 1 ? 'pending' : 'failed')
+    assert.equal(run.executorToken, null)
+  }
+  assert.deepEqual(await replies(), [])
+  assert.deepEqual(await pushes(), [])
+  const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `return-stop:${runId}` } })
+  await finishStoppedReturn(prisma, deps.realtimeTransport, job.payload, {
+    humanAuthority: deps.humanAuthorityAdmission,
+  })
+  assert.equal((await replies()).length, 1)
 })

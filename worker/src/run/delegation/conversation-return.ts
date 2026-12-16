@@ -87,9 +87,9 @@ const interrupted: Record<UiLanguage, string> = {
 }
 
 const returnAlreadySettled = async (tx: Prisma.TransactionClient, target: ConversationReturn) =>
-  Boolean(await tx.message.count({ where: { threadId: target.threadId, OR: [
-    { id: target.rootRunId }, { clientMessageId: `run-reply:${target.rootRunId}` },
-  ] } }))
+  Boolean(await tx.message.count({ where: {
+    id: target.rootRunId, threadId: target.threadId, role: 'assistant', agentId: target.agentId,
+  } }))
 
 export type ReturnNotice = (transport?: PgRealtimeTransport) => Promise<void>
 

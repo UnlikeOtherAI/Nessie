@@ -7,7 +7,7 @@ import { Prisma } from '@prisma/client'
 import { admitMessageEmbeddingSourceInTransaction, claimMessageEmbeddingInTransaction,
   enqueueQueueJob } from '@nessie/db'
 import {
-  RUN_COMPLETION_FOLLOWUP_TOPIC,
+  RUN_COMPLETION_FOLLOWUP_TOPIC, RUN_AUTO_CONTINUATION_TOPIC,
   hasPersonalAgentTodoScope,
   type RunCompletionFollowupJobPayload,
   type RunExecuteJobPayload,
@@ -18,7 +18,9 @@ import { agentTodoInventoryWhere, ConnectedMailPresentationError } from '@nessie
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { createAgentMessage } from './agent-message.js'
 import { armTicketWorkCheckBack, recordTicketWorkRunSpend } from './ticket-work-setup.js'
-import { commitSuccessfulRun } from './completion-commit.js'
+import { buildCancelStopNotice, finalizeCancelledRun } from './cancel-stop.js'
+import { autoContinuationPayload } from './continuation.js'
+import { commitSuccessfulRun, ReturnStopRequested } from './completion-commit.js'
 import { authorizeContextSources, currentContextSourceReceipt } from './context-source-authority.js'
 import { authorizeExactSpacePublication } from './exact-space-publication.js'
 import { resolveEffectiveUserId } from '../pa-tools/access.js'
@@ -42,6 +44,7 @@ export const completeRunExecution = async (
     iterations: number
     memories: RetrievedMemory[]
     messageMetadata?: Record<string, unknown>
+    returnHandover?: { kind: 'paused' } | { kind: 'auto'; checkpointId: string }
     notificationSummary?: string
     responseText: string
     rollingWatch?: { triggerId: string }
@@ -53,7 +56,7 @@ export const completeRunExecution = async (
     mailOutcome?: import("./mail-automation-outcome.js").MailAutomationOutcome
     toolCallsUsed: number
   },
-): Promise<void> => {
+): Promise<void | 'cancelled'> => {
   await persistInvocationLedgerEvents(deps.prisma, {
     actorContext: payload.actorContext,
     agentId: context.agent.id,
@@ -85,13 +88,13 @@ export const completeRunExecution = async (
   const responseText = citeInvestigatedEvidence(input.responseText, context.investigationCitations)
   const completedAt = new Date()
   let announce: ReturnNotice | undefined
-  await commitSuccessfulRun(
+  const stopped = await commitSuccessfulRun(
     deps.prisma,
     {
       agentId: context.agent.id,
       completedAt,
       runId: context.run.id,
-      taskId: context.task.id,
+      taskId: context.task.id, returnRootId: context.conversationReturn?.target.rootRunId,
     },
     async (tx) => {
       await context.authorizePresencePost?.(tx)
@@ -122,8 +125,15 @@ export const completeRunExecution = async (
       }, { sourceActor: payload.actorContext }) : 'answer'
       const withheld = disposition !== 'answer'
       if (returning && disposition === 'unavailable') announce = await postUnavailableReturn(tx, returning.target)
+      const handover = returning && input.returnHandover
       if (!deliverMail || withheld) delivery = { kind: 'silent' }
-      else if (await recordDelegationCompletion(tx, context, responseText)) {
+      else if (handover?.kind === 'auto') {
+        await enqueueQueueJob(tx, {
+          topic: RUN_AUTO_CONTINUATION_TOPIC, idempotencyKey: `run:continue:return:${context.run.id}`,
+          payload: autoContinuationPayload(payload, context, handover.checkpointId),
+        })
+        delivery = { kind: 'silent' }
+      } else if (await recordDelegationCompletion(tx, context, responseText)) {
         delivery = { kind: 'silent' }
       } else if (returning && (input.concludedQuietly || input.reactionWasTheAnswer
         || input.markedDone || !responseText.trim())) {
@@ -211,7 +221,7 @@ export const completeRunExecution = async (
           ...(activeTodo ? { todoRef: { todoId: activeTodo.id } } : {}),
           ...(earlier?.reference === 'link' ? { messageRef: { messageId: earlier.messageId } } : {}),
         }
-        const clientMessageId = `run-reply:${returning?.target.rootRunId ?? context.run.id}`
+        const clientMessageId = `run-reply:${context.run.id}`
         const assistantMessage = await createAgentMessage(tx, context, delegatedOwnerId
           ? {
               clientMessageId,
@@ -226,8 +236,7 @@ export const completeRunExecution = async (
               userId: delegatedOwnerId,
             }
           : {
-              clientMessageId,
-              ...(returning ? { id: returning.target.rootRunId } : {}),
+              ...(returning ? { id: handover ? context.run.id : returning.target.rootRunId } : { clientMessageId }),
               agentId: context.agent.id,
               content: responseText,
               role: 'assistant',
@@ -237,7 +246,7 @@ export const completeRunExecution = async (
                 : {}),
               ...(rootMessageId ? { rootMessageId } : {}),
             })
-        if (returning) await enqueueReturnPush(tx, returning.target, assistantMessage,
+        if (returning && !handover) await enqueueReturnPush(tx, returning.target, assistantMessage,
           context.channel.visibility !== 'public' || hasInvestigation(context) || assistantMessage.basis.length > 0
             || context.consumedSources.privateConversationSources().length > 0
             || context.consumedSources.list().some(item => item.scopeType !== 'channel' || item.scopeId !== context.channel.id))
@@ -306,7 +315,14 @@ export const completeRunExecution = async (
         topic: RUN_COMPLETION_FOLLOWUP_TOPIC,
       })
     },
-  )
+  ).catch(async error => {
+    if (!(error instanceof ReturnStopRequested)) throw error
+    await finalizeCancelledRun(deps, payload, context, planContext, {
+      invocations: [], responseText: '', hadPartialText: false, notice: buildCancelStopNotice(false),
+    })
+    return 'cancelled' as const
+  })
+  if (stopped) return stopped
   await announce?.(deps.realtimeTransport)
   if (context.commsConversationId) await publishClientsQuestionDelivery(
     deps.prisma, deps.realtimeTransport, context.run.id)
