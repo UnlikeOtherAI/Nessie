@@ -10,7 +10,12 @@ const read = (relativePath: string): string =>
 // Every surface that holds a person's unsent words, and the entity its draft is
 // keyed by (docs/navigation/overview.md → "Drafts"). A surface added to the admin that
 // keeps such state in `useState` alone belongs on this list, not beside it.
-const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
+const ADOPTED_SURFACES: {
+  file: string
+  key: string
+  label: string
+  draftHook?: { file: string; call: RegExp }
+}[] = [
   {
     file: 'components/features/channels/useChannelComposer.ts',
     key: 'draftKey',
@@ -48,6 +53,10 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
   },
   {
     file: 'components/features/triggers/TriggerEditorDialog.tsx',
+    draftHook: {
+      file: 'components/features/triggers/useTriggerEditorDraft.ts',
+      call: /\buseTriggerEditorDraft\(\{[^}]*\bdraftId\b[^}]*\btrigger\b/,
+    },
     // A doorway that prefills the editor (the board's column menu) keeps its
     // own create draft, so it never inherits the Triggers page's.
     key: "draftKey('trigger', trigger?.id ?? draftId ?? 'new')",
@@ -57,15 +66,20 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
 
 for (const surface of ADOPTED_SURFACES) {
   test(`${surface.label} keeps its draft through useDraft, keyed by its entity`, () => {
-    const source = read(surface.file)
+    const { draftHook } = surface
+    if (draftHook) {
+      assert.match(read(surface.file), draftHook.call, `${surface.file} must pass its entity to the draft hook`)
+    }
+    const draftFile = draftHook?.file ?? surface.file
+    const source = read(draftFile)
     assert.match(
       source,
       /\buseDraft(<[^>]+>)?\(/,
-      `${surface.file} must hold its unsent state in useDraft, not useState alone`,
+      `${draftFile} must hold its unsent state in useDraft, not useState alone`,
     )
     assert.ok(
       source.includes(surface.key),
-      `${surface.file} must key its draft on ${surface.key}`,
+      `${draftFile} must key its draft on ${surface.key}`,
     )
     if (surface.file === 'components/features/knowledge/PageEditor.tsx') {
       assert.match(source,
@@ -77,7 +91,9 @@ for (const surface of ADOPTED_SURFACES) {
   })
 
   test(`${surface.label} never asks whether to discard a draft`, () => {
-    const source = read(surface.file)
+    const source = surface.draftHook
+      ? `${read(surface.file)}\n${read(surface.draftHook.file)}`
+      : read(surface.file)
     // The one confirm that stays is `useLeaveGuard`'s streaming-document one,
     // and it lives nowhere near these files.
     // A call, not the word: several of these files carry a comment about the
