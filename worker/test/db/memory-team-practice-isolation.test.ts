@@ -61,6 +61,11 @@ for (const kind of ['procedure', 'template', 'example'] as const) {
         audienceType: saved.audienceType!, cardSlot: null, embedding: vector, embeddingModel: 'test',
         teamId: s.teamId, organizationId: s.organizationId })
       assert.deepEqual(merge, { action: 'update', thoughtId: saved.id })
+      await pool.query("UPDATE thoughts SET metadata=metadata - 'learning' WHERE id=$1", [saved.id])
+      const unstamped = await decideMemoryMerge(pool, { kind, about: null, audienceId: saved.audienceId!,
+        audienceType: saved.audienceType!, cardSlot: null, embedding: vector, embeddingModel: 'test',
+        teamId: s.teamId, organizationId: s.organizationId })
+      assert.deepEqual(unstamped, kind === 'procedure' ? merge : { action: 'insert' })
     })
   })
 }
@@ -74,10 +79,15 @@ runDatabaseTest('a duplicate delivery cannot take over a live reviewer', async t
     await f.execute(['share'], { beforeSave: async () => {
       const [row] = await f.reviews()
       assert.ok(row?.claimOwner && row.claimedAt)
-      // Age the claim, then deliver the original reviewer's one-minute heartbeat.
-      await prisma.teamPracticeReview.update({ where: { id: row.id }, data: { claimedAt: new Date(0) } })
+      // A still-live claim can renew. An expired claim cannot be revived.
+      const previous = new Date(Date.now() - 240_000)
+      await prisma.teamPracticeReview.update({ where: { id: row.id }, data: { claimedAt: previous } })
       t.mock.timers.tick(60_000)
-      for (let i = 0; i < 30 && !(await f.reviews())[0]?.claimedAt?.getTime(); ++i) await delay(10)
+      for (let i = 0; i < 100; ++i) {
+        if ((await f.reviews())[0]?.claimedAt?.getTime() !== previous.getTime()) break
+        await delay(10)
+      }
+      assert.ok((await f.reviews())[0]!.claimedAt! > previous)
       await assert.rejects(f.execute([], { phase: 'review' }), /deferred/)
       assert.equal((await f.reviews())[0]?.claimOwner, row.claimOwner)
       owner = row.claimOwner

@@ -1,3 +1,4 @@
+import type { Pool, PoolClient } from 'pg'
 import type { RunMemoryConsolidateJobPayload } from '@nessie/schemas'
 
 import type {
@@ -6,7 +7,7 @@ import type {
   ThoughtMemoryCategory,
   ThoughtMemoryType,
 } from './capture.js'
-import { captureThought } from './capture.js'
+import { fileConsolidation } from './consolidation-commit.js'
 import {
   extractConsolidationCandidates,
   normalizeConsolidationCandidateKey,
@@ -14,20 +15,15 @@ import {
   type ExtractedConsolidationCandidate,
 } from './consolidation-candidates.js'
 import {
-  decideMemoryMerge,
   filingForKind,
-  refreshRepeatedMemory,
-  supersedeMemory,
   teamShareableText,
 } from './consolidation-filing.js'
 import { attachConsolidationDisclosureSources } from './consolidation-disclosure-sources.js'
 import type { ConsolidationProgress, ObserveConsolidation } from './consolidation-progress.js'
 import { parseAndVerifyMemoryConsolidationJobPayload } from './consolidation-origin.js'
 import {
-  audienceOf,
   embedWrites,
   isSharedAgent,
-  memoryMetadata,
   planMemoryWrites,
   type MemoryWrite,
 } from './consolidation-writes.js'
@@ -99,10 +95,15 @@ export type ConsolidateRunMemoriesInput = RunMemoryConsolidateJobPayload & {
 
 export type ConsolidationConfig = CaptureConfig & {
   extractCandidates: ConsolidationCandidateExtractor
-  /** Reserve this run once before inference. Persist its entire private batch before filing. */
-  claimRun?: () => Promise<boolean>
+  checkpoint?: {
+    select(messages: ConsolidationThreadMessage[], build: (db: Pick<Pool, 'query'>,
+      extract: boolean) => Promise<ConsolidationMemoryCandidate[]>): Promise<{
+        stage: string; candidates: ConsolidationMemoryCandidate[]
+      }>
+    file(run: (db: PoolClient) => Promise<ConsolidateRunMemoriesOutput>): Promise<ConsolidateRunMemoriesOutput>
+  }
   savePracticeBatch?: (messages: ConsolidationThreadMessage[],
-    proposals: { candidate: ConsolidationMemoryCandidate; text: string }[]) => Promise<void>
+    proposals: { candidate: ConsolidationMemoryCandidate; text: string }[], eligible: boolean) => Promise<void>
   observe?: ObserveConsolidation
   /** The agent switch controls learned documents; ordinary facts and run episodes retain their existing policy. */
   learnedDocumentsEnabled?: boolean
@@ -324,22 +325,20 @@ export const consolidateRunMemories = async (
   // private agent's memories all stay with its owner, so nothing is asked.
   const shared = isSharedAgent(run)
   const teamId = run.owning_team_id ?? run.team_id
-  if (config.claimRun && !await config.claimRun()) return {
-    candidateCount: 0, captured: [], duplicateCount: 0, skippedReason: 'already_consolidated',
-  }
   const nominate = shared && !unsuccessful && config.learnedDocumentsEnabled === true && teamId === source.teamId
   const proposals: { candidate: ConsolidationMemoryCandidate; text: string }[] = []
-  // A failed or cancelled run files only its deterministic episode: no
-  // extraction call learns from it in this wave.
-  const selected = unsuccessful
-    ? [buildUnsuccessfulRunEpisode(run, messages, await loadUnsuccessfulRunFacts(config.pool, run))]
-    : selectConsolidationCandidates(run, messages, await extractConsolidationCandidates({
-      classify: shared,
-      extract: config.extractCandidates,
-      evidence: await loadLearningCaptureEvidence(config.pool, run.run_id),
-      messages,
-      observe: config.observe,
+  const build = async (db: Pick<Pool, 'query'>, extract: boolean) => unsuccessful
+    ? [buildUnsuccessfulRunEpisode(run, messages, await loadUnsuccessfulRunFacts(db, run))]
+    : selectConsolidationCandidates(run, messages, !extract ? [] : await extractConsolidationCandidates({
+      classify: shared, extract: config.extractCandidates,
+      evidence: await loadLearningCaptureEvidence(db, run.run_id), messages, observe: config.observe,
     }))
+  const { stage, candidates: selected } = config.checkpoint
+    ? await config.checkpoint.select(messages, build) : { stage: 'reserved', candidates: await build(config.pool, true) }
+  const empty = { candidateCount: 0, captured: [], duplicateCount: 0 }
+  if (stage === 'complete') return { ...empty, skippedReason: 'already_consolidated' }
+  if (stage === 'sealed') return empty
+  if (stage === 'changed') return { ...empty, skippedReason: 'source_changed' }
   const candidates = config.learnedDocumentsEnabled === false
     ? selected.filter(candidate => !candidate.learning) : selected
   if (config.observe) {
@@ -364,107 +363,12 @@ export const consolidateRunMemories = async (
     writes.push(...planned.writes)
   }
 
-  if (nominate) await config.savePracticeBatch?.(messages, proposals)
-  if (config.observe) config.observe({ stage: 'save', code: 'started',
-    learnedWrites: writes.filter(write => write.candidate.learning).length })
-  const embeddings = await embedWrites(config, origin, writes.map((write) => write.text))
-  const captured: ConsolidatedRunMemory[] = []
-  let duplicateCount = 0
-  let repeatsUpdated = 0
-  let supersededCount = 0
-  let learnedSaved = 0
-
-  for (const [index, write] of writes.entries()) {
-    const audience = audienceOf(write, run)
-    const embedding = embeddings[index] ?? null
-    const merge = await decideMemoryMerge(config.pool, {
-      about: write.candidate.about,
-      audienceId: audience.audienceId,
-      audienceType: audience.audienceType,
-      cardSlot: audience.cardSlot,
-      embedding,
-      embeddingModel: config.modelClient.embeddingModel,
-      kind: write.candidate.kind,
-      organizationId: run.organization_id,
-      supersedes: write.candidate.replaces ?? [],
-      teamId,
-    })
-    if (merge.action === 'update') {
-      await refreshRepeatedMemory(config.pool, {
-        importance: write.candidate.importance,
-        runId: payload.runId,
-        thoughtId: merge.thoughtId,
-      })
-      repeatsUpdated += 1
-      continue
-    }
-
-    const thought = await captureThought(
-      {
-        ...audience.capture,
-        channelId: run.channel_id,
-        content: write.text,
-        embedding,
-        importance: write.candidate.importance,
-        memoryCategory: write.candidate.memoryCategory,
-        memoryType: write.candidate.memoryType,
-        metadata: memoryMetadata(write, audience, {
-          admitAs: config.admitAs ?? null,
-          run,
-          runId: payload.runId,
-          supersedes: merge.action === 'supersede' ? merge.thoughtId : null,
-          taskId: payload.taskId,
-        }),
-        inferenceAttribution: origin,
-        organizationId: run.organization_id,
-        projectId: run.project_id ?? undefined,
-        // The one answer already says what the memory is: no extraction call
-        // per candidate (docs/plans/2026-10-02-memory-gating-and-learning.md →
-        // "The budget").
-        skipExtraction: true,
-        // Stamped with the team the room is in — its project's, a home's
-        // channel root included — never a home's hidden system team: that
-        // team alone recalls it (`thoughtIdsInTeam`).
-        teamId,
-        threadId: run.thread_id,
-      },
-      config,
-    )
-
-    if (thought.isDuplicate) {
-      duplicateCount += 1
-    } else if (merge.action === 'supersede' && merge.thoughtId !== thought.id) {
-      await supersedeMemory(config.pool, { supersededBy: thought.id, thoughtId: merge.thoughtId })
-      supersededCount += 1
-    }
-    if (!thought.isDuplicate) for (const id of write.candidate.replaces ?? []) {
-      if (id === thought.id || (merge.action === 'supersede' && id === merge.thoughtId)) continue
-      const named = await decideMemoryMerge(config.pool, { about: write.candidate.about,
-        audienceId: audience.audienceId, audienceType: audience.audienceType, cardSlot: null,
-        embedding: null, embeddingModel: config.modelClient.embeddingModel, kind: write.candidate.kind,
-        organizationId: run.organization_id, teamId, supersedes: [id] })
-      if (named.action === 'supersede') {
-        await supersedeMemory(config.pool, { supersededBy: thought.id, thoughtId: named.thoughtId })
-        supersededCount += 1
-      }
-    }
-    if (write.candidate.learning && !thought.isDuplicate) learnedSaved += 1
-
-    captured.push({
-      memoryCategory: write.candidate.memoryCategory,
-      memoryType: write.candidate.memoryType,
-      thought,
-    })
+  let result: ConsolidateRunMemoriesOutput = empty
+  if (stage === 'reserved') {
+    const embeddings = await embedWrites(config, origin, writes.map(write => write.text))
+    const file = (db: Pool | PoolClient) => fileConsolidation({ config, db, embeddings, writes, payload, run, teamId })
+    result = config.checkpoint ? await config.checkpoint.file(file) : await file(config.pool)
   }
-
-  config.observe?.({ stage: 'save', code: 'complete', learnedSaved })
-  return {
-    candidateCount: candidates.length,
-    captured,
-    classified: shared,
-    documentUpdates: 0,
-    duplicateCount,
-    repeatsUpdated,
-    supersededCount,
-  }
+  if (!result.skippedReason) await config.savePracticeBatch?.(messages, proposals, nominate)
+  return { ...result, candidateCount: candidates.length, classified: shared }
 }

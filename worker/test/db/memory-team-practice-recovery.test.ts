@@ -83,7 +83,7 @@ for (const replacing of [false, true]) for (const first of ['publication', 'forg
         await conn.query('BEGIN')
         await lockPracticeMemory(conn, s.teamId)
         await conn.query('UPDATE thoughts SET deleted_at=now() WHERE id=$1', [root.id])
-        await retireMemoryDerivations(conn, root.id)
+        await retireMemoryDerivations(conn, root.id, s)
       }
       let waited = false
       let retirement: Promise<void> | undefined
@@ -138,7 +138,7 @@ runDatabaseTest('Forget follows a recalled source into a downstream practice', a
     await f.execute(['share'])
     assert.equal((await f.shared()).length, 1)
     await prisma.thought.update({ where: { id: root.id }, data: { deletedAt: new Date() } })
-    await retireMemoryDerivations(pool, root.id)
+    await retireMemoryDerivations(pool, root.id, s)
     assert.deepEqual(await f.shared(), [])
   })
 })

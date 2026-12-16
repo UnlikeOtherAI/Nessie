@@ -215,7 +215,7 @@ runDatabaseTest('concurrent deliveries claim one review, admission uses its rece
       audienceType: 'channel', audienceId: s.financeRoomId, teamId: s.teamId, visibility: 'channel',
       metadata: { source_message_id: f.message.id }, deletedAt: new Date(),
     } })
-    await retireMemoryDerivations(pool, root.id)
+    await retireMemoryDerivations(pool, root.id, s)
     await f.execute(['share'])
     assert.deepEqual(await f.shared(), [])
   })

@@ -87,7 +87,7 @@ export const changeLocalMemory = async (deps: AgentMemoriesDeps, actor: Authoriz
       appliedCount: 0, passedCount: 0, failedCount: 0,
       metadata: { ...metadata, local_retirement: input ? 'corrected' : 'forgotten', remember_admission: 'forgotten' } } })
     if (retired.count !== 1) throw notFound()
-    await retireMemoryDerivations(recallLedgerDbOf(tx), thought.id)
+    await retireMemoryDerivations(recallLedgerDbOf(tx), thought.id, scope)
     let nextId: string | null = null
     if (input) {
       const next = await tx.thought.create({ data: {

@@ -116,7 +116,7 @@ dbTest('a fact saved in a private chat can be reviewed and corrected without ret
   }
   assert.equal((await d.prisma.thought.findUniqueOrThrow({ where: { id: sibling.id } })).deletedAt, null,
     'an independent procedure is not an automatic copy of the forgotten fact')
-  await retireMemoryDerivations(d.pool, saved.id)
+  await retireMemoryDerivations(d.pool, saved.id, { organizationId: f.org.id, teamId: f.a.id })
   const retired = await d.prisma.thought.findUniqueOrThrow({ where: { id: saved.id } })
   assert.ok((retired.metadata as { memory_forgotten_run_ids: string[] }).memory_forgotten_run_ids.includes(reader.id),
     'a retry preserves the delayed reader tombstone after its recall ledger is cleared')

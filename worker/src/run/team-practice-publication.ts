@@ -1,3 +1,4 @@
+import { requirePracticeClaim } from './team-practice-lease.js'
 import { computeFingerprint, getEmbedding, rememberRequestHash, type CaptureConfig,
   type ConsolidationThreadMessage } from '@nessie/memory'
 import type { RunMemoryConsolidateJobPayload } from '@nessie/schemas'
@@ -20,7 +21,7 @@ export const publishPractice = async (deps: WorkerHumanAuthorityDeps, payload: R
   const { source: s } = payload
   const thought = await withPracticeSource(deps, payload, messages, async tx => {
     const row = await tx.teamPracticeReview.findFirstOrThrow({ where: {
-      id: reviewed.id, claimOwner: reviewed.claimOwner, expiresAt: { gt: new Date() },
+      id: reviewed.id, claimOwner: reviewed.claimOwner,
       runId: payload.runId, agentId: s.agentId, requesterId: s.userId, teamId: s.teamId,
       slot: reviewed.slot, attempt: reviewed.attempt, kind: reviewed.kind, version: reviewed.version, decision: 'approved',
     } })
@@ -61,8 +62,9 @@ export const publishPractice = async (deps: WorkerHumanAuthorityDeps, payload: R
         WHERE id = ${old.id}::uuid AND deleted_at IS NULL`
       if (changed !== 1) throw new Error('Stale practice revision.')
     }
-    await tx.teamPracticeReview.update({ where: { id: row.id, decision: 'approved', claimOwner: reviewed.claimOwner,
-      expiresAt: { gt: new Date() } }, data: { decision: 'share', thoughtId: next.id, claimOwner: null, claimedAt: null } })
+    await requirePracticeClaim(tx, reviewed)
+    await tx.teamPracticeReview.update({ where: { id: row.id, decision: 'approved', claimOwner: reviewed.claimOwner },
+      data: { decision: 'share', thoughtId: next.id, claimOwner: null, claimedAt: null } })
     return next
   }, true)
   // No vector request, even for similarity matching, before commit.

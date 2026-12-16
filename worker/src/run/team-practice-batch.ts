@@ -1,6 +1,6 @@
 import type { ConsolidationConfig } from '@nessie/memory'
 import type { RunMemoryConsolidateJobPayload } from '@nessie/schemas'
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { enqueueQueueJob } from '../queue.js'
 import { canonicalEntry, practiceDetails, practiceEvidence, practiceFingerprint, practiceKind, practiceVersion,
@@ -9,7 +9,6 @@ import { practiceSourceDigest } from './team-practice-source.js'
 
 export const PRACTICE_REVIEW_TOPIC = 'memory.practice.review'
 const nominationCap = 4
-const reviewWindow = 15 * 60_000
 type Binding = { runId: string; agentId: string; teamId: string; requesterId: string }
 type Proposal = Binding & { slot: string; kind: PracticeKind; draft: PracticeEntry; evidence: PracticeEvidence }
 
@@ -28,6 +27,16 @@ export const retryPracticeTransaction = async <T>(run: () => Promise<T>): Promis
 
 export const practiceBinding = ({ runId, source }: RunMemoryConsolidateJobPayload): Binding =>
   ({ runId, teamId: source.teamId, agentId: source.agentId, requesterId: source.userId })
+
+const unsealed = (payload: RunMemoryConsolidateJobPayload) =>
+  ({ ...practiceBinding(payload), decision: 'pending', sourceDigest: null, attempt: 0 })
+
+export const discardUnsealed = (prisma: PrismaClient, payload: RunMemoryConsolidateJobPayload) =>
+  prisma.$transaction(async tx => {
+    await tx.teamPracticeReview.deleteMany({ where: unsealed(payload) })
+    await tx.memoryConsolidationProgress.updateMany({ where: { runId: payload.runId, stage: { in: ['reserved', 'filed'] } },
+      data: { stage: 'complete', candidates: Prisma.DbNull } })
+  })
 
 const enqueueExplicit = (prisma: PrismaClient, proposal: Proposal) => prisma.$transaction(async tx => {
   const rows = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM runs WHERE id = ${proposal.runId}::uuid
@@ -67,7 +76,7 @@ export const nominatePractice = async (prisma: PrismaClient, input: Binding & {
 // Commit all nominations, the common source snapshot and the review job together.
 // The queue contains only the original authorised payload, never draft text.
 export const savePracticeBatch = (prisma: PrismaClient, payload: RunMemoryConsolidateJobPayload):
-NonNullable<ConsolidationConfig['savePracticeBatch']> => async (messages, candidates) => {
+NonNullable<ConsolidationConfig['savePracticeBatch']> => async (messages, candidates, eligible) => {
   const binding = practiceBinding(payload)
   const suggestions = candidates.flatMap(({ candidate, text }) => {
     if (!candidate.learning) return []
@@ -87,6 +96,14 @@ NonNullable<ConsolidationConfig['savePracticeBatch']> => async (messages, candid
   })
   const sourceDigest = practiceSourceDigest(messages)
   await retryPracticeTransaction(() => prisma.$transaction(async tx => {
+    const sealed = await tx.memoryConsolidationProgress.updateMany({ where: {
+      runId: payload.runId, stage: 'filed', sourceDigest,
+    }, data: { stage: 'sealed', candidates: Prisma.DbNull } })
+    if (!sealed.count) return
+    if (!eligible) {
+      await tx.teamPracticeReview.deleteMany({ where: unsealed(payload) })
+      return
+    }
     let count = await tx.teamPracticeReview.count({ where: { ...binding, attempt: 0 } })
     for (const proposal of suggestions) {
       if (count >= nominationCap) break
@@ -94,7 +111,10 @@ NonNullable<ConsolidationConfig['savePracticeBatch']> => async (messages, candid
     }
     if (!count) return
     await tx.teamPracticeReview.updateMany({ where: { ...binding, decision: 'pending', sourceDigest: null },
-      data: { sourceDigest, expiresAt: new Date(Date.now() + reviewWindow) } })
+      data: { sourceDigest } })
+    await tx.$executeRaw`UPDATE team_practice_reviews SET expires_at=now() + interval '15 minutes'
+      WHERE run_id=${binding.runId}::uuid AND decision='pending' AND expires_at IS NULL
+        AND source_digest=${sourceDigest}`
     await enqueueQueueJob(tx, { topic: PRACTICE_REVIEW_TOPIC, payload,
       idempotencyKey: `memory-practice-review:${payload.runId}` })
   }))

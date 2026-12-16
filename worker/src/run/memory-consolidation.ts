@@ -33,7 +33,8 @@ import {
 import { admitWaitingMemories } from './memory-admission.js'
 import type { WorkerCoreSubscriptionDeps } from '../worker-runtime-types.js'
 import type { WorkerHumanAuthorityDeps } from './human-authority.js'
-import { PRACTICE_REVIEW_TOPIC, savePracticeBatch } from './team-practice-batch.js'
+import { consolidationCheckpoint } from './memory-consolidation-progress.js'
+import { discardUnsealed, PRACTICE_REVIEW_TOPIC, savePracticeBatch } from './team-practice-batch.js'
 import { drainPracticeBatch, type PracticeInference } from './team-practice.js'
 import { createMemoryCandidateExtractor, createPracticeInference } from './memory-candidate-extraction.js'
 
@@ -195,7 +196,7 @@ export const executeRunMemoryConsolidationJob = async (deps: MemoryJobDeps, payl
     personalInferenceSnapshot: { not: Prisma.DbNull } }, select: { personalInferenceSnapshot: true } })
   if (capturedPersonalHistory) {
     deps.observe?.({ stage: 'source', code: 'personal_history' })
-    return
+    return discardUnsealed(deps.prisma, parsed)
   }
   // A conversation a safeguarding case withholds teaches its agents nothing
   // more: what they would learn could surface in the member's other,
@@ -204,7 +205,7 @@ export const executeRunMemoryConsolidationJob = async (deps: MemoryJobDeps, payl
     where: { threadId: parsed.source.threadId, withheld: true } })
   if (withheld > 0) {
     deps.observe?.({ stage: 'source', code: 'withheld_conversation' })
-    return
+    return discardUnsealed(deps.prisma, parsed)
   }
   const sourceRun = await deps.prisma.run.findFirst({ where: { id: parsed.runId,
     thread: { channel: { organizationId: parsed.source.organizationId } } },
@@ -212,7 +213,7 @@ export const executeRunMemoryConsolidationJob = async (deps: MemoryJobDeps, payl
   // Optional extraction must not read/send personal inputs through deployment decision or utility clients.
   if (!sourceRun || sourceRun.personalInferenceSnapshot != null) {
     deps.observe?.({ stage: 'source', code: sourceRun ? 'personal_history' : 'missing_run' })
-    return
+    return discardUnsealed(deps.prisma, parsed)
   }
   const learnedDocumentsEnabled = await agentMemoryEnabled(deps.prisma, parsed.source.agentId)
   // Jev first: a run whose conversation holds nothing durable skips the call.
@@ -229,10 +230,7 @@ export const executeRunMemoryConsolidationJob = async (deps: MemoryJobDeps, payl
     ...captureConfig(deps, parsed),
     observe: deps.observe,
     learnedDocumentsEnabled,
-    claimRun: async () => (await deps.prisma.run.updateMany({ where: {
-      id: parsed.runId, agentId: parsed.source.agentId, threadId: parsed.source.threadId,
-      memoryConsolidationStartedAt: null,
-    }, data: { memoryConsolidationStartedAt: new Date() } })).count === 1,
+    checkpoint: consolidationCheckpoint(deps.captureConfig.pool, parsed),
     savePracticeBatch: savePracticeBatch(deps.prisma, parsed),
     // Optional extraction gets one attempt. Its failure must not suppress the
     // deterministic episode or an explicit nomination already held by this run.
@@ -245,10 +243,15 @@ export const executeRunMemoryConsolidationJob = async (deps: MemoryJobDeps, payl
     admitAs: person ? parsed.source.userId : null,
   })
   if (result.skippedReason === 'already_consolidated') return
-  await admit(deps, parsed, person, false)
   if (result.skippedReason) {
+    if (result.skippedReason !== 'run_not_completed') await discardUnsealed(deps.prisma, parsed)
     console.warn(
       `[worker.memory] skipped run memory consolidation for ${parsed.runId}: ${result.skippedReason}`,
     )
+    return
   }
+  const completed = await deps.prisma.memoryConsolidationProgress.updateMany({
+    where: { runId: parsed.runId, stage: 'sealed' }, data: { stage: 'complete' },
+  })
+  if (completed.count) await admit(deps, parsed, person, false)
 }

@@ -5400,6 +5400,7 @@ model AgentBinding {
 model Run {
   memoryConsolidationStartedAt DateTime? @map("memory_consolidation_started_at") @db.Timestamptz(6)
   teamPracticeReviews TeamPracticeReview[]
+  memoryProgress MemoryConsolidationProgress?
   independentAdmissionReceipt IndependentRunAdmissionReceipt?
   /// Immutable stable original authority, captured once on first enqueue of a new run.
   authorizationOrigin Json? @map("authorization_origin")
@@ -21047,6 +21048,17 @@ model DevBuildSample {
   @@id([stream, bucket])
   @@index([at])
   @@map("dev_build_samples")
+}
+
+model MemoryConsolidationProgress {
+  runId String @id @map("run_id") @db.Uuid
+  run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
+  stage String
+  candidates Json?
+  sourceDigest String @map("source_digest")
+  startedAt DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+
+  @@map("memory_consolidation_progress")
 }
 
 /// Private, run-bound review receipts. Only the approved projection becomes a Thought.

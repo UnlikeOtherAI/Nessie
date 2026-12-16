@@ -36,7 +36,13 @@
     `teamPractice` submits a private draft independently of extraction.
     Consolidation persists automatic suggestions after generalisation and
     queues one `memory.practice.review` job for both sources. Only that job
-    drains the sealed batch. Redelivery never runs extraction or room filing.
+    drains the sealed batch. Reservation sets a deadline for explicit drafts.
+    A private run checkpoint retains the selected candidates until filing and
+    batch sealing succeed. A crash before selection is saved can lose optional
+    extraction. The deterministic episode is reconstructed on retry. The
+    complete room write set and filed marker commit together. Sealing clears
+    the plan. Skipped nominations release their unassessed keys, including
+    failed, cancelled, withheld and memory-disabled runs.
     Personal preferences, facts about customers, project decisions, raw incidents
     and person-specific memories remain with their original audience.
   - **Source and review.** The private source agent checks the lesson's kind
@@ -60,7 +66,9 @@
     A separate hash binds the exact visible version. Each run and nomination
     has at most one row per attempt (zero or one), claimed before inference.
     Interrupted claims cannot authorise a write or spend a second rewrite.
-    Each delivery owns a five-minute lease renewed every minute. Losing an
+    Each delivery owns a five-minute lease renewed every minute. Database
+    time fences renewals, verdicts, rewrites and publication. The dead-job
+    sweep closes expired open reviews even after queue exhaustion. Losing an
     unfinished rewrite closes it privately. A stored revision resumes on its
     own. Three local conflict attempts reuse the same answer. The third
     transient deferral or a fifteen-minute deadline ends review privately
@@ -69,6 +77,9 @@
     and the exact entry after taking the same team advisory lock that Forget
     and edits take before touching thoughts. Forget follows retired receipts,
     replacements and recalls into downstream practices and clears their vectors.
+    An authorized Forget still follows the replaced practice if publication
+    won the lock. The same selected team and organisation bound each hop,
+    resolving an unstamped thought through its project or team anchor.
     Approved publication inserts a team Thought. It may retire
     only named, live, same-team practices recalled by the run. Similarity
     cannot update or replace a practice. The approved body alone is embedded

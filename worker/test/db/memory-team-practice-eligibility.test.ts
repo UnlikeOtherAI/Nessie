@@ -53,7 +53,7 @@ runDatabaseTest('resubmission folds whitespace and Unicode across every field wi
     const f = await scenario(prisma, pool, s)
     await f.nominate(revised)
     await f.execute(['private'])
-    const entry = { title: ' Ｔe\u200Dst   RETRÍES ', applicability: ' When\ta form submits a transaction. ',
+    const entry = { title: ' Ｔe\u200Dst\u1680RETRÍES ', applicability: ' When\ta form submits a transaction. ',
       body: revised.body.replace('first response', 'first   response'), examples: [' Re\u00ADtry\u00a0while WAITING.  '] }
     for (const value of [entry, revised, { ...entry, examples: ['ΩΣ', 'A "quote"', 'Řešení', '試験'] }]) {
       const sql = await pool.query("SELECT encode(practice_resubmission_key($1::jsonb), 'hex') AS key", [value])

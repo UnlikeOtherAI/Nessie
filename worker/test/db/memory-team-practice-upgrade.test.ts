@@ -53,6 +53,7 @@ runDatabaseTest('the ownership migration preserves colliding receipts and closes
     assert.equal(original.length, 6)
     await db.query(await migration('20261216030000_team_practice_review_ownership'))
     assert.deepEqual((await receipts()).rows, original)
+    assert.equal((await db.query('SELECT practice_normal($1) AS folded', ['A\u1680B'])).rows[0].folded, 'a b')
     const groups = await db.query(`SELECT count(*)::int AS total,
       count(*) FILTER (WHERE legacy_duplicate_of IS NULL)::int AS holders,
       count(thought_id) FILTER (WHERE legacy_duplicate_of IS NULL)::int AS published

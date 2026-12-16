@@ -2,6 +2,15 @@ BEGIN;
 
 -- The run reservation, not a review retry, owns extraction and room filing.
 ALTER TABLE runs ADD COLUMN memory_consolidation_started_at TIMESTAMPTZ(6);
+-- A transient private plan is removed on sealing. The run retains its
+-- reservation so that an old delivery cannot start inference again.
+CREATE TABLE memory_consolidation_progress (
+  run_id UUID PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  stage TEXT NOT NULL CHECK (stage IN ('reserved','filed','sealed','complete')),
+  candidates JSONB,
+  source_digest TEXT NOT NULL,
+  started_at TIMESTAMPTZ(6) NOT NULL DEFAULT now()
+);
 ALTER TABLE team_practice_reviews
   ADD COLUMN claim_owner UUID,
   ADD COLUMN source_digest TEXT,
@@ -40,6 +49,8 @@ UPDATE team_practice_reviews SET claimed_at = NULL WHERE claimed_at IS NOT NULL;
 -- Hold the table lock until the new uniqueness rule is in place. Never
 -- evaluate the new function against index entries built by its old definition.
 DROP INDEX team_practice_resubmission;
+CREATE INDEX team_practice_expiry ON team_practice_reviews(expires_at)
+  WHERE decision IN ('pending','checking','requested','rewriting','approved');
 -- Unicode mark and format ranges generated from Node's Unicode properties M and Cf.
 -- Keep this normalization in sync with practiceFingerprint. C orders ranges by code point.
 CREATE FUNCTION practice_normal(field TEXT) RETURNS TEXT LANGUAGE SQL IMMUTABLE STRICT PARALLEL SAFE AS $$
@@ -88,7 +99,7 @@ CREATE FUNCTION practice_normal(field TEXT) RETURNS TEXT LANGUAGE SQL IMMUTABLE 
       '\+01e008-\+01e018\+01e01b-\+01e021\+01e023-\+01e024\+01e026-\+01e02a\+01e08f\+01e130-\+01e136'
       '\+01e2ae\+01e2ec-\+01e2ef\+01e4ec-\+01e4ef\+01e5ee-\+01e5ef\+01e6e3\+01e6e6\+01e6ee-\+01e6ef'
       '\+01e6f5\+01e8d0-\+01e8d6\+01e944-\+01e94a\+0e0001\+0e0020-\+0e007f\+0e0100-\+0e01ef'
-      ']', '', 'g'), NFKC) COLLATE "und-x-icu") COLLATE "C", U&'[\0009-\000D \2028\2029]+', ' ', 'g'))
+      ']', '', 'g'), NFKC) COLLATE "und-x-icu") COLLATE "C", U&'[\0009-\000D \1680\2028\2029]+', ' ', 'g'))
 $$;
 
 -- This key is for resubmission only. The publication hash still covers the exact entry.

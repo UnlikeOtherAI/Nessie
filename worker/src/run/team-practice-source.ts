@@ -11,7 +11,7 @@ const denied = () => new Error('Practice source unavailable.')
 type SnapshotMessage = Pick<ConsolidationThreadMessage, 'id' | 'content' | 'edited_at'>
 export const practiceSourceDigest = (messages: SnapshotMessage[]) => rememberRequestHash(
   messages.map(m => [m.id, m.content, m.edited_at ? new Date(m.edited_at).toISOString() : null])
-    .sort(([a], [b]) => String(a).localeCompare(String(b))),
+    .sort(([a], [b]) => String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0),
 )
 
 /** Prepare the original principal outside the transaction. Never substitute a later login. */

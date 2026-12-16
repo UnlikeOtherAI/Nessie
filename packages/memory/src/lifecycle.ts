@@ -233,7 +233,8 @@ export const forgetMessageThoughts = async (
  * handed to the memory service by this agent (shared) or learned for this
  * person (personal) is retired; whether they may forget the memory
  * at all is decided before this is called. A record that names no thought, or
- * whose thought is already gone, retires nothing. Returns how many were.
+ * whose thought is already forgotten, retires nothing. A superseded practice
+ * is still an authorized lineage root after its publisher wins the lock.
  */
 export const forgetThoughtOfRecord = async (
   input: {
@@ -247,13 +248,15 @@ export const forgetThoughtOfRecord = async (
     await lockPracticeMemory(connection, input.teamId)
     const result = await connection.query(
       `UPDATE thoughts
-       SET deleted_at = now(),
+       SET deleted_at = COALESCE(deleted_at, now()),
            metadata = COALESCE(metadata, '{}'::jsonb) || '{"remember_admission":"forgotten"}'::jsonb,
            updated_at = now()
        WHERE id IN (
          SELECT th.id FROM thoughts th
          ${THOUGHT_TEAM_JOINS_SQL}
-         WHERE th.id = $1::uuid AND th.organization_id = $2::uuid AND th.deleted_at IS NULL
+         WHERE th.id = $1::uuid AND th.organization_id = $2::uuid
+           AND (th.deleted_at IS NULL OR (th.metadata->>'memory_origin' = 'team_practice'
+             AND th.metadata ? 'superseded_by' AND th.metadata->>'remember_admission' <> 'forgotten'))
            AND th.metadata->>'remember_admission' IS NOT NULL
            AND (($5::text IS NULL AND th.audience_type <> 'user' AND th.metadata->>'remember_agent_id' = $4)
              OR (th.audience_type = 'user' AND th.audience_id::text = $5
@@ -265,7 +268,7 @@ export const forgetThoughtOfRecord = async (
        )`,
       [thoughtId, input.organizationId, input.teamId, input.cohortAgentId, input.userId],
     )
-    if (result.rowCount) await retireMemoryDerivations(connection, thoughtId)
+    if (result.rowCount) await retireMemoryDerivations(connection, thoughtId, input)
     return result.rowCount ?? 0
   }
   return 'totalCount' in db ? withTransaction(db as Pool, retire) : retire(db)

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import type { LedgerAttribution } from '@nessie/runtime'
+import { ModelUsageTracker, type LedgerAttribution, type ModelClient } from '@nessie/runtime'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import type { Pool } from 'pg'
 
@@ -62,13 +62,32 @@ const sourcePayload = RunExecuteJobPayloadSchema.parse({
   threadId: THREAD_ID,
 })
 
+const unexpected = (): never => { throw new Error('Unexpected generation during filing') }
+const embeddingStub = (embed: ModelClient['embed']): ModelClient => ({
+  embed, embedMany: (texts, options) => Promise.all(texts.map(text => embed(text, options))),
+  chat: unexpected, chatJson: unexpected, chatResult: unexpected, getCapabilities: unexpected,
+  stream: unexpected, fetchCompletion: unexpected, close: () => undefined, usage: new ModelUsageTracker(),
+  embeddingModel: 'test', chatModel: 'test',
+})
+
+const checkpoint = {
+  memoryConsolidationProgress: { updateMany: async () => ({ count: 1 }) },
+  teamPracticeReview: { deleteMany: async () => ({ count: 0 }) },
+  $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(checkpoint),
+}
+
 const createPoolStub = (
   handler: (
     sql: string,
     params: unknown[] | undefined,
   ) => QueryResult | Promise<QueryResult>,
 ): Pool => {
+  let digest: unknown
   const query = async (sql: string, params?: unknown[]) => {
+    if (sql.includes('pg_advisory')) return { rows: [] }
+    if (sql.includes('INSERT INTO memory_consolidation_progress')) digest = params?.[3]
+    if (sql.includes('memory_consolidation_progress')) return { rowCount: 1,
+      rows: [{ stage: 'reserved', candidates: null, source_digest: digest }] }
     if (sql.includes('memory_source_forgotten') || sql.includes('FROM tool_calls')
       || sql.includes('FROM thought_recalls r JOIN thoughts t')) return { rows: [] }
     if (sql === 'BEGIN' || sql === 'COMMIT' || sql === 'ROLLBACK') {
@@ -226,16 +245,7 @@ test('consumer rejects a legacy payload before database or model access', async 
     executeRunMemoryConsolidationJob(
       {
         captureConfig: {
-          modelClient: {
-            chatJson: async () => {
-              modelCalls += 1
-              return {}
-            },
-            embed: async () => {
-              modelCalls += 1
-              return []
-            },
-          },
+          modelClient: embeddingStub(async () => { modelCalls++; return [] }),
           pool,
         },
         prisma: { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
@@ -280,16 +290,7 @@ test('consumer rejects forged system UUIDs before database or model access', asy
       executeRunMemoryConsolidationJob(
         {
           captureConfig: {
-            modelClient: {
-              chatJson: async () => {
-                modelCalls += 1
-                return {}
-              },
-              embed: async () => {
-                modelCalls += 1
-                return []
-              },
-            },
+            modelClient: embeddingStub(async () => { modelCalls++; return [] }),
             pool,
           },
           prisma: { run: { findFirst: async ({ where }: { where: { id?: string } }) =>
@@ -407,22 +408,15 @@ test('consumer bills the launch team under the named system identities', async (
         }],
       }),
       captureConfig: {
-        modelClient: {
-          chatJson: async (_messages, options) => {
-            assert.ok(options?.usage)
-            modelUsage.push(options.usage)
-            return { hasReasoning: false, type: 'constraint' }
-          },
-          embed: async (_text, options) => {
-            assert.ok(options?.usage)
-            modelUsage.push(options.usage)
-            return [0.1, 0.2, 0.3]
-          },
-        },
+        modelClient: embeddingStub(async (_text, options) => {
+          assert.ok(options?.usage)
+          modelUsage.push(options.usage)
+          return [0.1, 0.2, 0.3]
+        }),
         pool,
       },
       prisma: {
-        agent: { findUnique: async () => ({ memoryEnabled: true }) },
+        ...checkpoint, agent: { findUnique: async () => ({ memoryEnabled: true }) },
         run: { updateMany: async () => ({ count: 1 }), findFirst: async ({ where }: { where: { id?: string } }) =>
           where.id ? { personalInferenceSnapshot: null } : null },
         safeguardingCase: { count: async () => 0 },
@@ -447,7 +441,7 @@ test('consumer bills the launch team under the named system identities', async (
 
 test('personal consolidation omits deployment consumers before transcript loading', async () => {
   await executeRunMemoryConsolidationJob({
-    prisma: { run: { findFirst: async () => ({ personalInferenceSnapshot: { version: 1 } }) }
+    prisma: { ...checkpoint, run: { findFirst: async () => ({ personalInferenceSnapshot: { version: 1 } }) }
     } as unknown as PrismaClient,
     captureConfig: { pool: { query: async () => { throw new Error('Private transcript must remain unread') } },
       decisionClient: { judge: async () => { throw new Error('Deployment judge must remain unused') } },
@@ -460,7 +454,7 @@ test('personal consolidation omits deployment consumers before transcript loadin
 test('paid current run omits consolidation before reading earlier personal thread history', async () => {
   const payload = buildRunMemoryConsolidationJobPayload(sourcePayload)
   const queried: unknown[] = []
-  const prisma = { run: { findFirst: async (query: { where: { id?: string; threadId?: string } }) => {
+  const prisma = { ...checkpoint, run: { findFirst: async (query: { where: { id?: string; threadId?: string } }) => {
     queried.push(query)
     return query.where.id ? { personalInferenceSnapshot: null } : { personalInferenceSnapshot: { version: 1 } }
   } } } as unknown as PrismaClient

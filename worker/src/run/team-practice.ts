@@ -1,3 +1,4 @@
+import { holdsPracticeClaim, renewPracticeClaim, requirePracticeClaim, transitionPractice } from './team-practice-lease.js'
 import { randomUUID } from 'node:crypto'
 import { consolidationSourceNames, loadLearningCaptureEvidence, loadPracticeContext, validateLearningCandidate,
   type CaptureConfig } from '@nessie/memory'
@@ -44,8 +45,8 @@ const persistRevision = (prisma: PrismaClient, row: TeamPracticeReview, draft: P
       runId, teamId, requesterId, agentId, slot, kind, sourceDigest, expiresAt, attempt: 1,
       evidence: practiceEvidence.parse(row.evidence), draft, version: practiceVersion(draft),
     }], skipDuplicates: true })
-    await tx.teamPracticeReview.update({ where: { id: row.id, claimOwner: row.claimOwner, decision: 'rewriting',
-      expiresAt: { gt: new Date() } }, data: inserted.count ? { ...release, decision: 'revise' }
+    await requirePracticeClaim(tx, row)
+    await tx.teamPracticeReview.update({ where: { id: row.id, claimOwner: row.claimOwner, decision: 'rewriting' }, data: inserted.count ? { ...release, decision: 'revise' }
       : privateDecision('duplicate_revision') })
     return inserted.count
   }))
@@ -56,11 +57,13 @@ export const drainPracticeBatch = async (deps: WorkerHumanAuthorityDeps, config:
   const binding = practiceBinding(payload)
   const owner = randomUUID()
   const reviews = prisma.teamPracticeReview
-  const open = { ...binding, decision: { in: active }, expiresAt: { not: null } }
-  const now = new Date()
-  await reviews.updateMany({ where: { ...open, expiresAt: { lte: now } }, data: privateDecision('deadline_elapsed') })
-  await reviews.updateMany({ where: { ...open, claimedAt: { lt: new Date(now.getTime() - leaseMs) } },
-    data: privateDecision('lease_expired') })
+  const open = { ...binding, decision: { in: active }, sourceDigest: { not: null }, expiresAt: { not: null } }
+  await prisma.$executeRaw`UPDATE team_practice_reviews SET decision='private',
+    reason=CASE WHEN expires_at <= now() THEN 'deadline_elapsed' ELSE 'lease_expired' END,
+    claimed_at=NULL, claim_owner=NULL WHERE run_id=${binding.runId}::uuid AND team_id=${binding.teamId}::uuid
+    AND agent_id=${binding.agentId}::uuid AND requester_id=${binding.requesterId}::uuid
+    AND decision IN ('pending','checking','requested','rewriting','approved')
+    AND (expires_at <= now() OR claimed_at <= now() - interval '5 minutes')`
   const hasOpen = async () => Boolean(await reviews.findFirst({ where: open, select: { id: true } }))
   if (!await hasOpen()) return { published: 0, deferred: false }
   const loaded = await loadPracticeContext(payload, config)
@@ -76,13 +79,14 @@ export const drainPracticeBatch = async (deps: WorkerHumanAuthorityDeps, config:
 
   const process = async (pending: TeamPracticeReview): Promise<void> => {
     const { id, version, slot } = pending
-    const claim = await reviews.updateMany({ where: { ...binding, id, version, decision: pending.decision,
-      claimOwner: null, expiresAt: { gt: new Date() } }, data: { claimOwner: owner, claimedAt: new Date() } })
-    if (!claim.count) return
+    const claim = await prisma.$executeRaw`UPDATE team_practice_reviews SET claim_owner=${owner}::uuid,
+      claimed_at=clock_timestamp() WHERE id=${id}::uuid AND version=${version} AND claim_owner IS NULL
+      AND run_id=${binding.runId}::uuid AND team_id=${binding.teamId}::uuid AND agent_id=${binding.agentId}::uuid
+      AND requester_id=${binding.requesterId}::uuid AND decision=${pending.decision} AND expires_at>clock_timestamp()`
+    if (!claim) return
     const owned = { ...binding, id, version, claimOwner: owner }
-    const lease = () => ({ ...owned, expiresAt: { gt: new Date() } })
     const heartbeat = setInterval(() => {
-      void reviews.updateMany({ where: lease(), data: { claimedAt: new Date() } }).catch(() => undefined)
+      void renewPracticeClaim(prisma, owned).catch(() => undefined)
     }, leaseMs / 5)
     heartbeat.unref()
     let row = { ...pending, claimOwner: owner } as TeamPracticeReview
@@ -96,7 +100,7 @@ export const drainPracticeBatch = async (deps: WorkerHumanAuthorityDeps, config:
       }
       const source = { context, original: evidence.original, about: evidence.about, kind, draft }
       if (row.decision === 'pending') {
-        await reviews.update({ where: { ...lease(), decision: 'pending' }, data: { decision: 'checking' } })
+        row = await transitionPractice(prisma, row, { decision: 'checking' })
         await check()
         if (!config.decisionClient) throw new Error('No reviewer.')
         const observed = await loadLearningCaptureEvidence(config.pool, runId)
@@ -110,15 +114,14 @@ export const drainPracticeBatch = async (deps: WorkerHumanAuthorityDeps, config:
           throw new Error('Identifying entry.')
         }
         const verdict = await judgePractice(config.decisionClient, payload.origin, draft, row.attempt === 1)
-        row = await reviews.update({ where: { ...lease(), decision: 'checking' },
-          data: verdict.decision === 'share'
+        row = await transitionPractice(prisma, row, verdict.decision === 'share'
             ? { decision: 'approved', reviewedTools: tools, approvedBinding: approvalBinding(row, tools) }
             : verdict.decision === 'revise' ? { decision: 'requested', reason: verdict.reason }
-              : privateDecision('not_approved') })
+              : privateDecision('not_approved'))
       }
       if (row.decision === 'requested' && row.attempt === 0 && row.reason) {
         await check()
-        row = await reviews.update({ where: { ...lease(), decision: 'requested' }, data: { decision: 'rewriting' } })
+        row = await transitionPractice(prisma, row, { decision: 'rewriting' })
         const next = canonicalEntry(kind, await infer(rewrite, { ...source, reason: row.reason }))
         if (await persistRevision(prisma, row, next)) {
           const revision = await reviews.findFirst({ where: { ...binding, slot, attempt: 1, decision: 'pending' } })
@@ -135,7 +138,15 @@ export const drainPracticeBatch = async (deps: WorkerHumanAuthorityDeps, config:
         : !retry ? privateDecision('review_failed')
           : exhausted ? privateDecision('retry_limit')
             : { ...release, retries: { increment: 1 }, decision: row.decision === 'checking' ? 'pending' : row.decision }
-      await reviews.updateMany({ where: owned, data })
+      if (data.decision === 'private') await reviews.updateMany({ where: owned, data })
+      else {
+        // Never release a stale claim back to pending on a transient error.
+        // If ownership changed, the compare-and-set leaves its successor alone.
+        await prisma.$transaction(async tx => {
+          const valid = await holdsPracticeClaim(tx, owned)
+          await tx.teamPracticeReview.updateMany({ where: owned, data: valid ? data : privateDecision('lease_expired') })
+        })
+      }
     } finally { clearInterval(heartbeat) }
   }
 
