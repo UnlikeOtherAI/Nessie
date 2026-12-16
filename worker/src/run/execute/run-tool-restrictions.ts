@@ -1,5 +1,6 @@
 import {
-  HISTORY_LOOKUP_TOOL_ID, MESSAGE_HISTORY_TOOL_ID, MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID,
+  BUILTIN_TOOL_DEFINITIONS, HISTORY_LOOKUP_TOOL_ID, MESSAGE_HISTORY_TOOL_ID,
+  MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID,
 } from '@nessie/runtime'
 
 /**
@@ -25,3 +26,10 @@ export const TICKET_WORK_STANDING_WITHHELD_TOOL_IDS: ReadonlySet<string> = new S
   'delegate', 'capability_use', 'spawn_subtask', 'agent_peer_delegate', 'history_lookup',
   'agent_conversation_start', 'agent_conversation_send',
 ])
+
+// A call can supply context for a shared agent, never a project write,
+// delegation, approval or connector capability. Deny unknown tool ids too.
+export const VOICE_READ_TOOLS: ReadonlySet<string> = new Set(
+  BUILTIN_TOOL_DEFINITIONS.filter(tool => tool.safe).map(tool => tool.id),
+)
+export const VOICE_READ_ONLY = 'Discuss the proposal here. Ask the person to request changes in writing in this conversation.'

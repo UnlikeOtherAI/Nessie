@@ -1,3 +1,4 @@
+import { recoverConversationReturn } from '../delegation/conversation-return.js'
 import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
 import { readAgentMessageNotice } from '@nessie/schemas'
 import { subscriptionReplacementCard, postSubscriptionReplacementCard } from './subscription-replacement-card.js'
@@ -172,6 +173,12 @@ export const handleRunExecutionFailure = async (
   const deepWaterTold = announceFailure && await tellDeepWaterRequester(deps, payload, context, failureReason)
 
   try {
+    if (context.conversationReturn) {
+      await recoverConversationReturn(deps.prisma, context.conversationReturn, {
+        humanAuthority: deps.humanAuthorityAdmission,
+      })
+      throw new SkipTerminalMessage('conversation return handled separately')
+    }
     if (!announceFailure) throw new SkipTerminalMessage('nobody was waiting')
     if (deepWaterTold) throw new SkipTerminalMessage('DeepWater told its requester instead')
     const lane = modelRefused ? await resolveRunSubscriptionBinding(deps, context) : null
@@ -229,7 +236,7 @@ export const handleRunExecutionFailure = async (
     }
   }
 
-  if (input.streamStarted) {
+  if (input.streamStarted && !context.conversationReturn) {
     try {
       await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
         agentId: parseAgentId(context.agent.id),

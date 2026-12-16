@@ -98,6 +98,8 @@ export const delegationActor = (
   },
 })
 
+export class DelegationReadDenied extends Error {}
+
 /** Checking the original requester's live reach precedes opening any returned text. */
 export const assertDelegationLineageReadable = async (
   prisma: PrismaClient,
@@ -113,16 +115,16 @@ export const assertDelegationLineageReadable = async (
     if (current.status === 'unavailable') throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
     if (current.status === 'allowed') liveEntitlements = current.entitlements
     else if (current.status !== 'expired' || deps.sourceActor.actionContext.uoaIdentity) {
-      throw new Error('SPECIALIST_SOURCE_REVOKED')
+      throw new DelegationReadDenied('SPECIALIST_SOURCE_REVOKED')
     }
   } else if (record.requestingUserId && deps.humanAuthority) {
     if (!('$transaction' in prisma)) throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
     const prepared = await prepareActorHumanAuthority(deps.humanAuthority, delegationViewerActor(actor))
     if (prepared.decision.status === 'unavailable') throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
-    if (prepared.decision.status !== 'allowed' || !prepared.actorContext) throw new Error('SPECIALIST_SOURCE_REVOKED')
+    if (prepared.decision.status !== 'allowed' || !prepared.actorContext) throw new DelegationReadDenied('SPECIALIST_SOURCE_REVOKED')
     const current = await consumeActorHumanAuthority(prisma, prepared.actorContext)
     if (current.status === 'unavailable' || current.status === 'expired') throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
-    if (current.status !== 'allowed') throw new Error('SPECIALIST_SOURCE_REVOKED')
+    if (current.status !== 'allowed') throw new DelegationReadDenied('SPECIALIST_SOURCE_REVOKED')
     liveEntitlements = current.entitlements
   } else if (actor.actionContext.uoaIdentity) throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
   // Judged in the team of the room the result returns to.
@@ -142,8 +144,10 @@ export const assertDelegationLineageReadable = async (
     requiredScopes: lineage.basis.some(scope => scope.scopeType === DEV_SECTION_SCOPE) ? lineage.basis : undefined,
     uoaIdentity: actor.actionContext.uoaIdentity, liveEntitlements,
   })
-  if (!viewerSatisfiesBasis(lineage.basis, viewer)) {
-    throw new Error('The requesting person can no longer read the sources for this assignment.')
+  if (!viewerSatisfiesBasis(lineage.basis, viewer)
+    || !viewerSatisfiesBasis(lineage.privateSources.map(({ sourceChannelId }) =>
+      ({ scopeType: 'channel', scopeId: sourceChannelId })), viewer)) {
+    throw new DelegationReadDenied('The requesting person can no longer read the sources for this assignment.')
   }
 }
 
@@ -157,6 +161,6 @@ export async function prepareDelegationViewer(context: { actorContext: Authorize
   }
   const prepared = await prepareActorHumanAuthority(context.humanAuthorityAdmission, actor)
   if (prepared.decision.status === 'unavailable') throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
-  if (prepared.decision.status !== 'allowed' || !prepared.actorContext) throw new Error('SPECIALIST_SOURCE_REVOKED')
+  if (prepared.decision.status !== 'allowed' || !prepared.actorContext) throw new DelegationReadDenied('SPECIALIST_SOURCE_REVOKED')
   return prepared.actorContext
 }

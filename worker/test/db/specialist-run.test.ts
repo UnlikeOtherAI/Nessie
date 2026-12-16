@@ -1,7 +1,7 @@
 import { createUoaHumanAdmission } from '@nessie/runtime'
 import assert from 'node:assert/strict'
 import type { MockScenario } from '@nessie/mock-llm'
-import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { PushDispatchJobPayloadSchema, RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
 // Import worker code only after the deterministic provider URL is installed.
@@ -19,8 +19,8 @@ runDatabaseTest('CTO → saved specialist → temporary worker → coordinator r
   const { executeRunJob } = await import('../../src/run/execute.js')
   const { sweepAgentDelegations } = await import('../../src/run/delegation/reconcile.js')
   const { ensurePrivateAgentHome } = await import('@nessie/team-admin')
-  const pipeline = await startMockPipeline({ workers: 0 })
-  const { prisma } = pipeline
+  let pipeline = await startMockPipeline({ workers: 0 })
+  let { prisma } = pipeline
   pipeline.deps.humanAuthorityAdmission = createUoaHumanAdmission(prisma)
   await assertGlobalQueuesQuiet(prisma)
   const scope = await seedScope(prisma, 'specialist-run')
@@ -84,12 +84,44 @@ runDatabaseTest('CTO → saved specialist → temporary worker → coordinator r
     await sweepAgentDelegations(prisma)
     const coordinatorReturn = await prisma.run.findFirstOrThrow({ where: { continuationOfRunId: seeded.runId } })
     const finalAnswer = 'Plan: preserve access boundaries, implement dispatch through the existing queue, then verify results.'
+    const returnJob = await prisma.queueJob.findUniqueOrThrow({
+      where: { idempotencyKey: `specialist-return:${seeded.runId}` },
+    })
+    assert.equal(RunExecuteJobPayloadSchema.parse(returnJob.payload).interactive, false)
     await execute(coordinatorReturn.id, answer(finalAnswer))
+    // A fresh executor picks up the unacknowledged queue row, then replays
+    // the independently keyed completion work after a second lost ACK.
+    await pipeline.stop()
+    pipeline = await startMockPipeline({ workers: 0 })
+    prisma = pipeline.prisma
+    pipeline.deps.humanAuthorityAdmission = createUoaHumanAdmission(prisma)
+    await execute(coordinatorReturn.id, answer('This replay must never reach chat.'))
+    const { executeRunCompletionFollowup } = await import('../../src/run/execute/completion-followup.js')
+    const followup = await prisma.queueJob.findUniqueOrThrow({
+      where: { idempotencyKey: `run-completion-followup:${coordinatorReturn.id}` },
+    })
+    for (let i = 0; i < 2; i++) {
+      await executeRunCompletionFollowup(pipeline.deps, RunCompletionFollowupJobPayloadSchema.parse(followup.payload))
+    }
     await sweepAgentDelegations(prisma)
     const replies = await prisma.message.findMany({
       where: { threadId: seeded.threadId, agentId: scope.agentId, role: 'assistant' },
     })
     assert.deepEqual(replies.map((reply) => reply.content), [finalAnswer])
+    assert.equal(replies[0]?.rootMessageId, seeded.messageId)
+    const pushes = await prisma.queueJob.findMany({ where: {
+      topic: 'push.dispatch', payload: { path: ['threadId'], equals: seeded.threadId },
+    } })
+    assert.equal(pushes.length, 1)
+    assert.equal(pushes[0]?.idempotencyKey, `push:reply:${seeded.runId}`)
+    const push = PushDispatchJobPayloadSchema.parse(pushes[0]?.payload)
+    assert.deepEqual(push.recipientUserIds, [scope.userId])
+    assert.equal(push.messageId, replies[0]?.id)
+    assert.equal(push.rootMessageId, seeded.messageId)
+    assert.equal(push.contentVisibility, 'generic')
+    assert.equal(push.contentSnippet, '')
+    assert.equal(push.genericBody, 'An agent reply is ready.')
+    assert.ok(!JSON.stringify(push).includes(finalAnswer))
     assert.equal(await prisma.message.count({ where: {
       agentId: { in: [specialist.id, temporary.targetAgentId] }, role: 'assistant',
     } }), 0)

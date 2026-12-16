@@ -1,3 +1,5 @@
+import { mayPublishReturn, postUnavailableReturn } from '../delegation/conversation-return.js'
+import { enqueueReturnPush } from './reply-push.js'
 import { hasInvestigation, investigationReceipts, revalidateInvestigation } from './investigation-receipts.js'
 import { citeInvestigatedEvidence } from './investigation-citation.js'
 import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
@@ -113,8 +115,16 @@ export const completeRunExecution = async (
           deliverMail = false
         }
       }
-      if (!deliverMail) delivery = { kind: 'silent' }
+      const returning = context.conversationReturn
+      const withheld = returning && !await mayPublishReturn(tx, returning, {
+        basis: context.consumedSources.list(), privateSources: context.consumedSources.privateConversationSources(),
+      }, { sourceActor: payload.actorContext })
+      if (!deliverMail || withheld) delivery = { kind: 'silent' }
       else if (await recordDelegationCompletion(tx, context, responseText)) {
+        delivery = { kind: 'silent' }
+      } else if (returning && (input.concludedQuietly || input.reactionWasTheAnswer
+        || input.markedDone || !responseText.trim())) {
+        await postUnavailableReturn(tx, returning.target, 'interrupted')
         delivery = { kind: 'silent' }
       } else if (input.concludedQuietly) {
         delivery = { kind: 'silent' }
@@ -198,9 +208,10 @@ export const completeRunExecution = async (
           ...(activeTodo ? { todoRef: { todoId: activeTodo.id } } : {}),
           ...(earlier?.reference === 'link' ? { messageRef: { messageId: earlier.messageId } } : {}),
         }
+        const clientMessageId = `run-reply:${returning?.target.rootRunId ?? context.run.id}`
         const assistantMessage = await createAgentMessage(tx, context, delegatedOwnerId
           ? {
-              clientMessageId: `run-reply:${context.run.id}`,
+              clientMessageId,
               content: responseText,
               metadata: {
                 ...extraMetadata,
@@ -212,7 +223,7 @@ export const completeRunExecution = async (
               userId: delegatedOwnerId,
             }
           : {
-              clientMessageId: `run-reply:${context.run.id}`,
+              clientMessageId,
               agentId: context.agent.id,
               content: responseText,
               role: 'assistant',
@@ -222,6 +233,10 @@ export const completeRunExecution = async (
                 : {}),
               ...(rootMessageId ? { rootMessageId } : {}),
             })
+        if (returning) await enqueueReturnPush(tx, returning.target, assistantMessage,
+          context.channel.visibility !== 'public' || hasInvestigation(context) || assistantMessage.basis.length > 0
+            || context.consumedSources.privateConversationSources().length > 0
+            || context.consumedSources.list().some(item => item.scopeType !== 'channel' || item.scopeId !== context.channel.id))
         // The reply is indexed as the person it answered, while this run still
         // holds their session identity; the embed job that follows has none.
         const requesterId = payload.actorContext.actionContext.effectiveUserId
@@ -275,7 +290,7 @@ export const completeRunExecution = async (
         investigationReceipts: investigationReceipts(context.investigationCitations),
         iterations: input.iterations,
         planId: planContext.planId,
-        responseText,
+        responseText: withheld ? '' : responseText,
         rootStepId: planContext.rootStepId,
         source: payload,
         toolCallsUsed: input.toolCallsUsed,

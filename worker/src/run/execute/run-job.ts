@@ -75,7 +75,11 @@ const runJobUnderFence = async (
   queueAttempt: QueueAttempt,
   options: { signal?: AbortSignal },
 ): Promise<void> => {
-  const assertHumanAuthority = createConversationRunAuthority(deps, payload.actorContext, payload.runId)
+  // A voice contribution can arrive during the turn. Once admitted, keep the
+  // restriction through every later authority refresh, including tool calls.
+  let voiceHandoff = false
+  const assertHumanAuthority = createConversationRunAuthority(deps, payload.actorContext, payload.runId,
+    () => { voiceHandoff = true })
   deps = { ...deps, assertHumanAuthority }
   const admitted = await admitRunJob(deps, payload, queueAttempt)
   if (!admitted) return
@@ -90,7 +94,12 @@ const runJobUnderFence = async (
     ...payload.actorContext.tenant,
     projectId: context.channel.projectId ? parseProjectId(context.channel.projectId) : undefined,
   }
-  context.assertHumanAuthority = assertHumanAuthority
+  context.voiceHandoff = voiceHandoff
+  context.assertHumanAuthority = async () => {
+    const authority = await assertHumanAuthority()
+    context.voiceHandoff = voiceHandoff
+    return authority
+  }
   context.uoaAssuranceResolver = deps.uoaAssuranceResolver
   context.humanAuthorityAdmission = deps.humanAuthorityAdmission
 

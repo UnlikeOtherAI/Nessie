@@ -1,3 +1,4 @@
+import { loadConversationReturn } from '../delegation/conversation-return.js'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { personalAssistantInstructionsFor, pinnedRunCloudModelFields, readTeamInterface } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
@@ -214,6 +215,7 @@ export const loadRunContext = async (
     },
     task,
   }
+  context.conversationReturn = await loadConversationReturn(prisma, run) ?? undefined
   await admitGenericWorkerContext(prisma, context)
   return context
 }

@@ -234,12 +234,15 @@ export const resolveRunJobPlacement = async (
   context.oneOnOnePlan = readOneOnOnePlan(message.channelDecision, {
     agentId: context.agent.id, principalUserId: context.run.principalUserId,
   })
-  context.replyRootMessageId = resolveReplyRootMessageId(
-    { id: payload.messageId, rootMessageId: message.rootMessageId },
-    handoffLocator,
-    context.run.replyPlacement,
-    earlierThreadRoot(context.oneOnOnePlan),
-  )
+  // A hidden fan-in prompt is never the destination of a person's reply.
+  context.replyRootMessageId = context.conversationReturn
+    ? context.conversationReturn.target.rootMessageId
+    : resolveReplyRootMessageId(
+        { id: payload.messageId, rootMessageId: message.rootMessageId },
+        handoffLocator,
+        context.run.replyPlacement,
+        earlierThreadRoot(context.oneOnOnePlan),
+      )
   await persistResolvedReplyAnchor(deps.prisma, context.run.id, context.replyRootMessageId)
   return { handoffLocator, handoffMarker }
 }

@@ -1,3 +1,4 @@
+import { assertReturnDestination, loadConversationReturn, postUnavailableReturn } from './conversation-return.js'
 import { prepareDerivedActorHumanAuthority, prepareActorHumanAuthority } from '@nessie/runtime'
 import { consumeDelegationAuthority, specialistAuthorityUnavailable, type DelegationAuthorityDeps } from './specialist-authority.js'
 import type { PrismaClient } from '@prisma/client'
@@ -9,7 +10,7 @@ import {
 import { channelRoomTeamId } from '@nessie/db'
 import { revalidateSpecialist } from './dispatch.js'
 import {
-  assertDelegationLineageReadable, delegationActor, delegationLineage,
+  assertDelegationLineageReadable, delegationActor, delegationLineage, DelegationReadDenied, prepareDelegationViewer,
   lockDelegationJob,
 } from './records.js'
 import { assertDelegationBudget } from './budget.js'
@@ -114,9 +115,25 @@ export const admitDelegationRun = async (
       const trigger = await prisma.message.findUniqueOrThrow({
         where: { id: run.triggerMessageId }, include: { basisScopes: true, disclosureSources: true },
       })
-      await assertDelegationLineageReadable(prisma, source, {
-        basis: trigger.basisScopes, privateSources: trigger.disclosureSources,
-      }, deps)
+      const returning = await loadConversationReturn(prisma, run)
+      if (returning) await assertReturnDestination(prisma, returning.source, returning.target, deps)
+      try {
+        await assertDelegationLineageReadable(prisma, source, {
+          basis: trigger.basisScopes, privateSources: trigger.disclosureSources,
+        }, deps)
+      } catch (error) {
+        if (!returning || !(error instanceof DelegationReadDenied)) throw error
+        const sourceActor = await prepareDelegationViewer({
+          actorContext: AuthorizedActionContextSchema.parse(returning.source.actorContext),
+          humanAuthorityAdmission: deps.humanAuthority,
+        })
+        await prisma.$transaction(async tx => {
+          await lockDelegationJob(tx, returning.target.rootRunId)
+          await assertReturnDestination(tx, returning.source, returning.target, { sourceActor })
+          await postUnavailableReturn(tx, returning.target)
+        })
+        throw error
+      }
     }
     if (payload && run.id !== run.delegationRootRunId) {
       const thread = await prisma.thread.findUniqueOrThrow({
