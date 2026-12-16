@@ -21,10 +21,12 @@ export const prepareExecutorMonitorHeartbeat = (
   }
   const watching = Boolean(executor.monitorRequestedUntil && executor.monitorRequestedUntil > now)
   if (input.monitor && watching && !encryption) throw new Error('Monitor encryption is not configured.')
+  const { dev, ...legacy } = input.monitor ?? {}
   return {
     data: watching && input.monitor && capturedAt && encryption
       && (!executor.monitorObservedAt || capturedAt > executor.monitorObservedAt) ? {
-        monitorCiphertext: encryptExecutorCommandJson(encryption, { ...input.monitor, ci: undefined }),
+        monitorCiphertext: encryptExecutorCommandJson(encryption, legacy),
+        devMonitorCiphertext: dev ? encryptExecutorCommandJson(encryption, dev) : null,
         monitorObservedAt: capturedAt,
       } : {},
     response: input.monitorVersion === 1 ? { devMonitorSupported: true as const, monitorRequest: watching
@@ -54,8 +56,10 @@ export const readExecutorMonitor = async (
     select: { monitorCiphertext: true, monitorObservedAt: true } })
   await requestExecutorMonitor(prisma, [executorId], now)
   const subscriptionsVisible = found.executor.pairedByViewer === true
-  const parsed = row?.monitorCiphertext
-    ? ExecutorMonitorSnapshotSchema.safeParse(decryptExecutorCommandJson(encryption, row.monitorCiphertext)) : null
+  let parsed
+  if (row?.monitorCiphertext) try {
+    parsed = ExecutorMonitorSnapshotSchema.safeParse(decryptExecutorCommandJson(encryption, row.monitorCiphertext))
+  } catch { /* An unreadable observation cannot establish current machine state. */ }
   const online = (found.executor.status === 'online' || found.executor.status === 'draining')
     && Boolean(found.executor.lastSeenAt && now.getTime() - Date.parse(found.executor.lastSeenAt) < 60_000)
   const snapshot = parsed?.success ? parsed.data : null

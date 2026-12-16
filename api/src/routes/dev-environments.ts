@@ -62,6 +62,8 @@ export function registerDevEnvironmentRoutes(app: FastifyInstance, deps: RouteDe
       if (!(error instanceof DevAccessError)) throw error
       if (error.code === 'REGISTRATION_UNAVAILABLE') return sendApiError(reply, 409, error.code,
         'Connect T3 Code for the selected team in Dev → Machines, then choose Use for Dev.')
+      if (error.code === 'HOST_NOT_VERIFIED') return sendApiError(reply, 409, error.code,
+        'Open T3 Code on this Computer, enable T3 Connect and select the connection it reports.')
       return sendApiError(reply, error.code === 'NOT_FOUND' ? 404 : 409, error.code,
         error.code === 'NOT_FOUND'
           ? 'Environment or computer not found in the selected team.'

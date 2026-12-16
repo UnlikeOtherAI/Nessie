@@ -1,11 +1,14 @@
 import type { Prisma } from '@prisma/client'
-import { keyedDigest, type EncryptionKeyRingInput } from '@nessie/runtime'
+import { memberCanUseTeamSection } from '@nessie/db'
+import { consumeActorHumanAuthority, keyedDigest, type EncryptionKeyRingInput } from '@nessie/runtime'
 import { ExecutorLocalMcpReportSchema,
   type AuthorizedActionContext, type DevAllowance, type DevPlacement } from '@nessie/schemas'
 import { executorLogicalToolId } from './executor-logical-tools.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
-import { devHostTelemetry, devMachineAdmission, devMachineLoad, devRunningCount, readDevHardware } from './dev-machine-state.js'
+import { devHostTelemetry, devMachineAdmission, devMachineLoad, devRunningCount,
+  readDevHardware, standaloneT3Admission } from './dev-machine-state.js'
 import { requestExecutorMonitor } from './executor-monitor.js'
+import { machineViewer } from './dev-machines.js'
 
 export const devAgentComputers = async (db: Prisma.TransactionClient, actor: AuthorizedActionContext,
   agentId: string, environmentMachines: string[], audience: 'agent' | 'team') => {
@@ -40,24 +43,42 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     machineId: string | null
     ownerId: string
     observe: (reading: DevAllowanceObservation) => void
-  }[]) => {
-  const machines = await devAgentComputers(db, actor, agentId, environmentMachines, 'agent')
-  // A conversation is a short demand lease. Give the Computer time for its idle
-  // heartbeat and the follow-up sample, including when the first read is cold.
-  await requestExecutorMonitor(db, machines.map(machine => machine.id), now, 75_000)
+  }[], privateConversation = false) => {
+  const teamId = actor.tenant.teamId
+  const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : null
+  const ticket = !!actor.actionContext.ticketWorkId
+  if (!teamId || actor.actionContext.teamId && actor.actionContext.teamId !== teamId) return []
+  if (!ticket && (!userId || !await memberCanUseTeamSection(db, teamId, userId, 'dev')
+    || !actor.actionContext.uoaIdentity && !await db.teamMember.count({ where: { teamId, userId } }))) return []
+  if (!ticket && actor.actionContext.uoaIdentity) {
+    const current = await consumeActorHumanAuthority(db, actor)
+    if (current.status !== 'allowed' || current.entitlements.kind !== 'uoa'
+      || !current.entitlements.teamIds.includes(teamId)) return []
+  }
+  const candidates = await devAgentComputers(db, actor, agentId, environmentMachines, 'agent')
+  const machines = []
+  for (const machine of candidates) {
+    if (ticket) {
+      if (environmentMachines.includes(machine.id)) machines.push(machine)
+    } else if (await machineViewer(db, actor, machine) && (privateConversation
+      ? machine.pairingOwnerUserId === userId || machine.scopeKind !== 'private'
+      : machine.scopeKind === 'organization' && (await db.executorTeamAccess.findUnique({
+        where: { executorId: machine.id }, select: { everyone: true },
+      }))?.everyone)) machines.push(machine)
+  }
+  if (!ticket) await requestExecutorMonitor(db, machines.map(machine => machine.id), now, 75_000)
   const rows = []
   for (const machine of machines) {
     const hardware = readDevHardware(machine, encryption)
     const load = devMachineLoad(machine, hardware, now)
     const host = devHostTelemetry(machine, hardware, now)
-    const running = await devRunningCount(db, machine.id, undefined, undefined, host.activeT3Sessions)
+    const running = await devRunningCount(db, machine.id, undefined, undefined, host)
     const allowances: DevAllowance[] = []
     // Runs on controls placement. Only registrations owned by the pairing owner may see subscriptions.
     const recipients = observations?.filter(row => environmentMachines.includes(machine.id)
       && row.machineId === machine.id && row.ownerId === machine.pairingOwnerUserId)
-    const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : null
-    const subscriptions = load && (recipients ? recipients.length > 0
-      : !!userId && machine.pairingOwnerUserId === userId) ? hardware.snapshot?.subscriptions ?? [] : []
+    const subscriptions = load && privateConversation && userId === machine.pairingOwnerUserId
+      && (!recipients || recipients.length > 0) ? hardware.snapshot?.subscriptions ?? [] : []
     for (const [index, subscription] of subscriptions.entries()) {
       if (recipients) {
         // Never correlate by name, plan or equal readings. Keep even the fingerprint local to this team.
@@ -89,7 +110,10 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     const localT3 = ownsWork && freshApps && apps.success
       ? apps.data.some(item => item.server === 't3-code' && item.available) ? 'available' as const : 'unavailable' as const
       : 'unknown' as const
-    rows.push({ ...host, localT3, id: machine.id, label: machine.label,
+    rows.push({ activeT3Sessions: host.activeT3Sessions, memoryFreeBytes: host.memoryFreeBytes,
+      toolchain: host.toolchain,
+      localT3, standaloneT3: standaloneT3Admission(machine, hardware, running, ownsWork, now),
+      id: machine.id, label: machine.label,
       kind: hardware.settings.kind, platform: hardware.platform,
       sessions: { running, limit: hardware.settings.maxSessions }, load, allowances, now: {
         sessions: devMachineAdmission(machine, hardware, 'sessions', running, ownsWork, now, placement?.platform,

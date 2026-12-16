@@ -346,7 +346,8 @@ through the ordinary OAuth customer-host flow. T3's sign-in lasts 30 days. Dev's
 **T3 Code** section on Machines (`DevEnvironmentsSection`, `/api/v1/executors/dev/environments`)
 then lists the viewer's connected but unused instances (**Use for Dev**),
 registers one for the selected team, and lets its owner say which computer it
-**Runs on**, so that machine's hours, limit and pause apply to its threads. A
+**Runs on**. Binding and subsequent admission require a fresh signed report
+for the same T3 Connect endpoint and pairing owner in the selected team. A
 registration is personal: only its owner sees its T3 projects or changes it;
 others see its connection state and the names of agents allowed to use it.
 
@@ -393,22 +394,25 @@ local apps to that conversation. The pairing owner is the only person who can dr
 the Computer's local T3 Code bridge. Ask for the live model choices and check the
 project checkout before asking the CTO to start a separate T3 thread. The direct
 route is `executor_mcp_call` on that Computer with server `t3-code` and tool
-`t3_thread_start`. Pass a base ref and a new branch for an isolated worktree.
-A linked T3 delegate is a different operation.
+`t3_thread_start`. Use an approved Nessie project and a checkout returned by
+`t3_project_checkout`. A verified repository setup supplies the approved base.
+The Computer generates an isolated branch from the launch key. Retry with
+that key on the selected Computer if the receipt is lost.
 
 A cold capacity check requests a fresh signed sample. CPU, free memory, active
 T3 runs and tool availability stay unknown when the Computer cannot report them.
-The checkout match in Dev confirms the Git repository reported by T3. T3 still
-checks the worktree base when a start is requested. A missing tool or insufficient
-capacity blocks the dispatch. The owner can decide about setup on the existing
-approval card. The card does not install anything.
+`standaloneT3` uses the same admission rules as dispatch. The host checkout
+probe confirms the selected Git repository and resolves its base before launch.
+The bridge checks requested executables on the Computer's own PATH. The owner
+can approve setup through the existing card. Installation is an operator action.
 
 ### Read-only T3 planning
 
 Only the connection owner can read the planning report. Register T3 Code in **Dev › Machines**, grant
 the shared agent access in **Agents with access**, then ask it in your DM with the agent or a project room you joined. Send the request yourself.
 A DM without a project ID reads your registered environments in the selected team. A project room uses
-its own project. Project-specific history needs full project access. Reports retain the owner, Dev, project and host conversation scopes. Supervised runs, assistants,
+its own project. Only T3 checkouts approved for that Nessie project can appear.
+Project-specific history needs full project access. Reports retain the owner, Dev, project and host conversation scopes. Supervised runs, assistants,
 system agents and inline workers cannot use this machine-only tool.
 Each call rechecks the requesting member's Dev access and supervision before looking up their granted
 T3 instances or reading credentials. Only those instances count toward the eight-environment preview.

@@ -13,6 +13,7 @@ import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import type { TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { seedTicketWork, newTask, ticketWorkToolContext } from './ticket-work-fixture.js'
+import { bindFixtureDevHost } from './dev-verified-host.js'
 
 type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Ctx = ReturnType<typeof ticketWorkToolContext>
@@ -42,7 +43,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   const machine = await prisma.executor.create({ data: { organizationId: seed.organizationId,
     pairingTeamId: seed.teamId, pairingOwnerUserId: seed.editorId, label: 'Isolated', scopeKind: 'organization',
     status: 'online', lastSeenAt: new Date(), devKind: 'team', profiles: ['workspace_sandbox'], devSettings: { maxSessions: 1 } } })
-  await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
+  await bindFixtureDevHost(prisma, environmentId, machine.id)
   const route = fixtureRoute(seed, environmentId, machine.id)
   const routes = async () => [route]
   const seen = new Set<string>()

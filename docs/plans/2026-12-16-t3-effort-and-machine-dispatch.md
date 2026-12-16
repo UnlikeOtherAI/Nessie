@@ -59,7 +59,8 @@ Standalone work uses the existing `executor_mcp_call` machine selector with
 `t3-code/t3_thread_start`. The Computer's owner-only app binding, command receipt
 and the existing `dev_session_slots` reservation apply to the chosen Computer.
 Ticket writers still use the registered T3 environment and ticket receipt.
-There is no new database table, endpoint, socket or service. A Computer without
+The durable `dev_t3_launch_routes` table pins a request key to the Computer
+that accepted it, including after its transient capacity slot retires. A Computer without
 live T3 telemetry continues existing non-T3 work and refuses a new standalone
 T3 start with an explicit readiness reason.
 
@@ -67,11 +68,26 @@ The signed monitor exchange negotiates the additional aggregate fields in its
 response. Earlier Computer clients ignore the negotiation flag. New Computers
 keep the older heartbeat shape until the server advertises support. The live
 capability read uses a short read-only T3 CLI credential on the verified local
-T3 listener. The T3 CLI starts the thread and handles the worktree. Dev reports
+T3 listener. The T3 CLI starts the thread and handles the worktree. The old
+monitor ciphertext keeps its original shape, with Dev telemetry stored in a
+separate column. Dev reports
 a Computer's checkout as matched only after the T3 project identifies the
 approved Git repository. The local `t3_project_checkout` read also checks the
 requested base. Standalone admission uses telemetry up to 30 seconds old and
 refuses a host at 90% CPU use or with 10% or less available memory.
+
+The local bridge confirms the configured repository and resolves the approved
+base on the selected Computer. It persists the launch key before starting the
+CLI. An unconfirmed start can recover its receipt through the project's T3
+thread list and isolated branch. A retry on another Computer is refused.
+T3's CLI has no durable cross-session request key. If T3 no longer returns the
+matching thread or the local receipt was removed, the retry stays unconfirmed.
+A possibly launched reservation with no complete signed identity sample is
+retained. Evidence that a request was refused before spawn releases its slot.
+
+The migration is marked deploy-incompatible because earlier replicas can
+revoke access for another team when the same connection is registered twice.
+Earlier replicas can deserialize newly recorded ordinary monitor samples.
 
 ## Live verification after deployment
 
@@ -90,14 +106,16 @@ These steps are pending. No post-deploy verification was run during implementati
    team. Confirm the response gives the relevant setup action.
 4. Select Maxis in the Computer picker from the pairing owner's conversation.
    In the local `t3-code` catalogue, call `orchestrator_capabilities` and check the
-   project's checkout via `t3_project_checkout`. Dispatch `t3_thread_start` using
-   Maxis's `executorId` whenever the tool schema asks for it. Launch a
+   project's checkout and approved base via `t3_project_checkout` with the
+   Nessie project ID. Dispatch `t3_thread_start` with the matching T3 project,
+   a new UUID launch key and Maxis's `executorId`. Launch a
    standalone T3 parent in a worktree with an advertised effort. Confirm the
    created thread's environment and worktree in T3. Compare the configured
    options with the run's observed model and effort. Check that missing
    upstream observations display as unknown.
 5. Repeat with a value outside that model's catalogue. Verify the preflight
-   refuses it and no thread or worktree is created.
+   refuses it and no thread or worktree is created. Retry a confirmed test
+   request using its original key and confirm that no second thread is created.
 
 ## Verification commands
 

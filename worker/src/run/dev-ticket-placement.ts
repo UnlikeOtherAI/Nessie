@@ -1,4 +1,5 @@
-import { readDevAgentCapacity, liveDevThreadStates, type DevAllowanceObservation } from '@nessie/executor-manage'
+import { readDevAgentCapacity, liveDevThreadStates, verifiedDevEnvironmentMachine,
+  type DevAllowanceObservation } from '@nessie/executor-manage'
 import { devT3Connection, devT3ChoiceId } from '@nessie/mcp-manage'
 import { DevPlacementSchema } from '@nessie/schemas'
 import { authorizeDevThread, DevThreadDenied } from './dev-thread-authority.js'
@@ -54,7 +55,8 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
       || other.repository.repository !== route.repository.repository || recovering && other !== route) continue
     try {
       const auth = await authorizeDevThread(ctx, other.environmentId, input.taskId)
-      if (auth.env.machineId !== other.machineId || !auth.workId) continue
+      if (auth.env.machineId !== other.machineId || !auth.workId
+        || !await verifiedDevEnvironmentMachine(prisma, other, auth.env.instanceId, other.machineId)) continue
       const owner = await prisma.mcpServerInstance.findUniqueOrThrow({ where: { id: auth.env.instanceId },
         select: { installedBy: true } })
       const readings: DevAllowanceObservation[] = []

@@ -213,8 +213,9 @@ export const EXECUTOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'dev_machines', category: 'executors', label: 'Read machine capacity',
     summary: 'Read current capacity on assigned computers.',
-    description: 'Read granted Computers and T3 environments. For a checkout check supply the Nessie project ID. '
-      + 'A local T3 start uses executor_mcp_call on the selected executorId, server t3-code, tool t3_thread_start. '
+    description: 'Read granted Computers, selected-team T3 environments and standaloneT3 admission. '
+      + 'Use executor_mcp_call on the selected executorId with server t3-code. Run t3_project_checkout with the Nessie '
+      + 'project ID to verify the repository and base, then t3_thread_start with the matched local T3 project and a launch key. '
       + 'When a dependency is missing, name it and ask for a human decision before setup. An unknown reading needs a fresh sample.',
     parameters: { type: 'object', properties: { projectId: UUID } }, safe: true,
   },

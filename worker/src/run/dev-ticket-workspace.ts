@@ -4,7 +4,8 @@ import type { PrismaClient } from '@prisma/client'
 import { readRepositorySource, repositoryVerified } from '@nessie/schemas'
 import { z } from 'zod'
 import { DevPlatformSchema, RepositorySetupSchema, canonicalExecutorJson } from '@nessie/schemas'
-import { devT3ChoiceId, devT3Readiness, safeDevT3Field, validateDevT3Selection, type DevT3Client } from '@nessie/mcp-manage'
+import { devT3ChoiceId, devT3Readiness, DevT3ProjectUnlisted, safeDevT3Field,
+  validateDevT3Selection, type DevT3Client } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 
 const id = z.string().uuid()
@@ -76,10 +77,23 @@ export async function matchingProjects(route: TicketWorkspace, client: DevT3Clie
   const [owner, name] = route.repository.repository.split('/')
   const result = []
   for (const id of ids) {
-    const project = await client.projectRead(id, { host: route.repository.host, owner: owner!, repository: name! })
-    if (project.repositoryMatches) result.push({ ...route, t3ProjectId: project.id })
+    try {
+      const project = await client.projectRead(id, { host: route.repository.host, owner: owner!, repository: name! })
+      if (project.id === id && project.repositoryMatches) result.push({ ...route, t3ProjectId: project.id })
+    } catch (error) { if (!(error instanceof DevT3ProjectUnlisted)) throw error }
   }
   return result
+}
+
+export async function approvedT3Projects(routes: TicketWorkspace[], client: DevT3Client, ids: string[]) {
+  const matches = new Map<string, { id: string; title: string }>()
+  for (const route of routes) {
+    const candidates = route.t3ProjectId ? ids.filter(id => id === route.t3ProjectId) : ids
+    for (const match of await matchingProjects({ ...route, isolation: 'stock' }, client, candidates)) {
+      matches.set(match.t3ProjectId, { id: match.t3ProjectId, title: match.repository.repository })
+    }
+  }
+  return [...matches.values()]
 }
 
 export const digest = (value: unknown) => createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')

@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import { it } from 'node:test'
+import { DevT3Client } from '@nessie/mcp-manage'
+import { ensureSharedAgentDm } from '@nessie/team-admin'
+import { runDevT3Readiness } from '../../src/run/dev-t3-readiness.js'
+import { bindFixtureDevHost } from './dev-verified-host.js'
+import { fixtureRoute } from './dev-ticket-writer.js'
+import type { Fixture } from './dev-t3-readiness-checks.js'
+
+export function approvedProjectChecks(fixture: () => Fixture) {
+  it('lists only repository-approved T3 projects in a CTO DM and its joined project room', async () => {
+    const { prisma, seed, environmentId, grant, setup } = fixture()
+    const { organizationId, projectId, teamId, editorId } = seed
+    const host = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
+      pairingOwnerUserId: editorId, scopeKind: 'private', status: 'online', label: 'Fixture host' } })
+    const source = { ...fixtureRoute(seed, environmentId, host.id), isolation: 'stock' as const, t3ProjectId: '' }
+    const projects = [{ id: 'allowed', title: 'Personal local title' }, { id: 'other-team', title: 'Other team secret' }]
+    const client = new DevT3Client(async (name, args) => {
+      if (name === 't3_project_read' && !projects.some(project => project.id === args.projectId)) {
+        return { isError: true, content: [], structuredContent: { code: 'invalid_request' } }
+      }
+      const structuredContent = name === 't3_project_list' ? { projects, nextCursor: null }
+        : name === 't3_project_read' ? { id: args.projectId, repositoryIdentity: { locator: {
+          source: 'git-remote', remoteUrl: args.projectId === 'allowed' ? 'git@forge.example:demo/app.git'
+            : 'git@forge.example:other/app.git',
+        } }, defaultModelSelection: { instanceId: 'codex', model: 'fixture' } }
+        : { providers: [{ providerInstanceId: 'codex', driverKind: 'codex', canRunChildTask: true,
+          models: [{ id: 'fixture' }], constraints: [] }] }
+      return { isError: false, content: [], structuredContent }
+    }, async () => {})
+    await bindFixtureDevHost(prisma, environmentId, host.id)
+    await grant(true)
+    try {
+      const dm = await ensureSharedAgentDm(prisma, { ...seed, userId: editorId })
+      for (const channel of [dm, seed.channelId]) {
+        const turn = await setup(editorId, channel)
+        const check = async (t3ProjectId: string) => {
+          const { outputPreview } = await runDevT3Readiness(turn, { projectId, t3ProjectId },
+            async () => client, async () => [source])
+          assert.doesNotMatch(outputPreview!, /Other team secret|Personal local title|other-team/)
+          return JSON.parse(outputPreview!).environments[0]
+        }
+        const allowed = await check('allowed')
+        assert.deepEqual(allowed.projects, [{ id: 'allowed', title: 'demo/app' }])
+        assert.equal(allowed.userDecision.projectDefault.model, 'fixture')
+        assert.equal((await check('other-team')).reason, 'project_unlisted')
+        assert.equal((await check('missing')).reason, 'project_unlisted')
+      }
+    } finally {
+      await grant(false)
+      await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
+      await prisma.executor.delete({ where: { id: host.id } })
+    }
+  })
+}

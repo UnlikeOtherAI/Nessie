@@ -28,6 +28,7 @@ import { wrapTool } from '../../src/run/tool-util.js'
 import { readinessAccessChecks } from './dev-t3-readiness-access.js'
 import { projectSetupChecks } from './dev-t3-project-setup-checks.js'
 import { readinessBudgetChecks } from './dev-t3-readiness-budget.js'
+import { approvedProjectChecks } from './dev-t3-approved-projects.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
 export type Fixture = {
@@ -71,6 +72,7 @@ async function persistedReply(turn: Context, context: RunContext, rootMessageId?
 }
 
 export function readinessChecks(fixture: () => Fixture) {
+  approvedProjectChecks(fixture)
   readinessBudgetChecks(fixture)
   readinessAccessChecks(fixture)
   projectSetupChecks(fixture)
@@ -132,7 +134,7 @@ export function readinessChecks(fixture: () => Fixture) {
         run.soleReaderUserId = id === dm ? userId : null
         const calls: unknown[] = []
         await readiness({ ...turn, consumedSources }, { projectId }, calls)
-        assert.equal(calls.length, 2)
+        assert.equal(calls.length, 1)
         assert.equal(runReplyIsRestricted(run), true)
         await nextTurn(turn, run)
         const reply = await persistedReply(turn, run, id === seed.channelId ? turn.run.messageId : undefined)
@@ -305,60 +307,44 @@ export function readinessChecks(fixture: () => Fixture) {
       await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
       const report = await invoke({ announced: [hostile] })
       const [env] = report.environments
-      assert.deepEqual(env.projects.map((p: { title: string }) => p.title),
-        ['[redacted]', titles[1], titles[2], '[redacted]', '[redacted]', '[redacted]'])
+      assert.deepEqual(env.projects, [])
       assert.equal(env.announced[0].status, 'not_listed')
-      assert.equal(env.scope, 'machine')
+      assert.equal(env.machineId, null)
       assert.equal(env.t3ProjectCompatibility, 'unconfirmed')
       assert.equal(env.choices[0].models.length, 1)
       assert.equal(env.choices[0].omittedModels, 1)
       assert.equal(env.choices[0].models[0].model, 'usable')
-      assert.deepEqual(report.machineQuotas[0], { machineId: machine.id, provider: 'codex',
-        bucket: 'unknown', shared: 'unknown', checkedAt: null })
-      assert.ok(report.omittedQuotas > 0)
-      assert.equal(report.machineQuotas.length + report.omittedQuotas, providers.length)
-      const selection = { environmentId, t3ProjectId: 'demo', choiceId: env.choices[0].choiceId,
-        model: 'usable', observedAt: env.observedAt, reason: 'Fixture' }
-      assert.equal((await invoke({ selection })).preflight.catalogMatch, true)
-      for (const model of [hostile, '[redacted]']) {
-        assert.equal((await invoke({ selection: { ...selection, model } })).preflight.refusal, 'model_unconfirmed')
-      }
+      assert.deepEqual(report.machineQuotas, [])
+      assert.equal(report.omittedQuotas, 0)
+      assert.equal(report.environments[0].capacity, null)
     } finally {
       await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
       await grant(false)
     }
   })
 
-  it('bounds escaped JSON through the builtin wrapper and reads a project beyond the first 200 directly', async () => {
+  it('bounds escaped JSON and leaves unregistered remote project IDs unconfirmed', async () => {
     const { seed, setup, grant } = fixture()
     const turn = await setup()
-    let fail = false
-    const client = new DevT3Client(async (name, args) => {
-      if (name === 't3_project_read') {
-        assert.equal(args.projectId, '250')
-        if (fail) throw new Error('offline')
-        return { content: [], isError: false, structuredContent: { id: '250',
-          defaultModelSelection: { instanceId: 'codex', model: 'm', options: [{ id: 'reasoning', value: 'high' }] } } }
-      }
-      const structuredContent = name === 't3_project_list'
-        ? { projects: Array.from({ length: 50 }, (_, i) => ({ id: String(i), title: '\u0001'.repeat(200) })), nextCursor: 50 }
-        : { providers: Array.from({ length: 24 }, (_, n) => ({ providerInstanceId: 'provider-' + n, driverKind: 'codex',
-          constraints: [], canRunChildTask: true, models: Array.from({ length: 80 }, (_, i) => ({ id: 'm' + i })) })) }
-      return { content: [], isError: false, structuredContent }
+    const calls: string[] = []
+    const client = new DevT3Client(async name => {
+      calls.push(name)
+      return { content: [], isError: false, structuredContent: {
+        providers: Array.from({ length: 24 }, (_, n) => ({ providerInstanceId: 'provider-' + n, driverKind: 'codex',
+          constraints: [], canRunChildTask: true, models: Array.from({ length: 80 }, (_, i) => ({ id: 'm' + i })) })),
+      } }
     }, async () => {})
     await grant(true)
     try {
-      for (fail of [false, true]) {
-        const result = await wrapTool('', () => runDevT3Readiness(turn, { projectId: seed.projectId,
-          t3ProjectId: '250' }, async () => client))
-        assert.equal(result.success, true)
-        assert.ok(result.output.length <= 28_000)
-        const [env] = JSON.parse(result.output).environments
-        assert.equal(env.projectsTruncated, true)
-        assert.ok(env.projects.length > 0 && env.projects.length <= 50)
-        assert.ok(env.choices.length && env.omittedProviders > 0)
-        assert.equal(fail ? env.userDecision.projectDefault : env.userDecision.projectDefault.effort, fail ? 'unknown' : 'high')
-      }
+      const result = await wrapTool('', () => runDevT3Readiness(turn, { projectId: seed.projectId,
+        t3ProjectId: '250' }, async () => client))
+      assert.equal(result.success, true)
+      assert.ok(result.output.length <= 28_000)
+      const [env] = JSON.parse(result.output).environments
+      assert.deepEqual(calls, ['orchestrator_capabilities'])
+      assert.deepEqual(env.projects, [])
+      assert.ok(env.choices.length && env.omittedProviders > 0)
+      assert.equal(env.reason, 'project_unlisted')
     } finally { await grant(false) }
   })
 

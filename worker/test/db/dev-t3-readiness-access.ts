@@ -67,7 +67,7 @@ export function readinessAccessChecks(fixture: () => Fixture) {
           }, async () => {})
         }), { name: 'AbortError' })
       assert.equal(calls.length, 2)
-      assert.equal(calls[1], 't3_project_list')
+      assert.equal(calls[1], 'orchestrator_capabilities')
       await assert.rejects(readiness({ ...owner, expiresBy: new Date(0) }, { projectId }, calls), /unreachable/)
       assert.equal(calls.length, 2)
     } finally { await other.revoke(); await second.revoke(); await grant(false) }

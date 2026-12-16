@@ -905,6 +905,9 @@
       "signed_out": "Odhlášeno"
     },
     "remedy": {
+      "hostNotVerified": "Na tomto počítači otevřete T3 Code a zapněte T3 Connect. Pak to zkuste znovu.",
+      "registrationUnavailable": "Připojte T3 Code v tomto týmu a vyberte Použít pro vývoj.",
+      "inUse": "Před změnou počítače počkejte, až skončí aktivní relace.",
       "unreachable": "Ověřte, že na daném stroji běží T3 Code.",
       "signed_out": "Připojte ho znovu."
     }

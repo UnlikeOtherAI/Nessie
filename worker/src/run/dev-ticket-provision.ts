@@ -1,9 +1,10 @@
 import { hashJsonValue } from './tool-util.js'
 import type { PrismaClient } from '@prisma/client'
-import { executorInSelectedTeamWhere, ticketWriterFence } from '@nessie/executor-manage'
+import { executorInSelectedTeamWhere, standaloneT3HumanOrigin, ticketWriterFence } from '@nessie/executor-manage'
 import { devThreadGrantees } from '@nessie/mcp-manage'
-import { isPersonAuthoredMessageMetadata, type AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { channelInTeamWhere, memberCanUseTeamSection } from '@nessie/db'
+import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { authorizeDevThread } from './dev-thread-authority.js'
@@ -16,28 +17,36 @@ const input = z.object({
 }).strict()
 
 export async function provisionOwner(db: PrismaClient, actor: AuthorizedActionContext, agentId: string,
-  args: unknown, runId?: string) {
+  args: unknown, runId?: string, approvedContinuation = false) {
   const target = input.parse(args)
   const workId = actor.actionContext.ticketWorkId
   if (!workId) {
     const { organizationId, teamId } = actor.tenant
     const { actorType, actorId: owner } = actor.actor
     if (!runId || !teamId || actorType !== 'user' || target.environmentId || target.taskId
+      || (actor.actionContext.teamId && actor.actionContext.teamId !== teamId)
       || !await memberCanUseTeamSection(db, teamId, owner, 'dev')) throw new Error('Computer setup unavailable.')
+    const admission = await consumeActorHumanAuthority(db, actor)
+    if (admission.status !== 'allowed' || (admission.entitlements.kind === 'uoa'
+      ? !admission.entitlements.teamIds.includes(teamId)
+      : !await db.teamMember.count({ where: { teamId, userId: owner } }))) throw new Error('Computer setup unavailable.')
     const [machine, run] = await Promise.all([
       db.executor.findFirst({ where: { id: target.machineId, organizationId, removedAt: null,
         pairingOwnerUserId: owner, scopeKind: 'private', AND: [await executorInSelectedTeamWhere(db, { organizationId, teamId })] },
       select: { label: true } }),
-      db.run.findFirst({ where: { id: runId, agentId, status: 'running', cancelRequestedAt: null, ticketWorkId: null,
+      db.run.findFirst({ where: { id: runId, agentId, status: approvedContinuation ? 'completed' : 'running',
+        cancelRequestedAt: null, ticketWorkId: null,
         triggerId: null, continuationOfRunId: null, restartOfRunId: null, delegationInvocationId: null,
         agent: { organizationId, teamId, deletedAt: null, agentKind: 'shared', parentAgentId: null, systemManaged: false },
         thread: { channel: { organizationId, ...channelInTeamWhere(teamId), members: { some: { userId: owner } } } },
         executorBindings: { some: { executorId: target.machineId, operationKey: 'mcp.call', standingPolicyId: null } } },
-      select: { triggerMessage: { select: { userId: true, deletedAt: true, metadata: true } } } }),
+      select: { threadId: true, principalUserId: true,
+        triggerMessage: { select: { userId: true, deletedAt: true, metadata: true } },
+        triggerDelivery: { select: { source: true, status: true, payload: true } } } }),
     ])
-    const message = run?.triggerMessage
-    if (!machine || !message || message.userId !== owner || message.deletedAt
-      || !isPersonAuthoredMessageMetadata(message.metadata)) throw new Error('Computer setup unavailable.')
+    if (!machine || !run || !standaloneT3HumanOrigin(run, owner, organizationId, teamId)) {
+      throw new Error('Computer setup unavailable.')
+    }
     return { target, owner, label: machine.label, teamId, organizationId }
   }
   const fence = await ticketWriterFence(db, workId)
@@ -62,11 +71,21 @@ export async function provisionOwner(db: PrismaClient, actor: AuthorizedActionCo
 export async function provisionDecision(ctx: BuiltinToolRuntimeContext, args: unknown) {
   const { approvalId, ...target } = input.extend({ approvalId: z.string().uuid() }).parse(args)
   if (target.environmentId && target.taskId) await authorizeDevThread(ctx, target.environmentId, target.taskId)
-  const { owner, teamId, organizationId } = await provisionOwner(ctx.prisma, ctx.actorContext, ctx.agentId,
-    target, ctx.run.id)
-  if (!await ctx.prisma.approvalRequest.count({ where: { id: approvalId, organizationId, teamId, status: 'approved',
-    argsHash: hashJsonValue(target), agentId: ctx.agentId, requiredApproverUserId: owner, toolName: 'dev_thread_provision' } })) {
+  const { organizationId, teamId } = ctx.actorContext.tenant
+  const approval = teamId && await ctx.prisma.approvalRequest.findFirst({ where: { id: approvalId,
+    organizationId, teamId, status: 'approved', argsHash: hashJsonValue(target), agentId: ctx.agentId,
+    toolName: 'dev_thread_provision' }, select: { runId: true, requiredApproverUserId: true, resolverId: true } })
+  if (!approval || !approval.runId || !approval.requiredApproverUserId
+    || approval.resolverId !== approval.requiredApproverUserId) {
     throw new Error('Computer owner approval required.')
   }
+  const standalone = !ctx.actorContext.actionContext.ticketWorkId
+  if (standalone && (ctx.run.resumedByUserId !== approval.resolverId || !await ctx.prisma.run.count({ where: {
+    id: ctx.run.id, threadId: ctx.run.threadId, agentId: ctx.agentId, status: 'running', cancelRequestedAt: null,
+    continuationOfRunId: approval.runId,
+  } }))) throw new Error('Computer owner approval required.')
+  const { owner } = await provisionOwner(ctx.prisma, ctx.actorContext, ctx.agentId,
+    target, standalone ? approval.runId : ctx.run.id, standalone)
+  if (owner !== approval.requiredApproverUserId) throw new Error('Computer owner approval required.')
   return { state: 'awaiting_operator_setup', target, approvalId }
 }

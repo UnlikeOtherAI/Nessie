@@ -4,6 +4,7 @@ import { ticketWriterFence } from '@nessie/executor-manage'
 import { launchGrant } from '../../src/run/dev-ticket-writer.js'
 import { digest } from '../../src/run/dev-ticket-workspace.js'
 import { fixtureRoute } from './dev-ticket-writer.js'
+import { bindFixtureDevHost } from './dev-verified-host.js'
 
 export async function createWakeWriter(db: PrismaClient, seed: Parameters<typeof fixtureRoute>[0],
   link: DevThreadLink, workId: string, instanceId: string) {
@@ -11,7 +12,7 @@ export async function createWakeWriter(db: PrismaClient, seed: Parameters<typeof
   assert.ok(fence)
   const machine = await db.executor.create({ data: { organizationId: seed.organizationId, pairingTeamId: seed.teamId,
     pairingOwnerUserId: seed.editorId, label: 'Wake', scopeKind: 'organization', status: 'online' } })
-  await db.devEnvironment.update({ where: { id: link.environmentId }, data: { machineId: machine.id } })
+  await bindFixtureDevHost(db, link.environmentId, machine.id)
   const route = fixtureRoute(seed, link.environmentId, machine.id)
   await db.devTicketWriter.create({ data: { ...fence, id: link.id, source: 't3', machineId: machine.id,
     requestKey: link.requestKey, sessionId: link.threadId, lastRunId: 'authorized',
@@ -56,7 +57,7 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
     const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
       pairingOwnerUserId: seed.editorId, label: 'Fixture', scopeKind: 'organization', status: 'online',
       lastSeenAt: new Date(), devKind: 'team', profiles: ['workspace_sandbox'], devSettings: { maxSessions: 8 } } })
-    await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
+    await bindFixtureDevHost(prisma, environmentId, machine.id)
     const activeTask = lost || mode === 'retire' ? (await newTask(prisma, seed)).id : taskId
     if (lost || mode === 'retire') {
       await prisma.agentTicketWork.update({ where: { id: work.id }, data: { taskId: activeTask } })

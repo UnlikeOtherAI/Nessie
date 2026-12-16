@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 import test from 'node:test'
 import { assertRunAdmission, executorCodingSessionOwnerKey, recordManualStartDelivery } from '@nessie/db'
 import { getExecutorAccessView } from '../src/executor-records.js'
@@ -16,6 +16,8 @@ import { changeDevPause } from '../src/dev-pause.js'
 import { exchangeSessionActions, prepareSessionActions } from '../src/executor-session-actions.js'
 import { createExecutorCommand, pollExecutorCommandInTransaction } from '../src/executor-commands.js'
 import { readExecutorCommandResult } from '../src/executor-command-results.js'
+import { canonicalExecutorPayload } from '@nessie/schemas'
+import { reportExecutorHeartbeat } from '../src/executor-daemon.js'
 import { CODING_SESSIONS_FACTS, launchLocalApps, leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -123,11 +125,13 @@ dbTest('whole-machine agent control needs a separate same-team grant and stops o
 })
 
 async function nativeStart(world: Awaited<ReturnType<typeof seedLeaseWorld>>,
-  launch: Awaited<ReturnType<typeof launchLocalApps>>, key: string) {
+  launch: Awaited<ReturnType<typeof launchLocalApps>>, key: string, directArgs?: Record<string, unknown>) {
   const db = world.prisma
   const binding = launch.bindings.find(entry => entry.operationKey === 'mcp.call')!
-  const payload = { owner: { actorUserId: world.holderId, agentId: world.agentId }, runId: launch.run.id,
-    args: { server: CODING_SESSIONS_FACTS.serverName, tool: 'session_start', arguments: {} } }
+  const payload = directArgs
+    ? { runId: launch.run.id, args: { server: 't3-code', tool: 't3_thread_start', arguments: directArgs } }
+    : { owner: { actorUserId: world.holderId, agentId: world.agentId }, runId: launch.run.id,
+      args: { server: CODING_SESSIONS_FACTS.serverName, tool: 'session_start', arguments: {} } }
   const job = await db.queueJob.create({ data: { topic: 'executor.command', status: 'processing', payload: {},
     idempotencyKey: `lease-test:${world.executorId}:${key}` } })
   const call = await db.toolCall.create({ data: { runId: launch.run.id, agentId: world.agentId,
@@ -173,8 +177,12 @@ dbTest('a T3 receipt races native delivery for the last slot and a replay is cha
     const catalog = await db.mcpCatalogEntry.create({ data: { name: randomUUID(), label: 'Test', description: '',
       protocol: 'http', authMethod: 'oauth2', createdBy: world.holderId, defaultTransportConfig: {} } })
     try {
+      const t3ConnectHost = 'fixture-t3.example.test'
+      await db.executor.update({ where: { id: world.executorId },
+        data: { t3ConnectHost, t3ConnectObservedAt: new Date() } })
       const instance = await db.mcpServerInstance.create({ data: { organizationId, catalogEntryId: catalog.id,
-        scopeType: 'user', scopeId: world.holderId, installedBy: world.holderId } })
+        scopeType: 'user', scopeId: world.holderId, installedBy: world.holderId, lifecycleState: 'active',
+        transportConfig: { url: `https://${t3ConnectHost}/mcp` } } })
       const env = await db.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id,
         machineId: world.executorId } })
       const task = await db.task.create({ data: { organizationId, projectId: world.projectId, title: 'Mixed race' } })
@@ -267,7 +275,20 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     await db.executor.update({ where: { id: world.executorId }, data: {
       monitorCiphertext: encryptExecutorCommandJson(secret, snapshot), monitorObservedAt: now, lastSeenAt: now,
     } })
-    const rows = await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, now)
+    const teamId = world.adminContext.tenant.teamId!
+    await db.teamMember.createMany({ data: [world.adminId, world.holderId].map(userId => ({ teamId, userId })) })
+    const peek = (actor = world.adminContext, time = now) =>
+      readDevAgentCapacity(db, secret, actor, world.agentId, time, [], null, undefined, true)
+    const lease = async () => (await db.executor.findUniqueOrThrow({ where: { id: world.executorId },
+      select: { monitorRequestedUntil: true } })).monitorRequestedUntil
+    assert.deepEqual(await peek(world.holderContext), [])
+    assert.equal(await lease(), null)
+    const rule = { teamId, subject: world.adminId, section: 'dev' }
+    await db.teamSectionRule.create({ data: { ...rule, allowed: false } })
+    assert.deepEqual(await peek(), [])
+    assert.equal(await lease(), null)
+    await db.teamSectionRule.delete({ where: { teamId_subject_section: rule } })
+    const rows = await peek()
     assert.equal(rows[0]?.load?.cpu, 23)
     assert.equal(rows[0]?.sessions.limit, 4)
     assert.equal(rows[0]?.allowances[0]?.remainingPercent, 81)
@@ -276,7 +297,7 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     const observe = async (ownerId = world.adminId) => {
       const readings: DevAllowanceObservation[] = []
       await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, now, [world.executorId], null,
-        [{ machineId: world.executorId, ownerId, observe: reading => readings.push(reading) }])
+        [{ machineId: world.executorId, ownerId, observe: reading => readings.push(reading) }], true)
       return readings
     }
     assert.equal((await observe())[0]?.shared, 'unknown')
@@ -292,7 +313,7 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, now, [world.executorId], null, [
       { machineId: world.executorId, ownerId: world.holderId, observe: reading => differentOwner.push(reading) },
       { machineId: world.executorId, ownerId: world.adminId, observe: reading => pairingOwner.push(reading) },
-    ])
+    ], true)
     assert.deepEqual(differentOwner, [])
     assert.equal(pairingOwner[0]?.remainingPercent, 10)
     const observations = await observe()
@@ -308,7 +329,7 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
     const incomplete = await observe()
     assert.equal(incomplete[0]?.subscriptionsIncomplete, true)
     assert.equal(incomplete[1]?.remainingPercent, null)
-    const [stale] = await readDevAgentCapacity(db, secret, world.adminContext, world.agentId, new Date(+now + 30_001))
+    const [stale] = await peek(world.adminContext, new Date(+now + 30_001))
     assert.equal(stale?.load, null)
     assert.deepEqual(stale?.allowances, [])
     await db.agent.update({ where: { id: world.agentId }, data: { toolPolicy: {} } })
@@ -316,7 +337,7 @@ dbTest('agent capacity projects fresh totals and opaque allowances without accou
   } finally { await world.cleanup(); await db.$disconnect() }
 })
 
-dbTest('direct T3 starts reserve one host slot and refuse stale load, missing tools and owner pause', async () => {
+dbTest('direct T3 starts reserve one host slot, reconcile by identity and refuse stale load or owner pause', async () => {
   const db = leaseTestPrisma()
   const world = await seedLeaseWorld(db, { scope: 'private', pairingOwner: 'holder', codingSessions: true })
   const now = new Date()
@@ -326,23 +347,30 @@ dbTest('direct T3 starts reserve one host slot and refuse stale load, missing to
     const second = await nativeStart(world, launch, 'direct-two')
     const { executorId } = world
     const binding = { executorId, ticketWorkId: null, operationKey: 'mcp.call', capabilityRevision: { descriptor: {} } }
-    const request = { args: { server: 't3-code', tool: 't3_thread_start',
-      arguments: { project: 'local', message: 'Test', worktree: 'origin/main', requires: ['git'] } } }
-    const reserve = (id = first, owner = world.holderId) =>
-      db.$transaction(tx => reserveDevStart(tx, secret, binding, id, request, now, owner))
+    const { teamId } = world.holderContext.tenant
+    const authority = { teamId, projectId: world.projectId, host: 'forge.example', repository: 'team/app', baseRef: 'origin/main' }
+    const request = (requestKey: string) => ({ standaloneT3Authority: authority,
+      args: { server: 't3-code', tool: 't3_thread_start', arguments: { project: 'local', message: 'Test', requestKey } } })
+    const reserve = (id = first, owner = world.holderId, requestKey = id) =>
+      db.$transaction(tx => reserveDevStart(tx, secret, binding, id, request(requestKey), now, owner))
+    const keys = generateKeyPairSync('ed25519')
+    await db.executor.update({ where: { id: executorId }, data: {
+      machinePublicKey: keys.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'), activeConnectionEpoch: 1,
+    } })
+    const base = { os: 'windows' as const, processor: 'fixture', gpu: null, history: [], memoryUsedBytes: 8,
+      memoryTotalBytes: 100, diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 45,
+      processes: [], subscriptions: [] }
     const snapshot = (cpu: number, git: 'available' | 'missing', captured = now, activeT3Sessions = 0) =>
-      db.executor.update({ where: { id: executorId }, data: { lastSeenAt: now,
-        monitorCiphertext: encryptExecutorCommandJson(secret, { capturedAt: captured.toISOString(), cpu, gpu: null,
-          os: 'windows', processor: 'fixture', history: [], memoryUsedBytes: 8, memoryTotalBytes: 100,
-          diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 45, processes: [], subscriptions: [],
-          dev: { capturedAt: captured.toISOString(), activeT3Sessions, toolchain: { git } } }) } })
+      db.executor.update({ where: { id: executorId }, data: { lastSeenAt: now, localMcpObservedAt: now,
+        localMcp: [{ server: 't3-code', available: true }],
+        monitorCiphertext: encryptExecutorCommandJson(secret, { ...base, capturedAt: captured.toISOString(), cpu }),
+        devMonitorCiphertext: encryptExecutorCommandJson(secret, { capturedAt: captured.toISOString(),
+          activeT3Sessions, activeT3ThreadIds: activeT3Sessions ? ['local'] : [], toolchain: { git } }) } })
     assert.equal(await reserve(), 't3_capacity_unknown')
     await snapshot(7, 'available', new Date(+now - 31_000))
     assert.equal(await reserve(), 't3_capacity_unknown')
     await snapshot(94, 'available')
     assert.equal(await reserve(), 't3_machine_busy')
-    await snapshot(8, 'missing')
-    assert.equal(await reserve(), 't3_missing_dependency:git')
     await snapshot(8, 'available', now, 1)
     assert.equal(await reserve(), 'slots_full')
     await snapshot(8, 'available')
@@ -357,5 +385,71 @@ dbTest('direct T3 starts reserve one host slot and refuse stale load, missing to
     await db.$transaction(tx => reconcileDevStart(tx, executorId, accepted, { success: false, isError: true,
       content: [{ type: 'text', text: '{"code":"invalid_model_option","message":"Not advertised"}' }] }))
     assert.equal(await db.devSessionSlot.count({ where: { executorId } }), 0)
+    assert.equal(await reserve(first), null)
+    assert.equal(await reserve(second, world.holderId, first), null)
+    assert.equal((await db.devSessionSlot.findUniqueOrThrow({ where: { commandId: second } })).sessionId, 't3-retry')
+    assert.equal(await devRunningCount(db, executorId), 1)
+    await db.$transaction(tx => reconcileDevStart(tx, executorId, second,
+      { content: [{ type: 'text', text: '{"threadId":"local"}' }] }))
+    const observed = { activeT3ThreadIds: ['local', 'distinct'], activeT3Sessions: 2,
+      memoryFreeBytes: 92, toolchain: { git: 'available' as const } }
+    assert.equal(await devRunningCount(db, executorId, undefined, undefined, observed), 2)
+    const observedAt = now.toISOString()
+    const payload = { executorId, connectionEpoch: '1', observedAt, monitor: { ...base, capturedAt: observedAt,
+      cpu: 8, dev: { capturedAt: observedAt, toolchain: observed.toolchain,
+        activeT3Sessions: observed.activeT3Sessions, activeT3ThreadIds: observed.activeT3ThreadIds } } }
+    const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', payload)),
+      keys.privateKey).toString('base64url')
+    await reportExecutorHeartbeat(db, { ...payload, signature }, now, secret)
+    assert.equal(await db.devSessionSlot.count({ where: { executorId } }), 0, 'signed identity retires the slot without a lease')
+  } finally { await world.cleanup(); await db.$disconnect() }
+})
+
+dbTest('server poll authorizes a selected-team T3 launch and uses reconcile-only for a lost receipt', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'private', pairingOwner: 'holder', codingSessions: true })
+  const { agentId, channelId, executorId, holderId, organizationId, projectId } = world
+  const teamId = world.holderContext.tenant.teamId!
+  const now = new Date()
+  const capturedAt = now.toISOString()
+  try {
+    await db.teamMember.create({ data: { teamId, userId: holderId } })
+    await db.project.update({ where: { id: projectId }, data: { teamId } })
+    await db.projectMember.create({ data: { projectId, userId: holderId, role: 'owner' } })
+    await db.channelMember.create({ data: { channelId, userId: holderId } })
+    await db.agent.update({ where: { id: agentId }, data: { teamId } })
+    const callbackId = randomUUID(), generation = randomUUID()
+    const repository = { host: 'forge.example', repository: 'team/app' }
+    const task = await db.task.create({ data: { organizationId, projectId, title: 'Repository fixture' } })
+    await db.agentTrigger.create({ data: { agentId, enabled: true, status: 'active', type: 'webhook',
+      scopeProjectId: projectId, targetChannelId: channelId, config: { repositorySource: {
+        ...repository, base: 'main', head: '0'.repeat(40), actor: 'tester', provider: 'forgejo', repositoryId: '1',
+        projectId, teamId, pr: 1, ticketId: task.id, readable: ['checks'], generation, callbackId,
+        subscribed: ['checks'], observed: [], testing: false, proof: 'confirmed', hookId: '1',
+        proofCallbackId: callbackId, proofGeneration: generation, proofHookId: '1',
+      } } } })
+    await db.executor.update({ where: { id: executorId }, data: { localMcpObservedAt: now,
+      localMcp: [{ server: 't3-code', available: true }],
+      monitorObservedAt: now, monitorCiphertext: encryptExecutorCommandJson(secret, {
+        capturedAt, os: 'windows', processor: 'fixture', cpu: 4, gpu: null, history: [], memoryUsedBytes: 8,
+        memoryTotalBytes: 100, diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: null,
+        processes: [], subscriptions: [],
+      }), devMonitorCiphertext: encryptExecutorCommandJson(secret, { capturedAt, activeT3Sessions: 0,
+        activeT3ThreadIds: [], toolchain: { git: 'available' } }) } })
+    const launch = await launchLocalApps(world)
+    await db.run.update({ where: { id: launch.run.id }, data: { status: 'running', principalUserId: holderId } })
+    const request = { projectId, project: 'local', requestKey: randomUUID(), message: 'Run the checks.' }
+    const poll = (commandId: string) => db.$transaction(tx => pollExecutorCommandInTransaction(tx, secret, executorId,
+      new Date(), { actorContext: world.holderContext, commandId }))
+    const unapproved = await nativeStart(world, launch, 'wrong-repository', { ...request, repository: 'other/app' })
+    assert.equal(await poll(unapproved), null)
+    assert.equal((await readExecutorCommandResult(db, secret, unapproved, world.holderContext))?.code,
+      't3_project_access_required')
+    const first = await nativeStart(world, launch, 'approved', request)
+    const authority = { teamId, projectId, ...repository, baseRef: 'origin/main' }
+    assert.deepEqual((await poll(first))?.payload.standaloneT3Authority, authority)
+    const retry = await nativeStart(world, launch, 'retry', request)
+    assert.deepEqual((await poll(retry))?.payload.standaloneT3Authority, { ...authority, reconcileOnly: true })
+    assert.equal(await devRunningCount(db, executorId), 1)
   } finally { await world.cleanup(); await db.$disconnect() }
 })

@@ -3,19 +3,32 @@ import { lockedDevPlacement, recordDevAdmission } from './dev-ticket-admission.j
 import { projectOwningTeamId } from '@nessie/db'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { z } from 'zod'
-import { DevPlatformSchema } from '@nessie/schemas'
+import { DevPlatformSchema, ExecutorStandaloneT3AuthoritySchema } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { reviewedCodingSessionsServer } from './executor-coding-session-owner.js'
 import { parseCodingBridgeDocument } from './executor-coding-bridge-answer.js'
-import { devHostTelemetry, devMachineAdmission, devMachineLoad, devRunningCount, readDevHardware } from './dev-machine-state.js'
+import { devHostTelemetry, devMachineAdmission, devRunningCount, readDevHardware, standaloneT3Admission } from './dev-machine-state.js'
 
-const directArgs = z.object({
-  worktree: z.string().min(1).max(200).optional(),
-  requires: z.array(z.string().regex(/^[a-z][a-z0-9.-]{0,39}$/u)).max(32).optional(),
-})
+const directArgs = z.object({ requestKey: z.string().uuid().transform(key => key.toLowerCase()) })
 const directPreflightRefusals = new Set(['invalid_arguments', 'invalid_model_option', 't3_catalog_unavailable',
   't3_cli_unsupported_shim', 't3_preflight_refused'])
+
+/** A complete signed sample accounts for ambiguous launches, independent of monitor storage. */
+export async function retireT3DevSlots(tx: Prisma.TransactionClient, executorId: string,
+  observedAt: Date | null, ids: string[] | null, now: Date) {
+  const settledBefore = observedAt ? new Date(+observedAt - 90_000) : null
+  return tx.$executeRaw`DELETE FROM dev_session_slots s USING executor_commands c
+    WHERE s.executor_id = ${executorId}::uuid AND c.id = s.command_id AND (
+      (s.session_id = 't3-retry' AND c.payload_expires_at < ${now})
+      OR (s.session_id LIKE 't3:%' AND substring(s.session_id FROM 4) = ANY(${ids ?? []}::text[]))
+      OR (${settledBefore}::timestamptz IS NOT NULL AND (
+        ((s.session_id LIKE 't3:%' OR s.session_id = 't3-accepted') AND c.acknowledged_at < ${settledBefore})
+        OR (s.session_id = 't3-pending' AND c.payload_expires_at < ${settledBefore}
+          AND (c.acknowledged_at IS NULL OR c.acknowledged_at < ${settledBefore}))
+      ))
+    )`
+}
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -73,30 +86,42 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
   const owns = direct || !binding.ticketWorkId && record(payload.owner)
     && payload.owner.actorUserId === machine.pairingOwnerUserId
   const telemetry = devHostTelemetry(machine, hardware, now)
-  const count = await devRunningCount(tx, id, commandId, undefined, telemetry.activeT3Sessions)
+  const target = direct && directArgs.safeParse(args.arguments).data
+  const authority = direct && ExecutorStandaloneT3AuthoritySchema.safeParse(payload.standaloneT3Authority).data
+  const route = target && authority ? { teamId: authority.teamId, requestKey: target.requestKey } : null
+  const launchKey = route ? route.teamId + ':' + route.requestKey : null
+  if (direct) {
+    if (!route) return 't3_project_access_required'
+    const prior = await tx.devT3LaunchRoute.findUnique({ where: { teamId_requestKey: route } })
+    if (prior && prior.executorId !== id) return 't3_launch_wrong_computer'
+    if (prior && prior.commandId !== commandId) {
+      if (machine.ownerPausedAt || machine.devPausedAt && (!machine.devPausedUntil || machine.devPausedUntil > now)) {
+        return 'work_paused'
+      }
+      await tx.$executeRaw`INSERT INTO dev_session_slots (executor_id, command_id, session_id, launch_key)
+        VALUES (${id}::uuid, ${commandId}::uuid, 't3-retry', ${launchKey}) ON CONFLICT (command_id) DO NOTHING`
+      return null
+    }
+  }
+  const count = await devRunningCount(tx, id, commandId, undefined, telemetry)
   const result = devMachineAdmission(machine, hardware, 'sessions', count, owns, now,
     placement?.platform ? DevPlatformSchema.parse(placement.platform) : null, placement?.pinnedMachineId)
   if (ticket) await recordDevAdmission(tx, ticket.taskId, result.reason)
   if (result.reason) return result.reason
   if (direct) {
-    const target = directArgs.safeParse(args.arguments)
-    if (!target.success) return 'invalid_arguments'
-    const load = devMachineLoad(machine, hardware, now)
-    if (load?.cpu == null || telemetry.memoryFreeBytes === null
-      || load.memoryTotalBytes === null || telemetry.activeT3Sessions === null
-      || !telemetry.toolchain) return 't3_capacity_unknown'
-    if (load.cpu >= 90 || telemetry.memoryFreeBytes <= load.memoryTotalBytes * 0.1) return 't3_machine_busy'
-    const required = new Set([...(target.data.worktree ? ['git'] : []), ...(target.data.requires ?? [])])
-    for (const tool of required) {
-      if (telemetry.toolchain[tool] === 'missing') return 't3_missing_dependency:' + tool
-      if (telemetry.toolchain[tool] !== 'available') return 't3_dependency_unknown:' + tool
+    const standalone = standaloneT3Admission(machine, hardware, count, owns, now)
+    if (!standalone.available) return standalone.reason ?? 't3_capacity_unknown'
+    if (route) {
+      await tx.devT3LaunchRoute.createMany({ data: { ...route, executorId: id, commandId }, skipDuplicates: true })
+      const claimed = await tx.devT3LaunchRoute.findUnique({ where: { teamId_requestKey: route } })
+      if (claimed?.commandId !== commandId) return 't3_launch_wrong_computer'
     }
   }
   if (binding.ticketWorkId && !await nativeWriter(tx, binding.ticketWorkId, id, commandId, args.arguments)) {
     return 'ticket_writer_reserved'
   }
-  await tx.$executeRaw`INSERT INTO dev_session_slots (executor_id, command_id, session_id)
-    VALUES (${id}::uuid, ${commandId}::uuid, ${direct ? 't3-pending' : null})
+  await tx.$executeRaw`INSERT INTO dev_session_slots (executor_id, command_id, session_id, launch_key)
+    VALUES (${id}::uuid, ${commandId}::uuid, ${direct ? 't3-pending' : null}, ${launchKey})
     ON CONFLICT (command_id) DO NOTHING`
   return null
 }
@@ -120,12 +145,24 @@ export const definitiveStartRefusal = (code: string, beforeSpawn = false) =>
 export const reconcileDevStart = async (tx: Prisma.TransactionClient, executorId: string, commandId: string,
   result: Record<string, unknown>) => {
   const answer = parseCodingBridgeDocument(result)
-  const slot = await tx.devSessionSlot.findUnique({ where: { commandId }, select: { sessionId: true } })
+  const slot = await tx.devSessionSlot.findUnique({ where: { commandId },
+    select: { sessionId: true, launchKey: true } })
+  if (slot?.sessionId === 't3-retry') {
+    if (slot.launchKey && answer.kind === 'answer' && typeof answer.body.threadId === 'string'
+      && answer.body.threadId.length > 0 && answer.body.threadId.length <= 200) {
+      await tx.devSessionSlot.updateMany({ where: { executorId, launchKey: slot.launchKey, sessionId: 't3-pending' },
+        data: { sessionId: 't3:' + answer.body.threadId } })
+    }
+    await tx.devSessionSlot.deleteMany({ where: { commandId, sessionId: 't3-retry' } })
+    return
+  }
   if (slot?.sessionId === 't3-pending') {
-    if (answer.kind === 'answer' && typeof answer.body.threadId === 'string') {
-      await tx.devSessionSlot.update({ where: { commandId }, data: { sessionId: 't3-accepted' } })
-    } else if (answer.kind === 'bridge_error' && directPreflightRefusals.has(answer.code)) {
+    if (answer.kind === 'answer' && typeof answer.body.threadId === 'string' && answer.body.threadId.length <= 200) {
+      await tx.devSessionSlot.update({ where: { commandId }, data: { sessionId: 't3:' + answer.body.threadId } })
+    } else if (answer.kind === 'bridge_error' && (answer.beforeSpawn || directPreflightRefusals.has(answer.code))
+      || result.startPhase === 'refused_before_spawn') {
       await tx.devSessionSlot.delete({ where: { commandId } })
+      await tx.devT3LaunchRoute.deleteMany({ where: { commandId } })
     }
     return
   }
@@ -138,8 +175,8 @@ export const reconcileDevStart = async (tx: Prisma.TransactionClient, executorId
     }
   } else if (result.requiresReconciliation !== true && (answer.kind === 'bridge_error' || result.success === false)) {
     if (answer.kind === 'bridge_error' && definitiveStartRefusal(answer.code, answer.beforeSpawn)) {
-      await tx.$executeRaw`UPDATE dev_ticket_writers SET released_at = now() WHERE source = 'native'
-        AND id = ${commandId}::uuid AND session_id IS NULL`
+      await tx.$executeRaw`UPDATE dev_ticket_writers SET released_at = now()
+        WHERE source = 'native' AND id = ${commandId}::uuid AND session_id IS NULL`
     }
     await tx.$executeRaw`DELETE FROM dev_session_slots WHERE command_id = ${commandId}::uuid`
   }

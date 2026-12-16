@@ -103,7 +103,7 @@ export const readDevMachines = async (db: Client, encryption: EncryptionKeyRingI
     const hardware = readDevHardware(machine, encryption)
     const { settings } = hardware
     const running = await devRunningCount(db, machine.id, undefined, undefined,
-      devHostTelemetry(machine, hardware, now).activeT3Sessions)
+      devHostTelemetry(machine, hardware, now))
     const work = !ticket && (viewer.owns || settings.kind === 'team') ? await db.executorHostSession.findMany({
       where: { executorId: machine.id, status: { in: ['starting', 'working'] } },
       select: { sessionId: true, title: true }, take: 64, orderBy: { sessionId: 'asc' },

@@ -1,4 +1,5 @@
 import { DEV_T3_CATALOG_ID, type DevEnvironment, type DevMachine } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
 import { useTranslation } from 'react-i18next'
 
 import { useDevEnvironmentWrites, useDevEnvironments } from '../../../../facades/dev/hooks'
@@ -11,6 +12,16 @@ import { QueryState } from '../../../shared/QueryState'
 
 const STATE_TONE: Record<DevEnvironment['state'], PillTone> = {
   connected: 'success', unreachable: 'warning', signed_out: 'danger',
+}
+
+function saveErrorKey(error: unknown) {
+  if (!(error instanceof ApiClientError)) return 't3.saveError'
+  switch (error.code) {
+    case 'HOST_NOT_VERIFIED': return 't3.remedy.hostNotVerified'
+    case 'REGISTRATION_UNAVAILABLE': return 't3.remedy.registrationUnavailable'
+    case 'CONFLICT': return 't3.remedy.inUse'
+    default: return 't3.saveError'
+  }
 }
 
 /**
@@ -50,7 +61,7 @@ export const DevEnvironmentsSection = ({ machines }: { machines: DevMachine[] })
                 </div>
               ))}
               {add.isError || bind.isError ? <p className="text-sm text-[color:var(--danger)]" role="alert">
-                {t('t3.saveError')}</p> : null}
+                {t(saveErrorKey(bind.error ?? add.error))}</p> : null}
               <DataTable
                 columns={[
                   { key: 'environment', header: t('t3.columns.environment'), render: row => (

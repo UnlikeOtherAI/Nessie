@@ -247,6 +247,7 @@ const devHostFacts = {
   localT3: z.enum(['available', 'unavailable', 'unknown']).optional(),
   memoryFreeBytes: bytes.nullable().optional(),
   activeT3Sessions: z.number().int().nonnegative().nullable().optional(),
+  standaloneT3: z.object({ available: z.boolean(), reason: z.string().nullable() }).optional(),
   toolchain: z.record(z.string(), z.enum(['available', 'missing', 'unknown'])).nullable().optional(),
 }
 
