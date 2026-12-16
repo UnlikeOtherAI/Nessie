@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep T3 Code planning replies private",
+  "changes": [
+    "Only the connection owner with Dev access can read the agent’s model and quota report. Large catalogues now show how many choices were omitted, and the report separates listed models from permission to start work."
+  ]
+}

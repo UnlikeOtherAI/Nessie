@@ -26,9 +26,14 @@ export const devAgentComputers = async (db: Prisma.TransactionClient, actor: Aut
   }, take: 200, orderBy: [{ label: 'asc' }, { id: 'asc' }] })
 }
 
+export type DevAllowanceObservation = {
+  provider: string; shared: string; checkedAt: string; remainingPercent: number | null; subscriptionsIncomplete: boolean
+}
+
 export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encryption: EncryptionKeyRingInput,
   actor: AuthorizedActionContext, agentId: string, now = new Date(),
-  environmentMachines: string[] = [], placement?: DevPlacement | null) => {
+  environmentMachines: string[] = [], placement?: DevPlacement | null,
+  observe?: (machineId: string, reading: DevAllowanceObservation) => void) => {
   const machines = await devAgentComputers(db, actor, agentId, environmentMachines, 'agent')
   const rows = []
   for (const machine of machines) {
@@ -37,6 +42,16 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     const running = await devRunningCount(db, machine.id)
     const allowances: DevAllowance[] = []
     if (load) for (const [index, subscription] of (hardware.snapshot?.subscriptions ?? []).entries()) {
+      if (observe && environmentMachines.includes(machine.id)) {
+        // Never correlate by name, plan or equal readings. Keep even the fingerprint local to this team.
+        const shared = subscription.accountKey && actor.tenant.teamId
+          ? keyedDigest(encryption, 'dev.shared-allowance', JSON.stringify([actor.tenant.organizationId,
+            actor.tenant.teamId, subscription.provider, subscription.accountKey])).slice(-24) : 'unknown'
+        observe(machine.id, { provider: subscription.provider, checkedAt: subscription.checkedAt, shared,
+          subscriptionsIncomplete: hardware.snapshot?.subscriptionsIncomplete === true,
+          remainingPercent: subscription.status === 'ready' && subscription.windows.length
+            ? Math.min(...subscription.windows.map(window => window.remainingPercent)) : null })
+      }
       if (subscription.status !== 'ready') continue
       const key = subscription.accountKey ?? subscription.account ?? subscription.sourceKey ?? String(index)
       const label = keyedDigest(encryption, 'dev.allowance', JSON.stringify([machine.id, subscription.provider, key])).slice(-16)

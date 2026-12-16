@@ -69,7 +69,10 @@ test('coding-session permissions have one group and retain explicit effectful ad
   const grantIds = new Set(CODING_SESSION_GRANT_DEFINITIONS.map((tool) => tool.id))
   const controls = ['dev_pause', 'dev_resume']
   assert.deepEqual(category.map((tool) => tool.id).sort(),
-    [...grantIds, ...DEV_THREAD_TOOLS.map((tool) => tool.id), ...controls].sort())
+    [...grantIds, ...DEV_THREAD_TOOLS.map((tool) => tool.id), ...controls, 'dev_t3_readiness'].sort())
+  const readiness = category.find(tool => tool.id === 'dev_t3_readiness')
+  assert.equal(readiness?.safe, true)
+  assert.equal(readiness?.requiresExplicitGrant, undefined)
   assert.ok(EFFECTFUL_TOOL_CATEGORY_IDS.has('coding-sessions'))
   for (const grant of category.filter((tool) => grantIds.has(tool.id))) {
     assert.equal(grant.requiresExplicitGrant, true, grant.id)

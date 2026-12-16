@@ -36,6 +36,18 @@ Start with existing release dates, calendar events and documents. Link the decis
 
 ## 4. Make a model choice that can actually run
 
+**Delivered in C1.** [Read-only T3 readiness](../standards/dev-section.md#read-only-t3-planning)
+lets the registered owner ask the granted CTO about a readable Nessie project
+in setup. Setup cannot launch. A ticket uses its own project. Compare the
+twice-weekly findings with listed models, effort controls, favourites, a requested
+T3 project default and quota per machine and provider. Only ticket work reports
+`nessieAdmission` for Nessie's own capacity and placement checks. Preflight
+reports `catalogMatch` for the exact environment, T3 project and selection.
+`no_reported_constraint` leaves authentication unknown. `no_adapter` concerns
+child tasks. `t3ProjectAdmission` remains `unknown_until_launch`. The configured
+choices in `recordedLaunches` cannot confirm which model ran. Keep native
+choices in `coding_session_list`.
+
 **Reuse.** An authorised person can set up [scheduled work](../../worker/src/run/schedule-tools.ts) with two weekdays and a time zone in conversation. Reuse that recurring task for public release research. A [ticket run](../../worker/src/run/execute/ticket-work-setup.ts) cannot create it. Keep the dated finding separate from live machine eligibility.
 
 | What the CTO can learn | What this proves |
@@ -46,7 +58,7 @@ Start with existing release dates, calendar events and documents. Link the decis
 | [Native coding-session list and start](../../worker/src/run/ticket-work-coding-sessions.ts) | A granted Claude Code or Codex connection can offer model and effort choices and record a reason. Local profile selection respects owner policy. Use only advertised options. |
 | [Dev T3 launch](../../packages/mcp-manage/src/dev-t3-client.ts) | The current launch passes project, title, message and request ID. Seeing an instance and model in a response does not let the CTO choose them. The [broker](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md) has separate grants. |
 
-**Build.** Give the agent a current, permission-filtered list of machine, provider instance, model and supported effort combinations, with observation time, capacity and comparable allowance where available. Use opaque identifiers and keep credentials on the computer. Carry the choice and [reason](../../worker/src/run/ticket-coding-model-guidance.ts) through Dev dispatch, validate again before spending and return the actual selection and result. Distinguish listed, currently permitted and successfully exercised. Verify each provider independently, including Gemini. Collect useful comparisons from similar completed work. Include time to acceptance, retries, cost where measured and defects found in review.
+**Left for C2.** Carry the choice and [reason](../../worker/src/run/ticket-coding-model-guidance.ts) through Dev dispatch, validate again before spending and record the actual selection and result in the launch receipt. Verify each provider independently, including Gemini. Compare similar completed work by time to acceptance, retries, measured cost and defects found in review.
 
 **Prove it.** Run the twice-weekly check across a restart. A newly announced model absent from the live list remains unavailable. Give the CTO two Codex and two Claude accounts with different grants and a duplicate login on another machine. Do not double-count capacity or leak the account owner. Compare a translation edit with an equally small permission change. Confirm a revoked choice is refused, an explicit user choice is honoured and a lost launch receipt never creates a second session.
 
