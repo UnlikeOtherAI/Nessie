@@ -203,6 +203,7 @@ const makeApp = (input: {
     bindings: [{ channel: { organizationId, projectId, teamId, visibility: 'public', systemChannelType: null,
       project: { id: projectId, teamId, organizationId, teams: [] }, members: [] } }],
   }
+  const publishedAttachmentIds = ['attachment-identity', 'attachment-working_rules']
   const prisma = {
     $executeRaw: async () => 0,
     $queryRaw: async (query: Prisma.Sql) => {
@@ -247,9 +248,16 @@ const makeApp = (input: {
       findUnique: async () => ({ documentCount: 2, id: 'migration-1' }),
     },
     // Both published empty sources exist. Recovery must not restage them.
-    attachment: { findMany: async () => [
-      { id: 'attachment-identity' }, { id: 'attachment-working_rules' },
-    ] },
+    attachment: {
+      findFirst: async ({ where }: { where: { id: string; organizationId: string } }) => {
+        assert.equal(where.organizationId, organizationId)
+        return publishedAttachmentIds.includes(where.id) ? { id: where.id } : null
+      },
+      findMany: async ({ where }: { where: { id: { in: string[] }; organizationId: string } }) => {
+        assert.equal(where.organizationId, organizationId)
+        return publishedAttachmentIds.filter(id => where.id.in.includes(id)).map(id => ({ id }))
+      },
+    },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {
       findMany: async () => [],
@@ -318,7 +326,7 @@ test('GET agent docs returns the readable agent home reference without recomputi
   const { app } = makeApp({ accessible: true, hasSpace: true })
   try {
     const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
-    assert.equal(response.statusCode, 200)
+    assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data, readableHome)
   } finally {
     await app.close()
@@ -333,7 +341,7 @@ test('GET system agent docs returns the immutable two-file projection without a 
   })
   try {
     const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
-    assert.equal(response.statusCode, 200)
+    assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data, {
       projectedCoreDocuments: [
         {
@@ -360,7 +368,7 @@ test('GET agent docs reports when an accessible agent home is not readable', asy
   const { app } = makeApp({ accessible: true, hasSpace: true, readable: false })
   try {
     const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
-    assert.equal(response.statusCode, 200)
+    assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data, { space: { canRead: false } })
   } finally {
     await app.close()
@@ -376,7 +384,7 @@ test('GET agent docs admits the live agent audience without a direct space membe
   })
   try {
     const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
-    assert.equal(response.statusCode, 200)
+    assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data, readableHome)
   } finally {
     await app.close()
@@ -403,7 +411,9 @@ test('GET agent docs applies the private-agent audience fence before returning a
       owner.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` }),
       sharedChannelReader.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` }),
     ])
+    assert.equal(ownerResponse.statusCode, 200, ownerResponse.body)
     assert.deepEqual(ownerResponse.json().data, readableHome)
+    assert.equal(readerResponse.statusCode, 200, readerResponse.body)
     assert.deepEqual(readerResponse.json().data, { space: { canRead: false } })
   } finally {
     await owner.app.close()
@@ -429,7 +439,7 @@ test('GET agent docs admits ordinary agents but refuses guessed installation age
     const installed = makeApp({ accessible: 'runtime', actorRole: role, hasSpace: true, installationOwned: true })
     try {
       const ordinaryResponse = await ordinary.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
-      assert.equal(ordinaryResponse.statusCode, 200, `${role} keeps ordinary document access`)
+      assert.equal(ordinaryResponse.statusCode, 200, `${role} keeps ordinary document access: ${ordinaryResponse.body}`)
       assert.deepEqual(ordinaryResponse.json().data, readableHome)
       const installedResponse = await installed.app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
       assert.equal(installedResponse.statusCode, 404, `${role} cannot read an installation agent by guessing its id`)
@@ -451,7 +461,7 @@ test('GET agent docs provisions required files for a legacy agent with no projec
   })
   try {
     const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
-    assert.equal(response.statusCode, 200)
+    assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data, readableHome)
     assert.equal(createCount(), 1)
     assert.deepEqual(journalWrites(), ['space_updated'])
@@ -464,10 +474,10 @@ test('GET agent docs provisions a missing agent home once when the tab is opened
   const { app, createCount, journalWrites } = makeApp({ accessible: true, hasSpace: false })
   try {
     const response = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
-    assert.equal(response.statusCode, 200)
+    assert.equal(response.statusCode, 200, response.body)
     assert.deepEqual(response.json().data, readableHome)
     const repeated = await app.inject({ method: 'GET', url: `/api/v1/agents/${agentId}/docs` })
-    assert.equal(repeated.statusCode, 200)
+    assert.equal(repeated.statusCode, 200, repeated.body)
     assert.equal(createCount(), 1)
     assert.deepEqual(journalWrites(), ['space_updated'])
   } finally {
