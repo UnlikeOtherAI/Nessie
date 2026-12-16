@@ -1,4 +1,19 @@
 {
+  "repository": {
+    "name": "GitHub / Forgejo",
+    "connect": "Ask the CTO in the project channel to connect the repository using your Nessie Computer. Include a ticket and a pull request.",
+    "open": "Open project channel",
+    "sender": "Sender",
+    "waiting": "Waiting for a signed test",
+    "verified": "Signed delivery verified",
+    "observed": "Received for this PR",
+    "poll": "Check separately",
+    "comments": "Comments",
+    "reviews": "Reviews",
+    "checks": "Checks",
+    "limit": "Events wait in the queue. Reading the current PR needs separate access. The test never starts work.",
+    "repair": "Ask the CTO to repair the sender or rotate its secret"
+  },
   "types": {
     "all": "All types",
     "manual": "Manual",

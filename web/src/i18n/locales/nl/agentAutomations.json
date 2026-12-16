@@ -134,6 +134,7 @@
       "Voor gesprekken, goedkeuringen en het stoppen van een run, zie <conversations>werken met een agent</conversations>."
     ]
   },
+  "repository": "Geef de CTO in het projectkanaal een GitHub- of Forgejo-repository, een pull request en een ticket. Gebruik een Nessie Computer met de repository-app en rechten om webhooks te beheren. Open de trigger en hervat deze na de ondertekende test. De test start geen werk. Vraag de CTO de verbinding te herstellen of de geheime sleutel te vervangen.",
   "sentry": {
     "title": "Sentry-issues omzetten in bugtickets",
     "steps": [

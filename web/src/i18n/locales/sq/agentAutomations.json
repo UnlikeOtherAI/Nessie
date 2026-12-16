@@ -134,6 +134,7 @@
       "Për bisedat, miratimet dhe ndalimin e një ekzekutimi, shihni <conversations>punën me një agjent</conversations>."
     ]
   },
+  "repository": "Në kanalin e projektit, tregojini drejtorit teknik depon në GitHub ose Forgejo, kërkesën për bashkim dhe detyrën. Përdorni një Nessie Computer me aplikacionin e depove dhe të drejtat për menaxhimin e webhook-eve. Hapni aktivizuesin dhe rifillojeni pas testit të nënshkruar. Testi nuk nis punë. Kërkojini drejtorit teknik të riparojë lidhjen ose të ndryshojë çelësin sekret.",
   "sentry": {
     "title": "Ktheni problemet e Sentry në bileta gabimesh",
     "steps": [

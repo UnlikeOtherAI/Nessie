@@ -319,3 +319,47 @@ must leave that run cancelled before it starts, with zero sink requests and
 no new assistant reply. The regular
 route suite exercises admission and resource reads without starting a model
 transport. An earlier unguarded HTTP 401 is excluded from execution evidence.
+
+## Project repository senders
+
+The home is **Automations → Triggers**. Choose Webhook → GitHub / Forgejo to
+open the project conversation. The requester needs project access, organisation
+owner or administrator rights, and an agent with Project operator and a live
+Computer grant. The agent must be bound to the destination channel. Issue
+import and T3 PR tools are independent.
+
+The Computer owner adds a stdio app named `nessie-repository` in Local apps.
+Use an installed worker build with its workspace dependencies. Set the command
+to the following argv, replacing the paths, the public API origin and the exact
+repository URLs. Only list repositories the owner permits this app to manage.
+
+```text
+node /absolute/path/worker/dist/repository-hooks/local-app.js https://api.nessie.works https://github.com/owner/repo https://forge.example/owner/repo
+```
+
+Grant the local-apps tool pair and approve the Computer revision. Sign in on
+that Computer using `gh auth login` or `fj auth login`. The app calls `gh api`
+with writes on stdin. For Forgejo it uses the matching host in the CLI's
+`keys.json` and calls the HTTPS instance API without redirects. For a custom
+CLI location set `FJ_KEYS_FILE` on the Computer to the file path. Never paste
+a token, signing secret, or raw CLI result into the conversation.
+
+In the live project channel use `agent_trigger_create` with `type: webhook`,
+`agentId`, `targetChannelId` and only `config.repository`. Supply `provider`
+(`github` or `forgejo`), `host`, `repository` (owner/name), `pr` (number),
+`ticketId` and, with several Computers, `executorId`. A signed test can only
+record a receipt for a live destination. It never starts a run. Check
+`agent_trigger_list` or the linked delivery history. A ping verifies the
+sender. Only matching PR or head events count towards observed coverage.
+Use `agent_trigger_update` with `enabled: true` or Resume after verification.
+
+Repeat the create request to reconcile a lost response. A short lease
+serializes setup. Repair or rotation uses the same request with
+`config.repository.action` set to `repair` or `rotate`. Both pause and require
+a fresh test. GitHub updates its hook. Forgejo's edit endpoint ignores
+`config.secret`, so the app replaces only the previously saved hook after
+checking its ID and exact callback. Duplicate or moved hooks require owner
+review. Remove the app grant after setup if desired. Enabled senders queue
+bounded, deduplicated receipts without starting work. Current PR status stays
+unverified without an independent read grant, including while the only
+permitted Computer is offline. The installer's login is never a polling grant.

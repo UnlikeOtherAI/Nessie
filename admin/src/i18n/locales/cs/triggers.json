@@ -1,4 +1,19 @@
 {
+  "repository": {
+    "name": "GitHub / Forgejo",
+    "connect": "Požádejte CTO v kanálu projektu, aby pomocí vašeho Nessie Computer připojil repozitář. Uveďte úkol a pull request.",
+    "open": "Otevřít kanál projektu",
+    "sender": "Odesílatel",
+    "waiting": "Čeká se na podepsaný test",
+    "verified": "Podepsaná zpráva ověřena",
+    "observed": "Přijato pro tento PR",
+    "poll": "Ověřit zvlášť",
+    "comments": "Komentáře",
+    "reviews": "Recenze",
+    "checks": "Kontroly",
+    "limit": "Události čekají ve frontě. Čtení aktuálního PR vyžaduje samostatný přístup. Test nikdy nespustí práci.",
+    "repair": "Požádat CTO o opravu odesílatele nebo výměnu tajného klíče"
+  },
   "types": {
     "all": "Všechny typy",
     "manual": "Ruční",

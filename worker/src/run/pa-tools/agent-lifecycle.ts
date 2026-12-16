@@ -19,7 +19,8 @@ import {
   updateAgentTrigger,
   visibleTriggerWhere,
 } from '@nessie/team-admin'
-import { AgentTriggerStatusSchema, AgentTriggerVisibilitySchema, parseAgentId } from '@nessie/schemas'
+import { repositoryStatus } from './repository-setup.js'
+import { readRepositorySource, AgentTriggerStatusSchema, AgentTriggerVisibilitySchema, parseAgentId } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -76,9 +77,12 @@ export const runAgentTriggerListTool = async (
   })).map((trigger) => trigger.id)) : null
   const triggers = scoped ? records.filter((trigger) => scoped.has(trigger.id)) : records
   if (triggers.some((trigger) => trigger.visibility === 'private')) recordPrivateTriggerReceipt(context, member)
-  const lines = triggers.map((trigger) =>
-    `- ${triggerLink(trigger)} | type=${trigger.type} | status=${trigger.done ? 'done' : trigger.status}`
-    + ` | enabled=${trigger.enabled} | visibility=${trigger.visibility}`)
+  const lines = triggers.map((trigger) => {
+    const source = readRepositorySource(trigger.config)
+    return `- ${triggerLink(trigger)} | type=${trigger.type} | status=${trigger.done ? 'done' : trigger.status}`
+      + ` | enabled=${trigger.enabled} | visibility=${trigger.visibility}`
+      + (source ? ' ' + repositoryStatus(source) : '')
+  })
   if (lines.length === 0) {
     lines.push(ownPrivate ? 'This agent has no visible triggers.' : 'This agent has no team-wide triggers here.')
   }

@@ -135,6 +135,7 @@ export const createExecutorCommandDispatch = (input: {
   // Before the command exists: whatever the program answers, a failure
   // included, is its output, and a catalog page is as much a read as a call.
   if (HOST_OUTPUT_OPERATION_KEYS.has(target.operationKey)) input.recordHostOutput()
+  const inputSummary = toolName === 'agent_trigger_create' ? 'Repository setup' : summarizeToolInput(args)
   const startedAt = new Date()
   const commandId = randomUUID()
   const toolCallRecordId = randomUUID()
@@ -215,7 +216,7 @@ export const createExecutorCommandDispatch = (input: {
         data: {
           id: toolCallRecordId,
           agentId: input.agentId,
-          inputSummary: summarizeToolInput(args),
+          inputSummary,
           runId: input.runId,
           startedAt,
           toolName,
@@ -258,13 +259,13 @@ export const createExecutorCommandDispatch = (input: {
     throw error
   })
   if ('refused' in created) {
-    return { kind: 'result', result: { inputSummary: summarizeToolInput(args), ...executorDispatchResult(created.refused) } }
+    return { kind: 'result', result: { inputSummary, ...executorDispatchResult(created.refused) } }
   }
   if ('sessionUnavailable' in created) {
     return {
       kind: 'result',
       result: {
-        inputSummary: summarizeToolInput(args),
+        inputSummary,
         output: created.sessionUnavailable === 'coding_session'
           ? 'The coding session is no longer available for this run.'
           : 'The browser session is no longer available for this run.',
@@ -318,7 +319,7 @@ export const createExecutorCommandDispatch = (input: {
   return {
     kind: 'result',
     result: {
-      inputSummary: summarizeToolInput(args), ...executorDispatchResult(result), toolCallRecordId: created.toolCallId,
+      inputSummary, ...executorDispatchResult(result), toolCallRecordId: created.toolCallId,
     },
   }
 }

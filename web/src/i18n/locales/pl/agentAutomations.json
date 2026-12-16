@@ -134,6 +134,7 @@
       "Informacje o rozmowach, zatwierdzeniach i zatrzymywaniu uruchomienia znajdziesz w części <conversations>praca z agentem</conversations>."
     ]
   },
+  "repository": "W kanale projektu podaj CTO repozytorium GitHub lub Forgejo, pull request i zgłoszenie. Użyj Nessie Computer z aplikacją do repozytoriów i uprawnieniami do zarządzania webhookami. Po podpisanym teście otwórz wyzwalacz i wznów jego działanie. Test nie rozpoczyna pracy. Poproś CTO o naprawę połączenia lub wymianę tajnego klucza.",
   "sentry": {
     "title": "Zamieniaj problemy z Sentry w zgłoszenia błędów",
     "steps": [

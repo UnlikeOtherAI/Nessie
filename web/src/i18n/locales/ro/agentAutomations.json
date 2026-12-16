@@ -134,6 +134,7 @@
       "Pentru conversații, aprobări și oprirea unei rulări, vedeți <conversations>lucrul cu un agent</conversations>."
     ]
   },
+  "repository": "În canalul proiectului, indică-i directorului tehnic un depozit GitHub sau Forgejo, o cerere de integrare și un tichet. Folosește un Nessie Computer cu aplicația pentru depozite și drepturi de gestionare a webhookurilor. Deschide declanșatorul și reactivează-l după testul semnat. Testul nu pornește lucrul. Cere-i directorului tehnic să repare conexiunea sau să schimbe cheia secretă.",
   "sentry": {
     "title": "Transformați problemele Sentry în tichete de eroare",
     "steps": [

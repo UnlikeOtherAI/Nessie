@@ -1,3 +1,4 @@
+import { updateRepositoryTrigger } from './repository-trigger.js'
 import { EXPLICIT_START_DELIVERY } from './manual-trigger-delivery.js'
 import { mailRoutingTriggerWhere } from './mail-routing-trigger-access.js'
 import { withMailRoutingDestination } from './mail-automation-destination.js'
@@ -8,22 +9,15 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import { preparePrivateTicketOwnerGrantFromActor, extractTriggerEffectiveUserId, parseIntervalMinutes, parseScheduledCronConfig } from '@nessie/runtime'
 import {
-  buildPage,
-  decodeKeysetCursor,
   HumanAuthorizationOriginSchema,
   BoardResearchAuthorizationSchema,
   isInternalEventTriggerConfig,
-  resolvePageLimit,
-  type AgentDoneTriggerListQuery,
-  type AgentTriggerListQuery,
   type AgentTriggerRecord,
   type AgentTriggerStatus,
-  type PaginationMeta,
   type ScheduledTriggerLaunchOrigin,
   type UoaSessionIdentity,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { doneOneOffScheduleWhere, liveTriggerWhere } from './trigger-done.js'
 import { updateInternalEventTrigger } from './trigger-internal-event-write.js'
 import { mergeTriggerConfigPreservingIdentity, stripServerOwnedTriggerConfig } from './trigger-config-identity.js'
 import { approvesAsCarriedPerson, carriedWorkChanged, stampCarriedAuthority } from './trigger-carried-authority.js'
@@ -46,7 +40,6 @@ import {
 import { endTicketWorkForTrigger } from './ticket-trigger-teardown.js'
 import {
   isOwnPersonalAssistantChannel,
-  type AgentTriggerHolder,
 } from './personal-assistant-triggers.js'
 import { visibleTriggerWhere, type TriggerVisibility } from './trigger-visibility.js'
 import { changeTriggerVisibility } from './trigger-visibility-change.js'
@@ -71,80 +64,7 @@ const personalAssistantTriggerTeamId = async (
 export const OPEN_EVENT_STAYS_OPEN =
   'this trigger listens to open events; create another trigger for a catalogue event'
 
-/**
- * An agent's triggers; on the Personal Assistant, only the ones `holder` set up
- * (`resolveAgentTriggerHolder`). `state: 'live'` leaves out the done one-off
- * schedules, which `listDoneAgentTriggers` pages.
- */
-export const listAgentTriggers = async (
-  prisma: PrismaClient,
-  agentId: string,
-  holder: AgentTriggerHolder = { authorUserId: null },
-  query: AgentTriggerListQuery = {},
-): Promise<AgentTriggerRecord[]> =>
-  (await prisma.agentTrigger.findMany({
-    where: query.state === 'live'
-      ? { AND: [agentTriggerHolderWhere(agentId, holder), liveTriggerWhere] }
-      : agentTriggerHolderWhere(agentId, holder),
-    orderBy: { createdAt: 'asc' },
-  })).map((trigger) => mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE))
-
-/**
- * A page of an agent's done one-off schedules, newest first.
- *
- * They are paged because they only ever accumulate: every reminder an agent
- * was asked for leaves one. The count and the page read the same admitted
- * scope in one snapshot, as the delivery history does.
- */
-export const listDoneAgentTriggers = async (
-  prisma: PrismaClient | Prisma.TransactionClient,
-  agentId: string,
-  holder: AgentTriggerHolder,
-  query: AgentDoneTriggerListQuery,
-): Promise<{ data: AgentTriggerRecord[]; meta: PaginationMeta }> => {
-  const where: Prisma.AgentTriggerWhereInput = {
-    AND: [
-      agentTriggerHolderWhere(agentId, holder),
-      doneOneOffScheduleWhere,
-      ...(query.threadId ? [{ targetThreadId: query.threadId }] : []),
-    ],
-  }
-  const cursor = decodeKeysetCursor(query.cursor)
-  const backward = query.direction === 'backward'
-  const boundary: Prisma.AgentTriggerWhereInput = cursor ? { OR: [
-    { createdAt: backward ? { gt: cursor.createdAt } : { lt: cursor.createdAt } },
-    { createdAt: cursor.createdAt, id: backward ? { gt: cursor.id } : { lt: cursor.id } },
-  ] } : {}
-  const limit = resolvePageLimit(query.limit)
-  const readPage = (tx: Prisma.TransactionClient) => Promise.all([
-    tx.agentTrigger.count({ where }),
-    tx.agentTrigger.findMany({
-      where: { AND: [where, boundary] },
-      take: limit + 1,
-      orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }],
-    }),
-  ])
-  const [total, rows] = '$transaction' in prisma
-    ? await prisma.$transaction(readPage, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
-    : await readPage(prisma)
-  const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
-  return {
-    data: page.data.map((trigger) => mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE)),
-    meta: page.meta,
-  }
-}
-
-export const getAgentTrigger = async (
-  prisma: PrismaClient,
-  scope: AgentTriggerScope,
-): Promise<AgentTriggerRecord | null> => {
-  const trigger = await prisma.agentTrigger.findFirst({
-    where: { AND: [agentTriggerScopeWhere(scope, true),
-      { deliveries: { none: { source: EXPLICIT_START_DELIVERY } } }] },
-  })
-  return trigger ? mapTriggerRecord(trigger) : null
-}
-
+export { getAgentTrigger, listAgentTriggers, listDoneAgentTriggers } from './trigger-queries.js'
 export { issueWebhookSecret, type WebhookSecretIssue } from './trigger-webhook-secret.js'
 
 /**
@@ -375,9 +295,15 @@ export const updateAgentTrigger = async (
     },
   })
   if (!existing) return null
+  if (existing.managedSourceKey?.startsWith('repository:')) {
+    return updateRepositoryTrigger(prisma, existing, input, options.actorContext?.tenant.teamId)
+  }
   if (existing.managedSourceKey) {
     throw new TriggerConfigRefusalError([{ path: 'config',
       reason: 'Change this trigger through the mailbox or Clients channel that owns it.' }])
+  }
+  if (existing.type === 'webhook' && input.config && Object.hasOwn(input.config, 'repository')) {
+    throw new TriggerConfigRefusalError([{ path: 'repository', reason: 'Connect the repository in a live project conversation.' }])
   }
   if (existing.type === 'webhook' && isJsonRecord(existing.config) && existing.config.sentry
     && (existing.status === 'needs_reauthorization' && (input.enabled !== undefined || input.status !== undefined)
@@ -543,3 +469,4 @@ export const deleteAgentTrigger = async (
     return (await tx.agentTrigger.deleteMany({ where: agentTriggerScopeWhere(scope) })).count > 0
   })
 }
+export { repositoryDestinationLive } from './repository-trigger.js'

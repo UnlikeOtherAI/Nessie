@@ -134,6 +134,7 @@
       "O konverzáciách, schváleniach a zastavení behu pozri <conversations>prácu s agentom</conversations>."
     ]
   },
+  "repository": "V kanáli projektu oznámte CTO repozitár na GitHube alebo Forgejo, pull request a úlohu. Použite Nessie Computer s aplikáciou pre repozitáre a právami na správu webhookov. Po podpísanom teste otvorte a obnovte spúšťač. Test nespustí prácu. O opravu pripojenia alebo výmenu tajného kľúča požiadajte CTO.",
   "sentry": {
     "title": "Premeňte problémy zo Sentry na chybové tikety",
     "steps": [

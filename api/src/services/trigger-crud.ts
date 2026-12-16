@@ -1,8 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { agentInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
 import { isJsonRecord, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { InternalEventScopeKindSchema, readSentryWebhookSettings, type AuthorizedActionContext } from '@nessie/schemas'
+import { InternalEventScopeKindSchema, readSentryWebhookSettings, readRepositorySource, repositoryVerified, type AuthorizedActionContext } from '@nessie/schemas'
 import {
+  repositoryDestinationLive,
   acquireAgentTodoAgentLock,
   rearmSentryWebhookDeliveries,
   sentryTriggerResumeRefusal,
@@ -209,6 +210,11 @@ export const resumeAgentTrigger = async (
       ...(options.revision ? [triggerRevisionWhere(options.revision)] : [])),
   })
   if (!existing) return null
+  const repository = readRepositorySource(existing.config)
+  if (repository && (!repositoryVerified(repository) || repository.teamId !== scope.teamId
+    || !await repositoryDestinationLive(prisma, repository, existing.agentId, existing.targetChannelId))) {
+    throw new TriggerResumeError('Verify the signed delivery and the project ticket before enabling this trigger.')
+  }
   const triggerId = existing.id
   const sentry = existing.type === 'webhook' && readSentryWebhookSettings(existing.config) !== null
   if (sentry) {
@@ -301,6 +307,8 @@ export const resumeAgentTrigger = async (
           ? { ticketEventsAfter: new Date() } : {}),
         healthDetail: null,
         healthReason: null,
+        ...(repository ? { config: { ...configRecord,
+          repositorySource: { ...repository, testing: false } } as Prisma.InputJsonValue } : {}),
         ...(existing.eventName && resumer
           ? { config: { ...configRecord, installedByUserId: resumer.userId } as Prisma.InputJsonValue }
           : {}),

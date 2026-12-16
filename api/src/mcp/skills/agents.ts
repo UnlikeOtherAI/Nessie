@@ -26,6 +26,8 @@ export const agentsSkill: SectionSkill = {
       + 'For pendingDrafts, direct the person to aboutPath to review and choose the version in Nessie.',
     'No tool here deletes or transfers an agent, sets its portrait or hires a Nessie recruit: the person does '
       + 'that in Nessie.',
+    'Connect, repair or rotate a GitHub or Forgejo sender in a live project conversation with the CTO. '
+      + 'Use nessie_agent_triggers_list to check signed delivery proof before enabling it.',
     'nessie_agent_trigger_write (`action` delete) refuses a trigger that has fired; turn it off with `action` update. '
       + 'Template tools are for platform super users.',
   ],

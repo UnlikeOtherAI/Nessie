@@ -1,0 +1,43 @@
+import { randomUUID } from 'node:crypto'
+import { z } from 'zod'
+import { REPOSITORY_SETUP_SERVER, RepositoryReplySchema, type RepositoryReply, type RepositorySetup } from '@nessie/schemas'
+import type { ExecutorCommandDispatch, ExecutorCommandTarget } from './executor-command-dispatch.js'
+
+export type RepositoryComputer = (input: {
+  setup: RepositorySetup
+  sender?: { actor: string; repositoryId: string; hookId?: string; triggerId: string; sealed: string }
+}, signal?: AbortSignal) => Promise<RepositoryReply>
+
+const response = z.object({ success: z.literal(true),
+  content: z.tuple([z.object({ type: z.literal('text'), text: z.string().max(4096) })]) })
+
+export const repositoryComputer = (
+  target: ExecutorCommandTarget, executorId: string, dispatch: ExecutorCommandDispatch,
+  finish: (id: string, success: boolean) => Promise<void>,
+): RepositoryComputer => async (input, signal) => {
+  if (input.setup.executorId && input.setup.executorId !== executorId) return { kind: 'refused', reason: 'offline' }
+  const outcome = await dispatch(target, 'agent_trigger_create', {
+    server: REPOSITORY_SETUP_SERVER, tool: 'setup', arguments: input,
+  }, randomUUID(), { signal })
+  if (outcome.kind === 'expired') return { kind: 'refused', reason: 'uncertain' }
+  const { result } = outcome
+  let reply: RepositoryReply = { kind: 'refused', reason: 'offline' }
+  try {
+    const document = response.parse(JSON.parse(result.output))
+    reply = RepositoryReplySchema.parse(JSON.parse(document.content[0].text))
+  } catch { /* Never forward raw host output or schema errors. */ }
+  if (result.toolCallRecordId) await finish(result.toolCallRecordId, reply.kind !== 'refused')
+  return reply
+}
+
+export const offerRepositoryComputer = (
+  bindings: Array<{ id: string; operationKey: string; executorId: string;
+    executor: { pairingOwnerUserId: string | null }; capabilityRevision: { descriptor: unknown } | null }>,
+  owner: string | undefined, servers: (descriptor: unknown) => readonly string[], dispatch: ExecutorCommandDispatch,
+  finish: (id: string, success: boolean) => Promise<void>,
+): RepositoryComputer | undefined => {
+  const binding = bindings.find(row => row.operationKey === 'mcp.call' && owner && row.executor.pairingOwnerUserId === owner
+    && servers(row.capabilityRevision?.descriptor).includes(REPOSITORY_SETUP_SERVER))
+  return binding ? repositoryComputer({ operationKey: 'mcp.call', bindingId: binding.id, sessionId: null,
+    sessionProfile: null, codingSessionsServer: null }, binding.executorId, dispatch, finish) : undefined
+}

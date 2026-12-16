@@ -134,6 +134,7 @@
       "Konverzace, schvalování a zastavení běhu popisuje <conversations>práce s agentem</conversations>."
     ]
   },
+  "repository": "V kanálu projektu sdělte CTO repozitář na GitHubu nebo Forgejo, pull request a úkol. Použijte Nessie Computer s aplikací pro repozitáře a oprávněním spravovat webhooky. Po podepsaném testu otevřete a obnovte spouštěč. Test nespustí práci. O opravu připojení nebo výměnu tajného klíče požádejte CTO.",
   "sentry": {
     "title": "Proměňte problémy ze Sentry v chybové úkoly",
     "steps": [

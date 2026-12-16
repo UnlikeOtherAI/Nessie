@@ -57,6 +57,10 @@ export const combineExecutorToolsets = (machines: Machine[]): ExecutorToolset =>
   }
   const codingDescriptors = descriptors.filter((descriptor) => isCodingSessionToolName(descriptor.toolName))
   return {
+    repositorySetup: async (input, signal) => {
+      const machine = machines.find(item => item.executorId === input.setup.executorId)
+      return machine?.toolset.repositorySetup?.(input, signal) ?? { kind: 'refused', reason: 'offline' }
+    },
     descriptors,
     handledNames: new Set(descriptors.map((descriptor) => descriptor.toolName)),
     machines: machines.map(({ executorId, label, toolset }) => ({

@@ -1,4 +1,19 @@
 {
+  "repository": {
+    "name": "GitHub / Forgejo",
+    "connect": "Nel canale del progetto chiedi al CTO di collegare il repository tramite il tuo Nessie Computer. Indica un ticket e una pull request.",
+    "open": "Apri il canale del progetto",
+    "sender": "Mittente",
+    "waiting": "In attesa di un test firmato",
+    "verified": "Consegna firmata verificata",
+    "observed": "Ricevuto per questa PR",
+    "poll": "Verifica separatamente",
+    "comments": "Commenti",
+    "reviews": "Revisioni",
+    "checks": "Controlli",
+    "limit": "Gli eventi restano in coda. Per leggere la PR attuale serve un accesso separato. Il test non avvia il lavoro.",
+    "repair": "Chiedi al CTO di ripristinare il mittente o cambiare la chiave segreta"
+  },
   "types": {
     "all": "Tutti i tipi",
     "manual": "Manuale",

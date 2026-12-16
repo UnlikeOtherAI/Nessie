@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { openDialog, openPage, VIEWPORTS, assertNoSidewaysScroll } from './helpers.mjs'
+
+const browser = await launchBrowser()
+try {
+  for (const { name, options } of VIEWPORTS) {
+    const { dialog, context, page, errors } = await openDialog(browser, options, 'create')
+    await dialog.locator('input[type="radio"][value="webhook"]').check()
+    await dialog.locator('#webhook-source').selectOption('repository')
+    await dialog.getByRole('link', { name: 'Open project channel' }).waitFor()
+    assert.equal(await dialog.getByRole('button', { name: 'Create trigger', exact: true }).count(), 0)
+    await assertNoSidewaysScroll(page, name)
+    assert.deepEqual(errors, [])
+    await context.close()
+    for (const state of ['waiting', 'verified']) {
+      const view = await openPage(browser, options, 'visibility&repository=' + state)
+      const row = view.page.getByTestId('agent-trigger-row').filter({ hasText: 'Repository test' })
+      await row.waitFor()
+      assert.equal(await row.getByRole('button', { name: 'Resume' }).count(), state === 'verified' ? 1 : 0)
+      await row.getByRole('link', { name: 'Repository test' }).click()
+      await view.page.getByText(state === 'verified' ? /Signed delivery verified/ : /Waiting for a signed test/).first().waitFor()
+      await view.page.getByText('Comments, Checks', { exact: true }).waitFor()
+      await view.page.getByRole('link', { name: /repair the sender/ }).waitFor()
+      await assertNoSidewaysScroll(view.page, name)
+      assert.deepEqual(view.errors, [])
+      await view.context.close()
+    }
+    console.log(name, 'repository setup and proof passed')
+  }
+} finally { await browser.close() }

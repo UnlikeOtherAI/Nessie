@@ -1,3 +1,4 @@
+import { REPOSITORY_SIGNALS, readRepositorySource, repositoryVerified } from '@nessie/schemas'
 import { WeeklyProjectionPermission } from './WeeklyProjectionPermission'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -58,6 +59,9 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
   const internalEventFacts = useInternalEventFacts(trigger)
   const email = emailStateFromTrigger(trigger)
   const sentry = isSentryTrigger(trigger)
+  const source = readRepositorySource(trigger.config)
+  const signals = (values: readonly (typeof REPOSITORY_SIGNALS)[number][]) =>
+    values.map(signal => t(`repository.${signal}`)).join(', ') || '—'
   const teamFact = canManage && canRunTriggerNow(trigger) ? 'visibility.teamRunNowFact' : 'visibility.teamFact'
   const visibilityFact = sentry ? 'visibility.sentryFact'
     : trigger.visibility === 'private' ? 'visibility.privateFact' : teamFact
@@ -96,7 +100,13 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
           ...(trigger.agentId && trigger.visibility
             ? [{ label: t('visibility.label'), value: t(visibilityFact) }]
             : []),
-          ...(acts ? [] : [{ label: t('facts.schedule'), value: getScheduleSummary(trigger) }]),
+          ...(source ? [
+            { label: t('repository.name'), value: source.host + '/' + source.repository + ' #' + source.pr + ' → ' + source.base },
+            { label: t('repository.sender'), value: source.actor + ' · ' + t(repositoryVerified(source) ? 'repository.verified' : 'repository.waiting') },
+            { label: t('repository.observed'), value: signals(source.observed) },
+            { label: t('repository.poll'), value: signals(REPOSITORY_SIGNALS.filter(signal => !source.observed.includes(signal))) },
+          ] : []),
+          ...(acts || source ? [] : [{ label: t('facts.schedule'), value: getScheduleSummary(trigger) }]),
           ...(!trigger.done && trigger.status === 'active'
             && (trigger.nextRunAt || trigger.type === 'scheduled' || trigger.type === 'interval')
             ? [
@@ -108,7 +118,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
                 },
               ]
             : []),
-          ...(trigger.privateManualStart ? [] : [{ label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) }]),
+          ...(trigger.privateManualStart || source ? [] : [{ label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) }]),
           ...(eventNames.length > 0 && emailFacts.length === 0
             ? [{ label: t('facts.events'), value: eventNames.join(', ') }]
             : []),
@@ -130,7 +140,12 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
       ) : null}
       <EmailTriggerSourceSummary agentName={agentName} trigger={trigger} />
       {privateReplies ? <EmailTriggerReplyConsentSection agentName={agentName} trigger={trigger} /> : null}
-      {trigger.type === 'webhook' ? (
+      {source ? <div className="grid gap-2 text-sm text-[color:var(--tx2)]">
+        <p>{t('repository.limit')}</p>
+        {canManage && trigger.targetChannelId ? <Link className="admin-link" to={'/channels/' + trigger.targetChannelId}>
+          {t('repository.repair')}
+        </Link> : null}
+      </div> : trigger.type === 'webhook' ? (
         <section>
           <SectionLabel>{t('facts.webhookEndpoint')}</SectionLabel>
           {sentryWebhook || !signedWebhook ? <p className="mt-1 text-xs text-[color:var(--tx3)]">

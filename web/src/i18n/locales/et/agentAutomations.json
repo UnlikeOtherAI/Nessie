@@ -134,6 +134,7 @@
       "Vestluste, kinnituste ja töö peatamise kohta vaata <conversations>agendiga töötamist</conversations>."
     ]
   },
+  "repository": "Andke CTO-le projekti kanalis GitHubi või Forgejo hoidla, liitmistaotlus ja tööpilet. Kasutage Nessie Computerit koos hoidlarakenduse ja veebihaakide haldamise õigustega. Avage päästik ja jätkake pärast allkirjastatud testi. Test ei käivita tööd. Paluge CTO-l ühendus parandada või salavõti vahetada.",
   "sentry": {
     "title": "Muuda Sentry probleemid veateadeteks",
     "steps": [

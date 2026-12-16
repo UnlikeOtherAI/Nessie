@@ -134,6 +134,7 @@
       "A beszélgetésekről, jóváhagyásokról és a futtatás leállításáról lásd: <conversations>munka egy ügynökkel</conversations>."
     ]
   },
+  "repository": "A projekt csatornáján adja meg a CTO-nak a GitHub- vagy Forgejo-tárolót, a pull requestet és a jegyet. Használjon olyan Nessie Computert, amelyen elérhető a tárolóalkalmazás és a webhookok kezelési joga. Az aláírt teszt után nyissa meg és indítsa újra az eseményindítót. A teszt nem indít munkát. Kérje a CTO-t a kapcsolat javítására vagy a titkos kulcs cseréjére.",
   "sentry": {
     "title": "Sentry-hibákból hibajegyek készítése",
     "steps": [

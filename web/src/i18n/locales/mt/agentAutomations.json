@@ -134,6 +134,7 @@
       "Għal konversazzjonijiet, approvazzjonijiet u biex twaqqaf tmexxija, ara <conversations>taħdem ma’ aġent</conversations>."
     ]
   },
+  "repository": "Fil-kanal tal-proġett, agħti lis-CTO repożitorju ta’ GitHub jew Forgejo, talba għall-inkorporazzjoni u biljett. Uża Nessie Computer bl-app tar-repożitorji u bil-permessi biex timmaniġġja l-webhooks. Iftaħ il-grillu u erġa’ attivah wara t-test iffirmat. It-test ma jibda l-ebda xogħol. Itlob lis-CTO jsewwi l-konnessjoni jew jibdel iċ-ċavetta sigrieta.",
   "sentry": {
     "title": "Ibdel il-kwistjonijiet ta’ Sentry f’biljetti tal-bugs",
     "steps": [

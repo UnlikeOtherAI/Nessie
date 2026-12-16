@@ -94,7 +94,12 @@ export const IntervalTriggerConfigSchema = z
   .describe('Runs every so many minutes.')
 
 export const WebhookTriggerConfigSchema = z
-  .object({ prompt: promptField })
+  .object({ prompt: promptField, repository: z.record(z.unknown()).optional().describe(
+    'Project operator in chat only. Supply provider (github or forgejo), host, repository (owner/name), pr (number), '
+    + 'ticketId and optional executorId on create, with the project targetChannelId. Starts paused. '
+    + 'Repeat to reconcile. Use action repair or rotate for an existing sender. Never supply credentials. '
+    + 'Check proof with agent_trigger_list before enabling via agent_trigger_update.',
+  ) })
   .passthrough()
   .describe(
     'Runs when a request reaches its intake URL. Its secret is created on the trigger page and shown once.',

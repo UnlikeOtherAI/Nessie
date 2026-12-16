@@ -134,6 +134,7 @@
       "Za razgovore, odobrenja i zaustavljanje pokretanja pogledajte <conversations>rad s agentom</conversations>."
     ]
   },
+  "repository": "U kanalu projekta navedite tehničkom direktoru repozitorij na GitHubu ili Forgeju, zahtjev za spajanje i zadatak. Koristite Nessie Computer s aplikacijom za repozitorije i dozvolama za webhookove. Otvorite okidač i nastavite nakon potpisanog testa. Test ne pokreće rad. Zatražite od tehničkog direktora popravak veze ili zamjenu tajnog ključa.",
   "sentry": {
     "title": "Pretvorite Sentry probleme u tikete za greške",
     "steps": [

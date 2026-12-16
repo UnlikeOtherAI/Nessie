@@ -24,6 +24,14 @@ export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
   const { t: commonText } = useTranslation('common')
   const joinLink = useRef<HTMLAnchorElement>(null)
   useEffect(() => { if (joinChannelId) joinLink.current?.focus() }, [joinChannelId])
+  if (form.triggerType === 'webhook' && form.targetKind === 'agent' && form.webhook?.source === 'repository') {
+    return <div className="flex flex-wrap justify-end gap-2">
+      <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">{t('editor.cancel')}</button>
+      {form.targetChannelId ? <Link className="admin-button admin-button-primary" to={'/channels/' + form.targetChannelId}>
+        {t('repository.open')}
+      </Link> : null}
+    </div>
+  }
   const join = joinChannelId ? <Link ref={joinLink} data-testid="email-join-channel" className="admin-link mt-2 block"
     to={'/channels/' + joinChannelId}>
     {t('emailReceived.openChannelToJoin')}

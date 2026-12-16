@@ -134,6 +134,7 @@
       "关于对话、审批和停止运行，请参阅<conversations>与智能体协作</conversations>。"
     ]
   },
+  "repository": "在项目频道中，向 CTO 提供 GitHub 或 Forgejo 仓库、拉取请求和工单。请使用已安装仓库应用并具备 Webhook 管理权限的 Nessie Computer。签名测试后，打开触发器并恢复运行。测试不会启动工作。如需修复连接或轮换密钥，请联系 CTO。",
   "sentry": {
     "title": "将 Sentry 问题转为缺陷工单",
     "steps": [

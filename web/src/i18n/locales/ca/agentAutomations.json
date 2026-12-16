@@ -134,6 +134,7 @@
       "Per a les converses, les aprovacions i per aturar una execució, consulta <conversations>treballar amb un agent</conversations>."
     ]
   },
+  "repository": "Al canal del projecte, indica al CTO un repositori de GitHub o Forgejo, una sol·licitud de fusió i un tiquet. Fes servir un Nessie Computer amb l’aplicació de repositoris i permisos per gestionar webhooks. Obre l’activador i reprèn-lo després de la prova signada. La prova no inicia cap feina. Demana al CTO que repari la connexió o canviï la clau secreta.",
   "sentry": {
     "title": "Converteix les incidències de Sentry en tiquets d'error",
     "steps": [

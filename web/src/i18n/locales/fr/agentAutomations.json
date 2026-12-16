@@ -134,6 +134,7 @@
       "Pour les conversations, les approbations et l’arrêt d’une exécution, voir <conversations>travailler avec un agent</conversations>."
     ]
   },
+  "repository": "Dans le canal du projet, indiquez au CTO un dépôt GitHub ou Forgejo, une pull request et un ticket. Utilisez un Nessie Computer avec l’application de dépôt et les droits de gestion des webhooks. Ouvrez le déclencheur et réactivez-le après le test signé. Ce test ne lance aucun travail. Demandez au CTO de réparer la connexion ou de renouveler la clé secrète.",
   "sentry": {
     "title": "Transformer les problèmes Sentry en tickets de bug",
     "steps": [

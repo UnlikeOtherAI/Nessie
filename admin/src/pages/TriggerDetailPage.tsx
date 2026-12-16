@@ -1,3 +1,4 @@
+import { readRepositorySource, repositoryVerified } from '@nessie/schemas'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { PageBody, PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
@@ -170,8 +171,9 @@ export const TriggerDetailPage = () => {
     })
   }
 
+  const source = readRepositorySource(trigger.config)
   const actions: PageHeaderAction[] = readOnly ? [] : [
-    {
+    ...(source ? [] : [{
       icon: 'trash',
       id: 'delete-trigger',
       label: deleteTrigger.isPending ? t('detail.deleting') : t('detail.delete'),
@@ -183,9 +185,9 @@ export const TriggerDetailPage = () => {
       label: t('detail.edit'),
       onSelect: () => setEditorOpen(true),
       priority: 40,
-    },
+    }] satisfies PageHeaderAction[]),
     // A done one-off has nothing to pause or resume: Edit gives it a new time.
-    ...(trigger.done ? [] : trigger.status === 'paused' || trigger.status === 'error'
+    ...(trigger.done || source && !repositoryVerified(source) ? [] : trigger.status === 'paused' || trigger.status === 'error'
       ? [{
         id: 'resume-trigger',
         label: t('detail.resume'),

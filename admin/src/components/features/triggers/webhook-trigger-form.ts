@@ -4,7 +4,7 @@ import { triggerText } from '../../../lib/trigger-text'
 import type { BuildSubmitResult, TriggerFormState } from './trigger-config'
 
 export type WebhookFormState = {
-  source: 'generic' | 'sentry'
+  source: 'generic' | 'sentry' | 'repository'
   settings: SentryWebhookSettings
 }
 
@@ -14,6 +14,7 @@ export const getDefaultWebhookState = (): WebhookFormState => ({ source: 'generi
 } })
 
 export const webhookStateFromConfig = (config: Record<string, unknown>): WebhookFormState => {
+  if (config.repositorySource) return { ...getDefaultWebhookState(), source: 'repository' }
   const parsed = SentryWebhookSettingsSchema.safeParse(config.sentry)
   return parsed.success ? { source: 'sentry', settings: parsed.data } : getDefaultWebhookState()
 }
@@ -24,6 +25,7 @@ export const buildWebhookSubmitPayload = (
 ): BuildSubmitResult => {
   const webhook = form.webhook ?? getDefaultWebhookState()
   const base = { name: form.name.trim(), description: form.description.trim() || undefined, enabled: form.enabled }
+  if (webhook.source === 'repository') return { error: triggerText('repository.connect') }
   if (webhook.source === 'generic') return { payload: base }
   const parsed = SentryWebhookSettingsSchema.safeParse(webhook.settings)
   if (!parsed.success || form.targetKind !== 'agent') return { error: triggerText('sentry.invalid') }

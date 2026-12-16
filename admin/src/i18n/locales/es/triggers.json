@@ -1,4 +1,19 @@
 {
+  "repository": {
+    "name": "GitHub / Forgejo",
+    "connect": "Pide al CTO en el canal del proyecto que conecte el repositorio mediante tu Nessie Computer. Indica un ticket y una solicitud de incorporación de cambios.",
+    "open": "Abrir el canal del proyecto",
+    "sender": "Remitente",
+    "waiting": "Esperando una prueba firmada",
+    "verified": "Entrega firmada verificada",
+    "observed": "Recibido para esta solicitud",
+    "poll": "Comprobar por separado",
+    "comments": "Comentarios",
+    "reviews": "Revisiones",
+    "checks": "Comprobaciones",
+    "limit": "Los eventos quedan en cola. Leer la solicitud actual requiere un acceso independiente. La prueba nunca inicia el trabajo.",
+    "repair": "Pedir al CTO que repare el remitente o cambie la clave secreta"
+  },
   "types": {
     "all": "Todos los tipos",
     "manual": "Manual",

@@ -1,0 +1,177 @@
+import { createHash, publicEncrypt, randomBytes, randomUUID } from 'node:crypto'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { createAgentTrigger, isAgentAccessibleToActor, repositoryDestinationLive } from '@nessie/team-admin'
+import {
+  REPOSITORY_SIGNALS, readRepositorySource, repositoryVerified, RepositorySetupSchema,
+  type RepositoryReply, type RepositorySetup, type RepositorySource, type ScheduledTriggerLaunchOrigin,
+} from '@nessie/schemas'
+import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import type { RepositoryComputer } from '../repository-computer.js'
+import { formatTriggerMarkdownLink } from './tool-output.js'
+import { projectTicketFor } from './ticket-context.js'
+import { captureChatTriggerOrigin } from './own-trigger-scope.js'
+import { assertProjectOperatorCall, requireModifiableProject } from './project-operator.js'
+import { buildVisibleChannelWhere, requireOrganizationAdminMember, resolveActingMember, type ActingMember } from './access.js'
+
+const remedies = {
+  offline: 'Ask the Computer owner to reconnect, enable nessie-repository in Local apps, grant the agent access and select that Computer. Use the owner’s live project conversation.',
+  rights: 'Ask a repository administrator for webhook read and write access on this repository, then reconnect.',
+  signIn: 'Sign in again with gh auth login or fj auth login on the selected Computer, then reconnect.',
+  repository: 'Confirm the exact host and owner/name with the Computer owner and allow that repository in the local app.',
+  pr: 'Choose a readable pull request in this repository and check its base.',
+  conflict: 'Check the saved repository, target and hook URL. Resolve duplicate matching hooks with the repository administrator. Use repair only for this sender.',
+  uncertain: 'No write was confirmed. Repeat connect to read both ends before retrying. If the signed test is missing, repair this sender.',
+}
+export const repositoryStatus = (source: RepositorySource) => [
+  source.host + '/' + source.repository + ' #' + source.pr,
+  'Verification ticket ' + source.ticketId + '.',
+  repositoryVerified(source) ? 'Signed delivery verified.' : 'Waiting for a signed test. Check delivery history before enabling.',
+  'Setup account ' + source.actor + ', base ' + JSON.stringify(source.base) + '.',
+  'Readable at setup: ' + (source.readable.join(', ') || 'none') + '.',
+  'Subscribed: ' + (source.subscribed.join(', ') || 'none') + '.',
+  'Observed for this PR: ' + (source.observed.join(', ') || 'none') + '.',
+  'Poll until observed: ' + (REPOSITORY_SIGNALS.filter(signal => !source.observed.includes(signal)).join(', ') || 'none') + '.',
+  'Current status unverified. Background reads need a separate scoped connection. Events queue while the Computer is offline.',
+].join(' ')
+
+type Scope = {
+  projectId: string; teamId: string; agentId: string; targetChannelId: string
+  launchOrigin: ScheduledTriggerLaunchOrigin; name?: string
+}
+type Identity = Extract<RepositoryReply, { kind: 'inspected' }>['identity']
+
+const lock = async (tx: Prisma.TransactionClient, key: string) => {
+  await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${key}, 0))`
+}
+
+const reserve = async (db: PrismaClient, scope: Scope, setup: RepositorySetup, identity: Identity) => {
+  const { projectId, teamId, agentId, targetChannelId } = scope
+  const { host, repository, provider, pr, ticketId } = setup
+  const key = 'repository:' + createHash('sha256').update(JSON.stringify([
+    teamId, projectId, provider, host, identity.repositoryId,
+  ])).digest('hex')
+  return db.$transaction(async tx => {
+    await lock(tx, key)
+    const existing = await tx.agentTrigger.findUnique({ where: { managedSourceKey: key } })
+    const previous = readRepositorySource(existing?.config)
+    if (existing && (!previous || previous.ticketId !== ticketId || previous.pr !== pr
+      || previous.base !== identity.base || previous.repositoryId !== identity.repositoryId
+      || previous.projectId !== projectId || previous.teamId !== teamId || existing.retiredAt
+      || existing.agentId !== agentId || existing.targetChannelId !== targetChannelId
+      || existing.scopeProjectId !== projectId || !existing.signingSecret)) throw new Error(remedies.conflict)
+    if (previous?.setupUntil && previous.setupUntil > Date.now()) throw new Error('Setup is in progress. Check delivery history before retrying.')
+    const reset = setup.action !== 'connect'
+    const secret = !existing?.signingSecret || setup.action === 'rotate'
+      ? randomBytes(32).toString('hex') : existing.signingSecret
+    const source: RepositorySource = {
+      provider, host, repository, pr, ticketId, projectId, teamId, ...identity,
+      generation: previous && !reset ? previous.generation : randomUUID(),
+      observed: previous && !reset && previous.head === identity.head ? previous.observed : [],
+      subscribed: previous && !reset ? previous.subscribed : [],
+      testing: reset || !previous || previous.testing,
+      ...(previous?.hookId ? { hookId: previous.hookId } : {}),
+      ...(previous?.proof && !reset ? { proof: previous.proof } : {}),
+    }
+    if (!await repositoryDestinationLive(tx, source, agentId, targetChannelId)) throw new Error(remedies.conflict)
+    // The lease spans the external write, never a database transaction.
+    if (source.testing) source.setupUntil = Date.now() + 120_000
+    if (existing) {
+      if (source.testing) await tx.agentTrigger.update({ where: { id: existing.id }, data: {
+        enabled: false, status: 'paused', signingSecret: secret,
+        config: { ...existing.config as Prisma.InputJsonObject, repositorySource: source },
+      } })
+      return { id: existing.id, source, secret, enabled: existing.enabled && !reset }
+    }
+    const trigger = await createAgentTrigger(tx as PrismaClient, agentId, {
+      targetChannelId, type: 'webhook', visibility: 'team', enabled: false, webhookSigningSecret: secret,
+      name: scope.name ?? host + '/' + repository,
+    }, { launchOrigin: scope.launchOrigin, repository: { source, key } })
+    if (!trigger) throw new Error('Bind the shared agent to the target channel before connecting.')
+    return { id: trigger.id, source, secret, enabled: false }
+  })
+}
+
+export const connectRepository = async (
+  db: PrismaClient, scope: Scope, setup: RepositorySetup, computer: RepositoryComputer, origin: string,
+  admit: () => Promise<void>, signal?: AbortSignal,
+): Promise<string> => {
+  const inspection = await computer({ setup }, signal).catch(() => {
+    signal?.throwIfAborted()
+    return { kind: 'refused', reason: 'offline' } as const
+  })
+  if (inspection.kind !== 'inspected') return remedies[inspection.kind === 'refused' ? inspection.reason : 'uncertain']
+  await admit()
+  const { id, source, secret, enabled } = await reserve(db, scope, setup, inspection.identity)
+  const link = formatTriggerMarkdownLink({ name: 'Delivery history', id })
+  if (!source.testing && !enabled) return link + ' Paused. Resume or repair this trigger.'
+  const url = origin + '/api/triggers/' + id + '/webhook'
+  let result: RepositoryReply = { kind: 'refused', reason: 'uncertain' }
+  try {
+    const sealed = publicEncrypt({ key: inspection.publicKey, oaepHash: 'sha256', oaepLabel: Buffer.from(url) },
+      Buffer.from(secret)).toString('base64')
+    await admit()
+    result = await computer({ setup, sender: { triggerId: id, sealed, actor: source.actor,
+      repositoryId: source.repositoryId, ...(source.hookId ? { hookId: source.hookId } : {}) } }, signal)
+  } catch { signal?.throwIfAborted() }
+  const outcome = result
+  const saved = await db.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${id}::uuid FOR UPDATE`
+    const row = await tx.agentTrigger.findUnique({ where: { id } })
+    const live = readRepositorySource(row?.config)
+    if (!row || !live || live.generation !== source.generation || live.setupUntil !== source.setupUntil
+      || row.signingSecret !== secret) throw new Error(remedies.conflict)
+    if (outcome.kind === 'installed') {
+      live.hookId = outcome.hookId
+      live.subscribed = outcome.subscribed
+    } else if (live.testing) {
+      // A late ping cannot authorize a sender whose write was never confirmed.
+      live.subscribed = []
+      delete live.hookId
+    }
+    delete live.setupUntil
+    await tx.agentTrigger.update({ where: { id }, data: {
+      config: { ...row.config as Prisma.InputJsonObject, repositorySource: live },
+    } })
+    return live
+  })
+  if (outcome.kind !== 'installed') return link + ' ' + remedies[outcome.kind === 'refused' ? outcome.reason : 'uncertain']
+  return link + (enabled ? ' Active. ' : ' Paused. ') + repositoryStatus(saved)
+}
+
+export const setupRepositoryTrigger = async (
+  context: BuiltinToolRuntimeContext, member: ActingMember, agentId: string,
+  body: { targetChannelId?: string; targetThreadId?: string; name?: string;
+    visibility?: string; config?: Record<string, unknown> },
+): Promise<ToolExecutionResult> => {
+  const { projectId } = await assertProjectOperatorCall(context)
+  const { targetChannelId } = body
+  if (!targetChannelId || body.targetThreadId || body.visibility === 'private'
+    || Object.keys(body.config ?? {}).some(key => key !== 'repository')) {
+    throw new Error('Use a team webhook with only config.repository and a targetChannelId in this project.')
+  }
+  const setup = RepositorySetupSchema.parse(body.config?.repository)
+  const admit = async () => {
+    if ((await assertProjectOperatorCall(context)).projectId !== projectId) throw new Error(remedies.conflict)
+    const live = await resolveActingMember(context)
+    requireOrganizationAdminMember(live, 'connect a repository')
+    if (live.teamId !== member.teamId || !await isAgentAccessibleToActor(context.prisma, live.actorContext, agentId)) {
+      throw new Error(remedies.conflict)
+    }
+    await requireModifiableProject(context, live, projectId)
+    const ticket = await projectTicketFor(context, live, setup.ticketId)
+    if (ticket.projectId !== projectId || !await context.prisma.channel.count({
+      where: { AND: [buildVisibleChannelWhere(member.organizationId, member.userId, member.teamId),
+        { id: targetChannelId, projectId, archivedAt: null, deletedAt: null }] },
+    })) throw new Error('Choose a visible channel and a ticket from this project.')
+  }
+  const origin = context.personalInferenceConfig?.api.publicUrl
+  if (!origin?.startsWith('https://')) throw new Error('Configure the public HTTPS API address before connecting.')
+  const computer = context.devCodingToolset?.repositorySetup
+  if (!computer) throw new Error(remedies.offline)
+  await admit()
+  const outputPreview = await connectRepository(context.prisma, {
+    agentId, teamId: member.teamId, projectId, targetChannelId, name: body.name,
+    launchOrigin: captureChatTriggerOrigin(context, member),
+  }, setup, computer, new URL(origin).origin, admit, context.signal)
+  return { toolName: 'agent_trigger_create', inputSummary: 'Repository webhook setup', outputPreview }
+}

@@ -1,3 +1,4 @@
+import { setupRepositoryTrigger } from './repository-setup.js'
 import { loadConfig } from '@nessie/config'
 import {
   AgentEffortSchema,
@@ -356,6 +357,9 @@ export const runAgentTriggerCreateTool = async (
   if (operatorProjectId) await assertOperatorTriggerCreateScope(context, { agentId, body, operatorProjectId })
 
   await assertOwnTriggerScope(context, member, agentId, body)
+  if (body.type === 'webhook' && body.config && Object.hasOwn(body.config, 'repository')) {
+    return setupRepositoryTrigger(context, member, agentId, body)
+  }
 
   // A ticket trigger's refusal names its fields (`TriggerConfigRefusalError`),
   // and travels to the model as it is; every other type answers null.
