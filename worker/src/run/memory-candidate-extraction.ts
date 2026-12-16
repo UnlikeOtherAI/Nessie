@@ -132,7 +132,8 @@ const FIXED_INSTRUCTIONS: Record<'classify' | 'plain', string> = {
   classify: JSON.stringify({
     instruction: [
       ...BASE_INSTRUCTION,
-      'Also classify every candidate for the team.',
+      'Also classify every candidate for the team. Nominate only reusable methods that can be verified independently.',
+      'Never generalise personal preferences, customer facts, project decisions or raw incident histories into methods.',
       'usableInFrontOfOthers: could it be said to people who were not in this conversation without harm.',
       'namesPrivate: does it name any person, customer, project, amount, address or identifier from this conversation.',
       'generalised: only for a procedure, template or example that is useful to the team but specific —',
@@ -162,11 +163,38 @@ const extractionMessages = (input: ConsolidationExtractionInput) => [
     role: 'user' as const },
 ]
 
+type InferenceInput = {
+  origin: MemoryConsolidationInferenceOrigin
+  sourceRunId: string
+  observe?: ObserveConsolidation
+}
 
 export const createMemoryCandidateExtractor = (
+  deps: ExtractionDeps, input: InferenceInput,
+): ConsolidationCandidateExtractor => async extraction => {
+  const parsed = await memoryInference(deps, input, extractionMessages(extraction))
+  const validated = MemoryConsolidationExtractionSchema.safeParse(parsed)
+  if (!validated.success) {
+    input.observe?.({ stage: 'extraction', code: 'invalid_schema' })
+    console.warn('[worker.memory] Refused invalid extraction candidates', { sourceRunId: input.sourceRunId,
+      issues: validated.error.issues.slice(0, 4).map(issue => ({ code: issue.code, path: issue.path })) })
+    return { candidates: [] }
+  }
+  return validated.data
+}
+
+/** The source agent's private consolidation context, metered on the original launch. */
+export const createPracticeInference = (deps: ExtractionDeps, input: InferenceInput, agentId: string) =>
+  async (instruction: string, data: unknown) => memoryInference(deps, input, [
+    { role: 'system', content: instruction }, { role: 'user', content: JSON.stringify(data) },
+  ], parseAgentId(agentId))
+
+const memoryInference = async (
   deps: ExtractionDeps,
-  input: { origin: MemoryConsolidationInferenceOrigin; sourceRunId: string; observe?: ObserveConsolidation },
-): ConsolidationCandidateExtractor => async (extraction) => {
+  input: InferenceInput,
+  baseMessages: ReturnType<typeof extractionMessages>,
+  agentId = input.origin.agentId,
+): Promise<unknown> => {
   input.observe?.({ stage: 'extraction', code: 'checking_source' })
   const capturedPersonalHistory = await deps.prisma.run.findFirst({ where: { threadId: input.origin.threadId,
     thread: { channel: { organizationId: input.origin.organizationId } },
@@ -183,7 +211,7 @@ export const createMemoryCandidateExtractor = (
     input.observe?.({ stage: 'source', code: sourceRun ? 'personal_history' : 'missing_run' })
     return { candidates: [] }
   }
-  const context = actorContextFor(input.origin)
+  const context = actorContextFor({ ...input.origin, agentId })
   // Memory work is the organisation's spend, including memory derived from a
   // run on a person's own model: the source team's Low tier, never the source
   // run's pin. A residency with no model extracts nothing.
@@ -199,12 +227,12 @@ export const createMemoryCandidateExtractor = (
   const result = await (deps.runInference ?? runInferenceGraph)(deps.prisma, {
     actorContext: context,
     agent: {
-      id: input.origin.agentId,
+      id: agentId,
       model: target.model,
       provider: target.provider,
       routingProfileId: null,
     },
-    baseMessages: extractionMessages(extraction),
+    baseMessages,
     modelConfig,
     organizationId: input.origin.organizationId,
     reasoningEffort: reasoningEffortForAgentEffort(target.effort),
@@ -233,14 +261,7 @@ export const createMemoryCandidateExtractor = (
     console.warn('[worker.memory] Refused malformed extraction JSON', { sourceRunId: input.sourceRunId })
     return { candidates: [] }
   }
-  const validated = MemoryConsolidationExtractionSchema.safeParse(parsed)
-  if (!validated.success) {
-    input.observe?.({ stage: 'extraction', code: 'invalid_schema' })
-    console.warn('[worker.memory] Refused invalid extraction candidates', { sourceRunId: input.sourceRunId,
-      issues: validated.error.issues.slice(0, 4).map(issue => ({ code: issue.code, path: issue.path })) })
-    return { candidates: [] }
-  }
-  return validated.data
+  return parsed
 }
 
 

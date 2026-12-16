@@ -220,7 +220,7 @@ const executeBuiltinToolUncorrected = async (
       }))
     case MEMORY_SAVE_TOOL_ID:
       return wrapTool(inputSummary, async () => ({
-        outputPreview: await runMemorySaveTool(context, { content: String(args.content ?? ''), kind: args.kind }),
+        outputPreview: await runMemorySaveTool(context, { ...args, content: String(args.content ?? '') }),
       }))
     case 'authored_message_search':
       return wrapTool(inputSummary, () =>

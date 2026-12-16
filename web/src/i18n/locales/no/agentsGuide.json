@@ -353,6 +353,7 @@
     "intro": "Agenter lærer mens de jobber: hvordan du vil bli tiltalt, trinnene i en jobb som gikk godt, fakta om arbeidet ditt. <strong>Avansert</strong> → <strong>Minner</strong> viser det en agent har lært.",
     "items": [
       "<strong>Dine</strong> inneholder hvordan du vil bli behandlet, og det agenten lærte sammen med deg. <strong>Delt med teamet</strong> inneholder det den tar vare på for alle.",
+      "Be agenten foreslå eller endre en arbeidsmåte for teamet. Jev sjekker hver versjon før den deles. Den opprinnelige samtalen forblir privat.",
       "Noe du nevner om deg selv i forbifarten, for eksempel et kosthold, timene du er borte eller en beløpsgrense, huskes atskilt fra oppgaven du spurte om. Agenten har det deretter i tankene når du spør om noe annet, og bare når det er du som spør.",
       "Velg et minne for å se hvor det ble lært. For et innlært minne lagrer <strong>Korriger</strong> vanligvis et utkast mens den nåværende versjonen fortsatt er i bruk. En korrigering av en ubekreftet lokal prosedyre må kontrolleres på nytt. For et minne du uttrykkelig ba agenten lagre, erstatter <strong>Oppdater minne</strong> den lagrede versjonen.",
       "Slå av <strong>Behold minner for denne agenten</strong> for å hindre den i å lære gjenbrukbare prosedyrer og bruke minnetjenesten. Du kan fortsatt lese eller glemme eksisterende minner. <strong>Lagrede minner</strong> du ba den beholde, er fortsatt tilgjengelige når innlærte minner er slått av eller frakoblet.",

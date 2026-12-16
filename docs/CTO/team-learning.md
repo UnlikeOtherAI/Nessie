@@ -31,3 +31,9 @@ Publishing here means saving to the team's shared memories. It sends no announce
 ## Proof
 
 Run the example in two unrelated projects in one team. A different agent should find the approved method with no source details. A second team in the same organisation, including a common owner, must get no match. Repeat with an identifying title, an indirect customer reference, another language, a personal preference and a failed second review. Check revocation between review and save, duplicated delivery, a forgotten source, and a correction that failed review. None may publish a rejected draft or overwrite an approved practice.
+
+## Not in this change
+
+A follow-up ticket covers coordinator selection of approved practices for
+ticket work and specialist nominations through `worker_report`. This change
+covers explicit memory nominations and automatic post-run suggestions.

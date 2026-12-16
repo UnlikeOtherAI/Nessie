@@ -353,6 +353,7 @@
     "intro": "Agenti uče dok rade: kako volite da vas oslovljavaju, koraci posla koji su dobro obavili, činjenice o vašem radu. <strong>Napredno</strong> → <strong>Sjećanja</strong> prikazuje šta je agent naučio.",
     "items": [
       "<strong>Vaša</strong> sadrži kako želite da vas tretira i šta je agent naučio s vama. <strong>Podijeljeno s timom</strong> sadrži ono što čuva za sve.",
+      "Zamolite agenta da predloži ili izmijeni timsku praksu. Jev pregleda svaku verziju prije dijeljenja. Izvorni razgovor ostaje privatan.",
       "Nešto što usput spomenete o sebi, na primjer način ishrane, sate kada niste tu ili ograničenje potrošnje, pamti se odvojeno od zadatka o kojem ste pitali. Agent to zatim ima na umu kada pitate o nečemu drugom, i to samo kada pitate vi.",
       "Izaberite uspomenu da vidite gdje je naučena. Za naučenu uspomenu, <strong>Ispravi</strong> obično sačuva nacrt dok se trenutna verzija i dalje koristi. Ispravka neprovjerenog lokalnog postupka treba se ponovo provjeriti. Za uspomenu koju ste izričito zatražili da agent sačuva, <strong>Ažuriraj uspomenu</strong> zamjenjuje sačuvanu verziju.",
       "Isključite <strong>Čuvaj uspomene za ovog agenta</strong> da zaustavite učenje ponovljivih postupaka i korištenje usluge uspomena. I dalje možete čitati ili zaboraviti postojeće uspomene. <strong>Sačuvane uspomene</strong> koje ste tražili da zadrži ostaju dostupne kada je naučena uspomena isključena ili odspojena.",

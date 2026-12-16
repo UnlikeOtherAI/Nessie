@@ -8,6 +8,7 @@ import { admitConversationMessage, assertRunAdmission, captureRunAuthorityOrigin
   runTriggerContributorsAreCurrent } from '@nessie/db'
 import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
 import { seedLiveness } from '../../../packages/db/test/run-liveness-fixture.js'
+import { runToolConfinement } from '../../src/run/execute/run-tool-confinement.js'
 import { assertConversationVoiceAuthority } from '../../src/run/execute/conversation-voice-authority.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -70,7 +71,18 @@ databaseTest('voice handoff keeps the admitted call across queue retention, defe
     SELECT nested_lineage->>'parentDeliveryId' AS parent, nested_lineage->>'rootDeliveryId' AS root
     FROM independent_run_admission_receipts WHERE run_id = ${child.id}::uuid`
   assert.deepEqual(proof, { parent: delivery.id, root: parent.id })
-  await assertConversationVoiceAuthority({ prisma: db }, child.id)
+  const voiceHandoff = await assertConversationVoiceAuthority({ prisma: db }, child.id)
+  assert.equal(voiceHandoff, true)
+  const context = { voiceHandoff, agent: { id: agentId, agentKind: 'shared' }, run: child, channel } as never
+  for (const toolName of ['tool_catalog', 'context_view', 'kb_page_read']) {
+    assert.equal(await runToolConfinement(db, { context, actorContext: actor, toolName, args: {} }), null, toolName)
+  }
+  for (const toolName of ['system_tool_feedback', 'agent_specialist_delegate', 'kb_document_compose', 'kb_document_edit', 'ticket_update', 'ticket_transition',
+    'outcome_job_start', 'spawn_subtask', 'connector_write']) {
+    const denial = await runToolConfinement(db, { actorContext: actor, toolName, args: {},
+      context })
+    assert.equal(denial?.source, 'voice_handoff', toolName)
+  }
   // Agent retirement withdraws conversation access while retaining the historical delivery.
   await db.agent.update({ where: { id: agentId }, data: { deletedAt: new Date() } })
   assert.equal(await runTriggerContributorsAreCurrent(db, child.id), true)

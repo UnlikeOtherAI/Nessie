@@ -57,6 +57,7 @@ export const shared = (externalTeamId: string, agent = agentId): RememberCohort 
   ({ agentId: agent, organizationId: EXT_ORG, scope: 'shared', subject: null, teamId: externalTeamId })
 
 export type Harness = {
+  authorityDb: PrismaClient
   actor: AuthorizedActionContext
   actorFor: (teamId: string, externalTeamId: string) => AuthorizedActionContext
   captureRun: (id: string) => Promise<void>
@@ -100,6 +101,8 @@ export const harness = async (t: test.TestContext,
   const app = Fastify()
   const stub = createRememberStub({ app: () => app, leak: options.leak })
   const prisma = {
+    thought: authorityDb.thought,
+    thoughtRecall: authorityDb.thoughtRecall, run: authorityDb.run,
     agent: {
       findFirst: async ({ where }: { where: { id: string } }) => [agentId, otherAgentId].includes(where.id)
         ? { id: where.id, memoryEnabled: false, organizationId, ownerUserId: null, systemManaged: false, visibility: 'team' }
@@ -149,7 +152,7 @@ export const harness = async (t: test.TestContext,
   return {
     get actor() { return state.actor },
     set actor(value) { state.actor = value },
-    app, authority, stub, updates, actorFor,
+    app, authority, stub, updates, actorFor, authorityDb,
     revokeOriginal: async () => { await authorityDb.uoaAssuranceCredential.update({ where: {
       id: canonical.identityFor(ana, EXT_A).assuranceCredentialId }, data: { revokedAt: new Date() } }) },
     withHealthySuccessor: async body => {

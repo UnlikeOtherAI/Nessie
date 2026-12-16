@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Privacy review for team practices",
+  "changes": [
+    "Agents can suggest a procedure, template or example for the team. Jev reviews the proposed wording before anyone else can find it. The original conversation and review stay private.",
+    "To change a shared practice, ask an agent to propose a revision. The existing version stays in use until the revision passes review."
+  ]
+}

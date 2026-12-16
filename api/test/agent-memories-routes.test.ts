@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { LearningTokenTypes } from '@remember-ninja/learning'
-import { createRememberClient, MEMORY_PAIRING_PROBE, memoryLearnGrant, rememberContentHash } from '@nessie/memory'
+import { createRememberClient, memoryEditGrant, thoughtRecordId, MEMORY_PAIRING_PROBE, memoryLearnGrant, rememberContentHash } from '@nessie/memory'
 import type { RememberCohort } from '@nessie/schemas'
 import { NESSIE_ISSUER, REMEMBER_ORIGIN, revisionOf, signAsRemember, strangerKey,
   testRememberConnection } from './remember-stub.js'
@@ -62,9 +62,11 @@ test('the pairing check proves both services reach and verify each other, for no
   assert.equal(probe.binding?.subject, MEMORY_PAIRING_PROBE)
   assert.equal(probe.binding?.operation, 'memory.read')
   const decision = stub.callbacks.at(-1)!.decision!
-  assert.deepEqual([decision.allowedRevisionIds, decision.allowedSources, decision.admission, decision.mayForget, decision.mayProcess],
+  assert.deepEqual([decision.allowedRevisionIds, decision.allowedSources, decision.admission,
+    decision.mayForget, decision.mayProcess],
     [[], [], null, false, false], 'the answer to a probe allows nothing')
-  const unpaired = createRememberClient({ connection: { ...testRememberConnection, key: strangerKey }, fetch: stub.fetch })
+  const unpaired = createRememberClient({ connection: { ...testRememberConnection, key: strangerKey },
+    fetch: stub.fetch })
   await assert.rejects(unpaired.probe(), (error: { failure?: string }) => error.failure === 'not_paired')
 })
 
@@ -405,4 +407,47 @@ test('consequential procedures require trials for activation while an active one
   const suspended = await app.inject({ method: 'PUT', url: `${url}/reliable`, payload: { reliable: false } })
   assert.equal(suspended.statusCode, 200, suspended.body)
   assert.equal(revision.state, 'suspended')
+})
+
+test('a team practice can be forgotten but a direct draft cannot bypass Jev', async t => {
+  const { app, authority, stub, authorityDb, actorFor } = await harness(t)
+  authority.canEdit = true
+  const thought = await authorityDb.thought.create({ data: { organizationId, teamId: teamA,
+    audienceId: teamA, audienceType: 'team', ownerType: 'agent', ownerId: agentId,
+    content: 'Check the result.', contentHash: randomUUID(), metadata: { memory_origin: 'team_practice' } } })
+  const practice = stub.add(revisionOf({ cohort: shared(EXT_A), markdown: thought.content,
+    recordId: thoughtRecordId(thought.id), role: 'example', scopeKeys: [`team:${teamA}`] }))
+  Object.assign(practice.evidence[0]!.source, { kind: 'artifact', id: thought.id, rootId: thought.id })
+  const url = `/api/v1/agents/${agentId}/memories/${practice.revisionId}`
+  const detail = (await app.inject({ method: 'GET', url })).json().data
+  assert.deepEqual([detail.canEdit, detail.canForget], [false, true])
+  const edit = await app.inject({ method: 'POST', url: `${url}/revisions`,
+    payload: { markdown: 'New version', requestId: randomUUID() } })
+  assert.equal(edit.statusCode, 403)
+  assert.equal(stub.requests.some(request => request.endpoint === 'admit'), false)
+
+  // Even a direct signed edit grant must not admit a practice through the source callback.
+  const client = createRememberClient({ connection: testRememberConnection, fetch: stub.fetch })
+  const reviewId = randomUUID()
+  const window = { afterSequence: 0, manifestHash: 'b'.repeat(64), policyVersion: 'v1', streamId: 'run', throughSequence: 1 }
+  const { cohort, recordId, role, evidence, risk } = practice
+  await client.fence({ cohort, epoch: 1, expiresAt: Date.now() + 60_000, reviewId, window })
+  const markdown = 'A direct revision'
+  await assert.rejects(client.human('admit', { cohort, epoch: 1, idempotencyKey: randomUUID(),
+    proposal: { applicability: 'Whenever', descriptor: markdown, evidence, expectedRevisionId: practice.revisionId,
+      manifest: null, markdown, recordId, revalidateAfter: null, risk, role },
+    reviewId, sources: evidence, window,
+  }, { actor: actorFor(teamA, EXT_A), agentId, destinationId: `channel:${chanA}`,
+    grantId: memoryEditGrant({ markdownHash: rememberContentHash(markdown), risk, role }) }))
+  assert.equal(stub.callbacks.at(-1)?.decision?.admission, null)
+})
+
+test('ordinary team evidence remains readable and editable', async t => {
+  const { app, stub } = await harness(t)
+  const ordinary = stub.add(revisionOf({ cohort: shared(EXT_A), markdown: 'Older note', scopeKeys: [`team:${teamA}`] }))
+  const url = `/api/v1/agents/${agentId}/memories/${ordinary.revisionId}`
+  assert.equal((await app.inject({ method: 'GET', url })).json().data.canEdit, true)
+  const edit = await app.inject({ method: 'POST', url: `${url}/revisions`,
+    payload: { markdown: 'New version', requestId: randomUUID() } })
+  assert.equal(edit.statusCode, 200, edit.body)
 })

@@ -13,7 +13,8 @@ const root = process.env.AGENT_CORE_DRAFTS_REPO_ROOT ?? fileURLToPath(new URL('.
 const fromRoot = path => import(pathToFileURL(resolve(root, path)).href)
 const require = createRequire(resolve(root, 'api/package.json'))
 const { PrismaClient } = await import(pathToFileURL(require.resolve('@prisma/client')).href)
-const { AuthorizedActionContextSchema, AgentRecordSchema } = await import(pathToFileURL(require.resolve('@nessie/schemas')).href)
+const { AuthorizedActionContextSchema, AgentRecordSchema, ModelTierOffersSchema } =
+  await import(pathToFileURL(require.resolve('@nessie/schemas')).href)
 const { default: Fastify } = await import(pathToFileURL(require.resolve('fastify')).href)
 const { collectStream, createFileService, prepareActorHumanAuthority, createUoaHumanAdmission } =
   await import(pathToFileURL(require.resolve('@nessie/runtime')).href)
@@ -111,6 +112,11 @@ try {
     const updates = []
     const downloads = []
     const stamp = '2026-10-26T12:00:00.000Z'
+    const offers = ModelTierOffersSchema.parse({
+      referenceCredits: null, residency: 'global', residencySource: 'organisation_default', surchargePercent: 0,
+      tiers: [{ access: 'everyone', selectable: true, tier: 'medium', effort: 'medium', estimate: null,
+        model: 'fixture', displayName: 'Research model', provider: 'fixture', providerDisplayName: 'Fixture' }],
+    })
     const record = AgentRecordSchema.parse({ id: agentId, name: 'The Sales Guy', role: 'Research coordinator',
       status: 'idle', visibility: 'team', ownerUserId: fixture.ids.user, agentKind: 'shared', systemManaged: false,
       todosEnabled: false, systemPrompt: 'Retired source must not reach a header action.', lastActivityAt: stamp, createdAt: stamp, updatedAt: stamp,
@@ -191,11 +197,20 @@ try {
         return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
       }
       if (path.includes('/models') || path === '/api/v1/integrations/tools' || path === '/api/v1/integrations/mcp/tools') return json([])
-      if (path === '/api/v1/inference/tiers') return json({ referenceCredits: null, residency: 'global', tiers: [] })
+      if (path === '/api/v1/inference/tiers') return json(offers)
       if (path === '/api/v1/workflows/settings/scoped') return json({ settings: [] })
       if (path.includes('/model-tiers')) return json({ enabled: false, tiers: [] })
       return route.fallback()
     })
+    // On a cold checkout Vite discovers more dependencies when Documents
+    // first loads. Let it finish both routes before one React tree spans them.
+    const warm = await context.newPage()
+    for (const path of [`/admin/agents/${agentId}?tab=about`,
+      `/knowledge-base/spaces/${agentSpaceId}/items/${pageId}?versionId=${draft.id}`]) {
+      await warm.goto(ADMIN_URL + path, { waitUntil: 'networkidle', timeout: 180_000 })
+    }
+    await warm.close()
+    downloads.length = 0
     const page = await context.newPage()
     currentPage = page
     page.setDefaultTimeout(60_000)
@@ -228,10 +243,11 @@ try {
     }
     await visit('about')
     await fence(1, 2)
+    assert.equal(await page.getByText('Its model is no longer available', { exact: false }).count(), 0)
     await capture('pending')
     await button('Open draft').click()
     await page.waitForURL(url => url.searchParams.get('versionId') === draft.id)
-    await page.getByText('Check the original sources before replying.', { exact: true }).first().waitFor()
+    await page.getByTestId('markdown-file-preview').getByText('Check the original sources before replying.').waitFor()
     assert.equal(downloads.at(-1), draft.id)
     await capture('version')
     await page.goBack()

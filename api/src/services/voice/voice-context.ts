@@ -180,14 +180,13 @@ export const loadVoiceSeedTurns = async (
   const page = await listThreadMessages(prisma, input.threadId, {
     sourceActor: actor, teamId: actor?.tenant.teamId,
     uoaIdentity: actor?.actionContext.uoaIdentity, personDisplays: input.viewer?.personDisplays,
-    limit: SEED_MESSAGE_LIMIT,
+    includeReplies: Boolean(input.viewer), limit: SEED_MESSAGE_LIMIT,
     organizationId: input.organizationId,
     viewerUserId: input.viewerUserId,
   })
 
-  // The reader returns newest-first; a conversation seed has to run forwards.
-  const ordered = [...page.data].reverse()
-  return ordered.flatMap((message): VoiceSeedTurn[] => {
+  // The feed already returns this page in chronological order.
+  return page.data.flatMap((message): VoiceSeedTurn[] => {
     if (message.deletedAt) return []
     const text = message.content.trim()
     if (text.length === 0) return []

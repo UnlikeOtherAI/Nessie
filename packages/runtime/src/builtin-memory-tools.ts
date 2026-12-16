@@ -17,7 +17,7 @@ export const MEMORY_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
 }
 
 /** The kinds `memory_save` files, and who each is for. */
-export const MEMORY_SAVE_KINDS = ['knowledge', 'procedure', 'preference'] as const
+export const MEMORY_SAVE_KINDS = ['knowledge', 'procedure', 'template', 'example', 'preference'] as const
 export type MemorySaveKind = (typeof MEMORY_SAVE_KINDS)[number]
 
 /**
@@ -88,7 +88,19 @@ export const MEMORY_SAVE_TOOL_DEFINITION: BuiltinToolDefinition = {
       kind: {
         type: 'string',
         enum: [...MEMORY_SAVE_KINDS],
-        description: 'knowledge (default), procedure or preference.',
+        description: 'knowledge (default), procedure, template, example or preference.',
+      },
+      teamPractice: {
+        type: 'object', additionalProperties: false,
+        description: 'Nominate privately for team review after this run (four per run). Only a reusable procedure, template or example. '
+          + 'Put the generic method and how to verify it in content. Use Markdown ## headings Applicability, Steps, '
+          + 'Evidence and limitations. Procedures also require Inputs and Preconditions before Steps, then Completion checks '
+          + 'and Recovery after Steps. Name any observed tools in Steps. Omit names, IDs and case details. '
+          + 'This does not publish or announce anything.',
+        properties: { title: { type: 'string' }, applicability: { type: 'string' },
+          examples: { type: 'array', items: { type: 'string' } },
+          replaces: { type: 'string', description: 'For a correction, the exact team practice ID recalled in this run.' } },
+        required: ['title', 'applicability', 'examples'],
       },
     },
     required: ['content'],

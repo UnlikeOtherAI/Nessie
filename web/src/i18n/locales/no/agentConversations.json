@@ -32,7 +32,8 @@
       "Send den for å starte samtalen. Start en ny når du bytter emne. Hvis du vil fortsette med samme kontekst, åpner du den tidligere samtalen på nytt og nevner meldingen eller filen du vil at agenten skal bruke.",
       "Eller trykk på et spørsmål under <strong>Prøv å spørre</strong> for å sende det som første melding. Inntil du har snakket med agenten, tilbyr den ett spørsmål; deretter tre, hentet fra dine nylige samtaler med den.",
       "For å fortsette et tidligere emne velger du samtalen fra listen i stedet. <strong>Ny samtale</strong> i den listen åpner en tom.",
-      "Agenten svarer i samtalen. Statusen vises i listen ved siden av hver samtale."
+      "Agenten svarer i samtalen. Statusen vises i listen ved siden av hver samtale.",
+      "Du kan gå mens agenten undersøker spørsmålet ditt. Svaret blir liggende her selv om du demper varsler. Fortsett i chatten eller ring agenten hvis ringeknappen er tilgjengelig."
     ]
   },
   "channels": {

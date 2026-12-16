@@ -12,6 +12,7 @@ import {
 
 import { publishMessageNew } from '../message-delivery.js'
 import { organizationPersonNames } from '../organization-person-names.js'
+import { claimTranscript, ownsTranscript, type TranscriptSnapshot } from './voice-transcript-claim.js'
 import { compactCallTranscript } from './voice-compaction.js'
 import { requireVoiceThreadWriteAccess } from './voice-record-access.js'
 import {
@@ -113,7 +114,7 @@ const persistTranscriptRecord = async (
   deps: TranscriptBatchDeps,
   input: {
     actorContext: AuthorizedActionContext
-    session: VoiceSession
+    snapshot: TranscriptSnapshot
     lines: VoiceTranscriptLine[]
     durationMs: number
     partial: boolean
@@ -121,18 +122,17 @@ const persistTranscriptRecord = async (
     endedFor?: 'credits_exhausted' | undefined
     log: TranscriptBatchLog
   },
-): Promise<{ messageId: string | null; partial: boolean; complete: boolean }> => {
+): Promise<{ messageId: string | null; partial: boolean; complete: boolean; alreadyFinalized?: boolean }> => {
   const { prisma, fileService, sharedModelClient } = deps
-  const { session, lines, durationMs, partial, finalize } = input
+  const { snapshot, lines, durationMs, partial, finalize } = input
+  const { session } = snapshot
 
   if (lines.length === 0) {
-    if (finalize) {
-      await prisma.voiceSession.updateMany({
-        where: { id: session.id, transcriptComplete: false },
-        data: { transcriptComplete: true, status: 'ended', endedAt: session.endedAt ?? new Date() },
-      })
-    }
-    return { messageId: session.transcriptMessageId ?? null, partial, complete: finalize }
+    const complete = snapshot.claim && await prisma.voiceSession.updateMany({
+      where: { id: session.id, transcriptComplete: false, transcriptClaim: { path: ['id'], equals: snapshot.claim.id } },
+      data: { transcriptComplete: true, transcriptClaim: Prisma.DbNull, status: 'ended', endedAt: session.endedAt ?? new Date() },
+    })
+    return { messageId: session.transcriptMessageId ?? null, partial, complete: complete?.count === 1 }
   }
 
   const teamId = input.actorContext.tenant.teamId
@@ -165,7 +165,7 @@ const persistTranscriptRecord = async (
     const summary = await compactCallTranscript({
       agentName,
       lines,
-      modelClient: sharedModelClient,
+      modelClient: snapshot.compact ? sharedModelClient : null,
       usage: attributionFromActorContext(input.actorContext, {
         agentId: session.agentId,
         agentKind,
@@ -218,21 +218,27 @@ const persistTranscriptRecord = async (
 
   let messageId = session.transcriptMessageId
   let createdNewMessage = false
+  let superseded = false
+  let complete = false
 
   try {
     await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${session.id}::uuid FOR UPDATE`
       const latest = await tx.voiceSession.findUniqueOrThrow({
-        where: { id: session.id },
-        select: { transcriptMessageId: true, transcriptComplete: true, endedAt: true },
+        where: { id: session.id, organizationId: session.organizationId, userId: session.userId,
+          agentId: session.agentId, channelId: session.channelId, threadId: session.threadId },
+        select: { id: true, transcriptClaim: true, transcriptMessageId: true, transcriptComplete: true, endedAt: true },
       })
-      if (latest.transcriptComplete) {
+      if (latest.transcriptComplete || !await ownsTranscript(tx, latest, snapshot)) {
+        superseded = true
+        complete = latest.transcriptComplete
         messageId = latest.transcriptMessageId
         return
       }
       if (latest.transcriptMessageId) {
         await tx.message.update({
-          where: { id: latest.transcriptMessageId },
+          where: { id: latest.transcriptMessageId, threadId: session.threadId, agentId: session.agentId,
+            role: 'assistant', deletedAt: null },
           data: { content, metadata },
         })
         messageId = latest.transcriptMessageId
@@ -254,7 +260,7 @@ const persistTranscriptRecord = async (
         where: { id: session.id },
         data: {
           transcriptMessageId: messageId,
-          ...(finalize ? { transcriptComplete: true, status: 'ended', endedAt: latest.endedAt ?? new Date() } : {}),
+          ...(finalize ? { transcriptClaim: Prisma.DbNull, transcriptComplete: true, status: 'ended', endedAt: latest.endedAt ?? new Date() } : {}),
         },
       })
       if (attachmentId && messageId) {
@@ -271,6 +277,12 @@ const persistTranscriptRecord = async (
     throw error
   }
 
+  if (superseded) {
+    // A concurrent disconnect or final batch won the session lock. Keep its
+    // attachment and discard only the unused copy this attempt staged.
+    if (attachmentId) await fileService.delete(attachmentId, session.organizationId, attribution)
+    return { messageId, partial, complete, alreadyFinalized: true }
+  }
   if (createdNewMessage && messageId) {
     await announceCallMessage(deps as RouteDeps, {
       agentId: session.agentId,
@@ -284,6 +296,29 @@ const persistTranscriptRecord = async (
   }
 
   return { messageId, partial, complete: finalize }
+}
+
+const saveSnapshot = async (deps: TranscriptBatchDeps, snapshot: TranscriptSnapshot, input: {
+  actorContext: AuthorizedActionContext; log: TranscriptBatchLog
+  durationMs?: number; endedFor?: 'credits_exhausted' | undefined
+}) => {
+  const { session, batches, claim } = snapshot
+  const merged = mergeBatchFragmentsToLines(batches)
+  try {
+    return await persistTranscriptRecord(deps, {
+      actorContext: input.actorContext, snapshot, lines: merged.lines,
+      durationMs: input.durationMs ?? Math.max(merged.maxEndMs, Date.now() - session.startedAt.getTime()),
+      partial: !claim?.final, finalize: Boolean(claim),
+      endedFor: claim?.final ? input.endedFor : undefined, log: input.log,
+    })
+  } catch (error) {
+    // Release just this attempt. A crash instead expires the lease.
+    if (claim) await deps.prisma.voiceSession.updateMany({
+      where: { id: session.id, transcriptClaim: { path: ['id'], equals: claim.id } },
+      data: { transcriptClaim: { ...claim, expires: 0 } },
+    })
+    throw error
+  }
 }
 
 /**
@@ -306,65 +341,12 @@ export const recordVoiceTranscriptBatch = async (
   const { prisma } = deps
   await requireVoiceThreadWriteAccess(prisma, input.actorContext, input.session, 'assistant')
 
-  const state = await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${input.session.id}::uuid FOR UPDATE`
-    const current = await tx.voiceSession.findUniqueOrThrow({ where: { id: input.session.id } })
-    if (current.transcriptComplete) {
-      return { alreadyComplete: true as const, session: current, batches: [] as Array<{ lines: unknown }> }
-    }
-    await tx.voiceTranscriptBatch.upsert({
-      where: {
-        voiceSessionId_batchNumber: {
-          voiceSessionId: input.session.id,
-          batchNumber: input.batchNumber,
-        },
-      },
-      create: {
-        voiceSessionId: input.session.id,
-        batchNumber: input.batchNumber,
-        lines: input.lines as unknown as Prisma.InputJsonValue,
-      },
-      update: {},
-    })
-    const updatedSession = await tx.voiceSession.update({
-      where: { id: input.session.id },
-      data: {
-        lastTranscriptBatch: Math.max(current.lastTranscriptBatch, input.batchNumber),
-      },
-    })
-    const batches = await tx.voiceTranscriptBatch.findMany({
-      where: { voiceSessionId: input.session.id },
-      orderBy: { batchNumber: 'asc' },
-      select: { lines: true },
-    })
-    return { alreadyComplete: false as const, session: updatedSession, batches }
-  })
-
-  if (state.alreadyComplete) {
-    return {
-      batchNumber: input.batchNumber,
-      complete: true,
-      partial: false,
-      messageId: state.session.transcriptMessageId ?? null,
-    }
+  const state = await claimTranscript(prisma, input.session.id, input)
+  if (!state.batches.length) return {
+    batchNumber: input.batchNumber, complete: state.session.transcriptComplete,
+    partial: !state.session.transcriptComplete, messageId: state.session.transcriptMessageId,
   }
-
-  const merged = mergeBatchFragmentsToLines(state.batches)
-  const durationMs = input.durationMs ?? Math.max(
-    merged.maxEndMs,
-    Date.now() - state.session.startedAt.getTime(),
-  )
-  const finalize = input.final === true
-  const persisted = await persistTranscriptRecord(deps, {
-    actorContext: input.actorContext,
-    session: state.session,
-    lines: merged.lines,
-    durationMs,
-    partial: !finalize,
-    finalize,
-    endedFor: finalize ? input.endedFor : undefined,
-    log: input.log,
-  })
+  const persisted = await saveSnapshot(deps, state, input)
   return {
     batchNumber: input.batchNumber,
     complete: persisted.complete,
@@ -390,37 +372,16 @@ export const finalizeInterruptedVoiceTranscript = async (
   if (!session || session.transcriptComplete) {
     return { finalized: false, messageId: session?.transcriptMessageId ?? null }
   }
-  const batches = await prisma.voiceTranscriptBatch.findMany({
-    where: { voiceSessionId: session.id },
-    orderBy: { batchNumber: 'asc' },
-    select: { lines: true },
-  })
-  if (batches.length === 0) {
-    await prisma.voiceSession.updateMany({
-      where: { id: session.id, status: 'active' },
-      data: { status: 'ended', endedAt: new Date() },
-    })
-    return { finalized: false, messageId: session.transcriptMessageId ?? null }
-  }
-
   try {
     await requireVoiceThreadWriteAccess(prisma, input.actorContext, session, 'assistant')
   } catch {
     return { finalized: false, messageId: session.transcriptMessageId ?? null }
   }
 
-  const merged = mergeBatchFragmentsToLines(batches)
-  const durationMs = Math.max(merged.maxEndMs, Date.now() - session.startedAt.getTime())
-  const result = await persistTranscriptRecord(deps, {
-    actorContext: input.actorContext,
-    session,
-    lines: merged.lines,
-    durationMs,
-    partial: true,
-    finalize: true,
-    log: input.log,
-  })
-  return { finalized: result.complete, messageId: result.messageId }
+  const snapshot = await claimTranscript(prisma, session.id)
+  if (!snapshot.claim) return { finalized: false, messageId: snapshot.session.transcriptMessageId }
+  const result = await saveSnapshot(deps, snapshot, input)
+  return { finalized: result.complete && !result.alreadyFinalized, messageId: result.messageId }
 }
 
 /** Reads recent user turns from saved batches to fulfill a GPT-Live client delegation. */

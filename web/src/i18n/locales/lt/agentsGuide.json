@@ -353,6 +353,7 @@
     "intro": "Agentai mokosi dirbdami: kaip norite, kad į jus kreiptųsi, sėkmingai atlikti darbo žingsniai, faktai apie jūsų darbą. <strong>Išplėstinė</strong> → <strong>Atmintis</strong> rodo, ką agentas išmoko.",
     "items": [
       "<strong>Jūsų</strong> apima tai, kaip norite, kad su jumis elgtųsi, ir ką agentas išmoko su jumis. <strong>Bendra su komanda</strong> apima tai, ką jis saugo visiems.",
+      "Paprašykite agento pasiūlyti arba pakeisti komandos darbo metodą. Prieš bendrinant Jev patikrina kiekvieną versiją. Pradinis pokalbis lieka privatus.",
       "Tai, ką apie save paminite prabėgomis, pavyzdžiui, mitybą, valandas, kai jūsų nėra, ar išlaidų limitą, įsimenama atskirai nuo užduoties, apie kurią klausėte. Vėliau agentas į tai atsižvelgia, kai klausiate apie ką nors kita, ir tik tada, kai klausiate jūs.",
       "Pasirinkite atmintį, kad pamatytumėte, kur ji išmokta. Išmoktos atminties atveju <strong>Pataisyti</strong> paprastai išsaugo juodraštį, o dabartinė versija lieka naudojama. Nepatvirtintos vietinės procedūros pataisą reikia patikrinti iš naujo. Atminčiai, kurią aiškiai paprašėte agento išsaugoti, <strong>Atnaujinti atmintį</strong> pakeičia išsaugotą versiją.",
       "Išjunkite <strong>Saugoti šio agento atmintis</strong>, kad jis nebesimokytų pakartotinai naudojamų procedūrų ir nenaudotų atminties paslaugos. Esamas atmintis vis tiek galite skaityti arba pamiršti. <strong>Išsaugotos atmintys</strong>, kurias paprašėte išlaikyti, lieka pasiekiamos, kai išmokta atmintis išjungta arba atjungta.",

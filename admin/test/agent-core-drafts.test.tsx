@@ -21,7 +21,9 @@ const mount = (t: TestContext) => {
     HTMLElement: window.HTMLElement, Element: window.Element, navigator: window.navigator })
   const host = window.document.querySelector('main')!
   const root = createRoot(host)
-  const query = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity, retry: false } } })
+  const query = new QueryClient({
+    defaultOptions: { queries: { gcTime: Infinity }, mutations: { gcTime: Infinity, retry: false } },
+  })
   t.after(async () => {
     await act(async () => root.unmount())
     query.clear()
@@ -81,9 +83,11 @@ test('a draft reader may open it, but only an editor may choose the reviewed pai
     await click(i + 1)
     await click(1)
     assert.deepEqual(requests[i], { path: '/api/v1/agents/agent/core-documents/reconcile',
-      body: { role: 'identity', pageId: 'page', expectedPublishedVersionId: 'v4', expectedLatestVersionId: 'v9', action } })
+      body: { role: 'identity', pageId: 'page', expectedPublishedVersionId: 'v4',
+        expectedLatestVersionId: 'v9', action } })
   }
-  for (const [status, copy] of [[403, /permission/], [409, /file may have changed/], [503, /Something went wrong/]] as const) {
+  const failures = [[403, /permission/], [409, /file may have changed/], [503, /Something went wrong/]] as const
+  for (const [status, copy] of failures) {
     failure = status
     await click(1)
     await click(1)

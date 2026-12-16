@@ -41,7 +41,6 @@ import { createLedgerDecisionClient, isLedgerEndpoint, recordInferenceUsage } fr
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { refreshDashboardDataSource } from './control/dashboard-refresh.js'
 import { runDeepSignalInsightFanout } from './control/deepsignal-insight.js'
-import { MEMORY_CONSOLIDATION_TOPIC } from './run/memory-consolidation.js'
 import { deliverMemoryOutcome } from './run/memory-outcome-delivery.js'
 import { ENVIRONMENT_WORKFLOW_SETTLE_TOPIC, reconcileAllocatedWorkflowStep } from './control/execution/workflow-continuation.js'
 import { allocateExecutionEnvironmentInstance, terminateExecutionEnvironmentInstance } from './control/execution.js'
@@ -59,7 +58,7 @@ import { executeRunJob } from './run/execute.js'
 import { prepareRunCreditBudget } from './control/run-credit-budget.js'
 import { executeRunCompletionFollowup } from './run/execute/completion-followup.js'
 import { startAutoContinuation } from './run/execute/continuation.js'
-import { executeRunMemoryConsolidationJob } from './run/memory-consolidation.js'
+import { subscribeMemoryConsolidation } from './run/memory-consolidation.js'
 import { loadLearnedMemoryService } from './run/learned-memory.js'
 import { executeOrchestrateDecideJob } from './run/orchestrate.js'
 import { executeExecutorCommandJob, subscribeExecutorCommandLanes } from './control/executor-commands.js'
@@ -347,27 +346,7 @@ subscribe(
   },
   { signal: abortSignal },
 )
-subscribe(
-  MEMORY_CONSOLIDATION_TOPIC,
-  async (job) => {
-    await executeRunMemoryConsolidationJob(
-      {
-        captureConfig: {
-          modelClient,
-          pool,
-          ...(decisionClient ? { decisionClient } : {}),
-        },
-        learnedMemory,
-        ledgerIdentity,
-        prisma,
-          personDisplays: deps.personDisplays,
-      },
-      job.payload,
-    )
-  },
-  { signal: abortSignal },
-)
-
+subscribeMemoryConsolidation(deps, learnedMemory, decisionClient)
 registerContentIndexingSubscriptions(deps, ledgerSigningConfigured, decisionClient)
 // Automatic team access: the same enablement flag reaches handlers and sweeps.
 // docs/plans/2026-09-04-automatic-team-membership-by-verified-domain.md

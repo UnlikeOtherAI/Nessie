@@ -30,7 +30,10 @@ import {
   type LearnedMemoryService,
 } from './learned-memory.js'
 import { admitWaitingMemories } from './memory-admission.js'
-import { createMemoryCandidateExtractor } from './memory-candidate-extraction.js'
+import type { WorkerCoreSubscriptionDeps } from '../worker-runtime-types.js'
+import type { WorkerHumanAuthorityDeps } from './human-authority.js'
+import { practiceReviewer, type PracticeInference } from './team-practice.js'
+import { createMemoryCandidateExtractor, createPracticeInference } from './memory-candidate-extraction.js'
 
 const TOPIC = 'memory.run.consolidate'
 
@@ -85,16 +88,30 @@ export const enqueueRunMemoryConsolidation = async (
   })
 }
 
+export const subscribeMemoryConsolidation = (
+  deps: Pick<WorkerCoreSubscriptionDeps, 'prisma' | 'subscribe' | 'abortSignal' | 'pool' | 'modelClient'
+    | 'personDisplays' | 'ledgerIdentity' | 'humanAuthorityAdmission' | 'uoaAssuranceResolver'>,
+  learnedMemory: LearnedMemoryService | null, decisionClient: CaptureConfig['decisionClient'] | null,
+  practiceInference?: PracticeInference,
+) => deps.subscribe(MEMORY_CONSOLIDATION_TOPIC, async job => {
+  await executeRunMemoryConsolidationJob({
+    prisma: deps.prisma, ledgerIdentity: deps.ledgerIdentity, practiceInference, learnedMemory,
+    personDisplays: deps.personDisplays,
+    humanAuthorityAdmission: deps.humanAuthorityAdmission, uoaAssuranceResolver: deps.uoaAssuranceResolver,
+    captureConfig: { pool: deps.pool, modelClient: deps.modelClient, decisionClient: decisionClient ?? undefined },
+  }, job.payload)
+}, { signal: deps.abortSignal })
+
 export const executeRunMemoryConsolidationJob = async (
-  deps: {
+  deps: WorkerHumanAuthorityDeps & {
     personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
     candidateExtractor?: ConsolidationCandidateExtractor
+    practiceInference?: PracticeInference
     captureConfig: CaptureConfig
     /** The memory service, built once per process; none when absent. */
     learnedMemory?: LearnedMemoryService | null
     ledgerIdentity?: LedgerIdentityService | null
     observe?: ObserveConsolidation
-    prisma: PrismaClient
   },
   payload: unknown,
 ): Promise<void> => {
@@ -160,14 +177,21 @@ export const executeRunMemoryConsolidationJob = async (
       teamId: parsed.source.teamId,
     })
     : null
-  const result = await consolidateRunMemories(parsed, {
+  const config: CaptureConfig = {
     ...deps.captureConfig,
-    observe: deps.observe,
-    learnedDocumentsEnabled,
     ...(deps.personDisplays ? { personNames: async (userIds: readonly string[]) => new Map(
       (await deps.personDisplays!.resolve(deps.prisma, { userIds, organizationId: parsed.source.organizationId,
         teamId: parsed.source.teamId, ...(parsed.uoaIdentity ? { identity: parsed.uoaIdentity } : {}) }))
         .map(person => [person.userId, person.displayName])) } : {}),
+  }
+  const infer = deps.practiceInference ?? createPracticeInference(deps,
+    { origin: parsed.origin, sourceRunId: parsed.runId }, parsed.source.agentId)
+  let deferred: Error | undefined
+  const result = await consolidateRunMemories(parsed, {
+    ...config,
+    observe: deps.observe,
+    learnedDocumentsEnabled,
+    reviewPractice: practiceReviewer(deps, config, parsed, infer, Boolean(person), error => { deferred = error }),
     extractCandidates,
     admitAs: person ? parsed.source.userId : null,
   })
@@ -184,6 +208,7 @@ export const executeRunMemoryConsolidationJob = async (
         error instanceof Error ? error.message : error)
     })
   }
+  if (deferred) throw deferred
   if (result.skippedReason) {
     console.warn(
       `[worker.memory] skipped run memory consolidation for ${parsed.runId}: ${result.skippedReason}`,
