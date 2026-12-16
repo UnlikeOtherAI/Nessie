@@ -263,8 +263,14 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
         return { id: options.page?.id ?? 'page-new', title: args.data['title'] }
       },
     },
+    knowledgePageChunk: { deleteMany: async () => ({ count: 0 }) },
     knowledgePageVersion: {
       findFirst: async () => options.page?.versions[0] ?? null,
+      update: async ({ data }: { data: Record<string, unknown> }) => {
+        const current = options.page?.versions[0]
+        assert.ok(current)
+        return { ...current, ...data }
+      },
       // Filing and publish requests check every retained version against the
       // viewer's disclosure first; these fixtures carry no restricted version.
       findMany: async () => [],
@@ -315,6 +321,7 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
       findFirst: async () => ({ id: 'thread-1' }),
     },
     approvalRequest: {
+      updateManyAndReturn: async () => [],
       findMany: async () => (options.pendingApprovals ?? []).map(buildApprovalRow),
       create: async ({ data }: { data: Record<string, unknown> }) => {
         approvalCreateCalls.push(data)
@@ -331,8 +338,12 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
       deleteMany: async () => ({ count: 0 }),
       createMany: async () => ({ count: 0 }),
     },
-    $queryRaw: async (sql?: TemplateStringsArray) =>
-      Array.isArray(sql) && sql.join('').includes('FROM approval_requests') ? [{ status: 'pending' }] : [],
+    $queryRaw: async (sql?: TemplateStringsArray) => {
+      const query = Array.isArray(sql) ? sql.join('') : ''
+      if (query.includes('FROM approval_requests')) return [{ status: 'pending' }]
+      if (query.includes('AS pinned')) return [{ pinned: false }]
+      return []
+    },
     // Wikilink title-resolution (resolveLinksToPage) issues a raw UPDATE on
     // title changes; these fixtures carry no pending links.
     $executeRaw: async () => 0,

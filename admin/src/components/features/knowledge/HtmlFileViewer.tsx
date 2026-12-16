@@ -175,7 +175,9 @@ function HtmlFileSession({ downloadPath, ...props }: SessionProps) {
       onFailed={() => setFailed(true)}
       onText={(text) => {
         setFailed(false)
-        setSession((now) => adoptHtmlVersion(now, { id: head.id, versionNumber: head.versionNumber, draftRevision: head.draftRevision, text }))
+        setSession((now) => adoptHtmlVersion(now, {
+          id: head.id, versionNumber: head.versionNumber, draftRevision: head.draftRevision, text,
+        }))
       }} /> : null}
     {shown ? <HtmlWorkbench {...props} version={shown}
       onSaved={(version, text) => setSession((now) => ownHtmlVersion(now, { ...version, text }))} />

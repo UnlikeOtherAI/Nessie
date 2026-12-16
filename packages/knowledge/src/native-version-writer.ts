@@ -178,7 +178,8 @@ export const addFileVersionInTransaction = async (
     if (intent === 'version' && page.openVersionId) {
       await tx.knowledgePage.update({ where: { id: input.pageId }, data: { openVersionId: null } })
     }
-    return { ...mapVersion(latest)!, releasedAttachmentId: input.attachmentId === latest.attachmentId ? null : input.attachmentId }
+    const releasedAttachmentId = input.attachmentId === latest.attachmentId ? null : input.attachmentId
+    return { ...mapVersion(latest)!, releasedAttachmentId }
   }
   await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
   const replaced = activeDraft(page, latest)

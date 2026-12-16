@@ -256,7 +256,7 @@ export const useFinderMenus = ({
           void navigate(`/projects/${projectId}/board?task=${encodeURIComponent(taskId)}`)
         }
       },
-      publish: () => { if (first?.latestVersion) knowledge.publishPage(first.id, first.latestVersion.id, first.revision) },
+      publish: () => first?.latestVersion && knowledge.publishPage(first.id, first.latestVersion.id, first.revision),
       refresh: () => {
         if (onRefresh) return onRefresh()
         void queryClient.invalidateQueries({ queryKey: knowledgeKeys.root })

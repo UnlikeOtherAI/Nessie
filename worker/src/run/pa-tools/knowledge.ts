@@ -223,8 +223,8 @@ export const runKbSearchTool = async (
 
 export const runKbPageReadTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { pageId: string; versionId?: string; draftRevision?: number; offset?: unknown; limit?: unknown; publishedOnly?: boolean }
-    & DocumentReadInput,
+  input: DocumentReadInput & { pageId: string; versionId?: string; draftRevision?: number;
+    offset?: unknown; limit?: unknown; publishedOnly?: boolean },
   dependencies: PageReadDependencies = {},
 ): Promise<ToolExecutionResult> => {
   const pageId = input.pageId.trim()

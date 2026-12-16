@@ -122,7 +122,8 @@ export const documentFileTools = (): McpToolDefinition[] => [
       + 'and text files. For UTF-8 HTML, supply find to locate literal text and return a short excerpt. Otherwise returns bounded base64 chunks of one pinned version. Decode and edit with a format-aware '
       + 'tool, then save with nessie_doc_source_update. Native spreadsheets use nessie_sheet_*; wireframes use '
       + 'nessie_doc_package_read/edit. Never replace binary bytes with their extracted text.',
-    inputSchema: { pageId: z.string().uuid(), versionId: z.string().uuid().optional(), draftRevision: draftRevision.optional(),
+    inputSchema: { pageId: z.string().uuid(), versionId: z.string().uuid().optional(),
+      draftRevision: draftRevision.optional(),
       find: literal.optional(), offset: z.number().int().min(0).max(MCP_ATTACHMENT_MAX_BYTES).optional(),
       limit: z.number().int().min(1).max(12000).optional() },
     run: async (context, input) => {
@@ -184,7 +185,8 @@ export const documentFileTools = (): McpToolDefinition[] => [
       + 'and document identity stay the same. A newer version refuses the write; read again and adapt. '
       + 'Use a format-aware editor for binary documents. An agent\'s AGENTS.md and personality.md (see coreDocuments '
       + 'in nessie_agent_get) stay Markdown files of that name, and only a person who may edit the agent may save them.',
-    inputSchema: { pageId: z.string().uuid(), baseVersionId: z.string().uuid(), baseDraftRevision: draftRevision.optional(), find: literal.optional(),
+    inputSchema: { pageId: z.string().uuid(), baseVersionId: z.string().uuid(),
+      baseDraftRevision: draftRevision.optional(), find: literal.optional(),
       replace: literal.optional(), contentBase64: base64.optional() },
     run: async (context, input) => {
       const admitted = await openMcpEditableDocument(context, input.pageId as string)

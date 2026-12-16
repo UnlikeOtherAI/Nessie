@@ -13,7 +13,9 @@ export type SavedHtmlVersion = { id: string; versionNumber?: number; draftRevisi
  * Saves the text over `baseVersionId`. `seal` ends the sitting: until then the
  * server folds each save into this person's one open version.
  */
-export type SaveHtml = (html: string, baseVersionId: string, seal: boolean, baseDraftRevision: number) => Promise<SavedHtmlVersion>
+export type SaveHtml = (
+  html: string, baseVersionId: string, seal: boolean, baseDraftRevision: number,
+) => Promise<SavedHtmlVersion>
 
 type Patch = { seal?: true }
 

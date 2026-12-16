@@ -65,7 +65,8 @@ export const restoreVersion = async (
         where: { id: input.pageId }, data: { openVersionId: null,
           status: page.kind === 'package' ? 'published' : 'draft', revision: { increment: 1 } },
       })
-      const released = current?.id === restored.id ? await supersededAttachment(tx, current.attachmentId, page, input) : null
+      const released = current?.id === restored.id
+        ? await supersededAttachment(tx, current.attachmentId, page, input) : null
       await journalVersion(tx, input, page, restored.id, page.revision + 1)
       return { released, page: await fetchPage(tx, input.organizationId, input.pageId) }
     })

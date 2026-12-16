@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import {
-  expireKnowledgePublicationReviews, KnowledgeConflictError, lockKnowledgePublicationReview, pendingKnowledgePublication,
+  expireKnowledgePublicationReviews, KnowledgeConflictError, lockKnowledgePublicationReview,
+  pendingKnowledgePublication,
 } from '@nessie/knowledge'
 import { isJsonRecord } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, type KnowledgePublicationReview } from '@nessie/schemas'
@@ -8,7 +9,8 @@ import type { CreateApprovalInput, PendingApprovalMatch } from './approval-reque
 
 /** A metadata or placement edit can change the page revision without creating a version. */
 export const reviewedKnowledgePublication = (
-  page: { id: string; revision: number; spaceId: string; title: string; latestVersion?: { draftRevision?: number } | null },
+  page: { id: string; revision: number; spaceId: string; title: string;
+    latestVersion?: { draftRevision?: number } | null },
   versionId: string,
 ) => {
   const review = { pageId: page.id, revision: page.revision, spaceId: page.spaceId,

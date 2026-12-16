@@ -230,7 +230,8 @@ const saveDocumentEdit = async (
   }
 
   if (version.releasedAttachmentId) {
-    await fileService.delete(version.releasedAttachmentId, organizationId, attribution, undefined, { onlyUnreferenced: true })
+    await fileService.delete(version.releasedAttachmentId, organizationId, attribution, undefined,
+      { onlyUnreferenced: true })
       .catch(() => undefined)
   }
   const versionNumber = version.versionNumber

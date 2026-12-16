@@ -59,7 +59,8 @@ const picturesInFolder = async (
   const current = rows.flatMap((page) => {
     const version = page.versions[0]
     return version?.attachmentId
-      ? [{ attachmentId: version.attachmentId, pageId: page.id, versionId: version.id, draftRevision: version.draftRevision }]
+      ? [{ attachmentId: version.attachmentId, pageId: page.id,
+        versionId: version.id, draftRevision: version.draftRevision }]
       : []
   })
   const attachments = new Map((await db.attachment.findMany({

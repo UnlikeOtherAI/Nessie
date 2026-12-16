@@ -82,11 +82,14 @@ export const KnowledgeDocumentPane = ({
   const versionId = page.kind === 'file' ? params.get('versionId') : null
   const pinnedRevision = params.get('draftRevision')
   const reviewedVersion = (fullPage ?? page).latestVersion
-  const { pinned, loading } = usePinnedFileVersion(page.id, reviewedVersion, versionId, pinnedRevision === null ? undefined : Number(pinnedRevision))
+  const { pinned, loading } = usePinnedFileVersion(
+    page.id, reviewedVersion, versionId, pinnedRevision === null ? undefined : Number(pinnedRevision),
+  )
   const filePage = versionId ? { ...page, latestVersion: pinned ?? null } : page
   const root = useRef<HTMLDivElement>(null)
   useFileSiteAgent(root, versionId ? filePage : fullPage ?? page, canWrite && !versionId,
-    (file, baseVersionId, baseDraftRevision) => fileVersionUpload.mutateAsync({ file, baseVersionId, baseDraftRevision }))
+    (file, baseVersionId, baseDraftRevision) =>
+      fileVersionUpload.mutateAsync({ file, baseVersionId, baseDraftRevision }))
 
   if (versionId && !pinned) return loading
     ? <Skeleton variant="detail" />
@@ -165,7 +168,9 @@ export const KnowledgeDocumentPane = ({
             const index = breadcrumbPages.findIndex((breadcrumb) => breadcrumb.id === pageId)
             if (index >= 0) openPagePath(breadcrumbPages.slice(0, index + 1).map((item) => item.id))
           }}
-          onPublish={() => { if (reviewedVersion) publishPage(page.id, reviewedVersion.id, (fullPage ?? page).revision) }}
+          onPublish={() => {
+            if (reviewedVersion) publishPage(page.id, reviewedVersion.id, (fullPage ?? page).revision)
+          }}
           page={fullPage ?? page}
           screen={screen}
           projectBodySharingAvailable={isProjectPublishedBodySharingHome(fullPage ?? page, selectedSpace)}

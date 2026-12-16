@@ -20,7 +20,8 @@ const EXCERPT_CHARS = 160
 const MAX_MATCHES = 8
 
 const ReadSchema = z.object({ pageId: z.string().uuid(),
-  versionId: z.string().uuid().optional(), draftRevision: z.number().int().nonnegative().optional(), find: z.string().min(1).max(2000).optional(),
+  versionId: z.string().uuid().optional(), draftRevision: z.number().int().nonnegative().optional(),
+  find: z.string().min(1).max(2000).optional(),
   offset: z.number().int().min(0).max(HTML_FILE_EDIT_MAX_BYTES).default(0),
   maxChars: z.number().int().min(1).max(16000).default(12000),
 }).strict()
@@ -99,7 +100,8 @@ export const runHtmlFileTool = async (
     const { find, offset, maxChars } = read
     if ((read.versionId !== undefined && read.versionId !== saved.versionId)
       || (read.draftRevision !== undefined && read.draftRevision !== saved.draftRevision)
-      || (offset > 0 && saved.draftRevision > 0 && (read.versionId === undefined || read.draftRevision === undefined))) {
+      || (offset > 0 && saved.draftRevision > 0
+        && (read.versionId === undefined || read.draftRevision === undefined))) {
       throw new Error('The draft changed. Read it again from offset zero.')
     }
     // The people in the file see the designer there, as they see each other.
@@ -134,11 +136,13 @@ export const runHtmlFileTool = async (
         : createWorkerKnowledgeProvider(context)
       const written = await provider.addFileVersion({ organizationId: page.organizationId, pageId: page.id,
         attachmentId: attachment.id, authorId: context.agentId, authorType: 'agent',
-        changeComment: edit.changeComment || null, expectedLatestVersionId: version.id, expectedDraftRevision: saved.draftRevision,
+        changeComment: edit.changeComment || null, expectedLatestVersionId: version.id,
+        expectedDraftRevision: saved.draftRevision,
         expectedSpaceId: space.id, invalidateHtmlPreview: true })
       if (!written) throw new Error('This file is no longer available')
       if (written.releasedAttachmentId) {
-        await files.delete(written.releasedAttachmentId, page.organizationId, attribution, undefined, { onlyUnreferenced: true })
+        await files.delete(written.releasedAttachmentId, page.organizationId, attribution, undefined,
+          { onlyUnreferenced: true })
           .catch(() => undefined)
       }
       const origin = buildWorkerKnowledgeOrigin(context)
@@ -150,7 +154,8 @@ export const runHtmlFileTool = async (
           payload: { organizationId: page.organizationId, pageId: page.id, versionId: written.id,
             attachmentId: attachment.id, origin } }).catch(() => undefined)
       }
-      return result({ pageId: page.id, versionId: written.id, versionNumber: written.versionNumber, draftRevision: written.draftRevision, saved: true })
+      return result({ pageId: page.id, versionId: written.id, versionNumber: written.versionNumber,
+        draftRevision: written.draftRevision, saved: true })
     } catch (error) {
       await files.delete(attachment.id, page.organizationId, attribution, undefined, { onlyUnreferenced: true })
         .catch(() => undefined)

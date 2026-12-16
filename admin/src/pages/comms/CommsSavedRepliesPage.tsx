@@ -97,7 +97,9 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
         space: selectedSpace, page: { body: newReplyBody.trim(), title: newReplyTitle.trim() },
       })
       if (!page.latestVersion) throw new Error('Created reply has no reviewable version')
-      await publishReply.mutateAsync({ pageId: page.id, expectedVersionId: page.latestVersion.id, revision: page.revision })
+      await publishReply.mutateAsync({
+        pageId: page.id, expectedVersionId: page.latestVersion.id, revision: page.revision,
+      })
       await queryClient.invalidateQueries({ queryKey: savedReplyKeys.all })
       setNewReplyTitle('')
       setNewReplyBody('')

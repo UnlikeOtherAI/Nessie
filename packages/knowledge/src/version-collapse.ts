@@ -25,7 +25,8 @@ export const supersededAttachment = async (
   await enqueueQueueJob(tx, {
     topic: KNOWLEDGE_DRAFT_FILE_CLEANUP_TOPIC,
     idempotencyKey: `draft-file-cleanup:${page.id}:${page.revision + 1}:${attachmentId}`,
-    payload: { attachmentId, organizationId: page.organizationId, actorId: actor.authorId, actorType: actor.authorType },
+    payload: { attachmentId, organizationId: page.organizationId,
+      actorId: actor.authorId, actorType: actor.authorType },
   })
   return attachmentId
 }

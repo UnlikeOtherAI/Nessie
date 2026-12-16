@@ -151,7 +151,8 @@ export const runKbDraftWriteTool = async (
       authorId: author.authorId,
       authorType: author.authorType,
       body: input.body,
-      ...(input.baseVersionId !== undefined ? { baseVersionId: input.baseVersionId, expectedRevision: input.expectedRevision }
+      ...(input.baseVersionId !== undefined
+        ? { baseVersionId: input.baseVersionId, expectedRevision: input.expectedRevision }
         : { expectedRevision: input.expectedRevision ?? existingPage.revision }),
       ...(input.summary !== undefined ? { summary: input.summary } : {}),
       ...(input.labels !== undefined ? { labels: input.labels } : {}),

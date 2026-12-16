@@ -96,7 +96,8 @@ export const runKnowledgePagePublishEffect = async (
   if (alreadyPublished) return { documentPublicationOutcome: 'published', note: 'already published' }
   try {
     const published = await provider.publishPage({
-      organizationId, pageId, expectedRevision: revision, expectedVersionId: versionId, expectedDraftRevision: draftRevision, actorUserId: actor.actorId,
+      organizationId, pageId, expectedRevision: revision, expectedVersionId: versionId,
+      expectedDraftRevision: draftRevision, actorUserId: actor.actorId,
     })
     return published ? { documentPublicationOutcome: 'published', note: 'published' } : { documentPublicationOutcome: 'missing', note: 'page no longer exists' }
   } catch (error) {
