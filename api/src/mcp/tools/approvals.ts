@@ -53,11 +53,16 @@ const withPerson = async <T>(
   return actor ? work({ ...context, actorContext: actor, humanAuthority }) : denied
 }
 
-const eligible = async (context: McpToolContext, row: ApprovalRequest) => {
-  const { prisma, actorContext } = context
-  return row.status === 'pending' && row.expiresAt > new Date()
-    && !await approvalDecisionRefusal(prisma, row, actorContext)
-    && await approvalPolicyAllows(prisma, actorContext, row, 'resolve')
+const mayResolve = async ({ prisma, actorContext }: McpToolContext, row: ApprovalRequest) =>
+  !await approvalDecisionRefusal(prisma, row, actorContext)
+  && await approvalPolicyAllows(prisma, actorContext, row, 'resolve')
+
+const eligible = async (context: McpToolContext, row: ApprovalRequest) =>
+  row.status === 'pending' && row.expiresAt > new Date() && await mayResolve(context, row)
+
+const decisionError = (code: keyof typeof APPROVAL_RESOLVE_ERROR_MAP) => {
+  const { code: status, message: error } = APPROVAL_RESOLVE_ERROR_MAP[code]
+  return { status, code, error }
 }
 
 const ticketDecisionIsCurrent = ({ prisma, actorContext }: McpToolContext, row: ApprovalRequest) =>
@@ -177,7 +182,10 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
   if (isFinanceProposalApprovalAction(row.action)) {
     const finance = context.approvalRuntime?.finance
     if (!finance) return { status: 503, code: 'APPROVALS_UNAVAILABLE', error: 'Finance decisions are unavailable.' }
-    if (!await eligible(context, row)) return denied
+    if (!await mayResolve(context, row)) return denied
+    if (row.status === 'expired') return decisionError('EXPIRED')
+    if (row.status !== 'pending') return decisionError('ALREADY_RESOLVED')
+    if (row.expiresAt <= new Date()) return decisionError('EXPIRED')
     const result = await finance.decide(context.actorContext, row, {
       resolution, intentHash: input.expectedIntentHash as string | undefined,
       confirmation: input.financeConfirmation, note: input.note as string | undefined,
@@ -199,8 +207,7 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
     if (result.error === 'EXPIRED' || result.error === 'DOCUMENT_REVIEW_REQUIRED') {
       await context.approvalRuntime?.announce(context.actorContext, result.approval, 'expired')
     }
-    const { code: status, message: error } = APPROVAL_RESOLVE_ERROR_MAP[result.error]
-    return { status, code: result.error, error }
+    return decisionError(result.error)
   }
   await context.approvalRuntime?.announce(context.actorContext, result.approval, resolution)
   return { approval: { ...result.approval, context: undefined } }
