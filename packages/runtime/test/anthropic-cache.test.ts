@@ -224,3 +224,59 @@ test('without cache, a later system entry still joins the text around it', () =>
     content: `an earlier question\n\n<system_instruction>\n${MEMORY}\n</system_instruction>\n\nthe question now`,
   }])
 })
+
+test('strips top-level oneOf/anyOf/allOf from Anthropic tool input_schema while preserving properties', () => {
+  const payload = toAnthropicPayload(messages, [
+    {
+      toolName: 'coding_session_terminal_write',
+      description: 'Write to terminal',
+      inputSchema: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['sessionId'],
+        oneOf: [{ required: ['data'] }, { required: ['key'] }],
+        properties: {
+          sessionId: { type: 'string' },
+          data: { type: 'string' },
+          key: { type: 'string', enum: ['Enter', 'Submit'] },
+        },
+      },
+    },
+    {
+      toolName: 'browser_act',
+      description: 'Act in browser',
+      inputSchema: {
+        type: 'object',
+        additionalProperties: false,
+        oneOf: [
+          {
+            type: 'object',
+            required: ['action', 'url'],
+            properties: { action: { const: 'navigate', type: 'string' }, url: { type: 'string' } },
+          },
+          {
+            type: 'object',
+            required: ['action', 'nodeId'],
+            properties: { action: { const: 'click', type: 'string' }, nodeId: { type: 'integer' } },
+          },
+        ],
+      },
+    },
+  ])
+  const terminalWrite = payload.tools?.[0]?.input_schema
+  assert.ok(terminalWrite)
+  assert.equal('oneOf' in terminalWrite, false)
+  assert.deepEqual(terminalWrite.required, ['sessionId'])
+  assert.deepEqual(Object.keys(terminalWrite.properties as Record<string, unknown>), ['sessionId', 'data', 'key'])
+
+  const browserAct = payload.tools?.[1]?.input_schema
+  assert.ok(browserAct)
+  assert.equal('oneOf' in browserAct, false)
+  assert.deepEqual(browserAct.required, ['action'])
+  assert.deepEqual((browserAct.properties as Record<string, unknown>).action, {
+    type: 'string',
+    enum: ['navigate', 'click'],
+  })
+  assert.ok('url' in (browserAct.properties as Record<string, unknown>))
+  assert.ok('nodeId' in (browserAct.properties as Record<string, unknown>))
+})

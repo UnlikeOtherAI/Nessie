@@ -32,6 +32,86 @@ const messageContent = (message: ProviderMessage, replayReasoning: boolean): Ant
   return content.length === 1 && content[0]?.type === 'text' ? content[0].text : content
 }
 
+const asRecord = (value: unknown): Record<string, unknown> | null =>
+  value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null
+
+const mergeBranchProperty = (
+  existing: unknown,
+  incoming: unknown,
+): Record<string, unknown> => {
+  const prev = asRecord(existing)
+  const next = asRecord(incoming)
+  if (!prev) return next ? { ...next } : {}
+  if (!next) return { ...prev }
+  const prevValues = typeof prev.const === 'string'
+    ? [prev.const]
+    : Array.isArray(prev.enum) && prev.enum.every((v) => typeof v === 'string') ? prev.enum as string[] : null
+  const nextValues = typeof next.const === 'string'
+    ? [next.const]
+    : Array.isArray(next.enum) && next.enum.every((v) => typeof v === 'string') ? next.enum as string[] : null
+  if (prevValues && nextValues) {
+    const merged = Array.from(new Set([...prevValues, ...nextValues]))
+    const rest = { ...prev }
+    delete rest.const
+    return { ...rest, type: typeof prev.type === 'string' ? prev.type : 'string', enum: merged }
+  }
+  if (prev.type && next.type && prev.type !== next.type) return {}
+  return { ...prev }
+}
+
+/**
+ * Anthropic's Messages API rejects `oneOf`, `allOf`, and `anyOf` at the root
+ * of a tool's `input_schema`. Preserve all properties and shared requirements
+ * while stripping root-level combinators so Claude accepts executor, coding-
+ * session, and external MCP tool schemas without altering canonical schemas.
+ */
+export const sanitizeAnthropicToolSchema = (
+  schema: Record<string, unknown>,
+): Record<string, unknown> => {
+  if (!('oneOf' in schema) && !('anyOf' in schema) && !('allOf' in schema)) return schema
+  const { oneOf, anyOf, allOf, ...rest } = schema
+  const properties: Record<string, unknown> = { ...(asRecord(rest.properties) ?? {}) }
+  const required = new Set<string>(
+    Array.isArray(rest.required) ? rest.required.filter((item): item is string => typeof item === 'string') : [],
+  )
+  const mergeVariantProperties = (variant: Record<string, unknown>) => {
+    const variantProps = asRecord(variant.properties)
+    if (!variantProps) return
+    for (const [key, value] of Object.entries(variantProps)) {
+      properties[key] = key in properties ? mergeBranchProperty(properties[key], value) : value
+    }
+  }
+  if (Array.isArray(allOf)) {
+    for (const entry of allOf) {
+      const variant = asRecord(entry)
+      if (!variant) continue
+      mergeVariantProperties(variant)
+      if (Array.isArray(variant.required)) {
+        for (const field of variant.required) {
+          if (typeof field === 'string') required.add(field)
+        }
+      }
+    }
+  }
+  for (const group of [oneOf, anyOf]) {
+    if (!Array.isArray(group) || group.length === 0) continue
+    const variants = group.map(asRecord).filter((v): v is Record<string, unknown> => v !== null)
+    for (const variant of variants) mergeVariantProperties(variant)
+    if (variants.length > 0 && variants.every((v) => Array.isArray(v.required))) {
+      const firstReq = (variants[0]!.required as unknown[]).filter((f): f is string => typeof f === 'string')
+      for (const field of firstReq) {
+        if (variants.every((v) => (v.required as unknown[]).includes(field))) required.add(field)
+      }
+    }
+  }
+  return {
+    ...rest,
+    type: typeof rest.type === 'string' ? rest.type : 'object',
+    properties,
+    ...(required.size > 0 ? { required: Array.from(required) } : {}),
+  }
+}
+
 // Only leading system entries belong in the top-level system prompt. Later
 // application instructions stay after the answer they are correcting.
 // Native calls/results retain their IDs and block ordering across tool rounds.
@@ -98,7 +178,7 @@ export const toAnthropicPayload = (
   return {
     system, messages: out,
     ...(tools?.length ? { tools: tools.map((tool) => ({
-      name: tool.toolName, description: tool.description, input_schema: tool.inputSchema,
+      name: tool.toolName, description: tool.description, input_schema: sanitizeAnthropicToolSchema(tool.inputSchema),
     })) } : {}),
   }
 }

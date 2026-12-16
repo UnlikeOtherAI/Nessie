@@ -1,4 +1,5 @@
 import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
+import { prepareActorHumanAuthority } from '@nessie/runtime'
 import {
   buildEntityPath,
   CHAT_MESSAGE_MAX_CHARS,
@@ -399,12 +400,24 @@ export const channelsInboxTools = (): McpToolDefinition[] => [
         }
       }
 
+      let preparedActorContext = context.actorContext
+      if (context.humanAuthority && context.actorContext.actionContext.uoaIdentity) {
+        const prepared = await prepareActorHumanAuthority(context.humanAuthority, context.actorContext)
+        if (prepared.decision.status === 'unavailable') {
+          return { code: 'AUTHORIZATION_UNAVAILABLE', error: 'Your team access could not be verified. Please retry.' }
+        }
+        if (!prepared.actorContext) {
+          return { code: 'NOT_A_MEMBER', error: 'Your access to this team is not active.' }
+        }
+        preparedActorContext = prepared.actorContext
+      }
+
       try {
         const created = await createThreadMessage(context.prisma, {
           identityDirectory: context.uoaIdentityDirectory,
           humanAuthority: context.humanAuthority,
           authorship: PERSON_MESSAGE_AUTHORSHIP,
-          actorContext: context.actorContext,
+          actorContext: preparedActorContext,
           content: finalContent,
           threadId: thread.id,
           userId: viewer.userId,
@@ -412,7 +425,7 @@ export const channelsInboxTools = (): McpToolDefinition[] => [
           ...(typeof input.clientMessageId === 'string' ? { clientMessageId: input.clientMessageId } : {}),
           ...(Array.isArray(input.attachmentIds) ? { attachmentIds: input.attachmentIds as string[] } : {}),
           ...(mailSurfaceDoorway ? { mailSurfaceDoorway } : {}),
-          embedding: messageEmbeddingForSender(context.sharedModelClient, context.actorContext),
+          embedding: messageEmbeddingForSender(context.sharedModelClient, preparedActorContext),
         })
         if (created.kind !== 'created') {
           return { code: 'MESSAGE_CONFLICT', error: 'Message could not be sent into this thread.' }
@@ -426,7 +439,7 @@ export const channelsInboxTools = (): McpToolDefinition[] => [
               messageMemoryCaptureConfig: context.messageMemoryCaptureConfig ?? null,
             },
             {
-              actorContext: context.actorContext,
+              actorContext: preparedActorContext,
               log: { error: () => undefined },
               result: created,
               thread,
