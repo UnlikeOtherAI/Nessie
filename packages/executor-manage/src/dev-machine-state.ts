@@ -1,6 +1,6 @@
 import { Prisma, type Executor } from '@prisma/client'
 import { DevMachineSettingsSchema, ExecutorDevTelemetrySchema, ExecutorLocalMcpReportSchema,
-  ExecutorMonitorSnapshotSchema, ExecutorPlatformFactsSchema,
+  ExecutorMonitorSnapshotSchema, ExecutorPlatformFactsSchema, STANDALONE_T3_BRIDGE_VERSION,
   type DevMachine, type DevUse } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { decryptExecutorCommandJson } from './executor-command-codec.js'
@@ -62,6 +62,14 @@ export const devMachineAdmission = (machine: Executor, hardware: ReturnType<type
     status: machine.status === 'online' && !executorTakesWork(machine, now) ? 'offline' : machine.status,
     ownerPausedAt: machine.ownerPausedAt, pausedAt: machine.devPausedAt, pausedUntil: machine.devPausedUntil }, now)
 
+export function standaloneT3Bridge(machine: Pick<Executor, 'localMcp' | 'localMcpObservedAt'>, now: Date) {
+  const apps = ExecutorLocalMcpReportSchema.safeParse(machine.localMcp).data
+  const t3 = apps?.find(report => report.server === 't3-code' && report.available)
+  if (!machine.localMcpObservedAt || now.getTime() - +machine.localMcpObservedAt > 30_000
+    || !t3 || !freshDevReading(t3.observedAt, now)) return 't3_bridge_unavailable'
+  return t3.serverVersion === STANDALONE_T3_BRIDGE_VERSION ? null : 't3_bridge_upgrade_required'
+}
+
 export function standaloneT3Admission(machine: Executor, hardware: ReturnType<typeof readDevHardware>,
   running: number, ownsWork: boolean, now: Date) {
   const result = devMachineAdmission(machine, hardware, 'sessions', running, ownsWork, now)
@@ -71,11 +79,8 @@ export function standaloneT3Admission(machine: Executor, hardware: ReturnType<ty
   const telemetry = devHostTelemetry(machine, hardware, now)
   if (load?.cpu == null || load.memoryTotalBytes == null || telemetry.memoryFreeBytes === null
     || telemetry.activeT3ThreadIds === null) return { available: false, reason: 't3_capacity_unknown' }
-  const apps = ExecutorLocalMcpReportSchema.safeParse(machine.localMcp).data
-  if (!machine.localMcpObservedAt || now.getTime() - +machine.localMcpObservedAt > 30_000
-    || !apps?.some(report => report.server === 't3-code' && report.available)) {
-    return { available: false, reason: 't3_bridge_unavailable' }
-  }
+  const bridge = standaloneT3Bridge(machine, now)
+  if (bridge) return { available: false, reason: bridge }
   if (load.cpu >= 90 || telemetry.memoryFreeBytes <= load.memoryTotalBytes * 0.1) {
     return { available: false, reason: 't3_machine_busy' }
   }
@@ -91,7 +96,17 @@ export const devRunningCount = async (tx: Prisma.TransactionClient, id: string,
       SELECT thread_id FROM dev_thread_links WHERE id = ${exceptLink ?? null}::uuid
     ), known AS (
       SELECT l.thread_id FROM dev_thread_links l JOIN dev_environments e ON e.id = l.environment_id
-      WHERE e.machine_id = ${id}::uuid AND e.instance_id IS NOT NULL AND l.thread_id IS NOT NULL
+      JOIN executors machine ON machine.id = e.machine_id AND machine.organization_id = e.organization_id
+      JOIN mcp_server_instances instance ON instance.id = e.instance_id AND instance.organization_id = e.organization_id
+      JOIN teams team ON team.id = e.team_id
+      WHERE e.machine_id = ${id}::uuid AND l.thread_id IS NOT NULL
+        AND e.team_id = l.team_id AND e.organization_id = l.organization_id
+        AND machine.pairing_team_id IN (team.id::text, team.external_team_id)
+        AND machine.scope_kind = 'private' AND machine.pairing_owner_user_id = instance.installed_by
+        AND instance.scope_type = 'user' AND instance.scope_id = instance.installed_by
+        AND instance.lifecycle_state = 'active' AND machine.t3_connect_host IS NOT NULL
+        AND machine.t3_connect_observed_at > CURRENT_TIMESTAMP - INTERVAL '60 seconds'
+        AND instance.transport_config->>'url' = CONCAT('https://', machine.t3_connect_host, '/mcp')
         AND l.state IN (${Prisma.join(liveDevThreadStates)})
         AND l.id IS DISTINCT FROM ${exceptLink ?? null}::uuid
       UNION

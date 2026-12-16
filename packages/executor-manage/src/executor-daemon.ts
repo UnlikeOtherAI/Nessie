@@ -225,7 +225,8 @@ export const reportExecutorHeartbeat = async (
     const sampled = dev && new Date(dev.capturedAt)
     const complete = dev?.activeT3ThreadIds && dev.activeT3ThreadIds.length === dev.activeT3Sessions
       && sampled && +now - +sampled <= 30_000 && +sampled - +now <= 5_000
-    await retireT3DevSlots(tx, executor.id, complete ? sampled : null, complete ? dev.activeT3ThreadIds! : null, now)
+    const retired = await retireT3DevSlots(tx, executor.id,
+      complete ? sampled : null, complete ? dev.activeT3ThreadIds! : null, now)
     // The report this one replaces, for the session intake to compare against.
     const previousLocalMcp = input.localMcp === undefined
       ? null
@@ -237,6 +238,8 @@ export const reportExecutorHeartbeat = async (
           ? observedAt
           : executor.lastSeenAt,
         ...monitor.data,
+        // Never admit using a sample older than the identity evidence that freed its slots.
+        ...(complete && retired && !('devMonitorCiphertext' in monitor.data) ? { devMonitorCiphertext: null } : {}),
         // A newer signed omission withdraws the suggestion. Other proof-bearing
         // traffic can advance lastSeenAt, so discovery has its own freshness clock.
         ...(!executor.t3ConnectObservedAt || observedAt > executor.t3ConnectObservedAt ? {

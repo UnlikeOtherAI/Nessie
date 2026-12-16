@@ -21,8 +21,8 @@ export async function devThreadAdmission(tx: Prisma.TransactionClient, encryptio
     AND: [await executorInSelectedTeamWhere(tx, env)] } })
   if (!machine) return 'no_access'
   const now = new Date()
-  if (machine.devPausedAt && (!machine.devPausedUntil || machine.devPausedUntil > now)) return 'work_paused'
   if (!env.instanceId || !await verifiedDevEnvironmentMachine(tx, env, env.instanceId, id, now)) return 'no_access'
+  if (machine.devPausedAt && (!machine.devPausedUntil || machine.devPausedUntil > now)) return 'work_paused'
   if (placement?.pinnedMachineId && placement.pinnedMachineId !== id) return 'pinned_elsewhere'
   if (!encryption) throw new Error('Machine capacity is unavailable.')
   const hardware = readDevHardware(machine, encryption)

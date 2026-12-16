@@ -88,6 +88,8 @@ retained. Evidence that a request was refused before spawn releases its slot.
 The migration is marked deploy-incompatible because earlier replicas can
 revoke access for another team when the same connection is registered twice.
 Earlier replicas can deserialize newly recorded ordinary monitor samples.
+All standalone bridge calls require a fresh signed report of the scoped bridge
+version. An older Computer can keep running its other local apps.
 
 ## Live verification after deployment
 
@@ -225,3 +227,18 @@ looked only for a missing rejection and flagged this failure as unattributed.
 The same test passed again on restoration. This log classification produced
 the job's nonzero exit. The separate registration-scope mutation showed the
 wrong team's registration reaching the fixture response.
+
+## Round 1 review repair
+
+The selected-team boundary is enforced before requesting monitor data, opening
+the personal T3 connection, or issuing a scoped host command. PostgreSQL pins
+each launch key to one Computer. The host verifies the Git origin and resolves
+the exact approved remote commit from its local refs before creating a worktree.
+Signed capacity samples count current live thread identities across local and
+linked work. A stopped or unobserved T3 server supplies no proof that an
+ambiguous launch can be released safely.
+
+Headless Playwright at 1280 and 390 pixels checked the registration, wrong-host
+and active-session remedies against the Admin Dev Work fixture. The public
+development guide rendered the updated setup guidance in English and Czech at
+the same widths. These checks used local fixture data.

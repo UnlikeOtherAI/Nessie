@@ -1,7 +1,8 @@
 import type { Prisma } from '@prisma/client'
 import { channelInTeamWhere, EXPLICIT_START_DELIVERY, memberCanUseTeamSection, projectInTeamWhere } from '@nessie/db'
-import { ExecutorMcpCallArgumentsSchema, ExecutorStandaloneT3AuthoritySchema, isPersonAuthoredMessageMetadata, readRepositorySource,
-  repositoryVerified, type AuthorizedActionContext, type RepositorySource } from '@nessie/schemas'
+import { ExecutorMcpCallArgumentsSchema, ExecutorStandaloneT3AuthoritySchema, isPersonAuthoredMessageMetadata,
+  readRepositorySource, repositoryVerified, sharedAgentDmKey, type AuthorizedActionContext,
+  type RepositorySource } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { z } from 'zod'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
@@ -26,7 +27,7 @@ export const standaloneT3HumanOrigin = (run: {
 
 /** Only freshly admitted human requests for a verified repository in the selected team get a host permit. */
 export async function standaloneT3Authority(tx: Prisma.TransactionClient, executorId: string,
-  runId: string, owner: string, actor: AuthorizedActionContext | undefined, rawArgs: unknown) {
+  runId: string, agentId: string, owner: string, actor: AuthorizedActionContext | undefined, rawArgs: unknown) {
   const args = ExecutorMcpCallArgumentsSchema.safeParse(rawArgs).data
   if (args?.server !== 't3-code') return undefined
   if (!['t3_thread_start', 't3_project_checkout', 'orchestrator_capabilities'].includes(args.tool)) return null
@@ -45,12 +46,14 @@ export async function standaloneT3Authority(tx: Prisma.TransactionClient, execut
   const [machine, run, project, candidates] = await Promise.all([
     tx.executor.count({ where: { id: executorId, organizationId, pairingOwnerUserId: owner,
       scopeKind: 'private', removedAt: null, AND: [await executorInSelectedTeamWhere(tx, { organizationId, teamId })] } }),
-    tx.run.findFirst({ where: { id: runId, status: 'running', cancelRequestedAt: null,
-      ticketWorkId: null, triggerId: null, delegationInvocationId: null, continuationOfRunId: null, restartOfRunId: null,
+    tx.run.findFirst({ where: { id: runId, agentId, status: 'running', cancelRequestedAt: null,
+      ticketWorkId: null, triggerId: null, delegationInvocationId: null,
+      continuationOfRunId: null, restartOfRunId: null, launchParentRunId: null,
       agent: { organizationId, teamId, deletedAt: null, agentKind: 'shared', parentAgentId: null, systemManaged: false },
       thread: { channel: { organizationId,
         ...channelInTeamWhere(teamId), members: { some: { userId: owner } },
-        OR: [{ projectId }, { dmKey: { not: null }, members: { every: { userId: owner } } }],
+        OR: [{ projectId, dmKey: null }, { dmKey: sharedAgentDmKey({ organizationId, teamId, userId: owner, agentId }),
+          members: { every: { userId: owner } }, agentBindings: { every: { agentId } } }],
       } } }, select: { threadId: true, principalUserId: true,
       triggerMessage: { select: { userId: true, deletedAt: true, metadata: true } },
       triggerDelivery: { select: { source: true, status: true, payload: true } } } }),

@@ -1,5 +1,6 @@
 import { reserveDevStart } from './dev-session-slots.js'
 import { standaloneT3Authority } from './dev-direct-authority.js'
+import { standaloneT3Bridge } from './dev-machine-state.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { isLocalTicketAgent } from './executor-local-ticket-coding.js'
 import { captureHumanAuthorityReference } from '@nessie/runtime'
@@ -124,7 +125,7 @@ export const pollExecutorCommandInTransaction = async (
       await settleUndeliveredCommand(tx, encryptionSecret, command.id, EXECUTOR_COMMAND_CANCELLED_RESULT, now)
       return null
     }
-    let bindingOwnerUserId: string, bindingRunId: string
+    let bindingOwnerUserId: string, bindingAgentId: string, bindingRunId: string
     try {
       const current = await assertExecutorCommandBindingCurrent(
         tx,
@@ -132,6 +133,7 @@ export const pollExecutorCommandInTransaction = async (
         { now, actorContext: prepared?.actorContext },
       )
       bindingOwnerUserId = current.owner.actorUserId
+      bindingAgentId = current.owner.agentId
       bindingRunId = current.runId
       if (current.executorId !== executorId) {
         throw new ExecutorError(
@@ -170,14 +172,25 @@ export const pollExecutorCommandInTransaction = async (
       return null
     }
     if (command.binding.operationKey === 'mcp.call') {
-      const authority = await standaloneT3Authority(tx, executorId, bindingRunId, bindingOwnerUserId,
+      const authority = await standaloneT3Authority(tx, executorId, bindingRunId, bindingAgentId, bindingOwnerUserId,
         prepared?.actorContext, payload.args)
       if (authority === null) {
         await settleUndeliveredCommand(tx, encryptionSecret, command.id,
           { code: 't3_project_access_required', success: false }, now)
         return null
       }
-      if (authority) payload = { ...payload, standaloneT3Authority: authority }
+      if (authority) {
+        if ((payload.args as { tool: string }).tool !== 't3_thread_start') {
+          const machine = await tx.executor.findUniqueOrThrow({ where: { id: executorId },
+            select: { localMcp: true, localMcpObservedAt: true } })
+          const code = standaloneT3Bridge(machine, now)
+          if (code) {
+            await settleUndeliveredCommand(tx, encryptionSecret, command.id, { code, success: false }, now)
+            return null
+          }
+        }
+        payload = { ...payload, standaloneT3Authority: authority }
+      }
     }
     const refusal = await reserveDevStart(tx, encryptionSecret, command.binding, command.id, payload, now,
       bindingOwnerUserId)

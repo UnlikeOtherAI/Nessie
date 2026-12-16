@@ -60,7 +60,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
       catch (error) { if (error instanceof DevThreadDenied) continue; throw error }
       const machineId = row.machineId
         && await verifiedDevEnvironmentMachine(context.prisma, row, auth.env.instanceId, row.machineId)
-      let workspaces = routes.filter(route => route.environmentId === row.id && route.machineId === machineId)
+      const routesOnHost = routes.filter(route => route.environmentId === row.id && route.machineId === machineId)
       const item: z.infer<typeof DevCapacityEnvironmentSchema> = { id: row.id, projects: [], repositoryCheckout: 'unknown' }
       if (work) {
         const [active] = await context.prisma.$queryRaw<{ requestKey: string; sessionId: string }[]>`
@@ -80,24 +80,20 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
       try {
         const { client } = await connect(context.prisma, context.mcpSecrets.resolver,
           auth.organizationId, auth.env.instanceId, auth.triggerId)
-        if (work) {
-          // Ticket work never consumes names from unrelated personal T3 projects.
-          if (workspaces.some(r => r.isolation === 'stock')) {
-            const ids = (await client.projects()).map(project => project.id)
-            workspaces = (await Promise.all(workspaces.map(r => matchingProjects(r, client, ids)))).flat()
-          }
+        if (work && routesOnHost.length) {
+          const ids = routesOnHost.some(route => route.isolation === 'stock')
+            ? (await client.projects()).map(project => project.id) : []
+          const workspaces = (await Promise.all(routesOnHost.map(async route => {
+            const matches = await matchingProjects({ ...route, isolation: 'stock' }, client,
+              route.isolation === 'stock' ? ids : [route.t3ProjectId])
+            return matches.map(({ t3ProjectId }) => ({ ...route, t3ProjectId }))
+          }))).flat()
           item.projects = workspaces.map(w => ({ id: w.t3ProjectId, title: w.repository.repository }))
           if (workspaces.length) {
             const capabilities = await client.capabilities()
             item.workspaces = workspaces.map(w => ({ t3ProjectId: w.t3ProjectId, installed: w.installed,
               choices: offeredModels(w, capabilities, executorCommandEncryptionSecret) }))
-            for (const route of workspaces) {
-              if (route.isolation === 'stock'
-                || (await matchingProjects({ ...route, isolation: 'stock' }, client, [route.t3ProjectId])).length) {
-                item.repositoryCheckout = 'matched'
-                break
-              }
-            }
+            item.repositoryCheckout = 'matched'
           }
         }
       } catch (error) { if (!(error instanceof DevT3Error)) throw error }

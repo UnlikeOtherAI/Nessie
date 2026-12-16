@@ -13,11 +13,12 @@ export async function verifiedDevEnvironmentMachine(db: Prisma.TransactionClient
   const config = instance.transportConfig
   const url = config && typeof config === 'object' && !Array.isArray(config) ? config.url : null
   if (typeof url !== 'string') return null
-  const candidates = await db.executor.findMany({ where: { id: expectedId, organizationId: scope.organizationId,
+  const candidates = await db.executor.findMany({ where: { organizationId: scope.organizationId,
     AND: [await executorInSelectedTeamWhere(db, scope)], removedAt: null, scopeKind: 'private',
     pairingOwnerUserId: instance.installedBy, t3ConnectHost: { not: null }, status: { in: ['online', 'draining'] },
     lastSeenAt: { gte: executorHeartbeatCutoff(now) }, t3ConnectObservedAt: { gte: executorHeartbeatCutoff(now) },
   }, select: { id: true, t3ConnectHost: true } })
   const matches = candidates.filter(row => url === `https://${row.t3ConnectHost}/mcp`)
-  return matches.length === 1 ? matches[0]!.id : null
+  if (matches.length !== 1 || expectedId && matches[0]?.id !== expectedId) return null
+  return matches[0]!.id
 }

@@ -8,7 +8,9 @@ import type { Prisma } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { reviewedCodingSessionsServer } from './executor-coding-session-owner.js'
 import { parseCodingBridgeDocument } from './executor-coding-bridge-answer.js'
-import { devHostTelemetry, devMachineAdmission, devRunningCount, readDevHardware, standaloneT3Admission } from './dev-machine-state.js'
+import { requestExecutorMonitor } from './executor-monitor.js'
+import { devHostTelemetry, devMachineAdmission, devRunningCount, readDevHardware, standaloneT3Admission,
+  standaloneT3Bridge } from './dev-machine-state.js'
 
 const directArgs = z.object({ requestKey: z.string().uuid().transform(key => key.toLowerCase()) })
 const directPreflightRefusals = new Set(['invalid_arguments', 'invalid_model_option', 't3_catalog_unavailable',
@@ -95,6 +97,8 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
     const prior = await tx.devT3LaunchRoute.findUnique({ where: { teamId_requestKey: route } })
     if (prior && prior.executorId !== id) return 't3_launch_wrong_computer'
     if (prior && prior.commandId !== commandId) {
+      const bridge = standaloneT3Bridge(machine, now)
+      if (bridge) return bridge
       if (machine.ownerPausedAt || machine.devPausedAt && (!machine.devPausedUntil || machine.devPausedUntil > now)) {
         return 'work_paused'
       }
@@ -116,6 +120,8 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
       const claimed = await tx.devT3LaunchRoute.findUnique({ where: { teamId_requestKey: route } })
       if (claimed?.commandId !== commandId) return 't3_launch_wrong_computer'
     }
+    // Reserve a bounded window for the already authorised owner charge to be observed.
+    await requestExecutorMonitor(tx, [id], now, 180_000)
   }
   if (binding.ticketWorkId && !await nativeWriter(tx, binding.ticketWorkId, id, commandId, args.arguments)) {
     return 'ticket_writer_reserved'

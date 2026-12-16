@@ -4,6 +4,7 @@
   "changes": [
     "The CTO can check a registered T3 Code connection in your direct conversation or a project room you joined.",
     "Machine checks show fresh CPU, free memory and active T3 sessions when the Computer reports them.",
-    "A standalone T3 start checks the selected Computer and model options before dispatch. The configured options and the provider’s reported model and effort are shown separately."
+    "A standalone T3 start checks the approved repository, base, tools and model options on the selected Computer. Configured options and provider execution details are shown separately.",
+    "T3 Code registrations belong to the selected team. Retrying a launch with the same key checks its original receipt."
   ]
 }

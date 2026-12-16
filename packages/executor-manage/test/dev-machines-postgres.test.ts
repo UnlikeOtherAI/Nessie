@@ -16,7 +16,7 @@ import { changeDevPause } from '../src/dev-pause.js'
 import { exchangeSessionActions, prepareSessionActions } from '../src/executor-session-actions.js'
 import { createExecutorCommand, pollExecutorCommandInTransaction } from '../src/executor-commands.js'
 import { readExecutorCommandResult } from '../src/executor-command-results.js'
-import { canonicalExecutorPayload } from '@nessie/schemas'
+import { canonicalExecutorPayload, STANDALONE_T3_BRIDGE_VERSION } from '@nessie/schemas'
 import { reportExecutorHeartbeat } from '../src/executor-daemon.js'
 import { CODING_SESSIONS_FACTS, launchLocalApps, leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
 
@@ -362,7 +362,8 @@ dbTest('direct T3 starts reserve one host slot, reconcile by identity and refuse
       processes: [], subscriptions: [] }
     const snapshot = (cpu: number, git: 'available' | 'missing', captured = now, activeT3Sessions = 0) =>
       db.executor.update({ where: { id: executorId }, data: { lastSeenAt: now, localMcpObservedAt: now,
-        localMcp: [{ server: 't3-code', available: true }],
+        localMcp: [{ server: 't3-code', available: true, observedAt: now.toISOString(),
+          serverVersion: STANDALONE_T3_BRIDGE_VERSION }],
         monitorCiphertext: encryptExecutorCommandJson(secret, { ...base, capturedAt: captured.toISOString(), cpu }),
         devMonitorCiphertext: encryptExecutorCommandJson(secret, { capturedAt: captured.toISOString(),
           activeT3Sessions, activeT3ThreadIds: activeT3Sessions ? ['local'] : [], toolchain: { git } }) } })
@@ -394,6 +395,7 @@ dbTest('direct T3 starts reserve one host slot, reconcile by identity and refuse
     const observed = { activeT3ThreadIds: ['local', 'distinct'], activeT3Sessions: 2,
       memoryFreeBytes: 92, toolchain: { git: 'available' as const } }
     assert.equal(await devRunningCount(db, executorId, undefined, undefined, observed), 2)
+    await db.executor.update({ where: { id: executorId }, data: { monitorRequestedUntil: null } })
     const observedAt = now.toISOString()
     const payload = { executorId, connectionEpoch: '1', observedAt, monitor: { ...base, capturedAt: observedAt,
       cpu: 8, dev: { capturedAt: observedAt, toolchain: observed.toolchain,
@@ -402,6 +404,21 @@ dbTest('direct T3 starts reserve one host slot, reconcile by identity and refuse
       keys.privateKey).toString('base64url')
     await reportExecutorHeartbeat(db, { ...payload, signature }, now, secret)
     assert.equal(await db.devSessionSlot.count({ where: { executorId } }), 0, 'signed identity retires the slot without a lease')
+    const anotherHost = await db.executor.create({ data: { organizationId: world.organizationId,
+      pairingOwnerUserId: world.holderId, pairingTeamId: teamId, scopeKind: 'private', status: 'online', label: 'Second' } })
+    try {
+      const otherBinding = { ...binding, executorId: anotherHost.id }
+      const refusal = await db.$transaction(tx =>
+        reserveDevStart(tx, secret, otherBinding, randomUUID(), request(first), now, world.holderId))
+      assert.equal(refusal, 't3_launch_wrong_computer')
+    } finally { await db.executor.delete({ where: { id: anotherHost.id } }) }
+    assert.equal(await reserve(second), 't3_capacity_unknown', 'retirement does not make a previous sample current')
+    await snapshot(8, 'available')
+    assert.equal(await reserve(second), null)
+    await db.$transaction(tx => reconcileDevStart(tx, executorId, second,
+      { code: 'EXECUTOR_MCP_UNAVAILABLE', success: false, startPhase: 'refused_before_spawn' }))
+    assert.equal(await db.devSessionSlot.count({ where: { executorId } }), 0,
+      'a definite daemon refusal releases its slot')
   } finally { await world.cleanup(); await db.$disconnect() }
 })
 
@@ -429,7 +446,7 @@ dbTest('server poll authorizes a selected-team T3 launch and uses reconcile-only
         proofCallbackId: callbackId, proofGeneration: generation, proofHookId: '1',
       } } } })
     await db.executor.update({ where: { id: executorId }, data: { localMcpObservedAt: now,
-      localMcp: [{ server: 't3-code', available: true }],
+      localMcp: [{ server: 't3-code', available: true, observedAt: capturedAt, serverVersion: '1.0.0' }],
       monitorObservedAt: now, monitorCiphertext: encryptExecutorCommandJson(secret, {
         capturedAt, os: 'windows', processor: 'fixture', cpu: 4, gpu: null, history: [], memoryUsedBytes: 8,
         memoryTotalBytes: 100, diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: null,
@@ -445,6 +462,12 @@ dbTest('server poll authorizes a selected-team T3 launch and uses reconcile-only
     assert.equal(await poll(unapproved), null)
     assert.equal((await readExecutorCommandResult(db, secret, unapproved, world.holderContext))?.code,
       't3_project_access_required')
+    const legacy = await nativeStart(world, launch, 'old-computer', request)
+    assert.equal(await poll(legacy), null)
+    assert.equal((await readExecutorCommandResult(db, secret, legacy, world.holderContext))?.code,
+      't3_bridge_upgrade_required')
+    await db.executor.update({ where: { id: executorId }, data: { localMcp: [{ server: 't3-code', available: true,
+      observedAt: capturedAt, serverVersion: STANDALONE_T3_BRIDGE_VERSION }] } })
     const first = await nativeStart(world, launch, 'approved', request)
     const authority = { teamId, projectId, ...repository, baseRef: 'origin/main' }
     assert.deepEqual((await poll(first))?.payload.standaloneT3Authority, authority)

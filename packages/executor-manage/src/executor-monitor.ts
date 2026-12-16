@@ -25,7 +25,7 @@ export const prepareExecutorMonitorHeartbeat = (
   return {
     data: watching && input.monitor && capturedAt && encryption
       && (!executor.monitorObservedAt || capturedAt > executor.monitorObservedAt) ? {
-        monitorCiphertext: encryptExecutorCommandJson(encryption, legacy),
+        monitorCiphertext: encryptExecutorCommandJson(encryption, { ...legacy, ci: undefined }),
         devMonitorCiphertext: dev ? encryptExecutorCommandJson(encryption, dev) : null,
         monitorObservedAt: capturedAt,
       } : {},

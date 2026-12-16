@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
-import { PERSON_MESSAGE_AUTHORSHIP, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { recordManualStartDelivery } from '@nessie/db'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { launchLocalApps, leaseTestPrisma, seedLeaseWorld } from '../../../packages/executor-manage/test/lease-fixture.js'
 import { resolveApprovalRequest } from '../../../api/src/services/approvals.js'
@@ -29,10 +30,14 @@ test('standalone setup parks, accepts the pairing owner approval, and resumes wi
       const channel = await prisma.channel.findUniqueOrThrow({ where: { id: channelId } })
       const { run: original, message } = await launchLocalApps(world)
       const messageId = message.id
-      await prisma.message.update({ where: { id: messageId }, data: { metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP } } })
       const actorContext = await prepareLocalFixtureActor(prisma, world.holderContext)
-      const run = await prisma.run.update({ where: { id: original.id }, data: { status: 'running',
-        principalUserId: holderId, authorizationOrigin: world.holderContext, authorityCapturePending: false } })
+      const run = await prisma.$transaction(async tx => {
+        const origin = await recordManualStartDelivery(tx, actorContext, { agentId },
+          { kind: 'computer_launch', subjectId: threadId, actionKey: messageId })
+        return tx.run.update({ where: { id: original.id }, data: { status: 'running',
+          triggerDeliveryId: origin.triggerDeliveryId,
+          authorizationOrigin: world.holderContext, authorityCapturePending: false } })
+      })
       const task = await prisma.task.create({ data: { organizationId, projectId, title: 'Review .NET setup', runId: run.id } })
       const consumedSources = createConsumedSourceSink()
       const context = { agent, run, task, channel: { ...channel, owningTeamId: teamId }, boundAgentIds: [agentId],
