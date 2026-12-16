@@ -14,6 +14,11 @@ import {
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import type { TicketReadable } from './task-hierarchy-reads.js'
 
+export const TASK_DOCUMENT_COPY_STEP = 'People in this ticket’s project cannot read this document, so nothing was linked. To add a copy, '
+  + 'open the ticket in Nessie, choose Link document or folder under Documents, pick this document and choose Make a '
+  + 'copy. Everyone with access to the project will be able to read the copy, and later changes to the original will '
+  + 'not carry over.'
+
 export class TaskDocumentLinkError extends Error {
   constructor(readonly code: 'NOT_FOUND' | 'PROJECT_REQUIRED' | 'READ_ONLY' | 'DOCUMENT_NOT_FOUND') {
     super(code)
@@ -24,6 +29,8 @@ export type TaskDocumentLinkContext = {
   prisma: PrismaClient
   provider: KnowledgeProvider
   viewer: SpaceViewer
+  /** Pin a previously authorised destination across a concurrent ticket move. */
+  expectedProjectId?: string
   actor: PersonTaskActor
   actorContext: AuthorizedActionContext
   /** Additional viewer rule (e.g. run-derived disclosure) applied to every ticket before projection or paging. */
@@ -38,6 +45,9 @@ const requireTask = async (context: TaskDocumentLinkContext, taskId: string, wri
     throw new TaskDocumentLinkError('NOT_FOUND')
   }
   if (!task.projectId) throw new TaskDocumentLinkError('PROJECT_REQUIRED')
+  if (context.expectedProjectId && task.projectId !== context.expectedProjectId) {
+    throw new TaskDocumentLinkError('NOT_FOUND')
+  }
   if (!viewer.team?.projectIds.has(task.projectId)) throw new TaskDocumentLinkError('NOT_FOUND')
   if (write && !(await canModifyProject(prisma, actor, task.projectId))) {
     throw new TaskDocumentLinkError('READ_ONLY')

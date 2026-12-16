@@ -1,0 +1,231 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
+import type { TestContext } from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import { createNativeKnowledgeProvider, ensureProjectDocumentsSpace } from '@nessie/knowledge'
+import { attributionFromActorContext } from '@nessie/runtime'
+import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { fileServiceFor } from '../../src/run/file-service.js'
+import { runKbDocumentEditTool } from '../../src/run/pa-tools/knowledge-edit.js'
+import { createWorkerKnowledgeProvider } from '../../src/run/pa-tools/knowledge-provider.js'
+import { executeBuiltinTool } from '../../src/run/tools.js'
+import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
+import { runDatabaseTest } from './support.js'
+
+const setup = async (t: TestContext) => {
+  const prisma = new PrismaClient()
+  const organizationId = randomUUID()
+  const userId = randomUUID()
+  const colleague = randomUUID()
+  const provider = createNativeKnowledgeProvider(prisma)
+  t.after(async () => {
+    await prisma.queueJob.deleteMany({ where: { payload: { path: ['organizationId'], equals: organizationId } } })
+    await prisma.organization.deleteMany({ where: { id: organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: [userId, colleague] } } })
+    await prisma.$disconnect()
+  })
+  await prisma.organization.create({ data: { id: organizationId, name: 'Booking team' } })
+  await prisma.user.createMany({ data: [userId, colleague].map(id => ({ id, displayName: 'Planner', email: `${id}@test.local` })) })
+  await prisma.organizationMember.createMany({ data: [userId, colleague].map(userId => ({
+    organizationId, userId, role: 'member' as const,
+  })) })
+  const { id: projectId } = await prisma.project.create({ data: { organizationId, name: 'Booking' } })
+  const { id: teamId } = await prisma.team.create({ data: { projectId, name: 'Delivery' } })
+  await prisma.project.update({ where: { id: projectId }, data: { teamId } })
+  await prisma.teamMember.createMany({ data: [userId, colleague].map(userId => ({ teamId, userId })) })
+  const other = await prisma.project.create({ data: { organizationId, teamId, name: 'Other' } })
+  await prisma.projectMember.createMany({ data: [{ projectId, userId }, { projectId: other.id, userId }] })
+  const rule = await prisma.policyRule.create({ data: { organizationId, createdBy: userId, scope: 'organization',
+    scopeId: organizationId, resourceType: 'knowledge_page', action: 'view', effect: 'allow',
+    bindings: { create: { actorType: 'role', actorId: '*' } } } })
+  const { id: agentId } = await prisma.agent.create({ data: { organizationId, teamId, name: 'CTO', agentKind: 'shared' } })
+  const channel = await prisma.channel.create({ data: { organizationId, teamId, projectId, label: 'Planning', slug: 'planning' } })
+  await prisma.agentBinding.create({ data: { agentId, channelId: channel.id } })
+  const board = await prisma.board.create({ data: { organizationId, projectId, name: 'Delivery', isDefault: true, position: 0 } })
+  const column = await prisma.boardColumn.create({ data: { boardId: board.id, organizationId, category: 'todo',
+    name: 'Backlog', position: 0 } })
+  const { id: ticketId } = await prisma.task.create({ data: { organizationId, projectId, boardId: board.id,
+    title: 'Reserve a slot', detail: 'Human note: keep keyboard access.', assigneeUserId: userId } })
+  await prisma.taskBoardPlacement.create({ data: { boardId: board.id, columnId: column.id, taskId: ticketId } })
+  const otherTicket = await prisma.task.create({ data: { organizationId, projectId: other.id, title: 'Reserve elsewhere' } })
+  const { spaceId } = await ensureProjectDocumentsSpace(prisma, { organizationId, projectId, actorId: userId })
+  const privatePage = async (owner: string) => {
+    const space = await prisma.knowledgeSpace.create({ data: { organizationId, teamId, projectId,
+      name: 'Personal', createdBy: owner, userId: owner, visibility: 'private' } })
+    return provider.createPage({ organizationId, spaceId: space.id, title: 'Undisclosed title',
+      body: 'Undisclosed text', authorId: owner, authorType: 'user', createdBy: owner })
+  }
+  const actorContext = await prepareLocalFixtureActor(prisma, {
+    actor: { actorType: 'user', actorId: userId, roles: ['member'] },
+    tenant: { organizationId, teamId, projectId },
+    actionContext: { requestId: randomUUID(), correlationId: randomUUID(), teamId, effectiveUserId: userId },
+  } as BuiltinToolRuntimeContext['actorContext'])
+  const open = () => {
+    const context = {
+      prisma, agentId, agentKind: 'shared', channel: { ...channel, owningTeamId: teamId },
+      actorContext,
+      run: { id: randomUUID(), threadId: randomUUID(), messageId: randomUUID(), interactive: true },
+      consumedSources: createConsumedSourceSink(), boardSourceEncryptionSecret: randomUUID(),
+      realtimeTransport: { publishWs: async () => undefined, publishDocumentEphemeral: async () => undefined },
+    } as unknown as BuiltinToolRuntimeContext
+    const call = async (tool: string, args: Record<string, unknown>, success = true) => {
+      const result = await executeBuiltinTool(tool, args, context)
+      assert.equal(result.success, success, `${tool}: ${result.output}`)
+      return result.output
+    }
+    return { call, context }
+  }
+  const compose = async (chat: ReturnType<typeof open>) => {
+    const saved = await chat.call('kb_document_compose', { spaceId, title: 'Booking architecture',
+      markdown: '# Booking\n\nHold for ten minutes.\n\n## Decisions\nD1: ten minutes.' })
+    const pageId = /pageId=([\da-f-]{36})/.exec(saved)?.[1]
+    assert.ok(pageId, saved)
+    return pageId
+  }
+  const state = (id = ticketId) => prisma.task.findUniqueOrThrow({ where: { id }, select: {
+    boardId: true, assigneeUserId: true, assigneeAgentId: true, status: true, dueDate: true,
+    placements: { select: { columnId: true, position: true } },
+  } })
+  return { prisma, organizationId, projectId, teamId, agentId, channel, userId, colleague, rule, otherTicket,
+    ticketId, spaceId, privatePage, open, compose, state }
+}
+
+runDatabaseTest('two planning threads revise one linked plan and keep the ticket, human criteria and placement', async t => {
+  const { prisma, ticketId, open, compose, state, projectId, organizationId, userId } = await setup(t)
+  const before = await state()
+  const reminder = await prisma.task.create({ data: { organizationId, projectId, boardId: before.boardId,
+    title: 'Send reminders', detail: 'Keep opt-out.', dueDate: new Date('2027-01-15T00:00:00Z') } })
+  const reminderBefore = await state(reminder.id)
+  await prisma.taskEval.create({ data: { organizationId, taskId: ticketId, sequence: 0, title: 'Keyboard navigation works' } })
+  const note = await prisma.taskComment.create({ data: { organizationId, taskId: ticketId,
+    authorUserId: userId, body: 'Test with screen readers.' } })
+  const first = open()
+  const pageId = await compose(first)
+  const linked = await first.call('ticket_document_link_add', { ticketId, pageId })
+  assert.equal(JSON.parse(linked).linked, true)
+  await first.call('ticket_document_link_add', { ticketId, pageId })
+  assert.equal(await prisma.taskDocumentLink.count({ where: { taskId: ticketId } }), 1)
+  await first.call('ticket_checklist_apply', { ticketId, title: 'First release', steps: [{ title: 'Lock the slot' }] })
+  await first.call('ticket_document_link_add', { ticketId: reminder.id, pageId })
+  const { call } = open()
+  const found = await call('ticket_search', { text: 'Reserve' })
+  assert.ok(found.includes(ticketId))
+  assert.doesNotMatch(found, /elsewhere/)
+  const ticket = await call('ticket_read', { ticketId })
+  assert.ok(ticket.includes(`pageId=${pageId}`))
+  const doc = await call('kb_page_read', { pageId })
+  const baseVersionId = /versionId=([\da-f-]{36})/.exec(doc)?.[1]
+  assert.ok(baseVersionId, doc)
+  const saved = await call('kb_document_edit', { pageId, baseVersionId, edits: [
+    { find: 'Hold for ten minutes.', replace: 'Hold for five minutes.' },
+    { find: 'D1: ten minutes.', replace: 'D1: ten minutes.\nD2 supersedes D1: five minutes to reduce abandoned holds.' },
+  ] })
+  assert.match(saved, /version 2/)
+  const latest = await call('kb_page_read', { pageId })
+  assert.match(latest, /Hold for five minutes[\s\S]*D2 supersedes D1/)
+  assert.equal(await prisma.knowledgePage.count({ where: { projectId, kind: 'file' } }), 1)
+  await call('ticket_update', { ticketId, detail: `${ticket.split('Detail (Markdown): ')[1]?.split('\n')[0]}\n`
+    + 'Release 1: enforce exclusive five-minute holds. Release 2: reminders depend on expiry.' })
+  await call('ticket_evals_update', { ticketId, change: { action: 'add', title: 'Only one customer can book the last slot' } })
+  const dependent = await call('ticket_read', { ticketId: reminder.id })
+  assert.ok(dependent.includes(`pageId=${pageId}`))
+  await call('ticket_update', { ticketId: reminder.id,
+    detail: `Keep opt-out. Blocked by ${ticketId}. Remind before the five-minute hold expires.` })
+  const changed = await call('ticket_read', { ticketId: reminder.id })
+  assert.ok(changed.includes(`Keep opt-out. Blocked by ${ticketId}`))
+  assert.deepEqual(await state(reminder.id), reminderBefore)
+  assert.deepEqual(await prisma.taskComment.findUnique({ where: { id: note.id } }), note)
+  assert.match(await call('ticket_read', { ticketId }), /Human note: keep keyboard access.[\s\S]*Release 2/)
+  assert.match(await call('ticket_checklist_read', { ticketId }), /Lock the slot/)
+  assert.match(await call('ticket_evals_read', { ticketId }), /Keyboard navigation works[\s\S]*Only one customer/)
+  assert.deepEqual(await state(), before)
+  assert.equal(before.dueDate, null)
+})
+
+runDatabaseTest('board and source access stay independent, including after revocation', async t => {
+  const {
+    prisma, ticketId, otherTicket, privatePage, userId, colleague, open, compose, rule, projectId,
+  } = await setup(t)
+  const chat = open()
+  const { call } = chat
+  const link = (pageId: string, success: boolean) => call('ticket_document_link_add', { pageId, ticketId }, success)
+  const pageId = await compose(chat)
+  const hidden = await privatePage(colleague)
+  const personal = await privatePage(userId)
+  assert.match(await call('ticket_search', { text: 'Reserve', projectId: otherTicket.projectId }, false), /own project/)
+  assert.equal(await call('ticket_search', { text: otherTicket.id }), 'No tickets matched.')
+  const unavailable = await link(hidden.id, false)
+  assert.equal(unavailable, await link(randomUUID(), false))
+  assert.doesNotMatch(unavailable, /Undisclosed/)
+  const refused = JSON.parse(await link(personal.id, true))
+  assert.equal(refused.status, 'copy_required')
+  assert.equal(refused.linked, false)
+  assert.match(refused.personStep, /Make a copy/)
+  assert.doesNotMatch(refused.personStep, /Undisclosed/)
+  await call('ticket_document_link_add', { pageId, ticketId: otherTicket.id }, false)
+  assert.equal(await prisma.taskDocumentLink.count({ where: { taskId: { in: [ticketId, otherTicket.id] } } }), 0)
+  await link(pageId, true)
+  await prisma.knowledgePage.update({ where: { id: pageId }, data: { status: 'archived' } })
+  assert.doesNotMatch(await call('ticket_read', { ticketId }), /pageId=/)
+  assert.equal(await link(pageId, false), unavailable)
+  await prisma.knowledgePage.update({ where: { id: pageId }, data: { status: 'draft' } })
+  assert.ok((await call('ticket_read', { ticketId })).includes(pageId))
+  await prisma.policyRule.update({ where: { id: rule.id }, data: { effect: 'deny' } })
+  assert.doesNotMatch(await call('ticket_read', { ticketId }), /pageId=/)
+  assert.match(await link(pageId, false), /access denied/)
+  await prisma.projectMember.deleteMany({ where: { projectId, userId } })
+  assert.match(await call('ticket_search', { text: 'Reserve' }, false), /cannot open this project/)
+  assert.match(await link(pageId, false), /cannot open this project/)
+})
+
+runDatabaseTest('a human saving after the worker read wins, including an unrelated change to the same page', async t => {
+  const { prisma, open, compose, organizationId, userId, projectId, teamId, spaceId } = await setup(t)
+  const chat = open()
+  const pageId = await compose(chat)
+  const original = await prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId } })
+  const files = fileServiceFor(prisma)
+  const provider = createWorkerKnowledgeProvider(chat.context)
+  const edits = [{ find: 'Hold for ten minutes.', replace: 'Hold for five minutes.' }]
+  const current = '# Booking\n\nHold for ten minutes.\n\nHuman addition.'
+  const race = { ...provider, addFileVersion: async (input: Parameters<typeof provider.addFileVersion>[0]) => {
+    const { attachment } = await files.store({
+      attribution: attributionFromActorContext(chat.context.actorContext), body: Readable.from([Buffer.from(current)]),
+      filename: 'Booking architecture.md', mime: 'text/markdown', organizationId,
+      scope: { projectId, spaceId, teamId }, uploaderId: userId,
+    })
+    await provider.addFileVersion({ organizationId, pageId, authorType: 'user', authorId: userId, attachmentId: attachment.id })
+    return provider.addFileVersion(input)
+  } }
+  await assert.rejects(runKbDocumentEditTool(chat.context, { pageId, edits }, { provider: race }),
+    /changed.*Nothing was saved/)
+  assert.match(await chat.call('kb_document_edit', { pageId, baseVersionId: original.id, edits }, false), /changed/)
+  assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId } }), 2)
+  assert.equal(await prisma.attachment.count({ where: { organizationId } }), 2)
+  assert.ok((await chat.call('kb_page_read', { pageId })).includes(current))
+})
+
+runDatabaseTest('an exact provider key finds a read-only mirror, which refuses the proposed change', async t => {
+  const { prisma, organizationId, projectId, ticketId, userId, open, state, channel, agentId } = await setup(t)
+  const connection = await prisma.boardSourceConnection.create({ data: { organizationId, ownerUserId: userId,
+    provider: 'linear', externalAccountId: randomUUID(), externalTenantId: randomUUID() } })
+  const source = await prisma.boardSource.create({ data: { organizationId, projectId, connectionId: connection.id,
+    provider: 'linear', name: 'Booking', writeMode: 'read_only', createdByUserId: userId,
+    container: { teamId: 'team' }, containerKey: 'team' } })
+  await prisma.taskExternalLink.create({ data: { organizationId, taskId: ticketId, sourceId: source.id,
+    externalId: '1', externalKey: 'BOOK-214', externalUrl: 'https://example.test/BOOK-214' } })
+  const before = await state()
+  const { call, context } = open()
+  assert.ok((await call('ticket_search', { text: 'BOOK-214' })).includes(ticketId))
+  assert.match(await call('ticket_read', { ticketId }), /read-only here/)
+  assert.match(await call('ticket_update', { ticketId, detail: 'Overwrite' }, false), /owns this ticket/)
+  assert.match(await call('ticket_read', { ticketId }), /Human note: keep keyboard access/)
+  assert.deepEqual(await state(), before)
+  await prisma.agentBinding.deleteMany({ where: { channelId: channel.id, agentId } })
+  assert.match(await call('ticket_search', { text: 'BOOK-214' }, false), /no longer bound/)
+  const unbound = { ...context, channel: { ...context.channel, projectId: null } }
+  const result = await executeBuiltinTool('ticket_search', {}, unbound)
+  assert.equal(result.success, false)
+  assert.match(result.output, /bound project channel/)
+})

@@ -1,4 +1,10 @@
 {
+  "tickets": {
+    "search": "Cerca ticket",
+    "searchDescription": "Cerca i ticket per chiave o testo. Gli agenti condivisi cercano solo nel progetto del canale.",
+    "link": "Collega un documento a un ticket",
+    "linkDescription": "Collega un documento o una cartella esistente senza modificare i permessi di lettura. Solo una persona può autorizzare una copia."
+  },
   "source": {
     "all": "Tutti",
     "builtin": "Integrati",

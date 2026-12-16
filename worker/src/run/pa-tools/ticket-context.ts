@@ -99,7 +99,8 @@ export const projectFor = async (
   }
   if (context.agentKind === 'shared') {
     const binding = await context.prisma.agentBinding.count({
-      where: { agentId: context.agentId, channelId: context.channel.id },
+      where: { agentId: context.agentId, channelId: context.channel.id,
+        channel: { projectId, deletedAt: null, archivedAt: null } },
     })
     if (binding === 0) {
       throw new Error('This agent is no longer bound to this project channel.')

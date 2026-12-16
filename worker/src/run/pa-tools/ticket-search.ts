@@ -41,8 +41,9 @@ const searchableProjectIds = async (
   member: ActingMember,
   projectId?: string,
 ): Promise<string[]> => {
-  const boundProjectId = context.agentKind === 'shared' ? context.channel.projectId : null
-  if (boundProjectId) {
+  if (context.agentKind === 'shared') {
+    const boundProjectId = context.channel.projectId
+    if (!boundProjectId) throw new Error('Search requires a bound project channel.')
     if (projectId && projectId !== boundProjectId) {
       throw new Error('This project agent can only search tickets in its own project.')
     }
@@ -91,16 +92,20 @@ export const runTicketSearchTool = async (
   const member = await resolveActingMember(context)
   const { parentTicketId, ...filters } = args
 
+  const projectIds = await searchableProjectIds(context, member, args.projectId)
+  const admitted = new Set(projectIds)
   const page = await searchProjectTasks(
     context.prisma,
     member.organizationId,
     { ...filters, ...(parentTicketId ? { parentTaskId: parentTicketId } : {}) },
     {
-      projectIds: await searchableProjectIds(context, member, args.projectId),
+      projectIds,
       teamId: member.teamId,
       textMode: 'any',
       isReadable: async (task) => (
-        await runIsSearchSafe(context.prisma, {
+        // Hydration follows the keyset query. A ticket could have moved in between.
+        task.projectId !== null && admitted.has(task.projectId)
+        && await runIsSearchSafe(context.prisma, {
           runId: task.runId, organizationId: member.organizationId, teamId: member.teamId,
         })
         && canUserReadRunDerivedRecord(context.prisma, {

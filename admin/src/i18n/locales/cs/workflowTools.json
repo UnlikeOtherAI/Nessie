@@ -1,4 +1,10 @@
 {
+  "tickets": {
+    "search": "Hledat tikety",
+    "searchDescription": "Vyhledávání tiketů podle klíče nebo textu. Sdílení agenti hledají jen v projektu daného kanálu.",
+    "link": "Propojit dokument s tiketem",
+    "linkDescription": "Propojení existujícího dokumentu nebo složky beze změny práv ke čtení. Vytvoření kopie může schválit jen člověk."
+  },
   "source": {
     "all": "Vše",
     "builtin": "Vestavěné",

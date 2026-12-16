@@ -1,4 +1,10 @@
 {
+  "tickets": {
+    "search": "Tickets suchen",
+    "searchDescription": "Tickets nach Schlüssel oder Text suchen. Geteilte Agenten durchsuchen nur das Projekt des Kanals.",
+    "link": "Dokument mit einem Ticket verknüpfen",
+    "linkDescription": "Ein vorhandenes Dokument oder einen Ordner verknüpfen, ohne die Leserechte zu ändern. Nur eine Person kann eine Kopie genehmigen."
+  },
   "source": {
     "all": "Alle",
     "builtin": "Integriert",

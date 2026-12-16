@@ -4,7 +4,7 @@ import test from 'node:test'
 import { BUILTIN_TOOL_DEFINITIONS, EVENT_RESULT_SUBMIT_TOOL_ID, TODO_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID } from '@nessie/runtime'
 import { CLIENTS_SERVICE_RESULT_TOOL_ID } from '@nessie/schemas'
 
-import { resolveAgentTools } from '../tool-policy.js'
+import { authorizeToolCall, resolveAgentTools } from '../tool-policy.js'
 import {
   holdsProjectWriteTools,
   isProjectDelegatedRun,
@@ -108,4 +108,24 @@ test('only a lent, offered, non-safe project tool counts as a project write', ()
   // No project delegation at all: nothing is lent whatever the policy grants.
   const none = resolveProjectDelegatedToolIds(false, { ticket_create: true })
   assert.equal(holdsProjectWriteTools(none, new Set(['ticket_create'])), false)
+})
+
+test('project search and document linking need independent grants on a person’s project turn', () => {
+  const policy = { ticket_search: true, ticket_document_link_add: true, ticket_search_remote: true }
+  const granted = resolveProjectDelegatedToolIds(true, policy)
+  const enabled = new Set(BUILTIN_TOOL_DEFINITIONS.map(tool => tool.id))
+  assert.equal(granted.has('ticket_search_remote'), false)
+  for (const id of ['ticket_search', 'ticket_document_link_add']) {
+    assert.ok(granted.has(id))
+    assert.equal(authorizeToolCall(id, enabled, BUILTIN_TOOL_DEFINITIONS, policy, null, 'shared',
+      { projectDelegatedToolIds: granted }).allowed, true)
+    assert.equal(authorizeToolCall(id, enabled, BUILTIN_TOOL_DEFINITIONS, policy, null, 'shared',
+      { projectDelegatedToolIds: new Set() }).allowed, false)
+    assert.equal(resolveProjectDelegatedToolIds(true, { ticket_update: true }).has(id), false)
+    assert.equal(resolveProjectDelegatedToolIds(true, { ...policy, [id]: false }).has(id), false)
+    assert.equal(resolveProjectDelegatedToolIds(false, policy).has(id), false)
+    assert.equal(resolveProjectDelegatedToolIds(true, policy, true).has(id), false)
+  }
+  assert.equal(holdsProjectWriteTools(granted, new Set(['ticket_search'])), false)
+  assert.equal(holdsProjectWriteTools(granted, new Set(['ticket_document_link_add'])), true)
 })

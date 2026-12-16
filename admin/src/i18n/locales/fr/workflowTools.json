@@ -1,4 +1,10 @@
 {
+  "tickets": {
+    "search": "Rechercher des tickets",
+    "searchDescription": "Recherchez des tickets par clé ou par texte. Les agents partagés limitent leur recherche au projet du canal.",
+    "link": "Lier un document à un ticket",
+    "linkDescription": "Liez un document ou un dossier existant sans modifier les droits de lecture. Seule une personne peut autoriser une copie."
+  },
   "source": {
     "all": "Tout",
     "builtin": "Intégrés",
