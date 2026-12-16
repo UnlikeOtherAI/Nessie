@@ -106,7 +106,9 @@ export async function authorizeDevReadiness(ctx: BuiltinToolRuntimeContext, proj
     messageId: run.messageId, purpose: actorContext.actionContext.purpose, resumedByUserId: run.resumedByUserId,
     runId: run.id, threadId: run.threadId,
   })
-  if (requesterTurnRefusal(facts) || (!facts.channel?.dmKey && facts.channel?.projectId !== projectId)) throw setupDenied()
+  if (requesterTurnRefusal(facts) || (!facts.channel?.dmKey && facts.channel?.projectId !== projectId)) {
+    throw setupDenied()
+  }
   const member = await resolveLiveActingMember(ctx)
   if (member.userId !== userId || member.teamId !== teamId
     || !await prisma.project.count({ where: { id: projectId, organizationId, ...projectInTeamWhere(teamId),

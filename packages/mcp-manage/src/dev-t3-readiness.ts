@@ -80,7 +80,8 @@ export function devT3Readiness(scope: Scope, capabilities: Capabilities, observe
       ? 'unauthenticated' : 'unknown', canRunChildTask: provider.canRunChildTask && !provider.constraints.length,
       models, omittedModels: (provider.omittedModels ?? 0) + provider.models.length - models.length }
   })
-  const incomplete = providers.length !== capabilities.providers.length || choices.some(choice => choice.omittedModels > 0)
+  const incomplete = providers.length !== capabilities.providers.length
+    || choices.some(choice => choice.omittedModels > 0)
   const listed = new Set(choices.flatMap(choice => choice.models.map(model => model.model)))
   return {
     environmentId: scope.environmentId, source: 'dev_environment' as const, observedAt: observedAt.toISOString(),

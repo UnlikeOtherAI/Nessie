@@ -147,7 +147,7 @@ export function readinessChecks(fixture: () => Fixture) {
     assert.equal(owner.kind, 'user')
     const dm = await ensureSharedAgentDm(prisma, { ...seed, userId })
     const room = async (visibility: 'public' | 'protected') => prisma.channel.create({ data: {
-      organizationId, teamId, projectId, label: 'Planning', visibility,
+      organizationId, teamId, projectId, label: 'Planning', slug: 'planning-' + randomUUID(), visibility,
       agentBindings: { create: { agentId: seed.agentId } },
       ...(visibility === 'protected' ? { members: { create: [{ userId }, { userId: outsiderId }] } } : {}),
     } })

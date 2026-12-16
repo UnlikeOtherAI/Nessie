@@ -140,7 +140,7 @@ runDatabaseTest('host program output reaches a board only from a public channel'
       consumedSources: sink,
       ledgerIdentity: null,
       prisma,
-      realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
+      realtimeTransport: { publishWs: async () => undefined } as unknown as BuiltinToolRuntimeContext['realtimeTransport'],
       run: { id: randomUUID(), messageId: randomUUID(), threadId: randomUUID() },
       toolCallId: randomUUID(),
     })

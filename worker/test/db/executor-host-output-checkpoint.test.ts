@@ -168,7 +168,7 @@ runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch 
       consumedSources: sink,
       ledgerIdentity: null,
       prisma,
-      realtimeTransport: {} as BuiltinToolRuntimeContext['realtimeTransport'],
+      realtimeTransport: { publishWs: async () => undefined } as unknown as BuiltinToolRuntimeContext['realtimeTransport'],
       run: { id: randomUUID(), messageId: randomUUID(), threadId: thread.id },
       toolCallId: randomUUID(),
     })

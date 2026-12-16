@@ -10,7 +10,9 @@ export const createSubAgentToolAuthorizer = (prisma: ExecutionDependencies['pris
   actorContext: AuthorizedActionContext, context: RunContext,
   input: Pick<RunExecutionAgentLoopInput, 'allowedToolIds' | 'resolvedToolIds' | 'executorToolset'
     | 'mcpToolset' | 'toolPolicy' | 'deepWaterHandoffGuard'>, metaToolNames: readonly string[]) =>
-  (mcpNames: ReadonlySet<string>) => async (toolName: string, args: Record<string, unknown>): Promise<ToolAuthorizationDecision> => {
+  (mcpNames: ReadonlySet<string>) => async (
+    toolName: string, args: Record<string, unknown>,
+  ): Promise<ToolAuthorizationDecision> => {
     if (INLINE_WORKER_DENIED_TOOL_IDS.has(toolName)) {
       return { decision: 'deny', result: toolDeniedResult(toolName, args, {
         reason: 'tool_not_granted', message: 'This tool is unavailable to inline workers.',

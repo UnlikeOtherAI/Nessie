@@ -75,7 +75,8 @@ async function capacityFor(ctx: BuiltinToolRuntimeContext, access: Access, envir
   const machines = encryption && ids.length ? await readDevAgentCapacity(prisma, encryption,
     actorContextInTeam(ctx.actorContext, access.teamId), ctx.agentId, new Date(), ids, placement,
     environments.map(({ id, machineId, ownerId }) => ({
-      machineId, ownerId, observe: (reading: DevAllowanceObservation) => readings.set(id, [...(readings.get(id) ?? []), reading]),
+      machineId, ownerId,
+      observe: (reading: DevAllowanceObservation) => readings.set(id, [...(readings.get(id) ?? []), reading]),
     }))) : []
   return (env: Environment) => {
     const machine = machines.find(item => item.id === env.machineId)
