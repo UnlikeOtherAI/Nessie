@@ -218,7 +218,7 @@ function matchesTestForComponent(componentId, rel, base) {
       || /^(app-connection-|app-locks-|apps-|integration-|mail-|mailbox-|connected-mail-|private-mailbox-|gmail-|email-)/.test(base)
   }
   if (componentId === 'comms') {
-    return /^(comms-|customer-comms-|clients-|client-|crm-|deepcrm-|deep-crm-|hubspot-sync-|sales-|newsletter-|contact-form|outreach-|outbox-|website-chat-|apple-business-|sms-)/.test(base)
+    return /^(comms-|customer-comms-|clients-|client-|crm-|deepcrm-|deep-crm-|hubspot-sync-|sales-|newsletter-|contact-form|outreach-|outbox-|website-chat-|apple-business-|sms-|support-triage-)/.test(base)
   }
   if (componentId === 'knowledge') {
     return /^(knowledge-|document-|spreadsheet-|tables-|dashboard-|deepwater-|attachment-)/.test(base)
@@ -599,6 +599,7 @@ export const API_COMPONENTS = [
       'api/src/mcp/calendar-runtime.ts',
       'api/src/mcp/task-assignees.ts',
       'api/src/mcp/tools/board-create.ts',
+      'api/src/mcp/tools/board-write-failure.ts',
       'api/src/mcp/tools/boards.ts',
       'api/src/mcp/tools/calendar.ts',
       'api/src/mcp/tools/labels.ts',
@@ -689,6 +690,7 @@ export const API_COMPONENTS = [
       'test/crm-*.test.ts', 'test/deepcrm-*.test.ts', 'test/hubspot-sync-*.test.ts',
       'test/newsletter-*.test.ts', 'test/contact-form*.test.ts', 'test/outreach-*.test.ts',
       'test/outbox-*.test.ts', 'test/website-chat-*.test.ts', 'test/sms-*.test.ts',
+      'test/support-triage-*.test.ts',
     ],
     ownedPaths: [
       'api/src/contracts/plans-mailbox.ts',
@@ -727,9 +729,13 @@ export const API_COMPONENTS = [
       'api/test/newsletter-*.ts',
       'api/test/outreach-fixture.ts',
       'api/test/sms-*.ts',
+      'api/test/support-triage-fixture.ts',
       'api/test/website-chat-*.ts',
     ],
-    sharedTriggerPaths: [],
+    sharedTriggerPaths: [
+      'api/src/services/trigger-crud.ts',
+      'api/src/services/trigger-reauthorize.ts',
+    ],
     docsFixtures: [],
   },
   {
@@ -859,6 +865,7 @@ export const API_COMPONENTS = [
     sharedTriggerPaths: [
       'admin/src/facades/deep-water/keys.js',
       'admin/src/facades/integrations/keys.js',
+      'api/src/mcp/tools/board-write-failure.ts',
       'api/src/mcp/tools/finance.ts',
       'infrastructure/docker/web-nginx.conf',
       'infrastructure/mcp-listings/',
