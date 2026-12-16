@@ -81,7 +81,9 @@ async function capacityFor(ctx: BuiltinToolRuntimeContext, access: Access, envir
       : !placement?.platform && !placement?.pinnedMachineId
     return {
       capacity: machine ? { sessions: machine.sessions, admission: machine.now.sessions } : null,
-      ...(access.taskId ? { nessieAdmission: Boolean(ctx.resolvedBuiltinToolIds?.has('dev_thread_start') && admitted) } : {}),
+      ...(access.taskId ? {
+        nessieAdmission: Boolean(ctx.resolvedBuiltinToolIds?.has('dev_thread_start') && admitted),
+      } : {}),
       readings: machine ? readings.get(machine.id) ?? [] : [],
     }
   }
@@ -129,7 +131,8 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
   let projectConfirmed = false
   const deadline = AbortSignal.timeout(20_000)
   const expired = new Promise<never>((_, reject) => {
-    if (environments.length) deadline.addEventListener('abort', () => reject(new DevT3Error('unreachable')), { once: true })
+    if (!environments.length) return
+    deadline.addEventListener('abort', () => reject(new DevT3Error('unreachable')), { once: true })
   })
   for (const env of environments) {
     const { readings, ...machine } = capacity(env)

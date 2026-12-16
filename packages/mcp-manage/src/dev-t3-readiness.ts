@@ -1,6 +1,6 @@
 import { keyedDigest, type EncryptionKeyRingInput } from '@nessie/runtime'
 import type { DevT3Selection } from '@nessie/schemas'
-import type { DevT3Client } from './dev-t3-client.js'
+import { uniqueT3Records, type DevT3Client } from './dev-t3-client.js'
 
 type Capabilities = Awaited<ReturnType<DevT3Client['capabilities']>>
 type Provider = NonNullable<Capabilities['providers'][number]>
@@ -50,18 +50,6 @@ function projectDecision(scope: Scope, project: Project) {
     effort: typeof effort?.value === 'string' && effort.value.length <= 64 ? effort.value : null }
 }
 
-function unique<T>(items: (T | null)[], id: (item: T) => string) {
-  const seen = new Set<string>()
-  const ambiguous = new Set<string>()
-  for (const item of items) {
-    if (!item) continue
-    const key = id(item)
-    if (seen.has(key)) ambiguous.add(key)
-    seen.add(key)
-  }
-  return items.filter((item): item is T => !!item && id(item).length <= 200 && !ambiguous.has(id(item)))
-}
-
 function recordedLaunches(history: Launch[], instanceId: string, modelId: string) {
   // dev_thread_start persists the configured pair, clipped at these lengths.
   const provider = instanceId.slice(0, 60)
@@ -73,12 +61,12 @@ function recordedLaunches(history: Launch[], instanceId: string, modelId: string
 
 export function devT3Readiness(scope: Scope, capabilities: Capabilities, observedAt: Date,
   history: Launch[], announced: string[] = [], project?: Project | 'unknown') {
-  const providers = unique(capabilities.providers, item => item.providerInstanceId)
+  const providers = uniqueT3Records(capabilities.providers, item => item.providerInstanceId)
   const choices = providers.slice(0, 32).map(provider => {
     const choiceId = devT3ChoiceId(scope, provider.providerInstanceId)
     const driverKind = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/u.test(provider.driverKind) ? provider.driverKind : 'other'
     const status = providerStatus(provider)
-    const candidates = unique(provider.models, model => model.id)
+    const candidates = uniqueT3Records(provider.models, model => model.id)
     candidates.sort((a, b) => Number(!!b.favorite) - Number(!!a.favorite))
     const models = candidates.slice(0, 64).map(model => ({
       model: model.id, ...effortOf(model), userDecision: { favorite: model.favorite === true },

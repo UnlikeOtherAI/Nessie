@@ -33,7 +33,9 @@ export function readinessChecks(fixture: () => Fixture) {
     const { prisma, seed, setup, grant, readiness } = fixture()
     const { organizationId, teamId, editorId: userId, outsiderId, projectId } = seed
     const dev = { scopeType: DEV_SECTION_SCOPE, scopeId: teamId }
-    const viewer = (id: string) => resolveDisclosureViewer(prisma, organizationId, id, { teamId, requiredScopes: [dev] })
+    const viewer = (id: string) => resolveDisclosureViewer(prisma, organizationId, id, {
+      teamId, requiredScopes: [dev, { scopeType: 'project', scopeId: projectId }],
+    })
     const owner = await viewer(userId)
     assert.equal(owner.kind, 'user')
     const dm = await ensureSharedAgentDm(prisma, { ...seed, userId })
@@ -129,8 +131,15 @@ export function readinessChecks(fixture: () => Fixture) {
     try {
       assert.deepEqual(await probe(await setup(outsiderId), environmentId), missing)
       await assert.rejects(readiness(await setup(), { projectId: readable.id }, calls), /No access/)
+      const archived = await project({ archivedAt: new Date() })
+      try {
+        await assert.rejects(readiness(dm, { projectId: archived.id }, calls), /No access/)
+      } finally {
+        // The archive guard also applies to fixture teardown through the organisation cascade.
+        await prisma.project.update({ where: { id: archived.id }, data: { archivedAt: null } })
+      }
       for (const row of [await project({ visibility: 'protected' }), await project({ teamId: team.id }),
-        await project({ archivedAt: new Date() }), await project({ channelRoot: true })]) {
+        await project({ channelRoot: true })]) {
         await assert.rejects(readiness(dm, { projectId: row.id }, calls), /No access/)
       }
       for (const channelId of [foreign, group.id]) {

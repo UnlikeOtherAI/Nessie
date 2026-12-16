@@ -20,6 +20,18 @@ const provider = z.object({
   models: z.array(z.object({ id: wireString, favorite: z.boolean().optional(),
     options: z.array(modelOption.nullable().catch(null)).max(256).optional() }).nullable().catch(null)).max(4096),
 })
+export function uniqueT3Records<T>(items: (T | null)[], id: (item: T) => string) {
+  const seen = new Set<string>()
+  const ambiguous = new Set<string>()
+  for (const item of items) {
+    if (!item) continue
+    const key = id(item)
+    if (seen.has(key)) ambiguous.add(key)
+    seen.add(key)
+  }
+  return items.filter((item): item is T => !!item && id(item).length <= 200 && !ambiguous.has(id(item)))
+}
+
 const selectionOption = z.object({ id: wireString, value: optionValue })
 const selectionOptions = z.union([z.array(selectionOption).max(256),
   z.record(wireString, optionValue).transform(map => Object.entries(map).map(([id, value]) => ({ id, value })))])
@@ -112,8 +124,11 @@ export class DevT3Client {
   }
 
   async projectPreview() {
-    const page = await this.request('t3_project_list', { cursor: 0, limit: 50 }, outputs.t3_project_list)
-    return { projects: page.projects.slice(0, 50), projectsTruncated: page.nextCursor !== null || page.projects.length > 50 }
+    const page = await this.request('t3_project_list', { cursor: 0, limit: 50 }, z.object({
+      projects: z.array(project.nullable().catch(null)).max(1024), nextCursor: position.nullable(),
+    }))
+    const projects = uniqueT3Records(page.projects, item => item.id).slice(0, 50)
+    return { projects, projectsTruncated: page.nextCursor !== null || projects.length < page.projects.length }
   }
 
   async projects() {
