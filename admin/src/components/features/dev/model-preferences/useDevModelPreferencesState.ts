@@ -95,6 +95,7 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
   // Updated synchronously on every server sync / 409 so queued writes never send a stale revision.
   const syncedRevision = useRef<number>(serverData?.revision ?? 0)
   const hasSyncedOnce = useRef<boolean>(Boolean(serverData))
+  const lastAppliedServerData = useRef<DevModelPreferencesResponse | undefined>(serverData)
   const lastSyncedServerRows = useRef<DevModelPreferenceRow[]>(serverData?.rows ?? [])
   const rowsRef = useRef<DevModelPreferenceRow[]>(rows)
   rowsRef.current = rows
@@ -122,16 +123,11 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
   }, [])
 
   useEffect(() => {
-    if (!serverData) return
-    if (
-      hasSyncedOnce.current
-      && syncedRevision.current === serverData.revision
-      && corrupt === Boolean(serverData.corrupt)
-    ) {
-      return
-    }
+    if (!serverData || serverData === lastAppliedServerData.current) return
+    if (hasSyncedOnce.current && serverData.revision < syncedRevision.current) return
+    lastAppliedServerData.current = serverData
     applyServerView(serverData, hasSyncedOnce.current)
-  }, [applyServerView, corrupt, serverData])
+  }, [applyServerView, serverData])
 
   useEffect(() => {
     if (saveState !== 'saved') return undefined
