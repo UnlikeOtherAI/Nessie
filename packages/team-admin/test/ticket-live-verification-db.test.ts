@@ -38,7 +38,7 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
     const actor: TaskActor = { organizationId: org.id, teamId: team.id, userId: user.id,
       isOrganizationAdmin: true, origin: { kind: 'session' } }
     const task = await db.task.create({ data: { organizationId: org.id, projectId: project.id, boardId: board.id,
-      status: 'review', title: 'Release' } })
+      ownerUserId: reader.id, status: 'review', title: 'Release' } })
     const freshTask = await db.task.create({ data: { organizationId: org.id, projectId: project.id, status: 'done' } })
     assert.equal(freshTask.status, 'done', 'a genuinely unconfigured project still follows its ordinary transitions')
     const regular = { ...actor, userId: reader.id, isOrganizationAdmin: false }

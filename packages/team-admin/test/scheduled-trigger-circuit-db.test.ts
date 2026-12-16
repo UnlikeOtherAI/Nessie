@@ -91,6 +91,7 @@ dbTest('scheduled workflow terminal outcomes share the delivery circuit', async 
       const delivery = await db.agentTriggerDelivery.create({ data: { triggerId, launchRevision: trigger.launchRevision,
         source: 'scheduler', status: 'delivered' } })
       const run = await db.workflowRun.create({ data: { installationId: installation.id, organizationId: org.id,
+        startedByActorType: 'service', startedByActorId: installation.id,
         triggerId, triggerDeliveryId: delivery.id } })
       await db.workflowRun.update({ where: { id: run.id }, data: { status } })
     }
