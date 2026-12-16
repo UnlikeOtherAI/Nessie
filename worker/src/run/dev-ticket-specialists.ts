@@ -1,11 +1,13 @@
+import { isTicketAudienceLineage } from '@nessie/mcp-manage'
+import { isFableModel } from './dev-ticket-model-role.js'
 import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, HumanAuthorizationOriginSchema, type AuthorizedActionContext, type HumanAuthorizationOrigin } from '@nessie/schemas'
-import { assertAgentSpecialistInvocation, canActorEditProjectBoards } from '@nessie/team-admin'
-import { consumeActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { assertAgentSpecialistInvocation, mayReviewTicketDecision } from '@nessie/team-admin'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { createDelegation, revalidateCompletedDelegationResult } from './delegation/dispatch.js'
 import { assertDelegationLineageReadable, DelegationReadDenied, delegationLineage, prepareDelegationViewer } from './delegation/records.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
-import { type CoordinationDb, type CoordinationRow, type SpecialistRole, type validateCoordinator } from './dev-ticket-coordination.js'
+import { type CoordinationRow, type SpecialistRole, type validateCoordinator } from './dev-ticket-coordination.js'
 
 type Work = Awaited<ReturnType<typeof validateCoordinator>>
 const roleBrief: Record<SpecialistRole, string> = {
@@ -13,20 +15,6 @@ const roleBrief: Record<SpecialistRole, string> = {
   architect: 'Return planning questions about reuse, new patterns, complexity and what to remove. The developer investigates and the CTO decides.',
   tester: 'Return observable acceptance cases and the evidence needed for each. Work from the exact ticket criteria.',
   design: 'Return only one self-contained HTML mockup, from <!doctype html> through </html>. Use inline assets. Do not write source.',
-}
-
-export async function mayReviewTicketDecision(db: CoordinationDb, actor: AuthorizedActionContext,
-  projectId: string, projectDecision: boolean) {
-  if (projectDecision) return canActorEditProjectBoards(db, actor, projectId)
-  const { teamId, organizationId } = actor.tenant
-  if (!teamId) return false
-  if (actor.actionContext.uoaIdentity) {
-    const current = await consumeActorHumanAuthority(db, actor)
-    return current.status === 'allowed' && current.entitlements.kind === 'uoa' && current.entitlements.teamIds.includes(teamId)
-  }
-  return !!await db.teamMember.count({ where: { teamId, userId: actor.actor.actorId, user: {
-    uoaSub: null, organizationMembers: { some: { organizationId, deactivatedAt: null } },
-  } } })
 }
 
 export async function ticketDecisionActor(prisma: PrismaClient, session: CoordinationRow, work: Work,
@@ -68,6 +56,13 @@ export async function requestTicketSpecialist(ctx: BuiltinToolRuntimeContext, se
     actorContext, coordinatorAgentId: ctx.agentId, specialistAgentId: agentId,
   }, { humanAuthority: ctx.humanAuthorityAdmission })
   return transact(async tx => {
+    if (role === 'design') {
+      const target = await tx.agent.findUniqueOrThrow({ where: { id: agentId },
+        select: { model: true, provider: true, executionMode: true } })
+      if (!target.provider || target.executionMode !== 'inference' || !isFableModel(target.model)) {
+        throw new Error('The design specialist must have a pinned Fable model.')
+      }
+    }
     const record = await createDelegation({
       ...ctx, actorContext, channel: { ...ctx.channel, projectId: session.projectId },
       toolCallId: session.id + '/' + role,
@@ -81,7 +76,7 @@ export async function requestTicketSpecialist(ctx: BuiltinToolRuntimeContext, se
 }
 
 export async function ticketSpecialistResult(db: PrismaClient, item: CoordinationRow, work: Work,
-  coordinatorId: string, humanAuthority?: HumanAuthorityAdmission, writerOwner?: string) {
+  coordinatorId: string, humanAuthority?: HumanAuthorityAdmission, forWriter = false) {
   if (!item.delegationId) throw new DelegationReadDenied('There is no specialist assignment for this turn.')
   const record = await db.agentDelegation.findFirst({ where: {
     id: item.delegationId, organizationId: item.organizationId, coordinatorAgentId: coordinatorId,
@@ -94,8 +89,7 @@ export async function ticketSpecialistResult(db: PrismaClient, item: Coordinatio
   await revalidateCompletedDelegationResult(db, record, { humanAuthority })
   const lineage = delegationLineage(record, true)
   await assertDelegationLineageReadable(db, record, lineage, { humanAuthority })
-  if (writerOwner && writerOwner !== record.requestingUserId && (lineage.privateSources.length
-    || lineage.basis.some(scope => scope.scopeType !== 'project' || scope.scopeId !== item.projectId))) {
+  if (forWriter && !isTicketAudienceLineage({ ...lineage, delegationIds: [record.id] }, item.projectId)) {
     throw new DelegationReadDenied('The result cannot be shared with the coding session.')
   }
   if (item.verdict === 'design' && record.status === 'completed') {

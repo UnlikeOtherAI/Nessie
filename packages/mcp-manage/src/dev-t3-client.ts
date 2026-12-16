@@ -47,7 +47,6 @@ export class DevT3ProjectUnlisted extends Error {}
 const thread = z.object({
   threadId: id, projectId: id, title: z.string(), status: threadStatus,
   archived: z.boolean(), settled: z.boolean(), pendingRequestCount: position,
-  pendingQuestionRequestIds: z.array(id).nullish(),
   branch: id.nullish(), worktreePath: z.string().max(4096).nullish(), parentThreadId: id.nullish(),
   latestRunId: id.nullish(), activeRunId: id.nullish(), runtimeMode: z.string().optional(),
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
@@ -255,11 +254,20 @@ export class DevT3Client {
     return result
   }
 
+  async pendingQuestions(threadId: string) {
+    const result = await this.request('t3_pending_request', { action: 'list', threadId },
+      z.object({ requestIds: z.array(id).max(100) }))
+    return result.requestIds
+  }
+
   async readQuestion(threadId: string, requestId: string) {
     const result = await this.request('t3_pending_request', { action: 'read', threadId, requestId },
       z.object({ requestId: id, questions: z.array(z.object({
         id, header: z.string().max(500), question: z.string().max(4000),
-        options: z.array(z.object({ label: z.string(), value: z.string().optional() })).max(25),
+        options: z.array(z.object({ label: z.string(), value: z.string().optional(),
+          description: z.string().optional(), preview: z.string().optional() })).max(25),
+        multiSelect: z.boolean().optional(), allowCustomAnswer: z.boolean().optional(),
+        required: z.boolean().optional(), initialAnswer: z.string().optional(),
       })).min(1).max(20) }))
     if (result.requestId !== requestId) throw new DevT3Error('invalid_response')
     return result

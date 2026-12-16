@@ -70,7 +70,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     }
     if (!page.thread.worktreePath || page.thread.branch !== writer.branch || page.thread.archived
       || page.thread.providerInstanceId !== writer.intent.provider || page.thread.model !== writer.intent.choice.model
-      || page.thread.runtimeMode !== 'approval-required' || !writer.pendingTurn && page.thread.latestRunId !== writer.lastRunId) {
+      || page.thread.runtimeMode !== 'approval-required' || !writer.pendingTurn && (page.thread.latestRunId ?? null) !== writer.lastRunId) {
       throw new Error('T3 writer workspace is not confirmed.')
     }
     await recordThreadEvidence(prisma, writer, page)
@@ -109,7 +109,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         after: z.string().optional() }).parse(args)
       const log = await linkedThreadLog(prisma, client, link, page, null, async response => {
         if (!writer) return
-        if (writer.pendingTurn || response.thread.latestRunId !== writer.lastRunId) {
+        if (writer.pendingTurn || (response.thread.latestRunId ?? null) !== writer.lastRunId) {
           throw new Error('Reconcile the original T3 turn before reading results.')
         }
         await revalidate()
@@ -195,6 +195,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         await prisma.$transaction(async tx => {
           await currentWriter(tx, writer, link, readRoutes, true)
           if (coordinated) await stopCoordination(tx, writer, input.requestKey)
+          if (coordinated && !input.retire) await tx.devTicketWriter.update({ where: { id: sessionId },
+            data: { checkedAt: null } })
           if (input.retire) await tx.devTicketWriter.update({ where: { id: sessionId }, data: {
             withdrawnAt: new Date(), checkedAt: null,
             ...(!coordinated ? { pendingTurn: null, pendingDigest: null } : {}),

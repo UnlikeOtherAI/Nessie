@@ -104,10 +104,12 @@ test('ticket coordination queues guidance and answers only the addressed user-in
       ? { threadId: 'writer', runId: 'run', messageId: 'message', status: 'queued', delivery: 'queued' }
       : args.action === 'read'
         ? { requestId: 'question', questions: [{ id: 'field', header: 'Fixture', question: 'Which pattern?', options: [] }] }
-        : { sequence: 9 }
+        : args.action === 'list' ? { requestIds: ['question'] } : { sequence: 9 }
     return { isError: false, content: [], structuredContent: reply }
   }, async () => {})
   await client.send('writer', 'Approved guidance', 'stable/turn', 'queue')
+  assert.deepEqual(await client.pendingQuestions('writer'), ['question'])
+  assert.deepEqual(calls[1], { tool: 't3_pending_request', args: { threadId: 'writer', action: 'list' } })
   const question = await client.readQuestion('writer', 'question')
   assert.equal(question.questions[0]?.id, 'field')
   await assert.rejects(client.readQuestion('writer', 'other'), { state: 'invalid_response' })

@@ -1,5 +1,5 @@
-import { Prisma, type DevThreadLink } from '@prisma/client'
-import type { DevT3Client } from '@nessie/mcp-manage'
+import { type Prisma, type DevThreadLink } from '@prisma/client'
+import { isTicketAudienceLineage, ticketAudienceLineage, type DevT3Client } from '@nessie/mcp-manage'
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
@@ -9,7 +9,7 @@ import {
   type CoordinationRow,
 } from './dev-ticket-coordination.js'
 import { requestTicketSpecialist, ticketSpecialistResult } from './dev-ticket-specialists.js'
-import { launchConversationScope } from './executor-host-output.js'
+import { outgoingTicketLineage, writerQuestionScope } from './dev-ticket-audience.js'
 import { engineeringAnswers, guidanceBody } from './dev-ticket-coordination-delivery.js'
 
 const sessionId = z.string().uuid()
@@ -23,7 +23,7 @@ const actions = z.discriminatedUnion('action', [
   z.object({ ...publicId, action: z.literal('release'), itemId }).strict(),
   z.object({ ...publicId, action: z.literal('question'), itemId }).strict(),
   z.object({ ...publicId, action: z.literal('decide'), itemId,
-    verdict: z.enum(['engineering', 'scope', 'spend', 'unknown']), answers: engineeringAnswers.optional() }).strict(),
+    answers: engineeringAnswers }).strict(),
   z.object({ ...publicId, action: z.literal('model'), requestKey: itemId, selection: writerSelection,
     reason: z.string().trim().min(1).max(300) }).strict(),
 ])
@@ -50,8 +50,11 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     const key = 'instruction:' + input.requestKey
     return transact(async tx => {
       const hash = digest(input.message)
-      const where = { teamId: scope.teamId, workId: scope.workId, generation: scope.generation, key }
-      const prior = await tx.devTicketCoordination.findUnique({ where: { teamId_workId_generation_key: where } })
+      const where = { teamId: scope.teamId, workId: scope.workId, generation: scope.generation,
+        writerId: scope.writerId, key }
+      const prior = await tx.devTicketCoordination.findUnique({
+        where: { teamId_workId_generation_writerId_key: where },
+      })
       const current = await tx.devTicketWriter.findUniqueOrThrow({ where: { id: writer.id },
         select: { pendingTurn: true } })
       if (current.pendingTurn && (prior?.id !== current.pendingTurn || prior.verdict !== hash)) {
@@ -61,14 +64,16 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
         if (prior.writerId !== writer.id || prior.verdict !== hash) throw new Error('The instruction key is already in use.')
         return { itemId: prior.id, status: prior.status }
       }
-      if (!ctx.consumedSources || ctx.consumedSources.privateConversationSources().length
-        || ctx.consumedSources.list().some(source => source.scopeType !== 'project' || source.scopeId !== writer.projectId)) {
-        throw new Error('The current sources cannot be shared with the ticket writer.')
-      }
+      const priorResults = await tx.devTicketCoordination.findMany({
+        where: { ...scope, kind: 'specialist', OR: [{ readAt: { not: null } }, { status: 'delivered' }] },
+        select: { delegationId: true },
+      })
+      const lineage = outgoingTicketLineage(writer.projectId, ctx.consumedSources,
+        priorResults.flatMap(result => result.delegationId ? [result.delegationId] : []))
       const order = await tx.devTicketCoordination.aggregate({ where: { ...scope, kind: 'instruction' },
         _max: { position: true } })
       const row = await tx.devTicketCoordination.create({ data: { ...base, key,
-        kind: 'instruction', status: 'ready', position: (order._max.position ?? 0) + 1,
+        kind: 'instruction', status: 'ready', position: (order._max.position ?? 0) + 1, lineage,
         verdict: hash, digest: digest([key, input.message]), sealed: sealCoordination(ring, input.message) } })
       return { itemId: row.id, status: row.status }
     })
@@ -126,8 +131,8 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
         throw new Error('Wait for the current T3 turn.')
       }
       const hash = digest(input.selection)
-      const row = await tx.devTicketCoordination.upsert({ where: { teamId_workId_generation_key: {
-        teamId: scope.teamId, workId: scope.workId, generation: scope.generation, key: 'model:' + input.requestKey,
+      const row = await tx.devTicketCoordination.upsert({ where: { teamId_workId_generation_writerId_key: {
+        teamId: scope.teamId, workId: scope.workId, generation: scope.generation, writerId: scope.writerId, key: 'model:' + input.requestKey,
       } }, create: { ...base, key: 'model:' + input.requestKey, kind: 'model', digest: hash,
         status: 'deferred_to_next_launch', verdict: selected.modelSelection.model,
         sealed: sealCoordination(ring, input.selection) }, update: {} })
@@ -139,50 +144,66 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
   if (input.action === 'result' || input.action === 'release') {
     if (item.kind !== 'specialist') throw new Error('This is not a specialist contribution.')
     const { record, lineage } = await ticketSpecialistResult(prisma, item, work,
-      link.agentId, ctx.humanAuthorityAdmission)
+      link.agentId, ctx.humanAuthorityAdmission, input.action === 'release')
     if (input.action === 'result') {
       if (!ctx.consumedSources) throw new Error('Specialist source tracking is unavailable.')
       for (const source of lineage.basis) ctx.consumedSources.add(source)
       for (const source of lineage.privateSources) ctx.consumedSources.addPrivateConversationSource(source)
+      if (record.status === 'completed') await transact(tx => tx.devTicketCoordination.updateMany({
+        where: { ...scope, id: item.id, readAt: null }, data: { readAt: new Date() },
+      }))
       return { status: record.status, result: record.resultText }
     }
     if (!item.verdict || !roleOrder(session).includes(item.verdict as typeof specialistRoles[number])
       || record.status !== 'completed' || !record.resultText) throw new Error('There is no completed contribution to send.')
+    const manifest = { ...lineage, delegationIds: [record.id] }
+    if (item.verdict === 'tester') {
+      if (!isTicketAudienceLineage(session.lineage, writer.projectId)) {
+        throw new Error('The implementation brief cannot be shared with the ticket writer.')
+      }
+      manifest.basis.push(...ticketAudienceLineage.parse(session.lineage).basis)
+    }
     const body = guidanceBody(item.verdict, record.resultText, session, ring)
     if (body.length > 20_000) throw new Error('Shorten the approved coding brief.')
     return transact(async tx => {
       await tx.devTicketCoordination.updateMany({ where: { ...scope, id: item.id, status: 'open' },
-        data: { status: 'ready', digest: digest([item.key, body]) } })
+        data: { status: 'ready', digest: digest([item.key, body]),
+          lineage: manifest } })
       return { itemId: item.id }
     })
   }
   if (item.kind !== 'question' || !item.requestId || item.runId !== writer.lastRunId
-    || item.status !== 'open') throw new Error('This engineering question is no longer available.')
+    || item.status !== 'open' || item.verdict !== 'engineering' || !item.questionDigest) {
+    throw new Error('This request is not an eligible engineering question.')
+  }
   const page = await client.read(link.threadId, { limit: 1 }, 50)
-  if (page.thread.activeRunId !== item.runId || !page.thread.pendingQuestionRequestIds?.includes(item.requestId)) {
+  if (page.thread.activeRunId !== item.runId || !page.thread.pendingRequestCount
+    || !(await client.pendingQuestions(link.threadId)).includes(item.requestId)) {
     throw new Error('The original question is no longer pending.')
   }
   const question = await client.readQuestion(link.threadId, item.requestId)
+  if (digest(question) !== item.questionDigest) throw new Error('The original question changed.')
   if (input.action === 'question') {
-    ctx.consumedSources?.addHostOutputScope(launchConversationScope(ctx.channel.id))
+    if (!ctx.consumedSources) throw new Error('Ticket writer source tracking is unavailable.')
+    ctx.consumedSources.add(writerQuestionScope(item.id))
     return question
   }
-  if (input.verdict === 'unknown') return { status: 'open' }
-  if (input.verdict !== 'engineering' && input.answers) throw new Error('A protected decision cannot carry an answer.')
-  if (input.verdict === 'engineering' && (!input.answers
-    || Object.keys(input.answers).length !== question.questions.length
-    || question.questions.some(q => !input.answers?.[q.id])
-    || !ctx.consumedSources || ctx.consumedSources.privateConversationSources().length
-    || ctx.consumedSources.list().some(source => source.scopeType !== 'project' || source.scopeId !== writer.projectId))) {
+  if (Object.keys(input.answers).length !== question.questions.length
+    || question.questions.some(q => !input.answers[q.id])) {
     throw new Error('Supply one eligible answer for each question in the pending request.')
   }
   return transact(async tx => {
-    const wanted = input.verdict === 'engineering' ? 'ready' : 'human'
-    const result = await tx.devTicketCoordination.updateMany({ where: { ...scope, id: item.id, status: 'open' },
-      data: { status: wanted, verdict: input.verdict,
-        digest: input.answers ? digest([item.key, input.answers]) : null,
-        sealed: input.answers ? sealCoordination(ring, input.answers) : Prisma.DbNull } })
+    const priorResults = await tx.devTicketCoordination.findMany({
+      where: { ...scope, kind: 'specialist', OR: [{ readAt: { not: null } }, { status: 'delivered' }] },
+      select: { delegationId: true },
+    })
+    const lineage = outgoingTicketLineage(writer.projectId, ctx.consumedSources,
+      priorResults.flatMap(result => result.delegationId ? [result.delegationId] : []), item.id)
+    const result = await tx.devTicketCoordination.updateMany({ where: { ...scope, id: item.id,
+      status: 'open', verdict: 'engineering', questionDigest: item.questionDigest },
+    data: { status: 'ready', digest: digest([item.key, input.answers]),
+      lineage, sealed: sealCoordination(ring, input.answers) } })
     if (!result.count) throw new Error('This decision was handled by another turn.')
-    return { status: wanted }
+    return { status: 'ready' }
   })
 }

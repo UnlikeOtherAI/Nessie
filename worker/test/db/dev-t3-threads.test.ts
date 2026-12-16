@@ -1,4 +1,4 @@
-import { checkTicketSpecialistRefusals, checkTicketSpecialistTurns } from './dev-ticket-specialist-turns.js'
+import { registerTicketSpecialistTests } from './dev-ticket-specialist-turns.js'
 import { createWakeWriter, checkWithdrawnLaunch } from './dev-ticket-withdrawal.js'
 import { fixtureRoute, fixtureRead, fixtureStart, replayWriter } from './dev-ticket-writer.js'
 import assert from 'node:assert/strict'
@@ -494,7 +494,6 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
       await grant(true)
       await checkWithdrawnLaunch(ctx, seed, environmentId)
     })
-  it('coordinates UI turns and recovers the original writer', async () => checkTicketSpecialistTurns(ctx, seed))
-  it('orders backend turns and refuses revoked or stale work', async () => checkTicketSpecialistRefusals(ctx, seed))
+  registerTicketSpecialistTests(() => ({ ctx, seed }))
   it('routes setup to a Computer owner outside the ticket channel', async () => ownerCopy())
 })

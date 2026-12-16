@@ -1,3 +1,4 @@
+import { isFableModel } from './dev-ticket-model-role.js'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import type { PrismaClient } from '@prisma/client'
@@ -112,12 +113,14 @@ export function offeredModels(route: TicketWorkspace, capabilities: Catalogue, e
   return devT3Readiness(scope, capabilities, new Date(), null).choices
     .filter(row => allowed.has(row.choiceId) && ['no_reported_constraint', 'no_adapter'].includes(row.status))
     .slice(0, 8).map(row => ({ choiceId: row.choiceId, driver: row.driverKind,
-      models: row.models.slice(0, 25).map(m => ({ model: m.model, effortOptionId: m.effortOptionId,
+      models: row.models.filter(model => !isFableModel(model.model)).slice(0, 25).map(m => ({
+        model: m.model, effortOptionId: m.effortOptionId,
         efforts: m.efforts })) }))
 }
 
 export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
   input: Pick<StartArgs, 'environmentId' | 't3ProjectId' | 'selectionReason'>, choice: Choice, encryption: EncryptionKeyRingInput) {
+  if (isFableModel(choice.model)) throw new Error('Fable is reserved for the design specialist.')
   const scope = choiceScope(route, encryption)
   const [owner, name] = route.repository.repository.split('/')
   const [project, capabilities] = await Promise.all([

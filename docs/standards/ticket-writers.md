@@ -98,10 +98,13 @@ writer's queue, in that order. Results go back through the saved specialist
 assignment and retain the original disclosure rules.
 
 Use `dev_thread_coordinate` to check the queue, examine results and decide
-on a pending question. A routine engineering answer targets the exact T3
-user-input request. Permission, secret, spending and scope decisions go
-through the existing human doorways. An unclear question stays pending.
-No protected question text is copied into a wake. The existing Dev and
+on a pending question. A separate classifier decides whether an exact T3 user-input request can
+receive an engineering answer. A question that changes or lacks an engineering
+verdict stays outside the coordinator's answer tool. The existing human
+doorways handle permissions, secrets, spending and scope changes. Ticket
+activity shows request status without the request text. Outgoing guidance
+uses ticket-wide sources, and delivery checks the current grants for any
+specialist results the guidance draws on. The existing Dev and
 ticket views show the same reservation through a process restart.
 
 The request sweep reconciles the writer's claimed turn before admitting

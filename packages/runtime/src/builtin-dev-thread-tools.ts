@@ -52,14 +52,13 @@ export const DEV_THREAD_TOOLS = [
     + 'the agreed decision, ticket criteria and needed evidence. Use ticket_read, ticket_checklist_read and '
     + 'ticket_evals_read and follow authorized decision links. For UI choose the saved Fable designer. '
     + 'Use status and result to review their contributions, and release to queue approved guidance in order. '
-    + 'Use question to read the pending request. Use decide with engineering and answers only when the answer follows '
-    + 'from the existing brief. Use scope or spend for protected decisions and unknown when unsure. '
+    + 'Use question to read an independently classified engineering request. Use decide with answers when the '
+    + 'answer follows from the existing brief. Protected and unclassified requests stay outside this tool. '
     + 'Model requests record a live checked preference for a later supported launch.',
     { sessionId,
       action: { type: 'string', enum: ['assign', 'status', 'result', 'release', 'question', 'decide', 'model'] },
       role: { type: 'string', enum: ['design', 'architect', 'tester', 'researcher'] },
       agentId: requestKey, itemId: requestKey, evidence: { type: 'string', maxLength: 6500 },
-      verdict: { type: 'string', enum: ['engineering', 'scope', 'spend', 'unknown'] },
       answers: { type: 'object', additionalProperties: { type: 'string' } },
       requestKey, selection: modelSelection, reason: { type: 'string', maxLength: 300 },
     }, ['sessionId', 'action'], false),

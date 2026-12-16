@@ -1,3 +1,4 @@
+import { resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
 import { routeParams } from '../lib/request-input.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { createMcpSecretResolver, DevT3Error, devT3Connection, linkedThreadLog } from '@nessie/mcp-manage'
@@ -48,6 +49,15 @@ export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
     if (!link || !await getTask(prisma, link.taskId, organizationId, await taskVisibilityFor(actor),
       actor.actor.actorId, actor.actionContext.uoaIdentity, deps.personDisplays)) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket session not found.')
+    }
+    if (await prisma.devTicketCoordination.count({ where: { writerId: link.id, kind: 'session' } })) {
+      const basis = [{ scopeType: 'project', scopeId: link.projectId }]
+      const viewer = await resolveDisclosureViewer(prisma, organizationId, actor.actor.actorId, {
+        teamId, uoaIdentity: actor.actionContext.uoaIdentity, sourceActor: actor, requiredScopes: basis,
+      })
+      if (!viewerSatisfiesBasis(basis, viewer)) {
+        return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket session not found.')
+      }
     }
     if (!link.threadId) return sendApiError(reply, 409, 'SESSION_STARTING',
       'The thread launch is waiting for confirmation.')

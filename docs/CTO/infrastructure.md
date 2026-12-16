@@ -86,7 +86,11 @@ keeps the Nessie CTO work assignment as the coordinator and the reserved T3
 thread as the developer. A saved design specialist supplies HTML for UI work.
 Architect and tester guidance can finish in either order and reaches the writer
 in the agreed order after the CTO releases it. Questions, decisions and turn
-outcomes use the same worker sweep and ticket wake after a restart.
+outcomes use the same worker sweep and ticket wake after a restart. The sweep
+classifies questions independently before the CTO can answer. An interrupted
+writer retains its reservation until the sweep can account for an in-flight
+send. A released writer's queue belongs to that reservation, so a replacement
+can use the same ticket generation.
 
 Extend the [delivery gate](../../worker/src/run/ticket-work-delivery.ts) to combine scoped session evidence with independent reads from the repository host. A thread role alone cannot make a reviewer read-only. A URL in tool output cannot prove a merge. Keep Testing, approval, merge and deployment distinct. Nessie's [Forgejo queue](../standards/forgejo.md) needs its own candidate and production receipts. The [native pilot](factory-contract.md) documents failure drills to apply to equivalent T3 actions.
 

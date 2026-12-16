@@ -1,10 +1,11 @@
+import { randomUUID } from 'node:crypto'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
-import { createApprovalRequestOnce } from '@nessie/team-admin'
+import { createApprovalRequestOnce, mayReviewTicketDecision } from '@nessie/team-admin'
 import { APPROVAL_ACTIONS, HumanAuthorizationOriginSchema, UiLanguageSchema } from '@nessie/schemas'
 import { createApprovalUserAlerts, preparePrivateTicketOwnerGrant,
   type HumanAuthorityAdmission, type PgRealtimeTransport } from '@nessie/runtime'
 import { openApprovalCard } from './approval-card.js'
-import { mayReviewTicketDecision, ticketDecisionActor } from './dev-ticket-specialists.js'
+import { ticketDecisionActor } from './dev-ticket-specialists.js'
 import { coordinationScope, lockedCoordination, validateCoordinator, type CoordinationRow } from './dev-ticket-coordination.js'
 import type { TicketWriter } from './dev-ticket-writer.js'
 import type { WorkspaceReader } from './dev-ticket-workspace.js'
@@ -53,15 +54,19 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
     const prefs = person.preferences
     const locale = !person.uoaSub && prefs && typeof prefs === 'object' && !Array.isArray(prefs)
       ? UiLanguageSchema.safeParse(prefs['language']).data : undefined
+    const approvalId = randomUUID()
     const { approval } = await createApprovalRequestOnce(prisma, {
-      id: item.id, lockKey: 'ticket-coding-decisions:' + writer.teamId + ':' + link.agentId,
+      id: approvalId, lockKey: 'ticket-coding-decisions:' + writer.teamId + ':' + link.agentId,
       actorContext: { ...actor, actor: { actorType: 'agent', actorId: link.agentId, roles: [] } },
       requester: { agentId: link.agentId }, requiredApproverUserId: userId,
       action: APPROVAL_ACTIONS.ticketCodingDecision, reason: decisionNotice[locale ?? 'en-GB'],
       taskId: writer.taskId, projectId: writer.projectId, teamId: writer.teamId, channelId: null,
-      context: { sessionId: link.id, ...(link.openUrl ? { openUrl: link.openUrl } : {}), kind: item.verdict },
-      findExisting: tx => tx.approvalRequest.findFirst({ where: { id: item.id, teamId: writer.teamId,
-        organizationId: writer.organizationId, requiredApproverUserId: userId } }),
+      context: { sessionId: link.id, itemId: item.id, kind: item.verdict,
+        ...(link.openUrl ? { openUrl: link.openUrl } : {}) },
+      findExisting: tx => tx.approvalRequest.findFirst({ where: { teamId: writer.teamId,
+        action: APPROVAL_ACTIONS.ticketCodingDecision,
+        organizationId: writer.organizationId, requiredApproverUserId: userId,
+        context: { path: ['itemId'], equals: item.id } } }),
       matches: () => false,
       prepare: async tx => {
         await lockedCoordination(tx, writer, link, routes)
@@ -70,7 +75,7 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
         }
         if (!await tx.devTicketCoordination.count({ where: { ...scope, id: item.id, status: 'human',
           runId: writer.lastRunId } })) throw new Error('The protected request is no longer pending.')
-        await tx.devTicketCoordination.update({ where: { id: item.id }, data: { approvalId: item.id } })
+        await tx.devTicketCoordination.update({ where: { id: item.id }, data: { approvalId } })
       },
     })
     if (approval.status !== 'pending') continue

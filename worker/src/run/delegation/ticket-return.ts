@@ -54,6 +54,14 @@ export async function returnTicketSpecialists(prisma: PrismaClient, source: Agen
       return ids
     }
     if (!triggerId) return finish()
+    const retained = await tx.agentTicketWork.findFirst({ where: { id: work.id, endedAt: null,
+      status: { in: ['parked', 'waiting_machine', 'queued'] }, agentId: source.coordinatorAgentId,
+      trigger: { enabled: true, status: 'active' } },
+    select: { task: { select: { startGeneration: true, assignmentRevision: true } } } })
+    if (retained && await tx.devTicketCoordination.count({ where: { workId: work.id, kind: 'session', status: 'open',
+      writerId: { in: items.map(item => item.writerId) }, generation: retained.task.startGeneration,
+      writer: { assignmentRevision: retained.task.assignmentRevision, releasedAt: null, withdrawnAt: null },
+    } })) return ids
     const fence = await ticketWriterFence(tx, work.id)
     const trigger = await tx.agentTrigger.findFirst({ where: { id: triggerId, agentId: parent.agentId,
       enabled: true, status: 'active', type: 'ticket_changed' } })

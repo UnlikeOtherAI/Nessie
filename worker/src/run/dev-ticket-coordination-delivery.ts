@@ -1,10 +1,11 @@
 import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
-import type { DevT3Client } from '@nessie/mcp-manage'
+import { isTicketAudienceLineage, ticketAudienceLineage, type DevT3Client } from '@nessie/mcp-manage'
 import { devThreadAdmission } from '@nessie/executor-manage'
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import { z } from 'zod'
 import { type TicketWriter, currentWriter } from './dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
+import { DelegationReadDenied } from './delegation/records.js'
 import { ticketSpecialistResult } from './dev-ticket-specialists.js'
 import { delegationAccessDenied } from './delegation/specialist-authority.js'
 import {
@@ -25,33 +26,59 @@ type ContributionAuthority = { prisma: PrismaClient; writer: TicketWriter; link:
   session: CoordinationRow; humanAuthority?: HumanAuthorityAdmission }
 type Delivery = ContributionAuthority & { routes: WorkspaceReader; client: DevT3Client; ring: EncryptionKeyRingInput }
 
-async function verifyContribution(deps: ContributionAuthority, item: CoordinationRow) {
+async function denyContribution(prisma: PrismaClient, writer: TicketWriter, item: CoordinationRow, claim?: Date) {
+  await prisma.$transaction(async tx => {
+    const denied = await tx.devTicketCoordination.updateMany({ where: { ...coordinationScope(writer),
+      id: item.id, status: { in: ['ready', 'sending'] }, ...(claim ? { leaseUntil: claim }
+        : { OR: [{ leaseUntil: null }, { leaseUntil: { lte: new Date() } }] }),
+    }, data: { status: 'denied', leaseUntil: null, sealed: Prisma.DbNull } })
+    if (denied.count) await tx.devTicketWriter.updateMany({ where: { id: writer.id, pendingTurn: item.id },
+      data: { pendingTurn: null, pendingDigest: null } })
+  })
+}
+
+async function verifyContribution(deps: ContributionAuthority, item: CoordinationRow, claim?: Date) {
   const { prisma, writer, link, session, humanAuthority } = deps
-  const work = await validateCoordinator(prisma, session, link)
-  const instance = await prisma.mcpServerInstance.findFirstOrThrow({ where: {
-    id: writer.intent.instanceId, organizationId: writer.organizationId,
-  }, select: { installedBy: true } })
   try {
-    return await ticketSpecialistResult(prisma, item, work, link.agentId, humanAuthority, instance.installedBy)
-  } catch (error) {
-    if (delegationAccessDenied(error) && !writer.pendingTurn) {
-      await prisma.devTicketCoordination.updateMany({ where: {
-        ...coordinationScope(writer), id: item.id, status: 'ready',
-      }, data: { status: 'denied' } })
+    const lineage = ticketAudienceLineage.safeParse(item.lineage)
+    if (!lineage.success || !isTicketAudienceLineage(lineage.data, writer.projectId)
+      || item.verdict === 'tester' && !isTicketAudienceLineage(session.lineage, writer.projectId)) {
+      throw new DelegationReadDenied('The queued sources cannot be shared with the ticket writer.')
     }
+    if (!lineage.data.delegationIds.length && item.kind !== 'specialist') return null
+    const work = await validateCoordinator(prisma, session, link)
+    const sources = await prisma.devTicketCoordination.findMany({ where: { ...coordinationScope(writer),
+      kind: 'specialist', delegationId: { in: lineage.data.delegationIds },
+    } })
+    if (sources.length !== lineage.data.delegationIds.length
+      || item.kind === 'specialist' && !sources.some(source => source.id === item.id)) {
+      throw new DelegationReadDenied('The queued specialist sources changed.')
+    }
+    let contribution = null
+    for (const source of sources) {
+      const verified = await ticketSpecialistResult(prisma, source, work, link.agentId, humanAuthority, true)
+      if (source.id === item.id) contribution = verified
+    }
+    return contribution
+  } catch (error) {
+    if (delegationAccessDenied(error)) await denyContribution(prisma, writer, item, claim)
     throw error
   }
 }
 
-/** A revocation which precedes a sweep denies the handoff before it reads the remote writer. */
+/** Recheck specialist permissions before contacting T3, including derived instructions and answers. */
 export async function checkQueuedContribution(deps: ContributionAuthority) {
   const { prisma, writer, session } = deps
+  if (session.status !== 'open') return
   const role = roleOrder(session)[session.position]
-  if (!role || session.status !== 'open') return
-  const item = await prisma.devTicketCoordination.findFirst({ where: {
-    ...coordinationScope(writer), key: 'role:' + role, status: { in: ['ready', 'sending'] },
-  } })
-  if (item) await verifyContribution(deps, item)
+  const scope = coordinationScope(writer)
+  const active = { ...scope, status: { in: ['ready', 'sending'] } }
+  const item = writer.pendingTurn
+    ? await prisma.devTicketCoordination.findFirst({ where: { ...active, id: writer.pendingTurn } })
+    : await prisma.devTicketCoordination.findFirst({ where: { ...active,
+      OR: [{ kind: 'question' }, role ? { key: 'role:' + role } : { kind: 'instruction' }],
+    }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }] })
+  if (item && (!item.leaseUntil || item.leaseUntil <= new Date())) await verifyContribution(deps, item)
 }
 
 const availableWriter = (writer: TicketWriter, page: CoordinationPage) =>
@@ -67,7 +94,7 @@ export async function deliverTicketCoordination(input: Delivery) {
   if (!link.threadId || session.status !== 'open') return
   const scope = coordinationScope(writer)
   const items = await prisma.devTicketCoordination.findMany({ where: { ...scope,
-    kind: { in: ['specialist', 'question', 'instruction'] }, status: { notIn: ['delivered', 'closed', 'stopped'] },
+    kind: { in: ['specialist', 'question', 'instruction'] }, status: { notIn: ['delivered', 'closed', 'stopped', 'denied'] },
   }, orderBy: [{ position: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }] })
   const byKey = new Map(items.map(item => [item.key, item]))
   const remaining = roleOrder(session)[session.position]
@@ -82,21 +109,19 @@ export async function deliverTicketCoordination(input: Delivery) {
   if (!availableWriter(writer, page)) return
   if (!writer.pendingTurn && (page.thread.latestRunId ?? null) !== writer.lastRunId) return
   if (!answer && !writer.pendingTurn && (page.thread.activeRunId || page.thread.pendingRequestCount)) return
-  if (answer && (!item.requestId || item.verdict !== 'engineering' || item.runId !== writer.lastRunId)) return
+  if (answer && (!item.requestId || item.verdict !== 'engineering' || !item.questionDigest
+    || item.runId !== writer.lastRunId)) return
   const requestId = item.requestId
-  const noLongerPending = answer && !!page.thread.pendingQuestionRequestIds
-    && !page.thread.pendingQuestionRequestIds.includes(requestId!)
-  if (answer && !noLongerPending && page.thread.activeRunId !== item.runId) return
-
-  const content = async () => {
+  const content = async (claim?: Date) => {
+    const contribution = await verifyContribution(input, item, claim)
     if (answer) return engineeringAnswers.parse(unsealCoordination(ring, item.sealed))
     if (item.kind === 'instruction') {
       const message = z.string().parse(unsealCoordination(ring, item.sealed))
       if (digest(message) !== item.verdict) throw new Error('The queued instruction changed.')
       return message
     }
-    const { record } = await verifyContribution(input, item)
-    if (record.status !== 'completed' || !record.resultText) throw new Error('Specialist contribution is not ready.')
+    const record = contribution?.record
+    if (record?.status !== 'completed' || !record.resultText) throw new Error('Specialist contribution is not ready.')
     return guidanceBody(item.verdict, record.resultText, session, ring)
   }
   const body = await content()
@@ -104,7 +129,7 @@ export async function deliverTicketCoordination(input: Delivery) {
   const hash = digest([item.key, body])
   if (item.digest && item.digest !== hash) throw new Error('The approved coding payload changed.')
   const now = new Date()
-  const until = new Date(now.getTime() + 45_000)
+  let until = new Date(now.getTime() + 45_000)
   const claimed = await prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${link.environmentId}::uuid FOR UPDATE`
     const env = await tx.devEnvironment.findFirstOrThrow({ where: { id: link.environmentId,
@@ -129,8 +154,28 @@ export async function deliverTicketCoordination(input: Delivery) {
   try {
     await currentWriter(prisma, writer, link, routes)
     if (!await prisma.devTicketCoordination.count({ where: { id: session.id, status: 'open' } })) return
-    if (digest([item.key, await content()]) !== hash) throw new Error('The admitted contribution changed.')
-    if (!await prisma.devTicketCoordination.count({ where: { id: item.id, status: 'sending', leaseUntil: until } })) return
+    let noLongerPending = false
+    if (answer) {
+      const observed = await client.read(link.threadId, { limit: 1 }, 50)
+      if (!availableWriter(writer, observed)) return
+      noLongerPending = !observed.thread.pendingRequestCount || observed.thread.activeRunId !== item.runId
+        || !(await client.pendingQuestions(link.threadId)).includes(requestId!)
+      if (!noLongerPending) {
+        const question = await client.readQuestion(link.threadId, requestId!)
+        noLongerPending = digest(question) !== item.questionDigest
+      }
+    }
+    if (!noLongerPending && digest([item.key, await content(until)]) !== hash) {
+      throw new Error('The admitted contribution changed.')
+    }
+    await currentWriter(prisma, writer, link, routes)
+    // Renew after the read and lineage checks. The T3 transport itself has a 35-second deadline.
+    const now = new Date()
+    const renewed = new Date(now.getTime() + 45_000)
+    if (!(await prisma.devTicketCoordination.updateMany({ where: { id: item.id, status: 'sending',
+      leaseUntil: { equals: until, gt: now }, ...(answer ? { verdict: 'engineering', questionDigest: item.questionDigest } : {}),
+    }, data: { leaseUntil: renewed } })).count) return
+    until = renewed
     const sent = typeof body === 'string'
       ? await client.send(link.threadId, body, link.id + '/' + item.id, 'queue') : null
     if (typeof body !== 'string' && !noLongerPending) await client.answerQuestion(link.threadId, requestId!, body)
@@ -153,7 +198,7 @@ export async function deliverTicketCoordination(input: Delivery) {
         data: { position: current.position + 1, ...(item.verdict === 'tester' ? { sealed: Prisma.DbNull } : {}) } })
     })
   } finally {
-    await prisma.devTicketCoordination.updateMany({ where: { id: item.id, status: 'sending', leaseUntil: until },
+    await prisma.devTicketCoordination.updateMany({ where: { id: item.id, leaseUntil: until },
       data: { leaseUntil: null } })
   }
 }

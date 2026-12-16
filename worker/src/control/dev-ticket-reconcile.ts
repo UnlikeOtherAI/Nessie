@@ -1,4 +1,4 @@
-import { coordinationSession } from '../run/dev-ticket-coordination.js'
+import { coordinationSession, retireCoordination } from '../run/dev-ticket-coordination.js'
 import { reconcilePublication, publisher } from '../run/dev-ticket-pull-request.js'
 import type { PrismaClient } from '@prisma/client'
 import { devT3Connection, DevT3Refusal, type SecretResolver } from '@nessie/mcp-manage'
@@ -35,8 +35,18 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
         const { thread } = await remote.client.read(link.threadId, { limit: 1 }, 50)
         if (thread.activeRunId) await remote.client.interrupt(link.threadId,
           id + '/' + coordination.requestId + '/' + thread.activeRunId)
-        else if (!writer.pendingTurn) await db.devTicketCoordination.updateMany({
-          where: { id: coordination.id, requestId: coordination.requestId }, data: { requestId: null },
+        else await db.$transaction(async tx => {
+          await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${writer.workId}::uuid FOR NO KEY UPDATE`
+          await tx.$queryRaw`SELECT id FROM dev_ticket_writers WHERE id = ${id}::uuid FOR UPDATE`
+          if (await tx.devTicketCoordination.count({ where: { writerId: id, leaseUntil: { gt: new Date() } } })) return
+          const unknownRun = (thread.latestRunId ?? null) !== writer.lastRunId
+          const cleared = await tx.devTicketWriter.updateMany({ where: { id, releasedAt: null, withdrawnAt: null,
+            lastRunId: writer.lastRunId, pendingTurn: writer.pendingTurn },
+          data: { pendingTurn: null, pendingDigest: null,
+            ...(unknownRun ? { withdrawnAt: new Date(), checkedAt: null } : {}) } })
+          if (cleared.count) await tx.devTicketCoordination.updateMany({
+            where: { id: coordination.id, requestId: coordination.requestId }, data: { requestId: null },
+          })
         })
         return
       }
@@ -59,12 +69,14 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
         AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
         AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`) return
   }
+  if (await db.devTicketCoordination.count({ where: { writerId: id, leaseUntil: { gt: new Date() } } })) return
   // A crash between reservation and dispatch is provably local. The launch
   // CAS excludes withdrawn rows, so no host call can start after this point.
   if (!writer.sessionId && await db.$transaction(async tx => {
     if (!await tx.$executeRaw`UPDATE dev_ticket_writers SET no_work = true, released_at = now(),
         intent = intent - 'sealedStart' WHERE id = ${id}::uuid AND dispatched_at IS NULL
         AND withdrawn_at IS NOT NULL AND released_at IS NULL AND session_id IS NULL`) return false
+    await retireCoordination(tx, id)
     await tx.devThreadLink.update({ where: { id }, data: { state: 'failed', waitingKind: null } })
     return true
   })) return
@@ -99,6 +111,7 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
         AND pending_turn IS NOT DISTINCT FROM ${writer.pendingTurn}::uuid
         AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
         AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`) return
+    await retireCoordination(tx, id)
     await tx.devThreadLink.update({ where: { id }, data: {
       threadId: receipt.threadId, state: 'closed', fencedAt: new Date(), waitingKind: null,
     } })

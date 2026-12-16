@@ -21069,7 +21069,11 @@ model DevTicketCoordination {
   leaseUntil         DateTime? @map("lease_until")
   sealed             Json?
   createdAt          DateTime @default(now()) @map("created_at")
-  @@unique([teamId, workId, generation, key], map: "dev_ticket_coordination_identity")
+  questionDigest     String? @map("question_digest")
+  lineage            Json?
+  readAt             DateTime? @map("read_at")
+  @@unique([teamId, workId, generation, writerId, key], map: "dev_ticket_coordination_identity")
+  @@index([delegationId], map: "dev_ticket_coordination_delegation")
   @@index([writerId, kind, position], map: "dev_ticket_coordination_queue")
   @@map("dev_ticket_coordination")
 }

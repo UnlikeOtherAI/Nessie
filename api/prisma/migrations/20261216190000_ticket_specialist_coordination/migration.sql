@@ -19,13 +19,17 @@ CREATE TABLE dev_ticket_coordination (
   request_id text,
   verdict text,
   digest text,
+  question_digest text,
+  lineage jsonb,
+  read_at timestamp(3),
   lease_until timestamp(3),
   sealed jsonb,
   created_at timestamp(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT dev_ticket_coordination_identity UNIQUE (team_id, work_id, generation, key)
+  CONSTRAINT dev_ticket_coordination_identity UNIQUE (team_id, work_id, generation, writer_id, key)
 );
 
 CREATE INDEX dev_ticket_coordination_queue ON dev_ticket_coordination (writer_id, kind, position);
+CREATE INDEX dev_ticket_coordination_delegation ON dev_ticket_coordination (delegation_id);
 
 -- The shared ticket wake already emits t3_request. Persist it through the ordinary work run.
 ALTER TABLE agent_ticket_work
@@ -37,6 +41,6 @@ ALTER TABLE agent_ticket_work
     'session_closed', 'reminder', 'quiet', 'machine_back_online', 'research_resumed', 't3_request'
   )) NOT VALID;
 
-ALTER TABLE agent_ticket_work VALIDATE CONSTRAINT agent_ticket_work_last_wake_reason_known;
-
 COMMIT;
+
+ALTER TABLE agent_ticket_work VALIDATE CONSTRAINT agent_ticket_work_last_wake_reason_known;

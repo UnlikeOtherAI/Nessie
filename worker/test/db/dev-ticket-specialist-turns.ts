@@ -1,180 +1,27 @@
+import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { it } from 'node:test'
 import { resolveApprovalRequest } from '../../../api/src/services/approvals.js'
-import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors,
-  setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
+import { linkedThreadLog } from '@nessie/mcp-manage'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
-import { checkDevThreadRequest } from '../../src/control/dev-thread-requests.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
-import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
-import { queueTicketWorkRun } from '../../src/control/ticket-work-run.js'
 import { returnDelegationResults } from '../../src/run/delegation/return.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
-import { fixtureRead, fixtureRoute, fixtureStart } from './dev-ticket-writer.js'
-import { newTask, ticketWorkToolContext, type TicketWorkSeed } from './ticket-work-fixture.js'
+import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
+import { registerTicketRepairTests } from './dev-ticket-review-regressions.js'
+import { fixtureStart } from './dev-ticket-writer.js'
+import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
-type Parent = ReturnType<typeof ticketWorkToolContext>
-type Calls = { name: string; args: Record<string, unknown> }[]
-const response = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
-const ring = 'dev-fixture'
-
-async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: 'ui' | 'backend') {
-  const { prisma } = parent
-  const { organizationId, teamId, projectId, agentId, channelId, triggerId } = seed
-  const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
-    pairingOwnerUserId: seed.editorId, label: 'Coordination', scopeKind: 'organization',
-    status: 'online', lastSeenAt: new Date(), devKind: 'team', profiles: ['workspace_sandbox'], devSettings: { maxSessions: 8 } } })
-  const instance = await prisma.mcpServerInstance.create({ data: { organizationId,
-    catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: seed.editorId, installedBy: seed.editorId,
-    accountLabel: 'Coordination ' + randomUUID(), lifecycleState: 'active' } })
-  const env = await prisma.devEnvironment.create({ data: { organizationId, teamId,
-    instanceId: instance.id, machineId: machine.id } })
-  const environmentId = env.id
-  await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
-    descriptors: [DEV_T3_GRANT],
-    classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
-  const entry = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
-  await setAgentToolPolicyForRegistryEntry(prisma, { organizationId, agentId,
-    actorUserId: seed.editorId, actorTeamId: teamId, toolRegistryEntryId: entry.id, enabled: true })
-  const task = await newTask(prisma, seed, { detail: 'Approved ticket requirements' })
-  const thread = await prisma.thread.create({ data: { channelId, agentId } })
-  const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId, agentId, taskId: task.id,
-    threadId: thread.id, triggerId, status: 'active', startedByUserId: seed.editorId } })
-  const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
-  const kickoff = await prisma.$transaction(async tx => {
-    const delivery = await tx.agentTriggerDelivery.create({ data: { triggerId, source: 'ticket',
-      launchRevision: trigger.launchRevision, status: 'delivered', deliveredAt: new Date(),
-      payload: { eventType: 'moved', taskId: task.id, workId: work.id, originKind: 'session', outcome: 'pickup' } } })
-    return queueTicketWorkRun(tx, { work, trigger: { ...trigger, agentId, organizationId }, deliveryId: delivery.id,
-      event: { reason: 'pickup', at: new Date().toISOString(), summary: 'Ticket picked up', text: 'Read the ticket.' } })
-  })
-  assert.equal(kickoff.kind, 'started')
-  const initial = await prisma.run.findFirstOrThrow({ where: { ticketWorkId: work.id, triggerId } })
-  const run = await prisma.run.update({ where: { id: initial.id }, data: { status: 'running' } })
-  const ctx = { ...ticketWorkToolContext(prisma, seed, work), mcpSecrets: parent.mcpSecrets,
-    executorCommandEncryptionSecret: ring }
-  ctx.run.id = run.id
-  const route = fixtureRoute(seed, environmentId, machine.id)
-  const routes = async () => [route]
-  const calls: Calls = []
-  const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
-    lost: false, question: null as string | null, protectedItem: null as string | null }
-  const messages = new Map<string, Record<string, unknown>>()
-  const sentAnswers = new Set<string>()
-  const threadId = randomUUID()
-  const branch = 'nessie/' + task.id + '/' + work.id
-  const connect = async () => ({ credentialDigest: 'first', client: new DevT3Client(async (name, args) => {
-    calls.push({ name, args })
-    const facts = fixtureRead(name)
-    if (facts) return response(facts)
-    if (name !== 't3_thread_launch') assert.equal(args.threadId, threadId)
-    const at = new Date().toISOString()
-    if (name === 't3_thread_launch') {
-      assert.equal(args.message, undefined)
-      assert.equal((args.workspaceStrategy as { branch: string }).branch, branch)
-      return response({ threadId, projectId: 'demo', modelSelection: args.modelSelection, runId: null, status: null })
-    }
-    if (name === 't3_thread_read') return response({
-      thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
-        branch, worktreePath: '/fixture/worktree', status: remote.active ? 'running' : remote.terminal,
-        latestRunId: remote.latest, activeRunId: remote.active ? remote.latest : null,
-        pendingRequestCount: Number(!!remote.question) + Number(!!remote.protectedItem),
-        pendingQuestionRequestIds: remote.question ? [remote.question] : [], runtimeMode: 'approval-required',
-        providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
-      recentRuns: remote.latest ? [{ runId: remote.latest, status: remote.active ? 'running' : remote.terminal,
-        startedAt: at, providerInstanceId: 'codex', model: 'fixture' }] : [],
-      items: remote.protectedItem ? [{ sourceThreadId: threadId, itemId: remote.protectedItem, runId: remote.latest,
-        position: 1, visibility: 'local', status: 'pending', type: 'secret_request', title: null,
-        text: 'protected prompt text', textTruncated: false, updatedAt: at }] : [],
-      hasMore: false, nextPosition: null,
-    })
-    if (name === 't3_thread_send') {
-      assert.equal(args.mode, 'queue')
-      const key = String(args.clientRequestId)
-      const seen = messages.get(key)
-      if (seen) {
-        assert.equal(seen.message, args.message)
-        return response(seen.receipt as Record<string, unknown>)
-      }
-      remote.latest = randomUUID()
-      remote.active = true
-      const receipt = { threadId, runId: remote.latest, messageId: remote.latest, status: 'running', delivery: 'started' }
-      messages.set(key, { message: args.message, receipt })
-      if (remote.lost) {
-        remote.lost = false
-        throw new Error('The remote accepted the send before the connection failed')
-      }
-      return response(receipt)
-    }
-    if (name === 't3_pending_request') {
-      assert.equal(args.requestId, remote.question)
-      if (args.action === 'read') return response({ requestId: remote.question,
-        questions: [{ id: 'q', header: 'Fixture', question: String(remote.question), options: [] }] })
-      assert.equal(args.action, 'respond')
-      assert.ok(!sentAnswers.has(String(args.requestId)))
-      sentAnswers.add(String(args.requestId))
-      remote.question = null
-      return response({ sequence: 3 })
-    }
-    if (name === 't3_thread_interrupt') {
-      remote.active = false
-      remote.terminal = 'interrupted'
-      return response({ threadId, runId: remote.latest, status: 'no_active_run' })
-    }
-    assert.equal(name, 't3_thread_organize')
-    remote.archived = true
-    return response({ sequence: 5 })
-  }, async () => {}) })
-  const launch = await runDevThread('dev_thread_start', { ...fixtureStart(seed, task.id, environmentId),
-    coordination: kind }, ctx, connect, routes)
-  assert.ok('sessionId' in launch)
-  const sessionId = launch.sessionId as string
-  const session = await prisma.devTicketCoordination.findFirstOrThrow({ where: { writerId: sessionId, kind: 'session' } })
-  assert.equal(session.coordinatorRunId, run.id)
-  const update = () => ({ wakeTicketWork: async (tx, input) => {
-    assert.ok(!JSON.stringify(input.event).includes('protected prompt text'))
-    await tx.agentTicketWork.update({ where: { id: work.id }, data: { wakeCount: { increment: 1 } } })
-    return { outcome: 'woken', workId: work.id }
-  }, startTicketWork: async () => assert.fail('The request path must not launch a writer') }) satisfies TicketWorkSeam
-  const check = (humanAuthority?: HumanAuthorityAdmission) => checkDevThreadRequest(prisma,
-    { id: sessionId, workId: work.id, instanceId: env.instanceId!, triggerId },
-    parent.mcpSecrets!.resolver, update(), connect, routes,
-    { ring, humanAuthority, realtimeTransport: ctx.realtimeTransport })
-  const tool = (args: Record<string, unknown>) => runDevThread('dev_thread_coordinate', { ...args, sessionId }, ctx, connect, routes)
-  const assign = async (role: string) => {
-    const specialist = await prisma.agent.create({ data: { name: role + ' ' + work.id.slice(0, 8),
-      organizationId, teamId, projectId, ownerUserId: seed.editorId, visibility: 'team', model: role === 'design' ? 'claude-fable-5' : 'fixture-model' } })
-    const edge = await prisma.agentSpecialist.create({ data: { organizationId, coordinatorAgentId: agentId,
-      specialistAgentId: specialist.id, targetOwnerUserId: seed.editorId, createdByUserId: seed.editorId,
-      enlistmentActorContext: seed.actorContext, purpose: role } })
-    const result = await tool({ action: 'assign', role, agentId: specialist.id, evidence: 'Approved criteria and evidence' })
-    assert.ok('assignmentId' in result)
-    const item = await prisma.devTicketCoordination.findFirstOrThrow({ where: { writerId: sessionId,
-      delegationId: result.assignmentId as string } })
-    return { item, edge, finish: (resultText: string) => prisma.agentDelegation.update({ where: {
-      id: result.assignmentId as string }, data: { status: 'completed', resultText } }) }
-  }
-  const finish = (terminal = 'completed') => { remote.active = false; remote.terminal = terminal }
-  const query = () => prisma.devTicketCoordination.findMany({ where: { writerId: sessionId } })
-  const release = (itemId: string) => tool({ action: 'release', itemId })
-  const interrupt = (retire = false) => runDevThread('dev_thread_interrupt', {
-    sessionId, retire, requestKey: randomUUID(),
-  }, ctx, connect, routes)
-  const send = (message: string, requestKey = randomUUID()) => runDevThread('dev_thread_send', {
-    sessionId, requestKey, message,
-  }, ctx, connect, routes)
-  return { prisma, work, task, sessionId, tool, assign, release, check, finish, query, interrupt, send,
-    calls, remote, messages, sentAnswers, connect, routes, ctx, environmentId }
-}
-
-export async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) {
+async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) {
   const f = await coordinationFixture(parent, seed, 'ui')
   if (!await f.prisma.agent.count({ where: { organizationId: seed.organizationId, agentKind: 'personal_assistant' } })) {
     await f.prisma.agent.create({ data: { organizationId: seed.organizationId, name: 'Personal Assistant',
       agentKind: 'personal_assistant' } })
   }
   const html = '<!doctype html><html><body><main>Mockup</main></body></html>'
+  await assert.rejects(f.assign('design', 'not-fable'), /pinned Fable/)
   const design = await f.assign('design')
   const architect = await f.assign('architect')
   const tester = await f.assign('tester')
@@ -190,12 +37,21 @@ export async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWor
   assert.match(JSON.stringify(research), /example.test\/source/)
   assert.deepEqual(f.ctx.consumedSources!.list(), [researchBasis])
   await f.release(tester.item.id)
+  await f.prisma.agentDelegation.update({ where: { id: architect.item.delegationId! },
+    data: { resultDisclosureBasis: [{ scopeType: 'channel', scopeId: seed.channelId }] } })
+  await assert.rejects(f.release(architect.item.id), /cannot be shared/)
+  await f.prisma.agentDelegation.update({ where: { id: architect.item.delegationId! },
+    data: { resultDisclosureBasis: [] } })
   await f.release(architect.item.id)
   await f.check()
   assert.equal(f.messages.size, 0)
   const designResult = await design.finish(html)
   const initialRunId = f.ctx.run.id
   await f.prisma.run.update({ where: { id: initialRunId }, data: { status: 'completed' } })
+  await f.prisma.agentTicketWork.update({ where: { id: f.work.id }, data: { status: 'parked' } })
+  await returnDelegationResults(f.prisma, designResult)
+  assert.equal((await f.prisma.agentDelegation.findUniqueOrThrow({ where: { id: designResult.id } })).deliveredAt, null)
+  await f.prisma.agentTicketWork.update({ where: { id: f.work.id }, data: { status: 'active' } })
   await returnDelegationResults(f.prisma, designResult)
   await returnDelegationResults(f.prisma, designResult)
   const deliveries = await f.prisma.agentTriggerDelivery.findMany({
@@ -256,55 +112,74 @@ export async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWor
 
   const engineering = 'Which scope contains this password-free secret fixture?'
   f.remote.question = engineering
+  f.remote.classification = 'error'
   await f.check()
-  const question = (await f.query()).find(row => row.requestId === engineering)
+  const question = (await f.query()).find(row => row.requestId === f.questionKey(engineering))
   assert.ok(question)
-  await f.tool({ action: 'decide', itemId: question.id, verdict: 'unknown' })
-  assert.equal((await f.prisma.devTicketCoordination.findUniqueOrThrow({ where: { id: question.id } })).status, 'open')
-  const answer = () => f.tool({ action: 'decide', itemId: question.id, verdict: 'engineering', answers: { q: 'Use the fixture.' } })
-  const race = await Promise.allSettled([answer(), answer()])
+  const answerArgs = { action: 'decide', itemId: question.id, answers: { q: 'Use the fixture.' } }
+  await assert.rejects(f.tool({ ...answerArgs, verdict: 'engineering' }))
+  await assert.rejects(f.tool(answerArgs), /not an eligible engineering question/)
+  await assert.rejects(f.tool({ action: 'question', itemId: question.id }), /not an eligible engineering question/)
+  const link = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
+  const { client } = await f.connect()
+  assert.ok(!JSON.stringify(await linkedThreadLog(f.prisma, client, link, { limit: 10 }, null)).includes(engineering))
+  assert.equal((await f.prisma.devTicketCoordination.findUniqueOrThrow({ where: { id: question.id } })).verdict, null)
+  f.remote.classification = 'engineering'
+  await f.check()
+  const actual = await f.tool({ action: 'question', itemId: question.id })
+  assert.match(JSON.stringify(actual), /password-free secret fixture/)
+  const race = await Promise.allSettled([f.tool(answerArgs), f.tool(answerArgs)])
   assert.equal(race.filter(result => result.status === 'fulfilled').length, 1)
   await Promise.all([f.check(), f.check()])
   await f.check()
-  assert.deepEqual([...f.sentAnswers], [engineering])
-  assert.equal((await f.query()).filter(row => row.requestId === engineering).length, 1)
+  assert.deepEqual([...f.sentAnswers], [f.questionKey(engineering)])
+  assert.equal((await f.query()).filter(row => row.requestId === f.questionKey(engineering)).length, 1)
 
   for (const [text, verdict] of [
     ['Přidáme placený plán a změníme rozsah?', 'scope'],
     ['pls add payed servise, neu subscripton', 'spend'],
   ] as const) {
     f.remote.question = text
-    await f.check()
-    const item = (await f.query()).find(row => row.requestId === text)
-    assert.ok(item)
-    await f.tool({ action: 'decide', itemId: item.id, verdict })
+    f.remote.classification = verdict
     await Promise.all([f.check(), f.check()])
-    assert.equal(await f.prisma.approvalRequest.count({ where: { id: item.id,
-      requiredApproverUserId: seed.editorId } }), 1)
+    const item = (await f.query()).find(row => row.requestId === f.questionKey(text))
+    assert.ok(item && item.verdict === verdict)
+    await assert.rejects(f.tool({ ...answerArgs, itemId: item.id }), /not an eligible engineering question/)
+    const notices = await f.prisma.approvalRequest.findMany({ where: { context: { path: ['itemId'], equals: item.id },
+      requiredApproverUserId: seed.editorId } })
+    assert.equal(notices.length, 1)
+    if (verdict === 'scope') {
+      await f.prisma.task.update({ where: { id: f.task.id }, data: { ownerUserId: seed.outsiderId } })
+      const stale = await resolveApprovalRequest(f.prisma, notices[0]!.id, seed.actorContext, 'approved')
+      assert.ok(stale && 'error' in stale)
+      await f.prisma.task.update({ where: { id: f.task.id }, data: { ownerUserId: null } })
+    }
     f.remote.question = null
     await f.check()
   }
   f.remote.protectedItem = randomUUID()
   await Promise.all([f.check(), f.check()])
   const secret = (await f.query()).find(item => item.verdict === 'secret')
-  assert.ok(secret)
-  assert.equal(await f.prisma.approvalRequest.count({ where: { id: secret.id,
+  assert.ok(secret?.approvalId)
+  assert.equal(await f.prisma.approvalRequest.count({ where: { id: secret.approvalId,
     requiredApproverUserId: seed.editorId } }), 1)
-  const notices = await f.prisma.userAlert.findMany({ where: { approvalRequestId: secret.id } })
+  const notices = await f.prisma.userAlert.findMany({ where: { approvalRequestId: secret.approvalId } })
   assert.equal(notices.length, 1)
   assert.equal(notices[0]?.userId, seed.editorId)
   assert.ok(notices[0]?.messageId && notices[0].channelId !== seed.channelId)
   const outsider = { ...seed.actorContext, actor: {
     ...seed.actorContext.actor, actorId: seed.outsiderId as typeof seed.actorContext.actor.actorId,
   } }
-  const refused = await resolveApprovalRequest(f.prisma, secret.id, outsider, 'approved')
+  const refused = await resolveApprovalRequest(f.prisma, secret.approvalId, outsider, 'approved')
   assert.ok(!refused || 'error' in refused)
-  const resolved = await resolveApprovalRequest(f.prisma, secret.id, seed.actorContext, 'approved')
+  const resolved = await resolveApprovalRequest(f.prisma, secret.approvalId, seed.actorContext, 'approved')
   assert.ok(resolved && !('error' in resolved))
   assert.equal(f.messages.size, 4)
   assert.equal(f.sentAnswers.size, 1)
   f.remote.protectedItem = null
   f.finish()
+  // The read was scoped to one reply capability. Start the next model turn with a fresh source sink.
+  f.ctx.consumedSources = createConsumedSourceSink()
 
   const selection = fixtureStart(seed, f.task.id, f.environmentId).modelSelection
   const switched = await f.tool({ action: 'model', requestKey: randomUUID(), selection, reason: 'Use the admitted model' })
@@ -320,7 +195,7 @@ export async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWor
   assert.equal(f.calls.filter(call => call.name === 't3_thread_launch').length, 1)
 }
 
-export async function checkTicketSpecialistRefusals(parent: Parent, seed: TicketWorkSeed) {
+async function checkTicketSpecialistRefusals(parent: Parent, seed: TicketWorkSeed) {
   const f = await coordinationFixture(parent, seed, 'backend')
   await assert.rejects(f.assign('design'), /no design assignment/)
   assert.ok(!(await f.query()).some(item => item.verdict === 'design'))
@@ -358,12 +233,12 @@ export async function checkTicketSpecialistRefusals(parent: Parent, seed: Ticket
   await assert.rejects(f.tool({ action: 'result', itemId: researcher.item.id }), /no longer read the sources/)
   f.remote.question = randomUUID()
   await f.check()
-  const staleQuestion = (await f.query()).find(item => item.requestId === f.remote.question)
+  const staleQuestion = (await f.query()).find(item => item.requestId === f.questionKey(f.remote.question!))
   assert.ok(staleQuestion)
   await f.prisma.task.update({ where: { id: f.task.id }, data: { startGeneration: { increment: 1 } } })
   const messageCount = f.calls.length
   await assert.rejects(f.tool({ action: 'decide', itemId: staleQuestion.id,
-    verdict: 'engineering', answers: { q: 'Stale answer' } }), /Stale/)
+    answers: { q: 'Stale answer' } }), /Stale/)
   await assert.rejects(f.check(), /Stale/)
   assert.equal(f.calls.length, messageCount)
 
@@ -408,4 +283,16 @@ export async function checkTicketSpecialistRefusals(parent: Parent, seed: Ticket
   await other.prisma.task.update({ where: { id: other.task.id }, data: { startGeneration: { increment: 1 } } })
   await assert.rejects(other.check(), /Stale/)
   assert.equal(other.messages.size, 0)
+}
+
+export function registerTicketSpecialistTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  it('coordinates UI turns and recovers the original writer', async () => {
+    const { ctx, seed } = fixture()
+    await checkTicketSpecialistTurns(ctx, seed)
+  })
+  it('orders backend turns and refuses revoked or stale work', async () => {
+    const { ctx, seed } = fixture()
+    await checkTicketSpecialistRefusals(ctx, seed)
+  })
+  registerTicketRepairTests(fixture)
 }

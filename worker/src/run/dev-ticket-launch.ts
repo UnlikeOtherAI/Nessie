@@ -9,7 +9,8 @@ import { authorizeDevThread } from './dev-thread-authority.js'
 import { planTicketLaunch } from './dev-ticket-placement.js'
 import { digest, matchingProjects, startArgs, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, launchGrant, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
-import { coordinationScope, registerCoordination } from './dev-ticket-coordination.js'
+import { outgoingTicketLineage } from './dev-ticket-audience.js'
+import { coordinationScope, registerCoordination, retireCoordination } from './dev-ticket-coordination.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: unknown, connect = devT3Connection,
@@ -20,6 +21,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   const auth = await authorizeDevThread(ctx, environmentId, taskId)
   const { organizationId, teamId, projectId, env, workId } = auth
   if (!workId || !mcpSecrets || !ring) throw new Error('A live ticket assignment is required.')
+  const lineage = input.coordination ? outgoingTicketLineage(projectId, ctx.consumedSources) : null
   const fence = await ticketWriterFence(prisma, workId)
   if (!fence || fence.agentId !== ctx.agentId || fence.teamId !== teamId || fence.projectId !== projectId
     || fence.taskId !== taskId || fence.organizationId !== organizationId) throw new Error('Ticket authority changed.')
@@ -71,8 +73,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     async (tx, id, machineId) => {
       if (machineId !== route.machineId || !await reserveTicketWriter(tx, { ...fence, id, source: 't3',
         machineId, requestKey, branch, intent, transfer })) throw new Error('This ticket already has a writer. Reconcile the original session.')
-      if (input.coordination) await registerCoordination(tx, coordinationScope({ ...fence, id }), ctx.run.id,
-        input.coordination, ring, input.message)
+      if (input.coordination && lineage) await registerCoordination(tx, coordinationScope({ ...fence, id }), ctx.run.id,
+        input.coordination, ring, input.message, lineage)
     })
   // A retry observing another dispatch cannot release its reservation.
   let firstDispatch = false
@@ -141,8 +143,10 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       const released = await tx.$executeRaw`UPDATE dev_ticket_writers SET withdrawn_at = now(), released_at = now(),
         no_work = true, intent = intent - 'sealedStart' WHERE id = ${reserved.id}::uuid AND session_id IS NULL
         AND released_at IS NULL AND (dispatched_at IS NULL OR ${refused})`
-      if (released) await tx.devThreadLink.updateMany({ where: { id: reserved.id, threadId: null },
-        data: { state: 'failed' } })
+      if (released) {
+        await retireCoordination(tx, reserved.id)
+        await tx.devThreadLink.updateMany({ where: { id: reserved.id, threadId: null }, data: { state: 'failed' } })
+      }
     })
     throw error
   }

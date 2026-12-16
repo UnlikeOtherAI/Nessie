@@ -1,7 +1,8 @@
+import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
 import { coordinationSession, recordCoordinationObservations } from '../run/dev-ticket-coordination.js'
 import { checkQueuedContribution, deliverTicketCoordination } from '../run/dev-ticket-coordination-delivery.js'
 import { notifyTicketDecisions } from '../run/dev-ticket-coordination-notice.js'
-import type { EncryptionKeyRingInput, HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
+import type { DecisionModelClient, EncryptionKeyRingInput, HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
 import { retrySetupCards } from '../run/execute/approval-suspend.js'
 import { currentWriter, readWriter, recordThreadEvidence } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
@@ -73,6 +74,7 @@ const permitted = async (db: Prisma.TransactionClient, link: DevThreadLink, cand
 
 type CoordinationSweep = {
   ring: EncryptionKeyRingInput
+  classifier?: DecisionModelClient
   humanAuthority?: HumanAuthorityAdmission
   realtimeTransport?: PgRealtimeTransport
 }
@@ -111,6 +113,12 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
   // or command in the delivery, work thread, or worker logs.
   const raw = await client.read(link.threadId, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
   const page = await ticketTimeline(db, link, raw)
+  const pending = coordinated && writer && page.thread.activeRunId === writer.lastRunId
+    && page.thread.pendingRequestCount > 0
+    ? await client.pendingQuestions(link.threadId) : []
+  const classified = coordinated && writer
+    ? await classifyTicketQuestions(db, client, writer, link, coordinated, pending, coordination?.classifier)
+    : new Map()
   const { snapshot, requestIds } = observeDevThread(link, page)
   const finished = !raw.hasMore && writer && !page.thread.activeRunId && page.thread.latestRunId === writer.lastRunId
     ? page.recentRuns?.find(r => r.runId === writer.lastRunId
@@ -136,7 +144,8 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
     if (!updated.count) return
     const active = writer && coordinated ? await coordinationSession(tx, writer) : null
     const observed = active && writer
-      ? await recordCoordinationObservations(tx, writer, active, page, finished?.status) : requestIds
+      ? await recordCoordinationObservations(tx, writer, active, page, pending, classified, finished?.status)
+      : requestIds
     if (!observed.length) return
     if (finished) await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
     // The delivery and the work-thread wake commit together. A failed dispatch
@@ -173,7 +182,7 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
 }
 
 export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
-  'prisma' | 'encryptionKeyRing' | 'abortSignal' | 'humanAuthorityAdmission' | 'realtimeTransport'>) {
+  'prisma' | 'encryptionKeyRing' | 'abortSignal' | 'humanAuthorityAdmission' | 'realtimeTransport' | 'modelClient'>) {
   const { prisma, abortSignal } = deps
   const resolver = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
   const seam = createTicketWorkSeam(prisma, deps.humanAuthorityAdmission)
@@ -187,7 +196,8 @@ export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
       const batch = await claimDevThreadChecks(prisma, new Date())
       await Promise.all(batch.map(async row => {
         try { await checkDevThreadRequest(prisma, row, resolver, seam, devT3Connection, ticketWorkspaces(prisma), {
-          ring: deps.encryptionKeyRing, humanAuthority: deps.humanAuthorityAdmission,
+          ring: deps.encryptionKeyRing, classifier: deps.modelClient.decisionModel,
+          humanAuthority: deps.humanAuthorityAdmission,
           realtimeTransport: deps.realtimeTransport,
         }) }
         catch { console.warn('[worker.dev-thread] request check failed', { linkId: row.id }) }

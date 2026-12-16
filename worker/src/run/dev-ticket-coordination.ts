@@ -1,4 +1,5 @@
 import { Prisma, type DevThreadLink, type DevTicketCoordination, type PrismaClient } from '@prisma/client'
+import type { QuestionClassification } from './dev-ticket-question-classifier.js'
 import type { DevT3Client } from '@nessie/mcp-manage'
 import {
   AT_REST_SECRET_PURPOSE, decryptWithKeyRing, encryptWithKeyRing, toEncryptionKeyRing, type EncryptionKeyRingInput,
@@ -33,10 +34,10 @@ export const unsealCoordination = (ring: EncryptionKeyRingInput, value: unknown)
     value as ReturnType<typeof sealCoordination>).plaintext)
 
 export async function registerCoordination(tx: Prisma.TransactionClient, scope: CoordinationScope,
-  runId: string, kind: 'ui' | 'backend', ring: EncryptionKeyRingInput, brief: string) {
+  runId: string, kind: 'ui' | 'backend', ring: EncryptionKeyRingInput, brief: string, lineage: Prisma.InputJsonObject) {
   await tx.devTicketCoordination.createMany({ skipDuplicates: true, data: {
     ...scope, coordinatorRunId: runId, key: 'session', kind: 'session', verdict: kind,
-    status: 'open', sealed: sealCoordination(ring, brief),
+    status: 'open', sealed: sealCoordination(ring, brief), lineage,
   } })
   if (!await tx.devTicketCoordination.count({ where: { ...scope, key: 'session' } })) {
     throw new Error('Coordination already belongs to a different writer for this assignment.')
@@ -72,16 +73,24 @@ export async function validateCoordinator(db: CoordinationDb, session: Coordinat
 }
 
 export async function recordCoordinationObservations(tx: Prisma.TransactionClient, writer: TicketWriter,
-  session: CoordinationRow, page: CoordinationPage, terminal?: string) {
+  session: CoordinationRow, page: CoordinationPage, pending: string[],
+  classified: Map<string, QuestionClassification>, terminal?: string) {
   if (session.status !== 'open') return []
   const scope = coordinationScope(writer)
   const base = { ...scope, coordinatorRunId: session.coordinatorRunId }
   const rows: Prisma.DevTicketCoordinationCreateManyInput[] = []
   const runId = writer.lastRunId
-  const pending = page.thread.pendingQuestionRequestIds
-  if (runId && page.thread.activeRunId === runId && pending) {
-    rows.push(...pending.map(requestId => ({ ...base, runId, requestId,
-      key: 'question:' + requestId, kind: 'question', status: 'open' })))
+  const classifiedKeys: string[] = []
+  if (runId && page.thread.activeRunId === runId) {
+    for (const requestId of pending) {
+      const key = 'question:' + requestId
+      const decision = classified.get(requestId)
+      const status = decision?.verdict === 'scope' || decision?.verdict === 'spend' ? 'human' : 'open'
+      if (decision && (await tx.devTicketCoordination.updateMany({ where: {
+        ...scope, key, runId, status: 'open', verdict: null,
+      }, data: { ...decision, status } })).count) classifiedKeys.push(key + ':classified')
+      rows.push({ ...base, runId, requestId, key, kind: 'question', status, ...decision })
+    }
   }
   if (runId && page.thread.pendingRequestCount) {
     for (const item of page.items) {
@@ -92,22 +101,29 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
     }
   }
   if (terminal && runId) rows.push({ ...base, key: 'turn:' + runId, kind: 'turn', status: terminal, runId })
-  if (pending && runId) await tx.devTicketCoordination.updateMany({ where: {
+  if (runId) await tx.devTicketCoordination.updateMany({ where: {
     ...scope, kind: 'question', requestId: { not: null, notIn: pending }, status: { in: ['open', 'human'] },
   }, data: { status: 'closed' } })
   if (page.thread.pendingRequestCount === 0) await tx.devTicketCoordination.updateMany({ where: {
     ...scope, kind: 'question', requestId: null, status: 'human',
   }, data: { status: 'closed' } })
-  if (!rows.length) return []
-  return (await tx.devTicketCoordination.createManyAndReturn({ data: rows, skipDuplicates: true,
-    select: { key: true } })).map(row => row.key)
+  if (!rows.length) return classifiedKeys
+  return [...classifiedKeys, ...(await tx.devTicketCoordination.createManyAndReturn({ data: rows, skipDuplicates: true,
+    select: { key: true } })).map(row => row.key)]
 }
 
 export async function stopCoordination(tx: Prisma.TransactionClient, writer: TicketWriter, requestKey: string) {
   await tx.devTicketCoordination.updateMany({ where: {
-    ...coordinationScope(writer), status: { in: ['open', 'ready', 'sending'] },
-  }, data: { status: 'stopped', sealed: Prisma.DbNull, leaseUntil: null } })
+    ...coordinationScope(writer), status: { in: ['open', 'human', 'ready', 'sending'] },
+  }, data: { status: 'stopped', sealed: Prisma.DbNull } })
   await tx.devTicketCoordination.updateMany({ where: {
     ...coordinationScope(writer), kind: 'session', requestId: null,
   }, data: { requestId: requestKey } })
+}
+
+/** These rows belong to one reservation, even when the work generation is reused. */
+export async function retireCoordination(tx: Prisma.TransactionClient, writerId: string) {
+  await tx.devTicketCoordination.updateMany({ where: { writerId,
+    status: { in: ['open', 'human', 'ready', 'sending', 'stopped'] },
+  }, data: { status: 'stopped', sealed: Prisma.DbNull, leaseUntil: null, requestId: null } })
 }
