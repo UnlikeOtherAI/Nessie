@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import type { HumanAuthorityDecision, HumanAuthorityScope } from '@nessie/runtime'
 
 import { recordTriggerHealthFailure } from '../../src/control/trigger-health.js'
 import { TriggerLaunchOriginError } from '../../src/control/trigger-origin.js'
@@ -222,7 +223,7 @@ runDatabaseTest('the alert job commits with the transition, not after it', async
   }
 })
 
-runDatabaseTest('replaying a circuit job writes one bell alert to a person in its selected team', async () => {
+runDatabaseTest('replaying a circuit job after resume writes one bell alert in its original team', async () => {
   const { handleTriggerHealthAlert } = await import('../../src/control/trigger-health-dispatch.js')
   const { TriggerHealthAlertJobPayloadSchema } = await import('@nessie/schemas')
   const prisma = new PrismaClient()
@@ -246,6 +247,9 @@ runDatabaseTest('replaying a circuit job writes one bell alert to a person in it
       SELECT payload FROM queue_jobs WHERE topic = 'trigger.circuit-alert' AND payload->>'triggerId' = ${seed.triggerId}
     `
     const payload = TriggerHealthAlertJobPayloadSchema.parse(job?.payload)
+    await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: {
+      enabled: true, status: 'active', healthRevision: { increment: 1 },
+    } })
     await Promise.all([1, 2, 3].map(() => handleTriggerHealthAlert({
       prisma, encryptionKeyRing: { activeVersion: 'fixture', keys: { fixture: 'test-only' } },
     }, payload)))
@@ -253,10 +257,68 @@ runDatabaseTest('replaying a circuit job writes one bell alert to a person in it
       where: { triggerId: seed.triggerId }, select: { userId: true, metadata: true },
     })
     assert.deepEqual(alerts, [{ userId: ids[0], metadata: { scheduledFailure: 'delivery_failed' } }])
+
+    await prisma.userAlert.deleteMany({ where: { triggerId: seed.triggerId } })
+    await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: {
+      config: { visibilityRevision: randomUUID() },
+    } })
+    await handleTriggerHealthAlert({
+      prisma, encryptionKeyRing: { activeVersion: 'fixture', keys: { fixture: 'test-only' } },
+    }, payload)
+    assert.equal(await prisma.userAlert.count({ where: { triggerId: seed.triggerId } }), 0)
   } finally {
     await prisma.$executeRaw`DELETE FROM queue_jobs WHERE idempotency_key LIKE ${'trigger-health:' + seed.triggerId + ':%'}`
     await prisma.organization.delete({ where: { id: seed.organizationId } })
     await prisma.user.deleteMany({ where: { id: { in: ids } } })
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('a bound circuit alert uses the saved authorizer and live selected-team authority', async () => {
+  const { handleTriggerHealthAlert } = await import('../../src/control/trigger-health-dispatch.js')
+  const prisma = new PrismaClient()
+  const seed = await seedActiveTrigger(prisma)
+  const userId = randomUUID()
+  try {
+    const row = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: seed.triggerId },
+      select: { targetChannel: { select: { teamId: true } } } })
+    assert.ok(row.targetChannel)
+    const { teamId } = row.targetChannel
+    const uoaIdentity = { subject: randomUUID(), organizationId: randomUUID(), teamId: randomUUID(),
+      tokenVersion: 0, assuranceCredentialId: randomUUID() }
+    await prisma.user.create({ data: { id: userId, uoaSub: uoaIdentity.subject } })
+    await prisma.organization.update({ where: { id: seed.organizationId }, data: { externalOrgId: uoaIdentity.organizationId } })
+    await prisma.team.update({ where: { id: teamId }, data: {
+      externalOrgId: uoaIdentity.organizationId, externalTeamId: uoaIdentity.teamId,
+    } })
+    const origin = { userId, teamId, organizationId: seed.organizationId, uoaIdentity }
+    const visibilityRevision = randomUUID()
+    await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: {
+      healthRevision: 1, config: { authorizerOrigin: origin, visibilityRevision },
+    } })
+    let eligible = false
+    const admit = async (scope: HumanAuthorityScope): Promise<HumanAuthorityDecision> => {
+      assert.deepEqual(scope, origin)
+      return { status: 'allowed', recheckBy: new Date(Date.now() + 30_000), entitlements: {
+        kind: 'uoa', organizationId: seed.organizationId, organizationRole: 'admin', userId,
+        teamIds: eligible ? [teamId] : [], teamRoles: {},
+      } }
+    }
+    const deps = { prisma, encryptionKeyRing: 'test-only', humanAuthorityAdmission: Object.assign(admit, {
+      prepare: async () => { throw new Error('unexpected prepare') },
+      consume: async () => { throw new Error('unexpected consume') },
+    }) }
+    const payload = { triggerId: seed.triggerId, healthRevision: 1, visibilityRevision,
+      status: 'error', reason: 'consecutive_failures', scheduledFailure: 'delivery_failed' } as const
+    await handleTriggerHealthAlert(deps, payload)
+    assert.equal(await prisma.userAlert.count({ where: { triggerId: seed.triggerId } }), 0)
+    eligible = true
+    await handleTriggerHealthAlert(deps, payload)
+    const alerts = await prisma.userAlert.findMany({ where: { triggerId: seed.triggerId }, select: { userId: true } })
+    assert.deepEqual(alerts, [{ userId }])
+  } finally {
+    await prisma.organization.delete({ where: { id: seed.organizationId } })
+    await prisma.user.deleteMany({ where: { id: userId } })
     await prisma.$disconnect()
   }
 })

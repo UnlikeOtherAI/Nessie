@@ -410,6 +410,8 @@ only permitted Computer is offline. The installer's login is never a polling gra
 Three terminal failures of distinct scheduled deliveries pause the trigger.
 A retry keeps the same delivery. A successful execution or Resume clears the
 streak. At the threshold, Nessie writes the pause and queues one scoped bell
-alert in the same transaction. The Triggers page and trigger MCP reads show
+alert in the same transaction. Resume preserves the queued alert. A visibility
+change invalidates it. For a UOA team, delivery uses the saved authorizer's
+current membership in that team. The Triggers page and trigger MCP reads show
 the count and a server-owned error category. Existing authority failures can
 still require reauthorization immediately. See the [post-deploy check](live-verification.md#separate-post-deploy-check).

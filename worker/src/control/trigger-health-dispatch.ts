@@ -2,11 +2,12 @@ import { createHash } from 'node:crypto'
 import { pushEndpointCandidateIds } from './push-source-authority.js'
 import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
-import { HumanAuthorizationOriginSchema, type TriggerHealthAlertJobPayload } from '@nessie/schemas'
+import { HumanAuthorizationOriginSchema, isAdminRole, type HumanAuthorizationOrigin, type TriggerHealthAlertJobPayload } from '@nessie/schemas'
 import { installHooksFor } from '@nessie/team-admin'
 import { privateTriggerOwnerOf, triggerVisibilityOf, channelRoomTeamId } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
+import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import { formatPushCopy } from './push-notification-copy.js'
 import {
@@ -50,6 +51,7 @@ type TriggerContext = {
   name: string
   organizationId: string
   teamId: string | null
+  authorizer: HumanAuthorizationOrigin | undefined
   configuredBy: string | null
   triggerOwnerUserId: string | null
   triggerVisibility: 'private' | 'team'
@@ -108,11 +110,12 @@ const loadTriggerContext = async (
     ? config['visibilityRevision'] : null
 
   const settings = config && typeof config === 'object' && !Array.isArray(config) ? config : {}
-  const authorizer = HumanAuthorizationOriginSchema.safeParse(settings['authorizerOrigin']).data
+  const authorizer = HumanAuthorizationOriginSchema.safeParse(settings['authorizerOrigin'] ?? settings['launchOrigin']).data
   const owner = settings['installedByUserId']
   return {
     teamId: trigger.workflowInstallation?.teamId ?? trigger.agent?.teamId
       ?? (trigger.targetChannel ? channelRoomTeamId(trigger.targetChannel) : null),
+    authorizer,
     configuredBy: authorizer?.userId ?? (typeof owner === 'string' ? owner : null),
     agentOwnerUserId: trigger.agent?.ownerUserId ?? null,
     agentVisibility: trigger.agent?.visibility ?? null,
@@ -201,21 +204,39 @@ const resolveRecipients = async (
 }
 
 async function resolveCircuitRecipient(
-  prisma: TriggerHealthDispatchPrisma, triggerId: string, context: TriggerContext,
+  deps: TriggerHealthDispatchDeps, triggerId: string, context: TriggerContext,
 ): Promise<Recipients> {
+  const { prisma } = deps
   const path = `/admin/automations/triggers/${triggerId}`
+  const empty = { userIds: [], commsEndpointId: null, path }
   const teamId = context.teamId
-  if (!teamId) return { userIds: [], commsEndpointId: null, path }
+  if (!teamId) return empty
   const personal = context.triggerVisibility === 'private' || context.agentVisibility === 'private'
   const owner = context.triggerVisibility === 'private' ? context.triggerOwnerUserId : context.agentOwnerUserId
-  if (personal && (!owner || (context.agentVisibility === 'private' && owner !== context.agentOwnerUserId))) {
-    return { userIds: [], commsEndpointId: null, path }
+  if (personal && (!owner || (context.agentVisibility === 'private' && owner !== context.agentOwnerUserId))) return empty
+  const organization = await prisma.organization.findUnique({ where: { id: context.organizationId },
+    select: { externalOrgId: true } })
+  if (!organization) return empty
+  if (organization.externalOrgId) {
+    const origin = context.authorizer
+    if (!origin?.uoaIdentity?.assuranceCredentialId || origin.uoaIdentity.organizationId !== organization.externalOrgId
+      || origin.organizationId !== context.organizationId || origin.teamId !== teamId
+      || (personal && origin.userId !== owner)) return empty
+    if (!deps.humanAuthorityAdmission) throw new HumanAuthorityDeferredError('unavailable')
+    const decision = await deps.humanAuthorityAdmission({ organizationId: origin.organizationId, teamId,
+      userId: origin.userId, uoaIdentity: origin.uoaIdentity })
+    if (decision.status === 'unavailable') throw new HumanAuthorityDeferredError('unavailable')
+    if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
+      || !decision.entitlements.teamIds.includes(teamId)
+      || (!personal && !isAdminRole(decision.entitlements.organizationRole))) return empty
+    if (!decision.recheckBy || decision.recheckBy.getTime() <= Date.now()) throw new HumanAuthorityDeferredError('unavailable')
+    return { ...empty, userIds: [origin.userId] }
   }
   // The bell does not require a push subscription. An author who has lost
   // their team cannot receive it. The fallback is an active admin in that team.
   const members = await prisma.organizationMember.findMany({
     where: {
-      organizationId: context.organizationId, deactivatedAt: null,
+      organizationId: context.organizationId, deactivatedAt: null, user: { uoaSub: null },
       ...(personal ? { userId: owner! } : { role: { in: ['owner', 'admin'] } }),
     },
     select: { userId: true },
@@ -257,13 +278,15 @@ export const handleTriggerHealthAlert = async (
 ): Promise<PushDispatchSummary> => {
   const summary: PushDispatchSummary = { sent: 0, failed: 0, pruned: 0 }
   const context = await loadTriggerContext(deps.prisma, payload.triggerId)
-  if (!context || context.status !== payload.status || context.healthRevision !== payload.healthRevision
-    || context.visibilityRevision !== (payload.visibilityRevision ?? null)) {
-    return summary
-  }
+  if (!context || context.visibilityRevision !== (payload.visibilityRevision ?? null)) return summary
+  // A circuit job records a committed pause. Resuming while the worker is
+  // unavailable must not drop that event, but a visibility change revokes it.
+  if (payload.scheduledFailure) {
+    if (context.healthRevision < payload.healthRevision) return summary
+  } else if (context.status !== payload.status || context.healthRevision !== payload.healthRevision) return summary
 
   const recipients = payload.scheduledFailure
-    ? await resolveCircuitRecipient(deps.prisma, payload.triggerId, context)
+    ? await resolveCircuitRecipient(deps, payload.triggerId, context)
     : await resolveRecipients(deps.prisma, payload.triggerId, context)
   const recipientIds = [...new Set(recipients.userIds)]
   if (recipientIds.length === 0) {
@@ -276,8 +299,10 @@ export const handleTriggerHealthAlert = async (
   // `user_alerts` is unique on (user_id, event_key), so a redelivered job or a
   // repeat failure in the same state cannot produce a second row.
   const eventKey = `trigger-health:${payload.triggerId}:${payload.healthRevision}`
+  // Use a deterministic UUIDv8 so the occurrence remains unique if a retry
+  // finds a different eligible person.
   const circuitAlertId = createHash('sha256').update(eventKey).digest('hex').slice(0, 32)
-    .replace(/^(........)(....)(....)(....)(............)$/u, '$1-$2-$3-$4-$5')
+    .replace(/^(........)(....).(...).(...)(............)$/u, '$1-$2-8$3-a$4-$5')
   await deps.prisma.userAlert.createMany({
     data: recipientIds.map((userId) => ({
       eventKey,
