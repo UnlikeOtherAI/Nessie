@@ -79,7 +79,8 @@ export function readinessAccessChecks(fixture: () => Fixture) {
     const dm = await ensureSharedAgentDm(prisma, { ...seed, userId })
     const turn = await setup(userId, dm)
     const tenant = { organizationId: turn.actorContext.tenant.organizationId }
-    const unscoped = { ...turn, actorContext: { ...turn.actorContext, tenant } }
+    const unscoped = { ...turn, actorContext: { ...turn.actorContext, tenant },
+      channel: { ...turn.channel, owningTeamId: seed.teamId } }
     await assert.rejects(readiness(unscoped, { environmentId }, []), /"missing":"selected_team"/)
     const ungranted = await readiness(turn, { environmentId }, []) as { missing: string }
     assert.equal(ungranted.missing, 'nessie_ticket_thread_access')
