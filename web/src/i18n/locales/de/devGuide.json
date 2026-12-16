@@ -260,7 +260,7 @@
     "steps": [
       "Prüfen Sie oben unter <strong>Verfügbare Modelle</strong>, welche Modelle verbundene Computer und lokale Inferenz-Hosts aktuell melden, inklusive der exakten Aufwandsstufen.",
       "Sortieren Sie die Tabelle <strong>Priorität</strong> per Ziehen oder mit den Auf-/Ab-Schaltflächen. Passen zwei Zeilen gleich gut, gewinnt die obere.",
-      "Wählen Sie ein Modell, einen vordefinierten oder eigenen Arbeitstyp (z. B. „Artikel schreiben“), die Aufwandsstufe (optional mit <strong>bis zu</strong> für schwierige Aufgaben) sowie Hinweise unter <strong>Geeignet für</strong>.",
+      "Wählen Sie ein Modell, einen vordefinierten oder eigenen Arbeitstyp (z. B. „Artikel schreiben“), die Aufwandsstufe (optional mit <strong>bis zu</strong> für schwierige Aufgaben) sowie Hinweise unter Geeignet für.",
       "Mit <strong>Zeile hinzufügen</strong> ergänzen Sie weitere Einträge — ein Modell kann mehrfach vorkommen — oder setzen über <strong>Auf Nessie-Standards zurücksetzen</strong> die Vorgaben zurück.",
       "Unten zeigt die <strong>Prompt-Vorschau</strong> exakt die Markdown-Tabelle, die Nessie den CTO- und Entwicklungsagenten Ihres Teams übergibt."
     ],

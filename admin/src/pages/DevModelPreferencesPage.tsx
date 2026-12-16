@@ -488,7 +488,7 @@ export const DevModelPreferencesPage = ({
 
       {undoToast ? (
         <div
-          className="fixed bottom-5 left-1/2 z-40 flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-3.5 rounded-[10px] bg-[color:var(--tx)] px-3.5 py-2.5 text-sm text-[color:var(--main)] shadow-lg"
+          className="fixed bottom-5 left-1/2 z-[var(--layer-tooltip)] flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-3.5 rounded-[10px] bg-[color:var(--tx)] px-3.5 py-2.5 text-sm text-[color:var(--main)] shadow-lg"
           role="status"
         >
           <span>{undoToast.text}</span>

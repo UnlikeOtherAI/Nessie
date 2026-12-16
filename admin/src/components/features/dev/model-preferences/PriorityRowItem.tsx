@@ -280,7 +280,7 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Model */}
-        <td className="order-3 col-span-2 block p-0 md:table-cell md:w-[216px] md:p-2 md:align-top">
+        <td className="order-3 col-span-2 block p-0 md:table-cell md:w-[202px] md:p-2 md:align-top">
           <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] md:hidden">
             {t('modelPreferences.columns.model')}
           </span>
@@ -341,7 +341,7 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Work type */}
-        <td className="order-4 col-span-2 block p-0 md:table-cell md:w-[180px] md:p-2 md:align-top">
+        <td className="order-4 col-span-2 block p-0 md:table-cell md:w-[170px] md:p-2 md:align-top">
           <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] md:hidden">
             {t('modelPreferences.columns.workType')}
           </span>
@@ -382,7 +382,7 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Effort */}
-        <td className="order-5 col-span-2 block p-0 md:table-cell md:w-[236px] md:p-2 md:align-top">
+        <td className="order-5 col-span-2 block p-0 md:table-cell md:w-[262px] md:p-2 md:align-top">
           <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] md:hidden">
             {t('modelPreferences.columns.effort')}
           </span>
@@ -422,7 +422,7 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Source badge */}
-        <td className="order-7 col-span-2 block p-0 md:table-cell md:w-[122px] md:p-2 md:pt-3.5 md:align-top">
+        <td className="order-7 col-span-2 block p-0 md:table-cell md:w-[132px] md:whitespace-nowrap md:p-2 md:pt-3.5 md:align-top">
           {originBadge()}
         </td>
 

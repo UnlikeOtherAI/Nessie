@@ -260,7 +260,7 @@
     "steps": [
       "Consultez <strong>Modèles disponibles</strong> en haut pour voir les modèles signalés par vos ordinateurs connectés et hôtes d’inférence locaux, avec leurs niveaux d’effort exacts.",
       "Ordonnez le tableau <strong>Priorité</strong> par glisser-déposer ou via les boutons monter/descendre. À pertinence égale, la ligne supérieure l’emporte.",
-      "Choisissez un modèle, un type de tâche prédéfini ou personnalisé (ex. « Rédaction d’articles »), le niveau d’effort (avec une escalade optionnelle <strong>jusqu’à</strong>) et des notes sous <strong>Adapté pour</strong>.",
+      "Choisissez un modèle, un type de tâche prédéfini ou personnalisé (ex. « Rédaction d’articles »), le niveau d’effort (avec une escalade optionnelle <strong>jusqu’à</strong>) et des notes sous Adapté pour.",
       "Utilisez <strong>Ajouter une ligne</strong> pour ajouter d’autres règles — un même modèle peut apparaître plusieurs fois — ou <strong>Rétablir les valeurs par défaut</strong> en conservant ou supprimant vos lignes personnalisées.",
       "Vérifiez <strong>Aperçu du prompt</strong> en bas pour voir le tableau Markdown exact transmis au CTO et aux agents de développement de votre équipe."
     ],

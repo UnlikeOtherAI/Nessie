@@ -260,7 +260,7 @@
     "steps": [
       "Check <strong>Available models</strong> at the top to see which models your connected computers and local inference hosts report now, along with each model’s exact effort levels.",
       "Order the <strong>Priority</strong> table by dragging rows or using the up and down buttons. When two rows fit a task equally well, the higher row wins.",
-      "Choose a model, pick a built-in work type or type your own (such as “Writing articles”), set the effort level (with an optional <strong>up to</strong> escalation for harder work), and add notes under <strong>Good for</strong>.",
+      "Choose a model, pick a built-in work type or type your own (such as “Writing articles”), set the effort level (with an optional <strong>up to</strong> escalation for harder work), and add notes under Good for.",
       "Use <strong>Add row</strong> to add extra rows — a model may appear more than once for different work types — or <strong>Reset to Nessie defaults</strong> to restore Nessie’s defaults while keeping or removing your custom rows.",
       "Review <strong>Prompt preview</strong> at the bottom to see the exact Markdown table Nessie gives your team’s CTO and coding agents before they start work."
     ],

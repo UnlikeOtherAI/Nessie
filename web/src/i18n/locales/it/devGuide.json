@@ -260,7 +260,7 @@
     "steps": [
       "Controlla <strong>Modelli disponibili</strong> in alto per vedere i modelli segnalati dai computer connessi e dagli host locali, con i rispettivi livelli di sforzo esatti.",
       "Ordina la tabella <strong>Priorità</strong> trascinando le righe o usando i pulsanti su e giù. A parità di pertinenza vince la riga più in alto.",
-      "Scegli un modello, seleziona un tipo di lavoro o scrivine uno tuo (es. «Scrittura articoli»), imposta lo sforzo (con eventuale <strong>fino a</strong> per lavori complessi) e aggiungi note in <strong>Ideale per</strong>.",
+      "Scegli un modello, seleziona un tipo di lavoro o scrivine uno tuo (es. «Scrittura articoli»), imposta lo sforzo (con eventuale <strong>fino a</strong> per lavori complessi) e aggiungi note in Ideale per.",
       "Usa <strong>Aggiungi riga</strong> per aggiungere altre voci — un modello può apparire più volte — oppure <strong>Ripristina predefiniti Nessie</strong> mantenendo o rimuovendo le righe personalizzate.",
       "Controlla <strong>Anteprima prompt</strong> in fondo per leggere la tabella Markdown esatta inviata al CTO e agli agenti di sviluppo del team."
     ],

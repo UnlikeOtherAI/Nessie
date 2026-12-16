@@ -260,7 +260,7 @@
     "steps": [
       "V části <strong>Dostupné modely</strong> nahoře zjistíte, které modely právě hlásí připojené počítače a lokální inference, včetně jejich přesných úrovní úsilí.",
       "Seřaďte tabulku <strong>Priorita</strong> přetažením řádků nebo tlačítky nahoru a dolů. Když dva řádky sedí stejně dobře, vyhrává vyšší.",
-      "Vyberte model, zvolte předdefinovaný typ práce nebo zadejte vlastní (například „Psaní článků“), nastavte úroveň úsilí (případně <strong>až</strong> pro náročnější úkoly) a doplňte poznámku v poli <strong>Na co se hodí</strong>.",
+      "Vyberte model, zvolte předdefinovaný typ práce nebo zadejte vlastní (například „Psaní článků“), nastavte úroveň úsilí (případně <strong>až</strong> pro náročnější úkoly) a doplňte poznámku v poli Na co se hodí.",
       "Tlačítkem <strong>Přidat řádek</strong> můžete přidat další řádky — stejný model může být uveden vícekrát — nebo použít <strong>Obnovit výchozí Nessie</strong> se zachováním či odstraněním vlastních řádků.",
       "V části <strong>Náhled promptu</strong> dole uvidíte přesnou Markdown tabulku, kterou Nessie předává CTO a programovacím agentům vašeho týmu."
     ],

@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../../primitives/icons'
 
+const TABLE_HEADER_LINES = '| Priority | Model | Work type | Effort | Notes |\n| --- | --- | --- | --- | --- |\n'
+
 export const PromptPreviewSection = ({
   compiled,
   onAnnounce,
@@ -70,7 +72,7 @@ export const PromptPreviewSection = ({
           tabIndex={0}
         >
           <span className="block max-w-[110ch] whitespace-pre-wrap">{compiled.intro.join('\n\n')}{'\n\n'}</span>
-          {'| Priority | Model | Work type | Effort | Notes |\n| --- | --- | --- | --- | --- |\n'}
+          {TABLE_HEADER_LINES}
           {compiled.rows.map((row, index) => (
             <span key={row.rowId}>
               {'| '}
