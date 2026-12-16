@@ -115,6 +115,9 @@ The following Computer checks passed on Linux in
 That job's lint stage found an overlong import. Computer `847da8319486`
 wraps the import. The changed-file lint passed in
 `job_01a27f1120e075e5b38f808e936ca596`.
+At the final Computer pin `7ac2707d1236`, all 14 tests, the prerequisite
+protocol build, typecheck and changed-file lint passed again on Linux in
+`job_01a27f21f681719398ccffe228ade435`.
 
 ```sh
 cd executor
@@ -141,6 +144,11 @@ desktop and phone widths it checked Use for Dev, the owned Computer selector,
 the unreachable registration state, the empty T3 state and separate configured
 and observed lineage in the ticket UI. It recorded no page errors. This used
 the existing Admin surfaces with fixture data.
+Headless Playwright also rendered the new setup guidance in the English and
+Czech development guides at 1280 and 390 pixels with no page errors or
+horizontal overflow. The local commands were
+`node --import tsx /tmp/nessie-wave45-docs-smoke.mjs`,
+`node scripts/lint-translations.mjs` and `node scripts/lint-release-notes.mjs`.
 
 Builderella job `job_01a27f0213c774aa9f39d015e4b9e21c` built 47 scoped worker
 and API dependency tasks, deployed the repository migrations to a disposable
