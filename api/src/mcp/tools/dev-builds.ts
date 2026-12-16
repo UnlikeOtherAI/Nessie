@@ -16,6 +16,6 @@ export const devBuildTools: McpToolDefinition[] = BUILD_READS.map(({ name, title
       encryption: context.encryptionKeyRing, ...('taskId' in args && args.taskId ? { taskId: args.taskId } : {}) }, id)
     if (!id) return buildListPage(report, args)
     const job = report.jobs[0]
-    return job ? buildDetail(report, job, context.adminOrigin ?? null) : { error: 'Build unavailable.' }
+    return job ? buildDetail(report, job, context.adminOrigin ?? null, args.buildEvidence) : { error: 'Build unavailable.' }
   },
 }))

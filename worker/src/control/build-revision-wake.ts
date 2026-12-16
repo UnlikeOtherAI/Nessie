@@ -1,6 +1,6 @@
 import { readTeamSectionPolicy, taskInTeamWhere, triggerVisibilityOf, channelInTeamWhere } from '@nessie/db'
 import {
-  agentBuildTicketProjectWhere, buildRepository, buildWakeKey, checkResult, devAgentComputers, readPublishedBuildHead,
+  agentBuildTicketProjectWhere, buildRepository, buildWakeKey, devAgentComputers, readPublishedBuildHead,
 } from '@nessie/executor-manage'
 import {
   AuthorizedActionContextSchema, DevBuildSchema, TicketChangedStoredConfigSchema,
@@ -85,8 +85,6 @@ export const wakeForBuild = async (db: PrismaClient, config: BellaConnection, bi
     const admitted = await currentWork(tx, config, binding, observation.computerId)
     if (admitted?.id !== fresh.id || admitted.launchRevision !== fresh.launchRevision
       || admitted.writer.prNumber !== fresh.writer.prNumber || admitted.writer.branch !== fresh.writer.branch) return
-    const check = config.trustedChecks?.find(row => row.id === binding.checkId)
-    const verdict = checkResult(binding, check, job, fleet, head, true)
     const payload: TicketTriggerDeliveryPayload = { taskId: binding.taskId, workId: binding.workId,
       eventType: 'build_observed', wakeReason: 'build_observed', originKind: 'system', outcome: 'follow' }
     const [delivery] = await tx.agentTriggerDelivery.createManyAndReturn({ data: [{
@@ -99,10 +97,8 @@ export const wakeForBuild = async (db: PrismaClient, config: BellaConnection, bi
       trigger, task: { id: binding.taskId, projectId: live.projectId }, workId: binding.workId,
       deliveryId: delivery.id, reason: 'build_observed', machineLess: false, resumes: false, untrusted: false,
       event: { id: delivery.id, kind: 'workflow', eventType: 'build_observed', createdAt: now, described: {
-        summary: observation.released ? 'A linked build released its capacity' : 'A linked build reported a result',
-        text: `Builderella job ${job.id}, attempt ${observation.attempt.id} (${observation.attempt.generation}), `
-          + `revision ${head}, outcome ${outcome.data}, check verdict ${verdict}, `
-          + `capacity ${observation.released ? 'released' : 'release unconfirmed'}. Review the receipt in Dev Work.`,
+        summary: 'Ticket work resumed',
+        text: 'Continue this ticket using the information you can access.',
       } },
     })
     if (result.outcome === 'refused') throw new Error('Ticket work changed during build notification')

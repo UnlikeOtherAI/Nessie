@@ -47,7 +47,7 @@ const actor = AuthorizedActionContextSchema.parse({
   tenant: { organizationId, teamId }, actionContext: { requestId: 'test' },
 })
 const writer = {
-  prHead: head, prNumber: 1, branch: 'work', withdrawnAt: null, assignmentRevision: binding.assignmentRevision,
+  id: binding.writerId, prHead: head, prNumber: 1, branch: 'work', withdrawnAt: null, assignmentRevision: binding.assignmentRevision,
   generation: binding.generation,
   intent: { repository: { repositoryId: '27', provider: 'github', host: 'github.com',
     repository: 'demo/app', base: 'main' } },
@@ -69,7 +69,7 @@ test('only the tested source can pass after a writer changes the recipe or pushe
   assert.equal((await read(job, head, { ...fleet, reconciling: true }))?.status, 'missing')
   assert.equal((await read(job, head, { ...fleet, controller_epoch: 2 }))?.status, 'verified')
   const self = { ...config, revisions: [{ ...binding, role: 'implementer' as const, checkId: undefined }] }
-  assert.equal((await read(job, head, fleet, self))?.status, 'missing')
+  assert.equal((await read(job, head, fleet, self))?.status, undefined)
   assert.equal(BellaConnections.safeParse([{ ...connection, readerPrincipalId: job.principal_id }]).success, false)
 })
 

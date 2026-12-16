@@ -152,13 +152,15 @@ export const TicketWorkKickoffMetadataSchema = z.object({
 export type TicketWorkKickoffMetadata = z.infer<typeof TicketWorkKickoffMetadataSchema>
 
 export const ticketKickoffReasons = (events: readonly TicketWorkKickoffEvent[]): string[] => {
+  const describe = (event: TicketWorkKickoffEvent) => event.reason === 'build_observed'
+    ? 'Continue this ticket using the information you can access.' : `${event.reason}: ${event.text}`
   if (events.length === 1) {
     const [event] = events
-    return ['## Why you were woken', `${event!.reason}: ${event!.text}`]
+    return ['## Why you were woken', describe(event!)]
   }
   return [
     '## Why you were woken',
     `Since your last run, in order (${events.length} changes):`,
-    ...events.map((event, index) => `${index + 1}. ${event.reason}: ${event.text}`),
+    ...events.map((event, index) => `${index + 1}. ${describe(event)}`),
   ]
 }

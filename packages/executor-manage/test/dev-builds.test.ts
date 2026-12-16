@@ -351,3 +351,23 @@ test('the setup projection distinguishes an installation observation from enroll
   assert.equal(projectWorkers(scope, stale)[0]?.enrollment, 'stale')
   assert.equal(projectWorkers(scope, offline)[0]?.enrollment, 'offline')
 })
+
+test('legacy build tool arguments keep evidence fields out of list and detail results', () => {
+  const prior = visible()!
+  const revision = { taskId: randomUUID(), head: 'a'.repeat(40), snapshotId: 'b'.repeat(64),
+    role: 'verifier' as const, status: 'verified' as const }
+  const job = { ...prior, revision, revisions: [revision] }
+  const report = {
+    status: 'live' as const, observedAt: prior.observedAt,
+    workers: workers.map(w => ({ ...w, enrollment: 'enrolled' as const })),
+    jobs: [job], setupNeed: 'project' as const, coverage: { taskId: revision.taskId, head: revision.head, status: 'verified' as const },
+  }
+  const legacyList = buildListPage(report, {})
+  const legacyDetail = buildDetail(report, job, null)
+  assert.doesNotMatch(JSON.stringify([legacyList, legacyDetail]), /"revision"|"revisions"|"enrollment"|"setupNeed"|"coverage"/)
+  const optedIn = buildListPage(report, { buildEvidence: true })
+  assert.equal(optedIn.jobs[0]?.revision?.status, 'verified')
+  assert.equal(optedIn.workers[0]?.enrollment, 'enrolled')
+  assert.equal(optedIn.coverage?.head, revision.head)
+  assert.equal(buildDetail(report, job, null, true).job.revision?.status, 'verified')
+})

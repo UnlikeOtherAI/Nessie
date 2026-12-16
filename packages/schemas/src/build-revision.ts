@@ -32,9 +32,11 @@ export const BellaRevisionBinding = z.object({
   checkId: checkId.optional(), wakeAgentId: uuid.optional(),
 }).strict().refine(row => row.role === 'verifier' ? !!row.checkId : !row.checkId)
 
+export const DevBuildVerdict = z.enum(['pending', 'verified', 'failed', 'historical', 'missing'])
+
 export const DevBuildRevision = z.object({
   taskId: uuid, head: commit, role: z.enum(['implementer', 'verifier']),
-  status: z.enum(['pending', 'verified', 'failed', 'historical', 'missing']),
+  status: DevBuildVerdict.optional(),
   snapshotId: BellaDigest, checkId: checkId.optional(),
   artifacts: z.array(z.object({ digest: BellaDigest, size: version,
     kind: z.enum(['artifact', 'test_report']) }).strict()).max(16).optional(),

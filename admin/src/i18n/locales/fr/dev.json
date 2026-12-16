@@ -733,6 +733,7 @@
       "offline": "Hors ligne"
     },
     "revision": {
+      "current": "Révision actuelle",
       "title": "Révision du ticket",
       "implementer": "Build d’implémentation",
       "verifier": "Vérification indépendante",

@@ -10,7 +10,7 @@ import { readBuildSamples, samplePoint } from './build-samples.js'
 import { devAgentComputers } from './dev-agent-capacity.js'
 import { machineScope, machineViewer } from './dev-machines.js'
 import { dispatchStop } from './build-control.js'
-import { projectBuildRevision, readBuildRevisionWriter, readPublishedBuildHead, ticketBuildHead } from './build-revisions.js'
+import { buildWriterFence, projectBuildRevision, readBuildRevisionWriter, readPublishedBuildHead, ticketBuildHead } from './build-revisions.js'
 import { projectJob, projectWorkers, type BuildScope } from './build-projection.js'
 
 type Context = {
@@ -137,20 +137,20 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
   let scope: BuildScope | null = null
   let coverage: DevBuildReport['coverage']
   let required: string[] = []
+  let coverageFence: string | undefined
   const readCoverage = async () => {
     if (!context.taskId || !scope) return
     const { config, projects, grant } = scope
     const projectIds = config.projects.filter(row => projects.has(row.builderellaId)
-      && (config.trustedChecks?.some(check => check.project === row.builderellaId)
-        || config.revisions?.some(revision => revision.project === row.builderellaId
-          && revision.taskId === context.taskId && grant.principalIds.includes(revision.principalId))))
-      .map(row => row.projectId)
+      && config.trustedChecks?.some(check => check.project === row.builderellaId)).map(row => row.projectId)
+    if (!projectIds.length) return
     const revision = await ticketBuildHead(
-      context.db, context.actor, config, context.taskId, projectIds, reader.readHead,
+      context.db, context.actor, config, context.taskId, projectIds, grant.principalIds, reader.readHead,
     )
     if (!revision) return
-    const { taskId, head } = revision
+    const { taskId, head, fence } = revision
     required = revision.required
+    coverageFence = fence
     coverage = { taskId, head, status: 'missing' }
   }
   try {
@@ -204,39 +204,38 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
     reconcileWorkers(workers, visible, complete)
     const selected = id ? visible.filter(j => j.id === id) : visible
     const byJob = new Map(allowed.map(job => [job.id, job]))
-    const withRevisions = await Promise.all(selected.map(async item => {
+    const withRevisions = await Promise.all(selected.map(async job => {
       const candidates = (context.taskId ? ticketBindings : config.revisions ?? [])
-        .filter(row => row.jobId === item.id)
-      const revisions = (await Promise.all(candidates.map(binding =>
-        projectBuildRevision(context.db, context.actor, config, fleet, byJob.get(item.id)!,
+        .filter(row => row.jobId === job.id)
+      const proofs = (await Promise.all(candidates.map(async binding => {
+        const revision = await projectBuildRevision(context.db, context.actor, config, fleet, byJob.get(job.id)!,
           !!id || !!context.taskId, id ? client.artifacts : undefined, reader.readHead, binding).catch(() => undefined)
-      ))).filter(revision => revision !== undefined)
-      return revisions.length ? { ...item, revision: revisions[0], revisions } : item
+        return revision ? { revision, fence: buildWriterFence({ ...binding, id: binding.writerId }) } : null
+      }))).filter(row => row !== null)
+      return { job, proofs }
     }))
-    let selectedJobs = context.taskId
-      ? withRevisions.filter(j => j.revision?.taskId === context.taskId) : withRevisions
     await readCoverage()
+    const selectedJobs = withRevisions.flatMap(({ job, proofs }) => {
+      const revisions = proofs.map(({ revision, fence }) => {
+        if (!context.taskId || revision.role !== 'verifier' || revision.status === 'historical') return revision
+        if (!coverage || fence !== coverageFence || (coverage.head && revision.head !== coverage.head)) {
+          return { ...revision, status: 'historical' as const }
+        }
+        return coverage.head ? revision : { ...revision, status: 'missing' as const }
+      })
+      if (revisions.length) return [{ ...job, revision: revisions[0], revisions }]
+      return context.taskId ? [] : [job]
+    })
     if (coverage?.head) {
-      const rows = selectedJobs.flatMap(job => job.revisions ?? []).filter(row =>
-        row.head === coverage?.head && row.role === 'verifier')
-      const verdicts = required.map(id => rows.filter(row => row.checkId === id).map(row => row.status))
-      const status = verdicts.some(group => group.includes('failed')) ? 'failed'
-        : verdicts.some(group => !group.length || group.includes('missing') || group.includes('historical')) ? 'missing'
-          : verdicts.some(group => group.includes('pending')) ? 'pending'
-            : verdicts.length ? 'verified' : 'missing'
-      const head = coverage.head
-      selectedJobs = selectedJobs.map(job => {
-        const revisions = job.revisions?.map(revision => revision.head === head
-          ? revision : { ...revision, status: 'historical' as const })
-        return revisions?.length ? { ...job, revision: revisions[0], revisions } : job
+      const rows = selectedJobs.flatMap(job => job.revisions ?? []).filter(row => row.role === 'verifier')
+      const verdicts = required.map(id => {
+        const group = rows.filter(row => row.checkId === id && row.head === coverage?.head).map(row => row.status)
+        return group.includes('failed') ? 'failed' : group.includes('verified') ? 'verified'
+          : group.includes('pending') ? 'pending' : 'missing'
       })
+      const status = verdicts.includes('failed') ? 'failed' : !verdicts.length || verdicts.includes('missing') ? 'missing'
+        : verdicts.includes('pending') ? 'pending' : 'verified'
       coverage = { ...coverage, status }
-    } else if (coverage) {
-      selectedJobs = selectedJobs.map(job => {
-        const revisions = job.revisions?.map(revision => revision.status === 'historical'
-          ? revision : { ...revision, status: 'missing' as const })
-        return revisions?.length ? { ...job, revision: revisions[0], revisions } : job
-      })
     }
     const selectedWorkers = id ? workers.filter(w => w.id === selected[0]?.machineId)
       : context.taskId ? workers.filter(w => selectedJobs.some(j => j.machineId === w.id))

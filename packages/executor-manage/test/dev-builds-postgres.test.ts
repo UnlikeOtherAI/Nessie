@@ -217,13 +217,13 @@ dbTest('a retained build opens the original attempt and stays inside its selecte
     const read = (taskId: string) =>
       readDevBuilds({ db, actor, encryption: 'fixture', taskId }, undefined, false, source)
     const first = (await read(task.id)).jobs[0]
-    assert.equal(first?.revision?.status, 'missing')
+    assert.equal(first?.revision?.status, undefined)
     assert.equal(first?.revision?.head, head)
     assert.deepEqual((await read(randomUUID())).jobs, [])
     fleet.controller_epoch++
     assert.deepEqual((await read(task.id)).jobs[0]?.attempt, first?.attempt)
     await db.devTicketWriter.update({ where: { id: writer.id }, data: { prHead: 'd'.repeat(40) } })
-    assert.equal((await read(task.id)).jobs[0]?.revision?.status, 'historical')
+    assert.equal((await read(task.id)).jobs[0]?.revision?.status, undefined)
     await db.task.update({ where: { id: task.id }, data: { archivedAt: new Date() } })
     const before = controllerReads
     assert.deepEqual((await read(task.id)).jobs, [])
@@ -319,14 +319,15 @@ dbTest('two persisted ticket consumers keep separate evidence and detachment key
 
   const updated = await readBuilderellaConnections()
   updated[0]!.readerPrincipalId = id('prn')
-  updated[0]!.trustedChecks = [{ id: 'verify', project: job.project_id, principalId: id('prn'),
+  updated[0]!.grants[0]!.control = undefined
+  updated[0]!.trustedChecks = [{ id: 'verify', project: job.project_id, principalId: job.principal_id,
     workerIds: [fleet.machines[0]!.id], specDigest: 'e'.repeat(64),
     repository: { id: '12', host: 'github.com', name: 'demo/app', provider: 'github', readerTokenFile: '/unused' } }]
   await writeFile(process.env.NESSIE_BUILDERELLA_CONFIG!, JSON.stringify(updated))
   tip = 'f'.repeat(40)
   const report = await read(second.taskId)
-  assert.equal(report.jobs[0]?.revision?.status, 'historical')
-  assert.deepEqual(buildListPage(report, { taskId: second.taskId }).coverage,
+  assert.equal(report.jobs[0]?.revision?.status, undefined)
+  assert.deepEqual(buildListPage(report, { taskId: second.taskId, buildEvidence: true }).coverage,
     { taskId: second.taskId, head: tip, status: 'missing' })
   lost = true
   const failed = await read(second.taskId)
@@ -339,4 +340,98 @@ dbTest('two persisted ticket consumers keep separate evidence and detachment key
   const unbuilt = await read(second.taskId)
   assert.deepEqual(unbuilt.jobs, [])
   assert.deepEqual(unbuilt.coverage, { taskId: second.taskId, head: tip, status: 'missing' })
+})
+
+dbTest('ticket coverage reads only granted checks and fences every verdict to the response-time writer', async () => {
+  const { randomUUID } = await import('node:crypto')
+  const { builderellaSpecDigest } = await import('../src/build-revisions.js')
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'organization' })
+  try {
+    const { reader, job, teamId, fleet, connections, vector } = readerFor(world)
+    const { holderId: userId, holderContext: actor, projectId, organizationId, agentId } = world
+    await db.teamMember.create({ data: { teamId, userId, role: 'member' } })
+    await db.project.update({ where: { id: projectId }, data: { visibility: 'public' } })
+    const head = 'a'.repeat(40), snapshotId = 'b'.repeat(64)
+    const repo = { provider: 'github' as const, host: 'github.com', name: 'demo/app', id: '12', readerTokenFile: '/unused' }
+    const intent = { repository: { provider: repo.provider, host: repo.host, repository: repo.name,
+      repositoryId: repo.id, base: 'main' } }
+    const task = await db.task.create({ data: { projectId, organizationId, title: 'Verifier reassignment' } })
+    const createWriter = () => db.devTicketWriter.create({ data: {
+      id: randomUUID(), taskId: task.id, projectId, organizationId, teamId, agentId, branch: 'work', prNumber: 1,
+      workId: randomUUID(), requestKey: randomUUID(), source: 't3', generation: task.startGeneration,
+      assignmentRevision: task.assignmentRevision, intent, prHead: head,
+    } })
+    const writer = await createWriter()
+    const config = connections[0]!
+    const submitting = id('prn')
+    const spec = { cloud: 'existing_only', source_lan_only: true }
+    config.trustedChecks = [{ id: 'verify', project: job.project_id, principalId: submitting,
+      workerIds: [fleet.machines[0]!.id], specDigest: builderellaSpecDigest(spec), repository: repo }]
+    const first = BellaJob.parse({ ...job, principal_id: submitting, snapshot_id: snapshotId, spec,
+      phase: 'finished', cleanup: 'released', outcome: { type: 'succeeded' },
+      attempts: [{ id: id('att'), generation: 1, machine_id: fleet.machines[0]!.id, uncertain: false, reserved: vector,
+        started_at: fleet.server_time - 5000, released_at: fleet.server_time }],
+    })
+    const earlier = { ...first, id: id('job'), outcome: { type: 'infra_interrupted' } }
+    const receipt = {
+      jobId: job.id, buildKey: 'c'.repeat(64), snapshotId, project: job.project_id,
+      principalId: submitting, repositoryId: repo.id, head, role: 'verifier' as const, checkId: 'verify',
+      taskId: task.id, writerId: writer.id, workId: writer.workId, generation: writer.generation,
+      assignmentRevision: writer.assignmentRevision,
+    }
+    config.revisions = [{ ...receipt, jobId: first.id }]
+    let forgeReads = 0
+    const retained = [first]
+    const source = { ...reader, readHead: async () => { forgeReads++; return head },
+      connect: async () => ({ ...await reader.connect(), jobs: async () => retained,
+        job: async (jobId: string) => retained.find(value => value.id === jobId)! }),
+    }
+    const read = (client = db, taskId: string | undefined = task.id) =>
+      readDevBuilds({ db: client, actor, encryption: 'fixture', taskId }, undefined, false, source)
+    assert.equal((await read()).coverage, undefined)
+    assert.equal(forgeReads, 0, 'a grant for a different principal must not trigger even a forge lookup')
+    config.grants[0]!.principalIds.push(submitting)
+    assert.equal((await read()).coverage?.status, 'verified')
+    const list = await readDevBuilds({ db, actor, encryption: 'fixture' }, undefined, false, source)
+    assert.equal(list.jobs[0]?.revision?.status, undefined)
+
+    config.revisions.push({ ...receipt, jobId: earlier.id, buildKey: 'd'.repeat(64) })
+    retained.push(earlier)
+    assert.equal((await read()).coverage?.status, 'verified', 'a successful rerun clears an infrastructure gap')
+    earlier.outcome.type = 'failed'
+    assert.equal((await read()).coverage?.status, 'failed', 'a successful rerun does not hide a failure')
+    config.revisions.pop()
+    retained.pop()
+
+    const racedRead = async (replace: () => Promise<unknown>) => {
+      let raceObserved = false
+      const racingClient = db.$extends({ query: { devTicketWriter: { async findFirst({ args, query }) {
+        const observed = await query(args)
+        if (args.orderBy && !raceObserved) {
+          raceObserved = true
+          await replace()
+        }
+        return observed
+      } } } }) as unknown as typeof db
+      const response = await read(racingClient)
+      assert.ok(raceObserved, 'the change was made after the per-job writer lookup')
+      return response
+    }
+    const reassigned = await racedRead(() => db.task.update({
+      where: { id: task.id }, data: { assignmentRevision: { increment: 1 } },
+    }))
+    assert.equal(reassigned.coverage, undefined)
+    assert.equal(reassigned.jobs[0]?.revision?.status, 'historical')
+    await db.task.update({ where: { id: task.id }, data: { assignmentRevision: task.assignmentRevision } })
+
+    const replaced = await racedRead(async () => {
+      await db.devTicketWriter.update({ where: { id: writer.id }, data: { releasedAt: new Date() } })
+      return createWriter()
+    })
+    assert.equal(replaced.coverage?.head, head)
+    assert.equal(replaced.coverage?.status, 'missing')
+    assert.equal(replaced.jobs[0]?.revision?.status, 'historical', 'matching head and check do not transfer a verdict')
+    await db.task.delete({ where: { id: task.id } })
+  } finally { await world.cleanup(); await db.$disconnect() }
 })

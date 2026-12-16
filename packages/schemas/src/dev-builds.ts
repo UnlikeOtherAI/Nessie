@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { DevBuildId, DevBuildRevision } from './build-revision.js'
+import { DevBuildId, DevBuildRevision, DevBuildVerdict } from './build-revision.js'
 
 export { DevBuildId }
 export const BUILD_EVIDENCE_HEADER = 'x-nessie-build-evidence'
@@ -50,7 +50,7 @@ export const DevBuildReportSchema = z.object({
   status: z.enum(['unconfigured', 'restricted', 'unavailable', 'live', 'partial']),
   coverage: z.object({
     taskId: z.string().uuid(), head: z.string().regex(/^[a-f0-9]{40}$/).nullable(),
-    status: DevBuildRevision.shape.status.exclude(['historical']),
+    status: DevBuildVerdict.exclude(['historical']),
   }).strict().optional(),
   setupNeed: z.enum(['team', 'dev', 'buildGrant', 'computer', 'project', 'projectMapping', 'controller']).optional(),
   observedAt: stamp, workers: z.array(BuildWorkerSchema), jobs: z.array(DevBuildSchema),

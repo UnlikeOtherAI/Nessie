@@ -733,6 +733,7 @@
       "offline": "Offline"
     },
     "revision": {
+      "current": "Revisione attuale",
       "title": "Revisione del ticket",
       "implementer": "Build di implementazione",
       "verifier": "Verifica indipendente",

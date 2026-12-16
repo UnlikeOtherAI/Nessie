@@ -739,6 +739,7 @@
       "offline": "Offline"
     },
     "revision": {
+      "current": "Aktuální revize",
       "title": "Revize úkolu",
       "implementer": "Sestavení implementace",
       "verifier": "Nezávislá kontrola",

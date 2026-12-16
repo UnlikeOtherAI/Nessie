@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { builderellaSpecDigest } from '../../../packages/executor-manage/src/build-revisions.js'
+import { memberCanUseTeamSection } from '@nessie/db'
+import { loadTaskTicketWork } from '@nessie/team-admin'
 import { ensureExecutorLogicalTools } from '@nessie/executor-manage'
 import { BellaConnections, BellaFleet, BellaJob, TicketWorkKickoffMetadataSchema } from '@nessie/schemas'
 import { wakeForBuild } from '../../src/control/build-revision-wake.js'
@@ -111,6 +113,8 @@ test('a job milestone wakes its authorised ticket once across replicas and repla
   await expectNoWake('new forge head')
   forgeHead = head
 
+  await db.teamSectionRule.create({ data: { teamId: s.teamId, subject: s.editorId, section: 'dev', allowed: false } })
+  assert.equal(await memberCanUseTeamSection(db, s.teamId, s.editorId, 'dev'), false)
   await Promise.all([wake(), wake()])
   const restarted = new PrismaClient()
   try { await wake(restarted) } finally { await restarted.$disconnect() }
@@ -124,8 +128,17 @@ test('a job milestone wakes its authorised ticket once across replicas and repla
     return TicketWorkKickoffMetadataSchema.safeParse(metadata?.ticketWorkKickoff).data?.events ?? []
   }).filter(event => event.reason === 'build_observed')
   assert.equal(events.length, 1)
-  assert.ok(events[0]?.text.includes(job.id))
-  assert.ok(events[0]?.text.includes(job.attempts[0]!.id))
-  assert.ok(events[0]?.text.includes(head))
-  assert.ok(events[0]?.text.includes('check verdict verified'))
+  assert.equal(events[0]?.text, 'Continue this ticket using the information you can access.')
+  const publicWakeRows = await db.message.count({ where: {
+    threadId: work.threadId, metadata: { path: ['ticketWorkEvent', 'reason'], equals: 'build_observed' },
+  } })
+  assert.equal(publicWakeRows, 0)
+  const workView = await loadTaskTicketWork(db, {
+    taskId: task.id, organizationId: s.organizationId, teamId: s.teamId, viewerUserId: s.editorId,
+  })
+  assert.equal(workView.records.find(item => item.id === work.id)?.lastWakeReason, null)
+  const forbidden = [job.id, job.attempts[0]!.id, head, 'build_observed', 'linked build', 'check verdict']
+  for (const message of messages) {
+    for (const value of forbidden) assert.ok(!message.content.includes(value), `Public or model text included ${value}`)
+  }
 })

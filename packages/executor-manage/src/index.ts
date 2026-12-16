@@ -397,7 +397,7 @@ export * from './dev-admission.js'
 export { readT3SessionLists, setT3SessionList } from './t3-local-sessions.js'
 export * from './dev-machines.js'
 export * from './dev-builds.js'
-export { agentBuildTicketProjectWhere, buildRepository, buildWakeKey, checkResult,
+export { agentBuildTicketProjectWhere, buildRepository, buildWakeKey,
   readPublishedBuildHead } from './build-revisions.js'
 export { sampleBuilds } from './build-samples.js'
 export * from './dev-pause.js'

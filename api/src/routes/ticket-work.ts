@@ -1,7 +1,6 @@
 import { routeParams } from '../lib/request-input.js'
 import { isAdminActor } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
-import { wantsBuildEvidence } from './dev-builds.js'
 import type { FastifyInstance } from 'fastify'
 
 import {
@@ -79,9 +78,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       // The cancel route below asks the same rule with this request's role.
       isOrganizationAdmin: isAdminActor(actorContext),
     })
-    const records = wantsBuildEvidence(request.headers) ? record.records : record.records.map(row =>
-      row.lastWakeReason === 'build_observed' ? { ...row, lastWakeReason: null } : row)
-    return createApiResponse(TaskTicketWorkRecordSchema.parse({ ...record, records }))
+    return createApiResponse(TaskTicketWorkRecordSchema.parse(record))
   })
 
   registerTicketStart(app, deps)

@@ -733,6 +733,7 @@
       "offline": "Offline"
     },
     "revision": {
+      "current": "Aktuelle Revision",
       "title": "Ticket-Revision",
       "implementer": "Implementierungsbuild",
       "verifier": "Unabhängige Prüfung",

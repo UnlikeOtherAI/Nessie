@@ -733,6 +733,7 @@
       "offline": "Sin conexión"
     },
     "revision": {
+      "current": "Revisión actual",
       "title": "Revisión de la tarea",
       "implementer": "Compilación de implementación",
       "verifier": "Comprobación independiente",

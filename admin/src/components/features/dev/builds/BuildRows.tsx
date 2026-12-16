@@ -89,7 +89,7 @@ export const BuildRows = ({ jobs, title, highlight, revisionStatus = false }: {
         <span className="text-xs text-[color:var(--tx2)]">{j.project}</span>
         {j.revision ? <span className="text-xs text-[color:var(--tx2)]">
           {t(`build.revision.${j.revision.role}`)} · <code>{j.revision.head.slice(0, 12)}</code>
-          {revisionStatus ? <> · {t(`build.revision.${j.revision.status}`)}</> : null}
+          {revisionStatus && j.revision.role === 'verifier' && j.revision.status ? <> · {t(`build.revision.${j.revision.status}`)}</> : null}
         </span> : null}
         <span className="grid gap-1 text-xs @3xl:hidden">
           <span>{step(j)}</span>{activity(j)}

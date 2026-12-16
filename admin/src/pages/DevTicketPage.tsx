@@ -88,7 +88,8 @@ export const DevTicketPage = () => {
               {data.builds && (data.builds.jobs.length || data.builds.coverage) ? <Section title={t('machines.columns.builds')}>
                 {data.builds.coverage ? <div className="flex flex-wrap gap-x-2 text-sm" data-testid="build-coverage">
                   <span>{t(`build.revision.${data.builds.coverage.status}`)}</span>
-                  {data.builds.coverage.head ? <code>{data.builds.coverage.head.slice(0, 12)}</code> : null}
+                  <span>{t('build.revision.current')} · {data.builds.coverage.head
+                    ? <code>{data.builds.coverage.head.slice(0, 12)}</code> : t('sessionState.unknown')}</span>
                 </div> : null}
                 {data.builds.jobs.length ? <BuildRows jobs={data.builds.jobs} title={t('machines.columns.builds')}
                   revisionStatus /> : null}

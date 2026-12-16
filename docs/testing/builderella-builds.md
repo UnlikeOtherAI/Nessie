@@ -172,8 +172,9 @@ dialog in Dev. Only the signed-in person can submit it.
 
 Open **Dev › Machines › Builds** and select the job. **Ticket revision**
 opens its Dev Work view. The ticket's **Builds** section also links to
-retained finished jobs. In a project conversation the CTO can list the
-ticket's jobs by `taskId` and inspect one by `buildId`. The same read requires
+retained finished jobs. In a project conversation the CTO can list the ticket's jobs by `taskId`
+and inspect one by `buildId`. Pass `buildEvidence: true` to include revision
+links, coverage and enrollment in either tool's response. The same read requires
 the existing selected-team, project, Computer and submitting-principal
 grants. Linked run-derived tickets also require the run's disclosure grant.
 
@@ -246,8 +247,11 @@ during reconciliation and keeps it out of browser and agent output.
 A verifiable check needs the canonical job outcome, a matching frozen
 spec and an allowed attempt, recorded cleanup and release, and matching head
 reads from the open PR and its forge branch. The ticket shows the current
-forge head with missing coverage when the new head has no job or a retained
-job cannot be read. An unavailable forge head stays unknown. An earlier result is historical when a new
+forge head with missing coverage when an entitled check has no job for the
+new head or a retained job cannot be read. The current writer and assignment
+must match the receipt. An unavailable forge head stays unknown. A successful
+rerun clears an infrastructure gap, while a genuine failed check remains
+visible in coverage. An earlier result is historical when a new
 revision is observed. An absent binding or unavailable proof supplies no
 check pass. Builderella evidence does not create host CI checks, approve a
 ticket or change merge policy. Teams using their own CI can leave this
@@ -258,8 +262,8 @@ and give it the same team build-read grant. The controller sweep recovers
 by job ID and records the wake once per attempt outcome or release in the
 existing trigger-delivery ledger. It rechecks the active ticket, work
 generation, assignment, public project, agent binding, team-visible trigger
-and permitted shared Computers. A run-derived ticket is excluded. The
-bounded wake names the job, attempt, exact current revision, canonical
-outcome, verdict and release state. The active ticket run's build permissions
-are unchanged. A shared
+and permitted shared Computers. A run-derived ticket is excluded. The wake carries a generic instruction to continue the ticket. It creates
+no public build activity row and supplies no job, revision, outcome, verdict
+or capacity details to the ticket run. People with build access can inspect
+those details in Dev Work. A shared
 detach remains the separate confirmed action in the existing build detail.
