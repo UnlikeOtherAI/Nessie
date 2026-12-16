@@ -144,3 +144,77 @@ conversation note, claim and update routes and tools share
   `nessie_clients_signature_picture_upload` and `nessie_clients_signature_address_set`.
   The [email signature standard](../email-signatures.md#paired-mcp-tools) covers
   who can change each setting and how to preview an address.
+
+## CRM records and fields
+
+The bounded `nessie_clients_crm_*` tools adapt the Clients CRM application
+services: catalogue, object schema and its write revisions alone; record
+search/read/create/update and bulk upsert with its task read; field
+define/edit/archive; object definition; relationship list/write/pending; native
+timeline/context and note/interaction writes. Values follow each object's live
+schema, including structured opening hours and custom fields. DeepCRM remains
+the only durable record store.
+
+These are bounded product operations under the credential's human authority,
+as the other public Clients tools are. They are not an arbitrary DeepCRM MCP
+proxy and do not impersonate a Nessie agent. The credential's identifier stays
+audit attribution, never an invented DeepCRM agent identity. Internal agents
+discover DeepCRM's native `mcp_crm_*` tools under their own agent/run provenance
+and the canonical `clients_crm_read/record_write/schema_write` product actions
+for typed fields and the Clients presentation. The latter use the same selected
+human/team and exact own-source disclosure contract as the product service.
+Canonical template/outreach/profile management uses the same one-use source
+proof with its own server-resolved target and canonical input limits; templates
+and settings do not require CRM configuration. Internal outreach additionally
+discovers the selected team's channels and contact lists through shared domain
+services. Native approval and customer Send remain separate human decisions.
+
+Each tool resolves the admitted selected team's live Clients membership and
+the canonical service rechecks the native CRM authority. The input cannot
+override that team or choose another provider. Reads require `clients_read`;
+writes require `clients_write` plus the human's normal record/schema rights.
+Writes retain the live authority/schema/record revision checks. A failed or
+redacted read cannot become a writable value. Product-record confirmation uses
+`nessie_clients_crm_record_confirm`, with only a sealed actor/subject/scope/native
+target-bound continuation and explicit `confirmed:true`; it accepts no raw tool
+arguments or substituted request state. Current rights and exact native schema
+remain required, and exact-create recovery retains the original attempt key.
+Object definitions, relationships and journal entries have separate sealed
+continuation families: `nessie_clients_crm_object_confirm`, `relation_confirm`
+and `journal_confirm` call those exact canonical services. Tokens cannot be
+interchanged between families or applied to another record. All are public
+human decisions, with current rights and native checks; internal PAs gain no
+confirmation or approval action.
+
+`nessie_clients_crm_decision_list/get/answer` reaches only the existing native
+`deepcrm.tool.continue` approval family. It reuses canonical selected-team
+visibility, current human UOA standing and decision/effect services. Native
+confirmation belongs to its original person; approval requires a different
+human with the native required admin/owner role. Device-grant attribution stays
+on the actor, never an invented agent identity. Generic `tool.invoke`, document
+publication and customer-send approvals are not exposed by these tools; their
+separate human-decision boundaries remain. Internal PAs cannot self-approve.
+
+An explicitly confirmed public profile advance can answer only the existing
+reviewed setup's native confirmation through canonical `profile.advance`, with
+current admin rights, setup owner/subject, proposal/schema and native checks.
+Its internal PA counterpart still cannot accept a native continuation itself.
+The schema and fields screens remain their owning UI surfaces.
+
+`nessie_clients_task_search/list/get/people/create/change` mirrors Clients →
+Tasks and the record's Follow-ups doorway. These are Nessie operational Tasks,
+not duplicate CRM tasks. The canonical service validates the CRM reference and
+current assignee, preserves reminder lead time/history and refuses closed tasks.
+Create takes a stable caller-generated `requestId` for exact retry. A public
+credential's existing token origin cannot start another agent's ticket work.
+
+`nessie_clients_crm_watch_targets_get/watch_get/watch_save` mirrors the record's
+eye control. It reads and changes only the granting person's own preference,
+with expected revision, current schema/authority and existing target checks.
+It grants no agent access. Disabling during an outage uses the same canonical
+path. These follow-up/watch reads require `clients_read`, changes `clients_write`.
+
+The focused `@nessie/api test:mcp-crm` Turbo gate covers the actual MCP SDK and
+the canonical record service against PostgreSQL, with the native provider
+boundary controlled. The separate live photo journey and its UI/native MCP
+readback remain [manual acceptance](../../testing/clients-mcp-photo.md).
