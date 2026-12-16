@@ -325,7 +325,9 @@ export async function checkTicketSpecialistRefusals(parent: Parent, seed: Ticket
   await old.finish('Do not deliver this after revocation.')
   await other.release(old.item.id)
   await other.prisma.agentSpecialist.update({ where: { id: old.edge.id }, data: { enabled: false } })
+  const beforeRevocationCheck = other.calls.length
   await assert.rejects(other.check(), /REVOKED/)
+  assert.equal(other.calls.length, beforeRevocationCheck)
   await assert.rejects(other.tool({ action: 'result', itemId: old.item.id }), /REVOKED/)
   assert.equal(other.messages.size, 0)
 

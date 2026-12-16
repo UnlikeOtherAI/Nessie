@@ -21,8 +21,37 @@ export function guidanceBody(role: string | null, result: string, session: Coord
   return 'Approved acceptance cases and implementation brief. Use the previously supplied architecture guidance'
     + ' and any design.\n\n' + result.trim() + '\n\n' + z.string().parse(unsealCoordination(ring, session.sealed))
 }
-type Delivery = { prisma: PrismaClient; writer: TicketWriter; link: DevThreadLink; routes: WorkspaceReader
-  session: CoordinationRow; client: DevT3Client; ring: EncryptionKeyRingInput; humanAuthority?: HumanAuthorityAdmission
+type ContributionAuthority = { prisma: PrismaClient; writer: TicketWriter; link: DevThreadLink
+  session: CoordinationRow; humanAuthority?: HumanAuthorityAdmission }
+type Delivery = ContributionAuthority & { routes: WorkspaceReader; client: DevT3Client; ring: EncryptionKeyRingInput }
+
+async function verifyContribution(deps: ContributionAuthority, item: CoordinationRow) {
+  const { prisma, writer, link, session, humanAuthority } = deps
+  const work = await validateCoordinator(prisma, session, link)
+  const instance = await prisma.mcpServerInstance.findFirstOrThrow({ where: {
+    id: writer.intent.instanceId, organizationId: writer.organizationId,
+  }, select: { installedBy: true } })
+  try {
+    return await ticketSpecialistResult(prisma, item, work, link.agentId, humanAuthority, instance.installedBy)
+  } catch (error) {
+    if (delegationAccessDenied(error) && !writer.pendingTurn) {
+      await prisma.devTicketCoordination.updateMany({ where: {
+        ...coordinationScope(writer), id: item.id, status: 'ready',
+      }, data: { status: 'denied' } })
+    }
+    throw error
+  }
+}
+
+/** A revocation which precedes a sweep denies the handoff before it reads the remote writer. */
+export async function checkQueuedContribution(deps: ContributionAuthority) {
+  const { prisma, writer, session } = deps
+  const role = roleOrder(session)[session.position]
+  if (!role || session.status !== 'open') return
+  const item = await prisma.devTicketCoordination.findFirst({ where: {
+    ...coordinationScope(writer), key: 'role:' + role, status: { in: ['ready', 'sending'] },
+  } })
+  if (item) await verifyContribution(deps, item)
 }
 
 const availableWriter = (writer: TicketWriter, page: CoordinationPage) =>
@@ -34,7 +63,7 @@ const availableWriter = (writer: TicketWriter, page: CoordinationPage) =>
 
 /** Only the next approved item can claim the existing writer turn slot. */
 export async function deliverTicketCoordination(input: Delivery) {
-  const { prisma, writer, link, session, routes, client, ring, humanAuthority } = input
+  const { prisma, writer, link, session, routes, client, ring } = input
   if (!link.threadId || session.status !== 'open') return
   const scope = coordinationScope(writer)
   const items = await prisma.devTicketCoordination.findMany({ where: { ...scope,
@@ -49,7 +78,6 @@ export async function deliverTicketCoordination(input: Delivery) {
   const answer = item.kind === 'question'
   if (!answer && items.some(row => row.kind === 'question' && row.requestId
     && row.runId === writer.lastRunId && ['open', 'human', 'ready', 'sending'].includes(row.status))) return
-  const work = await validateCoordinator(prisma, session, link)
   const page = await client.read(link.threadId, { limit: 1 }, 50)
   if (!availableWriter(writer, page)) return
   if (!writer.pendingTurn && (page.thread.latestRunId ?? null) !== writer.lastRunId) return
@@ -67,21 +95,11 @@ export async function deliverTicketCoordination(input: Delivery) {
       if (digest(message) !== item.verdict) throw new Error('The queued instruction changed.')
       return message
     }
-    const instance = await prisma.mcpServerInstance.findFirstOrThrow({ where: {
-      id: writer.intent.instanceId, organizationId: writer.organizationId,
-    }, select: { installedBy: true } })
-    const { record } = await ticketSpecialistResult(prisma, item, work, link.agentId,
-      humanAuthority, instance.installedBy)
+    const { record } = await verifyContribution(input, item)
     if (record.status !== 'completed' || !record.resultText) throw new Error('Specialist contribution is not ready.')
     return guidanceBody(item.verdict, record.resultText, session, ring)
   }
-  const body = await content().catch(async error => {
-    if (delegationAccessDenied(error) && !writer.pendingTurn) {
-      await prisma.devTicketCoordination.updateMany({ where: { ...scope, id: item.id, status: 'ready' },
-        data: { status: 'denied' } })
-    }
-    throw error
-  })
+  const body = await content()
   if (typeof body === 'string' && body.length > 20_000) throw new Error('Shorten the approved coding brief.')
   const hash = digest([item.key, body])
   if (item.digest && item.digest !== hash) throw new Error('The approved coding payload changed.')

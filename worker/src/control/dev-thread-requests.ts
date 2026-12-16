@@ -1,5 +1,5 @@
 import { coordinationSession, recordCoordinationObservations } from '../run/dev-ticket-coordination.js'
-import { deliverTicketCoordination } from '../run/dev-ticket-coordination-delivery.js'
+import { checkQueuedContribution, deliverTicketCoordination } from '../run/dev-ticket-coordination-delivery.js'
 import { notifyTicketDecisions } from '../run/dev-ticket-coordination-notice.js'
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
 import { retrySetupCards } from '../run/execute/approval-suspend.js'
@@ -93,10 +93,13 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
   if (prepared.ownerPreparationError) throw prepared.ownerPreparationError
   const writer = await readWriter(db, id)
   if (writer) await currentWriter(db, writer, link, routes)
-  const { client, credentialDigest } = await connect(db, resolver, organizationId, instanceId, triggerId)
-  if (writer && credentialDigest !== link.credentialDigest) return
   const coordinated = writer && await coordinationSession(db, writer)
   if (coordinated && coordinated.status !== 'open') return
+  if (coordinated && writer && coordination) await checkQueuedContribution({
+    prisma: db, writer, link, session: coordinated, humanAuthority: coordination.humanAuthority,
+  })
+  const { client, credentialDigest } = await connect(db, resolver, organizationId, instanceId, triggerId)
+  if (writer && credentialDigest !== link.credentialDigest) return
   const drain = async () => {
     if (!writer || !coordinated || !coordination) return
     await deliverTicketCoordination({ prisma: db, writer, link, session: coordinated, client, routes, ...coordination })
