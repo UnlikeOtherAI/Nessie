@@ -41,10 +41,10 @@ NonNullable<ConsolidationConfig['checkpoint']> => ({
     const reserved = await withTransaction(pool, async db => {
       await lockPracticeMemory(db, source.teamId)
       const result = await db.query(`WITH claimed AS (
-        UPDATE runs SET memory_consolidation_started_at = now() WHERE id = $1::uuid AND agent_id = $2::uuid
+        UPDATE runs SET memory_consolidation_started_at = clock_timestamp() WHERE id = $1::uuid AND agent_id = $2::uuid
           AND thread_id = $3::uuid AND memory_consolidation_started_at IS NULL RETURNING id
-        ) INSERT INTO memory_consolidation_progress(run_id, stage, source_digest, team_id)
-          SELECT id, 'reserved', $4, $5::uuid FROM claimed`,
+        ) INSERT INTO memory_consolidation_progress(run_id, stage, source_digest, team_id, started_at)
+          SELECT id, 'reserved', $4, $5::uuid, clock_timestamp() FROM claimed`,
       [runId, source.agentId, source.threadId, digest, source.teamId])
       if (!result.rowCount) return result
       // Lock every affected receipt first. Predicates on a locking statement
