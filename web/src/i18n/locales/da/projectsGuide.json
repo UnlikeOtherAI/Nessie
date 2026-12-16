@@ -159,5 +159,9 @@
       "Vælg et ticket for at åbne det på sin egen tavle. Brug tavlenavnene over listen for at se resten af arbejdet. Antallene for <strong>Forfaldet</strong>, <strong>Haster</strong>, <strong>Mislykkedes</strong> og <strong>Afventer godkendelse</strong> markerer arbejde, der kræver opmærksomhed.",
       "<strong>Seneste dokumenter</strong> viser de senest ændrede dokumenter. Vælg et for at åbne det, eller vælg <strong>Docs</strong> for at gennemse projektets mapper."
     ]
+  },
+  "liveVerification": {
+    "title": "Kontrol på det udrullede websted",
+    "text": "Vælg det udrullede HTTPS-websted og eventuelt en testtavle i teamet i projektindstillingerne. Opgaven forbliver åben, til kontrollerne er bestået."
   }
 }

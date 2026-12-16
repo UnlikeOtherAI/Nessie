@@ -739,7 +739,8 @@
       "boards": "Tableros",
       "fields": "Campos",
       "sources": "Fuentes conectadas",
-      "computers": "Ordenadores"
+      "computers": "Ordenadores",
+      "verification": "Verificación en vivo"
     },
     "visibility": {
       "publicDescription": "Cualquier persona de la organización puede encontrar y ver este proyecto.",
@@ -1222,5 +1223,59 @@
     "chooseNamed": "Emoji para {{name}}",
     "remove": "Eliminar emoji",
     "saveError": "No se pudo guardar el emoji de la columna."
+  },
+  "verification": {
+    "title": "Verificación en vivo",
+    "states": {
+      "target_required": "Configurar la verificación",
+      "awaiting_deployment": "En espera del despliegue",
+      "awaiting_verification": "En espera de verificación en vivo",
+      "failed": "Falló la verificación en vivo",
+      "blocked": "Verificación bloqueada",
+      "verified": "Verificado en vivo"
+    },
+    "settingsHelp": "Elige el sitio HTTPS desplegado y, para las comprobaciones que crean tickets, un tablero de este equipo.",
+    "required": "Este proyecto requiere verificación en vivo.",
+    "environment": "Sitio desplegado",
+    "sandboxProject": "Proyecto de prueba (opcional)",
+    "sandboxBoard": "Tablero de prueba",
+    "none": "Ninguno",
+    "chooseBoard": "Elige un tablero",
+    "save": "Guardar",
+    "clear": "Quitar destino",
+    "loadError": "No se pudo cargar la configuración de verificación.",
+    "saveError": "Usa una dirección HTTPS válida y un tablero activo de este equipo. Se mantiene la última configuración guardada.",
+    "help": {
+      "target_required": "Añade un destino en la configuración del proyecto. El ticket sigue pendiente.",
+      "awaiting_deployment": "El sitio aún no muestra el cambio integrado.",
+      "awaiting_verification": "Se ha confirmado la revisión desplegada. Ejecuta las evaluaciones en vivo del ticket antes de completarlo.",
+      "failed": "El ticket vuelve a estar en curso. Lee los detalles del fallo antes de corregirlo.",
+      "blocked": "Completa el paso necesario y vuelve a comprobar. El ticket sigue pendiente."
+    },
+    "merged": "Commit integrado",
+    "deployed": "Commit desplegado",
+    "outcomes": {
+      "passed": "Correcto",
+      "failed": "Falló",
+      "blocked": "Sin comprobar"
+    },
+    "reasons": {
+      "human_click": "Requiere que alguien haga clic",
+      "hardware": "Requiere un dispositivo",
+      "external_credential": "Requiere una cuenta o clave externa"
+    },
+    "check": "Volver a comprobar",
+    "checkError": "No se pudo completar la comprobación. Inténtalo de nuevo.",
+    "openSettings": "Abrir la configuración de verificación",
+    "observedResult": "Resultado observado",
+    "recordResult": "Registrar resultado",
+    "evalMethod": "Método de evaluación",
+    "evalChecklist": "Lista de comprobación",
+    "evalHttp": "Respuesta HTTPS",
+    "evalSandbox": "Crear y archivar un ticket de prueba",
+    "evalObserved": "Flujo observado",
+    "evalPath": "Ruta de la solicitud",
+    "evalExpectedText": "Texto esperado de la respuesta",
+    "evalPossibleBlock": "Posible bloqueo"
   }
 }

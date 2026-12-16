@@ -159,5 +159,9 @@
       "Wählen Sie ein Ticket aus, um es auf seinem Board zu öffnen. Über die Boardnamen oberhalb der Liste sehen Sie die übrigen Aufgaben. Die Anzahlen bei <strong>Überfällig</strong>, <strong>Dringend</strong>, <strong>Fehlgeschlagen</strong> und <strong>Genehmigung ausstehend</strong> kennzeichnen Arbeit, die Aufmerksamkeit erfordert.",
       "Unter <strong>Neueste Dokumente</strong> sehen Sie die zuletzt geänderten Dokumente. Wählen Sie eines aus, um es zu öffnen, oder <strong>Docs</strong>, um die Projektordner zu durchsuchen."
     ]
+  },
+  "liveVerification": {
+    "title": "Live-Prüfung",
+    "text": "Wähle in den Projekteinstellungen die bereitgestellte HTTPS-Website und bei Bedarf ein Testboard im Team. Das Ticket bleibt offen, bis die Prüfungen bestanden sind."
   }
 }

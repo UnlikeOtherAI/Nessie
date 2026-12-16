@@ -739,7 +739,8 @@
       "boards": "Boards",
       "fields": "Fields",
       "sources": "Connected sources",
-      "computers": "Computers"
+      "computers": "Computers",
+      "verification": "Live verification"
     },
     "visibility": {
       "publicDescription": "Anyone in the organisation can find and view this project.",
@@ -1222,5 +1223,59 @@
     "chooseNamed": "Emoji for {{name}}",
     "remove": "Remove emoji",
     "saveError": "Could not save the column emoji."
+  },
+  "verification": {
+    "title": "Live verification",
+    "states": {
+      "target_required": "Set up verification",
+      "awaiting_deployment": "Waiting for deployment",
+      "awaiting_verification": "Awaiting live verification",
+      "failed": "Live check failed",
+      "blocked": "Live-blocked",
+      "verified": "Verified live"
+    },
+    "settingsHelp": "Choose the deployed HTTPS site and, for checks that create tickets, a board in this team.",
+    "required": "This project requires live verification.",
+    "environment": "Deployed site",
+    "sandboxProject": "Test project (optional)",
+    "sandboxBoard": "Test board",
+    "none": "None",
+    "chooseBoard": "Choose a board",
+    "save": "Save",
+    "clear": "Clear target",
+    "loadError": "Verification settings could not load.",
+    "saveError": "Use a valid HTTPS address and an active board in this team. Your last saved settings are still in use.",
+    "help": {
+      "target_required": "Add a target in project settings. The ticket stays out of Done.",
+      "awaiting_deployment": "Waiting for the site to serve the merged change.",
+      "awaiting_verification": "The deployed revision is confirmed. Run the ticket’s live Evals before moving it to Done.",
+      "failed": "The ticket is back in In progress. Read the failure before preparing a fix.",
+      "blocked": "Complete the required step and check again. The ticket stays out of Done."
+    },
+    "merged": "Merged commit",
+    "deployed": "Deployed commit",
+    "outcomes": {
+      "passed": "Worked",
+      "failed": "Failed",
+      "blocked": "Not checked"
+    },
+    "reasons": {
+      "human_click": "Needs a person to click",
+      "hardware": "Needs a device",
+      "external_credential": "Needs an external account or key"
+    },
+    "check": "Check again",
+    "checkError": "The live check could not finish. Try again.",
+    "openSettings": "Open verification settings",
+    "observedResult": "Observed result",
+    "recordResult": "Record result",
+    "evalMethod": "Eval method",
+    "evalChecklist": "Checklist",
+    "evalHttp": "HTTPS response",
+    "evalSandbox": "Create and archive a sandbox ticket",
+    "evalObserved": "Observed flow",
+    "evalPath": "Request path",
+    "evalExpectedText": "Expected response text",
+    "evalPossibleBlock": "Possible blocked step"
   }
 }

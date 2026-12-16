@@ -159,5 +159,9 @@
       "Choose a ticket to open it on its own board. Use the board names above the list to see the rest of the work. The <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> and <strong>Awaiting approval</strong> counts flag work that needs attention.",
       "<strong>Latest documents</strong> shows the most recently changed documents. Choose one to open it, or choose <strong>Docs</strong> to browse the project’s folders."
     ]
+  },
+  "liveVerification": {
+    "title": "Live verification",
+    "text": "Choose the deployed HTTPS site and an optional test board in your team in Project Settings. A ticket that requires live verification stays open until its live Evals pass. If a person needs to finish a step, complete it and select Check again."
   }
 }

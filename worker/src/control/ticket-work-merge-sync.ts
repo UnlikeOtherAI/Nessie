@@ -4,7 +4,7 @@ import { TicketChangedStoredConfigSchema } from '@nessie/schemas'
 import { checkTicketLiveVerification, boardSourceResultAuthorityFor, consumeBoardSourceResultAuthority, lockTicketForWork, ticketInWorkFlow } from '@nessie/team-admin'
 import { applyDeliveryRead, reserveDeliveryRead } from '../run/ticket-work-delivery-observation.js'
 import { deliveryReceipt } from '../run/ticket-work-delivery.js'
-import { PR_URL, readTicketPullRequest, repositorySource } from '../run/ticket-work-github-read.js'
+import { githubDeploymentContainsMerge, PR_URL, readTicketPullRequest, repositorySource } from '../run/ticket-work-github-read.js'
 import { consumeTicketWorkOwner, prepareTicketWorkOwner } from './ticket-work-owner.js'
 import type { BoardSourceSyncDeps } from './board-source-sync.js'
 
@@ -100,6 +100,11 @@ export const syncTicketMerges = async (
     })
     if (updated && result?.merge) await checkTicketLiveVerification(prisma, {
       taskId: work.taskId, workId: work.id, expectedProjectId: work.projectId,
+      includesMerge: (deployed, merged) => githubDeploymentContainsMerge(connection, name, merged, deployed, readGitHub)
+        .catch(() => false),
+      validateSource: async tx => {
+        await consumeBoardSourceResultAuthority(tx, { id: source.id, sourceAuthority })
+      },
     })
   }
 }

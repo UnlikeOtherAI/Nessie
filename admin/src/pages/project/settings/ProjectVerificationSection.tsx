@@ -66,7 +66,11 @@ function VerificationForm({ path, settings, canModify }: { path: string; setting
         <button type="submit" className="admin-button admin-button-primary"
           disabled={save.isPending || !url.trim() || Boolean(sandboxProjectId && !boardId)}>{t('verification.save')}</button>
         {(save.data?.target ?? (save.isSuccess ? null : settings.target)) ? <button type="button"
-          disabled={save.isPending} className="admin-button admin-button-secondary" onClick={() => save.mutate(null)}>
+          disabled={save.isPending} className="admin-button admin-button-secondary" onClick={() => save.mutate(null, { onSuccess: () => {
+            setUrl('')
+            setSandboxProjectId('')
+            setBoardId('')
+          } })}>
           {t('verification.clear')}
         </button> : null}
       </div> : null}

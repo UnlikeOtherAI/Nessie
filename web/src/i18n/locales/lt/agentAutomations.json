@@ -164,5 +164,9 @@
       "Šio darbo dosjė išsaugojimas praleidžia automatinį AI įterpinių įtraukimą į eilę. Visas dosjė lieka pasiekiamas per užduoties ir CRM dokumentų nuorodas bei tiesioginius skaitymus. Teksto dalys ir nustatytos dokumentų nuorodos vis dar išsaugomos, bet semantinė paieška ir automatinis priminimas, kuriems reikia praleistų įterpinių, nežadami. Tai ribotumas tik šiai operacijai, o ne nuolatinis draudimas atskirai leistam indeksavimui.",
       "Generavimo darbas naudoja tyrėjo leidimą turintį vietinį kelią be debesies atsarginio varianto. Diegimo įterpiniai ir indeksavimas yra atskira apdorojimo riba. Rėmimas nesuteikia tyrėjui pašto ar Outbox siuntimo teisių ir nepaveldi koordinatoriaus privačių pataisymų ar atminties."
     ]
+  },
+  "failurePause": {
+    "title": "Pristabdymas po klaidų",
+    "text": "Suplanuotas paleidiklis pristabdomas po trijų nesėkmių iš eilės. Peržiūrėkite klaidą paleidiklių skiltyje ir tęskite ją pašalinę."
   }
 }

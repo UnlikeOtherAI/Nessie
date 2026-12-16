@@ -7,7 +7,7 @@ import {
 import { findAccessibleTask, taskEventAuthorship, type TaskActor } from './task-access.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 
-export type TaskEvalsError = { error: 'NOT_FOUND' | 'EVAL_NOT_FOUND' | 'EVAL_ORDER_INVALID' | 'EVAL_LIMIT' | 'LIVE_EVAL_PERSON_REQUIRED' }
+export type TaskEvalsError = { error: 'NOT_FOUND' | 'EVAL_NOT_FOUND' | 'EVAL_ORDER_INVALID' | 'EVAL_LIMIT' | 'LIVE_EVAL_PERSON_REQUIRED' | 'LIVE_EVAL_REOPEN_REQUIRED' }
 export type TaskEvalsOutcome = { evals: TaskEvalsRecord; projectId: string | null } | TaskEvalsError
 
 const orderBy = { sequence: 'asc' } as const
@@ -82,6 +82,11 @@ export const writeTaskEvals = async (
     const target = 'evalId' in change ? rows.find((row) => row.id === change.evalId) : undefined
     if (target?.liveVerification && change.action !== 'reorder'
       && (actor.origin?.kind !== 'session' || actor.agentId)) return { error: 'LIVE_EVAL_PERSON_REQUIRED' }
+    if ((target?.liveVerification || ('liveVerification' in change && change.liveVerification))
+      && change.action !== 'remove'
+      && await tx.task.count({ where: { id: task.id, status: 'done' } })) {
+      return { error: 'LIVE_EVAL_REOPEN_REQUIRED' }
+    }
     switch (change.action) {
       case 'add':
         if (rows.length >= TASK_EVAL_LIMIT) return { error: 'EVAL_LIMIT' }

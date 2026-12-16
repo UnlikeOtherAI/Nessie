@@ -159,5 +159,9 @@
       "Veldu verkmiða til að opna hann á eigin borði. Notaðu borðheitin fyrir ofan listann til að sjá afganginn af vinnunni. Fjöldar <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> og <strong>Awaiting approval</strong> flagga vinnu sem þarfnast athygli.",
       "<strong>Latest documents</strong> sýnir nýlega breytt skjöl. Veldu eitt til að opna það eða veldu <strong>Docs</strong> til að skoða möppur verkefnisins."
     ]
+  },
+  "liveVerification": {
+    "title": "Staðfesting á útgefnum vef",
+    "text": "Veldu útgefinn HTTPS-vef og, ef þarf, prófunarborð teymisins í verkefnisstillingum. Beiðnin helst opin þar til athuganir standast."
   }
 }

@@ -164,5 +164,9 @@
       "Vistun skjalsins í þessu vinnuflæði sleppir sjálfvirkri röðun AI-innfellinga. Heildarskjalið er áfram aðgengilegt um skjalatengla verkmiðans og CRM og beinan lestur. Textabútar og ákveðnir skjalatenglar eru enn vistaðir; leitin eftir merkingu og sjálfvirk endurköllun sem þarfnast sleppta innfellinganna er ekki tryggð. Þetta er takmörkun á þessari aðgerð, ekki varanlegt bann við sérstaklega heimilaðri skráningu.",
       "Myndunarvinna notar staðbundna braut rannsakandans sem er samþykkt, án varaleiðar í skýinu. Innfellingar og skráning á útgáfu eru sérstök vinnslumörk. Styrking veitir rannsakandanum hvorki póstréttindi né réttindi til að senda úr Útpósti, og hann erfir hvorki einkaleiðréttingar né minni samhæfingaraðilans."
     ]
+  },
+  "failurePause": {
+    "title": "Hlé eftir villur",
+    "text": "Tímasett kveikja fer í hlé eftir þrjár bilanir í röð. Skoðaðu villuna í Kveikjum og haltu áfram eftir lagfæringu."
   }
 }

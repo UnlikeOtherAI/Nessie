@@ -1170,5 +1170,15 @@
     "noBoard": "Este proyecto no tiene tableros propios. Crea uno o elige otro proyecto.",
     "boardHelp": "Los informes irán a este tablero. El inicio del desarrollo requiere otra aprobación.",
     "example": "Explica cómo reproducir el problema y qué dudas quedan."
+  },
+  "circuit": {
+    "paused": "En pausa tras 3 fallos",
+    "resumeHelp": "Corrige el error y selecciona Reanudar.",
+    "count": "Fallos consecutivos · {{count}}",
+    "errors": {
+      "agent_run_failed": "Falló la ejecución programada del agente.",
+      "workflow_run_failed": "Falló la ejecución programada del flujo de trabajo.",
+      "delivery_failed": "La programación no se pudo iniciar en el último intento de entrega."
+    }
   }
 }

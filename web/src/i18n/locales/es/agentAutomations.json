@@ -164,5 +164,9 @@
       "El guardado del expediente en este flujo omite la puesta en cola automática de incrustaciones de IA. El expediente completo sigue disponible mediante sus enlaces de documento de ticket y CRM y mediante lecturas directas. Los fragmentos de texto y los enlaces de documento deterministas siguen guardándose; no se prometen la búsqueda semántica ni la recuperación automática que requieren las incrustaciones omitidas. Se trata de una limitación de esta operación concreta, no de una prohibición permanente de la indexación autorizada por separado.",
       "El trabajo generativo usa la vía local admitida del investigador sin alternativa en la nube. Las incrustaciones e indexación del despliegue son un límite de procesamiento independiente. El patrocinio no da al investigador derechos de envío de correo ni de Outbox, y no hereda las correcciones privadas ni la memoria del coordinador."
     ]
+  },
+  "failurePause": {
+    "title": "Pausa tras varios fallos",
+    "text": "Un activador programado se pausa tras tres fallos consecutivos. Consulta el error en Activadores y reanúdalo tras corregirlo."
   }
 }

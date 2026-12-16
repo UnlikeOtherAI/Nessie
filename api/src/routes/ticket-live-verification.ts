@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { assertSafeUrl } from '@nessie/runtime'
-import { LiveVerificationFlowSchema, LiveVerificationTargetSchema } from '@nessie/schemas'
+import { DeliveryShaSchema, LiveVerificationEvalSchema, LiveVerificationFlowSchema, LiveVerificationTargetSchema } from '@nessie/schemas'
 import {
   checkTicketLiveVerification, findAccessibleTask, liveVerificationSandboxWhere, projectInTeamWhere,
   readTicketVerification, runSandboxTicketChallenge,
@@ -17,7 +17,7 @@ import type { RouteDeps } from './types.js'
 const ProjectParams = z.object({ projectId: z.string().uuid() })
 const TicketParams = z.object({ taskId: z.string().uuid() })
 const TargetChange = z.object({ target: LiveVerificationTargetSchema.nullable() }).strict()
-const Observations = z.object({ observations: LiveVerificationFlowSchema.omit({ title: true }).array().max(100).optional() }).strict()
+const Observations = z.object({ expectedDeployedSha: DeliveryShaSchema.optional(), observations: LiveVerificationFlowSchema.omit({ title: true }).array().max(100).optional() }).strict()
 
 export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps: RouteDeps) {
   const { prisma } = deps
@@ -92,11 +92,19 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     const params = parseInput(TicketParams, request.params, reply)
     if (!params || !await gate(request, reply, params.taskId)) return reply
     const ticket = await readTicketVerification(prisma, params.taskId)
-    return createApiResponse(ticket ? {
+    if (!ticket) return createApiResponse(null)
+    const evals = await prisma.taskEval.findMany({ where: { taskId: params.taskId, liveVerification: { not: Prisma.DbNull } },
+      select: { id: true, title: true, liveVerification: true }, orderBy: { sequence: 'asc' } })
+    return createApiResponse({
       projectId: ticket.projectId, environment: ticket.target?.url ?? null,
       state: ticket.target ? ticket.proof?.state ?? 'awaiting_deployment' : 'target_required',
       proof: ticket.proof ?? null,
-    } : null)
+      observations: evals.flatMap(entry => {
+        const declaration = LiveVerificationEvalSchema.safeParse(entry.liveVerification).data
+        return declaration?.method === 'observed_flow' && !declaration.mutates
+          ? [{ id: entry.id, title: entry.title, possibleBlock: declaration.possibleBlock }] : []
+      }),
+    })
   })
 
   app.post('/api/v1/tasks/:taskId/live-verification/check', async (request, reply) => {
@@ -112,7 +120,8 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     const outcome = await checkTicketLiveVerification(prisma, {
       taskId: params.taskId, expectedProjectId: task.projectId,
       expectedTeamId: selectedTeamIdOf(access.actorContext.tenant),
-      observations: body.observations,
+      observations: body.observations, expectedDeployedSha: body.expectedDeployedSha,
+      observedBy: body.observations?.length ? access.actor.userId ?? undefined : undefined,
       assertAuthorized: async tx => {
         const current = await findAccessibleTask(tx, access.actor, params.taskId)
         if (current?.projectId !== task.projectId) return false

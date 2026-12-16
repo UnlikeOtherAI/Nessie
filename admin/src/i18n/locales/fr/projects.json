@@ -739,7 +739,8 @@
       "boards": "Tableaux",
       "fields": "Champs",
       "sources": "Sources connectées",
-      "computers": "Ordinateurs"
+      "computers": "Ordinateurs",
+      "verification": "Vérification en conditions réelles"
     },
     "visibility": {
       "publicDescription": "Toute personne de l’organisation peut trouver et consulter ce projet.",
@@ -1222,5 +1223,59 @@
     "chooseNamed": "Emoji pour {{name}}",
     "remove": "Supprimer l’emoji",
     "saveError": "Impossible d’enregistrer l’emoji de la colonne."
+  },
+  "verification": {
+    "title": "Vérification en conditions réelles",
+    "states": {
+      "target_required": "Configurer la vérification",
+      "awaiting_deployment": "En attente de déploiement",
+      "awaiting_verification": "En attente de vérification en conditions réelles",
+      "failed": "Échec de la vérification",
+      "blocked": "Vérification bloquée",
+      "verified": "Vérifié en conditions réelles"
+    },
+    "settingsHelp": "Choisissez le site HTTPS déployé et, pour les vérifications qui créent des tickets, un tableau de cette équipe.",
+    "required": "Ce projet exige une vérification en conditions réelles.",
+    "environment": "Site déployé",
+    "sandboxProject": "Projet de test (facultatif)",
+    "sandboxBoard": "Tableau de test",
+    "none": "Aucun",
+    "chooseBoard": "Choisir un tableau",
+    "save": "Enregistrer",
+    "clear": "Retirer la cible",
+    "loadError": "Impossible de charger les paramètres de vérification.",
+    "saveError": "Utilisez une adresse HTTPS valide et un tableau actif de cette équipe. Les derniers paramètres enregistrés restent en vigueur.",
+    "help": {
+      "target_required": "Ajoutez une cible dans les paramètres du projet. Le ticket reste ouvert.",
+      "awaiting_deployment": "Le site doit encore servir la modification fusionnée.",
+      "awaiting_verification": "La révision déployée est confirmée. Exécutez les vérifications du ticket avant de le terminer.",
+      "failed": "Le ticket est de nouveau en cours. Lisez les détails de l’échec avant de le corriger.",
+      "blocked": "Effectuez l’étape requise et relancez la vérification. Le ticket reste ouvert."
+    },
+    "merged": "Commit fusionné",
+    "deployed": "Commit déployé",
+    "outcomes": {
+      "passed": "Réussi",
+      "failed": "Échec",
+      "blocked": "Non vérifié"
+    },
+    "reasons": {
+      "human_click": "Nécessite un clic",
+      "hardware": "Nécessite un appareil",
+      "external_credential": "Nécessite un compte ou une clé externe"
+    },
+    "check": "Vérifier à nouveau",
+    "checkError": "La vérification n’a pas pu aboutir. Réessayez.",
+    "openSettings": "Ouvrir les paramètres de vérification",
+    "observedResult": "Résultat observé",
+    "recordResult": "Enregistrer le résultat",
+    "evalMethod": "Méthode de vérification",
+    "evalChecklist": "Liste de contrôle",
+    "evalHttp": "Réponse HTTPS",
+    "evalSandbox": "Créer et archiver un ticket de test",
+    "evalObserved": "Parcours observé",
+    "evalPath": "Chemin de la requête",
+    "evalExpectedText": "Texte attendu dans la réponse",
+    "evalPossibleBlock": "Blocage possible"
   }
 }

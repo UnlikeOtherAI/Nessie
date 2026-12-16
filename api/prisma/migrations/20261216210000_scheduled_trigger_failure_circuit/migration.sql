@@ -35,12 +35,12 @@ BEGIN
 
   IF tripped_revision IS NOT NULL THEN
     INSERT INTO queue_jobs (topic, payload, status, attempt, max_attempts, enqueued_at, idempotency_key)
-    VALUES ('trigger.health-alert', jsonb_strip_nulls(jsonb_build_object(
+    VALUES ('trigger.circuit-alert', jsonb_strip_nulls(jsonb_build_object(
       'triggerId', trigger_key, 'healthRevision', tripped_revision, 'visibilityRevision', visibility_revision,
-      'status', 'error', 'reason', 'consecutive_failures'
+      'status', 'error', 'reason', 'consecutive_failures', 'scheduledFailure', outcome
     )), 'pending', 0, 3, now(), 'trigger-health:' || trigger_key || ':' || tripped_revision)
     ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING;
-    PERFORM pg_notify('nessie_queue', 'trigger.health-alert');
+    PERFORM pg_notify('nessie_queue', 'trigger.circuit-alert');
   END IF;
   RETURN true;
 END;

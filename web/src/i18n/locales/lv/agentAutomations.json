@@ -164,5 +164,9 @@
       "Šīs darbplūsmas dosjē saglabāšana izlaiž automātisku AI iegulšanas ievietošanu rindā. Pilns dosjē paliek pieejams caur uzdevuma/CRM dokumentu saitēm un tiešiem lasījumiem. Teksta fragmenti un noteiktās dokumentu saites joprojām tiek saglabātas, bet semantiskā meklēšana un automātiska atcerēšanās, kam vajadzīgas izlaistās iegulšanas, nav apsolītas. Tas ir ierobežojums tikai šai darbībai, nevis pastāvīgs aizliegums atsevišķi atļautai indeksēšanai.",
       "Ģeneratīvais darbs izmanto pētnieka atļauto vietējo ceļu bez mākoņa rezerves. Izvietošanas iegulšana un indeksēšana ir atsevišķa apstrādes robeža. Sponsorēšana nesniedz pētniekam pasta vai Outbox sūtīšanas tiesības un nemanto koordinatora privātās korekcijas vai atmiņu."
     ]
+  },
+  "failurePause": {
+    "title": "Apturēšana pēc kļūdām",
+    "text": "Ieplānots trigeris tiek apturēts pēc trim secīgām kļūmēm. Apskatiet kļūdu sadaļā Trigeri un pēc labojuma atsāciet darbību."
   }
 }

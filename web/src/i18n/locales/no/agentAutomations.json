@@ -164,5 +164,9 @@
       "Lagring av dossieret i denne arbeidsflyten hopper over automatisk AI-embedding-køsetting. Det fullstendige dossieret er fortsatt tilgjengelig via dokumentlenkene på saken/CRM og direkte lesing. Tekstbiter og deterministiske dokumentlenker lagres fortsatt; semantisk søk og automatisk gjenfinning som krever de utelatte embeddingene, lover vi ikke. Dette er en begrensning for denne operasjonen, ikke et varig forbud mot separat autorisert indeksering.",
       "Generativt arbeid bruker forskerens godkjente lokale kjøring uten reserve i skyen. Embeddings og indeksering i driften er en egen behandlingsgrense. Sponsorering gir forskeren ingen rett til å sende e-post eller Outbox, og arver ikke koordinatorens private rettinger eller minne."
     ]
+  },
+  "failurePause": {
+    "title": "Pause etter feil",
+    "text": "En planlagt utløser settes på pause etter tre feil på rad. Se feilen under Utløsere, og fortsett etter at den er rettet."
   }
 }

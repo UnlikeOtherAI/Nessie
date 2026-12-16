@@ -159,5 +159,9 @@
       "Alegeți un bilet pentru a-l deschide pe propria tablă. Utilizați numele panourilor de deasupra listei pentru a vedea restul lucrării. <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> și <strong>Awaiting approval</strong> numără lucrările care necesită atenție.",
       "<strong>Ultimele documente</strong> afișează cele mai recente documente modificate. Alegeți unul pentru al deschide sau alegeți <strong>Docs</strong> pentru a răsfoi folderele proiectului."
     ]
+  },
+  "liveVerification": {
+    "title": "Verificare în mediul publicat",
+    "text": "În setările proiectului, alege site-ul HTTPS publicat și, opțional, un panou de test al echipei. Tichetul rămâne deschis până când verificările reușesc."
   }
 }

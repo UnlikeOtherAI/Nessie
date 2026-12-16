@@ -54,6 +54,7 @@ export const LiveVerificationProofSchema = z.object({
   flows: LiveVerificationFlowSchema.array().max(100).default([]),
 })
 
+export type LiveVerificationEval = z.infer<typeof LiveVerificationEvalSchema>
 export type LiveVerificationTarget = z.infer<typeof LiveVerificationTargetSchema>
 export type LiveVerificationProof = z.infer<typeof LiveVerificationProofSchema>
 export type LiveVerificationFlow = z.infer<typeof LiveVerificationFlowSchema>

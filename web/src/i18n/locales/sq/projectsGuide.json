@@ -159,5 +159,9 @@
       "Zgjidhni një biletë për ta hapur në tabelën e vet. Përdorni emrat e tabelave mbi listë për të parë pjesën tjetër të punës. Numërimet <strong>Me vonesë</strong>, <strong>Urgjente</strong>, <strong>Dështoi</strong> dhe <strong>Prêt miratimin</strong> sinjalizojnë punën që kërkon vëmendje.",
       "<strong>Dokumentet e fundit</strong> tregojnë dokumentet e ndryshuara së fundmi. Zgjidhni njërin për ta hapur ose zgjidhni <strong>Dokumentet</strong> për të shfletuar dosjet e projektit."
     ]
+  },
+  "liveVerification": {
+    "title": "Verifikimi në faqen e publikuar",
+    "text": "Në cilësimet e projektit zgjidhni faqen HTTPS të publikuar dhe, nëse duhet, një tabelë testimi të ekipit. Kërkesa mbetet e hapur derisa të kalojnë kontrollet."
   }
 }

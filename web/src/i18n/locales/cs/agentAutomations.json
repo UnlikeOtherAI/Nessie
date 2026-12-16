@@ -164,5 +164,9 @@
       "Uložení tohoto dossier vynechává automatické zařazení AI vkládání do fronty. Úplné dossier zůstává dostupné prostřednictvím odkazů na dokumenty z úkolu a z CRM a přímým čtením. Textové části a deterministické odkazy na dokumenty se ukládají dál; sémantické hledání a automatické vybavování, které vyžadují vynechaná vkládání, se nezaručují. Jde o omezení konkrétní operace, nikoli o trvalý zákaz samostatně schválené indexace.",
       "Generativní práce používá schválenou místní linku výzkumníka bez záložního cloudu. Vkládání a indexace nasazení jsou samostatnou hranicí zpracování. Sponzorování nedává výzkumníkovi práva k odesílání pošty ani do Odchozích zpráv a nedědí soukromé opravy ani paměť koordinátora."
     ]
+  },
+  "failurePause": {
+    "title": "Pozastavení po selháních",
+    "text": "Naplánovaný trigger se po třech po sobě jdoucích selháních pozastaví. V části Triggery si přečtěte chybu a po opravě ho obnovte."
   }
 }

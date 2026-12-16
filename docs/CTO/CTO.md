@@ -129,3 +129,13 @@ Offer a work team a shared CTO in **Admin → Agent Store** with a reviewed guid
 | What exactly was in the supplied Claude Ship research? | [Access and commands, sections 1–4](research-access-and-commands.md), [review, stewardship and approvals, sections 5–7](research-review-steward-approvals.md), [costs, hosting and evidence, sections 8–13](research-cost-hosting-and-evidence.md) |
 
 The three research chapters preserve the supplied December 2026 report, including its disagreements, figures, provider-specific rules and evidence limits. They are background for the design. Anthropic documents the division between findings, repairs and approval policy, with GitHub enforcing repository branch rules. [Claude Ship](https://code.claude.com/docs/en/claude-ship) · [Code Review](https://code.claude.com/docs/en/code-review) · [PR Steward](https://code.claude.com/docs/en/pr-steward)
+
+
+## Release acceptance
+
+Independently review and test the exact candidate before moving it to Review.
+For database, schema and wake changes, run the real PostgreSQL tests and
+migration lint before that review. For projects and tickets that require it,
+completion needs the [observed deployed revision and passing live Evals](../standards/live-verification.md).
+A failed flow goes back to In progress. A blocked flow stays open for the
+necessary human step.

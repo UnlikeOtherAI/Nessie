@@ -1,9 +1,10 @@
+import { createHash } from 'node:crypto'
 import { pushEndpointCandidateIds } from './push-source-authority.js'
 import type { PushAuthorityDeps } from './push-recipient-authority.js'
 import type { PrismaClient } from '@prisma/client'
-import type { TriggerHealthAlertJobPayload } from '@nessie/schemas'
+import { HumanAuthorizationOriginSchema, type TriggerHealthAlertJobPayload } from '@nessie/schemas'
 import { installHooksFor } from '@nessie/team-admin'
-import { privateTriggerOwnerOf, triggerVisibilityOf } from '@nessie/db'
+import { privateTriggerOwnerOf, triggerVisibilityOf, channelRoomTeamId } from '@nessie/db'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
@@ -30,7 +31,7 @@ import {
  */
 
 export type TriggerHealthDispatchPrisma = PushDeliveryPrisma &
-  Pick<PrismaClient, 'agentTrigger' | 'organizationMember' | 'user' | 'userAlert'>
+  Pick<PrismaClient, 'agentTrigger' | 'organizationMember' | 'teamMember' | 'user' | 'userAlert'>
 
 export type TriggerHealthDispatchDeps = PushAuthorityDeps & {
   prisma: TriggerHealthDispatchPrisma
@@ -48,6 +49,8 @@ type TriggerContext = {
   internalEvent: { eventName: string; scopeRef: string } | null
   name: string
   organizationId: string
+  teamId: string | null
+  configuredBy: string | null
   triggerOwnerUserId: string | null
   triggerVisibility: 'private' | 'team'
   healthRevision: number
@@ -77,6 +80,7 @@ const loadTriggerContext = async (
           organizationId: true,
           ownerUserId: true,
           visibility: true,
+          teamId: true,
         },
       },
       agentId: true,
@@ -86,9 +90,9 @@ const loadTriggerContext = async (
       name: true,
       scopeRef: true,
       status: true,
-      targetChannel: { select: { organizationId: true } },
+      targetChannel: { select: { organizationId: true, teamId: true, project: { select: { teamId: true } } } },
       type: true,
-      workflowInstallation: { select: { organizationId: true } },
+      workflowInstallation: { select: { organizationId: true, teamId: true } },
     },
   })
   if (!trigger) return null
@@ -103,7 +107,13 @@ const loadTriggerContext = async (
   const revision = config && typeof config === 'object' && !Array.isArray(config)
     ? config['visibilityRevision'] : null
 
+  const settings = config && typeof config === 'object' && !Array.isArray(config) ? config : {}
+  const authorizer = HumanAuthorizationOriginSchema.safeParse(settings['authorizerOrigin']).data
+  const owner = settings['installedByUserId']
   return {
+    teamId: trigger.workflowInstallation?.teamId ?? trigger.agent?.teamId
+      ?? (trigger.targetChannel ? channelRoomTeamId(trigger.targetChannel) : null),
+    configuredBy: authorizer?.userId ?? (typeof owner === 'string' ? owner : null),
     agentOwnerUserId: trigger.agent?.ownerUserId ?? null,
     agentVisibility: trigger.agent?.visibility ?? null,
     internalEvent: trigger.eventName && trigger.scopeRef
@@ -226,7 +236,16 @@ export const handleTriggerHealthAlert = async (
   }
 
   const recipients = await resolveRecipients(deps.prisma, payload.triggerId, context)
-  const recipientIds = [...new Set(recipients.userIds)]
+  let recipientIds = [...new Set(recipients.userIds)]
+  if (payload.scheduledFailure) {
+    if (!context.teamId) return summary
+    const members = await deps.prisma.teamMember.findMany({ where: {
+      teamId: context.teamId, userId: { in: recipientIds },
+    }, select: { userId: true }, orderBy: { userId: 'asc' } })
+    const responsible = members.find(member => member.userId === context.configuredBy) ?? members[0]
+    recipientIds = responsible ? [responsible.userId] : []
+    recipients.path = `/admin/automations/triggers/${payload.triggerId}`
+  }
   if (recipientIds.length === 0) {
     return summary
   }
@@ -237,10 +256,13 @@ export const handleTriggerHealthAlert = async (
   // `user_alerts` is unique on (user_id, event_key), so a redelivered job or a
   // repeat failure in the same state cannot produce a second row.
   const eventKey = `trigger-health:${payload.triggerId}:${payload.healthRevision}`
+  const circuitAlertId = createHash('sha256').update(eventKey).digest('hex').slice(0, 32)
+    .replace(/^(........)(....)(....)(....)(............)$/u, '$1-$2-$3-$4-$5')
   await deps.prisma.userAlert.createMany({
     data: recipientIds.map((userId) => ({
       eventKey,
       kind: 'trigger_health' as const,
+      ...(payload.scheduledFailure ? { id: circuitAlertId, metadata: { scheduledFailure: payload.scheduledFailure } } : {}),
       organizationId: context.organizationId,
       triggerId: payload.triggerId,
       ...(recipients.commsEndpointId ? { commsEndpointId: recipients.commsEndpointId } : {}),
@@ -248,6 +270,8 @@ export const handleTriggerHealthAlert = async (
     })),
     skipDuplicates: true,
   })
+
+  if (payload.scheduledFailure) return summary
 
   const { apnsCreds, fcmCreds } = await loadPushCredentials(deps)
   if (!apnsCreds && !fcmCreds && !deps.webPush) {

@@ -23,6 +23,9 @@ BEGIN
   THEN
     RETURN NULL;
   END IF;
+  IF TG_OP <> 'DELETE' AND EXISTS (SELECT 1 FROM tasks WHERE id = NEW.task_id AND status = 'done') THEN
+    RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = 'REOPEN_TICKET_BEFORE_EDITING_LIVE_EVAL';
+  END IF;
   UPDATE tasks SET live_verification_required = true, live_verification_revision = live_verification_revision + 1
     WHERE id = CASE WHEN TG_OP = 'DELETE' THEN OLD.task_id ELSE NEW.task_id END;
   RETURN NULL;
@@ -90,8 +93,10 @@ DECLARE
 BEGIN
   IF EXISTS (SELECT 1 FROM board_columns WHERE id = NEW.column_id AND category = 'done') THEN
     SELECT * INTO ticket FROM tasks WHERE id = NEW.task_id FOR NO KEY UPDATE;
-    PERFORM public.require_verified_task_delivery(ticket.project_id, ticket.live_verification_required,
-      ticket.live_verification_revision, ticket.live_verification);
+    IF ticket.status <> 'done' THEN
+      PERFORM public.require_verified_task_delivery(ticket.project_id, ticket.live_verification_required,
+        ticket.live_verification_revision, ticket.live_verification);
+    END IF;
   END IF;
   RETURN NEW;
 END;
@@ -116,3 +121,21 @@ CREATE TABLE live_verification_challenges (
   finished_at timestamp(3)
 );
 CREATE INDEX live_verification_challenges_expires_at_idx ON live_verification_challenges (expires_at);
+
+
+CREATE FUNCTION public.guard_ticket_work_live_completion() RETURNS trigger
+LANGUAGE plpgsql SET search_path FROM CURRENT AS $$
+DECLARE
+  ticket tasks%ROWTYPE;
+BEGIN
+  SELECT * INTO ticket FROM tasks WHERE id = NEW.task_id FOR NO KEY UPDATE;
+  PERFORM public.require_verified_task_delivery(ticket.project_id, ticket.live_verification_required,
+    ticket.live_verification_revision, ticket.live_verification);
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER guard_ticket_work_live_completion
+BEFORE UPDATE OF status, ended_reason ON agent_ticket_work FOR EACH ROW
+WHEN (NEW.status = 'done' AND NEW.ended_reason = 'merged' AND OLD.status IS DISTINCT FROM NEW.status)
+EXECUTE FUNCTION public.guard_ticket_work_live_completion();

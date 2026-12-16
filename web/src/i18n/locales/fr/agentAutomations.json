@@ -164,5 +164,9 @@
       "L’enregistrement du dossier de ce workflow omet la mise en file automatique des embeddings IA. Le dossier complet reste disponible via ses liens de documents ticket/CRM et les lectures directes. Les fragments de texte et les liens de documents déterministes restent enregistrés ; la recherche sémantique et le rappel automatique qui nécessitent les embeddings omis ne sont pas garantis. C’est une limitation propre à cette opération, et non une interdiction permanente de l’indexation autorisée séparément.",
       "Le travail génératif utilise la voie locale autorisée du chercheur, sans repli vers le cloud. Les embeddings et l’indexation du déploiement forment une frontière de traitement distincte. Le parrainage ne donne au chercheur aucun droit d’envoi de courriel ou depuis l’Outbox, et il n’hérite d’aucune correction privée ni mémoire du coordinateur."
     ]
+  },
+  "failurePause": {
+    "title": "Pause après plusieurs échecs",
+    "text": "Un déclencheur planifié se met en pause après trois échecs consécutifs. Consultez l’erreur sous Déclencheurs et reprenez après correction."
   }
 }

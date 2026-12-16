@@ -159,5 +159,9 @@
       "Válassz ki egy jegyet a saját tábláján való megnyitásához. A lista feletti táblanevekkel tekintsd meg a munka többi részét. A <strong>Lejárt</strong>, <strong>Sürgős</strong>, <strong>Sikertelen</strong> és <strong>Jóváhagyásra vár</strong> számok a figyelmet igénylő munkát jelzik.",
       "A <strong>Legutóbbi dokumentumok</strong> a legutóbb módosított dokumentumokat mutatja. Válassz egyet a megnyitásához, vagy válaszd a <strong>Dokumentumok</strong> lehetőséget a projekt mappáinak böngészéséhez."
     ]
+  },
+  "liveVerification": {
+    "title": "Éles ellenőrzés",
+    "text": "A projektbeállításokban válaszd ki a telepített HTTPS-webhelyet és szükség esetén a csapat teszttábláját. A jegy az ellenőrzések sikeréig nyitva marad."
   }
 }

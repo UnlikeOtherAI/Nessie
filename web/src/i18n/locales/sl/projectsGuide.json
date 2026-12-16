@@ -159,5 +159,9 @@
       "Izberite vstopnico, da jo odprete na lastni tabli. Z imeni tabel nad seznamom si oglejte preostalo delo. Števila <strong>Zapadlo</strong>, <strong>Nujno</strong>, <strong>Neuspešno</strong> in <strong>Čaka na odobritev</strong> označujejo delo, ki potrebuje pozornost.",
       "<strong>Najnovejši dokumenti</strong> prikazujejo nazadnje spremenjene dokumente. Izberite enega, da ga odprete, ali izberite <strong>Dokumenti</strong>, da brskate po mapah projekta."
     ]
+  },
+  "liveVerification": {
+    "title": "Preverjanje v objavljenem okolju",
+    "text": "V nastavitvah projekta izberite objavljeno spletno mesto HTTPS in po potrebi preskusno tablo ekipe. Zahtevek ostane odprt, dokler preverjanja ne uspejo."
   }
 }

@@ -47,3 +47,13 @@ Use one Forgejo ticket with T3's PR features disabled. Repeat against GitHub wit
 - Disconnect the Computer, post a human comment, edit it and replay a bot review. Drop a webhook and restart the worker. The scheduled read recovers the missing feedback. The original session receives each current action once on reconnect. Unchanged checks spend no model tokens.
 - Change the base, introduce a conflict and push a repair. Verify that the old candidate cannot pass. Test an immediate automatic merge on a prototype and a human decision on a second project in the same team. Revoke automation while queued and report the host's actual result.
 - Close one PR and include its commit through another. Preserve both PR histories. Confirm inclusion separately from approval, merge and deployment. A closed PR alone proves none of them.
+
+
+### After the merge
+
+The Delivery Manager reads the deployed SHA from the
+[live verification target](../standards/live-verification.md) before running
+the declared live Evals. Read the evidence on the ticket. Route failure and
+its trace to the original writer through the ticket wake. A missing target or
+Live-Blocked outcome keeps the ticket open. Settle the T3 delivery thread
+after verified completion.

@@ -23,6 +23,7 @@ export const registerHealthRoutes = (app: FastifyInstance, deps: HealthRouteDeps
   // probes liveness (rather than readiness) also stops routing here instead of
   // watching requests land on a replica that is closing its sockets.
   app.get('/api/health', { config: { public: true } }, async (request, reply) => {
+    reply.header('cache-control', 'no-store')
     const draining = isDraining(lifecycle)
     if (draining) suppressApiResponseFault(request)
     const payload = createApiResponse({

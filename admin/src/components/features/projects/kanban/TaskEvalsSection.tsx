@@ -1,6 +1,7 @@
+import { LiveEvalDeclaration } from './LiveEvalDeclaration'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TASK_EVAL_LIMIT, taskEvalPercent, type EditTaskEvalsBody, type TaskEvalsRecord } from '@nessie/schemas'
+import { TASK_EVAL_LIMIT, taskEvalPercent, type EditTaskEvalsBody, type LiveVerificationEval, type TaskEvalsRecord } from '@nessie/schemas'
 import { useEditTaskEvals, useTaskEvals } from '../../../../facades/tasks/evals'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useAutosave } from '../../../../hooks/useAutosave'
@@ -92,8 +93,10 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
     save({ [key]: write })
   }
   const newTitle = creation.draft.title ?? ''
+  const [liveEval, setLiveEval] = useState<LiveVerificationEval | null | undefined>(undefined)
   const add = (title: string) => act(`add:${title}`, async () => {
-    await edit({ action: 'add', title })
+    await edit({ action: 'add', title, liveVerification: liveEval ?? undefined })
+    setLiveEval(undefined)
     creation.setDraft((draft) => draft.title?.trim() === title ? {} : draft)
   })
   const check = (evalId: string, checked: boolean) => {
@@ -112,7 +115,7 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   // A reader of a ticket with no evals has nothing to learn here.
   if (!canEdit && data.evals.length === 0) return null
   const busy = writes.state === 'saving'
-  const canAdd = Boolean(newTitle.trim()) && data.evals.length < TASK_EVAL_LIMIT
+  const canAdd = liveEval !== null && Boolean(newTitle.trim()) && data.evals.length < TASK_EVAL_LIMIT
   const shown = data.evals.map((entry) => ({ ...entry, checked: ticks[entry.id] ?? entry.checked }))
   const progress = shown.length
     ? { total: shown.length, checked: shown.filter((entry) => entry.checked).length } : null
@@ -204,6 +207,7 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
           </button>
         </div>
       ) : null}
+      {canEdit ? <LiveEvalDeclaration key={data.evals.length} onChange={setLiveEval} /> : null}
       {canEdit ? <SaveStatus error={error} onRetry={writes.retry} state={writes.state} /> : null}
     </section>
   )

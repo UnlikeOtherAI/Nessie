@@ -1,10 +1,12 @@
-import type { LiveVerificationProof, LiveVerificationState } from '@nessie/schemas'
+import type { LiveVerificationFlow, LiveVerificationProof, LiveVerificationState } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useAdmittedQuery, useApiMutation } from '../../../facades/shared/api-hooks'
 import { projectSettingsPath } from '../../../navigation/project-sections'
 import { Pill } from '../../primitives/Pill'
 import { Card } from '../../shared/Card'
+import { LiveObservedFlows, type ObservedFlow } from './LiveObservedFlows'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 
 const tones = {
   target_required: 'warning',
@@ -25,17 +27,20 @@ type Verification = {
   environment: string | null
   state: LiveVerificationState
   proof: LiveVerificationProof | null
+  observations: ObservedFlow[]
 }
 
 export function LiveVerificationPanel({ taskId, canCheck = false }: { taskId: string; canCheck?: boolean }) {
   const { t } = useTranslation('projects')
+  const isAdmin = useIsOrganizationAdmin()
   const path = `/api/v1/tasks/${taskId}/live-verification`
   const verification = useAdmittedQuery<Verification | null>({
     queryKey: generation => ['live-verification', generation, taskId],
     path,
   })
   const check = useApiMutation({
-    mutationFn: api => api.post(`${path}/check`, {}),
+    mutationFn: (api, observations: Omit<LiveVerificationFlow, 'title'>[] | undefined) => api.post(`${path}/check`,
+      observations ? { observations, expectedDeployedSha: verification.data?.proof?.deployedSha } : {}),
     onSuccess: () => { void verification.refetch() },
   })
   const result = verification.data
@@ -66,6 +71,9 @@ export function LiveVerificationPanel({ taskId, canCheck = false }: { taskId: st
         <p className="whitespace-pre-wrap text-[color:var(--tx2)]">{flow.detail}</p>
       </li>)}
     </ul> : null}
+    {canCheck && isAdmin && proof?.deployedSha && state !== 'verified' && result.observations?.length
+      ? <LiveObservedFlows flows={result.observations} key={proof.deployedSha} pending={check.isPending}
+          submit={check.mutate} /> : null}
     {check.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">{t('verification.checkError')}</p> : null}
     {state === 'target_required' ? <Link to={projectSettingsPath(result.projectId, 'verification')}>
       {t('verification.openSettings')}

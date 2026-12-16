@@ -164,5 +164,9 @@
       "Shranjevanje dosjeja v tem delovnem toku izpusti samodejno dodajanje vdelav AI v čakalno vrsto. Celoten dosje ostane na voljo prek povezav do dokumentov naloge/CRM in neposrednih branj. Besedilni deli in deterministične povezave do dokumentov se še vedno shranjujejo; semantično iskanje in samodejni priklic, ki potrebujeta izpuščene vdelave, nista zagotovljena. To je omejitev te operacije, ne trajna prepoved ločeno odobrenega indeksiranja.",
       "Generativno delo uporablja odobren lokalni pas raziskovalca brez rezervne uporabe oblaka. Vdelave in indeksiranje nasadite so ločena meja obdelave. Sponzoriranje raziskovalcu ne daje pravic za pošiljanje pošte ali iz odhodnega nabiralnika in ne podeduje nobenih zasebnih popravkov ali spomina koordinatorja."
     ]
+  },
+  "failurePause": {
+    "title": "Premor po napakah",
+    "text": "Načrtovani sprožilec se ustavi po treh zaporednih napakah. V razdelku Sprožilci si oglejte napako in po popravku nadaljujte."
   }
 }
