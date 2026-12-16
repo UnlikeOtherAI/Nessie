@@ -112,7 +112,8 @@
     "title": "Komentari, datoteke, dokumenti i oznake",
     "text": [
       "Kliknite karticu da je otvorite. Svako polje se sprema čim ga promijenite.",
-      "Zadatak prikazuje cijeli opis kad ga otvorite; dug opis čini da se zadatak pomiče. Odaberite <strong>Uredi opis</strong> ili kliknite tekst da ga promijenite."
+      "Zadatak prikazuje cijeli opis kad ga otvorite; dug opis čini da se zadatak pomiče. Odaberite <strong>Uredi opis</strong> ili kliknite tekst da ga promijenite.",
+      "U kanalu projekta zamoli dijeljenog agenta s potrebnim ovlastima da pronađe zadatak po ključu ili tekstu i poveže ga s dogovorenim planom. Ako članovi projekta ne mogu čitati dokument, ti odlučuješ želiš li izraditi kopiju."
     ],
     "items": [
       "<strong>Komentari</strong>: pišite u okvir na dnu i odaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje datoteku, bilo kao dokument ili kao privitak. Vlastite komentare možete urediti ili obrisati iz njihova izbornika.",

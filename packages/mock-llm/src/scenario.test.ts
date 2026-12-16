@@ -84,3 +84,11 @@ test('parseScenario defaults latency, usage, and tool-call arguments', () => {
   }
   assert.equal(scenario.defaults.model, 'mock-model')
 })
+
+test('the collaboration journey edits the seeded page at its seeded version', async () => {
+  const scenario = await loadScenario('collab-presence-agent')
+  const edit = scenario.turns.flatMap(turn => 'toolCalls' in turn ? turn.toolCalls : [])
+    .find(call => call.toolName === 'kb_document_edit')
+  assert.equal(edit?.arguments.pageId, '__PAGE__')
+  assert.equal(edit?.arguments.baseVersionId, '__VERSION__')
+})

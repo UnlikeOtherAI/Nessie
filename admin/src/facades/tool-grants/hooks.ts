@@ -1,3 +1,4 @@
+import { useTicketToolCopy } from '../tools/ticket-tool-copy'
 import type { QueryClient } from '@tanstack/react-query'
 import type {
   AgentToolPolicyTarget,
@@ -79,7 +80,9 @@ export const useMcpToolRegistry = (filters: ToolRegistryFilters = {}, enabled = 
   const scope = me
     ? { isOrganizationAdmin, organizationId: me.context.organizationId, teamId: me.context.teamId, userId: me.user.id }
     : null
+  const select = useTicketToolCopy<McpToolRegistryRecord>()
   return useApiQuery<McpToolRegistryRecord[]>({
+    select,
     enabled: enabled && scope !== null,
     path: withQueryParams('/api/v1/integrations/mcp/tools', filters),
     queryKey: scope ? mcpToolRegistryKey(scope, enabled, filters) : [...mcpKeys.tools, 'signed-out'],

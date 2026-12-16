@@ -17,7 +17,10 @@ test('the Designer catalogue keeps project-delegated PA tools visible to the own
     organizationId: 'org-1',
   })
 
-  assert.ok(catalogue.togglable.some((entry) => entry.key === 'ticket_create'))
+  for (const key of ['ticket_create', 'ticket_search', 'ticket_document_link_add']) {
+    assert.ok(catalogue.togglable.some(entry => entry.key === key), key)
+  }
+  assert.ok(catalogue.restricted.some(entry => entry.key === 'ticket_search_remote'))
   assert.ok(catalogue.restricted.some((entry) => entry.key === 'ticket_board_create'))
   assert.ok(catalogue.restricted.some((entry) => entry.key === 'authored_message_search'))
 })

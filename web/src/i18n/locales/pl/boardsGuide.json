@@ -112,7 +112,8 @@
     "title": "Komentarze, pliki, dokumenty i etykiety",
     "text": [
       "Kliknij kartę, aby ją otworzyć. Każde pole zapisuje się przy zmianie.",
-      "Zgłoszenie pokazuje cały opis po otwarciu; długi opis sprawia, że zgłoszenie się przewija. Wybierz <strong>Edytuj opis</strong> albo kliknij tekst, aby go zmienić."
+      "Zgłoszenie pokazuje cały opis po otwarciu; długi opis sprawia, że zgłoszenie się przewija. Wybierz <strong>Edytuj opis</strong> albo kliknij tekst, aby go zmienić.",
+      "Na kanale projektu poproś współdzielonego agenta z odpowiednimi uprawnieniami o znalezienie zgłoszenia według klucza lub tekstu i powiązanie go z uzgodnionym planem. Jeśli członkowie projektu nie mogą odczytać dokumentu, Ty decydujesz, czy utworzyć kopię."
     ],
     "items": [
       "<strong>Komentarze</strong>: pisz w polu na dole i wybierz <strong>Opublikuj</strong>. <strong>Załącz</strong> dodaje plik, jako dokument albo jako załącznik. Własne komentarze można edytować lub usuwać z ich menu.",

@@ -5,6 +5,8 @@ import { SYSTEM_TOOL_DEFINITIONS } from '../src/index.js'
 
 const TICKET_TOOL_IDS = [
   'ticket_list',
+  'ticket_search',
+  'ticket_document_link_add',
   'ticket_read',
   'ticket_checklist_read',
   'ticket_checklist_apply',
@@ -40,7 +42,7 @@ test('a lendable project tool never requires a projectId and says what omitting 
   })
   assert.deepEqual(
     takingProject.map((tool) => tool.id).sort(),
-    ['ticket_board_create', 'ticket_board_read', 'ticket_create', 'ticket_label_create', 'ticket_labels_read', 'ticket_list'],
+    ['ticket_board_create', 'ticket_board_read', 'ticket_create', 'ticket_label_create', 'ticket_labels_read', 'ticket_list', 'ticket_search'],
   )
   for (const tool of takingProject) {
     const parameters = tool.parameters as {
@@ -50,6 +52,10 @@ test('a lendable project tool never requires a projectId and says what omitting 
     assert.equal(parameters.required?.includes('projectId') ?? false, false, `${tool.id} requires projectId`)
     const description = parameters.properties.projectId.description
     assert.match(description, /An agent working in its own project channel omits it/)
+    if (tool.id === 'ticket_search') {
+      assert.match(description, /Personal Assistant may omit it to search all accessible projects/)
+      continue
+    }
     // Omitting it is promised only where the handler honours it: the PA is
     // never defaulted, so it is told to name the project — and project_list is
     // addressed to it by name, never offered to an agent that does not hold it.
@@ -90,4 +96,10 @@ test('Checklist is a task-owned operation family with no private template argume
     assert.equal(tool.personalAssistantOnly, true)
     assert.doesNotMatch(JSON.stringify(tool.parameters), /templateId|agentId/)
   }
+})
+
+test('reading a ticket describes how to find it and follow its linked pages', () => {
+  const read = SYSTEM_TOOL_DEFINITIONS.find(tool => tool.id === 'ticket_read')
+  assert.match(read!.description, /ticket_search/)
+  assert.match(read!.description, /pageId/)
 })

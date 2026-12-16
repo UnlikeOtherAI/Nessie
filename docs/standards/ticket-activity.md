@@ -84,11 +84,11 @@ require project modification access; read-only Knowledge access is sufficient
 because linking does not edit the source. Audit events record the link change and the
 content-free `task.activity` event refreshes open tickets.
 
-A paired program adds a link with `nessie_task_document_link_add`, which runs the
-same gate, policy and shared command and needs `boards_write` and `documents_read`.
-Its `copy_required` answer hands the copy to the person and writes no link
-([paired agents](paired-agents.md#the-tools)). Removing a link and a built-in
-agent tool for links have no caller outside the app yet.
+[Paired agents](paired-agents.md#the-tools) use `nessie_task_document_link_add`
+with `boards_write` and `documents_read`. It shares the command and access checks
+with `ticket_document_link_add`. Paired agents and the Personal Assistant return
+`copy_required` for a person to handle. Project chat refuses without preparing
+a copy or confirming the page exists. Only the app offers link removal.
 
 ## Access: one predicate, asked everywhere
 
@@ -453,8 +453,8 @@ reads say who made the change and how the call was authenticated.
 | Surface | Tools | Reaches |
 |---|---|---|
 | MCP (`POST /mcp`, `api/src/mcp/tools/`) | `nessie_task_comment_{list,add,update,delete}`, `nessie_task_attachment_{list,add,get,remove}`, `nessie_label_{list,create,update,delete}`, `nessie_task_type_{list,create,update,delete}`, `labelIds`, `typeId` and `parentTaskId` on `nessie_task_create`/`nessie_task_update`, `types` and `epics` on `nessie_board_get`, `parent` and `progress` on `nessie_task_get`; `nessie_task_search` over the search `ticket_search` runs; `documents` on `nessie_task_get` from `listTaskDocumentLinks`, readable links only | `boards_read` / `boards_write`; `documents` also needs `documents_read` |
-| Personal Assistant builtins (`packages/runtime/src/builtin-ticket-tools.ts`, `worker/src/run/pa-tools/ticket-*.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_{list,add,update,delete}`, `ticket_attachment_{list,add,remove}`, `labelIds`, `typeId` and `parentTicketId` on `ticket_create`/`ticket_update`; `typeId`, `isEpic` and `parentTicketId` on `ticket_search`; `ticket_read` names a ticket's epic or an epic's tickets; each board read names the board's types | `personalAssistantOnly` |
-| Peer subset (`PEER_PROJECT_TOOL_IDS`, `worker/src/run/execute/run-setup.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_list`, `ticket_comment_add`, `ticket_attachment_list`, `ticket_attachment_add` | a shared agent in a project channel, per explicit grant |
+| Personal Assistant builtins (`packages/runtime/src/builtin-ticket-tools.ts`, `worker/src/run/pa-tools/ticket-*.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_{list,add,update,delete}`, `ticket_attachment_{list,add,remove}`, `ticket_document_link_add`, `labelIds`, `typeId` and `parentTicketId` on `ticket_create`/`ticket_update`; `typeId`, `isEpic` and `parentTicketId` on `ticket_search`; `ticket_read` names a ticket's epic or an epic's tickets; each board read names the board's types | `personalAssistantOnly` |
+| Peer subset (`PEER_PROJECT_TOOL_IDS`, `worker/src/run/execute/run-tool-admission.ts`) | `ticket_labels_read`, `ticket_label_create`, `ticket_comment_list`, `ticket_comment_add`, `ticket_attachment_list`, `ticket_attachment_add`, project-only `ticket_search`, `ticket_document_link_add` (person chooses any copy), readable document ids on `ticket_read` | a shared agent in a project channel, per explicit grant |
 
 - **Each tool calls the same `@nessie/team-admin` function the route calls**,
   with a `TaskActor` built the way the route builds one, and publishes the same

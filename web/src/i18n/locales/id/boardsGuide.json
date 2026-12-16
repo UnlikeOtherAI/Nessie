@@ -112,7 +112,8 @@
     "title": "Komentar, berkas, dokumen, dan label",
     "text": [
       "Klik kartu untuk membukanya. Setiap bidang tersimpan saat Anda mengubahnya.",
-      "Sebuah tiket menampilkan seluruh deskripsinya saat dibuka; deskripsi yang panjang membuat tiket dapat digulir. Pilih <strong>Edit deskripsi</strong>, atau klik teksnya, untuk mengubahnya."
+      "Sebuah tiket menampilkan seluruh deskripsinya saat dibuka; deskripsi yang panjang membuat tiket dapat digulir. Pilih <strong>Edit deskripsi</strong>, atau klik teksnya, untuk mengubahnya.",
+      "Di saluran proyek, minta agen bersama yang memiliki izin untuk mencari tiket berdasarkan kunci atau teks dan menautkan rencana yang disepakati. Jika anggota proyek tidak dapat membaca dokumen, Anda yang memutuskan apakah akan membuat salinan."
     ],
     "items": [
       "<strong>Komentar</strong>: tulis di kotak di bagian bawah dan pilih <strong>Posting</strong>. <strong>Lampirkan</strong> menambahkan berkas, baik sebagai dokumen maupun sebagai lampiran. Komentar Anda sendiri dapat diedit atau dihapus dari menunya.",

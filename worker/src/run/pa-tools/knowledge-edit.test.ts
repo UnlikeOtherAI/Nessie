@@ -72,17 +72,19 @@ const makeHarness = (
   targetPage: KnowledgePageRecord,
 ) => {
   const consumedSources = createConsumedSourceSink()
-  const publishCalls: unknown[] = []
-  const versionCalls: unknown[] = []
+  type PublishInput = Parameters<KnowledgeProvider['publishPage']>[0]
+  type VersionInput = Parameters<KnowledgeProvider['addFileVersion']>[0]
+  const publishCalls: PublishInput[] = []
+  const versionCalls: VersionInput[] = []
   const storeCalls: unknown[] = []
   const provider = {
-    addFileVersion: async (input: unknown) => {
+    addFileVersion: async (input: VersionInput) => {
       versionCalls.push(input)
-      return { versionNumber: 2 }
+      return { versionNumber: 2, id: 'version-2' }
     },
     getPage: async () => targetPage,
     getSpace: async () => targetSpace,
-    publishPage: async (input: unknown) => {
+    publishPage: async (input: PublishInput) => {
       publishCalls.push(input)
       return targetPage
     },
@@ -135,11 +137,12 @@ const makeHarness = (
 const edit = (harness: ReturnType<typeof makeHarness>) =>
   runKbDocumentEditTool(
     harness.context,
-    { edits: [{ find: 'old', replace: 'new' }], pageId: 'page-1' },
+    { edits: [{ find: 'old', replace: 'new' }], pageId: 'page-1', baseVersionId: 'version-1' },
     {
       files: harness.files,
       provider: harness.provider,
       readDocument: async () => ({
+        versionId: 'version-1',
         attachmentId: 'attachment-1',
         content: 'old text',
         parentPageId: null,
@@ -154,7 +157,9 @@ test('editing a published agent document republishes only audience-covered conte
 
   const result = await edit(harness)
 
-  assert.equal(harness.publishCalls.length, 1)
+  assert.deepEqual(harness.publishCalls.map(call => call.expectedVersionId), ['version-2'])
+  assert.deepEqual(harness.versionCalls.map(call => call.expectedLatestVersionId), ['version-1'])
+  assert.match(result.outputPreview, /versionId=version-2/)
   assert.deepEqual(harness.consumedSources.list(), [
     { scopeId: 'agent-1', scopeType: 'agent' },
   ])
@@ -175,7 +180,7 @@ test('editing after a wider-audience read retains that basis on the new version'
   // source boundary").
   assert.equal(harness.storeCalls.length, 1)
   assert.equal(harness.versionCalls.length, 1)
-  const [version] = harness.versionCalls as Array<{ basisScopes: unknown[] }>
+  const [version] = harness.versionCalls
   assert.deepEqual(version?.basisScopes, [
     { scopeId: 'project-foreign', scopeType: 'project' },
     { scopeId: 'agent-1', scopeType: 'agent' },

@@ -73,7 +73,7 @@ const shot = async (name, page, { dark = false } = {}) => {
 try {
   const seed = await seedJourney(api)
   const { alex, budgetId, dana, forecastId, mira } = seed
-  model.usePage(forecastId)
+  model.usePage(forecastId, seed.forecastVersionId)
   log(`seeded ${[dana, alex, mira].map((person) => person.displayName).join(', ')} and ${seed.agent.name}`)
   const danaColor = rgb(presenceColorFor(dana.id))
   const alexColor = rgb(presenceColorFor(alex.id))

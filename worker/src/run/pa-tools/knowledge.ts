@@ -34,6 +34,7 @@ import { recordKnowledgeSpaceRead, recordKnowledgeVersionRead } from './knowledg
 import { truncate } from './tool-output.js'
 import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeSpaceAllowed, emailReplyKnowledgeVersionAllowed } from './knowledge-email-reply-scope.js'
 import { publishedOnlyKnowledgeRead } from './knowledge-read-selection.js'
+import { knowledgePageCaption, renderPageTree } from './knowledge-page-outline.js'
 import { announcePageRead } from './collaboration-presence.js'
 import {
   NO_FOLDERS_ON_THIS_CHANNEL,
@@ -48,11 +49,6 @@ export { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './kn
 const MAX_KB_SEARCH_LIMIT = 8
 const DEFAULT_KB_SEARCH_LIMIT = 5
 const MAX_LIST_SPACES = 50
-
-// A published-only projection deliberately hides mutable draft titles. An empty
-// published body still has a readable page, but no caption to use as its link.
-const knowledgePageCaption = (page: Pick<KnowledgePageRecord, 'title' | 'publishedReadOnly'>): string =>
-  page.publishedReadOnly && !page.title.trim() ? 'Untitled published page' : page.title
 
 export const resolveKnowledgeDisclosureViewer = async (
   context: BuiltinToolRuntimeContext,
@@ -261,6 +257,9 @@ export const runKbPageReadTool = async (
   const page = holdsMetadata ? originalPage : { ...originalPage,
     title: knowledgeVersionCaption(version.body) || originalPage.id, labels: [],
   }
+  // Do not reveal a draft id through a direct share or a published-only read.
+  const latestId = holdsMetadata ? page.latestVersion?.id : undefined
+  const latest = latestId && latestId !== version.id ? [`latestVersionId=${latestId}`] : []
   const currentAttachmentId = page.kind === 'file' && holdsMetadata ? page.latestVersion?.attachmentId : undefined
   const attachmentLines = page.kind === 'file'
     ? [version.attachmentId ? `attachmentId=${version.attachmentId}` : '',
@@ -288,7 +287,7 @@ export const runKbPageReadTool = async (
         versionId: version.id, origin, requestRunId: context.run.id,
         allowExternalProcessing: context.runContext?.run.personalInferenceSnapshot == null }, input)
       return { toolName: 'kb_page_read', knowledgeDiscovery: { kind: 'read' }, inputSummary: `pageId=${pageId} versionId=${version.id}`,
-        outputPreview: [`pageId=${pageId} versionId=${version.id}`, ...attachmentLines, ...lines].join('\n') }
+        outputPreview: [`pageId=${pageId} versionId=${version.id}`, ...latest, ...attachmentLines, ...lines].join('\n') }
     }
   } else if (requestsDocumentSections({ ...input,
     action: input.action === 'read' ? undefined : input.action })) {
@@ -308,6 +307,7 @@ export const runKbPageReadTool = async (
       + `kind=${page.kind}`,
     `publishedVersionId=${page.publishedVersionId ?? 'none'}`,
     `versionId=${version.id} versionNumber=${version.versionNumber}`,
+    ...latest,
     ...attachmentLines,
     `characters=${Math.min(offset, plain.length)}-${end} of ${plain.length} nextOffset=${nextOffset ?? 'none'}`,
     `Labels: ${page.labels.length ? page.labels.join(', ') : '(none)'}`,
@@ -321,27 +321,6 @@ export const runKbPageReadTool = async (
     outputPreview: lines.join('\n'),
     toolName: 'kb_page_read',
   }
-}
-
-// Renders a page tree as an indented outline, depth-first, following the
-// provider's own ordering (parentPageId, then position, then title) for
-// sibling order at every level.
-const renderPageTree = (nodes: KnowledgePageTreeNode[], spaceId: string): string => {
-  const byId = new Map(nodes.map((node) => [node.id, node]))
-  const roots = nodes.filter((node) => !node.parentPageId || !byId.has(node.parentPageId))
-  const lines: string[] = []
-  const walk = (node: KnowledgePageTreeNode, depth: number): void => {
-    lines.push(`${'  '.repeat(depth)}- `
-      + `${formatNessieResourceLink({ kind: 'document', id: node.id, name: knowledgePageCaption(node), spaceId })} `
-      + `(pageId=${node.id}, kind=${node.kind}, status=${node.status}, `
-      + `publishedVersionId=${node.publishedVersionId ?? 'none'})`)
-    for (const childId of node.childPageIds) {
-      const child = byId.get(childId)
-      if (child) walk(child, depth + 1)
-    }
-  }
-  for (const root of roots) walk(root, 0)
-  return lines.join('\n')
 }
 
 // Flat listing (no tree — a ticket's documents sit under one folder, not a

@@ -112,7 +112,8 @@
     "title": "Commenti, file, documenti ed etichette",
     "text": [
       "Fai clic su una scheda per aprirla. Ogni campo viene salvato appena lo modifichi.",
-      "Un ticket mostra tutta la descrizione quando lo apri; se è lunga, il ticket scorre. Scegli <strong>Modifica descrizione</strong>, o fai clic sul testo, per cambiarla."
+      "Un ticket mostra tutta la descrizione quando lo apri; se è lunga, il ticket scorre. Scegli <strong>Modifica descrizione</strong>, o fai clic sul testo, per cambiarla.",
+      "Nel canale del progetto, chiedi a un agente condiviso con le autorizzazioni necessarie di cercare un ticket per chiave o testo e di collegarlo al piano concordato. Se i membri del progetto non possono leggere il documento, decidi tu se crearne una copia."
     ],
     "items": [
       "<strong>Commenti</strong>: scrivi nella casella in basso e scegli <strong>Pubblica</strong>. <strong>Allega</strong> aggiunge un file, come documento o come allegato. I tuoi commenti possono essere modificati o eliminati dal loro menu.",

@@ -112,7 +112,8 @@
     "title": "Kommentarer, filer, dokumenter og etiketter",
     "text": [
       "Klikk på et kort for å åpne det. Hvert felt lagres når du endrer det.",
-      "En sak viser hele beskrivelsen når du åpner den; en lang beskrivelse gjør at saken kan scrolles. Velg <strong>Rediger beskrivelse</strong>, eller klikk på teksten, for å endre den."
+      "En sak viser hele beskrivelsen når du åpner den; en lang beskrivelse gjør at saken kan scrolles. Velg <strong>Rediger beskrivelse</strong>, eller klikk på teksten, for å endre den.",
+      "Be en delt agent med de nødvendige tillatelsene i prosjektkanalen om å finne en sak etter nøkkel eller tekst og knytte den avtalte planen til saken. Hvis prosjektmedlemmene ikke kan lese dokumentet, bestemmer du om det skal lages en kopi."
     ],
     "items": [
       "<strong>Kommentarer</strong>: skriv i boksen nederst og velg <strong>Publiser</strong>. <strong>Legg ved</strong> legger til en fil, enten som et dokument eller som et vedlegg. Dine egne kommentarer kan redigeres eller slettes fra menyen deres.",

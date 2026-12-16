@@ -99,7 +99,8 @@ export const projectFor = async (
   }
   if (context.agentKind === 'shared') {
     const binding = await context.prisma.agentBinding.count({
-      where: { agentId: context.agentId, channelId: context.channel.id },
+      where: { agentId: context.agentId, channelId: context.channel.id,
+        channel: { projectId, deletedAt: null, archivedAt: null } },
     })
     if (binding === 0) {
       throw new Error('This agent is no longer bound to this project channel.')
@@ -173,7 +174,9 @@ export const projectTicketFor = async (
   const privateWork = await privateTicketAuthorityFor(context)
   if (privateWork && privateWork.taskId !== ticketId) throw new Error('This work is limited to its assigned ticket.')
   const ticket = await getProjectTask(context.prisma, ticketId, member.organizationId)
-  if (!ticket?.projectId || !(await canTicketMemberReadRunDerived(context, member, ticket.runId ?? null))) {
+  if (!ticket?.projectId
+    || (!privateWork && context.agentKind === 'shared' && ticket.projectId !== context.channel.projectId)
+    || !(await canTicketMemberReadRunDerived(context, member, ticket.runId ?? null))) {
     throw new Error('Ticket not found. Resolve it with ticket_list first.')
   }
   await projectFor(context, member, ticket.projectId)

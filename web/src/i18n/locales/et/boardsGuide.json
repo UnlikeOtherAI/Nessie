@@ -112,7 +112,8 @@
     "title": "Kommentaarid, failid, dokumendid ja sildid",
     "text": [
       "Klõpsa kaardil, et see avada. Iga väli salvestub, kui seda muudad.",
-      "Pilet näitab kogu oma kirjeldust, kui seda avad; pikk kirjeldus muudab pileti kerimiseks. Muutmiseks vali <strong>Muuda kirjeldust</strong> või klõpsa tekstil."
+      "Pilet näitab kogu oma kirjeldust, kui seda avad; pikk kirjeldus muudab pileti kerimiseks. Muutmiseks vali <strong>Muuda kirjeldust</strong> või klõpsa tekstil.",
+      "Palu projekti kanalis vastavate õigustega jagatud agendil leida pileti võtme või teksti järgi õige pilet ja siduda see kokkulepitud plaaniga. Kui projekti liikmed ei saa dokumenti lugeda, otsustad sina, kas teha koopia."
     ],
     "items": [
       "<strong>Kommentaarid</strong>: kirjuta kasti alla ja vali <strong>Postita</strong>. <strong>Manusta</strong> lisab faili kas dokumendina või manusena. Oma kommentaare saab muuta või kustutada nende menüüst.",

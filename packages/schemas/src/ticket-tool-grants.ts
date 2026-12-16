@@ -10,7 +10,7 @@ const INHERITED_WRITES = ['ticket_checklist_apply', 'ticket_checklist_step_updat
 export const TICKET_INHERITED_TOOL_IDS: readonly string[] = [...INHERITED_READS, ...INHERITED_WRITES]
 
 const TICKET_WRITE_GRANTS = ['ticket_create', 'ticket_update', 'ticket_assign', 'ticket_move', 'ticket_transition',
-  'ticket_comment_add', 'ticket_comment_update', 'ticket_comment_delete', 'ticket_attachment_add',
+  'ticket_comment_add', 'ticket_comment_update', 'ticket_comment_delete', 'ticket_attachment_add', 'ticket_document_link_add',
   'ticket_attachment_remove', 'ticket_label_create', 'ticket_iteration_set', 'ticket_archive_done', 'ticket_board_create']
 const TICKET_READ_GRANTS = ['ticket_list', 'ticket_read', 'ticket_board_read', 'ticket_search', 'ticket_search_remote',
   'ticket_people_read', 'ticket_labels_read', 'ticket_comment_list', 'ticket_attachment_list', 'ticket_fields_read']

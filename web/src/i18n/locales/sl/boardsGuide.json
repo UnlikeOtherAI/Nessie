@@ -112,7 +112,8 @@
     "title": "Komentarji, datoteke, dokumenti in oznake",
     "text": [
       "Kliknite kartico, da jo odprete. Vsako polje se shrani, takoj ko ga spremenite.",
-      "Naloga ob odprtju prikaže ves opis; dolg opis povzroči, da se naloga pomika. Izberite <strong>Uredi opis</strong> ali kliknite besedilo, če ga želite spremeniti."
+      "Naloga ob odprtju prikaže ves opis; dolg opis povzroči, da se naloga pomika. Izberite <strong>Uredi opis</strong> ali kliknite besedilo, če ga želite spremeniti.",
+      "V kanalu projekta prosite skupnega agenta z ustreznimi dovoljenji, naj poišče nalogo po ključu ali besedilu in jo poveže z dogovorjenim načrtom. Če člani projekta ne morejo brati dokumenta, o izdelavi kopije odločate vi."
     ],
     "items": [
       "<strong>Komentarji</strong>: pišite v polje na dnu in izberite <strong>Objavi</strong>. <strong>Priloži</strong> doda datoteko, bodisi kot dokument bodisi kot priponko. Svoje komentarje lahko uredite ali izbrišete iz njihovega menija.",

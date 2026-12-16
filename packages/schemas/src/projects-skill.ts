@@ -35,7 +35,7 @@ export const PROJECTS_CATEGORY_SKILL_GUIDE: CategorySkillGuide = {
     'evalId ← ticket_evals_read; add, edit, tick, reorder or remove with ticket_evals_update',
   ],
   links: [
-    { link: TICKET_DOCUMENT_LINK, via: 'kb_list(taskId), ticket_read' },
+    { link: TICKET_DOCUMENT_LINK, via: 'kb_list(taskId), ticket_read, ticket_document_link_add(ticketId, pageId)' },
   ],
   rules: [
     'Find the intended project and board before creating or moving a ticket; do not infer scope from the ambient session.',

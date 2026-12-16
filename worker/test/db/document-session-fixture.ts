@@ -149,7 +149,7 @@ export const contextFor = (
   agentKind: 'shared',
   channel: {
     id: fixture.channelId,
-    organizationId: fixture.organizationId,
+    organizationId: fixture.actorContext.tenant.organizationId,
     systemChannelType: null,
   },
   documentStream,

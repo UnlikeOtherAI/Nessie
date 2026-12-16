@@ -161,6 +161,7 @@ runDatabaseTest(
       const recorder = {
         beginInvocation: () => undefined,
         close: async () => undefined,
+        finalize: async () => undefined,
         finalizeOutstanding: async () => undefined,
         handleToolCallDelta: () => undefined,
         hasOpenSession: () => true,
@@ -176,9 +177,10 @@ runDatabaseTest(
       } satisfies BuiltinToolRuntimeContext['documentStream']
       const context = contextFor(fixture, recorder, editToolCallId)
 
+      const base = await prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId } })
       const result = await runKbDocumentEditTool(
         context,
-        { edits, pageId },
+        { edits, pageId, baseVersionId: base.id },
         {
           provider: interruptingProvider(context, {
             at: 'addFileVersion',
