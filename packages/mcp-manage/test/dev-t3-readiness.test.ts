@@ -213,7 +213,7 @@ test('a bad default cannot lose the project, and invalid legacy options do not d
 })
 
 test('unsafe efforts and project IDs never become choices, defaults or successful matches', async () => {
-  const unsafe = ['https://u:p@', '[redacted]']
+  const unsafe = ['https://u:p@host.example', '[redacted]']
   const kept = { id: 'safe', title: 'Ready' }
   const page = await clientFor({ projects: [kept, ...unsafe.map(id => ({ id, title: 'Hidden' }))],
     nextCursor: null }).projectPreview()

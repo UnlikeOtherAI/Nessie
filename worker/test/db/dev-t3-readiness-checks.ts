@@ -265,7 +265,7 @@ export function readinessChecks(fixture: () => Fixture) {
     const { seed, setup, grant, environmentId, prisma } = fixture()
     const turn = await setup()
     const hostile = 'https://reader:private-value@example.test'
-    const titles = [hostile, 'https://example.test:443', 'person@example.test', 'https://u:p@',
+    const titles = [hostile, 'https://example.test:443', 'person@example.test', 'https://u:p@host.example',
       'https://docs.google.com/document/d/1aB2cD3eF4gH5iJ6kL7mN8oP9qR0sTuvWXyz/edit',
       'https://example.test/0123456789abcdef0123456789abcdef']
     const projects = titles.map((title, i) => ({ id: String(i), title }))
