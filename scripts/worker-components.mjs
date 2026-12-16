@@ -1349,6 +1349,7 @@ export const WORKER_COMPONENTS = [
       'worker/src/run/execute/operator-withheld-tools.ts',
       'worker/src/run/execute/root-technical-admission.ts',
       'worker/src/run/execute/root-tool-admission.ts',
+      'worker/src/run/execute/supervised-run-confinement.ts',
       'worker/src/run/follow-up-review.ts',
       'worker/src/run/generic-worker-result.ts',
       'worker/src/run/message-attachments.ts',
