@@ -192,3 +192,12 @@ test('the widened key grammar stays linear on adversarial input', () => {
     assert.ok(Date.now() - started < 500, 'prefix and suffix groups must not backtrack')
   }
 })
+
+test('a URL followed by an email in JSON is not mistaken for URI userinfo credentials', () => {
+  const payload = JSON.stringify({
+    url: 'https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie/pulls/7',
+    author: 'dev@unlikeotherai.com',
+  })
+  assert.deepEqual(detectSecrets(payload), [])
+  assert.equal(redactDetectedSecrets(payload), payload)
+})
