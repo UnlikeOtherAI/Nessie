@@ -78,13 +78,15 @@ export const KnowledgeDocumentPane = ({
   const convertToSpreadsheet = useConvertToSpreadsheet(selectedSpaceId)
   const fileVersionUpload = useUploadFileVersion(page.id, selectedSpaceId)
   const { search } = useLocation()
-  const versionId = page.kind === 'file' ? new URLSearchParams(search).get('versionId') : null
+  const params = new URLSearchParams(search)
+  const versionId = page.kind === 'file' ? params.get('versionId') : null
+  const pinnedRevision = params.get('draftRevision')
   const reviewedVersion = (fullPage ?? page).latestVersion
-  const { pinned, loading } = usePinnedFileVersion(page.id, reviewedVersion, versionId)
+  const { pinned, loading } = usePinnedFileVersion(page.id, reviewedVersion, versionId, pinnedRevision === null ? undefined : Number(pinnedRevision))
   const filePage = versionId ? { ...page, latestVersion: pinned ?? null } : page
   const root = useRef<HTMLDivElement>(null)
   useFileSiteAgent(root, versionId ? filePage : fullPage ?? page, canWrite && !versionId,
-    (file, baseVersionId) => fileVersionUpload.mutateAsync({ file, baseVersionId }))
+    (file, baseVersionId, baseDraftRevision) => fileVersionUpload.mutateAsync({ file, baseVersionId, baseDraftRevision }))
 
   if (versionId && !pinned) return loading
     ? <Skeleton variant="detail" />
@@ -132,13 +134,13 @@ export const KnowledgeDocumentPane = ({
               onSuccess: (result) => openPagePath([result.page.id]),
             })}
           onOpenHistory={() => openHistory(page.id)}
-          onSaveHtml={(html, baseVersionId, seal) => fileVersionUpload.mutateAsync({
-            baseVersionId,
+          onSaveHtml={(html, baseVersionId, seal, baseDraftRevision) => fileVersionUpload.mutateAsync({
+            baseVersionId, baseDraftRevision,
             file: new File([html], page.title, { type: 'text/html' }),
             version: seal,
           })}
-          onSaveMarkdown={(markdown, baseVersionId, version) => fileVersionUpload.mutateAsync({
-            baseVersionId,
+          onSaveMarkdown={(markdown, baseVersionId, version, baseDraftRevision) => fileVersionUpload.mutateAsync({
+            baseVersionId, baseDraftRevision,
             file: new File([markdown], page.title, { type: 'text/markdown' }),
             version,
           })}
@@ -163,7 +165,7 @@ export const KnowledgeDocumentPane = ({
             const index = breadcrumbPages.findIndex((breadcrumb) => breadcrumb.id === pageId)
             if (index >= 0) openPagePath(breadcrumbPages.slice(0, index + 1).map((item) => item.id))
           }}
-          onPublish={() => { if (reviewedVersion) publishPage(page.id, reviewedVersion.id) }}
+          onPublish={() => { if (reviewedVersion) publishPage(page.id, reviewedVersion.id, (fullPage ?? page).revision) }}
           page={fullPage ?? page}
           screen={screen}
           projectBodySharingAvailable={isProjectPublishedBodySharingHome(fullPage ?? page, selectedSpace)}

@@ -223,7 +223,7 @@ export const runKbSearchTool = async (
 
 export const runKbPageReadTool = async (
   context: BuiltinToolRuntimeContext,
-  input: { pageId: string; versionId?: string; offset?: unknown; limit?: unknown; publishedOnly?: boolean }
+  input: { pageId: string; versionId?: string; draftRevision?: number; offset?: unknown; limit?: unknown; publishedOnly?: boolean }
     & DocumentReadInput,
   dependencies: PageReadDependencies = {},
 ): Promise<ToolExecutionResult> => {
@@ -250,6 +250,11 @@ export const runKbPageReadTool = async (
   }
   const version = await loadReadableVersion(context, readable, selectedVersionId)
   if ('refused' in version) return refused(version.refused)
+  const draftRevision = version.draftRevision ?? 0
+  if ((input.draftRevision !== undefined && input.draftRevision !== draftRevision)
+    || (draftRevision > 0 && Number(input.offset ?? 0) > 0 && input.draftRevision === undefined)) {
+    return refused('The draft changed. Read it again from offset zero.')
+  }
   // A native document may retain its imported file. A page-only read uses the admitted native body.
   if (readable.directShare && version.attachmentId && version.body === null) return refused(ACCESS_DENIED_MESSAGE)
   const holdsMetadata = !readable.directShare && !publishedOnly
@@ -287,7 +292,7 @@ export const runKbPageReadTool = async (
         versionId: version.id, origin, requestRunId: context.run.id,
         allowExternalProcessing: context.runContext?.run.personalInferenceSnapshot == null }, input)
       return { toolName: 'kb_page_read', knowledgeDiscovery: { kind: 'read' }, inputSummary: `pageId=${pageId} versionId=${version.id}`,
-        outputPreview: [`pageId=${pageId} versionId=${version.id}`, ...latest, ...attachmentLines, ...lines].join('\n') }
+        outputPreview: [`pageId=${pageId} versionId=${version.id} draftRevision=${draftRevision}`, ...latest, ...attachmentLines, ...lines].join('\n') }
     }
   } else if (requestsDocumentSections({ ...input,
     action: input.action === 'read' ? undefined : input.action })) {
@@ -306,7 +311,8 @@ export const runKbPageReadTool = async (
       + `${holdsMetadata ? `status=${page.status} ` : version.id === page.publishedVersionId ? 'status=published ' : ''}`
       + `kind=${page.kind}`,
     `publishedVersionId=${page.publishedVersionId ?? 'none'}`,
-    `versionId=${version.id} versionNumber=${version.versionNumber}`,
+    `versionId=${version.id} versionNumber=${version.versionNumber} draftRevision=${draftRevision}`
+      + (holdsMetadata ? ` revision=${page.revision}` : ''),
     ...latest,
     ...attachmentLines,
     `characters=${Math.min(offset, plain.length)}-${end} of ${plain.length} nextOffset=${nextOffset ?? 'none'}`,

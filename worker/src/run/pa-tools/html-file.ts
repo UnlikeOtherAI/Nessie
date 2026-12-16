@@ -19,11 +19,13 @@ export const HTML_FILE_EDIT_MAX_BYTES = 2 * 1024 * 1024
 const EXCERPT_CHARS = 160
 const MAX_MATCHES = 8
 
-const ReadSchema = z.object({ pageId: z.string().uuid(), find: z.string().min(1).max(2000).optional(),
+const ReadSchema = z.object({ pageId: z.string().uuid(),
+  versionId: z.string().uuid().optional(), draftRevision: z.number().int().nonnegative().optional(), find: z.string().min(1).max(2000).optional(),
   offset: z.number().int().min(0).max(HTML_FILE_EDIT_MAX_BYTES).default(0),
   maxChars: z.number().int().min(1).max(16000).default(12000),
 }).strict()
 const EditSchema = z.object({ pageId: z.string().uuid(), versionId: z.string().uuid(),
+  draftRevision: z.number().int().nonnegative().optional(),
   edits: z.array(z.object({ find: z.string().min(1).max(20000), replace: z.string().max(60000) }).strict())
     .min(1).max(32).optional(),
   content: z.string().min(1).max(HTML_FILE_EDIT_MAX_BYTES).optional(),
@@ -90,9 +92,16 @@ export const runHtmlFileTool = async (
   const result = (value: unknown): ToolExecutionResult => ({
     toolName, inputSummary: `pageId=${page.id}`, outputPreview: JSON.stringify(value),
   })
-  const saved = { pageId: page.id, title: page.title, versionId: version.id, versionNumber: version.versionNumber }
+  const saved = { pageId: page.id, title: page.title, versionId: version.id,
+    draftRevision: version.draftRevision ?? 0, versionNumber: version.versionNumber }
   if (toolName === 'html_file_read') {
-    const { find, offset, maxChars } = ReadSchema.parse(input)
+    const read = ReadSchema.parse(input)
+    const { find, offset, maxChars } = read
+    if ((read.versionId !== undefined && read.versionId !== saved.versionId)
+      || (read.draftRevision !== undefined && read.draftRevision !== saved.draftRevision)
+      || (offset > 0 && saved.draftRevision > 0 && (read.versionId === undefined || read.draftRevision === undefined))) {
+      throw new Error('The draft changed. Read it again from offset zero.')
+    }
     // The people in the file see the designer there, as they see each other.
     await announcePageRead(context, page)
     return result({ ...saved, totalChars: text.length, ...(find !== undefined ? locateInHtml(text, find)
@@ -106,7 +115,9 @@ export const runHtmlFileTool = async (
     throw new Error('You do not have write access to this file')
   }
   const edit = EditSchema.parse(input)
-  if (edit.versionId !== version.id) throw new Error('The file has a newer version. Read it again and adapt your edits.')
+  if (edit.versionId !== version.id || (edit.draftRevision ?? 0) !== saved.draftRevision) {
+    throw new Error('The file has a newer version. Read it again and adapt your edits.')
+  }
   const next = edit.content ?? applyHtmlEdits(text, edit.edits ?? [])
   if (next === text) throw new Error('Those edits leave the file unchanged.')
   const bytes = Buffer.concat([source.bytes.subarray(0, source.textStart), Buffer.from(next, 'utf8')])
@@ -123,17 +134,23 @@ export const runHtmlFileTool = async (
         : createWorkerKnowledgeProvider(context)
       const written = await provider.addFileVersion({ organizationId: page.organizationId, pageId: page.id,
         attachmentId: attachment.id, authorId: context.agentId, authorType: 'agent',
-        changeComment: edit.changeComment || null, expectedLatestVersionId: version.id, invalidateHtmlPreview: true })
+        changeComment: edit.changeComment || null, expectedLatestVersionId: version.id, expectedDraftRevision: saved.draftRevision,
+        expectedSpaceId: space.id, invalidateHtmlPreview: true })
       if (!written) throw new Error('This file is no longer available')
+      if (written.releasedAttachmentId) {
+        await files.delete(written.releasedAttachmentId, page.organizationId, attribution, undefined, { onlyUnreferenced: true })
+          .catch(() => undefined)
+      }
       const origin = buildWorkerKnowledgeOrigin(context)
       // Search reads the extracted text. A failed enqueue leaves the saved version unindexed, never unsaved.
       if (origin && isExtractableUpload(source.filename, source.mime)) {
         await enqueueQueueJob(context.prisma, { topic: DOCUMENT_INDEX_TOPIC,
-          idempotencyKey: knowledgeExtractJobKey(page.id, written.id),
+          idempotencyKey: knowledgeExtractJobKey(page.id, written.id)
+            + (written.draftRevision ? `:draft:${written.draftRevision}` : ''),
           payload: { organizationId: page.organizationId, pageId: page.id, versionId: written.id,
             attachmentId: attachment.id, origin } }).catch(() => undefined)
       }
-      return result({ pageId: page.id, versionId: written.id, versionNumber: written.versionNumber, saved: true })
+      return result({ pageId: page.id, versionId: written.id, versionNumber: written.versionNumber, draftRevision: written.draftRevision, saved: true })
     } catch (error) {
       await files.delete(attachment.id, page.organizationId, attribution, undefined, { onlyUnreferenced: true })
         .catch(() => undefined)

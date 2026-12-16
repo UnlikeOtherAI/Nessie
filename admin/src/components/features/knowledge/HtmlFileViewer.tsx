@@ -17,7 +17,7 @@ import { ColumnEdgeResizer } from '../../shared/ColumnEdgeResizer'
 import { useCollaborationPresence, type CollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import { usePanePresent } from '../../shared/presence/usePanePresent'
 import { HtmlWorkbench } from './html/HtmlWorkbench'
-import { adoptHtmlVersion, emptyHtmlSession, ownHtmlVersion } from './html/html-session'
+import { adoptHtmlVersion, emptyHtmlSession, fileRevisionKey, ownHtmlVersion } from './html/html-session'
 import type { SaveHtml } from './html/useHtmlAutosave'
 
 const MAX_HTML_BYTES = 8 * 1024 * 1024
@@ -168,13 +168,14 @@ function HtmlFileSession({ downloadPath, ...props }: SessionProps) {
 
   const { passed, shown } = session
   // A version this viewer saved itself, or has moved past, has nothing to download.
-  const needed = head && head.id !== shown?.id && !passed.has(head.id)
+  const needed = head && (!shown || fileRevisionKey(head) !== fileRevisionKey(shown))
+    && !passed.has(fileRevisionKey(head))
   return <>
     {needed ? <HtmlVersionLoader key={downloadPath} path={downloadPath} token={props.token}
       onFailed={() => setFailed(true)}
       onText={(text) => {
         setFailed(false)
-        setSession((now) => adoptHtmlVersion(now, { id: head.id, versionNumber: head.versionNumber, text }))
+        setSession((now) => adoptHtmlVersion(now, { id: head.id, versionNumber: head.versionNumber, draftRevision: head.draftRevision, text }))
       }} /> : null}
     {shown ? <HtmlWorkbench {...props} version={shown}
       onSaved={(version, text) => setSession((now) => ownHtmlVersion(now, { ...version, text }))} />

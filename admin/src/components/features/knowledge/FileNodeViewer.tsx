@@ -66,9 +66,11 @@ type FileNodeViewerProps = {
    */
   onOpenAsSpreadsheet?: () => void
   /** One autosave of the HTML workbench; `seal` ends the sitting. Resolves to the version written. */
-  onSaveHtml?: (html: string, baseVersionId: string, seal: boolean) => Promise<{ id: string; versionNumber?: number }>
+  onSaveHtml?: (html: string, baseVersionId: string, seal: boolean, baseDraftRevision: number) =>
+    Promise<{ id: string; versionNumber?: number; draftRevision?: number }>
   /** One autosave of the Markdown editor; `version` seals the sitting. Resolves to the version written. */
-  onSaveMarkdown?: (markdown: string, baseVersionId: string, version: boolean) => Promise<{ id: string }>
+  onSaveMarkdown?: (markdown: string, baseVersionId: string, version: boolean, baseDraftRevision: number) =>
+    Promise<{ id: string; draftRevision?: number }>
   onUploadVersion: () => void
 }
 
@@ -127,13 +129,13 @@ export const FileNodeViewer = ({
   const [markdownEditorOpen, setMarkdownEditorOpen] = useState(false)
   const [archiveOpen, setArchiveOpen] = useState(() => isArchiveFilename(page.title))
   const attachmentPickerRef = useRef<HTMLInputElement>(null)
-  const [markdownEditorBaseVersionId, setMarkdownEditorBaseVersionId] = useState<string | null>(null)
+  const [markdownEditorBase, setMarkdownEditorBase] = useState<{ id: string; draftRevision?: number } | null>(null)
   // Pin the PDF preview blob's MIME to application/pdf so a file with an
   // attacker-controlled content-type (e.g. text/html bytes named "x.pdf") can
   // never render as executable HTML in the same-origin iframe. Image previews
   // keep the server type (<img> can't execute scripts); text renders as a <pre>.
   const previewMime = previewKind === 'pdf' ? 'application/pdf' : undefined
-  const downloadPath = version ? versionDownloadPath(page.id, version.id) : null
+  const downloadPath = version ? versionDownloadPath(page.id, version.id, version.draftRevision) : null
   // Image/PDF preview via an object URL; text/config render as plain text (a
   // <pre>, never an iframe — so the file's bytes can't run scripts). Binaries
   // stay download-only.
@@ -228,7 +230,7 @@ export const FileNodeViewer = ({
           label: t('edit'),
           onSelect: () => {
             if (!version) return
-            setMarkdownEditorBaseVersionId(version.id)
+            setMarkdownEditorBase(version)
             setMarkdownEditorOpen(true)
           },
           primary: true,
@@ -411,13 +413,13 @@ export const FileNodeViewer = ({
         <CommentsSection canResolve={canWrite} pageId={page.id} projectId={page.projectId} />
         </div>
       </>
-      {markdownEditorOpen && markdownEditorBaseVersionId && onSaveMarkdown ? (
+      {markdownEditorOpen && markdownEditorBase && onSaveMarkdown ? (
         <MarkdownFileEditorDialog
-          baseVersionId={markdownEditorBaseVersionId}
+          baseVersion={markdownEditorBase}
           filename={page.title}
           onClose={() => {
             setMarkdownEditorOpen(false)
-            setMarkdownEditorBaseVersionId(null)
+            setMarkdownEditorBase(null)
           }}
           onSave={onSaveMarkdown}
           pageId={page.id}

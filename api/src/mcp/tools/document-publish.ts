@@ -1,4 +1,4 @@
-import { canWriteSpace, isAgentCoreDocumentPage } from '@nessie/knowledge'
+import { canWriteSpace, isAgentCoreDocumentPage, KnowledgeConflictError } from '@nessie/knowledge'
 import { selectedTeamIdOf } from '@nessie/db'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import { z } from 'zod'
@@ -90,7 +90,7 @@ export const requestMcpDocumentPublication = async (
   }
 
   const versionId = existing.latestVersion?.id
-  if (!versionId) {
+  if (!versionId || versionId === existing.publishedVersionId) {
     return { error: 'That page has no draft to publish.' }
   }
 
@@ -140,6 +140,7 @@ export const requestMcpDocumentPublication = async (
     if (error instanceof LocalCorePublicationRefused) return { code: error.code, error: error.message }
     // A refusal the agent can act on — it names the actual problem and what
     // would clear it — rather than a stack trace it will retry into a loop.
+    if (error instanceof KnowledgeConflictError) return { error: error.message, retryable: true }
     if (error instanceof TooManyPendingApprovalsError) {
       return { error: error.message, retryable: false }
     }

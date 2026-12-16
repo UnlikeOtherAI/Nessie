@@ -34,6 +34,7 @@ export type KnowledgeVersionRecord = {
   id: string
   pageId: string
   versionNumber: number
+  draftRevision?: number
   body: string | null
   bodyRef: string | null
   attachmentId: string | null
@@ -67,6 +68,7 @@ export type KnowledgePageRecord = {
   title: string
   summary: string | null
   kind: KnowledgePageKind
+  documentRole?: string
   metadata: Record<string, unknown> | null
   parentPageId: string | null
   position: number
@@ -302,9 +304,10 @@ export const useAutosaveKnowledgePage = () => {
 }
 
 export const usePublishKnowledgePage = () =>
-  usePageMutation<{ pageId: string; expectedVersionId: string }>(
-    (api, input) =>
-      api.post(`/api/v1/knowledge/pages/${input.pageId}/publish`, { expectedVersionId: input.expectedVersionId }),
+  usePageMutation<{ pageId: string; expectedVersionId: string; expectedDraftRevision?: number; revision?: number }>(
+    (api, { pageId, revision, ...body }) =>
+      api.post(`/api/v1/knowledge/pages/${pageId}/publish`, body,
+        revision === undefined ? undefined : { 'If-Match': String(revision) }),
     true,
   )
 

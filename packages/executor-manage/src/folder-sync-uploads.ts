@@ -351,7 +351,7 @@ const completeSession = async (
         await claimFolderSyncReceiptInTransaction(tx, receiptKey!)
         await lockNativePage(tx, organizationId, intent.pageId, 'update')
         const latest = await tx.knowledgePageVersion.findFirst({
-          where: { pageId: intent.pageId }, orderBy: { versionNumber: 'desc' }, select: { id: true },
+          where: { pageId: intent.pageId }, orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }], select: { id: true },
         })
         if ((latest?.id ?? null) !== (head?.versionId ?? null)) throw new HeadMoved()
         const result = await describe(tx, intent.pageId, settled)
@@ -384,6 +384,7 @@ const completeSession = async (
   // A page key another session already used answers its page, which holds
   // that session's bytes: this session's copy is linked to nothing.
   let replayed = false
+  let releasedAttachmentId: string | null = null
   try {
     // The store hashed the bytes as it wrote them: keep that digest, so the
     // answer below and every later snapshot describe the file without reading it.
@@ -407,6 +408,7 @@ const completeSession = async (
           authorType: 'user', authorId: owner, actorExecutorId: admission.executor.id,
         }, projection)
         if (!added) throw new PageGone()
+        releasedAttachmentId = added.releasedAttachmentId
         result = await describe(tx, intent.pageId, 'written')
         await settleFolderSyncReceiptInTransaction(tx, { ...receiptKey!, result: { response: result } })
       } else {
@@ -427,6 +429,10 @@ const completeSession = async (
       return result
     })
     if (replayed) await free()
+    if (releasedAttachmentId) {
+      await deps.fileService.delete(releasedAttachmentId, organizationId, folderSyncAttribution(admission), undefined,
+        { onlyUnreferenced: true }).catch(() => undefined)
+    }
     return answered
   } catch (error) {
     // Refused after the bytes were stored: free them (and their accounting) again.

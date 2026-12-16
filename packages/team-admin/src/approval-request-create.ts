@@ -2,9 +2,10 @@ import { randomUUID } from 'node:crypto'
 
 import type { ApprovalRequest, DocumentPublicationOutcome, Prisma, PrismaClient } from '@prisma/client'
 
+import { findPendingKnowledgePublication } from './approval-knowledge-publication.js'
 import { writeAuditEntry } from '@nessie/db'
 import { createApprovalUserAlerts, isJsonRecord } from '@nessie/runtime'
-import { APPROVAL_ACTIONS, approvalDisplayAction, type ApprovalAction, type AuthorizedActionContext } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, approvalDisplayAction, type ApprovalAction, type AuthorizedActionContext, type KnowledgePublicationReview } from '@nessie/schemas'
 
 /**
  * How long an approval stands before it expires, by who is waiting on the
@@ -36,16 +37,7 @@ export const APPROVAL_EXPIRY_EXTERNAL_ACCOUNT_MS = 24 * 60 * 60 * 1000
  */
 export const APPROVAL_EXPIRY_UNATTENDED_MS = 7 * 24 * 60 * 60 * 1000
 
-/**
- * How many decisions one asker may leave waiting.
- *
- * Deduplication alone is not a limit. It keys on the exact thing being decided
- * — for a publish request, the draft *version* — so an agent that edits and
- * asks again is asking about something genuinely new every time, and twenty-five
- * edit-and-ask cycles left twenty-five requests standing, each for seven days.
- * Nothing was granted, but the conversation the whole gate depends on is
- * buried, which is its own kind of failure.
- */
+/** Limit distinct decisions that can wait on behalf of one requester. */
 export const PENDING_APPROVALS_PER_REQUESTER = 10
 
 export class TooManyPendingApprovalsError extends Error {
@@ -136,14 +128,7 @@ export type PendingApprovalMatch = {
   argsHash: string | null
 }
 
-/** A metadata or placement edit can change the page revision without creating a version. */
-export const reviewedKnowledgePublication = (
-  page: { id: string; revision: number; spaceId: string; title: string }, versionId: string,
-) => ({
-  context: { pageId: page.id, revision: page.revision, spaceId: page.spaceId, title: page.title, versionId },
-  matches: ({ context }: PendingApprovalMatch) => context?.['pageId'] === page.id
-    && context['spaceId'] === page.spaceId && context['revision'] === page.revision && context['versionId'] === versionId,
-})
+export { reviewedKnowledgePublication } from './approval-knowledge-publication.js'
 
 /**
  * The row, shaped once.
@@ -421,6 +406,7 @@ export const createApprovalRequestOnce = async (
   input: CreateApprovalInput & {
     /** Distinct per thing-being-decided, e.g. requester + page + version. */
     lockKey: string
+    knowledgePublication?: KnowledgePublicationReview
     /** Find an exact previously opened intent, including terminal decisions, under the same lock. */
     findExisting?: (tx: Prisma.TransactionClient) => Promise<ApprovalRequest | null>
     /** Related action types counted together for this requester's pending ceiling. */
@@ -450,6 +436,10 @@ export const createApprovalRequestOnce = async (
 
     const prior = await input.findExisting?.(tx)
     if (prior) return { approval: prior, created: false }
+
+    const publication = input.knowledgePublication && await findPendingKnowledgePublication(tx, input,
+      input.knowledgePublication)
+    if (publication) return { approval: publication, created: false }
 
     const pending = await tx.approvalRequest.findMany({
       where: {

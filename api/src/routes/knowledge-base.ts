@@ -238,6 +238,8 @@ export const registerKnowledgeBaseRoutes = (
     try {
       page = await provider.publishPage({
         expectedVersionId: body.expectedVersionId,
+        expectedDraftRevision: body.expectedDraftRevision ?? (ifMatch.kind === 'revision'
+          || existingPage.publishedVersionId === body.expectedVersionId ? undefined : 0),
         expectedRevision,
         actorUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
         organizationId: actorContext.tenant.organizationId,
@@ -381,6 +383,11 @@ export const registerKnowledgeBaseRoutes = (
         authorId: actorContext.actor.actorId,
         authorType: actorAuthorType(actorContext),
         changeComment: body.changeComment,
+        expectedRevision: existingPage.revision,
+        releaseAttachment: attachmentId => deps.fileService.delete(
+          attachmentId, actorContext.tenant.organizationId, attributionFromActorContext(actorContext),
+          undefined, { onlyUnreferenced: true },
+        ).catch(error => request.log.warn({ err: error, attachmentId }, 'released file bytes stayed')),
       })
     } catch (error) {
       return sendKnowledgeMutationError(request, reply, error, {

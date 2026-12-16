@@ -1,3 +1,6 @@
+import { invalidateKnowledgePublication } from './publication-review.js'
+import { restoreVersion } from './native-version-restore.js'
+import { currentVersionOrder } from './version-order.js'
 import { notifyDocumentChange } from './version-events.js'
 import { releasedPublishedPage } from './project-body-projection.js'
 import { createHash } from 'node:crypto'
@@ -18,7 +21,6 @@ import {
   fetchPage,
   getMutablePage,
   indexVersionChunks,
-  restoreVersion,
   updatePage,
   updatePageInTransaction,
   type NativeKnowledgeProviderOptions,
@@ -225,10 +227,14 @@ const publishPage = async (
     }
     const latest = await tx.knowledgePageVersion.findFirst({
       where: { pageId: input.pageId },
-      orderBy: { versionNumber: 'desc' },
+      orderBy: currentVersionOrder,
     })
     if (!latest) return null
-    if (input.expectedVersionId !== undefined && latest.id !== input.expectedVersionId) {
+    if ((input.expectedVersionId !== undefined && latest.id !== input.expectedVersionId)
+      || (input.expectedDraftRevision !== undefined && (latest.draftRevision ?? 0) !== input.expectedDraftRevision)
+      || (input.expectedVersionId !== undefined && input.expectedRevision === undefined
+        && input.expectedDraftRevision === undefined && (latest.draftRevision ?? 0) > 0
+        && latest.id !== page.publishedVersionId)) {
       const { publishedVersionId } = page
       let publication: KnowledgePublicationConflictError['publication'] = 'not_current'
       if (publishedVersionId === input.expectedVersionId) {
@@ -239,7 +245,7 @@ const publishPage = async (
         const pair = await tx.knowledgePageVersion.findMany({
           where: { pageId: page.id, id: { in: [input.expectedVersionId, publishedVersionId] } },
           select: { id: true },
-          orderBy: { versionNumber: 'desc' },
+          orderBy: currentVersionOrder,
         })
         if (pair.length === 2 && pair[0]?.id === publishedVersionId) publication = 'newer'
       }
@@ -270,6 +276,7 @@ const publishPage = async (
     }
     // Re-publishing the published version changes nothing a reader sees.
     if (!wasAlreadyPublished) {
+      await invalidateKnowledgePublication(tx, page)
       await recordKnowledgeChange(tx, {
         organizationId: input.organizationId, spaceId: page.spaceId, kind: 'page_published', pageId: page.id,
         versionId: latest.id, revision: page.revision + 1, parentPageId: page.parentPageId, title: page.title,
@@ -302,7 +309,7 @@ const listVersions = async (
   if (versionId !== undefined && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/iu.test(versionId)) return []
   const versions = await client.knowledgePageVersion.findMany({
     where: { pageId, ...(versionId === undefined ? {} : { id: versionId }), page: { organizationId, deletedAt: null } },
-    orderBy: { versionNumber: 'desc' },
+    orderBy: currentVersionOrder,
     include: versionInclude,
   })
   return versions

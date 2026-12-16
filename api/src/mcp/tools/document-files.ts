@@ -18,6 +18,7 @@ import { openMcpDocument, openMcpEditableDocument } from './document-access.js'
 import { locateHtmlLiteral } from './document-html-literal.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from './task-activity.js'
 
+const draftRevision = z.number().int().nonnegative()
 const literal = z.string().max(12000).refine(value => Buffer.byteLength(value) <= 12000
   && Buffer.from(value).toString('utf8') === value, 'Supply at most 12000 bytes of UTF-8 text.')
 const base64 = z.string().max(Math.ceil(MCP_ATTACHMENT_MAX_BYTES / 3) * 4)
@@ -121,7 +122,7 @@ export const documentFileTools = (): McpToolDefinition[] => [
       + 'and text files. For UTF-8 HTML, supply find to locate literal text and return a short excerpt. Otherwise returns bounded base64 chunks of one pinned version. Decode and edit with a format-aware '
       + 'tool, then save with nessie_doc_source_update. Native spreadsheets use nessie_sheet_*; wireframes use '
       + 'nessie_doc_package_read/edit. Never replace binary bytes with their extracted text.',
-    inputSchema: { pageId: z.string().uuid(), versionId: z.string().uuid().optional(),
+    inputSchema: { pageId: z.string().uuid(), versionId: z.string().uuid().optional(), draftRevision: draftRevision.optional(),
       find: literal.optional(), offset: z.number().int().min(0).max(MCP_ATTACHMENT_MAX_BYTES).optional(),
       limit: z.number().int().min(1).max(12000).optional() },
     run: async (context, input) => {
@@ -135,7 +136,10 @@ export const documentFileTools = (): McpToolDefinition[] => [
         return { error: 'Continuation requires the versionId from the first read.' }
       }
       // Only the fully admitted current version is offered. Historical-source access is not implied by a page grant.
-      if (!versionId || versionId !== page.latestVersion?.id || !page.latestVersion.attachmentId) {
+      const revision = page.latestVersion?.draftRevision ?? 0
+      if (!versionId || versionId !== page.latestVersion?.id || !page.latestVersion.attachmentId
+        || (input.draftRevision !== undefined && input.draftRevision !== revision)
+        || (input.versionId !== undefined && input.draftRevision === undefined && revision > 0)) {
         return { error: 'The document changed. Read its current version again.', retryable: true }
       }
       if (input.find !== undefined) {
@@ -149,7 +153,7 @@ export const documentFileTools = (): McpToolDefinition[] => [
         let end = Math.min(match.bytes.length, match.end + 256)
         while ((match.bytes[start]! & 0xc0) === 0x80) start++
         while (end < match.bytes.length && (match.bytes[end]! & 0xc0) === 0x80) end++
-        return { versionId, excerpt: match.bytes.toString('utf8', start, end), offset: match.start,
+        return { versionId, draftRevision: revision, excerpt: match.bytes.toString('utf8', start, end), offset: match.start,
           ambiguous: match.ambiguous }
       }
       const offset = Number(input.offset ?? 0)
@@ -167,7 +171,7 @@ export const documentFileTools = (): McpToolDefinition[] => [
       try {
         bytes = await collectStream(opened.stream)
       } finally { opened.stream.destroy() }
-      return { versionId, attachmentId: opened.attachment.id,
+      return { versionId, draftRevision: revision, attachmentId: opened.attachment.id,
         filename: opened.attachment.filename, mime: opened.attachment.mime, sizeBytes,
         offset, contentBase64: bytes.toString('base64'),
         nextOffset: offset + bytes.length < sizeBytes ? offset + bytes.length : null }
@@ -175,12 +179,12 @@ export const documentFileTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_doc_source_update', title: 'Save edited document bytes', effect: 'write',
-    description: 'Save a new version of any uploaded document in its original format, up to 10 MiB. '
-      + 'For UTF-8 HTML, send a unique literal find and replace (empty to delete), up to 12000 bytes each. Otherwise supply the complete edited file as base64 and the versionId read as baseVersionId. The filename, MIME '
+    description: 'Save an uploaded document’s draft in its original format, up to 10 MiB. '
+      + 'For UTF-8 HTML, send a unique literal find and replace (empty to delete), up to 12000 bytes each. Otherwise supply the complete edited file as base64 and the file’s versionId and draftRevision as baseVersionId and baseDraftRevision. The filename, MIME '
       + 'and document identity stay the same. A newer version refuses the write; read again and adapt. '
       + 'Use a format-aware editor for binary documents. An agent\'s AGENTS.md and personality.md (see coreDocuments '
       + 'in nessie_agent_get) stay Markdown files of that name, and only a person who may edit the agent may save them.',
-    inputSchema: { pageId: z.string().uuid(), baseVersionId: z.string().uuid(), find: literal.optional(),
+    inputSchema: { pageId: z.string().uuid(), baseVersionId: z.string().uuid(), baseDraftRevision: draftRevision.optional(), find: literal.optional(),
       replace: literal.optional(), contentBase64: base64.optional() },
     run: async (context, input) => {
       const admitted = await openMcpEditableDocument(context, input.pageId as string)
@@ -189,7 +193,8 @@ export const documentFileTools = (): McpToolDefinition[] => [
       if (page.kind !== 'file') return { error: 'Use this document kind’s native editing tools.' }
       if (!context.fileService) return { error: 'File storage is unavailable.' }
       const { core } = admitted
-      if (!page.latestVersion?.attachmentId || page.latestVersion.id !== input.baseVersionId) {
+      if (!page.latestVersion?.attachmentId || page.latestVersion.id !== input.baseVersionId
+        || (page.latestVersion.draftRevision ?? 0) !== (input.baseDraftRevision ?? 0)) {
         return { error: 'The document changed. Read its current version again.', retryable: true }
       }
       let bytes: Buffer
@@ -231,13 +236,14 @@ export const documentFileTools = (): McpToolDefinition[] => [
           filename: attachment.filename, mime: attachment.mime, markdown: isMarkdownAttachment(attachment),
           page, prisma: context.prisma, provider: context.knowledge!.provider,
           expectedLatestVersionId: input.baseVersionId as string,
+          expectedDraftRevision: (input.baseDraftRevision as number | undefined) ?? 0,
         })
         if (outcome.kind === 'truncated') return { error: 'The document exceeds the upload limit.' }
         await emitAuditEvent(context.prisma, { action: 'kb.page.updated', actorContext: context.actorContext,
           metadata: { via: 'mcp_agent_credential', versionId: outcome.row.id }, outcome: 'success',
           resourceId: page.id, resourceType: 'knowledge_page' })
-        const { id, pageId, versionNumber, attachmentId } = outcome.row
-        return { version: { id, pageId, versionNumber, attachmentId }, persisted: true,
+        const { id, pageId, versionNumber, attachmentId, draftRevision } = outcome.row
+        return { version: { id, pageId, versionNumber, attachmentId, draftRevision }, persisted: true,
           ...(core ? { published: false, next: 'The agent still uses the published file. Review the draft on About '
             + 'or send the person to aboutPath from nessie_agent_get to choose the version in Nessie.' } : {}) }
       } catch (error) {

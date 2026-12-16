@@ -335,9 +335,7 @@ export const createFileService = (deps: {
     return { attachment: admission.value, bytesWritten, ...(hashed ? { contentDigest: hashed.digest() } : {}) }
   }
 
-  // The tenancy gate both download entry points share: an attachment id that
-  // resolves to another organisation's row is indistinguishable here from one
-  // that resolves to nothing.
+  // Both download entry points hide attachments outside the organisation.
   const readOwnAttachment = async (
     attachmentId: string,
     organizationId: string,
@@ -398,7 +396,8 @@ export const createFileService = (deps: {
       }
       if (options?.onlyUnreferenced) {
         const [locked] = await lockAttachmentOwnershipInTransaction(tx, organizationId, [attachmentId])
-        if (!locked) return false
+        if (!locked || locked.messageId || locked.emailMessageId || locked.commsMessageId
+          || locked.taskId || locked.taskCommentId || locked.executorCommandId || locked.knowledgePageId) return false
         if (await tx.knowledgePageVersion.count({ where: { attachmentId } }) > 0) {
           throw new ReferencedAttachmentError()
         }
@@ -480,20 +479,10 @@ export const createFileService = (deps: {
   }
 
   return {
-    // Preview lifecycle (serve + attach-after-the-fact) lives in
-    // ./attachment-thumbnails.ts, constructed with this service's own
-    // prisma/storage/scope so it stays inside the chokepoint.
     ...createThumbnailOps({ prisma, storage, deriveScope: (row) => deriveScope(row) }),
-    // copy + reassignScope, in ./transfer.ts only because this file is at its
-    // size limit. `copy` is handed this service's own `store` rather than
-    // rebuilding one: the quota gate, the `store` ledger event and the
-    // thumbnail are all inside it, and a second way to reach them is precisely
-    // what the chokepoint exists to prevent.
     ...createFileTransferOps({ prisma, storage, store: (input) => storeFile(input, true) }),
     // Public copies under the store's `public/` prefix, in ./public-objects.ts.
     ...createPublicObjectOps({ prisma, storage }),
-    // Numbered parts stored as one file, in ./multipart-store.ts, through this
-    // service's own `store` for the same reason `copy` is.
     ...createMultipartStoreOps({ storage, store: (input) => storeFile(input) }),
     store: (input) => storeFile(input),
     openDownload,

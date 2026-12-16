@@ -1,5 +1,8 @@
 /** One saved version of the file together with its text: the two never travel apart. */
-export type HtmlVersionText = { id: string; versionNumber?: number; text: string }
+export type HtmlVersionText = { id: string; versionNumber?: number; draftRevision?: number; text: string }
+
+export const fileRevisionKey = (version: { id: string; draftRevision?: number }): string =>
+  `${version.id}:${version.draftRevision ?? 0}`
 
 export type HtmlSession = {
   /** What the workbench shows as saved, and the version a save builds on. */
@@ -12,7 +15,7 @@ export const emptyHtmlSession: HtmlSession = { shown: null, passed: new Set() }
 
 const moveTo = (session: HtmlSession, next: HtmlVersionText): HtmlSession => ({
   shown: next,
-  passed: session.shown ? new Set([...session.passed, session.shown.id]) : session.passed,
+  passed: session.shown ? new Set([...session.passed, fileRevisionKey(session.shown)]) : session.passed,
 })
 
 /**
@@ -22,7 +25,8 @@ const moveTo = (session: HtmlSession, next: HtmlVersionText): HtmlSession => ({
  */
 export const adoptHtmlVersion = (session: HtmlSession, arrived: HtmlVersionText): HtmlSession => {
   if (!session.shown) return moveTo(session, arrived)
-  if (arrived.id === session.shown.id || session.passed.has(arrived.id)) return session
+  const arrivedKey = fileRevisionKey(arrived)
+  if (arrivedKey === fileRevisionKey(session.shown) || session.passed.has(arrivedKey)) return session
   return moveTo(session, arrived)
 }
 

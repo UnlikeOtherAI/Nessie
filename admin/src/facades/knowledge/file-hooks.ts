@@ -21,14 +21,15 @@ import { refreshWrittenKnowledgePage } from './written-directory'
 export type StorageUsage = { usedBytes: string; limitBytes: string | null }
 export type StorageScopeType = 'organization' | 'project' | 'team' | 'space' | 'uploader'
 
-export const versionDownloadPath = (pageId: string, versionId: string): string =>
-  `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/download`
+export const versionDownloadPath = (pageId: string, versionId: string, draftRevision?: number): string =>
+  withQueryParams(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/download`, { draftRevision })
 
 export const kbAttachmentDownloadPath = (attachmentId: string): string =>
   `/api/v1/knowledge/attachments/${attachmentId}/download`
 
 type UploadVars = {
   baseVersionId?: string
+  baseDraftRevision?: number
   file: File
   onProgress?: (progress: UploadProgress) => void
   version?: boolean
@@ -55,7 +56,7 @@ export const useUploadFileVersion = (pageId?: string, spaceId?: string) => {
   const apiClient = useApiClient()
   const { token } = useAuthSession()
   return useApiMutation({
-    mutationFn: (_api, { baseVersionId, file, onProgress, version }: UploadVars) =>
+    mutationFn: (_api, { baseVersionId, baseDraftRevision, file, onProgress, version }: UploadVars) =>
       uploadFileWithProgress<KnowledgeVersionRecord>(
         `/api/v1/knowledge/pages/${pageId}/file-version`,
         file,
@@ -63,6 +64,7 @@ export const useUploadFileVersion = (pageId?: string, spaceId?: string) => {
         onProgress,
         {
           ...(baseVersionId ? { baseVersionId } : {}),
+          ...(baseDraftRevision === undefined ? {} : { baseDraftRevision: String(baseDraftRevision) }),
           ...(version === undefined ? {} : { version: String(version) }),
         },
       ),

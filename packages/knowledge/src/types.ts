@@ -112,6 +112,8 @@ export type KnowledgeScopeInput = {
 }
 
 export type KnowledgePageVersionRecord = {
+  /** Advances on every edit of an active draft. Older responses imply revision zero. */
+  draftRevision?: number
   /** Server-verified derived-body projection; never a writer argument or raw-history permission. */
   projectBodyDisclosureId?: string
   id: string
@@ -423,6 +425,8 @@ export type RestorePageVersionInput = KnowledgePageVersionDisclosureInput & {
   organizationId: string
   pageId: string
   versionId: string
+  expectedRevision?: number
+  releaseAttachment?: (attachmentId: string) => Promise<unknown>
   /** The computer whose folder sync made this write: the change journal's echo key. */
   actorExecutorId?: string | null
 }

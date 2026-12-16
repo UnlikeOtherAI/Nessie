@@ -130,6 +130,7 @@ export const readPageHistory = async (
   const versions = await prisma.knowledgePageVersion.findMany({
     where: {
       pageId: page.id,
+      supersededDraft: false,
       page: { organizationId: page.organizationId, deletedAt: null },
       ...readableKnowledgeVersionWhere(input.disclosureViewer ?? undefined),
       // A version sorts before a journal row of the same time, so after a journal row it has been shown.

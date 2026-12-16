@@ -1,3 +1,4 @@
+import { expireKnowledgePublicationReviews, lockKnowledgePublicationReview } from '@nessie/knowledge'
 import { approvalVisibilityWhere } from './approval-visibility.js'
 export { approvalVisibilityWhere } from './approval-visibility.js'
 import { consumeActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
@@ -7,6 +8,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   APPROVAL_ACTIONS,
+  KnowledgePublicationReviewSchema,
   buildPage,
   decodeKeysetCursor,
   isFinanceProposalApprovalAction,
@@ -176,6 +178,10 @@ export const resolveApprovalRequest = async (
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
 
+  if (approval.status === 'expired' && (approval.documentPublicationOutcome === 'changed'
+    || approval.documentPublicationOutcome === 'review_required')) {
+    return { error: 'DOCUMENT_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(approval) }
+  }
   if (approval.status !== 'pending') {
     return { error: 'ALREADY_RESOLVED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
@@ -293,7 +299,7 @@ export const resolveApprovalRequest = async (
   // the request is already resolved (re-reading the now-resolved row).
   // A legacy consent must never enter the approved effect queue, where an older replica could claim it.
   const legacyPublication = resolution === 'approved' && approval.action === APPROVAL_ACTIONS.knowledgePagePublish
-  const { count } = await prisma.approvalRequest.updateMany({
+  const claim = (tx: Prisma.TransactionClient) => tx.approvalRequest.updateMany({
     where: resolutionWhere,
     data: legacyPublication ? {
       status: 'expired', documentPublicationOutcome: 'review_required', resolvedAt: new Date(), resolverId: actorContext.actor.actorId,
@@ -310,10 +316,27 @@ export const resolveApprovalRequest = async (
     },
   })
 
-  if (count === 0) {
+  const publication = resolution === 'approved' && approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2
+  const decision = publication ? await prisma.$transaction(async tx => {
+    const review = KnowledgePublicationReviewSchema.safeParse(approval.context)
+    if (!review.success || !await lockKnowledgePublicationReview(tx, approval.organizationId, review.data)) {
+      await expireKnowledgePublicationReviews(tx, { id: approvalId })
+      return null
+    }
+    return claim(tx)
+  }) : await claim(prisma)
+  if (decision === null) {
+    const current = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
+    return { error: 'DOCUMENT_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(current) }
+  }
+
+  if (decision.count === 0) {
     const current = await prisma.approvalRequest.findFirst({
       where: { id: approvalId, organizationId: actorContext.tenant.organizationId },
     })
+    if (current?.status === 'expired' && current.documentPublicationOutcome === 'changed') {
+      return { error: 'DOCUMENT_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(current) }
+    }
     if (current?.status === 'pending' && PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
       return { error: 'RUN_NOT_WAITING' as const, approval: mapApprovalRequest(current) }
     }

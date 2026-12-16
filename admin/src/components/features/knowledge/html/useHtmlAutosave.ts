@@ -2,18 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAutosave } from '../../../../hooks/useAutosave'
 import { isKnowledgeConflict, useSealOnLeave } from '../useVersionedAutosave'
 import { mergeTextEdits } from './html-merge'
-import type { HtmlVersionText } from './html-session'
+import { fileRevisionKey, type HtmlVersionText } from './html-session'
 
 /** How long typing rests before the file is saved. Each save uploads the whole file. */
 export const HTML_REST_MS = 1_000
 
-export type SavedHtmlVersion = { id: string; versionNumber?: number }
+export type SavedHtmlVersion = { id: string; versionNumber?: number; draftRevision?: number }
 
 /**
  * Saves the text over `baseVersionId`. `seal` ends the sitting: until then the
  * server folds each save into this person's one open version.
  */
-export type SaveHtml = (html: string, baseVersionId: string, seal: boolean) => Promise<SavedHtmlVersion>
+export type SaveHtml = (html: string, baseVersionId: string, seal: boolean, baseDraftRevision: number) => Promise<SavedHtmlVersion>
 
 type Patch = { seal?: true }
 
@@ -42,15 +42,18 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
   const [draft, setDraft] = useState(version.text)
   // The saved text the draft was made from, and the version that arrived last.
   const [base, setBase] = useState(version.text)
-  const [seen, setSeen] = useState(version.id)
+  const versionKey = fileRevisionKey(version)
+  const [seen, setSeen] = useState(versionKey)
   // Counts the times this hook, not the person typing, replaced the code.
   const [revision, setRevision] = useState(0)
-  if (seen !== version.id) {
-    setSeen(version.id)
+  const [conflict, setConflict] = useState(false)
+  if (seen !== versionKey) {
+    setSeen(versionKey)
     if (base !== version.text) {
-      const next = draft === base ? version.text : mergeTextEdits(base, draft, version.text) ?? draft
+      const next = draft === base ? version.text : mergeTextEdits(base, draft, version.text)
       setBase(version.text)
-      if (next !== draft) {
+      if (next === null) setConflict(true)
+      else if (next !== draft) {
         setDraft(next)
         setRevision((count) => count + 1)
       }
@@ -61,9 +64,9 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
   const text = useRef(draft)
   text.current = draft
   const head = useRef(version)
-  if (head.current.id !== version.id && seen !== version.id) head.current = version
-  const handlers = useRef({ onConflict, onSave, onSaved })
-  handlers.current = { onConflict, onSave, onSaved }
+  if (fileRevisionKey(head.current) !== versionKey && seen !== versionKey) head.current = version
+  const handlers = useRef({ conflict, onConflict, onSave, onSaved })
+  handlers.current = { conflict, onConflict, onSave, onSaved }
   // The open version this sitting wrote, which leaving the file seals.
   const open = useRef<string | null>(null)
 
@@ -71,12 +74,12 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
     const save = handlers.current.onSave
     const html = text.current
     const from = head.current
-    const sealOnly = patch.seal && open.current === from.id
-    if (!save || (html === from.text && !sealOnly)) return false
+    const sealOnly = patch.seal && open.current === fileRevisionKey(from)
+    if (handlers.current.conflict || !save || (html === from.text && !sealOnly)) return false
     try {
-      const saved = await save(html, from.id, patch.seal === true)
-      head.current = { id: saved.id, versionNumber: saved.versionNumber, text: html }
-      open.current = patch.seal ? null : saved.id
+      const saved = await save(html, from.id, patch.seal === true, from.draftRevision ?? 0)
+      head.current = { ...saved, text: html }
+      open.current = patch.seal ? null : fileRevisionKey(saved)
       setBase(html)
       handlers.current.onSaved(saved, html)
       return true
@@ -90,15 +93,16 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
   const { flush, retry, save, saveAfterRest, state } = useAutosave<Patch>(send)
 
   // A newer version arrived under typing that was not yet saved: that typing now goes on top of it.
-  const arrived = version.id
+  const arrived = versionKey
   useEffect(() => {
-    if (canEdit && text.current !== head.current.text) saveAfterRest({}, HTML_REST_MS)
-  }, [arrived, canEdit, saveAfterRest])
+    if (canEdit && !conflict && text.current !== head.current.text) saveAfterRest({}, HTML_REST_MS)
+  }, [arrived, canEdit, conflict, saveAfterRest])
 
   /** The person typed in the code. */
   const change = useCallback((next: string) => {
     text.current = next
     setDraft(next)
+    setConflict(false)
     saveAfterRest({}, HTML_REST_MS)
   }, [saveAfterRest])
 
@@ -129,5 +133,5 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
 
   // Typed here and not yet saved: the page's own tools leave the file alone until it is.
   const pending = draft !== base
-  return { change, draft, endPageEdit, flush, pending, retry, revision, startPageEdit, state, takePageEdit }
+  return { change, conflict, draft, endPageEdit, flush, pending, retry, revision, startPageEdit, state, takePageEdit }
 }

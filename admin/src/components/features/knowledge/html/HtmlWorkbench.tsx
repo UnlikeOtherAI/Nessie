@@ -70,7 +70,7 @@ export const HtmlWorkbench = ({
   const [width, setWidth] = useTabParam('htmlWidth', HTML_PREVIEW_WIDTHS, 'full')
   const canEdit = canWrite && Boolean(onSave)
   const {
-    change, draft, endPageEdit, flush, pending, retry, revision, startPageEdit, state, takePageEdit,
+    change, conflict, draft, endPageEdit, flush, pending, retry, revision, startPageEdit, state, takePageEdit,
   } = useHtmlAutosave({ canEdit, onConflict, onSave, onSaved, version })
   // The text the page is drawn from while its text is edited there: it holds still under the typing.
   const [held, setHeld] = useState<string | null>(null)
@@ -146,7 +146,7 @@ export const HtmlWorkbench = ({
   // Who else is changing the file just now, named in their colour: a person typing, or the designer saving.
   const editors = (presence?.participants ?? []).filter((participant) =>
     !participant.idle && isWriteMode(participant.location.mode)).slice(0, NAMED_EDITORS)
-  const status = state === 'idle' && version.versionNumber !== undefined
+  const status = !conflict && state === 'idle' && version.versionNumber !== undefined
     ? t('versionNumber', { number: version.versionNumber }) : null
   // What the page is doing differently just now, said on the page rather than in the bar.
   const pageNote = textEdit ? t('htmlWorkbench.editTextHint') : interactive ? t('htmlWorkbench.interactiveNote') : null
@@ -191,7 +191,8 @@ export const HtmlWorkbench = ({
           </span>)}
           {presence ? <PresenceStrip presence={presence} /> : null}
           {status ? <span className="html-workbench-status">{status}</span>
-            : canEdit ? <SaveStatus onRetry={retry} state={state} /> : null}
+            : canEdit ? <SaveStatus error={conflict ? common('autosave.conflict') : null}
+              onRetry={conflict ? undefined : retry} state={conflict ? 'failed' : state} /> : null}
           {canEdit && showPreview && !interactive ? <>
             {textEdit ? <>
               <button className="admin-button admin-button-secondary admin-button-compact" type="button"

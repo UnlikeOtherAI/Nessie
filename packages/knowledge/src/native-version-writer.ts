@@ -1,3 +1,5 @@
+import { currentVersionOrder } from './version-order.js'
+import { activeDraft, writeDraft } from './active-draft.js'
 import { assertPackageContent } from './document-package.js'
 import { SPREADSHEET_ENGINE_VERSION } from '@nessie/schemas'
 import { lockSpreadsheetPage } from './spreadsheet/head.js'
@@ -22,15 +24,12 @@ export { getMutablePage } from './page-write-admission.js'
 import { knowledgeChangeAuthor, recordKnowledgeChange } from './change-journal.js'
 import {
   autosaveChangesContent,
-  isCollapsibleVersion,
   isOwnOpenVersion,
-  releaseCollapsedVersion,
   supersededAttachment,
 } from './version-collapse.js'
 import type {
   AddFileVersionInput,
   AddedFileVersion,
-  RestorePageVersionInput,
   UpdatePageInput,
 } from './types.js'
 
@@ -48,7 +47,7 @@ export const nextVersionNumber = async (
 ): Promise<number> => {
   const latest = await tx.knowledgePageVersion.findFirst({
     where: { pageId },
-    orderBy: { versionNumber: 'desc' },
+    orderBy: currentVersionOrder,
     select: { versionNumber: true },
   })
   return (latest?.versionNumber ?? 0) + 1
@@ -70,7 +69,7 @@ const isVersionNumberConflict = (error: unknown): boolean => {
   }
   return (
     typeof target === 'string' &&
-    (target.includes('knowledge_page_versions_page_version_key') ||
+    (target.includes('knowledge_page_versions_page_version') ||
       (target.includes('page_id') && target.includes('version_number')))
   )
 }
@@ -88,60 +87,6 @@ export const withVersionNumberRetry = async <T>(operation: () => Promise<T>): Pr
   }
   throw new KnowledgeConflictError('Knowledge page version conflict')
 }
-
-export const restoreVersion = async (
-  prisma: PrismaClient,
-  options: NativeKnowledgeProviderOptions,
-  input: RestorePageVersionInput,
-) =>
-  withVersionNumberRetry(() => prisma.$transaction(async (tx) => {
-    const page = await getMutablePage(tx, input.organizationId, input.pageId)
-    if (!page) return null
-    if (page.coreDocumentFor && input.authorType !== 'user') {
-      throw new KnowledgeConflictError('Only an authorized person may restore required agent instructions')
-    }
-    const version = await tx.knowledgePageVersion.findFirst({
-      where: { id: input.versionId, pageId: input.pageId },
-      include: versionInclude,
-    })
-    if (!version) return null
-    assertPackageContent(page.kind, version, true)
-    const current = await tx.knowledgePageVersion.findFirst({
-      where: { pageId: input.pageId }, orderBy: { versionNumber: 'desc' }, include: versionInclude,
-    })
-    const projection = version.attachmentId
-      ? await markdownProjectionForAttachment(tx, options, input.organizationId, version.attachmentId)
-      : null
-    await admitVersionAttachmentInTransaction(tx, input.organizationId, version.attachmentId)
-    const restored = await tx.knowledgePageVersion.create({
-      data: {
-        pageId: input.pageId,
-        versionNumber: await nextVersionNumber(tx, input.pageId),
-        body: projection?.body ?? version.body,
-        bodyRef: projection ? null : version.bodyRef,
-        attachmentId: version.attachmentId,
-        sourceContentHash: projection?.sourceContentHash ?? version.sourceContentHash,
-        authorType: input.authorType,
-        authorId: input.authorId,
-        changeComment: input.changeComment ?? `Restored version ${version.versionNumber}`,
-        origin: input.origin ?? version.origin,
-        trust: input.trust ?? version.trust,
-      },
-    })
-    await persistVersionDisclosure(tx, {
-      disclosure: mergeVersionDisclosure(current ?? undefined, mergeVersionDisclosure(version, input)),
-      organizationId: input.organizationId, versionId: restored.id,
-    })
-    await indexVersionChunks(tx, options, page, restored)
-    await announceVersionCreated(tx, options, page, restored)
-    // The revision is the page's one guard for content, placement and lifecycle.
-    await tx.knowledgePage.update({
-      where: { id: input.pageId }, data: { openVersionId: null,
-        status: page.kind === 'package' ? 'published' : 'draft', revision: { increment: 1 } },
-    })
-    await journalVersion(tx, input, page, restored.id, page.revision + 1)
-    return fetchPage(tx, input.organizationId, input.pageId)
-  }))
 
 export const addFileVersion = async (
   prisma: PrismaClient,
@@ -212,14 +157,20 @@ export const addFileVersionInTransaction = async (
   }
   const latest = await tx.knowledgePageVersion.findFirst({
     where: { pageId: input.pageId },
-    orderBy: { versionNumber: 'desc' },
+    orderBy: currentVersionOrder,
     include: versionInclude,
   })
   if (input.expectedLatestVersionId && latest?.id !== input.expectedLatestVersionId) {
     throw new KnowledgeFileVersionConflictError()
   }
+  const currentDraftRevision = latest?.draftRevision ?? 0
+  if ((input.expectedDraftRevision !== undefined && input.expectedDraftRevision !== currentDraftRevision)
+    || (input.expectedRevision !== undefined && input.expectedRevision !== page.revision)
+    || (input.expectedLatestVersionId !== undefined && input.expectedDraftRevision === undefined
+      && input.expectedRevision === undefined && currentDraftRevision > 0)) {
+    throw new KnowledgeFileVersionConflictError()
+  }
   const intent = input.versionIntent
-  const author = { id: input.authorId, type: input.authorType }
   const contentHash = projection?.sourceContentHash ?? input.sourceContentHash ?? null
   // An autosaving editor resends the whole file; the same bytes write no version.
   if (intent !== undefined && latest && contentHash !== null && latest.sourceContentHash === contentHash
@@ -227,29 +178,20 @@ export const addFileVersionInTransaction = async (
     if (intent === 'version' && page.openVersionId) {
       await tx.knowledgePage.update({ where: { id: input.pageId }, data: { openVersionId: null } })
     }
-    return { ...mapVersion(latest)!, releasedAttachmentId: input.attachmentId }
+    return { ...mapVersion(latest)!, releasedAttachmentId: input.attachmentId === latest.attachmentId ? null : input.attachmentId }
   }
-  const collapses = intent !== undefined
-    && await isCollapsibleVersion(tx, { author, latest, page })
   await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
-  // The page write lock is held from before the latest-version read until commit.
-  const versionNumber = collapses && latest
-    ? await releaseCollapsedVersion(tx, latest)
-    : (latest?.versionNumber ?? 0) + 1
-  const version = await tx.knowledgePageVersion.create({
-    data: {
-      pageId: input.pageId,
-      versionNumber,
-      body: projection?.body ?? input.body ?? null,
-      attachmentId: input.attachmentId,
-      sourceContentHash: projection?.sourceContentHash ?? input.sourceContentHash ?? null,
-      authorType: input.authorType,
-      authorId: input.authorId,
-      changeComment: input.changeComment ?? null,
-      origin: input.origin ?? 'user_authored',
-      trust: input.trust ?? 'unverified_import',
-    },
-    include: versionInclude,
+  const replaced = activeDraft(page, latest)
+  const version = await writeDraft(tx, page, latest, {
+    body: projection?.body ?? input.body ?? null,
+    bodyRef: null,
+    attachmentId: input.attachmentId,
+    sourceContentHash: contentHash,
+    authorType: input.authorType,
+    authorId: input.authorId,
+    changeComment: input.changeComment ?? null,
+    origin: input.origin ?? 'user_authored',
+    trust: input.trust ?? 'unverified_import',
   })
   if (input.spreadsheetSnapshotSeq !== undefined) {
     const seq = BigInt(input.spreadsheetSnapshotSeq)
@@ -272,16 +214,21 @@ export const addFileVersionInTransaction = async (
       revision: { increment: 1 },
       // A workbook snapshot seals the already-live content; it is not
       // a human publication approval or a change to disclosure grants.
-      ...(page.kind === 'spreadsheet' ? { status: 'published', publishedVersionId: version.id } : {}),
+      ...(page.kind === 'spreadsheet' ? { status: 'published', publishedVersionId: version.id }
+        : page.kind === 'file' ? { status: 'draft' } : {}),
     },
   })
-  await indexVersionChunks(tx, options, page, version, input.inferenceOrigin)
+  await indexVersionChunks(tx, options, page, version, input.inferenceOrigin, version.id === replaced?.id)
   await announceVersionCreated(tx, options, page, version)
-  const releasedAttachmentId = collapses && latest
-    ? await supersededAttachment(tx, latest.attachmentId)
+  const record = mapVersion({ ...version,
+    ...mergeVersionDisclosure(latest ?? undefined, input),
+  })!
+  await input.onVersionWritten?.(tx, record)
+  const releasedAttachmentId = replaced?.id === version.id
+    ? await supersededAttachment(tx, replaced.attachmentId, page, input)
     : null
   await journalVersion(tx, input, page, version.id, page.revision + 1)
-  return { ...mapVersion(version)!, releasedAttachmentId }
+  return { ...record, releasedAttachmentId }
 }
 
 export const updatePage = async (
@@ -360,7 +307,8 @@ export const updatePageInTransaction = async (
   let written: Parameters<typeof announceVersionCreated>[3] | null = null
   // The person's own open version a `version` save closes without rewriting.
   let sealed: { id: string } | null = null
-  const previous = createsVersion ? await loadAmendmentBase(tx, existing, input) : null
+  const amendment = createsVersion ? await loadAmendmentBase(tx, existing, input) : null
+  const { latest: previous, base } = amendment ?? { latest: null, base: null }
   // An autosaving editor sends the whole object, so presence is not change.
   const differs = intent === undefined
     || await autosaveChangesContent(tx, { latest: previous, page: existing, update: input })
@@ -368,32 +316,23 @@ export const updatePageInTransaction = async (
     sealed = previous
   }
   if (createsVersion && differs) {
-    const collapses = intent !== undefined && input.baseVersionId === undefined
-      && await isCollapsibleVersion(tx, { author, latest: previous, page: existing })
-    await admitVersionAttachmentInTransaction(tx, input.organizationId, previous?.attachmentId)
-    const versionNumber = collapses && previous
-      ? await releaseCollapsedVersion(tx, previous)
-      : await nextVersionNumber(tx, pageId)
-    const version = await tx.knowledgePageVersion.create({
-      data: {
-        pageId,
-        versionNumber,
-        body: input.body ?? previous?.body ?? null,
-        bodyRef: input.bodyRef ?? previous?.bodyRef ?? null,
-        attachmentId: previous?.attachmentId ?? null,
-        sourceContentHash: previous?.sourceContentHash ?? null,
-        authorType: input.authorType,
-        authorId: input.authorId,
-        changeComment: input.changeComment ?? null,
-        origin: input.origin ?? 'user_authored',
-        trust: input.trust ?? 'unverified_import',
-      },
+    await admitVersionAttachmentInTransaction(tx, input.organizationId, previous?.attachmentId ?? base?.attachmentId)
+    const version = await writeDraft(tx, existing, previous, {
+      body: input.body !== undefined ? input.body : base?.body ?? null,
+      bodyRef: input.bodyRef !== undefined ? input.bodyRef : base?.bodyRef ?? null,
+      attachmentId: previous?.attachmentId ?? base?.attachmentId ?? null,
+      sourceContentHash: previous?.sourceContentHash ?? base?.sourceContentHash ?? null,
+      authorType: input.authorType,
+      authorId: input.authorId,
+      changeComment: input.changeComment ?? null,
+      origin: input.origin ?? 'user_authored',
+      trust: input.trust ?? 'unverified_import',
     })
     await persistVersionDisclosure(tx, {
-      disclosure: mergeVersionDisclosure(previous ?? undefined, input),
+      disclosure: mergeVersionDisclosure(previous ?? undefined, mergeVersionDisclosure(base ?? undefined, input)),
       organizationId: input.organizationId, versionId: version.id,
     })
-    await indexVersionChunks(tx, options, existing, version)
+    await indexVersionChunks(tx, options, existing, version, undefined, version.id === previous?.id)
     written = version
   }
   // An autosave never publishes: the save that seals it does, so readers of
@@ -466,7 +405,7 @@ export const updatePageInTransaction = async (
 }
 
 /** Journal one new version, as the writer's last lock. */
-const journalVersion = (
+export const journalVersion = (
   tx: Prisma.TransactionClient,
   input: { organizationId: string; authorType: string; authorId: string; actorExecutorId?: string | null },
   page: { id: string; spaceId: string; parentPageId: string | null; title: string },

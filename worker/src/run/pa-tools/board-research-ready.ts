@@ -47,7 +47,7 @@ export const runBoardResearchReadyTool = async (
   const version = await context.prisma.knowledgePageVersion.findFirst({ where: { pageId: input.dossierPageId,
     page: { organizationId: source.organizationId, projectId: source.projectId, taskId: input.ticketId,
       deletedAt: null, ticketLinks: { some: { taskId: input.ticketId } } } },
-  orderBy: { versionNumber: 'desc' }, select: { id: true, versionNumber: true, attachmentId: true, sourceContentHash: true } })
+  orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }], select: { id: true, versionNumber: true, attachmentId: true, sourceContentHash: true } })
   if (version?.id !== input.dossierVersionId || version.attachmentId !== document.attachmentId) {
     throw new Error('The dossier changed. Read its current full version before handing this company over.')
   }

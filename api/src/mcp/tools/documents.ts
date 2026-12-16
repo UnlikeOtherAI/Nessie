@@ -383,9 +383,7 @@ export const documentTools = (): McpToolDefinition[] => [
           authorId: context.actorContext.actor.actorId,
           authorType: 'user',
           organizationId,
-          ...(typeof input.expectedRevision === 'number'
-            ? { expectedRevision: input.expectedRevision }
-            : {}),
+          expectedRevision: typeof input.expectedRevision === 'number' ? input.expectedRevision : existing.revision,
         })
         if (!page) return PAGE_UNREACHABLE
 

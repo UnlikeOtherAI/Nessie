@@ -449,7 +449,6 @@ export const writeCanonicalAgentCore = async (
   }
   const byRole = new Map(existing.documents.map((document) => [document.role, document]))
   const drafts: { attachmentId: string; expectedPublishedVersionId?: string; role: 'identity' | 'working_rules' }[] = []
-  let released: string[] = []
   try {
     for (const role of roles) {
       const text = role === 'identity' ? systemPrompt : speakingStyle
@@ -471,15 +470,11 @@ export const writeCanonicalAgentCore = async (
       agentId: input.agentId, authorId: input.userId, authorType: 'user', drafts, viewer: input.viewer,
       organizationId: input.organizationId,
       projectId, spaceId: home.spaceId,
-      ...(input.versionIntent ? { versionIntent: input.versionIntent } : {}),
     })
     if (result.kind === 'stale') throw new AgentCoreConflictError('AGENT_CORE_STALE')
-    released = result.releasedAttachmentIds ?? []
   } catch (error) {
     await deleteStaged(files, drafts.map((draft) => draft.attachmentId), input.organizationId, input.attribution)
     throw error
   }
-  // Committed: the versions these edits replaced no longer name their bytes.
-  await deleteStaged(files, released, input.organizationId, input.attribution)
   return toCanonical(await readCore(prisma, files, input.agentId, input.organizationId, undefined, true))
 }

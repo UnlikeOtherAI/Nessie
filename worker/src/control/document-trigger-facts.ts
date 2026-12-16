@@ -52,41 +52,31 @@ export const loadWatchedPage = (prisma: PrismaClient, organizationId: string, pa
 
 type VersionRow = { id: string; versionNumber: number; authorType: string; authorId: string; createdAt: Date }
 
-/**
- * The version a window brings the agent up to: the newest saved one, or the
- * page's published one. A person's autosaves replace their open version while
- * they type (knowledge `version-collapse.ts`); the window closing seals it
- * first, under the same page row lock those saves take, so the version the
- * agent reads — and the marker its next wake starts from — is never replaced.
- */
+/** Pin a save trigger's reviewed draft before releasing the page write lock. */
 export const loadTargetVersion = async (
   prisma: PrismaClient,
   page: Pick<WatchedPage, 'id' | 'publishedVersionId'>,
   fireOn: DocumentTriggerFireOn,
-) => {
-  await prisma.knowledgePage.updateMany({
-    where: { id: page.id, openVersionId: { not: null } },
-    data: { openVersionId: null },
+) => prisma.$transaction(async tx => {
+  await tx.$queryRaw`SELECT id FROM knowledge_pages WHERE id = ${page.id}::uuid FOR NO KEY UPDATE`
+  const current = await tx.knowledgePage.findUnique({
+    where: { id: page.id }, select: { publishedVersionId: true },
   })
-  const select = {
-    id: true,
-    versionNumber: true,
-    createdAt: true,
-    body: true,
-    _count: { select: { basisScopes: true, disclosureSources: true } },
-  } as const
-  if (fireOn === 'publish') {
-    // Read after the seal: an instruction file republishes as its owner types.
-    const sealed = await prisma.knowledgePage.findUnique({
-      where: { id: page.id }, select: { publishedVersionId: true },
-    })
-    const publishedVersionId = sealed?.publishedVersionId ?? null
-    return publishedVersionId
-      ? prisma.knowledgePageVersion.findFirst({ where: { id: publishedVersionId, pageId: page.id }, select })
-      : null
+  if (!current || (fireOn === 'publish' && !current.publishedVersionId)) return null
+  const target = await tx.knowledgePageVersion.findFirst({
+    where: { pageId: page.id, ...(fireOn === 'publish' && current.publishedVersionId
+      ? { id: current.publishedVersionId } : {}) },
+    orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }],
+    select: { id: true, versionNumber: true, draftRevision: true, createdAt: true, body: true,
+      _count: { select: { basisScopes: true, disclosureSources: true } } },
+  })
+  if (target && target.id !== current.publishedVersionId) {
+    await tx.knowledgePageVersion.update({ where: { id: target.id }, data: { draftPinned: true } })
   }
-  return prisma.knowledgePageVersion.findFirst({ where: { pageId: page.id }, orderBy: { versionNumber: 'desc' }, select })
-}
+  return target
+})
+
+type DocumentMarker = { id: string; number: number; draftRevision?: number }
 
 /**
  * The marker: the newest version a delivery of this trigger already brought
@@ -98,7 +88,7 @@ export const loadMarker = async (
   prisma: PrismaClient,
   triggerId: string,
   pageId: string,
-): Promise<{ id: string; number: number } | null> => {
+): Promise<DocumentMarker | null> => {
   const rows = await prisma.agentTriggerDelivery.findMany({
     where: {
       triggerId,
@@ -109,12 +99,14 @@ export const loadMarker = async (
     take: 50,
     select: { payload: true },
   })
-  let marker: { id: string; number: number } | null = null
+  let marker: DocumentMarker | null = null
   for (const row of rows) {
     const parsed = DocumentTriggerDeliveryPayloadSchema.safeParse(row.payload)
     if (!parsed.success) continue
-    if (!marker || parsed.data.toVersionNumber > marker.number) {
-      marker = { id: parsed.data.toVersionId, number: parsed.data.toVersionNumber }
+    const { toVersionId, toVersionNumber, toDraftRevision = 0 } = parsed.data
+    if (!marker || toVersionNumber > marker.number
+      || (toVersionNumber === marker.number && toDraftRevision > (marker.draftRevision ?? 0))) {
+      marker = { id: toVersionId, number: toVersionNumber, draftRevision: toDraftRevision }
     }
   }
   return marker
@@ -130,13 +122,13 @@ export const loadBaseline = async (
   prisma: PrismaClient,
   pageId: string,
   triggerCreatedAt: Date,
-): Promise<{ id: string; number: number } | null> => {
+): Promise<DocumentMarker | null> => {
   const version = await prisma.knowledgePageVersion.findFirst({
     where: { pageId, createdAt: { lt: triggerCreatedAt } },
-    orderBy: { versionNumber: 'desc' },
-    select: { id: true, versionNumber: true },
+    orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }],
+    select: { id: true, versionNumber: true, draftRevision: true },
   })
-  return version ? { id: version.id, number: version.versionNumber } : null
+  return version ? { id: version.id, number: version.versionNumber, draftRevision: version.draftRevision } : null
 }
 
 /** The page's folders, nearest first — a folder trigger watches its subtree. */
@@ -229,12 +221,19 @@ export const countVersions = async (
     config: Pick<DocumentChangedStoredConfig, 'includeAgentEdits'>
     pageId: string
     fromNumber: number
+    fromDraftRevision?: number
     toNumber: number
+    toDraftRevision?: number
   },
 ): Promise<CountedVersions> => {
   const versions = await prisma.knowledgePageVersion.findMany({
-    where: { pageId: input.pageId, versionNumber: { gt: input.fromNumber, lte: input.toNumber } },
-    orderBy: { versionNumber: 'asc' },
+    where: { pageId: input.pageId, AND: [
+      { OR: [{ versionNumber: { gt: input.fromNumber } },
+        { versionNumber: input.fromNumber, draftRevision: { gt: input.fromDraftRevision ?? 0 } }] },
+      { OR: [{ versionNumber: { lt: input.toNumber } },
+        { versionNumber: input.toNumber, draftRevision: { lte: input.toDraftRevision ?? 0 } }] },
+    ] },
+    orderBy: [{ versionNumber: 'asc' }, { draftRevision: 'asc' }],
     select: { id: true, versionNumber: true, authorType: true, authorId: true, createdAt: true },
   })
   const counted = await wakingVersions(prisma, {
@@ -262,7 +261,7 @@ export const deliveryBaseOf = (input: {
   page: WatchedPage
   fireOn: DocumentTriggerFireOn
   from: { id: string; number: number } | null
-  to: { id: string; versionNumber: number; body: string | null }
+  to: { id: string; versionNumber: number; draftRevision?: number; body: string | null }
   versionsCoalesced: number
 }): Omit<DocumentTriggerDeliveryPayload, 'outcome' | 'skipReason' | 'workId' | 'threadId' | 'authorKinds'> => ({
   pageId: input.page.id,
@@ -275,6 +274,7 @@ export const deliveryBaseOf = (input: {
   fromVersionNumber: input.from?.number ?? null,
   toVersionId: input.to.id,
   toVersionNumber: input.to.versionNumber,
+  ...(input.to.draftRevision ? { toDraftRevision: input.to.draftRevision } : {}),
   versionsCoalesced: input.versionsCoalesced,
   bodyChars: input.to.body?.length ?? 0,
 })
@@ -285,7 +285,7 @@ export const changeFactsOf = (input: {
   nameable: boolean
   fireOn: DocumentTriggerFireOn
   from: { id: string; number: number } | null
-  to: { id: string; versionNumber: number; body: string | null }
+  to: { id: string; versionNumber: number; draftRevision?: number; body: string | null }
   counts: CountedVersions
 }): DocumentChangeFacts => {
   const people = input.counts.counted.filter((version) => version.authorType !== 'agent')

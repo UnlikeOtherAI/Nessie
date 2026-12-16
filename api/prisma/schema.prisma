@@ -10801,6 +10801,12 @@ model KnowledgePageVersion {
   id                String                  @id @default(uuid()) @db.Uuid
   pageId            String                  @map("page_id") @db.Uuid
   versionNumber     Int                     @map("version_number")
+  // An active draft advances this counter while keeping its version number.
+  draftRevision     Int                     @default(0) @map("draft_revision")
+  // Kept addressable by id for a reference that pinned the draft's bytes.
+  supersededDraft   Boolean                 @default(false) @map("superseded_draft")
+  // A save trigger handed this exact revision to a review run.
+  draftPinned       Boolean                 @default(false) @map("draft_pinned")
   body              String?                 @db.Text
   embeddingSource   MessageEmbeddingSource? @map("embedding_source")
   bodyRef           String?                 @map("body_ref")
@@ -10826,7 +10832,7 @@ model KnowledgePageVersion {
   basisScopes           KnowledgePageVersionBasisScope[]
   disclosureSources     KnowledgePageVersionDisclosureSource[]
 
-  @@unique([pageId, versionNumber], map: "knowledge_page_versions_page_version_key")
+  @@unique([pageId, versionNumber, draftRevision], map: "knowledge_page_versions_page_version_revision_key")
   @@index([pageId, createdAt(sort: Desc)], map: "knowledge_page_versions_page_created_idx")
   @@index([attachmentId], map: "knowledge_page_versions_attachment_id_idx")
   @@map("knowledge_page_versions")

@@ -202,7 +202,12 @@ export const executeKnowledgeExtractJob = async (
   if (!text) return
 
   await deps.prisma.$transaction(async (tx) => {
-    // Canonical chunk writer (idempotent per append-only version) — passing
+    await tx.$queryRaw`SELECT id FROM knowledge_page_versions WHERE id = ${payload.versionId}::uuid FOR NO KEY UPDATE`
+    const current = await tx.knowledgePageVersion.count({ where: {
+      id: payload.versionId, pageId: payload.pageId, attachmentId: payload.attachmentId,
+    } })
+    if (!current) return
+    // Canonical chunk writer — passing
     // extracted plain text as the body is correct: chunking runs its
     // htmlToPlainText projection, a no-op for plain text.
     const written = await replaceKnowledgePageVersionChunks(tx, {

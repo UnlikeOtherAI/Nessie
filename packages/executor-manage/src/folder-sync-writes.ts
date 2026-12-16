@@ -146,7 +146,7 @@ export const writeFolderSyncDocument = async (
         })
         if (!row || row.status === 'archived') throw new PageGone()
         const latest = await tx.knowledgePageVersion.findFirst({
-          where: { pageId: body.pageId }, orderBy: { versionNumber: 'desc' }, select: { id: true, body: true },
+          where: { pageId: body.pageId }, orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }], select: { id: true, body: true },
         })
         let outcome: FolderSyncWriteOutcome
         if (latest && submitted.has(hashOfBody(latest.body))) {

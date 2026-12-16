@@ -1,5 +1,4 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { z } from 'zod'
 import {
   allKnowledgePageVersionsReadable, canWriteSpace, createNativeKnowledgeProvider,
   isAgentCoreDocumentPage, KnowledgeConflictError, KnowledgePageRevisionConflictError, loadSpaceViewer,
@@ -8,7 +7,7 @@ import {
   captureSavedActorAuthority, createUoaHumanAdmission, liveEntitlementsMatchReader, prepareActorHumanAuthority,
   resolveDisclosureViewer, type HumanAuthorityAdmission,
 } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { KnowledgePublicationReviewSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { documentTriggerOnPagePublished } from '@nessie/team-admin'
 import { agentCoreDocumentEditRefusal, documentPublicationPolicy } from './knowledge-document-policy.js'
 import type { ApprovalEffectResult, ApprovalForEffect } from './approval-effects.js'
@@ -16,10 +15,6 @@ import { emitAuditEvent } from './audit.js'
 import { LocalCorePublicationRefused, lockLocalCorePublicationEditor } from './local-core-publication.js'
 import { createKnowledgePublicationAttention } from './push-attention.js'
 
-const reviewSchema = z.object({
-  pageId: z.string().uuid(), spaceId: z.string().uuid(), versionId: z.string().uuid(),
-  revision: z.number().int().nonnegative(),
-})
 const changed: ApprovalEffectResult = { documentPublicationOutcome: 'changed', note: 'draft or location changed — request publication again' }
 const denied: ApprovalEffectResult = { documentPublicationOutcome: 'denied', note: 'resolver no longer has permission to publish this draft' }
 
@@ -27,10 +22,10 @@ export const runKnowledgePagePublishEffect = async (
   prisma: PrismaClient, approval: ApprovalForEffect, actorContext: AuthorizedActionContext,
   humanAuthority?: HumanAuthorityAdmission,
 ): Promise<ApprovalEffectResult> => {
-  const review = reviewSchema.safeParse(approval.context)
+  const review = KnowledgePublicationReviewSchema.safeParse(approval.context)
   // A pending request from before revision pinning cannot establish what the person saw.
   if (!review.success) return { documentPublicationOutcome: 'review_required', note: 'incomplete draft reference — request publication again' }
-  const { pageId, revision, spaceId, versionId } = review.data
+  const { pageId, revision, spaceId, versionId, draftRevision = 0 } = review.data
   const { actor, tenant } = actorContext
   const { organizationId, teamId } = tenant
   if (!teamId || actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId
@@ -55,7 +50,8 @@ export const runKnowledgePagePublishEffect = async (
   })
   const page = await provider.getPage(organizationId, pageId)
   if (!page) return { documentPublicationOutcome: 'missing', note: 'page no longer exists' }
-  if (page.spaceId !== spaceId || page.latestVersion?.id !== versionId || page.status === 'archived') return changed
+  if (page.spaceId !== spaceId || page.latestVersion?.id !== versionId
+    || (page.latestVersion?.draftRevision ?? 0) !== draftRevision || page.status === 'archived') return changed
   const alreadyPublished = page.status === 'published' && page.publishedVersionId === versionId
   if (page.revision !== revision && !(alreadyPublished && page.revision === revision + 1)) return changed
 
@@ -100,7 +96,7 @@ export const runKnowledgePagePublishEffect = async (
   if (alreadyPublished) return { documentPublicationOutcome: 'published', note: 'already published' }
   try {
     const published = await provider.publishPage({
-      organizationId, pageId, expectedRevision: revision, expectedVersionId: versionId, actorUserId: actor.actorId,
+      organizationId, pageId, expectedRevision: revision, expectedVersionId: versionId, expectedDraftRevision: draftRevision, actorUserId: actor.actorId,
     })
     return published ? { documentPublicationOutcome: 'published', note: 'published' } : { documentPublicationOutcome: 'missing', note: 'page no longer exists' }
   } catch (error) {

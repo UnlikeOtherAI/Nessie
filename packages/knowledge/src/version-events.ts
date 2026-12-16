@@ -16,6 +16,7 @@ import type { KnowledgePageRecord } from './types.js'
 export type KnowledgeVersionIndexedEvent = {
   /** Explicit null forbids falling back to the snapshot caller. */
   inferenceOrigin?: KnowledgeInferenceOrigin | null
+  draftRevision?: number
   organizationId: string
   pageId: string
   versionId: string

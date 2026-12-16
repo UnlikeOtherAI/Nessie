@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import type { KnowledgeInferenceOrigin, KnowledgePageKind } from '@nessie/schemas'
 import type {
   KnowledgeAuthorType, KnowledgeDocumentOrigin, KnowledgeDocumentRole, KnowledgeDocumentTrust,
@@ -55,6 +56,10 @@ export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
   // Pin the authorised space and the bytes edited under the same page lock.
   expectedSpaceId?: string
   expectedLatestVersionId?: string
+  expectedDraftRevision?: number
+  expectedRevision?: number
+  /** Admit extraction in the same transaction before the draft is advanced. */
+  onVersionWritten?: (tx: Prisma.TransactionClient, version: KnowledgePageVersionRecord) => Promise<void>
   /** An autosaving editor's save (`version-collapse.ts`); absent = its own sealed version. */
   versionIntent?: VersionIntent
   /**
@@ -88,6 +93,7 @@ export type PublishPageInput = {
   expectedRevision?: number
   expectedSpaceId?: string
   expectedVersionId?: string
+  expectedDraftRevision?: number
   // The authenticated human that made publication happen. Optional for
   // service-level callers; when present, they are excluded from their own
   // publication attention item.

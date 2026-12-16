@@ -1,3 +1,4 @@
+import { currentVersionOrder } from './version-order.js'
 import { createReadStream } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -54,7 +55,7 @@ export const finalizeTaskSetArtifact = async (
   const existing = await deps.prisma.knowledgePage.findFirst({
     where: { id: pageId, organizationId: input.organizationId },
     select: { deletedAt: true, metadata: true, spaceId: true, parentPageId: true,
-      versions: { orderBy: { versionNumber: 'desc' }, take: 1, select: { attachmentId: true } } },
+      versions: { orderBy: currentVersionOrder, take: 1, select: { attachmentId: true } } },
   })
   if (existing) {
     const metadata = existing.metadata as {

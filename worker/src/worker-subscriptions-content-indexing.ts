@@ -5,6 +5,8 @@ import {
   AGENT_HOME_SUGGESTIONS_TOPIC,
   AgentHomeSuggestionsJobPayloadSchema,
   KNOWLEDGE_EMBED_TOPIC,
+  KNOWLEDGE_DRAFT_FILE_CLEANUP_TOPIC,
+  KnowledgeDraftFileCleanupSchema,
   KNOWLEDGE_EXTRACT_TOPIC,
   KNOWLEDGE_TRANSFER_TOPIC,
   LEGACY_KNOWLEDGE_TRANSFER_TOPIC,
@@ -231,6 +233,15 @@ export const registerContentIndexingSubscriptions = (
     async (job) => {
       const payload = KnowledgeEmbedJobPayloadSchema.parse(job.payload)
       await executeKnowledgeEmbedJob({ ledgerSigningConfigured, modelClient, prisma }, payload)
+    },
+    { signal: abortSignal },
+  )
+  subscribe(
+    KNOWLEDGE_DRAFT_FILE_CLEANUP_TOPIC,
+    async job => {
+      const { attachmentId, ...actor } = KnowledgeDraftFileCleanupSchema.parse(job.payload)
+      if (await prisma.knowledgePageVersion.count({ where: { attachmentId } })) return
+      await fileService.delete(attachmentId, actor.organizationId, actor, undefined, { onlyUnreferenced: true })
     },
     { signal: abortSignal },
   )

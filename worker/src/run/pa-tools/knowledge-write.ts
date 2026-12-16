@@ -67,6 +67,7 @@ export const runKbDraftWriteTool = async (
     spaceId?: string
     pageId?: string
     baseVersionId?: string
+    expectedRevision?: number
     title?: string
     body: string
     summary?: string
@@ -130,6 +131,10 @@ export const runKbDraftWriteTool = async (
       const base = await loadReadableVersion(context, opened, input.baseVersionId)
       if ('refused' in base) throw new Error(base.refused)
       recordKnowledgeVersionRead(context, base, opened.space.id)
+      if (input.expectedRevision !== undefined
+        && !(await canReadPageVersions(context, existingPage, disclosureViewer))) {
+        throw new Error('A person with access to the draft must review it before it can be replaced.')
+      }
       amendmentCaption = knowledgeVersionCaption(base.body)
     } else {
       if (!(await canReadPageVersions(context, existingPage, disclosureViewer))) {
@@ -146,7 +151,8 @@ export const runKbDraftWriteTool = async (
       authorId: author.authorId,
       authorType: author.authorType,
       body: input.body,
-      ...(input.baseVersionId !== undefined ? { baseVersionId: input.baseVersionId } : {}),
+      ...(input.baseVersionId !== undefined ? { baseVersionId: input.baseVersionId, expectedRevision: input.expectedRevision }
+        : { expectedRevision: input.expectedRevision ?? existingPage.revision }),
       ...(input.summary !== undefined ? { summary: input.summary } : {}),
       ...(input.labels !== undefined ? { labels: input.labels } : {}),
       ...(input.title !== undefined ? { title: input.title } : {}),

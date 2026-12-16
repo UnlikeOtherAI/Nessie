@@ -38,8 +38,9 @@ export const indexVersionChunks = async (
   // page row that carries it, and a caller that somehow does not is treated as
   // a content page, which is what it was before folders existed.
   page: ChunkablePage & { kind?: string },
-  version: { body: string | null; id: string },
+  version: { body: string | null; id: string; draftRevision?: number },
   inferenceOrigin?: KnowledgeVersionIndexedEvent['inferenceOrigin'],
+  replaced = false,
 ): Promise<void> => {
   // A folder is never indexed: it has no version to chunk, and a chunk row for
   // one would answer retrieval with a name and no content.
@@ -52,17 +53,18 @@ export const indexVersionChunks = async (
     versionId: version.id, organizationId: page.organizationId,
   })
   const written = await replaceKnowledgePageVersionChunks(tx, { page, version })
-  if (!written) return
+  if (!written && !replaced) return
   await replaceKnowledgePageLinks(tx, {
     organizationId: page.organizationId,
     sourcePageId: page.id,
     bodyHtml: version.body,
   })
-  if (deploymentEmbedding && options.onVersionChunksReplaced) {
+  if (written && deploymentEmbedding && options.onVersionChunksReplaced) {
     await options.onVersionChunksReplaced(tx, {
       organizationId: page.organizationId,
       pageId: page.id,
       versionId: version.id,
+      ...(version.draftRevision ? { draftRevision: version.draftRevision } : {}),
       ...(inferenceOrigin !== undefined ? { inferenceOrigin } : {}),
     })
   }

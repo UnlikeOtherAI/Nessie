@@ -57,7 +57,7 @@ export const PageAutosaveEditor = ({
     then: (saved) => {
       if (!saved.latestVersion) return
       publishPage.mutate(
-        { expectedVersionId: saved.latestVersion.id, pageId: saved.id },
+        { expectedVersionId: saved.latestVersion.id, pageId: saved.id, revision: saved.revision },
         { onSuccess: onDone },
       )
     },

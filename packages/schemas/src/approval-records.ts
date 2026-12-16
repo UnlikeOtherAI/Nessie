@@ -246,6 +246,16 @@ export const ApprovalResumeStateSchema = z.object({
 }).strict()
 export type ApprovalResumeState = z.infer<typeof ApprovalResumeStateSchema>
 
+/** Stored on the card's request. Publication only consumes this exact page state. */
+export const KnowledgePublicationReviewSchema = z.object({
+  pageId: z.string().uuid(),
+  spaceId: z.string().uuid(),
+  versionId: z.string().uuid(),
+  revision: z.number().int().nonnegative(),
+  draftRevision: z.number().int().nonnegative().optional(),
+})
+export type KnowledgePublicationReview = z.infer<typeof KnowledgePublicationReviewSchema>
+
 export const ResolveApprovalBodySchema = z.object({
   resolution: z.enum(['approved', 'rejected']),
   note: z.string().max(2000).optional(),
