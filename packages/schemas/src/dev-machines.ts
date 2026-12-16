@@ -224,7 +224,8 @@ export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true
   workspacesOmitted: omitted,
   writer: z.object({ requestKey: z.string().uuid(), sessionId: z.string().uuid() }).optional(),
   workspaces: z.array(z.object({
-    t3ProjectId: z.string(), installed: z.array(z.string()), choicesOmitted: omitted, choices: z.array(z.object({
+    t3ProjectId: z.string(), installed: z.array(z.string()), choicesOmitted: omitted,
+    nextModelOffset: omitted, choices: z.array(z.object({
       driver: z.string(), choiceId: z.string(), modelsOmitted: omitted, models: z.array(z.object({
         model: z.string(), effortOptionId: z.string().nullable(), efforts: z.array(z.string()),
         options: z.array(z.object({ id: z.string(), values: z.array(z.union([z.string(), z.boolean()])) })).optional(),
@@ -253,6 +254,8 @@ export const DevMachinesInputSchema = z.object({
   machineId: z.string().uuid().optional().describe('Inspect the launch details for one listed Computer.'),
   environmentId: z.string().uuid().optional().describe('Inspect one granted environment after catalogue shortening.'),
   t3ProjectId: z.string().min(1).max(200).optional().describe('Inspect one T3 project within environmentId.'),
+  modelOffset: z.number().int().nonnegative().safe().optional()
+    .describe('For a ticket, name environmentId and t3ProjectId and use 0 or nextModelOffset to page through models.'),
 }).strict()
 export type DevMachinesInput = z.infer<typeof DevMachinesInputSchema>
 export type DevT3Selection = z.infer<typeof DevT3SelectionSchema>

@@ -144,6 +144,24 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
     connect, routes, undefined, { machineId: randomUUID() })
   const report = TicketPlacementCatalogueSchema.parse(JSON.parse(truncateToolResult(focused.outputPreview)))
   assert.deepEqual(report.machines[0]?.environments[0]?.writer, { requestKey: args.requestKey, sessionId: id })
+  const modelPage = async (modelOffset: number) => {
+    const pageClient = new DevT3Client(async tool => ({
+      isError: false, content: [], structuredContent: tool === 'orchestrator_capabilities' ? {
+        providers: [{ providerInstanceId: 'codex', driverKind: 'codex', canRunChildTask: true, constraints: [],
+          models: Array.from({ length: 26 }, (_, index) => ({ id: 'model-' + index })) }],
+      } : fixtureRead(tool),
+    }), async () => {})
+    const page = await runDevMachines({ ...ctx, resolvedBuiltinToolIds: new Set(['dev_thread_start']) },
+      async () => ({ client: pageClient, credentialDigest }), routes, undefined,
+      { environmentId, t3ProjectId: 'demo', modelOffset })
+    return TicketPlacementCatalogueSchema.parse(JSON.parse(truncateToolResult(page.outputPreview)))
+      .machines[0]?.environments[0]?.workspaces?.[0]
+  }
+  const penultimate = await modelPage(24)
+  assert.equal(penultimate?.nextModelOffset, 25)
+  const last = await modelPage(penultimate.nextModelOffset)
+  assert.equal(last?.choices[0]?.models[0]?.model, 'model-25')
+  assert.equal(last?.nextModelOffset, undefined)
   assert.equal((await readWriter(prisma, id))?.intent.sealedStart, undefined)
   assert.equal(await prisma.devThreadLink.count({ where: { taskId } }), 1)
   const fence = await ticketWriterFence(prisma, original.ticketWorkId!)

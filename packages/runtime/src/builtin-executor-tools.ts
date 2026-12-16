@@ -217,7 +217,8 @@ export const EXECUTOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'Use executor_mcp_call on the selected executorId with server t3-code. Run t3_project_checkout with the Nessie '
       + 'project ID to verify the repository and base, then t3_thread_start with the matched local T3 project and a launch key. '
       + 'When a dependency is missing, name it and ask for a human decision before setup. An unknown reading needs a fresh sample. '
-      + 'Follow nextMachineOffset for more Computers. Use machineId, environmentId or t3ProjectId to inspect omitted choices.',
+      + 'Follow nextMachineOffset for more Computers. Use machineId, environmentId or t3ProjectId to inspect omitted choices. '
+      + 'For omitted ticket models, name environmentId and t3ProjectId and start modelOffset at 0.',
     parameters: { type: 'object', properties: {} }, inputSchema: DevMachinesInputSchema,
     deriveParametersFromInputSchema: true, safe: true,
   },

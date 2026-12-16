@@ -20,6 +20,20 @@ test('keeps Computer admission visible beside an oversized toolchain', () => {
   assert.equal(report.nextMachineOffset, undefined)
 })
 
+test('counts sensitive toolchain names without disclosing them or dropping the Computer', () => {
+  const secretLikeName = ['glpat', 'a'.repeat(24)].join('-')
+  const admission = { available: true, reason: null, changesAt: null }
+  const full = DevAgentCapacitySchema.parse({
+    machines: [{ id: randomUUID(), label: 'Computer', load: null, sessions: { running: 1, limit: 2 },
+      now: { sessions: admission, builds: admission }, kind: 'personal', platform: 'linux',
+      allowances: [], environments: [], toolchain: { git: 'available', [secretLikeName]: 'missing' } }],
+    unassignedEnvironments: [], placement: null,
+  })
+  const report = DevAgentCapacitySchema.parse(JSON.parse(truncateToolResult(devMachineReport(full))))
+  assert.deepEqual(report.machines[0]?.toolchain, { git: 'available' })
+  assert.equal(report.machines[0]?.toolchainOmitted, 1)
+})
+
 test('ticket capacity keeps the active writer on every page and reports omitted launch choices', () => {
   const admission = { available: true, reason: null, changesAt: null }
   const writer = { requestKey: randomUUID(), sessionId: randomUUID() }

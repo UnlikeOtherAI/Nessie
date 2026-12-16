@@ -11,7 +11,7 @@ import { requestExecutorMonitor } from './executor-monitor.js'
 import { machineViewer } from './dev-machines.js'
 
 export const devAgentComputers = async (db: Prisma.TransactionClient, actor: AuthorizedActionContext,
-  agentId: string, environmentMachines: string[], audience: 'agent' | 'team') => {
+  agentId: string, environmentMachines: string[], audience: 'agent' | 'team', requestedIds?: string[]) => {
   const organizationId = actor.tenant.organizationId
   const tool = await db.toolRegistryEntry.findFirst({ where: { organizationId, source: 'executor', scopeKey: 'executor',
     toolId: executorLogicalToolId('mcp.call'), enabled: true }, select: { id: true } })
@@ -24,6 +24,7 @@ export const devAgentComputers = async (db: Prisma.TransactionClient, actor: Aut
   }] : []
   return db.executor.findMany({ where: {
     organizationId: actor.tenant.organizationId, AND: [await executorInSelectedTeamWhere(db, actor.tenant)],
+    ...(requestedIds ? { id: { in: requestedIds } } : {}),
     removedAt: null, status: { notIn: ['pending_pairing', 'revoked'] },
     // An agent's own assignment cannot authorize disclosure to a room.
     ...(audience === 'team' ? { scopeKind: 'organization' as const } : {}),
@@ -43,7 +44,7 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     machineId: string | null
     ownerId: string
     observe: (reading: DevAllowanceObservation) => void
-  }[], privateConversation = false) => {
+  }[], privateConversation = false, requestedIds?: string[]) => {
   const teamId = actor.tenant.teamId
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : null
   const ticket = !!actor.actionContext.ticketWorkId
@@ -55,7 +56,7 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     if (current.status !== 'allowed' || current.entitlements.kind !== 'uoa'
       || !current.entitlements.teamIds.includes(teamId)) return []
   }
-  const candidates = await devAgentComputers(db, actor, agentId, environmentMachines, 'agent')
+  const candidates = await devAgentComputers(db, actor, agentId, environmentMachines, 'agent', requestedIds)
   const machines = []
   for (const machine of candidates) {
     if (ticket) {

@@ -28,7 +28,10 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   }) ?? { platform: null, pinnedMachineId: null }) : null
   const environments: Array<{ machineId: string | null; item: z.infer<typeof DevCapacityEnvironmentSchema> }> = []
   const signal = context.signal ?? new AbortController().signal
-  const { environmentId, t3ProjectId, machineId: requestedMachine, machineOffset } = input
+  const { environmentId, t3ProjectId, machineId: requestedMachine, machineOffset, modelOffset } = input
+  if (modelOffset !== undefined && (!work || !environmentId || !t3ProjectId)) {
+    throw new Error('Ticket model pages require environmentId and t3ProjectId.')
+  }
   const details = (id: string, machineId: string | null) =>
     (!environmentId || environmentId === id) && (!requestedMachine || requestedMachine === machineId)
   const setup = work ? null : await authorizeDevReadiness(context, signal, projectId)
@@ -105,7 +108,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           if (workspaces.length) {
             const capabilities = await client.capabilities()
             item.workspaces = workspaces.map(w => ({ t3ProjectId: w.t3ProjectId, installed: w.installed,
-              choices: offeredModels(w, capabilities, executorCommandEncryptionSecret) }))
+              ...offeredModels(w, capabilities, executorCommandEncryptionSecret, modelOffset) }))
             item.repositoryCheckout = 'matched'
           }
         }
@@ -116,7 +119,8 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   const capacityActor = setup?.member.actorContext ?? actor
   const rows = await readDevAgentCapacity(context.prisma, executorCommandEncryptionSecret, capacityActor,
     context.agentId, new Date(), environments.flatMap(e => e.machineId ? [e.machineId] : []), placement,
-    work ? [] : undefined, setup?.privateChat)
+    work ? [] : undefined, setup?.privateChat, requestedMachine
+      ? [requestedMachine, ...environments.flatMap(e => e.machineId && e.item.writer ? [e.machineId] : [])] : undefined)
   const machines = rows.filter(machine => ((!requestedMachine || requestedMachine === machine.id)
     && (!environmentId || environments.some(entry => entry.machineId === machine.id)))
     || environments.some(entry => entry.machineId === machine.id && entry.item.writer)).map(machine => {

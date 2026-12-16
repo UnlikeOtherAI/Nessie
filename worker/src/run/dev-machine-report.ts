@@ -29,11 +29,21 @@ const machineShell = (machine: Machine): Machine => ({
   ...('allowances' in machine ? {
     allowances: [], allowancesOmitted: machine.allowances.length || undefined,
     toolchain: machine.toolchain ? {} : machine.toolchain,
-    toolchainOmitted: machine.toolchain ? Object.keys(machine.toolchain).length : undefined,
+    toolchainOmitted: machine.toolchain ? Object.keys(machine.toolchain).length + (machine.toolchainOmitted ?? 0)
+      : undefined,
   } : {}),
 })
 
-export function devMachineReport(report: Report, offset = 0, focused = false) {
+function pruneToolchain(machine: Machine): Machine {
+  if (!('toolchain' in machine) || !machine.toolchain) return machine
+  const entries = Object.entries(machine.toolchain)
+  const safe = entries.filter(([name]) => safeDevT3Field(name))
+  return safe.length === entries.length ? machine : { ...machine, toolchain: Object.fromEntries(safe),
+    toolchainOmitted: (machine.toolchainOmitted ?? 0) + entries.length - safe.length }
+}
+
+export function devMachineReport(input: Report, offset = 0, focused = false) {
+  const report = { ...input, machines: input.machines.map(pruneToolchain) }
   // The writer's host and handle remain visible on every page.
   const writerHosts = report.machines.filter(machine => machine.environments.some(env => env.writer))
   const otherHosts = report.machines.filter(machine => !writerHosts.includes(machine))
@@ -96,7 +106,8 @@ export function devMachineReport(report: Report, offset = 0, focused = false) {
           if (!reserve({ [name]: state })) break
           machine.toolchain[name] = state
         }
-        machine.toolchainOmitted = entries.length - Object.keys(machine.toolchain).length || undefined
+        machine.toolchainOmitted = (source.toolchainOmitted ?? 0)
+          + entries.length - Object.keys(machine.toolchain).length || undefined
       }
       for (const row of source.allowances) if (!append(machine.allowances, row)) break
       machine.allowancesOmitted = source.allowances.length - machine.allowances.length || undefined
@@ -128,11 +139,13 @@ export function devMachineReport(report: Report, offset = 0, focused = false) {
   return output
 
   function addWorkspace(target: Workspace[], source: Workspace) {
-    const workspace: Workspace = { ...source, choices: [], choicesOmitted: source.choices.length }
+    const workspace = { ...source, choices: [] as Workspace['choices'],
+      choicesOmitted: (source.choicesOmitted ?? 0) + source.choices.length }
     if (!append(target, workspace)) return
     for (const choice of source.choices) {
       if (append(workspace.choices, choice)) continue
-      const partial = { ...choice, models: [] as typeof choice.models, modelsOmitted: choice.models.length }
+      const partial = { ...choice, models: [] as typeof choice.models,
+        modelsOmitted: (choice.modelsOmitted ?? 0) + choice.models.length }
       if (!append(workspace.choices, partial)) continue
       for (const model of choice.models) {
         if (append(partial.models, model)) continue
@@ -140,6 +153,6 @@ export function devMachineReport(report: Report, offset = 0, focused = false) {
       }
       partial.modelsOmitted -= partial.models.length
     }
-    workspace.choicesOmitted! -= workspace.choices.length
+    workspace.choicesOmitted -= workspace.choices.length
   }
 }

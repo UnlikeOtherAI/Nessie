@@ -126,21 +126,33 @@ export const choiceScope = (route: TicketWorkspace, encryption: EncryptionKeyRin
 })
 export const providersFor = (route: TicketWorkspace, capabilities: Catalogue) => route.isolation === 'stock'
   ? capabilities.providers.flatMap(p => p ? [p.providerInstanceId] : []) : route.providers
-export function offeredModels(route: TicketWorkspace, capabilities: Catalogue, encryption: EncryptionKeyRingInput) {
+export function offeredModels(route: TicketWorkspace, capabilities: Catalogue, encryption: EncryptionKeyRingInput,
+  modelOffset?: number) {
   const scope = choiceScope(route, encryption)
   const instances = new Map(providersFor(route, capabilities).map(id => [devT3ChoiceId(scope, id), id]))
-  return devT3Readiness(scope, capabilities, new Date(), null).choices
+  const providers = devT3Readiness(scope, capabilities, new Date(), null).choices
     .filter(row => instances.has(row.choiceId) && ['no_reported_constraint', 'no_adapter'].includes(row.status))
-    .slice(0, 8).map(row => {
-      const wire = capabilities.providers.find(p => p?.providerInstanceId === instances.get(row.choiceId))
-      return { choiceId: row.choiceId, driver: row.driverKind, models: row.models.slice(0, 25).map(m => {
+  let seenModels = 0
+  const choices = (modelOffset === undefined ? providers.slice(0, 8) : providers).flatMap(row => {
+    const start = modelOffset === undefined ? 0 : modelOffset - seenModels
+    seenModels += row.models.length
+    if (modelOffset !== undefined && (start < 0 || start >= row.models.length)) return []
+    // A focused page contains one model, so its identity fits even if options are unusually large.
+    const wire = capabilities.providers.find(p => p?.providerInstanceId === instances.get(row.choiceId))
+    return [{ choiceId: row.choiceId, driver: row.driverKind,
+      ...(modelOffset === undefined && row.models.length > 25 ? { modelsOmitted: row.models.length - 25 } : {}),
+      models: row.models.slice(start, modelOffset === undefined ? 25 : start + 1).map(m => {
         const options = wire?.models.find(model => model?.id === m.model)?.options ?? []
         return { model: m.model, effortOptionId: m.effortOptionId, efforts: m.efforts,
           options: options.flatMap(option => option && safeDevT3Field(option.id)
             ? [{ id: option.id, values: option.values.filter(v => typeof v !== 'string' || safeDevT3Field(v)).slice(0, 32) }]
             : []).slice(0, 16) }
-      }) }
-    })
+      }) }]
+  })
+  const total = providers.reduce((sum, row) => sum + row.models.length, 0)
+  return { choices,
+    choicesOmitted: modelOffset === undefined && providers.length > 8 ? providers.length - 8 : undefined,
+    nextModelOffset: modelOffset !== undefined && modelOffset + 1 < total ? modelOffset + 1 : undefined }
 }
 
 export async function verifyChoice(route: TicketWorkspace, client: DevT3Client, input: StartArgs,

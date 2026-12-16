@@ -98,9 +98,11 @@ version. An older Computer can keep running its other local apps.
 
 These steps are pending. No post-deploy verification was run during implementation.
 
-1. Select the authorised team. In Dev › Machines, check the separately connected
-   Mac mini and Maxis environments and their Runs on bindings. Confirm the CTO
-   has the T3 Code grant in Accounts and the human has Dev access.
+1. Release and install the updated Nessie Computer on Maxis and the Mac mini.
+   Enable the `t3-code` app on both. Select the authorised team and confirm
+   that the target project has an enabled, verified repository webhook.
+   In Dev › Machines, check both environments and their Runs on bindings.
+   Confirm the CTO has the T3 Code grant in Accounts and the human has Dev access.
 2. From the person's CTO DM, call `dev_machines`. Verify fresh non-null CPU,
    memory totals/free bytes and active T3 session readings for both machines.
    Check OS, checkout and toolchain facts. On a cold read, call again after
@@ -112,12 +114,15 @@ These steps are pending. No post-deploy verification was run during implementati
 4. Select Maxis in the Computer picker from the pairing owner's conversation.
    In the local `t3-code` catalogue, call `orchestrator_capabilities` and check the
    project's checkout and approved base via `t3_project_checkout` with the
-   Nessie project ID. Dispatch `t3_thread_start` with the matching T3 project,
+   Nessie project ID. Call `dev_machines` again just before dispatch to confirm
+   fresh capacity and admission. Dispatch `t3_thread_start` with the matching T3 project,
    a new UUID launch key and Maxis's `executorId`. Launch a
    standalone T3 parent in a worktree with an advertised effort. Confirm the
-   created thread's environment and worktree in T3. Compare the configured
-   options with the run's observed model and effort. Check that missing
-   upstream observations display as unknown.
+   created thread's environment in T3. Check the actual checkout, resolved base
+   and working directory there to verify workspace preparation independently.
+   The launch reply will normally show unknown observed model and effort until
+   T3 confirms execution. Check the exact launched run in T3 and compare its
+   executed model and effort with the configured options.
 5. Repeat with a value outside that model's catalogue. Verify the preflight
    refuses it and no thread or worktree is created. Retry a confirmed test
    request using its original key and confirm that no second thread is created.
@@ -264,6 +269,10 @@ each displayed Computer and reports omitted Computers and catalogue entries.
 Use `nextMachineOffset` to continue through a large inventory. Use `machineId`,
 `environmentId` or `t3ProjectId` to focus launch details. A ticket's active writer
 remains visible across pages, and launch still revalidates the full live catalogue.
+Unfocused Computer inventory is capped at 200 query candidates. An exact machine
+ID is matched before that limit, under the same admission and disclosure rules.
+For omitted ticket model choices, focus on the environment and T3 project and
+start with `modelOffset: 0`, then follow `nextModelOffset`.
 
 The selected Computer resolves approved Git branch names such as
 `release+hotfix` locally, passing the ref as a Git argument. Bridge 2.0 still

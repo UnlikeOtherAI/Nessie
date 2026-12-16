@@ -91,12 +91,15 @@ export function machineReportChecks(fixture: () => Fixture) {
       memoryTotalBytes: 100, diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 45,
       processes: [], subscriptions: [],
     })
-    const ids = Array.from({ length: 200 }, () => randomUUID())
+    const ids = Array.from({ length: 201 }, () => randomUUID())
+    const unauthorized = randomUUID()
     try {
       await prisma.executor.createMany({ data: ids.map((id, index) => ({
         id, organizationId, pairingTeamId: teamId, pairingOwnerUserId: editorId, scopeKind: 'private', status: 'online',
         label: `Fleet Computer ${String(index).padStart(3, '0')}`, lastSeenAt: now, monitorObservedAt: now, monitorCiphertext,
       })) })
+      await prisma.executor.create({ data: { id: unauthorized, organizationId, pairingTeamId: teamId,
+        pairingOwnerUserId: editorId, scopeKind: 'private', status: 'online', label: 'ZZ Unassigned Computer' } })
       await prisma.executorPrivateAssignment.createMany({ data: ids.map(executorId => ({
         executorId, agentId, principalKind: 'agent', role: 'use',
       })) })
@@ -114,7 +117,7 @@ export function machineReportChecks(fixture: () => Fixture) {
         const report = parseReport((await runDevMachines(turn, undefined, undefined, undefined,
           { machineOffset })).outputPreview)
         assert.ok(report.machines.length)
-        assert.equal(report.machines.length + (report.machinesOmitted ?? 0), ids.length)
+        assert.equal(report.machines.length + (report.machinesOmitted ?? 0), 200)
         for (const row of report.machines) {
           assert.equal(row.load?.cpu, 4)
           assert.equal(row.platform, 'windows')
@@ -125,10 +128,14 @@ export function machineReportChecks(fixture: () => Fixture) {
         if (report.nextMachineOffset !== undefined) assert.ok(report.nextMachineOffset > machineOffset)
         machineOffset = report.nextMachineOffset
       }
-      assert.deepEqual(seen, ids)
+      assert.deepEqual(seen, ids.slice(0, 200))
+      const focus = async (machineId: string) => parseReport((await runDevMachines(turn, undefined,
+        undefined, undefined, { machineId })).outputPreview).machines.map(row => row.id)
+      assert.deepEqual(await focus(ids[200]!), [ids[200]])
+      assert.deepEqual(await focus(unauthorized), [])
     } finally {
       await prisma.agent.update({ where: { id: agentId }, data: { toolPolicy: policy as Record<string, boolean> } })
-      await prisma.executor.deleteMany({ where: { id: { in: ids } } })
+      await prisma.executor.deleteMany({ where: { id: { in: [...ids, unauthorized] } } })
     }
   })
 }
