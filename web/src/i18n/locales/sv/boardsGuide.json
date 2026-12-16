@@ -112,7 +112,8 @@
     "title": "Kommentarer, filer, dokument och etiketter",
     "text": [
       "Klicka på ett kort för att öppna det. Varje fält sparas när du ändrar det.",
-      "Ett ärende visar hela sin beskrivning när du öppnar det; en lång beskrivning gör att ärendet scrollar. Välj <strong>Redigera beskrivning</strong>, eller klicka på texten, för att ändra den."
+      "Ett ärende visar hela sin beskrivning när du öppnar det; en lång beskrivning gör att ärendet scrollar. Välj <strong>Redigera beskrivning</strong>, eller klicka på texten, för att ändra den.",
+      "Be en delad agent med rätt behörighet i projektkanalen att hitta ett ärende med hjälp av nyckel eller text och länka den överenskomna planen till ärendet. Om projektets medlemmar inte kan läsa dokumentet bestämmer du om en kopia ska skapas."
     ],
     "items": [
       "<strong>Kommentarer</strong>: skriv i rutan längst ner och välj <strong>Publicera</strong>. <strong>Bifoga</strong> lägger till en fil, antingen som ett dokument eller som en bilaga. Dina egna kommentarer kan redigeras eller tas bort från deras meny.",

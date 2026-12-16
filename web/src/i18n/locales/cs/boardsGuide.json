@@ -112,7 +112,8 @@
     "title": "Komentáře, soubory, dokumenty a štítky",
     "text": [
       "Kliknutím na kartu ji otevřete. Každé pole se uloží, jakmile ho změníte.",
-      "Úkol po otevření ukáže celý popis; dlouhý popis se dá posouvat. Chcete-li ho změnit, zvolte <strong>Upravit popis</strong> nebo klikněte do textu."
+      "Úkol po otevření ukáže celý popis; dlouhý popis se dá posouvat. Chcete-li ho změnit, zvolte <strong>Upravit popis</strong> nebo klikněte do textu.",
+      "V kanálu projektu požádejte sdíleného agenta s příslušným oprávněním, aby našel úkol podle klíče nebo textu a propojil ho s dohodnutým plánem. Pokud členové projektu nemohou dokument číst, o vytvoření kopie rozhodujete vy."
     ],
     "items": [
       "<strong>Komentáře</strong>: pište do pole dole a zvolte <strong>Odeslat</strong>. <strong>Připojit</strong> přidá soubor, buď jako dokument, nebo jako přílohu. Své vlastní komentáře můžete upravit nebo smazat v jejich nabídce.",

@@ -112,7 +112,8 @@
     "title": "Commentaires, fichiers, documents et libellés",
     "text": [
       "Cliquez sur une carte pour l’ouvrir. Chaque champ s’enregistre dès que vous le modifiez.",
-      "Un ticket affiche toute sa description à l’ouverture ; une description longue fait défiler le ticket. Choisissez <strong>Modifier la description</strong>, ou cliquez sur le texte, pour la changer."
+      "Un ticket affiche toute sa description à l’ouverture ; une description longue fait défiler le ticket. Choisissez <strong>Modifier la description</strong>, ou cliquez sur le texte, pour la changer.",
+      "Dans le canal du projet, demandez à un agent partagé disposant des droits nécessaires de chercher un ticket par clé ou par texte et d’y lier le plan convenu. Si les membres du projet ne peuvent pas lire le document, vous décidez si vous souhaitez en faire une copie."
     ],
     "items": [
       "<strong>Commentaires</strong> : écrivez dans la zone en bas et choisissez <strong>Publier</strong>. <strong>Joindre</strong> ajoute un fichier, soit comme document, soit comme pièce jointe. Vos propres commentaires peuvent être modifiés ou supprimés depuis leur menu.",

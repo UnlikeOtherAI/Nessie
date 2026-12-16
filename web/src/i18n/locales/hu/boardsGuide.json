@@ -112,7 +112,8 @@
     "title": "Hozzászólások, fájlok, dokumentumok és címkék",
     "text": [
       "Kattintson egy kártyára a megnyitásához. Minden mező a módosításkor mentődik.",
-      "A jegy megnyitáskor a teljes leírást mutatja; a hosszú leírás görgetést okoz. A módosításhoz válassza a <strong>Leírás szerkesztése</strong> lehetőséget, vagy kattintson a szövegre."
+      "A jegy megnyitáskor a teljes leírást mutatja; a hosszú leírás görgetést okoz. A módosításhoz válassza a <strong>Leírás szerkesztése</strong> lehetőséget, vagy kattintson a szövegre.",
+      "A projekt csatornáján kérj meg egy megfelelő jogosultságú megosztott ügynököt, hogy kulcs vagy szöveg alapján keresse meg a jegyet, és kapcsolja hozzá az elfogadott tervet. Ha a projekt tagjai nem olvashatják a dokumentumot, te döntöd el, hogy készüljön-e másolat."
     ],
     "items": [
       "<strong>Hozzászólások</strong>: írjon az alul lévő mezőbe, majd válassza a <strong>Közzététel</strong> lehetőséget. A <strong>Melléklet</strong> gombbal fájlt csatolhat, dokumentumként vagy mellékletként. Saját hozzászólásait a menüjéből szerkesztheti vagy törölheti.",

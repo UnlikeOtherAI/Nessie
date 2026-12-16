@@ -112,7 +112,8 @@
     "title": "Komentari, fajlovi, dokumenti i oznake",
     "text": [
       "Kliknite karticu da je otvorite. Svako polje se čuva čim ga promenite.",
-      "Zadatak prikazuje ceo opis kada ga otvorite; dug opis čini da se zadatak pomera. Izaberite <strong>Izmeni opis</strong> ili kliknite na tekst da ga promenite."
+      "Zadatak prikazuje ceo opis kada ga otvorite; dug opis čini da se zadatak pomera. Izaberite <strong>Izmeni opis</strong> ili kliknite na tekst da ga promenite.",
+      "U kanalu projekta zamolite deljenog agenta sa potrebnim dozvolama da pronađe zadatak po ključu ili tekstu i poveže ga sa dogovorenim planom. Ako članovi projekta ne mogu da čitaju dokument, vi odlučujete da li ćete napraviti kopiju."
     ],
     "items": [
       "<strong>Komentari</strong>: pišite u polje na dnu i izaberite <strong>Objavi</strong>. <strong>Priloži</strong> dodaje fajl, kao dokument ili kao prilog. Svoje komentare možete izmeniti ili obrisati iz njihovog menija.",
