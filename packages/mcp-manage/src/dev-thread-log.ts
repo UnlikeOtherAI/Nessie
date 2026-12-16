@@ -32,7 +32,7 @@ export const linkedSession = (row: DevThreadLink, machine: { id: string; label: 
     id: row.id, source: 't3', role: row.role, title: row.title, state: row.state,
     waiting: row.waitingKind && row.waitingKind !== 'pending'
       ? { kind: row.waitingKind, answerableHere: false } : null,
-    machine, provider: row.provider?.slice(0, 60) ?? null, model: row.model?.slice(0, 120) ?? null,
+    machine, provider: null, model: row.model?.slice(0, 120) ?? null,
     parentId: row.parentId,
     startedAt: row.startedAt.toISOString(), updatedAt: row.updatedAt.toISOString(), openUrl: row.openUrl,
       watchPath: null,
@@ -64,16 +64,32 @@ export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'>,
   return { snapshot, requestIds: requests.map(item => item.itemId) }
 }
 
+/** Never infer permission to see a run from the thread header. Legacy ticket links
+ * have no receipt for individual items and remain status-only. */
+export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
+  page: Awaited<ReturnType<DevT3Client['read']>>) {
+  const writer = await db.devTicketWriter.findUnique({ where: { id: link.id },
+    select: { sessionId: true, taskId: true, teamId: true, organizationId: true,
+      turns: { select: { runId: true } } } })
+  if (!writer) return { ...page, items: [] }
+  if (writer.sessionId !== page.thread.threadId || writer.taskId !== link.taskId
+    || writer.teamId !== link.teamId || writer.organizationId !== link.organizationId) {
+    throw new DevT3Error('invalid_response')
+  }
+  const allowed = new Set(writer.turns.map(turn => turn.runId))
+  return { ...page, items: page.items.filter(item => !!item.runId && allowed.has(item.runId)) }
+}
+
 export async function linkedThreadLog(prisma: PrismaClient, client: DevT3Client, link: DevThreadLink,
   query: DevSessionLogQuery, machine: { id: string; label: string } | null,
   verify?: (page: Awaited<ReturnType<DevT3Client['read']>>) => Promise<void>): Promise<DevSessionLog> {
   if (!link.threadId || (query.before !== undefined
     && query.after !== undefined)) throw new RangeError('Invalid thread page')
-  const page = await client.read(link.threadId, {
+  const page = await ticketTimeline(prisma, link, await client.read(link.threadId, {
     limit: Math.min(query.limit, 100),
     ...(query.after !== undefined ? { afterPosition: cursorOf(query.after) }
       : { beforePosition: query.before === undefined ? Number.MAX_SAFE_INTEGER : cursorOf(query.before) }),
-  })
+  }))
   await verify?.(page)
   const { snapshot } = observeDevThread(link, page)
   await prisma.devThreadLink.updateMany({ where: { id: link.id, threadId: link.threadId,

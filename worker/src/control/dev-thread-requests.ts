@@ -1,12 +1,12 @@
 import { currentWriter, readWriter, recordThreadEvidence } from '../run/dev-ticket-writer.js'
-import { ticketWorkspaces } from '../run/dev-ticket-workspace.js'
+import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { reconcileTicketWriters } from './dev-ticket-reconcile.js'
 import { createHash } from 'node:crypto'
 import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/db'
 import { liveDevThreadStates } from '@nessie/executor-manage'
 import {
-  createMcpSecretResolver, devT3Connection, devThreadGrantees, observeDevThread, type SecretResolver,
+  createMcpSecretResolver, devT3Connection, devThreadGrantees, observeDevThread, ticketTimeline, type SecretResolver,
 } from '@nessie/mcp-manage'
 import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { lockTicketForWork } from '@nessie/team-admin'
@@ -64,7 +64,7 @@ const permitted = async (db: Prisma.TransactionClient, link: DevThreadLink, cand
 }
 
 export async function checkDevThreadRequest(db: PrismaClient, candidate: Candidate, resolver: SecretResolver,
-  seam: TicketWorkSeam, connect = devT3Connection) {
+  seam: TicketWorkSeam, connect = devT3Connection, routes: WorkspaceReader = ticketWorkspaces) {
   const { id, workId, triggerId, instanceId } = candidate
   const link = await db.devThreadLink.findUnique({ where: { id } })
   if (!link?.threadId) return
@@ -77,12 +77,13 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
   const prepared = await seam.prepare?.({ trigger, workId }) ?? trigger
   if (prepared.ownerPreparationError) throw prepared.ownerPreparationError
   const writer = await readWriter(db, id)
-  if (writer) await currentWriter(db, writer, link, ticketWorkspaces)
+  if (writer) await currentWriter(db, writer, link, routes)
   const { client, credentialDigest } = await connect(db, resolver, organizationId, instanceId, triggerId)
   if (writer && credentialDigest !== link.credentialDigest) return
   // Request identity and status suffice. Never include a prompt, answer, secret
   // or command in the delivery, work thread, or worker logs.
-  const page = await client.read(link.threadId, { limit: 100, beforePosition: Number.MAX_SAFE_INTEGER }, 1)
+  const raw = await client.read(link.threadId, { limit: 100, beforePosition: Number.MAX_SAFE_INTEGER }, 50)
+  const page = await ticketTimeline(db, link, raw)
   const { snapshot, requestIds } = observeDevThread(link, page)
   const finished = writer && !page.thread.activeRunId && page.thread.latestRunId === writer.lastRunId
     && page.recentRuns?.some(r => r.runId === writer.lastRunId
@@ -98,7 +99,7 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
     const fresh = await permitted(tx, link, candidate)
     if (!fresh || fresh.launchRevision !== current.launchRevision) return
     if (writer) {
-      await currentWriter(tx, writer, link, ticketWorkspaces, true)
+      await currentWriter(tx, writer, link, routes, true)
       if (page.thread.latestRunId !== writer.lastRunId) return
       await recordThreadEvidence(tx, writer, page)
     }

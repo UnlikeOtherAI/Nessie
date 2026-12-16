@@ -18,6 +18,7 @@ export type TicketWriter = WriterFence & {
   withdrawnAt: Date | null; pendingTurn: string | null; id: string; machineId: string;
   sessionId: string | null; requestKey: string; branch: string; worktree: string | null
   intent: LaunchIntent; prNumber: number | null; prHead: string | null; prAttemptAt: Date | null
+  publication: { head: string; phase: 'prepared' | 'posting' } | null
   lastRunId: string | null; releasedAt: Date | null; observed: { model: string; effort: string | null } | null
 }
 export async function readWriter(db: Db, id: string) {
@@ -26,7 +27,7 @@ export async function readWriter(db: Db, id: string) {
       organization_id AS "organizationId", team_id AS "teamId", assignment_revision AS "assignmentRevision",
       generation, machine_id AS "machineId", session_id AS "sessionId", request_key AS "requestKey", intent,
       withdrawn_at AS "withdrawnAt", pending_turn AS "pendingTurn", branch, worktree, last_run_id AS "lastRunId", observed, released_at AS "releasedAt",
-      pr_number AS "prNumber", pr_head AS "prHead", pr_attempt_at AS "prAttemptAt"
+      publication, pr_number AS "prNumber", pr_head AS "prHead", pr_attempt_at AS "prAttemptAt"
     FROM dev_ticket_writers WHERE id = ${id}::uuid AND source = 't3'`
   return row
 }
@@ -60,6 +61,12 @@ export async function currentWriter(db: Db, writer: TicketWriter, link: DevThrea
     AND released_at IS NULL AND withdrawn_at IS NULL AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
     AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`
   if (!live) throw new WriterWithdrawn('Stale ticket writer.')
+  return currentWorkspace(db, writer, link, readRoutes)
+}
+
+/** A parked assignment retains exclusivity but still loses a withdrawn grant.
+ * This narrower check never authorizes a new tool call or result. */
+export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader) {
   const route = (await readRoutes(writer)).find(r => digest(r) === writer.intent.policy)
   if (!route || route.machineId !== writer.machineId || !await db.devEnvironment.count({ where: {
     id: link.environmentId, teamId: writer.teamId, organizationId: writer.organizationId,

@@ -1,12 +1,15 @@
+import { shutdownWriter, type TicketHost } from '../run/dev-ticket-host.js'
+import { reconcilePublication, publisher } from '../run/dev-ticket-pull-request.js'
 import type { PrismaClient } from '@prisma/client'
 import { devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
-import { currentWriter, readWriter, WriterWithdrawn } from '../run/dev-ticket-writer.js'
+import { currentWorkspace, currentWriter, readWriter, WriterWithdrawn } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 
 /** An interruption is a cleanup operation, never permission to read the conversation,
  * send a turn, publish a PR or accept a result under a former assignee's authority. */
 export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, resolver: SecretResolver,
-  connect = devT3Connection, routes: WorkspaceReader = ticketWorkspaces) {
+  connect = devT3Connection, routes: WorkspaceReader = ticketWorkspaces,
+  host?: TicketHost, publicationHost = publisher) {
   const writer = await readWriter(db, id)
   if (!writer || writer.releasedAt) return
   const link = await db.devThreadLink.findUnique({ where: { id } })
@@ -16,11 +19,12 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     const work = await db.agentTicketWork.findUnique({ where: { id: writer.workId },
       select: { status: true, endedAt: true, task: { select: { assignmentRevision: true, startGeneration: true } } } })
     // Parking or waiting for a Computer retains the reservation and the original outcome.
-    if (work && !work.endedAt && ['parked', 'waiting_machine', 'queued'].includes(work.status)
+    const parked = work && !work.endedAt && ['parked', 'waiting_machine', 'queued'].includes(work.status)
       && work.task.assignmentRevision === writer.assignmentRevision
-      && work.task.startGeneration === writer.generation) return
+      && work.task.startGeneration === writer.generation
     try {
-      await currentWriter(db, writer, link, routes)
+      if (parked) await currentWorkspace(db, writer, link, routes)
+      else await currentWriter(db, writer, link, routes)
       return
     } catch (error) {
       if (!(error instanceof WriterWithdrawn)) throw error
@@ -30,23 +34,34 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
         AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
         AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`) return
   }
-  if (!link.threadId || !await db.devEnvironment.count({ where: { id: link.environmentId,
+  // A best-effort interrupt accelerates shutdown. Only the host that issued
+  // branch access can fence delayed launches, queued sends and credentials.
+  if (link.threadId && await db.devEnvironment.count({ where: { id: link.environmentId,
     machineId: writer.machineId, teamId: writer.teamId, organizationId: writer.organizationId,
-    instanceId: writer.intent.instanceId } })) return
-  const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
-  if (remote.credentialDigest !== link.credentialDigest) return
-  const response = await remote.client.interrupt(link.threadId, id + '/withdrawn/' + (writer.lastRunId ?? 'start'))
-  if (response.status === 'interrupt_requested' || writer.pendingTurn || writer.prAttemptAt && !writer.prNumber) return
-  const { thread } = await remote.client.read(link.threadId, { limit: 1 }, 1)
-  if (thread.projectId !== writer.intent.t3ProjectId || thread.activeRunId !== null
-    || thread.pendingRequestCount || thread.latestRunId !== writer.lastRunId || thread.branch !== writer.branch
-    || !['idle', 'interrupted', 'cancelled', 'completed', 'failed', 'rolled_back'].includes(thread.status)) return
+    instanceId: writer.intent.instanceId } })) {
+    try {
+      const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
+      if (remote.credentialDigest === link.credentialDigest) {
+        await remote.client.interrupt(link.threadId, id + '/withdrawn/' + (writer.lastRunId ?? 'start'))
+      }
+    } catch { /* Removal of a personal sign-in never removes the host cleanup route. */ }
+  }
+  const receipt = await shutdownWriter(writer, host)
+  if (!await reconcilePublication(db, writer, routes, publicationHost,
+    receipt.publicationNeverDispatched === true)) return
   await db.$transaction(async tx => {
-    if (!await tx.$executeRaw`UPDATE dev_ticket_writers SET released_at = now()
+    if (!await tx.$executeRaw`UPDATE dev_ticket_writers SET released_at = now(),
+        pending_turn = NULL, pending_digest = NULL, intent = intent - 'sealedStart',
+        shutdown = ${JSON.stringify(receipt)}::jsonb, session_id = ${receipt.threadId}, no_work = ${receipt.noWork},
+        publication = NULL
       WHERE id = ${id}::uuid AND released_at IS NULL AND withdrawn_at IS NOT NULL
-        AND pending_turn IS NULL AND (pr_attempt_at IS NULL OR pr_number IS NOT NULL)
-        AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId} AND session_id = ${writer.sessionId}`) return
-    await tx.devThreadLink.update({ where: { id }, data: { state: 'closed', waitingKind: null } })
+        AND pending_turn IS NOT DISTINCT FROM ${writer.pendingTurn}::uuid
+        AND (pr_attempt_at IS NULL OR pr_number IS NOT NULL)
+        AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
+        AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`) return
+    await tx.devThreadLink.update({ where: { id }, data: {
+      threadId: receipt.threadId, state: 'closed', waitingKind: null,
+    } })
   })
 }
 

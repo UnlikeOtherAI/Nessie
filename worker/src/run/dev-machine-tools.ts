@@ -1,7 +1,7 @@
 import { currentWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
 import { offeredModels, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3Connection, DevT3Error, linkedDevInterrupt } from '@nessie/mcp-manage'
-import { DevAgentCapacitySchema, DevCapacityEnvironmentSchema, DevPlacementSchema } from '@nessie/schemas'
+import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema, DevPlacementSchema } from '@nessie/schemas'
 import { authorizeDevEnvironment, devCapacityTicket, devRunTeam, DevThreadDenied } from './dev-thread-authority.js'
 import { actorContextInTeam } from './pa-tools/access.js'
 import { z } from 'zod'
@@ -65,7 +65,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
     }
   }
   const rows = await readDevAgentCapacity(context.prisma, executorCommandEncryptionSecret, actor, context.agentId,
-    new Date(), environments.flatMap(e => e.machineId ? [e.machineId] : []), placement)
+    new Date(), environments.flatMap(e => e.machineId ? [e.machineId] : []), placement, work ? [] : undefined)
   const machines = rows.map(m => ({ ...m,
     environments: environments.filter(e => e.machineId === m.id).map(e => e.item) }))
   const unassignedEnvironments = environments.filter(e => !e.machineId).map(e => e.item)
@@ -74,7 +74,9 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   if (!work && (machines.length || environments.length)) {
     consumedSources.addHostOutputScope(launchConversationScope(context.channel.id))
   }
-  const result = DevAgentCapacitySchema.parse({ machines, unassignedEnvironments, placement })
+  const facts = { machines, unassignedEnvironments, placement }
+  const result = work ? TicketPlacementCatalogueSchema.parse({ catalogue: 'ticket-placement/v1', ...facts })
+    : DevAgentCapacitySchema.parse(facts)
   return { toolName: 'dev_machines', inputSummary: '', outputPreview: JSON.stringify(result) }
 }
 

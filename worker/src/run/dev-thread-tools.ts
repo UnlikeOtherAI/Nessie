@@ -1,3 +1,6 @@
+import { reviewInput, reviewTicket } from './dev-ticket-review.js'
+import type { TicketHost } from './dev-ticket-host.js'
+import { launchConversationScope } from './executor-host-output.js'
 import type { Prisma } from '@prisma/client'
 import { recoverTicketThread } from './dev-ticket-recovery.js'
 import { provisionDecision } from './dev-ticket-provision.js'
@@ -20,12 +23,12 @@ const requestScope = (auth: Awaited<ReturnType<typeof authorizeDevThread>>) => (
 })
 
 export async function runDevThread(name: string, args: unknown, ctx: BuiltinToolRuntimeContext,
-  connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces) {
+  connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces, host?: TicketHost) {
   const { prisma, mcpSecrets } = ctx
   if (!mcpSecrets) throw new Error('T3 Code connections are unavailable.')
   if (name === 'dev_thread_provision') return provisionDecision(ctx, args)
-  if (name === 'dev_thread_recover') return recoverTicketThread(ctx, args, connect, readRoutes)
-  if (name === 'dev_thread_start') return launchTicketThread(ctx, args, connect, readRoutes)
+  if (name === 'dev_thread_recover') return recoverTicketThread(ctx, args, connect, readRoutes, host)
+  if (name === 'dev_thread_start') return launchTicketThread(ctx, args, connect, readRoutes, host)
   const { sessionId } = linkArgs.strip().parse(args)
   const link = await prisma.devThreadLink.findFirst({ where: { id: sessionId,
     organizationId: ctx.actorContext.tenant.organizationId } })
@@ -56,17 +59,28 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   const admission = () => prisma.$transaction(checkAdmission)
   const confirmWorkspace = async () => {
     if (!writer || !link.threadId) throw new Error('No writer reservation for this session.')
-    const page = await client.read(link.threadId, { limit: 1 }, 1)
+    const page = await client.read(link.threadId, { limit: 1 }, 50)
     await revalidate()
-    await recordThreadEvidence(prisma, writer, page)
     if (!page.thread.worktreePath || page.thread.branch !== writer.branch || page.thread.archived
       || page.thread.providerInstanceId !== writer.intent.provider || page.thread.model !== writer.intent.choice.model
       || page.thread.runtimeMode !== 'approval-required' || !writer.pendingTurn && page.thread.latestRunId !== writer.lastRunId) {
       throw new Error('T3 writer workspace is not confirmed.')
     }
+    await recordThreadEvidence(prisma, writer, page)
     return page
   }
   switch (name) {
+    case 'dev_thread_review': {
+      const input = reviewInput.parse(args)
+      if (!writer) throw new Error('No writer reservation for this session.')
+      await admission()
+      const page = await confirmWorkspace()
+      if (page.thread.activeRunId !== null) throw new Error('Wait for the writer to finish.')
+      const result = await reviewTicket(prisma, writer, link, input.head, ctx.run.id, readRoutes,
+        revalidate, host)
+      ctx.consumedSources!.addHostOutputScope(launchConversationScope(ctx.channel.id))
+      return result
+    }
     case 'dev_thread_publish': {
       const input = publication.parse(args)
       if (!writer || writer.pendingTurn) throw new Error('Reconcile the original writer first.')
@@ -91,6 +105,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         await recordThreadEvidence(prisma, writer, response)
       })
       await revalidate()
+      ctx.consumedSources!.addHostOutputScope(launchConversationScope(ctx.channel.id))
       return log
     }
     case 'dev_thread_wait': {
@@ -105,12 +120,24 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     case 'dev_thread_send': {
       const input = linkArgs.extend({ message, requestKey: id }).parse(args)
       if (!writer) throw new Error('No writer reservation for this session.')
+      const hash = digest(input)
+      const replay = async (tx: Prisma.TransactionClient) => {
+        const saved = await tx.devTicketTurn.findUnique({ where: { writerId_requestKey: {
+          writerId: writer.id, requestKey: input.requestKey,
+        } } })
+        if (!saved) return null
+        if (saved.digest !== hash || !saved.receipt) throw new Error('Turn key belongs to another request.')
+        return saved.receipt as Record<string, unknown>
+      }
+      const previous = await replay(prisma)
+      if (previous) return previous
       await admission()
       await confirmWorkspace()
-      const hash = digest(input)
-      await prisma.$transaction(async tx => {
+      const prior = await prisma.$transaction(async tx => {
         await checkAdmission(tx)
         await currentWriter(tx, writer, link, readRoutes, true)
+        const stored = await replay(tx)
+        if (stored) return stored
         if (await tx.$executeRaw`UPDATE dev_ticket_writers SET pending_turn = ${input.requestKey}::uuid,
           pending_digest = ${hash} WHERE id = ${link.id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL
           AND (pending_turn IS NULL OR pending_turn = ${input.requestKey}::uuid AND pending_digest = ${hash})` !== 1) {
@@ -118,6 +145,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         }
         await tx.devThreadLink.update({ where: { id: link.id }, data: { state: 'starting' } })
       })
+      if (prior) return prior
       await revalidate()
       const sent = await client.send(link.threadId, input.message, link.id + '/' + input.requestKey)
       // Preserve only the returned run id if the grant changed while the message was in flight.
@@ -126,7 +154,14 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         const changed = await tx.$executeRaw`UPDATE dev_ticket_writers SET last_run_id = ${sent.runId}, observed = NULL,
           pending_turn = NULL, pending_digest = NULL WHERE id = ${link.id}::uuid
           AND pending_turn = ${input.requestKey}::uuid AND pending_digest = ${hash} AND released_at IS NULL`
-        if (changed) await tx.devThreadLink.update({ where: { id: link.id }, data: { state: t3State(sent.status),
+        if (!changed) {
+          const saved = await replay(tx)
+          if (saved?.runId !== sent.runId) throw new Error('T3 turn changed.')
+          return
+        }
+        await tx.devTicketTurn.create({ data: { writerId: writer.id, requestKey: input.requestKey,
+          digest: hash, runId: sent.runId, receipt: sent } })
+        await tx.devThreadLink.update({ where: { id: link.id }, data: { state: t3State(sent.status),
           turnKey: input.requestKey, pauseAttemptAt: null, pauseDeliveredAt: null } })
       })
       await authorizeDevThread(ctx, link.environmentId, link.taskId)

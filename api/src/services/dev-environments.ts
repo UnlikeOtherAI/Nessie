@@ -78,6 +78,11 @@ export async function changeEnvironment(tx: Prisma.TransactionClient, viewer: De
   const instance = await tx.mcpServerInstance.findFirst({ where: { ...personal(viewer), id: instanceId } })
   if (!instance) throw new DevAccessError('NOT_FOUND')
   if (change.action === 'delete') {
+    await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${change.id}::uuid FOR UPDATE`
+    // Preserve each launch's immutable host route for cleanup outside this registration.
+    await tx.devTicketWriter.updateMany({ where: { source: 't3', releasedAt: null, withdrawnAt: null,
+      organizationId: scope.organizationId, teamId: scope.teamId,
+      intent: { path: ['environmentId'], equals: change.id } }, data: { withdrawnAt: new Date() } })
     await tx.toolGrant.deleteMany({ where: { tool: { mcpInstanceId: instanceId } } })
     await tx.devEnvironment.update({ where: { id: change.id, instanceId },
       data: { instanceId: null, machineId: null } })

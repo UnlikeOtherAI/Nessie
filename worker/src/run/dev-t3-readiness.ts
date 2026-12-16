@@ -1,3 +1,4 @@
+import { monitorProvider } from './dev-ticket-placement.js'
 import { readDevAgentCapacity, type DevAllowanceObservation } from '@nessie/executor-manage'
 import { devT3Readiness, DevT3Error, DevT3ProjectUnlisted, readDevT3Connection, validateDevT3Selection,
   escapeDevT3Json, safeDevT3Field, type DevT3Readiness } from '@nessie/mcp-manage'
@@ -238,7 +239,7 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
       projectsTruncated: catalog.projectsTruncated }, Math.floor(21_000 / environments.length))
     const shown = new Set(report.choices.map(choice => choice.choiceId))
     if (env.machineId) for (const choice of readiness.choices) {
-      const provider = choice.driverKind === 'claudeAgent' ? 'claude' : choice.driverKind
+      const provider = monitorProvider(choice.driverKind)
       const key = JSON.stringify([env.machineId, provider])
       quotaKeys.add(key)
       if (!shown.has(choice.choiceId) || (quotas.has(key) && !readings.length)) continue

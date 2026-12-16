@@ -1,3 +1,4 @@
+import { claimBranch, controlSocket, ticketHost, type TicketHost } from './dev-ticket-host.js'
 import { verifiedTransfer } from './dev-ticket-pull-request.js'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 import { isDeepStrictEqual } from 'node:util'
@@ -11,7 +12,7 @@ import { currentWriter, launchGrant, readWriter, type LaunchIntent } from './dev
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: unknown, connect = devT3Connection,
-  readRoutes: WorkspaceReader = ticketWorkspaces) {
+  readRoutes: WorkspaceReader = ticketWorkspaces, host: TicketHost = ticketHost) {
   const input = startArgs.parse(args)
   const { prisma, mcpSecrets } = ctx
   const { environmentId, taskId, requestKey } = input
@@ -56,6 +57,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     t3ProjectId: input.t3ProjectId, repository: route.repository, choice: plan.choice, exhausted: plan.exhausted,
     checkedAt: plan.checked.checkedAt, reason: input.selectionReason, effort: plan.checked.effort,
     provider: plan.checked.modelSelection.instanceId }
+  if (host === ticketHost) controlSocket()
   const reserved = await reserveDevThread(prisma, ctx.executorCommandEncryptionSecret,
     { id: env.id, organizationId, teamId, instanceId: env.instanceId }, auth.ownerUserId,
     { ...request, organizationId, teamId, projectId, runId: ctx.run.id, agentId: ctx.agentId, role: input.role,
@@ -73,6 +75,11 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     throw new Error('Conflicting T3 launch receipt.')
   }
   if (!link.threadId) {
+    await claimBranch(writer, host)
+    const claimed = await snapshot()
+    if (!claimed) throw new Error('Missing T3 launch receipt.')
+    if (claimed.prior.threadId) return { sessionId: claimed.prior.id,
+      state: claimed.prior.state, choice: claimed.original.intent.choice }
     await authorizeDevThread(ctx, environmentId, taskId)
     ctx.signal?.throwIfAborted()
     const sent = await plan.client.launch({ clientRequestId: link.id, message: input.message, title: input.title,
@@ -80,12 +87,18 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       workspaceStrategy: { type: 'worktree', baseRef: transfer?.head ?? 'origin/' + route.repository.base,
         branch, startFromOrigin: !transfer } })
     const configured = { ...sent.modelSelection, options: sent.modelSelection.options ?? [] }
-    const exact = isDeepStrictEqual(configured, plan.checked.modelSelection)
+    const ordered = (options: typeof configured.options) =>
+      [...options].sort((a, b) => a.id < b.id ? -1 : a.id === b.id ? 0 : 1)
+    const exact = isDeepStrictEqual({ ...configured, options: ordered(configured.options) },
+      { ...plan.checked.modelSelection, options: ordered(plan.checked.modelSelection.options) })
     // Capture identity even when access changed in flight. Only cleanup can use such a receipt.
     await prisma.$transaction(async tx => {
-      const changed = await tx.devThreadLink.updateMany({ where: { id: link.id, threadId: null }, data: {
+      const changed = await tx.devThreadLink.updateMany({ where: { id: link.id, threadId: null, state: { not: 'closed' } }, data: {
         threadId: sent.threadId, pauseAttemptAt: null, state: exact ? t3State(sent.status ?? 'idle') : 'failed',
         openUrl: publicThreadUrl(sent.link), provider: configured.instanceId, model: configured.model } })
+      if (changed.count && exact && sent.runId) await tx.devTicketTurn.create({ data: {
+        writerId: link.id, requestKey, digest: requestDigest, runId: sent.runId, receipt: { launch: true },
+      } })
       if (changed.count) await tx.$executeRaw`UPDATE dev_ticket_writers SET session_id = ${sent.threadId},
         intent = intent - 'sealedStart',
         last_run_id = ${sent.runId}, configured = ${JSON.stringify(configured)}::jsonb WHERE id = ${link.id}::uuid`

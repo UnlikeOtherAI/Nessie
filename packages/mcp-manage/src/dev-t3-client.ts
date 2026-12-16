@@ -52,7 +52,7 @@ const thread = z.object({
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
 })
 const timeline = z.object({
-  itemId: id, sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
+  itemId: id, runId: id.nullish(), sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
   type: z.string(), status: z.enum(['idle', 'pending', 'running', 'waiting', 'completed', 'failed',
     'cancelled', 'interrupted']), title: z.string().nullable(), text: z.string().max(20_000).nullable(),
   textTruncated: z.boolean(), updatedAt: z.string().datetime(),
@@ -74,8 +74,8 @@ const outputs = {
   t3_thread_read: z.object({ thread, recentRuns: z.array(z.object({
     runId: id, status: runStatus, startedAt: z.string().datetime().nullable(),
     providerInstanceId: id, model: id, effort: id.nullish(),
-  })).max(1).optional(), items: z.array(timeline).max(100),
-    earlierPosition: position.nullable(), nextPosition: position.nullable(), hasMore: z.boolean() }),
+  })).max(50).optional(), items: z.array(timeline).max(100),
+    nextPosition: position.nullable(), hasMore: z.boolean() }),
   t3_thread_wait: z.object({ threadId: id, runId: id.nullable(), status: threadStatus, timedOut: z.boolean() }),
   t3_thread_interrupt: z.object({ threadId: id, runId: id.nullable(),
     status: z.enum(['no_active_run', 'interrupt_requested', 'completed', 'failed', 'cancelled',
@@ -187,13 +187,29 @@ export class DevT3Client {
 
   async read(threadId: string, args: { limit: number; beforePosition?: number; afterPosition?: number },
     maxCharsPerItem = 20_000) {
-    const page = await this.request('t3_thread_read', {
-      threadId, view: 'activity', maxCharsPerItem, runLimit: 1, ...args,
+    // The T3 transport only supports afterPosition. For a backwards read,
+    // retain a bounded tail while walking forwards, including redacted positions.
+    const backwards = args.beforePosition !== undefined
+    const read = (after?: number) => this.request('t3_thread_read', {
+      threadId, view: 'activity', maxCharsPerItem, runLimit: 50, limit: backwards ? 100 : args.limit,
+      ...(after === undefined ? {} : { afterPosition: after }),
     }, outputs.t3_thread_read)
-    if (page.thread.threadId !== threadId) throw new DevT3Error('invalid_response')
-    // A fork can include the timeline of another, unlinked thread.
-    return { ...page, items: page.items.filter(item => item.sourceThreadId === threadId
-      && item.visibility === 'local') }
+    let page = await read(args.afterPosition)
+    let items: typeof page.items = []
+    let earlier = false
+    for (let n = 0; ; n++) {
+      if (page.thread.threadId !== threadId) throw new DevT3Error('invalid_response')
+      items.push(...page.items.filter(row => args.beforePosition === undefined || row.position < args.beforePosition))
+      if (items.length > args.limit) { earlier = true; items = items.slice(-args.limit) }
+      if (!backwards || !page.hasMore || (page.nextPosition ?? -1) >= args.beforePosition!) break
+      if (page.nextPosition === null || n >= 99) throw new DevT3Error('invalid_response')
+      const cursor = page.nextPosition
+      page = await read(cursor)
+      if (page.hasMore && (page.nextPosition ?? -1) <= cursor) throw new DevT3Error('invalid_response')
+    }
+    return { ...page, earlierPosition: earlier ? items[0]?.position ?? null : null,
+      nextPosition: backwards ? items.at(-1)?.position ?? null : page.nextPosition,
+      items: items.filter(item => item.sourceThreadId === threadId && item.visibility === 'local') }
   }
 
   async send(threadId: string, message: string, clientRequestId: string) {

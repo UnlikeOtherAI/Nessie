@@ -42,7 +42,8 @@ const selection = z.object({
   choiceId: field, model: field, options: z.array(z.object({
     id: field, value: z.union([field, z.boolean()]),
   }).strict()).max(32).default([]),
-}).strict()
+}).strict().transform(choice => ({ ...choice, options: [...choice.options].sort((a, b) =>
+  a.id < b.id ? -1 : a.id === b.id ? 0 : 1) }))
 export const startArgs = z.object({
   taskId: id, environmentId: id, t3ProjectId: field, requestKey: id, role: z.literal('implementer'),
   title: z.string().trim().min(1).max(300), message: z.string().trim().min(1).max(20_000),

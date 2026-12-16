@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { devT3ChoiceId, DevT3Client } from '@nessie/mcp-manage'
 import { encryptExecutorCommandJson } from '../../../packages/executor-manage/src/executor-command-codec.js'
-import { planTicketLaunch, pressure } from '../../src/run/dev-ticket-placement.js'
+import { planTicketLaunch, pressure, exhausted } from '../../src/run/dev-ticket-placement.js'
 import { startArgs, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 
@@ -9,6 +9,13 @@ export async function checkPlacement(ctx: BuiltinToolRuntimeContext, route: Tick
   const { prisma } = ctx
   const at = new Date()
   const capturedAt = at.toISOString()
+  const shared = { shared: 'team-key', provider: 'claude', remainingPercent: 0,
+    subscriptionsIncomplete: false, checkedAt: capturedAt }
+  const peer = { ...shared, remainingPercent: 99 }
+  assert.ok(exhausted('claudeAgent', [shared]))
+  assert.ok(exhausted('claudeAgent', [peer], [peer, shared]))
+  assert.ok(!exhausted('claudeAgent', [peer], [{ ...shared, shared: 'other' }]))
+  assert.ok(!exhausted('codex', [shared]))
   const load = { capturedAt, cpu: 96, memoryUsedBytes: 2 ** 30, memoryTotalBytes: 16 * 2 ** 30, cores: 12 }
   assert.equal(pressure({ load }), 2)
   assert.equal(pressure({ load: { ...load, cpu: 10, memoryUsedBytes: 15 * 2 ** 30 } }), 2)
@@ -33,7 +40,7 @@ export async function checkPlacement(ctx: BuiltinToolRuntimeContext, route: Tick
     assert.equal(name, 'orchestrator_capabilities')
     reads++
     const providers = choice.providers.map(providerInstanceId => ({ providerInstanceId,
-      driverKind: providerInstanceId === 'codex' ? 'codex' : 'claude', canRunChildTask: true, constraints: [],
+      driverKind: providerInstanceId === 'codex' ? 'codex' : 'claudeAgent', canRunChildTask: true, constraints: [],
       models: [{ id: 'fixture', options: [{ id: 'effort', values: ['high'] }] }] }))
     return { isError: false, content: [], structuredContent: { providers } }
   }, async () => {})

@@ -1,6 +1,10 @@
+import { randomUUID } from 'node:crypto'
+import { digest } from '../../src/run/dev-ticket-workspace.js'
+import { reviewTicket } from '../../src/run/dev-ticket-review.js'
+import { reviewBlocksDelivery, deliveryReceipt } from '../../src/run/ticket-work-delivery.js'
 import assert from 'node:assert/strict'
 import type { PrismaClient } from '@prisma/client'
-import { publishTicket, reconcilePull, verifiedTransfer } from '../../src/run/dev-ticket-pull-request.js'
+import { PublicationRejected, reconcilePublication, publishTicket, reconcilePull, verifiedTransfer } from '../../src/run/dev-ticket-pull-request.js'
 import { readWriter, type TicketWriter } from '../../src/run/dev-ticket-writer.js'
 import type { TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 
@@ -9,7 +13,7 @@ function fixtureHost(writer: TicketWriter, route: TicketWorkspace) {
   const repo = { id: 987, full_name: 'demo/app' }
   const root = '/repos/demo/app'
   const state = { posts: 0, head: 'a'.repeat(40), branchHead: 'a'.repeat(40), body: '', hidden: true,
-    repoId: 987, creator: 'ticket-bot', base: 'main' }
+    reject: false, repoId: 987, creator: 'ticket-bot', base: 'main' }
   const url = 'https://' + route.repository.host + '/demo/app/' + (github ? 'pull/' : 'pulls/') + '7'
   const request = async (path: string, post?: Record<string, unknown>) => {
     if (path === '/user') return { login: 'ticket-bot' }
@@ -22,16 +26,22 @@ function fixtureHost(writer: TicketWriter, route: TicketWorkspace) {
       assert.equal(post.base, 'main')
       if (github) assert.equal(post.draft, true)
       else assert.match(String(post.title), /^WIP: /)
+      if (state.reject) throw new PublicationRejected()
       state.posts++
       state.body = String(post.body)
       throw new Error('response lost after creation')
     }
+    if (!github && path === root + '/pulls/main/' + encodeURIComponent(writer.branch)) {
+      return state.hidden ? { number: 6, head: { ref: writer.branch, repo: { ...repo, id: 55 } } }
+        : { number: 7, head: { ref: writer.branch, repo } }
+    }
     if (path.startsWith(root + '/pulls?')) {
+      assert.ok(github, 'Forgejo must use direct branch lookup even for a repository with 2500+ PRs')
       return !state.hidden && new URL('https://fixture.example' + path).searchParams.get('page') === '1'
-        ? [{ number: 7, head: { ref: writer.branch } }] : []
+        ? [{ number: 7, head: { ref: writer.branch, repo } }] : []
     }
     assert.equal(path, root + '/pulls/7')
-    return { number: 7, html_url: url, user: { login: state.creator }, body: state.body,
+    return { number: 7, html_url: url.replace('demo/app', 'Demo/App'), user: { login: state.creator }, body: state.body,
       state: 'open', base: { repo, ref: state.base },
       head: { repo: { ...repo, id: state.repoId }, ref: writer.branch, sha: state.head } }
   }
@@ -47,10 +57,36 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
   await assert.rejects(publish(undefined, url.replace('demo/app', 'demo/other')), /changed/)
   await assert.rejects(publish('b'.repeat(40)), /changed/)
   assert.equal(state.posts, 0)
+  await db.devTicketWriter.update({ where: { id: writer.id }, data: {
+    publication: { phase: 'prepared', head: state.head } } })
+  state.reject = true
+  await assert.rejects(publish(), PublicationRejected)
+  assert.equal((await readWriter(db, writer.id))!.prAttemptAt, null)
+  state.reject = false
   await assert.rejects(publish(), /unresolved/)
   await assert.rejects(publish(), /unresolved/)
   assert.equal(state.posts, 1)
-  state.hidden = false
+  // Replay withdrawal in rollback-only transactions to cover both sides of a lost POST.
+  const withdrawal = async (visible: boolean) => {
+    const rollback = new Error('rollback withdrawal')
+    state.hidden = !visible
+    await assert.rejects(db.$transaction(async tx => {
+      const where = { id: writer.id }
+      await tx.devTicketWriter.update({ where, data: { withdrawnAt: new Date() } })
+      const claim = (await readWriter(tx, writer.id))!
+      const reconcile = (confirmed = false) => reconcilePublication(tx, claim, async () => [route],
+        async () => request, confirmed)
+      if (!visible) await assert.rejects(reconcile(), /unresolved/)
+      assert.ok(await reconcile(!visible))
+      const saved = (await readWriter(tx, writer.id))!
+      if (visible) assert.equal(saved.prNumber, 7)
+      else assert.equal(saved.prAttemptAt, null)
+      assert.equal(state.posts, 1)
+      throw rollback
+    }), error => error === rollback)
+  }
+  await withdrawal(false)
+  await withdrawal(true)
   for (const change of [{ base: 'other' }, { creator: 'personal' }, { repoId: 1987 }, { body: 'unrelated' },
     { head: 'b'.repeat(40) }]) {
     const before = { ...state }
@@ -58,13 +94,36 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
     await assert.rejects(publish(), /changed/)
     Object.assign(state, before)
   }
-  const confirmed = await publish()
+  await db.agentTicketWork.update({ where: { id: writer.workId }, data: { deliveryReceipt: {
+    deliveryPolicy: { versionId: 'v1', provider: 'codex', model: 'reviewer' } } } })
+  const confirmed = await publish(undefined, url.replace('demo/app', 'DEMO/App'))
+  let readOnly = false
+  const review = async () => reviewTicket(db, (await readWriter(db, writer.id))!, link, state.head, link.runId,
+    async () => [route], async () => {}, async input => {
+      assert.ok(input.action === 'review')
+      assert.equal(input.head, state.head)
+      return { binding: digest(input), result: { readOnly, isolated: true, verdict: 'approved', provider: 'codex',
+        model: 'reviewer', sessionId: randomUUID(), turn: 1, findings: [], head: state.head } }
+    }, async () => request)
+  await assert.rejects(review(), /not confirmed/)
+  readOnly = true
+  const first = await review()
+  assert.ok(first.approved)
+  const gate = async (id: string) => reviewBlocksDelivery(deliveryReceipt.parse(
+    (await db.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })).deliveryReceipt), id, state.head, 1)
+  assert.equal(await gate(first.sessionId), false)
   assert.equal(confirmed.pullRequestUrl, url)
   const before = await db.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })
   assert.equal(before.pullRequestUrl, url)
   state.head = state.branchHead = 'c'.repeat(40)
   await assert.rejects(publish(), /changed/)
   assert.equal((await publish(state.head)).head, state.head)
+  assert.equal(await gate(first.sessionId), true)
+  assert.equal(deliveryReceipt.parse((await db.agentTicketWork.findUniqueOrThrow({
+    where: { id: writer.workId } })).deliveryReceipt).reviewSessionId, undefined)
+  const second = await review()
+  assert.equal(await gate(second.sessionId), false)
+  assert.notEqual(first.sessionId, second.sessionId)
   assert.equal(state.posts, 1)
   assert.notDeepEqual((await db.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })).deliveryReceipt,
     before.deliveryReceipt)

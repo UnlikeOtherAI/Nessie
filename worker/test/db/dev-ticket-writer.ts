@@ -1,3 +1,9 @@
+import { digest } from '../../src/run/dev-ticket-workspace.js'
+import type { TicketHost } from '../../src/run/dev-ticket-host.js'
+export const fixtureClaim: TicketHost = async input => {
+  assert.equal(input.action, 'claim')
+  return { binding: digest(input), result: { isolated: true, exclusive: true, branchOnly: true } }
+}
 import { checkSetupApproval } from './dev-ticket-approval.js'
 import { checkPlacement } from './dev-ticket-placement.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
@@ -32,7 +38,7 @@ export const fixtureStart = (seed: Seed, taskId: string, environmentId: string) 
 export const fixtureRead = (name: string) => name === 't3_project_read' ? {
   id: 'demo', repositoryIdentity: { locator: { source: 'git-remote', remoteUrl: 'git@forge.example:demo/app.git' } },
 } : name === 'orchestrator_capabilities' ? { providers: [{ providerInstanceId: 'codex', driverKind: 'codex',
-  models: [{ id: 'fixture', options: [{ id: 'effort', values: ['high'] }] }], canRunChildTask: true,
+  models: [{ id: 'fixture', options: [{ id: 'effort', values: ['high'] }, { id: 'speed', values: ['normal'] }] }], canRunChildTask: true,
   constraints: [] }] } : null
 
 export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environmentId: string,
@@ -50,6 +56,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   let online = false
   let stopped = false
   let latestRunId = 'run'
+  let sends = 0
   const calls: string[] = []
   const client = new DevT3Client(async (tool, args) => {
     calls.push(tool)
@@ -61,6 +68,11 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
       stopped = true
       return { isError: false, content: [], structuredContent: { threadId: 'remote-thread', runId: 'run', status } }
     }
+    if (tool === 't3_thread_send') {
+      latestRunId = 'sent-' + (++sends)
+      return { isError: false, content: [], structuredContent: { threadId: 'remote-thread', runId: latestRunId,
+        messageId: latestRunId, status: 'running', delivery: 'started' } }
+    }
     if (tool === 't3_thread_wait') return { isError: false, content: [], structuredContent: {
       threadId: 'remote-thread', runId: latestRunId, status: 'completed', timedOut: false } }
     if (tool === 't3_thread_read') {
@@ -70,26 +82,32 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
         branch: 'nessie/' + taskId + '/' + ctx.actorContext.actionContext.ticketWorkId, worktreePath: '/fixture/isolated',
         latestRunId, activeRunId: null, status: stopped ? 'interrupted' : 'completed', pendingRequestCount: 0,
         runtimeMode: 'approval-required', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
-        recentRuns: [{ runId: 'run', startedAt: at, status: 'completed', providerInstanceId: 'codex', model: 'reported' }],
-        items: [], earlierPosition: null, nextPosition: null, hasMore: false } }
+        recentRuns: [{ runId: 'foreign', startedAt: at, status: 'completed', providerInstanceId: 'private', model: 'foreign' },
+          { runId: 'run', startedAt: at, status: 'completed', providerInstanceId: 'codex', model: 'reported' }],
+        items: ['foreign', 'run', null].map((runId, position) => ({ itemId: String(position), runId,
+          position, sourceThreadId: 'remote-thread', visibility: 'local', status: 'completed', type: 'command_execution',
+          title: null, text: runId ?? 'unowned', textTruncated: false, updatedAt: at })),
+        nextPosition: 2, hasMore: false } }
     }
     assert.equal(tool, 't3_thread_launch')
     assert.equal(args.runtimeMode, 'approval-required')
-    assert.deepEqual(args.modelSelection, { instanceId: 'codex', model: 'fixture', options: [{ id: 'effort', value: 'high' }] })
+    assert.deepEqual(args.modelSelection, { instanceId: 'codex', model: 'fixture', options: [{ id: 'effort', value: 'high' }, { id: 'speed', value: 'normal' }] })
     assert.deepEqual(args.workspaceStrategy, { type: 'worktree', startFromOrigin: true, baseRef: 'origin/main',
       branch: 'nessie/' + taskId + '/' + ctx.actorContext.actionContext.ticketWorkId })
     seen.add(String(args.clientRequestId))
     if (lost) { lost = false; throw new Error('transport closed after acceptance') }
     return { isError: false, content: [], structuredContent: { threadId: 'remote-thread', projectId: 'demo',
-      status: 'running', runId: 'run', modelSelection: args.modelSelection } }
+      status: 'running', runId: 'run', modelSelection: { instanceId: 'codex', model: 'fixture',
+        options: [{ id: 'speed', value: 'normal' }, { id: 'effort', value: 'high' }] } } }
   }, async () => {})
   const connect = async () => ({ client, credentialDigest })
   const args = fixtureStart(seed, taskId, environmentId)
   await checkPlacement(ctx, route, args)
-  const start = (extra = {}) => runDevThread('dev_thread_start', { ...args, ...extra }, ctx, connect, routes)
+  args.modelSelection.options.push({ id: 'speed', value: 'normal' })
+  const start = (extra = {}) => runDevThread('dev_thread_start', { ...args, ...extra }, ctx, connect, routes, fixtureClaim)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, model: 'missing' } }), /model_unconfirmed/)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, options: [{ id: 'effort', value: 'low' }] } }),
-    /effort_unsupported/)
+    /effort_unconfirmed/)
   assert.ok(!calls.includes('t3_thread_launch'))
   await assert.rejects(start(), /unreachable/)
   assert.equal(seen.size, 1)
@@ -108,11 +126,13 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   assert.ok(reserved.intent.sealedStart)
   assert.ok(!JSON.stringify(reserved.intent).includes(args.message))
   const recover = () => runDevThread('dev_thread_recover', { environmentId, taskId, requestKey: args.requestKey },
-    { ...ctx, resolvedBuiltinToolIds: new Set(['dev_thread_start']) }, connect, routes)
+    { ...ctx, resolvedBuiltinToolIds: new Set(['dev_thread_start']) }, connect, routes, fixtureClaim)
   const [one, two] = await Promise.all([recover(), start({ observedAt: new Date().toISOString() })])
   assert.deepEqual(one, two)
   assert.equal(seen.size, 1)
   assert.deepEqual(await start(), one)
+  assert.deepEqual(await start({ modelSelection: { ...args.modelSelection,
+    options: [...args.modelSelection.options].reverse() } }), one)
   assert.deepEqual(await recover(), one)
   assert.equal((await readWriter(prisma, id))?.intent.sealedStart, undefined)
   assert.equal(await prisma.devThreadLink.count({ where: { taskId } }), 1)
@@ -128,7 +148,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   assert.ok(live)
   const setup = { environmentId, machineId: machine.id, taskId, operation: 'install_sdk', component: 'test', version: '1' }
   assert.equal((await provisionOwner(prisma, ctx.actorContext, seed.agentId, setup)).owner, seed.editorId)
-  await checkSetupApproval(ctx, setup, seed.editorId)
+  const checkOwnerCopy = await checkSetupApproval(ctx, setup, seed.editorId)
   await assert.rejects(runDevThread('dev_thread_provision', setup, ctx, connect, routes))
   const link = await prisma.devThreadLink.findUniqueOrThrow({ where: { id } })
   latestRunId = 'unexpected-turn'
@@ -136,12 +156,24 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   await assert.rejects(read(), /original T3 turn/)
   await assert.rejects(runDevThread('dev_thread_wait', { sessionId: id }, ctx, connect, routes), /different T3 turn/)
   latestRunId = 'run'
-  await read()
+  const log = await read()
+  assert.ok('entries' in log && Array.isArray(log.entries))
+  assert.deepEqual(log.entries.map(item => item.text), ['run'])
+  assert.equal((log.session as {provider: unknown}).provider, null)
+  assert.ok(ctx.consumedSources!.hostOutputScopes().length)
   const page = await client.read('remote-thread', { limit: 1 })
   await recordThreadEvidence(prisma, live, page)
   assert.equal((await readWriter(prisma, id))?.observed?.model, 'reported')
   assert.equal((await readWriter(prisma, id))?.observed?.effort, null)
   const checkTransfer = await checkPublication(prisma, live, route)
+  const a = { sessionId: id, requestKey: randomUUID(), message: 'A' }
+  const send = (args: typeof a) => runDevThread('dev_thread_send', args, ctx, connect, routes)
+  const first = await send(a)
+  await send({ ...a, requestKey: randomUUID(), message: 'B' })
+  assert.deepEqual(await send(a), first)
+  await assert.rejects(send({ ...a, message: 'changed' }), /another request/)
+  assert.equal(sends, 2)
+  assert.equal((await readWriter(prisma, id))?.lastRunId, 'sent-2')
   await grant(false)
   await assert.rejects(runDevThread('dev_thread_read', { sessionId: id }, ctx, connect, routes), /No access/)
   await grant(true)
@@ -149,15 +181,33 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   await prisma.task.update({ where: { id: taskId }, data: { assignmentRevision: { increment: 1 } } })
   await assert.rejects(currentWriter(prisma, live, link, routes), /Stale/)
   await assert.rejects(recordThreadEvidence(prisma, live, page), /Stale/)
-  const cleanup = () => reconcileWithdrawnWriter(prisma, id, ctx.mcpSecrets!.resolver, connect, routes)
+  const pendingTurn = randomUUID()
+  await prisma.devTicketWriter.update({ where: { id }, data: { pendingTurn } })
+  let revoked = false
+  let queueDisabled = true
+  const control: TicketHost = async input => {
+    assert.ok(input.action === 'fence')
+    assert.equal(input.pendingTurn, pendingTurn)
+    assert.equal(input.threadId, 'remote-thread')
+    if (!online) throw new Error('Computer unreachable')
+    return { binding: digest(input), result: { stopped, threadId: input.threadId, noWork: false,
+      replayBlocked: true, queueDisabled, writesRevoked: revoked } }
+  }
+  const cleanup = () => reconcileWithdrawnWriter(prisma, id, ctx.mcpSecrets!.resolver, connect, routes, control)
   await assert.rejects(cleanup(), /unreachable/)
   assert.equal((await readWriter(prisma, id))?.releasedAt, null)
   await assert.rejects(recordThreadEvidence(prisma, live, page), /Stale/)
   online = true
-  await cleanup()
+  await assert.rejects(cleanup(), /not confirmed/)
+  revoked = true
+  queueDisabled = false
+  await assert.rejects(cleanup(), /not confirmed/)
+  queueDisabled = true
   assert.equal((await readWriter(prisma, id))?.releasedAt, null)
   await cleanup()
   assert.ok((await readWriter(prisma, id))?.releasedAt)
+  assert.equal((await readWriter(prisma, id))?.pendingTurn, null)
   await checkTransfer()
   await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
+  return checkOwnerCopy
 }

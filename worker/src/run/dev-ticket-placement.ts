@@ -22,12 +22,17 @@ export function placementOrder(a: { machine: Machine; active: number }, b: typeo
     || (a.machine.load?.cpu ?? 100) - (b.machine.load?.cpu ?? 100)
 }
 
-export function exhausted(driver: string, readings: DevAllowanceObservation[], now = Date.now()) {
-  const matches = readings.filter(row => row.provider === driver)
-  return matches.length > 0 && matches.every(row => {
+export const monitorProvider = (driver: string) => driver === 'claudeAgent' ? 'claude' : driver
+
+export function exhausted(driver: string, readings: DevAllowanceObservation[], all = readings, now = Date.now()) {
+  const provider = monitorProvider(driver)
+  const matches = readings.filter(row => row.provider === provider)
+  const empty = (row: DevAllowanceObservation) => {
     const age = now - Date.parse(row.checkedAt)
     return age >= 0 && age <= 300_000 && !row.subscriptionsIncomplete && row.remainingPercent === 0
-  })
+  }
+  return matches.length > 0 && matches.every(row => empty(row) || row.shared !== 'unknown' && all.some(other =>
+    other.provider === provider && other.shared === row.shared && empty(other)))
 }
 
 // Re-evaluate the selected route and other granted, equivalent checkouts. A
@@ -57,6 +62,7 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
     ctx.agentId, new Date(), candidates.map(c => c.other.machineId), placement, candidates.map(c => ({
       machineId: c.other.machineId, ownerId: c.ownerId, observe: row => c.readings.push(row),
     })))
+  const readings = candidates.flatMap(candidate => candidate.readings)
   const places = []
   for (const candidate of candidates) {
     const { other } = candidate
@@ -84,13 +90,13 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
     if (spent.has(choice.choiceId)) continue
     ctx.signal?.throwIfAborted()
     const checked = await verifyChoice(route, remote.client, input, choice, encryption)
-    if (!recovering && exhausted(checked.driver, chosen.readings)) {
+    if (!recovering && exhausted(checked.driver, chosen.readings, readings)) {
       spent.add(choice.choiceId)
       continue
     }
     for (const peer of places.filter(place => placementOrder(place, chosen) < 0).sort(placementOrder)) {
       const { other, auth } = peer
-      if (exhausted(checked.driver, peer.readings)) continue
+      if (exhausted(checked.driver, peer.readings, readings)) continue
       const client = await connect(prisma, mcpSecrets.resolver, route.organizationId, auth.env.instanceId,
         auth.triggerId).catch(() => null)
       if (!client) continue

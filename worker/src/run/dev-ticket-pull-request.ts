@@ -9,7 +9,9 @@ import { digest, type TicketWorkspace, type WorkspaceReader } from './dev-ticket
 export const publication = z.object({ sessionId: z.string().uuid(), head: sha,
   pullRequestUrl: z.string().url().max(1024).optional() }).strict()
 type Publication = z.infer<typeof publication>
-type Request = (path: string, post?: Record<string, unknown>) => Promise<unknown>
+export class PublicationRejected extends Error {}
+export class PublicationMissing extends Error {}
+export type Request = (path: string, post?: Record<string, unknown>) => Promise<unknown>
 const repository = z.object({ id: z.number().int().safe().positive(), full_name: z.string() })
 const ref = z.object({ ref: z.string(), repo: repository })
 const identity = z.object({ login: z.string() })
@@ -19,7 +21,7 @@ const pull = z.object({ number, html_url: z.string(), user: identity, body: z.st
 const branch = z.object({ name: z.string(), commit: z.object({ id: sha.optional(), sha: sha.optional() }) })
 const mismatch = () => new Error('Repository, ticket, writer, branch or PR head changed. Read the original outcome.')
 
-async function publisher(route: TicketWorkspace): Promise<Request> {
+export async function publisher(route: TicketWorkspace): Promise<Request> {
   const { host, provider } = route.repository
   const github = provider === 'github'
   if (github && host !== 'github.com') throw mismatch()
@@ -27,6 +29,7 @@ async function publisher(route: TicketWorkspace): Promise<Request> {
   const token = await readFile(route.publisherTokenFile, 'utf8').catch(() => '')
   if (!token.trim()) throw new Error('Ticket publisher unavailable.')
   return async (path, post) => {
+    let status = 0
     try {
       const response = await safeFetch(endpoint + path, {
         headers: { Authorization: (github ? 'Bearer ' : 'token ') + token.trim(),
@@ -35,21 +38,25 @@ async function publisher(route: TicketWorkspace): Promise<Request> {
         signal: AbortSignal.timeout(12_000),
       }, { credentialsPresent: true, redirectPolicy: 'none' })
       if (response.ok) return await response.json()
+      status = response.status
       await response.body?.cancel()
     } catch { /* A transport error must never expose headers or a provider response. */ }
+    if (post && [400, 401, 403, 404, 405, 413, 415, 422].includes(status)) throw new PublicationRejected()
+    if (!post && status === 404 && path.includes('/pulls/')) return null
     throw new Error('Ticket publisher could not confirm the host response.')
   }
 }
 
 export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace, input: Publication,
-  request: Request, claim: () => Promise<boolean>) {
+  request: Request, claim: () => Promise<boolean>, rejected?: () => Promise<void>) {
   const repo = route.repository
   const github = repo.provider === 'github'
   const root = '/repos/' + repo.repository
   const prefix = 'https://' + repo.host + '/' + repo.repository + (github ? '/pull/' : '/pulls/')
+  const matchesUrl = (url: string, n: number) => url.toLowerCase() === prefix.toLowerCase() + n
   const url = input.pullRequestUrl
   const expected = url ? number.safeParse(Number(url.slice(prefix.length))).data : undefined
-  if (url && (!expected || url !== prefix + expected
+  if (url && (!expected || !matchesUrl(url, expected)
     || writer.prNumber && writer.prNumber !== expected)) throw mismatch()
   const marker = '<!-- nessie-ticket ' + writer.taskId + ' writer ' + (writer.intent.transfer?.marker ?? writer.id) + ' -->'
   const sameRepo = (value: z.infer<typeof repository>) => String(value.id) === repo.repositoryId
@@ -62,37 +69,50 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
     || !sameRepo(repository.parse(await request(root)))) throw mismatch()
   await checkBranch()
   const find = async () => {
-    const pulls: number[] = []
-    // Forgejo can ignore GitHub's head filter. Scan to an empty page, fail closed at the bound.
-    for (let page = 1; page <= 50; page++) {
-      const query = new URLSearchParams({ state: 'all', page: String(page), [github ? 'per_page' : 'limit']: '50' })
-      if (github) query.set('head', repo.repository.split('/')[0] + ':' + writer.branch)
-      const rows = z.array(z.object({ number, head: z.object({ ref: z.string() }) }))
-        .parse(await request(root + '/pulls?' + query.toString()))
-      if (!rows.length) {
-        if (pulls.length > 1) throw mismatch()
-        return pulls[0]
-      }
-      for (const row of rows) if (row.head.ref === writer.branch) pulls.push(row.number)
+    const candidate = z.object({ number, head: z.object({ ref: z.string(), repo: repository.nullable() }) })
+    if (!github) {
+      // Forgejo repoGetPullRequestByBaseHead. Only a confirmed 404 means no PR.
+      const result = await request(root + '/pulls/' + encodeURIComponent(repo.base) + '/' + encodeURIComponent(writer.branch))
+      if (result === null) return undefined
+      const row = candidate.parse(result)
+      if (row.head.ref !== writer.branch) throw mismatch()
+      return row.head.repo && sameRepo(row.head.repo) ? row.number : undefined
     }
-    throw new Error('Could not establish a unique PR for the branch.')
+    const pulls = new Set<number>()
+    for (let page = 1; ; page++) {
+      const query = new URLSearchParams({ state: 'all', page: String(page), per_page: '100',
+        head: repo.repository.split('/')[0] + ':' + writer.branch })
+      const rows = z.array(candidate).parse(await request(root + '/pulls?' + query.toString()))
+      for (const row of rows) if (row.head.ref === writer.branch && row.head.repo && sameRepo(row.head.repo)) {
+        if (pulls.has(row.number)) throw mismatch()
+        pulls.add(row.number)
+      }
+      if (pulls.size > 1) throw mismatch()
+      if (rows.length < 100) return [...pulls][0]
+    }
   }
   let selected = writer.prNumber ?? expected ?? await find()
   if (!selected && !writer.prAttemptAt && await claim()) {
     // Commit the one-shot claim before the network write. A lost reply is never a reason to POST again.
     const title = (repo.draft && !github ? 'WIP: ' : '') + 'Ticket ' + writer.taskId
+    let refused = false
     await request(root + '/pulls', { title, head: writer.branch, base: repo.base, ...(github ? { draft: repo.draft } : {}),
-      body: route.ticketOrigin + '/api/v1/tasks/' + writer.taskId + '\n\n' + marker }).catch(() => undefined)
+      body: route.ticketOrigin + '/api/v1/tasks/' + writer.taskId + '\n\n' + marker })
+      .catch(error => { refused = error instanceof PublicationRejected })
     selected = await find()
+    if (!selected && refused) {
+      await rejected?.()
+      throw new PublicationRejected('The repository host refused publication.')
+    }
   }
-  if (!selected) throw new Error('PR outcome unresolved. Retry the original publication after the host catches up.')
+  if (!selected) throw new PublicationMissing('PR outcome unresolved. Retry the original publication after the host catches up.')
   const value = pull.parse(await request(root + '/pulls/' + selected))
-  if (value.number !== selected || value.html_url !== prefix + selected || value.user.login !== repo.publisher
+  if (value.number !== selected || !matchesUrl(value.html_url, selected) || value.user.login !== repo.publisher
     || !value.body.split(/\r?\n/).includes(marker) || !sameRepo(value.base.repo) || !sameRepo(value.head.repo)
     || value.base.ref !== repo.base || value.head.ref !== writer.branch
     || value.head.sha !== input.head) throw mismatch()
   await checkBranch()
-  return { number: selected, head: input.head, pullRequestUrl: value.html_url }
+  return { number: selected, head: input.head, pullRequestUrl: prefix + selected }
 }
 
 export async function publishTicket(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, input: Publication,
@@ -109,18 +129,31 @@ export async function publishTicket(db: PrismaClient, writer: TicketWriter, link
   }
   const result = await reconcilePull(writer, route, input, await host(route), async () => {
     await revalidate()
+    await db.$transaction(async tx => {
+      await check(tx)
+      const prepared = { phase: 'prepared', head: input.head }
+      if (!await tx.$executeRaw`UPDATE dev_ticket_writers SET publication = ${JSON.stringify(prepared)}::jsonb
+        WHERE id = ${writer.id}::uuid AND pr_attempt_at IS NULL AND released_at IS NULL
+        AND withdrawn_at IS NULL AND pending_turn IS NULL
+        AND (publication IS NULL OR publication = ${JSON.stringify(prepared)}::jsonb)`) throw mismatch()
+    })
+    await revalidate()
     return db.$transaction(async tx => {
       await check(tx)
-      return await tx.$executeRaw`UPDATE dev_ticket_writers SET pr_attempt_at = now()
+      return await tx.$executeRaw`UPDATE dev_ticket_writers SET pr_attempt_at = now(),
+        publication = jsonb_set(publication, '{phase}', '"posting"')
         WHERE id = ${writer.id}::uuid AND pr_attempt_at IS NULL AND released_at IS NULL
         AND withdrawn_at IS NULL AND pending_turn IS NULL` === 1
     })
+  }, async () => {
+    await db.$executeRaw`UPDATE dev_ticket_writers SET publication = NULL, pr_attempt_at = NULL
+      WHERE id = ${writer.id}::uuid AND pr_number IS NULL AND publication->>'head' = ${input.head}`
   })
   await revalidate()
   await db.$transaction(async tx => {
     const work = await check(tx)
     if (work.pullRequestUrl && work.pullRequestUrl !== result.pullRequestUrl) throw mismatch()
-    if (await tx.$executeRaw`UPDATE dev_ticket_writers SET pr_head = ${result.head}, pr_number = ${result.number}
+    if (await tx.$executeRaw`UPDATE dev_ticket_writers SET publication = NULL, pr_head = ${result.head}, pr_number = ${result.number}
       WHERE id = ${writer.id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL AND pending_turn IS NULL` !== 1) {
       throw mismatch()
     }
@@ -141,7 +174,7 @@ export async function verifiedTransfer(db: PrismaClient, route: TicketWorkspace,
   workId: string, generation: number, target: string, host = publisher) {
   const [previous] = await db.$queryRaw<{ id: string; machineId: string }[]>`
     SELECT id, machine_id AS "machineId" FROM dev_ticket_writers
-    WHERE task_id = ${taskId}::uuid AND generation = ${generation} AND session_id IS NOT NULL
+    WHERE task_id = ${taskId}::uuid AND generation = ${generation} AND session_id IS NOT NULL AND NOT no_work
     ORDER BY created_at DESC, id LIMIT 1`
   if (!previous || previous.machineId === route.machineId) return undefined
   const writer = await readWriter(db, previous.id)
@@ -153,4 +186,24 @@ export async function verifiedTransfer(db: PrismaClient, route: TicketWorkspace,
     await host(route), async () => false)
   return { from: writer.id, marker: writer.intent.transfer?.marker ?? writer.id,
     head: receipt.head, number: receipt.number }
+}
+
+/** Withdrawal never issues a POST. A missing response after dispatch is not proof of refusal. */
+export async function reconcilePublication(db: Prisma.TransactionClient, writer: TicketWriter, routes: WorkspaceReader,
+  host = publisher, hostConfirmsNoPost = false) {
+  if (writer.prNumber || !writer.prAttemptAt) return true
+  const route = (await routes(writer)).find(r => digest(r) === writer.intent.policy)
+  if (!route || !writer.publication) return false
+  const input = { sessionId: writer.id, head: writer.publication.head }
+  const result = await reconcilePull(writer, route, input, await host(route), async () => false)
+    .catch(error => {
+      if (error instanceof PublicationMissing && hostConfirmsNoPost) return null
+      throw error
+    })
+  if (!result) return !!await db.$executeRaw`UPDATE dev_ticket_writers SET pr_attempt_at = NULL, publication = NULL
+    WHERE id = ${writer.id}::uuid AND withdrawn_at IS NOT NULL AND released_at IS NULL AND pr_number IS NULL
+    AND publication->>'head' = ${input.head}`
+  return !!await db.$executeRaw`UPDATE dev_ticket_writers SET pr_number = ${result.number},
+    pr_head = ${result.head}, publication = NULL WHERE id = ${writer.id}::uuid
+    AND withdrawn_at IS NOT NULL AND released_at IS NULL AND publication->>'head' = ${input.head}`
 }
