@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
 import test, { type TestContext } from 'node:test'
 import Fastify from 'fastify'
 import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, parseProjectId } from '@nessie/schemas'
@@ -8,6 +9,7 @@ import { PrismaClient, type AgentAccessScope } from '@prisma/client'
 import { readCanonicalAgentCore } from '@nessie/knowledge'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import { approvalTools } from '../src/mcp/tools/approvals.js'
+import { requestMcpDocumentPublication } from '../src/mcp/tools/document-publish.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -367,4 +369,63 @@ dbTest('core draft disclosure uses its project and agent policies', async t => {
     assert.ok(!(await list(f.context)).approvals.some(row => row.id === id))
     await f.prisma.policyRule.delete({ where: { id: deny.id } })
   }
+})
+
+
+dbTest('two file approvals bind their distinct stored bytes in both audit receipts', async t => {
+  const f = await publication(t)
+  const blobs = new Map<string, Buffer>()
+  const fileService = { openStream: async (id: string, organizationId: string) => {
+    const attachment = await f.prisma.attachment.findFirst({ where: { id, organizationId } })
+    const bytes = attachment && blobs.get(attachment.storageKey)
+    return bytes && attachment ? { attachment, stream: Readable.from([bytes]) } : null
+  } } as RouteDeps['fileService']
+  const context = { ...f.context, fileService }
+  const hashes = []
+  for (const text of ['First PDF', 'Second PDF']) {
+    const bytes = Buffer.from('%PDF-1.4\n' + text + '\n%%EOF')
+    const storageKey = randomUUID()
+    blobs.set(storageKey, bytes)
+    const attachment = await f.prisma.attachment.create({ data: {
+      organizationId: f.s.organizationId, uploaderId: f.s.userId, storageKey,
+      kind: 'document', mime: 'application/pdf', filename: 'draft.pdf', sizeBytes: bytes.length,
+    } })
+    const doc = await f.provider.createPage({ ...f.author, kind: 'file', attachmentId: attachment.id,
+      title: text, spaceId: f.s.spaceId, createdBy: f.s.userId })
+    const version = doc.latestVersion!
+    const asked = await requestMcpDocumentPublication(f.requester, doc.id)
+    assert.ok('approvalId' in asked && asked.approvalId, JSON.stringify(asked))
+    const result = await decide(context, asked.approvalId) as { approval?: { documentPublicationOutcome: string } }
+    assert.equal(result.approval?.documentPublicationOutcome, 'published', JSON.stringify(result))
+    const expectedHash = createHash('sha256').update(bytes).digest('hex')
+    hashes.push(expectedHash)
+    const decision = await f.prisma.auditLog.findFirstOrThrow({
+      where: { resourceId: asked.approvalId, action: 'approval.approved' },
+    })
+    const delivery = await f.prisma.auditLog.findFirstOrThrow({
+      where: { resourceId: doc.id, action: 'kb.page.published' },
+    })
+    assert.equal((decision.metadata as { versionHash: string }).versionHash, expectedHash)
+    assert.equal((delivery.metadata as { publishedVersionHash: string }).publishedVersionHash, expectedHash)
+    assert.equal((delivery.metadata as { publishedVersionId: string }).publishedVersionId, version.id)
+  }
+  assert.equal(new Set(hashes).size, 2)
+})
+
+dbTest('a missing publication version can be declined with no content hash', async t => {
+  const f = await publication(t)
+  const approvalId = await f.ask()
+  const versionId = f.page.latestVersion!.id
+  await f.prisma.knowledgePageVersion.delete({ where: { id: versionId } })
+  const result = await decide(f.context, approvalId, 'decline', versionId) as { approval?: { status: string } }
+  assert.equal(result.approval?.status, 'rejected', JSON.stringify(result))
+  const receipt = await f.prisma.auditLog.findFirstOrThrow({
+    where: { resourceId: approvalId, action: 'approval.rejected' },
+  })
+  assert.deepEqual(receipt.metadata && (receipt.metadata as object), {
+    action: APPROVAL_ACTIONS.knowledgePagePublishV2, actorUserId: f.s.userId,
+    agentCredentialId: f.context.actorContext.actionContext.agentCredentialId,
+    argsHash: null, contextHash: (receipt.metadata as { contextHash: string }).contextHash,
+    resolution: 'rejected', versionId, versionHash: null, via: 'mcp_agent_credential',
+  })
 })

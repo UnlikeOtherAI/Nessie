@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto'
 import { projectInTeamWhere, selectedTeamIdOf, stableStringify, writeAuditEntryInTransaction } from '@nessie/db'
 import { APPROVAL_ACTIONS, parseProjectId, type AuthorizedActionContext } from '@nessie/schemas'
 import type { ApprovalRequest, Prisma, PrismaClient } from '@prisma/client'
-import { z } from 'zod'
 import { approvalDecisionRefusal } from './approval-eligibility.js'
 import { pairedApprovalWhere } from './approval-visibility.js'
 import { documentPublicationPolicy } from './knowledge-document-policy.js'
@@ -10,17 +9,15 @@ import { lockPairedApprovalActor, PairedApprovalAuthorityError } from './mcp-age
 import { checkPolicy } from './policy.js'
 import { ticketCodingDecisionCurrent } from './ticket-coding-decision-review.js'
 
-export const publicationReviewSchema = z.object({
-  pageId: z.string().uuid(), spaceId: z.string().uuid(), versionId: z.string().uuid(),
-  revision: z.number().int().nonnegative(),
-})
+import { preparePublicationAttachmentDigest, publicationReceiptFields, publicationReviewSchema, publicationVersionHash,
+  type ApprovalFileReader } from './approval-publication-receipt.js'
 
-export type PairedApprovalDecision = { expectedVersionId?: string }
+export type PairedApprovalDecision = { expectedVersionId?: string; files?: ApprovalFileReader }
 
 type PairedApprovalError = NonNullable<Awaited<ReturnType<typeof approvalDecisionRefusal>>>
   | 'APPROVAL_AUTHORITY_DENIED' | 'APPROVAL_VERSION_CONFLICT' | 'DOCUMENT_REVIEW_REQUIRED' | 'EXPIRED'
 type PairedApprovalClaim = { count: number } | { error: PairedApprovalError }
-type PublicationReview = { versionId: string; versionHash: string } | { error: PairedApprovalError }
+type PublicationReview = { versionId: string; versionHash: string | null } | { error: PairedApprovalError }
 
 export const approvalPolicyAllows = async (
   tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
@@ -35,10 +32,6 @@ export const approvalPolicyAllows = async (
 }
 
 const hash = (value: unknown) => createHash('sha256').update(stableStringify(value)).digest('hex')
-
-export const publicationVersionHash = (version: {
-  sourceContentHash: string | null; body: string | null; bodyRef: string | null
-}) => version.sourceContentHash ?? hash([version.body, version.bodyRef])
 
 /** The pinned page and version must still be in the selected team. */
 const inspectPublication = async (
@@ -57,23 +50,38 @@ const inspectPublication = async (
       versions: { orderBy: { versionNumber: 'desc' }, take: 1, select: { id: true } } },
   })
   const version = page && await tx.knowledgePageVersion.findFirst({
-    where: { id: review.versionId, pageId: page.id }, select: { body: true, bodyRef: true, sourceContentHash: true },
+    where: { id: review.versionId, pageId: page.id }, select: publicationReceiptFields,
   })
-  if (!page || !version || (resolution === 'approved' && (
-    page.spaceId !== review.spaceId || page.revision !== review.revision || page.status === 'archived'
-    || page.versions[0]?.id !== review.versionId
-  ))) return { error: 'APPROVAL_VERSION_CONFLICT' as const }
-  if (resolution === 'approved' && !(await documentPublicationPolicy(tx, actor, page, page.space)).allowed) {
+  const versionHash = version ? await publicationVersionHash(tx, approval.organizationId, version) : null
+  if (resolution === 'rejected') return { versionId: review.versionId, versionHash }
+  if (!page || !versionHash || page.spaceId !== review.spaceId || page.revision !== review.revision
+    || page.status === 'archived' || page.versions[0]?.id !== review.versionId) {
+    return { error: 'APPROVAL_VERSION_CONFLICT' as const }
+  }
+  if (!(await documentPublicationPolicy(tx, actor, page, page.space)).allowed) {
     return { error: 'APPROVAL_AUTHORITY_DENIED' as const }
   }
-  return { versionId: review.versionId, versionHash: publicationVersionHash(version) }
+  return { versionId: review.versionId, versionHash }
 }
 
 export const claimPairedApproval = (
   prisma: PrismaClient, initial: ApprovalRequest, actor: AuthorizedActionContext,
   resolution: 'approved' | 'rejected', where: Prisma.ApprovalRequestWhereInput,
-  data: Prisma.ApprovalRequestUpdateManyMutationInput, { expectedVersionId }: PairedApprovalDecision,
-): Promise<PairedApprovalClaim> => prisma.$transaction(async tx => {
+  data: Prisma.ApprovalRequestUpdateManyMutationInput, { expectedVersionId, files }: PairedApprovalDecision,
+): Promise<PairedApprovalClaim> => {
+  const review = initial.action === APPROVAL_ACTIONS.knowledgePagePublishV2
+    && publicationReviewSchema.safeParse(initial.context)
+  if (review && review.success && (!expectedVersionId || expectedVersionId === review.data.versionId)) {
+    await preparePublicationAttachmentDigest(prisma, actor, review.data, files)
+  }
+  return prisma.$transaction(tx => claimLockedApproval(tx, initial, actor, resolution, where, data, expectedVersionId))
+}
+
+const claimLockedApproval = async (
+  tx: Prisma.TransactionClient, initial: ApprovalRequest, actor: AuthorizedActionContext,
+  resolution: 'approved' | 'rejected', where: Prisma.ApprovalRequestWhereInput,
+  data: Prisma.ApprovalRequestUpdateManyMutationInput, expectedVersionId?: string,
+): Promise<PairedApprovalClaim> => {
   const isTicketDecision = initial.action === APPROVAL_ACTIONS.ticketCodingDecision
   // The web decision and the coordination writer take the writer fence before the approval row.
   if (isTicketDecision && !await ticketCodingDecisionCurrent(tx, initial, actor)) {
@@ -127,4 +135,4 @@ export const claimPairedApproval = (
     },
   })
   return result
-})
+}

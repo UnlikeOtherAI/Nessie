@@ -15,7 +15,7 @@ import { emitAuditEvent } from './audit.js'
 import { LocalCorePublicationRefused, lockLocalCorePublicationEditor } from './local-core-publication.js'
 import { createKnowledgePublicationAttention } from './push-attention.js'
 
-import { publicationReviewSchema, publicationVersionHash } from './paired-approval-decision.js'
+import { publicationReceiptFields, publicationReviewSchema, publicationVersionHash } from './approval-publication-receipt.js'
 import { pairedApprovalActorWithRoles, PairedApprovalAuthorityError } from './mcp-agent/approval-authority.js'
 const changed: ApprovalEffectResult = { documentPublicationOutcome: 'changed', note: 'draft or location changed — request publication again' }
 const denied: ApprovalEffectResult = { documentPublicationOutcome: 'denied', note: 'resolver no longer has permission to publish this draft' }
@@ -61,12 +61,14 @@ export const runKnowledgePagePublishEffect = async (
       await createKnowledgePublicationAttention(tx, event)
       await documentTriggerOnPagePublished(tx, event)
       const version = paired ? await tx.knowledgePageVersion.findUniqueOrThrow({
-        where: { id: versionId }, select: { body: true, bodyRef: true, sourceContentHash: true },
+        where: { id: versionId }, select: publicationReceiptFields,
       }) : undefined
+      const publishedVersionHash = version ? await publicationVersionHash(tx, organizationId, version) : null
+      if (paired && !publishedVersionHash) throw new KnowledgeConflictError('The reviewed file digest is missing.')
       await emitAuditEvent(tx, {
         actorContext, action: 'kb.page.published', resourceType: 'knowledge_page', resourceId: pageId,
         outcome: 'success', metadata: { approvalId: approval.id, publishedVersionId: versionId,
-          ...(version ? { actorUserId: actor.actorId, publishedVersionHash: publicationVersionHash(version) } : {}),
+          ...(publishedVersionHash ? { actorUserId: actor.actorId, publishedVersionHash } : {}),
         },
       })
     },

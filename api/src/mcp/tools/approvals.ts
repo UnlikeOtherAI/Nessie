@@ -14,7 +14,8 @@ import { resolveApprovalRequest } from '../../services/approvals.js'
 import { readOutreachApprovalReview } from '../../services/comms/outreach/approval-review.js'
 import { pairedApprovalActorWithRoles, pairedApprovalPerson, PairedApprovalAuthorityError } from '../../services/mcp-agent/approval-authority.js'
 import { recheckAgentTeamAccess } from '../../services/mcp-agent/agent-write-access.js'
-import { approvalPolicyAllows, publicationReviewSchema } from '../../services/paired-approval-decision.js'
+import { approvalPolicyAllows } from '../../services/paired-approval-decision.js'
+import { publicationReviewSchema } from '../../services/approval-publication-receipt.js'
 import { ticketCodingDecisionCurrent } from '../../services/ticket-coding-decision-review.js'
 import { requireScopes } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
@@ -192,7 +193,7 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
   const result = await resolveApprovalRequest(context.prisma, id, context.actorContext, resolution,
     input.note as string | undefined, context.humanAuthority, context.approvalRuntime?.effects,
     input.outreachRevision === undefined ? undefined : { expectedRevision: input.outreachRevision as number },
-    { expectedVersionId })
+    { expectedVersionId, files: context.fileService ?? undefined })
   if (!result) return notFound
   if ('error' in result && result.error) {
     if (result.error === 'EXPIRED' || result.error === 'DOCUMENT_REVIEW_REQUIRED') {
