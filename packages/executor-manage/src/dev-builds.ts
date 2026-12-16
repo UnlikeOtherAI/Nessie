@@ -145,8 +145,10 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
       client.fleet(), context.taskId ? null : client.jobs().catch(() => null), id ? client.job(id) : null,
       client.findings().catch(() => null),
     ])
-    if (!active && !target && !context.taskId) return empty('unavailable', id ? [] : projectWorkers(resolved, fleet).map(w =>
-      ({ ...w, free: null, reserved: null })))
+    if (!active && !target && !context.taskId) {
+      const inventory = id ? [] : projectWorkers(resolved, fleet).map(w => ({ ...w, free: null, reserved: null }))
+      return empty('unavailable', inventory)
+    }
     const jobs = active ?? []
     if (new Set(jobs.map(j => j.id)).size !== jobs.length) throw new Error('Ambiguous jobs')
     const workers = projectWorkers(resolved, fleet)

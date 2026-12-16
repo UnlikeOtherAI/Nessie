@@ -344,7 +344,7 @@ export const ticketTriggerSkipSentence = (
  * the session as the heartbeat reported it (`session`). A T3 Code request
  * identifies the ticket link only. Platform wakes have the origin `system`.
  */
-const NAMES_NOTHING: ReadonlySet<string> = new Set(['quiet', 'dequeued', 'machine_back_online'])
+const NAMES_NOTHING: ReadonlySet<string> = new Set(['quiet', 'dequeued', 'machine_back_online', 'build_observed'])
 
 export const TicketTriggerDeliveryPayloadSchema = z
   .object({
@@ -366,7 +366,7 @@ export const TicketTriggerDeliveryPayloadSchema = z
     taskId: uuid,
     eventType: z.enum([
       ...TICKET_TRIGGER_EVENT_TYPES, 'thread_message', 'reminder', 'quiet', 'dequeued', 'session', 'machine_back_online',
-      'research_resumed', 't3_request', 'work_start_requested', // Read historical receipts only.
+      'research_resumed', 't3_request', 'build_observed', 'work_start_requested', // Read historical receipts only.
     ]),
     originKind: z.enum(['session', 'token', 'agent', 'source', 'system']),
     outcome: TicketTriggerDispatchOutcomeSchema,
@@ -411,7 +411,7 @@ export const TicketTriggerDeliveryPayloadSchema = z
         code: z.ZodIssueCode.custom,
         path: [named ?? 'eventType'],
         message: 'A thread message names its messageId, a reminder its reminderId, a coding session its session, a '
-          + 'T3 request its devThreadLinkId, a quiet wake, dequeue or machine back online none, '
+          + 'T3 request its devThreadLinkId, and a quiet wake, dequeue, build observation or machine back online none. '
           + 'and every other event its taskEventId.',
       })
     }

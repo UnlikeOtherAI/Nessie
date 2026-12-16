@@ -84,7 +84,8 @@ const connection = z.object({
   && unique((c.revisions ?? []).map(row => row.jobId))
   && (c.trustedChecks ?? []).every(check => !!c.readerPrincipalId && check.principalId !== c.readerPrincipalId
     && c.projects.some(p => p.builderellaId === check.project)
-    && check.workerIds.every(workerId => c.workers.some(w => 'workerId' in w && w.workerId === workerId))
+    && check.workerIds.every(workerId => c.workers.some(w => 'workerId' in w && 'computerId' in w && w.workerId === workerId))
+    && !c.grants.some(grant => grant.control?.principalId === check.principalId)
     && unique(check.workerIds))
   && (c.revisions ?? []).every(row => c.projects.some(p => p.builderellaId === row.project))
   && unique(c.workers.map(w => 'workerId' in w ? w.workerId : undefined))

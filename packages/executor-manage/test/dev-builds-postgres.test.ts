@@ -129,3 +129,98 @@ dbTest('an agent assignment alone cannot publish private computer evidence and a
     assert.equal((await read()).status, 'restricted')
   } finally { await world.cleanup(); await db.$disconnect() }
 })
+
+dbTest('five-hour busy and quiet jobs agree across scoped pages, while a disconnected worker stays unknown', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'organization' })
+  const { buildDetail, buildListPage } = await import('@nessie/schemas')
+  const { samplePoint } = await import('../src/build-samples.js')
+  try {
+    const { reader, jobs, job, teamId, vector, fleet, connections } = readerFor(world)
+    const { holderId: userId, holderContext: actor, projectId } = world
+    await db.teamMember.create({ data: { teamId, userId, role: 'member' } })
+    await db.project.update({ where: { id: projectId }, data: { visibility: 'public' } })
+    const liveWorker = fleet.machines[0]!
+    const disconnected = { ...liveWorker, id: id('mch'), connected: false }
+    fleet.machines.push(disconnected)
+    connections[0]!.workers.push({ workerId: disconnected.id, label: 'Another Nessie Computer' })
+    const now = fleet.server_time
+    const executing = (key: string, machine_id: string, cpuMs: number) => ({ ...job, id: key,
+      phase: 'executing' as const, created_at: now - 18_000_000,
+      attempts: [{ id: id('att'), generation: 1, machine_id, uncertain: false, reserved: vector,
+        steps: [], started_at: now - 18_000_000, usage: { cpu_time_ms: cpuMs, memory_current_bytes: 900, processes: 2 } }],
+    })
+    const busy = executing(id('job'), liveWorker.id, 100_000)
+    const quiet = executing(id('job'), liveWorker.id, 100)
+    const lost = executing(id('job'), disconnected.id, 100)
+    jobs.splice(0, jobs.length, busy, quiet, lost)
+    const findings = { findings: [{ job_id: quiet.id, attempt_id: quiet.attempts[0]!.id,
+      kind: 'quiet_attempt', quietSeconds: 1600 }] }
+    const connected = await reader.connect()
+    const source = { ...reader, connect: async () => ({ ...connected, findings: async () => findings,
+      job: async (key: string) => jobs.find(item => item.id === key)! }) }
+    for (const item of [busy, quiet]) {
+      const point = samplePoint(teamId, fleet, item, findings)!
+      const rate = item === busy ? 5000 : 1
+      await storeBuildSamples(db, Array.from({ length: 13 }, (_, index) => ({ ...point,
+        at: now - (13 - index) * 5000, cpuMs: point.cpuMs - (13 - index) * rate,
+      })))
+    }
+    const access = { db, actor, encryption: 'fixture' }
+    const report = await readDevBuilds(access, undefined, false, source)
+    const page = buildListPage(report, { projectId })
+    const signs = new Map(page.jobs.map(item => [item.id, item.sign]))
+    assert.equal(signs.get(busy.id), 'running')
+    assert.equal(signs.get(quiet.id), 'idle')
+    assert.equal(signs.get(lost.id), 'silent')
+    const detail = await readDevBuilds(access, lost.id, true, source)
+    assert.ok(detail.jobs[0])
+    assert.equal(buildDetail(detail, detail.jobs[0], null).job.sign, signs.get(lost.id))
+    assert.equal(detail.jobs[0].cpu, null)
+    assert.equal(detail.jobs[0].stop, null)
+    assert.ok(jobs.every(item => !item.cancel_requested))
+  } finally { await world.cleanup(); await db.$disconnect() }
+})
+
+dbTest('a retained build opens the original attempt and stays inside its selected-team ticket', async () => {
+  const db = leaseTestPrisma()
+  const world = await seedLeaseWorld(db, { scope: 'organization' })
+  try {
+    const { reader, job, teamId, fleet, connections, vector } = readerFor(world)
+    const { holderId: userId, holderContext: actor, projectId, organizationId, agentId } = world
+    await db.teamMember.create({ data: { teamId, userId, role: 'member' } })
+    await db.project.update({ where: { id: projectId }, data: { visibility: 'public' } })
+    const task = await db.task.create({ data: { projectId, organizationId, title: 'Build revision' } })
+    const { randomUUID } = await import('node:crypto')
+    const head = 'a'.repeat(40), snapshotId = 'b'.repeat(64)
+    const writer = await db.devTicketWriter.create({ data: {
+      id: randomUUID(), taskId: task.id, projectId, organizationId, teamId, agentId,
+      workId: randomUUID(), requestKey: randomUUID(), source: 't3', generation: task.startGeneration,
+      assignmentRevision: task.assignmentRevision, intent: { repository: { repositoryId: '12' } }, prHead: head,
+    } })
+    const retained = BellaJob.parse({ ...job, snapshot_id: snapshotId, phase: 'finished', cleanup: 'released',
+      outcome: { type: 'succeeded' }, attempts: [{ id: id('att'), generation: 1,
+        machine_id: fleet.machines[0]!.id, uncertain: false, reserved: vector, released_at: fleet.server_time }],
+    })
+    connections[0]!.revisions = [{ jobId: job.id, buildKey: 'c'.repeat(64), snapshotId,
+      project: job.project_id, principalId: job.principal_id, repositoryId: '12', head, role: 'implementer',
+      taskId: task.id, writerId: writer.id, workId: writer.workId, generation: writer.generation,
+      assignmentRevision: writer.assignmentRevision }]
+    const source = { ...reader, connect: async () => ({
+      ...await reader.connect(), jobs: async () => [], job: async () => retained,
+    }) }
+    const read = (taskId: string) =>
+      readDevBuilds({ db, actor, encryption: 'fixture', taskId }, undefined, false, source)
+    const first = (await read(task.id)).jobs[0]
+    assert.equal(first?.revision?.status, 'missing')
+    assert.equal(first?.revision?.head, head)
+    assert.deepEqual((await read(randomUUID())).jobs, [])
+    fleet.controller_epoch++
+    assert.deepEqual((await read(task.id)).jobs[0]?.attempt, first?.attempt)
+    await db.devTicketWriter.update({ where: { id: writer.id }, data: { prHead: 'd'.repeat(40) } })
+    assert.equal((await read(task.id)).jobs[0]?.revision?.status, 'historical')
+    await db.teamMember.delete({ where: { teamId_userId: { teamId, userId } } })
+    assert.deepEqual((await read(task.id)).jobs, [])
+    await db.task.delete({ where: { id: task.id } })
+  } finally { await world.cleanup(); await db.$disconnect() }
+})

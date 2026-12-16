@@ -84,3 +84,12 @@ the verified head and asks for review only. Poll with the same head. Nessie chec
 thread, run, policy, model and verdict before saving the receipt. Stock T3 uses approval-required
 mode. Its review instructions alone do not enforce filesystem permissions. A repair push invalidates
 the review. The delivery gate accepts a current native or T3 review receipt.
+
+## Linked builds
+
+[Builderella revision bindings](../testing/builderella-builds.md#ticket-revision-bindings-and-trusted-checks)
+name the writer, work, assignment and generation, repository and exact published
+head. The controller proves the attempt result and snapshot identity. A deployment
+operator supplies the independently verified source binding and check policy.
+Writer runs cannot add either. Dev Work shows earlier revision receipts for
+investigation. The forge's delivery checks and approval remain independent.

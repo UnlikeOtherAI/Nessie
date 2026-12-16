@@ -29,7 +29,7 @@ export const BellaRevisionBinding = z.object({
   jobId: DevBuildId, buildKey: BellaDigest, project: project, principalId: principal, snapshotId: BellaDigest,
   taskId: uuid, writerId: uuid, workId: uuid, generation: version, assignmentRevision: version,
   repositoryId: z.string().min(1).max(100), head: commit, role: z.enum(['implementer', 'verifier']),
-  checkId: checkId.optional(),
+  checkId: checkId.optional(), wakeAgentId: uuid.optional(),
 }).strict().refine(row => row.role === 'verifier' ? !!row.checkId : !row.checkId)
 
 export const DevBuildRevision = z.object({

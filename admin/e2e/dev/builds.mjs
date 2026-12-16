@@ -59,6 +59,18 @@ export const checkBuilds = async browser => {
     await page.getByText('Showing steps 11–42 of 100.').waitFor()
     await page.getByText('Step 42', { exact: true }).waitFor()
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await page.goto(ADMIN_URL + '/e2e/dev/index.html?page=builds&builds=revisions')
+    const implementation = fleet.getByRole('button', { name: 'desktop-bundle', exact: true })
+    await implementation.click()
+    await page.getByTestId('build-revision').getByText('Check coverage missing').waitFor()
+    await page.getByTestId('build-revision').getByRole('button', { name: 'Ticket', exact: true }).click()
+    const ticket = page.getByTestId('dev-ticket')
+    await ticket.getByText('Earlier revision').waitFor()
+    await ticket.getByRole('button', { name: 'browser-verifier', exact: true }).click()
+    const revision = page.getByTestId('build-revision')
+    await revision.getByText('Earlier revision').waitFor()
+    await revision.getByText('c'.repeat(64), { exact: true }).waitFor()
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await page.close()
   }
 }

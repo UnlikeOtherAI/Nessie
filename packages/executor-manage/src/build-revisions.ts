@@ -63,7 +63,8 @@ const publishedHead = async (check: Check, writer: Writer): Promise<string | nul
     : writer.branch.split('/').map(encodeURIComponent).join('/')
   const branch = await read('/branches/' + branchPath)
   const sha = record(branch.commit)[repo.provider === 'github' ? 'sha' : 'id']
-  return branch.name === writer.branch && typeof sha === 'string' && /^[a-f0-9]{40}$/.test(sha) ? sha : null
+  return branch.name === writer.branch && typeof sha === 'string' && /^[a-f0-9]{40}$/.test(sha)
+    && sha === head.sha ? sha : null
 }
 
 export const matchedBuildRevision = (binding: Binding, job: BellaJob) =>
@@ -75,7 +76,8 @@ export const checkResult = (binding: Binding, check: Check | undefined, job: Bel
   if (!current || (head && head !== binding.head)) return 'historical'
   if (binding.role !== 'verifier' || !check || !head || !matchedBuildRevision(binding, job)
     || check.id !== binding.checkId || check.project !== binding.project || check.repository.id !== binding.repositoryId
-    || check.principalId !== job.principal_id || !job.spec || builderellaSpecDigest(job.spec) !== check.specDigest
+    || check.principalId !== job.principal_id || !job.spec || job.spec.cloud !== 'existing_only'
+    || job.spec.source_lan_only !== true || builderellaSpecDigest(job.spec) !== check.specDigest
     || fleet.reconciling) return 'missing'
   const attempt = currentAttempt(job)
   if (attempt && (attempt.uncertain || !check.workerIds.includes(attempt.machine_id))) return 'missing'
@@ -95,7 +97,7 @@ export const projectBuildRevision = async (db: PrismaClient, actor: AuthorizedAc
   const writer = await db.devTicketWriter.findFirst({ where: {
     id: binding.writerId, workId: binding.workId, taskId: binding.taskId, teamId, organizationId, projectId,
     generation: binding.generation, assignmentRevision: binding.assignmentRevision,
-    task: { projectId, organizationId, ...taskInTeamWhere(teamId),
+    task: { projectId, organizationId, archivedAt: null, ...taskInTeamWhere(teamId),
       ...(!userId ? { runId: null, project: agentBoundProjectWhere(actor.actor.actorId, teamId) } : {}),
     },
   }, select: { intent: true, prHead: true, prNumber: true, branch: true, withdrawnAt: true,
@@ -110,7 +112,6 @@ export const projectBuildRevision = async (db: PrismaClient, actor: AuthorizedAc
   const check = config.trustedChecks?.find(row => row.id === binding.checkId)
   const head = check && detail && current ? await readHead(check, writer).catch(() => null) : null
   const status = checkResult(binding, check, job, fleet, head, current)
-  // A branch update that overtakes the PR's read must invalidate the old evidence.
   const attempt = currentAttempt(job)
   const output = attempt && detail && artifacts && job.phase === 'finished'
     ? await artifacts(job.id).catch(() => undefined) : undefined
@@ -118,6 +119,26 @@ export const projectBuildRevision = async (db: PrismaClient, actor: AuthorizedAc
     taskId: binding.taskId, head: binding.head, role: binding.role, status,
     snapshotId: binding.snapshotId, checkId: binding.checkId,
     artifacts: output?.filter(item => item.job_id === job.id && item.attempt_id === attempt?.id
-      && item.snapshot_id === binding.snapshotId).slice(0, 16).map(({ digest, size, kind }) => ({ digest, size, kind })),
+      && item.snapshot_id === binding.snapshotId).slice(0, 16)
+      .map(({ digest, size, kind }) => ({ digest, size, kind })),
+  }
+}
+
+export const buildWakeKey = (config: BellaConnection, binding: Binding, job: BellaJob) => {
+  if (job.id !== binding.jobId || job.project_id !== binding.project || job.principal_id !== binding.principalId
+    || job.snapshot_id !== binding.snapshotId || job.environment_id || !job.outcome) return
+  const attempt = currentAttempt(job)
+  if (!attempt || attempt.uncertain) return
+  const worker = config.workers.find(row => 'workerId' in row && row.workerId === attempt.machine_id)
+  if (!worker || !('computerId' in worker)) return
+  const released = job.phase === 'finished' && job.cleanup === 'released' && !!attempt.released_at
+  const milestone = released ? 'released' : 'result'
+  return {
+    computerId: worker.computerId,
+    dedupeKey: 'build:' + createHash('sha256').update(JSON.stringify([
+      config.teamId, config.fleetId, binding.workId, binding.generation, binding.assignmentRevision,
+      binding.head, binding.buildKey, job.id, attempt.id, attempt.generation, milestone,
+    ])).digest('hex'),
+    released,
   }
 }

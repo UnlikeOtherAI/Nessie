@@ -32,7 +32,8 @@ const summary = (j: DevBuild, worker?: BuildWorker) => ({
   cpu: j.cpu, memory: j.memory, reserved: j.reserved, quietSeconds: j.quietSeconds,
   currentStep: j.currentStep, lastStepChangeAt: j.lastStepChangeAt, blocker: j.reasons[0]?.kind ?? null,
   ...(j.revision ? { revision: {
-    taskId: j.revision.taskId, head: j.revision.head, role: j.revision.role, status: j.revision.status,
+    taskId: j.revision.taskId, head: j.revision.head, role: j.revision.role,
+    ...(j.revision.status === 'missing' ? {} : { status: j.revision.status }),
   } } : {}),
 })
 const workerSummary = (w: BuildWorker) => ({
@@ -61,7 +62,8 @@ export const buildListPage = (report: DevBuildReport, args: unknown) => {
     .sort((a, b) => a.id.localeCompare(b.id))
   const byId = new Map(workers.map(worker => [worker.id, worker]))
   const jobs = report.jobs.filter(job => (!workerId || (job.machineId && byId.has(job.machineId)))
-    && (!taskId || job.revision?.taskId === taskId) && (!projectId || job.projectId === projectId) && (!status || job.phase === status || job.sign === status))
+    && (!taskId || job.revision?.taskId === taskId) && (!projectId || job.projectId === projectId)
+    && (!status || job.phase === status || job.sign === status))
     .sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id))
   const remainingJobs = jobs.filter(job => !lastJob || job.createdAt < Number(time)
     || (job.createdAt === Number(time) && job.id.localeCompare(lastJob) > 0))
@@ -88,7 +90,8 @@ export const buildDetail = (report: DevBuildReport, job: DevBuild, origin: strin
     ...base(report), worker: worker ? workerSummary(worker) : null,
     ...(job.reviewable && origin ? { reviewPath: origin === 'internal' ? path : new URL(path, origin).href } : {}),
     job: {
-      ...summary(job, worker), ...(job.revision ? { revision: job.revision } : {}), attempt: job.attempt, sessionId: job.sessionId, releasedAt: job.releasedAt,
+      ...summary(job, worker), ...(job.revision ? { revision: job.revision } : {}),
+      attempt: job.attempt, sessionId: job.sessionId, releasedAt: job.releasedAt,
       exitedAt: job.exitedAt, reportedAt: job.reportedAt, requested: job.requested, released: job.released,
       uncertain: job.uncertain, quiet: job.quiet, processes: job.processes, cpuMs: job.cpuMs, cleanup: job.cleanup,
       reasons: job.reasons, steps: job.steps.slice(-32), stepCount: job.stepCount,
