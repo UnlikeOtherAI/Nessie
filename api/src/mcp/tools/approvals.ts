@@ -80,7 +80,7 @@ const list = async (context: McpToolContext, input: Record<string, unknown>) => 
     if (!await approvalPolicyAllows(prisma, actorContext, row, 'read')) continue
     const canDecide = await eligible(context, row)
     if (!canDecide && row.status === 'pending') continue
-    approvals.push({ ...mapApprovalRequest(row, userId), context: undefined, canDecide })
+    approvals.push({ ...mapApprovalRequest(row), context: undefined, canDecide })
     if (approvals.length > limit) break
   }
   const drafts = await coreDraftApprovals(context, actorContext)
@@ -107,7 +107,7 @@ const get = async (context: McpToolContext, id: string) => {
   if (!await approvalPolicyAllows(context.prisma, context.actorContext, row, 'read')) return notFound
   const canDecide = await eligible(context, row)
   if (!canDecide && row.resolverId !== context.actorContext.actor.actorId) return notFound
-  const approval = mapApprovalRequest(row, context.actorContext.actor.actorId)
+  const approval = mapApprovalRequest(row)
   if (isFinanceProposalApprovalAction(row.action)) {
     const reviewed = await context.approvalRuntime?.finance?.read(context.actorContext, row)
     if (!reviewed || 'error' in reviewed) return reviewed ?? notFound

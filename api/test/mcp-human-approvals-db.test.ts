@@ -319,3 +319,21 @@ dbTest('legacy publication and elapsed approvals signal expiry without a success
   assert.deepEqual(notices, ['expired', 'expired'])
   assert.equal((await f.read()).publishedVersionId, null)
 })
+
+
+dbTest('paired readers cannot see the advertising handoff, even as its named approver', async t => {
+  const f = await publication(t)
+  const context = { ...f.context, ...await paired(f.prisma, f.resolver, ['approvals_read']) }
+  const approval = await f.prisma.approvalRequest.create({ data: {
+    organizationId: f.s.organizationId, teamId: f.resolver.tenant.teamId!, projectId: f.s.projectId,
+    action: APPROVAL_ACTIONS.toolInvoke, toolName: 'adgoes_upload', requesterId: f.s.credentialId,
+    requiredApproverUserId: f.s.userId, resolverId: f.s.userId, status: 'approved', resolvedAt: new Date(),
+    expiresAt: new Date(Date.now() + 60_000), continuationToken: randomUUID(), reason: 'Advertising handoff',
+    context: { advertisingHandoffOwner: f.s.userId, advertisingUploadReady: true,
+      advertisingAuthorizationUrl: 'https://advertising.example.test/one-time-reference' },
+  } })
+  const result = await get(context, approval.id) as { approval: { context: Record<string, unknown> } }
+  assert.ok(result.approval.context)
+  assert.equal('advertisingAuthorizationUrl' in result.approval.context, false)
+  assert.equal('advertisingUploadReady' in result.approval.context, false)
+})
