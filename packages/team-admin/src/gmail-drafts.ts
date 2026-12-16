@@ -395,7 +395,7 @@ export const sendDraftForUser = async (
     )
   } catch (error) {
     await releaseValidation()
-    throw new GmailDraftError('PROVIDER_FAILED', (error as Error).message)
+    throw new GmailDraftError('PROVIDER_FAILED', (error as Error).message, { cause: error })
   }
   if (!isSendableDraft(content, expected)) {
     await releaseValidation()
