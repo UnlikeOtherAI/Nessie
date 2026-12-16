@@ -193,7 +193,8 @@ function taskVerificationState(task: TaskWithPeople): LiveVerificationState | un
   if (!project?.liveVerificationTarget) return 'target_required'
   const proof = LiveVerificationProofSchema.safeParse(task.liveVerification).data
   return proof?.targetRevision === project.liveVerificationTargetRevision
-    && proof.evalRevision === task.liveVerificationRevision ? proof.state : 'awaiting_deployment'
+    && proof.evalRevision === task.liveVerificationRevision ? proof.state
+    : task.status === 'review' ? 'awaiting_deployment' : undefined
 }
 
 export const mapProjectTaskWithContext = (

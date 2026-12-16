@@ -14,11 +14,23 @@ export const LiveVerificationTargetSchema = z.object({
 
 export const LiveBlockedReasonSchema = z.enum(['human_click', 'hardware', 'external_credential'])
 
+const probeOnlyPaths = new Set(['/health', '/health/ready', '/api/health', '/api/health/ready', '/api/version'])
+
+const isFeaturePath = (path: string) => {
+  const parsed = URL.parse(path, 'https://nessie.invalid')
+  if (!parsed) return false
+  try {
+    return !probeOnlyPaths.has(decodeURIComponent(parsed.pathname).replace(/\/+$/u, ''))
+  } catch {
+    return false
+  }
+}
+
 export const LiveVerificationEvalSchema = z.discriminatedUnion('method', [
   z.object({
     method: z.literal('http_get'),
     path: z.string().max(1000).regex(/^\/(?![\/\\])[^\\#\s]*$/u)
-      .refine(path => !['/health', '/api/health', '/api/health/ready', '/api/version'].includes(path.split('?')[0] ?? '')),
+      .refine(isFeaturePath),
     expectedStatus: z.number().int().min(200).max(499),
     expectedText: z.string().min(1).max(2000),
   }).strict(),

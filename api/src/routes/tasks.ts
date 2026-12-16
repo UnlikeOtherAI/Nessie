@@ -532,9 +532,6 @@ export const registerTaskRoutes = (
         sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
         return reply
       }
-      if (result.error === 'LIVE_VERIFICATION_REQUIRED') {
-        return sendApiError(reply, 409, result.error, 'Done is available after the live check passes.')
-      }
       if (result.error === 'SOURCE_MANAGED_COLUMN_REQUIRED') {
         sendApiError(reply, 409, result.error, 'Choose a managed Linear column to change this ticket state.')
         return reply
