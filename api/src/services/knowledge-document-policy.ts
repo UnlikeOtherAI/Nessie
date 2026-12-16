@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import { agentInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { isAgentCoreDocumentPage, type KnowledgePageRecord, type KnowledgeSpaceRecord, type SpaceViewer } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/runtime'

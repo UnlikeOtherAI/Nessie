@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
-import { setTimeout as pause } from 'node:timers/promises'
 import test from 'node:test'
 import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import { CoreDocumentArchivedError, ensureCanonicalAgentCore,
   readCanonicalAgentCore, restoreArchivedAgentCoreDocument } from '@nessie/knowledge'
 import { emailReplyFixture } from '../../packages/team-admin/test/email-trigger-reply-fixture.js'
-import { draftFixture, fixture } from './agent-core-fixture.js'
+import { draftFixture, fixture, waitForBlockedWriter } from './agent-core-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('an archived required source is read-only until an explicit, idempotent human restore preserves its history', async t => {
@@ -75,19 +74,10 @@ dbTest('restore keeps original human authority, current team membership, exact r
   try {
     await f.prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${f.agent.id}), hashtext('agent_core_migration'))`
-      const [holder] = await tx.$queryRaw<Array<{ pid: number }>>`SELECT pg_backend_pid() AS pid`
       racingRestore = f.restore()
       // Fastify's thenable injection starts on await/then, not construction.
       void racingRestore.then(() => undefined)
-      let blocked = false
-      const deadline = Date.now() + 5_000
-      while (!blocked && Date.now() < deadline) {
-        const [row] = await tx.$queryRaw<Array<{ blocked: boolean }>>`SELECT EXISTS (
-          SELECT 1 FROM pg_stat_activity WHERE ${holder!.pid}::integer = ANY(pg_blocking_pids(pid))) AS blocked`
-        blocked = row!.blocked
-        if (!blocked) await pause(20)
-      }
-      assert.equal(blocked, true, 'restore passed preflight and is waiting on the canonical source lock')
+      await waitForBlockedWriter(tx)
       await tx.organizationMember.update({ where: { id: member.id }, data: { deactivatedAt: new Date() } })
     }, { timeout: 15_000 })
   } finally { await racingRestore }

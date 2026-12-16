@@ -2,10 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test from 'node:test'
-import { setTimeout as pause } from 'node:timers/promises'
-import type { Prisma } from '@prisma/client'
 import { readCanonicalAgentCore } from '@nessie/knowledge'
-import { draftFixture } from './agent-core-fixture.js'
+import { draftFixture, waitForBlockedWriter } from './agent-core-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -34,17 +32,6 @@ dbTest('unmapped and unknown pages are stale before private page or policy looku
   assert.equal(pages.mock.callCount(), 0)
   assert.equal(spaces.mock.callCount(), 0)
 })
-
-const waitForBlockedWriter = async (tx: Prisma.TransactionClient) => {
-  const deadline = Date.now() + 2500
-  while (Date.now() < deadline) {
-    const [row] = await tx.$queryRaw<Array<{ blocked: boolean }>>`SELECT EXISTS (
-      SELECT 1 FROM pg_stat_activity WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid))) AS blocked`
-    if (row?.blocked) return
-    await pause(15)
-  }
-  assert.fail('The writer did not wait for the lock')
-}
 
 dbTest('a publication deny committed while About waits for the core lock wins', async t => {
   const f = await draftFixture(t)

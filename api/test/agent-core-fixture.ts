@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import type { TestContext } from 'node:test'
+import { setTimeout as pause } from 'node:timers/promises'
+import type { Prisma } from '@prisma/client'
 import Fastify from 'fastify'
 import { collectStream, createFileService, isAgentAccessibleToActor,
   type Storage } from '@nessie/runtime'
@@ -13,6 +15,18 @@ import { registerAgentDocumentRoutes } from '../src/routes/agent-documents.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
 import { registerKnowledgePageReadRoutes } from '../src/routes/knowledge-page-reads.js'
 import { registerKnowledgeBaseFileRoutes } from '../src/routes/knowledge-base-files.js'
+
+// pg_stat_activity can retain a snapshot from before Prisma opened the writer connection.
+export const waitForBlockedWriter = async (tx: Prisma.TransactionClient) => {
+  const deadline = Date.now() + 2500
+  while (Date.now() < deadline) {
+    const [row] = await tx.$queryRaw<Array<{ blocked: boolean }>>`SELECT EXISTS (
+      SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))) AS blocked`
+    if (row?.blocked) return
+    await pause(15)
+  }
+  assert.fail('The writer did not wait for the lock')
+}
 
 export const fixture = async (t: TestContext, realAccess = false) => {
   const f = await emailReplyFixture(t)
