@@ -293,7 +293,10 @@ this repository issues OIDC tokens with `use_immutable_subject`.
 | `WINDOWS_SIGNER_SUBJECT` | certificate subject every artifact is verified against |
 
 With all of them set, `scripts/sign-windows-artifact.ps1` invokes Microsoft's
-Artifact Signing client tools for every build-stage binary and installer. The
+Artifact Signing client tools for every build-stage binary and installer. It
+excludes the client's interactive browser credential: when no unattended
+credential answers in time (a slow Azure CLI on a busy machine), signing fails
+instead of opening a sign-in page and waiting for a person. The
 workflow then verifies every `.exe` and `.msi` with
 `Get-AuthenticodeSignature` and fails unless each reports `Valid` with the
 expected subject and EKU. With them absent it prints an **unsigned development build**
