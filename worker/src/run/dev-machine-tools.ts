@@ -89,10 +89,16 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           }
           item.projects = workspaces.map(w => ({ id: w.t3ProjectId, title: w.repository.repository }))
           if (workspaces.length) {
-            item.repositoryCheckout = 'matched'
             const capabilities = await client.capabilities()
             item.workspaces = workspaces.map(w => ({ t3ProjectId: w.t3ProjectId, installed: w.installed,
               choices: offeredModels(w, capabilities, executorCommandEncryptionSecret) }))
+            for (const route of workspaces) {
+              if (route.isolation === 'stock'
+                || (await matchingProjects({ ...route, isolation: 'stock' }, client, [route.t3ProjectId])).length) {
+                item.repositoryCheckout = 'matched'
+                break
+              }
+            }
           }
         } else item.projects = await client.projects()
       } catch (error) { if (!(error instanceof DevT3Error)) throw error }
