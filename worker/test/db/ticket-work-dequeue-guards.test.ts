@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { observeTicketDeliveryLocks } from './ticket-delivery-locks.js'
 import { randomUUID } from 'node:crypto'
 
 import { bridgeReport, heartbeat, pairKey } from '../../../packages/team-admin/test/standing-policy-binding-fixture.js'
@@ -18,8 +19,9 @@ runDatabaseTest('legacy queued work resumes once even while its computer is offl
     await prisma.executorStandingPolicy.update({ where: { id: world.policyId }, data: {
       status: 'ended', endedAt: new Date(), endedReason: 'replaced',
     } })
-    await runTicketWorkSweep(prisma)
-    await runTicketWorkSweep(prisma)
+    const observed = observeTicketDeliveryLocks(prisma, world.triggerId)
+    await runTicketWorkSweep(observed)
+    await runTicketWorkSweep(observed)
     const work = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: ticket.work.id } })
     assert.deepEqual([work.status, work.executorId, work.queuePosition], ['active', null, null])
     assert.equal(await prisma.agentTriggerDelivery.count({ where: {
@@ -54,12 +56,14 @@ runDatabaseTest('a close that waits for its machine outlives the day a close req
     const [reassigned, suspended] = [randomUUID(), randomUUID()]
     const dayAgo = new Date(Date.now() - 25 * HOUR)
     for (const [sessionId, reason] of [[reassigned, 'machine_reassigned'], [suspended, 'policy_suspended']] as const) {
-      await prisma.executorCodingSessionCloseRequest.create({ data: { createdAt: dayAgo, executorId: minis, ownerKey, reason, sessionId } })
+      await prisma.executorCodingSessionCloseRequest.create({ data: {
+        createdAt: dayAgo, executorId: minis, ownerKey, reason, sessionId } })
     }
     // Back after more than a day, both sessions still running there.
     const key = await pairKey(prisma, minis)
     await heartbeat(prisma, {
-      executorId: minis, key, localMcp: bridgeReport([reassigned, suspended].map((sessionId) => ({ ownerKey, sessionId }))),
+      executorId: minis, key,
+      localMcp: bridgeReport([reassigned, suspended].map((sessionId) => ({ ownerKey, sessionId }))),
     })
     const rows = await prisma.executorCodingSessionCloseRequest.findMany({
       where: { executorId: minis }, select: { reason: true, resolvedAt: true },

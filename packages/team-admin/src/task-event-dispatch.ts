@@ -5,6 +5,7 @@ import { enqueueQueueJob } from '@nessie/db'
 import {
   isTicketTriggerEventType,
   TicketChangedStoredConfigSchema,
+  TICKET_WORK_TERMINAL_STATUSES,
   TaskEventOriginSchema,
   TRIGGER_TICKET_DISPATCH_TOPIC,
   type TriggerTicketDispatchJobPayload,
@@ -77,12 +78,23 @@ const admissionStamp = async (tx: TaskEventWriter, taskId: string, eventType: st
     if (config.admission === 'assignment_and_column' && rule.enabled && rule.status === 'active'
       && task.type?.role !== 'epic') combined[rule.id] = rule.launchRevision
   }
+  // End writers may already hold a standing policy lock. Never make them
+  // lock the ticket. The first new half after a terminal work advances its
+  // generation here, under the ticket lock already taken by the event writer.
+  const combinedIds = Object.keys(combined)
+  if (!created && combinedIds.length) {
+    const advanced = await tx.task.updateMany({ where: { id: taskId, agentWork: { some: {
+      triggerId: { in: combinedIds }, startGeneration: task.startGeneration,
+      status: { in: [...TICKET_WORK_TERMINAL_STATUSES] },
+    } } }, data: { startGeneration: { increment: 1 } } })
+    task.startGeneration += advanced.count
+  }
   if (assignment || created) await tx.task.update({ where: { id: taskId }, data: { assignmentTriggerIds },
     select: { id: true } })
   return {
     ...(assignment || created ? { assignmentTriggerIds, assignmentRevision: task.assignmentRevision } : {}),
     ...(reviewedRules.length ? { reviewedRules } : {}),
-    ...(Object.keys(combined).length ? { combined, startGeneration: task.startGeneration,
+    ...(combinedIds.length ? { combined, startGeneration: task.startGeneration,
       assignmentRevision: task.assignmentRevision,
       pairedEventId: assignment ? task.columnEventId : task.assignmentEventId } : {}),
   }

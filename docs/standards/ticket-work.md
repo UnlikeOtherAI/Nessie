@@ -61,9 +61,14 @@ agent is bound to, and these settings:
   The latest human move within the set may complete the pair before delayed
   dispatch. When a later event supersedes either half, write no skip, even
   for a refused re-entry.
-  Re-entering a start column can wake active work after a rule edit.
-  A move into an end column requests a final wake. If the Goal is closed or
-  suspended, record the suppressed wake as skipped. A competing assignment-only rule or
+  An active re-entry needs the current column event and a board editor,
+  even if a rule edit or migration left no assignment proof. The entry used
+  to start work cannot also wake it on replay. A parked resume needs both
+  proofs again. A move into an end column requests a final wake. Under the
+  Goal lock, check the proposed state before resuming, answering a question
+  or recording history. A closed or suspended Goal leaves the wake skipped.
+  Legacy queue recovery also waits for an eligible Goal.
+  A competing assignment-only rule or
   overlapping pickup for the same types is refused across shared agents.
   A different agent’s private assignment rule cannot block or identify itself.
 - `onAssignment`: a board editor assigning a ticket to this agent starts work.
@@ -434,13 +439,23 @@ Confirmation consumes the generation under the ticket lock and records
 `work_start_confirmed`. Older workers ignore that event. Stopping or completing a Goal advances
 the generation again and invalidates queued pairs. Other tabs need a fresh
 review. Retrying the same press returns its original receipt. Dispatch checks
-the receipt and live selection again before creating a writer. The work keeps
-its approval until the first execution claim. The worker refreshes the roster,
-locks the exact trigger revision before the ticket and checks the confirming
-editor’s current board access under those locks. Shared locks on the local
-organisation, team and project memberships prevent a revocation between that
-read and claim. An upstream UOA change after the roster read can still arrive
-after the claim. Brief and Eval edits advance a revision even when the old
+the receipt and live selection again before creating a writer.
+
+Guarded work records its ticket start generation at admission. A terminal
+record consumes that generation for the rule, including when standing access
+ends without locking the ticket. A queued move cannot reuse it. The first new
+assignment or column event after the end advances the generation under the
+ticket lock. Both halves must be fresh to start combined work again.
+
+Work keeps its approval until the first execution claim. The worker refreshes
+the roster, then locks the original authorizer’s and editors’ local organisation,
+team and project memberships in user ID order before the trigger, matching
+private-owner deactivation. It locks the exact trigger revision, ticket, Goal,
+thread run slot, standing policies in ID order and work record before claiming
+the run. For combined starts it rechecks both event IDs, both editors and the
+current pair. For manual starts it rechecks the confirming editor and snapshot.
+An upstream UOA change after the roster read can still arrive after the claim.
+Brief and Eval edits advance a revision even when the old
 content is restored. Changed approvals cancel pending work. Both buttons are
 excluded from the page tools and ignore synthetic clicks. No agent tool,
 paired MCP call or prepared card can issue or confirm this start.

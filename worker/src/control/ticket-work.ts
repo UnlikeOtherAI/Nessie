@@ -2,16 +2,14 @@ import { consumeTicketWorkOwner, prepareTicketWorkOwner } from './ticket-work-ow
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
-  closeTicketWorkQuestion,
   closeTicketWorkSessionsInTransaction,
   endTicketWork,
   enqueueTicketWorkSweep,
-  lockTicketWorkPoliciesInTransaction,
   recordTicketWorkActivity,
 } from '@nessie/executor-manage'
 import { TICKET_WORK_LIVE_STATUSES, TICKET_WORK_STARTED_ACK_TOPIC } from '@nessie/schemas'
 import {
-  ensureTicketWorkThread, lockBoardResearchAgent, lockTicketColumn, lockTicketForWork,
+  ensureTicketWorkThread, lockBoardResearchAgent, lockTicketColumn,
   resolveTaskHomeBoard, ticketWorkThreadTitle,
 } from '@nessie/team-admin'
 
@@ -30,7 +28,8 @@ import type {
   TicketWorkWakeInput,
 } from './ticket-work-seam.js'
 import { TriggerLaunchOriginError } from './trigger-origin.js'
-import { lockThreadRunSlot } from '../run/thread-serialization.js'
+import { resolveTicketAuthorizerPerson } from './ticket-authorizer-people.js'
+import { lockTicketWake } from './ticket-wake-lock.js'
 import { enqueueQueueJob } from '../queue.js'
 import { privateTicketWorkTarget } from './private-ticket-work-admission.js'
 
@@ -131,9 +130,10 @@ const startTicketWork = async (
     },
   })
   const confirmed = event.eventType === 'work_start_confirmed'
-  const approval = confirmed ? await confirmedStartCurrent(tx, input) : null
-  if ((confirmed && !approval)
-    || (trigger.config.admission === 'assignment_and_column' && !await combinedStartCurrent(tx, input, columnId))) {
+  const combined = trigger.config.admission === 'assignment_and_column'
+  const approval = combined ? await combinedStartCurrent(tx, input, columnId)
+    : confirmed ? await confirmedStartCurrent(tx, input) : null
+  if ((confirmed || combined) && !approval) {
     return { outcome: 'refused', reason: 'no_longer_applies' }
   }
   const assignmentStart = event.eventType === 'assigned' || event.eventType === 'work_start_confirmed'
@@ -182,11 +182,13 @@ const startTicketWork = async (
   await trigger.boardResearchSponsor?.consume(tx, {})
   const privateChannelId = await privateTicketWorkTarget(tx, trigger, task.id)
   const channelId = privateChannelId ?? await assertTargetChannel(tx, trigger)
-  const live = await tx.agentTicketWork.count({
-    where: { taskId: task.id, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
-  })
-  // A second pickup raced this one to the same ticket: its record is the work.
-  if (live > 0) return { outcome: 'refused', reason: 'no_longer_applies' }
+  // Check live and already-consumed generations in one snapshot. A policy
+  // end can commit without the ticket lock, including during admission.
+  const occupied = await tx.agentTicketWork.count({ where: { taskId: task.id, OR: [
+    { status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
+    ...(combined && approval ? [{ triggerId: trigger.id, startGeneration: approval.startGeneration }] : []),
+  ] } })
+  if (occupied > 0) return { outcome: 'refused', reason: 'no_longer_applies' }
   const ticket = await tx.task.findUniqueOrThrow({
     where: { id: task.id },
     select: { title: true, externalLink: { select: { externalKey: true } } },
@@ -211,6 +213,7 @@ const startTicketWork = async (
       projectId: task.projectId,
       threadId: thread.id,
       pendingStartApproval: approval || undefined,
+      startGeneration: approval ? approval.startGeneration : null,
       startedByUserId: input.startedByUserId,
       startedByEventId: event.kind === 'thread_message' ? null : event.id,
       status: 'active',
@@ -274,8 +277,16 @@ const settleMoveAgainstColumn = async (
   if (!input.resumes && !input.machineLess) return null
   const columnId = await lockTicketColumn(tx, input.task.id)
   if (input.resumes) {
-    if (input.work.status === 'parked' && input.trigger.config.admission === 'assignment_and_column'
-      && !await combinedStartCurrent(tx, input, columnId)) return { outcome: 'refused', reason: 'no_longer_applies' }
+    if (input.trigger.config.admission === 'assignment_and_column') {
+      const { organizationId, ownerPeople, ownerOrigin } = input.trigger
+      if (!input.event.by || !(await resolveTicketAuthorizerPerson(tx, { organizationId, ownerPeople, ownerOrigin,
+        projectId: input.task.projectId, userId: input.event.by })).editor) {
+        return { outcome: 'refused', reason: 'not_board_editor' }
+      }
+      if (input.work.status === 'parked' && !await combinedStartCurrent(tx, input, columnId)) {
+        return { outcome: 'refused', reason: 'no_longer_applies' }
+      }
+    }
     return inColumns(columnId, input.trigger.config.pickup?.columnIds ?? [])
       ? null
       : { outcome: 'refused', reason: 'left_pickup_column' }
@@ -324,6 +335,7 @@ const wakeTicketWork = async (
   input: TicketWorkWakeInput,
 ): Promise<TicketWorkSeamOutcome> => {
   const { trigger, event } = input
+  await lockTicketWake(tx, input.workId, input.task.id)
   const work = await tx.agentTicketWork.findFirst({
     where: { id: input.workId, triggerId: trigger.id, taskId: input.task.id },
     select: {
@@ -334,13 +346,6 @@ const wakeTicketWork = async (
   const live = work !== null && (TICKET_WORK_LIVE_STATUSES as readonly string[]).includes(work.status)
   // Only the end wake reaches a record that has ended.
   if (!work || (!live && !input.machineLess)) return { outcome: 'refused', reason: 'no_longer_applies' }
-  // Every lock before any write, in the one order ticket work takes them:
-  // the ticket, then the thread's run slot,
-  // then the policy rows the wake reads, shared â€” so a suspension or an end
-  // waits for a resume that read its policy live (T5) â€” then the record: the
-  // order a pickup, a reminder's claim and a quiet wake's claim take them too,
-  // so no two of them can wait on each other.
-  await lockTicketForWork(tx, input.task.id)
   const privateAgent = await tx.agent.findUnique({ where: { id: work.agentId }, select: { visibility: true } })
   if (privateAgent?.visibility === 'private') {
     const current = await tx.agentTicketWork.findUnique({ where: { id: work.id }, select: { status: true } })
@@ -348,8 +353,6 @@ const wakeTicketWork = async (
       return { outcome: 'refused', reason: 'no_longer_applies' }
     }
   }
-  await lockThreadRunSlot(tx, { agentId: work.agentId, threadId: work.threadId })
-  if (live) await lockTicketWorkPoliciesInTransaction(tx, { policyId: work.policyId, triggerId: work.triggerId })
   const settled = await settleMoveAgainstColumn(tx, { ...input, work, live })
   if (settled) return settled
   await consumeTicketWorkOwner(tx, trigger, work.projectId, work.id)
@@ -378,15 +381,8 @@ const wakeTicketWork = async (
   // coding session's turn answer nothing (docs/standards/document-triggers.md).
   const personEvent = live && !input.untrusted && !input.machineLess
     && event.kind !== 'reminder' && event.kind !== 'document' && event.kind !== 'session' && event.kind !== 'workflow'
-  if (personEvent) await closeTicketWorkQuestion(tx, work.id)
-  if (resumed) {
-    await tx.agentTicketWork.update({ where: { id: work.id }, data: { status: 'active', stateReason: null } })
-    await recordTicketWorkActivity(tx, {
-      by: event.by, eventType: 'work_resumed', reason: null, status: 'active', work,
-    })
-  }
   const queued = await queueTicketWorkRun(tx, { work, trigger, event: described, deliveryId: input.deliveryId,
-    deliveryTriggerId: input.deliveryTriggerId })
+    deliveryTriggerId: input.deliveryTriggerId, answerQuestion: personEvent, resumeParked: resumed, by: event.by })
   // A closed or suspended Goal cannot take a kickoff, including the final move.
   if (queued.kind === 'suppressed') return { outcome: 'refused', reason: 'no_longer_applies' }
   return { outcome: 'woken', workId: work.id }

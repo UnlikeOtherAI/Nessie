@@ -377,11 +377,22 @@ export const dispatchTicketEvent = async (
           && (decision.source === 'pickup' || decision.kind === 'reentry'
             || (decision.kind === 'skip' && decision.reentry))) {
           await lockTicketForWork(tx, event.task.id)
-          const paired = event.facts.pairedEventId
-          const assigned = event.eventType === 'assigned'
-          if (!paired || !await tx.task.count({ where: { id: event.task.id,
-            assignmentEventId: assigned ? event.id : paired,
-            columnEventId: assigned ? paired : event.id } })) return false
+          if (decision.source === 'pickup') {
+            const paired = event.facts.pairedEventId
+            const assigned = event.eventType === 'assigned'
+            if (!paired || !await tx.task.count({ where: { id: event.task.id,
+              assignmentEventId: assigned ? event.id : paired,
+              columnEventId: assigned ? paired : event.id } })) return false
+          } else if (!work || !await tx.task.count({ where: {
+            id: event.task.id, columnEventId: event.id,
+            // A move consumed by a later assignment is part of the original
+            // pickup. Replaying that move cannot re-enter its own work.
+            agentWork: { none: { id: work.id, startedByEvent: { eventType: 'assigned',
+              payload: { path: ['pairedEventId'], equals: event.id } } } },
+          } })) {
+            // A parked resume additionally proves both halves in the seam.
+            return false
+          }
         }
         if (!options.retry?.reuseDeliveryId) return true
         return Boolean(await tx.agentTriggerDelivery.findFirst({

@@ -6440,6 +6440,8 @@ model AgentTriggerSubjectThread {
 /// `agent_ticket_work_one_per_executor` lets one record hold each machine (the
 /// active one, or the one waiting_machine for it).
 model AgentTicketWork {
+  /// A terminal work consumes its guarded start generation without taking the ticket lock.
+  startGeneration Int? @map("start_generation")
   pendingStartApproval Json? @map("pending_start_approval")
   /// Explicit sponsorship snapshot; ordinary ownerOrigin does not imply this authorization.
   boardResearchAuthorization Json? @map("board_research_authorization")

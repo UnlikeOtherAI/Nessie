@@ -8,6 +8,7 @@ import {
 import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { lockTicketForWork } from '@nessie/team-admin'
 import type { WorkerSweepDeps } from '../worker-runtime-types.js'
+import { lockTicketDeliveryTrigger } from './ticket-wake-lock.js'
 import { createTicketWorkSeam } from './ticket-work.js'
 import type { TicketWorkSeam, TicketWorkTrigger } from './ticket-work-seam.js'
 
@@ -77,7 +78,10 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
   const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
     updatedAt: link.updatedAt }
   await db.$transaction(async tx => {
-    if (requestIds.length) await lockTicketForWork(tx, taskId)
+    if (requestIds.length) {
+      await lockTicketDeliveryTrigger(tx, triggerId)
+      await lockTicketForWork(tx, taskId)
+    }
     const fresh = await permitted(tx, link, candidate)
     if (!fresh || fresh.launchRevision !== current.launchRevision) return
     const updated = await tx.devThreadLink.updateMany({ where: fence, data: snapshot })

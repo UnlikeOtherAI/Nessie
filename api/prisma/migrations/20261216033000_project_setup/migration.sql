@@ -5,7 +5,7 @@ ALTER TABLE tasks ADD COLUMN assignment_event_id uuid, ADD COLUMN column_event_i
 -- revisions, even for edits that restore the exact original text.
 ALTER TABLE tasks ADD COLUMN start_generation integer NOT NULL DEFAULT 0;
 ALTER TABLE tasks ADD COLUMN brief_revision integer NOT NULL DEFAULT 0;
-ALTER TABLE agent_ticket_work ADD COLUMN pending_start_approval jsonb;
+ALTER TABLE agent_ticket_work ADD COLUMN pending_start_approval jsonb, ADD COLUMN start_generation integer;
 CREATE FUNCTION advance_ticket_brief() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   NEW.brief_revision := OLD.brief_revision + 1;

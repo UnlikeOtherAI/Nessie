@@ -421,3 +421,17 @@ runDatabaseTest('guarded rules refuse epic type IDs and managed boards server si
   await prisma.board.update({ where: { id: s.engineering.id }, data: { managedSourceId: source.id } })
   for (const rule of guarded) assert.match((await refusalsOf(create(prisma, s, rule)))[0]!, /^boardId:/)
 })
+
+runDatabaseTest('editing a combined rule into a manual rule clears the stored column selection', async t => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(() => s.cleanup().then(() => prisma.$disconnect()))
+  const rule = await create(prisma, s, { admission: 'assignment_and_column', onAssignment: true,
+    pickup: { columns: [{ category: 'in_progress' }], assignOnPickup: false } })
+  assert.ok(rule)
+  const scope = { organizationId: s.organizationId, triggerId: rule.id }
+  await updateAgentTrigger(prisma, scope, { config: { admission: 'manual', pickup: null, onAssignment: false } })
+  const saved = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: rule.id } })
+  assert.equal(TicketChangedStoredConfigSchema.parse(saved.config).admission, 'manual')
+  assert.ok(!Object.hasOwn(saved.config as object, 'combinedColumnIds'))
+})

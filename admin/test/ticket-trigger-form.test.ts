@@ -206,3 +206,9 @@ test('German ticket setup uses the same formal address for conflicts, guidance a
     assert.match(ticket[key], /\bSie\b/, key)
   }
 })
+
+test('the German setup guide names the actual Run now button', () => {
+  const ui = readFileSync(new URL('../src/i18n/locales/de/triggers.json', import.meta.url), 'utf8')
+  const guide = readFileSync(new URL('../../web/src/i18n/locales/de/developmentGuide.json', import.meta.url), 'utf8')
+  assert.ok(guide.includes(`<strong>${JSON.parse(ui).detail.runNow}</strong>`))
+})

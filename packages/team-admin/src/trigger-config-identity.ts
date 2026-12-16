@@ -50,7 +50,8 @@ export const stripServerOwnedTriggerConfig = (
 export const mergeTriggerConfigPreservingIdentity = (
   existing: unknown,
   patch: Record<string, unknown>,
-): Record<string, unknown> => ({
-  ...asRecord(existing),
-  ...stripServerOwnedTriggerConfig(patch),
-})
+): Record<string, unknown> => {
+  const merged = { ...asRecord(existing), ...stripServerOwnedTriggerConfig(patch) }
+  if (merged.admission !== 'assignment_and_column') delete merged.combinedColumnIds
+  return merged
+}

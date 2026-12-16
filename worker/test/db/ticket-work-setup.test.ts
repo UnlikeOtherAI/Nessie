@@ -1,52 +1,14 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import type { TestContext } from 'node:test'
-import { PrismaClient, type Prisma } from '@prisma/client'
-import { activateTicketGoal, initialGoalBudget, updateGoal } from '@nessie/team-admin'
-import { assignProjectTask, createProjectTask, recordTaskEvent, ticketStartSnapshot, updateAgentTrigger } from '@nessie/team-admin'
+import type { Prisma } from '@prisma/client'
+import { createProjectTask, recordTaskEvent, updateAgentTrigger, updateGoal } from '@nessie/team-admin'
+import { combinedWork, setup } from './ticket-work-setup-fixture.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { checkFirstTicketStart, prepareFirstTicketStart } from '../../src/run/execute/ticket-start-claim.js'
 import { claimRunJobExecution } from '../../src/run/execute/ticket-question-claim.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import { runDatabaseTest } from './support.js'
 import { drainTicketJobs, finishRuns, move, newTask, seedTicketWork, SESSION } from './ticket-work-fixture.js'
-
-const setup = async (t: TestContext, manual = false, extraColumns = false) => {
-  const db = new PrismaClient()
-  const s = await seedTicketWork(db)
-  t.after(async () => { await s.cleanup(); await db.$disconnect() })
-  const { organizationId, projectId, teamId, editorId: userId, triggerId, agentId, actorContext } = s
-  const rule = await db.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
-  await db.agentTrigger.update({ where: { id: triggerId }, data: { config: {
-    ...(rule.config as Prisma.InputJsonObject), endOn: [{ category: 'done' }],
-    admission: manual ? 'manual' : 'assignment_and_column', onAssignment: false, pickup: null,
-    ...(manual ? {} : { combinedColumnIds: [s.columns.inProgress,
-      ...(extraColumns ? [s.columns.review, s.columns.backlog] : [])] }),
-  } } })
-  const assign = async (taskId: string, assigneeAgentId: string | null = agentId, origin = SESSION) => {
-    const result = await assignProjectTask(db, { organizationId, taskId, actorContext, assigneeAgentId, origin })
-    assert.ok(!('error' in result), JSON.stringify(result))
-  }
-  const enter = async (taskId: string, agent = false) => {
-    const result = await move(db, s, taskId, s.columns.inProgress,
-      agent ? { kind: 'agent', agentId, runId: randomUUID() } : SESSION)
-    assert.ok(!('error' in result), JSON.stringify(result))
-  }
-  const request = async (taskId: string, by = userId) => db.$transaction(async tx => {
-    const snapshot = await ticketStartSnapshot(tx, { organizationId, projectId, teamId, userId: by,
-      triggerId, agentId, taskId })
-    assert.ok(snapshot)
-    const { digest, assignmentRevision, launchRevision } = snapshot
-    await recordTaskEvent(tx, { taskId, eventType: 'work_start_confirmed', payload: {
-      digest, assignmentRevision, launchRevision, startGeneration: snapshot.startGeneration,
-      triggerId, assigneeAgentId: agentId,
-      origin: SESSION, by, confirmationHash: 'a'.repeat(64),
-    } })
-  })
-  return { db, s, assign, enter, request, task: async () => (await newTask(db, s)).id,
-    replay: () => drainTicketJobs(db, s, new Set()),
-    count: (taskId?: string) => db.agentTicketWork.count({ where: { triggerId, taskId } }) }
-}
 
 runDatabaseTest('Configure without starting, then admit one ticket — manual work and replay', async t => {
   const { db, assign, enter, task, request, replay, count } = await setup(t, true)
@@ -80,6 +42,8 @@ runDatabaseTest('Configure without starting, then admit one ticket — both orde
   await replay()
   assert.equal(await count(a), 1)
   assert.equal(await count(b), 1)
+  // Replaying the entry consumed by a later assignment cannot wake the same work again.
+  assert.equal(await db.agentTriggerDelivery.count({ where: { triggerId: s.triggerId, status: 'delivered' } }), 2)
   assert.deepEqual(await db.agentTriggerDelivery.findMany({ where: { triggerId: s.triggerId, status: 'skipped' },
     select: { payload: true } }), [])
   await assign(a, null)
@@ -315,31 +279,6 @@ runDatabaseTest('combined settlement rejects a ticket linked externally or a boa
     assert.equal(await count(id), 0)
   }
 })
-
-const combinedWork = async (t: TestContext, extraColumns = false) => {
-  const fixture = await setup(t, false, extraColumns)
-  const { db, s, task, assign, enter, replay } = fixture
-  const id = await task()
-  await assign(id)
-  await enter(id)
-  await replay()
-  const work = await db.agentTicketWork.findFirstOrThrow({ where: { taskId: id } })
-  assert.equal(work.status, 'active')
-  const delivery = async () => {
-    const ticket = await db.task.findUniqueOrThrow({ where: { id } })
-    assert.ok(ticket.columnEventId)
-    return db.agentTriggerDelivery.findFirst({ where: { triggerId: s.triggerId,
-      payload: { path: ['taskEventId'], equals: ticket.columnEventId } } })
-  }
-  const goal = async () => {
-    const run = await db.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
-    if (!run.goalBudgetState) await db.run.update({ where: { id: run.id },
-      data: { goalBudgetState: initialGoalBudget() as Prisma.InputJsonObject } })
-    return activateTicketGoal(db, s.actorContext, work.id, { schemaVersion: 1, objective: 'Check the plan',
-      criteria: [{ id: 'plan', requirement: 'Optional details', required: false }] })
-  }
-  return { ...fixture, work, id, goal, delivery }
-}
 
 runDatabaseTest('Stop fences a delayed combined move and both halves of a later pickup', async t => {
   const { db, s, id, work, goal, enter, replay, count, assign } = await combinedWork(t, true)

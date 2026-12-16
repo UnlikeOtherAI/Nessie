@@ -1,44 +1,69 @@
 import { lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
 import { endTicketWork } from '@nessie/executor-manage'
-import { lockTicketForWork, ticketStartSnapshot } from '@nessie/team-admin'
-import type { Prisma } from '@prisma/client'
+import { TeamIdSchema } from '@nessie/schemas'
+import { ticketStartSnapshot } from '@nessie/team-admin'
+import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { resolveTicketAuthorizerPerson } from '../../control/ticket-authorizer-people.js'
 import { consumeTicketWorkOwner, prepareTicketWorkOwner } from '../../control/ticket-work-owner.js'
+import { recheckCombinedStart } from '../../control/ticket-start-authority.js'
+import { lockTicketWake } from '../../control/ticket-wake-lock.js'
 import { TriggerLaunchOriginError } from '../../control/trigger-origin.js'
 import type { ExecutionDependencies } from './types.js'
 
-const approvedStart = z.object({
-  teamId: z.string().uuid(), userId: z.string().uuid(), digest: z.string(),
+const id = z.string().uuid()
+const base = z.object({
+  teamId: TeamIdSchema,
   assignmentRevision: z.number(), launchRevision: z.string(), startGeneration: z.number().int(),
 })
+
+const approvedStart = z.union([
+  base.extend({ userId: id, digest: z.string() }).strict(),
+  base.extend({ kind: z.literal('combined'), assignmentEventId: id, columnEventId: id,
+    assignmentUserId: id, columnUserId: id }).strict(),
+])
 
 // External roster reads must finish before we acquire either product lock.
 export async function prepareFirstTicketStart(deps: ExecutionDependencies, workId: string) {
   const candidate = await deps.prisma.agentTicketWork.findUnique({ where: { id: workId },
-    select: { taskId: true, triggerId: true, organizationId: true, agentId: true, pendingStartApproval: true } })
+    select: { projectId: true, taskId: true, triggerId: true, organizationId: true, agentId: true,
+      pendingStartApproval: true } })
   if (!candidate?.pendingStartApproval) return null
   const approval = approvedStart.safeParse(candidate.pendingStartApproval)
-  const { triggerId, organizationId, agentId, taskId } = candidate
+  const { triggerId, organizationId, agentId, taskId, projectId } = candidate
   if (approval.success && triggerId) {
     try {
       const owner = await prepareTicketWorkOwner(deps.prisma, { workId,
         trigger: { id: triggerId, organizationId, agentId, config: null } }, deps.humanAuthorityAdmission)
-      return { taskId, workId, owner, approval: approval.data }
+      return { projectId, taskId, workId, owner, approval: approval.data }
     } catch (error) {
       if (!(error instanceof TriggerLaunchOriginError)) throw error
     }
   }
-  return { taskId, workId, owner: null, approval: null }
+  return { projectId, taskId, workId, owner: null, approval: null }
 }
 
-// Lock in the same order as settlement. Keep both locks until claim commits.
+// Private-owner deactivation holds organization membership while retiring
+// triggers. Take these locks first in stable order and keep them through claim.
+async function lockStartMemberships(tx: Prisma.TransactionClient, organizationId: string,
+  projectId: string, ownerId: string, approval: z.infer<typeof approvedStart>) {
+  const editors = 'userId' in approval ? [approval.userId] : [approval.assignmentUserId, approval.columnUserId]
+  const users = Prisma.join([...new Set([ownerId, ...editors])].sort().map(user => Prisma.sql`${user}::uuid`))
+  await tx.$queryRaw`SELECT id FROM organization_members WHERE organization_id = ${organizationId}::uuid
+    AND user_id IN (${users}) ORDER BY user_id FOR SHARE`
+  await tx.$queryRaw`SELECT id FROM team_members WHERE team_id = ${approval.teamId}::uuid
+    AND user_id IN (${users}) ORDER BY user_id FOR SHARE`
+  await tx.$queryRaw`SELECT id FROM project_members WHERE project_id = ${projectId}::uuid
+    AND user_id IN (${users}) ORDER BY user_id FOR SHARE`
+}
+
 // A deferred or folded kickoff consumes approval only after a successful claim.
 export async function checkFirstTicketStart(tx: Prisma.TransactionClient,
   candidate: NonNullable<Awaited<ReturnType<typeof prepareFirstTicketStart>>>) {
-  const { owner, taskId, workId, approval } = candidate
+  const { owner, projectId, taskId, workId, approval } = candidate
   let fenced = false
-  if (owner && approval) {
+  if (owner?.ownerOrigin && approval) {
+    await lockStartMemberships(tx, owner.organizationId, projectId, owner.ownerOrigin.userId, approval)
     try {
       await lockTriggerLaunchRevision(tx, owner.id, approval.launchRevision)
       fenced = true
@@ -46,31 +71,26 @@ export async function checkFirstTicketStart(tx: Prisma.TransactionClient,
       if (!(error instanceof StaleTriggerLaunchError)) throw error
     }
   }
-  await lockTicketForWork(tx, taskId)
+  await lockTicketWake(tx, workId, taskId)
   const work = await tx.agentTicketWork.findUnique({ where: { id: workId } })
   if (!work?.pendingStartApproval) return null
   if (fenced && owner && approval && work.triggerId === owner.id && work.status === 'active'
-    && work.taskId === taskId && owner.ownerOrigin?.teamId === approval.teamId) {
-    const { teamId, userId, digest, launchRevision, assignmentRevision, startGeneration } = approval
-    const scope = { teamId, userId, taskId, projectId: work.projectId, organizationId: work.organizationId,
-      agentId: work.agentId, triggerId: owner.id }
+    && work.projectId === projectId && work.taskId === taskId && owner.ownerOrigin?.teamId === approval.teamId) {
     try {
-      // Hold the local membership rows behind both authority checks until
-      // claim commits. Upstream roster changes still require a fresh UOA read.
-      const authorizerId = owner.ownerOrigin.userId
-      await tx.$queryRaw`SELECT id FROM organization_members WHERE organization_id = ${work.organizationId}::uuid
-        AND user_id IN (${userId}::uuid, ${authorizerId}::uuid) ORDER BY user_id FOR SHARE`
-      await tx.$queryRaw`SELECT id FROM team_members WHERE team_id = ${teamId}::uuid
-        AND user_id IN (${userId}::uuid, ${authorizerId}::uuid) ORDER BY user_id FOR SHARE`
-      await tx.$queryRaw`SELECT id FROM project_members WHERE project_id = ${work.projectId}::uuid
-        AND user_id IN (${userId}::uuid, ${authorizerId}::uuid) ORDER BY user_id FOR SHARE`
-      await consumeTicketWorkOwner(tx, owner, work.projectId, workId)
-      const person = await resolveTicketAuthorizerPerson(tx, { ...scope,
-        ownerOrigin: owner.ownerOrigin, ownerPeople: owner.ownerPeople })
-      const current = person.editor && await ticketStartSnapshot(tx, scope, workId)
-      if (current && current.digest === digest && current.launchRevision === launchRevision
-        && current.assignmentRevision === assignmentRevision
-        && current.startGeneration === startGeneration) return workId
+      await consumeTicketWorkOwner(tx, owner, projectId, workId)
+      if ('userId' in approval) {
+        const { teamId, userId, digest, launchRevision, assignmentRevision, startGeneration } = approval
+        const scope = { teamId, userId, taskId, projectId, organizationId: work.organizationId,
+          agentId: work.agentId, triggerId: owner.id }
+        const person = await resolveTicketAuthorizerPerson(tx, { ...scope,
+          ownerOrigin: owner.ownerOrigin, ownerPeople: owner.ownerPeople })
+        const current = person.editor && await ticketStartSnapshot(tx, scope, workId)
+        if (current && current.digest === digest && current.launchRevision === launchRevision
+          && current.assignmentRevision === assignmentRevision
+          && current.startGeneration === startGeneration) return workId
+      } else if (await recheckCombinedStart(tx, approval, owner, { id: taskId, projectId }, work.startedByEventId)) {
+        return workId
+      }
     } catch (error) {
       if (!(error instanceof TriggerLaunchOriginError)) throw error
     }
