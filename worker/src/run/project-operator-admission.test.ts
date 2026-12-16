@@ -259,6 +259,7 @@ test('standing work and account discovery run only on a live person\'s turn, on 
   const sharedOnly = ['clients_identity_lookup', 'clients_identity_crm_search', 'clients_identity_assign',
     'clients_affiliation_prepare', 'clients_affiliation_create', 'clients_affiliation_confirm',
     'clients_crm_suggestions', 'clients_crm_suggestion_decide', 'clients_crm_suggestion_confirm', 'clients_tasks',
+    'clients_support_report',
     // An agent adds to its own team only when the person it is talking to asks.
     'agent_specialist_hire']
   const live = ['agent_trigger_create',
@@ -286,7 +287,8 @@ test('standing work and account discovery run only on a live person\'s turn, on 
   assert.equal(allowed('agent_design_discover', { liveRequester: true }, null, 'personal_assistant'), false)
   assert.equal(allowed('clients_tasks', { liveRequester: true }), false, 'client tasks need their explicit grant')
   for (const toolId of [...live, ...sharedOnly, ...retained]) {
-    const policy = toolId === 'clients_tasks' || retained.includes(toolId) ? { [toolId]: true } : null
+    const policy = ['clients_tasks', 'clients_support_report', ...retained].includes(toolId)
+      ? { [toolId]: true } : null
     if (retained.includes(toolId)) {
       assert.equal(allowed(toolId, { liveRequester: true }, null, 'personal_assistant'), false,
         `${toolId} still needs its explicit grant on a live turn`)

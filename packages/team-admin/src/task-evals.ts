@@ -66,11 +66,12 @@ const resequence = async (tx: Prisma.TransactionClient, ids: readonly string[]) 
  */
 export const writeTaskEvals = async (
   prisma: PrismaClient, actor: TaskActor, input: { taskId: string; change: EditTaskEvalsBody },
+  transaction?: Prisma.TransactionClient,
 ): Promise<TaskEvalsOutcome> => {
   const change = EditTaskEvalsBodySchema.parse(input.change)
-  const task = await findAccessibleTask(prisma, actor, input.taskId)
+  const task = await findAccessibleTask(transaction ?? prisma, actor, input.taskId)
   if (!task) return { error: 'NOT_FOUND' }
-  return prisma.$transaction(async (tx) => {
+  const write = async (tx: Prisma.TransactionClient): Promise<TaskEvalsOutcome> => {
     await lockTicketForWork(tx, task.id)
     // Reach is asked again under the lock: a move or a sync may have taken the
     // ticket out of the caller's projects while this write waited for it.
@@ -120,5 +121,6 @@ export const writeTaskEvals = async (
     } })
     const updated = await tx.taskEval.findMany({ where: { taskId: task.id }, orderBy })
     return { evals: present(task.id, updated), projectId: locked.projectId }
-  })
+  }
+  return transaction ? write(transaction) : prisma.$transaction(write)
 }

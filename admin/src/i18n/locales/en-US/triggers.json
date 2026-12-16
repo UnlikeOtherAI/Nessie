@@ -1032,6 +1032,16 @@
           "issue_unavailable": "The issue is no longer open on this board."
         }
       }
+    },
+    "clients": {
+      "support_triage": {
+        "label": "Technical triage for Support",
+        "description": "Assess issues that Support links to a ticket. Support handles customer replies.",
+        "subject": "ticket",
+        "skip": {
+          "unavailable": "The ticket or report is no longer available."
+        }
+      }
     }
   },
   "managedSource": {
@@ -1151,5 +1161,14 @@
     "description": "{{cron}} ({{zone}}). Publish only the number of events starting in the preceding 168 hours on my personal calendar to the protected channel {{channel}}. This replaces the scheduled run. Turning it off stops future posts. Existing posts stay in the channel.",
     "stale": "This permission no longer matches the task. Turn it off before granting permission again.",
     "error": "Permission could not be changed. Review the task and try again."
+  },
+  "support": {
+    "chooseChannel": "Choose a channel",
+    "noChannel": "You need a connected team channel you manage.",
+    "channelHelp": "Support can report issues from this channel.",
+    "chooseBoard": "Choose a board",
+    "noBoard": "This project has no native boards. Create one or choose another project.",
+    "boardHelp": "Reports go to this board. Starting engineering work needs separate approval.",
+    "example": "Describe how to reproduce the problem and what remains unknown."
   }
 }

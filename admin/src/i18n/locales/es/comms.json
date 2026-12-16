@@ -1285,5 +1285,16 @@
     "hidden_one": "{{count}} ticket que no puedes abrir",
     "hidden_other": "{{count}} tickets que no puedes abrir",
     "hidden": "{{count}} tickets que no puedes abrir"
+  },
+  "triage": {
+    "pending": "Pendiente de evaluación",
+    "needs_info": "Faltan datos",
+    "assessed": "Evaluado",
+    "dismissed": "Descartado",
+    "pendingHelp": "A la espera de la evaluación técnica.",
+    "needs_infoHelp": "Consulta en la tarea qué datos faltan antes de contactar con el cliente.",
+    "assessedHelp": "Lee la evaluación antes de responder. El trabajo requiere otra aprobación.",
+    "dismissedHelp": "Consulta el motivo en la tarea antes de contactar con el cliente.",
+    "restricted": "No puedes abrir {{count}} de las fuentes."
   }
 }

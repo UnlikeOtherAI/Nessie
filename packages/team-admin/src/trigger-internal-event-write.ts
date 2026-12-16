@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { AgentTriggerRecord } from '@nessie/schemas'
+import { supportEditorOrigin } from './support-triage-access.js'
+import { SUPPORT_TRIAGE, type AgentTriggerRecord } from '@nessie/schemas'
 
 import { findLiveInternalEventTriggers } from './internal-event-scope.js'
 import { mergeTriggerConfigPreservingIdentity, stripServerOwnedTriggerConfig } from './trigger-config-identity.js'
@@ -178,7 +179,7 @@ export const updateInternalEventTrigger = async (
   if (!agentId) return null
   const agent = await prisma.agent.findUnique({
     where: { id: agentId },
-    select: { id: true, name: true, organizationId: true },
+    select: { id: true, name: true, organizationId: true, teamId: true },
   })
   if (!agent?.organizationId) return null
   const organizationId = agent.organizationId
@@ -195,6 +196,11 @@ export const updateInternalEventTrigger = async (
     internalEventConfigAsInput(existing.config),
     stripServerOwnedTriggerConfig(input.config),
   )
+  const authorizerOrigin = existing.eventName === SUPPORT_TRIAGE && editor
+    ? await supportEditorOrigin(prisma, organizationId, agent.teamId, editor) : null
+  if (existing.eventName === SUPPORT_TRIAGE && !authorizerOrigin) {
+    throw new TriggerConfigRefusalError([{ path: 'config', reason: 'Sign in to update triage.' }])
+  }
   const updated = await commitInternalEventTrigger(prisma, {
     excludeTriggerId: existing.id,
     resolve: (tx) => resolveInternalEventTrigger(tx, {
@@ -217,6 +223,7 @@ export const updateInternalEventTrigger = async (
         config: {
           ...mergeTriggerConfigPreservingIdentity(existing.config, resolution.config),
           ...(editor ? { installedByUserId: editor.userId } : {}),
+          ...(authorizerOrigin ? { authorizerOrigin } : {}),
         } as Prisma.InputJsonValue,
         ...internalEventTriggerColumns(resolution),
       },

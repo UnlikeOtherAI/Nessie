@@ -8,6 +8,7 @@ import { commsContactListKeys } from '../comms-contact-lists/keys'
 import { connectedMailKeys } from '../mail/keys'
 import { commsContactKeys } from '../comms-contacts/keys'
 import { commsCrmKeys } from '../comms-crm/keys'
+import { taskKeys } from '../tasks/keys'
 import { customerCommsKeys } from './keys'
 
 /** Inbox and open conversation share the tab's existing authenticated activity socket. */
@@ -33,16 +34,13 @@ export const useCommsRealtime = () => {
         void cache.invalidateQueries({ queryKey: commsContactListKeys.all })
         void cache.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
       }
-      if (message.type === 'subscribed' || (message.type === 'event' && message.event === 'comms.updated')) {
-        void cache.invalidateQueries({ queryKey: customerCommsKeys.all })
-      }
       if (message.type === 'subscribed' || (message.type === 'event' &&
         (message.event === 'comms.updated' || message.event === 'comms.contacts.updated'))) {
+        // Both a withdrawn message and a revoked grant can unlink a ticket.
+        void cache.invalidateQueries({ queryKey: customerCommsKeys.all })
         void cache.invalidateQueries({ queryKey: commsContactKeys.all })
-      }
-      if (message.type === 'subscribed' || (message.type === 'event' &&
-        message.event === 'comms.contacts.updated')) {
         void cache.invalidateQueries({ queryKey: commsCrmKeys.all })
+        void cache.invalidateQueries({ queryKey: taskKeys.presentedAll })
       }
     } })
     return () => subscription.unsubscribe()

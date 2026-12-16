@@ -392,7 +392,9 @@
     "after": [
       "El ticket muestra <strong>Creado a partir de una conversación de Clientes</strong>, con <strong>Abrir conversación</strong> para quien pueda leerla. La conversación enumera sus tickets bajo su encabezado.",
       "Los archivos marcados se copian en el ticket. Todas las personas que pueden abrir el proyecto pueden leer el ticket y esos archivos, incluso sin acceso a la conversación.",
-      "Si el borrador de IA no está disponible o tu equipo no tiene créditos, escribe el ticket tú mismo en el mismo diálogo. Crearlo no cuesta nada."
+      "Si el borrador de IA no está disponible o tu equipo no tiene créditos, escribe el ticket tú mismo en el mismo diálogo. Crearlo no cuesta nada.",
+      "En los activadores del agente del director técnico, elige Evaluación técnica para soporte, un canal de Clientes, un proyecto y un tablero. Soporte puede vincular varios informes del mismo problema a una tarea. Consulta el resultado en la bandeja de entrada antes de responder. El inicio del desarrollo requiere otra aprobación.",
+      "Copia el enlace de la conversación desde la bandeja de entrada y pégalo en un chat interno con el agente de soporte del proyecto. Indica el mensaje y pídele que compare el informe con los tickets. Puede crear un ticket, vincular el informe a uno que coincida o descartarlo explicando el motivo en una nota interna."
     ]
   },
   "words": {

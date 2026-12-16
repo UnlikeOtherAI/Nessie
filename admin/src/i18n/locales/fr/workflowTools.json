@@ -1,5 +1,7 @@
 {
   "tickets": {
+    "support": "Transmettre un signalement pour analyse technique",
+    "supportDescription": "Comparez un signalement client aux tickets existants, associez-le à un ticket, créez un ticket ou classez le signalement en indiquant le motif.",
     "search": "Rechercher des tickets",
     "searchDescription": "Recherchez des tickets par clé ou par texte. Les agents partagés limitent leur recherche au projet du canal.",
     "link": "Lier un document à un ticket",

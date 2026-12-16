@@ -110,7 +110,7 @@ databaseTest('a handler creates a linked ticket, its file is copied, and a retry
     const copy = await fixture.prisma.attachment.findUniqueOrThrow({ where: { id: copied[0]! } })
     assert.equal(copy.taskId, body.requestId)
 
-    const link = await fixture.prisma.commsConversationTicket.findUniqueOrThrow({ where: { taskId: body.requestId } })
+    const link = await fixture.prisma.commsConversationTicket.findFirstOrThrow({ where: { taskId: body.requestId } })
     assert.equal(link.fromMessageId, seeded.messageId)
     assert.deepEqual(await taskClientConversation(fixture.prisma, member, body.requestId),
       { conversationId: seeded.conversationId, readable: true })
@@ -139,6 +139,10 @@ databaseTest('someone who only reads the conversation cannot create from it, and
     // The reader may open the conversation from the ticket; nobody elsewhere hears of it.
     assert.deepEqual(await taskClientConversation(fixture.prisma, reader, body.requestId),
       { conversationId: seeded.conversationId, readable: true })
+    await fixture.prisma.commsEndpoint.updateMany({
+      where: { organizationId: fixture.organizationId }, data: { grantRequired: true },
+    })
+    assert.equal(await taskClientConversation(fixture.prisma, reader, body.requestId), null)
     const other = await addOrganization()
     const stranger = actor(other.organizationId, other.adminId, other.teamId)
     assert.equal(await taskClientConversation(fixture.prisma, stranger, body.requestId), null)

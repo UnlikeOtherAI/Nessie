@@ -1032,6 +1032,16 @@
           "issue_unavailable": "L’issue non è più aperta su questa bacheca."
         }
       }
+    },
+    "clients": {
+      "support_triage": {
+        "label": "Valutazione tecnica per l’assistenza",
+        "description": "Valuta i problemi che l’assistenza collega a un ticket. L’assistenza risponde ai clienti.",
+        "subject": "ticket",
+        "skip": {
+          "unavailable": "Il ticket o la segnalazione non è più disponibile."
+        }
+      }
     }
   },
   "managedSource": {
@@ -1151,5 +1161,14 @@
     "description": "{{cron}} ({{zone}}). Pubblica nel canale protetto {{channel}} solo il numero di eventi del mio calendario personale iniziati nelle 168 ore precedenti. Questo sostituisce l’esecuzione pianificata. Disattivando l’opzione si interrompono le pubblicazioni future. Quelle precedenti restano nel canale.",
     "stale": "L’autorizzazione non corrisponde più all’attività. Disattivala prima di concederla di nuovo.",
     "error": "Impossibile modificare l’autorizzazione. Controlla l’attività e riprova."
+  },
+  "support": {
+    "chooseChannel": "Scegli un canale",
+    "noChannel": "Devi gestire un canale del team collegato.",
+    "channelHelp": "L’assistenza può segnalare problemi da questo canale.",
+    "chooseBoard": "Scegli una bacheca",
+    "noBoard": "Questo progetto non ha bacheche native. Creane una o scegli un altro progetto.",
+    "boardHelp": "Le segnalazioni arrivano in questa bacheca. L’avvio dello sviluppo richiede un’autorizzazione separata.",
+    "example": "Descrivi come riprodurre il problema e cosa resta da chiarire."
   }
 }

@@ -392,7 +392,9 @@
     "after": [
       "Zadatak prikazuje <strong>Kreirano iz razgovora u Klijentima</strong>, a osobe koje ga mogu videti dobijaju <strong>Otvori razgovor</strong>. Razgovor navodi svoje zadatke ispod zaglavlja.",
       "Označeni fajlovi se kopiraju u zadatak. Svi koji mogu da otvore projekat mogu da čitaju zadatak i te fajlove, čak i bez pristupa razgovoru.",
-      "Ako AI nacrt nije dostupan ili vašem timu više nema kredita, napišite zadatak sami u istom dijalogu. Kreiranje ne košta ništa."
+      "Ako AI nacrt nije dostupan ili vašem timu više nema kredita, napišite zadatak sami u istom dijalogu. Kreiranje ne košta ništa.",
+      "У окидачима агента техничког директора изаберите техничку процену за подршку, канал за клијенте, пројекат и таблу. Подршка може повезати поновљене пријаве са једним тикетом. Пре одговора проверите исход у пријемном сандучету. За почетак развоја потребно је посебно одобрење.",
+      "Копирајте везу до разговора из пријемног сандучета у интерно ћаскање са агентом подршке на пројекту. Наведите поруку и затражите поређење пријаве са постојећим тикетима. Агент може да отвори тикет, повеже пријаву са одговарајућим тикетом или је одбаци уз образложење у интерној белешци."
     ]
   },
   "words": {

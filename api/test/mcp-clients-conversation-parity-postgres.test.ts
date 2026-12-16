@@ -7,7 +7,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { hashJsonValue, type FileService } from '@nessie/runtime'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
-import { createLivePersonDisplayResolver, encodeClientsReplyToken } from '@nessie/team-admin'
+import { projectTaskVisibilityFor, createAgentTrigger, createLivePersonDisplayResolver, encodeClientsReplyToken } from '@nessie/team-admin'
 import type { AgentAccessScope } from '@prisma/client'
 import Fastify from 'fastify'
 
@@ -19,10 +19,13 @@ import { registerCommsConversationTicketRoutes } from '../src/routes/comms/conve
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
 import { registerCustomerCommsReplyRoutes } from '../src/routes/customer-comms-replies.js'
 import { registerCustomerCommsSenderRoutes } from '../src/routes/customer-comms-senders.js'
+import { registerTaskRoutes } from '../src/routes/tasks.js'
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { mintAgentAccessCredential } from '../src/services/mcp-agent/agent-credential.js'
-import { commsRouteDeps, enableCommsMonitor, withFixture } from './comms-fixture.js'
+import { createConversationTicketActions } from '../src/services/comms/conversation-ticket-actions.js'
+import { loadCommsConversationAccess } from '../src/services/comms/access.js'
+import { actor, commsRouteDeps, enableCommsMonitor, withFixture } from './comms-fixture.js'
 import { PNG } from './newsletter-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -80,6 +83,9 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       config: { ...base.config, mode: 'local',
         api: { rateLimit: { publicRouteIp: { max: 20, windowMs: 60_000 } } }, storage: {}, features: {} },
       rateLimiter: { guard: async () => ({ allowed: true, retryAfterSeconds: 0 }) },
+      taskVisibilityFor: async (context: ReturnType<typeof actor>) => projectTaskVisibilityFor(prisma, {
+        organizationId, teamId, userId: context.actor.actorId, isOrganizationAdmin: context.actor.roles?.includes('admin'),
+      }),
       personDisplays: createLivePersonDisplayResolver(),
       fileService: { openStream: async (id: string) => id === attachment.id
         ? { attachment, stream: Readable.from([bytes]) }
@@ -97,6 +103,7 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
     registerMcpEndpointRoutes(app, deps, undefined, createMcpClientsRuntime(deps, {
       meta: null, sms: null, stages: commsStagesReaderFor(deps),
     }))
+    registerTaskRoutes(app, deps)
     registerCustomerCommsConversationRoutes(app, deps)
     registerCustomerCommsReplyRoutes(app, deps)
     registerCustomerCommsSenderRoutes(app, deps)
@@ -105,16 +112,17 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
     const origin = await app.listen({ host: '127.0.0.1', port: 0 })
     const clients: Client[] = []
     let preparedMessageId: string | undefined
-    const connect = async (scopes: AgentAccessScope[]) => {
+    const connect = async (scopes: AgentAccessScope[], userId = memberId) => {
       const { token } = await mintAgentAccessCredential(prisma, {
-        label: 'Clients conversation parity', organizationId, projectId, teamId, userId: memberId, scopes,
+        label: 'Clients conversation parity', organizationId, projectId, teamId, userId, scopes,
       })
       const client = new Client({ name: 'clients-parity', version: '1' })
       clients.push(client)
       await client.connect(new StreamableHTTPClientTransport(new URL('/mcp', origin),
         { requestInit: { headers: { Authorization: 'Bearer ' + token } } }))
       return async (tool: string, args: Record<string, unknown>, expectedImage?: Buffer) => {
-        const result = await client.callTool({ name: 'nessie_clients_' + tool, arguments: args })
+        const name = tool === 'task_get' ? 'nessie_task_get' : 'nessie_clients_' + tool
+        const result = await client.callTool({ name, arguments: args })
         const blocks = result.content as Array<{ text?: string }>
         const content = blocks[0]?.text
         assert.ok(content?.startsWith('{'), `${tool}: ${content}`)
@@ -187,11 +195,77 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       assert.equal(readCount, 0)
       assert.deepEqual(history, await get(`/sender?identityId=${identity.id}&endpointId=${endpointId}`))
       assert.equal((await noClients('conversation_tickets_list', { conversationId })).scope, 'clients_read')
+      const intake = { conversationId, messageId: message.id, action: 'compare' }
+      assert.equal((await call('support_report', intake)).scope, 'boards_read')
+      const support = await connect(['clients_read', 'clients_write', 'boards_read', 'boards_write'])
+      assert.equal((await support('support_report', intake)).code, 'NOT_FOUND')
       const linked = await call('conversation_tickets_list', { conversationId })
       assert.deepEqual(linked, await get('/tickets'))
       assert.equal(linked.tickets[0]?.taskId, ticket.id, JSON.stringify(linked))
       assert.equal((await call('conversation_tickets_list', { conversationId: randomUUID() })).code, 'NOT_FOUND')
       assert.equal((await call('conversation_get', { conversationId: randomUUID() })).code, 'NOT_FOUND')
+      const triage = await prisma.project.create({ data: { organizationId, teamId, name: 'Triage' } })
+      const board = await prisma.board.create({ data: { organizationId, projectId: triage.id, name: 'Triage', position: 1 } })
+      const target = await prisma.channel.create({ data: { organizationId, projectId: triage.id, teamId,
+        slug: randomUUID(), label: 'Engineering', visibility: 'public' } })
+      const cto = await prisma.agent.create({ data: { organizationId, teamId, projectId: triage.id, agentKind: 'shared',
+        visibility: 'team', name: 'CTO', toolPolicy: { ticket_read: true } } })
+      await prisma.agentBinding.create({ data: { agentId: cto.id, channelId: target.id } })
+      await createAgentTrigger(prisma, cto.id, { type: 'event', name: 'Support', targetChannelId: target.id,
+        config: { event: 'clients.support_triage', projectId: triage.id, boardId: board.id, endpointId } },
+      { authorUserId: memberId })
+      const responderId = fixture.outsiderId
+      await prisma.organizationMember.updateMany({ where: { organizationId, userId: responderId }, data: { role: 'member' } })
+      await prisma.teamMember.createMany({ data: [{ teamId, userId: responderId }], skipDuplicates: true })
+      await prisma.commsEndpointGrant.create({ data: {
+        endpointId, userId: responderId, role: 'responder', grantedByUserId: memberId } })
+      await prisma.projectMember.create({ data: { projectId, userId: responderId } })
+      const person = actor(organizationId, responderId, teamId)
+      person.actor.roles = ['member']
+      assert.ok((await loadCommsConversationAccess(prisma, person, conversationId))?.permissions.canNote)
+      const actions = createConversationTicketActions(deps, app.log)
+      await assert.rejects(actions.support(person, { ...intake, action: 'compare' }, { kind: 'token', keyId: 'api' }),
+        { code: 'NOT_FOUND' })
+      const responder = await connect(['clients_read', 'clients_write', 'boards_read', 'boards_write'], responderId)
+      assert.equal((await responder('support_report', intake)).code, 'NOT_FOUND')
+      const { comparisonRevision } = await support('support_report', intake)
+      const handoff = { ...intake, comparisonRevision, action: 'create', title: 'Printer offline', reason: 'Cannot print invoices [source-only marker]' }
+      const created = await support('support_report', handoff)
+      assert.equal(created.triage, 'pending', JSON.stringify(created))
+      assert.deepEqual(await support('support_report', handoff), created)
+      assert.equal((await get('/tickets')).tickets.find((row: { taskId: string }) => row.taskId === created.taskId)
+        ?.triage, 'pending')
+      const taskInput = { taskId: created.taskId }
+      const projected = await support('task_get', taskInput)
+      assert.equal(projected.task.supportSources.sources[0].conversationId, conversationId)
+      assert.equal(projected.task.supportSources.triage, 'pending')
+      const boardOnly = await connect(['boards_read'])
+      const shared = (await boardOnly('task_get', taskInput)).task
+      assert.equal(shared.supportSources, undefined)
+      assert.ok(!JSON.stringify(shared).includes(handoff.reason))
+      const assertSummary = async (visible: boolean) => {
+        const response = await fetch(origin + '/api/v1/tasks/' + created.taskId)
+        assert.equal(response.status, 200, await response.clone().text())
+        const rest = (await response.json()).data
+        const paired = (await support('task_get', taskInput)).task
+        assert.deepEqual(rest.supportSources, paired.supportSources)
+        for (const task of [rest, paired]) {
+          assert.equal(JSON.stringify(task).includes(handoff.reason), visible, 'report summary visibility')
+          assert.equal(JSON.stringify(task.supportSources).includes(handoff.reason), visible)
+        }
+      }
+      await assertSummary(true)
+      await prisma.commsMessage.update({ where: { id: message.id }, data: { providerDeletedAt: new Date() } })
+      assert.deepEqual(await support('conversation_tickets_list', { conversationId }), linked)
+      assert.deepEqual(await get('/tickets'), linked)
+      await assertSummary(false)
+      const restricted = (await support('task_get', taskInput)).task.supportSources
+      assert.deepEqual(restricted, { sources: [], restricted: 1, triage: 'pending' })
+      await prisma.commsMessage.update({ where: { id: message.id }, data: { providerDeletedAt: null } })
+      await assertSummary(true)
+      await prisma.commsEndpoint.update({ where: { id: endpointId }, data: { status: 'disconnected' } })
+      await assertSummary(false)
+      await prisma.commsEndpoint.update({ where: { id: endpointId }, data: { status: 'active' } })
       const reader = await get()
       assert.deepEqual(detail.conversation.streams[0].replyWindow, reader.conversation.streams[0].replyWindow)
       assert.deepEqual(detail.translation, reader.translation)

@@ -8064,7 +8064,7 @@ model Task {
   outcomeJobs              OutcomeJob[]
   documentLinks            TaskDocumentLink[]
   /// The Clients conversation this ticket was created from, if any.
-  clientConversation       CommsConversationTicket?
+  clientConversations      CommsConversationTicket[]
 
   @@index([agentId, status])
   @@index([organizationId, status])
@@ -16129,12 +16129,18 @@ model CommsConversationRead {
 /// A ticket a person created from a Clients conversation
 /// (docs/standards/clients-conversation-tickets.md). Ids only: neither side's
 /// content is copied here, and each side names the other only to a reader who
-/// may read it. A ticket has at most one source conversation.
+/// may read it. Support may link multiple reports to the same ticket.
 model CommsConversationTicket {
   id              String   @id @default(uuid()) @db.Uuid
   organizationId  String   @map("organization_id") @db.Uuid
   conversationId  String   @map("conversation_id") @db.Uuid
-  taskId          String   @unique @map("task_id") @db.Uuid
+  taskId          String?  @map("task_id") @db.Uuid
+  /// Only Support reports claim an inbound message. A dismissed report has a note instead of a ticket.
+  reportMessageId String?  @unique @map("report_message_id") @db.Uuid
+  reportSummary   String?  @map("report_summary")
+  triage          String?
+  triggerId       String?  @map("trigger_id") @db.Uuid
+  noteId          String?  @map("note_id") @db.Uuid
   /// The messages the report spans, as a hint for opening the conversation.
   fromMessageId   String?  @map("from_message_id") @db.Uuid
   toMessageId     String?  @map("to_message_id") @db.Uuid
@@ -16143,8 +16149,9 @@ model CommsConversationTicket {
 
   organization Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  task         Task              @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  task         Task?             @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
+  @@index([taskId])
   @@index([conversationId, createdAt])
   @@index([organizationId])
   @@map("comms_conversation_tickets")

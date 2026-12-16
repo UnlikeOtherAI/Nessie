@@ -1285,5 +1285,16 @@
     "hidden_one": "{{count}} Ticket, das Sie nicht öffnen können",
     "hidden_other": "{{count}} Tickets, die Sie nicht öffnen können",
     "hidden": "{{count}} Tickets, die Sie nicht öffnen können"
+  },
+  "triage": {
+    "pending": "Prüfung ausstehend",
+    "needs_info": "Rückfrage",
+    "assessed": "Geprüft",
+    "dismissed": "Verworfen",
+    "pendingHelp": "Die technische Prüfung steht aus.",
+    "needs_infoHelp": "Prüfen Sie im Ticket, welche Angaben noch fehlen.",
+    "assessedHelp": "Lesen Sie vor der Antwort die Einschätzung. Die Arbeit erfordert eine separate Freigabe.",
+    "dismissedHelp": "Lesen Sie vor der Rückmeldung die Begründung im Ticket.",
+    "restricted": "Sie können {{count}} der Quellen nicht öffnen."
   }
 }

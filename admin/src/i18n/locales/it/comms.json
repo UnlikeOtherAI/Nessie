@@ -1285,5 +1285,16 @@
     "hidden_one": "{{count}} ticket che non puoi aprire",
     "hidden_other": "{{count}} ticket che non puoi aprire",
     "hidden": "{{count}} ticket che non puoi aprire"
+  },
+  "triage": {
+    "pending": "In attesa di valutazione",
+    "needs_info": "Servono dati",
+    "assessed": "Valutato",
+    "dismissed": "Scartato",
+    "pendingHelp": "In attesa della valutazione tecnica.",
+    "needs_infoHelp": "Prima di ricontattare il cliente, verifica quali dati mancano nel ticket.",
+    "assessedHelp": "Leggi la valutazione prima di rispondere. Il lavoro richiede un’autorizzazione separata.",
+    "dismissedHelp": "Controlla il motivo nel ticket prima di ricontattare il cliente.",
+    "restricted": "Non puoi aprire {{count}} delle fonti."
   }
 }

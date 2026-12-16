@@ -3,6 +3,7 @@ import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { personReadableTaskWhere } from '@nessie/team-admin'
 
 import { taskReadableBy, taskViewerOf } from '../tasks.js'
+import { currentTicketSources } from './ticket-report-sources.js'
 import { visibleCommsTeamIds } from './access.js'
 import { commsConversationWhere, resolveCommsConversationScope } from './conversation-query.js'
 import { listVisibleCustomerAuthorities } from './customer-authority-access.js'
@@ -90,7 +91,9 @@ export const readCustomerTicketRows = async (
   )
   const batchSize = Math.min(Math.max(query.take * 2, 20), 200)
   const result: CustomerTicketRow[] = []
-  let nextCursor: Prisma.CommsConversationTicketWhereInput = cursor
+  // Apply the cursor after choosing the latest authorised link per ticket.
+  const seen = new Set<string>()
+  let nextCursor: Prisma.CommsConversationTicketWhereInput = {}
   for (;;) {
     const batch = await prisma.commsConversationTicket.findMany({
       where: { AND: [
@@ -101,10 +104,16 @@ export const readCustomerTicketRows = async (
       ] },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: batchSize,
-      select: { id: true, createdAt: true, taskId: true, task: { select: { id: true, runId: true } } },
+      select: { id: true, createdAt: true, conversationId: true, reportMessageId: true, taskId: true,
+        task: { select: { id: true, runId: true } } },
     })
     if (batch.length === 0) break
+    const sources = await currentTicketSources(prisma, organizationId, teamId, batch)
     for (const row of batch) {
+      if (!sources.current(row)) continue
+      if (!row.task || !row.taskId || seen.has(row.taskId)) continue
+      seen.add(row.taskId)
+      if (query.after && positionOf(row) >= query.after) continue
       if (await isTicketReadable(row.task)) {
         result.push({ taskId: row.taskId, position: positionOf(row) })
         if (result.length >= query.take) return result

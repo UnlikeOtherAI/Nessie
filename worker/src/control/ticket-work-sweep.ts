@@ -3,9 +3,10 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   TICKET_WORK_SESSION_TOPIC, TICKET_WORK_SWEEP_TOPIC, TICKET_WORK_THREAD_MESSAGE_TOPIC,
   TicketWorkSessionJobPayloadSchema, TicketWorkThreadMessageJobPayloadSchema,
-  TRIGGER_TICKET_DISPATCH_TOPIC, TriggerTicketDispatchJobPayloadSchema, type TicketWorkSweepJobPayload,
+  SupportDispatch, TRIGGER_TICKET_DISPATCH_TOPIC, TriggerTicketDispatchJobPayloadSchema, type TicketWorkSweepJobPayload,
 } from '@nessie/schemas'
 
+import { dispatchSupportReport } from './support-triage.js'
 import { dispatchTicketThreadMessage } from './ticket-thread-message-dispatch.js'
 import { dispatchTicketEvent } from './ticket-trigger-dispatch.js'
 import { resumeLegacyTicketQueue } from './ticket-work-migration.js'
@@ -54,7 +55,9 @@ export const recoverLostTicketJobs = async (
     if (claimed.length === 0) continue
     try {
       if (job.topic === TRIGGER_TICKET_DISPATCH_TOPIC) {
-        await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload),
+        const report = SupportDispatch.safeParse(job.payload)
+        if (report.success) await dispatchSupportReport(prisma, report.data, humanAuthorityAdmission)
+        else await dispatchTicketEvent(prisma, TriggerTicketDispatchJobPayloadSchema.parse(job.payload),
           { humanAuthorityAdmission })
       } else if (job.topic === TICKET_WORK_SESSION_TOPIC) {
         // A session's wake decides once per report of it, by its own key.

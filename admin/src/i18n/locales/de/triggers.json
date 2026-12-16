@@ -1032,6 +1032,16 @@
           "issue_unavailable": "Das Issue ist auf diesem Board nicht mehr offen."
         }
       }
+    },
+    "clients": {
+      "support_triage": {
+        "label": "Technische Prüfung für den Support",
+        "description": "Prüfen Sie Probleme, die der Support mit einem Ticket verknüpft. Der Support antwortet den Kunden.",
+        "subject": "Ticket",
+        "skip": {
+          "unavailable": "Das Ticket oder die Meldung ist nicht mehr verfügbar."
+        }
+      }
     }
   },
   "managedSource": {
@@ -1151,5 +1161,14 @@
     "description": "{{cron}} ({{zone}}). Im geschützten Kanal {{channel}} wird nur die Anzahl der Termine aus meinem persönlichen Kalender veröffentlicht, die in den letzten 168 Stunden begonnen haben. Dies ersetzt den geplanten Lauf. Ausschalten beendet künftige Beiträge. Vorhandene Beiträge bleiben im Kanal.",
     "stale": "Die Berechtigung passt nicht mehr zur Aufgabe. Schalten Sie sie vor der erneuten Freigabe aus.",
     "error": "Die Berechtigung konnte nicht geändert werden. Prüfen Sie die Aufgabe und versuchen Sie es erneut."
+  },
+  "support": {
+    "chooseChannel": "Kanal auswählen",
+    "noChannel": "Sie benötigen einen verbundenen Teamkanal, den Sie verwalten.",
+    "channelHelp": "Der Support kann Probleme aus diesem Kanal melden.",
+    "chooseBoard": "Board auswählen",
+    "noBoard": "Dieses Projekt hat keine eigenen Boards. Erstellen Sie eines oder wählen Sie ein anderes Projekt.",
+    "boardHelp": "Meldungen landen auf diesem Board. Der Entwicklungsstart erfordert eine separate Freigabe.",
+    "example": "Beschreiben Sie, wie sich das Problem reproduzieren lässt und was noch unklar ist."
   }
 }

@@ -1,5 +1,7 @@
 {
   "tickets": {
+    "support": "Invia una segnalazione per la valutazione tecnica",
+    "supportDescription": "Confronta una segnalazione del cliente con i ticket esistenti, collegala, crea un ticket o scartala indicando il motivo.",
     "search": "Cerca ticket",
     "searchDescription": "Cerca i ticket per chiave o testo. Gli agenti condivisi cercano solo nel progetto del canale.",
     "link": "Collega un documento a un ticket",

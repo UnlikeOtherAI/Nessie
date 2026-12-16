@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { TriageState } from './internal-events/clients-support-triage.js'
 import { TaskPrioritySchema } from './task-records.js'
 
 /*
@@ -83,6 +84,7 @@ export const CommsConversationTicketSchema = z.object({
   projectId: z.string().uuid().nullable(),
   title: z.string(),
   status: z.string(),
+  triage: TriageState.optional(),
 }).strict()
 
 export const CommsConversationTicketsSchema = z.object({

@@ -17,6 +17,7 @@ import {
   internalEventOneLiveRefusal,
   internalEventScopePath,
   internalEventTriggerResumeRefusal,
+  supportEditorOrigin,
   isInternalEventOneLiveViolation,
   listAgentTriggers,
   ticketTriggerResumeRefusal,
@@ -28,6 +29,7 @@ import {
   type AgentTriggerEditor,
   type AgentTriggerScope,
 } from '@nessie/team-admin'
+import { SUPPORT_TRIAGE } from '@nessie/schemas'
 import type { StandingPolicyActor } from '@nessie/executor-manage'
 import type {
   AgentTriggerDeliveryRecord,
@@ -303,6 +305,11 @@ export const resumeAgentTrigger = async (
       }
     }
     await verifyGrant?.(tx)
+    const authorizerOrigin = existing.eventName === SUPPORT_TRIAGE && resumer && existing.agent
+      ? await supportEditorOrigin(tx, scope.organizationId, existing.agent.teamId, resumer) : null
+    if (existing.eventName === SUPPORT_TRIAGE && !authorizerOrigin) {
+      throw new TriggerResumeError('Sign in to resume triage.')
+    }
     const claimed = await tx.agentTrigger.updateMany({
       data: {
         enabled: true,
@@ -313,7 +320,8 @@ export const resumeAgentTrigger = async (
         ...(repository ? { config: { ...configRecord,
           repositorySource: { ...repository, testing: false } } as Prisma.InputJsonValue } : {}),
         ...(existing.eventName && resumer
-          ? { config: { ...configRecord, installedByUserId: resumer.userId } as Prisma.InputJsonValue }
+          ? { config: { ...configRecord, installedByUserId: resumer.userId,
+            ...(authorizerOrigin ? { authorizerOrigin } : {}) } as Prisma.InputJsonValue }
           : {}),
         ...(needsRearm ? { nextRunAt: rearmed } : {}),
         schedulerClaimedAt: null,

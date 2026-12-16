@@ -10,6 +10,8 @@ export const useTicketToolCopy = <T extends Tool>() => {
   return useCallback((tools: T[]) => tools.map(tool => {
     if (!tool.builtin) return tool
     switch (tool.toolId ?? tool.id) {
+      case 'clients_support_report':
+        return { ...tool, label: t('tickets.support'), description: t('tickets.supportDescription') }
       case 'ticket_search':
         return { ...tool, label: t('tickets.search'), description: t('tickets.searchDescription') }
       case 'ticket_document_link_add':

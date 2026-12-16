@@ -1,6 +1,7 @@
 import { getProjectTask, listProjectTasks } from '@nessie/team-admin'
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { supportTicketEvidence } from '../execute/support-triage-scope.js'
 import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import {
   canTicketMemberReadRunDerived, IdSchema, TicketStatusSchema, projectFor,
@@ -82,6 +83,7 @@ export const runTicketReadTool = async (
         : 'Origin: Nessie',
       `Purpose: ${ticket.purpose ?? 'none'}`,
       `Detail (Markdown): ${ticket.detail ?? 'none'}`,
+      ...await supportTicketEvidence(context, ticketId),
       // A ticket's labels are its board's: say which, so ticket_labels_read can be asked for that board.
       `Labels (${ticket.boardId ? `boardId=${ticket.boardId}` : 'the project\'s default board'}): `
         + `${ticket.labels.length ? ticket.labels.map((label) => `${label.name} (labelId=${label.id})`).join(', ') : 'none'}`,
