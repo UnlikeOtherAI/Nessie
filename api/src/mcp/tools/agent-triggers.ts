@@ -31,9 +31,23 @@ const CONFIG_HELP = '`config` is the trigger type\'s own settings, the object th
 
 export const agentTriggerTools = (): McpToolDefinition[] => [
   {
-    name: 'nessie_agent_triggers_list', title: 'List an agent\'s triggers', effect: 'read',
-    description: 'List the agent’s team-wide triggers and your own private triggers, with scope, settings and timing. '
-      + 'Set live to leave out finished one-off schedules. Use the page path to open the trigger in Nessie.',
+    name: 'nessie_trigger_get', title: 'Read a trigger', effect: 'read',
+    description: 'Read a visible trigger on the named agent in the selected team, including its scheduled failures.',
+    inputSchema: { agentId, triggerId },
+    outputSchema: { trigger: TriggerResultSchema },
+    run: (context, input) => withAgents(context, 'agents_read', async (runtime, actor) => {
+      const id = agentId.parse(input.agentId)
+      const requested = triggerId.parse(input.triggerId)
+      const holder = await admitAgentTriggerRead(runtime.triggers, actor, id)
+      const records = await listAgentTriggers(context.prisma, id, holder, AgentTriggerListQuerySchema.parse({}))
+      const trigger = records.find(record => record.id === requested)
+      return trigger ? { trigger: triggerResult(trigger) } : { code: 'NOT_FOUND', error: 'Trigger not found' }
+    }),
+  },
+  ...(['nessie_agent_triggers_list', 'nessie_trigger_list'] as const).map((name): McpToolDefinition => ({
+    name, title: 'List an agent\'s triggers', effect: 'read',
+    description: 'List the selected team’s visible agent triggers, timing and consecutive failures. '
+      + 'Set live to leave out finished one-off schedules.',
     inputSchema: { agentId, live: z.boolean().optional() },
     outputSchema: { agentId, triggers: z.array(TriggerResultSchema) },
     run: (context, input) => withAgents(context, 'agents_read', async (runtime, actor) => {
@@ -43,7 +57,7 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
       const records = await listAgentTriggers(context.prisma, id, holder, query)
       return { agentId: id, triggers: records.map(triggerResult) }
     }),
-  },
+  })),
   {
     name: 'nessie_agent_trigger_write', title: 'Create, update or delete an agent trigger', effect: 'write',
     effectForInput: ({ action }) => action === 'delete' ? 'delete' : 'write',

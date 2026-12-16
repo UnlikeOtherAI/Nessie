@@ -6299,6 +6299,8 @@ model AgentTrigger {
   // `@@unique([userId, eventKey])`. A stuck state therefore never re-notifies,
   // while a genuine repeat failure after a repair does.
   healthRevision           Int                       @default(0) @map("health_revision")
+  consecutiveFailures      Int                       @default(0) @map("consecutive_failures")
+  lastScheduledFailure     String?                   @map("last_scheduled_failure")
   lastFiredAt              DateTime?                 @map("last_fired_at")
   nextRunAt                DateTime?                 @map("next_run_at")
   // The resolved project and board of a `ticket_changed` or `document_changed`
@@ -6381,6 +6383,7 @@ model AgentTriggerDelivery {
   payload                  Json                       @default("{}")
   /// Insert-time audience stamped by Postgres: team, a person ID, or null when unknown.
   historyAudience          String?                    @map("history_audience")
+  circuitOutcomeRecorded   Boolean                    @default(false) @map("circuit_outcome_recorded")
   errorMessage             String?                    @map("error_message")
   deliveredAt              DateTime?                  @map("delivered_at")
   // Delivery retry/backoff (sp-webhook). A `failed` delivery with
@@ -13563,6 +13566,8 @@ model LocalInferenceHost {
   revokedAt                DateTime?                 @map("revoked_at")
   healthReason             String?                   @map("health_reason")
   healthRevision           Int                       @default(0) @map("health_revision")
+  consecutiveFailures      Int                       @default(0) @map("consecutive_failures")
+  lastScheduledFailure     String?                   @map("last_scheduled_failure")
   createdAt                DateTime                  @default(now()) @map("created_at")
   updatedAt                DateTime                  @updatedAt @map("updated_at")
   userAlerts               UserAlert[]               @relation("LocalInferenceHealthAlert")

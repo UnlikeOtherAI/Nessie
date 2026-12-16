@@ -25,6 +25,10 @@ export type AgentTriggerStatus = z.infer<typeof AgentTriggerStatusSchema>
 export const AgentTriggerVisibilitySchema = z.enum(['team', 'private'])
 export type AgentTriggerVisibility = z.infer<typeof AgentTriggerVisibilitySchema>
 
+export const ScheduledTriggerFailureSchema = z.enum([
+  'agent_run_failed', 'workflow_run_failed', 'delivery_failed',
+])
+
 export const AgentTriggerRecordSchema = z.object({
   privateManualStart: z.boolean().optional(),
   scopeProjectId: z.string().uuid().optional(),
@@ -44,6 +48,11 @@ export const AgentTriggerRecordSchema = z.object({
   // show that a trigger failed but never what to do about it.
   healthReason: z.string().optional(),
   healthDetail: z.string().optional(),
+  scheduledFailures: z.object({
+    count: z.number().int().min(0).max(3),
+    paused: z.boolean(),
+    lastError: ScheduledTriggerFailureSchema.nullable(),
+  }).optional(),
   webhookApiKey: z.string().optional(),
   hasWebhookApiKey: z.boolean().optional(),
   hasWebhookSigningSecret: z.boolean().optional(),
