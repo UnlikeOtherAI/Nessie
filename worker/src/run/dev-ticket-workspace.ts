@@ -137,11 +137,6 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client, 
   const provider = report.choices.find(p => p.choiceId === choice.choiceId)
   const model = provider?.models.find(m => m.model === choice.model)
   const optionEffort = choice.options.find(o => o.id === model?.effortOptionId)
-  if (choice.effort !== undefined && (!model?.effortOptionId || optionEffort)) {
-    throw new Error('Select one advertised effort option.')
-  }
-  const options = choice.effort === undefined ? choice.options
-    : [...choice.options, { id: model!.effortOptionId!, value: choice.effort }].sort(byOptionId)
   const effort = choice.effort ?? optionEffort?.value
   const checked = validateDevT3Selection({ environmentId: input.environmentId, t3ProjectId: input.t3ProjectId,
     choiceId: choice.choiceId, reason: input.selectionReason, model: choice.model,
@@ -152,6 +147,12 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client, 
   const instanceId = matches[0]
   if (!instanceId || matches.length !== 1 || !provider || !model || provider.status === 'unknown') {
     throw new Error('Provider is unavailable or outside this workspace.')
+  }
+  const options = [...choice.options]
+  if (choice.effort !== undefined) {
+    if (!model.effortOptionId || optionEffort) throw new Error('Select one advertised effort option.')
+    options.push({ id: model.effortOptionId, value: choice.effort })
+    options.sort(byOptionId)
   }
   const wire = capabilities.providers.find(p => p?.providerInstanceId === instanceId)
     ?.models.find(m => m?.id === choice.model)
