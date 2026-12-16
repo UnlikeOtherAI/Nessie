@@ -38,17 +38,19 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
   const sibling = randomUUID(), sessionId = randomUUID(), writerId = randomUUID()
   const resolver = createPgSecretResolver(prisma, 'fixture')
   const create = { resolve: (ref: string) => resolver.resolve(ref), reviewer: false }
-  const generation = randomUUID(), callbackId = randomUUID(), triggerId = randomUUID()
+  const generation = randomUUID(), callbackId = randomUUID()
+  const triggerId = randomUUID(), retired = randomUUID()
   try {
     assert.equal(await isolatedTicketPayload(prisma, binding, payload, create), payload)
     await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
+    const source = {
+      provider: 'github', host: row.host, repository: row.repository, repositoryId: row.repositoryId, projectId, teamId,
+      generation, callbackId, pr: 1, ticketId: taskId, actor: 'fixture', base: 'main', head: 'a'.repeat(40),
+      readable: ['reviews'], subscribed: ['reviews'], observed: [], testing: false, hookId: '1', proofHookId: '1',
+      proof: 'proof', proofGeneration: generation, proofCallbackId: callbackId,
+    }
     await prisma.agentTrigger.create({ data: { id: triggerId, agentId, type: 'webhook', targetChannelId: channelId,
-      scopeProjectId: projectId, enabled: true, status: 'active', config: { repositorySource: {
-        provider: 'github', host: row.host, repository: row.repository, repositoryId: row.repositoryId, projectId, teamId,
-        generation, callbackId, pr: 1, ticketId: taskId, actor: 'fixture', base: 'main', head: 'a'.repeat(40),
-        readable: ['reviews'], subscribed: ['reviews'], observed: [], testing: false, hookId: '1', proofHookId: '1',
-        proof: 'proof', proofGeneration: generation, proofCallbackId: callbackId,
-      } } } })
+      scopeProjectId: projectId, enabled: true, status: 'active', config: { repositorySource: source } } })
     assert.ok((await ticketWorkspaces(prisma)(scope)).some(r => r.environmentId === environmentId))
     const provision = (change = {}) => prisma.$transaction(tx => requireIsolationDrain(tx, { ...row, ...change }))
     await assert.rejects(provision())
@@ -147,6 +149,13 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
       assert.equal(receipt.repository.repositoryId, row.repositoryId)
       throw rollback
     }), error => error === rollback)
+    await prisma.agentTrigger.create({ data: { id: retired, type: 'webhook', agentId, targetChannelId: channelId,
+      scopeProjectId: projectId, enabled: false, retiredAt: new Date(), config: { repositorySource: {
+        ...source, repositoryId: '999', teamId: randomUUID(),
+      } } } })
+    await assert.rejects(isolatedTicketPayload(prisma, binding, payload, create))
+    await assert.rejects(isolatedTicketPayload(prisma, binding, admitted))
+    await prisma.agentTrigger.delete({ where: { id: retired } })
     await prisma.agentTicketWork.update({ where: { id: work.id },
       data: { deliveryReceipt: { repository: { repositoryId: 54321 } } } })
     await assert.rejects(isolatedTicketPayload(prisma, binding, payload, create))
@@ -178,7 +187,7 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
     await prisma.devEnvironment.deleteMany({ where: { id: sibling } })
     await prisma.devTicketIsolation.deleteMany({ where: { projectId } })
     await prisma.mcpOAuthSecret.deleteMany({ where: { ref: secretRef } })
-    await prisma.agentTrigger.deleteMany({ where: { id: triggerId } })
+    await prisma.agentTrigger.deleteMany({ where: { id: { in: [triggerId, retired] } } })
     await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
     await prisma.executor.delete({ where: { id: machine.id } })
   }

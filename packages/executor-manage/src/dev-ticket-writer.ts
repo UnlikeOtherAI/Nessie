@@ -47,6 +47,7 @@ export async function lockWriterFence(tx: Db, fence: WriterFence) {
 export async function reserveTicketWriter(tx: Db, start: WriterStart) {
   if (!await lockWriterFence(tx, start)) return false
   await tx.$queryRaw`SELECT id FROM projects WHERE id = ${start.projectId}::uuid FOR SHARE`
+  if (start.source === 't3') await tx.$executeRaw`LOCK TABLE dev_ticket_isolations IN SHARE MODE`
   if (start.source === 't3' && !await allowsExternalTicketLaunch(tx, start.projectId,
     'environmentId' in start.intent && typeof start.intent.environmentId === 'string'
       ? start.intent.environmentId : undefined, start.machineId,

@@ -66,6 +66,15 @@ async function retainedSourceMatches(db: Db, row: Policy, workId: string) {
   const { task, deliveryReceipt } = work
   if (task.organizationId !== row.organizationId || task.projectId !== row.projectId
     || task.teamId !== null && task.teamId !== row.teamId) return false
+  // The setup ticket can also have retained source records after a webhook is retired.
+  // They can deny a conflicting assignment, never grant access on their own.
+  const retained = await db.agentTrigger.findMany({ where: { type: 'webhook',
+    config: { path: ['repositorySource', 'ticketId'], equals: task.id } }, select: { config: true } })
+  if (retained.some(({ config }) => {
+    const source = readRepositorySource(config)
+    return !source || source.teamId !== row.teamId || source.projectId !== row.projectId
+      || source.host !== row.host || source.repositoryId !== row.repositoryId
+  })) return false
   const trigger = readRepositorySource(work.trigger?.config)
   if (trigger && (!repositoryVerified(trigger) || trigger.teamId !== row.teamId || trigger.projectId !== row.projectId
     || trigger.repositoryId !== row.repositoryId || trigger.host !== row.host)) return false
@@ -122,7 +131,9 @@ export async function requireIsolationDrain(tx: Db, row: Policy) {
   const siblings = await tx.devEnvironment.findMany({ where: { machineId }, select: { id: true } })
   if (!await currentIsolationTarget(tx, row)
     || await tx.devTicketWriter.count({ where: { releasedAt: null, OR: [{ projectId }, { machineId },
-      { intent: { path: ['environmentId'], equals: environmentId } }] } })
+      { intent: { path: ['environmentId'], equals: environmentId } },
+      { AND: [{ intent: { path: ['repository', 'host'], equals: row.host } },
+        { intent: { path: ['repository', 'repositoryId'], equals: row.repositoryId } }] }] } })
     || await tx.devThreadLink.count({ where: { fencedAt: null, OR: [{ projectId }, { environmentId },
       { environmentId: { in: siblings.map(env => env.id) } }] } })
     || await tx.executorCommand.count({ where: { state: { in: ['leased', 'accepted', 'started', 'unknown_outcome'] },
