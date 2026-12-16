@@ -17,6 +17,7 @@ import {
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 import { recoverReturnNotice } from '../delegation/return-recovery.js'
+import { returnAssignmentId } from '../delegation/return-eligibility.js'
 import { returnAlreadySettled } from '../delegation/conversation-return.js'
 import { assertContinuationSource } from './continuation-authority.js'
 import { consumePreparedWorkerAuthority, createWorkerHumanAuthority } from '../human-authority.js'
@@ -146,7 +147,8 @@ export const startAutoContinuation = async (
       select: { ...runContinuationContextSelect, goalOwnerId: true, goalOwnerKind: true,
         delegationInvocationId: true, delegationDepth: true, replyRootMessageId: true, cancelRequestedAt: true } })
     if (prior.cancelRequestedAt) return null
-    if (prior.delegationRootRunId && !prior.delegationInvocationId) {
+    if (prior.delegationRootRunId && !prior.delegationInvocationId
+      && await returnAssignmentId(tx, stoppedRun.id)) {
       coordinator = true
       if (await returnAlreadySettled(tx, { rootRunId: prior.delegationRootRunId,
         agentId: stoppedRun.agentId, threadId: stoppedRun.threadId })) return null

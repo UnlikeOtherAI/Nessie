@@ -1,3 +1,4 @@
+import { retireReturnCheckpoints } from '../delegation/return-checkpoint.js'
 import { returnDisposition, postUnavailableReturn, type ReturnNotice } from '../delegation/conversation-return.js'
 import { enqueueReturnPush } from './reply-push.js'
 import { hasInvestigation, investigationReceipts, revalidateInvestigation } from './investigation-receipts.js'
@@ -126,7 +127,10 @@ export const completeRunExecution = async (
       const withheld = disposition !== 'answer'
       if (returning && disposition === 'unavailable') announce = await postUnavailableReturn(tx, returning.target)
       const handover = returning && input.returnHandover
-      if (!deliverMail || withheld) delivery = { kind: 'silent' }
+      if (!deliverMail || withheld) {
+        if (returning) await retireReturnCheckpoints(tx, returning.target.rootRunId)
+        delivery = { kind: 'silent' }
+      }
       // Outstanding children own the checkpoint. A second budget successor
       // could consume it before fan-in and answer without their results.
       else if (await recordDelegationCompletion(tx, context, responseText)) delivery = { kind: 'silent' }
@@ -138,6 +142,7 @@ export const completeRunExecution = async (
         delivery = { kind: 'silent' }
       } else if (returning && (input.concludedQuietly || input.reactionWasTheAnswer
         || input.markedDone || !responseText.trim())) {
+        await retireReturnCheckpoints(tx, returning.target.rootRunId)
         announce = await postUnavailableReturn(tx, returning.target, 'interrupted')
         delivery = { kind: 'silent' }
       } else if (input.concludedQuietly) {
@@ -247,10 +252,14 @@ export const completeRunExecution = async (
                 : {}),
               ...(rootMessageId ? { rootMessageId } : {}),
             })
-        if (returning && !handover) await enqueueReturnPush(tx, returning.target, assistantMessage,
-          context.channel.visibility !== 'public' || hasInvestigation(context) || assistantMessage.basis.length > 0
-            || context.consumedSources.privateConversationSources().length > 0
-            || context.consumedSources.list().some(item => item.scopeType !== 'channel' || item.scopeId !== context.channel.id))
+        if (returning && !handover) {
+          await retireReturnCheckpoints(tx, returning.target.rootRunId)
+          await enqueueReturnPush(tx, returning.target, assistantMessage,
+            context.channel.visibility !== 'public' || hasInvestigation(context) || assistantMessage.basis.length > 0
+              || context.consumedSources.privateConversationSources().length > 0
+              || context.consumedSources.list().some(item =>
+                item.scopeType !== 'channel' || item.scopeId !== context.channel.id))
+        }
         // The reply is indexed as the person it answered, while this run still
         // holds their session identity; the embed job that follows has none.
         const requesterId = payload.actorContext.actionContext.effectiveUserId

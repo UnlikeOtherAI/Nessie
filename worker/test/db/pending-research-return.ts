@@ -1,3 +1,10 @@
+import { randomUUID } from 'node:crypto'
+import { initialGoalBudget } from '@nessie/team-admin'
+import { stopReturningRun } from '../../src/run/delegation/stop-return.js'
+import { claimRunForExecution, loadRunContext, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
+import { handleRunLoopOutcome } from '../../src/run/execute/run-outcome.js'
+import { extendGenericWorkerAssignment } from '../../src/run/generic-worker-continuation.js'
+import { runSpawnSubtaskTool } from '../../src/run/subtask-tools.js'
 import assert from 'node:assert/strict'
 import type { TestContext } from 'node:test'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
@@ -5,7 +12,6 @@ import { createUoaHumanAdmission } from '@nessie/runtime'
 import { sweepAgentDelegations } from '../../src/run/delegation/reconcile.js'
 import { completeRunExecution } from '../../src/run/execute/completion.js'
 import { buildCancelStopNotice, finalizeCancelledRun } from '../../src/run/execute/cancel-stop.js'
-import { loadRunContext } from '../../src/run/execute/lifecycle.js'
 import type { ExecutionDependencies } from '../../src/run/execute/types.js'
 import { createWorkerHumanAuthority } from '../../src/run/human-authority.js'
 import { researchFixture } from './research-return-fixture.js'
@@ -42,4 +48,36 @@ export const pending = async (t: TestContext, park = false) => {
   const cancel = (db = prisma) => finalizeCancelledRun({ ...deps, prisma: db }, payload, context, null,
     { invocations: [], hadPartialText: true, responseText: secret, notice: buildCancelStopNotice(true) })
   return { ...fixture, planContext, context, complete, cancel, events, refresh, payload, deps, pushes, replies, runId }
+}
+
+type Research = Awaited<ReturnType<typeof pending>>
+
+export const spendBudget = async (research: Research, work?: 'spawn' | 'extend' | 'fail') => {
+  const { prisma, root, runId, deps, payload, context, planContext, f, assignment } = research
+  await prisma.run.update({ where: { id: root.id }, data: { goalBudgetState: initialGoalBudget() } })
+  await withRunExecutorFence(runId, async () => {
+    assert((await claimRunForExecution(prisma, runId)).claimed)
+    if (work) {
+      Object.assign(f.context.run, { id: runId, messageId: payload.messageId })
+      Object.assign(f.context.runContext!.run, context.run)
+      f.context.toolCallId = randomUUID()
+      if (work === 'extend') {
+        await extendGenericWorkerAssignment(f.context, { assignmentId: assignment.id, capabilityIds: ['knowledge'] })
+      } else await runSpawnSubtaskTool(f.context, { role: 'researcher', task: 'Check the second date.' })
+      if (work === 'fail') {
+        await sweepAgentDelegations(prisma)
+        await stopReturningRun(deps, context, 'failed')
+        return
+      }
+    }
+    await handleRunLoopOutcome(deps, payload, context, {
+      documentStream: { finalizeOutstanding: async () => {} }, handoffLocator: null,
+      inference: { runUtility: async () => ({ outputText: 'Check April.', invocations: [] }) },
+      invocations: [], loopResult: { exhaustedBudget: 'tokens', finalText: research.secret,
+        messages: [], invocations: [], iterations: 1, toolCallsUsed: 1, totalCostCents: 0, totalTokensUsed: 1,
+        wallclockMs: 10 },
+      planContext, prompt: 'Check April.', reacted: false, setup: { memories: [] }, streamStarted: true,
+    } as never)
+  })
+  return prisma.queueJob.findUnique({ where: { idempotencyKey: `run:continue:return:${runId}` } })
 }

@@ -1,6 +1,7 @@
 import {
   assertReturnDestination, conversationReturn, postUnavailableReturn, returnAlreadySettled,
 } from './conversation-return.js'
+import { retireReturnCheckpoints } from './return-checkpoint.js'
 import { prepareCheckpointEvidence } from '../../checkpoint-admission.js'
 import { delegationAccessDenied, type DelegationAuthorityDeps } from './specialist-authority.js'
 import { Prisma, type AgentDelegation, type PrismaClient } from '@prisma/client'
@@ -49,6 +50,7 @@ export const returnDelegationResults = async (
     if (!(error instanceof DelegationReadDenied)) throw error
     await prisma.$transaction(async tx => {
       await lockDelegationJob(tx, source.rootRunId)
+      await retireReturnCheckpoints(tx, source.rootRunId)
       await tx.agentDelegation.updateMany({ where: { id: { in: candidates.map(item => item.id) }, deliveredAt: null },
         data: { deliveredAt: new Date() } })
     })
@@ -93,9 +95,12 @@ export const returnDelegationResults = async (
     await lockDelegationJob(tx, source.rootRunId)
     const items = await tx.agentDelegation.findMany({ where: { parentRunId: source.parentRunId, deliveredAt: null } })
     if (!items.length || items.some((item) => !readyForParent(item))) return
-    const finish = () => tx.agentDelegation.updateMany({
-      where: { id: { in: items.map(item => item.id) } }, data: { deliveredAt: new Date() },
-    })
+    const finish = async () => {
+      if (target) await retireReturnCheckpoints(tx, target.rootRunId)
+      await tx.agentDelegation.updateMany({
+        where: { id: { in: items.map(item => item.id) } }, data: { deliveredAt: new Date() },
+      })
+    }
     if (target && await returnAlreadySettled(tx, target)) {
       await finish()
       return

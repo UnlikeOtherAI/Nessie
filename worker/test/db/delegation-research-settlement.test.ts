@@ -239,7 +239,7 @@ for (const mode of ['cancelled', 'failed']) {
 runDatabaseTest('a return lookup outage retries then fences the run and durably recovers the notice', async t => {
   const { prisma, runId, deps, payload, replies, pushes } = await pending(t)
   const broken = prisma.$extends({ query: { agentDelegation: {
-    async findFirst() { throw new Error('synthetic outage') },
+    async findUniqueOrThrow() { throw new Error('synthetic outage') },
   } } }) as unknown as PrismaClient
   for (const attempt of [1, 2]) {
     await assert.rejects(executeRunJob({ ...deps, prisma: broken }, payload, { attempt, maxAttempts: 2 }),

@@ -2,53 +2,16 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { QueueRetryAfterError } from '@nessie/runtime'
 import { RunAutoContinuationJobPayloadSchema } from '@nessie/schemas'
-import { CheckpointEvidenceUnavailable, initialGoalBudget } from '@nessie/team-admin'
+import { CheckpointEvidenceUnavailable } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import { admitDelegationRun } from '../../src/run/delegation/admission.js'
 import { sweepAgentDelegations } from '../../src/run/delegation/reconcile.js'
 import { finishStoppedReturn } from '../../src/run/delegation/return-recovery.js'
-import { stopReturningRun } from '../../src/run/delegation/stop-return.js'
 import { startAutoContinuation } from '../../src/run/execute/continuation.js'
-import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
 import { executeRunJob } from '../../src/run/execute/run-job.js'
-import { handleRunLoopOutcome } from '../../src/run/execute/run-outcome.js'
-import { extendGenericWorkerAssignment } from '../../src/run/generic-worker-continuation.js'
-import { runSpawnSubtaskTool } from '../../src/run/subtask-tools.js'
-import { pending } from './pending-research-return.js'
+import { pending, spendBudget } from './pending-research-return.js'
 import { researchFixture } from './research-return-fixture.js'
 import { runDatabaseTest } from './support.js'
-
-type Research = Awaited<ReturnType<typeof pending>>
-
-const spendBudget = async (research: Research, work?: 'spawn' | 'extend' | 'fail') => {
-  const { prisma, root, runId, deps, payload, context, planContext, f, assignment } = research
-  await prisma.run.update({ where: { id: root.id }, data: { goalBudgetState: initialGoalBudget() } })
-  await withRunExecutorFence(runId, async () => {
-    assert((await claimRunForExecution(prisma, runId)).claimed)
-    if (work) {
-      Object.assign(f.context.run, { id: runId, messageId: payload.messageId })
-      Object.assign(f.context.runContext!.run, context.run)
-      f.context.toolCallId = randomUUID()
-      if (work === 'extend') {
-        await extendGenericWorkerAssignment(f.context, { assignmentId: assignment.id, capabilityIds: ['knowledge'] })
-      } else await runSpawnSubtaskTool(f.context, { role: 'researcher', task: 'Check the second date.' })
-      if (work === 'fail') {
-        await sweepAgentDelegations(prisma)
-        await stopReturningRun(deps, context, 'failed')
-        return
-      }
-    }
-    await handleRunLoopOutcome(deps, payload, context, {
-      documentStream: { finalizeOutstanding: async () => {} }, handoffLocator: null,
-      inference: { runUtility: async () => ({ outputText: 'Check April.', invocations: [] }) },
-      invocations: [], loopResult: { exhaustedBudget: 'tokens', finalText: research.secret,
-        messages: [], invocations: [], iterations: 1, toolCallsUsed: 1, totalCostCents: 0, totalTokensUsed: 1,
-        wallclockMs: 10 },
-      planContext, prompt: 'Check April.', reacted: false, setup: { memories: [] }, streamStarted: true,
-    } as never)
-  })
-  return prisma.queueJob.findUnique({ where: { idempotencyKey: `run:continue:return:${runId}` } })
-}
 
 for (const mode of ['spawn', 'extend'] as const) {
   runDatabaseTest(mode + ' before budget exhaustion leaves the checkpoint exclusively to child fan-in', async t => {
@@ -103,7 +66,7 @@ runDatabaseTest('settled root rejects a queued coordinator before inference', as
   assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: runId } })).status, 'cancelled')
 })
 
-const replayStop = async ({ prisma, runId, deps }: Research) => {
+const replayStop = async ({ prisma, runId, deps }: Awaited<ReturnType<typeof pending>>) => {
   const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `return-stop:${runId}` } })
   for (let i = 0; i < 2; i++) await finishStoppedReturn(prisma, deps.realtimeTransport, job.payload,
     { humanAuthority: deps.humanAuthorityAdmission })
@@ -134,7 +97,7 @@ for (const status of ['pending', 'running']) {
     const research = await pending(t)
     const { prisma, runId, deps, payload, replies, pushes } = research
     const broken = prisma.$extends({ query: {
-      agentDelegation: { async findFirst() { throw new Error('synthetic admission failure') } },
+      agentDelegation: { async findUniqueOrThrow() { throw new Error('synthetic admission failure') } },
       run: { async updateMany({ args, query }) {
         if (args.data.status === 'failed') throw new Error('synthetic last commit failure')
         return query(args)
@@ -209,7 +172,12 @@ for (const deleted of ['agent', 'question']) {
     assert.equal(stopped.executorToken, null)
     assert(stopped.finishedAt)
     assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: payload.taskId } })).status, 'cancelled')
+    const events: unknown[][] = []
+    Object.assign(deps.realtimeTransport, { publishSse: async (...args: unknown[]) => { events.push(args) } })
     await replayStop(research)
+    assert.deepEqual(events.filter(event => event[1] === 'stream.done'), Array(2).fill([
+      research.threadId, 'stream.done', { runId, agentId }, { idempotencyKey: `return-stop:${runId}:stream-done` },
+    ]))
     assert.deepEqual(await replies(), [])
     assert.deepEqual(await pushes(), [])
   })
@@ -227,7 +195,10 @@ for (const evidenceLost of [false, true]) {
       await prisma.run.create({ data: { status: 'pending', agentId, threadId } })
     }
     const db = evidenceLost ? prisma.$extends({ query: { runCheckpoint: {
-      async updateMany() { throw new CheckpointEvidenceUnavailable() },
+      async updateMany({ args, query }) {
+        if (args.where.id === payload.checkpointId) throw new CheckpointEvidenceUnavailable()
+        return query(args)
+      },
     } } }) as unknown as PrismaClient : prisma
     for (let i = 0; i < 2; i++) assert.equal(await startAutoContinuation(db, payload,
       deps.humanAuthorityAdmission, deps.realtimeTransport), null)

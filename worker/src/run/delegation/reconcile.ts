@@ -148,5 +148,5 @@ export const sweepAgentDelegations = async (prisma: PrismaClient, limit = 32,
       console.error('[worker.delegation] assignment reconciliation failed', candidate.id, error)
     }
   }
-  await sweepOrphanedReturns(prisma, limit)
+  await sweepOrphanedReturns(prisma, limit, { humanAuthority, realtimeTransport })
 }

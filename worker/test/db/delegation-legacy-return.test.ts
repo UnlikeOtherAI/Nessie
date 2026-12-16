@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { conversationReturn } from '../../src/run/delegation/conversation-return.js'
 import { sweepAgentDelegations } from '../../src/run/delegation/reconcile.js'
 import { completeRunExecution } from '../../src/run/execute/completion.js'
 import { claimRunForExecution, loadRunContext, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
@@ -12,7 +13,7 @@ for (const room of ['PA presence', 'PA principal', 'dashboard', 'client_channel'
   'email conversation', 'private UOA agent']) {
   runDatabaseTest(room + ' posts the legacy delegation reply in the originating thread', async t => {
     const { prisma, f, userId, organizationId, projectId, channelId, agentId, teamId, threadId, seeded,
-      cleanup, root, child, authority } = await researchFixture(false, room === 'private UOA agent')
+      cleanup, root, child, authority, assignment } = await researchFixture(false, room === 'private UOA agent')
     t.after(cleanup)
     if (room === 'PA presence' || room === 'PA principal') {
       if (room === 'PA presence') {
@@ -42,6 +43,7 @@ for (const room of ['PA presence', 'PA principal', 'dashboard', 'client_channel'
         systemChannelType: room, ...(room === 'client_channel' ? { projectId: null } : {}),
       } })
     }
+    assert.equal(await conversationReturn(prisma, assignment), null)
     await sweepAgentDelegations(prisma, 32, authority?.admission)
     const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `specialist-return:${root.id}` } })
     const payload = RunExecuteJobPayloadSchema.parse(job.payload)

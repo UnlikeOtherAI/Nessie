@@ -12,6 +12,10 @@ import {
 import { cleanupRunResumeState, cleanupTerminalRun } from '../execute/terminal-cleanup.js'
 import { loadConversationReturn, postUnavailableReturn, returnDisposition } from './conversation-return.js'
 import { DelegationReadDenied, lockDelegationJob, prepareDelegationViewer } from './records.js'
+import { returnAssignmentId, returnRouteJoin } from './return-eligibility.js'
+import {
+  abandonedHandover, lockReturnCheckpoint, recoveryLineage, retireReturnCheckpoints, type ReturnCheckpoint,
+} from './return-checkpoint.js'
 import { HumanAuthorityDeferredError } from '../human-authority.js'
 import { specialistAuthorityUnavailable, type DelegationAuthorityDeps } from './specialist-authority.js'
 
@@ -34,7 +38,7 @@ export const commitReturnStop = async (db: PrismaClient, rootId: string,
       // or heartbeat since selection takes precedence over the repair.
       await tx.$queryRaw`SELECT id FROM runs WHERE id = ${run.id}::uuid FOR NO KEY UPDATE`
       const orphan = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
-        SELECT r.id FROM runs r WHERE r.id = ${run.id}::uuid
+        SELECT r.id FROM runs r ${returnRouteJoin} WHERE r.id = ${run.id}::uuid
           AND r.status IN ('pending','running') AND ${runOrphanedSql('r')}`)
       if (!orphan.length) throw new RunFencedError(run.id)
     }
@@ -60,6 +64,7 @@ export const commitReturnStop = async (db: PrismaClient, rootId: string,
     await tx.agentDelegation.updateMany({
       where: { rootRunId: rootId, deliveredAt: null }, data: { deliveredAt: new Date() },
     })
+    await retireReturnCheckpoints(tx, rootId)
     await cleanupRunResumeState(tx, run.id, { executorToken: token, mode: 'required' })
     await tx.run.update({ where: { id: run.id, executorToken: token },
       data: { executorToken: null, executorHeartbeatAt: null } })
@@ -89,7 +94,7 @@ export const finishStoppedReturn = async (db: PrismaClient, transport: PgRealtim
 /** Retry the notice from persisted evidence only. A budget checkpoint is
  * another possible owner, so recheck it under the same lock as fan-in. */
 export const recoverReturnNotice = async (db: PrismaClient, run: Run, deps: DelegationAuthorityDeps,
-  checkpoint?: { id: string; evidenceLost: boolean }) => {
+  checkpoint?: ReturnCheckpoint) => {
   try {
     const returning = await loadConversationReturn(db, run)
     if (!returning) return false
@@ -99,27 +104,22 @@ export const recoverReturnNotice = async (db: PrismaClient, run: Run, deps: Dele
     })
     const announce = await db.$transaction(async tx => {
       await lockDelegationJob(tx, returning.target.rootRunId)
-      if (checkpoint) {
-        const available = await tx.$queryRaw<{ id: string }[]>`
-          SELECT id FROM run_checkpoints WHERE id = ${checkpoint.id}::uuid AND run_id = ${run.id}::uuid
-            AND consumed_by_run_id IS NULL FOR UPDATE`
-        if (!available.length) return
-      }
-      const stored = await tx.run.findUniqueOrThrow({ where: { id: run.id }, select: {
-        basisScopes: true, triggerMessage: { select: { basisScopes: true, disclosureSources: true } },
-        checkpoint: { select: { disclosureSources: true } },
-      } })
-      const lineage = !stored.triggerMessage || checkpoint?.evidenceLost ? undefined : {
-        basis: [...stored.basisScopes, ...stored.triggerMessage.basisScopes],
-        privateSources: [...stored.triggerMessage.disclosureSources, ...stored.checkpoint?.disclosureSources ?? []],
-      }
+      if (checkpoint && !await lockReturnCheckpoint(tx, run.id, checkpoint)) return
+      const lineage = checkpoint?.evidenceLost ? undefined : await recoveryLineage(tx, run.id)
       const result = await returnDisposition(tx, returning, lineage, { sourceActor })
+      await retireReturnCheckpoints(tx, returning.target.rootRunId)
       if (result !== 'silent') return postUnavailableReturn(tx, returning.target,
         result === 'answer' ? 'interrupted' : 'access')
     })
     await announce?.(deps.realtimeTransport)
   } catch (error) {
     if (!(error instanceof DelegationReadDenied)) throw error
+    if (checkpoint && run.delegationRootRunId) await db.$transaction(async tx => {
+      await lockDelegationJob(tx, run.delegationRootRunId!)
+      if (await lockReturnCheckpoint(tx, run.id, checkpoint)) {
+        await retireReturnCheckpoints(tx, run.delegationRootRunId!)
+      }
+    })
   }
   return true
 }
@@ -137,7 +137,8 @@ export const recoverReturnError = async (db: PrismaClient, runId: string, attemp
   if (deferred && (!authority || attempt.attempt < AUTHORITY_ATTEMPTS)) throw error
   const run = await db.run.findUnique({ where: { id: runId } })
   if (!run?.delegationRootRunId || !run.continuationOfRunId || run.delegationInvocationId
-    || (run.status !== 'pending' && run.status !== 'running')) throw error
+    || (run.status !== 'pending' && run.status !== 'running')
+    || !await returnAssignmentId(db, run.id)) throw error
   const held = currentExecutorToken(runId)
   if (!deferred && attempt.attempt < attempt.maxAttempts) {
     if (held) await handBackRunExecutionForRetry(db, runId)
@@ -149,27 +150,33 @@ export const recoverReturnError = async (db: PrismaClient, runId: string, attemp
 
 /** The last queue claim can die during settlement. Once no executor, task
  * starter or run.execute job can recover it, acquire a fresh execution fence. */
-export const sweepOrphanedReturns = async (db: PrismaClient, limit: number) => {
-  const rows = await db.$queryRaw<{ id: string }[]>(Prisma.sql`
-    SELECT r.id FROM runs r
-    WHERE r.delegation_root_run_id IS NOT NULL AND r.delegation_invocation_id IS NULL
-      AND r.continuation_of_run_id IS NOT NULL AND r.status IN ('pending', 'running')
-      AND EXISTS (SELECT 1 FROM agent_delegations d WHERE d.root_run_id = r.delegation_root_run_id
-        AND d.depth = 1 AND d.continuation_run_id IS NOT NULL AND d.coordinator_agent_id = r.agent_id
-        AND d.return_thread_id = r.thread_id AND d.requesting_user_id IS NOT NULL AND d.outcome_job_id IS NULL)
-      AND ${runOrphanedSql('r')}
-    ORDER BY r.created_at, r.id LIMIT ${limit}`)
-  for (const { id } of rows) {
+export const sweepOrphanedReturns = async (db: PrismaClient, limit: number, deps: DelegationAuthorityDeps) => {
+  // Rotate the owning assignment before external reads or settlement. A
+  // failing page must yield to other roots even if every repair rolls back.
+  const rows = await db.$queryRaw<{ id: string; checkpointId: string | null }[]>(Prisma.sql`
+    WITH candidates AS (
+      SELECT r.id, route.id AS assignment, CASE WHEN r.status = 'completed' THEN cp.id END AS checkpoint
+      FROM runs r ${returnRouteJoin}
+      LEFT JOIN run_checkpoints cp ON cp.run_id = r.id
+      WHERE r.delegation_root_run_id IS NOT NULL AND r.delegation_invocation_id IS NULL
+        AND r.continuation_of_run_id IS NOT NULL
+        AND ((r.status IN ('pending', 'running') AND ${runOrphanedSql('r')}) OR ${abandonedHandover})
+      ORDER BY route.updated_at, r.created_at, r.id LIMIT ${limit}
+    ), rotated AS (
+      UPDATE agent_delegations SET updated_at = clock_timestamp()
+      WHERE id IN (SELECT assignment FROM candidates) RETURNING id
+    )
+    SELECT c.id, c.checkpoint AS "checkpointId" FROM candidates c JOIN rotated ON rotated.id = c.assignment`)
+  for (const { id, checkpointId } of rows) {
     try {
       const run = await db.run.findUnique({ where: { id } })
       if (!run?.delegationRootRunId) continue
-      try {
-        if (!await loadConversationReturn(db, run)) continue
-      } catch (error) {
-        if (!(error instanceof DelegationReadDenied)) throw error
+      if (checkpointId) {
+        await recoverReturnNotice(db, run, deps, { id: checkpointId, evidenceLost: false, orphaned: true })
+      } else {
+        await commitReturnStop(db, run.delegationRootRunId, run, run.cancelRequestedAt ? 'cancelled' : 'failed',
+          'orphan')
       }
-      await commitReturnStop(db, run.delegationRootRunId, run, run.cancelRequestedAt ? 'cancelled' : 'failed',
-        'orphan')
     } catch (error) {
       if (!(error instanceof RunFencedError)) console.error('[worker.delegation] return recovery failed', id, error)
     }
