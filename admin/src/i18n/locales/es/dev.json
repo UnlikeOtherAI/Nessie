@@ -716,6 +716,20 @@
     }
   },
   "build": {
+    "revision": {
+      "title": "Revisión de la tarea",
+      "implementer": "Compilación de implementación",
+      "verifier": "Comprobación independiente",
+      "pending": "Comprobación pendiente",
+      "verified": "Comprobación superada para esta revisión",
+      "failed": "Comprobación fallida para esta revisión",
+      "historical": "Revisión anterior",
+      "missing": "Falta comprobar esta revisión",
+      "commit": "Commit",
+      "snapshot": "Instantánea del código fuente",
+      "check": "Comprobación",
+      "artifacts": "Huellas de los artefactos"
+    },
     "provider": "Builderella",
     "memoryAmount": "{{value}} GiB",
     "name": "Compilación",

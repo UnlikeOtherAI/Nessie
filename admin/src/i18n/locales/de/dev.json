@@ -716,6 +716,20 @@
     }
   },
   "build": {
+    "revision": {
+      "title": "Ticket-Revision",
+      "implementer": "Implementierungsbuild",
+      "verifier": "Unabhängige Prüfung",
+      "pending": "Prüfung ausstehend",
+      "verified": "Prüfung für diese Revision bestanden",
+      "failed": "Prüfung für diese Revision fehlgeschlagen",
+      "historical": "Frühere Revision",
+      "missing": "Prüfnachweis fehlt",
+      "commit": "Commit",
+      "snapshot": "Quellcode-Snapshot",
+      "check": "Prüfung",
+      "artifacts": "Prüfsummen der Artefakte"
+    },
     "provider": "Builderella",
     "memoryAmount": "{{value}} GiB",
     "name": "Build",

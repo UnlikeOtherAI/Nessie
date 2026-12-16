@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 
+import { BuildRows } from '../components/features/dev/builds/BuildRows'
 import { DevPlacementSection } from '../components/features/dev/work/DevPlacementSection'
 import { DevSessionsTable } from '../components/features/dev/work/DevSessionsTable'
 import {
@@ -84,6 +85,9 @@ export const DevTicketPage = () => {
               <Section description={t('ticket.sessions.description')} title={t('ticket.sessions.title')}>
                 <DevSessionsTable sessions={data.sessions} taskId={data.taskId} />
               </Section>
+              {data.builds?.jobs.length ? <Section title={t('machines.columns.builds')}>
+                <BuildRows jobs={data.builds.jobs} title={t('machines.columns.builds')} revisionStatus />
+              </Section> : null}
               <DevPlacementSection taskId={data.taskId} />
               <Section title={t('ticket.events.title')}>
                 {data.events.length ? (

@@ -716,6 +716,20 @@
     }
   },
   "build": {
+    "revision": {
+      "title": "Revisione del ticket",
+      "implementer": "Build di implementazione",
+      "verifier": "Verifica indipendente",
+      "pending": "Verifica in attesa",
+      "verified": "Verifica superata per questa revisione",
+      "failed": "Verifica fallita per questa revisione",
+      "historical": "Revisione precedente",
+      "missing": "Verifica mancante",
+      "commit": "Commit",
+      "snapshot": "Istantanea del codice sorgente",
+      "check": "Verifica",
+      "artifacts": "Hash degli artefatti"
+    },
     "provider": "Builderella",
     "memoryAmount": "{{value}} GiB",
     "name": "Compilazione",

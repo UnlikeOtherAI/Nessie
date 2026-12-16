@@ -1,3 +1,4 @@
+import { readDevBuilds } from '@nessie/executor-manage'
 import { routeParams } from '../lib/request-input.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { createMcpSecretResolver, DevT3Error, devT3Connection, linkedThreadLog } from '@nessie/mcp-manage'
@@ -33,7 +34,12 @@ export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
     const detail = isUuid(taskId) && await readDevDetail(prisma, resolver, actor,
       await taskVisibilityFor(actor), taskId)
     if (!detail) return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket work not found.')
-    return createApiResponse(DevWorkDetailSchema.parse(detail))
+    const builds = process.env.NESSIE_BUILDERELLA_CONFIG ? await readDevBuilds({
+      db: prisma, encryption: deps.encryptionKeyRing, actor, projectId: detail.project.id, taskId: detail.taskId,
+    }) : undefined
+    return createApiResponse(DevWorkDetailSchema.parse({ ...detail,
+      ...(builds?.jobs.length ? { builds } : {}),
+    }))
   })
   app.get('/api/v1/executors/dev/sessions/:sessionId/log', async (request, reply) => {
     const actor = requireActorContext(request, reply)

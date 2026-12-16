@@ -722,6 +722,20 @@
     }
   },
   "build": {
+    "revision": {
+      "title": "Revize úkolu",
+      "implementer": "Sestavení implementace",
+      "verifier": "Nezávislá kontrola",
+      "pending": "Čeká na kontrolu",
+      "verified": "Kontrola této revize prošla",
+      "failed": "Kontrola této revize selhala",
+      "historical": "Starší revize",
+      "missing": "Chybí ověření",
+      "commit": "Commit",
+      "snapshot": "Snímek zdrojového kódu",
+      "check": "Kontrola",
+      "artifacts": "Kontrolní součty artefaktů"
+    },
     "provider": "Builderella",
     "memoryAmount": "{{value}} GiB",
     "name": "Sestavení",

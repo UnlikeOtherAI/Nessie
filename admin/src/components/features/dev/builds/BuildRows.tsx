@@ -55,8 +55,8 @@ export const BuildSummary = ({ worker }: { worker?: BuildWorker }) => {
   </span>
 }
 
-export const BuildRows = ({ jobs, title, highlight }: {
-  jobs: DevBuild[]; title: string; highlight?: (id: string | null) => void
+export const BuildRows = ({ jobs, title, highlight, revisionStatus = false }: {
+  jobs: DevBuild[]; title: string; highlight?: (id: string | null) => void; revisionStatus?: boolean
 }) => {
   const { t, i18n } = useTranslation('dev')
   const open = useOpenRoute()
@@ -82,6 +82,10 @@ export const BuildRows = ({ jobs, title, highlight }: {
       { key: 'job', header: t('build.name'), render: j => <span className="grid min-w-0 gap-1 py-1 [overflow-wrap:anywhere]">
         <strong className="font-semibold">{name(j)}</strong>
         <span className="text-xs text-[color:var(--tx2)]">{j.project}</span>
+        {j.revision ? <span className="text-xs text-[color:var(--tx2)]">
+          {t(`build.revision.${j.revision.role}`)} · <code>{j.revision.head.slice(0, 12)}</code>
+          {revisionStatus ? <> · {t(`build.revision.${j.revision.status}`)}</> : null}
+        </span> : null}
         <span className="grid gap-1 text-xs @3xl:hidden">
           <span>{step(j)}</span>{activity(j)}
           <span>{elapsed(j, t)} · {allocation(j, i18n.language, t)}</span>

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { DevBuildId, DevBuildSchema } from './dev-builds.js'
+import { BellaRevisionBinding, BellaTrustedCheck } from './build-revision.js'
 
 // Input only. Strip everything outside this allow-list before projecting any data.
 const id = (prefix: string) => z.string().regex(new RegExp('^' + prefix + '_[0-9a-f]{32}$'))
@@ -17,6 +18,7 @@ export const BellaJob = z.object({
   id: DevBuildId, project_id: id('prj'), principal_id: id('prn'), snapshot_id: z.string(),
   session: z.object({ id: z.string() }).nullish(),
   recipe: z.string(), phase: DevBuildSchema.shape.phase, cleanup: DevBuildSchema.shape.cleanup,
+  spec: z.record(z.string(), z.unknown()).optional(),
   created_at: stamp, updated_at: stamp.optional(), cancel_requested: z.boolean(), environment_id: z.string().optional(),
   outcome: z.object({ type: z.string() }).optional(), attempts: z.array(attempt),
   envelope: z.object({ initial: vector }),
@@ -65,6 +67,9 @@ const connection = z.object({
   agentGrants: z.array(z.object({
     agentId: uuid, principalIds: z.array(id('prn')).min(1), projectIds: z.array(uuid).min(1),
   }).strict()).default([]),
+  readerPrincipalId: id('prn').optional(),
+  trustedChecks: z.array(BellaTrustedCheck).max(32).optional(),
+  revisions: z.array(BellaRevisionBinding).max(32).optional(),
   grants: z.array(z.object({
     userId: uuid, principalIds: z.array(id('prn')).min(1),
     control: z.object({ credentials: file, principalId: id('prn'),
@@ -75,6 +80,13 @@ const connection = z.object({
   }).strict()).default([]),
 }).strict().refine(c => unique(c.agentGrants.map(g => g.agentId))
   && c.agentGrants.every(g => g.projectIds.every(id => c.projects.some(p => p.projectId === id)))
+  && unique((c.trustedChecks ?? []).map(check => check.id))
+  && unique((c.revisions ?? []).map(row => row.jobId))
+  && (c.trustedChecks ?? []).every(check => !!c.readerPrincipalId && check.principalId !== c.readerPrincipalId
+    && c.projects.some(p => p.builderellaId === check.project)
+    && check.workerIds.every(workerId => c.workers.some(w => 'workerId' in w && w.workerId === workerId))
+    && unique(check.workerIds))
+  && (c.revisions ?? []).every(row => c.projects.some(p => p.builderellaId === row.project))
   && unique(c.workers.map(w => 'workerId' in w ? w.workerId : undefined))
   && unique(c.workers.map(w => 'computerId' in w ? w.computerId : undefined))
   && unique(c.projects.map(p => p.builderellaId)) && unique(c.grants.map(g => g.userId))

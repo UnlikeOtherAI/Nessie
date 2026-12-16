@@ -1,6 +1,8 @@
 import { z } from 'zod'
 
-export const DevBuildId = z.string().regex(/^job_[0-9a-f]{32}$/)
+import { DevBuildId, DevBuildRevision } from './build-revision.js'
+
+export { DevBuildId }
 const stamp = z.number().int().nonnegative()
 const number = z.number().finite().nonnegative()
 const resources = z.object({ cpu: number, memory: number }).strict()
@@ -33,6 +35,7 @@ export const DevBuildSchema = z.object({
     kind: z.enum(['capacity', 'platform', 'size', 'placement', 'dependency', 'paused', 'other']), permanent: z.boolean(),
   }).strict()),
   stop: BuildStopProof.nullable(), subscription: z.boolean(),
+  revision: DevBuildRevision.optional(),
 }).strict()
 
 export const BuildWorkerSchema = z.object({

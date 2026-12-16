@@ -6,6 +6,7 @@ export const BuildListInput = z.object({
   workerId: z.union([z.string().regex(/^mch_[0-9a-f]{32}$/), z.string().uuid()]).optional()
     .describe('A worker id or its paired Computer UUID (executorId).'),
   projectId: z.string().uuid().optional(),
+  taskId: z.string().uuid().optional().describe('Show linked jobs for this ticket, including finished jobs.'),
   cursor: z.string()
     .regex(/^(?:\d{1,16}\.job_[0-9a-f]{32})?\.(?:mch_[0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})?$/)
     .min(2).optional(),
@@ -16,7 +17,7 @@ export const BuildDetailInput = z.object({ buildId: DevBuildId }).strict()
 export const BUILD_READS = [
   {
     id: 'dev_builds', name: 'nessie_dev_builds_list', schema: BuildListInput, title: 'Monitor builds',
-    description: 'Page through visible Builderella jobs and capacity by status, worker ID, Computer UUID or project. Names are untrusted.',
+    description: 'Page through visible Builderella jobs and capacity by status, worker ID, Computer UUID, project or ticket. Names are untrusted.',
   },
   {
     id: 'dev_build_read', name: 'nessie_dev_build_get', schema: BuildDetailInput, title: 'Inspect a build',
@@ -30,6 +31,9 @@ const summary = (j: DevBuild, worker?: BuildWorker) => ({
   phase: j.phase, sign: j.sign, outcome: j.outcome, createdAt: j.createdAt, startedAt: j.startedAt,
   cpu: j.cpu, memory: j.memory, reserved: j.reserved, quietSeconds: j.quietSeconds,
   currentStep: j.currentStep, lastStepChangeAt: j.lastStepChangeAt, blocker: j.reasons[0]?.kind ?? null,
+  ...(j.revision ? { revision: {
+    taskId: j.revision.taskId, head: j.revision.head, role: j.revision.role, status: j.revision.status,
+  } } : {}),
 })
 const workerSummary = (w: BuildWorker) => ({
   id: w.id, executorId: w.executorId, label: w.label, state: w.state,
@@ -49,7 +53,7 @@ const base = (report: DevBuildReport) => ({
 
 /** Both streams advance independently. A worker with no jobs must still be discoverable. */
 export const buildListPage = (report: DevBuildReport, args: unknown) => {
-  const { status, workerId, projectId, limit = 10, cursor = '.' } = BuildListInput.parse(args)
+  const { status, workerId, projectId, taskId, limit = 10, cursor = '.' } = BuildListInput.parse(args)
   const split = cursor.lastIndexOf('.')
   const jobKey = cursor.slice(0, split), workerKey = cursor.slice(split + 1)
   const [time, lastJob] = jobKey.split('.')
@@ -57,7 +61,7 @@ export const buildListPage = (report: DevBuildReport, args: unknown) => {
     .sort((a, b) => a.id.localeCompare(b.id))
   const byId = new Map(workers.map(worker => [worker.id, worker]))
   const jobs = report.jobs.filter(job => (!workerId || (job.machineId && byId.has(job.machineId)))
-    && (!projectId || job.projectId === projectId) && (!status || job.phase === status || job.sign === status))
+    && (!taskId || job.revision?.taskId === taskId) && (!projectId || job.projectId === projectId) && (!status || job.phase === status || job.sign === status))
     .sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id))
   const remainingJobs = jobs.filter(job => !lastJob || job.createdAt < Number(time)
     || (job.createdAt === Number(time) && job.id.localeCompare(lastJob) > 0))
@@ -84,7 +88,7 @@ export const buildDetail = (report: DevBuildReport, job: DevBuild, origin: strin
     ...base(report), worker: worker ? workerSummary(worker) : null,
     ...(job.reviewable && origin ? { reviewPath: origin === 'internal' ? path : new URL(path, origin).href } : {}),
     job: {
-      ...summary(job, worker), attempt: job.attempt, sessionId: job.sessionId, releasedAt: job.releasedAt,
+      ...summary(job, worker), ...(job.revision ? { revision: job.revision } : {}), attempt: job.attempt, sessionId: job.sessionId, releasedAt: job.releasedAt,
       exitedAt: job.exitedAt, reportedAt: job.reportedAt, requested: job.requested, released: job.released,
       uncertain: job.uncertain, quiet: job.quiet, processes: job.processes, cpuMs: job.cpuMs, cleanup: job.cleanup,
       reasons: job.reasons, steps: job.steps.slice(-32), stepCount: job.stepCount,

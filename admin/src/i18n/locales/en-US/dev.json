@@ -716,6 +716,20 @@
     }
   },
   "build": {
+    "revision": {
+      "title": "Ticket revision",
+      "implementer": "Implementation build",
+      "verifier": "Independent check",
+      "pending": "Check pending",
+      "verified": "Check passed for this revision",
+      "failed": "Check failed for this revision",
+      "historical": "Earlier revision",
+      "missing": "Check coverage missing",
+      "commit": "Commit",
+      "snapshot": "Source snapshot",
+      "check": "Check",
+      "artifacts": "Artifact digests"
+    },
     "provider": "Builderella",
     "memoryAmount": "{{value}} GiB",
     "name": "Build",

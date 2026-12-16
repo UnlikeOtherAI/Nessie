@@ -10,6 +10,7 @@ import { readBuildSamples, samplePoint } from './build-samples.js'
 import { devAgentComputers } from './dev-agent-capacity.js'
 import { machineScope, machineViewer } from './dev-machines.js'
 import { dispatchStop } from './build-control.js'
+import { projectBuildRevision } from './build-revisions.js'
 import { projectJob, projectWorkers, type BuildScope } from './build-projection.js'
 
 type Context = {
@@ -18,6 +19,7 @@ type Context = {
   actor: AuthorizedActionContext
   agentRun?: { agentId: string; runId: string; channelId: string }
   projectId?: string
+  taskId?: string
   unattended?: boolean
 }
 
@@ -109,7 +111,18 @@ const missingReading = (worker: DevBuildReport['workers'][number]) =>
 type ReadSource = {
   connections: typeof readBuilderellaConnections
   connect: (connection: BellaConnection, credentials: string) =>
-    Promise<Pick<Awaited<ReturnType<typeof builderellaController>>, 'fleet' | 'jobs' | 'job' | 'findings'>>
+    Promise<Pick<Awaited<ReturnType<typeof builderellaController>>, 'fleet' | 'jobs' | 'job' | 'findings'>
+      & Partial<Pick<Awaited<ReturnType<typeof builderellaController>>, 'artifacts'>>>
+}
+
+const readTicketJobs = async (client: Awaited<ReturnType<ReadSource['connect']>>,
+  bindings: NonNullable<BellaConnection['revisions']>) => {
+  const jobs: Awaited<ReturnType<typeof client.jobs>> = []
+  for (let offset = 0; offset < bindings.length; offset += 4) {
+    const batch = await Promise.allSettled(bindings.slice(offset, offset + 4).map(row => client.job(row.jobId)))
+    jobs.push(...batch.flatMap(result => result.status === 'fulfilled' ? [result.value] : []))
+  }
+  return jobs
 }
 
 const source: ReadSource = { connections: readBuilderellaConnections, connect: builderellaController }
@@ -123,17 +136,23 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
     const resolved = await resolveScope(context, config)
     if (!resolved) return empty('restricted')
     scope = resolved
+    const ticketBindings = context.taskId ? (config.revisions ?? [])
+      .filter(row => row.taskId === context.taskId && resolved.projects.has(row.project)
+        && resolved.grant.principalIds.includes(row.principalId)) : []
+    if (context.taskId && !ticketBindings.length) return empty('live')
     const client = await reader.connect(config, config.reader)
     const [fleet, active, target, findings] = await Promise.all([
-      client.fleet(), client.jobs().catch(() => null), id ? client.job(id) : null,
+      client.fleet(), context.taskId ? null : client.jobs().catch(() => null), id ? client.job(id) : null,
       client.findings().catch(() => null),
     ])
-    if (!active && !target) return empty('unavailable', id ? [] : projectWorkers(resolved, fleet).map(w =>
+    if (!active && !target && !context.taskId) return empty('unavailable', id ? [] : projectWorkers(resolved, fleet).map(w =>
       ({ ...w, free: null, reserved: null })))
     const jobs = active ?? []
     if (new Set(jobs.map(j => j.id)).size !== jobs.length) throw new Error('Ambiguous jobs')
     const workers = projectWorkers(resolved, fleet)
-    const inventory = target ? [...jobs.filter(j => j.id !== target.id), target] : jobs
+    const tracked = context.taskId ? await readTicketJobs(client, ticketBindings) : []
+    const inventory = context.taskId ? tracked
+      : target ? [...jobs.filter(j => j.id !== target.id), target] : jobs
     const allowed = inventory.filter(j => !j.environment_id && resolved.projects.has(j.project_id)
       && resolved.grant.principalIds.includes(j.principal_id))
     const streams = allowed.flatMap(j => {
@@ -150,19 +169,30 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
     const complete = !!active && jobs.length < 1000 && !fleet.reconciling
     reconcileWorkers(workers, visible, complete)
     const selected = id ? visible.filter(j => j.id === id) : visible
-    const selectedWorkers = id ? workers.filter(w => w.id === selected[0]?.machineId) : workers
+    const byJob = new Map(allowed.map(job => [job.id, job]))
+    const withRevisions = await Promise.all(selected.map(async item => {
+      if (!config.revisions?.some(row => row.jobId === item.id)) return item
+      const revision = await projectBuildRevision(context.db, context.actor, config, fleet, byJob.get(item.id)!,
+        !!id || !!context.taskId, id ? client.artifacts : undefined).catch(() => undefined)
+      return revision ? { ...item, revision } : item
+    }))
+    const selectedJobs = context.taskId ? withRevisions.filter(j => j.revision?.taskId === context.taskId) : withRevisions
+    const selectedWorkers = id ? workers.filter(w => w.id === selected[0]?.machineId)
+      : context.taskId ? workers.filter(w => selectedJobs.some(j => j.machineId === w.id))
+        .map(w => ({ ...w, visibleBuilds: null, reserved: null, free: null })) : workers
     // Only jobs already admitted by both project and principal can signal a
     // gap. Never report how many were dropped, or why a detail is absent.
-    const partial = (id ? !selected.length || fleet.reconciling
+    const partial = (context.taskId ? fleet.reconciling || tracked.length !== ticketBindings.length
+      : id ? !selected.length || fleet.reconciling
       : !complete || !findings || !samples || visible.length !== allowed.length)
       || selectedWorkers.some(missingReading)
       || selected.some(j => j.uncertain || (j.phase === 'executing' && (!findings || !samples || j.memory === null)))
     return DevBuildReportSchema.parse({
       status: partial ? 'partial' : 'live', observedAt: fleet.server_time,
-      workers: selectedWorkers, jobs: selected,
+      workers: selectedWorkers, jobs: selectedJobs,
     })
   } catch {
-    return empty('unavailable', scope && !id ? projectWorkers(scope) : [])
+    return empty('unavailable', scope && !id && !context.taskId ? projectWorkers(scope) : [])
   }
 }
 
