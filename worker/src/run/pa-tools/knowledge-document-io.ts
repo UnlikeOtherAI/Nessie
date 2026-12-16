@@ -96,6 +96,7 @@ export const readMarkdownDocument = async (
     disclosureViewer?: DisclosureViewer
   },
 ): Promise<{
+  versionId: string
   attachmentId: string
   content: string
   parentPageId: string | null
@@ -124,6 +125,7 @@ export const readMarkdownDocument = async (
       versions: {
         orderBy: { versionNumber: 'desc' },
         select: {
+          id: true,
           attachmentId: true,
           basisScopes: { select: { scopeId: true, scopeType: true } },
           disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
@@ -141,8 +143,8 @@ export const readMarkdownDocument = async (
   )) return null
 
   const version = page.versions[0]
-  const attachmentId = version?.attachmentId
-  if (!attachmentId) return null
+  if (!version?.attachmentId) return null
+  const { attachmentId } = version
 
   // The body is about to enter the run. Record its source before opening the
   // attachment so no byte can be streamed or persisted with an empty basis.
@@ -160,6 +162,7 @@ export const readMarkdownDocument = async (
     organizationId,
   )
   return {
+    versionId: version.id,
     attachmentId,
     content: source.content,
     parentPageId: page.parentPageId,

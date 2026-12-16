@@ -352,6 +352,10 @@ export const KB_DOCUMENT_EDIT_TOOL_DEFINITION: BuiltinToolDefinition = {
     type: 'object',
     properties: {
       pageId: { type: 'string', description: 'Id of the .md document page to edit' },
+      baseVersionId: {
+        type: 'string',
+        description: 'Pass the versionId you read with kb_page_read. If it is no longer latest, nothing is saved.',
+      },
       changeComment: {
         type: 'string',
         description: 'Optional short note describing this revision',

@@ -30,6 +30,10 @@ file is the rule**.
   deliberately independent implementations and the save asserts they agree —
   never collapse them into one, or the check becomes a restatement. An
   ambiguous anchor is skipped in the preview and refused in words at save.
+  A caller can bind an edit to the `baseVersionId` it read. Regardless of
+  that argument, the save passes the version ID of the bytes it edited as
+  `expectedLatestVersionId` to the file writer. A change under the page
+  lock refuses the save and the worker discards only its unreferenced upload.
   **Every worker-side session write rides the session's own claim**
   (`run_document_sessions.claim_token`, `execute/document-session-claim.ts`):
   it must still name this execution AND the run must still carry the same

@@ -3,6 +3,7 @@ import { Readable } from 'node:stream'
 import { attributionFromActorContext, type FileService } from '@nessie/runtime'
 import {
   canWriteSpace,
+  KnowledgeFileVersionConflictError,
   type KnowledgeProvider,
 } from '@nessie/knowledge'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -23,9 +24,11 @@ import { writingInPage } from './collaboration-presence.js'
 
 const MAX_BODY_CHARS = 200_000
 const MARKDOWN_MIME = 'text/markdown'
+const STALE_EDIT = 'The document changed. Nothing was saved. Read the latest version and reconcile the changes before editing.'
 
 type EditInput = {
   pageId?: string
+  baseVersionId?: string
   changeComment?: string
   edits?: { find?: string; replace?: string }[]
 }
@@ -106,6 +109,10 @@ export const runKbDocumentEditTool = async (
       `No markdown document found for pageId=${pageId}. `
       + 'kb_document_edit only edits .md file documents.',
     )
+  }
+
+  if (input.baseVersionId !== undefined && input.baseVersionId !== document.versionId) {
+    throw new Error(STALE_EDIT)
   }
 
   // Applied independently of the streaming preview, so the two agreeing is a
@@ -195,6 +202,8 @@ const saveDocumentEdit = async (
   try {
     const version = await provider.addFileVersion({
       ...(inferenceOrigin === null ? { inferenceOrigin: null } : {}),
+      // Compare under the page lock, even for clients that supplied no base.
+      expectedLatestVersionId: document.versionId,
       attachmentId: attachment.id,
       authorId: context.agentId,
       authorType: 'agent',
@@ -203,7 +212,8 @@ const saveDocumentEdit = async (
       organizationId,
       pageId,
     })
-    const versionNumber = version?.versionNumber ?? null
+    if (!version) throw new Error('Document no longer available. Nothing was saved.')
+    const versionNumber = version.versionNumber
     // The saved version retains the run basis. A page that was already a draft
     // never becomes published here.
     const published = space.ownerAgentId !== null
@@ -211,6 +221,7 @@ const saveDocumentEdit = async (
     if (published) {
       await provider.publishPage({
         actorUserId: context.actorContext.actionContext.effectiveUserId ?? null,
+        expectedVersionId: version.id,
         organizationId,
         pageId,
       })
@@ -245,7 +256,7 @@ const saveDocumentEdit = async (
         `Applied ${edits.length} edit${edits.length === 1 ? '' : 's'} to `
         + `${formatNessieResourceLink({ kind: 'document', id: pageId, name: document.title, spaceId: space.id })} `
         + `(${delta >= 0 ? '+' : ''}${delta} characters, now ${applied.length}). `
-        + `pageId=${pageId}${versionNumber ? `, version ${versionNumber}` : ''}.`
+        + `pageId=${pageId}, version ${versionNumber}, versionId=${version.id}.`
         + (space.ownerAgentId === null
           ? ''
           : published
@@ -263,6 +274,7 @@ const saveDocumentEdit = async (
     await fileService
       .delete(attachment.id, organizationId, attribution, undefined, { onlyUnreferenced: true })
       .catch(() => undefined)
+    if (error instanceof KnowledgeFileVersionConflictError) throw new Error(STALE_EDIT)
     throw error
   }
 }

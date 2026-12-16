@@ -34,6 +34,7 @@ test('a Markdown read records its page and private-source basis before attachmen
         spaceId: SPACE_ID,
         title: 'Private notes.md',
         versions: [{
+          id: 'saved-version',
           attachmentId: ATTACHMENT_ID,
           basisScopes: [
             { scopeId: 'private-channel', scopeType: 'channel' },
@@ -79,6 +80,7 @@ test('a Markdown read records its page and private-source basis before attachmen
     },
   )
 
+  assert.equal(document?.versionId, 'saved-version')
   assert.equal(document?.content, 'classified body')
   assert.deepEqual(sink.list(), [
     { scopeId: USER_ID, scopeType: 'user' },

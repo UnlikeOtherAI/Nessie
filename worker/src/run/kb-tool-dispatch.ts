@@ -179,6 +179,7 @@ export const dispatchKbTool = (
     case 'kb_document_edit':
       return wrapTool(inputSummary, () =>
         runKbDocumentEditTool(context, {
+          baseVersionId: z.string().min(1).optional().parse(args.baseVersionId),
           changeComment: typeof args.changeComment === 'string' ? args.changeComment : undefined,
           edits: Array.isArray(args.edits)
             ? args.edits.map((entry) => {
