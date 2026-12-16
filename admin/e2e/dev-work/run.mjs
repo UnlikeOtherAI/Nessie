@@ -37,7 +37,7 @@ const address = (screen, width) => {
   return `${ADMIN_URL}/e2e/dev-work/index.html?path=${encodeURIComponent(path)}${screen.query ? `&${screen.query}` : ''}`
 }
 
-const admin = await startAdmin()
+const admin = await startAdmin({ env: { NESSIE_DEV_WORK_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 try {
   await mkdir(output, { recursive: true })
@@ -53,6 +53,11 @@ try {
       const target = screen.testId ? surface.getByTestId(screen.testId)
         : surface.getByText(screen.headline, { exact: false }).first()
       await target.waitFor({ timeout: 90_000 })
+      if (screen.name === 'ticket-working') {
+        await surface.getByText('example/web · nessie/keyboard-menu → main').first().waitFor()
+        await surface.getByText('Configured · gpt-6.2-astra / high').first().waitFor()
+        await surface.getByText('Last run · gpt-6.2-astra / —').first().waitFor()
+      }
       await page.waitForTimeout(400)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `${screen.name}-${width}.png`) })
     }
@@ -64,6 +69,11 @@ try {
   const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })
   const page = await context.newPage()
   const main = page.locator('main')
+
+  await page.goto(address({ path: '/fixture-ticket-writers' }, 1280), { timeout: 120_000 })
+  await main.getByRole('button').filter({ hasText: 'nessie/keyboard-menu' }).click()
+  await main.getByTestId('dev-ticket').waitFor()
+  assert.equal(await main.getAttribute('data-fixture-path'), `/dev/work/${WORKING}`)
 
   // The menu lists the tickets waiting on the reader first, and opens one.
   await page.goto(address(SCREENS[0], 1280), { timeout: 120_000 })

@@ -45,7 +45,7 @@ export const launchConversationScope = (channelId: string): BasisScope => ({
 // Their tool names too: a ToolCall keeps its name when its binding is gone.
 // The coding-session tools are `mcp.call`s under names of their own.
 const HOST_OUTPUT_TOOL_NAMES = [
-  'project_setup_read', 'dev_machines', 'dev_builds', 'dev_build_read', 'dev_pause', 'dev_resume',
+  'project_setup_read', 'dev_thread_read', 'dev_thread_review', 'dev_builds', 'dev_build_read', 'dev_pause', 'dev_resume',
   ...[...HOST_OUTPUT_OPERATION_KEYS].map(executorToolName),
   ...CODING_SESSION_TOOL_NAME_SET,
 ]
@@ -99,8 +99,11 @@ export const loadCheckpointHostOutputScopes = async (
         OR: [
           { executorBinding: { operationKey: { in: [...HOST_OUTPUT_OPERATION_KEYS] } } },
           { toolName: { in: HOST_OUTPUT_TOOL_NAMES } },
-          // Ticket runs receive only a static refusal, never a planning report.
+          // Ticket readiness refuses. Ticket capacity is a typed project catalogue.
+          // Personal discovery on either tool retains the original conversation boundary.
           { toolName: 'dev_t3_readiness', run: { ticketWorkId: null } },
+          { toolName: 'dev_machines', OR: [{ run: { ticketWorkId: null } }, { outputPreview: null },
+            { NOT: { outputPreview: { startsWith: '{"catalogue":"ticket-placement/v1",' } } }] },
         ],
       },
       distinct: ['runId'],

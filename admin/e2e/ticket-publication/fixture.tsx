@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { ApprovalGate } from '../../src/components/features/channels/ApprovalGate'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { invalidateApprovalRealtime } from '../../src/facades/approvals/realtime'
@@ -18,14 +19,16 @@ const previewPath = `/api/v1/workflows/approvals/${id}/ticket-comment/files/${fi
 const params = new URLSearchParams(location.search)
 let mode = params.get('mode') ?? 'pending'
 const decision = params.get('decision')
-const documentCard = decision && decision !== 'ordinary'
+const setup = decision === 'setup'
+const documentCard = decision && !setup && decision !== 'ordinary'
 const action = documentCard ? 'knowledge.page.publish' : 'tool.invoke'
-const toolName = documentCard ? undefined : decision ? 'schedule_task' : 'ticket_comment_add'
+const toolName = setup ? 'dev_thread_provision' : documentCard ? undefined : decision ? 'schedule_task' : 'ticket_comment_add'
 let answered = decision === 'unknown'
 let releaseRead = () => {}
 const afterDecision = new Promise<void>(resolve => { releaseRead = resolve })
 const decisionRow = () => ({
-  id, action, toolName, context: documentCard ? { pageId: fileId, spaceId: agentId } : {},
+  id, action, toolName, context: setup ? { setupOperation: 'install_sdk', setupComponent: 'Demo SDK 3.1',
+    setupMachine: 'Studio' } : documentCard ? { pageId: fileId, spaceId: agentId } : {},
   reason: documentCard ? 'Publish the handbook' : 'Schedule a reminder',
   status: answered ? decision === 'review_required' ? 'expired' : 'approved' : 'pending',
   ...(documentCard && answered ? { documentPublicationOutcome: decision } : {}),
@@ -52,7 +55,7 @@ const client = {
         expiresAt: '2099-10-08T14:00:00.000Z', state: 'pending', files: [{ id: fileId,
           filename: 'login.png', mime: 'image/png', sizeBytes: 70, previewPath, inline: true }] }
     }
-    if (path.startsWith('/api/v1/agents')) return [{ id: agentId, name: 'Private CTO', visibility: 'private' }]
+    if (path.startsWith('/api/v1/agents')) return []
     if (path.startsWith('/api/v1/identity/users')) return []
     return null
   },
@@ -79,13 +82,14 @@ window.__ticketPublication = { releaseRead, posts, setMode: async next => {
     data: { approvalId: id, taskId: '80000000-0000-4000-8000-000000000004', agentId,
       outcome: 'approved', resolvedAt: new Date().toISOString() } }))
 } }
+const session = { me: { user: { id: 'owner' } } } as AuthSessionContextValue
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}><ApiClientProvider client={client}>
-    <MemoryRouter><LocalBackProvider><ToastProvider><AgentIdentityProvider>
+    <AuthSessionContext.Provider value={session}><MemoryRouter><LocalBackProvider><ToastProvider><AgentIdentityProvider>
       <main className="mx-auto min-h-screen max-w-3xl bg-[var(--main)] p-4 text-[var(--tx)]">
         <ApprovalGate metadata={{ approvalGate: { action, approvalId: id, status: 'pending', toolName } }} />
       </main>
-    </AgentIdentityProvider></ToastProvider></LocalBackProvider></MemoryRouter>
+    </AgentIdentityProvider></ToastProvider></LocalBackProvider></MemoryRouter></AuthSessionContext.Provider>
   </ApiClientProvider></QueryClientProvider>,
 )

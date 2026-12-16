@@ -1,3 +1,4 @@
+import { observeNativeWriter } from './dev-ticket-writer.js'
 import type { Prisma } from '@prisma/client'
 import { executorCodingSessionOwnerKey } from '@nessie/db'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
@@ -13,7 +14,7 @@ const record = (value: unknown): value is Record<string, unknown> =>
 export const reconcileLocalTicketStartReceipt = async (tx: Prisma.TransactionClient, input: {
   executorId: string; workId: string; ownerKey: string | null; server: string | null
   payload: Record<string, unknown>; result: Record<string, unknown>
-  bindingId: string; runId: string; actor: Prisma.JsonValue; cancelled: boolean; role: 'implementer' | 'reviewer' | null
+  commandId: string; bindingId: string; runId: string; actor: Prisma.JsonValue; cancelled: boolean; role: 'implementer' | 'reviewer' | null
 }): Promise<void> => {
   const { args, owner } = input.payload
   if (!record(args) || !input.server || args.server !== input.server || args.tool !== 'session_start'
@@ -41,6 +42,8 @@ export const reconcileLocalTicketStartReceipt = async (tx: Prisma.TransactionCli
       }
     }
   }
+  // Even a withdrawn dispatch must keep the exact identity for cleanup. Its content stays withheld.
+  await observeNativeWriter(tx, input.executorId, input.commandId, body)
   await recordTicketWorkSessionStart(tx, {
     ...namespace, ...(input.role === 'reviewer' ? { role: input.role } : {}),
     executorId: input.executorId, sessionId: body.sessionId, workId: input.workId,

@@ -1,3 +1,5 @@
+import { TicketWriters } from '../dev/work/TicketWriters'
+import { useSectionFeatures } from '../../../providers/useSectionFeatures'
 import { TicketStart } from './TicketStart'
 import { InactiveAssignmentRules } from './InactiveAssignmentRules'
 import { TicketGoalControls } from './TicketGoalControls'
@@ -183,6 +185,7 @@ export const TicketWorkChip = ({ taskId, assignmentAction }: {
 }) => {
   const { t } = useTranslation('triggers')
   const { data } = useTaskTicketWork(taskId)
+  const sections = useSectionFeatures()
   const startableTriggers = data?.startableAssignmentTriggers ?? []
   const records = data?.records ?? []
   const inactiveTriggers = data?.inactiveAssignmentTriggers ?? []
@@ -221,6 +224,9 @@ export const TicketWorkChip = ({ taskId, assignmentAction }: {
           taskId={taskId}
         />
       ))}
+      {records.length && sections.enabled('dev') ? (
+        <TicketWriters taskId={taskId} workIds={records.map(record => record.id)} />
+      ) : null}
       {lastSkip && !skipOnRow ? (
         <p
           className="rounded-lg border border-dashed border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx2)]"

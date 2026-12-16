@@ -40,7 +40,7 @@ export const resumeRunFromApproval = (
       approval: { approvalId: approval.id, approvalProof: approval.continuationToken },
     },
     cardStatus: 'approved',
-    ...(approval.toolName?.startsWith('adgoes_') ? { preparedToolCalls: [{
+    ...(approval.toolName === 'dev_thread_provision' || approval.toolName?.startsWith('adgoes_') ? { preparedToolCalls: [{
       toolName: approval.toolName, toolCallId: 'approval:' + approval.id, arguments: frozen.args,
     }] } : {}),
   }), humanAuthority)

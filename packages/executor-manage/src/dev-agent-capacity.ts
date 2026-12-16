@@ -27,7 +27,8 @@ export const devAgentComputers = async (db: Prisma.TransactionClient, actor: Aut
 }
 
 export type DevAllowanceObservation = {
-  provider: string; shared: string; checkedAt: string; remainingPercent: number | null; subscriptionsIncomplete: boolean
+  provider: string; sourceKey?: string; shared: string; checkedAt: string;
+    remainingPercent: number | null; subscriptionsIncomplete: boolean
 }
 
 export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encryption: EncryptionKeyRingInput,
@@ -55,7 +56,9 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
         const shared = subscription.accountKey && actor.tenant.teamId
           ? keyedDigest(encryption, 'dev.shared-allowance', JSON.stringify([actor.tenant.organizationId,
             actor.tenant.teamId, subscription.provider, subscription.accountKey])).slice(-24) : 'unknown'
-        const reading = { provider: subscription.provider, checkedAt: subscription.checkedAt, shared,
+        const reading = { provider: subscription.provider,
+          ...(subscription.sourceKey ? { sourceKey: subscription.sourceKey } : {}),
+            checkedAt: subscription.checkedAt, shared,
           subscriptionsIncomplete: hardware.snapshot?.subscriptionsIncomplete === true,
           remainingPercent: subscription.status === 'ready' && subscription.windows.length
             ? Math.min(...subscription.windows.map(window => window.remainingPercent)) : null }

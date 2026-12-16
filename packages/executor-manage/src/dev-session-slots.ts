@@ -1,3 +1,4 @@
+import { nativeResultCurrent, nativeWriter, observeNativeWriter, releaseClosedNativeWriters } from './dev-ticket-writer.js'
 import { lockedDevPlacement, recordDevAdmission } from './dev-ticket-admission.js'
 import { projectOwningTeamId } from '@nessie/db'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
@@ -33,6 +34,10 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
   await tx.$queryRaw`SELECT id FROM executors WHERE id = ${id}::uuid FOR NO KEY UPDATE`
   if (args.tool === 'session_send') {
     const input = args.arguments
+    if (binding.ticketWorkId && (!record(input) || typeof input.sessionId !== 'string'
+      || !await nativeResultCurrent(tx, binding.ticketWorkId, id, commandId, 'session_send', input.sessionId))) {
+      return 'ticket_writer_reserved'
+    }
     return record(input) && typeof input.sessionId === 'string' && await devSessionInputPaused(tx, id, input.sessionId, now)
       ? 'work_paused' : null
   }
@@ -54,14 +59,29 @@ export const reserveDevStart = async (tx: Prisma.TransactionClient, encryption: 
     placement?.platform ? DevPlatformSchema.parse(placement.platform) : null, placement?.pinnedMachineId)
   if (ticket) await recordDevAdmission(tx, ticket.taskId, result.reason)
   if (result.reason) return result.reason
+  if (binding.ticketWorkId && !await nativeWriter(tx, binding.ticketWorkId, id, commandId, args.arguments)) {
+    return 'ticket_writer_reserved'
+  }
   await tx.$executeRaw`INSERT INTO dev_session_slots (executor_id, command_id) VALUES (${id}::uuid, ${commandId}::uuid)
     ON CONFLICT (command_id) DO NOTHING`
   return null
 }
 
-export const retireIndexedDevSlots = async (tx: Prisma.TransactionClient, executorId: string) =>
-  tx.$executeRaw`DELETE FROM dev_session_slots s USING executor_host_sessions h
+export const retireIndexedDevSlots = async (tx: Prisma.TransactionClient, executorId: string) => {
+  await releaseClosedNativeWriters(tx, executorId)
+  return tx.$executeRaw`DELETE FROM dev_session_slots s USING executor_host_sessions h
     WHERE s.executor_id = ${executorId}::uuid AND h.executor_id = s.executor_id AND h.session_id::text = s.session_id`
+}
+
+// These bridge errors occur before spawn. Unknown outcome, timeout and
+// untyped failures cannot prove that a host did not accept the request.
+export const definitiveStartRefusal = (code: string, beforeSpawn = false) =>
+  beforeSpawn && ['coding_session_call_refused', 'EXECUTOR_CODING_SESSION_CALL_REFUSED'].includes(code)
+  || new Set([
+  'coding_session_quota_exceeded', 'coding_session_config_changed',
+  'coding_session_model_unavailable', 'coding_session_invalid_arguments', 'coding_session_connection_unavailable',
+  'coding_session_authority_unavailable', 'coding_session_action_unavailable', 'coding_session_unknown_tool',
+]).has(code)
 
 export const reconcileDevStart = async (tx: Prisma.TransactionClient, executorId: string, commandId: string,
   result: Record<string, unknown>) => {
@@ -69,8 +89,15 @@ export const reconcileDevStart = async (tx: Prisma.TransactionClient, executorId
   if (answer.kind === 'answer' && typeof answer.body.sessionId === 'string') {
     const updated = await tx.$executeRaw`UPDATE dev_session_slots SET session_id = ${answer.body.sessionId}
       WHERE command_id = ${commandId}::uuid`
-    if (updated) await retireIndexedDevSlots(tx, executorId)
+    if (updated) {
+      await observeNativeWriter(tx, executorId, commandId, answer.body)
+      await retireIndexedDevSlots(tx, executorId)
+    }
   } else if (result.requiresReconciliation !== true && (answer.kind === 'bridge_error' || result.success === false)) {
+    if (answer.kind === 'bridge_error' && definitiveStartRefusal(answer.code, answer.beforeSpawn)) {
+      await tx.$executeRaw`UPDATE dev_ticket_writers SET released_at = now() WHERE source = 'native'
+        AND id = ${commandId}::uuid AND session_id IS NULL`
+    }
     await tx.$executeRaw`DELETE FROM dev_session_slots WHERE command_id = ${commandId}::uuid`
   }
 }

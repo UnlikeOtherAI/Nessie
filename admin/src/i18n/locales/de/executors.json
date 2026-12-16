@@ -1,4 +1,17 @@
 {
+  "setup": {
+    "audience": "Sie erlauben dem Betreiber, diese Einrichtung einmal durchzuführen.",
+    "yes": "Ja",
+    "no": "Nein",
+    "install": "Darf ein Administrator {{component}} auf {{machine}} installieren?",
+    "provision": "Darf ein Administrator {{machine}} mit {{component}} einrichten?"
+  },
+  "writer": {
+    "configured": "Konfiguriert",
+    "observed": "Letzter Lauf",
+    "session": "Sitzung",
+    "generation": "Arbeitsgeneration"
+  },
   "lease": {
     "localApps": "lokale Apps",
     "until": "bis {{time}}",

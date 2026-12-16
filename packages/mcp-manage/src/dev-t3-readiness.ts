@@ -62,7 +62,7 @@ function projectDecision(scope: Scope, project: Project) {
 
 function recordedLaunches(history: Launch[] | null, instanceId: string, modelId: string) {
   if (!history) return 'unknown' as const
-  // dev_thread_start persists the configured pair, clipped at these lengths.
+  // Historic launches stored the configured pair clipped at these lengths.
   // At the boundary a longer sibling may have been clipped, even if it has disappeared.
   if (instanceId.length >= 60 || modelId.length >= 120) return 'ambiguous' as const
   const row = history.find(item => item.provider === instanceId && item.model === modelId)

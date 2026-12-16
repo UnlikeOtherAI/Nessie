@@ -1,0 +1,145 @@
+import { DevT3Refusal } from '@nessie/mcp-manage'
+import { verifiedTransfer } from './dev-ticket-pull-request.js'
+import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
+import { isDeepStrictEqual } from 'node:util'
+import { interruptPausedDevThreads, reserveDevThread, reserveTicketWriter, sameWriterFence,
+  ticketWriterFence } from '@nessie/executor-manage'
+import { devT3Connection, linkedDevInterrupt, publicThreadUrl, t3State } from '@nessie/mcp-manage'
+import { authorizeDevThread } from './dev-thread-authority.js'
+import { planTicketLaunch } from './dev-ticket-placement.js'
+import { digest, matchingProjects, startArgs, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
+import { currentWriter, launchGrant, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
+import type { BuiltinToolRuntimeContext } from './tool-types.js'
+
+export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: unknown, connect = devT3Connection,
+  readRoutes: WorkspaceReader = ticketWorkspaces(ctx.prisma)) {
+  const input = startArgs.parse(args)
+  const { prisma, mcpSecrets } = ctx
+  const { environmentId, taskId, requestKey } = input
+  const auth = await authorizeDevThread(ctx, environmentId, taskId)
+  const { organizationId, teamId, projectId, env, workId } = auth
+  if (!workId || !mcpSecrets || !ctx.executorCommandEncryptionSecret) throw new Error('A live ticket assignment is required.')
+  const fence = await ticketWriterFence(prisma, workId)
+  if (!fence || fence.agentId !== ctx.agentId || fence.teamId !== teamId || fence.projectId !== projectId
+    || fence.taskId !== taskId || fence.organizationId !== organizationId) throw new Error('Ticket authority changed.')
+  const request = { environmentId, taskId, requestKey }
+  const requestDigest = digest({ ...input, observedAt: null })
+  const snapshot = () => prisma.$transaction(async tx => {
+    const [found] = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM dev_thread_links
+      WHERE environment_id = ${environmentId}::uuid AND task_id = ${taskId}::uuid
+        AND request_key = ${requestKey}::uuid FOR SHARE`
+    if (!found) return null
+    const prior = await tx.devThreadLink.findUniqueOrThrow({ where: { id: found.id } })
+    if (prior.requestDigest !== requestDigest) throw new Error('Launch key belongs to another request.')
+    const original = await readWriter(tx, prior.id)
+    if (!original || !sameWriterFence(original, fence)) throw new Error('Stale ticket writer.')
+    await currentWriter(tx, original, prior, readRoutes)
+    if (prior.state === 'failed') throw new Error('The original T3 writer failed. Reconcile that session.')
+    return { prior, original }
+  })
+  const { prior, original } = await snapshot() ?? {}
+  const routes = await readRoutes(fence)
+  const matches = []
+  for (const r of routes.filter(r => r.environmentId === environmentId && r.machineId === env.machineId)) {
+    if (r.isolation === 'stock') {
+      const remote = await connect(prisma, mcpSecrets.resolver, organizationId, env.instanceId, auth.triggerId)
+      matches.push(...await matchingProjects(r, remote.client, [input.t3ProjectId]))
+    } else if (r.t3ProjectId === input.t3ProjectId) matches.push(r)
+  }
+  const route = matches[0]
+  if (matches.length !== 1 || !route) throw new Error('Choose one approved, isolated ticket workspace.')
+  if (prior?.threadId && original) return { sessionId: prior.id, state: prior.state, choice: original.intent.choice }
+  const grant = await launchGrant(prisma, fence, env.instanceId)
+  const plan = await planTicketLaunch(ctx, original ? { ...input, modelSelection: original.intent.choice,
+    alternatives: [] } : input, route,
+      [route, ...routes.filter(r => r.environmentId !== environmentId)], connect, !!prior)
+  if (prior && prior.credentialDigest !== plan.credentialDigest) throw new Error('The unresolved launch belongs to an earlier sign-in.')
+  const sealedStart = encryptWithKeyRing(toEncryptionKeyRing(ctx.executorCommandEncryptionSecret),
+    AT_REST_SECRET_PURPOSE.executorCommand, JSON.stringify(input))
+  const branch = 'nessie/' + taskId + '/' + workId
+  const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
+  const intent: LaunchIntent = { sealedStart, transfer, grant, policy: digest(route),
+    instanceId: env.instanceId, environmentId,
+    t3ProjectId: input.t3ProjectId, repository: route.repository, choice: plan.choice, exhausted: plan.exhausted,
+    checkedAt: plan.checked.checkedAt, reason: input.selectionReason, effort: plan.checked.effort,
+    provider: plan.checked.modelSelection.instanceId }
+  const reserved = await reserveDevThread(prisma, ctx.executorCommandEncryptionSecret,
+    { id: env.id, organizationId, teamId, instanceId: env.instanceId }, auth.ownerUserId,
+    { ...request, organizationId, teamId, projectId, runId: ctx.run.id, agentId: ctx.agentId, role: input.role,
+      title: input.title, remoteProjectId: input.t3ProjectId, requestDigest, credentialDigest: plan.credentialDigest },
+    async (tx, id, machineId) => {
+      if (machineId !== route.machineId || !await reserveTicketWriter(tx, { ...fence, id, source: 't3',
+        machineId, requestKey, branch, intent, transfer })) throw new Error('This ticket already has a writer. Reconcile the original session.')
+    })
+  // A retry observing another dispatch cannot release its reservation.
+  let firstDispatch = false
+  try {
+    const savedRequest = await snapshot()
+    if (!savedRequest || reserved.id !== savedRequest.prior.id) throw new Error('Missing T3 launch receipt.')
+    const { prior: link, original: writer } = savedRequest
+    if (!isDeepStrictEqual(writer.intent.choice, plan.choice) || writer.intent.provider !== intent.provider
+      || !isDeepStrictEqual(writer.intent.transfer, transfer) || writer.intent.policy !== intent.policy
+      || link.credentialDigest !== plan.credentialDigest) {
+      throw new Error('Conflicting T3 launch receipt.')
+    }
+    if (!link.threadId) {
+      await authorizeDevThread(ctx, environmentId, taskId)
+      ctx.signal?.throwIfAborted()
+      firstDispatch = !!await prisma.$executeRaw`UPDATE dev_ticket_writers SET dispatched_at = now()
+        WHERE id = ${link.id}::uuid AND dispatched_at IS NULL AND withdrawn_at IS NULL AND released_at IS NULL`
+      if (!firstDispatch) {
+        const replay = await snapshot()
+        if (!replay) throw new Error('Missing T3 launch receipt.')
+        if (replay.prior.threadId) return { sessionId: link.id, state: replay.prior.state,
+          choice: replay.original.intent.choice }
+      }
+      const sent = await plan.client.launch({ clientRequestId: link.id, message: input.message,
+        title: input.title.slice(0, 135) + ' [' + link.id + ']',
+        projectId: input.t3ProjectId, runtimeMode: 'approval-required', modelSelection: plan.checked.modelSelection,
+        workspaceStrategy: { type: 'worktree', baseRef: transfer?.head ?? 'origin/' + route.repository.base,
+          branch, startFromOrigin: !transfer } })
+      const configured = { ...sent.modelSelection, options: sent.modelSelection.options ?? [] }
+      const ordered = (options: typeof configured.options) =>
+        [...options].sort((a, b) => a.id < b.id ? -1 : a.id === b.id ? 0 : 1)
+      const exact = isDeepStrictEqual({ ...configured, options: ordered(configured.options) },
+        { ...plan.checked.modelSelection, options: ordered(plan.checked.modelSelection.options) })
+      // Capture identity even when access changed in flight. Only cleanup can use such a receipt.
+      await prisma.$transaction(async tx => {
+        const changed = await tx.devThreadLink.updateMany({ where: { id: link.id, threadId: null, state: { not: 'closed' } }, data: {
+          threadId: sent.threadId, pauseAttemptAt: null, state: exact ? t3State(sent.status ?? 'idle') : 'failed',
+          openUrl: publicThreadUrl(sent.link), provider: configured.instanceId, model: configured.model } })
+        if (changed.count && exact && sent.runId) await tx.devTicketTurn.create({ data: {
+          writerId: link.id, requestKey, digest: requestDigest, runId: sent.runId, receipt: { launch: true },
+        } })
+        if (changed.count) await tx.$executeRaw`UPDATE dev_ticket_writers SET session_id = ${sent.threadId},
+          intent = intent - 'sealedStart',
+          last_run_id = ${sent.runId}, configured = ${JSON.stringify(configured)}::jsonb WHERE id = ${link.id}::uuid`
+      })
+      const saved = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
+      if (saved.threadId !== sent.threadId) throw new Error('Conflicting T3 launch receipt.')
+      try {
+        if (!exact) throw new Error('T3 did not accept the exact model and options.')
+        await authorizeDevThread(ctx, environmentId, taskId)
+        await currentWriter(prisma, { ...writer, sessionId: sent.threadId, lastRunId: sent.runId }, saved, readRoutes)
+      } catch (error) {
+        await prisma.$executeRaw`UPDATE dev_ticket_writers SET withdrawn_at = now() WHERE id = ${link.id}::uuid`
+        await plan.client.interrupt(sent.threadId, link.id + '/withdrawn').catch(() => undefined)
+        throw error
+      }
+      await interruptPausedDevThreads(prisma, route.machineId, linkedDevInterrupt(prisma, mcpSecrets.resolver, connect),
+        ctx.humanAuthorityAdmission)
+      return { sessionId: link.id, state: saved.state, choice: plan.choice }
+    }
+    return { sessionId: link.id, state: link.state, choice: plan.choice }
+  } catch (error) {
+    const refused = firstDispatch && error instanceof DevT3Refusal
+    await prisma.$transaction(async tx => {
+      const released = await tx.$executeRaw`UPDATE dev_ticket_writers SET withdrawn_at = now(), released_at = now(),
+        no_work = true, intent = intent - 'sealedStart' WHERE id = ${reserved.id}::uuid AND session_id IS NULL
+        AND released_at IS NULL AND (dispatched_at IS NULL OR ${refused})`
+      if (released) await tx.devThreadLink.updateMany({ where: { id: reserved.id, threadId: null },
+        data: { state: 'failed' } })
+    })
+    throw error
+  }
+}

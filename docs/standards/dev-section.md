@@ -359,6 +359,10 @@ project in the environment. They get Nessie's own builtins:
 | Tool | Does |
 | --- | --- |
 | `dev_thread_start` | Starts a T3 thread for the run's ticket in a granted environment, after admission and the ticket's pin, and records the link |
+| `dev_thread_recover` | Recover the original launch by ticket, environment and request key |
+| `dev_thread_review` | Request a separate T3 review of the verified PR head under the delivery policy |
+| `dev_thread_publish` | Reconcile the pushed branch and open or recover the writer's single PR |
+| `dev_thread_provision` | Ask the Computer owner to approve a specific operator setup |
 | `dev_thread_send` / `dev_thread_interrupt` | Message or interrupt a linked thread |
 | `dev_thread_read` / `dev_thread_wait` | Read a linked thread's log; wait up to 30 seconds |
 | `dev_machines` | Capacity read: machines, kind, platform, availability now, slots, load, allowance (no account names), and where to start (below) |
@@ -372,7 +376,15 @@ no person types either.
 
 `dev_thread_start` commits a launch receipt before dispatch and uses its id as
 T3's `clientRequestId`, so a retried or concurrent start fills one thread.
-Removing a registration revokes its grants and keeps the ticket history.
+Removing a registration revokes its grants and keeps the ticket history and original connection ID.
+Withdrawal blocks sends and publication immediately. The worker interrupts the original T3 thread,
+archives it and checks that it is archived with no active run before releasing the reservation.
+Dev Machines treats a reserved ticket thread as read-only, including after withdrawal.
+OS-level Git credential revocation on a person's own Computer is outside the stock Computer contract.
+Ticket placement exposes a versioned project catalogue. Raw activity remains scoped to the
+originating conversation. Dev logs and ticket wakeups require a matching authorised turn receipt.
+[Ticket writer policy](ticket-writers.md) describes workspace isolation, quota, recovery, PR publication and evidence.
+The ticket and Dev Work use the same session lineage. A missing run effort stays unknown.
 
 ### Read-only T3 planning
 
@@ -385,8 +397,7 @@ Each call rechecks the requesting member's Dev access and supervision before loo
 T3 instances or reading credentials. Only those instances count toward the eight-environment preview.
 Ticket runs get `ticket_run_unsupported` without reading an environment. Setup reports machine `capacity`
 when available, including current session availability. It cannot admit or launch a ticket.
-C2 must call `validateDevT3Selection` server-side inside `dev_thread_start` against
-a fresh project and catalogue read before dispatch, alongside the launch permission and capacity checks.
+The ticket worker repeats the project and catalogue reads before `validateDevT3Selection` and dispatch.
 
 One 20-second deadline covers access checks, discovery, capacity, T3 reads and launch history.
 Run cancellation or earlier run expiry stops discovery. A catalogue timeout leaves the environment unknown.
@@ -402,7 +413,7 @@ Preflight refuses a missing model with `model_unconfirmed` and never substitutes
 Only `t3_thread_launch` checks the target workspace snapshot. Incomplete records can also give
 `choice_unconfirmed` or `effort_unconfirmed`. Unknown provider diagnostics do not prove unavailability.
 Preflight checks the environment, project, choice, model and effort again. The caller supplies `observedAt`.
-The five-minute freshness check cannot prove a prior read. C2 needs a verifiable receipt if provenance matters.
+The planning timestamp is advisory. Dispatch uses the worker's own check time.
 Authentication and catalogue age remain unknown. `no_adapter` concerns child tasks. T3 decides admission at launch.
 `recordedLaunches` counts nonfailed links with thread IDs for that pair in this project and environment
 on tickets visible in Dev Work, including its run disclosure checks. Dev Work uses the member's projects
@@ -477,36 +488,7 @@ page, shown as a web screen in the same stack, so nothing is unreachable.
 | Placement | `canActorEditProjectBoards`, in `api/src/routes/dev-placement.ts` |
 | What a personal computer shows to others | The machines read lists `work` only for the viewer's own computers and team machines |
 
-## Not in this change
-
-Automatic pickup of the next ticket when a machine frees a slot (Builderella);
-a pause item in the Nessie Computer app's menu; usage and cost history from T3
-Code (`dev_machines` reports the allowance Nessie Computer already reads); a
-Nessie-hosted T3 for corporate single sign-on; paired-agent (external MCP)
-mirrors of the Dev operations.
-
-The proof against a real T3 Code environment (connect, grant, start a thread
-for a ticket, read its log, interrupt it, see it in T3 Code) has not been run;
-the T3 transport is simulated in the database tests.
-
 ## Verification
 
-- `pnpm --filter @nessie/admin test:e2e:dev-work` draws Work, Done, the
-  first-time doorway, the phone menu, a ticket working and needing you, a T3
-  log, Machines with and without T3 Code, Availability and a paused machine at
-  1280 and 390 px into `~/.nessie/testing/dev-work`, over mock data, and presses
-  a machine's switch, Pause all work, Resume and a ticket's machine.
-- `pnpm --filter @nessie/admin test:e2e:dev` keeps the native session checks:
-  request cards, refusals (`refuse=<code>`), live changes (`live=1`), the bell
-  (`bell=1`), the push switch (`page=notifications`) and New session
-  (`start=`). Unit tests: `admin/test/dev-live-sessions.test.ts`,
-  `admin/test/dev-session-requests.test.ts`, `admin/test/dev-work-data.test.ts`.
-- Server gates, through Turbo with `DATABASE_URL` exported: `test:dev-t3` on
-  `@nessie/api`, `@nessie/worker` and `@nessie/mcp-manage`; `test:dev-machines`
-  on `@nessie/api` and `@nessie/executor-manage`.
-- Machines and monitor checks: [Dev machines and monitor](../testing/dev-computers.md).
-- The phone apps: [native Dev](../testing/dev-native.md) (`node mobile/test/dev-native/run.mjs`,
-  `admin/test/native-dev-routes.test.ts`, the Android model and route tests, and the installed journey
-  over the Dev fixture).
-
-UI suites stay out of CI ([testing](testing.md)).
+[Dev checks and limits](../testing/dev-work-and-sessions.md) cover the desktop and phone fixtures,
+database checks and the remaining live Computer evaluation.

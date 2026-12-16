@@ -48,10 +48,20 @@ export const DevSessionStateSchema = z.enum([
 ])
 export type DevSessionState = z.infer<typeof DevSessionStateSchema>
 
+export const DevWriterLineageSchema = z.object({
+  workId: z.string().uuid(), generation: z.number().int(), requestKey: z.string().uuid(),
+  repository: z.string(), branch: z.string().nullable(), base: z.string().nullable(),
+  threadId: z.string().nullable(), parentThreadId: z.string().nullable(), head: z.string().nullable(),
+  configuredModel: z.string().nullable(), configuredEffort: z.string().nullable(),
+  observedModel: z.string().nullable(), observedEffort: z.string().nullable(),
+  active: z.boolean(),
+}).strict()
+
 export const DevWorkSessionSchema = z.object({
   /** A T3 link id or a native session id; unique together with `source`. */
   id: z.string().min(1).max(200),
   source: DevSessionSourceSchema,
+  lineage: DevWriterLineageSchema.optional(),
   role: DevSessionRoleSchema,
   title: z.string().max(300),
   state: DevSessionStateSchema,

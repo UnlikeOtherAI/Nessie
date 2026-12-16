@@ -1,0 +1,98 @@
+import { z } from 'zod'
+import type { DevThreadLink, PrismaClient } from '@prisma/client'
+import { deliveryReceipt, invalidateReview, reviewBlocksDelivery, sha } from './ticket-work-delivery.js'
+import { currentWriter, readWriter, type TicketWriter } from './dev-ticket-writer.js'
+import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
+import type { DevT3Client } from '@nessie/mcp-manage'
+import { providersFor } from './dev-ticket-workspace.js'
+import { monitorProvider } from './dev-ticket-placement.js'
+import { publisher, reconcilePull } from './dev-ticket-pull-request.js'
+
+export const reviewInput = z.object({ sessionId: z.string().uuid(), head: sha }).strict()
+const result = z.object({
+  key: z.string().uuid(), head: sha,
+  verdict: z.enum(['approved', 'changes_requested']),
+  findings: z.array(z.string().min(1).max(2000)).max(20),
+}).strict()
+const stale = () => new Error('The published ticket head or independent review policy changed.')
+
+// A review starts immediately on stock T3. Polling the same request reuses
+// the launch key, including when the first reply was lost. No local shell or
+// caller-supplied verdict participates in a review.
+export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, head: string,
+  runId: string, routes: WorkspaceReader, revalidate: () => Promise<void>, client: DevT3Client, forge = publisher) {
+  const number = writer.prNumber
+  if (!number || writer.prHead !== head || writer.pendingTurn) throw stale()
+  const route = await currentWriter(db, writer, link, routes)
+  const request = await forge(route)
+  const verify = () => reconcilePull(writer, route, { sessionId: writer.id, head }, request, async () => false)
+  const { pullRequestUrl: url } = await verify()
+  const transaction = async (save?: (receipt: z.infer<typeof deliveryReceipt>) => void) => {
+    await revalidate()
+    return db.$transaction(async tx => {
+      await currentWriter(tx, writer, link, routes, true)
+      const live = await readWriter(tx, writer.id)
+      const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })
+      const receipt = deliveryReceipt.parse(work.deliveryReceipt ?? {})
+      if (work.pullRequestUrl !== url || live?.prNumber !== number || live.prHead !== head
+        || live.pendingTurn || !receipt.deliveryPolicy || receipt.hold) throw stale()
+      if (save) save(receipt)
+      else if (!receipt.reviewKey || receipt.reviewSessionId) invalidateReview(receipt)
+      await tx.agentTicketWork.update({ where: { id: writer.workId }, data: { deliveryReceipt: receipt } })
+      return receipt
+    })
+  }
+  const pending = await transaction()
+  const policy = pending.deliveryPolicy!
+  const key = pending.reviewKey!
+  const catalogue = await client.capabilities()
+  const allowed = providersFor(route, catalogue)
+  const candidates = catalogue.providers.filter(p => p && allowed.includes(p.providerInstanceId)
+    && monitorProvider(p.driverKind) === policy.provider && !p.constraints.length
+    && p.models.some(model => model?.id === policy.model))
+  const instanceId = candidates[0]?.providerInstanceId
+  if (!instanceId || candidates.length !== 1) throw stale()
+  const branch = 'nessie-review/' + key
+  await revalidate()
+  const launched = await client.launch({ projectId: writer.intent.t3ProjectId,
+    title: 'Review ticket ' + writer.taskId, clientRequestId: writer.id + '/review/' + key,
+    message: 'Review this PR independently without editing, committing, pushing or merging. Inspect only the pinned head. '
+      + 'Return a single JSON object as your final message. Use verdict "approved" only with no findings, otherwise '
+      + '"changes_requested". Include each finding as a string in findings. PR ' + url + '\n'
+      + JSON.stringify({ key, head, verdict: 'changes_requested', findings: [] }),
+    runtimeMode: 'approval-required', modelSelection: { instanceId, model: policy.model, options: [] },
+    workspaceStrategy: { type: 'worktree', branch, baseRef: head, startFromOrigin: false } })
+  if (!launched.runId || launched.threadId === writer.sessionId || launched.modelSelection.instanceId !== instanceId
+    || launched.modelSelection.model !== policy.model) throw stale()
+  const page = await client.read(launched.threadId, { beforePosition: Number.MAX_SAFE_INTEGER, limit: 100 })
+  const run = page.recentRuns?.find(r => r.runId === launched.runId)
+  if (page.thread.projectId !== writer.intent.t3ProjectId || page.thread.latestRunId !== launched.runId
+    || !run || run.model !== policy.model || run.providerInstanceId !== instanceId) throw stale()
+  const sessionId = key
+  if (['preparing', 'queued', 'starting', 'running', 'waiting'].includes(run.status)) {
+    return { sessionId, head, approved: false, pending: true }
+  }
+  if (run.status !== 'completed' || !run.startedAt || page.thread.branch !== branch
+    || !page.thread.worktreePath || page.thread.worktreePath === writer.worktree
+    || page.thread.runtimeMode !== 'approval-required') throw stale()
+  const item = page.items.findLast(i => i.runId === launched.runId && i.type === 'assistant_message')
+  if (!item?.text || item.textTruncated || item.status !== 'completed') throw stale()
+  const verdict = result.parse(JSON.parse(item.text))
+  const { findings } = verdict
+  const { provider, model } = policy
+  const turn = 1
+  if ((verdict.verdict === 'approved') !== (findings.length === 0) || verdict.head !== head
+    || verdict.key !== key) throw stale()
+  await verify()
+  const saved = await transaction(receipt => {
+    if (receipt.reviewKey !== key || receipt.reviewSessionId || digest(receipt.deliveryPolicy) !== digest(policy)
+      || receipt.reviews?.[sessionId]) throw stale()
+    receipt.t3Review = { writerId: writer.id, threadId: launched.threadId, runId: run.runId,
+      sessionId, head, repositoryId: route.repository.repositoryId, number }
+    receipt.reviewSessionId = sessionId
+    receipt.reviews = { ...receipt.reviews, [sessionId]: { turn, runId, key, terminal: true, provider, model,
+      policy: policy.versionId, head: findings.length ? null : head } }
+    receipt.openFindings = Object.fromEntries(findings.map((finding, i) => [sessionId + ':' + i, digest(finding)]))
+  })
+  return { sessionId, turn, head, approved: !reviewBlocksDelivery(saved, sessionId, head, turn), findings }
+}

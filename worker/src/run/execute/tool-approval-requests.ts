@@ -64,6 +64,8 @@ const describeGatedAction = (
   if (toolName === 'mail_calendar_rsvp') {
     return { headline: 'Respond to a calendar invitation', audience: 'The organizer will receive your RSVP' }
   }
+  if (toolName === 'dev_thread_provision') return { headline: 'Approve Computer setup',
+    audience: 'This lets the operator perform this setup once.' }
   return { headline: `Run ${toolName}`, audience: 'This acts on your account' }
 }
 
@@ -217,6 +219,9 @@ export const createToolApprovalRequest = async (
   //
   // Deliberately not every structurally gated tool: that set spans the browser
   // and calendar families, where an unpinned approval is the normal shape.
+  if (input.toolName === 'dev_thread_provision' && !input.requiredApproverUserId) {
+    throw new Error('A Computer owner is required for setup.')
+  }
   if (input.toolName === 'mailbox_send'
     && !(input.requiredApproverUserId ?? input.actorContext.actionContext.effectiveUserId)) {
     throw new Error(
@@ -241,14 +246,14 @@ export const createToolApprovalRequest = async (
       lockKey: `tool-invoke:${input.context.channel.organizationId}:${input.context.agent.id}`,
       matches: (pending) => pending.toolCallId === input.toolCallId,
       projectId: input.context.channel.projectId,
-      teamId: input.toolName.startsWith('adgoes_') ? input.context.channel.owningTeamId : input.context.channel.teamId,
+      teamId: input.toolName === 'dev_thread_provision' || input.toolName.startsWith('adgoes_') ? input.context.channel.owningTeamId : input.context.channel.teamId,
       reason: input.toolName === 'mailbox_send'
         ? 'Approval is required before sending from a connected mailbox.'
         : input.toolName === CLIENTS_REPLY_TOOL_ID
           ? 'Approval is required before replying to a customer.'
           : input.reason ?? `Tool ${input.toolName} requires approval before it can run.`,
       requiredApproverUserId:
-        input.toolName.startsWith('adgoes_') || exactPublication || isPersonApprovedTool(input.toolName)
+        input.toolName === 'dev_thread_provision' || input.toolName.startsWith('adgoes_') || exactPublication || isPersonApprovedTool(input.toolName)
           ? input.requiredApproverUserId
             ?? input.actorContext.actionContext.effectiveUserId
             ?? null

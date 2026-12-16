@@ -1,3 +1,7 @@
+import { preparePrivateTicketOwnerGrant } from '@nessie/runtime'
+import { executorInSelectedTeamWhere } from '@nessie/executor-manage'
+import { ApprovalResumeStateSchema } from '@nessie/schemas'
+import { openApprovalCard } from '../approval-card.js'
 import type { AgentRunNotice } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
 import { isPersonApprovedTool, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
@@ -88,12 +92,12 @@ const raiseApprovalAlert = async (
   },
 ): Promise<void> => {
   if (!input.userId) return
-  if (!isPersonApprovedTool(input.toolName)) return
+  if (input.toolName !== 'dev_thread_provision' && !isPersonApprovedTool(input.toolName)) return
   try {
-    await deps.prisma.userAlert.create({
+    await deps.prisma.userAlert.createMany({ skipDuplicates: true,
       data: {
         approvalRequestId: input.approvalId,
-        channelId: input.channelId,
+        channelId: input.toolName === 'dev_thread_provision' ? null : input.channelId,
         eventKey: `approval:${input.approvalId}`,
         kind: 'approval_requested',
         organizationId: input.organizationId,
@@ -115,6 +119,48 @@ const requestAction = async (deps: ExecutionDependencies, approvalId: string): P
   const row = await deps.prisma.approvalRequest.findUnique({ where: { id: approvalId }, select: { action: true } })
   const parsed = ApprovalActionSchema.safeParse(row && approvalDisplayAction(row.action))
   return parsed.success ? parsed.data : APPROVAL_ACTIONS.toolInvoke
+}
+
+// Never copy the ticket, model response or checkpoint to an owner outside the channel.
+type CardDeps = Pick<ExecutionDependencies, 'prisma' | 'realtimeTransport' | 'humanAuthorityAdmission'>
+export async function deliverOwnerSetupCard(deps: CardDeps, payload: Pick<RunExecuteJobPayload, 'actorContext'>,
+  context: { channel: { id: string; organizationId: string }; agent: { id: string }; run: { threadId: string } },
+    approvalId: string, action: ApprovalAction) {
+  const organizationId = context.channel.organizationId
+  const teamId = payload.actorContext.tenant.teamId
+  if (!teamId) return
+  const approval = await deps.prisma.approvalRequest.findFirst({ where: {
+    id: approvalId, teamId, organizationId, agentId: context.agent.id, status: 'pending',
+    toolName: 'dev_thread_provision',
+  }, select: { requiredApproverUserId: true, resumeState: true } })
+  const owner = approval?.requiredApproverUserId
+  if (!owner) return
+  const delivered = await deps.prisma.userAlert.findFirst({ where: { organizationId, userId: owner,
+    approvalRequestId: approvalId, messageId: { not: null } }, select: { channelId: true } })
+  if (delivered?.channelId) return { userId: owner, channelId: delivered.channelId }
+  const org = await deps.prisma.organization.findUniqueOrThrow({ where: { id: organizationId },
+    select: { externalOrgId: true } })
+  let ownerGrant
+  if (org.externalOrgId) {
+    const saved = ApprovalResumeStateSchema.parse(approval.resumeState)
+    const args = saved.args
+    if (!deps.humanAuthorityAdmission || typeof args.machineId !== 'string') throw new Error('Missing Computer authority.')
+    const machine = await deps.prisma.executor.findFirstOrThrow({ where: { id: args.machineId, organizationId,
+      pairingOwnerUserId: owner, removedAt: null, status: { notIn: ['revoked', 'pending_pairing'] },
+      AND: [await executorInSelectedTeamWhere(deps.prisma, { organizationId, teamId })] },
+    select: { pairingUoaIdentity: true } })
+    if (!machine.pairingUoaIdentity) throw new Error('Missing Computer owner.')
+    const prepared = await preparePrivateTicketOwnerGrant(deps.humanAuthorityAdmission, { ownerUserId: owner,
+      origin: { organizationId, teamId, userId: owner, uoaIdentity: machine.pairingUoaIdentity } })
+    if (!prepared.grant) throw new Error('Computer owner admission not confirmed.')
+    ownerGrant = prepared.grant
+  }
+  const copies = await openApprovalCard(deps, {
+    organizationId, teamId, agentId: context.agent.id, originThreadId: context.run.threadId,
+    originChannelId: context.channel.id, content: '', assistantCopiesOnly: true, ownerGrant,
+    approverUserIds: [owner], gate: { action, approvalId, status: 'pending', toolName: 'dev_thread_provision' },
+  })
+  return { userId: owner, channelId: copies.find(copy => copy.userId === owner)?.channelId ?? context.channel.id }
 }
 
 export const suspendRunForApproval = async (
@@ -163,19 +209,20 @@ export const suspendRunForApproval = async (
   // approval raised by a schedule at 06:00 needs the bell, or it expires
   // unseen — the failure the plan named and the reason this is durable rather
   // than push-only.
-  await raiseApprovalAlert(deps, {
-    approvalId: input.approvalId,
-    channelId: context.channel.id,
-    organizationId: context.channel.organizationId,
-    toolName: input.toolName,
-    userId: payload.actorContext.actionContext.effectiveUserId ?? null,
-  })
-
+  const setup = input.toolName === 'dev_thread_provision'
   await applySuspendedState(deps, payload, context, {
-    agentStatus: 'waiting_approval',
-    invocations: input.invocations,
-    runStatus: 'waiting_approval',
+    agentStatus: 'waiting_approval', invocations: input.invocations, runStatus: 'waiting_approval',
   })
+  const approval = setup ? await deps.prisma.approvalRequest.findUnique({ where: { id: input.approvalId },
+    select: { requiredApproverUserId: true } }) : null
+  await raiseApprovalAlert(deps, {
+    approvalId: input.approvalId, channelId: context.channel.id, organizationId: context.channel.organizationId,
+    toolName: input.toolName,
+    userId: setup ? approval?.requiredApproverUserId ?? null
+      : payload.actorContext.actionContext.effectiveUserId ?? null,
+  })
+  if (setup) await deliverOwnerSetupCard(deps, payload, context, input.approvalId, action)
+    .catch(() => console.warn('[worker.approval-card] owner delivery pending', { approvalId: input.approvalId }))
   await deps.realtimeTransport.publishWs(buildScopes(context), {
     data: {
       action,
@@ -186,4 +233,20 @@ export const suspendRunForApproval = async (
     },
     event: 'approval.needed',
   })
+}
+
+/** The parked approval is also the retry record. A row lock in openApprovalCard
+ * makes concurrent retries from different workers idempotent. */
+export async function retrySetupCards(deps: CardDeps) {
+  const pending = await deps.prisma.approvalRequest.findMany({ where: { toolName: 'dev_thread_provision',
+    status: 'pending', run: { status: 'waiting_approval' } }, orderBy: { id: 'asc' },
+    select: { id: true, agentId: true, resumeState: true, run: { select: { threadId: true,
+      thread: { select: { channel: { select: { id: true, organizationId: true } } } } } } } })
+  for (const row of pending) {
+    const state = ApprovalResumeStateSchema.safeParse(row.resumeState)
+    if (!state.success || !row.run || !row.agentId) continue
+    await deliverOwnerSetupCard(deps, state.data, { run: row.run, channel: row.run.thread.channel,
+      agent: { id: row.agentId } }, row.id, APPROVAL_ACTIONS.toolInvoke)
+      .catch(() => console.warn('[worker.approval-card] retry pending', { approvalId: row.id }))
+  }
 }

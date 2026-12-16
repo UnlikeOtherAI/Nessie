@@ -216,7 +216,16 @@ export const DevPlacementViewSchema = z.object({
 }).strict()
 export type DevPlacementView = z.infer<typeof DevPlacementViewSchema>
 
-export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true, projects: true })
+export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true, projects: true }).extend({
+  writer: z.object({ requestKey: z.string().uuid(), sessionId: z.string().uuid() }).optional(),
+  workspaces: z.array(z.object({
+    t3ProjectId: z.string(), installed: z.array(z.string()), choices: z.array(z.object({
+      driver: z.string(), choiceId: z.string(), models: z.array(z.object({
+        model: z.string(), effortOptionId: z.string().nullable(), efforts: z.array(z.string()),
+      })),
+    })),
+  })).optional(),
+})
 const t3Model = z.string().min(1).max(200)
 export const DevT3SelectionSchema = z.object({
   environmentId: z.string().uuid(), t3ProjectId: z.string().min(1).max(200),
@@ -239,3 +248,14 @@ export const DevAgentCapacitySchema = z.object({
   unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),
   placement: DevPlacementSchema.nullable(),
 }).strict()
+
+// Ticket runs receive a projection of admission facts only. Strip private labels,
+// load, subscription records, raw capacities and any fields added to telemetry.
+export const TicketPlacementCatalogueSchema = z.object({
+  catalogue: z.literal('ticket-placement/v1'),
+  machines: z.array(z.object({ id: z.string().uuid(), platform: DevPlatformSchema.nullable(),
+    now: z.object({ sessions: DevUseNowSchema, builds: DevUseNowSchema }),
+    environments: z.array(DevCapacityEnvironmentSchema) })),
+  unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),
+  placement: DevPlacementSchema.nullable(),
+})

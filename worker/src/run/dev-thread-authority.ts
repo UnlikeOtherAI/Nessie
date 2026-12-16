@@ -217,9 +217,10 @@ export async function authorizeDevEnvironment(ctx: BuiltinToolRuntimeContext, en
       consumedSources.add({ scopeType: 'project', scopeId: task.projectId })
     }
   }
-  consumedSources.add({ scopeType: 'user', scopeId: instance.installedBy })
+  // The grant lends ticket operations to the project. Only a personal turn reads as the installer.
+  if (!run.ticketWorkId) consumedSources.add({ scopeType: 'user', scopeId: instance.installedBy })
   return { env: { ...env, instanceId: env.instanceId }, ownerUserId: run.ticketWorkId ? null : instance.installedBy,
-    triggerId: run.triggerId, organizationId, teamId, projectId }
+    workId: run.ticketWorkId, triggerId: run.triggerId, organizationId, teamId, projectId }
 }
 
 export async function authorizeDevThread(ctx: BuiltinToolRuntimeContext, environmentId: string, taskId: string) {

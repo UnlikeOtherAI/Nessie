@@ -29,7 +29,7 @@
       "<strong>Nessie Computer discovers it automatically.</strong> When Nessie Computer runs on the same machine as T3 Code, Dev automatically loads your T3 sessions in T3 mobile’s exact layout (project badges, status colours, pull-request counts, model icons and Active, Working, Snoozed and Settled shelves) and exposes a local t3-code MCP server.",
       "<strong>Agents with access to your computer can interact with T3 via MCP automatically.</strong> Any agent allowed on that computer (such as your CTO agent) can discover t3-code via tool_catalog, load the compact t3-mcp skill, and list, read, start or message threads without extra OAuth or per-tool grants.",
       "<strong>You can answer and steer threads from Dev or T3 Code at any time.</strong> Clicking any T3 session in Dev opens it in Nessie’s T3 session view—with Terminal, Branches and Workspace drawers and silent agent steering—or opens it via <strong>Open in T3 Code</strong>.",
-      "<strong>A thread Nessie starts for a ticket is an ordinary T3 Code thread.</strong> It appears in T3 Code’s own apps beside the developer’s other threads."
+      "<strong>A thread Nessie starts for a ticket is an ordinary T3 Code thread.</strong> It appears in T3 Code’s own apps beside the developer’s other threads. The ticket shows the working branch and the model reported for the last run. After a disconnect, resume the same session. A new push clears the previous review. The Computer owner approves each setup request separately. In Dev, ticket threads are read-only."
     ],
     "native": "Coding sessions that Nessie Computer runs itself still work as before: they appear in the same lists, and their owner answers them on their own page in Dev."
   },

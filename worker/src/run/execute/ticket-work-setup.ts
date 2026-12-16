@@ -133,6 +133,10 @@ export const TICKET_WORK_HOST_OUTPUT_REFUSAL = 'This run has read the machine\'s
 
 export const TICKET_WORK_HOST_OUTPUT_WRITES: ReadonlySet<string> = new Set([
   'ticket_comment_add', 'ticket_move', 'ticket_transition', 'check_back_in',
+  // Each Dev handler verifies the exact work and project from the run and the
+  // session or task. No arbitrary Dev destination or general ticket edit is admitted.
+  'dev_thread_start', 'dev_thread_send', 'dev_thread_recover', 'dev_thread_interrupt',
+  'dev_thread_publish', 'dev_thread_provision', 'dev_thread_review',
 ])
 
 const WRITING_TOOL_IDS: ReadonlySet<string> = new Set(

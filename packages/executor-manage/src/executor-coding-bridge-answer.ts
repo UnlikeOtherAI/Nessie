@@ -9,7 +9,7 @@ export type CodingBridgeAnswer =
   /** The bridge answered: its JSON body. */
   | { body: Record<string, unknown>; document: Record<string, unknown>; kind: 'answer' }
   /** The bridge refused, with its own code and fixed text. */
-  | { code: string; document: Record<string, unknown>; kind: 'bridge_error'; message: string }
+  | { beforeSpawn?: boolean; code: string; document: Record<string, unknown>; kind: 'bridge_error'; message: string }
   /** The daemon or the lane refused before the bridge answered. */
   | { document: Record<string, unknown>; kind: 'refusal' }
   /** Not a result document at all: the toolset's own plain-text answer. */
@@ -38,6 +38,7 @@ export const parseCodingBridgeDocument = (document: Record<string, unknown> | nu
       code: typeof body.code === 'string' ? body.code : 'coding_session_unavailable',
       document,
       kind: 'bridge_error',
+      ...(body.startPhase === 'refused_before_spawn' ? { beforeSpawn: true } : {}),
       message: typeof body.message === 'string' ? body.message : 'The coding-sessions bridge refused the call.',
     }
   }

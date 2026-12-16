@@ -1,4 +1,17 @@
 {
+  "setup": {
+    "audience": "This lets the operator perform this setup once.",
+    "yes": "Yes",
+    "no": "No",
+    "install": "May an operator install {{component}} on {{machine}}?",
+    "provision": "May an operator provision {{machine}} with {{component}}?"
+  },
+  "writer": {
+    "configured": "Configured",
+    "observed": "Last run",
+    "session": "Session",
+    "generation": "Work generation"
+  },
   "lease": {
     "localApps": "local apps",
     "until": "until {{time}}",
