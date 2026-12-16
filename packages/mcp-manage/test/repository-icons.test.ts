@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { parseGitHubRepository } from '../src/github-repository.js'
 import type { StoreFileInput } from '@nessie/runtime'
 
 import {
@@ -135,4 +136,9 @@ test('does not take an icon from a different server in the same descriptor', asy
   assert.equal(result, null)
   assert.equal(calls.length, 0)
   assert.equal(urls.length, 2)
+})
+
+test('a non-default port does not identify the authorised GitHub repository', () => {
+  assert.equal(parseGitHubRepository('https://github.com:8443/owner/app'), null)
+  assert.deepEqual(parseGitHubRepository('https://github.com:443/owner/app'), { owner: 'owner', repository: 'app' })
 })

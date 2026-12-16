@@ -30,6 +30,11 @@ export const triggerCatalogueSection = (): string[] => [
 
 export const ticketWorkFactsSection = (): string[] => [
   'Ticket workflows are configured conversationally by Project Manager from Configure Board Settings:',
+  bullet('Read project_setup_read for the selected project. Explain missing grants, who can fix them and the next link. '
+    + 'Visibility never authorises a launch. Saving starts nothing. For Run now only use admission manual, '
+    + 'onAssignment false and pickup null. Only the signed-in editor can confirm on the assigned ticket. '
+    + 'For both human actions in either order use admission assignment_and_column, onAssignment true, '
+    + 'pickup.columns by ID and assignOnPickup false. Neither mode starts epics.'),
   bullet('Set onAssignment to start when a board editor assigns a ticket to the trigger agent. '
     + 'Set pickup.columns to start when a board editor creates or moves a ticket there, including To Do. '
     + 'assignOnPickup assigns an unassigned ticket to that agent. Automated events do not authorize new work.'),

@@ -12,17 +12,72 @@ Column headings have no configuration menu. Existing start-rule badges remain
 read-only context. The ordinary Triggers surface can inspect and edit saved
 rules, but there is no second board-specific setup dialog or machine-access form.
 
+## Project setup
+
+The CTO with Project operator access can use `project_setup_read` on the
+requester's own live turn. This read is machine-only through the CTO,
+Project Manager and Agent Designer tools. The board settings conversation
+is the app doorway. There is no separate HTTP setup endpoint. Background,
+restart, resume-run and continuation calls are refused. All three tools
+use the selected team and live board editor access. Read the native board,
+column and agent IDs, public room bindings and enabled ticket tools. If there is
+no board, offer the existing board creation flow. A connected GitHub repository
+identifies a source only. It grants no write access.
+
+A private CTO conversation can issue a 24-hour reference. Give the requester
+its ID and version. In the chosen project's room, pass those as `resume` with the
+project and agent IDs. Recheck the original person, team, grant, destination,
+board, columns, chosen repository source, environment, T3 project and Computer.
+Only selection IDs, scope, version and expiry are stored. Never forward messages.
+The selected Computer must still match its environment. For a selected GitHub
+source, compare the fresh T3 project’s Git remote to that repository without
+returning its URL. A matching project ID alone means reachable. Confirmation
+requires a matching authorised repository. A mismatched remote leaves the
+project reachable but unconfirmed and blocks saving or resuming that selection. Compare
+the remote inside the T3 client. A plan or manual rule needs no start column. Check private
+assignments and organisation Computer grants in the selected team, then use
+Dev’s build admission for the selected machine. A Computer owner assigns the agent in Computers. The requester grants
+T3 Code in Accounts. Check a specific environment and T3 project again after
+changes. The read never opens a thread. A visible test route, Computer or
+workspace does not authorise launch. Keep setup replies private.
+
 ## Configuration
 
 A `ticket_changed` rule has one board, a destination public project channel the
 agent is bound to, and these settings:
 
+- `admission` defaults to the existing independent starts. Saving a rule never
+  starts work. For `manual`, turn off assignment and omit pickup. For
+  `assignment_and_column`, turn on assignment, select at least one column and
+  turn off automatic assignment. A board editor must explicitly assign the
+  agent and a board editor must place the ticket in a selected column, in
+  either order. Explicit assignment on creation counts, including creation
+  directly in the selected set. Store the column IDs in `combinedColumnIds`
+  with `onAssignment: false` and `pickup: null` so older dispatchers cannot
+  start from either half. Starting or resuming parked work requires both events
+  to match the current rule revision and ticket start generation under lock.
+  Clearing a mover’s automatic assignment still allows the first assignment to
+  the agent. Removing and reassigning that agent requires a fresh column entry.
+  The latest human move within the set may complete the pair before delayed
+  dispatch. When a later event supersedes either half, write no skip, even
+  for a refused re-entry.
+  An active re-entry needs the current column event and a board editor,
+  even if a rule edit or migration left no assignment proof. The entry used
+  to start work cannot also wake it on replay. A parked resume needs both
+  proofs again. A move into an end column requests a final wake. Under the
+  Goal lock, check the proposed state before resuming, answering a question
+  or recording history. A closed or suspended Goal leaves the wake skipped.
+  Legacy queue recovery also waits for an eligible Goal.
+  A competing assignment-only rule or
+  overlapping pickup for the same types is refused across shared agents.
+  A different agent’s private assignment rule cannot block or identify itself.
 - `onAssignment`: a board editor assigning a ticket to this agent starts work.
 - `pickup.columns`: a board editor creating or moving a ticket into these columns
   starts work. To Do is allowed. `assignOnPickup` assigns an unassigned ticket
   to the configured agent in the ticket mutation.
 - `typeIds`: optional ticket-type ids from that board; empty means every type,
-  including epics. Disjoint type rules may share a column. Overlapping column
+  including epics for legacy automatic rules only. Manual and combined starts
+  exclude epics, externally linked tickets and managed boards. Disjoint type rules may share a column. Overlapping column
   rules, or assignment rules for the same agent and types, are refused under the
   board lock.
 - `follow`: changes that continue existing work, including optional source events.
@@ -376,9 +431,34 @@ identity and never receives the editor as its effective user.
 A resumed rule only admits events after its resume cutoff. An assignment start
 must also match the ticket’s current assignment revision, even when the same
 agent was assigned again. A board editor can open an assigned ticket and use
-**Run now** next to an active assignment trigger to request a single start.
-The worker rechecks the assignment, board, type and rule, and guards against
-duplicate live work. The request does not change the assignment or the rule.
+**Run now** next to a manual or active assignment rule. The signed-in editor
+reviews the server's preview and confirms one ticket. The ten-minute proof
+binds the person, team, board, rule revision, agent, assignment, column entry,
+type, title, purpose, detail, ordered Eval versions and ticket start generation.
+Confirmation consumes the generation under the ticket lock and records
+`work_start_confirmed`. Older workers ignore that event. Stopping or completing a Goal advances
+the generation again and invalidates queued pairs. Other tabs need a fresh
+review. Retrying the same press returns its original receipt. Dispatch checks
+the receipt and live selection again before creating a writer.
+
+Guarded work records its ticket start generation at admission. A terminal
+record consumes that generation for the rule, including when standing access
+ends without locking the ticket. A queued move cannot reuse it. The first new
+assignment or column event after the end advances the generation under the
+ticket lock. Both halves must be fresh to start combined work again.
+
+Work keeps its approval until the first execution claim. The worker refreshes
+the roster, then locks the original authorizer’s and editors’ local organisation,
+team and project memberships in user ID order before the trigger, matching
+private-owner deactivation. It locks the exact trigger revision, ticket, Goal,
+thread run slot, standing policies in ID order and work record before claiming
+the run. For combined starts it rechecks both event IDs, both editors and the
+current pair. For manual starts it rechecks the confirming editor and snapshot.
+An upstream UOA change after the roster read can still arrive after the claim.
+Brief and Eval edits advance a revision even when the old
+content is restored. Changed approvals cancel pending work. Both buttons are
+excluded from the page tools and ignore synthetic clicks. No agent tool,
+paired MCP call or prepared card can issue or confirm this start.
 
 Deleting a ticket trigger retires it and ends its live work and standing machine
 access. Its deliveries and ticket work history retain their original trigger

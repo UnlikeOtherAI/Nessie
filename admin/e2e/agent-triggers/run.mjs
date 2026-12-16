@@ -1,3 +1,4 @@
+import { projectSetup } from './project-setup.mjs'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -95,7 +96,7 @@ const assertWorkflowPicker = async (dialog) => {
     'no agent-only type is named anywhere in a workflow create')
   await dialog.locator('#trigger-target-kind').selectOption('agent')
   assert.deepEqual(await radioValues(dialog), AGENT_TYPES, 'switching to an agent offers both')
-  await dialog.getByText('Document change', { exact: true }).click()
+  await dialog.locator('input[value="document_changed"]').check()
   await dialog.locator('#trigger-target-kind').selectOption('workflow')
   assert.equal(await dialog.locator('input[type="radio"][value="manual"]').isChecked(), true,
     'moving a document trigger to a workflow falls back to manual')
@@ -113,7 +114,7 @@ const assertTargetLocked = async (dialog, label) => {
 
 /** Pick Ticket change and check what its form offers before anything is typed. */
 const openTicketForm = async (dialog, label) => {
-  await dialog.getByText('Ticket change', { exact: true }).click()
+  await dialog.locator('input[value="ticket_changed"]').check()
   const channel = dialog.locator('#trigger-channel')
   assert.deepEqual(
     await channel.locator('option').evaluateAll((nodes) => nodes.map((node) => node.textContent)),
@@ -171,6 +172,9 @@ try {
       continue
     }
 
+    await projectSetup(browser, options)
+    if (process.argv.includes('--project-setup-only')) continue
+
     // 1. The picker, as every create opens.
     {
       const { context, dialog, errors, page } = await openDialog(browser, options, 'create')
@@ -180,7 +184,7 @@ try {
       if (name === 'desktop') {
         // The picker still posts what was picked, through the create the Triggers page uses.
         await dialog.getByLabel('Trigger name').fill('Check the board')
-        await dialog.getByText('Webhook', { exact: true }).click()
+        await dialog.locator('input[value="webhook"]').check()
         assert.equal(await dialog.locator('input[type="radio"][value="webhook"]').isChecked(), true)
         await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
         await dialog.waitFor({ state: 'detached' })
@@ -311,6 +315,7 @@ try {
       assert.equal(body.nextRunAt, undefined, 'a ticket trigger has no schedule')
       assert.deepEqual(body.config, {
         boardId: BOARD,
+        boardResearch: null,
         endOn: [{ category: 'done' }],
         onAssignment: true,
         typeIds: ['60000000-0000-4000-8000-000000000401'],

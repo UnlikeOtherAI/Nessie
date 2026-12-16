@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  writeTicketWorkThreadRow,
+  closeTicketWorkQuestion, recordTicketWorkActivity, syncTicketWorkClock, writeTicketWorkThreadRow,
 } from '@nessie/executor-manage'
 import {
   AuthorizedActionContextSchema, GoalMetadataSchema, goalView, HumanAuthorizationOriginSchema,
@@ -10,6 +10,7 @@ import {
   type TicketWorkKickoffEvent,
   type TicketWorkKickoffMetadata,
 } from '@nessie/schemas'
+import { lockGoal } from '@nessie/team-admin'
 import { insertMessageBasis } from '@nessie/runtime'
 import { channelRoomTeamId } from '@nessie/db'
 
@@ -50,6 +51,9 @@ export type TicketWorkRunTarget = {
   deliveryId: string
   /** The independent source rule, when a document delivery wakes this work. */
   deliveryTriggerId?: string
+  answerQuestion?: boolean
+  resumeParked?: boolean
+  by?: string | null
 }
 
 export type TicketWorkRunOutcome =
@@ -162,13 +166,17 @@ export const rerenderTicketWorkKickoff = async (
   return content
 }
 
+// Call only under the Goal lock, with the proposed status after this wake.
+export const goalAllowsTicketWake = (id: string, status: string, metadata: Prisma.JsonValue) =>
+  !metadata || goalView({ kind: 'ticket_work', id }, status, GoalMetadataSchema.parse(metadata)).state === 'active'
+
 export const queueTicketWorkRun = async (
   tx: Prisma.TransactionClient,
   input: TicketWorkRunTarget,
 ): Promise<TicketWorkRunOutcome> => {
   const { work, trigger } = input
   // Goal owner locks precede the thread lock, matching Stop and continuation.
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`goal:ticket_work:${work.id}`}, 0))`
+  await lockGoal(tx, { kind: 'ticket_work', id: work.id })
   // The claim/drain lock next: the record's wake count and its pending
   // kickoff are then read consistently with every other wake and drain.
   await lockThreadRunSlot(tx, { agentId: trigger.agentId, threadId: work.threadId })
@@ -176,10 +184,20 @@ export const queueTicketWorkRun = async (
     where: { id: work.id },
     select: { wakeCount: true, status: true, goalMetadata: true, ownerOrigin: true },
   })
-  if (record.goalMetadata && goalView({ kind: 'ticket_work', id: work.id }, record.status,
-    GoalMetadataSchema.parse(record.goalMetadata)).state !== 'active') {
+  // Evaluate the proposed resume without changing the record. In particular,
+  // a pause or missing Goal evidence still wins over a human re-entry.
+  const resume = input.resumeParked && record.status === 'parked'
+  const status = resume ? 'active' : record.status
+  if (!goalAllowsTicketWake(work.id, status, record.goalMetadata)) {
     return { kind: 'suppressed', reason: 'goal_suspended' }
   }
+  if (resume) {
+    await tx.agentTicketWork.update({ where: { id: work.id }, data: { status: 'active', stateReason: null } })
+    await syncTicketWorkClock(tx, work.id, new Date())
+    await recordTicketWorkActivity(tx, { by: input.by, eventType: 'work_resumed', status: 'active', reason: null,
+      work: { ...work, agentId: trigger.agentId, triggerId: trigger.id } })
+  }
+  if (input.answerQuestion) await closeTicketWorkQuestion(tx, work.id)
   const touch = { lastWakeAt: new Date(), lastWakeReason: input.event.reason }
   const row = () => writeTicketWorkThreadRow(tx, {
     threadId: work.threadId,

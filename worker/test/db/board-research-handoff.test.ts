@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { observeTicketDeliveryLocks } from './ticket-delivery-locks.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -120,8 +121,9 @@ test('scoped dossier persists and reads its full bytes with chunks and links, sk
       crmReadbackEffectId: receipt.effectId }))
     await runBoardResearchReadyTool(f.context, ready)
     const handoff = { ...f.job, readyEventId: work.researchReadyEventId }
-    await Promise.all([dispatchBoardResearchHandoff(f.prisma, handoff, f.authority.admission),
-      dispatchBoardResearchHandoff(f.prisma, handoff, f.authority.admission)])
+    const observed = observeTicketDeliveryLocks(f.prisma, f.trigger.id, f.receiving.id)
+    await Promise.all([dispatchBoardResearchHandoff(observed, handoff, f.authority.admission),
+      dispatchBoardResearchHandoff(observed, handoff, f.authority.admission)])
     assert.equal(await f.prisma.agentTicketWork.count({ where: { taskId: f.first.id, agentId: f.coordinator.id } }), 1)
     const coordinatorWork = await f.prisma.agentTicketWork.findFirstOrThrow({ where: { taskId: f.first.id,
       agentId: f.coordinator.id } })

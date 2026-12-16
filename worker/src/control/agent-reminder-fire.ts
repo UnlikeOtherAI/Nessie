@@ -13,6 +13,7 @@ import { readRunAuthorityOrigin, resolveChannelOwningTeamId, runTriggerContribut
 
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { settleTicketDelivery } from './ticket-trigger-settle.js'
+import { lockTicketWake } from './ticket-wake-lock.js'
 import { createTicketWorkSeam } from './ticket-work.js'
 import type { TicketWorkSeam } from './ticket-work-seam.js'
 import type { RetryContext } from './trigger-run.js'
@@ -309,12 +310,9 @@ export const fireTicketWorkReminder = async (
     ...(options.retry
       ? { retry: options.retry }
       : {
-          // In the order every wake of the record takes its locks — the
-          // thread's run slot, then the record — and only then the reminder,
-          // after the record as a move's teardown takes them: no cycle.
+          // Lock the record before its reminder, matching teardown.
           claim: async (tx) => {
-            await lockThreadRunSlot(tx, { agentId, threadId: work.threadId })
-            await tx.$queryRaw(Prisma.sql`SELECT id FROM agent_ticket_work WHERE id = ${work.id}::uuid FOR UPDATE`)
+            await lockTicketWake(tx, work.id, work.taskId)
             return (await lockPendingReminder(tx, reminder.id)) && (await markFired(tx, reminder.id, now)).count > 0
           },
         }),

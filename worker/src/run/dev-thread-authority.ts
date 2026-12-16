@@ -26,6 +26,22 @@ const liveRun = (ctx: BuiltinToolRuntimeContext) => ctx.prisma.run.findFirst({
   include: { ticketWork: true, agent: true },
 })
 
+type SetupRequester = { userId: string; messageId: string }
+const isSetupTurn = ({ run }: BuiltinToolRuntimeContext, live: NonNullable<Awaited<ReturnType<typeof liveRun>>>,
+  asker: SetupRequester) => !(asker.messageId !== run.messageId || !run.interactive || live.triggerId
+    || live.continuationOfRunId || live.restartOfRunId || run.resumedByUserId
+    || live.triggerDeliveryId || live.delegationInvocationId || live.launchParentRunId
+    || (live.principalUserId && live.principalUserId !== asker.userId)
+    || (run.batchMessageIds && !run.batchMessageIds.includes(run.messageId)))
+
+export const isManagerSetupTurn = async (ctx: BuiltinToolRuntimeContext, asker: SetupRequester) => {
+  const live = await liveRun(ctx)
+  return live && !live.ticketWorkId && !live.agent.deletedAt
+    && live.agent.systemSlug === ctx.runContext?.agent.systemSlug
+    && (live.agent.systemSlug === 'project-manager' || live.agent.systemSlug === 'agent-designer')
+    && isSetupTurn(ctx, live, asker)
+}
+
 async function verifiedTicket(ctx: BuiltinToolRuntimeContext, run: Awaited<ReturnType<typeof liveRun>>) {
   if (!run?.ticketWork) return null
   const work = run.ticketWork
@@ -76,16 +92,12 @@ export async function authorizeDevReadiness(ctx: BuiltinToolRuntimeContext, proj
     return { organizationId, teamId, projectId: ticket.projectId, taskId: ticket.taskId, requesterId: null }
   }
   const asker = liveRequesterOf(consumedSources, actorContext)
-  if (!projectId || !asker || asker.messageId !== run.messageId || !run.interactive || live.triggerId
-    || live.continuationOfRunId || live.restartOfRunId || run.resumedByUserId
-    || live.triggerDeliveryId || live.delegationInvocationId || live.launchParentRunId
-    || (live.principalUserId && live.principalUserId !== asker.userId)
-    || (run.batchMessageIds && !run.batchMessageIds.includes(run.messageId))) throw denied()
+  if (!projectId || !asker || !isSetupTurn(ctx, live, asker)) throw denied()
   const { userId } = asker
   const facts = await loadProjectOperatorFacts(prisma, {
     actorId: userId, actorType: actorContext.actor.actorType, agentId, channelId: channel.id, organizationId,
     batchMessageIds: [run.messageId, ...live.drainedMessageIds, ...(run.batchMessageIds ?? [])],
-    effectiveUserId: actorContext.actionContext.effectiveUserId, interactive: run.interactive,
+    effectiveUserId: actorContext.actionContext.effectiveUserId, interactive: run.interactive === true,
     messageId: run.messageId, purpose: actorContext.actionContext.purpose, resumedByUserId: run.resumedByUserId,
     runId: run.id, threadId: run.threadId,
   })
@@ -101,7 +113,8 @@ export async function authorizeDevReadiness(ctx: BuiltinToolRuntimeContext, proj
         members: { some: { userId }, every: { userId } }, agentBindings: { every: { agentId } },
       } : { OR: [{ visibility: 'public' }, { members: { some: { userId } } }] }),
     } } })) throw denied()
-  return { organizationId, teamId, projectId, taskId: null, requesterId: userId }
+  return { organizationId, teamId, projectId, taskId: null, requesterId: userId,
+    privateChat: Boolean(facts.channel?.dmKey) }
 }
 
 export async function devReadinessEnvironments(ctx: BuiltinToolRuntimeContext,

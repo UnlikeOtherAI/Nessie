@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Choose when the CTO starts a ticket",
+  "changes": [
+    "Check project access in a private chat and resume setup in the project room within 24 hours. Saving the plan starts no work.",
+    "Review the brief and Evals before starting one assigned ticket, or require both assignment and entry into a chosen column in either order.",
+    "If the brief or Evals change before work begins, review the ticket again. Stopping or completing a Goal invalidates pending starts and open confirmations in other tabs. Manual and combined starts apply to native tickets other than epics.",
+    "When a rule requires both actions, each editor must still have access when work starts. After work ends, assign the agent again and move the ticket into a start column to begin again."
+  ]
+}

@@ -151,6 +151,8 @@ export const getTriggerTypeLabel = (trigger: AgentTriggerRecord): string => {
 export const getTicketTriggerSummary = (config: unknown): string => {
   const parsed = TicketChangedStoredConfigSchema.safeParse(config)
   if (!parsed.success) return triggerText('summary.configNeedsAttention')
+  if (parsed.data.admission === 'manual') return triggerText('ticket.manual')
+  if (parsed.data.admission === 'assignment_and_column') return triggerText('ticket.both')
   const columns = parsed.data.pickup?.columnIds.length ?? 0
   if (columns === 0) return triggerText('summary.ticketNone')
   return triggerText(columns === 1 ? 'summary.ticketOne' : 'summary.ticketMany', { count: columns })

@@ -7,6 +7,7 @@ import type { ZodError } from 'zod'
 export type TriggerConfigRefusal = {
   path: string
   reason: string
+  code?: 'assignmentConflict' | 'manualConflict' | 'nativeOnly' | 'noEpicTypes'
   /** The other trigger a one-pickup-per-column refusal is about. */
   triggerId?: string
 }

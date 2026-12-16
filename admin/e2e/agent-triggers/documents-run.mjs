@@ -52,7 +52,7 @@ const optionTexts = (select) =>
 export const documentForm = async (browser, { name, options }) => {
   const width = options.viewport.width
   const { context, dialog, errors, page } = await openDialog(browser, options, 'document')
-  await dialog.getByText('Document change', { exact: true }).click()
+  await dialog.locator('input[value="document_changed"]').check()
   assert.deepEqual(
     (await optionTexts(dialog.locator('#trigger-channel'))).map(([text]) => text),
     ['Nessie / #engineering'],

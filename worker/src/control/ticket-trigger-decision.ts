@@ -45,6 +45,8 @@ export type TicketEventFacts = {
    */
   answeredWorkIds?: readonly string[]
   ticketTypeId?: string | null
+  pairedColumnId?: string | null
+  pairedEventId?: string | null
   assignedAgentId?: string | null
 }
 
@@ -141,12 +143,37 @@ export const decideTicketTrigger = (
 ): TicketTriggerDecision => {
   const pickupColumnIds = new Set(trigger.config.pickup?.columnIds ?? [])
   const liveWork = work?.live ? work : null
+  if (event.eventType === 'column_entered' && event.toColumnId) {
+    // End first: a column that ends work never starts it.
+    if (endColumnIds(trigger.config, trigger.columns).has(event.toColumnId)) {
+      if (!work) return IGNORE
+      // The agent's own move wakes nothing, so it cannot loop on itself;
+      // teardown already ran in the move whoever made it.
+      if (event.origin.kind === 'agent' && event.origin.agentId === trigger.agentId) {
+        return skip('follow', 'own_agent_event')
+      }
+      return { kind: 'end', source: 'follow', workId: work.id, wakeReason: 'ticket_moved' }
+    }
+  }
   const matchesType = trigger.config.typeIds.length === 0
     || (event.ticketTypeId != null && trigger.config.typeIds.includes(event.ticketTypeId))
   if (!liveWork && !matchesType) return IGNORE
 
-  if (!liveWork && trigger.config.onAssignment
-    && (event.eventType === 'assigned' || event.eventType === 'created' || event.eventType === 'work_start_requested')
+  const combined = trigger.config.admission === 'assignment_and_column'
+  const requested = event.eventType === 'work_start_confirmed'
+  // Creation cannot start a second generation or follow one it predates.
+  if (combined && liveWork && event.eventType === 'created') return IGNORE
+  if (!liveWork && combined) {
+    if (!event.pairedEventId || requested || event.assignedAgentId !== trigger.agentId) return IGNORE
+    const column = event.eventType === 'assigned' ? event.pairedColumnId : event.toColumnId
+    if (!column || !pickupColumnIds.has(column)) return IGNORE
+    if (['assigned', 'column_entered', 'created'].includes(event.eventType)) {
+      const refusal = originRuleRefusal(event, { admitSource: false })
+      return refusal ? skip('pickup', refusal) : { kind: 'pickup', source: 'pickup', wakeReason: 'pickup' }
+    }
+  }
+  if (!liveWork && (trigger.config.onAssignment || (requested && trigger.config.admission === 'manual'))
+    && (event.eventType === 'assigned' || event.eventType === 'created' || event.eventType === 'work_start_confirmed')
     && event.assignedAgentId === trigger.agentId) {
     const refusal = originRuleRefusal(event, { admitSource: false })
     return refusal ? skip('pickup', refusal) : { kind: 'pickup', source: 'pickup', wakeReason: 'pickup' }
@@ -159,16 +186,6 @@ export const decideTicketTrigger = (
   }
 
   if (event.eventType === 'column_entered' && event.toColumnId) {
-    // End first: a column that ends work never starts it.
-    if (endColumnIds(trigger.config, trigger.columns).has(event.toColumnId)) {
-      if (!work) return IGNORE
-      // The agent's own move wakes nothing, so it cannot loop on itself;
-      // teardown already ran in the move whoever made it.
-      if (event.origin.kind === 'agent' && event.origin.agentId === trigger.agentId) {
-        return skip('follow', 'own_agent_event')
-      }
-      return { kind: 'end', source: 'follow', workId: work.id, wakeReason: 'ticket_moved' }
-    }
     if (pickupColumnIds.has(event.toColumnId)) {
       if (!liveWork) return decidePickup(event, pickupColumnIds)
       // A move between two start-work columns re-enters nothing: it is an

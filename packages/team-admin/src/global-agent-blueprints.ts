@@ -365,7 +365,7 @@ const PROJECT_MANAGER_TOOL_IDS = DESIGNER_ACT_AS_USER_TOOL_IDS.filter((id) => [
   'agent_list', 'agent_read', 'agent_create', 'agent_update', 'agent_tool_catalog',
   'agent_tool_access_inspect', 'agent_tool_access_set',
   'agent_bind_channel', 'agent_trigger_create', 'agent_trigger_list', 'agent_trigger_update',
-  'agent_trigger_delete', 'project_list', 'project_structure_read',
+  'agent_trigger_delete', 'project_list', 'project_structure_read', 'project_setup_read',
   'channel_list', 'channel_find', 'channel_create', 'executor_list', 'executor_inspect',
   'ticket_list', 'ticket_read', 'ticket_board_read', 'ticket_create', 'ticket_update',
   'ticket_assign', 'ticket_move', 'ticket_transition',

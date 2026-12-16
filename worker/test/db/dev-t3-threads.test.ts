@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
+import { observeTicketDeliveryLocks } from './ticket-delivery-locks.js'
 import { randomUUID } from 'node:crypto'
 import { after, before, describe, it } from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { OrganizationIdSchema, TeamIdSchema, UserIdSchema } from '@nessie/schemas'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors,
   setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
@@ -67,7 +69,9 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
   const start = () => ({ taskId, environmentId, t3ProjectId: 'demo', title: 'Check the fixture',
     requestKey: randomUUID(), message: 'Read the fixture.', role: 'implementer' })
   const setup = async (userId = seed.editorId, channelId = seed.channelId) => {
-    const { agentId, organizationId, teamId } = seed
+    const { agentId } = seed
+    const organizationId = OrganizationIdSchema.parse(seed.organizationId)
+    const teamId = TeamIdSchema.parse(seed.teamId)
     const { id: threadId } = await prisma.thread.create({ data: { channelId, agentId } })
     const { id: messageId } = await prisma.message.create({ data: { threadId, userId, role: 'user',
       content: 'Which models can we plan for?', metadata: { authorship: 'person' } } })
@@ -207,7 +211,8 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const calls: unknown[] = []
     assert.equal((await readiness(dm, args, calls)).environments[0].nessieAdmission, undefined)
     await assert.rejects(readiness({ ...dm, actorContext: { ...dm.actorContext,
-      actionContext: { ...dm.actorContext.actionContext, effectiveUserId: seed.outsiderId } } }, args, calls), /No access/)
+      actionContext: { ...dm.actorContext.actionContext,
+        effectiveUserId: UserIdSchema.parse(seed.outsiderId) } } }, args, calls), /No access/)
     assert.equal(calls.length, 2)
     await grant(false)
   })
@@ -326,8 +331,9 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
         return { outcome: 'woken', workId: input.workId }
       },
     }
-    const check = () => checkDevThreadRequest(prisma, candidate, { resolve: async () => null },
-      seam, async () => ({ client, credentialDigest: 'first' }))
+    const observed = observeTicketDeliveryLocks(prisma, seed.triggerId)
+    const check = () => checkDevThreadRequest(observed, candidate,
+      { resolve: async () => null }, seam, async () => ({ client, credentialDigest: 'first' }))
     await check()
     assert.equal(wakes, 0)
     visibility = 'local'

@@ -1,3 +1,4 @@
+import { projectSetupTools } from '@nessie/team-admin'
 import { TicketChangedStoredConfigSchema, type AgentTriggerRecord } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -34,14 +35,7 @@ export const describeMirroredSources = (
  * policy grants, so a trigger whose agent lacks them wakes an agent that can
  * do nothing — said at once, with the verb that fixes it.
  */
-export const TICKET_WORK_REQUIRED_TOOL_IDS = ['ticket_read', 'ticket_comment_add', 'ticket_move'] as const
-
-export const describeMissingTicketTools = (
-  agentName: string,
-  toolPolicy: unknown,
-): string | null => {
-  const policy = toolPolicy && typeof toolPolicy === 'object' ? toolPolicy as Record<string, unknown> : {}
-  const missing = TICKET_WORK_REQUIRED_TOOL_IDS.filter((id) => policy[id] !== true)
+const describeMissingTicketTools = (agentName: string, missing: string[]): string | null => {
   return missing.length === 0
     ? null
     : `${agentName} cannot use ${missing.join(', ')} yet, so a wake would give it no way to work the ticket: `
@@ -95,19 +89,27 @@ export const describeTicketTriggerScope = async (
         select: { name: true, toolPolicy: true },
       })
     : null
-  const missingTools = agent ? describeMissingTicketTools(agent.name, agent.toolPolicy) : null
+  const missingTools = agent ? describeMissingTicketTools(agent.name,
+    (await projectSetupTools(context.prisma, member.organizationId, agent.toolPolicy)).missingTools) : null
   const column = (candidate: { category: string; id: string; name: string }) =>
     `${candidate.name} (${candidate.category}, columnId=${candidate.id})`
   const pickup = board.columns.filter((candidate) => config.pickup?.columnIds.includes(candidate.id))
   const ends = board.columns.filter((candidate) =>
     config.endOn.some((end) => ('id' in end ? end.id === candidate.id : end.category === candidate.category)))
   return [
-    pickup.length > 0
+    config.admission === 'manual'
+      ? `On ${formatBoardMarkdownLink(board)}, only a board editor confirming Run now on an assigned ticket `
+        + 'starts work. Saving and moving tickets start nothing. Epics are excluded.'
+      : config.admission === 'assignment_and_column'
+      ? `On ${formatBoardMarkdownLink(board)}, board editors must both assign the ticket to ${agent?.name ?? 'the agent'} `
+        + `and place it in ${pickup.map(column).join(' or ')}. Either order works. Epics are excluded.`
+      : pickup.length > 0
       ? `Starts work when a person who can edit ${formatBoardMarkdownLink(board)} moves a ticket into `
         + `${pickup.map(column).join(' or ')}`
         + (config.pickup?.assignOnPickup ? ', and assigns an unassigned ticket to the agent' : '')
       : `Board: ${formatBoardMarkdownLink(board)}`,
-    ...(config.onAssignment ? [`Also starts when a board editor assigns a ticket to ${agent?.name ?? 'the agent'}`] : []),
+    ...(config.admission !== 'assignment_and_column' && config.onAssignment
+      ? [`Also starts when a board editor assigns a ticket to ${agent?.name ?? 'the agent'}`] : []),
     ...(config.typeIds.length > 0
       ? [`Ticket types: ${board.taskTypes.filter((type) => config.typeIds.includes(type.id)).map((type) => type.name).join(', ')}`]
       : []),

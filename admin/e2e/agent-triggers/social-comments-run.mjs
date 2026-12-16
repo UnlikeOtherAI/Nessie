@@ -26,7 +26,7 @@ const INSTRUCTIONS = 'Odpovídej česky, stručně a přátelsky.'
 export const socialCommentForm = async (browser, { name, options }) => {
   const width = options.viewport.width
   const { context, dialog, errors, page } = await openDialog(browser, options, 'event')
-  await dialog.getByText('Event', { exact: true }).click()
+  await dialog.locator('input[value="event"]').check()
   const what = dialog.locator('#trigger-internal-event')
   await what.waitFor()
   await what.selectOption(COMMENTS)
