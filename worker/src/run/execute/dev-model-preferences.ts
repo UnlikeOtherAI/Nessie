@@ -34,7 +34,7 @@ const hasCodingExecutorReach = (reach: ExecutorReachFacts | null | undefined): b
  */
 export const shouldInjectDevModelPreferences = (input: {
   resolvedToolIds: ReadonlySet<string>
-  executorHandledNames: readonly string[]
+  executorHandledNames: Iterable<string>
   hasTicketWork: boolean
   executorReach: ExecutorReachFacts | null | undefined
   isHandoffTurn: boolean
@@ -57,9 +57,12 @@ export const shouldInjectDevModelPreferences = (input: {
   for (const id of DEV_PREFERENCE_TOOL_IDS) {
     if (input.resolvedToolIds.has(id)) return true
   }
-  return input.executorHandledNames.some(
-    (name) => name.startsWith('coding_session_') || name.startsWith('t3_session_') || name.startsWith('t3_catalog_'),
-  )
+  for (const name of input.executorHandledNames) {
+    if (name.startsWith('coding_session_') || name.startsWith('t3_session_') || name.startsWith('t3_catalog_')) {
+      return true
+    }
+  }
+  return false
 }
 
 /**
