@@ -8,6 +8,8 @@ import { BUILTIN_TOOL_DEFINITIONS, DEV_SECTION_SCOPE, resolveDisclosureViewer, v
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { ensureSharedAgentDm, writeMemberSupervision } from '@nessie/team-admin'
 import { quota, runDevT3Readiness } from '../../src/run/dev-t3-readiness.js'
+import { authorizeDevEnvironment } from '../../src/run/dev-thread-authority.js'
+import { authorizeContextSources, currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 import { roomShareOf, runReplyIsRestricted } from '../../src/run/execute/agent-message.js'
 import { blocksExactSpaceEgress } from '../../src/run/execute/private-conversation-write-gate.js'
@@ -28,7 +30,37 @@ type Fixture = {
   readiness: (ctx: Context, args: Record<string, unknown>, calls: unknown[]) => Promise<unknown>
 }
 
+async function disclosureContext(turn: Context) {
+  const { prisma, agentId, run, consumedSources } = turn
+  const channel = await prisma.channel.findUniqueOrThrow({ where: { id: turn.channel.id } })
+  const agent = await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })
+  return { agent, channel, run, consumedSources, boundAgentIds: [agentId], emailConversationId: null } as unknown as RunContext
+}
+
+async function nextTurn(turn: Context, context: RunContext) {
+  type Args = Parameters<typeof authorizeContextSources>
+  await authorizeContextSources({ prisma: turn.prisma } as Args[0],
+    { actorContext: turn.actorContext } as Args[1], context, [currentContextSourceReceipt(context)])
+}
+
 export function readinessChecks(fixture: () => Fixture) {
+  for (const path of ['authorizeDevEnvironment', 'readiness']) {
+    it('rechecks the ticket agent’s next turn after ' + path, async () => {
+      const { ctx, grant, environmentId, readiness } = fixture()
+      const turn = { ...ctx, consumedSources: createConsumedSourceSink() }
+      const context = await disclosureContext(turn)
+      await grant(true)
+      try {
+        if (path === 'authorizeDevEnvironment') await authorizeDevEnvironment(turn, environmentId)
+        else await readiness(turn, {}, [])
+        await nextTurn(turn, context)
+        assert.deepEqual(turn.consumedSources.list(), [
+          { scopeType: 'project', scopeId: turn.channel.projectId },
+          { scopeType: 'channel', scopeId: turn.channel.id },
+        ])
+      } finally { await grant(false) }
+    })
+  }
   it('keeps T3 reports private in a public room and a DM even after supervision starts', async () => {
     const { prisma, seed, setup, grant, readiness } = fixture()
     const { organizationId, teamId, editorId: userId, outsiderId, projectId } = seed
