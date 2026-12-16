@@ -16,6 +16,7 @@ export type PracticeEntry = z.infer<typeof practiceEntry>
 export const practiceEvidence = z.object({
   messageIds: z.array(z.string().uuid()).min(1).max(12),
   original: field(1600),
+  about: field(120).optional(),
   replaces: z.array(z.string().uuid()).max(10),
   tools: z.array(field(256)).max(50),
 }).strict()
@@ -36,7 +37,7 @@ const numericIdentifier = /\p{N}{2}|\p{L}[-_]?\p{N}|\p{N}[-_]?\p{L}|(?:\p{N}[\s(
 
 /** Closed projection. No about, tags, tool records, citations or generated metadata. */
 export const safeEntry = (entry: PracticeEntry, names: { people: string[]; places: string[]; complete: boolean },
-  messages: ConsolidationThreadMessage[], entities: string[], tools: string[]): boolean => {
+  messages: ConsolidationThreadMessage[], entities: string[], evidence: PracticeEvidence): boolean => {
   if (!names.complete) return false
   const texts = messages.map(message => normal(message.content))
   // Product identifiers can start a sentence. Include mixed-case names and acronyms there too.
@@ -47,8 +48,9 @@ export const safeEntry = (entry: PracticeEntry, names: { people: string[]; place
     places: [...names.places, ...entities, ...names.people, ...labels].map(normal),
     texts,
   })
-  const fields = [entry.title, entry.applicability, entry.body, ...entry.examples]
-  return tools.every(name => entry.body.includes(name)) && fields.every(field => {
+  // Check the extractor's source label too, even though it never travels with the projection.
+  const fields = [entry.title, entry.applicability, entry.body, ...entry.examples, evidence.about ?? '']
+  return evidence.tools.every(name => entry.body.includes(name)) && fields.every(field => {
     const text = normal(field)
     return text === redactDetectedSecrets(text) && !identifier.test(text) && !numericIdentifier.test(text)
       && !mentionsPrivateSource(text, identifiers)

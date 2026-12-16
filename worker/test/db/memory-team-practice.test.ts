@@ -56,7 +56,7 @@ const scenario = async (prisma: PrismaClient, pool: Pool, s: Seed) => {
   const reviews = () => prisma.teamPracticeReview.findMany({ where: { runId: run.id }, orderBy: { attempt: 'asc' } })
   const shared = () => prisma.thought.findMany({ where: { organizationId, audienceType: 'team', deletedAt: null } })
   const execute = async (choices: string[], options: {
-    automatic?: Entry; beforeSave?: () => Promise<unknown>
+    automatic?: Entry; about?: string; beforeSave?: () => Promise<unknown>
     revision?: Entry; refuseSource?: boolean; replaces?: string[]
   } = {}) => {
     const decisionClient: DecisionModelClient = { evaluate: async ({ state, questions }) => {
@@ -83,6 +83,7 @@ const scenario = async (prisma: PrismaClient, pool: Pool, s: Seed) => {
     },
     candidateExtractor: async () => ({ candidates: options.automatic ? [{
       kind: 'example', subject: 'other', content: options.automatic.body, descriptor: options.automatic.title,
+      ...(options.about ? { about: options.about } : {}),
       applicability, procedure: { toolNames: [] }, uncertainty: 0.5, provenance: 'observed',
       sourceMessageIds: [message.id], importance: 0.8, namesPrivate: false, usableInFrontOfOthers: true,
       supersedes: options.replaces ?? [],
@@ -294,5 +295,18 @@ runDatabaseTest('concurrent deliveries claim one review, admission uses its rece
     await retireMemoryDerivations(pool, root.id)
     await f.execute(['share'])
     assert.deepEqual(await f.shared(), [])
+  })
+})
+
+runDatabaseTest('an identifying automatic label stays out of review even when every proposed field is generic', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const f = await scenario(prisma, pool, s)
+    await f.execute(['share'], { automatic: initial, about: 'OrbitBee' })
+    assert.deepEqual(f.states, [])
+    assert.deepEqual(f.embeddings, [])
+    assert.deepEqual(await f.shared(), [])
+    assert.equal((await f.reviews())[0]?.decision, 'private')
+    await prisma.agent.update({ where: { id: s.agentId }, data: { visibility: 'private', ownerUserId: s.ceoId } })
+    await assert.rejects(f.nominate(revised))
   })
 })

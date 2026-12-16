@@ -62,6 +62,7 @@ export const practiceReviewer = (prisma: PrismaClient, config: CaptureConfig, pa
         || candidate.cardSlot || candidate.agentDocument || candidate.episode) return 0
       const kind = practiceKind.parse(candidate.kind)
       const evidence = practiceEvidence.parse({ messageIds: candidate.sourceMessageIds, original: candidate.content,
+        ...(candidate.about ? { about: candidate.about } : {}),
         replaces: candidate.replaces ?? [], tools: candidate.learning.toolNames })
       const draft = canonicalEntry(kind, { title: candidate.learning.descriptor,
         applicability: candidate.learning.applicability, body: text, examples: [] })
@@ -73,7 +74,7 @@ export const practiceReviewer = (prisma: PrismaClient, config: CaptureConfig, pa
     const kind = practiceKind.parse(initial.kind)
     const evidence = practiceEvidence.parse(initial.evidence)
     const context = messages.map(message => ({ role: message.role, content: message.content.slice(0, 2000) }))
-    const source = { context, original: evidence.original, kind }
+    const source = { context, original: evidence.original, about: evidence.about, kind }
     for (let attempt = 0; attempt <= 1; attempt++) {
       // Claim durably BEFORE either model call. A crash cannot spend another rewrite or grant permission.
       const [row] = await prisma.teamPracticeReview.updateManyAndReturn({
@@ -95,9 +96,9 @@ export const practiceReviewer = (prisma: PrismaClient, config: CaptureConfig, pa
         applicability: draft.applicability, importance: 1, sourceMessageIds: evidence.messageIds,
         procedure: { toolNames } }, observed)) throw new Error('Unsupported method.')
       const names = await consolidationSourceNames(config, run, messages)
-      if (!safeEntry(draft, names, messages, [], evidence.tools)) throw new Error('Identifying entry.')
+      if (!safeEntry(draft, names, messages, [], evidence)) throw new Error('Identifying entry.')
       const { identifiers } = assessment.parse(await infer(assess, { ...source, draft }))
-      if (!safeEntry(draft, names, messages, identifiers, evidence.tools)) throw new Error('Identifying entry.')
+      if (!safeEntry(draft, names, messages, identifiers, evidence)) throw new Error('Identifying entry.')
       const verdict = await judgePractice(config.decisionClient, payload.origin, draft, attempt === 1)
       if (verdict.decision === 'share') {
         await publishPractice(prisma, payload, config, messages, row, admit)
