@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { pinnedFetch } from '@nessie/runtime'
-import { DeliveryShaSchema, LiveVerificationAuthorityChangeSchema, LiveVerificationCheckSchema, LiveVerificationEvalSchema,
+import { DeliveryShaSchema, HumanAuthorizationOriginSchema, LiveVerificationAuthorityChangeSchema, LiveVerificationCheckSchema, LiveVerificationEvalSchema,
   LiveVerificationTargetSchema } from '@nessie/schemas'
 import {
   canManageLiveVerification, changeTicketLiveVerificationAuthority, checkTicketLiveVerification, findAccessibleTask, liveVerificationSandboxWhere, projectInTeamWhere,
@@ -151,8 +151,10 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     const access = await gate(request, reply, params.taskId)
     if (!access) return reply
     const { teamId, userId, organizationId } = access.actor
-    const outcome = await changeTicketLiveVerificationAuthority(prisma, access.actor, params.taskId, change,
-      userId && teamId ? { userId, teamId, organizationId, uoaIdentity: access.actorContext.actionContext.uoaIdentity } : undefined)
+    const wakeOrigin = userId && teamId ? HumanAuthorizationOriginSchema.parse({
+      userId, teamId, organizationId, uoaIdentity: access.actorContext.actionContext.uoaIdentity,
+    }) : undefined
+    const outcome = await changeTicketLiveVerificationAuthority(prisma, access.actor, params.taskId, change, wakeOrigin)
     if (outcome === 'forbidden') return sendApiError(reply, 403, 'SESSION_REQUIRED', 'A signed-in project administrator must record this evidence.')
     if (outcome === 'not_available') return sendApiError(reply, 404, 'NOT_FOUND', 'Open live verification ticket not found.')
     if (outcome === 'tester_invalid') return sendApiError(reply, 400, 'LIVE_TESTER_INVALID', 'Choose an independent agent bound to this project.')
