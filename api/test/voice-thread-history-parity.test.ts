@@ -104,3 +104,67 @@ dbTest('a replayed native voice history call rechecks the message returned by th
     await teardown(f)
   }
 })
+
+dbTest('a shared agent call starts with the cited reply and leaves one partial summary in that chat', async () => {
+  const { createFileService, getStorage } = await import('@nessie/runtime')
+  const { createLivePersonDisplayResolver } = await import('@nessie/team-admin')
+  const { readVoiceCallRecord } = await import('@nessie/schemas')
+  const { loadVoiceSeedTurns } = await import('../src/services/voice/voice-context.js')
+  const { resolveVoiceAgentTarget } = await import('../src/services/voice/voice-agent-target.js')
+  const { recordVoiceTranscriptBatch, finalizeInterruptedVoiceTranscript } =
+    await import('../src/services/voice/voice-transcript-batches.js')
+  const { rm } = await import('node:fs/promises')
+  const localPath = '.voice-drop-' + randomUUID()
+  const f = await seed('research-voice-drop', 'shared')
+  const { prisma, threadId, agentId, organizationId, userId } = f
+  try {
+    const actorContext = actorContextFor(f)
+    const session = await prisma.voiceSession.findUniqueOrThrow({ where: { id: f.sessionId } })
+    const target = await resolveVoiceAgentTarget(prisma, { actorContext, agentId, threadId })
+    assert.equal(target.thread.id, session.threadId)
+    const question = await prisma.message.create({ data: { threadId, userId, role: 'user',
+      content: 'What can we ship in April?', createdAt: new Date(Date.now() - 5000) } })
+    const answer = await prisma.message.create({ data: { threadId, agentId, role: 'assistant',
+      rootMessageId: question.id, content: 'Use [calendar bookings](https://example.test/book).',
+      createdAt: new Date(Date.now() - 4000) } })
+    await prisma.message.create({ data: { threadId, agentId, role: 'assistant', rootMessageId: question.id,
+      content: 'Withheld detail', basisScopes: { create: { organizationId, scopeType: 'user', scopeId: randomUUID() } } } })
+    const personDisplays = createLivePersonDisplayResolver()
+    const history = () => loadVoiceSeedTurns(prisma, { threadId, organizationId, viewerUserId: userId,
+      viewer: { actor: actorContext, personDisplays } })
+    assert.deepEqual(await history(), [{ role: 'user', text: question.content }, { role: 'model', text: answer.content }])
+    const fileService = createFileService({ prisma, maxUploadBytes: 500000,
+      storage: getStorage({ provider: 'filesystem', localPath }) })
+    const summary = 'We chose calendar bookings. Rescheduling is still open.'
+    const deps = { prisma, fileService, personDisplays, sharedModelClient: { chat: async () => summary },
+      realtimeHub: null, buildChannelRealtimeScopes: () => [], messageMemoryCaptureConfig: null } as never
+    const log = { warn: () => {}, error: () => {} }
+    const first = await recordVoiceTranscriptBatch(deps, { actorContext, session, log, batchNumber: 1,
+      lines: [{ speaker: 'user', startMs: 0, endMs: 2000, text: 'Yes, let’s use it. Start the project.' }] })
+    const drop = () => finalizeInterruptedVoiceTranscript(deps, { actorContext, sessionId: session.id, log })
+    const drops = await Promise.all([drop(), drop()])
+    assert.equal(drops.filter(result => result.finalized).length, 1)
+    assert(drops.every(result => result.messageId === first.messageId))
+    assert.deepEqual(await drop(), { finalized: false, messageId: first.messageId })
+    const saved = await prisma.message.findUniqueOrThrow({ where: { id: first.messageId! } })
+    const attachments = await prisma.attachment.findMany({ where: { organizationId, removedAt: null } })
+    assert.equal(attachments[0]?.messageId, saved.id)
+    assert.equal(saved.threadId, question.threadId)
+    assert.equal(saved.role, 'assistant')
+    assert.equal(saved.userId, null)
+    assert.equal(attachments.length, 1)
+    const record = readVoiceCallRecord(saved.metadata)
+    assert.equal(record?.partial, true)
+    assert.equal(record?.transcriptAttachmentId, attachments[0]?.id)
+    assert.ok(saved.content.includes(summary))
+    await prisma.message.create({ data: { threadId, userId, role: 'user', content: 'What remains open?' } })
+    assert.deepEqual((await history()).slice(-2), [
+      { role: 'model', text: saved.content }, { role: 'user', text: 'What remains open?' },
+    ])
+    assert.equal(await prisma.run.count({ where: { threadId } }), 0)
+    assert.equal(await prisma.approvalRequest.count({ where: { organizationId } }), 0)
+  } finally {
+    await teardown(f)
+    await rm(localPath, { recursive: true, force: true })
+  }
+})

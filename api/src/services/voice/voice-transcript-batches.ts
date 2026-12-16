@@ -121,7 +121,7 @@ const persistTranscriptRecord = async (
     endedFor?: 'credits_exhausted' | undefined
     log: TranscriptBatchLog
   },
-): Promise<{ messageId: string | null; partial: boolean; complete: boolean }> => {
+): Promise<{ messageId: string | null; partial: boolean; complete: boolean; alreadyFinalized?: boolean }> => {
   const { prisma, fileService, sharedModelClient } = deps
   const { session, lines, durationMs, partial, finalize } = input
 
@@ -218,21 +218,25 @@ const persistTranscriptRecord = async (
 
   let messageId = session.transcriptMessageId
   let createdNewMessage = false
+  let alreadyFinalized = false
 
   try {
     await prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM voice_sessions WHERE id = ${session.id}::uuid FOR UPDATE`
       const latest = await tx.voiceSession.findUniqueOrThrow({
-        where: { id: session.id },
+        where: { id: session.id, organizationId: session.organizationId, userId: session.userId,
+          agentId: session.agentId, channelId: session.channelId, threadId: session.threadId },
         select: { transcriptMessageId: true, transcriptComplete: true, endedAt: true },
       })
       if (latest.transcriptComplete) {
+        alreadyFinalized = true
         messageId = latest.transcriptMessageId
         return
       }
       if (latest.transcriptMessageId) {
         await tx.message.update({
-          where: { id: latest.transcriptMessageId },
+          where: { id: latest.transcriptMessageId, threadId: session.threadId, agentId: session.agentId,
+            role: 'assistant', deletedAt: null },
           data: { content, metadata },
         })
         messageId = latest.transcriptMessageId
@@ -271,6 +275,12 @@ const persistTranscriptRecord = async (
     throw error
   }
 
+  if (alreadyFinalized) {
+    // A concurrent disconnect or final batch won the session lock. Keep its
+    // attachment and discard only the unused copy this attempt staged.
+    if (attachmentId) await fileService.delete(attachmentId, session.organizationId, attribution)
+    return { messageId, partial, complete: true, alreadyFinalized }
+  }
   if (createdNewMessage && messageId) {
     await announceCallMessage(deps as RouteDeps, {
       agentId: session.agentId,
@@ -420,7 +430,7 @@ export const finalizeInterruptedVoiceTranscript = async (
     finalize: true,
     log: input.log,
   })
-  return { finalized: result.complete, messageId: result.messageId }
+  return { finalized: result.complete && !result.alreadyFinalized, messageId: result.messageId }
 }
 
 /** Reads recent user turns from saved batches to fulfill a GPT-Live client delegation. */

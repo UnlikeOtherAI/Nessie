@@ -299,6 +299,8 @@ export const listThreadMessages = async (
     limit?: number
     senderId?: string
     rootMessageId?: string
+    /** Voice uses one chronological window across the authorised thread. */
+    includeReplies?: boolean
     /**
      * Who is reading. Required for the disclosure predicate; omitting them
      * yields an autonomous viewer, which sees unrestricted messages only.
@@ -325,7 +327,7 @@ export const listThreadMessages = async (
         metadata: { path: ['channelAccess'], equals },
       })),
     }],
-    rootMessageId: options.rootMessageId ?? null,
+    ...(options.includeReplies && !options.rootMessageId ? {} : { rootMessageId: options.rootMessageId ?? null }),
   }
   const andClauses: Prisma.MessageWhereInput[] = []
 
