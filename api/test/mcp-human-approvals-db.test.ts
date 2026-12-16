@@ -310,6 +310,7 @@ dbTest('private approval visibility uses the current UOA role and the claim cons
     projectId: s.projectId, teamId: resolver.tenant.teamId!, visibility: 'private', label: 'Private', slug: randomUUID() } })
   const approval = await prisma.approvalRequest.create({ data: {
     organizationId: s.organizationId, projectId: s.projectId, teamId: resolver.tenant.teamId!, channelId: channel.id,
+    agentAccessCredentialId: s.credentialId,
     action: APPROVAL_ACTIONS.agentTodoTemplatePublish, requesterId: s.credentialId, reason: 'Private checklist',
     expiresAt: new Date(Date.now() + 60_000), continuationToken: randomUUID(),
   } })
@@ -362,6 +363,7 @@ dbTest('paired readers cannot see the advertising handoff, even as its named app
   const context = { ...f.context, ...await paired(f.prisma, f.resolver, ['approvals_read']) }
   const approval = await f.prisma.approvalRequest.create({ data: {
     organizationId: f.s.organizationId, teamId: f.resolver.tenant.teamId!, projectId: f.s.projectId,
+    agentAccessCredentialId: f.s.credentialId,
     action: APPROVAL_ACTIONS.toolInvoke, toolName: 'adgoes_upload', requesterId: f.s.credentialId,
     requiredApproverUserId: f.s.userId, resolverId: f.s.userId, status: 'approved', resolvedAt: new Date(),
     expiresAt: new Date(Date.now() + 60_000), continuationToken: randomUUID(), reason: 'Advertising handoff',
