@@ -18,7 +18,8 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   const f = await coordinationFixture(parent, seed, 'ui')
   if (!await f.prisma.agent.count({ where: { organizationId: seed.organizationId, agentKind: 'personal_assistant' } })) {
     await f.prisma.agent.create({ data: { organizationId: seed.organizationId, name: 'Personal Assistant',
-      agentKind: 'personal_assistant' } })
+      agentKind: 'personal_assistant', systemManaged: true, surfacePolicy: 'dm_only',
+      delegationMode: 'act_as_requesting_user' } })
   }
   const html = '<!doctype html><html><body><main>Mockup</main></body></html>'
   await assert.rejects(f.assign('design', 'not-fable'), /pinned Fable/)
