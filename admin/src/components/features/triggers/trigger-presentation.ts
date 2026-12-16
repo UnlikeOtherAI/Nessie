@@ -179,7 +179,7 @@ export const canRunTriggerNow = (
   && trigger.status === 'active' && trigger.type !== 'ticket_changed' && trigger.type !== 'document_changed'
   && !(trigger.type === 'event' && isInternalEventTriggerConfig(trigger.config))
   && !isEmailReceivedTrigger({ type: trigger.type, config: trigger.config })
-  && !isSentryTrigger(trigger) && !trigger.config?.repositorySource
+  && !isSentryTrigger(trigger) && !trigger.config?.repositorySource && trigger.config?.untrustedInput === undefined
 
 /**
  * Compact single-line description of when the trigger fires, for list rows.
@@ -189,6 +189,7 @@ export const getScheduleSummary = (trigger: AgentTriggerRecord): string => {
   if (isEmailReceivedTrigger(trigger)) return triggerText('emailReceived.label')
 
   if (trigger.type === 'manual') return triggerText('summary.manual')
+  if (trigger.type === 'webhook' && config.untrustedInput != null) return triggerText('intake.name')
   if (trigger.type === 'webhook') return triggerText(config.repositorySource ? 'repository.name' : 'summary.webhook')
   if (trigger.type === 'ticket_changed') return getTicketTriggerSummary(trigger.config)
   if (trigger.type === 'document_changed') return getDocumentTriggerSummary(trigger.config)

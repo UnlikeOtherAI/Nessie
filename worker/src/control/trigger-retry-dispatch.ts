@@ -1,3 +1,4 @@
+import { isUntrustedInput } from '@nessie/schemas'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { type PrismaClient } from '@prisma/client'
 import { INTERNAL_EVENT_DELIVERY_SOURCE, readSentryWebhookSettings, triggerVisibilityRevision,
@@ -71,7 +72,8 @@ export const reattemptTriggerDelivery = async (
     },
   })
 
-  if (trigger && (triggerVisibilityRevision(trigger.config) ?? null) !== delivery.visibilityRevision) {
+  if (trigger && (isUntrustedInput(trigger.config)
+    || (triggerVisibilityRevision(trigger.config) ?? null) !== delivery.visibilityRevision)) {
     await prisma.agentTriggerDelivery.updateMany({
       where: ownedDelivery,
       data: { status: 'skipped', nextRetryAt: null, errorMessage: 'trigger_authority_changed' },

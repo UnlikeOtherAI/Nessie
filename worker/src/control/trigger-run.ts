@@ -15,7 +15,7 @@ import {
   isJsonRecord,
 } from '@nessie/runtime'
 import {
-  EMAIL_TRIGGER_REPLY_PURPOSE, triggerVisibilityRevision,
+  EMAIL_TRIGGER_REPLY_PURPOSE, triggerVisibilityRevision, isUntrustedInput,
   type AgentTriggerType,
   type TriggerFireSkipReason,
 } from '@nessie/schemas'
@@ -54,26 +54,8 @@ export type RetryContext = {
   settledSchedulerRetry?: boolean
 }
 
-/**
- * Told when this fire is refused by the gate below rather than executed.
- *
- * Recheck-then-skip is the correct behaviour and stays: the queue is
- * at-least-once, and a trigger can be paused, unbound or deleted between a
- * caller's acknowledgement and the claim. What is not correct is being *silent*
- * about it, for the one caller that was handed a handle on this fire — the
- * webhook receiver's 202 promises its `dedupeKey` is the key
- * `GET /api/v1/workflows/triggers/:id/deliveries` reports, and a skip that writes no row
- * leaves that promise unresolvable and indistinguishable from still-in-flight.
- * So the webhook dispatcher passes a recorder and event dispatch passes
- * nothing. Scheduled triggers use the separate fail-closed policy: authority
- * loss is an actionable stop, so it writes trigger health and one terminal
- * delivery for the claimed occurrence even when an empty-work check would have
- * skipped it.
- *
- * It is deliberately a hook rather than a second copy of the gate in the
- * webhook handler — the decision has exactly one implementation, and a
- * diagnosis derived from a re-read would drift from it.
- */
+// Webhook senders can look up a refused fire by dedupe key. Scheduled occurrences instead
+// persist a terminal delivery and health failure, including skips before any work is found.
 export type TriggerFireSkipRecorder = (reason: TriggerFireSkipReason) => Promise<void>
 
 type TriggerRunAdmissionPolicy = 'recheck_then_skip' | 'scheduled_fail_closed'
@@ -269,6 +251,7 @@ export const queueTriggerRun = async (
     trigger: TriggerRunTarget
   },
 ): Promise<void | 'scope_changed'> => {
+  if (isUntrustedInput(input.trigger.config)) return 'scope_changed'
   // Repeat on delivery retry, which enters here without event dispatch. Refuse
   // before even recording a failure carrying somebody else's mail metadata.
   let mailOwner: string | null = null
