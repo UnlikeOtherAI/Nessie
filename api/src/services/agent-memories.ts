@@ -3,7 +3,7 @@ import { resolvePageLimit } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import {
   forgetThoughtOfRecord,
-  thoughtRecordId,
+  thoughtOfRecord, thoughtRecordId,
   memoryEditGrant,
   memoryForgetGrant,
   RememberRequestError,
@@ -478,7 +478,7 @@ export const forgetAgentMemory = async (
   if (expectedThoughtId && revision.recordId !== thoughtRecordId(expectedThoughtId)) {
     throw new AgentMemoryError(404, 'MEMORY_NOT_FOUND', 'Memory not found')
   }
-  await forgetThoughtOfRecord(
+  const retired = await forgetThoughtOfRecord(
     {
       cohortAgentId: revision.cohort.agentId, organizationId: viewer.organizationId,
       recordId: revision.recordId, teamId: viewer.teamId,
@@ -486,6 +486,15 @@ export const forgetAgentMemory = async (
     },
     deps.pool,
   )
+  const linkedId = thoughtOfRecord(revision.recordId)
+  if (!retired && linkedId) {
+    const held = await deps.prisma.thought.findFirst({ where: { id: linkedId,
+      organizationId: viewer.organizationId, teamId: viewer.teamId,
+      metadata: { path: ['memory_origin'], equals: 'team_practice' } }, select: { metadata: true } })
+    if (held && (held.metadata as Record<string, unknown>)['remember_admission'] !== 'forgotten') {
+      throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot forget this memory.')
+    }
+  }
   await requireClient(deps).human('forget', { recordId: revision.recordId }, person(viewer, agentId, memoryForgetGrant()))
   return { forgotten: true }
 }

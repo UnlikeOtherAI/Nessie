@@ -1,30 +1,35 @@
+import { requirePracticeClaim } from './team-practice-lease.js'
 import { computeFingerprint, getEmbedding, rememberRequestHash, type CaptureConfig,
   type ConsolidationThreadMessage } from '@nessie/memory'
 import type { RunMemoryConsolidateJobPayload } from '@nessie/schemas'
 import type { TeamPracticeReview } from '@prisma/client'
 import { practiceEvidence, practiceKind, practiceVersion, practiceEntry } from './team-practice-entry.js'
 import type { WorkerHumanAuthorityDeps } from './human-authority.js'
-import { withPracticeSource } from './team-practice-source.js'
+import { practiceSourceDigest, withPracticeSource } from './team-practice-source.js'
 
 export const approvalBinding = (row: TeamPracticeReview, tools: string[]) => rememberRequestHash({
   id: row.id, runId: row.runId, teamId: row.teamId, agentId: row.agentId, requesterId: row.requesterId,
-  kind: row.kind, slot: row.slot, attempt: row.attempt, version: row.version, evidence: row.evidence, tools,
+  sourceDigest: row.sourceDigest, kind: row.kind, slot: row.slot, attempt: row.attempt,
+  version: row.version, evidence: row.evidence, tools,
 })
 
 /** Consume the durable approval, write its exact projection and retire prior versions atomically. */
 export const publishPractice = async (deps: WorkerHumanAuthorityDeps, payload: RunMemoryConsolidateJobPayload,
   config: CaptureConfig, messages: ConsolidationThreadMessage[], reviewed: TeamPracticeReview, admit: boolean) => {
   const { prisma } = deps
+  if (!reviewed.claimOwner) throw new Error('Missing publication lease.')
   const { source: s } = payload
   const thought = await withPracticeSource(deps, payload, messages, async tx => {
     const row = await tx.teamPracticeReview.findFirstOrThrow({ where: {
-      id: reviewed.id, runId: payload.runId, agentId: s.agentId, requesterId: s.userId, teamId: s.teamId,
+      id: reviewed.id, claimOwner: reviewed.claimOwner,
+      runId: payload.runId, agentId: s.agentId, requesterId: s.userId, teamId: s.teamId,
       slot: reviewed.slot, attempt: reviewed.attempt, kind: reviewed.kind, version: reviewed.version, decision: 'approved',
     } })
     const draft = practiceEntry.parse(row.draft)
     const kind = practiceKind.parse(row.kind)
     const evidence = practiceEvidence.parse(row.evidence)
-    if (row.approvedBinding !== approvalBinding(row, row.reviewedTools) || practiceVersion(draft) !== reviewed.version
+    if (row.approvedBinding !== approvalBinding(row, row.reviewedTools)
+      || row.sourceDigest !== practiceSourceDigest(messages) || practiceVersion(draft) !== reviewed.version
       || rememberRequestHash(row.evidence) !== rememberRequestHash(reviewed.evidence)) {
       throw new Error('Practice changed during review.')
     }
@@ -57,10 +62,11 @@ export const publishPractice = async (deps: WorkerHumanAuthorityDeps, payload: R
         WHERE id = ${old.id}::uuid AND deleted_at IS NULL`
       if (changed !== 1) throw new Error('Stale practice revision.')
     }
-    await tx.teamPracticeReview.update({ where: { id: row.id, decision: 'approved' },
-      data: { decision: 'share', thoughtId: next.id } })
+    await requirePracticeClaim(tx, reviewed)
+    await tx.teamPracticeReview.update({ where: { id: row.id, decision: 'approved', claimOwner: reviewed.claimOwner },
+      data: { decision: 'share', thoughtId: next.id, claimOwner: null, claimedAt: null } })
     return next
-  })
+  }, true)
   // No vector request, even for similarity matching, before commit.
   if (!config.lexicalOnly) {
     const embedding = await getEmbedding(thought.content, config.modelClient, payload.origin).catch(() => null)
