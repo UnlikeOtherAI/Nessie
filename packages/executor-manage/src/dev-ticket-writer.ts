@@ -51,12 +51,13 @@ export async function reserveTicketWriter(tx: Db, start: WriterStart) {
     && prior[0]!.workId === start.workId && !prior[0]!.released
   // A daemon can still accept the command after reassignment. A drained old
   // replica may have sent a start without creating a writer row. Look across
-  // all assignments, including reviewers and commands awaiting a first report.
+  // all assignments, including implementers awaiting a first report.
   const [dispatched] = await tx.$queryRaw<{ id: string }[]>`
     SELECT c.id FROM executor_commands c JOIN executor_bindings b ON b.id = c.binding_id
     JOIN agent_ticket_work a ON a.id = b.ticket_work_id JOIN tool_calls t ON t.id = c.tool_call_id
     LEFT JOIN dev_session_slots s ON s.command_id = c.id
     WHERE a.task_id = ${start.taskId}::uuid AND c.id <> ${start.id}::uuid
+      AND c.ticket_start_role IS DISTINCT FROM 'reviewer'
       AND NOT EXISTS (SELECT 1 FROM dev_ticket_writers w WHERE w.id = c.id AND w.released_at IS NOT NULL)
       AND (s.command_id IS NOT NULL OR (c.ticket_start_role IS NOT NULL OR t.tool_name = 'coding_session_start')
         AND c.state IN ('accepted', 'started', 'unknown_outcome')) LIMIT 1`
@@ -67,7 +68,9 @@ export async function reserveTicketWriter(tx: Db, start: WriterStart) {
     const origins = ticketWorkSessionOriginsOf(work.sessionOrigins)
     const receipts = ticketWorkStartReceiptsOf(work.sessionOrigins)
     for (const id of new Set([...work.sessionIds, ...Object.keys(receipts), ...Object.keys(origins)])) {
-      const machine = (origins[id] ?? receipts[id]?.origin)?.executorId
+      const origin = origins[id] ?? receipts[id]?.origin
+      if (origin?.role === 'reviewer') continue
+      const machine = origin?.executorId
       if (!machine) return false
       const indexed = await tx.executorHostSession.findUnique({
         where: { executorId_sessionId: { executorId: machine, sessionId: id } }, select: { status: true },
@@ -90,8 +93,7 @@ export async function reserveTicketWriter(tx: Db, start: WriterStart) {
       || !start.branch || previous.branch !== start.branch) return false
   } else if (previous && previous.machineId !== start.machineId) return false
   const [legacy] = await tx.$queryRaw<{ id: string }[]>`
-    SELECT l.id FROM dev_thread_links l WHERE l.task_id = ${start.taskId}::uuid AND l.id <> ${start.id}::uuid
-      AND l.state <> 'closed'
+    SELECT l.id FROM dev_thread_links l WHERE l.task_id = ${start.taskId}::uuid AND l.id <> ${start.id}::uuid AND l.fenced_at IS NULL
       AND NOT EXISTS (SELECT 1 FROM dev_ticket_writers w WHERE w.id = l.id) LIMIT 1`
   if (legacy) return false
   return await tx.$executeRaw`
@@ -111,6 +113,16 @@ export async function nativeWriter(tx: Db, workId: string, executorId: string, c
     select: { ticketStartRole: true, argumentDigest: true, toolCallId: true, binding: { select: { runId: true } } } })
   const fence = await ticketWriterFence(tx, workId)
   if (!fence) return false
+  if (command.ticketStartRole === 'reviewer') {
+    if (!await lockWriterFence(tx, fence)) return false
+    // Bind the read-only role to this command, independently of any writer
+    // on this ticket. A reviewer never gets a branch or a writer claim.
+    const bound = JSON.stringify(fence)
+    return await tx.$executeRaw`UPDATE executor_commands c SET ticket_reviewer_fence = ${bound}::jsonb
+      FROM executor_bindings b WHERE c.id = ${commandId}::uuid AND b.id = c.binding_id
+        AND b.ticket_work_id = ${workId}::uuid AND b.executor_id = ${executorId}::uuid
+        AND (c.ticket_reviewer_fence IS NULL OR c.ticket_reviewer_fence = ${bound}::jsonb)` === 1
+  }
   const args = input && typeof input === 'object' ? input as Record<string, unknown> : {}
   const text = (key: string) => typeof args[key] === 'string' ? args[key] : null
   return reserveTicketWriter(tx, { ...fence, id: commandId, source: 'native', requestKey: command.toolCallId,
@@ -123,6 +135,10 @@ export async function nativeWriter(tx: Db, workId: string, executorId: string, c
 export async function observeNativeWriter(tx: Db, executorId: string, commandId: string,
   body: Record<string, unknown>) {
   if (typeof body.sessionId !== 'string') return
+  await tx.$executeRaw`UPDATE executor_commands SET ticket_reviewer_fence =
+    ticket_reviewer_fence || jsonb_build_object('sessionId', ${body.sessionId}::text)
+    WHERE id = ${commandId}::uuid AND ticket_start_role = 'reviewer' AND ticket_reviewer_fence IS NOT NULL
+      AND NOT (ticket_reviewer_fence ? 'sessionId')`
   const configured = { model: typeof body.model === 'string' ? body.model : undefined,
     effort: typeof body.effort === 'string' ? body.effort : undefined }
   await tx.$executeRaw`UPDATE dev_ticket_writers SET session_id = ${body.sessionId},
@@ -135,7 +151,7 @@ export async function observeNativeWriter(tx: Db, executorId: string, commandId:
 export async function releaseClosedNativeWriters(tx: Db, executorId: string) {
   await tx.$executeRaw`UPDATE dev_ticket_writers w SET released_at = now() FROM executor_host_sessions h
     WHERE w.source = 'native' AND w.released_at IS NULL AND w.machine_id = ${executorId}::uuid
-      AND h.reported_at >= w.created_at
+      AND h.closed_at >= w.created_at
       AND h.executor_id = w.machine_id AND h.session_id::text = w.session_id AND h.status = 'closed'`
 }
 
@@ -147,6 +163,14 @@ export async function nativeResultCurrent(tx: Db, workId: string, executorId: st
   if (!fence || !await lockWriterFence(tx, fence)) return false
   if (operation === 'session_list') return true
   if (operation !== 'session_start' && !sessionId) return false
+  const [reviewer] = await tx.$queryRaw<{ id: string }[]>`SELECT c.id FROM executor_commands c
+    JOIN executor_bindings b ON b.id = c.binding_id
+    WHERE b.ticket_work_id = ${workId}::uuid AND b.executor_id = ${executorId}::uuid
+      AND c.ticket_start_role = 'reviewer' AND c.cancel_requested_at IS NULL
+      AND c.ticket_reviewer_fence @> ${JSON.stringify(fence)}::jsonb
+      AND CASE WHEN ${operation} = 'session_start' THEN c.id = ${commandId}::uuid
+        ELSE c.ticket_reviewer_fence->>'sessionId' = ${sessionId ?? null} END LIMIT 1`
+  if (reviewer) return true
   const claim = await tx.devTicketWriter.findFirst({ where: {
     ...fence, source: 'native', machineId: executorId, withdrawnAt: null, releasedAt: null,
     ...(operation === 'session_start' ? { id: commandId } : { sessionId }),

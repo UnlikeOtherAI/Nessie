@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { ticketWriterFence } from '@nessie/executor-manage'
+import { ticketWorkSessionOriginsOf, ticketWriterFence } from '@nessie/executor-manage'
 import type { TicketWorkCodingScope } from './ticket-work-coding-scope.js'
 
 /** Resolve the original daemon idempotency key, never the current title or the latest command.
@@ -28,4 +28,11 @@ export async function nativeTicketReceipt(db: PrismaClient, scope: TicketWorkCod
   return { kind: 'native' as const, role: claim.role === 'reviewer' ? 'reviewer' as const : 'implementer' as const,
     requestKey: claim.requestKey, state: command.state,
     sessionId: command.state === 'result_acknowledged' ? claim.sessionId : null }
+}
+
+export async function isTicketReviewer(db: PrismaClient, scope: TicketWorkCodingScope, sessionId: string) {
+  const work = await db.agentTicketWork.findFirst({ where: { id: scope.workId, agentId: scope.agentId,
+    taskId: scope.taskId, organizationId: scope.organizationId }, select: { sessionOrigins: true } })
+  const origin = ticketWorkSessionOriginsOf(work?.sessionOrigins)[sessionId]
+  return origin?.role === 'reviewer' && origin.executorId === scope.executorId
 }

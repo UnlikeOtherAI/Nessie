@@ -75,7 +75,10 @@ export const retireIndexedDevSlots = async (tx: Prisma.TransactionClient, execut
 
 // These bridge errors occur before spawn. Unknown outcome, timeout and
 // untyped failures cannot prove that a host did not accept the request.
-export const definitiveStartRefusal = (code: string) => new Set([
+export const definitiveStartRefusal = (code: string, beforeSpawn = false) =>
+  beforeSpawn && ['coding_session_call_refused', 'EXECUTOR_CODING_SESSION_CALL_REFUSED'].includes(code)
+  || new Set([
+  'coding_session_quota_exceeded', 'coding_session_config_changed',
   'coding_session_model_unavailable', 'coding_session_invalid_arguments', 'coding_session_connection_unavailable',
   'coding_session_authority_unavailable', 'coding_session_action_unavailable', 'coding_session_unknown_tool',
 ]).has(code)
@@ -91,7 +94,7 @@ export const reconcileDevStart = async (tx: Prisma.TransactionClient, executorId
       await retireIndexedDevSlots(tx, executorId)
     }
   } else if (result.requiresReconciliation !== true && (answer.kind === 'bridge_error' || result.success === false)) {
-    if (answer.kind === 'bridge_error' && definitiveStartRefusal(answer.code)) {
+    if (answer.kind === 'bridge_error' && definitiveStartRefusal(answer.code, answer.beforeSpawn)) {
       await tx.$executeRaw`UPDATE dev_ticket_writers SET released_at = now() WHERE source = 'native'
         AND id = ${commandId}::uuid AND session_id IS NULL`
     }

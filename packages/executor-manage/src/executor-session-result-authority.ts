@@ -39,13 +39,12 @@ export const validateExecutorSessionResult = async (
   const current = !workId || !!payload && (!coding || await nativeResultCurrent(tx, workId, executorId,
     commandId, String(args.tool), target))
   const reconcile = async (withdrawn: boolean) => {
-    if (!workId || !coding || args.tool !== 'session_start'
-      || !command.binding.standingPolicyId && command.binding.executor.organization.externalOrgId === null) return
+    if (!workId || !coding || args.tool !== 'session_start') return
     // Older standing-policy bindings have no original generation or stored
     // key. Only the already-verified, sealed command can supply its namespace.
     const owner = payload?.owner
     let ownerKey = command.binding.codingSessionOwnerKey
-    if (!ownerKey && command.binding.standingPolicyId && !command.binding.executor.organization.externalOrgId
+    if (!ownerKey && !command.binding.executor.organization.externalOrgId
       && record(owner) && typeof owner.actorUserId === 'string' && typeof owner.agentId === 'string'
       && (owner.contextId === undefined || typeof owner.contextId === 'string')) {
       ownerKey = executorCodingSessionOwnerKey(executorId, { agentId: owner.agentId, actorUserId: owner.actorUserId,

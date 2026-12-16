@@ -16,7 +16,7 @@ export async function reconcileWithdrawnNativeStart(tx: Prisma.TransactionClient
     workId, machineId: executorId, releasedAt: null }, select: { sessionId: true, createdAt: true } })
   if (!claim) return
   const answer = parseCodingBridgeDocument(result)
-  if (answer.kind === 'bridge_error' && definitiveStartRefusal(answer.code)
+  if (answer.kind === 'bridge_error' && definitiveStartRefusal(answer.code, answer.beforeSpawn)
     && !result.requiresReconciliation && !claim.sessionId) {
     await tx.devTicketWriter.updateMany({ where: { id: commandId, sessionId: null },
       data: { releasedAt: new Date(), noWork: true } })
@@ -41,9 +41,17 @@ export async function reconcileWithdrawnNativeStart(tx: Prisma.TransactionClient
     || existing.firstObservedAt < claim.createdAt)) return
   await observeNativeWriter(tx, executorId, commandId, { sessionId })
   await tx.devSessionSlot.updateMany({ where: { executorId, commandId, sessionId: null }, data: { sessionId } })
-  const withdrawnAt = new Date()
+  const withdrawnAt = (await tx.$queryRaw<{ at: Date }[]>`SELECT clock_timestamp() AS at`)[0]!.at
   await tx.devTicketWriter.updateMany({ where: { id: commandId, withdrawnAt: null }, data: { withdrawnAt } })
   await tx.executorCodingSessionCloseRequest.createMany({ data: [{
     executorId, ownerKey, sessionId, reason: 'ticket_left_flow', createdAt: withdrawnAt,
   }], skipDuplicates: true })
+  // Refresh an older pending close instead of treating a pre-start inventory
+  // as proof of shutdown. Repeated receipts never move the withdrawal fence.
+  const live = await tx.devTicketWriter.findUniqueOrThrow({ where: { id: commandId } })
+  if (live.withdrawnAt) await tx.executorCodingSessionCloseRequest.updateMany({
+    where: { executorId, ownerKey, sessionId, resolvedAt: null, reason: 'ticket_left_flow',
+      createdAt: { lt: live.withdrawnAt } },
+    data: { createdAt: live.withdrawnAt, confirmingAt: null, lastOfferedAt: null },
+  })
 }

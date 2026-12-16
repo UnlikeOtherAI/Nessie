@@ -8,7 +8,8 @@ import { validateExecutorSessionResult, WITHHELD_EXECUTOR_SESSION_RESULT }
 import { takeExecutorCodingSessionClosesInTransaction }
   from '../../../packages/executor-manage/src/executor-coding-session-closes.js'
 import { LANE_SECRET } from './executor-lane-fixture.js'
-import { reconcileDevStart } from '../../../packages/executor-manage/src/dev-session-slots.js'
+import { validateScopedCodingResult } from '../../../executor/src/coding-session/session-result-authority.js'
+import { executorCodingSessionResultScope, type ExecutorCodingSessionAuthority } from '@nessie/schemas'
 
 export async function checkNativeGuards(prisma: PrismaClient, fence: WriterFence, executorId: string,
   commandId: string, ownerKey: string) {
@@ -26,7 +27,7 @@ export async function checkNativeGuards(prisma: PrismaClient, fence: WriterFence
     assert.equal(await nativeResultCurrent(tx, workId, executorId, commandId), false)
   })
   await simulate(async tx => {
-    // The poller on the old replica dispatched a reviewer before this assignment.
+    // The poller on the old replica dispatched an implementer before this assignment.
     const thread = await tx.thread.create({ data: { channelId: (await tx.agentTicketWork.findUniqueOrThrow({
       where: { id: workId }, select: { thread: { select: { channelId: true } } } })).thread!.channelId,
     agentId: fence.agentId } })
@@ -41,13 +42,14 @@ export async function checkNativeGuards(prisma: PrismaClient, fence: WriterFence
       source: 't3', requestKey: randomUUID(), intent: {} })
     assert.equal(await start(), false)
     await tx.executorCommand.update({ where, data: { state: 'result_acknowledged' } })
-    const origin = { executorId, policyId: randomUUID(), role: 'reviewer', startedAt: new Date().toISOString() }
+    const origin = { executorId, policyId: randomUUID(), startedAt: new Date().toISOString() }
     for (const row of [{ startReceipt: origin, released: false }, origin]) {
       await tx.agentTicketWork.update({ where: { id: old.id }, data: { sessionOrigins: { [randomUUID()]: row } } })
       assert.equal(await start(), false)
     }
   })
-  for (const hosted of [true, false]) await simulate(async tx => {
+  for (const mode of ['hosted', 'standing', 'local']) await simulate(async tx => {
+    const hosted = mode === 'hosted'
     const sessionId = randomUUID()
     const generation = randomUUID()
     const proof = { kind: 'managed_start' as const, originalOwnerGeneration: generation,
@@ -60,7 +62,7 @@ export async function checkNativeGuards(prisma: PrismaClient, fence: WriterFence
     // Present a withdrawn original-owner binding or a legacy standing-policy binding.
     const binding = original.binding
     binding.executor.organization.externalOrgId = hosted ? randomUUID() : null
-    binding.standingPolicyId = hosted ? null : randomUUID()
+    binding.standingPolicyId = mode === 'standing' ? randomUUID() : null
     binding.codingSessionOwnerKey = hosted ? ownerKey : null
     binding.originalOwnerGeneration = hosted ? generation : null
     await tx.devTicketWriter.update({ where, data: { withdrawnAt: new Date() } })
@@ -78,12 +80,17 @@ export async function checkNativeGuards(prisma: PrismaClient, fence: WriterFence
       await close('a'.repeat(64))
       assert.equal((await tx.devTicketWriter.findUniqueOrThrow({ where })).sessionId, null)
     }
+    await tx.executorCodingSessionCloseRequest.create({ data: { executorId, ownerKey, sessionId,
+      reason: 'ticket_left_flow', createdAt: new Date(Date.now() - 2 * 86400_000) } })
     await close(evidenceDigest)
     assert.equal((await tx.devTicketWriter.findUniqueOrThrow({ where })).sessionId, sessionId)
     assert.equal(await tx.executorCodingSessionCloseRequest.count({ where: { ownerKey, executorId, sessionId } }), 1)
     assert.equal(await nativeResultCurrent(tx, workId, executorId, commandId), false)
     assert.equal((await tx.devSessionSlot.findUniqueOrThrow({ where: { commandId } })).sessionId, sessionId)
-    const now = new Date(Date.now() + 360_000)
+    const pending = await tx.executorCodingSessionCloseRequest.findFirstOrThrow({
+      where: { executorId, ownerKey, sessionId } })
+    assert.ok(pending.createdAt >= (await tx.devTicketWriter.findUniqueOrThrow({ where })).withdrawnAt!)
+    const now = new Date(Date.now() + 2 * 86400_000)
     await takeExecutorCodingSessionClosesInTransaction(tx, { executorId, now, localMcp: [] })
     assert.equal((await tx.devTicketWriter.findUniqueOrThrow({ where })).releasedAt, null)
     await takeExecutorCodingSessionClosesInTransaction(tx, { executorId, now,
@@ -91,13 +98,21 @@ export async function checkNativeGuards(prisma: PrismaClient, fence: WriterFence
     assert.ok((await tx.devTicketWriter.findUniqueOrThrow({ where })).releasedAt)
     assert.equal(await tx.devSessionSlot.count({ where: { commandId } }), 0)
   })
-  await simulate(async tx => {
-    const refuse = (code: string) => reconcileDevStart(tx, executorId, commandId, {
-      isError: true, success: false, content: [{ type: 'text', text: JSON.stringify({ code }) }],
-    })
-    await refuse('unknown_error')
-    assert.equal((await tx.devTicketWriter.findUniqueOrThrow({ where })).releasedAt, null)
-    await refuse('coding_session_invalid_arguments')
-    assert.ok((await tx.devTicketWriter.findUniqueOrThrow({ where })).releasedAt)
+  for (const code of ['coding_session_quota_exceeded', 'coding_session_config_changed',
+    'coding_session_invalid_arguments', 'coding_session_start_outcome_unknown']) await simulate(async tx => {
+    const grant: ExecutorCodingSessionAuthority = { version: 1, executorId, originalOwnerGeneration: randomUUID(),
+      ownerKey, commandId, operation: 'session_start', purpose: 'control', issuedAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 25_000).toISOString(), connectionEpoch: '1', authorizationRevision: 1,
+      filter: {}, admissions: [] }
+    const resultScope = executorCodingSessionResultScope(grant)
+    const raw = { isError: true, content: [{ type: 'text', text: JSON.stringify({ code, resultScope }) }] }
+    const scoped = validateScopedCodingResult(raw, grant)
+    const result = code === 'coding_session_invalid_arguments'
+      ? { ...raw, content: [{ type: 'text', text: JSON.stringify({
+        code: 'EXECUTOR_CODING_SESSION_CALL_REFUSED', startPhase: 'refused_before_spawn', resultScope }) }] }
+      : scoped
+    await validateExecutorSessionResult(tx, LANE_SECRET, executorId, commandId, { ...result, success: false })
+    assert.equal(Boolean((await tx.devTicketWriter.findUniqueOrThrow({ where })).releasedAt),
+      code !== 'coding_session_start_outcome_unknown')
   })
 }

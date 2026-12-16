@@ -354,7 +354,7 @@ const reportShowsDone = (report: ExecutorLocalMcpReport | undefined, request: Op
  * close when that machine is back, which is usually more than a day later.
  * Such a request resolves only when a report taken after it shows it done.
  */
-const WAITS_FOR_THE_MACHINE: ExecutorCodingSessionCloseReason[] = ['machine_reassigned', 'access_revoked']
+const WAITS_FOR_THE_MACHINE: ExecutorCodingSessionCloseReason[] = ['machine_reassigned', 'access_revoked', 'ticket_left_flow']
 
 /**
  * The heartbeat's half, inside its transaction: settle what the report it

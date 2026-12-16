@@ -196,7 +196,12 @@ test('the last native writer is released by a signed empty full inventory', asyn
     await f.raw.devTicketWriter.create({ data: { ...where, taskId: task.id, workId: randomUUID(),
       organizationId: f.organizationId, teamId: f.teamId, projectId: f.projectId, agentId: f.agentId,
       generation: 0, assignmentRevision: 0, source: 'native', machineId: f.executorId,
-      sessionId: started.sessionId, requestKey: randomUUID(), intent: {}, createdAt: new Date(0) } })
+      sessionId: started.sessionId, requestKey: randomUUID(), intent: {} } })
+    // The previous Computer report predates the reservation. Only a later
+    // server observation of closure can serve as the release fence.
+    await f.raw.executorHostSession.update({ where: { executorId_sessionId: {
+      executorId: f.executorId, sessionId: started.sessionId } },
+      data: { reportedAt: new Date(Date.now() - 86_400_000) } })
     await f.report([])
     assert.ok((await f.raw.devTicketWriter.findUniqueOrThrow({ where })).releasedAt)
   } finally {

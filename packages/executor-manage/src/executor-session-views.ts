@@ -78,6 +78,8 @@ export const exchangeExecutorSessionViews = async (
     // Compare first indexing with command creation on one authority's clock, never the daemon's clock.
     const [clock] = await tx.$queryRaw<{ at: Date }[]>`SELECT clock_timestamp() AT TIME ZONE 'UTC' AS at`
     if (!clock) throw new Error('Executor session observation clock unavailable')
+    const [receipt] = await tx.$queryRaw<{ at: Date }[]>`SELECT clock_timestamp() AS at`
+    const closedAt = receipt!.at
     const reportedIds = (input.sessions ?? []).map((session) => session.sessionId)
     await observeCodingCloseInventory(tx, input)
     const before = await snapshotExecutorSessions(tx, input.executorId, reportedIds)
@@ -85,7 +87,7 @@ export const exchangeExecutorSessionViews = async (
       const { sessionId, ownerKey, title, root, agent, status } = session
       const inventory = input.inventory ? { inventoryId: input.inventory.id,
         inventoryObservedAt: new Date(input.inventory.observedAt) } : {}
-      const metadata = { title, root, agent, status, reportedAt: new Date(session.updatedAt),
+      const metadata = { title, root, agent, status, closedAt: status === 'closed' ? closedAt : null, reportedAt: new Date(session.updatedAt),
         ...(session.turn === undefined ? {} : { turn: session.turn }),
         ...(session.totalCostUsd === undefined ? {} : { totalCostUsd: session.totalCostUsd }),
         ...(session.lastTurnEndedAt === undefined ? {} : { lastTurnEndedAt: session.lastTurnEndedAt
@@ -134,7 +136,7 @@ export const exchangeExecutorSessionViews = async (
           // A report that arrives late never ends a session a newer one already named.
           reportedAt: { lte: new Date(input.observedAt) },
         },
-        data: { status: 'closed', ...NOT_WAITING },
+        data: { status: 'closed', closedAt, ...NOT_WAITING },
       })
     }
     await tx.executorHostSession.updateMany({

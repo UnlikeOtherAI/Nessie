@@ -8539,6 +8539,7 @@ model ExecutorHostSession {
   agent            String
   root             String
   status           String
+  closedAt          DateTime? @map("closed_at")
   reportedAt       DateTime @map("reported_at")
   /// Server observation time, used only to reject adoption of pre-existing unknown rows.
   firstObservedAt  DateTime? @map("first_observed_at")
@@ -9894,6 +9895,7 @@ model ExecutorCommand {
   toolCallId                String                      @unique @map("tool_call_id") @db.Uuid
   state                     ExecutorCommandReceiptState @default(leased)
   /// Selected by the ticket worker before dispatch. Older or non-ticket commands have no role.
+  ticketReviewerFence       Json? @map("ticket_reviewer_fence")
   ticketStartRole           TicketCodingSessionRole?    @map("ticket_start_role")
   argumentDigest            String                      @map("argument_digest")
   humanAuthority            Json?                       @map("human_authority")
@@ -21008,6 +21010,7 @@ model DevTicketWriter {
   worktree           String?
   branch             String?
   lastRunId          String?   @map("last_run_id")
+  dispatchedAt       DateTime? @map("dispatched_at")
   lastWake           String?   @map("last_wake")
   prNumber           Int?      @map("pr_number")
   prHead             String?   @map("pr_head")
@@ -21050,6 +21053,8 @@ model DevThreadLink {
   requestDigest    String @map("request_digest")
   credentialDigest String @map("credential_digest")
   lastCheckedAt    DateTime? @map("last_checked_at")
+  fencedAt         DateTime? @map("fenced_at")
+  pollPosition     Int? @map("poll_position")
   requestCheckAt   DateTime? @map("request_check_at")
   role             String
   parentId         String? @map("parent_id") @db.Uuid
