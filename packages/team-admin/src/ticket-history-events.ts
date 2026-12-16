@@ -28,6 +28,19 @@ const KINDS = {
 
 /** Every journal type the history lists, for the query's `eventType` filter. */
 export const TICKET_HISTORY_EVENT_TYPES: string[] = Object.keys(KINDS)
+const feedbackEvents = ['repository_feedback', 'repository_feedback_sent', 'repository_feedback_unverified']
+
+/** The journal follows a moved ticket. Repository activity stays with the
+ * project and team that could read the repository when it was observed. */
+export const repositoryFeedbackEventWhere = (projectId: string, teamId: string): Prisma.TaskEventWhereInput => ({
+  OR: [
+    { eventType: { notIn: feedbackEvents } },
+    { AND: [
+      { payload: { path: ['projectId'], equals: projectId } },
+      { payload: { path: ['teamId'], equals: teamId } },
+    ] },
+  ],
+})
 
 export type HistoryLink =
   | { kind: 'column' | 'epic' | 'file' | 'label' | 'type'; id: string }
@@ -163,7 +176,8 @@ export const ticketHistoryDraft = (eventType: string, payload: Prisma.JsonValue)
   const source: Payload = typeof payload === 'object' && payload !== null && !Array.isArray(payload)
     ? payload as Payload : {}
   try {
-    return { draft: { kind, ...sidesOf(eventType, source), hidden: comment(source),
+    return { draft: { kind: kind === 'repository_feedback' && source.status === 'partial'
+      ? 'repository_feedback_partial' : kind, ...sidesOf(eventType, source), hidden: comment(source),
       by: typeof source.by === 'string' && BY.test(source.by) ? source.by : null } }
   } catch (error) {
     if (error === UNSTATEABLE) return { draft: 'unstateable' }

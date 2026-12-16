@@ -15,7 +15,17 @@ The adapter fixture exercises the host-specific pages and binds every read to
 the existing PR owner. The database fixture uses the production intake, claim,
 ticket wake and send-receipt code with simulated host and T3 responses. It checks
 both signatures, wrong repository IDs, replay, a missed edit while disconnected,
-a busy writer, a lost send response, unchanged checks and assignment turnover.
+a busy writer, an edit and trigger revision change during an uncertain send in
+a long conversation, definitive send refusals, in-flight revocation, concurrent
+ticket wakes, unchanged checks and a terminal observation for a retired writer.
+
+Run the feedback access and migration contract checks with the same database.
+
+```sh
+pnpm --dir api exec node --test --test-concurrency=1 --import tsx \
+  test/dev-work-routes.test.ts test/ticket-history-route.test.ts test/mcp-skills.test.ts \
+  test/ticket-work-contracts-migration.test.ts test/ticket-work-contracts-postgres.test.ts
+```
 
 For live acceptance, disable T3 PR integrations and connect a test project with
 its server publisher. Repeat on Forgejo and GitHub. Post a human review, edit

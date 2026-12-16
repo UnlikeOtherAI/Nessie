@@ -8,6 +8,4 @@ ALTER TABLE agent_ticket_work
       'session_failed', 'session_closed', 'reminder', 'quiet', 'machine_back_online', 'research_resumed',
       't3_request', 'repository_feedback'
     )
-  ) NOT VALID;
-
-ALTER TABLE agent_ticket_work VALIDATE CONSTRAINT agent_ticket_work_last_wake_reason_known;
+  );

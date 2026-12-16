@@ -46,7 +46,9 @@ export const TriggerDeliveryTable = ({ history }: { history: PagedList<AgentTrig
                     {runStatusSentence(delivery.runStatus).label}
                   </Pill> : null}
               </div>
-              <span className="text-xs text-[color:var(--tx3)]">{deliverySourceWords(delivery.source)}</span>
+              <span className="text-xs text-[color:var(--tx3)]">
+                {delivery.source === 'repository-feedback' ? t('repository.name') : deliverySourceWords(delivery.source)}
+              </span>
               {status ? <p className="text-xs text-[color:var(--tx2)]" data-testid="repository-feedback-delivery">
                 {feedback.data?.number ? `#${feedback.data.number} · ` : null}{t(`repository.feedback.${status}`)}
               </p> : null}

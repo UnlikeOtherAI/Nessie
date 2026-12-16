@@ -15,7 +15,8 @@ import {
 import type { ProjectViewer } from './project-structure.js'
 import { findAccessibleTask } from './task-access.js'
 import type { TicketPersonNames } from './ticket-actor-display.js'
-import { TICKET_HISTORY_EVENT_TYPES, ticketHistoryDraft, type HistoryLink, type HistorySlot, type TicketHistoryDraft } from './ticket-history-events.js'
+import { TICKET_HISTORY_EVENT_TYPES, repositoryFeedbackEventWhere, ticketHistoryDraft,
+  type HistoryLink, type HistorySlot, type TicketHistoryDraft } from './ticket-history-events.js'
 import { resolveTicketHistoryLinks } from './ticket-history-links.js'
 
 /**
@@ -80,6 +81,7 @@ export const readTicketActivity = async (
     where: {
       taskId: task.id,
       eventType: { in: TICKET_HISTORY_EVENT_TYPES },
+      AND: [repositoryFeedbackEventWhere(task.projectId, viewer.teamId)],
       ...(before ? { OR: [{ createdAt: { lt: before.at } }, { createdAt: before.at, id: { lt: before.id } }] } : {}),
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],

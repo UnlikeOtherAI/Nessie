@@ -1,31 +1,37 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { devThreadAdmission, liveDevThreadStates } from '@nessie/executor-manage'
-import { createMcpSecretResolver, devT3Connection, DevT3Refusal } from '@nessie/mcp-manage'
+import { createMcpSecretResolver, devT3Connection, DevT3Refusal, type DevT3Client } from '@nessie/mcp-manage'
 import type { RepositoryFeedbackHistory, TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { z } from 'zod'
 import { publisher } from '../run/dev-ticket-pull-request.js'
-import { settleDevThreadSend } from '../run/dev-thread-send-receipt.js'
-import { digest, ticketWorkspaces } from '../run/dev-ticket-workspace.js'
-import { feedbackChanges, observationDigest, repositoryFeedbackMessage, retainUnverified } from '../run/repository-feedback-changes.js'
+import { HumanAuthorityDeferredError } from '../run/human-authority.js'
+import { currentWorkspace, readWriter, WriterWithdrawn, type TicketWriter } from '../run/dev-ticket-writer.js'
+import { settleDevThreadSend, type DevThreadSendReceipt } from '../run/dev-thread-send-receipt.js'
+import { digest, ticketWorkspaces, type TicketWorkspace } from '../run/dev-ticket-workspace.js'
+import { feedbackChanges, observationDigest, repositoryFeedbackMessage, retainUnverified,
+  writerPullRequestUrl } from '../run/repository-feedback-changes.js'
 import { readRepositoryFeedback, repositoryFeedbackSnapshot, type RepositoryFeedbackSnapshot } from '../run/repository-feedback-read.js'
 import type { WorkerSweepDeps } from '../worker-runtime-types.js'
 import { consumeTicketWorkOwner } from './ticket-work-owner.js'
+import { TriggerLaunchOriginError } from './trigger-origin.js'
 import { createTicketWorkSeam } from './ticket-work.js'
 import type { TicketWorkSeam, TicketWorkTrigger } from './ticket-work-seam.js'
 import {
-  claimRepositoryFeedback, expireRepositoryHints, feedbackSource, lockFeedback, readFeedbackScope,
-  sameFeedbackScope, settleRepositoryHints, type FeedbackClaim, type FeedbackScope,
+  claimRepositoryFeedback, expireRepositoryHints, feedbackSource, lockFeedback, lockFeedbackTriggers, lockFeedbackWork,
+  readFeedbackRepository, readFeedbackScope, scopedLink, sameFeedbackScope, settleRepositoryHints,
+  type FeedbackClaim, type FeedbackScope,
 } from './repository-feedback-scope.js'
 
 const uuid = z.string().uuid()
 const request = z.object({ key: uuid, historyId: uuid, triggerId: uuid, generation: uuid, launchRevision: z.string(),
-  workRevision: z.string(), dispatching: z.boolean().optional(), message: z.string().max(20_000),
+  workRevision: z.string(), dispatching: z.boolean().optional(), lookupAfter: z.number().int().optional(),
+  message: z.string().max(20_000),
   snapshot: repositoryFeedbackSnapshot, deliveredSnapshot: repositoryFeedbackSnapshot })
 const stateSchema = z.object({ snapshot: repositoryFeedbackSnapshot.optional(),
   notified: repositoryFeedbackSnapshot.optional(), outbox: request.optional(),
   historyId: uuid.optional(), generation: uuid.optional(), launchRevision: z.string().optional(),
-  status: z.enum(['unverified', 'confirmed']).optional(), retry: z.boolean().optional() })
+  status: z.enum(['unverified', 'confirmed']).optional(), readAfter: z.string().datetime().optional() })
 type FeedbackState = z.infer<typeof stateSchema>
 const stateOf = (scope: FeedbackScope) => stateSchema.parse(scope.state ?? {})
 
@@ -45,10 +51,17 @@ const save = async (tx: Prisma.TransactionClient, claim: FeedbackClaim, state: F
     data: { feedbackState: state as Prisma.InputJsonObject } })
 }
 
-const history = (scope: FeedbackScope, status: RepositoryFeedbackHistory['status'], input?: {
+const history = (scope: Pick<FeedbackScope, 'writer'>, status: RepositoryFeedbackHistory['status'], input?: {
   snapshot: RepositoryFeedbackSnapshot; changed: number; objections: number
 }): RepositoryFeedbackHistory => ({ kind: 'repositoryFeedback', status, number: scope.writer.prNumber!,
   ...(input ? { state: input.snapshot.state, changed: input.changed, objections: input.objections } : {}) })
+
+const recordFeedbackEvent = (tx: Prisma.TransactionClient, writer: TicketWriter, triggerId: string,
+  payload: RepositoryFeedbackHistory) => tx.taskEvent.create({ data: { taskId: writer.taskId,
+  eventType: payload.status === 'unverified' ? 'repository_feedback_unverified'
+    : payload.status === 'sent' ? 'repository_feedback_sent' : 'repository_feedback',
+  payload: { origin: { kind: 'system' }, ...payload, triggerId, teamId: writer.teamId, projectId: writer.projectId },
+} })
 
 const updateHistory = async (tx: Prisma.TransactionClient, id: string, status: RepositoryFeedbackHistory['status']) => {
   const pending = status === 'waiting'
@@ -59,12 +72,13 @@ const updateHistory = async (tx: Prisma.TransactionClient, id: string, status: R
 }
 
 export async function recordFeedbackObservation(deps: FeedbackDeps, claim: FeedbackClaim, scope: FeedbackScope,
-  remote: RepositoryFeedbackSnapshot | undefined) {
+  remote: RepositoryFeedbackSnapshot | undefined, readAfter?: string) {
   return deps.db.$transaction(async tx => {
     await lockFeedback(tx, claim, scope.writer)
     const live = await readFeedbackScope(tx, claim, deps.routes(tx))
     if (!live || !sameFeedbackScope(scope, live)) return
     const state = stateOf(live)
+    state.readAfter = readAfter
     const sameConnection = state.generation === live.source.generation && state.launchRevision === live.launchRevision
     const addHistory = async (payload: RepositoryFeedbackHistory, pending: boolean) => {
       if (state.historyId && state.historyId !== state.outbox?.historyId) {
@@ -74,9 +88,7 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
         launchRevision: live.launchRevision, source: feedbackSource, subjectKey: live.writer.id, payload,
         status: pending ? 'pending' : 'delivered', ...(pending ? {} : { deliveredAt: new Date() }) }, select: { id: true } })
       state.historyId = row.id
-      await tx.taskEvent.create({ data: { taskId: live.writer.taskId,
-        eventType: payload.status === 'unverified' ? 'repository_feedback_unverified' : 'repository_feedback',
-        payload: { origin: { kind: 'system' }, ...payload, triggerId: claim.repositoryTriggerId } } })
+      await recordFeedbackEvent(tx, live.writer, claim.repositoryTriggerId, payload)
     }
     state.generation = live.source.generation
     state.launchRevision = live.launchRevision
@@ -86,7 +98,6 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
         await tx.agentTicketWork.update({ where: { id: live.writer.workId }, data: { lastChecks: Prisma.DbNull } })
       }
       state.status = 'unverified'
-      state.retry = true
       await save(tx, claim, state)
       return
     }
@@ -117,18 +128,20 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
     }
     state.status = 'confirmed'
     state.snapshot = snapshot
-    state.retry = !!state.outbox || changes.count > 0
-      || snapshot.incomplete.some(lane => lane !== 'queue' || live.source.provider === 'github')
     await save(tx, claim, state)
     await settleRepositoryHints(tx, claim, live, snapshot.head, snapshot.incomplete.length > 0)
     return { live, state, changes, deliveredSnapshot }
   })
 }
 
+export async function lockFeedbackAdmission(tx: Prisma.TransactionClient, claim: FeedbackClaim, scope: FeedbackScope) {
+  await lockFeedbackTriggers(tx, claim)
+  await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${scope.link.environmentId}::uuid FOR UPDATE`
+  await lockFeedbackWork(tx, claim, scope.writer)
+}
+
 async function admitFeedbackMachine(tx: Prisma.TransactionClient, deps: FeedbackDeps, scope: FeedbackScope) {
   const { writer, link } = scope
-  // Keep the existing environment/machine admission order used by an explicit T3 send.
-  await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${link.environmentId}::uuid FOR UPDATE`
   const env = await tx.devEnvironment.findFirst({ where: { id: link.environmentId,
     organizationId: writer.organizationId, teamId: writer.teamId, instanceId: writer.intent.instanceId } })
   return !!env && !await devThreadAdmission(tx, deps.encryption, env, writer.taskId, null, {
@@ -145,8 +158,8 @@ async function armFeedbackRequest(deps: FeedbackDeps, claim: FeedbackClaim, scop
   const outbox = { key, historyId, triggerId: claim.repositoryTriggerId, generation: scope.source.generation,
     launchRevision: scope.launchRevision, workRevision: scope.workRevision, snapshot, deliveredSnapshot, message }
   return deps.db.$transaction(async tx => {
+    await lockFeedbackAdmission(tx, claim, scope)
     if (!await admitFeedbackMachine(tx, deps, scope)) return
-    await lockFeedback(tx, claim, writer)
     const live = await readFeedbackScope(tx, claim, deps.routes(tx))
     if (!live || live.parked || live.writer.pendingTurn || !sameFeedbackScope(scope, live)) return
     const state = stateOf(live)
@@ -159,7 +172,7 @@ async function armFeedbackRequest(deps: FeedbackDeps, claim: FeedbackClaim, scop
     const payload: TicketTriggerDeliveryPayload = { eventType: 'repository_feedback', devThreadLinkId: writer.id,
       taskId: writer.taskId, workId: writer.workId, originKind: 'system', wakeReason: 'repository_feedback',
       outcome: 'follow', untrusted: true }
-    const wake = await tx.agentTriggerDelivery.create({ data: { triggerId: claim.workTriggerId,
+    const wake = await tx.agentTriggerDelivery.create({ data: { triggerId: live.workTrigger.id,
       launchRevision: live.workRevision, source: feedbackSource, payload, dedupeKey: `feedback-wake:${historyId}`,
       status: 'pending' }, select: { id: true } })
     const outcome = await deps.seam.wakeTicketWork(tx, {
@@ -176,18 +189,238 @@ async function armFeedbackRequest(deps: FeedbackDeps, claim: FeedbackClaim, scop
     await tx.agentTriggerDelivery.update({ where: { id: wake.id }, data: { status: 'delivered', deliveredAt: new Date() } })
     await tx.devTicketWriter.update({ where: { id: writer.id }, data: { pendingTurn: outbox.key,
       pendingDigest: digest({ sessionId: writer.id, requestKey: outbox.key, message }) } })
-    await save(tx, claim, { ...state, retry: true, outbox })
+    await save(tx, claim, { ...state, outbox })
     return outbox
   })
 }
 
+const sameRequestAuthority = (request: NonNullable<FeedbackState['outbox']>, claim: FeedbackClaim, scope: FeedbackScope) =>
+  request.triggerId === claim.repositoryTriggerId && request.generation === scope.source.generation
+    && request.launchRevision === scope.launchRevision && request.workRevision === scope.workRevision
+
+const scopeUnconfirmed = (error: unknown) => error instanceof WriterWithdrawn
+  || error instanceof TriggerLaunchOriginError || error instanceof HumanAuthorityDeferredError
+
+type ReceiptLookup = { kind: 'accepted'; receipt: DevThreadSendReceipt }
+  | { kind: 'absent' } | { kind: 'unconfirmed'; afterPosition?: number }
+
+/** A rotated trigger can reconcile an already accepted turn without replaying it.
+ * Use the existing activity cursor and compare complete, local messages only. */
+async function readFeedbackReceipt(client: DevT3Client, scope: Pick<FeedbackScope, 'writer' | 'link'>,
+  pending: NonNullable<FeedbackState['outbox']>): Promise<ReceiptLookup> {
+  const threadId = scope.link.threadId!
+  let afterPosition = pending.lookupAfter
+  for (let index = 0; index < 12; index++) {
+    const page = await client.read(threadId, { limit: 100, afterPosition }, pending.message.length + 1)
+    if (page.thread.projectId !== scope.writer.intent.t3ProjectId) return { kind: 'unconfirmed' }
+    const item = page.items.find(item => item.type === 'user_message' && !item.textTruncated
+      && item.text === pending.message && item.runId && item.messageId)
+    const run = item && page.recentRuns?.find(run => run.runId === item.runId)
+    if (item?.messageId && item.runId) return { kind: 'accepted', receipt: {
+      threadId, runId: item.runId, messageId: item.messageId, status: run?.status ?? 'queued', delivery: 'queued',
+    } }
+    if (!page.hasMore) return { kind: 'absent' }
+    if (page.nextPosition === null || page.nextPosition <= (afterPosition ?? -1)) break
+    afterPosition = page.nextPosition
+  }
+  return { kind: 'unconfirmed', afterPosition }
+}
+
+async function clearFeedbackRequest(tx: Prisma.TransactionClient, claim: FeedbackClaim,
+  scope: Pick<FeedbackScope, 'writer'>, state: FeedbackState) {
+  const pending = state.outbox!
+  await tx.devTicketWriter.updateMany({ where: { id: scope.writer.id, pendingTurn: pending.key },
+    data: { pendingTurn: null, pendingDigest: null } })
+  await updateHistory(tx, pending.historyId, 'superseded')
+  delete state.outbox
+  await save(tx, claim, state)
+}
+
+async function deliverFeedbackRequest(deps: FeedbackDeps, claim: FeedbackClaim, live: FeedbackScope,
+  pending: NonNullable<FeedbackState['outbox']>, client: DevT3Client, prepared: TicketWorkTrigger, idle: boolean) {
+  const { writer, link } = live
+  const effect = await deps.db.$transaction(async tx => {
+    await lockFeedbackAdmission(tx, claim, live)
+    const fresh = await readFeedbackScope(tx, claim, deps.routes(tx))
+    if (!fresh || fresh.parked || !sameFeedbackScope(live, fresh)
+      || fresh.writer.pendingTurn !== pending.key || !await admitFeedbackMachine(tx, deps, fresh)) return 'wait'
+    const current = stateOf(fresh)
+    if (current.outbox?.key !== pending.key) return 'wait'
+    const canReplay = sameRequestAuthority(pending, claim, fresh)
+    const latest = current.snapshot && observationDigest(pending.snapshot) === observationDigest(current.snapshot)
+    if (!canReplay || !current.outbox.dispatching && !latest) {
+      if (current.outbox.dispatching) return 'lookup'
+      await clearFeedbackRequest(tx, claim, fresh, current)
+      return 'wait'
+    }
+    if (!idle) return current.outbox.dispatching ? 'lookup' : 'wait'
+    await consumeTicketWorkOwner(tx, prepared, writer.projectId, writer.workId)
+    current.outbox.dispatching = true
+    await save(tx, claim, current)
+    return 'send'
+  })
+  if (effect === 'wait') return
+
+  const requestId = writer.id + '/' + pending.key
+  const result: ReceiptLookup = effect === 'lookup' ? await readFeedbackReceipt(client, live, pending)
+    : await client.send(link.threadId!, pending.message, requestId, 'queue').then(
+      receipt => ({ kind: 'accepted', receipt } as const), error => {
+        if (error instanceof DevT3Refusal) return { kind: 'absent' } as const
+        throw error
+      })
+  const postGrant = result.kind === 'accepted'
+    ? await deps.seam.prepare?.({ trigger: live.workTrigger, workId: writer.workId }) ?? prepared : prepared
+  const revoke = await deps.db.$transaction(async tx => {
+    await lockFeedbackAdmission(tx, claim, live)
+    const row = await tx.devTicketWriter.findUnique({ where: { id: writer.id }, select: { feedbackState: true } })
+    const current = stateSchema.parse(row?.feedbackState ?? {})
+    if (current.outbox?.key !== pending.key) return false
+    if (result.kind === 'unconfirmed') {
+      current.outbox.lookupAfter = result.afterPosition
+      await save(tx, claim, current)
+      return false
+    }
+    if (result.kind === 'absent') {
+      await clearFeedbackRequest(tx, claim, live, current)
+      return false
+    }
+    // Determine authority before advancing lastRunId. A rotated repository may
+    // acknowledge a previously accepted turn without admitting a replay.
+    let authorized: boolean
+    try {
+      const fresh = await readFeedbackScope(tx, claim, deps.routes(tx))
+      authorized = !!fresh && !fresh.parked && sameFeedbackScope(live, fresh)
+        && await admitFeedbackMachine(tx, deps, fresh)
+      if (authorized) await consumeTicketWorkOwner(tx, postGrant, writer.projectId, writer.workId)
+    } catch (error) {
+      if (!scopeUnconfirmed(error)) throw error
+      authorized = false
+    }
+    const sendDigest = digest({ sessionId: writer.id, requestKey: pending.key, message: pending.message })
+    await settleDevThreadSend(tx, { writerId: writer.id, requestKey: pending.key, digest: sendDigest,
+      sent: result.receipt, allowReleasedReceipt: !authorized })
+    if (!authorized) {
+      await tx.devTicketWriter.updateMany({ where: { id: writer.id, releasedAt: null, withdrawnAt: null },
+        data: { withdrawnAt: new Date(), checkedAt: null } })
+      await updateHistory(tx, pending.historyId, 'superseded')
+    } else {
+      await updateHistory(tx, pending.historyId, 'sent')
+      await recordFeedbackEvent(tx, writer, pending.triggerId, history(live, 'sent'))
+      await tx.agentTrigger.updateMany({ where: { id: pending.triggerId, launchRevision: pending.launchRevision },
+        data: { lastFiredAt: new Date() } })
+      current.notified = pending.deliveredSnapshot
+    }
+    delete current.outbox
+    await tx.devTicketWriter.update({ where: { id: writer.id },
+      data: { feedbackState: current as Prisma.InputJsonObject } })
+    return !authorized
+  })
+  if (revoke && result.kind === 'accepted') {
+    await client.interrupt(link.threadId!, requestId + '/withdrawn/' + result.receipt.runId)
+  }
+}
+
+async function loadFeedback(deps: FeedbackDeps, claim: FeedbackClaim, writer: TicketWriter,
+  route: TicketWorkspace, stateOnly = false) {
+  let readAfter = 0
+  const remote = await deps.host(route).then(host => readRepositoryFeedback(writer, host, { stateOnly,
+    onRateLimit: until => { readAfter = Math.max(readAfter, until.getTime()) },
+  })).catch(() => undefined)
+  if (!remote) readAfter = Math.max(readAfter, claim.checkedAt.getTime() + 10 * 60_000)
+  return { remote, readAfter: readAfter ? new Date(readAfter).toISOString() : undefined }
+}
+
+async function reconcileRetiredFeedback(deps: FeedbackDeps, claim: FeedbackClaim, writer: TicketWriter) {
+  const repository = await readFeedbackRepository(deps.db, claim, writer)
+  if (!repository) return
+  const route = (await deps.routes(deps.db)(writer)).find(candidate => {
+    const repo = candidate.repository
+    return candidate.teamId === writer.teamId && candidate.projectId === writer.projectId
+      && candidate.organizationId === writer.organizationId && repo.provider === writer.intent.repository.provider
+      && repo.host === repository.source.host && repo.repositoryId === repository.source.repositoryId
+      && repo.repository.toLowerCase() === repository.source.repository.toLowerCase()
+      && repo.base === repository.source.base && repo.publisher === writer.intent.repository.publisher
+  })
+  if (!route) return
+  const { remote, readAfter } = await loadFeedback(deps, claim, writer, route, true)
+  await deps.db.$transaction(async tx => {
+    await lockFeedback(tx, claim, writer)
+    const row = await tx.devTicketWriter.findFirst({ where: { id: writer.id, feedbackClaim: claim.token,
+      prNumber: writer.prNumber, OR: [{ withdrawnAt: { not: null } }, { releasedAt: { not: null } }] },
+      select: { feedbackState: true } })
+    const fresh = await readFeedbackRepository(tx, claim, writer)
+    if (!row || fresh?.launchRevision !== repository.launchRevision
+      || fresh?.source.generation !== repository.source.generation) return
+    const state = stateSchema.parse(row.feedbackState ?? {})
+    state.readAfter = readAfter
+    if (remote && state.snapshot?.state !== remote.state) {
+      const payload = history({ writer }, 'observed', { snapshot: remote, changed: 1, objections: 0 })
+      await tx.agentTriggerDelivery.create({ data: { triggerId: claim.repositoryTriggerId,
+        launchRevision: fresh.launchRevision, source: feedbackSource, subjectKey: writer.id, payload,
+        status: 'delivered', deliveredAt: new Date() } })
+      await recordFeedbackEvent(tx, writer, claim.repositoryTriggerId, payload)
+      await tx.agentTicketWork.updateMany({ where: { id: writer.workId, projectId: writer.projectId,
+        pullRequestUrl: writerPullRequestUrl(writer) }, data: { lastPrState: remote.state.toUpperCase(),
+        prSeenAt: new Date() } })
+      state.snapshot = remote
+    }
+    await save(tx, claim, state)
+    if (remote) await settleRepositoryHints(tx, claim, { ...fresh, writer }, remote.head, false)
+  })
+}
+
+async function reconcileUnboundFeedback(deps: FeedbackDeps, claim: FeedbackClaim, writer: TicketWriter) {
+  const row = await deps.db.devTicketWriter.findFirst({ where: { id: writer.id, feedbackClaim: claim.token },
+    select: { feedbackState: true } })
+  const pending = stateSchema.parse(row?.feedbackState ?? {}).outbox
+  if (!pending || writer.pendingTurn !== pending.key) return
+  const link = await deps.db.devThreadLink.findUnique({ where: { id: writer.id } })
+  if (!link?.threadId || !scopedLink(writer, link)) return
+  // This is receipt recovery for a previously admitted effect. It uses the
+  // immutable connection and never re-sends from a disabled repository.
+  const result: ReceiptLookup = pending.dispatching ? await (async () => {
+    await currentWorkspace(deps.db, writer, link, deps.routes(deps.db))
+    const connection = await deps.connect(deps.db, deps.resolver, writer.organizationId,
+      writer.intent.instanceId, claim.workTriggerId)
+    if (connection.credentialDigest !== link.credentialDigest) return { kind: 'unconfirmed' } as const
+    return readFeedbackReceipt(connection.client, { writer, link }, pending).catch(error => {
+      if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return { kind: 'absent' } as const
+      throw error
+    })
+  })() : { kind: 'absent' }
+  await deps.db.$transaction(async tx => {
+    await lockFeedback(tx, claim, writer)
+    const locked = await tx.devTicketWriter.findFirst({ where: { id: writer.id, feedbackClaim: claim.token,
+      pendingTurn: pending.key }, select: { feedbackState: true } })
+    const current = stateSchema.parse(locked?.feedbackState ?? {})
+    if (current.outbox?.key !== pending.key) return
+    if (result.kind === 'unconfirmed') {
+      current.outbox.lookupAfter = result.afterPosition
+      await save(tx, claim, current)
+      return
+    }
+    if (result.kind === 'accepted') {
+      await settleDevThreadSend(tx, { writerId: writer.id, requestKey: pending.key,
+        digest: digest({ sessionId: writer.id, requestKey: pending.key, message: pending.message }),
+        sent: result.receipt })
+      current.notified = pending.deliveredSnapshot
+    }
+    await clearFeedbackRequest(tx, claim, { writer }, current)
+  })
+}
+
 export async function reconcileRepositoryFeedback(deps: FeedbackDeps, claim: FeedbackClaim) {
+  if (deps.abort.aborted) return
+  const initial = await readWriter(deps.db, claim.id)
+  if (!initial) return
+  if (initial.releasedAt || initial.withdrawnAt) return reconcileRetiredFeedback(deps, claim, initial)
   const scope = await readFeedbackScope(deps.db, claim, deps.routes(deps.db))
-  if (!scope || deps.abort.aborted) return
-  const remote = await deps.host(scope.route).then(host => readRepositoryFeedback(scope.writer, host))
-    .catch(() => undefined)
-  const observation = await recordFeedbackObservation(deps, claim, scope, remote)
-  if (!observation || !remote || observation.live.parked || deps.abort.aborted) return
+  if (!scope) return reconcileUnboundFeedback(deps, claim, initial)
+  const { remote, readAfter } = await loadFeedback(deps, claim, scope.writer, scope.route)
+  const observation = await recordFeedbackObservation(deps, claim, scope, remote, readAfter)
+  if (deps.abort.aborted) return
+  if (!remote) return reconcileUnboundFeedback(deps, claim, initial)
+  if (!observation || observation.live.parked) return
   const { state, live, changes, deliveredSnapshot } = observation
   if (!state.outbox && (!state.historyId || !changes.count || live.writer.pendingTurn)) return
   const { writer, link } = live
@@ -198,85 +431,18 @@ export async function reconcileRepositoryFeedback(deps: FeedbackDeps, claim: Fee
     writer.intent.instanceId, claim.workTriggerId)
   if (connection.credentialDigest !== link.credentialDigest) return
   const { client } = connection
-  const page = await client.read(link.threadId!, { limit: state.outbox ? 100 : 1 }, 10)
-  const thread = page.thread
+  const { thread } = await client.read(link.threadId!, { limit: 1 }, 10)
   if (thread.threadId !== writer.sessionId || thread.projectId !== writer.intent.t3ProjectId
     || !thread.worktreePath || thread.worktreePath !== writer.worktree || thread.branch !== writer.branch
     || thread.providerInstanceId !== writer.intent.provider || thread.model !== writer.intent.choice.model
-    || thread.runtimeMode !== 'approval-required') return
-  const prior = state.outbox
-  const priorItem = prior?.dispatching ? page.items.find(item =>
-    item.type === 'user_message' && item.messageId && item.runId
-    && item.text === prior.message && item.sourceThreadId === link.threadId && item.visibility === 'local') : undefined
-  const priorRun = priorItem && page.recentRuns?.find(run => run.runId === priorItem.runId)
-  const known = priorItem?.messageId && priorRun ? { threadId: link.threadId!, runId: priorRun.runId,
-    messageId: priorItem.messageId, status: priorRun.status, delivery: 'queued' as const } : undefined
-  if (!known && (thread.archived || thread.settled || thread.readOnly || thread.snoozed || thread.pendingRequestCount
-    || ['interrupted', 'failed', 'cancelled', 'rolled_back'].includes(thread.status))) return
-  // An uncertain response can already have started the exact persisted turn.
-  // Reinvoke only its existing idempotency key. A fresh notice never queues
-  // behind a busy thread or steers a turn we did not launch.
-  if (!state.outbox && (thread.activeRunId || thread.latestRunId !== writer.lastRunId
-    || ['preparing', 'queued', 'starting', 'running', 'waiting', 'interrupted', 'failed', 'cancelled', 'rolled_back']
-      .includes(thread.status))) return
+    || thread.runtimeMode !== 'approval-required' || thread.archived || thread.settled || thread.readOnly || thread.snoozed
+    || ['interrupted', 'failed', 'cancelled', 'rolled_back'].includes(thread.status)) return
+  const idle = !thread.pendingRequestCount && !thread.activeRunId && thread.latestRunId === writer.lastRunId
+    && !['preparing', 'queued', 'starting', 'running', 'waiting'].includes(thread.status)
+  if (!state.outbox && !idle) return
   const pending = state.outbox ?? await armFeedbackRequest(deps, claim, live, state.historyId!, state.snapshot!,
     deliveredSnapshot, repositoryFeedbackMessage(writer, state.snapshot!, changes), prepared)
-  if (!pending || deps.abort.aborted) return
-  const sendDigest = digest({ sessionId: writer.id, requestKey: pending.key, message: pending.message })
-  const effect = known || await deps.db.$transaction(async tx => {
-    if (!await admitFeedbackMachine(tx, deps, live)) return false
-    await lockFeedback(tx, claim, writer)
-    const fresh = await readFeedbackScope(tx, claim, deps.routes(tx))
-    if (!fresh || fresh.parked || !sameFeedbackScope(live, fresh)
-      || fresh.writer.pendingTurn !== pending.key) return false
-    const current = stateOf(fresh)
-    if (current.outbox?.key !== pending.key || !current.snapshot) return false
-    const stillCurrent = pending.triggerId === claim.repositoryTriggerId
-      && pending.generation === fresh.source.generation
-      && pending.launchRevision === fresh.launchRevision && pending.workRevision === fresh.workRevision
-      && observationDigest(pending.snapshot) === observationDigest(current.snapshot)
-    if (!stillCurrent) {
-      if (!current.outbox.dispatching) {
-        await tx.devTicketWriter.updateMany({ where: { id: writer.id, pendingTurn: pending.key },
-          data: { pendingTurn: null, pendingDigest: null } })
-        await updateHistory(tx, pending.historyId, 'superseded')
-        delete current.outbox
-        await save(tx, claim, current)
-      }
-      return false
-    }
-    await consumeTicketWorkOwner(tx, prepared, writer.projectId, writer.workId)
-    current.outbox.dispatching = true
-    await save(tx, claim, current)
-    return true
-  })
-  if (!effect) return
-  const requestId = writer.id + '/' + pending.key
-  const sent = known ?? await client.send(link.threadId!, pending.message, requestId, 'queue').catch(error => {
-    if (error instanceof DevT3Refusal) return null
-    throw error
-  })
-  await deps.db.$transaction(async tx => {
-    await lockFeedback(tx, claim, writer)
-    if (sent) await settleDevThreadSend(tx, { writerId: writer.id, requestKey: pending.key, digest: sendDigest, sent })
-    const row = await tx.devTicketWriter.findUnique({ where: { id: writer.id }, select: { feedbackState: true } })
-    const current = stateSchema.parse(row?.feedbackState ?? {})
-    if (current.outbox?.key !== pending.key) return
-    if (!sent) current.outbox.dispatching = false
-    else {
-      await updateHistory(tx, pending.historyId, 'sent')
-      await tx.taskEvent.create({ data: { taskId: writer.taskId, eventType: 'repository_feedback_sent',
-        payload: { origin: { kind: 'system' }, ...history(live, 'sent'), triggerId: pending.triggerId } } })
-      await tx.agentTrigger.updateMany({ where: { id: pending.triggerId, launchRevision: pending.launchRevision },
-        data: { lastFiredAt: new Date() } })
-      current.notified = pending.deliveredSnapshot
-      delete current.outbox
-    }
-    // A newer observation made while the result was uncertain still has its own turn due.
-    current.retry = true
-    await tx.devTicketWriter.update({ where: { id: writer.id },
-      data: { feedbackState: current as Prisma.InputJsonObject } })
-  })
+  if (pending && !deps.abort.aborted) await deliverFeedbackRequest(deps, claim, live, pending, client, prepared, idle)
 }
 
 export async function sweepRepositoryFeedback(deps: FeedbackDeps, now = new Date()) {

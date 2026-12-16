@@ -93,9 +93,9 @@ export const DevTicketPage = () => {
                       <li className="grid gap-0.5 text-sm" key={event.id}>
                         <span className="text-xs text-[color:var(--tx3)]">{formatDateTime(event.at, locale)}</span>
                         <span>
-                          {event.repositoryTriggerId ? triggerWords(`repository.feedback.${
-                            event.kind === 'repository_feedback_sent' ? 'sent' : event.kind === 'repository_feedback_unverified'
-                              ? 'unverified' : 'observed'}`) : null}
+                          {event.kind.startsWith('repository_feedback') ? triggerWords(`repository.feedback.${event.repositoryFeedbackStatus ??
+                            (event.kind === 'repository_feedback_sent' ? 'sent' : event.kind === 'repository_feedback_unverified'
+                              ? 'unverified' : 'observed')}`) : null}
                           {[EVENT_KINDS.has(event.kind) ? t(`ticket.events.kind.${event.kind}`) : null, event.detail]
                             .filter(Boolean).join(': ')}
                         </span>

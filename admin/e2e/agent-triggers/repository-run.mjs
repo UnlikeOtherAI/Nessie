@@ -22,12 +22,22 @@ try {
     assert.equal(await dm.dialog.getByRole('link', { name: 'Open project channel' }).count(), 0)
     await dm.dialog.getByText('Choose a project channel to connect a repository.').waitFor()
     await dm.context.close()
-    for (const state of ['waiting', 'verified', 'dm']) {
+    for (const state of ['waiting', 'verified', 'dm', 'member']) {
       const view = await openPage(browser, options, 'visibility&repository=' + state + (state === 'dm' ? '&private=1' : ''))
       const row = view.page.getByTestId('agent-trigger-row').filter({ hasText: 'Repository test' })
       await row.waitFor()
       assert.equal(await row.getByRole('button', { name: 'Resume' }).count(), state === 'verified' ? 1 : 0)
       await row.getByRole('link', { name: 'Repository test' }).click()
+      if (state === 'member') {
+        const deliveries = view.page.getByRole('table', { name: 'Recent deliveries' })
+        await deliveries.getByText('#13 · Some repository details could not be verified', { exact: true }).waitFor()
+        assert.equal(await view.page.getByRole('link', { name: /repair the sender|open verification ticket/i }).count(), 0)
+        assert.equal(await view.page.getByRole('button', { name: /pause|delete|run now/i }).count(), 0)
+        await assertNoSidewaysScroll(view.page, name)
+        assert.deepEqual(view.errors, [])
+        await view.context.close()
+        continue
+      }
       await view.page.getByText(state === 'verified' ? /Signed delivery verified/ : /Waiting for a signed test/).first().waitFor()
       await view.page.getByText('Comments, Checks', { exact: true }).waitFor()
       const proof = view.page.getByRole('link', { name: 'Open verification ticket' })

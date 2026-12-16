@@ -9,13 +9,15 @@ const timestamp = z.string().datetime({ offset: true })
 const repository = z.object({ id, full_name: z.string() })
 const user = z.object({ id: id.optional(), login: z.string().optional(), type: z.string().optional(),
   is_bot: z.boolean().optional() }).nullish()
-const ref = z.object({ ref: z.string().min(1).max(255), sha, repo: repository.nullable() })
+const ref = z.object({ ref: z.string().min(1).max(255), label: z.string().max(512).optional(),
+  sha, repo: repository.nullable() })
 const pull = z.object({ number: z.number().int().positive(), user, body: z.string().nullish(),
   state: z.enum(['open', 'closed']), merged: z.boolean(), merge_commit_sha: sha.nullish(),
   mergeable: z.boolean().nullish(), base: ref, head: ref, updated_at: timestamp,
   node_id: z.string().max(256).optional(), draft: z.boolean().optional() })
 const discussion = z.object({ id, user, body: z.string().nullish(), created_at: timestamp.nullish(),
-  updated_at: timestamp.nullish(), submitted_at: timestamp.nullish(), commit_id: sha.nullish() })
+  updated_at: timestamp.nullish(), submitted_at: timestamp.nullish(),
+  commit_id: z.union([sha, z.literal('').transform(() => null)]).nullish() })
 const review = discussion.extend({ state: z.string(), dismissed: z.boolean().optional(),
   comments_count: z.number().int().nonnegative().optional() })
 const inline = discussion.extend({ pull_request_review_id: id.nullish(), resolver: user,
@@ -36,7 +38,7 @@ export const repositoryFeedbackSnapshot = z.object({
   head: sha, base: sha, state: z.enum(['open', 'closed', 'merged']), mergeCommit: sha.nullable(),
   conflicts: z.enum(['present', 'clear', 'unknown']), queue: z.enum(['queued', 'clear', 'unknown']),
   draft: z.boolean(), discussion: z.record(z.string(), z.object({
-    revision: z.string(), bot: z.boolean(), objection: z.boolean(),
+    revision: z.string(), bot: z.boolean(), replayable: z.boolean().optional(), objection: z.boolean(),
     path: z.enum(['comment', 'review', 'inline']), id, at: z.string().nullable(),
   })), checks: z.record(z.string(), z.object({ id, kind: z.enum(['status', 'check', 'action']), state: z.enum([
     'pending', 'passed', 'failed', 'neutral', 'unknown',
@@ -66,22 +68,42 @@ const queueResult = z.object({ errors: z.array(z.unknown()).optional(), data: z.
 
 /** All paths are constructed from the workspace allowlist, immutable IDs and page numbers.
  * The only POST is a fixed, read-only GitHub GraphQL query. Do not pass through host URLs or text. */
-export async function readRepositoryFeedback(writer: TicketWriter, request: Request)
+export async function readRepositoryFeedback(writer: TicketWriter, request: Request, options: {
+  stateOnly?: boolean; onRateLimit?: (until: Date) => void
+} = {})
   : Promise<RepositoryFeedbackSnapshot> {
   const route = writer.intent.repository
   const github = route.provider === 'github'
   const root = '/repos/' + route.repository
   const pr = root + '/pulls/' + writer.prNumber
-  const started = Date.now()
+  const deadline = AbortSignal.timeout(readTimeoutMs)
   let requests = 0
-  const read: Request = (path, query) => {
-    if (++requests > maxRequests || Date.now() - started > readTimeoutMs) throw new Error('Repository read budget exhausted')
-    return request(path, query)
+  const withinBudget = (path: string, query?: Record<string, unknown>, onHeaders?: (headers: Headers) => void,
+    final = false) => {
+    deadline.throwIfAborted()
+    // Always reserve a request for the final identity and candidate confirmation.
+    if (requests >= maxRequests - Number(!final)) throw new Error('Repository read budget exhausted')
+    requests++
+    return request(path, query, { signal: deadline, onHeaders: headers => {
+      const retryAfter = headers.get('retry-after')
+      const reset = headers.get('x-ratelimit-reset')
+      const now = Date.now()
+      const retryAt = retryAfter && (/^\d+$/.test(retryAfter)
+        ? now + Number(retryAfter) * 1000 : Date.parse(retryAfter))
+      const until = retryAt || (reset && headers.get('x-ratelimit-remaining') === '0' ? Number(reset) * 1000 : 0)
+      if (Number.isFinite(until) && until > now) options.onRateLimit?.(new Date(Math.min(until, now + 86_400_000)))
+      onHeaders?.(headers)
+    } })
   }
+  const read = withinBudget
   const sameRepo = (repo: z.infer<typeof repository> | null) => repo?.id === route.repositoryId
     && repo.full_name.toLowerCase() === route.repository.toLowerCase()
+  const originalBranch = (row: z.infer<typeof pull>) => row.head.ref === writer.branch
+    || !github && row.state === 'closed' && row.head.ref === `refs/pull/${row.number}/head`
+      && (row.head.label === writer.branch
+        || row.head.label === route.repository.split('/')[0] + ':' + writer.branch)
   const valid = (row: z.infer<typeof pull>) => row.number === writer.prNumber && sameRepo(row.base.repo)
-    && sameRepo(row.head.repo) && row.head.ref === writer.branch && row.base.ref === route.base
+    && sameRepo(row.head.repo) && originalBranch(row) && row.base.ref === route.base
     && row.user?.login?.toLowerCase() === route.publisher.toLowerCase()
     && row.body?.split(/\r?\n/).includes('<!-- nessie-ticket ' + writer.taskId + ' writer '
       + (writer.intent.transfer?.marker ?? writer.id) + ' -->')
@@ -91,24 +113,42 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
   }
   const first = pull.parse(await read(pr))
   if (!valid(first)) throw new Error('Pull request ownership changed')
+  const head = first.head.sha
+  const evidence: RepositoryFeedbackSnapshot = { head, base: first.base.sha,
+    state: first.merged ? 'merged' : first.state, mergeCommit: first.merged ? first.merge_commit_sha ?? null : null,
+    conflicts: first.mergeable == null ? 'unknown' : first.mergeable ? 'clear' : 'present',
+    queue: 'unknown', draft: first.draft ?? false, discussion: {}, checks: {}, incomplete: [] }
+  if (options.stateOnly) return evidence
 
   const page = async <T>(path: string, parse: (wire: unknown) => T[], parameters: Record<string, string> = {}) => {
     const rows: T[] = []
     for (let index = 1; index <= maxPages; index++) {
-      const values = parse(await read(path + '?' + new URLSearchParams({ ...parameters,
-        [github ? 'per_page' : 'limit']: String(listSize), page: String(index) })))
+      let link: string | null = null
+      let headerTotal: string | null = null
+      const wire = await read(path + '?' + new URLSearchParams({ ...parameters,
+        [github ? 'per_page' : 'limit']: String(listSize), page: String(index) }), undefined, headers => {
+        link = headers.get('link')
+        headerTotal = headers.get('x-total-count')
+      })
+      const values = parse(wire)
       rows.push(...values)
-      if (values.length < listSize) return rows
+      const bodyTotal = z.object({ total_count: z.number().int().nonnegative() }).safeParse(wire).data?.total_count
+      const total = headerTotal === null ? bodyTotal : z.coerce.number().int().nonnegative().safeParse(headerTotal).data
+      const next = /;\s*rel="?next"?(?:\s*[,;]|\s*$)/i.test(link ?? '')
+      if (next || total !== undefined && rows.length < total) {
+        if (!values.length) throw new Error('Repository list ended before its advertised total')
+        continue
+      }
+      if (total !== undefined || link !== null || !values.length) return rows
     }
     throw new Error('Repository list exceeds the verification budget')
   }
   const parseList = <S extends z.ZodTypeAny>(schema: S) => (wire: unknown): z.output<S>[] =>
     z.array(schema).parse(wire)
-  const incomplete: RepositoryFeedbackSnapshot['incomplete'] = []
+  const incomplete = evidence.incomplete
   const group = async <T>(name: typeof incomplete[number], readGroup: () => Promise<T>) => {
     try { return await readGroup() } catch { incomplete.push(name); return undefined }
   }
-  const head = first.head.sha
   const commits = root + '/commits/' + head
   const comments = await group('comments', () => page(root + '/issues/' + first.number + '/comments', parseList(discussion)))
   const reviews = await group('reviews', () => page(pr + '/reviews', parseList(review)))
@@ -140,20 +180,19 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
       return node.mergeQueueEntry ? 'queued' as const : 'clear' as const
     }),
   ])
-  const latest = pull.parse(await request(pr))
+  const latest = pull.parse(await withinBudget(pr, undefined, undefined, true))
   // A read across a moving candidate cannot confirm its checks or discussion.
   if (!valid(latest) || latest.head.sha !== head || latest.base.sha !== first.base.sha
     || latest.state !== first.state || latest.updated_at !== first.updated_at || latest.merged !== first.merged
     || latest.mergeable !== first.mergeable || latest.draft !== first.draft) throw new Error('Pull request changed during verification')
 
-  const evidence: RepositoryFeedbackSnapshot = { head, base: first.base.sha,
-    state: first.merged ? 'merged' : first.state, mergeCommit: first.merged ? first.merge_commit_sha ?? null : null,
-    conflicts: first.mergeable == null ? 'unknown' : first.mergeable ? 'clear' : 'present', queue: queue ?? 'unknown',
-    draft: first.draft ?? false, discussion: {}, checks: {}, incomplete: incomplete.sort() }
+  evidence.queue = queue ?? 'unknown'
+  incomplete.sort()
   const observers = new Map(reviews?.map(entry => [entry.id, entry.user]))
   const add = (path: FeedbackDiscussion['path'], row: z.infer<typeof discussion>, actor = row.user,
     state?: string, location?: unknown, objection = false) => {
     evidence.discussion[path + ':' + row.id] = { id: row.id, path, bot: isBot(actor), objection,
+      ...(!github && actor?.id && { replayable: true }),
       at: row.updated_at ?? row.submitted_at ?? row.created_at ?? null,
       revision: digest([row.body ?? '', actor?.id ?? null, state ?? null, row.commit_id ?? null, location ?? null]) }
   }
@@ -168,7 +207,7 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
   }
   for (const row of reviews ?? []) {
     const state = row.dismissed ? 'DISMISSED' : row.state.toUpperCase()
-    if (state === 'PENDING') continue
+    if (['PENDING', 'REQUEST_REVIEW'].includes(state)) continue
     const unresolved = (state === 'CHANGES_REQUESTED' || state === 'REQUEST_CHANGES')
       && (!row.user?.id || currentOpinion.get(row.user.id) === row.id)
     add('review', row, row.user, state, undefined, unresolved)

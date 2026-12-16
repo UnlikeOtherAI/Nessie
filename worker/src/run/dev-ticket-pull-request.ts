@@ -11,7 +11,9 @@ export const publication = z.object({ sessionId: z.string().uuid(), head: sha,
 type Publication = z.infer<typeof publication>
 export class PublicationRejected extends Error {}
 export class PublicationMissing extends Error {}
-export type Request = (path: string, post?: Record<string, unknown>) => Promise<unknown>
+export type Request = (path: string, post?: Record<string, unknown>, policy?: {
+  signal?: AbortSignal; onHeaders?: (headers: Headers) => void
+}) => Promise<unknown>
 const repository = z.object({ id: z.number().int().safe().positive(), full_name: z.string() })
 const ref = z.object({ ref: z.string(), repo: repository })
 const identity = z.object({ login: z.string() })
@@ -47,15 +49,16 @@ export async function publisher(route: TicketWorkspace, options?: { maxReadBytes
   if (!route.publisherTokenFile || !route.ticketOrigin) throw new Error('A project publisher is required.')
   const token = await readFile(route.publisherTokenFile, 'utf8').catch(() => '')
   if (!token.trim()) throw new Error('Ticket publisher unavailable.')
-  return async (path, post) => {
+  return async (path, post, policy) => {
     let status = 0
     try {
       const response = await safeFetch(endpoint + path, {
         headers: { Authorization: (github ? 'Bearer ' : 'token ') + token.trim(),
           'Content-Type': 'application/json', 'User-Agent': 'Nessie-Ticket-Publisher' },
         method: post ? 'POST' : 'GET', ...(post ? { body: JSON.stringify(post) } : {}),
-        signal: AbortSignal.timeout(12_000),
+        signal: AbortSignal.any([AbortSignal.timeout(12_000), ...(policy?.signal ? [policy.signal] : [])]),
       }, { credentialsPresent: true, redirectPolicy: 'none' })
+      policy?.onHeaders?.(response.headers)
       if (response.ok) return options ? await readPublisherJson(response, options.maxReadBytes) : await response.json()
       status = response.status
       await response.body?.cancel()

@@ -145,6 +145,8 @@ export const ticketActivityText = (entry: TicketActivityEntry, names: ActivityNa
         return 'sent pull request feedback to the original writer'
       case 'repository_feedback_unverified':
         return 'could not verify the pull request'
+      case 'repository_feedback_partial':
+        return 'verified part of the pull request update'
       case 'checklist_updated':
         return 'updated the checklist'
       case 'evals_updated':

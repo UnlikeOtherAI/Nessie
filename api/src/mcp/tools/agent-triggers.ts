@@ -12,8 +12,9 @@ import {
   admitAgentTriggerChange, admitAgentTriggerCreate, admitAgentTriggerRead, createAgentTriggerAsPerson,
   deleteAgentTriggerAsPerson, updateAgentTriggerAsPerson,
 } from '../../services/agent-trigger-writes.js'
-import { createTriggerReader } from '../../routes/trigger-readable.js'
 import { listTriggerDeliveryHistory } from '../../services/trigger-history.js'
+import { readRepositoryFeedbackTrigger } from '../../services/repository-feedback-history.js'
+import { triggerOperationScope } from '../../services/trigger-operation-scope.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { agentId, withAgents } from './agents.js'
 
@@ -23,7 +24,7 @@ const CreateBodySchema = BaseCreateBodySchema.strict()
 const UpdateBodySchema = UpdateAgentTriggerBodySchema.omit({ webhookSigningSecret: true }).strict()
 
 const TriggerResultSchema = AgentTriggerRecordSchema.extend({ page: z.string() })
-const triggerResult = <T extends z.infer<typeof AgentTriggerRecordSchema>>(trigger: T) => ({
+const triggerResult = <T extends Pick<z.infer<typeof AgentTriggerRecordSchema>, 'id'>>(trigger: T) => ({
   ...trigger, page: `/admin/automations/triggers/${trigger.id}`,
 })
 
@@ -52,15 +53,14 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
     description: 'Read the delivery status of a connected repository trigger in the selected team. '
       + 'Use the returned trigger page to review delivery history or repair the saved sender.',
     inputSchema: { triggerId, limit: PaginationParamsSchema.shape.limit, cursor: PaginationParamsSchema.shape.cursor },
-    run: (context, input) => withAgents(context, 'agents_read', async (runtime, actor) => {
+    run: (context, input) => withAgents(context, 'agents_read', async (_runtime, actor) => {
       const id = triggerId.parse(input.triggerId)
-      const readable = await createTriggerReader(runtime.triggers)(actor, id)
-      const source = readRepositorySource(readable?.record.config)
-      if (!readable || !source) return { code: 'TRIGGER_NOT_FOUND', error: 'Trigger not found' }
-      const page = await listTriggerDeliveryHistory(context.prisma, readable.scope,
-        PaginationParamsSchema.parse({ limit: input.limit, cursor: input.cursor }))
+      const readable = await readRepositoryFeedbackTrigger(context.prisma, actor, id)
+      if (!readable) return { code: 'TRIGGER_NOT_FOUND', error: 'Trigger not found' }
+      const page = await listTriggerDeliveryHistory(context.prisma, triggerOperationScope(actor, id),
+        PaginationParamsSchema.parse({ limit: input.limit, cursor: input.cursor }), readable.where)
       if (!page) return { code: 'TRIGGER_NOT_FOUND', error: 'Trigger not found' }
-      return { triggerId: id, page: triggerResult(readable.record).page, needsRepair: !!source.needsRepair,
+      return { triggerId: id, page: triggerResult({ id }).page, needsRepair: !!readable.source.needsRepair,
         deliveries: page.data.flatMap(row => {
           const parsed = RepositoryFeedbackHistorySchema.safeParse(row.payload)
           return parsed.success ? [{ id: row.id, at: row.createdAt, ...parsed.data }] : []

@@ -85,7 +85,7 @@ export const TICKET_ACTIVITY_KINDS = [
   'assigned', 'unassigned', 'labels_changed', 'description_edited',
   'comment_added', 'comment_edited', 'comment_deleted', 'file_added', 'file_removed',
   'checklist_updated', 'evals_updated', 'schedule_changed', 'repository_feedback', 'repository_feedback_sent',
-  'repository_feedback_unverified',
+  'repository_feedback_unverified', 'repository_feedback_partial',
 ] as const
 export const TicketActivityKindSchema = z.enum(TICKET_ACTIVITY_KINDS)
 export type TicketActivityKind = z.infer<typeof TicketActivityKindSchema>

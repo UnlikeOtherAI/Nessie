@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after, before, describe, it } from 'node:test'
-import { DevWorkDetailSchema, DevWorkListSchema } from '@nessie/schemas'
+import { DevWorkDetailSchema, DevWorkListSchema, TicketActivityPageSchema } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { registerDevMachineRoutes } from '../src/routes/dev-machines.js'
+import { registerTriggerReadRoutes } from '../src/routes/trigger-reads.js'
+import { registerTicketHistoryRoutes } from '../src/routes/ticket-history.js'
 import { registerDevWorkRoutes } from '../src/routes/dev-work.js'
 import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
 
@@ -46,6 +48,8 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
         teamId, actorUserId: userId, accessibleProjectIds,
       }) } as never
     registerDevWorkRoutes(app, deps)
+    registerTriggerReadRoutes(app, deps)
+    registerTicketHistoryRoutes(app, deps)
     registerDevMachineRoutes(app, deps)
     origin = await app.listen({ host: '127.0.0.1', port: 0 })
   })
@@ -157,6 +161,75 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       await prisma.mcpServerInstance.deleteMany({ where: { catalogEntryId: catalog.id } })
       await prisma.mcpCatalogEntry.delete({ where: { id: catalog.id } })
       await prisma.executor.delete({ where: { id: machine.id } })
+    }
+  })
+  it('keeps repository activity in its original project and admits members to read-only history', async () => {
+    const triggerId = randomUUID(), generation = randomUUID()
+    const agent = await prisma.agent.create({ data: { organizationId, teamId, name: 'Repository reader' } })
+    const channel = await prisma.channel.create({ data: { slug: 'repository-' + generation, label: 'Repository',
+      organization: { connect: { id: organizationId } }, project: { connect: { id: projectId } },
+      team: { connect: { id: teamId } } } })
+    const trigger = await prisma.agentTrigger.create({ data: { id: triggerId, agentId: agent.id,
+      type: 'webhook', enabled: true, status: 'active', scopeProjectId: projectId, targetChannelId: channel.id,
+      signingSecret: 'fixture-key', managedSourceKey: 'repository:' + generation, config: { repositorySource: {
+        provider: 'github', host: 'github.com', repository: 'private/fixture', repositoryId: '12', base: 'main',
+        projectId, teamId, generation, actor: 'publisher', pr: 12, ticketId: taskId, head: 'a'.repeat(40),
+        subscribed: ['comments'], observed: ['comments'], readable: ['comments'], testing: false,
+      }, unrelatedDefinition: 'restricted metadata' } } })
+    const payload = { kind: 'repositoryFeedback', status: 'partial', number: 12 }
+    await prisma.taskEvent.create({ data: { taskId, eventType: 'repository_feedback',
+      payload: { ...payload, triggerId, projectId, teamId } } })
+    await prisma.agentTriggerDelivery.createMany({ data: [
+      { triggerId, launchRevision: trigger.launchRevision, status: 'delivered', source: 'repository-feedback', payload },
+      { triggerId, launchRevision: trigger.launchRevision, status: 'skipped', source: 'github:issue_comment',
+        dedupeKey: 'repository:orphan', payload: { feedbackStatus: 'unmatched', untrusted: 'ignored' } },
+      { triggerId, launchRevision: trigger.launchRevision, status: 'delivered', source: 'manual-other',
+        payload: { secret: 'unrelated delivery' }, createdAt: new Date(Date.now() + 60_000) },
+    ] })
+    const read = (url: string) => app.inject({ method: 'GET', url })
+    const dev = '/api/v1/executors/dev/work/' + taskId
+    const activity = '/api/v1/tasks/' + taskId + '/activity'
+    const directory = '/api/v1/workflows/triggers/' + triggerId
+    const first = await read(directory)
+    assert.equal(first.statusCode, 200, first.body)
+    assert.equal(first.json().data.repositoryFeedbackOnly, true)
+    assert.deepEqual(first.json().data.config, {})
+    const page = await read(directory + '/history?limit=1')
+    assert.equal(page.statusCode, 200, page.body)
+    assert.equal(page.json().meta.total, 2)
+    assert.equal(page.json().data.length, 1)
+    assert.match(page.body, /partial|unmatched/)
+    assert.doesNotMatch(page.body, /unrelated|untrusted/)
+    const original = DevWorkDetailSchema.parse((await read(dev)).json().data)
+    assert.equal(original.events.find(event => event.kind === 'repository_feedback')?.repositoryTriggerId, triggerId)
+    assert.equal(original.events.find(event => event.kind === 'repository_feedback')?.repositoryFeedbackStatus, 'partial')
+    assert.ok(TicketActivityPageSchema.parse((await read(activity)).json().data).entries
+      .some(event => event.kind === 'repository_feedback_partial'))
+    await prisma.agentTrigger.update({ where: { id: triggerId }, data: { managedSourceKey: null } })
+    const unlinked = DevWorkDetailSchema.parse((await read(dev)).json().data)
+      .events.find(event => event.kind === 'repository_feedback')
+    assert.equal(unlinked?.repositoryFeedbackStatus, 'partial')
+    assert.equal(unlinked?.repositoryTriggerId, undefined)
+    await prisma.agentTrigger.update({ where: { id: triggerId }, data: { managedSourceKey: 'repository:' + generation } })
+
+    const destination = await prisma.project.create({ data: { organizationId, teamId, name: 'Destination' } })
+    await prisma.projectMember.create({ data: { projectId: destination.id, userId } })
+    await prisma.projectMember.delete({ where: { projectId_userId: { projectId, userId } } })
+    accessibleProjectIds = [destination.id]
+    try {
+      await prisma.task.update({ where: { id: taskId }, data: { projectId: destination.id } })
+      const moved = await read(dev)
+      assert.equal(moved.statusCode, 200, moved.body)
+      assert.doesNotMatch(moved.body, new RegExp(triggerId + '|repository_feedback'))
+      const journal = await read(activity)
+      assert.equal(journal.statusCode, 200, journal.body)
+      assert.ok(!TicketActivityPageSchema.parse(journal.json().data).entries.some(event => event.kind === 'repository_feedback_partial'))
+      assert.equal((await read(directory)).statusCode, 404)
+      assert.equal((await read(directory + '/history')).statusCode, 404)
+    } finally {
+      accessibleProjectIds = [projectId]
+      await prisma.task.update({ where: { id: taskId }, data: { projectId } })
+      await prisma.projectMember.create({ data: { projectId, userId } })
     }
   })
   it('hides all three reads when the reader loses the project', async () => {

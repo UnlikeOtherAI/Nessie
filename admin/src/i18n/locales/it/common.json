@@ -566,6 +566,7 @@
         "removed": "ha rimosso file: {{files}}",
         "removedNone": "ha rimosso un file"
       },
+      "repository_feedback_partial": "ha verificato parte dell’aggiornamento della richiesta di pull",
       "repository_feedback": "ha verificato un aggiornamento della pull request",
       "repository_feedback_sent": "ha inoltrato i commenti alla sessione originale",
       "repository_feedback_unverified": "non ha potuto verificare la pull request",

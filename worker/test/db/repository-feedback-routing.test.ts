@@ -1,15 +1,19 @@
 import assert from 'node:assert/strict'
 import { createHmac, randomUUID } from 'node:crypto'
 import { test } from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
 import { PrismaClient } from '@prisma/client'
 import { ticketWriterFence } from '@nessie/executor-manage'
 import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, DevT3Error, projectMcpToolDescriptors,
   setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
 import type { RepositorySource } from '@nessie/schemas'
 import { receiveRepositoryDelivery } from '../../../api/src/services/repository-intake.js'
-import { reconcileRepositoryFeedback, repositoryFeedbackDependencies, sweepRepositoryFeedback } from '../../src/control/repository-feedback.js'
-import { claimRepositoryFeedback } from '../../src/control/repository-feedback-scope.js'
+import { lockFeedbackAdmission, reconcileRepositoryFeedback, repositoryFeedbackDependencies, sweepRepositoryFeedback } from '../../src/control/repository-feedback.js'
+import { claimRepositoryFeedback, expireRepositoryHints, readFeedbackScope } from '../../src/control/repository-feedback-scope.js'
+import { lockTicketDeliveryTrigger } from '../../src/control/ticket-wake-lock.js'
+import { lockTicketForWork } from '@nessie/team-admin'
 import { launchGrant, readWriter } from '../../src/run/dev-ticket-writer.js'
+import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
 import { digest } from '../../src/run/dev-ticket-workspace.js'
 import { fixtureRoute } from './dev-ticket-writer.js'
 import { feedbackHost, HEAD, injection } from './repository-feedback-host-fixture.js'
@@ -83,12 +87,26 @@ for (const provider of ['github', 'forgejo'] as const) {
         prNumber: 12, prHead: HEAD, intent: { environmentId: env.id, t3ProjectId: 'demo', instanceId: instance.id,
           policy: digest(route), grant: await launchGrant(db, fence, instance.id), repository: route.repository,
           provider: 'codex', choice: { model: 'fixture' } } } })
+      // Imported feedback can predate the replacement writer while belonging
+      // to the same work. A late SPA reload is not an assignment boundary.
+      const createdAt = new Date(Date.now() + 60_000)
+      const originalWriter = randomUUID()
+      const activeWriter = await db.devTicketWriter.findUniqueOrThrow({ where: { id: link.id } })
+      await db.devTicketWriter.create({ data: { ...fence, id: originalWriter, requestKey: randomUUID(), source: 't3',
+        machineId: machine.id, branch, sessionId: 'former-writer', prNumber: 12, prHead: HEAD,
+        intent: activeWriter.intent!, releasedAt: new Date() } })
+      await db.devTicketWriter.update({ where: { id: link.id }, data: { createdAt,
+        intent: { ...(activeWriter.intent as object), transfer: { marker: originalWriter, from: originalWriter,
+          head: HEAD, number: 12 } } } })
       const writer = (await readWriter(db, link.id))!
       const host = feedbackHost(writer)
       let connected = true
       let busy = false
       let stopped = false
       let lost = false
+      let refused = false
+      let beforeAccept: (() => Promise<void>) | undefined
+      const interruptions: string[] = []
       let latest = 'initial'
       const accepted = new Map<string, {
         threadId: string; runId: string; messageId: string; status: string; delivery: string
@@ -97,18 +115,47 @@ for (const provider of ['github', 'forgejo'] as const) {
       const notices: string[] = []
       const client = new DevT3Client(async (tool, args) => {
         assert.equal(args.threadId, remoteThread)
-        if (tool === 't3_thread_read') return { isError: false, content: [], structuredContent: {
-          thread: { threadId: remoteThread, projectId: 'demo', title: 'Writer', status: busy ? 'running' : 'completed',
-            branch, worktreePath: '/fixture', latestRunId: latest, activeRunId: busy ? latest : null,
-            archived: stopped, settled: false, pendingRequestCount: 0, runtimeMode: 'approval-required',
-            providerInstanceId: 'codex', model: 'fixture', updatedAt: new Date().toISOString() },
-          items: [], nextPosition: null, hasMore: false,
-        } }
+        if (tool === 't3_thread_read') {
+          const max = Number(args.maxCharsPerItem)
+          const limit = Number(args.limit)
+          const after = Number(args.afterPosition ?? 0)
+          const timeline = [...Array.from({ length: 125 }, (_, index) => ({
+            id: 'earlier-' + index, text: 'Prior thread activity that can be truncated',
+          })), ...[...accepted.values()].map((receipt, index) => ({ id: receipt.messageId, text: notices[index]! }))]
+          const items = timeline.slice(after, after + limit).map((entry, index) => ({
+            itemId: entry.id, messageId: entry.id, runId: entry.id, position: after + index + 1,
+            type: 'user_message', title: null, text: entry.text.slice(0, max), textTruncated: entry.text.length > max,
+            updatedAt: new Date().toISOString(), sourceThreadId: remoteThread, visibility: 'local', status: 'completed',
+          }))
+          const hasMore = after + limit < timeline.length
+          return { isError: false, content: [], structuredContent: {
+            thread: { threadId: remoteThread, projectId: 'demo', title: 'Writer', status: busy ? 'running' : 'completed',
+              branch, worktreePath: '/fixture', latestRunId: latest, activeRunId: busy ? latest : null,
+              archived: stopped, settled: false, pendingRequestCount: 0, runtimeMode: 'approval-required',
+              providerInstanceId: 'codex', model: 'fixture', updatedAt: new Date().toISOString() },
+            items, nextPosition: hasMore ? items.at(-1)?.position : null, hasMore,
+            recentRuns: [...accepted.values()].map(receipt => ({ ...receipt, startedAt: new Date().toISOString(),
+              providerInstanceId: 'codex', model: 'fixture' })),
+          } }
+        }
+        if (tool === 't3_thread_interrupt') {
+          interruptions.push(String(args.clientRequestId))
+          return { isError: false, structuredContent: { threadId: remoteThread, runId: latest,
+            status: 'interrupt_requested' }, content: [] }
+        }
         assert.equal(tool, 't3_thread_send')
         assert.equal(args.mode, 'queue')
         assert.ok(!busy && !stopped)
         const key = String(args.clientRequestId)
         attempts.push(key)
+        if (refused) {
+          refused = false
+          return { isError: true, content: [], structuredContent: {
+            code: 'thread_not_sendable', message: 'The thread cannot accept the message.' } }
+        }
+        const hook = beforeAccept
+        beforeAccept = undefined
+        await hook?.()
         let receipt = accepted.get(key)
         if (!receipt) {
           notices.push(String(args.message))
@@ -161,9 +208,44 @@ for (const provider of ['github', 'forgejo'] as const) {
       const claimNow = new Date(from)
       const claims = await Promise.all([claimRepositoryFeedback(db, claimNow), claimRepositoryFeedback(db, claimNow)])
       assert.equal(claims.flat().filter(claim => claim.id === writer.id).length, 1)
+      if (provider === 'github') {
+        const claim = claims.flat().find(claim => claim.id === writer.id)!
+        const scope = await readFeedbackScope(db, claim, deps().routes(db))
+        assert.ok(scope)
+        let contender: Promise<unknown> | undefined
+        await db.$transaction(async wake => {
+          const [{ pid: owner }] = await wake.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
+          await lockTicketDeliveryTrigger(wake, claim.workTriggerId!)
+          let register!: (pid: number) => void
+          const ready = new Promise<number>(resolve => { register = resolve })
+          contender = db.$transaction(async feedback => {
+            const [{ pid }] = await feedback.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
+            register(pid)
+            await lockFeedbackAdmission(feedback, claim, scope)
+          })
+          // Wait for the real lock wait, so the old task-before-trigger order
+          // creates a PostgreSQL deadlock when the wake takes the task lock.
+          const pid = await ready
+          let blocked = false
+          for (let attempts = 0; attempts < 100 && !blocked; attempts++) {
+            const [{ blockers }] = await wake.$queryRaw<{ blockers: number[] }[]>`SELECT pg_blocking_pids(${pid}::int) AS blockers`
+            blocked = blockers.includes(owner)
+            if (!blocked) await delay(10)
+          }
+          assert.ok(blocked)
+          await lockTicketForWork(wake, task.id)
+        }).finally(async () => { await contender })
+      }
       await sweepRepositoryFeedback(deps(), nextCheck())
       assert.equal(notices.length, 0)
       assert.equal(await db.run.count({ where: { ticketWorkId: work.id } }), 1)
+
+      host.state.retryAfter = '3600'
+      await sweep()
+      host.state.retryAfter = null
+      const backedOff = await claimRepositoryFeedback(db, nextCheck())
+      assert.ok(!backedOff.some(claim => claim.id === writer.id))
+      elapsed += 60 * 60_000
 
       const duplicate = await Promise.all([send('valid', 987), send('valid', 987)])
       assert.deepEqual(duplicate.map(result => 'existing' in result && result.existing).sort(), [false, true])
@@ -189,28 +271,43 @@ for (const provider of ['github', 'forgejo'] as const) {
       await sweep()
       assert.equal(notices.length, 1)
       assert.equal(await db.devTicketTurn.count({ where: { writerId: writer.id } }), 0)
+      host.state.comment = 'A second edit while the old response is uncertain'
+      const stale = await db.agentTriggerDelivery.create({ data: { triggerId: repository.id,
+        launchRevision: repository.launchRevision, source: 'repository-feedback', subjectKey: writer.id,
+        status: 'pending', payload: { kind: 'repositoryFeedback', status: 'waiting', number: 12 } } })
+      const rotated = await db.agentTrigger.update({
+        where: { id: repository.id }, data: { signingSecret: randomUUID() },
+      })
+      assert.notEqual(rotated.launchRevision, repository.launchRevision)
+      await expireRepositoryHints(db, new Date())
+      assert.equal((await db.agentTriggerDelivery.findUniqueOrThrow({ where: { id: stale.id } })).status, 'skipped')
       await sweep()
-      assert.deepEqual(attempts, [attempts[0], attempts[0]])
       assert.equal(await db.devTicketTurn.count({ where: { writerId: writer.id } }), 1)
-      assert.match(notices[0]!, /Automated feedback/)
+      assert.equal((await readWriter(db, writer.id))?.pendingTurn, null)
+      assert.equal(notices.length, 1)
+      await sweep()
+      assert.equal(notices.length, 2)
+      assert.equal(new Set(attempts).size, 2)
+      assert.equal(await db.devTicketTurn.count({ where: { writerId: writer.id } }), 2)
+      assert.match(notices[0]!, provider === 'github' ? /Automated feedback/ : /unattributed discussion/)
       assert.ok(!notices[0]!.includes(injection))
       const wakeCount = (await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).wakeCount
-      assert.equal(wakeCount, 1)
+      assert.equal(wakeCount, 2)
       await sweep()
       assert.equal((await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).wakeCount, wakeCount)
-      assert.equal(notices.length, 1)
+      assert.equal(notices.length, 2)
       await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
       host.state.comment = 'New feedback while awaiting a decision'
       await sweep()
-      assert.equal(notices.length, 1)
+      assert.equal(notices.length, 2)
       await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
       stopped = true
       await sweep()
-      assert.equal(notices.length, 1)
+      assert.equal(notices.length, 2)
       stopped = false
       await db.agentTicketWork.update({ where: { id: work.id }, data: { status: 'parked' } })
       await sweep()
-      assert.equal(notices.length, 1)
+      assert.equal(notices.length, 2)
       await db.agentTicketWork.update({ where: { id: work.id }, data: { status: 'active' } })
       await db.agentTrigger.update({ where: { id: repository.id }, data: {
         config: { repositorySource: { ...source, teamId: randomUUID() } },
@@ -219,12 +316,64 @@ for (const provider of ['github', 'forgejo'] as const) {
       await sweep()
       assert.equal(host.calls.length, readCount)
       await db.agentTrigger.update({ where: { id: repository.id }, data: { config: { repositorySource: source } } })
+      // A definitive refusal releases the local reservation and a newer edit
+      // can still be delivered under this assignment.
+      refused = true
+      await sweep()
+      assert.equal((await readWriter(db, writer.id))?.pendingTurn, null)
+      assert.equal(notices.length, 2)
+      host.state.comment = 'New message after a definitive refusal'
       host.beforeRead(async () => {
         await db.task.update({ where: { id: task.id }, data: { assignmentRevision: { increment: 1 } } })
       })
       await sweep()
-      assert.equal(notices.length, 1)
+      assert.equal(notices.length, 2)
       await db.devTicketWriter.update({ where: { id: writer.id }, data: { feedbackCheckedAt: null } })
       assert.equal((await claimRepositoryFeedback(db, new Date())).some(claim => claim.id === writer.id), false)
+
+      // Revoke the current assignment while the admitted remote call is in flight.
+      await db.task.update({ where: { id: task.id }, data: { assignmentRevision: writer.assignmentRevision } })
+      beforeAccept = async () => {
+        await db.task.update({ where: { id: task.id }, data: { assignmentRevision: { increment: 1 } } })
+        if (provider === 'forgejo') {
+          await db.devTicketWriter.update({ where: { id: writer.id }, data: {
+            withdrawnAt: new Date(), releasedAt: new Date(), pendingTurn: null, pendingDigest: null,
+          } })
+        }
+      }
+      await sweep()
+      assert.equal(notices.length, 3)
+      assert.deepEqual(interruptions, [attempts.at(-1) + '/withdrawn/feedback-3'])
+      const withdrawn = await readWriter(db, writer.id)
+      assert.ok(withdrawn?.withdrawnAt)
+      if (provider === 'github') assert.equal(withdrawn?.lastRunId, 'feedback-3')
+      const acceptedAfterRevocation = await db.devTicketTurn.findFirst({ where: { writerId: writer.id, runId: 'feedback-3' } })
+      assert.ok(acceptedAfterRevocation)
+      assert.equal(withdrawn?.pendingTurn, null)
+
+      // A distinct history still follows this retired PR to its own closure.
+      // It must not enqueue a new T3 turn or read the retired PR again.
+      await db.devTicketWriter.update({ where: { id: writer.id }, data: { releasedAt: new Date() } })
+      const lastPublished = provider === 'github' ? { ...writer, prNumber: 14 } : writer
+      if (lastPublished.prNumber === 14) {
+        await db.agentTriggerDelivery.create({ data: { triggerId: repository.id,
+          launchRevision: rotated.launchRevision, source: 'repository-feedback', subjectKey: randomUUID(),
+          status: 'delivered', payload: { kind: 'repositoryFeedback', status: 'observed', number: 14, state: 'merged' } } })
+      }
+      await db.agentTicketWork.update({ where: { id: work.id }, data: { triggerId: null,
+        lastPrState: lastPublished.prNumber === 14 ? 'MERGED' : 'OPEN', pullRequestUrl: writerPullRequestUrl(lastPublished) } })
+      host.state.pull.state = 'closed'
+      if (provider === 'forgejo') host.state.pull.head.ref = 'refs/pull/12/head'
+      await sweep()
+      const terminal = await db.agentTriggerDelivery.findFirst({ where: { triggerId: repository.id,
+        subjectKey: writer.id, payload: { path: ['state'], equals: 'closed' } } })
+      assert.ok(terminal)
+      const projected = await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+      assert.equal(projected.lastPrState, lastPublished.prNumber === 14 ? 'MERGED' : 'CLOSED')
+      assert.equal(projected.pullRequestUrl, writerPullRequestUrl(lastPublished))
+      const terminalCalls = host.calls.length
+      await sweep()
+      assert.equal(host.calls.length, terminalCalls)
+      assert.equal(notices.length, 3)
     })
 }

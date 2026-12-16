@@ -56,20 +56,26 @@ repository connection to an already published ticket writer and confirm the
 repository ID, publisher, PR, ticket marker, branch and base against the current
 host. A disconnected or unrelated repository cannot start a writer.
 
-The normal read interval is ten minutes. Pending deliveries and incomplete reads
-can bring the next read forward. A project publisher must be available on the
+The normal read interval is ten minutes. Pending webhook receipts can bring the
+next read forward, subject to the host's rate-limit headers. A project publisher must be available on the
 server. The installer's sign-in is used for hook setup and repair. If a provider
 page or permission is unavailable, the delivery history marks the observation
 partial or unverified. Forgejo queue membership is unknown without a readable
 queue API. Closing a PR records that PR's state independently of any other PR.
+An open PR remains eligible for read-only reconciliation after its writer retires.
 
 A confirmed change is recorded in **Triggers**, ticket **Activity** and **Dev →
-Work**. Dev Work links back to **Recent deliveries**. The scoped
+Work**. Activity and Dev Work use the original project and selected team for
+feedback history. Dev Work links back to **Recent deliveries**. Project members can read
+this history. The scoped
 `nessie_repository_feedback_history` tool opens the same trigger page. Use the
 trigger's project conversation to have the CTO repair its sender. Incomplete
 reads can also require restoring the project's server-side repository grant.
 
 Nessie records an observation and wakes the existing ticket work when the
 original writer is eligible. It sends one bounded notice with a stable request
-key. The notice carries provider IDs and current technical state. It gives the
+key. If the response is lost, Nessie can reconcile the exact turn from the
+existing T3 activity feed or retry the same key under current authority. If
+authority changes while T3 accepts a message, Nessie retains the run receipt
+and requests interruption. The notice carries provider IDs and current technical state. It gives the
 writer no additional authority. Review prose and CI log text stay at the host.

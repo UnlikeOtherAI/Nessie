@@ -62,7 +62,11 @@ export const visibilityGet = (url: URL): unknown => {
   if (url.pathname === `/api/v1/workflows/agents/${AGENT}/triggers/done`) {
     return triggers.filter(trigger => trigger.done).map(trigger => ({ trigger, lastOutcome: 'completed' }))
   }
-  if (url.pathname === pathOf(REPOSITORY_TRIGGER) + '/history' && repository === 'verified') {
+  if (url.pathname === pathOf(REPOSITORY_TRIGGER) && repository === 'member') {
+    return { id: REPOSITORY_TRIGGER, type: 'webhook', status: 'active', enabled: true, visibility: 'team',
+      config: {}, repositoryFeedbackOnly: true, createdAt: STAMP, updatedAt: STAMP }
+  }
+  if (url.pathname === pathOf(REPOSITORY_TRIGGER) + '/history' && ['verified', 'member'].includes(repository ?? '')) {
     return [
       { id: '60000000-0000-4000-8000-000000000807', triggerId: REPOSITORY_TRIGGER, createdAt: STAMP,
         source: 'repository-feedback', status: 'delivered', payload: { kind: 'repositoryFeedback',

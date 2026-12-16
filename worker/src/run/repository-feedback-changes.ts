@@ -24,33 +24,35 @@ type Changes = {
 export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
   originalHead: string | null, assignedAt: Date): Changes {
   const missing = new Set(current.incomplete)
+  const significant = (before: string, now: string) => before !== now && now !== 'unknown'
+    && !(before === 'unknown' && now === 'clear')
   const candidate = prior ? current.head !== prior.head || current.base !== prior.base || current.state !== prior.state
     || current.draft !== prior.draft || current.mergeCommit !== prior.mergeCommit
-    || current.conflicts !== 'unknown' && current.conflicts !== prior.conflicts
-    || current.queue !== 'unknown' && current.queue !== prior.queue
+    || significant(prior.conflicts, current.conflicts) || significant(prior.queue, current.queue)
     : current.head !== originalHead || current.state !== 'open' || current.conflicts === 'present' || current.queue === 'queued'
   const human: FeedbackDiscussion[] = []
   const bots: FeedbackDiscussion[] = []
   const objections: FeedbackDiscussion[] = []
-  const botRevisions = new Set(prior?.head === current.head
-    ? Object.values(prior.discussion).filter(item => item.bot).map(item => item.path + ':' + item.revision) : [])
+  const revisionKey = (entry: FeedbackDiscussion) => entry.path + ':' + entry.revision
+  const isReplayable = (entry: FeedbackDiscussion) => entry.bot || entry.replayable
+  const seen = new Set(prior?.head === current.head
+    ? Object.values(prior.discussion).filter(isReplayable).map(revisionKey) : [])
   for (const [key, entry] of Object.entries(current.discussion)) {
     if (entry.objection && !entry.bot) objections.push(entry)
     if (missing.has(discussionLane[entry.path]) || (entry.at && Date.parse(entry.at) < assignedAt.getTime())
       || prior?.discussion[key]?.revision === entry.revision) continue
-    if (!entry.bot) human.push(entry)
-    else {
-      const revision = entry.path + ':' + entry.revision
-      if (botRevisions.has(revision)) continue
-      botRevisions.add(revision)
-      bots.push(entry)
-    }
+    if (isReplayable(entry) && seen.has(revisionKey(entry))) continue
+    if (isReplayable(entry)) seen.add(revisionKey(entry))
+    if (entry.bot) bots.push(entry)
+    else human.push(entry)
   }
   const checks = Object.entries(current.checks).filter(([key, entry]) => !missing.has(checkLane[entry.kind])
     && (prior?.head === current.head ? prior.checks[key]?.state !== entry.state : entry.state === 'failed'))
     .map(([, entry]) => entry)
+  const currentRevisions = new Set(Object.values(current.discussion).filter(isReplayable).map(revisionKey))
   const removedDiscussion = Object.entries(prior?.discussion ?? {}).filter(([key, entry]) =>
-    !current.discussion[key] && !missing.has(discussionLane[entry.path])).length
+    !current.discussion[key] && !missing.has(discussionLane[entry.path])
+    && !(prior?.head === current.head && isReplayable(entry) && currentRevisions.has(revisionKey(entry)))).length
   const removedChecks = prior?.head === current.head ? Object.entries(prior.checks).filter(([key, entry]) =>
     !current.checks[key] && !missing.has(checkLane[entry.kind])).length : 0
   const count = Number(candidate) + human.length + bots.length + checks.length + removedDiscussion + removedChecks
@@ -61,10 +63,14 @@ export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
 export const observationDigest = (value: Snapshot) => digest({ ...value,
   checks: Object.fromEntries(Object.entries(value.checks).map(([key, check]) => [key, check.state])) })
 
-export function repositoryFeedbackMessage(writer: TicketWriter, snapshot: Snapshot, changes: Changes): string {
+export function writerPullRequestUrl(writer: TicketWriter): string {
   const repo = writer.intent.repository
-  const link = 'https://' + repo.host + '/' + repo.repository + (repo.provider === 'github' ? '/pull/' : '/pulls/')
+  return 'https://' + repo.host + '/' + repo.repository + (repo.provider === 'github' ? '/pull/' : '/pulls/')
     + writer.prNumber
+}
+
+export function repositoryFeedbackMessage(writer: TicketWriter, snapshot: Snapshot, changes: Changes): string {
+  const link = writerPullRequestUrl(writer)
   const refs = (entries: FeedbackDiscussion[]) => entries.slice(0, 30).map(item => `${item.path} ${item.id}`).join(', ')
     + (entries.length > 30 ? ` and ${entries.length - 30} more on the PR` : '')
   const lines = [

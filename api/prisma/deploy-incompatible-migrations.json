@@ -18,5 +18,9 @@
   {
     "migration": "20261216080000_ticket_writer_reservations",
     "reason": "Drain old workers and API replicas, including in-flight command pollers. Reconcile legacy dispatched starts and close existing write-capable sessions before admitting new ticket work. Older code cannot claim or fence the shared reservation."
+  },
+  {
+    "migration": "20261216211600_repository_feedback_wake_reason",
+    "reason": "Drain old API and worker replicas before writing the repository_feedback wake reason. Older readers cannot parse it in pending ticket kickoffs or activity."
   }
 ]

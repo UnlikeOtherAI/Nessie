@@ -102,6 +102,7 @@ export const activityChange = (item: ActivityItem, words: ActivityWords, thing: 
     case 'repository_feedback':
     case 'repository_feedback_sent':
     case 'repository_feedback_unverified':
+    case 'repository_feedback_partial':
       return say(item.kind)
     case 'checklist_updated':
       return say('checklist_updated')

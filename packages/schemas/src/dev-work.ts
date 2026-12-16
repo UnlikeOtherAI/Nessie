@@ -138,6 +138,7 @@ export const DevWorkEventSchema = z.object({
   sessionId: z.string().max(200).nullable(),
   detail: z.string().max(500).nullable(),
   repositoryTriggerId: z.string().uuid().optional(),
+  repositoryFeedbackStatus: z.enum(['observed', 'partial', 'unverified', 'waiting', 'sent', 'superseded', 'unmatched']).optional(),
 }).strict()
 export type DevWorkEvent = z.infer<typeof DevWorkEventSchema>
 
