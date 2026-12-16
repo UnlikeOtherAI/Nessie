@@ -148,7 +148,8 @@ dbTest('five-hour busy and quiet jobs agree across scoped pages, while a disconn
     const executing = (key: string, machine_id: string, cpuMs: number) => ({ ...job, id: key,
       phase: 'executing' as const, created_at: now - 18_000_000,
       attempts: [{ id: id('att'), generation: 1, machine_id, uncertain: false, reserved: vector,
-        steps: [], started_at: now - 18_000_000, usage: { cpu_time_ms: cpuMs, memory_current_bytes: 900, processes: 2 } }],
+        steps: [], started_at: now - 18_000_000,
+        usage: { cpu_time_ms: cpuMs, memory_current_bytes: 900, processes: 2 } }],
     })
     const busy = executing(id('job'), liveWorker.id, 100_000)
     const quiet = executing(id('job'), liveWorker.id, 100)
@@ -206,8 +207,12 @@ dbTest('a retained build opens the original attempt and stays inside its selecte
       project: job.project_id, principalId: job.principal_id, repositoryId: '12', head, role: 'implementer',
       taskId: task.id, writerId: writer.id, workId: writer.workId, generation: writer.generation,
       assignmentRevision: writer.assignmentRevision }]
+    let controllerReads = 0
     const source = { ...reader, connect: async () => ({
-      ...await reader.connect(), jobs: async () => [], job: async () => retained,
+      ...await reader.connect(), jobs: async () => [], job: async () => {
+        controllerReads++
+        return retained
+      },
     }) }
     const read = (taskId: string) =>
       readDevBuilds({ db, actor, encryption: 'fixture', taskId }, undefined, false, source)
@@ -219,6 +224,10 @@ dbTest('a retained build opens the original attempt and stays inside its selecte
     assert.deepEqual((await read(task.id)).jobs[0]?.attempt, first?.attempt)
     await db.devTicketWriter.update({ where: { id: writer.id }, data: { prHead: 'd'.repeat(40) } })
     assert.equal((await read(task.id)).jobs[0]?.revision?.status, 'historical')
+    await db.task.update({ where: { id: task.id }, data: { archivedAt: new Date() } })
+    const before = controllerReads
+    assert.deepEqual((await read(task.id)).jobs, [])
+    assert.equal(controllerReads, before)
     await db.teamMember.delete({ where: { teamId_userId: { teamId, userId } } })
     assert.deepEqual((await read(task.id)).jobs, [])
     await db.task.delete({ where: { id: task.id } })

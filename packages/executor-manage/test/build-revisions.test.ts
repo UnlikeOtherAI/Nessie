@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { BellaConnections, BellaFleet, BellaJob, type AuthorizedActionContext } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, BellaConnections, BellaFleet, BellaJob } from '@nessie/schemas'
 import { builderellaSpecDigest, buildWakeKey, projectBuildRevision } from '../src/build-revisions.js'
 
 const id = (prefix: string) => prefix + '_' + randomUUID().replaceAll('-', '')
@@ -39,10 +39,10 @@ const config = BellaConnections.parse([connection])[0]!
 const fleet = BellaFleet.parse({
   fleet_id: fleetId, controller_epoch: 1, server_time: now, reconciling: false, machines: [],
 })
-const actor: AuthorizedActionContext = {
+const actor = AuthorizedActionContextSchema.parse({
   actor: { actorType: 'user', actorId: randomUUID() },
   tenant: { organizationId, teamId }, actionContext: { requestId: 'test' },
-}
+})
 const writer = {
   prHead: head, prNumber: 1, branch: 'work', withdrawnAt: null, assignmentRevision: binding.assignmentRevision,
   intent: { repository: { repositoryId: '27' } },
@@ -68,10 +68,11 @@ test('only the tested source can pass after a writer changes the recipe or pushe
   assert.equal(BellaConnections.safeParse([{ ...connection, readerPrincipalId: job.principal_id }]).success, false)
 })
 
-test('recovery keeps the original attempt, admits only its artifact metadata and deduplicates terminal milestones', async () => {
+test('recovery preserves its attempt and artifacts and deduplicates terminal milestones', async () => {
   const artifact = { size: 300, kind: 'test_report' as const, digest: 'e'.repeat(64), job_id: job.id,
     attempt_id: job.attempts[0]!.id, snapshot_id: snapshot }
-  const read = (epoch: number) => projectBuildRevision(db, actor, config, { ...fleet, controller_epoch: epoch }, job, true,
+  const read = (epoch: number) => projectBuildRevision(
+    db, actor, config, { ...fleet, controller_epoch: epoch }, job, true,
     async () => [artifact, { ...artifact, attempt_id: id('att') }, { ...artifact, snapshot_id: '7'.repeat(64) }],
     async () => head)
   assert.deepEqual(await read(1), await read(2))
@@ -83,6 +84,6 @@ test('recovery keeps the original attempt, admits only its artifact metadata and
   assert.equal(cleanup?.released, false)
   assert.notEqual(cleanup?.dedupeKey, observed.dedupeKey)
   assert.equal(buildWakeKey(config, binding, { ...job, outcome: undefined }), undefined)
-  assert.equal(await projectBuildRevision(db, { ...actor, tenant: { ...actor.tenant, teamId: randomUUID() } },
-    config, fleet, job, true, undefined, async () => head), undefined)
+  const other = AuthorizedActionContextSchema.parse({ ...actor, tenant: { ...actor.tenant, teamId: randomUUID() } })
+  assert.equal(await projectBuildRevision(db, other, config, fleet, job, true, undefined, async () => head), undefined)
 })

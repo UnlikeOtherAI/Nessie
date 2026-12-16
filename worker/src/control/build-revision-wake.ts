@@ -1,7 +1,7 @@
 import { readTeamSectionPolicy, taskInTeamWhere } from '@nessie/db'
 import { buildWakeKey, devAgentComputers } from '@nessie/executor-manage'
 import {
-  TicketChangedStoredConfigSchema, type AuthorizedActionContext, type BellaConnection, type BellaJob,
+  AuthorizedActionContextSchema, TicketChangedStoredConfigSchema, type BellaConnection, type BellaJob,
   type TicketTriggerDeliveryPayload,
 } from '@nessie/schemas'
 import { lockTicketForWork } from '@nessie/team-admin'
@@ -33,10 +33,10 @@ const currentWork = async (db: Prisma.TransactionClient, config: BellaConnection
     trigger: { is: { enabled: true, agentId, status: 'active', type: 'ticket_changed' } },
   }, select: { trigger: { select: { id: true, config: true, targetChannelId: true, launchRevision: true } } } })
   if (!work?.trigger || !(await readTeamSectionPolicy(db, config.teamId)).defaults.includes('dev')) return
-  const actor = {
+  const actor = AuthorizedActionContextSchema.parse({
     actor: { actorType: 'agent', actorId: agentId },
     tenant: { ...writer, teamId: config.teamId }, actionContext: { agentId, requestId: 'build-observation' },
-  } satisfies AuthorizedActionContext
+  })
   const machines = await devAgentComputers(db, actor, agentId, [], 'team')
   if (![config.computerId, computerId].every(id => machines.some(machine => machine.id === id))) return
   const policy = TicketChangedStoredConfigSchema.safeParse(work.trigger.config)

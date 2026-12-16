@@ -312,3 +312,28 @@ test('only a fresh confirmation for the same live attempt can send one scoped re
   const stale = { ...client, cancel: async () => ({ ...job, attempts: [{ ...job.attempts[0]!, generation: 2 }] }) }
   assert.equal(await dispatchStop(shared, stale, job.id, { ...input, proof }), 'unconfirmed')
 })
+
+test('detaching one consumer leaves a shared five-hour attempt and its reservation with the other consumer', async () => {
+  const consumers = new Set(['ticket-a', 'ticket-b'])
+  let receipt = job
+  const client = {
+    identity: { principal_id: principalId, role: 'developer', fleet_id: config.fleetId },
+    fleet: async () => fleet,
+    job: async () => receipt,
+    cancel: async (_jobId: string, key?: string) => {
+      if (!key || !consumers.delete(key)) throw new Error('The controller requires a live subscription key')
+      if (!consumers.size) receipt = { ...receipt, cancel_requested: true }
+      return receipt
+    },
+  }
+  const shared = { ...scope, grant: { ...scope.grant, control: { ...scope.grant.control!,
+    subscriptions: [{ jobId: job.id, buildKey: 'ticket-a' }] } } }
+  const proof = stopProof(shared, job, fleet.controller_epoch, now)
+  assert.equal(await dispatchStop(shared, client, job.id, { confirmed: true, proof, observedAt: now }), 'detached')
+  assert.deepEqual([...consumers], ['ticket-b'])
+  const remaining = await client.job()
+  assert.equal(remaining.cancel_requested, false)
+  assert.equal(remaining.attempts[0]?.id, job.attempts[0]!.id)
+  assert.equal(remaining.attempts[0]?.released_at, undefined)
+  assert.equal(visible(remaining)?.reserved.cpu, 2)
+})

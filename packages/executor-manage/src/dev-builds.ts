@@ -10,7 +10,7 @@ import { readBuildSamples, samplePoint } from './build-samples.js'
 import { devAgentComputers } from './dev-agent-capacity.js'
 import { machineScope, machineViewer } from './dev-machines.js'
 import { dispatchStop } from './build-control.js'
-import { projectBuildRevision } from './build-revisions.js'
+import { projectBuildRevision, readBuildRevisionWriter } from './build-revisions.js'
 import { projectJob, projectWorkers, type BuildScope } from './build-projection.js'
 
 type Context = {
@@ -136,9 +136,12 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
     const resolved = await resolveScope(context, config)
     if (!resolved) return empty('restricted')
     scope = resolved
-    const ticketBindings = context.taskId ? (config.revisions ?? [])
+    const scopedBindings = context.taskId ? (config.revisions ?? [])
       .filter(row => row.taskId === context.taskId && resolved.projects.has(row.project)
         && resolved.grant.principalIds.includes(row.principalId)) : []
+    const ticketBindings = (await Promise.all(scopedBindings.map(async row =>
+      await readBuildRevisionWriter(context.db, context.actor, config, row).catch(() => undefined) ? row : null
+    ))).filter(row => row !== null)
     if (context.taskId && !ticketBindings.length) return empty('live')
     const client = await reader.connect(config, config.reader)
     const [fleet, active, target, findings] = await Promise.all([
@@ -178,7 +181,8 @@ export const readDevBuilds = async (context: Context, id?: string, human = false
         !!id || !!context.taskId, id ? client.artifacts : undefined).catch(() => undefined)
       return revision ? { ...item, revision } : item
     }))
-    const selectedJobs = context.taskId ? withRevisions.filter(j => j.revision?.taskId === context.taskId) : withRevisions
+    const selectedJobs = context.taskId
+      ? withRevisions.filter(j => j.revision?.taskId === context.taskId) : withRevisions
     const selectedWorkers = id ? workers.filter(w => w.id === selected[0]?.machineId)
       : context.taskId ? workers.filter(w => selectedJobs.some(j => j.machineId === w.id))
         .map(w => ({ ...w, visibleBuilds: null, reserved: null, free: null })) : workers

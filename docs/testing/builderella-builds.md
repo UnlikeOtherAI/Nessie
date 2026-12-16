@@ -187,6 +187,7 @@ For setup and recovery, ask the operator responsible for the missing fact.
 | Build or ticket unavailable | The team operator checks Dev and project access. The Computer owner checks its existing read grant. The deployment operator checks the Builderella submitting-principal grant. |
 | Check coverage missing | The verifier operator checks the source binding, check policy, isolated worker and read-only forge access. Rerun only when that evidence cannot be recovered. |
 
+Enable the revision fields after the API and workers understand them.
 Use optional `readerPrincipalId` in `NESSIE_BUILDERELLA_CONFIG` to bind the
 viewer credential to the exact principal as well as its pinned fleet. Trusted
 checks require it. Configure only the dedicated verifier fleet described in
