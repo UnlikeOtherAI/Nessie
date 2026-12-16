@@ -1,0 +1,35 @@
+# Dev Work and session verification
+
+## Not in this change
+
+Automatic pickup of the next ticket when a machine frees a slot (Builderella);
+a pause item in the Nessie Computer app's menu; usage and cost history from T3
+Code (`dev_machines` reports the allowance Nessie Computer already reads); a
+Nessie-hosted T3 for corporate single sign-on; paired-agent (external MCP)
+mirrors of the Dev operations.
+
+The proof against a real T3 Code environment (connect, grant, start a thread
+for a ticket, read its log, interrupt it, see it in T3 Code) has not been run;
+the T3 transport is simulated in the database tests.
+
+## Verification
+
+- `pnpm --filter @nessie/admin test:e2e:dev-work` draws Work, Done, the
+  first-time doorway, the phone menu, a ticket working and needing you, a T3
+  log, Machines with and without T3 Code, Availability and a paused machine at
+  1280 and 390 px into `~/.nessie/testing/dev-work`, over mock data, and presses
+  a machine's switch, Pause all work, Resume and a ticket's machine.
+- `pnpm --filter @nessie/admin test:e2e:dev` keeps the native session checks:
+  request cards, refusals (`refuse=<code>`), live changes (`live=1`), the bell
+  (`bell=1`), the push switch (`page=notifications`) and New session
+  (`start=`). Unit tests: `admin/test/dev-live-sessions.test.ts`,
+  `admin/test/dev-session-requests.test.ts`, `admin/test/dev-work-data.test.ts`.
+- Server gates, through Turbo with `DATABASE_URL` exported: `test:dev-t3` on
+  `@nessie/api`, `@nessie/worker` and `@nessie/mcp-manage`; `test:dev-machines`
+  on `@nessie/api` and `@nessie/executor-manage`.
+- Machines and monitor checks: [Dev machines and monitor](../testing/dev-computers.md).
+- The phone apps: [native Dev](../testing/dev-native.md) (`node mobile/test/dev-native/run.mjs`,
+  `admin/test/native-dev-routes.test.ts`, the Android model and route tests, and the installed journey
+  over the Dev fixture).
+
+UI suites stay out of CI ([testing](testing.md)).

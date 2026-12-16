@@ -29,7 +29,7 @@
       "<strong>Nessie jikkonnettja magħha minn barra, bħala app</strong>, u biss meta l-iżviluppatur jagħżel. L-iżviluppatur japprova l-konnessjoni f’T3 Code u jista’ jirrevokaha hemmhekk.",
       "<strong>Thread li Nessie jibda għal biljett huwa thread ordinarju ta’ T3 Code.</strong> Jidher fl-apps ta’ T3 Code stess ħdejn it-threads l-oħra tal-iżviluppatur.",
       "<strong>Int twieġeb u tmexxi t-threads f’T3 Code.</strong> Dev juri x’għamel thread, għall-qari biss, u jiftħu f’T3 Code permezz ta’ <strong>Iftaħ f’T3 Code</strong>.",
-      "<strong>Nessie jaqra biss it-threads li beda għall-biljetti.</strong> It-threads l-oħra ta’ T3 Code ta’ żviluppatur qatt ma jiġu elenkati jew moqrija f’Nessie."
+      "<strong>Nessie jaqra biss it-threads li beda għall-biljetti.</strong> It-threads l-oħra ta’ T3 Code ta’ żviluppatur qatt ma jiġu elenkati jew moqrija f’Nessie. Il-biljett juri l-fergħa tax-xogħol u l-mudell li ntuża fl-aħħar eżekuzzjoni. Jekk tinqata’ l-konnessjoni, kompli bl-istess sessjoni."
     ],
     "native": "Is-sessjonijiet ta’ kodifikazzjoni li Nessie Computer iħaddem hu stess għadhom jaħdmu bħal qabel: jidhru fl-istess listi, u sidhom iwieġibhom fil-paġna tagħhom stess f’Dev."
   },

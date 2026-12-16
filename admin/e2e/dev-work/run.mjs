@@ -53,6 +53,11 @@ try {
       const target = screen.testId ? surface.getByTestId(screen.testId)
         : surface.getByText(screen.headline, { exact: false }).first()
       await target.waitFor({ timeout: 90_000 })
+      if (screen.name === 'ticket-working') {
+        await surface.getByText('example/web · nessie/keyboard-menu → main').first().waitFor()
+        await surface.getByText('Configured · gpt-6.2-astra / high').first().waitFor()
+        await surface.getByText('Last run · gpt-6.2-astra / —').first().waitFor()
+      }
       await page.waitForTimeout(400)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `${screen.name}-${width}.png`) })
     }

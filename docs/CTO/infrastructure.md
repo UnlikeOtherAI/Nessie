@@ -45,7 +45,7 @@ lets only the connection owner read the report in setup. Ticket runs cannot read
 Plan with the granted CTO in a joined project room or your DM. Compare the
 twice-weekly findings with listed models, effort controls, favourites, a requested
 T3 project default and quota per machine and provider. Setup cannot launch.
-C2 must revalidate against fresh T3 reads inside `dev_thread_start` before dispatch.
+C2 revalidates against fresh T3 reads inside `dev_thread_start` before dispatch.
 Setup preflight reports `catalogMatch` for the exact environment, T3 project and selection.
 `no_reported_constraint` leaves authentication unknown. `no_adapter` concerns
 child tasks. `t3ProjectAdmission` remains `unknown_until_launch`. The configured
@@ -60,13 +60,18 @@ choices in `coding_session_list`.
 | [Personal subscription adapters](../../packages/model-subscriptions/src/adapters.ts) for Kimi and GLM | An eligible owner can fund agent inference through supported subscriptions. This alone grants no coding-session access. |
 | [Computer quota data](../../packages/executor-manage/src/executor-monitor.ts) | Some owners can inspect remaining allowance. The same account on two machines still has one allowance. An unknown allowance stays unknown. |
 | [Native coding-session list and start](../../worker/src/run/ticket-work-coding-sessions.ts) | A granted Claude Code or Codex connection can offer model and effort choices and record a reason. Local profile selection respects owner policy. Use only advertised options. |
-| [Dev T3 launch](../../packages/mcp-manage/src/dev-t3-client.ts) | The current launch passes project, title, message and request ID. Seeing an instance and model in a response does not let the CTO choose them. The [broker](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md) has separate grants. |
+| [Dev T3 launch](../../packages/mcp-manage/src/dev-t3-client.ts) | Sends the project, exact selection, isolated worktree and receipt ID. A started run supplies separate model evidence. Current T3 reports no run effort. |
 
 **Left for C2.** Carry the choice and [reason](../../worker/src/run/ticket-coding-model-guidance.ts) through Dev dispatch, validate again before spending and record the actual selection and result in the launch receipt. Verify each provider independently, including Gemini. Compare similar completed work by time to acceptance, retries, measured cost and defects found in review.
 
 **Prove it.** Run the twice-weekly check across a restart. A model missing from a short or incomplete list remains unconfirmed. Refuse that selection until verified. C2 may add a targeted search. C1 sends neither search nor refresh. Give the CTO two Codex and two Claude accounts with different grants and a duplicate login on another machine. Do not double-count capacity or leak the account owner. Compare a translation edit with an equally small permission change. Confirm a revoked choice is refused, an explicit user choice is honoured and a lost launch receipt never creates a second session.
 
 ## 5. Execution and recovery in T3
+
+**C2 implementation.** [Ticket writers](../standards/ticket-writers.md) reserve one implementation across
+T3 and native starts. The ticket and Dev Work show the same writer. The worker can publish the verified
+branch through Forgejo or GitHub. Operator setup and the live evaluation below remain outstanding.
+The external T3 launch creates a top-level thread. A parent ID is recorded only when T3 supplies one.
 
 **Reuse.** [Dev](../standards/dev-section.md) discovers connected environments and can start, read, wait, send to and interrupt a [ticket-linked thread](../../worker/src/run/dev-thread-tools.ts). The [authority check](../../worker/src/run/dev-thread-authority.ts) requires live ticket work and the right Accounts grant for an ordinary shared CTO. A person still signs in and answers protected prompts in T3. The [existing ticket start](../../api/src/routes/ticket-work.ts) checks assignment and board rules. A design discussion confers no launch permission.
 

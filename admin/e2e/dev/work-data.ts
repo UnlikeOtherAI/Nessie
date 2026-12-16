@@ -48,6 +48,10 @@ const native = (seed: SessionSeed & Pick<DevWorkSession, 'watchPath'>): DevWorkS
 const implementer = t3({
   id: 't3-nes-413-implement', role: 'implementer', title: 'Implement column menu labels', state: 'working',
   machine: maxis, updatedAt: '2026-12-07T09:56:00.000Z',
+  lineage: { repository: 'example/web', branch: 'nessie/keyboard-menu', base: 'main', workId: '61000000-0000-4000-8000-000000000001',
+    generation: 2, requestKey: '61000000-0000-4000-8000-000000000002', threadId: 'keyboard-thread',
+    parentThreadId: null, head: null, active: true, configuredModel: 'gpt-6.2-astra', configuredEffort: 'high',
+    observedModel: 'gpt-6.2-astra', observedEffort: null },
 })
 const helper = t3({
   id: 't3-nes-413-helper', role: 'helper', title: 'Check keyboard navigation', state: 'working', machine: maxis,

@@ -1,4 +1,10 @@
 {
+  "writer": {
+    "configured": "Configured",
+    "observed": "Last run",
+    "session": "Session",
+    "generation": "Work generation"
+  },
   "lease": {
     "localApps": "local apps",
     "until": "until {{time}}",

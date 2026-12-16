@@ -1,4 +1,10 @@
 {
+  "writer": {
+    "configured": "Nastavení",
+    "observed": "Poslední spuštění",
+    "session": "Relace",
+    "generation": "Generace práce"
+  },
   "lease": {
     "localApps": "místní aplikace",
     "until": "do {{time}}",

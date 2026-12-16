@@ -1,3 +1,4 @@
+import { DevWriterLineage } from './DevWriterLineage'
 import type { DevWorkItem } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
@@ -51,6 +52,7 @@ export const DevWorkTable = ({ empty, items, loading }: {
                 .filter(Boolean).join(' · ')}
             </span>
             <strong className="min-w-0 break-words font-semibold">{item.title}</strong>
+            <DevWriterLineage compact session={item.sessions.find(s => s.lineage?.active)} />
             <span className="pt-1 @3xl:hidden">{stage(item)}</span>
             <span className="text-xs text-[color:var(--tx3)] @3xl:hidden">{working(item)}</span>
           </span>

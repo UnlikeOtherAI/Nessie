@@ -29,7 +29,7 @@
       "<strong>O Nessie liga-se a ele de fora, como uma aplicação</strong>, e só quando o programador decide. O programador aprova a ligação no T3 Code e pode revogá-la lá.",
       "<strong>Uma thread que o Nessie inicia para um ticket é uma thread normal do T3 Code.</strong> Aparece nas aplicações do T3 Code ao lado das outras threads do programador.",
       "<strong>Responde às threads e orienta-as no T3 Code.</strong> O Dev mostra, só para leitura, o que uma thread fez e abre-a no T3 Code com <strong>Open in T3 Code</strong> (Abrir no T3 Code).",
-      "<strong>O Nessie só lê as threads que iniciou para tickets.</strong> As outras threads do T3 Code de um programador nunca são listadas nem lidas no Nessie."
+      "<strong>O Nessie só lê as threads que iniciou para tickets.</strong> As outras threads do T3 Code de um programador nunca são listadas nem lidas no Nessie. O pedido mostra o ramo de trabalho e o modelo usado na última execução. Se a ligação cair, retome a mesma sessão."
     ],
     "native": "As sessões de programação que o próprio Nessie Computer executa funcionam como antes: aparecem nas mesmas listas e o dono responde-lhes na respetiva página no Dev."
   },

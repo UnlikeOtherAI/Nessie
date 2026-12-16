@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Follow a ticket’s coding session",
+  "changes": [
+    "Dev Work and the ticket show the working branch, the model selected for the session and the model reported by the last run.",
+    "When a Computer disconnects, Nessie keeps the original writer reserved. Retrying the same T3 Code request recovers that session."
+  ]
+}

@@ -29,7 +29,7 @@
       "<strong>Nessie se s njim povezuje izvana, kao aplikacija</strong>, i samo kada to programer odluči. Programer odobrava vezu u T3 Codeu i tamo je može opozvati.",
       "<strong>Nit koju Nessie pokrene za tiket obična je T3 Code nit.</strong> Pojavljuje se u aplikacijama samog T3 Codea uz ostale programerove niti.",
       "<strong>Na niti odgovarate i usmjeravate ih u T3 Codeu.</strong> Dev prikazuje šta je nit uradila, samo za čitanje, i otvara je u T3 Codeu dugmetom <strong>Otvori u T3 Codeu</strong>.",
-      "<strong>Nessie čita samo niti koje je pokrenuo za tikete.</strong> Ostale programerove T3 Code niti nikada se ne navode niti čitaju u Nessieju."
+      "<strong>Nessie čita samo niti koje je pokrenuo za tikete.</strong> Ostale programerove T3 Code niti nikada se ne navode niti čitaju u Nessieju. U zadatku vidite radnu granu i model iz posljednjeg pokretanja. Nakon prekida veze nastavite istu sesiju."
     ],
     "native": "Programerske sesije koje Nessie Computer sam pokreće i dalje rade kao prije: pojavljuju se na istim spiskovima, a njihov vlasnik na njih odgovara na njihovoj stranici u odjeljku Dev."
   },

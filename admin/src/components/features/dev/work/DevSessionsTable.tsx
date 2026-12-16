@@ -1,3 +1,4 @@
+import { DevWriterLineage } from './DevWriterLineage'
 import type { DevWorkSession } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
@@ -44,6 +45,7 @@ export const DevSessionsTable = ({ sessions, taskId }: { sessions: DevWorkSessio
               {' · '}{formatRelativeTime(session.updatedAt, locale)}
             </span>
             <strong className="min-w-0 break-words font-semibold">{session.title}</strong>
+            <DevWriterLineage session={session} />
             <span className="pt-1 @3xl:hidden"><DevSessionStatePill session={session} t={t} /></span>
             {session.waiting && !session.waiting.answerableHere ? (
               <span className="text-xs text-[color:var(--tx2)]">{t(`sessionAnswerIn.${session.source}`)}</span>

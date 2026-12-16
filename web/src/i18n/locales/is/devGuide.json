@@ -29,7 +29,7 @@
       "<strong>Nessie tengist því utan frá, sem forrit</strong>, og aðeins þegar forritarinn kýs það. Forritarinn samþykkir tenginguna í T3 Code og getur afturkallað hana þar.",
       "<strong>Þráður sem Nessie ræsir fyrir verkmiða er venjulegur T3 Code-þráður.</strong> Hann birtist í forritum T3 Code við hlið annarra þráða forritarans.",
       "<strong>Þú svarar þráðum og stýrir þeim í T3 Code.</strong> Dev sýnir hvað þráður gerði, aðeins til lestrar, og opnar hann í T3 Code með <strong>Open in T3 Code</strong> (Opna í T3 Code).",
-      "<strong>Nessie les aðeins þræðina sem það ræsti fyrir verkmiða.</strong> Aðrir T3 Code-þræðir forritara eru aldrei taldir upp eða lesnir í Nessie."
+      "<strong>Nessie les aðeins þræðina sem það ræsti fyrir verkmiða.</strong> Aðrir T3 Code-þræðir forritara eru aldrei taldir upp eða lesnir í Nessie. Verkbeiðnin sýnir vinnugreinina og líkanið sem var notað í síðustu keyrslu. Ef tengingin rofnar skaltu halda áfram í sömu lotu."
     ],
     "native": "Forritunarlotur sem Nessie Computer keyrir sjálft virka eins og áður: þær birtast í sömu listum og eigandinn svarar þeim á síðu þeirra í Dev."
   },
