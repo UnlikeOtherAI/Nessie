@@ -76,7 +76,8 @@ const findSender = async (request: HostRequest, root: string, expected: Sender, 
   const attempts = new Set([expected.plan.target, ...expected.plan.interrupted].map(id => callback(url, id)))
   let found: z.infer<typeof hookSchema> | undefined
   for (let page = 1; page <= 100; page++) {
-    const rows = z.array(z.unknown()).parse(await request(root + '?per_page=50&limit=50&page=' + page))
+    const rows = z.array(z.unknown()).parse(await request(root + '?per_page=50&limit=50&page=' + page)
+      .catch(error => accessFailure(error, 403)))
     if (!rows.length) return found
     for (const row of rows) {
       const location = locator.safeParse(row)
@@ -115,18 +116,19 @@ export const install = async (
   let hook = await find()
   const valid = (item: z.infer<typeof hookSchema>) => item.active && item.config.content_type === 'json'
     && item.events.includes('pull_request') && (!github || events.every(event => item.events.includes(event)))
-  if (plan.action === 'connect' && (hook ? !valid(hook) : expected.hookId)) throw new HostFailure(409)
-  if (hook?.config.url !== target) {
+  if (plan.action === 'connect' && (hook ? !valid(hook) : expected.hookId && !plan.interrupted.length)) throw new HostFailure(409)
+  if (hook?.config.url !== target || (plan.action === 'repair' && !valid(hook))) {
     const config = { url: target, content_type: 'json', secret, ...(github ? { insecure_ssl: '0' } : { http_method: 'post' }) }
     const data = { active: true, events: hook && plan.action === 'connect' ? hook.events : events, config }
     if (hook) {
-      const current = hookSchema.parse(await request(root + '/' + hook.id))
+      const current = hookSchema.parse(await request(root + '/' + hook.id).catch(error => accessFailure(error, 403)))
       if (current.id !== hook.id || current.config.url !== hook.config.url) throw new HostFailure(409)
       if (!github) {
-        // The v15 edit endpoint ignores config.secret. Only the prior pinned
-        // hook can be replaced. A lost POST reply is adopted above, never deleted.
-        if (plan.action === 'connect' || current.id !== expected.hookId
-          || current.config.url !== callback(url, expected.callbackId)) throw new HostFailure(409)
+        // v15 ignores config.secret on edit. A new rotation must also
+        // replace a previous, uniquely reconciled but unacknowledged write.
+        const pinned = current.id === expected.hookId && current.config.url === callback(url, expected.callbackId)
+        const recovered = plan.interrupted.some(id => current.config.url === callback(url, id))
+        if (plan.action === 'connect' || !(pinned || recovered)) throw new HostFailure(409)
         try { await request(root + '/' + hook.id, 'DELETE') } catch (error) {
           if (error instanceof HostFailure && [401, 403].includes(error.status)) throw error
         }

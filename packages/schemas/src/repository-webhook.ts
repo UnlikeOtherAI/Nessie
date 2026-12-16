@@ -33,8 +33,7 @@ export const RepositoryInstallSchema = z.object({
 }).strict()
 export type RepositoryInstall = z.infer<typeof RepositoryInstallSchema>
 
-export const FORGEJO_ACTION_EVENTS = ['action_run_failure', 'action_run_success', 'action_run_recover',
-  'action_run_cancelled'] as const
+export const FORGEJO_ACTION_EVENTS = ['action_run_failure', 'action_run_success', 'action_run_recover'] as const
 
 // Forgejo v15's test endpoint resolves a Git revision and signs its literal
 // spelling as payload.ref. Both ^0 and ~0 select the same commit. Encode a
@@ -51,6 +50,8 @@ export const RepositorySourceSchema = RepositorySetupSchema.omit({ action: true,
     generation: z.string().uuid(),
     callbackId: z.string().uuid().optional(),
     pendingInstall: RepositoryInstallSchema.optional(),
+    recoveryIds: z.array(z.string().uuid()).max(16).optional(),
+    proofHookId: z.string().regex(/^[1-9]\d{0,19}$/).optional(),
     proofGeneration: z.string().uuid().optional(),
     hookId: z.string().regex(/^[1-9]\d{0,19}$/).optional(),
     subscribed: z.array(RepositorySignalSchema).max(3),
@@ -66,6 +67,7 @@ export const readRepositorySource = (config: unknown): RepositorySource | null =
 }
 export const repositoryVerified = (source: RepositorySource): boolean =>
   Boolean(source.hookId && source.subscribed.length && source.proof && source.proofGeneration === source.generation
+    && (source.provider !== 'github' || source.proofHookId === source.hookId)
     && !source.pendingInstall && !source.setupUntil)
 
 export const REPOSITORY_SETUP_SERVER = 'nessie-repository'

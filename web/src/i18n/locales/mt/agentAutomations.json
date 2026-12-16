@@ -134,7 +134,7 @@
       "Għal konversazzjonijiet, approvazzjonijiet u biex twaqqaf tmexxija, ara <conversations>taħdem ma’ aġent</conversations>."
     ]
   },
-  "repository": "Fil-kanal tal-proġett, agħti lis-CTO repożitorju ta’ GitHub jew Forgejo, talba għall-inkorporazzjoni u biljett. Uża Nessie Computer bl-app tar-repożitorji u bil-permessi biex timmaniġġja l-webhooks. Iftaħ il-grillu u erġa’ attivah wara t-test iffirmat. It-test ma jibda l-ebda xogħol. Itlob lis-CTO jsewwi l-konnessjoni jew jibdel iċ-ċavetta sigrieta. Anke wara l-attivazzjoni, l-avvenimenti jistennew li jiġu mgħoddija u ma jibdewx ix-xogħol fuq il-biljett.",
+  "repository": "Fit-triggers agħżel GitHub jew Forgejo u ibda l-apps lokali fuq in-Nessie Computer tiegħek. Meta jwieġeb is-CTO, wieġeb inti stess għall-messaġġ inizjali u semmi r-repożitorju, it-talba għall-inkorporazzjoni u l-biljett. Għal Forgejo, issejvja token tal-applikazzjoni lokalment bi fj auth add-token. Uża Nessie Computer bl-app tar-repożitorji u bil-permessi biex timmaniġġja l-webhooks. Iftaħ il-grillu u erġa’ attivah wara t-test iffirmat. It-test ma jibda l-ebda xogħol. Itlob lis-CTO jsewwi l-konnessjoni jew jibdel iċ-ċavetta sigrieta. Anke wara l-attivazzjoni, l-avvenimenti jistennew li jiġu mgħoddija u ma jibdewx ix-xogħol fuq il-biljett.",
   "sentry": {
     "title": "Ibdel il-kwistjonijiet ta’ Sentry f’biljetti tal-bugs",
     "steps": [

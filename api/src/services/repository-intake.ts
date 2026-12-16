@@ -16,13 +16,36 @@ const id = (value: unknown): string | undefined =>
 const hash = (value: unknown): string | undefined =>
   typeof value === 'string' && /^[a-f0-9]{40,64}$/.test(value) ? value : undefined
 
-const signals = new Map<string, RepositorySignal>([
-  ['issue_comment', 'comments'], ['pull_request_comment', 'comments'], ['pull_request_review_comment', 'comments'],
-  ['pull_request_approved', 'reviews'], ['pull_request_rejected', 'reviews'],
-  ['pull_request_review', 'reviews'], ['pull_request_review_approved', 'reviews'],
-  ['pull_request_review_rejected', 'reviews'], ['pull_request_review_comment_only', 'reviews'],
-  ['status', 'checks'], ['check_run', 'checks'], ['check_suite', 'checks'], ['workflow_run', 'checks'],
-])
+// Event headers are unsigned. Require the matching object from the
+// authenticated body before claiming the host delivered this signal.
+const signalFor = (
+  event: string, data: Record<string, unknown>, github: boolean,
+): RepositorySignal | null | undefined => {
+  const review = record(data.review)
+  const comment = record(data.comment)
+  switch (event) {
+    case 'issue_comment':
+    case 'pull_request_review_comment':
+    case 'pull_request_comment':
+      if (id(comment.id)) return 'comments'
+      return !github && event === 'pull_request_comment' && typeof review.type === 'string' ? 'reviews' : undefined
+    case 'pull_request_approved':
+    case 'pull_request_rejected':
+    case 'pull_request_review':
+    case 'pull_request_review_approved':
+    case 'pull_request_review_rejected':
+    case 'pull_request_review_comment_only':
+      return (github ? event === 'pull_request_review' && id(review.id) && typeof review.state === 'string'
+        : typeof review.type === 'string') ? 'reviews' : undefined
+    case 'status':
+      return hash(data.sha) && typeof data.state === 'string' && typeof data.context === 'string' ? 'checks' : undefined
+    case 'check_run':
+    case 'check_suite':
+    case 'workflow_run':
+      return github && hash(record(data[event]).head_sha) ? 'checks' : undefined
+    default: return null
+  }
+}
 
 // Never pass repository text, URLs or the original body on to a run or to history.
 export const decodeRepositoryDelivery = (
@@ -46,8 +69,7 @@ export const decodeRepositoryDelivery = (
   const run = action ? record(data.run) : null
   if (id(record((run ?? data).repository).id) !== source.repositoryId) return { error: 403 } as const
   if (run && 'action_run_' + String(data.action) !== event) return { error: 400 } as const
-  const signal: RepositorySignal | undefined = run ? 'checks'
-    : !github && event === 'pull_request_comment' && data.review ? 'reviews' : signals.get(event)
+  const signal = run ? 'checks' : signalFor(event, data, github)
   const pull = record(data.pull_request)
   const issue = record(data.issue)
   const number = id(pull.number ?? (issue.pull_request || issue.pull_request_url ? issue.number : undefined)
@@ -55,9 +77,10 @@ export const decodeRepositoryDelivery = (
   const sha = hash(run ? run.commit_sha : record(pull.head).sha ?? record(data[event]).head_sha
     ?? record(data.workflow_run).head_sha ?? data.sha ?? data.after)
   const probe = github ? event === 'ping' : event === 'push' || event === 'ping'
-  if (!probe && !signal && event !== 'pull_request') return { ignored: true } as const
+  if (!probe && signal === null && event !== 'pull_request') return { ignored: true } as const
   if (signal === 'comments' && !number) return { ignored: true } as const
-  const known = signal === 'checks' ? sha === source.head : number === String(source.pr)
+  const known = signal === 'checks' ? sha === source.head : (Boolean(signal) || event === 'pull_request')
+    && number === String(source.pr)
     && (!sha || sha === source.head) && (!pull.base || record(pull.base).ref === source.base)
   const item = id(run?.id ?? record(data.comment).id ?? record(data.review).id ?? record(data[event]).id ?? data.id)
   const fingerprint = createHash('sha256').update(raw).digest('hex')
@@ -81,7 +104,8 @@ const matchesChallenge = (source: RepositorySource, triggerId: string, body: unk
   const parsed = new URL(url)
   return parsed.protocol === 'https:' && parsed.pathname === '/api/triggers/' + triggerId + '/webhook'
     && parsed.search === '?attempt=' + source.generation && id(hook.id) !== undefined
-    && id(data.hook_id) === id(hook.id) && (!source.hookId || source.hookId === id(hook.id))
+    && id(data.hook_id) === id(hook.id)
+    && (source.pendingInstall?.target === source.generation || source.hookId === id(hook.id))
 }
 
 export const receiveRepositoryDelivery = async (
@@ -107,19 +131,26 @@ export const receiveRepositoryDelivery = async (
       return { error: 409 } as const
     }
     const dedupeKey = 'repository:' + event.delivery
-    if (await tx.agentTriggerDelivery.count({ where: { triggerId, OR: [
+    const challenge = event.probe && matchesChallenge(current, triggerId, body)
+    const prior = await tx.agentTriggerDelivery.findFirst({ where: { triggerId, OR: [
       { dedupeKey }, { payload: { path: ['fingerprint'], equals: event.fingerprint } },
-    ] } })) {
-      return { dedupeKey, existing: true }
-    }
+    ] }, select: { id: true, dedupeKey: true, payload: true } })
+    // A signed ping can arrive first under a wrong header. The same bytes
+    // may complete this attempt once, but must never produce a second row.
+    if (prior && !(challenge && current.testing && !current.proof
+      && record(prior.payload).fingerprint === event.fingerprint
+      && record(prior.payload).generation === current.generation)) return { dedupeKey, existing: true }
     if (current.testing ? trigger.status !== 'paused' || trigger.enabled
       : trigger.status !== 'active' || !trigger.enabled || !repositoryVerified(current)) return { error: 409 } as const
-    const challenge = event.probe && matchesChallenge(current, triggerId, body)
     const test = current.testing || event.probe
     if (current.testing && !await tx.task.count({ where: {
       id: current.ticketId, projectId: current.projectId, archivedAt: null,
     } })) return { error: 409 } as const
-    await tx.agentTriggerDelivery.create({ data: {
+    if (prior) {
+      await tx.agentTriggerDelivery.update({ where: { id: prior.id }, data: {
+        source: current.provider + ':' + event.event, payload: { ...event.payload, test, proofTicketId: current.ticketId },
+      } })
+    } else await tx.agentTriggerDelivery.create({ data: {
       triggerId, dedupeKey, launchRevision: trigger.launchRevision,
       source: current.provider + ':' + event.event, payload: {
         ...event.payload, test,
@@ -130,7 +161,8 @@ export const receiveRepositoryDelivery = async (
     const proof = current.proof
     const count = current.observed.length
     if (current.testing && challenge && !current.proof) {
-      current.proof = event.delivery
+      current.proof = prior?.dedupeKey?.slice('repository:'.length) ?? event.delivery
+      if (current.provider === 'github') current.proofHookId = id(record(body).hook_id)
       current.proofGeneration = current.generation
     }
     if (event.known && event.signal && !current.observed.includes(event.signal)) current.observed.push(event.signal)
@@ -139,6 +171,6 @@ export const receiveRepositoryDelivery = async (
         config: { ...record(trigger.config), repositorySource: current } as Prisma.InputJsonValue,
       } })
     }
-    return { dedupeKey, existing: false }
+    return { dedupeKey, existing: Boolean(prior) }
   })
 }

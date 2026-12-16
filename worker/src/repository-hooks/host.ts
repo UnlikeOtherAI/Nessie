@@ -46,7 +46,8 @@ export const githubRequest = (environment: NodeJS.ProcessEnv): HostRequest =>
       try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : null) }
       catch { reject(new HostFailure(0)) }
     })
-    child.stdin.on('error', () => reject(new HostFailure(0)))
+    // A rejecting CLI can close stdin before its HTTP diagnostic arrives.
+    child.stdin.on('error', () => {})
     child.stdin.end(body ? JSON.stringify(body) : undefined)
   })
 
@@ -64,9 +65,9 @@ export const fjKeysPath = (platform: NodeJS.Platform, home: string, env: NodeJS.
 const fjToken = async (host: string): Promise<string> => {
   try {
     const keys = JSON.parse(await readFile(fjKeysPath(process.platform, homedir(), process.env), 'utf8')) as
-      { hosts?: Record<string, { token?: unknown }> }
-    const token = keys.hosts?.[host]?.token
-    if (typeof token === 'string' && token) return token
+      { hosts?: Record<string, { type?: unknown; token?: unknown }> }
+    const entry = keys.hosts?.[host]
+    if (entry?.type === 'Application' && typeof entry.token === 'string' && entry.token) return entry.token
   } catch { /* Credentials and file paths must never leave this process. */ }
   throw new HostFailure(401)
 }

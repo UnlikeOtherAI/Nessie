@@ -2,7 +2,8 @@
   "repository": {
     "ticket": "Ticket zur Überprüfung öffnen",
     "name": "GitHub / Forgejo",
-    "connect": "Bitten Sie den CTO im Projektkanal, das Repository über Ihren Nessie Computer zu verbinden. Nennen Sie ein Ticket und einen Pull Request.",
+    "launch": "Bitte warten Sie in diesem Thread auf meine Anfrage zur Einrichtung des Repositorys.",
+    "connect": "Starten Sie die lokalen Apps auf Ihrem Nessie Computer. Sobald der CTO antwortet, antworten Sie selbst auf die Startnachricht mit Repository, Pull Request und Ticket.",
     "open": "Projektkanal öffnen",
     "sender": "Absender",
     "waiting": "Warten auf signierten Test",

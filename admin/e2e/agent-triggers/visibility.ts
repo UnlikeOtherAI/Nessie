@@ -42,7 +42,7 @@ if (repository) triggers.push({
     teamId: CHANNEL, projectId: AGENT, ticketId: PRIVATE_TRIGGER, generation: SIGNED_TRIGGER,
     pr: 7, head: 'a'.repeat(40), base: 'main', testing: true, hookId: '42',
     subscribed: ['comments', 'reviews', 'checks'], observed: ['reviews'], readable: ['reviews'],
-    ...(repository === 'verified' ? { proof: 'test', proofGeneration: SIGNED_TRIGGER } : {}),
+    ...(repository === 'verified' ? { proof: 'test', proofHookId: '42', proofGeneration: SIGNED_TRIGGER } : {}),
   } },
 })
 

@@ -134,7 +134,7 @@
       "För konversationer, godkännanden och att stoppa en körning, se <conversations>arbeta med en agent</conversations>."
     ]
   },
-  "repository": "Ange ett GitHub- eller Forgejo-kodförråd, en pull request och ett ärende för teknikchefen i projektkanalen. Använd en Nessie Computer med appen för kodförråd och behörighet att hantera webhooks. Öppna utlösaren och återuppta den efter det signerade testet. Testet startar inget arbete. Be teknikchefen reparera anslutningen eller byta den hemliga nyckeln. Även efter aktivering väntar händelserna på att skickas vidare och startar inget arbete med ärendet.",
+  "repository": "Välj GitHub eller Forgejo under Utlösare och starta lokala appar på din Nessie Computer. När teknikchefen svarar, svara själv på startmeddelandet med kodförråd, pull request och ärende. För Forgejo sparar du en programtoken lokalt med fj auth add-token. Använd en Nessie Computer med appen för kodförråd och behörighet att hantera webhooks. Öppna utlösaren och återuppta den efter det signerade testet. Testet startar inget arbete. Be teknikchefen reparera anslutningen eller byta den hemliga nyckeln. Även efter aktivering väntar händelserna på att skickas vidare och startar inget arbete med ärendet.",
   "sentry": {
     "title": "Gör Sentry-fel till felärenden",
     "steps": [

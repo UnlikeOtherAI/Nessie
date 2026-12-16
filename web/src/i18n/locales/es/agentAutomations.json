@@ -134,7 +134,7 @@
       "Para conversaciones, aprobaciones y detener una ejecución, consulta <conversations>trabajar con un agente</conversations>."
     ]
   },
-  "repository": "En el canal del proyecto, indica al CTO un repositorio de GitHub o Forgejo, una pull request y un ticket. Usa un Nessie Computer con la aplicación de repositorios y permisos para gestionar webhooks. Abre el activador y reanúdalo tras la prueba firmada. La prueba no inicia ningún trabajo. Pide al CTO que repare la conexión o cambie la clave secreta. Incluso después de activar el disparador, los eventos quedan pendientes de enrutamiento y no inician el trabajo en el ticket.",
+  "repository": "En Activadores, elige GitHub o Forgejo e inicia las aplicaciones locales en tu Nessie Computer. Cuando responda el CTO, contesta personalmente al mensaje inicial con el repositorio, la pull request y el ticket. Para Forgejo, guarda un token de aplicación localmente con fj auth add-token. Usa un Nessie Computer con la aplicación de repositorios y permisos para gestionar webhooks. Abre el activador y reanúdalo tras la prueba firmada. La prueba no inicia ningún trabajo. Pide al CTO que repare la conexión o cambie la clave secreta. Incluso después de activar el disparador, los eventos quedan pendientes de enrutamiento y no inician el trabajo en el ticket.",
   "sentry": {
     "title": "Convertir incidencias de Sentry en tickets de error",
     "steps": [

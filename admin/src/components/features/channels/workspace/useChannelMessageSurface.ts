@@ -256,6 +256,12 @@ export const useChannelMessageSurface = ({
   const executorLauncher = useExecutorRunLauncher({
     agents: !isPersonalAssistantConversation && !isExternalAgentActiveChannel ? boundAgents : [],
     message: composer.message,
+    repository: channelId && activeChannelId === channelId && activeThreadId === activeChannelThreadId
+      && searchParams.has('repositorySetup') ? {
+        agentId: searchParams.get('repositorySetup')!,
+        dismiss: () => redirect(location.pathname),
+        reply: messageId => replyThread.openThread(messageId, { focusComposer: true }),
+      } : undefined,
     onLaunched: () => {
       composer.setMessage('')
       feedScroll.pinToBottom()

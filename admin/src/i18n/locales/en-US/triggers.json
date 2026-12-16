@@ -2,7 +2,8 @@
   "repository": {
     "ticket": "Open verification ticket",
     "name": "GitHub / Forgejo",
-    "connect": "Ask the CTO in the project channel to connect the repository using your Nessie Computer. Include a ticket and a pull request.",
+    "launch": "Please wait for my repository setup request in this thread.",
+    "connect": "Start Local apps on your Nessie Computer. When the CTO responds, reply to the launch message yourself with the repository, pull request and ticket.",
     "open": "Open project channel",
     "sender": "Sender",
     "waiting": "Waiting for a signed test",

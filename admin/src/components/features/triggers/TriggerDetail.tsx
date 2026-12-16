@@ -144,7 +144,8 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
       {source ? <div className="grid gap-2 text-sm text-[color:var(--tx2)]">
         <p>{t('repository.limit')}</p>
         {ticketPath ? <Link className="admin-link" to={ticketPath}>{t('repository.ticket')}</Link> : null}
-        {canManage && trigger.targetChannelId ? <Link className="admin-link" to={'/channels/' + trigger.targetChannelId}>
+        {canManage && trigger.targetChannelId && trigger.agentId ? <Link className="admin-link"
+          to={'/channels/' + trigger.targetChannelId + '?repositorySetup=' + trigger.agentId}>
           {t('repository.repair')}
         </Link> : null}
       </div> : trigger.type === 'webhook' ? (

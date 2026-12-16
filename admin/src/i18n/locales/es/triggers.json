@@ -2,7 +2,8 @@
   "repository": {
     "ticket": "Abrir el ticket de verificación",
     "name": "GitHub / Forgejo",
-    "connect": "Pide al CTO en el canal del proyecto que conecte el repositorio mediante tu Nessie Computer. Indica un ticket y una solicitud de incorporación de cambios.",
+    "launch": "Espera mi solicitud de configuración del repositorio en este hilo.",
+    "connect": "Inicia las aplicaciones locales en tu Nessie Computer. Cuando responda el CTO, contesta personalmente al mensaje inicial con el repositorio, la pull request y el ticket.",
     "open": "Abrir el canal del proyecto",
     "sender": "Remitente",
     "waiting": "Esperando una prueba firmada",

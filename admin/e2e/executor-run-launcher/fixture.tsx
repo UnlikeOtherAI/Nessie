@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
+import { useExecutorRunLauncher } from '../../src/components/features/channels/workspace/useExecutorRunLauncher'
 import { ExecutorRunLauncherDialog } from '../../src/components/features/executors/ExecutorRunLauncherDialog'
 import type { AgentRecord } from '../../src/lib/api-client'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
@@ -40,6 +41,17 @@ const agents = [
 const client = createApiClient({ baseUrl: '', token: 'executor-run-launcher-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
+const RepositoryLaunch = ({ agentId }: { agentId: string }) => {
+  const [reply, setReply] = useState('')
+  const launcher = useExecutorRunLauncher({
+    agents, message: 'Unrelated composer draft', projectId: PROJECT_ID, threadId: THREAD_ID,
+    onLaunched: () => { throw new Error('Repository setup must open the bound reply thread') },
+    repository: { agentId, dismiss: () => setReply('dismissed'), reply: setReply },
+  })
+  return reply ? <p data-testid="reply-root">{reply}</p> : launcher.dialog
+}
+const repositoryAgentId = new URLSearchParams(location.search).get('repositorySetup')
+
 const Fixture = () => {
   const [open, setOpen] = useState(true)
   const [launched, setLaunched] = useState(false)
@@ -74,7 +86,7 @@ createRoot(root).render(
       <ApiClientProvider client={client}>
         <BrowserRouter>
           <LocalBackProvider>
-            <Fixture />
+            {repositoryAgentId ? <RepositoryLaunch agentId={repositoryAgentId} /> : <Fixture />}
           </LocalBackProvider>
         </BrowserRouter>
       </ApiClientProvider>

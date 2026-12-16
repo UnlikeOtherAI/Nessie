@@ -54,7 +54,7 @@ const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/executor-run-launcher')
 
 // One context per case: the route decides what the machine can offer, and a
 // case records every request it sees so it can assert on the wire.
-const openCase = async (browser, { localAppsReady, width, signedIn = false }) => {
+const openCase = async (browser, { localAppsReady, width, signedIn = false, repository = false }) => {
   const context = await browser.newContext({ viewport: { height: 900, width } })
   if (signedIn) await context.addInitScript(() => {
     window.localStorage.setItem('nessie.admin.token', 'executor-run-launcher-fixture')
@@ -124,7 +124,7 @@ const openCase = async (browser, { localAppsReady, width, signedIn = false }) =>
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
-  await page.goto(`${ADMIN_URL}/e2e/executor-run-launcher/index.html`)
+  await page.goto(`${ADMIN_URL}/e2e/executor-run-launcher/index.html${repository ? `?repositorySetup=${AGENT_ID}` : ''}`)
   await page.getByRole('dialog').getByText('Run on a computer', { exact: true }).waitFor()
   return { availability, context, errors, launches, page, shell }
 }
@@ -171,6 +171,25 @@ try {
     assert.deepEqual(errors, [])
     await context.close()
     console.log(`executor-run-launcher: local apps at ${width}px launched with the pair`)
+  }
+
+  for (const width of [1280, 390]) {
+    const { availability, context, errors, launches, page } = await openCase(browser, {
+      localAppsReady: true, width, repository: true,
+    })
+    await page.getByText(/reply to the launch message yourself/).waitFor()
+    await page.getByText('Private computer', { exact: true }).waitFor()
+    assert.deepEqual(availability, [{ agentId: AGENT_ID, operationKeys: LOCAL_APPS, projectId: PROJECT_ID }])
+    assert.equal(await page.getByLabel('Computer capability').isDisabled(), true)
+    assert.equal(await page.getByLabel('Computer run agent').inputValue(), AGENT_ID)
+    assert.equal(launches.length, 0)
+    await page.getByRole('button', { name: 'Start computer run', exact: true }).click()
+    assert.equal(await page.getByTestId('reply-root').innerText(), uuid('f7'))
+    assert.equal(launches[0].content, 'Please wait for my repository setup request in this thread.')
+    assert.deepEqual(launches[0].operationKeys, LOCAL_APPS)
+    assert.deepEqual(errors, [])
+    await context.close()
+    console.log(`executor-run-launcher: repository opens the launch reply at ${width}px`)
   }
 
   // Linked team members launch without an extra financial field in either layout.

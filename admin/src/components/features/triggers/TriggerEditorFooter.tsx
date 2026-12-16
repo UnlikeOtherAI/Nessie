@@ -27,7 +27,8 @@ export const TriggerEditorFooter = ({ form, setForm, error, submitting, mode,
   if (form.triggerType === 'webhook' && form.targetKind === 'agent' && form.webhook?.source === 'repository') {
     return <div className="flex flex-wrap justify-end gap-2">
       <button className="admin-button admin-button-secondary" onClick={onCancel} type="button">{t('editor.cancel')}</button>
-      {form.targetChannelId ? <Link className="admin-button admin-button-primary" to={'/channels/' + form.targetChannelId}>
+      {form.targetChannelId && form.agentId ? <Link className="admin-button admin-button-primary"
+        to={'/channels/' + form.targetChannelId + '?repositorySetup=' + form.agentId}>
         {t('repository.open')}
       </Link> : null}
     </div>

@@ -96,6 +96,8 @@ const executorCommandPayload = (
 }
 
 export type ExecutorCommandDispatchOptions = {
+  /** Server-generated setup id lets a retry reconcile the exact mutating command. */
+  repositoryInstallId?: string
   ticketStartRole?: 'implementer' | 'reviewer'
   signal?: AbortSignal
   /** A deadline the command must expire by, when the caller's is shorter than its TTL. */
@@ -137,7 +139,7 @@ export const createExecutorCommandDispatch = (input: {
   if (HOST_OUTPUT_OPERATION_KEYS.has(target.operationKey)) input.recordHostOutput()
   const inputSummary = toolName === 'agent_trigger_create' ? 'Repository setup' : summarizeToolInput(args)
   const startedAt = new Date()
-  const commandId = randomUUID()
+  const commandId = options.repositoryInstallId ?? randomUUID()
   const toolCallRecordId = randomUUID()
   input.recordIdByProviderCall.set(providerToolCallId, toolCallRecordId)
   // Re-admit the same captured person outside effect locks. A newer login or

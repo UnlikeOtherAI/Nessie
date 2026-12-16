@@ -144,6 +144,23 @@ test('unrelated null events and provider config do not block Forgejo action subs
   }
   const result = await install(request, { ...setup, host: 'forge.example', provider: 'forgejo' }, actor, url, randomUUID())
   assert.deepEqual(events.filter(e => e.startsWith('action_run_')).sort(),
-    ['action_run_cancelled', 'action_run_failure', 'action_run_recover', 'action_run_success'])
+    ['action_run_failure', 'action_run_recover', 'action_run_success'])
   assert.ok(result.kind === 'installed' && result.subscribed.includes('checks'))
+})
+
+test('GitHub hiding the hook list at install time means the account needs hook rights', async () => {
+  const request: HostRequest = async path => {
+    if (path.includes('/hooks?')) throw new HostFailure(404)
+    return read(path)
+  }
+  assert.deepEqual(await install(request, setup, actor, url, randomUUID()).catch(repositoryRefusal),
+    { kind: 'refused', reason: 'rights' })
+})
+
+test('Forgejo authorisation failure tells the owner how to install an application token privately', async () => {
+  const result = await connectRepository({} as never, {} as never, { ...setup, provider: 'forgejo', host: 'forge.example' },
+    async () => ({ kind: 'refused', reason: 'signIn' }), origin, async () => {})
+  assert.match(result, /fj auth add-token/)
+  assert.match(result, /stdin/)
+  assert.doesNotMatch(result, /fj auth login/)
 })

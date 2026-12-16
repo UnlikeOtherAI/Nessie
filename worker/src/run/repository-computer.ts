@@ -6,7 +6,7 @@ import type { ExecutorCommandDispatch, ExecutorCommandTarget } from './executor-
 export type RepositoryComputer = (input: {
   setup: RepositorySetup
   attemptId: string
-  sender?: { generation: string; plan: RepositoryInstall; callbackId?: string;
+  sender?: { generation: string; expiresAt: number; plan: RepositoryInstall; callbackId?: string;
     actor: string; repositoryId: string; hookId?: string; triggerId: string; sealed: string }
 }, signal?: AbortSignal) => Promise<RepositoryReply | { kind: 'choose'; executorIds: string[] }>
 
@@ -20,7 +20,9 @@ export const repositoryComputer = (
   if (input.setup.executorId && input.setup.executorId !== executorId) return { kind: 'refused', reason: 'offline' }
   const outcome = await dispatch(target, 'agent_trigger_create', {
     server: REPOSITORY_SETUP_SERVER, tool: 'setup', arguments: input,
-  }, randomUUID(), { signal })
+  }, randomUUID(), { signal, ...(input.sender ? {
+    repositoryInstallId: input.attemptId, expiresBy: new Date(input.sender.expiresAt),
+  } : {}) })
   if (outcome.kind === 'expired') {
     await finish(outcome.toolCallRecordId, false)
     return { kind: 'refused', reason: 'uncertain' }

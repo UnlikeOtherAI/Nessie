@@ -7,7 +7,8 @@ import { inspect, install } from './sender.js'
 const requestSchema = z.object({
   attemptId: z.string().uuid(), setup: RepositorySetupSchema,
   sender: z.object({
-    generation: z.string().uuid(), plan: RepositoryInstallSchema, callbackId: z.string().uuid().optional(),
+    generation: z.string().uuid(), expiresAt: z.number().int().positive(),
+    plan: RepositoryInstallSchema, callbackId: z.string().uuid().optional(),
     actor: z.string(), repositoryId: z.string(), hookId: z.string().optional(),
     triggerId: z.string().uuid(), sealed: z.string().max(512),
   }).strict().optional(),
@@ -42,7 +43,13 @@ export const openRepositorySession = (
       const secret = privateDecrypt({ key: grant.key, oaepHash: 'sha256', oaepLabel: Buffer.from(url) },
         Buffer.from(sender.sealed, 'base64'))
       try {
-        return await install(request, setup, sender, url, secret.toString())
+        // Leave one full request timeout before the worker can reassign
+        // the lease. A slow list or readback never authorizes a late write.
+        const deadline = Math.min(grant.expires, sender.expiresAt)
+        return await install((path, method, body) => {
+          if (method && method !== 'GET' && clock() + 10_000 >= deadline) throw new HostFailure(0)
+          return request(path, method, body)
+        }, setup, sender, url, secret.toString())
       } finally { secret.fill(0) }
     } catch (error) {
       return repositoryRefusal(error)

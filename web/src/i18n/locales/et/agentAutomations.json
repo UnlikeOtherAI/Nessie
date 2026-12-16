@@ -134,7 +134,7 @@
       "Vestluste, kinnituste ja töö peatamise kohta vaata <conversations>agendiga töötamist</conversations>."
     ]
   },
-  "repository": "Andke CTO-le projekti kanalis GitHubi või Forgejo hoidla, liitmistaotlus ja tööpilet. Kasutage Nessie Computerit koos hoidlarakenduse ja veebihaakide haldamise õigustega. Avage päästik ja jätkake pärast allkirjastatud testi. Test ei käivita tööd. Paluge CTO-l ühendus parandada või salavõti vahetada. Ka pärast aktiveerimist ootavad sündmused suunamist ega käivita tööd tööpiletiga.",
+  "repository": "Valige päästikute all GitHub või Forgejo ja käivitage oma Nessie Computeris kohalikud rakendused. Kui CTO on vastanud, vastake ise algsele sõnumile ja lisage hoidla, liitmistaotlus ja tööpilet. Forgejo jaoks salvestage rakenduse pääsmik kohalikult käsuga fj auth add-token. Kasutage Nessie Computerit koos hoidlarakenduse ja veebihaakide haldamise õigustega. Avage päästik ja jätkake pärast allkirjastatud testi. Test ei käivita tööd. Paluge CTO-l ühendus parandada või salavõti vahetada. Ka pärast aktiveerimist ootavad sündmused suunamist ega käivita tööd tööpiletiga.",
   "sentry": {
     "title": "Muuda Sentry probleemid veateadeteks",
     "steps": [
