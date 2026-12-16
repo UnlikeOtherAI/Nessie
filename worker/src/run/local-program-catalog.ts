@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { TOOL_CATALOG_NAME, capabilityPurposeBrief, type CatalogOperation, type ToolCatalog } from '@nessie/runtime'
 import type { ExecutorMcpTool } from '@nessie/schemas'
 import type { ExecutorToolset } from './executor-toolset.js'
@@ -128,7 +128,7 @@ export const createLocalProgramRun = async (input: {
       let result: Awaited<ReturnType<typeof inspectLocalProgram>>
       try {
         result = await inspectLocalProgram(input.catalog, input.toolset, calls, source,
-          `catalog-restore-${index}`, 0, undefined, input.signal)
+          `catalog-restore-${index}-${randomUUID()}`, 0, undefined, input.signal)
       } catch (error) {
         // Restore runs before the loop's lifecycle boundary. An interrupted
         // read must reach that Stop/Pause boundary, not the run-failure path.

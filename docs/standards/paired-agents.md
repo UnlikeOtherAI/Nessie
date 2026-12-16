@@ -370,64 +370,35 @@ The Clients tools, their scopes and the person-only steps are in
 
 ## Agents
 
-Two scopes reach the team's agents. `agents_read` lists the agents the person
-can see, reads one with its instructions and settings, and reads the team
-around it, its skills, memory switch, conversations, triggers, tools and
-computers. `agents_write` creates an agent, changes everything its pages
-change for an agent the person may edit, and gives agents sub-agents.
+`agents_read` covers visible agents, instructions, settings, teams, skills, memory settings,
+conversations, triggers, tools and computers. `agents_write` allows creation, authorised edits
+and sub-agent assignments. Clients that request no scopes are offered both. The person owns
+each agent they create. It acts on the team’s work and spends team credits.
 
-- **`agents_write` permits changes to agents.** An
-  agent a program creates spends the team's credits when it runs and acts on
-  the team's work. A client that names no scope is offered both.
-- **Each tool calls the function the person's own screen calls**
-  (`api/src/mcp/tools/agents.ts`). `nessie_agent_create` and
-  `nessie_agent_update` call `createAgentForPerson` and `updateAgentForPerson`
-  (`api/src/services/agent-creation.ts`, `agent-configuration.ts`), which
-  `POST /api/v1/agents` and `PUT /api/v1/agents/:agentId` call too. The sub-agent
-  tools call the Sub-agents tab's services
-  ([specialist teams](specialist-teams.md#ready-made-sub-agents)):
-  `nessie_agent_team_get` reads the team and `nessie_agent_sub_agent_write`
-  hires a ready-made agent, sets an existing agent's role or removes it.
-  So a created agent is owned by the person, an edit needs that person's edit
-  authority over the agent, and connecting two agents needs it over both.
-- A source edit saves a draft. `nessie_agent_get` reports
-  `coreState: draft_pending`, `pendingDrafts` with only readable version
-  details, and `aboutPath`. The machine-facing capability is deliberately
-  read-only. On `AGENT_CORE_DRAFT_PENDING`, send the person to About to
-  review and confirm which version the agent should use. Paired credentials
-  cannot reconcile through a tool or the HTTP route. The existing document
-  publication approval accepts one version and cannot approve a decision to
-  keep the published bytes as a separate new version.
-- **The call carries its own proof of the person's place in the team.** Request
-  admission gives a session request a human-authority receipt that the agent
-  services consume before a change. An MCP call has none, so each agent tool
-  prepares one from the endpoint's own admission
-  (`prepareActorHumanAuthority`) before it calls a service. Without it every
-  edit is refused as an inactive membership.
-- **For text inference, a program names the level**, as a person does
-  ([model levels](inference-model-availability.md)), and `visibility` is
-  required on create: a private agent can never be made the team's later.
-- [Telephone voice tools](voice-calling.md#agent-telephone-voice-over-mcp) use
-  `agents_read` to read the catalogue and the agent’s choice and `agents_write`
-  to change it. The Personal Assistant follows the same organisation admin
-  check as its Settings page.
-- **The rest of the agent's pages** (`api/src/mcp/tools/agent-access.ts`,
-  `agent-settings.ts`, `agent-triggers.ts`), each over the function its
-  route calls:
-  - `nessie_agent_update` also takes the About tab's reasoning effort, working
-    context, call voice, to-dos switch (an organisation owner's or admin's) and
-    default run credit cap, which is advice to each run and never stops paid
-    work. `nessie_agent_get` returns them with the fixed
-    delegation mode and surface policy, the conversations the agent is in, and
-    `coreDocuments`: the `AGENTS.md` and `personality.md` page ids.
-  - **Instruction files go through the docs tools.** `nessie_doc_get` marks
-    one with `agentInstructions`; `nessie_doc_source_update` saves a new
-    version and `nessie_doc_update` changes its summary. Both ask
-    `agentCoreDocumentEditRefusal`, the page PATCH's own check (a person with
-    the agent page's edit authority), with the call's prepared proof of the
-    person's place in the team, and keep the fixed Markdown filename
-    (`AGENT_CORE_FILENAME_REQUIRED`, `AGENT_CORE_FILE_REQUIRED`). Notebook
-    write access alone is never enough.
+- `api/src/mcp/tools/agents.ts` shares the UI services. `nessie_agent_create` and `POST /api/v1/agents`
+  use `createAgentForPerson` in `agent-creation.ts`. `nessie_agent_update` and `PUT /api/v1/agents/:agentId`
+  use `updateAgentForPerson` in `agent-configuration.ts`.
+- [Sub-agents](specialist-teams.md#ready-made-sub-agents) share the tab’s services.
+  `nessie_agent_team_get` reads the team. `nessie_agent_sub_agent_write` hires a ready-made agent,
+  sets a role or removes an agent. Connecting two agents requires edit authority over both.
+- For pending instruction drafts, [send the person to About](agent-documents.md#reviewing-instruction-drafts).
+- Each MCP tool prepares its human-authority receipt with `prepareActorHumanAuthority`
+  from the endpoint’s admission before calling a service. Without it, membership appears inactive.
+- Specify the [model level](inference-model-availability.md) and, on creation, `visibility`.
+  A private agent cannot become a team agent.
+- [Telephone voice tools](voice-calling.md#agent-telephone-voice-over-mcp) require `agents_read`
+  for the catalogue and selection, and `agents_write` for changes. The Personal Assistant requires
+  the same organisation admin check as Settings.
+- `agent-access.ts`, `agent-settings.ts` and `agent-triggers.ts` in `api/src/mcp/tools/` use the route services.
+  - `nessie_agent_update` accepts reasoning effort, working context, call voice, the to-dos switch
+    (organisation owner or admin) and the advisory default run credit cap. The cap never stops paid work.
+    `nessie_agent_get` returns these, the fixed delegation mode and surface policy, conversations and
+    `coreDocuments` with the page IDs for `AGENTS.md` and `personality.md`.
+  - `nessie_doc_get` identifies instruction files with `agentInstructions`. `nessie_doc_source_update`
+    saves a version and `nessie_doc_update` changes the summary. Both use the page PATCH’s
+    `agentCoreDocumentEditRefusal` with the prepared receipt. Editing requires agent field authority
+    and the canonical Markdown filename (`AGENT_CORE_FILENAME_REQUIRED`, `AGENT_CORE_FILE_REQUIRED`).
+    Notebook write access alone is insufficient.
   - Read skills and memory with `nessie_agent_config_get` using `aspect`.
     Change them with `nessie_agent_skills_set` against the policy's revision
     or `nessie_agent_update` with `memoryEnabled` in a separate call.

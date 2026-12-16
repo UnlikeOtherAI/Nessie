@@ -5,6 +5,7 @@ import type { PendingCoreFile } from '@nessie/schemas'
 import { canReadSpace, type SpaceViewer } from './access.js'
 import { KnowledgeConflictError } from './errors.js'
 import { mapSpace, spaceInclude } from './native-mappers.js'
+import { nativePageIdsWithUnreadableVersions } from './native-version-disclosure.js'
 import { canReadKnowledgePageVersion } from './version-disclosure-access.js'
 
 export class AgentCoreConflictError extends KnowledgeConflictError {
@@ -42,14 +43,18 @@ export const pendingCoreFiles = async (
   })
   const disclosure = viewer.disclosureViewer
   if (!disclosure) return []
-  return mappings.flatMap(({ pageId, role, page }) => {
+  // History and pinned downloads both require access to every retained source.
+  const pending = mappings.filter(({ page }) => page.publishedVersion?.id !== page.versions[0]?.id)
+  const restricted = await nativePageIdsWithUnreadableVersions(prisma, organizationId,
+    pending.map(mapping => mapping.pageId), disclosure)
+  return pending.flatMap(({ pageId, role, page }) => {
     const published = page.publishedVersion
     const latest = page.versions[0]
     if (!published || !latest || latest.id === published.id || page.space.ownerAgentId !== agentId
       || page.space.deletedAt || !canReadSpace(mapSpace(page.space), viewer)
       || !canReadKnowledgePageVersion(published, disclosure)) return []
     recordBasis?.(published)
-    const readable = canReadKnowledgePageVersion(latest, disclosure)
+    const readable = !restricted.has(pageId) && canReadKnowledgePageVersion(latest, disclosure)
     if (readable) recordBasis?.(latest)
     return [{ role, pageId, expectedPublishedVersionId: published.id, publishedVersionNumber: published.versionNumber,
       draft: readable ? {

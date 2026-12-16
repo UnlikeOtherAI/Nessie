@@ -185,7 +185,7 @@
     "published": "Der Agent verwendet {{file}} v{{version}}. Ein neuerer Entwurf wartet auf Prüfung.",
     "userDraft": "Eine Person hat den Entwurf v{{version}} am {{date}} gespeichert.",
     "agentDraft": "Ein Agent hat den Entwurf v{{version}} am {{date}} gespeichert.",
-    "draftOwner": "Bitten Sie jemanden, der diesen Agenten bearbeiten und den Entwurf lesen kann, eine Version auszuwählen.",
+    "draftOwner": "Bitten Sie jemanden, der diesen Agenten bearbeiten und alle Versionen der Datei lesen kann, eine Version auszuwählen.",
     "openDraft": "Entwurf öffnen",
     "useDraft": "Entwurf v{{version}} verwenden",
     "confirmChoice": "Bestätigen",

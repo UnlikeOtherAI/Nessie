@@ -1,6 +1,6 @@
 import { ApiClientError } from '@nessie/client-core'
 import { useQueryClient } from '@tanstack/react-query'
-import type { AgentContextStrategy, AgentModelFundingSchema, AgentThinking } from '@nessie/schemas'
+import type { AgentContextStrategy, AgentModelFundingSchema, AgentThinking, PendingCoreFile } from '@nessie/schemas'
 import { useEffect, useRef, useState } from 'react'
 import type { z } from 'zod'
 import i18n from '../../../../i18n/i18n'
@@ -138,6 +138,7 @@ const KEPT_ON_REFUSAL: readonly AgentField[] = ['systemPrompt', 'speakingStyle']
  */
 export const useAgentAutosave = ({
   actions, agent, funding, localNeedsReselect = false, modelOnly, selectedModel, state, instructionsReadable = true,
+  coreDocuments, pendingFiles,
 }: {
   actions: AgentDesignerActions
   /** The agent being edited; absent while one is created, when nothing saves until Create. */
@@ -149,6 +150,8 @@ export const useAgentAutosave = ({
   selectedModel: AgentModelOption | undefined
   state: AgentFormState
   instructionsReadable?: boolean
+  coreDocuments?: readonly { role: PendingCoreFile['role']; markdown: string }[]
+  pendingFiles?: readonly PendingCoreFile[]
 }) => {
   const enabled = Boolean(agent)
   const queryClient = useQueryClient()
@@ -270,6 +273,28 @@ export const useAgentAutosave = ({
     if (reload.current) void queryClient.invalidateQueries({ queryKey: agentKeys.all })
   })
   const { flush, save, saveAfterRest } = autosave
+
+  // A rejected autosave may leave local text in either field. Replace only
+  // the resolved field and its saved baseline when the documents refresh.
+  const previous = useRef(pendingFiles)
+  useEffect(() => {
+    const resolved = previous.current?.filter(file => !pendingFiles?.some(next => next.role === file.role))
+    previous.current = pendingFiles
+    for (const { role } of resolved ?? []) {
+      const document = coreDocuments?.find(item => item.role === role)
+      if (!document) continue
+      const field = role === 'identity' ? 'systemPrompt' : 'speakingStyle'
+      stored.current[field] = document.markdown
+      dispatch({ type: 'restore_fields', fields: { [field]: document.markdown } })
+      setProposed(fields => fields.filter(key => key !== field))
+      if (!failedFields.current.includes(field)) continue
+      failedFields.current = failedFields.current.filter(key => key !== field)
+      if (!failedFields.current.length) {
+        setInstructionConflict(false)
+        setMessage(null)
+      }
+    }
+  }, [coreDocuments, dispatch, pendingFiles])
 
   // The live assignment a refused write asked for: it is what the picker
   // shows now, and a revision other than the one sent means somebody else
@@ -437,7 +462,7 @@ export const useAgentAutosave = ({
     status: {
       error: conflict ? i18n.t('autosave.conflict', { ns: 'common' }) : message,
       onRetry: conflict || instructionConflict ? undefined : () => commit(valuesOf(failedFields.current)),
-      state: autosave.state,
+      state: autosave.state === 'failed' && !message ? 'idle' as const : autosave.state,
     },
   }
 }
