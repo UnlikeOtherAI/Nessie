@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Paired programs recheck access before creating a board",
+  "changes": [
+    "If a program waits to create a board and loses access in the meantime, Nessie stops the request.",
+    "Nessie Family omits board links that could open the wrong family."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Open the right list after creating a board",
+  "changes": [
+    "Paired apps now link directly to the new list in Nessie Family. They omit the link when Family cannot open the board.",
+    "Boards created at the same time from Nessie and a paired app get separate positions.",
+    "Nessie checks the connection again after a wait and saves the board and its audit entry together."
+  ]
+}

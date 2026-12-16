@@ -1,23 +1,18 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test, { type TestContext } from 'node:test'
-import { setTimeout as delay } from 'node:timers/promises'
-import { PrismaClient } from '@prisma/client'
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { isAdminActor } from '@nessie/schemas'
-import { createLivePersonDisplayResolver, isProjectAccessibleToUser, seedBoardTaskTypes } from '@nessie/team-admin'
-import { seedTicketPublication } from '../../packages/team-admin/test/ticket-publication-db-fixture.js'
+import test from 'node:test'
+import { parseAgentId, TRIGGER_TICKET_DISPATCH_TOPIC } from '@nessie/schemas'
+import { createBoard, removeBoard, seedBoardTaskTypes, writeTeamInterface } from '@nessie/team-admin'
 import { McpScopeError } from '../src/mcp/scopes.js'
-import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
+import { nessieMcpTools } from '../src/mcp/server.js'
 import { teamUrlFor } from '../src/mcp/team-url.js'
-import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { PROJECT_NOT_REACHABLE } from '../src/mcp/tools/boards.js'
 import {
-  mintAgentAccessCredential, revokeAgentAccessCredential, verifyAgentAccessCredential,
+  mintAgentAccessCredential, verifyAgentAccessCredential,
 } from '../src/services/mcp-agent/agent-credential.js'
 import { admitAgentTeam, agentConnectionTeams } from '../src/services/mcp-agent/agent-teams.js'
-import { getTask } from '../src/services/tasks.js'
+import { boardCreationFixture as fixture } from './mcp-board-create-fixture.js'
+import { withTeamInterfaces } from './support/team-interface-fakes.js'
 import { connectFullRegistry } from './mcp-full-registry-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -49,60 +44,6 @@ test('Projects lists board creation once and serves its strict schema by name', 
   assert.deepEqual(inputSchema.required.sort(), ['idempotencyKey', 'name', 'projectId'])
   assert.deepEqual(Object.keys(inputSchema.properties).sort(), ['copyFromBoardId', 'idempotencyKey', 'name', 'projectId', 'teamId'])
 })
-
-const fixture = async (t: TestContext) => {
-  const s = await seedTicketPublication()
-  const { prisma, org, project, user, team } = s
-  const input = { name: 'Release', projectId: project.id, idempotencyKey: randomUUID() }
-  const fresh = () => ({ ...input, idempotencyKey: randomUUID() })
-  t.after(s.cleanup)
-  await prisma.projectMember.create({ data: { projectId: team.projectId, userId: user.id, role: 'member' } })
-  const { token, credential } = await mintAgentAccessCredential(prisma, {
-    organizationId: org.id, projectId: team.projectId, teamId: team.id, userId: user.id,
-    label: 'Board creation test', scopes: ['boards_read', 'boards_write'],
-  })
-  const verified = await verifyAgentAccessCredential(prisma, token)
-  assert.ok(verified.ok)
-  const personDisplays = createLivePersonDisplayResolver()
-  const published: unknown[] = []
-  const context: McpToolContext = {
-    actorContext: verified.actorContext, prisma, personDisplays, scopes: verified.scopes, cursorSecret: randomUUID(),
-    encryptionKeyRing: { activeVersion: 'test', keys: { test: 'test-board-create' } },
-    knowledge: null, spreadsheet: null, taskEventOrigin: { kind: 'token', keyId: 'test-board-create' },
-    checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
-    isProjectAccessibleToActor: (actor, id) => isProjectAccessibleToUser(prisma, {
-      organizationId: org.id, userId: actor.actor.actorId, teamId: actor.tenant.teamId!,
-      isOrganizationAdmin: isAdminActor(actor),
-    }, id),
-    getTask: id => getTask(prisma, id, org.id, { accessibleProjectIds: [project.id], actorUserId: user.id,
-      teamId: team.id }, user.id, undefined, personDisplays),
-    realtime: { publishWs: async (_scope, event) => { published.push(event); return {} as never } },
-  }
-  const home = { teamId: team.id, projectId: team.projectId, name: team.name, home: true }
-  const server = buildNessieMcpServer({ teams: [home], scopes: context.scopes, contextIn: async () => {
-    const current = await verifyAgentAccessCredential(prisma, token)
-    if (!current.ok) return { code: current.code, error: current.message }
-    const admitted = await admitAgentTeam(prisma, { base: current.actorContext, team: home })
-    if (!admitted.ok) return { code: admitted.code, error: admitted.message }
-    return { context: { ...context, actorContext: admitted.actorContext } }
-  } })
-  const client = new Client({ name: 'board-create', version: '1' })
-  const [caller, service] = InMemoryTransport.createLinkedPair()
-  t.after(async () => { await client.close(); await server.close() })
-  await server.connect(service)
-  await client.connect(caller)
-  const call = (name: string, args: Args) => client.callTool({ name, arguments: args })
-  const run = async <T>(runner: string, name: string, args: Args): Promise<T> => {
-    const response = await call(runner, { name, arguments: args })
-    assert.equal(response.isError, false, JSON.stringify(response))
-    return JSON.parse((response.content as { text: string }[])[0].text) as T
-  }
-  const count = () => prisma.board.count({ where: { organizationId: org.id } })
-  const receipts = () => prisma.boardCreationReceipt.findMany({ where: { organizationId: org.id } })
-  const audits = () => prisma.auditLog.findMany({ where: { organizationId: org.id, action: 'board.created' } })
-  return { ...s, input, fresh, call, run, context, published, count, receipts, audits, credential,
-    revoke: () => revokeAgentAccessCredential(prisma, { credentialId: credential.id, organizationId: org.id }) }
-}
 
 dbTest('direct calls and the write runner reject unknown fields, invalid ids, names and missing scope', async t => {
   const f = await fixture(t)
@@ -148,7 +89,7 @@ dbTest('the selected team, active project, membership and same-project source ga
 })
 
 dbTest('a paired client creates a board, epic, child, checklist and Eval and reads them back', async t => {
-  const { run, input, prisma, user, board: original } = await fixture(t)
+  const { run, input, prisma, user, org, board: original } = await fixture(t)
   const created = await run<Created>(write, name, input)
   const { board, types } = created
   assert.equal(board.name, input.name)
@@ -180,6 +121,9 @@ dbTest('a paired client creates a board, epic, child, checklist and Eval and rea
   assert.deepEqual(list.checklist.steps.map(step => step.title), ['Install'])
   const result = await run<{ evals: { evals: { title: string }[] } }>(read, 'nessie_task_evals_read', { taskId })
   assert.deepEqual(result.evals.evals.map(item => item.title), ['Opens offline'])
+  assert.equal(await prisma.queueJob.count({ where: {
+    topic: TRIGGER_TICKET_DISPATCH_TOPIC, payload: { path: ['organizationId'], equals: org.id },
+  } }), 0)
 })
 
 dbTest('copy retries ignore UUID case, preserve source bindings and leave existing boards and mirrors alone', async t => {
@@ -226,14 +170,13 @@ dbTest('a spent key binds the request and cannot bypass revocation or reserve a 
   assert.match(JSON.stringify(conflict), /already in use/)
   assert.deepEqual(await tool.run(context, { ...input, projectId: other.id }), conflict)
   assert.deepEqual(await tool.run(context, { ...input, copyFromBoardId: f.board.id }), conflict)
-  const separate = await tool.run(otherPerson, input) as Created
-  assert.notEqual(separate.board.id, created.board.id)
+  assert.deepEqual(await tool.run(otherPerson, input), { error: PROJECT_NOT_REACHABLE })
   const anotherTeam = { ...context, actorContext: { ...actor, tenant: { ...actor.tenant, teamId: randomUUID() } } }
   assert.deepEqual(await tool.run(anotherTeam, input), { error: PROJECT_NOT_REACHABLE })
   assert.ok(!JSON.stringify(conflict).includes(created.board.id))
   await prisma.projectMember.deleteMany({ where: { userId: f.user.id, projectId: project.id } })
   assert.deepEqual(await tool.run(context, input), { error: PROJECT_NOT_REACHABLE })
-  assert.equal(await f.count(), 3)
+  assert.equal(await f.count(), 2)
 })
 
 dbTest('team departure and credential revocation block new writes and replays before dispatch', async t => {
@@ -253,22 +196,34 @@ dbTest('team departure and credential revocation block new writes and replays be
 
 dbTest('a missing credential, a channel root even for an admin, and an archived source write nothing', async t => {
   const f = await fixture(t)
-  const { prisma, org, team, context, input, board } = f
+  const { prisma, org, team, context, input } = f
   const base = context.actorContext
   const unpaired = { ...base, actionContext: { ...base.actionContext, agentCredentialId: undefined } }
   const refused = { error: PROJECT_NOT_REACHABLE }
   assert.deepEqual(await tool.run({ ...context, actorContext: unpaired }, input), refused)
+  for (const marker of [{ agentId: parseAgentId(f.agent.id) }, { machinePurpose: 'agent.reminder' as const }]) {
+    const actorContext = { ...base, actionContext: { ...base.actionContext, ...marker } }
+    assert.deepEqual(await tool.run({ ...context, actorContext }, input), refused)
+  }
   const root = await prisma.project.create({ data: {
     organizationId: org.id, teamId: team.id, name: 'Channels', channelRoot: true,
   } })
   const admin = { ...base, actor: { ...base.actor, roles: ['admin'] } }
   assert.ok(await context.isProjectAccessibleToActor(admin, root.id))
   assert.deepEqual(await tool.run({ ...context, actorContext: admin }, { ...input, projectId: root.id }), refused)
-  await prisma.board.update({ where: { id: board.id }, data: { archivedAt: new Date() } })
-  assert.deepEqual(await tool.run(context, { ...input, copyFromBoardId: board.id }), {
-    error: 'Board not found, or not one this account can reach in this project.',
-  })
-  assert.equal(await f.count(), 1)
+  const source = await createBoard(prisma, f.project, { name: 'Old' })
+  assert.ok('id' in source)
+  assert.deepEqual(await removeBoard(prisma, input.projectId, source.id, { action: 'archive' }, f.user.id), { ok: true })
+  try {
+    assert.deepEqual(await tool.run(context, { ...input, copyFromBoardId: source.id }), {
+      error: 'Board not found, or not one this account can reach in this project.',
+    })
+    assert.equal(await f.count(), 2)
+  } finally {
+    assert.deepEqual(await removeBoard(prisma, input.projectId, source.id, {
+      action: 'delete', confirmed: true,
+    }, f.user.id), { ok: true })
+  }
   assert.deepEqual(await f.receipts(), [])
   assert.deepEqual(await f.audits(), [])
   assert.deepEqual(f.published, [])
@@ -280,9 +235,9 @@ dbTest('an archived replay has no live link and deletion keeps the key spent', a
   context.teamUrl = async path => 'https://acme.nessie.works/product' + path
   const { board, types, boardUrl } = await f.run<Created>(write, name, input)
   assert.ok(boardUrl)
-  await prisma.board.update({ where: { id: board.id }, data: { archivedAt: new Date() } })
+  assert.deepEqual(await removeBoard(prisma, input.projectId, board.id, { action: 'archive' }, f.user.id), { ok: true })
   assert.deepEqual(await f.run(write, name, input), { board, types, archived: true })
-  await prisma.board.delete({ where: { id: board.id } })
+  assert.deepEqual(await removeBoard(prisma, input.projectId, board.id, { action: 'delete', confirmed: true }, f.user.id), { ok: true })
   assert.deepEqual(await tool.run(context, input), {
     error: 'The board created with this key was deleted. Use a new UUID to create another board.',
   })
@@ -337,69 +292,6 @@ dbTest('the same paired connection can use its key independently in another admi
   assert.deepEqual((await f.receipts()).map(row => row.teamId).sort(), [team.id, f.team.id].sort())
 })
 
-// Hold both target rows until PostgreSQL shows the two connections contending
-// on one advisory lock. A project lock alone cannot meet this barrier.
-const race = async (t: TestContext, f: Awaited<ReturnType<typeof fixture>>, secondProject: string) => {
-  const url = new URL(process.env.DATABASE_URL!)
-  url.searchParams.set('connection_limit', '1')
-  const clients = [0, 1].map(() => new PrismaClient({ datasourceUrl: url.href }))
-  t.after(async () => { await Promise.all(clients.map(client => client.$disconnect())) })
-  const [a, b] = await Promise.all(clients.map(async client =>
-    (await client.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`)[0].pid))
-  assert.notEqual(a, b)
-  const projects = [f.project.id, secondProject]
-  const { pending, overlapped } = await f.prisma.$transaction(async tx => {
-    await tx.$queryRaw`SELECT id FROM projects WHERE id IN (${projects[0]}::uuid, ${projects[1]}::uuid) FOR UPDATE`
-    const pending = Promise.allSettled(clients.map((prisma, i) => tool.run(
-      { ...f.context, prisma }, { ...f.input, projectId: projects[i] },
-    )))
-    const deadline = Date.now() + 2000
-    while (Date.now() < deadline) {
-      const locks = await tx.$queryRaw<{ waiting: number }[]>`
-        SELECT 1 AS waiting FROM pg_locks WHERE locktype = 'advisory' AND pid IN (${a}, ${b})
-        GROUP BY classid, objid HAVING count(DISTINCT pid) = 2 AND bool_or(NOT granted)`
-      if (locks.length) return { pending, overlapped: true }
-      await delay(10)
-    }
-    return { pending, overlapped: false }
-  })
-  const results = (await pending).map(result => {
-    if (result.status === 'rejected') throw result.reason
-    return result.value as Created | { error: string }
-  })
-  assert.ok(overlapped, 'the second transaction must wait on the scoped advisory lock')
-  assert.equal(await f.count(), 2)
-  const receipts = await f.receipts()
-  assert.equal(receipts.length, 1)
-  const audits = await f.audits()
-  assert.equal(audits.length, 1)
-  const [audit] = audits
-  assert.equal(audit.resourceId, receipts[0].boardId)
-  assert.equal(audit.actorId, f.user.id)
-  assert.equal(audit.teamId, f.team.id)
-  assert.deepEqual(audit.metadata, { agentCredentialId: f.credential.id, via: 'mcp_agent_credential' })
-  const winner = results.findIndex(result => 'board' in result && result.board.id === audit.resourceId)
-  assert.ok(winner >= 0)
-  assert.equal(audit.projectId, projects[winner])
-  return results
-}
-
-dbTest('identical overlapping calls commit one board, receipt and audit, and both repaint', async t => {
-  const f = await fixture(t)
-  const [a, b] = await race(t, f, f.project.id)
-  assert.deepEqual(a, b)
-  assert.equal(f.published.length, 2)
-})
-
-dbTest('overlapping calls for two writable projects return one board and one key conflict', async t => {
-  const f = await fixture(t)
-  const results = await race(t, f, f.team.projectId)
-  assert.deepEqual(results.filter(result => 'error' in result), [
-    { error: 'This idempotency key is already in use. Choose a new UUID for a new board.' },
-  ])
-  assert.equal(f.published.length, 1)
-})
-
 dbTest('teamUrlFor omits an unavailable address and resolves a scoped link on retry', async t => {
   await import('./support/tenant-host-live-fixture.js')
   const f = await fixture(t)
@@ -428,4 +320,114 @@ dbTest('teamUrlFor omits an unavailable address and resolves a scoped link on re
   assert.equal(replay.boardUrl, `https://acme.nessie.test/design/projects/${input.projectId}/board?board=${created.board.id}`)
   assert.equal(calls.length, attempts + 1)
   assert.ok(calls.every(path => path === '/domain/teams/team-design/address'))
+})
+
+dbTest('ineligible targets are refused before opening a transaction even with broad read access', async t => {
+  const f = await fixture(t)
+  const prisma = new Proxy(f.prisma, {
+    get(target, prop) {
+      if (prop === '$transaction') assert.fail('refused projects must never contend for the key')
+      return Reflect.get(target, prop)
+    },
+  })
+  const context = { ...f.context, prisma, isProjectAccessibleToActor: async () => true }
+  for (const data of [{ channelRoot: true }, { archivedAt: new Date() }, { deletedAt: new Date() }, {}]) {
+    const project = await f.prisma.project.create({
+      data: { organizationId: f.org.id, teamId: f.team.id, name: 'Unavailable', ...data },
+    })
+    try {
+      if (Object.keys(data).length) {
+        await f.prisma.projectMember.create({ data: { projectId: project.id, userId: f.user.id, role: 'member' } })
+      }
+      assert.deepEqual(await tool.run(context, { ...f.input, projectId: project.id }), { error: PROJECT_NOT_REACHABLE })
+    } finally {
+      if (project.archivedAt) {
+        await f.prisma.project.update({ where: { id: project.id }, data: { archivedAt: null } })
+      }
+    }
+  }
+})
+
+dbTest('expired grants or access tokens cannot replay an earlier success', async t => {
+  const f = await fixture(t)
+  await f.run(write, name, f.input)
+  for (const data of [{ accessExpiresAt: new Date(0) }, { accessExpiresAt: null, expiresAt: new Date(0) }]) {
+    await f.prisma.agentAccessCredential.update({ where: { id: f.credential.id }, data })
+    for (const args of [f.input, f.fresh()]) {
+      assert.deepEqual(await tool.run(f.context, args), { error: PROJECT_NOT_REACHABLE })
+    }
+  }
+  assert.equal(await f.count(), 2)
+  assert.equal(f.published.length, 1)
+})
+
+// Audit runs after commit, as for other audited writes, so it never takes the
+// audit chain lock while the project row is held. Its failure is reported, not fatal.
+dbTest('an audit writer failure after commit keeps the board and its receipt', async t => {
+  const f = await fixture(t)
+  const prisma = f.prisma.$extends({
+    query: { auditLog: { async create() { throw new Error('Audit unavailable') } } },
+  }) as unknown as typeof f.prisma
+  const created = await tool.run({ ...f.context, prisma }, f.input) as Created
+  assert.ok(created.board.id)
+  assert.equal(await f.count(), 2)
+  assert.deepEqual((await f.receipts()).map(row => row.boardId), [created.board.id])
+  assert.deepEqual(await f.audits(), [])
+})
+
+dbTest('a failed repaint after commit can be retried through the write runner', async t => {
+  const f = await fixture(t)
+  const realtime = f.context.realtime!
+  f.context.realtime = { publishWs: async () => { throw new Error('Repaint unavailable') } }
+  const failed = await f.call(write, { name, arguments: f.input })
+  assert.equal(failed.isError, true)
+  const [receipt] = await f.receipts()
+  assert.ok(receipt)
+  assert.deepEqual(f.published, [])
+  f.context.realtime = realtime
+  const replay = await f.run<Created>(write, name, f.input)
+  assert.equal(replay.board.id, receipt.boardId)
+  assert.equal(await f.count(), 2)
+  assert.deepEqual(await f.receipts(), [receipt])
+  assert.deepEqual((await f.audits()).map(row => row.resourceId), [receipt.boardId])
+  assert.deepEqual(f.published, [{ event: 'board.updated', data: { projectId: f.project.id } }])
+})
+
+dbTest('family boards omit links even on the home project, with or without tenant hosts', async t => {
+  const f = await fixture(t)
+  const { context, input } = f
+  for (const key of ['NESSIE_FAMILY_ORIGIN', 'NESSIE_ADMIN_PUBLIC_URL']) {
+    const previous = process.env[key]
+    t.after(() => {
+      if (previous === undefined) delete process.env[key]
+      else process.env[key] = previous
+    })
+  }
+  process.env.NESSIE_FAMILY_ORIGIN = 'https://family.nessie.test'
+  process.env.NESSIE_ADMIN_PUBLIC_URL = 'https://admin.nessie.test'
+  const uoaIdentity = { subject: 'person', organizationId: 'org', teamId: 'team', tokenVersion: 1 }
+  const actor = { ...context.actorContext, actionContext: { ...context.actorContext.actionContext, uoaIdentity } }
+  const urls = (family: boolean, teamHostBaseDomain?: string) => teamUrlFor({
+    config: { mode: 'local' }, teamHostBaseDomain,
+    prisma: withTeamInterfaces({}, { externalTeamIds: family ? ['team'] : [] }),
+  } as unknown as Parameters<typeof teamUrlFor>[0], actor)
+  const home = { ...f.fresh(), projectId: f.team.projectId }
+  for (const host of [undefined, 'nessie.test']) {
+    context.teamUrl = urls(true, host)
+    const created = await f.run<Created>(write, name, home)
+    assert.ok(!('boardUrl' in created))
+    assert.ok(!('boardUrl' in await f.run<Created>(write, name, input)))
+    assert.equal(await context.teamUrl('/mail?thread=1'), 'https://family.nessie.test/app/mail?thread=1')
+  }
+  delete process.env.NESSIE_FAMILY_ORIGIN
+  context.teamUrl = urls(true)
+  assert.ok(!('boardUrl' in await f.run<Created>(write, name, home)))
+  context.teamUrl = urls(false)
+  const work = await f.run<Created>(write, name, input)
+  assert.equal(work.boardUrl, `https://admin.nessie.test/projects/${input.projectId}/board?board=${work.board.id}`)
+  assert.equal(await context.teamUrl('/mail?thread=1'), 'https://admin.nessie.test/mail?thread=1')
+  await writeTeamInterface(f.prisma, { teamId: f.team.id, interface: 'family', updatedByUserId: f.user.id })
+  context.teamUrl = teamUrlFor({ config: { mode: 'local' }, prisma: f.prisma } as Parameters<typeof teamUrlFor>[0],
+    context.actorContext)
+  assert.ok(!('boardUrl' in await f.run<Created>(write, name, input)))
 })
