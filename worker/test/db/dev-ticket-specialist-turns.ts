@@ -6,6 +6,7 @@ import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors
 import { checkDevThreadRequest } from '../../src/control/dev-thread-requests.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
+import { queueTicketWorkRun } from '../../src/control/ticket-work-run.js'
 import { returnDelegationResults } from '../../src/run/delegation/return.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
@@ -39,8 +40,17 @@ async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: '
   const thread = await prisma.thread.create({ data: { channelId, agentId } })
   const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId, agentId, taskId: task.id,
     threadId: thread.id, triggerId, status: 'active', startedByUserId: seed.editorId } })
-  const run = await prisma.run.create({ data: { threadId: thread.id, agentId, triggerId,
-    ticketWorkId: work.id, status: 'running' } })
+  const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
+  const kickoff = await prisma.$transaction(async tx => {
+    const delivery = await tx.agentTriggerDelivery.create({ data: { triggerId, source: 'ticket',
+      launchRevision: trigger.launchRevision, status: 'delivered', deliveredAt: new Date(),
+      payload: { eventType: 'moved', taskId: task.id, workId: work.id, originKind: 'session', outcome: 'pickup' } } })
+    return queueTicketWorkRun(tx, { work, trigger: { ...trigger, agentId, organizationId }, deliveryId: delivery.id,
+      event: { reason: 'pickup', at: new Date().toISOString(), summary: 'Ticket picked up', text: 'Read the ticket.' } })
+  })
+  assert.equal(kickoff.kind, 'started')
+  const initial = await prisma.run.findFirstOrThrow({ where: { ticketWorkId: work.id, triggerId } })
+  const run = await prisma.run.update({ where: { id: initial.id }, data: { status: 'running' } })
   const ctx = { ...ticketWorkToolContext(prisma, seed, work), mcpSecrets: parent.mcpSecrets,
     executorCommandEncryptionSecret: ring }
   ctx.run.id = run.id
@@ -131,8 +141,8 @@ async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: '
   { ring, realtimeTransport: ctx.realtimeTransport })
   const tool = (args: Record<string, unknown>) => runDevThread('dev_thread_coordinate', { ...args, sessionId }, ctx, connect, routes)
   const assign = async (role: string) => {
-    const specialist = await prisma.agent.create({ data: { name: role, organizationId, teamId, projectId,
-      ownerUserId: seed.editorId, visibility: 'team', model: role === 'design' ? 'claude-fable-5' : 'fixture-model' } })
+    const specialist = await prisma.agent.create({ data: { name: role + ' ' + work.id.slice(0, 8),
+      organizationId, teamId, projectId, ownerUserId: seed.editorId, visibility: 'team', model: role === 'design' ? 'claude-fable-5' : 'fixture-model' } })
     const edge = await prisma.agentSpecialist.create({ data: { organizationId, coordinatorAgentId: agentId,
       specialistAgentId: specialist.id, targetOwnerUserId: seed.editorId, createdByUserId: seed.editorId,
       enlistmentActorContext: seed.actorContext, purpose: role } })
