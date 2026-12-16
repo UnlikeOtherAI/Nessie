@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 
-import { readCanonicalMarkdownAttachment, type MarkdownAttachmentReader } from './markdown-projection.js'
+import { EMPTY_DIGEST, readCanonicalMarkdownAttachment, type MarkdownAttachmentReader } from './markdown-projection.js'
 import {
   CORE_DOCUMENT_ROLES,
   coreDocumentFilename,
@@ -164,6 +164,7 @@ export const loadActiveAgentCoreDocuments = async (
     agentId: string
     authorize?: (document: Omit<ActiveCoreDocument, 'markdown'>) => Promise<void>
     organizationId: string
+    allowProvenEmpty?: boolean
     readMarkdownAttachment: MarkdownAttachmentReader
   },
 ): Promise<ActiveCoreDocument[]> => {
@@ -173,6 +174,9 @@ export const loadActiveAgentCoreDocuments = async (
     // opening a single instruction byte. Human read paths can omit this only
     // after they have already made the same decision at their route boundary.
     if (input.authorize) await input.authorize(document)
+    // Human review can display proven empty bytes while the pending draft
+    // prevents repair. Run admission still verifies the actual attachment.
+    if (input.allowProvenEmpty && sourceContentHash === EMPTY_DIGEST) return { ...document, markdown: '' }
     const source = await readCanonicalMarkdownAttachment(
       input.readMarkdownAttachment,
       attachmentId,

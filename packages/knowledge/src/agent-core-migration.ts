@@ -4,7 +4,7 @@ import { admitVersionAttachmentInTransaction } from './version-attachment-owners
 import { createHash } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { AgentCoreConflictError } from './agent-core-drafts.js'
+import { AgentCoreConflictError, pendingCoreFiles } from './agent-core-drafts.js'
 import { KnowledgeConflictError } from './errors.js'
 import { markdownProjectionForAttachment, indexVersionChunks, getMutablePage, type NativeKnowledgeProviderOptions } from './native-version-writer.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
@@ -409,8 +409,10 @@ export const updateAgentCoreDocuments = async (
       return { draft, mapping, previous }
     })
     if (prepared.some((entry) => entry === null)) return { kind: 'stale' }
-    if (prepared.some(entry => entry && entry.mapping.page.versions[0]?.id !== entry.previous.id)) {
-      throw new AgentCoreConflictError('AGENT_CORE_DRAFT_PENDING')
+    const pending = prepared.find(entry => entry && entry.mapping.page.versions[0]?.id !== entry.previous.id)
+    if (pending) {
+      const files = input.viewer ? await pendingCoreFiles(tx, input.organizationId, input.agentId, input.viewer) : []
+      throw new AgentCoreConflictError('AGENT_CORE_DRAFT_PENDING', files.find(file => file.role === pending.draft.role))
     }
     const pageIds: string[] = []
     const releasedAttachmentIds: string[] = []

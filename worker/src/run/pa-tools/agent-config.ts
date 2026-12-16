@@ -20,7 +20,7 @@ import {
 import {
   canReadKnowledgePageVersion,
   readCanonicalAgentCore,
-  pendingCoreFiles,
+  AgentCoreConflictError, pendingCoreFiles,
 } from '@nessie/knowledge'
 import { z } from 'zod'
 
@@ -31,7 +31,7 @@ import { describeAgentModel } from './agent-model-description.js'
 import { formatSection } from './tool-output.js'
 import { describeBoundChannelIds, resolveBoundChannelReferences } from './bound-channel-references.js'
 import { resolveKnowledgeAccessViewers } from './knowledge.js'
-import { recordKnowledgeVersionRead } from './knowledge-basis.js'
+import { recordKnowledgeVersionBasis, recordKnowledgeVersionRead } from './knowledge-basis.js'
 
 /**
  * Reading and rewriting an agent's configuration from chat.
@@ -203,13 +203,13 @@ export const runAgentUpdateTool = async (
   if (patch.systemPrompt !== undefined || patch.speakingStyle !== undefined) {
     const { viewer, disclosureViewer } = await resolveKnowledgeAccessViewers(context)
     const files = await pendingCoreFiles(context.prisma, member.organizationId, agentId,
-      { ...viewer, disclosureViewer })
-    const pending = files.some(file => file.role === 'identity'
+      { ...viewer, disclosureViewer }, version => recordKnowledgeVersionBasis(context, version))
+    const pending = files.find(file => file.role === 'identity'
       ? patch.systemPrompt !== undefined : patch.speakingStyle !== undefined)
     context.consumedSources?.add({ scopeId: agentId, scopeType: 'agent' })
     return { toolName: 'agent_update', inputSummary: 'agentId=' + agentId,
       outputPreview: pending
-        ? 'AGENT_CORE_DRAFT_PENDING: Ask the person to review the draft on the agent’s About tab and choose a version.'
+        ? 'AGENT_CORE_DRAFT_PENDING: ' + new AgentCoreConflictError('AGENT_CORE_DRAFT_PENDING', pending).message
         : 'AGENT_CORE_HUMAN_REQUIRED: Only a person can change instructions or manner on the agent’s About tab.' }
   }
 

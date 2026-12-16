@@ -28,12 +28,13 @@ import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 const READS = ['nessie_agent_list', 'nessie_agent_get', 'nessie_agent_team_get']
-const WRITES = ['nessie_agent_create', 'nessie_agent_update', 'nessie_agent_core_reconcile', 'nessie_agent_sub_agent_write']
+const WRITES = ['nessie_agent_create', 'nessie_agent_update', 'nessie_agent_sub_agent_write']
 
 test('agent tools check their scope before reading or changing anything', async () => {
   const tools = nessieMcpTools()
   const args = { agentId: randomUUID(), name: 'Nobody', purpose: 'Nothing.', subAgentId: randomUUID(),
     template: 'researcher', visibility: 'private' }
+  assert.equal(tools.some(tool => tool.name === 'nessie_agent_core_reconcile'), false)
   for (const name of [...READS, ...WRITES]) {
     const tool = tools.find((entry) => entry.name === name)
     assert.ok(tool, `${name} is registered`)

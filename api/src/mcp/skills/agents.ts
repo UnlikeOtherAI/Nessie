@@ -23,8 +23,7 @@ export const agentsSkill: SectionSkill = {
     'A private agent stays its owner’s and can never become the team’s.',
     'Find AGENTS.md and personality.md with nessie_agent_get. Read with nessie_doc_source_read. '
       + 'nessie_doc_source_update saves a draft. The agent still uses the published version. '
-      + 'For pendingDrafts, review the draft and ask the person which version to use before calling '
-      + 'nessie_agent_core_reconcile with publish_draft or keep_published. Read again after a conflict.',
+      + 'For pendingDrafts, direct the person to aboutPath to review and choose the version in Nessie.',
     'No tool here deletes or transfers an agent, sets its portrait or hires a Nessie recruit: the person does '
       + 'that in Nessie.',
     'nessie_agent_trigger_write (`action` delete) refuses a trigger that has fired; turn it off with `action` update. '

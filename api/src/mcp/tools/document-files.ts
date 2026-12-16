@@ -239,7 +239,7 @@ export const documentFileTools = (): McpToolDefinition[] => [
         const { id, pageId, versionNumber, attachmentId } = outcome.row
         return { version: { id, pageId, versionNumber, attachmentId }, persisted: true,
           ...(core ? { published: false, next: 'The agent still uses the published file. Review the draft on About '
-            + 'or use nessie_agent_get and nessie_agent_core_reconcile after the person chooses a version.' } : {}) }
+            + 'or send the person to aboutPath from nessie_agent_get to choose the version in Nessie.' } : {}) }
       } catch (error) {
         if (error instanceof KnowledgeFileRowError && error.cause instanceof KnowledgeFileVersionConflictError) {
           return { error: 'The document changed. Read its current version again.', retryable: true }

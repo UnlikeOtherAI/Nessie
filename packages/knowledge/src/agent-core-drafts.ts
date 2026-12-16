@@ -1,4 +1,6 @@
-import type { PrismaClient } from '@prisma/client'
+import type { DisclosureViewer } from '@nessie/runtime'
+import type { KnowledgePageVersionRecord } from './types.js'
+import type { Prisma } from '@prisma/client'
 import type { PendingCoreFile } from '@nessie/schemas'
 import { canReadSpace, type SpaceViewer } from './access.js'
 import { KnowledgeConflictError } from './errors.js'
@@ -23,27 +25,34 @@ const versionFacts = {
   basisScopes: true, disclosureSources: true,
 } as const
 
+export type CoreDraftViewer = SpaceViewer & { disclosureViewer: DisclosureViewer }
+
 /** Only the existence of a conflict is visible when the draft has a narrower audience. */
 export const pendingCoreFiles = async (
-  prisma: PrismaClient, organizationId: string, agentId: string, viewer: SpaceViewer,
+  prisma: Prisma.TransactionClient, organizationId: string, agentId: string, viewer: CoreDraftViewer,
+  recordBasis?: (version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>) => void,
 ): Promise<PendingCoreFile[]> => {
   const mappings = await prisma.agentCoreDocument.findMany({
-    where: { agentId, agent: { organizationId } },
+    where: { agentId, agent: { organizationId }, page: { deletedAt: null, status: { not: 'archived' } } },
     select: { role: true, pageId: true, page: { select: {
       space: { include: spaceInclude },
       publishedVersion: { select: versionFacts },
       versions: { orderBy: { versionNumber: 'desc' }, take: 1, select: versionFacts },
     } } },
   })
-  const disclosure = viewer.disclosureViewer ?? null
+  const disclosure = viewer.disclosureViewer
+  if (!disclosure) return []
   return mappings.flatMap(({ pageId, role, page }) => {
     const published = page.publishedVersion
     const latest = page.versions[0]
     if (!published || !latest || latest.id === published.id || page.space.ownerAgentId !== agentId
       || page.space.deletedAt || !canReadSpace(mapSpace(page.space), viewer)
       || !canReadKnowledgePageVersion(published, disclosure)) return []
+    recordBasis?.(published)
+    const readable = canReadKnowledgePageVersion(latest, disclosure)
+    if (readable) recordBasis?.(latest)
     return [{ role, pageId, expectedPublishedVersionId: published.id, publishedVersionNumber: published.versionNumber,
-      draft: canReadKnowledgePageVersion(latest, disclosure) ? {
+      draft: readable ? {
         versionId: latest.id, versionNumber: latest.versionNumber, authorType: latest.authorType,
         createdAt: latest.createdAt.toISOString(),
       } : null }]

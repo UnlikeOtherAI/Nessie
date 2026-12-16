@@ -165,3 +165,21 @@ dbTest('spreadsheet snapshot rollback retains a committed source after a lost or
     assert.ok((await collectStream(source.stream)).length > 0)
   }
 })
+
+dbTest('a draft arriving under the empty-source repair lock leaves no staged copy', async t => {
+  const f = await fixture(t)
+  await f.files.delete(f.version.attachmentId!, f.org.id, f.input.attribution)
+  const update = f.provider.updateAgentCoreDocuments!.bind(f.provider)
+  const draft = await f.files.store({ ...f.input, filename: 'personality.md', mime: 'text/markdown',
+    body: Readable.from(['Review me']) })
+  const count = () => f.prisma.attachment.count({ where: { organizationId: f.org.id } })
+  const before = await count()
+  f.provider.updateAgentCoreDocuments = async input => {
+    await f.provider.addFileVersion({ ...f.input, pageId: f.empty.pageId, attachmentId: draft.attachment.id })
+    return update(input)
+  }
+  await ensureCanonicalAgentCore(f.prisma, f.provider, f.files, { ...f.input, provisionOnly: true })
+  assert.equal(await count(), before)
+  const page = await f.prisma.knowledgePage.findUniqueOrThrow({ where: { id: f.empty.pageId } })
+  assert.equal(page.publishedVersionId, f.empty.versionId)
+})

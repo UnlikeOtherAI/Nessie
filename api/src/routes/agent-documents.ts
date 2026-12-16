@@ -169,6 +169,7 @@ export const registerAgentDocumentRoutes = (
     try {
       canonicalCore = await readCanonicalAgentCore(prisma, deps.fileService, {
         agentId: agent.id,
+        allowProvenEmpty: true,
         authorize: async (document) => {
           if (document.spaceId !== reference.id
             || !canReadSpace(space, viewer)
@@ -182,8 +183,9 @@ export const registerAgentDocumentRoutes = (
       if (error !== versionReadDenied) throw error
     }
 
-    const files = canonicalCore
-      ? await pendingCoreFiles(prisma, actorContext.tenant.organizationId, agent.id, viewer) : []
+    const files = canonicalCore && viewer.disclosureViewer
+      ? await pendingCoreFiles(prisma, actorContext.tenant.organizationId, agent.id,
+        { ...viewer, disclosureViewer: viewer.disclosureViewer }) : []
     const long = canonicalCore && canonicalCore.estimatedTokens > agentCoreTokenBudget()
     return createApiResponse(AgentDocumentsResponseSchema.parse({
       ...(canonicalCore

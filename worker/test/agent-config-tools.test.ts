@@ -377,30 +377,77 @@ for (const action of ['publish_draft', 'keep_published'] as const) {
       const options = { readMarkdownAttachment: async (id: string, org: string) =>
         (await files.openStream(id, org))?.stream ?? null }
       const provider = createNativeKnowledgeProvider(prisma, options)
-      const admit = async (runId?: string) => {
+      const admit = async (runId?: string, viewer = actorContext) => {
         const run = runId ? await prisma.run.findUniqueOrThrow({ where: { id: runId }, include: { agent: true } })
           : await prisma.run.create({ data: { agentId, threadId, status: 'running' }, include: { agent: true } })
         const { coreDocuments } = await admitRunAgentCore({ organizationId: orgId, prisma, run,
-          payload: { actorContext, runId: run.id } as RunExecuteJobPayload })
+          payload: { actorContext: viewer, runId: run.id } as RunExecuteJobPayload })
         return { runId: run.id, identity: coreDocuments!.find(d => d.role === 'identity')! }
       }
       const before = await admit()
       const { pageId } = await prisma.agentCoreDocument.findFirstOrThrow({ where: { agentId, role: 'identity' } })
+      await prisma.knowledgePageVersion.update({ where: { id: before.identity.versionId }, data: { versionNumber: 4 } })
+      await prisma.knowledgePageVersionBasisScope.create({ data: { organizationId: orgId,
+        versionId: before.identity.versionId, scopeType: 'organization', scopeId: orgId } })
       const stored = await files.store({ attribution: { organizationId: orgId, actorType: 'user', actorId: stewardUserId },
         organizationId: orgId, uploaderId: stewardUserId, knowledgePageId: pageId, filename: 'AGENTS.md',
         mime: 'text/markdown', body: Readable.from([Buffer.from('Revised instructions.')]) })
       const draft = await provider.addFileVersion({ organizationId: orgId, pageId, attachmentId: stored.attachment.id,
         authorType: 'user', authorId: stewardUserId })
       assert.ok(draft)
-      assert.deepEqual((await admit()).identity, before.identity)
+      await prisma.knowledgePageVersion.update({ where: { id: draft.id }, data: { versionNumber: 9 } })
+      await prisma.knowledgePageVersionBasisScope.create({ data: { organizationId: orgId, versionId: draft.id,
+        scopeType: 'user', scopeId: stewardUserId } })
+      const preview = await buildContext(prisma, stewardUserId)
+      const refusal = await runAgentUpdateTool(preview, { agentId, systemPrompt: 'New instructions' })
+      assert.match(refusal.outputPreview, /AGENT_CORE_DRAFT_PENDING.*v4.*v9/)
+      const basis = preview.consumedSources!.list().map(scope => scope.scopeId)
+      for (const id of [agentId, orgId, stewardUserId]) assert.ok(basis.includes(id))
+      for (const patch of [{ status: 'archived' as const }, { status: 'draft' as const, deletedAt: new Date() }]) {
+        await prisma.knowledgePage.update({ where: { id: pageId }, data: patch })
+        const hidden = await runAgentUpdateTool(await buildContext(prisma, stewardUserId), { agentId, systemPrompt: 'x' })
+        assert.doesNotMatch(hidden.outputPreview, /DRAFT_PENDING|v9/)
+      }
+      await prisma.knowledgePage.update({ where: { id: pageId }, data: { status: 'draft', deletedAt: null } })
+      assert.equal((await admit()).identity.versionId, before.identity.versionId)
       await reconcileAgentCoreDocument(prisma, files, options, { organizationId: orgId, agentId,
         actor: { organizationId: orgId, teamId, userId: stewardUserId, sourceActor: actorContext },
         role: 'identity', pageId, action,
         expectedPublishedVersionId: before.identity.versionId, expectedLatestVersionId: draft.id })
-      assert.deepEqual(await admit(before.runId), before)
+      assert.equal((await admit(before.runId)).identity.versionId, before.identity.versionId)
+      if (action === 'keep_published') {
+        const teammate = await buildContext(prisma, otherMemberUserId)
+        assert.equal((await admit(undefined, teammate.actorContext)).identity.markdown, 'Original instructions.')
+      }
       const fresh = await admit()
       assert.notEqual(fresh.identity.versionId, before.identity.versionId)
       assert.equal(fresh.identity.markdown, action === 'publish_draft' ? 'Revised instructions.' : 'Original instructions.')
     })
   })
 }
+
+dbTest('missing blank instructions with a pending draft retain the worker recovery error', async () => {
+  await withDb(async prisma => {
+    const agentId = personOwnedAgentId
+    const { actorContext } = await buildContext(prisma, stewardUserId)
+    const files = fileServiceFor(prisma)
+    const admit = async () => {
+      const run = await prisma.run.create({ data: { agentId, threadId, status: 'running' }, include: { agent: true } })
+      return admitRunAgentCore({ organizationId: orgId, prisma, run,
+        payload: { actorContext, runId: run.id } as RunExecuteJobPayload })
+    }
+    await admit()
+    const { pageId, page } = await prisma.agentCoreDocument.findFirstOrThrow({
+      where: { agentId, role: 'working_rules' }, include: { page: { include: { publishedVersion: true } } } })
+    const attribution = { organizationId: orgId, actorType: 'user' as const, actorId: stewardUserId }
+    const stored = await files.store({ attribution, organizationId: orgId, uploaderId: stewardUserId,
+      knowledgePageId: pageId, filename: 'personality.md', mime: 'text/markdown', body: Readable.from(['Brief']) })
+    const provider = createNativeKnowledgeProvider(prisma, { readMarkdownAttachment: async (id, org) =>
+      (await files.openStream(id, org))?.stream ?? null })
+    await provider.addFileVersion({ organizationId: orgId, pageId, attachmentId: stored.attachment.id,
+      authorType: 'user', authorId: stewardUserId })
+    await files.delete(page.publishedVersion!.attachmentId!, orgId, attribution)
+    await assert.rejects(admit(), { message: 'Markdown attachment bytes not found' })
+    assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId } }), 2)
+  })
+})

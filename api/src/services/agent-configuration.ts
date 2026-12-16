@@ -1,4 +1,4 @@
-import { AgentCoreConflictError, pendingCoreFiles, writeCanonicalAgentCore } from '@nessie/knowledge'
+import { writeCanonicalAgentCore } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -174,6 +174,7 @@ export const updateAgentForPerson = async (
       coreKnowledge.provider,
       deps.fileService,
       {
+        viewer: viewer.disclosureViewer ? { ...viewer, disclosureViewer: viewer.disclosureViewer } : undefined,
         actor: {
           organizationId: actorContext.tenant.organizationId,
           sourceActor: actorContext, assuranceResolver: deps.humanAuthority?.assuranceResolver,
@@ -190,13 +191,7 @@ export const updateAgentForPerson = async (
         // instruction edit here is an autosave (version-collapse.ts).
         versionIntent: body.instructionsVersion ? 'version' : 'autosave',
       },
-    ).catch(async (error: unknown) => {
-      if (!(error instanceof AgentCoreConflictError) || error.code !== 'AGENT_CORE_DRAFT_PENDING') throw error
-      const files = await pendingCoreFiles(prisma, actorContext.tenant.organizationId, agentId, viewer)
-      const file = files.find(file => file.role === 'identity' ? body.systemPrompt !== undefined
-        : body.speakingStyle !== undefined)
-      throw new AgentCoreConflictError(error.code, file)
-    })
+    )
   }
   const recordPatch = { ...body }
   delete recordPatch.speakingStyle

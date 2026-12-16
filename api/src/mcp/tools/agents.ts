@@ -3,7 +3,7 @@ import { coreDocumentFilename } from '@nessie/knowledge'
 import { isAgentAccessibleToActor, prepareActorHumanAuthority } from '@nessie/runtime'
 import {
   AgentContextStrategySchema, AgentEffortSchema, AgentModelTierSchema, AgentVisibilitySchema,
-  ReconcileAgentCoreDocumentBodySchema, RunCreditLimitSchema,
+  RunCreditLimitSchema,
   StoredAgentThinkingSchema, SubAgentTemplateKeySchema, VoiceNameSchema, isAdminActor,
   type AgentRecord, type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -166,6 +166,7 @@ export const agentTools = (): McpToolDefinition[] => [
       const agent = await findEntitledAgent(context.prisma, id, entitlementScope(actor))
       if (!agent) return NOT_FOUND
       const core = await runtime.core(actor, id)
+      const pendingDrafts = core && core !== 'denied' ? await runtime.pending(actor, id) : []
       return {
         ...summary(actor, agent),
         ...settings(agent),
@@ -173,7 +174,8 @@ export const agentTools = (): McpToolDefinition[] => [
           ? { instructionsUnavailable: 'This account may not read this agent\'s instructions.' }
           : {
             instructions: core?.systemPrompt ?? '', personality: core?.speakingStyle ?? '',
-            ...(core ? { pendingDrafts: await runtime.pending(actor, id) } : {}),
+            ...(core ? { pendingDrafts } : {}),
+            ...(pendingDrafts.length ? { coreState: 'draft_pending', aboutPath: `/admin/agents/${id}?tab=about` } : {}),
             coreDocuments: (core?.documents ?? []).map((document) => ({
               role: document.role, filename: coreDocumentFilename(document.role),
               pageId: document.pageId, versionId: document.versionId,
@@ -210,19 +212,6 @@ export const agentTools = (): McpToolDefinition[] => [
         visibility: AgentVisibilitySchema.parse(input.visibility),
       })
       return { created: true, ...summary(actor, agent) }
-    }),
-  },
-  {
-    name: 'nessie_agent_core_reconcile', title: 'Choose an agent instruction version', effect: 'write',
-    description: 'After the person chooses, publish the reviewed draft or keep the current words. '
-      + 'Use role, pageId, expectedPublishedVersionId and draft.versionId (expectedLatestVersionId) '
-      + 'from nessie_agent_get pendingDrafts. Both versions remain in history.',
-    inputSchema: { agentId, ...ReconcileAgentCoreDocumentBodySchema.shape },
-    run: (context, input) => withAgents(context, 'agents_write', async (runtime, actor) => {
-      const { agentId: id, ...body } = input
-      const request = ReconcileAgentCoreDocumentBodySchema.parse(body)
-      const changed = await runtime.reconcile(actor, agentId.parse(id), request)
-      return changed === null ? NOT_FOUND : { reconciled: true, changed }
     }),
   },
   {
