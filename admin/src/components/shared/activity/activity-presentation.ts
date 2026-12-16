@@ -99,6 +99,10 @@ export const activityChange = (item: ActivityItem, words: ActivityWords, thing: 
       return item.added.length ? say('file.added', { files: list(item.added, words) }) : say('file.addedNone')
     case 'file_removed':
       return item.removed.length ? say('file.removed', { files: list(item.removed, words) }) : say('file.removedNone')
+    case 'repository_feedback':
+    case 'repository_feedback_sent':
+    case 'repository_feedback_unverified':
+      return say(item.kind)
     case 'checklist_updated':
       return say('checklist_updated')
     case 'evals_updated':

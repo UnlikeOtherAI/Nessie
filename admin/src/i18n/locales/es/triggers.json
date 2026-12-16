@@ -17,7 +17,16 @@
     "comments": "Comentarios",
     "reviews": "Revisiones",
     "checks": "Comprobaciones",
-    "limit": "Incluso después de activar el disparador, los eventos quedan pendientes de enrutamiento y no inician el trabajo en el ticket. Leer la solicitud actual requiere un acceso independiente.",
+    "limit": "Nessie comprueba la solicitud de incorporación actual y envía los comentarios a su sesión original de T3 Code. El proyecto necesita una conexión con el repositorio.",
+    "feedback": {
+      "observed": "Solicitud comprobada",
+      "partial": "No se pudieron verificar algunos datos del repositorio",
+      "unverified": "No se pudo verificar la solicitud",
+      "waiting": "En espera de la sesión original",
+      "sent": "Enviado a la sesión original",
+      "superseded": "Sustituido por una comprobación más reciente",
+      "unmatched": "No se encontró una sesión autorizada"
+    },
     "repair": "Pedir al CTO que repare el remitente o cambie la clave secreta"
   },
   "types": {
@@ -655,6 +664,7 @@
         "ticket_moved": "un movimiento",
         "thread_message": "un mensaje en su hilo de trabajo",
         "document_changed": "un documento editado",
+        "repository_feedback": "Solicitud comprobada",
         "t3_request": "T3 Code espera una respuesta",
         "session_turn_ended": "una sesión de programación terminó un turno",
         "session_interrupted": "una sesión de programación se interrumpió",

@@ -9,7 +9,8 @@ const checkLane = { status: 'statuses', check: 'checks', action: 'actions' } as 
 export function retainUnverified(current: Snapshot, previous?: Snapshot): Snapshot {
   if (!previous) return current
   const missing = new Set(current.incomplete)
-  const carryDiscussion = Object.entries(previous.discussion).filter(([, item]) => missing.has(discussionLane[item.path]))
+  const carryDiscussion = Object.entries(previous.discussion)
+    .filter(([, item]) => missing.has(discussionLane[item.path]))
   const carryChecks = previous.head === current.head ? Object.entries(previous.checks)
     .filter(([, item]) => missing.has(checkLane[item.kind])) : []
   return { ...current, discussion: { ...Object.fromEntries(carryDiscussion), ...current.discussion },

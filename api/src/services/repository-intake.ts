@@ -79,7 +79,7 @@ export const decodeRepositoryDelivery = (
   const sha = hash(run ? run.commit_sha : record(pull.head).sha ?? record(data[event]).head_sha
     ?? record(data.workflow_run).head_sha ?? data.sha ?? data.after)
   const probe = github ? event === 'ping' : event === 'push' || event === 'ping'
-  if (signal === undefined) return { error: 400 } as const
+  if (signal === undefined) return { ignored: true } as const
   if (!probe && signal === null && event !== 'pull_request') return { ignored: true } as const
   if (signal === 'comments' && !number) return { ignored: true } as const
   const known = signal === 'checks' ? sha === source.head : (Boolean(signal) || event === 'pull_request')

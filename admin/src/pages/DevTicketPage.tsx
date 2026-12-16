@@ -28,6 +28,7 @@ const EVENT_KINDS = new Set([
  */
 export const DevTicketPage = () => {
   const { taskId = '' } = useParams<{ taskId: string }>()
+  const { t: triggerWords } = useTranslation('triggers')
   const { t, i18n } = useTranslation('dev')
   const ticket = useDevTicket(taskId)
   const openRoute = useOpenRoute()
@@ -92,9 +93,16 @@ export const DevTicketPage = () => {
                       <li className="grid gap-0.5 text-sm" key={event.id}>
                         <span className="text-xs text-[color:var(--tx3)]">{formatDateTime(event.at, locale)}</span>
                         <span>
+                          {event.repositoryTriggerId ? triggerWords(`repository.feedback.${
+                            event.kind === 'repository_feedback_sent' ? 'sent' : event.kind === 'repository_feedback_unverified'
+                              ? 'unverified' : 'observed'}`) : null}
                           {[EVENT_KINDS.has(event.kind) ? t(`ticket.events.kind.${event.kind}`) : null, event.detail]
                             .filter(Boolean).join(': ')}
                         </span>
+                        {event.repositoryTriggerId ? <button className="admin-link w-fit" type="button"
+                          onClick={() => openRoute(`/admin/automations/triggers/${event.repositoryTriggerId}`)}>
+                          {triggerWords('facts.recentDeliveries')}
+                        </button> : null}
                       </li>
                     ))}
                   </ol>

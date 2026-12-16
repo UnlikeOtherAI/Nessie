@@ -66,7 +66,8 @@ const queueResult = z.object({ errors: z.array(z.unknown()).optional(), data: z.
 
 /** All paths are constructed from the workspace allowlist, immutable IDs and page numbers.
  * The only POST is a fixed, read-only GitHub GraphQL query. Do not pass through host URLs or text. */
-export async function readRepositoryFeedback(writer: TicketWriter, request: Request): Promise<RepositoryFeedbackSnapshot> {
+export async function readRepositoryFeedback(writer: TicketWriter, request: Request)
+  : Promise<RepositoryFeedbackSnapshot> {
   const route = writer.intent.repository
   const github = route.provider === 'github'
   const root = '/repos/' + route.repository
@@ -156,13 +157,23 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
       revision: digest([row.body ?? '', actor?.id ?? null, state ?? null, row.commit_id ?? null, location ?? null]) }
   }
   for (const row of comments ?? []) add('comment', row)
+  const currentOpinion = new Map<string, string>()
+  for (const row of [...(reviews ?? [])].sort((a, b) => (a.submitted_at ?? '').localeCompare(b.submitted_at ?? '')
+    || (BigInt(a.id) > BigInt(b.id) ? 1 : BigInt(a.id) < BigInt(b.id) ? -1 : 0))) {
+    const state = row.state.toUpperCase()
+    if (row.user?.id && !row.dismissed && ['CHANGES_REQUESTED', 'REQUEST_CHANGES', 'APPROVED'].includes(state)) {
+      currentOpinion.set(row.user.id, row.id)
+    }
+  }
   for (const row of reviews ?? []) {
-    const state = (row.dismissed ? 'DISMISSED' : row.state.toUpperCase())
+    const state = row.dismissed ? 'DISMISSED' : row.state.toUpperCase()
     if (state === 'PENDING') continue
-    add('review', row, row.user, state, undefined, state === 'CHANGES_REQUESTED' || state === 'REQUEST_CHANGES')
+    const unresolved = (state === 'CHANGES_REQUESTED' || state === 'REQUEST_CHANGES')
+      && (!row.user?.id || currentOpinion.get(row.user.id) === row.id)
+    add('review', row, row.user, state, undefined, unresolved)
   }
   for (const row of inlineComments ?? []) add('inline', row,
-    isBot(row.user) ? row.user : observers.get(row.pull_request_review_id ?? '') ?? row.user,
+    row.user ?? observers.get(row.pull_request_review_id ?? ''),
     undefined, [row.path ?? null, row.line ?? row.position ?? null, row.resolver?.id ?? null])
 
   const addCheck = (kind: FeedbackCheck['kind'], key: unknown, value: string, checkId: string) => {

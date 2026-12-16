@@ -19,6 +19,8 @@ const KINDS = {
   checklist_updated: 'checklist_updated', evals_updated: 'evals_updated',
   column_entered: 'moved', comment_added: 'comment_added',
   comment_deleted: 'comment_deleted', comment_edited: 'comment_edited', created: 'created',
+  repository_feedback: 'repository_feedback', repository_feedback_sent: 'repository_feedback_sent',
+  repository_feedback_unverified: 'repository_feedback_unverified',
   detail_edited: 'description_edited', labels_changed: 'labels_changed', parent_changed: 'epic_changed',
   priority_changed: 'priority_changed', schedule_changed: 'schedule_changed', status_changed: 'status_changed',
   type_changed: 'type_changed', unassigned: 'unassigned',

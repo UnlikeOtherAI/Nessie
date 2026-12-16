@@ -15,6 +15,7 @@ import { loadNativeDevSessions } from './dev-native-sessions.js'
 import { refreshDevThreads } from './dev-thread-refresh.js'
 
 const checks = z.object({ passed: z.number(), failed: z.number(), pending: z.number() })
+const feedbackEvent = z.object({ kind: z.literal('repositoryFeedback'), triggerId: z.string().uuid() })
 const delivery = z.object({ hold: z.object({}).nullish(), reviewSessionId: z.string().optional() })
 const cursor = z.tuple([z.boolean(), z.string().datetime(), z.string().uuid()])
 type SortKey = z.infer<typeof cursor>
@@ -249,7 +250,9 @@ export async function readDevDetail(prisma: PrismaClient, resolver: SecretResolv
     threadPath: work && gate ? `/channels/${work.thread.channelId}/threads/${work.threadId}` : null,
     events: [...events.map(e => ({ id: e.id, at: e.createdAt.toISOString(), kind: e.eventType.slice(0, 60),
       sessionId: e.eventType === 'dev_interrupt_pending' ? z.object({ sessionId: z.string().uuid() })
-        .safeParse(e.payload).data?.sessionId ?? null : null, detail: null })),
+        .safeParse(e.payload).data?.sessionId ?? null : null, detail: null,
+      ...(e.eventType.startsWith('repository_feedback') ? { repositoryTriggerId: feedbackEvent.safeParse(e.payload).data?.triggerId } : {}),
+    })),
       ...item.sessions.flatMap(s => s.startedAt ? [{ id: s.source + '/' + s.id, at: s.startedAt,
         kind: 'session_started',
         sessionId: s.id, detail: null }] : [])].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 200) }

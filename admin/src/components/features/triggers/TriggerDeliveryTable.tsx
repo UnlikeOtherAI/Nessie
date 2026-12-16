@@ -1,3 +1,4 @@
+import { RepositoryFeedbackHistorySchema } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import type { AgentTriggerDeliveryRecord } from '../../../lib/api-client'
 import type { PagedList } from '../../../facades/pagination/usePagedList'
@@ -9,7 +10,10 @@ import { Pill } from '../../primitives/Pill'
 import { formatTimestamp } from './trigger-presentation'
 import { documentDeliveryLine } from './document-trigger-presentation'
 import { internalEventDeliveryLine } from './internal-event-presentation'
+import { z } from 'zod'
 import { ticketDeliveryLine } from '../ticket-work/ticket-work-presentation'
+
+const feedbackStatuses = z.enum(['observed', 'partial', 'unmatched'])
 
 const deliveryLine = (payload: unknown) => {
   const ticket = ticketDeliveryLine(payload)
@@ -28,6 +32,10 @@ export const TriggerDeliveryTable = ({ history }: { history: PagedList<AgentTrig
         rows={history.items} rowKey={(row) => row.id} emptyRow={t('facts.noDeliveries')} columns={[
           { key: 'result', header: t('delivery.result'), render: (delivery) => {
             const line = deliveryLine(delivery.payload)
+            const feedback = RepositoryFeedbackHistorySchema.safeParse(delivery.payload)
+            const hint = delivery.payload && typeof delivery.payload === 'object' && 'feedbackStatus' in delivery.payload
+              ? feedbackStatuses.safeParse(delivery.payload.feedbackStatus).data : undefined
+            const status = feedback.data?.status ?? hint
             return <div className="grid gap-1 break-words">
               <div className="flex flex-wrap items-center gap-2">
                 <Pill radius="chip" size="sm" tone={deliveryStatusSentence(delivery.status).tone} uppercase={false}>
@@ -39,6 +47,9 @@ export const TriggerDeliveryTable = ({ history }: { history: PagedList<AgentTrig
                   </Pill> : null}
               </div>
               <span className="text-xs text-[color:var(--tx3)]">{deliverySourceWords(delivery.source)}</span>
+              {status ? <p className="text-xs text-[color:var(--tx2)]" data-testid="repository-feedback-delivery">
+                {feedback.data?.number ? `#${feedback.data.number} · ` : null}{t(`repository.feedback.${status}`)}
+              </p> : null}
               {line ? <p className="text-xs text-[color:var(--tx2)]" data-testid={`${line.kind}-delivery-line`}>{line.text}</p> : null}
               {delivery.errorMessage && !(line && delivery.status === 'skipped') ?
                 <p className="text-xs text-[var(--danger-text)]">{delivery.errorMessage}</p> : null}

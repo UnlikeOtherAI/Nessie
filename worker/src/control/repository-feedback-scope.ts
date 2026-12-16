@@ -80,6 +80,7 @@ export async function readFeedbackScope(db: Prisma.TransactionClient, claim: Fee
         projectId: writer.projectId, organizationId: writer.organizationId, assigneeAgentId: writer.agentId },
       trigger: { type: 'ticket_changed', agentId: writer.agentId, enabled: true, status: 'active', retiredAt: null },
     }, select: { status: true, awaitingAnswerAt: true, deliveryReceipt: true, goalMetadata: true, threadId: true,
+      task: { select: { status: true } },
       trigger: { select: { config: true, launchRevision: true, targetChannelId: true } } } }),
     db.devThreadLink.findUnique({ where: { id: claim.id } }),
   ])
@@ -99,8 +100,9 @@ export async function readFeedbackScope(db: Prisma.TransactionClient, claim: Fee
   if (!['active', 'parked', 'waiting_machine'].includes(work.status)) return
   const route = work.status === 'active' ? await currentWriter(db, writer, link, routes)
     : await currentWorkspace(db, writer, link, routes)
-  const parked = work.status !== 'active' || !!work.awaitingAnswerAt
-    || !!deliveryReceipt.parse(work.deliveryReceipt ?? {}).hold || !goalAllowsTicketWake(writer.workId, work.status, work.goalMetadata)
+  const parked = work.status !== 'active' || work.task.status === 'awaiting_approval' || !!work.awaitingAnswerAt
+    || !!deliveryReceipt.parse(work.deliveryReceipt ?? {}).hold
+    || !goalAllowsTicketWake(writer.workId, work.status, work.goalMetadata)
   return { writer, link, route, source, parked, state: state.feedbackState, launchRevision: connection.launchRevision,
     workRevision: work.trigger.launchRevision, workTrigger: { agentId: writer.agentId, config: config.data,
       id: claim.workTriggerId, organizationId: writer.organizationId, targetChannelId: work.trigger.targetChannelId } }
@@ -108,7 +110,8 @@ export async function readFeedbackScope(db: Prisma.TransactionClient, claim: Fee
 
 function scopedLink(writer: TicketWriter, link: DevThreadLink) {
   return link.threadId === writer.sessionId && link.taskId === writer.taskId && link.agentId === writer.agentId
-    && link.organizationId === writer.organizationId && link.teamId === writer.teamId && link.projectId === writer.projectId
+    && link.organizationId === writer.organizationId && link.teamId === writer.teamId
+    && link.projectId === writer.projectId
     && link.environmentId === writer.intent.environmentId && link.remoteProjectId === writer.intent.t3ProjectId
 }
 
@@ -123,13 +126,19 @@ export const sameFeedbackScope = (a: FeedbackScope, b: FeedbackScope) => a.launc
 export const expireRepositoryHints = (db: PrismaClient, now: Date) => db.$executeRaw`
   WITH stale AS (
     SELECT d.id FROM agent_trigger_deliveries d JOIN agent_triggers t ON t.id = d.trigger_id
-    WHERE d.status = 'pending' AND d.dedupe_key LIKE 'repository:%'
+    LEFT JOIN dev_ticket_writers w ON w.id::text = d.subject_key AND d.source = ${feedbackSource}
+    LEFT JOIN tasks task ON task.id = w.task_id
+    WHERE d.status = 'pending' AND ((d.dedupe_key LIKE 'repository:%'
       AND (d.created_at < ${new Date(now.getTime() - 60 * 60_000)} OR NOT t.enabled
-        OR t.launch_revision <> d.launch_revision OR t.retired_at IS NOT NULL)
+        OR t.launch_revision <> d.launch_revision OR t.retired_at IS NOT NULL))
+      OR (d.source = ${feedbackSource} AND (w.id IS NULL OR w.withdrawn_at IS NOT NULL OR w.released_at IS NOT NULL
+        OR task.archived_at IS NOT NULL OR task.assignment_revision <> w.assignment_revision
+        OR task.start_generation <> w.generation)))
     ORDER BY d.created_at LIMIT 200 FOR UPDATE OF d SKIP LOCKED
   )
   UPDATE agent_trigger_deliveries d SET status = 'skipped', delivered_at = ${now},
-    payload = d.payload || '{"feedbackStatus":"unmatched"}'::jsonb
+    payload = d.payload || CASE WHEN d.source = ${feedbackSource} THEN '{"status":"superseded"}'::jsonb
+      ELSE '{"feedbackStatus":"unmatched"}'::jsonb END
   FROM stale WHERE d.id = stale.id
 `
 

@@ -566,6 +566,9 @@
         "removed": "removed files: {{files}}",
         "removedNone": "removed a file"
       },
+      "repository_feedback": "verified a pull request update",
+      "repository_feedback_sent": "sent pull request feedback to the writer",
+      "repository_feedback_unverified": "could not verify the pull request",
       "checklist_updated": "updated the checklist",
       "evals_updated": "updated the evals",
       "schedule": {

@@ -137,6 +137,7 @@ export const DevWorkEventSchema = z.object({
   /** A session id from `sessions` when the event is about one. */
   sessionId: z.string().max(200).nullable(),
   detail: z.string().max(500).nullable(),
+  repositoryTriggerId: z.string().uuid().optional(),
 }).strict()
 export type DevWorkEvent = z.infer<typeof DevWorkEventSchema>
 

@@ -28,7 +28,8 @@ export const agentsSkill: SectionSkill = {
     'No tool here deletes or transfers an agent, sets its portrait or hires a Nessie recruit: the person does '
       + 'that in Nessie.',
     'Connect, repair or rotate a GitHub or Forgejo sender in a live project conversation with the CTO. '
-      + 'Use nessie_agent_triggers_list to check signed delivery proof before enabling it.',
+      + 'Use nessie_agent_triggers_list to check signed delivery proof before enabling it. '
+      + 'Use nessie_repository_feedback_history for the selected trigger’s feedback status and repair doorway.',
     'nessie_agent_trigger_write (`action` delete) refuses a trigger that has fired; turn it off with `action` update. '
       + 'Template tools are for platform super users.',
   ],
@@ -36,5 +37,5 @@ export const agentsSkill: SectionSkill = {
     { section: 'documents', for: 'An agent’s instruction files' },
     { section: 'clients-channels', for: 'The customer channels an agent answers' },
   ],
-  toolSetHash: '55aa4b3edfe3ecf6',
+  toolSetHash: '5adf0068c3f90b77',
 }

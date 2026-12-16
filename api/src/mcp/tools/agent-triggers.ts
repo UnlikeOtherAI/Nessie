@@ -1,5 +1,6 @@
 import {
   AgentTriggerListQuerySchema, AgentTriggerRecordSchema, readRepositorySource, repositoryCallbackLabel,
+  RepositoryFeedbackHistorySchema, PaginationParamsSchema,
   CreateAgentTriggerBodySchema as BaseCreateBodySchema,
   TRIGGER_CREATE_VISIBILITY_DESCRIPTION,
 } from '@nessie/schemas'
@@ -11,6 +12,8 @@ import {
   admitAgentTriggerChange, admitAgentTriggerCreate, admitAgentTriggerRead, createAgentTriggerAsPerson,
   deleteAgentTriggerAsPerson, updateAgentTriggerAsPerson,
 } from '../../services/agent-trigger-writes.js'
+import { createTriggerReader } from '../../routes/trigger-readable.js'
+import { listTriggerDeliveryHistory } from '../../services/trigger-history.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { agentId, withAgents } from './agents.js'
 
@@ -42,6 +45,26 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
       const query = AgentTriggerListQuerySchema.parse(input.live === true ? { state: 'live' } : {})
       const records = await listAgentTriggers(context.prisma, id, holder, query)
       return { agentId: id, triggers: records.map(triggerResult) }
+    }),
+  },
+  {
+    name: 'nessie_repository_feedback_history', title: 'Read repository feedback history', effect: 'read',
+    description: 'Read the delivery status of a connected repository trigger in the selected team. '
+      + 'Use the returned trigger page to review delivery history or repair the saved sender.',
+    inputSchema: { triggerId, limit: PaginationParamsSchema.shape.limit, cursor: PaginationParamsSchema.shape.cursor },
+    run: (context, input) => withAgents(context, 'agents_read', async (runtime, actor) => {
+      const id = triggerId.parse(input.triggerId)
+      const readable = await createTriggerReader(runtime.triggers)(actor, id)
+      const source = readRepositorySource(readable?.record.config)
+      if (!readable || !source) return { code: 'TRIGGER_NOT_FOUND', error: 'Trigger not found' }
+      const page = await listTriggerDeliveryHistory(context.prisma, readable.scope,
+        PaginationParamsSchema.parse({ limit: input.limit, cursor: input.cursor }))
+      if (!page) return { code: 'TRIGGER_NOT_FOUND', error: 'Trigger not found' }
+      return { triggerId: id, page: triggerResult(readable.record).page, needsRepair: !!source.needsRepair,
+        deliveries: page.data.flatMap(row => {
+          const parsed = RepositoryFeedbackHistorySchema.safeParse(row.payload)
+          return parsed.success ? [{ id: row.id, at: row.createdAt, ...parsed.data }] : []
+        }), pagination: page.meta }
     }),
   },
   {

@@ -47,3 +47,29 @@ Use one Forgejo ticket with T3's PR features disabled. Repeat against GitHub wit
 - Disconnect the Computer, post a human comment, edit it and replay a bot review. Drop a webhook and restart the worker. The scheduled read recovers the missing feedback. The original session receives each current action once on reconnect. Unchanged checks spend no model tokens.
 - Change the base, introduce a conflict and push a repair. Verify that the old candidate cannot pass. Test an immediate automatic merge on a prototype and a human decision on a second project in the same team. Revoke automation while queued and report the host's actual result.
 - Close one PR and include its commit through another. Preserve both PR histories. Confirm inclusion separately from approval, merge and deployment. A closed PR alone proves none of them.
+
+## Repository feedback routing
+
+The feedback lane uses the signed repository webhook and the existing ticket-work
+sweep. The verification PR proves the sender during setup. Live reads match the
+repository connection to an already published ticket writer and confirm the
+repository ID, publisher, PR, ticket marker, branch and base against the current
+host. A disconnected or unrelated repository cannot start a writer.
+
+The normal read interval is ten minutes. Pending deliveries and incomplete reads
+can bring the next read forward. A project publisher must be available on the
+server. The installer's sign-in is used for hook setup and repair. If a provider
+page or permission is unavailable, the delivery history marks the observation
+partial or unverified. Forgejo queue membership is unknown without a readable
+queue API. Closing a PR records that PR's state independently of any other PR.
+
+A confirmed change is recorded in **Triggers**, ticket **Activity** and **Dev →
+Work**. Dev Work links back to **Recent deliveries**. The scoped
+`nessie_repository_feedback_history` tool opens the same trigger page. Use the
+trigger's project conversation to have the CTO repair its sender. Incomplete
+reads can also require restoring the project's server-side repository grant.
+
+Nessie records an observation and wakes the existing ticket work when the
+original writer is eligible. It sends one bounded notice with a stable request
+key. The notice carries provider IDs and current technical state. It gives the
+writer no additional authority. Review prose and CI log text stay at the host.

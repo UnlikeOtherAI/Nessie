@@ -53,7 +53,7 @@ const thread = z.object({
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
 })
 const timeline = z.object({
-  itemId: id, runId: id.nullish(), sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
+  itemId: id, messageId: id.nullish(), runId: id.nullish(), sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
   type: z.string(), status: z.enum(['idle', 'pending', 'running', 'waiting', 'completed', 'failed',
     'cancelled', 'interrupted']), title: z.string().nullable(), text: z.string().max(20_000).nullable(),
   textTruncated: z.boolean(), updatedAt: z.string().datetime(),
@@ -248,8 +248,9 @@ export class DevT3Client {
       items: items.filter(item => item.sourceThreadId === threadId && item.visibility === 'local') }
   }
 
-  async send(threadId: string, message: string, clientRequestId: string) {
-    const result = await this.request('t3_thread_send', { threadId, message, clientRequestId }, outputs.t3_thread_send)
+  async send(threadId: string, message: string, clientRequestId: string, mode?: 'queue') {
+    const result = await this.request('t3_thread_send', { threadId, message, clientRequestId, ...(mode ? { mode } : {}) },
+      outputs.t3_thread_send)
     if (result.threadId !== threadId) throw new DevT3Error('invalid_response')
     return result
   }
