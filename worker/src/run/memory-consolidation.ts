@@ -30,7 +30,8 @@ import {
   type LearnedMemoryService,
 } from './learned-memory.js'
 import { admitWaitingMemories } from './memory-admission.js'
-import { createMemoryCandidateExtractor } from './memory-candidate-extraction.js'
+import { practiceReviewer, type PracticeInference } from './team-practice.js'
+import { createMemoryCandidateExtractor, createPracticeInference } from './memory-candidate-extraction.js'
 
 const TOPIC = 'memory.run.consolidate'
 
@@ -89,6 +90,7 @@ export const executeRunMemoryConsolidationJob = async (
   deps: {
     personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
     candidateExtractor?: ConsolidationCandidateExtractor
+    practiceInference?: PracticeInference
     captureConfig: CaptureConfig
     /** The memory service, built once per process; none when absent. */
     learnedMemory?: LearnedMemoryService | null
@@ -160,14 +162,20 @@ export const executeRunMemoryConsolidationJob = async (
       teamId: parsed.source.teamId,
     })
     : null
-  const result = await consolidateRunMemories(parsed, {
+  const config: CaptureConfig = {
     ...deps.captureConfig,
-    observe: deps.observe,
-    learnedDocumentsEnabled,
     ...(deps.personDisplays ? { personNames: async (userIds: readonly string[]) => new Map(
       (await deps.personDisplays!.resolve(deps.prisma, { userIds, organizationId: parsed.source.organizationId,
         teamId: parsed.source.teamId, ...(parsed.uoaIdentity ? { identity: parsed.uoaIdentity } : {}) }))
         .map(person => [person.userId, person.displayName])) } : {}),
+  }
+  const infer = deps.practiceInference ?? createPracticeInference(deps,
+    { origin: parsed.origin, sourceRunId: parsed.runId }, parsed.source.agentId)
+  const result = await consolidateRunMemories(parsed, {
+    ...config,
+    observe: deps.observe,
+    learnedDocumentsEnabled,
+    reviewPractice: practiceReviewer(deps.prisma, config, parsed, infer, Boolean(person)),
     extractCandidates,
     admitAs: person ? parsed.source.userId : null,
   })

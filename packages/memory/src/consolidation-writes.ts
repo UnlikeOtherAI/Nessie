@@ -20,7 +20,6 @@ export const isSharedAgent = (run: ConsolidationRunContext): boolean =>
 
 export type MemoryTarget =
   | { kind: 'source' }
-  | { kind: 'team' }
   | { cardSlot: MemoryCardSlot | null; kind: 'person'; userId: string }
 
 export type MemoryWrite = {
@@ -31,10 +30,9 @@ export type MemoryWrite = {
    * the memory's audience is in reach (`recallStandingFacts`).
    */
   subjectUserId?: string
+  privatePracticeSource?: boolean
   target: MemoryTarget
   text: string
-  /** How a team write was widened: the text as it is, or its generalised form. */
-  widenedAs?: 'as_is' | 'obscured'
 }
 
 /**
@@ -79,7 +77,7 @@ export const planMemoryWrites = (
 
 export type WriteAudience = {
   audienceId: string
-  audienceType: 'channel' | 'team' | 'user'
+  audienceType: 'channel' | 'user'
   cardSlot: MemoryCardSlot | null
   capture: Pick<
     Parameters<typeof captureThought>[0],
@@ -87,17 +85,8 @@ export type WriteAudience = {
   >
 }
 
-export const audienceOf = (write: MemoryWrite, run: ConsolidationRunContext, teamId: string): WriteAudience => {
+export const audienceOf = (write: MemoryWrite, run: ConsolidationRunContext): WriteAudience => {
   const target = write.target
-  if (target.kind === 'team') {
-    // Widened past the room: no private conversation behind it, by the check.
-    return {
-      audienceId: teamId,
-      audienceType: 'team',
-      cardSlot: null,
-      capture: { audienceId: teamId, audienceType: 'team', ownerId: run.agent_id, ownerType: 'agent', visibility: 'team' },
-    }
-  }
   if (target.kind === 'person') {
     const cardSlot = target.cardSlot
     return {
@@ -203,7 +192,8 @@ export const memoryMetadata = (
     taskId: string
   },
 ): Record<string, unknown> => ({
-  memory_origin: 'post_run_consolidation',
+  memory_origin: write.privatePracticeSource
+    ? 'private_practice_source' : 'post_run_consolidation',
   kind: write.candidate.kind,
   ...(write.candidate.learning ? { learning: write.candidate.learning } : {}),
   ...(write.candidate.about ? { about: write.candidate.about } : {}),
@@ -216,7 +206,6 @@ export const memoryMetadata = (
       usable_in_front_of_others: write.candidate.classification.usableInFrontOfOthers ?? null,
     }
     : {}),
-  ...(write.widenedAs ? { team_shared: write.widenedAs, team_shared_from_channel_id: input.run.channel_id } : {}),
   ...(input.supersedes ? { supersedes: input.supersedes } : {}),
   ...(write.candidate.episode ? { episode: write.candidate.episode } : {}),
   ...(input.admitAs

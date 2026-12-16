@@ -89,7 +89,7 @@ export const readLearnedThought = async (deps: AgentMemoriesDeps, actor: Authori
   agentId: string, revisionId: string): Promise<AgentMemoryDetail> => {
   const { thought, scope, item } = await loadLearnedThought(deps, actor, agentId, revisionId)
   const last = await lastSuccessfulMemoryRun(deps.prisma, thought.id, scope.allowed)
-  return { ...item, canEdit: scope.canEdit, canForget: scope.canEdit, correctionState: 'draft',
+  return { ...item, canEdit: scope.canEdit && thought.audienceType !== 'team', canForget: scope.canEdit, correctionState: 'draft',
     createdAt: thought.createdAt.toISOString(), descriptor: item.text, markdown: thought.content,
     learning: { ...item.learning!, lastAppliedRunId: last?.id ?? null,
       lastSuccessfulRunHref: last?.href ?? null },
@@ -127,6 +127,9 @@ export const changeLearnedThought = async (deps: AgentMemoriesDeps, actor: Autho
   if (!scope.canEdit) throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot change this memory.')
   if (linked) throw new AgentMemoryError(409, 'MEMORY_LINKED', 'Change the linked memory through the memory service.')
   const learning = learningMetadataOf(thought.metadata)!
+  if (markdown !== null && thought.audienceType === 'team') {
+    throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot change this memory.')
+  }
   if (markdown !== null && validateProcedureMarkdown(markdown, learning.kind).length) {
     throw new AgentMemoryError(400, 'VALIDATION_ERROR', 'Keep every required procedure section within 1600 characters.')
   }

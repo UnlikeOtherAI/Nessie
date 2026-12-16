@@ -338,7 +338,8 @@ export const readAgentMemory = async (
     writable(deps, viewer, agentId, revision.cohort),
     describeMemorySources(deps.prisma, viewer, revision.evidence.map((evidence) => evidence.source)),
   ])
-  const changeable = canWrite && !['tombstoned', 'rejected'].includes(revision.state)
+  const changeable = canWrite && !revision.evidence.some(item => item.source.scopeKey?.startsWith('team:'))
+    && !['tombstoned', 'rejected'].includes(revision.state)
   return {
     canEdit: changeable,
     canForget: canWrite,
@@ -387,7 +388,8 @@ export const editAgentMemory = async (
     return { revisionId: await changeLocalMemory(deps, actor, agentId, revisionId, input), state: 'active' }
   }
   const { revision, viewer } = await loadReadableRevision(deps, actor, agentId, revisionId)
-  if (!(await writable(deps, viewer, agentId, revision.cohort))) {
+  if (revision.evidence.some(item => item.source.scopeKey?.startsWith('team:'))
+    || !(await writable(deps, viewer, agentId, revision.cohort))) {
     throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot change this memory.')
   }
   if (expectedThoughtId && revision.recordId !== thoughtRecordId(expectedThoughtId)) {

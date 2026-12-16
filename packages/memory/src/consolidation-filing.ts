@@ -193,6 +193,7 @@ export const decideMemoryMerge = async (
     supersedes?: readonly string[]
   },
 ): Promise<MemoryMerge> => {
+  if (input.audienceType === 'team') throw new Error('Team practices require a reviewed revision.')
   if (input.supersedes?.length) {
     const named = await db.query(`SELECT id FROM thoughts
       WHERE id = ANY($1::uuid[]) AND organization_id = $2::uuid AND team_id = $3::uuid
@@ -251,7 +252,7 @@ export const refreshRepeatedMemory = async (
              'repeat_count', COALESCE((metadata->>'repeat_count')::int, 1) + 1,
              'last_repeated_run_id', $3::text),
          updated_at = now()
-     WHERE id = $1::uuid`,
+     WHERE id = $1::uuid AND audience_type IS DISTINCT FROM 'team'`,
     [input.thoughtId, input.importance, input.runId],
   )
 }
@@ -266,7 +267,7 @@ export const supersedeMemory = async (
      SET deleted_at = now(),
          metadata = COALESCE(metadata, '{}'::jsonb) || jsonb_build_object('superseded_by', $2::text),
          updated_at = now()
-     WHERE id = $1::uuid AND deleted_at IS NULL`,
+     WHERE id = $1::uuid AND audience_type IS DISTINCT FROM 'team' AND deleted_at IS NULL`,
     [input.thoughtId, input.supersededBy],
   )
 }

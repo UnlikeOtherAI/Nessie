@@ -62,9 +62,11 @@ test('the pairing check proves both services reach and verify each other, for no
   assert.equal(probe.binding?.subject, MEMORY_PAIRING_PROBE)
   assert.equal(probe.binding?.operation, 'memory.read')
   const decision = stub.callbacks.at(-1)!.decision!
-  assert.deepEqual([decision.allowedRevisionIds, decision.allowedSources, decision.admission, decision.mayForget, decision.mayProcess],
+  assert.deepEqual([decision.allowedRevisionIds, decision.allowedSources, decision.admission,
+    decision.mayForget, decision.mayProcess],
     [[], [], null, false, false], 'the answer to a probe allows nothing')
-  const unpaired = createRememberClient({ connection: { ...testRememberConnection, key: strangerKey }, fetch: stub.fetch })
+  const unpaired = createRememberClient({ connection: { ...testRememberConnection, key: strangerKey },
+    fetch: stub.fetch })
   await assert.rejects(unpaired.probe(), (error: { failure?: string }) => error.failure === 'not_paired')
 })
 
@@ -405,4 +407,18 @@ test('consequential procedures require trials for activation while an active one
   const suspended = await app.inject({ method: 'PUT', url: `${url}/reliable`, payload: { reliable: false } })
   assert.equal(suspended.statusCode, 200, suspended.body)
   assert.equal(revision.state, 'suspended')
+})
+
+test('a team practice can be forgotten but a direct draft cannot bypass Jev', async t => {
+  const { app, authority, stub } = await harness(t)
+  authority.canEdit = true
+  const practice = stub.add(revisionOf({ cohort: shared(EXT_A), markdown: 'Check the result.',
+    role: 'example', scopeKeys: [`team:${teamA}`] }))
+  const url = `/api/v1/agents/${agentId}/memories/${practice.revisionId}`
+  const detail = (await app.inject({ method: 'GET', url })).json().data
+  assert.deepEqual([detail.canEdit, detail.canForget], [false, true])
+  const edit = await app.inject({ method: 'POST', url: `${url}/revisions`,
+    payload: { markdown: 'New version', requestId: randomUUID() } })
+  assert.equal(edit.statusCode, 403)
+  assert.equal(stub.requests.some(request => request.endpoint === 'admit'), false)
 })

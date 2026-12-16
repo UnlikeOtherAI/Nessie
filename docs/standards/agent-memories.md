@@ -447,6 +447,28 @@ does not start.
   A memory is only ever admitted under the delegation of the person whose run
   filed it.
 
+## Team practices
+
+A shared agent can propose a procedure, template or example via `memory_save`
+or post-run extraction. The tool takes `teamPractice: {title, applicability,
+examples}` beside `kind` and a complete learned Markdown document in `content`.
+It takes no audience or evidence IDs. Only the worker sees pending proposals.
+The [learning boundary](disclosure-boundaries/learning.md) governs both paths.
+
+Advanced → Memories uses the existing shared list. The published Thought has
+no source channel, project, thread, message, requester, run or tool-call IDs.
+Only its approved fields and structural learning state are shared. Privacy
+approval does not certify reliability. Remember admission verifies the exact
+entry hash against the private review receipt and cites the team Thought as
+an artifact. The original requester's delegation is selected by a private
+join. The Agent Store does not export these practices or their private drafts.
+
+A shared practice cannot be edited in place or through a Remember draft.
+Ask the agent to propose a correction in a run that has read the current
+version. Only a fresh approval can replace it. Forget remains available and
+replaying the original nomination cannot restore it. A practice provides
+evidence only and cannot authorise an action or override project instructions.
+
 ## Replaced memories
 
 When a process or fact changes, the new memory replaces the old one and the

@@ -352,6 +352,7 @@
     "intro": "智能体在工作中不断学习：你希望被如何称呼、它曾做得很好的工作步骤，以及与你的工作相关的事实。<strong>高级</strong> → <strong>记忆</strong>会显示智能体学到了什么。",
     "items": [
       "<strong>你的</strong>记忆包含你希望被如何对待，以及智能体在与你相处中学到的内容。<strong>与团队共享</strong>的记忆则是它为所有人保留的内容。",
+      "请智能体提议或修订团队工作方法。每个版本在共享前都要经过 Jev 审核。原始对话不会随之共享。",
       "你顺便提到的关于自己的情况，例如饮食习惯、不在的时间段或支出上限，会与当时询问的任务分开记住。之后当你询问其他事情时，智能体会把它考虑在内，而且仅在提问的人是你时才这样做。",
       "选择一个 memory 查看它是在哪里 learned。对于 learned memory，<strong>Correct</strong> 通常保存 draft，而 current version 继续使用。对 unverified local procedure 的 correction 需要再次检查。对于你明确要求 agent 保存的 memory，<strong>Update memory</strong> 会替换 saved version。",
       "关闭 <strong>Keep memories for this agent</strong>，以停止它学习 reusable procedures 和使用 memory service。你仍可读取或 forget 现有 memories。你要求它保留的 <strong>Saved memories</strong> 在 learned memory 关闭或 disconnected 时仍可用。",

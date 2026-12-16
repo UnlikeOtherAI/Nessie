@@ -195,7 +195,10 @@ const consolidate = async (
       asked.push(input)
       return answer(input)
     },
-    captureConfig: { modelClient: modelClient as never, pool },
+    practiceInference: async () => ({ source: 'method', identifiers: ['Acme', 'Jana'] }),
+    captureConfig: { modelClient: modelClient as never, pool, decisionClient: { evaluate: async ({ questions }) =>
+      questions.practice ? { practice: { type: 'choice', choice: 'share', probabilities: { share: 1, private: 0, revise: 0 } } }
+        : { durable: { type: 'choice', choice: 'durable', probabilities: { durable: 1, nothing: 0 } } } } },
     prisma,
   }, payload)
   return asked
@@ -294,7 +297,7 @@ runDatabaseTest('a shared agent\'s procedure from the locked finance room goes t
   await withSeed(t, async (prisma, pool, s) => {
     const { ids, payload } = await completedRun(prisma, s, {
       agentId: s.sharedAgentId,
-      askedBy: s.ceoId,
+      askedBy: s.cfoId,
       channelId: s.financeRoomId,
       turns: [
         { from: s.cfoId, text: CLOSE_STEPS },
@@ -347,7 +350,7 @@ runDatabaseTest('a shared agent\'s procedure from the locked finance room goes t
     const teamWide = thoughts.filter((thought) => thought.audience_type === 'team')
     assert.equal(teamWide.length, 1, 'only the obscured procedure goes to the team')
     assert.equal(teamWide[0]?.audience_id, s.teamId)
-    assert.equal(teamWide[0]?.metadata?.['team_shared'], 'obscured')
+    assert.equal(teamWide[0]?.metadata?.['memory_origin'], 'team_practice')
     for (const leak of ['Acme', '1.2', 'INV-2041', 'Jana', 'Q3', 'finance']) {
       assert.ok(!teamWide[0]?.content.includes(leak), `the team-wide text names no ${leak}`)
     }

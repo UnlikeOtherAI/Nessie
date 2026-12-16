@@ -63,6 +63,9 @@ export const registerThoughtRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     if (!captureAudience.audience) {
       return sendApiError(reply, 400, 'INVALID_MEMORY_AUDIENCE', captureAudience.error)
     }
+    if (captureAudience.audience.audienceType === 'team' && actorContext.actor.actorType === 'agent') {
+      return sendApiError(reply, 403, 'MEMORY_WRITE_DENIED', 'Use memory_save to nominate a team practice.')
+    }
     // The audience ids above come from the request body, so confirm the actor
     // actually belongs to the scope before writing a memory into it.
     const audienceDenied = await checkThoughtAudienceAccess(

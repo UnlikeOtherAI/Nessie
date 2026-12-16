@@ -40,7 +40,7 @@ const candidate = (overrides: Partial<ConsolidationMemoryCandidate>): Consolidat
 
 const filed = (input: ConsolidationMemoryCandidate) => {
   const write = planMemoryWrites(input, messages).writes[0]!
-  return { write, metadata: memoryMetadata(write, audienceOf(write, run, TEAM),
+  return { write, metadata: memoryMetadata(write, audienceOf(write, run),
     { admitAs: null, run, runId: run.run_id, supersedes: null, taskId: 'task' }) }
 }
 

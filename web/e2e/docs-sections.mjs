@@ -34,7 +34,7 @@ const pages = [
       'when-an-account-stops-working', 'access-keys', 'show-or-copy-a-key', 'edit-a-key', 'good-to-know'],
     paths: { cs: '/cs/dokumentace/vase-nastaveni', en: '/docs/your-settings' },
   },
-  { ids: ['hire', 'hire-access'], paths: { cs: '/cs/dokumentace/agenti', en: '/docs/agents' } },
+  { ids: ['hire', 'hire-access', 'memories'], paths: { cs: '/cs/dokumentace/agenti', en: '/docs/agents' } },
 ]
 
 let browser
@@ -67,6 +67,9 @@ try {
         await page.locator(`#${ids[0]}`).waitFor()
         for (const id of ids) {
           assert.equal(await page.locator(`h2#${id}, h3#${id}`).count(), 1, `${path} (${language}) has #${id}`)
+        }
+        if (ids.includes('memories')) {
+          await page.getByText(language === 'cs' ? 'Jev před sdílením' : 'Jev checks each version').waitFor()
         }
         // A section's picture is there and loads (the Calendar's, in the People guide).
         const broken = await page.evaluate(() => [...document.images].filter((image) => image.complete && image.naturalWidth === 0).map((image) => image.src))

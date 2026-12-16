@@ -14,7 +14,11 @@ export const retireMemoryDerivations = async (db: RecallLedgerDb, thoughtId: str
   ), affected(id) AS (
     SELECT t.id FROM thoughts t CROSS JOIN root
     WHERE t.organization_id = root.organization_id AND t.team_id IS NOT DISTINCT FROM root.team_id
-      AND (t.id = root.id OR (t.deleted_at IS NULL AND (
+      AND (t.id = root.id OR (t.deleted_at IS NULL AND EXISTS (
+        SELECT 1 FROM team_practice_reviews review WHERE review.thought_id = t.id AND review.team_id = root.team_id
+          AND (review.run_id::text = root.source_run
+            OR review.evidence->'messageIds' ?| array_remove(root.source_messages, NULL))
+      )) OR (t.deleted_at IS NULL AND (
         t.metadata->>'memory_origin' = 'user_authored_team_message'
         OR (t.metadata->>'memory_origin' = 'post_run_consolidation'
           AND t.memory_type <> 'procedural')) AND (
@@ -28,7 +32,7 @@ export const retireMemoryDerivations = async (db: RecallLedgerDb, thoughtId: str
       JOIN thoughts t ON t.metadata->>'source_run_id' = r.run_id::text
       CROSS JOIN root
     WHERE t.organization_id = root.organization_id AND t.team_id IS NOT DISTINCT FROM root.team_id
-      AND t.metadata->>'memory_origin' = 'post_run_consolidation'
+      AND t.metadata->>'memory_origin' IN ('post_run_consolidation', 'private_practice_source')
   ), affected_runs AS (
     SELECT DISTINCT r.run_id::text AS id FROM thought_recalls r JOIN affected a ON a.id = r.thought_id
     WHERE r.run_id IS NOT NULL AND (r.was_injected OR r.was_referenced OR r.applied_at IS NOT NULL)

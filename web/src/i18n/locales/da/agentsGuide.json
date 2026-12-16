@@ -352,6 +352,7 @@
     "intro": "Agenter lærer, mens de arbejder: hvordan du vil tiltales, trinene i et job, de gjorde godt, fakta om dit arbejde. <strong>Avanceret</strong> → <strong>Erindringer</strong> viser, hvad en agent har lært.",
     "items": [
       "<strong>Dine</strong> rummer, hvordan du vil behandles, og hvad agenten lærte sammen med dig. <strong>Delt med teamet</strong> rummer det, den gemmer for alle.",
+      "Bed agenten om at foreslå eller ændre en arbejdsgang for teamet. Jev gennemgår hver version, før den deles. Den oprindelige samtale forbliver privat.",
       "Noget, du nævner om dig selv i forbifarten, fx en kost, de timer, hvor du er væk, eller en beløbsgrænse, huskes adskilt fra den opgave, du spurgte om. Agenten har det derefter i tankerne, når du spørger om noget andet, og kun når det er dig, der spørger.",
       "Vælg en hukommelse for at se, hvor den blev lært. For en indlært hukommelse gemmer <strong>Ret</strong> normalt en kladde, mens den aktuelle version fortsat bruges. En rettelse af en ubekræftet lokal procedure skal kontrolleres igen. For en hukommelse, du udtrykkeligt bad agenten om at gemme, erstatter <strong>Opdatér hukommelse</strong> den gemte version.",
       "Slå <strong>Bevar hukommelse for denne agent</strong> fra for at forhindre den i at lære genanvendelige procedurer og bruge hukommelsestjenesten. Du kan stadig læse eller glemme eksisterende hukommelser. <strong>Gemte hukommelser</strong>, som du bad den om at beholde, er tilgængelige, når indlært hukommelse er slået fra eller afbrudt.",

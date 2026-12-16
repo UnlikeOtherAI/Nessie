@@ -298,3 +298,12 @@ test('an unproven duplicate contribution retains unknown provenance beside an ex
 
   assert.deepEqual(insertedAuthors, [null])
 })
+
+test('agent capture cannot bypass review through team audience or legacy visibility', async () => {
+  for (const scope of [{ audienceType: 'team' }, { visibility: 'team' }] as const) {
+    await assert.rejects(captureThought({
+      ...scope, content: 'Unreviewed', ownerType: 'agent', ownerId: 'agent', organizationId: 'org', teamId: 'team',
+    }, { pool: createPoolStub(() => assert.fail('duplicate lookup before review')), modelClient: {} as never }),
+    /requires a reviewed practice/)
+  }
+})
