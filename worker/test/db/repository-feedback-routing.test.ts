@@ -14,6 +14,8 @@ import { digest } from '../../src/run/dev-ticket-workspace.js'
 import { fixtureRoute } from './dev-ticket-writer.js'
 import { feedbackHost, HEAD, injection } from './repository-feedback-host-fixture.js'
 import { newTask, seedTicketWork } from './ticket-work-fixture.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
+import { captureScheduledLaunchOrigin } from '@nessie/team-admin'
 
 for (const provider of ['github', 'forgejo'] as const) {
   test(`${provider} recovers dropped and duplicated feedback for the same writer without granting authority`,
@@ -31,8 +33,11 @@ for (const provider of ['github', 'forgejo'] as const) {
       await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: agentId, status: 'in_progress' } })
       const proof = await newTask(db, seed)
       const thread = await db.thread.create({ data: { channelId, agentId } })
+      const original = captureScheduledLaunchOrigin({ actorContext: seed.actorContext, ledgerSigningConfigured: false })
+      assert.equal(original.kind, 'captured')
+      if (original.kind !== 'captured') throw new Error('Original ticket approval did not resolve')
       const work = await db.agentTicketWork.create({ data: { organizationId, agentId, projectId,
-        taskId: task.id, threadId: thread.id, status: 'active', triggerId } })
+        taskId: task.id, threadId: thread.id, status: 'active', triggerId, ownerOrigin: original.launchOrigin } })
       const run = await db.run.create({ data: { agentId, threadId: thread.id, status: 'completed',
         ticketWorkId: work.id, triggerId } })
       const catalog = await db.mcpCatalogEntry.createMany({ skipDuplicates: true, data: { id: DEV_T3_CATALOG_ID,
@@ -113,7 +118,8 @@ for (const provider of ['github', 'forgejo'] as const) {
         return { isError: false, structuredContent: receipt, content: [] }
       }, async () => {})
       const deps = () => ({ ...repositoryFeedbackDependencies({ prisma: db, encryptionKeyRing: 'dev-fixture',
-        humanAuthorityAdmission: undefined!, abortSignal: new AbortController().signal }), routes: async () => [route],
+        humanAuthorityAdmission: localFixtureAdmission(db), abortSignal: new AbortController().signal }),
+        routes: () => async () => [route],
         host: async () => host.request, connect: async () => {
           if (!connected) throw new Error('Writer disconnected')
           return { client, credentialDigest: 'fixture', installerUserId: seed.editorId }
@@ -138,6 +144,9 @@ for (const provider of ['github', 'forgejo'] as const) {
       assert.deepEqual(await send('wrong-key', 987, 'invalid'), { error: 401 })
       assert.deepEqual(await send('wrong-repo', 32), { error: 403 })
       assert.equal((await acceptedRows()).length, 0)
+      const claimNow = new Date(from)
+      const claims = await Promise.all([claimRepositoryFeedback(db, claimNow), claimRepositoryFeedback(db, claimNow)])
+      assert.equal(claims.flat().filter(claim => claim.id === writer.id).length, 1)
       await sweep()
       assert.equal(notices.length, 0)
       assert.equal(await db.run.count({ where: { ticketWorkId: work.id } }), 1)
@@ -181,6 +190,17 @@ for (const provider of ['github', 'forgejo'] as const) {
       await sweep()
       assert.equal(notices.length, 1)
       stopped = false
+      await db.agentTicketWork.update({ where: { id: work.id }, data: { status: 'parked' } })
+      await sweep()
+      assert.equal(notices.length, 1)
+      await db.agentTicketWork.update({ where: { id: work.id }, data: { status: 'active' } })
+      await db.agentTrigger.update({ where: { id: repository.id }, data: {
+        config: { repositorySource: { ...source, teamId: randomUUID() } },
+      } })
+      const readCount = host.calls.length
+      await sweep()
+      assert.equal(host.calls.length, readCount)
+      await db.agentTrigger.update({ where: { id: repository.id }, data: { config: { repositorySource: source } } })
       host.beforeRead(async () => {
         await db.task.update({ where: { id: task.id }, data: { assignmentRevision: { increment: 1 } } })
       })

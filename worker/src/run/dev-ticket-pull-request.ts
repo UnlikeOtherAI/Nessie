@@ -21,7 +21,25 @@ const pull = z.object({ number, html_url: z.string(), user: identity, body: z.st
 const branch = z.object({ name: z.string(), commit: z.object({ id: sha.optional(), sha: sha.optional() }) })
 const mismatch = () => new Error('Repository, ticket, writer, branch or PR head changed. Read the original outcome.')
 
-export async function publisher(route: TicketWorkspace): Promise<Request> {
+async function readPublisherJson(response: Response, limit: number) {
+  const stream = response.body?.getReader()
+  if (!stream) throw new Error('Repository response was empty')
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const next = await stream.read()
+    if (next.done) break
+    size += next.value.byteLength
+    if (size > limit) {
+      await stream.cancel()
+      throw new Error('Repository response exceeded its read budget')
+    }
+    chunks.push(next.value)
+  }
+  return JSON.parse(Buffer.concat(chunks, size).toString('utf8')) as unknown
+}
+
+export async function publisher(route: TicketWorkspace, options?: { maxReadBytes: number }): Promise<Request> {
   const { host, provider } = route.repository
   const github = provider === 'github'
   if (github && host !== 'github.com') throw mismatch()
@@ -38,7 +56,7 @@ export async function publisher(route: TicketWorkspace): Promise<Request> {
         method: post ? 'POST' : 'GET', ...(post ? { body: JSON.stringify(post) } : {}),
         signal: AbortSignal.timeout(12_000),
       }, { credentialsPresent: true, redirectPolicy: 'none' })
-      if (response.ok) return await response.json()
+      if (response.ok) return options ? await readPublisherJson(response, options.maxReadBytes) : await response.json()
       status = response.status
       await response.body?.cancel()
     } catch { /* A transport error must never expose headers or a provider response. */ }

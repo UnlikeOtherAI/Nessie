@@ -37,6 +37,10 @@ try {
       else assert.match(await repair.getAttribute('href'), /\?repositorySetup=.+/)
       if (state === 'verified') {
         view.page.setDefaultTimeout(5_000)
+        const deliveries = view.page.getByRole('table', { name: 'Recent deliveries' })
+        await deliveries.getByText('#12 · Sent to the original writer', { exact: true }).waitFor()
+        await deliveries.getByText('#13 · Some repository details could not be verified', { exact: true }).waitFor()
+        await view.page.getByText(/routes feedback to its original T3 Code session/).waitFor()
         await headerAction(view.page, 'Delete trigger')
         const confirm = view.page.getByRole('dialog', { name: 'Delete this trigger?' })
         await confirm.waitFor()

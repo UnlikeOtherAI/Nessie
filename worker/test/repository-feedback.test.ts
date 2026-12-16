@@ -29,6 +29,8 @@ for (const provider of ['forgejo', 'github'] as const) {
     assert.ok(!JSON.stringify(current).includes(injection) && !message.includes(injection))
     const repeated = await readRepositoryFeedback(writer, host.request)
     assert.equal(feedbackChanges(repeated, current, HEAD, new Date()).count, 0)
+    repeated.discussion['review:512'] = { ...current.discussion['review:115']!, id: '512' }
+    assert.equal(feedbackChanges(repeated, current, HEAD, new Date()).count, 0)
     host.state.comment = 'An edited objection'
     const edit = await readRepositoryFeedback(writer, host.request)
     assert.deepEqual(feedbackChanges(edit, current, HEAD, new Date()).human.map(item => item.id), ['90'])

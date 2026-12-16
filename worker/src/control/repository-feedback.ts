@@ -10,6 +10,7 @@ import { digest, ticketWorkspaces } from '../run/dev-ticket-workspace.js'
 import { feedbackChanges, observationDigest, repositoryFeedbackMessage, retainUnverified } from '../run/repository-feedback-changes.js'
 import { readRepositoryFeedback, repositoryFeedbackSnapshot, type RepositoryFeedbackSnapshot } from '../run/repository-feedback-read.js'
 import type { WorkerSweepDeps } from '../worker-runtime-types.js'
+import { consumeTicketWorkOwner } from './ticket-work-owner.js'
 import { createTicketWorkSeam } from './ticket-work.js'
 import type { TicketWorkSeam } from './ticket-work-seam.js'
 import {
@@ -31,10 +32,11 @@ const stateOf = (scope: FeedbackScope) => stateSchema.parse(scope.state ?? {})
 type Dependencies = Pick<WorkerSweepDeps, 'prisma' | 'encryptionKeyRing' | 'humanAuthorityAdmission' | 'abortSignal'>
 
 export const repositoryFeedbackDependencies = (deps: Dependencies) => ({
-  db: deps.prisma, encryption: deps.encryptionKeyRing, routes: ticketWorkspaces(deps.prisma),
+  db: deps.prisma, encryption: deps.encryptionKeyRing, routes: ticketWorkspaces,
   resolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
   seam: createTicketWorkSeam(deps.prisma, deps.humanAuthorityAdmission),
-  host: publisher, connect: devT3Connection, abort: deps.abortSignal,
+  host: (route: Parameters<typeof publisher>[0]) => publisher(route, { maxReadBytes: 8 * 1024 * 1024 }),
+  connect: devT3Connection, abort: deps.abortSignal,
 })
 type FeedbackDeps = ReturnType<typeof repositoryFeedbackDependencies>
 
@@ -60,7 +62,7 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
   remote: RepositoryFeedbackSnapshot | undefined) {
   return deps.db.$transaction(async tx => {
     await lockFeedback(tx, claim, scope.writer)
-    const live = await readFeedbackScope(tx, claim, deps.routes)
+    const live = await readFeedbackScope(tx, claim, deps.routes(tx))
     if (!live || !sameFeedbackScope(scope, live)) return
     const state = stateOf(live)
     const sameConnection = state.generation === live.source.generation && state.launchRevision === live.launchRevision
@@ -122,6 +124,17 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
   })
 }
 
+async function admitFeedbackMachine(tx: Prisma.TransactionClient, deps: FeedbackDeps, scope: FeedbackScope) {
+  const { writer, link } = scope
+  // Keep the existing environment/machine admission order used by an explicit T3 send.
+  await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${link.environmentId}::uuid FOR UPDATE`
+  const env = await tx.devEnvironment.findFirst({ where: { id: link.environmentId,
+    organizationId: writer.organizationId, teamId: writer.teamId, instanceId: writer.intent.instanceId } })
+  return !!env && !await devThreadAdmission(tx, deps.encryption, env, writer.taskId, null, {
+    id: writer.id, active: liveDevThreadStates.some(value => value === link.state),
+  })
+}
+
 async function armFeedbackRequest(deps: FeedbackDeps, claim: FeedbackClaim, scope: FeedbackScope, historyId: string,
   snapshot: RepositoryFeedbackSnapshot, message: string,
   prepared: Awaited<ReturnType<NonNullable<TicketWorkSeam['prepare']>>>) {
@@ -131,15 +144,9 @@ async function armFeedbackRequest(deps: FeedbackDeps, claim: FeedbackClaim, scop
   const outbox = { key, historyId, triggerId: claim.repositoryTriggerId, generation: scope.source.generation,
     launchRevision: scope.launchRevision, workRevision: scope.workRevision, snapshot, message }
   return deps.db.$transaction(async tx => {
-    // Keep the existing environment/machine admission order used by an explicit T3 send.
-    await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${scope.link.environmentId}::uuid FOR UPDATE`
-    const env = await tx.devEnvironment.findFirst({ where: { id: scope.link.environmentId,
-      organizationId: writer.organizationId, teamId: writer.teamId, instanceId: writer.intent.instanceId } })
-    if (!env || await devThreadAdmission(tx, deps.encryption, env, writer.taskId, null, {
-      id: writer.id, active: liveDevThreadStates.some(value => value === scope.link.state),
-    })) return
+    if (!await admitFeedbackMachine(tx, deps, scope)) return
     await lockFeedback(tx, claim, writer)
-    const live = await readFeedbackScope(tx, claim, deps.routes)
+    const live = await readFeedbackScope(tx, claim, deps.routes(tx))
     if (!live || live.parked || live.writer.pendingTurn || !sameFeedbackScope(scope, live)) return
     const state = stateOf(live)
     const delivery = await tx.agentTriggerDelivery.findFirst({ where: { id: historyId, source: feedbackSource,
@@ -165,7 +172,7 @@ async function armFeedbackRequest(deps: FeedbackDeps, claim: FeedbackClaim, scop
 }
 
 export async function reconcileRepositoryFeedback(deps: FeedbackDeps, claim: FeedbackClaim) {
-  const scope = await readFeedbackScope(deps.db, claim, deps.routes)
+  const scope = await readFeedbackScope(deps.db, claim, deps.routes(deps.db))
   if (!scope || deps.abort.aborted) return
   const remote = await deps.host(scope.route).then(host => readRepositoryFeedback(scope.writer, host))
     .catch(() => undefined)
@@ -174,6 +181,8 @@ export async function reconcileRepositoryFeedback(deps: FeedbackDeps, claim: Fee
   const { state, live, changes } = observation
   if (!state.outbox && (!state.historyId || !changes.count || live.writer.pendingTurn)) return
   const { writer, link } = live
+  const prepared = await deps.seam.prepare?.({ trigger: live.workTrigger, workId: writer.workId }) ?? live.workTrigger
+  if (prepared.ownerPreparationError) throw prepared.ownerPreparationError
   const connection = await deps.connect(deps.db, deps.resolver, writer.organizationId,
     writer.intent.instanceId, claim.workTriggerId)
   if (connection.credentialDigest !== link.credentialDigest) return
@@ -199,17 +208,14 @@ export async function reconcileRepositoryFeedback(deps: FeedbackDeps, claim: Fee
   if (!state.outbox && (thread.activeRunId || thread.latestRunId !== writer.lastRunId
     || ['preparing', 'queued', 'starting', 'running', 'waiting', 'interrupted', 'failed', 'cancelled', 'rolled_back']
       .includes(thread.status))) return
-  const prepared = state.outbox ? undefined : await deps.seam.prepare?.({
-    trigger: live.workTrigger, workId: writer.workId,
-  })
-  if (prepared?.ownerPreparationError) throw prepared.ownerPreparationError
   const pending = state.outbox ?? await armFeedbackRequest(deps, claim, live, state.historyId!, state.snapshot!,
-    repositoryFeedbackMessage(writer, state.snapshot!, changes), prepared ?? live.workTrigger)
+    repositoryFeedbackMessage(writer, state.snapshot!, changes), prepared)
   if (!pending || deps.abort.aborted) return
   const sendDigest = digest({ sessionId: writer.id, requestKey: pending.key, message: pending.message })
   const effect = known || await deps.db.$transaction(async tx => {
+    if (!await admitFeedbackMachine(tx, deps, live)) return false
     await lockFeedback(tx, claim, writer)
-    const fresh = await readFeedbackScope(tx, claim, deps.routes)
+    const fresh = await readFeedbackScope(tx, claim, deps.routes(tx))
     if (!fresh || fresh.parked || !sameFeedbackScope(live, fresh)
       || fresh.writer.pendingTurn !== pending.key) return false
     const current = stateOf(fresh)
@@ -228,6 +234,7 @@ export async function reconcileRepositoryFeedback(deps: FeedbackDeps, claim: Fee
       }
       return false
     }
+    await consumeTicketWorkOwner(tx, prepared, writer.projectId, writer.workId)
     current.outbox.dispatching = true
     await save(tx, claim, current)
     return true

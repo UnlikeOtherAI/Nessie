@@ -32,10 +32,19 @@ export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
   const human: FeedbackDiscussion[] = []
   const bots: FeedbackDiscussion[] = []
   const objections: FeedbackDiscussion[] = []
+  const botRevisions = new Set(prior?.head === current.head
+    ? Object.values(prior.discussion).filter(item => item.bot).map(item => item.path + ':' + item.revision) : [])
   for (const [key, entry] of Object.entries(current.discussion)) {
     if (entry.objection && !entry.bot) objections.push(entry)
-    if (!missing.has(discussionLane[entry.path]) && (!entry.at || Date.parse(entry.at) >= assignedAt.getTime())
-      && prior?.discussion[key]?.revision !== entry.revision) (entry.bot ? bots : human).push(entry)
+    if (missing.has(discussionLane[entry.path]) || (entry.at && Date.parse(entry.at) < assignedAt.getTime())
+      || prior?.discussion[key]?.revision === entry.revision) continue
+    if (!entry.bot) human.push(entry)
+    else {
+      const revision = entry.path + ':' + entry.revision
+      if (botRevisions.has(revision)) continue
+      botRevisions.add(revision)
+      bots.push(entry)
+    }
   }
   const checks = Object.entries(current.checks).filter(([key, entry]) => !missing.has(checkLane[entry.kind])
     && (prior?.head === current.head ? prior.checks[key]?.state !== entry.state : entry.state === 'failed'))

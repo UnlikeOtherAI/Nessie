@@ -313,7 +313,7 @@ const TaskDialogEditor = ({
       ) : null}
 
       {isEdit && task && dialogTab === 'checklist' ? <TaskChecklistTab readOnly={readOnly} taskId={task.id} /> : null}
-      {isEdit && task && dialogTab === 'activity' ? <TaskActivityTab taskId={task.id} /> : null}
+      {isEdit && task && dialogTab === 'activity' ? <TaskActivityTab onLeave={handleClose} taskId={task.id} /> : null}
 
       {sourceView ? source?.header(sourceView) : null}
 
