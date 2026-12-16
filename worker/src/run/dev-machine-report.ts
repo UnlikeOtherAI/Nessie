@@ -26,7 +26,11 @@ const environmentShell = (env: Environment): Environment => ({
 const machineShell = (machine: Machine): Machine => ({
   ...machine, environments: machine.environments.filter(env => env.writer).map(environmentShell),
   environmentsOmitted: machine.environments.filter(env => !env.writer).length || undefined,
-  ...('allowances' in machine ? { allowances: [], allowancesOmitted: machine.allowances.length || undefined } : {}),
+  ...('allowances' in machine ? {
+    allowances: [], allowancesOmitted: machine.allowances.length || undefined,
+    toolchain: machine.toolchain ? {} : machine.toolchain,
+    toolchainOmitted: machine.toolchain ? Object.keys(machine.toolchain).length : undefined,
+  } : {}),
 })
 
 export function devMachineReport(report: Report, offset = 0, focused = false) {
@@ -50,11 +54,15 @@ export function devMachineReport(report: Report, offset = 0, focused = false) {
     unassignedEnvironments: report.unassignedEnvironments.filter(env => env.writer).map(environmentShell) }
   // Appending an encoded item charges its separator too. Leave space for the omission counters and cursor.
   let remaining = MAX_TOOL_RESULT_CHARS - 512 - encode(result).length
-  function append<T>(list: T[], item: T) {
+  function reserve(item: unknown) {
     if (JSON.stringify(item).length + 1 > remaining) return false
     const cost = encode(item).length + 1
     if (cost > remaining) return false
     remaining -= cost
+    return true
+  }
+  function append<T>(list: T[], item: T) {
+    if (!reserve(item)) return false
     list.push(item)
     return true
   }
@@ -82,6 +90,14 @@ export function devMachineReport(report: Report, offset = 0, focused = false) {
     const source = sourceById.get(machine.id)!
     machine.environmentsOmitted = addEnvironments(machine.environments, source.environments)
     if ('allowances' in machine && 'allowances' in source) {
+      if (machine.toolchain && source.toolchain) {
+        const entries = Object.entries(source.toolchain)
+        for (const [name, state] of entries) {
+          if (!reserve({ [name]: state })) break
+          machine.toolchain[name] = state
+        }
+        machine.toolchainOmitted = entries.length - Object.keys(machine.toolchain).length || undefined
+      }
       for (const row of source.allowances) if (!append(machine.allowances, row)) break
       machine.allowancesOmitted = source.allowances.length - machine.allowances.length || undefined
     }

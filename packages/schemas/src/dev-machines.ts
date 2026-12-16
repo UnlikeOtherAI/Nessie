@@ -284,7 +284,7 @@ export const DevAgentCapacitySchema = z.object({
   ...capacityOmissions,
   machines: z.array(DevMachineSchema.pick({ id: true, label: true, sessions: true, now: true, load: true }).extend({
     ...devHostFacts, kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(),
-    allowances: z.array(DevAllowanceSchema), allowancesOmitted: omitted,
+    allowances: z.array(DevAllowanceSchema), allowancesOmitted: omitted, toolchainOmitted: omitted,
     repositoryCheckout, environmentsOmitted: omitted,
     environments: z.array(DevCapacityEnvironmentSchema),
   })),

@@ -1,9 +1,24 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
-import { TicketPlacementCatalogueSchema } from '@nessie/schemas'
+import { DevAgentCapacitySchema, TicketPlacementCatalogueSchema } from '@nessie/schemas'
 import { devMachineReport } from './dev-machine-report.js'
 import { MAX_TOOL_RESULT_CHARS, truncateToolResult } from './tool-util.js'
+
+test('keeps Computer admission visible beside an oversized toolchain', () => {
+  const admission = { available: true, reason: null, changesAt: null }
+  const toolchain = Object.fromEntries(Array.from({ length: 2_000 }, (_, index) => [`tool-${index}`, 'available']))
+  const full = DevAgentCapacitySchema.parse({ machines: [{ id: randomUUID(), label: 'Computer', load: null,
+    sessions: { running: 1, limit: 2 }, now: { sessions: admission, builds: admission },
+    kind: 'personal', platform: 'linux', allowances: [], environments: [], toolchain }],
+  unassignedEnvironments: [], placement: null })
+  const raw = devMachineReport(full)
+  const report = DevAgentCapacitySchema.parse(JSON.parse(truncateToolResult(raw)))
+  assert.ok(raw.length < MAX_TOOL_RESULT_CHARS)
+  assert.deepEqual(report.machines[0]!.now.sessions, admission)
+  assert.equal(Object.keys(report.machines[0]!.toolchain!).length + report.machines[0]!.toolchainOmitted!, 2_000)
+  assert.equal(report.nextMachineOffset, undefined)
+})
 
 test('ticket capacity keeps the active writer on every page and reports omitted launch choices', () => {
   const admission = { available: true, reason: null, changesAt: null }
