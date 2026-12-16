@@ -1,5 +1,4 @@
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { cancelAgentDelegations } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import { commitReturnStop } from './return-recovery.js'
 import { cleanupTerminalRun } from '../execute/terminal-cleanup.js'
@@ -25,12 +24,9 @@ export const stopConversationReturn = async (db: PrismaClient, returning: Pendin
   const announce = await commitReturnStop(db, target.rootRunId, run, status, async tx => {
     const disposition = sourceActor
       ? await returnDisposition(tx, returning, lineage, { sourceActor }) : 'silent'
-    const notice = disposition === 'silent' ? undefined
-      : await postUnavailableReturn(tx, target, disposition === 'answer' ? 'interrupted' : 'access')
-    if (status === 'cancelled' && !lineage) await cancelAgentDelegations(tx, {
-      organizationId: target.organizationId, cancelledByUserId: null, runId: run.id,
-    })
-    return notice
+    if (disposition !== 'silent') {
+      return postUnavailableReturn(tx, target, disposition === 'answer' ? 'interrupted' : 'access')
+    }
   })
   await announce?.(deps.realtimeTransport)
   await cleanupTerminalRun(db, run.id, deps.realtimeTransport ?? null, { mode: 'best-effort' })

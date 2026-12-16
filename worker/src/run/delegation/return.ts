@@ -1,4 +1,6 @@
-import { assertReturnDestination, conversationReturn, postUnavailableReturn } from './conversation-return.js'
+import {
+  assertReturnDestination, conversationReturn, postUnavailableReturn, returnAlreadySettled,
+} from './conversation-return.js'
 import { prepareCheckpointEvidence } from '../../checkpoint-admission.js'
 import { delegationAccessDenied, type DelegationAuthorityDeps } from './specialist-authority.js'
 import { Prisma, type AgentDelegation, type PrismaClient } from '@prisma/client'
@@ -91,6 +93,13 @@ export const returnDelegationResults = async (
     await lockDelegationJob(tx, source.rootRunId)
     const items = await tx.agentDelegation.findMany({ where: { parentRunId: source.parentRunId, deliveredAt: null } })
     if (!items.length || items.some((item) => !readyForParent(item))) return
+    const finish = () => tx.agentDelegation.updateMany({
+      where: { id: { in: items.map(item => item.id) } }, data: { deliveredAt: new Date() },
+    })
+    if (target && await returnAlreadySettled(tx, target)) {
+      await finish()
+      return
+    }
     const parent = await tx.run.findUniqueOrThrow({
       where: { id: source.parentRunId }, include: {
         thread: { include: { channel: { include: { project: { select: { teamId: true } } } } } },
@@ -108,10 +117,8 @@ export const returnDelegationResults = async (
     if (checkpoint?.consumedByRunId) return
     if (await tx.run.findFirst({ where: { continuationOfRunId: parent.id }, select: { id: true } })) return
     const { reason } = await delegationBudgetState(tx, source.rootRunId, { returningResults: true })
-    if (reason || parent.cancelRequestedAt || parent.status === 'cancelled') {
-      await tx.agentDelegation.updateMany({
-        where: { id: { in: items.map((item) => item.id) } }, data: { deliveredAt: new Date() },
-      })
+    if (reason || parent.cancelRequestedAt || parent.status === 'cancelled' || (target && parent.status === 'failed')) {
+      await finish()
       return
     }
     if (await isThreadRunSlotBusy(tx, {
@@ -132,9 +139,6 @@ export const returnDelegationResults = async (
       await assertDelegationLineageReadable(tx as PrismaClient, item, delegationLineage(item, true), prepared)
     }
     if (target) {
-      const finish = () => tx.agentDelegation.updateMany({
-        where: { id: { in: items.map(item => item.id) } }, data: { deliveredAt: new Date() },
-      })
       try {
         await assertReturnDestination(tx, source, target, viewerDeps)
       } catch (error) {

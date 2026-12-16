@@ -86,7 +86,8 @@ const interrupted: Record<UiLanguage, string> = {
   it: 'Non sono riuscito a finire il lavoro. Chiedimi qui di riprovare.',
 }
 
-const returnAlreadySettled = async (tx: Prisma.TransactionClient, target: ConversationReturn) =>
+export const returnAlreadySettled = async (tx: Db,
+  target: Pick<ConversationReturn, 'rootRunId' | 'threadId' | 'agentId'>) =>
   Boolean(await tx.message.count({ where: {
     id: target.rootRunId, threadId: target.threadId, role: 'assistant', agentId: target.agentId,
   } }))

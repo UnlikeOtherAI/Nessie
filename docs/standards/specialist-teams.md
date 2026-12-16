@@ -210,14 +210,23 @@ even the notice. An expired receipt or a transient failure remains retryable.
 Recheck completed results and requests for more capabilities before resuming.
 Reserve the server-owned root run ID as the single final message ID. A composer
 key cannot settle a return. Pause uses the current run ID for the Continue
-control. An automatic budget continuation carries the root and placement.
+control. Child fan-in owns the checkpoint while results are outstanding.
+Otherwise an automatic budget continuation carries the root and placement.
+Exhausted slot retries or lost checkpoint evidence leave a guarded notice.
 Neither consumes the final message or sends a notification. Under the root
 lock, check Stop before saving an answer. Commit the chosen message with
 the fenced transition or durable assignment delivery. Announce a recovery
 notice after commit. Replay a content-free stream end for failed or cancelled
-runs. If ordinary retries run out before a notice can be written, close the
-run and queue its recovery with a fresh destination check. Completion cleanup
-can replay after the question or agent is deleted without admitting it again.
+runs. Stop outstanding children on failure as well as cancellation. Check
+the root settlement before fan-in and before admitting another coordinator.
+
+Limit authority deferrals for a returning coordinator to ten queue claims.
+Use the queue failure limit for ordinary errors. After exhaustion, close the
+run and queue notice recovery with fresh destination and stored source checks.
+If the last transaction fails, the delegation sweep takes a new fence only
+when the run has no live recovery path. Rotate assignments before preflight
+so a failing page cannot starve another root. Completion cleanup can replay
+after the question or agent is deleted without admitting it again.
 
 Ordinary agents discover their available roster with `agent_specialist_status`
 and assign work with `agent_specialist_delegate`. The roster names each

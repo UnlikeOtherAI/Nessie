@@ -1,6 +1,8 @@
 import { stopConversationReturn } from './stop-return.js'
+import { commitReturnStop } from './return-recovery.js'
+import { cleanupTerminalRun } from '../execute/terminal-cleanup.js'
 import { RunFencedError } from '../execute/lifecycle.js'
-import { assertReturnDestination, loadConversationReturn } from './conversation-return.js'
+import { assertReturnDestination, loadConversationReturn, returnAlreadySettled } from './conversation-return.js'
 import { prepareDerivedActorHumanAuthority, prepareActorHumanAuthority, QueueRetryAfterError } from '@nessie/runtime'
 import { consumeDelegationAuthority, specialistAuthorityUnavailable, type DelegationAuthorityDeps } from './specialist-authority.js'
 import type { PrismaClient } from '@prisma/client'
@@ -30,8 +32,6 @@ export const failDelegationSetup = async (prisma: PrismaClient, runId: string): 
     await tx.task.updateMany({ where: { runId, status: 'inbox' }, data: { status: 'failed' } })
   })
 }
-
-class ReturnLookupFailure extends Error {}
 
 /** Approval/checkpoint continuations stay in the same job without inheriting interactive authority. */
 export const admitDelegationRun = async (
@@ -72,13 +72,22 @@ export const admitDelegationRun = async (
     })
   }
   if (!run.delegationRootRunId) return true
-  let returning: Awaited<ReturnType<typeof loadConversationReturn>> = null
+  const returning = await loadConversationReturn(prisma, run).catch(error => {
+    if (error instanceof DelegationReadDenied) return 'inaccessible' as const
+    // A lookup outage has no confirmed destination. Leave it retryable.
+    throw new Error('Return admission lookup failed', { cause: error })
+  })
+  if (returning === 'inaccessible' || (returning && await returnAlreadySettled(prisma, returning.target))) {
+    // No further message is permitted, but takeover still needs a fence.
+    try {
+      await commitReturnStop(prisma, run.delegationRootRunId, run, 'cancelled', 'silent')
+      await cleanupTerminalRun(prisma, run.id, deps.realtimeTransport ?? null, { mode: 'best-effort' })
+    } catch (error) {
+      if (!(error instanceof RunFencedError)) throw error
+    }
+    return false
+  }
   try {
-    returning = await loadConversationReturn(prisma, run).catch(error => {
-      if (error instanceof DelegationReadDenied) throw error
-      // A lookup outage has no confirmed destination. Leave it retryable.
-      throw new ReturnLookupFailure('Return admission lookup failed', { cause: error })
-    })
     await assertDelegationBudget(prisma, runId)
     const source = await prisma.agentDelegation.findFirstOrThrow({ where: run.delegationInvocationId
       ? { id: run.delegationInvocationId }
@@ -175,7 +184,7 @@ export const admitDelegationRun = async (
     }
     return true
   } catch (error) {
-    if (error instanceof ReturnLookupFailure || specialistAuthorityUnavailable(error)) throw error
+    if (specialistAuthorityUnavailable(error)) throw error
     if (returning) {
       if (!(error instanceof DelegationReadDenied || error instanceof DelegationStopped)) throw error
       try {

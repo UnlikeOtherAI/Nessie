@@ -22,10 +22,8 @@ import {
   ExecutionEnvironmentAllocateJobPayloadSchema,
   ExecutionEnvironmentTerminateJobPayloadSchema,
   OrchestrateDecideJobPayloadSchema,
-  RUN_AUTO_CONTINUATION_TOPIC,
   RUN_CREDIT_BUDGET_PREPARE_TOPIC,
   RUN_COMPLETION_FOLLOWUP_TOPIC,
-  RunAutoContinuationJobPayloadSchema,
   RunCreditBudgetPrepareJobPayloadSchema,
   RunCompletionFollowupJobPayloadSchema,
   RunExecuteJobPayloadSchema,
@@ -58,7 +56,6 @@ import { executeWorkflowRun } from './control/workflows.js'
 import { executeRunJob } from './run/execute.js'
 import { prepareRunCreditBudget } from './control/run-credit-budget.js'
 import { executeRunCompletionFollowup } from './run/execute/completion-followup.js'
-import { startAutoContinuation } from './run/execute/continuation.js'
 import { executeRunMemoryConsolidationJob } from './run/memory-consolidation.js'
 import { loadLearnedMemoryService } from './run/learned-memory.js'
 import { executeOrchestrateDecideJob } from './run/orchestrate.js'
@@ -204,15 +201,6 @@ subscribe(
       },
       payload,
     )
-  },
-  { signal: abortSignal },
-)
-// A stopped run's auto-continuation that found its thread busy, trying again.
-subscribe(
-  RUN_AUTO_CONTINUATION_TOPIC,
-  async (job) => {
-    await startAutoContinuation(prisma, RunAutoContinuationJobPayloadSchema.parse(job.payload),
-      deps.humanAuthorityAdmission)
   },
   { signal: abortSignal },
 )

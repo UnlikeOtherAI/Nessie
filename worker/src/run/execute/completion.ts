@@ -127,13 +127,14 @@ export const completeRunExecution = async (
       if (returning && disposition === 'unavailable') announce = await postUnavailableReturn(tx, returning.target)
       const handover = returning && input.returnHandover
       if (!deliverMail || withheld) delivery = { kind: 'silent' }
+      // Outstanding children own the checkpoint. A second budget successor
+      // could consume it before fan-in and answer without their results.
+      else if (await recordDelegationCompletion(tx, context, responseText)) delivery = { kind: 'silent' }
       else if (handover?.kind === 'auto') {
         await enqueueQueueJob(tx, {
           topic: RUN_AUTO_CONTINUATION_TOPIC, idempotencyKey: `run:continue:return:${context.run.id}`,
           payload: autoContinuationPayload(payload, context, handover.checkpointId),
         })
-        delivery = { kind: 'silent' }
-      } else if (await recordDelegationCompletion(tx, context, responseText)) {
         delivery = { kind: 'silent' }
       } else if (returning && (input.concludedQuietly || input.reactionWasTheAnswer
         || input.markedDone || !responseText.trim())) {
