@@ -32,7 +32,8 @@
       "Envíalo para iniciar la conversación. Inicia una nueva cuando cambies de tema. Para continuar con el mismo contexto, vuelve a abrir la conversación anterior y menciona el mensaje o archivo que quieres que use el agente.",
       "O pulsa una pregunta bajo <strong>Prueba a preguntar</strong> para enviarla como tu primer mensaje. Hasta que hables con el agente, ofrece una pregunta; después, tres sacadas de tus conversaciones recientes con él.",
       "Para seguir con un tema anterior, elige su conversación de la lista. <strong>Nueva conversación</strong> en esa lista abre una vacía.",
-      "El agente responde en la conversación. Su estado aparece en la lista junto a cada conversación."
+      "El agente responde en la conversación. Su estado aparece en la lista junto a cada conversación.",
+      "Puedes salir mientras el agente investiga tu pregunta. La respuesta queda aquí aunque silencies las notificaciones. Sigue en el chat o llama al agente si está disponible el botón de llamada."
     ]
   },
   "channels": {

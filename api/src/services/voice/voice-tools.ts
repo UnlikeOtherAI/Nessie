@@ -126,7 +126,7 @@ const conversationHistoryTool: VoiceTool = async (args, context) => {
   const page = await listThreadMessages(context.prisma, context.session.threadId, {
     sourceActor: context.actorContext, teamId: context.actorContext.tenant.teamId,
     uoaIdentity: context.actorContext.actionContext.uoaIdentity,
-    limit: 120,
+    limit: 120, includeReplies: true,
     organizationId: context.session.organizationId,
     // The caller is the viewer, so the disclosure predicate is the same one
     // the DM itself renders through — a message they cannot see stays unseen.
@@ -136,8 +136,7 @@ const conversationHistoryTool: VoiceTool = async (args, context) => {
   const matched = page.data
     .filter((message) => !message.deletedAt && message.content.trim().length > 0)
     .filter((message) => (needle ? message.content.toLowerCase().includes(needle) : true))
-    .slice(0, 20)
-    .reverse()
+    .slice(-20)
     .map((message) => ({
       who: message.role === 'user' ? 'person' : 'assistant',
       when: message.createdAt,

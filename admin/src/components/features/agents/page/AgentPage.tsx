@@ -73,7 +73,9 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
   const views = useMemo(() => agentPageViews(agent, hasManagedSources), [agent, hasManagedSources])
   const [view, selectView] = useTabParam('tab', views, 'about')
   const modelOnly = builtIn || !canEdit
-  const form = useAgentConfigForm({ agent, coreDocuments, modelOnly, funding, instructionsReadable })
+  const core = documents?.data?.core
+  const form = useAgentConfigForm({ agent, coreDocuments, modelOnly, funding, instructionsReadable,
+    pendingFiles: core?.state === 'draft_pending' ? core.files : undefined })
   // Leaving About, where the instructions are, or the page, seals the version this sitting wrote into.
   const sealInstructions = useRef(form.edit.sealInstructions)
   sealInstructions.current = form.edit.sealInstructions
@@ -141,7 +143,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
     <HelpRailLayout open={help.open} wide={help.wide}
       onOpen={() => { selectAssistant('page'); help.setOpen(true) }} onClose={() => help.setOpen(false)}
       rail={<HelpRail id="agent-detail-help" onClose={() => help.setOpen(false)}
-        assistant={manages && instructionsReadable && view !== 'skills' && view !== 'memories' ? {
+        assistant={manages && instructionsReadable && documents?.data?.core?.state !== 'draft_pending' && view !== 'skills' && view !== 'memories' ? {
           label: agentsT('designer.assistant'),
           content: <Suspense fallback={<Skeleton className="p-4" variant="feed" />}>
             <DesignerChat

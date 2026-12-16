@@ -4,6 +4,7 @@ import { admitVersionAttachmentInTransaction } from './version-attachment-owners
 import { createHash } from 'node:crypto'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { AgentCoreConflictError, pendingCoreFiles } from './agent-core-drafts.js'
 import { KnowledgeConflictError } from './errors.js'
 import { markdownProjectionForAttachment, indexVersionChunks, getMutablePage, type NativeKnowledgeProviderOptions } from './native-version-writer.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
@@ -32,7 +33,7 @@ const assertCompleteRoles = (roles: readonly string[]): void => {
 }
 
 /** The normal document download path authorizes through this owning page. */
-const bindCoreAttachment = async (
+export const bindCoreAttachment = async (
   tx: Prisma.TransactionClient,
   attachmentId: string,
   pageId: string,
@@ -46,7 +47,7 @@ const bindCoreAttachment = async (
   if (bound.count !== 1) throw new KnowledgeConflictError('Core attachment belongs to another document')
 }
 
-const lockCoreSourcePolicies = async (
+export const lockCoreSourcePolicies = async (
   tx: Prisma.TransactionClient, organizationId: string, pageIds: string[], agentIds: string[],
 ): Promise<string[]> => {
   const owners = await Promise.all(pageIds.map((pageId) =>
@@ -404,11 +405,15 @@ export const updateAgentCoreDocuments = async (
       const mapping = mappedByRole.get(draft.role)
       const previous = mapping?.page.publishedVersion
       if (!mapping || mapping.page.deletedAt || !previous || !draft.expectedPublishedVersionId
-        || previous.id !== draft.expectedPublishedVersionId
-        || mapping.page.versions[0]?.id !== previous.id) return null
+        || previous.id !== draft.expectedPublishedVersionId) return null
       return { draft, mapping, previous }
     })
     if (prepared.some((entry) => entry === null)) return { kind: 'stale' }
+    const pending = prepared.find(entry => entry && entry.mapping.page.versions[0]?.id !== entry.previous.id)
+    if (pending) {
+      const files = input.viewer ? await pendingCoreFiles(tx, input.organizationId, input.agentId, input.viewer) : []
+      throw new AgentCoreConflictError('AGENT_CORE_DRAFT_PENDING', files.find(file => file.role === pending.draft.role))
+    }
     const pageIds: string[] = []
     const releasedAttachmentIds: string[] = []
     const changes: KnowledgeChangeInput[] = []

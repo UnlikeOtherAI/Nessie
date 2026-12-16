@@ -18,11 +18,11 @@ The [setup reader](../../packages/team-admin/src/recruits/setup.ts) finds a proj
 
 **Reuse.** [Web research](../../worker/src/run/web-gathering-catalog.ts) can check current primary sources. Use [durable subtasks](../../worker/src/run/subtask-tools.ts) for a long investigation. The [return path](../../worker/src/run/delegation/return.ts) already resumes the original thread. Eligible [voice conversations](../../api/src/services/voice/voice-agent-target.ts) can carry recent messages and save a [transcript and summary](../../api/src/services/voice/voice-transcript-batches.ts). Dictation only enters text. [Compose](../../worker/src/run/pa-tools/knowledge-compose.ts) and [edit](../../worker/src/run/pa-tools/knowledge-edit.ts) can maintain a versioned page in [Project Docs](../../admin/src/pages/project/ProjectDocsTab.tsx).
 
-**Build.** Bind the question, citations, recommendation, requester, destination, project if known and current revision to recoverable work. A delegated return runs with `interactive: false`, so the [interactive reply push](../../worker/src/run/execute/reply-push.ts) skips it. Save one ready reply and queue one eligible notification linked to that reply. Respect mute, current access and source restrictions. Preserve a failed search and its retry point. Reuse the existing call control where available and keep text available throughout.
+**Built for the pilot.** A shared agent with `delegationMode: none` can use `spawn_subtask` when its tools allow it. The assignment keeps its brief, selected inference, requester, source restrictions and original conversation. The coordinator receives the findings as evidence and is asked for a short recommendation with sources and gaps. Its [return](../../worker/src/run/delegation/conversation-return.ts) stays non-interactive. The answer and a [requester notification](../../worker/src/run/execute/reply-push.ts) share one transaction. The original question keeps the same return address through a worker capability extension. A failure, cancellation or missing grant can leave a single recovery notice in place of the answer. The terminal state and that message commit together. A temporary authority outage leaves the return pending for retry. Muting affects delivery to devices only. Restricted returns use a generic preview. Losing a source stops the return with a retry instruction for the authorised requester. Losing the conversation suppresses both.
 
-Confirm which proposal was agreed and which page to change. Recheck destination, source disclosure and base version at write time. If someone edited the architecture while research was running, show the difference and reconcile it before saving. Keep the existing human review for shared publication.
+Recent, readable replies enter a call in conversation order. The in-call history tool returns the latest 20 visible matches, including replies. An interrupted call with saved speech leaves a partial record in that conversation. If a final batch arrives during summarisation, the newer transcript wins and Nessie uses its plain summary without a second model call. Shared-agent voice handoffs are read-only. A recording or spoken agreement grants no project permission. A scheduled wake or `check_back_in` has no research return address of its own.
 
-**Prove it.** Restart during research and replay its completion. Expect one message, at most one eligible push and working re-entry. Drop a call, continue in chat and revise the same page. Refuse stale consent and an inaccessible project. Check a muted requester and a person who lost access before return.
+**Still to prove.** Exercise a real call and review the citations with the pilot agent on its configured model. For a project decision, confirm the proposal and page in writing. Recheck destination, source disclosure and base version at write time, reconcile concurrent edits and retain human review for shared publication. The pilot does not automatically save a proposal or start work.
 
 ## 3. Turn the design into work
 
@@ -36,6 +36,18 @@ Start with existing release dates, calendar events and documents. Link the decis
 
 ## 4. Make a model choice that can actually run
 
+**Delivered in C1.** [Read-only T3 readiness](../standards/dev-section.md#read-only-t3-planning)
+lets the registered owner ask the granted CTO about a readable Nessie project
+in setup. Setup cannot launch. A ticket uses its own project. Compare the
+twice-weekly findings with listed models, effort controls, favourites, a requested
+T3 project default and quota per machine and provider. Only ticket work reports
+`nessieAdmission` for Nessie's own capacity and placement checks. Preflight
+reports `catalogMatch` for the exact environment, T3 project and selection.
+`no_reported_constraint` leaves authentication unknown. `no_adapter` concerns
+child tasks. `t3ProjectAdmission` remains `unknown_until_launch`. The configured
+choices in `recordedLaunches` cannot confirm which model ran. Keep native
+choices in `coding_session_list`.
+
 **Reuse.** An authorised person can set up [scheduled work](../../worker/src/run/schedule-tools.ts) with two weekdays and a time zone in conversation. Reuse that recurring task for public release research. A [ticket run](../../worker/src/run/execute/ticket-work-setup.ts) cannot create it. Keep the dated finding separate from live machine eligibility.
 
 | What the CTO can learn | What this proves |
@@ -46,7 +58,7 @@ Start with existing release dates, calendar events and documents. Link the decis
 | [Native coding-session list and start](../../worker/src/run/ticket-work-coding-sessions.ts) | A granted Claude Code or Codex connection can offer model and effort choices and record a reason. Local profile selection respects owner policy. Use only advertised options. |
 | [Dev T3 launch](../../packages/mcp-manage/src/dev-t3-client.ts) | The current launch passes project, title, message and request ID. Seeing an instance and model in a response does not let the CTO choose them. The [broker](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md) has separate grants. |
 
-**Build.** Give the agent a current, permission-filtered list of machine, provider instance, model and supported effort combinations, with observation time, capacity and comparable allowance where available. Use opaque identifiers and keep credentials on the computer. Carry the choice and [reason](../../worker/src/run/ticket-coding-model-guidance.ts) through Dev dispatch, validate again before spending and return the actual selection and result. Distinguish listed, currently permitted and successfully exercised. Verify each provider independently, including Gemini. Collect useful comparisons from similar completed work. Include time to acceptance, retries, cost where measured and defects found in review.
+**Left for C2.** Carry the choice and [reason](../../worker/src/run/ticket-coding-model-guidance.ts) through Dev dispatch, validate again before spending and record the actual selection and result in the launch receipt. Verify each provider independently, including Gemini. Compare similar completed work by time to acceptance, retries, measured cost and defects found in review.
 
 **Prove it.** Run the twice-weekly check across a restart. A newly announced model absent from the live list remains unavailable. Give the CTO two Codex and two Claude accounts with different grants and a duplicate login on another machine. Do not double-count capacity or leak the account owner. Compare a translation edit with an equally small permission change. Confirm a revoked choice is refused, an explicit user choice is honoured and a lost launch receipt never creates a second session.
 

@@ -6,7 +6,7 @@ import { reclaimExpiredMailboxMessages, dispatchNextMailboxMessage } from './con
 import type { WorkerSweepDeps } from './worker-runtime-types.js'
 
 export const startWorkerMailSweeps = ({
-  abortSignal, encryptionKeyRing, prisma, realtimeTransport,
+  abortSignal, encryptionKeyRing, humanAuthorityAdmission, prisma, realtimeTransport,
 }: WorkerSweepDeps): (() => void) => {
   let gmailSendSweepInFlight = false
   const gmailSendSweepInterval = setInterval(async () => {
@@ -36,12 +36,12 @@ export const startWorkerMailSweeps = ({
         await sweepStaleCommsReplies(prisma)
         lastCommsReplyRecoveryAt = Date.now()
       }
-      await sweepAgentDelegations(prisma)
+      await sweepAgentDelegations(prisma, 32, humanAuthorityAdmission, realtimeTransport)
 
       let dispatched = true
       let iterations = 0
       while (dispatched && iterations < 10) {
-        dispatched = await dispatchNextMailboxMessage(prisma, realtimeTransport)
+        dispatched = await dispatchNextMailboxMessage(prisma, realtimeTransport, humanAuthorityAdmission)
         iterations += 1
       }
     } catch (error) {

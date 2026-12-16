@@ -170,6 +170,7 @@
       "<strong>Més opcions</strong> sota les instruccions conté <strong>Veu i manera</strong>: com parla l'agent amb les persones (tria un estil com <strong>Breu i directe</strong> i després edita la redacció) i la veu amb què parla en una trucada. El seu estil de treball es guarda a <code>personality.md</code>.",
       "<strong>Avançat</strong> → <strong>Documents</strong> és l’espai de documents propi de l’agent. Hi posa material de referència, i el llegeix quan treballa. Un document es pot compartir més restringidament que l’agent.",
       "Si a <strong>Sobre l'agent</strong> apareix <strong>Cal restaurar les instruccions necessàries</strong>, algú ha arxivat un fitxer que l'agent necessita. La persona que administra l'agent pot triar <strong>Restaura el fitxer necessari</strong> per restaurar-lo amb l'historial desat.",
+      "Si a <strong>Sobre l’agent</strong> hi ha un esborrany més recent, trieu <strong>Obre l’esborrany</strong> per revisar-lo. Seleccioneu <strong>Utilitza l’esborrany v…</strong> o <strong>Conserva la versió actual</strong> i confirmeu la tria. Totes dues versions queden a l’historial. Per triar una versió, cal que pugueu editar l’agent i llegir totes les versions del fitxer.",
       "No incloguis secrets a les instruccions ni als documents. Qualsevol persona que pugui llegir els documents de l'agent també els podrà llegir."
     ]
   },

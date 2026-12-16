@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-
-import { PrismaClient } from '@prisma/client'
-import { readCanonicalAgentCore } from '@nessie/knowledge'
-
-import { createConsumedSourceSink } from '../src/run/execute/disclosure-basis.js'
+import { Readable } from 'node:stream'
+import { createNativeKnowledgeProvider, reconcileAgentCoreDocument } from '@nessie/knowledge'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { admitRunAgentCore } from '../src/run/execute/agent-core-admission.js'
 import { fileServiceFor } from '../src/run/file-service.js'
+
 import {
   runAgentAvatarGenerateTool,
   runAgentAvatarUpdateTool,
@@ -13,8 +13,10 @@ import {
   runAgentToolCatalogTool,
   runAgentUpdateTool,
 } from '../src/run/pa-tools/agent-config.js'
-import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
-import { prepareLocalFixtureActor } from '../test-harness/local-human-authority.js'
+import {
+  suite, orgId, teamId, threadId, otherTeamId, stewardUserId,
+  otherMemberUserId, orgOwnerUserId, personOwnedAgentId, teamOwnedAgentId, designerAgentId, withDb, buildContext,
+} from './agent-config-fixture.js'
 
 /**
  * The Agent Designer's configuration tools, driven against a real database.
@@ -29,178 +31,7 @@ import { prepareLocalFixtureActor } from '../test-harness/local-human-authority.
  * nothing here deletes or counts globally, and the tools touch no queue.
  */
 
-const suite = 'c94f'
-const orgId = `00000000-0000-4000-8000-${suite}00000001`
-const projectId = `00000000-0000-4000-8000-${suite}00000002`
-const teamId = `00000000-0000-4000-8000-${suite}00000003`
-const channelId = `00000000-0000-4000-8000-${suite}00000004`
-const designerChannelId = `00000000-0000-4000-8000-${suite}00000005`
-const threadId = `00000000-0000-4000-8000-${suite}00000006`
-// A second team of the organisation, where a cross-team request stands.
-const otherProjectId = `00000000-0000-4000-8000-${suite}00000007`
-const otherTeamId = `00000000-0000-4000-8000-${suite}00000008`
-
-const stewardUserId = `00000000-0000-4000-8000-${suite}00000010`
-const otherMemberUserId = `00000000-0000-4000-8000-${suite}00000011`
-const orgOwnerUserId = `00000000-0000-4000-8000-${suite}00000012`
-
-const personOwnedAgentId = `00000000-0000-4000-8000-${suite}00000020`
-const teamOwnedAgentId = `00000000-0000-4000-8000-${suite}00000021`
-const designerAgentId = `00000000-0000-4000-8000-${suite}00000022`
-
-const userIds = [stewardUserId, otherMemberUserId, orgOwnerUserId]
-
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-
-const seed = async (prisma: PrismaClient) => {
-  await prisma.organization.create({ data: { id: orgId, name: `designer-tools-${suite}` } })
-  await prisma.user.createMany({
-    data: userIds.map((id, index) => ({
-      displayName: `Designer tools ${index}`,
-      email: `designer-tools-${suite}-${index}@test.local`,
-      id,
-    })),
-  })
-  await prisma.organizationMember.createMany({
-    data: [
-      { organizationId: orgId, role: 'member', userId: stewardUserId },
-      { organizationId: orgId, role: 'member', userId: otherMemberUserId },
-      { organizationId: orgId, role: 'owner', userId: orgOwnerUserId },
-    ],
-  })
-  await prisma.project.create({
-    data: { id: projectId, name: `p-${suite}`, organizationId: orgId },
-  })
-  await prisma.team.create({ data: { id: teamId, name: `t-${suite}`, projectId } })
-  await prisma.teamMember.createMany({ data: userIds.map((userId) => ({ teamId, userId })) })
-  await prisma.project.create({
-    data: { id: otherProjectId, name: `p2-${suite}`, organizationId: orgId },
-  })
-  await prisma.team.create({ data: { id: otherTeamId, name: `t2-${suite}`, projectId: otherProjectId } })
-  await prisma.teamMember.create({ data: { teamId: otherTeamId, userId: orgOwnerUserId } })
-  await prisma.channel.createMany({
-    data: [
-      {
-        id: channelId,
-        label: `pub-${suite}`,
-        organizationId: orgId,
-        projectId,
-        slug: `pub-${suite}`,
-        teamId,
-        visibility: 'public',
-      },
-      {
-        id: designerChannelId,
-        label: `designer-${suite}`,
-        organizationId: orgId,
-        projectId,
-        slug: `designer-${suite}`,
-        teamId,
-        visibility: 'public',
-      },
-    ],
-  })
-  await prisma.thread.create({
-    data: { channelId: designerChannelId, id: threadId, title: `t-${suite}` },
-  })
-  await prisma.agent.createMany({
-    data: [
-      {
-        id: personOwnedAgentId,
-        name: `Person owned ${suite}`,
-        organizationId: orgId,
-        ownerUserId: stewardUserId,
-        projectId,
-        role: 'assistant',
-        systemPrompt: 'Original instructions.',
-        teamId,
-      },
-      {
-        id: teamOwnedAgentId,
-        name: `Team owned ${suite}`,
-        organizationId: orgId,
-        projectId,
-        role: 'assistant',
-        teamId,
-      },
-      {
-        id: designerAgentId,
-        name: `Agent Designer ${suite}`,
-        organizationId: orgId,
-        role: 'agent designer',
-        systemManaged: true,
-        systemPrompt: 'Blueprint instructions.',
-      },
-    ],
-  })
-  await prisma.agentBinding.createMany({
-    data: [
-      { agentId: personOwnedAgentId, channelId },
-      { agentId: teamOwnedAgentId, channelId },
-    ],
-  })
-}
-
-const cleanup = async (prisma: PrismaClient) => {
-  await prisma.agentBinding.deleteMany({
-    where: { channelId: { in: [channelId, designerChannelId] } },
-  })
-  await prisma.thread.deleteMany({ where: { id: threadId } })
-  // Updating an agent writes its canonical core documents into a knowledge
-  // space the agent owns; that home references the agent, so it goes first.
-  await prisma.knowledgeSpace.deleteMany({ where: { organizationId: orgId } })
-  await prisma.agent.deleteMany({ where: { organizationId: orgId } })
-  await prisma.channel.deleteMany({ where: { id: { in: [channelId, designerChannelId] } } })
-  await prisma.teamMember.deleteMany({ where: { teamId: { in: [teamId, otherTeamId] } } })
-  await prisma.team.deleteMany({ where: { id: { in: [teamId, otherTeamId] } } })
-  await prisma.project.deleteMany({ where: { id: { in: [projectId, otherProjectId] } } })
-  await prisma.organizationMember.deleteMany({ where: { userId: { in: userIds } } })
-  await prisma.user.deleteMany({ where: { id: { in: userIds } } })
-  await prisma.organization.deleteMany({ where: { id: orgId } })
-}
-
-const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
-  const prisma = new PrismaClient()
-  try {
-    await cleanup(prisma)
-    await seed(prisma)
-    await run(prisma)
-  } finally {
-    await cleanup(prisma)
-    await prisma.$disconnect()
-  }
-}
-
-const buildContext = async (
-  prisma: PrismaClient,
-  userId: string,
-  // The team the run acts in; its room is loaded without one, so this is it.
-  selectedTeamId = teamId,
-): Promise<BuiltinToolRuntimeContext> =>
-  ({
-    actorContext: await prepareLocalFixtureActor(prisma, {
-      actionContext: { requestId: `request-${suite}`, teamId: selectedTeamId },
-      actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-      tenant: {
-        organizationId: orgId,
-        projectId: selectedTeamId === teamId ? projectId : otherProjectId,
-        teamId: selectedTeamId,
-      },
-    }),
-    agentId: designerAgentId,
-    agentKind: 'shared',
-    channel: {
-      id: designerChannelId,
-      organizationId: orgId,
-      systemChannelType: 'system_agent',
-    },
-    consumedSources: createConsumedSourceSink(),
-    ledgerIdentity: null,
-    prisma,
-    realtimeTransport: {},
-    run: { id: `run-${suite}`, interactive: true, messageId: `message-${suite}`, threadId },
-    toolCallId: `call-${suite}`,
-  }) as unknown as BuiltinToolRuntimeContext
 
 const refusal = async (promise: Promise<unknown>): Promise<string> => {
   try {
@@ -256,23 +87,14 @@ dbTest('agent_read cannot reach an agent the person could not list', async () =>
   })
 })
 
-dbTest('agent_update rewrites only the fields it was given', async () => {
-  await withDb(async (prisma) => {
+dbTest('agent_update cannot publish core instructions with the owner’s acting proof', async () => {
+  await withDb(async prisma => {
+    const before = await prisma.agent.findUniqueOrThrow({ where: { id: personOwnedAgentId } })
     const result = await runAgentUpdateTool(await buildContext(prisma, stewardUserId), {
-      agentId: personOwnedAgentId,
-      systemPrompt: 'Rewritten instructions.',
+      agentId: personOwnedAgentId, systemPrompt: 'Rewritten instructions.', name: 'Changed',
     })
-    assert.match(result.outputPreview, /Updated agent/)
-    // Instructions are canonical core documents now; the agent row no longer
-    // carries them, so the rewrite is read back through the core reader.
-    const core = await readCanonicalAgentCore(prisma, fileServiceFor(prisma), {
-      agentId: personOwnedAgentId,
-      organizationId: orgId,
-    })
-    assert.equal(core?.systemPrompt, 'Rewritten instructions.')
-    const stored = await prisma.agent.findUniqueOrThrow({ where: { id: personOwnedAgentId } })
-    assert.equal(stored.name, `Person owned ${suite}`)
-    assert.equal(stored.role, 'assistant')
+    assert.match(result.outputPreview, /AGENT_CORE_HUMAN_REQUIRED/)
+    assert.deepEqual(await prisma.agent.findUniqueOrThrow({ where: { id: personOwnedAgentId } }), before)
   })
 })
 
@@ -543,5 +365,90 @@ dbTest('agent_avatar_generate says a deployment cannot draw rather than failing 
       select: { avatarAttachmentId: true },
     })
     assert.equal(unchanged?.avatarAttachmentId, null)
+  })
+})
+
+for (const action of ['publish_draft', 'keep_published'] as const) {
+  dbTest('admission pins the published instructions across ' + action, async () => {
+    await withDb(async prisma => {
+      const { actorContext } = await buildContext(prisma, stewardUserId)
+      const files = fileServiceFor(prisma)
+      const agentId = personOwnedAgentId
+      const options = { readMarkdownAttachment: async (id: string, org: string) =>
+        (await files.openStream(id, org))?.stream ?? null }
+      const provider = createNativeKnowledgeProvider(prisma, options)
+      const admit = async (runId?: string, viewer = actorContext) => {
+        const run = runId ? await prisma.run.findUniqueOrThrow({ where: { id: runId }, include: { agent: true } })
+          : await prisma.run.create({ data: { agentId, threadId, status: 'running' }, include: { agent: true } })
+        const { coreDocuments } = await admitRunAgentCore({ organizationId: orgId, prisma, run,
+          payload: { actorContext: viewer, runId: run.id } as RunExecuteJobPayload })
+        return { runId: run.id, identity: coreDocuments!.find(d => d.role === 'identity')! }
+      }
+      const before = await admit()
+      const { pageId } = await prisma.agentCoreDocument.findFirstOrThrow({ where: { agentId, role: 'identity' } })
+      await prisma.knowledgePageVersion.update({ where: { id: before.identity.versionId }, data: { versionNumber: 4 } })
+      await prisma.knowledgePageVersionBasisScope.create({ data: { organizationId: orgId,
+        versionId: before.identity.versionId, scopeType: 'organization', scopeId: orgId } })
+      const stored = await files.store({ attribution: { organizationId: orgId, actorType: 'user', actorId: stewardUserId },
+        organizationId: orgId, uploaderId: stewardUserId, knowledgePageId: pageId, filename: 'AGENTS.md',
+        mime: 'text/markdown', body: Readable.from([Buffer.from('Revised instructions.')]) })
+      const draft = await provider.addFileVersion({ organizationId: orgId, pageId, attachmentId: stored.attachment.id,
+        authorType: 'user', authorId: stewardUserId })
+      assert.ok(draft)
+      await prisma.knowledgePageVersion.update({ where: { id: draft.id }, data: { versionNumber: 9 } })
+      await prisma.knowledgePageVersionBasisScope.create({ data: { organizationId: orgId, versionId: draft.id,
+        scopeType: 'user', scopeId: stewardUserId } })
+      const preview = await buildContext(prisma, stewardUserId)
+      const refusal = await runAgentUpdateTool(preview, { agentId, systemPrompt: 'New instructions' })
+      assert.match(refusal.outputPreview, /AGENT_CORE_DRAFT_PENDING.*v4.*v9/)
+      const basis = preview.consumedSources!.list().map(scope => scope.scopeId)
+      for (const id of [agentId, orgId, stewardUserId]) assert.ok(basis.includes(id))
+      for (const patch of [{ status: 'archived' as const }, { status: 'draft' as const, deletedAt: new Date() }]) {
+        await prisma.knowledgePage.update({ where: { id: pageId }, data: patch })
+        const hidden = await runAgentUpdateTool(await buildContext(prisma, stewardUserId), { agentId, systemPrompt: 'x' })
+        assert.doesNotMatch(hidden.outputPreview, /DRAFT_PENDING|v9/)
+      }
+      await prisma.knowledgePage.update({ where: { id: pageId }, data: { status: 'draft', deletedAt: null } })
+      assert.equal((await admit()).identity.versionId, before.identity.versionId)
+      await reconcileAgentCoreDocument(prisma, files, options, { organizationId: orgId, agentId,
+        assertPublicationAllowed: async () => {},
+        actor: { organizationId: orgId, teamId, userId: stewardUserId, sourceActor: actorContext },
+        role: 'identity', pageId, action,
+        expectedPublishedVersionId: before.identity.versionId, expectedLatestVersionId: draft.id })
+      assert.equal((await admit(before.runId)).identity.versionId, before.identity.versionId)
+      if (action === 'keep_published') {
+        const teammate = await buildContext(prisma, otherMemberUserId)
+        assert.equal((await admit(undefined, teammate.actorContext)).identity.markdown, 'Original instructions.')
+      }
+      const fresh = await admit()
+      assert.notEqual(fresh.identity.versionId, before.identity.versionId)
+      assert.equal(fresh.identity.markdown, action === 'publish_draft' ? 'Revised instructions.' : 'Original instructions.')
+    })
+  })
+}
+
+dbTest('missing blank instructions with a pending draft retain the worker recovery error', async () => {
+  await withDb(async prisma => {
+    const agentId = personOwnedAgentId
+    const { actorContext } = await buildContext(prisma, stewardUserId)
+    const files = fileServiceFor(prisma)
+    const admit = async () => {
+      const run = await prisma.run.create({ data: { agentId, threadId, status: 'running' }, include: { agent: true } })
+      return admitRunAgentCore({ organizationId: orgId, prisma, run,
+        payload: { actorContext, runId: run.id } as RunExecuteJobPayload })
+    }
+    await admit()
+    const { pageId, page } = await prisma.agentCoreDocument.findFirstOrThrow({
+      where: { agentId, role: 'working_rules' }, include: { page: { include: { publishedVersion: true } } } })
+    const attribution = { organizationId: orgId, actorType: 'user' as const, actorId: stewardUserId }
+    const stored = await files.store({ attribution, organizationId: orgId, uploaderId: stewardUserId,
+      knowledgePageId: pageId, filename: 'personality.md', mime: 'text/markdown', body: Readable.from(['Brief']) })
+    const provider = createNativeKnowledgeProvider(prisma, { readMarkdownAttachment: async (id, org) =>
+      (await files.openStream(id, org))?.stream ?? null })
+    await provider.addFileVersion({ organizationId: orgId, pageId, attachmentId: stored.attachment.id,
+      authorType: 'user', authorId: stewardUserId })
+    await files.delete(page.publishedVersion!.attachmentId!, orgId, attribution)
+    await assert.rejects(admit(), { message: 'Markdown attachment bytes not found' })
+    assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId } }), 2)
   })
 })

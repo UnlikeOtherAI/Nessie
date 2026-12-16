@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import { agentInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { isAgentCoreDocumentPage, type KnowledgePageRecord, type KnowledgeSpaceRecord, type SpaceViewer } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/runtime'
@@ -18,7 +18,8 @@ export const canViewerReachProject = (viewer: SpaceViewer, projectId: string): b
 
 /** Publication policy follows the reviewed page and its notebook, including agent-scoped denies. */
 export const documentPublicationPolicy = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, page: KnowledgePageRecord, space: KnowledgeSpaceRecord,
+  prisma: Prisma.TransactionClient, actor: AuthorizedActionContext,
+  page: Pick<KnowledgePageRecord, 'id' | 'projectId'>, space: Pick<KnowledgeSpaceRecord, 'ownerAgentId'>,
 ): Promise<PolicyDecision> => {
   const target = { ...actor, tenant: { ...actor.tenant, projectId: parseProjectId(page.projectId) },
     actionContext: { ...actor.actionContext,

@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { assertRunAdmission } from '@nessie/db'
+import { PrismaClient } from '@prisma/client'
+import { runWorkerReportTool } from '../../src/run/generic-worker-result.js'
+import { sweepAgentDelegations } from '../../src/run/delegation/reconcile.js'
+import { runSpawnSubtaskTool } from '../../src/run/subtask-tools.js'
+import { specialistFixture } from './specialist-fixture.js'
+import { assertGlobalQueuesQuiet } from './support.js'
+
+export const researchFixture = async (park = false) => {
+  const { seedRun } = await import('../../test-harness/pipeline.js')
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const f = await specialistFixture(prisma)
+  const { agentId, teamId, projectId, channelId, threadId, organizationId, ownerId: userId } = f.team
+  try {
+    await prisma.agent.update({ where: { id: agentId }, data: { visibility: 'team', delegationMode: 'none' } })
+    await prisma.teamMember.create({ data: { teamId, userId, role: 'owner' } })
+    await prisma.projectMember.create({ data: { projectId, userId, role: 'owner' } })
+    await prisma.run.update({ where: { id: f.team.runId }, data: { status: 'completed' } })
+    const question = 'Porovnej možnosti pro duben. Kterou doporučuješ?'
+    const brief = 'Compare the April dates against the internal calendar.'
+    const secret = 'Private launch date 17 April.'
+    const seeded = await seedRun(prisma, { ...f.team, userId }, question, 'owner', { threadId })
+    await assertRunAdmission(prisma, seeded.payload)
+    const root = await prisma.run.update({ where: { id: seeded.runId }, data: { status: 'running' } })
+    Object.assign(f.context.run, { id: root.id, messageId: seeded.messageId })
+    Object.assign(f.context.runContext!.run, root)
+    f.context.actorContext = seeded.payload.actorContext
+    f.context.toolCallId = randomUUID()
+    const calendar = await prisma.channel.create({ data: { teamId, projectId, organizationId,
+      visibility: 'private', slug: randomUUID(), label: 'Calendar', members: { create: [{ userId }] } } })
+    await runSpawnSubtaskTool(f.context, { role: 'researcher', task: brief })
+    const assignment = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: root.id } })
+    assert.equal(assignment.requestingUserId, userId)
+    assert.equal(assignment.returnThreadId, threadId)
+    assert.equal((assignment.workerAssignment as { task: string }).task, brief)
+    await f.complete(f.context, 'Checking sources.')
+    await sweepAgentDelegations(prisma)
+    const child = await f.childContext(assignment)
+    child.consumedSources!.add({ scopeType: 'channel', scopeId: calendar.id })
+    child.consumedSources!.addPrivateConversationSource({ sourceChannelId: calendar.id, sourceAuthorUserId: userId })
+    if (park) {
+      await runWorkerReportTool(child, { version: 1, state: 'needs_capability',
+        summary: secret, evidence: [], missingCapabilityIds: ['knowledge'] })
+      await prisma.run.update({ where: { id: child.run.id }, data: { status: 'waiting_input' } })
+      await prisma.runCheckpoint.create({ data: { sources: { version: 1, links: [], investigationReceipts: [] },
+        organizationId, runId: child.run.id, agentId: child.agentId, threadId: child.run.threadId,
+        reason: 'needs_capability', note: 'Check the calendar.' } })
+      await prisma.agentDelegation.update({ where: { id: assignment.id }, data: {
+        status: 'awaiting_input',
+      } })
+    } else await f.complete(child, secret)
+    const cleanup = async () => { await f.cleanup(); await prisma.$disconnect() }
+    return { prisma, f, root, assignment, seeded, calendar, child, question, brief, secret, cleanup,
+      userId, teamId, projectId, organizationId, agentId, threadId, channelId }
+  } catch (error) {
+    await f.cleanup()
+    await prisma.$disconnect()
+    throw error
+  }
+}

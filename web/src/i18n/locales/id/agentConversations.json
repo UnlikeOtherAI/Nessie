@@ -32,7 +32,8 @@
       "Kirim untuk memulai percakapan. Mulai percakapan baru ketika Anda berganti topik. Untuk melanjutkan dengan konteks yang sama, buka kembali percakapan sebelumnya dan sebutkan pesan atau file yang ingin Anda gunakan.",
       "Atau tekan pertanyaan di bawah <strong>Coba tanyakan</strong> untuk mengirimkannya sebagai pesan pertama Anda. Sampai Anda berbicara dengan agen, pertanyaannya hanya satu; setelah itu, tiga yang diambil dari percakapan terbaru Anda dengannya.",
       "Untuk melanjutkan topik sebelumnya, pilih percakapannya dari daftar. <strong>Percakapan baru</strong> di daftar itu membuka percakapan kosong.",
-      "Agen menjawab dalam percakapan. Statusnya ditampilkan di daftar di samping setiap percakapan."
+      "Agen menjawab dalam percakapan. Statusnya ditampilkan di daftar di samping setiap percakapan.",
+      "Anda bisa keluar selagi agen meneliti pertanyaan Anda. Jawabannya tetap ada di sini meski Anda membisukan notifikasi. Lanjutkan di obrolan atau hubungi agen jika tombol panggilan tersedia."
     ]
   },
   "channels": {

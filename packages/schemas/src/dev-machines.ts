@@ -217,6 +217,20 @@ export const DevPlacementViewSchema = z.object({
 export type DevPlacementView = z.infer<typeof DevPlacementViewSchema>
 
 export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true, projects: true })
+const t3Model = z.string().min(1).max(200)
+export const DevT3SelectionSchema = z.object({
+  environmentId: z.string().uuid(), t3ProjectId: z.string().min(1).max(200),
+  choiceId: z.string().min(1).max(200), model: t3Model, effort: z.string().min(1).max(64).optional(),
+  reason: z.string().trim().min(1).max(300), observedAt: time,
+}).strict()
+export const DevT3ReadinessInputSchema = z.object({
+  projectId: z.string().uuid().optional().describe('Nessie project. Required outside ticket work.'),
+  environmentId: z.string().uuid().optional(), t3ProjectId: z.string().min(1).max(200).optional(),
+  announced: z.array(t3Model).max(20).optional(), selection: DevT3SelectionSchema.optional(),
+}).strict()
+export type DevT3ReadinessInput = z.infer<typeof DevT3ReadinessInputSchema>
+export type DevT3Selection = z.infer<typeof DevT3SelectionSchema>
+
 export const DevAgentCapacitySchema = z.object({
   machines: z.array(DevMachineSchema.pick({ id: true, label: true, sessions: true, now: true, load: true }).extend({
     kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(), allowances: z.array(DevAllowanceSchema),

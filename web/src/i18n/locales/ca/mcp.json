@@ -387,7 +387,7 @@
       "archiveUpload": "Demaneu a l’assistent connectat que pugi un ZIP a Documents. Pot conservar l’arxiu, descomprimir-lo en una carpeta o importar un <code>.wf.zip</code> com a esquema d’interfície editable.",
       "rows": {
         "boardsRead": "Projectes, taulers i tiquets, amb els seus comentaris, fitxers, etiquetes, tipus i llistes de comprovació",
-        "boardsWrite": "Crea, edita i mou tickets. Elimina definitivament els tickets de Nessie i elimina elements de llista de comprovació o llistes senceres.",
+        "boardsWrite": "Crea taulers als projectes que pots editar. Crea, edita i mou tickets. Elimina definitivament els tickets de Nessie i elimina elements de llista de comprovació o llistes senceres.",
         "documentsRead": "Llegeix espais de coneixement, documents, fulls de càlcul i taules accessibles.",
         "documentsWrite": "Crea espais de documents d'equip i edita documents i fulls de càlcul. Canvia taules i elimina files, columnes o taules. Gestiona la política d'acompartiment i revoca enllaços públics quan sigui permès.",
         "clientsRead": "Llegeix converses, contactes, butlletins informatius, informes d'entrega i configuracions de canal als quals pots accedir.",

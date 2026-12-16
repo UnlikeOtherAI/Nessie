@@ -1,3 +1,4 @@
+import { AgentCoreConflictError } from './agent-core-drafts.js'
 import { Readable } from 'node:stream'
 
 import type { PrismaClient } from '@prisma/client'
@@ -86,9 +87,11 @@ const readCore = async (
   agentId: string,
   organizationId: string,
   authorize?: Parameters<typeof loadActiveAgentCoreDocuments>[1]['authorize'],
+  allowProvenEmpty = false,
 ): Promise<ActiveCoreDocument[]> => loadActiveAgentCoreDocuments(prisma, {
   agentId,
   authorize,
+  allowProvenEmpty,
   organizationId,
   readMarkdownAttachment: async (attachmentId, tenantId) => {
     const opened = await files.openStream(attachmentId, tenantId)
@@ -152,6 +155,7 @@ export const readCanonicalAgentCore = async (
   input: {
     agentId: string
     authorize?: Parameters<typeof loadActiveAgentCoreDocuments>[1]['authorize']
+    allowProvenEmpty?: boolean
     organizationId: string
   },
 ): Promise<CanonicalAgentCore | null> => {
@@ -164,7 +168,7 @@ export const readCanonicalAgentCore = async (
     files,
     input.agentId,
     input.organizationId,
-    input.authorize,
+    input.authorize, input.allowProvenEmpty,
   ))
 }
 
@@ -303,7 +307,7 @@ export const ensureCanonicalAgentCore = async (
     }
     return core
   }
-  throw new Error('Agent instructions changed while documents were being prepared; retry the operation')
+  throw new AgentCoreConflictError('AGENT_CORE_STALE')
 }
 
 /**
@@ -318,6 +322,7 @@ export const writeCanonicalAgentCore = async (
   files: FileService,
   input: {
     actor: AgentEditActor
+    viewer?: import('./agent-core-drafts.js').CoreDraftViewer
     agentId: string
     attribution: LedgerAttribution
     organizationId: string
@@ -367,6 +372,7 @@ export const writeCanonicalAgentCore = async (
     attribution: input.attribution, uploaderId: input.userId,
   })
   let existing = await readCanonicalAgentCore(prisma, files, {
+    allowProvenEmpty: true,
     agentId: input.agentId, organizationId: input.organizationId,
   })
   if (!existing) {
@@ -398,7 +404,7 @@ export const writeCanonicalAgentCore = async (
         projectId,
         spaceId: home.spaceId,
       })
-      if (migrated.kind === 'stale') throw new Error('Agent instructions changed while the core was being migrated')
+      if (migrated.kind === 'stale') throw new AgentCoreConflictError('AGENT_CORE_STALE')
       if (migrated.kind === 'already_migrated') {
         await deleteStaged(
           files,
@@ -462,11 +468,12 @@ export const writeCanonicalAgentCore = async (
       })
     }
     const result = await provider.updateAgentCoreDocuments({
-      agentId: input.agentId, authorId: input.userId, authorType: 'user', drafts, organizationId: input.organizationId,
+      agentId: input.agentId, authorId: input.userId, authorType: 'user', drafts, viewer: input.viewer,
+      organizationId: input.organizationId,
       projectId, spaceId: home.spaceId,
       ...(input.versionIntent ? { versionIntent: input.versionIntent } : {}),
     })
-    if (result.kind === 'stale') throw new Error('Agent instructions changed while you were editing; reload and retry')
+    if (result.kind === 'stale') throw new AgentCoreConflictError('AGENT_CORE_STALE')
     released = result.releasedAttachmentIds ?? []
   } catch (error) {
     await deleteStaged(files, drafts.map((draft) => draft.attachmentId), input.organizationId, input.attribution)
@@ -474,5 +481,5 @@ export const writeCanonicalAgentCore = async (
   }
   // Committed: the versions these edits replaced no longer name their bytes.
   await deleteStaged(files, released, input.organizationId, input.attribution)
-  return toCanonical(await readCore(prisma, files, input.agentId, input.organizationId))
+  return toCanonical(await readCore(prisma, files, input.agentId, input.organizationId, undefined, true))
 }

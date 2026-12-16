@@ -440,56 +440,35 @@ The Clients tools, their scopes and the person-only steps are in
 
 ## Agents
 
-Two scopes reach the team's agents. `agents_read` lists the agents the person
-can see, reads one with its instructions and settings, and reads the team
-around it, its skills, memory switch, conversations, triggers, tools and
-computers. `agents_write` creates an agent, changes everything its pages
-change for an agent the person may edit, and gives agents sub-agents.
+`agents_read` covers visible agents, instructions, settings, teams, skills, memory settings,
+conversations, triggers, tools and computers. `agents_write` allows creation, authorised edits
+and sub-agent assignments. Clients that request no scopes are offered both. The person owns
+each agent they create. It acts on the team’s work and spends team credits.
 
-- **`agents_write` permits changes to agents.** An
-  agent a program creates spends the team's credits when it runs and acts on
-  the team's work. A client that names no scope is offered both.
-- **Each tool calls the function the person's own screen calls**
-  (`api/src/mcp/tools/agents.ts`). `nessie_agent_create` and
-  `nessie_agent_update` call `createAgentForPerson` and `updateAgentForPerson`
-  (`api/src/services/agent-creation.ts`, `agent-configuration.ts`), which
-  `POST /api/v1/agents` and `PUT /api/v1/agents/:agentId` call too. The sub-agent
-  tools call the Sub-agents tab's services
-  ([specialist teams](specialist-teams.md#ready-made-sub-agents)):
-  `nessie_agent_team_get` reads the team and `nessie_agent_sub_agent_write`
-  hires a ready-made agent, sets an existing agent's role or removes it.
-  So a created agent is owned by the person, an edit needs that person's edit
-  authority over the agent, and connecting two agents needs it over both.
-- **The call carries its own proof of the person's place in the team.** Request
-  admission gives a session request a human-authority receipt that the agent
-  services consume before a change. An MCP call has none, so each agent tool
-  prepares one from the endpoint's own admission
-  (`prepareActorHumanAuthority`) before it calls a service. Without it every
-  edit is refused as an inactive membership.
-- **For text inference, a program names the level**, as a person does
-  ([model levels](inference-model-availability.md)), and `visibility` is
-  required on create: a private agent can never be made the team's later.
-- [Telephone voice tools](voice-calling.md#agent-telephone-voice-over-mcp) use
-  `agents_read` to read the catalogue and the agent’s choice and `agents_write`
-  to change it. The Personal Assistant follows the same organisation admin
-  check as its Settings page.
-- **The rest of the agent's pages** (`api/src/mcp/tools/agent-access.ts`,
-  `agent-settings.ts`, `agent-triggers.ts`), each over the function its
-  route calls:
-  - `nessie_agent_update` also takes the About tab's reasoning effort, working
-    context, call voice, to-dos switch (an organisation owner's or admin's) and
-    default run credit cap, which is advice to each run and never stops paid
-    work. `nessie_agent_get` returns them with the fixed
-    delegation mode and surface policy, the conversations the agent is in, and
-    `coreDocuments`: the `AGENTS.md` and `personality.md` page ids.
-  - **Instruction files go through the docs tools.** `nessie_doc_get` marks
-    one with `agentInstructions`; `nessie_doc_source_update` saves a new
-    version and `nessie_doc_update` changes its summary. Both ask
-    `agentCoreDocumentEditRefusal`, the page PATCH's own check (a person with
-    the agent page's edit authority), with the call's prepared proof of the
-    person's place in the team, and keep the fixed Markdown filename
-    (`AGENT_CORE_FILENAME_REQUIRED`, `AGENT_CORE_FILE_REQUIRED`). Notebook
-    write access alone is never enough.
+- `api/src/mcp/tools/agents.ts` shares the UI services. `nessie_agent_create` and `POST /api/v1/agents`
+  use `createAgentForPerson` in `agent-creation.ts`. `nessie_agent_update` and `PUT /api/v1/agents/:agentId`
+  use `updateAgentForPerson` in `agent-configuration.ts`.
+- [Sub-agents](specialist-teams.md#ready-made-sub-agents) share the tab’s services.
+  `nessie_agent_team_get` reads the team. `nessie_agent_sub_agent_write` hires a ready-made agent,
+  sets a role or removes an agent. Connecting two agents requires edit authority over both.
+- For pending instruction drafts, [send the person to About](agent-documents.md#reviewing-instruction-drafts).
+- Each MCP tool prepares its human-authority receipt with `prepareActorHumanAuthority`
+  from the endpoint’s admission before calling a service. Without it, membership appears inactive.
+- Specify the [model level](inference-model-availability.md) and, on creation, `visibility`.
+  A private agent cannot become a team agent.
+- [Telephone voice tools](voice-calling.md#agent-telephone-voice-over-mcp) require `agents_read`
+  for the catalogue and selection, and `agents_write` for changes. The Personal Assistant requires
+  the same organisation admin check as Settings.
+- `agent-access.ts`, `agent-settings.ts` and `agent-triggers.ts` in `api/src/mcp/tools/` use the route services.
+  - `nessie_agent_update` accepts reasoning effort, working context, call voice, the to-dos switch
+    (organisation owner or admin) and the advisory default run credit cap. The cap never stops paid work.
+    `nessie_agent_get` returns these, the fixed delegation mode and surface policy, conversations and
+    `coreDocuments` with the page IDs for `AGENTS.md` and `personality.md`.
+  - `nessie_doc_get` identifies instruction files with `agentInstructions`. `nessie_doc_source_update`
+    saves a version and `nessie_doc_update` changes the summary. Both use the page PATCH’s
+    `agentCoreDocumentEditRefusal` with the prepared receipt. Editing requires agent field authority
+    and the canonical Markdown filename (`AGENT_CORE_FILENAME_REQUIRED`, `AGENT_CORE_FILE_REQUIRED`).
+    Notebook write access alone is insufficient.
   - Read skills and memory with `nessie_agent_config_get` using `aspect`.
     Change them with `nessie_agent_skills_set` against the policy's revision
     or `nessie_agent_update` with `memoryEnabled` in a separate call.
@@ -750,6 +729,19 @@ updated.
 
 For boards and tickets, use `nessie_project_list` to find the `projectId`.
 
+In the `projects` section, run `nessie_board_create` through `nessie_tool_run_write`
+with `projectId`, `name` and a new UUID as `idempotencyKey`. The paired person
+needs `boards_write` and permission to change that project in the selected team.
+Optional `copyFromBoardId` copies columns and ticket types from an active board
+in the same project. The answer contains `board.id`, `board.name`, `board.columns`,
+`types` (use `role: "epic"` for an epic) and, when the team address resolves,
+`boardUrl`. After a lost reply, repeat the same call on the same connection
+in the same team. OAuth refresh keeps the credential ID. Keys are independent
+across organisations, teams, people and credentials. Within that scope, changing
+the project, name or copy source returns a conflict. An archived board returns
+`archived: true` without a link. A deleted board leaves the key spent.
+See [board creation](board-lifecycle.md#paired-board-creation).
+
 `nessie_task_search` (`boards_read`) calls the Search page's
 `searchTasksForUser`, which runs `ticket_search`'s `searchProjectTasks`. Its
 inputs mirror `TicketSearchFilters` (one `assignee` for a person or agent;
@@ -784,19 +776,6 @@ does not take `attachmentIds`: `nessie_task_attachment_add` puts a file on a
 ticket that exists. The project's access is decided before the board, labels,
 type or epic is read. A new ticket is announced to the open boards of its team,
 as one made in Nessie is.
-
-`nessie_task_assignee_list` and `nessie_task_assign` (`boards_read`,
-`boards_write`) read and assign as the person, admitted first with
-`admitMcpAgentActor` exactly as the agent tools are. The endpoint's team actor
-carries no prepared human authority, and in a UOA team the agent entitlement
-(`listAgentsForUser`, `isAgentAccessibleToActor`) reads only a prepared actor,
-so without admission the list held people and no agents while
-`nessie_agent_list` showed the same account its agents. An agent assignee on
-`nessie_task_create` is checked against the same admitted actor. A UOA outage
-answers `AUTHORIZATION_UNAVAILABLE` and an identity outside the selected team
-answers `NOT_A_MEMBER`; neither is ever an empty list.
-`api/test/mcp-task-assignment-uoa-db.test.ts` holds this against a UOA-shaped
-team.
 
 `documents` on `nessie_task_get` lists the linked pages the person may read
 (`listTaskDocumentLinks`, `knowledge_page` view policy, `documents_read`). A

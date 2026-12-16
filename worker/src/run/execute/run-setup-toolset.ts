@@ -1,3 +1,4 @@
+import { VOICE_READ_ONLY, VOICE_READ_TOOLS } from './run-tool-restrictions.js'
 import { loadSentryTriageScope, sentryTriageMcpToolset, sentryTriageToolIds,
   sentryTriageWithheldTools, SENTRY_TRIAGE_REFUSAL } from './sentry-triage-scope.js'
 import { genericWorkerOperationIds } from '../generic-worker-assignment.js'
@@ -211,6 +212,7 @@ export const admitRunToolset = async (
       // carries a slug, and the tool is omitted from its schema array rather
       // than offered and denied.
       agentSystemSlug: context.agent.systemSlug ?? null,
+      systemManaged: context.agent.systemManaged === true,
       identityToolIds,
       projectDelegatedToolIds,
       projectOperatorToolIds,
@@ -253,6 +255,10 @@ export const admitRunToolset = async (
     for (const id of resolvedAllowedIds) if (!BOARD_RESEARCH_BUILTIN_TOOL_IDS.has(id)) resolvedAllowedIds.delete(id)
   } else resolvedAllowedIds.delete('ticket_research_ready')
 
+  const voiceReadOnly = context.voiceHandoff && context.agent.agentKind === 'shared'
+  if (voiceReadOnly) {
+    for (const id of resolvedAllowedIds) if (!VOICE_READ_TOOLS.has(id)) resolvedAllowedIds.delete(id)
+  }
   const resolvedToolIds = genericWorkerOperationIds(context.workerAssignment ?? null, resolvedAllowedIds)
   // A spawned child shares its parent's documents home. The PA is
   // system-managed and writes personal artifacts to its user's My Docs, so it
@@ -282,7 +288,9 @@ export const admitRunToolset = async (
   // A customer's wake keeps its own confinement until it is fired as a
   // catalogue event; any other run is confined by its internal event, if any.
   const packageEditor = context.agent.systemSlug === 'wireframe-designer'
-  const foreignToolsets: typeof runForeignToolsets = packageEditor
+  const foreignToolsets: typeof runForeignToolsets = voiceReadOnly
+    ? async () => confinedRunToolsets(VOICE_READ_ONLY)
+    : packageEditor
     ? async () => confinedRunToolsets('This editor works only with the selected wireframe or HTML file.')
     : context.emailTriggerReply
     ? async () => confinedRunToolsets(EMAIL_REPLY_SCOPE_REFUSAL)
@@ -319,7 +327,8 @@ export const admitRunToolset = async (
   // Read from the toolset the model actually holds, so "bound" is never said
   // of an operation the toolset dropped. A DeepWater handoff turn keeps its
   // server-authored prompt byte-identical, as it does for the checkpoint.
-  const executorReach = input.isHandoffTurn || context.emailTriggerReply || context.sentryTriageScope || packageEditor
+  const executorReach = input.isHandoffTurn || context.emailTriggerReply || context.sentryTriageScope
+    || packageEditor || voiceReadOnly
     ? null : await loadExecutorReachFacts(deps.prisma, {
     agentId: context.agent.id,
     channelId: context.channel.id,

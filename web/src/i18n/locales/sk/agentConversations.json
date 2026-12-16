@@ -32,7 +32,8 @@
       "Odošlite ju, aby ste začali konverzáciu. Keď zmeníte tému, začnite novú. Ak chcete pokračovať v rovnakom kontexte, znova otvorte predchádzajúcu konverzáciu a uveďte správu alebo súbor, ktorý má agent použiť.",
       "Alebo stlačte otázku pod <strong>Skúste sa opýtať</strong>, aby sa odoslala ako vaša prvá správa. Kým s agentom nehovoríte, ponúkne jednu otázku; potom tri, vybrané z vašich nedávnych konverzácií s ním.",
       "Ak chcete pokračovať v skoršej téme, vyberte jej konverzáciu zo zoznamu. <strong>Nová konverzácia</strong> v tomto zozname otvorí prázdnu.",
-      "Agent odpovedá v konverzácii. Jeho stav sa zobrazuje v zozname pri každej konverzácii."
+      "Agent odpovedá v konverzácii. Jeho stav sa zobrazuje v zozname pri každej konverzácii.",
+      "Kým agent hľadá odpoveď na vašu otázku, môžete odísť. Odpoveď tu zostane, aj keď stíšite upozornenia. Pokračujte v čete alebo agentovi zavolajte, ak je k dispozícii tlačidlo na volanie."
     ]
   },
   "channels": {

@@ -169,6 +169,14 @@ Scripts can also call a tool by its own name. See
   documents you can read. Results come 25 at a time (up to 50); pass
   `nextCursor` back to read the next page. A cursor works only for the
   connection that received it.
+- **New board.** In a project you can change, ask your paired app to create
+  a board or copy another board’s columns and ticket types. On `/mcp`, run
+  `nessie_board_create` with `nessie_tool_run_write` and `boards_write`.
+  Pass `projectId`, `name`, a fresh UUID as `idempotencyKey` and optionally
+  `copyFromBoardId` from an active board in the same project. If the reply is
+  lost, retry with the same arguments, connection and team. The result includes
+  a link when the board is active and the team address resolves. A retry
+  reports if the board was archived or deleted.
 - **Tickets:** `nessie_project_list` → `nessie_board_list` →
   `nessie_board_get` for a board's columns, ticket types and epics. It lists
   no tickets; `nessie_task_search` finds them, by board or by words. Then
@@ -319,7 +327,12 @@ Scripts can also call a tool by its own name. See
   `nessie_agent_sub_agent_remove` connect and disconnect agents you may edit.
   `nessie_agent_get` names the agent's `AGENTS.md` and `personality.md`
   pages, which `nessie_doc_source_read` and `nessie_doc_source_update` read
-  and save. The same connection changes an agent's skills
+  and save. A saved draft leaves the published instructions in use. Review
+  `pendingDrafts` in `nessie_agent_get` when it reports `coreState: draft_pending`.
+  Give the person the returned `aboutPath` to review the exact draft, choose
+  which version to use and confirm in Nessie. Both versions stay in history.
+  A paired app cannot make this choice.
+  The same connection changes an agent's skills
   (`nessie_agent_skills_get` / `_set`), memory switch
   (`nessie_agent_memory_get` / `_set`), team conversations
   (`nessie_agent_channels_list`, `nessie_agent_channel_add` / `_remove`),

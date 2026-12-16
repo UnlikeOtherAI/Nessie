@@ -62,7 +62,7 @@ const AgentDocumentsTeam = ({
       <div className="border-b border-[color:var(--sep)] p-3">
         <Notice className="flex flex-wrap items-center gap-2" size="sm" tone="warning">
           <span>
-            {core?.state === 'long'
+            {core?.state === 'long' || (core?.state === 'draft_pending' && core.long)
               ? t('documents.longAdvice')
               : t('documents.guidance')}
           </span>

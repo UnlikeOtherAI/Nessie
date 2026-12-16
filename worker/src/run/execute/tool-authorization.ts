@@ -242,6 +242,7 @@ export const authorizeToolExecution = async (
       // caller: the same row toolset assembly consulted, so a stale schema
       // (a deferred stub, a replayed call, a resumed approval) cannot smuggle
       // `agent_handoff` back into a global agent's run.
+      systemManaged: context.agent.systemManaged === true,
       ...(context.agent.systemSlug ? { agentSystemSlug: context.agent.systemSlug } : {}),
     },
   )

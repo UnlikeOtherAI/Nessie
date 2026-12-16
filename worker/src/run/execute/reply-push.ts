@@ -1,3 +1,7 @@
+import type { Prisma } from '@prisma/client'
+import { formatPushCopy } from '../../control/push-notification-copy.js'
+import { personUiLanguage } from '../person-ui-language.js'
+import type { ConversationReturn } from '../delegation/conversation-return.js'
 import { enqueueQueueJob } from '@nessie/db'
 import { notificationPreview } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -41,23 +45,11 @@ export const enqueueInteractiveReplyPush = async (
   if (!recipientUserId) return
 
   try {
-    await enqueueQueueJob(deps.prisma, {
-      idempotencyKey: `push:reply:${context.run.id}`,
-      payload: {
-        authorName: context.agent.name,
-        channelId: context.channel.id,
-        contentSnippet: notificationPreview(message.content, 140),
-        ...(message.contentVisibility ? { contentVisibility: message.contentVisibility } : {}),
-        interactiveReply: true,
-        mentionUserIds: [],
-        messageId: message.id,
-        organizationId: context.channel.organizationId,
-        recipientUserIds: [recipientUserId],
-        ...(context.replyRootMessageId ? { rootMessageId: context.replyRootMessageId } : {}),
-        threadId: context.run.threadId,
-      },
-      topic: 'push.dispatch',
-    })
+    await enqueueReplyPush(deps.prisma, {
+      authorName: context.agent.name, channelId: context.channel.id, organizationId: context.channel.organizationId,
+      rootMessageId: context.replyRootMessageId, rootRunId: context.run.id,
+      threadId: context.run.threadId, userId: recipientUserId,
+    }, message)
   } catch (error) {
     if (options.required) throw error
     // A response is already durable and visible in realtime. Retrying the run
@@ -69,4 +61,35 @@ export const enqueueInteractiveReplyPush = async (
       runId: context.run.id,
     })
   }
+}
+
+const enqueueReplyPush = async (
+  db: Pick<Prisma.TransactionClient, '$executeRaw'>,
+  target: Omit<ConversationReturn, 'agentId' | 'teamId' | 'questionId'>,
+  message: { id: string; content: string; contentVisibility?: 'full' | 'generic'; genericBody?: string },
+) => {
+  await enqueueQueueJob(db, {
+    idempotencyKey: `push:reply:${target.rootRunId}`,
+    payload: {
+      authorName: target.authorName, channelId: target.channelId,
+      contentSnippet: message.contentVisibility === 'generic' ? '' : notificationPreview(message.content, 140),
+      ...(message.contentVisibility ? { contentVisibility: message.contentVisibility } : {}),
+      ...(message.genericBody ? { genericBody: message.genericBody } : {}),
+      interactiveReply: true, mentionUserIds: [], messageId: message.id,
+      organizationId: target.organizationId, recipientUserIds: [target.userId],
+      ...(target.rootMessageId ? { rootMessageId: target.rootMessageId } : {}),
+      threadId: target.threadId,
+    },
+    topic: 'push.dispatch',
+  })
+}
+
+/** The message and its notification commit together. genericBody also prevents
+ * the dispatcher from restoring the model summary for an entitled device. */
+export const enqueueReturnPush = async (tx: Prisma.TransactionClient, target: ConversationReturn,
+  message: { id: string; content: string }, restricted: boolean) => {
+  await enqueueReplyPush(tx, target, restricted
+    ? { id: message.id, content: '', contentVisibility: 'generic',
+      genericBody: formatPushCopy(await personUiLanguage(tx, target.userId), 'genericReply') }
+    : { id: message.id, content: message.content, contentVisibility: 'full' })
 }

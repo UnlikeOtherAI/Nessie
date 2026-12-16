@@ -170,6 +170,7 @@
       "<strong>Mai multe opțiuni</strong> de sub instrucțiuni conține <strong>Ton și stil</strong>: cum vorbește agentul cu oamenii (alegeți un stil, cum ar fi <strong>Concis și direct</strong>, apoi modificați formularea) și vocea în care vorbește la un apel. Stilul său de lucru este păstrat în <code>personality.md</code>.",
       "<strong>Avansat</strong> → <strong>Documente</strong> este spațiul de documente propriu al agentului. Puneți acolo materialul de referință, iar el îl citește când lucrează. Un document poate fi partajat mai restrâns decât agentul.",
       "Dacă <strong>About</strong> afișează <strong>Restore required instructions</strong>, cineva a arhivat un fișier de care agentul are nevoie. Persoana care gestionează agentul poate alege <strong>Restore required file</strong> pentru a-l restaura cu istoricul salvat.",
+      "Dacă în fila <strong>Despre</strong> apare o schiță mai nouă, selectează <strong>Deschide schița</strong> pentru a o verifica. Alege <strong>Folosește schița v…</strong> sau <strong>Păstrează versiunea actuală</strong> și confirmă alegerea. Ambele versiuni rămân în istoric. Pentru a alege o versiune, trebuie să poți edita agentul și citi toate versiunile fișierului.",
       "Păstrați secretele în instrucțiuni și documente. Oricine poate citi documentele agentului le poate citi."
     ]
   },

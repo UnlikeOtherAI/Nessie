@@ -21,8 +21,9 @@ export const agentsSkill: SectionSkill = {
       + 'grants, the cloud browser and team rooms need an organisation owner or admin; a computer needs someone '
       + 'who manages it.',
     'A private agent stays its owner’s and can never become the team’s.',
-    'nessie_agent_get names the pages holding AGENTS.md and personality.md; read and save them with '
-      + 'nessie_doc_source_read and nessie_doc_source_update.',
+    'Find AGENTS.md and personality.md with nessie_agent_get. Read with nessie_doc_source_read. '
+      + 'nessie_doc_source_update saves a draft. The agent still uses the published version. '
+      + 'For pendingDrafts, direct the person to aboutPath to review and choose the version in Nessie.',
     'No tool here deletes or transfers an agent, sets its portrait or hires a Nessie recruit: the person does '
       + 'that in Nessie.',
     'nessie_agent_trigger_write (`action` delete) refuses a trigger that has fired; turn it off with `action` update. '
@@ -32,5 +33,5 @@ export const agentsSkill: SectionSkill = {
     { section: 'documents', for: 'An agent’s instruction files' },
     { section: 'clients-channels', for: 'The customer channels an agent answers' },
   ],
-  toolSetHash: '55aa4b3edfe3ecf6',
+  toolSetHash: '6fe7b8d8d1888a24',
 }

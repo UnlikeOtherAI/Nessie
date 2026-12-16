@@ -32,7 +32,8 @@
       "Nosūtiet ziņu, lai sāktu sarunu. Sāciet jaunu sarunu, kad maināt tēmu. Lai turpinātu ar to pašu kontekstu, atkārtoti atveriet iepriekšējo sarunu un pieminiet ziņu vai failu, ko aģentam jāizmanto.",
       "Vai nospiediet jautājumu zem <strong>Mēģiniet jautāt</strong>, lai to nosūtītu kā pirmo ziņu. Līdz brīdim, kad esat runājis ar aģentu, tas piedāvā vienu jautājumu; pēc tam — trīs, kas ņemti no jūsu pēdējām sarunām ar to.",
       "Lai turpinātu iepriekšēju tematu, sarakstā izvēlieties tā sarunu. Sarakstā <strong>Jauna saruna</strong> atver tukšu sarunu.",
-      "Aģents atbild sarunā. Tā statuss redzams sarakstā blakus katrai sarunai."
+      "Aģents atbild sarunā. Tā statuss redzams sarakstā blakus katrai sarunai.",
+      "Kamēr aģents pēta jūsu jautājumu, varat iziet. Atbilde paliks šeit, pat ja apklusināsiet paziņojumus. Turpiniet saraksti vai zvaniet aģentam, ja ir pieejama zvana poga."
     ]
   },
   "channels": {

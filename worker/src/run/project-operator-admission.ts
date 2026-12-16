@@ -305,9 +305,15 @@ export const projectOperatorRefusal = (facts: ProjectOperatorFacts): ProjectOper
  * the agent is a room too. Every other condition is the operator's.
  */
 export const projectCreatorRefusal = (facts: ProjectOperatorFacts): ProjectOperatorRefusal | null => {
-  const { agent, channel } = facts
+  const { agent } = facts
   if (!agent || policyOf(agent.toolPolicy)[PROJECT_CREATOR_CAPABILITY_ID] !== true) return 'no_grant'
   if (!facts.creatorCapabilityEnabled) return 'switched_off'
+  return requesterTurnRefusal(facts)
+}
+
+/** Own composer turn in a bound project room or DM. Each caller supplies its own grant check. */
+export const requesterTurnRefusal = (facts: ProjectOperatorFacts): ProjectOperatorRefusal | null => {
+  const { channel } = facts
   if (!channel || !(isProjectRoom(channel) || isDirectConversation(channel))) return 'not_a_project_room'
   return turnRefusal(facts, isLiveRequesterTurn)
 }

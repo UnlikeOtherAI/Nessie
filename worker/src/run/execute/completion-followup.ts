@@ -51,7 +51,7 @@ export const executeRunCompletionFollowup = async (
   const authority = await prepareCompletionFollowupAuthority(deps, payload.source)
   payload = { ...payload, source: authority.source }
   deps = { ...deps, assertHumanAuthority: authority.assertCurrent }
-  const context = await loadRunContext(deps.prisma, payload.source)
+  const context = await loadRunContext(deps.prisma, payload.source, 'followup')
   if (!context) {
     throw new Error(`completed run ${payload.source.runId} has no execution context`)
   }

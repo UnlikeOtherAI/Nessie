@@ -387,7 +387,7 @@
       "archiveUpload": "Kërkojini asistentit të lidhur të ngarkojë një skedar ZIP te Dokumentet. Mund ta ruajë arkivin, ta shpaketojë në një dosje ose ta importojë një <code>.wf.zip</code> si skicë ndërfaqeje të redaktueshme.",
       "rows": {
         "boardsRead": "Projektet, tabelat dhe biletat, me komentet, skedarët, etiketat, llojet dhe listat e kontrollit të tyre",
-        "boardsWrite": "Krijo, përpuno dhe zhvendos bileta. Fshi përgjithmonë biletat në Nessie dhe hiq elemente ose të gjitha listat e kontrollit.",
+        "boardsWrite": "Krijo tabela në projektet që mund të redaktosh. Krijo, përpuno dhe zhvendos bileta. Fshi përgjithmonë biletat në Nessie dhe hiq elemente ose të gjitha listat e kontrollit.",
         "documentsRead": "Lexoni hapësirat e njohuriesë, dokumentet, fletët e llogaritjeve dhe tabelat me të cilat keni qasje.",
         "documentsWrite": "Krijoni hapësira dokumentesh për ekipin dhe përpiloni dokumente e flete llogaritjeje. Ndryshoni tabelat dhe fshini rreshta, kolona ose tabela. Menaxhoni politikën e ndarjes dhe tërhiqni lidhjet publike atje ku lejohet.",
         "clientsRead": "Lexo bisedat, kontaktet, buletinet informative, raportet e dërgimit dhe cilësimet e kanaleve me qasje.",

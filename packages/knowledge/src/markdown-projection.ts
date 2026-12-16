@@ -12,6 +12,8 @@ export const createDocumentMarkdownIt = (): MarkdownIt =>
 
 const markdown = createDocumentMarkdownIt()
 
+export const EMPTY_DIGEST = createHash('sha256').update(Buffer.alloc(0)).digest('hex')
+
 export const MARKDOWN_IMPORT_MAX_BYTES = 5 * 1024 * 1024
 
 const MARKDOWN_EXTENSIONS = new Set(['md', 'markdown', 'mdown', 'mkd', 'mdx'])

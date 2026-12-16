@@ -38,7 +38,7 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
   const scope = await seedScope(prisma, 'generic-worker-pipeline')
   try {
     await prisma.agent.update({ where: { id: scope.agentId }, data: {
-      effort: 'high', contextStrategy: 'agent_managed',
+      agentKind: 'shared', delegationMode: 'none', visibility: 'team', effort: 'high', contextStrategy: 'agent_managed',
     } })
     const seeded = await seedRun(prisma, scope, 'Hele nastav připomínku, dík. Samej task, žádný další pomocníci.')
     await prisma.run.update({ where: { id: seeded.runId }, data: { triggerMessageId: seeded.messageId } })
@@ -103,7 +103,10 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
     assert(conversation, 'restricted workers can discover the intrinsic feedback tool')
     assert.deepEqual(conversation.operations?.map(entry => entry.id), ['system_tool_feedback'],
       'intrinsic feedback must not expose unrelated conversation operations')
-    const effects = await prisma.agentTrigger.findMany({ where: { agentId: assignment.targetAgentId } })
+    // The worker also has an admission trigger for the delegated run itself.
+    const effects = await prisma.agentTrigger.findMany({ where: {
+      agentId: assignment.targetAgentId, type: 'scheduled',
+    } })
     assert.equal(effects.length, 1, 'the worker must create exactly one actual fixture reminder')
     const stored = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })
     const receipt = stored.workerResult as { state: string; summary: string;
@@ -229,6 +232,17 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
     for (const row of usage.filter(row => row.model !== 'parent-selected-model')) {
       assert.equal((row.metadata as { utilityPurpose?: string } | null)?.utilityPurpose, 'follow_up_review')
     }
+    const ready = 'The reminder is scheduled. See [the receipt](https://example.test/evidence).'
+    assert.equal(returnedPayload.interactive, false)
+    await prisma.channelMember.updateMany({ where: { channelId: scope.channelId, userId: scope.userId },
+      data: { muted: true } })
+    await execute(returned.id, answer(ready))
+    const replies = await prisma.message.findMany({ where: { threadId: seeded.threadId, role: 'assistant' } })
+    assert.deepEqual(replies.map(row => [row.content, row.rootMessageId]), [[ready, seeded.messageId]])
+    const notification = await prisma.queueJob.findUniqueOrThrow({
+      where: { idempotencyKey: `push:reply:${seeded.runId}` },
+    })
+    assert.deepEqual((notification.payload as { recipientUserIds: string[] }).recipientUserIds, [scope.userId])
     const sameRun = await prisma.run.create({ data: { agentId: scope.agentId, threadId: seeded.threadId,
       status: 'completed', delegationRootRunId: seeded.runId, goalBudgetRootRunId: seeded.runId } })
     const same = await prisma.agentDelegation.create({ data: {

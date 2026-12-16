@@ -170,6 +170,7 @@
       "<strong>Rohkem valikuid</strong> juhiste all sisaldab <strong>Hääl ja viis</strong>: kuidas agent inimestega räägib (vali stiil, näiteks <strong>Lühidalt ja otse</strong>, ja muuda seejärel sõnastust) ning hääl, millega ta kõnes räägib. Tema töö stiil hoitakse failis <code>personality.md</code>.",
       "<strong>Täpsemalt</strong> → <strong>Dokumendid</strong> on agendi enda dokumendiruum. Pane sinna viitematerjal ja ta loeb seda töötades. Dokumenti saab jagada kitsamalt kui agenti.",
       "Kui <strong>About</strong> näitab <strong>Restore required instructions</strong>, arhiveeris keegi faili, mida agent vajab. Agendi haldaja saab valida <strong>Restore required file</strong>, et taastada fail koos salvestatud ajalooga.",
+      "Kui vahekaardil <strong>Teave</strong> on uuem mustand, vali selle ülevaatamiseks <strong>Ava mustand</strong>. Vali <strong>Kasuta mustandit v…</strong> või <strong>Säilita praegune versioon</strong> ja kinnita valik. Mõlemad versioonid jäävad ajalukku. Versiooni valimiseks peab teil olema õigus agenti muuta ja faili kõiki versioone lugeda.",
       "Hoia saladused juhistest ja dokumentidest eemal. Igaüks, kes saab agendi dokumente lugeda, võib neid lugeda."
     ]
   },

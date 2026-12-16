@@ -32,7 +32,8 @@
       "Envia-ho per iniciar la conversa. Comença’n una de nova quan canviïs de tema. Per continuar amb el mateix context, torna a obrir la conversa anterior i esmenta el missatge o el fitxer que vols que faci servir l’agent.",
       "O prem una pregunta sota <strong>Prova de preguntar</strong> per enviar-la com a primer missatge. Fins que hagis parlat amb l’agent, ofereix una sola pregunta; després, tres extretes de les teves converses recents amb ell.",
       "Per continuar un tema anterior, tria la seva conversa de la llista. <strong>Conversa nova</strong> en aquesta llista n’obre una de buida.",
-      "L’agent respon a la conversa. El seu estat es mostra a la llista al costat de cada conversa."
+      "L’agent respon a la conversa. El seu estat es mostra a la llista al costat de cada conversa.",
+      "Pots sortir mentre l’agent investiga la teva pregunta. La resposta queda aquí encara que silenciïs les notificacions. Continua al xat o truca a l’agent si hi ha el botó de trucada."
     ]
   },
   "channels": {

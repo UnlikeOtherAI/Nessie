@@ -27,6 +27,7 @@ import {
   AgentModelFields,
   AgentNameRoleFields,
 } from './AgentConfigFields'
+import { AgentCoreDrafts } from './AgentCoreDrafts'
 import { AgentCoreRestore } from './AgentCoreRestore'
 import { AgentSaveLine } from './AgentSaveLine'
 import { AgentTelephoneVoiceSettings } from './AgentTelephoneVoiceSettings'
@@ -156,6 +157,7 @@ const InstructionsSection = ({
   const core = documents?.data?.core
   if (core?.state === 'restore_required') return <AgentCoreRestore agentId={agent.id} core={core} />
 
+  const pending = core?.state === 'draft_pending' ? core : undefined
   const body = (() => {
     if (!builtIn && documents && (documents.isPending || documents.isPlaceholderData)) {
       return <Skeleton variant="detail" />
@@ -175,10 +177,16 @@ const InstructionsSection = ({
     }
     return (
       <>
-        {core?.state === 'long' ? <Notice tone="neutral">{t('instructions.longAdvice')}</Notice> : null}
-        <AgentInstructionsField form={form} readOnly={readOnly} />
+        {pending && documents?.data?.space?.canRead ? (
+          <AgentCoreDrafts agentId={agent.id} canEdit={pending.canEdit && !readOnly}
+            files={pending.files} spaceId={documents.data.space.id} />
+        ) : null}
+        {core?.state === 'long' || pending?.long ? <Notice tone="neutral">{t('instructions.longAdvice')}</Notice> : null}
+        <AgentInstructionsField form={form}
+          readOnly={readOnly || pending?.files.some(file => file.role === 'identity') === true} />
         <Disclosure label={setupT('advancedForm.more')}>
-          <AgentMannerFields form={form} readOnly={readOnly} />
+          <AgentMannerFields form={form}
+            readOnly={readOnly || pending?.files.some(file => file.role === 'working_rules') === true} />
         </Disclosure>
       </>
     )

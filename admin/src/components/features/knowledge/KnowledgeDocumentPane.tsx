@@ -4,6 +4,8 @@ import { lazy, Suspense, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUploadFileVersion } from '../../../facades/knowledge/file-hooks'
 import { useConvertToSpreadsheet } from '../../../facades/knowledge/spreadsheet-hooks'
+import { useLocation } from 'react-router-dom'
+import { usePinnedFileVersion } from './usePinnedFileVersion'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import type { UploadProgress } from '../../../lib/upload-xhr'
 import { FileNodeViewer } from './FileNodeViewer'
@@ -75,10 +77,18 @@ export const KnowledgeDocumentPane = ({
 
   const convertToSpreadsheet = useConvertToSpreadsheet(selectedSpaceId)
   const fileVersionUpload = useUploadFileVersion(page.id, selectedSpaceId)
+  const { search } = useLocation()
+  const versionId = page.kind === 'file' ? new URLSearchParams(search).get('versionId') : null
   const reviewedVersion = (fullPage ?? page).latestVersion
+  const { pinned, loading } = usePinnedFileVersion(page.id, reviewedVersion, versionId)
+  const filePage = versionId ? { ...page, latestVersion: pinned ?? null } : page
   const root = useRef<HTMLDivElement>(null)
-  useFileSiteAgent(root, fullPage ?? page, canWrite,
+  useFileSiteAgent(root, versionId ? filePage : fullPage ?? page, canWrite && !versionId,
     (file, baseVersionId) => fileVersionUpload.mutateAsync({ file, baseVersionId }))
+
+  if (versionId && !pinned) return loading
+    ? <Skeleton variant="detail" />
+    : <p role="alert">{t('previewUnavailable')}</p>
 
   return (
     <div className="relative h-full w-full" ref={root}>
@@ -114,7 +124,7 @@ export const KnowledgeDocumentPane = ({
         </Suspense>
       ) : page.kind === 'file' ? (
         <FileNodeViewer
-          canWrite={canWrite}
+          canWrite={canWrite && !versionId}
           hideNavigation={hideNavigation}
           onBack={onBack}
           onOpenAsSpreadsheet={sharedItemAccess ? undefined : () =>
@@ -133,7 +143,7 @@ export const KnowledgeDocumentPane = ({
             version,
           })}
           onUploadVersion={() => setVersionDialogOpen(true)}
-          page={page}
+          page={filePage}
           screen={screen}
         />
       ) : (

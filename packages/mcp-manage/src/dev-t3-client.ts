@@ -8,6 +8,37 @@ const runStatus = z.enum(['preparing', 'queued', 'starting', 'running', 'waiting
   'completed', 'interrupted', 'failed', 'cancelled', 'rolled_back'])
 const threadStatus = z.union([runStatus, z.literal('idle')])
 const project = z.object({ id, title: z.string().max(200) })
+// T3 sends full catalogues for some drivers. These are wire limits, not display limits.
+const wireString = z.string().min(1).max(8192)
+const optionValue = z.union([wireString, z.boolean()])
+const modelOption = z.object({
+  id: wireString, values: z.array(optionValue).max(1024), default: optionValue.optional(),
+})
+const provider = z.object({
+  providerInstanceId: wireString, driverKind: wireString, canRunChildTask: z.boolean(),
+  constraints: z.array(z.string().max(8192)).max(128), omittedModels: position.optional(),
+  models: z.array(z.object({ id: wireString, favorite: z.boolean().optional(),
+    options: z.array(modelOption.nullable().catch(null)).max(256).optional() }).nullable().catch(null)).max(4096),
+})
+export function uniqueT3Records<T>(items: (T | null)[], id: (item: T) => string) {
+  const seen = new Set<string>()
+  const ambiguous = new Set<string>()
+  for (const item of items) {
+    if (!item) continue
+    const key = id(item)
+    if (seen.has(key)) ambiguous.add(key)
+    seen.add(key)
+  }
+  return items.filter((item): item is T => !!item && id(item).length <= 200 && !ambiguous.has(id(item)))
+}
+
+const selectionOption = z.object({ id: wireString, value: optionValue })
+const selectionOptions = z.union([z.array(selectionOption).max(256),
+  z.record(wireString, optionValue).transform(map => Object.entries(map).map(([id, value]) => ({ id, value })))])
+const missingProject = z.object({ code: z.literal('invalid_request'), message: z.literal('The project was not found.') })
+
+export class DevT3ProjectUnlisted extends Error {}
+
 const thread = z.object({
   threadId: id, projectId: id, title: z.string(), status: threadStatus,
   archived: z.boolean(), settled: z.boolean(), pendingRequestCount: position,
@@ -20,7 +51,11 @@ const timeline = z.object({
   textTruncated: z.boolean(), updatedAt: z.string().datetime(),
 })
 const outputs = {
-  t3_project_list: z.object({ projects: z.array(project), nextCursor: position.nullable() }),
+  t3_project_list: z.object({ projects: z.array(project).max(200), nextCursor: position.nullable() }),
+  t3_project_read: z.object({ id, defaultModelSelection: z.object({
+    instanceId: id, model: id, options: selectionOptions.nullish(),
+  }).nullable() }),
+  orchestrator_capabilities: z.object({ providers: z.array(provider.nullable().catch(null)).max(512) }),
   t3_environment_read: z.object({ environmentId: id, label: z.string(), serverVersion: z.string() }),
   t3_thread_launch: z.object({ threadId: id, projectId: id, link: z.string().optional(),
     modelSelection: z.object({ instanceId: id, model: z.string() }), runId: id.nullable(),
@@ -59,6 +94,19 @@ export class DevT3Client {
       }
       throw new DevT3Error('unreachable')
     }
+    if (name === 't3_project_read' && result.isError) {
+      if (missingProject.safeParse(result.structuredContent).success
+        || missingProject.safeParse(result.structuredContent?.error).success) throw new DevT3ProjectUnlisted()
+      for (const value of result.content) {
+        const parsed = z.object({ type: z.literal('text'), text: z.string().max(4096) }).safeParse(value)
+        if (!parsed.success) continue
+        const item = parsed.data
+        if (item.text === 'The project was not found.') throw new DevT3ProjectUnlisted()
+        let detail: unknown
+        try { detail = JSON.parse(item.text) } catch { continue }
+        if (missingProject.safeParse(detail).success) throw new DevT3ProjectUnlisted()
+      }
+    }
     if (result.isError || result.resultType === 'input_required') throw new DevT3Error('unreachable')
     const parsed = schema.safeParse(result.structuredContent)
     if (!parsed.success) throw new DevT3Error('invalid_response')
@@ -66,6 +114,22 @@ export class DevT3Client {
   }
 
   environment() { return this.request('t3_environment_read', {}, outputs.t3_environment_read) }
+
+  capabilities() { return this.request('orchestrator_capabilities', {}, outputs.orchestrator_capabilities) }
+
+  async projectRead(projectId: string) {
+    const result = await this.request('t3_project_read', { projectId }, outputs.t3_project_read)
+    if (result.id !== projectId) throw new DevT3Error('invalid_response')
+    return result
+  }
+
+  async projectPreview() {
+    const page = await this.request('t3_project_list', { cursor: 0, limit: 50 }, z.object({
+      projects: z.array(project.nullable().catch(null)).max(1024), nextCursor: position.nullable(),
+    }))
+    const projects = uniqueT3Records(page.projects, item => item.id).slice(0, 50)
+    return { projects, projectsTruncated: page.nextCursor !== null || projects.length < page.projects.length }
+  }
 
   async projects() {
     const projects: z.infer<typeof project>[] = []

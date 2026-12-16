@@ -52,6 +52,8 @@ export {
   isAgentCoreDocumentPage,
   loadActiveAgentCoreDocuments,
 } from './agent-core-documents.js'
+export { AgentCoreConflictError, pendingCoreFiles } from './agent-core-drafts.js'
+export { reconcileAgentCoreDocument } from './agent-core-reconcile.js'
 export { restoreArchivedAgentCoreDocument } from './agent-core-restore.js'
 export { CORE_DOCUMENT_FILENAMES } from './agent-core-contract.js'
 export { migrateAgentCoreDocuments, updateAgentCoreDocuments } from './agent-core-migration.js'
