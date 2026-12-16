@@ -1,0 +1,23 @@
+import type { Prisma } from '@prisma/client'
+import { t3State, type DevT3Client } from '@nessie/mcp-manage'
+
+export type DevThreadSendReceipt = Awaited<ReturnType<DevT3Client['send']>>
+
+/** Store the exact accepted turn, even if authority changes with a command in flight.
+ * Concurrent responses with the same key settle to the first durable receipt. */
+export async function settleDevThreadSend(tx: Prisma.TransactionClient, input: {
+  writerId: string; requestKey: string; digest: string; sent: DevThreadSendReceipt
+}) {
+  const { writerId, requestKey, digest, sent } = input
+  const changed = await tx.$executeRaw`UPDATE dev_ticket_writers SET last_run_id = ${sent.runId}, observed = NULL,
+    pending_turn = NULL, pending_digest = NULL WHERE id = ${writerId}::uuid
+    AND pending_turn = ${requestKey}::uuid AND pending_digest = ${digest} AND released_at IS NULL`
+  if (!changed) {
+    const prior = await tx.devTicketTurn.findUnique({ where: { writerId_requestKey: { writerId, requestKey } } })
+    if (prior?.digest !== digest || prior.runId !== sent.runId) throw new Error('T3 turn changed.')
+    return
+  }
+  await tx.devTicketTurn.create({ data: { writerId, requestKey, digest, runId: sent.runId, receipt: sent } })
+  await tx.devThreadLink.update({ where: { id: writerId }, data: { state: t3State(sent.status),
+    turnKey: requestKey, pauseAttemptAt: null, pauseDeliveredAt: null } })
+}

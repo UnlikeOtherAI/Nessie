@@ -79,6 +79,7 @@ export const decodeRepositoryDelivery = (
   const sha = hash(run ? run.commit_sha : record(pull.head).sha ?? record(data[event]).head_sha
     ?? record(data.workflow_run).head_sha ?? data.sha ?? data.after)
   const probe = github ? event === 'ping' : event === 'push' || event === 'ping'
+  if (signal === undefined) return { error: 400 } as const
   if (!probe && signal === null && event !== 'pull_request') return { ignored: true } as const
   if (signal === 'comments' && !number) return { ignored: true } as const
   const known = signal === 'checks' ? sha === source.head : (Boolean(signal) || event === 'pull_request')
@@ -114,7 +115,7 @@ const challengeHook = (source: RepositorySource, triggerId: string, body: unknow
 
 export const receiveRepositoryDelivery = async (
   prisma: PrismaClient, triggerId: string, source: RepositorySource, secret: string,
-  headers: FastifyRequest['headers'], raw: Buffer | undefined, body: unknown,
+  headers: FastifyRequest['headers'], raw: Buffer | undefined, body: unknown, launchRevision?: string,
 ) => {
   // Authenticate outside the lock. The row may promote either key while
   // waiting, so decide which authority it has only from the locked state.
@@ -132,12 +133,15 @@ export const receiveRepositoryDelivery = async (
     await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${triggerId}::uuid FOR UPDATE`
     const trigger = await tx.agentTrigger.findFirst({ where: {
       id: triggerId, type: 'webhook', signingSecret: { in: [secret, authenticated] }, retiredAt: null, scopeProjectId: source.projectId,
-      agent: { OR: [{ teamId: source.teamId }, { teamId: null }] },
+      agent: { deletedAt: null, visibility: 'team', OR: [{ teamId: source.teamId }, { teamId: null }] },
       targetChannel: { AND: [channelInTeamWhere(source.teamId)], projectId: source.projectId,
         archivedAt: null, deletedAt: null, project: { archivedAt: null, deletedAt: null } },
     } })
     const current = readRepositorySource(trigger?.config)
-    if (!trigger?.agentId || !trigger.targetChannelId || !current || current.generation !== source.generation
+    if (!trigger?.agentId || !trigger.targetChannelId || !current
+      || (launchRevision !== undefined && trigger.launchRevision !== launchRevision)
+      || current.generation !== source.generation || current.teamId !== source.teamId
+      || current.projectId !== source.projectId || current.provider !== source.provider || current.host !== source.host
       || current.head !== source.head || current.repositoryId !== source.repositoryId
       || !await tx.agentBinding.count({ where: { agentId: trigger.agentId, channelId: trigger.targetChannelId } })) {
       return { error: 409 } as const

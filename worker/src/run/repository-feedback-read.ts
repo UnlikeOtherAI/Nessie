@@ -1,0 +1,183 @@
+import { z } from 'zod'
+import type { Request } from './dev-ticket-pull-request.js'
+import type { TicketWriter } from './dev-ticket-writer.js'
+import { digest } from './dev-ticket-workspace.js'
+
+const sha = z.string().regex(/^[a-f0-9]{40,64}$/)
+const id = z.union([z.number().int().positive().safe(), z.string().regex(/^[1-9]\d{0,19}$/)]).transform(String)
+const timestamp = z.string().datetime({ offset: true })
+const repository = z.object({ id, full_name: z.string() })
+const user = z.object({ id: id.optional(), login: z.string().optional(), type: z.string().optional(),
+  is_bot: z.boolean().optional() }).nullish()
+const ref = z.object({ ref: z.string().min(1).max(255), sha, repo: repository.nullable() })
+const pull = z.object({ number: z.number().int().positive(), user, body: z.string().nullish(),
+  state: z.enum(['open', 'closed']), merged: z.boolean(), merge_commit_sha: sha.nullish(),
+  mergeable: z.boolean().nullish(), base: ref, head: ref, updated_at: timestamp,
+  node_id: z.string().max(256).optional(), draft: z.boolean().optional() })
+const discussion = z.object({ id, user, body: z.string().nullish(), created_at: timestamp.nullish(),
+  updated_at: timestamp.nullish(), submitted_at: timestamp.nullish(), commit_id: sha.nullish() })
+const review = discussion.extend({ state: z.string(), dismissed: z.boolean().optional(),
+  comments_count: z.number().int().nonnegative().optional() })
+const inline = discussion.extend({ pull_request_review_id: id.nullish(), resolver: user,
+  line: z.number().int().nullish(), position: z.number().int().nullish(), path: z.string().nullish() })
+const status = z.object({ id, context: z.string(), creator: user, state: z.string().optional(),
+  status: z.string().optional() })
+const check = z.object({ id, name: z.string(), status: z.string(), conclusion: z.string().nullish(),
+  head_sha: sha, app: z.object({ id }).nullish() })
+const action = z.object({ id, workflow_id: z.union([id, z.string()]), status: z.string(),
+  conclusion: z.string().nullish(), head_sha: sha.optional(), commit_sha: sha.optional() })
+
+const listSize = 50
+const maxPages = 20
+const maxRequests = 120
+const readTimeoutMs = 55_000
+
+export const repositoryFeedbackSnapshot = z.object({
+  head: sha, base: sha, state: z.enum(['open', 'closed', 'merged']), mergeCommit: sha.nullable(),
+  conflicts: z.enum(['present', 'clear', 'unknown']), queue: z.enum(['queued', 'clear', 'unknown']),
+  draft: z.boolean(), discussion: z.record(z.string(), z.object({
+    revision: z.string(), bot: z.boolean(), objection: z.boolean(),
+    path: z.enum(['comment', 'review', 'inline']), id, at: z.string().nullable(),
+  })), checks: z.record(z.string(), z.object({ id, kind: z.enum(['status', 'check', 'action']), state: z.enum([
+    'pending', 'passed', 'failed', 'neutral', 'unknown',
+  ]) })), incomplete: z.array(z.enum(['comments', 'reviews', 'inline', 'statuses', 'checks', 'actions', 'queue'])),
+})
+export type RepositoryFeedbackSnapshot = z.infer<typeof repositoryFeedbackSnapshot>
+export type FeedbackDiscussion = RepositoryFeedbackSnapshot['discussion'][string]
+export type FeedbackCheck = RepositoryFeedbackSnapshot['checks'][string]
+
+const isBot = (actor: z.infer<typeof user>) => actor?.type === 'Bot' || actor?.is_bot === true
+const checkState = (value: string): FeedbackCheck['state'] => {
+  switch (value.toLowerCase()) {
+    case 'success': return 'passed'
+    case 'failure': case 'failed': case 'error': case 'timed_out': case 'action_required': case 'startup_failure':
+      return 'failed'
+    case 'pending': case 'waiting': case 'requested': case 'in_progress': case 'running': case 'queued':
+    case 'blocked': return 'pending'
+    case 'neutral': case 'skipped': case 'cancelled': case 'canceled': return 'neutral'
+    default: return 'unknown'
+  }
+}
+
+const queueResult = z.object({ errors: z.array(z.unknown()).optional(), data: z.object({ node: z.object({
+  number: z.number().int(), headRefOid: sha, baseRefOid: sha,
+  mergeQueueEntry: z.object({ id: z.string() }).nullable(),
+}) }) })
+
+/** All paths are constructed from the workspace allowlist, immutable IDs and page numbers.
+ * The only POST is a fixed, read-only GitHub GraphQL query. Do not pass through host URLs or text. */
+export async function readRepositoryFeedback(writer: TicketWriter, request: Request): Promise<RepositoryFeedbackSnapshot> {
+  const route = writer.intent.repository
+  const github = route.provider === 'github'
+  const root = '/repos/' + route.repository
+  const pr = root + '/pulls/' + writer.prNumber
+  const started = Date.now()
+  let requests = 0
+  const read: Request = (path, query) => {
+    if (++requests > maxRequests || Date.now() - started > readTimeoutMs) throw new Error('Repository read budget exhausted')
+    return request(path, query)
+  }
+  const sameRepo = (repo: z.infer<typeof repository> | null) => repo?.id === route.repositoryId
+    && repo.full_name.toLowerCase() === route.repository.toLowerCase()
+  const valid = (row: z.infer<typeof pull>) => row.number === writer.prNumber && sameRepo(row.base.repo)
+    && sameRepo(row.head.repo) && row.head.ref === writer.branch && row.base.ref === route.base
+    && row.user?.login?.toLowerCase() === route.publisher.toLowerCase()
+    && row.body?.split(/\r?\n/).includes('<!-- nessie-ticket ' + writer.taskId + ' writer '
+      + (writer.intent.transfer?.marker ?? writer.id) + ' -->')
+  const identity = z.object({ login: z.string() }).parse(await read('/user'))
+  if (!sameRepo(repository.parse(await read(root))) || identity.login.toLowerCase() !== route.publisher.toLowerCase()) {
+    throw new Error('Publisher repository identity changed')
+  }
+  const first = pull.parse(await read(pr))
+  if (!valid(first)) throw new Error('Pull request ownership changed')
+
+  const page = async <T>(path: string, parse: (wire: unknown) => T[], parameters: Record<string, string> = {}) => {
+    const rows: T[] = []
+    for (let index = 1; index <= maxPages; index++) {
+      const values = parse(await read(path + '?' + new URLSearchParams({ ...parameters,
+        [github ? 'per_page' : 'limit']: String(listSize), page: String(index) })))
+      rows.push(...values)
+      if (values.length < listSize) return rows
+    }
+    throw new Error('Repository list exceeds the verification budget')
+  }
+  const parseList = <T>(schema: z.ZodType<T>) => (wire: unknown) => z.array(schema).parse(wire)
+  const incomplete: RepositoryFeedbackSnapshot['incomplete'] = []
+  const group = async <T>(name: typeof incomplete[number], readGroup: () => Promise<T>) => {
+    try { return await readGroup() } catch { incomplete.push(name); return undefined }
+  }
+  const head = first.head.sha
+  const commits = root + '/commits/' + head
+  const comments = await group('comments', () => page(root + '/issues/' + first.number + '/comments', parseList(discussion)))
+  const reviews = await group('reviews', () => page(pr + '/reviews', parseList(review)))
+  const inlineComments = await group('inline', async () => {
+    if (github) return page(pr + '/comments', parseList(inline))
+    if (!reviews) throw new Error('Reviews unverified')
+    const rows: z.infer<typeof inline>[] = []
+    // Forgejo returns the selected review's entire inline list without pagination.
+    for (const entry of reviews) {
+      if (entry.comments_count === 0) continue
+      rows.push(...parseList(inline)(await read(pr + '/reviews/' + entry.id + '/comments')))
+    }
+    return rows
+  })
+  const [statuses, checks, actions, queue] = await Promise.all([
+    group('statuses', () => page(commits + '/statuses', parseList(status))),
+    github ? group('checks', () => page(commits + '/check-runs', wire =>
+      z.object({ check_runs: z.array(check) }).parse(wire).check_runs, { filter: 'latest' })) : undefined,
+    group('actions', () => page(root + '/actions/runs', wire =>
+      z.object({ workflow_runs: z.array(action) }).parse(wire).workflow_runs, { head_sha: head })),
+    group('queue', async () => {
+      if (first.state === 'closed') return 'clear' as const
+      if (!github || !first.node_id) throw new Error('Queue state unavailable from this connection')
+      const result = queueResult.parse(await read('/graphql', { variables: { id: first.node_id },
+        query: 'query($id:ID!){node(id:$id){... on PullRequest{number headRefOid baseRefOid mergeQueueEntry{id}}}}' }))
+      const node = result.data.node
+      if (result.errors?.length || node.number !== first.number || node.headRefOid !== head
+        || node.baseRefOid !== first.base.sha) throw new Error('Queue candidate changed')
+      return node.mergeQueueEntry ? 'queued' as const : 'clear' as const
+    }),
+  ])
+  const latest = pull.parse(await request(pr))
+  // A read across a moving candidate cannot confirm its checks or discussion.
+  if (!valid(latest) || latest.head.sha !== head || latest.base.sha !== first.base.sha
+    || latest.state !== first.state || latest.updated_at !== first.updated_at || latest.merged !== first.merged
+    || latest.mergeable !== first.mergeable || latest.draft !== first.draft) throw new Error('Pull request changed during verification')
+
+  const evidence: RepositoryFeedbackSnapshot = { head, base: first.base.sha,
+    state: first.merged ? 'merged' : first.state, mergeCommit: first.merged ? first.merge_commit_sha ?? null : null,
+    conflicts: first.mergeable == null ? 'unknown' : first.mergeable ? 'clear' : 'present', queue: queue ?? 'unknown',
+    draft: first.draft ?? false, discussion: {}, checks: {}, incomplete: incomplete.sort() }
+  const observers = new Map(reviews?.map(entry => [entry.id, entry.user]))
+  const add = (path: FeedbackDiscussion['path'], row: z.infer<typeof discussion>, actor = row.user,
+    state?: string, location?: unknown, objection = false) => {
+    evidence.discussion[path + ':' + row.id] = { id: row.id, path, bot: isBot(actor), objection,
+      at: row.updated_at ?? row.submitted_at ?? row.created_at ?? null,
+      revision: digest([row.body ?? '', actor?.id ?? null, state ?? null, row.commit_id ?? null, location ?? null]) }
+  }
+  for (const row of comments ?? []) add('comment', row)
+  for (const row of reviews ?? []) {
+    const state = (row.dismissed ? 'DISMISSED' : row.state.toUpperCase())
+    if (state === 'PENDING') continue
+    add('review', row, row.user, state, undefined, state === 'CHANGES_REQUESTED' || state === 'REQUEST_CHANGES')
+  }
+  for (const row of inlineComments ?? []) add('inline', row,
+    isBot(row.user) ? row.user : observers.get(row.pull_request_review_id ?? '') ?? row.user,
+    undefined, [row.path ?? null, row.line ?? row.position ?? null, row.resolver?.id ?? null])
+
+  const addCheck = (kind: FeedbackCheck['kind'], key: unknown, value: string, checkId: string) => {
+    const groupKey = kind + ':' + digest(key)
+    const prior = evidence.checks[groupKey]
+    if (!prior || BigInt(prior.id) < BigInt(checkId)) {
+      evidence.checks[groupKey] = { id: checkId, kind, state: checkState(value) }
+    }
+  }
+  for (const row of statuses ?? []) addCheck('status', [row.context, row.creator?.id ?? null], row.state ?? row.status ?? '', row.id)
+  for (const row of checks ?? []) {
+    if (row.head_sha === head) addCheck('check', [row.app?.id ?? null, row.name], row.conclusion ?? row.status, row.id)
+  }
+  for (const row of actions ?? []) {
+    if ((row.head_sha ?? row.commit_sha) === head) addCheck('action', row.workflow_id, row.conclusion ?? row.status, row.id)
+  }
+  return evidence
+}

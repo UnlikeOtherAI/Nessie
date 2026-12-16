@@ -21025,6 +21025,9 @@ model DevTicketWriter {
   publication        Json?
   shutdown           Json?
   noWork             Boolean   @default(false) @map("no_work")
+  feedbackCheckedAt  DateTime? @map("feedback_checked_at")
+  feedbackClaim      String?   @map("feedback_claim") @db.Uuid
+  feedbackState      Json?     @map("feedback_state")
   checkedAt          DateTime? @map("checked_at")
   createdAt          DateTime  @default(now()) @map("created_at")
   releasedAt         DateTime? @map("released_at")

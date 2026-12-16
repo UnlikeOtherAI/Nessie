@@ -47,6 +47,7 @@ export class DevT3ProjectUnlisted extends Error {}
 const thread = z.object({
   threadId: id, projectId: id, title: z.string(), status: threadStatus,
   archived: z.boolean(), settled: z.boolean(), pendingRequestCount: position,
+  readOnly: z.literal(true).nullish(), snoozed: z.boolean().optional(),
   branch: id.nullish(), worktreePath: z.string().max(4096).nullish(), parentThreadId: id.nullish(),
   latestRunId: id.nullish(), activeRunId: id.nullish(), runtimeMode: z.string().optional(),
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),

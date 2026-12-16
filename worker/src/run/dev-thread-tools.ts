@@ -9,8 +9,9 @@ import { currentWriter, readWriter, recordThreadEvidence } from './dev-ticket-wr
 import { publication, publishTicket } from './dev-ticket-pull-request.js'
 import { digest, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { z } from 'zod'
-import { DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog, t3State } from '@nessie/mcp-manage'
+import { DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog } from '@nessie/mcp-manage'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
+import { settleDevThreadSend } from './dev-thread-send-receipt.js'
 import { authorizeDevThread } from './dev-thread-authority.js'
 
 const id = z.string().uuid()
@@ -161,20 +162,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         })
       // Preserve only the returned run id if the grant changed while the message was in flight.
       // Cleanup can then wait for this exact turn without accepting a stale result.
-      await prisma.$transaction(async tx => {
-        const changed = await tx.$executeRaw`UPDATE dev_ticket_writers SET last_run_id = ${sent.runId}, observed = NULL,
-          pending_turn = NULL, pending_digest = NULL WHERE id = ${link.id}::uuid
-          AND pending_turn = ${input.requestKey}::uuid AND pending_digest = ${hash} AND released_at IS NULL`
-        if (!changed) {
-          const saved = await replay(tx)
-          if (saved?.runId !== sent.runId) throw new Error('T3 turn changed.')
-          return
-        }
-        await tx.devTicketTurn.create({ data: { writerId: writer.id, requestKey: input.requestKey,
-          digest: hash, runId: sent.runId, receipt: sent } })
-        await tx.devThreadLink.update({ where: { id: link.id }, data: { state: t3State(sent.status),
-          turnKey: input.requestKey, pauseAttemptAt: null, pauseDeliveredAt: null } })
-      })
+      await prisma.$transaction(tx => settleDevThreadSend(tx, {
+        writerId: writer.id, requestKey: input.requestKey, digest: hash, sent,
+      }))
       await authorizeDevThread(ctx, link.environmentId, link.taskId)
       await currentWriter(prisma, { ...writer, lastRunId: sent.runId }, link, readRoutes)
       if (auth.env.machineId) await interruptPausedDevThreads(prisma, auth.env.machineId,
