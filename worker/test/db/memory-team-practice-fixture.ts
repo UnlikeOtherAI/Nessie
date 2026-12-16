@@ -53,7 +53,7 @@ export const scenario = async (prisma: PrismaClient, pool: Pool, s: Seed, deferO
   const shared = () => prisma.thought.findMany({ where: { organizationId, audienceType: 'team', deletedAt: null } })
   const execute = async (choices: string[], options: {
     automatic?: Entry; additional?: Entry[]; client?: PrismaClient; about?: string; beforeSave?: () => Promise<unknown>
-    revision?: Entry; infer?: PracticeInference; replaces?: string[]
+    revision?: Entry; beforeEmbed?: () => Promise<void>; infer?: PracticeInference; replaces?: string[]
   } = {}) => {
     const decisionClient: DecisionModelClient = { evaluate: async ({ state, questions }) => {
       const practice = questions.practice
@@ -74,7 +74,11 @@ export const scenario = async (prisma: PrismaClient, pool: Pool, s: Seed, deferO
       return { [key]: { type: 'choice', choice, probabilities } }
     } }
     await executeRunMemoryConsolidationJob({ prisma: options.client ?? prisma, captureConfig: { pool, decisionClient,
-      modelClient: { embeddingModel: 'test', embed: async (text: string) => { embeddings.push(text); return vector },
+      modelClient: { embeddingModel: 'test', embed: async (text: string) => {
+        embeddings.push(text)
+        await options.beforeEmbed?.()
+        return vector
+      },
         embedMany: async (texts: string[]) => { embeddings.push(...texts)
           return texts.map(() => vector) } } as never },
     practiceInference: options.infer ?? (async (_, data) => {

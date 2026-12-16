@@ -41,7 +41,9 @@ for (const first of ['publication', 'forget']) {
       const client = prisma.$extends({ query: { thought: { async create({ args, query }) {
         const thought = await query(args)
         if (first === 'publication') {
-          retirement = forget()
+          // Forget commits as soon as its own work is done. It must never wait
+          // for the publisher's post-commit vector write, which needs this row.
+          retirement = forget().then(async () => { await conn.query('COMMIT') })
           waited = await waitForLock(pool)
         }
         return thought
@@ -49,15 +51,19 @@ for (const first of ['publication', 'forget']) {
       try {
         let ready!: () => void
         const held = new Promise<void>(resolve => { ready = resolve })
-        const publish = f.execute(['share'], { client, beforeSave: async () => {
-          if (first === 'forget') await forget()
-          ready()
-        } })
+        const publish = f.execute(['share'], { client, beforeEmbed: async () => { await retirement },
+          beforeSave: async () => {
+            if (first === 'forget') await forget()
+            ready()
+          } })
         await Promise.race([held, publish])
-        if (first === 'forget') waited = await waitForLock(pool)
-        else { await publish; await retirement }
-        await conn.query('COMMIT')
+        if (first === 'forget') {
+          waited = await waitForLock(pool)
+          await conn.query('COMMIT')
+        }
         await publish
+        await retirement
+        assert.deepEqual(f.embeddings, first === 'publication' ? [initial.body] : [])
         assert.deepEqual(await f.shared(), [])
         assert.equal(waited, true, 'the other writer waited on the common fence')
         assert.equal((await f.reviews())[0]?.decision, first === 'publication' ? 'share' : 'private')
