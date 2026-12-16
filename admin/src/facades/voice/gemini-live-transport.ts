@@ -17,6 +17,7 @@ import type { TranscriptCollector } from './voice-transcript-collector'
 import { enqueueUsageReport, drainUsageOutbox } from './voice-usage-outbox'
 import { createTranscriptBatchWriter } from './voice-transcript-stream'
 import { normaliseUsage } from './voice-usage-normalization'
+import { reportAdminFault } from '../../lib/error-reporting-client'
 import type { TeamContentContext } from '../../lib/team-content-context'
 
 export type GeminiTransportHooks = {
@@ -266,7 +267,12 @@ export const createGeminiCallTransport = (hooks: GeminiTransportHooks): GeminiCa
         const raw = typeof message.data === 'string'
           ? message.data
           : new TextDecoder().decode(message.data)
-        for (const event of parseServerFrame(raw)) handleEvent(event)
+        const events = parseServerFrame(raw)
+        if (!events) {
+          reportAdminFault(undefined, 'voice', { faultCode: 'voice_malformed_frame' })
+          return
+        }
+        for (const event of events) handleEvent(event)
       }
       next.onerror = () => {
         if (!settled) {

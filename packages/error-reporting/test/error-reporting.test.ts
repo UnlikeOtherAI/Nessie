@@ -227,6 +227,15 @@ describe('@nessie/error-reporting browser adapter', () => {
     assert.equal(clean.debug_meta?.images?.length, 1)
   })
 
+  it('keeps navigation and query client failure categories without sending the error message', () => {
+    for (const kind of ['navigation', 'query', 'mutation'] as const) {
+      const error = safeBrowserError(kind, new Error('private response body'), 'https://app.nessie.works')
+      const clean = redactBrowserSentryEvent(safeBrowserSentryEvent(error))
+      assert.equal(clean?.tags?.['kind'], kind)
+      assert.doesNotMatch(JSON.stringify(clean), /private response body/)
+    }
+  })
+
   it('detects common crawlers and bots for public web filtering', () => {
     assert.equal(isLikelyBotUserAgent('Mozilla/5.0 (compatible; Googlebot/2.1)'), true)
     assert.equal(isLikelyBotUserAgent('facebookexternalhit/1.1'), true)

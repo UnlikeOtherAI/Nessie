@@ -15,29 +15,16 @@ import {
   type FaultSurface,
 } from './core.js'
 
-export type BrowserErrorKind =
-  | 'javascript'
-  | 'promise'
-  | 'react'
-  | 'react-caught'
-  | 'react-recoverable'
-  | 'router'
-  | 'chunk-load'
-  | 'worker'
-  | 'service-worker'
-  | 'stream'
-  | 'bridge'
-  | 'voice'
-  | 'webgl'
-  | 'auth'
-
-const BROWSER_ERROR_KINDS: ReadonlySet<BrowserErrorKind> = new Set([
+const BROWSER_ERROR_KINDS = [
   'javascript',
   'promise',
   'react',
   'react-caught',
   'react-recoverable',
   'router',
+  'navigation',
+  'query',
+  'mutation',
   'chunk-load',
   'worker',
   'service-worker',
@@ -46,7 +33,9 @@ const BROWSER_ERROR_KINDS: ReadonlySet<BrowserErrorKind> = new Set([
   'voice',
   'webgl',
   'auth',
-])
+] as const
+
+export type BrowserErrorKind = typeof BROWSER_ERROR_KINDS[number]
 
 const BROWSER_EVENT_MARKER = 'nessie-browser-error'
 
@@ -286,7 +275,7 @@ export const redactBrowserSentryEvent = (
   if (
     marker !== BROWSER_EVENT_MARKER
     || typeof kind !== 'string'
-    || !BROWSER_ERROR_KINDS.has(kind as BrowserErrorKind)
+    || !BROWSER_ERROR_KINDS.includes(kind as BrowserErrorKind)
     || typeof name !== 'string'
     || !ALLOWED_ERROR_NAMES.has(name)
     || typeof asset !== 'string'
