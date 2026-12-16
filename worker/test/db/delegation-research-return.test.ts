@@ -107,3 +107,13 @@ runDatabaseTest('extending a parked worker preserves its original human question
   assert.equal(returning.target.rootMessageId, seeded.messageId)
   assert.equal(returning.target.threadId, threadId)
 })
+
+runDatabaseTest('manual child cancellation without revocation reports an interruption', async t => {
+  const { prisma, assignment, root, cleanup } = await researchFixture()
+  t.after(cleanup)
+  await prisma.agentDelegation.update({ where: { id: assignment.id }, data: { status: 'cancelled' } })
+  await sweepAgentDelegations(prisma)
+  const message = await prisma.message.findUniqueOrThrow({ where: { id: root.id } })
+  assert.match(message.content, /couldn’t finish/)
+  assert(!message.content.includes('access changed'))
+})

@@ -47,7 +47,9 @@ export const seedRun = async (
   scope: SeedScope,
   messageContent: string,
   role: 'owner' | 'member' = 'owner',
-  options?: { threadId?: string },
+  options?: { threadId?: string
+    prepareActor?: (actor: RunExecuteJobPayload['actorContext']) => Promise<RunExecuteJobPayload['actorContext']>
+  },
 ): Promise<SeededRun> => {
   const thread = options?.threadId
     ? { id: options.threadId }
@@ -100,7 +102,8 @@ export const seedRun = async (
     threadId: thread.id,
   })
 
-  payload.actorContext = await prepareLocalFixtureActor(prisma, payload.actorContext)
+  payload.actorContext = options?.prepareActor
+    ? await options.prepareActor(payload.actorContext) : await prepareLocalFixtureActor(prisma, payload.actorContext)
   await prisma.$transaction(async tx => {
     await recordHandledChatIngress(tx, payload, scope.channelId, messageContent)
     await captureRunAuthorityOrigin(tx, run.id, payload.actorContext)

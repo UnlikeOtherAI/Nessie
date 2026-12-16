@@ -20,12 +20,16 @@ export const conversationReturn = async (db: Db, source: AgentDelegation) => {
     where: { id: source.rootRunId, agentId: source.coordinatorAgentId, threadId: source.returnThreadId,
       delegationInvocationId: null, triggerDelivery: { is: conversationDeliveryWhere } },
     select: { id: true, principalUserId: true, replyRootMessageId: true, replyPlacement: true, triggerMessage: true,
-      thread: { select: { channelId: true, channel: { select: { dashboardId: true, systemChannelType: true } } } },
-      agent: { select: { agentKind: true, name: true, deletedAt: true } } },
+      thread: { select: { channelId: true, emailConversation: { select: { id: true } },
+        channel: { select: { dashboardId: true, systemChannelType: true } } } },
+      agent: { select: { agentKind: true, visibility: true, name: true, deletedAt: true,
+        ownerPrincipal: { select: { uoaSub: true } } } } },
   })
-  // PA presence speaks for its owner. Dashboard and client rooms use
-  // separate read grants. Keep their existing delegation routes intact.
+  // PA presence, private UOA agents, dashboards and transport-owned rooms
+  // retain their dedicated placement and delivery grants.
   if (!root || root.principalUserId || root.agent.agentKind !== 'shared' || root.thread.channel.dashboardId
+    || (root.agent.visibility === 'private' && root.agent.ownerPrincipal?.uoaSub) || root.thread.emailConversation
+    || root.thread.channel.systemChannelType === 'agent_email'
     || root.thread.channel.systemChannelType === 'client_channel') return null
   const question = root.triggerMessage
   const actor = AuthorizedActionContextSchema.parse(source.actorContext)

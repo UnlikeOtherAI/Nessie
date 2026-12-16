@@ -233,3 +233,30 @@ runDatabaseTest('temporary PA presence descendants retain reduced private reach 
     assert.equal(await admitDelegationRun(prisma, child.run.id), false)
   } finally { await f.cleanup(); await prisma.$disconnect() }
 })
+
+runDatabaseTest('a cancelled specialist parent cannot wedge its same-principal helper sweep', async t => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const f = await specialistFixture(prisma)
+  t.after(async () => { await f.cleanup(); await prisma.$disconnect() })
+  const assignment = await f.delegate((await f.addSpecialist('Discovery')).id)
+  await sweepAgentDelegations(prisma)
+  const specialist = await f.childContext(assignment)
+  await runSpawnSubtaskTool(specialist, { role: 'researcher', task: 'Verify this branch.' })
+  // Reconcile a persisted same-principal record. New nested self-dispatches
+  // are blocked by the cycle check before reaching the sweep.
+  const saved = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: specialist.run.id } })
+  await prisma.agentDelegation.update({ where: { id: saved.id }, data: {
+    targetAgentId: specialist.agentId, workerAssignment: {
+      ...(saved.workerAssignment as object), executionIdentity: 'same_principal', authorityAgentId: specialist.agentId,
+    },
+  } })
+  await prisma.run.update({ where: { id: specialist.run.id },
+    data: { status: 'cancelled', cancelRequestedAt: new Date() } })
+  await sweepAgentDelegations(prisma)
+  await sweepAgentDelegations(prisma)
+  const helper = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: specialist.run.id } })
+  assert.equal(helper.targetAgentId, specialist.agentId)
+  assert.equal(helper.status, 'cancelled')
+  assert(helper.deliveredAt)
+})

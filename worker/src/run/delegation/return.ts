@@ -149,14 +149,22 @@ export const returnDelegationResults = async (
         for (const item of items) {
           if (item.requestingUserId !== target.userId || item.returnThreadId !== target.threadId
             || item.coordinatorAgentId !== target.agentId || item.rootRunId !== target.rootRunId
-            || item.status === 'cancelled' || (hasResult(item) && !available.has(item.id))) {
+            || (hasResult(item) && !available.has(item.id))) {
             throw new DelegationReadDenied()
           }
           if (hasResult(item)) await checkResult(item)
+          if (item.status === 'cancelled') {
+            await assertDelegationLineageReadable(tx as PrismaClient, item, delegationLineage(item, true), viewerDeps)
+          }
           const brief = delegationLineage(item)
           await assertDelegationLineageReadable(tx as PrismaClient, item, brief, viewerDeps)
           basis.push(...brief.basis)
           privateSources.push(...brief.privateSources)
+        }
+        if (items.some(item => item.status === 'cancelled')) {
+          const notice = await postUnavailableReturn(tx, target, 'interrupted')
+          await finish()
+          return notice
         }
       } catch (error) {
         if (!delegationAccessDenied(error)) throw error
