@@ -77,8 +77,10 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     // Runs on controls placement. Only registrations owned by the pairing owner may see subscriptions.
     const recipients = observations?.filter(row => environmentMachines.includes(machine.id)
       && row.machineId === machine.id && row.ownerId === machine.pairingOwnerUserId)
-    const subscriptions = load && privateConversation && userId === machine.pairingOwnerUserId
-      && (!recipients || recipients.length > 0) ? hardware.snapshot?.subscriptions ?? [] : []
+    const planning = ticket && !!recipients?.length
+    const ownerReading = privateConversation && userId === machine.pairingOwnerUserId
+      && (!recipients || recipients.length > 0)
+    const subscriptions = load && (planning || ownerReading) ? hardware.snapshot?.subscriptions ?? [] : []
     for (const [index, subscription] of subscriptions.entries()) {
       if (recipients) {
         // Never correlate by name, plan or equal readings. Keep even the fingerprint local to this team.

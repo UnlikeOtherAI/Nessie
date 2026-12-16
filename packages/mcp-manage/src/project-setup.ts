@@ -44,7 +44,7 @@ async function workspace(ctx: Context, input: Selection, repository?: { owner: s
   const env = accessible.length === 1 ? accessible[0] : undefined
   if (env && input.computerId && input.computerId !== env.machineId) return null
   if (!env || !resolver || !input.t3ProjectId) return { granted: accessible.length > 0,
-    machineId: env?.machineId, environmentId: env?.id, reachable: false, confirmed: false }
+    machineId: env?.machineId, instanceId: env?.instanceId, environmentId: env?.id, reachable: false, confirmed: false }
   // Only a specific project, via the existing read-only client. Never enumerate
   // projects or read, link or launch threads here.
   let reachable = false
@@ -60,7 +60,7 @@ async function workspace(ctx: Context, input: Selection, repository?: { owner: s
   if (!await ownsGrant(env.instanceId) || !await db.devEnvironment.count({ where: {
     id: env.id, instanceId: env.instanceId, teamId, organizationId, machineId: env.machineId,
   } })) return { granted: false, reachable: false, confirmed: false }
-  return { granted: true, machineId: env.machineId, environmentId: env.id,
+  return { granted: true, machineId: env.machineId, instanceId: env.instanceId, environmentId: env.id,
     reachable, confirmed }
 }
 
@@ -118,11 +118,13 @@ export async function readProjectSetup(ctx: Context, input: Selection, mode: 'pr
   if (!target || (saved?.t3ProjectId && !target.reachable)) return null
   const mismatch = Boolean(selection.t3ProjectId && repository && target.reachable && !target.confirmed)
   if (saved && mismatch) return null
+  const environment = target.machineId && target.instanceId
+    ? { machineId: target.machineId, instanceId: target.instanceId } : undefined
   const computer = dev ? await projectSetupComputers(db, actor, agentId, encryption,
-    target.machineId ?? undefined, selection.computerId) : { assigned: false, assignedIds: [], testRoute: false }
-  const paired = Boolean(target.machineId && computer.assignedIds.includes(target.machineId))
+    environment, selection.computerId) : { assigned: false, paired: false, testRoute: false }
   if (selection.computerId && !computer.assigned) return null
-  const t3 = { granted: target.granted, reachable: target.reachable, confirmed: target.confirmed, paired }
+  const t3 = { granted: target.granted, reachable: target.reachable,
+    confirmed: target.confirmed, paired: computer.paired }
   if (mode === 'private' && ((selection.environmentId && !target.granted)
     || (selection.t3ProjectId && !target.reachable))) return null
   const settings = board ? `/projects/${projectId}/boards/${board.id}/settings` : `/projects/${projectId}/board`

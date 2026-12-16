@@ -484,5 +484,9 @@ dbTest('server poll authorizes a selected-team T3 launch and uses reconcile-only
     const retry = await nativeStart(world, launch, 'retry', request)
     assert.deepEqual((await poll(retry))?.payload.standaloneT3Authority, { ...authority, reconcileOnly: true })
     assert.equal(await devRunningCount(db, executorId), 1)
-  } finally { await world.cleanup(); await db.$disconnect() }
+  } finally {
+    await db.project.updateMany({ where: { id: projectId }, data: { teamId: null } })
+    await world.cleanup()
+    await db.$disconnect()
+  }
 })

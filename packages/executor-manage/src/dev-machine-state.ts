@@ -62,6 +62,11 @@ export const devMachineAdmission = (machine: Executor, hardware: ReturnType<type
     status: machine.status === 'online' && !executorTakesWork(machine, now) ? 'offline' : machine.status,
     ownerPausedAt: machine.ownerPausedAt, pausedAt: machine.devPausedAt, pausedUntil: machine.devPausedUntil }, now)
 
+/** An assigned Computer's build policy. This reads no monitoring lease and returns only availability. */
+export const hasAssignedDevBuildRoute = (machines: Executor[], encryption: EncryptionKeyRingInput, now = new Date()) =>
+  machines.some(machine => devMachineAdmission(machine, readDevHardware(machine, encryption),
+    'builds', 0, false, now).available)
+
 export function standaloneT3Bridge(machine: Pick<Executor, 'localMcp' | 'localMcpObservedAt'>, now: Date) {
   const apps = ExecutorLocalMcpReportSchema.safeParse(machine.localMcp).data
   const t3 = apps?.find(report => report.server === 't3-code' && report.available)

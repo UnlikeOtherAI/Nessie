@@ -208,7 +208,8 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
   const { environments, emptyState, truncated } = await within(() =>
     devReadinessEnvironments(ctx, access, signal, environmentId))
   const nessieProjectId = access.projectId
-  const routes = nessieProjectId ? await within(() => readRoutes({ ...access, projectId: nessieProjectId })) : []
+  const routes = nessieProjectId
+    ? await within(() => readRoutes({ ...access, projectId: nessieProjectId }, environments)) : []
   for (const env of environments) if (env.machineId) {
     const machineId = env.machineId
     try {

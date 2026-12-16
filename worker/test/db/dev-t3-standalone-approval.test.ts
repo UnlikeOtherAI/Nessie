@@ -82,6 +82,7 @@ test('standalone setup parks, accepts the pairing owner approval, and resumes wi
     } finally {
       await prisma.queueJob.deleteMany({ where: { payload: { path: ['actorContext', 'tenant', 'organizationId'],
         equals: organizationId } } })
+      await prisma.project.updateMany({ where: { id: projectId }, data: { teamId: null } })
       await world.cleanup()
       await prisma.$disconnect()
     }

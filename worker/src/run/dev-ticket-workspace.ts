@@ -32,7 +32,9 @@ export type TicketWorkspace = Omit<z.infer<typeof workspaceSchema>, 'isolation' 
   isolation: 'stock' | 'dedicated_branch_only'; publisherTokenFile?: string; ticketOrigin?: string
 }
 export type WorkspaceScope = Pick<TicketWorkspace, 'organizationId' | 'teamId' | 'projectId'>
-export type WorkspaceReader = (scope: WorkspaceScope) => Promise<TicketWorkspace[]>
+type RegisteredWorkspace = { id: string; machineId: string | null }
+export type WorkspaceReader = (scope: WorkspaceScope,
+  granted?: readonly RegisteredWorkspace[]) => Promise<TicketWorkspace[]>
 const configuredRoutes: WorkspaceReader = async scope => {
   const path = process.env.NESSIE_TICKET_WORKSPACES_FILE
   if (!path) return []
@@ -45,16 +47,17 @@ const configuredRoutes: WorkspaceReader = async scope => {
 
 // The verified repository webhook is a project binding, never a publishing
 // credential. Stock routes discover their project and catalogue through T3.
-export const ticketWorkspaces = (db: PrismaClient): WorkspaceReader => async scope => {
+export const ticketWorkspaces = (db: PrismaClient): WorkspaceReader => async (scope, granted) => {
   const { organizationId, teamId, projectId } = scope
   const configured = await configuredRoutes(scope)
   const [triggers, environments] = await Promise.all([
     db.agentTrigger.findMany({ where: { type: 'webhook', scopeProjectId: projectId, agent: { organizationId, deletedAt: null },
       enabled: true, status: 'active', targetChannel: { organizationId, projectId } }, select: { config: true } }),
-    db.devEnvironment.findMany({ where: { organizationId, teamId, instanceId: { not: null } },
+    granted ?? db.devEnvironment.findMany({ where: { organizationId, teamId, instanceId: { not: null } },
       select: { id: true, machineId: true } }),
   ])
-  const routes: TicketWorkspace[] = [...configured]
+  const routes = granted
+    ? configured.filter(route => granted.some(env => env.id === route.environmentId)) : [...configured]
   for (const { config } of triggers) {
     const source = readRepositorySource(config)
     if (!source || source.teamId !== teamId || source.projectId !== projectId || !repositoryVerified(source)) continue

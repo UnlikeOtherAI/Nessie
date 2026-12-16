@@ -31,7 +31,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   if (!work && context.mcpSecrets && context.resolvedBuiltinToolIds?.has('dev_t3_readiness')) {
     if (setup) {
       const { environments: registrations } = await devReadinessEnvironments(context, setup, signal)
-      const routes = setup.projectId ? await readRoutes({ ...setup, projectId: setup.projectId }) : []
+      const routes = setup.projectId ? await readRoutes({ ...setup, projectId: setup.projectId }, registrations) : []
       for (const row of registrations) {
         const machineId = row.machineId
           && await verifiedDevEnvironmentMachine(context.prisma, row, row.instanceId, row.machineId)

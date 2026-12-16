@@ -175,6 +175,7 @@ export { prepareExecutorAssignmentActor, executorHumanAssignmentWhere } from './
 export { executorHumanOrganizationRole } from './executor-human-authority.js'
 export { executorInSelectedTeamWhere } from './executor-team-scope.js'
 export { verifiedDevEnvironmentMachine } from './dev-environment-machine.js'
+export { hasAssignedDevBuildRoute } from './dev-machine-state.js'
 export { standaloneT3HumanOrigin } from './dev-direct-authority.js'
 export {
   buildExecutorCatalogueFact,

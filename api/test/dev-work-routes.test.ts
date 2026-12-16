@@ -91,7 +91,8 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     const now = new Date()
     const host = 'fixture-t3.example.test'
     const settings = { organizationId, pairingOwnerUserId: userId, pairingTeamId: teamId, scopeKind: 'private' as const,
-      status: 'online' as const, lastSeenAt: now, t3ConnectObservedAt: now, label: 'Fixture' }
+      status: 'online' as const, lastSeenAt: now, t3ConnectObservedAt: now, label: 'Fixture',
+      privateAssignments: { create: { principalKind: 'user' as const, userId, role: 'admin' as const } } }
     const matching = await prisma.executor.create({ data: { ...settings, t3ConnectHost: host } })
     const wrong = await prisma.executor.create({ data: { ...settings, t3ConnectHost: 'wrong-t3.example.test' } })
     const instance = await prisma.mcpServerInstance.create({ data: { organizationId, catalogEntryId: DEV_T3_CATALOG_ID,
@@ -122,6 +123,7 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       selectedTeamId = teamId
       await prisma.devEnvironment.deleteMany({ where: { instanceId: instance.id } })
       await prisma.mcpServerInstance.delete({ where: { id: instance.id } })
+      await prisma.executor.deleteMany({ where: { id: { in: [matching.id, wrong.id] } } })
       if (catalog.count) await prisma.mcpCatalogEntry.delete({ where: { id: DEV_T3_CATALOG_ID } })
       await prisma.team.delete({ where: { id: other.id } })
     }
@@ -193,15 +195,18 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     }
   })
   it('serves a machine pause and the subsequent admission refusal through the ticket HTTP endpoint', async () => {
+    const now = new Date()
+    const t3ConnectHost = 'ticket-computer.example.test'
     const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
-      pairingOwnerUserId: userId,
-      label: 'Test host', scopeKind: 'private', devPausedAt: new Date(), status: 'online' } })
+      pairingOwnerUserId: userId, lastSeenAt: now, t3ConnectHost, t3ConnectObservedAt: now,
+      label: 'Test host', scopeKind: 'private', devPausedAt: now, status: 'online' } })
     const link = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
     const catalog = await prisma.mcpCatalogEntry.create({ data: { name: randomUUID(), label: 'T3 fixture', description: '',
       protocol: 'http', authMethod: 'oauth2', createdBy: userId, defaultTransportConfig: {} } })
     try {
       const instance = await prisma.mcpServerInstance.create({ data: { organizationId, catalogEntryId: catalog.id,
-        scopeType: 'user', scopeId: userId, installedBy: userId } })
+        scopeType: 'user', scopeId: userId, installedBy: userId, lifecycleState: 'active',
+        transportConfig: { transport: 'http', url: `https://${t3ConnectHost}/mcp` } } })
       await prisma.devEnvironment.update({ where: { id: link.environmentId }, data: { instanceId: instance.id,
         machineId: machine.id } })
       const read = async () => {
@@ -211,7 +216,7 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       }
       const inventory = await fetch(origin + '/api/v1/executors/dev/machines')
       assert.equal(inventory.status, 200)
-      const [host] = (await inventory.json()).data.machines
+      const host = (await inventory.json()).data.machines.find((item: { id: string }) => item.id === machine.id)
       assert.equal(host.sessions.running, 1)
       assert.equal(host.work[0].source, 't3')
       assert.equal(host.work[0].ticket.taskId, taskId)
