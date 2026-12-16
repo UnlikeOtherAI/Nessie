@@ -95,9 +95,9 @@ const COLUMN_CATEGORY = {
  * The operator verbs with no earlier tool. Each mirrors its route's
  * authorization (`POST`/`PATCH /api/v1/tasks/projects/:projectId/boards/:boardId/columns`
  * are `requireProjectModifier`; `POST /api/v1/knowledge/spaces` needs a
- * project the person belongs to), acting as the live requester. They are not
- * `identityDelegatedOnly`, so the Personal Assistant and the Agent Designer
- * reach them through their own arms too.
+ * project the person belongs to), acting as the live requester. Project setup
+ * is restricted to the operator and Project Manager. The other verbs remain
+ * available through the Personal Assistant and Agent Designer arms.
  */
 export const PROJECT_OPERATOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {

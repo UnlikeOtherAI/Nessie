@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
 
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { PrismaClient } from '@prisma/client'
 import { AGENT_DESIGNER_BLUEPRINT, PROJECT_MANAGER_BLUEPRINT, ensureGlobalAgentBootstrap } from '@nessie/team-admin'
 
@@ -118,11 +119,11 @@ const seed = async (prisma: PrismaClient, blueprint = AGENT_DESIGNER_BLUEPRINT) 
     userId: owner.id,
   })
   const authorities = new Map(await Promise.all([owner, member].map(async person => [person.id,
-    await prepareLocalFixtureActor(prisma, {
+    await prepareLocalFixtureActor(prisma, AuthorizedActionContextSchema.parse({
       actor: { actorId: person.id, actorType: 'user', roles: ['member'] },
       actionContext: { effectiveUserId: person.id, requestId: randomUUID(), teamId: team.id },
       tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
-    })] as const)))
+    }))] as const)))
   return {
     authorities,
     boardId: board.id,
@@ -187,7 +188,7 @@ runDatabaseTest('project_structure_read returns only what the person asking can 
   assert.ok(text.includes(
     `- [Engineering](/projects/${s.projectId}/board?board=${s.boardId}) (boardId=${s.boardId}) — the default board`,
   ))
-  for (const [name, category] of [['Backlog', 'todo'], ['In progress', 'in_progress'], ['Done', 'done']]) {
+  for (const [name, category] of [['Backlog', 'todo'], ['In progress', 'in_progress'], ['Done', 'done']] as const) {
     assert.ok(text.includes(`  - ${name} (${category}) | columnId=${s.columns[name]}`), name)
   }
   // Channels: the public one and the protected one they are in, never the
@@ -303,4 +304,24 @@ runDatabaseTest('Project Manager configures To Do and assignment from one writte
   assert.equal(config.limits, undefined)
   assert.match(result.outputPreview, /assigns a ticket to CTO/)
   assert.equal(await prisma.executorStandingPolicy.count({ where: { triggerId: trigger.id } }), 0)
+})
+
+runDatabaseTest('Project Manager reads the saved manual and combined start conditions back accurately', async t => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma, PROJECT_MANAGER_BLUEPRINT)
+  t.after(() => s.cleanup().then(() => prisma.$disconnect()))
+  const context = buildContext(prisma, s, s.ownerId)
+  const manual = await runAgentTriggerCreateTool(context, {
+    agentId: s.ctoId, targetChannelId: s.engId, type: 'ticket_changed', name: 'CTO setup',
+    config: { boardId: s.boardId, admission: 'manual', onAssignment: false, pickup: null,
+      instructions: { general: 'Read the ticket and check the Evals.' } },
+  })
+  assert.match(manual.outputPreview, /confirming Run now/)
+  const trigger = await prisma.agentTrigger.findFirstOrThrow({ where: { agentId: s.ctoId } })
+  const both = await runAgentTriggerUpdateTool(context, { triggerId: trigger.id,
+    config: { admission: 'assignment_and_column', onAssignment: true,
+      pickup: { columns: [{ id: s.columns['In progress'] }], assignOnPickup: false } } })
+  assert.match(both.outputPreview, /both assign the ticket to CTO and place it in In progress/)
+  assert.doesNotMatch(both.outputPreview, /Also starts/)
+  assert.equal(await prisma.agentTicketWork.count({ where: { triggerId: trigger.id } }), 0)
 })

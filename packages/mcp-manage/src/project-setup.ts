@@ -2,7 +2,7 @@ import { memberCanUseTeamSection, projectInTeamWhere, selectedTeamIdOf } from '@
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import { DEV_T3_CATALOG_ID, isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canActorEditProjectBoards, findEntitledAgent, projectSetupComputers,
-  projectSetupRepositories } from '@nessie/team-admin'
+  projectSetupRepositories, projectSetupTools } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { readDevT3Connection } from './dev-t3-connection.js'
@@ -26,34 +26,37 @@ async function workspace(ctx: Context, input: Selection, assigned: string[]) {
   const { organizationId } = actor.tenant
   const userId = actor.actor.actorId
   const teamId = selectedTeamIdOf(actor.tenant)
+  const ownsGrant = async (instanceId: string) => {
+    const instance = await db.mcpServerInstance.findFirst({ where: { id: instanceId, organizationId,
+      catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', installedBy: userId, scopeId: userId,
+      lifecycleState: 'active' }, select: { id: true } })
+    return Boolean(instance && (await devThreadGrantees(db, instance.id, organizationId)).includes(input.agentId))
+  }
   const rows = await db.devEnvironment.findMany({ where: { organizationId, teamId, instanceId: { not: null },
     ...(input.environmentId ? { id: input.environmentId } : {}) }, orderBy: { id: 'asc' } })
   const accessible = []
   for (const row of rows) {
     if (!row.instanceId) continue
-    const instance = await db.mcpServerInstance.findFirst({ where: { id: row.instanceId, organizationId,
-      catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', installedBy: userId, scopeId: userId,
-      lifecycleState: 'active' }, select: { id: true } })
-    if (instance && (await devThreadGrantees(db, instance.id, organizationId)).includes(input.agentId)) {
-      accessible.push({ ...row, instanceId: instance.id })
-    }
+    if (await ownsGrant(row.instanceId)) accessible.push({ ...row, instanceId: row.instanceId })
+    if (accessible.length > 1) break  // Require an explicit environment when the choice is ambiguous.
   }
   const env = accessible.length === 1 ? accessible[0] : undefined
   const paired = Boolean(env?.machineId && assigned.includes(env.machineId))
   if (!env || !resolver || !input.t3ProjectId) return { granted: accessible.length > 0, paired, confirmed: false }
   // Only a specific project, via the existing read-only client. Never enumerate
   // projects or read, link or launch threads here.
+  let confirmed = false
   try {
     const client = await connect(db, resolver, organizationId, env.instanceId, AbortSignal.timeout(15_000))
     const project = await client.projectRead(input.t3ProjectId)
-    const stillGranted = await devThreadGrantees(db, env.instanceId, organizationId)
-    if (!stillGranted.includes(input.agentId) || !await db.devEnvironment.count({ where: {
-      id: env.id, instanceId: env.instanceId, teamId, organizationId, machineId: env.machineId,
-    } })) return { granted: false, paired: false, confirmed: false }
-    return { granted: true, paired, confirmed: project.id === input.t3ProjectId }
+    confirmed = project.id === input.t3ProjectId
   } catch {
-    return { granted: true, paired, confirmed: false }
+    // The project cannot be confirmed. Never put a provider error in a project reply.
   }
+  if (!await ownsGrant(env.instanceId) || !await db.devEnvironment.count({ where: {
+    id: env.id, instanceId: env.instanceId, teamId, organizationId, machineId: env.machineId,
+  } })) return { granted: false, paired: false, confirmed: false }
+  return { granted: true, paired, confirmed }
 }
 
 /** Returns only project facts and action links. The worker establishes the
@@ -75,7 +78,8 @@ export async function readProjectSetup(ctx: Context, input: Selection, mode: 'pr
     includeUnbound: isAdminActor(actor) })
   if (!agent || agent.visibility !== 'team') return null
   if (resume && (mode !== 'project' || input.boardId || input.columnIds)) return null
-  const saved = resume ? await db.projectSetupReference.findFirst({ where: { ...scope, ...resume,
+  const saved = resume ? await db.projectSetupReference.findFirst({ where: { ...scope,
+    id: resume.id, version: resume.version,
     expiresAt: { gt: new Date() } } }) : null
   if (resume && !saved) return null
   const boardId = saved?.boardId ?? input.boardId
@@ -100,9 +104,11 @@ export async function readProjectSetup(ctx: Context, input: Selection, mode: 'pr
   const need = (item: string, who: string, link: string) => missing.push({ item, who, link })
   if (!board) need('Create a native board with ticket_board_create', 'board editor', settings)
   else if (!columnIds.length) need('Choose the start column for automatic pickup', 'board editor', settings)
-  const tools = ['ticket_read', 'ticket_comment_add', 'ticket_move']
-  const missingTools = tools.filter(tool => !agent.toolPolicy?.[tool])
-  if (missingTools.length || !rooms.length) need('Project room or ticket tools', 'agent owner', `/admin/agents/${agentId}`)
+  const { missingTools, operatorGranted } = await projectSetupTools(db, organizationId, agent.toolPolicy)
+  if (mode !== 'app' && !operatorGranted) return null
+  const agentLink = `/admin/agents/${agentId}`
+  if (!rooms.length) need('Bind the agent to a public project room', 'agent owner', agentLink)
+  if (missingTools.length) need('Grant the required ticket tools', 'agent owner or organisation admin', agentLink)
   if (!repositories.length) need('Connect a project repository', 'board editor', settings)
   if (!dev) need('Dev section access', 'organisation owner or admin', '/dev/machines')
   else {
@@ -111,14 +117,16 @@ export async function readProjectSetup(ctx: Context, input: Selection, mode: 'pr
     else if (!t3.confirmed || !t3.paired) need('Check the selected T3 project and computer', 'computer owner', '/dev/machines')
     if (!computer.testRoute) need('Enable builds on an available computer', 'computer owner', '/dev/machines')
   }
+  if (!operatorGranted) need('Enable optional Project operator access', 'organisation owner or admin', agentLink)
   const reference = mode === 'private' ? await db.$transaction(async tx => {
     await tx.projectSetupReference.deleteMany({ where: { expiresAt: { lte: new Date() } } })
     return tx.projectSetupReference.create({ data: { ...scope, boardId: board?.id, columnIds,
       expiresAt: new Date(Date.now() + 86_400_000) }, select: { id: true, version: true, expiresAt: true } })
   }) : undefined
   return { projectId, board, boards: boards.map(({ id, name }) => ({ id, name })), columnIds,
-    agent: { id: agentId, name: agent.name }, rooms, missingTools, repositories, computerAssigned: computer.assigned,
-    t3, testRouteAvailable: computer.testRoute, missing, nextLink: missing[0]?.link ?? settings, reference,
+    agent: { id: agentId, name: agent.name }, rooms, missingTools, operatorGranted, repositories,
+    computerAssigned: computer.assigned,
+    t3, testRouteAvailable: computer.testRoute, missing, nextLink: missing[0]?.link ?? `${agentLink}?tab=schedule`, reference,
     authority: 'Visible for setup only. You are not authorised to launch work from this conversation.',
     authorisedToLaunch: false }
 }

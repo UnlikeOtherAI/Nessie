@@ -60,7 +60,7 @@ runDatabaseTest('Configure without starting, then admit one ticket — manual wo
 })
 
 runDatabaseTest('Configure without starting, then admit one ticket — both orders, one writer per ticket', async t => {
-  const { task, assign, enter, replay, count } = await setup(t)
+  const { db, s, task, assign, enter, replay, count } = await setup(t)
   const a = await task()
   const b = await task()
   await assign(a)
@@ -73,6 +73,11 @@ runDatabaseTest('Configure without starting, then admit one ticket — both orde
   await replay()
   assert.equal(await count(a), 1)
   assert.equal(await count(b), 1)
+  await assign(a, null)
+  await move(db, s, b, s.columns.done)
+  await replay()
+  const states = await db.agentTicketWork.findMany({ where: { triggerId: s.triggerId }, select: { status: true } })
+  assert.deepEqual(states.map(row => row.status).sort(), ['cancelled', 'done'])
 })
 
 runDatabaseTest('Reject stale or borrowed authority — move out and back, epic, agent move, changed rule', async t => {
@@ -96,6 +101,10 @@ runDatabaseTest('Reject stale or borrowed authority — move out and back, epic,
   await db.task.update({ where: { id: d }, data: { typeId: type.id } })
   await enter(d)
   await assign(d)
+  const promoted = await task()
+  await assign(promoted)
+  await enter(promoted)
+  await db.task.update({ where: { id: promoted }, data: { typeId: type.id } })
   await replay()
   assert.equal(await count(), 0)
   const changed = await task()

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import Fastify from 'fastify'
 import { createLocalHumanAuthorityFixture } from './local-human-authority.js'
 import { registerTicketWorkRoutes } from '../../src/routes/ticket-work.js'
@@ -69,7 +69,8 @@ const seed = async (prisma: PrismaClient) => {
   const thread = (channelId: string, taskId: string) => prisma.thread.create({
     data: { agentId: cto!.id, channelId, metadata: { taskId, triggerId: trigger.id }, title: 'work' },
   })
-  const work = async (taskId: string, channelId: string, data: Record<string, unknown>) =>
+  type Work = Prisma.AgentTicketWorkUncheckedCreateInput
+  const work = async (taskId: string, channelId: string, data: Pick<Work, 'status'> & Partial<Work>) =>
     prisma.agentTicketWork.create({ data: {
       agentId: cto!.id, organizationId: organization.id, projectId: project.id, taskId, triggerId: trigger.id,
       threadId: (await thread(channelId, taskId)).id, startedByUserId: editor!.id, ...data,
@@ -100,7 +101,7 @@ type Seeded = Awaited<ReturnType<typeof seed>>
 export const withRoutes = async (
   run: (input: {
     app: ReturnType<typeof Fastify>
-    as: (userId: string, roles?: string[]) => void
+    as: (userId: string, roles?: string[], teamId?: string) => void
     s: Seeded
     prisma: PrismaClient
   }) => Promise<void>,
@@ -108,7 +109,7 @@ export const withRoutes = async (
 ) => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
-  let viewer = { id: s.editor.id, roles: ['member'] }
+  let viewer = { id: s.editor.id, roles: ['member'], teamId: s.teamId }
   const accessible = () => (viewer.id === s.outsider.id ? [] : [s.project.id])
   const app = Fastify({ logger: false })
   app.addHook('onRequest', async (request) => {
@@ -128,18 +129,20 @@ export const withRoutes = async (
     ...authority, authSecret: randomUUID(),
     isProjectAccessibleToActor: async (_actor: unknown, projectId: string) => accessible().includes(projectId),
     listAccessibleProjectIds: async () => accessible(),
-    taskVisibilityFor: async () => ({ accessibleProjectIds: accessible(), actorUserId: viewer.id, teamId: s.teamId }),
+    taskVisibilityFor: async () => ({
+      accessibleProjectIds: accessible(), actorUserId: viewer.id, teamId: viewer.teamId,
+    }),
     prisma: routePrisma,
     requireActorContext: () => ({
       actor: { actorType: 'user', actorId: viewer.id, roles: viewer.roles },
       actionContext: { requestId: randomUUID() },
-      tenant: { organizationId: s.organization.id, teamId: s.teamId },
+      tenant: { organizationId: s.organization.id, teamId: viewer.teamId },
     }),
     requireUserActor: () => true,
   } as never)
   await app.ready()
   try {
-    await run({ app, as: (id, roles = ['member']) => { viewer = { id, roles } }, s, prisma })
+    await run({ app, as: (id, roles = ['member'], teamId = s.teamId) => { viewer = { id, roles, teamId } }, s, prisma })
   } finally {
     await app.close()
     try { await s.cleanup() } finally { await prisma.$disconnect() }

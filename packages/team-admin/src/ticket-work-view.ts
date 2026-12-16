@@ -260,7 +260,8 @@ export const loadTaskTicketWork = async (
   const assignmentTriggers = board && task.assigneeAgentId ? await prisma.agentTrigger.findMany({
     where: {
       agentId: task.assigneeAgentId, scopeBoardId: board.id, type: 'ticket_changed',
-      OR: [{ retiredAt: null, config: { path: ['admission'], equals: 'manual' } }, binding ? { id: { in: binding.filter((id): id is string => typeof id === 'string') } }
+      OR: [{ retiredAt: null, config: { path: ['admission'], equals: 'manual' } },
+        binding ? { id: { in: binding.filter((id): id is string => typeof id === 'string') } }
         : { createdAt: { lte: lastAssignment?.createdAt ?? task.createdAt },
           OR: [{ retiredAt: null }, { retiredAt: { gt: lastAssignment?.createdAt ?? task.createdAt } }] }],
     },
@@ -274,7 +275,8 @@ export const loadTaskTicketWork = async (
     ? assignmentTriggers.flatMap((trigger) => assignmentRule(trigger, assignee.name, task.typeId, binding !== null))
     : []
   const inactiveAssignmentTriggers = matchingTriggers.filter((trigger) => !trigger.active)
-  const startableAssignmentTriggers = viewerCanEditBoard && !task.archivedAt && !task.agentWork.length && task.type?.role !== 'epic'
+  const startableAssignmentTriggers = viewerCanEditBoard && !task.archivedAt
+    && !task.agentWork.length && task.type?.role !== 'epic'
     ? matchingTriggers.filter((trigger) => trigger.active && !trigger.research && !trigger.combined) : []
   const selected = [...newest.values()].sort(byLiveThenNewest).slice(0, CHIP_RECORD_LIMIT)
   const delegated = selected.flatMap((row) => {
@@ -468,4 +470,4 @@ export const loadBoardTicketWork = async (
   }
 }
 
-export { projectSetupComputers, projectSetupRepositories } from './project-setup-resources.js'
+export { projectSetupComputers, projectSetupRepositories, projectSetupTools } from './project-setup-resources.js'

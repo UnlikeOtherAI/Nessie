@@ -47,3 +47,16 @@ export async function projectSetupRepositories(db: PrismaClient, scope: {
   }
   return repositories
 }
+
+/** A lists grant alone cannot run a ticket workflow. Organisation switches
+ * take precedence over the agent's explicit tool grants. */
+export const projectSetupTools = async (db: PrismaClient, organizationId: string, toolPolicy: unknown) => {
+  const policy = toolPolicy && typeof toolPolicy === 'object' ? toolPolicy as Record<string, unknown> : {}
+  const required = ['ticket_read', 'ticket_comment_add', 'ticket_move']
+  const disabled = await db.toolRegistryEntry.findMany({ where: {
+    organizationId, builtin: true, scopeKey: 'builtin', enabled: false,
+    toolId: { in: [...required, 'project_operator'] },
+  }, select: { toolId: true } })
+  const granted = (id: string) => policy[id] === true && !disabled.some(entry => entry.toolId === id)
+  return { missingTools: required.filter(id => !granted(id)), operatorGranted: granted('project_operator') }
+}

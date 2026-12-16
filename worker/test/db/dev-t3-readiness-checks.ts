@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
 import type { PrismaClient } from '@prisma/client'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { McpAuthError } from '@nessie/mcp-client'
 import { DevT3Client, readDevT3Connection, readProjectSetup } from '@nessie/mcp-manage'
 import { BUILTIN_TOOL_DEFINITIONS, DEV_SECTION_SCOPE, resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
@@ -69,13 +70,27 @@ export function readinessChecks(fixture: () => Fixture) {
       const selected = { ...resume, environmentId, t3ProjectId: 'chosen' }
       const fresh = await readProjectSetup(ctx, selected, 'project')
       assert.deepEqual(fresh?.t3, { confirmed: true, granted: true, paired: true })
-      await grant(false)
+      const revokedDuringRead = await readProjectSetup({ ...ctx,
+        connect: async () => new DevT3Client(async (tool, input) => {
+          calls.push([tool, input])
+          await grant(false)
+          return { isError: false, content: [], structuredContent: { id: 'chosen', defaultModelSelection: null } }
+        }, async () => {}),
+      }, selected, 'project')
+      assert.equal(revokedDuringRead?.t3.granted, false)
       assert.equal((await readProjectSetup(ctx, selected, 'project'))?.t3.granted, false)
-      assert.deepEqual(calls, [['t3_project_read', { projectId: 'chosen' }]])
+      assert.deepEqual(calls, Array(2).fill(['t3_project_read', { projectId: 'chosen' }]))
       await assert.rejects(runProjectSetupRead(dm, resume))
-      const other = { ...room.actorContext, tenant: { organizationId, teamId: randomUUID() } }
+      const other = AuthorizedActionContextSchema.parse({ ...room.actorContext,
+        tenant: { organizationId, teamId: randomUUID() } })
       assert.equal(await readProjectSetup({ ...ctx, actor: other }, resume, 'project'), null)
       await assert.rejects(runProjectSetupRead(await setup(seed.outsiderId), resume))
+      await assert.rejects(runProjectSetupRead(room, { ...resume, resume: { id, version: 2 } }))
+      await assert.rejects(runProjectSetupRead({ ...room, run: { ...room.run, interactive: false } }, resume))
+      await prisma.agentBinding.deleteMany({ where: { channelId: seed.channelId, agentId } })
+      try { await assert.rejects(runProjectSetupRead(room, resume)) } finally {
+        await prisma.agentBinding.create({ data: { channelId: seed.channelId, agentId } })
+      }
       await operator(false)
       await assert.rejects(runProjectSetupRead(room, resume))
       await operator(true)

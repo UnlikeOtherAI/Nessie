@@ -29,7 +29,7 @@ export const runProjectSetupRead = async (ctx: BuiltinToolRuntimeContext, args: 
   if (input.resume && (privateChat || !operatorProjectId)) throw denied()
   const setup = await readProjectSetup({ db: ctx.prisma, actor: member.actorContext, resolver: ctx.mcpSecrets?.resolver,
     encryption: ctx.executorCommandEncryptionSecret, humanAuthority: ctx.humanAuthorityAdmission }, input,
-  privateChat && operator ? 'private' : operator ? 'project' : 'app')
+    privateChat ? 'private' : operator ? 'project' : 'app')
   if (!setup) throw denied()
   const sink = sources.assembled()
   sink.add({ scopeType: 'project', scopeId: input.projectId })

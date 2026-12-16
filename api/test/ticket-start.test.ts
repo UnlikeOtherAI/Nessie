@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { loadTaskTicketWork, ticketStartSnapshot } from '@nessie/team-admin'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { readMcpTaskAssignees } from '../src/mcp/task-assignees.js'
 import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
 import { withRoutes } from './fixtures/ticket-work-routes.js'
@@ -68,7 +70,7 @@ dbTest('Configure without starting, then admit one ticket — one receipt across
   })
 })
 
-dbTest('Reject stale or borrowed authority — brief, Eval, rule, editor, epic and project scope', async () => {
+dbTest('Reject stale or borrowed authority — brief, Eval, rule, editor, epic and project scope', async t => {
   await withRoutes(async ({ app, as, prisma, s }) => {
     as(s.editor.id, ['owner'])
     const organizationId = s.organization.id
@@ -86,6 +88,10 @@ dbTest('Reject stale or borrowed authority — brief, Eval, rule, editor, epic a
     }
     const post = (payload: object) => app.inject({ method: 'POST', url, payload })
     const first = await challenge()
+    const clock = t.mock.method(Date, 'now', () => first.expires + 1)
+    try { assert.equal((await post(first)).statusCode, 409) } finally { clock.mock.restore() }
+    as(s.editor.id, ['owner'], randomUUID())
+    assert.equal((await post(first)).statusCode, 404)
     as(s.member.id, ['owner'])
     assert.equal((await post(first)).statusCode, 409)
     as(s.outsider.id)
@@ -101,7 +107,14 @@ dbTest('Reject stale or borrowed authority — brief, Eval, rule, editor, epic a
     assert.equal((await post(third)).statusCode, 409)
     const type = await prisma.taskType.create({ data: { organizationId, projectId, boardId: s.board.id,
       role: 'epic', name: 'Epic', normalizedName: 'epic', icon: 'epic', position: 0 } })
+    const scope = { organizationId, teamId: s.teamId, projectId, agentId: s.cto.id,
+      userId: s.editor.id, taskId: task.id, triggerId: s.trigger.id }
+    const chip = () => loadTaskTicketWork(prisma, { ...scope, viewerUserId: s.editor.id, isOrganizationAdmin: true })
+    assert.equal((await chip()).startableAssignmentTriggers?.length, 1)
+    assert.ok(await ticketStartSnapshot(prisma, scope))
     await prisma.task.update({ where: { id: task.id }, data: { typeId: type.id } })
+    assert.equal((await chip()).startableAssignmentTriggers, undefined)
+    assert.equal(await ticketStartSnapshot(prisma, scope), null)
     assert.equal((await review()).statusCode, 404)
     assert.equal(await prisma.taskEvent.count({ where: { taskId: task.id } }), 0)
   })
@@ -117,10 +130,10 @@ dbTest('the app and paired MCP resolve the same eligible CTO without giving setu
     assert.equal(report.statusCode, 200, report.body)
     const setup = report.json().data
     const directory = createUoaIdentityDirectory({ loadPage: async () => { throw new Error('Local team') } })
-    const choices = await readMcpTaskAssignees(prisma, {
+    const choices = await readMcpTaskAssignees(prisma, AuthorizedActionContextSchema.parse({
       actor: { actorId: s.editor.id, actorType: 'user', roles: ['owner'] },
       actionContext: { requestId: randomUUID() }, tenant: { organizationId: s.organization.id, teamId: s.teamId },
-    }, directory)
+    }), directory)
     assert.deepEqual(setup.agent, choices.agents.find(agent => agent.id === s.cto.id))
     assert.equal(setup.board.id, s.board.id)
     assert.equal(setup.authorisedToLaunch, false)
