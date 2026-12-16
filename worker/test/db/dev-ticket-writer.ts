@@ -108,14 +108,13 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   await checkPlacement(ctx, route, args)
   args.modelSelection.options.push({ id: 'speed', value: 'normal' })
   const start = (extra = {}) => runDevThread('dev_thread_start', { ...args, ...extra }, ctx, connect, routes)
-  const permittedSources = ctx.consumedSources
-  ctx.consumedSources = createConsumedSourceSink()
-  ctx.consumedSources.add({ scopeType: 'channel', scopeId: seed.channelId })
+  const restricted = { ...ctx, consumedSources: createConsumedSourceSink() }
+  restricted.consumedSources.add({ scopeType: 'channel', scopeId: seed.channelId })
   const beforeRestrictedStart = calls.length
-  await assert.rejects(start({ message: 'Restricted brief without coordination' }), /cannot be shared/)
+  await assert.rejects(runDevThread('dev_thread_start', { ...args, message: 'Restricted brief without coordination' },
+    restricted, connect, routes), /cannot be shared/)
   assert.equal(calls.length, beforeRestrictedStart)
-  assert.equal(await prisma.devTicketLink.count({ where: { taskId } }), 0)
-  ctx.consumedSources = permittedSources
+  assert.equal(await prisma.devThreadLink.count({ where: { taskId } }), 0)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, model: 'missing' } }), /model_unconfirmed/)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, options: [{ id: 'effort', value: 'low' }] } }),
     /effort_unconfirmed/)
