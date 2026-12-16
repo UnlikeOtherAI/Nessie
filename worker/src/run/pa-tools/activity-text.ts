@@ -139,6 +139,12 @@ export const ticketActivityText = (entry: TicketActivityEntry, names: ActivityNa
           : 'added a file'
       case 'file_removed':
         return entry.removed.length ? `removed ${list(entry.removed)}` : 'removed a file'
+      case 'repository_feedback':
+        return 'verified a pull request update'
+      case 'repository_feedback_sent':
+        return 'sent pull request feedback to the original writer'
+      case 'repository_feedback_unverified':
+        return 'could not verify the pull request'
       case 'checklist_updated':
         return 'updated the checklist'
       case 'evals_updated':

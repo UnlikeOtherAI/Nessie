@@ -12,7 +12,7 @@ import { readRepositoryFeedback, repositoryFeedbackSnapshot, type RepositoryFeed
 import type { WorkerSweepDeps } from '../worker-runtime-types.js'
 import { consumeTicketWorkOwner } from './ticket-work-owner.js'
 import { createTicketWorkSeam } from './ticket-work.js'
-import type { TicketWorkSeam } from './ticket-work-seam.js'
+import type { TicketWorkSeam, TicketWorkTrigger } from './ticket-work-seam.js'
 import {
   claimRepositoryFeedback, expireRepositoryHints, feedbackSource, lockFeedback, readFeedbackScope,
   sameFeedbackScope, settleRepositoryHints, type FeedbackClaim, type FeedbackScope,
@@ -191,7 +191,8 @@ export async function reconcileRepositoryFeedback(deps: FeedbackDeps, claim: Fee
   const { state, live, changes, deliveredSnapshot } = observation
   if (!state.outbox && (!state.historyId || !changes.count || live.writer.pendingTurn)) return
   const { writer, link } = live
-  const prepared = await deps.seam.prepare?.({ trigger: live.workTrigger, workId: writer.workId }) ?? live.workTrigger
+  const prepared: TicketWorkTrigger = await deps.seam.prepare?.({ trigger: live.workTrigger, workId: writer.workId })
+    ?? live.workTrigger
   if (prepared.ownerPreparationError) throw prepared.ownerPreparationError
   const connection = await deps.connect(deps.db, deps.resolver, writer.organizationId,
     writer.intent.instanceId, claim.workTriggerId)
