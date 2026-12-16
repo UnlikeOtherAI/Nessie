@@ -53,6 +53,10 @@
   - **Publication.** The source run owns private `team_practice_reviews` rows.
     A per-team fingerprint folds case and whitespace after Unicode
     decomposition, removal of marks and format characters, and recomposition.
+    When older fingerprints collide, one receipt holds the key for that
+    team. The others retain their original drafts and publication links.
+    In-flight approvals without a source snapshot close privately. An
+    untouched explicit submission can join its first consolidation batch.
     A separate hash binds the exact visible version. Each run and nomination
     has at most one row per attempt (zero or one), claimed before inference.
     Interrupted claims cannot authorise a write or spend a second rewrite.

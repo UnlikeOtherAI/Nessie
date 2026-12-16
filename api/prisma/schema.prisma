@@ -21070,6 +21070,7 @@ model TeamPracticeReview {
 
   claimedAt       DateTime? @map("claimed_at") @db.Timestamptz(6)
   claimOwner      String?   @map("claim_owner") @db.Uuid
+  legacyDuplicateOf String? @map("legacy_duplicate_of") @db.Uuid
   sourceDigest    String?   @map("source_digest")
   expiresAt       DateTime? @map("expires_at") @db.Timestamptz(6)
   retries         Int       @default(0)
