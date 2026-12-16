@@ -27,6 +27,9 @@ const CONNECTOR_TYPE_BY_TOOL: Record<string, ConnectorType> = {
   http_fetch: 'http',
 }
 
+export const ticketToolHasPrivateContent = (name: string) =>
+  ['dev_thread_start', 'dev_thread_send', 'dev_thread_coordinate', 'dev_thread_read'].includes(name)
+
 export const CORRECTABLE_TOOL_FAILURE_EVENT = 'run.tool_correctable_failure'
 export const CORRECTABLE_TOOL_FAILURE_REVOKED_EVENT = 'run.tool_correctable_failure_revoked'
 
@@ -117,7 +120,8 @@ export const recordToolEnd = async (
   // Support ticket reads can contain revocable report summaries. Activity
   // previews have no per-report access check, so never persist that text.
   const activity = hasInvestigation(context) ? { ...input, toolName: 'tool', inputSummary: '', outputPreview: '' }
-    : actorContext.actionContext.purpose === SUPPORT_TRIAGE ? { ...input, inputSummary: '', outputPreview: '' } : input
+    : actorContext.actionContext.purpose === SUPPORT_TRIAGE || ticketToolHasPrivateContent(input.toolName)
+      ? { ...input, inputSummary: '', outputPreview: '' } : input
   const persist = (database: PrismaClient | Prisma.TransactionClient) => persistToolOutcome(database, context, activity)
   const toolCallId = context.mailAutomation && !input.success && (input.correctable || input.toolCallRecordId)
     ? await deps.prisma.$transaction(persist) : await persist(deps.prisma)

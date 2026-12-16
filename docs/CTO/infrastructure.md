@@ -59,7 +59,7 @@ choices in `coding_session_list`.
 | Official release notes and model documentation | A provider announced a model, its intended use and the terms it publishes. |
 | [Personal subscription adapters](../../packages/model-subscriptions/src/adapters.ts) for Kimi and GLM | An eligible owner can fund agent inference through supported subscriptions. This alone grants no coding-session access. |
 | [Computer quota data](../../packages/executor-manage/src/executor-monitor.ts) | Some owners can inspect remaining allowance. The same account on two machines still has one allowance. An unknown allowance stays unknown. |
-| [Native coding-session list and start](../../worker/src/run/ticket-work-coding-sessions.ts) | A granted Claude Code or Codex connection can offer model and effort choices and record a reason. Local profile selection respects owner policy. Use only advertised options. |
+| [Native coding-session list and start](../../worker/src/run/ticket-work-coding-sessions.ts) | A granted Claude Code or Codex connection can offer model and effort choices and record a reason. Local profile selection respects owner policy. An explicit or default Fable selection is refused for the writer. |
 | [Dev T3 launch](../../packages/mcp-manage/src/dev-t3-client.ts) | Sends the project, exact selection, isolated worktree and receipt ID. A started run supplies separate model evidence. Current T3 reports no run effort. |
 
 **C2.** Dev dispatch records the exact provider choice, [reason](../../worker/src/run/ticket-coding-model-guidance.ts) and configured selection separately from started-run evidence. Live verification remains open. Verify each provider independently, including Gemini. Compare similar completed work by time to acceptance, retries, measured cost and defects found in review.
@@ -80,6 +80,17 @@ The external T3 launch creates a top-level thread. A parent ID is recorded only 
 **Reuse.** [Dev](../standards/dev-section.md) discovers connected environments and can start, read, wait, send to and interrupt a [ticket-linked thread](../../worker/src/run/dev-thread-tools.ts). The [authority check](../../worker/src/run/dev-thread-authority.ts) requires live ticket work and the right Accounts grant for an ordinary shared CTO. A person still signs in and answers protected prompts in T3. The [existing ticket start](../../api/src/routes/ticket-work.ts) checks assignment and board rules. A design discussion confers no launch permission.
 
 **Build.** Tie each authorised start to the selected project and repository, workspace, role, current assignment and work generation. Keep one active writer across native and T3 work for that change. Reuse the original request identifier after an ambiguous launch. Reconcile the thread before failover. Carry questions, interruptions and results into the [durable ticket wake path](../../worker/src/control/ticket-work-session-wake.ts) once. Let the CTO answer ordinary engineering questions and route protected decisions to the person who can act.
+
+**Specialist turns.** The [coordinated writer](../standards/ticket-writers.md#coordinated-specialist-turns)
+keeps the Nessie CTO work assignment as the coordinator and the reserved T3
+thread as the developer. A saved design specialist supplies HTML for UI work.
+Architect and tester guidance can finish in either order and reaches the writer
+in the agreed order after the CTO releases it. Questions, decisions and turn
+outcomes use the same worker sweep and ticket wake after a restart. The sweep
+classifies questions independently before the CTO can answer. An interrupted
+writer retains its reservation until the sweep can account for an in-flight
+send. A released writer's queue belongs to that reservation, so a replacement
+can use the same ticket generation.
 
 Extend the [delivery gate](../../worker/src/run/ticket-work-delivery.ts) to combine scoped session evidence with independent reads from the repository host. A thread role alone cannot make a reviewer read-only. A URL in tool output cannot prove a merge. Keep Testing, approval, merge and deployment distinct. Nessie's [Forgejo queue](../standards/forgejo.md) needs its own candidate and production receipts. The [native pilot](factory-contract.md) documents failure drills to apply to equivalent T3 actions.
 

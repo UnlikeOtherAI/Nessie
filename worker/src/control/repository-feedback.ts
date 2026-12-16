@@ -1,0 +1,159 @@
+import { Prisma } from '@prisma/client'
+import type { RepositoryFeedbackHistory } from '@nessie/schemas'
+import { readWriter, type TicketWriter } from '../run/dev-ticket-writer.js'
+import type { TicketWorkspace } from '../run/dev-ticket-workspace.js'
+import { feedbackChanges, observationDigest, retainNotifiedFeedback, retainUnverified,
+  writerPullRequestUrl } from '../run/repository-feedback-changes.js'
+import { readRepositoryFeedback, type RepositoryFeedbackSnapshot } from '../run/repository-feedback-read.js'
+import { handleFeedbackDelivery, readDeliveryScope } from './repository-feedback-delivery.js'
+import {
+  claimRepositoryFeedback, expireRepositoryHints, feedbackSource, lockFeedback,
+  readFeedbackRepository, sameFeedbackScope, settleRepositoryHints, type FeedbackClaim, type FeedbackScope,
+} from './repository-feedback-scope.js'
+import {
+  history, recordFeedbackEvent, save, stateOf, stateSchema, updateHistory, type FeedbackDeps,
+} from './repository-feedback-records.js'
+
+export { repositoryFeedbackDependencies } from './repository-feedback-records.js'
+export { lockFeedbackAdmission } from './repository-feedback-delivery.js'
+
+export async function recordFeedbackObservation(deps: FeedbackDeps, claim: FeedbackClaim, scope: FeedbackScope,
+  remote: RepositoryFeedbackSnapshot | undefined, readAfter?: string) {
+  return deps.db.$transaction(async tx => {
+    await lockFeedback(tx, claim, scope.writer)
+    const live = await readDeliveryScope(tx, deps, claim)
+    if (!live || !sameFeedbackScope(scope, live)) return
+    const state = stateOf(live)
+    state.readAfter = readAfter
+    const sameConnection = state.generation === live.source.generation && state.launchRevision === live.launchRevision
+    const addHistory = async (payload: RepositoryFeedbackHistory, pending: boolean) => {
+      if (state.historyId && state.historyId !== state.outbox?.historyId) {
+        await updateHistory(tx, state.historyId, 'superseded')
+      }
+      const row = await tx.agentTriggerDelivery.create({ data: { triggerId: claim.repositoryTriggerId,
+        launchRevision: live.launchRevision, source: feedbackSource, subjectKey: live.writer.id, payload,
+        status: pending ? 'pending' : 'delivered', ...(pending ? {} : { deliveredAt: new Date() }) }, select: { id: true } })
+      state.historyId = row.id
+      await recordFeedbackEvent(tx, live.writer, claim.repositoryTriggerId, payload)
+    }
+    state.generation = live.source.generation
+    state.launchRevision = live.launchRevision
+    if (!remote) {
+      if (state.status !== 'unverified' || !sameConnection) {
+        await addHistory(history(live, 'unverified'), false)
+        await tx.agentTicketWork.update({ where: { id: live.writer.workId }, data: { lastChecks: Prisma.DbNull } })
+      }
+      state.status = 'unverified'
+      await save(tx, claim, state)
+      return
+    }
+    const snapshot = retainUnverified(remote, state.snapshot)
+    const previous = state.snapshot
+    const verifiedInline = remote.forgejoInlineCursor !== undefined
+      ? new Set(Object.keys(remote.discussion).filter(key => key.startsWith('inline:'))) : undefined
+    const changes = feedbackChanges(snapshot, state.notified, live.writer.prHead, claim.createdAt, verifiedInline)
+    const deliveredSnapshot = retainNotifiedFeedback(remote, state.notified)
+    // Establish a quiet baseline for healthy new work. A later status transition
+    // is still actionable even when the baseline never needed a T3 turn.
+    if (changes.count === 0 && !state.outbox) state.notified = deliveredSnapshot
+    const changed = !previous || observationDigest(previous) !== observationDigest(snapshot)
+    if (changed || !sameConnection || state.status !== 'confirmed' || changes.count > 0 && !state.historyId) {
+      await addHistory(history(live, snapshot.incomplete.length ? 'partial' : changes.count ? 'waiting' : 'observed',
+        { snapshot, changed: changes.count, objections: changes.objections.length }), changes.count > 0)
+    }
+    if (changed || state.status !== 'confirmed') {
+      const verified = Object.values(remote.checks)
+      const counts = {
+        passed: verified.filter(check => check.state === 'passed').length,
+        failed: verified.filter(check => check.state === 'failed').length,
+        pending: verified.filter(check => check.state === 'pending' || check.state === 'unknown').length,
+      }
+      const incompleteCI = snapshot.incomplete.some(lane => ['actions', 'statuses', 'checks'].includes(lane))
+      await tx.agentTicketWork.update({ where: { id: live.writer.workId }, data: {
+        lastPrState: snapshot.state.toUpperCase(), prSeenAt: new Date(),
+        lastChecks: incompleteCI && !counts.failed ? Prisma.DbNull : counts,
+      } })
+    }
+    state.status = 'confirmed'
+    state.snapshot = snapshot
+    await save(tx, claim, state)
+    await settleRepositoryHints(tx, claim, live, snapshot.head, snapshot.incomplete.length > 0)
+    return { live, state, changes, deliveredSnapshot }
+  })
+}
+
+async function loadFeedback(deps: FeedbackDeps, claim: FeedbackClaim, writer: TicketWriter,
+  route: TicketWorkspace, options: { stateOnly?: boolean; inlineCursor?: string | null } = {}) {
+  let readAfter = 0
+  const remote = await deps.host(route).then(host => readRepositoryFeedback(writer, host, { ...options,
+    onRateLimit: until => { readAfter = Math.max(readAfter, until.getTime()) },
+  })).catch(() => undefined)
+  if (!remote) readAfter = Math.max(readAfter, claim.checkedAt.getTime() + 10 * 60_000)
+  return { remote, readAfter: readAfter ? new Date(readAfter).toISOString() : undefined }
+}
+
+async function reconcileRetiredFeedback(deps: FeedbackDeps, claim: FeedbackClaim, writer: TicketWriter) {
+  const repository = await readFeedbackRepository(deps.db, claim, writer)
+  if (!repository) return
+  const route = (await deps.routes(deps.db)(writer)).find(candidate => {
+    const repo = candidate.repository
+    return candidate.teamId === writer.teamId && candidate.projectId === writer.projectId
+      && candidate.organizationId === writer.organizationId && repo.provider === writer.intent.repository.provider
+      && repo.host === repository.source.host && repo.repositoryId === repository.source.repositoryId
+      && repo.repository.toLowerCase() === repository.source.repository.toLowerCase()
+      && repo.base === repository.source.base && repo.publisher === writer.intent.repository.publisher
+  })
+  if (!route) return
+  const { remote, readAfter } = await loadFeedback(deps, claim, writer, route, { stateOnly: true })
+  await deps.db.$transaction(async tx => {
+    await lockFeedback(tx, claim, writer)
+    const row = await tx.devTicketWriter.findFirst({ where: { id: writer.id, feedbackClaim: claim.token,
+      prNumber: writer.prNumber, OR: [{ withdrawnAt: { not: null } }, { releasedAt: { not: null } }] },
+      select: { feedbackState: true } })
+    const fresh = await readFeedbackRepository(tx, claim, writer)
+    if (!row || fresh?.launchRevision !== repository.launchRevision
+      || fresh?.source.generation !== repository.source.generation) return
+    const state = stateSchema.parse(row.feedbackState ?? {})
+    state.readAfter = readAfter
+    if (remote && state.snapshot?.state !== remote.state) {
+      const payload = history({ writer }, 'observed', { snapshot: remote, changed: 1, objections: 0 })
+      await tx.agentTriggerDelivery.create({ data: { triggerId: claim.repositoryTriggerId,
+        launchRevision: fresh.launchRevision, source: feedbackSource, subjectKey: writer.id, payload,
+        status: 'delivered', deliveredAt: new Date() } })
+      await recordFeedbackEvent(tx, writer, claim.repositoryTriggerId, payload)
+      await tx.agentTicketWork.updateMany({ where: { id: writer.workId, projectId: writer.projectId,
+        pullRequestUrl: writerPullRequestUrl(writer) }, data: { lastPrState: remote.state.toUpperCase(),
+        prSeenAt: new Date() } })
+      state.snapshot = remote
+    }
+    await save(tx, claim, state)
+    if (remote) await settleRepositoryHints(tx, claim, { ...fresh, writer }, remote.head, false)
+  })
+}
+
+export async function reconcileRepositoryFeedback(deps: FeedbackDeps, claim: FeedbackClaim) {
+  if (deps.abort.aborted) return
+  const writer = await readWriter(deps.db, claim.id)
+  if (!writer) return
+  const scope = await readDeliveryScope(deps.db, deps, claim)
+  let observation: Awaited<ReturnType<typeof recordFeedbackObservation>>
+  const state = scope && stateOf(scope)
+  if (scope && state && (!state.readAfter || state.readAfter <= claim.checkedAt.toISOString())) {
+    const { remote, readAfter } = await loadFeedback(deps, claim, scope.writer, scope.route,
+      { inlineCursor: state.snapshot?.forgejoInlineCursor })
+    observation = await recordFeedbackObservation(deps, claim, scope, remote, readAfter)
+  }
+  if (deps.abort.aborted) return
+  await handleFeedbackDelivery(deps, claim, writer, observation)
+  if (!scope && (writer.releasedAt || writer.withdrawnAt)) await reconcileRetiredFeedback(deps, claim, writer)
+}
+
+export async function sweepRepositoryFeedback(deps: FeedbackDeps, now = new Date()) {
+  if (deps.abort.aborted) return
+  await expireRepositoryHints(deps.db, now)
+  const claims = await claimRepositoryFeedback(deps.db, now)
+  await Promise.all(claims.map(async claim => {
+    try { await reconcileRepositoryFeedback(deps, claim) }
+    catch { console.warn('[worker.repository-feedback] unable to reconcile', { writerId: claim.id }) }
+  }))
+}

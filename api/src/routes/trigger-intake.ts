@@ -216,7 +216,7 @@ export const registerTriggerIntakeRoutes = (app: FastifyInstance, deps: RouteDep
       }
       if (repository) {
         const result = await receiveRepositoryDelivery(prisma, trigger.id, repository, trigger.signingSecret,
-          request.headers, (request as RequestWithRawBody).rawBody, request.body)
+          request.headers, (request as RequestWithRawBody).rawBody, request.body, trigger.launchRevision)
         if ('error' in result && result.error !== undefined) {
           sendApiError(reply, result.error, 'REPOSITORY_DELIVERY_REJECTED', 'Repository delivery rejected.')
           return reply

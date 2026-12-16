@@ -8,6 +8,7 @@ import { pairedApprovalWhere } from './approval-visibility.js'
 import { documentPublicationPolicy } from './knowledge-document-policy.js'
 import { lockPairedApprovalActor, PairedApprovalAuthorityError } from './mcp-agent/approval-authority.js'
 import { checkPolicy } from './policy.js'
+import { ticketCodingDecisionCurrent } from './ticket-coding-decision-review.js'
 
 export const publicationReviewSchema = z.object({
   pageId: z.string().uuid(), spaceId: z.string().uuid(), versionId: z.string().uuid(),
@@ -72,6 +73,11 @@ export const claimPairedApproval = (
   resolution: 'approved' | 'rejected', where: Prisma.ApprovalRequestWhereInput,
   data: Prisma.ApprovalRequestUpdateManyMutationInput, { expectedVersionId }: PairedApprovalDecision,
 ): Promise<PairedApprovalClaim> => prisma.$transaction(async tx => {
+  const isTicketDecision = initial.action === APPROVAL_ACTIONS.ticketCodingDecision
+  // The web decision and the coordination writer take the writer fence before the approval row.
+  if (isTicketDecision && !await ticketCodingDecisionCurrent(tx, initial, actor)) {
+    return { error: 'APPROVER_REQUIRED' as const }
+  }
   const review = initial.action === APPROVAL_ACTIONS.knowledgePagePublishV2
     && publicationReviewSchema.safeParse(initial.context)
   if (review && review.success) await tx.$queryRaw`SELECT id FROM knowledge_pages
@@ -94,7 +100,13 @@ export const claimPairedApproval = (
   if (approval.expiresAt <= new Date()) return { error: 'EXPIRED' as const }
   const refusal = await approvalDecisionRefusal(tx, approval, current)
   if (refusal) return { error: refusal }
-  if (hash(approval.context) !== hash(initial.context)) return { error: 'APPROVAL_VERSION_CONFLICT' as const }
+  if (approval.action !== initial.action || hash(approval.context) !== hash(initial.context)) {
+    return { error: 'APPROVAL_VERSION_CONFLICT' as const }
+  }
+  if (isTicketDecision && (approval.teamId !== initial.teamId || approval.projectId !== initial.projectId
+    || approval.taskId !== initial.taskId || approval.requiredApproverUserId !== initial.requiredApproverUserId)) {
+    return { error: 'APPROVER_REQUIRED' as const }
+  }
   const target = approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2
     ? await inspectPublication(tx, current, approval, resolution, expectedVersionId) : null
   if (target && 'error' in target) return target

@@ -114,7 +114,7 @@ const challengeHook = (source: RepositorySource, triggerId: string, body: unknow
 
 export const receiveRepositoryDelivery = async (
   prisma: PrismaClient, triggerId: string, source: RepositorySource, secret: string,
-  headers: FastifyRequest['headers'], raw: Buffer | undefined, body: unknown,
+  headers: FastifyRequest['headers'], raw: Buffer | undefined, body: unknown, launchRevision?: string,
 ) => {
   // Authenticate outside the lock. The row may promote either key while
   // waiting, so decide which authority it has only from the locked state.
@@ -132,12 +132,14 @@ export const receiveRepositoryDelivery = async (
     await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${triggerId}::uuid FOR UPDATE`
     const trigger = await tx.agentTrigger.findFirst({ where: {
       id: triggerId, type: 'webhook', signingSecret: { in: [secret, authenticated] }, retiredAt: null, scopeProjectId: source.projectId,
-      agent: { OR: [{ teamId: source.teamId }, { teamId: null }] },
+      agent: { deletedAt: null, visibility: 'team', OR: [{ teamId: source.teamId }, { teamId: null }] },
       targetChannel: { AND: [channelInTeamWhere(source.teamId)], projectId: source.projectId,
         archivedAt: null, deletedAt: null, project: { archivedAt: null, deletedAt: null } },
     } })
     const current = readRepositorySource(trigger?.config)
-    if (!trigger?.agentId || !trigger.targetChannelId || !current || current.generation !== source.generation
+    if (!trigger?.agentId || !trigger.targetChannelId || !current
+      || current.generation !== source.generation || current.teamId !== source.teamId
+      || current.projectId !== source.projectId || current.provider !== source.provider || current.host !== source.host
       || current.head !== source.head || current.repositoryId !== source.repositoryId
       || !await tx.agentBinding.count({ where: { agentId: trigger.agentId, channelId: trigger.targetChannelId } })) {
       return { error: 409 } as const
@@ -166,6 +168,7 @@ export const receiveRepositoryDelivery = async (
     if (prior && !(challenge && current.testing && !current.proof
       && record(prior.payload).fingerprint === event.fingerprint
       && record(prior.payload).generation === current.generation)) return { dedupeKey: prior.dedupeKey, existing: true }
+    if (launchRevision !== undefined && trigger.launchRevision !== launchRevision) return { error: 409 } as const
     if (current.testing ? trigger.status !== 'paused' || trigger.enabled
       : trigger.status !== 'active' || !trigger.enabled || !repositoryVerified(current)) return { error: 409 } as const
     const test = current.testing || event.probe
@@ -192,7 +195,7 @@ export const receiveRepositoryDelivery = async (
       current.proofCallbackId = callbackId
       current.proofGeneration = current.generation
     }
-    if (!retiring && event.known && event.signal && !current.observed.includes(event.signal)) {
+    if (current.testing && !retiring && event.known && event.signal && !current.observed.includes(event.signal)) {
       current.observed.push(event.signal)
     }
     if (current.proof !== proof || current.observed.length !== count) {

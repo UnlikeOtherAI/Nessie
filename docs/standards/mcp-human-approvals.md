@@ -25,6 +25,8 @@ Both call the same reconciler as the About tab.
 Finance proposals use the owning Finance service's frozen intent, domain policy
 and confirmation fields. A reviewed outreach batch returns its preview and
 revision, which the deciding tool passes as `outreachRevision`.
+A ticket-coding approval acknowledges the notice after checking the current
+writer and pending decision. The person answers the protected question in T3 Code.
 
 The decision transaction rechecks credential status and scopes, selected-team
 access, current approval eligibility and applicable policy before claiming the

@@ -32,6 +32,7 @@ import { emitAuditEvent } from './audit.js'
 import { approvalDecisionRefusal } from './approval-eligibility.js'
 import { claimPairedApproval, type PairedApprovalDecision } from './paired-approval-decision.js'
 import { pairedApprovalWhere } from './approval-visibility.js'
+import { ticketCodingDecisionCurrent } from './ticket-coding-decision-review.js'
 
 // The approval creator — the advisory-locked, deduplicating, ceiling-checked
 // open — lives in `@nessie/team-admin` so the worker's own doors (the PA
@@ -166,13 +167,14 @@ export const resolveApprovalRequest = async (
   if (!approval) return null
   if (isFinanceProposalApprovalAction(approval.action))
     return { error: 'FINANCE_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(approval) }
-  // A message to customers, one or a batch, is sent on a person's own press, never a paired program's.
+  // A customer-facing send requires a person's authority.
   if (resolution === 'approved'
     && (approval.toolName?.startsWith('adgoes_') || approval.toolName === 'clients_reply' || approval.action === APPROVAL_ACTIONS.clientsBatchSend)
     && (actorContext.actor.actorType !== 'user' || (actorContext.actionContext.agentCredentialId && !paired))) {
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
-  if ((approval.action === APPROVAL_ACTIONS.clientsRecordApply || approval.toolName === 'dev_thread_provision')
+  if ((approval.action === APPROVAL_ACTIONS.clientsRecordApply || approval.toolName === 'dev_thread_provision'
+    || approval.action === APPROVAL_ACTIONS.ticketCodingDecision)
     && (actorContext.actor.actorType !== 'user' || (actorContext.actionContext.agentCredentialId && !paired)
       || actorContext.actionContext.machinePurpose)) {
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
@@ -267,9 +269,17 @@ export const resolveApprovalRequest = async (
     resolvedAt: new Date(),
     resolutionNote: note ?? null,
   }
+  const claimResolution = (db: Prisma.TransactionClient) => db.approvalRequest.updateMany({
+    where: resolutionWhere, data,
+  })
   const claim = paired
     ? await claimPairedApproval(prisma, approval, actorContext, resolution, resolutionWhere, data, paired)
-    : await prisma.approvalRequest.updateMany({ where: resolutionWhere, data })
+    : approval.action === APPROVAL_ACTIONS.ticketCodingDecision
+      ? await prisma.$transaction(async tx => {
+        if (!await ticketCodingDecisionCurrent(tx, approval, actorContext)) return { error: 'APPROVER_REQUIRED' as const }
+        return claimResolution(tx)
+      })
+      : await claimResolution(prisma)
   if ('error' in claim) return { error: claim.error, approval: mapApprovalRequest(approval) }
 
   if (claim.count === 0) {

@@ -1,0 +1,58 @@
+# Verify repository feedback routing
+
+Run the focused worker checks on a dedicated, migrated Postgres database, with
+`DATABASE_URL` and the fixture encryption settings exported. Run worker database
+checks before API database checks when sharing the test database.
+
+```sh
+pnpm --dir worker exec node --test --test-concurrency=1 --import tsx \
+  test/repository-feedback.test.ts test/repository-feedback-outbox.test.ts test/db/repository-feedback-routing.test.ts \
+  test/db/trigger-repository.test.ts test/db/trigger-webhook-dispatch.test.ts \
+  test/db/board-issue-triage.test.ts
+```
+
+The adapter fixture exercises the host-specific pages and binds every read to
+the existing PR owner. The database fixture uses the production intake, claim,
+ticket wake and send-receipt code with simulated host and T3 responses. It checks
+both signatures, wrong repository IDs, replay, a missed edit while disconnected,
+a busy writer, an edit and trigger revision change during an uncertain send in
+a long conversation, definitive send refusals, in-flight revocation, concurrent
+ticket wakes, unchanged checks and a terminal observation for a retired writer.
+
+Run the feedback access and migration contract checks with the same database.
+
+```sh
+pnpm --dir api exec node --test --test-concurrency=1 --import tsx \
+  test/dev-work-routes.test.ts test/ticket-history-route.test.ts test/mcp-skills.test.ts \
+  test/ticket-work-contracts-migration.test.ts test/ticket-work-contracts-postgres.test.ts
+```
+
+For live acceptance, disable T3 PR integrations and connect a test project with
+its server publisher. Repeat on Forgejo and GitHub. Post a human review, edit
+it while the writer is disconnected, replay an automated review and omit one
+callback. Restart the worker before reconnecting the same thread. Check the
+latest update in that thread and its single delivery in Triggers, the ticket's
+Activity and Dev Work. Repeat with the writer busy, parked and stopped. Verify
+that a callback with an invalid signature or mismatched repository fails and
+that comment text never grants merge authority. Close the PR and land its code
+through a different PR. Check that each PR retains its own result.
+
+## Outbox transitions
+
+A notice has one request key, one verified observation and one ticket wake.
+"Current" means the observation and its repository and work revisions still
+match. Receipt reads use the original thread and credential, including when
+the writer is parked, stopped, read-only or no longer authorised.
+
+| Stored phase | Event or current conditions | Next action |
+| --- | --- | --- |
+| Armed | Current, authorised and thread ready | Store Dispatching before sending the keyed request. |
+| Armed | Thread blocked or current evidence unavailable | Release the unsent reservation as Absent. |
+| Armed, Absent or Refused | Candidate replaced, authority revoked or thread retired | Mark Superseded and release any reservation. |
+| Dispatching | Receipt unknown or read incomplete | Read the existing thread only. Keep the reservation while the result remains uncertain. |
+| Dispatching | Receipt proves acceptance | Store Accepted and release the reservation. Recheck authority even during recovery. Withdraw and interrupt the accepted turn if authority cannot be confirmed. |
+| Dispatching | Complete read proves absence | Release the reservation. Keep the key for the same current notice, or mark Superseded when the candidate has changed. |
+| Dispatching | T3 definitively refuses | Release the reservation. Keep identical feedback eligible for another attempt. |
+| Absent or Refused | Current, authorised and thread ready | Rearm without another ticket wake. After a definitive refusal the new attempt has a new key. |
+| Absent or Refused | Thread blocked or current evidence unavailable | Keep the notice due and leave the thread available. |
+| Accepted or Superseded | Any | Keep the durable receipt or history outcome. Never send that notice again. |

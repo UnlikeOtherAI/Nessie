@@ -1,4 +1,5 @@
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
+import { z } from 'zod'
 import { DevWorkSessionSchema, type DevSessionState, type DevSessionLog,
   type DevSessionLogQuery } from '@nessie/schemas'
 import { DevT3Client, DevT3Error } from './dev-t3-client.js'
@@ -70,14 +71,51 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
   page: Awaited<ReturnType<DevT3Client['read']>>) {
   const writer = await db.devTicketWriter.findUnique({ where: { id: link.id },
     select: { sessionId: true, taskId: true, teamId: true, organizationId: true,
-      turns: { select: { runId: true } } } })
+      turns: { select: { runId: true, requestKey: true, receipt: true } },
+      coordination: { where: { OR: [{ kind: 'session' }, { status: 'delivered', runId: { not: null } }] },
+        select: { id: true, kind: true, runId: true, lineage: true } } } })
   if (!writer) return { ...page, items: [] }
   if (writer.sessionId !== page.thread.threadId || writer.taskId !== link.taskId
     || writer.teamId !== link.teamId || writer.organizationId !== link.organizationId) {
     throw new DevT3Error('invalid_response')
   }
-  const allowed = new Set(writer.turns.map(turn => turn.runId))
-  return { ...page, items: page.items.filter(item => !!item.runId && allowed.has(item.runId)) }
+  const coordinated = writer.coordination.some(row => row.kind === 'session')
+  const disclosures = new Map(writer.coordination.map(row => [row.id, row]))
+  const allowed = new Set(writer.turns.filter(turn => {
+    if (!coordinated) return isTicketAudienceLineage(z.object({ audience: z.unknown() })
+      .safeParse(turn.receipt).data?.audience, link.projectId)
+    const outgoing = disclosures.get(turn.requestKey)
+    return outgoing?.runId === turn.runId && isTicketAudienceLineage(outgoing.lineage, link.projectId)
+  }).map(turn => turn.runId))
+  const owned = new Set(writer.turns.map(turn => turn.runId))
+  const items = page.items.flatMap(item => {
+    if (!item.runId || !owned.has(item.runId)) return []
+    if (isRequestActivity(item.type) && (!coordinated || allowed.has(item.runId))) {
+      // Legacy wakes still need request identity from a recorded run. Content never needs to travel with it.
+      return [{ ...item, title: null, text: null, textTruncated: false }]
+    }
+    return allowed.has(item.runId) && !isQuestionToolActivity(item) ? [item] : []
+  })
+  return { ...page, thread: { ...page.thread, title: link.title }, items }
+}
+
+const isRequestActivity = (type: string) => ['approval_request', 'user_input_request', 'secret_request'].includes(type)
+
+// Stock T3 projects the tool identity as the first JSON property, before input and output.
+function isQuestionToolActivity(item: { type: string; text: string | null }) {
+  return item.type === 'dynamic_tool' && /^\s*\{\s*"toolName"\s*:\s*"AskUserQuestion"\s*[,}]/u.test(item.text ?? '')
+}
+
+export const ticketAudienceLineage = z.object({
+  basis: z.array(z.object({ scopeType: z.string(), scopeId: z.string() })),
+  privateSources: z.array(z.object({ sourceChannelId: z.string(), sourceAuthorUserId: z.string().nullable() })),
+  delegationIds: z.array(z.string().uuid()),
+})
+
+export function isTicketAudienceLineage(value: unknown, projectId: string) {
+  const lineage = ticketAudienceLineage.safeParse(value)
+  return lineage.success && !lineage.data.privateSources.length
+    && lineage.data.basis.every(scope => scope.scopeType === 'project' && scope.scopeId === projectId)
 }
 
 export async function linkedThreadLog(prisma: PrismaClient, client: DevT3Client, link: DevThreadLink,
@@ -98,6 +136,10 @@ export async function linkedThreadLog(prisma: PrismaClient, client: DevT3Client,
   return { session: linkedSession(current, machine), olderCursor: page.earlierPosition?.toString() ?? null,
     newestCursor: page.nextPosition?.toString() ?? query.after ?? null,
     entries: page.items.map(item => {
+      if (isRequestActivity(item.type)) {
+        return { id: item.itemId, at: item.updatedAt, kind: 'status' as const, text: '',
+          truncated: false, tool: null }
+      }
       const kind = item.type === 'assistant_message' ? 'assistant' : item.type === 'user_message' ? 'user'
         : ['command_execution', 'tool_call', 'mcp_tool_call'].includes(item.type) ? 'tool' : 'status'
       return { id: item.itemId, at: item.updatedAt, kind, text: item.text ?? item.title?.slice(0, 20_000) ?? '',

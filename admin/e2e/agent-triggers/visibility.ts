@@ -16,6 +16,7 @@ export const PRIVATE_TRIGGER = '60000000-0000-4000-8000-000000000802'
 export const SIGNED_TRIGGER = '60000000-0000-4000-8000-000000000803'
 const DONE_TRIGGER = '60000000-0000-4000-8000-000000000804'
 const TEAM_DONE_TRIGGER = '60000000-0000-4000-8000-000000000805'
+const REPOSITORY_TRIGGER = '60000000-0000-4000-8000-000000000806'
 
 const saved = { agentId: AGENT, createdAt: STAMP, enabled: true, status: 'active' as const,
   targetChannelId: CHANNEL, updatedAt: STAMP }
@@ -37,7 +38,7 @@ const triggers: AgentTriggerRecord[] = [
 const repository = new URLSearchParams(location.search).get('repository')
 if (repository) triggers.push({
   ...saved, ...(repository === 'dm' ? { targetChannelId: PRIVATE_HOME } : {}),
-  id: '60000000-0000-4000-8000-000000000806', name: 'Repository test', enabled: false, status: 'paused',
+  id: REPOSITORY_TRIGGER, name: 'Repository test', enabled: false, status: 'paused',
   type: 'webhook', visibility: 'team', hasWebhookSigningSecret: true,
   config: { repositorySource: {
     provider: 'github', host: 'github.com', repository: 'demo/app', repositoryId: '23', actor: 'tester',
@@ -60,6 +61,20 @@ export const visibilityGet = (url: URL): unknown => {
   }
   if (url.pathname === `/api/v1/workflows/agents/${AGENT}/triggers/done`) {
     return triggers.filter(trigger => trigger.done).map(trigger => ({ trigger, lastOutcome: 'completed' }))
+  }
+  if (url.pathname === pathOf(REPOSITORY_TRIGGER) && repository === 'member') {
+    return { id: REPOSITORY_TRIGGER, type: 'webhook', status: 'active', enabled: true, visibility: 'team',
+      config: {}, repositoryFeedbackOnly: true, createdAt: STAMP, updatedAt: STAMP }
+  }
+  if (url.pathname === pathOf(REPOSITORY_TRIGGER) + '/history' && ['verified', 'member'].includes(repository ?? '')) {
+    return [
+      { id: '60000000-0000-4000-8000-000000000807', triggerId: REPOSITORY_TRIGGER, createdAt: STAMP,
+        source: 'repository-feedback', status: 'delivered', payload: { kind: 'repositoryFeedback',
+          number: 12, status: 'sent', state: 'open', changed: 2 } },
+      { id: '60000000-0000-4000-8000-000000000808', triggerId: REPOSITORY_TRIGGER, createdAt: STAMP,
+        source: 'repository-feedback', status: 'delivered', payload: { kind: 'repositoryFeedback',
+          number: 13, status: 'partial', state: 'open', changed: 1 } },
+    ]
   }
   return triggers.find(trigger => pathOf(trigger.id) === url.pathname)
 }
