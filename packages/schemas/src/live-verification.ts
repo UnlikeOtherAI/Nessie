@@ -3,8 +3,8 @@ import { z } from 'zod'
 export const DeliveryShaSchema = z.string().regex(/^[a-f0-9]{40}$/u)
 
 export const LiveVerificationUrlSchema = z.string().trim().max(2048).url().refine(value => {
-  const url = new URL(value)
-  return url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash
+  const url = URL.parse(value)
+  return url?.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash
 }, 'Use an HTTPS address without credentials, query parameters or a fragment.').transform(value => value.replace(/\/$/u, ''))
 
 export const LiveVerificationTargetSchema = z.object({

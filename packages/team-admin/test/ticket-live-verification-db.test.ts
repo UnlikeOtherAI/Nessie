@@ -80,6 +80,9 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
     }
     assert.equal(await checkTicketLiveVerification(db, credentials), 'target_required')
     await updateTarget({ url: environment })
+    await assert.rejects(db.agentTicketWork.update({ where: { id: work.id }, data: {
+      status: 'done', endedReason: 'merged', endedAt: new Date(),
+    } }), /LIVE_VERIFICATION_REQUIRED/)
     assert.equal(await checkTicketLiveVerification(db, { ...credentials, expectedTeamId: randomUUID() }), 'not_available')
     assert.equal(await checkTicketLiveVerification(db, credentials), 'awaiting_deployment')
     await assert.rejects(directDone, /LIVE_VERIFICATION_REQUIRED/)
@@ -105,6 +108,9 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
     assert.equal(await db.agentReminder.count({ where: { workId: work.id, note: { contains: trace } } }), 1)
     await assert.rejects(directDone, /LIVE_VERIFICATION_REQUIRED/)
     await updateTarget(Prisma.DbNull)
+    await assert.rejects(db.task.create({ data: {
+      projectId: project.id, organizationId: org.id, status: 'done',
+    } }), /LIVE_VERIFICATION_REQUIRED/)
     await assert.rejects(directDone, /LIVE_VERIFICATION_REQUIRED/)
     await db.task.update({ where: { id: task.id }, data: { status: 'review' } })
     await updateTarget({ url: environment })

@@ -11,13 +11,15 @@ dbTest('terminal scheduled executions count once, reset, and trip atomically und
   const organization = await db.organization.create({ data: { name: 'Schedule circuit' } })
   let triggerId = ''
   try {
-    const agent = await db.agent.create({ data: { name: 'Reporter', organizationId: organization.id } })
+    const project = await db.project.create({ data: { organizationId: organization.id, name: 'Schedule project' } })
+    const team = await db.team.create({ data: { name: 'Team', projectId: project.id } })
+    const agent = await db.agent.create({ data: { name: 'Reporter', organizationId: organization.id, teamId: team.id } })
     const trigger = await db.agentTrigger.create({ data: {
       agentId: agent.id, type: 'interval', config: { interval_minutes: 15 },
     } })
     triggerId = trigger.id
     const channel = await db.channel.create({ data: {
-      organizationId: organization.id, label: 'Schedule', slug: randomUUID(),
+      organizationId: organization.id, projectId: project.id, teamId: team.id, label: 'Schedule', slug: randomUUID(),
     } })
     const receipt = () => db.agentTriggerDelivery.create({ data: {
       triggerId, launchRevision: trigger.launchRevision, source: 'scheduler', status: 'delivered',
