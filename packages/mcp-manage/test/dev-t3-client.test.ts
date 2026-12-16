@@ -23,7 +23,7 @@ test('only a rejected credential signals signed out and records the credential f
 
 test('the activity cursor survives redaction of a forked thread', async () => {
   const at = '2026-12-07T12:00:00.000Z'
-  const item = { sourceThreadId: 'ticket', visibility: 'local', itemId: 'message', position: 2,
+  const item = { runId: 'mine', sourceThreadId: 'ticket', visibility: 'local', itemId: 'message', position: 2,
     type: 'assistant_message', status: 'completed', title: null, text: 'Ready', textTruncated: false, updatedAt: at }
   const client = new DevT3Client(async (tool, args) => {
     assert.deepEqual([tool, args.view, args.afterPosition], ['t3_thread_read', 'activity', 0])
@@ -31,7 +31,7 @@ test('the activity cursor survives redaction of a forked thread', async () => {
       thread: { threadId: 'ticket', projectId: 'app', title: 'Build', status: 'completed', archived: false,
         settled: false, pendingRequestCount: 0, providerInstanceId: 'codex', model: 'model', updatedAt: at },
       items: [{ ...item, sourceThreadId: 'private', visibility: 'inherited', position: 1 }, item],
-      earlierPosition: null, nextPosition: 2, hasMore: false,
+      nextPosition: 2, hasMore: false,
     } }
   }, async () => {})
   const page = await client.read('ticket', { limit: 10, afterPosition: 0 })
@@ -56,5 +56,42 @@ test('one project read separates repository matching from visibility and strips 
     const project = await client.projectRead('chosen', { owner: 'example', repository: 'app' })
     assert.deepEqual(project, { id: 'chosen', defaultModelSelection: null, repositoryMatches })
     assert.equal(reads, 1)
+  }
+})
+
+test('T3 activity uses forward positions only and retains run identities across pages', async () => {
+  const at = '2026-12-07T12:00:00.000Z'
+  const client = new DevT3Client(async (_tool, args) => {
+    assert.equal('beforePosition' in args, false)
+    assert.equal(args.runLimit, 50)
+    const position = args.afterPosition === undefined ? 1 : 2
+    if (position === 2) assert.equal(args.afterPosition, 1)
+    return { isError: false, content: [], structuredContent: {
+      thread: { threadId: 'ticket', projectId: 'app', title: 'Build', status: 'completed', archived: false,
+        settled: false, pendingRequestCount: 0, providerInstanceId: 'codex', model: 'model', updatedAt: at },
+      recentRuns: ['a', 'b'].map(runId => ({ runId, status: 'completed', startedAt: at, providerInstanceId: 'codex', model: 'model' })),
+      items: [{ sourceThreadId: 'ticket', runId: 'r' + position, visibility: 'local', itemId: 'm' + position,
+        position, type: 'command_execution', status: 'completed', title: null, text: null, textTruncated: false, updatedAt: at }],
+      nextPosition: position, hasMore: position === 1,
+    } }
+  }, async () => {})
+  const tail = await client.read('ticket', { beforePosition: Number.MAX_SAFE_INTEGER, limit: 1 })
+  assert.equal(tail.items[0]?.runId, 'r2')
+  assert.equal(tail.recentRuns?.length, 2)
+  assert.equal(tail.earlierPosition, 2)
+  assert.equal((await client.read('ticket', { beforePosition: 2, limit: 1 })).items[0]?.runId, 'r1')
+})
+
+test('stock T3 launch preflight failures are definitive, delivery failures remain ambiguous', async () => {
+  for (const code of ['invalid_request', 'model_unavailable', 'provider_unavailable', 'capability_denied',
+    'runtime_mode_escalation_denied', 'orchestration_error']) {
+    const failure = { _tag: 'OrchestratorMcpFailure', code, message: 'The launch was refused.' }
+    const client = new DevT3Client(async () => ({ isError: true,
+      content: [{ type: 'text', text: JSON.stringify(failure) }] }), async () => {})
+    await assert.rejects(client.launch({ clientRequestId: 'unique', projectId: 'fixture', message: 'One turn',
+      title: 'Ticket', modelSelection: { instanceId: 'codex', model: 'fixture', options: [] },
+      runtimeMode: 'approval-required', workspaceStrategy: { type: 'worktree', baseRef: 'origin/main',
+        branch: 'nessie/task/work', startFromOrigin: true } }),
+    code === 'orchestration_error' ? { state: 'unreachable' } : { code })
   }
 })

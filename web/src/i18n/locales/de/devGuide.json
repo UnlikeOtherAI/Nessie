@@ -29,7 +29,7 @@
       "<strong>Nessie verbindet sich von außen damit, als App</strong>, und nur, wenn die Entwicklerin oder der Entwickler das will. Die Verbindung wird in T3 Code genehmigt und kann dort widerrufen werden.",
       "<strong>Ein Thread, den Nessie für ein Ticket startet, ist ein gewöhnlicher T3-Code-Thread.</strong> Er erscheint in den Apps von T3 Code neben den anderen Threads.",
       "<strong>Sie beantworten und steuern Threads in T3 Code.</strong> Dev zeigt schreibgeschützt, was ein Thread getan hat, und öffnet ihn mit <strong>In T3 Code öffnen</strong> in T3 Code.",
-      "<strong>Nessie liest nur die Threads, die es für Tickets gestartet hat.</strong> Andere T3-Code-Threads werden in Nessie nie aufgelistet oder gelesen."
+      "<strong>Nessie liest nur die Threads, die es für Tickets gestartet hat.</strong> Andere T3-Code-Threads werden in Nessie nie aufgelistet oder gelesen. Im Ticket sehen Sie den Arbeitsbranch und das Modell des letzten Laufs. Setzen Sie nach einem Verbindungsabbruch dieselbe Sitzung fort. Nach jedem Push ist eine neue Prüfung erforderlich. Der Eigentümer des Computers genehmigt jede Einrichtungsanfrage einzeln. In Dev können Sie Ticket-Threads nur lesen."
     ],
     "native": "Coding-Sitzungen, die Nessie Computer selbst ausführt, funktionieren wie bisher: Sie erscheinen in denselben Listen, und ihr Eigentümer beantwortet sie auf ihrer eigenen Seite in Dev."
   },

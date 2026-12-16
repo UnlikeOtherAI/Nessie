@@ -29,7 +29,7 @@
       "<strong>A Nessie kívülről, alkalmazásként csatlakozik hozzá</strong>, és csak akkor, ha a fejlesztő úgy dönt. A fejlesztő a T3 Code-ban hagyja jóvá a kapcsolatot, és ott vissza is vonhatja.",
       "<strong>A Nessie által egy jegyhez indított szál közönséges T3 Code-szál.</strong> Megjelenik a T3 Code saját alkalmazásaiban a fejlesztő többi szála mellett.",
       "<strong>A szálakra a T3 Code-ban válaszol, és ott irányítja őket.</strong> A Dev csak olvasható módon mutatja, mit végzett egy szál, és a <strong>Megnyitás a T3 Code-ban</strong> gombbal nyitja meg a T3 Code-ban.",
-      "<strong>A Nessie csak azokat a szálakat olvassa, amelyeket jegyekhez indított.</strong> A fejlesztő többi T3 Code-szálát a Nessie soha nem listázza és nem olvassa."
+      "<strong>A Nessie csak azokat a szálakat olvassa, amelyeket jegyekhez indított.</strong> A fejlesztő többi T3 Code-szálát a Nessie soha nem listázza és nem olvassa. A jegyen látható a munkaág és az utolsó futtatás során használt modell. Ha megszakad a kapcsolat, ugyanazt a munkamenetet folytassa. Minden új feltöltés érvényteleníti az előző ellenőrzést. A számítógép tulajdonosa minden beállítási kérelmet külön hagy jóvá. A Dev nézetben a jegyekhez tartozó beszélgetések csak olvashatók."
     ],
     "native": "A Nessie Computer által futtatott kódolási munkamenetek a megszokott módon működnek: ugyanazokban a listákban jelennek meg, és a tulajdonosuk a saját oldalukon, a Devben válaszol rájuk."
   },

@@ -29,7 +29,7 @@
       "<strong>Nessie maakt er van buitenaf verbinding mee, als app</strong>, en alleen als de ontwikkelaar dat kiest. De ontwikkelaar keurt de verbinding goed in T3 Code en kan die daar intrekken.",
       "<strong>Een thread die Nessie voor een ticket start, is een gewone T3 Code-thread.</strong> Hij verschijnt in de eigen apps van T3 Code naast de andere threads van de ontwikkelaar.",
       "<strong>Je beantwoordt en stuurt threads in T3 Code.</strong> Dev toont alleen-lezen wat een thread heeft gedaan en opent hem in T3 Code met <strong>Open in T3 Code</strong> (Openen in T3 Code).",
-      "<strong>Nessie leest alleen de threads die het voor tickets heeft gestart.</strong> Andere T3 Code-threads van een ontwikkelaar worden in Nessie nooit getoond of gelezen."
+      "<strong>Nessie leest alleen de threads die het voor tickets heeft gestart.</strong> Andere T3 Code-threads van een ontwikkelaar worden in Nessie nooit getoond of gelezen. Het ticket toont de werkbranch en het model van de laatste uitvoering. Ga na een verbindingsonderbreking verder in dezelfde sessie. Na elke push vervalt de vorige beoordeling. De eigenaar van de computer keurt elk configuratieverzoek afzonderlijk goed. In Dev kun je gesprekken over tickets alleen lezen."
     ],
     "native": "Codesessies die Nessie Computer zelf uitvoert, werken zoals voorheen: ze staan in dezelfde lijsten en de eigenaar beantwoordt ze op hun eigen pagina in Dev."
   },

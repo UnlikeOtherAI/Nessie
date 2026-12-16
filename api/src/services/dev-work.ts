@@ -1,4 +1,4 @@
-import type { AgentTicketWork, DevThreadLink, PrismaClient } from '@prisma/client'
+import { Prisma, type AgentTicketWork, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import { linkedSession, type SecretResolver } from '@nessie/mcp-manage'
 import { ticketWorkSessionOriginsOf } from '@nessie/executor-manage'
@@ -79,6 +79,20 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
     ? await loadNativeDevSessions(prisma, actor) : { readable: new Map<string, DevWorkSession>(), other: [] }
   const visible = new Set(tasks.map(task => task.id))
   const readableLinks = links.filter(link => visible.has(link.taskId))
+  // Restrict the projection to already-readable tickets. Never return a local path, subscription,
+  // principal, publisher, provider instance, raw policy, prompt or token.
+  const writers = visible.size ? await prisma.$queryRaw<Array<{
+    id: string; taskId: string; source: string; lineage: NonNullable<DevWorkSession['lineage']>
+  }>>`SELECT task_id AS "taskId", source, CASE WHEN source = 't3' THEN id::text ELSE session_id END AS id,
+    jsonb_build_object('workId', work_id, 'generation', generation, 'requestKey', request_key,
+      'repository', coalesce(intent#>>'{repository,repository}', ''), 'branch', branch, 'base', intent#>>'{repository,base}',
+      'threadId', session_id, 'parentThreadId', parent_thread_id, 'head', pr_head,
+      'configuredModel', configured->>'model', 'configuredEffort', CASE WHEN source = 't3'
+        THEN intent->>'effort' ELSE configured->>'effort' END, 'observedModel', observed->>'model',
+      'observedEffort', observed->>'effort', 'active', released_at IS NULL AND withdrawn_at IS NULL) AS lineage
+    FROM dev_ticket_writers WHERE team_id = ${teamId}::uuid AND organization_id = ${scope.organizationId}::uuid
+      AND task_id IN (${Prisma.join([...visible].map(id => Prisma.sql`${id}::uuid`))})` : []
+  const bySession = new Map(writers.map(w => [[w.taskId, w.source, w.id].join('/'), w.lineage]))
   const environments = await prisma.devEnvironment.findMany({ where: { ...scope,
     id: { in: [...new Set(readableLinks.map(link => link.environmentId))] } } })
   const byTask = new Map<string, DevThreadLink[]>()
@@ -110,6 +124,13 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
     const sessions = workSessions(task.agentWork, native.readable).concat(
       threadLinks.map(link => linkedSession(link, machineByEnv.get(link.environmentId) ?? null)))
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    for (const session of sessions) {
+      const lineage = bySession.get([task.id, session.source, session.id].join('/'))
+      if (lineage) {
+        session.lineage = lineage
+        if (session.source === 't3') session.provider = null
+      }
+    }
     const pullRequest = pullRequestOf(work)
     const answeredByViewer = sessions.some(s => s.waiting?.answerableHere) || threadLinks.some(l =>
       owned.has(l.environmentId)

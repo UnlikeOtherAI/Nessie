@@ -29,6 +29,13 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       taskId, projectId, remoteProjectId: 'library', threadId: 'thread', role: 'implementer',
       requestKey: randomUUID(), requestDigest: 'fixture', credentialDigest: 'fixture', title: 'Index',
       state: 'working', agentId: randomUUID(), runId: randomUUID() } })
+    await prisma.$executeRaw`INSERT INTO dev_ticket_writers
+      (id, task_id, work_id, agent_id, project_id, team_id, organization_id, assignment_revision, generation,
+        source, request_key, session_id, intent, branch, configured, observed, worktree)
+      VALUES (${sessionId}::uuid, ${taskId}::uuid, ${randomUUID()}::uuid, ${randomUUID()}::uuid,
+        ${projectId}::uuid, ${teamId}::uuid, ${organizationId}::uuid, 1, 3, 't3', ${randomUUID()}::uuid, 'thread',
+        '{"repository":{"repository":"demo/app","base":"main"},"effort":"high","provider":"private-instance"}',
+        'nessie/lib', '{"model":"selected"}', '{"model":"actual"}', '/private/local-directory')`
     const authority = createLocalHumanAuthorityFixture(prisma)
     const getActor = authority.install(app, () => ({
       actor: { actorType: 'user', actorId: userId, roles: ['member'] }, actionContext: { requestId: randomUUID() },
@@ -59,6 +66,16 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     assert.equal(detail.statusCode, 200, detail.body)
     const read = DevWorkDetailSchema.parse(detail.json().data)
     assert.equal(read.stage, 'working')
+    const lineage = read.sessions[0]?.lineage
+    assert.ok(lineage)
+    assert.equal(lineage.branch, 'nessie/lib')
+    assert.equal(lineage.generation, 3)
+    assert.equal(lineage.configuredModel, 'selected')
+    assert.equal(lineage.configuredEffort, 'high')
+    assert.equal(lineage.observedModel, 'actual')
+    assert.equal(lineage.observedEffort, null)
+    assert.deepEqual(item.sessions[0]?.lineage, lineage)
+    assert.doesNotMatch(detail.body, /private-instance|local-directory/)
     assert.equal(read.events[0]?.sessionId, sessionId)
     const log = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/sessions/' + sessionId + '/log' })
     assert.equal(log.statusCode, 410, log.body)
@@ -106,7 +123,8 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     }
   })
   it('serves a machine pause and the subsequent admission refusal through the ticket HTTP endpoint', async () => {
-    const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId, pairingOwnerUserId: userId,
+    const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
+      pairingOwnerUserId: userId,
       label: 'Test host', scopeKind: 'private', devPausedAt: new Date(), status: 'online' } })
     const link = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
     const catalog = await prisma.mcpCatalogEntry.create({ data: { name: randomUUID(), label: 'T3 fixture', description: '',

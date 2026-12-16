@@ -29,7 +29,7 @@
       "<strong>Nessie s’hi connecta des de fora, com a aplicació</strong>, i només quan el desenvolupador ho decideix. El desenvolupador aprova la connexió a T3 Code i la pot revocar allà.",
       "<strong>Un fil que Nessie inicia per a un tiquet és un fil normal de T3 Code.</strong> Apareix a les aplicacions de T3 Code al costat dels altres fils del desenvolupador.",
       "<strong>Respons i dirigeixes els fils a T3 Code.</strong> Dev mostra, només de lectura, què ha fet un fil i l’obre a T3 Code amb <strong>Open in T3 Code</strong> (Obre a T3 Code).",
-      "<strong>Nessie només llegeix els fils que ha iniciat per a tiquets.</strong> Els altres fils de T3 Code d’un desenvolupador no es llisten ni es llegeixen mai a Nessie."
+      "<strong>Nessie només llegeix els fils que ha iniciat per a tiquets.</strong> Els altres fils de T3 Code d’un desenvolupador no es llisten ni es llegeixen mai a Nessie. El tiquet mostra la branca de treball i el model de l’última execució. Després d’una desconnexió, reprèn la mateixa sessió. Cada enviament de canvis requereix una nova revisió. El propietari de l’ordinador aprova cada sol·licitud de configuració per separat. A Dev, els fils dels tiquets són de només lectura."
     ],
     "native": "Les sessions de programació que executa el mateix Nessie Computer funcionen com abans: apareixen a les mateixes llistes i el propietari les respon a la seva pàgina de Dev."
   },

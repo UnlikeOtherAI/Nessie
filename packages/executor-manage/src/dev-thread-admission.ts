@@ -25,7 +25,6 @@ export async function devThreadAdmission(tx: Prisma.TransactionClient, encryptio
   if (!encryption) throw new Error('Machine capacity is unavailable.')
   const hardware = readDevHardware(machine, encryption)
   if (placement?.platform && placement.platform !== hardware.platform) return 'platform_mismatch'
-  if (existing?.active) return null
   const count = await devRunningCount(tx, id, undefined, existing?.id)
   return devMachineAdmission(machine, hardware, 'sessions', count,
     ownerUserId !== null && ownerUserId === machine.pairingOwnerUserId, now,
@@ -34,7 +33,8 @@ export async function devThreadAdmission(tx: Prisma.TransactionClient, encryptio
 
 export async function reserveDevThread(db: PrismaClient, encryption: EncryptionKeyRingInput | undefined,
   environment: { id: string; organizationId: string; teamId: string; instanceId: string },
-  ownerUserId: string | null, data: Prisma.DevThreadLinkCreateInput) {
+  ownerUserId: string | null, data: Prisma.DevThreadLinkCreateInput,
+  reserve?: (tx: Prisma.TransactionClient, linkId: string, machineId: string | null) => Promise<void>) {
   const { environmentId, taskId, requestKey } = data
   if (environment.id !== environmentId || environment.teamId !== data.teamId
     || environment.organizationId !== data.organizationId) throw new Error('No access to this ticket thread.')
@@ -49,7 +49,9 @@ export async function reserveDevThread(db: PrismaClient, encryption: EncryptionK
       prior ? { id: prior.id, active: !!prior.threadId } : undefined)
     if (reason || !prior) await recordDevAdmission(tx, taskId, reason)
     if (reason) return { reason }
-    return { link: prior ?? await tx.devThreadLink.create({ data }) }
+    const link = prior ?? await tx.devThreadLink.create({ data })
+    await reserve?.(tx, link.id, env.machineId)
+    return { link }
   })
   if (!result.link) throw new Error(result.reason)
   return result.link

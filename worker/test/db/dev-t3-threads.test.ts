@@ -1,3 +1,5 @@
+import { createWakeWriter, checkWithdrawnLaunch } from './dev-ticket-withdrawal.js'
+import { fixtureRoute, fixtureRead, fixtureStart, replayWriter } from './dev-ticket-writer.js'
 import assert from 'node:assert/strict'
 import { observeTicketDeliveryLocks } from './ticket-delivery-locks.js'
 import { randomUUID } from 'node:crypto'
@@ -10,6 +12,7 @@ import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors
 import { changeDevPause, interruptPausedDevThreads } from '@nessie/executor-manage'
 import { ensureSharedAgentDm } from '@nessie/team-admin'
 import { runDevMachines } from '../../src/run/dev-machine-tools.js'
+import { checkCapacityWrites, checkTicketReceipt } from './dev-ticket-provenance.js'
 import { readinessChecks } from './dev-t3-readiness-checks.js'
 import { runDevT3Readiness } from '../../src/run/dev-t3-readiness.js'
 import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
@@ -70,8 +73,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     if (createdCatalog) await prisma.mcpCatalogEntry.delete({ where: { id: DEV_T3_CATALOG_ID } })
     await prisma.$disconnect()
   })
-  const start = () => ({ taskId, environmentId, t3ProjectId: 'demo', title: 'Check the fixture',
-    requestKey: randomUUID(), message: 'Read the fixture.', role: 'implementer' })
+  const start = () => fixtureStart(seed, taskId, environmentId)
   const setup = async (userId = seed.editorId, channelId = seed.channelId) => {
     const { agentId } = seed
     const organizationId = OrganizationIdSchema.parse(seed.organizationId)
@@ -130,39 +132,18 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     assert.equal(result.success, false)
     assert.match(result.output, /No access/)
   })
+  it('retains a traceable delegated project receipt on the next ticket turn', async () => {
+    await grant(true)
+    await checkTicketReceipt(ctx, environmentId, taskId, seed.editorId)
+  })
+  it('distinguishes ticket capacity from host output at the write gate', async () => {
+    await grant(true)
+    await checkCapacityWrites(ctx, async () => ({ client: await catalog([])(), credentialDigest: 'first' }))
+  })
+  let ownerCopy: () => Promise<void>
   it('reconciles a lost reply under its original credential and refuses cross-ticket or revoked access', async () => {
     await grant(true)
-    const seen = new Set<string>()
-    let lost = true
-    let credentialDigest = 'first'
-    const client = new DevT3Client(async (_, args) => {
-      seen.add(String(args.clientRequestId))
-      if (lost) { lost = false; throw new Error('transport closed after acceptance') }
-      return { isError: false, content: [], structuredContent: { threadId: 'remote-thread', projectId: 'demo',
-        status: 'running', runId: 'run', modelSelection: { instanceId: 'codex', model: 'fixture' } } }
-    }, async () => {})
-    const connect = async () => ({ client, credentialDigest })
-    const args = start()
-    await assert.rejects(runDevThread('dev_thread_start', args, ctx, connect), /unreachable/)
-    credentialDigest = 'replacement'
-    await assert.rejects(runDevThread('dev_thread_start', args, ctx, connect), /earlier sign-in/)
-    credentialDigest = 'first'
-    const [one, two] = await Promise.all([runDevThread('dev_thread_start', args, ctx, connect),
-      runDevThread('dev_thread_start', args, ctx, connect)])
-    assert.deepEqual(one, two)
-    assert.equal(seen.size, 1)
-    assert.equal(await prisma.devThreadLink.count({ where: { taskId } }), 1)
-    const original = await prisma.run.findUniqueOrThrow({ where: { id: ctx.run.id } })
-    await prisma.run.update({ where: { id: original.id }, data: { status: 'completed' } })
-    const resumed = await prisma.run.create({ data: { threadId: original.threadId, agentId: seed.agentId,
-      ticketWorkId: original.ticketWorkId, triggerId: seed.triggerId, status: 'running' } })
-    ctx.run.id = resumed.id
-    assert.deepEqual(await runDevThread('dev_thread_start', args, ctx, connect), one)
-    assert.equal(await prisma.devThreadLink.count({ where: { taskId } }), 1)
-    const other = await newTask(prisma, seed)
-    await assert.rejects(runDevThread('dev_thread_start', { ...args, taskId: other.id }, ctx, connect), /No access/)
-    await grant(false)
-    await assert.rejects(runDevThread('dev_thread_read', { sessionId: [...seen][0] }, ctx, connect), /No access/)
+    ownerCopy = await replayWriter(seed, ctx, taskId, environmentId, grant)
   })
   it('reads projects and choices on the owner’s own turn, never authorizes a start and rejects replays', async () => {
     await grant(true)
@@ -295,6 +276,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const { instanceId } = await prisma.devEnvironment.findUniqueOrThrow({ where: { id: environmentId } })
     const { ticketWorkId } = await prisma.run.findUniqueOrThrow({ where: { id: ctx.run.id } })
     assert.ok(ticketWorkId && instanceId)
+    const routes = await createWakeWriter(prisma, seed, link, ticketWorkId, instanceId)
     const candidate = { id: link.id, workId: ticketWorkId, triggerId: seed.triggerId, instanceId }
     const now = new Date()
     const claimed = await claimDevThreadChecks(prisma, now, ticketWorkId)
@@ -311,19 +293,21 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     let pendingRequestCount = 1
     let reads = 0
     let wakes = 0
+    let runId = 'foreign'
     let visibility = 'inherited'
     let failDelivery = false
     const client = new DevT3Client(async (tool, args) => {
       assert.equal(tool, 't3_thread_read')
       assert.equal(args.threadId, threadId)
+      if (reads === 1) assert.equal(args.afterPosition, 10_100)
       reads++
       const updatedAt = new Date().toISOString()
       return { isError: false, content: [], structuredContent: {
         thread: { threadId, projectId: 'demo', title: 'Build', status: 'running', archived: false,
-          settled: false, pendingRequestCount, providerInstanceId: 'codex', model: 'fixture', updatedAt },
-        items: [{ itemId, position: 7, sourceThreadId: threadId, visibility, status: 'pending',
+          settled: false, pendingRequestCount, latestRunId: 'authorized', providerInstanceId: 'codex', model: 'fixture', updatedAt },
+        items: [{ itemId, runId, position: 7, sourceThreadId: threadId, visibility, status: 'pending',
           type: 'approval_request', title: null, text: 'private request text', textTruncated: true, updatedAt }],
-        earlierPosition: null, nextPosition: null, hasMore: false,
+        nextPosition: 10_100 + reads - 1, hasMore: false,
       } }
     }, async () => {})
     const seam: TicketWorkSeam = {
@@ -340,10 +324,13 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     }
     const observed = observeTicketDeliveryLocks(prisma, seed.triggerId)
     const check = () => checkDevThreadRequest(observed, candidate,
-      { resolve: async () => null }, seam, async () => ({ client, credentialDigest: 'first' }))
+      { resolve: async () => null }, seam, async () => ({ client, credentialDigest: 'first' }), routes)
     await check()
     assert.equal(wakes, 0)
     visibility = 'local'
+    await check()
+    assert.equal(wakes, 0)
+    runId = 'authorized'
     await Promise.all([check(), check()])
     await check()
     assert.equal(wakes, 1)
@@ -361,8 +348,10 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     await grant(false)
     await check()
     assert.equal(reads, before)
+    await prisma.devTicketWriter.update({ where: { id: link.id }, data: { releasedAt: new Date() } })
+    await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
   })
-  it('addresses read, send, wait and interrupt by the ticket link and persists the observed state', async () => {
+  it('allows legacy reads and interruption but refuses unreserved writes', async () => {
     await grant(true)
     const threadId = randomUUID()
     const link = await prisma.devThreadLink.create({ data: { environmentId, taskId, threadId,
@@ -387,14 +376,14 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     }, async () => {})
     const connect = async () => ({ client, credentialDigest: 'first' })
     const target = { sessionId: link.id }
-    await runDevThread('dev_thread_send', { ...target, requestKey: randomUUID(), message: 'Continue' }, ctx, connect)
+    await assert.rejects(runDevThread('dev_thread_send', { ...target, requestKey: randomUUID(), message: 'Continue' }, ctx, connect), /writer reservation/)
     await runDevThread('dev_thread_wait', { ...target, timeoutMs: 1 }, ctx, connect)
     await runDevThread('dev_thread_interrupt', { ...target, requestKey: randomUUID() }, ctx, connect)
     await runDevThread('dev_thread_read', target, ctx, connect)
-    assert.deepEqual(calls, ['t3_thread_send', 't3_thread_wait', 't3_thread_interrupt', 't3_thread_read'])
+    assert.deepEqual(calls, ['t3_thread_wait', 't3_thread_interrupt', 't3_thread_read'])
     assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })).state, 'idle')
     await assert.rejects(runDevThread('dev_thread_read', { sessionId: randomUUID() }, ctx, connect), /No access/)
-    assert.equal(calls.length, 4)
+    assert.equal(calls.length, 3)
   })
   it('discovers only granted registrations in the selected team and honours the placement and pause', async () => {
     await grant(true)
@@ -412,20 +401,22 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const secret = 'dev-fixture'
     const context = { ...ctx, executorCommandEncryptionSecret: secret,
       resolvedBuiltinToolIds: new Set(['dev_thread_start']) }
+    const route = fixtureRoute(seed, environmentId, host.id)
+    const routes = async () => [route]
     const threadId = randomUUID()
     const calls: string[] = []
-    const client = new DevT3Client(async name => {
+    const client = new DevT3Client(async (name, args) => {
       calls.push(name)
-      const result = name === 't3_project_list' ? { projects: [{ id: 'demo', title: 'Demo' }], nextCursor: null }
+      const result = fixtureRead(name) ?? (name === 't3_project_list' ? { projects: [{ id: 'demo', title: 'Demo' }], nextCursor: null }
         : name === 't3_thread_interrupt' ? { threadId, runId: 'run', status: 'interrupt_requested' }
         : { threadId, projectId: 'demo', status: 'running', runId: 'run',
-          modelSelection: { instanceId: 'x', model: 'x' } }
+          modelSelection: args.modelSelection })
       return { isError: false, content: [], structuredContent: result }
     }, async () => {})
     const connect = async () => ({ client, credentialDigest: 'first' })
-    const capacity = async () => JSON.parse((await runDevMachines(context, connect)).outputPreview!)
+    const capacity = async () => JSON.parse((await runDevMachines(context, connect, routes)).outputPreview!)
     assert.deepEqual((await capacity()).unassignedEnvironments,
-      [{ id: environmentId, projects: [{ id: 'demo', title: 'Demo' }] }])
+      [{ id: environmentId, projects: [] }])
     const elsewhere = await prisma.team.create({ data: { projectId: seed.projectId, name: 'Elsewhere' } })
     const external = await prisma.mcpServerInstance.create({ data: { organizationId, accountLabel: 'Other team',
       catalogEntryId: DEV_T3_CATALOG_ID,
@@ -460,21 +451,34 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     assert.deepEqual(sameHost.machineQuotas, [{ machineId: host.id, provider: 'codex', bucket: 'unknown',
       shared: 'unknown', checkedAt: null }])
     assert.equal(offer.machines.find((m: { id: string }) => m.id === host.id).environments[0].id, environmentId)
+    assert.equal(offer.catalogue, 'ticket-placement/v1')
+    assert.doesNotMatch(JSON.stringify(offer), /"load"|"allowances"|"remainingPercent"|Dev host/)
     assert.equal(offer.placement.pinnedMachineId, other.id)
     assert.ok(!JSON.stringify(offer).includes(hidden.id))
-    await assert.rejects(runDevThread('dev_thread_start', start(), context, connect), /pinned_elsewhere/)
+    await assert.rejects(runDevThread('dev_thread_start', start(), context, connect, routes), /pinned_elsewhere/)
     assert.ok(!calls.includes('t3_thread_launch'))
     await prisma.devTicketPlacement.update({ where: { taskId }, data: { pinnedMachineId: null, platform: 'linux' } })
-    await assert.rejects(runDevThread('dev_thread_start', start(), context, connect), /platform_mismatch/)
+    await assert.rejects(runDevThread('dev_thread_start', start(), context, connect, routes), /platform_mismatch/)
     await prisma.devTicketPlacement.delete({ where: { taskId } })
-    const link = await runDevThread('dev_thread_start', start(), context, connect)
+    // A new assignment fixture isolates pause checks from the preceding history fixtures.
+    const otherTask = await newTask(prisma, seed)
+    const thread = await prisma.thread.create({ data: { channelId: seed.channelId, agentId: seed.agentId } })
+    const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId: seed.projectId,
+      agentId: seed.agentId,
+      threadId: thread.id, taskId: otherTask.id, triggerId: seed.triggerId, status: 'active' } })
+    const run = await prisma.run.create({ data: { threadId: thread.id, agentId: seed.agentId, triggerId: seed.triggerId,
+      ticketWorkId: work.id, status: 'running' } })
+    Object.assign(context, ticketWorkToolContext(prisma, seed, work))
+    context.run.id = run.id
+    const launch = () => fixtureStart(seed, otherTask.id, environmentId)
+    const link = await runDevThread('dev_thread_start', launch(), context, connect, routes)
     assert.ok('sessionId' in link)
     assert.ok((await changeDevPause(prisma, secret, seed.actorContext, host.id, { until: null }))?.pause)
-    await assert.rejects(runDevThread('dev_thread_start', start(), context, connect), /work_paused/)
+    await assert.rejects(runDevThread('dev_thread_start', launch(), context, connect, routes), /work_paused/)
     await assert.rejects(runDevThread('dev_thread_send', { sessionId: link.sessionId,
-      requestKey: randomUUID(), message: 'More' }, context, connect), /work_paused/)
+      requestKey: randomUUID(), message: 'More' }, context, connect, routes), /work_paused/)
     await interruptPausedDevThreads(prisma, host.id, async () => { throw new Error('Connection lost') })
-    assert.ok(await prisma.taskEvent.count({ where: { taskId, eventType: 'dev_interrupt_pending',
+    assert.ok(await prisma.taskEvent.count({ where: { taskId: otherTask.id, eventType: 'dev_interrupt_pending',
       payload: { path: ['sessionId'], equals: link.sessionId } } }))
     const targeted: string[] = []
     await interruptPausedDevThreads(prisma, host.id, async (row, key) => {
@@ -485,4 +489,10 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     assert.ok(targeted.includes(threadId))
     assert.ok(calls.includes('t3_thread_interrupt'))
   })
+  it('moves after a refused selection and fences a lost launch after registration removal',
+    async () => {
+      await grant(true)
+      await checkWithdrawnLaunch(ctx, seed, environmentId)
+    })
+  it('routes setup to a Computer owner outside the ticket channel', async () => ownerCopy())
 })

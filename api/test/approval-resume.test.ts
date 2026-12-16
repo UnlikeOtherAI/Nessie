@@ -207,7 +207,8 @@ runDatabaseTest('approving a tool gate claims its checkpoint and queues one appr
   assert.equal((resolved.effectActorContext as AuthorizedActionContext).actor.actorId, seed.userId)
 })
 
-runDatabaseTest('only the original person can queue the exact advertising call from a specialist assignment', async t => {
+for (const name of ['adgoes_campaign_update', 'dev_thread_provision']) runDatabaseTest(
+  'only the original person can queue the exact ' + name + ' call from a specialist assignment', async t => {
   const prisma = new PrismaClient()
   const seed = await seedTeam(prisma)
   t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
@@ -215,8 +216,10 @@ runDatabaseTest('only the original person can queue the exact advertising call f
   const original = actorFor(seed)
   original.actionContext.purpose = 'agent.specialist_delegation'
   original.actionContext.effectiveUserId = parseUserId(seed.userId)
-  const name = 'adgoes_campaign_update'
-  const args = { projectId: randomUUID(), campaignId: randomUUID(), name: 'Spring' }
+  const args = name === 'dev_thread_provision'
+    ? { operation: 'install_sdk', environmentId: randomUUID(), taskId: randomUUID(),
+      component: 'SDK', version: '1.1', machineId: randomUUID() }
+    : { projectId: randomUUID(), campaignId: randomUUID(), name: 'Spring' }
   await prisma.approvalRequest.update({ where: { id: parked.approval.id }, data: {
     toolName: name, requiredApproverUserId: seed.userId, resumeState: {
       actorContext: original, args, messageId: parked.run.triggerMessageId!, interactive: false,

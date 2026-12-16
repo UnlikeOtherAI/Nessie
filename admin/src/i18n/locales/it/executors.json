@@ -1,4 +1,17 @@
 {
+  "setup": {
+    "audience": "Consenti all’operatore di eseguire questa configurazione una sola volta.",
+    "yes": "Sì",
+    "no": "No",
+    "install": "Un amministratore può installare {{component}} su {{machine}}?",
+    "provision": "Un amministratore può configurare {{machine}} con {{component}}?"
+  },
+  "writer": {
+    "configured": "Configurazione",
+    "observed": "Ultima esecuzione",
+    "session": "Sessione",
+    "generation": "Generazione del lavoro"
+  },
   "lease": {
     "localApps": "app locali",
     "until": "fino alle {{time}}",

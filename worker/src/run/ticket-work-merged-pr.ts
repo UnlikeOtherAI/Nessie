@@ -3,7 +3,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { channelRoomTeamId } from '@nessie/db'
 import type { sourceFetchJson } from '@nessie/board-sources'
 import { PR_URL, readTicketPullRequest, repositorySource } from './ticket-work-github-read.js'
-import { ticketWorkSessionOriginsOf } from '@nessie/executor-manage'
+import { ticketWorkSessionOriginsOf, ticketWriterFence } from '@nessie/executor-manage'
 import {
   carryPrivateTicketOwnerGrant, isJsonRecord, resolvePrivateTicketWorkAuthority, runCarriesDisclosureBasis,
   type EncryptionKeyRingInput, type HumanAuthorityAdmission, type PrivateTicketOwnerGrant,
@@ -51,13 +51,32 @@ type MergeDependencies = {
   readGitHub?: typeof sourceFetchJson
 }
 
+export async function admittedT3Review(db: Prisma.TransactionClient, scope: Pick<TicketWorkCodingScope,
+  'workId' | 'taskId' | 'organizationId' | 'agentId' | 'reviewer'>, receipt: ReturnType<typeof deliveryReceipt.parse>) {
+  const review = receipt.t3Review
+  const policy = scope.reviewer
+  if (!review || !policy || receipt.reviewSessionId !== review.sessionId
+    || receipt.reviewKey !== review.sessionId) return false
+  const verdict = receipt.reviews?.[review.sessionId]
+  if (verdict?.policy !== policy.versionId || verdict.provider !== policy.provider || verdict.model !== policy.model
+    || !verdict.terminal || verdict.key !== review.sessionId || verdict.head !== review.head) return false
+  const fence = await ticketWriterFence(db, scope.workId)
+  return !!fence && fence.agentId === scope.agentId && fence.taskId === scope.taskId
+    && fence.organizationId === scope.organizationId && !!await db.devTicketWriter.count({ where: {
+      ...fence, id: review.writerId, source: 't3', withdrawnAt: null, releasedAt: null, prHead: review.head,
+      prNumber: review.number, sessionId: { not: review.threadId },
+      intent: { path: ['repository', 'repositoryId'], equals: review.repositoryId },
+    } })
+}
+
 const workFor = async (db: Prisma.TransactionClient, scope: TicketWorkCodingScope, sessionId: string) => {
   const work = await db.agentTicketWork.findFirst({
     where: { id: scope.workId, organizationId: scope.organizationId, taskId: scope.taskId,
       agentId: scope.agentId, status: 'active', boardResearchAuthorization: { equals: Prisma.DbNull },
-      sessionIds: { has: sessionId } },
+      },
     select: { id: true, taskId: true, projectId: true, threadId: true, startedAt: true, startedByUserId: true,
-      pullRequestUrl: true, sessionOrigins: true, goalMetadata: true, deliveryReceipt: true, awaitingAnswerAt: true,
+      pullRequestUrl: true, sessionIds: true, sessionOrigins: true, goalMetadata: true,
+        deliveryReceipt: true, awaitingAnswerAt: true,
       trigger: { select: { id: true, agentId: true, scopeBoardId: true, scopeProjectId: true,
         targetChannelId: true, type: true, enabled: true, status: true, config: true } },
       startedByEvent: { select: { taskId: true, payload: true } },
@@ -69,9 +88,14 @@ const workFor = async (db: Prisma.TransactionClient, scope: TicketWorkCodingScop
   if (!work?.trigger || work.agent.deletedAt || !isJsonRecord(work.agent.toolPolicy)
     || work.agent.toolPolicy['ticket_move'] !== true || work.task.assigneeAgentId !== scope.agentId
     || work.task.projectId !== work.projectId || work.task.archivedAt || work.task.externalLink) return null
-  const origin = ticketWorkSessionOriginsOf(work.sessionOrigins)[sessionId]
-  if (origin?.executorId !== scope.executorId
-    || origin.actorUserId !== scope.actorUserId || origin.contextId !== scope.contextId) return null
+  const receipt = deliveryReceipt.parse(work.deliveryReceipt ?? {})
+  const t3 = receipt.t3Review
+  const native = work.sessionIds.includes(sessionId) ? ticketWorkSessionOriginsOf(work.sessionOrigins)[sessionId] : null
+  const origin = t3?.sessionId === sessionId && await admittedT3Review(db, scope, receipt)
+    ? { role: 'reviewer' as const, t3: true }
+    : native?.executorId === scope.executorId && native.actorUserId === scope.actorUserId
+      && native.contextId === scope.contextId ? native : null
+  if (!origin) return null
   const { trigger } = work
   const config = TicketChangedStoredConfigSchema.safeParse(trigger.config)
   if (!config.success || config.data.boardResearch || trigger.type !== 'ticket_changed' || !trigger.enabled
@@ -138,9 +162,10 @@ export const checkTicketDelivery = async (
     return { success: true, output: 'Delivery is on hold. Keep the ticket in Review until its requester releases the hold.' }
   })
   if (!work.pullRequestUrl) return { success: false, output: 'No GitHub pull request is recorded for the ticket.' }
-  const verdict = deciding && body.sessionId === sessionId
+  const t3Verdict = 't3' in work.origin ? gate.reviews?.[sessionId] : undefined
+  const verdict = deciding && !t3Verdict && body.sessionId === sessionId
     ? reviewVerdict(body, work.pullRequestUrl, scope.reviewer) : null
-  if (deciding) await prisma.$transaction(async tx => {
+  if (deciding && !t3Verdict) await prisma.$transaction(async tx => {
     const current = await lockedWork(tx)
     if (!current) return
     const receipt = deliveryReceipt.parse(current.deliveryReceipt ?? {})
@@ -200,7 +225,8 @@ export const checkTicketDelivery = async (
     return { success: false, output: 'GitHub did not confirm this ticket, repository, or PR targeting main.' }
   }
   const { pr, target, merge } = readback
-  const turn = verdict?.head === target.head ? verdict.turn : null
+  const turn = t3Verdict?.head === target.head ? t3Verdict.turn
+    : verdict?.head === target.head ? verdict.turn : null
   const checked = await prisma.$transaction(async tx => {
     const state = await currentReceipt(tx)
     if (!state) return { success: false, message: 'Ticket or GitHub authority changed. Read the ticket again.' }

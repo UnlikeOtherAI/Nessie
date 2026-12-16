@@ -1,4 +1,17 @@
 {
+  "setup": {
+    "audience": "Povolíte správci provést toto nastavení jednou.",
+    "yes": "Ano",
+    "no": "Ne",
+    "install": "Může správce nainstalovat {{component}} na počítač {{machine}}?",
+    "provision": "Může správce připravit počítač {{machine}} s komponentou {{component}}?"
+  },
+  "writer": {
+    "configured": "Nastavení",
+    "observed": "Poslední spuštění",
+    "session": "Relace",
+    "generation": "Generace práce"
+  },
   "lease": {
     "localApps": "místní aplikace",
     "until": "do {{time}}",

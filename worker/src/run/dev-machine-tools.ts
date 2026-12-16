@@ -1,5 +1,7 @@
+import { currentWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
+import { matchingProjects, offeredModels, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3Connection, DevT3Error, linkedDevInterrupt } from '@nessie/mcp-manage'
-import { DevAgentCapacitySchema, DevCapacityEnvironmentSchema, DevPlacementSchema } from '@nessie/schemas'
+import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema, DevPlacementSchema } from '@nessie/schemas'
 import { authorizeDevEnvironment, devCapacityTicket, devRunTeam, DevThreadDenied } from './dev-thread-authority.js'
 import { actorContextInTeam } from './pa-tools/access.js'
 import { z } from 'zod'
@@ -10,7 +12,8 @@ import { requireDelegatedExecutorSurface } from './pa-tools/executor-human-surfa
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
 export const runDevMachines = async (context: BuiltinToolRuntimeContext,
-  connect = devT3Connection): Promise<ToolExecutionResult> => {
+  connect = devT3Connection,
+    readRoutes: WorkspaceReader = ticketWorkspaces(context.prisma)): Promise<ToolExecutionResult> => {
   const { executorCommandEncryptionSecret, consumedSources } = context
   if (!executorCommandEncryptionSecret || !consumedSources) throw new Error('Machine capacity is unavailable.')
   const teamId = devRunTeam(context)
@@ -21,30 +24,64 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   }) ?? { platform: null, pinnedMachineId: null }) : null
   const environments: Array<{ machineId: string | null; item: z.infer<typeof DevCapacityEnvironmentSchema> }> = []
   if (context.resolvedBuiltinToolIds?.has('dev_thread_start') && context.mcpSecrets) {
+    const routes = work ? await readRoutes({
+      organizationId: work.organizationId, teamId, projectId: work.projectId }) : []
     const rows = await context.prisma.devEnvironment.findMany({ where: { teamId,
       organizationId: actor.tenant.organizationId, instanceId: { not: null } }, orderBy: { id: 'asc' } })
     for (const row of rows) {
       let auth
       try { auth = await authorizeDevEnvironment(context, row.id, work?.taskId) }
       catch (error) { if (error instanceof DevThreadDenied) continue; throw error }
-      let projects: { id: string; title: string }[] = []
+      let workspaces = routes.filter(route => route.environmentId === row.id && route.machineId === row.machineId)
+      const item: z.infer<typeof DevCapacityEnvironmentSchema> = { id: row.id, projects: [] }
+      if (work) {
+        const [active] = await context.prisma.$queryRaw<{ requestKey: string; sessionId: string }[]>`
+          SELECT w.request_key AS "requestKey", w.id AS "sessionId" FROM dev_ticket_writers w
+          JOIN dev_thread_links l ON l.id = w.id WHERE w.work_id = ${work.id}::uuid AND w.released_at IS NULL
+          AND w.withdrawn_at IS NULL AND l.environment_id = ${row.id}::uuid AND w.team_id = ${teamId}::uuid
+          AND w.agent_id = ${context.agentId}::uuid AND w.task_id = ${work.taskId}::uuid`
+        if (active) {
+          const writer = await readWriter(context.prisma, active.sessionId)
+          const link = await context.prisma.devThreadLink.findUnique({ where: { id: active.sessionId } })
+          if (writer && link) try {
+            await currentWriter(context.prisma, writer, link, readRoutes)
+            item.writer = active
+          } catch (error) { if (!(error instanceof WriterWithdrawn)) throw error }
+        }
+      }
       try {
         const { client } = await connect(context.prisma, context.mcpSecrets.resolver,
           auth.organizationId, auth.env.instanceId, auth.triggerId)
-        projects = await client.projects()
+        if (work) {
+          // Ticket work never consumes names from unrelated personal T3 projects.
+          if (workspaces.some(r => r.isolation === 'stock')) {
+            const ids = (await client.projects()).map(project => project.id)
+            workspaces = (await Promise.all(workspaces.map(r => matchingProjects(r, client, ids)))).flat()
+          }
+          item.projects = workspaces.map(w => ({ id: w.t3ProjectId, title: w.repository.repository }))
+          if (workspaces.length) {
+            const capabilities = await client.capabilities()
+            item.workspaces = workspaces.map(w => ({ t3ProjectId: w.t3ProjectId, installed: w.installed,
+              choices: offeredModels(w, capabilities, executorCommandEncryptionSecret) }))
+          }
+        } else item.projects = await client.projects()
       } catch (error) { if (!(error instanceof DevT3Error)) throw error }
-      environments.push({ machineId: auth.env.machineId, item: { id: row.id, projects } })
+      environments.push({ machineId: auth.env.machineId, item })
     }
   }
   const rows = await readDevAgentCapacity(context.prisma, executorCommandEncryptionSecret, actor, context.agentId,
-    new Date(), environments.flatMap(e => e.machineId ? [e.machineId] : []), placement)
+    new Date(), environments.flatMap(e => e.machineId ? [e.machineId] : []), placement, work ? [] : undefined)
   const machines = rows.map(m => ({ ...m,
     environments: environments.filter(e => e.machineId === m.id).map(e => e.item) }))
   const unassignedEnvironments = environments.filter(e => !e.machineId).map(e => e.item)
-  if (machines.length || environments.length) {
+  // Ticket capacity is the typed admission catalogue. verifiedTicket stamps the project.
+  // Personal discovery and raw local program results retain their conversation boundary.
+  if (!work && (machines.length || environments.length)) {
     consumedSources.addHostOutputScope(launchConversationScope(context.channel.id))
   }
-  const result = DevAgentCapacitySchema.parse({ machines, unassignedEnvironments, placement })
+  const facts = { machines, unassignedEnvironments, placement }
+  const result = work ? TicketPlacementCatalogueSchema.parse({ catalogue: 'ticket-placement/v1', ...facts })
+    : DevAgentCapacitySchema.parse(facts)
   return { toolName: 'dev_machines', inputSummary: '', outputPreview: JSON.stringify(result) }
 }
 

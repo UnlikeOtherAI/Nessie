@@ -94,6 +94,7 @@ const E2E_FIXTURES: readonly FixtureSpec[] = [
   { env: 'NESSIE_EXECUTOR_LOCAL_MCP_E2E_FIXTURE', inputs: { executorLocalMcp: 'e2e/executor-local-mcp/index.html' } },
   { env: 'NESSIE_EXECUTOR_PAIRING_E2E_FIXTURE', inputs: { executorPairing: 'e2e/executor-pairing/index.html' } },
   { env: 'NESSIE_EXECUTION_ISSUER_E2E_FIXTURE', inputs: { executionIssuer: 'e2e/execution-issuer/index.html' } },
+  { env: 'NESSIE_DEV_WORK_E2E_FIXTURE', optimizeDeps: ['e2e/dev-work/index.html'], sourceAlias: true },
   { env: 'NESSIE_AGENT_PAIRING_E2E_FIXTURE', sourceAlias: true },
   { env: 'NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE', inputs: { executorDetail: 'e2e/executor-detail/index.html' } },
   { env: 'NESSIE_COMPUTERS_HOME_E2E_FIXTURE', inputs: { computersHome: 'e2e/computers-home/index.html' } },

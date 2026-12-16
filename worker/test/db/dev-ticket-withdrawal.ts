@@ -1,0 +1,158 @@
+import assert from 'node:assert/strict'
+import type { DevThreadLink, PrismaClient } from '@prisma/client'
+import { ticketWriterFence } from '@nessie/executor-manage'
+import { launchGrant } from '../../src/run/dev-ticket-writer.js'
+import { digest } from '../../src/run/dev-ticket-workspace.js'
+import { fixtureRoute } from './dev-ticket-writer.js'
+
+export async function createWakeWriter(db: PrismaClient, seed: Parameters<typeof fixtureRoute>[0],
+  link: DevThreadLink, workId: string, instanceId: string) {
+  const fence = await ticketWriterFence(db, workId)
+  assert.ok(fence)
+  const machine = await db.executor.create({ data: { organizationId: seed.organizationId, pairingTeamId: seed.teamId,
+    pairingOwnerUserId: seed.editorId, label: 'Wake', scopeKind: 'organization', status: 'online' } })
+  await db.devEnvironment.update({ where: { id: link.environmentId }, data: { machineId: machine.id } })
+  const route = fixtureRoute(seed, link.environmentId, machine.id)
+  await db.devTicketWriter.create({ data: { ...fence, id: link.id, source: 't3', machineId: machine.id,
+    requestKey: link.requestKey, sessionId: link.threadId, lastRunId: 'authorized',
+    intent: { environmentId: link.environmentId, t3ProjectId: 'demo', instanceId, policy: digest(route),
+      grant: await launchGrant(db, fence, instanceId) },
+    turns: { create: [{ requestKey: link.requestKey, digest: 'fixture', runId: 'authorized', receipt: {} }] } } })
+  return async () => [route]
+}
+
+import { randomUUID } from 'node:crypto'
+import { DevT3Client } from '@nessie/mcp-manage'
+import { changeEnvironment } from '../../../api/src/services/dev-environments.js'
+import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
+import { runDevThread } from '../../src/run/dev-thread-tools.js'
+import { fixtureRead, fixtureStart } from './dev-ticket-writer.js'
+import { newTask, ticketWorkToolContext } from './ticket-work-fixture.js'
+
+export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkToolContext>,
+  seed: Parameters<typeof fixtureRoute>[0], environmentId: string) {
+  const { prisma } = parent
+  const { organizationId, teamId, projectId, agentId, triggerId, channelId } = seed
+  const taskId = (await newTask(prisma, seed)).id
+  const thread = await prisma.thread.create({ data: { channelId, agentId } })
+  const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId,
+    agentId, threadId: thread.id, taskId, triggerId, status: 'active' } })
+  const run = await prisma.run.create({ data: { threadId: thread.id, agentId, triggerId,
+    ticketWorkId: work.id, status: 'running' } })
+  const ctx = { ...parent, ...ticketWorkToolContext(prisma, seed, work),
+    mcpSecrets: parent.mcpSecrets, executorCommandEncryptionSecret: 'dev-fixture' }
+  ctx.run.id = run.id
+  const generation = randomUUID()
+  const callbackId = randomUUID()
+  await prisma.agentTrigger.create({ data: { agentId, type: 'webhook', scopeProjectId: projectId,
+    targetChannelId: channelId, enabled: true, status: 'active', config: { repositorySource: {
+      provider: 'forgejo', repository: 'demo/app', repositoryId: '987', host: 'forge.example', base: 'main',
+      actor: 'owner', ticketId: taskId, pr: 7, projectId, teamId, callbackId, proofCallbackId: callbackId,
+      proofGeneration: generation, generation, hookId: '1', proofHookId: '1', proof: 'fixture', readable: ['reviews'],
+      subscribed: ['reviews'], observed: ['reviews'], testing: false, head: 'a'.repeat(40) } } } })
+  let launches = 0
+  for (const mode of ['cancelled', 'refused', 'accepted', 'retire', 'lost']) {
+    const lost = mode === 'lost'
+    const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
+      pairingOwnerUserId: seed.editorId, label: 'Fixture', scopeKind: 'organization', status: 'online',
+      lastSeenAt: new Date(), devKind: 'team', profiles: ['workspace_sandbox'], devSettings: { maxSessions: 8 } } })
+    await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
+    const activeTask = lost || mode === 'retire' ? (await newTask(prisma, seed)).id : taskId
+    if (lost || mode === 'retire') {
+      await prisma.agentTicketWork.update({ where: { id: work.id }, data: { taskId: activeTask } })
+    }
+    const args = fixtureStart(seed, activeTask, environmentId)
+    const threadId = randomUUID()
+    let id = ''
+    let archived = false
+    let title = ''
+    const actions: string[] = []
+    const client = new DevT3Client(async (name, input) => {
+      const facts = fixtureRead(name)
+      if (facts) return { isError: false, content: [], structuredContent: facts }
+      actions.push(name)
+      const at = new Date().toISOString()
+      const summary = { threadId, title, projectId: 'demo', latestRunId: 'running-now', status: 'interrupted',
+        createdBy: 'agent', creationSource: 'mcp', runtimeMode: 'approval-required', interactionMode: 'default',
+        providerInstanceId: 'codex', model: 'fixture', linkedPullRequest: null, settled: false, settledAt: null,
+        snoozed: false, snoozedUntil: null, parentThreadId: null, relationshipToParent: null,
+        itemCount: 0, createdAt: at, updatedAt: at }
+      if (name === 't3_thread_list') {
+        assert.equal(input.titleContains, '[' + id + ']')
+        return { isError: false, content: [], structuredContent: { projectId: 'demo', total: 1,
+          currentThreadId: null, nextCursor: null, threads: [summary] } }
+      }
+      if (name === 't3_thread_read') return { isError: false, content: [], structuredContent: { thread: {
+        ...summary, branch: 'nessie/' + activeTask + '/' + work.id, activeRunId: null,
+        worktreePath: '/fixture', archived, titleRegeneration: null, runCount: 1, pendingRequestCount: 0 },
+        items: [], recentRuns: [{ runId: 'running-now', ordinal: 1, status: 'interrupted', providerInstanceId: 'codex',
+          model: 'fixture', requestedAt: at, startedAt: at, completedAt: at }],
+        hasMore: false, nextPosition: null } }
+      if (name === 't3_thread_organize') {
+        assert.deepEqual(input, { threadId, action: 'archive' })
+        archived = true
+        return { isError: false, content: [], structuredContent: { sequence: 23 } }
+      }
+      if (name === 't3_thread_interrupt') return { isError: false, content: [], structuredContent: {
+        threadId, status: 'no_active_run', runId: null } }
+      if (name === 't3_thread_send') return { isError: true, content: [], structuredContent: {
+        code: 'thread_not_sendable', message: 'The thread is archived.' } }
+      assert.equal(name, 't3_thread_launch')
+      id = String(input.clientRequestId)
+      launches++
+      title = String(input.title)
+      if (lost) throw new Error('Lost start response')
+      if (mode === 'accepted' || mode === 'retire') return { isError: false, content: [], structuredContent: {
+        threadId, projectId: 'demo', modelSelection: input.modelSelection, runId: 'running-now', status: 'running' } }
+      return { isError: true, content: [], structuredContent: { _tag: 'OrchestratorMcpFailure',
+        code: 'invalid_request', message: 'Unknown base. No thread was created. Pass a branch, tag, or commit that exists there.' } }
+    }, async () => {})
+    const connect = async () => ({ client, credentialDigest: 'first' })
+    if (mode === 'cancelled') {
+      let checks = 0
+      const signal = { throwIfAborted() { if (++checks === 2) throw new Error('Cancelled after reservation') } } as AbortSignal
+      await assert.rejects(runDevThread('dev_thread_start', args, { ...ctx, signal }, connect), /Cancelled after reservation/)
+      const unstarted = await prisma.devTicketWriter.findFirstOrThrow({ where: { workId: work.id } })
+      assert.ok(unstarted.releasedAt && unstarted.noWork && !unstarted.dispatchedAt)
+      assert.equal(launches, 0)
+      // Replay a crash before the catch above committed the terminal receipt.
+      await prisma.devTicketWriter.update({ where: { id: unstarted.id }, data: { releasedAt: null } })
+      await reconcileWithdrawnWriter(prisma, unstarted.id, ctx.mcpSecrets!.resolver, async () => assert.fail('No dispatch'))
+      assert.ok((await prisma.devTicketWriter.findUniqueOrThrow({ where: { id: unstarted.id } })).releasedAt)
+      continue
+    }
+    if (mode === 'accepted' || mode === 'retire') {
+      const launched = await runDevThread('dev_thread_start', args, ctx, connect)
+      assert.ok('sessionId' in launched && launched.sessionId === id)
+      const row = await prisma.devTicketWriter.findUniqueOrThrow({ where: { id } })
+      assert.equal(row.lastRunId, 'running-now')
+      if (mode === 'retire') await runDevThread('dev_thread_interrupt', {
+        sessionId: id, requestKey: randomUUID(), retire: true }, ctx, connect)
+      else await assert.rejects(runDevThread('dev_thread_send', { sessionId: id, requestKey: randomUUID(),
+        message: 'One more turn' }, ctx, connect), /thread_not_sendable/)
+      const retired = await prisma.devTicketWriter.findUniqueOrThrow({ where: { id } })
+      assert.ok(retired.withdrawnAt)
+      assert.equal(retired.pendingTurn, null)
+      await reconcileWithdrawnWriter(prisma, id, ctx.mcpSecrets!.resolver, connect)
+      assert.ok((await prisma.devTicketWriter.findUniqueOrThrow({ where: { id } })).releasedAt)
+      continue
+    }
+    await assert.rejects(runDevThread('dev_thread_start', args, ctx, connect),
+      lost ? /unreachable/ : /invalid_request/)
+    if (lost) {
+      await prisma.$transaction(tx => changeEnvironment(tx, { organizationId, teamId, userId: seed.editorId,
+        uoaMembershipVerified: true }, { action: 'delete', id: environmentId }))
+      assert.ok((await prisma.devTicketWriter.findUniqueOrThrow({ where: { id } })).withdrawnAt)
+      assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: { id } })).threadId, null)
+    }
+    await reconcileWithdrawnWriter(prisma, id, ctx.mcpSecrets!.resolver, connect)
+    const row = await prisma.devTicketWriter.findUniqueOrThrow({ where: { id } })
+    assert.ok(row.releasedAt)
+    assert.equal(row.noWork, !lost)
+    assert.equal(row.sessionId, lost ? threadId : null)
+    assert.equal(archived, lost)
+    assert.deepEqual(actions, lost ? ['t3_thread_launch', 't3_thread_list', 't3_thread_read', 't3_thread_interrupt',
+      't3_thread_organize', 't3_thread_read'] : ['t3_thread_launch'])
+  }
+  assert.equal(launches, 4)
+}

@@ -29,7 +29,7 @@
       "<strong>Nessie lidhet me të nga jashtë, si aplikacion</strong>, dhe vetëm kur zhvilluesi e zgjedh. Zhvilluesi e miraton lidhjen në T3 Code dhe mund ta revokojë aty.",
       "<strong>Një fije që Nessie nis për një biletë është një fije e zakonshme e T3 Code.</strong> Shfaqet në aplikacionet e vetë T3 Code përkrah fijeve të tjera të zhvilluesit.",
       "<strong>Fijeve u përgjigjeni dhe i drejtoni në T3 Code.</strong> Dev tregon çfarë bëri një fije, vetëm për lexim, dhe e hap në T3 Code me <strong>Hap në T3 Code</strong>.",
-      "<strong>Nessie lexon vetëm fijet që ka nisur për bileta.</strong> Fijet e tjera të zhvilluesit në T3 Code nuk renditen dhe nuk lexohen kurrë në Nessie."
+      "<strong>Nessie lexon vetëm fijet që ka nisur për bileta.</strong> Fijet e tjera të zhvilluesit në T3 Code nuk renditen dhe nuk lexohen kurrë në Nessie. Kërkesa tregon degën e punës dhe modelin e përdorur në ekzekutimin e fundit. Nëse lidhja ndërpritet, vazhdoni të njëjtin sesion. Çdo dërgim ndryshimesh kërkon një shqyrtim të ri. Pronari i kompjuterit miraton veçmas çdo kërkesë për konfigurim. Në Dev, bisedat e kërkesave mund të lexohen vetëm."
     ],
     "native": "Seancat e kodimit që Nessie Computer i ekzekuton vetë funksionojnë si më parë: shfaqen në të njëjtat lista dhe pronari i tyre u përgjigjet në faqen e tyre te Dev."
   },

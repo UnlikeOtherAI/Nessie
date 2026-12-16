@@ -33,6 +33,8 @@ export const deliveryReceipt = z.object({
   generation: z.string().optional(),
   reviewKey: z.string().uuid().optional(),
   reviewSessionId: z.string().optional(),
+  t3Review: z.object({ writerId: z.string().uuid(), sessionId: z.string().uuid(), threadId: z.string(),
+    runId: z.string(), head: sha, repositoryId: z.string(), number: z.number().int().positive() }).optional(),
   openFindings: z.record(z.string(), z.string()).optional(),
   reviews: z.record(z.string(), z.object({ turn: z.number().int(), head: sha.nullable(), runId: z.string(),
     key: z.string().optional(), terminal: z.boolean().optional(), policy: z.string().optional(),
@@ -88,6 +90,7 @@ export const withdrawApproval = (receipt: DeliveryReceipt) => {
 
 export const invalidateReview = (receipt: DeliveryReceipt) => {
   withdrawApproval(receipt)
+  delete receipt.t3Review
   delete receipt.reviewSessionId
   receipt.reviewKey = randomUUID()
 }

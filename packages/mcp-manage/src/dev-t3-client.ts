@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { parseGitHubRepository, type GitHubRepository } from './github-repository.js'
+import type { GitHubRepository } from './github-repository.js'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
@@ -47,10 +47,12 @@ export class DevT3ProjectUnlisted extends Error {}
 const thread = z.object({
   threadId: id, projectId: id, title: z.string(), status: threadStatus,
   archived: z.boolean(), settled: z.boolean(), pendingRequestCount: position,
+  branch: id.nullish(), worktreePath: z.string().max(4096).nullish(), parentThreadId: id.nullish(),
+  latestRunId: id.nullish(), activeRunId: id.nullish(), runtimeMode: z.string().optional(),
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
 })
 const timeline = z.object({
-  itemId: id, sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
+  itemId: id, runId: id.nullish(), sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
   type: z.string(), status: z.enum(['idle', 'pending', 'running', 'waiting', 'completed', 'failed',
     'cancelled', 'interrupted']), title: z.string().nullable(), text: z.string().max(20_000).nullable(),
   textTruncated: z.boolean(), updatedAt: z.string().datetime(),
@@ -65,13 +67,20 @@ const outputs = {
   }),
   t3_environment_read: z.object({ environmentId: id, label: z.string(), serverVersion: z.string() }),
   t3_thread_launch: z.object({ threadId: id, projectId: id, link: z.string().optional(),
-    modelSelection: z.object({ instanceId: id, model: z.string() }), runId: id.nullable(),
+    modelSelection: z.object({ instanceId: id, model: id, options: selectionOptions.optional() }), runId: id.nullable(),
       status: runStatus.nullable() }),
   t3_thread_send: z.object({ threadId: id, runId: id, messageId: id, status: runStatus,
     delivery: z.enum(['started', 'queued', 'steered', 'restarted']) }),
-  t3_thread_read: z.object({ thread, items: z.array(timeline).max(100),
-    earlierPosition: position.nullable(), nextPosition: position.nullable(), hasMore: z.boolean() }),
+  t3_thread_read: z.object({ thread, recentRuns: z.array(z.object({
+    runId: id, status: runStatus, startedAt: z.string().datetime().nullable(),
+    providerInstanceId: id, model: id, effort: id.nullish(),
+  })).max(50).optional(), items: z.array(timeline).max(100),
+    nextPosition: position.nullable(), hasMore: z.boolean() }),
   t3_thread_wait: z.object({ threadId: id, runId: id.nullable(), status: threadStatus, timedOut: z.boolean() }),
+  t3_thread_organize: z.object({ sequence: position }),
+  t3_thread_list: z.object({ projectId: id, threads: z.array(z.object({
+    threadId: id, title: z.string(), projectId: id,
+  })).max(100), nextCursor: position.nullable() }),
   t3_thread_interrupt: z.object({ threadId: id, runId: id.nullable(),
     status: z.enum(['no_active_run', 'interrupt_requested', 'completed', 'failed', 'cancelled',
       'interrupted', 'rolled_back']) }),
@@ -81,6 +90,29 @@ export class DevT3Error extends Error {
   constructor(readonly state: 'signed_out' | 'unreachable' | 'invalid_response') {
     super(`T3 Code: ${state}`)
   }
+}
+
+// Only explicit preflight errors prove that no launch was accepted.
+// A timeout, malformed success or orchestration failure is always ambiguous.
+export class DevT3Refusal extends Error {
+  constructor(readonly code: string) { super('T3 refused the operation: ' + code) }
+}
+const refusals = new Set(['invalid_request', 'capability_denied', 'provider_unavailable',
+  'model_unavailable', 'runtime_mode_escalation_denied', 'interaction_mode_escalation_denied',
+  'thread_credential_required', 'target_required'])
+function failureCode(result: McpToolResult) {
+  const values: unknown[] = [result.structuredContent]
+  for (const part of result.content) {
+    const item = z.object({ type: z.literal('text'), text: z.string().max(8192) }).safeParse(part)
+    if (!item.success) continue
+    try { values.push(JSON.parse(item.data.text)) } catch { /* unstructured failures are ambiguous */ }
+  }
+  for (const value of values) {
+    const body = z.object({ error: z.unknown() }).safeParse(value)
+    const error = z.object({ code: z.string(), message: z.string() }).safeParse(body.data?.error ?? value)
+    if (error.success) return error.data.code
+  }
+  return null
 }
 
 type Call = (tool: keyof typeof outputs, args: Record<string, unknown>) => Promise<McpToolResult>
@@ -114,6 +146,14 @@ export class DevT3Client {
         if (missingProject.safeParse(detail).success) throw new DevT3ProjectUnlisted()
       }
     }
+    if (result.isError) {
+      const code = failureCode(result)
+      if (code && (name === 't3_thread_launch' && refusals.has(code)
+        || name === 't3_thread_send' && ['thread_not_sendable', 'thread_not_found'].includes(code)
+        || name === 't3_thread_read' && code === 'thread_not_found')) {
+        throw new DevT3Refusal(code)
+      }
+    }
     if (result.isError || result.resultType === 'input_required') throw new DevT3Error('unreachable')
     const parsed = schema.safeParse(result.structuredContent)
     if (!parsed.success) throw new DevT3Error('invalid_response')
@@ -124,7 +164,7 @@ export class DevT3Client {
 
   capabilities() { return this.request('orchestrator_capabilities', {}, outputs.orchestrator_capabilities) }
 
-  async projectRead(projectId: string, expected?: GitHubRepository) {
+  async projectRead(projectId: string, expected?: GitHubRepository & { host?: string }) {
     // Only the comparison leaves this client. A Git remote can contain a
     // credential, a local path or another team's repository.
     const schema = outputs.t3_project_read.extend({
@@ -132,11 +172,14 @@ export class DevT3Client {
         locator: z.object({ source: z.literal('git-remote'), remoteUrl: wireString }),
       }).nullable().catch(null),
     }).transform(({ repositoryIdentity, ...project }) => {
-      const remote = repositoryIdentity?.locator.remoteUrl.replace(/^(?:ssh:\/\/git@github\.com\/|git@github\.com:)/i,
-        'https://github.com/')
-      const found = expected && remote ? parseGitHubRepository(remote) : null
-      const repositoryMatches = Boolean(expected && found && found.owner.toLowerCase() === expected.owner.toLowerCase()
-        && found.repository.toLowerCase() === expected.repository.toLowerCase())
+      const host = expected?.host ?? 'github.com'
+      const remote = repositoryIdentity?.locator.remoteUrl
+      const url = remote ? URL.parse(remote.replace(/^git@([^/:]+):/, 'https://$1/')
+        .replace(/^ssh:\/\/git@/, 'https://')) : null
+      const repositoryMatches = Boolean(expected && url && url.protocol === 'https:' && url.host === host
+        && !url.search && !url.hash && !url.username && !url.password
+        && url.pathname.replace(/\.git$/i, '').toLowerCase() ===
+          ('/' + expected.owner + '/' + expected.repository).toLowerCase())
       return { ...project, repositoryMatches }
     })
     const result = await this.request('t3_project_read', { projectId }, schema)
@@ -167,7 +210,11 @@ export class DevT3Client {
     return projects.slice(0, 200)
   }
 
-  async launch(args: { projectId: string; clientRequestId: string; title: string; message: string }) {
+  async launch(args: { projectId: string; clientRequestId: string; title: string; message: string
+    modelSelection: { instanceId: string; model: string; options: { id: string; value: string | boolean }[] }
+    runtimeMode: 'approval-required'
+    workspaceStrategy: { type: 'worktree'; baseRef: string; branch: string; startFromOrigin: boolean }
+  }) {
     const result = await this.request('t3_thread_launch', args, outputs.t3_thread_launch)
     if (result.projectId !== args.projectId) throw new DevT3Error('invalid_response')
     return result
@@ -175,13 +222,29 @@ export class DevT3Client {
 
   async read(threadId: string, args: { limit: number; beforePosition?: number; afterPosition?: number },
     maxCharsPerItem = 20_000) {
-    const page = await this.request('t3_thread_read', {
-      threadId, view: 'activity', maxCharsPerItem, runLimit: 1, ...args,
+    // The T3 transport only supports afterPosition. For a backwards read,
+    // retain a bounded tail while walking forwards, including redacted positions.
+    const backwards = args.beforePosition !== undefined
+    const read = (after?: number) => this.request('t3_thread_read', {
+      threadId, view: 'activity', maxCharsPerItem, runLimit: 50, limit: backwards ? 100 : args.limit,
+      ...(after === undefined ? {} : { afterPosition: after }),
     }, outputs.t3_thread_read)
-    if (page.thread.threadId !== threadId) throw new DevT3Error('invalid_response')
-    // A fork can include the timeline of another, unlinked thread.
-    return { ...page, items: page.items.filter(item => item.sourceThreadId === threadId
-      && item.visibility === 'local') }
+    let page = await read(args.afterPosition)
+    let items: typeof page.items = []
+    let earlier = false
+    for (;;) {
+      if (page.thread.threadId !== threadId) throw new DevT3Error('invalid_response')
+      items.push(...page.items.filter(row => args.beforePosition === undefined || row.position < args.beforePosition))
+      if (items.length > args.limit) { earlier = true; items = items.slice(-args.limit) }
+      if (!backwards || !page.hasMore || (page.nextPosition ?? -1) >= args.beforePosition!) break
+      if (page.nextPosition === null) throw new DevT3Error('invalid_response')
+      const cursor = page.nextPosition
+      page = await read(cursor)
+      if (page.hasMore && (page.nextPosition ?? -1) <= cursor) throw new DevT3Error('invalid_response')
+    }
+    return { ...page, earlierPosition: earlier ? items[0]?.position ?? null : null,
+      nextPosition: backwards ? items.at(-1)?.position ?? null : page.nextPosition,
+      items: items.filter(item => item.sourceThreadId === threadId && item.visibility === 'local') }
   }
 
   async send(threadId: string, message: string, clientRequestId: string) {
@@ -196,6 +259,19 @@ export class DevT3Client {
       outputs.t3_thread_wait)
     if (result.threadId !== threadId) throw new DevT3Error('invalid_response')
     return result
+  }
+
+  archive(threadId: string) {
+    return this.request('t3_thread_organize', { threadId, action: 'archive' }, outputs.t3_thread_organize)
+  }
+
+  async findLaunch(projectId: string, marker: string) {
+    const page = await this.request('t3_thread_list', { projectId, titleContains: marker, cursor: 0, limit: 2 },
+      outputs.t3_thread_list)
+    const [match] = page.threads
+    if (page.projectId !== projectId || page.nextCursor !== null || page.threads.length !== 1
+      || !match || match.projectId !== projectId || !match.title.endsWith(marker)) return null
+    return match.threadId
   }
 
   async interrupt(threadId: string, clientRequestId: string) {
