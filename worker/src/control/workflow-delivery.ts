@@ -3,6 +3,7 @@ import { ensurePersonalAssistantHomeInTransaction, workflowViewer } from '@nessi
 import { consumeActorHumanAuthority, derivedUuid } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { persistScheduledAgentMessage } from './scheduled-message.js'
+import { workflowReportConversation } from './agent-dm-report-conversation.js'
 
 /** One stable delivery per visit. A repair returns with a new loop iteration.
  * A re-dispatch after waiting for another branch reuses the original delivery. */
@@ -29,11 +30,17 @@ export async function workflowOwnerNotice(db: PrismaClient, actor: AuthorizedAct
       organizationId, agentKind: 'personal_assistant', systemManaged: true, deletedAt: null,
     }, select: { id: true } })
     if (!agent) return null
-    const home = await ensurePersonalAssistantHomeInTransaction(tx, { organizationId, teamId, userId, agentId: agent.id })
-    if (!await tx.channel.count({ where: { id: home.channelId, members: { some: { userId }, every: { userId } } } }))
-      throw new Error('PRIVATE_DESTINATION_REQUIRED')
-    const receipt = await tx.message.findUnique({ where: { id: messageId }, select: { threadId: true } })
-    if (receipt && receipt.threadId !== home.threadId) throw new Error('WORKFLOW_RECEIPT_CONFLICT')
+    // The notice's id is derived from the step: an earlier attempt's receipt is
+    // found before asking where to report, so a retry after a move posts once.
+    const receipt = await tx.message.findUnique({ where: { id: messageId },
+      select: { threadId: true, thread: { select: { channelId: true } } } })
+    const home = receipt ? { channelId: receipt.thread.channelId, threadId: receipt.threadId }
+      : await workflowReportConversation(tx, { agentId: agent.id, userId, workflowRunId: runId,
+        home: await ensurePersonalAssistantHomeInTransaction(tx, { organizationId, teamId, userId, agentId: agent.id }) })
+    if (!await tx.channel.count({ where: { id: home.channelId, organizationId,
+      members: { some: { userId }, every: { userId } } } })) {
+      throw new Error(receipt ? 'WORKFLOW_RECEIPT_CONFLICT' : 'PRIVATE_DESTINATION_REQUIRED')
+    }
     if (!receipt) {
       const metadata: Prisma.InputJsonObject = { workflow: { runId, nodeId, purpose } }
       const href = '/admin/automations/workflows/designer?schema=2&run=' + runId

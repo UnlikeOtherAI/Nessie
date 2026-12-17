@@ -3,6 +3,7 @@ import { prepareSavedActorAuthority, type HumanAuthorityAdmission } from '@nessi
 import { matchesActorAuthorityReference, privateAgentHomeKey, sharedAgentDmKey,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { crmRecordWatchAgentWhere } from '@nessie/team-admin'
+import { ordinaryConversationRefusal } from '@nessie/team-admin/agent-source-conversation'
 import type { Prisma, PrismaClient } from '@prisma/client'
 
 import { buildAgentActorContext } from '../../control/agent-run-start.js'
@@ -33,7 +34,7 @@ export const revalidateCrmWatchRun = async (prisma: PrismaClient, input: {
   }
 
   // Legacy receipts already carry this exact watch/delivery join and revision
-  // in the dedupe key. The destination is the user's canonical agent DM.
+  // in the dedupe key. The destination is a conversation of the user's canonical agent DM.
   const watch = await readWatch(prisma)
   if (!watch) return 'cancelled'
   const authority = await prepareSavedActorAuthority(prisma,
@@ -57,11 +58,15 @@ export const revalidateCrmWatchRun = async (prisma: PrismaClient, input: {
     if (!agent || (agent.visibility === 'private' && agent.ownerUserId !== userId)) return 'cancelled'
     const dmKey = agent.visibility === 'private' ? privateAgentHomeKey({ agentId, organizationId, ownerUserId: userId })
       : sharedAgentDmKey({ agentId, organizationId, teamId, userId })
-    const thread = await tx.thread.findFirst({ where: { channelId, agentId: null, channel: {
-      ...channelInTeamWhere(teamId), dmKey, organizationId, type: 'dm', visibility: 'private', systemChannelType: null,
-      deletedAt: null, archivedAt: null, members: { some: { userId }, every: { userId } },
+    const room = await tx.channel.findFirst({ where: {
+      id: channelId, AND: [channelInTeamWhere(teamId)], dmKey, organizationId, type: 'dm', visibility: 'private',
+      systemChannelType: null, deletedAt: null, archivedAt: null, members: { some: { userId }, every: { userId } },
       agentBindings: { some: { agentId }, every: { agentId } },
-    } }, orderBy: { createdAt: 'asc' }, select: { id: true } })
-    return thread?.id === threadId ? 'admitted' : 'cancelled'
+    }, select: { id: true } })
+    if (!room) return 'cancelled'
+    // The watch reports into its own conversation of the canonical DM (D5),
+    // or into General before that existed; either may be where a move left it.
+    const refusal = await ordinaryConversationRefusal(tx, { agentId, channelId: room.id }, threadId)
+    return refusal === null || refusal === 'general' ? 'admitted' : 'cancelled'
   })
 }
