@@ -144,7 +144,7 @@ async function exercise(prisma, model, browser, seed) {
 
   // 4. The support team's Inbox: the report, and who sent it from which team.
   const conversation = await waitFor('the report in the support Inbox', () => prisma.commsConversation.findFirst({
-    where: { streams: { some: { endpoint: { provider: 'nessie', teamId: seed.support.id } } } },
+    where: { streams: { some: { stream: { endpoint: { provider: 'nessie', teamId: seed.support.id } } } } },
   }))
   await goto(petraPage, `/comms/conversations/${conversation.id}/client`)
   await settled(petraPage)
