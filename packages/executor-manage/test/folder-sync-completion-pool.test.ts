@@ -85,7 +85,9 @@ dbTest('a changed part selection releases the staged attachment and quota charge
     const storage = getStorage({ provider: 'filesystem', localPath: world.storageDir })
     assert.equal(await storage.get(storageKey), null)
     assert.equal(await prisma.attachment.count({ where: { organizationId: world.organizationId } }), 0)
-    const receipts = await prisma.knowledgePageCreationReceipt.count({ where: { organizationId: world.organizationId } })
+    const receipts = await prisma.knowledgePageCreationReceipt.count({
+      where: { organizationId: world.organizationId },
+    })
     assert.equal(receipts, 0)
     const usage = await prisma.storageUsageEvent.aggregate({
       where: { organizationId: world.organizationId }, _sum: { deltaBytes: true },
