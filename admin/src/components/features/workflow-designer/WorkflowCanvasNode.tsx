@@ -51,6 +51,7 @@ type WorkflowCanvasNodeProps = {
   selectedNodeId: string | null
   stepRun?: WorkflowStepRunRecord
   isDragging: boolean
+  onNodeActivate?: (nodeId: string) => void
   onNodePointerDown: (
     event: ReactPointerEvent<HTMLDivElement>,
     nodeId: string,
@@ -79,6 +80,7 @@ export const WorkflowCanvasNode = ({
   selectedNodeId,
   stepRun,
   isDragging,
+  onNodeActivate,
   onNodePointerDown,
   onConnectionStart,
   onAddAfter,
@@ -185,7 +187,10 @@ export const WorkflowCanvasNode = ({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13px] font-semibold leading-4 text-[var(--ink)]">
-            {node.label}
+            {onNodeActivate && !readOnly
+              ? <button type="button" className="block w-full truncate text-left"
+                onClick={event => { if (event.detail === 0) onNodeActivate(node.id) }}>{node.label}</button>
+              : node.label}
           </span>
           {stepRun ? (
             <span

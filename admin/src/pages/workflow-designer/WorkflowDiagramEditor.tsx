@@ -31,6 +31,7 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled }: {
     return () => observer.disconnect()
   }, [fit])
   const connect = (from: string, to: string, requiredState: WorkflowEdgeV2['requiredState'], outcome?: string) => {
+    if (disabled || !from || !to || !graph.nodes.some(n => n.id === to && n.type !== 'trigger')) return
     const edges = [...graph.edges, { id: crypto.randomUUID(), from, to, requiredState, outcome }]
     try { workflowOrder(graph.nodes.map(n => n.id), edges) }
     catch { setError(t('v2.cycle')); return }
@@ -85,7 +86,7 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled }: {
       selectedNodeId={selected} draftConnection={null} dragStateRef={drag} stepRunsByNodeId={new Map()}
       viewport={viewport.viewport} isPanning={viewport.isPanning} handTool={viewport.effectiveTool === 'pan'}
       controls={{ onFit: fit, onResetZoom: viewport.resetZoom, onZoomIn: viewport.zoomIn, onZoomOut: viewport.zoomOut }}
-      onNodePointerDown={start} onConnectionStart={(e, id, side, outcome) => {
+      onNodeActivate={choose} onNodePointerDown={start} onConnectionStart={(e, id, side, outcome) => {
         e.stopPropagation()
         if (side === 'output') setOrigin({ id, outcome })
         else if (origin) connect(origin.id, id, 'completed', origin.outcome)

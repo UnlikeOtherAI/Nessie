@@ -13,7 +13,7 @@ import { WorkflowDiagramEditor } from './WorkflowDiagramEditor'
 import './workflow-v2.css'
 
 type Definition = { id: string; name: string; version: number; graph: WorkflowGraphV2 }
-type Item = Omit<Definition, 'graph'> & { revisions: { id: string; version: number }[] }
+type Item = Omit<Definition, 'graph'> & { revisions: { id: string; version: number; installations: { id: string; revokedAt: string | null }[] }[] }
 type Preview = Record<string, Record<string, unknown>>
 type Input = { command: WorkflowCommandName | 'grants/decision'; args: Record<string, unknown> }
 const modes = ['team', 'ticket'] as const
@@ -75,7 +75,8 @@ export function WorkflowV2Page() {
       setStarter(kind)
       setDraft({ name: kind, id: '', version: 0, graph: workflowStarter(kind) })
     } else setDraft(await call<Definition>('workflow_get', { definitionId: value }))
-    setInstallation('')
+    setInstallation(items.find(item => item.id === value)?.revisions[0]?.installations[0]?.id ?? '')
+    setBinding('{}')
     setAdvanced(undefined)
     setPlan(undefined)
     setPreview(undefined)
@@ -120,19 +121,35 @@ export function WorkflowV2Page() {
         <span className="rounded-full bg-[var(--accent-soft)] px-2 py-1">{published ? 'v' + published.version : t('draft')}</span>
         {draft.id && <button type="button" onClick={() => void perform(async () => {
           await call('workflow_publish', { definitionId: draft.id, expectedVersion: draft.version, idempotencyKey: crypto.randomUUID() })
+          setInstallation('')
           await refresh()
         })}>{t('v2.publish')}</button>}
         {published && <button type="button" onClick={() => void perform(async () => {
           const saved = await call<{ id: string }>('workflow_install', { revisionId: published.id, idempotencyKey: crypto.randomUUID() })
+          await refresh()
           setInstallation(saved.id)
         })}>{t('install')}</button>}
+        {published && published.installations.length > 0 && <select aria-label={t('installations')}
+          value={installation} onChange={e => setInstallation(e.target.value)}>
+          {published.installations.map(item => <option key={item.id} value={item.id}>
+            {item.id.slice(0, 8)} {item.revokedAt ? t('v2.revoke') : ''}
+          </option>)}
+        </select>}
         {installation && <>
+          {graph.nodes.some(n => n.type === 'trigger' && n.trigger.kind === 'manual') &&
+            <button type="button" onClick={() => void perform(async () => {
+              const run = await call<{ id: string }>('workflow_run', { installationId: installation,
+                ticketId: ticketId || undefined, idempotencyKey: crypto.randomUUID() })
+              setMessage(t('run') + ' ' + run.id)
+            })}>{t('run')}</button>}
           <button type="button" onClick={() => void perform(async () => {
             await mutateAsync({ command: 'grants/decision', args: { installationId: installation, accept: true } })
+            await refresh()
             setMessage(t('active'))
           })}>{t('v2.accept')}</button>
           <button type="button" onClick={() => void perform(async () => {
             await mutateAsync({ command: 'grants/decision', args: { installationId: installation, accept: false } })
+            await refresh()
             setMessage(t('v2.revoke'))
           })}>{t('v2.revoke')}</button>
           <input aria-label={t('v2.bind')} value={binding} onChange={e => setBinding(e.target.value)} />

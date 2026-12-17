@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { listWorkflowClassifierOutcomes, WorkflowClassifierConfigSchema } from './workflow-classifier.js'
 
 const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/)
-  .refine(value => !['constructor', 'prototype', 'toString'].includes(value))
+  .refine(value => value !== 'prototype' && !Object.hasOwn(Object.prototype, value))
 const name = z.string().min(1).max(160)
 const expression = z.string().trim().min(1).max(2048)
 const position = z.object({ x: z.number().finite(), y: z.number().finite() }).strict()
@@ -174,7 +174,7 @@ export type WorkflowGraphV2 = z.infer<typeof WorkflowGraphV2Schema>
 
 export const WorkflowTicketPlanSchema = z.object({
   ticketId: z.string().uuid(), revisionId: z.string().uuid(), graph: WorkflowGraphV2Schema,
-  workUnits: z.array(z.object({ id: z.string().uuid(), repository: name, branch: name, workspace: name }).strict()).max(64),
+  workUnits: z.array(z.object({ id: z.string().uuid(), repository: name.refine(s => !!s.trim() && s === s.trim().toLowerCase()), branch: name.refine(s => !!s.trim() && s === s.trim()), workspace: name }).strict()).max(64),
   dependencies: z.array(z.object({ from: z.string().uuid(), to: z.string().uuid(),
     requiredState: z.enum(['completed', 'merged', 'deployed', 'approved']) }).strict()).max(512),
 }).strict().superRefine(({ workUnits, dependencies }, ctx) => {

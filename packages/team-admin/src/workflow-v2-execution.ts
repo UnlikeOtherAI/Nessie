@@ -2,10 +2,24 @@ import {
   applyWorkflowReturns, evaluateWorkflowGate, reserveWorkflowWave, type WorkflowCursor,
   type WorkflowGraphV2, type WorkflowNodeResult, type WorkflowNodeV2, type WorkflowTriggerV2,
 } from '@nessie/schemas'
+import { parseWorkflowBindingTemplate } from './workflow-binding-grammar.js'
 import { compileWorkflowJmespath, evaluateWorkflowJmespath, isWorkflowJmespathTruthy } from './workflow-jmespath.js'
+
+/** Only structural identifiers can be rendered into a wider audience. */
+export function workflowNotificationAllowed(template: string) {
+  if (template.trimStart().startsWith('jmespath:')) return false
+  const parsed = parseWorkflowBindingTemplate(template)
+  if (parsed.kind === 'literal') return true
+  if (parsed.kind === 'invalid') return false
+  const tokens = parsed.kind === 'mixed' ? parsed.tokens : [parsed.token]
+  return tokens.every(({ reference: r }) => r.kind === 'live' && r.path.length === 1 &&
+    (r.scope === 'trigger' && ['issueId', 'kind', 'dedupKey'].includes(r.path[0]!) ||
+      r.scope === 'ticket' && r.path[0] === 'id'))
+}
 
 export function validateWorkflowExpressions(graph: WorkflowGraphV2) {
   for (const n of graph.nodes) {
+    if (n.type === 'notify' && !workflowNotificationAllowed(n.message)) throw new Error('RESTRICTED_SOURCE')
     const plan = 'modelPlan' in n ? n.modelPlan : undefined
     for (const expression of [n.when, n.waitUntil, n.assert, plan?.freshnessKey,
       ...(plan?.scenarios.map(s => s.match) ?? []), ...(n.type === 'gate' ? n.cases.map(c => c.match) : [])]) {

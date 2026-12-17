@@ -62,6 +62,7 @@ type WorkflowCanvasProps = {
   selectedNodeId: string | null
   stepRunsByNodeId: Map<string, WorkflowStepRunRecord>
   dragStateRef: MutableRefObject<{ nodeId: string } | null>
+  onNodeActivate?: (nodeId: string) => void
   onNodePointerDown: (
     event: ReactPointerEvent<HTMLDivElement>,
     nodeId: string,
@@ -102,6 +103,7 @@ export const WorkflowCanvas = ({
   selectedNodeId,
   stepRunsByNodeId,
   dragStateRef,
+  onNodeActivate,
   onNodePointerDown,
   onNodeAddAfter,
   onNodeRemove,
@@ -265,6 +267,7 @@ export const WorkflowCanvas = ({
             stepRun={stepRunsByNodeId.get(node.id)}
             isDragging={dragStateRef.current?.nodeId === node.id}
             readOnly={readOnly}
+            onNodeActivate={onNodeActivate}
             onNodePointerDown={onNodePointerDown}
             onConnectionStart={onConnectionStart}
             onAddAfter={onNodeAddAfter}

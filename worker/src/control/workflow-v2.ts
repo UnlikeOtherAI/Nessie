@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import { enqueueQueueJob } from '@nessie/db'
 import type { Prisma } from '@prisma/client'
-import type { ClassifierModelClient } from '@nessie/runtime'
+import { executeWorkflowBuiltinTool } from '../run/workflow-builtin-tools.js'
+import type { ClassifierModelClient, LedgerIdentityService } from '@nessie/runtime'
 import {
   buildWorkflowClassifierQuestion, projectWorkflowSource, resolveWorkflowClassifierOutcome,
   workflowClassifierForColumns, WorkflowGraphV2Schema, type AuthorizedActionContext, type WorkflowCursor, type WorkflowTriggerV2,
 } from '@nessie/schemas'
-import { executeWorkflowAttempt, readWorkflowTicket, workflowViewer, isWorkflowAdmin,
+import { executeWorkflowAttempt, workflowNotificationAllowed, sanitizeWorkflowData, readWorkflowTicket, workflowViewer, isWorkflowAdmin,
   createProjectTask, canActorEditProjectBoards, WorkflowMoveBlocked, moveProjectTaskToColumn, canModifyProject, findAccessibleTask, resolveTaskHomeBoard } from '@nessie/team-admin'
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps } from '../run/human-authority.js'
 import { resolveWorkflowStepInput } from './workflow-bindings.js'
@@ -14,6 +15,7 @@ import { createWorkflowChannelMessage } from './workflow-message-send.js'
 import { buildWorkflowClassifierUsage } from './workflow-classify.js'
 
 type Dispatch = WorkerHumanAuthorityDeps & {
+  ledgerIdentity: LedgerIdentityService | null
   classifier?: ClassifierModelClient
   workflowRunId: string
   dispatchVersion?: number
@@ -32,8 +34,8 @@ export async function executeWorkflowV2(input: Dispatch) {
     include: { revision: true, units: { select: { id: true } } },
   })
   if (!row) return
-  const graph = WorkflowGraphV2Schema.parse(row.revision.graph)
   const cursor = row.cursor as unknown as WorkflowCursor
+  const graph = WorkflowGraphV2Schema.parse(cursor.plan?.graph ?? row.revision.graph)
   const version = row.version + 1
   const claimed = await prisma.workflowRunV2.updateMany({ where: { id, version: row.version, status: row.status },
     data: { version, status: 'running' } })
@@ -48,7 +50,7 @@ export async function executeWorkflowV2(input: Dispatch) {
     })
     return { ...grant, userId }
   }
-  const sources = new Set<string>()
+  const sources = new Set<string>(cursor.consumedProjectIds)
   let ticketId = row.taskId
   const hydrate = async () => ({
     ...ticketId ? await readWorkflowTicket(prisma, actorContext, ticketId, p => sources.add(p),
@@ -75,7 +77,7 @@ export async function executeWorkflowV2(input: Dispatch) {
           const board = node.boardId && await prisma.board.findFirst({ where: {
             id: node.boardId, organizationId, archivedAt: null,
           }, select: { projectId: true, id: true } })
-          if (!board || !await canModifyProject(prisma, workflowViewer(actorContext), board.projectId)
+          if (!board || sources.size > 0 && !sources.has(board.projectId) || !await canModifyProject(prisma, workflowViewer(actorContext), board.projectId)
             || !await canActorEditProjectBoards(prisma, actorContext, board.projectId))
             return { state: 'failed', outcome: 'board_permission_required' }
           const title = await render(node.titleTemplate!)
@@ -90,6 +92,15 @@ export async function executeWorkflowV2(input: Dispatch) {
           ticketId = created
           return { state: 'completed', output: { ticketId } }
         }
+        if (node.type === 'tool' && ['web_search', 'web_fetch'].includes(node.tool)) {
+          // The public web must never receive a bound private field.
+          if (JSON.stringify(node.args).includes('{{')) return { state: 'failed', outcome: 'restricted_source' }
+          const result = await executeWorkflowBuiltinTool(node.tool, node.args, {
+            actorContext, ledgerIdentity: input.ledgerIdentity, organizationId, prisma,
+            workflowInstallationId: row.installationId, workflowRunId: id, workflowStepRunId: randomUUID(),
+          })
+          return { state: result.success ? 'completed' : 'failed', output: sanitizeWorkflowData(result.output) }
+        }
         if (node.type === 'notify') {
           const task = ticketId && await findAccessibleTask(prisma, workflowViewer(actorContext), ticketId)
           if (!task || !task.projectId) return { state: 'waiting', outcome: 'project_required' }
@@ -98,7 +109,7 @@ export async function executeWorkflowV2(input: Dispatch) {
             members: { some: { userId } } }, orderBy: { createdAt: 'asc' }, select: { id: true } })
           if (!channel) return { state: 'waiting', outcome: 'notification_destination_required' }
           // Ticket contents cannot be copied to a broader room.
-          if (node.message.includes('{{ticket.') || node.message.includes('{{current.'))
+          if (!workflowNotificationAllowed(node.message))
             return { state: 'failed', outcome: 'restricted_source' }
           const body = await render(node.message)
           const receipt = await prisma.$transaction(tx => createWorkflowChannelMessage(tx, {
@@ -154,7 +165,7 @@ export async function executeWorkflowV2(input: Dispatch) {
     })
   } catch (error) {
     await prisma.workflowRunV2.updateMany({ where: { id, version }, data: {
-      status: error instanceof HumanAuthorityDeferredError ? 'paused' : 'reconciling',
+      status: error instanceof HumanAuthorityDeferredError || error instanceof Error && error.message === 'AUTHORITY_REVOKED_REAUTHORIZE_INSTALLATION' ? 'paused' : 'reconciling',
     } })
     throw error
   }

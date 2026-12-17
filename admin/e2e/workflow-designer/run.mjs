@@ -513,7 +513,30 @@ try {
     assert.deepEqual(errors, [])
     await page.close()
   }
-  await phone.close()
+  for (const context of [phone, await browser.newContext({ viewport: { width: 1280, height: 800 } })]) {
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', error => errors.push(String(error)))
+    await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=v2`)
+    await page.getByTestId('workflow-canvas').waitFor({ timeout: 300_000 })
+    const review = page.locator('[data-workflow-node-id="review"] [data-workflow-node-card]')
+    await review.click()
+    await page.getByRole('group', { name: 'Scenarios' }).waitFor()
+    await page.getByRole('button', { name: '+ Scenario', exact: true }).click()
+    await page.getByLabel('JMESPath', { exact: true }).fill('ticket.priority == \'high\'')
+    await page.getByRole('button', { name: 'Close step settings' }).click()
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await page.getByText('Saved workflow', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Advanced JSON' }).click()
+    const graph = JSON.parse(await page.getByRole('textbox', { name: 'Advanced JSON' }).inputValue())
+    const plan = graph.nodes.find(node => node.id === 'review').modelPlan
+    assert.equal(plan.scenarios.length, 2)
+    assert.equal(plan.scenarios.at(-1).isDefault, true)
+    assert.equal(graph.nodes.filter(node => node.id === 'review').length, 1)
+    assert.deepEqual(errors, [])
+    await page.close()
+    await context.close()
+  }
 
   console.log(`workflow-designer e2e: passed\n${shots.map((shot) => `  ${shot}`).join('\n')}`)
 } finally {

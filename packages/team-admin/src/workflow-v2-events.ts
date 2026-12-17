@@ -43,7 +43,8 @@ export async function dispatchWorkflowSignal(prisma: PrismaClient, actor: Author
     const install = match.installation
     if (install.grantId !== grantId || install.responsibleActorId !== userId) throw new Error('WORKFLOW_GRANT_REQUIRED')
     const graph = WorkflowGraphV2Schema.parse(install.revision.graph)
-    const source = graph.nodes.find(n => n.type === 'trigger' && matchesWorkflowTrigger(n.trigger, signal.trigger))
+    const triggers = graph.nodes.filter(n => n.type === 'trigger')
+    const source = triggers.find(n => matchesWorkflowTrigger(n.trigger, signal.trigger))
     if (!source || source.type !== 'trigger') return null
     const taskId = signal.facts.ticketId
     if (taskId && !await findAccessibleTask(tx, workflowViewer(actor), taskId)) throw new Error('TICKET_UNAVAILABLE')
@@ -62,7 +63,9 @@ export async function dispatchWorkflowSignal(prisma: PrismaClient, actor: Author
     })
     const run = await tx.workflowRunV2.create({ data: {
       taskId, event: source.trigger.kind, installationId: install.id, revisionId: install.revisionId,
-      delegatedActorId: userId, grantId, cursor: { results: {}, loops: {} },
+      delegatedActorId: userId, grantId, cursor: { results: Object.fromEntries(triggers
+        .filter(n => !matchesWorkflowTrigger(n.trigger, signal.trigger))
+        .map(n => [n.id, { state: 'skipped' }])), loops: {} },
       triggerData: trigger as Prisma.InputJsonValue,
     } })
     await enqueueQueueJob(tx, { topic: 'workflow.run.execute', idempotencyKey: 'workflow-v2:' + run.id + ':' + run.version,

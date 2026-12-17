@@ -48,7 +48,7 @@ const entry = scenario === 'preview'
   ? '/preview'
   : templateId
     ? `/admin/automations/workflows/designer/${templateId}`
-    : '/admin/automations/workflows/designer'
+    : '/admin/automations/workflows/designer' + (scenario === 'v2' ? '?schema=2' : '')
 
 const router = createMemoryRouter([
   { element: framed(<WorkflowDesignerPage />), path: '/admin/automations/workflows/designer' },

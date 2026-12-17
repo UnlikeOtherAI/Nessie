@@ -1,3 +1,4 @@
+import { workflowCommands } from '@nessie/schemas'
 import type { ApiClient } from '@nessie/client-core'
 
 import type { WorkflowTemplateRecord } from '../../src/lib/api-client'
@@ -82,9 +83,27 @@ const get = async (path: string): Promise<unknown> => {
   }
 }
 
+const definitions = new Map<string, { id: string; name: string; graph: unknown; version: number; revisions: never[] }>()
+
 const write = (method: string) => async (path: string, body: unknown): Promise<unknown> => {
   state.writes.push({ body, method, path })
   const url = new URL(path, location.origin)
+  if (url.pathname === '/api/v1/workflows/v2/workflow_list') return [...definitions.values()]
+  if (url.pathname === '/api/v1/workflows/v2/workflow_get')
+    return definitions.get(workflowCommands.workflow_get.schema.parse(body).definitionId)
+  if (url.pathname === '/api/v1/workflows/v2/workflow_create') {
+    const { name, graph } = workflowCommands.workflow_create.schema.parse(body)
+    const row = { id: '61000000-0000-4000-8000-00000000000b', name, graph, version: 1, revisions: [] }
+    definitions.set(row.id, row)
+    return row
+  }
+  if (url.pathname === '/api/v1/workflows/v2/workflow_update') {
+    const { name, graph, definitionId, expectedVersion } = workflowCommands.workflow_update.schema.parse(body)
+    if (definitions.get(definitionId)?.version !== expectedVersion) throw new Error('WORKFLOW_REVISION_CONFLICT')
+    const row = { id: definitionId, name, graph, version: expectedVersion + 1, revisions: [] }
+    definitions.set(row.id, row)
+    return row
+  }
   if (url.pathname === '/api/v1/workflows' && method === 'POST') {
     const input = body as Pick<WorkflowTemplateRecord, 'graph' | 'name' | 'triggers'>
     const created: WorkflowTemplateRecord = {

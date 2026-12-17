@@ -1,5 +1,5 @@
 import { WorkflowClassifierConfigSchema, type WorkflowClassifierConfig } from './workflow-classifier.js'
-import { workflowOrder, type WorkflowGraphV2, type WorkflowNodeV2, type WorkflowEdgeV2,
+import { workflowOrder, type WorkflowGraphV2, type WorkflowTicketPlan, type WorkflowNodeV2, type WorkflowEdgeV2,
   type WorkflowBindingV2, type WorkflowTriggerV2, type ScenarioModelPlan } from './workflow-v2.js'
 
 export type WorkflowNodeResult = {
@@ -10,6 +10,8 @@ export type WorkflowNodeResult = {
   stopped?: boolean
 }
 export type WorkflowCursor = {
+  plan?: WorkflowTicketPlan
+  consumedProjectIds?: string[]
   results: Record<string, WorkflowNodeResult>
   loops: Record<string, number>
 }
