@@ -9,7 +9,10 @@ def main():
     tests = Path(__file__).resolve().parents[1]
     sources = tests.parent / "modules" / "nessie-chat" / "ios"
     suites = {
-        "channels-home": ["ChatWire", "Catalogue.generated", "ChatPath", "ChatIdentityArt", "ChannelsHome"],
+        "channels-home": [
+            "ChatWire", "Catalogue.generated", "ChatPath", "ChatIdentityArt",
+            "ChannelsHome", "ChannelsHomeCache",
+        ],
         "chat-conversation-logic": ["ChatWire", "ChatIdentityArt", "ChatConversationLogic"],
         "pad-column-sizing": ["Catalogue.generated", "MenuColumnLanes", "PadColumnSizing"],
         "chat-markdown": ["ChatMarkdownParser"],

@@ -2,10 +2,15 @@
 
 Chapter of [Running the Native Apps](overview.md).
 
-The Nessie mobile app shows the ribbon artwork on cold launch. The system launch
-screen uses the same paper background until the artwork paints. The artwork
-clears when the hosted interface reports ready or the connection recovery screen
-takes over.
+The Nessie mobile app uses a single native launch screen with the centred app
+icon on the dark brand ground (`#07152C`) and no secondary graphic splash. On
+iPhone builds with the native Channels home, the last rendered Channels menu,
+theme, and tab order are cached on device (`ChannelsHomeCache.swift`, display
+data only — no credentials or message bodies) so the launch screen fades
+straight out into the cached native menu while the live session connects and
+refreshes in the background. Signing out clears the cached menu immediately.
+Without a cached native menu, the launch screen fades out when the hosted
+interface reports ready or the connection recovery screen takes over.
 
 Current iOS and Android tablet builds use the shared in-app sidebar and retain
 the native toolbar, with no native tab strip or floating dock. Phones retain their existing tabs.

@@ -7,9 +7,9 @@ import UIKit
 struct StackMessage: Decodable {
   let t: String
   let kind, key, address, parent, generation, owner, path, routeKey, layerKey, direction, from, to: String?
-  let section, selected, current, creationLabel: String?
+  let section, selected, current, creationLabel, endpoint: String?
   let id, revision, depth: Int?
-  let swipeBack, open, reselect, own: Bool?
+  let swipeBack, open, reselect, own, clearCached: Bool?
   let clientsSplit: Bool?
   let items: [StackSection]?
   let creation: [StackCreation]?
@@ -265,9 +265,11 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       "told \(message.t, privacy: .public) \(message.kind ?? "", privacy: .public) depth \(message.depth ?? -1)")
     adoptWeb()
     switch message.t {
-    case "reset": idle()
+    case "reset": idle(clearCached: message.clearCached == true)
+    case "cachedHome": showCachedHome(endpoint: message.endpoint)
     case "destination": destination(message)
-    case "retireScope": if let generation = message.generation, route?.generation == generation { idle() }
+    case "retireScope":
+      if let generation = message.generation, route?.generation == generation { idle(clearCached: true) }
     case "admit":
       guard let owner = message.owner, let path = message.path, let generation = message.generation else { return }
       admissions[owner] = Admission(path: path, generation: generation, routeKey: message.routeKey)
@@ -359,8 +361,22 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     }
   }
 
+  /// Show the cached native Channels menu immediately on cold launch while the live document connects.
+  func showCachedHome(endpoint: String?) {
+    guard pad == nil, route == nil, let endpoint, !endpoint.isEmpty else { return }
+    guard !(screens.first is HomeScreenController) else { return }
+    guard let cached = ChannelsHomeCache.shared.loadLastActive(endpoint: endpoint) else { return }
+    let home = HomeScreenController(cached: cached, palette: palette) { _, _ in }
+    home.homeNavigation.open = { [weak self] path in self?.openFromHome(path) }
+    home.homeNavigation.conversation = { [weak self] id, value in self?.conversation(nil, id, value) }
+    navigation.setNavigationBarHidden(false, animated: false)
+    show([home], animated: false)
+  }
+
   /// Signed out, loading or between documents: the page alone, with no bar.
-  func idle() {
+  func idle(clearCached: Bool = false) {
+    let keepCachedHome = !clearCached && route == nil
+      && (screens.first as? HomeScreenController)?.isCachedOnly == true
     route = nil
     dismissRoutedMailCompose()
     setPhoneClientsSplit(false)
@@ -379,6 +395,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     for waiter in barWaiters.values { waiter.cancel() }
     barWaiters = [:]
     pad?.reset()
+    if keepCachedHome { return }
     navigation.setNavigationBarHidden(true, animated: false)
     let root = (screens.count == 1 ? screens.first as? WebScreenController : nil) ?? webScreen(layer: nil, title: nil)
     root.layerKey = nil
@@ -498,9 +515,17 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
             || ($0 as? InboxScreenController)?.homeOwned == true
         }
         show(Array(kept), animated: true)
+      } else if let home = screens.first as? HomeScreenController, home.matchesCachedScope(of: api) {
+        home.attach(api: api) { [weak self] id, value in
+          self?.send(api.owner, id, value, nil)
+        }
+        settle()
       } else {
         replaceRoot(homeScreen(api))
       }
+      return
+    }
+    if route.address == "/channels", (screens.first as? HomeScreenController)?.isCachedOnly == true {
       return
     }
     // The list is published a moment after its route. Returning to a list this stack still

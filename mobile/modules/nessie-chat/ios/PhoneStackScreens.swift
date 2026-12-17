@@ -26,23 +26,63 @@ struct StackBottomClearance: View {
 /// The Channels tab's root. It owns the home's data for as long as the home is in the stack,
 /// whatever is pushed over it.
 final class HomeScreenController: UIHostingController<AnyView> {
-  let api: ChatAPI
+  private(set) var api: ChatAPI?
   let store: ChannelsHomeStore
   let homeNavigation = ChannelsHomeNavigation()
   private let palette: ChatPalette
+  private var actionHandler: (String, String) -> Void
   private var starting: Task<Void, Never>?
+
+  var isCachedOnly: Bool { api == nil }
 
   init(api: ChatAPI, palette: ChatPalette, inSplitColumn: Bool = false, action: @escaping (String, String) -> Void) {
     self.api = api
     self.palette = palette
+    self.actionHandler = action
     store = ChannelsHomeStore(api: api)
     super.init(rootView: AnyView(EmptyView()))
     rootView = AnyView(LocalizedChatRoot(
       palette: palette,
       content: ChannelsHomeView(
-        api: api, store: store, navigation: homeNavigation, inSplitColumn: inSplitColumn, action: action)))
+        store: store, navigation: homeNavigation, inSplitColumn: inSplitColumn
+      ) { [weak self] id, value in self?.actionHandler(id, value) }))
     navigationItem.backButtonDisplayMode = .minimal
-    api.authorizationFailed = { action("renew", "") }
+    api.authorizationFailed = { [weak self] in self?.actionHandler("renew", "") }
+    starting = Task { [store] in await store.start() }
+  }
+
+  init(
+    cached: CachedChannelsHome, palette: ChatPalette, inSplitColumn: Bool = false,
+    action: @escaping (String, String) -> Void
+  ) {
+    self.api = nil
+    self.palette = palette
+    self.actionHandler = action
+    store = ChannelsHomeStore(cached: cached)
+    super.init(rootView: AnyView(EmptyView()))
+    rootView = AnyView(LocalizedChatRoot(
+      palette: palette,
+      content: ChannelsHomeView(
+        store: store, navigation: homeNavigation, inSplitColumn: inSplitColumn
+      ) { [weak self] id, value in self?.actionHandler(id, value) }))
+    navigationItem.backButtonDisplayMode = .minimal
+  }
+
+  func matchesCachedScope(of liveAPI: ChatAPI) -> Bool {
+    guard isCachedOnly else { return false }
+    let cached = store.cachedScope
+    return cached.endpoint == liveAPI.endpoint.absoluteString
+      && cached.userID == liveAPI.userID
+      && cached.organizationID == liveAPI.organizationID
+      && cached.teamID == liveAPI.teamID
+  }
+
+  func attach(api liveAPI: ChatAPI, action: @escaping (String, String) -> Void) {
+    self.api = liveAPI
+    self.actionHandler = action
+    liveAPI.authorizationFailed = { [weak self] in self?.actionHandler("renew", "") }
+    store.attach(api: liveAPI)
+    starting?.cancel()
     starting = Task { [store] in await store.start() }
   }
 

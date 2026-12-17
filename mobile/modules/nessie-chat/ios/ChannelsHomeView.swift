@@ -1,3 +1,4 @@
+import Combine
 import Network
 import SwiftUI
 
@@ -9,6 +10,8 @@ final class ChannelsHomeStore: ObservableObject {
   @Published private(set) var menu: ChannelsHomeMenu?
   @Published private(set) var problem: String?
   @Published private(set) var recents: [RecentChannel] = []
+  @Published private(set) var api: ChatAPI?
+  @Published private(set) var cachedBar: ChannelsHomeData.Bar?
   @Published var collapsed: Set<String> = [] {
     didSet {
       saveCollapsed()
@@ -23,12 +26,15 @@ final class ChannelsHomeStore: ObservableObject {
   }
   /// What the menu column draws; each composition is a new revision.
   let column = MenuColumnState()
-  let api: ChatAPI
+  private(set) var cachedScope: (endpoint: String, userID: String, organizationID: String, teamID: String)
+  var pendingDestination: ChannelsHomeData.Destination?
+  var pendingWebPath: String?
   private var pages: [String: ChatAPI] = [:]
   private var events: Task<Void, Never>?
   private var readiness: Task<Void, Never>?
   private var peoplePresence: Task<Void, Never>?
   private var availabilityExpiry: Task<Void, Never>?
+  private var credentialObserver: AnyCancellable?
   private var mailMutationObserver: NSObjectProtocol?
   private var availabilityRequest = UUID()
   private var candidateIDs: Set<String> = []
@@ -36,8 +42,10 @@ final class ChannelsHomeStore: ObservableObject {
   private var lastEventID = ""
   private var retryDelay: Duration = .seconds(1)
   private var pending: Task<Void, Never>?
+
   init(api: ChatAPI) {
     self.api = api
+    cachedScope = (api.endpoint.absoluteString, api.userID, api.drafts.scope.organization, api.teamID)
     mailOrder = UserDefaults.standard.stringArray(forKey: "nessie.channels.mailOrder." + [api.userID, api.drafts.scope.organization, api.teamID].joined(separator: ":")) ?? []
     data = api.cachedHome
     if !mailOrder.isEmpty { data?.mailOrder = mailOrder }
@@ -45,14 +53,54 @@ final class ChannelsHomeStore: ObservableObject {
     collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + scope) ?? [])
     expandedInbox = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.expandedInbox." + scope) ?? [])
     recents = readRecents()
-    compose()
+    observeCredentials(of: api)
+    if data != nil {
+      compose()
+    } else if let disk = ChannelsHomeCache.shared.load(
+      endpoint: cachedScope.endpoint, userID: cachedScope.userID,
+      organizationID: cachedScope.organizationID, teamID: cachedScope.teamID
+    ) {
+      applyCached(disk)
+    }
+  }
+
+  init(cached: CachedChannelsHome) {
+    self.api = nil
+    cachedScope = (cached.endpoint, cached.userID, cached.organizationID, cached.teamID)
+    mailOrder = UserDefaults.standard.stringArray(forKey: "nessie.channels.mailOrder." + cached.scope) ?? []
+    collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + cached.scope) ?? [])
+    expandedInbox = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.expandedInbox." + cached.scope) ?? [])
+    recents = readRecents()
+    applyCached(cached)
+  }
+
+  private func applyCached(_ cached: CachedChannelsHome) {
+    cachedBar = cached.bar.toBar()
+    let restored = cached.toChannelsHomeMenu()
+    menu = restored
+    column.snapshot = MenuColumnSnapshot(revision: (column.snapshot?.revision ?? 0) + 1, model: restored.column)
+  }
+
+  private func observeCredentials(of liveAPI: ChatAPI) {
+    credentialObserver = liveAPI.$credentialRevision.dropFirst().sink { [weak self] _ in
+      Task { @MainActor in
+        if self?.problem != nil { self?.scheduleReload(after: .zero) }
+      }
+    }
+  }
+
+  func attach(api: ChatAPI) {
+    self.api = api
+    cachedScope = (api.endpoint.absoluteString, api.userID, api.drafts.scope.organization, api.teamID)
+    observeCredentials(of: api)
   }
 
   private var scope: String {
-    [api.userID, api.drafts.scope.organization, api.teamID].joined(separator: ":")
+    [cachedScope.userID, cachedScope.organizationID, cachedScope.teamID].joined(separator: ":")
   }
 
   func page(_ path: String) -> ChatAPI? {
+    guard let api, api.isActive else { return nil }
     if let page = pages[path], page.isActive { return page }
     let page = api.childPage(path)
     pages[path] = page
@@ -67,7 +115,7 @@ final class ChannelsHomeStore: ObservableObject {
   }
 
   func start() async {
-    guard api.isActive else { return }
+    guard let api, api.isActive else { return }
     if mailMutationObserver == nil {
       mailMutationObserver = NotificationCenter.default.addObserver(
         forName: .nessieMailDidMutate, object: nil, queue: .main
@@ -90,7 +138,7 @@ final class ChannelsHomeStore: ObservableObject {
     guard readiness == nil else { return }
     readiness = Task { [weak self] in
       while !Task.isCancelled {
-        guard let self, self.api.isActive else { return }
+        guard let self, self.api?.isActive == true else { return }
         await self.readReadiness()
         try? await Task.sleep(for: .seconds(30))
       }
@@ -98,7 +146,7 @@ final class ChannelsHomeStore: ObservableObject {
     peoplePresence = Task { [weak self] in
       while !Task.isCancelled {
         do { try await Task.sleep(for: .seconds(20)) } catch { return }
-        guard let self, self.api.isActive else { return }
+        guard let self, self.api?.isActive == true else { return }
         await self.readPresence()
       }
     }
@@ -111,7 +159,7 @@ final class ChannelsHomeStore: ObservableObject {
   }
 
   private func readPresence() async {
-    guard api.isActive, !Task.isCancelled, data != nil,
+    guard let api, api.isActive, !Task.isCancelled, data != nil,
       let list = try? await api.get("/api/v1/identity/presence") else { return }
     let next = ChannelsHomeData.presenceByUser(list)
     guard api.isActive, !Task.isCancelled, data != nil, data?.presence != next else { return }
@@ -122,7 +170,7 @@ final class ChannelsHomeStore: ObservableObject {
   private func readReadiness() async {
     let request = UUID()
     availabilityRequest = request
-    guard let agents = data?.availabilityCandidates else { return }
+    guard let api, api.isActive, let agents = data?.availabilityCandidates else { return }
     // Publish each small batch as it arrives, including the rows past the first screen.
     let batchSize = 6
     for start in stride(from: 0, to: agents.count, by: batchSize) {
@@ -148,7 +196,7 @@ final class ChannelsHomeStore: ObservableObject {
 
   /// Mark what is waiting read, then read the home again so every count follows.
   func markRead(_ scope: HomeReadScope) async {
-    guard api.isActive else { return }
+    guard let api, api.isActive else { return }
     UISelectionFeedbackGenerator().selectionChanged()
     data?.applyOptimisticMarkRead(scope)
     if let current = data { api.cachedHome = current }
@@ -187,7 +235,7 @@ final class ChannelsHomeStore: ObservableObject {
 
   private func loadMailFolders(accountKey: String) async {
     let parts = accountKey.split(separator: ":", maxSplits: 1).map(String.init)
-    guard parts.count == 2, api.isActive else { return }
+    guard parts.count == 2, let api, api.isActive else { return }
     let encodedSource = parts[0].addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? parts[0]
     let encodedID = parts[1].addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? parts[1]
     guard let result = try? await api.get("/api/v1/comms/mail/accounts/" + encodedSource + "/" + encodedID + "/folders") else {
@@ -231,7 +279,7 @@ final class ChannelsHomeStore: ObservableObject {
       UserDefaults.standard.set(keys, forKey: "nessie.channels.mailOrder." + scope)
     }
     data?.mailOrder = keys
-    if let updated = data { api.cachedHome = updated }
+    if let updated = data { api?.cachedHome = updated }
     UISelectionFeedbackGenerator().selectionChanged()
     compose()
   }
@@ -239,7 +287,7 @@ final class ChannelsHomeStore: ObservableObject {
   /// Star or unstar as the conversation's own bar does: a favourite, with an older preference
   /// entry for the same item cleared on unstar.
   func setStar(type: String, id: String, room: String?, on: Bool) async {
-    guard api.isActive, let data else { return }
+    guard let api, api.isActive, let data else { return }
     let starred = data.me["user"]["preferences"]["starred"].items
     let same: (ChatValue) -> Bool = { ($0["type"].text == type && $0.id == id) || (room != nil && $0.id == room) }
     if !on, starred.contains(where: same) {
@@ -255,6 +303,8 @@ final class ChannelsHomeStore: ObservableObject {
       NotificationCenter.default.removeObserver(mailMutationObserver)
       self.mailMutationObserver = nil
     }
+    credentialObserver?.cancel()
+    credentialObserver = nil
     events?.cancel()
     events = nil
     readiness?.cancel()
@@ -266,10 +316,13 @@ final class ChannelsHomeStore: ObservableObject {
     availabilityRequest = UUID()
     candidateIDs = []
     pending?.cancel()
+    pendingDestination = nil
+    pendingWebPath = nil
     for page in pages.values { page.retire() }
     pages = [:]
     // Nothing from the last sign-in or team stays on screen.
     data = nil
+    cachedBar = nil
     menu = nil
     problem = nil
     column.snapshot = nil
@@ -277,7 +330,7 @@ final class ChannelsHomeStore: ObservableObject {
   }
 
   func reload() async {
-    guard api.isActive else { return }
+    guard let api, api.isActive else { return }
     do {
       var fresh = try await ChannelsHomeData.read(api)
       guard api.isActive, !Task.isCancelled else { return }
@@ -288,8 +341,18 @@ final class ChannelsHomeStore: ObservableObject {
       fresh.mailOrder = mailOrder
       api.cachedHome = fresh
       data = fresh
+      cachedBar = nil
       problem = nil
       compose()
+      if let currentMenu = menu {
+        ChannelsHomeCache.shared.save(CachedChannelsHome.from(
+          data: fresh, menu: currentMenu,
+          scope: CachedHomeScope(
+            endpoint: api.endpoint.absoluteString, userID: api.userID,
+            organizationID: api.organizationID, teamID: api.teamID
+          )
+        ))
+      }
       // An agent that has just appeared is asked about at once, not at the next round.
       if candidates != candidateIDs {
         availabilityRequest = UUID()
@@ -325,7 +388,7 @@ final class ChannelsHomeStore: ObservableObject {
     if let expiry {
       availabilityExpiry = Task { [weak self] in
         do { try await Task.sleep(for: .seconds(min(expiry.timeIntervalSince(now), 86_400))) } catch { return }
-        guard let self, self.api.isActive else { return }
+        guard let self, self.api?.isActive == true else { return }
         self.compose()
       }
     }
@@ -365,8 +428,7 @@ final class ChannelsHomeStore: ObservableObject {
     guard events == nil else { return }
     events = Task { [weak self] in
       while !Task.isCancelled {
-        guard let self, self.api.isActive else { return }
-        let api = self.api
+        guard let self, let api = self.api, api.isActive else { return }
         do {
           // The delay resets only once events flow, so a stream that closes at once backs off.
           try await api.channelEvents(after: lastEventID, connected: {}, receive: { [weak self] name, id, value in
@@ -433,14 +495,14 @@ final class ChannelsHomeStore: ObservableObject {
 
   /// Open a person's conversation, creating the DM the first time.
   func directMessage(with user: String) async -> String? {
-    guard api.isActive else { return nil }
+    guard let api, api.isActive else { return nil }
     guard let path = try? await api.directMessagePath(for: user) else { return nil }
     scheduleReload(after: .zero)
     return path
   }
 
   func assistantRoom() async -> String? {
-    guard api.isActive else { return nil }
+    guard let api, api.isActive else { return nil }
     let state = try? await api.get("/api/v1/messaging/personal-assistant/bootstrap", "POST", [:])
     let room = state?["channel"]["id"].text ?? ""
     scheduleReload(after: .zero)
@@ -455,7 +517,7 @@ final class ChannelsHomeStore: ObservableObject {
   }
 
   func agentRoom(for agentID: String) async -> String? {
-    guard api.isActive else { return nil }
+    guard let api, api.isActive else { return nil }
     guard let path = try? await api.agentConversationPath(for: agentID) else { return nil }
     scheduleReload(after: .zero)
     return path
@@ -475,7 +537,7 @@ final class ChannelsHomeStore: ObservableObject {
 
   func latestEntry(for path: String) async -> String {
     let parts = ChatPath.parts(path)
-    guard parts.count == 2, parts[0] == "channels", let data else { return path }
+    guard parts.count == 2, parts[0] == "channels", let api, let data else { return path }
     let roomID = parts[1]
     let assistantID = data.assistant["channel"].id == roomID ? data.assistant["agent"].id : ""
     let agentID = assistantID.isEmpty ? (data.agents.first { $0.servesChannel(roomID) }?.id ?? "") : assistantID
@@ -506,7 +568,6 @@ final class ChannelsHomeNavigation: ObservableObject {
 /// hosts it and pushes every conversation opened from it.
 struct ChannelsHomeView: View {
   @EnvironmentObject private var palette: ChatPalette
-  @ObservedObject var api: ChatAPI
   @ObservedObject var store: ChannelsHomeStore
   @ObservedObject var navigation: ChannelsHomeNavigation
   @State private var account = false
@@ -518,30 +579,34 @@ struct ChannelsHomeView: View {
   var inSplitColumn = false
   let action: (String, String) -> Void
 
-  private var bar: ChannelsHomeData.Bar { store.data?.bar ?? .init() }
+  private var bar: ChannelsHomeData.Bar { store.data?.bar ?? store.cachedBar ?? ChannelsHomeData.Bar() }
 
-  private var teamName: String { bar.teamName.isEmpty ? api.teams.first(where: { $0["id"].text == api.teamID })?["label"].text ?? "" : bar.teamName }
+  private var teamName: String {
+    if !bar.teamName.isEmpty { return bar.teamName }
+    guard let api = store.api else { return "" }
+    return api.teams.first(where: { $0["id"].text == api.teamID })?["label"].text ?? ""
+  }
   private var teamPhoto: String {
-    if palette.values["teamContextId"] == api.teamID, let photo = palette.values["teamPhoto"], !photo.isEmpty {
+    if palette.values["teamContextId"] == store.cachedScope.teamID, let photo = palette.values["teamPhoto"], !photo.isEmpty {
       return photo
     }
     return bar.teamPhoto
   }
   private var userPhoto: String {
-    if palette.values["photoUserId"] == api.userID, let photo = palette.values["userPhoto"], !photo.isEmpty {
+    if palette.values["photoUserId"] == store.cachedScope.userID, let photo = palette.values["userPhoto"], !photo.isEmpty {
       return photo
     }
     return bar.userPhoto
   }
-  private var creationAvailable: Bool { api.isActive && store.menu != nil && navigation.isTop && !account }
+  private var creationAvailable: Bool { store.api?.isActive == true && store.menu != nil && navigation.isTop && !account }
 
   var body: some View {
     home
-      .environment(\.chatAPI, api)
+      .environment(\.chatAPI, store.api)
       .background(NativeChatStatusInkObserver())
       .navigationTitle("")
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar { if api.isActive && !inSplitColumn { homeBar } }
+      .toolbar { if (store.api?.isActive == true || store.menu != nil) && !inSplitColumn { homeBar } }
       .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
       .tint(palette.railInk)
       .accessibilityIdentifier("nessie.channels.home")
@@ -552,20 +617,29 @@ struct ChannelsHomeView: View {
           navigation.conversation(pending.0, pending.1)
         }
       }) {
-        ChatAccountMenu(api: api, action: { id, value in
-            // The menu asks for other accounts when it opens; only leaving it closes it.
-            if id == "accounts" || id == "switch-account" {
-              navigation.conversation(id, value)
-            } else {
-              pendingAccountAction = (id, value)
-              account = false
-            }
-          }, close: { account = false })
-          .background(NativeChatStatusInkObserver())
+        if let api = store.api {
+          ChatAccountMenu(api: api, action: { id, value in
+              // The menu asks for other accounts when it opens; only leaving it closes it.
+              if id == "accounts" || id == "switch-account" {
+                navigation.conversation(id, value)
+              } else {
+                pendingAccountAction = (id, value)
+                account = false
+              }
+            }, close: { account = false })
+            .background(NativeChatStatusInkObserver())
+        }
       }
       .onChange(of: palette.focused, initial: true) { _, enabled in store.focused = enabled }
-      .onChange(of: api.credentialRevision) { _, _ in
-        if store.problem != nil { store.scheduleReload(after: .zero) }
+      .onChange(of: store.api?.owner) { _, owner in
+        guard owner != nil else { return }
+        if let queued = store.pendingDestination {
+          store.pendingDestination = nil
+          open(queued)
+        } else if let webPath = store.pendingWebPath {
+          store.pendingWebPath = nil
+          action("present-web", webPath)
+        }
       }
       .onChange(of: creationAvailable, initial: true) { _, available in
         action("creation-available", available ? "true" : "false")
@@ -713,7 +787,9 @@ struct ChannelsHomeView: View {
 
   /// The account picture fills its whole round control.
   private var accountButton: some View {
-    Button { account = true } label: {
+    Button {
+      if store.api != nil { account = true }
+    } label: {
       ChatAvatar(name: bar.userName, photo: userPhoto, size: 44, background: palette.accent,
         foreground: palette.onAccent, border: palette.rail, presence: bar.presence, round: true)
         // A toolbar otherwise applies vibrancy separately to the fill and initials.
@@ -745,13 +821,19 @@ struct ChannelsHomeView: View {
     case .reorderMail(let source, let target): store.reorderMail(source: source, target: target)
     case .markRead(let scope): Task { await store.markRead(scope) }
     case .star(let type, let id, let room, let on): Task { await store.setStar(type: type, id: id, room: room, on: on) }
-    case .web(let path): action("present-web", path)
+    case .web(let path):
+      if store.api != nil { action("present-web", path) }
+      else { store.pendingWebPath = path }
     case nil: break
     }
   }
 
   /// A room the home already lists opens at once; only a first conversation or latest-redirect waits.
   private func open(_ destination: ChannelsHomeData.Destination) {
+    guard store.api != nil else {
+      store.pendingDestination = destination
+      return
+    }
     switch destination {
     case .path(let target):
       if let immediate = store.preferredEntry(for: target) {

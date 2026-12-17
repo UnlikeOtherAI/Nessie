@@ -37,3 +37,7 @@ export const recallNativeTheme = async (): Promise<NativeShellMessage | null> =>
 }
 
 export const recallNativeTabs = async (): Promise<TabDef[] | null> => parseNavigationTabs(await read(TABS_KEY))
+
+export const clearNativeThemeMemory = (): void => {
+  void AsyncStorage.multiRemove([THEME_KEY, TABS_KEY]).catch(() => undefined)
+}

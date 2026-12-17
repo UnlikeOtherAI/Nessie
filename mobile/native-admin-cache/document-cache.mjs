@@ -71,33 +71,51 @@ export const readAcceptedAdmin = async client => {
     release = await client.store.pinNavigation(client.source.id)
   }
   if (!release) throw new Error('Accepted release unavailable')
-  const cache = await caches.open(release.cacheName)
+  const [cache, linkedCache] = await Promise.all([
+    caches.open(release.cacheName),
+    caches.open(release.cacheName + '-linked-v1').catch(() => null),
+  ])
   const remaining = [...release.entries]
   const files = []
+  const prefetchedLinked = new Map()
   await Promise.all(Array.from({length:16}, async () => {
     while (remaining.length) {
       const entry = remaining.shift()
+      const isModule = /\.m?js$/.test(entry.url)
       let response
-      const cached = await cache.match(entry.url)
+      const [cached, linkedHit] = await Promise.all([
+        cache.match(entry.url),
+        isModule && linkedCache ? linkedCache.match(entry.url).catch(() => undefined) : Promise.resolve(undefined),
+      ])
+      let verifiedFromCache = false
       if (cached) {
-        try { response = await client.controller.verifiedResponse(entry, cached) } catch {}
+        try {
+          response = await client.controller.verifiedResponse(entry, cached)
+          verifiedFromCache = true
+        } catch {}
       }
       if (!response) {
         response = await client.controller.loadFile(entry, release)
         await cache.put(entry.url, response.clone())
       }
+      const [buffer, linkedText] = await Promise.all([
+        response.arrayBuffer(),
+        verifiedFromCache && linkedHit ? linkedHit.text().catch(() => undefined) : Promise.resolve(undefined),
+      ])
+      if (typeof linkedText === 'string') prefetchedLinked.set(entry.url, linkedText)
       files.push({path:entry.url, type:response.headers.get('content-type') || 'application/octet-stream',
-        bytes:new Uint8Array(await response.arrayBuffer())})
+        bytes:new Uint8Array(buffer)})
     }
   }))
   if (!files.some(file => file.path === '/index.html')) throw new Error('Accepted entry unavailable')
-  return { release, files }
+  return { release, files, prefetchedLinked }
 }
 
 export const openAcceptedAdmin = async () => {
   const client = createDocumentCacheClient()
-  const { release, files } = await readAcceptedAdmin(client)
-  const linkedSources = await loadLinkedModuleSources(files, release.cacheName).catch(() => null)
+  const { release, files, prefetchedLinked } = await readAcceptedAdmin(client)
+  const linkedSources = await loadLinkedModuleSources(files, release.cacheName, location.origin, prefetchedLinked)
+    .catch(() => null)
   installDocumentCacheClient(client)
   renderAdminDocument(files, linkedSources)
   // The same cache owner survives document replacement and supports old and new

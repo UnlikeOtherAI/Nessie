@@ -40,7 +40,7 @@ import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
 import { nativeTeamPickerAvailable, useNativeTeamPicker } from './src/components/NativeTeamPicker'
 import { androidDockGeometry } from './src/lib/android-tablet-dock'
 import {
-  chatPreviewEnabled, nativeChatCapabilities, nativeChatPalette, sendNativeStack, useNativeChatPreview,
+  chatApiOrigin, chatPreviewEnabled, nativeChatCapabilities, nativeChatPalette, sendNativeStack, useNativeChatPreview,
 } from './src/components/NativeChatPreview'
 import {
   isNativeCreationAction, nativeStackBar, nativeStackSections, PAD_DETAIL_BAR_SLOTS, PAD_LIST_BAR_SLOTS,
@@ -48,13 +48,14 @@ import {
 } from './src/lib/native-stack'
 import { parseScreenBarMessage, SHELL_LAYER_KEY } from '@nessie/screen-bar'
 import {
-  nativeChannelsHomeEnabled, nativeMoreEnabled, onNativeMore, presentNativeMore,
+  clearCachedNativeHome, hasCachedNativeHome, nativeChannelsHomeEnabled, nativeMoreEnabled, onNativeMore,
+  presentNativeMore, readStartupNativeTabs, readStartupNativeTheme, saveStartupNativeTabs, saveStartupNativeTheme,
   updateNativeMorePalette, useSharedSessionReady,
 } from './src/components/NativeChannelsHome'
 import { NATIVE_MORE_TAB_INDEX } from './src/lib/compact-native-tab-navigation'
 import { navigationTabIndex } from './src/lib/navigation-tabs'
 import {
-  recallNativeTabs, recallNativeTheme, rememberNativeTabs, rememberNativeTheme,
+  clearNativeThemeMemory, recallNativeTabs, recallNativeTheme, rememberNativeTabs, rememberNativeTheme,
 } from './src/lib/native-theme-memory'
 import { NativeShellFrame } from './src/components/NativeShellFrame'
 import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from './src/app-variant'
@@ -136,9 +137,11 @@ const Shell = (): React.JSX.Element => {
   const { duoLayout, insets, nativeFormFactor } = display
   const sideTabs = duoLayout !== null
   const [index, setIndex] = useState(() => tabIndexForSection(DEFAULT_LAST_KNOWN_SCREEN.section))
-  const [navigationTabs, setNavigationTabs] = useState(TABS)
+  const [navigationTabs, setNavigationTabs] = useState(() => (
+    (nativeChannelsHomeEnabled ? readStartupNativeTabs() : null) ?? TABS
+  ))
   // Bridge messages and native reorder events can arrive before React commits the next render.
-  const tabsRef = useRef(TABS)
+  const tabsRef = useRef(navigationTabs)
   const applyNavigationTabs = (tabs: typeof TABS) => {
     tabsRef.current = tabs
     setNavigationTabs(tabs)
@@ -167,7 +170,11 @@ const Shell = (): React.JSX.Element => {
   const [presentation, dispatchPresentation] = useReducer(
     reduceNativeShellPresentation,
     APP_VARIANT.chrome,
-    nativeShellPresentationFor,
+    (chrome) => {
+      const base = nativeShellPresentationFor(chrome)
+      const cached = nativeChannelsHomeEnabled ? readStartupNativeTheme() : null
+      return cached ? reduceNativeShellPresentation(base, cached) : base
+    },
   )
   const [dismissCreationMenuVersion, dismissNativeMenus] = useReducer(
     (version: number) => version + 1,
@@ -194,6 +201,10 @@ const Shell = (): React.JSX.Element => {
   }, [morePalette])
   const chatPreview = useNativeChatPreview(runScript, nativeLocale, refreshStatusInk, nativeFormFactor)
   const nativeStack = chatPreview.stackActive()
+  const nativeStackRef = useRef(nativeStack)
+  nativeStackRef.current = nativeStack
+  const pendingTabIndexRef = useRef<number | null>(null)
+  const cachedHomeRequested = useRef(false)
   const padStack = nativeStack && nativeFormFactor === 'ipad'
   const stackOverlay = nativeStack && chatPreview.webOverlay(presentation.creationSuspended)
   useEffect(() => {
@@ -282,6 +293,17 @@ const Shell = (): React.JSX.Element => {
   } = useNativePushNavigation({
     cachePushPath,
   })
+
+  // Open the cached native Channels menu immediately on cold launch (unless a
+  // notification deep link is steering the initial route) while the WebView boots.
+  useEffect(() => {
+    if (cachedHomeRequested.current || !initialPushPathResolved) return
+    cachedHomeRequested.current = true
+    if (!IS_IPAD && nativeStack && nativeChannelsHomeEnabled && chatApiOrigin
+      && !pendingPushPath && currentPathRef.current === null && hasCachedNativeHome()) {
+      sendNativeStack({ t: 'cachedHome', endpoint: chatApiOrigin })
+    }
+  }, [initialPushPathResolved, nativeStack, pendingPushPath])
 
   // Orientation changes keep the WebView mounted. Re-publish the shell shape
   // so the hosted admin switches between the phone stack and fixed two-column
@@ -510,6 +532,7 @@ const Shell = (): React.JSX.Element => {
       tabs: tabsRef.current,
       setTabs: (tabs) => {
         rememberNativeTabs(tabs)
+        saveStartupNativeTabs(tabs)
         applyNavigationTabs(tabs)
       },
       acknowledgeExternalAuthDelivery: (id) => externalAuthDeliveries.current.acknowledge(id),
@@ -519,6 +542,7 @@ const Shell = (): React.JSX.Element => {
       dismissNotifications: () => void dismissNativeNotificationCards().catch(() => undefined),
       dispatchPresentation: (message) => {
         rememberNativeTheme(message)
+        saveStartupNativeTheme(message)
         dispatchPresentation(message)
       },
       ensureNativePushRegistration,
@@ -560,7 +584,24 @@ const Shell = (): React.JSX.Element => {
         })
       },
       screenActiveRef,
-      setCurrentPath,
+      setCurrentPath: (path) => {
+        setCurrentPath(path)
+        if (isAuthGateRoute(path)) {
+          pendingTabIndexRef.current = null
+          clearCachedNativeHome()
+          clearNativeThemeMemory()
+          if (nativeStackRef.current) sendNativeStack({ t: 'reset', clearCached: true })
+          return
+        }
+        const queuedTab = pendingTabIndexRef.current
+        if (queuedTab !== null) {
+          pendingTabIndexRef.current = null
+          if (nativeStackRef.current) {
+            sendNativeStack({ t: 'tab', key: tabsRef.current[queuedTab]?.key ?? '', reselect: false })
+          }
+          changeTabIndex(queuedTab)
+        }
+      },
       setIndex,
       setLastKnownScreen: screen => {
         screenRef.current = screen
@@ -585,6 +626,7 @@ const Shell = (): React.JSX.Element => {
       const next = [...ordered, ...rest]
       const current = navigationTabs[index]?.key
       rememberNativeTabs(next)
+      saveStartupNativeTabs(next)
       applyNavigationTabs(next)
       setIndex(Math.max(0, next.findIndex(tab => tab.key === current)))
     },
@@ -596,6 +638,11 @@ const Shell = (): React.JSX.Element => {
   }), [])
 
   const onIndexChange = (next: number): void => {
+    if (currentPathRef.current === null) {
+      pendingTabIndexRef.current = next
+      setIndex(next)
+      return
+    }
     // A tab the person chose replaces the stack; the one they are on returns it to its list.
     if (nativeStack) sendNativeStack({ t: 'tab', key: navigationTabs[next]?.key ?? '', reselect: next === index })
     changeTabIndex(next)
