@@ -48,7 +48,7 @@ import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../services/
  * gone for both: the entitlement and the lookup below each refuse it.
  */
 export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  // Every route here is open to project guests (`guest: true`): reads and writes are gated on project
+  // Every route here is opened to project guests: reads and writes are gated on project
   // access, which for a guest is their own projects (`projectViewerOf`). Shared boards are not.
   registerBoardSharingRoutes(app, deps)
   registerSharedBoardRoutes(app, deps)

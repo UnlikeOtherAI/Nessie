@@ -79,7 +79,7 @@ dbTest('a guest lists, opens, joins and creates only the rooms of their projects
   assert.equal(await getVisibleChannel(guest, organization.id, direct.id, reach), null)
 
   const join = (channelId: string) => joinPublicChannel(prisma, {
-    userId: guest, organizationId: organization.id, scope: reach, channelId,
+    userId: guest, organizationId: organization.id, teamId: reach, channelId,
   })
   assert.equal((await join(open.id))?.id, open.id)
   assert.equal(await join(elsewhere.id), null)

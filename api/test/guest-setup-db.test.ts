@@ -14,6 +14,8 @@ dbTest('a guest standing is set up once, from the projects the inviter may share
   t.after(async () => {
     try {
       await prisma.channel.deleteMany({ where: { organizationId: organization.id } })
+      // An archived project takes no other change, so it is restored before it leaves its team.
+      await prisma.project.updateMany({ where: { organizationId: organization.id }, data: { archivedAt: null } })
       await prisma.project.updateMany({ where: { organizationId: organization.id }, data: { teamId: null } })
       await prisma.organization.delete({ where: { id: organization.id } })
       await prisma.user.deleteMany({ where: { id: { in: users } } })

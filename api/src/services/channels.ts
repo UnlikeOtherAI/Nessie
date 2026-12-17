@@ -391,16 +391,16 @@ export const joinPublicChannel = async (
      * admission has just asked UnlikeOtherAI about them, and only a public room
      * of their projects is found.
      */
-    scope: TeamScope
+    teamId: TeamScope
     channelId: string
     actorContext?: AuthorizedActionContext
     isOrganizationAdmin?: boolean
   },
 ): Promise<ChannelRecord | null> => {
-  const { teamId, reach } = splitTeamScope(input.scope)
+  const { teamId, reach } = splitTeamScope(input.teamId)
   if (!reach && !await isCurrentTeamParticipant(prisma, { ...input, teamId })) return null
   const added = await prisma.$transaction(async tx => {
-    if (!await lockParticipationChannel(tx, { ...input, teamId: input.scope }, 'public')) return false
+    if (!await lockParticipationChannel(tx, input, 'public')) return false
     await tx.channelMember.upsert({
       where: { channelId_userId: { channelId: input.channelId, userId: input.userId } },
       create: { channelId: input.channelId, userId: input.userId },

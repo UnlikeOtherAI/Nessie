@@ -67,8 +67,9 @@ export const registerProjectGuestRoutes = (
    * `manager` refuses anyone but a team owner or admin before anything else:
    * changing or ending a guest's access starts here, before UOA is asked.
    */
-  const target = async (request: FastifyRequest, reply: FastifyReply, manager?: string): Promise<{
-    actorContext: AuthorizedActionContext; team: TargetTeam; subjectDeps: UoaRosterDeps
+  // The caller and the team, read here without asking UnlikeOtherAI anything.
+  const localTarget = async (request: FastifyRequest, reply: FastifyReply, manager?: string): Promise<{
+    actorContext: AuthorizedActionContext; team: TargetTeam
   } | null> => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return null
@@ -84,13 +85,23 @@ export const registerProjectGuestRoutes = (
       sendApiError(reply, 409, 'GUESTS_NOT_AVAILABLE', 'Family teams cannot have project guests.')
       return null
     }
+    return { actorContext, team }
+  }
+  // Proves the caller to UnlikeOtherAI for the calls that follow.
+  const withSubject = async (request: FastifyRequest, reply: FastifyReply,
+    local: { actorContext: AuthorizedActionContext; team: TargetTeam }) => {
     try {
-      const subjectDeps = await withUoaRosterSubjectAssertion(team, actorContext.actionContext.uoaIdentity, rosterDeps)
-      return { actorContext, team, subjectDeps }
+      const subjectDeps = await withUoaRosterSubjectAssertion(local.team,
+        local.actorContext.actionContext.uoaIdentity, rosterDeps)
+      return { ...local, subjectDeps }
     } catch (error) {
       if (sendMemberManagementError(request, reply, error, 'team')) return null
       throw error
     }
+  }
+  const target = async (request: FastifyRequest, reply: FastifyReply, manager?: string) => {
+    const local = await localTarget(request, reply, manager)
+    return local ? withSubject(request, reply, local) : null
   }
 
   const audit = (
@@ -100,7 +111,7 @@ export const registerProjectGuestRoutes = (
   ) => emitAuditEvent(prisma, {
     actorContext,
     action: entry.action,
-    metadata: { ...entry.metadata, guest: true, targetTeamId: team.teamId },
+    metadata: { ...entry.metadata, projectGuest: true, targetTeamId: team.teamId },
     outcome: 'success',
     resourceType: entry.resourceType,
     ...(entry.resourceId ? { resourceId: entry.resourceId } : {}),
@@ -114,14 +125,16 @@ export const registerProjectGuestRoutes = (
   app.post('/api/v1/identity/team/guest-invitations', async (request, reply) => {
     const body = parseInput(CreateGuestInvitationBodySchema, request.body, reply)
     if (!body) return reply
-    const context = await target(request, reply)
-    if (!context) return reply
-    const { actorContext, team, subjectDeps } = context
-    const organizationId = actorContext.tenant.organizationId
+    const local = await localTarget(request, reply)
+    if (!local) return reply
     const projectIds = await projectsInviterMayShare(prisma, {
-      organizationId, teamId: team.teamId, inviterUserId: actorContext.actor.actorId, projectIds: body.projectIds,
+      organizationId: local.actorContext.tenant.organizationId, teamId: local.team.teamId,
+      inviterUserId: local.actorContext.actor.actorId, projectIds: body.projectIds,
     })
     if (projectIds.length !== body.projectIds.length) return sendProjectNotShareable(reply)
+    const context = await withSubject(request, reply, local)
+    if (!context) return reply
+    const { actorContext, team, subjectDeps } = context
 
     // Stored first, under the reference UOA hands back when the guest signs in.
     const reference = randomUUID()
