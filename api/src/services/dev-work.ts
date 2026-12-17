@@ -1,7 +1,7 @@
 import { Prisma, type AgentTicketWork, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import { linkedSession, type SecretResolver } from '@nessie/mcp-manage'
-import { ticketWorkSessionOriginsOf } from '@nessie/executor-manage'
+import { ticketWorkSessionOriginsOf, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { DEV_STAGE_REASONS, isAdminActor, type AuthorizedActionContext, type DevPullRequest, type DevWorkItem,
   type DevWorkListQuery,
   type DevWorkSession } from '@nessie/schemas'
@@ -89,13 +89,17 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
       'repository', coalesce(intent#>>'{repository,repository}', ''), 'branch', branch, 'base', intent#>>'{repository,base}',
       'threadId', session_id, 'parentThreadId', parent_thread_id, 'head', pr_head,
       'configuredModel', configured->>'model', 'configuredEffort', CASE WHEN source = 't3'
-        THEN intent->>'effort' ELSE configured->>'effort' END, 'observedModel', observed->>'model',
-      'observedEffort', observed->>'effort', 'active', released_at IS NULL AND withdrawn_at IS NULL) AS lineage
+        THEN intent->>'effort' ELSE configured->>'effort' END, 'observedModel', CASE WHEN source = 't3'
+        THEN nullif(observed->>'executedModel', 'unknown') ELSE observed->>'model' END,
+      'observedEffort', CASE WHEN source <> 't3' OR observed ? 'executedModel' THEN nullif(observed->>'effort', 'unknown') END, 'active', released_at IS NULL AND withdrawn_at IS NULL) AS lineage
     FROM dev_ticket_writers WHERE team_id = ${teamId}::uuid AND organization_id = ${scope.organizationId}::uuid
       AND task_id IN (${Prisma.join([...visible.keys()].map(id => Prisma.sql`${id}::uuid`))})` : []
   const bySession = new Map(writers.map(w => [[w.taskId, w.source, w.id].join('/'), w.lineage]))
   const environments = await prisma.devEnvironment.findMany({ where: { ...scope,
     id: { in: [...new Set(readableLinks.map(link => link.environmentId))] } } })
+  const envMachines = new Map(await Promise.all(environments.map(async env => [env.id,
+    env.instanceId && env.machineId ? await verifiedDevEnvironmentMachine(prisma, env, env.instanceId, env.machineId)
+      : null] as const)))
   const byTask = new Map<string, DevThreadLink[]>()
   const currentLinks = resolver ? await refreshDevThreads(prisma, resolver, readableLinks, environments) : readableLinks
   for (const link of currentLinks) {
@@ -104,7 +108,7 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
     byTask.set(link.taskId, group)
   }
   const machines = await prisma.executor.findMany({ where: { organizationId: scope.organizationId,
-    id: { in: [...environments.flatMap(e => e.machineId ? [e.machineId] : []),
+    id: { in: [...[...envMachines.values()].flatMap(id => id ? [id] : []),
       ...[...native.readable.values()].flatMap(s => s.machine?.id ? [s.machine.id] : [])] } },
     select: { id: true, label: true, devPausedAt: true, devPausedUntil: true } })
   const now = new Date()
@@ -114,8 +118,7 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
     id: { in: environments.flatMap(e => e.instanceId ? [e.instanceId] : []) } }, select: { id: true } })
   const owned = new Set(environments.filter(e => owners.some(i => i.id === e.instanceId)).map(e => e.id))
   const byMachine = new Map(machines.map(({ id, label }) => [id, { id, label }]))
-  const machineByEnv = new Map(environments.map(e => [e.id,
-    e.machineId && (resolver || e.instanceId) ? byMachine.get(e.machineId) : null]))
+  const machineByEnv = new Map([...envMachines].map(([envId, id]) => [envId, id ? byMachine.get(id) : null]))
   const rows: { task: (typeof candidates)[number]; item: DevWorkItem;
     sessions: DevWorkSession[]; hasActivity: boolean }[] = []
   for (const task of tasks) {

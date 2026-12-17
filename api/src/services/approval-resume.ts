@@ -112,8 +112,9 @@ const DEEP_CRM_DECISION_WINDOWS = { approval: '23 hours', confirm: '14 minutes' 
 const terminalNotice = (
   approval: { action: string; context: unknown; toolName: string },
   outcome: TerminalApprovalOutcome,
-  reason?: 'team_off',
+  reason?: 'team_off' | 'authority_ended',
 ): string => {
+  if (reason === 'authority_ended') return 'The approver’s access ended before the action ran.'
   if (approval.toolName === 'email_send') return 'The email review expired. No message was sent.'
   if (approval.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
     const card = ApprovalContextSchema.safeParse(approval.context)
@@ -144,7 +145,7 @@ export const terminalizeWaitingApprovalRunInTransaction = async (
   tx: Prisma.TransactionClient,
   approvalId: string,
   outcome: TerminalApprovalOutcome,
-  reason?: 'team_off',
+  reason?: 'team_off' | 'authority_ended',
 ): Promise<TerminalizedApprovalRun | null> => {
   const approval = await tx.approvalRequest.findFirst({
     where: { action: { in: [...PARKED_RUN_APPROVAL_ACTIONS] }, id: approvalId },

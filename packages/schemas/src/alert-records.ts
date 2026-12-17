@@ -1,3 +1,4 @@
+import { ScheduledTriggerFailureSchema } from './agent-trigger-records.js'
 import { z } from 'zod'
 
 import { ConnectionHealthAlertMetadataSchema } from './connection-health.js'
@@ -241,6 +242,7 @@ export const UserAlertRecordSchema = z.object({
   // ("<trigger> needs machine access: …"). Optional: older rows and every
   // other kind carry none.
   triggerName: z.string().nullable().optional(),
+  scheduledTriggerFailure: ScheduledTriggerFailureSchema.optional(),
   // An automatic-membership health alert is actionable only when the bell can
   // name the exact rule that failed. The optional shape preserves old rows
   // created before this relationship was projected through the alert API.

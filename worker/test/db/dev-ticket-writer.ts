@@ -9,11 +9,15 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { devT3ChoiceId, DevT3Client } from '@nessie/mcp-manage'
 import { reserveTicketWriter, ticketWriterFence } from '@nessie/executor-manage'
+import { TicketPlacementCatalogueSchema } from '@nessie/schemas'
+import { runDevMachines } from '../../src/run/dev-machine-tools.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
+import { truncateToolResult } from '../../src/run/tool-util.js'
 import type { TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { seedTicketWork, newTask, ticketWorkToolContext } from './ticket-work-fixture.js'
+import { bindFixtureDevHost } from './dev-verified-host.js'
 
 type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Ctx = ReturnType<typeof ticketWorkToolContext>
@@ -43,7 +47,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   const machine = await prisma.executor.create({ data: { organizationId: seed.organizationId,
     pairingTeamId: seed.teamId, pairingOwnerUserId: seed.editorId, label: 'Isolated', scopeKind: 'organization',
     status: 'online', lastSeenAt: new Date(), devKind: 'team', profiles: ['workspace_sandbox'], devSettings: { maxSessions: 1 } } })
-  await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
+  await bindFixtureDevHost(prisma, environmentId, machine.id)
   const route = fixtureRoute(seed, environmentId, machine.id)
   const routes = async () => [route]
   const seen = new Set<string>()
@@ -86,7 +90,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
         latestRunId, activeRunId: null, status: stopped ? 'interrupted' : 'completed', pendingRequestCount: 0,
         runtimeMode: 'approval-required', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
         recentRuns: [{ runId: 'foreign', startedAt: at, status: 'completed', providerInstanceId: 'private', model: 'foreign' },
-          { runId: 'run', startedAt: at, status: 'completed', providerInstanceId: 'codex', model: 'reported' }],
+          { runId: 'run', startedAt: at, status: 'completed', providerInstanceId: 'codex', model: 'fixture', executedModel: 'reported' }],
         items: ['foreign', 'run', null].map((runId, position) => ({ itemId: String(position), runId,
           position, sourceThreadId: 'remote-thread', visibility: 'local', status: 'completed', type: 'command_execution',
           title: null, text: runId ?? 'unowned', textTruncated: false, updatedAt: at })),
@@ -104,9 +108,10 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
         options: [{ id: 'speed', value: 'normal' }, { id: 'effort', value: 'high' }] } } }
   }, async () => {})
   const connect = async () => ({ client, credentialDigest })
-  const args = fixtureStart(seed, taskId, environmentId)
-  await checkPlacement(ctx, route, args)
-  args.modelSelection.options.push({ id: 'speed', value: 'normal' })
+  const fixture = fixtureStart(seed, taskId, environmentId)
+  await checkPlacement(ctx, route, fixture)
+  const args = { ...fixture, modelSelection: { ...fixture.modelSelection,
+    effort: 'high', options: [{ id: 'speed', value: 'normal' }] } }
   const start = (extra = {}) => runDevThread('dev_thread_start', { ...args, ...extra }, ctx, connect, routes)
   const restricted = { ...ctx, consumedSources: createConsumedSourceSink() }
   restricted.consumedSources.add({ scopeType: 'channel', scopeId: seed.channelId })
@@ -116,8 +121,9 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   assert.equal(calls.length, beforeRestrictedStart)
   assert.equal(await prisma.devThreadLink.count({ where: { taskId } }), 0)
   await assert.rejects(start({ modelSelection: { ...args.modelSelection, model: 'missing' } }), /model_unconfirmed/)
-  await assert.rejects(start({ modelSelection: { ...args.modelSelection, options: [{ id: 'effort', value: 'low' }] } }),
-    /effort_unconfirmed/)
+  await assert.rejects(start({ modelSelection: { ...args.modelSelection, effort: 'low' } }), /effort_unconfirmed/)
+  await assert.rejects(start({ modelSelection: { ...args.modelSelection, options: [{ id: 'effort', value: 'high' }] } }),
+    /Select one advertised effort option/)
   assert.ok(!calls.includes('t3_thread_launch'))
   await assert.rejects(start(), /unreachable/)
   assert.equal(seen.size, 1)
@@ -141,9 +147,29 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   assert.deepEqual(one, two)
   assert.equal(seen.size, 1)
   assert.deepEqual(await start(), one)
-  assert.deepEqual(await start({ modelSelection: { ...args.modelSelection,
-    options: [...args.modelSelection.options].reverse() } }), one)
   assert.deepEqual(await recover(), one)
+  const focused = await runDevMachines({ ...ctx, resolvedBuiltinToolIds: new Set(['dev_thread_start']) },
+    connect, routes, undefined, { machineId: randomUUID() })
+  const report = TicketPlacementCatalogueSchema.parse(JSON.parse(truncateToolResult(focused.outputPreview)))
+  assert.deepEqual(report.machines[0]?.environments[0]?.writer, { requestKey: args.requestKey, sessionId: id })
+  const modelPage = async (modelOffset: number) => {
+    const pageClient = new DevT3Client(async tool => ({
+      isError: false, content: [], structuredContent: tool === 'orchestrator_capabilities' ? {
+        providers: [{ providerInstanceId: 'codex', driverKind: 'codex', canRunChildTask: true, constraints: [],
+          models: Array.from({ length: 26 }, (_, index) => ({ id: 'model-' + index })) }],
+      } : fixtureRead(tool),
+    }), async () => {})
+    const page = await runDevMachines({ ...ctx, resolvedBuiltinToolIds: new Set(['dev_thread_start']) },
+      async () => ({ client: pageClient, credentialDigest }), routes, undefined,
+      { environmentId, t3ProjectId: 'demo', modelOffset })
+    return TicketPlacementCatalogueSchema.parse(JSON.parse(truncateToolResult(page.outputPreview)))
+      .machines[0]?.environments[0]?.workspaces?.[0]
+  }
+  const penultimate = await modelPage(24)
+  assert.equal(penultimate?.nextModelOffset, 25)
+  const last = await modelPage(penultimate.nextModelOffset)
+  assert.equal(last?.choices[0]?.models[0]?.model, 'model-25')
+  assert.equal(last?.nextModelOffset, undefined)
   assert.equal((await readWriter(prisma, id))?.intent.sealedStart, undefined)
   assert.equal(await prisma.devThreadLink.count({ where: { taskId } }), 1)
   const fence = await ticketWriterFence(prisma, original.ticketWorkId!)
@@ -176,8 +202,9 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   assert.ok(reading.consumedSources.hostOutputScopes().length)
   const page = await client.read('remote-thread', { limit: 1 })
   await recordThreadEvidence(prisma, live, page)
-  assert.equal((await readWriter(prisma, id))?.observed?.model, 'reported')
-  assert.equal((await readWriter(prisma, id))?.observed?.effort, null)
+  assert.deepEqual((await readWriter(prisma, id))?.observed, {
+    runId: 'run', provider: 'codex', executedModel: 'reported', effort: 'unknown',
+  })
   const checkTransfer = await checkPublication(prisma, live, route)
   const a = { sessionId: id, requestKey: randomUUID(), message: 'A' }
   const send = (args: typeof a) => runDevThread('dev_thread_send', args, ctx, connect, routes)
@@ -228,3 +255,14 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
   return checkOwnerCopy
 }
+
+export const catalog = (calls: unknown[]) => async () => new DevT3Client(async (tool, args) => {
+  calls.push([tool, args])
+  if (tool === 't3_project_read' && args.projectId !== 'demo') return { isError: true, content: [],
+    structuredContent: { code: 'invalid_request', message: 'The project was not found.' } }
+  const structuredContent = tool === 't3_project_list' ? { projects: [{ id: 'demo', title: 'Demo' }], nextCursor: null }
+    : tool === 't3_project_read' ? { id: 'demo', defaultModelSelection: { instanceId: 'codex', model: 'fixture' } }
+    : { providers: [{ providerInstanceId: 'codex', driverKind: 'codex', models: [{ id: 'fixture' }],
+      canRunChildTask: true, constraints: [] }] }
+  return { isError: false, content: [], structuredContent }
+}, async () => {})

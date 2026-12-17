@@ -1,3 +1,4 @@
+import i18n from '../../i18n/i18n'
 import type { UserAlertRecord } from '../../facades/alerts/hooks'
 import { teamInvitationLabel } from '../../lib/team-invitation-label'
 import { useTranslation } from 'react-i18next'
@@ -79,6 +80,11 @@ const describeAlert = (
   }
   if (alert.kind === 'trigger_health') {
     // No actor: nobody did this, a schedule stopped being able to run.
+    if (alert.scheduledTriggerFailure) {
+      const options = { ns: 'triggers' }
+      return [i18n.t(`circuit.errors.${alert.scheduledTriggerFailure}`, options),
+        i18n.t('circuit.resumeHelp', options)].join(' ')
+    }
     return translate('alertRow.triggerStopped')
   }
   if (alert.kind === 'trigger_machine_access') {

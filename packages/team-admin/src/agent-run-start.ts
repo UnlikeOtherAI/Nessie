@@ -111,6 +111,7 @@ export const startAgentRun = async (
     triggerDeliveryId?: string
     launchParentRunId?: string
     restartOfRunId?: string
+    workflow?: { runId: string; version: number; path: string }
   },
 ): Promise<{ runId: string; taskId: string }> => {
   const goalWork = input.actorContext.actionContext.ticketWorkId
@@ -149,6 +150,27 @@ export const startAgentRun = async (
     },
     select: { id: true },
   })
+
+  if (input.workflow) {
+    const { runId, version, path } = input.workflow
+    const actor = input.actorContext
+    const count = await tx.$executeRaw`
+      INSERT INTO workflow_agent_requests
+        (run_id, workflow_run_id, message_id, agent_id, thread_id, delegated_actor_id, grant_id, request_path)
+      SELECT ${run.id}::uuid, w.id, ${input.messageId}::uuid, ${input.agentId}::uuid, ${input.threadId}::uuid,
+        w.delegated_actor_id, w.grant_id, ${path}
+      FROM workflow_runs_v2 w
+      JOIN workflow_installations_v2 i ON i.id = w.installation_id AND i.revision_id = w.revision_id
+      JOIN workflow_revisions v ON v.id = w.revision_id
+      JOIN workflow_definitions d ON d.id = v.definition_id
+      WHERE w.id = ${runId}::uuid AND w.version = ${version} AND w.status = 'running'
+        AND d.team_id = ${actor.tenant.teamId}::uuid AND d.organization_id = ${input.organizationId}::uuid
+        AND w.delegated_actor_id = ${actor.actionContext.effectiveUserId}::uuid
+        AND i.revoked_at IS NULL AND (w.event = 'manual' OR
+          (i.grant_id = w.grant_id AND i.responsible_actor_id = w.delegated_actor_id))
+      FOR SHARE OF w, i`
+    if (!count) throw new Error('WORKFLOW_AGENT_AUTHORITY_CHANGED')
+  }
 
   const task = await tx.task.create({
     data: {

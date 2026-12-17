@@ -6,7 +6,7 @@
  * never message content.
  */
 const INHERITED_READS = ['ticket_checklist_read', 'ticket_evals_read']
-const INHERITED_WRITES = ['ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_evals_update']
+const INHERITED_WRITES = ['ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_evals_update', 'ticket_verify_live']
 export const TICKET_INHERITED_TOOL_IDS: readonly string[] = [...INHERITED_READS, ...INHERITED_WRITES]
 
 const TICKET_WRITE_GRANTS = ['ticket_create', 'ticket_update', 'ticket_assign', 'ticket_move', 'ticket_transition',

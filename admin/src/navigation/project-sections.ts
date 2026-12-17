@@ -50,6 +50,7 @@ export const PROJECT_SETTINGS_SECTIONS = [
   'boards',
   'fields',
   'computers',
+  'verification',
 ] as const
 
 export type ProjectSettingsSectionId = (typeof PROJECT_SETTINGS_SECTIONS)[number]

@@ -164,5 +164,9 @@
       "Het opslaan van het dossier in deze workflow slaat het automatisch in de wachtrij zetten voor AI-embeddings over. Het volledige dossier blijft beschikbaar via de dossierlinks van het ticket/de CRM en via directe lezingen. Tekstfragmenten en deterministische documentlinks worden nog steeds opgeslagen; semantisch zoeken en automatisch terughalen die de weggelaten embeddings nodig hebben, worden niet beloofd. Dit is een beperking van deze bewerking, geen permanent verbod op afzonderlijk geautoriseerde indexering.",
       "Generatief werk gebruikt het goedgekeurde lokale kanaal van de onderzoeker zonder terugval naar de cloud. Embeddings en indexering van de installatie vormen een afzonderlijke verwerkingsgrens. Sponsoring geeft de onderzoeker geen mail- of Outbox-verzendrechten en erft geen privécorrecties of geheugen van de coördinator."
     ]
+  },
+  "failurePause": {
+    "title": "Pauze na fouten",
+    "text": "Een geplande trigger pauzeert na drie opeenvolgende fouten. Bekijk de fout bij Triggers en hervat na de oplossing."
   }
 }

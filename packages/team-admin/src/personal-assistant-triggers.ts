@@ -105,7 +105,7 @@ export type AgentTriggerHolder = (
    * (docs/standards/trigger-visibility.md). Left out or null it is nobody's:
    * a token, an agent, or a caller that forgot reads the team's alone.
    */
-  | { authorUserId: null; viewerUserId?: string | null }
+  | { authorUserId: null; viewerUserId?: string | null; teamId?: string }
   /** The PA arm: the author, in the team whose PA conversation the triggers post into. */
   | { authorUserId: string; teamId: string }
 ) & { mailboxRules?: Prisma.AgentTriggerWhereInput }
@@ -122,7 +122,7 @@ export const resolveAgentTriggerHolder = async (
       : null
   }
   return (await isAgentAccessibleToActor(prisma, actorContext, agentId))
-    ? { authorUserId: null, viewerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null }
+    ? { authorUserId: null, teamId: selectedTeamIdOf(actorContext.tenant), viewerUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null }
     : null
 }
 

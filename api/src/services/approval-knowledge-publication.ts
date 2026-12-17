@@ -1,12 +1,11 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { z } from 'zod'
 import {
   allKnowledgePageVersionsReadable, canWriteSpace, createNativeKnowledgeProvider,
   isAgentCoreDocumentPage, KnowledgeConflictError, KnowledgePageRevisionConflictError, loadSpaceViewer,
 } from '@nessie/knowledge'
 import {
-  captureSavedActorAuthority, createUoaHumanAdmission, liveEntitlementsMatchReader, prepareActorHumanAuthority,
-  resolveDisclosureViewer, type HumanAuthorityAdmission,
+  captureSavedActorAuthority, consumeActorHumanAuthority, createUoaHumanAdmission, liveEntitlementsMatchReader,
+  prepareActorHumanAuthority, resolveDisclosureViewer, type HumanAuthorityAdmission,
 } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { documentTriggerOnPagePublished } from '@nessie/team-admin'
@@ -16,10 +15,8 @@ import { emitAuditEvent } from './audit.js'
 import { LocalCorePublicationRefused, lockLocalCorePublicationEditor } from './local-core-publication.js'
 import { createKnowledgePublicationAttention } from './push-attention.js'
 
-const reviewSchema = z.object({
-  pageId: z.string().uuid(), spaceId: z.string().uuid(), versionId: z.string().uuid(),
-  revision: z.number().int().nonnegative(),
-})
+import { publicationReceiptFields, publicationReviewSchema, publicationVersionHash } from './approval-publication-receipt.js'
+import { pairedApprovalActorWithRoles, PairedApprovalAuthorityError } from './mcp-agent/approval-authority.js'
 const changed: ApprovalEffectResult = { documentPublicationOutcome: 'changed', note: 'draft or location changed — request publication again' }
 const denied: ApprovalEffectResult = { documentPublicationOutcome: 'denied', note: 'resolver no longer has permission to publish this draft' }
 
@@ -27,18 +24,34 @@ export const runKnowledgePagePublishEffect = async (
   prisma: PrismaClient, approval: ApprovalForEffect, actorContext: AuthorizedActionContext,
   humanAuthority?: HumanAuthorityAdmission,
 ): Promise<ApprovalEffectResult> => {
-  const review = reviewSchema.safeParse(approval.context)
+  const review = publicationReviewSchema.safeParse(approval.context)
   // A pending request from before revision pinning cannot establish what the person saw.
   if (!review.success) return { documentPublicationOutcome: 'review_required', note: 'incomplete draft reference — request publication again' }
   const { pageId, revision, spaceId, versionId } = review.data
   const { actor, tenant } = actorContext
   const { organizationId, teamId } = tenant
-  if (!teamId || actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId
-    || actorContext.actionContext.machinePurpose) return denied
+  if (!teamId || actor.actorType !== 'user' || actorContext.actionContext.machinePurpose) return denied
+  const paired = Boolean(actorContext.actionContext.agentCredentialId)
 
   let lockLocalEditor: ((tx: Prisma.TransactionClient) => Promise<void>) | undefined
   const provider = createNativeKnowledgeProvider(prisma, {
     onPagePublished: async (tx, event) => {
+      if (paired) {
+        const live = actorContext.actionContext.uoaIdentity ? await consumeActorHumanAuthority(tx, actorContext) : null
+        if (live && live.status !== 'allowed') {
+          if (live.status === 'denied') throw new PairedApprovalAuthorityError()
+          throw new Error('Resolver authority is temporarily unavailable')
+        }
+        const current = live ? pairedApprovalActorWithRoles(actorContext, live) : actorContext
+        if (!current) throw new PairedApprovalAuthorityError()
+        const space = await tx.knowledgeSpace.findUnique({
+          where: { id: event.spaceId }, select: { ownerAgentId: true },
+        })
+        const target = { id: pageId, projectId: event.projectId }
+        if (!space || !(await documentPublicationPolicy(tx, current, target, space)).allowed) {
+          throw new PairedApprovalAuthorityError()
+        }
+      }
       await lockLocalEditor?.(tx)
       const receipt = await tx.approvalRequest.updateMany({
         where: { id: approval.id, status: 'approved', effectClaimedAt: approval.claimedAt, effectCompletedAt: null },
@@ -47,9 +60,16 @@ export const runKnowledgePagePublishEffect = async (
       if (receipt.count !== 1) throw new Error('Document publication delivery claim changed')
       await createKnowledgePublicationAttention(tx, event)
       await documentTriggerOnPagePublished(tx, event)
+      const version = paired ? await tx.knowledgePageVersion.findUniqueOrThrow({
+        where: { id: versionId }, select: publicationReceiptFields,
+      }) : undefined
+      const publishedVersionHash = version ? await publicationVersionHash(tx, organizationId, version) : null
+      if (paired && !publishedVersionHash) throw new KnowledgeConflictError('The reviewed file digest is missing.')
       await emitAuditEvent(tx, {
         actorContext, action: 'kb.page.published', resourceType: 'knowledge_page', resourceId: pageId,
-        outcome: 'success', metadata: { approvalId: approval.id, publishedVersionId: versionId },
+        outcome: 'success', metadata: { approvalId: approval.id, publishedVersionId: versionId,
+          ...(publishedVersionHash ? { actorUserId: actor.actorId, publishedVersionHash } : {}),
+        },
       })
     },
   })
@@ -104,7 +124,7 @@ export const runKnowledgePagePublishEffect = async (
     })
     return published ? { documentPublicationOutcome: 'published', note: 'published' } : { documentPublicationOutcome: 'missing', note: 'page no longer exists' }
   } catch (error) {
-    if (error instanceof LocalCorePublicationRefused) return denied
+    if (error instanceof LocalCorePublicationRefused || error instanceof PairedApprovalAuthorityError) return denied
     if (error instanceof KnowledgePageRevisionConflictError || error instanceof KnowledgeConflictError) return changed
     throw error
   }

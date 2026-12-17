@@ -1,5 +1,9 @@
 {
   "codingLaunch": "To start coding sessions from a connected app, open Your settings → Security → Nessie MCP. Select the app, a T3 environment, and a Nessie agent, then allow starts. Revoke the permission from the same page.",
+  "approvals": {
+    "heading": "Approval permissions",
+    "body": "When connecting an app, choose <code>approvals_read</code> to let it see requests waiting for you in this team. Choose <code>approvals_write</code> if it can approve or decline on your behalf."
+  },
   "address": {
     "heading": "The address",
     "intro": "Use the general MCP address for Claude and other custom clients.",

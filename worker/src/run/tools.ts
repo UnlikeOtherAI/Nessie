@@ -1,3 +1,4 @@
+import { dispatchWorkflowV2 } from './pa-tools/workflow-authoring.js'
 import { dispatchFinanceNativeTool } from './finance-native-tools.js'
 import { dispatchTicketTool } from './ticket-tool-dispatch.js'
 import { dispatchFileTool } from './file-tool-dispatch.js'
@@ -135,6 +136,8 @@ const executeBuiltinToolUncorrected = async (
   context: BuiltinToolRuntimeContext,
   dependencies: BuiltinToolDependencies = DEFAULT_BUILTIN_TOOL_DEPENDENCIES,
 ): Promise<AgenticToolResult> => {
+  const workflowV2 = dispatchWorkflowV2(toolName, args, context)
+  if (workflowV2) return wrapTool(toolName, workflowV2)
   const nativeFinance = dispatchFinanceNativeTool(toolName, args, context)
   if (nativeFinance) return nativeFinance
   const inputSummary = summarizeToolInput(args)

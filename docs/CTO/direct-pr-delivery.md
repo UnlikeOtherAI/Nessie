@@ -79,3 +79,12 @@ existing T3 activity feed or retry the same key under current authority. If
 authority changes while T3 accepts a message, Nessie retains the run receipt
 and requests interruption. The notice carries provider IDs and current technical state. It gives the
 writer no additional authority. Review prose and CI log text stay at the host.
+
+### After the merge
+
+The Delivery Manager reads the deployed SHA from the
+[live verification target](../standards/live-verification.md) before running
+the declared live Evals. Read the evidence on the ticket. Route failure and
+its trace to the original writer through the ticket wake. A missing target or
+Live-Blocked outcome keeps the ticket open. Settle the T3 delivery thread
+after verified completion.

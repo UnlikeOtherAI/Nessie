@@ -1,3 +1,4 @@
+import { agentInTeamWhere, channelInTeamWhere } from '@nessie/db'
 import { Prisma } from '@prisma/client'
 import { DEEP_WATER_DELIVERY_PURPOSE } from '@nessie/schemas'
 import { EXPLICIT_START_DELIVERY } from './manual-trigger-delivery.js'
@@ -63,6 +64,15 @@ export const agentTriggerHolderWhere = (
   guestBookingAllocationId: null,
   AND: [configurableTrigger, ...(restrictMailbox ? [holder.mailboxRules ?? withoutMailRoutingTriggers] : []),
     holder.authorUserId === null
-      ? { OR: [visibleTriggerWhere(holder.viewerUserId ?? null), mailRoutingTriggerWhere] }
+      ? { AND: [
+        { OR: [visibleTriggerWhere(holder.viewerUserId ?? null), mailRoutingTriggerWhere] },
+        ...(holder.teamId ? [{ OR: [
+          { agent: agentInTeamWhere(holder.teamId) },
+          { agent: { teamId: null }, OR: [
+            { targetChannel: { is: channelInTeamWhere(holder.teamId) } },
+            { targetChannelId: null, targetThread: { is: { channel: channelInTeamWhere(holder.teamId) } } },
+          ] },
+        ] }] : []),
+      ] }
       : personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)],
 })

@@ -177,6 +177,7 @@ const setConversationReminder = async (
 export const setAgentReminder = async (
   prisma: PrismaClient,
   input: AgentReminderSetInput,
+  transaction?: Prisma.TransactionClient,
 ): Promise<AgentReminderSetResult> => {
   if (!inRange(input.minutes)) return refuse(CHECK_BACK_IN_RANGE_REFUSAL(input.minutes))
   const note = input.note.trim()
@@ -188,9 +189,10 @@ export const setAgentReminder = async (
   // Live ticket work is checked at least hourly: a longer wait is shortened.
   const minutes = input.workId ? Math.min(input.minutes, TICKET_WORK_CHECK_BACK_MAX_MINUTES) : input.minutes
   const dueAt = new Date(now.getTime() + minutes * 60_000)
-  return prisma.$transaction((tx) => (input.workId
+  const write = (tx: Prisma.TransactionClient) => (input.workId
     ? setTicketWorkReminder(tx, { ...input, minutes, workId: input.workId, dueAt, note })
-    : setConversationReminder(tx, { ...input, dueAt, note })))
+    : setConversationReminder(tx, { ...input, dueAt, note }))
+  return transaction ? write(transaction) : prisma.$transaction(write)
 }
 
 /** The note on the reminder a run gets when it ends live work without one. */

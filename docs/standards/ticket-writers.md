@@ -1,9 +1,91 @@
 # Ticket coding sessions
 
-Dev Work and the board ticket display one writer's repository, branch, generation and T3 session.
+Each work unit reserves one repository, branch, generation and writer session. Legacy writers without a unit stay exclusive across the ticket.
 The configured model comes from the launch receipt. A started run with the matching run ID supplies
 the last run's model. Missing effort stays unknown. A T3 thread can have no parent. The external
 launch endpoint creates a top-level thread and cannot guarantee a separate child.
+
+## Client tenancy and isolated writers
+
+Use one Nessie team per client when stakeholders, billing or agents differ. Within an agency
+team, separate each client's project, practices, agents' grants, repository credential and
+sandbox. Restrict practice documents and examples to the project. Never put client material
+in a shared team practice. Reserve a dedicated Computer account and Dev environment for
+the client. Keep publishing, deployment, signing and protected-branch permissions elsewhere.
+
+The [isolated Computer profile](executor-local-mcp.md#isolated-ticket-starts) is machine-only.
+An operator provisions it outside prompts, tools and pages. People use the existing board ticket
+and Dev Work. The ticket agent uses `coding_session_start` on its authorised Computer.
+An isolated project has no stock T3 route. The external launch contract accepts worktree
+options but cannot attest to confinement. A separate worktree, command allowlist or approval
+prompt does not confine host reads. The ordinary non-isolated journey remains below.
+
+Only a manual ticket inherits the project's sole verified repository. On import GitHub issue
+nodes supply their immutable repository IDs. The first import pins the board source.
+If the lookup fails, a refresh of the same issue from that source can fill a missing ID.
+A pinned ID never changes. An isolated repository's reservation also covers imported
+tickets in other projects, even without a webhook.
+Missing identity, interrupted links and repositories replaced at the same slug prevent credential delivery. The setup
+verification ticket ID identifies the webhook test. Other tickets need the same owning team
+and project. Conflicting external board links, repository triggers, retained delivery receipts,
+prior writer repositories or a second verified repository block credential delivery.
+The Computer, its sibling Dev environments and repository are reserved across teams.
+The broker rechecks its registered route, original targets, parent run and retained project
+links when admitting and offering a queued launch. Opaque T3 labels alone cannot prove
+repository identity. The API and worker must both mount the same operator-controlled
+`NESSIE_TICKET_WORKSPACES_FILE`. Bind an exact T3 project and Computer to the verified
+forge host and numeric ID. Add `t3EnvironmentId` for an opaque broker environment that
+differs from the Dev environment UUID. Keep this file under trusted operator control.
+The broker checks the original selection against the current verified webhook. Unknown
+selections are refused in teams with an isolated project. Other teams, including those in
+the same organisation, retain ordinary routing unless the selection reaches a reserved resource.
+An existing worktree path cannot establish repository identity. Launch scope is retained
+on the command receipt and rechecked before offer. Enrollment drains remote offers,
+including unknown outcomes, until rejection or confirmed session closure. Legacy launches
+require correlated delivery and thread evidence. Cancellation before the first offer
+does not block enrollment when delivery evidence confirms the attempt stayed queued.
+Unoffered work is rechecked before dispatch. Never register
+an unmanaged copy of a client repository.
+
+### Provision a project
+
+1. Drain previous sessions, commands and writers, including any reviewer, before enrollment
+   or rotation. Upgrade all API, worker and Computer replicas. Connect the repository webhook
+   and verify it. Register the dedicated Dev environment and select its Computer.
+   Each isolated project requires a separate bound Computer with exactly one root.
+   Local unbound pairings cannot supply fresh session execution permits.
+2. Follow the [Computer root contract](../../executor/docs/ticket-isolation.md). Use a
+   dedicated credential-free OS account. Same-account processes outside the namespace
+   can read keys and process data. Install the two fixed egress sockets. Use a dedicated
+   clean clone on the issued ticket branch. Remove personal Git configuration.
+   Review the named root, pin its configuration digest and restrict the ticket agent's
+   machine access to it. Do not offer general host tools, personal credentials or access to
+   untrusted users on the Computer. Isolated starts support Codex on Linux only.
+3. Issue a short-lived fine-grained GitHub token, Forgejo token or SSH deploy key. Use a
+   dedicated identity. At the forge verify the numeric repository ID, push to the assigned
+   `nessie/<ticket>/<work>` branch, and refusal on other refs, protected branches, merge,
+   bypass and administration. Test direct API access too. If the forge cannot enforce this
+   policy for the credential, do not enroll it. Nessie cannot infer permissions from token
+   bytes. Use a revocable, client-scoped model key too. Code inside the session can read
+   both credentials, including through process environments. The operator's verification is an explicit trust boundary.
+4. From a trusted deployment checkout with built workspace packages and the worker's normal
+   configuration, pipe one JSON object from the secret manager to
+   `pnpm --dir worker exec tsx scripts/provision-ticket-isolation.ts`. Never supply secrets in
+   command arguments, tickets, files or shell history. Use the following fields.
+
+| Fields | Values |
+| --- | --- |
+| `organizationId`, `teamId`, `projectId`, `machineId`, `environmentId` | IDs from the selected project and registered Computer |
+| `revision`, `root`, `configDigest`, `publicKey` | Root isolation UUID, reviewed name, sha256 digest and SPKI public key |
+| `host`, `repository`, `repositoryId`, `login` | Forge DNS name, owner/name, numeric ID as text, dedicated Git username |
+| `kind`, `git`, `model` | github, forgejo or ssh, corresponding token or OpenSSH key, dedicated Codex API key |
+| `verifiedPermissions` | `one-repository-ticket-branch-only-no-merge-or-admin` after step 3 |
+
+The binding stores an opaque reference to an encrypted MCP secret. The Computer's public
+key seals the contents to the reviewed profile before storage. Removing the secret or
+environment leaves the project restricted. Rotate by draining, revoking at the issuer,
+and repeating setup with a fresh UUID and key pair. Revoke immediately if a session or
+Computer loses trust. Removing a grant cannot revoke a credential a process has already read.
 
 ## Operator setup
 
@@ -127,3 +209,34 @@ another. A stopped queue stays stopped. Retirement releases its reservation
 after T3 confirms archival and no active run. A model change request may be
 recorded after a turn ends. The current Nessie transport defers the change and
 retains the same writer and original model receipt.
+
+## Workflow work units
+
+The reservation transaction checks the active ticket assignment and matches
+the run, selected team, canonical host and numeric repository ID, workspace
+and issued branch. Each unit uses the ref nessie/<ticket>/<unit>. The partial
+unique indexes protect both the unit and repository branch across all tickets.
+Read-only reviewers do not reserve writer slots. A unitless reservation,
+including an ambiguous older launch, blocks every new unit of its ticket.
+Neither a new head nor a review request releases a writer. Return changes
+to its existing session and keep the independent publication and archive
+checks in force through Done. For a work unit, a legacy trigger's earlier
+end column cannot retire the writer. A Done column ends the assignment and
+the ordinary reconciliation sweep verifies archival before release. Explicit
+withdrawal, revoked access and archival still stop work.
+
+## Workflow requests and evidence
+
+A v2 writer request belongs to the ticket assignment and the responsible person on the pinned installation. Each work unit has its own branch and a stable request key. The worker wakes the existing ticket agent. Only the ordinary ticket tools may start, recover or continue a session. A delivery receipt proves the wake, while the matching T3 turn proves completion. A change request sends a new turn to the original writer. A lost launch reply reuses its key and frozen selection.
+
+Review slots use independent request IDs derived from the run, unit, visit, scenario, head and participant. The ticket agent supplies that ID to `dev_thread_review`. The worker checks the current assignment, policy and published head, then freezes the allowed model before launch. These reviews run on separate worktrees with T3 approval controls. They cannot substitute for a person's decision or overwrite the ticket delivery policy.
+
+The repository feedback reader replaces CI observations for that exact generation and head. Partial observations withdraw previous CI success. A new head clears the unit's previous evidence. Resuming a run checks previously consumed results and reopens downstream decisions when their evidence changed.
+
+For a staging readiness check, set `stagingVersionUrl` on the operator-approved dedicated workspace. It must be a public HTTPS address without credentials, a query string or a fragment. The worker reads at most 4 KiB of JSON without redirects. Return a full lowercase commit hash in `versionSha` and optionally a stable `deploymentId`. An unreadable or different version leaves the wait pending. The workflow cannot supply a URL or attest the result.
+
+For a WorkUnit, publication claims, PR URLs, checks and delivery receipts belong
+to the unit. The assignment remains the source of the ticket-wide hold. An
+unresolved publication blocks another POST on that unit. Legacy unscoped
+publications retain the ticket lock. Matching review requests use the unit,
+generation and head, so a sibling push cannot rotate their identities.

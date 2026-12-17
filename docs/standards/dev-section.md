@@ -52,6 +52,7 @@ This file states the rules someone changing the section must keep.
 | `/dev/computers/:executorId` | `DevComputerPage` | One machine: Monitor, Computer sessions, Availability, Pause all work |
 | `/dev/:executorId/:sessionId` | `DevSessionPage` → `ExecutorSessionWatch` | One native session, where its owner answers |
 | `/dev/failing-ci` | `DevCiPage` | Pull requests with failing checks ([GitHub CI](../testing/github-ci.md)) |
+| `/dev/model-preferences` | `DevModelPreferencesPage` | Team model and effort priority table, live computer discovery, and compiled prompt preview |
 
 `/admin/computers/:executorId/sessions/:sessionId` renders the same
 `ExecutorSessionWatch` as `/dev/:executorId/:sessionId`; only Back differs.
@@ -60,8 +61,8 @@ A second implementation of either view is the defect Rule zero names.
 
 ### The menu
 
-`buildDevMenuModel` draws, in order: the three pages (**Work**, **Machines**,
-**Failing CI**), then **Needs you** (tickets in `needs_you`) and **Tickets in
+`buildDevMenuModel` draws, in order: the four pages (**Work**, **Machines**,
+**Failing CI**, **Model preferences**), then **Needs you** (tickets in `needs_you`) and **Tickets in
 progress** (every other open ticket), each row saying the ticket's key and its
 stage reason or stage. The shared session catalog (`ExecutorSessionCatalog`
 with `home="dev"`) adds the reader's coding sessions after them. Each group
@@ -355,7 +356,8 @@ through the ordinary OAuth customer-host flow. T3's sign-in lasts 30 days. Dev's
 **T3 Code** section on Machines (`DevEnvironmentsSection`, `/api/v1/executors/dev/environments`)
 then lists the viewer's connected but unused instances (**Use for Dev**),
 registers one for the selected team, and lets its owner say which computer it
-**Runs on**, so that machine's hours, limit and pause apply to its threads. A
+**Runs on**. Binding and subsequent admission require a fresh signed report
+for the same T3 Connect endpoint and pairing owner in the selected team. A
 registration is personal: only its owner sees its T3 projects or changes it;
 others see its connection state and the names of agents allowed to use it.
 
@@ -395,12 +397,36 @@ originating conversation. Dev logs and ticket wakeups require a matching authori
 [Ticket writer policy](ticket-writers.md) describes workspace isolation, quota, recovery, PR publication and evidence.
 The ticket and Dev Work use the same session lineage. A missing run effort stays unknown.
 
+### Standalone T3 Code on a Computer
+
+From the CTO conversation, check **Dev › Machines** and choose a Computer that grants
+local apps to that conversation. The pairing owner is the only person who can drive
+the Computer's local T3 Code bridge. Ask for the live model choices and check the
+project checkout before asking the CTO to start a separate T3 thread. The direct
+route is `executor_mcp_call` on that Computer with server `t3-code` and tool
+`t3_thread_start`. Use an approved Nessie project and a checkout returned by
+`t3_project_checkout`. Verify and enable the project's repository webhook with an
+existing pull request linked to a ticket. That verification supplies the approved
+base. Before a first pull request can be verified, standalone T3 launch is unavailable.
+When the project has several verified repositories, pass `repository` as
+`host/owner/repo` and use the approved base listed for it.
+The Computer generates an isolated branch from the launch key. Retry with
+that key on the selected Computer if the receipt is lost.
+
+A cold capacity check requests a fresh signed sample. CPU, free memory, active
+T3 runs and tool availability stay unknown when the Computer cannot report them.
+`standaloneT3` uses the same admission rules as dispatch. The host checkout
+probe confirms the selected Git repository and resolves its base before launch.
+The bridge checks requested executables on the Computer's own PATH. The owner
+can approve setup through the existing card. Installation is an operator action.
+
 ### Read-only T3 planning
 
 Only the connection owner can read the planning report. Register T3 Code in **Dev › Machines**, grant
-the shared agent access in **Agents with access**, then ask it about an active Nessie project in your
-DM with the agent or a project room you joined. You need full project access and must send the request
-yourself. Reports retain the owner, Dev, project and host conversation scopes. Supervised runs, assistants,
+the shared agent access in **Agents with access**, then ask it in your DM with the agent or a project room you joined. Send the request yourself.
+A DM without a project ID reads your registered environments in the selected team. A project room uses
+its own project. Only T3 checkouts approved for that Nessie project can appear.
+Project-specific history needs full project access. Reports retain the owner, Dev, project and host conversation scopes. Supervised runs, assistants,
 system agents and inline workers cannot use this machine-only tool.
 Each call rechecks the requesting member's Dev access and supervision before looking up their granted
 T3 instances or reading credentials. Only those instances count toward the eight-environment preview.
@@ -496,6 +522,7 @@ page, shown as a web screen in the same stack, so nothing is unreachable.
 | Machine settings and pause | `machineViewer` (`viewer.canManage`) in `packages/executor-manage/src/dev-machines.ts` |
 | Placement | `canActorEditProjectBoards`, in `api/src/routes/dev-placement.ts` |
 | What a personal computer shows to others | The machines read lists `work` only for the viewer's own computers and team machines |
+| Model preferences read/write & prompt injection | `api/src/services/dev-model-preferences.ts` (`resolveSelectedTeamManagement`, `ScopedSetting` at `scope='team'`, `dev.modelPreferences`), `api/src/mcp/tools/dev-model-preferences.ts`, and `worker/src/run/execute/dev-model-preferences.ts` (strict selected-team load, fenced data compiler) |
 
 ## Verification
 

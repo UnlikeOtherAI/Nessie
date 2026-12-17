@@ -17,7 +17,6 @@ export async function checkReadOnlyHttp(prisma: PrismaClient, seed: Awaited<Retu
       includePublicProjects: true, teamId: seed.teamId }),
     personDisplays: { resolve: async () => [{ userId: seed.editorId, displayName: 'Computer owner' }] },
   } as unknown as RouteDeps
-  await prisma.executor.update({ where: { id: machineId }, data: { scopeKind: 'private' } })
   const app = Fastify()
   registerDevMachineRoutes(app, deps)
   try {
@@ -28,7 +27,6 @@ export async function checkReadOnlyHttp(prisma: PrismaClient, seed: Awaited<Retu
     assert.match(response.body, /SESSION_READ_ONLY/)
   } finally {
     await app.close()
-    await prisma.executor.update({ where: { id: machineId }, data: { scopeKind: 'organization' } })
   }
 }
 

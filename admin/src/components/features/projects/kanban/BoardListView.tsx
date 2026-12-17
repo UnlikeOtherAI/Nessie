@@ -1,3 +1,4 @@
+import { LiveVerificationPill } from '../../ticket-work/LiveVerificationPill'
 import './board-list.css'
 import type { InactiveAssignmentRule } from '@nessie/schemas'
 import { InactiveAssignmentRules } from '../../ticket-work/InactiveAssignmentRules'
@@ -171,6 +172,7 @@ const BoardListItem = ({ context, node }: { context: RowContext; node: Node }) =
           type="button"
         >
           {type ? <TaskTypeMark type={type} /> : null}
+          {row.kind === 'ticket' ? <LiveVerificationPill state={row.task.liveVerificationState} /> : null}
           {row.kind === 'ticket' && row.task.externalLink ? (
             <Pill className="board-list-key" size="sm" tone="outline" uppercase={false}>
               {PROVIDER_LABEL[row.task.externalLink.provider]} {row.task.externalLink.externalKey}

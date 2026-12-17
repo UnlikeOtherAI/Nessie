@@ -18,6 +18,8 @@ export type NormalisedItemAssignee = {
 }
 
 export type NormalisedItem = {
+  /** Immutable provider repository ID resolved from this issue node on import. */
+  repositoryId?: string
   /** A provider projection change must reapply unchanged remote content during history recovery. */
   normalizationVersion?: number
   externalId: string

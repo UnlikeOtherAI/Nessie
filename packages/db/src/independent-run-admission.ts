@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { channelPolicyContributorsCurrent, channelPolicyRootCurrent } from './channel-policy-delivery.js'
+import { workflowAgentAdmission } from './workflow-agent-admission.js'
 import { conversationStartAdmission } from './conversation-start-guard.js'
 import { channelOwningTeamIdSql } from './team-scope.js'
 
@@ -44,7 +45,7 @@ export const runTriggerContributorsAreCurrent = async (
     actorContext?: AdmissionActor; interactive?: boolean },
 ): Promise<boolean> => {
   const [result] = await db.$queryRaw<{ allowed: boolean }[]>(Prisma.sql`
-    SELECT launch_run_contributors_current(r.id) AND CASE WHEN proof.nested_lineage IS NULL THEN
+    SELECT COALESCE(${workflowAgentAdmission(kickoff)}, true) AND launch_run_contributors_current(r.id) AND CASE WHEN proof.nested_lineage IS NULL THEN
       NOT nested_run_requires_occurrence(r.id)
     ELSE proof.verified AND (${kickoff === undefined} OR EXISTS (
       SELECT 1 FROM messages m WHERE m.id = r.trigger_message_id AND m.thread_id = r.thread_id
@@ -143,7 +144,7 @@ export const assertRunAdmission = async (
   const [result] = await db.$queryRaw<{ allowed: boolean; conversationAllowed: boolean | null;
     reminderAllowed: boolean | null; taskSetParentCurrent: boolean; policyCurrent: boolean }[]>(Prisma.sql`
     SELECT chat.allowed AS "conversationAllowed", reminder.allowed AS "reminderAllowed",
-    COALESCE(reminder.allowed, chat.allowed, (
+    COALESCE(${workflowAgentAdmission(input)}, reminder.allowed, chat.allowed, (
       ${launchOrigin(Prisma.sql`run_scope.team_id`)}
       OR CASE WHEN delegation.target_run_id = r.id THEN
         launch_delegation_origin_is_admitted(r.id, delegation.id, fence.cutoff)

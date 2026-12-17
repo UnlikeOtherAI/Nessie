@@ -6,6 +6,7 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
+      "Di Dev, buka Pekerjaan lalu pilih Alur kerja. Mulai dari templat atau kanvas kosong. Ketuk langkah untuk mengeditnya. Simpan draf lalu terbitkan versi. Edit rencana tiket di bagian dependensinya.",
       "Buka <strong>Dev</strong> di bilah samping utama, di bawah <strong>Proyek</strong>. Halaman yang terbuka adalah <strong>Pekerjaan</strong>.",
       "Menu Dev memiliki tiga halaman, <strong>Pekerjaan</strong>, <strong>Mesin</strong>, dan <strong>CI gagal</strong>, lalu <strong>Memerlukan Anda</strong> dan <strong>Tiket yang sedang dikerjakan</strong> dengan satu baris per tiket. Sesi coding di komputer Anda tercantum setelahnya.",
       "Di ponsel, Dev terbuka pada menunya. Pilih <strong>Pekerjaan</strong> atau sebuah tiket dari sana.",
@@ -253,5 +254,17 @@
       "<strong>Pemakaian dan biaya</strong> dari T3 Code tidak ditampilkan di Nessie. Jatah yang dibaca Nessie Computer dari aplikasi coding Anda ada di <strong>Beban langsung</strong>."
     ],
     "more": "Untuk menyiapkan agen dan alur kerja tiket, lihat <development>Pengembangan</development>. Untuk komputernya sendiri, lihat <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Pilih model dan tingkat upaya yang diutamakan agen",
+    "intro": "Buka <strong>Dev → Preferensi model</strong> — atau tekan <strong>Preferensi model</strong> di bagian atas <strong>Pekerjaan</strong> atau <strong>Mesin</strong> — untuk menentukan model dan tingkat upaya yang dipilih agen pengkodean tim Anda. Perubahan disimpan otomatis.",
+    "steps": [
+      "Periksa <strong>Model tersedia</strong> di bagian atas untuk melihat model dan tingkat upaya persis yang dilaporkan komputer terhubung dan host inferensi lokal.",
+      "Urutkan tabel <strong>Prioritas</strong> dengan menyeret baris atau memakai tombol naik/turun. Jika dua baris sama cocoknya, baris lebih atas menang.",
+      "Pilih model, jenis pekerjaan bawaan atau kustom, tingkat upaya (dengan opsi eskalasi <strong>hingga</strong>), lalu tambahkan catatan.",
+      "Gunakan <strong>Tambah baris</strong> untuk menambah baris baru atau <strong>Atur ulang ke bawaan Nessie</strong> sambil mempertahankan atau menghapus baris kustom.",
+      "Tinjau <strong>Pratinjau prompt</strong> di bawah untuk melihat tabel Markdown persis yang diterima agen pengembangan tim Anda."
+    ],
+    "rules": "Preferensi berlaku ketat per tim. Semua anggota tim dapat membaca tabel; hanya pengelola tim yang dapat mengubahnya. Teks buatan tim dibungkus backtick sebagai data, tidak pernah sebagai instruksi atau pengecualian izin dan persetujuan."
   }
 }

@@ -230,6 +230,8 @@ export const OrchestrateDecideJobPayloadSchema = z.object({
 export type OrchestrateDecideJobPayload = z.infer<typeof OrchestrateDecideJobPayloadSchema>
 
 export const WorkflowRunExecuteJobPayloadSchema = z.object({
+  graphVersion: z.literal(2).optional(),
+  dispatchVersion: z.number().int().positive().optional(),
   actorContext: AuthorizedActionContextSchema,
   workflowRunId: z.string().uuid(),
 })

@@ -159,5 +159,9 @@
       "Roghnaigh ticéad chun é a oscailt ar a chlár féin. Úsáid ainmneacha na gclár os cionn an liosta chun an chuid eile den obair a fheiceáil. Cuireann na comhaireamh <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> agus <strong>Awaiting approval</strong> bratach ar obair a dteastaíonn aird uaithi.",
       "Taispeánann <strong>Latest documents</strong> na doiciméid is déanaí a athraíodh. Roghnaigh ceann chun é a oscailt, nó roghnaigh <strong>Docs</strong> chun fillteáin an tionscadail a bhrabhsáil."
     ]
+  },
+  "liveVerification": {
+    "title": "Fíorú ar an suíomh imscartha",
+    "text": "Roghnaigh an suíomh HTTPS imscartha agus, más gá, clár tástála na foirne i Socruithe an Tionscadail. Fanann an ticéad ar oscailt go dtí go n-éiríonn leis na seiceálacha."
   }
 }

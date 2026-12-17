@@ -221,6 +221,9 @@ export const DevMachinesPage = lazy(() =>
 export const DevCiPage = lazy(() =>
   import('./pages/DevCiPage').then((m) => ({ default: m.DevCiPage })),
 )
+export const DevModelPreferencesPage = lazy(() =>
+  import('./pages/DevModelPreferencesPage').then((m) => ({ default: m.DevModelPreferencesPage })),
+)
 export const DevSessionPage = lazy(() =>
   import('./pages/DevSessionPage').then((m) => ({ default: m.DevSessionPage })),
 )

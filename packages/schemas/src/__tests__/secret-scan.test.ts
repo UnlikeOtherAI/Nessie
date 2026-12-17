@@ -25,6 +25,17 @@ test('detectSecrets catches private key blocks and database URLs', () => {
   assert.equal(detectSecrets('postgresql://admin:really-secret@db.example/nessie').length, 1)
 })
 
+test('redactDetectedSecrets strips Authorization field values regardless of scheme and length', () => {
+  for (const value of ['Basic dTpw', 'Bearer xyz', 'token short', 'Digest username="user", response="abcd"',
+    'Negotiate ab+/=', 'AWS4-HMAC-SHA256 Credential=example, Signature=xyz', 'Custom a']) {
+    const text = `Request\nProxy-Authorization: ${value}\nStatus 403`
+    assert.equal(redactDetectedSecrets(text), `Request\nProxy-Authorization: ${'•'.repeat(12)}\nStatus 403`)
+  }
+  assert.equal(redactDetectedSecrets('{"Authorization":"Basic dTpw","status":403}'),
+    `{"Authorization":"${'•'.repeat(12)}","status":403}`)
+  assert.equal(redactDetectedSecrets('authorization decision for the project'), 'authorization decision for the project')
+})
+
 test('detectSecrets catches common provider prefixes and unprefixed high-entropy tokens', () => {
   const detected = detectSecrets('glpat-abcdefghijklmnopqrstuvwxyz123456 Xz9_kLm2Pq7Rs4Tu8Vw1Yz6Ab3Cd5Ef0')
   assert.equal(detected.length, 2)
@@ -116,6 +127,22 @@ test('credentials wearing the shapes tool results actually carry are detected', 
   ]) {
     assert.equal(detectSecrets(sample).length, 1, sample)
     assert.doesNotMatch(redactDetectedSecrets(sample), /hunter2hunter2|abcdefghijklmnopqr/, sample)
+  }
+})
+
+test('folded Basic authorization credentials are redacted across CRLF and LF continuations', () => {
+  for (const value of ['Basic\r\n\tdXNlcjpw\r\n YXNz', '\r\n Basic dXNlcjpw\r\n\tYXNz', 'Basic dXNlcjpw\n YXNz']) {
+    const sample = `Authorization: ${value}\r\nX-Request-Id: request-42`
+    assert.equal(detectSecrets(sample).length, 1)
+    const redacted = redactDetectedSecrets(sample)
+    assert.doesNotMatch(redacted, /dXNlcjpw|YXNz/)
+    assert.ok(redacted.endsWith('\r\nX-Request-Id: request-42'))
+  }
+})
+
+test('an overlapping assignment cannot leave Basic authorization bytes visible', () => {
+  for (const sample of ['password=Authorization: Basic dTpw', 'password=Proxy-Authorization: Basic\r\n dTpw']) {
+    assert.equal(redactDetectedSecrets(sample), 'password=' + '•'.repeat(12))
   }
 })
 

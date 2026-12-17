@@ -40,7 +40,8 @@ import {
   repoApi,
   restHeaders,
 } from './http.js'
-import { fetchCommentsLane, fetchIssueComments, fetchIssuesLane, GITHUB_REPOSITORY_IMPORT_VERSION } from './lanes.js'
+import { retainIssueRepositories, fetchCommentsLane, fetchIssueComments, fetchIssuesLane,
+  GITHUB_REPOSITORY_IMPORT_VERSION } from './lanes.js'
 import {
   GITHUB_ASSET_HOSTS,
   GITHUB_ISSUE_STATES,
@@ -277,7 +278,7 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
           return normaliseGitHubIssue(issue, comments)
         }),
       )
-      return issues.filter((item): item is NormalisedItem => item !== null)
+      return retainIssueRepositories(http, ctx, issues.filter((item): item is NormalisedItem => item !== null))
     },
 
     searchItems: async (
@@ -300,9 +301,9 @@ export const createGitHubAdapter = (config: GitHubAdapterConfig): BoardSourceAda
       })
       // The search index returns pull requests under the same shape; the board
       // mirrors issues only, so `fetchPage` filters them and so does this.
-      return (found.items ?? [])
+      return retainIssueRepositories(http, ctx, (found.items ?? [])
         .filter((issue) => !issue.pull_request)
-        .map((issue) => normaliseGitHubIssue(issue))
+        .map((issue) => normaliseGitHubIssue(issue)))
     },
 
     /**

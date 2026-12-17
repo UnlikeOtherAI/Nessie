@@ -471,3 +471,12 @@ Open the board in Cards or List view to see the paused or removed rule on the
 assigned ticket. The ticket details show the same reason. A configured column
 pickup still has its own column badge. A replacement rule applies to new assignments.
 An assignment made without a configured rule says so on the ticket.
+
+### Live verification after delivery
+
+For a project that requires it or a ticket with a declared live Eval, the
+merge is followed by [live verification](live-verification.md). Keep the ticket
+in its column while waiting. A failed flow returns it to In progress and wakes
+the original work. A missing target or Live-Blocked result keeps it open.
+Record the confirmed deployed SHA and the passing live outcomes before moving
+the ticket to Done or settling the T3 delivery thread.

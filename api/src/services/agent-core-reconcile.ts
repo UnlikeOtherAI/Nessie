@@ -1,26 +1,46 @@
+import { agentInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { AgentCoreConflictError, KnowledgeConflictError, reconcileAgentCoreDocument } from '@nessie/knowledge'
 import { AgentEditAuthorityError } from '@nessie/runtime'
-import type { AuthorizedActionContext, ReconcileAgentCoreDocumentBody } from '@nessie/schemas'
+import { type AuthorizedActionContext, type ReconcileAgentCoreDocumentBody } from '@nessie/schemas'
 import { documentPublicationPolicy } from './knowledge-document-policy.js'
 import type { RouteDeps } from '../routes/types.js'
 import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
 import { withKnowledgeInferenceActorContext } from './knowledge-inference-origin.js'
+import { approvalPolicyAllows } from './paired-approval-decision.js'
+import { lockPairedApprovalActor, pairedApprovalPerson, PairedApprovalAuthorityError } from './mcp-agent/approval-authority.js'
+
+export type PairedCoreDecision = { entryPoint: 'approval' | 'reconcile'; note?: string }
 
 export const reconcileAgentCoreForPerson = async (
   deps: RouteDeps, actor: AuthorizedActionContext,
-  agentId: string, body: ReconcileAgentCoreDocumentBody,
+  agentId: string, body: ReconcileAgentCoreDocumentBody, paired?: PairedCoreDecision,
 ) => {
-  if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId || actor.actionContext.machinePurpose) {
+  if (actor.actor.actorType !== 'user' || actor.actionContext.machinePurpose
+    || (paired ? !pairedApprovalPerson(actor) : Boolean(actor.actionContext.agentCredentialId))) {
     throw new AgentEditAuthorityError('AGENT_EDIT_NOT_ENTITLED', 'A person must choose the instruction version.')
   }
   if (!await deps.isAgentAccessibleToActor(actor, agentId)) return null
   const { organizationId, teamId } = actor.tenant
+  if (paired && !await deps.prisma.agent.findFirst({
+    where: { id: agentId, organizationId, ...agentInTeamWhere(selectedTeamIdOf(actor.tenant)) },
+    select: { id: true },
+  })) return null
   try {
     return await withKnowledgeInferenceActorContext(actor, () => reconcileAgentCoreDocument(
       deps.prisma, deps.fileService, apiKnowledgeProviderOptions(deps), {
         ...body, organizationId, agentId,
-        assertPublicationAllowed: async (tx, projectId) => {
-          const policy = await documentPublicationPolicy(tx, actor,
+        pairedDecisionNote: paired?.note,
+        admitPairedDecision: paired ? async (tx, projectId) => {
+          const current = paired.entryPoint === 'reconcile'
+            ? await lockPairedApprovalActor(tx, actor, 'agents_write')
+            : await lockPairedApprovalActor(tx, actor)
+          if (!await approvalPolicyAllows(tx, current, { projectId, agentId, channelId: null }, 'resolve')) {
+            throw new PairedApprovalAuthorityError()
+          }
+          return current
+        } : undefined,
+        assertPublicationAllowed: async (tx, projectId, current) => {
+          const policy = await documentPublicationPolicy(tx, current,
             { id: body.pageId, projectId }, { ownerAgentId: agentId })
           // Field authority already permits publishing an About edit. Only an
           // explicit policy restriction can override that authority here.

@@ -6,6 +6,7 @@
   "where": {
     "title": "Hvor du finner det",
     "items": [
+      "Åpne Arbeid under Dev og velg Arbeidsflyter. Start med en mal eller et tomt lerret. Trykk på et trinn for å redigere det. Lagre utkastet og publiser en versjon. Rediger planen for saken under avhengighetene.",
       "Åpne <strong>Dev</strong> i hovedsidemenyen, under <strong>Prosjekter</strong>. Den åpnes på <strong>Arbeid</strong>.",
       "Devs meny har tre sider, <strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, deretter <strong>Venter på deg</strong> og <strong>Saker som pågår</strong> med én rad per sak. Kodeøktene på datamaskinene dine står etter dem.",
       "På en telefon åpnes Dev på menyen. Velg <strong>Arbeid</strong> eller en sak derfra.",
@@ -253,5 +254,17 @@
       "<strong>Bruk og kostnader</strong> fra T3 Code vises ikke i Nessie. Kvoten Nessie Computer leser fra kodeappene dine, finnes under <strong>Belastning direkte</strong>."
     ],
     "more": "Om å sette opp agenter og arbeidsflyter for saker, se <development>Utvikling</development>. Om selve datamaskinene, se <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Velg foretrukne modeller og innsatsnivåer for agenter",
+    "intro": "Åpne <strong>Dev → Modellpreferanser</strong> — eller trykk <strong>Modellpreferanser</strong> øverst på <strong>Arbeid</strong> eller <strong>Maskiner</strong> — for å bestemme hvilken modell og innsats teamets kodeagenter skal bruke. Endringer lagres automatisk.",
+    "steps": [
+      "Sjekk <strong>Tilgjengelige modeller</strong> øverst for å se hvilke modeller og eksakte innsatsnivåer tilkoblede datamaskiner og lokale verter rapporterer.",
+      "Sorter tabellen <strong>Prioritet</strong> ved å dra rader eller bruke opp/ned-knappene. Når to rader passer like godt, vinner den øverste.",
+      "Velg modell, en innebygd eller egen oppgavetype, innsatsnivå (med valgfri <strong>opp til</strong>-eskalering) og notater.",
+      "Bruk <strong>Legg til rad</strong> for flere rader eller <strong>Tilbakestill til Nessie-standarder</strong> med eller uten egne rader.",
+      "Se <strong>Forhåndsvisning av prompt</strong> nederst for den eksakte Markdown-tabellen som teamets utviklingsagenter får."
+    ],
+    "rules": "Preferanser gjelder kun for det valgte teamet. Alle medlemmer kan lese tabellen; bare teamadministratorer kan endre den. Tekst skrevet av teamet pakkes i backticks som data og overstyrer aldri tilgangsrettigheter eller godkjenninger."
   }
 }

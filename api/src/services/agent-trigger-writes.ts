@@ -54,7 +54,7 @@ export class AgentTriggerWriteError extends Error {
 // deployment signs Ledger calls is never a per-request or per-user decision.
 const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 
-const requireOrganizationManager = (actor: AuthorizedActionContext): void => {
+export const requireOrganizationManager = (actor: AuthorizedActionContext): void => {
   if (!isAdminActor(actor)) throw new AgentTriggerWriteError(403, 'FORBIDDEN', 'Owner or admin access required')
 }
 

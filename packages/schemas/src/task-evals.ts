@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { LiveVerificationEvalSchema } from './live-verification.js'
 
 import { TaskIdSchema } from '@nessie/executor-protocol/ids'
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
@@ -50,6 +51,7 @@ export const TaskEvalRecordSchema = z.object({
   links: TaskEvalLinkSchema.array(),
   checked: z.boolean(),
   checkedAt: TimestampSchema.nullable(),
+  liveVerification: LiveVerificationEvalSchema.optional(),
 })
 export type TaskEvalRecord = z.infer<typeof TaskEvalRecordSchema>
 
@@ -74,11 +76,13 @@ export const EditTaskEvalsBodySchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('add'), title: Title, description: Description.default(''), links: Links.default([]),
     checked: z.boolean().default(false),
+    liveVerification: LiveVerificationEvalSchema.optional(),
   }),
   z.object({
     action: z.literal('update'), evalId: EvalId,
     title: Title.optional(), description: Description.optional(), links: Links.optional(),
     checked: z.boolean().optional(),
+    liveVerification: LiveVerificationEvalSchema.optional(),
   }),
   z.object({ action: z.literal('reorder'), evalIds: EvalId.array().max(TASK_EVAL_LIMIT) }),
   z.object({ action: z.literal('remove'), evalId: EvalId }),

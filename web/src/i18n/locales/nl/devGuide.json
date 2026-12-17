@@ -6,6 +6,7 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
+      "Open in Dev de pagina Werk en kies Werkstromen. Begin met een sjabloon of een leeg canvas. Tik op een stap om die te bewerken. Sla het concept op en publiceer een versie. Bewerk het ticketplan bij de afhankelijkheden van het ticket.",
       "Open <strong>Dev</strong> in de hoofdzijbalk, onder <strong>Projects</strong> (Projecten). Het opent op <strong>Work</strong> (Werk).",
       "Het menu van Dev heeft drie pagina’s, <strong>Work</strong>, <strong>Machines</strong> en <strong>Failing CI</strong> (Mislukte CI), daarna <strong>Needs you</strong> (Wacht op jou) en <strong>Tickets in progress</strong> (Tickets in uitvoering) met één rij per ticket. Daaronder staan de codesessies op je computers.",
       "Op een telefoon opent Dev op het menu. Kies daar <strong>Work</strong> of een ticket.",
@@ -253,5 +254,17 @@
       "<strong>Gebruik en kosten</strong> uit T3 Code toont Nessie niet. Het tegoed dat Nessie Computer uit je codeerapps leest, staat onder <strong>Live load</strong>."
     ],
     "more": "Voor het instellen van agents en ticketworkflows, zie <development>Ontwikkeling</development>. Voor de computers zelf, zie <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Voorkeursmodellen en inspanningsniveaus voor agenten instellen",
+    "intro": "Open <strong>Dev → Modelvoorkeuren</strong> — of klik bovenaan op <strong>Werk</strong> of <strong>Machines</strong> op <strong>Modelvoorkeuren</strong> — om te kiezen welk model en inspanningsniveau de ontwikkelagenten van je team gebruiken. Wijzigingen worden automatisch opgeslagen.",
+    "steps": [
+      "Bekijk bovenaan <strong>Beschikbare modellen</strong> voor de modellen en exacte inspanningsniveaus die verbonden computers en lokale hosts melden.",
+      "Orden de tabel <strong>Prioriteit</strong> door rijen te slepen of met de knoppen omhoog/omlaag. Bij gelijke geschiktheid wint de bovenste rij.",
+      "Kies een model, een ingebouwd of eigen werktype, het inspanningsniveau (met optionele <strong>tot</strong>-escalatie) en notities.",
+      "Gebruik <strong>Rij toevoegen</strong> voor extra rijen of <strong>Herstellen naar Nessie-standaarden</strong> met behoud of verwijdering van eigen rijen.",
+      "Controleer onderaan <strong>Promptvoorbeeld</strong> voor de exacte Markdown-tabel die de ontwikkelagenten van je team ontvangen."
+    ],
+    "rules": "Voorkeuren gelden strikt per team. Elk teamlid kan de tabel lezen; alleen teambeheerders kunnen deze aanpassen. Door het team geschreven tekst wordt in backticks geplaatst als gegevens en overschrijft nooit rechten of goedkeuringen."
   }
 }

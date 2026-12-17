@@ -31,6 +31,10 @@ export class UoaBillingError extends Error {
     super(message)
     this.name = 'UoaBillingError'
   }
+
+  get upstreamStatus(): number | undefined {
+    return this.upstream?.statusCode
+  }
 }
 
 export const invalidUoaBillingResponse = (description: string): never => {

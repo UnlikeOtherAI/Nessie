@@ -1,5 +1,9 @@
 [
   {
+    "migration": "20261216210000_dev_team_registrations_and_monitor",
+    "reason": "Drain old Dev API and worker replicas before permitting registrations of one connection in several teams. The old unregister path revokes connection grants across every team. The original monitor ciphertext keeps its old shape."
+  },
+  {
     "migration": "20261216173000_support_triage",
     "reason": "Drain old replicas because they expect a unique, non-null ticket ID on every conversation link. A Support dismissal has no ticket and multiple reports can now share a ticket."
   },

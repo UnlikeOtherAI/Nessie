@@ -83,7 +83,7 @@ export const WorkflowClassifierPorts = ({
     <>
       {ports.length === 0 ? (
         <div
-          className="absolute inset-x-3 flex items-center text-[11px] text-[var(--muted)]"
+          className="absolute inset-x-3 flex items-center text-[11px] text-[var(--tx2)]"
           style={{ height: CANVAS_CLASSIFIER_PORT_ROW_HEIGHT, top: rowTop(0) }}
         >
           {t('classify.noPathOut')}
@@ -113,7 +113,7 @@ export const WorkflowClassifierPorts = ({
           >
             <div className="flex h-full items-center justify-end gap-1.5 pl-3 pr-3">
               {isTaken && taken.value !== null ? (
-                <span className="text-[10px] font-medium text-[var(--muted)]">
+                <span className="text-[10px] font-medium text-[var(--tx2)]">
                   {t('classify.takenValue', { value: Math.round(taken.value) })}
                 </span>
               ) : null}
@@ -121,7 +121,7 @@ export const WorkflowClassifierPorts = ({
                 className="max-w-[150px] truncate rounded-md px-2 py-0.5 text-[11px] font-medium leading-4"
                 style={{
                   backgroundColor: isTaken ? theme.border : theme.badgeBackground,
-                  color: isTaken ? 'var(--surface-inverse)' : 'var(--ink)',
+                  color: isTaken ? 'var(--on-accent)' : 'var(--tx)',
                 }}
                 title={label}
               >
@@ -149,7 +149,7 @@ export const WorkflowClassifierPorts = ({
                   style={{
                     backgroundColor: isInvalid
                       ? 'var(--danger-strong)'
-                      : isConnected || isHovered ? theme.border : 'var(--surface-inverse)',
+                      : isConnected || isHovered ? theme.border : 'var(--panel)',
                     borderColor: isInvalid ? 'var(--danger-strong)' : theme.border,
                   }}
                 />
@@ -165,7 +165,7 @@ export const WorkflowClassifierPorts = ({
                 />
                 <button
                   aria-label={addLabel}
-                  className="workflow-node-action pointer-events-auto absolute top-1/2 inline-flex items-center justify-center rounded-full border border-dashed border-[var(--border-strong)] bg-[var(--surface-inverse)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                  className="workflow-node-action pointer-events-auto absolute top-1/2 inline-flex items-center justify-center rounded-full border border-dashed border-[var(--border-strong)] bg-[var(--panel)] text-[var(--tx2)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   data-workflow-node-add={node.id}
                   data-workflow-port={port.id}
                   onClick={(event) => onAddAfter(node.id, event.currentTarget, port.id)}
@@ -188,7 +188,7 @@ export const WorkflowClassifierPorts = ({
 
       {stopped.length > 0 ? (
         <div
-          className="pointer-events-none absolute inset-x-3 flex items-center text-[11px] text-[var(--muted)]"
+          className="pointer-events-none absolute inset-x-3 flex items-center text-[11px] text-[var(--tx2)]"
           data-workflow-stops
           style={{
             height: CANVAS_CLASSIFIER_STOPS_HEIGHT,

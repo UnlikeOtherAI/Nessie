@@ -1,3 +1,4 @@
+import { LiveVerificationPill } from '../../ticket-work/LiveVerificationPill'
 import type { InactiveAssignmentRule } from '@nessie/schemas'
 import { InactiveAssignmentRules } from '../../ticket-work/InactiveAssignmentRules'
 import { useMemo, useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
@@ -100,6 +101,7 @@ export const KanbanCardContent = ({
       <div className="break-words text-sm font-semibold leading-snug text-[color:var(--tx)] line-clamp-3">
         {task.title ?? task.purpose ?? t('task.untitled')}
       </div>
+      <LiveVerificationPill state={task.liveVerificationState} />
       {excerpt ? (
         <div className="break-words text-xs font-normal leading-snug text-[color:var(--tx2)] line-clamp-4">
           {excerpt}
@@ -167,6 +169,7 @@ export const KanbanLineContent = ({ task, work, inactiveAssignmentRules }: Pick<
       >
         {title}
       </span>
+      <LiveVerificationPill state={task.liveVerificationState} />
       {work ? <TicketWorkCardDot work={work} /> : null}
       <InactiveAssignmentRules rules={inactiveAssignmentRules} />
     </>

@@ -13,6 +13,7 @@ import { UoaSessionIdentitySchema } from '@nessie/schemas'
 import { endAgentCredentialGrants, issueAgentConnectionGrant, type AgentGrantDeps } from './agent-connection-grant.js'
 import { hashAuthorizationCode } from './authorization-decision.js'
 import { mintMailboxGrants } from './mailbox-grants.js'
+import { APPROVAL_ACCESS_SCOPES } from '../../mcp/scopes.js'
 
 /**
  * The OAuth 2.1 authorization-code grant with PKCE — how ChatGPT, Claude and
@@ -42,7 +43,7 @@ const ALL_SCOPES = Object.keys(AgentAccessScope) as AgentAccessScope[]
 // person chooses it and the mailboxes it may read.
 const DEFAULT_SCOPES = ALL_SCOPES.filter(scope =>
   scope !== 'coding_sessions_read' && scope !== 'coding_sessions_execute'
-  && scope !== 'finance_read' && scope !== 'finance_write')
+  && scope !== 'finance_read' && scope !== 'finance_write' && !APPROVAL_ACCESS_SCOPES.includes(scope))
 
 /** RFC 7636 §4.1: 43–128 characters from the unreserved set. */
 const CODE_VERIFIER_PATTERN = /^[A-Za-z0-9\-._~]{43,128}$/
@@ -62,7 +63,7 @@ export type AuthorizationRequestRefusal = {
  * routinely add `openid` or `offline_access` on their own, and RFC 6749 §3.3
  * lets the server grant a different set, which the token response then states.
  * A request naming none of ours asks for the existing workspace scopes, which
- * the person narrows on the consent screen. Coding and Finance scopes require explicit names.
+ * the person narrows on the consent screen. Coding, Finance and approval scopes require explicit names.
  */
 export const requestedScopesOf = (scope: unknown): AgentAccessScope[] => {
   const named = typeof scope === 'string'

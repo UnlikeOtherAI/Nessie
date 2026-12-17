@@ -68,8 +68,13 @@ export const applyTicketWorkColumnEntry = async (
     // A trigger deleted without ending its records first, or one whose
     // configuration no longer parses, says nothing about where work ends.
     const config = TicketChangedStoredConfigSchema.safeParse(record.trigger?.config)
-    if (!config.success) continue
-    if (endsWorkIn(config.data.endOn, column)) {
+    // Work-unit writers must survive every review column, including a
+    // legacy trigger's configured end column. Ending the work at Done lets
+    // reconciliation archive the original T3 session before releasing it.
+    const workflowWriter = await tx.devTicketWriter.findFirst({ where: {
+      taskId: input.taskId, workId: record.id, workUnitId: { not: null }, releasedAt: null,
+    }, select: { id: true } })
+    if (workflowWriter ? column.category === 'done' : config.success && endsWorkIn(config.data.endOn, column)) {
       const status = column.category === 'done' ? 'done' : 'cancelled'
       const mergeEvidence = status === 'done' && record.id === input.mergedWork?.workId
         ? input.mergedWork.evidence : undefined

@@ -6,6 +6,7 @@
   "where": {
     "title": "Gdzie go znaleźć",
     "items": [
+      "W sekcji Dev otwórz Pracę i wybierz Przepływy pracy. Zacznij od szablonu lub pustego obszaru roboczego. Dotknij kroku, aby go edytować. Zapisz szkic i opublikuj wersję. Plan zgłoszenia zmienisz w jego zależnościach.",
       "Otwórz <strong>Dev</strong> w głównym pasku bocznym, pod <strong>Projects</strong> (Projekty). Otwiera się na <strong>Work</strong> (Praca).",
       "Menu Dev ma trzy strony: <strong>Work</strong>, <strong>Machines</strong> (Maszyny) i <strong>Failing CI</strong> (Nieudane CI), potem <strong>Needs you</strong> (Czeka na ciebie) i <strong>Tickets in progress</strong> (Zgłoszenia w toku) z jednym wierszem na zgłoszenie. Dalej są sesje programistyczne na twoich komputerach.",
       "Na telefonie Dev otwiera się na swoim menu. Wybierz w nim <strong>Work</strong> albo zgłoszenie.",
@@ -253,5 +254,17 @@
       "<strong>Zużycia i kosztów</strong> z T3 Code Nessie nie pokazuje. Limit, który Nessie Computer odczytuje z twoich aplikacji programistycznych, jest w <strong>Live load</strong>."
     ],
     "more": "O konfigurowaniu agentów i przepływów pracy zgłoszeń zobacz <development>Tworzenie oprogramowania</development>. O samych komputerach zobacz <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Wybierz preferowane modele i poziomy wysiłku dla agentów",
+    "intro": "Otwórz <strong>Dev → Preferencje modeli</strong> — lub kliknij <strong>Preferencje modeli</strong> u góry widoku <strong>Praca</strong> albo <strong>Maszyny</strong> — aby określić, jaki model i poziom wysiłku wybierają agenci programistyczni zespołu. Zmiany zapisują się automatycznie.",
+    "steps": [
+      "Sprawdź sekcję <strong>Dostępne modele</strong> u góry, aby zobaczyć modele i dokładne poziomy wysiłku zgłaszane przez podłączone komputery i lokalne hosty.",
+      "Ustal kolejność w tabeli <strong>Priorytet</strong>, przeciągając wiersze lub używając przycisków w górę i w dół. Przy równym dopasowaniu wygrywa wyższy wiersz.",
+      "Wybierz model, wbudowany lub własny typ pracy, poziom wysiłku (z opcjonalnym progiem <strong>do</strong> dla trudniejszych zadań) oraz notatki.",
+      "Użyj <strong>Dodaj wiersz</strong>, aby dodać kolejne wpisy, lub <strong>Przywróć domyślne Nessie</strong>, zachowując albo usuwając własne wiersze.",
+      "Sprawdź <strong>Podgląd promptu</strong> na dole, aby zobaczyć dokładną tabelę Markdown przekazywaną agentom programistycznym zespołu."
+    ],
+    "rules": "Preferencje obowiązują wyłącznie w wybranym zespole. Każdy członek zespołu może odczytać tabelę, a edytować ją mogą wyłącznie osoby zarządzające zespołem. Teksty zespołu są ujęte w odwrócone apostrofy jako dane i nigdy nie omijają uprawnień ani zatwierdzeń."
   }
 }

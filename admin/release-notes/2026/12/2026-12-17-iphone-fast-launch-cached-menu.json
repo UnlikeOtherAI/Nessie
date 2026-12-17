@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Faster iPhone launch with a single app-icon splash and cached native menu",
+  "changes": [
+    "Removed the secondary ribbon launch graphic on mobile so cold starts show only the centred app icon and fade directly into the app.",
+    "Cached the iPhone native Channels menu, theme, and tab order on device so the app opens straight into the cached native menu and refreshes live data in the background.",
+    "Cached linked admin modules in direct-device iOS builds and overlapped linked-module reads with accepted-release startup to cut WebView boot latency."
+  ]
+}

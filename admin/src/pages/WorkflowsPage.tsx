@@ -59,7 +59,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const isWorkflowAdmin =
     isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
-  // The visual designer needs a wide screen; a phone shows no way into it.
+
   const designerAvailable = useWorkflowDesignerAvailable()
 
   const [searchParams, setSearchParams] = useSearchParams()

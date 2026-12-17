@@ -25,7 +25,7 @@ describe('ChatGPT Dev reads in the selected team', { skip: !process.env.DATABASE
   let alpha: Awaited<ReturnType<typeof createTeam>>, beta: typeof alpha
   let first: Awaited<ReturnType<typeof createWork>>, second: typeof first, third: typeof first
   let unplaced: typeof first, concealed: typeof first, foreign: typeof first
-  let workerId: string
+  let workerId: string, backupId: string
   const createTeam = async (name: string) => {
     const project = await prisma.project.create({ data: { organizationId, name,
       members: { create: { userId } } } })
@@ -35,8 +35,16 @@ describe('ChatGPT Dev reads in the selected team', { skip: !process.env.DATABASE
     prisma.executor.create({ data: { organizationId, pairingOwnerUserId: userId, pairingTeamId: teamId, label,
       scopeKind: 'private', devKind: 'personal', status: 'online', lastSeenAt } })
   const environment = async (teamId: string, machineId: string | null) => {
+    const host = machineId ? `t3-${machineId}.example.test` : null
+    if (machineId && host) {
+      await prisma.executor.update({ where: { id: machineId }, data: {
+        t3ConnectHost: host, t3ConnectObservedAt: new Date(),
+      } })
+    }
     const instance = await prisma.mcpServerInstance.create({ data: { organizationId, catalogEntryId: catalogId,
-      scopeType: 'user', scopeId: userId, installedBy: userId } })
+      scopeType: 'user', scopeId: userId, installedBy: userId, lifecycleState: 'active',
+      ...(host ? { transportConfig: { transport: 'http', url: `https://${host}/mcp` } } : {}),
+    } })
     return prisma.devEnvironment.create({ data: { organizationId, teamId, machineId, instanceId: instance.id } })
   }
   const createWork = async (title: string, teamId: string, projectId: string, environmentId: string, state = 'working') => {
@@ -71,6 +79,7 @@ describe('ChatGPT Dev reads in the selected team', { skip: !process.env.DATABASE
     const worker = await createMachine('Atlas', alpha.id, new Date())
     workerId = worker.id
     const backup = await createMachine('Borealis', alpha.id, new Date(0))
+    backupId = backup.id
     const remote = await createMachine('Other team computer', beta.id, new Date())
     const env = await environment(alpha.id, worker.id)
     const spare = await environment(alpha.id, backup.id)
@@ -127,18 +136,24 @@ describe('ChatGPT Dev reads in the selected team', { skip: !process.env.DATABASE
     ])
     assert.equal(rows[1]!.status, 'stale')
     assert.equal(rows[1]!.lastSeenAt, new Date(0).toISOString())
-    assert.equal(rows[1]!.work[0]?.ticket.title, 'Bind pages')
+    assert.deepEqual(rows[1]!.work, [])
     const serialized = JSON.stringify(report)
     for (const secret of ['private', workerId, foreign.title, concealed.title, 'sessions.running']) {
       assert.ok(!serialized.includes(secret), secret)
     }
     const paged = await machines.run(ctx, { limit: 1 }) as { nextOffset: number }
     assert.deepEqual(await machines.run(ctx, { offset: paged.nextOffset }), { machines: [rows[1]], nextOffset: null })
-    await prisma.devThreadLink.update({ where: { id: third.session.id }, data: { state: 'closed' } })
+    await prisma.executor.update({ where: { id: backupId }, data: { lastSeenAt: new Date() } })
     try {
+      const active = await machines.run(ctx, { machineName: 'Borealis' }) as { machines: typeof rows }
+      assert.equal(active.machines[0]?.work[0]?.ticket.title, 'Bind pages')
+      await prisma.devThreadLink.update({ where: { id: third.session.id }, data: { state: 'closed' } })
       assert.deepEqual(await machines.run(ctx, { machineName: 'Borealis' }),
-        { machines: [{ ...rows[1], work: [] }], nextOffset: null })
-    } finally { await prisma.devThreadLink.update({ where: { id: third.session.id }, data: { state: 'working' } }) }
+        { machines: [{ ...active.machines[0], work: [] }], nextOffset: null })
+    } finally {
+      await prisma.devThreadLink.update({ where: { id: third.session.id }, data: { state: 'working' } })
+      await prisma.executor.update({ where: { id: backupId }, data: { lastSeenAt: new Date(0) } })
+    }
   })
   it('pages work by ticket, retains unknown machines, and looks up a recorded session without refreshing it', async () => {
     const ids: string[] = []

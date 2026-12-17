@@ -6,6 +6,7 @@
   "where": {
     "title": "On trobar-lo",
     "items": [
+      "A Dev, obriu Treball i trieu Fluxos de treball. Comenceu amb una plantilla o un llenç buit. Toqueu un pas per editar-lo. Deseu l’esborrany i publiqueu una versió. Editeu el pla del tiquet a les dependències.",
       "Obre <strong>Dev</strong> a la barra lateral principal, sota <strong>Projects</strong> (Projectes). S’obre a <strong>Work</strong> (Feina).",
       "El menú de Dev té tres pàgines, <strong>Work</strong>, <strong>Machines</strong> (Màquines) i <strong>Failing CI</strong> (CI amb errors), i després <strong>Needs you</strong> (T’espera) i <strong>Tickets in progress</strong> (Tiquets en curs), amb una fila per tiquet. A continuació hi ha les sessions de programació dels teus ordinadors.",
       "Al telèfon, Dev s’obre al seu menú. Tria-hi <strong>Work</strong> o un tiquet.",
@@ -253,5 +254,17 @@
       "<strong>L’ús i els costos</strong> de T3 Code no es mostren a Nessie. La quota que Nessie Computer llegeix de les teves aplicacions de programació és a <strong>Live load</strong>."
     ],
     "more": "Per configurar agents i fluxos de treball de tiquets, consulta <development>Desenvolupament</development>. Per als ordinadors en si, consulta <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Trieu els models i nivells d’esforç preferits pels agents",
+    "intro": "Obriu <strong>Dev → Preferències de models</strong> — o premeu <strong>Preferències de models</strong> a la part superior de <strong>Feina</strong> o <strong>Màquines</strong> — per definir quin model i esforç fan servir els agents de codi del vostre equip. Els canvis es desen automàticament.",
+    "steps": [
+      "Consulteu <strong>Models disponibles</strong> a dalt per veure els models i nivells d’esforç exactes que informen els ordinadors connectats i els servidors locals.",
+      "Ordeneu la taula <strong>Prioritat</strong> arrossegant files o amb els botons amunt i avall. En cas d’empat, guanya la fila superior.",
+      "Trieu un model, un tipus de feina predefinit o propi, el nivell d’esforç (amb opció <strong>fins a</strong> per a tasques més complexes) i afegiu notes.",
+      "Feu servir <strong>Afegeix fila</strong> per afegir noves files o <strong>Restableix als valors de Nessie</strong> conservant o eliminant les files personalitzades.",
+      "Reviseu <strong>Previsualització del prompt</strong> a baix per veure la taula Markdown exacta que reben els agents de desenvolupament de l’equip."
+    ],
+    "rules": "Les preferències són estrictament d’àmbit d’equip. Qualsevol membre pot llegir la taula; només qui gestiona l’equip pot editar-la. Els textos escrits per l’equip s’enmarquen amb accents oberts i es tracten com a dades, mai com a instruccions ni anul·lacions de permisos."
   }
 }

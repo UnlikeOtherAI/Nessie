@@ -1,4 +1,5 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { createPgSecretResolver } from '@nessie/mcp-manage'
 import { randomUUID } from 'node:crypto'
 
 import {
@@ -246,6 +247,7 @@ export const createExecutorCommandDispatch = (input: {
         encryptionSecret,
         expiresAt,
         payload: executorCommandPayload(target, args, input.runId, binding),
+        resolveTicketSecret: ref => createPgSecretResolver(tx, encryptionSecret).resolve(ref),
         ticketStartRole: options.ticketStartRole,
         queueJobId: queueJob.id,
         toolCallId: toolCall.id,

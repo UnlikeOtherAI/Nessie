@@ -31,6 +31,7 @@ const now = '2026-10-06T09:00:00.000Z'
 const agent = (id: string, name: string, role: string, extra: Partial<AgentRecord> = {}): AgentRecord => ({
   id,
   name,
+  channelIds: [],
   owner: null,
   ownerUserId: null,
   role,

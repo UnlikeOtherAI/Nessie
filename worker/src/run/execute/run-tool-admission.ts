@@ -27,7 +27,7 @@ export const PEER_PROJECT_TOOL_IDS: ReadonlySet<string> = new Set([
   'ticket_list', 'ticket_search', 'ticket_read', 'ticket_board_read', 'ticket_board_create',
   'ticket_create', 'ticket_update', 'ticket_assign', 'ticket_move', 'ticket_transition',
   'ticket_checklist_read', 'ticket_checklist_apply', 'ticket_checklist_step_update',
-  'ticket_evals_read', 'ticket_evals_update',
+  'ticket_evals_read', 'ticket_evals_update', 'ticket_verify_live',
   'ticket_labels_read', 'ticket_label_create', 'ticket_comment_list', 'ticket_comment_add',
   'ticket_attachment_list', 'ticket_attachment_add', 'ticket_document_link_add',
 ])

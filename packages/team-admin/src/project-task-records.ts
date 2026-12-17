@@ -1,3 +1,4 @@
+import { LiveVerificationProofSchema, type LiveVerificationState } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   ClientTaskReferenceSchema, type ClientTaskReference,
@@ -69,6 +70,7 @@ export type ProjectTaskRecord = {
   /** Files linked to the ticket (`Attachment.taskId`), comment files included. */
   attachmentCount: number
   /** How many of the ticket's evals are ticked; null when it has none. */
+  liveVerificationState?: LiveVerificationState
   evalProgress: TaskEvalProgress | null
   /** Whether the viewer this record was mapped for may change the ticket. */
   viewerCanEdit: boolean
@@ -87,6 +89,8 @@ export const taskTypeSummarySelect = {
 } satisfies Prisma.TaskTypeSelect
 
 export const projectTaskInclude = {
+  project: { select: { liveVerificationRequired: true, liveVerificationTarget: true,
+    liveVerificationTargetRevision: true } },
   assignee: { select: { displayName: true } },
   assigneeAgent: { select: { name: true } },
   owner: { select: { displayName: true } },
@@ -183,6 +187,16 @@ export const countTaskAttachments = async (
 export const mapProjectTask = (task: TaskWithPeople): ProjectTaskRecord =>
   mapProjectTaskWithContext(task, {})
 
+function taskVerificationState(task: TaskWithPeople): LiveVerificationState | undefined {
+  const project = task.project
+  if ((!task.liveVerificationRequired && !project?.liveVerificationRequired) || task.status === 'done') return undefined
+  if (!project?.liveVerificationTarget) return 'target_required'
+  const proof = LiveVerificationProofSchema.safeParse(task.liveVerification).data
+  return proof?.targetRevision === project.liveVerificationTargetRevision
+    && proof.evalRevision === task.liveVerificationRevision ? proof.state
+    : task.status === 'review' ? 'awaiting_deployment' : undefined
+}
+
 export const mapProjectTaskWithContext = (
   task: TaskWithPeople,
   context: ProjectTaskMapContext,
@@ -243,6 +257,7 @@ export const mapProjectTaskWithContext = (
   commentCount: task._count.comments,
   attachmentCount: context.attachmentCount ?? 0,
   // A fake that never selected the relation reads as a ticket with no evals.
+  liveVerificationState: taskVerificationState(task),
   evalProgress: taskEvalProgress(task.evals ?? []),
   viewerCanEdit: context.viewerCanEdit ?? true,
   createdAt: task.createdAt.toISOString(),

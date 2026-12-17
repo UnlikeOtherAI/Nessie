@@ -6,6 +6,7 @@
   "where": {
     "title": "Ku ta gjeni",
     "items": [
+      "Te Dev, hapni Punën dhe zgjidhni Rrjedhat e punës. Nisni me një shabllon ose kanavacë bosh. Prekni një hap për ta ndryshuar. Ruani draftin dhe publikoni një version. Ndryshoni planin e kërkesës te varësitë e saj.",
       "Hapni <strong>Dev</strong> në shiritin kryesor anësor, poshtë <strong>Projektet</strong>. Hapet te <strong>Puna</strong>.",
       "Menuja e Dev ka tri faqe, <strong>Puna</strong>, <strong>Makinat</strong> dhe <strong>CI që dështon</strong>, pastaj <strong>Kanë nevojë për ju</strong> dhe <strong>Biletat në proces</strong> me një rresht për çdo biletë. Pas tyre renditen seancat e kodimit në kompjuterët tuaj.",
       "Në telefon, Dev hapet te menuja e vet. Zgjidhni aty <strong>Puna</strong> ose një biletë.",
@@ -253,5 +254,17 @@
       "<strong>Përdorimi dhe kostot</strong> nga T3 Code nuk shfaqen në Nessie. Kuota që Nessie Computer lexon nga aplikacionet tuaja të kodimit gjendet te <strong>Ngarkesa drejtpërdrejt</strong>."
     ],
     "more": "Për konfigurimin e agjentëve dhe rrjedhave të punës për biletat, shihni <development>Zhvillimi</development>. Për vetë kompjuterët, shihni <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Zgjidhni modelet dhe nivelet e përpjekjes të preferuara për agjentët",
+    "intro": "Hapni <strong>Dev → Preferencat e modeleve</strong> — ose shtypni <strong>Preferencat e modeleve</strong> në krye të <strong>Puna</strong> ose <strong>Makina</strong> — për të vendosur cilin model dhe nivel përpjekjeje përdorin agjentët e kodimit të ekipit. Ndryshimet ruhen automatikisht.",
+    "steps": [
+      "Shikoni <strong>Modelet e disponueshme</strong> lart për modelet dhe nivelet e sakta të përpjekjes të raportuara nga kompjuterët e lidhur dhe hostet lokale.",
+      "Renditni tabelën <strong>Prioriteti</strong> duke zvarritur rreshtat ose me butonat lart/poshtë. Kur dy rreshta përshtaten njësoj, fiton rreshti më lart.",
+      "Zgjidhni një model, një lloj pune të gatshëm ose tuajin, nivelin e përpjekjes (me opsion <strong>deri në</strong>) dhe shënime.",
+      "Përdorni <strong>Shto rresht</strong> për rreshta të rinj ose <strong>Rikthe parazgjedhjet e Nessie</strong> duke mbajtur ose hequr rreshtat tuaj.",
+      "Shikoni <strong>Pamja e prompt-it</strong> poshtë për tabelën e saktë Markdown që u jepet agjentëve të zhvillimit të ekipit."
+    ],
+    "rules": "Preferencat vlejnë rreptësisht për ekipin e zgjedhur. Çdo anëtar mund ta lexojë tabelën; vetëm menaxherët e ekipit mund ta ndryshojnë. Tekstet e ekipit vendosen mes backticks si të dhëna dhe nuk anashkalojnë kurrë lejet ose miratimet."
   }
 }

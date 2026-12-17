@@ -6,6 +6,7 @@
   "where": {
     "title": "Mistä se löytyy",
     "items": [
+      "Avaa Dev-osiossa Työ ja valitse Työnkulut. Aloita mallista tai tyhjältä pohjalta. Muokkaa vaihetta napauttamalla sitä. Tallenna luonnos ja julkaise versio. Muokkaa tiketin suunnitelmaa sen riippuvuuksissa.",
       "Avaa <strong>Dev</strong> pääsivupalkista kohdan <strong>Projektit</strong> alta. Se avautuu sivulle <strong>Työ</strong>.",
       "Devin valikossa on kolme sivua, <strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten <strong>Tarvitsee sinua</strong> ja <strong>Keskeneräiset tiketit</strong>, joissa on yksi rivi tikettiä kohti. Tietokoneidesi koodausistunnot on lueteltu niiden jälkeen.",
       "Puhelimella Dev avautuu valikkoonsa. Valitse sieltä <strong>Työ</strong> tai tiketti.",
@@ -253,5 +254,17 @@
       "<strong>Käyttöä ja kustannuksia</strong> T3 Codesta ei näytetä Nessiessä. Kiintiö, jonka Nessie Computer lukee koodaussovelluksistasi, on kohdassa <strong>Reaaliaikainen kuormitus</strong>."
     ],
     "more": "Agenttien ja tiketityönkulkujen asettamisesta katso <development>Kehitys</development>. Itse tietokoneista katso <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Valitse agenttien suosimat mallit ja panostustasot",
+    "intro": "Avaa <strong>Dev → Malliasetukset</strong> — tai paina <strong>Malliasetukset</strong> <strong>Työ</strong>- tai <strong>Koneet</strong>-näkymän yläreunassa — määrittääksesi, mitä mallia ja panostustasoa tiimin koodausagentit käyttävät kullekin tehtävätyypille. Muutokset tallentuvat automaattisesti.",
+    "steps": [
+      "Tarkista ylhäältä <strong>Saatavilla olevat mallit</strong> nähdäksesi yhdistettyjen tietokoneiden ja paikallisten palvelinten raportoimat mallit ja niiden tarkat panostustasot.",
+      "Järjestä <strong>Prioriteetti</strong>-taulukko vetämällä rivejä tai ylös/alas-painikkeilla. Tasatilanteessa ylempi rivi voittaa.",
+      "Valitse malli, valmis tai oma tehtävätyyppi, panostustaso (valinnaisella <strong>enintään</strong>-tasolla vaativampaan työhön) sekä muistiinpanot.",
+      "Lisää rivejä painikkeella <strong>Lisää rivi</strong> tai palauta oletukset toiminnolla <strong>Palauta Nessien oletukset</strong>.",
+      "Tarkista alhaalta <strong>Kehotteen esikatselu</strong> nähdäksesi tarkan Markdown-taulukon, jonka tiimin kehitysagentit saavat."
+    ],
+    "rules": "Asetukset koskevat vain valittua tiimiä. Kaikki jäsenet voivat lukea taulukkoa, mutta vain tiimin ylläpitäjät voivat muokata sitä. Tiimin kirjoittamat tekstit merkitään dataksi gravismerkeillä eivätkä ne koskaan ohita käyttöoikeuksia tai hyväksyntöjä."
   }
 }

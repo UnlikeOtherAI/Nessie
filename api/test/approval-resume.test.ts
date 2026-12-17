@@ -408,3 +408,53 @@ if (process.env.NESSIE_NESTED_RESOURCE_EVIDENCE) {
     await prisma.user.deleteMany({ where: { id: { in: [seed.userId, pages.author] } } })
   })
 }
+
+
+const lostAuthorityCases = ['connection only', 'connection and team membership', 'connection and organisation membership'] as const
+for (const ended of lostAuthorityCases) {
+  runDatabaseTest('delivery settles a committed paired approval after losing ' + ended, async t => {
+    const prisma = new PrismaClient()
+    const seed = await seedTeam(prisma)
+    const resolver = await prisma.user.create({ data: { email: `resolver-${randomUUID()}@example.test` } })
+    t.after(async () => {
+      await cleanup(prisma, seed)
+      await prisma.user.delete({ where: { id: resolver.id } })
+      await prisma.$disconnect()
+    })
+    await prisma.organizationMember.create({ data: {
+      organizationId: seed.organizationId, userId: resolver.id, role: 'owner',
+    } })
+    await prisma.teamMember.create({ data: { teamId: seed.teamId, userId: resolver.id, role: 'owner' } })
+    const { approval, run } = await seedSuspendedApproval(prisma, seed)
+    const credential = await prisma.agentAccessCredential.create({ data: {
+      organizationId: seed.organizationId, teamId: seed.teamId, projectId: seed.projectId, userId: resolver.id,
+      label: 'Revoked approval credential', tokenPrefix: 'nag1_test', tokenHash: randomUUID(),
+      scopes: ['approvals_write'], tokenVersion: 0, expiresAt: new Date(Date.now() + 60_000),
+    } })
+    const actor = actorFor({ ...seed, userId: resolver.id })
+    await prisma.approvalRequest.update({ where: { id: approval.id }, data: {
+      status: 'approved', resolution: 'approved', resolverId: resolver.id, resolvedAt: new Date(),
+      effectActorContext: { ...actor, actionContext: { ...actor.actionContext, agentCredentialId: credential.id } },
+    } })
+    await prisma.agentAccessCredential.update({ where: { id: credential.id }, data: { revokedAt: new Date() } })
+    if (ended === 'connection and team membership') {
+      await prisma.teamMember.delete({ where: { teamId_userId: { teamId: seed.teamId, userId: resolver.id } } })
+      const member = await prisma.organizationMember.findUniqueOrThrow({
+        where: { organizationId_userId: { organizationId: seed.organizationId, userId: resolver.id } },
+      })
+      assert.equal(member.deactivatedAt, null)
+    }
+    if (ended === 'connection and organisation membership') await prisma.organizationMember.updateMany({
+      where: { organizationId: seed.organizationId, userId: resolver.id }, data: { deactivatedAt: new Date() },
+    })
+    await sweepApprovalEffects(prisma)
+    const settled = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })
+    assert.equal(settled.status, 'approved')
+    assert.ok(settled.effectCompletedAt, settled.resolutionNote ?? 'effect did not settle')
+    assert.equal(settled.effectRetryAt, null)
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
+    const continuations = await prisma.run.count({ where: { continuationOfRunId: run.id } })
+    assert.equal(continuations, ended === 'connection only' ? 1 : 0)
+    if (ended !== 'connection only') assert.match(settled.resolutionNote ?? '', /effect refused/)
+  })
+}

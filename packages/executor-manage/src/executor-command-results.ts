@@ -253,6 +253,7 @@ export const readExecutorCommandResult = async (
 export const markExecutorCommandUnknownOutcome = async (
   prisma: PrismaClient,
   commandId: string,
+  beforeStartOnly = false,
 ): Promise<void> => {
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`
@@ -262,27 +263,31 @@ export const markExecutorCommandUnknownOutcome = async (
       where: {
         id: commandId,
         state: { in: ['leased', 'accepted', 'started'] },
+        ...(beforeStartOnly ? { startedAt: null } : {}),
       },
       data: { state: 'unknown_outcome' },
     })
+    // The daemon must receive the server's started receipt before performing an
+    // action. The outcome fence above prevents a delayed start after release.
+    await tx.$executeRaw`WITH released AS (
+      DELETE FROM dev_session_slots slot USING executor_commands command
+      WHERE slot.command_id = ${commandId}::uuid AND slot.session_id = 't3-pending'
+        AND command.id = slot.command_id AND command.state = 'unknown_outcome' AND command.started_at IS NULL
+      RETURNING slot.command_id
+    ) DELETE FROM dev_t3_launch_routes route USING released WHERE route.command_id = released.command_id`
   })
 }
 
-const readResultOrMarkUnknownOutcome = async (
-  prisma: PrismaClient,
-  commandId: string,
-): Promise<void> => prisma.$transaction(async (tx) => {
-  await tx.$executeRaw(Prisma.sql`
-    SELECT pg_advisory_xact_lock(hashtextextended(${`executor-command:${commandId}`}, 0))
-  `)
-  await tx.executorCommand.updateMany({
-    where: {
-      id: commandId,
-      state: { in: ['leased', 'accepted', 'started'] },
-    },
-    data: { state: 'unknown_outcome' },
-  })
-})
+/** A signed heartbeat can retire commands whose waiting worker stopped before their deadline. */
+export const expireUnstartedT3Commands = async (prisma: PrismaClient, executorId: string, now: Date) => {
+  const commands = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT c.id FROM dev_session_slots slot JOIN executor_commands c ON c.id = slot.command_id
+    WHERE slot.executor_id = ${executorId}::uuid AND slot.session_id = 't3-pending'
+      AND c.payload_expires_at <= ${now} AND c.started_at IS NULL
+      AND c.state IN ('leased', 'accepted', 'unknown_outcome')
+    ORDER BY c.payload_expires_at LIMIT 32`
+  for (const { id } of commands) await markExecutorCommandUnknownOutcome(prisma, id, true)
+}
 
 export const waitForExecutorCommandResult = async (
   prisma: PrismaClient,
@@ -299,6 +304,6 @@ export const waitForExecutorCommandResult = async (
     await delay(250, undefined, { signal })
   }
   signal?.throwIfAborted()
-  await readResultOrMarkUnknownOutcome(prisma, commandId)
+  await markExecutorCommandUnknownOutcome(prisma, commandId)
   return readExecutorCommandResult(prisma, encryptionSecret, commandId, reader)
 }

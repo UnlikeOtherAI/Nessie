@@ -43,6 +43,7 @@ does not establish original-human continuity, source access, provider custody or
 operation authority. Those are checked by the canonical operation on every call.
 The consent labels and credential summaries keep read and execute independent.
 The [Builderella reads](../testing/builderella-builds.md#discovery) require `coding_sessions_read` and the same access as Dev. Paired programs cannot stop builds or obtain a confirmation proof.
+Team Dev model preferences (`nessie_dev_model_preferences_get` under `coding_sessions_read`, `nessie_dev_model_preferences_set` under `coding_sessions_execute`) live in the `coding-sessions` section and share the page's team-boundary and team-management service functions.
 The registered adapters and currently unbound production prerequisites are in
 [coding-session tools](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
 
@@ -546,8 +547,9 @@ through the `finance` section; the inventory, classes and checks are in
   is closed to programs until somebody decides otherwise.
 - **Evidence, then a last check.** An answer is committed to the audit chain
   before release, and its resources, sources, credential, scopes, team and person
-  are then proved again. A saved change that no longer passes keeps its receipt
-  for a later admitted read.
+  are then proved again. This check re-admits the original team's proof, so
+  an audit wait can outlast the first receipt. A saved change that no longer
+  passes keeps its receipt for a later admitted read.
 
 A paired program receives Finance as the person's own program, like mail and
 documents: it enters no Nessie room or agent context, so the in-house
@@ -584,7 +586,9 @@ connection.
 The handshake lists the available domains and their section ids from the same
 registry as `nessie_tool_section_list`. Tables appears where it is enabled.
 The `documents` domain includes the `documents` section for document sharing
-and the `spreadsheets` section for spreadsheet work.
+and the `spreadsheets` section for spreadsheet work. The `approvals` section
+exposes the granting person's selected-team queue and the shared decision
+writers. See [human approval decisions](mcp-human-approvals.md).
 
 Scripts can still call a section tool directly by name with `tools/call`.
 Direct calls and runners use the same team, scope, access and result handling.

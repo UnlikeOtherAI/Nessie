@@ -13,6 +13,7 @@ export type AgentAccessScope =
   | 'boards_read' | 'boards_write' | 'documents_read' | 'documents_write'
   | 'clients_read' | 'clients_write' | 'clients_send' | 'website_tools'
   | 'coding_sessions_read' | 'coding_sessions_execute' | 'agents_read' | 'agents_write'
+  | 'approvals_read' | 'approvals_write'
   | 'calendar_read' | 'calendar_write' | 'mail_read' | 'mail_write' | 'mail_send'
   | 'channels_read' | 'channels_write' | 'finance_read' | 'finance_write'
 

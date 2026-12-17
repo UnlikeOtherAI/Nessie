@@ -33,6 +33,8 @@ A new server capability ships with its UI surface in the same change, or with an
 - **Lint & tests:** Run `pnpm lint` and `pnpm test:changed` (with `DATABASE_URL` exported whenever DB suites are in scope; unset skips Postgres suites). Verify only components affected by your diff — skip unchanged native builds/MSI compilers. UI/Playwright tests never run in CI.
 - **Visual & agent verification:** Verify frontend changes with **headless Playwright** against `http://localhost:<admin port>/<path>` (no screenshots committed to Git; embed <= 20 Before/After images in the Forgejo PR description). Verify agent behaviour changes in a real Nessie conversation before marking a PR ready.
 
+For isolated client ticket launches and machine provisioning, see [ticket writers](docs/standards/ticket-writers.md#client-tenancy-and-isolated-writers).
+
 ## Codebase layout
 
 - `api/` (`:5454`) — multi-tenant REST control plane, auth, MCP, ledger, audit

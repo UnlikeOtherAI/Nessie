@@ -1,6 +1,7 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import type { PrismaClient } from '@prisma/client'
 import {
+  APPROVAL_ACTIONS,
   ClientTaskReferenceSchema,
   CommsRecordValueSchema,
   isLifecycleField,
@@ -10,6 +11,7 @@ import {
 import { commsConversationClientRecord } from '@nessie/team-admin'
 
 import type { RouteDeps } from '../../routes/types.js'
+import { pairedApprovalPerson } from '../mcp-agent/approval-authority.js'
 import { createClientTaskService } from './client-tasks.js'
 import { createCrmRecordService } from './crm-records/service.js'
 import { CrmRecordError } from './crm-records/provider.js'
@@ -107,6 +109,24 @@ const settle = async (
     data: { ...outcome, settledAt: new Date() } })
 }
 
+/** The shared claim writes this receipt only after checking approvals_write under lock. */
+const approvedThroughPairedConnection = async (
+  prisma: PrismaClient, approvalId: string, actor: AuthorizedActionContext,
+) =>
+  pairedApprovalPerson(actor) && Boolean(await prisma.auditLog.findFirst({
+    where: {
+      organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId, actorType: 'user',
+      actorId: actor.actor.actorId, resourceType: 'approval', resourceId: approvalId, action: 'approval.approved',
+      outcome: 'success', entryHash: { not: null }, requestId: actor.actionContext.requestId,
+      AND: [
+        { metadata: { path: ['agentCredentialId'], equals: actor.actionContext.agentCredentialId! } },
+        { metadata: { path: ['via'], equals: 'mcp_agent_credential' } },
+        { metadata: { path: ['action'], equals: APPROVAL_ACTIONS.clientsRecordApply } },
+      ],
+    },
+    select: { id: true },
+  }))
+
 export const runClientsRecordApplyEffect = async (
   prisma: PrismaClient,
   services: (() => ClientRecordEffectServices) | undefined,
@@ -122,8 +142,10 @@ export const runClientsRecordApplyEffect = async (
     await settle(prisma, entry.id, { status: 'failed', failureReason })
     return { note: `customer record entry not applied: ${failureReason}` }
   }
-  // A person's own press, in the entry's team, while they still answer or manage its channel.
-  if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId) return fail('person_required')
+  if (actor.actor.actorType !== 'user' || actor.actionContext.machinePurpose
+    || (actor.actionContext.agentCredentialId && !await approvedThroughPairedConnection(prisma, approval.id, actor))) {
+    return fail('person_required')
+  }
   if (actor.tenant.teamId !== entry.teamId) return fail('other_team')
   const grant = await prisma.commsEndpointGrant.findUnique({ where: { endpointId_userId: {
     endpointId: entry.endpointId, userId: actor.actor.actorId } }, select: { userId: true } })

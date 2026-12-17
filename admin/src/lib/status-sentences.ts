@@ -140,9 +140,12 @@ const TRIGGER_DONE: StatusSentence = {
  * surface works it out from a status and a missing next run.
  */
 export const triggerStateSentence = (
-  trigger: { done?: boolean; status: AgentTriggerStatus | string },
+  trigger: { done?: boolean; status: AgentTriggerStatus | string; scheduledFailures?: { paused: boolean } },
 ): StatusSentence =>
-  trigger.done
+  trigger.scheduledFailures?.paused
+    ? { label: i18n.t('circuit.paused', { ns: 'triggers' }),
+        sentence: i18n.t('circuit.resumeHelp', { ns: 'triggers' }), tone: 'danger' }
+    : trigger.done
     ? {
         ...TRIGGER_DONE,
         label: translated('trigger.done.label', TRIGGER_DONE.label),
