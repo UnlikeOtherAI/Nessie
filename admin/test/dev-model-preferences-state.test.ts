@@ -336,7 +336,14 @@ test('R13 & R15: WebMCP input validators reject invisible text, inverted efforts
 
   // Round 4 Item 2: WebMCP reset tool result reports droppedCustomRows cleanly.
   const rows = createDefaultDevModelRows()
-  const dropped = [{ id: 'custom:inv', reason: 'Model slug must contain visible characters.' }]
+  const dropped = [{
+    id: 'custom:inv',
+    reasonCode: 'missing_model' as const,
+    reason: 'Model slug must contain visible characters.',
+    modelSlug: '',
+    workTypeKey: 'research' as const,
+    workTypeCustom: '',
+  }]
   const resetResult = formatResetDefaultsToolResult({
     revision: 6,
     defaultsVersion: 1,

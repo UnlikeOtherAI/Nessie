@@ -1246,7 +1246,18 @@
     "resetDroppedNotice": {
       "title_one": "Se eliminó {{count}} fila personalizada no válida durante el restablecimiento.",
       "title_other": "Se eliminaron {{count}} filas personalizadas no válidas durante el restablecimiento.",
-      "body": "Nessie solo conserva las filas personalizadas que superan la validación:"
+      "body": "Nessie solo conserva las filas personalizadas que superan la validación:",
+      "item": "{{model}} ({{workType}}) — {{reason}}",
+      "unnamedModel": "Modelo sin nombre",
+      "unnamedWorkType": "Sin tipo de trabajo",
+      "reasons": {
+        "missing_model": "Falta el nombre del modelo o no es válido.",
+        "missing_work_type": "Falta el tipo de trabajo o no es válido.",
+        "max_effort_requires_effort": "El esfuerzo máximo requiere un esfuerzo inicial.",
+        "invalid_effort_range": "El esfuerzo máximo debe ser mayor que el esfuerzo inicial.",
+        "effort_not_offered": "Este modelo no ofrece ese nivel de esfuerzo.",
+        "invalid_row": "La fila no superó la validación."
+      }
     }
   }
 }

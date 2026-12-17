@@ -115,6 +115,20 @@ try {
           `Model label "${lbl.text}" truncated at ${width}px: scroll=${lbl.scrollWidth} client=${lbl.clientWidth}`,
         )
       }
+      // Effort dropdowns must stay wide enough for "medium" / "xhigh" without clipping at 1440/1920.
+      const effortSelects = await page.locator('tbody[data-row-id] select').evaluateAll((els) =>
+        els.map((el) => ({
+          label: el.getAttribute('aria-label') ?? '',
+          width: el.getBoundingClientRect().width,
+        })),
+      )
+      assert.ok(effortSelects.length >= 4, `expected effort dropdowns at ${width}px`)
+      for (const sel of effortSelects) {
+        assert.ok(
+          sel.width >= 94,
+          `Effort select "${sel.label}" too narrow at ${width}px: ${sel.width}px`,
+        )
+      }
     }
     if (width === 1280) {
       const shellShot = resolve(output, 'shell-1280.png')
@@ -276,8 +290,10 @@ try {
     await droppedNotice.waitFor({ timeout: 15_000 })
     const noticeText = await droppedNotice.innerText()
     assert.match(noticeText, /2 invalid custom rows were removed during reset/)
-    assert.match(noticeText, /custom:invisible-slug/)
-    assert.match(noticeText, /custom:inverted-range/)
+    assert.match(noticeText, /Unnamed model \(Research\) — Model name is missing or invalid\./)
+    assert.match(noticeText, /Opus 5\.5 \(Standard coding\) — Maximum effort must be higher than the starting effort\./)
+    assert.doesNotMatch(noticeText, /custom:invisible-slug/)
+    assert.doesNotMatch(noticeText, /custom:inverted-range/)
     await page.getByTestId('dev-model-prefs-dismiss-dropped-rows').click()
     assert.equal(await droppedNotice.count(), 0)
     assert.deepEqual(errors, [], 'no reset-dropped notice errors')

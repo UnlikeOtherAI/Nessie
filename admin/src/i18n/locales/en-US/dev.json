@@ -1246,7 +1246,18 @@
     "resetDroppedNotice": {
       "title_one": "{{count}} invalid custom row was removed during reset.",
       "title_other": "{{count}} invalid custom rows were removed during reset.",
-      "body": "Nessie only keeps custom rows that pass validation:"
+      "body": "Nessie only keeps custom rows that pass validation:",
+      "item": "{{model}} ({{workType}}) — {{reason}}",
+      "unnamedModel": "Unnamed model",
+      "unnamedWorkType": "No work type",
+      "reasons": {
+        "missing_model": "Model name is missing or invalid.",
+        "missing_work_type": "Work type is missing or invalid.",
+        "max_effort_requires_effort": "Maximum effort requires a starting effort.",
+        "invalid_effort_range": "Maximum effort must be higher than the starting effort.",
+        "effort_not_offered": "Effort level is not offered by this model.",
+        "invalid_row": "Row failed validation."
+      }
     }
   }
 }

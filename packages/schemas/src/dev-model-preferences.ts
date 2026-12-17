@@ -264,9 +264,23 @@ export const CompiledDevModelPromptSchema = z.object({
 }).strict()
 export type CompiledDevModelPrompt = z.infer<typeof CompiledDevModelPromptSchema>
 
+export const DevModelDroppedRowReasonCodeSchema = z.enum([
+  'missing_model',
+  'missing_work_type',
+  'max_effort_requires_effort',
+  'invalid_effort_range',
+  'effort_not_offered',
+  'invalid_row',
+])
+export type DevModelDroppedRowReasonCode = z.infer<typeof DevModelDroppedRowReasonCodeSchema>
+
 export const DevModelDroppedRowSchema = z.object({
   id: NonBlankIdSchema,
+  reasonCode: DevModelDroppedRowReasonCodeSchema,
   reason: z.string().min(1).max(200),
+  modelSlug: z.string().max(160).default(''),
+  workTypeKey: DevModelWorkTypePresetKeySchema.nullable().default(null),
+  workTypeCustom: z.string().max(80).default(''),
 }).strict()
 export type DevModelDroppedRow = z.infer<typeof DevModelDroppedRowSchema>
 

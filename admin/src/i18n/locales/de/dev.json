@@ -1246,7 +1246,18 @@
     "resetDroppedNotice": {
       "title_one": "Beim Zurücksetzen wurde {{count}} ungültige benutzerdefinierte Zeile entfernt.",
       "title_other": "Beim Zurücksetzen wurden {{count}} ungültige benutzerdefinierte Zeilen entfernt.",
-      "body": "Nessie behält nur benutzerdefinierte Zeilen, die die Prüfung bestehen:"
+      "body": "Nessie behält nur benutzerdefinierte Zeilen, die die Prüfung bestehen:",
+      "item": "{{model}} ({{workType}}) — {{reason}}",
+      "unnamedModel": "Unbenanntes Modell",
+      "unnamedWorkType": "Kein Arbeitstyp",
+      "reasons": {
+        "missing_model": "Der Modellname fehlt oder ist ungültig.",
+        "missing_work_type": "Der Arbeitstyp fehlt oder ist ungültig.",
+        "max_effort_requires_effort": "Ein maximaler Aufwand erfordert einen Startaufwand.",
+        "invalid_effort_range": "Der maximale Aufwand muss höher sein als der Startaufwand.",
+        "effort_not_offered": "Diese Aufwandsstufe wird von diesem Modell nicht angeboten.",
+        "invalid_row": "Die Zeile hat die Prüfung nicht bestanden."
+      }
     }
   }
 }

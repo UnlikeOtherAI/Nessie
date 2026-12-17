@@ -1246,7 +1246,18 @@
     "resetDroppedNotice": {
       "title_one": "{{count}} riga personalizzata non valida è stata rimossa durante il ripristino.",
       "title_other": "{{count}} righe personalizzate non valide sono state rimosse durante il ripristino.",
-      "body": "Nessie mantiene solo le righe personalizzate che superano la convalida:"
+      "body": "Nessie mantiene solo le righe personalizzate che superano la convalida:",
+      "item": "{{model}} ({{workType}}) — {{reason}}",
+      "unnamedModel": "Modello senza nome",
+      "unnamedWorkType": "Nessun tipo di lavoro",
+      "reasons": {
+        "missing_model": "Il nome del modello manca o non è valido.",
+        "missing_work_type": "Il tipo di lavoro manca o non è valido.",
+        "max_effort_requires_effort": "Il livello massimo richiede un livello iniziale.",
+        "invalid_effort_range": "Il livello massimo deve essere superiore al livello iniziale.",
+        "effort_not_offered": "Questo livello di impegno non è offerto da questo modello.",
+        "invalid_row": "La riga non ha superato la convalida."
+      }
     }
   }
 }

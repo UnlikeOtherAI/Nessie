@@ -219,7 +219,7 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Model */}
-        <td className="order-3 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[188px] @[1200px]:w-[224px] @[1440px]:w-[252px] @[1040px]:p-2 @[1040px]:align-top">
+        <td className="order-3 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[184px] @[1200px]:w-[216px] @[1440px]:w-[236px] @[1040px]:p-2 @[1040px]:align-top">
           <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] @[1040px]:hidden">
             {t('modelPreferences.columns.model')}
           </span>
@@ -290,7 +290,7 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Work type */}
-        <td className="order-4 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[188px] @[1200px]:w-[224px] @[1440px]:w-[252px] @[1040px]:p-2 @[1040px]:align-top">
+        <td className="order-4 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[184px] @[1200px]:w-[216px] @[1440px]:w-[236px] @[1040px]:p-2 @[1040px]:align-top">
           <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] @[1040px]:hidden">
             {t('modelPreferences.columns.workType')}
           </span>
@@ -332,11 +332,11 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Effort */}
-        <td className="order-5 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[212px] @[1040px]:p-2 @[1040px]:align-top">
+        <td className="order-5 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[248px] @[1200px]:w-[264px] @[1040px]:p-2 @[1040px]:align-top">
           <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] @[1040px]:hidden">
             {t('modelPreferences.columns.effort')}
           </span>
-          <div className="grid grid-cols-[minmax(76px,1fr)_auto_minmax(76px,1fr)] items-center gap-1">
+          <div className="grid grid-cols-[minmax(96px,1fr)_auto_minmax(96px,1fr)] items-center gap-1">
             <PriorityRowEffortCell
               canEdit={canEdit}
               index={index}

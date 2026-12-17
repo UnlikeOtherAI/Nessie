@@ -240,11 +240,27 @@ export const DevModelPreferencesPage = ({
                     {t('modelPreferences.resetDroppedNotice.body')}
                   </p>
                   <ul className="list-disc space-y-0.5 pl-4 text-xs">
-                    {state.droppedCustomRowsNotice.map((item) => (
-                      <li key={item.id}>
-                        <code className="font-mono">{item.id}</code> — {item.reason}
-                      </li>
-                    ))}
+                    {state.droppedCustomRowsNotice.map((item) => {
+                      const matchedModel = item.modelSlug
+                        ? state.availableModels.find((m) => m.slug === item.modelSlug)
+                        : undefined
+                      const modelLabel = matchedModel?.displayName
+                        || item.modelSlug
+                        || t('modelPreferences.resetDroppedNotice.unnamedModel')
+                      const workTypeLabel = item.workTypeKey
+                        ? t(`modelPreferences.workTypes.${item.workTypeKey}`)
+                        : (item.workTypeCustom || t('modelPreferences.resetDroppedNotice.unnamedWorkType'))
+                      const reasonLabel = t(`modelPreferences.resetDroppedNotice.reasons.${item.reasonCode}`)
+                      return (
+                        <li key={item.id}>
+                          {t('modelPreferences.resetDroppedNotice.item', {
+                            model: modelLabel,
+                            reason: reasonLabel,
+                            workType: workTypeLabel,
+                          })}
+                        </li>
+                      )
+                    })}
                   </ul>
                 </div>
                 <button

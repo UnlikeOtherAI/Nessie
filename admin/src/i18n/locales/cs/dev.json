@@ -1261,7 +1261,18 @@
       "title_one": "Během obnovení byl odebrán {{count}} neplatný vlastní řádek.",
       "title_few": "Během obnovení byly odebrány {{count}} neplatné vlastní řádky.",
       "title_other": "Během obnovení bylo odebráno {{count}} neplatných vlastních řádků.",
-      "body": "Nessie zachovává pouze vlastní řádky, které projdou ověřením:"
+      "body": "Nessie zachovává pouze vlastní řádky, které projdou ověřením:",
+      "item": "{{model}} ({{workType}}) — {{reason}}",
+      "unnamedModel": "Nepojmenovaný model",
+      "unnamedWorkType": "Bez typu práce",
+      "reasons": {
+        "missing_model": "Název modelu chybí nebo je neplatný.",
+        "missing_work_type": "Typ práce chybí nebo je neplatný.",
+        "max_effort_requires_effort": "Nejvyšší úsilí vyžaduje výchozí úsilí.",
+        "invalid_effort_range": "Nejvyšší úsilí musí být vyšší než výchozí úsilí.",
+        "effort_not_offered": "Tento model danou úroveň úsilí nenabízí.",
+        "invalid_row": "Řádek neprošel ověřením."
+      }
     }
   }
 }

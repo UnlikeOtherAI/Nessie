@@ -125,6 +125,24 @@ export const decollideKeptCustomRows = (
   })
 }
 
+const droppedRowReasonCodeFromZodPath = (
+  path: readonly (string | number)[],
+): DevModelDroppedRow['reasonCode'] => {
+  const field = path[0]
+  if (field === 'modelSlug') return 'missing_model'
+  if (field === 'workTypeKey' || field === 'workTypeCustom') return 'missing_work_type'
+  return 'invalid_row'
+}
+
+const droppedRowReasonCodeFromEffortError = (
+  effortError: string,
+): DevModelDroppedRow['reasonCode'] => {
+  if (effortError.includes('requires a primary effort')) return 'max_effort_requires_effort'
+  if (effortError.includes('strictly higher')) return 'invalid_effort_range'
+  if (effortError.includes('is not offered')) return 'effort_not_offered'
+  return 'invalid_row'
+}
+
 export const sanitizeRetainedCustomRows = (
   defaults: readonly DevModelPreferenceRow[],
   customRows: readonly DevModelPreferenceRow[],
@@ -135,15 +153,31 @@ export const sanitizeRetainedCustomRows = (
   const dropped: DevModelDroppedRow[] = []
   for (const rawRow of decollided) {
     const normalized = normalizeRowsForSave([rawRow])[0]!
+    const rowSummary = {
+      modelSlug: normalized.modelSlug.slice(0, 160),
+      workTypeKey: normalized.workTypeKey,
+      workTypeCustom: normalized.workTypeCustom.slice(0, 80),
+    }
     const parsed = DevModelPreferenceWriteRowSchema.safeParse(normalized)
     if (!parsed.success) {
-      const reason = parsed.error.issues[0]?.message ?? 'Invalid custom row.'
-      dropped.push({ id: rawRow.id, reason: reason.slice(0, 200) })
+      const firstIssue = parsed.error.issues[0]
+      const reason = firstIssue?.message ?? 'Invalid custom row.'
+      dropped.push({
+        id: rawRow.id,
+        reasonCode: droppedRowReasonCodeFromZodPath(firstIssue?.path ?? []),
+        reason: reason.slice(0, 200),
+        ...rowSummary,
+      })
       continue
     }
     const effortError = validateDevModelRowEfforts([parsed.data], catalogBySlug)
     if (effortError) {
-      dropped.push({ id: rawRow.id, reason: effortError.slice(0, 200) })
+      dropped.push({
+        id: rawRow.id,
+        reasonCode: droppedRowReasonCodeFromEffortError(effortError),
+        reason: effortError.slice(0, 200),
+        ...rowSummary,
+      })
       continue
     }
     kept.push(parsed.data)

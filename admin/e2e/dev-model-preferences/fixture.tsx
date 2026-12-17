@@ -166,8 +166,22 @@ const buildFixture = (): DevModelPreferencesFixtureProps => {
             rows: nextRows,
             droppedCustomRows: body.resetToDefaults && !body.resetToDefaults.removeCustomRows
               ? [
-                { id: 'custom:invisible-slug', reason: 'Model slug must contain visible characters.' },
-                { id: 'custom:inverted-range', reason: 'maxEffort must be strictly higher than effort.' },
+                {
+                  id: 'custom:invisible-slug',
+                  reasonCode: 'missing_model',
+                  reason: 'Model slug must contain visible characters.',
+                  modelSlug: '',
+                  workTypeKey: 'research',
+                  workTypeCustom: '',
+                },
+                {
+                  id: 'custom:inverted-range',
+                  reasonCode: 'invalid_effort_range',
+                  reason: 'maxEffort must be strictly higher than effort.',
+                  modelSlug: 'claude-opus-5-5',
+                  workTypeKey: 'standard_coding',
+                  workTypeCustom: '',
+                },
               ]
               : [],
             compiled: compileDevModelPreferencesPrompt(nextRows, known),

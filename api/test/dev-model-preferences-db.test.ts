@@ -467,6 +467,13 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
     assert.equal(sanitizedData.rows.some((r) => r.id === 'custom:inverted-range'), false)
     const droppedIds = (sanitizedData.droppedCustomRows ?? []).map((d) => d.id).sort()
     assert.deepEqual(droppedIds, ['custom:inverted-range', 'custom:invisible-slug'])
+    const droppedById = new Map((sanitizedData.droppedCustomRows ?? []).map((d) => [d.id, d]))
+    assert.equal(droppedById.get('custom:invisible-slug')?.reasonCode, 'missing_model')
+    assert.equal(droppedById.get('custom:invisible-slug')?.modelSlug, '')
+    assert.equal(droppedById.get('custom:invisible-slug')?.workTypeKey, 'research')
+    assert.equal(droppedById.get('custom:inverted-range')?.reasonCode, 'invalid_effort_range')
+    assert.equal(droppedById.get('custom:inverted-range')?.modelSlug, 'claude-opus-5-5')
+    assert.equal(droppedById.get('custom:inverted-range')?.workTypeKey, 'research')
     await seedStored(6, [
       ...sanitizedData.rows.slice(0, 1),
       { ...customBase, id: 'custom:mcp-bad', modelSlug: '\u200B', workTypeKey: 'research',

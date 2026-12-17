@@ -92,9 +92,9 @@ export const PriorityTableSection = ({
     <thead className="hidden @[1040px]:table-header-group">
       <tr className="border-b border-[color:var(--sep)] bg-[color:var(--main-hover)] text-left text-xs font-semibold text-[color:var(--tx3)]">
         <th className="w-[78px] py-2 pl-2.5 pr-3">{t('modelPreferences.columns.priority')}</th>
-        <th className="w-[188px] @[1200px]:w-[224px] @[1440px]:w-[252px] px-3 py-2">{t('modelPreferences.columns.model')}</th>
-        <th className="w-[188px] @[1200px]:w-[224px] @[1440px]:w-[252px] px-3 py-2">{t('modelPreferences.columns.workType')}</th>
-        <th className="w-[212px] px-3 py-2">{t('modelPreferences.columns.effort')}</th>
+        <th className="w-[184px] @[1200px]:w-[216px] @[1440px]:w-[236px] px-3 py-2">{t('modelPreferences.columns.model')}</th>
+        <th className="w-[184px] @[1200px]:w-[216px] @[1440px]:w-[236px] px-3 py-2">{t('modelPreferences.columns.workType')}</th>
+        <th className="w-[248px] @[1200px]:w-[264px] px-3 py-2">{t('modelPreferences.columns.effort')}</th>
         <th className="px-3 py-2">{t('modelPreferences.columns.notes')}</th>
         <th className="w-[112px] px-3 py-2">{t('modelPreferences.columns.source')}</th>
         <th className="w-10 px-2 py-2"><span className="sr-only">{t('modelPreferences.columns.actions')}</span></th>

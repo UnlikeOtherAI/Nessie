@@ -1246,7 +1246,18 @@
     "resetDroppedNotice": {
       "title_one": "{{count}} ligne personnalisée invalide a été supprimée lors de la réinitialisation.",
       "title_other": "{{count}} lignes personnalisées invalides ont été supprimées lors de la réinitialisation.",
-      "body": "Nessie conserve uniquement les lignes personnalisées qui passent la validation :"
+      "body": "Nessie conserve uniquement les lignes personnalisées qui passent la validation :",
+      "item": "{{model}} ({{workType}}) — {{reason}}",
+      "unnamedModel": "Modèle sans nom",
+      "unnamedWorkType": "Aucun type de tâche",
+      "reasons": {
+        "missing_model": "Le nom du modèle est manquant ou invalide.",
+        "missing_work_type": "Le type de tâche est manquant ou invalide.",
+        "max_effort_requires_effort": "L’effort maximal nécessite un effort de départ.",
+        "invalid_effort_range": "L’effort maximal doit être supérieur à l’effort de départ.",
+        "effort_not_offered": "Ce niveau d’effort n’est pas proposé par ce modèle.",
+        "invalid_row": "La ligne n’a pas passé la validation."
+      }
     }
   }
 }
