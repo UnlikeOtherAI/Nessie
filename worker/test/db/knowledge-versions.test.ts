@@ -132,6 +132,8 @@ const seedPages = async (
     versionId: world.rotaVersions.draft, scopeType: 'project', scopeId: world.protectedProject } })
   // Ben's own notes, which Sam reaches only through a share.
   const notes = await create(world.myDocs, world.projectA, 'Notes for Sam', '<p>Lighthouse notes, first draft.</p>')
+  await provider.publishPage({ organizationId: world.organization, actorUserId: world.people.ben,
+    pageId: notes.id, expectedVersionId: notes.latestVersion!.id })
   await provider.updatePage(notes.id, { organizationId: world.organization, versionIntent: 'version',
     authorId: world.people.ben, authorType: 'user', body: '<p>Lighthouse notes, second draft.</p>' })
   await prisma.knowledgePageShare.create({ data: { organizationId: world.organization, pageId: notes.id,

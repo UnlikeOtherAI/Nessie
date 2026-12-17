@@ -118,11 +118,13 @@ export const reconcileAgentCoreDocument = async (
     }
     const attachmentId = copy ?? initial.latest.attachmentId
     if (!attachmentId) throw new KnowledgeConflictError('Only a Markdown file can be published.')
-    const projection = await markdownProjectionForAttachment(prisma, options, organizationId, attachmentId)
-      .catch(async (error: unknown) => {
-        if (!await inspect(prisma, input)) return null
-        throw error
-      })
+    let projection: Awaited<ReturnType<typeof markdownProjectionForAttachment>>
+    try {
+      projection = await markdownProjectionForAttachment(prisma, options, organizationId, attachmentId)
+    } catch (error) {
+      if (!await inspect(prisma, input)) return false
+      throw error
+    }
     if (!projection || projection.sourceContentHash !== (copy ? initial.source : initial.latest).sourceContentHash) {
       throw new KnowledgeConflictError('The selected version needs an intact Markdown file.')
     }

@@ -39,18 +39,32 @@ spreadsheet snapshot and a wireframe package revision keep their own lifecycles.
 
 The page row lock serializes content, location and publication. Editors carry
 the last page revision or the file version ID and draft revision they read.
-A stale save conflicts. A published-base amendment also needs the page revision
-and access to the active draft when it would replace someone’s pending text.
+A stale save conflicts. Full body replacement through MCP or `kb_draft_write`
+requires the page revision from the caller's read of the active draft. A
+published-base amendment also requires access to that draft. A published-only
+run can start a draft when no draft is open. If a draft is already open, a
+document editor must resolve it in Documents before the run can retry.
 The last editor and inherited restrictions stay on the draft. The Documents
-change journal retains the editor and page revision for each write within its
+change journal retains the editor, version number, draft revision and page revision for each write within its
 retention window.
 
 A durable reference, such as a run snapshot, a streamed document, a trigger
-review or an annotation anchor, keeps its immutable revision and original blob. Its successor keeps
+review, a research handoff or an annotation anchor, keeps its immutable revision and original blob. Its successor keeps
 the same display number and advances the revision counter. Unpinned drafts
 reuse the row and release replaced attachments through `FileService` after
 commit. The write queues a durable retry before it commits. An attachment stays available while any version or other owner still
-references it.
+references it. Deletion credits the attachment's charged scope from the
+storage ledger.
+
+Connected editors refresh when either the head ID or its draft revision
+changes. Until the matching body arrives, a directory notification leaves the
+cached write revision paired with the older bytes. If an HTML preview edit
+overlaps another edit, automatic saving pauses. The preview edit remains
+available while the editor reconciles the source in Code and retries.
+
+File previews authorize one version snapshot and read the attachment from
+that snapshot. Section continuations carry the same draft revision. A
+mismatch asks the reader to reopen the file.
 
 A pending publication card is bound to the page, space, version and revision
 that were submitted. Repeating the same request reuses the pending card in its

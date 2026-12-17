@@ -350,10 +350,10 @@ const completeSession = async (
         await lockOpenSession(tx, session.id)
         await claimFolderSyncReceiptInTransaction(tx, receiptKey!)
         await lockNativePage(tx, organizationId, intent.pageId, 'update')
-        const latest = await tx.knowledgePageVersion.findFirst({
-          where: { pageId: intent.pageId }, orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }], select: { id: true },
+        const current = await tx.knowledgePage.findUnique({
+          where: { id: intent.pageId }, select: { revision: true, deletedAt: true },
         })
-        if ((latest?.id ?? null) !== (head?.versionId ?? null)) throw new HeadMoved()
+        if (!current || current.deletedAt || current.revision !== target.page.record.revision) throw new HeadMoved()
         const result = await describe(tx, intent.pageId, settled)
         await settleFolderSyncReceiptInTransaction(tx, { ...receiptKey!, result: { response: result } })
         await markCompleted(tx, session.id, result, now)

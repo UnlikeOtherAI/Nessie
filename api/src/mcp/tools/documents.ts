@@ -333,7 +333,7 @@ export const documentTools = (): McpToolDefinition[] => [
   },
   {
     description:
-      'Update a document. Edits the draft; the published version is unchanged '
+      'Update a document. For an existing draft body, pass expectedRevision from the document you read. The published version is unchanged '
       + 'until a person publishes it.',
     inputSchema: {
       body: z.string().optional(),
@@ -358,6 +358,12 @@ export const documentTools = (): McpToolDefinition[] => [
       if (typeof input.body === 'string' && existing.kind !== 'document') {
         return { error: 'Use nessie_doc_source_update for uploaded files, nessie_doc_package_edit for wireframes, '
           + 'or nessie_sheet_* for native spreadsheets. This tool edits rich-text document bodies only.' }
+      }
+
+      if (typeof input.body === 'string' && existing.latestVersion
+        && existing.latestVersion.id !== existing.publishedVersionId && typeof input.expectedRevision !== 'number') {
+        return { code: 'KNOWLEDGE_PAGE_REVISION_CONFLICT',
+          error: 'Read the active draft and pass its page revision as expectedRevision before replacing its body.' }
       }
 
       const fields = {

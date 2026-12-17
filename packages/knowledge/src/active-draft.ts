@@ -39,15 +39,16 @@ type Content = Pick<Prisma.KnowledgePageVersionUncheckedCreateInput,
  * head takes the same display number with the next draft revision.
  */
 export const writeDraft = async (
-  tx: Prisma.TransactionClient, page: DraftPage, latest: DraftHead | null, content: Content,
+  tx: Prisma.TransactionClient, page: DraftPage, latest: (DraftHead & { attachmentId: string | null; body: string | null }) | null, content: Content,
 ) => {
   if (latest) await invalidateKnowledgePublication(tx, page)
   const draft = activeDraft(page, latest)
   const draftRevision = draft ? (draft.draftRevision ?? 0) + 1 : 0
   if (draft) {
     if (!await isPinned(tx, draft.id)) {
-      // Each chunk, including any extracted text, belongs to the previous bytes.
-      await tx.knowledgePageChunk.deleteMany({ where: { versionId: draft.id } })
+      const unchangedFile = page.kind === 'file' && draft.attachmentId === content.attachmentId
+        && draft.body === null && content.body === null
+      if (!unchangedFile) await tx.knowledgePageChunk.deleteMany({ where: { versionId: draft.id } })
       return tx.knowledgePageVersion.update({
         where: { id: draft.id },
         data: { ...content, draftRevision, createdAt: new Date() },

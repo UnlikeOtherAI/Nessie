@@ -229,9 +229,9 @@ export const KB_DRAFT_WRITE_TOOL_DEFINITION: BuiltinToolDefinition = {
   label: 'KB Draft Write',
   description:
     'Amend an existing rich-text knowledge page (kind=document) by supplying its pageId and complete revised HTML body. '
-    + 'Read the existing page first and preserve its identity; this appends a draft version, even when it is published. '
+    + 'Read the existing page first and preserve its identity; this saves to the page’s active draft. '
     + 'For a project amendment, pass its publishedVersionId as baseVersionId and write only the revised body; '
-    + 'To amend an existing draft, read it and supply its page revision. '
+    + 'Replacing an existing draft requires reading it and supplying its page revision as expectedRevision. '
     + 'Omit pageId only to create a new page. Drafts only — a human reviews and publishes.',
   parameters: {
     type: 'object',

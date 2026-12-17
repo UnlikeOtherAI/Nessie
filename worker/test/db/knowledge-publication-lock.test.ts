@@ -68,8 +68,9 @@ for (const first of ['amendment', 'publication'] as const) {
       title: 'Decisions', body: '<p>Published A</p>', authorId: f.owner.id, authorType: 'user', createdBy: f.owner.id })
     const a = page.latestVersion!.id
     await provider.publishPage({ organizationId: f.org.id, pageId: page.id, expectedVersionId: a })
-    const b = (await provider.updatePage(page.id, { organizationId: f.org.id,
-      body: '<p>Reviewed B</p>', authorId: f.owner.id, authorType: 'user' }))!.latestVersion!.id
+    const reviewed = (await provider.updatePage(page.id, { organizationId: f.org.id,
+      body: '<p>Reviewed B</p>', authorId: f.owner.id, authorType: 'user' }))!
+    const b = reviewed.latestVersion!.id
     const entered = deferred<number>()
     const release = deferred<void>()
     const competing = deferred<number>()
@@ -82,9 +83,9 @@ for (const first of ['amendment', 'publication'] as const) {
         competing.resolve(await backendPid(tx))
       } }))
     const amend = (p: typeof provider) => p.updatePage(page.id, { organizationId: f.org.id,
-      baseVersionId: a, body: '<p>Amended A</p>', authorId: f.owner.id, authorType: 'user' })
+      baseVersionId: a, expectedRevision: reviewed.revision, body: '<p>Amended A</p>', authorId: f.owner.id, authorType: 'user' })
     const publish = (p: typeof provider) => p.publishPage({ organizationId: f.org.id,
-      pageId: page.id, expectedVersionId: b })
+      pageId: page.id, expectedVersionId: b, expectedDraftRevision: 0 })
     const winner = first === 'amendment' ? amend(held) : publish(held)
     const holderPid = await entered.promise
     const loser = first === 'amendment' ? publish(waiting) : amend(waiting)
@@ -97,7 +98,10 @@ for (const first of ['amendment', 'publication'] as const) {
     const current = (await provider.getPage(f.org.id, page.id))!
     const versions = await provider.listVersions(f.org.id, page.id)
     assert.equal(current.publishedVersionId, first === 'amendment' ? a : b)
-    assert.equal(versions.length, first === 'amendment' ? 3 : 2)
+    assert.equal(versions.length, 2)
+    assert.equal(current.latestVersion?.id, b)
+    assert.equal(current.latestVersion?.draftRevision, first === 'amendment' ? 1 : 0)
+    assert.equal(current.latestVersion?.body, first === 'amendment' ? '<p>Amended A</p>' : '<p>Reviewed B</p>')
     assert(versions.some(version => version.id === a) && versions.some(version => version.id === b))
     f.markSuccessful()
   })

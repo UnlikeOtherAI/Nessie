@@ -231,7 +231,8 @@ them. The prompt supplies the real home id whenever that read set is present.
 `kb_page_read` pins a `versionId`, returns bounded text plus `nextOffset`, and
 requires both for continuation so one read cannot mix revisions.
 `kb_page_versions` lists a page's saved versions, newest first, fifty a call with
-a `nextCursor` (a version number) for older ones, so an agent asked what changed
+a `nextCursor` (a version number) for older ones. Earlier stacked drafts remain in history. A superseded
+revision retained for an exact reference stays out of the list, so an agent asked what changed
 this month finds the two `versionId`s `kb_page_diff` compares. It lists through
 `readableKnowledgePageVersions` in `@nessie/knowledge`, the function behind
 `GET /api/v1/knowledge/pages/:pageId/versions`, after the route's own gates:
@@ -242,7 +243,10 @@ recorded in the consumed-source sink before the list reaches the model.
 `kb_page_diff` shows what changed between two versions of one page as bounded
 line-diff hunks; it passes the same gates for the page and for each version
 (`knowledge-page-gate.ts`) and records both
-([document-triggers.md](document-triggers.md) → "Reading the change"). A stored file
+([document-triggers.md](document-triggers.md) → "Reading the change"). Compare
+a published version with the active draft, or compare two retained revisions
+by their exact IDs. An unpinned in-place edit leaves no earlier body to compare.
+A stored file
 without extracted text returns an actionable instruction to use a file-specific
 tool or publish a text-readable version. Write tools are optional and are
 described individually only when the resolved run actually has them.

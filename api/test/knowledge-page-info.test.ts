@@ -105,6 +105,8 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
     attachmentId: firstBlob.id,
     title: 'contract.pdf',
   })
+  await provider.publishPage({ organizationId: organization.id, actorUserId: alice.id, pageId: file.id,
+    expectedVersionId: file.latestVersion!.id })
   // A second version: the current one is what "Size" counts, the older one is
   // still on disk and is what `retainedVersions` names.
   const secondBlob = await storeAttachment(1234n)

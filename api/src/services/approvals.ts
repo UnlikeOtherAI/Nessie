@@ -178,8 +178,8 @@ export const resolveApprovalRequest = async (
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
 
-  if (approval.status === 'expired' && (approval.documentPublicationOutcome === 'changed'
-    || approval.documentPublicationOutcome === 'review_required')) {
+  if (approval.status === 'expired' && approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2
+    && approval.documentPublicationOutcome === 'changed') {
     return { error: 'DOCUMENT_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(approval) }
   }
   if (approval.status !== 'pending') {
@@ -327,7 +327,8 @@ export const resolveApprovalRequest = async (
   }) : await claim(prisma)
   if (decision === null) {
     const current = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
-    return { error: 'DOCUMENT_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(current) }
+    const error = current.status === 'expired' ? 'DOCUMENT_REVIEW_REQUIRED' : 'ALREADY_RESOLVED'
+    return { error, approval: mapApprovalRequest(current) }
   }
 
   if (decision.count === 0) {
