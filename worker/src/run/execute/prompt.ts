@@ -168,6 +168,8 @@ export const buildModelPrompt = (
     handoff?: HandoffRoutingFacts
     /** Structural toolset facts driving the agent-conversation block. */
     conversations?: ConversationRoutingFacts
+    /** Where this conversation sits among the DM's routines (`conversationPlaceFacts`), as a run fact. */
+    conversationPlace?: string | null
     specialists?: SpecialistRoutingFacts
     outcomeJobs?: OutcomeJobPromptFacts
     /** Bounded, durable to-do facts, omitted unless execution tools resolve. */
@@ -419,6 +421,8 @@ export const buildModelPrompt = (
   if (executorReach) {
     messages.push(runFactsMessage(executorReach))
   }
+  // Where this conversation sits among the DM's routines: this run's own, so never in the person's turn.
+  if (options.conversationPlace) messages.push(runFactsMessage(options.conversationPlace))
   if (options.replyPlan) {
     messages.push(coverProviderInputComponent(
       { content: options.replyPlan, role: 'system' },

@@ -35,7 +35,6 @@ import { createRunRecorders } from './run-recorders.js'
 import type { ExecutionDependencies } from './types.js'
 import { assertGlobalAgentRunPlacement } from './global-agent-placement.js'
 import { assertPrivateAgentExecutionPlacement } from './private-agent-placement.js'
-import { conversationRoutingNote } from './run-conversation-note.js'
 import { resolveRunKickoffPrompt } from './run-kickoff-prompt.js'
 import { loadCrashCheckpoint } from './crash-checkpoint.js'
 import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
@@ -208,9 +207,6 @@ const runJobUnderFence = async (
       metadata: message.metadata,
       prompt,
     }, { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })
-    // Where this conversation sits among the DM's routines, after the cached prefix.
-    const routing = await conversationRoutingNote(deps.prisma, context)
-    if (routing) prompt = `${prompt}\n\n${routing}`
     // Only a reclaimed running turn restores its own crash snapshot or working view.
     const resumeState = claim.priorStatus === 'running'
       ? await loadCrashCheckpoint(deps.prisma, context.run.id, deps.atRestEncryptionKeyRing)

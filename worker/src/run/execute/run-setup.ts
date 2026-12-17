@@ -62,6 +62,7 @@ import { admitRunToolset, joinInOrder } from './run-setup-toolset.js'
 import { loadEmailReplyConfinement, emailReplyConfinementPrompt } from './email-trigger-reply-confinement.js'
 import { loadFormOfAddress } from './form-of-address.js'
 import { loadRunTimeZone } from './run-clock.js'
+import { conversationPlaceFacts } from './run-conversation-note.js'
 import { loadFinanceRoutingFacts } from './finance-routing.js'
 import {
   loadDevModelPreferencesPrompt,
@@ -410,6 +411,9 @@ export const prepareRunExecution = async (
       emailConversation: emailContext?.block ?? null,
       checkpointNotes: checkpoint ? buildCheckpointInjection(checkpoint) : null,
       executorReach: admission.executorReach,
+      conversationPlace: input.isHandoffTurn ? null : await conversationPlaceFacts(deps.prisma, context, {
+        interactive: payload.interactive === true,
+        requesterUserId: liveRequester ? payload.actorContext.actor.actorId : null }),
       replyPlan: buildOneOnOnePlanBlock(context.oneOnOnePlan),
       deepCrm: input.isHandoffTurn ? null : deepCrmRoutingFacts(mcpToolset, resolvedToolIds),
       finance: input.isHandoffTurn ? null : finance,
