@@ -117,6 +117,7 @@ export const verifyTwoPeople = async ({ browser, ownerToken, projectId, shots, s
     await alexs.page.locator('.cm-content').getByText('Date: to be agreed (tentative Friday)').waitFor()
     assert.match((await latest()).text, /to be agreed \(tentative Friday\)/)
     assert.doesNotMatch((await latest()).text, /Alex proposes Thursday/)
+    console.log('knowledge-html e2e: overlapping preview edit retained both texts')
 
     // Dana leaves the code: she is no longer named as editing.
     await danas.page.getByTestId('html-view-preview').click()

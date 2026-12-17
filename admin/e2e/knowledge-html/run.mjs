@@ -122,9 +122,9 @@ const main = async () => {
     await page.getByText(`Version ${saved.latestVersion.versionNumber}`, { exact: true }).waitFor()
     assert.equal(await page.locator('.cm-content').getAttribute('data-opened'), 'once', 'a save keeps the editor')
     await page.screenshot({ path: join(shots, 'pane-after-save.png') })
+    await verifyTwoPeople({ browser, ownerToken: token, projectId: project.id, shots, spaceId: space.id })
     await withDocumentMcpWriter(apiUrl, call, mcp =>
       verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, mcp }))
-    await verifyTwoPeople({ browser, ownerToken: token, projectId: project.id, shots, spaceId: space.id })
     await page.reload({ waitUntil: 'commit' })
     await detail.locator('h1').waitFor({ timeout: 180_000 })
     await verifyChatBesideFile({ call, html, page, shots })
