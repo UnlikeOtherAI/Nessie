@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import { devAgentComputers, executorInSelectedTeamWhere, readDevAgentCapacity } from '@nessie/executor-manage'
+import { devAgentComputers, executorInSelectedTeamWhere, hasAssignedDevBuildRoute,
+  verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
@@ -8,25 +9,26 @@ import { BoardSourceAuthorityError, prepareBoardSourceAuthority } from './board-
 /** Only disclose the presence of assignments and a usable test route. A
  * machine name, pairing identity, load and account data stay in Computers. */
 export async function projectSetupComputers(db: PrismaClient, actor: AuthorizedActionContext,
-  agentId: string, encryption?: EncryptionKeyRingInput, environmentMachine?: string, computerId?: string) {
+  agentId: string, encryption?: EncryptionKeyRingInput,
+  environment?: { machineId: string; instanceId: string }, computerId?: string) {
+  const { organizationId, teamId } = actor.tenant
+  const pairedMachine = environment && teamId
+    ? await verifiedDevEnvironmentMachine(db, { organizationId, teamId }, environment.instanceId, environment.machineId)
+    : null
   const personal = await db.executor.findMany({ where: {
     organizationId: actor.tenant.organizationId, scopeKind: 'private', removedAt: null,
     status: { notIn: ['pending_pairing', 'revoked'] }, AND: [await executorInSelectedTeamWhere(db, actor.tenant)],
     privateAssignments: { some: { principalKind: 'agent', agentId, invalidatedAt: null } },
-  }, select: { id: true } })
+  } })
   // Ticket bindings include explicitly assigned private Computers. An
   // organisation Computer needs the native operation grant or a granted T3
   // environment. Use the same selected-team and capacity gates as Dev.
-  const environment = environmentMachine ? [environmentMachine] : []
-  const shared = await devAgentComputers(db, actor, agentId, environment, 'team')
-  const ids = [...personal, ...shared].map(machine => machine.id)
-  const assignedIds = computerId ? ids.filter(id => id === computerId) : ids
-  const capacity = encryption && assignedIds.length
-    ? await readDevAgentCapacity(db, encryption, actor, agentId, new Date(), assignedIds,
-        { platform: null, pinnedMachineId: null }) : []
-  const testRoute = capacity.some(machine => assignedIds.includes(machine.id) && machine.now.builds.available
-    && (!environmentMachine || machine.id === environmentMachine))
-  return { assigned: assignedIds.length > 0, testRoute, assignedIds }
+  const shared = await devAgentComputers(db, actor, agentId, pairedMachine ? [pairedMachine] : [], 'team')
+  const assigned = [...personal, ...shared].filter(machine => !computerId || machine.id === computerId)
+  const testRoute = !!encryption && hasAssignedDevBuildRoute(assigned.filter(machine =>
+    !environment || machine.id === pairedMachine), encryption)
+  const paired = !!pairedMachine && assigned.some(machine => machine.id === pairedMachine)
+  return { assigned: assigned.length > 0, testRoute, paired }
 }
 
 const repository = z.object({ kind: z.literal('repository'), owner: z.string().min(1), repo: z.string().min(1) })

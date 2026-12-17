@@ -12,6 +12,7 @@ import { claimRepositoryFeedback } from '../../src/control/repository-feedback-s
 import { launchGrant, readWriter } from '../../src/run/dev-ticket-writer.js'
 import { digest } from '../../src/run/dev-ticket-workspace.js'
 import { fixtureRoute } from './dev-ticket-writer.js'
+import { bindFixtureDevHost } from './dev-verified-host.js'
 import { feedbackHost, HEAD, injection } from './repository-feedback-host-fixture.js'
 import { newTask, seedTicketWork } from './ticket-work-fixture.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
@@ -49,6 +50,7 @@ export async function feedbackRoutingFixture(t: TestContext, provider: 'github' 
     lastSeenAt: new Date(), devKind: 'team', profiles: ['workspace_sandbox'], devSettings: { maxSessions: 8 } } })
   const env = await db.devEnvironment.create({ data: { organizationId, teamId, instanceId: instance.id,
     machineId: machine.id } })
+  await bindFixtureDevHost(db, env.id, machine.id)
   await db.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance, descriptors: [DEV_T3_GRANT],
     classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
   const entry = await db.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })

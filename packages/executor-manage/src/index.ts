@@ -174,6 +174,9 @@ export {
 export { prepareExecutorAssignmentActor, executorHumanAssignmentWhere } from './executor-private-assignment-authority.js'
 export { executorHumanOrganizationRole } from './executor-human-authority.js'
 export { executorInSelectedTeamWhere } from './executor-team-scope.js'
+export { verifiedDevEnvironmentMachine } from './dev-environment-machine.js'
+export { hasAssignedDevBuildRoute } from './dev-machine-state.js'
+export { standaloneT3HumanOrigin } from './dev-direct-authority.js'
 export {
   buildExecutorCatalogueFact,
   listExecutorCatalogueFacts,
@@ -414,3 +417,4 @@ export { allowsExternalTicketLaunch, requireIsolationDrain,
   currentIsolationTarget, ticketIsolationBinding } from './dev-ticket-isolation.js'
 export { ticketWorkspaceSchema, ticketWorkspaceRepository, readTicketWorkspaces } from './ticket-workspace-policy.js'
 export { ticketWriterFence, lockWriterFence, sameWriterFence, reserveTicketWriter, type WriterFence } from './dev-ticket-writer.js'
+export { standaloneT3Repository } from './dev-direct-repository.js'

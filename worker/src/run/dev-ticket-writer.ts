@@ -1,7 +1,7 @@
 import type { encryptWithKeyRing } from '@nessie/runtime'
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { allowsExternalTicketLaunch, lockWriterFence, sameWriterFence, ticketWriterFence, type WriterFence } from '@nessie/executor-manage'
-import { DEV_T3_GRANT, devThreadGrantees, type DevT3Client } from '@nessie/mcp-manage'
+import { DEV_T3_GRANT, devThreadGrantees, t3RunObservation, type DevT3Client } from '@nessie/mcp-manage'
 import { digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
 export class WriterWithdrawn extends Error {}
@@ -20,14 +20,14 @@ export type TicketWriter = WriterFence & {
   sessionId: string | null; requestKey: string; branch: string; worktree: string | null
   intent: LaunchIntent; prNumber: number | null; prHead: string | null; prAttemptAt: Date | null
   publication: { head: string; phase: 'posting' } | null
-  lastRunId: string | null; releasedAt: Date | null; observed: { model: string; effort: string | null } | null
+  lastRunId: string | null; releasedAt: Date | null; configured: unknown; observed: unknown
 }
 export async function readWriter(db: Db, id: string) {
   const [row] = await db.$queryRaw<TicketWriter[]>`
     SELECT id, task_id AS "taskId", work_id AS "workId", agent_id AS "agentId", project_id AS "projectId",
       organization_id AS "organizationId", team_id AS "teamId", assignment_revision AS "assignmentRevision",
       generation, machine_id AS "machineId", session_id AS "sessionId", request_key AS "requestKey", intent,
-      withdrawn_at AS "withdrawnAt", pending_turn AS "pendingTurn", branch, worktree, last_run_id AS "lastRunId", observed, released_at AS "releasedAt",
+      withdrawn_at AS "withdrawnAt", pending_turn AS "pendingTurn", branch, worktree, last_run_id AS "lastRunId", configured, observed, released_at AS "releasedAt",
       publication, pr_number AS "prNumber", pr_head AS "prHead", pr_attempt_at AS "prAttemptAt"
     FROM dev_ticket_writers WHERE id = ${id}::uuid AND source = 't3'`
   return row
@@ -92,8 +92,7 @@ export function threadEvidence(row: TicketWriter, page: Page) {
   // The configured pair in the thread header is not evidence of a started run.
   const run = page.recentRuns?.find(run => run.runId === row.lastRunId && run.startedAt)
   return { worktree: thread.worktreePath && thread.branch === row.branch ? thread.worktreePath : null,
-    observed: run ? { runId: run.runId, provider: run.providerInstanceId, model: run.model,
-      effort: run.effort ?? null } : null }
+    observed: run ? { runId: run.runId, provider: run.providerInstanceId, ...t3RunObservation(run) } : null }
 }
 
 export async function recordThreadEvidence(tx: Db, writer: TicketWriter, page: Page) {

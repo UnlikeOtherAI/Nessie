@@ -1,6 +1,6 @@
 import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, DevMachine } from '@nessie/schemas'
-import { liveDevThreadStates, ticketWorkSessionOriginsOf } from '@nessie/executor-manage'
+import { liveDevThreadStates, ticketWorkSessionOriginsOf, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import type { RouteDeps } from './types.js'
 import { getTask } from '../services/tasks.js'
 import { readExecutorPersonNames } from './executor-person-displays.js'
@@ -38,9 +38,12 @@ export const hydrateDevMachines = async (deps: RouteDeps, actor: AuthorizedActio
   }, select: { sessionIds: true, sessionOrigins: true, taskId: true,
     task: { select: { externalLink: { select: { externalKey: true } } } } } }) : []
   const eligibleMachines = machines.filter(m => m.viewer.owns || m.settings.kind === 'team')
-  const environments = eligibleMachines.length ? await deps.prisma.devEnvironment.findMany({ where: {
+  const registrations = eligibleMachines.length ? await deps.prisma.devEnvironment.findMany({ where: {
     organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant), instanceId: { not: null },
     machineId: { in: eligibleMachines.map(m => m.id) } } }) : []
+  const verified = await Promise.all(registrations.map(async env => env.instanceId && env.machineId
+    && await verifiedDevEnvironmentMachine(deps.prisma, env, env.instanceId, env.machineId) ? env : null))
+  const environments = verified.filter(env => env !== null)
   const links = environments.length ? await deps.prisma.devThreadLink.findMany({ where: {
     organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
     environmentId: { in: environments.map(e => e.id) }, state: { in: [...liveDevThreadStates] },

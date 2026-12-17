@@ -3201,6 +3201,7 @@ model TeamSectionRule {
 }
 
 model Team {
+  devT3LaunchRoutes DevT3LaunchRoute[]
   projectSetupReferences ProjectSetupReference[]
   pairedT3LaunchGrants T3PairedLaunchGrant[]
   sectionRules TeamSectionRule[]
@@ -8360,10 +8361,23 @@ model DevSessionSlot {
   commandId  String @id @map("command_id") @db.Uuid
   executorId String @map("executor_id") @db.Uuid
   sessionId  String? @map("session_id")
+  launchKey  String? @map("launch_key")
   executor   Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
 
   @@index([executorId])
+  @@index([executorId, launchKey], map: "dev_session_slots_launch_key_idx")
   @@map("dev_session_slots")
+}
+
+model DevT3LaunchRoute {
+  teamId     String @map("team_id") @db.Uuid
+  requestKey String @map("request_key") @db.Uuid
+  executorId String @map("executor_id") @db.Uuid
+  commandId  String @unique @map("command_id") @db.Uuid
+  team       Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, requestKey])
+  @@map("dev_t3_launch_routes")
 }
 
 model DevTicketPlacement {
@@ -8415,6 +8429,7 @@ model Executor {
   t3ConnectObservedAt    DateTime?                       @map("t3_connect_observed_at")
   localMcp               Json?                           @map("local_mcp")
   monitorCiphertext     String?                         @map("monitor_ciphertext") @db.Text
+  devMonitorCiphertext  String?                         @map("dev_monitor_ciphertext") @db.Text
   monitorObservedAt     DateTime?                       @map("monitor_observed_at")
   monitorRequestedUntil DateTime?                       @map("monitor_requested_until")
   localMcpObservedAt     DateTime?                       @map("local_mcp_observed_at")
@@ -21037,10 +21052,11 @@ model DevEnvironment {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId         String @map("team_id") @db.Uuid
-  instanceId     String? @unique @map("instance_id") @db.Uuid
+  instanceId     String? @map("instance_id") @db.Uuid
   machineId      String? @map("machine_id") @db.Uuid
 
   @@unique([id, organizationId, teamId])
+  @@unique([instanceId, organizationId, teamId], map: "dev_environments_selected_instance_key")
   @@index([organizationId, teamId], map: "dev_environments_team_idx")
   @@map("dev_environments")
 }

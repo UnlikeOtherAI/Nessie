@@ -4,6 +4,8 @@ export { verifyExecutorDaemonSignature, verifyExecutorDescriptorSignature } from
 export type { ExecutorDaemonControlType } from './executor-daemon-proof.js'
 import { receiveT3SessionList } from './t3-local-sessions.js'
 import { prepareExecutorMonitorHeartbeat } from './executor-monitor.js'
+import { retireT3DevSlots } from './dev-session-slots.js'
+import { expireUnstartedT3Commands } from './executor-command-results.js'
 import { applyExecutorCapabilityUpdate } from './executor-capability-update.js'
 import type { ExecutorLeaseRef } from './executor-conversation-lease.js'
 import { createHash } from 'node:crypto'
@@ -170,6 +172,7 @@ export const reportExecutorHeartbeat = async (
   t3SessionsRequest?: T3SessionsRequest
   t3SessionsSupported?: true
   monitorRequest?: { expiresAt: string } | null
+  devMonitorSupported?: true
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
   connectionEpoch: string
   status: string
@@ -181,7 +184,7 @@ export const reportExecutorHeartbeat = async (
   ) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.HEARTBEAT_STALE, 'Executor heartbeat is stale.')
   }
-  return prisma.$transaction(async (tx) => {
+  const heartbeat = await prisma.$transaction(async (tx) => {
     await lockExecutorConnection(tx, input.executorId)
     const executor = await requireDaemonExecutor(tx, input.executorId, true)
     if (executor.activeConnectionEpoch.toString() !== input.connectionEpoch) {
@@ -219,6 +222,12 @@ export const reportExecutorHeartbeat = async (
         input.t3Sessions, observedAt, now, monitorEncryption)
       : undefined
     const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)
+    const dev = input.monitor?.dev
+    const sampled = dev && new Date(dev.capturedAt)
+    const complete = dev?.activeT3ThreadIds && dev.activeT3ThreadIds.length === dev.activeT3Sessions
+      && sampled && +now - +sampled <= 30_000 && +sampled - +now <= 5_000
+    const retired = await retireT3DevSlots(tx, executor.id,
+      complete ? sampled : null, complete ? dev.activeT3ThreadIds! : null, now)
     // The report this one replaces, for the session intake to compare against.
     const previousLocalMcp = input.localMcp === undefined
       ? null
@@ -230,6 +239,8 @@ export const reportExecutorHeartbeat = async (
           ? observedAt
           : executor.lastSeenAt,
         ...monitor.data,
+        // Never admit using a sample older than the identity evidence that freed its slots.
+        ...(complete && retired && !('devMonitorCiphertext' in monitor.data) ? { devMonitorCiphertext: null } : {}),
         // A newer signed omission withdraws the suggestion. Other proof-bearing
         // traffic can advance lastSeenAt, so discovery has its own freshness clock.
         ...(!executor.t3ConnectObservedAt || observedAt > executor.t3ConnectObservedAt ? {
@@ -298,6 +309,8 @@ export const reportExecutorHeartbeat = async (
       status: updated.status,
     }
   })
+  await expireUnstartedT3Commands(prisma, input.executorId, now)
+  return heartbeat
 }
 
 /**

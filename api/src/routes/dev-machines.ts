@@ -1,6 +1,6 @@
 import { createMcpSecretResolver, devT3Connection, linkedDevInterrupt, linkedThreadLog } from '@nessie/mcp-manage'
 import { interruptPausedDevThreads, changeDevPause, devMachineSettings, readDevMachines,
-  readT3Computers, readT3SessionLists, setT3SessionList } from '@nessie/executor-manage'
+  readT3Computers, readT3SessionLists, setT3SessionList, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { DevPauseBodySchema, DevPauseSchema, DevMachinesResponseSchema, DevMachineSettingsSchema,
   DevMachineSettingsUpdateSchema, T3SessionListsSchema, T3ComputersSchema } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
@@ -48,8 +48,11 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
       select: { id: true, instanceId: true },
       take: 20,
     })
-    if (envs.length === 0) return null
-    const envById = new Map(envs.map(env => [env.id, env] as const))
+    const scope = { organizationId: actor.tenant.organizationId, teamId }
+    const verified = await Promise.all(envs.map(async env => env.instanceId
+      && await verifiedDevEnvironmentMachine(deps.prisma, scope, env.instanceId, machineId) ? env : null))
+    const envById = new Map(verified.flatMap(env => env ? [[env.id, env] as const] : []))
+    if (!envById.size) return null
     const link = await deps.prisma.devThreadLink.findFirst({
       where: {
         organizationId: actor.tenant.organizationId,

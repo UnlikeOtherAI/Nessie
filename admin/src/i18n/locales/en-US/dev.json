@@ -930,6 +930,9 @@
       "signed_out": "Signed out"
     },
     "remedy": {
+      "hostNotVerified": "Open T3 Code on this Computer and enable T3 Connect before trying again.",
+      "registrationUnavailable": "Connect T3 Code in this team, then choose Use for Dev.",
+      "inUse": "Wait for the active sessions to finish before changing this Computer.",
       "unreachable": "Check that T3 Code is running on that machine.",
       "signed_out": "Connect it again."
     }

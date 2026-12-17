@@ -930,6 +930,9 @@
       "signed_out": "Abgemeldet"
     },
     "remedy": {
+      "hostNotVerified": "Öffne T3 Code auf diesem Computer und aktiviere T3 Connect. Versuche es dann erneut.",
+      "registrationUnavailable": "Verbinde T3 Code in diesem Team und wähle dann Für Dev verwenden.",
+      "inUse": "Warte, bis die aktiven Sitzungen beendet sind, bevor du den Computer wechselst.",
       "unreachable": "Prüfen Sie, dass T3 Code auf diesem Rechner läuft.",
       "signed_out": "Verbinden Sie ihn erneut."
     }

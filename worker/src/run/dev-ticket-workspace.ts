@@ -7,7 +7,8 @@ import type { Prisma } from '@prisma/client'
 import { readRepositorySource, repositoryVerified } from '@nessie/schemas'
 import { z } from 'zod'
 import { DevPlatformSchema, canonicalExecutorJson } from '@nessie/schemas'
-import { devT3ChoiceId, devT3Readiness, safeDevT3Field, validateDevT3Selection, type DevT3Client } from '@nessie/mcp-manage'
+import { devT3ChoiceId, devT3Readiness, DevT3ProjectUnlisted, safeDevT3Field,
+  validateDevT3Selection, type DevT3Client } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 
 const id = z.string().uuid()
@@ -18,7 +19,9 @@ export type TicketWorkspace = Omit<z.infer<typeof workspaceSchema>, 'isolation' 
   isolation: 'stock' | 'dedicated_branch_only'; publisherTokenFile?: string; ticketOrigin?: string
 }
 export type WorkspaceScope = Pick<TicketWorkspace, 'organizationId' | 'teamId' | 'projectId'>
-export type WorkspaceReader = (scope: WorkspaceScope) => Promise<TicketWorkspace[]>
+type RegisteredWorkspace = { id: string; machineId: string | null }
+export type WorkspaceReader = (scope: WorkspaceScope,
+  granted?: readonly RegisteredWorkspace[]) => Promise<TicketWorkspace[]>
 const configuredRoutes: WorkspaceReader = async scope => {
   const rows = await readTicketWorkspaces(workspaceSchema)
   return rows.filter(row => row.organizationId === scope.organizationId && row.teamId === scope.teamId
@@ -27,7 +30,7 @@ const configuredRoutes: WorkspaceReader = async scope => {
 
 // The verified repository webhook is a project binding, never a publishing
 // credential. Stock routes discover their project and catalogue through T3.
-export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader => async scope => {
+export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader => async (scope, granted) => {
   const { organizationId, teamId, projectId } = scope
   const restricted = await db.devTicketIsolation.findMany({
     select: { machineId: true, projectId: true, environmentId: true, host: true, repositoryId: true },
@@ -37,10 +40,11 @@ export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader 
   const [triggers, environments] = await Promise.all([
     db.agentTrigger.findMany({ where: { type: 'webhook', scopeProjectId: projectId, agent: { organizationId, deletedAt: null },
       enabled: true, status: 'active', targetChannel: { organizationId, projectId } }, select: { config: true } }),
-    db.devEnvironment.findMany({ where: { organizationId, teamId, instanceId: { not: null } },
+    granted ?? db.devEnvironment.findMany({ where: { organizationId, teamId, instanceId: { not: null } },
       select: { id: true, machineId: true } }),
   ])
-  const routes: TicketWorkspace[] = [...configured]
+  const routes = granted
+    ? configured.filter(route => granted.some(env => env.id === route.environmentId)) : [...configured]
   for (const { config } of triggers) {
     const source = readRepositorySource(config)
     if (!source || source.teamId !== teamId || source.projectId !== projectId || !repositoryVerified(source)) continue
@@ -60,24 +64,41 @@ export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader 
     || r.host === route.repository.host && r.repositoryId === route.repository.repositoryId))
 }
 
-export async function matchingProjects(route: TicketWorkspace, client: DevT3Client, ids: string[]) {
+type ProjectReader = Pick<DevT3Client, 'projectRead'>
+
+export async function matchingProjects(route: TicketWorkspace, client: ProjectReader, ids: string[]) {
   if (route.isolation !== 'stock') return [route]
   const [owner, name] = route.repository.repository.split('/')
   const result = []
   for (const id of ids) {
-    const project = await client.projectRead(id, { host: route.repository.host, owner: owner!, repository: name! })
-    if (project.repositoryMatches) result.push({ ...route, t3ProjectId: project.id })
+    try {
+      const project = await client.projectRead(id, { host: route.repository.host, owner: owner!, repository: name! })
+      if (project.id === id && project.repositoryMatches) result.push({ ...route, t3ProjectId: project.id })
+    } catch (error) { if (!(error instanceof DevT3ProjectUnlisted)) throw error }
   }
   return result
 }
 
+export async function approvedT3Projects(routes: TicketWorkspace[], client: ProjectReader, ids: string[]) {
+  const matches = new Map<string, { id: string; title: string; host: string }>()
+  for (const route of routes) {
+    const candidates = route.t3ProjectId ? ids.filter(id => id === route.t3ProjectId) : ids
+    for (const match of await matchingProjects({ ...route, isolation: 'stock' }, client, candidates)) {
+      matches.set(match.t3ProjectId, { id: match.t3ProjectId, title: match.repository.repository,
+        host: match.repository.host })
+    }
+  }
+  return [...matches.values()]
+}
+
 export const digest = (value: unknown) => createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')
+const byOptionId = (left: { id: string }, right: { id: string }) =>
+  left.id < right.id ? -1 : left.id === right.id ? 0 : 1
 export const writerSelection = z.object({
-  choiceId: field, model: field, options: z.array(z.object({
+  choiceId: field, model: field, effort: field.refine(text => text.length <= 64).optional(), options: z.array(z.object({
     id: field, value: z.union([field, z.boolean()]),
   }).strict()).max(32).default([]),
-}).strict().transform(choice => ({ ...choice, options: [...choice.options].sort((a, b) =>
-  a.id < b.id ? -1 : a.id === b.id ? 0 : 1) }))
+}).strict().transform(choice => ({ ...choice, options: [...choice.options].sort(byOptionId) }))
 export const startArgs = z.object({
   taskId: id, environmentId: id, t3ProjectId: field, requestKey: id, role: z.literal('implementer'),
   title: z.string().trim().min(1).max(300), message: z.string().trim().min(1).max(20_000),
@@ -95,15 +116,34 @@ export const choiceScope = (route: TicketWorkspace, encryption: EncryptionKeyRin
 })
 export const providersFor = (route: TicketWorkspace, capabilities: Catalogue) => route.isolation === 'stock'
   ? capabilities.providers.flatMap(p => p ? [p.providerInstanceId] : []) : route.providers
-export function offeredModels(route: TicketWorkspace, capabilities: Catalogue, encryption: EncryptionKeyRingInput) {
+export function offeredModels(route: TicketWorkspace, capabilities: Catalogue, encryption: EncryptionKeyRingInput,
+  modelOffset?: number) {
   const scope = choiceScope(route, encryption)
-  const allowed = new Set(providersFor(route, capabilities).map(provider => devT3ChoiceId(scope, provider)))
-  return devT3Readiness(scope, capabilities, new Date(), null).choices
-    .filter(row => allowed.has(row.choiceId) && ['no_reported_constraint', 'no_adapter'].includes(row.status))
-    .slice(0, 8).map(row => ({ choiceId: row.choiceId, driver: row.driverKind,
-      models: row.models.filter(model => !isFableModel(model.model)).slice(0, 25).map(m => ({
-        model: m.model, effortOptionId: m.effortOptionId,
-        efforts: m.efforts })) }))
+  const instances = new Map(providersFor(route, capabilities).map(id => [devT3ChoiceId(scope, id), id]))
+  const providers = devT3Readiness(scope, capabilities, new Date(), null).choices
+    .filter(row => instances.has(row.choiceId) && ['no_reported_constraint', 'no_adapter'].includes(row.status))
+    .map(row => ({ ...row, models: row.models.filter(model => !isFableModel(model.model)) }))
+  let seenModels = 0
+  const choices = (modelOffset === undefined ? providers.slice(0, 8) : providers).flatMap(row => {
+    const start = modelOffset === undefined ? 0 : modelOffset - seenModels
+    seenModels += row.models.length
+    if (modelOffset !== undefined && (start < 0 || start >= row.models.length)) return []
+    // A focused page contains one model, so its identity fits even if options are unusually large.
+    const wire = capabilities.providers.find(p => p?.providerInstanceId === instances.get(row.choiceId))
+    return [{ choiceId: row.choiceId, driver: row.driverKind,
+      ...(modelOffset === undefined && row.models.length > 25 ? { modelsOmitted: row.models.length - 25 } : {}),
+      models: row.models.slice(start, modelOffset === undefined ? 25 : start + 1).map(m => {
+        const options = wire?.models.find(model => model?.id === m.model)?.options ?? []
+        return { model: m.model, effortOptionId: m.effortOptionId, efforts: m.efforts,
+          options: options.flatMap(option => option && safeDevT3Field(option.id)
+            ? [{ id: option.id, values: option.values.filter(v => typeof v !== 'string' || safeDevT3Field(v)).slice(0, 32) }]
+            : []).slice(0, 16) }
+      }) }]
+  })
+  const total = providers.reduce((sum, row) => sum + row.models.length, 0)
+  return { choices,
+    choicesOmitted: modelOffset === undefined && providers.length > 8 ? providers.length - 8 : undefined,
+    nextModelOffset: modelOffset !== undefined && modelOffset + 1 < total ? modelOffset + 1 : undefined }
 }
 
 export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
@@ -120,7 +160,8 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
   const report = devT3Readiness(scope, capabilities, at, null)
   const provider = report.choices.find(p => p.choiceId === choice.choiceId)
   const model = provider?.models.find(m => m.model === choice.model)
-  const effort = choice.options.find(o => o.id === model?.effortOptionId)?.value
+  const optionEffort = choice.options.find(o => o.id === model?.effortOptionId)
+  const effort = choice.effort ?? optionEffort?.value
   const checked = validateDevT3Selection({ environmentId: input.environmentId, t3ProjectId: input.t3ProjectId,
     choiceId: choice.choiceId, reason: input.selectionReason, model: choice.model,
     ...(typeof effort === 'string' ? { effort } : {}), observedAt: report.observedAt },
@@ -131,10 +172,16 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
   if (!instanceId || matches.length !== 1 || !provider || !model || provider.status === 'unknown') {
     throw new Error('Provider is unavailable or outside this workspace.')
   }
+  const options = [...choice.options]
+  if (choice.effort !== undefined) {
+    if (!model.effortOptionId || optionEffort) throw new Error('Select one advertised effort option.')
+    options.push({ id: model.effortOptionId, value: choice.effort })
+    options.sort(byOptionId)
+  }
   const wire = capabilities.providers.find(p => p?.providerInstanceId === instanceId)
     ?.models.find(m => m?.id === choice.model)
   const seen = new Set<string>()
-  for (const option of choice.options) {
+  for (const option of options) {
     const entries = wire?.options?.filter(o => o?.id === option.id) ?? []
     if (seen.has(option.id) || entries.length !== 1 || !entries[0]?.values.includes(option.value)
       || option.id === model.effortOptionId && typeof option.value !== 'string') {
@@ -142,6 +189,6 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
     }
     seen.add(option.id)
   }
-  return { modelSelection: { instanceId, model: choice.model, options: choice.options }, driver: provider.driverKind,
+  return { modelSelection: { instanceId, model: choice.model, options }, driver: provider.driverKind,
     checkedAt: checked.checkedAt, effort: effort ?? null }
 }

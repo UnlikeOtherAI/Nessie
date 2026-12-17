@@ -1,4 +1,6 @@
 import { reserveDevStart } from './dev-session-slots.js'
+import { standaloneT3Authority } from './dev-direct-authority.js'
+import { standaloneT3Bridge } from './dev-machine-state.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { isLocalTicketAgent } from './executor-local-ticket-coding.js'
 import { captureHumanAuthorityReference } from '@nessie/runtime'
@@ -79,8 +81,9 @@ const settleUndeliveredCommand = async (
   result: Record<string, unknown>,
   now: Date,
 ): Promise<void> => {
-  await tx.executorCommand.updateMany({
-    where: { id: commandId, state: 'leased' },
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`executor-command:${commandId}`}, 0))`
+  const settled = await tx.executorCommand.updateMany({
+    where: { id: commandId, state: 'leased', startedAt: null },
     data: {
       acknowledgedAt: now,
       resultCiphertext: encryptExecutorCommandJson(encryptionSecret, result),
@@ -88,6 +91,10 @@ const settleUndeliveredCommand = async (
       state: 'result_acknowledged',
     },
   })
+  if (settled.count) {
+    await tx.devSessionSlot.deleteMany({ where: { commandId } })
+    await tx.devT3LaunchRoute.deleteMany({ where: { commandId } })
+  }
 }
 
 /**
@@ -124,12 +131,16 @@ export const pollExecutorCommandInTransaction = async (
       await settleUndeliveredCommand(tx, encryptionSecret, command.id, EXECUTOR_COMMAND_CANCELLED_RESULT, now)
       return null
     }
+    let bindingOwnerUserId: string, bindingAgentId: string, bindingRunId: string
     try {
       const current = await assertExecutorCommandBindingCurrent(
         tx,
         command.bindingId,
         { now, actorContext: prepared?.actorContext },
       )
+      bindingOwnerUserId = current.owner.actorUserId
+      bindingAgentId = current.owner.agentId
+      bindingRunId = current.runId
       if (current.executorId !== executorId) {
         throw new ExecutorError(
           EXECUTOR_ERROR_CODES.BINDING_FENCED,
@@ -166,10 +177,44 @@ export const pollExecutorCommandInTransaction = async (
       }, now)
       return null
     }
-    const refusal = await reserveDevStart(tx, encryptionSecret, command.binding, command.id, payload, now)
+    if (command.binding.operationKey === 'mcp.call') {
+      const decision = await standaloneT3Authority(tx, executorId, bindingRunId, bindingAgentId, bindingOwnerUserId,
+        prepared?.actorContext, payload.args)
+      if (decision === null || decision?.refusal) {
+        await settleUndeliveredCommand(tx, encryptionSecret, command.id,
+          { ...(decision?.refusal ?? { code: 't3_project_access_required' }), success: false }, now)
+        return null
+      }
+      const authority = decision?.authority
+      if (authority) {
+        if ((payload.args as { tool: string }).tool === 't3_thread_start') {
+          // The command deadline uses the same lock before fencing an unanswered start.
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`executor-command:${command.id}`}, 0))`
+          if (!await tx.executorCommand.count({ where: { id: command.id, state: 'leased', cancelRequestedAt: null } })) {
+            return null
+          }
+        } else {
+          const machine = await tx.executor.findUniqueOrThrow({ where: { id: executorId },
+            select: { localMcp: true, localMcpObservedAt: true } })
+          const code = standaloneT3Bridge(machine, now, authority.baseRef)
+          if (code) {
+            await settleUndeliveredCommand(tx, encryptionSecret, command.id, { code, success: false }, now)
+            return null
+          }
+        }
+        payload = { ...payload, standaloneT3Authority: authority }
+      }
+    }
+    const refusal = await reserveDevStart(tx, encryptionSecret, command.binding, command.id, payload, now,
+      bindingOwnerUserId)
     if (refusal) {
       await settleUndeliveredCommand(tx, encryptionSecret, command.id, { code: refusal, success: false }, now)
       return null
+    }
+    if (payload.standaloneT3Authority && await tx.devSessionSlot.count({ where: { commandId: command.id,
+      sessionId: 't3-retry' } })) {
+      const standaloneT3Authority = { ...payload.standaloneT3Authority as object, reconcileOnly: true }
+      payload = { ...payload, standaloneT3Authority }
     }
     return ExecutorCommandEnvelopeSchema.parse({
       argumentDigest: command.argumentDigest,
