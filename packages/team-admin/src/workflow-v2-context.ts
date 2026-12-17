@@ -12,6 +12,14 @@ export function workflowViewer(actor: AuthorizedActionContext) {
     isOrganizationAdmin: isWorkflowAdmin(actor) }
 }
 
+/**
+ * Who may read a team's workflow definitions — their names, graphs and
+ * revisions — within the selected team: an organisation admin. A member reads
+ * only `memberWorkflowRead`'s run-facing commands.
+ */
+export const readsWorkflowDefinitions = (viewer: { isOrganizationAdmin: boolean }): boolean =>
+  viewer.isOrganizationAdmin
+
 export const sanitizeWorkflowData = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(sanitizeWorkflowData)
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value)

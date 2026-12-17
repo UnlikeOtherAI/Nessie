@@ -11,7 +11,8 @@ import { workflowModelContext } from './workflow-v2-models.js'
 import { snapshotWorkflowPlan } from './workflow-v2-events.js'
 import { canModifyProject } from './resource-authority.js'
 import { findAccessibleTask } from './task-access.js'
-import { readWorkflowTicket, workflowViewer, type WorkflowSourceSink } from './workflow-v2-context.js'
+import { readsWorkflowDefinitions, readWorkflowTicket, workflowViewer, type WorkflowSourceSink }
+  from './workflow-v2-context.js'
 import { executeWorkflowAttempt, retryWorkflowFailures, validateWorkflowExpressions, workflowPredicate } from './workflow-v2-execution.js'
 
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value))
@@ -34,7 +35,7 @@ export function memberWorkflowRead(key: WorkflowCommandName) {
 export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionContext,
   key: WorkflowCommandName, args: Record<string, unknown>, consume: WorkflowSourceSink) {
   const viewer = workflowViewer(actor)
-  if (!viewer.isOrganizationAdmin && !memberWorkflowRead(key)) throw new Error('WORKFLOW_ADMIN_REQUIRED')
+  if (!readsWorkflowDefinitions(viewer) && !memberWorkflowRead(key)) throw new Error('WORKFLOW_ADMIN_REQUIRED')
   const { teamId, organizationId, userId: actorId } = viewer
   const scope = { teamId, organizationId }
   const parsed = commands[key].schema.parse(args)

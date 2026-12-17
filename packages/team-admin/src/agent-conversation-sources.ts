@@ -1,25 +1,33 @@
-import type { AgentTriggerType, Prisma } from '@prisma/client'
-import { isTriggerVisibleTo, privateTriggerOwnerOf } from '@nessie/db'
-import { extractTriggerLaunchOrigin } from '@nessie/runtime'
+import type { AgentTriggerType, Prisma, PrismaClient } from '@prisma/client'
+import { isTriggerVisibleTo, triggerSetUpBy } from '@nessie/db'
 import type { AgentConversationSourceKind } from '@nessie/schemas'
 
 import type { PrismaLike } from './agent-conversation-access.js'
 import { loadAgentDirectRoom, type AgentDirectRoom } from './agent-direct-room.js'
-import { triggerReportThreadId, triggerSkipsWhenEmpty } from './agent-trigger-route.js'
+import {
+  conversationSourceTriggerWhere, isConversationSourceTrigger, sourceTriggerCandidateSelect, triggerSkipsWhenEmpty,
+} from './agent-source-trigger.js'
+import { triggerReportThreadId } from './agent-trigger-route.js'
+import { canReadMailRoutingTrigger, hasMailRoutingTrigger } from './mail-routing-trigger-access.js'
 import { isProjectAccessibleToUser } from './project-structure.js'
-import { liveTriggerWhere } from './trigger-done.js'
+import { readsWorkflowDefinitions } from './workflow-v2-context.js'
 
 /**
  * What reports into an agent DM's conversations
- * (docs/plans/2026-12-17-agent-conversation-organisation.md → D3): the triggers
- * whose route (`report_thread_id ?? target_thread_id`) is there, and the
- * binding rows. Whoever set a source up, it is listed; one the viewer may not
- * read is named only by its kind (`name: null`).
+ * (docs/plans/2026-12-17-agent-conversation-organisation.md → D3): the
+ * conversation-source triggers (`isConversationSourceTrigger`) whose route
+ * (`report_thread_id ?? target_thread_id`) is there, and the binding rows.
+ * Whoever set a source up, it is listed; one the viewer may not read is named
+ * only by its kind (`name: null`).
  */
+
+/** The wire record's kinds, plus `manual`, which a conversation lists but never takes as its own `source`. */
+export type ConversationSourceKind = AgentConversationSourceKind | 'manual'
+
 export type ConversationSource = {
   /** A trigger id or an `agent_conversation_bindings` id. */
   id: string
-  kind: AgentConversationSourceKind
+  kind: ConversationSourceKind
   /** Null when the viewer may not read it, or it has no name; draw the kind's own label. */
   name: string | null
   /** The conversation it reports into now. */
@@ -31,56 +39,69 @@ export type ConversationSourceViewer = {
   isOrganizationAdmin?: boolean
   organizationId: string
   teamId: string
+  /** Carried to the mailbox-rule gate, as the trigger pages carry it. */
+  uoaMembershipVerified?: boolean
   userId: string
 }
 
-/** A source as the move reads it: listed, plus whether it may move. */
+/** A source as the move reads it: listed, plus where it came from and whether it may move. */
 export type RoomSource = ConversationSource & { origin: 'trigger' | 'binding'; skipsWhenEmpty: boolean }
 
-const triggerKind = (type: AgentTriggerType): AgentConversationSourceKind =>
-  type === 'scheduled' || type === 'interval' ? 'schedule' : 'event'
+const triggerKind = (type: AgentTriggerType): ConversationSourceKind =>
+  type === 'manual' ? 'manual' : type === 'scheduled' || type === 'interval' ? 'schedule' : 'event'
 
 /**
- * The person who set a trigger up: its private owner, else the person its
- * launch origin records. The DM's person reads the name of what they set up;
- * an organisation admin reads what today's trigger pages show them.
+ * Whether the viewer reads this trigger's name. A mailbox rule follows its own
+ * gate, which needs live access to the connection
+ * (`canReadMailRoutingTrigger`). Any other: whoever set it up
+ * (`triggerSetUpBy`), else an organisation admin, for a trigger today's
+ * trigger pages show them (`isTriggerVisibleTo`: never another's private one).
  */
-const canNameTrigger = (
-  trigger: { agentId: string | null; config: unknown; type: AgentTriggerType },
+const canNameTrigger = async (
+  db: PrismaLike,
+  trigger: { agentId: string | null; config: unknown; id: string; type: AgentTriggerType },
   viewer: ConversationSourceViewer,
-): boolean => {
-  const setUpBy = privateTriggerOwnerOf(trigger) ?? extractTriggerLaunchOrigin(trigger.config)?.userId ?? null
-  if (setUpBy === viewer.userId) return true
+): Promise<boolean> => {
+  if (hasMailRoutingTrigger(trigger.config)) {
+    return await canReadMailRoutingTrigger(db as PrismaClient, viewer, trigger)
+  }
+  if (triggerSetUpBy(trigger) === viewer.userId) return true
   return viewer.isOrganizationAdmin === true && isTriggerVisibleTo(trigger, viewer.userId)
 }
 
-/**
- * The room's triggers that report into its conversations and may be moved:
- * the agent's own, live (a done one-off is history), not platform-managed and
- * not a ticket's or a document's (those work in their own threads).
- */
-const roomTriggerWhere = (room: AgentDirectRoom, threadId?: string): Prisma.AgentTriggerWhereInput => ({
-  agentId: room.agentId,
-  targetChannelId: room.channelId,
-  retiredAt: null,
-  managedSourceKey: null,
-  crmWatchId: null,
-  guestBookingAllocationId: null,
-  personalSmsAccessId: null,
-  workflowInstallationId: null,
-  type: { notIn: ['ticket_changed', 'document_changed'] },
+/** What a room's sources are narrowed to. */
+export type RoomSourceFilter = {
+  /** Only what reports into this conversation. */
+  threadId?: string | undefined
+  /** Only these sources. */
+  ids?: readonly string[] | undefined
+}
+
+/** The room's conversation-source triggers, narrowed by `filter`. */
+const roomTriggerWhere = (room: AgentDirectRoom, filter: RoomSourceFilter): Prisma.AgentTriggerWhereInput => ({
   AND: [
-    liveTriggerWhere,
-    threadId === undefined
+    conversationSourceTriggerWhere(),
+    { agentId: room.agentId, targetChannelId: room.channelId },
+    filter.threadId === undefined
       ? { OR: [{ reportThreadId: { not: null } }, { targetThreadId: { not: null } }] }
-      : { OR: [{ reportThreadId: threadId }, { reportThreadId: null, targetThreadId: threadId }] },
+      : { OR: [{ reportThreadId: filter.threadId }, { reportThreadId: null, targetThreadId: filter.threadId }] },
+    ...(filter.ids === undefined ? [] : [{ id: { in: [...filter.ids] } }]),
   ],
+})
+
+const roomBindingWhere = (
+  room: AgentDirectRoom,
+  filter: RoomSourceFilter,
+): Prisma.AgentConversationBindingWhereInput => ({
+  channelId: room.channelId,
+  agentId: room.agentId,
+  ...(filter.threadId === undefined ? {} : { threadId: filter.threadId }),
+  ...(filter.ids === undefined ? {} : { id: { in: [...filter.ids] } }),
 })
 
 const bindingName = async (
   db: PrismaLike,
   binding: {
-    kind: string
     project: { id: string; name: string } | null
     workflowInstallation: { revision: { definition: { name: string; organizationId: string; teamId: string } } } | null
   },
@@ -93,29 +114,29 @@ const bindingName = async (
   }
   const definition = binding.workflowInstallation?.revision.definition
   if (definition) {
-    // A workflow is its team's design: named to a reader of that team only.
-    return definition.organizationId === viewer.organizationId && definition.teamId === viewer.teamId
+    // Named to whoever reads the team's workflow definitions today, in that team.
+    return readsWorkflowDefinitions({ isOrganizationAdmin: viewer.isOrganizationAdmin ?? false })
+      && definition.organizationId === viewer.organizationId && definition.teamId === viewer.teamId
       ? definition.name : null
   }
   return null
 }
 
-/** Every source of one room, or of one of its conversations, in creation order. */
+/** Every source of one room, narrowed by `filter`, in creation order. */
 export const loadRoomSources = async (
   db: PrismaLike,
   room: AgentDirectRoom,
   viewer: ConversationSourceViewer,
-  threadId?: string,
+  filter: RoomSourceFilter = {},
 ): Promise<RoomSource[]> => {
   const [triggers, bindings] = await Promise.all([
     db.agentTrigger.findMany({
-      where: roomTriggerWhere(room, threadId),
+      where: roomTriggerWhere(room, filter),
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-      select: { id: true, agentId: true, config: true, name: true, reportThreadId: true, targetThreadId: true,
-        type: true },
+      select: { ...sourceTriggerCandidateSelect, id: true, name: true, reportThreadId: true, targetThreadId: true },
     }),
     db.agentConversationBinding.findMany({
-      where: { channelId: room.channelId, agentId: room.agentId, ...(threadId === undefined ? {} : { threadId }) },
+      where: roomBindingWhere(room, filter),
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: {
         id: true, kind: true, threadId: true,
@@ -126,15 +147,16 @@ export const loadRoomSources = async (
       },
     }),
   ])
-  const fromTriggers = triggers.flatMap((trigger): RoomSource[] => {
-    const route = triggerReportThreadId(trigger)
-    if (route === null) return []
-    return [{
+  const fromTriggers = await Promise.all(triggers.filter(isConversationSourceTrigger)
+    .flatMap((trigger) => {
+      const route = triggerReportThreadId(trigger)
+      return route === null ? [] : [{ trigger, route }]
+    })
+    .map(async ({ trigger, route }): Promise<RoomSource> => ({
       id: trigger.id, kind: triggerKind(trigger.type), origin: 'trigger', threadId: route,
-      name: canNameTrigger(trigger, viewer) ? trigger.name?.trim() || null : null,
+      name: await canNameTrigger(db, trigger, viewer) ? trigger.name?.trim() || null : null,
       skipsWhenEmpty: triggerSkipsWhenEmpty(trigger.config),
-    }]
-  })
+    })))
   const fromBindings = await Promise.all(bindings.map(async (binding): Promise<RoomSource> => ({
     id: binding.id, kind: binding.kind as AgentConversationSourceKind, origin: 'binding', threadId: binding.threadId,
     name: await bindingName(db, binding, viewer), skipsWhenEmpty: false,
@@ -172,6 +194,6 @@ export const listConversationSources = async (
   if (!channelId) return null
   const room = await loadViewerDirectRoom(db, channelId, input.viewer)
   if (!room) return null
-  const sources = await loadRoomSources(db, room, input.viewer, threadId)
+  const sources = await loadRoomSources(db, room, input.viewer, { threadId })
   return sources.map(({ id, kind, name, threadId: route }) => ({ id, kind, name, threadId: route }))
 }
