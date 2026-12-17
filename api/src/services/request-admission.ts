@@ -194,9 +194,9 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       if (!selected && request.routeOptions.config.sessionAuthority !== 'billing') return reject(403, 'UOA_SELECTED_TEAM_REQUIRED',
         'Renew your session to verify your current team access.')
       if (claims.standing === 'guest') {
-        // A guest reaches only routes opened for guests, never organisation or billing authority.
-        const config = request.routeOptions.config
-        if (!selected || config.guest !== true || config.sessionAuthority) {
+        // A guest reaches only routes opened for guests, and is admitted there as a guest whatever
+        // authority the route asks of members: never organisation or billing authority.
+        if (!selected || request.routeOptions.config.guest !== true) {
           return reject(GUEST_ROUTE_REFUSED.status, GUEST_ROUTE_REFUSED.code, GUEST_ROUTE_REFUSED.message)
         }
         const admitted = await admitGuestRequest({ prisma: deps.prisma, guestAuthority: deps.guestAuthority },

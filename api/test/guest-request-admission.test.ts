@@ -117,12 +117,19 @@ test('a session project that is no longer shared falls back to the first shared 
 
 test('every other authenticated route refuses a guest before asking UnlikeOtherAI', async () => {
   for (const config of [{}, { sessionAuthority: 'organization' }, { sessionAuthority: 'billing' },
-    { guest: true, sessionAuthority: 'organization' }] as FastifyContextConfig[]) {
+    { sessionAuthority: 'selected-team' }] as FastifyContextConfig[]) {
     const result = await request(guestWorld, { config })
     assert.equal(result.status, 403, JSON.stringify(config))
     assert.equal(result.code, 'GUEST_NOT_ALLOWED', JSON.stringify(config))
     assert.deepEqual(result.asked, [], JSON.stringify(config))
   }
+})
+
+test('a route opened for guests admits them as guests whatever authority it asks of members', async () => {
+  const result = await request(guestWorld, { config: { guest: true, sessionAuthority: 'organization' } })
+  assert.equal(result.status, 200)
+  assert.equal(result.code, 'guest')
+  assert.equal(result.actor?.tenant.teamId, NO_SELECTED_TEAM_ID)
 })
 
 test('a changed standing, a refusal or an outage never admits the guest', async () => {
