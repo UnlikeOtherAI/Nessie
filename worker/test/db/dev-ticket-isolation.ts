@@ -111,6 +111,9 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
     if (scenario === 'team boundaries') {
       await assert.rejects(prisma.$transaction(async tx => {
         await tx.devTicketIsolation.create({ data: { ...row, secretRef } })
+        await tx.devTicketWriter.create({ data: { ...scope, id: writerId, taskId, workId: work.id, agentId,
+          machineId: machine.id, source: 't3', requestKey: randomUUID(), assignmentRevision: 0, generation: 0,
+          intent: { t3ProjectId: 'ordinary', repository: { host: row.host, repositoryId: row.repositoryId } } } })
         const otherOrg = await tx.organization.create({ data: { name: randomUUID() } })
         for (const org of [organizationId, otherOrg.id]) {
           const project = await tx.project.create({ data: { name: randomUUID(), organizationId: org } })
@@ -186,6 +189,14 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
               scopeProjectId: projectId, enabled: true, status: 'active',
               config: { repositorySource: { ...source, repositoryId: '111' } } } })
             await assert.rejects(launch(), { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
+            await tx.executorHostSession.create({ data: { executorId: other.id, sessionId, ownerKey: 'fixture',
+              title: 'thread', agent: 'codex', root: 'repo', status: 'working',
+              reportedAt: new Date(), requestedUntil: new Date() } })
+            await tx.executorT3SessionSource.create({ data: { ...registered, sessionId, threadId,
+              projectRef: 'opaque', sourceKind: 'managed', sourceStorageKey: 'fixture', sourceSchemaVersion: 1 } })
+            await assert.rejects(requireUnisolatedLaunch(tx, registered, [
+              { kind: 'thread', scope: 'existing', id: threadId },
+            ], undefined, undefined, randomUUID()), { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
             throw rollback
           }
           const launchScope = await launch()

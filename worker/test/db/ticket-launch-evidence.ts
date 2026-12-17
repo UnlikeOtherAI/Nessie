@@ -13,7 +13,7 @@ export async function checkLaunchEvidence(tx: Prisma.TransactionClient, row: Omi
   const another = await tx.organization.create({ data: { name: randomUUID() } })
   const project = await tx.project.create({ data: { organizationId: another.id, name: randomUUID() } })
   const team = await tx.team.create({ data: { name: randomUUID(), projectId: project.id } })
-  const launch = async (organizationId: string, teamId: string, target: string) => {
+  const launch = async (organizationId: string, teamId: string, target: string, expired = false) => {
     const executor = await tx.executor.create({ data: { organizationId, pairingTeamId: teamId,
       pairingOwnerUserId: userId, status: 'online', scopeKind: 'private', label: 'registered' } })
     const route = { executorId: executor.id, environmentId: randomUUID() }
@@ -26,7 +26,8 @@ export async function checkLaunchEvidence(tx: Prisma.TransactionClient, row: Omi
     await tx.executorT3CommandReceipt.create({ data: { ...key, actorReference: {}, fingerprint,
       fingerprintKeyVersion: 'v1', createdAt } })
     await tx.executorT3Delivery.create({ data: { ...attempt, commandId, createdAt, expiresAt,
-      connectionEpoch: 1n, runtimeGeneration: 'fixture', relayOrdinal: 1n, state: queued ? 'prepared' : 'offered' } })
+      connectionEpoch: 1n, runtimeGeneration: 'fixture', relayOrdinal: 1n,
+      state: expired ? 'expired' : queued ? 'prepared' : 'offered' } })
     const issuerId = digest(), inspectionId = digest()
     await tx.executorT3ExecutionIssuer.create({ data: { id: issuerId, executorId: executor.id, organizationId,
       teamId, userId, humanAuthority: {}, requestId: randomUUID(), keyId: digest(), publicKey: 'fixture',
@@ -39,6 +40,7 @@ export async function checkLaunchEvidence(tx: Prisma.TransactionClient, row: Omi
     await tx.executorT3ExecutionGraph.create({ data: { ...attempt, issuerId, inspectionId, id: digest(),
       requestSha256, sourceRootKey: 'fixture', sourceGeneration: 'fixture', receipt: {},
       payload: { binding: { threadId, commandId }, targets }, createdAt, expiresAt } })
+    if (expired) return
     const resume = () => requireUnisolatedLaunch(tx, key, targets)
     if (queued) {
       await drain()
@@ -66,10 +68,13 @@ export async function checkLaunchEvidence(tx: Prisma.TransactionClient, row: Omi
       data: { status: 'closed', closedAt } })
   }
   if (!queued) {
+    await launch(row.organizationId, row.teamId, row.projectId, true)
+    await drain()
     await launch(another.id, team.id, project.id)
     await drain()
   }
   const close = await launch(row.organizationId, row.teamId, row.projectId)
+  assert.ok(close)
   await assert.rejects(drain(), /Ticket coding access/)
   for (const zone of ['America/New_York', 'Europe/Prague']) {
     await tx.$queryRaw`SELECT set_config('TimeZone', ${zone}, true)`

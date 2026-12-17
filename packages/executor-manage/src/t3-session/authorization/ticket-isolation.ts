@@ -29,6 +29,16 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
   }
   const threads = targets.filter(t => t.kind === 'thread').map(t => t.id)
   await tx.$executeRaw`LOCK TABLE dev_ticket_isolations IN SHARE MODE`
+  if (threads.length) {
+    const sources = await tx.executorT3SessionSource.findMany({ where: { executorId, environmentId,
+      threadId: { in: threads } }, select: { projectRef: true } })
+    for (const source of sources) if (source.projectRef) projects.push(source.projectRef)
+  }
+  const selected = (await readTicketWorkspaces()).filter(p => p.machineId === executorId
+    && (p.t3EnvironmentId ?? p.environmentId) === environmentId && projects.includes(p.t3ProjectId))
+  // Mapped projects participate in the same negative checks as every other alias.
+  // Only the active, verified webhook below can positively establish the binding.
+  const mapped = selected.map(p => p.projectId)
   const [facts] = await tx.$queryRaw<{ blocked: boolean; organizationId: string; restricted: boolean
     teamId: string | null; projectIds: string[]; repositories: string[] }[]>`
     WITH route AS (
@@ -38,23 +48,28 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
       WHERE e.executor_id=${executorId}::uuid AND e.environment_id=${environmentId}
     ), refs AS (
       SELECT unnest(${projects}::text[]) AS ref
-      UNION SELECT s.project_ref FROM executor_t3_session_sources s JOIN route r USING(executor_id,environment_id)
-        WHERE s.thread_id=ANY(${threads}::text[])
     ), linked AS (
       SELECT l.id,l.project_id,l.environment_id FROM dev_thread_links l
-      WHERE l.remote_project_id IN (SELECT ref FROM refs) OR l.thread_id=ANY(${threads}::text[])
+      LEFT JOIN dev_environments e ON e.id=l.environment_id CROSS JOIN route r
+      WHERE (l.remote_project_id IN (SELECT ref FROM refs) OR l.thread_id=ANY(${threads}::text[]))
+        AND (e.machine_id=r.executor_id OR lower(r.environment_id) IN (e.id::text,e.instance_id::text)
+          OR l.organization_id=r.organization_id AND (l.team_id=r.team_id OR e.machine_id IS NULL))
     ), setup AS (
-      SELECT project_id,environment_id,computer_id FROM project_setup_references
-      WHERE t3_project_id IN (SELECT ref FROM refs)
+      SELECT p.project_id,p.environment_id,p.computer_id FROM project_setup_references p CROSS JOIN route r
+      WHERE p.t3_project_id IN (SELECT ref FROM refs) AND (p.computer_id=r.executor_id
+        OR p.environment_id::text=lower(r.environment_id)
+        OR p.organization_id=r.organization_id AND (p.team_id=r.team_id OR p.computer_id IS NULL))
     ), environments AS (
       SELECT id,machine_id FROM dev_environments
       WHERE id::text=lower(${environmentId}) OR instance_id::text=lower(${environmentId})
         OR id IN (SELECT environment_id FROM linked UNION SELECT environment_id FROM setup)
     ), writers AS (
-      SELECT machine_id, project_id, intent FROM dev_ticket_writers
-      WHERE id IN (SELECT id FROM linked) OR intent->>'t3ProjectId' IN (SELECT ref FROM refs)
+      SELECT w.machine_id,w.project_id,w.intent FROM dev_ticket_writers w CROSS JOIN route r
+      WHERE w.id IN (SELECT id FROM linked) OR w.intent->>'t3ProjectId' IN (SELECT ref FROM refs)
+        AND (w.machine_id=r.executor_id OR w.intent->>'environmentId'=r.environment_id
+          OR w.organization_id=r.organization_id AND (w.team_id=r.team_id OR w.machine_id IS NULL))
     ), resolved_projects AS (
-      SELECT project_id FROM writers UNION
+      SELECT unnest(${mapped}::uuid[]) AS project_id UNION SELECT project_id FROM writers UNION
       SELECT project_id FROM route UNION SELECT project_id FROM linked UNION SELECT project_id FROM setup
       UNION SELECT p.id FROM projects p JOIN refs ON lower(refs.ref)=p.id::text
       UNION SELECT w.project_id FROM runs r JOIN agent_ticket_work w ON w.id=r.ticket_work_id
@@ -93,9 +108,6 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
 
   // The operator's exact route, independently checked against the project's verified forge
   // source, is the positive binding. A slug, a T3 label or a caller-supplied path cannot be one.
-  const policies = (await readTicketWorkspaces()).filter(p => p.machineId === executorId)
-  const selected = policies.filter(p => (p.t3EnvironmentId ?? p.environmentId) === environmentId
-    && projects.includes(p.t3ProjectId))
   const matches = selected.filter(p => projects.every(id => id === p.t3ProjectId))
   const policy = matches.length === 1 ? matches[0] : undefined
   const threadsSelected = targets.filter(t => t.kind === 'thread')
@@ -113,17 +125,13 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
     const triggers = await tx.agentTrigger.findMany({ where: { type: 'webhook', scopeProjectId: projectId,
       targetChannel: { organizationId, projectId }, enabled: true, status: 'active', retiredAt: null },
     select: { config: true } })
-    const sources = triggers.flatMap(({ config }) => {
+    if (!triggers.some(({ config }) => {
       const source = readRepositorySource(config)
-      return source && repositoryVerified(source) ? [source] : []
-    })
-    if (!sources.some(source => !source.testing && source.projectId === projectId
+      return source && !source.testing && repositoryVerified(source) && source.projectId === projectId
         && source.teamId === teamId && source.host === host && source.repositoryId === repositoryId
-        && source.repository === repository.repository && source.provider === repository.provider)) return deny()
-    for (const source of sources) repositories.add(source.host.toLowerCase() + '/' + source.repositoryId)
-    if (await tx.devTicketIsolation.count({ where: { OR: [{ projectId }, { environmentId: policy.environmentId },
-      ...sources.map(source => ({ host: { equals: source.host, mode: 'insensitive' as const },
-        repositoryId: source.repositoryId }))] } })) return deny()
+        && source.repository === repository.repository && source.provider === repository.provider
+    })) return deny()
+    if (await tx.devTicketIsolation.count({ where: { environmentId: policy.environmentId } })) return deny()
     if (threadsSelected.some(t => t.scope === 'existing')) {
       const original = threadId && await tx.executorT3SessionSource.findFirst({ where: { executorId, environmentId,
         threadId }, select: { projectRef: true } })
