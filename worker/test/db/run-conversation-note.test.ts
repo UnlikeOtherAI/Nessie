@@ -17,7 +17,9 @@ import { runDatabaseTest } from './support.js'
 
 type Recorded = Array<{ scopeType: string; scopeId: string }>
 
-type Input = { interactive: boolean; requesterUserId: string | null; readerUserId?: string | null }
+type Input = {
+  interactive: boolean; requesterUserId: string | null; readerUserId?: string | null; hasMoveTool?: boolean
+}
 type Confinement = { isHandoffTurn?: boolean; clientsReply?: boolean; confined?: boolean; emailTriggerReply?: boolean;
   sentryTriage?: boolean; delegationInvocationId?: string }
 
@@ -36,6 +38,7 @@ const facts = async (prisma: PrismaClient, seed: SourceSeed, run: { threadId: st
   const text = await conversationPlaceFacts(prisma, context as never, {
     interactive: input.interactive, requesterUserId: input.requesterUserId,
     readerUserId: input.readerUserId === undefined ? seed.personId : input.readerUserId,
+    hasMoveTool: input.hasMoveTool ?? false,
     run: { isHandoffTurn: confinement.isHandoffTurn ?? false, clientsReply: confinement.clientsReply ?? false,
       confined: confinement.confined ?? false },
   })
@@ -151,3 +154,21 @@ runDatabaseTest('an unattended run that does not read as the DM\'s person names 
     assert.deepEqual(asAgent.recorded, [])
   })
 })
+
+runDatabaseTest('only the person\'s own turn, holding the tool, is told agent_conversation_move moves what reports here',
+  async () => {
+    await withSourceRoom(async (prisma, seed) => {
+      const own = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId } })
+      const trigger = await createSourceTrigger(prisma, seed, { name: 'Weekly review', reportThreadId: own.id,
+        config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
+      const person = { interactive: true, requesterUserId: seed.personId }
+      assert.match((await facts(prisma, seed, { threadId: own.id }, { ...person, hasMoveTool: true })).text ?? '',
+        /agent_conversation_move/)
+      assert.doesNotMatch((await facts(prisma, seed, { threadId: own.id }, person)).text ?? '',
+        /agent_conversation_move/, 'a run without the tool is not pointed at it')
+      assert.doesNotMatch((await facts(prisma, seed, { threadId: own.id, triggerId: trigger.id },
+        { ...routine, hasMoveTool: true })).text ?? '', /agent_conversation_move/, 'a routine cannot be asked')
+      assert.equal((await facts(prisma, seed, { threadId: seed.secondChatId }, { ...person, hasMoveTool: true })).text,
+        null, 'nothing reports into a plain chat, so nothing is offered')
+    })
+  })

@@ -43,6 +43,9 @@ export const hearsConversationPlace = (
  *   source the person may not read is named by its kind, without an id. A
  *   named project records its scope among the run's assembled sources; the
  *   name is not used without it.
+ * - On the person's own turn, where something reports here and the run holds
+ *   `agent_conversation_move`, the note says that tool moves it. Whether they
+ *   asked is the model's judgement.
  *
  * Null outside an agent's one-person DM, and when there is nothing to say.
  */
@@ -55,6 +58,8 @@ export const conversationPlaceFacts = async (
     requesterUserId: string | null
     /** Who the run reads as (its disclosure viewer), if a person. */
     readerUserId: string | null
+    /** `agent_conversation_move` survived toolset assembly for this run. */
+    hasMoveTool: boolean
     run: { isHandoffTurn: boolean; clientsReply: boolean; confined: boolean }
   },
 ): Promise<string | null> => {
@@ -69,28 +74,55 @@ export const conversationPlaceFacts = async (
   if (!trigger && !personTurn) return null
   const named = input.readerUserId === room.personUserId
 
-  const lines: string[] = []
-  if (trigger?.targetThreadId && trigger.targetChannelId === context.channel.id
-    && trigger.targetThreadId !== context.run.threadId && triggerReportThreadId(trigger) === context.run.threadId) {
-    lines.push('This routine reports into this conversation of its own. It was set up in another conversation '
-      + `of this DM (threadId=${trigger.targetThreadId}), which is not in your context: read it with your `
-      + 'conversation tools only when your instructions refer to something said there.')
-  }
+  const setUpIn = trigger?.targetThreadId && trigger.targetChannelId === context.channel.id
+    && trigger.targetThreadId !== context.run.threadId && triggerReportThreadId(trigger) === context.run.threadId
+    ? trigger.targetThreadId : null
   const sources = (await listConversationSources(prisma, {
     viewer: { organizationId: room.organizationId, teamId: room.teamId, userId: room.personUserId },
     threadId: context.run.threadId,
   }))?.filter((source) => source.threadId === context.run.threadId) ?? []
-  if (sources.length) {
-    const listed = sources.slice(0, NAMED_SOURCES).map((source) => {
-      if (source.kind === 'project') {
-        if (!named || !source.name || !source.projectId) return 'this project\'s tickets'
-        context.consumedSources.assembled().add({ scopeType: 'project', scopeId: source.projectId })
-        return `"${source.name}" tickets (id ${source.id})`
-      }
-      return named && source.name ? `"${source.name}" (id ${source.id})` : `a ${source.kind} source`
-    })
-    const more = sources.length > NAMED_SOURCES ? ` and ${sources.length - NAMED_SOURCES} more` : ''
-    lines.push(`Reporting into this conversation: ${listed.join(', ')}${more}.`)
+  const listed = sources.slice(0, NAMED_SOURCES).map((source): string => {
+    if (source.kind === 'project') {
+      if (!named || !source.name || !source.projectId) return 'this project\'s tickets'
+      context.consumedSources.assembled().add({ scopeType: 'project', scopeId: source.projectId })
+      return `"${source.name}" tickets (id ${source.id})`
+    }
+    return named && source.name ? `"${source.name}" (id ${source.id})` : `a ${source.kind} source`
+  })
+  return conversationPlaceNote({
+    setUpIn,
+    listed,
+    more: Math.max(0, sources.length - NAMED_SOURCES),
+    // Only the person can ask for a move, and only where the tool survived toolset assembly.
+    offerMove: personTurn && input.hasMoveTool,
+  })
+}
+
+/**
+ * The note's words, from facts already read: where a routine was set up,
+ * what reports here (already named or kinded for this reader), and, on the
+ * person's own turn, the tool that moves it. No message content reaches it,
+ * and whether the person asked for a move stays the model's judgement.
+ */
+export const conversationPlaceNote = (facts: {
+  setUpIn: string | null
+  listed: readonly string[]
+  more: number
+  offerMove: boolean
+}): string | null => {
+  const lines: string[] = []
+  if (facts.setUpIn) {
+    lines.push('This routine reports into this conversation of its own. It was set up in another conversation '
+      + `of this DM (threadId=${facts.setUpIn}), which is not in your context: read it with your `
+      + 'conversation tools only when your instructions refer to something said there.')
+  }
+  if (facts.listed.length) {
+    const more = facts.more > 0 ? ` and ${facts.more} more` : ''
+    lines.push(`Reporting into this conversation: ${facts.listed.join(', ')}${more}.`)
+    if (facts.offerMove) {
+      lines.push('If the person asks for these updates to arrive somewhere else, agent_conversation_move moves '
+        + 'them to a new or another conversation of this DM; asked to post here, they stay.')
+    }
   }
   return lines.length ? lines.join('\n') : null
 }

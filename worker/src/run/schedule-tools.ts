@@ -353,7 +353,7 @@ const amendScheduledTask = async (
   // Only a one-off made to repeat is placed again, so only then is there a conversation to choose (D1).
   if (conversation && !(parsed && isOneOffSchedule(trigger) && !isOneOffSchedule({ type: parsed.type, config }))) {
     throw new Error('An amendment keeps where the task reports; omit conversation. Only a one-off made to repeat '
-      + 'chooses one.')
+      + 'chooses one. To have it report into another conversation, use agent_conversation_move.')
   }
   config['prompt'] = instructions
   if (config['scheduledMessage']) {

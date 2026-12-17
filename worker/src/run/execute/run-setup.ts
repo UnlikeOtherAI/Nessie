@@ -18,6 +18,7 @@ import { isSelectedTeam } from '@nessie/db'
 import { markRecallsInjected } from '@nessie/memory'
 import {
   AGENT_CONVERSATIONS_LIST_TOOL_ID,
+  AGENT_CONVERSATION_MOVE_TOOL_ID,
   AGENT_CONVERSATION_START_TOOL_ID,
   AGENT_HANDOFF_TOOL_ID,
   CAPABILITY_USE_TOOL_ID,
@@ -380,6 +381,7 @@ export const prepareRunExecution = async (
   // Where this conversation sits is platform-assembled too, so it is read before the turn opens.
   const conversationPlace = await conversationPlaceFacts(deps.prisma, context, { interactive: payload.interactive === true,
     requesterUserId: liveRequester ? payload.actorContext.actor.actorId : null, readerUserId: viewer.kind === 'user' ? viewer.userId : null,
+    hasMoveTool: resolvedToolIds.has(AGENT_CONVERSATION_MOVE_TOOL_ID),
     run: { isHandoffTurn: input.isHandoffTurn, clientsReply: admission.clientsReply, confined: admission.confined } })
   // Everything the platform assembles is in the sink now. On a live person's
   // own turn — reading as that person, not as someone they act for — what
