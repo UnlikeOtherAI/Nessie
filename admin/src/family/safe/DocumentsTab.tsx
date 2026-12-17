@@ -41,12 +41,12 @@ export const DocumentsTab = ({ projectId }: { projectId: string }) => {
     const version = page.latestVersion
     if (!version) return
     const viewable: ViewableAttachment = {
-      downloadPath: versionDownloadPath(page.id, version.id),
+      downloadPath: versionDownloadPath(page.id, version.id, version.draftRevision),
       filename: page.title, id: version.attachmentId ?? page.id,
       mime: page.mime ?? 'application/octet-stream',
     }
     if (canViewAttachment(viewable)) openAttachment(viewable)
-    else void downloadAuthedPath(versionDownloadPath(page.id, version.id), page.title, token)
+    else void downloadAuthedPath(versionDownloadPath(page.id, version.id, version.draftRevision), page.title, token)
   }
 
   return (

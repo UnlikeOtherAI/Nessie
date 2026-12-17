@@ -94,7 +94,7 @@
       ],
       "items": [
         "Možete objaviti obične dokumente iz odjeljka Dokumenti agenta čiji ste vlasnik, u skladu s pravilima odobravanja svoje organizacije. U razgovoru otvorite karticu odobrenja da vidite je li pregledana verzija objavljena. Ako je dokument promijenjen ili vam je pristup prestao, kartica objašnjava zašto je objavljivanje zaustavljeno. Provjerite dokument i svoj pristup prije nego što zatražite novi pregled.",
-        "<strong>Nacrti.</strong> Dokument označen s <strong>Nacrt</strong> još nije objavljen. Pretraga ga pronalazi tek kad bude objavljen.",
+        "<strong>Nacrti.</strong> Dokument označen s <strong>Nacrt</strong> još nije objavljen. Pretraga ga pronalazi tek kad bude objavljen. Izmjene se spremaju u isti nacrt sve do objave.",
         "<strong>Oznake.</strong> Upišite oznake ispod teksta; zarez ili razmak pretvara svaku u oznaku po kojoj možete pronaći dokumente.",
         "<strong>Poveznice između dokumenata.</strong> Upišite <strong>[[</strong> i početak naslova da povežete drugi dokument. Ako još ne postoji, Nessie nudi da ga stvori. Dokument navodi dokumente koji vode na njega pod <strong>Povezano iz</strong>.",
         "<strong>Privici.</strong> <strong>Dodaj privitak</strong> na dnu dokumenta dodaje mu datoteku, bez stavljanja u mapu.",
@@ -128,10 +128,11 @@
       "text": [
         "Učitajte samostalnu HTML datoteku ako već imate oblikovanu stranicu. Odaberite wireframe da skicirate više stranica koje dijele komponente; njegove stranice pišu se u YAML-u. Agent može umjesto vas urediti bilo koju od te dvije stvari.",
         "Dokumenti prikazuju HTML makete i wireframeove u ugrađenom pretpregledu. HTML datoteka ima tri prikaza: <strong>Preview</strong> prikazuje stranicu, <strong>Code</strong> prikazuje njezin HTML u uređivaču, a <strong>Side by side</strong> prikazuje oboje, pri čemu se stranica ažurira dok tipkate. Odaberite <strong>Phone</strong> da vidite stranicu u širini telefona.",
-        "Da biste promijenili tekst bez diranja koda, dok ste u Preview pritisnite <strong>Edit text</strong> i tipkajte na stranici. Sve što promijenite, na stranici ili u kodu, sprema se dok radite, a napuštanje datoteke zatvara tu verziju. JavaScript ostaje isključen dok ne uključite <strong>Interactive preview</strong>, koji pokreće samostalnu HTML datoteku da biste mogli isprobati njezine kontrole.",
-        "Da agent promijeni stranicu, napišite što želite u chatu uz nju. Na širokom zaslonu chat je otvoren lijevo; <strong>Chat</strong> ga skriva ili prikazuje. Razgovor je privatan za vas. Agent svaku promjenu sprema kao novu verziju, a svatko tko može otvoriti datoteku to vidi.",
-        "Kad drugi imaju datoteku otvorenu, njihove profilne slike pojavljuju se u traci iznad nje, zajedno s imenom onoga tko je mijenja, uključujući agenta. Njihove promjene se prikazuju čim se spreme. Ako oboje tipkate istovremeno, zadržavaju se obje promjene; ako ste promijenili iste riječi, vaše ostaju, a njihove ostaju u povijesti verzija.",
-        "Za ažuriranje postojeće makete odaberite <strong>Upload new version…</strong> u izborniku datoteke i odaberite izmijenjenu HTML datoteku. Poveznica i povijest verzija ostaju sačuvane."
+        "Da biste promijenili tekst bez diranja koda, dok ste u Preview pritisnite <strong>Edit text</strong> i tipkajte na stranici. JavaScript ostaje isključen dok ne uključite <strong>Interactive preview</strong>, koji pokreće samostalnu HTML datoteku da biste mogli isprobati njezine kontrole.",
+        "Da agent promijeni stranicu, napišite što želite u chatu uz nju. Na širokom zaslonu chat je otvoren lijevo; <strong>Chat</strong> ga skriva ili prikazuje. Razgovor je privatan za vas. Izmjene se spremaju u isti nacrt sve do objave.",
+        "Kad drugi imaju datoteku otvorenu, njihove profilne slike pojavljuju se u traci iznad nje, zajedno s imenom onoga tko je mijenja, uključujući agenta. Njihove promjene se prikazuju čim se spreme.",
+        "Za ažuriranje postojeće makete odaberite <strong>Upload new version…</strong> u izborniku datoteke i odaberite izmijenjenu HTML datoteku. Poveznica i povijest verzija ostaju sačuvane.",
+        "Ako dvije osobe uređuju isti odlomak, automatsko spremanje se zaustavlja. Pregledajte obje izmjene u prikazu koda pa pokušajte ponovno spremiti."
       ]
     },
     "wireframes": {
@@ -302,7 +303,7 @@
     "agentsReview": {
       "title": "Pregledajte što je agent promijenio",
       "text": [
-        "Dokument koji je agent napisao kao nacrt označen je s <strong>Agentov nacrt</strong>, a alatna traka mape prikazuje <strong>Treba pregled</strong> s brojem koji čeka. Otvorite ga i pritisnite <strong>Pregledaj promjene</strong> da vidite što se promijenilo, <strong>Zatraži izmjene</strong> da agentu kažete u komentaru ili <strong>Objavi</strong>. Svaka izmjena koju agent napravi je verzija, pa se uvijek možete vratiti na raniju."
+        "Dokument koji je agent napisao kao nacrt označen je s <strong>Agentov nacrt</strong>, a alatna traka mape prikazuje <strong>Treba pregled</strong> s brojem koji čeka. Otvorite ga i pritisnite <strong>Pregledaj promjene</strong> da vidite što se promijenilo, <strong>Zatraži izmjene</strong> da agentu kažete u komentaru ili <strong>Objavi</strong>. Izmjene se spremaju u isti nacrt sve do objave."
       ]
     },
     "agentsLive": {

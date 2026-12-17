@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient, KnowledgePageCreationReceipt } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { canonicalExecutorJson, type AuthorizedActionContext } from '@nessie/schemas'
-import type { CreatePageInput, KnowledgePageRecord, NativeKnowledgeProvider } from '@nessie/knowledge'
+import type {
+  CreatePageInput, KnowledgePageRecord, MarkdownProjection, NativeKnowledgeProvider,
+} from '@nessie/knowledge'
 
 export const knowledgeCreationHashes = (body: Record<string, unknown>) => {
   const parsed = JSON.parse(JSON.stringify(body)) as Record<string, unknown>
@@ -58,6 +60,7 @@ export const createKnowledgePageWithReceiptInTransaction = async (
   body: Record<string, unknown>,
   input: CreatePageInput,
   onCreated: (tx: Prisma.TransactionClient, page: KnowledgePageRecord) => Promise<void>,
+  preparedMarkdown?: MarkdownProjection | null,
 ): Promise<KnowledgeCreationResult> => {
   const scope = knowledgeCreationScope(actor, input.spaceId, key)
   const hashes = knowledgeCreationHashes(body)
@@ -65,7 +68,7 @@ export const createKnowledgePageWithReceiptInTransaction = async (
   const existing = await tx.knowledgePageCreationReceipt.findFirst({ where: scope })
   if (existing) return { receipt: existing, page: null,
     kind: existing.inputHash === hashes.inputHash ? 'replayed' : 'conflict' }
-  const page = await provider.createPageInTransaction(tx, input)
+  const page = await provider.createPageInTransaction(tx, input, preparedMarkdown)
   const receipt = await tx.knowledgePageCreationReceipt.create({ data: {
     ...scope, ...hashes, pageId: page.id, parentPageId: page.parentPageId,
     createdRevision: page.revision, createdVersionId: page.latestVersion?.id ?? null,

@@ -461,6 +461,11 @@ Consequences worth knowing:
   unknown. The readout preserves the decision and its original note. A failed
   migration or boot requires a compatible roll-forward.
 
+  The single-active-draft cutover also drains both services. The first draft
+  revision migration replaces the unique version number constraint. The new
+  replicas can then reuse draft IDs, with saves and publication reviews fenced
+  by draft revision.
+
   When you genuinely need an incompatible migration, you have two options, and
   the lint failure message names both: split the change into
   **expand/backfill/contract across two releases** (see

@@ -242,7 +242,7 @@ export const restoreArchivedPage = async (
             WHEN p.kind IN ('folder', 'spreadsheet') THEN 'published'::"KnowledgePageStatus"
             WHEN p.published_version_id IS NOT NULL AND p.published_version_id = (
               SELECT v.id FROM knowledge_page_versions v
-              WHERE v.page_id = p.id ORDER BY v.version_number DESC LIMIT 1
+              WHERE v.page_id = p.id ORDER BY v.version_number DESC, v.draft_revision DESC LIMIT 1
             ) THEN 'published'::"KnowledgePageStatus"
             ELSE 'draft'::"KnowledgePageStatus"
           END,

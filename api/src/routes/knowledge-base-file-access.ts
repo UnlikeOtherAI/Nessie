@@ -4,6 +4,7 @@ import {
   type KnowledgePageVersionRecord,
   type SpaceViewer,
 } from '@nessie/knowledge'
+import { z } from 'zod'
 import type { KnowledgeAccess } from '../services/knowledge-reader.js'
 
 /**
@@ -21,13 +22,13 @@ export const readableKnowledgePageVersions = async (
 ): Promise<KnowledgePageVersionRecord[]> =>
   listReadableVersions(access.provider, organizationId, pageId, access.buildDisclosureViewer(viewer))
 
-/** One exact immutable version of an admitted page, or null when it is missing or not readable. */
+/** One exact version snapshot of an admitted page, or null when it is missing or not readable. */
 export const readableKnowledgePageVersion = async (
   access: VersionAccess, organizationId: string, viewer: SpaceViewer, pageId: string, versionId: string,
 ): Promise<KnowledgePageVersionRecord | null> =>
   findReadableVersion(access.provider, organizationId, pageId, versionId, access.buildDisclosureViewer(viewer))
 
-/** Download, preview and search all judge the same exact immutable version. */
-export const canReadKnowledgeFileVersion = async (
-  access: VersionAccess, organizationId: string, viewer: SpaceViewer, pageId: string, versionId: string,
-): Promise<boolean> => (await readableKnowledgePageVersion(access, organizationId, viewer, pageId, versionId)) !== null
+export const FileDraftRevisionQuery = z.object({ draftRevision: z.coerce.number().int().nonnegative().optional() })
+
+export const hasFileDraftRevision = (version: { draftRevision?: number }, draftRevision: number | undefined) =>
+  draftRevision === undefined || draftRevision === (version.draftRevision ?? 0)

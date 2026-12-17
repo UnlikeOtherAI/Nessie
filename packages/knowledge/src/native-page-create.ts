@@ -1,3 +1,4 @@
+import { documentSaveTime } from './draft-history.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { admitCreationSpace } from './native-create-space.js'
 import { assertPackageContent } from './document-package.js'
@@ -7,6 +8,7 @@ import { replaceLabels } from './native-labels.js'
 import { versionInclude } from './native-mappers.js'
 import { resolveLinksToPage } from './native-links.js'
 import { markdownProjectionForAttachment, indexVersionChunks } from './native-version-content.js'
+import type { MarkdownProjection } from './markdown-projection.js'
 import { persistVersionDisclosure } from './version-disclosure.js'
 import { announceVersionCreated, type NativeKnowledgeProviderOptions } from './version-events.js'
 import { fetchPage } from './native-page-read.js'
@@ -35,6 +37,7 @@ export const createPageInTransaction = async (
   tx: Prisma.TransactionClient,
   options: NativeKnowledgeProviderOptions,
   input: CreatePageInput,
+  preparedMarkdown?: MarkdownProjection | null,
 ): Promise<KnowledgePageRecord> => {
   const space = await admitCreationSpace(tx, input)
   if (options.importDocxOnCreate && input.kind === 'file' && input.attachmentId && !input.actorExecutorId) {
@@ -58,10 +61,8 @@ export const createPageInTransaction = async (
   try { assertFolderHasNoContent(input.kind ?? 'document', input) } catch (error) {
     throw new KnowledgeConflictError((error as Error).message)
   }
-  const projection = !isFolder && input.attachmentId
-    ? await markdownProjectionForAttachment(
-        tx, options, input.organizationId, input.attachmentId,
-      )
+  const projection = preparedMarkdown !== undefined ? preparedMarkdown : !isFolder && input.attachmentId
+    ? await markdownProjectionForAttachment(tx, options, input.organizationId, input.attachmentId)
     : null
   if (projection && (input.body !== undefined || input.bodyRef !== undefined)) {
     throw new KnowledgeConflictError(
@@ -123,6 +124,8 @@ export const createPageInTransaction = async (
       data: {
         pageId: page.id,
         versionNumber: 1,
+        createdAt: await documentSaveTime(tx, page.projectId),
+        ...(input.retainForRun ? { draftPinned: true } : {}),
         body: projection?.body ?? input.body ?? null,
         bodyRef: projection ? null : input.bodyRef ?? null,
         attachmentId: input.attachmentId ?? null,

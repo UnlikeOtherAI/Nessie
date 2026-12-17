@@ -130,11 +130,11 @@ type KnowledgeContextValue = {
   historyPageId?: string
   openHistory: (pageId: string) => void
   closeHistory: () => void
-  publishPage: (pageId: string, expectedVersionId: string) => void
+  publishPage: (pageId: string, expectedVersionId: string, revision?: number) => void
   publishPending: boolean
   archivePage: (pageId: string) => Promise<void>
   archivePending: boolean
-  restoreVersion: (input: { pageId: string; versionId: string }) => void
+  restoreVersion: (input: { pageId: string; versionId: string; revision: number }) => void
   restorePending: boolean
 }
 

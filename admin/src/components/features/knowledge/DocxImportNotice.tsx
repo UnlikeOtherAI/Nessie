@@ -19,7 +19,8 @@ export const DocxImportNotice = ({ page }: { page?: KnowledgePageRecord | null }
     {!page.publishedReadOnly && version?.attachmentId ? <button className="admin-button admin-button-secondary min-h-11!" type="button"
       onClick={() => {
         setFailed(false)
-        void downloadAuthedPath(versionDownloadPath(page.id, version.id), filename, token).catch(() => setFailed(true))
+        const download = versionDownloadPath(page.id, version.id, version.draftRevision)
+        void downloadAuthedPath(download, filename, token).catch(() => setFailed(true))
       }}>
       {t('docxImport.downloadOriginal')}
     </button> : null}

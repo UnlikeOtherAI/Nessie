@@ -9,20 +9,22 @@ import { refreshWrittenKnowledgePage } from '../../../facades/knowledge/written-
 import { Dialog } from '../../shared/Dialog'
 import { KnowledgeDocumentPicker } from './KnowledgeDocumentPicker'
 
-type Props = { page: KnowledgePageRecord; sheet: string; versionId: string; onClose: () => void;
+type Props = { page: KnowledgePageRecord; sheet: string; versionId: string; draftRevision: number; onClose: () => void;
   linked: boolean
   current?: { pageId: string; spaceId: string } }
 
-export const WorkbookProgressDialog = ({ page, sheet, versionId, current, linked, onClose }: Props) => {
+export const WorkbookProgressDialog = ({ page, sheet, versionId, draftRevision, current, linked, onClose }: Props) => {
   const { t } = useTranslation('knowledgeContent')
   const api = useApiClient()
   const cache = useQueryClient()
+  const [observed] = useState(() => ({ sourceVersionId: versionId, sourceDraftRevision: draftRevision,
+    sheet, expectedRevision: page.revision }))
   const [selected, setSelected] = useState<{ pageId: string; spaceId: string } | undefined>(current)
   const [error, setError] = useState(false)
   const save = useMutation({
     mutationFn: (progressPageId: string | null) => api.post<KnowledgePageRecord>(
       `/api/v1/knowledge/pages/${page.id}/workbook-progress`,
-      { sourceVersionId: versionId, sheet, progressPageId, expectedRevision: page.revision }),
+      { ...observed, progressPageId }),
     onSuccess: async result => {
       await refreshWrittenKnowledgePage(cache, api, result, true)
       await cache.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) }).catch(() => undefined)

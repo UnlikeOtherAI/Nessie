@@ -118,8 +118,8 @@ export const registerExecutorDaemonSyncRoutes = (
     provider,
     knowledgeOptions,
     withActorContext: withKnowledgeInferenceActorContext,
-    createPageWithReceipt: (tx, actor, key, body, input, onCreated) =>
-      createKnowledgePageWithReceiptInTransaction(tx, provider, actor, key, body, input, onCreated),
+    createPageWithReceipt: (tx, actor, key, body, input, onCreated, preparedMarkdown) =>
+      createKnowledgePageWithReceiptInTransaction(tx, provider, actor, key, body, input, onCreated, preparedMarkdown),
     renderSpreadsheet: (input) =>
       spreadsheetRendition((spreadsheets ??= createSpreadsheetRouteContext(deps)).service, input),
     maxUploadBytes: deps.config.storage.maxUploadBytes,

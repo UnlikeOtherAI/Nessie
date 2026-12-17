@@ -16,6 +16,27 @@ dbTest('a member can publish a private agent’s reviewed draft under default po
   assert.equal((await readCanonicalAgentCore(f.prisma, f.files, f.input))?.speakingStyle, 'Draft words')
 })
 
+for (const action of ['publish_draft', 'keep_published']) {
+  dbTest(`About rejects a stale ${action} decision on the same draft id`, async t => {
+    const f = await draftFixture(t, true)
+    const file = await f.files.store({ ...f.input, filename: 'personality.md', mime: 'text/markdown',
+      body: Readable.from(['Revised draft']) })
+    const edited = await f.provider.addFileVersion({ ...f.input, pageId: f.pageId, attachmentId: file.attachment.id,
+      expectedLatestVersionId: f.draft.id, expectedDraftRevision: 0 })
+    assert.equal(edited?.id, f.draft.id)
+    assert.equal(edited?.draftRevision, 1)
+    const stale = await f.reconcile({ action, expectedDraftRevision: 0 })
+    assert.equal(stale.statusCode, 409, stale.body)
+    assert.match(stale.body, /AGENT_CORE_STALE/)
+    const fresh = (await f.read()).json().data.core.files[0].draft
+    assert.equal(fresh.draftRevision, 1)
+    const decided = await f.reconcile({ action, expectedDraftRevision: fresh.draftRevision })
+    assert.equal(decided.statusCode, 204, decided.body)
+    assert.equal((await readCanonicalAgentCore(f.prisma, f.files, f.input))?.speakingStyle,
+      action === 'publish_draft' ? 'Revised draft' : '')
+  })
+}
+
 dbTest('unmapped and unknown pages are stale before private page or policy lookup', async t => {
   const f = await draftFixture(t)
   const scope = { organizationId: f.org.id, projectId: f.project.id, teamId: f.team.id,

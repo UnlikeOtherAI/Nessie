@@ -1,5 +1,19 @@
 /** One saved version of the file together with its text: the two never travel apart. */
-export type HtmlVersionText = { id: string; versionNumber?: number; text: string }
+export type HtmlVersionText = { id: string; versionNumber?: number; draftRevision?: number; text: string }
+
+export const fileRevisionKey = (version: { id: string; draftRevision?: number }): string =>
+  `${version.id}:${version.draftRevision ?? 0}`
+
+type VersionRevision = Omit<HtmlVersionText, 'text'>
+
+/** Version numbers order publications and draft revisions order edits, including retained forks. */
+export const isOlderHtmlRevision = (candidate: VersionRevision, current: VersionRevision): boolean => {
+  if (candidate.id !== current.id) {
+    if (candidate.versionNumber === undefined || current.versionNumber === undefined) return false
+    if (candidate.versionNumber !== current.versionNumber) return candidate.versionNumber < current.versionNumber
+  }
+  return (candidate.draftRevision ?? 0) < (current.draftRevision ?? 0)
+}
 
 export type HtmlSession = {
   /** What the workbench shows as saved, and the version a save builds on. */
@@ -12,7 +26,7 @@ export const emptyHtmlSession: HtmlSession = { shown: null, passed: new Set() }
 
 const moveTo = (session: HtmlSession, next: HtmlVersionText): HtmlSession => ({
   shown: next,
-  passed: session.shown ? new Set([...session.passed, session.shown.id]) : session.passed,
+  passed: session.shown ? new Set([...session.passed, fileRevisionKey(session.shown)]) : session.passed,
 })
 
 /**
@@ -22,9 +36,12 @@ const moveTo = (session: HtmlSession, next: HtmlVersionText): HtmlSession => ({
  */
 export const adoptHtmlVersion = (session: HtmlSession, arrived: HtmlVersionText): HtmlSession => {
   if (!session.shown) return moveTo(session, arrived)
-  if (arrived.id === session.shown.id || session.passed.has(arrived.id)) return session
+  const arrivedKey = fileRevisionKey(arrived)
+  if (arrivedKey === fileRevisionKey(session.shown) || session.passed.has(arrivedKey)
+    || isOlderHtmlRevision(arrived, session.shown)) return session
   return moveTo(session, arrived)
 }
 
 /** The viewer saved this version itself, so it already holds its text. */
-export const ownHtmlVersion = (session: HtmlSession, saved: HtmlVersionText): HtmlSession => moveTo(session, saved)
+export const ownHtmlVersion = (session: HtmlSession, saved: HtmlVersionText): HtmlSession =>
+  session.shown && isOlderHtmlRevision(saved, session.shown) ? session : moveTo(session, saved)

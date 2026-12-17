@@ -152,9 +152,10 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   const changed = await provider.updatePage(document.id, { organizationId: org.id,
     body: '<p>Fresh content from another writer</p>', versionIntent: 'version',
     authorId: users[0].id, authorType: 'user' })
-  assert.notEqual(changed?.latestVersion?.id, document.latestVersion?.id)
+  assert.equal(changed?.latestVersion?.id, document.latestVersion?.id)
+  assert.equal(changed?.latestVersion?.draftRevision, (document.latestVersion?.draftRevision ?? 0) + 1)
   await barrier()
-  assert.equal(notices.length, 1, 'a committed new version announces its exact document')
+  assert.equal(notices.length, 1, 'a committed draft edit announces its exact document')
   assert.deepEqual(notices[0].message.data, { kind: 'knowledge-page', id: document.id, spaceId: space.id })
   assert.deepEqual(notices[0].scopes, [{ kind: 'team', organizationId: org.id, teamId: team.id }])
   assert.ok(!JSON.stringify(notices).includes('Fresh content'))
@@ -169,10 +170,11 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   assert.equal(notices.length, 0, 'an unchanged autosave does not notify connected tabs')
   const collapsed = await provider.updatePage(document.id, { organizationId: org.id,
     body: '<p>Changed autosave</p>', versionIntent: 'autosave', authorId: users[0].id, authorType: 'user' })
-  assert.notEqual(collapsed?.latestVersion?.id, open?.latestVersion?.id)
+  assert.equal(collapsed?.latestVersion?.id, open?.latestVersion?.id)
+  assert.equal(collapsed?.latestVersion?.draftRevision, (open?.latestVersion?.draftRevision ?? 0) + 1)
   assert.equal(collapsed?.latestVersion?.versionNumber, open?.latestVersion?.versionNumber)
   await barrier()
-  assert.equal(notices.length, 1, 'replacing an open version announces its fresh content identity')
+  assert.equal(notices.length, 1, 'the new autosave revision announces its fresh content')
   assert.deepEqual(notices[0].message.data, { kind: 'knowledge-page', id: document.id, spaceId: space.id })
   notices.length = 0
   await assert.rejects(prisma.$transaction(async tx => {

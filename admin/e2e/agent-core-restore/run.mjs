@@ -30,7 +30,8 @@ const output = process.env.AGENT_CORE_RESTORE_EVIDENCE_DIR
 if (!output || !process.env.DATABASE_URL) throw new Error('Set DATABASE_URL and an evidence directory outside the checkout')
 const before = process.env.AGENT_CORE_RESTORE_BASELINE === '1'
 const label = before ? 'before' : 'after'
-const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+const sourceRevision = process.env.AGENT_CORE_RESTORE_REVISION
+  ?? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
 const prisma = new PrismaClient()
 const captures = []
 let organizationId
@@ -176,7 +177,7 @@ try {
         agentId, agentKind: 'shared', viewerCanGrant: true, viewerCanEdit: true, teams: [] })
       if (path.endsWith('/activity')) return json({ agentId, status: 'idle', recentToolCalls: [], subAgents: [] })
       if (path.endsWith('/children')) return json([])
-      if (path.endsWith('/failures')) return json({ failures: [] })
+      if (path === `/api/v1/agents/${agentId}/run-failures`) return json({ failures: [] })
       if (path.endsWith('/mailbox')) return json(null)
       if (path.endsWith('/conversations') || path.endsWith('/conversation-summaries')) {
         return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
@@ -200,11 +201,14 @@ try {
       captures.push({ width, state, file }); console.log(`Captured ${file}`)
     }
     const visit = tab => page.goto(`${ADMIN_URL}/admin/agents/${agentId}?tab=${tab}`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
-    const section = async name => {
-      const tab = page.getByRole('tab', { name, exact: true })
-      if (await tab.count()) await tab.click()
-      else { await page.getByRole('button', { name: 'Agent sections', exact: true }).click()
-        await page.getByRole('option', { name, exact: true }).click() }
+    const section = async (tab, name) => {
+      if (['access', 'activity', 'memories'].includes(tab)) {
+        await page.getByRole('tab', { name: 'Advanced', exact: true }).click()
+        await page.getByTestId(`agent-advanced-${tab}`).click()
+      } else {
+        await page.getByRole('tab', { name, exact: true }).click()
+      }
+      await page.getByTestId(`agent-tab-${tab}`).waitFor()
     }
     holdRead = true
     await visit('instructions')
@@ -232,23 +236,27 @@ try {
       assert.equal(avatarRequests[0].systemPrompt, '', 'an available header action cannot use unreadable retired source')
       await avatarDialog.getByRole('button', { name: 'Close', exact: true }).click()
       for (const [tab, name] of otherTabs) {
-        await section(name); await page.getByTestId(`agent-tab-${tab}`).waitFor(); await capture(tab)
+        await section(tab, name); await capture(tab)
       }
-      await section('Settings')
+      await section('about', 'About')
       await page.getByRole('textbox', { name: 'Name', exact: true }).fill('The Sales Guy simulation')
       await page.getByRole('textbox', { name: 'Name', exact: true }).blur()
       await page.waitForTimeout(1_500)
       assert.ok(updates.length > 0)
       assert.ok(updates.every(input => !('systemPrompt' in input || 'speakingStyle' in input || 'instructionsVersion' in input)))
       await capture('settings')
-      await section('Activity'); await page.getByText('Right now', { exact: true }).waitFor(); await capture('activity')
-      await section('Instructions'); await restoreButton.waitFor()
+      await section('activity', 'Activity')
+      await page.getByTestId('agent-tab-activity').getByRole('heading', { name: 'Conversations', exact: true }).waitFor()
+      await capture('activity')
+      await section('about', 'About'); await restoreButton.waitFor()
       actor = actors[1]; await page.reload({ waitUntil: 'domcontentloaded' })
       await page.getByText('Ask the person who manages this agent to restore the required file.', { exact: true }).waitFor()
       assert.equal(await restoreButton.count(), 0); await capture('reader')
       actor = actors[0]; failRead = true; await page.reload({ waitUntil: 'domcontentloaded' })
       await unavailable.waitFor(); await capture('read-error')
-      failRead = false; await page.getByRole('button', { name: 'Retry', exact: true }).click(); await restoreButton.waitFor()
+      failRead = false
+      await page.getByRole('button', { name: 'Try again', exact: true }).click()
+      await restoreButton.waitFor()
       failRestore = true; await restoreButton.click()
       await page.getByRole('alert').getByText('Couldn’t restore this file. Reload the instructions and try again.', { exact: true }).waitFor()
       assert.equal(await page.getByRole('button', { name: 'Dismiss notification', exact: true }).count(), 0,

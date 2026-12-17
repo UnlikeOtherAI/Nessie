@@ -136,6 +136,10 @@ runDatabaseTest('ChatGPT can create, find, read and revise a document draft with
   assert.ok(pages.some((item: { id: string }) => item.id === page.id))
   const read = await call('nessie_doc_get', { pageId: page.id })
   assert.equal(read.page.latestVersion.body, 'Check links')
+  const { isError: missingRevision } = await client.callTool({
+    name: 'nessie_doc_update', arguments: { pageId: page.id, body: 'Blind overwrite' },
+  })
+  assert.equal(missingRevision, true)
   const update = { pageId: page.id, body: 'Check links and forms', expectedRevision: read.page.revision }
   const edited = await call('nessie_doc_update', update)
   assert.equal(edited.page.status, 'draft')

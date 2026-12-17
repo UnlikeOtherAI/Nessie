@@ -135,7 +135,8 @@ const get = async (context: McpToolContext, id: string) => {
   const page = await admitMcpDocument(context, pageId, 'read')
   const version = 'error' in page || !context.knowledge ? null
     : await readableKnowledgePageVersion(context.knowledge, row.organizationId, page.viewer, pageId, versionId)
-  return { approval: { ...approval, canDecide, draft: version ? {
+  const matchesRevision = version && (version.draftRevision ?? 0) === (review.data.draftRevision ?? 0)
+  return { approval: { ...approval, canDecide: canDecide && Boolean(matchesRevision), draft: matchesRevision ? {
     versionId: version.id, versionNumber: version.versionNumber, authorType: version.authorType,
     summary: htmlToText(version.body).slice(0, 2000) || null,
   } : null } }
@@ -176,6 +177,7 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
     }
     return reconcile(context, draft.agentId, { pageId: draft.pageId, role: draft.role,
       expectedPublishedVersionId: draft.expectedPublishedVersionId, expectedLatestVersionId: draft.id,
+      expectedDraftRevision: input.expectedDraftRevision as number | undefined,
       action: approve ? 'publish_draft' : 'keep_published' }, { entryPoint: 'approval', note: input.note as string | undefined })
   }
   const resolution = approve ? 'approved' : 'rejected'
@@ -207,7 +209,9 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
     if (result.expiredNow) {
       await context.approvalRuntime?.announce(context.actorContext, result.approval, 'expired')
     }
-    return decisionError(result.error)
+    const error = result.error === 'DOCUMENT_REVIEW_REQUIRED' && result.approval.documentPublicationOutcome === 'changed'
+      ? 'APPROVAL_VERSION_CONFLICT' : result.error
+    return decisionError(error)
   }
   await context.approvalRuntime?.announce(context.actorContext, result.approval, resolution)
   return { approval: { ...result.approval, context: undefined } }
@@ -236,7 +240,10 @@ export const approvalTools = (): McpToolDefinition[] => [
     description: 'Decide an approval on the connected person’s behalf. Approval can release an external action. '
       + 'Read the request and have the person choose before calling.',
     inputSchema: { approvalId, decision: z.enum(['approve', 'decline']), note: z.string().max(2000).optional(),
-      expectedVersionId: id.optional(), outreachRevision: z.number().int().positive().optional(),
+      expectedVersionId: id.optional(),
+      expectedDraftRevision: z.number().int().nonnegative().optional()
+        .describe('The draft revision returned when reviewing an agent instruction.'),
+      outreachRevision: z.number().int().positive().optional(),
       expectedIntentHash: z.string().regex(/^[a-f0-9]{64}$/).optional()
         .describe('The intent hash returned for a Finance proposal.'),
       financeConfirmation: z.record(z.string(), z.unknown()).optional()
@@ -245,7 +252,7 @@ export const approvalTools = (): McpToolDefinition[] => [
   },
   { name: reconcileName, title: 'Choose an agent instruction version', effect: 'write', openWorld: false,
     description: 'Use the reviewed draft of AGENTS.md or personality.md, or keep the published text. '
-      + 'Both version IDs must still match. Have the person choose before calling.',
+      + 'Both version IDs and the reviewed draft revision must still match. Have the person choose before calling.',
     inputSchema: reconcileSchema.shape,
     run: (context, input) => withPerson(context, reconcileName, current => {
       const { agentId, action, ...body } = reconcileSchema.parse(input)

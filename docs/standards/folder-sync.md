@@ -334,8 +334,8 @@ Every sync mutation takes its locks in this order and never takes one after
 the journal lock:
 
 1. The operation receipt claim: `INSERT … ON CONFLICT DO NOTHING RETURNING` on
-   `executor_folder_sync_operations`, the transaction's first statement. An
-   upload completion first locks its session row `FOR UPDATE`.
+   `executor_folder_sync_operations`. Upload completion locks the session row first.
+   Completion leases immutable keys, verifies them outside the transaction, and clears changed ordinals before returning `UPLOAD_INVALID` so the Computer resends them.
 2. The canonical writer's own locks, which sync calls rather than
    pre-empting: `lockNativePage` for content; `movePage` locks the page, then
    the space's tree (`lockKnowledgeTreeMoves`); `archivePage` and
@@ -393,7 +393,7 @@ Every write answers `FolderSyncPageResponse`: the page as it now is and an
 |---|---|---|
 | `written` | A new version, a rename or a move was stored | base ← the answer's head; `synced` after a matching re-hash |
 | `already_current` | The bytes equal the head's; nothing stored | base ← the head; `synced` after a matching re-hash |
-| `remote_only` | The bytes equal the base's while the head moved on; nothing stored, no 409 | download the head; `preserved` until it is installed |
+| `remote_only` | The bytes equal the digest recorded for the observed page revision while the head moved on. File uploads verify the assembled digest before settling either no-op. | download the head; `preserved` until it is installed |
 | `created` | `create_page`, or a `new_page` upload | base ← the new page's head |
 
 For a document, "the bytes" are compared both as the submitted Markdown and as
@@ -898,7 +898,7 @@ wait is never answered with what was readable before it.
 | Journal rows | 31 days (archived bytes + 1); the floor rises with each prune | worker sweep |
 | File bytes of pages a sync archived | 30 days after the archive, then purged under `lockNativePage`, re-checked as still archived by the same operation | worker sweep |
 | Operation receipts | 7 days | worker sweep |
-| Abandoned upload sessions | parts freed and rows deleted after expiry (24 h; a completion leases at least 1 h) | worker sweep |
+| Abandoned upload sessions | Expire after 24 h. Retired keys stay through their 1 h read lease. The sweep revisits uncertain PUTs and unbound staged attachments. | worker sweep |
 | Completed upload sessions | 7 days, for a retried complete | worker sweep |
 | Local trash | 30 days, swept daily by day folder | engine |
 | Merge bases | until the base advances | engine |

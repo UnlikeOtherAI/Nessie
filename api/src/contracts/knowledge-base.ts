@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
-export const PublishKnowledgePageBodySchema = z.object({ expectedVersionId: z.string().uuid() }).strict()
+export const PublishKnowledgePageBodySchema = z.object({ expectedVersionId: z.string().uuid(),
+  expectedDraftRevision: z.number().int().nonnegative().optional() }).strict()
 import {
   KnowledgeIndexingStateSchema,
   KnowledgePageKindSchema,

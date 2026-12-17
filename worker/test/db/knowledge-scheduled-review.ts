@@ -82,10 +82,10 @@ export const prepareScheduledKnowledgeReview = async (
     await prisma.run.update({ where: { id: ownerRun.runId }, data: { status: 'completed' } })
     assert(await drainPendingThreadMessages(prisma, { agentId: scope.agentId, threadId: watch.targetThreadId }))
   }
-  const launched = await prisma.run.findFirstOrThrow({ where: { agentId: scope.agentId, triggerId: { not: null } } })
-  assert.equal(await prisma.run.count({ where: { agentId: scope.agentId, triggerId: launched.triggerId } }), 1)
-  const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
-    payload: { path: ['runId'], equals: launched.id } } })
+  const launch = { agentId: scope.agentId, triggerId: watch.id }
+  const launched = await prisma.run.findFirstOrThrow({ where: launch })
+  assert.equal(await prisma.run.count({ where: launch }), 1)
+  const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute', runId: launched.id } })
   const payload = RunExecuteJobPayloadSchema.parse(job.payload)
   await createWorkerHumanAuthority(pipeline.deps, payload.actorContext)()
   assert.equal(payload.interactive, false)

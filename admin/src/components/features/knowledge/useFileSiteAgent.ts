@@ -10,18 +10,20 @@ import { createFileSiteAgentCapabilities, DOCUMENT_AGENT_FILE_MAX_BYTES } from '
 
 /** Page-local source access; neither identifiers nor credentials enter tool definitions. */
 export const useFileSiteAgent = (root: RefObject<HTMLElement | null>, page: KnowledgePageRecord,
-  canWrite: boolean, save: (file: File, baseVersionId: string) => Promise<{ id: string }>,
+  canWrite: boolean, save: (file: File, baseVersionId: string, baseDraftRevision: number) => Promise<{ id: string }>,
 ): void => {
   const { token } = useAuthSession()
   const context = readTeamContentContext()
   const latest = useRef({ page, canWrite, save, token, context })
   latest.current = { page, canWrite, save, token, context }
   const version = page.latestVersion?.id
+  const revision = page.latestVersion?.draftRevision ?? 0
   const definitions = useMemo(() => {
     if (page.kind !== 'file' || !version || page.publishedReadOnly) return []
     const pageId = page.id
     return createFileSiteAgentCapabilities({
       available: () => latest.current.page.id === pageId && latest.current.page.latestVersion?.id === version
+        && (latest.current.page.latestVersion?.draftRevision ?? 0) === revision
         && Boolean(root.current?.isConnected) && isCurrentTeamContent(latest.current.context),
       canWrite: () => latest.current.canWrite && !latest.current.page.publishedReadOnly,
       editing: () => Boolean(root.current?.querySelector('[data-nessie-document-editing]')),
@@ -30,7 +32,7 @@ export const useFileSiteAgent = (root: RefObject<HTMLElement | null>, page: Know
         const current = latest.current
         const headers = new Headers()
         if (current.token) headers.set('authorization', `Bearer ${current.token}`)
-        const response = await fetch(`${getBaseUrl()}${versionDownloadPath(pageId, version)}`, {
+        const response = await fetch(`${getBaseUrl()}${versionDownloadPath(pageId, version, revision)}`, {
           headers, signal: AbortSignal.any([signal, current.context.signal]),
         })
         if (!response.ok || !response.body) throw new Error('document_source_unavailable')
@@ -57,7 +59,7 @@ export const useFileSiteAgent = (root: RefObject<HTMLElement | null>, page: Know
         return { bytes, filename, mime: response.headers.get('content-type') ?? 'application/octet-stream' }
       },
       save: async (file, baseVersionId) => {
-        try { return await latest.current.save(file, baseVersionId) }
+        try { return await latest.current.save(file, baseVersionId, revision) }
         catch (error) {
           if (error instanceof ApiClientError && error.code === 'KNOWLEDGE_FILE_VERSION_CONFLICT') {
             return { conflict: true }
@@ -66,6 +68,6 @@ export const useFileSiteAgent = (root: RefObject<HTMLElement | null>, page: Know
         }
       },
     }).filter(definition => canWrite || definition.annotations?.readOnlyHint)
-  }, [page.id, page.kind, page.publishedReadOnly, version, canWrite, root])
+  }, [page.id, page.kind, page.publishedReadOnly, version, revision, canWrite, root])
   useSiteAgentCapabilities(root, definitions)
 }

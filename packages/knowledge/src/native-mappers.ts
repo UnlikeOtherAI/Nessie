@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { currentVersionOrder } from './version-order.js'
 import type {
   KnowledgePageRecord,
   KnowledgePageVersionRecord,
@@ -16,7 +17,7 @@ export const pageInclude = {
     include: { basisScopes: true, disclosureSources: true },
   },
   versions: {
-    orderBy: { versionNumber: 'desc' as const },
+    orderBy: currentVersionOrder,
     take: 1,
     include: { basisScopes: true, disclosureSources: true },
   },
@@ -52,6 +53,7 @@ type VersionMappingRow = Pick<VersionRow,
   | 'id' | 'pageId' | 'versionNumber' | 'body' | 'bodyRef' | 'attachmentId' | 'sourceContentHash'
   | 'trust' | 'origin' | 'authorType' | 'authorId' | 'changeComment' | 'createdAt'
 > & {
+  draftRevision?: number
   basisScopes: Array<Pick<VersionRow['basisScopes'][number], 'scopeId' | 'scopeType'>>
   disclosureSources: Array<Pick<VersionRow['disclosureSources'][number], 'sourceAuthorUserId' | 'sourceChannelId'>>
 }
@@ -66,6 +68,7 @@ export const mapVersion = (version: VersionMappingRow | null): KnowledgePageVers
         id: version.id,
         pageId: version.pageId,
         versionNumber: version.versionNumber,
+        draftRevision: version.draftRevision ?? 0,
         body: version.body,
         bodyRef: version.bodyRef,
         attachmentId: version.attachmentId,

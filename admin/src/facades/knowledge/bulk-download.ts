@@ -70,7 +70,7 @@ const saveKnowledgeArchive = async (
       if (!version) throw new Error('Document version unavailable')
       const path = page.kind === 'spreadsheet'
         ? spreadsheetExportPath(page.id, 'xlsx', { versionId: version.id })
-        : versionDownloadPath(page.id, version.id)
+        : versionDownloadPath(page.id, version.id, version.draftRevision)
       if (page.kind === 'spreadsheet') name += '.xlsx'
       bytes = await readExportBytes(path, token, BULK_DOWNLOAD_MAX_BYTES - size, context)
     }
