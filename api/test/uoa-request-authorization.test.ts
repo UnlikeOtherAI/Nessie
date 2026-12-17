@@ -57,7 +57,8 @@ test('page assistant admission resolves current session assurance through its ap
     const assertion = new Headers(init?.headers).get('x-uoa-subject-assertion')!
     const payload = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString())
     assert.equal(payload.assurance_ref, 'synthetic-assurance-proof')
-    return json({ org: { org_id: identity.organizationId, org_role: 'member', teams: [identity.teamId] } })
+    return json({ org: { org_id: identity.organizationId, org_role: 'member', teams: [identity.teamId],
+      team_roles: { [identity.teamId]: 'member' } } })
   }) as PinnedFetch)
   const authorize: typeof authorizeUoaRequest = (org, who, options) =>
     authorizeUoaRequest(org, who, { ...transport, ...options })
