@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { ADMIN_URL, API_URL } from '../navigation/lib/config.mjs'
 import { addColleagues, call, signIn, uploadFileNode } from '../spreadsheets/lib/seed.mjs'
-import { htmlCode } from './workbench.mjs'
+import { chooseHtmlView, htmlCode } from './workbench.mjs'
 
 // Two colleagues in one HTML file: each sees the other in the presence strip,
 // sees who is editing, and sees the other's saved changes arrive in place.
@@ -81,7 +81,8 @@ export const verifyTwoPeople = async ({ browser, ownerToken, projectId, shots, s
     // More typing in the same sitting stays one version.
     await danas.page.keyboard.type(' and Sam', { delay: 30 })
     const second = await savedWhen((text) => text.includes('Dana and Sam'), 'Dana’s second burst')
-    assert.notEqual(second.id, first.id)
+    assert.equal(second.id, first.id)
+    assert.ok(second.draftRevision > first.draftRevision)
     assert.equal(second.versionNumber, first.versionNumber, 'one sitting is one version')
 
     // Both type at once, in different places: both changes are kept, on the server and on both screens.
@@ -97,6 +98,23 @@ export const verifyTwoPeople = async ({ browser, ownerToken, projectId, shots, s
       await page.getByText('Date: to be agreed (Friday)').waitFor()
       await page.getByText('Owner: nobody yet - Dana and Sam, with Lee').waitFor()
     }
+
+    // Alex holds the preview while Dana updates the same paragraph elsewhere.
+    await alexs.page.getByRole('button', { name: 'Edit text', exact: true }).click()
+    const heldPreview = alexs.page.frameLocator('[data-testid="html-file-detail"]')
+    await heldPreview.getByText('Date: to be agreed (Friday)').waitFor()
+    await caretAfter(danas.page, 'to be agreed (Friday)')
+    for (let step = 0; step < 'Friday)'.length; step += 1) await danas.page.keyboard.press('ArrowLeft')
+    await danas.page.keyboard.type('tentative ', { delay: 20 })
+    await savedWhen(text => text.includes('to be agreed (tentative Friday)'), 'Dana’s overlapping save')
+    await heldPreview.getByText('Date: to be agreed (Friday)', { exact: true }).fill('Alex proposes Thursday')
+    const retained = alexs.page.getByRole('textbox', { name: 'Edit text', exact: true })
+    await retained.waitFor()
+    assert.match(await retained.inputValue(), /Alex proposes Thursday/)
+    await chooseHtmlView(alexs.page, 'code')
+    await alexs.page.locator('.cm-content').getByText('Date: to be agreed (tentative Friday)').waitFor()
+    assert.match((await latest()).text, /to be agreed \(tentative Friday\)/)
+    assert.doesNotMatch((await latest()).text, /Alex proposes Thursday/)
 
     // Dana leaves the code: she is no longer named as editing.
     await danas.page.getByTestId('html-view-preview').click()

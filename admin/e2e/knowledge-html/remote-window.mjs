@@ -39,8 +39,8 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
     await toggle.click()
     await prototype.getByText('Edited visually', { exact: true }).waitFor()
-    const save = async (baseVersionId, update) => {
-      const receipt = await mcp('nessie_doc_source_update', { pageId: html.id, baseVersionId,
+    const save = async ({ id: baseVersionId, draftRevision: baseDraftRevision }, update) => {
+      const receipt = await mcp('nessie_doc_source_update', { pageId: html.id, baseVersionId, baseDraftRevision,
         ...update })
       assert.equal(receipt.persisted, true)
       return receipt.version
@@ -49,7 +49,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
       const { latestVersion } = await call(`/api/v1/knowledge/pages/${html.id}`)
       const response = await fetch(`${API_URL}/api/v1/knowledge/pages/${html.id}/versions/${latestVersion.id}/download`,
         { headers: { authorization: `Bearer ${token}` } })
-      return { id: latestVersion.id, text: await response.text() }
+      return { ...latestVersion, text: await response.text() }
     }
     const savedWhen = async (test, what) => {
       let last
@@ -65,7 +65,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
       let failure
       for (let attempt = 0; attempt < 5; attempt += 1) {
         const current = await latest()
-        try { return await save(current.id, change(current.text)) } catch (error) { failure = error }
+        try { return await save(current, change(current.text)) } catch (error) { failure = error }
       }
       throw failure
     }
@@ -75,7 +75,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     } })
     const start = performance.now()
     await Promise.all([
-      save(saved.latestVersion.id, { find: 'Edited visually', replace: 'First remote edit' }), received,
+      save(saved.latestVersion, { find: 'Edited visually', replace: 'First remote edit' }), received,
     ])
     await prototype.getByText('First remote edit', { exact: true }).waitFor()
     console.log(`standalone HTML WebSocket refresh: ${Math.round(performance.now() - start)} ms from write request`)

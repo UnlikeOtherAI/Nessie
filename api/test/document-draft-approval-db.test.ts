@@ -55,6 +55,8 @@ dbTest('a superseded draft attachment is deleted through FileService while the p
       uploaderId: true, deltaBytes: true } })
   const { operation, deltaBytes, ...chargedScope } = events.find(event => event.operation === 'store')!
   assert.equal(operation, 'store')
+  assert.equal(chargedScope.projectId, f.project.id)
+  assert.equal(chargedScope.teamId, f.team.id)
   assert.equal(chargedScope.spaceId, page.spaceId)
   assert.deepEqual(events.find(event => event.operation === 'delete'), {
     ...chargedScope, deltaBytes: -deltaBytes, operation: 'delete',

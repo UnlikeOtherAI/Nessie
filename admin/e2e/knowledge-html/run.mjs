@@ -71,7 +71,7 @@ const main = async () => {
       let latest
       for (let attempt = 0; attempt < 40; attempt += 1) {
         latest = await call(`/api/v1/knowledge/pages/${html.id}`)
-        if (latest.latestVersion.id !== after) break
+        if (latest.latestVersion.draftRevision > after) break
         await new Promise((done) => setTimeout(done, 250))
       }
       const bytes = await (await fetch(`${apiUrl}/api/v1/knowledge/pages/${html.id}/versions/${latest.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
@@ -83,8 +83,9 @@ const main = async () => {
     assert.equal(await page.getByRole('button', { name: 'Save version' }).count(), 0)
     await page.getByRole('button', { name: 'Edit text' }).click()
     await detail.locator('p').fill('Edited visually')
-    const visual = await nextVersion(html.latestVersion.id)
-    assert.notEqual(visual.latest.latestVersion.id, html.latestVersion.id, 'visual edit appends a version')
+    const visual = await nextVersion(html.latestVersion.draftRevision ?? 0)
+    assert.equal(visual.latest.latestVersion.id, html.latestVersion.id, 'visual edit keeps the draft ID')
+    assert.equal(visual.latest.latestVersion.draftRevision, (html.latestVersion.draftRevision ?? 0) + 1)
     assert.match(visual.bytes, /assets\/report\.css/, 'stylesheet link survives save')
     assert.match(visual.bytes, /onclick="counter\(\)"/)
     assert.match(visual.bytes, /function counter\(\)/)
@@ -100,8 +101,9 @@ const main = async () => {
     await page.getByRole('button', { name: 'Replace all' }).click()
     await detail.getByText('Report title, edited in code').waitFor()
     await page.screenshot({ path: join(shots, 'pane-side-by-side.png') })
-    const { bytes, latest: saved } = await nextVersion(visual.latest.latestVersion.id)
-    assert.notEqual(saved.latestVersion.id, visual.latest.latestVersion.id, 'the code edit is saved')
+    const { bytes, latest: saved } = await nextVersion(visual.latest.latestVersion.draftRevision)
+    assert.equal(saved.latestVersion.id, visual.latest.latestVersion.id)
+    assert.ok(saved.latestVersion.draftRevision > visual.latest.latestVersion.draftRevision, 'the code edit is saved')
     // One sitting is one version: the code edit joins the page edit's version instead of adding one.
     assert.equal(saved.latestVersion.versionNumber, visual.latest.latestVersion.versionNumber)
     assert.match(bytes, /Report title, edited in code/, 'code edit is what was saved')

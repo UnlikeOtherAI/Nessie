@@ -95,6 +95,9 @@ test('scoped dossier persists and reads its full bytes with chunks and links, sk
       crmReadbackEffectIds: [receipt.effectId], crmReferences: [{ readbackEffectId: receipt.effectId,
         recordId: 'fixture-company', dossierLinkId: 'fixture-link', recordUrl: 'https://crm.example.test/fixture-company' }], sourceLinks: ['https://example.test/company'],
       disposition: 'contact', reason: 'Sourced evidence is ready for coordinator review.' }
+    await assert.rejects(runBoardResearchReadyTool(f.context, {
+      ...ready, dossierDraftRevision: edited.draftRevision + 1,
+    }), /The dossier changed/)
     const foreignActor = { ...f.context, actorContext: { ...f.actorContext,
       actor: { actorType: 'agent' as const, actorId: f.coordinator.id } } }
     await assert.rejects(runBoardResearchReadyTool(foreignActor, ready), /AUTHORITY_MISSING/)
