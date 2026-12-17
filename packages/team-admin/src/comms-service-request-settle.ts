@@ -133,18 +133,17 @@ export const commsServiceHandoverReason = (serviceName: string, reason: CommsSer
 }
 
 /**
- * Cancel or expiry of an `ask` request's approval: the request ends `expired`
- * and its conversation is handed over with the reason. False when the approval
- * names no request still awaiting it.
+ * Close an `ask` request whose approval can no longer run and hand over its
+ * conversation. False when the approval names no request still awaiting it.
  */
 export const settleCommsServiceApprovalDeclined = async (
   tx: Tx,
-  input: { approvalRequestId: string; reason: 'cancelled' | 'expired'; actor: CommsServiceSettleInput['actor'] },
+  input: { approvalRequestId: string; reason: 'cancelled' | 'expired' | 'authority'; actor: CommsServiceSettleInput['actor'] },
 ): Promise<boolean> => {
   const request = await tx.commsServiceRequest.findFirst({ where: { approvalRequestId: input.approvalRequestId,
     status: 'awaiting_approval' }, include: { service: { select: { name: true } } } })
   if (!request) return false
   return settleCommsServiceRequestInTransaction(tx, { requestId: request.id, from: ['awaiting_approval'],
-    status: 'expired', failureReason: input.reason, actor: input.actor,
+    status: input.reason === 'authority' ? 'failed' : 'expired', failureReason: input.reason, actor: input.actor,
     handoverReason: commsServiceHandoverReason(request.service.name, input.reason) })
 }

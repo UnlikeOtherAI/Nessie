@@ -41,5 +41,7 @@ still delivers through the shared effect path while the original resolver
 retains human access to the selected team and the action is still permitted.
 Delivery checks that access independently of the connection. If the resolver
 loses team or organisation access, delivery records a terminal refusal and
-closes any run waiting on the approval. Temporary authority failures remain
-retryable.
+closes any run waiting on the approval. In the same transaction it settles a
+waiting customer service request and hands the conversation to a person. A
+waiting customer record entry also ends, and replies continue under their
+existing settings. Temporary authority failures remain retryable.

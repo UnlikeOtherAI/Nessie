@@ -1,7 +1,7 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { approvalVisibilityWhere } from './approval-visibility.js'
 import { ApprovalEffectAuthorityDenied, prepareApprovalEffectActor } from './approval-effect-authority.js'
-import { Prisma, type DocumentPublicationOutcome, type PrismaClient } from '@prisma/client'
+import { Prisma, type ApprovalRequest, type DocumentPublicationOutcome, type PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, isAdminRole } from '@nessie/schemas'
 import { settleCommsRecordApprovalDeclined, settleCommsServiceApprovalDeclined } from '@nessie/team-admin'
 import { runApprovalEffect, approvalResumeEffect, deepCrmApprovalPresser,
@@ -13,6 +13,21 @@ import { rejectOutreachBatchForApproval } from './comms/outreach/effect.js'
 
 const RETRY_MS = 60_000
 const LEASE_MS = 5 * 60_000
+
+const settleCustomerApproval = async (
+  tx: Prisma.TransactionClient, approval: Pick<ApprovalRequest, 'id' | 'action'>,
+  resolverId: string, reason: 'cancelled' | 'authority',
+) => {
+  if (approval.action === APPROVAL_ACTIONS.clientsServiceRun) {
+    const settled = await settleCommsServiceApprovalDeclined(tx, { approvalRequestId: approval.id, reason,
+      actor: { actorType: reason === 'cancelled' ? 'user' : 'system', actorId: resolverId } })
+    return settled ? 'customer request cancelled' : 'customer request no longer waiting'
+  }
+  if (approval.action === APPROVAL_ACTIONS.clientsRecordApply) {
+    const settled = await settleCommsRecordApprovalDeclined(tx, { approvalRequestId: approval.id, reason })
+    return settled ? 'customer record entry declined' : 'customer record entry no longer waiting'
+  }
+}
 
 /** At-least-once effect delivery. Each effect's existing durable transition is idempotent. */
 export const deliverApprovalEffect = async (
@@ -51,12 +66,11 @@ export const deliverApprovalEffect = async (
       return
     }
     const original = AuthorizedActionContextSchema.parse(approval.effectActorContext)
-    paired = pairedApprovalPerson(original)
-    const actorContext = await prepareApprovalEffectActor(prisma, original, humanAuthority)
-    if (actorContext.actor.actorId !== approval.resolverId
-      || actorContext.tenant.organizationId !== approval.organizationId) {
+    if (original.actor.actorId !== approval.resolverId || original.tenant.organizationId !== approval.organizationId) {
       throw new Error('Approval effect authority does not match its resolver')
     }
+    paired = pairedApprovalPerson(original)
+    const actorContext = await prepareApprovalEffectActor(prisma, original, humanAuthority)
     if (approval.requiredApproverRole && !(isAdminRole(approval.requiredApproverRole)
       ? actorContext.actor.roles?.some(isAdminRole)
       : actorContext.actor.roles?.includes(approval.requiredApproverRole))) {
@@ -78,15 +92,8 @@ export const deliverApprovalEffect = async (
       note = await rejectOutreachBatchForApproval(prisma, approval)
     } else if (approval.action === APPROVAL_ACTIONS.toolInvoke) {
       note = await terminalizeRejectedToolApproval(prisma, approval.id) ? 'run rejected' : 'run no longer waiting'
-    } else if (approval.action === APPROVAL_ACTIONS.clientsServiceRun) {
-      // Cancel on a customer service's card: the request ends and a person picks the conversation up.
-      note = await prisma.$transaction((tx) => settleCommsServiceApprovalDeclined(tx, { approvalRequestId: approval.id,
-        reason: 'cancelled', actor: { actorType: 'user', actorId: actorContext.actor.actorId } }))
-        ? 'customer request cancelled' : 'customer request no longer waiting'
-    } else if (approval.action === APPROVAL_ACTIONS.clientsRecordApply) {
-      // Cancel on a customer run's stage or next step: the entry ends declined; replies were never paused for it.
-      note = await prisma.$transaction((tx) => settleCommsRecordApprovalDeclined(tx, { approvalRequestId: approval.id,
-        reason: 'cancelled' })) ? 'customer record entry declined' : 'customer record entry no longer waiting'
+    } else if (approval.action === APPROVAL_ACTIONS.clientsServiceRun || approval.action === APPROVAL_ACTIONS.clientsRecordApply) {
+      note = await prisma.$transaction(tx => settleCustomerApproval(tx, approval, actorContext.actor.actorId, 'cancelled'))
     } else if (approval.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
       const effect = approvalResumeEffect(await resumeDeepCrmRunFromApproval(prisma, approval.id,
         deepCrmApprovalPresser(actorContext), humanAuthority))
@@ -103,7 +110,8 @@ export const deliverApprovalEffect = async (
         ...(note ? { resolutionNote: `${approval.resolutionNote ? `${approval.resolutionNote} · ` : ''}effect: ${note}` } : {}) },
     })
   } catch (error) {
-    if (paired && error instanceof ApprovalEffectAuthorityDenied) {
+    if (paired && approval.resolverId && error instanceof ApprovalEffectAuthorityDenied) {
+      const resolverId = approval.resolverId
       const run = await prisma.$transaction(async tx => {
         const settled = await tx.approvalRequest.updateMany({
           where: { id: approvalId, effectClaimedAt: now, effectCompletedAt: null },
@@ -114,6 +122,7 @@ export const deliverApprovalEffect = async (
           },
         })
         if (settled.count !== 1) return null
+        await settleCustomerApproval(tx, approval, resolverId, 'authority')
         return terminalizeWaitingApprovalRunInTransaction(tx, approvalId, 'rejected', 'authority_ended')
       })
       if (run) await drainTerminalizedRun(prisma, run)
