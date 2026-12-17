@@ -1,3 +1,4 @@
+import { refreshWorkflowStaging } from './workflow-staging.js'
 import { dispatchWorkflowT3 } from './workflow-t3.js'
 import { dispatchWorkflowAgent } from './workflow-agent.js'
 import { workflowDeliveryId, workflowOwnerNotice } from './workflow-delivery.js'
@@ -10,7 +11,7 @@ import {
   workflowSteps, buildWorkflowClassifierQuestion, projectWorkflowSource, resolveWorkflowClassifierOutcome,
   workflowClassifierForColumns, WorkflowGraphV2Schema, type AuthorizedActionContext, type WorkflowCursor, type WorkflowTriggerV2,
 } from '@nessie/schemas'
-import { executeWorkflowAttempt, workflowNotificationAllowed, sanitizeWorkflowData, readWorkflowTicket, workflowViewer, isWorkflowAdmin,
+import { refreshWorkflowReceipts, workflowAuthority, executeWorkflowAttempt, workflowNotificationAllowed, sanitizeWorkflowData, readWorkflowTicket, workflowViewer, isWorkflowAdmin,
   createProjectTask, canActorEditProjectBoards, WorkflowMoveBlocked, moveProjectTaskToColumn, canModifyProject, findAccessibleTask, resolveTaskHomeBoard } from '@nessie/team-admin'
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps } from '../run/human-authority.js'
 import { resolveWorkflowStepInput } from './workflow-bindings.js'
@@ -84,6 +85,13 @@ export async function executeWorkflowV2(input: Dispatch) {
   try {
     if (sourceProject && !await canModifyProject(prisma, workflowViewer(actorContext), sourceProject))
       throw new HumanAuthorityDeferredError('denied')
+    if (row.units.length && JSON.stringify(graph.nodes).includes('current.staging')) {
+      const grant = await authorize()
+      workflowAuthority({ event: row.event as WorkflowTriggerV2['kind'], delegatedActorId: userId,
+        grantId: row.grantId ?? undefined }, grant)
+      for (const unit of row.units) await refreshWorkflowStaging(prisma, unit.id, id, version)
+    }
+    if (row.units.length) await refreshWorkflowReceipts(prisma, id, graph, cursor)
     const status = await executeWorkflowAttempt({
       graph, cursor, authorize, hydrate, persist, revisionId: row.revisionId,
       resolveSubworkflow: async revisionId => WorkflowGraphV2Schema.parse((await prisma.workflowRevision.findFirstOrThrow({
@@ -133,7 +141,7 @@ export async function executeWorkflowV2(input: Dispatch) {
           const detail = await render(node.detail ?? '')
           const created = await prisma.$transaction(async tx => {
             const result = await createProjectTask(prisma, { organizationId, projectId: board.projectId,
-              boardId: board.id, title, detail, actorContext, createdByUserId: userId, workflowInitiated: true }, tx)
+              boardId: board.id, title, detail, assigneeAgentId: node.assigneeAgentId, actorContext, createdByUserId: userId, workflowInitiated: true }, tx)
             if ('error' in result) throw new Error(result.error)
             await tx.workflowRunV2.update({ where: { id, version, status: 'running' }, data: { taskId: result.id } })
             return result.id

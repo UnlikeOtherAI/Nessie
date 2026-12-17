@@ -44,7 +44,7 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rem
       </select>
       {(node.trigger.kind === 'ticket_assigned' ? ['agentId', 'userId', 'role']
         : node.trigger.kind === 'board_column_entered' ? ['columnId'] : node.trigger.kind === 'schedule' ? ['cron']
-          : node.trigger.kind === 'error_alert' ? ['provider'] : []).map(key => <label key={key}>{key}
+          : node.trigger.kind === 'error_alert' ? ['provider'] : []).map(key => <label key={key}>{t('v2.' + key)}
         <input list={key === 'columnId' ? 'workflow-columns' : undefined}
           value={String((node.trigger as Record<string, unknown>)[key] ?? '')}
           onChange={e => patch({ trigger: { ...node.trigger, [key]: e.target.value || undefined } })} />
@@ -52,18 +52,18 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rem
       <datalist id="workflow-columns">{columns?.map(c => <option value={c.id} key={c.id}>{c.name}</option>)}</datalist>
       {node.trigger.kind === 'pr_event' && <select value={node.trigger.action} aria-label={t('v2.pr_event')}
         onChange={e => patch({ trigger: { ...node.trigger, action: e.target.value } })}>
-        {['opened', 'synchronized', 'checks_completed', 'review_requested'].map(action => <option key={action}>{action}</option>)}
+        {['opened', 'synchronized', 'checks_completed', 'review_requested'].map(action => <option key={action} value={action}>{t('v2.' + action)}</option>)}
       </select>}
     </>}
     {node.type === 'gate' && <>
       {node.cases.map((entry, i) => <div className="flex gap-1" key={i}>
-        {(['match', 'outcome'] as const).map(key => <input key={key} aria-label={key} placeholder={key}
+        {(['match', 'outcome'] as const).map(key => <input key={key} aria-label={t('v2.' + key)} placeholder={t('v2.' + key)}
           value={entry[key]} onChange={e => patch({ cases: node.cases.map((c, j) =>
             j === i ? { ...c, [key]: e.target.value } : c) })} />)}
         <button type="button" onClick={() => patch({ cases: node.cases.filter((_, j) => i !== j) })}>×</button>
       </div>)}
       <button type="button" onClick={() => patch({ cases: [...node.cases, { match: '', outcome: '' }] })}>+ JMESPath</button>
-      {field('defaultOutcome', node.defaultOutcome, 'defaultOutcome')}
+      {field('defaultOutcome', node.defaultOutcome, t('v2.defaultOutcome'))}
     </>}
     {node.type === 'classify' && <>
       <label><input type="checkbox" checked={'optionsFrom' in node.config} onChange={e => patch({ config: {
@@ -73,7 +73,7 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rem
       {'optionsFrom' in node.config ? <>
         <label>{t('classify.question')}<textarea value={node.config.instructions}
           onChange={e => patch({ config: { ...node.config, instructions: e.target.value } })} /></label>
-        <label>minimumConfidence<input type="number" min={1} max={100} value={node.config.minimumConfidence}
+        <label>{t('classify.minimumConfidence')}<input type="number" min={1} max={100} value={node.config.minimumConfidence}
           onChange={e => patch({ config: { ...node.config, minimumConfidence: Number(e.target.value) } })} /></label>
         <p>{[...columns?.map(c => c.name) ?? [], t('v2.unsure')].join(' · ')}</p>
       </> : <WorkflowClassifierFields projected config={node.config} onConfigPatch={values =>
@@ -96,19 +96,20 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rem
         onChange={e => patch({ fromStepId: e.target.value })}><option value="">{t('input')}</option>
         {graph.nodes.filter(n => n.type === 'classify' && 'optionsFrom' in n.config).map(n =>
           <option key={n.id} value={n.id}>{n.title}</option>)}</select> : <>
-        {field('boardId', node.boardId, 'boardId')}{field('titleTemplate', node.titleTemplate, 'titleTemplate')}
-        {field('detail', node.detail, 'detail')}
+        {field('boardId', node.boardId, t('v2.boardId'))}{field('titleTemplate', node.titleTemplate, t('v2.titleTemplate'))}
+        {field('detail', node.detail, t('v2.detail'))}
+        {field('assigneeAgentId', node.assigneeAgentId, t('v2.agentId'))}
       </>}
     </>}
     {node.type === 't3_session' && <select aria-label={t('v2.t3_session')} value={node.access}
-      onChange={e => patch({ access: e.target.value })}><option>read_only</option><option>writer</option></select>}
+      onChange={e => patch({ access: e.target.value })}><option value="read_only">{t('v2.read_only')}</option><option value="writer">{t('v2.writer')}</option></select>}
     {'prompt' in node && <label>{t('input')}<textarea value={node.prompt} onChange={e => patch({ prompt: e.target.value })} /></label>}
     {'message' in node && field('message', node.message, t('v2.notify'))}
     {node.type === 'human_approval' && field('question', node.question, t('classify.question'))}
-    {node.type === 'agent' && field('agentId', node.agentId, 'agentId')}
+    {node.type === 'agent' && field('agentId', node.agentId, t('v2.agentId'))}
     {node.type === 'tool' && field('tool', node.tool, t('tool'))}
     {node.type === 'hold' && field('reason', node.reason, t('v2.hold'))}
-    {node.type === 'subworkflow' && field('revisionId', node.revisionId, 'revisionId')}
+    {node.type === 'subworkflow' && field('revisionId', node.revisionId, t('v2.revisionId'))}
     <select aria-label={t('v2.insert')} value="" onChange={e => insert(e.target.value)}>
       <option value="">{t('v2.insert')}</option>
       {workflowProjectionFields.map(path => <option key={path} value={path}>{'{{' + path + '}}'}</option>)}
@@ -117,19 +118,19 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rem
       upstream={graph.nodes.filter(n => 'prompt' in n && n.id !== node.id)} />}
     {node.type !== 'trigger' && <fieldset>
       <legend>{t('v2.waits')}</legend>
-      <select aria-label="requiredState" value={required} onChange={e => setRequired(e.target.value as typeof required)}>
-        {['completed', 'approved', 'merged', 'deployed'].map(value => <option key={value}>{value}</option>)}
+      <select aria-label={t('v2.requiredState')} value={required} onChange={e => setRequired(e.target.value as typeof required)}>
+        {['completed', 'approved', 'merged', 'deployed'].map(value => <option key={value} value={value}>{t('v2.state_' + value)}</option>)}
       </select>
       <select aria-label={t('v2.waits')} value="" onChange={e => connect(e.target.value, node.id, required)}>
         <option value="">{t('v2.waits')}</option>
         {graph.nodes.filter(n => n.id !== node.id).map(n => <option key={n.id} value={n.id}>{n.title}</option>)}
       </select>
-      <select aria-label="joinMode" value={node.joinMode ?? 'all_active'} onChange={e => patch({ joinMode: e.target.value })}>
-        {['all_active', 'all', 'any', 'quorum', 'settled'].map(v => <option key={v}>{v}</option>)}
+      <select aria-label={t('v2.joinMode')} value={node.joinMode ?? 'all_active'} onChange={e => patch({ joinMode: e.target.value })}>
+        {['all_active', 'all', 'any', 'quorum', 'settled'].map(v => <option key={v} value={v}>{t('v2.' + v)}</option>)}
       </select>
       {node.joinMode === 'quorum' && <input type="number" min={1} aria-label={t('v2.quorum')} value={node.quorum ?? ''}
         onChange={e => patch({ quorum: Number(e.target.value) })} />}
-      {field('when', node.when, 'when')}{field('waitUntil', node.waitUntil, 'waitUntil')}{field('assert', node.assert, 'assert')}
+      {field('when', node.when, t('v2.when'))}{field('waitUntil', node.waitUntil, t('v2.waitUntil'))}{field('assert', node.assert, t('v2.assert'))}
     </fieldset>}
     <button type="button" onClick={remove}>{t('removeStep')}</button>
   </>

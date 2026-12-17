@@ -26,6 +26,18 @@ is about the picture a person works in.
   A ticket writer keeps its original session through review and change requests,
   including those after publication. Done is the settlement boundary. Never
   draw a shorter session lane around an intermediate group of steps.
+- A request in the responsible person's private conversation opens the pinned
+  revision, even after another revision has been published. Close run returns
+  to the editable draft. A child workflow has a manual entry and a published
+  revision in the same team. Its approvals use a path within the parent run.
+- The Security Audit starter asks a read-only question about projected ticket
+  fields. The hosted classifier has no ticket, repository or session tools.
+  A workflow that needs a repository review can use a T3 role instead.
+- Signed alerts, repository events and UTC schedules go through the same
+  bindings as ticket events. The installation grant identifies the responsible
+  person. A missing or revoked grant cannot authorize execution. Repeated
+  error reports share an issue key unless regression detection includes
+  a different release SHA. Schedule ticks coalesce after downtime.
 - V2 uses explicit Save and Publish. The following autosave rule applies to v1.
 - **A saved workflow has no Save.** It saves itself shortly after each change
   (never mid-drag), and the header's line says where that stands. A new one is

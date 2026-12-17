@@ -103,9 +103,9 @@ export async function commitWorkflowSignal(tx: Prisma.TransactionClient, actor: 
   const run = await tx.workflowRunV2.create({ data: {
     taskId, event: source.trigger.kind, installationId: install.id, revisionId: install.revisionId,
     delegatedActorId: userId, grantId, units: snapshot ? { create: snapshot.workUnits } : undefined,
-    cursor: { ...(snapshot ? { plan: snapshot } : {}), results: Object.fromEntries(entries
+    cursor: JSON.parse(JSON.stringify({ ...(snapshot ? { plan: snapshot } : {}), results: Object.fromEntries(entries
       .filter(n => !matchesWorkflowTrigger(n.trigger, signal.trigger))
-      .map(n => [n.id, { state: 'skipped' }])), loops: {} },
+      .map(n => [n.id, { state: 'skipped' }])), loops: {} })),
     triggerData: trigger as Prisma.InputJsonValue,
   } })
   await enqueueQueueJob(tx, { topic: 'workflow.run.execute', idempotencyKey: 'workflow-v2:' + run.id + ':' + run.version,

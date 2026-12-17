@@ -139,3 +139,13 @@ including an ambiguous older launch, blocks every new unit of its ticket.
 Neither a new head nor a review request releases a writer. Return changes
 to its existing session and keep the independent publication and archive
 checks in force through Done.
+
+## Workflow requests and evidence
+
+A v2 writer request belongs to the ticket assignment and the responsible person on the pinned installation. Each work unit has its own branch and a stable request key. The worker wakes the existing ticket agent. Only the ordinary ticket tools may start, recover or continue a session. A delivery receipt proves the wake, while the matching T3 turn proves completion. A change request sends a new turn to the original writer. A lost launch reply reuses its key and frozen selection.
+
+Review slots use independent request IDs derived from the run, unit, visit, scenario, head and participant. The ticket agent supplies that ID to `dev_thread_review`. The worker checks the current assignment, policy and published head, then freezes the allowed model before launch. These reviews run on separate worktrees with T3 approval controls. They cannot substitute for a person's decision or overwrite the ticket delivery policy.
+
+The repository feedback reader replaces CI observations for that exact generation and head. Partial observations withdraw previous CI success. A new head clears the unit's previous evidence. Resuming a run checks previously consumed results and reopens downstream decisions when their evidence changed.
+
+For a staging readiness check, set `stagingVersionUrl` on the operator-approved dedicated workspace. It must be a public HTTPS address without credentials, a query string or a fragment. The worker reads at most 4 KiB of JSON without redirects. Return a full lowercase commit hash in `versionSha` and optionally a stable `deploymentId`. An unreadable or different version leaves the wait pending. The workflow cannot supply a URL or attest the result.

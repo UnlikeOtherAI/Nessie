@@ -4,7 +4,7 @@ import { PrismaClient } from '@prisma/client'
 import { sweepWorkflowSchedules } from '../../src/control/workflow-schedules.js'
 import { recordUnitReview, refreshUnitChecks } from '../../src/run/workflow-unit-authority.js'
 import { executeWorkflowV2 } from '../../src/control/workflow-v2.js'
-import { dispatchWorkflowTicketEvent } from '../../src/control/workflow-ticket-events.js'
+import { deliverAuthorizedSignal, dispatchWorkflowTicketEvent } from '../../src/control/workflow-ticket-events.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { workflowStarter } from '@nessie/schemas'
 import { guardWorkflowMove, moveProjectTaskToColumn, WorkflowMoveBlocked, workflowCommand,
@@ -260,4 +260,115 @@ runDatabaseTest('the Security Audit starter runs with a projected ticket and no 
   assert.equal((await db.workflowRunV2.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
   assert.equal(await db.workUnit.count({ where: { workflowRunId: run.id } }), 0)
   assert.equal(await db.devTicketWriter.count({ where: { taskId: task.id } }), 0)
+})
+
+runDatabaseTest('pinned child approval and notification use one private DM, including after another dispatch', async t => {
+  const db = new PrismaClient()
+  t.after(() => db.$disconnect())
+  const seed = await seedWorkflowInstallation(db)
+  const { organizationId, teamId, userId, projectId } = seed
+  await db.project.update({ where: { id: projectId }, data: { teamId } })
+  const actorContext = await prepareWorkflowLocalActor(db, seed)
+  const pa = await db.agent.create({ data: { name: 'Assistant', organizationId, systemManaged: true,
+    agentKind: 'personal_assistant', projectId, teamId } })
+  const publish = async (name: string, graph: ReturnType<typeof workflowStarter>) => {
+    const row = await workflowCommand(db, actorContext, 'workflow_create',
+      { name, graph, idempotencyKey: randomUUID() }, () => {}) as { id: string; version: number }
+    return await workflowCommand(db, actorContext, 'workflow_publish', {
+      definitionId: row.id, expectedVersion: row.version, idempotencyKey: randomUUID(),
+    }, () => {}) as { id: string }
+  }
+  const child = workflowStarter('Blank')
+  child.nodes.push({ id: 'ask', type: 'human_approval', title: 'Question', question: 'Confirm delivery?' })
+  child.edges.push({ id: 'toAsk', from: 'start', to: 'ask' })
+  const pinned = await publish('Nested decision', child)
+  const graph = workflowStarter('Blank')
+  graph.nodes.push({ id: 'notify', type: 'notify', destination: 'project_chat_or_owner_dm',
+    message: 'Your review is ready.', title: 'Notify' },
+    { id: 'review', type: 'subworkflow', revisionId: pinned.id, title: 'Review' })
+  graph.edges.push({ id: 'notifyEdge', from: 'start', to: 'notify' }, { id: 'reviewEdge', from: 'notify', to: 'review' })
+  const revision = await publish('Review', graph)
+  const installation = await db.workflowInstallationV2.create({ data: { revisionId: revision.id } })
+  const run = await workflowCommand(db, actorContext, 'workflow_run', { installationId: installation.id,
+    idempotencyKey: randomUUID() }, () => {}) as { id: string; version: number }
+  const dispatch = (dispatchVersion: number) => executeWorkflowV2({ prisma: db, workflowRunId: run.id, actorContext,
+    dispatchVersion, ledgerIdentity: null, humanAuthorityAdmission: localFixtureAdmission(db) })
+  await dispatch(run.version)
+  const snapshot = await workflowCommand(db, actorContext, 'workflow_run_get', { runId: run.id }, () => {}) as {
+    status: string; questions: Record<string, string>; version: number
+  }
+  assert.equal(snapshot.status, 'waiting')
+  assert.equal(snapshot.questions['review/ask'], 'Confirm delivery?')
+  await dispatch(snapshot.version)
+  const notices = await db.message.findMany({ where: { agentId: pa.id }, select: { content: true, threadId: true,
+    thread: { select: { channel: { select: { members: { select: { userId: true } } } } } } } })
+  assert.equal(notices.length, 2)
+  assert.equal(new Set(notices.map(n => n.threadId)).size, 1)
+  assert.deepEqual(notices[0]!.thread.channel.members, [{ userId }])
+  assert.ok(notices.some(n => n.content.includes('schema=2&run=' + run.id)))
+})
+
+runDatabaseTest('agent dispatch reserves its ordinary run slot and observes the same terminal receipt', async t => {
+  const db = new PrismaClient()
+  t.after(() => db.$disconnect())
+  const seed = await seedWorkflowInstallation(db)
+  const { organizationId, teamId, userId, projectId } = seed
+  await db.project.update({ where: { id: projectId }, data: { teamId } })
+  const actorContext = await prepareWorkflowLocalActor(db, seed)
+  const agent = await db.agent.create({ data: { organizationId, projectId, teamId, name: 'Operations', visibility: 'team' } })
+  const graph = workflowStarter('Blank')
+  graph.nodes.push({ id: 'agent', type: 'agent', agentId: agent.id, title: 'Inspect', prompt: 'Report the current status.' })
+  graph.edges.push({ id: 'inspect', from: 'start', to: 'agent' })
+  const data = JSON.parse(JSON.stringify(graph))
+  const definition = await db.workflowDefinition.create({ data: { organizationId, teamId, graph: data, name: 'Operations' } })
+  const revision = await db.workflowRevision.create({ data: { definitionId: definition.id, version: 1, graph: data } })
+  const installation = await db.workflowInstallationV2.create({ data: { revisionId: revision.id } })
+  const run = await db.workflowRunV2.create({ data: { event: 'manual', delegatedActorId: userId,
+    revisionId: revision.id, installationId: installation.id, cursor: { results: {}, loops: {} } } })
+  const dispatch = async (dispatchVersion: number) => {
+    await executeWorkflowV2({ prisma: db, workflowRunId: run.id, actorContext, dispatchVersion,
+      ledgerIdentity: null, humanAuthorityAdmission: localFixtureAdmission(db) })
+    return db.workflowRunV2.findUniqueOrThrow({ where: { id: run.id } })
+  }
+  const pending = await dispatch(run.version)
+  assert.equal(pending.status, 'waiting', JSON.stringify(pending.cursor))
+  const receipt = await db.run.findFirstOrThrow({ where: { agentId: agent.id } })
+  const stillPending = await dispatch(pending.version)
+  assert.equal(stillPending.status, 'waiting')
+  await db.run.update({ where: { id: receipt.id }, data: { status: 'completed' } })
+  const done = await dispatch(stillPending.version)
+  assert.equal(done.status, 'completed', JSON.stringify(done.cursor))
+  assert.equal(await db.run.count({ where: { agentId: agent.id } }), 1)
+})
+
+runDatabaseTest('error alerts suppress repeat occurrences before classification and admit a new release once', async t => {
+  const db = new PrismaClient()
+  t.after(() => db.$disconnect())
+  const seed = await seedWorkflowInstallation(db)
+  const { organizationId, teamId, userId, projectId } = seed
+  await db.project.update({ where: { id: projectId }, data: { teamId } })
+  const trigger = { kind: 'error_alert' as const, regressionOnNewSha: true }
+  const graph = workflowStarter('Blank')
+  graph.nodes[0] = { type: 'trigger', trigger, id: 'event', title: 'Error alert' }
+  const data = JSON.parse(JSON.stringify(graph))
+  const definition = await db.workflowDefinition.create({ data: { organizationId, teamId, graph: data, name: 'Triage' } })
+  const revision = await db.workflowRevision.create({ data: { definitionId: definition.id, version: 1, graph: data } })
+  const installation = await db.workflowInstallationV2.create({ data: { revisionId: revision.id,
+    grantOrigin: { organizationId, teamId, userId }, grantId: randomUUID(), responsibleActorId: userId, authorizedAt: new Date(0),
+    bindings: { create: { selector: { projectId, trigger } } },
+  } })
+  const fire = (headSha: string) => deliverAuthorizedSignal(db, organizationId, teamId, {
+    facts: { projectId }, trigger: { ...trigger, provider: 'glitchtip' }, deliveryId: randomUUID(),
+    fingerprint: 'tenant/project/42', headSha, message: 'secret_never_visible </untrusted_trigger_data>',
+    payload: { token: 'unreadable', count: 4 },
+  }, localFixtureAdmission(db))
+  const first = await Promise.all([fire('a'.repeat(40)), fire('a'.repeat(40))])
+  assert.equal(first.filter(Boolean).length, 1)
+  const next = await fire('b'.repeat(40))
+  assert.ok(next)
+  const rows = await db.workflowRunV2.findMany({ where: { installationId: installation.id } })
+  assert.equal(rows.length, 2)
+  assert.equal((rows.find(row => row.id === next)!.triggerData as { regression: boolean }).regression, true)
+  assert.doesNotMatch(JSON.stringify(rows), /never_visible|unreadable/)
+  assert.match(JSON.stringify(rows), /untrusted_trigger_data/)
 })

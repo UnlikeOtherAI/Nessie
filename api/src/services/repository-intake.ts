@@ -187,13 +187,13 @@ export const receiveRepositoryDelivery = async (
       } })
     } else {
       const receipt = await tx.agentTriggerDelivery.create({ data: {
-      triggerId, dedupeKey, launchRevision: trigger.launchRevision,
-      source: current.provider + ':' + event.event, payload: {
-        ...event.payload, test,
-        ...(current.testing && (event.known || challenge) ? { proofTicketId: current.ticketId } : {}),
-      },
-      status: test ? 'delivered' : 'pending', ...(test ? { deliveredAt: new Date() } : {}),
-    } })
+        triggerId, dedupeKey, launchRevision: trigger.launchRevision,
+        source: current.provider + ':' + event.event, payload: {
+          ...event.payload, test,
+          ...(current.testing && (event.known || challenge) ? { proofTicketId: current.ticketId } : {}),
+        },
+        status: test ? 'delivered' : 'pending', ...(test ? { deliveredAt: new Date() } : {}),
+      } })
       if (!test && event.workflowAction && event.payload.sha) {
         const parsed = WorkflowRepositoryEventSchema.safeParse({
           triggerId, deliveryId: receipt.id, action: event.workflowAction, generation: current.generation,

@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import type { PrismaClient } from '@prisma/client'
 import { isThreadRunSlotBusy } from '@nessie/db'
 import { consumeActorHumanAuthority, insertMessageBasis, isAgentAccessibleToActor } from '@nessie/runtime'
@@ -21,7 +22,7 @@ export async function dispatchWorkflowAgent(input: Input): Promise<WorkflowNodeR
   const { db, actor, node, messageId } = input
   const { userId, organizationId, teamId } = workflowViewer(actor)
   const agentId = node.agentId
-  if (!agentId) return { state: 'failed', outcome: 'agent_required' }
+  if (!agentId || !z.string().uuid().safeParse(agentId).success) return { state: 'failed', outcome: 'agent_required' }
   const authority = await consumeActorHumanAuthority(db, actor)
   if (authority.status !== 'allowed' || !await isAgentAccessibleToActor(db, actor, agentId, authority.entitlements))
     return { state: 'failed', outcome: 'agent_permission_required' }
@@ -57,7 +58,7 @@ export async function dispatchWorkflowAgent(input: Input): Promise<WorkflowNodeR
       select: { id: true, status: true, outcomeModel: true },
     })
     if (prior) {
-      const output = { runId: prior.id, model: prior.outcomeModel }
+      const output = { runId: prior.id, model: prior.outcomeModel, family: agent.provider }
       if (prior.status === 'completed') return { state: 'completed', outcome: 'completed', output }
       if (prior.status === 'failed' || prior.status === 'cancelled') return { state: 'failed', outcome: prior.status, output }
       return { state: 'waiting', outcome: 'agent_running', output }

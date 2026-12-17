@@ -78,7 +78,7 @@ export const WorkflowNodeV2Schema = z.discriminatedUnion('type', [
   base.extend({ type: z.literal('human_approval'), question: name }),
   base.extend({ type: z.literal('board_action'), action: z.enum(['move_to_column', 'create_ticket']),
     overruleUncheckedEvals: z.boolean().optional(), overruleReason: z.string().max(4000).optional(),
-    fromStepId: id.optional(), boardId: id.optional(), titleTemplate: name.optional(), detail: z.string().max(16000).optional() }),
+    fromStepId: id.optional(), assigneeAgentId: z.string().uuid().optional(), boardId: id.optional(), titleTemplate: name.optional(), detail: z.string().max(16000).optional() }),
   base.extend({ type: z.literal('notify'), message: z.string().min(1).max(8000), destination: z.literal('project_chat_or_owner_dm') }),
   base.extend({ type: z.literal('hold'), reason: name }),
   base.extend({ type: z.literal('subworkflow'), revisionId: z.string().uuid() }),

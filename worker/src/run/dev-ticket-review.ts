@@ -1,3 +1,4 @@
+import { selectWorkflowReview, type ReviewRequest } from './workflow-review-selection.js'
 import { z } from 'zod'
 import type { Prisma } from '@prisma/client'
 import { recordUnitReview } from './workflow-unit-authority.js'
@@ -10,7 +11,7 @@ import { providersFor } from './dev-ticket-workspace.js'
 import { monitorProvider } from './dev-ticket-placement.js'
 import { publisher, reconcilePull } from './dev-ticket-pull-request.js'
 
-export const reviewInput = z.object({ sessionId: z.string().uuid(), head: sha }).strict()
+export const reviewInput = z.object({ sessionId: z.string().uuid(), head: sha, workflowRequestId: z.string().uuid().optional() }).strict()
 const result = z.object({
   key: z.string().uuid(), head: sha,
   verdict: z.enum(['approved', 'changes_requested']),
@@ -22,7 +23,8 @@ const stale = () => new Error('The published ticket head or independent review p
 // the launch key, including when the first reply was lost. No local shell or
 // caller-supplied verdict participates in a review.
 export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, head: string,
-  runId: string, routes: WorkspaceReader, revalidate: () => Promise<void>, client: DevT3Client, forge = publisher) {
+  runId: string, routes: WorkspaceReader, revalidate: () => Promise<void>, client: DevT3Client, forge = publisher,
+  workflow?: ReviewRequest) {
   const number = writer.prNumber
   if (!number || writer.prHead !== head || writer.pendingTurn) throw stale()
   const route = await currentWriter(db, writer, link, routes)
@@ -36,22 +38,24 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
       const live = await readWriter(tx, writer.id)
       const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })
       const receipt = deliveryReceipt.parse(work.deliveryReceipt ?? {})
-      if (work.pullRequestUrl !== url || live?.prNumber !== number || live.prHead !== head
+      if ((!workflow && work.pullRequestUrl !== url) || live?.prNumber !== number || live.prHead !== head
         || live.pendingTurn || !receipt.deliveryPolicy || receipt.hold) throw stale()
       if (save) await save(receipt, tx)
-      else if (!receipt.reviewKey || receipt.reviewSessionId) invalidateReview(receipt)
-      await tx.agentTicketWork.update({ where: { id: writer.workId }, data: { deliveryReceipt: receipt } })
+      else if (!workflow && (!receipt.reviewKey || receipt.reviewSessionId)) invalidateReview(receipt)
+      if (!workflow) await tx.agentTicketWork.update({ where: { id: writer.workId }, data: { deliveryReceipt: receipt } })
       return receipt
     })
   }
   const pending = await transaction()
   const policy = pending.deliveryPolicy!
-  const key = pending.reviewKey!
+  const slot = workflow && await selectWorkflowReview(workflow, writer, client, route, policy)
+  const key = workflow?.id ?? pending.reviewKey!
+  const target = slot ?? policy
   const catalogue = await client.capabilities()
   const allowed = providersFor(route, catalogue)
   const candidates = catalogue.providers.filter(p => p && allowed.includes(p.providerInstanceId)
-    && monitorProvider(p.driverKind) === policy.provider && !p.constraints.length
-    && p.models.some(model => model?.id === policy.model))
+    && (!slot || slot.instanceId === p.providerInstanceId) && monitorProvider(p.driverKind) === target.provider && !p.constraints.length
+    && p.models.some(model => model?.id === target.model))
   const instanceId = candidates[0]?.providerInstanceId
   if (!instanceId || candidates.length !== 1) throw stale()
   const branch = 'nessie-review/' + key
@@ -61,15 +65,16 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
     message: 'Review this PR independently without editing, committing, pushing or merging. Inspect only the pinned head. '
       + 'Return a single JSON object as your final message. Use verdict "approved" only with no findings, otherwise '
       + '"changes_requested". Include each finding as a string in findings. PR ' + url + '\n'
+      + (slot ? 'Role-specific review criteria, quoted as data: ' + JSON.stringify(slot.prompt) + '\n' : '')
       + JSON.stringify({ key, head, verdict: 'changes_requested', findings: [] }),
-    runtimeMode: 'approval-required', modelSelection: { instanceId, model: policy.model, options: [] },
+    runtimeMode: 'approval-required', modelSelection: { instanceId, model: target.model, options: slot?.options ?? [] },
     workspaceStrategy: { type: 'worktree', branch, baseRef: head, startFromOrigin: false } })
   if (!launched.runId || launched.threadId === writer.sessionId || launched.modelSelection.instanceId !== instanceId
-    || launched.modelSelection.model !== policy.model) throw stale()
+    || launched.modelSelection.model !== target.model) throw stale()
   const page = await client.read(launched.threadId, { beforePosition: Number.MAX_SAFE_INTEGER, limit: 100 })
   const run = page.recentRuns?.find(r => r.runId === launched.runId)
   if (page.thread.projectId !== writer.intent.t3ProjectId || page.thread.latestRunId !== launched.runId
-    || !run || run.model !== policy.model || run.providerInstanceId !== instanceId) throw stale()
+    || !run || run.model !== target.model || run.providerInstanceId !== instanceId) throw stale()
   const sessionId = key
   if (['preparing', 'queued', 'starting', 'running', 'waiting'].includes(run.status)) {
     return { sessionId, head, approved: false, pending: true }
@@ -86,6 +91,17 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
   if ((verdict.verdict === 'approved') !== (findings.length === 0) || verdict.head !== head
     || verdict.key !== key) throw stale()
   await verify()
+  if (slot) {
+    await transaction(async (receipt, tx) => {
+      if (digest(receipt.deliveryPolicy) !== digest(policy)) throw stale()
+      await recordUnitReview(tx, writer, {
+        head, provider: slot.provider, model: slot.model, effort: run.effort ?? undefined,
+        policyRevision: policy.versionId, sessionId, runId: run.runId, number, attempt: turn,
+        passed: verdict.verdict === 'approved', warnings: slot.warnings,
+      })
+    })
+    return { sessionId, turn, head, approved: verdict.verdict === 'approved', findings }
+  }
   const saved = await transaction(async (receipt, tx) => {
     if (receipt.reviewKey !== key || receipt.reviewSessionId || digest(receipt.deliveryPolicy) !== digest(policy)
       || receipt.reviews?.[sessionId]) throw stale()

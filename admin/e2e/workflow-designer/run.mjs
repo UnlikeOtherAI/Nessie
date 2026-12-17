@@ -23,8 +23,8 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * - a step dragged at 50% moves twice the pointer's distance in world
  *   units, and that position is what the next autosave writes;
  * - a click on a step opens its settings beside the canvas and a click on the
- *   background closes them, on a tablet too; a phone draws the designer at
- *   all — its address says why and offers Back;
+ *   background closes them, on a tablet too. The phone keeps a visible
+ *   canvas above the settings sheet.
  * - Add step — from the header and from the empty canvas — places the chosen
  *   step in the middle of the view and selects it;
  * - Delete asks first, then removes the step with its connections, and the
@@ -533,6 +533,17 @@ try {
     assert.equal(plan.scenarios.length, 2)
     assert.equal(plan.scenarios.at(-1).isDefault, true)
     assert.equal(graph.nodes.filter(node => node.id === 'review').length, 1)
+    await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=v2-run`)
+    await page.getByRole('button', { name: 'Request changes', exact: true }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Save', exact: true }).isDisabled(), true)
+    assert.equal(await page.locator('[data-workflow-node-id="review"]').count(), 1)
+    await page.getByRole('button', { name: 'Request changes', exact: true }).click()
+    await page.getByRole('button', { name: 'Approve', exact: true }).waitFor({ state: 'hidden' })
+    await page.getByRole('button', { name: 'Close run', exact: true }).click()
+    await page.locator('[data-workflow-node-id="audit"] [data-workflow-node-card]').click()
+    assert.equal(await page.getByRole('textbox', { name: 'Run ID' }).count(), 0)
+    await page.getByRole('checkbox', { name: 'Use live board columns' }).check()
+    await page.getByText('Unsure · leave in place').waitFor()
     assert.deepEqual(errors, [])
     await page.close()
     await context.close()

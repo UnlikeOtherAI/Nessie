@@ -29,7 +29,7 @@ export async function currentUnitAuthority(tx: Db, writer: UnitWriter) {
  * The review has no authority to approve a human gate or attest a deployment. */
 export async function recordUnitReview(tx: Db, writer: UnitWriter, receipt: {
   head: string; provider: string; policyRevision: string; sessionId: string; runId: string
-  number: number; attempt: number; passed: boolean; model?: string; effort?: string
+  number: number; attempt: number; passed: boolean; model?: string; effort?: string; warnings?: string[]
 }) {
   const workUnit = writer.workUnitId
   if (!workUnit) return
@@ -46,7 +46,7 @@ export async function recordUnitReview(tx: Db, writer: UnitWriter, receipt: {
     provider: receipt.provider, checkId: receipt.sessionId, policyRevision: receipt.policyRevision,
     environment: 't3_review', attempt: receipt.attempt,
   }
-  const value = { ...identity, model: receipt.model, effort: receipt.effort, runId: receipt.runId, passed: receipt.passed }
+  const value = { ...identity, warnings: receipt.warnings, model: receipt.model, effort: receipt.effort, runId: receipt.runId, passed: receipt.passed }
   await tx.$executeRaw`
     UPDATE workflow_work_units SET evidence = coalesce((
       SELECT jsonb_agg(entry) FROM jsonb_array_elements(evidence) entry

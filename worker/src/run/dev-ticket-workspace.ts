@@ -22,6 +22,10 @@ const repository = RepositorySetupSchema.pick({ provider: true, host: true, repo
 export const workspaceSchema = z.object({
   organizationId: id, teamId: id, projectId: id, environmentId: id, machineId: id, t3ProjectId: field,
   quotaSources: z.record(field, field).optional(),
+  stagingVersionUrl: z.string().url().refine(value => {
+    const url = new URL(value)
+    return url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash
+  }).optional(),
   revision: id, repository, providers: z.array(field).min(1).max(64), installed: labels,
   isolation: z.literal('dedicated_branch_only'), publisherTokenFile: z.string().min(1),
   ticketOrigin: z.string().url().refine(value => {

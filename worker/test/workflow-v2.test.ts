@@ -1,8 +1,9 @@
+import { stagingVersion } from '../src/control/workflow-staging.js'
 import test from 'node:test'
 import { resolveWorkflowStepInput } from '../src/control/workflow-bindings.js'
 import assert from 'node:assert/strict'
 import { workflowStarter, type WorkflowCursor } from '@nessie/schemas'
-import { executeWorkflowAttempt, retryWorkflowFailures, workflowNotificationAllowed, workflowSignalKey, fenceWorkflowData, workflowAuthority } from '@nessie/team-admin'
+import { invalidateWorkflowReceipts, executeWorkflowAttempt, retryWorkflowFailures, workflowNotificationAllowed, workflowSignalKey, fenceWorkflowData, workflowAuthority } from '@nessie/team-admin'
 
 test('only an explicit, live grant can admit automated work', () => {
   const admission = { event: 'ticket_assigned' as const, delegatedActorId: 'person', grantId: 'grant' }
@@ -133,4 +134,27 @@ test('a nested wait pins a manual revision, rechecks the original grant and pres
   assert.equal(await dispatch(), 'completed')
   assert.equal(reads, 1)
   assert.deepEqual(calls.sort(), ['audit/verify', 'audit/verify', 'side'])
+})
+
+test('staging observations are bounded and accept only complete SHA identities', async () => {
+  const url = 'https://staging.example.test/version'
+  const versionSha = 'a'.repeat(40)
+  const read = (data: unknown) => stagingVersion(url, async () => new Response(JSON.stringify(data)))
+  assert.deepEqual(await read({ versionSha, secret: 'never retained' }), { versionSha })
+  await assert.rejects(read({ versionSha: 'short' }))
+  await assert.rejects(read({ versionSha, extra: 'x'.repeat(4096) }), /STAGING_RESPONSE_TOO_LARGE/)
+})
+
+test('a rerun with a different result invalidates the stale approval without restarting the writer', () => {
+  const graph = workflowStarter('Quick Bugfix')
+  const check = { workUnit: 'u', generation: 1, repo: 'repo', headSha: 'h', provider: 'host',
+    environment: 'ci', policyRevision: 'p', attempt: 1, checkId: 'check', passed: true }
+  const unit = { id: 'u', generation: 1, repository: 'repo', pullRequest: { headSha: 'h' }, evidence: [check] }
+  const cursor: WorkflowCursor = { loops: {}, results: {
+    writer: { state: 'completed' }, pr: { state: 'completed', output: [{ workUnit: 'u', headSha: 'h', checks: [check] }] },
+    passed: { state: 'completed', outcome: 'pass' }, approval: { state: 'waiting', outcome: 'human_approval' },
+  } }
+  assert.equal(invalidateWorkflowReceipts(graph, cursor, [unit]), false)
+  assert.equal(invalidateWorkflowReceipts(graph, cursor, [{ ...unit, evidence: [{ ...check, passed: false }] }]), true)
+  assert.deepEqual(Object.keys(cursor.results), ['writer'])
 })

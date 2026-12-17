@@ -15,7 +15,7 @@ import './workflow-v2.css'
 type Definition = { id: string; name: string; version: number; graph: WorkflowGraphV2 }
 type Item = Omit<Definition, 'graph'> & { revisions: { id: string; version: number; installations: { id: string; revokedAt: string | null }[] }[] }
 type Preview = Record<string, Record<string, unknown>>
-type Execution = { id: string; version: number; status: string; installationId: string; graph: WorkflowGraphV2; results: WorkflowCursor['results']; questions: Record<string, string> }
+type Execution = { revisionId: string; id: string; version: number; status: string; installationId: string; graph: WorkflowGraphV2; results: WorkflowCursor['results']; questions: Record<string, string> }
 type Input = { command: WorkflowCommandName | 'grants/decision' | 'approvals/decision'; args: Record<string, unknown> }
 const controls = [
   ['workflow_pause', ['pending', 'waiting']],
@@ -50,7 +50,7 @@ export function WorkflowV2Page() {
   const call = async <T,>(command: WorkflowCommandName, args: Record<string, unknown> = {}) =>
     await mutateAsync({ command, args }) as T
   const selected = items.find(item => item.id === draft.id)
-  const published = selected?.revisions[0]
+  const published = selected?.revisions.find(r => r.id === execution?.revisionId) ?? selected?.revisions[0]
   const isTicket = mode === 'ticket'
   const graph = isTicket ? plan?.graph ?? draft.graph : draft.graph
   const perform = async (action: () => Promise<void>) => {
@@ -76,7 +76,7 @@ export function WorkflowV2Page() {
       if (ticketId) await loadPlan()
       const requested = params.get('run')
       if (requested) {
-        const row = await call<Execution & { revisionId: string }>('workflow_run_get', { runId: requested })
+        const row = await call<Execution>('workflow_run_get', { runId: requested })
         const revision = await call<{ definitionId: string; version: number; graph: WorkflowGraphV2 }>(
           'workflow_revision_get', { revisionId: row.revisionId })
         const definition = await call<Definition>('workflow_get', { definitionId: revision.definitionId })
@@ -102,6 +102,12 @@ export function WorkflowV2Page() {
     setAdvanced(undefined)
     setPlan(undefined)
     setPreview(undefined)
+  }
+  const closeRun = () => {
+    setExecution(undefined)
+    setInstallation(selected?.revisions[0]?.installations[0]?.id ?? '')
+    setRunId('')
+    setBinding('{}')
   }
   const save = async () => {
     const idempotencyKey = crypto.randomUUID()
@@ -140,26 +146,26 @@ export function WorkflowV2Page() {
           {items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
           {workflowStarters.map(kind => <option key={kind}>{kind}</option>)}
         </select>
-        <input aria-label={t('workflowName')} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} />
+        <input disabled={!!pinned} aria-label={t('workflowName')} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} />
         <span className="rounded-full bg-[var(--accent-soft)] px-2 py-1">{published ? 'v' + published.version : t('draft')}</span>
-        {draft.id && <button type="button" onClick={() => void perform(async () => {
+        {!pinned && draft.id && <button type="button" onClick={() => void perform(async () => {
           await call('workflow_publish', { definitionId: draft.id, expectedVersion: draft.version, idempotencyKey: crypto.randomUUID() })
           setInstallation('')
           await refresh()
         })}>{t('v2.publish')}</button>}
-        {published && <button type="button" onClick={() => void perform(async () => {
+        {!pinned && published && <button type="button" onClick={() => void perform(async () => {
           const saved = await call<{ id: string }>('workflow_install', { revisionId: published.id, idempotencyKey: crypto.randomUUID() })
           await refresh()
           setInstallation(saved.id)
         })}>{t('install')}</button>}
-        {published && published.installations.length > 0 && <select aria-label={t('installations')}
+        {published && published.installations.length > 0 && <select disabled={!!pinned} aria-label={t('installations')}
           value={installation} onChange={e => { setInstallation(e.target.value); setRunId(''); setExecution(undefined) }}>
           {published.installations.map(item => <option key={item.id} value={item.id}>
             {item.id.slice(0, 8)} {item.revokedAt ? t('v2.revoke') : ''}
           </option>)}
         </select>}
         {installation && <>
-          {graph.nodes.some(n => n.type === 'trigger' && n.trigger.kind === 'manual') &&
+          {!pinned && graph.nodes.some(n => n.type === 'trigger' && n.trigger.kind === 'manual') &&
             <button type="button" onClick={() => void perform(async () => {
               const run = await call<{ id: string }>('workflow_run', { installationId: installation,
                 ticketId: ticketId || undefined, idempotencyKey: crypto.randomUUID() })
@@ -178,11 +184,11 @@ export function WorkflowV2Page() {
             setMessage(t('v2.revoke'))
           })}>{t('v2.revoke')}</button>
           <input aria-label={t('v2.bind')} value={binding} onChange={e => setBinding(e.target.value)} />
-          <button type="button" onClick={() => void perform(async () => {
+          <button type="button" disabled={!!pinned} onClick={() => void perform(async () => {
             await call('workflow_binding_set', { installationId: installation, selector: JSON.parse(binding), idempotencyKey: crypto.randomUUID() })
             setMessage(t('savedWorkflow'))
           })}>{t('v2.bind')}</button>
-          <input aria-label={t('v2.runId')} placeholder={t('v2.runId')} value={runId}
+          <input readOnly={!!pinned} aria-label={t('v2.runId')} placeholder={t('v2.runId')} value={runId}
             onChange={e => { setRunId(e.target.value); setExecution(undefined) }} />
           <button type="button" disabled={!runId} onClick={() => void perform(async () => {
             const row = await call<Execution>('workflow_run_get', { runId })
@@ -206,7 +212,7 @@ export function WorkflowV2Page() {
     </fieldset>
     {!isTicket && execution?.installationId === installation && <fieldset className="wf-bar" disabled={busy}>
       <output>{t('v2.' + execution.status)}</output>
-      <button type="button" onClick={() => setExecution(undefined)}>{t('cancel')}</button>
+      <button type="button" onClick={closeRun}>{t('v2.closeRun')}</button>
       {execution.status === 'paused' && <span>{t('v2.pausedHint')}</span>}
       {controls.map(([command, states]) => states.some(s => s === execution.status) &&
         <button key={command} type="button" onClick={() => void perform(async () => {

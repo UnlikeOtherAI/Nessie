@@ -1,7 +1,7 @@
 import { consumeActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { resolveWorkflowModels, TicketChangedStoredConfigSchema, type AuthorizedActionContext,
+import { selectWorkflowScenario, resolveWorkflowModels, TicketChangedStoredConfigSchema, type AuthorizedActionContext,
   type WorkflowCursor, type WorkflowNodeResult, type WorkflowNodeV2, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
-import { workflowViewer, workflowPredicate, lockTicketForWork } from '@nessie/team-admin'
+import { evaluateWorkflowJmespath, workflowViewer, workflowPredicate, lockTicketForWork } from '@nessie/team-admin'
 import type { PrismaClient, WorkUnit } from '@prisma/client'
 import { createTicketWorkSeam } from './ticket-work.js'
 import { lockTicketDeliveryTrigger } from './ticket-wake-lock.js'
@@ -59,7 +59,8 @@ export async function dispatchWorkflowT3(input: Input): Promise<WorkflowNodeResu
       create: { workflowRunId: id, branch, repository, workspace: route.t3ProjectId }, update: {} }))
   }
   if (!units.length) return wait('work_unit_required')
-  const wake = async (unit: WorkUnit, requestKey: string, instruction: string, choices?: unknown) => {
+  const wake = async (unit: WorkUnit, requestKey: string, instruction: string, choices?: unknown,
+    review?: { writerId: string; head: string; policy: unknown }) => {
     const dedupeKey = 'workflow:' + requestKey
     if (await db.agentTriggerDelivery.count({ where: { triggerId: trigger.id, dedupeKey } })) return
     await db.$transaction(async tx => {
@@ -85,6 +86,9 @@ export async function dispatchWorkflowT3(input: Input): Promise<WorkflowNodeResu
       if (choices) await tx.$executeRaw`
         INSERT INTO workflow_writer_requests (work_unit_id, request_key, choices)
         VALUES (${unit.id}::uuid, ${requestKey}::uuid, ${JSON.stringify(choices)}::jsonb)`
+      if (review) await tx.$executeRaw`
+        INSERT INTO workflow_review_requests (work_unit_id, writer_id, request_key, head_sha, policy)
+        VALUES (${unit.id}::uuid, ${review.writerId}::uuid, ${requestKey}::uuid, ${review.head}, ${JSON.stringify(review.policy)}::jsonb)`
       const result = await seam.wakeTicketWork(tx, {
         trigger: prepared, task: { id: taskId, projectId }, workId: work.id, deliveryId: delivery.id,
         reason: 't3_request', machineLess: false, resumes: false, untrusted: true,
@@ -109,7 +113,7 @@ export async function dispatchWorkflowT3(input: Input): Promise<WorkflowNodeResu
     const observed = writer?.observed as { runId: string; status?: string; model: string; effort?: string } | null
     const family = (writer?.intent as { family?: string } | undefined)?.family
     const records = evidence(unit)
-    if (writers) {
+    if (node.type === 't3_session' && node.access === 'writer') {
       for (const edge of cursor.plan?.dependencies.filter(d => d.to === unit.id) ?? []) {
         const prior = units.find(u => u.id === edge.from)
         if (!prior || !evidence(prior).some(e => e.passed && (edge.requiredState === 'merged' ? e.merged :
@@ -153,29 +157,47 @@ export async function dispatchWorkflowT3(input: Input): Promise<WorkflowNodeResu
         requiredState: checks.every(e => e.merged) ? 'merged' : 'completed', output: { headSha: writer.prHead, workUnit: unit.id, checks } }
     }
     if (!writer.prHead) return wait('t3_review')
-    const reviews = records.filter(e => e.environment === 't3_review')
     const modelPlan = node.modelPlan
-    const plan = modelPlan && await resolveWorkflowModels(modelPlan, {
-      test: workflowPredicate(input.document), effort: () => 'inherit', quota: () => 'unknown',
-      family: model => model === observed?.model ? family : reviews.find(r => model === r.model || model === 'inherit')?.provider,
-      upstream: Object.fromEntries(modelPlan.guardRails.crossFamilyAgainstStepIds.map(step =>
-        [step, (input.document.steps as WorkflowCursor['results'])[step]?.state === 'completed' && observed ? [observed.model] : []])),
-    }).catch(() => null)
-    if (!reviews.length) {
-      await wake(unit, workflowDeliveryId(id, [key, writer.prHead], {}, 'review'),
-        'Request dev_thread_review for sessionId ' + writer.id + ' and head ' + writer.prHead + '. Poll the same request until terminal.')
-      return wait('t3_review')
+    const scenario = modelPlan && await selectWorkflowScenario(modelPlan, workflowPredicate(input.document))
+    const participants = scenario?.participants ?? [{ model: 'inherit', effort: 'inherit', fallbacks: [] }]
+    const freshness = modelPlan && await evaluateWorkflowJmespath(modelPlan.freshnessKey, input.document)
+    if (freshness && !freshness.ok) return failure('freshness_key_unavailable')
+    const group = workflowDeliveryId(id, [key, writer.prHead, scenario?.id ?? '', JSON.stringify(freshness?.value ?? null)], {}, 'review')
+    const rails = modelPlan?.guardRails
+    const excluded: string[] = []
+    const warnings: string[] = []
+    for (const step of rails?.crossFamilyAgainstStepIds ?? []) {
+      const output = (input.document.steps as WorkflowCursor['results'])[step]?.output
+      const prior = (Array.isArray(output) ? output.find(item => item?.workUnit === unit.id) : output) as
+        { family?: string; reviews?: Evidence[] } | undefined
+      const families = prior?.reviews?.map((r: Evidence) => r.provider) ?? [prior?.family]
+      if (!families.length || families.some((v: unknown) => typeof v !== 'string' || !v)) {
+        if (rails?.mode === 'block') return failure('upstream_model_required')
+        warnings.push('UPSTREAM_MODEL_REQUIRED')
+      } else excluded.push(...families as string[])
     }
-    if (modelPlan && !plan) return failure('review_policy_blocked')
-    const selected = new Set<Evidence>()
-    for (const p of plan?.participants ?? [{ model: 'inherit', effort: 'inherit' }]) {
-      const match = reviews.find(e => !selected.has(e) && (p.model === 'inherit' || p.model === e.model)
-        && (p.effort === 'inherit' || p.effort === e.effort))
-      if (match) selected.add(match)
+    if (participants.length < (rails?.minParticipants ?? 1)) warnings.push('MIN_PARTICIPANTS')
+    const selected: Evidence[] = []
+    for (const [index, participant] of participants.entries()) {
+      const requestKey = workflowDeliveryId(id, [group, String(index)], {}, 'participant')
+      const result = records.find(e => e.environment === 't3_review' && e.checkId === requestKey)
+      if (!result) {
+        const { fallbacks, ...primary } = participant
+        await wake(unit, requestKey, 'Request dev_thread_review with workflowRequestId ' + requestKey +
+          ', sessionId ' + writer.id + ' and head ' + writer.prHead + '. Poll the same request until terminal.', undefined, {
+          head: writer.prHead, writerId: writer.id, policy: {
+            group, choices: [primary, ...fallbacks], excluded, prompt: input.prompt,
+            distinct: rails?.requireDistinctModels ?? false, mode: rails?.mode ?? 'block',
+          },
+        })
+      } else selected.push(result)
     }
-    if (selected.size < (plan?.quorum ?? 1)) return failure('review_quorum_unavailable')
-    return { state: 'completed', outcome: [...selected].filter(e => e.passed).length >= (plan?.quorum ?? 1) ? 'pass' : 'fail',
-      output: { workUnit: unit.id, headSha: writer.prHead, reviews: [...selected], warnings: plan?.warnings } }
+    if (selected.length !== participants.length) return wait('t3_review')
+    if (rails?.requireDistinctModels && new Set(selected.map(e => e.model)).size !== selected.length) warnings.push('DISTINCT_MODELS')
+    if (selected.some(e => excluded.includes(e.provider))) warnings.push('CROSS_FAMILY')
+    if (warnings.length && rails?.mode === 'block') return failure('review_policy_blocked')
+    return { state: 'completed', outcome: selected.filter(e => e.passed).length >= (modelPlan?.quorum ?? 1) ? 'pass' : 'fail',
+      output: { workUnit: unit.id, headSha: writer.prHead, reviews: selected, warnings } }
   }))
   const blocked = results.find(r => r.state === 'failed') ?? results.find(r => r.state !== 'completed')
   if (blocked) return blocked

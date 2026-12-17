@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { ScheduledTriggerLaunchOriginSchema, workflowSteps, WorkflowGraphV2Schema, type WorkflowCursor } from '@nessie/schemas'
-import { workflowViewer, findAccessibleTask } from '@nessie/team-admin'
+import { refreshWorkflowReceipts, workflowViewer, findAccessibleTask } from '@nessie/team-admin'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import type { FastifyInstance } from 'fastify'
 import { isWorkflowCommand } from '@nessie/schemas'
@@ -58,6 +58,7 @@ export function registerWorkflowV2Routes(app: FastifyInstance, deps: RouteDeps) 
         row.taskId && !await findAccessibleTask(tx, viewer, row.taskId)) return null
       const cursor = row.cursor as unknown as WorkflowCursor
       const graph = WorkflowGraphV2Schema.parse(cursor.plan?.graph ?? row.revision.graph)
+      if (await refreshWorkflowReceipts(tx, id, graph, cursor)) return null
       const step = workflowSteps(graph, cursor).get(nodeId)
       if (step?.node.type !== 'human_approval') return null
       const previous = step.cursor.results[step.node.id]

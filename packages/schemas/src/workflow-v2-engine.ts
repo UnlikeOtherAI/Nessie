@@ -123,6 +123,12 @@ export async function evaluateWorkflowGate(node: WorkflowNodeV2, test: WorkflowE
   return { state: 'completed', outcome: node.defaultOutcome }
 }
 
+export async function selectWorkflowScenario(plan: ScenarioModelPlan, test: WorkflowEvaluator) {
+  for (const candidate of plan.scenarios)
+    if (candidate.isDefault || await test(candidate.match!)) return candidate
+  throw new Error('DEFAULT_SCENARIO_REQUIRED')
+}
+
 export async function resolveWorkflowModels(plan: ScenarioModelPlan, input: {
   test: WorkflowEvaluator
   quota: (model: string) => 'available' | 'unknown' | 'exhausted'
@@ -130,10 +136,7 @@ export async function resolveWorkflowModels(plan: ScenarioModelPlan, input: {
   effort: (model: string) => string | undefined
   upstream: Record<string, string[]>
 }) {
-  let scenario = plan.scenarios[plan.scenarios.length - 1]!
-  for (const candidate of plan.scenarios) {
-    if (candidate.isDefault || await input.test(candidate.match!)) { scenario = candidate; break }
-  }
+  const scenario = await selectWorkflowScenario(plan, input.test)
   const participants = scenario.participants.map(({ fallbacks, ...primary }) => {
     const choice = [primary, ...fallbacks].find(p => input.quota(p.model) !== 'exhausted')
     if (!choice) throw new Error('QUOTA_EXHAUSTED')

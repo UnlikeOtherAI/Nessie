@@ -39,7 +39,7 @@ export function WorkflowRolePlan({ plan, onChange, upstream }: {
             <label>{t('v2.effort')}<select value={model.effort}
               onChange={e => edit(p => { target(p).effort = e.target.value as typeof model.effort })}>
               {['inherit', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'].map(value =>
-                <option key={value} value={value}>{value === 'inherit' ? t('v2.inherit') : value}</option>)}
+                <option key={value} value={value}>{t('v2.' + value)}</option>)}
             </select></label>
             {k > 0 && <button type="button" aria-label={t('v2.remove')} onClick={() =>
               edit(p => p.scenarios[i]!.participants[j]!.fallbacks.splice(k - 1, 1))}>×</button>}

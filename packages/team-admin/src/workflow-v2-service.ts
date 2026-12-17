@@ -7,14 +7,14 @@ import {
   workflowSteps, workflowOrder, workflowStarters, matchesWorkflowTrigger, resolveWorkflowBinding, resolveWorkflowModels, type WorkflowCommandName, type AuthorizedActionContext,
   type WorkflowCursor, type WorkflowGraphV2,
 } from '@nessie/schemas'
+import { snapshotWorkflowPlan } from './workflow-v2-events.js'
+import { canModifyProject } from './resource-authority.js'
 import { findAccessibleTask } from './task-access.js'
 import { readWorkflowTicket, workflowViewer, type WorkflowSourceSink } from './workflow-v2-context.js'
 import { executeWorkflowAttempt, retryWorkflowFailures, validateWorkflowExpressions, workflowPredicate } from './workflow-v2-execution.js'
 
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value))
 const conflict = () => new Error('WORKFLOW_REVISION_CONFLICT')
-import { snapshotWorkflowPlan } from './workflow-v2-events.js'
-
 const validateGraph = (graph: WorkflowGraphV2) => {
   validateWorkflowExpressions(graph)
   for (const node of graph.nodes) if (node.type === 'trigger' && node.trigger.kind === 'schedule' &&
@@ -81,7 +81,7 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
       case 'workflow_list': return tx.workflowDefinition.findMany({ where: scope, orderBy: { name: 'asc' },
         select: { id: true, name: true, version: true, revisions: { select: { id: true, version: true, installations: {
           select: { id: true, revokedAt: true }, orderBy: { id: 'asc' },
-        } }, orderBy: { version: 'desc' }, take: 1 } } })
+        } }, orderBy: { version: 'desc' } } } })
       case 'workflow_get': return definition(commands[key].schema.parse(args).definitionId)
       case 'workflow_create': {
         const a = commands[key].schema.parse(args)
@@ -141,6 +141,13 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         const a = commands[key].schema.parse(args)
         const item = await installation(a.installationId)
         if (a.selector.ticketId) await ticket(a.selector.ticketId)
+        const board = a.selector.boardId && await tx.board.findFirst({
+          where: { id: a.selector.boardId, organizationId, archivedAt: null }, select: { projectId: true },
+        })
+        if (a.selector.boardId && (!board || a.selector.projectId && a.selector.projectId !== board.projectId))
+          throw new Error('BINDING_BOARD_UNAVAILABLE')
+        const projectId = board ? board.projectId : a.selector.projectId
+        if (projectId && !await canModifyProject(tx, viewer, projectId)) throw new Error('BINDING_PROJECT_UNAVAILABLE')
         if (a.selector.trigger && !WorkflowGraphV2Schema.parse(item.revision.graph).nodes.some(n =>
           n.type === 'trigger' && matchesWorkflowTrigger(n.trigger, a.selector.trigger!))) throw new Error('TRIGGER_MISMATCH')
         if (a.selector.trigger && a.selector.trigger.kind !== 'manual' && !item.grantId)
