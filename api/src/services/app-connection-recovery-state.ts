@@ -1,9 +1,26 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { loadAgentDirectRoom, triggerReportsIntoThreadWhere } from '@nessie/team-admin/agent-source-conversation'
 import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import { canStartOAuthForInstance, mcpRoleFromRoles, resolveCredentialRef } from '@nessie/mcp-manage'
 import { extractTriggerLaunchOrigin, isJsonRecord, consumeActorHumanAuthority, resolveLiveEntitlementDecision,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+
+/**
+ * The routines a reconnect card in this thread restarts
+ * (docs/plans/2026-12-17-agent-conversation-organisation.md → D1). In this
+ * person's DM with an agent: every routine of theirs with that agent in that
+ * room, whichever conversation it reports to, so a move cannot strand it.
+ * Elsewhere: the routines that report into this thread.
+ */
+const recoveryPlaceWhere = async (prisma: PrismaClient, input: { threadId: string; userId: string }):
+  Promise<Prisma.AgentTriggerWhereInput> => {
+  const thread = await prisma.thread.findUnique({ where: { id: input.threadId }, select: { channelId: true } })
+  const room = thread ? await loadAgentDirectRoom(prisma, thread.channelId) : null
+  if (room && room.personUserId === input.userId) return { targetChannelId: room.channelId, agentId: room.agentId }
+  return { OR: [triggerReportsIntoThreadWhere(input.threadId),
+    { targetThreadId: null, runs: { some: { threadId: input.threadId } } }] }
+}
 
 /** The exact routines this person may recover; unrelated failures and operator pauses are excluded. */
 export const loadRecoverableAppDependencies = async (prisma: PrismaClient, input: {
@@ -11,8 +28,7 @@ export const loadRecoverableAppDependencies = async (prisma: PrismaClient, input
 }) => {
   const dependencies = await prisma.agentTriggerMcpDependency.findMany({
     where: { instanceId: input.instanceId, credentialRef: input.credentialRef, pausedHealthRevision: { not: null },
-      trigger: { OR: [{ targetThreadId: input.threadId },
-        { targetThreadId: null, runs: { some: { threadId: input.threadId } } }],
+      trigger: { AND: [await recoveryPlaceWhere(prisma, input)],
         status: 'needs_reauthorization', healthReason: 'connector_credential_rejected',
         agent: { organizationId: input.organizationId },
         targetChannel: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId),
