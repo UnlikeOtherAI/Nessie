@@ -6,7 +6,8 @@ import {
   ensureDefaultThread, isDoneOneOffSchedule, isOneOffSchedule, liveTriggerWhere, stampCarriedAuthority,
 } from '@nessie/team-admin'
 import {
-  followTriggerDestination, placeTriggerConversation, triggerReportThreadId,
+  announceConversationPlaces, followTriggerDestination, placeTriggerConversation, triggerConversationPlace,
+  triggerReportThreadId,
 } from '@nessie/team-admin/agent-source-conversation'
 import {
   admitScheduledTaskDisclosure, captureScheduledTaskDisclosure, readScheduledTaskDisclosure,
@@ -188,6 +189,9 @@ export const runScheduleTaskTool = async (
     return { trigger, threadId,
       placed: await placeTriggerConversation(tx, { triggerId: trigger.id, conversation }) }
   })
+  // Reporting into an agent DM changes that DM's list of conversations (`conversation.updated`).
+  await announceConversationPlaces(context.realtimeTransport,
+    [await triggerConversationPlace(context.prisma, trigger.id)])
 
   return {
     inputSummary: name ?? instructions.slice(0, 80),
@@ -373,6 +377,7 @@ const amendScheduledTask = async (
   // Compare the configuration read above so a concurrent amendment cannot be
   // overwritten. A scheduler claim also fences amendments: its finalization
   // otherwise could overwrite the new cadence using its earlier snapshot.
+  const placedBefore = await triggerConversationPlace(context.prisma, id)
   const { updated, placed } = await context.prisma.$transaction(async (tx) => {
     const written = await tx.agentTrigger.updateMany({
       where: { ...owned, id, enabled: true, status: 'active', schedulerClaimId: null,
@@ -388,6 +393,8 @@ const amendScheduledTask = async (
   if (updated.count !== 1) {
     throw new Error('The scheduled task changed, was cancelled or is being dispatched. Read it again before amending it.')
   }
+  await announceConversationPlaces(context.realtimeTransport,
+    [placedBefore, await triggerConversationPlace(context.prisma, id)])
   return {
     inputSummary: name ?? instructions.slice(0, 80),
     outputPreview: `Updated scheduled task ${id}${name ? ` ("${name}")` : ''}. `
@@ -445,6 +452,8 @@ export const runCancelScheduledTaskTool = async (
     data: { enabled: false, status: 'paused' },
   })
   if (updated.count !== 1) throw new Error('The scheduled task changed. Read it again before cancelling it.')
+  await announceConversationPlaces(context.realtimeTransport,
+    [await triggerConversationPlace(context.prisma, trigger.id)])
 
   return {
     inputSummary: id ?? name ?? '',

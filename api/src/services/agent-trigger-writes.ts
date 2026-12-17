@@ -16,6 +16,7 @@ import {
   unreleasedTriggerTypeRefusal,
   updateAgentTrigger as updateSharedAgentTrigger,
 } from '@nessie/team-admin'
+import { announceConversationPlaces, triggerConversationPlace } from '@nessie/team-admin/agent-source-conversation'
 import type { z } from 'zod'
 
 import type { CreateAgentTriggerBodySchema, UpdateAgentTriggerBodySchema } from '../contracts/triggers.js'
@@ -33,7 +34,7 @@ import { createAgentTrigger } from './triggers.js'
  * answers with, so both doors refuse alike.
  */
 
-export type AgentTriggerWriteDeps = Pick<RouteDeps, 'isTriggerAccessibleToActor' | 'prisma'
+export type AgentTriggerWriteDeps = Pick<RouteDeps, 'isTriggerAccessibleToActor' | 'prisma' | 'realtimeHub'
   | 'resolveAgentTriggerHolder'>
 export type CreateAgentTriggerBody = z.infer<typeof CreateAgentTriggerBodySchema>
 export type UpdateAgentTriggerBody = z.infer<typeof UpdateAgentTriggerBodySchema>
@@ -164,6 +165,8 @@ export const createAgentTriggerAsPerson = async (
     outcome: 'success',
     metadata: { agentId, type: body.type, visibility: trigger.visibility },
   })
+  // A trigger that reports into an agent DM changes that DM's list of conversations (`conversation.updated`).
+  await announceConversationPlaces(deps.realtimeHub, [await triggerConversationPlace(prisma, trigger.id)])
   return trigger
 }
 
@@ -209,6 +212,7 @@ export const updateAgentTriggerAsPerson = async (
     }
     launchOrigin = captured.launchOrigin
   }
+  const placedBefore = await triggerConversationPlace(deps.prisma, scope.triggerId)
   let updated
   try {
     // The editor, for the checks that ask what the person making the edit may
@@ -237,6 +241,9 @@ export const updateAgentTriggerAsPerson = async (
     metadata: { fields: Object.keys(body), ...(launchOrigin ? { visibility: updated.visibility } : {}),
       triggerAuditVisibility: trigger.visibility === 'private' ? 'private' : updated.visibility },
   })
+  // Where it reported and where it reports now: an edit can rename, move or retire what a DM lists.
+  await announceConversationPlaces(deps.realtimeHub,
+    [placedBefore, await triggerConversationPlace(deps.prisma, scope.triggerId)])
   return updated
 }
 
@@ -245,6 +252,7 @@ export const deleteAgentTriggerAsPerson = async (
   actor: AuthorizedActionContext,
   scope: AgentTriggerScope,
 ): Promise<void> => {
+  const placed = await triggerConversationPlace(deps.prisma, scope.triggerId)
   const deleted = await deleteSharedAgentTrigger(deps.prisma, { ...scope, teamId: selectedTeamIdOf(actor.tenant) }, {
     actor: { requestId: actor.actionContext.requestId, userId: actor.actor.actorId },
   })
@@ -258,6 +266,7 @@ export const deleteAgentTriggerAsPerson = async (
     resourceId: scope.triggerId,
     outcome: 'success',
   })
+  await announceConversationPlaces(deps.realtimeHub, [placed])
 }
 
 /**

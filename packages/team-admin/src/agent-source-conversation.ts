@@ -42,6 +42,9 @@ export {
 export { AgentSourceConversationError, assertTransactionClient } from './agent-source-transaction.js'
 export { reconcileTriggerConversations } from './agent-trigger-conversation-reconcile.js'
 export {
+  announceConversationPlaces, announceFirstVisibleMessage, triggerConversationPlace, type ConversationPlace,
+} from './agent-conversation-announce.js'
+export {
   moveConversationUpdates, type MoveConversationActor, type MoveConversationUpdatesOutcome, type MoveRefusalReason,
   type MovedConversationSource,
 } from './agent-conversation-move.js'

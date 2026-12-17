@@ -38,6 +38,7 @@ import {
   PRIVATE_TRIGGER_CONVERSATION_REQUIRED, recordPrivateTriggerReceipt,
 } from './own-trigger-scope.js'
 import { describeResolvedTriggerScope } from './provisioning-document-trigger.js'
+import { announceConversationPlaces, triggerConversationPlace } from '@nessie/team-admin/agent-source-conversation'
 import {
   formatAgentMarkdownLink,
   formatChannelMarkdownLink,
@@ -378,6 +379,9 @@ export const runAgentTriggerCreateTool = async (
       'Trigger configuration is invalid. Check the schedule, and that the agent is bound to the target channel.',
     )
   }
+  // Reporting into an agent DM changes that DM's list of conversations (`conversation.updated`).
+  await announceConversationPlaces(context.realtimeTransport,
+    [await triggerConversationPlace(context.prisma, trigger.id)])
   if (trigger.visibility === 'private') recordPrivateTriggerReceipt(context, member)
 
   // The trigger, the agent it fires and the room it posts into, as links the
