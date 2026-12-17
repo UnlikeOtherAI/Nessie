@@ -86,6 +86,7 @@ type Props = PropsWithChildren<{
   connectionRecoveryVisible: boolean
   onIndexChange: (index: number) => void
   onScreenBarTransitionEnd: () => void
+  onSplashHidden?: () => void
   presentation: NativeShellPresentation
   runScript: (script: string) => void
   screenBarState: NativeScreenBarState
@@ -101,7 +102,7 @@ export const NativeShellFrame = ({
   dismissCreationMenuVersion, display, index,
   entryReady = false,
   initialLoadPending, lastKnownScreen,
-  nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
+  nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd, onSplashHidden,
   presentation, runScript, screenBarState, navigationTabs, statusInkRevision,
 }: Props): React.JSX.Element => {
   const { androidKeyboardOpen, androidLandscape, duoLayout, insets, keyboardOpen, keyboardOverlap,
@@ -407,7 +408,7 @@ export const NativeShellFrame = ({
         />
       ) : null}
       {!connectionRecoveryVisible && renderNativeSheets(focusedPresentation)}
-      <NativeLaunchSplash pending={launchPending} />
+      <NativeLaunchSplash pending={launchPending} onHidden={onSplashHidden} />
     </View>
     </NativeCopyProvider>
   )

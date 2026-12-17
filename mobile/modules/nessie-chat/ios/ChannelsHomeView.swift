@@ -789,6 +789,7 @@ struct ChannelsHomeView: View {
   private var accountButton: some View {
     Button {
       if store.api != nil { account = true }
+      else { action("wake-web", "") }
     } label: {
       ChatAvatar(name: bar.userName, photo: userPhoto, size: 44, background: palette.accent,
         foreground: palette.onAccent, border: palette.rail, presence: bar.presence, round: true)
@@ -823,7 +824,10 @@ struct ChannelsHomeView: View {
     case .star(let type, let id, let room, let on): Task { await store.setStar(type: type, id: id, room: room, on: on) }
     case .web(let path):
       if store.api != nil { action("present-web", path) }
-      else { store.pendingWebPath = path }
+      else {
+        store.pendingWebPath = path
+        action("wake-web", "")
+      }
     case nil: break
     }
   }
@@ -832,6 +836,7 @@ struct ChannelsHomeView: View {
   private func open(_ destination: ChannelsHomeData.Destination) {
     guard store.api != nil else {
       store.pendingDestination = destination
+      action("wake-web", "")
       return
     }
     switch destination {

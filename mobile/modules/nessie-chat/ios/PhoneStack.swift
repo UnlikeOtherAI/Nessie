@@ -363,10 +363,23 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
 
   /// Show the cached native Channels menu immediately on cold launch while the live document connects.
   func showCachedHome(endpoint: String?) {
-    guard pad == nil, route == nil, let endpoint, !endpoint.isEmpty else { return }
-    guard !(screens.first is HomeScreenController) else { return }
+    guard route == nil, let endpoint, !endpoint.isEmpty else { return }
     guard let cached = ChannelsHomeCache.shared.loadLastActive(endpoint: endpoint) else { return }
-    let home = HomeScreenController(cached: cached, palette: palette) { _, _ in }
+    let cachedAction: (String, String) -> Void = { [weak self] id, _ in
+      if id == "wake-web" || id == "team-picker" { self?.send("stack", "wake-web", "", nil) }
+    }
+    if let pad {
+      guard pad.homeController == nil else { return }
+      let home = HomeScreenController(cached: cached, palette: palette, inSplitColumn: true, action: cachedAction)
+      home.homeNavigation.open = { [weak self] path in self?.openFromHome(path) }
+      home.homeNavigation.conversation = { [weak self] id, value in self?.conversation(nil, id, value) }
+      pad.showCachedHome(home)
+      navigation.setNavigationBarHidden(false, animated: false)
+      show([ChannelsEmptyFloorController(palette: palette, loading: false)], animated: false)
+      return
+    }
+    guard !(screens.first is HomeScreenController) else { return }
+    let home = HomeScreenController(cached: cached, palette: palette, action: cachedAction)
     home.homeNavigation.open = { [weak self] path in self?.openFromHome(path) }
     home.homeNavigation.conversation = { [weak self] id, value in self?.conversation(nil, id, value) }
     navigation.setNavigationBarHidden(false, animated: false)
@@ -376,7 +389,8 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   /// Signed out, loading or between documents: the page alone, with no bar.
   func idle(clearCached: Bool = false) {
     let keepCachedHome = !clearCached && route == nil
-      && (screens.first as? HomeScreenController)?.isCachedOnly == true
+      && ((screens.first as? HomeScreenController)?.isCachedOnly == true
+        || pad?.homeController?.isCachedOnly == true)
     route = nil
     dismissRoutedMailCompose()
     setPhoneClientsSplit(false)
@@ -394,8 +408,8 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     webPush = nil
     for waiter in barWaiters.values { waiter.cancel() }
     barWaiters = [:]
-    pad?.reset()
     if keepCachedHome { return }
+    pad?.reset()
     navigation.setNavigationBarHidden(true, animated: false)
     let root = (screens.count == 1 ? screens.first as? WebScreenController : nil) ?? webScreen(layer: nil, title: nil)
     root.layerKey = nil
@@ -592,10 +606,14 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       return api
     }
     if let activeAPI {
-      if pad.homeController?.api !== activeAPI {
+      if let cachedHome = pad.homeController, cachedHome.matchesCachedScope(of: activeAPI) {
+        cachedHome.attach(api: activeAPI) { [weak self] id, value in
+          self?.send(activeAPI.owner, id, value, nil)
+        }
+      } else if pad.homeController?.api !== activeAPI {
         pad.setHome(homeScreen(activeAPI, inSplitColumn: true))
       }
-    } else if pad.homeController != nil {
+    } else if pad.homeController != nil, pad.homeController?.isCachedOnly != true {
       pad.setHome(nil)
     }
   }

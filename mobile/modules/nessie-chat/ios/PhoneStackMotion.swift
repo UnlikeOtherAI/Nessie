@@ -121,6 +121,7 @@ extension PhoneStackHost {
       anywhere?.isEnabled = !(top is WebScreenController) && !overlayOpen
     }
     let cachedHome = (top as? HomeScreenController)?.isCachedOnly == true
+      || pad?.homeController?.isCachedOnly == true
     let barVisible = route != nil || cachedHome
     let kind = !barVisible ? "none" : top is HomeScreenController ? "home" : top is MenuScreenController ? "menu"
       : (top is ChatScreenController || top is InboxScreenController || top is PadInboxPlaceholderController) ? "chat" : "web"

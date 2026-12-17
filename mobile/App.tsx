@@ -205,6 +205,16 @@ const Shell = (): React.JSX.Element => {
   nativeStackRef.current = nativeStack
   const pendingTabIndexRef = useRef<number | null>(null)
   const cachedHomeRequested = useRef(false)
+  const hasInitialCachedHome = useRef(
+    Boolean(nativeStack && nativeChannelsHomeEnabled && chatApiOrigin && hasCachedNativeHome()),
+  ).current
+  // Defer mounting the underlying WKWebView when a cached native menu is on disk
+  // so WebKit process startup and JS bundle boot never contend with first paint
+  // or the splash fade-out.
+  const [webViewMounted, setWebViewMounted] = useState(!hasInitialCachedHome)
+  const wakeWebView = useCallback((): void => {
+    setWebViewMounted(true)
+  }, [])
   const padStack = nativeStack && nativeFormFactor === 'ipad'
   const stackOverlay = nativeStack && chatPreview.webOverlay(presentation.creationSuspended)
   useEffect(() => {
@@ -294,16 +304,33 @@ const Shell = (): React.JSX.Element => {
     cachePushPath,
   })
 
-  // Open the cached native Channels menu immediately on cold launch (unless a
-  // notification deep link is steering the initial route) while the WebView boots.
+  // Open the cached native Channels menu immediately on cold launch (both iPhone
+  // and iPad) while keeping the WebView unmounted until after the splash fades out.
   useEffect(() => {
-    if (cachedHomeRequested.current || !initialPushPathResolved) return
+    if (cachedHomeRequested.current) return
     cachedHomeRequested.current = true
-    if (!IS_IPAD && nativeStack && nativeChannelsHomeEnabled && chatApiOrigin
-      && !pendingPushPath && currentPathRef.current === null && hasCachedNativeHome()) {
+    if (hasInitialCachedHome && chatApiOrigin && currentPathRef.current === null) {
       sendNativeStack({ t: 'cachedHome', endpoint: chatApiOrigin })
     }
-  }, [initialPushPathResolved, nativeStack, pendingPushPath])
+  }, [hasInitialCachedHome])
+
+  // If a push notification deep link is steering the launch, wake the WebView
+  // immediately and hand control back to the routed screen.
+  useEffect(() => {
+    if (!pendingPushPath) return
+    wakeWebView()
+    if (nativeStackRef.current && currentPathRef.current === null) {
+      sendNativeStack({ t: 'reset', clearCached: true })
+    }
+  }, [pendingPushPath, wakeWebView])
+
+  // Safety fallback: ensure the background WebView always mounts shortly after
+  // first paint even if the splash hide callback is delayed.
+  useEffect(() => {
+    if (webViewMounted) return undefined
+    const timer = setTimeout(wakeWebView, 700)
+    return () => clearTimeout(timer)
+  }, [webViewMounted, wakeWebView])
 
   // Orientation changes keep the WebView mounted. Re-publish the shell shape
   // so the hosted admin switches between the phone stack and fixed two-column
@@ -639,6 +666,7 @@ const Shell = (): React.JSX.Element => {
 
   const onIndexChange = (next: number): void => {
     if (currentPathRef.current === null) {
+      wakeWebView()
       pendingTabIndexRef.current = next
       setIndex(next)
       return
@@ -674,12 +702,20 @@ const Shell = (): React.JSX.Element => {
     ? 0 : getIphoneTabBarHostHeight(display.insets.bottom)
   /** What the iPad's own column asks of the shell. */
   const onStackShell = (id: string, value: string): void => {
+    if (id === 'wake-web') {
+      wakeWebView()
+      return
+    }
     if (id === 'section') {
+      wakeWebView()
       const next = navigationTabs.findIndex(tab => tab.key === value)
       // The section the page already stands in only shows its list again; nothing navigates.
       const standing = navigationTabs[navigationTabIndex(navigationTabs, lastKnownScreen.section, currentPath)]?.key
       if (next >= 0 && !(next === index && standing === value)) onIndexChange(next)
-    } else if (id === 'create' && isNativeCreationAction(value)) nativeActions.createFromNativeMenu(value)
+    } else if (id === 'create' && isNativeCreationAction(value)) {
+      wakeWebView()
+      nativeActions.createFromNativeMenu(value)
+    }
   }
   return (
     <>
@@ -718,7 +754,9 @@ const Shell = (): React.JSX.Element => {
       initialLoadPending={bootRecovery.initialLoadPending}
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}
+      onSplashHidden={wakeWebView}
       presentation={presentation} runScript={runScript} screenBarState={screenBarState}>
+        {webViewMounted ? (
         <MobileAdminWebView chatActive={nativeStack
           ? chatPreview.stackTop.kind !== 'web' && chatPreview.stackTop.kind !== 'none' : chatPreview.coversWeb}
           nativeStack={nativeStack}
@@ -783,6 +821,7 @@ const Shell = (): React.JSX.Element => {
           webRef={webRef}
           webviewKey={bootRecovery.webviewKey}
         />
+        ) : null}
     </NativeShellFrame>
     {teamPicker.render(presentation, nativeLocale)}
     <DictationPaletteProvider palette={presentation.chatColors}>

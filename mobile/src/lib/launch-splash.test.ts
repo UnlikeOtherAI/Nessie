@@ -30,4 +30,9 @@ test('Nessie uses a single centred app-icon splash screen without secondary laun
   const splashSource = readFileSync(`${mobileRoot}/src/components/NativeLaunchSplash.tsx`, 'utf8')
   assert.match(splashSource, /fade:\s*true/, 'system splash screen must fade out')
   assert.doesNotMatch(splashSource, /<Image\b/, 'no secondary in-app image splash should render')
+  assert.match(splashSource, /onHidden/, 'launch splash must notify the shell once its fade finishes')
+
+  const appSource = readFileSync(`${mobileRoot}/App.tsx`, 'utf8')
+  assert.match(appSource, /webViewMounted/, 'WebView must lazy-mount after the cached native menu paints')
+  assert.match(appSource, /onSplashHidden=\{wakeWebView\}/, 'WebView must wake once the splash fade completes')
 })

@@ -4,13 +4,15 @@ Chapter of [Running the Native Apps](overview.md).
 
 The Nessie mobile app uses a single native launch screen with the centred app
 icon on the dark brand ground (`#07152C`) and no secondary graphic splash. On
-iPhone builds with the native Channels home, the last rendered Channels menu,
-theme, and tab order are cached on device (`ChannelsHomeCache.swift`, display
-data only — no credentials or message bodies) so the launch screen fades
-straight out into the cached native menu while the live session connects and
-refreshes in the background. Signing out clears the cached menu immediately.
-Without a cached native menu, the launch screen fades out when the hosted
-interface reports ready or the connection recovery screen takes over.
+iPhone and iPad builds with the native Channels home, the last rendered Channels
+menu, theme, and tab order are cached on device (`ChannelsHomeCache.swift`,
+display data only — no credentials or message bodies) so the launch screen fades
+straight out into the cached native menu while the underlying WebView stays
+unmounted until the fade completes (or the person taps a control), then mounts
+silently in the background and refreshes live data in place. Signing out clears
+the cached menu immediately. Without a cached native menu, the WebView mounts
+immediately and the launch screen fades out when the hosted interface reports
+ready or the connection recovery screen takes over.
 
 Current iOS and Android tablet builds use the shared in-app sidebar and retain
 the native toolbar, with no native tab strip or floating dock. Phones retain their existing tabs.
