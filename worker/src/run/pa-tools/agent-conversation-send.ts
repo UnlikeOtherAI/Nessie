@@ -13,6 +13,7 @@ import {
 } from './agent-conversation-delivery.js'
 import { buildRealtimeScopesForChannel } from './message-destination.js'
 import { requireConsumedSources, resolveToolPostBasis } from './tool-message-basis.js'
+import { forwardTicketSteer, ticketSteerOutput } from './ticket-steer-forward.js'
 
 const InputSchema = z.object({
   conversation: z.string().uuid(),
@@ -34,6 +35,19 @@ export const runAgentConversationSendTool = async (
     throw new Error('This is the current conversation. Reply here normally instead.')
   }
   const member = await resolveActingMember(context)
+  // A ticket's work thread takes only the person's own message, as their
+  // steer, through the one writer that applies D2's rules.
+  if (await findTicketWorkThread(context.prisma, args.conversation)) {
+    const visible = await context.prisma.thread.count({ where: { id: args.conversation,
+      ...buildViewerThreadWhere(member.userId, member.organizationId, member.teamId) } })
+    const outcome = visible ? await forwardTicketSteer(context, { workspaceThreadId: args.conversation })
+      : { kind: 'refused' as const, reason: 'That conversation is unavailable for agent updates.', taskId: null }
+    return {
+      toolName: 'agent_conversation_send',
+      inputSummary: `conversation=${args.conversation} ticketSteer=true`,
+      outputPreview: ticketSteerOutput(outcome),
+    }
+  }
   const hop = await nextConversationDeliveryHop(context)
   const content = redactDetectedSecrets(args.message)
   const requestedAgent = args.agent

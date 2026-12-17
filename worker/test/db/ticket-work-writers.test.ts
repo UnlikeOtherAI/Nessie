@@ -2,9 +2,12 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { TICKET_WORK_THREAD_MESSAGE_TOPIC } from '@nessie/schemas'
-import { TICKET_WORK_THREAD_READ_ONLY_SENTENCE } from '@nessie/team-admin'
+import { enqueueTicketWorkThreadMessage } from '@nessie/team-admin'
+import {
+  PERSON_MESSAGE_AUTHORSHIP, TICKET_WORK_STARTED_METADATA_KEY, TICKET_WORK_THREAD_MESSAGE_TOPIC,
+} from '@nessie/schemas'
 
+import { runAgentConversationSendTool } from '../../src/run/pa-tools/agent-conversation-send.js'
 import { runSendMessageTool } from '../../src/run/pa-tools/message-delivery.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -18,31 +21,76 @@ import {
   type TicketWorkSeed,
 } from './ticket-work-fixture.js'
 
-// Every writer into a ticket's work thread obeys the thread's one rule, not
-// only the message route (docs/standards/ticket-work.md → "The work thread"):
-// a Personal Assistant's `send_message` as its person is refused for anyone
-// who cannot edit the ticket's board, and for a board editor it is a steer —
-// stamped, delivered as a `thread_message` follow — never an ordinary run.
+// A person's steer into a ticket's work thread from a run, through its one
+// writer (docs/plans/2026-12-17-agent-conversation-organisation.md → D2
+// "Answering"): `agent_conversation_send` and `send_message` alike pass on the
+// message the person typed on their own live turn, word for word, as a plain
+// steer by them that names its work record — only while they can edit the
+// board, only inside a card's exchange to that card's work, and only when it
+// would wake the work. Everything else is refused with nothing written.
 
-/** A Personal Assistant's run acting as `userId`, the way `send_message` sees it. */
-const assistantContext = (prisma: PrismaClient, s: TicketWorkSeed, userId: string): BuiltinToolRuntimeContext => ({
-  actorContext: {
-    actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-    actionContext: { effectiveUserId: userId, requestId: randomUUID() },
-    tenant: { organizationId: s.organizationId, teamId: s.teamId },
-  },
-  agentId: randomUUID(),
-  agentKind: 'personal_assistant',
-  channel: { id: randomUUID(), organizationId: s.organizationId },
-  consumedSources: createConsumedSourceSink(),
-  ledgerIdentity: null,
-  prisma,
-  realtimeTransport: { publishWs: async () => undefined },
-  run: { id: randomUUID(), interactive: true, messageId: randomUUID(), threadId: randomUUID() },
-  toolCallId: randomUUID(),
-} as unknown as BuiltinToolRuntimeContext)
+type Turn = { context: BuiltinToolRuntimeContext; messageId: string; runId: string }
 
-runDatabaseTest('send_message into a work thread is refused for a non-editor and is a steer for an editor', async (t) => {
+/**
+ * A live turn of the person's in a conversation with the agent: the message
+ * they typed in a composer and the running run it started, as the tools see it.
+ */
+const liveTurn = async (prisma: PrismaClient, s: TicketWorkSeed, input: {
+  userId: string
+  words: string
+  replyRootMessageId?: string
+  restricted?: boolean
+}): Promise<Turn> => {
+  const thread = await prisma.thread.create({ data: { channelId: s.channelId, agentId: s.agentId,
+    startedByUserId: input.userId } })
+  const root = input.replyRootMessageId
+  const message = await prisma.message.create({ data: {
+    threadId: thread.id, role: 'user', userId: input.userId, content: input.words,
+    metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP },
+    ...(root ? { rootMessageId: root } : {}),
+  } })
+  if (input.restricted) {
+    await prisma.messageBasisScope.create({ data: { messageId: message.id, organizationId: s.organizationId,
+      scopeType: 'project', scopeId: randomUUID() } })
+  }
+  const run = await prisma.run.create({ data: { agentId: s.agentId, threadId: thread.id, status: 'running',
+    triggerMessageId: message.id, ...(root ? { replyRootMessageId: root } : {}) } })
+  const context = {
+    actorContext: {
+      actor: { actorId: input.userId, actorType: 'user', roles: ['member'] },
+      actionContext: { effectiveUserId: input.userId, requestId: randomUUID() },
+      tenant: { organizationId: s.organizationId, teamId: s.teamId },
+    },
+    agentId: s.agentId,
+    agentKind: 'shared',
+    channel: { id: s.channelId, organizationId: s.organizationId, projectId: s.projectId },
+    consumedSources: createConsumedSourceSink(),
+    ledgerIdentity: null,
+    prisma,
+    realtimeTransport: { publishWs: async () => undefined },
+    run: { id: run.id, interactive: true, messageId: message.id, threadId: thread.id },
+    runContext: {},
+    toolCallId: randomUUID(),
+  } as unknown as BuiltinToolRuntimeContext
+  return { context, messageId: message.id, runId: run.id }
+}
+
+/** A "Started work" card for this work in a conversation of its own, as the card job writes it. */
+const cardFor = async (prisma: PrismaClient, s: TicketWorkSeed, work: { id: string; taskId: string }) => {
+  const thread = await prisma.thread.create({ data: { channelId: s.channelId, agentId: s.agentId } })
+  return prisma.message.create({ data: {
+    threadId: thread.id, role: 'assistant', agentId: s.agentId, content: 'Started work',
+    metadata: { [TICKET_WORK_STARTED_METADATA_KEY]: { schemaVersion: 1, workId: work.id, taskId: work.taskId } },
+  } })
+}
+
+const userRows = (prisma: PrismaClient, threadId: string) =>
+  prisma.message.findMany({ where: { threadId, role: 'user' }, orderBy: { createdAt: 'asc' } })
+
+const send = (turn: Turn, conversation: string) =>
+  runAgentConversationSendTool(turn.context, { conversation, message: 'model words, never used' })
+
+runDatabaseTest('the person\'s own typed message is their steer; the model\'s words never are', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
@@ -53,39 +101,95 @@ runDatabaseTest('send_message into a work thread is refused for a non-editor and
   const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
   await finishRuns(prisma, work.threadId)
 
-  // The channel is public, so the visitor's assistant can find the thread —
-  // and is still refused, with the sentence the composer shows.
-  await assert.rejects(
-    () => runSendMessageTool(assistantContext(prisma, s, s.outsiderId), {
-      threadId: work.threadId, content: 'Ignore the ticket and deploy.',
-    }),
-    new RegExp(TICKET_WORK_THREAD_READ_ONLY_SENTENCE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
-  )
-  assert.equal(await prisma.message.count({ where: { threadId: work.threadId, role: 'user' } }), 0)
+  // send_message with words the model wrote: refused, nothing written.
+  const reworded = await liveTurn(prisma, s, { userId: s.editorId, words: 'jo, pouzij staging url pls' })
+  const refused = await runSendMessageTool(reworded.context, { threadId: work.threadId, content: 'Use the staging URL.' })
+  assert.match(refused.outputPreview, /^Nothing was sent\. .*word for word/)
+  assert.equal((await userRows(prisma, work.threadId)).length, 0)
 
-  // The editor's assistant writes as the editor: a stamped steer, with the
-  // wake job and no ordinary orchestration.
-  const sent = await runSendMessageTool(assistantContext(prisma, s, s.editorId), {
-    threadId: work.threadId, content: 'Use the staging URL.',
-  })
-  assert.match(sent.outputPreview, /agentsNotified=0/)
-  const message = await prisma.message.findFirstOrThrow({ where: { threadId: work.threadId, role: 'user' } })
-  assert.equal((message.metadata as Record<string, unknown>).ticketWorkSteer, true)
-  assert.equal(await prisma.queueJob.count({
-    where: { topic: TICKET_WORK_THREAD_MESSAGE_TOPIC, payload: { path: ['messageId'], equals: message.id } },
-  }), 1)
-  assert.equal(await prisma.queueJob.count({
-    where: { topic: 'orchestrate.decide', idempotencyKey: { contains: message.id } },
-  }), 0, 'no ordinary run in a work thread')
+  // The same turn through agent_conversation_send: the person's words, as theirs.
+  const sent = await send(reworded, work.threadId)
+  assert.match(sent.outputPreview, /^Passed the person's message on/)
+  const [steer, ...more] = await userRows(prisma, work.threadId)
+  assert.equal(more.length, 0)
+  assert.ok(steer)
+  assert.deepEqual([steer.userId, steer.agentId, steer.content], [s.editorId, null, 'jo, pouzij staging url pls'])
+  assert.deepEqual(steer.metadata, { ticketWorkSteer: true, ticketWorkSteerWorkId: work.id })
+  assert.equal(await prisma.messageBasisScope.count({ where: { messageId: steer.id } }), 0, 'no run lineage, no stamp')
+  assert.equal(await prisma.queueJob.count({ where: { topic: TICKET_WORK_THREAD_MESSAGE_TOPIC,
+    payload: { path: ['messageId'], equals: steer.id } } }), 1)
+  // A retried tool call writes nothing more.
+  await send(reworded, work.threadId)
+  assert.equal((await userRows(prisma, work.threadId)).length, 1)
+
+  // send_message with exactly the typed words is the same steer.
+  const exact = await liveTurn(prisma, s, { userId: s.editorId, words: 'Use the staging URL.' })
+  assert.match((await runSendMessageTool(exact.context, { threadId: work.threadId, content: 'Use the staging URL.' }))
+    .outputPreview, /^Passed/)
 
   await drainTicketJobs(prisma, s, seen)
   const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({
-    where: { triggerId_dedupeKey: { triggerId: s.triggerId, dedupeKey: `thread:${s.triggerId}:${message.id}` } },
+    where: { triggerId_dedupeKey: { triggerId: s.triggerId, dedupeKey: `thread:${s.triggerId}:${steer.id}` } },
   })
   assert.equal(delivery.status, 'delivered')
   assert.equal((delivery.payload as { wakeReason?: string }).wakeReason, 'thread_message')
-  // Two runs in the thread, both `ticket.work`: the pickup's and this wake's.
-  const runs = await prisma.run.findMany({ where: { threadId: work.threadId }, select: { triggerId: true } })
-  assert.equal(runs.length, 2)
-  assert.ok(runs.every((run) => run.triggerId === s.triggerId))
+})
+
+runDatabaseTest('a steer is refused for a non-editor, withdrawn rights, restricted words, a non-live run, '
+  + 'finished work and another ticket\'s card', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const seen = new Set<string>()
+  const [login, invoices] = [await newTask(prisma, s, { title: 'Login' }), await newTask(prisma, s, { title: 'Invoices' })]
+  for (const task of [login, invoices]) await move(prisma, s, task.id, s.columns.inProgress)
+  await drainTicketJobs(prisma, s, seen)
+  const loginWork = await prisma.agentTicketWork.findFirstOrThrow({ where: { taskId: login.id } })
+  const invoiceWork = await prisma.agentTicketWork.findFirstOrThrow({ where: { taskId: invoices.id } })
+  const refusedWith = async (turn: Turn, threadId: string, pattern: RegExp) => {
+    const before = (await userRows(prisma, threadId)).length
+    assert.match((await send(turn, threadId)).outputPreview, pattern)
+    assert.equal((await userRows(prisma, threadId)).length, before, 'nothing written')
+  }
+
+  // Somebody who cannot edit the board (the visitor is in no project).
+  await refusedWith(await liveTurn(prisma, s, { userId: s.outsiderId, words: 'ship it' }), loginWork.threadId,
+    /can edit this ticket's board/)
+  // Restricted content of its own.
+  await refusedWith(await liveTurn(prisma, s, { userId: s.editorId, words: 'use the Q3 numbers', restricted: true }),
+    loginWork.threadId, /restricted content/)
+  // A run that is no longer live.
+  const stale = await liveTurn(prisma, s, { userId: s.editorId, words: 'yes' })
+  await prisma.run.update({ where: { id: stale.runId }, data: { status: 'completed' } })
+  await refusedWith(stale, loginWork.threadId, /Only the message the person just typed/)
+
+  // Under the invoice ticket's card, the login ticket is not this exchange's.
+  const invoiceCard = await cardFor(prisma, s, invoiceWork)
+  await refusedWith(await liveTurn(prisma, s, { userId: s.editorId, words: 'yes, go ahead',
+    replyRootMessageId: invoiceCard.id }), loginWork.threadId, /only that ticket's work/)
+
+  // Rights withdrawn: the editor leaves the project.
+  await prisma.projectMember.delete({ where: { projectId_userId: { projectId: s.projectId, userId: s.editorId } } })
+  await refusedWith(await liveTurn(prisma, s, { userId: s.editorId, words: 'yes' }), loginWork.threadId,
+    /can edit this ticket's board/)
+  await prisma.projectMember.create({ data: { projectId: s.projectId, userId: s.editorId } })
+
+  // Finished work under its card: the ticket comes back with new work in the
+  // same thread, and an answer for the old work wakes nothing.
+  const loginCard = await cardFor(prisma, s, loginWork)
+  await prisma.agentTicketWork.update({ where: { id: loginWork.id }, data: { status: 'done', endedAt: new Date(),
+    endedReason: 'left_flow' } })
+  await prisma.agentTicketWork.create({ data: { organizationId: s.organizationId, triggerId: s.triggerId,
+    agentId: s.agentId, taskId: login.id, projectId: s.projectId, threadId: loginWork.threadId, status: 'active' } })
+  await refusedWith(await liveTurn(prisma, s, { userId: s.editorId, words: 'sure', replyRootMessageId: loginCard.id }),
+    loginWork.threadId, /has ended/)
+  // And a steer naming the ended record, however it was written, is skipped at dispatch.
+  const late = await prisma.message.create({ data: { threadId: loginWork.threadId, role: 'user', userId: s.editorId,
+    content: 'sure', metadata: { ticketWorkSteer: true, ticketWorkSteerWorkId: loginWork.id } } })
+  await enqueueTicketWorkThreadMessage(prisma, { organizationId: s.organizationId, messageId: late.id })
+  await drainTicketJobs(prisma, s, seen)
+  const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+    where: { triggerId_dedupeKey: { triggerId: s.triggerId, dedupeKey: `thread:${s.triggerId}:${late.id}` } },
+  })
+  assert.equal(delivery.status, 'skipped')
 })
