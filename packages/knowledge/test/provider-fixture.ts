@@ -32,7 +32,7 @@ export const deploymentPageTransaction = <T extends object>(tx: T): T => new Pro
     if (property === '$executeRaw') return async (query: Prisma.Sql) => {
       if (journalStatement(query)) return 1
       if (query.sql.includes('pg_advisory_xact_lock_shared(hashtextextended(')) {
-        assert.deepEqual(query.values, [`document-trigger-baseline:${projectId}`], 'lock the save against trigger creation')
+        assert.deepEqual(query.values, [`document-trigger-baseline:${projectId}`], 'lock against trigger creation')
         return 1
       }
       const delegate = Reflect.get(target, property)
@@ -54,7 +54,7 @@ export const deploymentPageTransaction = <T extends object>(tx: T): T => new Pro
         'OR EXISTS (SELECT 1 FROM agent_core_documents d WHERE d.page_id = p.id AND d.agent_id = a.id)',
         'WHERE p.id = ?::uuid AND p.organization_id = ?::uuid ORDER BY id',
       ].join(' ')) {
-        assert.deepEqual(query.values, [pageId, organizationId], 'look up source policy owners for the exact fixture page')
+        assert.deepEqual(query.values, [pageId, organizationId], 'look up owners for the exact fixture page')
         return [] // This deployment-owned fixture has no agent source policy owner.
       }
       if (statement === 'SELECT id FROM knowledge_pages WHERE id = ?::uuid'

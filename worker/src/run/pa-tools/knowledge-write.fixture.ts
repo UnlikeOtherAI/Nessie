@@ -310,7 +310,8 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
       findFirst: async () => options.task === undefined ? { id: 'task-1' } : options.task,
     },
     channel: {
-      findFirst: async () => ({ id: 'channel-1', members: [{ id: 'member-1' }], systemChannelType: null, visibility: 'private' }),
+      findFirst: async () => ({ id: 'channel-1', members: [{ id: 'member-1' }],
+        systemChannelType: null, visibility: 'private' }),
     },
     message: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
