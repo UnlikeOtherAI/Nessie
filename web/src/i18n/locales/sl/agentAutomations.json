@@ -78,6 +78,21 @@
       "Vprašajte »kaj ste načrtovali?«, da preverite shranjeno besedilo in naslednjo dostavo. Urniki so prikazani tudi pod sprožilci agenta. Če želite spremeniti besedilo natančnega sporočila, prosite agenta, naj ga prekliče in shrani zamenjavo."
     ]
   },
+  "watches": {
+    "title": "Dobite obvestilo, ko nekaj prispe",
+    "steps": [
+      "V pogovoru z <strong>Osebnim pomočnikom</strong> ga prosite, naj vas obvesti, ko nekaj prispe. Na primer: „Javi mi, ko Montage odgovori glede vzorcev DDR5, in ga prevedi v angleščino.“",
+      "Povejte, od koga bo prišlo sporočilo ali na katero nit odgovarja. Vaš pomočnik sam ugotovi naslov, celo domeno, kot je @montage-tech.cn, e-poštno nit ali kanal Slack. Če imate več računov, vas vpraša, kateri naj spremlja.",
+      "Vaš pomočnik potrdi spremljanje in vam pošlje povezavo do njega. Ko prispe ustrezno e-poštno ali Slack sporočilo, se prebudi v istem pogovoru, sporočilo prebere in naredi, kar ste zahtevali. Če se izkaže, da sporočilo ni tisto, na kar čakate, lahko ostane tiho."
+    ],
+    "items": [
+      "<strong>Kaj lahko spremlja</strong> — račune Gmail, Outlook in IMAP ter Slack, ki ste ga povezali v <strong>Povezanih računih</strong>. Nessiejevih sob in kanalov strank zaenkrat ni mogoče spremljati.",
+      "<strong>Druga sporočila nič ne stanejo</strong> — Nessie sam primerja račun, nit in pošiljatelja. Vaš pomočnik se zažene samo, ko prispe sporočilo, na katero čakate.",
+      "<strong>Kdaj se konča</strong> — po prvem ustreznem sporočilu, razen če ga prosite, naj vas obvesti o vsakem. Konča se tudi po 30 dneh ali ob času, ki ga določite, najdlje po 90 dneh. Če nič ni prispelo, vas pomočnik o tem obvesti.",
+      "<strong>Spremljanje</strong>, <strong>Prispelo</strong>, <strong>Zaključeno</strong> — stanje spremljanja na strani njegovega sprožilca in na zavihku <strong>Sprožilci</strong> vašega pomočnika. Vprašajte pomočnika, kaj spremlja, ali mu naročite, naj spremljanje ustavi.",
+      "Če vaš pomočnik že bere nabiralnik računa, za vas sliši o vsaki novi e-pošti tam, zato zanj ne nastavi ločenega spremljanja tega računa."
+    ]
+  },
   "manage": {
     "title": "Zaženite, začasno ustavite ali popravite sprožilec",
     "items": [

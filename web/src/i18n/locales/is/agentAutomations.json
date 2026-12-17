@@ -78,6 +78,21 @@
       "Spyrðu „what have you scheduled?“ til að skoða vistaðan texta og næstu sendingu. Tímaáætlanirnar birtast líka undir kveikjum umboðsmannsins. Til að breyta orðalagi nákvæmra skilaboða skaltu biðja umboðsmanninn að hætta við þau og vista afleysinguna."
     ]
   },
+  "watches": {
+    "title": "Fáðu að vita þegar eitthvað berst",
+    "steps": [
+      "Í samtali þínu við <strong>Persónulega aðstoðarmanninn</strong> skaltu biðja hann um að láta þig vita þegar eitthvað berst. Til dæmis: „Láttu mig vita þegar Montage svarar um DDR5-sýnishornin og þýddu það á ensku.“",
+      "Segðu frá hverjum það kemur eða hvaða þræði það svarar. Aðstoðarmaðurinn finnur út vistfangið, heilt lén eins og @montage-tech.cn, tölvupóstþráðinn eða Slack-rásina. Ef þú ert með fleiri en einn reikning spyr hann hvaða reikning eigi að fylgjast með.",
+      "Aðstoðarmaðurinn staðfestir eftirlitið og tengir á það. Þegar samsvarandi tölvupóstur eða Slack-skilaboð berast vaknar hann í sama samtali, les skilaboðin og gerir það sem þú baðst um. Ef skilaboðin reynast ekki vera það sem þú beiðst eftir getur hann haldið sér hljóðum."
+    ],
+    "items": [
+      "<strong>Hvað hann getur fylgst með</strong> — Gmail-, Outlook- og IMAP-reikningana og Slack sem þú tengdir undir <strong>Tengdir reikningar</strong>. Nessie-rými og þjónusturásir viðskiptavina er ekki hægt að fylgjast með enn sem komið er.",
+      "<strong>Önnur skilaboð kosta ekkert</strong> — Nessie ber reikninginn, þráðinn og sendandann saman sjálft. Aðstoðarmaðurinn keyrir aðeins þegar skilaboðin sem þú bíður eftir berast.",
+      "<strong>Hvenær það endar</strong> — eftir fyrstu samsvarandi skilaboðin, nema þú biðjir um að láta þig vita af hverjum og einum. Það endar einnig eftir 30 daga, eða eftir þann tíma sem þú gefur, allt að 90 dögum. Ef ekkert barst lætur aðstoðarmaðurinn þig vita.",
+      "<strong>Bíður</strong>, <strong>Komið</strong>, <strong>Lokið</strong> — staða eftirlits á kveikjusíðunni þess og á flipanum <strong>Kveikjur</strong> hjá aðstoðarmanninum. Spurðu aðstoðarmanninn hvað hann fylgist með, eða biddu hann um að hætta eftirliti.",
+      "Ef aðstoðarmaðurinn les nú þegar pósthólf reiknings fyrir þig heyrir hann af hverjum nýjum tölvupósti þar, þannig að hann setur ekki upp sérstakt eftirlit á þeim reikningi."
+    ]
+  },
   "manage": {
     "title": "Keyra, gera hlé á eða laga kveikju",
     "items": [

@@ -78,6 +78,21 @@
       "Pregunta «què has programat?» per comprovar el text desat i la propera entrega. Les programacions també apareixen als disparadors de l’agent. Per canviar el text d’un missatge exacte, demana a l’agent que el cancel·li i desa el reemplaçament."
     ]
   },
+  "watches": {
+    "title": "Rep avís quan arriba alguna cosa",
+    "steps": [
+      "A la teva conversa amb l’<strong>Assistent personal</strong>, demana-li que t’avisi quan arribi alguna cosa. Per exemple: “Avisa’m quan Montage respongui sobre les mostres de DDR5 i tradueix-ho a l’anglès.”",
+      "Digues de qui vindrà o a quin fil respon. L’assistent trobarà l’adreça, un domini sencer com @montage-tech.cn, el fil de correu o el canal de Slack. Si tens més d’un compte, et preguntarà quin vols que vigili.",
+      "L’assistent confirma el seguiment i n’enllaça la pàgina. Quan arribi un correu o un missatge de Slack que coincideixi, es despertarà en la mateixa conversa, llegirà el missatge i farà el que li has demanat. Si resulta que el missatge no és el que esperaves, pot quedar-se en silenci."
+    ],
+    "items": [
+      "<strong>Què pot vigilar</strong> — els comptes de Gmail, Outlook i IMAP i el Slack que has connectat a <strong>Comptes connectats</strong>. De moment no es poden vigilar les sales de Nessie ni els canals de clients.",
+      "<strong>Els altres missatges no costen res</strong> — Nessie compara ell mateix el compte, el fil i el remitent. L’assistent només s’executa quan arriba el missatge que esperes.",
+      "<strong>Quan acaba</strong> — després del primer missatge que coincideixi, tret que li demanis que t’avisi de cada un. També acaba als 30 dies o a l’hora que indiquis, fins a 90 dies com a màxim. Si no ha arribat res, l’assistent t’ho diu.",
+      "<strong>Vigilant</strong>, <strong>Ha arribat</strong>, <strong>Acabat</strong> — l’estat d’un seguiment a la seva pàgina de disparador i a la pestanya <strong>Disparadors</strong> del teu assistent. Pregunta-li què està vigilant o digues-li que aturi un seguiment.",
+      "Si el teu assistent ja llegeix la safata d’entrada d’un compte per a tu, rep avís de cada correu nou allà, així que no crea un seguiment separat per a aquest compte."
+    ]
+  },
   "manage": {
     "title": "Executa, pausa o corregeix un disparador",
     "items": [

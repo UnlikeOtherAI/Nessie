@@ -78,6 +78,21 @@
       "Pyetni “çfarë ke planifikuar?” për të kontrolluar tekstin e ruajtur dhe dërgimin e radhës. Oraret shfaqen edhe te shkaktuesit e agjentit. Për të ndryshuar formulimin e një mesazhi të saktë, kërkojini agjentit ta anulojë dhe të ruajë zëvendësimin."
     ]
   },
+  "watches": {
+    "title": "Merrni njoftim kur mbërrin diçka",
+    "steps": [
+      "Në bisedën tuaj me <strong>Asistentin personal</strong>, kërkojini t’ju thotë kur mbërrin diçka. Për shembull: “Më thuaj kur Montage përgjigjet për mostrat DDR5, dhe përktheje në anglisht.”",
+      "Thoni nga kush do të vijë ose cilën fije përgjigjet. Asistenti juaj e gjen adresën, një domain të tërë si @montage-tech.cn, fijen e emailit ose kanalin e Slack. Nëse keni më shumë se një llogari, pyet cilën ta ndjekë.",
+      "Asistenti juaj konfirmon ndjekjen dhe ju jep lidhjen. Kur mbërrin një email ose mesazh Slack që përputhet, zgjohet në të njëjtën bisedë, e lexon mesazhin dhe bën atë që keni kërkuar. Nëse del se mesazhi nuk është ai që prisnit, mund të heshtë."
+    ],
+    "items": [
+      "<strong>Çfarë mund të ndjekë</strong> — llogaritë Gmail, Outlook dhe IMAP dhe Slack-un që keni lidhur te <strong>Llogaritë e lidhura</strong>. Dhomat e Nessie dhe kanalet e klientëve nuk mund të ndiqen ende.",
+      "<strong>Mesazhet e tjera nuk kushtojnë asgjë</strong> — Nessie vetë krahason llogarinë, fijen dhe dërguesin. Asistenti juaj ekzekutohet vetëm kur mbërrin mesazhi që prisni.",
+      "<strong>Kur mbaron</strong> — pas mesazhit të parë që përputhet, përveç nëse i kërkoni t’ju njoftojë për secilin. Mbaron gjithashtu pas 30 ditësh, ose pas kohës që jepni, deri në 90 ditë. Nëse nuk ka mbërritur asgjë, asistenti juaj ju e thotë këtë.",
+      "<strong>Ndjekje</strong>, <strong>Mbërriti</strong>, <strong>Përfunduar</strong> — gjendja e një ndjekjeje te faqja e aktivizuesit të saj dhe te skeda <strong>Aktivizuesit</strong> e asistentit tuaj. Pyeteni asistentin çfarë po ndjek, ose thuajini të ndalojë një ndjekje.",
+      "Nëse asistenti juaj e lexon tashmë kutinë hyrëse të një llogarie për ju, ai njofton për çdo email të ri atje, prandaj nuk vendos një ndjekje të veçantë për atë llogari."
+    ]
+  },
   "manage": {
     "title": "Ekzekutoni, pezulloni ose rregulloni një aktivizues",
     "items": [

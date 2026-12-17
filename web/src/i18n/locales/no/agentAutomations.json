@@ -78,6 +78,21 @@
       "Spør «hva har du planlagt?» for å sjekke den lagrede teksten og neste levering. Tidsplanene vises også under agentens utløsere. Hvis du vil endre ordlyden i en nøyaktig melding, ber du agenten avbryte den og lagre erstatningen."
     ]
   },
+  "watches": {
+    "title": "Få beskjed når noe kommer inn",
+    "steps": [
+      "I samtalen med din <strong>Personlige assistent</strong> ber du den si fra når noe kommer. For eksempel: «Si fra når Montage svarer om DDR5-prøvene, og oversett det til engelsk.»",
+      "Si hvem det kommer fra, eller hvilken tråd det svarer på. Assistenten finner ut adressen, et helt domene som @montage-tech.cn, e-posttråden eller Slack-kanalen. Har du mer enn én konto, spør den hvilken du vil at den skal følge.",
+      "Assistenten bekrefter overvåkingen og lenker til den. Når en passende e-post eller Slack-melding kommer inn, våkner den i samme samtale, leser meldingen og gjør det du ba om. Viser det seg at meldingen ikke er det du ventet på, kan den holde seg stille."
+    ],
+    "items": [
+      "<strong>Hva den kan overvåke</strong> — Gmail-, Outlook- og IMAP-kontoene og Slack-en du koblet til under <strong>Tilkoblede kontoer</strong>. Nessie-rom og kundekanaler kan ikke overvåkes ennå.",
+      "<strong>Andre meldinger koster ingenting</strong> — Nessie sammenligner selv kontoen, tråden og avsenderen. Assistenten kjører bare når meldingen du venter på kommer inn.",
+      "<strong>Når den avsluttes</strong> — etter første passende melding, med mindre du ber om å få vite om hver enkelt. Den avsluttes også etter 30 dager, eller etter tidspunktet du oppgir, opptil 90 dager. Kommer det ingenting, sier assistenten fra om det.",
+      "<strong>Overvåker</strong>, <strong>Mottatt</strong>, <strong>Avsluttet</strong> — overvåkingens status på utløserens side og på assistentens fane <strong>Utløsere</strong>. Spør assistenten hva den overvåker, eller be den stoppe en overvåking.",
+      "Leser assistenten allerede innboksen til en konto for deg, hører den om hver ny e-post der, så den setter ikke opp en egen overvåking på den kontoen."
+    ]
+  },
   "manage": {
     "title": "Kjør, pause eller rett en utløser",
     "items": [
