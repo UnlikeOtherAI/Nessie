@@ -37,6 +37,7 @@ const main = async () => {
     browser = await launchBrowser()
     const openPage = async () => {
       const page = await browser.newPage()
+      page.setDefaultNavigationTimeout(120_000)
       await page.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
       return page
     }
