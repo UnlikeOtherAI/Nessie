@@ -40,7 +40,7 @@ const settleCount = async (locator, expected, label) => {
 }
 
 /** Standing triggers in the owner's DM, each in a conversation of its own. */
-export const seedOngoingConversations = async ({ apiOk, fixture, ownerToken }) => {
+export const seedOngoingConversations = async ({ apiOk, fixture, ownerToken, prisma }) => {
   const seeded = []
   for (let index = 0; index < ONGOING_COUNT; index += 1) {
     const trigger = await apiOk(`/api/v1/workflows/agents/${fixture.agent.id}/triggers`, ownerToken, {
@@ -51,6 +51,12 @@ export const seedOngoingConversations = async ({ apiOk, fixture, ownerToken }) =
       method: 'POST',
     })
     assert.ok(trigger.targetThreadId, `trigger ${index + 1} reports into a conversation of its own`)
+    // The server lists a conversation once something visible was said in it:
+    // each gets the update its trigger would have posted.
+    await prisma.message.create({ data: {
+      agentId: fixture.agent.id, content: `Status check ${index + 1}: all clear.`, role: 'assistant',
+      threadId: trigger.targetThreadId,
+    } })
     seeded.push({ threadId: trigger.targetThreadId, triggerId: trigger.id })
   }
   assert.equal(new Set(seeded.map((row) => row.threadId)).size, ONGOING_COUNT, 'one conversation each')
@@ -154,6 +160,8 @@ export const exerciseMoveUpdates = async ({
   const moved = await apiOk(`/api/v1/workflows/triggers/${first.triggerId}`, ownerToken)
   assert.equal(moved.targetThreadId, opened, 'the trigger reports where the move opened, so one conversation was made')
   await shot(desktop, screenshots, 'move-updates', 'desktop-opened')
+  // Everything moved, so the new conversation says nothing about what stayed.
+  assert.equal(await desktop.getByTestId('conversation-move-kept').count(), 0, 'nothing stayed behind')
 
   // The conversation left behind reports nothing now, so it no longer offers the move.
   await goto(desktop, thread(first.threadId))
@@ -246,7 +254,8 @@ export const exerciseConversationTickets = async ({
 /**
  * A member who manages nothing, in their own DM with the agent: a conversation
  * something reports into has a Triggers tab, read-only, naming a source they
- * may not read by its kind.
+ * may not read by its kind, and listing the triggers they set up themselves
+ * with a link to each one's page and nothing that changes it.
  */
 export const exerciseMemberTriggersTab = async ({
   browser, fixture, goto, issueSessionToken, openTriggerConversation, prisma, screenshots, tokenFor,
@@ -282,6 +291,22 @@ export const exerciseMemberTriggersTab = async ({
     assert.doesNotMatch(await page.getByTestId('agent-trigger-panel').innerText(), /Owner-only check/)
     assert.equal(await page.getByTestId('agent-trigger-create').count(), 0, 'nothing to add by hand')
     await shot(page, screenshots, 'member-triggers-tab', 'desktop')
+
+    // A trigger the member set up themselves: listed by name, opening its own
+    // page, with nothing on the row that changes it.
+    const own = await prisma.agentTrigger.create({ data: {
+      agentId: fixture.agent.id, config: { createdByUserId: member.id, interval_minutes: 1440 }, enabled: false,
+      name: 'My morning check', targetChannelId: room.id, type: 'interval',
+    } })
+    const ownConversation = await prisma.$transaction((tx) => openTriggerConversation(tx, { triggerId: own.id }))
+    await goto(page, `/channels/${room.id}/threads/${ownConversation.threadId}?tab=triggers`)
+    const row = page.getByTestId('agent-trigger-row').filter({ hasText: 'My morning check' })
+    await row.waitFor({ timeout: 60_000 })
+    assert.equal(await row.getByRole('button').count(), 0, 'reading is not managing: no Run, Pause or Edit')
+    assert.equal(await page.getByTestId('agent-trigger-create').count(), 0, 'still nothing to add by hand')
+    await shot(page, screenshots, 'member-triggers-tab', 'desktop-own')
+    await row.getByRole('link').first().click()
+    await page.waitForURL((url) => url.pathname.endsWith(own.id), { timeout: 30_000 })
   } finally {
     await context.close().catch(() => {})
   }

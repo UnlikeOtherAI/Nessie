@@ -1436,7 +1436,7 @@ const main = async () => {
     // → Doors). Last: every conversation it opens would move a count above.
     const { ensureBoundConversation, openTriggerConversation } =
       await import('../../../packages/team-admin/src/agent-source-conversation.ts')
-    const seeded = await seedOngoingConversations({ apiOk, fixture, ownerToken })
+    const seeded = await seedOngoingConversations({ apiOk, fixture, ownerToken, prisma: pipeline.prisma })
     const flow = {
       apiOk, browser, composer, desktop, ensureBoundConversation, fixture, gallery, goto, issueSessionToken,
       openTriggerConversation, ownerToken, prisma: pipeline.prisma, screenshots: SCREENSHOTS, seeded,
