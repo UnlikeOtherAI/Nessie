@@ -36,7 +36,7 @@ export async function selectWorkflowReview(request: ReviewRequest, writer: Ticke
     return { ...result, prompt: spec.prompt }
   }
   if (record.selection) return restore(record.selection)
-  const catalogue = offeredModels(route, await client.capabilities(), encryption)
+  const catalogue = offeredModels(route, await client.capabilities(), encryption).choices
   // A sibling can freeze its selection while placement reads the live
   // catalogue. At most one new sibling per retry, with 16 slots total.
   for (let attempt = 0; attempt < 16; attempt++) {
