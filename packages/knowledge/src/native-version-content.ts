@@ -59,7 +59,11 @@ export const indexVersionChunks = async (
     sourcePageId: page.id,
     bodyHtml: version.body,
   })
-  if (written && deploymentEmbedding && options.onVersionChunksReplaced) {
+  if (deploymentEmbedding && options.onVersionChunksReplaced) {
+    const keptExtraction = !written && replaced && page.kind === 'file' && version.body === null
+      && await tx.knowledgePageChunk.findFirst({ where: { versionId: version.id, embeddingModel: null },
+        select: { id: true } })
+    if (!written && !keptExtraction) return
     await options.onVersionChunksReplaced(tx, {
       organizationId: page.organizationId,
       pageId: page.id,

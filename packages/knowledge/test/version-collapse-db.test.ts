@@ -9,6 +9,7 @@ import type { FileService } from '@nessie/runtime'
 import { agentCoreTokenBudget, writeCanonicalAgentCore } from '../src/agent-core-write.js'
 
 import { KnowledgeConflictError } from '../src/errors.js'
+import { replaceKnowledgePageVersionChunks } from '../src/native-chunks.js'
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 import { KnowledgePageRevisionConflictError } from '../src/types.js'
 
@@ -126,6 +127,30 @@ dbTest('an owner keeps a published document published while typing, and the seal
   assert.equal(sealed?.status, 'published')
   assert.equal((await s.pageRow(page.id)).openVersionId, null)
   assert.equal((await s.versions(page.id)).length, 2)
+})
+
+dbTest('renaming an extracted file keeps its chunks and queues any pending embeddings for the new revision', async t => {
+  const s = await seed(t)
+  const attachment = await s.prisma.attachment.create({ data: { organizationId: s.organization.id,
+    filename: 'notes.txt', mime: 'text/plain', kind: 'file', sizeBytes: 25n, storageKey: 'fixture/notes' } })
+  const file = await s.provider.createPage({ ...s.as(s.alice), createdBy: s.alice.id, kind: 'file',
+    title: attachment.filename, projectId: s.project.id, spaceId: s.space.id, attachmentId: attachment.id })
+  const original = file.latestVersion!
+  const row = await s.prisma.knowledgePage.findUniqueOrThrow({ where: { id: file.id } })
+  await s.prisma.$transaction(tx => replaceKnowledgePageVersionChunks(tx, {
+    page: row, version: { id: original.id, body: 'Text extracted from the file.' },
+  }))
+  const before = await s.prisma.knowledgePageChunk.findMany({ where: { versionId: original.id } })
+  assert.ok(before.length > 0)
+  const scheduled: number[] = []
+  const provider = createNativeKnowledgeProvider(s.prisma, {
+    onVersionChunksReplaced: async (_tx, event) => { scheduled.push(event.draftRevision ?? 0) },
+  })
+  const renamed = await provider.updatePage(file.id, { ...s.as(s.alice), title: 'Renamed notes.txt' })
+  assert.equal(renamed?.latestVersion?.id, original.id)
+  assert.equal(renamed?.latestVersion?.draftRevision, 1)
+  assert.deepEqual(await s.prisma.knowledgePageChunk.findMany({ where: { versionId: original.id } }), before)
+  assert.deepEqual(scheduled, [1])
 })
 
 dbTest('a file draft releases superseded bytes, keeps a run pin and rejects a stale editor', async (t) => {
