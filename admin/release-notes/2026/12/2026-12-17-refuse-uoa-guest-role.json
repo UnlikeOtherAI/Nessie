@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Nessie refuses the UnlikeOtherAI guest role until project guests exist",
+  "changes": [
+    "Internal: wherever Nessie reads a person's teams from UnlikeOtherAI, it now uses the role held in that exact team. A guest role never counts as team or organisation membership, so a person who is a member of one team and a guest in another enters only the first. No visible effect for members.",
+    "Adds the plan for project guests: outside people invited to chosen projects of a team, as full members of those projects only."
+  ]
+}
