@@ -38,6 +38,10 @@ same PA, owns that arrival otherwise. An explicit Inbox None can admit the watch
 while other folders retain a different default. Setup never clears that policy.
 Dispatch owns exact-correspondent admission and notification
 precedence; it may not infer those from message wording.
+A Gmail or Outlook arrival payload also carries keyed digests of the From
+address and its domain (`senderAddressKey`, `senderDomainKey`), never the
+address. Arrival watches compare their senders with them
+([arrival watches](arrival-watches.md)).
 
 An ordinary incoming reader calls `mailAutomationSettings` under its account
 lock. The trigger-builder operation preserves explicit folder choices and

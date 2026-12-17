@@ -1202,5 +1202,34 @@
     "noBoard": "This project has no native boards. Create one or choose another project.",
     "boardHelp": "Reports go to this board. Starting engineering work needs separate approval.",
     "example": "Describe how to reproduce the problem and what remains unknown."
+  },
+  "watch": {
+    "type": "Arrival watch",
+    "summary": {
+      "email": "An email, watched until {{date}}",
+      "emailFrom": "An email from {{from}}, watched until {{date}}",
+      "slack": "A Slack message, watched until {{date}}"
+    },
+    "source": {
+      "email": "Email",
+      "slack": "Slack"
+    },
+    "where": {
+      "emailThread": "Replies in one email thread",
+      "slackThread": "Replies in one Slack thread",
+      "slackConversation": "One Slack channel or conversation"
+    },
+    "facts": {
+      "source": "Watches",
+      "from": "From",
+      "where": "Where",
+      "instructions": "When it arrives",
+      "until": "Watching until",
+      "wakes": "Tells you"
+    },
+    "wakes": {
+      "first": "Once, when the first one arrives",
+      "every": "Every time one arrives"
+    }
   }
 }

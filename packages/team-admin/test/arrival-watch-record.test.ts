@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { mapTriggerRecord } from '../src/trigger-core.js'
+import { mergeTriggerConfigPreservingIdentity, stripServerOwnedTriggerConfig } from '../src/trigger-config-identity.js'
+
+/**
+ * An arrival watch on the trigger record (docs/standards/arrival-watches.md):
+ * the server says its state once, and no generic trigger write can make or
+ * change a watch.
+ */
+
+const watch = { version: 1, source: 'email', label: 'Montage DDR5 replies', from: ['@montage-tech.cn'],
+  until: '2999-01-16T10:00:00.000Z', repeat: false }
+
+const row = (fields: Partial<Parameters<typeof mapTriggerRecord>[0]> = {}): Parameters<typeof mapTriggerRecord>[0] => ({
+  agentId: null, config: { events: ['comms.email.received'], filter: { connectionId: 'account' }, watch },
+  createdAt: new Date('2026-12-17T00:00:00.000Z'), description: null, enabled: true,
+  id: '4f7d1c00-0e64-4d10-a517-0d0b69c1d010', lastFiredAt: null, name: 'Montage DDR5 replies', nextRunAt: null,
+  status: 'active', targetChannelId: null, targetThreadId: null, type: 'event',
+  updatedAt: new Date('2026-12-17T00:00:00.000Z'), workflowInstallationId: null, ...fields,
+})
+
+test('a watch reads as watching, then arrived once delivered, and ended when switched off', () => {
+  assert.equal(mapTriggerRecord(row()).watchState, 'watching')
+  assert.equal(mapTriggerRecord(row({ lastFiredAt: new Date() })).watchState, 'arrived')
+  assert.equal(mapTriggerRecord(row({ enabled: false })).watchState, 'ended')
+  assert.equal(mapTriggerRecord(row({ config: { ...row().config as object, watch: { ...watch, until: '2020-01-01T00:00:00.000Z' } } }))
+    .watchState, 'ended')
+})
+
+test('an ordinary event trigger has no watch state', () => {
+  const record = mapTriggerRecord(row({ config: { events: ['comms.email.received'] } }))
+  assert.equal(Object.hasOwn(record, 'watchState'), false)
+})
+
+test('a generic trigger write can neither add a watch nor change one', () => {
+  assert.deepEqual(stripServerOwnedTriggerConfig({ events: ['comms.slack.message'], watch }),
+    { events: ['comms.slack.message'] })
+  const existing = { events: ['comms.email.received'], filter: { connectionId: 'account' }, watch, prompt: 'Tell me' }
+  assert.deepEqual(mergeTriggerConfigPreservingIdentity(existing, { prompt: 'Tell me in English', watch: { ...watch, until: '3000-01-01T00:00:00.000Z' } }),
+    { ...existing, prompt: 'Tell me in English' })
+})

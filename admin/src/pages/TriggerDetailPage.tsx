@@ -12,8 +12,8 @@ import { ApiClientError } from '@nessie/client-core'
 import { TriggerDetail } from '../components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { useTriggerRegistry } from '../components/features/triggers/useTriggersPageState'
-import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel,
-  isSentryTrigger, managedTriggerNameKey } from '../components/features/triggers/trigger-presentation'
+import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel, isArrivalWatch,
+  isSentryTrigger, isSettledArrivalWatch, managedTriggerNameKey } from '../components/features/triggers/trigger-presentation'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -181,14 +181,17 @@ export const TriggerDetailPage = () => {
       onSelect: () => setConfirmDeleteOpen(true),
       priority: 10,
     },
-    ...(source ? [] : [{
+    // A watch is changed by asking the assistant; the editor has no form for it.
+    ...(source || isArrivalWatch(trigger) ? [] : [{
       id: 'edit-trigger',
       label: t('detail.edit'),
       onSelect: () => setEditorOpen(true),
       priority: 40,
     }] satisfies PageHeaderAction[]),
     // A done one-off has nothing to pause or resume: Edit gives it a new time.
-    ...(trigger.done || source && !repositoryVerified(source) ? [] : trigger.status === 'paused' || trigger.status === 'error'
+    // Nor has a watch that has arrived or ended.
+    ...(trigger.done || isSettledArrivalWatch(trigger) || source && !repositoryVerified(source) ? []
+      : trigger.status === 'paused' || trigger.status === 'error'
       ? [{
         id: 'resume-trigger',
         label: t('detail.resume'),

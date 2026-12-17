@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { isJsonRecord } from '@nessie/runtime'
+import { isJsonRecord, type EncryptionKeyRingInput } from '@nessie/runtime'
 import { readArrivalWatch, type ArrivalWatch } from '@nessie/schemas'
 import { watchSendersMatchAddress, watchSendersMatchKeys } from './arrival-watch-keys.js'
 import { emailReceiptPayloads } from './email-trigger-arrival-matching.js'
@@ -46,6 +46,7 @@ type SenderFact = { uid?: number; from: string | null; normal: boolean }
  */
 export const arrivalWatchReceipts = (
   watch: ArrivalWatch, payload: Record<string, unknown>, facts: readonly SenderFact[] | null,
+  keyRing?: () => EncryptionKeyRingInput,
 ): Record<string, unknown>[] => {
   const from = watch.from
   if (!from?.length) return [payload]
@@ -56,7 +57,7 @@ export const arrivalWatchReceipts = (
   if (payload['source'] === 'mailbox') {
     return facts ? emailReceiptPayloads(payload, [...facts], fact => watchSendersMatchAddress(from, fact.from)) : []
   }
-  return watchSendersMatchKeys(from, payload) ? [payload] : []
+  return watchSendersMatchKeys(from, payload, keyRing) ? [payload] : []
 }
 
 /** Whether a watch's senders can only be told from the provider's headers. */

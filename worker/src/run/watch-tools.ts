@@ -1,6 +1,6 @@
-import { Prisma } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
-import { loadLedgerIdentitySettings } from '@nessie/runtime'
+import { isJsonRecord, loadLedgerIdentitySettings } from '@nessie/runtime'
 import {
   ARRIVAL_WATCH_DAYS, ARRIVAL_WATCH_EVENT_TYPES, ARRIVAL_WATCH_LABEL_MAX_CHARS, ARRIVAL_WATCH_SENDERS_MAX,
   ARRIVAL_WATCH_SOURCES, arrivalWatchState, isEmailWatchSender, isSlackWatchSender, readArrivalWatch,
@@ -21,7 +21,9 @@ import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-type
  * created through the same writer as every other trigger, so it shows in the
  * conversation's Triggers and on its trigger page. Only the person's live
  * turn with their own Personal Assistant sets one up: a watch reads their mail
- * or Slack and wakes here with their authority.
+ * or Slack and wakes here with their authority. `config.watch` is server-owned
+ * (`trigger-config-identity.ts`), so it is stamped here, in the transaction
+ * that creates the trigger, and no generic trigger write can add or change it.
  */
 
 const WatchForSchema = z.object({
@@ -65,10 +67,12 @@ const normaliseSenders = (source: ArrivalWatch['source'], from: readonly string[
   return senders
 }
 
-export const runWatchForTool = async (
-  context: BuiltinToolRuntimeContext, args: Record<string, unknown>,
-): Promise<ToolExecutionResult> => {
-  const member = await requireOwnAssistantTurn(context, 'watch_for')
+/**
+ * What `watch_for` was asked, refused while it cannot be matched without a
+ * model: an email watch names senders or a thread, a Slack watch a place or
+ * senders, so no watch wakes the assistant for every message in an account.
+ */
+export const readWatchRequest = (args: Record<string, unknown>) => {
   const input = WatchForSchema.parse(args)
   const from = normaliseSenders(input.source, input.from)
   if (input.source === 'email' && input.conversationId) {
@@ -84,6 +88,14 @@ export const runWatchForTool = async (
   if (input.source === 'slack' && input.threadId && !input.conversationId) {
     throw new Error('A Slack threadId needs its conversationId.')
   }
+  return { input, from }
+}
+
+export const runWatchForTool = async (
+  context: BuiltinToolRuntimeContext, args: Record<string, unknown>,
+): Promise<ToolExecutionResult> => {
+  const member = await requireOwnAssistantTurn(context, 'watch_for')
+  const { input, from } = readWatchRequest(args)
   const account = await resolveWatchAccount(context, member, input.source, input.accountId)
   if (input.threadId && account.kind === 'mailbox') {
     throw new Error('An IMAP mailbox has no thread ids. Watch for the sender with from instead.')
@@ -97,12 +109,19 @@ export const runWatchForTool = async (
   const filter = { connectionId: account.id,
     ...(input.conversationId ? { conversationId: input.conversationId } : {}),
     ...(input.threadId ? { threadId: input.threadId } : {}) }
-  const created = await createAgentTrigger(context.prisma, context.agentId, {
-    type: 'event', name: input.label, enabled: true,
-    config: { events: [ARRIVAL_WATCH_EVENT_TYPES[input.source]], filter, watch, prompt: input.instructions },
-    targetChannelId: context.channel.id, targetThreadId: context.run.threadId,
-  }, { actorContext: member.actorContext, authorUserId: member.userId,
-    authorUoaIdentity: member.actorContext.actionContext.uoaIdentity, launchOrigin: capture.launchOrigin })
+  const created = await context.prisma.$transaction(async (tx) => {
+    const trigger = await createAgentTrigger(tx as unknown as PrismaClient, context.agentId, {
+      type: 'event', name: input.label, enabled: true,
+      config: { events: [ARRIVAL_WATCH_EVENT_TYPES[input.source]], filter, prompt: input.instructions },
+      targetChannelId: context.channel.id, targetThreadId: context.run.threadId,
+    }, { actorContext: member.actorContext, authorUserId: member.userId,
+      authorUoaIdentity: member.actorContext.actionContext.uoaIdentity, launchOrigin: capture.launchOrigin })
+    if (!trigger) return null
+    const row = await tx.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id }, select: { config: true } })
+    await tx.agentTrigger.update({ where: { id: trigger.id }, data: {
+      config: { ...(isJsonRecord(row.config) ? row.config : {}), watch } as Prisma.InputJsonValue } })
+    return trigger
+  })
   if (!created) throw new Error('I could not set up this watch in this conversation.')
   const who = from.length ? ` from ${from.join(', ')}` : ''
   const where = input.threadId ? ' in that thread' : input.conversationId ? ' in that conversation' : ''
@@ -130,13 +149,13 @@ export const runListWatchesTool = async (context: BuiltinToolRuntimeContext): Pr
   const member = await requireOwnAssistantTurn(context, 'list_watches')
   const triggers = await context.prisma.agentTrigger.findMany({
     where: ownWatchesWhere(context, member), orderBy: { createdAt: 'desc' }, take: 50,
-    select: { id: true, enabled: true, config: true,
-      _count: { select: { deliveries: { where: { status: { in: ['pending', 'delivered'] } } } } } },
+    select: { id: true, enabled: true, config: true, lastFiredAt: true },
   })
   const lines = triggers.flatMap((trigger) => {
     const watch = readArrivalWatch(trigger.config)
     if (!watch) return []
-    const state = arrivalWatchState({ watch, enabled: trigger.enabled, delivered: trigger._count.deliveries > 0 })
+    // The same reading as the trigger record's `watchState` (`trigger-core.ts`).
+    const state = arrivalWatchState({ watch, enabled: trigger.enabled, delivered: trigger.lastFiredAt !== null })
     return [`- watchId=${trigger.id} | ${state} | ${watch.source} | until ${watch.until} | `
       + `${triggerLink(trigger.id, watch.label)}${watch.from?.length ? ` | from ${watch.from.join(', ')}` : ''}`]
   })

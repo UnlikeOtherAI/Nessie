@@ -9,6 +9,8 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { enqueueQueueJob } from '@nessie/db'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { resolveWorkerAtRestKeyRing } from '../at-rest-key-ring.js'
 import { emailSenderKeys } from './arrival-watch-keys.js'
 
 /** The topic the worker subscribes for event-trigger fan-out. */
@@ -48,12 +50,13 @@ export type ArrivalConnection = {
  * Subjects, sender profiles and message bodies stay at the provider. A trigger
  * payload is durable; the agent fetches content with the authorized mail tools
  * under the run's own basis instead of copying it into queue/delivery records.
- * The From address travels only as one-way keys, which an arrival watch's
+ * The From address travels only as keyed digests, which an arrival watch's
  * senders are compared with (docs/standards/arrival-watches.md).
  */
 const arrivalPayload = (
   connection: ArrivalConnection,
   event: NormalizedEvent,
+  keyRing: () => EncryptionKeyRingInput,
 ): Record<string, unknown> => ({
   connectionId: connection.id,
   observedAt: new Date().toISOString(),
@@ -65,7 +68,7 @@ const arrivalPayload = (
   automationExcluded: event.automationExcluded ?? false,
   excludedFolderIds: event.mailExcludedFolderIds ?? [],
   hasAttachments: (event.attachments ?? []).length > 0,
-  ...emailSenderKeys(event.senderEmail),
+  ...emailSenderKeys(event.senderEmail, keyRing),
 })
 
 /**
@@ -101,9 +104,12 @@ export const dispatchEmailArrivals = async (
   prisma: Pick<PrismaClient, '$executeRaw'>,
   connection: ArrivalConnection,
   events: readonly NormalizedEvent[],
+  resolveKeyRing: () => EncryptionKeyRingInput = resolveWorkerAtRestKeyRing,
 ): Promise<number> => {
   if (connection.provider !== 'google' && connection.provider !== 'microsoft') return 0
   const actorContext = arrivalActorContext(connection)
+  let ring: EncryptionKeyRingInput | undefined
+  const keyRing = () => ring ??= resolveKeyRing()
   const arrivals = events
     // Normalizers use the same vocabulary for mail and Slack. Only this
     // connection's new mail counts; tombstones, edits and own sends do not.
@@ -121,7 +127,7 @@ export const dispatchEmailArrivals = async (
         actorContext,
         dedupeKey: `email-arrival:${connection.id}:${event.canonicalMessageId}`,
         eventType: EMAIL_RECEIVED_EVENT_TYPE,
-        payload: arrivalPayload(connection, event),
+        payload: arrivalPayload(connection, event, keyRing),
         source: 'comms.sync',
       },
     })

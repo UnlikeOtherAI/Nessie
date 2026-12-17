@@ -1202,5 +1202,34 @@
     "noBoard": "Dieses Projekt hat keine eigenen Boards. Erstellen Sie eines oder wählen Sie ein anderes Projekt.",
     "boardHelp": "Meldungen landen auf diesem Board. Der Entwicklungsstart erfordert eine separate Freigabe.",
     "example": "Beschreiben Sie, wie sich das Problem reproduzieren lässt und was noch unklar ist."
+  },
+  "watch": {
+    "type": "Eingangsbeobachtung",
+    "summary": {
+      "email": "Eine E-Mail, beobachtet bis {{date}}",
+      "emailFrom": "Eine E-Mail von {{from}}, beobachtet bis {{date}}",
+      "slack": "Eine Slack-Nachricht, beobachtet bis {{date}}"
+    },
+    "source": {
+      "email": "E-Mail",
+      "slack": "Slack"
+    },
+    "where": {
+      "emailThread": "Antworten in einem E-Mail-Verlauf",
+      "slackThread": "Antworten in einem Slack-Thread",
+      "slackConversation": "Ein Slack-Kanal oder eine Unterhaltung"
+    },
+    "facts": {
+      "source": "Beobachtet",
+      "from": "Von",
+      "where": "Wo",
+      "instructions": "Wenn es eintrifft",
+      "until": "Beobachtet bis",
+      "wakes": "Sagt dir Bescheid"
+    },
+    "wakes": {
+      "first": "Einmal, wenn das Erste eintrifft",
+      "every": "Jedes Mal, wenn etwas eintrifft"
+    }
   }
 }

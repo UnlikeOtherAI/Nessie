@@ -17,6 +17,8 @@ import {
   formatTimestamp,
   getScheduleSummary,
   getTriggerHealthMessage,
+  isArrivalWatch,
+  isSettledArrivalWatch,
   managedTriggerNameKey,
 } from '../triggers/trigger-presentation'
 
@@ -81,7 +83,7 @@ export const AgentTriggerRow = ({
       : null,
     trigger.lastFiredAt
       ? t('triggers.lastRun', { time: formatTimestamp(trigger.lastFiredAt) })
-      : t('triggers.notRunYet'),
+      : trigger.watchState ? null : t('triggers.notRunYet'),
   ].filter(Boolean).join(' · ')
 
   return (
@@ -94,7 +96,7 @@ export const AgentTriggerRow = ({
         />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            {readOnly && !isEmailReceivedTrigger(trigger) ? (
+            {readOnly && !isEmailReceivedTrigger(trigger) && !isArrivalWatch(trigger) ? (
               <span className="min-w-0 break-words font-semibold text-[var(--tx)]">{title}</span>
             ) : (
               <Link
@@ -127,7 +129,8 @@ export const AgentTriggerRow = ({
               {triggerText('detail.runNow')}
             </ChannelActionButton>
           ) : null}
-          {source && !repositoryVerified(source) ? null : trigger.status === 'needs_reauthorization' ? (
+          {source && !repositoryVerified(source) || isSettledArrivalWatch(trigger) ? null
+            : trigger.status === 'needs_reauthorization' ? (
             <ChannelActionButton className={buttonClass} onClick={() => actions.onReauthorize(trigger.id)} type="button">
               {t('triggers.reauthorize')}
             </ChannelActionButton>
@@ -140,7 +143,8 @@ export const AgentTriggerRow = ({
               {t('triggers.pause')}
             </ChannelActionButton>
           ) : null}
-          {source ? null : <ChannelActionButton className={buttonClass} onClick={() => actions.onEdit(trigger)} type="button">
+          {source || isArrivalWatch(trigger) ? null
+            : <ChannelActionButton className={buttonClass} onClick={() => actions.onEdit(trigger)} type="button">
             {t('triggers.edit')}
           </ChannelActionButton>}
         </div>

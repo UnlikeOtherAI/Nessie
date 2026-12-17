@@ -28,6 +28,11 @@ const SERVER_OWNED_TRIGGER_CONFIG_KEYS = new Set([
   // `issueWebhookSecret` and never takes one from a client.
   'apiKey',
   'repositorySource',
+  // An arrival watch (docs/standards/arrival-watches.md): stamped by the
+  // Personal Assistant's `watch_for` after it has checked the account and
+  // senders, ended by the expiry sweep or `stop_watch`. A generic trigger
+  // write can neither turn an event trigger into a watch nor change one.
+  'watch',
 ])
 
 const asRecord = (value: unknown): Record<string, unknown> =>

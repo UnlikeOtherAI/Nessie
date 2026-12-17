@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { AgentIdSchema, ChannelIdSchema, ThreadIdSchema } from '@nessie/executor-protocol/ids'
 import { AgentTriggerTypeSchema, RunStatusSchema } from './lifecycle.js'
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
+import { ARRIVAL_WATCH_STATES } from './arrival-watches.js'
 import { PaginationParamsSchema } from '@nessie/executor-protocol/api'
 
 export const AgentTriggerStatusSchema = z.enum([
@@ -59,6 +60,10 @@ export const AgentTriggerRecordSchema = z.object({
   // that had already run kept reading as Active. Present only when true, and
   // it outranks `status` on every surface.
   done: z.boolean().optional(),
+  // An arrival watch's state (docs/standards/arrival-watches.md), derived by
+  // the server like `done` (`arrivalWatchState`): watching, arrived or ended.
+  // Present only on a watch, and it outranks `status` the same way.
+  watchState: z.enum(ARRIVAL_WATCH_STATES).optional(),
   retiredAt: z.string().datetime().optional(),
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,

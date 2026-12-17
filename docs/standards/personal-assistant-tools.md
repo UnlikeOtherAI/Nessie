@@ -621,6 +621,14 @@ them from there:
 they appear on their author's Triggers tab. `agent_trigger_*` still refuse
 the PA: they act on another agent.
 
+### Arrival watches
+
+"Tell me when it arrives" is `watch_for`, with `list_watches` and `stop_watch`:
+a private event trigger in the person's own PA conversation that wakes once
+when a matching email or Slack message arrives and ends itself. Matching uses
+account, thread and sender without a model. Read
+[arrival watches](arrival-watches.md).
+
 ### Private mail arrival notifications
 
 Mail notifications belong to the person's own Personal Assistant conversation.

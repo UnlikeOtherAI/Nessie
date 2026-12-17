@@ -53,6 +53,20 @@
     "done": {
       "label": "Hotovo",
       "sentence": "Hotovo: mělo se spustit jednou a ten čas už uplynul. Chcete-li ho spustit znovu, nastavte mu nový čas."
+    },
+    "watch": {
+      "watching": {
+        "label": "Hlídá",
+        "sentence": "Hlídá: asistent vám dá vědět, až to přijde."
+      },
+      "arrived": {
+        "label": "Přišlo",
+        "sentence": "Přišlo: asistent vám to napsal do konverzace."
+      },
+      "ended": {
+        "label": "Skončilo",
+        "sentence": "Skončilo: už nehlídá. Požádejte asistenta, ať hlídá znovu."
+      }
     }
   },
   "delivery": {

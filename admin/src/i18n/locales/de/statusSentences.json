@@ -53,6 +53,20 @@
     "done": {
       "label": "Erledigt",
       "sentence": "Erledigt: Es sollte einmal laufen, und dieser Zeitpunkt ist vorbei. Gib ihm eine neue Zeit, damit es wieder läuft."
+    },
+    "watch": {
+      "watching": {
+        "label": "Beobachtet",
+        "sentence": "Beobachtet: Dein Assistent sagt dir Bescheid, wenn es eintrifft."
+      },
+      "arrived": {
+        "label": "Eingetroffen",
+        "sentence": "Eingetroffen: Dein Assistent hat es dir in deiner Unterhaltung mitgeteilt."
+      },
+      "ended": {
+        "label": "Beendet",
+        "sentence": "Beendet: Es wird nicht mehr beobachtet. Bitte deinen Assistenten, erneut zu beobachten."
+      }
     }
   },
   "delivery": {

@@ -1,6 +1,7 @@
 import type {
   AgentStatus,
   AgentTriggerStatus,
+  ArrivalWatchState,
   ExecutorCodingSessionStatus,
   ExecutorStatus,
   RunStatus,
@@ -133,22 +134,40 @@ const TRIGGER_DONE: StatusSentence = {
   tone: 'muted',
 }
 
+const TRIGGER_WATCH: Record<ArrivalWatchState, StatusSentence> = {
+  watching: { label: 'Watching', sentence: 'Watching: your assistant tells you when it arrives.', tone: 'info' },
+  arrived: { label: 'Arrived', sentence: 'Arrived: your assistant told you in your conversation.', tone: 'success' },
+  ended: { label: 'Ended', sentence: 'Ended: it is no longer watching. Ask your assistant to watch again.', tone: 'muted' },
+}
+
 /**
  * A trigger's state as a surface shows it. A done one-off schedule outranks
  * its stored status, which stays On or Turned off after its one run — the
  * server says which triggers are done (`AgentTriggerRecord.done`), so no
- * surface works it out from a status and a missing next run.
+ * surface works it out from a status and a missing next run. An arrival
+ * watch's state (`AgentTriggerRecord.watchState`) outranks it the same way,
+ * except that a watch someone has turned off or that has stopped on an error
+ * still says so while it would otherwise be watching.
  */
 export const triggerStateSentence = (
-  trigger: { done?: boolean; status: AgentTriggerStatus | string },
-): StatusSentence =>
-  trigger.done
+  trigger: { done?: boolean; status: AgentTriggerStatus | string; watchState?: ArrivalWatchState },
+): StatusSentence => {
+  const watch = trigger.watchState
+  if (watch && (watch !== 'watching' || trigger.status === 'active')) {
+    return {
+      ...TRIGGER_WATCH[watch],
+      label: translated(`trigger.watch.${watch}.label`, TRIGGER_WATCH[watch].label),
+      sentence: translated(`trigger.watch.${watch}.sentence`, TRIGGER_WATCH[watch].sentence),
+    }
+  }
+  return trigger.done
     ? {
         ...TRIGGER_DONE,
         label: translated('trigger.done.label', TRIGGER_DONE.label),
         sentence: translated('trigger.done.sentence', TRIGGER_DONE.sentence),
       }
     : triggerStatusSentence(trigger.status)
+}
 
 // The API also answers `skipped_overlap` (a fire recorded while the previous
 // run was still going), which the shared client type does not list yet.

@@ -260,8 +260,8 @@ export const queueTriggerRun = async (
   if (isJsonRecord(input.payload) && (arrivalEvent === EMAIL_RECEIVED_EVENT_TYPE
     || arrivalEvent === SLACK_MESSAGE_RECEIVED_EVENT_TYPE)) {
     let authorityError: unknown
-    const owner = { payload: input.payload, config: input.trigger.config, targetChannelId: input.trigger.targetChannelId,
-      triggerId: input.trigger.id, agentId: input.trigger.agentId }
+    const owner = { payload: input.payload, config: input.trigger.config,
+      targetChannelId: input.trigger.targetChannelId, triggerId: input.trigger.id, agentId: input.trigger.agentId }
     const ownerDeps = { ...input.emailArrivalReadDeps, humanAuthorityAdmission: input.humanAuthorityAdmission }
     try {
       mailOwner = arrivalEvent === EMAIL_RECEIVED_EVENT_TYPE

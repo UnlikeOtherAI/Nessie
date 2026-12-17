@@ -6,9 +6,11 @@ import {
   parseScheduleUntil,
 } from '@nessie/runtime'
 import {
+  arrivalWatchState,
   parseAgentId,
   parseChannelId,
   parseThreadId,
+  readArrivalWatch,
   type AgentTriggerRecord,
   type AgentTriggerType,
 } from '@nessie/schemas'
@@ -92,6 +94,20 @@ const redactTriggerConfig = (value: unknown): Record<string, unknown> => {
  */
 export type TriggerRecordAudience = Record<string, never>
 
+/**
+ * A watch has arrived once a match has been delivered, which is also when its
+ * `lastFiredAt` is stamped (`trigger-run.ts`); it ends at `until` or when it
+ * is stopped (docs/standards/arrival-watches.md).
+ */
+const watchStateOf = (
+  trigger: { config: unknown; enabled: boolean; lastFiredAt: Date | null },
+): Pick<AgentTriggerRecord, 'watchState'> => {
+  const watch = readArrivalWatch(trigger.config)
+  return watch
+    ? { watchState: arrivalWatchState({ watch, enabled: trigger.enabled, delivered: trigger.lastFiredAt !== null }) }
+    : {}
+}
+
 export const mapTriggerRecord = (
   trigger: {
     agentId: string | null
@@ -142,6 +158,7 @@ export const mapTriggerRecord = (
   nextRunAt: toTimestamp(trigger.nextRunAt),
   // Every surface reads the record, so this is where a done one-off is said once.
   ...(isDoneOneOffSchedule(trigger) ? { done: true } : {}),
+  ...watchStateOf(trigger),
   createdAt: trigger.createdAt.toISOString(),
   updatedAt: trigger.updatedAt.toISOString(),
 })

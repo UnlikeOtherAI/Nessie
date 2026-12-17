@@ -1202,5 +1202,34 @@
     "noBoard": "Projekt nemá vlastní nástěnku. Vytvořte ji nebo vyberte jiný projekt.",
     "boardHelp": "Hlášení se uloží na tuto nástěnku. Zahájení vývoje vyžaduje samostatné schválení.",
     "example": "Popište, jak problém zopakovat a co zatím nevíte."
+  },
+  "watch": {
+    "type": "Hlídání příchozí zprávy",
+    "summary": {
+      "email": "E-mail, hlídáno do {{date}}",
+      "emailFrom": "E-mail od {{from}}, hlídáno do {{date}}",
+      "slack": "Zpráva ve Slacku, hlídáno do {{date}}"
+    },
+    "source": {
+      "email": "E-mail",
+      "slack": "Slack"
+    },
+    "where": {
+      "emailThread": "Odpovědi v jednom e-mailovém vlákně",
+      "slackThread": "Odpovědi v jednom vlákně ve Slacku",
+      "slackConversation": "Jeden kanál nebo konverzace ve Slacku"
+    },
+    "facts": {
+      "source": "Hlídá",
+      "from": "Od",
+      "where": "Kde",
+      "instructions": "Až to přijde",
+      "until": "Hlídá do",
+      "wakes": "Dá vědět"
+    },
+    "wakes": {
+      "first": "Jednou, až přijde první",
+      "every": "Pokaždé, když něco přijde"
+    }
   }
 }
