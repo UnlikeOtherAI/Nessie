@@ -35,9 +35,9 @@ import { folderSyncDescendantHash } from '../src/folder-sync-write-support.js'
 
 export const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-export const syncPrisma = (): PrismaClient => {
+export const syncPrisma = (connectionLimit = 8): PrismaClient => {
   const url = new URL(process.env.DATABASE_URL as string)
-  url.searchParams.set('connection_limit', '8')
+  url.searchParams.set('connection_limit', String(connectionLimit))
   return new PrismaClient({
     datasources: { db: { url: url.toString() } },
     transactionOptions: { maxWait: 20_000, timeout: 30_000 },
@@ -112,8 +112,8 @@ export const seedSyncWorld = async (prisma: PrismaClient, options: { scopeKind?:
     provider,
     knowledgeOptions,
     withActorContext: (_actor, operation) => operation(),
-    createPageWithReceipt: (tx, actor, key, body, input, onCreated) =>
-      createKnowledgePageWithReceiptInTransaction(tx, provider, actor, key, body, input, onCreated),
+    createPageWithReceipt: (tx, actor, key, body, input, onCreated, preparedMarkdown) =>
+      createKnowledgePageWithReceiptInTransaction(tx, provider, actor, key, body, input, onCreated, preparedMarkdown),
     maxUploadBytes: 64 * 1024 * 1024,
     renderSpreadsheet: async () => { throw new Error('no spreadsheet in this fixture') },
   }

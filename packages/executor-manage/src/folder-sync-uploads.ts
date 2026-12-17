@@ -53,6 +53,7 @@ import {
   requireMirroredPage,
   revisionChangeReason,
   settleFolderSyncReceiptInTransaction,
+  writeTransaction,
   type FolderSyncWriteDeps,
 } from './folder-sync-write-support.js'
 
@@ -62,20 +63,14 @@ import {
  * digests are signed in the header envelope and checked on arrival, and
  * completed once every part is in.
  *
- * Completion streams the parts through `FileService` (`completeMultipartStore`
- * → `store`): quota-gated, accounted to the owner, image metadata stripped,
- * the whole-file digest checked before any row is written. Then, as the API's
- * own uploads do (`storeFileWithRollback`), one transaction locks the session
- * row `FOR UPDATE`, claims the operation receipt of a new version, re-checks
- * the page's revision under `lockNativePage`, adds the version or creates the
- * page, and marks the session complete with its answer; a refusal there frees
- * the stored bytes again. Bytes equal to the head (`already_current`) or to
- * the base while the head moved on (`remote_only`) store nothing.
+ * Completion leases a snapshot of immutable part keys and streams them through
+ * FileService outside the database transaction. The receipt transaction checks
+ * the exact keys and page revision again before committing. When it refuses
+ * a staged attachment, FileService releases its bytes and accounting.
+ * No-op completions verify the same digest without storing an attachment.
  *
- * A completed session keeps its row and answer for 7 days, so a complete
- * retried after its parts were freed answers the same page. Before streaming,
- * a complete extends the session's lease, so the expiry sweep never frees parts
- * a completion is reading.
+ * A completed session keeps its answer for 7 days. Part leases are shared
+ * by overlapping readers and expire even when a reader crashes.
  */
 
 export type FolderSyncUploadDeps = FolderSyncWriteDeps & {
@@ -241,9 +236,11 @@ const freeParts = async (prisma: PrismaClient, deps: FolderSyncUploadDeps, sessi
   }
 }
 
-const lockOpenSession = async (tx: Prisma.TransactionClient, sessionId: string): Promise<void> => {
+const lockOpenSession = async (tx: Prisma.TransactionClient, sessionId: string, now: Date) => {
   const row = await lockUploadSession(tx, sessionId)
   if (row.result) throw new SessionCompleted(row.result as unknown as SessionResult)
+  if (row.expiresAt <= now) throw folderSyncError('UPLOAD_EXPIRED', 'The upload session is gone; begin again.')
+  return row
 }
 
 const markCompleted = async (tx: Prisma.TransactionClient, sessionId: string, result: SessionResult, now: Date) => {
@@ -324,23 +321,32 @@ const completeSession = async (
   const organizationId = admission.executor.organizationId
   const owner = admission.sync.ownerUserId
   const describe = async (tx: Prisma.TransactionClient, pageId: string, outcome: FolderSyncWriteOutcome) => {
-    const page = await readMirroredPage(tx, deps, admission, await loadMirrored(tx, admission), pageId)
+    const page = await readMirroredPage(tx, deps, admission, await loadMirrored(tx, admission), pageId, 'file')
     if (!page) throw new PageGone()
     return { outcome, page: page.described }
   }
-  // Lease the session, so the expiry sweep leaves its parts alone while they stream.
-  const leased = await prisma.executorFolderSyncUpload.updateMany({
-    where: { id: session.id, completedAt: null, expiresAt: { gt: now } },
-    data: {
-      expiresAt: new Date(Math.max(session.expiresAt.getTime(), now.getTime() + FOLDER_SYNC_COMPLETION_LEASE_MS)),
-    },
+  const leaseUntil = new Date(Date.now() + FOLDER_SYNC_COMPLETION_LEASE_MS)
+  const parts = await writeTransaction(prisma, async tx => {
+    const current = await lockOpenSession(tx, session.id, now)
+    const snapshot = await readSelectedMultipartParts(tx, session)
+    if (current.expiresAt < leaseUntil) {
+      await tx.executorFolderSyncUpload.update({ where: { id: session.id }, data: { expiresAt: leaseUntil } })
+    }
+    await tx.$executeRaw`
+      UPDATE executor_folder_sync_part_attempts SET cleanup_at = GREATEST(cleanup_at, ${leaseUntil})
+      WHERE upload_id = ${session.id}::uuid AND state = 'selected'`
+    return snapshot
   })
-  if (leased.count === 0) throw folderSyncError('UPLOAD_EXPIRED', 'The upload session is gone; begin again.')
-  const completionTransaction = <T>(run: (tx: Prisma.TransactionClient) => Promise<T>) =>
-    prisma.$transaction(async tx => {
-      await lockOpenSession(tx, session.id)
+  const settle = <T>(run: (tx: Prisma.TransactionClient) => Promise<T>) =>
+    writeTransaction(prisma, async tx => {
+      const currentTime = new Date()
+      await lockOpenSession(tx, session.id, currentTime)
+      const selected = await readSelectedMultipartParts(tx, session)
+      if (leaseUntil <= currentTime || selected.partUploadKeys.some((key, i) => key !== parts.partUploadKeys[i])) {
+        throw folderSyncError('UPLOAD_INVALID', 'The upload parts changed during completion; try again.')
+      }
       return run(tx)
-    }, { maxWait: 10_000, timeout: FOLDER_SYNC_COMPLETION_LEASE_MS })
+    })
   // No-op writes must prove the parts match the signed whole-file digest.
   if (intent.kind === 'new_version') {
     const target = await requireMirroredPage(prisma, deps, admission, intent.pageId)
@@ -356,8 +362,8 @@ const completeSession = async (
     }
     if (outcome) {
       const settled = outcome
-      return completionTransaction(async tx => {
-        await deps.fileService.verifyMultipartDigest(await readSelectedMultipartParts(tx, session))
+      await deps.fileService.verifyMultipartDigest(parts)
+      return settle(async tx => {
         await claimFolderSyncReceiptInTransaction(tx, receiptKey!)
         await lockNativePage(tx, organizationId, intent.pageId, 'update')
         const current = await tx.knowledgePage.findUnique({
@@ -385,15 +391,17 @@ const completeSession = async (
   let replayed = false
   let releasedAttachmentId: string | null = null
   try {
-    const answered = await completionTransaction(async tx => {
-      const stored = await deps.fileService.completeMultipartStore({
-        ...await readSelectedMultipartParts(tx, session), attribution: folderSyncAttribution(admission),
-        uploaderId: owner, filename: session.filename, mime: session.mime, scope,
-      })
-      const attachmentId = stagedAttachmentId = stored.attachment.id
+    const stored = await deps.fileService.completeMultipartStore({
+      ...parts, attribution: folderSyncAttribution(admission), uploaderId: owner,
+      filename: session.filename, mime: session.mime, scope,
+    })
+    const attachmentId = stagedAttachmentId = stored.attachment.id
+    const projection = await markdownProjectionForAttachment(
+      prisma, deps.knowledgeOptions, organizationId, attachmentId,
+    )
+    const answered = await settle(async tx => {
       // Keep the stored digest so later snapshots describe the file without rereading it.
       await tx.attachment.update({ where: { id: attachmentId }, data: { storedSha256: stored.storedDigest } })
-      const projection = await markdownProjectionForAttachment(tx, deps.knowledgeOptions, organizationId, attachmentId)
       let result: SessionResult
       if (intent.kind === 'new_version') {
         await claimFolderSyncReceiptInTransaction(tx, receiptKey!)
@@ -419,7 +427,7 @@ const completeSession = async (
             organizationId, projectId: scope.projectId, spaceId: intent.spaceId, parentPageId: intent.parentPageId,
             kind: 'file', title: intent.title, attachmentId, authorType: 'user', authorId: owner, createdBy: owner,
             actorExecutorId: admission.executor.id,
-          }, async () => undefined)
+          }, async () => undefined, projection)
         if (created.kind === 'conflict') throw folderSyncError('OPERATION_MISMATCH', 'This page key names another request.')
         if (!created.receipt.pageId) throw new PageGone()
         replayed = created.kind === 'replayed'

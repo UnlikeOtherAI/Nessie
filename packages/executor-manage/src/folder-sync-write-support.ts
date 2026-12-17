@@ -4,6 +4,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type {
   CreatePageInput,
   KnowledgePageRecord,
+  MarkdownProjection,
   NativeKnowledgeProviderOptions,
 } from '@nessie/knowledge'
 import {
@@ -50,6 +51,7 @@ export type CreatePageWithReceiptInTransaction = (
   body: Record<string, unknown>,
   input: CreatePageInput,
   onCreated: (tx: Prisma.TransactionClient, page: KnowledgePageRecord) => Promise<void>,
+  preparedMarkdown?: MarkdownProjection | null,
 ) => Promise<{ receipt: { pageId: string | null }; page: KnowledgePageRecord | null; kind: 'created' | 'replayed' | 'conflict' }>
 
 export type FolderSyncWriteDeps = FolderSyncReadDeps & {
@@ -178,12 +180,13 @@ export const readMirroredPage = async (
   admission: FolderSyncAdmission,
   mirrored: MirroredSpaces,
   pageId: string,
+  kind?: 'file',
 ): Promise<FolderSyncWriteTarget | null> => {
   const { pages } = await readMirroredPages(client, deps, {
     viewer: admission.viewer,
     where: {
       organizationId: admission.executor.organizationId, id: pageId,
-      ...mirroredPageWhere([...mirrored.spaces.keys()]),
+      ...mirroredPageWhere([...mirrored.spaces.keys()]), kind,
     },
   })
   const page = pages[0]

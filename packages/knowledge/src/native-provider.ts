@@ -5,6 +5,7 @@ import { notifyDocumentChange } from './version-events.js'
 import { releasedPublishedPage } from './project-body-projection.js'
 import { createHash } from 'node:crypto'
 import { createPageInTransaction } from './native-page-create.js'
+import type { MarkdownProjection } from './markdown-projection.js'
 import { lockKnowledgeTreeMoves, nextKnowledgeSiblingPosition } from './native-tree-lock.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError, KnowledgePublicationConflictError } from './errors.js'
@@ -287,7 +288,8 @@ const publishPage = async (
   })
 
 export type NativeKnowledgeProvider = KnowledgeProvider & {
-  createPageInTransaction: (tx: Prisma.TransactionClient, input: CreatePageInput) => Promise<KnowledgePageRecord>
+  createPageInTransaction: (tx: Prisma.TransactionClient, input: CreatePageInput,
+    preparedMarkdown?: MarkdownProjection | null) => Promise<KnowledgePageRecord>
   getPageInTransaction: (tx: Prisma.TransactionClient, organizationId: string,
     pageId: string) => Promise<KnowledgePageRecord | null>
   listVersionsInTransaction: (tx: Prisma.TransactionClient, organizationId: string,
@@ -331,7 +333,8 @@ export const createNativeKnowledgeProvider = (
     archivePage(prisma, organizationId, pageId, archiveOptions),
   archiveSpace: (organizationId, spaceId, spaceOptions) => archiveSpace(prisma, organizationId, spaceId, spaceOptions),
   createPage: (input) => createPage(prisma, options, input),
-  createPageInTransaction: (tx, input) => createPageInTransaction(tx, options, input),
+  createPageInTransaction: (tx, input, preparedMarkdown) =>
+    createPageInTransaction(tx, options, input, preparedMarkdown),
   createSpace: (input) => createSpace(prisma, input),
   getPage: fetchPage.bind(null, prisma),
   getPageInTransaction: fetchPage,

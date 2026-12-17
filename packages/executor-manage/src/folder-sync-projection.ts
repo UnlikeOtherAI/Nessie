@@ -131,10 +131,8 @@ export type RenderedVersion = SyncPageHead & {
 /**
  * Hash a stored file that has no `storedSha256` yet, once: its bytes never
  * change, so the digest is kept on the attachment and every later describe —
- * on any replica, after any restart — reads it instead of the bytes. Outside a
- * transaction only: inside one the row lock would be taken after the change
- * journal's lock, which must be a writer's last, so a describe made inside a
- * write hashes and leaves the keeping to the next snapshot.
+ * on any replica, after any restart — reads it instead of the bytes. Writers
+ * prepare the digest before describing the receipt in their transaction.
  */
 const hashStoredFile = async (
   client: Client,
@@ -142,14 +140,13 @@ const hashStoredFile = async (
   organizationId: string,
   attachmentId: string,
 ): Promise<string> => {
+  if (!('$transaction' in client)) throw new Error('Prepare the file digest before opening the transaction')
   const opened = await deps.fileService.openStream(attachmentId, organizationId)
   if (!opened) throw new Error('A file version\'s stored bytes are missing')
   const digest = prefixed((await digestStream(opened.stream)).sha256)
-  if ('$transaction' in client) {
-    await client.attachment.updateMany({
-      where: { id: attachmentId, organizationId, storedSha256: null }, data: { storedSha256: digest },
-    })
-  }
+  await client.attachment.updateMany({
+    where: { id: attachmentId, organizationId, storedSha256: null }, data: { storedSha256: digest },
+  })
   return digest
 }
 
@@ -238,7 +235,7 @@ export const readMirroredPages = async (
     // Packages have a browser download contract, not a native folder-sync rendition.
     if (record.kind === 'package') continue
     let readable = readableKnowledgePageFromVersions(record, byPage.get(row.id) ?? [], disclosure)
-    if (!readable && disclosure && deps.provider?.releasedPublishedPage) {
+    if (!readable && record.kind === 'document' && disclosure && deps.provider?.releasedPublishedPage) {
       readable = await deps.provider.releasedPublishedPage(record, disclosure)
     }
     if (!readable) continue

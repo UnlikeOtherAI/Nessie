@@ -32,10 +32,12 @@ export const readSelectedMultipartParts = async (tx: Prisma.TransactionClient, s
     expectedDigest: session.digest, partUploadKeys: selected.map(part => part.uploadKey) }
 }
 
+/** Selected keys use cleanupAt as a read lease. Retirement keeps that lease in force. */
 export const retireUploadParts = async (tx: Prisma.TransactionClient, uploadIds: string[], now: Date) => {
-  await tx.executorFolderSyncPartAttempt.updateMany({
-    where: { uploadId: { in: uploadIds }, state: { not: 'retired' } }, data: { state: 'retired', cleanupAt: now },
-  })
+  await tx.$executeRaw`
+    UPDATE executor_folder_sync_part_attempts
+    SET state = 'retired', cleanup_at = CASE WHEN state = 'selected' THEN GREATEST(cleanup_at, ${now}) ELSE ${now} END
+    WHERE upload_id = ANY(${uploadIds}::uuid[]) AND state <> 'retired'`
 }
 
 /**
@@ -54,9 +56,10 @@ export const sweepMultipartPartAttempts = async (
       WITH due AS (
         SELECT a.id FROM executor_folder_sync_part_attempts a
         WHERE (${uploadId ?? null}::uuid IS NULL OR a.upload_id = ${uploadId ?? null}::uuid)
-          AND (a.cleanup_at <= ${now} OR (a.state = 'selected' AND NOT EXISTS (
-            SELECT 1 FROM executor_folder_sync_uploads u WHERE u.id = a.upload_id
-          )))
+          AND ((a.state <> 'selected' AND a.cleanup_at <= ${now})
+            OR (a.state = 'selected' AND (a.cleanup_at IS NULL OR a.cleanup_at <= ${now}) AND NOT EXISTS (
+              SELECT 1 FROM executor_folder_sync_uploads u WHERE u.id = a.upload_id
+            )))
         ORDER BY a.cleanup_at, a.id LIMIT ${CLEANUP_BATCH} FOR UPDATE OF a SKIP LOCKED
       )
       UPDATE executor_folder_sync_part_attempts a SET state = 'retired', cleanup_at = ${retryAt}
@@ -87,16 +90,17 @@ export const writeMultipartPart = async (
   })
   let writing: Promise<void> | undefined
   try {
+    writing = files.appendPart({ organizationId, uploadKey, partNumber, bytes })
+    await writing
     return await writeTransaction(prisma, async tx => {
       const current = await lockUploadSession(tx, uploadId)
       if (current.completedAt) return { partsReceived: current.partsReceived }
       if (current.expiresAt <= now) throw folderSyncError('UPLOAD_EXPIRED', 'The upload session is gone; begin again.')
-      writing = files.appendPart({ organizationId, uploadKey, partNumber, bytes })
-      await writing
       const readyAt = new Date()
-      await tx.executorFolderSyncPartAttempt.updateMany({
-        where: { uploadId, partNumber, state: 'selected' }, data: { state: 'retired', cleanupAt: readyAt },
-      })
+      await tx.$executeRaw`
+        UPDATE executor_folder_sync_part_attempts
+        SET state = 'retired', cleanup_at = GREATEST(cleanup_at, ${readyAt})
+        WHERE upload_id = ${uploadId}::uuid AND part_number = ${partNumber} AND state = 'selected'`
       const selected = await tx.executorFolderSyncPartAttempt.updateMany({
         where: { id: attempt.id, state: 'pending', cleanupAt: { gt: readyAt } },
         data: { state: 'selected', putSettled: true, cleanupAt: null },
@@ -113,12 +117,12 @@ export const writeMultipartPart = async (
       return updated!
     })
   } finally {
-    // A rejected transaction may have released its lock before the PUT settles.
+    // Record a settled PUT even when the selection transaction failed.
     // A failed PUT has an unknown storage outcome and keeps its cleanup record.
     const putSettled = !writing || await writing.then(() => true, () => false)
     const finishedAt = new Date()
     await prisma.executorFolderSyncPartAttempt.updateMany({
-      where: { id: attempt.id, state: { not: 'selected' } },
+      where: { id: attempt.id, putSettled: false },
       data: { state: 'retired', putSettled, cleanupAt: finishedAt },
     }).then(() => sweepMultipartPartAttempts(prisma, files, finishedAt, uploadId)).catch(() => undefined)
   }
