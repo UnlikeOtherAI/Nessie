@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import type { Prisma } from '@prisma/client'
+import { recordUnitReview } from './workflow-unit-authority.js'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { deliveryReceipt, invalidateReview, reviewBlocksDelivery, sha } from './ticket-work-delivery.js'
 import { currentWriter, readWriter, type TicketWriter } from './dev-ticket-writer.js'
@@ -27,7 +29,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
   const request = await forge(route)
   const verify = () => reconcilePull(writer, route, { sessionId: writer.id, head }, request, async () => false)
   const { pullRequestUrl: url } = await verify()
-  const transaction = async (save?: (receipt: z.infer<typeof deliveryReceipt>) => void) => {
+  const transaction = async (save?: (receipt: z.infer<typeof deliveryReceipt>, tx: Prisma.TransactionClient) => Promise<void>) => {
     await revalidate()
     return db.$transaction(async tx => {
       await currentWriter(tx, writer, link, routes, true)
@@ -36,7 +38,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
       const receipt = deliveryReceipt.parse(work.deliveryReceipt ?? {})
       if (work.pullRequestUrl !== url || live?.prNumber !== number || live.prHead !== head
         || live.pendingTurn || !receipt.deliveryPolicy || receipt.hold) throw stale()
-      if (save) save(receipt)
+      if (save) await save(receipt, tx)
       else if (!receipt.reviewKey || receipt.reviewSessionId) invalidateReview(receipt)
       await tx.agentTicketWork.update({ where: { id: writer.workId }, data: { deliveryReceipt: receipt } })
       return receipt
@@ -84,7 +86,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
   if ((verdict.verdict === 'approved') !== (findings.length === 0) || verdict.head !== head
     || verdict.key !== key) throw stale()
   await verify()
-  const saved = await transaction(receipt => {
+  const saved = await transaction(async (receipt, tx) => {
     if (receipt.reviewKey !== key || receipt.reviewSessionId || digest(receipt.deliveryPolicy) !== digest(policy)
       || receipt.reviews?.[sessionId]) throw stale()
     receipt.t3Review = { writerId: writer.id, threadId: launched.threadId, runId: run.runId,
@@ -93,6 +95,10 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
     receipt.reviews = { ...receipt.reviews, [sessionId]: { turn, runId, key, terminal: true, provider, model,
       policy: policy.versionId, head: findings.length ? null : head } }
     receipt.openFindings = Object.fromEntries(findings.map((finding, i) => [sessionId + ':' + i, digest(finding)]))
+    await recordUnitReview(tx, writer, {
+      head, provider, policyRevision: policy.versionId, sessionId, runId: run.runId,
+      number, attempt: turn, passed: !reviewBlocksDelivery(receipt, sessionId, head, turn),
+    })
   })
   return { sessionId, turn, head, approved: !reviewBlocksDelivery(saved, sessionId, head, turn), findings }
 }

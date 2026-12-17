@@ -69,9 +69,14 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   const canonicalRepository = route.repository.host.toLowerCase() + '/' + route.repository.repositoryId
   let branch = 'nessie/' + taskId + '/' + workId
   if (input.workUnitId) {
+    const assignment = await prisma.agentTicketWork.findUniqueOrThrow({
+      where: { id: workId }, select: { startedByUserId: true },
+    })
+    if (!assignment.startedByUserId) throw new Error('Workflow assignment needs a responsible person.')
     const unit = await prisma.workUnit.findFirst({ where: {
       id: input.workUnitId, repository: canonicalRepository, workspace: input.t3ProjectId,
-      run: { taskId, status: { in: ['pending', 'running', 'waiting'] }, installation: { revokedAt: null }, revision: { definition: { organizationId, teamId } } },
+      run: { taskId, delegatedActorId: assignment.startedByUserId, status: { in: ['running', 'waiting'] },
+        installation: { revokedAt: null }, revision: { definition: { organizationId, teamId } } },
     } })
     if (!unit || unit.branch === route.repository.base || !isWorkflowBranch(unit.branch))
       throw new Error('The work unit no longer targets a valid ticket branch and workspace.')

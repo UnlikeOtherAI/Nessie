@@ -1,3 +1,4 @@
+import { currentUnitAuthority } from './workflow-unit-authority.js'
 import type { encryptWithKeyRing } from '@nessie/runtime'
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { lockWriterFence, sameWriterFence, ticketWriterFence, type WriterFence } from '@nessie/executor-manage'
@@ -62,7 +63,7 @@ export async function currentWriter(db: Db, writer: TicketWriter, link: DevThrea
   const [live] = await db.$queryRaw<{id: string}[]>`SELECT id FROM dev_ticket_writers WHERE id = ${writer.id}::uuid
     AND released_at IS NULL AND withdrawn_at IS NULL AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
     AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`
-  if (!live) throw new WriterWithdrawn('Stale ticket writer.')
+  if (!live || !await currentUnitAuthority(db, writer)) throw new WriterWithdrawn('Stale ticket writer.')
   return currentWorkspace(db, writer, link, readRoutes)
 }
 

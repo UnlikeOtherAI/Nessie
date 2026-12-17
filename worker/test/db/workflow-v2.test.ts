@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
+import { recordUnitReview } from '../../src/run/workflow-unit-authority.js'
 import { executeWorkflowV2 } from '../../src/control/workflow-v2.js'
 import { dispatchWorkflowTicketEvent } from '../../src/control/workflow-ticket-events.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
@@ -40,7 +41,19 @@ runDatabaseTest('three work units can reserve three writers while competing clai
   await publish(1, 'unchanged')
   for (const u of units.slice(0, 2)) await db.workUnit.update({ where: { id: u.id },
     data: { evidence: [{ provider: 'staging', checkId: 'deploy', headSha: u === units[0] ? 'before' : 'unchanged' }] } })
+  const writer = await db.devTicketWriter.findFirstOrThrow({ where: { workUnitId: units[0]!.id } })
+  const review = { head: 'before', provider: 'test', policyRevision: 'policy-v1', sessionId: randomUUID(),
+    runId: randomUUID(), number: 1, attempt: 1, passed: true }
+  await db.$transaction(tx => recordUnitReview(tx, writer, review))
+  await db.$transaction(tx => recordUnitReview(tx, writer, review))
+  const recorded = await db.workUnit.findUniqueOrThrow({ where: { id: units[0]!.id } })
+  assert.deepEqual(recorded.evidence, [
+    { provider: 'staging', checkId: 'deploy', headSha: 'before' },
+    { repo: repository, workUnit: units[0]!.id, generation: 1, headSha: 'before', environment: 't3_review',
+      provider: 'test', checkId: review.sessionId, policyRevision: 'policy-v1', attempt: 1, runId: review.runId, passed: true },
+  ])
   await publish(0, 'after')
+  await assert.rejects(db.$transaction(tx => recordUnitReview(tx, writer, review)), /REVIEW_HEAD_CHANGED/)
   const evidence = async (i: number) => (await db.workUnit.findUniqueOrThrow({ where: { id: units[i]!.id } })).evidence
   assert.deepEqual(await evidence(0), [])
   assert.deepEqual(await evidence(1), [{ provider: 'staging', checkId: 'deploy', headSha: 'unchanged' }])
