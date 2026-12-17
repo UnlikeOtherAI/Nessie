@@ -246,18 +246,21 @@ runDatabaseTest('a steer is refused for automation, another message\'s delivery,
   assert.match(outsider.outputPreview, /unavailable/)
   assert.doesNotMatch(outsider.outputPreview, new RegExp(login.work.taskId))
 
-  // Automation: a run the ticket trigger's own delivery started, never a chat message's.
+  // Automation: a run a trigger's own delivery started, never a chat message's.
   const fired = await typedTurn(prisma, s, dm, { words: 'yes', admit: false })
-  const ticketDelivery = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: s.triggerId } })
-  await prisma.run.update({ where: { id: fired.runId },
-    data: { triggerId: s.triggerId, triggerDeliveryId: ticketDelivery.id } })
+  const fire = await prisma.agentTriggerDelivery.create({ data: { triggerId: s.triggerId,
+    dedupeKey: `fire:${randomUUID()}`, status: 'delivered', deliveredAt: new Date() } })
+  await prisma.run.update({ where: { id: fired.runId }, data: { triggerId: s.triggerId, triggerDeliveryId: fire.id } })
   await refusedWith(fired, loginThread, NOT_OWN)
-  // A run carrying another message's chat delivery is not this message's turn.
+  // A run carrying another message's chat delivery is not this message's turn (a delivery starts one run).
   const admitted = await typedTurn(prisma, s, dm, { words: 'first' })
   const borrowed = await typedTurn(prisma, s, dm, { words: 'second', admit: false })
-  const admittedRun = await prisma.run.findUniqueOrThrow({ where: { id: admitted.runId } })
+  const admittedRun = await prisma.run.update({ where: { id: admitted.runId },
+    data: { status: 'completed', triggerDeliveryId: null } })
+  const admittedDelivery = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: {
+    triggerId: admittedRun.triggerId!, payload: { path: ['subjectId'], equals: admitted.messageId } } })
   await prisma.run.update({ where: { id: borrowed.runId },
-    data: { triggerId: admittedRun.triggerId, triggerDeliveryId: admittedRun.triggerDeliveryId } })
+    data: { triggerId: admittedRun.triggerId, triggerDeliveryId: admittedDelivery.id } })
   await refusedWith(borrowed, loginThread, NOT_OWN)
   // Restricted content of its own.
   await refusedWith(await typedTurn(prisma, s, dm, { words: 'use the Q3 numbers', restricted: true }),

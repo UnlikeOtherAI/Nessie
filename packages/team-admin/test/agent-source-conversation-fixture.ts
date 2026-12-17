@@ -95,6 +95,8 @@ export const createSourceTrigger = (
   input: {
     config?: Record<string, unknown>
     name?: string
+    /** When the scheduler fires it next: a pending one-off carries its `at`, as `schedule_task` writes it. */
+    nextRunAt?: Date
     reportThreadId?: string | null
     targetChannelId?: string | null
     targetThreadId?: string | null
@@ -108,6 +110,7 @@ export const createSourceTrigger = (
   targetChannelId: input.targetChannelId === undefined ? seed.dmId : input.targetChannelId,
   targetThreadId: input.targetThreadId === undefined ? seed.chatId : input.targetThreadId,
   ...(input.reportThreadId === undefined ? {} : { reportThreadId: input.reportThreadId }),
+  ...(input.nextRunAt === undefined ? {} : { nextRunAt: input.nextRunAt }),
 } })
 
 /** The SQLSTATE a rejected raw statement raised (Prisma's P2010 carries it as `meta.code`). */

@@ -184,14 +184,16 @@ runDatabaseTest('reconcile gives General-targeted standing DM triggers a convers
     const chat = await createSourceTrigger(prisma, seed, { targetThreadId: seed.chatId })
     const elsewhere = await createSourceTrigger(prisma, seed, { targetChannelId: seed.roomId, targetThreadId: seed.roomThreadId })
     const before = await reportThreadOf(prisma, general.id)
-    await reconcileTriggerConversations(prisma)
+    // Scoped to this test's organisation: the shared database holds other suites' rooms.
+    const scope = { organizationIds: [seed.organizationId] }
+    await reconcileTriggerConversations(prisma, scope)
     const after = await reportThreadOf(prisma, general.id)
     assert.ok(after.reportThreadId && after.reportThreadId !== seed.generalId)
     assert.equal(after.launchRevision, before.launchRevision, 'no approval or revision change')
     assert.equal((await reportThreadOf(prisma, chat.id)).reportThreadId, null, 'a chat-bound trigger stays in its chat')
     assert.equal((await reportThreadOf(prisma, elsewhere.id)).reportThreadId, null)
     assert.equal(await prisma.message.count({ where: { threadId: after.reportThreadId! } }), 0, 'no message')
-    await reconcileTriggerConversations(prisma)
+    await reconcileTriggerConversations(prisma, scope)
     assert.equal((await reportThreadOf(prisma, general.id)).reportThreadId, after.reportThreadId, 'idempotent')
   })
 })
