@@ -29,7 +29,8 @@ With a ticket trigger, a hundred tickets are a hundred conversations, and they f
    mailbox, a workflow, a project's tickets — reports into one conversation bound to it.
 2. **A continuation returns to where it was asked.** A one-off schedule, a check-back, a
    research result, a finished delegation and a task set come back to the chat that started
-   them. Asked for outside any chat, a one-off gets a conversation of its own.
+   them. Started outside any chat, a trigger gets its own conversation and anything else goes
+   to General, as today.
 3. **The person can move it.** "Move this to another conversation" rebinds the source to a
    new or existing conversation. The old one keeps its history and, once work already in
    progress there has finished, receives nothing more.
@@ -95,19 +96,25 @@ conversation** per (DM, agent, project), created on first use:
   exact work record still being live. Whether a reply is an answer, an instruction or a
   question about the ticket is the model's judgement; no reply is silently treated as a steer.
 - **Tickets tab.** The same conversation list, filtered by the server to this agent's work
-  threads in this project, through the ticket read gate before paging.
+  threads in this project, in whichever room they live (a shared agent's are in the project's
+  channel), through the ticket read gate before paging.
+- **After a move.** Work already under way gets a fresh card in the new conversation with its
+  next piece of news; replies never cross threads.
 
 Workspace threads (ticket, document review, internal-event subject) leave conversation lists
 by default. Their doorways are the ticket, the document, the card, the Tickets tab and the
 agent's Activity page.
 
 **One place counts.** In an agent DM a workspace thread adds nothing to the room's unread
-count, recency or push badge; its news under the card does. Channels are unchanged.
+count, recency or push badge (`message-unread.ts`, `channels.ts`, `unread-direct-messages.ts`,
+`push-badge.ts`); its news under the card does. A document review or internal event that asks
+the person for something still raises its own alert. Channels are unchanged.
 
 **Access.** The project's name is not stored as the title, because a conversation list
 carries no disclosure basis (`ticket-work.ts:200`). The record's title is the person's own
 rename, else the project's current name if this reader may open the project now, else
-"Project work". Search, `source`, tool output and the header use that projection. Cards and
+"Project work". Search, `source`, tool output and the header use that projection, and
+`agent_conversations_list` keeps its "Private conversation" redaction outside the DM itself. Cards and
 news carry the project's basis, as the card does today.
 
 ### D3. A move waits until nothing is in flight
@@ -129,15 +136,18 @@ are. Instead:
 - In the same transaction, each stored approval that names the thread is rewritten for the new
   one **only if it held immediately before**: the carried-authority digest, the
   personal-inference grant (with the revision increment its guard requires) and the email reply
-  consent's scope and hash. One that did not hold stays broken. Weekly projections cannot
-  target a DM and are not involved.
+  consent's scope and hash. This compares and rewrites stored facts; it needs no live session
+  and grants nothing new. One that did not hold stays broken. Weekly projections cannot target
+  a DM and are not involved.
 - A fire that read the trigger just before the move returns `scope_changed` from its commit
   lock. Today a webhook is then recorded as skipped and an event is dropped silently. It now
   re-reads the rule once and, if nothing but the thread and its approvals changed, runs the
   same occurrence with the same dedupe key and full admission again.
 
 **Who and where.** Only the DM's own person, live: in the UI, or through a run they are
-talking to. The destination is a new conversation or an ordinary one in the same DM with the
+talking to. They need not be an admin, because a move inside their own DM changes nothing but
+where they read it. They may name any standing source of that DM, so "move that check" works
+from the chat where it was just scheduled. The destination is a new conversation or an ordinary one in the same DM with the
 same agent; never General, a workspace, an SMS, email or booking thread, or another room.
 Changing rooms stays the trigger editor's destination change, with today's re-approval.
 
@@ -152,6 +162,12 @@ earlier reports.
 standing source reports in an agent DM. Creation paths call it; none picks a thread itself.
 `schedule-target.ts`'s oldest-thread lookup is deleted: a named room that is not an agent DM
 uses its General thread, as the trigger editor does.
+
+Today's callers that name General or the current chat themselves are rewired:
+`trigger-create.ts`, `schedule-target.ts`, `mail-automation-triggers.ts`, both
+`email-trigger-setup.ts`, `trigger-internal-event-config.ts`, `crm-record-watch-delivery.ts`,
+`subscriber-alerts.ts`, `workflow-agent.ts`, `workflow-delivery.ts`,
+`ticket-work-started-ack.ts` and `ticket-work-merged-pr.ts`.
 
 ### D5. Sources without a trigger thread of their own
 
@@ -173,7 +189,8 @@ missed call, an announcement reminder, and a checklist a person runs by hand.
 
 ## Data
 
-One additive migration. Old replicas ignore all of it.
+One additive migration. An old API replica ignores all of it during the swap, and the worker is
+replaced in place, so no old worker ever meets a run bound the new way.
 
 ```sql
 ALTER TABLE agent_triggers
@@ -265,8 +282,9 @@ thread.
   Chats page on their own below. The Tickets and Documents folds go from these lists and stay
   on the agent's Activity page, filtered by the server.
 - A bound conversation's header menu has **Move updates to a new conversation**, which opens
-  the new one. Its Triggers tab shows the triggers that report there, to anyone who may see
-  them.
+  the new one. Its Triggers tab shows what reports there. Today only an organisation admin may
+  read a shared or private agent's triggers; the DM's person may now also read the ones they
+  set up themselves. Editing keeps today's rule.
 - The trigger page's Target names and links the conversation. The editor says updates get
   their own conversation when the destination is a DM.
 - Project conversations have the Tickets tab.
