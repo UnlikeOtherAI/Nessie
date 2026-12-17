@@ -16,10 +16,8 @@ import { VersionNameDialog } from './VersionNameDialog'
  * An open document saves as it is typed
  * (docs/standards/design-system.md → "Settings save as they change"). Each
  * save sends the whole page with the revision last read as `If-Match`; the
- * server collapses a sitting's saves into one version and mints it when the
- * person publishes, names a version, leaves, or stops for ten minutes
- * (`packages/knowledge/src/version-collapse.ts`). A save somebody else beat
- * reloads the page and the one status line says so.
+ * server advances the active draft until it is published. When somebody else
+ * saves first, the editor reloads and explains the conflict in its save status.
  */
 export const PageAutosaveEditor = ({
   bodyFormat,
@@ -57,7 +55,7 @@ export const PageAutosaveEditor = ({
     then: (saved) => {
       if (!saved.latestVersion) return
       publishPage.mutate(
-        { expectedVersionId: saved.latestVersion.id, pageId: saved.id },
+        { expectedVersionId: saved.latestVersion.id, pageId: saved.id, revision: saved.revision },
         { onSuccess: onDone },
       )
     },

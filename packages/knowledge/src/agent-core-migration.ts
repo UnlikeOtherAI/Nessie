@@ -1,3 +1,4 @@
+import { currentVersionOrder } from './version-order.js'
 import { knowledgePageSourcePolicyAgentIdsInTransaction, lockAttachmentOwnershipInTransaction,
   lockKnowledgeSourcePolicyAgentIdsInTransaction } from '@nessie/db'
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
@@ -9,7 +10,7 @@ import { KnowledgeConflictError } from './errors.js'
 import { markdownProjectionForAttachment, indexVersionChunks, getMutablePage, type NativeKnowledgeProviderOptions } from './native-version-writer.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract.js'
-import { isCollapsibleVersion, releaseCollapsedVersion, supersededAttachment } from './version-collapse.js'
+import { writeDraft } from './active-draft.js'
 import { knowledgeChangeAuthor, recordKnowledgeChanges, type KnowledgeChangeInput } from './change-journal.js'
 import type {
   AgentCoreDocumentUpdateInput,
@@ -293,7 +294,7 @@ export const updateAgentCoreDocuments = async (
         page: {
           include: {
             publishedVersion: { include: { basisScopes: true, disclosureSources: true } },
-            versions: { orderBy: { versionNumber: 'desc' }, take: 1, select: { id: true } },
+            versions: { orderBy: currentVersionOrder, take: 1, select: { id: true } },
           },
         },
       },
@@ -415,7 +416,6 @@ export const updateAgentCoreDocuments = async (
       throw new AgentCoreConflictError('AGENT_CORE_DRAFT_PENDING', files.find(file => file.role === pending.draft.role))
     }
     const pageIds: string[] = []
-    const releasedAttachmentIds: string[] = []
     const changes: KnowledgeChangeInput[] = []
     for (const entry of prepared) {
       if (!entry) continue
@@ -426,27 +426,16 @@ export const updateAgentCoreDocuments = async (
         data: { revision: { increment: 1 } },
       })
       if (claimed.count !== 1) throw new CoreDocumentStaleRollback()
-      // Inside the quiet window a person's edits replace the published version
-      // they wrote last; a run that pinned it keeps it, so it is never replaced.
-      const collapses = input.versionIntent !== undefined && await isCollapsibleVersion(tx, {
-        author: { id: input.authorId, type: input.authorType },
-        latest: previous,
-        page: mapping.page,
-        republishes: true,
-      })
-      if (collapses) await releaseCollapsedVersion(tx, previous)
       await bindCoreAttachment(tx, draft.attachmentId, mapping.pageId, input.organizationId)
-      const version = await tx.knowledgePageVersion.create({ data: {
+      const version = await writeDraft(tx, mapping.page, previous, {
         attachmentId: draft.attachmentId,
         authorId: input.authorId,
         authorType: input.authorType,
         body: draft.projection.body,
         origin: input.origin ?? (input.authorType === 'agent' ? 'agent_authored' : 'user_authored'),
-        pageId: mapping.pageId,
         sourceContentHash: draft.projection.sourceContentHash,
         trust: input.trust ?? (input.authorType === 'agent' ? 'inferred' : 'explicitly_confirmed'),
-        versionNumber: collapses ? previous.versionNumber : previous.versionNumber + 1,
-      } })
+      })
       await persistVersionDisclosure(tx, {
         disclosure: mergeVersionDisclosure(previous, undefined),
         organizationId: input.organizationId,
@@ -455,18 +444,13 @@ export const updateAgentCoreDocuments = async (
       await tx.knowledgePage.update({
         where: { id: mapping.pageId },
         data: {
-          openVersionId: input.versionIntent === 'autosave' ? version.id : null,
+          openVersionId: null,
           publishedVersionId: version.id,
           status: 'published',
         },
       })
       await indexVersionChunks(tx, options, mapping.page, version)
-      if (collapses) {
-        const released = await supersededAttachment(tx, previous.attachmentId)
-        if (released) releasedAttachmentIds.push(released)
-      }
-      // A replacement continues the publication already announced for this sitting.
-      if (!collapses && options.onPagePublished) {
+      if (options.onPagePublished) {
         await options.onPagePublished(tx, {
           actorUserId: input.authorType === 'user' ? input.authorId : null,
           organizationId: input.organizationId,
@@ -485,7 +469,7 @@ export const updateAgentCoreDocuments = async (
       })
     }
     await recordKnowledgeChanges(tx, changes)
-    return { kind: 'updated', pageIds, releasedAttachmentIds }
+    return { kind: 'updated', pageIds }
   }).catch((error: unknown) => {
     if (error instanceof CoreDocumentStaleRollback) return { kind: 'stale' } as const
     throw error

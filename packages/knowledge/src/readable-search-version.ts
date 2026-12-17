@@ -41,7 +41,7 @@ export const readableSearchVersionJoin = (
       WHERE v.page_id = p.id AND (${publishedReadable})
         AND (access.full_access OR (p.kind IN ('document'::"KnowledgePageKind"
           ${publishedOnly ? Prisma.sql`, 'file'::"KnowledgePageKind"` : Prisma.empty}) AND v.id = p.published_version_id))
-      ORDER BY v.version_number DESC LIMIT 1
+      ORDER BY v.version_number DESC, v.draft_revision DESC LIMIT 1
     ) visible_version ON TRUE
   `
 }

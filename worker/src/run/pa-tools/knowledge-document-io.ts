@@ -99,6 +99,7 @@ export const readMarkdownDocument = async (
   },
 ): Promise<{
   versionId: string
+  draftRevision?: number
   attachmentId: string
   content: string
   parentPageId: string | null
@@ -125,9 +126,10 @@ export const readMarkdownDocument = async (
       },
       title: true,
       versions: {
-        orderBy: { versionNumber: 'desc' },
+        orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }],
         select: {
           id: true,
+          draftRevision: true,
           attachmentId: true,
           basisScopes: { select: { scopeId: true, scopeType: true } },
           disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
@@ -165,6 +167,7 @@ export const readMarkdownDocument = async (
   )
   return {
     versionId: version.id,
+    draftRevision: version.draftRevision,
     attachmentId,
     content: source.content,
     parentPageId: page.parentPageId,

@@ -192,9 +192,9 @@ Readable Office/iWork previews, whole-file sections, OCR and resumable agent res
 A folder-sync upload arrives in numbered 8 MiB parts and is stored as one
 attachment, through `FileService`'s multipart operations
 (`packages/runtime/src/files/multipart-store.ts`): `beginMultipartStore`
-names an upload key under the organisation's prefix
-(`<organizationId>/multipart/<uuid>`), `appendPart` writes each part as its
-own object in the same store (`<uploadKey>/<partNumber>`), and
+names a fresh key for each part attempt under the organisation's prefix
+(`<organizationId>/multipart/<uuid>`). `appendPart` writes that attempt's
+object (`<uploadKey>/<partNumber>`), and
 `completeMultipartStore` streams the parts in order through this service's own
 `store` — quota gate, `store` usage event, image metadata stripping,
 thumbnail and the caller's `onStored` rows exactly as for a single upload —
@@ -202,9 +202,10 @@ checking the whole-file digest before any row is written. Every backend keeps
 parts as separate objects (S3 multipart would refuse an empty or small part,
 and its assembled object would have to be copied into `store` anyway), and no
 part lives on an API replica's disk, so any replica can take the next part or
-the completion. Parts are working bytes: they are not accounted, and
-`abortMultipartStore` frees them once the completion committed or the session
-was abandoned. The stored file's uploader and attribution are the computer's
+the completion. Working parts are unaccounted. The folder-sync sweep retires
+superseded parts after their read leases expire and retries cleanup of staged
+attachments that never bound to a version. FileService credits the recorded
+storage scope on deletion. The stored file's uploader and attribution are the computer's
 owner (`systemComponent: executor.folder_sync`), and every byte a sync
 download serves is recorded with `recordStorageTransferUsage`
 (`source: executor.folder_sync`). Sessions, receipts and the 30-day purge of

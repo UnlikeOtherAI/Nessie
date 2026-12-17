@@ -87,7 +87,9 @@ dbTest('native creation waits for inherited source policy before claiming a shar
   const [updated, created] = await Promise.all([updating, creating])
   assert.equal(updated!.revision, 1)
   assert.equal(created.latestVersion!.attachmentId, attachment.id)
-  assert.equal(await prisma.knowledgePageVersion.count({ where: { attachmentId: attachment.id } }), 3)
+  assert.equal(updated!.latestVersion!.id, original.latestVersion!.id)
+  assert.equal(updated!.latestVersion!.draftRevision, 1)
+  assert.equal(await prisma.knowledgePageVersion.count({ where: { attachmentId: attachment.id } }), 2)
   markSuccessful()
 })
 

@@ -152,9 +152,9 @@ picture is a `file` page directly in that folder whose current version is a
 PNG, JPEG, GIF or WebP (`findNewsletterPictures`); a page anywhere else is
 never copied to a public address, and an email that names one is refused
 whole (`NEWSLETTER_PICTURE_UNAVAILABLE`, with the page ids) rather than sent
-with a hole in it. A copy is made once per version of a file (`sourceKey`
-`page:<page>:<version>`, or `logo:<sha256>`) and shared by every campaign
-that shows it.
+with a hole in it. Campaigns that use the same file revision share a copy. A
+new draft revision gets its own copy for future sends. Each sent campaign keeps
+the copy it already used. The logo copy is keyed by its SHA-256 hash.
 
 ### Designs
 

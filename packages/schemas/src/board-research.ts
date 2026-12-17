@@ -42,6 +42,7 @@ export const BoardResearchReadyInputSchema = z.object({
   ticketId: uuid,
   dossierPageId: uuid,
   dossierVersionId: uuid,
+  dossierDraftRevision: z.number().int().nonnegative().default(0),
   crmReadbackEffectIds: z.array(uuid).min(1).max(100),
   crmReferences: z.array(z.object({ readbackEffectId: uuid, recordId: z.string().min(1).max(1000),
     dossierLinkId: z.string().min(1).max(1000), recordUrl: z.string().url() }).strict()).min(1).max(100),

@@ -37,6 +37,7 @@ export type FinderMenuKind = 'folder' | 'document' | 'file' | 'spreadsheet' | 'p
 /** The facts a row contributes; everything else comes from the column. */
 export type FinderMenuPage = {
   publishedReadOnly?: boolean
+  coreDocument?: boolean
   id: string
   title: string
   kind: FinderMenuKind
@@ -306,7 +307,8 @@ const pageItems = (
     SEPARATOR,
     // Publishing is the owner's act. An agent actor never sees it: its draft
     // goes to the approval queue, which is a different mechanism entirely.
-    ...(page.kind === 'document' && mayOwn && page.status === 'draft' && caps.actorIsPerson
+    ...((page.kind === 'document' || (file && !page.coreDocument))
+      && mayOwn && page.status === 'draft' && caps.actorIsPerson
       ? [item('publish', finderText('publish', 'Publish'), on.publish, { icon: KNOWLEDGE_ICONS.arrowUpRight })]
       : []),
     // New folder inside needs a position in a folder, which a virtual row

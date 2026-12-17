@@ -99,8 +99,7 @@ dbTest('renaming a folder changes its name and nothing else', async (t) => {
   assert.equal(renamed?.revision, folder.revision + 1)
 
   // And a document in the same space keeps the behaviour the folder arm is an
-  // exception to: its rename is a content change, so it does version and does
-  // return to draft for a person to publish.
+  // exception to: its rename edits the active draft for a person to publish.
   const document = await provider.createPage({
     authorId: user.id,
     authorType: 'user',
@@ -118,7 +117,9 @@ dbTest('renaming a folder changes its name and nothing else', async (t) => {
     title: 'Plan 2026',
   })
   assert.equal(renamedDocument?.status, 'draft')
-  assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: document.id } }), 2)
+  assert.equal(renamedDocument?.latestVersion?.id, document.latestVersion?.id)
+  assert.equal(renamedDocument?.latestVersion?.draftRevision, 1)
+  assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: document.id } }), 1)
 
   const published = await provider.publishPage({
     actorUserId: user.id, organizationId: organization.id, pageId: document.id,

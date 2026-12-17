@@ -50,7 +50,11 @@ Cross-links:
 - one approval request may be resolved exactly once (approve or reject),
 - resolution stores the resolver's server-captured actor context and effect intent in the same conditional write; inline effect delivery keeps normal response behavior, and the maintenance sweep retries unfinished delivery after failure or an expired lease,
 - tool continuation consumes its durable checkpoint once; DeepCRM keeps the actual presser's UOA identity reference, never the run starter's or a maintenance service's identity,
-- approved document publication requires the exact approved version under the same page row lock used by draft writers; an intervening edit requires a fresh approval,
+- document publication binds the version ID, page revision, draft revision and
+  space under the same page row lock used by draft writers. A repeat request
+  for that revision reuses its pending approval. A draft edit expires that
+  approval in its originating conversations. Only a fresh request can present
+  the updated draft for approval,
 - graceful API shutdown stops maintenance timers and awaits their active bodies before closing the database pool,
 - resumption after approval must not duplicate side effects (idempotency via continuation token),
 - a resumed call carrying a verified approval for its exact tool and arguments is not sent to automated review again, whatever the agent's `reviewMode`: the person's answer is the decision (`worker/src/run/execute/tool-authorization.ts`); a proof for other arguments verifies nothing and leaves the call to its ordinary gates,

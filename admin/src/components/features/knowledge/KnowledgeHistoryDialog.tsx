@@ -22,6 +22,8 @@ export const KnowledgeHistoryDialog = () => {
   const fullPage = useKnowledgePage(historyPageId)
   const page = historyPageId ? pageById(historyPageId) : undefined
   if (!page || (editor && selectedSpace?.canWrite)) return null
+  const displayedPage = fullPage.data?.id === page.id ? fullPage.data : page
+  const revision = displayedPage.revision
   return (
     <Dialog
       description={page.title}
@@ -37,10 +39,13 @@ export const KnowledgeHistoryDialog = () => {
       ) : undefined}
     >
       <VersionHistory
-        canRestore={selectedSpace?.canWrite ?? false}
-        onDownload={(versionId) => void downloadAuthedPath(versionDownloadPath(page.id, versionId), page.title, token)}
-        onRestore={(versionId) => restoreVersion({ pageId: page.id, versionId })}
-        page={fullPage.data?.id === page.id ? fullPage.data : page}
+        canRestore={selectedSpace?.canWrite === true && revision !== undefined}
+        onDownload={(version) => void downloadAuthedPath(
+          versionDownloadPath(page.id, version.id, version.draftRevision), page.title, token)}
+        onRestore={(versionId) => {
+          if (revision !== undefined) restoreVersion({ pageId: page.id, versionId, revision })
+        }}
+        page={displayedPage}
         pending={restorePending}
         versions={versions.data ?? []}
       />

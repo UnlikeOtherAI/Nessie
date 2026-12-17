@@ -14,7 +14,7 @@ export const listCustomerImportSources = async (deps: CustomerImportSourceDeps, 
       kind: { in: ['file', 'spreadsheet'] }, ...(query ? { title: { contains: query, mode: 'insensitive' as const } } : {}),
       ...(cursor ? { id: { gt: cursor } } : {}),
     }, select: { id: true, title: true, kind: true, versions: {
-      where: { attachmentId: { not: null } }, orderBy: { versionNumber: 'desc' }, take: 1,
+      where: { attachmentId: { not: null } }, orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }], take: 1,
       select: { id: true, attachmentId: true, createdAt: true },
     } }, orderBy: { id: 'asc' }, take: 201,
   })

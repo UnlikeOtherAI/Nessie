@@ -23,6 +23,11 @@ const fixture = `
 ALTER TABLE "dashboards" DROP COLUMN "home";
 `
 
+test('the single-active-draft cutover drains version-id-only replicas', () => {
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  assert.ok(manifest.some(entry => entry.migration === '20261216220000_single_active_document_draft'))
+})
+
 test('a migration with DROP COLUMN and no manifest entry is a violation', () => {
   const violation = deployCompatibilityViolation('20990101000000_drop_home', fixture, new Set())
   assert.ok(violation.includes('20990101000000_drop_home'))

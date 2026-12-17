@@ -14,11 +14,13 @@ export type TransferCopyAttachmentWork = {
  * Structurally typed rather than importing `FileService` so `@nessie/knowledge`
  * keeps no dependency on `@nessie/runtime`; the real service satisfies it.
  */
+type OnStored = (tx: Prisma.TransactionClient, attachment: { id: string }) => Promise<void>
+
 export type TransferCopyFileOps = {
   store(input: {
     organizationId: string; uploaderId: string | null; knowledgePageId?: string | null
     scope: { projectId?: string | null; teamId?: string | null; spaceId?: string | null }
-    attribution: never; body: Readable; filename: string; mime: string
+    attribution: never; body: Readable; filename: string; mime: string; onStored?: OnStored
   }): Promise<{ attachment: { id: string } }>
   copy(
     attachmentId: string,
@@ -27,7 +29,8 @@ export type TransferCopyFileOps = {
       uploaderId: string | null
       scope: { projectId?: string | null; teamId?: string | null; spaceId?: string | null }
       knowledgePageId?: string | null
-      attribution: unknown
+      attribution: never
+      onStored?: OnStored
     },
   ): Promise<{ attachment: { id: string } } | null>
   delete(
@@ -67,15 +70,30 @@ export const applyTransferCopyAttachments = async (
   const copiedFiles = new Map<string, Map<string, string>>()
   try {
     for (const item of input.work) {
+      const versionId = item.newVersionId
+      const onStored: OnStored | undefined = versionId ? async (tx, attachment) => {
+        const [page] = await tx.$queryRaw<{ id: string }[]>`
+          SELECT id FROM knowledge_pages
+          WHERE id = ${item.newPageId}::uuid AND organization_id = ${input.organizationId}::uuid
+            AND space_id = ${scope.spaceId}::uuid AND status <> 'archived' AND deleted_at IS NULL
+          FOR UPDATE`
+        if (!page) throw new Error('Copied document is no longer in the destination space')
+        const bound = await tx.knowledgePageVersion.updateMany({
+          where: { id: versionId, pageId: page.id, attachmentId: null, draftRevision: 0, supersededDraft: false },
+          data: { attachmentId: attachment.id },
+        })
+        if (bound.count !== 1) throw new Error('Copied document changed before its source was attached')
+      } : undefined
       const destination = {
         organizationId: input.organizationId,
         uploaderId: input.actorUserId,
         scope,
-        knowledgePageId: item.newPageId,
-        attribution: input.attribution,
+        knowledgePageId: versionId ? null : item.newPageId,
+        onStored,
+        attribution: input.attribution as never,
       }
       const copied = 'bytes' in item
-        ? await files.store({ ...destination, attribution: input.attribution as never,
+        ? await files.store({ ...destination,
           body: Readable.from([item.bytes]), filename: item.filename,
           mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
         : await files.copy(item.sourceAttachmentId, destination)
@@ -85,12 +103,6 @@ export const applyTransferCopyAttachments = async (
         const pageFiles = copiedFiles.get(item.newPageId) ?? new Map<string, string>()
         pageFiles.set(item.sourceAttachmentId, copied.attachment.id)
         copiedFiles.set(item.newPageId, pageFiles)
-      }
-      if (item.newVersionId) {
-        await prisma.knowledgePageVersion.update({
-          where: { id: item.newVersionId },
-          data: { attachmentId: copied.attachment.id },
-        })
       }
     }
     for (const [pageId, files] of copiedFiles) {

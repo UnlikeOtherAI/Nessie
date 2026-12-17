@@ -131,6 +131,7 @@ export const RestoreAgentCoreDocumentBodySchema = z.object({
 
 export const ReconcileAgentCoreDocumentBodySchema = RestoreAgentCoreDocumentBodySchema.extend({
   expectedLatestVersionId: z.string().uuid(),
+  expectedDraftRevision: z.number().int().nonnegative().optional(),
   action: z.enum(['publish_draft', 'keep_published']),
 }).strict()
 export type ReconcileAgentCoreDocumentBody = z.infer<typeof ReconcileAgentCoreDocumentBodySchema>
@@ -139,6 +140,7 @@ const PendingCoreFileSchema = RestoreAgentCoreDocumentBodySchema.extend({
   publishedVersionNumber: z.number().int().positive(),
   draft: z.object({
     versionId: z.string().uuid(), versionNumber: z.number().int().positive(),
+    draftRevision: z.number().int().nonnegative().optional(),
     authorType: z.enum(['user', 'agent']), createdAt: TimestampSchema,
   }).nullable(),
 })

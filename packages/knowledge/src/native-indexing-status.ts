@@ -146,7 +146,7 @@ const loadVersionFacts = async (
                  octet_length(coalesce(v.body, '')) AS "bodyBytes"
           FROM knowledge_page_versions v
           WHERE v.page_id = ANY(${latestForPageIds}::uuid[])
-          ORDER BY v.page_id, v.version_number DESC
+          ORDER BY v.page_id, v.version_number DESC, v.draft_revision DESC
         `)
       : Promise.resolve([]),
     byVersionIds.length > 0

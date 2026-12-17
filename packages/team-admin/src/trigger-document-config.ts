@@ -55,7 +55,7 @@ export type DocumentTriggerResolveInput = {
 
 export type DocumentTriggerResolution = {
   /** The stored config (`DocumentChangedStoredConfigSchema`), instructions included. */
-  config: Record<string, unknown>
+  config: Record<string, unknown> & { spaceId: string }
   scopeProjectId: string
   targetChannelId: string
 }

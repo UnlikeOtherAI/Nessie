@@ -52,6 +52,17 @@ dbTest('DOCX upload is editable while every version retains the authorized origi
   const downloaded = await download(page.latestVersion.id)
   assert.equal(downloaded.statusCode, 200, downloaded.body)
   assert.deepEqual(downloaded.rawPayload, bytes)
+  const blind = await f.app.inject({ method: 'PATCH', url: `/api/v1/knowledge/pages/${page.id}`,
+    payload: { body: '<p>Unobserved draft replacement</p>' } })
+  assert.equal(blind.statusCode, 409, blind.body)
+  assert.equal(blind.json().error.code, 'KNOWLEDGE_PAGE_REVISION_CONFLICT')
+  const preliminary = await f.provider.updatePage(page.id, { organizationId: f.org.id,
+    authorType: 'user', authorId: f.user.id, body: page.latestVersion.body + '<p>Draft edit</p>' })
+  assert.equal(preliminary!.latestVersion!.id, page.latestVersion.id)
+  assert.equal(preliminary!.latestVersion!.draftRevision, 1)
+  assert.equal(preliminary!.latestVersion!.attachmentId, originalId)
+  await f.provider.publishPage({ organizationId: f.org.id, actorUserId: f.user.id, pageId: page.id,
+    expectedVersionId: page.latestVersion.id, expectedDraftRevision: 1 })
   const editedBody = page.latestVersion.body.replace('Bold detail', 'Edited detail')
   const edit = await f.app.inject({ method: 'PATCH', url: `/api/v1/knowledge/pages/${page.id}`,
     payload: { body: editedBody } })

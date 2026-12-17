@@ -154,11 +154,11 @@ export const useKnowledgeMutations = ({
   // Publish and restore are fire-and-forget from their menu items, so they run
   // through `mutate`: the failure lands on the mutation's own error state
   // instead of becoming an unhandled rejection nothing in the tree can see.
-  const publishPage = useCallback((pageId: string, expectedVersionId: string): void => {
-    publishPageMutation.mutate({ pageId, expectedVersionId })
+  const publishPage = useCallback((pageId: string, expectedVersionId: string, revision?: number): void => {
+    publishPageMutation.mutate({ pageId, expectedVersionId, revision })
   }, [publishPageMutation])
 
-  const restoreVersion = useCallback((input: { pageId: string; versionId: string }): void => {
+  const restoreVersion = useCallback((input: { pageId: string; versionId: string; revision: number }): void => {
     restoreVersionMutation.mutate({
       ...input,
       changeComment: 'Restored from admin version history',

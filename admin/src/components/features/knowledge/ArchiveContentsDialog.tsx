@@ -17,22 +17,24 @@ type Props = {
   spaceId: string
   title: string
   versionId?: string
+  draftRevision?: number
   canWrite: boolean
 }
 
 export const ArchiveContentsDialog = ({
-  canWrite, onClose, onExtracted, open, pageId, spaceId, title, versionId,
+  canWrite, onClose, onExtracted, open, pageId, spaceId, title, versionId, draftRevision,
 }: Props) => {
   const { t } = useTranslation('knowledgeContent')
   const { pushToast } = useToasts()
   const page = useKnowledgePage(versionId ? undefined : pageId)
   const effectiveVersionId = versionId ?? page.data?.latestVersion?.id
+  const revision = (versionId ? draftRevision : page.data?.latestVersion?.draftRevision) ?? 0
   const unarchive = useUnarchive()
   const [error, setError] = useState<string | null>(null)
   const folderTitle = archiveFolderName(title)
   const extract = () => {
     if (!effectiveVersionId) return
-    unarchive.mutate({ pageId, versionId: effectiveVersionId, spaceId }, {
+    unarchive.mutate({ pageId, versionId: effectiveVersionId, draftRevision: revision, spaceId }, {
     onSuccess: (result) => {
       pushToast({ title: t('unarchiveDone', { title: result.title }), body: '' })
       onClose()
@@ -67,7 +69,7 @@ export const ArchiveContentsDialog = ({
         {canWrite ? t('archiveStillCompressed') : t('archiveReadOnly')}
       </p>
       {error ? <p role="alert" className="mb-3 text-sm text-[color:var(--danger)]">{error}</p> : null}
-      {effectiveVersionId ? <ArchiveContents pageId={pageId} versionId={effectiveVersionId} />
+      {effectiveVersionId ? <ArchiveContents pageId={pageId} versionId={effectiveVersionId} draftRevision={revision} />
         : <Skeleton label={t('loading')} variant="list" />}
     </Dialog>
   )

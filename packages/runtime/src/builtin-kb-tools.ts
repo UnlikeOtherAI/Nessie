@@ -56,8 +56,8 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Read one exact knowledge-page version, with bounded continuation.',
   label: 'KB Page Read',
   description:
-    "Read a knowledge page's text. The result pins a versionId and returns a "
-    + 'nextOffset when more text remains; pass both back to continue without mixing revisions. '
+    "Read a knowledge page's text. The result returns a versionId, draftRevision and "
+    + 'nextOffset when more text remains; pass all three back to continue without mixing revisions. '
     + 'Defaults to the published version when available. Before editing Markdown, read any different '
     + 'latestVersionId explicitly as versionId. Publication retains source restrictions. A person can review and share the exact published body '
     + 'with its project from the document’s Let <project> read this button. Agents cannot approve this release.'
@@ -73,6 +73,7 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
         type: 'string',
         description: 'Exact version to continue reading; omit on the first call',
       },
+      draftRevision: { type: 'integer', minimum: 0, description: 'Draft revision from the first read when continuing.' },
       offset: {
         type: 'integer',
         description: 'Character offset within the exact version (default 0)',
@@ -228,9 +229,9 @@ export const KB_DRAFT_WRITE_TOOL_DEFINITION: BuiltinToolDefinition = {
   label: 'KB Draft Write',
   description:
     'Amend an existing rich-text knowledge page (kind=document) by supplying its pageId and complete revised HTML body. '
-    + 'Read the existing page first and preserve its identity; this appends a draft version, even when it is published. '
+    + 'Read the existing page first and preserve its identity; this saves to the page’s active draft. '
     + 'For a project amendment, pass its publishedVersionId as baseVersionId and write only the revised body; '
-    + 'this preserves other pending drafts without inheriting their unread content. '
+    + 'Replacing an existing draft requires reading it and supplying its page revision as expectedRevision. '
     + 'Omit pageId only to create a new page. Drafts only — a human reviews and publishes.',
   parameters: {
     type: 'object',
@@ -242,12 +243,13 @@ export const KB_DRAFT_WRITE_TOOL_DEFINITION: BuiltinToolDefinition = {
       pageId: {
         type: 'string',
         description:
-          'Existing page id — when set, adds a new draft version to this page instead of creating a new one',
+          'Existing page id — when set, edits the active draft of this page instead of creating a new one',
       },
       baseVersionId: {
         type: 'string',
         description: 'Current publishedVersionId to amend. Requires pageId; body only, no title/summary/labels edits.',
       },
+      expectedRevision: { type: 'integer', minimum: 0, description: 'Page revision from the read you are editing.' },
       title: { type: 'string', description: 'Page title (required when creating a new page)' },
       body: { type: 'string', description: 'Draft body as an HTML string' },
       summary: { type: 'string', description: 'Optional short summary of the page' },
@@ -358,6 +360,7 @@ export const KB_DOCUMENT_EDIT_TOOL_DEFINITION: BuiltinToolDefinition = {
         description: 'Required versionId from kb_page_read. If latestVersionId differs, read it explicitly with '
           + 'kb_page_read(pageId, versionId=latestVersionId) and reconcile before editing. Stale edits are refused.',
       },
+      baseDraftRevision: { type: 'integer', minimum: 0, description: 'draftRevision from kb_page_read.' },
       changeComment: {
         type: 'string',
         description: 'Optional short note describing this revision',

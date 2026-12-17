@@ -9,6 +9,15 @@ import { NonEmptyStringSchema } from '@nessie/executor-protocol/schema-primitive
 // Idempotency key: kb-embed:<pageId>:<versionId>:<target-model/source-hash>.
 export const KNOWLEDGE_EMBED_TOPIC = 'knowledge.embed'
 
+export const KNOWLEDGE_DRAFT_FILE_CLEANUP_TOPIC = 'knowledge.draft_file_cleanup'
+export const KnowledgeDraftFileCleanupSchema = z.object({
+  attachmentId: z.string().uuid(),
+  organizationId: z.string().uuid(),
+  actorId: NonEmptyStringSchema,
+  actorType: z.enum(['user', 'agent', 'service']),
+})
+
+
 export const KnowledgeInferenceOriginSchema = z.object({
   userId: z.string().uuid(),
   teamId: z.string().uuid(),
@@ -34,6 +43,7 @@ export type KnowledgeInferenceOrigin = z.infer<
 >
 
 export const KnowledgeEmbedJobPayloadSchema = z.object({
+  draftRevision: z.number().int().nonnegative().optional(),
   organizationId: z.string().uuid(),
   pageId: z.string().uuid(),
   versionId: z.string().uuid(),
@@ -131,4 +141,3 @@ export const AttachmentThumbnailJobPayloadSchema = z.object({
   attachmentId: z.string().uuid(),
 })
 export type AttachmentThumbnailJobPayload = z.infer<typeof AttachmentThumbnailJobPayloadSchema>
-

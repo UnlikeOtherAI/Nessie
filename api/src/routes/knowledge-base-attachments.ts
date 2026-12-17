@@ -6,6 +6,8 @@ import { createApiResponse, sendApiError } from '../lib/api.js'
 import { createKnowledgeAccess, requireKnowledgePolicy, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 import { sendAttachmentDownload, sendFileServiceError } from './uploads.js'
 
+class TruncatedDrawerUpload extends Error {}
+
 /** Drawer files have their own lifecycle; saved version sources are immutable. */
 export const registerKnowledgeBaseAttachmentRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
   const { prisma, requireActorContext, fileService } = deps
@@ -60,19 +62,11 @@ export const registerKnowledgeBaseAttachmentRoutes = (app: FastifyInstance, deps
         mime,
         body: file.file,
         knowledgePageId: pageId,
+        admit: async () => {
+          if (file.file.truncated) throw new TruncatedDrawerUpload()
+        },
         scope: { projectId: page.projectId, teamId: page.teamId, spaceId: page.spaceId },
       })
-      if (file.file.truncated) {
-        await fileService.delete(
-          attachment.id,
-          actorContext.tenant.organizationId,
-          attributionFromActorContext(actorContext),
-          undefined,
-          { onlyUnreferenced: true },
-        )
-        sendApiError(reply, 413, 'FILE_TOO_LARGE', 'File exceeds the upload limit')
-        return reply
-      }
       void recordStorageTransferUsage(prisma, {
         attribution: attributionFromActorContext(actorContext),
         bytes: bytesWritten,
@@ -82,6 +76,7 @@ export const registerKnowledgeBaseAttachmentRoutes = (app: FastifyInstance, deps
       }).catch(() => undefined)
       return reply.code(201).send(createApiResponse(toAttachmentRecord(attachment)))
     } catch (error) {
+      if (error instanceof TruncatedDrawerUpload) return sendApiError(reply, 413, 'FILE_TOO_LARGE', 'File exceeds the upload limit')
       if (sendFileServiceError(reply, error)) return reply
       throw error
     }
@@ -144,7 +139,7 @@ export const registerKnowledgeBaseAttachmentRoutes = (app: FastifyInstance, deps
         actorContext.tenant.organizationId,
         attributionFromActorContext(actorContext),
         { projectId: page.projectId, teamId: page.teamId, spaceId: page.spaceId },
-        { onlyUnreferenced: true },
+        { onlyUnreferenced: true, expectedKnowledgePageId: page.id },
       )
     } catch (error) {
       if (sendFileServiceError(reply, error)) return reply

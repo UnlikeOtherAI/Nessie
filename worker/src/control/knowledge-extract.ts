@@ -18,6 +18,7 @@ import { extractPdfDocument } from '../documents/pdf-extraction.js'
 import { createDocumentOcr } from '../documents/mistral-ocr.js'
 import { readDocumentBytes } from '../documents/source.js'
 import { enqueueQueueJob } from '../queue.js'
+import { lockFileIndexTargets, readIndexableFilePage } from './document-index-targets.js'
 
 // `knowledge.extract` worker handler — deterministic text extraction for
 // uploaded file-node pages/versions (api/src/routes/knowledge-base-files.ts),
@@ -123,27 +124,7 @@ export const executeKnowledgeExtractJob = async (
   deps: KnowledgeExtractDeps,
   payload: KnowledgeExtractJobPayload,
 ): Promise<void> => {
-  const page = await deps.prisma.knowledgePage.findFirst({
-    where: {
-      id: payload.pageId,
-      organizationId: payload.organizationId,
-      kind: 'file',
-      deletedAt: null,
-    },
-    select: {
-      id: true,
-      organizationId: true,
-      projectId: true,
-      teamId: true,
-      channelId: true,
-      threadId: true,
-      userId: true,
-      visibility: true,
-      sensitivityTier: true,
-      privateToAgentId: true,
-      taskId: true,
-    },
-  })
+  const page = await readIndexableFilePage(deps.prisma, payload)
   // Page deleted, or converted away from a file node, since the job was
   // enqueued — nothing left to index.
   if (!page) return
@@ -202,27 +183,26 @@ export const executeKnowledgeExtractJob = async (
   if (!text) return
 
   await deps.prisma.$transaction(async (tx) => {
-    // Canonical chunk writer (idempotent per append-only version) — passing
-    // extracted plain text as the body is correct: chunking runs its
-    // htmlToPlainText projection, a no-op for plain text.
-    const written = await replaceKnowledgePageVersionChunks(tx, {
-      page,
-      version: { body: text, id: payload.versionId },
-    })
-    if (!written) return
-    await enqueueQueueJob(tx, {
-      idempotencyKey: knowledgeEmbeddingJobKey(
-        payload.pageId,
-        payload.versionId,
-        deps.modelClient?.embeddingModel ?? 'unresolved',
-      ),
-      payload: {
-        organizationId: payload.organizationId,
-        origin: payload.origin,
-        pageId: payload.pageId,
-        versionId: payload.versionId,
-      },
-      topic: KNOWLEDGE_EMBED_TOPIC,
-    })
+    const targets = await lockFileIndexTargets(tx, payload)
+    if (!targets) return
+    for (const version of targets.versions) {
+      const written = await replaceKnowledgePageVersionChunks(tx, {
+        page: targets.page, version: { body: text, id: version.id },
+      })
+      if (!written) continue
+      await enqueueQueueJob(tx, {
+        idempotencyKey: `${knowledgeEmbeddingJobKey(
+          payload.pageId, version.id, deps.modelClient?.embeddingModel ?? 'unresolved',
+        )}:draft:${version.draftRevision}`,
+        payload: {
+          organizationId: payload.organizationId,
+          origin: payload.origin,
+          pageId: payload.pageId,
+          versionId: version.id,
+          draftRevision: version.draftRevision,
+        },
+        topic: KNOWLEDGE_EMBED_TOPIC,
+      })
+    }
   })
 }

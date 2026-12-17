@@ -767,13 +767,10 @@ rules.
   read and a refusal reloads the live values and says "Updated by someone
   else just now"; a change that would make the object invalid (a ladder with
   no level on, a reply language the client does not speak) is held with its
-  rule shown inline and sent once it holds. A document, an agent's
-  instructions and a dashboard layout autosave the same way, and a version
-  is minted when the person publishes, leaves, or stops for ten minutes —
-  never per keystroke: the server collapses one sitting's saves into one
-  version, decided from stored timestamps
-  (`packages/knowledge/src/version-collapse.ts`,
-  `packages/dashboard/src/services/dashboard-layout-versions.ts`). A one-field rename is inline: press the name, type,
+  rule shown inline and sent once it holds. A document autosaves into one active
+  draft until publication. About publishes each changed agent instruction
+  save as an immutable version. Dashboard layouts keep one version per
+  editing sitting (`packages/dashboard/src/services/dashboard-layout-versions.ts`). A one-field rename is inline: press the name, type,
   Enter. What keeps a button is named for what it does and never "Save":
   creating something that does not exist yet (Create, Add, Connect, Publish,
   Send, Schedule); entering a secret, which is submitted and verified whole

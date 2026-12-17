@@ -226,47 +226,52 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
     const metadataEdit = await scheduled.execute('kb_draft_write', { pageId: page.id,
       baseVersionId: published.publishedVersionId, body: '<p>Public revision</p>', title: 'Overwrite metadata' })
     assert.equal(metadataEdit.success, false)
-    await scheduled.invoke('kb_draft_write', { pageId: page.id, baseVersionId: published.publishedVersionId,
+    const blocked = await scheduled.execute('kb_draft_write', { pageId: page.id,
+      baseVersionId: published.publishedVersionId,
       body: '<h1>Project decisions</h1><p>Public baseline: orbital launch moved to Friday.</p>' })
-    const branched = await provider.getPage(scope.organizationId, page.id)
-    assert(branched?.latestVersion)
-    assert.equal(branched.latestVersion.versionNumber, 3)
-    assert.equal(branched.publishedVersionId, published.publishedVersionId)
-    assert.deepEqual(branched.latestVersion.disclosureSources, [])
-    assert.equal(publicSink.privateConversationSources().length, 0)
+    assert.equal(blocked.success, false)
+    assert.match(blocked.output, /Ask a document editor to resolve the current draft in Documents/)
+    assert.doesNotMatch(blocked.output, /Secret comet|Private changed title/)
+    const stillPending = (await provider.getPage(scope.organizationId, page.id))!
+    assert.equal(stillPending.latestVersion?.id, amended.latestVersion.id)
+    assert.equal(stillPending.latestVersion?.body, amended.latestVersion.body)
+    assert.equal(stillPending.publishedVersionId, published.publishedVersionId)
+    assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: page.id } }), 2)
     const fullMetadataSink = createConsumedSourceSink()
     const fullRead = await invoke('kb_page_read', { pageId: page.id }, { ...context, consumedSources: fullMetadataSink })
     assert(fullRead.includes('Private changed title'))
-    assert(fullMetadataSink.privateConversationSources().some(source => source.sourceChannelId === privateSource.id),
-      'ordinary full metadata reading records the private historical basis even after a clean published-base branch')
+    assert(fullMetadataSink.privateConversationSources().some(source => source.sourceChannelId === privateSource.id))
+    assert.equal(publicSink.privateConversationSources().length, 0)
     assert(!publicSink.admittedVersions!().some(source => source.id === amended.latestVersion?.id),
-      'the hidden pending version never entered this amendment context')
-    const scheduledReview = await scheduled.invoke('kb_publish_request', { pageId: page.id, publishedOnly: false })
-    assert.match(scheduledReview, /ready for human review/)
-    assert(!scheduledReview.includes('Private changed title'), 'public request caption never borrows old private metadata')
-    assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: page.id } }), 3)
-    const history = await provider.listVersions(scope.organizationId, page.id)
-    assert.deepEqual(history.find(version => version.id === amended.latestVersion?.id)?.disclosureSources,
-      amended.latestVersion.disclosureSources, 'the original private draft and unknown-source marker remain intact')
-    await assert.rejects(provider.publishPage({ actorUserId: scope.userId,
-      organizationId: scope.organizationId, pageId: page.id, expectedVersionId: amended.latestVersion.id }),
-    /draft changed since you reviewed/)
-    assert.equal((await provider.getPage(scope.organizationId, page.id))?.publishedVersionId,
-      published.publishedVersionId)
-    assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: page.id } }), 3)
+      'the hidden pending version never entered the scheduled run')
+
+    const clean = await provider.createPage({ organizationId: scope.organizationId, spaceId: space.id,
+      title: 'Public launch decisions', body: '<p>Public baseline: orbital launch on Thursday.</p>',
+      authorId: scope.userId, authorType: 'user', createdBy: scope.userId })
+    const cleanBase = clean.latestVersion!.id
     await provider.publishPage({ actorUserId: scope.userId, organizationId: scope.organizationId,
-      pageId: page.id, expectedVersionId: branched.latestVersion.id })
-    const finalPage = await provider.getPage(scope.organizationId, page.id)
-    assert(finalPage)
+      pageId: clean.id, expectedVersionId: cleanBase })
+    await scheduled.invoke('kb_draft_write', { pageId: clean.id, baseVersionId: cleanBase,
+      body: '<h1>Project decisions</h1><p>Public baseline: orbital launch moved to Friday.</p>' })
+    const amendedClean = (await provider.getPage(scope.organizationId, clean.id))!
+    assert.equal(amendedClean.latestVersion?.versionNumber, 2)
+    assert.equal(amendedClean.publishedVersionId, cleanBase)
+    assert.deepEqual(amendedClean.latestVersion?.disclosureSources, [])
+    const scheduledReview = await scheduled.invoke('kb_publish_request', { pageId: clean.id, publishedOnly: false })
+    assert.match(scheduledReview, /ready for human review/)
+    assert(!scheduledReview.includes('Private changed title'))
+    await provider.publishPage({ actorUserId: scope.userId, organizationId: scope.organizationId,
+      pageId: clean.id, expectedVersionId: amendedClean.latestVersion!.id })
+    const finalPage = (await provider.getPage(scope.organizationId, clean.id))!
     const publishedReader = await resolveDisclosureViewer(prisma, scope.organizationId, readerUser.id,
       { teamId: scope.teamId })
     assert.equal((await readableKnowledgePage(provider, finalPage, publishedReader))?.latestVersion?.id,
-      branched.latestVersion.id)
-    runIds.push(await replyFromPublishedDecision(pipeline, scope, seeded, page.id, branched.latestVersion.id))
-    await assert.rejects(provider.updatePage(page.id, { organizationId: scope.organizationId,
-      authorId: scope.agentId, authorType: 'agent', baseVersionId: published.publishedVersionId,
+      amendedClean.latestVersion!.id)
+    runIds.push(await replyFromPublishedDecision(pipeline, scope, seeded, clean.id, amendedClean.latestVersion!.id))
+    await assert.rejects(provider.updatePage(clean.id, { organizationId: scope.organizationId,
+      authorId: scope.agentId, authorType: 'agent', baseVersionId: cleanBase,
       body: '<p>Stale base</p>' }), /Published version changed/)
-    assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: page.id } }), 3)
+    assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: clean.id } }), 2)
     assert.equal((await readableKnowledgePage(provider, amended, { kind: 'denied' })), null)
     await prisma.channelMember.delete({ where: {
       channelId_userId: { channelId: revocableSource.id, userId: scope.userId },

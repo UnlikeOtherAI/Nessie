@@ -9,7 +9,6 @@ import type { BudgetScope } from '../budget.js'
 import {
   currentStorageUsageBytes,
   recordStorageStored,
-  type StorageUsageScope,
 } from '../ledger.js'
 import {
   checkStorageQuota,
@@ -32,6 +31,7 @@ import {
 import { isStrippableImageMime, prepareImageUpload } from './strip-image-metadata.js'
 import type { GeneratedThumbnail } from './thumbnail.js'
 import { releasePageAttachment } from './page-file-purge.js'
+import { resolveAttachmentStorageScope } from './attachment-accounting.js'
 import { createFileTransferOps } from './transfer.js'
 import { createPublicObjectOps } from './public-objects.js'
 import { createMultipartStoreOps, sha256PassThrough } from './multipart-store.js'
@@ -47,8 +47,8 @@ export { assertPublicObjectKey, PUBLIC_OBJECT_CACHE_CONTROL, PublicObjectKeyErro
  *
  * Knowledge-base ROW creation (a KnowledgePage of kind=file plus its version)
  * stays in the knowledge provider; this service only owns the bytes those rows
- * point at. KB-aware scope is derived from the linked page so per-space/team
- * usage nets to zero on delete.
+ * point at. Deletion uses the attachment’s recorded charge so per-space/team
+ * usage nets to zero.
  *
  * Privacy: JPEG/PNG/WebP uploads have their EXIF/GPS metadata stripped here
  * (EXIF orientation applied to the pixels first, ICC profiles preserved), so
@@ -108,60 +108,6 @@ export const createFileService = (deps: {
       select: { stripImageMetadata: true },
     })
     return org?.stripImageMetadata ?? true
-  }
-
-  // For delete accounting we must mirror the scope the store event used so the
-  // per-space/team SUM nets to zero. If the attachment is a KB page attachment,
-  // derive the scope from its page; otherwise fall back to org-only.
-  const deriveScope = async (
-    attachment: Attachment,
-    override?: FileScope,
-  ): Promise<StorageUsageScope> => {
-    if (override) {
-      return {
-        organizationId: attachment.organizationId,
-        projectId: override.projectId ?? null,
-        teamId: override.teamId ?? null,
-        spaceId: override.spaceId ?? null,
-        uploaderId: attachment.uploaderId,
-      }
-    }
-    // An email attachment nets against the mailbox's backing channel, which is
-    // the same scope `storeEmailAttachmentScope` hands the store call. Any
-    // delete path — the retention purge, an operator deleting a message —
-    // therefore lands on the same bucket without having to remember to pass it.
-    if (attachment.emailMessageId) {
-      const email = await prisma.emailMessage.findUnique({
-        where: { id: attachment.emailMessageId },
-        select: { mailbox: { select: { channel: { select: { projectId: true, teamId: true } } } } },
-      })
-      const channel = email?.mailbox?.channel
-      if (channel) {
-        return {
-          organizationId: attachment.organizationId,
-          projectId: channel.projectId,
-          spaceId: null,
-          teamId: channel.teamId,
-          uploaderId: attachment.uploaderId,
-        }
-      }
-    }
-    if (attachment.knowledgePageId) {
-      const page = await prisma.knowledgePage.findUnique({
-        where: { id: attachment.knowledgePageId },
-        select: { projectId: true, teamId: true, spaceId: true },
-      })
-      if (page) {
-        return {
-          organizationId: attachment.organizationId,
-          projectId: page.projectId,
-          teamId: page.teamId,
-          spaceId: page.spaceId,
-          uploaderId: attachment.uploaderId,
-        }
-      }
-    }
-    return { organizationId: attachment.organizationId, uploaderId: attachment.uploaderId }
   }
 
   const storeFile = async (
@@ -335,9 +281,7 @@ export const createFileService = (deps: {
     return { attachment: admission.value, bytesWritten, ...(hashed ? { contentDigest: hashed.digest() } : {}) }
   }
 
-  // The tenancy gate both download entry points share: an attachment id that
-  // resolves to another organisation's row is indistinguishable here from one
-  // that resolves to nothing.
+  // Both download entry points hide attachments outside the organisation.
   const readOwnAttachment = async (
     attachmentId: string,
     organizationId: string,
@@ -376,8 +320,10 @@ export const createFileService = (deps: {
 
   const deleteFile = async (
     attachmentId: string, organizationId: string, attribution: Parameters<FileService['delete']>[2],
-    scope?: FileScope, options?: { onlyUnreferenced?: boolean; archivedPageId?: string;
-      archive?: { operationId: string; before?: Date } },
+    scope?: FileScope, options?: {
+      onlyUnreferenced?: boolean; expectedKnowledgePageId?: string; archivedPageId?: string
+      archive?: { operationId: string; before?: Date }
+    },
   ) => {
     const attachment = await prisma.attachment.findUnique({ where: { id: attachmentId } })
     if (!attachment || attachment.organizationId !== organizationId) {
@@ -402,9 +348,12 @@ export const createFileService = (deps: {
         if (await tx.knowledgePageVersion.count({ where: { attachmentId } }) > 0) {
           throw new ReferencedAttachmentError()
         }
+        if (locked.knowledgePageId !== (options.expectedKnowledgePageId ?? null)) return false
+        if (locked.messageId || locked.emailMessageId || locked.commsMessageId || locked.taskId
+          || locked.taskCommentId || locked.executorCommandId) return false
       }
       const removed = await tx.attachment.delete({ where: { id: attachment.id } })
-      const usageScope = await deriveScope(removed, scope)
+      const usageScope = await resolveAttachmentStorageScope(tx, removed, scope)
       try {
         await storage.delete(removed.storageKey)
         if (removed.thumbnailKey) await storage.delete(removed.thumbnailKey)
@@ -468,8 +417,7 @@ export const createFileService = (deps: {
     organizationId,
     attribution,
   ) => {
-    // Scope is left to `deriveScope`'s email arm so a purge and the original
-    // store land on the same bucket even if a mailbox later moves team.
+    // Credit the same ledger scope as other deletions, even if the mailbox moved.
     const attachments = await prisma.attachment.findMany({
       where: { emailMessageId, organizationId },
       select: { id: true },
@@ -480,20 +428,10 @@ export const createFileService = (deps: {
   }
 
   return {
-    // Preview lifecycle (serve + attach-after-the-fact) lives in
-    // ./attachment-thumbnails.ts, constructed with this service's own
-    // prisma/storage/scope so it stays inside the chokepoint.
-    ...createThumbnailOps({ prisma, storage, deriveScope: (row) => deriveScope(row) }),
-    // copy + reassignScope, in ./transfer.ts only because this file is at its
-    // size limit. `copy` is handed this service's own `store` rather than
-    // rebuilding one: the quota gate, the `store` ledger event and the
-    // thumbnail are all inside it, and a second way to reach them is precisely
-    // what the chokepoint exists to prevent.
+    ...createThumbnailOps({ prisma, storage, deriveScope: (row) => resolveAttachmentStorageScope(prisma, row) }),
     ...createFileTransferOps({ prisma, storage, store: (input) => storeFile(input, true) }),
     // Public copies under the store's `public/` prefix, in ./public-objects.ts.
     ...createPublicObjectOps({ prisma, storage }),
-    // Numbered parts stored as one file, in ./multipart-store.ts, through this
-    // service's own `store` for the same reason `copy` is.
     ...createMultipartStoreOps({ storage, store: (input) => storeFile(input) }),
     store: (input) => storeFile(input),
     openDownload,

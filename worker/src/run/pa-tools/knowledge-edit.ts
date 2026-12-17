@@ -35,6 +35,7 @@ const refuseEdit = async (context: BuiltinToolRuntimeContext, message: string): 
 type EditInput = {
   pageId?: string
   baseVersionId: string
+  baseDraftRevision?: number
   changeComment?: string
   edits?: { find?: string; replace?: string }[]
 }
@@ -120,7 +121,8 @@ export const runKbDocumentEditTool = async (
     )
   }
 
-  if (baseVersionId !== document.versionId || document.spaceId !== space.id) {
+  if (baseVersionId !== document.versionId || (input.baseDraftRevision ?? 0) !== (document.draftRevision ?? 0)
+    || document.spaceId !== space.id) {
     return refuseEdit(context, STALE_EDIT)
   }
 
@@ -206,7 +208,9 @@ const saveDocumentEdit = async (
       ...(inferenceOrigin === null ? { inferenceOrigin: null } : {}),
       expectedSpaceId: space.id,
       expectedLatestVersionId: document.versionId,
+      expectedDraftRevision: document.draftRevision ?? 0,
       attachmentId: attachment.id,
+      ...(session ? { retainForRun: true } : {}),
       authorId: context.agentId,
       authorType: 'agent',
       changeComment: input.changeComment ?? null,
@@ -225,6 +229,11 @@ const saveDocumentEdit = async (
     throw error
   }
 
+  if (version.releasedAttachmentId) {
+    await fileService.delete(version.releasedAttachmentId, organizationId, attribution, undefined,
+      { onlyUnreferenced: true })
+      .catch(() => undefined)
+  }
   const versionNumber = version.versionNumber
   // The saved version retains the run basis. A page that was already a draft
   // never becomes published here.
@@ -233,6 +242,7 @@ const saveDocumentEdit = async (
         actorUserId: context.actorContext.actionContext.effectiveUserId ?? null,
         expectedSpaceId: space.id,
         expectedVersionId: version.id,
+        expectedDraftRevision: version.draftRevision,
         organizationId,
         pageId,
       })
@@ -267,7 +277,7 @@ const saveDocumentEdit = async (
       `Applied ${edits.length} edit${edits.length === 1 ? '' : 's'} to `
       + `${formatNessieResourceLink({ kind: 'document', id: pageId, name: document.title, spaceId: space.id })} `
       + `(${delta >= 0 ? '+' : ''}${delta} characters, now ${applied.length}). `
-      + `pageId=${pageId}, version ${versionNumber}, versionId=${version.id}.`
+      + `pageId=${pageId}, version ${versionNumber}, versionId=${version.id} draftRevision=${version.draftRevision ?? 0}.`
       + (warning ? ` ${warning}` : space.ownerAgentId === null
         ? ''
         : published

@@ -1,3 +1,4 @@
+import { currentVersionOrder } from './version-order.js'
 import type { DisclosureViewer } from '@nessie/runtime'
 import type { KnowledgePageVersionRecord } from './types.js'
 import type { Prisma } from '@prisma/client'
@@ -22,7 +23,7 @@ export class AgentCoreConflictError extends KnowledgeConflictError {
 }
 
 const versionFacts = {
-  id: true, versionNumber: true, authorType: true, createdAt: true,
+  id: true, versionNumber: true, draftRevision: true, authorType: true, createdAt: true,
   basisScopes: true, disclosureSources: true,
 } as const
 
@@ -38,7 +39,7 @@ export const pendingCoreFiles = async (
     select: { role: true, pageId: true, page: { select: {
       space: { include: spaceInclude },
       publishedVersion: { select: versionFacts },
-      versions: { orderBy: { versionNumber: 'desc' }, take: 1, select: versionFacts },
+      versions: { orderBy: currentVersionOrder, take: 1, select: versionFacts },
     } } },
   })
   const disclosure = viewer.disclosureViewer
@@ -59,6 +60,7 @@ export const pendingCoreFiles = async (
     return [{ role, pageId, expectedPublishedVersionId: published.id, publishedVersionNumber: published.versionNumber,
       draft: readable ? {
         versionId: latest.id, versionNumber: latest.versionNumber, authorType: latest.authorType,
+        draftRevision: latest.draftRevision,
         createdAt: latest.createdAt.toISOString(),
       } : null }]
   })

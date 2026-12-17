@@ -6133,6 +6133,7 @@ model RunDocumentSession {
   /// reaper's read. Prisma cannot express partial indexes, so it is managed
   /// purely in raw SQL and may be reported as drift — a known limitation, not a
   /// missing index.
+  /// A partial index on the saved page and attachment supports draft retention.
   @@map("run_document_sessions")
 }
 
@@ -9480,6 +9481,7 @@ model ExecutorFolderSyncUpload {
   partsReceived   Int[]     @default([]) @map("parts_received")
   /// `{ "<partNumber>": "sha256:<hex>" }` for the parts received.
   partDigests     Json      @default("{}") @map("part_digests")
+  hasLegacyParts  Boolean   @default(false) @map("has_legacy_parts")
   storageUploadId String?   @map("storage_upload_id")
   storageKey      String?   @map("storage_key")
   expiresAt       DateTime  @map("expires_at")
@@ -9495,6 +9497,41 @@ model ExecutorFolderSyncUpload {
   @@index([executorId, expiresAt])
   @@index([expiresAt])
   @@map("executor_folder_sync_uploads")
+}
+
+enum ExecutorFolderSyncPartState {
+  pending
+  selected
+  retired
+}
+
+/// Storage cleanup survives session and executor deletion. A PUT whose result
+/// is uncertain retains its cleanup record even after a successful delete.
+model ExecutorFolderSyncPartAttempt {
+  id             String                       @id @default(uuid()) @db.Uuid
+  uploadId       String                       @map("upload_id") @db.Uuid
+  organizationId String                       @map("organization_id") @db.Uuid
+  uploadKey      String                       @map("upload_key")
+  partNumber     Int                          @map("part_number")
+  state          ExecutorFolderSyncPartState  @default(pending)
+  putSettled     Boolean                      @default(false) @map("put_settled")
+  cleanupAt      DateTime?                    @map("cleanup_at")
+
+  @@index([uploadId, state])
+  @@index([cleanupAt])
+  @@map("executor_folder_sync_part_attempts")
+}
+
+/// Cleanup of an accounted upload that has not yet been bound to a version.
+model ExecutorFolderSyncStagedFile {
+  attachmentId String     @id @map("attachment_id") @db.Uuid
+  attachment   Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  ownerUserId  String     @map("owner_user_id") @db.Uuid
+  teamId       String     @map("team_id") @db.Uuid
+  dueAt        DateTime   @map("due_at")
+
+  @@index([dueAt])
+  @@map("executor_folder_sync_staged_files")
 }
 
 /// A receipt for one sync write (`write_document`, a `new_version` upload,
@@ -10459,6 +10496,7 @@ model StorageUsageEvent {
   @@index([organizationId, teamId])
   @@index([organizationId, spaceId])
   @@index([organizationId, uploaderId])
+  @@index([organizationId, attachmentId, occurredAt(sort: Desc)], map: "storage_usage_attachment_scope_idx")
   @@map("storage_usage_events")
 }
 
@@ -10853,6 +10891,12 @@ model KnowledgePageVersion {
   id                String                  @id @default(uuid()) @db.Uuid
   pageId            String                  @map("page_id") @db.Uuid
   versionNumber     Int                     @map("version_number")
+  // An active draft advances this counter while keeping its version number.
+  draftRevision     Int                     @default(0) @map("draft_revision")
+  // Kept addressable by id for a reference that pinned the draft's bytes.
+  supersededDraft   Boolean                 @default(false) @map("superseded_draft")
+  // A save trigger handed this exact revision to a review run.
+  draftPinned       Boolean                 @default(false) @map("draft_pinned")
   body              String?                 @db.Text
   embeddingSource   MessageEmbeddingSource? @map("embedding_source")
   bodyRef           String?                 @map("body_ref")
@@ -10878,7 +10922,7 @@ model KnowledgePageVersion {
   basisScopes           KnowledgePageVersionBasisScope[]
   disclosureSources     KnowledgePageVersionDisclosureSource[]
 
-  @@unique([pageId, versionNumber], map: "knowledge_page_versions_page_version_key")
+  @@unique([pageId, versionNumber, draftRevision], map: "knowledge_page_versions_page_version_revision_key")
   @@index([pageId, createdAt(sort: Desc)], map: "knowledge_page_versions_page_created_idx")
   @@index([attachmentId], map: "knowledge_page_versions_attachment_id_idx")
   @@map("knowledge_page_versions")
@@ -10922,6 +10966,10 @@ model KnowledgeChangeJournal {
   /// `FOLDER_SYNC_JOURNAL_KINDS`.
   kind            String
   versionId       String?  @map("version_id") @db.Uuid
+  versionNumber   Int?     @map("version_number")
+  draftRevision   Int?     @map("draft_revision")
+  documentContentHash String? @map("document_content_hash") @db.Text
+  fileContentHash String?  @map("file_content_hash") @db.Text
   /// The page's revision after the change.
   revision        Int?
   parentPageId    String?  @map("parent_page_id") @db.Uuid
@@ -11517,6 +11565,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  executorFolderSyncStagedFile ExecutorFolderSyncStagedFile?
   employeeReceiptOriginal FinanceEmployeeReceipt?
   financeCashReceiptOriginal FinanceCashReceipt?
   financeCashStatementOriginal FinanceCashStatement?

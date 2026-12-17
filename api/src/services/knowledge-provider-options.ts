@@ -54,7 +54,7 @@ export const apiKnowledgeProviderOptions = (
         event.pageId,
         event.versionId,
         deps.sharedModelClient?.embeddingModel ?? 'unresolved',
-      ),
+      ) + (event.draftRevision ? `:draft:${event.draftRevision}` : ''),
       payload: { ...event, origin },
       topic: KNOWLEDGE_EMBED_TOPIC,
     })
