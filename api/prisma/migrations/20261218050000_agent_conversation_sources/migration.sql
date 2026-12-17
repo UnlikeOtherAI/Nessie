@@ -57,10 +57,31 @@ CREATE TRIGGER "agent_triggers_report_thread_follows_target"
   ON "agent_triggers"
   FOR EACH ROW EXECUTE FUNCTION "agent_trigger_report_thread_follows_target"();
 
--- The thread one occurrence was given when it was first queued. Never changes.
+-- The thread one occurrence was given when it was first queued: an admission
+-- fact, so it is written once. NO ACTION on update: thread ids never change.
 ALTER TABLE "agent_trigger_deliveries" ADD COLUMN "run_thread_id" UUID;
 ALTER TABLE "agent_trigger_deliveries" ADD CONSTRAINT "agent_trigger_deliveries_run_thread_id_fkey"
-  FOREIGN KEY ("run_thread_id") REFERENCES "threads"("id") ON UPDATE CASCADE ON DELETE SET NULL;
+  FOREIGN KEY ("run_thread_id") REFERENCES "threads"("id") ON UPDATE NO ACTION ON DELETE SET NULL;
+
+-- Null to a value once, then never another value. Only the foreign key's
+-- ON DELETE SET NULL may clear it, which it does after the thread is gone.
+CREATE FUNCTION "agent_trigger_delivery_run_thread_written_once"() RETURNS trigger
+  LANGUAGE plpgsql AS $$
+BEGIN
+  IF OLD."run_thread_id" IS NULL OR NEW."run_thread_id" IS NOT DISTINCT FROM OLD."run_thread_id" THEN
+    RETURN NEW;
+  END IF;
+  IF NEW."run_thread_id" IS NULL
+    AND NOT EXISTS (SELECT 1 FROM "threads" WHERE "id" = OLD."run_thread_id") THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'agent_trigger_deliveries.run_thread_id is written once'
+    USING ERRCODE = 'check_violation', TABLE = 'agent_trigger_deliveries', COLUMN = 'run_thread_id';
+END $$;
+
+CREATE TRIGGER "agent_trigger_deliveries_run_thread_written_once"
+  BEFORE UPDATE OF "run_thread_id" ON "agent_trigger_deliveries"
+  FOR EACH ROW EXECUTE FUNCTION "agent_trigger_delivery_run_thread_written_once"();
 -- Deleting a thread looks its occurrences up; most rows have none.
 CREATE INDEX "agent_trigger_deliveries_run_thread_idx" ON "agent_trigger_deliveries" ("run_thread_id")
   WHERE "run_thread_id" IS NOT NULL;

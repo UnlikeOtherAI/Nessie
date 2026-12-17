@@ -3497,7 +3497,10 @@ model Thread {
   /// computed by Postgres from the marker in `metadata` (a GENERATED column,
   /// docs/plans/2026-12-17-agent-conversation-organisation.md → "Data"); NULL for
   /// an ordinary conversation. Unsupported so the client can neither write it
-  /// nor select it: read it in SQL as `work_kind`.
+  /// nor select it: read it in SQL as `work_kind`. The database holds a
+  /// GENERATED ALWAYS ... STORED column that Prisma cannot express: never let
+  /// `prisma migrate dev` or `db push` regenerate it as a plain column with a
+  /// default, and change it only in a migration written by hand.
   workKind                   Unsupported("text")?        @default(dbgenerated("\nCASE\n    WHEN (jsonb_typeof(metadata) <> 'object'::text) THEN NULL::text\n    WHEN (metadata ? 'internalEvent'::text) THEN 'event'::text\n    WHEN ((metadata ? 'triggerId'::text) AND (metadata ? 'taskId'::text)) THEN 'ticket'::text\n    WHEN ((metadata ? 'triggerId'::text) AND (metadata ? 'pageId'::text)) THEN 'document'::text\n    ELSE NULL::text\nEND")) @map("work_kind")
   createdAt                  DateTime                    @default(now()) @map("created_at")
   updatedAt                  DateTime                    @updatedAt @map("updated_at")
@@ -6364,6 +6367,10 @@ model AgentTrigger {
   workflowInstallation     WorkflowInstallation?     @relation(fields: [workflowInstallationId], references: [id], onDelete: Cascade)
   targetChannel            Channel?                  @relation("TriggerTargetChannel", fields: [targetChannelId], references: [id], onDelete: SetNull)
   targetThread             Thread?                   @relation("TriggerTargetThread", fields: [targetThreadId], references: [id], onDelete: SetNull)
+  /// The database's foreign key is composite, (report_thread_id,
+  /// target_channel_id) → threads (id, channel_id), with ON DELETE SET NULL on
+  /// report_thread_id only; Prisma models one column of it. Never let Prisma
+  /// regenerate this constraint: change it only in a hand-written migration.
   reportThread             Thread?                   @relation("TriggerReportThread", fields: [reportThreadId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "agent_triggers_report_thread_fkey")
   scopeProject             Project?                  @relation("AgentTriggerScopeProject", fields: [scopeProjectId], references: [id], onDelete: SetNull)
   scopeBoard               Board?                    @relation("AgentTriggerScopeBoard", fields: [scopeBoardId], references: [id], onDelete: SetNull)
@@ -6478,13 +6485,15 @@ model AgentTriggerDelivery {
   /// run) is in the migration: Prisma cannot express it.
   subjectKey               String?                    @map("subject_key")
   /// The thread this occurrence was given when it was first queued; it never
-  /// changes, so a retry runs where the occurrence began. Null on rows from
+  /// changes, so a retry runs where the occurrence began. Written once: a
+  /// database trigger refuses any other value once set, and only the foreign
+  /// key's ON DELETE SET NULL may clear it. Null on rows from
   /// before it existed: they ran at the trigger's target. Compare a run with
   /// `isOccurrenceThread` / `occurrenceThreadSql` (@nessie/team-admin).
   runThreadId              String?                    @map("run_thread_id") @db.Uuid
   createdAt                DateTime                   @default(now()) @map("created_at")
   trigger                  AgentTrigger               @relation(fields: [triggerId], references: [id], onDelete: Cascade)
-  runThread                Thread?                    @relation("TriggerDeliveryRunThread", fields: [runThreadId], references: [id], onDelete: SetNull)
+  runThread                Thread?                    @relation("TriggerDeliveryRunThread", fields: [runThreadId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   run                      Run?                       @relation("RunTriggerDelivery")
   manualMailboxMessage     AgentMailboxMessage?       @relation("MailboxDispatchDelivery")
   taskSetControllerRuns    Run[]                      @relation("TaskSetControllerRunDelivery")

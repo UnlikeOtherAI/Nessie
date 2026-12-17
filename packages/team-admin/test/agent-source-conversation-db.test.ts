@@ -122,16 +122,30 @@ runDatabaseTest('writing report_thread_id alone leaves the launch revision and t
   })
 })
 
-runDatabaseTest('an occurrence keeps its run thread; deleting the thread clears it', async () => {
+runDatabaseTest('an occurrence\'s run thread is written once; only deleting the thread clears it', async () => {
   await withSourceRoom(async (prisma, seed) => {
     const trigger = await createSourceTrigger(prisma, seed)
+    const unset = await prisma.agentTriggerDelivery.create({ data: { triggerId: trigger.id } })
+    await prisma.agentTriggerDelivery.update({ where: { id: unset.id }, data: { runThreadId: seed.chatId } })
+    assert.equal((await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: unset.id } })).runThreadId,
+      seed.chatId, 'null to a value once')
+
     const delivery = await prisma.agentTriggerDelivery.create({ data: { triggerId: trigger.id,
       runThreadId: seed.secondChatId } })
     assert.equal(await rejection(prisma, Prisma.sql`UPDATE agent_trigger_deliveries
-      SET run_thread_id = ${randomUUID()}::uuid WHERE id = ${delivery.id}::uuid`), '23503')
+      SET run_thread_id = ${seed.chatId}::uuid WHERE id = ${delivery.id}::uuid`), '23514',
+    'never another real thread')
+    assert.equal(await rejection(prisma, Prisma.sql`UPDATE agent_trigger_deliveries
+      SET run_thread_id = NULL WHERE id = ${delivery.id}::uuid`), '23514', 'never cleared by a writer')
+    assert.equal(await rejection(prisma, Prisma.sql`UPDATE agent_trigger_deliveries
+      SET run_thread_id = ${randomUUID()}::uuid WHERE id = ${unset.id}::uuid`), '23514')
+    assert.equal(await rejection(prisma, Prisma.sql`UPDATE agent_trigger_deliveries
+      SET run_thread_id = run_thread_id, retry_count = retry_count + 1 WHERE id = ${delivery.id}::uuid`), null,
+    'rewriting the same value is no change')
+
     await prisma.thread.delete({ where: { id: seed.secondChatId } })
     const after = await prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: delivery.id } })
-    assert.equal(after.runThreadId, null)
+    assert.equal(after.runThreadId, null, 'the foreign key clears it')
   })
 })
 
