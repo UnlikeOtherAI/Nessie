@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Prisma } from '@prisma/client'
 import { attachGuestReach, NO_SELECTED_TEAM_ID } from '@nessie/db'

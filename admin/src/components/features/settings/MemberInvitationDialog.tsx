@@ -210,7 +210,8 @@ export const MemberInvitationDialog = ({
 
         {offersGuests && mode === 'guest' ? (
           <div id="member-invite-tabpanel-guest" role="tabpanel">
-            <GuestInvitationForm onCancel={onClose} onSent={onClose} projectId={projectId} teamId={invitationTeam?.id} />
+            <GuestInvitationForm onCancel={onClose} onSent={onClose} projectId={projectId}
+              teamId={invitationTeam?.id} />
           </div>
         ) : scope === 'team' && mode === 'existing' ? (
           <div className="space-y-3" id="member-invite-tabpanel-existing" role="tabpanel">

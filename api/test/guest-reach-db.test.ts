@@ -74,7 +74,8 @@ dbTest('a guest reads only their projects, and an owner changes or ends them', a
   await ticket(null)
   const visibility = await projectTaskVisibilityFor(prisma, guestViewer([shared]))
   const readable = await prisma.task.findMany({
-    where: { organizationId: organization.id, AND: [projectTaskVisibilityWhere({ ...visibility, includePublicProjects: true })] },
+    where: { organizationId: organization.id,
+      AND: [projectTaskVisibilityWhere({ ...visibility, includePublicProjects: true })] },
     select: { id: true },
   })
   assert.deepEqual(readable.map((row) => row.id), [inShared], 'not even the tickets they own outside their projects')
