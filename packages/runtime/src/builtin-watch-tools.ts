@@ -37,10 +37,10 @@ export const WATCH_FOR_TOOL_DEFINITION: BuiltinToolDefinition = {
         type: 'array',
         maxItems: ARRIVAL_WATCH_SENDERS_MAX,
         items: { type: 'string' },
-        description: 'Email: addresses or @domain. Slack: member IDs (fromId). Any one matches.',
+        description: 'Email: addresses or @domain. Slack: member IDs (fromId in slack_messages_search). Any one matches.',
       },
       threadId: { type: 'string', description: 'Email thread (Gmail/Outlook) or Slack thread.' },
-      conversationId: { type: 'string', description: 'Slack channel or DM.' },
+      conversationId: { type: 'string', description: 'Slack channel or DM id from slack_conversations_list.' },
       days: {
         type: 'integer',
         minimum: ARRIVAL_WATCH_DAYS.min,
