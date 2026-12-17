@@ -254,11 +254,15 @@ for (const action of ['use_draft', 'keep_published', 'decide_approve', 'decide_d
 dbTest('a paired instruction decision fences a newer revision of the same draft ID', async t => {
   const f = await coreApprovalContext(t)
   const input = { approvalId: f.draft.id, decision: 'approve', expectedVersionId: f.draft.id }
-  const edited = await f.provider.updatePage(f.style.pageId, {
-    organizationId: f.org.id, title: 'Same draft with a newer title', authorType: 'user', authorId: f.owner.id,
+  const { attachment } = await f.files.store({ attribution: f.input.attribution, organizationId: f.org.id,
+    uploaderId: f.owner.id, filename: 'personality.md', mime: 'text/markdown',
+    body: Readable.from(['Updated draft words']),
+    scope: { projectId: f.project.id, teamId: f.team.id, spaceId: f.style.spaceId },
   })
-  assert.equal(edited?.latestVersion?.id, f.draft.id)
-  assert.equal(edited?.latestVersion?.draftRevision, 1)
+  const edited = await f.provider.addFileVersion({ ...f.input, pageId: f.style.pageId, attachmentId: attachment.id,
+    expectedLatestVersionId: f.draft.id, expectedDraftRevision: 0 })
+  assert.equal(edited?.id, f.draft.id)
+  assert.equal(edited?.draftRevision, 1)
   const stale = await call('nessie_approval_decide', f.context, { ...input, expectedDraftRevision: 0 })
   assert.equal((stale as { code: string }).code, 'AGENT_CORE_STALE')
   const seen = await get(f.context, f.draft.id) as { approval: { draft: { draftRevision: number } } }
@@ -267,6 +271,7 @@ dbTest('a paired instruction decision fences a newer revision of the same draft 
     ...input, expectedDraftRevision: seen.approval.draft.draftRevision,
   })
   assert.equal((settled as { status: string }).status, 'reconciled', JSON.stringify(settled))
+  assert.equal((await readCanonicalAgentCore(f.prisma, f.files, f.input))?.speakingStyle, 'Updated draft words')
 })
 
 dbTest('private approval visibility uses the current UOA role and the claim consumes its receipt', async t => {
