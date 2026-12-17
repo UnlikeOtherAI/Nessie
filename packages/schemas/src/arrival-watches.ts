@@ -49,7 +49,7 @@ export const ArrivalWatchSchema = z.object({
   until: z.string().datetime(),
   /** Wake on every match until `until`, rather than only the first. */
   repeat: z.boolean().default(false),
-  /** Set once, by the expiry sweep, when it told the person nothing arrived. */
+  /** Set once, when the watch ends: stopped, answered, or out of time. */
   endedAt: z.string().datetime().optional(),
 }).strict()
 export type ArrivalWatch = z.infer<typeof ArrivalWatchSchema>
@@ -70,16 +70,16 @@ export type ArrivalWatchState = typeof ARRIVAL_WATCH_STATES[number]
 
 /**
  * Derived, never stored: a one-shot watch that has woken its assistant has
- * arrived; one past `until`, or switched off, has ended.
+ * arrived; one stopped or past `until` has ended. A paused watch is still
+ * watching — its trigger status says it is paused, and Resume brings it back.
  */
 export const arrivalWatchState = (input: {
   watch: ArrivalWatch
-  enabled: boolean
   /** Whether a matched arrival has been delivered to the assistant. */
   delivered: boolean
   now?: Date
 }): ArrivalWatchState => {
   if (input.delivered && !input.watch.repeat) return 'arrived'
-  if (!input.enabled || input.watch.endedAt) return 'ended'
+  if (input.watch.endedAt) return 'ended'
   return new Date(input.watch.until).getTime() <= (input.now ?? new Date()).getTime() ? 'ended' : 'watching'
 }

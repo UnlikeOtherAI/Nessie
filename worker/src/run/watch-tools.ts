@@ -155,8 +155,9 @@ export const runListWatchesTool = async (context: BuiltinToolRuntimeContext): Pr
     const watch = readArrivalWatch(trigger.config)
     if (!watch) return []
     // The same reading as the trigger record's `watchState` (`trigger-core.ts`).
-    const state = arrivalWatchState({ watch, enabled: trigger.enabled, delivered: trigger.lastFiredAt !== null })
-    return [`- watchId=${trigger.id} | ${state} | ${watch.source} | until ${watch.until} | `
+    const state = arrivalWatchState({ watch, delivered: trigger.lastFiredAt !== null })
+    const shown = state === 'watching' && !trigger.enabled ? 'paused' : state
+    return [`- watchId=${trigger.id} | ${shown} | ${watch.source} | until ${watch.until} | `
       + `${triggerLink(trigger.id, watch.label)}${watch.from?.length ? ` | from ${watch.from.join(', ')}` : ''}`]
   })
   return { toolName: 'list_watches', inputSummary: 'watches',
@@ -173,11 +174,12 @@ export const runStopWatchTool = async (
     select: { id: true, enabled: true, config: true, updatedAt: true } })
   const watch = trigger && readArrivalWatch(trigger.config)
   if (!trigger || !watch) throw new Error(`No watch of yours with id ${id}. list_watches shows them.`)
-  if (!trigger.enabled || watch.endedAt) {
+  if (watch.endedAt) {
     return { toolName: 'stop_watch', inputSummary: id, outputPreview: `“${watch.label}” has already ended.` }
   }
+  // A paused watch stops too: stopping is final, pausing is not.
   const updated = await context.prisma.agentTrigger.updateMany({
-    where: { ...where, enabled: true, updatedAt: trigger.updatedAt,
+    where: { ...where, updatedAt: trigger.updatedAt,
       AND: [...where.AND, { config: { equals: trigger.config ?? Prisma.JsonNull } }] },
     data: { enabled: false, config: { ...(trigger.config as Record<string, unknown>),
       watch: { ...watch, endedAt: new Date().toISOString() } } as Prisma.InputJsonValue },

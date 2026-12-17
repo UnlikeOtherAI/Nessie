@@ -92,8 +92,10 @@ claim taken. A `repeat` watch wakes once for each match until it ends.
 
 The state a person sees is derived, never stored. `arrivalWatchState` gives
 `arrived` once a match has been delivered (when `lastFiredAt` is stamped) and
-`ended` when the watch has been switched off, has `endedAt`, or has passed
-`until`. Otherwise it gives `watching`. The trigger record carries it as
+`ended` when the watch has `endedAt` or has passed `until`. Otherwise it gives
+`watching`. Pausing is not ending: a paused watch stays `watching`, its trigger
+status says Paused, and Resume brings it back. `stop_watch` ends a watch
+whether or not it is paused. The trigger record carries it as
 `watchState` (`trigger-core.ts`), just as it carries `done`.
 
 ## Ending
@@ -115,8 +117,9 @@ has already spoken.
 - **Home:** the watch's trigger page, `/admin/automations/triggers/<id>`. It
   shows Watching, Arrived or Ended, then the source, account, senders, thread
   or conversation, the instructions, the end date and whether it wakes once.
-  A watch has no Edit and no Run now; the API refuses a manual fire. It cannot
-  be paused once it has arrived or ended. A person changes a watch by asking
+  A watch has no Edit and no Run now; the API refuses a manual fire. It can be
+  paused and resumed while it is watching, but not once it has arrived or
+  ended. A person changes a watch by asking
   their assistant.
 - **Doorways:** `watch_for` and `list_watches` reply with the trigger link. The
   Personal Assistant's Triggers tab lists each watch with its state and a

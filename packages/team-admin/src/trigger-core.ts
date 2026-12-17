@@ -97,14 +97,15 @@ export type TriggerRecordAudience = Record<string, never>
 /**
  * A watch has arrived once a match has been delivered, which is also when its
  * `lastFiredAt` is stamped (`trigger-run.ts`); it ends at `until` or when it
- * is stopped (docs/standards/arrival-watches.md).
+ * is stopped. Pausing leaves it watching: `status` says it is paused
+ * (docs/standards/arrival-watches.md).
  */
 const watchStateOf = (
-  trigger: { config: unknown; enabled: boolean; lastFiredAt: Date | null },
+  trigger: { config: unknown; lastFiredAt: Date | null },
 ): Pick<AgentTriggerRecord, 'watchState'> => {
   const watch = readArrivalWatch(trigger.config)
   return watch
-    ? { watchState: arrivalWatchState({ watch, enabled: trigger.enabled, delivered: trigger.lastFiredAt !== null }) }
+    ? { watchState: arrivalWatchState({ watch, delivered: trigger.lastFiredAt !== null }) }
     : {}
 }
 

@@ -40,21 +40,19 @@ test('senders are addresses or domains for email and member IDs for Slack', () =
   assert.equal(isSlackWatchSender('u012ab3cd'), false)
 })
 
-test('the state is derived: arrived once delivered, ended when off, stopped or past its date', () => {
+test('the state is derived: arrived once delivered, ended when stopped or past its date', () => {
   const before = new Date('2027-01-10T00:00:00.000Z')
   const after = new Date('2027-01-17T00:00:00.000Z')
-  assert.equal(arrivalWatchState({ watch, enabled: true, delivered: false, now: before }), 'watching')
-  assert.equal(arrivalWatchState({ watch, enabled: true, delivered: true, now: before }), 'arrived')
-  assert.equal(arrivalWatchState({ watch, enabled: false, delivered: true, now: after }), 'arrived',
-    'an answered one-shot watch stays arrived after the sweep switches it off')
-  assert.equal(arrivalWatchState({ watch, enabled: false, delivered: false, now: before }), 'ended')
-  assert.equal(arrivalWatchState({ watch: { ...watch, endedAt: until }, enabled: true, delivered: false, now: before }),
-    'ended')
-  assert.equal(arrivalWatchState({ watch, enabled: true, delivered: false, now: after }), 'ended')
+  assert.equal(arrivalWatchState({ watch, delivered: false, now: before }), 'watching')
+  assert.equal(arrivalWatchState({ watch, delivered: true, now: before }), 'arrived')
+  assert.equal(arrivalWatchState({ watch: { ...watch, endedAt: until }, delivered: true, now: after }), 'arrived',
+    'an answered one-shot watch stays arrived after the sweep ends it')
+  assert.equal(arrivalWatchState({ watch: { ...watch, endedAt: until }, delivered: false, now: before }), 'ended')
+  assert.equal(arrivalWatchState({ watch, delivered: false, now: after }), 'ended')
   const repeating = { ...watch, repeat: true }
-  assert.equal(arrivalWatchState({ watch: repeating, enabled: true, delivered: true, now: before }), 'watching',
+  assert.equal(arrivalWatchState({ watch: repeating, delivered: true, now: before }), 'watching',
     'a repeating watch keeps watching after a match')
-  assert.equal(arrivalWatchState({ watch: repeating, enabled: true, delivered: true, now: after }), 'ended')
+  assert.equal(arrivalWatchState({ watch: repeating, delivered: true, now: after }), 'ended')
 })
 
 test('the trigger record carries a watch state only from the known set', () => {
