@@ -27,7 +27,7 @@ runDatabaseTest('exact scheduled delivery is atomic with its receipt and publish
   const trigger = await prisma.agentTrigger.create({ data: { agentId: agent.id,
     type: 'scheduled', targetChannelId: channel.id, targetThreadId: thread.id, config: {} } })
   const receipt = await prisma.agentTriggerDelivery.create({ data: { triggerId: trigger.id, dedupeKey: 'one' } })
-  const input = { trigger: { id: trigger.id, agentId: agent.id, targetChannelId: channel.id, targetThreadId: thread.id },
+  const input = { trigger: { id: trigger.id, agentId: agent.id, targetChannelId: channel.id }, runThreadId: thread.id,
     deliveryId: receipt.id, organizationId: organization.id,
     message: { content: '  Dobré ráno!  ', basis: [{ scopeType: 'channel', scopeId: channel.id }], privateSources: [] } }
   await assert.rejects(prisma.$transaction(async tx => {

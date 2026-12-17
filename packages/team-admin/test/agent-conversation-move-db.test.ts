@@ -8,7 +8,9 @@ import {
   type MoveConversationUpdatesOutcome,
 } from '../src/agent-source-conversation.js'
 import { ensureSharedAgentDm } from '../src/agent-conversation.js'
-import { createSourceTrigger, reportThreadOf, withSourceRoom, type SourceSeed } from './agent-source-conversation-fixture.js'
+import {
+  conversationOf, createSourceTrigger, reportThreadOf, withSourceRoom, type SourceSeed,
+} from './agent-source-conversation-fixture.js'
 
 /**
  * "Move this to another conversation"
@@ -39,8 +41,8 @@ runDatabaseTest('the person moves everything that reports into a chat, in one wr
     const manual = await createSourceTrigger(prisma, seed, { name: 'Press me', type: 'manual',
       config: { createdByUserId: seed.personId } })
     const elsewhere = await createSourceTrigger(prisma, seed, { name: 'Stays', targetThreadId: seed.secondChatId })
-    const bound = await prisma.$transaction((tx) => ensureBoundConversation(tx, { agentId: seed.agentId,
-      channelId: seed.dmId, personUserId: seed.personId, kind: 'crm_watches' }))
+    const bound = conversationOf(await prisma.$transaction((tx) => ensureBoundConversation(tx, { agentId: seed.agentId,
+      channelId: seed.dmId, personUserId: seed.personId, kind: 'crm_watches' })))
     await prisma.agentConversationBinding.updateMany({ where: { threadId: bound.threadId },
       data: { threadId: seed.chatId } })
     const before = await reportThreadOf(prisma, own.id)
@@ -253,8 +255,8 @@ runDatabaseTest('a workflow is named only to whoever reads the team\'s workflow 
       graph: {} } })
     const installation = await prisma.workflowInstallationV2.create({ data: { revisionId: revision.id } })
     try {
-      await prisma.$transaction((tx) => ensureBoundConversation(tx, { agentId: seed.agentId, channelId: seed.dmId,
-        personUserId: seed.personId, kind: 'workflow', workflowInstallationId: installation.id }))
+      conversationOf(await prisma.$transaction((tx) => ensureBoundConversation(tx, { agentId: seed.agentId,
+        channelId: seed.dmId, personUserId: seed.personId, kind: 'workflow', workflowInstallationId: installation.id })))
       const nameFor = async (isOrganizationAdmin: boolean) => (await listConversationSources(prisma,
         { viewer: { ...personOf(seed), isOrganizationAdmin }, channelId: seed.dmId }))?.[0]?.name
       assert.equal(await nameFor(false), null)

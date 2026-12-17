@@ -12,8 +12,11 @@ export const upsertDelivery = async (
     visibilityRevision?: string | null
     payload: Prisma.InputJsonValue
     retry?: RetryContext
-    /** Stamped on a fresh occurrence only; a retry keeps the thread its occurrence was first given. */
-    runThreadId: string
+    /**
+     * Stamped on a fresh occurrence only; a retry keeps the thread its occurrence was first given. Null where the
+     * thread is not known when the row is written (a workflow run, a document review decided afterwards).
+     */
+    runThreadId: string | null
     source: string
     triggerId: string
   },

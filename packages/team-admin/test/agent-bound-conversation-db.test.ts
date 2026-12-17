@@ -6,10 +6,9 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 
 import {
   AgentSourceConversationError, ensureBoundConversation, openTriggerConversation, resolveAgentDirectRoom,
-  type BoundConversationOutcome,
 } from '../src/agent-source-conversation.js'
 import {
-  createSourceTrigger, reportThreadOf, withSourceRoom, type SourceSeed,
+  conversationOf, createSourceTrigger, reportThreadOf, withSourceRoom, type SourceSeed,
 } from './agent-source-conversation-fixture.js'
 
 /**
@@ -128,11 +127,6 @@ runDatabaseTest('the opener reads the route under the trigger\'s lock', async ()
     assert.equal((await reportThreadOf(prisma, quiet.id)).reportThreadId, null)
   })
 })
-
-const conversationOf = (outcome: BoundConversationOutcome) => {
-  assert.equal(outcome.outcome, 'conversation')
-  return outcome as Extract<BoundConversationOutcome, { outcome: 'conversation' }>
-}
 
 runDatabaseTest('a bound conversation is found again, per source, and refuses another team\'s project', async () => {
   await withSourceRoom(async (prisma, seed) => {
