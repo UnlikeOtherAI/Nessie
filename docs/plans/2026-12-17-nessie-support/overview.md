@@ -18,12 +18,18 @@ team shown. We reply from the Inbox, and they read it in their own team as
    agent's description. The person edits it and presses **Send** or
    **Don't send**. Under the field the card lists everything that goes with
    it: name, email, team, company, the agent's name, device and Nessie version.
-3. **Sent.** The card says **Reported to Nessie Support**, that they will
-   reply as soon as possible, and links to a new private chat, **Nessie
-   Support**, in that person's sidebar. The report is its first message.
-4. **The reply.** It arrives in that chat as Nessie Support, with the usual
-   unread badge and alert. The card changes to **They replied** with **Read
-   the reply**. The person can write back there at any time.
+3. **Sent.** The card says **Reported to Nessie Support** and that they will
+   reply as soon as possible. **Nessie Support** appears under Direct messages
+   in that person's sidebar, with the report as its first message.
+4. **The reply.** It arrives in that direct message as Nessie Support, with the
+   usual unread badge and alert. The card changes to **They replied** with
+   **Read the reply**. The person can write back there at any time.
+
+**The Nessie Support direct message exists only for people who have reported a
+problem.** Nobody else has it, and there is no way to open it ahead of a report.
+It is created at the first Send and stays, holding the whole history in order:
+every report, our replies and their answers. Each later report from any chat in
+that team joins it.
 
 **Not now** and **Don't send** leave one line: "Not reported. Ask Scout if you
 change your mind." No agent offers again in that conversation for 24 hours
@@ -77,13 +83,14 @@ agent behaviour prompt, voice context, delegates and history lookup. Draft:
 | Intake | `Feedback` stays the record. Website chat's `intakeCommsWebMessage` is the model for storing the message. | One intake function, called by a queue job written in the same transaction as Send. `Feedback` gains team, agent, run and conversation links. |
 | Our channel | Clients conversations, Inbox, tickets | `CommsEndpointProvider.nessie`, live only where `NESSIE_SUPPORT_ENDPOINT_ID` names our endpoint |
 | Our reply | `sendCommsWebReply`: the same claim, limits and fences, with no outside provider to call | Delivery into the person's Nessie Support chat |
-| Nessie Support chat | The external-agent direct message (`externalAgentHomeKey`): private, one per person per team, no inference | A `nessie-support` entry, and a relay that takes what they type or attach to our Inbox without starting a run |
+| Nessie Support direct message | The external-agent direct message (`externalAgentHomeKey`): private, one per person per team, no inference | A `nessie-support` entry, created by the intake at the first Send and never in advance, and a relay that takes what they type or attach to our Inbox without starting a run |
 | CRM | `website-chat-crm-capture.ts`: find the person by email or create them, log the activity, link the contact. `addContactListMembers` for the list. | The **internal contact** mark (an `internal` choice on the CRM's `source` field, written the way `inbound` is), company affiliation and a team field, all by the same job; a Team column on the list |
 | Alerts | `clients_attention` bell rows and the `pushClientsAttention` switch ([user alerts](../../standards/user-alerts.md)) | A new cause: a Nessie Support report or answer waiting for us |
 
-**One chat per person per team is one thread in our Inbox.** A new report while
-that conversation is open joins it. After **Resolve**, the next one opens a new
-conversation. Each report can still go to its own ticket, because triage works
+**One direct message per person per team is one thread in our Inbox.** A new
+report while that conversation is open joins it. After **Resolve**, the next one
+opens a new conversation on our side, while their direct message keeps the
+whole history. Each report can still go to its own ticket, because triage works
 on messages. Someone who writes from two teams is one customer with two
 threads.
 

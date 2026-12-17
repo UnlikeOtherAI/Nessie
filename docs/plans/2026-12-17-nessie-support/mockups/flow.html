@@ -132,7 +132,7 @@ const card = () => {
     <div class="acts"><button class="btn p" data-do="send" ${s.draft.trim() ? '' : 'disabled'}>Send</button><button class="btn" data-do="no">Don’t send</button></div></div>`
   return `<div class="card"><div class="ct"><b>Reported to Nessie Support</b><span class="pill ${replied() ? 'new' : 'ok'}">${replied() ? 'They replied' : 'Sent'}</span></div>
     <p class="sent">${esc(s.log[0].text.split(/\n/)[0])}</p>
-    <div class="acts"><button class="btn" data-do="open-support">${replied() ? 'Read the reply' : 'Open Nessie Support'}</button>${replied() ? '' : '<span class="fine" style="margin:0">They will reply as soon as possible, in your Nessie Support chat.</span>'}</div></div>`
+    <div class="acts"><button class="btn" data-do="open-support">${replied() ? 'Read the reply' : 'Open Nessie Support'}</button>${replied() ? '' : '<span class="fine" style="margin:0">They will reply as soon as possible, in your direct messages.</span>'}</div></div>`
 }
 
 const side = (on) => `<nav class="side" aria-label="Channels"><div class="team"><i style="background:#b45309">D</i>Design, Acme</div>
@@ -146,9 +146,9 @@ const screens = {
     <div class="msg">${av('scout')}<div><div class="by">Scout<time>14:03</time></div><p>Sorry, that is a real problem. The table has 212 rows and the file has 172, so the export itself loses them and I can’t fix that. Here is the full list as CSV, so you can resend it now.</p><span class="file"><b>CSV</b>suppliers.csv<small>212 rows</small></span>${card()}</div></div>
     </div><div class="box"><textarea rows="1" placeholder="Message # suppliers" aria-label="Message"></textarea></div></div></div>`,
 
-  support: () => `<div class="app">${side('support')}<div class="col"><div class="head">${av('ns')}<div class="sp"><h3>Nessie Support</h3><small>The people who make Nessie. Only you see this chat.</small></div></div>
+  support: () => `<div class="app">${side('support')}<div class="col"><div class="head">${av('ns')}<div class="sp"><h3>Nessie Support</h3><small>The people who make Nessie. Only you see these messages.</small></div></div>
     ${s.log.length ? `<div class="feed">${s.log.map((m, i) => `<div class="msg">${av(m.from === 'us' ? 'ns' : 'jana')}<div><div class="by">${m.from === 'us' ? 'Nessie Support' : 'Jana Nováková'}<time>${m.at}</time></div>${i ? '' : '<div class="from">Report, written with Scout</div>'}<p>${esc(m.text)}</p></div></div>`).join('')}</div>
-    <div class="box"><textarea rows="2" id="jana" data-bind="jana" placeholder="Message Nessie Support" aria-label="Message Nessie Support">${esc(s.jana)}</textarea><button class="btn p" data-do="jana-send" ${s.jana.trim() ? '' : 'disabled'}>Send</button></div>` : '<div class="empty"><b>Nothing here yet</b><span>This chat appears in Jana’s sidebar when she sends her first report.</span></div>'}</div></div>`,
+    <div class="box"><textarea rows="2" id="jana" data-bind="jana" placeholder="Message Nessie Support" aria-label="Message Nessie Support">${esc(s.jana)}</textarea><button class="btn p" data-do="jana-send" ${s.jana.trim() ? '' : 'disabled'}>Send</button></div>` : ''}</div></div>`,
 
   inbox: () => s.log.length ? `<div class="inbox"><div class="col"><div class="head">${av('jana')}<div class="sp"><h3>Jana Nováková</h3><small>Design, Acme · through Nessie Support</small></div>
     ${s.ticket ? '<span class="pill w">Ticket: To do</span>' : '<button class="btn" data-do="ticket">Create ticket</button>'}</div>
@@ -168,8 +168,8 @@ const screens = {
     <tr><td><span class="n">${av('mo', 's')}Maya Okafor</span></td><td>Studio, Events<small>Fern &amp; Co</small></td><td class="hide">maya@fern.example</td><td>3 Dec</td></tr></tbody></table></div>`,
 }
 
-const hint = () => s.view === 'chat' ? (s.mates ? 'This is all that everyone else in # suppliers sees.' : { offer: 'Press Yes, report it.', write: 'Edit the report if you like, then press Send.',
-    declined: 'Scout drops it and does not bring it up again in this chat.', sent: replied() ? 'The card now says They replied. Press Read the reply.' : 'Sent. Open the Clients Inbox to see it arrive.' }[s.card])
+const hint = () => s.view === 'chat' ? (s.mates ? 'This is all that everyone else in # suppliers sees.' : { offer: 'Jana has never reported anything, so she has no Nessie Support DM. Press Yes, report it.', write: 'Edit the report if you like, then press Send.',
+    declined: 'Scout drops it and does not bring it up again in this chat.', sent: replied() ? 'The card now says They replied. Press Read the reply.' : 'Sent. Nessie Support is now in Jana’s direct messages, and the report is in your Clients Inbox.' }[s.card])
   : s.view === 'support' ? (replied() ? 'Jana can answer here. It lands in your Inbox.' : s.log.length ? 'Your replies will appear here.' : '')
   : s.view === 'inbox' ? (replied() ? 'Open Jana’s Nessie Support chat to see your reply.' : s.log.length ? 'Write a reply and press Send. The rest of the Inbox stays as it is today.' : '') : 'One row per person, with every team they write from.'
 // The mock-up's own side button: a second look at the same moment, or text to save typing.
@@ -178,7 +178,7 @@ const extra = () => s.view === 'chat' && s.card !== 'declined' ? ['mates', s.mat
 
 const draw = () => {
   const tab = (id, label, dot) => `<button type="button" class="view" aria-pressed="${s.view === id}" data-view="${id}">${label}${dot ? '<span class="dot" role="img" aria-label="New"></span>' : ''}</button>`
-  $('views').innerHTML = `<div class="owner"><span>What Jana sees, at Acme</span><div>${tab('chat', 'Team chat')}${tab('support', 'Nessie Support chat', s.newSupport)}</div></div>
+  $('views').innerHTML = `<div class="owner"><span>What Jana sees, at Acme</span><div>${tab('chat', 'Team chat')}${s.log.length ? tab('support', 'Nessie Support DM', s.newSupport) : ''}</div></div>
     <div class="owner"><span>What you see, at UnlikeOtherAI</span><div>${tab('inbox', 'Clients Inbox', s.newInbox)}${tab('crm', 'Nessie customers')}</div></div>`
   $('screen').innerHTML = screens[s.view]()
   $('hint').textContent = hint()
