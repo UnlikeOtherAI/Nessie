@@ -6,6 +6,7 @@
   "where": {
     "title": "Hvor du finner det",
     "items": [
+      "Åpne Arbeid under Dev og velg Arbeidsflyter. Start med en mal eller et tomt lerret. Trykk på et trinn for å redigere det. Lagre utkastet og publiser en versjon. Rediger planen for saken under avhengighetene.",
       "Åpne <strong>Dev</strong> i hovedsidemenyen, under <strong>Prosjekter</strong>. Den åpnes på <strong>Arbeid</strong>.",
       "Devs meny har tre sider, <strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, deretter <strong>Venter på deg</strong> og <strong>Saker som pågår</strong> med én rad per sak. Kodeøktene på datamaskinene dine står etter dem.",
       "På en telefon åpnes Dev på menyen. Velg <strong>Arbeid</strong> eller en sak derfra.",

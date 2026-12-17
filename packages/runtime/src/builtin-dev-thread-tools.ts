@@ -22,6 +22,7 @@ export const DEV_THREAD_TOOLS = [
     + 'Use an advertised effort or the exact offered option ID. Retry a lost reply with the identical arguments and key. '
     + 'Never ask the writer to install tools, use personal credentials, open another PR or merge.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' },
+      workUnitId: { type: 'string', format: 'uuid', description: 'An admitted work unit of this ticket.' },
       t3ProjectId: { type: 'string', description: 'The T3 project id in that environment.' }, requestKey, message,
       title: { type: 'string' }, sourceDelegationIds, role: { type: 'string', enum: ['implementer'] }, modelSelection,
       workspaceStrategy: { type: 'object', properties: { type: { type: 'string', enum: ['worktree'] } }, required: ['type'] },
@@ -44,7 +45,9 @@ export const DEV_THREAD_TOOLS = [
     ['machineId', 'operation', 'component', 'version'], false),
   tool('dev_thread_review', 'Review the published ticket head',
     'Start an independent T3 review on a separate worktree pinned to the published head. Repeat while pending and after each push. Use the returned review sessionId for delivery decisions.',
-    { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' } }, ['sessionId', 'head'], false),
+    { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' },
+      workflowRequestId: { type: 'string', format: 'uuid', description: 'Only for a requested workflow review. Reuse its exact request ID.' } },
+    ['sessionId', 'head'], false),
   tool('dev_thread_publish', 'Publish ticket pull request',
     'After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover this ticket’s one PR. Retry with the same head after a lost reply.',
     { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' } },

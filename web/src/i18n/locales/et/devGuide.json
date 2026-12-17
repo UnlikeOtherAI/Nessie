@@ -6,6 +6,7 @@
   "where": {
     "title": "Kust selle leiad",
     "items": [
+      "Avage jaotises Dev töövaade ja valige töövood. Alustage mallist või tühjalt lõuendilt. Muutmiseks puudutage sammu. Salvestage mustand ja avaldage versioon. Pileti plaani saate muuta selle sõltuvuste all.",
       "Ava põhikülgribal <strong>Dev</strong>, jaotise <strong>Projects</strong> (Projektid) all. See avaneb lehel <strong>Work</strong> (Töö).",
       "Devi menüüs on kolm lehte, <strong>Work</strong>, <strong>Machines</strong> (Masinad) ja <strong>Failing CI</strong> (Ebaõnnestuv CI), seejärel <strong>Needs you</strong> (Vajab sind) ja <strong>Tickets in progress</strong> (Töös olevad piletid), igal piletil oma rida. Nende järel on sinu arvutite kodeerimisseansid.",
       "Telefonis avaneb Dev menüüga. Vali sealt <strong>Work</strong> või pilet.",

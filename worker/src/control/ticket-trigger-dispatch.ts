@@ -1,4 +1,5 @@
 import { resolveTicketAuthorizerPerson } from './ticket-authorizer-people.js'
+import { dispatchWorkflowTicketEvent } from './workflow-ticket-events.js'
 import { dispatchBoardResearch } from './board-research-dispatch.js'
 import { QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
@@ -276,6 +277,10 @@ export const dispatchTicketEvent = async (
   options: TicketDispatchOptions = {},
 ): Promise<void> => {
   const event = await readEvent(prisma, job)
+  if (event && !options.retry && !options.seam && !event.requestedTriggerId &&
+    ['created', 'assigned', 'column_entered'].includes(event.eventType)) {
+    await dispatchWorkflowTicketEvent(prisma, job, options.humanAuthorityAdmission)
+  }
   const triggers = event
     ? await prisma.agentTrigger.findMany({
         where: {

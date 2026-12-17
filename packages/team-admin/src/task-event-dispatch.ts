@@ -30,6 +30,7 @@ import { resolveTaskHomeBoard } from './board-placement.js'
  * steer work — is the dispatcher's, read afresh when it runs.
  */
 export type TaskEventWriter = Pick<Prisma.TransactionClient, 'taskEvent' | 'task' | 'board' | 'agentTrigger' | '$executeRaw'>
+  & Partial<Pick<Prisma.TransactionClient, 'workflowBinding'>>
 
 /**
  * The description a `detail_edited` event wrote, as a hash: history never
@@ -145,7 +146,15 @@ const enqueueTicketTriggerDispatch = async (
     ] },
     select: { id: true },
   })
-  if (!trigger) return
+  if (!trigger) {
+    if (!tx.workflowBinding || !['created', 'assigned', 'column_entered'].includes(input.eventType)) return
+    const ticket = await tx.task.findFirst({ where: { id: input.taskId, projectId: scope.projectId },
+      select: { project: { select: { teamId: true } } } })
+    const teamId = ticket?.project?.teamId
+    if (!teamId || !await tx.workflowBinding.findFirst({ where: { installation: {
+      revokedAt: null, grantId: { not: null }, revision: { definition: { teamId, organizationId: scope.organizationId } },
+    } }, select: { id: true } })) return
+  }
   const payload: TriggerTicketDispatchJobPayload = {
     organizationId: scope.organizationId,
     taskEventId: input.taskEventId,

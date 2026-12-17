@@ -6,6 +6,7 @@
   "where": {
     "title": "Kde ho nájdete",
     "items": [
+      "V časti Vývoj otvorte Prácu a vyberte Pracovné postupy. Začnite šablónou alebo prázdnym plátnom. Ťuknutím upravte krok. Uložte koncept a publikujte verziu. Plán tiketu upravíte v jeho závislostiach.",
       "Otvorte <strong>Dev</strong> v hlavnom bočnom paneli pod položkou <strong>Projekty</strong>. Otvorí sa na stránke <strong>Práca</strong>.",
       "Ponuka sekcie Dev má tri stránky, <strong>Práca</strong>, <strong>Stroje</strong> a <strong>Zlyhávajúce CI</strong>, potom <strong>Potrebujú vás</strong> a <strong>Rozpracované tikety</strong> s jedným riadkom na tiket. Za nimi sú programátorské relácie na vašich počítačoch.",
       "Na telefóne sa Dev otvorí na svojej ponuke. Vyberte v nej <strong>Prácu</strong> alebo tiket.",

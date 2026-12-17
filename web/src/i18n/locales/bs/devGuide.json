@@ -6,6 +6,7 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
+      "U odjeljku Dev otvorite Rad i odaberite Tokovi rada. Počnite od predloška ili praznog platna. Dodirnite korak za uređivanje. Sačuvajte nacrt i objavite verziju. Plan tiketa uredite u njegovim zavisnostima.",
       "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
       "Meni odjeljka Dev ima tri stranice, <strong>Rad</strong>, <strong>Mašine</strong> i <strong>CI koji ne prolazi</strong>, zatim <strong>Treba vas</strong> i <strong>Tiketi u toku</strong> s po jednim redom za svaki tiket. Iza njih su navedene programerske sesije na vašim računarima.",
       "Na telefonu se Dev otvara na svom meniju. Odatle izaberite <strong>Rad</strong> ili tiket.",

@@ -6,6 +6,7 @@
   "where": {
     "title": "Où le trouver",
     "items": [
+      "Dans Dev, ouvrez Travail puis Flux de travail. Partez d’un modèle ou d’un canevas vierge. Touchez une étape pour la modifier. Enregistrez le brouillon puis publiez une version. Modifiez le plan du ticket dans ses dépendances.",
       "Ouvrez <strong>Dev</strong> dans la barre latérale principale, sous <strong>Projets</strong>. Il s’ouvre sur <strong>Travail</strong>.",
       "Le menu de Dev a trois pages, <strong>Travail</strong>, <strong>Machines</strong> et <strong>Échecs CI</strong>, puis <strong>Vous attend</strong> et <strong>Tickets en cours</strong> avec une ligne par ticket. Viennent ensuite les sessions de programmation sur vos ordinateurs.",
       "Sur un téléphone, Dev s’ouvre sur son menu. Choisissez-y <strong>Travail</strong> ou un ticket.",

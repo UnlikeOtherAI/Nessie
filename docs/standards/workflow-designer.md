@@ -11,27 +11,42 @@ is about the picture a person works in.
 
 ## Where the designer is
 
-- Admin's Workflows item sits below Agents and above Computers. It opens
-  Automations on the Workflows tab; New workflow and Open in designer lead
-  into the existing canvas. The Agents header has no Automations link.
-- The visual designer **needs a wide screen**: it exists on the two-column
-  (`split`) navigation layout only. The one answer is
-  `useWorkflowDesignerAvailable()`
-  (`components/features/workflow-designer/designer-availability.ts`), and
-  **every doorway reads it**: Automations' New workflow, a workflow's Open in
-  designer, the list's empty line (which says to build one on a tablet or a
-  computer instead of "in the designer") and a chat card's Open in Admin. On a
-  phone none of them is drawn. A doorway that decides this for itself is the
-  fork Rule zero forbids.
-- The designer's **own address** on a phone — a deep link, a bookmark — draws
-  no canvas: a header with Back and one sentence saying the designer needs a
-  larger screen and to open the workflow on a tablet or a computer
-  (`workflow-designer-unavailable`). It never half-renders; a canvas that
-  cannot be panned with a thumb while a sheet covers it is not a smaller
-  designer, it is a broken one.
-- A tablet (`split`, 768 px and up) is the smallest screen that draws it,
-  with the settings beside the canvas and the palette's flyouts and the step
-  menu as bottom sheets under a finger.
+- Open Workflows from Dev Work or Agents. A Dev ticket opens Ticket dependencies
+  for that ticket. The v2 designer uses the same canvas as sequential workflows.
+  Team and decisions edits the definition. Ticket dependencies edits the plan.
+  Both views save the shared contract, including optional world coordinates.
+  In Ticket dependencies, Work units switches the same canvas to repository
+  branches. Waits for sets the predecessor and the state that releases the
+  branch. Unit coordinates are keyed by logical ID in the plan. When a run
+  starts it remaps units, edges and coordinates together.
+- A staging wait checks each branch independently. A changed deployment ID
+  reopens dependent decisions even when the head SHA stays the same.
+  Opening a pending run shows the question or hold reason. Only the
+  responsible person can approve a hold. Resuming a run leaves it in place.
+- Every width draws the graph. Touch starts in Move mode. Tap a card to select
+  it or choose it from the step picker. Select an output and destination, or
+  choose a predecessor and required state in Waits for. Tap a line to select it,
+  then use Remove connection. On phones the inspector sits below the canvas.
+  Fit measures the space remaining after the sheet opens.
+- A monitor watches nodes over dotted lines. It never participates in a join.
+  A repair return belongs in a bounded loop with an exhaustion path. An ordinary
+  edge cannot introduce a cycle. Review is a single role with ordered scenarios.
+  A ticket writer keeps its original session through review and change requests,
+  including those after publication. Done is the settlement boundary. Never
+  draw a shorter session lane around an intermediate group of steps.
+- A request in the responsible person's private conversation opens the pinned
+  revision, even after another revision has been published. Close run returns
+  to the editable draft. A child workflow has a manual entry and a published
+  revision in the same team. Its approvals use a path within the parent run.
+- The Security Audit starter asks a read-only question about projected ticket
+  fields. The hosted classifier has no ticket, repository or session tools.
+  A workflow that needs a repository review can use a T3 role instead.
+- Signed alerts, repository events and UTC schedules go through the same
+  bindings as ticket events. The installation grant identifies the responsible
+  person. A missing or revoked grant cannot authorize execution. Repeated
+  error reports share an issue key unless regression detection includes
+  a different release SHA. Schedule ticks coalesce after downtime.
+- V2 uses explicit Save and Publish. The following autosave rule applies to v1.
 - **A saved workflow has no Save.** It saves itself shortly after each change
   (never mid-drag), and the header's line says where that stands. A new one is
   held as a local draft until **Create workflow**, the header's one button for
@@ -49,7 +64,7 @@ is about the picture a person works in.
   which one to call. The canvas was a fixed box before this — a step dragged
   past its edge was clamped, and a workflow wider than the window could not be
   reached at all.
-- **Zoom is bounded**: `MIN_ZOOM` is 0.4 and `MAX_ZOOM` is 2. Below two fifths
+- **Zoom is bounded**: `MIN_ZOOM` is 0.2 and `MAX_ZOOM` is 2. Below one fifth
   a step is a sliver and its name is gone; above twice, three steps no longer
   fit a laptop window abreast. Every path to a zoom — wheel, pinch, keys, the
   cluster, fit — goes through `clampZoom`, so no gesture reaches past either
@@ -227,13 +242,13 @@ Back.
 It pins what a settled screenshot cannot show: a saved workflow opening fitted
 with every step on screen, an agent-written sequence opening as a chain with
 its trigger first, the wheel panning and Shift + wheel panning sideways, Ctrl +
-wheel zooming around the pointer and stopping at 200% and 40%, two fingers
+wheel zooming around the pointer and stopping at 200% and 20%, two fingers
 pinching, the arrow leaving a background drag alone and the hand panning from
 the background and from a step without grabbing it, `V`, `H` and Space held,
 the keyboard's `-`, `0` and `1`, each control of the cluster, 44 px controls under
 a finger, a step dragged at 51% moving the pointer's distance divided by the
 zoom and that position being what autosave writes, a click or a tap opening
-the settings beside the canvas, a phone's address drawing no canvas, a step added from
+the settings beside the canvas, a phone drawing the same canvas, a step added from
 the palette landing in the middle of the view, from a right-click landing at
 the pointer, and from a step's "+" landing one column after it and connected
 with no trigger offered, a step's own menu on right-click, and Delete asking
@@ -243,3 +258,38 @@ diagram over the same renderer. The unit tests are
 `admin/test/workflow-viewport.test.ts` (the viewport's arithmetic) and
 `admin/test/workflow-designer-structure.test.ts` (parsing, layout and the
 chain rule).
+
+### Active session supervision
+
+Use a top-level `monitor_progress` observer for the assigned writer. It is outside
+the DAG and cannot supply readiness, launch a session, send instructions, approve
+a change or merge a pull request. The default sample is four activities and 320
+characters per activity. Validation caps these at five and 1,000. The poller uses
+a single forward read with `afterPosition`, never the backwards history walker.
+The configured position is a lower bound. A separate durable cursor belongs to
+each writer, monitor and turn. Only the position, check time and alert category
+are retained.
+
+A quiet interval can signal a stall. When the decision model is available, the
+authorized coordinator can also receive a warning about repeated shell polls,
+cascading builds or work drifting off course. The model sees only redacted,
+project-disclosable excerpts. Repeated identical concerns stay quiet until the
+condition changes. Steering remains a separate decision of the assigned agent.
+
+## Recovery and permissions
+
+The selected team and ticket entitlement control reads of a ticket plan, blockers
+and evidence. Only managers may change a plan. The designer keeps pan and zoom
+available on a read-only plan. Dashed arrows show bounded returns and dotted
+lines show observers. Neither kind counts as a dependency.
+
+A failed validation or read retains a step error and supports Retry. Denied
+authority pauses the run until the original person restores access and resumes.
+A lost commit reply requires reconciliation. Resume checks the same operation
+and its durable receipt before continuing. Cancel stops the workflow without
+claiming to undo a committed action. A missing notification destination fails
+the step and marks the installation for repair.
+
+Waiting edges recheck merged, deployed and approved evidence. Each unit gets
+its own current context. A ticket-wide decision requires agreement across the
+units. Staging guards remember deployment identity even on approval steps.

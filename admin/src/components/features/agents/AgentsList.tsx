@@ -21,6 +21,7 @@ import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
 export const AgentsList = () => {
   const { t } = useTranslation('agents')
   const navigate = useOpenRoute()
+  const { t: workflow } = useTranslation('workflows')
   const { token } = useAuthSession()
   const [initialState] = useState(loadAgentsListState)
   // `scope` in the URL, seeded from the session ledger: a pasted
@@ -55,6 +56,9 @@ export const AgentsList = () => {
     <div className="settings-page agents-admin-home flex h-full flex-col">
       <ScreenHeader
         actions={[{
+          id: 'workflows', label: workflow('workflows'), priority: 80,
+          onSelect: () => void navigate('/admin/automations/workflows/designer?schema=2'),
+        }, {
           icon: 'plus',
           id: 'new-agent',
           label: t('list.newAgent'),

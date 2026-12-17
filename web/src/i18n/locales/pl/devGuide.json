@@ -6,6 +6,7 @@
   "where": {
     "title": "Gdzie go znaleźć",
     "items": [
+      "W sekcji Dev otwórz Pracę i wybierz Przepływy pracy. Zacznij od szablonu lub pustego obszaru roboczego. Dotknij kroku, aby go edytować. Zapisz szkic i opublikuj wersję. Plan zgłoszenia zmienisz w jego zależnościach.",
       "Otwórz <strong>Dev</strong> w głównym pasku bocznym, pod <strong>Projects</strong> (Projekty). Otwiera się na <strong>Work</strong> (Praca).",
       "Menu Dev ma trzy strony: <strong>Work</strong>, <strong>Machines</strong> (Maszyny) i <strong>Failing CI</strong> (Nieudane CI), potem <strong>Needs you</strong> (Czeka na ciebie) i <strong>Tickets in progress</strong> (Zgłoszenia w toku) z jednym wierszem na zgłoszenie. Dalej są sesje programistyczne na twoich komputerach.",
       "Na telefonie Dev otwiera się na swoim menu. Wybierz w nim <strong>Work</strong> albo zgłoszenie.",

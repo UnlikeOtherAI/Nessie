@@ -1,3 +1,4 @@
+import { refreshUnitChecks } from '../run/workflow-unit-authority.js'
 import { Prisma } from '@prisma/client'
 import type { RepositoryFeedbackHistory } from '@nessie/schemas'
 import { DeliveryShaSchema } from '@nessie/schemas'
@@ -37,6 +38,7 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
     await lockFeedback(tx, claim, scope.writer)
     const live = await readDeliveryScope(tx, deps, claim)
     if (!live || !sameFeedbackScope(scope, live)) return
+    await refreshUnitChecks(tx, live.writer, live.source.provider, String(live.source.generation), remote)
     const state = stateOf(live)
     state.readAfter = readAfter
     const sameConnection = state.generation === live.source.generation && state.launchRevision === live.launchRevision
@@ -55,7 +57,9 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
     if (!remote) {
       if (state.status !== 'unverified' || !sameConnection) {
         await addHistory(history(live, 'unverified'), false)
-        await tx.agentTicketWork.update({ where: { id: live.writer.workId }, data: { lastChecks: Prisma.DbNull } })
+        if (live.writer.workUnitId) await tx.workUnit.update({ where: { id: live.writer.workUnitId,
+          generation: live.writer.generation }, data: { lastChecks: Prisma.DbNull } })
+        else await tx.agentTicketWork.update({ where: { id: live.writer.workId }, data: { lastChecks: Prisma.DbNull } })
       }
       state.status = 'unverified'
       await save(tx, claim, state)
@@ -83,10 +87,14 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
         pending: verified.filter(check => check.state === 'pending' || check.state === 'unknown').length,
       }
       const incompleteCI = snapshot.incomplete.some(lane => ['actions', 'statuses', 'checks'].includes(lane))
-      await tx.agentTicketWork.update({ where: { id: live.writer.workId }, data: {
+      const data = {
         lastPrState: snapshot.state.toUpperCase(), prSeenAt: new Date(),
         lastChecks: incompleteCI && !counts.failed ? Prisma.DbNull : counts,
-        ...await forgejoDeliveryReceipt(tx, live.writer, remote),
+      }
+      if (live.writer.workUnitId) await tx.workUnit.update({ where: { id: live.writer.workUnitId,
+        generation: live.writer.generation }, data })
+      else await tx.agentTicketWork.update({ where: { id: live.writer.workId }, data: {
+        ...data, ...await forgejoDeliveryReceipt(tx, live.writer, remote),
       } })
     }
     state.status = 'confirmed'
@@ -136,7 +144,9 @@ async function reconcileRetiredFeedback(deps: FeedbackDeps, claim: FeedbackClaim
         launchRevision: fresh.launchRevision, source: feedbackSource, subjectKey: writer.id, payload,
         status: 'delivered', deliveredAt: new Date() } })
       await recordFeedbackEvent(tx, writer, claim.repositoryTriggerId, payload)
-      await tx.agentTicketWork.updateMany({ where: { id: writer.workId, projectId: writer.projectId,
+      if (writer.workUnitId) await tx.workUnit.updateMany({ where: { id: writer.workUnitId, generation: writer.generation,
+        pullRequestUrl: writerPullRequestUrl(writer) }, data: { lastPrState: remote.state.toUpperCase(), prSeenAt: new Date() } })
+      else await tx.agentTicketWork.updateMany({ where: { id: writer.workId, projectId: writer.projectId,
         pullRequestUrl: writerPullRequestUrl(writer) }, data: { lastPrState: remote.state.toUpperCase(),
         prSeenAt: new Date(), ...await forgejoDeliveryReceipt(tx, writer, remote) } })
       state.snapshot = remote

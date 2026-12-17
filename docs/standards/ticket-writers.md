@@ -1,6 +1,6 @@
 # Ticket coding sessions
 
-Dev Work and the board ticket display one writer's repository, branch, generation and T3 session.
+Each work unit reserves one repository, branch, generation and writer session. Legacy writers without a unit stay exclusive across the ticket.
 The configured model comes from the launch receipt. A started run with the matching run ID supplies
 the last run's model. Missing effort stays unknown. A T3 thread can have no parent. The external
 launch endpoint creates a top-level thread and cannot guarantee a separate child.
@@ -209,3 +209,34 @@ another. A stopped queue stays stopped. Retirement releases its reservation
 after T3 confirms archival and no active run. A model change request may be
 recorded after a turn ends. The current Nessie transport defers the change and
 retains the same writer and original model receipt.
+
+## Workflow work units
+
+The reservation transaction checks the active ticket assignment and matches
+the run, selected team, canonical host and numeric repository ID, workspace
+and issued branch. Each unit uses the ref nessie/<ticket>/<unit>. The partial
+unique indexes protect both the unit and repository branch across all tickets.
+Read-only reviewers do not reserve writer slots. A unitless reservation,
+including an ambiguous older launch, blocks every new unit of its ticket.
+Neither a new head nor a review request releases a writer. Return changes
+to its existing session and keep the independent publication and archive
+checks in force through Done. For a work unit, a legacy trigger's earlier
+end column cannot retire the writer. A Done column ends the assignment and
+the ordinary reconciliation sweep verifies archival before release. Explicit
+withdrawal, revoked access and archival still stop work.
+
+## Workflow requests and evidence
+
+A v2 writer request belongs to the ticket assignment and the responsible person on the pinned installation. Each work unit has its own branch and a stable request key. The worker wakes the existing ticket agent. Only the ordinary ticket tools may start, recover or continue a session. A delivery receipt proves the wake, while the matching T3 turn proves completion. A change request sends a new turn to the original writer. A lost launch reply reuses its key and frozen selection.
+
+Review slots use independent request IDs derived from the run, unit, visit, scenario, head and participant. The ticket agent supplies that ID to `dev_thread_review`. The worker checks the current assignment, policy and published head, then freezes the allowed model before launch. These reviews run on separate worktrees with T3 approval controls. They cannot substitute for a person's decision or overwrite the ticket delivery policy.
+
+The repository feedback reader replaces CI observations for that exact generation and head. Partial observations withdraw previous CI success. A new head clears the unit's previous evidence. Resuming a run checks previously consumed results and reopens downstream decisions when their evidence changed.
+
+For a staging readiness check, set `stagingVersionUrl` on the operator-approved dedicated workspace. It must be a public HTTPS address without credentials, a query string or a fragment. The worker reads at most 4 KiB of JSON without redirects. Return a full lowercase commit hash in `versionSha` and optionally a stable `deploymentId`. An unreadable or different version leaves the wait pending. The workflow cannot supply a URL or attest the result.
+
+For a WorkUnit, publication claims, PR URLs, checks and delivery receipts belong
+to the unit. The assignment remains the source of the ticket-wide hold. An
+unresolved publication blocks another POST on that unit. Legacy unscoped
+publications retain the ticket lock. Matching review requests use the unit,
+generation and head, so a sibling push cannot rotate their identities.

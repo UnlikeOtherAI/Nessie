@@ -23,9 +23,9 @@ const STEP_RUN_COLORS: Record<WorkflowStepRunRecord['status'], string> = {
   blocked: 'var(--warning)',
   completed: 'var(--success)',
   failed: 'var(--danger)',
-  pending: 'var(--muted)',
+  pending: 'var(--tx2)',
   running: 'var(--warning)',
-  skipped: 'var(--muted)',
+  skipped: 'var(--tx2)',
 }
 
 /** Where the "+" that adds the next step sits, right of an open output. */
@@ -51,6 +51,7 @@ type WorkflowCanvasNodeProps = {
   selectedNodeId: string | null
   stepRun?: WorkflowStepRunRecord
   isDragging: boolean
+  onNodeActivate?: (nodeId: string) => void
   onNodePointerDown: (
     event: ReactPointerEvent<HTMLDivElement>,
     nodeId: string,
@@ -79,6 +80,7 @@ export const WorkflowCanvasNode = ({
   selectedNodeId,
   stepRun,
   isDragging,
+  onNodeActivate,
   onNodePointerDown,
   onConnectionStart,
   onAddAfter,
@@ -108,7 +110,7 @@ export const WorkflowCanvasNode = ({
     invalidDraftTarget?.nodeId === node.id &&
     invalidDraftTarget.kind === 'output'
   const isSelected = selectedNodeId === node.id
-  const metaDetail = getWorkflowNodeDetail(node, sourceLabel)
+  const metaDetail = node.meta === 'v2' ? sourceLabel : getWorkflowNodeDetail(node, sourceLabel)
   // Screen-sized controls undo the world's zoom so they stay the same size.
   const unscaled = `scale(${1 / zoom})`
 
@@ -136,7 +138,7 @@ export const WorkflowCanvasNode = ({
         <div
           className={[
             'absolute -top-9 right-0 flex items-center rounded-md border border-[var(--line)]',
-            'bg-[var(--surface-inverse)] p-0.5 shadow-[0_1px_2px_var(--scrim-weak)] transition-opacity',
+            'bg-[var(--panel)] p-0.5 shadow-[0_1px_2px_var(--scrim-weak)] transition-opacity',
             isSelected
               ? 'opacity-100'
               : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 '
@@ -146,7 +148,7 @@ export const WorkflowCanvasNode = ({
         >
           <button
             aria-label={t('removeStep')}
-            className="workflow-node-action inline-flex items-center justify-center rounded text-[var(--ink)] hover:bg-[var(--surface-inverse-2)] hover:text-[var(--danger)]"
+            className="workflow-node-action inline-flex items-center justify-center rounded text-[var(--tx)] hover:bg-[var(--main-hover)] hover:text-[var(--danger)]"
             onClick={() => onRemove(node.id)}
             title={t('removeStep')}
             type="button"
@@ -158,7 +160,7 @@ export const WorkflowCanvasNode = ({
 
       <div
         className={[
-          'flex h-full select-none items-start border bg-[var(--surface-inverse)] pr-3',
+          'flex h-full select-none items-start border bg-[var(--panel)] pr-3',
           'shadow-[0_1px_2px_var(--scrim-weak)] transition-[border-color,box-shadow]',
           isTrigger ? 'rounded-l-[28px] rounded-r-xl pl-3' : 'rounded-xl pl-2.5',
           readOnly ? '' : 'cursor-grab active:cursor-grabbing',
@@ -184,8 +186,11 @@ export const WorkflowCanvasNode = ({
           <Icon name={theme.icon} size="md" title={t(node.type)} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-semibold leading-4 text-[var(--ink)]">
-            {node.label}
+          <span className="block truncate text-[13px] font-semibold leading-4 text-[var(--tx)]">
+            {onNodeActivate && !readOnly
+              ? <button type="button" className="block w-full truncate text-left"
+                onClick={event => { if (event.detail === 0) onNodeActivate(node.id) }}>{node.label}</button>
+              : node.label}
           </span>
           {stepRun ? (
             <span
@@ -204,7 +209,7 @@ export const WorkflowCanvasNode = ({
               </span>
             </span>
           ) : metaDetail ? (
-            <span className="mt-0.5 block truncate text-[11px] leading-4 text-[var(--muted)]">
+            <span className="mt-0.5 block truncate text-[11px] leading-4 text-[var(--tx2)]">
               {metaDetail}
             </span>
           ) : null}
@@ -267,7 +272,7 @@ export const WorkflowCanvasNode = ({
                 ? 'var(--danger-strong)'
                 : hasOutgoingConnection || isHoveredOutput
                   ? theme.border
-                  : 'var(--surface-inverse)',
+                  : 'var(--panel)',
               borderColor: isInvalidOutputTarget ? 'var(--danger-strong)' : theme.border,
             }}
           />
@@ -283,7 +288,7 @@ export const WorkflowCanvasNode = ({
           />
           <button
             aria-label={t('addStepAfter', { node: node.label })}
-            className="workflow-node-action absolute top-1/2 inline-flex items-center justify-center rounded-full border border-dashed border-[var(--border-strong)] bg-[var(--surface-inverse)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            className="workflow-node-action absolute top-1/2 inline-flex items-center justify-center rounded-full border border-dashed border-[var(--border-strong)] bg-[var(--panel)] text-[var(--tx2)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
             data-workflow-node-add={node.id}
             onClick={(event) => onAddAfter(node.id, event.currentTarget)}
             onPointerDown={(event) => event.stopPropagation()}

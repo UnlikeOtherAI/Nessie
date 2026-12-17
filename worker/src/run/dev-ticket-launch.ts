@@ -1,3 +1,4 @@
+import { isWorkflowBranch } from '@nessie/schemas'
 import { DevT3Refusal, isTicketAudienceLineage, t3RunObservation } from '@nessie/mcp-manage'
 import { verifiedTransfer } from './dev-ticket-pull-request.js'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
@@ -6,7 +7,7 @@ import { allowsExternalTicketLaunch, interruptPausedDevThreads, reserveDevThread
   ticketWriterFence } from '@nessie/executor-manage'
 import { devT3Connection, linkedDevInterrupt, publicThreadUrl, t3State } from '@nessie/mcp-manage'
 import { authorizeDevThread } from './dev-thread-authority.js'
-import { planTicketLaunch } from './dev-ticket-placement.js'
+import { monitorProvider, planTicketLaunch } from './dev-ticket-placement.js'
 import { digest, matchingProjects, startArgs, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, launchGrant, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
@@ -68,9 +69,35 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   if (prior && prior.credentialDigest !== plan.credentialDigest) throw new Error('The unresolved launch belongs to an earlier sign-in.')
   const sealedStart = encryptWithKeyRing(toEncryptionKeyRing(ring),
     AT_REST_SECRET_PURPOSE.executorCommand, JSON.stringify(input))
-  const branch = 'nessie/' + taskId + '/' + workId
+  const canonicalRepository = route.repository.host.toLowerCase() + '/' + route.repository.repositoryId
+  let branch = 'nessie/' + taskId + '/' + workId
+  if (input.workUnitId) {
+    const assignment = await prisma.agentTicketWork.findUniqueOrThrow({
+      where: { id: workId }, select: { startedByUserId: true },
+    })
+    if (!assignment.startedByUserId) throw new Error('Workflow assignment needs a responsible person.')
+    const unit = await prisma.workUnit.findFirst({ where: {
+      id: input.workUnitId, repository: canonicalRepository, workspace: input.t3ProjectId,
+      run: { taskId, delegatedActorId: assignment.startedByUserId, status: { in: ['running', 'waiting'] },
+        installation: { revokedAt: null }, revision: { definition: { organizationId, teamId } } },
+    } })
+    if (!unit || unit.branch === route.repository.base || !isWorkflowBranch(unit.branch))
+      throw new Error('The work unit no longer targets a valid ticket branch and workspace.')
+    const [request] = await prisma.$queryRaw<{ choices: { model: string; effort: string }[] }[]>`
+      SELECT choices FROM workflow_writer_requests WHERE work_unit_id = ${unit.id}::uuid
+        AND request_key = ${requestKey}::uuid`
+    const supplied = [input.modelSelection, ...input.alternatives]
+    const index = supplied.findIndex(choice => choice.choiceId === plan.choice.choiceId && choice.model === plan.choice.model)
+    const expected = request?.choices[index]
+    if (!request || !expected || !original && (
+      index !== plan.exhausted.length || supplied.length !== request.choices.length ||
+      supplied.some((choice, i) => request.choices[i]?.model !== 'inherit' && choice.model !== request.choices[i]?.model) ||
+      expected.effort !== 'inherit' && expected.effort !== plan.checked.effort))
+      throw new Error('Workflow writer choice or quota receipt changed.')
+    branch = unit.branch
+  }
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
-  const intent: LaunchIntent = { sealedStart, transfer, grant, policy: digest(route), launchLineage: lineage,
+  const intent: LaunchIntent = { family: monitorProvider(plan.checked.driver), sealedStart, transfer, grant, policy: digest(route), launchLineage: lineage,
     instanceId: env.instanceId, environmentId,
     t3ProjectId: input.t3ProjectId, repository: route.repository, choice: plan.choice, exhausted: plan.exhausted,
     checkedAt: plan.checked.checkedAt, reason: input.selectionReason, effort: plan.checked.effort,
@@ -81,7 +108,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       title: input.title, remoteProjectId: input.t3ProjectId, requestDigest, credentialDigest: plan.credentialDigest },
     async (tx, id, machineId) => {
       if (machineId !== route.machineId || !await reserveTicketWriter(tx, { ...fence, id, source: 't3',
-        machineId, requestKey, branch, intent, transfer })) throw new Error('This ticket already has a writer. Reconcile the original session.')
+        machineId, requestKey, branch, intent, transfer, canonicalRepository, workUnitId: input.workUnitId })) throw new Error('This ticket already has a writer. Reconcile the original session.')
       if (input.coordination) {
         await readTicketSpecialistSources(tx, fence, sourceIds, true)
         await registerCoordination(tx, coordinationScope({ ...fence, id }), ctx.run.id,

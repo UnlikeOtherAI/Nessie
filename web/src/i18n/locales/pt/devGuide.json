@@ -6,6 +6,7 @@
   "where": {
     "title": "Onde o encontrar",
     "items": [
+      "Em Dev, abra Trabalho e escolha Fluxos de trabalho. Comece com um modelo ou uma tela vazia. Toque numa etapa para a editar. Guarde o rascunho e publique uma versão. Edite o plano do pedido nas respetivas dependências.",
       "Abra <strong>Dev</strong> na barra lateral principal, abaixo de <strong>Projects</strong> (Projetos). Abre em <strong>Work</strong> (Trabalho).",
       "O menu do Dev tem três páginas, <strong>Work</strong>, <strong>Machines</strong> (Máquinas) e <strong>Failing CI</strong> (CI com falhas), depois <strong>Needs you</strong> (Precisa de si) e <strong>Tickets in progress</strong> (Tickets em curso), com uma linha por ticket. A seguir aparecem as sessões de programação nos seus computadores.",
       "No telemóvel, o Dev abre no seu menu. Escolha aí <strong>Work</strong> ou um ticket.",

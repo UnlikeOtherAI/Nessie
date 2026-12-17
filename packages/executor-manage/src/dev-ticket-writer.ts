@@ -11,6 +11,7 @@ export type WriterScope = {
 export type WriterFence = WriterScope & { assignmentRevision: number; generation: number }
 type WriterStart = WriterFence & {
   id: string; requestKey: string; source: 'native' | 't3'; machineId: string | null
+  workUnitId?: string; canonicalRepository?: string
   intent: object; branch?: string; transfer?: { from: string; head: string; number: number }
 }
 
@@ -46,6 +47,7 @@ export async function lockWriterFence(tx: Db, fence: WriterFence) {
  * Keep old sessions in the exclusion set during rollout, without inventing a receipt. */
 export async function reserveTicketWriter(tx: Db, start: WriterStart) {
   if (!await lockWriterFence(tx, start)) return false
+  const unit = start.workUnitId ?? null
   await tx.$queryRaw`SELECT id FROM projects WHERE id = ${start.projectId}::uuid FOR SHARE`
   if (start.source === 't3') await tx.$executeRaw`LOCK TABLE dev_ticket_isolations IN SHARE MODE`
   if (start.source === 't3' && !await allowsExternalTicketLaunch(tx, start.projectId,
@@ -54,7 +56,8 @@ export async function reserveTicketWriter(tx: Db, start: WriterStart) {
     'repository' in start.intent ? start.intent.repository : undefined)) return false
   const prior = await tx.$queryRaw<{ id: string; workId: string; released: boolean }[]>`
     SELECT id, work_id AS "workId", released_at IS NOT NULL AS released FROM dev_ticket_writers
-    WHERE task_id = ${start.taskId}::uuid AND (released_at IS NULL OR request_key = ${start.requestKey}::uuid)`
+    WHERE task_id = ${start.taskId}::uuid AND (request_key = ${start.requestKey}::uuid OR
+      (released_at IS NULL AND (${unit}::uuid IS NULL OR work_unit_id IS NULL OR work_unit_id = ${unit}::uuid)))`
   if (prior.length) return prior.length === 1 && prior[0]!.id === start.id
     && prior[0]!.workId === start.workId && !prior[0]!.released
   // A daemon can still accept the command after reassignment. A drained old
@@ -92,7 +95,8 @@ export async function reserveTicketWriter(tx: Db, start: WriterStart) {
   const [previous] = await tx.$queryRaw<{ id: string; machineId: string; head: string | null; branch: string | null;
     number: number | null }[]>`
     SELECT id, machine_id AS "machineId", pr_head AS head, branch, pr_number AS number FROM dev_ticket_writers
-    WHERE task_id = ${start.taskId}::uuid AND generation = ${start.generation} AND session_id IS NOT NULL AND NOT no_work
+    WHERE task_id = ${start.taskId}::uuid AND generation = ${start.generation}
+      AND (work_unit_id IS NULL OR work_unit_id = ${unit}::uuid OR ${unit}::uuid IS NULL) AND session_id IS NOT NULL AND NOT no_work
     ORDER BY created_at DESC, id LIMIT 1`
   // No implicit transfer. Only a host-confirmed publication of this exact branch can move.
   if (start.transfer) {
@@ -106,12 +110,12 @@ export async function reserveTicketWriter(tx: Db, start: WriterStart) {
   if (legacy) return false
   return await tx.$executeRaw`
     INSERT INTO dev_ticket_writers (id, work_id, task_id, agent_id, project_id, team_id, organization_id,
-      assignment_revision, generation, source, machine_id, request_key, intent, branch, pr_number, pr_head)
+      assignment_revision, generation, source, machine_id, request_key, intent, branch, pr_number, pr_head, work_unit_id, canonical_repository)
     VALUES (${start.id}::uuid, ${start.workId}::uuid, ${start.taskId}::uuid, ${start.agentId}::uuid,
       ${start.projectId}::uuid, ${start.teamId}::uuid, ${start.organizationId}::uuid, ${start.assignmentRevision},
       ${start.generation}, ${start.source}, ${start.machineId}::uuid, ${start.requestKey}::uuid,
       ${JSON.stringify(start.intent)}::jsonb, ${start.branch ?? null},
-      ${start.transfer?.number ?? null}, ${start.transfer?.head ?? null})
+      ${start.transfer?.number ?? null}, ${start.transfer?.head ?? null}, ${unit}::uuid, ${start.canonicalRepository ?? null})
     ON CONFLICT DO NOTHING` === 1
 }
 

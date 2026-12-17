@@ -25,6 +25,7 @@ const VIEWS = ['open', 'done'] as const
 export const DevWorkPage = ({ doorway = false }: { doorway?: boolean }) => {
   const { t } = useTranslation('dev')
   const openRoute = useOpenRoute()
+  const { t: workflow } = useTranslation('workflows')
   const layout = useNavigationLayout()
   const [view, setView] = useTabParam('view', VIEWS, 'open')
   const work = useDevWork(view)
@@ -38,13 +39,21 @@ export const DevWorkPage = ({ doorway = false }: { doorway?: boolean }) => {
   return (
     <div className={`flex h-full min-h-0 flex-col ${firstTime ? SETUP_DOORWAY_PAGE_CLASS : ''}`}>
       <ScreenHeader
-        actions={!firstTime ? [{
-          id: 'model-preferences',
-          icon: 'sliders',
-          label: t('modelPreferences.title'),
-          onSelect: () => { void openRoute('/dev/model-preferences') },
-          priority: 2,
-        }] : undefined}
+        actions={[
+          ...(!firstTime ? [{
+            id: 'model-preferences',
+            icon: 'sliders' as const,
+            label: t('modelPreferences.title'),
+            onSelect: () => { void openRoute('/dev/model-preferences') },
+            priority: 2,
+          }] : []),
+          {
+            id: 'workflows',
+            label: workflow('workflows'),
+            priority: 85,
+            onSelect: () => { void openRoute('/admin/automations/workflows/designer?schema=2') },
+          },
+        ]}
         leading={<Icon name="code" />}
         title={t('work.title')}
       />

@@ -6,6 +6,7 @@
   "where": {
     "title": "在哪里找到",
     "items": [
+      "在 Dev 中打开“工作”，选择“工作流”。从模板或空白画布开始，点按步骤进行编辑。保存草稿后发布版本。要修改工单计划，请打开工单的依赖关系。",
       "在主侧边栏中打开 <strong>Projects</strong>（项目）下方的 <strong>Dev</strong>。它默认打开 <strong>Work</strong>（工作）。",
       "Dev 的菜单有三个页面：<strong>Work</strong>、<strong>Machines</strong>（机器）和 <strong>Failing CI</strong>（失败的 CI），之后是 <strong>Needs you</strong>（需要你处理）和 <strong>Tickets in progress</strong>（进行中的工单），每个工单一行。再往后是你电脑上的编程会话。",
       "在手机上，Dev 打开的是它的菜单。从中选择 <strong>Work</strong> 或某个工单。",

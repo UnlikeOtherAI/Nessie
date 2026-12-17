@@ -1,0 +1,31 @@
+.workflow-v2 { min-width:0; color:var(--tx); background:var(--main); font-size:13px }
+.workflow-v2 .wf-board { min-width:0 }
+.workflow-v2 > textarea { color:var(--tx); background:var(--panel) }
+.workflow-v2 .wf-bar { min-width:0; display:flex; align-items:center; gap:8px; padding:8px 12px; overflow-x:auto; flex:none; background:var(--panel); border-bottom:1px solid var(--line) }
+.workflow-v2 .wf-bar > * { flex:none; white-space:nowrap; max-width:220px }
+.workflow-v2 :is(.wf-bar,.wf-inspector) :is(select,input:not([type=checkbox]),textarea,button) { border:1px solid var(--line); padding:6px 10px; border-radius:8px; color:var(--tx); background:var(--panel); min-height:36px; min-width:0 }
+.workflow-v2 .wf-bar button:is([aria-pressed=true],.admin-button-primary) { background:var(--accent); color:var(--on-accent) }
+.workflow-v2 :is(.wf-bar,.wf-inspector) button:hover:not(:disabled) { background:var(--main-hover); color:var(--tx) }
+.workflow-v2 .wf-inspector { min-width:0; color:var(--tx); flex:0 0 336px; border-left:1px solid var(--line); overflow:auto; overscroll-behavior:contain; padding:0 16px 24px; background:var(--panel) }
+.workflow-v2 .wf-inspector header { position:sticky; top:0; background:var(--panel); z-index:1; padding:12px 0; border-bottom:1px solid var(--line) }
+.workflow-v2 .wf-inspector :is(label,fieldset,details,summary) { display:block; margin:10px 0; min-width:0 }
+.workflow-v2 .wf-inspector :is(input:not([type=checkbox]),select,textarea,meter) { width:100%; margin-top:5px }
+.workflow-v2 .wf-inspector summary { cursor:pointer; font-weight:600 }
+@media(max-width:767px) {
+  .workflow-v2 .wf-board { flex-direction:column }
+  .workflow-v2 .wf-inspector { flex:0 0 48%; border-radius:18px 18px 0 0; border-top:1px solid var(--line); box-shadow:0 -4px 18px var(--scrim-weak); padding-bottom:calc(env(safe-area-inset-bottom) + 16px) }
+  .workflow-v2 .wf-inspector::before { content:''; display:block; width:38px; height:4px; border-radius:4px; background:var(--border-strong); margin:8px auto 0 }
+  .workflow-v2 :is(.wf-bar,.wf-inspector) :is(button,select,input:not([type=checkbox])) { min-height:44px }
+  .workflow-v2 > fieldset.wf-bar {
+    box-sizing:border-box; width:100%; flex-wrap:wrap; gap:6px; padding:6px 8px;
+    max-height:32dvh; overflow-y:auto; overflow-x:hidden;
+  }
+  .workflow-v2 > fieldset.wf-bar > * { min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere }
+  .workflow-v2 > fieldset.wf-bar > :is(input,select,label) { flex:1 1 42%; max-width:calc(50% - 3px) }
+  .workflow-v2 > fieldset.wf-bar > label select { display:block; width:100% }
+  .workflow-v2 > fieldset.wf-bar > button { flex:0 1 auto; padding-inline:8px }
+  .workflow-v2 .wf-board .wf-bar { padding:4px; gap:4px }
+  .workflow-v2 .wf-board .wf-bar > :is(select,button) { flex:1 1 0; padding-inline:4px; overflow:hidden; text-overflow:ellipsis }
+  .workflow-v2 .wf-inspector header strong { overflow-wrap:anywhere }
+  .workflow-v2 .wf-inspector header button { flex:none; width:44px }
+}

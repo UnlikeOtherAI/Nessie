@@ -30,6 +30,7 @@ type WorkflowStepSnapshot = {
 export type WorkflowBindingContext = {
   /** W0: refs the workflow's own bindings marked secret. Never leave a sink. */
   taintedRefs?: ReadonlySet<string>
+  live?: Partial<Record<'ticket' | 'current' | 'run' | 'trigger', unknown>>
   workflowBindings: unknown
   workflowConfig: unknown
   workflowInput: unknown
@@ -38,6 +39,7 @@ export type WorkflowBindingContext = {
 
 export const buildWorkflowBindingContext = (input: {
   stepSnapshots: Record<string, WorkflowStepSnapshot>
+  live?: Partial<Record<'ticket' | 'current' | 'run' | 'trigger', unknown>>
   workflowBindings: unknown
   workflowConfig: unknown
   workflowInput: unknown
@@ -66,6 +68,7 @@ const getPathValue = (value: unknown, path: string[]): unknown => {
       return undefined
     }
 
+    if (!Object.hasOwn(current, segment)) return undefined
     current = (current as Record<string, unknown>)[segment]
   }
 
@@ -76,6 +79,9 @@ const resolveWorkflowBindingScope = (
   reference: WorkflowBindingScope,
   context: WorkflowBindingContext & { taintedRefs: ReadonlySet<string> },
 ): unknown => {
+  if (reference.kind === 'live') {
+    return redactWorkflowSecretValues(getPathValue(context.live?.[reference.scope], reference.path), context.taintedRefs)
+  }
   if (reference.kind === 'workflow') {
     const source =
       reference.scope === 'config'
@@ -138,6 +144,7 @@ const formatBindingExpression = (segments: string[]): string => segments.join('.
 export const buildWorkflowWhenDocument = (
   context: WorkflowBindingContext & { taintedRefs: ReadonlySet<string> },
 ): Record<string, unknown> => ({
+  ...context.live,
   steps: Object.fromEntries(
     Object.entries(context.stepSnapshots).map(([stepId, snapshot]) => [
       stepId,
@@ -188,7 +195,10 @@ const resolveWorkflowTemplateString = async (
     return resolved
   }
 
-  let resolved_value = value
+  // Expand against the source positions once. Inserted text is data, even
+  // when it contains a token, a replacement pattern or a JMESPath prefix.
+  let resolved_value = ''
+  let offset = 0
   for (const token of template.kind === 'mixed' ? template.tokens : []) {
     const resolved = resolveWorkflowBindingScope(token.reference, context)
     if (resolved === undefined) {
@@ -196,10 +206,13 @@ const resolveWorkflowTemplateString = async (
         `WORKFLOW_BINDING_NOT_FOUND:${formatBindingExpression(token.segments)}`,
       )
     }
-    resolved_value = resolved_value.replace(token.raw, stringifyWorkflowBindingValue(resolved))
+    const index = value.indexOf(token.raw, offset)
+    resolved_value += value.slice(offset, index) + stringifyWorkflowBindingValue(resolved)
+    offset = index + token.raw.length
   }
 
-  if (prefixed || isJmespathPrefixed(resolved_value)) {
+  resolved_value += value.slice(offset)
+  if (prefixed || !context.live && isJmespathPrefixed(resolved_value)) {
     const expression = resolved_value.slice('jmespath:'.length)
     // The document is the same redacted scope the `when:` guard and the
     // transform default-source form see.

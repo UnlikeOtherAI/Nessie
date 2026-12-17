@@ -1,3 +1,4 @@
+import { registerWorkflowV2Routes } from './workflows/v2.js'
 import type { FastifyInstance } from 'fastify'
 
 import { registerWorkflowInstallationRoutes } from './workflows/installations.js'
@@ -12,6 +13,7 @@ import type { RouteDeps } from './types.js'
  * ordering is unchanged: templates → installations → runs/step-runs.
  */
 export const registerWorkflowRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerWorkflowV2Routes(app, deps)
   registerWorkflowTemplateRoutes(app, deps)
   registerWorkflowInstallationRoutes(app, deps)
   registerWorkflowRunRoutes(app, deps)

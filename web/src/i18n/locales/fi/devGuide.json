@@ -6,6 +6,7 @@
   "where": {
     "title": "Mistä se löytyy",
     "items": [
+      "Avaa Dev-osiossa Työ ja valitse Työnkulut. Aloita mallista tai tyhjältä pohjalta. Muokkaa vaihetta napauttamalla sitä. Tallenna luonnos ja julkaise versio. Muokkaa tiketin suunnitelmaa sen riippuvuuksissa.",
       "Avaa <strong>Dev</strong> pääsivupalkista kohdan <strong>Projektit</strong> alta. Se avautuu sivulle <strong>Työ</strong>.",
       "Devin valikossa on kolme sivua, <strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten <strong>Tarvitsee sinua</strong> ja <strong>Keskeneräiset tiketit</strong>, joissa on yksi rivi tikettiä kohti. Tietokoneidesi koodausistunnot on lueteltu niiden jälkeen.",
       "Puhelimella Dev avautuu valikkoonsa. Valitse sieltä <strong>Työ</strong> tai tiketti.",

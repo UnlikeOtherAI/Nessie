@@ -6,6 +6,7 @@
   "where": {
     "title": "Where to find it",
     "items": [
+      "In Dev, open Work and choose Workflows. Start from a template or a blank canvas. Tap a step to edit it. Save the draft, then publish a revision. Open a ticket’s dependencies to edit its plan.",
       "Open <strong>Dev</strong> in the main sidebar, below <strong>Projects</strong>. It opens on <strong>Work</strong>.",
       "Dev's menu has three pages, <strong>Work</strong>, <strong>Machines</strong> and <strong>Failing CI</strong>, then <strong>Needs you</strong> and <strong>Tickets in progress</strong> with one row per ticket. Coding sessions on your computers are listed after them.",
       "On a phone, Dev opens on its menu. Choose <strong>Work</strong> or a ticket from there.",

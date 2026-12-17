@@ -15,9 +15,11 @@
  * resolved bindings) or `steps` (a previous step's input/output/status).
  */
 
-export type WorkflowBindingRoot = 'steps' | 'workflow'
+export type LiveWorkflowRoot = 'ticket' | 'current' | 'run' | 'trigger'
+export type WorkflowBindingRoot = 'steps' | 'workflow' | LiveWorkflowRoot
 
 export type WorkflowBindingScope =
+  | { kind: 'live'; path: string[]; scope: LiveWorkflowRoot }
   | { kind: 'steps'; path: string[]; scope: 'input' | 'output' | 'status'; stepId: string }
   | { kind: 'workflow'; path: string[]; scope: 'bindings' | 'config' | 'input' }
 
@@ -55,10 +57,10 @@ export const parseWorkflowBindingExpression = (
   }
 
   const root = segments[0]
-  if (root !== 'workflow' && root !== 'steps') {
+  if (root !== 'workflow' && root !== 'steps' && root !== 'ticket' && root !== 'current' && root !== 'run' && root !== 'trigger') {
     return {
       ok: false,
-      error: `unknown root "${root}" — expressions start with "workflow" or "steps"`,
+      error: `unknown root "${root}" — expected workflow, steps, ticket, current, trigger or run`,
     }
   }
 
@@ -73,6 +75,7 @@ export const toWorkflowBindingScope = (
   root: WorkflowBindingRoot,
   segments: string[],
 ): WorkflowBindingScope | { error: string } => {
+  if (root !== 'steps' && root !== 'workflow') return { kind: 'live', scope: root, path: segments.slice(1) }
   if (root === 'steps') {
     const stepId = segments[1]!
     const scopeSegment = segments[2]

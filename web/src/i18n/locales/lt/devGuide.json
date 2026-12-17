@@ -6,6 +6,7 @@
   "where": {
     "title": "Kur tai rasti",
     "items": [
+      "Skiltyje „Dev“ atverkite darbą ir pasirinkite darbo eigas. Pradėkite nuo šablono arba tuščios drobės. Palieskite žingsnį, kad jį pakeistumėte. Išsaugokite juodraštį ir paskelbkite versiją. Bilieto planą keiskite jo priklausomybių skiltyje.",
       "Atidarykite <strong>Dev</strong> pagrindinėje šoninėje juostoje, po <strong>Projektai</strong>. Atsiveria puslapis <strong>Darbas</strong>.",
       "Dev meniu yra trys puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau – <strong>Reikia jūsų</strong> ir <strong>Vykdomos užduotys</strong>, po vieną eilutę kiekvienai užduočiai. Po jų išvardyti jūsų kompiuterių kodavimo seansai.",
       "Telefone Dev atsiveria su meniu. Jame pasirinkite <strong>Darbas</strong> arba užduotį.",

@@ -6,6 +6,7 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
+      "Sadaļā Dev atveriet darbu un izvēlieties darbplūsmas. Sāciet ar veidni vai tukšu audeklu. Pieskarieties solim, lai to rediģētu. Saglabājiet melnrakstu un publicējiet versiju. Pieteikuma plānu rediģējiet tā atkarību sadaļā.",
       "Galvenajā sānjoslā zem <strong>Projects</strong> (Projekti) atveriet <strong>Dev</strong>. Tas atveras lapā <strong>Work</strong> (Darbs).",
       "Dev izvēlnē ir trīs lapas: <strong>Work</strong>, <strong>Machines</strong> (Mašīnas) un <strong>Failing CI</strong> (Neveiksmīgs CI), tad <strong>Needs you</strong> (Gaida jūs) un <strong>Tickets in progress</strong> (Uzdevumi darbā) ar vienu rindu katram uzdevumam. Pēc tām uzskaitītas kodēšanas sesijas jūsu datoros.",
       "Tālrunī Dev atveras ar izvēlni. Tur izvēlieties <strong>Work</strong> vai uzdevumu.",
