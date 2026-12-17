@@ -3,9 +3,11 @@ import { localFixtureAdmission, prepareLocalFixtureActor } from '../../test-harn
 
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  TICKET_WORK_NEWS_TOPIC,
   TICKET_WORK_PURPOSE,
   TICKET_WORK_STARTED_ACK_TOPIC,
   TICKET_WORK_THREAD_MESSAGE_TOPIC,
+  TicketWorkNewsJobPayloadSchema,
   TicketWorkStartedAckJobPayloadSchema,
   TicketWorkThreadMessageJobPayloadSchema,
   TRIGGER_TICKET_DISPATCH_TOPIC,
@@ -14,6 +16,7 @@ import {
   type TaskEventOrigin,
 } from '@nessie/schemas'
 import { captureScheduledLaunchOrigin, createProjectTask, moveProjectTaskToColumn } from '@nessie/team-admin'
+import { postTicketWorkNews } from '@nessie/team-admin/ticket-work-conversation'
 
 import { dispatchTicketThreadMessage } from '../../src/control/ticket-thread-message-dispatch.js'
 import { acknowledgeTicketWorkStarted } from '../../src/control/ticket-work-started-ack.js'
@@ -262,6 +265,22 @@ export const drainTicketJobs = async (prisma: PrismaClient, s: TicketWorkSeed, s
     if (seen.has(job.id)) continue
     seen.add(job.id)
     await acknowledgeTicketWorkStarted(prisma, TicketWorkStartedAckJobPayloadSchema.parse(job.payload))
+  }
+  await drainTicketWorkNews(prisma, s, seen)
+}
+
+/** Post the news (a question, an end) queued so far, as the worker's `ticket-work.news` subscriber does. */
+export const drainTicketWorkNews = async (prisma: PrismaClient, s: Pick<TicketWorkSeed, 'organizationId'>,
+  seen: Set<string>) => {
+  const news = await prisma.queueJob.findMany({
+    where: { topic: TICKET_WORK_NEWS_TOPIC, payload: { path: ['organizationId'], equals: s.organizationId } },
+    orderBy: { enqueuedAt: 'asc' },
+  })
+  for (const job of news) {
+    if (seen.has(job.id)) continue
+    seen.add(job.id)
+    const payload = TicketWorkNewsJobPayloadSchema.parse(job.payload)
+    await prisma.$transaction((tx) => postTicketWorkNews(tx, { ...payload, push: 'normal' }))
   }
 }
 

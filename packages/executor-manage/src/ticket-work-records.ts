@@ -14,6 +14,7 @@ import {
 
 import { renumberTicketWorkQueueInTransaction } from './executor-standing-policy-queue.js'
 import { syncTicketWorkClock } from './ticket-work-clock.js'
+import { enqueueTicketWorkNews } from './ticket-work-news-queue.js'
 
 /**
  * The work record's platform-owned transitions (docs/standards/ticket-work.md
@@ -221,6 +222,13 @@ export const endTicketWork = async (
     },
     organizationId: record.organizationId,
     workId: input.work.id,
+  })
+  // The end is news under the work's card, posted once this commits.
+  await enqueueTicketWorkNews(tx, {
+    organizationId: record.organizationId,
+    workId: input.work.id,
+    event: input.reason === 'merged' ? 'merged' : input.status === 'done' ? 'finished' : input.status,
+    key: 'end',
   })
   return true
 }

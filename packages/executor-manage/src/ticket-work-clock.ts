@@ -1,6 +1,8 @@
 import type { Prisma } from '@prisma/client'
 import { TICKET_WORK_LIVE_STATUSES } from '@nessie/schemas'
 
+import { enqueueTicketWorkNews, ticketWorkQuestionKey } from './ticket-work-news-queue.js'
+
 /**
  * A work record's hours clock and its open question
  * (docs/standards/ticket-work.md → "Reminders, the quiet wake and the sweep").
@@ -60,13 +62,13 @@ export const syncTicketWorkClock = async (tx: ClockWriter, workId: string, at: D
  * Runs in the comment's own transaction.
  */
 export const applyTicketWorkAgentComment = async (
-  tx: ClockWriter,
+  tx: ClockWriter & Pick<Prisma.TransactionClient, '$executeRaw'>,
   input: { taskId: string; agentId: string; awaitsAnswer: boolean; at?: Date },
 ): Promise<void> => {
   const at = input.at ?? new Date()
   const records = await tx.agentTicketWork.findMany({
     where: { taskId: input.taskId, agentId: input.agentId, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
-    select: { id: true, awaitingAnswerAt: true },
+    select: { id: true, awaitingAnswerAt: true, organizationId: true },
   })
   for (const record of records) {
     if (!input.awaitsAnswer && record.awaitingAnswerAt === null) continue
@@ -75,6 +77,11 @@ export const applyTicketWorkAgentComment = async (
       data: { awaitingAnswerAt: input.awaitsAnswer ? at : null },
     })
     await syncTicketWorkClock(tx, record.id, at)
+    // Each question is news under the work's card, posted once this commits.
+    if (input.awaitsAnswer) {
+      await enqueueTicketWorkNews(tx, { organizationId: record.organizationId, workId: record.id,
+        event: 'question', key: ticketWorkQuestionKey(at) })
+    }
   }
 }
 

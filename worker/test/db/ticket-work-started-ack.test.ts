@@ -4,6 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { createChatSurface, readChatComponents, sharedAgentDmKey, TICKET_WORK_STARTED_ACK_TOPIC } from '@nessie/schemas'
 import { assignProjectTask } from '@nessie/team-admin'
+import { ticketWorkCardMessageId } from '@nessie/team-admin/ticket-work-conversation'
 
 import { acknowledgeTicketWorkStarted, ticketWorkStartedText } from '../../src/control/ticket-work-started-ack.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
@@ -13,8 +14,14 @@ import { drainTicketJobs, move, newTask, seedTicketWork, SESSION, type TicketWor
 
 // The agent's acknowledgement that ticket work started
 // (docs/standards/ticket-work.md → "Started-work acknowledgement"): posted by
-// the worker, never the model, into the starter's own conversation with the
-// agent, once, as the agent's own turn and the TicketWorkStarted card.
+// the worker, never the model, into the project conversation of the starter's
+// own DM with the agent, once, as the agent's own turn and the TicketWorkStarted
+// card (docs/plans/2026-12-17-agent-conversation-organisation.md → D2).
+
+/** The work's card, wherever it was written. */
+const cardsOf = (prisma: PrismaClient, workId: string) => prisma.message.findMany({
+  where: { metadata: { path: ['ticketWorkStarted', 'workId'], equals: workId } }, include: { thread: true },
+})
 
 const ackJobs = (prisma: PrismaClient, workId: string) => prisma.queueJob.findMany({
   where: { topic: TICKET_WORK_STARTED_ACK_TOPIC, payload: { path: ['workId'], equals: workId } },
@@ -55,7 +62,10 @@ runDatabaseTest('a board editor\'s move starts work and the agent tells them so 
   const [ack, ...rest] = await dmMessages(prisma, dm.id)
   assert.equal(rest.length, 0)
   assert.ok(ack)
-  assert.equal(ack.id, work.id)
+  assert.equal(ack.id, ticketWorkCardMessageId(work.id, ack.threadId), 'its id is derived from the work and the conversation')
+  const binding = await prisma.agentConversationBinding.findFirstOrThrow({ where: { channelId: dm.id } })
+  assert.deepEqual([binding.kind, binding.projectId, binding.threadId], ['project', s.projectId, ack.threadId],
+    'it is in the DM\'s project conversation, not General')
   assert.equal(ack.role, 'assistant')
   assert.equal(ack.agentId, s.agentId)
   assert.notEqual(ack.threadId, work.threadId, 'the work thread keeps its own rows')
@@ -68,11 +78,11 @@ runDatabaseTest('a board editor\'s move starts work and the agent tells them so 
   assert.deepEqual(ack.basisScopes, [{ scopeType: 'project', scopeId: s.projectId }])
   // An ordinary agent DM's push and realtime publish; a restricted message pushes no preview.
   const push = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'push.dispatch',
-    payload: { path: ['messageId'], equals: work.id } } })
+    payload: { path: ['messageId'], equals: ack.id } } })
   const pushed = push.payload as { recipientUserIds: string[]; contentSnippet: string; contentVisibility?: string }
   assert.deepEqual([pushed.recipientUserIds, pushed.contentSnippet, pushed.contentVisibility], [[s.editorId], '', 'generic'])
   assert.equal(await prisma.queueJob.count({ where: { topic: 'scheduled-message.publish',
-    payload: { path: ['messageId'], equals: work.id } } }), 1)
+    payload: { path: ['messageId'], equals: ack.id } } }), 1)
 
   // The same job again, or a second drain, adds nothing.
   assert.equal(await acknowledgeTicketWorkStarted(prisma, { organizationId: s.organizationId, workId: work.id }),
@@ -116,7 +126,9 @@ runDatabaseTest('an assignment start acknowledges; ended work, no starter and an
   const seen = new Set<string>()
   await drainTicketJobs(prisma, s, seen)
   const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { taskId: task.id } })
-  const ack = await prisma.message.findUniqueOrThrow({ where: { id: work.id }, include: { thread: true } })
+  const [ack, ...again] = await cardsOf(prisma, work.id)
+  assert.equal(again.length, 0)
+  assert.ok(ack)
   assert.equal(ack.thread.channelId, (await editorDm(prisma, s))?.id)
   assert.match(ack.content, /^Started work on "Assigned to the agent" on Engineering in /)
 
@@ -140,7 +152,7 @@ runDatabaseTest('an assignment start acknowledges; ended work, no starter and an
   for (const other of skipped) {
     assert.equal(await acknowledgeTicketWorkStarted(prisma, { organizationId: s.organizationId, workId: other.id }),
       'skipped')
-    assert.equal(await prisma.message.count({ where: { id: other.id } }), 0)
+    assert.equal((await cardsOf(prisma, other.id)).length, 0)
   }
   assert.equal(await prisma.channel.count({ where: { organizationId: s.organizationId, type: 'dm' } }), 1,
     'only the editor\'s DM with the team agent was opened')

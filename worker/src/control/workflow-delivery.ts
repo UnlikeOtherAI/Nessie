@@ -1,15 +1,13 @@
-import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { ensurePersonalAssistantHomeInTransaction, workflowViewer } from '@nessie/team-admin'
-import { consumeActorHumanAuthority } from '@nessie/runtime'
+import { consumeActorHumanAuthority, derivedUuid } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { persistScheduledAgentMessage } from './scheduled-message.js'
 
 /** One stable delivery per visit. A repair returns with a new loop iteration.
  * A re-dispatch after waiting for another branch reuses the original delivery. */
 export function workflowDeliveryId(runId: string, path: string[], loops: Record<string, number>, purpose: string) {
-  const hash = createHash('sha256').update(JSON.stringify([runId, path, Object.entries(loops).sort(), purpose])).digest('hex')
-  return [hash.slice(0, 8), hash.slice(8, 12), '5' + hash.slice(13, 16), '8' + hash.slice(17, 20), hash.slice(20, 32)].join('-')
+  return derivedUuid([runId, path, Object.entries(loops).sort(), purpose])
 }
 
 export async function workflowOwnerNotice(db: PrismaClient, actor: AuthorizedActionContext, input: {

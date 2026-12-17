@@ -28,6 +28,14 @@
       "types": "./src/agent-source-conversation.ts",
       "default": "./dist/agent-source-conversation.js"
     },
+    "./agent-notice-message": {
+      "types": "./src/agent-notice-message.ts",
+      "default": "./dist/agent-notice-message.js"
+    },
+    "./ticket-work-conversation": {
+      "types": "./src/ticket-work-conversation.ts",
+      "default": "./dist/ticket-work-conversation.js"
+    },
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
