@@ -163,10 +163,17 @@ conversation** per (DM, agent, project), created on first use:
   run that answers is told the ticket, its work's status and the open question, and passes
   instructions or answers on with `agent_conversation_send`. For a ticket workspace that tool
   forwards the person's own message, word for word, as their steer: only on their own live turn
-  of one typed message, never on a run somebody else resumed, only after the workspace's own
-  admission, only with board-edit authority read live (`canActorEditProjectBoards`), and, in a
-  card's exchange (the message's own reply root, which must be the run's), only to that card's
-  work. One steer per message and workspace: a repeat answers with the work the first reached. The model chooses whether and where, never the words. The
+  of one typed message — a run whose lineage leads, through Restarts that person pressed, to chat
+  ingress's `conversation_message` delivery for that very message and person — never on a run
+  somebody else resumed, only after the workspace's own admission, only with board-edit authority
+  read live (`canActorEditProjectBoards`), and, in a card's exchange, only to that card's work.
+  The exchange is the message's own reply root, which the run's anchor must match or lack; for a
+  top-level message it is the anchor Jev chose when that is another message. A second message in
+  the turn (drained, batched, steered or a taken thought steer, on any run of it) gets its own
+  refusal: ask which to pass on, or point to the ticket. One steer per message and workspace: a
+  repeat by the same person answers with the work the first reached, unless the message was edited
+  or deleted since; then nothing more is sent and the correction belongs on the ticket. The model
+  chooses whether and where, never the words. The
   steer names the work record, and its dispatch wakes nothing if that record is no longer the
   live one, checked when it is written and again when it is dispatched, so an answer for
   finished work never wakes a later restart of the ticket. When nothing would wake (the work

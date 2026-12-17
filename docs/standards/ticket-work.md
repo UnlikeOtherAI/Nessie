@@ -250,17 +250,28 @@ them, never the model.
   with `agent_conversation_send` (or `send_message`) to the work thread; both go
   through `forwardTicketSteer`, which posts the typed message verbatim as a
   `ticketWorkSteer` row naming the work. It needs the person's own live turn
-  (`liveRequesterOf`, no purpose, no trigger, delegation or parent launch, not
-  resumed by anyone else) holding exactly one message, drained, batched and
-  steered ones counted. The card is the message's own reply root, which must
-  be the run's and still readable. The person must pass the workspace's
-  admission in a live room before any ticket is named back. It refuses another
-  card's work, ended work, a person who can no longer edit the board,
-  restricted words, words other than the person's, and, in
-  `agent_conversation_send`, a named `agent` other than the work's. The steer's
-  receipt is keyed `ticket-steer:<messageId>:<workspace thread>`: a repeat
-  answers with the work the first one reached. The thread dispatch wakes
-  nothing when the named work is no longer live.
+  (`personsOwnTypedTurn` in `ticket-steer-turn.ts`): `liveRequesterOf` with no
+  purpose, no delegation or parent launch, and a lineage that leads, through
+  Restarts that person pressed (`run_restart` deliveries) and Continues, to
+  the `conversation_message` delivery chat ingress wrote for that very message
+  and person. Automation, channel policy work and somebody else's message
+  have no such root. The turn holds exactly one message: drained, batched and
+  steered ones and taken thought steers of every run of the turn count, and a
+  second one is refused with its own sentence (ask which to pass on, or point
+  to the ticket). The exchange is the message's own reply root, which the
+  run's anchor must match or lack; for a top-level message it is the anchor
+  Jev chose when that is another message (`ticket-card-exchange.ts`, shared
+  with the run's facts). The person must pass the workspace's admission in a
+  live room before any ticket is named back. It refuses another card's work,
+  ended work, a person who can no longer edit the board, restricted words,
+  words other than the person's, and, in `agent_conversation_send`, a named
+  `agent` other than the work's. The steer's receipt is keyed
+  `ticket-steer:<messageId>:<workspace thread>` and read right after admission:
+  a repeat by the same person answers with the work the first one reached,
+  unless the message has been edited or deleted since, when nothing is sent
+  and the correction belongs on the ticket. The message is locked and read
+  again as the steer is written. The thread dispatch wakes nothing when the
+  named work is no longer live.
 - **Never folded.** Waiting messages under different reply roots drain into
   separate runs (`thread-serialization.ts`), so two cards' answers never steer
   one run.

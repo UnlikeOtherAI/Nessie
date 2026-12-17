@@ -1,10 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
 import type { DisclosureViewer } from '@nessie/runtime'
-import { readTicketWorkStarted, TICKET_WORK_LIVE_STATUSES, type RunExecuteJobPayload } from '@nessie/schemas'
+import { TICKET_WORK_LIVE_STATUSES, type RunExecuteJobPayload } from '@nessie/schemas'
 import { ticketWorkAccessFor } from '@nessie/team-admin'
 import { loadAgentDirectRoom } from '@nessie/team-admin/agent-source-conversation'
 
 import { hearsConversationPlace } from './run-conversation-note.js'
+import { cardOfExchange, messageExchangeOf } from './ticket-card-exchange.js'
 import type { RunContext } from './types.js'
 
 const QUESTION_MAX_CHARS = 600
@@ -19,7 +20,9 @@ const QUESTION_MAX_CHARS = 600
  * Only on the DM person's own live turn, read as them (`liveRequester` and
  * the run's live viewer are both the room's person), never on a handoff or a
  * confined run (an email or Clients reply, Sentry triage, untrusted input),
- * and only under a card the agent wrote in this conversation. The ticket must
+ * and only when the person's message is in the exchange of a card the agent
+ * wrote in this conversation, found as the steer writer finds it
+ * (`messageExchangeOf`, `cardOfExchange`). The ticket must
  * pass the workspace's two-project rule for that person (`ticketWorkAccessFor`):
  * when it moved to a project they cannot open, the run hears only that.
  * Computed before the run's requested reads open, so the projects it names are
@@ -31,7 +34,7 @@ export const ticketCardExchangeFacts = async (
     | 'emailTriggerReply' | 'sentryTriageScope'>,
   turn: {
     liveRequester: boolean
-    payload: Pick<RunExecuteJobPayload, 'actorContext'>
+    payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId'>
     viewer: DisclosureViewer
     handoff: boolean
     admission: { clientsReply: boolean; confined: boolean }
@@ -40,15 +43,19 @@ export const ticketCardExchangeFacts = async (
   if (!hearsConversationPlace(context, { isHandoffTurn: turn.handoff, clientsReply: turn.admission.clientsReply,
     confined: turn.admission.confined })) return null
   const person = turn.liveRequester ? turn.payload.actorContext.actor.actorId : null
-  if (!person || !context.replyRootMessageId) return null
+  if (!person) return null
   if (turn.viewer.kind !== 'user' || turn.viewer.userId !== person) return null
-  const card = await prisma.message.findFirst({
-    where: { id: context.replyRootMessageId, threadId: context.run.threadId, role: 'assistant',
-      agentId: context.agent.id, deletedAt: null },
-    select: { metadata: true },
+  const message = await prisma.message.findFirst({
+    where: { id: turn.payload.messageId, threadId: context.run.threadId },
+    select: { rootMessageId: true },
   })
-  const started = readTicketWorkStarted(card?.metadata)
-  if (!started) return null
+  if (!message) return null
+  const exchange = messageExchangeOf({ messageId: turn.payload.messageId, messageRootId: message.rootMessageId,
+    runAnchor: context.replyRootMessageId })
+  if (exchange.kind !== 'exchange') return null
+  const started = await cardOfExchange(prisma, { threadId: context.run.threadId, agentId: context.agent.id,
+    rootMessageId: exchange.rootMessageId })
+  if (started.kind !== 'card') return null
   const room = await loadAgentDirectRoom(prisma, context.channel.id)
   if (!room || room.agentId !== context.agent.id || room.personUserId !== person) return null
   const work = await prisma.agentTicketWork.findFirst({
@@ -62,12 +69,12 @@ export const ticketCardExchangeFacts = async (
     workProjectId: work.projectId, ticketProjectId: work.task.projectId,
   })
   if (access === 'none') return null
-  context.consumedSources.add({ scopeType: 'project', scopeId: work.projectId })
+  context.consumedSources.assembled().add({ scopeType: 'project', scopeId: work.projectId })
   if (access === 'work_only') {
     return 'This exchange is under your card for a ticket that has since moved to a project this person cannot '
       + 'open. Say so; pass nothing on to its work and quote nothing of it.'
   }
-  context.consumedSources.add({ scopeType: 'project', scopeId: work.task.projectId })
+  context.consumedSources.assembled().add({ scopeType: 'project', scopeId: work.task.projectId })
 
   const live = (TICKET_WORK_LIVE_STATUSES as readonly string[]).includes(work.status)
   // The open question is the agent's comment written at that very instant (`applyTicketWorkAgentComment`).

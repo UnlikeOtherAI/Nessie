@@ -10,6 +10,7 @@ import {
 
 import { acknowledgeTicketWorkStarted } from '../../src/control/ticket-work-started-ack.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { resolveReplyRootMessageId } from '../../src/run/execute/reply-placement.js'
 import { ticketCardExchangeFacts } from '../../src/run/execute/ticket-card-exchange-facts.js'
 import { runDatabaseTest } from './support.js'
 import { newTask, seedTicketWork, type TicketWorkSeed } from './ticket-work-fixture.js'
@@ -41,21 +42,33 @@ const newsJobs = (prisma: PrismaClient, workId: string) => prisma.queueJob.findM
   where: { topic: TICKET_WORK_NEWS_TOPIC, payload: { path: ['workId'], equals: workId } },
 })
 
-/** What a run answering under `cardId`, in the card's own thread, is told. */
-const factsUnder = (prisma: PrismaClient, s: TicketWorkSeed, card: { id: string; threadId: string; channelId: string },
-  turn: { confined?: boolean; handoff?: boolean; userId?: string } = {}) => {
+/**
+ * What a run is told when the person writes in the card's conversation: by
+ * default a reply under the card. The message is written as the composer
+ * writes it, and the run's anchor resolved as run setup resolves it
+ * (`resolveReplyRootMessageId`), from Jev's earlier-thread choice when given.
+ */
+const factsUnder = async (prisma: PrismaClient, s: TicketWorkSeed, card: { id: string; threadId: string; channelId: string },
+  turn: { confined?: boolean; handoff?: boolean; userId?: string; topLevel?: boolean; earlierThreadRoot?: string;
+    anchor?: string } = {}) => {
   const consumedSources = createConsumedSourceSink()
   const userId = turn.userId ?? s.editorId
+  const message = await prisma.message.create({ data: { threadId: card.threadId, role: 'user', userId,
+    content: 'Green, please.', rootMessageId: turn.topLevel ? null : card.id,
+    metadata: { authorship: 'person' } },
+  select: { id: true, rootMessageId: true } })
+  const anchor = turn.anchor ?? resolveReplyRootMessageId(message, null, null, turn.earlierThreadRoot)
   const context = { agent: { id: s.agentId }, channel: { id: card.channelId }, run: { threadId: card.threadId },
-    consumedSources, replyRootMessageId: card.id, emailTriggerReply: null, sentryTriageScope: null,
+    consumedSources, replyRootMessageId: anchor, emailTriggerReply: null, sentryTriageScope: null,
   } as unknown as Parameters<typeof ticketCardExchangeFacts>[1]
-  return ticketCardExchangeFacts(prisma, context, {
+  const facts = await ticketCardExchangeFacts(prisma, context, {
     liveRequester: true,
-    payload: { actorContext: { actor: { actorId: userId, actorType: 'user', roles: [] } } } as never,
+    payload: { messageId: message.id, actorContext: { actor: { actorId: userId, actorType: 'user', roles: [] } } } as never,
     viewer: { kind: 'user', userId, scopes: [], teamId: s.teamId },
     handoff: turn.handoff ?? false,
     admission: { clientsReply: false, confined: turn.confined ?? false },
-  }).then((facts) => ({ facts, scopes: consumedSources.list() }))
+  })
+  return { facts, scopes: consumedSources.list() }
 }
 
 const cardPlace = async (prisma: PrismaClient, workId: string) => {
@@ -241,7 +254,11 @@ runDatabaseTest('exchange facts reach only the DM person\'s own unconfined turn'
   assert.ok(own.scopes.some((scope) => scope.scopeType === 'project' && scope.scopeId === s.projectId),
     'the project it names is recorded as read')
 
-  for (const turn of [{ confined: true }, { handoff: true }, { userId: s.outsiderId }]) {
+  // A top-level message is in the card's exchange only when Jev placed the answer there.
+  assert.match((await factsUnder(prisma, s, place, { topLevel: true, earlierThreadRoot: place.id })).facts ?? '',
+    /Pick a colour/)
+  for (const turn of [{ confined: true }, { handoff: true }, { userId: s.outsiderId },
+    { topLevel: true }, { anchor: s.projectId }]) {
     const withheld = await factsUnder(prisma, s, place, turn)
     assert.equal(withheld.facts, null, JSON.stringify(turn))
     assert.equal(withheld.scopes.length, 0)
