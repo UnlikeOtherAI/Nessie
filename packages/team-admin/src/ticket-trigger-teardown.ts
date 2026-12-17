@@ -42,6 +42,7 @@ export const endTicketWorkForTrigger = async (
   let ended = 0
   for (const work of live) {
     if (work.boardResearchAuthorization && input.reason !== 'trigger_deleted') {
+      // Parked because the trigger was switched off: quiet, the person who did it knows.
       await tx.agentTicketWork.update({ where: { id: work.id }, data: { status: 'parked', stateReason: 'trigger_disabled' } })
       await syncTicketWorkClock(tx, work.id, new Date())
       await tx.run.updateMany({ where: { ticketWorkId: work.id,
@@ -51,7 +52,9 @@ export const endTicketWorkForTrigger = async (
         reason: 'trigger_disabled', by: actor.userId })
       continue
     }
-    if (await endTicketWork(tx, { work, status: 'cancelled', reason: 'trigger_disabled', by: actor.userId ?? 'system' })) ended += 1
+    // A bulk teardown: the live card shows it, so no news and no push per ticket.
+    if (await endTicketWork(tx, { work, status: 'cancelled', reason: 'trigger_disabled', by: actor.userId ?? 'system',
+      news: 'quiet' })) ended += 1
   }
   await endStandingPoliciesForTriggerInTransaction(tx, {
     actor, reason: input.reason ?? 'trigger_disabled', triggerId: input.triggerId,

@@ -10,18 +10,21 @@ const uuid = z.string().uuid()
 
 /**
  * What a piece of news says happened: the agent asked the people on the
- * ticket something, or the work ended — finished, failed, cancelled, or
- * finished because its pull request merged.
+ * ticket something; the work was parked for a reason only a person can clear
+ * (`stuck`: a goal blocked at done, an uncertain research effect); or the work
+ * ended — finished, cancelled, or finished because its pull request merged.
+ * Nothing ends as `failed`, so there is no such news.
  */
-export const TicketWorkNewsEventSchema = z.enum(['question', 'finished', 'failed', 'cancelled', 'merged'])
+export const TicketWorkNewsEventSchema = z.enum(['question', 'stuck', 'finished', 'cancelled', 'merged'])
 export type TicketWorkNewsEvent = z.infer<typeof TicketWorkNewsEventSchema>
 
 /**
  * `ticket-work.news` queue job, enqueued in the transaction that settled the
  * state it reports, with idempotency key `ticket-work-news:<workId>:<key>`.
- * `key` names the occurrence: `end` for the one end a record has, and
- * `question:<epoch ms>` for each question, so two questions are two pieces of
- * news and a retry of either is none. The reply's id is derived from the work
+ * `key` names the occurrence: `end` for the one end a record has,
+ * `question:<epoch ms>` for each question (the comment's own time) and
+ * `stuck:<epoch ms>` for each parking, so two questions are two pieces of news
+ * and a retry of either is none. The reply's id is derived from the work
  * and the key, never from the conversation, so news is posted once even when
  * the conversation moved between a retry and the next.
  */

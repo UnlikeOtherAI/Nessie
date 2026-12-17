@@ -14,7 +14,7 @@ import {
 
 import { renumberTicketWorkQueueInTransaction } from './executor-standing-policy-queue.js'
 import { syncTicketWorkClock } from './ticket-work-clock.js'
-import { enqueueTicketWorkNews } from './ticket-work-news-queue.js'
+import { enqueueTicketWorkNews, ticketWorkStuckKey } from './ticket-work-news-queue.js'
 
 /**
  * The work record's platform-owned transitions (docs/standards/ticket-work.md
@@ -151,13 +151,25 @@ export const writeTicketWorkAudit = async (
  * The update is conditional on the record still being live, so a second end
  * racing this one changes nothing and writes no second row. Returns whether
  * this call ended it.
+ *
+ * Nothing ends as `failed`: work that cannot go on is parked. Work asked to
+ * finish while its goal still lacks evidence is parked instead, for a person
+ * to clear, and that parking is `stuck` news.
+ *
+ * `news` is the caller's decision (docs/standards/ticket-work.md →
+ * "Started-work acknowledgement"): one ticket's end is news under its card;
+ * an end that comes from a bulk teardown (a trigger switched off or deleted,
+ * the agent or its owner gone, machine access or a board source removed, a
+ * migration) is `quiet`, because the live card already shows it and removing
+ * a trigger with 300 tickets must not write 300 messages.
  */
 export const endTicketWork = async (
   tx: Prisma.TransactionClient,
   input: {
     work: TicketWorkRecordRef
-    status: Extract<TicketWorkStatus, 'done' | 'cancelled' | 'failed'>
+    status: Extract<TicketWorkStatus, 'done' | 'cancelled'>
     reason: TicketWorkStateReason
+    news: 'post' | 'quiet'
     /** A `TaskEvent.by`: the mover, `agent:<id>`, or `system`. */
     by?: string | null
     /** The `column_entered` whose move ended it; its end wake is matched by it. */
@@ -174,6 +186,13 @@ export const endTicketWork = async (
       goalMetadata: { ...goal, suspension: { reason: 'blocked',
         detail: 'The ticket workflow ended, but required goal criteria still lack evidence.' } } as Prisma.InputJsonValue } })
     await syncTicketWorkClock(tx, input.work.id, endedAt)
+    // Only a person can clear it. Parked once: a second end while parked is no new parking.
+    if (input.news === 'post' && before && before.status !== 'parked') {
+      const { organizationId } = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: input.work.id },
+        select: { organizationId: true } })
+      await enqueueTicketWorkNews(tx, { organizationId, workId: input.work.id, event: 'stuck',
+        key: ticketWorkStuckKey(endedAt) })
+    }
     return false
   }
   const { count } = await tx.agentTicketWork.updateMany({
@@ -223,12 +242,14 @@ export const endTicketWork = async (
     organizationId: record.organizationId,
     workId: input.work.id,
   })
-  // The end is news under the work's card, posted once this commits.
-  await enqueueTicketWorkNews(tx, {
-    organizationId: record.organizationId,
-    workId: input.work.id,
-    event: input.reason === 'merged' ? 'merged' : input.status === 'done' ? 'finished' : input.status,
-    key: 'end',
-  })
+  // One ticket's end is news under the work's card, posted once this commits.
+  if (input.news === 'post') {
+    await enqueueTicketWorkNews(tx, {
+      organizationId: record.organizationId,
+      workId: input.work.id,
+      event: input.reason === 'merged' ? 'merged' : input.status === 'done' ? 'finished' : 'cancelled',
+      key: 'end',
+    })
+  }
   return true
 }

@@ -48,7 +48,7 @@ export const ticketWorkNewsText = (input: {
   switch (input.event) {
     case 'question': return `I asked a question on ${ticket} and I'm waiting for an answer on the ticket.`
     case 'finished': return `Finished work on ${ticket}.`
-    case 'failed': return `Work on ${ticket} failed.`
+    case 'stuck': return `Work on ${ticket} is stuck until a person looks at it. The ticket says why.`
     case 'cancelled': return `Stopped work on ${ticket}.`
     case 'merged': return input.pullRequestUrl
       ? mergedNotice[input.language](ticket, input.pullRequestUrl)

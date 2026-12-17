@@ -19,5 +19,8 @@ export const enqueueTicketWorkNews = async (
   })
 }
 
-/** The occurrence key of a question asked at `at`; an end's is `end`. */
+/** The occurrence key of a question asked at `at` (the comment's own time); an end's is `end`. */
 export const ticketWorkQuestionKey = (at: Date): string => `question:${at.getTime()}`
+
+/** The occurrence key of work parked at `at` for a reason only a person can clear. */
+export const ticketWorkStuckKey = (at: Date): string => `stuck:${at.getTime()}`

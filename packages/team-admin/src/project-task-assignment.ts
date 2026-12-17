@@ -221,7 +221,7 @@ export const assignProjectTask = async (
       scope: { organizationId: input.organizationId, projectId: existing.projectId },
     })
     await applyTicketWorkAssignment(tx, { taskId: input.taskId, assigneeAgentId: clearLocalWorker ? null : nextAgentId,
-      by: input.actorContext.actor.actorId })
+      by: input.actorContext.actor.actorId, news: 'post' })
     await input.assignmentAttention?.(tx, {
       actorUserId: input.actorContext.actor.actorId, assigneeUserId: userId, eventKey: `task-assigned:${event.id}`,
       organizationId: input.organizationId, projectId: existing.projectId, taskId: existing.id,

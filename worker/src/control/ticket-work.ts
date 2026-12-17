@@ -307,6 +307,7 @@ const settleMoveAgainstColumn = async (
     work: input.work,
     status: done ? 'done' : 'cancelled',
     reason: 'left_flow',
+    news: 'post',
     by: input.event.by ?? 'system',
     causeEventId: input.event.id,
   })

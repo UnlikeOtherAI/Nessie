@@ -222,8 +222,10 @@ export const endStandingPolicyInTransaction = async (
   } else {
     await closeTicketWorkSessionsInTransaction(tx, live, 'policy_ended', input.actor.userId)
     for (const record of live) {
+      // Machine access ending (a fence, a trigger change, an archived project or board) is a bulk teardown.
       await endTicketWork(tx, {
         work: record, status: 'cancelled', reason: 'machine_access_ended', by: input.actor.userId ?? 'system',
+        news: 'quiet',
       })
     }
     if (live.length > 0) await enqueueTicketWorkSweep(tx)
