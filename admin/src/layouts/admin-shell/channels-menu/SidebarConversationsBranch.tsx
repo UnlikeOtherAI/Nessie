@@ -22,6 +22,7 @@ import {
   SIDEBAR_TREE_PAGE_SIZE,
 } from '../../../facades/agents/conversations/sidebar-tree-window'
 import { useSidebarConversationRows } from '../../../facades/agents/conversations/useAgentConversationRows'
+import { splitListState } from '../../../facades/agents/conversations/conversation-list-state'
 import { ongoingShowMore, ongoingWindow } from '../../../facades/agents/conversations/ongoing-window'
 import { CONVERSATION_SOURCE_ICONS } from '../../../components/features/agents/conversations/conversation-source-icon'
 
@@ -85,12 +86,15 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
   const ongoing = ongoingWindow({
     activeThreadId, expanded: ongoingExpanded, hasNextPage: ongoingQuery.hasNextPage, rows: list.ongoing.rows,
   })
-  // A refetch error still has the last successful page, which can be empty.
-  // Only an error with no previous answer leaves the history unknown.
-  const nothingYet = (list.query.isSuccess || list.query.isRefetchError)
-    && list.query.data.length === 0 && !list.query.hasNextPage
-    && (ongoingQuery.isSuccess || ongoingQuery.isRefetchError)
-    && list.ongoing.rows.length === 0 && !ongoingQuery.hasNextPage
+  // Ongoing and the chats stand on their own: a half that failed with no
+  // answer yet keeps its retry note while the other half is drawn. A refetch
+  // error still has the last successful page, which can be empty; only an
+  // error with no previous answer leaves that half unknown.
+  const half = (query: typeof ongoingQuery, rowCount: number) => ({
+    hasNextPage: query.hasNextPage, isError: query.isLoadingError, isPending: query.isPending, rowCount,
+  })
+  const state = splitListState([half(ongoingQuery, list.ongoing.rows.length), half(list.query, list.loaded)])
+  const nothingYet = state === 'empty' && !ongoingQuery.isLoadingError && !list.query.isLoadingError
   const loadingMore = list.query.isFetchingNextPage
 
   const startConversation = async () => {
@@ -177,16 +181,25 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
     ...(error ? [{ id: 'start-failed', kind: 'note' as const, text: error, tone: 'error' as const }] : []),
   ]
 
-  if (list.query.isPending || ongoingQuery.isPending) {
+  if (state === 'pending') {
     return children({ items: fixedItems, label: t('list.loading'), status: 'loading' })
   }
-  if (list.query.isLoadingError || ongoingQuery.isLoadingError) return children({
+  if (state === 'error') return children({
     items: fixedItems, message: t('list.loadFailed'), onRetry: () => {
       void list.query.refetch()
       void ongoingQuery.refetch()
     },
     retryLabel: t('list.tryAgain'), status: 'error',
   })
+
+  // A half that failed says so where its rows would be, and retries itself.
+  const failedNote = (id: string, query: typeof ongoingQuery): SidebarMenuItem[] => !query.isError ? [] : [{
+    action: { label: t('list.tryAgain'), onPress: () => void query.refetch() },
+    id,
+    kind: 'note',
+    text: t('list.loadFailed'),
+    tone: 'error',
+  }]
 
   // The section stands only when something reports here; then the chats are named too.
   const ongoingItems: SidebarMenuItem[] = ongoing.rows.length === 0 ? [] : [
@@ -213,20 +226,9 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       text: t('list.empty'),
       tone: 'quiet' as const,
     }] : []),
-    ...((list.query.isError || ongoingQuery.isError) && !nothingYet ? [{
-      action: {
-        label: t('list.tryAgain'),
-        onPress: () => {
-          void list.query.refetch()
-          void ongoingQuery.refetch()
-        },
-      },
-      id: 'load-failed',
-      kind: 'note' as const,
-      text: t('list.loadFailed'),
-      tone: 'error' as const,
-    }] : []),
+    ...(nothingYet ? [] : failedNote('ongoing-load-failed', ongoingQuery)),
     ...ongoingItems,
+    ...(nothingYet ? [] : failedNote('load-failed', list.query)),
     ...list.conversations.map((conversation) => row(conversation)),
   ]
 

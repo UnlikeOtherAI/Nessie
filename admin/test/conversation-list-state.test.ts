@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { conversationListState, sameConversationList, type ListSource }
+import { conversationListState, sameConversationList, splitListState, type ListSource }
   from '../src/facades/agents/conversations/conversation-list-state'
 import { agentKeys } from '../src/facades/agents/keys'
 
@@ -24,6 +24,22 @@ describe('the Activity page state over chats, tickets, documents and events', ()
   it('stays loading while any fold loads, and fails when any fold fails', () => {
     assert.equal(conversationListState([loaded(4), { ...loaded(0), isPending: true }]), 'pending')
     assert.equal(conversationListState([loaded(4), { ...loaded(0), isError: true }]), 'error')
+  })
+})
+
+describe('an agent DM drawn in two halves, Ongoing and the chats', () => {
+  const failed: ListSource = { ...loaded(0), isError: true }
+
+  it('draws the half that answered when the other failed', () => {
+    assert.equal(splitListState([loaded(3), failed]), 'ready')
+    assert.equal(splitListState([failed, loaded(2)]), 'ready')
+    assert.equal(splitListState([failed, loaded(0)]), 'empty', 'the caller keeps the failed half\u2019s retry note')
+  })
+
+  it('fails only when both halves failed, and loads while either loads', () => {
+    assert.equal(splitListState([failed, failed]), 'error')
+    assert.equal(splitListState([{ ...loaded(0), isPending: true }, failed]), 'pending')
+    assert.equal(splitListState([loaded(0), loaded(0)]), 'empty')
   })
 })
 
