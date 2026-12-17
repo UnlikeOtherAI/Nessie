@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
+import { dispatchWorkflowTicketEvent } from '../../src/control/workflow-ticket-events.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { workflowStarter } from '@nessie/schemas'
 import { guardWorkflowMove, moveProjectTaskToColumn, WorkflowMoveBlocked, workflowCommand,
   type WorkflowMovePolicy } from '@nessie/team-admin'
@@ -90,4 +92,43 @@ runDatabaseTest('Done checks live Evals, refuses empty overrides, and commits th
   const comments = await db.taskComment.findMany({ where: { taskId: task.id } })
   assert.equal(comments.length, 1)
   assert.equal(comments[0]!.body, 'Unchecked Evals\n- Review mobile flow\n\n' + override.overruleReason)
+})
+
+runDatabaseTest('ticket events require an installation grant, deduplicate and stop after revocation', async t => {
+  const db = new PrismaClient()
+  t.after(() => db.$disconnect())
+  const { organizationId, teamId, userId, projectId } = await seedWorkflowInstallation(db)
+  await db.project.update({ where: { id: projectId }, data: { teamId } })
+  const board = await db.board.create({ data: { organizationId, projectId, name: 'Delivery', position: 0 } })
+  const task = await db.task.create({ data: { organizationId, projectId, title: 'First', boardId: board.id } })
+  const trigger = { kind: 'ticket_created' as const }
+  const graph = { ...workflowStarter('Blank'), nodes: [{ id: 'start', type: 'trigger', title: 'Start', trigger }] }
+  const definition = await db.workflowDefinition.create({ data: {
+    name: 'Observe new tickets', organizationId, teamId, graph: JSON.parse(JSON.stringify(graph)),
+  } })
+  const revision = await db.workflowRevision.create({ data: {
+    definitionId: definition.id, version: 1, graph: JSON.parse(JSON.stringify(graph)),
+  } })
+  const installation = await db.workflowInstallationV2.create({ data: {
+    revisionId: revision.id, bindings: { create: { selector: { boardId: board.id, trigger }, createdAt: new Date(0) } },
+  } })
+  const fire = async () => {
+    const event = await db.taskEvent.create({ data: {
+      taskId: task.id, eventType: 'created', payload: { by: userId, origin: { kind: 'session' } },
+    } })
+    return () => dispatchWorkflowTicketEvent(db, { organizationId, taskEventId: event.id }, localFixtureAdmission(db))
+  }
+  const runs = () => db.workflowRunV2.findMany({ where: { installationId: installation.id } })
+  await (await fire())()
+  assert.equal((await runs()).length, 0)
+  const grantId = randomUUID()
+  await db.workflowInstallationV2.update({ where: { id: installation.id }, data: {
+    grantOrigin: { organizationId, teamId, userId }, grantId, responsibleActorId: userId, authorizedAt: new Date(0),
+  } })
+  const deliver = await fire()
+  await Promise.all([deliver(), deliver()])
+  assert.deepEqual((await runs()).map(r => [r.grantId, r.delegatedActorId]), [[grantId, userId]])
+  await db.workflowInstallationV2.update({ where: { id: installation.id }, data: { revokedAt: new Date() } })
+  await (await fire())()
+  assert.equal((await runs()).length, 1)
 })

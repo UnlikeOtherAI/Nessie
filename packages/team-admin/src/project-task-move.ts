@@ -253,7 +253,8 @@ export const moveProjectTaskToColumn = async (
     ? { assigneeUserId: input.actorId, assigneeAgentId: null }
     : input.agentId ? { assigneeUserId: null, assigneeAgentId: input.agentId } : null
 
-  const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
+  const authorship = { ...taskEventAuthorship({ ...input, userId: input.actorId }),
+    ...(input.workflowMove ? { workflowInitiated: true } : {}) }
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
 
   const moved = await catchTaskHierarchyRefusal(() => withLockedBoardTaskPool(prisma, {

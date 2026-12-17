@@ -138,6 +138,7 @@ export type CreateProjectTaskArguments = CreateTicketInput
 
 /** The command's input: the caller's arguments, and what the door and the command's own collaborators supply. */
 export type CreateProjectTaskInput = CreateProjectTaskArguments & {
+  workflowInitiated?: boolean
   id?: string
   actorContext: AuthorizedActionContext
   organizationId: string
@@ -289,6 +290,7 @@ export const createProjectTask = async (
       eventType: 'created',
       payload: {
         ...authorship,
+        ...(input.workflowInitiated ? { workflowInitiated: true } : {}),
         assigneeUserId: input.assigneeUserId ?? null,
         assigneeAgentId: input.assigneeAgentId ?? null,
         boardId: placement?.boardId ?? null,

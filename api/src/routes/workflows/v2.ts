@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
-import { WorkflowGraphV2Schema, type WorkflowCursor } from '@nessie/schemas'
+import { ScheduledTriggerLaunchOriginSchema, WorkflowGraphV2Schema, type WorkflowCursor } from '@nessie/schemas'
 import { workflowViewer, findAccessibleTask } from '@nessie/team-admin'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import type { FastifyInstance } from 'fastify'
@@ -20,15 +20,18 @@ export function registerWorkflowV2Routes(app: FastifyInstance, deps: RouteDeps) 
     if (!actor) return reply
     const input = z.object({ installationId: z.string().uuid(), accept: z.boolean() }).strict().safeParse(request.body)
     if (!input.success) return sendApiError(reply, 400, 'WORKFLOW_INVALID', 'Invalid installation')
-    if (!isWorkflowAdmin(actor) || actor.actor.actorType !== 'user' || actor.actionContext.agentId ||
+    if (!isWorkflowAdmin(actor) || actor.actor.actorType !== 'user' || actor.actionContext.agentId || actor.actionContext.agentCredentialId ||
       (await consumeActorHumanAuthority(deps.prisma, actor)).status !== 'allowed')
       return sendApiError(reply, 403, 'FORBIDDEN', 'A live person must authorize this installation.')
     const { userId, organizationId, teamId } = workflowViewer(actor)
     const result = await deps.prisma.workflowInstallationV2.updateMany({
       where: { id: input.data.installationId, revision: { definition: { organizationId, teamId } },
         OR: [{ responsibleActorId: null }, { responsibleActorId: userId }] },
-      data: input.data.accept ? { responsibleActorId: userId, grantId: randomUUID(), revokedAt: null }
-        : { revokedAt: new Date() },
+      data: input.data.accept ? {
+        responsibleActorId: userId, grantId: randomUUID(), revokedAt: null, authorizedAt: new Date(),
+        grantOrigin: ScheduledTriggerLaunchOriginSchema.parse({ userId, organizationId, teamId,
+          uoaIdentity: actor.actionContext.uoaIdentity }),
+      } : { revokedAt: new Date(), grantOrigin: Prisma.DbNull, authorizedAt: null },
     })
     if (!result.count) return sendApiError(reply, 404, 'NOT_FOUND', 'Installation unavailable')
     return createApiResponse({ accepted: input.data.accept })
@@ -41,7 +44,7 @@ export function registerWorkflowV2Routes(app: FastifyInstance, deps: RouteDeps) 
       outcome: z.enum(['approved', 'changes']),
     }).strict().safeParse(request.body)
     if (!input.success) return sendApiError(reply, 400, 'WORKFLOW_INVALID', 'Invalid decision')
-    if (!isWorkflowAdmin(actor) || actor.actor.actorType !== 'user' || actor.actionContext.agentId)
+    if (!isWorkflowAdmin(actor) || actor.actor.actorType !== 'user' || actor.actionContext.agentId || actor.actionContext.agentCredentialId)
       return sendApiError(reply, 403, 'FORBIDDEN', 'A person must review this request.')
     const viewer = workflowViewer(actor)
     const { runId: id, expectedVersion: version, nodeId, outcome } = input.data

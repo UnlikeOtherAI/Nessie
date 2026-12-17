@@ -84,7 +84,7 @@ export async function executeWorkflowV2(input: Dispatch) {
           const detail = await render(node.detail ?? '')
           const created = await prisma.$transaction(async tx => {
             const result = await createProjectTask(prisma, { organizationId, projectId: board.projectId,
-              boardId: board.id, title, detail, actorContext, createdByUserId: userId }, tx)
+              boardId: board.id, title, detail, actorContext, createdByUserId: userId, workflowInitiated: true }, tx)
             if ('error' in result) throw new Error(result.error)
             await tx.workflowRunV2.update({ where: { id, version, status: 'running' }, data: { taskId: result.id } })
             return result.id

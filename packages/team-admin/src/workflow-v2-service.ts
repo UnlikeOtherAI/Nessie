@@ -26,6 +26,12 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
   const { teamId, organizationId, userId: actorId } = viewer
   const scope = { teamId, organizationId }
   const parsed = commands[key].schema.parse(args)
+  const agent = actor.actionContext.agentId || actor.actionContext.agentCredentialId
+  const checkOverride = (graph: WorkflowGraphV2) => {
+    if (agent && graph.nodes.some(n => n.type === 'board_action' && n.overruleUncheckedEvals))
+      throw new Error('PERSONAL_DECISION_REQUIRED')
+  }
+  if (commands[key].write && 'graph' in parsed) checkOverride(WorkflowGraphV2Schema.parse(parsed.graph))
   const execute = async (tx: Prisma.TransactionClient): Promise<unknown> => {
     async function enqueue<T extends { id: string; version: number; status: string }>(run: T) {
       if (run.status === 'pending') await enqueueQueueJob(tx, {
@@ -93,6 +99,7 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
       case 'workflow_install': {
         const rev = await revision(commands[key].schema.parse(args).revisionId)
         const graph = WorkflowGraphV2Schema.parse(rev.graph)
+        checkOverride(graph)
         for (const trigger of graph.nodes) {
           if (trigger.type !== 'trigger') continue
           if (['error_alert', 'schedule'].includes(trigger.trigger.kind)) {
@@ -149,6 +156,7 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         await revision(a.plan.revisionId)
         check(a.plan.graph)
         if (!('expectedVersion' in a)) return a.plan
+        checkOverride(a.plan.graph)
         const data = { taskId, teamId, plan: json(a.plan) }
         if (!a.expectedVersion) return tx.workflowPlan.create({ data })
         return tx.workflowPlan.update({ where: { taskId, teamId, version: a.expectedVersion },
@@ -179,6 +187,7 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         const plan = a.ticketId && await tx.workflowPlan.findFirst({ where: { taskId: a.ticketId, teamId } })
         const saved = plan ? WorkflowTicketPlanSchema.parse(plan.plan) : null
         if (saved && saved.revisionId !== item.revisionId) throw conflict()
+        checkOverride(saved?.graph ?? WorkflowGraphV2Schema.parse(item.revision.graph))
         if (saved && !saved.graph.nodes.some(n => n.type === 'trigger' && n.trigger.kind === 'manual'))
           throw new Error('MANUAL_TRIGGER_REQUIRED')
         // Plan IDs describe logical units. Physical units and their leases belong to one run.

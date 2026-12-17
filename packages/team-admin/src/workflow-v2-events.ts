@@ -9,6 +9,7 @@ import { findAccessibleTask } from './task-access.js'
 export type WorkflowSignal = {
   trigger: Exclude<WorkflowTriggerV2, { kind: 'manual' }>
   deliveryId: string
+  occurredAt?: Date
   facts: Omit<WorkflowBindingV2, 'trigger'>
   issueId?: string
   fingerprint?: string
@@ -27,6 +28,22 @@ export function workflowSignalKey(signal: WorkflowSignal, trigger: WorkflowTrigg
   return ['error_alert', signal.trigger.provider, identity, trigger.regressionOnNewSha ? signal.headSha ?? null : null]
 }
 
+export async function workflowSignalTarget(db: Prisma.TransactionClient, organizationId: string,
+  teamId: string, signal: WorkflowSignal) {
+  const at = signal.occurredAt
+  const rows = await db.workflowBinding.findMany({ where: {
+    ...(at ? { createdAt: { lt: at } } : {}),
+    installation: {
+      revision: { definition: { organizationId, teamId } }, revokedAt: null, grantId: { not: null },
+      ...(at ? { authorizedAt: { lt: at } } : {}),
+    },
+  }, include: { installation: { include: { revision: true } } } })
+  const applicable = rows.filter(row => WorkflowGraphV2Schema.parse(row.installation.revision.graph)
+    .nodes.some(n => n.type === 'trigger' && matchesWorkflowTrigger(n.trigger, signal.trigger)))
+  return resolveWorkflowBinding(applicable.map(row => ({ ...row, selector: WorkflowBindingV2Schema.parse(row.selector) })),
+    { ...signal.facts, trigger: signal.trigger })?.installation
+}
+
 /** Trusted event ingress only. The caller supplies the verified grant holder's
  * admitted context. Neither graph inputs nor external payloads can set it. */
 export async function dispatchWorkflowSignal(prisma: PrismaClient, actor: AuthorizedActionContext,
@@ -34,13 +51,8 @@ export async function dispatchWorkflowSignal(prisma: PrismaClient, actor: Author
   const { userId, organizationId, teamId, isOrganizationAdmin } = workflowViewer(actor)
   if (!isOrganizationAdmin || !grantId) throw new Error('WORKFLOW_GRANT_REQUIRED')
   return prisma.$transaction(async tx => {
-    const rows = await tx.workflowBinding.findMany({ where: { installation: {
-      revision: { definition: { organizationId, teamId } }, revokedAt: null,
-    } }, include: { installation: { include: { revision: true } } } })
-    const match = resolveWorkflowBinding(rows.map(row => ({ ...row, selector: WorkflowBindingV2Schema.parse(row.selector) })),
-      { ...signal.facts, trigger: signal.trigger })
-    if (!match) return null
-    const install = match.installation
+    const install = await workflowSignalTarget(tx, organizationId, teamId, signal)
+    if (!install) return null
     if (install.grantId !== grantId || install.responsibleActorId !== userId) throw new Error('WORKFLOW_GRANT_REQUIRED')
     const graph = WorkflowGraphV2Schema.parse(install.revision.graph)
     const triggers = graph.nodes.filter(n => n.type === 'trigger')

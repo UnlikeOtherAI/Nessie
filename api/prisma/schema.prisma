@@ -21278,6 +21278,8 @@ model WorkflowRevision {
 }
 
 model WorkflowInstallationV2 {
+  grantOrigin Json? @map("grant_origin")
+  authorizedAt DateTime? @map("authorized_at")
   id String @id @default(uuid()) @db.Uuid
   revisionId String @map("revision_id") @db.Uuid
   revision WorkflowRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict, onUpdate: NoAction)
@@ -21290,10 +21292,12 @@ model WorkflowInstallationV2 {
 }
 
 model WorkflowBinding {
+  createdAt DateTime @default(now()) @map("created_at")
   id String @id @default(uuid()) @db.Uuid
   installationId String @map("installation_id") @db.Uuid
   installation WorkflowInstallationV2 @relation(fields: [installationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   selector Json
+  @@index([installationId])
   @@map("workflow_bindings")
 }
 
