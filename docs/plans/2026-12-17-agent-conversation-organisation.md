@@ -58,8 +58,9 @@ that creates it, stored as `report_thread_id`. Its target stays the chat it was 
 General. Two exceptions keep reporting at the target: the person asked for that ("post it
 here", stored as a report thread equal to the target), or it is a `skipWhenEmpty` schedule,
 whose target thread is its input (`trigger-empty-skip.ts`). Standing kinds are an explicit list
-in the chokepoint; platform-managed triggers (check-backs, research wakes, channel policy) never
-get one.
+in the chokepoint. Left out: platform-managed triggers (check-backs, research wakes, channel policy,
+repositories), an agent's own mailbox, untrusted-input routes, events that work in a thread per
+subject, one-offs and manual triggers. A pending one-off or a manual trigger can still be moved.
 
 **Why this is safe.** The room is the whole audience: an agent DM has one reader, and an ordinary
 conversation in it has no ACL of its own. `report_thread_id` can only name such a conversation, so
@@ -84,9 +85,9 @@ field. An edit that names the thread a trigger already reports to is no change o
 uses: `queueTriggerRun`, `scheduled-message.ts`, `trigger-dispatch.ts`, `internal-event-hooks.ts`,
 `trigger-queries.ts`, `schedule-tools.ts`, `email-trigger-setup.ts`.
 
-An app's reconnect card is offered, and later matched, in the thread of the routine's latest run in
-its current room, else where it reports now, so neither a move nor an edited destination strands the
-card or lets it restart a routine from another conversation.
+An app's reconnect card is offered where the routine reports now. In an agent DM it restarts every
+routine of that person and agent in that room that the same failed connection paused, whichever
+conversation they report to, so a move cannot strand it. Other rooms keep matching by thread.
 
 Every standing DM trigger takes this path from its first fire, so a missed reader fails in the
 ordinary tests, not only after a move.
@@ -379,7 +380,7 @@ locale, seven admin locales, a release note, and the standards this changes (`re
    check-back-holding occurrence finishes in the old conversation exactly once and the next lands in
    the new one exactly once; a webhook accepted before a move and queued after it runs once, in the
    new one; a fire or a manual run racing a move runs once, in one of the two; a reconnect card in
-   the old conversation still restarts its own routine and no other; a destination edit clears the
+   the old conversation still restarts the moved routine; a destination edit clears the
    route and asks for approval as today; every refused destination, and every source of another
    person's DM, is refused.
 3. **Agent behaviour with a real model**, in English, Czech, slang and misspelt input: "check
