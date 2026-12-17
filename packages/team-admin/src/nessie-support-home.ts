@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import {
+  NESSIE_SUPPORT_AGENT_SLUG,
   NESSIE_SUPPORT_NAME,
   NESSIE_SUPPORT_RELAY_TOPIC,
   NessieSupportRelayJobPayloadSchema,
@@ -29,24 +30,22 @@ export const ensureNessieSupportAgentInTransaction = async (
   organizationId: string,
 ): Promise<string> => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${organizationId}), hashtext('nessie_support_agent'))`
-  const data = {
-    agentKind: 'shared' as const,
-    delegationMode: 'none' as const,
-    // An external agent runs no inference here; with no binding nothing wakes it.
-    executionMode: 'external_mcp' as const,
-    name: NESSIE_SUPPORT_NAME,
-    organizationId,
-    role: 'assistant',
-    surfacePolicy: 'dm_only' as const,
-    systemManaged: true,
-  }
-  const existing = await tx.agent.findFirst({
-    where: { organizationId, systemManaged: true, executionMode: 'external_mcp', name: NESSIE_SUPPORT_NAME },
-    orderBy: { createdAt: 'asc' },
-    select: { id: true },
-  })
+  const key = { organizationId, systemSlug: NESSIE_SUPPORT_AGENT_SLUG }
+  const existing = await tx.agent.findUnique({ where: { organizationId_systemSlug: key }, select: { id: true } })
   if (existing) return existing.id
-  return (await tx.agent.create({ data, select: { id: true } })).id
+  return (await tx.agent.create({ data: {
+    ...key,
+    // A system agent that acts as nobody: shared surface, no delegation
+    // (`agents_system_managed_invariants_chk`). Entitlement hides it by slug.
+    agentKind: 'shared',
+    delegationMode: 'none',
+    // An external agent runs no inference here; with no binding nothing wakes it.
+    executionMode: 'external_mcp',
+    name: NESSIE_SUPPORT_NAME,
+    role: 'assistant',
+    surfacePolicy: 'shared',
+    systemManaged: true,
+  }, select: { id: true } })).id
 }
 
 export type NessieSupportHome = { agentId: string; channelId: string; threadId: string }

@@ -5,11 +5,13 @@ import { PrismaClient } from '@prisma/client'
 import {
   AuthorizedActionContextSchema,
   COMMS_ATTENTION_ALERT_TOPIC,
+  NESSIE_SUPPORT_AGENT_SLUG,
   NESSIE_SUPPORT_NAME,
   NessieSupportCardRequestSchema,
 } from '@nessie/schemas'
 import {
   ensureNessieSupportHomeInTransaction,
+  findEntitledAgent,
   resetUoaFeatureFlagCache,
   sendCommsNessieSupportReply,
 } from '@nessie/team-admin'
@@ -128,6 +130,13 @@ runDatabaseTest('a report travels from an agent’s card to Nessie Support and t
     assert.equal(dm.systemChannelType, 'nessie_support')
     assert.equal(dm.visibility, 'private')
     assert.deepEqual(dm.members.map((member) => member.userId), [customer.person.id])
+    // The author signs our replies but is no agent of the reporter's to list or open.
+    const author = await prisma.agent.findUniqueOrThrow({ where: { id: home.agentId }, select: { systemSlug: true } })
+    assert.equal(author.systemSlug, NESSIE_SUPPORT_AGENT_SLUG)
+    assert.equal(await findEntitledAgent(prisma, home.agentId, {
+      includeSystemManaged: true, includeUnbound: true, organizationId: customer.organization.id,
+      teamId: customer.team.id, userId: customer.person.id,
+    }), null)
     const sent = await prisma.message.create({ data: {
       threadId: home.threadId, userId: customer.person.id, role: 'user', content: REPORT,
       metadata: { authorship: 'person', nessieSupport: { cardId: card.id } },

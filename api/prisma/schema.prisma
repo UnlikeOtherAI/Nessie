@@ -4563,6 +4563,8 @@ model Agent {
   /// discriminator `ensureGlobalAgent` keys on — never the display name, which
   /// is what made the Librarian's bootstrap fragile — and the structural way
   /// the worker knows which blueprint a run belongs to.
+  /// `nessie-support` is the one slug with no blueprint: the organisation's
+  /// Nessie Support author, which signs our replies and is hidden from lists.
   systemSlug                     String?                         @map("system_slug")
   /// The Nessie recruit this agent was hired as ('sales-director', ...), set
   /// once by the hire (docs/standards/nessie-recruits.md). NULL for every other

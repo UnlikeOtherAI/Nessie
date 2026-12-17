@@ -28,6 +28,13 @@ export const NESSIE_SUPPORT_REPORT_INSTRUCTION = 'When Nessie itself seriously f
 /** The display name the reporter sees on our replies and on their direct message. */
 export const NESSIE_SUPPORT_NAME = 'Nessie Support'
 
+/**
+ * The `systemSlug` of each organisation's Nessie Support author: the agent our
+ * replies are posted as. It has no global-agent blueprint, runs nothing, and is
+ * nobody's agent to open, list or pick.
+ */
+export const NESSIE_SUPPORT_AGENT_SLUG = 'nessie-support'
+
 /** The longest report a person can send, and the longest reply line it is shown as. */
 export const NESSIE_SUPPORT_REPORT_MAX_CHARS = 4000
 
