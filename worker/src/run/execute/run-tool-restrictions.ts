@@ -24,7 +24,7 @@ export const TICKET_WORK_STANDING_WITHHELD_TOOL_IDS: ReadonlySet<string> = new S
   'browser_control',
   'dashboard_source_probe',
   'delegate', 'capability_use', 'spawn_subtask', 'agent_peer_delegate', 'history_lookup',
-  'agent_conversation_start', 'agent_conversation_send',
+  'agent_conversation_start', 'agent_conversation_send', 'agent_conversation_move',
 ])
 
 // A call can supply context for a shared agent, never a project write,

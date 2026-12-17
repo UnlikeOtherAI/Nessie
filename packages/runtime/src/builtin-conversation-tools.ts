@@ -2,6 +2,7 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 export const AGENT_CONVERSATION_START_TOOL_ID = 'agent_conversation_start'
 export const AGENT_CONVERSATIONS_LIST_TOOL_ID = 'agent_conversations_list'
+export const AGENT_CONVERSATION_MOVE_TOOL_ID = 'agent_conversation_move'
 
 export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
@@ -112,6 +113,45 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         requestReply: { type: 'boolean', description: 'Ask the recipient to respond. Default false for updates.' },
       },
       required: ['conversation', 'message'],
+    },
+    safe: false,
+  },
+  {
+    id: AGENT_CONVERSATION_MOVE_TOOL_ID,
+    category: 'conversation',
+    summary: 'Move where schedules and other updates report, in your direct chat with this person.',
+    label: 'Move Conversation Updates',
+    requiresLiveRequester: true,
+    description:
+      'Make the schedules, events and other updates that report into a conversation of your direct chat '
+      + 'with this person report into another conversation of it instead: a new one, or one they already '
+      + 'have with you. Use it only when the person has asked, in their own words and in any language, for '
+      + 'updates to go somewhere else; what they want is your judgement from what they said, and a question '
+      + 'about where something reports is not that request. The old conversation keeps its history; work '
+      + 'already started finishes there, and the next update arrives in the new one. Never General, a ticket '
+      + 'or document workspace, or another room. Omit `conversation` for this one; take ids from '
+      + 'agent_conversations_list, list_scheduled_tasks or this chat. A live card for the destination is '
+      + 'posted here, so do not describe it.',
+    parameters: {
+      type: 'object',
+      properties: {
+        conversation: {
+          type: 'string',
+          description: 'Thread id of the conversation whose updates move. Omit for this conversation.',
+        },
+        to: {
+          type: 'string',
+          description: '`new` for a new conversation, or the thread id of an existing conversation with you.',
+        },
+        title: { type: 'string', description: 'Optional name for a new conversation.' },
+        sources: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Move only these (schedule, trigger or source ids), from any conversation of this chat. '
+            + 'Omit to move everything that reports into `conversation`.',
+        },
+      },
+      required: ['to'],
     },
     safe: false,
   },
