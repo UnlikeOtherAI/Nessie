@@ -14,7 +14,7 @@ export const ticketWorkspaceRepository = RepositorySetupSchema.pick({
 
 // This is an operator-owned allowlist on the worker, independent of caller input,
 // the personal T3 connection and the webhook setup credential. Never send file paths to T3.
-export const ticketWorkspaceSchema = (field: z.ZodString = defaultField) => z.object({
+export const ticketWorkspaceSchema = (field = defaultField) => z.object({
   t3EnvironmentId: field.optional(),
   organizationId: id, teamId: id, projectId: id, environmentId: id, machineId: id, t3ProjectId: field,
   quotaSources: z.record(field, field).optional(),
