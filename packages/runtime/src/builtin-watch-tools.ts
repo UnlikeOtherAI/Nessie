@@ -7,8 +7,15 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
  * The Personal Assistant's, because a watch reads the person's own mail and
  * Slack and wakes in their own conversation with it.
  */
+/**
+ * Always active where it is offered (`tool-catalog.ts`), beside `schedule_task`: a
+ * "tell me when it arrives" request that finds only the schedule tools sets up a
+ * repeating check, which wakes a model on every tick instead of on the arrival.
+ */
+export const WATCH_FOR_TOOL_ID = 'watch_for'
+
 export const WATCH_FOR_TOOL_DEFINITION: BuiltinToolDefinition = {
-  id: 'watch_for',
+  id: WATCH_FOR_TOOL_ID,
   category: 'scheduling',
   summary: 'Wake here when an awaited email or Slack message arrives.',
   label: 'Watch For',

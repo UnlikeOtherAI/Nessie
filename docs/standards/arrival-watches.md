@@ -39,8 +39,14 @@ working only in the person's own live turn:
   because watching every message in an account would wake the assistant for
   each one. A Slack thread needs its conversation. An IMAP mailbox has no
   thread ids, so a watch there names senders.
-- `list_watches` lists the person's watches with their state. The watch tools
-  load on demand, while `list_scheduled_tasks` is always loaded, so a
+  It is always loaded for the Personal Assistant, beside `schedule_task`
+  (`ALWAYS_ACTIVE_IDS` in `packages/runtime/src/tool-catalog.ts`). Loaded on
+  demand, it loses to `schedule_task`: a "tell me when Wei sends the pricing"
+  request becomes an hourly check that wakes a model every hour instead of
+  once on the arrival. Its schema (about 1.6 KB) is the price, paid only in
+  the Personal Assistant's runs, since no other catalogue holds it.
+- `list_watches` lists the person's watches with their state. It loads on
+  demand, while `list_scheduled_tasks` is always loaded, so a
   "what are you watching?" question tends to reach the schedule list first.
   For the Personal Assistant that list ends by pointing at `list_watches`.
 - `stop_watch` ends one.

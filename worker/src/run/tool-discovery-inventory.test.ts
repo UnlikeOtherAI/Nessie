@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID } from '@nessie/runtime'
+import {
+  ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID, WATCH_FOR_TOOL_ID,
+} from '@nessie/runtime'
 import { getGlobalAgentBlueprint, listGlobalAgentBlueprints } from '@nessie/team-admin'
 import { builtinCatalogOperations, createRunToolCatalog } from './tool-catalog-adapter.js'
 import { resolveAgentTools, type AgentKind } from './tool-policy.js'
@@ -42,7 +44,7 @@ for (const persona of personas) test(`${persona.name}: every model-facing builti
   assert.deepEqual(admittedButUndiscoverableIds, expectedCompatibilityIds,
     'only legacy browser dispatchers may be retained for internal callers outside model discovery')
   const catalog = createRunToolCatalog({ builtins, executorDescriptors: [], mcpToolset: { entries: [] } as never })
-  const intrinsicIds = [...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS].filter((id) => allowedIds.has(id))
+  const intrinsicIds = [...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, WATCH_FOR_TOOL_ID].filter((id) => allowedIds.has(id))
   const initialIds = [...intrinsicIds, ...(allowedIds.has('memory_search') ? ['memory_search'] : [])]
   assert.deepEqual(catalog.snapshot().activeIds.filter((id) => id !== CAPABILITY_USE_TOOL_ID),
     initialIds.sort())

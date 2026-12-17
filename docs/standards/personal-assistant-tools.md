@@ -627,8 +627,9 @@ the PA: they act on another agent.
 a private event trigger in the person's own PA conversation that wakes when a
 matching email or Slack message arrives and ends itself once a wake tells the
 person; a wake that finds it is not the awaited message says nothing and keeps
-watching. Matching uses account, thread and sender without a model. Read
-[arrival watches](arrival-watches.md).
+watching. Matching uses account, thread and sender without a model.
+`watch_for` is always loaded beside `schedule_task`, so the request finds it
+before a repeating check. Read [arrival watches](arrival-watches.md).
 
 ### Private mail arrival notifications
 
