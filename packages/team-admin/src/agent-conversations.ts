@@ -5,3 +5,4 @@ export { listAgentConversationRecordsForUser } from './agent-conversation-list.j
 export { isAgentVisibleForConversations } from './agent-conversation-rooms.js'
 export { startAgentConversation, renameThreadForUser } from './agent-conversation-start.js'
 export type { StartAgentConversationOutcome, RenameThreadOutcome } from './agent-conversation-start.js'
+export { CONVERSATION_SOURCE_LABELS } from './agent-conversation-source-view.js'

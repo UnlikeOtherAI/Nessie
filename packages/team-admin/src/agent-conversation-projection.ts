@@ -3,6 +3,8 @@ import {
   parseAgentId, parseChannelId, parseThreadId, type AgentConversationSummary,
 } from '@nessie/schemas'
 
+import { CONVERSATION_SOURCE_LABELS, type ConversationSourceView } from './agent-conversation-source-view.js'
+
 /**
  * What an *unnamed* conversation is called when it is read.
  *
@@ -54,12 +56,37 @@ export const resolveGeneralThreadAgentId = (
     (binding) => binding.principalUserId === null || binding.principalUserId === userId,
   )?.agentId ?? null
 
+/**
+ * A conversation's title as this reader reads it
+ * (docs/plans/2026-12-17-agent-conversation-organisation.md → "Titles",
+ * "Access"): the stored title (the person's rename, or the trigger's name
+ * written when it was opened), else the bound project's current name when this
+ * reader may open it, else a label for what reports there, else "New
+ * conversation". Only a stored title or a project's name is a name; the rest is
+ * `titleIsDefault`, which clients draw in the reader's language from
+ * `source.kind` — the English here is for agents' tools.
+ */
+const projectTitle = (
+  row: ConversationThreadRow,
+  sourceView: ConversationSourceView | undefined,
+): { title: string; titleIsDefault: boolean } => {
+  if (row.agentId === null) return { title: row.channel.label, titleIsDefault: false }
+  const named = row.title?.trim() || sourceView?.projectName?.trim()
+  if (named) return { title: named, titleIsDefault: false }
+  return {
+    title: sourceView ? CONVERSATION_SOURCE_LABELS[sourceView.source.kind] : DEFAULT_CONVERSATION_TITLE,
+    titleIsDefault: true,
+  }
+}
+
 /** Product metadata shared by the menu summary and the full conversation record. */
 export const projectConversationSummary = (input: {
   agentId: string
   row: ConversationThreadRow
   lastActivityAt: string | null
   unreadCount: number
+  /** What reports here, as this reader may see it (`loadConversationSourceViews`). */
+  sourceView?: ConversationSourceView | undefined
 }): AgentConversationSummary => {
   const { row } = input
   const isGeneral = row.agentId === null
@@ -67,8 +94,7 @@ export const projectConversationSummary = (input: {
   return {
     id: parseThreadId(row.id),
     agentId: parseAgentId(input.agentId),
-    title: isGeneral ? row.channel.label : row.title?.trim() || DEFAULT_CONVERSATION_TITLE,
-    titleIsDefault: !isGeneral && !row.title?.trim(),
+    ...projectTitle(row, input.sourceView),
     isGeneral,
     channel: {
       id: parseChannelId(row.channel.id),
@@ -79,9 +105,7 @@ export const projectConversationSummary = (input: {
     },
     lastActivityAt: input.lastActivityAt,
     unreadCount: input.unreadCount,
-    // Projected from bindings and report threads once lists read them
-    // (docs/plans/2026-12-17-agent-conversation-organisation.md); none yet.
-    source: null,
+    source: isGeneral ? null : input.sourceView?.source ?? null,
     createdAt: row.createdAt.toISOString(),
   }
 }

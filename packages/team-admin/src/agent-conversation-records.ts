@@ -13,6 +13,8 @@ import {
 } from '@nessie/schemas'
 import { loadLastMessageAtByThread, loadUnreadCountsByThread } from './channel-records.js'
 import { buildViewerThreadWhere } from './agent-conversation-access.js'
+import { resolveViewerIsOrganizationAdmin } from './agent-conversation-filters.js'
+import { loadConversationSourceViews } from './agent-conversation-source-view.js'
 import { conversationThreadSelect, projectConversationSummary, resolveGeneralThreadAgentId,
   type ConversationThreadRow } from './agent-conversation-projection.js'
 export { DEFAULT_CONVERSATION_TITLE, conversationThreadSelect, type ConversationThreadRow } from './agent-conversation-projection.js'
@@ -270,6 +272,8 @@ export const buildConversationRecords = async (
     organizationId: string
     rows: ConversationThreadRow[]
     teamId: string | null
+    /** Owner or admin, when the caller knows; otherwise read from the entitlement. */
+    isOrganizationAdmin?: boolean | undefined
     liveEntitlements?: LiveEntitlements
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
@@ -289,7 +293,14 @@ export const buildConversationRecords = async (
     agentId,
     threadId: row.id,
   }))
-  const [lastActivity, unread, previews, activeRuns, outcomes] = await Promise.all([
+  // A project is named only to a reader who may open it, inside the team the
+  // read is for; with no team there is nothing to name it to.
+  const teamId = input.teamId
+  const projectViewer = teamId === null ? null : {
+    isOrganizationAdmin: await resolveViewerIsOrganizationAdmin(prisma, input),
+    organizationId: input.organizationId, teamId, userId: input.userId,
+  }
+  const [lastActivity, unread, previews, activeRuns, outcomes, sourceViews] = await Promise.all([
     input.lastActivityByThread
       ? Promise.resolve(input.lastActivityByThread)
       : loadLastMessageAtByThread(prisma, threadIds),
@@ -311,12 +322,13 @@ export const buildConversationRecords = async (
       userId: input.userId,
     }),
     loadLastRunOutcomes(prisma, scopes),
+    loadConversationSourceViews(prisma, { threadIds, viewer: projectViewer }),
   ])
 
   const records: AgentConversationRecord[] = []
   for (const { agentId, row } of scoped) {
     records.push({
-      ...projectConversationSummary({ agentId, row,
+      ...projectConversationSummary({ agentId, row, sourceView: sourceViews.get(row.id),
         lastActivityAt: lastActivity.get(row.id) ?? null, unreadCount: unread.get(row.id) ?? 0 }),
       startedByUserId: row.startedByUserId ? parseUserId(row.startedByUserId) : null,
       lastMessagePreview: previews.get(row.id)?.content ?? null,
