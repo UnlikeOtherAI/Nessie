@@ -31,6 +31,10 @@ export const deploymentPageTransaction = <T extends object>(tx: T): T => new Pro
   get(target, property) {
     if (property === '$executeRaw') return async (query: Prisma.Sql) => {
       if (journalStatement(query)) return 1
+      if (query.sql.includes('pg_advisory_xact_lock_shared(hashtextextended(')) {
+        assert.deepEqual(query.values, [`document-trigger-baseline:${projectId}`], 'lock the save against trigger creation')
+        return 1
+      }
       const delegate = Reflect.get(target, property)
       if (typeof delegate !== 'function') throw new Error(`Unexpected fixture statement: ${query.sql}`)
       return delegate.call(target, query)
@@ -38,6 +42,10 @@ export const deploymentPageTransaction = <T extends object>(tx: T): T => new Pro
     if (property === 'approvalRequest') return { updateManyAndReturn: async () => [] }
     if (property === '$queryRaw') return async (query: Prisma.Sql) => {
       if (journalStatement(query) === 'insert') return recordJournalInsert(query)
+      if (query.sql.includes('SELECT MAX(created_at) FROM agent_triggers')) {
+        assert.deepEqual(query.values, [projectId])
+        return [{ time: now }]
+      }
       const statement = query.sql.replace(/\s+/g, ' ').trim()
       if (statement === [
         'SELECT DISTINCT a.id::text AS id FROM knowledge_pages p',

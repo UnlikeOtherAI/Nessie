@@ -18,7 +18,7 @@ test('native update retries append-only version creation after a version-number 
           findFirst: async (args: QueryArgs) =>
             args.include
               ? pageRow({ latestVersionNumber: createAttempts.at(-1) ?? latestVersionNumber })
-              : { id: pageId, spaceId, status: 'published', kind: 'document',
+              : { id: pageId, projectId, spaceId, status: 'published', kind: 'document',
                 publishedVersionId: `version-${latestVersionNumber}` },
           updateMany: async () => ({ count: 1 }),
         },
@@ -27,6 +27,7 @@ test('native update retries append-only version creation after a version-number 
           create: async (args: QueryArgs) => {
             const versionNumber = args.data?.['versionNumber']
             assert.equal(typeof versionNumber, 'number')
+            assert.equal(args.data?.['createdAt'], now)
             createAttempts.push(versionNumber as number)
             if (createAttempts.length === 1) throw versionConflictError()
             return {
@@ -102,7 +103,7 @@ test('native createPage persists the taskId envelope column and returns it on th
       aggregate: async () => ({ _max: { position: null } }),
       create: async (args: QueryArgs) => {
         createCalls.push(args.data ?? {})
-        return { id: pageId }
+        return { id: pageId, projectId }
       },
       findFirst: async (args: QueryArgs) => (args.include ? pageRow({ taskId }) : null),
     },
@@ -168,7 +169,7 @@ test('native createPage defaults taskId to null when not supplied', async () => 
       aggregate: async () => ({ _max: { position: null } }),
       create: async (args: QueryArgs) => {
         createCalls.push(args.data ?? {})
-        return { id: pageId }
+        return { id: pageId, projectId }
       },
       findFirst: async (args: QueryArgs) => (args.include ? pageRow() : null),
     },

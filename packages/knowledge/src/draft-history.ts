@@ -13,20 +13,20 @@ const lockDocumentTriggerBaseline = async (tx: Tx, projectId: string, mode: 'sav
 // Use one millisecond clock for the version row and its trigger baseline.
 export const documentSaveTime = async (tx: Tx, projectId: string): Promise<Date> => {
   await lockDocumentTriggerBaseline(tx, projectId, 'saving')
-  const [row] = await tx.$queryRaw<{ time: Date }[]>`
+  const [row] = await tx.$queryRaw<{ time: Date }[]>(Prisma.sql`
     SELECT GREATEST(date_trunc('milliseconds', clock_timestamp() AT TIME ZONE 'UTC'),
       (SELECT MAX(created_at) FROM agent_triggers
-       WHERE scope_project_id = ${projectId}::uuid AND type = 'document_changed' AND retired_at IS NULL)) AS time`
+       WHERE scope_project_id = ${projectId}::uuid AND type = 'document_changed' AND retired_at IS NULL)) AS time`)
   return row!.time
 }
 
 export const documentTriggerCreationTime = async (tx: Tx, projectId: string, spaceId: string): Promise<Date> => {
   await lockDocumentTriggerBaseline(tx, projectId, 'creating')
-  const [row] = await tx.$queryRaw<{ time: Date }[]>`
+  const [row] = await tx.$queryRaw<{ time: Date }[]>(Prisma.sql`
     SELECT GREATEST(date_trunc('milliseconds', clock_timestamp() AT TIME ZONE 'UTC'),
       (SELECT MAX(v.created_at) + interval '1 millisecond'
        FROM knowledge_page_versions v JOIN knowledge_pages p ON p.id = v.page_id
-       WHERE p.project_id = ${projectId}::uuid AND p.space_id = ${spaceId}::uuid)) AS time`
+       WHERE p.project_id = ${projectId}::uuid AND p.space_id = ${spaceId}::uuid)) AS time`)
   return row!.time
 }
 
