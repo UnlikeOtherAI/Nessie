@@ -50,33 +50,56 @@ revision name, and it is where runs happen. They come apart:
 - `target_thread_id` keeps the first job and its meaning: where the trigger was set up.
 - **`report_thread_id`** (new, nullable) is the conversation *in the same agent DM* where its
   runs happen. Null means they happen at the target, as today.
+- **`agent_trigger_deliveries.run_thread_id`** (new, nullable) is the thread one occurrence was
+  given when it was first queued. It never changes.
 
 A standing trigger whose room is an agent DM gets a conversation of its own in the transaction
 that creates it, stored as `report_thread_id`. Its target stays the chat it was asked in, or
 General. Two exceptions keep reporting at the target: the person asked for that ("post it
-here"), or it is a `skipWhenEmpty` schedule, whose target thread is its input
-(`trigger-empty-skip.ts`).
+here", stored as a report thread equal to the target), or it is a `skipWhenEmpty` schedule,
+whose target thread is its input (`trigger-empty-skip.ts`). Standing kinds are an explicit list
+in the chokepoint; platform-managed triggers (check-backs, research wakes, channel policy) never
+get one.
 
 **Why this is safe.** The room is the whole audience: an agent DM has one reader, and an ordinary
 conversation in it has no ACL of its own. `report_thread_id` can only name such a conversation, so
 it widens nothing. Approvals, the launch revision, the fire lock and every queued, parked,
 retrying or check-back-holding occurrence are untouched by it.
 
-**One question, one helper.** Nine places ask "is this run where its trigger reports?" by
-comparing threads: `scheduled-trigger-admission.ts`, `personal-automation-grant.ts`,
-`clients-carried-reader.ts`, `email-trigger-reply-dispatch-authority.ts`,
-`sentry-triage-scope.ts`, `dev-build-tools.ts`, `nested-manual-authority.ts`,
-`private-agent-placement.ts` and `app-connection-recovery-state.ts`. They all use
-`isTriggerRunThread(trigger, run)`: the same room, and either the target thread or any thread
-when the trigger has a report thread. Everything that starts work or shows where it lands
-(`queueTriggerRun`, saved messages, manual runs, internal events, recovery offers, the trigger
-page, MCP) uses `triggerRunThreadId(trigger)`. Every standing DM trigger takes this path from
-its first fire, so a missed reader fails in the ordinary tests, not only after a move.
+**One question, one helper.** These ask "is this run where its trigger reports?" by comparing the
+run's thread with the trigger's target: `scheduled-trigger-admission.ts`,
+`personal-automation-grant.ts`, `clients-carried-reader.ts`,
+`email-trigger-reply-dispatch-authority.ts`, `dev-build-tools.ts` (both places) and
+`nested-manual-authority.ts` (SQL). They ask the occurrence instead: the run's thread equals its
+delivery's `run_thread_id`, or the target when none was recorded. That is as tight as today and
+does not change when the trigger moves. The helper has one TypeScript and one SQL form in the
+shared contract. `sentry-triage-scope.ts` and `private-agent-placement.ts` stay as they are: the
+first only admits project channels and the second already admits the whole home.
 
-**The fire.** The route is read before the run slot is locked (slot, then trigger, as today) and
-compared again under the trigger lock. If a move landed in between, the transaction starts
-again with the new route, inside `queueTriggerRun`: nothing has been written, nothing about
-authority changed, and no caller sees it.
+**Outside the database, `targetThreadId` keeps meaning "where it reports".** The trigger record
+every client reads returns `report_thread_id ?? target_thread_id`, so the trigger page, the
+conversation's Triggers panel, MCP and the installed iOS app stay right without learning a new
+field. An edit that names the thread a trigger already reports to is no change of destination.
+`triggerReportThreadId(trigger)` is what everything that starts work or filters by conversation
+uses: `queueTriggerRun`, `scheduled-message.ts`, `trigger-dispatch.ts`, `internal-event-hooks.ts`,
+`trigger-queries.ts`, `schedule-tools.ts`, `email-trigger-setup.ts`.
+
+An app's reconnect card is offered, and later matched, in the thread of the routine's latest run,
+so a move neither strands the card nor lets it restart a routine from another conversation.
+
+Every standing DM trigger takes this path from its first fire, so a missed reader fails in the
+ordinary tests, not only after a move.
+
+**The fire.** The order stays run slot, then trigger. The route is read before the slot is locked
+and compared again under the trigger lock, in the dispatching transaction only, never in
+`lockTriggerFireScope`, which admission also calls for occurrences already under way. If a move
+landed in between, the transaction starts again with the new route; nothing has been written
+and no caller sees it. Manual runs (`trigger-dispatch.ts`) lock the trigger first today; they
+change to the same order. Where the transaction belongs to somebody else and the trigger is
+already locked (an app reconnect, a fixed internal event, which now locks its trigger before it
+picks the thread), the route is simply read under that lock.
+The occurrence's thread is recorded on its delivery, including when queueing fails, so a retry
+continues in the same conversation.
 
 **Editing the destination** in the trigger editor clears `report_thread_id` (enforced by a database
 trigger, so no writer can forget) and, when the new room is an agent DM, opens a fresh
@@ -89,12 +112,13 @@ that found nothing would list an empty conversation, and every silent sweep woul
 top. One **feed-visible** predicate is extracted from `message-unread.ts` (visible role or
 ticket-work event, not deleted; no read state in it). Conversation lists apply it before the
 candidate limit, for admission and for order; both title searches require it; "New conversation"
-never reuses a bound thread. Deleting a trigger deletes its conversation if nothing was ever
-written there.
+never reuses a bound thread. A conversation whose trigger was deleted before it ever spoke
+simply stays unseen; nothing deletes threads today and this does not start.
 
 **Titles.** The trigger's name, else a neutral label for its kind ("Scheduled updates") supplied
 when it is read. Instructions are never used: a title carries no disclosure basis and they can
-quote restricted content. A renamed trigger renames its conversation while the two still match.
+quote restricted content. Renaming a trigger later does not rename its conversation; the person
+can.
 
 ### D2. Ticket work keeps its own thread and stops being a conversation in the list
 
@@ -115,18 +139,25 @@ conversation** per (DM, agent, project), created on first use:
 - **The card.** The existing live "Started work" card, one per piece of work, moves here from
   General. `ensureTicketWorkCard` writes it if it is missing, with an id derived from the work and
   the conversation, so news never arrives without one and two at once cannot write two. News ids
-  derive from the work and the event.
+  derive from the work and the event. Picking up work in a private agent's home queues the card
+  whoever started it.
 - **The news.** It asked a question, it finished, it failed or was cancelled: a reply under
   that card. The existing "merged" notice goes the same way. The main feed stays one live card
   per piece of work.
 - **Answering.** A reply under a card is about that ticket because the exchange names it. The
   run that answers is told the ticket, its work's status and the open question, and passes
-  instructions or answers on with `agent_conversation_send`, which writes the person's own
-  message into the work thread as their steer, gated by `canPostInTicketWorkThread`. The steer
-  names the card's work record, and its dispatch wakes nothing if that record is no longer the
-  live one, so an answer for finished work never reaches a later restart of the ticket. Whether
+  instructions or answers on with `agent_conversation_send`. For a ticket workspace that tool
+  forwards the person's own message, word for word, as their steer: only on their own live turn,
+  only with board-edit authority read live (`canActorEditProjectBoards`), and, in a card's
+  exchange, only to that card's work. The model chooses whether and where, never the words. The
+  steer names the work record, and its dispatch wakes nothing if that record is no longer the
+  live one, checked when it is written and again when it is dispatched, so an answer for
+  finished work never wakes a later restart of the ticket. When nothing would wake (the work
+  ended, or its trigger does not follow messages) the tool says so and points to the ticket. Whether
   a reply is an answer, an instruction or a question about the ticket is the model's judgement;
   no reply is silently treated as a steer.
+- **One reply, one ticket.** Replies under different cards are never folded into one run, neither
+  when waiting messages are drained together nor as a message steered into a run in progress.
 - **Tickets tab.** The same conversation list, filtered by the server to this agent's work
   threads in this project, in whichever room they live (a shared agent's are in the project's
   channel), through the ticket read gate before paging.
@@ -137,30 +168,33 @@ Workspace threads (ticket, document review, internal-event subject) leave conver
 by default. Their doorways are the ticket, the document, the card, the Tickets tab and the
 agent's Activity page.
 
-**One place counts.** In an agent DM a workspace thread adds nothing to the room's unread
-count, recency or push badge (`message-unread.ts`, `channels.ts`, `unread-direct-messages.ts`,
-`push-badge.ts`); its news under the card does. A document review or internal event that asks
-the person for something still raises its own alert. Channels are unchanged.
+**One place counts.** In an agent DM a workspace thread adds nothing to the room's unread count,
+recency or push badge (`message-unread.ts`, `channels.ts`, `channel-records.ts`,
+`unread-direct-messages.ts`, `push-badge.ts`); its news under the card does. A document review or
+internal event that asks the person for something still raises its own alert. Channels are
+unchanged.
 
-**Access.** The project's name is not stored as the title, because a conversation list
-carries no disclosure basis (`ticket-work.ts:200`). The record's title is the person's own
-rename, else the project's current name if this reader may open the project now, else
-"Project work". Search, `source`, tool output and the header use that projection, and
-`agent_conversations_list` keeps its "Private conversation" redaction outside the DM itself.
-Cards and news carry the project's basis, as the card does today.
+**Access.** The project's name is not stored as the title, because a conversation list carries no
+disclosure basis (`ticket-work.ts:200`). The record's title is the person's own rename, else the
+project's current name if this reader may open the project now, else "Project work". Search (one
+added arm: bound projects this reader may open, by name), `source`, tool output and the header use
+that projection, and `agent_conversations_list` keeps its "Private conversation" redaction outside
+the DM itself. Cards and news carry the project's basis, as the card does today.
 
 ### D3. A move is one write
 
 `moveConversationUpdates` sets `report_thread_id` on the triggers and `thread_id` on the bindings
 (Data) that report into the old conversation. It takes effect with the next occurrence. What had
-already arrived, and any check-back or research it started, finishes in the conversation it
-arrived in. Nothing is re-approved, cancelled, replayed or made to wait.
+already been queued, its retries, and any check-back or research it started, finish in the
+conversation it was queued in. An event accepted but not yet queued goes to the new one. Nothing is
+re-approved, cancelled, replayed or made to wait.
 
 - **Who.** Only the DM's own person, live: in the UI, or through a run they are talking to. They
   need not be an admin, because a move inside their own DM changes only where they read it.
-- **What.** By default everything that reports into the conversation, including a pending one-off
-  set to report there; or named sources, from any conversation of that DM, so "move that check"
-  works in the chat where it was just scheduled.
+- **What.** By default everything that reports into the conversation, whoever set it up, including
+  a pending one-off set to report there; or named sources, from any conversation of that DM, so
+  "move that check" works in the chat where it was just scheduled. A source the person may not
+  read moves too and is named only by its kind.
 - **Where to.** A new conversation, or an ordinary one in the same DM with the same agent. Never
   General, a workspace, an SMS, email or booking thread, or another room. A `skipWhenEmpty`
   schedule is refused, with the reason.
@@ -196,12 +230,11 @@ Today's callers that name General or the current chat themselves are rewired:
 | Newsletter subscriber alerts | one |
 | Fixed internal-event triggers, mail routing | their trigger's own (D1) |
 
-A task set's result returns to the conversation that started it. Workflow steps find an
-earlier receipt or run by its deterministic id before asking where to report, and the CRM
-watch's run admission accepts any ordinary conversation of the canonical DM instead of requiring
-General.
-A delivery reads its binding `FOR SHARE` in the transaction that writes the message, and a move
-takes it `FOR UPDATE`, so nothing lands in a conversation that has just been moved away from.
+A task set's result returns to the conversation that started it. Workflow steps find an earlier
+receipt or run by its deterministic id before asking where to report, and the CRM watch's run
+admission accepts any ordinary conversation of the canonical DM instead of requiring General. A
+delivery reads its binding `FOR SHARE` in the transaction that writes the message, and a move takes
+it `FOR UPDATE`, so nothing lands in a conversation that has just been moved away from.
 
 Unchanged, because they already have the right home: SMS and booking threads (one per sender
 or request), agent email threads, DeepSignal's single rolling digest, an approval card, a
@@ -209,19 +242,22 @@ missed call, an announcement reminder, and a checklist a person runs by hand.
 
 ## Data
 
-One additive migration. An old API replica ignores all of it during the swap, and the worker is
-replaced in place, so no old worker ever meets a run bound the new way.
+One additive migration. `redeploy.sh` replaces every API container before it recreates the
+worker, so the new worker only ever talks to the new API.
 
 ```sql
 ALTER TABLE agent_triggers
-  ADD COLUMN report_thread_id uuid NULL REFERENCES threads(id) ON DELETE SET NULL;
+  ADD COLUMN report_thread_id uuid NULL;
+-- (report_thread_id, target_channel_id) references threads (id, channel_id): always the same room.
+ALTER TABLE agent_trigger_deliveries
+  ADD COLUMN run_thread_id uuid NULL REFERENCES threads(id) ON DELETE SET NULL;
 -- BEFORE UPDATE: a changed target_channel_id or target_thread_id sets report_thread_id to NULL.
 
 CREATE TABLE agent_conversation_bindings (
   id uuid PRIMARY KEY,
   channel_id uuid NOT NULL REFERENCES channels(id) ON DELETE CASCADE,
   agent_id   uuid NOT NULL REFERENCES agents(id)   ON DELETE CASCADE,
-  thread_id  uuid NOT NULL REFERENCES threads(id)  ON DELETE CASCADE,
+  thread_id  uuid NOT NULL,  -- (thread_id, channel_id) references threads (id, channel_id)
   kind text NOT NULL CHECK (kind IN ('project','workflow','crm_watches','newsletter_subscribers')),
   project_id uuid NULL REFERENCES projects(id) ON DELETE CASCADE,
   workflow_installation_id uuid NULL REFERENCES workflow_installations_v2(id) ON DELETE CASCADE,
@@ -244,12 +280,17 @@ ALTER TABLE threads ADD COLUMN work_kind text GENERATED ALWAYS AS (CASE
 - `work_kind` is computed from the marker the three writers already store, so it needs no
   backfill and no writer can miss it. Adding it rewrites `threads` once; the table is small, and
   the migration sets a lock timeout.
-- A partial index on visible messages, `(thread_id, created_at DESC)`, if the plan shows the
-  activity read scanning hidden kickoffs.
-- **Existing triggers.** The migration gives a conversation to each live standing trigger in an
-  agent DM that reports to **General** today. It sets only `report_thread_id`, so no approval
-  changes, and writes no message. A trigger that reports into somebody's chat stays there until
-  the person moves it: its instructions may lean on what was said in that chat.
+- **Existing triggers and tickets.** The new worker reconciles once at start, idempotently, after
+  the swap, so nothing made by an old API replica in between is missed:
+  - each live standing trigger in an agent DM whose target is **General** and whose report thread
+    is null gets a conversation. "Standing" is the chokepoint's list, so one-offs, manual,
+    `skipWhenEmpty`, untrusted-input, CRM-watch, booking and platform-managed rows are left out.
+    Only `report_thread_id` is written: no approval, no message. A trigger that reports into
+    somebody's chat stays there until the person moves it, because its instructions may lean on
+    what was said in that chat;
+  - each live piece of ticket work in a private agent's home gets its card, and its open question
+    if it has one, in the project conversation, without a push, before its thread stops being
+    listed.
 
 ## Shared contract (built first, alone)
 
@@ -262,8 +303,8 @@ AgentConversationRecord.source: {
 
 // @nessie/team-admin
 resolveAgentDirectRoom(db, { channelId, agentId }): Promise<{ personUserId: string } | null>
-triggerRunThreadId(trigger): string | null
-isTriggerRunThread(trigger, { channelId, threadId }): boolean
+triggerReportThreadId(trigger): string | null
+isOccurrenceThread({ trigger, delivery, run }): boolean      // and occurrenceThreadSql(...)
 openTriggerConversation(tx, { agentId, channelId, name, personUserId }): Promise<{ threadId: string }>
 ensureBoundConversation(tx, { channelId, agentId, kind, projectId?, workflowInstallationId? })
 listConversationSources(db, { viewer, threadId | channelId }): Promise<{ id, kind, name, threadId }[]>
@@ -295,8 +336,8 @@ each arm, before the candidate limit, so pages are whole.
 - A run in a bound conversation is told what reports there.
 
 **REST.** `POST /api/v1/agents/threads/:threadId/move-updates`. Trigger creation over REST and
-MCP takes `conversation: 'own' | 'here'` for an agent DM, `own` by default, also when the caller
-names the thread it is standing in; the record returns where the trigger reports.
+MCP takes `conversation: 'own' | 'here'` for an agent DM: `own` unless the caller names a thread,
+and the editor always sends one of them. The record returns where the trigger reports.
 
 **Admin.**
 
@@ -307,18 +348,19 @@ names the thread it is standing in; the record returns where the trigger reports
 - A bound conversation's header menu has **Move updates to a new conversation**, which opens
   the new one. Its Triggers tab shows what reports there. Today only an organisation admin may
   read a shared or private agent's triggers; the DM's person may now also read the ones they
-  set up themselves. Editing keeps today's rule.
+  set up themselves, and sees any other by its kind. Editing keeps today's rule.
 - The trigger page's Target names and links the conversation. When the destination is a
   DM the editor says updates get their own conversation; opened from a conversation's Triggers tab
   it also offers "Post in this conversation".
 - Project conversations have the Tickets tab.
-- Native apps need no source change: they list rows by recency, hide empty folds and draw the
-  started card. They lose the ticket and document rows from the DM list and reach that work
-  from the card, the ticket and the document. This is checked on a simulator and an emulator.
+- Native apps need no source change: they list rows by recency, hide empty folds, draw the started
+  card and filter triggers by `targetThreadId`, which still says where they report. They lose the
+  ticket and document rows from the DM list and reach that work from the card, the ticket and the
+  document. This is checked on a simulator and an emulator.
 
 **Documentation.** `/docs/agent-conversations` and `/docs/agent-automations` in every website
-locale, seven admin locales, a release note, and the standards this changes
-(`reply-threads`, `ticket-work`, `trigger-visibility`, `internal-events`, `personal-assistant-tools`).
+locale, seven admin locales, a release note, and the standards this changes (`reply-threads`,
+`ticket-work`, `trigger-visibility`, `internal-events`, `personal-assistant-tools`).
 
 ## Verification
 
@@ -331,9 +373,11 @@ locale, seven admin locales, a release note, and the standards this changes
    thread is admitted and each approval (carried person, own model, automatic email reply) holds
    when it held and stays broken when it did not; a running, parked, waiting, retrying or
    check-back-holding occurrence finishes in the old conversation exactly once and the next lands
-   in the new one exactly once; a webhook accepted before a move and dispatched after it runs
-   once; a fire racing a move runs once; a destination edit clears the route and asks for
-   approval as today; every refused destination and every other person's source is refused.
+   in the new one exactly once; a webhook accepted before a move and queued after it runs once,
+   in the new one; a fire or a manual run racing a move runs once; a reconnect card in the old
+   conversation still restarts its own routine and no other; a destination edit clears the route
+   and asks for approval as today; every refused destination, and every source of another
+   person's DM, is refused.
 3. **Agent behaviour with a real model**, in English, Czech, slang and misspelt input: "check
    this twice a week", "post it here", "move this to another chat", an answer and a question
    under a ticket's card, and near misses that must move or steer nothing.
