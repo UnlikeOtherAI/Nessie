@@ -60,11 +60,11 @@ const devAnswer = createDevWorkAnswers({
 
 const organizeAnswer = params.has('organize') ? createOrganizeAnswers(params.get('organize')!) : null
 const answer = (url: string, init?: RequestInit): unknown => {
-  const dev = devAnswer(url, init)
-  if (dev !== undefined) return dev
   const { pathname, searchParams } = new URL(url, window.location.origin)
   const organized = organizeAnswer?.(pathname, searchParams, init)
   if (organized !== undefined) return organized
+  const dev = devAnswer(url, init)
+  if (dev !== undefined) return dev
   if (pathname.startsWith('/api/v1/executors/executor-sessions/catalog')) return { data: { sections: [] } }
   if (pathname.startsWith('/api/v1/executors/executor-sessions')) return { data: [] }
   if (pathname.endsWith('/monitor')) {

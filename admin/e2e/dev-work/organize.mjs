@@ -3,7 +3,8 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
-const url = (theme, scenario) => `${ADMIN_URL}/e2e/dev-work/index.html?path=/dev/work?source=t3&theme=${theme}&organize=${scenario}`
+const url = (theme, scenario, path = '/dev/work?source=t3') =>
+  `${ADMIN_URL}/e2e/dev-work/index.html?${new URLSearchParams({ path, theme, organize: scenario })}`
 const admin = await startAdmin({ env: { NESSIE_DEV_WORK_E2E_FIXTURE: '1' } })
 let browser
 try {
@@ -57,9 +58,22 @@ try {
         await page.getByText(message, { exact: true }).waitFor()
         await main.getByText('Check webhook logs', { exact: true }).waitFor()
       }
+      await page.goto(url(theme, 'no-groups'), { timeout: 120_000 })
+      await main.getByText('Check webhook logs', { exact: true }).waitFor()
+      assert.equal(await main.getByRole('button', { name: /Checkout rewrite|No group/ }).count(), 0)
+      await page.goto(url(theme, 'live', '/dev/work/10000000-0000-4000-8000-000000000002'), { timeout: 120_000 })
+      await main.getByRole('button', { name: 'Actions for Implement column menu labels' }).click()
+      assert.equal(await page.getByRole('menuitem', { name: /Settle/ }).getAttribute('aria-disabled'), 'true')
+      await page.getByText('NES-413 still uses it').waitFor()
+      await page.keyboard.press('Escape')
+      const superseded = () => main.getByRole('button', { name: 'Actions for Superseded column menu session' }).click()
+      await superseded()
+      await page.getByRole('menuitem', { name: /^Settle/ }).click()
+      await superseded()
+      await page.getByRole('menuitem', { name: 'Move back to active' }).waitFor()
     } finally { await session.close() }
   }
-  console.log('T3 grouping, snooze, wake, pending, archive, restore, unsupported groups, offline and unknown results passed at 1440 and 390 px, in daylight and midnight.')
+  console.log('T3 group, snooze, wake, pending, archive, restore, error and ticket checks passed at 1440 and 390 px, in daylight and midnight.')
 } finally {
   await browser?.close()
   await stopProcess(admin)

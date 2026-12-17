@@ -35,7 +35,7 @@ export function WorkflowT3OrganizeFields({ tool, args, onChange }: {
         onChange={event => onChange({ ...args, snoozedUntil: fromLocalInput(event.target.value) ?? '' })} />
     </label> : null}
     {action === 'group' ? <label>{t('t3Organize.group')}
-      <select value={group?.id ?? ''} onChange={event => {
+      <select data-nessie-private="t3-groups" value={group?.id ?? ''} onChange={event => {
         const selected = groups.find(candidate => candidate.id === event.target.value)
         onChange(selected ? { action, group: selected } : { action })
       }}>

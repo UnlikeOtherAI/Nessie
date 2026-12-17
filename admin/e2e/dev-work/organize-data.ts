@@ -1,6 +1,8 @@
 import { T3ThreadOrganizeSchema, type T3SessionList, type T3ThreadOrganizeResult } from '@nessie/schemas'
+import { devWorkDetails } from '../dev/work-data'
 
 const cornflower = { id: 'checkout', name: 'Checkout rewrite', color: 'blue' as const }
+const ticketId = '10000000-0000-4000-8000-000000000002'
 const title = (id: string, name: string) => {
   const at = new Date().toISOString()
   return { id, title: name, running: false, updatedAt: at, activityAt: at, status: 'ready' as const,
@@ -27,10 +29,36 @@ export function createOrganizeAnswers(scenario: string) {
   }]
   if (scenario === 'no-groups') for (const list of seed) for (const row of list.snapshot!.rows) delete row.group
   if (scenario === 'unsupported') seed[0]!.snapshot!.rows[1]!.supportsGroups = false
+  const ticket = structuredClone(devWorkDetails[ticketId]!)
+  const currentWriter = ticket.sessions.find(session => session.role === 'implementer')
+  for (const session of ticket.sessions) {
+    const main = session === currentWriter
+    session.state = main ? 'working' : 'paused'
+    if (!main) {
+      session.role = 'implementer'
+      session.title = 'Superseded column menu session'
+      if (currentWriter?.lineage) session.lineage = { ...currentWriter.lineage, active: false, generation: 1 }
+    }
+    session.organize = { canOrganize: true, supportsArchive: true, supportsGroups: true,
+      ticketHold: main ? { taskId: ticketId, key: ticket.key } : null }
+  }
   return (pathname: string, searchParams: URLSearchParams, init?: RequestInit): unknown => {
     if (pathname === '/api/v1/executors/dev/machines/t3-sessions') {
       const id = searchParams.get('executorId')
       return { data: id ? seed.filter(list => list.executorId === id) : seed }
+    }
+    if (pathname === `/api/v1/executors/dev/work/${ticketId}`) return { data: ticket }
+    const ticketAction = /^\/api\/v1\/executors\/dev\/sessions\/([^/]+)\/organize$/.exec(pathname)
+    if (ticketAction) {
+      const session = ticket.sessions.find(candidate => candidate.id === ticketAction[1])
+      if (!session?.organize) return { data: { ok: false, code: 'gone' } satisfies T3ThreadOrganizeResult }
+      if (session.organize.ticketHold) return { data: { ok: false, code: 'ticket_hold',
+        ticketHold: session.organize.ticketHold } satisfies T3ThreadOrganizeResult }
+      const observedAt = new Date().toISOString()
+      session.organize = { ...session.organize, settled: true, settledAt: observedAt }
+      return { data: { ok: true, observedAt,
+        row: { ...title(session.id, session.title), settled: true, settledAt: observedAt },
+      } satisfies T3ThreadOrganizeResult }
     }
     const match = /^\/api\/v1\/executors\/([^/]+)\/t3-sessions\/([^/]+)\/organize$/.exec(pathname)
     if (!match) return undefined

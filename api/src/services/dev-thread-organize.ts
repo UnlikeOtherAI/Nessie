@@ -163,7 +163,7 @@ export async function withTicketT3Organize(deps: Deps, actor: AuthorizedActionCo
   return Promise.all(sessions.map(async session => {
     const link = byId.get(session.id)
     const machine = session.machine
-    if (!machine || !link?.threadId || !session.organize) return session
+    if (!machine?.id || !link?.threadId || !session.organize) return session
     const env = envs.find(item => item.id === link.environmentId && item.machineId === machine.id)
     if (!env?.instanceId) return session
     const policy = await t3TicketOrganizePolicy(deps.prisma, link)
