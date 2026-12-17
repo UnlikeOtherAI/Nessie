@@ -5,6 +5,8 @@ import {
   followTriggerDestination, placeTriggerConversation, reconcileTriggerConversations, withoutUnchangedDestination,
 } from '../src/agent-source-conversation.js'
 import { mapTriggerRecord } from '../src/trigger-core.js'
+import { createAgentTrigger } from '../src/trigger-create.js'
+import { TriggerConfigRefusalError } from '../src/trigger-config-refusal.js'
 import { createSourceTrigger, reportThreadOf, withSourceRoom } from './agent-source-conversation-fixture.js'
 
 /**
@@ -46,6 +48,23 @@ runDatabaseTest('"post it here" is a report thread equal to the target', async (
     assert.deepEqual(placed, { threadId: seed.chatId, created: false })
     assert.equal((await reportThreadOf(prisma, trigger.id)).reportThreadId, seed.chatId)
   })
+})
+
+runDatabaseTest('a stored route is never overwritten by placing again, by either choice', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const trigger = await createSourceTrigger(prisma, seed, { targetThreadId: seed.chatId })
+    const own = await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: trigger.id, conversation: 'own' }))
+    const here = await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: trigger.id, conversation: 'here' }))
+    assert.deepEqual(here, { threadId: own.threadId, created: false })
+    assert.equal((await reportThreadOf(prisma, trigger.id)).reportThreadId, own.threadId)
+  })
+})
+
+test('"post it here" without a named thread is refused before anything is read', async () => {
+  // No database: the refusal comes before the first read.
+  await assert.rejects(createAgentTrigger({} as never, 'agent', {
+    type: 'scheduled', config: { cron: '0 9 * * 1' }, conversation: 'here', targetChannelId: 'room',
+  }), (error: unknown) => error instanceof TriggerConfigRefusalError && error.refusals[0]?.path === 'targetThreadId')
 })
 
 runDatabaseTest('outside an agent DM, and for a one-off, nothing is stored', async () => {

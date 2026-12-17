@@ -6,6 +6,7 @@ import { getChannelSlug, getScopedChannelSlug, parseScopedChannelTarget, toChann
 import { resolveRunTeamId } from './pa-tools/access.js'
 import { ensureDefaultThread } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
+import type { TriggerConversationChoice } from '@nessie/schemas'
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 // The run's team first (`resolveRunTeamId`): a public channel is public
@@ -149,8 +150,16 @@ export const resolveScheduleTarget = async (
 export const describeScheduleDestination = (
   target: Pick<ResolvedTarget, 'label' | 'threadId'>,
   placed: { threadId: string | null; created: boolean },
-): string => placed.created && placed.threadId && placed.threadId !== target.threadId
-  ? `a conversation of its own (threadId=${placed.threadId}), set up from ${target.label}. `
-    + 'Its runs do not see this chat, so its instructions must stand alone'
-  : target.label
+  asked: { conversation: TriggerConversationChoice; oneOff: boolean },
+): string => {
+  if (placed.created && placed.threadId && placed.threadId !== target.threadId) {
+    return `a conversation of its own (threadId=${placed.threadId}), set up from ${target.label}. `
+      + 'Its runs do not see this chat, so its instructions must stand alone'
+  }
+  // Asked for a conversation of its own, a one-off still answers where it was
+  // asked; the receipt says so rather than leaving the request unanswered.
+  return asked.conversation === 'own' && asked.oneOff
+    ? `${target.label}. A one-off returns to this chat; only a repeating schedule gets a conversation of its own`
+    : target.label
+}
 

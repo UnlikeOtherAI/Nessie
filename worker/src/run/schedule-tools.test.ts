@@ -8,6 +8,7 @@ import {
   runListScheduledTasksTool,
   runScheduleTaskTool,
 } from './schedule-tools.js'
+import { describeScheduleDestination } from './schedule-target.js'
 import { assertDirectoryScope } from './channel-scope.test-support.js'
 import { makeContext, makeFakePrisma } from './schedule-tools.fixture.js'
 
@@ -81,6 +82,16 @@ test('schedule_task one-off into the current conversation creates a trigger', as
   assert.equal(prisma.calls['channel.findFirst'], undefined)
   assert.equal(prisma.calls['channel.findMany'], undefined)
   assert.equal(prisma.calls['agentBinding.findFirst'], undefined)
+})
+
+test('a one-off asked for a conversation of its own is told it returns to this chat', () => {
+  const target = { label: '#general', threadId: 'thread-1' }
+  const stays = { threadId: 'thread-1', created: false }
+  assert.match(describeScheduleDestination(target, stays, { conversation: 'own', oneOff: true }),
+    /A one-off returns to this chat/)
+  assert.equal(describeScheduleDestination(target, stays, { conversation: 'here', oneOff: true }), '#general')
+  assert.match(describeScheduleDestination(target, { threadId: 'own-1', created: true },
+    { conversation: 'own', oneOff: false }), /a conversation of its own \(threadId=own-1\)/)
 })
 
 test('schedule_task refuses user-owned work without an active billing team', async () => {

@@ -140,6 +140,9 @@ export const placeTriggerConversation = async (
   })
   if (!trigger) throw new AgentSourceConversationError('not_standing', 'The trigger does not exist.')
   const unchanged = { threadId: trigger.reportThreadId ?? trigger.targetThreadId, created: false }
+  // A route already stored is never overwritten, by either choice: only a
+  // destination edit clears it (in the database), and a move sets it.
+  if (trigger.reportThreadId) return unchanged
   if (!isStandingTrigger(trigger) || !trigger.agentId || !trigger.targetChannelId) return unchanged
   const room = await loadAgentDirectRoom(tx, trigger.targetChannelId)
   if (!room || room.agentId !== trigger.agentId) return unchanged

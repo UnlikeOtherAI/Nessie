@@ -186,7 +186,8 @@ export const runScheduleTaskTool = async (
     inputSummary: name ?? instructions.slice(0, 80),
     outputPreview:
       `Scheduled task ${name ? `"${name}" ` : ''}created (id ${trigger.id}). ` +
-      `Runs ${parsed.describe}, reporting into ${describeScheduleDestination(target, placed)}. ` +
+      `Runs ${parsed.describe}, reporting into ${describeScheduleDestination(target, placed,
+        { conversation, oneOff: parsed.config['mode'] === 'once' })}. ` +
       `Next run: ${nextRunAt.toISOString()}.`,
     toolName: scheduledMessage ? 'schedule_message' : 'schedule_task',
   }

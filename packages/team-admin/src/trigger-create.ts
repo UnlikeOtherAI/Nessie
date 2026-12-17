@@ -135,6 +135,11 @@ export const createAgentTrigger = async (
   // The surfaces refuse an unreleased type with its own sentence first; this
   // is the floor under them, before anything is read or written.
   if (unreleasedTriggerTypeRefusal(input.type)) return null
+  // "Post it here" names a place only with a thread; naming a room's General is enough.
+  if (input.conversation === 'here' && !input.targetThreadId) {
+    throw new TriggerConfigRefusalError([{ path: 'targetThreadId',
+      reason: 'Name the thread to post in, or choose a conversation of its own.' }])
+  }
   const agent = await prisma.agent.findUnique({
     where: { id: agentId },
     select: {

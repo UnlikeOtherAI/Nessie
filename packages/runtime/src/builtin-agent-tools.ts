@@ -444,6 +444,13 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'string',
           description: 'Thread the run posts into, instead of the channel default.',
         },
+        conversation: {
+          type: 'string',
+          enum: ['own', 'here'],
+          description: 'In an agent’s direct conversation with one person, where a standing trigger reports: '
+            + '`own` (a conversation of its own) or `here` (the thread named in targetThreadId, which it needs). '
+            + 'Default: `here` when a thread is named, else `own`.',
+        },
       },
       required: ['agentId', 'type'],
     },

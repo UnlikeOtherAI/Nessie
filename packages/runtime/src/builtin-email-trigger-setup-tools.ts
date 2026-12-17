@@ -56,6 +56,8 @@ export const EMAIL_TRIGGER_SETUP_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       replyBehavior: { type: 'string', enum: ['review', 'draft', 'automatic'], description: 'Preference; review is the default.' },
       targetChannelId: { type: 'string', description: 'Optional already-bound shared channel for Review, or own private PA destination; otherwise the existing destination/home.' },
       targetThreadId: { type: 'string', description: 'Optional existing thread in the chosen shared Review channel, or own private PA child; verified server-side.' },
+      conversation: { type: 'string', enum: ['own', 'here'], description: 'In an agent’s direct conversation with one person: '
+        + '`own`, a conversation of its own (the default from this chat), or `here`, the thread named in targetThreadId.' },
     }, required: ['account', 'name'] },
     personalAssistantOnly: true, requiresLiveRequester: true, safe: false,
   },
