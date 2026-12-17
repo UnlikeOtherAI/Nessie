@@ -116,12 +116,20 @@ export async function dispatchWorkflowT3(input: Input): Promise<WorkflowNodeResu
     if (node.type === 't3_session' && node.access === 'writer') {
       for (const edge of cursor.plan?.dependencies.filter(d => d.to === unit.id) ?? []) {
         const prior = units.find(u => u.id === edge.from)
-        if (!prior || !evidence(prior).some(e => e.passed && (edge.requiredState === 'merged' ? e.merged :
-          e.environment === ({ deployed: 'staging', approved: 't3_review', completed: 'ci' } as const)[edge.requiredState])))
-          return wait('t3_session')
+        if (!prior) return failure('missing_dependency')
+        if (edge.requiredState === 'completed') {
+          const previous = await db.devTicketWriter.findFirst({ where: { workUnitId: prior.id, workId: work.id,
+            generation: prior.generation, releasedAt: null, withdrawnAt: null, pendingTurn: null } })
+          const status = previous?.observed as { runId?: string; status?: string } | null
+          const requestKey = workflowDeliveryId(id, [input.request, prior.id], {}, node.type)
+          if (!previous?.lastRunId || status?.status !== 'completed' || status.runId !== previous.lastRunId ||
+            !await db.devTicketTurn.count({ where: { writerId: previous.id, requestKey, runId: previous.lastRunId } }))
+            return wait('t3_session')
+        } else if (!evidence(prior).some(e => e.passed && (edge.requiredState === 'merged' ? e.merged :
+          e.environment === (edge.requiredState === 'deployed' ? 'staging' : 't3_review')))) return wait('t3_session')
       }
       const turn = writer && await db.devTicketTurn.findUnique({ where: { writerId_requestKey: { writerId: writer.id, requestKey: key } } })
-      if (turn && turn.runId === observed?.runId && turn.runId === writer?.lastRunId) {
+      if (writer && turn && observed && turn.runId === observed.runId && turn.runId === writer.lastRunId) {
         if (observed.status === 'completed') return { state: 'completed', output: {
           workUnit: unit.id, session: writer.id, runId: turn.runId, model: observed.model, family,
         } }

@@ -94,11 +94,29 @@ const pinnedRun = () => {
   const revision = { id: revisionId, definitionId, version: 1, graph, installations: [{ id: installationId, revokedAt: null }] }
   const definition = { id: definitionId, name: 'Delivery', version: 2, graph: workflowStarter('Security Audit'),
     revisions: [{ id: '61000000-0000-4000-8000-00000000000f', version: 2, installations: [] }, revision] }
+  const base = { ticketId: '61000000-0000-4000-8000-000000000001', graph, revisionId,
+    workUnits: ['api', 'admin', 'docs'].map((branch, index) => ({
+      id: '61000000-0000-4000-8000-00000000000' + (index + 2),
+      branch: 'ticket/' + branch, repository: 'forge.example/7', workspace: 'project',
+    })),
+  }
+  let ticket = workflowCommands.workflow_plan_validate.schema.parse({ plan: { ...base, dependencies: [
+    { from: base.workUnits[0]!.id, to: base.workUnits[1]!.id, requiredState: 'completed' },
+  ] } }).plan
+  let planVersion = 1
   let decided = false
   return (command: string, args: unknown): unknown => {
     if (command === 'workflow_list') return [definition]
     if (command === 'workflow_get') return definition
     if (command === 'workflow_revision_get') return revision
+    if (command === 'workflow_context_preview') return { ticket: { title: 'Split work' } }
+    if (command === 'workflow_plan_get') return { version: planVersion, plan: ticket }
+    if (command === 'workflow_plan_update') {
+      const input = workflowCommands.workflow_plan_update.schema.parse(args)
+      if (input.expectedVersion !== planVersion) throw new Error('WORKFLOW_REVISION_CONFLICT')
+      ticket = input.plan
+      return { version: ++planVersion, plan: ticket }
+    }
     if (command === 'workflow_run_get') return { id, revisionId, installationId, version: decided ? 4 : 3,
       graph, status: decided ? 'pending' : 'waiting', questions: { approval: 'Approve this revision?' },
       results: decided ? {} : { approval: { state: 'waiting', outcome: 'human_approval' } } }
@@ -112,7 +130,7 @@ const pinnedRun = () => {
     throw new Error('Unexpected pinned workflow request')
   }
 }
-const readRun = new URLSearchParams(location.search).get('scenario') === 'v2-run' ? pinnedRun() : null
+const readRun = ['v2-ticket', 'v2-run'].includes(new URLSearchParams(location.search).get('scenario') ?? '') ? pinnedRun() : null
 
 const write = (method: string) => async (path: string, body: unknown): Promise<unknown> => {
   state.writes.push({ body, method, path })

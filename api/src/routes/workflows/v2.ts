@@ -60,10 +60,10 @@ export function registerWorkflowV2Routes(app: FastifyInstance, deps: RouteDeps) 
       const graph = WorkflowGraphV2Schema.parse(cursor.plan?.graph ?? row.revision.graph)
       if (await refreshWorkflowReceipts(tx, id, graph, cursor)) return null
       const step = workflowSteps(graph, cursor).get(nodeId)
-      if (step?.node.type !== 'human_approval') return null
+      if (!step || !(step.node.type === 'human_approval' || step.node.type === 'hold' && outcome === 'approved')) return null
       const previous = step.cursor.results[step.node.id]
-      if (
-        previous?.state !== 'waiting' || !['human_approval', 'approval_requested'].includes(previous.outcome ?? '')) return null
+      const outcomes = step.node.type === 'hold' ? ['hold'] : ['human_approval', 'approval_requested']
+      if (previous?.state !== 'waiting' || !outcomes.includes(previous.outcome ?? '')) return null
       if ((await consumeActorHumanAuthority(tx, actor)).status !== 'allowed') return null
       const decision = { nodeId, outcome, actorId: viewer.userId, version, decidedAt: new Date().toISOString() }
       cursor.decisions = [...cursor.decisions ?? [], decision]

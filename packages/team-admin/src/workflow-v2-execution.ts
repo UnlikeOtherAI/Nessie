@@ -71,6 +71,7 @@ export type WorkflowAttempt = {
   admission: WorkflowAdmission
   authorize: () => Promise<Parameters<typeof workflowAuthority>[1]>
   hydrate: () => Promise<Record<string, unknown>>
+  deployments?: () => Promise<ReturnType<typeof import('./workflow-v2-freshness.js').workflowDeployments>>
   persist: (cursor: WorkflowCursor) => Promise<void>
   resolveSubworkflow?: (revisionId: string) => Promise<WorkflowGraphV2>
   scope?: string[]
@@ -104,6 +105,23 @@ export async function executeWorkflowAttempt(input: WorkflowAttempt): Promise<'w
       const live = await input.hydrate()
       const document = { ...live, steps: snapshots, run: { ...live.run as object, loops: cursor.loops,
         ...(input.revisionId ? { workflowRevision: input.revisionId } : {}) } }
+      // The same staging gate must hold independently on each branch. Never
+      // substitute one PR's staging response for a sibling's missing response.
+      if (input.deployments && node.type === 'gate' && node.waitUntil?.includes('current.staging')) {
+        const { views, stamp } = await input.deployments()
+        const decisions = await Promise.all(views.map(view => evaluateWorkflowGate(node,
+          workflowPredicate({ ...document, current: { ...live.current as object, ...view } }))))
+        const blocked = decisions.find(r => r?.state === 'failed') ?? decisions.find(r => r?.state === 'waiting')
+        if (blocked) return blocked
+        const first = decisions[0]
+        if (first) {
+          if (!decisions.every(r => r?.state === first.state && r.outcome === first.outcome))
+            return { state: 'waiting' as const }
+          return { ...first, deploymentStamp: stamp,
+            ...(first.state === 'completed' && views.every(v => v.headSha && v.staging?.versionSha === v.headSha)
+              ? { requiredState: 'deployed' as const } : {}) }
+        }
+      }
       const result = await evaluateWorkflowGate(node, workflowPredicate(document))
       if (result) return result
       await check()

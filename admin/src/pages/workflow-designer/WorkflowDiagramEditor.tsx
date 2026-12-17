@@ -2,11 +2,13 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { workflowOrder, type WorkflowEdgeV2, type WorkflowGraphV2, type WorkflowNodeV2 } from '@nessie/schemas'
 import { WorkflowCanvas } from '../../components/features/workflow-designer/WorkflowCanvas'
+import { WorkflowUnitInspector, type UnitEditor } from '../../components/features/workflow-designer/WorkflowUnitInspector'
 import { WorkflowV2Inspector } from '../../components/features/workflow-designer/WorkflowV2Inspector'
 import { newNode, nodeKinds, workflowDiagram } from '../../lib/workflow-designer/graph-v2'
 import { useWorkflowViewport } from './useWorkflowViewport'
 
-export function WorkflowDiagramEditor({ graph, change, context, disabled }: {
+export function WorkflowDiagramEditor({ graph, change, context, disabled, units }: {
+  units?: UnitEditor
   graph: WorkflowGraphV2
   change: (graph: WorkflowGraphV2) => void
   context?: Record<string, Record<string, unknown>>
@@ -32,6 +34,7 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled }: {
   }, [fit])
   const connect = (from: string, to: string, requiredState: WorkflowEdgeV2['requiredState'], outcome?: string) => {
     if (disabled || !from || !to || !graph.nodes.some(n => n.id === to && n.type !== 'trigger')) return
+    if (units && graph.edges.some(edge => edge.from === from && edge.to === to)) return
     const edges = [...graph.edges, { id: crypto.randomUUID(), from, to, requiredState, outcome }]
     try { workflowOrder(graph.nodes.map(n => n.id), edges) }
     catch { setError(t('v2.cycle')); return }
@@ -81,7 +84,7 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled }: {
       },
       onPointerCancel: e => { viewport.canvasProps.onPointerCancel(e); drag.current = null },
     }} nodes={nodes} connections={connections} connectionLayouts={layouts}
-      sourceLabels={new Map(graph.nodes.map(n => [n.id, t('v2.' + n.type)]))}
+      sourceLabels={new Map(graph.nodes.map(n => [n.id, t(units ? 'v2.workUnit' : 'v2.' + n.type)]))}
       hoveredConnectionId={hover} setHoveredConnectionId={setHover} hoveredHandle={null} invalidDraftTarget={null}
       selectedNodeId={selected} draftConnection={null} dragStateRef={drag} stepRunsByNodeId={new Map()}
       viewport={viewport.viewport} isPanning={viewport.isPanning} handTool={viewport.effectiveTool === 'pan'}
@@ -106,6 +109,11 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled }: {
           <option value="">{t('openStepSettings')}</option>
           {nodes.map(n => <option key={n.id} value={n.id}>{n.label}</option>)}
         </select>
+        {units ? <button type="button" disabled={disabled || graph.nodes.length >= 64} onClick={() => {
+          const node = { ...newNode('t3_session', t('v2.workUnit')), id: crypto.randomUUID() }
+          change({ ...graph, nodes: [...graph.nodes, node], layout: { ...graph.layout, [node.id]: viewport.getInsertionPoint(0) } })
+          select(node.id)
+        }}>+ {t('v2.workUnit')}</button> : <>
         <select disabled={disabled} aria-label={t('addStep')} value="" onChange={e => {
           const type = e.target.value as WorkflowNodeV2['type']
           const node = newNode(type, t('v2.' + type))
@@ -122,7 +130,7 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled }: {
           change({ ...graph, monitors: [...graph.monitors, { type: 'monitor_progress', id, watches: [current.id],
             title: t('v2.monitor_progress'), intervalSeconds: 900, tailMessages: 4, maxCharsPerMessage: 320 }] })
           select(id)
-        }}>+ {t('v2.monitor_progress')}</button>
+        }}>+ {t('v2.monitor_progress')}</button></>}
         {error && <output>{error}</output>}
         {origin && <button type="button" onClick={() => setOrigin(undefined)}>{t('cancel')}</button>}
       </div>}
@@ -132,7 +140,8 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled }: {
         <strong>{current?.title ?? monitor?.title}</strong>
         <button type="button" aria-label={t('closeStepSettings')} onClick={() => select(null)}>×</button>
       </header>
-      {current && <WorkflowV2Inspector key={current.id} node={current} graph={graph} connect={connect} remove={remove}
+      {current && units && <WorkflowUnitInspector editor={units} id={current.id} connect={connect} remove={remove} />}
+      {current && !units && <WorkflowV2Inspector key={current.id} node={current} graph={graph} connect={connect} remove={remove}
         context={context} change={next => change({ ...graph, nodes: graph.nodes.map(n => n.id === current.id ? next : n) })} />}
       {monitor && <button type="button" onClick={remove}>{t('v2.remove')}</button>}
       {monitor && <fieldset>

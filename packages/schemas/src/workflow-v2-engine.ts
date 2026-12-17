@@ -7,6 +7,7 @@ export type WorkflowNodeResult = {
   outcome?: string
   output?: unknown
   requiredState?: WorkflowEdgeV2['requiredState']
+  deploymentStamp?: string
   stopped?: boolean
 }
 export type WorkflowCursor = {

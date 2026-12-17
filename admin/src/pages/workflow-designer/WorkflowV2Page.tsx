@@ -9,6 +9,7 @@ import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { TabBar } from '../../components/primitives/TabBar'
 import { useTabParam } from '../../navigation/useTabParam'
 import { useApiMutation } from '../../facades/shared/api-hooks'
+import { unitDiagram, updateUnitDiagram } from '../../components/features/workflow-designer/WorkflowUnitInspector'
 import { WorkflowDiagramEditor } from './WorkflowDiagramEditor'
 import './workflow-v2.css'
 
@@ -35,6 +36,7 @@ export function WorkflowV2Page() {
   const [draft, setDraft] = useState<Definition>(() => ({ id: '', name: first, version: 0, graph: workflowStarter(first) }))
   const [starter, setStarter] = useState<WorkflowStarter>(first)
   const [plan, setPlan] = useState<WorkflowTicketPlan>()
+  const [showUnits, setShowUnits] = useState(false)
   const [planVersion, setPlanVersion] = useState(0)
   const [preview, setPreview] = useState<Preview>()
   const [advanced, setAdvanced] = useState<string>()
@@ -135,6 +137,7 @@ export function WorkflowV2Page() {
     if (isTicket && plan) setPlan({ ...plan, graph: next })
     else setDraft({ ...draft, graph: next })
   }
+  const units = isTicket && showUnits && plan ? { plan, change: setPlan } : undefined
   const pinned = !isTicket && execution?.installationId === installation ? execution : undefined
   return <div className="workflow-v2 flex h-full min-h-0 flex-col">
     <ScreenHeader title={t('workflows')} />
@@ -200,9 +203,19 @@ export function WorkflowV2Page() {
         <input aria-label={t('v2.ticket')} placeholder={t('v2.ticket')} value={ticketId}
           onChange={e => { setTicketId(e.target.value); setPreview(undefined); setPlan(undefined) }} />
         <button type="button" onClick={() => void perform(loadPlan)}>{t('v2.load')}</button>
-        {plan && <select value={plan.revisionId} aria-label="revisionId" onChange={e => setPlan({ ...plan, revisionId: e.target.value })}>
+        {plan && <button type="button" aria-pressed={showUnits} disabled={advanced !== undefined}
+          onClick={() => setShowUnits(!showUnits)}>{t('v2.units')}</button>}
+        {plan && <select value={plan.revisionId} aria-label={t('v2.revisionId')} onChange={e => {
+          const revisionId = e.target.value
+          if (!revisionId) return
+          void perform(async () => {
+            const revision = await call<{ graph: WorkflowGraphV2 }>('workflow_revision_get', { revisionId })
+            setPlan({ ...plan, revisionId, graph: revision.graph })
+          })
+        }}>
           <option value="">{t('v2.publish')}</option>
-          {items.map(item => item.revisions[0] && <option key={item.id} value={item.revisions[0].id}>{item.name}</option>)}
+          {items.flatMap(item => item.revisions.map(r =>
+            <option key={r.id} value={r.id}>{item.name} · v{r.version}</option>))}
         </select>}
       </>}
       <button type="button" disabled={!!pinned} onClick={() => setAdvanced(advanced === undefined
@@ -222,10 +235,10 @@ export function WorkflowV2Page() {
       {Object.entries(execution.results).map(([nodeId, result]) => {
         const question = execution.questions[nodeId]
         if (!question || result.state !== 'waiting' ||
-          !['human_approval', 'approval_requested'].includes(result.outcome ?? '')) return null
+          !['human_approval', 'approval_requested', 'hold'].includes(result.outcome ?? '')) return null
         return <div key={nodeId}>
           <strong>{question}</strong>
-          {(['approved', 'changes'] as const).map(outcome => <button key={outcome} type="button"
+          {(['approved', 'changes'] as const).filter(option => option === 'approved' || result.outcome !== 'hold').map(outcome => <button key={outcome} type="button"
             onClick={() => void perform(async () => {
               await mutateAsync({ command: 'approvals/decision', args: {
                 runId, nodeId, outcome, expectedVersion: execution.version,
@@ -239,6 +252,9 @@ export function WorkflowV2Page() {
     {advanced !== undefined && !pinned
       ? <textarea aria-label={t('advancedJson')} className="min-h-0 flex-1 p-4 font-mono" value={advanced}
         onChange={e => setAdvanced(e.target.value)} />
+      : units ? <WorkflowDiagramEditor key={'units' + units.plan.ticketId} units={units}
+        graph={unitDiagram(units.plan, t('v2.workUnit'))}
+        change={next => setPlan(updateUnitDiagram(units.plan, next))} disabled={busy} />
       : <WorkflowDiagramEditor key={mode + (isTicket ? plan?.ticketId ?? '' : draft.id || starter)}
         graph={pinned?.graph ?? graph} change={setGraph} context={preview} disabled={!!pinned || busy || isTicket && !plan} />}
   </div>

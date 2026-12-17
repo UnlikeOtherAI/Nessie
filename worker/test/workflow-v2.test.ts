@@ -3,7 +3,7 @@ import test from 'node:test'
 import { resolveWorkflowStepInput } from '../src/control/workflow-bindings.js'
 import assert from 'node:assert/strict'
 import { workflowStarter, type WorkflowCursor } from '@nessie/schemas'
-import { invalidateWorkflowReceipts, executeWorkflowAttempt, retryWorkflowFailures, workflowNotificationAllowed, workflowSignalKey, fenceWorkflowData, workflowAuthority } from '@nessie/team-admin'
+import { workflowDeployments, invalidateWorkflowReceipts, executeWorkflowAttempt, retryWorkflowFailures, workflowNotificationAllowed, workflowSignalKey, fenceWorkflowData, workflowAuthority } from '@nessie/team-admin'
 
 test('only an explicit, live grant can admit automated work', () => {
   const admission = { event: 'ticket_assigned' as const, delegatedActorId: 'person', grantId: 'grant' }
@@ -157,4 +157,34 @@ test('a rerun with a different result invalidates the stale approval without res
   assert.equal(invalidateWorkflowReceipts(graph, cursor, [unit]), false)
   assert.equal(invalidateWorkflowReceipts(graph, cursor, [{ ...unit, evidence: [{ ...check, passed: false }] }]), true)
   assert.deepEqual(Object.keys(cursor.results), ['writer'])
+})
+
+test('a staging gate waits for every work unit and reopens the approval on a same-SHA redeploy', async () => {
+  const graph = workflowStarter('Blank')
+  graph.nodes.push({ id: 'ready', type: 'gate', title: 'Staging', cases: [], defaultOutcome: 'ready',
+    waitUntil: 'current.headSha && current.staging.versionSha == current.headSha' },
+    { id: 'accept', type: 'human_approval', title: 'Review', question: 'Ship?' })
+  graph.edges.push({ id: 'e', from: 'start', to: 'ready' }, { id: 'f', from: 'ready', to: 'accept', requiredState: 'deployed' })
+  const cursor: WorkflowCursor = { results: {}, loops: {} }
+  const units = ['a', 'b'].map(id => ({
+    id, generation: 1, repository: 'r', pullRequest: { headSha: id },
+    evidence: [{ environment: 'staging', workUnit: id, generation: 1, repo: 'r', headSha: id,
+      versionSha: 'a', checkId: 'deploy1', attempt: 1 }],
+  }))
+  const dispatch = () => executeWorkflowAttempt({
+    graph, cursor, admission: { event: 'manual', delegatedActorId: 'person' },
+    authorize: async () => ({ userId: 'person' }), hydrate: async () => ({}),
+    deployments: async () => workflowDeployments(units), persist: async () => {},
+    perform: async () => ({ state: 'waiting', outcome: 'human_approval' }),
+  })
+  assert.equal(await dispatch(), 'waiting')
+  assert.ok(!Object.hasOwn(cursor.results, 'accept'))
+  units[1]!.evidence[0]!.versionSha = 'b'
+  assert.equal(await dispatch(), 'waiting')
+  assert.equal(cursor.results.accept?.outcome, 'human_approval')
+  units[0]!.evidence[0]!.attempt++
+  assert.equal(invalidateWorkflowReceipts(graph, cursor, [...units].reverse()), false)
+  units[0]!.evidence[0]!.checkId = 'deploy2'
+  assert.equal(invalidateWorkflowReceipts(graph, cursor, units), true)
+  assert.deepEqual(Object.keys(cursor.results), ['start'])
 })

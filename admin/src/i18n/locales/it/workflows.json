@@ -338,6 +338,11 @@
   "createWorkflow": "Crea workflow",
   "creating": "Creazione…",
   "v2": {
+    "workUnit": "Unità di lavoro",
+    "units": "Unità di lavoro",
+    "repository": "ID del repository (host/id)",
+    "branch": "Ramo",
+    "workspace": "ID progetto T3",
     "closeRun": "Chiudi esecuzione",
     "agentId": "ID agente",
     "userId": "ID utente",

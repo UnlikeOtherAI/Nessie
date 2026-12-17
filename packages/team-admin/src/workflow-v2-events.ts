@@ -11,6 +11,7 @@ export function snapshotWorkflowPlan(saved: WorkflowTicketPlan) {
   const ids = new Map(saved.workUnits.map(u => [u.id, randomUUID()]))
   return {
     ...saved,
+    unitLayout: saved.unitLayout && Object.fromEntries(Object.entries(saved.unitLayout).map(([key, point]) => [ids.get(key)!, point])),
     workUnits: saved.workUnits.map(u => ({ ...u, id: ids.get(u.id)! })),
     dependencies: saved.dependencies.map(d => ({ ...d, from: ids.get(d.from)!, to: ids.get(d.to)! })),
   }

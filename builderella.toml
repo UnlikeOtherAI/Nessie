@@ -2236,7 +2236,7 @@ inputs = [
 
 [[recipes.workflow-v2-contract.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = "pnpm install --filter nessie --filter @nessie/schemas... --frozen-lockfile --ignore-scripts"
 
 [[recipes.workflow-v2-contract.steps]]
 name = "contract"
@@ -2244,7 +2244,8 @@ needs = ["install"]
 run = "pnpm --filter @nessie/schemas exec node --test --import tsx src/__tests__/workflow-v2.test.ts src/__tests__/workflow-progress-read.test.ts"
 
 [recipes.workflow-v2-db]
-description = "Exercise v2 workflows and writer constraints on disposable Postgres"
+description = "Build workflow services, exercise writer constraints on disposable Postgres and typecheck the API"
+timeout = "95m"
 requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4
@@ -2286,6 +2287,9 @@ inputs = [
   "api/prisma",
   "api/src",
   "api/test/fixtures/trigger-resource-api.ts",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/scripts",
   "worker",
 ]
 
@@ -2318,6 +2322,17 @@ name = "test"
 kind = "test"
 needs = ["build"]
 run = "node scripts/workflow-v2-db.mjs"
+
+# Share the worker and Prisma outputs with the embedding API.
+[[recipes.workflow-v2-db.steps]]
+name = "api"
+needs = ["test"]
+run = "pnpm exec turbo run build --filter=@nessie/api... --concurrency=1"
+
+[[recipes.workflow-v2-db.steps]]
+name = "api-typecheck"
+needs = ["api"]
+run = "pnpm --filter @nessie/api typecheck"
 
 [recipes.workflow-v2-gates]
 description = "Workflow navigation and locale coverage"

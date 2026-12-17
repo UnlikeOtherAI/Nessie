@@ -15,6 +15,14 @@ is about the picture a person works in.
   for that ticket. The v2 designer uses the same canvas as sequential workflows.
   Team and decisions edits the definition. Ticket dependencies edits the plan.
   Both views save the shared contract, including optional world coordinates.
+  In Ticket dependencies, Work units switches the same canvas to repository
+  branches. Waits for sets the predecessor and the state that releases the
+  branch. Unit coordinates are keyed by logical ID in the plan. When a run
+  starts it remaps units, edges and coordinates together.
+- A staging wait checks each branch independently. A changed deployment ID
+  reopens dependent decisions even when the head SHA stays the same.
+  Opening a pending run shows the question or hold reason. Only the
+  responsible person can approve a hold. Resuming a run leaves it in place.
 - Every width draws the graph. Touch starts in Move mode. Tap a card to select
   it or choose it from the step picker. Select an output and destination, or
   choose a predecessor and required state in Waits for. Tap a line to select it,

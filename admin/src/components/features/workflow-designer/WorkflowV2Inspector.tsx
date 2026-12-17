@@ -119,7 +119,7 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rem
     {node.type !== 'trigger' && <fieldset>
       <legend>{t('v2.waits')}</legend>
       <select aria-label={t('v2.requiredState')} value={required} onChange={e => setRequired(e.target.value as typeof required)}>
-        {['completed', 'approved', 'merged', 'deployed'].map(value => <option key={value} value={value}>{t('v2.state_' + value)}</option>)}
+        {['completed', 'approved', 'merged', 'deployed'].map(value => <option key={value} value={value}>{t(`v2.state_${value}`)}</option>)}
       </select>
       <select aria-label={t('v2.waits')} value="" onChange={e => connect(e.target.value, node.id, required)}>
         <option value="">{t('v2.waits')}</option>

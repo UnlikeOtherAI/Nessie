@@ -248,7 +248,7 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         const steps = workflowSteps(graph, cursor)
         if (key === 'workflow_run_get') {
           const questions = Object.fromEntries([...steps].flatMap(([id, { node }]) => node.type === 'human_approval'
-            ? [[id, node.question]] : []))
+            ? [[id, node.question]] : node.type === 'hold' ? [[id, node.reason]] : []))
           const results = Object.fromEntries([...steps].map(([id, step]) => [id, step.cursor.results[step.node.id]]))
           return { ...row, questions, results, graph }
         }

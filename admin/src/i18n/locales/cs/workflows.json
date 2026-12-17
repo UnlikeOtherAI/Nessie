@@ -338,6 +338,11 @@
   "createWorkflow": "Vytvořit workflow",
   "creating": "Vytváření…",
   "v2": {
+    "workUnit": "Pracovní jednotka",
+    "units": "Pracovní jednotky",
+    "repository": "ID repozitáře (hostitel/id)",
+    "branch": "Větev",
+    "workspace": "ID projektu T3",
     "closeRun": "Zavřít běh",
     "agentId": "ID agenta",
     "userId": "ID uživatele",

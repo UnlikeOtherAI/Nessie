@@ -11,7 +11,7 @@ import {
   workflowSteps, buildWorkflowClassifierQuestion, projectWorkflowSource, resolveWorkflowClassifierOutcome,
   workflowClassifierForColumns, WorkflowGraphV2Schema, type AuthorizedActionContext, type WorkflowCursor, type WorkflowTriggerV2,
 } from '@nessie/schemas'
-import { refreshWorkflowReceipts, workflowAuthority, executeWorkflowAttempt, workflowNotificationAllowed, sanitizeWorkflowData, readWorkflowTicket, workflowViewer, isWorkflowAdmin,
+import { workflowDeployments, refreshWorkflowReceipts, workflowAuthority, executeWorkflowAttempt, workflowNotificationAllowed, sanitizeWorkflowData, readWorkflowTicket, workflowViewer, isWorkflowAdmin,
   createProjectTask, canActorEditProjectBoards, WorkflowMoveBlocked, moveProjectTaskToColumn, canModifyProject, findAccessibleTask, resolveTaskHomeBoard } from '@nessie/team-admin'
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps } from '../run/human-authority.js'
 import { resolveWorkflowStepInput } from './workflow-bindings.js'
@@ -85,7 +85,7 @@ export async function executeWorkflowV2(input: Dispatch) {
   try {
     if (sourceProject && !await canModifyProject(prisma, workflowViewer(actorContext), sourceProject))
       throw new HumanAuthorityDeferredError('denied')
-    if (row.units.length && JSON.stringify(graph.nodes).includes('current.staging')) {
+    if (row.units.length && [...workflowSteps(graph, cursor).values()].some(({ node }) => JSON.stringify(node).includes('current.staging'))) {
       const grant = await authorize()
       workflowAuthority({ event: row.event as WorkflowTriggerV2['kind'], delegatedActorId: userId,
         grantId: row.grantId ?? undefined }, grant)
@@ -94,6 +94,8 @@ export async function executeWorkflowV2(input: Dispatch) {
     if (row.units.length) await refreshWorkflowReceipts(prisma, id, graph, cursor)
     const status = await executeWorkflowAttempt({
       graph, cursor, authorize, hydrate, persist, revisionId: row.revisionId,
+      deployments: async () => workflowDeployments(await prisma.workUnit.findMany({ where: { workflowRunId: id },
+        select: { id: true, generation: true, repository: true, pullRequest: true, evidence: true } })),
       resolveSubworkflow: async revisionId => WorkflowGraphV2Schema.parse((await prisma.workflowRevision.findFirstOrThrow({
         where: { id: revisionId, definition: { teamId, organizationId } }, select: { graph: true },
       })).graph),

@@ -2,9 +2,23 @@ import { workflowEvidenceCurrent, workflowOrder, type WorkflowEvidenceIdentity,
   type WorkflowCursor, type WorkflowGraphV2 } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 
-type Evidence = WorkflowEvidenceIdentity & { passed?: boolean; state?: string; merged?: boolean }
+type Evidence = WorkflowEvidenceIdentity & { versionSha?: string; passed?: boolean; state?: string; merged?: boolean }
 type Output = { workUnit: string; headSha: string; reviews?: Evidence[]; checks?: Evidence[] }
 type Unit = { id: string; generation: number; repository: string; pullRequest: unknown; evidence: unknown }
+
+/** Polls do not change a deployment's identity. A new deployment of the
+ * same SHA does, as does withdrawal of the workspace attestation. */
+export function workflowDeployments(units: Unit[]) {
+  const views = units.map(unit => {
+    const headSha = (unit.pullRequest as { headSha?: string } | null)?.headSha
+    const staging = ((Array.isArray(unit.evidence) ? unit.evidence : []) as Evidence[]).find(e =>
+      e.environment === 'staging' && e.repo === unit.repository && e.generation === unit.generation &&
+      e.workUnit === unit.id && e.headSha === headSha && !!e.versionSha)
+    return { workUnit: unit.id, repository: unit.repository, generation: unit.generation, headSha,
+      staging: staging ? { versionSha: staging.versionSha, checkId: staging.checkId, policyRevision: staging.policyRevision } : null }
+  }).sort((a, b) => a.workUnit.localeCompare(b.workUnit))
+  return { views, stamp: JSON.stringify(views) }
+}
 
 /** Only compare receipts created by the typed T3/host adapters. No author or
  * agent-supplied JSON can declare a check valid. Preserve unrelated branches. */
@@ -30,7 +44,8 @@ export function invalidateWorkflowReceipts(graph: WorkflowGraphV2, cursor: Workf
           !live.some(e => workflowEvidenceCurrent(old, e) && old.state === e.state &&
             old.passed === e.passed && old.merged === e.merged))
       })
-    if (!(derived || changedChild || stale)) continue
+    const redeployed = result?.deploymentStamp !== undefined && result.deploymentStamp !== workflowDeployments(units).stamp
+    if (!(derived || changedChild || stale || redeployed)) continue
     changed.add(key)
     if (!result) continue
     if (result.state === 'running' || result.state === 'reconciling') throw new Error('RECONCILE_ORIGINAL_ATTEMPT')
@@ -38,7 +53,7 @@ export function invalidateWorkflowReceipts(graph: WorkflowGraphV2, cursor: Workf
         step.type === 'agent' || step.type === 't3_session' && step.access === 'writer'))
       throw new Error('REVIEW_COMPLETED_EFFECT')
     delete cursor.results[key]
-    if (step.type === 'human_approval' || hasReceipts) {
+    if (step.type === 'human_approval' || step.type === 'hold' || hasReceipts) {
       const retries = cursor.retries ??= {}
       retries[key] = (retries[key] ?? 0) + 1
     }

@@ -185,10 +185,15 @@ export function isWorkflowBranch(branch: string) {
 
 export const WorkflowTicketPlanSchema = z.object({
   ticketId: z.string().uuid(), revisionId: z.string().uuid(), graph: WorkflowGraphV2Schema,
+  unitLayout: z.record(z.string().uuid(), position).optional(),
   workUnits: z.array(z.object({ id: z.string().uuid(), repository: name.refine(s => !!s.trim() && s === s.trim().toLowerCase()), branch: name.refine(isWorkflowBranch), workspace: name }).strict()).max(64),
   dependencies: z.array(z.object({ from: z.string().uuid(), to: z.string().uuid(),
     requiredState: z.enum(['completed', 'merged', 'deployed', 'approved']) }).strict()).max(512),
-}).strict().superRefine(({ workUnits, dependencies }, ctx) => {
+}).strict().superRefine(({ workUnits, dependencies, unitLayout }, ctx) => {
+  if (Object.keys(unitLayout ?? {}).some(key => !workUnits.some(u => u.id === key)))
+    ctx.addIssue({ code: 'custom', message: 'Unknown work unit position' })
+  if (!unique(dependencies.map(d => d.from + '/' + d.to)))
+    ctx.addIssue({ code: 'custom', message: 'Duplicate work unit dependency' })
   if (!unique(workUnits.map(u => JSON.stringify([u.repository, u.branch]))))
     ctx.addIssue({ code: 'custom', message: 'Two work units target the same branch' })
   try { workflowOrder(workUnits.map(u => u.id), dependencies) }
