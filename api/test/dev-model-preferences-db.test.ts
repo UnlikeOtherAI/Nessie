@@ -435,34 +435,26 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
     assert.equal((auditRecover?.metadata as Record<string, unknown> | null)?.recoveredFromCorrupt, true)
 
     // 8. Item 6: Reset keeping custom rows validates retained custom rows (drops invisible-only slug & max->low range)
-    //    and reports removed rows in droppedCustomRows; valid custom rows survive!
-    await prisma.scopedSetting.updateMany({
+    //    and reports removed rows in droppedCustomRows across REST and MCP; valid custom rows survive!
+    const seedStored = (revision: number, rows: unknown[]) => prisma.scopedSetting.updateMany({
       where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
       data: {
         value: {
-          revision: 5,
-          defaultsVersion: 1,
-          deletedPresetKeys: [],
-          dismissedUpgradeVersion: 1,
-          lastUpgradeSummary: null,
-          rows: [
-            ...mcpRecovered.rows.slice(0, 1),
-            {
-              id: 'custom:valid-keep', presetKey: null, presetVersion: null, editedFromDefault: false,
-              modelSlug: 'inkling-2', workTypeKey: null, workTypeCustom: 'Docs', effort: null, maxEffort: null, notes: '',
-            },
-            {
-              id: 'custom:invisible-slug', presetKey: null, presetVersion: null, editedFromDefault: false,
-              modelSlug: '\u200B\u200C\uFEFF', workTypeKey: 'research', workTypeCustom: '', effort: null, maxEffort: null, notes: '',
-            },
-            {
-              id: 'custom:inverted-range', presetKey: null, presetVersion: null, editedFromDefault: false,
-              modelSlug: 'claude-opus-5-5', workTypeKey: 'research', workTypeCustom: '', effort: 'max', maxEffort: 'low', notes: '',
-            },
-          ],
+          revision, defaultsVersion: 1, deletedPresetKeys: [],
+          dismissedUpgradeVersion: 1, lastUpgradeSummary: null, rows,
         },
       },
     })
+    const customBase = { presetKey: null, presetVersion: null, editedFromDefault: false, notes: '' }
+    await seedStored(5, [
+      ...mcpRecovered.rows.slice(0, 1),
+      { ...customBase, id: 'custom:valid-keep', modelSlug: 'inkling-2', workTypeKey: null,
+        workTypeCustom: 'Docs', effort: null, maxEffort: null },
+      { ...customBase, id: 'custom:invisible-slug', modelSlug: '\u200B\u200C\uFEFF', workTypeKey: 'research',
+        workTypeCustom: '', effort: null, maxEffort: null },
+      { ...customBase, id: 'custom:inverted-range', modelSlug: 'claude-opus-5-5', workTypeKey: 'research',
+        workTypeCustom: '', effort: 'max', maxEffort: 'low' },
+    ])
     const sanitizedReset = await app.inject({
       method: 'PUT',
       url: '/api/v1/executors/dev/model-preferences',
@@ -475,14 +467,14 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
     assert.equal(sanitizedData.rows.some((r) => r.id === 'custom:inverted-range'), false)
     const droppedIds = (sanitizedData.droppedCustomRows ?? []).map((d) => d.id).sort()
     assert.deepEqual(droppedIds, ['custom:inverted-range', 'custom:invisible-slug'])
-    // MCP reset returns droppedCustomRows as well
-    await prisma.scopedSetting.updateMany({
-      where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
-      data: { value: { revision: 6, defaultsVersion: 1, deletedPresetKeys: [], dismissedUpgradeVersion: 1, lastUpgradeSummary: null,
-        rows: [...sanitizedData.rows.slice(0, 1), { id: 'custom:mcp-bad', presetKey: null, presetVersion: null,
-          editedFromDefault: false, modelSlug: '\u200B', workTypeKey: 'research', workTypeCustom: '', effort: null, maxEffort: null, notes: '' }] } },
-    })
-    const mcpSanitized = await mcpSet.run(mcpContext, { expectedRevision: 6, resetToDefaults: { removeCustomRows: false } }) as DevModelPreferencesResponse
+    await seedStored(6, [
+      ...sanitizedData.rows.slice(0, 1),
+      { ...customBase, id: 'custom:mcp-bad', modelSlug: '\u200B', workTypeKey: 'research',
+        workTypeCustom: '', effort: null, maxEffort: null },
+    ])
+    const mcpSanitized = await mcpSet.run(
+      mcpContext, { expectedRevision: 6, resetToDefaults: { removeCustomRows: false } },
+    ) as DevModelPreferencesResponse
     assert.deepEqual((mcpSanitized.droppedCustomRows ?? []).map((d) => d.id), ['custom:mcp-bad'])
   } finally {
     await app.close()
