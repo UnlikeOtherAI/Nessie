@@ -200,21 +200,25 @@ export const listChannelsForUser = async (
     throw new UoaRosterIdentityError('The application identity display reader is unavailable.')
   }
 
-  // Every post-list enrichment read depends only on `channels` and the caller's
-  // verified claims, so they share a single round trip instead of five in series.
+  // The threads each room counts come first, so unread and recency read only
+  // those: an agent DM's workspace threads would otherwise be scanned for
+  // totals they never join (`roomCountedThreadSql`, "One place counts").
+  const roomCountedThreadIds = await loadRoomCountedThreadIds(prisma, allThreadIds)
+  const countedThreadIds = allThreadIds.filter((id) => roomCountedThreadIds.has(id))
+
+  // Every other post-list enrichment read depends only on `channels` and the
+  // caller's verified claims, so they share a single round trip.
   const [
     unreadCountsByThread,
     lastMessageAtByThread,
-    roomCountedThreadIds,
     organization,
     viewerOrgMember,
     viewerTeamMembers,
     principalPeople,
     hierarchy,
   ] = await Promise.all([
-    loadUnreadCountsByThread(prisma, allThreadIds, userId),
-    loadLastMessageAtByThread(prisma, allThreadIds),
-    loadRoomCountedThreadIds(prisma, allThreadIds),
+    loadUnreadCountsByThread(prisma, countedThreadIds, userId),
+    loadLastMessageAtByThread(prisma, countedThreadIds),
     prisma.organization.findUnique({
       where: { id: organizationId }, select: { externalOrgId: true },
     }),
