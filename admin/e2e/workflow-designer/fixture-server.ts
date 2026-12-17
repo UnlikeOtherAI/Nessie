@@ -106,6 +106,7 @@ const pinnedRun = () => {
   let planVersion = 1
   let decided = false
   return (command: string, args: unknown): unknown => {
+    if (command === 'workflow_capabilities_list') return { canManage: true }
     if (command === 'workflow_list') return [definition]
     if (command === 'workflow_get') return definition
     if (command === 'workflow_revision_get') return revision

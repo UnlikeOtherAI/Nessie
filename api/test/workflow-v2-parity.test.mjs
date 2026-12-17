@@ -4,7 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { workflowStarter, WorkflowGraphV2Schema, workflowCommands } from '@nessie/schemas'
-import { workflowDiagram } from '../../admin/src/lib/workflow-designer/graph-v2.ts'
+import { removeWorkflowNode, workflowDiagram } from '../../admin/src/lib/workflow-designer/graph-v2.ts'
 import { prepareWorkflowLocalActor, seedWorkflowInstallation } from '../../worker/test/db/workflow-local-fixture.ts'
 import { workflowV2Tools } from '../src/mcp/tools/workflow-v2.ts'
 import { registerWorkflowV2Routes } from '../src/routes/workflows/v2.ts'
@@ -44,6 +44,11 @@ test('paired tool → Admin route → canvas edit → paired tool preserves ever
     assert.equal(diagram.nodes.length, graph.nodes.length + graph.monitors.length)
     assert.equal(diagram.nodes.filter(n => n.id === 'review').length, 1)
     assert.ok(diagram.layouts.some(line => line.watches))
+    assert.equal(diagram.layouts.filter(line => line.loop).length, graph.loops.length)
+    const removed = removeWorkflowNode(edited, 'writer')
+    assert.equal(removed.loops.length, 0)
+    assert.deepEqual(removed.nodes.find(n => n.id === 'review').modelPlan.guardRails.crossFamilyAgainstStepIds, [])
+    assert.ok(removeWorkflowNode(edited, 'review').loops.every(l => !l.invalidateNodesOnReturn.includes('review')))
     assert.deepEqual(edited, graph)
     edited.layout = Object.fromEntries(diagram.nodes.map(({ id, x, y }) => [id, { x, y }]))
     edited.layout.review.x += 24

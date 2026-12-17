@@ -7,6 +7,7 @@ import {
 import { newTrigger } from '../../../lib/workflow-designer/graph-v2'
 import { buildClassifierPreset } from '../../../lib/workflow-designer/classifier'
 import { WorkflowClassifierFields } from './WorkflowClassifierFields'
+import { WorkflowAgentPicker, WorkflowBoardPicker } from './WorkflowEntityPicker'
 import { WorkflowRolePlan } from './WorkflowRolePlan'
 
 export function WorkflowV2Inspector({ node, graph, change, connect, context, remove }: {
@@ -44,12 +45,13 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rem
       </select>
       {(node.trigger.kind === 'ticket_assigned' ? ['agentId', 'userId', 'role']
         : node.trigger.kind === 'board_column_entered' ? ['columnId'] : node.trigger.kind === 'schedule' ? ['cron']
-          : node.trigger.kind === 'error_alert' ? ['provider'] : []).map(key => <label key={key}>{t('v2.' + key)}
-        <input list={key === 'columnId' ? 'workflow-columns' : undefined}
-          value={String((node.trigger as Record<string, unknown>)[key] ?? '')}
-          onChange={e => patch({ trigger: { ...node.trigger, [key]: e.target.value || undefined } })} />
-      </label>)}
-      <datalist id="workflow-columns">{columns?.map(c => <option value={c.id} key={c.id}>{c.name}</option>)}</datalist>
+          : node.trigger.kind === 'error_alert' ? ['provider'] : []).map(key => {
+        const value = String((node.trigger as Record<string, unknown>)[key] ?? '')
+        const update = (id: string) => patch({ trigger: { ...node.trigger, [key]: id || undefined } })
+        if (key === 'agentId') return <WorkflowAgentPicker key={key} value={value} change={update} />
+        if (key === 'columnId') return <WorkflowBoardPicker key={key} column columns={columns} value={value} change={update} />
+        return <label key={key}>{t('v2.' + key)}<input value={value} onChange={e => update(e.target.value)} /></label>
+      })}
       {node.trigger.kind === 'pr_event' && <select value={node.trigger.action} aria-label={t('v2.pr_event')}
         onChange={e => patch({ trigger: { ...node.trigger, action: e.target.value } })}>
         {['opened', 'synchronized', 'checks_completed', 'review_requested'].map(action => <option key={action} value={action}>{t('v2.' + action)}</option>)}
@@ -62,7 +64,7 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rem
             j === i ? { ...c, [key]: e.target.value } : c) })} />)}
         <button type="button" onClick={() => patch({ cases: node.cases.filter((_, j) => i !== j) })}>×</button>
       </div>)}
-      <button type="button" onClick={() => patch({ cases: [...node.cases, { match: '', outcome: '' }] })}>+ JMESPath</button>
+      <button type="button" onClick={() => patch({ cases: [...node.cases, { match: '', outcome: '' }] })}>+ {t('editorV2.jmes')}</button>
       {field('defaultOutcome', node.defaultOutcome, t('v2.defaultOutcome'))}
     </>}
     {node.type === 'classify' && <>
@@ -96,9 +98,9 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rem
         onChange={e => patch({ fromStepId: e.target.value })}><option value="">{t('input')}</option>
         {graph.nodes.filter(n => n.type === 'classify' && 'optionsFrom' in n.config).map(n =>
           <option key={n.id} value={n.id}>{n.title}</option>)}</select> : <>
-        {field('boardId', node.boardId, t('v2.boardId'))}{field('titleTemplate', node.titleTemplate, t('v2.titleTemplate'))}
+        <WorkflowBoardPicker value={node.boardId} change={boardId => patch({ boardId: boardId || undefined })} />{field('titleTemplate', node.titleTemplate, t('v2.titleTemplate'))}
         {field('detail', node.detail, t('v2.detail'))}
-        {field('assigneeAgentId', node.assigneeAgentId, t('v2.agentId'))}
+        <WorkflowAgentPicker value={node.assigneeAgentId} change={assigneeAgentId => patch({ assigneeAgentId: assigneeAgentId || undefined })} />
       </>}
     </>}
     {node.type === 't3_session' && <select aria-label={t('v2.t3_session')} value={node.access}
@@ -106,8 +108,10 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rem
     {'prompt' in node && <label>{t('input')}<textarea value={node.prompt} onChange={e => patch({ prompt: e.target.value })} /></label>}
     {'message' in node && field('message', node.message, t('v2.notify'))}
     {node.type === 'human_approval' && field('question', node.question, t('classify.question'))}
-    {node.type === 'agent' && field('agentId', node.agentId, t('v2.agentId'))}
-    {node.type === 'tool' && field('tool', node.tool, t('tool'))}
+    {node.type === 'agent' && <WorkflowAgentPicker value={node.agentId} change={agentId => patch({ agentId: agentId || undefined })} />}
+    {node.type === 'tool' && <select value={node.tool} aria-label={t('tool')} onChange={e => patch({ tool: e.target.value })}>
+      {['web_search', 'web_fetch', 'dev_thread_publish'].map(tool => <option key={tool} value={tool}>{tool}</option>)}
+    </select>}
     {node.type === 'hold' && field('reason', node.reason, t('v2.hold'))}
     {node.type === 'subworkflow' && field('revisionId', node.revisionId, t('v2.revisionId'))}
     <select aria-label={t('v2.insert')} value="" onChange={e => insert(e.target.value)}>

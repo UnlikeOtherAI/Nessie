@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type {
   CSSProperties,
   Dispatch,
@@ -116,6 +116,7 @@ export const WorkflowCanvas = ({
   viewport = IDENTITY_VIEWPORT,
 }: WorkflowCanvasProps) => {
   const { t } = useTranslation('workflows')
+  const arrowId = useId().replaceAll(':', '') + '-return'
   const [tapped, setTapped] = useState<string | null>(null)
   const gridPitch = CANVAS_GRID_SIZE * viewport.zoom
   return (
@@ -154,6 +155,11 @@ export const WorkflowCanvas = ({
           height="1"
           width="1"
         >
+          <defs>
+            <marker id={arrowId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 Z" fill="var(--accent)" />
+            </marker>
+          </defs>
           {connectionLayouts.map((connectionLayout) => {
             const hovered = (tapped ?? hoveredConnectionId) === connectionLayout.id
             return (
@@ -165,8 +171,9 @@ export const WorkflowCanvas = ({
                 <path
                   d={connectionLayout.path}
                   fill="none"
-                  stroke={hovered ? 'var(--accent)' : 'var(--border-strong)'}
-                  strokeDasharray={connectionLayout.watches ? '3 6' : undefined}
+                  stroke={hovered || connectionLayout.loop ? 'var(--accent)' : 'var(--border-strong)'}
+                  markerEnd={connectionLayout.loop ? `url(#${arrowId})` : undefined}
+                  strokeDasharray={connectionLayout.loop ? '9 5' : connectionLayout.watches ? '3 6' : undefined}
                   strokeLinecap="round"
                   strokeWidth={hovered ? 2.5 : 2}
                 />
@@ -282,7 +289,7 @@ export const WorkflowCanvas = ({
 
       {!readOnly ? toolbar : null}
 
-      {!readOnly && controls ? (
+      {controls ? (
         <WorkflowCanvasControls
           onFit={controls.onFit}
           onResetZoom={controls.onResetZoom}

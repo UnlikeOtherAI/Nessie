@@ -7,7 +7,11 @@ export function WorkflowRolePlan({ plan, onChange, upstream }: {
   upstream: { id: string; title: string }[]
 }) {
   const { t } = useTranslation('workflows')
-  if (!plan) return <button type="button" onClick={() => onChange(defaultScenarioPlan())}>{t('v2.scenarios')}</button>
+  if (!plan) return <button type="button" onClick={() => {
+    const next = defaultScenarioPlan()
+    next.scenarios[0]!.name = t('editorV2.scenario')
+    onChange(next)
+  }}>{t('v2.scenarios')}</button>
   const { guardRails: policy, scenarios } = plan
   const edit = (fn: (next: ScenarioModelPlan) => void) => {
     const next = structuredClone(plan)
@@ -21,7 +25,7 @@ export function WorkflowRolePlan({ plan, onChange, upstream }: {
       <input aria-label={t('stepName')} value={scenario.name}
         onChange={e => edit(p => { p.scenarios[i]!.name = e.target.value })} />
       {!scenario.isDefault && <>
-        <label>JMESPath<input value={scenario.match} onChange={e => edit(p => { p.scenarios[i]!.match = e.target.value })} /></label>
+        <label>{t('editorV2.jmes')}<input value={scenario.match} onChange={e => edit(p => { p.scenarios[i]!.match = e.target.value })} /></label>
         <button type="button" disabled={!i} onClick={() => edit(p => {
           p.scenarios.splice(i - 1, 0, ...p.scenarios.splice(i, 1))
         })}>↑ {t('v2.priority')}</button>

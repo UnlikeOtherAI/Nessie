@@ -4,7 +4,7 @@ import { workflowOrder, type WorkflowEdgeV2, type WorkflowGraphV2, type Workflow
 import { WorkflowCanvas } from '../../components/features/workflow-designer/WorkflowCanvas'
 import { WorkflowUnitInspector, type UnitEditor } from '../../components/features/workflow-designer/WorkflowUnitInspector'
 import { WorkflowV2Inspector } from '../../components/features/workflow-designer/WorkflowV2Inspector'
-import { newNode, nodeKinds, workflowDiagram } from '../../lib/workflow-designer/graph-v2'
+import { newNode, nodeKinds, removeWorkflowNode, workflowDiagram } from '../../lib/workflow-designer/graph-v2'
 import { useWorkflowViewport } from './useWorkflowViewport'
 
 export function WorkflowDiagramEditor({ graph, change, context, disabled, units }: {
@@ -21,7 +21,9 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units 
   const [hover, setHover] = useState<string | null>(null)
   const [origin, setOrigin] = useState<{ id: string; outcome?: string }>()
   const [error, setError] = useState('')
-  const { nodes, connections, layouts } = useMemo(() => workflowDiagram(graph), [graph])
+  const { nodes, connections, layouts } = useMemo(() => workflowDiagram(graph, {
+    selected: t('editorV2.selected'), unsure: t('v2.unsure'),
+  }), [graph, t])
   const current = graph.nodes.find(n => n.id === selected)
   const monitor = graph.monitors.find(m => m.id === selected)
   const viewport = useWorkflowViewport({ canvasRef, nodes, onBackgroundClick: () => { select(null); setOrigin(undefined) } })
@@ -56,17 +58,11 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units 
     }
   }
   const remove = () => {
-    const layout = { ...graph.layout }
-    delete layout[selected!]
-    change({ ...graph, layout, nodes: graph.nodes.filter(n => n.id !== selected),
-      edges: graph.edges.filter(e => e.from !== selected && e.to !== selected),
-      monitors: graph.monitors.filter(m => m.id !== selected).map(m =>
-        ({ ...m, watches: m.watches.filter(id => id !== selected) })).filter(m => m.watches.length),
-      loops: graph.loops.filter(l => ![l.entryNodeId, l.returnFromNodeId, l.exhaustedGateNodeId].includes(selected!)) })
+    if (selected) change(removeWorkflowNode(graph, selected))
     select(null)
   }
   return <div className="wf-board flex min-h-0 flex-1">
-    <WorkflowCanvas canvasRef={canvasRef} canvasProps={{
+    <WorkflowCanvas readOnly={disabled} canvasRef={canvasRef} canvasProps={{
       ...viewport.canvasProps,
       onPointerMove: e => {
         viewport.canvasProps.onPointerMove(e)
@@ -91,12 +87,14 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units 
       controls={{ onFit: fit, onResetZoom: viewport.resetZoom, onZoomIn: viewport.zoomIn, onZoomOut: viewport.zoomOut }}
       onNodeActivate={choose} onNodePointerDown={start} onConnectionStart={(e, id, side, outcome) => {
         e.stopPropagation()
+        if (disabled) return
         if (side === 'output') setOrigin({ id, outcome })
         else if (origin) connect(origin.id, id, 'completed', origin.outcome)
       }}
       onConnectionDelete={key => {
         if (disabled) return
         change({ ...graph, edges: graph.edges.filter(e => e.id !== key),
+          loops: graph.loops.filter(loop => 'return:' + loop.loopId !== key),
           monitors: graph.monitors.map(m => ({ ...m, watches: m.watches.filter(id => m.id + ':' + id !== key) }))
             .filter(m => m.watches.length) })
         setHover(null)
@@ -148,7 +146,7 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units 
         <legend>{t('v2.monitor_progress')}</legend>
         {(['intervalSeconds', 'tailMessages', 'maxCharsPerMessage', 'afterPosition'] as const).map(key =>
           <label key={key}>{t('v2.' + key)}
-            <input type="number" step={1} min={key === 'intervalSeconds' ? 60 : key === 'maxCharsPerMessage' ? 50 : key === 'tailMessages' ? 1 : 0}
+            <input type="number" step={1} min={key === 'intervalSeconds' ? 60 : key === 'maxCharsPerMessage' ? 50 : key === 'tailMessages' ? 3 : 0}
               max={key === 'intervalSeconds' ? 86400 : key === 'maxCharsPerMessage' ? 1000 : key === 'tailMessages' ? 5 : Number.MAX_SAFE_INTEGER}
               value={monitor[key] ?? ''} onChange={e => change({ ...graph, monitors: graph.monitors.map(m => m.id === monitor.id
                 ? { ...m, [key]: e.target.value === '' ? undefined : Number(e.target.value) } : m) })} />
