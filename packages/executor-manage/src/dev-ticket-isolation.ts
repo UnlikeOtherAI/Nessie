@@ -1,6 +1,6 @@
 import { hasOutstandingLaunch } from './t3-session/authorization/launch-drain.js'
 import { isDeepStrictEqual } from 'node:util'
-import type { DevTicketIsolation, Prisma } from '@prisma/client'
+import type { DevTicketIsolation, Prisma, PrismaClient } from '@prisma/client'
 import { ExecutorCodingSessionsFactsSchema, readRepositorySource, repositoryVerified } from '@nessie/schemas'
 import { channelInTeamWhere, projectOwningTeamId } from '@nessie/db'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
@@ -178,8 +178,9 @@ export async function requireIsolationDrain(tx: Db, row: Policy) {
 
 // Only creation supplies a resolver. The API rechecks the exact sealed selection
 // at delivery under the ordinary command transaction, without resolving another secret.
-export async function isolatedTicketPayload(db: Db, binding: Binding, payload: Data,
-  creation?: { resolve?: (ref: string) => Promise<string | null>; reviewer: boolean }) {
+export async function isolatedTicketPayload(db: Db | PrismaClient, binding: Binding, payload: Data,
+  creation?: { resolve?: (ref: string) => Promise<string | null>; reviewer: boolean }): Promise<Data> {
+  if ('$transaction' in db) return db.$transaction(tx => isolatedTicketPayload(tx, binding, payload, creation))
   const args = object(payload.args) ? payload.args : {}
   const input = object(args.arguments) ? args.arguments : {}
   const supplied = Object.hasOwn(input, 'ticketIsolation')
