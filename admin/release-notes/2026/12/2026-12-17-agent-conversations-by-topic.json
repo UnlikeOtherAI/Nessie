@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Updates from an agent get conversations of their own",
+  "changes": [
+    "In your one-person chat with an agent, a schedule, event, webhook or mailbox rule that repeats now posts in a conversation of its own, listed under Ongoing once it first says something. Say “post it here” to keep it in the chat.",
+    "Choose Move updates to a new conversation in a conversation’s menu, or ask the agent, to move a routine’s updates. The old conversation keeps its history.",
+    "Ticket work arrives in one conversation per project, with one card per ticket. Reply under a card to pass your answer to that ticket’s work, or delete the card to mute its news."
+  ]
+}
