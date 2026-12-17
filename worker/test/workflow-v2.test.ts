@@ -2,7 +2,7 @@ import test from 'node:test'
 import { resolveWorkflowStepInput } from '../src/control/workflow-bindings.js'
 import assert from 'node:assert/strict'
 import { workflowStarter, type WorkflowCursor } from '@nessie/schemas'
-import { executeWorkflowAttempt, workflowNotificationAllowed, workflowSignalKey, fenceWorkflowData, workflowAuthority } from '@nessie/team-admin'
+import { executeWorkflowAttempt, retryWorkflowFailures, workflowNotificationAllowed, workflowSignalKey, fenceWorkflowData, workflowAuthority } from '@nessie/team-admin'
 
 test('only an explicit, live grant can admit automated work', () => {
   const admission = { event: 'ticket_assigned' as const, delegatedActorId: 'person', grantId: 'grant' }
@@ -61,4 +61,45 @@ test('live interpolation never treats user text as new expressions or replacemen
     live: { trigger: { issueId: 'jmespath:ticket.detail', message: '$& {{ticket.id}}' }, ticket: { id: '42', detail: 'private' } } }
   assert.equal(await resolveWorkflowStepInput('{{trigger.issueId}}!', ctx), 'jmespath:ticket.detail!')
   assert.equal(await resolveWorkflowStepInput('{{trigger.message}} {{ticket.id}}', ctx), '$& {{ticket.id}} 42')
+})
+
+test('a failed branch can retry its dead path without replaying a sibling effect', async () => {
+  const graph = workflowStarter('Blank')
+  for (const id of ['left', 'right', 'join']) graph.nodes.push({ type: 'agent', id, title: id, prompt: id })
+  for (const id of ['left', 'right']) graph.edges.push({ id, from: 'start', to: id }, { id: id + '2', from: id, to: 'join' })
+  const cursor: WorkflowCursor = { results: {}, loops: {} }
+  const calls: string[] = []
+  const attempt = () => executeWorkflowAttempt({
+    graph, cursor, admission: { event: 'manual', delegatedActorId: 'person' },
+    authorize: async () => ({ userId: 'person' }), hydrate: async () => ({}), persist: async () => {},
+    perform: async node => {
+      const fail = node.id === 'left' && !calls.includes(node.id)
+      calls.push(node.id)
+      return { state: fail ? 'failed' : 'completed' }
+    },
+  })
+  assert.equal(await attempt(), 'failed')
+  assert.equal(cursor.results.join?.outcome, 'dead_path')
+  retryWorkflowFailures(cursor)
+  assert.equal(await attempt(), 'completed')
+  assert.deepEqual(calls.sort(), ['join', 'left', 'left', 'right'])
+})
+
+test('a denied preflight can resume but a lost launch receipt cannot replay', async () => {
+  const graph = workflowStarter('Security Audit')
+  const cursor: WorkflowCursor = { results: { start: { state: 'completed' } }, loops: {} }
+  let calls = 0
+  let checks = 0
+  const attempt = () => executeWorkflowAttempt({
+    graph, cursor, admission: { event: 'manual', delegatedActorId: 'person' },
+    authorize: async () => ({ userId: ++checks === 3 ? 'revoked' : 'person' }),
+    hydrate: async () => ({}), persist: async () => {},
+    perform: async () => { calls++; throw new Error('connection lost') },
+  })
+  await assert.rejects(attempt(), /REAUTHORIZE/)
+  assert.equal(calls, 0)
+  assert.ok(!Object.hasOwn(cursor.results, 'audit'))
+  await assert.rejects(attempt(), /connection lost/)
+  assert.equal(await attempt(), 'reconciling')
+  assert.equal(calls, 1)
 })

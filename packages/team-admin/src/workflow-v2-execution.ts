@@ -50,6 +50,15 @@ export function workflowAuthority(admission: WorkflowAdmission, live: {
   return live.userId
 }
 
+/** Reopen failed nodes and derived dead paths. Preserve completed effects, guard
+ * skips and uncertain receipts, including effects on parallel branches. */
+export function retryWorkflowFailures(cursor: WorkflowCursor) {
+  for (const [id, result] of Object.entries(cursor.results)) {
+    if (result.state === 'failed' || result.state === 'skipped' && result.outcome === 'dead_path')
+      delete cursor.results[id]
+  }
+}
+
 export type WorkflowAttempt = {
   graph: WorkflowGraphV2
   cursor: WorkflowCursor
@@ -76,17 +85,21 @@ export async function executeWorkflowAttempt(input: WorkflowAttempt) {
     await input.persist(cursor)
     if (!wave.length) break
     const snapshots = structuredClone(cursor.results)
+    const dispatched = new Set<string>()
     const outcomes = await Promise.allSettled(wave.map(async node => {
       await check()
       const document = { ...await input.hydrate(), steps: snapshots }
       const result = await evaluateWorkflowGate(node, workflowPredicate(document))
       if (result) return result
       await check()
+      dispatched.add(node.id)
       return input.perform(node, document)
     }))
     for (const [i, result] of outcomes.entries()) {
-      cursor.results[wave[i]!.id] = result.status === 'fulfilled' ? result.value
-        : { state: 'reconciling', outcome: 'verify_original_attempt' }
+      const key = wave[i]!.id
+      if (result.status === 'fulfilled') cursor.results[key] = result.value
+      else if (dispatched.has(key)) cursor.results[key] = { state: 'reconciling', outcome: 'verify_original_attempt' }
+      else delete cursor.results[key] // No external operation began. Recheck admission on resume.
     }
     await input.persist(cursor)
     const error = outcomes.find(r => r.status === 'rejected')

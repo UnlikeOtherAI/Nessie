@@ -25,9 +25,20 @@ type Dispatch = WorkerHumanAuthorityDeps & {
 export async function executeWorkflowV2(input: Dispatch) {
   const { prisma, workflowRunId: id, actorContext, dispatchVersion } = input
   const assertAuthority = createWorkerHumanAuthority(input, actorContext)
-  await assertAuthority()
   const { organizationId, teamId, userId } = workflowViewer(actorContext)
-  if (!dispatchVersion || !isWorkflowAdmin(actorContext)) throw new HumanAuthorityDeferredError('denied')
+  if (!dispatchVersion) throw new HumanAuthorityDeferredError('denied')
+  try {
+    await assertAuthority()
+    if (!isWorkflowAdmin(actorContext)) throw new HumanAuthorityDeferredError('denied')
+  } catch (error) {
+    if (!(error instanceof HumanAuthorityDeferredError) || error.authorityStatus !== 'denied') throw error
+    await prisma.workflowRunV2.updateMany({
+      where: { id, status: { in: ['pending', 'waiting'] }, version: dispatchVersion, delegatedActorId: userId,
+        revision: { definition: { organizationId, teamId } } },
+      data: { status: 'paused', version: { increment: 1 } },
+    })
+    return
+  }
   const row = await prisma.workflowRunV2.findFirst({
     where: { id, status: { in: ['pending', 'waiting'] }, version: dispatchVersion, delegatedActorId: userId,
       revision: { definition: { organizationId, teamId } } },
@@ -164,8 +175,10 @@ export async function executeWorkflowV2(input: Dispatch) {
       }
     })
   } catch (error) {
-    await prisma.workflowRunV2.updateMany({ where: { id, version }, data: {
-      status: error instanceof HumanAuthorityDeferredError || error instanceof Error && error.message === 'AUTHORITY_REVOKED_REAUTHORIZE_INSTALLATION' ? 'paused' : 'reconciling',
+    await prisma.workflowRunV2.updateMany({ where: { id, version, status: 'running' }, data: {
+      version: { increment: 1 },
+      status: Object.values(cursor.results).some(r => r.state === 'reconciling' || r.state === 'running')
+        ? 'reconciling' : 'paused',
     } })
     throw error
   }

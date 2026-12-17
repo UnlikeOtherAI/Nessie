@@ -17,6 +17,12 @@ type Item = Omit<Definition, 'graph'> & { revisions: { id: string; version: numb
 type Preview = Record<string, Record<string, unknown>>
 type Execution = { id: string; version: number; status: string; installationId: string; cursor: WorkflowCursor; questions: Record<string, string> }
 type Input = { command: WorkflowCommandName | 'grants/decision' | 'approvals/decision'; args: Record<string, unknown> }
+const controls = [
+  ['workflow_pause', ['pending', 'waiting']],
+  ['workflow_resume', ['paused', 'waiting']],
+  ['workflow_retry', ['failed']],
+  ['workflow_cancel', ['pending', 'waiting', 'paused', 'failed']],
+] as const
 const modes = ['team', 'ticket'] as const
 const first = workflowStarters[0]
 
@@ -187,7 +193,13 @@ export function WorkflowV2Page() {
         onClick={() => void perform(save)}>{t('v2.save')}</button>
     </fieldset>
     {!isTicket && execution?.installationId === installation && <fieldset className="wf-bar" disabled={busy}>
-      <output>{execution.status}</output>
+      <output>{t('v2.' + execution.status)}</output>
+      {execution.status === 'paused' && <span>{t('v2.pausedHint')}</span>}
+      {controls.map(([command, states]) => states.some(s => s === execution.status) &&
+        <button key={command} type="button" onClick={() => void perform(async () => {
+          await call(command, { runId: execution.id, expectedVersion: execution.version, idempotencyKey: crypto.randomUUID() })
+          setExecution(await call<Execution>('workflow_run_get', { runId: execution.id }))
+        })}>{t('v2.' + command)}</button>)}
       {Object.entries(execution.cursor.results).map(([nodeId, result]) => {
         const question = execution.questions[nodeId]
         if (!question || result.state !== 'waiting' ||

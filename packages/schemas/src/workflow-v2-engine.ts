@@ -52,7 +52,7 @@ export function reserveWorkflowWave(graph: WorkflowGraphV2, cursor: WorkflowCurs
     const decision = node.type === 'trigger' && node.trigger.kind !== event ? 'pruned'
       : workflowJoin(node, incoming.map(edge => edgeState(edge, cursor)))
     if (decision === 'waiting') continue
-    if (decision === 'pruned') cursor.results[key] = { state: 'skipped' }
+    if (decision === 'pruned') cursor.results[key] = { state: 'skipped', outcome: 'dead_path' }
     else {
       cursor.results[key] = { state: 'running' }
       ready.push(node)

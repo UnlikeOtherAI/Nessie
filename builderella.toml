@@ -107,6 +107,7 @@ inputs = [
   "worker/package.json",
   "worker/tsconfig.workspace-declarations.json",
   "web/package.json",
+  "cli/tsconfig.json",
   "cli/package.json",
   "mobile/package.json",
   "mobile/patches",
@@ -2303,6 +2304,12 @@ needs = ["prisma"]
 run = "pnpm exec turbo run build --filter=@nessie/worker... --filter=@nessie/local-inference-host... --concurrency=1"
 
 [[recipes.workflow-v2-db.steps]]
+name = "runtime"
+kind = "test"
+needs = ["build"]
+run = "pnpm --filter @nessie/worker exec node --test --import tsx test/workflow-v2.test.ts"
+
+[[recipes.workflow-v2-db.steps]]
 name = "test"
 kind = "test"
 needs = ["build"]
@@ -2346,7 +2353,12 @@ inputs = [
 ]
 
 [[recipes.workflow-v2-gates.steps]]
+name = "install"
+run = "pnpm install --filter nessie --frozen-lockfile --ignore-scripts"
+
+[[recipes.workflow-v2-gates.steps]]
 name = "navigation"
+needs = ["install"]
 run = "pnpm lint:navigation-surfaces"
 
 [[recipes.workflow-v2-gates.steps]]

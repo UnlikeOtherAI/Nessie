@@ -9,7 +9,7 @@ import {
 } from '@nessie/schemas'
 import { findAccessibleTask } from './task-access.js'
 import { readWorkflowTicket, workflowViewer, type WorkflowSourceSink } from './workflow-v2-context.js'
-import { executeWorkflowAttempt, validateWorkflowExpressions, workflowPredicate } from './workflow-v2-execution.js'
+import { executeWorkflowAttempt, retryWorkflowFailures, validateWorkflowExpressions, workflowPredicate } from './workflow-v2-execution.js'
 
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value))
 const conflict = () => new Error('WORKFLOW_REVISION_CONFLICT')
@@ -126,12 +126,15 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         const item = await installation(a.installationId)
         if (a.selector.ticketId) await ticket(a.selector.ticketId)
         if (a.selector.trigger && !WorkflowGraphV2Schema.parse(item.revision.graph).nodes.some(n =>
-          n.type === 'trigger' && matchesWorkflowTrigger(a.selector.trigger!, n.trigger))) throw new Error('TRIGGER_MISMATCH')
+          n.type === 'trigger' && matchesWorkflowTrigger(n.trigger, a.selector.trigger!))) throw new Error('TRIGGER_MISMATCH')
         if (a.selector.trigger && a.selector.trigger.kind !== 'manual' && !item.grantId)
           throw new Error('RESPONSIBLE_PERSON_GRANT_REQUIRED')
         const next = { selector: a.selector }
         for (const b of await bindings()) {
-          const conflictFacts = { ...b.selector, ...a.selector, labels: [...(b.selector.labels ?? []), ...(a.selector.labels ?? [])] }
+          const conflictFacts = { ...b.selector, ...a.selector,
+            trigger: b.selector.trigger && a.selector.trigger
+              ? { ...b.selector.trigger, ...a.selector.trigger } : a.selector.trigger ?? b.selector.trigger,
+            labels: [...(b.selector.labels ?? []), ...(a.selector.labels ?? [])] }
           resolveWorkflowBinding([b, next], conflictFacts)
         }
         return tx.workflowBinding.create({ data: { installationId: item.id, selector: json(a.selector) } })
@@ -227,14 +230,27 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         }
         if (key === 'workflow_retry') {
           if (row.status !== 'failed') throw conflict()
-          for (const [id, result] of Object.entries(cursor.results)) if (result.state === 'failed') delete cursor.results[id]
+          retryWorkflowFailures(cursor)
         }
         if (key === 'workflow_resume' && !['paused', 'waiting'].includes(row.status)) throw conflict()
+        if (key === 'workflow_pause' && !['pending', 'waiting'].includes(row.status)) throw conflict()
+        let grantId = row.grantId
+        if (row.event !== 'manual' && (key === 'workflow_resume' || key === 'workflow_retry')) {
+          const live = await installation(row.installationId)
+          if (!live.grantId || live.responsibleActorId !== actorId || live.revisionId !== row.revisionId)
+            throw new Error('RESPONSIBLE_PERSON_GRANT_REQUIRED')
+          // A replacement grant can only be adopted by the original person, on
+          // explicit resume of this version. No agent or queue delivery can rotate it.
+          if (live.grantId !== grantId) {
+            if (agent || key !== 'workflow_resume') throw new Error('PERSONAL_DECISION_REQUIRED')
+            grantId = live.grantId
+          }
+        }
         if (['completed', 'cancelled', 'reconciling', 'running'].includes(row.status)) throw conflict()
         const status = key === 'workflow_cancel' ? 'cancelled' : key === 'workflow_pause' ? 'paused'
           : key === 'workflow_approval_request' ? row.status : 'pending'
         return enqueue(await tx.workflowRunV2.update({ where: { id: row.id, version: row.version },
-          data: { status, cursor: json(cursor), version: { increment: 1 } } }))
+          data: { status, grantId, cursor: json(cursor), version: { increment: 1 } } }))
       }
     }
   }

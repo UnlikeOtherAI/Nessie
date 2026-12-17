@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
+import { executeWorkflowV2 } from '../../src/control/workflow-v2.js'
 import { dispatchWorkflowTicketEvent } from '../../src/control/workflow-ticket-events.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { workflowStarter } from '@nessie/schemas'
@@ -16,9 +17,9 @@ runDatabaseTest('three work units can reserve three writers while competing clai
   const { organizationId, teamId, userId, projectId } = seed
   const task = await db.task.create({ data: { organizationId, projectId, title: 'Epic' } })
   const definition = await db.workflowDefinition.create({ data: {
-    teamId, organizationId, graph: workflowStarter('Blank'), name: 'Release',
+    teamId, organizationId, graph: JSON.parse(JSON.stringify(workflowStarter('Blank'))), name: 'Release',
   } })
-  const revision = await db.workflowRevision.create({ data: { definitionId: definition.id, version: 1, graph: workflowStarter('Blank') } })
+  const revision = await db.workflowRevision.create({ data: { definitionId: definition.id, version: 1, graph: JSON.parse(JSON.stringify(workflowStarter('Blank'))) } })
   const installation = await db.workflowInstallationV2.create({ data: { revisionId: revision.id } })
   const run = await db.workflowRunV2.create({ data: { delegatedActorId: userId, event: 'manual', taskId: task.id,
     installationId: installation.id, cursor: {}, revisionId: revision.id } })
@@ -49,7 +50,7 @@ runDatabaseTest('three work units can reserve three writers while competing clai
     workflowRunId: other.id, workspace: 'other', repository, branch: units[0]!.branch,
   } })
   assert.equal((await claim(alias)).count, 0)
-  await db.workflowDefinition.update({ where: { id: definition.id }, data: { version: 2, graph: workflowStarter('Security Audit') } })
+  await db.workflowDefinition.update({ where: { id: definition.id }, data: { version: 2, graph: JSON.parse(JSON.stringify(workflowStarter('Security Audit'))) } })
   await assert.rejects(db.workflowRevision.update({ where: { id: revision.id }, data: { version: 2 } }))
   const pinned = await db.workflowRunV2.findUniqueOrThrow({ where: { id: run.id }, include: { revision: true } })
   assert.equal(pinned.revision.version, 1)
@@ -62,6 +63,7 @@ runDatabaseTest('Done checks live Evals, refuses empty overrides, and commits th
   const seed = await seedWorkflowInstallation(db)
   const actor = await prepareWorkflowLocalActor(db, seed)
   const { organizationId, projectId } = seed
+  await db.project.update({ where: { id: projectId }, data: { teamId: seed.teamId } })
   const board = await db.board.create({ data: { organizationId, projectId, name: 'Testing', position: 0 } })
   const column = await db.boardColumn.create({ data: {
     organizationId, boardId: board.id, name: 'Doručeno', position: 1, category: 'done',
@@ -131,4 +133,47 @@ runDatabaseTest('ticket events require an installation grant, deduplicate and st
   await db.workflowInstallationV2.update({ where: { id: installation.id }, data: { revokedAt: new Date() } })
   await (await fire())()
   assert.equal((await runs()).length, 1)
+})
+
+runDatabaseTest('classify uses live custom column labels, keeps unsure in place and moves by stable id', async t => {
+  const db = new PrismaClient()
+  t.after(() => db.$disconnect())
+  const seed = await seedWorkflowInstallation(db)
+  const { organizationId, teamId, userId, projectId } = seed
+  await db.project.update({ where: { id: projectId }, data: { teamId } })
+  const actorContext = await prepareWorkflowLocalActor(db, seed)
+  const board = await db.board.create({ data: { organizationId, projectId, name: 'Delivery', position: 0 } })
+  const task = await db.task.create({ data: { organizationId, projectId, boardId: board.id, title: 'Kontrola' } })
+  const graph = workflowStarter('Blank')
+  graph.nodes.push({ type: 'classify', id: 'choose', title: 'Choose', source: ['ticket.title'],
+    config: { kind: 'choice', optionsFrom: 'board.columns', instructions: 'Select the next phase', minimumConfidence: 80 } },
+  { type: 'board_action', action: 'move_to_column', id: 'move', title: 'Move', fromStepId: 'choose' })
+  graph.edges.push({ id: 'one', from: 'start', to: 'choose' }, { id: 'two', from: 'choose', to: 'move' })
+  const data = JSON.parse(JSON.stringify(graph))
+  const definition = await db.workflowDefinition.create({ data: { organizationId, teamId, graph: data, name: 'Dispatch' } })
+  const revision = await db.workflowRevision.create({ data: { definitionId: definition.id, version: 1, graph: data } })
+  const installation = await db.workflowInstallationV2.create({ data: { revisionId: revision.id } })
+  await db.boardColumn.create({ data: { boardId: board.id, organizationId, name: 'Inbox', category: 'todo', position: 0 } })
+  const target = await db.boardColumn.create({ data: {
+    boardId: board.id, organizationId, name: 'Ke kontrole', category: 'review', position: 1,
+  } })
+  const dispatch = async (confidence: number) => {
+    const run = await db.workflowRunV2.create({ data: { event: 'manual', delegatedActorId: userId, taskId: task.id,
+      revisionId: revision.id, installationId: installation.id, cursor: { results: {}, loops: {} } } })
+    await executeWorkflowV2({ prisma: db, workflowRunId: run.id, actorContext, dispatchVersion: run.version,
+      ledgerIdentity: null, humanAuthorityAdmission: localFixtureAdmission(db),
+      classifier: { classify: async ({ question }) => {
+        assert.equal(question.type, 'choice')
+        assert.deepEqual(Object.keys(question.criteria!).sort(), ['Inbox', 'Ke kontrole'])
+        return { type: 'choice', choice: 'Ke kontrole', probabilities: { 'Ke kontrole': confidence, Inbox: 1 - confidence } }
+      } },
+    })
+    return db.workflowRunV2.findUniqueOrThrow({ where: { id: run.id } })
+  }
+  const placed = () => db.task.findUniqueOrThrow({ where: { id: task.id }, select: { placements: { select: { columnId: true } } } })
+  const before = await placed()
+  assert.match(JSON.stringify((await dispatch(0.6)).cursor), /unsure/)
+  assert.deepEqual(await placed(), before)
+  assert.equal((await dispatch(0.95)).status, 'completed')
+  assert.deepEqual((await placed()).placements, [{ columnId: target.id }])
 })
