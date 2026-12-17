@@ -60,7 +60,9 @@ export const DevWriterLineageSchema = z.object({
 }).strict()
 
 export const DevSessionOrganizeStateSchema = T3ThreadOrganizeStateSchema
-export const DevSessionOrganizeSchema = DevSessionOrganizeStateSchema.extend(T3ThreadOrganizeAccessSchema.shape).strict()
+export const DevSessionOrganizeSchema = DevSessionOrganizeStateSchema
+  .extend(T3ThreadOrganizeAccessSchema.shape)
+  .strict()
 export type DevSessionOrganize = z.infer<typeof DevSessionOrganizeSchema>
 
 export const DevWorkSessionSchema = z.object({

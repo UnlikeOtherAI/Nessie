@@ -50,7 +50,11 @@ export const ActionMenuButton = ({
         aria-label={label}
         className={className}
         disabled={disabled || items.length === 0}
-        onClick={(event) => { event.stopPropagation(); onOpen?.(event.currentTarget); menu.openFor(event.currentTarget) }}
+        onClick={(event) => {
+          event.stopPropagation()
+          onOpen?.(event.currentTarget)
+          menu.openFor(event.currentTarget)
+        }}
         title={label}
         type="button"
       >

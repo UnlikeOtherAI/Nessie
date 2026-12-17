@@ -184,7 +184,10 @@ export const openT3SessionUrl = (url: string) => {
 
 export const toUnifiedT3Row = (
   session: T3DisplaySession,
-  options?: { slim?: boolean; inGroup?: boolean; sourceLabel?: string; untitled?: string; onOpen?: (session: T3DisplaySession) => void },
+  options?: {
+    slim?: boolean; inGroup?: boolean; sourceLabel?: string; untitled?: string
+    onOpen?: (session: T3DisplaySession) => void
+  },
 ): UnifiedSessionRow => ({
   id: session.url,
   privateContent: true,

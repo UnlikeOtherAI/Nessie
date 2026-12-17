@@ -73,8 +73,10 @@ export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
       organizationId, teamId } })
     if (!env.instanceId) return sendApiError(reply, 410, 'ENVIRONMENT_REMOVED', 'This environment was disconnected.')
     try {
-      const verifiedMachine = env.machineId && await verifiedDevEnvironmentMachine(prisma, env, env.instanceId, env.machineId)
-      const machine = verifiedMachine ? await prisma.executor.findFirst({ where: { id: verifiedMachine, organizationId },
+      const verifiedMachine = env.machineId
+        && await verifiedDevEnvironmentMachine(prisma, env, env.instanceId, env.machineId)
+      const machine = verifiedMachine ? await prisma.executor.findFirst({
+        where: { id: verifiedMachine, organizationId },
         select: { id: true, label: true } }) : null
       const { client } = await devT3Connection(prisma, resolver, organizationId, env.instanceId, null)
       const log = await linkedThreadLog(prisma, client, link, query.data, machine)

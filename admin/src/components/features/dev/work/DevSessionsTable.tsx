@@ -48,7 +48,9 @@ export const DevSessionsTable = ({ sessions, taskId }: { sessions: DevWorkSessio
           <span className={`grid min-w-0 gap-0.5 py-1 ${child ? 'pl-5' : ''}`}>
             <span className="text-xs text-[color:var(--tx3)]">
               {t(`sessionRole.${session.role}`)} · {t(`sessionSource.${session.source}`)}
-              {session.organize?.group ? <> · <T3GroupMark group={session.organize.group} /> {session.organize.group.name}</> : null}
+              {session.organize?.group
+                ? <> · <T3GroupMark group={session.organize.group} /> {session.organize.group.name}</>
+                : null}
               {' · '}{formatRelativeTime(session.updatedAt, locale)}
             </span>
             <strong className="min-w-0 break-words font-semibold">{session.title}</strong>

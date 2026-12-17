@@ -24,7 +24,8 @@ export const devThreadOrganizeTools = (): McpToolDefinition[] =>
       const target = z.union([z.object({ sessionId: z.string().uuid() }).strict(),
         z.object({ executorId: z.string().uuid(), threadId: T3LocalThreadIdSchema }).strict()]).parse(input.target)
       const result = await organizeT3ForPerson({ prisma: context.prisma, encryptionKeyRing: context.encryptionKeyRing,
-        taskVisibilityFor: context.taskVisibilityFor, personDisplays: context.personDisplays }, context.actorContext, target, change)
+        taskVisibilityFor: context.taskVisibilityFor, personDisplays: context.personDisplays,
+      }, context.actorContext, target, change)
       return result.ok ? result : { ...result, message: t3OrganizeFailureText(result) }
     },
   }))

@@ -73,6 +73,7 @@ try {
       await actions()
       assert.equal(await page.getByRole('menuitem', { name: /Group/ }).getAttribute('aria-disabled'), 'true')
       await page.getByText('Update T3 Code on Studio Mac').waitFor()
+      assert.equal(await page.getByRole('menuitem', { name: 'Archive', exact: true }).count(), 0)
       for (const [scenario, message] of [
         ['offline', 'Studio Mac is offline. Try again when it is back online.'],
         ['unknown', 'No answer from Studio Mac'],

@@ -233,7 +233,9 @@ export async function organizeT3SessionOnComputer(db: PrismaClient, encryption: 
     const reply = await db.executorT3SessionFeed.findFirst({ where, select: { organizeResult: true } })
     if (!reply) break
     if (reply.organizeResult) {
-      const parsed = T3ThreadOrganizeResultSchema.safeParse(decryptExecutorCommandJson(encryption, reply.organizeResult))
+      const parsed = T3ThreadOrganizeResultSchema.safeParse(
+        decryptExecutorCommandJson(encryption, reply.organizeResult),
+      )
       if (parsed.success) return parsed.data
       break
     }

@@ -28,7 +28,14 @@ export function createOrganizeAnswers(scenario: string) {
       ] },
   }]
   if (scenario === 'no-groups') for (const list of seed) for (const row of list.snapshot!.rows) delete row.group
-  if (scenario === 'unsupported') seed[0]!.snapshot!.rows[1]!.supportsGroups = false
+  if (scenario === 'unsupported') {
+    const snapshot = seed[0]!.snapshot!
+    snapshot.supportsArchive = false
+    snapshot.supportsGroups = false
+    snapshot.rows = snapshot.rows.filter(row => !row.archived).map(row => ({
+      ...row, supportsArchive: false, supportsGroups: false,
+    }))
+  }
   const ticket = structuredClone(devWorkDetails[ticketId]!)
   const currentWriter = ticket.sessions.find(session => session.role === 'implementer')
   for (const session of ticket.sessions) {

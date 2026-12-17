@@ -16,8 +16,10 @@ export {
   T3LocalThreadIdSchema, T3ThreadOrganizeAccessSchema, T3TicketHoldSchema, isT3GroupAction, t3OrganizeCall,
   T3LocalOrganizeRequestSchema, T3LocalOrganizeReceiptSchema,
 } from '@nessie/executor-protocol/t3-local-sessions'
-export type { T3ThreadGroup, T3ThreadOrganize, T3ThreadOrganizeError, T3ThreadOrganizeResult, T3ThreadOrganizeState, T3LocalOrganizeRequest }
-  from '@nessie/executor-protocol/t3-local-sessions'
+export type {
+  T3ThreadGroup, T3ThreadOrganize, T3ThreadOrganizeError, T3ThreadOrganizeResult, T3ThreadOrganizeState,
+  T3LocalOrganizeRequest,
+} from '@nessie/executor-protocol/t3-local-sessions'
 
 export type {
   T3LocalProjectIcon,

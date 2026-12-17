@@ -43,7 +43,8 @@ export async function dispatchWorkflowT3Organize(input: WorkflowT3Input, node: E
       projectId: writer.projectId, agentId: writer.agentId, threadId: writer.sessionId } })
     if (!link?.threadId) return fail('t3_session_unavailable')
     const env = await db.devEnvironment.findFirst({ where: { ...scope, id: link.environmentId } })
-    if (!env?.instanceId || !env.machineId || !await verifiedDevEnvironmentMachine(db, scope, env.instanceId, env.machineId))
+    if (!env?.instanceId || !env.machineId
+      || !await verifiedDevEnvironmentMachine(db, scope, env.instanceId, env.machineId))
       return fail('t3_session_unavailable')
     const owner = await db.mcpServerInstance.count({ where: { id: env.instanceId, organizationId,
       installedBy: userId, scopeId: userId, scopeType: 'user', lifecycleState: 'active' } })

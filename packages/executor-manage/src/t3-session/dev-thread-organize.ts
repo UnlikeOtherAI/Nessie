@@ -42,8 +42,9 @@ export async function t3TicketOrganizePolicy(db: Prisma.TransactionClient, link:
   return { task, writer, hold, retired }
 }
 
-export function checkT3Organize(input: T3ThreadOrganize, policy: Awaited<ReturnType<typeof t3TicketOrganizePolicy>> | null,
-  working: boolean): Failure | null {
+export function checkT3Organize(
+  input: T3ThreadOrganize, policy: Awaited<ReturnType<typeof t3TicketOrganizePolicy>> | null, working: boolean,
+): Failure | null {
   if (!retiresT3Thread(input)) return null
   if (policy?.hold) return { ok: false, code: 'ticket_hold', ticketHold: policy.hold }
   if (working) return { ok: false, code: 'working' }

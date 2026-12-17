@@ -75,7 +75,8 @@ export async function withT3OrganizeAccess(deps: Deps, actor: AuthorizedActionCo
     return { ...list, snapshot: { ...list.snapshot, rows: list.snapshot.rows.map(row => {
       const key = list.executorId + '/' + row.id
       return { ...row, canOrganize: connected && (!holds.has(key) || Boolean(holds.get(key))),
-        supportsArchive: list.snapshot?.supportsArchive === true, supportsGroups: list.snapshot?.supportsGroups === true,
+        supportsArchive: list.snapshot?.supportsArchive === true,
+        supportsGroups: list.snapshot?.supportsGroups === true,
         ticketHold: holds.get(key) ?? null }
     }) } }
   })
@@ -160,7 +161,9 @@ export async function withTicketT3Organize(deps: Deps, actor: AuthorizedActionCo
   const byId = new Map(links.map(link => [link.id, link]))
   const machineIds = [...new Set(sessions.flatMap(session => session.machine?.id ? [session.machine.id] : []))]
   const envs = await ownerEnvironments(deps.prisma, viewer, machineIds)
-  const lists = await Promise.all(machineIds.map(id => readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, id)))
+  const lists = await Promise.all(
+    machineIds.map(id => readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, id)),
+  )
   const snapshots = new Map(lists.flatMap(list => list.map(item => [item.executorId, item.snapshot] as const)))
   return Promise.all(sessions.map(async session => {
     const link = byId.get(session.id)
@@ -172,9 +175,11 @@ export async function withTicketT3Organize(deps: Deps, actor: AuthorizedActionCo
     const snapshot = snapshots.get(machine.id)
     const row = snapshot?.rows.find(item => item.id === link.threadId)
     const state = row ? { settled: row.settled, settledAt: row.settledAt, archived: row.archived,
-      archivedAt: row.archivedAt, pinned: row.pinned, snoozed: row.snoozed, snoozedUntil: row.snoozedUntil, group: row.group }
+      archivedAt: row.archivedAt, pinned: row.pinned, snoozed: row.snoozed,
+      snoozedUntil: row.snoozedUntil, group: row.group }
       : session.organize
     return { ...session, organize: { ...session.organize, ...state, canOrganize: Boolean(policy.task),
-      supportsArchive: true, supportsGroups: snapshot?.supportsGroups === true, ticketHold: policy.hold } }
+      supportsArchive: snapshot?.supportsArchive === true, supportsGroups: snapshot?.supportsGroups === true,
+      ticketHold: policy.hold } }
   }))
 }

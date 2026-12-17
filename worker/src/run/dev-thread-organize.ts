@@ -21,15 +21,20 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   if (!link?.threadId) throw denied()
   const auth = await authorizeDevThread(ctx, link.environmentId, link.taskId, true)
   if (!auth.workId || auth.teamId !== teamId || auth.projectId !== link.projectId || link.agentId !== ctx.agentId
-    || !auth.env.machineId || !await verifiedDevEnvironmentMachine(prisma, auth.env, auth.env.instanceId, auth.env.machineId)
-    || !await prisma.run.count({ where: { id: link.runId, agentId: ctx.agentId, ticketWorkId: auth.workId } })) throw denied()
+    || !auth.env.machineId
+    || !await verifiedDevEnvironmentMachine(prisma, auth.env, auth.env.instanceId, auth.env.machineId)
+    || !await prisma.run.count({ where: { id: link.runId, agentId: ctx.agentId, ticketWorkId: auth.workId } })) {
+    throw denied()
+  }
 
   const before = await t3TicketOrganizePolicy(prisma, link)
   if (!before.task || before.writer && before.writer.workId !== auth.workId
     || (before.writer?.workUnitId ?? undefined) !== workUnitId) throw denied()
   const preflight = checkT3Organize(input, before, false)
   if (preflight) throw new Error(t3OrganizeFailureText(preflight))
-  const { client, credentialDigest } = await connect(prisma, mcpSecrets.resolver, organizationId, auth.env.instanceId, auth.triggerId)
+  const { client, credentialDigest } = await connect(
+    prisma, mcpSecrets.resolver, organizationId, auth.env.instanceId, auth.triggerId,
+  )
   if (credentialDigest !== link.credentialDigest) throw denied()
   const page = await client.read(link.threadId, { limit: 1 }, 50)
   const result = await prisma.$transaction(async tx => {

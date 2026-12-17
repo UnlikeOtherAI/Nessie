@@ -39,7 +39,9 @@ function RowControl({ row, now }: { row: UnifiedSessionRow; now: number }) {
       <T3SessionRowContent row={row} now={now} /></button>
 }
 
-function OrganizableRow({ row, now, groups }: { row: UnifiedSessionRow; now: number; groups: readonly T3ThreadGroup[] }) {
+function OrganizableRow({ row, now, groups }: {
+  row: UnifiedSessionRow; now: number; groups: readonly T3ThreadGroup[]
+}) {
   const menu = useContextMenu()
   const focus = useRef<HTMLElement | null>(null)
   const element = useRef<HTMLLIElement>(null)
@@ -63,7 +65,8 @@ function OrganizableRow({ row, now, groups }: { row: UnifiedSessionRow; now: num
   return <li ref={element} data-nessie-private="t3-session" className="flex items-center border-b border-[color:var(--sep)] last:border-b-0"
     {...(pending ? {} : menu.triggerPropsFor(rememberFocus))}>
     <RowControl row={{ ...row, organizing: pending }} now={now} />
-    <ActionMenuButton controller={menu} onOpen={rememberFocus} returnFocusRef={focus} items={items} disabled={pending} label={label} privateContent
+    <ActionMenuButton controller={menu} onOpen={rememberFocus} returnFocusRef={focus} items={items}
+      disabled={pending} label={label} privateContent
       className="admin-button admin-button-ghost min-h-11 min-w-11 shrink-0" />
     {dialogs}
   </li>
@@ -85,7 +88,8 @@ function Shelf({ label, rows, children, defaultOpen = false, attention, leading,
   const open = pressed ?? defaultOpen
   if (!rows.length) return null
   return <section className="min-w-0" data-nessie-private="t3-sessions">
-    <ShelfHeader label={label} leading={leading} attention={attention} expanded={open} onToggle={() => setPressed(!open)}
+    <ShelfHeader label={label} leading={leading} attention={attention} expanded={open}
+      onToggle={() => setPressed(!open)}
       count={attention !== undefined && open ? undefined : rows.length} />
     {open ? <ul className="min-w-0">{(page ? rows.slice(0, limit) : rows).map(children)}</ul> : null}
     {open && page && rows.length > limit ? <button type="button" className="text-xs text-[color:var(--tx3)]"
@@ -101,7 +105,8 @@ export function T3PartitionedSessionList({ partition, now, untitled, onOpenSessi
   const { t, i18n } = useTranslation('dev')
   const groups = knownT3ThreadGroups(partition.all, i18n.language)
   const open = t3OpenGroups(partition, i18n.language)
-  const nothingOpen = !partition.active.length && !partition.working.length && !partition.snoozed.length && !mixedRows?.length
+  const nothingOpen = !partition.active.length && !partition.working.length
+    && !partition.snoozed.length && !mixedRows?.length
   const render = (row: T3DisplaySession, slim = false, inGroup = false) => <T3ListRow key={row.url}
     row={toUnifiedT3Row(row, { slim, inGroup, untitled, onOpen: onOpenSession })} now={now} groups={groups} />
   return <div className="@container grid min-w-0 gap-4" data-t3-partitioned-list="true">

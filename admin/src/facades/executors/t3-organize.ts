@@ -22,7 +22,9 @@ function applyOrganizeRow(current: T3SessionRow | null | undefined, observed: T3
 }
 
 /** A feed sampled before the mutation reply cannot undo its confirmed state. */
-export function withT3OrganizeReplies(client: QueryClient, generation: string, lists: T3SessionList[]): T3SessionList[] {
+export function withT3OrganizeReplies(
+  client: QueryClient, generation: string, lists: T3SessionList[],
+): T3SessionList[] {
   const patches = replies.get(client)
   if (!patches?.size) return lists
   return lists.map(list => {
