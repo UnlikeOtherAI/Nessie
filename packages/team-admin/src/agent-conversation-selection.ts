@@ -120,8 +120,11 @@ export const selectAgentConversationPage = async (
     isOrganizationAdmin, organizationId: input.organizationId, teamId: input.teamId, userId: input.userId,
   }
   const search = normalizeConversationSearch(input.search)
+  // A project conversation is found by its project's name only when the list
+  // would show that name: the reader's own membership, as the source loader
+  // reads it, never the organisation-admin shortcut.
   const projectSearch = search && !input.publicSearchOnly
-    ? await boundProjectSearchWhere(prisma, { search, viewer: projectViewer })
+    ? await boundProjectSearchWhere(prisma, { search, viewer: { ...projectViewer, isOrganizationAdmin: false } })
     : null
   const narrowing: Prisma.ThreadWhereInput[] = [
     ...(input.channelId ? [{ channelId: input.channelId }] : []),
@@ -176,7 +179,7 @@ export const selectAgentConversationPage = async (
   // A conversation with another agent is listed only when that agent is
   // visible to this person: asked once per distinct agent, not once per row.
   const candidates = (await filterVisibleConversationAgents(prisma, viewer, found))
-    .filter((row) => lastActivityByThread.has(row.id) || (row.agentId === null && !input.channelId))
+    .filter((row) => lastActivityByThread.has(row.id) || (keepsSilentGeneral && row.agentId === null))
 
   // A silent General row — the only row here with no activity — sorts by its
   // own creation. The record still reports `lastActivityAt: null`.
@@ -212,7 +215,7 @@ export const selectAgentConversationPage = async (
   // repeat the complete resource predicate in case the room changed meanwhile.
   const pageRows = await prisma.thread.findMany({
     where: { id: { in: page.data.map((row) => row.id) },
-      AND: [viewerWhere, { OR: participationArms }, ...narrowing] },
+      AND: [viewerWhere, { OR: buildAgentConversationArms(input) }, ...narrowing] },
     select: conversationThreadSelect,
   })
   if (!(await isAgentVisibleForConversations(prisma, viewer))) return null

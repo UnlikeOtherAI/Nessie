@@ -8,6 +8,9 @@ import { readAdmittedInBatches } from './feed-visible-message.js'
 import { canModifyChannel } from './resource-authority.js'
 import { boundTypedConversationTitle, deriveConversationTitle } from './conversation-title.js'
 
+/** New conversation looks for one empty chat: small batches first, then stops. */
+const REUSE_BATCHES = [10, 100, 1000] as const
+
 export type StartAgentConversationOutcome =
   | { kind: 'created'; thread: { id: string; channelId: string; title: string } }
   /**
@@ -109,6 +112,8 @@ export const startAgentConversation = async (
       }),
       admit: (_row, spoken) => !spoken,
       take: 1,
+      // One row is wanted, and the newest of the person's own blank chats is usually it.
+      batches: REUSE_BATCHES,
     })
     if (empty) return { kind: 'reused', thread: { id: empty.id, channelId: empty.channelId, title: DEFAULT_CONVERSATION_TITLE } }
   }

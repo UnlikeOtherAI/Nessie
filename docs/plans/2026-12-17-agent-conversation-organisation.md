@@ -115,7 +115,9 @@ that found nothing would list an empty conversation, and every silent sweep woul
 top. One **feed-visible** predicate is extracted from `message-unread.ts` (visible role or
 ticket-work event, not deleted; no read state in it). Conversation lists apply it before the
 candidate limit, for admission and for order; both title searches require it; "New conversation"
-never reuses a bound thread. A conversation whose trigger was deleted before it ever spoke
+never reuses a bound thread. Each read asks it in keyset batches of 500, 2,000 and 5,000 rows and then
+stops, so it costs at most six statements; a reader with more than 7,500 newer silent threads in one
+arm sees none of the older ones, as the 1,000-candidate window did before. A conversation whose trigger was deleted before it ever spoke
 simply stays unseen; nothing deletes threads today and this does not start.
 
 **Titles.** The trigger's name if the DM's own person set it up, else a neutral label for its kind
