@@ -248,16 +248,43 @@ export const runConversationReferenceTool = async (
     }
   }
 
-  const content = args.note ?? `Here is the conversation: "${reference.storedTitle}".`
+  await postConversationCard(context, runContext, {
+    agentId: reference.agentId,
+    channelId: reference.channelId,
+    content: args.note ?? `Here is the conversation: "${reference.storedTitle}".`,
+    threadId: reference.threadId,
+  })
+
+  return {
+    inputSummary: `conversation=${args.conversation}`,
+    outputPreview: [
+      `Posted a live card for "${reference.title}" (thread=${reference.threadId}).`,
+      'It reads its own status every time somebody looks, so do not restate it.',
+    ].join('\n'),
+    toolName: 'conversation_reference',
+  }
+}
+
+/**
+ * Post the live card for a conversation into the run's own chat, as the run's
+ * reply (under its reply root when it has one), and announce it. `id` is
+ * given by a caller whose request names it, so the card is posted once.
+ */
+export const postConversationCard = async (
+  context: BuiltinToolRuntimeContext,
+  runContext: NonNullable<BuiltinToolRuntimeContext['runContext']>,
+  card: { agentId: string; channelId: string; threadId: string; content: string; id?: string },
+): Promise<void> => {
   const message = await createAgentMessage(context.prisma, runContext, {
+    ...(card.id ? { id: card.id } : {}),
     agentId: context.agentId,
-    content,
+    content: card.content,
     metadata: {
       conversationRef: ConversationRefMetadataSchema.parse({
-        agentId: reference.agentId,
-        channelId: reference.channelId,
+        agentId: card.agentId,
+        channelId: card.channelId,
         schemaVersion: CONVERSATION_REF_SCHEMA_VERSION,
-        threadId: reference.threadId,
+        threadId: card.threadId,
       }),
     } as Prisma.InputJsonValue,
     role: 'assistant',
@@ -277,13 +304,4 @@ export const runConversationReferenceTool = async (
     ...(message.basis.length > 0 ? { restricted: true } : {}),
     ...(reply ? { reply } : {}),
   })
-
-  return {
-    inputSummary: `conversation=${args.conversation}`,
-    outputPreview: [
-      `Posted a live card for "${reference.title}" (thread=${reference.threadId}).`,
-      'It reads its own status every time somebody looks, so do not restate it.',
-    ].join('\n'),
-    toolName: 'conversation_reference',
-  }
 }

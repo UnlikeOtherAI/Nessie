@@ -105,7 +105,16 @@ export type AgentTriggerHolder = (
    * (docs/standards/trigger-visibility.md). Left out or null it is nobody's:
    * a token, an agent, or a caller that forgot reads the team's alone.
    */
-  | { authorUserId: null; viewerUserId?: string | null; teamId?: string }
+  | {
+    authorUserId: null; viewerUserId?: string | null; teamId?: string
+    /**
+     * Narrows to the triggers this person set up (`triggerSetUpBy`) that post
+     * into a room they are a member of: what a member who is not an owner or
+     * admin reads on an ordinary agent's Triggers tab. Others' sources reach
+     * them by kind only, through the conversation's sources list.
+     */
+    setUpByUserId?: string
+  }
   /** The PA arm: the author, in the team whose PA conversation the triggers post into. */
   | { authorUserId: string; teamId: string }
 ) & { mailboxRules?: Prisma.AgentTriggerWhereInput }

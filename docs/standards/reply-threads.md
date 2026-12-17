@@ -110,7 +110,12 @@ model is a cloud one, which would move that conversation off the computer and
 spend credits on work that is otherwise free. Every title change — the model's and a
 rename — publishes the content-free `conversation.updated` on the room's
 channel scope (`publishConversationUpdated`), so an open header and the agent's
-lists refetch it through their own entitled reads. After that only the person
+lists refetch it through their own entitled reads. A move of an agent DM's
+updates (`announceConversationMove`) publishes the same event for every
+conversation it touched, plus `message.new` for the destination's reference
+card. Admin also re-reads an agent's conversation list on each `message.new`
+from that agent, so a conversation that a source opened appears with its first
+message. Native clients are unchanged: they list rows by recency. After that only the person
 who started it or someone who can manage its room may rename it — the doorway
 is the conversation header's **Rename** action
 (`admin/src/components/features/channels/rename-conversation.ts`). A title a
@@ -184,7 +189,11 @@ agent's own doorway (`isStartedConversation`).
 `api/src/routes/agent-conversations.ts` and all UUID-guarding the path id
 before it reaches a `uuid` column. The assistant reaches the same functions
 through `agent_conversation_start` / `agent_conversations_list`
-([personal-assistant-tools.md](personal-assistant-tools.md)), and every agent
+([personal-assistant-tools.md](personal-assistant-tools.md)). The DM's person
+moves updates through `POST /api/v1/agents/threads/:threadId/move-updates` or
+`agent_conversation_move`, and reads what reports into a conversation through
+`GET /api/v1/agents/threads/:threadId/sources`
+(`api/src/routes/agent-conversation-move.ts`), and every agent
 can point at one with `conversation_reference`; what those write is the
 `metadata.conversationRef` doorway ([agent-cards.md](agent-cards.md)). The
 browser proof is `admin/e2e/agent-conversations/`.

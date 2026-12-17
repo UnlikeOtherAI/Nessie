@@ -151,6 +151,8 @@ export const AuditActionSchema = z.enum([
   'channel.member_added',
   'channel.member_removed',
   'channel.visibility_changed',
+  // What reported into a conversation of an agent DM now reports into another (agent-conversation-move.ts).
+  'conversation.updates_moved',
   // Incoming channel webhooks (docs/standards/channel-webhooks.md). A post
   // through one is the message itself, so only managing them is audited.
   'channel.webhook_created',

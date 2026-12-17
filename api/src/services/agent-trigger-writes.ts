@@ -261,8 +261,10 @@ export const deleteAgentTriggerAsPerson = async (
 
 /**
  * Whose triggers on this agent the person may read, as the agent's Triggers
- * tab lists them: an ordinary agent's for an organisation owner or admin, the
- * Personal Assistant's only its own person's.
+ * tab lists them: all of an ordinary agent's for an organisation owner or
+ * admin, and to any other person the ones they set up in rooms they are in
+ * (their DM with the agent among them); the Personal Assistant's only its own
+ * person's. A token or agent that is not a manager is still refused.
  */
 export const admitAgentTriggerRead = async (
   deps: Pick<RouteDeps, 'prisma' | 'resolveAgentTriggerHolder'>, actor: AuthorizedActionContext, agentId: string,
@@ -273,12 +275,15 @@ export const admitAgentTriggerRead = async (
     const readable = holder.authorUserId === null ? holder
       : await readOwnPersonalAssistantTriggerHolder(deps.prisma, actor, agentId)
     if (!readable) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')
-    if (holder.authorUserId === null) requireOrganizationManager(actor)
-    if (actor.actor.actorType !== 'user') return readable
+    // A person reads their own; a token or an agent has no "own" to narrow to.
+    if (holder.authorUserId === null && actor.actor.actorType !== 'user') requireOrganizationManager(actor)
+    const narrowed = holder.authorUserId === null && !isAdminActor(actor)
+      ? { ...holder, setUpByUserId: actor.actor.actorId } : readable
+    if (actor.actor.actorType !== 'user') return narrowed
     const viewer = { organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
       userId: actor.actor.actorId }
-    const base = agentTriggerHolderWhere(agentId, readable, false)
-    return { ...readable, mailboxRules: await mailRoutingTriggerVisibility(deps.prisma, viewer, base, actor) }
+    const base = agentTriggerHolderWhere(agentId, narrowed, false)
+    return { ...narrowed, mailboxRules: await mailRoutingTriggerVisibility(deps.prisma, viewer, base, actor) }
   } catch (error) {
     if (error instanceof EmailTriggerSetupError) {
       throw new AgentTriggerWriteError(error.status, error.code, error.message)

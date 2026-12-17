@@ -44,6 +44,10 @@ export {
   moveConversationUpdates, type MoveConversationActor, type MoveConversationUpdatesOutcome, type MoveRefusalReason,
   type MovedConversationSource,
 } from './agent-conversation-move.js'
+export {
+  announceConversationMove, keyedUuid, MOVED_HERE_CARD_TEXT, requestConversationMove, type ConversationMoveRequest,
+  type ConversationMoveRequestOutcome, type MovedSource,
+} from './agent-conversation-move-request.js'
 
 type Tx = Prisma.TransactionClient
 

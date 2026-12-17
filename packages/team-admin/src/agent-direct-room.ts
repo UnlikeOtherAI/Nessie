@@ -153,15 +153,19 @@ export const resolveAgentDirectRoom = async (
  * A new conversation in an agent direct room, started in its person's name
  * (`startedByUserId`), so they may rename it (`renameThreadForUser`). Untitled
  * when no name is given: the list projects a label for it when it is read.
+ * `id` is given by a caller whose request names it, so a retry of that
+ * request collides instead of opening a second conversation.
  */
 export const openRoomConversation = async (
   db: PrismaLike,
   room: Pick<AgentDirectRoom, 'agentId' | 'channelId' | 'personUserId'>,
   title: string | null | undefined,
+  id?: string,
 ): Promise<{ threadId: string }> => {
   const named = title?.trim()
   const thread = await db.thread.create({
     data: {
+      ...(id ? { id } : {}),
       agentId: room.agentId,
       channelId: room.channelId,
       startedByUserId: room.personUserId,

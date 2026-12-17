@@ -48,6 +48,9 @@ export type MovedConversationSource = ConversationSource & { fromThreadId: strin
 export type MoveConversationUpdatesOutcome =
   | {
     kind: 'moved'
+    /** The agent DM it all happened in. */
+    channelId: string
+    agentId: string
     /** The conversation the sources now report into. */
     threadId: string
     /** Whether `to: 'new'` opened it. */
@@ -148,6 +151,8 @@ export const moveConversationUpdates = async (
     from: { threadId: string } | { sourceIds: string[] }
     to: 'new' | { threadId: string }
     title?: string | undefined
+    /** The id `to: 'new'` opens its conversation with, when the request names one. */
+    newThreadId?: string | undefined
   },
 ): Promise<MoveConversationUpdatesOutcome> => {
   assertTransactionClient(tx)
@@ -171,7 +176,7 @@ export const moveConversationUpdates = async (
 
   let destination: { threadId: string; created: boolean }
   if (input.to === 'new') {
-    destination = { ...await openRoomConversation(tx, room, input.title), created: true }
+    destination = { ...await openRoomConversation(tx, room, input.title, input.newThreadId), created: true }
   } else {
     const reason = await ordinaryConversationRefusal(tx, room, input.to.threadId)
     if (reason) return refused(reason)
@@ -185,6 +190,8 @@ export const moveConversationUpdates = async (
   const publicSource = ({ id, kind, name }: ConversationSource) => ({ id, kind, name })
   return {
     kind: 'moved',
+    channelId: room.channelId,
+    agentId: room.agentId,
     ...destination,
     moved: moving.map((source) => ({ ...publicSource(source), threadId: destination.threadId,
       fromThreadId: source.threadId })),

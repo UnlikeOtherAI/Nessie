@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 import type { PrismaClient } from '@prisma/client'
 
+import { runConversationFacts } from '../../src/run/execute/run-conversation-facts.js'
 import { conversationPlaceFacts } from '../../src/run/execute/run-conversation-note.js'
 import {
   createSourceTrigger, withSourceRoom, type SourceSeed,
@@ -17,7 +18,9 @@ import { runDatabaseTest } from './support.js'
 
 type Recorded = Array<{ scopeType: string; scopeId: string }>
 
-type Input = { interactive: boolean; requesterUserId: string | null; readerUserId?: string | null }
+type Input = {
+  interactive: boolean; requesterUserId: string | null; readerUserId?: string | null; hasMoveTool?: boolean
+}
 type Confinement = { isHandoffTurn?: boolean; clientsReply?: boolean; confined?: boolean; emailTriggerReply?: boolean;
   sentryTriage?: boolean; delegationInvocationId?: string }
 
@@ -36,6 +39,7 @@ const facts = async (prisma: PrismaClient, seed: SourceSeed, run: { threadId: st
   const text = await conversationPlaceFacts(prisma, context as never, {
     interactive: input.interactive, requesterUserId: input.requesterUserId,
     readerUserId: input.readerUserId === undefined ? seed.personId : input.readerUserId,
+    hasMoveTool: input.hasMoveTool ?? false,
     run: { isHandoffTurn: confinement.isHandoffTurn ?? false, clientsReply: confinement.clientsReply ?? false,
       confined: confinement.confined ?? false },
   })
@@ -149,5 +153,65 @@ runDatabaseTest('an unattended run that does not read as the DM\'s person names 
     assert.match(asAgent.text ?? '', /a schedule source/)
     assert.doesNotMatch(asAgent.text ?? '', /Weekly review|\(id /)
     assert.deepEqual(asAgent.recorded, [])
+  })
+})
+
+runDatabaseTest('only the person\'s own turn, holding the tool, is told agent_conversation_move moves what reports here',
+  async () => {
+    await withSourceRoom(async (prisma, seed) => {
+      const own = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId } })
+      const trigger = await createSourceTrigger(prisma, seed, { name: 'Weekly review', reportThreadId: own.id,
+        config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
+      const person = { interactive: true, requesterUserId: seed.personId }
+      assert.match((await facts(prisma, seed, { threadId: own.id }, { ...person, hasMoveTool: true })).text ?? '',
+        /agent_conversation_move/)
+      assert.doesNotMatch((await facts(prisma, seed, { threadId: own.id }, person)).text ?? '',
+        /agent_conversation_move/, 'a run without the tool is not pointed at it')
+      assert.doesNotMatch((await facts(prisma, seed, { threadId: own.id, triggerId: trigger.id },
+        { ...routine, hasMoveTool: true })).text ?? '', /agent_conversation_move/, 'a routine cannot be asked')
+      assert.equal((await facts(prisma, seed, { threadId: seed.secondChatId }, { ...person, hasMoveTool: true })).text,
+        null, 'nothing reports into a plain chat, so nothing is offered')
+    })
+  })
+
+runDatabaseTest('a chat turn\'s continuation, holding only the receipt of who started it, is not a routine', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const own = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId } })
+    await createSourceTrigger(prisma, seed, { name: 'Weekly review', reportThreadId: own.id,
+      config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
+    // As `recordManualStartDelivery` writes it: no room, because it reports nowhere.
+    const receipt = await prisma.agentTrigger.create({ data: { agentId: seed.agentId, type: 'manual',
+      enabled: false, status: 'paused' } })
+    assert.equal((await facts(prisma, seed, { threadId: own.id, triggerId: receipt.id }, routine)).text, null)
+  })
+})
+
+runDatabaseTest('the move is offered only on a turn its tool would admit', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const own = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId } })
+    await createSourceTrigger(prisma, seed, { name: 'Weekly review', reportThreadId: own.id,
+      config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
+    const message = await prisma.message.create({ data: { threadId: own.id, role: 'user', userId: seed.personId,
+      content: 'Hello' } })
+    const note = async (turn: { agentCredentialId?: string; resumedByUserId?: string }) => {
+      const sink = { add: () => undefined, assembled: () => ({ add: () => undefined }) }
+      return await runConversationFacts(prisma, { agent: { id: seed.agentId }, channel: { id: seed.dmId },
+        run: { threadId: own.id, triggerId: null, delegationInvocationId: null }, consumedSources: sink,
+        replyRootMessageId: null } as never, {
+        payload: { interactive: true, messageId: message.id,
+          ...(turn.resumedByUserId ? { resumedByUserId: turn.resumedByUserId } : {}),
+          actorContext: { actor: { actorType: 'user', actorId: seed.personId },
+            actionContext: turn.agentCredentialId ? { agentCredentialId: turn.agentCredentialId } : {} } } as never,
+        liveRequester: true, viewer: { kind: 'user', userId: seed.personId } as never, isHandoffTurn: false,
+        admission: { clientsReply: false, confined: false }, resolvedToolIds: new Set(['agent_conversation_move']),
+      }) ?? ''
+    }
+    assert.match(await note({}), /agent_conversation_move/)
+    assert.match(await note({ resumedByUserId: seed.personId }), /agent_conversation_move/)
+    for (const refused of [{ agentCredentialId: seed.chatId }, { resumedByUserId: seed.teammateId }]) {
+      const text = await note(refused)
+      assert.match(text, /Weekly review/, 'it still hears what reports here')
+      assert.doesNotMatch(text, /agent_conversation_move/, JSON.stringify(refused))
+    }
   })
 })

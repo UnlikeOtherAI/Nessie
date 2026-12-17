@@ -1,6 +1,8 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 import { CONVERSATION_TOOL_DEFINITIONS } from './builtin-conversation-tools.js'
-export { AGENT_CONVERSATION_START_TOOL_ID, AGENT_CONVERSATIONS_LIST_TOOL_ID } from './builtin-conversation-tools.js'
+export {
+  AGENT_CONVERSATION_MOVE_TOOL_ID, AGENT_CONVERSATION_START_TOOL_ID, AGENT_CONVERSATIONS_LIST_TOOL_ID,
+} from './builtin-conversation-tools.js'
 
 import { AGENT_AVATAR_TOOL_DEFINITIONS } from './builtin-agent-avatar-tools.js'
 

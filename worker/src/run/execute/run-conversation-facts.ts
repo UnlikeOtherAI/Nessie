@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { DisclosureViewer } from '@nessie/runtime'
+import { AGENT_CONVERSATION_MOVE_TOOL_ID, type DisclosureViewer } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { conversationPlaceFacts } from './run-conversation-note.js'
@@ -21,13 +21,20 @@ export const runConversationFacts = async (
     viewer: DisclosureViewer
     isHandoffTurn: boolean
     admission: { clientsReply: boolean; confined: boolean }
+    /** What toolset assembly left this run holding. */
+    resolvedToolIds: ReadonlySet<string>
   },
 ): Promise<string | null> => {
-  const { payload, liveRequester, viewer, isHandoffTurn, admission } = turn
+  const { payload, liveRequester, viewer, isHandoffTurn, admission, resolvedToolIds } = turn
+  const actor = payload.actorContext.actor
+  // The tool refuses a connected program's post and a resume somebody else pressed, so neither is offered it.
+  const mayMove = !payload.actorContext.actionContext.agentCredentialId
+    && (payload.resumedByUserId === undefined || payload.resumedByUserId === actor.actorId)
   const place = await conversationPlaceFacts(prisma, context, {
     interactive: payload.interactive === true,
-    requesterUserId: liveRequester ? payload.actorContext.actor.actorId : null,
+    requesterUserId: liveRequester ? actor.actorId : null,
     readerUserId: viewer.kind === 'user' ? viewer.userId : null,
+    hasMoveTool: mayMove && resolvedToolIds.has(AGENT_CONVERSATION_MOVE_TOOL_ID),
     run: { isHandoffTurn, clientsReply: admission.clientsReply, confined: admission.confined },
   })
   const card = await ticketCardExchangeFacts(prisma, context, {

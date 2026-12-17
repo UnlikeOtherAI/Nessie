@@ -365,15 +365,31 @@ each arm, before the candidate limit, so pages are whole.
   interval default to `own` in an agent DM; once defaults to `here`. The description says a
   run in its own conversation does not see this chat, so the instructions must stand alone.
   The receipt names the conversation.
-- `agent_conversation_move` `{ conversation?, to: 'new' | <id>, title?, sources? }`. It posts
-  the existing conversation card for the destination and says what moved and what stays. The
-  model decides from the person's words whether they asked for a move.
+- `agent_conversation_move` `{ conversation?, to: 'new' | <id>, title?, sources? }`. It runs
+  only on the DM person's own live turn in that DM. It posts the existing conversation card for
+  the destination and says what moved, what stayed and why. It also says that work already
+  started finishes where it started. The new conversation opens with a code-written card that
+  links each conversation the sources left, one card per pair. The model decides from the
+  person's words whether they asked for a move. The run's note names the tool only when
+  something reports into the chat, and a refused `schedule_task` amendment names it.
+  A retry of the same message and arguments finds the first attempt's conversation and writes
+  nothing new.
 - `agent_conversation_send` into a ticket work thread, as D2 says. Without a live requester it
   stays refused.
 - `agent_conversations_list` labels each row with its source or its ticket.
 - A run in a bound conversation is told what reports there.
 
-**REST.** `POST /api/v1/agents/threads/:threadId/move-updates`. Trigger creation over REST and
+**REST.** `POST /api/v1/agents/threads/:threadId/move-updates` `{ to: 'new' | <id>, title?,
+clientRequestId? }` moves everything that reports into that conversation. It does not take
+`sourceIds`, because the tool alone moves single sources. A repeat with the same
+`clientRequestId` writes nothing. Refusals are HTTP errors: a missing or foreign thread is 404
+`THREAD_NOT_FOUND`, a missing destination is 404, nothing to move and the same conversation are
+409, and a refused destination is 422 with its reason. A move is audited as
+`conversation.updates_moved` and announced to the DM only: `conversation.updated` for each
+conversation it touched and `message.new` for the reference card.
+`GET /api/v1/agents/threads/:threadId/sources` lists what reports there, for the DM's person
+only. A source they may not read is listed by its kind and has no name. Neither route has an
+MCP tool. Trigger creation over REST and
 MCP takes `conversation: 'own' | 'here'` for an agent DM: `own` unless the caller names a thread,
 and the editor always sends one of them. The record returns where the trigger reports.
 
