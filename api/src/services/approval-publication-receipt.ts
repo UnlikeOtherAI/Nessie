@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto'
 import { projectInTeamWhere, selectedTeamIdOf, stableStringify } from '@nessie/db'
 import { digestStream } from '@nessie/knowledge'
 import type { FileService } from '@nessie/runtime'
-import { KnowledgePublicationReviewSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { KnowledgePublicationReviewSchema, type AuthorizedActionContext,
+  type KnowledgePublicationReview } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
-import { z } from 'zod'
 
 export const publicationReviewSchema = KnowledgePublicationReviewSchema
 
@@ -18,7 +18,7 @@ export type ApprovalFileReader = Pick<FileService, 'openStream'>
 /** Cache the digest of immutable stored bytes before taking the page and decision locks. */
 export const preparePublicationAttachmentDigest = async (
   db: Prisma.TransactionClient, actor: AuthorizedActionContext,
-  review: z.infer<typeof publicationReviewSchema>, files?: ApprovalFileReader,
+  review: KnowledgePublicationReview, files?: ApprovalFileReader,
 ): Promise<void> => {
   if (!files) return
   const { organizationId } = actor.tenant
