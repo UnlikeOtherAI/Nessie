@@ -30,7 +30,8 @@ const output = process.env.AGENT_CORE_RESTORE_EVIDENCE_DIR
 if (!output || !process.env.DATABASE_URL) throw new Error('Set DATABASE_URL and an evidence directory outside the checkout')
 const before = process.env.AGENT_CORE_RESTORE_BASELINE === '1'
 const label = before ? 'before' : 'after'
-const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+const sourceRevision = process.env.AGENT_CORE_RESTORE_REVISION
+  ?? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
 const prisma = new PrismaClient()
 const captures = []
 let organizationId
@@ -176,7 +177,7 @@ try {
         agentId, agentKind: 'shared', viewerCanGrant: true, viewerCanEdit: true, teams: [] })
       if (path.endsWith('/activity')) return json({ agentId, status: 'idle', recentToolCalls: [], subAgents: [] })
       if (path.endsWith('/children')) return json([])
-      if (path.endsWith('/failures')) return json({ failures: [] })
+      if (path === `/api/v1/agents/${agentId}/run-failures`) return json({ failures: [] })
       if (path.endsWith('/mailbox')) return json(null)
       if (path.endsWith('/conversations') || path.endsWith('/conversation-summaries')) {
         return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
