@@ -1,4 +1,3 @@
-import * as DateTime from 'effect/DateTime'
 import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -103,8 +102,8 @@ function T3EnvironmentRows({ environment, home, compact, view, threadId, onFamil
       <button type="button" className="min-w-0 flex-1 text-left" onClick={() => void navigate(path)}
         aria-label={t('sessions.open', { title: thread.title })}>
         <T3SessionRowContent now={Date.now()} row={{ id: String(thread.id), title: thread.title,
-          updatedAt: DateTime.formatIso(thread.updatedAt), machine: environment.label, status: 'ready',
-          pinned: Boolean(thread.pinnedAt), snoozedUntil: thread.snoozedUntil ? DateTime.formatIso(thread.snoozedUntil) : undefined,
+          updatedAt: thread.updatedAt, machine: environment.label, status: 'ready',
+          pinned: Boolean(thread.pinnedAt), snoozedUntil: thread.snoozedUntil ?? undefined,
           group: T3ThreadGroupSchema.safeParse('group' in thread ? thread.group : undefined).data,
           slim: compact || view === 'archive', onSelect: () => void navigate(path) }} />
       </button>

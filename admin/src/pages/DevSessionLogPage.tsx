@@ -95,7 +95,7 @@ export const DevSessionLogPage = () => {
         }] : []), ...(organizeAction ? [{
           id: 'organize', kind: 'custom' as const, collapse: 'never' as const, priority: 80, trailing: true,
           label: t('t3Organize.menu', { title: organizeAction.title }),
-          render: measuring => measuring ? <span className="inline-block size-11" aria-hidden /> :
+          render: (measuring: boolean) => measuring ? <span className="inline-block size-11" aria-hidden /> :
             <T3OrganizeButton subject={organizeAction} groups={groups} scope="ticket" />,
         }] : [])]}
         leading={<Icon name="code" />}
