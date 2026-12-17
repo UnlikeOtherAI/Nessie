@@ -62,7 +62,8 @@ export const AgentTriggerRecordSchema = z.object({
   done: z.boolean().optional(),
   // An arrival watch's state (docs/standards/arrival-watches.md), derived by
   // the server like `done` (`arrivalWatchState`): watching, arrived or ended.
-  // Present only on a watch, and it outranks `status` the same way.
+  // Present only on a watch. `arrived` and `ended` outrank `status`; a paused
+  // or failing watch still reads as `watching`, and `status` says why.
   watchState: z.enum(ARRIVAL_WATCH_STATES).optional(),
   retiredAt: z.string().datetime().optional(),
   createdAt: TimestampSchema,

@@ -1,3 +1,5 @@
+import type { ArrivalWatchState } from '@nessie/schemas'
+
 export type AgentTriggerRecord = {
   privateManualStart?: boolean | undefined
   repositoryFeedbackOnly?: true | undefined
@@ -35,6 +37,13 @@ export type AgentTriggerRecord = {
    * state is shown or acted on.
    */
   done?: boolean
+  /**
+   * An arrival watch's state (docs/standards/arrival-watches.md), derived by
+   * the server like `done`. Present only on a watch. `arrived` and `ended`
+   * outrank `status`; a paused or failing watch still reads as `watching`, and
+   * its `status` says why it is not.
+   */
+  watchState?: ArrivalWatchState
   retiredAt?: string
   createdAt: string
   updatedAt: string
