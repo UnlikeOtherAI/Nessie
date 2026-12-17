@@ -397,7 +397,9 @@ export {
 export { checkExecutorSessionAuthority } from './executor-session-authority-check.js'
 export { devThreadAdmission, reserveDevThread } from './dev-thread-admission.js'
 export * from './dev-admission.js'
-export { readT3SessionLists, setT3SessionList } from './t3-local-sessions.js'
+export { readT3SessionLists, setT3SessionList, organizeT3SessionOnComputer } from './t3-local-sessions.js'
+export { t3TicketOrganizePolicy, checkT3Organize, retiresT3Thread, t3OrganizeFailureText }
+  from './t3-session/dev-thread-organize.js'
 export * from './dev-machines.js'
 export * from './dev-builds.js'
 export { agentBuildTicketProjectWhere, buildRepository, buildWakeKey,

@@ -1,7 +1,10 @@
+import * as DateTime from 'effect/DateTime'
 import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useInfiniteQuery } from '@tanstack/react-query'
+import { T3ThreadGroupSchema } from '@nessie/schemas'
+import { T3SessionRowContent } from '../dev/T3SessionRow'
 import type { ExecutorSessionCatalog } from '@nessie/schemas'
 import { decodeT3CatalogReply, type T3CatalogQuery,
   type T3CatalogResult } from '@nessie/schemas/t3-session/catalog'
@@ -96,11 +99,14 @@ function T3EnvironmentRows({ environment, home, compact, view, threadId, onFamil
     const sessionId = joined.identities.get(thread.id)!
     const path = sessionCatalogPath({ source: 't3', executorId: environment.executorId, sessionId }, home)
     return <li key={JSON.stringify([environment.executorId, environmentId, thread.id])}
-      className="flex min-w-0 items-start gap-2 border-b border-[color:var(--border)] py-2">
+      className="flex min-w-0 items-start gap-2 border-b border-[color:var(--sep)] py-2">
       <button type="button" className="min-w-0 flex-1 text-left" onClick={() => void navigate(path)}
         aria-label={t('sessions.open', { title: thread.title })}>
-        <span className="block break-words font-medium">{thread.title}</span>
-        {!compact ? <span className="text-xs text-[color:var(--tx3)]">{environment.label} · T3</span> : null}
+        <T3SessionRowContent now={Date.now()} row={{ id: String(thread.id), title: thread.title,
+          updatedAt: DateTime.formatIso(thread.updatedAt), machine: environment.label, status: 'ready',
+          pinned: Boolean(thread.pinnedAt), snoozedUntil: thread.snoozedUntil ? DateTime.formatIso(thread.snoozedUntil) : undefined,
+          group: T3ThreadGroupSchema.safeParse('group' in thread ? thread.group : undefined).data,
+          slim: compact || view === 'archive', onSelect: () => void navigate(path) }} />
       </button>
       {familyDoor ? <button type="button" className="admin-button admin-button-ghost text-xs"
         onClick={() => onFamily(thread.id)}>{t('catalog.t3.family')}</button> : null}

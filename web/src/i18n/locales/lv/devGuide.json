@@ -266,5 +266,9 @@
       "Apakšā sadaļā <strong>Uzvednes priekšskatījums</strong> skatiet precīzu Markdown tabulu, kas tiek nodota komandas izstrādes aģentiem."
     ],
     "rules": "Preferences attiecas tikai uz izvēlēto komandu. Tabulu var lasīt katrs dalībnieks, bet rediģēt drīkst tikai komandas pārvaldnieki. Komandas teksti tiek ietverti atpakaļpēdiņās kā dati un nekad neapiet piekļuves tiesības vai apstiprinājumus."
+  },
+  "organize": {
+    "title": "T3 Code sesiju kārtošana",
+    "text": "Sadaļā Dev → Work → Visas programmēšanas sesijas atveriet ⋯, lai piespraustu, atliktu, pabeigtu vai arhivētu sesiju. Grupā var apvienot sesijas no vairākiem datoriem. Atjaunojiet sesiju no arhīva. Izvēlne ir arī sesijā, uzdevumā un žurnālā. Galvenā sesija paliek atvērta, kamēr uzdevums tiek veikts vai pārskatīts."
   }
 }

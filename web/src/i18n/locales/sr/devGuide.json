@@ -266,5 +266,9 @@
       "Pogledajte <strong>Pregled upita</strong> na dnu da biste videli tačnu Markdown tabelu koju dobijaju razvojni agenti tima."
     ],
     "rules": "Podešavanja važe isključivo za izabrani tim. Svaki član može čitati tabelu; menjati je mogu samo administratori tima. Tekstovi tima su ograđeni obrnutim navodnicima kao podaci i nikada ne zaobilaze dozvole ili odobrenja."
+  },
+  "organize": {
+    "title": "Организовање сесија T3 Code",
+    "text": "У Dev → Work → Све сесије програмирања отворите ⋯ да закачите, одложите, закључите или архивирате сесију. Групе могу да садрже сесије са више рачунара. Вратите сесију из архиве. Мени је и у сесији, задатку и дневнику. Главна сесија остаје отворена док је задатак у току или на прегледу."
   }
 }

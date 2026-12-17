@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import {
-  T3LocalSnapshotSchema,
+  T3LocalSnapshotSchema, T3SessionOrganizeRowSchema,
   type T3LocalProjectIcon,
   type T3LocalProjectIconColor,
   type T3LocalSessionRow,
@@ -10,6 +10,14 @@ import {
 import { T3ConnectHostSchema } from '@nessie/executor-protocol/executor'
 import { DevEnvironmentSchema } from './dev-work.js'
 import { WorkingHoursSchema } from './working-hours.js'
+
+export {
+  T3ThreadGroupSchema, T3ThreadGroupNameSchema, T3ThreadOrganizeSchema, T3ThreadOrganizeResultSchema,
+  T3LocalThreadIdSchema, T3ThreadOrganizeAccessSchema, T3TicketHoldSchema, isT3GroupAction, t3OrganizeCall,
+  T3LocalOrganizeRequestSchema, T3LocalOrganizeReceiptSchema,
+} from '@nessie/executor-protocol/t3-local-sessions'
+export type { T3ThreadGroup, T3ThreadOrganize, T3ThreadOrganizeError, T3ThreadOrganizeResult, T3ThreadOrganizeState, T3LocalOrganizeRequest }
+  from '@nessie/executor-protocol/t3-local-sessions'
 
 export type {
   T3LocalProjectIcon,
@@ -149,13 +157,16 @@ export const T3ComputersSchema = z.array(z.object({
 }).strict()).max(200)
 export type T3Computer = z.infer<typeof T3ComputersSchema>[number]
 
+export const T3SessionRowSchema = T3SessionOrganizeRowSchema
+export type T3SessionRow = z.infer<typeof T3SessionRowSchema>
+
 export const T3SessionListsSchema = z.array(z.object({
   executorId: z.string().uuid(),
   label: z.string().max(200),
   enabled: z.boolean(),
   available: z.boolean(),
   serviceOnly: z.boolean().default(false),
-  snapshot: T3LocalSnapshotSchema.nullable(),
+  snapshot: T3LocalSnapshotSchema.extend({ rows: z.array(T3SessionRowSchema).max(1000) }).nullable(),
 }).strict()).max(200)
 export type T3SessionList = z.infer<typeof T3SessionListsSchema>[number]
 

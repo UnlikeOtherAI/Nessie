@@ -266,5 +266,9 @@
       "Kontrollige allpool <strong>Viiba eelvaadet</strong>, et näha täpset Markdown-tabelit, mille meeskonna arendusagendid saavad."
     ],
     "rules": "Eelistused kehtivad rangelt valitud meeskonnale. Kõik liikmed saavad tabelit lugeda; muuta saavad ainult meeskonna haldurid. Meeskonna kirjutatud tekstid pannakse graaviste vahele andmetena ega tühista kunagi juurdepääsulube ega kinnitusi."
+  },
+  "organize": {
+    "title": "T3 Code’i seansside korraldamine",
+    "text": "Ava Dev → Work → Kõik kodeerimisseansid ja vali ⋯, et seanss kinnitada, edasi lükata, lõpetada või arhiivida. Rühm võib koondada mitme arvuti seansse. Taasta seanss arhiivist. Menüü on ka seansi, tööülesande ja logi juures. Põhiseanss jääb avatuks, kuni tööülesanne on töös või ülevaatamisel."
   }
 }

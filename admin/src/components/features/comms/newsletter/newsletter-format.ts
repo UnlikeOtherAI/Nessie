@@ -1,3 +1,5 @@
+import { formatMoment } from '../../../../lib/local-datetime'
+export { formatMoment, fromLocalInput, localTimeZone, toLocalInput } from '../../../../lib/local-datetime'
 import type { TFunction } from 'i18next'
 import type { NewsletterCampaignSummary, NewsletterPicturesFolder } from '@nessie/schemas'
 
@@ -11,9 +13,6 @@ export const formatCount = (value: number, locale: string): string => new Intl.N
 /** The pictures folder as a person finds it: its place — the space and the folders above it — then its own name. */
 export const picturesFolderLabel = (folder: Pick<NewsletterPicturesFolder, 'name' | 'path'>): string =>
   [folder.path, folder.name].filter(Boolean).join(' › ')
-
-export const formatMoment = (iso: string, locale: string): string =>
-  new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
 
 export const formatDay = (iso: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(iso))
@@ -56,19 +55,4 @@ export const usualSendHour = (campaigns: ReadonlyArray<Pick<NewsletterCampaignSu
   if (!best) return null
   const [hour, minute] = best.split(':').map(Number)
   return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
-}
-
-/** The browser's own zone, named the way a person reads it: "Europe/Prague". */
-export const localTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone
-
-/** A datetime-local input's value, in the browser's own zone. */
-export const toLocalInput = (iso: string): string => {
-  const date = new Date(iso)
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
-
-export const fromLocalInput = (value: string): string | null => {
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? null : date.toISOString()
 }

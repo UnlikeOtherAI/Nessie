@@ -28,6 +28,8 @@ when a route references another section's object.
 | comms | `/api/v1/comms/mail/accounts` |
 | workflows | `/api/v1/workflows/agents/:agentId/triggers` |
 | executors | `/api/v1/executors/threads/:threadId/browser-sessions` |
+| executors | `POST /api/v1/executors/:executorId/t3-sessions/:threadId/organize` |
+| executors | `POST /api/v1/executors/dev/sessions/:sessionId/organize` |
 | integrations | `/api/v1/integrations/dashboards` |
 | inference | `/api/v1/inference/teams/:teamId/model-catalog` |
 | billing-platform | `/api/v1/billing-platform/ops/health` |

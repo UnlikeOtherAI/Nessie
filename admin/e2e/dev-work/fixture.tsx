@@ -18,6 +18,7 @@ import { DevTicketPage } from '../../src/pages/DevTicketPage'
 import { DevWorkDoorwayPage, DevWorkPage } from '../../src/pages/DevWorkPage'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
+import { createOrganizeAnswers } from './organize-data'
 import { createDevWorkAnswers } from '../dev/work-answers'
 import { devMachines } from '../dev/work-data'
 import '../../src/styles.css'
@@ -57,10 +58,13 @@ const devAnswer = createDevWorkAnswers({
   empty: () => empty, machines: () => machines.machines, noT3: params.get('t3') === 'none',
 })
 
+const organizeAnswer = params.has('organize') ? createOrganizeAnswers(params.get('organize')!) : null
 const answer = (url: string, init?: RequestInit): unknown => {
   const dev = devAnswer(url, init)
   if (dev !== undefined) return dev
-  const { pathname } = new URL(url, window.location.origin)
+  const { pathname, searchParams } = new URL(url, window.location.origin)
+  const organized = organizeAnswer?.(pathname, searchParams, init)
+  if (organized !== undefined) return organized
   if (pathname.startsWith('/api/v1/executors/executor-sessions/catalog')) return { data: { sections: [] } }
   if (pathname.startsWith('/api/v1/executors/executor-sessions')) return { data: [] }
   if (pathname.endsWith('/monitor')) {
@@ -76,7 +80,7 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const { pathname, search } = new URL(raw, window.location.origin)
   if (new URL(raw, window.location.origin).origin === window.location.origin
     && (pathname.startsWith('/__nessie_locales/') || pathname.startsWith('/admin-assets/'))) return staticFetch(input, init)
-  const result = answer(pathname + search, init)
+  const result = await answer(pathname + search, init)
   return result instanceof Response ? result : new Response(JSON.stringify(result), {
     headers: { 'content-type': 'application/json' }, status: 200,
   })

@@ -451,6 +451,7 @@ subscribe(
     const payload = WorkflowRunExecuteJobPayloadSchema.parse(job.payload)
     await executeWorkflowRun({
       graphVersion: payload.graphVersion,
+      encryption: encryptionKeyRing,
       dispatchVersion: payload.dispatchVersion,
       humanAuthorityAdmission: deps.humanAuthorityAdmission,
       uoaAssuranceResolver: deps.uoaAssuranceResolver,

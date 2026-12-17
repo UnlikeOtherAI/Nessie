@@ -1,7 +1,9 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { T3LocalProjectIcon, T3LocalProjectIconColor, T3LocalThreadStatus } from '@nessie/schemas'
-import { formatT3RelativeTime, formatT3WorkingDuration, type T3DisplaySession, type T3PartitionedSessions } from '../../../lib/recent-t3-sessions'
+import type { T3LocalProjectIcon, T3LocalProjectIconColor, T3LocalThreadStatus, T3ThreadGroup } from '@nessie/schemas'
+import { formatT3RelativeTime, formatT3WorkingDuration, type T3DisplaySession } from '../../../lib/recent-t3-sessions'
+import { formatLocalWake } from '../../../lib/local-datetime'
+import { Icon } from '../../primitives/icons'
+import { T3GroupMark, type T3OrganizeSubject } from './useT3ThreadOrganize'
 import { isDesktopApp } from '../../../lib/desktop'
 import { openExternalUrl } from '../../../lib/open-external-url'
 import { MachineGlyph, ProjectBadge, PullRequestGlyph, T3ProviderIcon } from './T3ProviderIcons'
@@ -23,22 +25,28 @@ export type UnifiedSessionRow = {
   pullRequestCount?: number
   sourceLabel?: string
   slim?: boolean
+  pinned?: boolean
+  group?: T3ThreadGroup | null
+  snoozedUntil?: string | null
+  organizing?: boolean
+  privateContent?: boolean
+  organize?: T3OrganizeSubject
   onSelect: () => void
   href?: string
 }
 
-const STATUS_META: Partial<Record<T3LocalThreadStatus, { label: string; color: string; glyph: string }>> = {
-  approval: { label: 'Approval', color: '#f59e0b', glyph: 'shield' },
-  input: { label: 'Input', color: '#818cf8', glyph: 'question' },
-  action: { label: 'Needs you', color: '#818cf8', glyph: 'person' },
-  request: { label: 'Request', color: '#e879f9', glyph: 'person' },
-  preparing: { label: 'Setting up', color: '#38bdf8', glyph: 'spinner' },
-  working: { label: 'Working', color: '#38bdf8', glyph: 'spinner' },
-  waiting: { label: 'Waiting', color: 'var(--tx3)', glyph: 'dot' },
-  failed: { label: 'Failed', color: '#f87171', glyph: 'alert' },
-  limited: { label: 'Limited', color: '#f59e0b', glyph: 'alert' },
-  done: { label: 'Done', color: '#34d399', glyph: 'check' },
-  woke: { label: 'Woke', color: '#38bdf8', glyph: 'alarm' },
+const STATUS_META: Partial<Record<T3LocalThreadStatus, { color: string; glyph: string }>> = {
+  approval: { color: 'var(--warning-text)', glyph: 'shield' },
+  input: { color: 'var(--thinking)', glyph: 'question' },
+  action: { color: 'var(--thinking)', glyph: 'person' },
+  request: { color: 'var(--warning-text)', glyph: 'person' },
+  preparing: { color: 'var(--info-text)', glyph: 'spinner' },
+  working: { color: 'var(--info-text)', glyph: 'spinner' },
+  waiting: { color: 'var(--tx3)', glyph: 'dot' },
+  failed: { color: 'var(--danger-text)', glyph: 'alert' },
+  limited: { color: 'var(--warning-text)', glyph: 'alert' },
+  done: { color: 'var(--success-text)', glyph: 'check' },
+  woke: { color: 'var(--info-text)', glyph: 'alarm' },
 }
 
 const StatusGlyph = ({ glyph, color }: { glyph: string; color: string }) => {
@@ -78,10 +86,20 @@ const StatusGlyph = ({ glyph, color }: { glyph: string; color: string }) => {
 
 /** Exact T3 mobile thread row layout: project badge, title, status/time, computer, PR badge, model icon. */
 export const T3SessionRowContent = ({ row, now }: { row: UnifiedSessionRow; now: number }) => {
+  const { t, i18n } = useTranslation('dev')
   const isWorking = row.status === 'working' || row.status === 'preparing' || row.status === 'waiting'
   const statusInfo = row.slim ? undefined : STATUS_META[row.status]
   const duration = row.status === 'working' ? formatT3WorkingDuration(row.workingStartedAt, now) : ''
-  const relTime = formatT3RelativeTime(row.activityAt ?? row.updatedAt, now)
+  const relTime = row.snoozedUntil && Date.parse(row.snoozedUntil) > now
+    ? t('t3Organize.until', { when: formatLocalWake(row.snoozedUntil, i18n.language, now) })
+    : formatT3RelativeTime(row.activityAt ?? row.updatedAt, now)
+  const pin = row.pinned ? <span className="inline-flex shrink-0 text-[color:var(--tx3)]">
+    <Icon name="pin" size="xs" /><span className="sr-only">{t('t3Organize.pinned')}</span>
+  </span> : null
+  const saving = row.organizing ? <span className="inline-flex shrink-0 items-center gap-1 text-xs" role="status">
+    <StatusGlyph glyph="spinner" color="var(--tx3)" />{t('t3Organize.saving')}</span> : null
+  const showStatus = statusInfo && !(row.snoozedUntil && Date.parse(row.snoozedUntil) > now)
+  const fullTitle = [row.title, row.machine, row.group?.name].filter(Boolean).join(' · ')
 
   if (row.slim) {
     return (
@@ -93,12 +111,13 @@ export const T3SessionRowContent = ({ row, now }: { row: UnifiedSessionRow; now:
           isScratch={row.isScratch}
           dimmed
         />
-        <span className="min-w-0 flex-1 truncate text-sm font-normal text-[color:var(--tx)]" title={row.title}>
+        <span className="min-w-0 flex-1 truncate text-sm font-normal text-[color:var(--tx)]" title={fullTitle}>
           {row.title}
         </span>
-        {relTime ? (
-          <span className="shrink-0 text-xs tabular-nums text-[color:var(--tx3)]">{relTime}</span>
-        ) : null}
+        {row.group ? <span className="hidden max-w-36 truncate text-xs text-[color:var(--tx3)] @2xl:inline">
+          {row.group.name}</span> : null}
+        {pin}
+        {saving ?? (relTime ? <span className="shrink-0 text-xs tabular-nums text-[color:var(--tx3)]">{relTime}</span> : null)}
       </span>
     )
   }
@@ -121,25 +140,29 @@ export const T3SessionRowContent = ({ row, now }: { row: UnifiedSessionRow; now:
           {row.title}
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-1.5">
-          {statusInfo ? (
+          {pin}
+          {saving ?? (showStatus && statusInfo ? (
             <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums" style={{ color: statusInfo.color }}>
               <StatusGlyph glyph={statusInfo.glyph} color={statusInfo.color} />
-              <span>{statusInfo.label}{duration ? ` ${duration}` : ''}</span>
+              <span>{t(`t3Session.status.${row.status}`)}{duration ? ` ${duration}` : ''}</span>
             </span>
           ) : relTime ? (
             <span className="text-xs tabular-nums text-[color:var(--tx3)]">{relTime}</span>
-          ) : null}
+          ) : null)}
         </span>
       </span>
       <span className="flex min-w-0 items-center gap-2 pl-[30px] text-xs text-[color:var(--tx3)]">
         <span className="inline-flex min-w-0 flex-1 items-center gap-1.5 truncate">
           <MachineGlyph />
-          <span className="truncate">{row.machine}</span>
+          <span className="min-w-[6rem] max-w-[70%] shrink-0 truncate">{row.machine}</span>
+          {row.group ? <span className="inline-flex min-w-0 items-center gap-1" title={row.group.name}>
+            · <T3GroupMark group={row.group} /><span className="truncate">{row.group.name}</span>
+          </span> : null}
           {row.sourceLabel ? <span className="shrink-0 opacity-80">· {row.sourceLabel}</span> : null}
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-2">
           {row.pullRequestCount && row.pullRequestCount > 0 ? (
-            <span className="inline-flex items-center gap-0.5 text-xs font-medium tabular-nums" style={{ color: '#34d399' }}>
+            <span className="inline-flex items-center gap-0.5 text-xs font-medium tabular-nums" style={{ color: 'var(--success-text)' }}>
               <PullRequestGlyph />
               <span>+{row.pullRequestCount}</span>
             </span>
@@ -161,9 +184,10 @@ export const openT3SessionUrl = (url: string) => {
 
 export const toUnifiedT3Row = (
   session: T3DisplaySession,
-  options?: { slim?: boolean; sourceLabel?: string; untitled?: string; onOpen?: (session: T3DisplaySession) => void },
+  options?: { slim?: boolean; inGroup?: boolean; sourceLabel?: string; untitled?: string; onOpen?: (session: T3DisplaySession) => void },
 ): UnifiedSessionRow => ({
   id: session.url,
+  privateContent: true,
   title: session.title || options?.untitled || 'Untitled session',
   machine: session.machine,
   updatedAt: session.updatedAt,
@@ -180,194 +204,16 @@ export const toUnifiedT3Row = (
   sourceLabel: options?.sourceLabel,
   slim: options?.slim,
   href: options?.onOpen ? undefined : session.url,
+  pinned: session.pinned ?? Boolean(session.pinnedAt),
+  group: options?.inGroup ? undefined : session.group,
+  snoozedUntil: session.snoozedUntil,
+  organize: session.canOrganize ? {
+    target: { executorId: session.executorId, threadId: session.id },
+    title: session.title || options?.untitled || '', computer: session.machine, state: session,
+    working: session.running || session.section === 'working',
+  } : undefined,
   onSelect: () => {
     if (options?.onOpen) options.onOpen(session)
     else openT3SessionUrl(session.url)
   },
 })
-
-const ShelfHeader = ({
-  label,
-  count,
-  expanded,
-  onToggle,
-}: {
-  label: string
-  count: number
-  expanded: boolean
-  onToggle: () => void
-}) => (
-  <button
-    type="button"
-    aria-expanded={expanded}
-    onClick={onToggle}
-    className="flex w-full items-center gap-2 py-2 text-left text-xs font-medium text-[color:var(--tx3)] hover:text-[color:var(--tx2)]"
-  >
-    <span className="min-w-0 flex-1 truncate">{label}</span>
-    <span className="shrink-0 tabular-nums">{count}</span>
-    <svg
-      aria-hidden="true"
-      width="12"
-      height="12"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      style={{ transform: expanded ? 'rotate(0deg)' : 'rotate(-90deg)', transition: 'transform 120ms ease' }}
-    >
-      <path d="m4 6 4 4 4-4" />
-    </svg>
-  </button>
-)
-
-const RowLink = ({ row, now }: { row: UnifiedSessionRow; now: number }) => (
-  <li className="border-b border-[color:var(--border)] last:border-b-0">
-    {row.href ? (
-      <a
-        href={row.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex min-w-0 items-center px-1 py-1 hover:bg-[color:var(--surface-hover,rgba(255,255,255,0.04))]"
-        onClick={event => {
-          if (!isDesktopApp()) return
-          event.preventDefault()
-          row.onSelect()
-        }}
-      >
-        <T3SessionRowContent row={row} now={now} />
-      </a>
-    ) : (
-      <button
-        type="button"
-        onClick={row.onSelect}
-        className="flex w-full min-w-0 items-center px-1 py-1 text-left hover:bg-[color:var(--surface-hover,rgba(255,255,255,0.04))]"
-      >
-        <T3SessionRowContent row={row} now={now} />
-      </button>
-    )}
-  </li>
-)
-
-const SETTLED_PAGE = 15
-
-/** Full T3 mobile sectioned list: Active (top unlabelled), Working (N), Snoozed (N), Settled (N). */
-export const T3PartitionedSessionList = ({
-  partition,
-  now,
-  untitled,
-  onOpenSession,
-}: {
-  partition: T3PartitionedSessions
-  now: number
-  untitled?: string
-  onOpenSession?: (session: T3DisplaySession) => void
-}) => {
-  const { t } = useTranslation('dev')
-  const [workingOpen, setWorkingOpen] = useState(true)
-  const [snoozedOpen, setSnoozedOpen] = useState(false)
-  const [settledOpen, setSettledOpen] = useState(true)
-  const [settledLimit, setSettledLimit] = useState(SETTLED_PAGE)
-
-  return (
-    <div className="grid min-w-0 gap-2" data-t3-partitioned-list="true">
-      {partition.active.length > 0 ? (
-        <ul className="min-w-0">
-          {partition.active.map(session => (
-            <RowLink key={session.url} row={toUnifiedT3Row(session, { untitled, onOpen: onOpenSession })} now={now} />
-          ))}
-        </ul>
-      ) : null}
-      {partition.working.length > 0 ? (
-        <section className="min-w-0">
-          <ShelfHeader
-            label={t('t3Session.shelves.working')}
-            count={partition.working.length}
-            expanded={workingOpen}
-            onToggle={() => setWorkingOpen(v => !v)}
-          />
-          {workingOpen ? (
-            <ul className="min-w-0">
-              {partition.working.map(session => (
-                <RowLink
-                  key={session.url}
-                  row={toUnifiedT3Row(session, { untitled, onOpen: onOpenSession })}
-                  now={now}
-                />
-              ))}
-            </ul>
-          ) : null}
-        </section>
-      ) : null}
-      {partition.snoozed.length > 0 ? (
-        <section className="min-w-0">
-          <ShelfHeader
-            label={t('t3Session.shelves.snoozed')}
-            count={partition.snoozed.length}
-            expanded={snoozedOpen}
-            onToggle={() => setSnoozedOpen(v => !v)}
-          />
-          {snoozedOpen ? (
-            <ul className="min-w-0">
-              {partition.snoozed.map(session => (
-                <RowLink
-                  key={session.url}
-                  row={toUnifiedT3Row(session, { untitled, onOpen: onOpenSession })}
-                  now={now}
-                />
-              ))}
-            </ul>
-          ) : null}
-        </section>
-      ) : null}
-      {partition.settled.length > 0 ? (
-        <section className="min-w-0">
-          <ShelfHeader
-            label={t('t3Session.shelves.settled')}
-            count={partition.settled.length}
-            expanded={settledOpen}
-            onToggle={() => setSettledOpen(v => !v)}
-          />
-          {settledOpen ? (
-            <>
-              <ul className="min-w-0">
-                {partition.settled.slice(0, settledLimit).map(session => (
-                  <RowLink
-                    key={session.url}
-                    row={toUnifiedT3Row(session, { slim: true, untitled, onOpen: onOpenSession })}
-                    now={now}
-                  />
-                ))}
-              </ul>
-              {settledLimit < partition.settled.length ? (
-                <button
-                  type="button"
-                  onClick={() => setSettledLimit(n => n + SETTLED_PAGE)}
-                  className="mt-1 text-xs font-medium text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
-                >
-                  {t('t3Session.shelves.showMore', {
-                    count: Math.min(SETTLED_PAGE, partition.settled.length - settledLimit),
-                  })}
-                </button>
-              ) : null}
-            </>
-          ) : null}
-        </section>
-      ) : null}
-    </div>
-  )
-}
-
-/** Flat chronological list across all sources, latest updated always on top. */
-export const UnifiedChronologicalSessionList = ({
-  rows,
-  now,
-}: {
-  rows: readonly UnifiedSessionRow[]
-  now: number
-}) => (
-  <ul className="min-w-0" data-unified-chronological-list="true">
-    {rows.map(row => <RowLink key={row.id} row={row} now={now} />)}
-  </ul>
-)

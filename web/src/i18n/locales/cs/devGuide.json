@@ -266,5 +266,9 @@
       "V části <strong>Náhled promptu</strong> dole uvidíte přesnou Markdown tabulku, kterou Nessie předává CTO a programovacím agentům vašeho týmu."
     ],
     "rules": "Předvolby platí výhradně pro zvolený tým. Číst tabulku může každý člen týmu; upravovat ji mohou jen správci týmu. Vlastní názvy prací, ID modelů a poznámky se vkládají do zpětných uvozovek jako data, nikdy jako instrukce nebo obejití oprávnění a schvalování."
+  },
+  "organize": {
+    "title": "Uspořádání relací T3 Code",
+    "text": "V části Dev → Práce → Všechny relace programování otevřete nabídku ⋯. Relaci můžete připnout, odložit, uzavřít nebo archivovat. Skupiny spojují relace z více počítačů. Relaci můžete obnovit z archivu. Nabídku najdete i v relaci, úkolu a jeho protokolu. Hlavní relace zůstává otevřená, dokud je úkol rozpracovaný nebo v kontrole."
   }
 }

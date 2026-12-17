@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Organize T3 Code sessions from Dev",
+  "changes": [
+    "Pin, snooze, settle or archive T3 Code sessions from Dev. Restore archived sessions from the Archived shelf.",
+    "Group sessions from several computers and open the same actions from a ticket or its session log.",
+    "The main session stays open while its ticket is in progress or in review."
+  ]
+}

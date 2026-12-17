@@ -74,7 +74,7 @@ export const WorkflowNodeV2Schema = z.discriminatedUnion('type', [
   ]) }),
   base.extend({ type: z.literal('agent'), ...role, agentId: id.optional() }),
   base.extend({ type: z.literal('t3_session'), ...role, access: z.enum(['writer', 'read_only']) }),
-  base.extend({ type: z.literal('tool'), tool: name.refine(tool => ['web_search', 'web_fetch', 'dev_thread_publish'].includes(tool), 'Unsupported workflow tool'), args: z.record(z.unknown()) }),
+  base.extend({ type: z.literal('tool'), tool: name.refine(tool => ['web_search', 'web_fetch', 'dev_thread_publish', 'dev_thread_organize', 'dev_thread_group'].includes(tool), 'Unsupported workflow tool'), args: z.record(z.unknown()) }),
   base.extend({ type: z.literal('human_approval'), question: name }),
   base.extend({ type: z.literal('board_action'), action: z.enum(['move_to_column', 'create_ticket']),
     overruleUncheckedEvals: z.boolean().optional(), overruleReason: z.string().max(4000).optional(),

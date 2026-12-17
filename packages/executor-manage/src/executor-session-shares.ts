@@ -36,7 +36,8 @@ export const listExecutorHostSessions = async (
       where: { AND: [where, boundary] }, take: limit + 1,
       orderBy: [{ reportedAt: backward ? 'asc' : 'desc' }, { executorId: backward ? 'asc' : 'desc' },
         { sessionId: backward ? 'asc' : 'desc' }],
-      include: { executor: { select: { label: true, pairingOwnerUserId: true } } },
+      include: { executor: { select: { label: true, pairingOwnerUserId: true } },
+        t3Source: { select: { sourceState: true } } },
     }),
   ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
   const page = buildPage({ rows: rows.map((row) => ({ ...row,
@@ -45,6 +46,8 @@ export const listExecutorHostSessions = async (
   return { meta: page.meta, data: page.data.map((row) => ({
     ...sessionSummary(row), executorId: row.executorId, executorLabel: row.executor.label,
     shared: row.executor.pairingOwnerUserId !== actor.actor.actorId,
+    ...(row.t3Source && ['active', 'archived'].includes(row.t3Source.sourceState)
+      ? { organize: { archived: row.t3Source.sourceState === 'archived' } } : {}),
   })) }
 }
 

@@ -118,7 +118,7 @@ const itemClass = (options: {
     'group flex w-full items-center gap-3 px-3 text-left outline-none',
     options.coarsePointer ? 'min-h-[44px]' : 'min-h-[36px]',
     options.disabled
-      ? 'cursor-default text-[color:var(--tx)] opacity-50'
+      ? 'cursor-default text-[color:var(--tx)]'
       : options.destructive
         ? 'text-[color:var(--danger-text)] hover:bg-[color:var(--danger)]'
           + ' hover:text-[color:var(--on-accent)] focus:bg-[color:var(--danger)]'
@@ -380,7 +380,7 @@ export const ContextMenu = ({
         title={disabled && item.kind === 'item' ? item.disabledReason : undefined}
         type="button"
       >
-        <span className={`w-4 shrink-0 ${subtleClass(disabled)}`}>
+        <span className={`w-4 shrink-0 ${subtleClass(disabled)} ${disabled ? "opacity-50" : ""}`}>
           {iconName
             ? <Icon name={iconName} size="sm" />
             : OutlineIcon
@@ -391,7 +391,7 @@ export const ContextMenu = ({
           ? <span className="-ml-1 flex shrink-0 items-center">{item.leading}</span>
           : null}
         <span className="min-w-0 flex-1 py-1.5">
-          <span className="block truncate text-sm">{item.label}</span>
+          <span className={`block truncate text-sm ${disabled ? "opacity-50" : ""}`}>{item.label}</span>
           {detail ? <span className={`block truncate text-xs ${subtleClass(disabled)}`}>{detail}</span> : null}
         </span>
         {item.kind === 'item' && item.shortcut && showShortcuts ? (

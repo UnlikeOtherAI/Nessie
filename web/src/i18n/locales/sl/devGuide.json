@@ -266,5 +266,9 @@
       "Spodaj v <strong>Predogledu poziva</strong> preverite natančno tabelo Markdown, ki jo prejmejo razvojni agenti ekipe."
     ],
     "rules": "Nastavitve veljajo izključno za izbrano ekipo. Tabelo lahko bere vsak član, urejajo pa jo le skrbniki ekipe. Besedila ekipe so obdana z obrnjenimi opuščaji kot podatki in nikoli ne preglasijo dovoljenj ali odobritev."
+  },
+  "organize": {
+    "title": "Urejanje sej T3 Code",
+    "text": "V Dev → Work → Vse seje programiranja odprite ⋯, da sejo pripnete, odložite, zaključite ali arhivirate. Skupine lahko združujejo seje iz več računalnikov. Arhivirano sejo lahko obnovite. Meni je tudi v seji, zahtevku in dnevniku. Glavna seja ostane odprta, dokler je zahtevek v delu ali v pregledu."
   }
 }

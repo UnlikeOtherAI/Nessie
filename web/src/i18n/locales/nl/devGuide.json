@@ -266,5 +266,9 @@
       "Controleer onderaan <strong>Promptvoorbeeld</strong> voor de exacte Markdown-tabel die de ontwikkelagenten van je team ontvangen."
     ],
     "rules": "Voorkeuren gelden strikt per team. Elk teamlid kan de tabel lezen; alleen teambeheerders kunnen deze aanpassen. Door het team geschreven tekst wordt in backticks geplaatst als gegevens en overschrijft nooit rechten of goedkeuringen."
+  },
+  "organize": {
+    "title": "T3 Code-sessies ordenen",
+    "text": "Open in Dev → Work → Alle programmeersessies het menu ⋯ om een sessie vast te zetten, uit te stellen, af te ronden of te archiveren. Groepen kunnen sessies van verschillende computers bevatten. Herstel een sessie vanuit het archief. Het menu staat ook bij de sessie, het ticket en het logboek. De hoofdsessie blijft open zolang het ticket in behandeling of ter beoordeling is."
   }
 }

@@ -4,7 +4,8 @@ import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions
 import { useNow } from '../../../hooks/useNow'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { partitionT3Sessions } from '../../../lib/recent-t3-sessions'
-import { localT3SessionPath, T3PartitionedSessionList } from '../dev/T3SessionRow'
+import { localT3SessionPath } from '../dev/T3SessionRow'
+import { T3PartitionedSessionList } from '../dev/T3SessionList'
 import { Switch } from '../../primitives/Switch'
 
 const SessionRows = ({ list, now }: { list: T3SessionList; now: number }) => {

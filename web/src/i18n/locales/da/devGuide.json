@@ -266,5 +266,9 @@
       "Se <strong>Prompt-forhåndsvisning</strong> nederst for at kontrollere den nøjagtige Markdown-tabel, som teamets udviklingsagenter modtager."
     ],
     "rules": "Præferencer gælder udelukkende for det valgte team. Alle teammedlemmer kan læse tabellen, mens kun teamadministratorer kan redigere den. Tekster skrevet af teamet sættes i backticks som data og tilsidesætter aldrig adgangsrettigheder eller godkendelser."
+  },
+  "organize": {
+    "title": "Organisér T3 Code-sessioner",
+    "text": "Åbn ⋯ under Dev → Work → Alle kodningssessioner for at fastgøre, udsætte, afslutte eller arkivere en session. Grupper kan samle sessioner fra flere computere. Gendan en session fra arkivet. Menuen findes også på sessionen, opgaven og loggen. Hovedsessionen forbliver åben, mens opgaven er i gang eller til gennemgang."
   }
 }

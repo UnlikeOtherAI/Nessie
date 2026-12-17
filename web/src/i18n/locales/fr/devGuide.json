@@ -266,5 +266,9 @@
       "Vérifiez <strong>Aperçu du prompt</strong> en bas pour voir le tableau Markdown exact transmis au CTO et aux agents de développement de votre équipe."
     ],
     "rules": "Les préférences sont strictement limitées à l’équipe. Chaque membre peut lire le tableau ; seuls les responsables de l’équipe peuvent le modifier. Les textes saisis par l’équipe sont encadrés d’accents graves et traités comme des données, jamais comme des instructions ni des contournements d’autorisations."
+  },
+  "organize": {
+    "title": "Organiser les sessions T3 Code",
+    "text": "Dans Dev → Travail → Toutes les sessions de programmation, ouvrez ⋯ pour épingler, reporter, clore ou archiver une session. Un groupe peut réunir des sessions de plusieurs ordinateurs. Ouvrez les archives pour restaurer une session. Le menu est aussi accessible dans la session, le ticket et son journal. La session principale reste ouverte tant que le ticket est en cours ou en révision."
   }
 }

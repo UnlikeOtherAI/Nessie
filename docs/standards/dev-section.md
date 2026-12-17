@@ -14,7 +14,7 @@ installs it and signs in to it. Nessie connects to a developer's T3 Code
 environment from outside, as an app, when that developer chooses, and contains
 none of it. A thread Nessie starts for a ticket is an ordinary T3 Code thread
 and appears in T3 Code's own apps; a person answers or steers it there, and Dev
-shows its log read-only. **Nessie Computer's own sessions** (`native`) keep
+shows its log and its session organization actions. **Nessie Computer's own sessions** (`native`) keep
 the session screen Dev has always had, where their owner answers requests.
 
 Dev can discover T3 Code on a paired private Nessie Computer in the selected
@@ -44,7 +44,7 @@ This file states the rules someone changing the section must keep.
 | --- | --- | --- |
 | `/dev` (wide), `/dev/work` (phone) | `DevWorkPage` | Which tickets are being developed, and which need me |
 | `/dev/work/:taskId` | `DevTicketPage` | What is happening on this ticket, and where it may run |
-| `/dev/work/:taskId/sessions/:sessionId` | `DevSessionLogPage` | What a T3 Code session did (read-only) |
+| `/dev/work/:taskId/sessions/:sessionId` | `DevSessionLogPage` | What a T3 Code session did and how to organize it |
 | `/dev/machines` | `DevMachinesPage` | Where work can go now; T3 Code connections |
 | `/dev/machines?view=builds` | Builds | Which visible builds are running or waiting, and what each worker can take |
 | `/dev/builds/:buildId` | Build detail | Which attempt ran, what the readings mean and whether to confirm a stop |
@@ -85,6 +85,30 @@ then ticket id; the cursor keeps that order across pages. Below the list,
 **All coding sessions** is the shared session catalog (sources All, T3, Codex,
 Claude, and Import T3 history), so sessions started without a ticket stay
 reachable.
+
+### Organizing T3 sessions
+
+**All coding sessions** and the Dev menu group open T3 sessions by their T3 group ID.
+Each row names its computer. Snoozed, settled and archived sessions have their own
+folded sections. Archived sessions stay reachable from Work, where **Restore**
+returns them to the live list. The local feed includes the 100 most recently
+archived top-level sessions. A retained history import is a copy and has no
+organization actions.
+
+An entitled person can open the session's action menu from Work, the Dev menu,
+the session, its ticket or its log. Ticket views offer **Settle**, **Group** and
+**Archive**, with the matching restore actions. The main writer of a ticket in
+progress or in review cannot be settled or archived. This applies to the HTTP
+and MCP tools and workflow actions. An agent must name a session linked to its
+ticket and the exact work unit when one exists. Retiring a superseded writer
+before Done requires an explicit retirement request.
+
+For standalone sessions the paired computer confirms the action on its signed
+T3 session feed. A connected ticket session uses the T3 Connect credential
+already bound to that ticket. Both invoke the original T3 Code MCP tools
+`t3_thread_organize` and `t3_thread_group`. Thread Groups must be enabled in
+T3 Code's Labs settings. A lost answer is an unknown outcome. Read the session
+again to reconcile it.
 
 Each row carries one `DevWorkStage` and an optional `stageReason` code. The
 page words the stage with `workStage.*` and the reason with `stageReason.*`

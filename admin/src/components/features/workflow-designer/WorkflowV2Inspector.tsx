@@ -116,6 +116,8 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rev
         ['web_search', 'v2.tool_web_search'],
         ['web_fetch', 'v2.tool_web_fetch'],
         ['dev_thread_publish', 'v2.tool_dev_thread_publish'],
+        ['dev_thread_organize', 'v2.tool_dev_thread_organize'],
+        ['dev_thread_group', 'v2.tool_dev_thread_group'],
       ] as const).map(([tool, label]) => <option key={tool} value={tool}>{t(label)}</option>)}
     </select>}
     {node.type === 'hold' && field('reason', node.reason, t('v2.hold'))}

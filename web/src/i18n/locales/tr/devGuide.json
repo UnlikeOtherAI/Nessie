@@ -266,5 +266,9 @@
       "Ekibinizin geliştirme ajanlarına iletilen tam Markdown tablosunu görmek için alttaki <strong>İstem önizlemesi</strong> bölümünü inceleyin."
     ],
     "rules": "Tercihler kesinlikle seçili ekiple sınırlıdır. Tüm ekip üyeleri tabloyu okuyabilir; yalnızca ekip yöneticileri düzenleyebilir. Ekip tarafından yazılan metinler ters tırnak içinde veri olarak işlenir ve asla erişim izinlerini veya onay kapılarını geçersiz kılmaz."
+  },
+  "organize": {
+    "title": "T3 Code oturumlarını düzenleme",
+    "text": "Dev → Work → Tüm kodlama oturumları bölümünde ⋯ menüsünü açarak bir oturumu sabitleyin, erteleyin, tamamlayın veya arşivleyin. Gruplar birden çok bilgisayardaki oturumları bir araya getirebilir. Oturumu arşivden geri yükleyebilirsiniz. Menü oturumda, görevde ve günlükte de vardır. Görev devam ederken veya incelemedeyken ana oturum açık kalır."
   }
 }

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type RefObject } from 'react'
 import { ContextMenu, type ContextMenuItem } from '../overlays/ContextMenu'
 import type { PopoverPlacement } from '../../lib/popover-placement'
 import { useContextMenu } from '../overlays/useContextMenu'
@@ -13,6 +13,9 @@ export type ActionMenuButtonProps = {
   label: string
   layer?: 'popover' | 'modal'
   placement?: PopoverPlacement
+  controller?: ReturnType<typeof useContextMenu>
+  returnFocusRef?: RefObject<HTMLElement | null>
+  onOpen?: (button: HTMLButtonElement) => void
 }
 
 /**
@@ -28,9 +31,13 @@ export const ActionMenuButton = ({
   label,
   layer = 'popover',
   placement = 'bottom-end',
+  controller,
+  returnFocusRef,
+  onOpen,
 }: ActionMenuButtonProps) => {
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const menu = useContextMenu()
+  const internal = useContextMenu()
+  const menu = controller ?? internal
 
   return (
     <>
@@ -41,7 +48,7 @@ export const ActionMenuButton = ({
         aria-label={label}
         className={className}
         disabled={disabled || items.length === 0}
-        onClick={(event) => menu.openFor(event.currentTarget)}
+        onClick={(event) => { event.stopPropagation(); onOpen?.(event.currentTarget); menu.openFor(event.currentTarget) }}
         title={label}
         type="button"
       >
@@ -54,7 +61,7 @@ export const ActionMenuButton = ({
         layer={layer}
         onClose={menu.close}
         placement={placement}
-        returnFocusRef={triggerRef}
+        returnFocusRef={returnFocusRef ?? triggerRef}
       />
     </>
   )

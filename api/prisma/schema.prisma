@@ -8506,6 +8506,10 @@ model ExecutorT3SessionFeed {
   digest     String?
   ciphertext String? @db.Text
   requestedUntil DateTime? @map("requested_until")
+  organizeId String? @map("organize_id") @db.Uuid
+  organizeExpiresAt DateTime? @map("organize_expires_at")
+  organizeRequest String? @map("organize_request") @db.Text
+  organizeResult String? @map("organize_result") @db.Text
 
   @@map("executor_t3_session_feeds")
 }
@@ -21174,6 +21178,7 @@ model DevThreadLink {
   fencedAt         DateTime? @map("fenced_at")
   pollPosition     Int? @map("poll_position")
   requestCheckAt   DateTime? @map("request_check_at")
+  organizeState   Json?     @map("organize_state")
   role             String
   parentId         String? @map("parent_id") @db.Uuid
   title            String

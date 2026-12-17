@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import * as DateTime from 'effect/DateTime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, T3ThreadOrganizeState } from '@nessie/schemas'
 import { encodeExecutorT3LaneReply } from '@nessie/schemas/t3-session'
 import { T3CatalogQuerySchema, decodeT3CatalogReply, t3CatalogThreads, t3CatalogSequence,
   type T3CatalogQuery, type T3CatalogResult } from '@nessie/schemas/t3-session/catalog'
@@ -95,7 +95,17 @@ async function readCatalog(deps: T3CodingSessionToolGatewayServices, actor: Auth
         before.publicationId, before.sourceHighWater, before.selectionKey])).digest('hex')
       if (cursor) requireT3(cursor.fence === fence && cursor.snapshotSequence === sequence, 'T3_CATALOG_STALE')
       const threads = t3CatalogThreads(reply)
-      const ids = [...new Set(threads.map(row => String(row.id)))]
+      const now = Date.now()
+      const organization = new Map<string, T3ThreadOrganizeState>(threads.map(row => [String(row.id), {
+        archived: row.archivedAt != null,
+        archivedAt: row.archivedAt ? DateTime.formatIso(row.archivedAt) : null,
+        settled: row.settledOverride === 'settled',
+        settledAt: row.settledAt ? DateTime.formatIso(row.settledAt) : null,
+        pinned: Boolean(row.pinnedAt),
+        snoozed: Boolean(row.snoozedUntil && DateTime.toEpochMillis(row.snoozedUntil) > now),
+        snoozedUntil: row.snoozedUntil ? DateTime.formatIso(row.snoozedUntil) : null,
+      }]))
+      const ids = [...organization.keys()]
       const current = await reader.current()
       const identities = await deps.prisma.$transaction(async tx => {
         await consumeT3ActorReference(tx, current.reference, { actor: current.actor, human: current.source.actor })
@@ -103,7 +113,7 @@ async function readCatalog(deps: T3CodingSessionToolGatewayServices, actor: Auth
         requireT3(after.state === 'current' && after.publicationId === before.publicationId
           && after.captureGeneration === before.captureGeneration && after.sourceHighWater === before.sourceHighWater,
         'T3_CATALOG_STALE')
-        const result: { threadId: string; sessionId: string }[] = []
+        const result: { threadId: string; sessionId: string; organize?: T3ThreadOrganizeState }[] = []
         // Bounded SQL batches, not a catalog limit. Every original row must map.
         for (let index = 0; index < ids.length; index += 100) {
           const batch = ids.slice(index, index + 100)
@@ -114,7 +124,8 @@ async function readCatalog(deps: T3CodingSessionToolGatewayServices, actor: Auth
               sourceState: { not: 'deleted' } },
           }, select: { threadId: true, source: { select: { sessionId: true } } } })
           requireT3(entries.length === batch.length, 'T3_CATALOG_INCOMPLETE')
-          result.push(...entries.map(row => ({ threadId: row.threadId, sessionId: row.source.sessionId })))
+          result.push(...entries.map(row => ({ threadId: row.threadId, sessionId: row.source.sessionId,
+            organize: organization.get(row.threadId) })))
         }
         await consumeT3ActorReference(tx, current.reference, { actor: current.actor, human: current.source.actor })
         return result

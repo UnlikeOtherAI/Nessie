@@ -21,6 +21,7 @@ import { buildWorkflowClassifierUsage } from './workflow-classify.js'
 type Dispatch = WorkerHumanAuthorityDeps & {
   ledgerIdentity: LedgerIdentityService | null
   classifier?: ClassifierModelClient
+  encryption?: import('@nessie/runtime').EncryptionKeyRingInput
   workflowRunId: string
   dispatchVersion?: number
   actorContext: AuthorizedActionContext
@@ -140,11 +141,11 @@ export async function executeWorkflowV2(input: Dispatch) {
           })
           return typeof value === 'string' ? value : JSON.stringify(value)
         }
-        if (node.type === 't3_session' || node.type === 'tool' && node.tool === 'dev_thread_publish') {
+        if (node.type === 't3_session' || node.type === 'tool' && ['dev_thread_publish', 'dev_thread_organize', 'dev_thread_group'].includes(node.tool)) {
           if (!ticketId) return { state: 'failed', outcome: 'ticket_required' }
           const result = await dispatchWorkflowT3({
             db: prisma, actor: actorContext, admission: input.humanAuthorityAdmission, id, version,
-            ticketId, node, cursor: frame.cursor, plan: cursor.plan, document, documents: frame.documents,
+            ticketId, node, render, encryption: input.encryption, cursor: frame.cursor, plan: cursor.plan, document, documents: frame.documents,
             request: delivery('ticket'), path: frame.path,
             prompts: new Map(await Promise.all([...frame.documents].map(async ([key, doc]) =>
               [key, node.type === 't3_session' ? await render(node.prompt, doc) : ''] as const))),

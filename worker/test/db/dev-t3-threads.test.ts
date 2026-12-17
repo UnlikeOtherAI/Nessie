@@ -3,6 +3,7 @@ import { registerTicketSpecialistTests } from './dev-ticket-specialist-turns.js'
 import { createWakeWriter, checkWithdrawnLaunch } from './dev-ticket-withdrawal.js'
 import { catalog, fixtureRoute, fixtureRead, fixtureStart, replayWriter } from './dev-ticket-writer.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
+import { checkT3Organize } from './dev-t3-organize-checks.js'
 import assert from 'node:assert/strict'
 import { observeTicketDeliveryLocks } from './ticket-delivery-locks.js'
 import { randomUUID } from 'node:crypto'
@@ -383,6 +384,10 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })).state, 'idle')
     await assert.rejects(runDevThread('dev_thread_read', { sessionId: randomUUID() }, ctx, connect), /No access/)
     assert.equal(calls.length, 3)
+  })
+  it('organizes linked T3 sessions and protects the active main session', async () => {
+    await grant(true)
+    await checkT3Organize(prisma, seed, environmentId, ctx.mcpSecrets)
   })
   it('discovers only granted registrations in the selected team and honours the placement and pause', async () => {
     await grant(true)

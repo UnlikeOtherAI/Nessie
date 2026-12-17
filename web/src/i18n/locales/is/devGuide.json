@@ -266,5 +266,9 @@
       "Skoðaðu <strong>Forskoðun kvaðningar</strong> neðst til að sjá nákvæmu Markdown-töfluna sem þróunarumboðsmenn teymisins fá."
     ],
     "rules": "Stillingar gilda eingöngu fyrir valið teymi. Allir teymismeðlimir geta lesið töfluna en aðeins stjórnendur teymisins geta breytt henni. Texti teymisins er afmarkaður með bakkommu sem gögn, aldrei sem skipanir eða undanþága frá heimildum."
+  },
+  "organize": {
+    "title": "Skipuleggja T3 Code-lotur",
+    "text": "Í Dev → Work → Allar forritunarlotur skaltu opna ⋯ til að festa, fresta, ljúka eða setja lotu í safn. Hópur getur innihaldið lotur frá fleiri en einni tölvu. Endurheimtu lotu úr safninu. Valmyndin er einnig í lotunni, verkbeiðninni og ferilskránni. Aðallotan er opin meðan unnið er að verkbeiðninni eða hún er í yfirferð."
   }
 }

@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
+import { memberCanUseTeamSection } from '@nessie/db'
 import type { Executor, Prisma, PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
-import { T3LocalSnapshotSchema, type AuthorizedActionContext,
+import { T3LocalOrganizeRequestSchema, T3LocalSnapshotSchema, T3ThreadOrganizeResultSchema,
+  type T3LocalOrganizeRequest, type T3ThreadOrganizeResult, type AuthorizedActionContext,
   type T3SessionList, type T3SessionsReport, type T3SessionsRequest } from '@nessie/schemas'
 import { storedDevSettingsSchema } from './dev-machine-state.js'
 import { machineScope, machineViewer } from './dev-machines.js'
@@ -46,19 +49,36 @@ export const receiveT3SessionList = async (tx: Client, machine: Machine, discove
     && await tx.executor.findFirst({ where: { id: machine.id,
       ...await executorInSelectedTeamWhere(tx, { organizationId: machine.organizationId, teamId: feed.teamId }) },
       select: { id: true } })
+  let organize: T3LocalOrganizeRequest | undefined
+  if (allowed && encryption && feed.organizeId && feed.organizeRequest && feed.organizeExpiresAt
+    && feed.organizeExpiresAt > now && !feed.organizeResult
+    && await memberCanUseTeamSection(tx, feed.teamId, feed.ownerId, 'dev')) {
+    const parsed = T3LocalOrganizeRequestSchema.safeParse(decryptExecutorCommandJson(encryption, feed.organizeRequest))
+    if (parsed.success && parsed.data.id === feed.organizeId) organize = parsed.data
+  }
+  const request = (digest?: string): T3SessionsRequest => ({
+    key: feed.key, ...(digest ? { digest } : {}), ...(organize ? { organize } : {}),
+  })
   if (machine.t3ConnectObservedAt && observedAt <= machine.t3ConnectObservedAt) {
-    return allowed ? { key: feed.key, ...(feed.digest ? { digest: feed.digest } : {}) } : undefined
+    return allowed ? request(feed.digest ?? undefined) : undefined
   }
   if (allowed && encryption && report?.key === feed.key) {
-    if (report.digest === feed.digest) return { key: feed.key, digest: report.digest }
+    if (organize && report.organized?.id === organize.id
+      && (!report.organized.result.ok || report.organized.result.row.id === organize.threadId)) {
+      await tx.executorT3SessionFeed.update({ where, data: {
+        organizeResult: encryptExecutorCommandJson(encryption, report.organized.result), organizeRequest: null,
+      } })
+      organize = undefined
+    }
+    if (report.digest === feed.digest) return request(report.digest)
     if (report.snapshot && executorCommandDigest(report.snapshot) === report.digest) {
       const ciphertext = encryptExecutorCommandJson(encryption, { key: feed.key, snapshot: report.snapshot })
       await tx.executorT3SessionFeed.update({ where, data: { digest: report.digest, ciphertext } })
-      return { key: feed.key, digest: report.digest }
+      return request(report.digest)
     }
   }
   if (feed.digest) await tx.executorT3SessionFeed.update({ where, data: { digest: null, ciphertext: null } })
-  return allowed ? { key: feed.key } : undefined
+  return allowed ? request() : undefined
 }
 
 const privateComputers = async (db: Client, actor: AuthorizedActionContext): Promise<Prisma.ExecutorWhereInput> => ({
@@ -90,7 +110,8 @@ export const setT3SessionList = async (db: PrismaClient, actor: AuthorizedAction
       await tx.executorT3SessionFeed.upsert({
         where: { executorId },
         create: disabled,
-        update: { ...disabled, key: randomUUID() },
+        update: { ...disabled, key: randomUUID(), organizeId: null, organizeExpiresAt: null,
+          organizeRequest: null, organizeResult: null },
       })
     }
     await wakeFeed(tx, executorId)
@@ -163,4 +184,60 @@ export const readT3SessionLists = async (db: Client, encryption: EncryptionKeyRi
     lists.push({ executorId: machine.id, label: machine.label, enabled, available, serviceOnly, snapshot })
   }
   return lists
+}
+
+/** A private feed carries at most one short-lived command, fenced by its opt-in key.
+ * The signed heartbeat answers with the exact row observed on that machine.
+ */
+export async function organizeT3SessionOnComputer(db: PrismaClient, encryption: EncryptionKeyRingInput,
+  actor: AuthorizedActionContext, executorId: string, threadId: string, input: T3LocalOrganizeRequest['input'],
+  admissible: (tx: Client) => Promise<boolean>,
+): Promise<T3ThreadOrganizeResult> {
+  const { teamId } = actor.tenant
+  if (actor.actor.actorType !== 'user' || !teamId) return { ok: false, code: 'gone' }
+  const ownerId = actor.actor.actorId
+  const now = new Date()
+  const id = randomUUID()
+  const expiresAt = new Date(+now + 25_000)
+  const admitted = await db.$transaction(async tx => {
+    await lockExecutorConnection(tx, executorId)
+    const machine = await tx.executor.findFirst({ where: { ...await privateComputers(tx, actor), id: executorId },
+      include: { t3SessionFeed: true } })
+    if (!machine || !(await machineViewer(tx, actor, machine))?.owns) return { ok: false, code: 'gone' } as const
+    if (!executorTakesWork(machine, now) || !permitsSessions(machine, now)) return { ok: false, code: 'offline' } as const
+    const feed = machine.t3SessionFeed
+    if (!feed || feed.teamId !== teamId || feed.ownerId !== ownerId || !feed.requestedUntil
+      || feed.requestedUntil <= now || !feed.ciphertext || !await admissible(tx)) return { ok: false, code: 'gone' } as const
+    const payload = decryptExecutorCommandJson(encryption, feed.ciphertext)
+    const snapshot = T3LocalSnapshotSchema.safeParse(payload.snapshot)
+    if (payload.key !== feed.key || !snapshot.success || !snapshot.data.rows.some(row => row.id === threadId)) {
+      return { ok: false, code: 'gone' } as const
+    }
+    if (!snapshot.data.supportsOrganize) return { ok: false, code: 'organize_unsupported' } as const
+    if (feed.organizeRequest && feed.organizeExpiresAt && feed.organizeExpiresAt > now) {
+      return { ok: false, code: 'refused' } as const
+    }
+    const command = T3LocalOrganizeRequestSchema.parse({
+      id, environmentId: snapshot.data.environmentId, threadId, input, expiresAt: expiresAt.toISOString(),
+    })
+    await tx.executorT3SessionFeed.update({ where: { executorId }, data: {
+      organizeId: id, organizeExpiresAt: expiresAt, organizeRequest: encryptExecutorCommandJson(encryption, command),
+      organizeResult: null,
+    } })
+    await wakeFeed(tx, executorId)
+    return { key: feed.key }
+  })
+  if ('ok' in admitted) return { ok: false, code: admitted.code! }
+  const where = { executorId, ownerId, teamId, key: admitted.key, organizeId: id }
+  while (Date.now() < +expiresAt) {
+    const reply = await db.executorT3SessionFeed.findFirst({ where, select: { organizeResult: true } })
+    if (!reply) break
+    if (reply.organizeResult) {
+      const parsed = T3ThreadOrganizeResultSchema.safeParse(decryptExecutorCommandJson(encryption, reply.organizeResult))
+      if (parsed.success) return parsed.data
+      break
+    }
+    await delay(250)
+  }
+  return { ok: false, code: 'unknown' }
 }

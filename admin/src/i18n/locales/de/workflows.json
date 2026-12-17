@@ -500,6 +500,8 @@
     "schedule": "Zeitplan",
     "tool_web_search": "Websuche",
     "tool_web_fetch": "Webseite abrufen",
-    "tool_dev_thread_publish": "Pull Request veröffentlichen"
+    "tool_dev_thread_publish": "Pull Request veröffentlichen",
+    "tool_dev_thread_organize": "T3-Sitzung organisieren",
+    "tool_dev_thread_group": "T3-Sitzung gruppieren"
   }
 }

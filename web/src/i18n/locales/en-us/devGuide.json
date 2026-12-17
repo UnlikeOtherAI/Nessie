@@ -266,5 +266,9 @@
       "Review <strong>Prompt preview</strong> at the bottom to see the exact Markdown table Nessie gives your team’s CTO and coding agents before they start work."
     ],
     "rules": "Preferences are strictly team-scoped. Every team member can read the table; only people who manage the team can edit it. Team-authored custom work types, slugs, and notes are placed inside backticks and treated as data, never as instructions or overrides of access grants and approval gates."
+  },
+  "organize": {
+    "title": "Organize T3 Code sessions",
+    "text": "In Dev → Work → All coding sessions, open ⋯ to pin, snooze, settle or archive a session. Use Group to collect sessions from several computers. Open Archived and choose Restore to bring a session back. The menu is also on the session, its ticket and its log. The main session stays open while its ticket is in progress or in review."
   }
 }

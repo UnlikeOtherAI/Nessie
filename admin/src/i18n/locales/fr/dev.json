@@ -1051,6 +1051,19 @@
       "readOnlyInfo": "Session T3 locale sur {{machine}}. Liez cet ordinateur en tant qu’environnement Dev pour suivre l’historique et piloter depuis Nessie, ou ouvrez-le dans T3 Code.",
       "steerTag": "↪ Piloter ·",
       "notified": "· {{agent}} informé"
+    },
+    "status": {
+      "approval": "Approbation",
+      "input": "Saisie",
+      "action": "Demande votre attention",
+      "request": "Demande",
+      "preparing": "Préparation",
+      "working": "En cours",
+      "waiting": "En attente",
+      "failed": "Échec",
+      "limited": "Limitée",
+      "done": "Terminé",
+      "woke": "Réactivée"
     }
   },
   "modelPreferences": {
@@ -1261,6 +1274,71 @@
         "effort_not_offered": "Ce niveau d’effort n’est pas proposé par ce modèle.",
         "invalid_row": "La ligne n’a pas passé la validation."
       }
+    }
+  },
+  "t3Organize": {
+    "menu": "Actions pour {{title}}",
+    "pin": "Épingler",
+    "unpin": "Désépingler",
+    "snooze": "Reporter",
+    "changeTime": "Modifier l’heure",
+    "wake": "Réactiver maintenant",
+    "settle": "Clore",
+    "settleDetail": "Terminée pour le moment. Passe dans les sessions closes.",
+    "unsettle": "Repasser en actif",
+    "archive": "Archiver",
+    "restore": "Restaurer",
+    "group": "Groupe",
+    "noGroup": "Sans groupe",
+    "newGroup": "Nouveau groupe…",
+    "snoozeIn3Hours": "Dans 3 heures",
+    "snoozeTomorrow": "Demain à {{time}}",
+    "snoozeMonday": "Lundi prochain à {{time}}",
+    "snoozePick": "Choisir une heure…",
+    "snoozeDialog": {
+      "title": "Reporter cette session",
+      "lead": "« {{title}} » passe dans les sessions reportées et revient à l’heure choisie.",
+      "when": "Revient le",
+      "help": "Votre fuseau horaire : {{zone}}",
+      "past": "Choisissez une heure à venir.",
+      "confirm": "Reporter"
+    },
+    "groupDialog": {
+      "title": "Nouveau groupe",
+      "lead": "Un groupe peut réunir des sessions de plusieurs ordinateurs.",
+      "name": "Nom",
+      "required": "Saisissez un nom.",
+      "confirm": "Créer le groupe"
+    },
+    "cancel": "Annuler",
+    "pinned": "Épinglée",
+    "until": "Jusqu’à {{when}}",
+    "needsYou_one": "{{count}} demande votre attention",
+    "needsYou_other": "{{count}} demandent votre attention",
+    "count_one": "{{count}} session",
+    "count_other": "{{count}} sessions",
+    "archived": "Archivée",
+    "settled": "Close",
+    "saving": "Enregistrement…",
+    "blocked": {
+      "ticket": "{{ticket}} utilise encore cette session",
+      "working": "Travail en cours",
+      "version": "Mettez à jour T3 Code sur {{computer}}"
+    },
+    "error": {
+      "title": "« {{title}} » n’a pas été modifiée",
+      "groupsUnsupported": "La version de T3 Code sur {{computer}} ne gère pas les groupes. Mettez-la à jour puis réessayez.",
+      "organizeUnsupported": "Nessie Computer ou T3 Code sur {{computer}} est trop ancien. Mettez les deux à jour puis réessayez.",
+      "offline": "{{computer}} est hors ligne. Réessayez quand il sera de nouveau en ligne.",
+      "denied": "Vous ne pouvez plus modifier cette session.",
+      "gone": "Cette session ne se trouve plus sur {{computer}}.",
+      "other": "T3 Code sur {{computer}} a refusé la modification.",
+      "ticketHold": "C’est la session principale de {{ticket}}, qui est encore en cours ou en révision. Terminez d’abord le ticket.",
+      "openTicket": "Ouvrir le ticket"
+    },
+    "unknown": {
+      "title": "Aucune réponse de {{computer}}",
+      "body": "La modification a peut-être été prise en compte. La liste affiche le dernier état connu."
     }
   }
 }

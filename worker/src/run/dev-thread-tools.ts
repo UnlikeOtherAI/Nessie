@@ -6,7 +6,7 @@ import { launchConversationScope } from './executor-host-output.js'
 import type { Prisma } from '@prisma/client'
 import { recoverTicketThread } from './dev-ticket-recovery.js'
 import { provisionDecision } from './dev-ticket-provision.js'
-import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads } from '@nessie/executor-manage'
+import { checkT3Organize, liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, t3OrganizeFailureText, t3TicketOrganizePolicy } from '@nessie/executor-manage'
 import { launchTicketThread } from './dev-ticket-launch.js'
 import { currentWriter, readWriter, recordThreadEvidence } from './dev-ticket-writer.js'
 import { publication, publishTicket } from './dev-ticket-pull-request.js'
@@ -15,6 +15,7 @@ import { z } from 'zod'
 import { DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog } from '@nessie/mcp-manage'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { settleDevThreadSend } from './dev-thread-send-receipt.js'
+import { runDevThreadOrganize } from './dev-thread-organize.js'
 import { authorizeDevThread } from './dev-thread-authority.js'
 
 const id = z.string().uuid()
@@ -27,6 +28,7 @@ const requestScope = (auth: Awaited<ReturnType<typeof authorizeDevThread>>) => (
 
 export async function runDevThread(name: string, args: unknown, ctx: BuiltinToolRuntimeContext,
   connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces(ctx.prisma)) {
+  if (name === 'dev_thread_organize' || name === 'dev_thread_group') return runDevThreadOrganize(name, args, ctx, connect)
   const { prisma, mcpSecrets } = ctx
   if (name === 'dev_thread_provision') return provisionDecision(ctx, args)
   if (!mcpSecrets) throw new Error('T3 Code connections are unavailable.')
@@ -207,6 +209,10 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         if (!writer) throw new Error('No writer reservation for this session.')
         await prisma.$transaction(async tx => {
           await currentWriter(tx, writer, link, readRoutes, true)
+          if (input.retire) {
+            const refusal = checkT3Organize({ action: 'archive' }, await t3TicketOrganizePolicy(tx, link), false)
+            if (refusal) throw new Error(t3OrganizeFailureText(refusal))
+          }
           if (coordinated) await stopCoordination(tx, writer, input.requestKey)
           if (coordinated && !input.retire) await tx.devTicketWriter.update({ where: { id: sessionId },
             data: { checkedAt: null } })

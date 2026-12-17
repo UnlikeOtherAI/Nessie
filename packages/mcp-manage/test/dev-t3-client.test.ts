@@ -122,3 +122,22 @@ test('ticket coordination queues guidance and answers only the addressed user-in
     threadId: 'writer', requestId: 'question', action: 'respond', answers: { field: 'Reuse the existing view.' },
   } })
 })
+
+test('T3 group discovery gives a typed refusal on older servers', async () => {
+  const client = new DevT3Client(async () => { throw new Error('unexpected call') }, async () => {},
+    async () => [{ name: 't3_thread_organize' }])
+  await assert.rejects(client.organizeThread('mine', { action: 'ungroup' }), { code: 'groups_unsupported' })
+})
+
+test('a group move clears the old group then assigns the exact T3 group', async () => {
+  const calls: unknown[] = []
+  const client = new DevT3Client(async (tool, args) => {
+    calls.push([tool, args])
+    return { isError: false, content: [], structuredContent: { sequence: 4 } }
+  }, async () => {}, async () => [{ name: 't3_thread_group' }])
+  await client.organizeThread('mine', { action: 'group', group: { id: 'new', name: 'Docs', color: 'blue' } }, 'old')
+  assert.deepEqual(calls, [
+    ['t3_thread_group', { threadId: 'mine', action: 'ungroup' }],
+    ['t3_thread_group', { threadId: 'mine', action: 'group', group: { id: 'new', name: 'Docs' } }],
+  ])
+})

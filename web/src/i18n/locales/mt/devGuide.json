@@ -266,5 +266,9 @@
       "Irrevedi <strong>Previżjoni tal-prompt</strong> fil-qiegħ biex tara t-tabella Markdown eżatta li jirċievu l-aġenti tat-tim."
     ],
     "rules": "Il-preferenzi japplikaw strettament għat-tim magħżul. Kull membru jista’ jaqra t-tabella; min jimmaniġġja t-tim biss jista’ jibdilha. Testi miktuba mit-tim jitqiegħdu bejn backticks bħala data biss u qatt ma jaqbżu permessi jew approvazzjonijiet."
+  },
+  "organize": {
+    "title": "Organizza s-sessjonijiet ta’ T3 Code",
+    "text": "F’Dev → Work → Is-sessjonijiet kollha tal-kodiċi, iftaħ ⋯ biex twaħħal, tipposponi, tagħlaq jew tarkivja sessjoni. Grupp jista’ jiġbor sessjonijiet minn diversi kompjuters. Irrestawra sessjoni mill-arkivju. Il-menu jinsab ukoll fis-sessjoni, fil-biljett u fir-reġistru. Is-sessjoni ewlenija tibqa’ miftuħa waqt li l-biljett ikun għaddej jew qed jiġi rivedut."
   }
 }
