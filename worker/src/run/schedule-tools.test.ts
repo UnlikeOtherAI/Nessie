@@ -281,6 +281,13 @@ test('list_scheduled_tasks reports nothing when empty', async () => {
   const prisma = makeFakePrisma({ findManyTriggers: [] })
   const result = await runListScheduledTasksTool(makeContext(prisma))
   assert.match(result.outputPreview, /no scheduled tasks/i)
+  assert.doesNotMatch(result.outputPreview, /list_watches/, 'only the Personal Assistant has watches')
+})
+
+test('list_scheduled_tasks points the Personal Assistant at its arrival watches', async () => {
+  const prisma = makeFakePrisma({ findManyTriggers: [] })
+  const result = await runListScheduledTasksTool(makeContext(prisma, { agentKind: 'personal_assistant' }))
+  assert.match(result.outputPreview, /no scheduled tasks\.\nArrival watches .* list_watches lists them\./i)
 })
 
 test('list_scheduled_tasks formats existing schedules', async () => {

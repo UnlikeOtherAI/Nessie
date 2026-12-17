@@ -39,7 +39,10 @@ working only in the person's own live turn:
   because watching every message in an account would wake the assistant for
   each one. A Slack thread needs its conversation. An IMAP mailbox has no
   thread ids, so a watch there names senders.
-- `list_watches` lists the person's watches with their state.
+- `list_watches` lists the person's watches with their state. The watch tools
+  load on demand, while `list_scheduled_tasks` is always loaded, so a
+  "what are you watching?" question tends to reach the schedule list first.
+  For the Personal Assistant that list ends by pointing at `list_watches`.
 - `stop_watch` ends one.
 
 `resolveWatchAccount` (`worker/src/run/watch-accounts.ts`) picks the account.
