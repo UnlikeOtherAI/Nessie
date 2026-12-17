@@ -14,6 +14,7 @@ import { mailAutomationSettings, type MailAutomationDependencies, type MailAutom
 import { emailTriggerAgent, emailTriggerIncomingActions, readClientsEmailTriggerSources, readEmailTriggerSetupOptions } from './email-trigger-sources.js'
 import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 import { prepareEmailTriggerAuthority } from './email-trigger-authority.js'
+import { announceConversationPlaces, triggerConversationPlace } from './agent-conversation-announce.js'
 
 const unavailable = () => new EmailTriggerSetupError('EMAIL_TRIGGER_UNAVAILABLE',
   'This agent or registered email account is not available in your selected team.', 404)
@@ -118,7 +119,7 @@ export const configureEmailTrigger = async (
     ledgerSigningConfigured: loadLedgerIdentitySettings() !== null })
   if (capture.kind !== 'captured') throw unavailable()
   const writeAuthority = await prepareEmailTriggerAuthority(deps.prisma, viewer, actor)
-  return deps.prisma.$transaction(async tx => {
+  const watch = await deps.prisma.$transaction(async tx => {
     if (input.account.kind === 'mailbox') {
       await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${input.account.id}::uuid FOR UPDATE`
     } else await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${input.account.id}::uuid FOR UPDATE`
@@ -190,4 +191,9 @@ export const configureEmailTrigger = async (
     return { kind: 'trigger' as const, trigger: mapTriggerRecord(stamped),
       incomingMailActions: incoming }
   })
+  // A re-save keeps the watch where it reports, so its one place is announced once it commits.
+  if (deps.realtime) {
+    await announceConversationPlaces(deps.realtime, [await triggerConversationPlace(deps.prisma, watch.trigger.id)])
+  }
+  return watch
 }

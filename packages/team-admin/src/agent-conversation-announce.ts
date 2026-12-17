@@ -2,7 +2,6 @@ import { Prisma } from '@prisma/client'
 
 import type { PrismaLike } from './agent-conversation-access.js'
 import { loadAgentDirectRoom } from './agent-direct-room.js'
-import { isThreadReportedInto } from './agent-reported-conversation.js'
 import { triggerReportThreadId } from './agent-trigger-route.js'
 import { publishConversationUpdated } from './conversation-title.js'
 import { feedVisibleMessageSql } from './feed-visible-message.js'
@@ -12,9 +11,10 @@ import { feedVisibleMessageSql } from './feed-visible-message.js'
  * (docs/plans/2026-12-17-agent-conversation-organisation.md → Doors,
  * "Realtime"). A conversation is listed once something visible is said in
  * it, and named by what reports into it, so two server facts change a list
- * that no `message.new` alone tells the admin: a bound or report conversation
- * gets its first visible message, and a trigger that reports into an agent
- * DM is created, edited, retired or deleted. Each is announced once, after
+ * that no `message.new` alone tells the admin: a conversation automation
+ * writes in gets its first visible message, and a trigger that reports into
+ * an agent DM is created, edited, paused, resumed, retargeted, retired or
+ * deleted. Each is announced once, after
  * its commit, as the content-free `conversation.updated` on the room's scope;
  * the admin refetches that agent's lists, its trigger reads and the
  * conversation's sources. Best effort: a dropped event costs a refresh, so
@@ -38,11 +38,13 @@ const placeOfThread = async (db: PrismaLike, threadId: string): Promise<Conversa
 }
 
 /**
- * Announce a bound or report conversation whose first visible message was
- * written at or after `since` (the start of the work that wrote it: an
- * automation run, a ticket card). A conversation already spoken in before
- * was listed then, and is not announced again. The function a writer of
- * such a message calls once, after its commit.
+ * Announce an agent-DM conversation whose first visible message was written
+ * at or after `since` (the start of the work that wrote it: an automation
+ * run, a ticket card). A conversation already spoken in before was listed
+ * then, and is not announced again. Whether something still reports into it
+ * is not asked: a source moved or retired while its run was writing leaves a
+ * conversation that is listed all the same. The function a writer of such a
+ * message calls once, after its commit.
  */
 export const announceFirstVisibleMessage = async (
   db: PrismaLike,
@@ -55,7 +57,6 @@ export const announceFirstVisibleMessage = async (
       WHERE m.thread_id = ${input.threadId}::uuid AND ${feedVisibleMessageSql('m')}
       ORDER BY m.created_at ASC LIMIT 1`)
     if (!first || first.createdAt < input.since) return
-    if (!await isThreadReportedInto(db, input.threadId)) return
     const place = await placeOfThread(db, input.threadId)
     if (place) await publishConversationUpdated(realtime, place)
   } catch (error) {

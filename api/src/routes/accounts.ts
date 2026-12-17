@@ -241,7 +241,8 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       }
       const write = method === 'PUT' ? parseInput(MailAutomationSettingsInputSchema, request.body, reply) : undefined
       if (method === 'PUT' && !write) return reply
-      const settings = await mailAutomationSettings(deps, accountViewer(actor, deps), actor, target, write ?? undefined)
+      const settings = await mailAutomationSettings({ ...deps, realtime: deps.realtimeHub },
+        accountViewer(actor, deps), actor, target, write ?? undefined)
       if (settings === 'forbidden' || settings === 'invalid') {
         sendApiError(reply, settings === 'forbidden' ? 403 : 409, 'MAIL_AUTOMATION_REFUSED',
           'Choose an agent that currently has permission to use this mailbox in this team.')

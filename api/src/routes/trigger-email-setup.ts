@@ -67,8 +67,8 @@ export const registerEmailTriggerSetupRoutes = (app: FastifyInstance, deps: Rout
     const body = parseInput(EmailTriggerSetupSchema, request.body, reply)
     if (!params || !body) return reply
     try {
-      const result = await configureEmailTrigger({ prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing },
-        accountViewer(actor, deps), actor, params.agentId, body)
+      const result = await configureEmailTrigger({ prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
+        realtime: deps.realtimeHub }, accountViewer(actor, deps), actor, params.agentId, body)
       return createApiResponse(EmailTriggerSetupResultSchema.parse(result))
     } catch (error) {
       if (handleSetupError(reply, error)) return reply

@@ -33,7 +33,8 @@ export const runEmailTriggerSetupTool = async (
   const viewer = { organizationId: member.organizationId, teamId: member.teamId,
     userId: member.userId, isManager: member.isOrganizationAdmin }
   const mailDeps = { prisma: context.prisma,
-    encryptionKeyRing: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing() }
+    encryptionKeyRing: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
+    realtime: context.realtimeTransport }
   const options = await readEmailTriggerSetupOptions(
     context.prisma, viewer, agentId, member.actorContext, undefined, mailDeps,
   )

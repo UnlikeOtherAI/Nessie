@@ -53,14 +53,17 @@ runDatabaseTest('a reported conversation is announced at its first visible messa
       { threadId: seed.secondChatId, since: new Date(first.getTime() + 1_000) })
     assert.equal(published.length, 1, 'a second message announces nothing')
 
-    // An ordinary chat nothing reports into, and a project room's thread, are no DM list's news.
+    // A DM conversation nothing reports into any more (its source moved or retired while the run wrote) is
+    // still listed at its first message; a project room's thread is no DM list's news.
     await say(seed.chatId, 'assistant', new Date(first.getTime() + 2_000))
     await announceFirstVisibleMessage(prisma, realtime,
       { threadId: seed.chatId, since: new Date(first.getTime() + 1_000) })
+    assert.equal(published.length, 2)
+    assert.deepEqual(published[1]?.data, { agentId: seed.agentId, channelId: seed.dmId, threadId: seed.chatId })
     await createSourceTrigger(prisma, seed, { targetChannelId: seed.roomId, targetThreadId: seed.roomThreadId })
     await say(seed.roomThreadId, 'assistant', new Date())
     await announceFirstVisibleMessage(prisma, realtime, { threadId: seed.roomThreadId, since })
-    assert.equal(published.length, 1, 'a chat nothing reports into, and another room, announce nothing')
+    assert.equal(published.length, 2, 'another room announces nothing')
   })
 })
 

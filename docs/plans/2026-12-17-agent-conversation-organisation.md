@@ -423,11 +423,17 @@ commit, when an agent DM's list changes:
 
 - a move: each conversation it touched, and `message.new` for each reference card; a repeat
   announces again, so a crash between commit and announcement leaves no screen stale;
-- a bound or report conversation's first visible message (`announceFirstVisibleMessage`), at the
-  end of work nobody waits on: an automation run, and a ticket card when its writer calls it;
-- a trigger whose report conversation is in an agent DM created, edited, retired or deleted
-  (`triggerConversationPlace` before and after, `announceConversationPlaces`): REST and MCP trigger
-  writes, `schedule_task` create, amend and cancel (`here` included), and the PA trigger tools.
+- an agent-DM conversation's first visible message (`announceFirstVisibleMessage`), at the end of
+  work nobody waits on: an automation run, and a ticket card when its writer calls it. Whether
+  something still reports into it is not asked, so a source moved or retired while its run wrote
+  still lists the conversation it wrote in;
+- a trigger whose report conversation is in an agent DM created, edited, paused, resumed,
+  reauthorised, retired or deleted (`triggerConversationPlace` before and after,
+  `announceConversationPlaces`): REST and MCP trigger writes, the pause, resume and reauthorise
+  routes, `schedule_task` create, amend and cancel (`here` included), the PA trigger tools, and
+  mail routing triggers placed or retargeted by mailbox rule settings (the accounts route, the MCP
+  account tool, the PA tool) and by email-trigger setup (`POST
+  /api/v1/workflows/agents/:agentId/email-trigger` and its PA tool).
 
 An ordinary chat turn runs no extra query. On `conversation.updated` the admin refetches the
 conversation, the agent's conversation lists (each conversation's sources sit under them), and
