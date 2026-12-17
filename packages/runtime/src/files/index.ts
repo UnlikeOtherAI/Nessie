@@ -347,8 +347,8 @@ export const createFileService = (deps: {
           if (options.unattachedOnly) return false
           throw new ReferencedAttachmentError()
         }
-        if (options.unattachedOnly && (locked.messageId || locked.emailMessageId || locked.commsMessageId
-          || locked.taskId || locked.taskCommentId || locked.executorCommandId || locked.knowledgePageId)) return false
+        if (locked.messageId || locked.emailMessageId || locked.commsMessageId || locked.taskId
+          || locked.taskCommentId || locked.executorCommandId || (options.unattachedOnly && locked.knowledgePageId)) return false
       }
       const removed = await tx.attachment.delete({ where: { id: attachment.id } })
       const usageScope = await resolveAttachmentStorageScope(tx, removed, scope)
@@ -415,8 +415,7 @@ export const createFileService = (deps: {
     organizationId,
     attribution,
   ) => {
-    // Scope is left to `deriveScope`'s email arm so a purge and the original
-    // store land on the same bucket even if a mailbox later moves team.
+    // Credit the same ledger scope as other deletions, even if the mailbox moved.
     const attachments = await prisma.attachment.findMany({
       where: { emailMessageId, organizationId },
       select: { id: true },
@@ -427,7 +426,7 @@ export const createFileService = (deps: {
   }
 
   return {
-    ...createThumbnailOps({ prisma, storage, deriveScope: (row) => deriveScope(row) }),
+    ...createThumbnailOps({ prisma, storage, deriveScope: (row) => resolveAttachmentStorageScope(prisma, row) }),
     ...createFileTransferOps({ prisma, storage, store: (input) => storeFile(input, true) }),
     // Public copies under the store's `public/` prefix, in ./public-objects.ts.
     ...createPublicObjectOps({ prisma, storage }),
