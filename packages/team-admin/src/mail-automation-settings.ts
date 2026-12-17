@@ -17,9 +17,7 @@ import { readMailAutomationFolders } from './mail-automation-folders.js'
 import { teamMailboxVisibleTo } from './mail-connection-settings-access.js'
 import { ensureMailRoutingTrigger } from './mail-automation-triggers.js'
 import { capturedMailAutomationMailboxWhere, prepareMailAutomationFolderBaselines } from './mail-automation-baselines.js'
-import {
-  announceConversationPlaces, triggerConversationPlace, type ConversationPlace,
-} from './agent-conversation-announce.js'
+import { announceConversationPlaces, triggerConversationPlace } from './agent-conversation-announce.js'
 
 export type MailAutomationDependencies = {
   prisma: PrismaClient
@@ -96,8 +94,16 @@ export const mailAutomationSettings = async (
   if (write && target.kind === 'mailbox' && !capturedMailbox) return null
   const baselines = capturedMailbox ? await prepareBaselines(deps, capturedMailbox, folders) : {}
   const setupAuthority = readerSetup ? await prepareEmailTriggerAuthority(deps.prisma, viewer, actor) : null
-  // The routing triggers a write touches, and where they reported before it, announced once it commits.
-  const placesBefore: Array<ConversationPlace | null> = []
+  // Where the write's routing triggers reported before it, announced with their places once it commits. Read
+  // before the transaction opens: the read swallows its own failure, and a statement that failed inside the
+  // transaction would abort it, so the save would fail on its next write.
+  const routedBefore = write && deps.realtime ? await (target.kind === 'comms'
+    ? deps.prisma.commsConnection.findFirst({ where: commsWhere, select: { mailAutomationSettings: true } })
+    : deps.prisma.mailboxConnection.findFirst({
+      where: capturedMailbox ? capturedMailAutomationMailboxWhere(capturedMailbox) : mailboxWhere,
+      select: { mailAutomationSettings: true } })) : null
+  const placesBefore = await Promise.all(Object.values(mailAutomationTeamSettings(routedBefore?.mailAutomationSettings,
+    viewer.teamId)?.routingTriggerIds ?? {}).map((id) => triggerConversationPlace(deps.prisma, id)))
   const touchedTriggerIds = new Set<string>()
   const result = await deps.prisma.$transaction(async (tx) => {
     if (target.kind === 'comms') {
@@ -143,10 +149,7 @@ export const mailAutomationSettings = async (
       ...(settings.inboxAgentIds ?? [])])
     const routingTriggerIds: Record<string, string> = {}
     if (write) {
-      for (const id of Object.values(current?.routingTriggerIds ?? {})) {
-        touchedTriggerIds.add(id)
-        placesBefore.push(await triggerConversationPlace(tx, id))
-      }
+      for (const id of Object.values(current?.routingTriggerIds ?? {})) touchedTriggerIds.add(id)
       const previousSelections = new Set([current?.defaultAction, ...Object.values(current?.folderActions ?? {}),
         ...(current?.inboxAgentIds ?? [])])
       const newAgentIds = []
