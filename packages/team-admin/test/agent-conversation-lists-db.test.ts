@@ -5,6 +5,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { parseProjectId, type AgentConversationListFilter } from '@nessie/schemas'
 
 import { AGENT_CONVERSATION_CANDIDATE_LIMIT } from '../src/agent-conversation-access.js'
+import { loadConversationRecordForUser } from '../src/agent-conversation-records.js'
 import { startAgentConversation } from '../src/agent-conversation-start.js'
 import { listAgentConversationsForUser, listAgentConversationSummariesForUser } from '../src/agent-conversation-tickets.js'
 import { withSourceRoom, createSourceTrigger, type SourceSeed } from './agent-source-conversation-fixture.js'
@@ -265,5 +266,56 @@ runDatabaseTest('a thousand conversations nobody has spoken in do not crowd a ch
       channelId: seed.dmId, agentId: seed.agentId, startedByUserId: seed.personId,
     })) })
     assert.deepEqual(ids(await list(prisma, seed, { channelId: seed.dmId })), [seed.chatId])
+  })
+})
+
+runDatabaseTest('Chats is the exact complement of Ongoing, General included', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const bound = await conversation(prisma, seed)
+    await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId, reportThreadId: bound.id })
+    await say(prisma, bound.id, 'Weekly review.', 'assistant')
+    await say(prisma, seed.generalId, 'hello all')
+    await say(prisma, seed.chatId)
+    for (const channelId of [seed.dmId, undefined]) {
+      const all = await listAll(prisma, seed, { ...(channelId ? { channelId } : {}) })
+      const only = await listAll(prisma, seed, { ...(channelId ? { channelId } : {}), filter: { bound: 'only' } })
+      const exclude = await listAll(prisma, seed, { ...(channelId ? { channelId } : {}), filter: { bound: 'exclude' } })
+      assert.deepEqual([...only, ...exclude].sort(), [...all].sort(), 'together they are the whole list')
+      assert.ok(!only.some((id) => exclude.includes(id)), 'and never both')
+      assert.ok(only.includes(bound.id) && !exclude.includes(bound.id))
+      if (all.includes(seed.generalId)) assert.ok(exclude.includes(seed.generalId), 'General is a chat, never Ongoing')
+    }
+  })
+})
+
+runDatabaseTest('ticket work is admitted as opening it is: both projects, by membership, in every room', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    await prisma.channelMember.createMany({ data: [seed.personId, seed.adminId].map((userId) => ({
+      channelId: seed.roomId, userId,
+    })), skipDuplicates: true })
+    const trigger = await createSourceTrigger(prisma, seed, { type: 'event', config: {}, name: 'Tickets' })
+    const work = await ticketThread(prisma, seed, { channelId: seed.roomId, projectId: seed.projectId,
+      triggerId: trigger.id })
+    const tickets = (userId: string, projectId = seed.projectId) => list(prisma, seed, {
+      userId, filter: { work: 'ticket', projectId: parseProjectId(projectId) },
+    })
+    const record = (userId: string) => loadConversationRecordForUser(prisma, {
+      organizationId: seed.organizationId, teamId: seed.teamId, threadId: work, userId,
+    })
+    assert.deepEqual(ids(await tickets(seed.personId)), [work])
+    assert.ok(await record(seed.personId), 'a member of the project reads the work thread record')
+
+    // An organisation admin reaches every project of the team, but ticket
+    // work opens by membership: not listed, not read, though the room is theirs.
+    assert.deepEqual(ids(await tickets(seed.adminId)), [], 'an admin who is no member does not list the work')
+    assert.equal(await record(seed.adminId), null, 'nor read it directly')
+
+    // The ticket moves to a project the person is no member of.
+    const moved = await prisma.project.create({ data: { name: 'Moved', organizationId: seed.organizationId } })
+    const task = await prisma.agentTicketWork.findFirstOrThrow({ where: { threadId: work }, select: { taskId: true } })
+    await prisma.task.update({ where: { id: task.taskId }, data: { projectId: moved.id } })
+    assert.deepEqual(ids(await tickets(seed.personId)), [], 'the ticket\'s current project counts too')
+    assert.equal(await record(seed.personId), null)
+    assert.deepEqual(ids(await tickets(seed.personId, moved.id)), [], 'a project the reader may not open lists nothing')
   })
 })

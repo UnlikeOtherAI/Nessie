@@ -1,10 +1,10 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { isAdminRole, type AgentConversationListFilter } from '@nessie/schemas'
 import type { LiveEntitlements } from '@nessie/runtime'
 
 import { notWorkspaceThreadWhere, reportedIntoThreadWhere } from './agent-reported-conversation.js'
 import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
-import { personReadableTaskWhere } from './task-access.js'
+import { ticketWorkspaceAdmissionWhere } from './ticket-workspace-admission.js'
 
 /**
  * What a conversation list narrows to by what its conversations are
@@ -14,9 +14,10 @@ import { personReadableTaskWhere } from './task-access.js'
  *
  * - No `work`: workspace threads are left out. Their doorways are the ticket,
  *   the document, the card, the Tickets tab and the agent's Activity page.
- * - `work`: only that kind of workspace of this agent. `ticket` goes through
- *   the ticket read gate (`personReadableTaskWhere`), and `projectId` narrows it
- *   to one project's; documents and event subjects belong to no project, so a
+ * - `work`: only that kind of workspace of this agent, by `threads.work_kind`.
+ *   `ticket` admits what opening the work thread admits
+ *   (`ticketWorkspaceAdmissionWhere`), and `projectId` narrows it to one
+ *   project's; documents and event subjects belong to no project, so a
  *   `projectId` beside them lists nothing.
  * - `bound`: `only` the conversations something reports into (Ongoing),
  *   `exclude` the rest. General is the room's own thread and never Ongoing.
@@ -37,30 +38,25 @@ export const resolveViewerIsOrganizationAdmin = async (
   return isAdminRole(member?.role)
 }
 
-const present = (key: string): Prisma.ThreadWhereInput => ({ metadata: { path: [key], not: Prisma.AnyNull } })
-
 const workWhere = async (
   prisma: Pick<PrismaClient, 'project'>,
   input: { agentId: string; filter: AgentConversationListFilter; viewer: ProjectViewer },
 ): Promise<Prisma.ThreadWhereInput> => {
   const { work, projectId } = input.filter
   if (work === undefined) return notWorkspaceThreadWhere
-  const ofAgent: Prisma.ThreadWhereInput = { agentId: input.agentId }
   if (work === 'ticket') {
-    return { AND: [ofAgent, { ticketWork: { some: {
-      agentId: input.agentId,
-      ...(projectId ? { projectId } : {}),
-      task: await personReadableTaskWhere(prisma, input.viewer),
-    } } }] }
+    return { AND: [{ agentId: input.agentId }, await ticketWorkspaceAdmissionWhere(prisma, {
+      viewer: input.viewer, agentId: input.agentId, ...(projectId ? { projectId } : {}),
+    })] }
   }
   if (projectId !== undefined) return { id: { in: [] } }
-  if (work === 'document') return { AND: [ofAgent, present('triggerId'), present('pageId')] }
-  return { AND: [ofAgent, { OR: [{ internalEventSubjects: { some: {} } }, present('internalEvent')] }] }
+  return { agentId: input.agentId, workKind: work }
 }
 
 const boundWhere = (bound: AgentConversationListFilter['bound']): Prisma.ThreadWhereInput[] => {
   if (bound === 'only') return [{ agentId: { not: null } }, reportedIntoThreadWhere()]
-  if (bound === 'exclude') return [{ NOT: reportedIntoThreadWhere() }]
+  // The exact complement of `only`: General (no agent) is always here.
+  if (bound === 'exclude') return [{ OR: [{ agentId: null }, { NOT: reportedIntoThreadWhere() }] }]
   return []
 }
 

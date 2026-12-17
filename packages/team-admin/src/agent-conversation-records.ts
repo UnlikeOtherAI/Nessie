@@ -17,6 +17,7 @@ import { resolveViewerIsOrganizationAdmin } from './agent-conversation-filters.j
 import { loadConversationSourceViews } from './agent-conversation-source-view.js'
 import { conversationThreadSelect, projectConversationSummary, resolveGeneralThreadAgentId,
   type ConversationThreadRow } from './agent-conversation-projection.js'
+import { admittedTicketWorkspaceOrOtherWhere } from './ticket-workspace-admission.js'
 export { DEFAULT_CONVERSATION_TITLE, conversationThreadSelect, type ConversationThreadRow } from './agent-conversation-projection.js'
 
 const ACTIVE_RUN_STATUSES = [
@@ -369,6 +370,10 @@ export const loadConversationRecordForUser = async (
       id: input.threadId,
       OR: [buildViewerThreadWhere(input.userId, input.organizationId, input.teamId),
         { channel: commsActivityChannelWhere(input) }],
+      // A ticket workspace reads only for whom opening it would (all rooms).
+      AND: [await admittedTicketWorkspaceOrOtherWhere(prisma, {
+        isOrganizationAdmin: false, organizationId: input.organizationId, teamId: input.teamId, userId: input.userId,
+      })],
     },
     select: conversationThreadSelect,
   })
