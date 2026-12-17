@@ -260,9 +260,10 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
       },
       create: async (args: { data: Record<string, unknown> }) => {
         createPageCalls.push(args.data)
-        return { id: options.page?.id ?? 'page-new', title: args.data['title'] }
+        return { id: options.page?.id ?? 'page-new', title: args.data['title'], projectId: args.data['projectId'] }
       },
     },
+    knowledgeChangeJournal: { updateMany: async () => ({ count: 1 }) },
     knowledgePageChunk: { deleteMany: async () => ({ count: 0 }) },
     knowledgePageVersion: {
       findFirst: async () => options.page?.versions[0] ?? null,
@@ -338,8 +339,9 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
       deleteMany: async () => ({ count: 0 }),
       createMany: async () => ({ count: 0 }),
     },
-    $queryRaw: async (sql?: TemplateStringsArray) => {
-      const query = Array.isArray(sql) ? sql.join('') : ''
+    $queryRaw: async (sql?: TemplateStringsArray | { sql: string }) => {
+      const query = sql && 'sql' in sql ? sql.sql : sql?.join('') ?? ''
+      if (query.includes('SELECT MAX(created_at) FROM agent_triggers')) return [{ time: now }]
       if (query.includes('FROM approval_requests')) return [{ status: 'pending' }]
       if (query.includes('AS pinned')) return [{ pinned: false }]
       return []
