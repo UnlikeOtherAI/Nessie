@@ -2,6 +2,7 @@ import { updateRepositoryTrigger } from './repository-trigger.js'
 import { EXPLICIT_START_DELIVERY } from './manual-trigger-delivery.js'
 import { mailRoutingTriggerWhere } from './mail-routing-trigger-access.js'
 import { withMailRoutingDestination } from './mail-automation-destination.js'
+import { isUntrustedInput } from '@nessie/schemas'
 import { validateSentryWebhookSettings } from './sentry-webhook-settings.js'
 import { captureBoardResearchAuthorization, boardResearchRuleDigest, BoardResearchAuthorityError, lockBoardResearchAgent } from './board-research-authority.js'
 import { enqueueBoardResearchDispatch } from './board-research-dispatch-job.js'
@@ -296,6 +297,11 @@ export const updateAgentTrigger = async (
     },
   })
   if (!existing) return null
+  if (isUntrustedInput(input.config) || (isUntrustedInput(existing.config)
+    && (input.config !== undefined || input.visibility === 'team'))) {
+    throw new TriggerConfigRefusalError([{ path: 'untrustedInput',
+      reason: 'Create a new webhook to change untrusted input routing or its visibility.' }])
+  }
   if (existing.managedSourceKey?.startsWith('repository:')) {
     return updateRepositoryTrigger(prisma, existing, input, options.actorContext?.tenant.teamId)
   }

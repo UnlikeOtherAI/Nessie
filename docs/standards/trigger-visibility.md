@@ -415,3 +415,46 @@ change invalidates it. For a UOA team, delivery uses the saved authorizer's
 current membership in that team. The Triggers page and trigger MCP reads show
 the count and a server-owned error category. Existing authority failures can
 still require reauthorization immediately. See the [post-deploy check](live-verification.md#separate-post-deploy-check).
+
+## Untrusted input
+
+On an agent, choose **Triggers → Webhook → Untrusted input**. Choose two to eight
+short categories. The optional DeepCRM destination takes an object slug and two
+distinct writable text field slugs. Use an object whose remaining required fields
+have defaults. These settings are fixed at creation. Create another trigger to
+change them. The trigger uses its owner's private history and admission, even
+on a team agent. It never starts a run, including through Run now or a retry.
+
+Send authenticated UTF-8 JSON to the endpoint in the trigger details. The
+ordinary key and signed webhook authentication rules apply. The limit is 16 KiB.
+Within a trigger, byte-identical bodies share a receipt for the life of the
+delivery. Include a source event ID in the JSON to distinguish identical events.
+A source can have up to 30 pending or newly accepted deliveries in a rolling
+minute. A full source returns 429 and a retry interval. Malformed, blank or
+oversized requests do not enter screening.
+
+The API commits the delivery, separate evidence and two jobs together. Both jobs
+carry only the delivery ID and operation. The private history shows the result.
+Opening the original makes a separate, uncached owner request. The original
+expires after seven days and a delayed job deletes it. The receipt keeps the
+SHA-256 of the original as its delivery key, time, source, model, rubric version,
+outcome and any category or confirmed CRM record ID.
+
+The worker rechecks the launch revision, visibility, binding and owner. Jev
+answers two fixed-choice questions in one request, with external data confined
+to the state. The screen considers malicious intent in any domain. An ordinary
+request to visit a website or a quote can be harmless. No link is followed.
+Structural obfuscation, uncertain or suspicious results, less than 90% confidence
+in a clear verdict, invalid output and unavailable screening prevent a write.
+There is no second model, document access, tool loop, memory, approval or resume.
+The confidence threshold is an initial routing choice. Measure false positives
+on representative labelled traffic before tuning it.
+
+On a clear result the owner can opt into one DeepCRM create under live team
+authority. Only an owner-defined category and a server-issued reference cross
+that boundary. Existing CRM automations can act on that record. Treat the
+category as influenced by the sender even when the verdict was clear. Require
+independent authorization for consequential downstream actions. No contact
+lookup, merge, update, message or free-text summary is part of intake. The
+worker reserves the attempt before calling DeepCRM. If confirmation is lost,
+check the CRM for the delivery reference before submitting a distinct event.

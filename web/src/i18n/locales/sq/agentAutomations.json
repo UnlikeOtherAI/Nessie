@@ -24,7 +24,7 @@
       "<strong>Orar</strong> — një herë në një kohë të caktuar, ose sipas një orari të përsëritur si <strong>E hënë–E premte 9:00</strong>, në zonën kohore që zgjidhni.",
       "<strong>Interval</strong> — çdo sa minuta, nga një ekzekutim i parë që zgjidhni, me një kufi opsional të <strong>Ndalo pas</strong>.",
       "<strong>Ngjarje</strong> — kur ndodh diçka në Nessie, si ndryshimi i gjendjes së një detyre, përfundimi i një rrjedhe pune, një koment i ri në faqen Facebook ose llogarinë Instagram të ekipit, ose kur marrësit hapin një buletin.",
-      "<strong>Webhook</strong> — kur një shërbim tjetër e thërret Nessie me çelësin e vet të aktivizuesit.",
+      "<strong>Webhook</strong> — kur një shërbim tjetër e thërret Nessie me çelësin e vet të aktivizuesit. Zgjidhni hyrjen e pabesuar për të renditur të dhënat pa nisur agjentin. Hyrjet e dyshimta presin shqyrtim. Ruajtja e kategorisë dhe referencës në DeepCRM mund të nisë automatizimet tuaja.",
       "<strong>Ndryshim biletë</strong> — kur një person i cakton një biletë agjentit ose e zhvendos në një kolonë fillimi pune. Çdo biletë merr fijen e vet të punës, dhe agjenti i dërgon atij personi një kartë <strong>Puna filloi</strong> në bisedën e tyre me të.",
       "<strong>Ndryshim dokumenti</strong> — pasi një person ruan një dokument projekti që agjenti e ndjek. Ai e shqyrton ndryshimin në një fije.",
       "<strong>Email i marrë</strong> — kur mbërrin mail në një kutì postare: <strong>Shqyrto emailin</strong>, <strong>Përgatit një përgjigje</strong> ose <strong>Përgjigju automatikisht</strong>.",

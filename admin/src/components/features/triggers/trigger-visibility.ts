@@ -30,6 +30,8 @@ export const triggerVisibilityIsChosen = (
   if (agent.agentKind === 'personal_assistant' || agent.visibility === 'private') return false
   if (!CHOICE_TYPES.includes(form.triggerType)) return false
   if (form.triggerType === 'event') return !form.email && form.internalEvent?.event === 'open'
+  if (form.triggerType === 'webhook'
+    && (form.webhook?.source === 'untrusted' || savedTrigger?.config?.untrustedInput != null)) return false
   return !(form.triggerType === 'webhook' && (savedTrigger
     ? savedTrigger.config?.sentry != null || savedTrigger.config?.repositorySource != null
     : form.webhook?.source === 'sentry' || form.webhook?.source === 'repository'))

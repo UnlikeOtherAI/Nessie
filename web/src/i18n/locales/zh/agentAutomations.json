@@ -24,7 +24,7 @@
       "<strong>计划</strong>——在设定时间运行一次，或按重复计划运行，例如<strong>工作日 9:00</strong>，时区由你选择。",
       "<strong>间隔</strong>——每隔若干分钟运行一次，从你选择的首次运行时间开始，可选择在<strong>停止于</strong>时间之后结束。",
       "<strong>事件</strong>——Nessie 中发生某事时触发，例如任务状态变更、工作流完成、团队的 Facebook 主页或 Instagram 账户出现新评论，或收件人打开新闻简报。",
-      "<strong>Webhook</strong>——另一项服务使用该触发器专属密钥调用 Nessie 时触发。",
+      "<strong>Webhook</strong>——另一项服务使用该触发器专属密钥调用 Nessie 时触发。 选择不受信任的输入即可在不启动智能体的情况下分类。可疑输入会保留供审核。你也可以将类别和参考编号保存到 DeepCRM，这可能会触发你设置的自动化流程。",
       "<strong>工单变更</strong>——有人把工单分配给智能体，或将其移入开始工作的列时触发。每张工单都有自己的工作线程，智能体会在与该人的对话中发送一张<strong>开始工作</strong>卡片。",
       "<strong>文档变更</strong>——有人保存智能体所监视的项目文档之后触发。智能体在线程中审阅该变更。",
       "<strong>收到邮件</strong>——邮箱收到邮件时触发：<strong>审阅邮件</strong>、<strong>准备回复</strong>或<strong>自动回复</strong>。",

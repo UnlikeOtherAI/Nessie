@@ -1,3 +1,4 @@
+import { processUntrustedInput } from './control/untrusted-input.js'
 import { INITIAL_TRIGGER_LAUNCH_REVISION } from '@nessie/db'
 import { registerMessageDeliverySubscriptions } from './worker-subscriptions-message-delivery.js'
 import { registerContentIndexingSubscriptions } from './worker-subscriptions-content-indexing.js'
@@ -29,7 +30,7 @@ import {
   RunExecuteJobPayloadSchema,
   TriggerEventDispatchJobPayloadSchema,
   TriggerHealthAlertJobPayloadSchema,
-  TRIGGER_WEBHOOK_DISPATCH_TOPIC,
+  TRIGGER_WEBHOOK_DISPATCH_TOPIC, UNTRUSTED_INPUT_TOPIC,
   TriggerWebhookDispatchJobPayloadSchema,
   WorkflowRunExecuteJobPayloadSchema,
   WorkflowRunFailureDispatchJobPayloadSchema,
@@ -409,6 +410,10 @@ subscribe(
     signal: abortSignal,
   },
 )
+subscribe(UNTRUSTED_INPUT_TOPIC, async job => {
+  await processUntrustedInput({ prisma, decisionClient, deepCrm,
+    humanAuthorityAdmission: deps.humanAuthorityAdmission }, job.payload)
+}, { signal: abortSignal })
 // Inbound webhook deliveries. The intake route verifies and acks; the fire
 // happens here, on the same seam the scheduler and event dispatch use
 // (docs/standards/horizontal-scaling/overview.md § 3).

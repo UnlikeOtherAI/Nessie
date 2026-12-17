@@ -1,4 +1,25 @@
 {
+  "intake": {
+    "name": "Entrada no fiable",
+    "scope": "Privado. Jev comprueba si hay intención maliciosa sin iniciar el agente, abrir enlaces ni leer tus archivos. Las entradas sospechosas o dudosas quedan aquí para su revisión.",
+    "categories": "De 2 a 8 categorías separadas por comas",
+    "create": "Crear un registro en DeepCRM para las entradas sin indicios de riesgo",
+    "automation": "Indica los identificadores del objeto y de dos campos de texto. Solo se guardan la referencia de entrega y la categoría. Tus automatizaciones del CRM pueden activarse.",
+    "objectType": "Identificador del objeto",
+    "titleField": "Identificador del campo de título",
+    "categoryField": "Identificador del campo de categoría",
+    "invalid": "Usa de 2 a 8 categorías breves y distintas con letras, números, espacios, guiones o guiones bajos. Para DeepCRM, usa campos de texto distintos e identificadores en minúsculas.",
+    "pending": "En análisis",
+    "clear": "Clasificada",
+    "suspicious": "Posible manipulación",
+    "uncertain": "Requiere revisión",
+    "unavailable": "Análisis no disponible",
+    "inactive": "El acceso o el activador ha cambiado",
+    "crmCreated": "Registro creado en el CRM",
+    "crmUnconfirmed": "Escritura sin confirmar. Comprueba DeepCRM antes de volver a intentarlo.",
+    "original": "Ver entrada original · se conserva 7 días",
+    "expired": "Entrada original no disponible"
+  },
   "repository": {
     "delete": "¿Eliminar este activador de Nessie? Se conservará el historial de entregas. Elimina por separado el webhook de {{repository}} que corresponda a {{hook}}.",
     "needsRepair": "Hay que reparar el remitente antes de verificarlo.",

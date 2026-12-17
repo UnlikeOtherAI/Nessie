@@ -442,7 +442,8 @@ export const TriggerEditorDialog = ({
 
           {form.triggerType === 'webhook' ? (
             <WebhookTriggerFields mode={mode} trigger={savedTrigger} webhookUrl={webhookUrl}
-              form={form} setForm={setForm}
+              form={form} setForm={form.webhook?.source === 'untrusted'
+                ? next => { setFormError(null); setForm(next) } : setForm}
               secret={webhookSigningSecret} setSecret={setWebhookSigningSecret} reconnect={webhookReconnect}
               conversion={signedConversion ? {
                 canSubmit: replacementValid && !signingSecretRejected, pending: isSubmitting,

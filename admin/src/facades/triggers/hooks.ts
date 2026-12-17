@@ -45,6 +45,13 @@ const invalidateTriggerViews = (client: QueryClient, changedTriggerId?: string) 
   }
 }
 
+export const useInputEvidence = (triggerId: string, deliveryId: string) =>
+  useApiQuery<{ body: string }>({
+    path: '/api/v1/workflows/triggers/' + triggerId + '/history/' + deliveryId + '/evidence',
+    queryKey: triggerKeys.evidence(triggerId, deliveryId),
+    gcTime: 0, retry: false,
+  })
+
 export const useTriggers = (enabled = true) =>
   useApiQuery<AgentTriggerRecord[]>({
     enabled,

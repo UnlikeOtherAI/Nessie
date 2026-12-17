@@ -58,11 +58,15 @@ if (-not $signTool) {
 }
 
 $metadataPath = Join-Path $env:RUNNER_TEMP "nessie-artifact-signing-$PID.json"
+# Signing runs unattended. When no other credential answers in time (a slow
+# Azure CLI on a busy machine), the client would otherwise open a browser
+# sign-in and wait for a person forever.
 $metadata = @{
   Endpoint = $env:NESSIE_ARTIFACT_SIGNING_ENDPOINT
   CodeSigningAccountName = $env:NESSIE_ARTIFACT_SIGNING_ACCOUNT
   CertificateProfileName = $env:NESSIE_ARTIFACT_SIGNING_PROFILE
   CorrelationId = $env:GITHUB_RUN_ID
+  ExcludeCredentials = @('InteractiveBrowserCredential')
 } | ConvertTo-Json
 
 try {

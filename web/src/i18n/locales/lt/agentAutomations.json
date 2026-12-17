@@ -24,7 +24,7 @@
       "<strong>Tvarkaraštis</strong> — vieną kartą nustatytu laiku arba kartojamai, pavyzdžiui <strong>Darbo dienomis 9:00</strong>, pasirinktoje laiko juostoje.",
       "<strong>Intervalas</strong> — kas tam tikras minučių skaičius, nuo pasirinkto pirmo paleidimo, neprivaloma iki laiko <strong>Sustabdyti po</strong>.",
       "<strong>Įvykis</strong> — kai Nessie įvyksta kas nors, pavyzdžiui pasikeičia užduoties būsena, baigiama darbo eiga, komandos Facebook puslapyje ar Instagram paskyroje atsiranda naujas komentaras ar gavėjai atidaro naujienlaiškį.",
-      "<strong>Webhook</strong> — kai kita paslauga iškviečia Nessie naudodama šio paleidiklio raktą.",
+      "<strong>Webhook</strong> — kai kita paslauga iškviečia Nessie naudodama šio paleidiklio raktą. Pasirinkite nepatikimą įvestį, kad duomenys būtų rūšiuojami nepaleidžiant agento. Įtartina įvestis paliekama peržiūrėti. Išsaugojus kategoriją ir nuorodą „DeepCRM“, gali prasidėti jūsų nustatyti automatiniai veiksmai.",
       "<strong>Užduoties pokytis</strong> — kai asmuo priskiria užduotį agentui arba perkelia ją į darbo pradžios stulpelį. Kiekviena užduotis gauna savo darbo giją, o agentas tam asmeniui savo pokalbyje siunčia kortelę <strong>Darbas pradėtas</strong>.",
       "<strong>Dokumento pokytis</strong> — po to, kai žmogus išsaugo projekto dokumentą, kurį agentas stebi. Agentas peržiūri pakeitimą gijoje.",
       "<strong>Gautas el. laiškas</strong> — kai į pašto dėžutę ateina laiškas: <strong>Peržiūrėti laišką</strong>, <strong>Parengti atsakymą</strong> arba <strong>Atsakyti automatiškai</strong>.",

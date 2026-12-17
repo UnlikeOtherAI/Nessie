@@ -6,6 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { isJsonRecord } from '@nessie/runtime'
 import Fastify, { type FastifyRequest } from 'fastify'
 
+import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
 import { registerTriggerIntakeRoutes } from '../src/routes/trigger-intake.js'
 import { mapTriggerDeliveryRecord } from '../src/services/trigger-shared.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -108,6 +109,7 @@ const parseHeaderValue = (value: string | string[] | undefined): string | undefi
 
 const createIntakeApp = async (prisma: PrismaClient) => {
   const app = Fastify()
+  registerRawBodyJsonParser(app)
   registerTriggerIntakeRoutes(app, {
     isJsonContentType: () => true,
     prisma,
@@ -314,4 +316,58 @@ test('a skipped delivery is reported under the exact key the ack returned', () =
     'and finds why the fire it was acked for did nothing',
   )
   assert.equal(reported.runId, undefined, 'a skip has no run to point at')
+})
+
+runDatabaseTest('private intake authenticates, reserves once and only queues opaque references', async () => {
+  const prisma = new PrismaClient()
+  const seed = await seedWebhookTrigger(prisma, { bind: true })
+  const app = await createIntakeApp(prisma)
+  const owner = randomUUID()
+  const post = (body: unknown, key = seed.webhookKey) => app.inject({
+    method: 'POST', url: '/api/triggers/webhook',
+    headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json', 'x-request-id': randomUUID() },
+    payload: JSON.stringify(body),
+  })
+  try {
+    await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { config: {
+      apiKey: seed.webhookKey, createdByUserId: owner, untrustedInput: { categories: ['A', 'B'] },
+    } } })
+    const body = { text: 'Check https://example.org', tool: 'ignored', triggerId: randomUUID() }
+    assert.equal((await post(body, 'invalid')).statusCode, 403)
+    assert.equal((await post({})).statusCode, 400)
+    assert.equal((await post({ text: 'x'.repeat(16384) })).statusCode, 413)
+    const responses = await Promise.all([post(body), post(body)])
+    assert.deepEqual(responses.map(r => r.statusCode), [202, 202])
+    assert.deepEqual(responses.map(r => r.json().data.existing).sort(), [false, true])
+    const rows = await prisma.agentTriggerDelivery.findMany({ where: { triggerId: seed.triggerId },
+      include: { evidence: true, run: true } })
+    assert.equal(rows.length, 1)
+    const [row] = rows
+    assert.ok(row)
+    assert.equal(row.historyAudience, owner)
+    assert.equal(row.run, null)
+    assert.equal(row.source, 'untrusted')
+    assert.equal(row.evidence?.body, JSON.stringify(body))
+    assert.equal(JSON.stringify(row.payload).includes(body.text), false)
+    assert.equal(await prisma.queueJob.count({ where: jobsForTrigger(seed.triggerId) }), 0)
+    const jobs = await prisma.queueJob.findMany({ where: { payload: { path: ['deliveryId'], equals: row.id } },
+      orderBy: { enqueuedAt: 'asc' } })
+    assert.deepEqual(jobs.map(job => job.payload), [
+      { deliveryId: row.id, operation: 'screen' }, { deliveryId: row.id, operation: 'expire' },
+    ])
+    assert.ok(jobs.every(job => job.topic === 'trigger.untrusted-input'))
+    assert.equal(jobs[1]?.enqueuedAt.getTime(), row.evidence?.expiresAt.getTime())
+    await prisma.agentTriggerDelivery.createMany({ data: Array.from({ length: 29 }, () => ({
+      triggerId: seed.triggerId, source: 'untrusted', dedupeKey: randomUUID(),
+    })) })
+    assert.equal((await post({ text: 'new' })).statusCode, 429)
+    assert.equal((await post(body)).statusCode, 202)
+  } finally {
+    const rows = await prisma.agentTriggerDelivery.findMany({ where: { triggerId: seed.triggerId } })
+    for (const row of rows) await prisma.queueJob.deleteMany({ where: { topic: 'trigger.untrusted-input',
+      payload: { path: ['deliveryId'], equals: row.id } } })
+    await app.close()
+    await cleanup(prisma, seed)
+    await prisma.$disconnect()
+  }
 })

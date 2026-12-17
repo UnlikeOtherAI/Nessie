@@ -244,6 +244,8 @@ test("Artifact Signing tool setup is bounded and avoids package-manager installa
   const signing = await readFile(resolve(repositoryDirectory, "scripts/sign-windows-artifact.ps1"), "utf8");
   assert.match(signing, /if \(\$env:NESSIE_ARTIFACT_SIGNING_CLIENT_ROOT\)/);
   assert.match(signing, /configured Artifact Signing client directory is unavailable/);
+  // Unattended signing must fail rather than open a browser sign-in and wait for a person.
+  assert.match(signing, /ExcludeCredentials = @\('InteractiveBrowserCredential'\)/);
 });
 
 test("Artifact Signing tool setup refuses an unpinned archive or unsigned library", {

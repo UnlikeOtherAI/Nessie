@@ -263,6 +263,7 @@ export { FINANCE_RESEARCH_REQUESTED_EVENT } from './internal-events/finance-rese
 export * from './internal-events/social-page-comment.js'
 export * from './internal-events/newsletter-activity.js'
 export * from './trigger-configs.js'
+export * from './untrusted-input.js'
 export * from './agent-reaction.js'
 // The package and template shapes themselves are `@nessie/schemas/agent-packages`, outside this index.
 export * from './agent-package-key.js'
