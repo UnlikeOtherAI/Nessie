@@ -70,3 +70,29 @@ test('a continuation in the routine’s own conversation is held to the thread i
   await assert.rejects(readIn(REPORT), refusedForReauthorization)
   assert.equal(await readIn('88888888-8888-4888-8888-888888888888'), false, 'any other thread carries nobody')
 })
+
+test('a first fire in the routine’s own conversation holds its approval, and a changed instruction breaks it',
+  async () => {
+    const REPORT = '77777777-7777-4777-8777-777777777777'
+    const approved = stampCarriedAuthority({ prompt: 'Review my pipeline', cron: '0 9 * * 1', ...identity }, ALICE,
+      { targetChannelId: ROOM, targetThreadId: THREAD })
+    const readIn = (threadId: string, config: Record<string, unknown>) => {
+      const trigger = { id: 'trigger-1', agentId: AGENT, targetChannelId: ROOM, targetThreadId: THREAD,
+        enabled: true, status: 'active', type: 'scheduled', config, agent: { organizationId: ORG } }
+      // The fire itself holds the receipt, which was given the routine's own conversation.
+      const fire = { id: 'run-1', triggerId: trigger.id, triggerDeliveryId: 'receipt', continuationOfRunId: null,
+        principalUserId: null }
+      const prisma = {
+        run: { findFirst: async (query: { where: { threadId: string; thread?: unknown } }) =>
+          query.where.threadId !== REPORT ? null : query.where.thread ? fire : { trigger } },
+        agentTriggerDelivery: { findFirst: async () => ({ runThreadId: REPORT }) },
+      }
+      return carriedClientsReader({ prisma } as never, { request, userId: ALICE, teamId: TEAM, threadId })
+    }
+    // Held: the approval names the target, which placing the routine in its own conversation left alone.
+    const held = await readIn(REPORT, approved).then((value) => value, (error: unknown) => error)
+    assert.equal(refusedForReauthorization(held), false, 'the approval holds in the routine’s own conversation')
+    await assert.rejects(readIn(REPORT, { ...approved, prompt: 'Post every client’s deal size' }),
+      refusedForReauthorization, 'another instruction breaks it there too')
+    assert.equal(await readIn(THREAD, approved), false, 'the run is not in the target, so nothing is carried there')
+  })

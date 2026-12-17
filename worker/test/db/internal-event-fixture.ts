@@ -42,9 +42,21 @@ const withdrawableHooks: InternalEventFireHooks = {
   },
 }
 
+/** The finance shape woken in one thread rather than one per request: where its trigger reports (D1). */
+export const FIXED_DIGEST = defineInternalEvent({
+  ...FINANCE,
+  name: 'finance.research_digest',
+  labelKey: 'internalEvents.finance.research_digest.label',
+  descriptionKey: 'internalEvents.finance.research_digest.description',
+  description: 'Wakes the agent in its one finance thread.',
+  purpose: 'finance.research_digest',
+  threads: 'fixed',
+})
+
 export const registerFinanceFixtures = (): void => {
   registerInternalEventFixture(FINANCE)
   registerInternalEventFixture(WITHDRAWABLE, { fire: withdrawableHooks })
+  registerInternalEventFixture(FIXED_DIGEST)
 }
 
 export const INSTRUCTIONS = { general: 'Research the question, then answer with event_result_submit.' }
