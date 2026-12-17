@@ -40,10 +40,14 @@ export function NativeConversationSections({ path, publish }: { path: string; pu
       channelsPending: !activeChannel || rooms.isPending, personalAssistantPending: assistant.isPending,
       isPersonalAssistantConversation: personal, systemAgentsPending: agents.systemAgentsPending }),
   })
+  // The native picker draws only sections it has a panel for: iOS has no
+  // Tickets panel yet (ConversationChrome draws an empty view), and its
+  // Triggers panel manages triggers, so it is published by the managers' rule
+  // and never for the DM person's read-only list. The web tabs stay, on phones too.
   const items = useChannelTabItems({
     showConversationsTab: tabs.conversationsTabAvailable, showAgentsTab: tabs.agentsTabAvailable,
-    showTicketsTab: tabs.ticketsProjectId !== null,
-    showTodosTab: tabs.todosTabAvailable, showTriggersTab: tabs.triggersTabAvailable,
+    showTicketsTab: false,
+    showTodosTab: tabs.todosTabAvailable, showTriggersTab: tabs.managedTriggersTabAvailable,
     showAutomationsTab: !directConversation,
   })
   const { t } = useTranslation('channels')

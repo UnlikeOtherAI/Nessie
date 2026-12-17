@@ -78,6 +78,13 @@ export type ChannelTabState = {
    */
   ticketsProjectId: string | null
   triggersTabAvailable: boolean
+  /**
+   * Triggers by the managers' rule alone (an owner or admin, a dashboard),
+   * without the DM person's read-only list: what the native shells publish,
+   * whose Triggers panel always shows Run now, Pause and Resume and never
+   * reads what reports into a conversation.
+   */
+  managedTriggersTabAvailable: boolean
   setActiveTab: (tab: ChannelTab) => void
   todosTabAvailable: boolean
   visibleActiveTab: ChannelTab
@@ -144,8 +151,9 @@ export const useChannelTab = ({
     personalAssistantPresenceCount: activeChannel?.personalAssistantPresences?.length ?? 0,
   })
   const todosTabAvailable = !activeChannel?.dashboardId && isConversationTodosTabAvailable(conversationAgent)
-  const triggersTabAvailable = Boolean(activeChannel?.dashboardId && conversationAgent)
-    || isConversationTriggersTabAvailable({
+  const managedTriggersTabAvailable = Boolean(activeChannel?.dashboardId && conversationAgent)
+    || isConversationTriggersTabAvailable({ conversationAgent, isOrganizationAdmin })
+  const triggersTabAvailable = managedTriggersTabAvailable || isConversationTriggersTabAvailable({
     conversationAgent,
     isOrganizationAdmin,
     ownBoundConversation: isOwnBoundConversation({ agentDm, conversation, groupDm: activeChannel?.isGroupDm === true }),
@@ -209,6 +217,7 @@ export const useChannelTab = ({
     conversationsTabAvailable,
     ticketsProjectId,
     triggersTabAvailable,
+    managedTriggersTabAvailable,
     setActiveTab,
     todosTabAvailable,
     visibleActiveTab: messagesOnly ? 'messages' : visibleActiveTab,
