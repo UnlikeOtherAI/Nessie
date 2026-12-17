@@ -240,10 +240,18 @@ them, never the model.
   (`ticket-card-exchange-facts.ts`). The run forwards the person's own words
   with `agent_conversation_send` (or `send_message`) to the work thread; both go
   through `forwardTicketSteer`, which posts the typed message verbatim as a
-  `ticketWorkSteer` row naming the work. It refuses another card's work, ended
-  work, a person who can no longer edit the board, restricted words, words
-  other than the person's, and a run that is no longer live. The thread
-  dispatch wakes nothing when the named work is no longer live.
+  `ticketWorkSteer` row naming the work. It needs the person's own live turn
+  (`liveRequesterOf`, no purpose, no trigger, delegation or parent launch, not
+  resumed by anyone else) holding exactly one message, drained, batched and
+  steered ones counted. The card is the message's own reply root, which must
+  be the run's and still readable. The person must pass the workspace's
+  admission in a live room before any ticket is named back. It refuses another
+  card's work, ended work, a person who can no longer edit the board,
+  restricted words, words other than the person's, and, in
+  `agent_conversation_send`, a named `agent` other than the work's. The steer's
+  receipt is keyed `ticket-steer:<messageId>:<workspace thread>`: a repeat
+  answers with the work the first one reached. The thread dispatch wakes
+  nothing when the named work is no longer live.
 - **Never folded.** Waiting messages under different reply roots drain into
   separate runs (`thread-serialization.ts`), so two cards' answers never steer
   one run.

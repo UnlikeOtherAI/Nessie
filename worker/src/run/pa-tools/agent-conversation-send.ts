@@ -37,11 +37,19 @@ export const runAgentConversationSendTool = async (
   const member = await resolveActingMember(context)
   // A ticket's work thread takes only the person's own message, as their
   // steer, through the one writer that applies D2's rules.
-  if (await findTicketWorkThread(context.prisma, args.conversation)) {
+  const workspace = await findTicketWorkThread(context.prisma, args.conversation)
+  if (workspace) {
     const visible = await context.prisma.thread.count({ where: { id: args.conversation,
       ...buildViewerThreadWhere(member.userId, member.organizationId, member.teamId) } })
-    const outcome = visible ? await forwardTicketSteer(context, { workspaceThreadId: args.conversation })
-      : { kind: 'refused' as const, reason: 'That conversation is unavailable for agent updates.', taskId: null }
+    // Naming an agent other than the one working the ticket names no steer at all.
+    const otherAgent = args.agent !== undefined && await resolveAddressableAgent(context, member, args.agent)
+      .then((agent) => agent.id !== workspace.agentId, () => true)
+    const outcome = !visible
+      ? { kind: 'refused' as const, reason: 'That conversation is unavailable for agent updates.', taskId: null }
+      : otherAgent
+        ? { kind: 'refused' as const, taskId: null,
+          reason: 'That ticket\'s work thread belongs to another agent than the one you named.' }
+        : await forwardTicketSteer(context, { workspaceThreadId: args.conversation })
     return {
       toolName: 'agent_conversation_send',
       inputSummary: `conversation=${args.conversation} ticketSteer=true`,

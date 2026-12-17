@@ -155,9 +155,11 @@ conversation** per (DM, agent, project), created on first use:
 - **Answering.** A reply under a card is about that ticket because the exchange names it. The
   run that answers is told the ticket, its work's status and the open question, and passes
   instructions or answers on with `agent_conversation_send`. For a ticket workspace that tool
-  forwards the person's own message, word for word, as their steer: only on their own live turn,
-  only with board-edit authority read live (`canActorEditProjectBoards`), and, in a card's
-  exchange, only to that card's work. The model chooses whether and where, never the words. The
+  forwards the person's own message, word for word, as their steer: only on their own live turn
+  of one typed message, never on a run somebody else resumed, only after the workspace's own
+  admission, only with board-edit authority read live (`canActorEditProjectBoards`), and, in a
+  card's exchange (the message's own reply root, which must be the run's), only to that card's
+  work. One steer per message and workspace: a repeat answers with the work the first reached. The model chooses whether and where, never the words. The
   steer names the work record, and its dispatch wakes nothing if that record is no longer the
   live one, checked when it is written and again when it is dispatched, so an answer for
   finished work never wakes a later restart of the ticket. When nothing would wake (the work
