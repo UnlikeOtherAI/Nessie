@@ -36,7 +36,7 @@ import {
   claimUoaRecoveryAccountLink,
   UoaRecoveryAccountLinkError,
 } from '../services/uoa-recovery-link.js'
-import { resolveUoaTeamContext } from '../services/team-context.js'
+import { resolveUoaSignInContext } from '../services/team-context.js'
 import { authenticateLocalPassword } from '../services/local-password-login.js'
 import { answerLoginHandoff } from './auth-browser-handoff.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
@@ -282,7 +282,7 @@ export const registerAuthLoginRoute = (
           })
         let context
         try {
-          context = await resolveUoaTeamContext(prisma, {
+          context = await resolveUoaSignInContext(prisma, {
             avatarUrl: identity.avatarUrl,
             displayName: identity.displayName,
             email: identity.email,
@@ -420,15 +420,19 @@ export const registerAuthLoginRoute = (
           teamId: context.teamId,
           uoaIdentity: uoaSessionIdentity,
           userId: context.userId,
+          ...('standing' in context ? { standing: context.standing } : {}),
         })
-        await ensureSystemAgentsForMember(
-          prisma,
-          { organizationId: context.organizationId, teamId: context.teamId, userId: context.userId },
-          (error) => {
-            captureApiFault(error, 'auth_login', 'system_agents_bootstrap_failed', request)
-            request.log.error({ err: error }, 'global_agent_bootstrap_failed')
-          },
-        )
+        // A project guest gets no Personal Assistant or team agents of their own.
+        if (!('standing' in context)) {
+          await ensureSystemAgentsForMember(
+            prisma,
+            { organizationId: context.organizationId, teamId: context.teamId, userId: context.userId },
+            (error) => {
+              captureApiFault(error, 'auth_login', 'system_agents_bootstrap_failed', request)
+              request.log.error({ err: error }, 'global_agent_bootstrap_failed')
+            },
+          )
+        }
         const familyId = randomUUID()
         await issueRefreshCookie(request, reply, {
           userId: sessionUser.id, familyId,

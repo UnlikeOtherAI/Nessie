@@ -10,6 +10,7 @@ import { LOCAL_AUTH_PROVIDER_ID } from './auth.js'
 import { loadLocalSessionScope } from './local-session-scope.js'
 import { nextPushRegistrationGeneration } from './push-registration-generation.js'
 import { assertUoaSessionAdmission, UoaSessionAdmissionError } from './uoa-session-admission.js'
+import { admitGuestSession } from './guest-session-admission.js'
 import type { authorizeUoaRequest } from './uoa-request-authorization.js'
 
 /** Build fresh or renewed access sessions from authoritative local context. */
@@ -80,8 +81,16 @@ export const createSessionIssuers = (input: {
     uoaIdentity?: UoaSessionIdentity
     userAgent?: string | null
     userId: string
+    /** A project guest's session: admitted and set up by `admitGuestSession`, never as a member. */
+    standing?: 'guest'
   }) => {
-    const admittedRole = await assertUoaSessionAdmission(input.prisma, session, input.authorizeUoaRequest)
+    const guest = session.standing === 'guest'
+      ? await admitGuestSession(input.prisma, session)
+      : null
+    const admittedRole = guest ? 'guest'
+      : await assertUoaSessionAdmission(input.prisma, session, input.authorizeUoaRequest)
+    // A guest's session opens one of their projects, or none when nothing is shared yet.
+    const projectId = guest ? guest.projectIds[0] ?? session.projectId : session.projectId
     // Stamp the current revocation generation so a logout that happened between
     // this issue and the next request invalidates the token immediately.
     const user = await input.prisma.user.findUnique({
@@ -111,7 +120,7 @@ export const createSessionIssuers = (input: {
       {
         sub: session.userId,
         org: session.organizationId,
-        proj: session.projectId,
+        proj: projectId,
         team: session.teamId,
         roles: admittedRole ? [admittedRole] : session.roles,
         providerId: session.providerId,
@@ -119,6 +128,7 @@ export const createSessionIssuers = (input: {
         tv: user?.tokenVersion ?? 0,
         pv: pushRegistrationVersion,
         ...(session.uoaIdentity ? { uoaIdentity: session.uoaIdentity } : {}),
+        ...(guest ? { standing: 'guest' as const } : {}),
       },
       input.authSecret,
       ttlSeconds,

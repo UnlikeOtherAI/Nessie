@@ -199,6 +199,9 @@ test('buildConfigJwt requests UOA team features', async () => {
       backend_org_management: true,
       capabilities: ['nessie.organisation.manage'],
       enabled: true,
+      // Naming `guest` in both vocabularies opts in to UOA's project-guest role.
+      org_roles: ['owner', 'admin', 'member', 'guest'],
+      team_roles: ['owner', 'admin', 'member', 'guest'],
       role_grants: {
         org: {
           admin: [

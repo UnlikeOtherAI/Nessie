@@ -18,7 +18,7 @@ import {
 import { UoaUnrecognizedRoleError } from './uoa-roles.js'
 import { UoaTeamSwitchError } from './uoa-team-switch-intent.js'
 import {
-  resolveUoaTeamContext,
+  resolveUoaSignInContext,
   TeamExternalBindingConflictError,
 } from './team-context.js'
 import { UoaSubjectConflictError } from './team-principal.js'
@@ -111,9 +111,9 @@ export const materializeUoaTeam = async (
       'The Nessie user no longer matches this UnlikeOtherAI session.',
     )
   }
-  let context: Awaited<ReturnType<typeof resolveUoaTeamContext>>
+  let context: Awaited<ReturnType<typeof resolveUoaSignInContext>>
   try {
-    context = await resolveUoaTeamContext(prisma, {
+    context = await resolveUoaSignInContext(prisma, {
       avatarUrl: input.identity.avatarUrl,
       displayName: input.identity.displayName,
       email: input.identity.email,
@@ -183,7 +183,8 @@ export const materializeUoaTeam = async (
   // organisation they just created, or an accepted invitation.
   // The organisation they land in must have its assistant and its Agent
   // Designer at once, not after their next sign-in. Best-effort, reported —
-  // see `attemptSystemAgentsBootstrap`.
+  // see `attemptSystemAgentsBootstrap`. A project guest gets none of them.
+  if ('standing' in context) return
   await attemptSystemAgentsBootstrap(
     prisma,
     { organizationId: context.organizationId, teamId: context.teamId, userId: input.userId },
