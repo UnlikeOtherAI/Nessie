@@ -7,18 +7,19 @@ const conversationText = (key: string, fallback: string): string =>
 /**
  * Preserve authored titles, including one identical to the English default.
  * An unnamed conversation something reports into is called by what reports
- * there, in the reader's language (`source.kind`); the server's English label
- * is the fallback.
+ * there, in the reader's language: the server sends the kind's English label
+ * as `title` with `titleFrom: 'sourceLabel'`, and this translates it by
+ * `source.kind`, keeping the English as the fallback. A project's name and a
+ * stored title are drawn as sent.
  */
 export const conversationDisplayTitle = (
-  conversation: Pick<AgentConversationRecord, 'title' | 'titleIsDefault'>
+  conversation: Pick<AgentConversationRecord, 'title' | 'titleIsDefault' | 'titleFrom'>
     & { source?: AgentConversationRecord['source'] | undefined },
 ): string => {
-  if (!conversation.titleIsDefault) return conversation.title
   const kind = conversation.source?.kind
-  return kind
-    ? conversationText(`source.${kind}`, conversation.title)
-    : conversationText('newConversation', 'New conversation')
+  if (conversation.titleFrom === 'sourceLabel' && kind) return conversationText(`source.${kind}`, conversation.title)
+  if (!conversation.titleIsDefault) return conversation.title
+  return conversationText('newConversation', 'New conversation')
 }
 
 /**

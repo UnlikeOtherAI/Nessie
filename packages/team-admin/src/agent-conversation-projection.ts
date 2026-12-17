@@ -69,14 +69,18 @@ export const resolveGeneralThreadAgentId = (
 const projectTitle = (
   row: ConversationThreadRow,
   sourceView: ConversationSourceView | undefined,
-): { title: string; titleIsDefault: boolean } => {
+): Pick<AgentConversationSummary, 'title' | 'titleIsDefault' | 'titleFrom'> => {
   if (row.agentId === null) return { title: row.channel.label, titleIsDefault: false }
-  const named = row.title?.trim() || sourceView?.projectName?.trim()
-  if (named) return { title: named, titleIsDefault: false }
-  return {
-    title: sourceView ? CONVERSATION_SOURCE_LABELS[sourceView.source.kind] : DEFAULT_CONVERSATION_TITLE,
-    titleIsDefault: true,
+  const stored = row.title?.trim()
+  if (stored) return { title: stored, titleIsDefault: false }
+  const projectName = sourceView?.projectName?.trim()
+  if (projectName) return { title: projectName, titleIsDefault: false, titleFrom: 'projectName' }
+  // A source label is a real title, not the "New conversation" default:
+  // installed clients that read `titleIsDefault` would draw that instead.
+  if (sourceView) {
+    return { title: CONVERSATION_SOURCE_LABELS[sourceView.source.kind], titleIsDefault: false, titleFrom: 'sourceLabel' }
   }
+  return { title: DEFAULT_CONVERSATION_TITLE, titleIsDefault: true }
 }
 
 /** Product metadata shared by the menu summary and the full conversation record. */

@@ -123,6 +123,16 @@ export const AgentConversationRecordSchema = z.object({
   title: NonEmptyStringSchema,
   /** The stored title is absent; clients translate the generated display title. */
   titleIsDefault: z.boolean(),
+  /**
+   * Where an unnamed conversation's `title` came from, when it is not the
+   * stored title: `sourceLabel` is the English label of `source.kind` (a
+   * client that knows the field translates it by the kind; one that does not
+   * shows the English, never "New conversation"), `projectName` the name of
+   * the bound project this reader may open. Absent for a stored title, for
+   * General and for the default. `titleIsDefault` stays false for both, so
+   * installed clients draw the title as sent.
+   */
+  titleFrom: z.enum(['sourceLabel', 'projectName']).optional(),
   /** The room's own thread (`agent_id NULL`), listed through the binding arm. */
   isGeneral: z.boolean(),
   channel: AgentConversationChannelSchema,

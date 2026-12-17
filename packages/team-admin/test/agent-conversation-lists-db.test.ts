@@ -100,7 +100,8 @@ runDatabaseTest('a conversation is listed and ordered only by what was visibly s
     const record = page!.data.find((row) => row.id === bound.id)!
     assert.deepEqual(record.source, { kind: 'schedule' })
     assert.equal(record.title, 'Scheduled updates')
-    assert.equal(record.titleIsDefault, true)
+    assert.equal(record.titleIsDefault, false, 'a source label is no "New conversation" default')
+    assert.equal(record.titleFrom, 'sourceLabel')
     assert.equal(page!.data.find((row) => row.id === seed.chatId)!.source, null)
 
     const ongoing = await list(prisma, seed, { channelId: seed.dmId, filter: { bound: 'only' } })
@@ -225,6 +226,7 @@ runDatabaseTest('a project conversation is named by the project only while this 
     let row = (await list(prisma, seed, { channelId: seed.dmId }))!.data.find((record) => record.id === bound.id)!
     assert.equal(row.title, project.name)
     assert.equal(row.titleIsDefault, false)
+    assert.equal(row.titleFrom, 'projectName')
     assert.deepEqual(row.source, { kind: 'project', projectId: seed.projectId })
     assert.deepEqual(ids(await list(prisma, seed, { search: project.name.slice(0, 6) })), [bound.id],
       'searchable by the project name it is shown under')
@@ -239,7 +241,8 @@ runDatabaseTest('a project conversation is named by the project only while this 
     await prisma.projectMember.deleteMany({ where: { projectId: seed.projectId, userId: seed.personId } })
     row = (await list(prisma, seed, { channelId: seed.dmId }))!.data.find((record) => record.id === bound.id)!
     assert.equal(row.title, 'Project work')
-    assert.equal(row.titleIsDefault, true)
+    assert.equal(row.titleIsDefault, false)
+    assert.equal(row.titleFrom, 'sourceLabel')
     assert.deepEqual(row.source, { kind: 'project' }, 'no project id once access is withdrawn')
     assert.deepEqual(ids(await list(prisma, seed, { search: project.name.slice(0, 6) })), [],
       'nor found by a name the reader no longer sees')
