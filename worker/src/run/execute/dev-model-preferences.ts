@@ -47,6 +47,7 @@ const hasCodingExecutorReach = (reach: ExecutorReachFacts | null | undefined): b
 export const shouldInjectDevModelPreferences = (input: {
   agentKind?: string | null
   systemSlug?: string | null
+  agentToolPolicy?: Readonly<Record<string, boolean>> | null
   resolvedToolIds: ReadonlySet<string>
   executorHandledNames: Iterable<string>
   executorReach: ExecutorReachFacts | null | undefined
@@ -68,8 +69,10 @@ export const shouldInjectDevModelPreferences = (input: {
     return false
   }
   if (hasCodingExecutorReach(input.executorReach)) return true
-  for (const id of DEV_PREFERENCE_TOOL_IDS) {
-    if (input.resolvedToolIds.has(id)) return true
+  if (input.agentToolPolicy) {
+    for (const id of DEV_PREFERENCE_TOOL_IDS) {
+      if (input.resolvedToolIds.has(id) && input.agentToolPolicy[id] === true) return true
+    }
   }
   for (const name of input.executorHandledNames) {
     if (EXECUTOR_CODING_LAUNCH_TOOLS.has(name)) {

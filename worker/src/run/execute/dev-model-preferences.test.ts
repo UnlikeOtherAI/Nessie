@@ -53,34 +53,40 @@ test('shouldInjectDevModelPreferences gates strictly on CTO/Dev coding reach or 
     false,
   )
 
-  // Item 4: Real tool-policy resolution — ordinary agents get `dev_t3_readiness` by default,
-  // so `{}`, `{ dev_machines: true }`, and readiness-only policies MUST NOT inject the table!
+  // Item 4: Real tool-policy resolution — ordinary agents get `dev_t3_readiness` and non-explicit builtins
+  // by default, so `{}`, `{ dev_machines: true }`, and readiness-only policies MUST NOT inject the table!
   const allEnabled = new Set(BUILTIN_TOOL_DEFINITIONS.map((d) => d.id))
   const emptyPolicyTools = resolveAgentTools(allEnabled, BUILTIN_TOOL_DEFINITIONS, {}, null, 'shared').allowedIds
   assert.equal(emptyPolicyTools.has('dev_t3_readiness'), true, 'sanity: readiness is granted by default')
   assert.equal(
-    shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: emptyPolicyTools }),
+    shouldInjectDevModelPreferences({ ...baseContext, agentToolPolicy: {}, resolvedToolIds: emptyPolicyTools }),
     false,
   )
   const devMachinesPolicyTools = resolveAgentTools(
     allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_machines: true }, null, 'shared',
   ).allowedIds
   assert.equal(
-    shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: devMachinesPolicyTools }),
+    shouldInjectDevModelPreferences({
+      ...baseContext, agentToolPolicy: { dev_machines: true }, resolvedToolIds: devMachinesPolicyTools,
+    }),
     false,
   )
   const readinessOnlyTools = resolveAgentTools(
     allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_t3_readiness: true }, null, 'shared',
   ).allowedIds
   assert.equal(
-    shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: readinessOnlyTools }),
+    shouldInjectDevModelPreferences({
+      ...baseContext, agentToolPolicy: { dev_t3_readiness: true }, resolvedToolIds: readinessOnlyTools,
+    }),
     false,
   )
   const launchGrantedTools = resolveAgentTools(
     allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_thread_start: true }, null, 'shared',
   ).allowedIds
   assert.equal(
-    shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: launchGrantedTools }),
+    shouldInjectDevModelPreferences({
+      ...baseContext, agentToolPolicy: { dev_thread_start: true }, resolvedToolIds: launchGrantedTools,
+    }),
     true,
   )
   const paTools = resolveAgentTools(
@@ -90,6 +96,7 @@ test('shouldInjectDevModelPreferences gates strictly on CTO/Dev coding reach or 
     shouldInjectDevModelPreferences({
       ...baseContext,
       agentKind: 'personal_assistant',
+      agentToolPolicy: { dev_thread_start: true },
       resolvedToolIds: paTools,
     }),
     false,
@@ -99,16 +106,18 @@ test('shouldInjectDevModelPreferences gates strictly on CTO/Dev coding reach or 
   assert.equal(
     shouldInjectDevModelPreferences({
       ...baseContext,
+      agentToolPolicy: { dev_machines: true, dev_t3_readiness: true },
       resolvedToolIds: new Set(['dev_machines', 'dev_t3_readiness', 'coding_session_list', 'ticket_update']),
       executorHandledNames: new Set(['coding_session_list', 't3_catalog_list', 't3_session_start']),
     }),
     false,
   )
 
-  // Explicit Dev coding launch/drive tool: included.
+  // Explicit Dev coding launch/drive tool granted by policy: included.
   assert.equal(
     shouldInjectDevModelPreferences({
       ...baseContext,
+      agentToolPolicy: { dev_thread_start: true },
       resolvedToolIds: new Set(['dev_thread_start']),
     }),
     true,

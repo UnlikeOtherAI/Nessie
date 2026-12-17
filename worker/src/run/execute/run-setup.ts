@@ -263,16 +263,11 @@ export const prepareRunExecution = async (
   // The checkpoint and approval reads are pure, so they wait beside recall.
   const runTeamId = resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel })
   const injectDevModelPreferences = shouldInjectDevModelPreferences({
-    agentKind: context.agent.agentKind,
-    systemSlug: context.agent.systemSlug,
-    resolvedToolIds,
-    executorHandledNames: executorToolset.handledNames,
-    executorReach: admission.executorReach,
-    isHandoffTurn: input.isHandoffTurn,
-    clientsReply: admission.clientsReply,
-    confined: admission.confined,
-    emailTriggerReply: Boolean(context.emailTriggerReply),
-    sentryTriage: Boolean(context.sentryTriageScope),
+    agentKind: context.agent.agentKind, systemSlug: context.agent.systemSlug,
+    agentToolPolicy: admission.toolPolicy,
+    resolvedToolIds, executorHandledNames: executorToolset.handledNames, executorReach: admission.executorReach,
+    isHandoffTurn: input.isHandoffTurn, clientsReply: admission.clientsReply, confined: admission.confined,
+    emailTriggerReply: Boolean(context.emailTriggerReply), sentryTriage: Boolean(context.sentryTriageScope),
   })
   const devModelPreferencesPromise = injectDevModelPreferences
     ? loadDevModelPreferencesPrompt(deps.prisma, {
