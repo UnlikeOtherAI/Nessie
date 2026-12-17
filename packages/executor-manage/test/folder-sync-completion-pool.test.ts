@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
-import { Readable } from 'node:stream'
 
-import { getStorage } from '@nessie/runtime'
 
 import { dbTest, goLive, seedSyncWorld, syncPrisma } from './folder-sync-fixture.js'
-import { begin, complete, digestOf, newPage, part, refused, sendAll } from './folder-sync-upload-fixture.js'
+import { begin, complete, digestOf, newPage, sendAll } from './folder-sync-upload-fixture.js'
 
 dbTest('a single database connection can complete a Markdown file upload', { timeout: 5000 }, async () => {
   const prisma = syncPrisma(1)
@@ -56,48 +54,6 @@ dbTest('more completions than pool connections can store concurrently', { timeou
       assert.equal(result.value.outcome, 'created')
     }
     assert.equal(readers, sessions.length)
-  } finally {
-    await world.teardown()
-    await prisma.$disconnect()
-  }
-})
-
-dbTest('a changed part selection releases the staged attachment and quota charge', { timeout: 5000 }, async () => {
-  const prisma = syncPrisma()
-  const world = await seedSyncWorld(prisma)
-  try {
-    await goLive(prisma, world)
-    const bytes = Buffer.from('staged file')
-    const session = await begin(prisma, world, newPage(world), bytes)
-    await sendAll(prisma, world, session.uploadId, bytes)
-    let storageKey = ''
-    const raced = { ...world, deps: { ...world.deps, fileService: {
-      ...world.fileService,
-      completeMultipartStore: async (input: Parameters<typeof world.fileService.completeMultipartStore>[0]) => {
-        const staged = await world.fileService.completeMultipartStore(input)
-        storageKey = staged.attachment.storageKey
-        await part(prisma, world, session.uploadId, 1, Buffer.alloc(bytes.length, 42))
-        return staged
-      },
-    } } }
-    await assert.rejects(complete(prisma, raced, session.uploadId), refused('EXECUTOR_FOLDER_SYNC_UPLOAD_INVALID'))
-    assert.ok(storageKey)
-    const storage = getStorage({ provider: 'filesystem', localPath: world.storageDir })
-    assert.equal(await storage.get(storageKey), null)
-    assert.equal(await prisma.attachment.count({ where: { organizationId: world.organizationId } }), 0)
-    const receipts = await prisma.knowledgePageCreationReceipt.count({
-      where: { organizationId: world.organizationId },
-    })
-    assert.equal(receipts, 0)
-    const usage = await prisma.storageUsageEvent.aggregate({
-      where: { organizationId: world.organizationId }, _sum: { deltaBytes: true },
-    })
-    assert.equal(usage._sum.deltaBytes, 0n)
-    await sendAll(prisma, world, session.uploadId, bytes)
-    const answer = await complete(prisma, world, session.uploadId)
-    const version = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: answer.page.head!.versionId } })
-    const opened = await world.fileService.openStream(version.attachmentId!, world.organizationId)
-    assert.ok(opened?.stream instanceof Readable)
   } finally {
     await world.teardown()
     await prisma.$disconnect()

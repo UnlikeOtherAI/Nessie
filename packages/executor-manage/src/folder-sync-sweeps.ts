@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 import { knowledgeChangeRetentionCutoff, purgeArchiveFileCleanups, pruneKnowledgeChanges } from '@nessie/knowledge'
-import type { FileService } from '@nessie/runtime'
+import { ReferencedAttachmentError, type FileService } from '@nessie/runtime'
 import { FOLDER_SYNC_RETENTION_DAYS } from '@nessie/schemas'
 import { retireUploadParts, sweepMultipartPartAttempts } from './folder-sync-parts.js'
 
@@ -26,7 +26,35 @@ export const FOLDER_SYNC_KEEP_MS = 7 * 24 * 60 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
 const BATCH = 100
 
-type Files = Pick<FileService, 'abortMultipartStore' | 'discardMultipartPart' | 'purgeKnowledgePageFiles'>
+type Files = Pick<FileService, 'abortMultipartStore' | 'delete' | 'discardMultipartPart' | 'purgeKnowledgePageFiles'>
+
+/** A crashed or refused completion may have left a charged attachment without a version. */
+const sweepStagedUploadFiles = async (prisma: PrismaClient, files: Pick<Files, 'delete'>, now: Date) => {
+  for (;;) {
+    const due = await prisma.executorFolderSyncStagedFile.findMany({
+      where: { dueAt: { lte: now } }, orderBy: [{ dueAt: 'asc' }, { attachmentId: 'asc' }], take: BATCH,
+      include: { attachment: { select: { organizationId: true } } },
+    })
+    for (const { attachmentId, attachment: { organizationId }, ownerUserId, teamId } of due) {
+      try {
+        await files.delete(attachmentId, organizationId, {
+          organizationId, actorId: ownerUserId, userId: ownerUserId, actorType: 'user', teamId,
+          systemComponent: 'executor.folder_sync',
+        }, undefined, { onlyUnreferenced: true })
+      } catch (error) {
+        if (!(error instanceof ReferencedAttachmentError)) {
+          await prisma.executorFolderSyncStagedFile.updateMany({
+            where: { attachmentId }, data: { dueAt: new Date(now.getTime() + 60_000) },
+          })
+          continue
+        }
+      }
+      // A successful attachment deletion already cascades. A live owner or version keeps the file.
+      await prisma.executorFolderSyncStagedFile.deleteMany({ where: { attachmentId } })
+    }
+    if (due.length < BATCH) return
+  }
+}
 
 /** Abandoned sessions: parts freed, rows deleted. Completed ones go after 7 days. */
 export const pruneFolderSyncUploads = async (
@@ -70,6 +98,7 @@ export const pruneFolderSyncUploads = async (
     where: { completedAt: { lt: new Date(now.getTime() - FOLDER_SYNC_KEEP_MS) } },
   })
   await sweepMultipartPartAttempts(prisma, files, now)
+  await sweepStagedUploadFiles(prisma, files, now)
   return { abandoned, completed: completed.count }
 }
 

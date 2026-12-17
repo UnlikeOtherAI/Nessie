@@ -98,9 +98,8 @@ export const seedSyncWorld = async (prisma: PrismaClient, options: { scopeKind?:
     },
   })
   const storageDir = await mkdtemp(path.join(tmpdir(), 'nessie-folder-sync-'))
-  const fileService = createFileService({
-    prisma, storage: getStorage({ provider: 'filesystem', localPath: storageDir }), maxUploadBytes: 64 * 1024 * 1024,
-  })
+  const storage = getStorage({ provider: 'filesystem', localPath: storageDir })
+  const fileService = createFileService({ prisma, storage, maxUploadBytes: 64 * 1024 * 1024 })
   const knowledgeOptions: NativeKnowledgeProviderOptions = {
     readMarkdownAttachment: async (attachmentId, orgId) =>
       (await fileService.openStream(attachmentId, orgId))?.stream ?? null,
@@ -166,7 +165,8 @@ export const seedSyncWorld = async (prisma: PrismaClient, options: { scopeKind?:
 
   return {
     organizationId, ownerId, colleagueId, executorId, project, team, spaces, agent, deps, fileService, provider,
-    owner, colleague, signed, envelope, forged, signHeartbeat, page, teardown, storageDir,
+    owner, colleague, signed, envelope, forged, signHeartbeat, page, teardown, storageDir, storage,
+    machinePrivateKey: privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64url'),
   }
 }
 

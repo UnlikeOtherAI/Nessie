@@ -20,16 +20,33 @@ export const lockUploadSession = async (tx: Prisma.TransactionClient, sessionId:
 }
 
 /** Read the committed attempt for each ordinal while the caller holds the session lock. */
-export const readSelectedMultipartParts = async (tx: Prisma.TransactionClient, session: ExecutorFolderSyncUpload) => {
-  const selected = await tx.executorFolderSyncPartAttempt.findMany({
-    where: { uploadId: session.id, state: 'selected' },
+export const readSelectedPartKeys = (tx: Prisma.TransactionClient, uploadId: string) =>
+  tx.executorFolderSyncPartAttempt.findMany({
+    where: { uploadId, state: 'selected' },
     orderBy: { partNumber: 'asc' }, select: { uploadKey: true, partNumber: true },
   })
+
+export const readSelectedMultipartParts = async (tx: Prisma.TransactionClient, session: ExecutorFolderSyncUpload) => {
+  const selected = await readSelectedPartKeys(tx, session.id)
   if (selected.length !== session.partCount || selected.some((part, i) => part.partNumber !== i + 1)) {
     throw folderSyncError('UPLOAD_INVALID', 'Not every part has arrived.')
   }
   return { organizationId: session.organizationId, uploadKey: session.storageKey!, partCount: session.partCount,
     expectedDigest: session.digest, partUploadKeys: selected.map(part => part.uploadKey) }
+}
+
+/** Forget these ordinals so a resumed upload sends them again. Keep their read leases. */
+export const resetSelectedParts = async (
+  tx: Prisma.TransactionClient, uploadId: string, partNumbers: number[], now: Date,
+): Promise<void> => {
+  await tx.$executeRaw`
+    UPDATE executor_folder_sync_part_attempts SET state = 'retired', cleanup_at = GREATEST(cleanup_at, ${now})
+    WHERE upload_id = ${uploadId}::uuid AND state = 'selected' AND part_number = ANY(${partNumbers}::integer[])`
+  await tx.$executeRaw`
+    UPDATE executor_folder_sync_uploads
+    SET parts_received = ARRAY(SELECT p FROM unnest(parts_received) AS p WHERE NOT p = ANY(${partNumbers}::integer[])),
+        part_digests = part_digests - ${partNumbers.map(String)}::text[], updated_at = now()
+    WHERE id = ${uploadId}::uuid`
 }
 
 /** Selected keys use cleanupAt as a read lease. Retirement keeps that lease in force. */

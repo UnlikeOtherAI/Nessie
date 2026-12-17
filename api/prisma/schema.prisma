@@ -9514,6 +9514,18 @@ model ExecutorFolderSyncPartAttempt {
   @@map("executor_folder_sync_part_attempts")
 }
 
+/// Cleanup of an accounted upload that has not yet been bound to a version.
+model ExecutorFolderSyncStagedFile {
+  attachmentId String     @id @map("attachment_id") @db.Uuid
+  attachment   Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  ownerUserId  String     @map("owner_user_id") @db.Uuid
+  teamId       String     @map("team_id") @db.Uuid
+  dueAt        DateTime   @map("due_at")
+
+  @@index([dueAt])
+  @@map("executor_folder_sync_staged_files")
+}
+
 /// A receipt for one sync write (`write_document`, a `new_version` upload,
 /// `move`, `archive`), written in the write's own transaction. A retry with the
 /// same `operationKey` and `requestDigest` answers `result` again; the same key
@@ -11545,6 +11557,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  executorFolderSyncStagedFile ExecutorFolderSyncStagedFile?
   employeeReceiptOriginal FinanceEmployeeReceipt?
   financeCashReceiptOriginal FinanceCashReceipt?
   financeCashStatementOriginal FinanceCashStatement?

@@ -39,8 +39,8 @@ import {
 } from './folder-sync-authority.js'
 import { parseFolderSyncEnvelope } from './folder-sync-bytes.js'
 import { FOLDER_SYNC_RATE, folderSyncError } from './folder-sync-errors.js'
-import { lockUploadSession, readSelectedMultipartParts, retireUploadParts,
-  sweepMultipartPartAttempts, writeMultipartPart } from './folder-sync-parts.js'
+import { lockUploadSession, readSelectedMultipartParts, readSelectedPartKeys, resetSelectedParts,
+  retireUploadParts, sweepMultipartPartAttempts, writeMultipartPart } from './folder-sync-parts.js'
 import { readVersion, renderVersion } from './folder-sync-projection.js'
 import {
   claimFolderSyncReceiptInTransaction,
@@ -337,16 +337,24 @@ const completeSession = async (
       WHERE upload_id = ${session.id}::uuid AND state = 'selected'`
     return snapshot
   })
-  const settle = <T>(run: (tx: Prisma.TransactionClient) => Promise<T>) =>
-    writeTransaction(prisma, async tx => {
+  const settle = async (run: (tx: Prisma.TransactionClient) => Promise<SessionResult>): Promise<SessionResult> => {
+    const result = await writeTransaction(prisma, async tx => {
       const currentTime = new Date()
       await lockOpenSession(tx, session.id, currentTime)
-      const selected = await readSelectedMultipartParts(tx, session)
-      if (leaseUntil <= currentTime || selected.partUploadKeys.some((key, i) => key !== parts.partUploadKeys[i])) {
-        throw folderSyncError('UPLOAD_INVALID', 'The upload parts changed during completion; try again.')
+      const selected = await readSelectedPartKeys(tx, session.id)
+      const keys = new Map(selected.map(part => [part.partNumber, part.uploadKey]))
+      const changed = parts.partUploadKeys.flatMap((key, i) => keys.get(i + 1) === key ? [] : [i + 1])
+      if (changed.length > 0) {
+        await resetSelectedParts(tx, session.id, changed, currentTime)
+        return null
       }
+      if (leaseUntil <= currentTime) return null
       return run(tx)
     })
+    // Return the replan error after committing the reset, so begin exposes the missing ordinals.
+    if (!result) throw folderSyncError('UPLOAD_INVALID', 'The upload parts changed during completion; try again.')
+    return result
+  }
   // No-op writes must prove the parts match the signed whole-file digest.
   if (intent.kind === 'new_version') {
     const target = await requireMirroredPage(prisma, deps, admission, intent.pageId)
@@ -383,8 +391,16 @@ const completeSession = async (
   const scope = await admitIntent(prisma, deps, admission, intent)
   let stagedAttachmentId: string | null = null
   const free = async () => {
-    if (stagedAttachmentId) await deps.fileService.delete(stagedAttachmentId, organizationId,
-      folderSyncAttribution(admission), undefined, { onlyUnreferenced: true }).catch(() => undefined)
+    if (!stagedAttachmentId) return
+    try {
+      await deps.fileService.delete(stagedAttachmentId, organizationId,
+        folderSyncAttribution(admission), undefined, { onlyUnreferenced: true })
+    } catch {
+      // The candidate also has a deadline if this process cannot bring the sweep forward.
+      await prisma.executorFolderSyncStagedFile.updateMany({
+        where: { attachmentId: stagedAttachmentId }, data: { dueAt: new Date() },
+      }).catch(() => undefined)
+    }
   }
   // A page key another session already used answers its page, which holds
   // that session's bytes: this session's copy is linked to nothing.
@@ -394,6 +410,11 @@ const completeSession = async (
     const stored = await deps.fileService.completeMultipartStore({
       ...parts, attribution: folderSyncAttribution(admission), uploaderId: owner,
       filename: session.filename, mime: session.mime, scope,
+      onStored: async (tx, attachment) => {
+        await tx.executorFolderSyncStagedFile.create({ data: {
+          attachmentId: attachment.id, ownerUserId: owner, teamId: admission.sync.teamId, dueAt: leaseUntil,
+        } })
+      },
     })
     const attachmentId = stagedAttachmentId = stored.attachment.id
     const projection = await markdownProjectionForAttachment(
@@ -433,6 +454,7 @@ const completeSession = async (
         replayed = created.kind === 'replayed'
         result = await describe(tx, created.receipt.pageId, 'created')
       }
+      if (!replayed) await tx.executorFolderSyncStagedFile.delete({ where: { attachmentId } })
       await markCompleted(tx, session.id, result, now)
       return result
     })
