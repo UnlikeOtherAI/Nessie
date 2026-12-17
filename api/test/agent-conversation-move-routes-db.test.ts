@@ -14,8 +14,9 @@ import type { RouteDeps } from '../src/routes/types.js'
  * (docs/plans/2026-12-17-agent-conversation-organisation.md → D3, Doors):
  * `GET …/sources` and `POST …/move-updates` on a conversation of the
  * signed-in person's agent DM. Each refusal is an HTTP error; another person,
- * an organisation admin and the same person in another team read it as a
- * missing thread; a move is audited and announced once.
+ * an organisation admin, the same person in another team, and the person's
+ * own bearer token or a paired agent acting for them read it as a missing
+ * thread; a move is audited once, in its transaction.
  */
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -55,8 +56,13 @@ databaseTest('the DM\'s person lists and moves its updates; everybody else finds
 
   let signedIn: { userId: string; role: 'member' | 'admin'; teamId: string } =
     { userId: person!.id, role: 'member', teamId: team.id }
+  // How the request authenticated: the person's own session, their bearer token, or a paired agent's credential.
+  let via: 'session' | 'bearer' | 'credential' = 'session'
   const published: Array<{ event: string; scopes: unknown }> = []
   const app = Fastify()
+  app.addHook('onRequest', async (request) => {
+    if (via === 'session') request.authenticatedWith = 'session'
+  })
   registerAgentConversationMoveRoutes(app, {
     prisma,
     realtimeHub: { publishWs: async (scopes: unknown, input: { event: string }) => {
@@ -64,7 +70,7 @@ databaseTest('the DM\'s person lists and moves its updates; everybody else finds
       return input
     } },
     requireActorContext: () => ({
-      actionContext: { requestId: randomUUID() },
+      actionContext: { requestId: randomUUID(), ...(via === 'credential' ? { agentCredentialId: randomUUID() } : {}) },
       actor: { actorId: signedIn.userId, actorType: 'user', roles: [signedIn.role] },
       tenant: { organizationId: organization.id, teamId: signedIn.teamId },
     }) as unknown as AuthorizedActionContext,
@@ -90,9 +96,18 @@ databaseTest('the DM\'s person lists and moves its updates; everybody else finds
       assert.equal(response.json().error.code, 'THREAD_NOT_FOUND')
     }
   }
+  signedIn = { userId: person!.id, role: 'member', teamId: team.id }
+  // ── The person, but not signed in themselves ─────────────────────────
+  for (const door of ['bearer', 'credential'] as const) {
+    via = door
+    for (const response of [await sources(chat.id), await move(chat.id, { to: 'new' })]) {
+      assert.equal(response.statusCode, 404, `${door}: ${response.body}`)
+      assert.equal(response.json().error.code, 'THREAD_NOT_FOUND')
+    }
+  }
+  via = 'session'
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })).reportThreadId, null)
   assert.deepEqual(published, [])
-  signedIn = { userId: person!.id, role: 'member', teamId: team.id }
 
   // ── What reports here ────────────────────────────────────────────────
   const listed = await sources(chat.id)
@@ -143,7 +158,14 @@ databaseTest('the DM\'s person lists and moves its updates; everybody else finds
   assert.equal(retried.statusCode, 200, retried.body)
   assert.equal(retried.json().data.repeated, true)
   assert.equal(retried.json().data.threadId, result.threadId)
+  assert.deepEqual(retried.json().data.moved.map((source: { id: string; fromThreadId: string }) =>
+    [source.id, source.fromThreadId]), [[trigger.id, chat.id]], 'the first attempt\'s ids')
   assert.equal(await prisma.auditLog.count({ where: { organizationId: organization.id,
     action: 'conversation.updates_moved' } }), 1, 'a retry is not audited again')
-  assert.equal(published.length, 3, 'nor announced again')
+  assert.deepEqual(published.slice(3).map((entry) => entry.event).sort(),
+    ['conversation.updated', 'conversation.updated'], 'it is announced again, with no card')
+
+  const reused = await move(chat.id, { to: later.id, clientRequestId })
+  assert.equal(reused.statusCode, 409, reused.body)
+  assert.equal(reused.json().error.code, 'CLIENT_REQUEST_ID_REUSED')
 })

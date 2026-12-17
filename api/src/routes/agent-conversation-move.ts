@@ -1,29 +1,36 @@
-import type { FastifyInstance, FastifyReply } from 'fastify'
+import type { PrismaClient } from '@prisma/client'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
   ConversationSourceRecordSchema, isAdminActor, MoveConversationUpdatesBodySchema, MoveConversationUpdatesResultSchema,
   ThreadIdSchema, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
-  announceConversationMove, listConversationSources, requestConversationMove, type MoveRefusalReason,
+  announceConversationMove, listConversationSources, requestConversationMove, type ConversationMoveRequestRefusal,
 } from '@nessie/team-admin/agent-source-conversation'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { isPersonsOwnSession } from '../lib/person-session.js'
 import { routeParams } from '../lib/request-input.js'
-import { emitAuditEvent } from '../services/audit.js'
+import { resolveOriginalReaderEntitlements } from '../services/original-reader-authority.js'
 import type { RouteDeps } from './types.js'
 
 /**
  * What reports into a conversation of a person's agent DM, and moving it
  * (docs/plans/2026-12-17-agent-conversation-organisation.md → D3, Doors).
- * Only the DM's own person: anybody else, and an id of another room, person
- * or team, reads as a missing thread. The rules are `requestConversationMove`
- * and `listConversationSources`; these handlers map outcomes to status codes.
+ * Only the DM's own person, signed in themselves (`isPersonsOwnSession`): a
+ * paired agent, MCP client or other credential acting for them, anybody
+ * else, and an id of another room, person or team, read as a missing thread.
+ * The rules are `requestConversationMove` and `listConversationSources`;
+ * these handlers map outcomes to status codes. The move is audited in its own
+ * transaction.
  */
 
 /** HTTP status, code and words for each refusal. A foreign id and a missing one read alike. */
-const REFUSALS: Record<MoveRefusalReason, readonly [number, string, string, string?]> = {
+const REFUSALS: Record<ConversationMoveRequestRefusal, readonly [number, string, string, string?]> = {
   not_found: [404, 'THREAD_NOT_FOUND', 'Thread not found'],
+  request_key_reused: [409, 'CLIENT_REQUEST_ID_REUSED',
+    'That clientRequestId was already used for a different move. Send a new one.', 'clientRequestId'],
   destination_not_found: [404, 'DESTINATION_NOT_FOUND', 'That conversation was not found in this chat.', 'to'],
   nothing_to_move: [409, 'NOTHING_TO_MOVE', 'Nothing reports into this conversation.'],
   skip_when_empty: [409, 'SKIP_WHEN_EMPTY',
@@ -40,32 +47,47 @@ const REFUSALS: Record<MoveRefusalReason, readonly [number, string, string, stri
   other_agent: [422, 'DESTINATION_REFUSED', 'That conversation is with another agent.', 'to'],
 }
 
-/** The person asking, as the source loader and the move read them. */
-const viewerOf = (actor: AuthorizedActionContext) => ({
-  isOrganizationAdmin: isAdminActor(actor),
-  organizationId: actor.tenant.organizationId,
-  teamId: selectedTeamIdOf(actor.tenant),
-  userId: actor.actor.actorId,
-})
+/**
+ * The person asking, as the source loader and the move read them. Whether
+ * UOA verified their membership is resolved as every other reader's is, so
+ * their own mailbox rule keeps its name here as on the trigger pages.
+ */
+const viewerOf = async (prisma: PrismaClient, actor: AuthorizedActionContext) => {
+  const viewer = {
+    isOrganizationAdmin: isAdminActor(actor),
+    organizationId: actor.tenant.organizationId,
+    teamId: selectedTeamIdOf(actor.tenant),
+    userId: actor.actor.actorId,
+  }
+  const current = await resolveOriginalReaderEntitlements(prisma, { ...viewer,
+    uoaIdentity: actor.actionContext.uoaIdentity }, actor)
+  return { ...viewer, uoaMembershipVerified: current.kind === 'uoa' }
+}
 
 export const registerAgentConversationMoveRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, realtimeHub, requireActorContext, requireUserActor } = deps
 
-  const threadOf = (params: unknown, reply: FastifyReply): string | null => {
-    const { threadId } = routeParams(params, 'threadId')
-    if (ThreadIdSchema.safeParse(threadId).success) return threadId
+  const notFound = (reply: FastifyReply): null => {
     sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
     return null
+  }
+
+  // The person themselves, and the conversation they named; anything else reads as a missing thread.
+  const personAndThread = (request: FastifyRequest, reply: FastifyReply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !requireUserActor(actor, reply)) return null
+    if (!isPersonsOwnSession(request, actor)) return notFound(reply)
+    const { threadId } = routeParams(request.params, 'threadId')
+    return ThreadIdSchema.safeParse(threadId).success ? { actor, threadId } : notFound(reply)
   }
 
   // What reports here: the Triggers tab's list for the DM's person. A source
   // they did not set up, or may not read, comes with its kind and no name.
   app.get('/api/v1/agents/threads/:threadId/sources', async (request, reply) => {
-    const actor = requireActorContext(request, reply)
-    if (!actor || !requireUserActor(actor, reply)) return reply
-    const threadId = threadOf(request.params, reply)
-    if (!threadId) return reply
-    const sources = await listConversationSources(prisma, { viewer: viewerOf(actor), threadId })
+    const asked = personAndThread(request, reply)
+    if (!asked) return reply
+    const { actor, threadId } = asked
+    const sources = await listConversationSources(prisma, { viewer: await viewerOf(prisma, actor), threadId })
     if (!sources) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
@@ -75,42 +97,36 @@ export const registerAgentConversationMoveRoutes = (app: FastifyInstance, deps: 
   })
 
   app.post('/api/v1/agents/threads/:threadId/move-updates', async (request, reply) => {
-    const actor = requireActorContext(request, reply)
-    if (!actor || !requireUserActor(actor, reply)) return reply
-    const threadId = threadOf(request.params, reply)
-    if (!threadId) return reply
+    const asked = personAndThread(request, reply)
+    if (!asked) return reply
+    const { actor, threadId } = asked
     const body = parseInput(MoveConversationUpdatesBodySchema, request.body ?? {}, reply)
     if (!body) return reply
 
     const outcome = await requestConversationMove(prisma, {
-      actor: viewerOf(actor),
+      actor: await viewerOf(prisma, actor),
       from: { threadId },
       to: body.to === 'new' ? 'new' : { threadId: body.to },
       title: body.title,
-      ...(body.clientRequestId ? { requestKey: `${actor.actor.actorId}:${body.clientRequestId}` } : {}),
+      ...(body.clientRequestId ? { requestKey: `rest:${body.clientRequestId}` } : {}),
+      audit: { actorType: 'user', actorId: actor.actor.actorId, requestId: actor.actionContext.requestId,
+        via: 'rest', ipAddress: request.ip ?? null, userAgent: request.headers['user-agent'] ?? null },
     })
     if (outcome.kind === 'refused') {
       const [status, code, message, field] = REFUSALS[outcome.reason]
       sendApiError(reply, status, code, message, field, { reason: outcome.reason })
       return reply
     }
-    if (!outcome.repeated) {
-      await emitAuditEvent(prisma, {
-        actorContext: actor,
-        action: 'conversation.updates_moved',
-        resourceType: 'thread',
-        resourceId: outcome.threadId,
-        outcome: 'success',
-        metadata: { agentId: outcome.agentId, channelId: outcome.channelId, created: outcome.created,
-          fromThreadId: threadId, sourceIds: outcome.moved.map((source) => source.id) },
-      })
-      await announceConversationMove(realtimeHub, outcome).catch((error: unknown) => {
-        request.log.error({ err: error, threadId }, '[conversations] the move was not announced')
-      })
-    }
+    // A repeat announces too: it carries nothing, and catches up a screen a crash after commit left stale.
+    await announceConversationMove(realtimeHub, outcome).catch((error: unknown) => {
+      request.log.error({ err: error, threadId }, '[conversations] the move was not announced')
+    })
     return createApiResponse(MoveConversationUpdatesResultSchema.parse({
       agentId: outcome.agentId, channelId: outcome.channelId, threadId: outcome.threadId, created: outcome.created,
-      repeated: outcome.repeated, moved: outcome.moved, keptBehind: outcome.keptBehind,
+      repeated: outcome.repeated,
+      moved: outcome.moved.map(({ id, kind, name, fromThreadId }) => ({ id, kind, name, fromThreadId })),
+      keptBehind: outcome.keptBehind.map(({ id, kind, name, threadId: stayed, reason }) =>
+        ({ id, kind, name, threadId: stayed, reason })),
     }))
   })
 }
