@@ -1,3 +1,4 @@
+import { projectOwningTeamId } from '@nessie/db'
 import { soleReaderOfChannel } from '@nessie/runtime'
 import { parsePrivateAgentHomeKey, parseSharedAgentDmKey } from '@nessie/schemas'
 
@@ -19,6 +20,12 @@ export type AgentDirectRoom = {
   channelId: string
   organizationId: string
   personUserId: string
+  /**
+   * The team the room belongs to (`projectOwningTeamId` of its project, as
+   * `resolveChannelOwningTeamId` answers it), never `Channel.teamId`: for the
+   * Personal Assistant's DM and a global agent's home that is a hidden system
+   * team.
+   */
   teamId: string
 }
 
@@ -35,31 +42,36 @@ const keyAgreesWithAgent = (dmKey: string | null, agentId: string): boolean => {
   return keyed === null || keyed === agentId
 }
 
-/** The one-person agent DM a channel is, with its agent and person; null for any other room. */
+/**
+ * The one-person agent DM a channel is, with its agent and person; null for
+ * any other room. The room is live (not deleted, not archived: an archived room
+ * is hidden from every conversation list) and so is its one agent.
+ */
 export const loadAgentDirectRoom = async (
   db: PrismaLike,
   channelId: string,
 ): Promise<AgentDirectRoom | null> => {
   const channel = await db.channel.findFirst({
-    where: { id: channelId, deletedAt: null },
+    where: { id: channelId, deletedAt: null, archivedAt: null },
     select: {
       id: true,
       dmKey: true,
       organizationId: true,
+      projectId: true,
       systemChannelType: true,
-      teamId: true,
       // Two rows are enough to tell one member from several.
       members: { select: { userId: true }, take: 2 },
-      agentBindings: { select: { agentId: true } },
+      agentBindings: { select: { agentId: true, agent: { select: { deletedAt: true } } } },
     },
   })
-  if (!channel) return null
+  if (!channel?.projectId) return null
   const personUserId = soleReaderOfChannel(channel)
   const agentId = soleBoundAgentId(channel.agentBindings)
   if (!personUserId || !agentId || !keyAgreesWithAgent(channel.dmKey, agentId)) return null
-  return {
-    agentId, channelId: channel.id, organizationId: channel.organizationId, personUserId, teamId: channel.teamId,
-  }
+  if (channel.agentBindings.some((binding) => binding.agent.deletedAt !== null)) return null
+  const teamId = await projectOwningTeamId(db, channel.projectId)
+  if (!teamId) return null
+  return { agentId, channelId: channel.id, organizationId: channel.organizationId, personUserId, teamId }
 }
 
 /**

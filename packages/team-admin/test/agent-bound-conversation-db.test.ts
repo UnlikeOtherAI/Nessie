@@ -6,7 +6,9 @@ import type { PrismaClient } from '@prisma/client'
 import {
   AgentSourceConversationError, ensureBoundConversation, openTriggerConversation, resolveAgentDirectRoom,
 } from '../src/agent-source-conversation.js'
-import { withSourceRoom, type SourceSeed } from './agent-source-conversation-fixture.js'
+import {
+  createSourceTrigger, reportThreadOf, withSourceRoom, type SourceSeed,
+} from './agent-source-conversation-fixture.js'
 
 /**
  * Finding and opening a source's conversation in an agent DM
@@ -33,27 +35,32 @@ runDatabaseTest('the agent direct room is the shared-agent DM with its person, a
   })
 })
 
-runDatabaseTest('a trigger conversation opens in the DM person\'s name, and only there', async () => {
+const isCode = (code: string) => (error: unknown) => error instanceof AgentSourceConversationError && error.code === code
+
+runDatabaseTest('a trigger conversation opens in the DM person\'s name, titled only for what they set up', async () => {
   await withSourceRoom(async (prisma, seed) => {
-    const opened = await prisma.$transaction((tx) => openTriggerConversation(tx, {
-      agentId: seed.agentId, channelId: seed.dmId, name: '  Weekly review  ', personUserId: seed.personId,
-    }))
+    const open = (triggerId: string) => prisma.$transaction((tx) => openTriggerConversation(tx, { triggerId }))
+    const mine = await createSourceTrigger(prisma, seed, { name: '  Weekly review  ' })
+    const opened = await open(mine.id)
     const thread = await prisma.thread.findUniqueOrThrow({ where: { id: opened.threadId } })
     assert.deepEqual([thread.channelId, thread.agentId, thread.startedByUserId, thread.title],
       [seed.dmId, seed.agentId, seed.personId, 'Weekly review'])
-    const untitled = await prisma.$transaction((tx) => openTriggerConversation(tx, {
-      agentId: seed.agentId, channelId: seed.dmId, name: null, personUserId: seed.personId,
-    }))
+    assert.equal((await reportThreadOf(prisma, mine.id)).reportThreadId, opened.threadId, 'stored as its route')
+    assert.deepEqual(await open(mine.id), { threadId: opened.threadId, created: false }, 'kept, not reopened')
+
+    // A teammate's team trigger in the person's DM: the name is theirs, the title stays neutral.
+    const teammates = await createSourceTrigger(prisma, seed, { name: 'Teammate plan',
+      config: { cron: '0 9 * * 1', authorUserId: seed.teammateId } })
+    const untitled = await open(teammates.id)
     assert.equal((await prisma.thread.findUniqueOrThrow({ where: { id: untitled.threadId } })).title, null)
 
-    for (const [input, code] of [
-      [{ channelId: seed.roomId, personUserId: seed.personId }, 'not_agent_direct_room'],
-      [{ channelId: seed.dmId, personUserId: seed.teammateId }, 'not_room_person'],
-    ] as const) {
-      await assert.rejects(prisma.$transaction((tx) => openTriggerConversation(tx, {
-        agentId: seed.agentId, name: null, ...input,
-      })), (error: unknown) => error instanceof AgentSourceConversationError && error.code === code)
-    }
+    const oneOff = await createSourceTrigger(prisma, seed, { config: { mode: 'once', at: '2099-01-01T00:00:00Z' } })
+    await prisma.agentTrigger.update({ where: { id: oneOff.id }, data: { nextRunAt: new Date('2099-01-01') } })
+    await assert.rejects(open(oneOff.id), isCode('not_standing'), 'a one-off is not standing')
+    const inRoom = await createSourceTrigger(prisma, seed, { targetChannelId: seed.roomId,
+      targetThreadId: seed.roomThreadId })
+    await assert.rejects(open(inRoom.id), isCode('not_agent_direct_room'))
+    await assert.rejects(openTriggerConversation(prisma, { triggerId: inRoom.id }), isCode('not_in_transaction'))
   })
 })
 
@@ -78,6 +85,21 @@ runDatabaseTest('a bound conversation is found again, per source, and refuses an
     await assert.rejects(prisma.$transaction((tx) => ensureBoundConversation(tx,
       { ...base, channelId: seed.roomId, kind: 'crm_watches' })),
     (error: unknown) => error instanceof AgentSourceConversationError && error.code === 'not_agent_direct_room')
+
+    // Checked every time, before the existing binding is handed back.
+    const ensureProject = () => prisma.$transaction((tx) => ensureBoundConversation(tx,
+      { ...base, kind: 'project', projectId: seed.projectId }))
+    await prisma.project.update({ where: { id: seed.projectId }, data: { archivedAt: new Date() } })
+    await assert.rejects(ensureProject(), isCode('source_outside_room'), 'an archived project')
+    await prisma.project.update({ where: { id: seed.projectId }, data: { archivedAt: null } })
+    await prisma.project.update({ where: { id: seed.projectId }, data: { deletedAt: new Date() } })
+    await assert.rejects(ensureProject(), isCode('source_outside_room'), 'a deleted project')
+    await prisma.project.update({ where: { id: seed.projectId }, data: { deletedAt: null } })
+    await assert.rejects(prisma.$transaction((tx) => ensureBoundConversation(tx,
+      { ...base, personUserId: seed.teammateId, kind: 'project', projectId: seed.projectId })), isCode('not_room_person'))
+    await prisma.channel.update({ where: { id: seed.dmId }, data: { archivedAt: new Date() } })
+    await assert.rejects(ensureProject(), isCode('not_agent_direct_room'), 'an archived DM')
+    await prisma.channel.update({ where: { id: seed.dmId }, data: { archivedAt: null } })
   })
 })
 

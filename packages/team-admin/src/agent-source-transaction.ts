@@ -3,12 +3,18 @@ import type { Prisma } from '@prisma/client'
 /**
  * A caller asked the agent-source contract (`agent-source-conversation.ts`) for
  * something it does not do: a conversation outside an agent's one-person DM,
- * for someone other than its person, for a source of another team, or outside
- * a transaction. A programming error, not input to answer.
+ * for someone other than its person, for a source of another team (or one
+ * deleted or archived), for a trigger that is not standing, or outside a
+ * transaction. A programming error, not input to answer.
  */
 export class AgentSourceConversationError extends Error {
   constructor(
-    readonly code: 'not_agent_direct_room' | 'not_room_person' | 'not_in_transaction' | 'source_outside_room',
+    readonly code:
+      | 'not_agent_direct_room'
+      | 'not_room_person'
+      | 'not_in_transaction'
+      | 'not_standing'
+      | 'source_outside_room',
     message: string,
   ) {
     super(message)
