@@ -1,5 +1,5 @@
-import { Prisma } from '@prisma/client'
-import { ticketWorkQuestionKey } from '@nessie/executor-manage'
+import type { Prisma } from '@prisma/client'
+import { ticketWorkQuestionKey, ticketWorkStuckKey } from '@nessie/executor-manage'
 import { derivedUuid, isJsonRecord } from '@nessie/runtime'
 import {
   TICKET_WORK_LIVE_STATUSES, TICKET_WORK_NEWS_METADATA_KEY, UiLanguageSchema,
@@ -8,6 +8,7 @@ import {
 
 import { persistAgentNoticeMessage } from './agent-notice-message.js'
 import { ensureTicketWorkCard, lockTicketWorkCard, ticketTitleSpan } from './ticket-work-card.js'
+import { lockTicketWorkRows, type LockedTicketWork } from './ticket-work-card-rows.js'
 
 /**
  * A piece of ticket work's news: a reply under its card in the project
@@ -76,19 +77,22 @@ const localLanguage = async (tx: Tx, userId: string): Promise<UiLanguage> => {
 const LIVE = new Set<string>(TICKET_WORK_LIVE_STATUSES)
 
 /**
- * Whether this news still says something true, read under the card's lock
- * and the work's row lock: a question only while that very question is open
- * (the work is live and its `awaitingAnswerAt` is the key's), a parking only
- * while the work is still parked. An end is history and always stands.
+ * Whether this news still says something true of the work as locked: a
+ * question only while that very question is open (the work is live and its
+ * `awaitingAnswerAt` is the key's); a parking only while the work is still in
+ * that same parking — parked for a reason only a person can clear, at the
+ * instant the key names (`stuckAt`), so a quiet parking since, or another
+ * stuck parking, lets no older job post. An end is history and always stands.
  */
-const stillCurrent = async (tx: Tx, input: TicketWorkNewsJobPayload): Promise<boolean> => {
-  if (input.event !== 'question' && input.event !== 'stuck') return true
-  const [work] = await tx.$queryRaw<Array<{ status: string; awaiting_answer_at: Date | null }>>(Prisma.sql`
-    SELECT status, awaiting_answer_at FROM agent_ticket_work WHERE id = ${input.workId}::uuid FOR SHARE`)
-  if (!work) return false
-  if (input.event === 'stuck') return work.status === 'parked'
-  return LIVE.has(work.status) && work.awaiting_answer_at !== null
-    && ticketWorkQuestionKey(work.awaiting_answer_at) === input.key
+const stillCurrent = (work: LockedTicketWork['work'], input: TicketWorkNewsJobPayload): boolean => {
+  if (input.event === 'stuck') {
+    return work.status === 'parked' && work.stuckAt !== null && ticketWorkStuckKey(work.stuckAt) === input.key
+  }
+  if (input.event === 'question') {
+    return LIVE.has(work.status) && work.awaitingAnswerAt !== null
+      && ticketWorkQuestionKey(work.awaitingAnswerAt) === input.key
+  }
+  return true
 }
 
 export type TicketWorkNewsOutcome = 'posted' | 'already_posted' | 'skipped'
@@ -99,6 +103,8 @@ export type TicketWorkNewsOutcome = 'posted' | 'already_posted' | 'skipped'
  * `push: 'none'` brings existing work over without waking anyone. Nothing is
  * posted under a card the person deleted, and for a ticket that moved to a
  * project they cannot open only an end is posted, under a card that exists.
+ * Whether it is still true, who may read it, its stamp and its words all come
+ * from one read of the ticket and the work under their row locks.
  */
 export const postTicketWorkNews = async (
   tx: Tx,
@@ -107,17 +113,14 @@ export const postTicketWorkNews = async (
   const messageId = ticketWorkNewsMessageId(input.workId, input.key)
   await lockTicketWorkCard(tx, input.workId)
   if (await tx.message.findUnique({ where: { id: messageId }, select: { id: true } })) return 'already_posted'
-  if (!await stillCurrent(tx, input)) return 'skipped'
+  const locked = await lockTicketWorkRows(tx, input)
+  if (!locked || !stillCurrent(locked.work, input)) return 'skipped'
   const card = await ensureTicketWorkCard(tx, { organizationId: input.organizationId, workId: input.workId,
-    push: 'none', existing: input.existing ?? 'reuse' })
+    push: 'none', existing: input.existing ?? 'reuse', locked })
   if (card.outcome !== 'card') return 'skipped'
   const ended = input.event === 'finished' || input.event === 'cancelled' || input.event === 'merged'
   if (!card.ticketReadable && !ended) return 'skipped'
-  const work = await tx.agentTicketWork.findUniqueOrThrow({
-    where: { id: input.workId },
-    select: { taskId: true, pullRequestUrl: true, task: { select: { title: true } } },
-  })
-  const news: TicketWorkNews = { schemaVersion: 1, workId: input.workId, taskId: work.taskId, event: input.event }
+  const news: TicketWorkNews = { schemaVersion: 1, workId: input.workId, taskId: locked.work.taskId, event: input.event }
   await persistAgentNoticeMessage(tx, {
     messageId,
     agentId: card.agentId,
@@ -126,9 +129,9 @@ export const postTicketWorkNews = async (
     organizationId: input.organizationId,
     content: ticketWorkNewsText({
       event: input.event,
-      title: card.ticketReadable ? work.task.title : null,
+      title: card.ticketReadable ? locked.task.title : null,
       ticketReadable: card.ticketReadable,
-      pullRequestUrl: work.pullRequestUrl,
+      pullRequestUrl: locked.work.pullRequestUrl,
       language: input.event === 'merged' ? await localLanguage(tx, card.personUserId) : 'en-GB',
     }),
     basis: card.basis,

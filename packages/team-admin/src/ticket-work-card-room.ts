@@ -79,24 +79,25 @@ const cardPerson = async (
  * empty DM is opened for somebody who may not have a card. When the ticket
  * moved to a project they cannot open, the room is returned with
  * `ticketReadable: false`: the card writer then writes no new card and no
- * ticket text.
+ * ticket text. `ticketProjectId` is the ticket's project as the writer read it
+ * under the ticket's row lock (`lockTicketWorkRows`), the same read its words
+ * come from.
  */
 export const ticketWorkCardRoom = async (
   tx: Tx,
-  input: { organizationId: string; work: CardWork },
+  input: { organizationId: string; work: CardWork; ticketProjectId: string | null },
 ): Promise<TicketWorkCardRoom | { refusal: TicketWorkCardRefusal }> => {
-  const { work, organizationId } = input
+  const { work, organizationId, ticketProjectId } = input
   const who = await cardPerson(tx, organizationId, work)
   if ('refusal' in who) return who
   const teamId = await projectOwningTeamId(tx, work.projectId)
-  const task = await tx.task.findFirst({ where: { id: work.taskId, organizationId }, select: { projectId: true } })
-  if (!teamId || !task?.projectId) return { refusal: 'unavailable' }
+  if (!teamId || !ticketProjectId) return { refusal: 'unavailable' }
   const member = await tx.organizationMember.count({
     where: { organizationId, userId: who.personUserId, deactivatedAt: null },
   })
   const access = member ? await ticketWorkAccessFor(tx, {
     viewer: { organizationId, teamId, userId: who.personUserId },
-    workProjectId: work.projectId, ticketProjectId: task.projectId, activeOnly: true,
+    workProjectId: work.projectId, ticketProjectId, activeOnly: true,
   }) : 'none'
   if (access === 'none') return { refusal: 'person_lost_access' }
   const home = await resolveAgentConversation(tx, {
@@ -109,10 +110,10 @@ export const ticketWorkCardRoom = async (
   if (!room || room.agentId !== work.agentId || room.personUserId !== who.personUserId) return { refusal: 'nobody' }
   if (room.teamId !== teamId) return { refusal: 'nobody' }
   const ticketReadable = access === 'both'
-  const projects = [...new Set([work.projectId, ...(ticketReadable ? [task.projectId] : [])])]
+  const projects = [...new Set([work.projectId, ...(ticketReadable ? [ticketProjectId] : [])])]
   return {
     agentId: work.agentId, channelId: room.channelId, personUserId: room.personUserId,
-    ticketReadable, ticketProjectId: task.projectId,
+    ticketReadable, ticketProjectId,
     basis: [
       ...projects.map((scopeId) => ({ scopeType: 'project', scopeId })),
       ...(who.privateAgent ? [{ scopeType: 'agent', scopeId: work.agentId }] : []),

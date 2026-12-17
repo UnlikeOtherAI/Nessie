@@ -103,6 +103,23 @@ runDatabaseTest('a ticket moved to a project its person cannot open: no new card
   assert.equal(end.content, `Finished work on ${MOVED_TICKET_PHRASE}.`)
   assert.deepEqual(end.basisScopes, [{ scopeType: 'project', scopeId: s.projectId }])
   assert.equal(await news(prisma, s, uncarded.id, 'finished', 'end'), 'skipped', 'and no card to post an end under')
+
+  // The person moved the project's updates to another conversation, then the ticket moved away: no
+  // fresh card can be written, so its end goes under the card it has, where its updates used to go.
+  const followed = await work(prisma, s, 'Moved after its updates')
+  assert.equal(await acknowledgeTicketWorkStarted(prisma, { organizationId: s.organizationId, workId: followed.id }),
+    'posted')
+  const before = await cardPlace(prisma, followed.id)
+  const binding = await prisma.agentConversationBinding.findFirstOrThrow({ where: { threadId: before.threadId } })
+  const newer = await prisma.thread.create({ data: { channelId: binding.channelId, agentId: s.agentId,
+    startedByUserId: s.editorId } })
+  await prisma.agentConversationBinding.update({ where: { id: binding.id }, data: { threadId: newer.id } })
+  await prisma.task.update({ where: { id: followed.taskId }, data: { projectId: elsewhere.id } })
+  assert.equal(await news(prisma, s, followed.id, 'cancelled', 'end'), 'posted')
+  const stopped = await prisma.message.findUniqueOrThrow({ where: { id: ticketWorkNewsMessageId(followed.id, 'end') } })
+  assert.deepEqual([stopped.threadId, stopped.rootMessageId], [before.threadId, before.id])
+  assert.equal(stopped.content, `Stopped work on ${MOVED_TICKET_PHRASE}.`)
+  assert.equal((await cardsOf(prisma, followed.id)).length, 1, 'no card in the conversation it cannot name')
 })
 
 runDatabaseTest('a question posts only while it is open; a stale or replaced one posts nothing', async (t) => {
@@ -179,15 +196,29 @@ runDatabaseTest('a bulk teardown ends work quietly; a park only a person can cle
     status: 'cancelled', reason: 'left_flow', news: 'post' }))
   assert.deepEqual((await newsJobs(prisma, single.id)).map((job) => (job.payload as { event: string }).event), ['cancelled'])
 
+  // Each parking is written as its writer writes it: an uncertain research effect
+  // (`board-research-crm.ts`) records the instant of its parking, a trigger
+  // switched off (`ticket-trigger-teardown.ts`) parks quietly with none.
   const stuck = await work(prisma, s, 'Uncertain research')
   const parkedAt = new Date('2026-12-17T11:00:00.000Z')
   const key = ticketWorkStuckKey(parkedAt)
+  const park = (data: { stateReason: string; stuckAt: Date | null }) =>
+    prisma.agentTicketWork.update({ where: { id: stuck.id }, data: { status: 'parked', ...data } })
   assert.equal(await news(prisma, s, stuck.id, 'stuck', key), 'skipped', 'live work is not stuck')
-  await prisma.agentTicketWork.update({ where: { id: stuck.id },
-    data: { status: 'parked', stateReason: 'research_effect_uncertain' } })
+  await park({ stateReason: 'research_effect_uncertain', stuckAt: parkedAt })
+  assert.equal(await news(prisma, s, stuck.id, 'stuck', ticketWorkStuckKey(new Date('2026-12-17T10:00:00.000Z'))),
+    'skipped', 'news of another parking says nothing of this one')
   assert.equal(await news(prisma, s, stuck.id, 'stuck', key), 'posted')
   const posted = await prisma.message.findUniqueOrThrow({ where: { id: ticketWorkNewsMessageId(stuck.id, key) } })
   assert.equal(posted.content, 'Work on `Uncertain research` is stuck until a person looks at it. The ticket says why.')
+
+  // Cleared, stuck again, and then parked quietly before the job ran: the older job posts nothing.
+  const again = new Date('2026-12-17T12:00:00.000Z')
+  await prisma.agentTicketWork.update({ where: { id: stuck.id }, data: { status: 'active', stateReason: null } })
+  await park({ stateReason: 'research_effect_uncertain', stuckAt: again })
+  await park({ stateReason: 'trigger_disabled', stuckAt: null })
+  assert.equal(await news(prisma, s, stuck.id, 'stuck', ticketWorkStuckKey(again)), 'skipped',
+    'a quiet parking since lets no older stuck news post')
 })
 
 runDatabaseTest('exchange facts reach only the DM person\'s own unconfined turn', async (t) => {

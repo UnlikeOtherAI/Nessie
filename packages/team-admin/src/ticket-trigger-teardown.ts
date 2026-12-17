@@ -43,7 +43,9 @@ export const endTicketWorkForTrigger = async (
   for (const work of live) {
     if (work.boardResearchAuthorization && input.reason !== 'trigger_deleted') {
       // Parked because the trigger was switched off: quiet, the person who did it knows.
-      await tx.agentTicketWork.update({ where: { id: work.id }, data: { status: 'parked', stateReason: 'trigger_disabled' } })
+      // A quiet parking: news queued for an earlier stuck parking no longer posts (`stuckAt`).
+      await tx.agentTicketWork.update({ where: { id: work.id },
+        data: { status: 'parked', stateReason: 'trigger_disabled', stuckAt: null } })
       await syncTicketWorkClock(tx, work.id, new Date())
       await tx.run.updateMany({ where: { ticketWorkId: work.id,
         status: { in: ['pending', 'running', 'waiting_approval', 'waiting_input'] } },

@@ -216,8 +216,12 @@ them, never the model.
   - `stuck` — work parked for a reason only a person can clear, keyed
     `stuck:<parked at>`: a Goal that blocked (`endTicketWork` on a blocked
     Goal) and research whose effect is uncertain (`board-research-crm.ts`).
-    It posts only while the work is still parked. A park because the trigger
-    was switched off is quiet. Nothing ends as `failed`.
+    The parking records its instant in `agent_ticket_work.stuck_at`; the news
+    posts only while the work is still parked with that same `stuck_at`, so
+    another parking since, stuck or quiet, lets no older job post. Work
+    already parked quietly that becomes stuck queues its news; work already
+    stuck queues none. A park because the trigger was switched off is quiet
+    and clears `stuck_at`. Nothing ends as `failed`.
   - `finished`, `cancelled`, or `merged` for a merged review — an end from
     `endTicketWork` with `news: 'post'`. Bulk teardowns pass `news: 'quiet'`
     and post nothing: a trigger switched off or deleted (and with it agent
@@ -234,8 +238,12 @@ them, never the model.
   goes into the conversation the binding names now, under a fresh card there.
   News already written is not written again. If the ticket moved to a project
   the person cannot open, no new card and no ticket text are written: only an
-  end is posted, under a card that already exists, naming it "a ticket that
-  moved to another project".
+  end is posted, under a card that already exists (the newest, in the
+  conversation updates used to go to when the binding has moved since),
+  naming it "a ticket that moved to another project".
+- **One read.** The card and its news lock the ticket's row, then the work's
+  (`FOR SHARE`, `lockTicketWorkRows`), in the order a move and a teardown
+  take them, and decide access, basis and words from that one read.
 - **Answers.** A person's reply under a card reaches the agent's run in that
   reply thread, which is told the ticket, its status and the open question
   (`ticket-card-exchange-facts.ts`). The run forwards the person's own words

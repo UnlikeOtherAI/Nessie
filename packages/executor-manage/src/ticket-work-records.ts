@@ -179,15 +179,19 @@ export const endTicketWork = async (
 ): Promise<boolean> => {
   const endedAt = new Date()
   const before = await tx.agentTicketWork.findUnique({ where: { id: input.work.id },
-    select: { status: true, goalMetadata: true } })
+    select: { status: true, goalMetadata: true, stuckAt: true } })
   const goal = parseGoalMetadata(before?.goalMetadata)
   if (input.status === 'done' && goal && completionProblems(goal, 0).length) {
-    await tx.agentTicketWork.update({ where: { id: input.work.id }, data: { status: 'parked',
+    // Only a person can clear it, so it is a stuck parking with news of its own,
+    // unless a bulk teardown parked it (quiet) or it is already in a stuck parking.
+    // Work parked quietly before (the trigger off) becomes stuck now.
+    const alreadyStuck = before?.status === 'parked' && before.stuckAt !== null
+    const stuckAt = input.news === 'quiet' ? null : alreadyStuck ? before?.stuckAt ?? endedAt : endedAt
+    await tx.agentTicketWork.update({ where: { id: input.work.id }, data: { status: 'parked', stuckAt,
       goalMetadata: { ...goal, suspension: { reason: 'blocked',
         detail: 'The ticket workflow ended, but required goal criteria still lack evidence.' } } as Prisma.InputJsonValue } })
     await syncTicketWorkClock(tx, input.work.id, endedAt)
-    // Only a person can clear it. Parked once: a second end while parked is no new parking.
-    if (input.news === 'post' && before && before.status !== 'parked') {
+    if (input.news === 'post' && before && !alreadyStuck) {
       const { organizationId } = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: input.work.id },
         select: { organizationId: true } })
       await enqueueTicketWorkNews(tx, { organizationId, workId: input.work.id, event: 'stuck',

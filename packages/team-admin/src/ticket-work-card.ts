@@ -6,6 +6,7 @@ import { persistAgentNoticeMessage } from './agent-notice-message.js'
 import { ensureBoundConversation } from './agent-source-conversation.js'
 import { resolveTaskHomeBoard } from './board-placement.js'
 import { ticketWorkCardRoom, type TicketWorkCardRefusal, type TicketWorkCardRoom } from './ticket-work-card-room.js'
+import { lockTicketWorkRows, type LockedTicketWork } from './ticket-work-card-rows.js'
 
 /**
  * A piece of ticket work's "Started work" card in an agent DM
@@ -78,12 +79,13 @@ export type TicketWorkCardOutcome =
   | ({ outcome: 'card'; messageId: string; threadId: string; created: boolean } & TicketWorkCardRoom)
   | { outcome: 'none'; reason: TicketWorkCardRefusal }
 
-/** Every card of this work in the DM, the legacy General one and deleted ones included. */
+/** Every card of this work in the DM, the legacy General one and deleted ones included, newest first. */
 const cardsInRoom = (tx: Tx, room: TicketWorkCardRoom, workId: string) => tx.message.findMany({
   where: {
     thread: { channelId: room.channelId }, agentId: room.agentId, role: 'assistant', rootMessageId: null,
     metadata: { path: [TICKET_WORK_STARTED_METADATA_KEY, 'workId'], equals: workId },
   },
+  orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
   select: { id: true, threadId: true, deletedAt: true },
 })
 
@@ -98,19 +100,23 @@ const cardsInRoom = (tx: Tx, room: TicketWorkCardRoom, workId: string) => tx.mes
  *
  * Ended work still gets one when news arrives for it, so news never arrives
  * without a card; only the acknowledgement asks for live work first. A ticket
- * the person can no longer open gets no new card.
+ * the person can no longer open gets no new card: its end is posted under the
+ * newest card it already has, in the conversation its updates used to go to.
+ *
+ * Everything is decided and written from one read of the ticket and the work
+ * under their row locks (`lockTicketWorkRows`); news passes the read it made.
  */
 export const ensureTicketWorkCard = async (
   tx: Tx,
-  input: { organizationId: string; workId: string; push: 'none' | 'normal'; existing?: 'reuse' | 'skip' },
+  input: { organizationId: string; workId: string; push: 'none' | 'normal'; existing?: 'reuse' | 'skip';
+    locked?: LockedTicketWork },
 ): Promise<TicketWorkCardOutcome> => {
   await lockTicketWorkCard(tx, input.workId)
-  const work = await tx.agentTicketWork.findFirst({
-    where: { id: input.workId, organizationId: input.organizationId },
-    select: { id: true, agentId: true, taskId: true, projectId: true, startedByUserId: true },
-  })
-  if (!work) return { outcome: 'none', reason: 'nobody' }
-  const room = await ticketWorkCardRoom(tx, { organizationId: input.organizationId, work })
+  const locked = input.locked ?? await lockTicketWorkRows(tx, input)
+  if (!locked) return { outcome: 'none', reason: 'nobody' }
+  const { work, task } = locked
+  const room = await ticketWorkCardRoom(tx, { organizationId: input.organizationId, work,
+    ticketProjectId: task.projectId })
   if ('refusal' in room) return { outcome: 'none', reason: room.refusal }
   const cards = await cardsInRoom(tx, room, work.id)
   if (cards.some((card) => card.deletedAt)) return { outcome: 'none', reason: 'muted' }
@@ -125,7 +131,10 @@ export const ensureTicketWorkCard = async (
   const here = binding && cards.find((card) => card.id === ticketWorkCardMessageId(work.id, binding.threadId))
   if (here) return found(here)
   if (cards.length > 0 && input.existing === 'skip') return { outcome: 'none', reason: 'card_elsewhere' }
-  if (!room.ticketReadable) return { outcome: 'none', reason: 'ticket_moved_away' }
+  if (!room.ticketReadable) {
+    const previous = cards[0]
+    return previous ? found(previous) : { outcome: 'none', reason: 'ticket_moved_away' }
+  }
 
   const bound = await ensureBoundConversation(tx, {
     channelId: room.channelId, agentId: room.agentId, personUserId: room.personUserId,
@@ -136,13 +145,9 @@ export const ensureTicketWorkCard = async (
   const raced = cards.find((card) => card.id === messageId)
   if (raced) return found(raced)
 
-  const task = await tx.task.findUnique({
-    where: { id: work.taskId },
-    select: { title: true, boardId: true, projectId: true, externalLink: { select: { externalKey: true } } },
-  })
-  // The place named is the ticket's own now: its board is in its current project.
+  // The place named is the ticket's own, as locked: its board is in its current project.
   const project = await tx.project.findUnique({ where: { id: room.ticketProjectId }, select: { name: true } })
-  if (!task || !project) return { outcome: 'none', reason: 'unavailable' }
+  if (!project) return { outcome: 'none', reason: 'unavailable' }
   const board = await resolveTaskHomeBoard(tx, task)
   const boardName = board ? (await tx.board.findUnique({ where: { id: board.id }, select: { name: true } }))?.name : null
   const started: TicketWorkStarted = { schemaVersion: 1, workId: work.id, taskId: work.taskId }
@@ -154,7 +159,7 @@ export const ensureTicketWorkCard = async (
     organizationId: input.organizationId,
     content: ticketWorkStartedText({
       title: task.title,
-      externalKey: task.externalLink?.externalKey ?? null,
+      externalKey: task.externalKey,
       boardName: boardName ?? null,
       projectName: project.name,
     }),

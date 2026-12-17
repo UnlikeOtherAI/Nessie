@@ -98,10 +98,13 @@ export const prepareBoardResearchCrm = async (
           await lockBoardResearchAgent(tx, captured.researcherAgentId)
           const at = new Date()
           const data = { status: 'parked', stateReason: 'research_effect_uncertain' }
-          await tx.agentTicketWork.updateMany({ where: { id: workId, status: 'parked' }, data })
-          // Parking for an effect nobody can confirm: only a person can clear it, so it is news.
-          const parked = await tx.agentTicketWork.updateMany({ where: { id: workId,
-            status: { in: ['active', 'queued', 'waiting_machine'] } }, data })
+          // Already in a parking only a person can clear: the reason changes, the parking and its news stay.
+          await tx.agentTicketWork.updateMany({ where: { id: workId, status: 'parked', stuckAt: { not: null } }, data })
+          // Parking for an effect nobody can confirm: only a person can clear it, so it is news — from live
+          // work, and from work parked quietly before (the trigger switched off).
+          const parked = await tx.agentTicketWork.updateMany({ where: { id: workId, OR: [
+            { status: { in: ['active', 'queued', 'waiting_machine'] } }, { status: 'parked', stuckAt: null },
+          ] }, data: { ...data, stuckAt: at } })
           if (parked.count > 0) {
             await enqueueTicketWorkNews(tx, { organizationId: captured.organizationId, workId, event: 'stuck',
               key: ticketWorkStuckKey(at) })
