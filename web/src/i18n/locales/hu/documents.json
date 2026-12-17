@@ -131,7 +131,8 @@
         "Ha a szöveget a kód érintése nélkül szeretné megváltoztatni, nyomja meg az <strong>Edit text</strong> gombot a Preview nézetben, és írjon közvetlenül az oldalon. A JavaScript kikapcsolva marad, amíg be nem kapcsolja az <strong>Interactive preview</strong> lehetőséget, amely egy önálló HTML-fájlt futtat, így kipróbálhatja a vezérlőelemeit.",
         "Ha azt szeretnéd, hogy egy ügynök módosítsa az oldalt, írd meg, mit szeretnél, az oldal melletti csevegőben. Széles képernyőn a csevegő balra nyitva van; a <strong>Chat</strong> elrejti vagy megjeleníti. A beszélgetés csak a tiéd. A módosítások a közzétételig ugyanabba a piszkozatba kerülnek.",
         "Ha mások is megnyitották a fájlt, képük megjelenik a fölötte lévő sávban, a nevükkel együtt annak, aki éppen szerkeszti, az ügynököt is beleértve. Változtatásaik mentés közben jelennek meg.",
-        "Meglévő makett frissítéséhez válaszd a fájl menüjében a(z) <strong>Upload new version…</strong> lehetőséget, majd jelöld ki a módosított HTML-fájlt. A hivatkozás és a verzióelőzmények megmaradnak."
+        "Meglévő makett frissítéséhez válaszd a fájl menüjében a(z) <strong>Upload new version…</strong> lehetőséget, majd jelöld ki a módosított HTML-fájlt. A hivatkozás és a verzióelőzmények megmaradnak.",
+        "Ha két ember ugyanazt a részt szerkeszti, az automatikus mentés szünetel. Nézd át mindkét módosítást a kódnézetben, majd próbáld meg újra menteni."
       ]
     },
     "wireframes": {

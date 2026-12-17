@@ -131,7 +131,8 @@
         "Untuk mengubah teks tanpa menyentuh kode, tekan <strong>Edit text</strong> di Preview lalu ketik di halaman. JavaScript tetap nonaktif hingga Anda mengaktifkan <strong>Interactive preview</strong>, yang menjalankan file HTML mandiri sehingga Anda dapat mencoba kontrolnya.",
         "Untuk meminta agen mengubah halaman, tulis apa yang Anda inginkan di obrolan di sebelahnya. Di layar lebar, obrolan terbuka di sebelah kiri; <strong>Chat</strong> menyembunyikan atau menampilkannya. Percakapan ini bersifat pribadi untuk Anda. Perubahan disimpan dalam draf yang sama hingga diterbitkan.",
         "Saat orang lain membuka file, foto profil mereka muncul di bilah di atasnya, beserta nama siapa pun yang sedang mengubahnya, termasuk agen. Perubahan mereka muncul begitu disimpan.",
-        "Untuk memperbarui maket yang sudah ada, pilih <strong>Upload new version…</strong> dari menu file lalu pilih file HTML yang telah direvisi. Tautan dan riwayat versi tetap tersimpan."
+        "Untuk memperbarui maket yang sudah ada, pilih <strong>Upload new version…</strong> dari menu file lalu pilih file HTML yang telah direvisi. Tautan dan riwayat versi tetap tersimpan.",
+        "Jika dua orang mengedit bagian yang sama, penyimpanan otomatis dijeda. Tinjau kedua perubahan di tampilan kode, lalu coba simpan lagi."
       ]
     },
     "wireframes": {

@@ -131,7 +131,8 @@
         "Norėdami pakeisti tekstą nekeisdami kodo, paspauskite <strong>Edit text</strong> Preview rodinyje ir rašykite tiesiai puslapyje. „JavaScript“ lieka išjungtas, kol neįjungsite <strong>Interactive preview</strong>, kuris paleidžia savarankišką HTML failą, kad galėtumėte išbandyti jo valdiklius.",
         "Kad agentas pakeistų puslapį, parašykite, ko norite, šalia jo esančiame pokalbių lange. Plačiame ekrane pokalbių langas atidarytas kairėje; <strong>Chat</strong> jį slepia arba rodo. Pokalbis yra privatus jums. Iki paskelbimo pakeitimai išsaugomi tame pačiame juodraštyje.",
         "Kai kiti žmonės turi atidarytą failą, virš jo esančioje juostoje rodomos jų nuotraukos kartu su tuo, kas jį keičia, įskaitant agentą. Jų pakeitimai matomi, kai tik jie išsaugomi.",
-        "Norėdami atnaujinti esamą maketą, failo meniu pasirinkite <strong>Upload new version…</strong> ir nurodykite pakeistą HTML failą. Nuoroda ir versijų istorija išlieka."
+        "Norėdami atnaujinti esamą maketą, failo meniu pasirinkite <strong>Upload new version…</strong> ir nurodykite pakeistą HTML failą. Nuoroda ir versijų istorija išlieka.",
+        "Jei du žmonės redaguoja tą pačią ištrauką, automatinis išsaugojimas pristabdomas. Peržiūrėkite abu pakeitimus kodo rodinyje ir bandykite išsaugoti dar kartą."
       ]
     },
     "wireframes": {

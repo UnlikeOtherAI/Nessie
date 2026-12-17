@@ -131,7 +131,8 @@
         "Per cambiare un testo senza toccare il codice, premi <strong>Modifica testo</strong> in Anteprima e scrivi sulla pagina. JavaScript resta disattivato finché non attivi <strong>Anteprima interattiva</strong>, che esegue un file HTML autonomo per farti provare i suoi comandi.",
         "Per far cambiare la pagina a un agente, scrivi cosa vuoi nella chat accanto. Su uno schermo largo la chat è aperta a sinistra; <strong>Chat</strong> la nasconde o la mostra. La conversazione è privata per te. Le modifiche vengono salvate nella stessa bozza fino alla pubblicazione.",
         "Quando altre persone hanno il file aperto, le loro foto profilo compaiono nella barra sopra di esso, insieme al nome di chi lo sta modificando, agente compreso. Le loro modifiche appaiono man mano che vengono salvate.",
-        "Per aggiornare un mockup esistente, scegli <strong>Carica nuova versione…</strong> dal menu del file e seleziona il file HTML aggiornato. Il link e la cronologia delle versioni vengono conservati."
+        "Per aggiornare un mockup esistente, scegli <strong>Carica nuova versione…</strong> dal menu del file e seleziona il file HTML aggiornato. Il link e la cronologia delle versioni vengono conservati.",
+        "Se due persone modificano lo stesso passaggio, il salvataggio automatico si interrompe. Controlla entrambe le modifiche nella vista del codice, poi riprova a salvare."
       ]
     },
     "wireframes": {

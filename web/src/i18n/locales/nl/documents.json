@@ -131,7 +131,8 @@
         "Om tekst te wijzigen zonder de code aan te raken, druk je in Preview op <strong>Edit text</strong> en typ je op de pagina. JavaScript blijft uit totdat je <strong>Interactive preview</strong> aanzet; die voert een zelfstandig HTML-bestand uit, zodat je de bedieningselementen ervan kunt uitproberen.",
         "Om een agent de pagina te laten wijzigen, schrijf je wat je wilt in de chat ernaast. Op een breed scherm staat de chat links open; <strong>Chat</strong> verbergt of toont hem. Het gesprek is alleen van jou. Wijzigingen worden in hetzelfde concept opgeslagen totdat je het publiceert.",
         "Wanneer anderen het bestand open hebben, verschijnen hun profielfoto’s in de balk erboven, samen met de naam van wie het wijzigt, ook de agent. Hun wijzigingen zijn zichtbaar zodra ze worden opgeslagen.",
-        "Kies in het bestandsmenu <strong>Upload new version…</strong> om een bestaande mock-up bij te werken en selecteer het aangepaste HTML-bestand. De link en versiegeschiedenis blijven behouden."
+        "Kies in het bestandsmenu <strong>Upload new version…</strong> om een bestaande mock-up bij te werken en selecteer het aangepaste HTML-bestand. De link en versiegeschiedenis blijven behouden.",
+        "Als twee mensen dezelfde passage bewerken, pauzeert automatisch opslaan. Bekijk beide wijzigingen in de codeweergave en probeer opnieuw op te slaan."
       ]
     },
     "wireframes": {

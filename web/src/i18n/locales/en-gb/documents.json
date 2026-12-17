@@ -131,7 +131,8 @@
         "To change wording without touching the code, press <strong>Edit text</strong> in Preview and type on the page. JavaScript stays off until you switch on <strong>Interactive preview</strong>, which runs a self-contained HTML file so you can try its controls.",
         "To have an agent change the page, write what you want in the chat beside it. On a wide screen the chat is open on the left; <strong>Chat</strong> hides or shows it. The conversation is private to you. Edits update the same draft until you publish it.",
         "When other people have the file open, their pictures appear in the bar above it, along with the name of anyone changing it, the agent included. Their changes show up as they are saved.",
-        "To update an existing mockup, choose <strong>Upload new version…</strong> from its file menu and select the revised HTML file. The link and version history stay with the file."
+        "To update an existing mockup, choose <strong>Upload new version…</strong> from its file menu and select the revised HTML file. The link and version history stay with the file.",
+        "If two people edit the same passage, autosave pauses. Review both edits in Code, then retry the save."
       ]
     },
     "wireframes": {

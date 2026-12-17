@@ -131,7 +131,8 @@
         "Per canviar el text sense tocar el codi, prem <strong>Edit text</strong> a Preview i escriu a la pàgina. El JavaScript queda desactivat fins que activis la <strong>Interactive preview</strong>, que executa un fitxer HTML autocontingut perquè puguis provar els seus controls.",
         "Per fer que un agent canviï la pàgina, escriu el que vols al xat que hi ha al costat. En pantalla ampla, el xat és obert a l’esquerra; <strong>Chat</strong> l’amaga o el mostra. La conversa és privada per a tu. Els canvis es desen al mateix esborrany fins que es publica.",
         "Quan altres persones tenen el fitxer obert, les seves fotos de perfil apareixen a la barra de sobre, juntament amb el nom de qui el canvia, també l’agent. Els seus canvis es mostren a mesura que es desen.",
-        "Per actualitzar una maqueta existent, tria <strong>Upload new version…</strong> al menú del fitxer i selecciona l’HTML revisat. L’enllaç i l’historial de versions es conserven."
+        "Per actualitzar una maqueta existent, tria <strong>Upload new version…</strong> al menú del fitxer i selecciona l’HTML revisat. L’enllaç i l’historial de versions es conserven.",
+        "Si dues persones editen el mateix fragment, el desament automàtic s'atura. Revisa els dos canvis a la vista de codi i torna a provar de desar."
       ]
     },
     "wireframes": {

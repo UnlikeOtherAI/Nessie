@@ -131,7 +131,8 @@
         "Da biste promijenili tekst bez diranja koda, pritisnite <strong>Edit text</strong> u Preview i kucajte direktno na stranici. JavaScript ostaje isključen dok ne uključite <strong>Interactive preview</strong>, koji pokreće samostalnu HTML datoteku da biste isprobali njene kontrole.",
         "Da agent promijeni stranicu, napišite šta želite u chatu pored nje. Na širokom ekranu chat je otvoren lijevo; <strong>Chat</strong> ga sakriva ili prikazuje. Razgovor je privatan za vas. Izmjene se spremaju u isti nacrt sve do objave.",
         "Kada drugi imaju otvorenu datoteku, njihove profilne slike pojavljuju se u traci iznad nje, zajedno s imenom onoga ko je mijenja, uključujući agenta. Njihove promjene se prikazuju čim se sačuvaju.",
-        "Za ažuriranje postojeće makete odaberite <strong>Upload new version…</strong> iz menija datoteke i izaberite izmijenjenu HTML datoteku. Veza i historija verzija ostaju sačuvane."
+        "Za ažuriranje postojeće makete odaberite <strong>Upload new version…</strong> iz menija datoteke i izaberite izmijenjenu HTML datoteku. Veza i historija verzija ostaju sačuvane.",
+        "Ako dvije osobe izmijene isti odlomak, automatsko spremanje se zaustavlja. Pregledajte obje izmjene u prikazu koda pa pokušajte ponovo spremiti."
       ]
     },
     "wireframes": {

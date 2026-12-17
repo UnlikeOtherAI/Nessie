@@ -131,7 +131,8 @@
         "Lai mainītu tekstu, neskarot kodu, nospiediet <strong>Edit text</strong> režīmā Preview un rakstiet tieši lapā. JavaScript paliek izslēgts, līdz ieslēdzat <strong>Interactive preview</strong>, kas palaiž pašpietiekamu HTML failu, lai varētu izmēģināt tā vadīklas.",
         "Lai aģents mainītu lapu, uzrakstiet, ko vēlaties, tās blakus esošajā tērzēšanā. Platā ekrānā tērzēšana ir atvērta pa kreisi; <strong>Chat</strong> to paslēpj vai parāda. Saruna ir privāta jums. Līdz publicēšanai izmaiņas tiek saglabātas tajā pašā melnrakstā.",
         "Kad citi ir atvēruši failu, virs tā redzamajā joslā parādās viņu profila attēli kopā ar to cilvēku vārdiem, kas to maina, ieskaitot aģentu. Viņu izmaiņas parādās, tiklīdz tās ir saglabātas.",
-        "Lai atjauninātu esošu maketu, faila izvēlnē izvēlieties <strong>Upload new version…</strong> un atlasiet laboto HTML failu. Saite un versiju vēsture tiek saglabāta."
+        "Lai atjauninātu esošu maketu, faila izvēlnē izvēlieties <strong>Upload new version…</strong> un atlasiet laboto HTML failu. Saite un versiju vēsture tiek saglabāta.",
+        "Ja divi cilvēki rediģē vienu un to pašu fragmentu, automātiskā saglabāšana tiek apturēta. Pārskatiet abas izmaiņas koda skatā un mēģiniet saglabāt vēlreiz."
       ]
     },
     "wireframes": {

@@ -131,7 +131,8 @@
         "Hvis du vil ændre ordlyden uden at røre koden, trykker du på <strong>Edit text</strong> i Preview og skriver direkte på siden. JavaScript er slået fra, indtil du slår <strong>Interactive preview</strong> til; den kører en selvstændig HTML-fil, så du kan prøve dens knapper og funktioner.",
         "For at få en agent til at ændre siden skal du skrive, hvad du vil have ændret, i chatten ved siden af den. På en bred skærm er chatten åben til venstre; <strong>Chat</strong> skjuler eller viser den. Samtalen er privat for dig. Ændringer gemmes i den samme kladde, indtil den udgives.",
         "Når andre har filen åben, vises deres billeder i linjen over den, sammen med navnet på den, der ændrer den, herunder agenten. Deres ændringer vises, efterhånden som de gemmes.",
-        "Opdater en eksisterende mockup ved at vælge <strong>Upload new version…</strong> i filens menu og vælge den ændrede HTML-fil. Linket og versionshistorikken bevares."
+        "Opdater en eksisterende mockup ved at vælge <strong>Upload new version…</strong> i filens menu og vælge den ændrede HTML-fil. Linket og versionshistorikken bevares.",
+        "Hvis to personer redigerer det samme afsnit, sættes automatisk lagring på pause. Gennemgå begge ændringer i kodevisningen, og prøv at gemme igen."
       ]
     },
     "wireframes": {

@@ -131,7 +131,8 @@
         "Ak chcete zmeniť znenie bez zásahu do kódu, v Preview stlačte <strong>Edit text</strong> a píšte na stránke. JavaScript zostáva vypnutý, kým nezapnete <strong>Interactive preview</strong>, ktorý spustí samostatný súbor HTML, aby ste mohli vyskúšať jeho ovládacie prvky.",
         "Ak chcete, aby agent zmenil stránku, napíšte, čo chcete zmeniť, do chatu vedľa nej. Na širokej obrazovke je chat otvorený vľavo; <strong>Chat</strong> ho skryje alebo zobrazí. Konverzácia je súkromná len pre vás. Zmeny sa až do zverejnenia ukladajú do rovnakého konceptu.",
         "Keď majú ostatní súbor otvorený, ich profilové fotky sa zobrazia v lište nad ním, spolu s menom každého, kto ho mení, vrátane agenta. Ich zmeny sa zobrazia podľa toho, ako sa ukladajú.",
-        "Ak chcete aktualizovať existujúcu maketu, v ponuke súboru vyberte <strong>Upload new version…</strong> a potom vyberte upravený súbor HTML. Odkaz aj história verzií sa zachovajú."
+        "Ak chcete aktualizovať existujúcu maketu, v ponuke súboru vyberte <strong>Upload new version…</strong> a potom vyberte upravený súbor HTML. Odkaz aj história verzií sa zachovajú.",
+        "Keď dvaja ľudia upravia ten istý úsek, automatické ukladanie sa pozastaví. Skontrolujte obe úpravy v zobrazení kódu a skúste ich znova uložiť."
       ]
     },
     "wireframes": {

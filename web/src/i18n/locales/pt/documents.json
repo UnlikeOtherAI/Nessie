@@ -131,7 +131,8 @@
         "Para mudar o texto sem mexer no código, pressione <strong>Edit text</strong> em Preview e digite na página. O JavaScript fica desligado até você ativar a <strong>Interactive preview</strong>, que executa um arquivo HTML autocontido para que você possa testar os controles dele.",
         "Para pedir a um agente que altere a página, escreva o que quer no chat ao lado. Em telas largas, o chat fica aberto à esquerda; o <strong>Chat</strong> oculta ou mostra o chat. A conversa é privada para você. As alterações são guardadas no mesmo rascunho até à publicação.",
         "Quando outras pessoas têm o arquivo aberto, as fotos delas aparecem na barra acima dele, junto com o nome de quem estiver alterando, incluindo o agente. As alterações delas aparecem conforme são salvas.",
-        "Para atualizar uma maquete existente, escolha <strong>Upload new version…</strong> no menu do arquivo e selecione o HTML revisado. O link e o histórico de versões são preservados."
+        "Para atualizar uma maquete existente, escolha <strong>Upload new version…</strong> no menu do arquivo e selecione o HTML revisado. O link e o histórico de versões são preservados.",
+        "Se duas pessoas editarem a mesma passagem, a gravação automática é interrompida. Reveja ambas as alterações na vista de código e tente gravar novamente."
       ]
     },
     "wireframes": {

@@ -131,7 +131,8 @@
         "Sõnastuse muutmiseks koodi puutumata vajuta Preview-vaates nuppu <strong>Edit text</strong> ja kirjuta otse lehele. JavaScript on väljas, kuni lülitad sisse <strong>Interactive preview</strong>, mis käivitab iseseisva HTML-faili, et saaksid proovida selle juhtelemente.",
         "Lehe agendiga muutmiseks kirjuta, mida soovid, lehe kõrval olevasse vestlusesse. Laiel ekraanil on vestlus vasakul avatud; <strong>Chat</strong> peidab selle või näitab seda. Vestlus on ainult sinule nähtav. Muudatused salvestatakse avaldamiseni samasse mustandisse.",
         "Kui teised inimesed on faili avanud, ilmuvad nende pildid selle kohal olevale ribale koos nende nimega, kes seda muudab, sealhulgas agendi omaga. Nende muudatused ilmuvad, kui need salvestatakse.",
-        "Olemasoleva maketi uuendamiseks vali faili menüüst <strong>Upload new version…</strong> ja seejärel muudetud HTML-fail. Link ja versiooniajalugu säilivad."
+        "Olemasoleva maketi uuendamiseks vali faili menüüst <strong>Upload new version…</strong> ja seejärel muudetud HTML-fail. Link ja versiooniajalugu säilivad.",
+        "Kui kaks inimest muudavad sama lõiku, peatub automaatne salvestamine. Vaata mõlemad muudatused koodivaates üle ja proovi uuesti salvestada."
       ]
     },
     "wireframes": {

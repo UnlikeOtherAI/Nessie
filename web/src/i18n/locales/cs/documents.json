@@ -131,7 +131,8 @@
         "Chcete-li změnit text bez zásahu do kódu, stiskněte v Náhledu <strong>Upravit text</strong> a pište přímo do stránky. JavaScript zůstává vypnutý, dokud nezapnete <strong>Interaktivní náhled</strong>: ten spustí samostatný soubor HTML, abyste si mohli vyzkoušet jeho ovládací prvky.",
         "Chcete-li, aby stránku změnil agent, napište mu do chatu vedle ní, co chcete. Na široké obrazovce je chat otevřený vlevo; <strong>Chat</strong> ho skryje nebo zobrazí. Konverzace je soukromá. Změny se až do zveřejnění ukládají do stejného konceptu.",
         "Když mají soubor otevřený i další lidé, jejich profilové fotky se objeví v liště nad ním, spolu se jménem každého, kdo ho právě mění, včetně agenta. Jejich změny se zobrazí, jakmile se uloží.",
-        "Chcete-li aktualizovat existující maketu, v nabídce souboru zvolte <strong>Nahrát novou verzi…</strong> a vyberte upravený soubor HTML. Odkaz i historie verzí zůstanou zachované."
+        "Chcete-li aktualizovat existující maketu, v nabídce souboru zvolte <strong>Nahrát novou verzi…</strong> a vyberte upravený soubor HTML. Odkaz i historie verzí zůstanou zachované.",
+        "Když dva lidé upraví stejnou pasáž, automatické ukládání se pozastaví. Zkontrolujte obě úpravy v zobrazení kódu a zkuste znovu uložit."
       ]
     },
     "wireframes": {

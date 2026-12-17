@@ -131,7 +131,8 @@
         "Aby zmienić treść bez ruszania kodu, naciśnij <strong>Edit text</strong> w Preview i pisz bezpośrednio na stronie. JavaScript pozostaje wyłączony, dopóki nie włączysz <strong>Interactive preview</strong>, który uruchamia samodzielny plik HTML, abyś mógł wypróbować jego elementy sterujące.",
         "Aby agent zmienił stronę, napisz, czego chcesz, w czacie obok niej. Na szerokim ekranie czat jest otwarty po lewej stronie; <strong>Chat</strong> ukrywa go lub pokazuje. Rozmowa jest prywatna dla ciebie. Zmiany zapisują się w tym samym szkicu aż do jego opublikowania.",
         "Kiedy inni mają plik otwarty, ich zdjęcia profilowe pojawiają się na pasku nad nim, wraz z imieniem osoby, która go zmienia, także agenta. Ich zmiany pojawiają się w miarę zapisywania.",
-        "Aby zaktualizować istniejącą makietę, wybierz <strong>Upload new version…</strong> z menu pliku, a następnie wskaż zmieniony plik HTML. Link i historia wersji pozostaną dostępne."
+        "Aby zaktualizować istniejącą makietę, wybierz <strong>Upload new version…</strong> z menu pliku, a następnie wskaż zmieniony plik HTML. Link i historia wersji pozostaną dostępne.",
+        "Jeśli dwie osoby edytują ten sam fragment, automatyczne zapisywanie zostaje wstrzymane. Sprawdź obie zmiany w widoku kodu i spróbuj zapisać ponownie."
       ]
     },
     "wireframes": {

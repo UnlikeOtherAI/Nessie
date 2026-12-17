@@ -4,7 +4,7 @@ import { withDocumentMcpWriter } from '../../../api/test/document-window-mcp-wri
 import { verifyAgentEdit, verifyChatBesideFile, verifyChatOnPhone } from './agent-edit.mjs'
 import { verifyRemoteWindow } from './remote-window.mjs'
 import { verifyTwoPeople } from './two-people.mjs'
-import { chooseHtmlView, htmlCode, replacePreviewLine } from './workbench.mjs'
+import { chooseHtmlView, htmlCode, readHtmlDraft, replacePreviewLine } from './workbench.mjs'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -71,15 +71,13 @@ const main = async () => {
     await page.frameLocator('[data-testid="html-file-preview"]').locator('h1').waitFor()
     await page.getByRole('dialog').getByRole('button', { name: /Close/ }).click()
     const nextVersion = async (after) => {
-      let latest
       for (let attempt = 0; attempt < 40; attempt += 1) {
-        latest = await call(`/api/v1/knowledge/pages/${html.id}`)
-        if (latest.latestVersion.draftRevision > after) break
+        const { text, ...version } = await readHtmlDraft(apiUrl, html.id, token, async () =>
+          (await call(`/api/v1/knowledge/pages/${html.id}`)).latestVersion)
+        if (version.draftRevision > after) return { bytes: text, latest: { latestVersion: version } }
         await new Promise((done) => setTimeout(done, 250))
       }
-      assert.ok(latest.latestVersion.draftRevision > after, `draft did not advance after revision ${after}`)
-      const bytes = await (await fetch(`${apiUrl}/api/v1/knowledge/pages/${html.id}/versions/${latest.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
-      return { bytes, latest }
+      throw new Error(`draft did not advance after revision ${after}`)
     }
     await mkdir(shots, { recursive: true })
     await page.screenshot({ path: join(shots, 'pane-preview.png') })

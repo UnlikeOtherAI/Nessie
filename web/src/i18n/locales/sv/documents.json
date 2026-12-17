@@ -131,7 +131,8 @@
         "Vill du ändra text utan att röra koden trycker du på <strong>Edit text</strong> i Preview och skriver direkt på sidan. JavaScript är avstängt tills du slår på <strong>Interactive preview</strong>, som kör en fristående HTML-fil så att du kan prova dess kontroller.",
         "För att låta en agent ändra sidan skriver du vad du vill ändra i chatten bredvid den. På en bred skärm är chatten öppen till vänster; <strong>Chat</strong> döljer eller visar den. Konversationen är privat för dig. Ändringarna sparas i samma utkast tills det publiceras.",
         "När andra har filen öppen visas deras profilbilder i fältet ovanför den, tillsammans med namnet på den som ändrar, agenten inräknad. Deras ändringar visas när de sparas.",
-        "Uppdatera en befintlig mockup genom att välja <strong>Upload new version…</strong> i filens meny och sedan välja den ändrade HTML-filen. Länken och versionshistoriken bevaras."
+        "Uppdatera en befintlig mockup genom att välja <strong>Upload new version…</strong> i filens meny och sedan välja den ändrade HTML-filen. Länken och versionshistoriken bevaras.",
+        "Om två personer redigerar samma avsnitt pausas den automatiska sparningen. Granska båda ändringarna i kodvyn och försök spara igen."
       ]
     },
     "wireframes": {

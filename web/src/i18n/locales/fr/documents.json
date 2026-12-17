@@ -131,7 +131,8 @@
         "Pour modifier un texte sans toucher au code, appuyez sur <strong>Modifier le texte</strong> dans Aperçu et tapez sur la page. JavaScript reste désactivé tant que vous n’activez pas <strong>Aperçu interactif</strong>, qui exécute un fichier HTML autonome pour vous permettre d’essayer ses commandes.",
         "Pour qu’un agent modifie la page, écrivez ce que vous voulez dans la discussion à côté d’elle. Sur un écran large, la discussion est ouverte à gauche. <strong>Discussion</strong> la masque ou l’affiche. La conversation est privée pour vous. Les modifications sont enregistrées dans le même brouillon jusqu’à sa publication.",
         "Quand d’autres personnes ont le fichier ouvert, leurs photos apparaissent dans la barre au-dessus, avec le nom de la personne qui le modifie, y compris l’agent. Leurs modifications apparaissent au fur et à mesure qu’elles sont enregistrées.",
-        "Pour mettre à jour une maquette existante, choisissez <strong>Importer une nouvelle version…</strong> dans le menu du fichier et sélectionnez le fichier HTML révisé. Le lien et l’historique des versions sont conservés."
+        "Pour mettre à jour une maquette existante, choisissez <strong>Importer une nouvelle version…</strong> dans le menu du fichier et sélectionnez le fichier HTML révisé. Le lien et l’historique des versions sont conservés.",
+        "Si deux personnes modifient le même passage, l’enregistrement automatique se met en pause. Vérifiez les deux modifications dans la vue du code, puis relancez l’enregistrement."
       ]
     },
     "wireframes": {

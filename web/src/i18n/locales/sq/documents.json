@@ -131,7 +131,8 @@
         "Për të ndryshuar tekstin pa prekur kodin, shtyp <strong>Edit text</strong> në Preview dhe shkruaj në faqe. JavaScript mbetet i çaktivizuar derisa të ndezësh <strong>Interactive preview</strong>, që ekzekuton një skedar HTML të pavarur, në mënyrë që të mund t'i provosh kontrollet e tij.",
         "Për të ndryshuar faqen me agjentin, shkruani atë që dëshironi në bisedën pranë saj. Në ekran të gjerë biseda hapet në të majtë; <strong>Chat</strong> e fsheh ose e shfaq. Biseda është private për ju. Ndryshimet ruhen në të njëjtin draft deri në publikim.",
         "Kur të tjerë e kanë skedarin të hapur, fotografitë e tyre shfaqen në shiritin mbi të, bashkë me emrin e kujtdo që e ndryshon, përfshirë agjentin. Ndryshimet e tyre shfaqen ndërsa ruhen.",
-        "Për të përditësuar një maket ekzistues, zgjidh <strong>Upload new version…</strong> nga menyja e skedarit dhe përzgjidh skedarin HTML të ndryshuar. Lidhja dhe historiku i versioneve ruhen."
+        "Për të përditësuar një maket ekzistues, zgjidh <strong>Upload new version…</strong> nga menyja e skedarit dhe përzgjidh skedarin HTML të ndryshuar. Lidhja dhe historiku i versioneve ruhen.",
+        "Nëse dy persona ndryshojnë të njëjtën pjesë, ruajtja automatike pezullohet. Shqyrtoni të dyja ndryshimet në pamjen e kodit dhe provoni ta ruani përsëri."
       ]
     },
     "wireframes": {

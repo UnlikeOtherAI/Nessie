@@ -131,7 +131,8 @@
         "Če želite besedilo spremeniti brez dotikanja kode, v pogledu Preview pritisnite <strong>Edit text</strong> in pišite kar na strani. JavaScript ostane izklopljen, dokler ne vklopite <strong>Interactive preview</strong>, ki zažene samostojno datoteko HTML, da lahko preizkusite njene kontrolnike.",
         "Da agent spremeni stran, v klepetu ob njej napišite, kaj želite. Na širokem zaslonu je klepet odprt levo; <strong>Chat</strong> ga skrije ali pokaže. Pogovor je zaseben za vas. Spremembe se do objave shranjujejo v isti osnutek.",
         "Kadar imajo drugi datoteko odprto, se njihove slike prikažejo v vrstici nad njo, skupaj z imenom vsakega, ki jo spreminja, tudi agenta. Njihove spremembe se prikažejo, ko so shranjene.",
-        "Če želite posodobiti obstoječo maketo, v meniju datoteke izberite <strong>Upload new version…</strong> in nato spremenjeno datoteko HTML. Povezava in zgodovina različic se ohranita."
+        "Če želite posodobiti obstoječo maketo, v meniju datoteke izberite <strong>Upload new version…</strong> in nato spremenjeno datoteko HTML. Povezava in zgodovina različic se ohranita.",
+        "Če dve osebi urejata isti odlomek, se samodejno shranjevanje začasno ustavi. Preglej obe spremembi v prikazu kode in poskusi znova shraniti."
       ]
     },
     "wireframes": {

@@ -17,12 +17,14 @@ export const WorkbookProgressDialog = ({ page, sheet, versionId, draftRevision, 
   const { t } = useTranslation('knowledgeContent')
   const api = useApiClient()
   const cache = useQueryClient()
+  const [observed] = useState(() => ({ sourceVersionId: versionId, sourceDraftRevision: draftRevision,
+    sheet, expectedRevision: page.revision }))
   const [selected, setSelected] = useState<{ pageId: string; spaceId: string } | undefined>(current)
   const [error, setError] = useState(false)
   const save = useMutation({
     mutationFn: (progressPageId: string | null) => api.post<KnowledgePageRecord>(
       `/api/v1/knowledge/pages/${page.id}/workbook-progress`,
-      { sourceVersionId: versionId, sourceDraftRevision: draftRevision, sheet, progressPageId, expectedRevision: page.revision }),
+      { ...observed, progressPageId }),
     onSuccess: async result => {
       await refreshWrittenKnowledgePage(cache, api, result, true)
       await cache.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) }).catch(() => undefined)

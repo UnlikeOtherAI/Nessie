@@ -131,7 +131,8 @@
         "Chun focail a athrú gan baint leis an gcód, brúigh <strong>Edit text</strong> in Preview agus clóscríobh ar an leathanach. Fanann JavaScript as feidhm go dtí go gcasann tú <strong>Interactive preview</strong> air, a ritheann comhad HTML neamhspleách ionas gur féidir leat a rialtáin a thriail.",
         "Chun go n-athródh gníomhaire an leathanach, scríobh cad is mian leat sa comhrá in aice leis. Ar scáileán leathan bíonn an comhrá oscailte ar thaobh na clé; <strong>Chat</strong> ceilteann nó taispeánann é. Is príobháideach duit an comhrá. Sábháiltear na hathruithe sa dréacht céanna go dtí go bhfoilsítear é.",
         "Nuair a bhíonn comhad ar oscailt ag daoine eile, taispeántar a bpictiúirí sa bharra os a chionn, mar aon le hainm gach duine atá ag athrú air, an gníomhaire san áireamh. Feictear a n-athruithe de réir mar a shábháiltear iad.",
-        "Chun múnla atá ann cheana a nuashonrú, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid agus roghnaigh an comhad HTML leasaithe. Coinnítear an nasc agus stair na leaganacha."
+        "Chun múnla atá ann cheana a nuashonrú, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid agus roghnaigh an comhad HTML leasaithe. Coinnítear an nasc agus stair na leaganacha.",
+        "Má chuireann beirt an sliocht céanna in eagar, cuirtear an sábháil uathoibríoch ar sos. Seiceáil an dá athrú san amharc cóid, ansin bain triail as an tsábháil arís."
       ]
     },
     "wireframes": {

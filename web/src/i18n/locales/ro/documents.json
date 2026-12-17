@@ -131,7 +131,8 @@
         "Ca să schimbați textul fără să atingeți codul, apăsați <strong>Edit text</strong> în Preview și scrieți direct pe pagină. JavaScript rămâne oprit până când porniți <strong>Interactive preview</strong>, care rulează un fișier HTML independent, ca să puteți încerca comenzile lui.",
         "Pentru a cere unui agent să modifice pagina, scrieți ce doriți în chatul de lângă ea. Pe un ecran larg, chatul este deschis în stânga; <strong>Chat</strong> îl ascunde sau îl afișează. Conversația este privată pentru dumneavoastră. Modificările se salvează în aceeași schiță până la publicare.",
         "Când alți oameni au fișierul deschis, pozele lor apar în bara de deasupra lui, împreună cu numele celui care îl modifică, inclusiv agentul. Modificările lor apar pe măsură ce sunt salvate.",
-        "Pentru a actualiza o machetă existentă, alegeți <strong>Upload new version…</strong> din meniul fișierului și selectați fișierul HTML revizuit. Linkul și istoricul versiunilor se păstrează."
+        "Pentru a actualiza o machetă existentă, alegeți <strong>Upload new version…</strong> din meniul fișierului și selectați fișierul HTML revizuit. Linkul și istoricul versiunilor se păstrează.",
+        "Dacă două persoane editează același pasaj, salvarea automată se întrerupe. Verifică ambele modificări în vizualizarea codului și încearcă din nou să salvezi."
       ]
     },
     "wireframes": {

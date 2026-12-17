@@ -131,7 +131,8 @@
         "Um Text zu ändern, ohne den Code anzufassen, wählen Sie in der Vorschau <strong>Text bearbeiten</strong> und schreiben direkt auf der Seite. JavaScript bleibt ausgeschaltet, bis Sie <strong>Interaktive Vorschau</strong> einschalten. Sie führt eine eigenständige HTML-Datei aus, damit Sie deren Bedienelemente testen können.",
         "Soll ein Agent die Seite ändern, schreiben Sie im Chat neben der Seite, was Sie möchten. Auf einem breiten Bildschirm ist der Chat links geöffnet; <strong>Chat</strong> blendet ihn aus oder ein. Die Unterhaltung ist nur für Sie sichtbar. Änderungen werden bis zur Veröffentlichung im selben Entwurf gespeichert.",
         "Wenn andere die Datei geöffnet haben, erscheinen ihre Profilbilder in der Leiste darüber, zusammen mit dem Namen aller, die sie gerade ändern, auch des Agenten. Ihre Änderungen erscheinen, sobald sie gespeichert sind.",
-        "Um ein vorhandenes Mockup zu aktualisieren, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong> und dann die überarbeitete HTML-Datei. Link und Versionsverlauf bleiben erhalten."
+        "Um ein vorhandenes Mockup zu aktualisieren, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong> und dann die überarbeitete HTML-Datei. Link und Versionsverlauf bleiben erhalten.",
+        "Wenn zwei Personen dieselbe Stelle bearbeiten, pausiert das automatische Speichern. Prüfe beide Änderungen in der Codeansicht und versuche erneut zu speichern."
       ]
     },
     "wireframes": {

@@ -131,7 +131,8 @@
         "Til að breyta orðalagi án þess að snerta kóðann skaltu ýta á <strong>Edit text</strong> í Preview og skrifa beint á síðuna. JavaScript er óvirkt þar til þú kveikir á <strong>Interactive preview</strong>, sem keyrir sjálfstæða HTML-skrá svo þú getir prófað stýringar hennar.",
         "Til að láta umboðsmann breyta síðunni skaltu skrifa hvað þú vilt í spjallinu við hliðina á henni. Á breiðum skjá er spjallið opið vinstra megin; <strong>Chat</strong> felur það eða sýnir. Samtalið er einkamál þitt. Breytingar vistast í sama uppkasti þar til það er birt.",
         "Þegar aðrir hafa skrána opna birtast myndir þeirra í stikunni fyrir ofan hana, ásamt nafni hvers þess sem breytir henni, þar á meðal umboðsmannsins. Breytingar þeirra birtast um leið og þær eru vistaðar.",
-        "Til að uppfæra frumgerð sem þegar er til skaltu velja <strong>Upload new version…</strong> úr valmynd skrárinnar og velja breyttu HTML-skrána. Tengill og útgáfusaga haldast óbreytt."
+        "Til að uppfæra frumgerð sem þegar er til skaltu velja <strong>Upload new version…</strong> úr valmynd skrárinnar og velja breyttu HTML-skrána. Tengill og útgáfusaga haldast óbreytt.",
+        "Ef tveir breyta sama textabúti stöðvast sjálfvirk vistun. Farðu yfir báðar breytingarnar í kóðaskjánum og reyndu að vista aftur."
       ]
     },
     "wireframes": {

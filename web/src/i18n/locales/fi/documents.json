@@ -131,7 +131,8 @@
         "Jos haluat muuttaa sanamuotoja koskematta koodiin, paina Preview-näkymässä <strong>Edit text</strong> -painiketta ja kirjoita suoraan sivulle. JavaScript on pois päältä, kunnes kytket päälle <strong>Interactive preview</strong> -tilan, joka suorittaa itsenäisen HTML-tiedoston, jotta voit kokeilla sen toimintoja.",
         "Jos haluat agentin muuttavan sivua, kirjoita, mitä haluat, sen vieressä olevaan chatiin. Leveällä näytöllä chat on auki vasemmalla; <strong>Chat</strong> piilottaa tai näyttää sen. Keskustelu on sinulle yksityinen. Muutokset tallentuvat samaan luonnokseen, kunnes se julkaistaan.",
         "Kun muilla on tiedosto auki, heidän profiilikuvansa näkyvät sen yläpuolella olevassa palkissa sekä sen henkilön nimi, joka muuttaa tiedostoa, agentti mukaan lukien. Muutokset näkyvät, kun ne tallennetaan.",
-        "Päivitä olemassa oleva malli valitsemalla tiedoston valikosta <strong>Upload new version…</strong> ja sitten muokattu HTML-tiedosto. Linkki ja versiohistoria säilyvät."
+        "Päivitä olemassa oleva malli valitsemalla tiedoston valikosta <strong>Upload new version…</strong> ja sitten muokattu HTML-tiedosto. Linkki ja versiohistoria säilyvät.",
+        "Jos kaksi henkilöä muokkaa samaa kohtaa, automaattinen tallennus keskeytyy. Tarkista molemmat muutokset koodinäkymässä ja yritä tallentaa uudelleen."
       ]
     },
     "wireframes": {
