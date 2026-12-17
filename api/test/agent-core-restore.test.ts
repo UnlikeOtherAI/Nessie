@@ -279,9 +279,9 @@ dbTest('a newer draft during staging defeats reconciliation and rolls back the s
 dbTest('a refused store closes the published stream before consumption', async t => {
   const f = await draftFixture(t)
   const source = f.core.documents.find(doc => doc.role === 'identity')!
-  const staged = await f.files.store({ ...f.input, filename: 'AGENTS.md', mime: 'text/markdown',
-    body: Readable.from(['x']) })
-  const draft = await f.provider.addFileVersion({ ...f.input, pageId: source.pageId, attachmentId: staged.attachment.id })
+  const staged = await f.files.store({ ...f.input, filename: 'AGENTS.md', mime: 'text/markdown', body: Readable.from(['x']) })
+  const draft = await f.provider.addFileVersion({ ...f.input, pageId: source.pageId,
+    attachmentId: staged.attachment.id })
   const opened = t.mock.method(f.files, 'openStream')
   t.mock.method(f.files, 'store', async () => { throw new Error('No capacity') })
   const result = await f.reconcile({ role: 'identity', action: 'keep_published', pageId: source.pageId,
