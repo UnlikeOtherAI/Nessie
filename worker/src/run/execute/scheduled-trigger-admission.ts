@@ -7,6 +7,7 @@ import { AGENT_REMINDER_PURPOSE, CLIENTS_REPLY_PURPOSE, CLIENTS_SERVICE_PURPOSE,
   readSentryWebhookSettings, triggerVisibilityRevision,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveRunTriggerDelivery } from '@nessie/team-admin'
+import { isOccurrenceThread } from '@nessie/team-admin/agent-source-conversation'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import { isSettledScheduledOccurrence } from '../../control/scheduled-occurrence.js'
@@ -72,7 +73,7 @@ export const revalidateUnattendedTriggerRunAdmission = async (
     agent: { select: { agentKind: true, organizationId: true, projectId: true, teamId: true } },
     agentId: true, config: true, crmWatchId: true, enabled: true, eventName: true, id: true,
     guestBookingAllocationId: true, guestBookingKind: true, managedSourceKey: true,
-    launchRevision: true, nextRunAt: true, status: true,
+    launchRevision: true, nextRunAt: true, reportThreadId: true, status: true,
     targetChannelId: true, targetThreadId: true, type: true, workflowInstallationId: true,
   } })
   if (!trigger) return 'cancelled'
@@ -87,7 +88,7 @@ export const revalidateUnattendedTriggerRunAdmission = async (
   const delivery = lineage ? await prisma.agentTriggerDelivery.findFirst({
     where: { id: lineage.triggerDeliveryId, triggerId, status: 'delivered' },
     select: { eventPublisher: true, manualAuthority: true, id: true, source: true, dedupeKey: true,
-      launchRevision: true,
+      launchRevision: true, runThreadId: true,
       payload: true, visibilityRevision: true },
   }) : null
   if (crmWatchRun || delivery?.source === 'crm_record_watch') {
@@ -143,7 +144,9 @@ export const revalidateUnattendedTriggerRunAdmission = async (
 
   const { agent, agentId, targetChannelId, targetThreadId } = trigger
   if (!agent || !agentId || !targetChannelId || !targetThreadId || agentId !== context.agent.id
-    || targetChannelId !== context.channel.id || targetThreadId !== context.run.threadId) {
+    || targetChannelId !== context.channel.id
+    // The occurrence's own thread, which a later move does not change (D1).
+    || !isOccurrenceThread({ trigger: { targetThreadId }, delivery, run: context.run })) {
     // The trigger may have moved after the receipt was issued. Its new destination stays healthy.
     return 'cancelled'
   }

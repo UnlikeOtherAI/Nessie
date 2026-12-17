@@ -37,7 +37,7 @@ export const reconcilePersonalAutomationAttempts = async (prisma: PrismaClient, 
       await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${origin.automationId}::uuid FOR SHARE`
       const run = await tx.run.findUnique({ where: { id: attempt.runId } })
       const root = await tx.run.findUnique({ where: { id: authority.data.rootRunId },
-        include: { thread: { select: { channelId: true } } } })
+        include: { thread: { select: { channelId: true } }, triggerDelivery: { select: { runThreadId: true } } } })
       const pin = PersonalInferenceRunSnapshotSchema.safeParse(run?.personalInferenceSnapshot)
       const model = pin.success && models.success && host?.role === 'chatgpt' && !host.pausedAt && !host.revokedAt
         ? models.data.find(item => item.name === pin.data.modelName && item.manifestDigest === pin.data.modelDigest
@@ -46,6 +46,7 @@ export const reconcilePersonalAutomationAttempts = async (prisma: PrismaClient, 
         ? await readPersonalAutomationGrant(tx, { automationId: origin.automationId,
           principal: authority.data.principal, agentId: authority.data.agent.id, binding: pin.data,
           rootThreadId: root.threadId, rootChannelId: root.thread.channelId,
+          rootOccurrenceThreadId: root.triggerDelivery?.runThreadId ?? null,
           backgroundConsentRevision: model.personalBackgroundConsentRevision ?? null,
           authorizationRevision: origin.authorizationRevision }) : null
       if (grant) return false

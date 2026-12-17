@@ -97,6 +97,7 @@ export const resolvePersonalInferenceBinding = async (
     const root = await deps.prisma.run.findFirst({ where: { id: rootRunId,
       thread: { channel: channelInTeamWhere(teamId) },
     }, select: { id: true, threadId: true, triggerId: true, triggerMessageId: true,
+      triggerDelivery: { select: { runThreadId: true } },
       thread: { select: { channel: { include: { members: { select: { userId: true }, take: 2 } } } } } } })
     if (!root || !root.thread.channel
       || soleReaderOfChannel(root.thread.channel) !== ownerUserId) {
@@ -106,6 +107,7 @@ export const resolvePersonalInferenceBinding = async (
     if (root.triggerId) {
       const grant = await readPersonalAutomationGrant(deps.prisma, { automationId: root.triggerId, principal,
         agentId, rootThreadId: root.threadId, rootChannelId: root.thread.channel.id,
+        rootOccurrenceThreadId: root.triggerDelivery?.runThreadId ?? null,
         backgroundConsentRevision: model.personalBackgroundConsentRevision ?? null,
         binding: { inferenceSource: source.data, bindingId: binding.id, bindingRevision: binding.revision,
           hostId: host.id, modelName: model.name, modelDigest: model.manifestDigest } })

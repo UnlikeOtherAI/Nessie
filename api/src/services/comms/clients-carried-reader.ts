@@ -1,6 +1,7 @@
 import { extractTriggerEffectiveUserId, extractTriggerLaunchOrigin } from '@nessie/runtime'
 import { CLIENTS_CARRIED_PERSON_REFUSED, type CommsContactAgentRequest } from '@nessie/schemas'
 import { agentHoldsCommsChannelAccess, carriedAuthorityHolds } from '@nessie/team-admin'
+import { isOccurrenceThread } from '@nessie/team-admin/agent-source-conversation'
 
 import type { RouteDeps } from '../../routes/types.js'
 import { CrmRecordError } from './crm-records/provider.js'
@@ -35,9 +36,12 @@ export const carriedClientsReader = async (
   const run = await deps.prisma.run.findFirst({ where: { id: request.runId, agentId: request.agentId,
     status: 'running', threadId: input.threadId },
   select: { trigger: { select: { agentId: true, targetChannelId: true, targetThreadId: true, enabled: true,
-    status: true, type: true, config: true, agent: { select: { organizationId: true } } } } } })
+    status: true, type: true, config: true, agent: { select: { organizationId: true } } } },
+  triggerDelivery: { select: { runThreadId: true } } } })
   const trigger = run?.trigger
-  if (!trigger || trigger.agentId !== request.agentId || trigger.targetThreadId !== input.threadId
+  // The run is in the thread its occurrence was given (D1); the approval below still names the target.
+  if (!trigger || trigger.agentId !== request.agentId
+    || !isOccurrenceThread({ trigger, delivery: run?.triggerDelivery ?? null, run: { threadId: input.threadId } })
     || !trigger.enabled || trigger.status !== 'active' || trigger.agent?.organizationId !== organizationId
     || (trigger.type !== 'scheduled' && trigger.type !== 'interval')) return false
   const origin = extractTriggerLaunchOrigin(trigger.config)
