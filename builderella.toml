@@ -2280,6 +2280,8 @@ inputs = [
   "docs/plans/2026-11-17-supported-apps",
   "scripts/worker-components.mjs",
   "scripts/workflow-v2-db.mjs",
+  "admin/src/lib/workflow-designer",
+  "api/test/workflow-v2-parity.test.mjs",
   "scripts/agent-permissions/suite-database.mjs",
   "scripts/ci-pr-tests.mjs",
   "api/package.json",
@@ -2306,10 +2308,11 @@ name = "prisma"
 needs = ["install"]
 run = "pnpm --filter @nessie/api prisma:generate"
 
+# Build shared dependencies once. The API embeds this same worker.
 [[recipes.workflow-v2-db.steps]]
 name = "build"
 needs = ["prisma"]
-run = "pnpm exec turbo run build --filter=@nessie/worker... --filter=@nessie/local-inference-host... --concurrency=1"
+run = "pnpm exec turbo run build --filter=@nessie/api... --filter=@nessie/worker... --filter=@nessie/local-inference-host... --concurrency=1"
 
 [[recipes.workflow-v2-db.steps]]
 name = "runtime"
@@ -2323,15 +2326,9 @@ kind = "test"
 needs = ["build"]
 run = "node scripts/workflow-v2-db.mjs"
 
-# Share the worker and Prisma outputs with the embedding API.
-[[recipes.workflow-v2-db.steps]]
-name = "api"
-needs = ["test"]
-run = "pnpm exec turbo run build --filter=@nessie/api... --concurrency=1"
-
 [[recipes.workflow-v2-db.steps]]
 name = "api-typecheck"
-needs = ["api"]
+needs = ["runtime", "test"]
 run = "pnpm --filter @nessie/api typecheck"
 
 [recipes.workflow-v2-gates]
