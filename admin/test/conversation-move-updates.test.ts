@@ -4,8 +4,9 @@ import { ApiClientError } from '@nessie/client-core'
 import type { MoveConversationUpdatesResult } from '@nessie/schemas'
 
 import {
-  MOVE_CONVERSATION_UPDATES_ACTION_ID, conversationMoveKeptState, conversationMoveNotice, mayMoveConversationUpdates,
-  moveConversationUpdatesHeaderActions, readConversationMoveKept, type ConversationMoveDoorway,
+  MOVE_CONVERSATION_UPDATES_ACTION_ID, conversationMoveKeptState, conversationMoveNotice,
+  createConversationMovePresses, mayMoveConversationUpdates, moveConversationUpdatesHeaderActions,
+  readConversationMoveKept, withoutConversationMoveKept, type ConversationMoveDoorway,
 } from '../src/components/features/channels/move-conversation-updates'
 
 /** "Move updates to a new conversation": who is offered it, and what each answer says. */
@@ -108,10 +109,50 @@ describe('what stayed behind, said in the conversation the move opened', () => {
     assert.equal(conversationMoveKeptState({ ...result, repeated: true }, from), undefined)
   })
 
+  it('is gone from the entry once dismissed, so a reload or Back does not say it again; other state stays', () => {
+    const state = { ...conversationMoveKeptState(result, from), focusComposer: true }
+    const dismissed = withoutConversationMoveKept(state)
+    assert.equal(readConversationMoveKept(dismissed, newThread), null)
+    assert.deepEqual(dismissed, { focusComposer: true })
+    assert.equal(withoutConversationMoveKept(null), null)
+    const foreign = { focusComposer: true }
+    assert.equal(withoutConversationMoveKept(foreign), foreign, 'a state without it is left as it is')
+  })
+
   it('reads nothing from a state that is not its own', () => {
     for (const state of [null, undefined, 'x', [], { focusComposer: true },
       { conversationMoveKept: { channelId: from.channelId, fromThreadId: oldThread, items: [], toThreadId: newThread } }]) {
       assert.equal(readConversationMoveKept(state, newThread), null, JSON.stringify(state))
     }
+  })
+})
+
+describe('a press of the move, per conversation', () => {
+  const ids = () => { let next = 0; return () => `request-${++next}` }
+
+  it('keeps each conversation\'s press apart: another conversation\'s press neither replaces nor ends it', () => {
+    const presses = createConversationMovePresses(ids())
+    const inA = presses.press('A')
+    const inB = presses.press('B')
+    assert.notEqual(inA.clientRequestId, inB.clientRequestId)
+    // B's answer ends B's press only; A's failed press is still Try again's, with its request id.
+    presses.end(inB)
+    assert.deepEqual(presses.outstanding('A'), inA)
+    assert.equal(presses.outstanding('B'), null)
+    // Pressing again in A repeats A's press, so the server answers with the first move, not a second one.
+    assert.deepEqual(presses.press('A'), inA)
+  })
+
+  it('starts a new press once the last one succeeded, was refused or dismissed', () => {
+    const presses = createConversationMovePresses(ids())
+    const first = presses.press('A')
+    presses.end(first)
+    const second = presses.press('A')
+    assert.notEqual(second.clientRequestId, first.clientRequestId)
+    // A late answer to an older press does not end the newer one.
+    presses.end(first)
+    assert.deepEqual(presses.outstanding('A'), second)
+    presses.drop('A')
+    assert.equal(presses.outstanding('A'), null)
   })
 })

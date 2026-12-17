@@ -158,3 +158,54 @@ export const readConversationMoveKept = (state: unknown, threadId: string | null
   const parsed = ConversationMoveKeptSchema.safeParse((state as Record<string, unknown>)[KEPT_KEY])
   return parsed.success && parsed.data.toThreadId === threadId ? parsed.data : null
 }
+
+/**
+ * The navigation state once its "what stayed" notice is dismissed: the same
+ * state without it, every other key kept, so the entry no longer carries it
+ * back on a reload or a Back.
+ */
+export const withoutConversationMoveKept = (state: unknown): unknown => {
+  if (typeof state !== 'object' || state === null || Array.isArray(state) || !(KEPT_KEY in state)) return state
+  const rest: Record<string, unknown> = { ...(state as Record<string, unknown>) }
+  delete rest[KEPT_KEY]
+  return rest
+}
+
+/** One press of the move: the request id a retry repeats, and the conversation it was made in. */
+export type ConversationMovePress = { clientRequestId: string; threadId: string }
+
+export type ConversationMovePresses = {
+  /** A press in this conversation: its outstanding one again (its retry), else a new one. */
+  press: (threadId: string) => ConversationMovePress
+  /** The press Try again repeats in this conversation, while it has not succeeded or been refused. */
+  outstanding: (threadId: string) => ConversationMovePress | null
+  /** A success or a refusal ends that press; the next press in its conversation is new. */
+  end: (press: ConversationMovePress) => void
+  /** Dismissed: nothing is outstanding in this conversation any more. */
+  drop: (threadId: string) => void
+}
+
+/**
+ * The presses outstanding, one per conversation: a press made in one
+ * conversation, and its answer, never touch another's, so a failure in one
+ * keeps its request id for Try again there while the person moves another.
+ */
+export const createConversationMovePresses = (
+  newRequestId: () => string = () => crypto.randomUUID(),
+): ConversationMovePresses => {
+  const presses = new Map<string, ConversationMovePress>()
+  return {
+    press: (threadId) => {
+      const outstanding = presses.get(threadId)
+      if (outstanding) return outstanding
+      const next = { clientRequestId: newRequestId(), threadId }
+      presses.set(threadId, next)
+      return next
+    },
+    outstanding: (threadId) => presses.get(threadId) ?? null,
+    end: (press) => {
+      if (presses.get(press.threadId)?.clientRequestId === press.clientRequestId) presses.delete(press.threadId)
+    },
+    drop: (threadId) => { presses.delete(threadId) },
+  }
+}

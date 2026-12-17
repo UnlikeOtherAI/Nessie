@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 
@@ -8,11 +8,10 @@ import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 import { conversationPath } from '../../../../lib/conversation-path'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import {
-  conversationMoveKeptState, conversationMoveNotice, mayMoveConversationUpdates, readConversationMoveKept,
-  type ConversationMoveDoorway, type ConversationMoveNotice,
+  conversationMoveKeptState, conversationMoveNotice, createConversationMovePresses, mayMoveConversationUpdates,
+  readConversationMoveKept, withoutConversationMoveKept,
+  type ConversationMoveDoorway, type ConversationMoveNotice, type ConversationMovePress,
 } from '../move-conversation-updates'
-
-type Press = { clientRequestId: string; threadId: string }
 
 /**
  * "Move updates to a new conversation" for the conversation on screen: whether
@@ -26,9 +25,15 @@ type Press = { clientRequestId: string; threadId: string }
  * a retry after a lost answer opens the same new conversation rather than a
  * second one. A refusal or a success ends the press; the next one is new.
  *
- * The notice belongs to the conversation the press was made in, not to the
- * menu item: the server announces a move before it answers, so the item can go
- * while the answer is lost, and Try again must stay.
+ * Presses and notices are kept per conversation (`createConversationMovePresses`):
+ * the person may start a move in one conversation and another elsewhere, and
+ * each answer, its notice and its Try again stay with the conversation it was
+ * pressed in. The notice belongs to that conversation, not to the menu item:
+ * the server announces a move before it answers, so the item can go while the
+ * answer is lost, and Try again must stay.
+ *
+ * Dismissing "what stayed" replaces the current entry's state without it,
+ * through the navigation framework, so a reload or Back does not bring it back.
  */
 export const useConversationMoveDoorway = (input: {
   activeChannel: ChannelRecord | null
@@ -47,24 +52,32 @@ export const useConversationMoveDoorway = (input: {
   // `keepPreviousData` holds the last conversation's record across a switch; only this one's counts.
   const record = query.data?.id === activeThreadId ? query.data : null
   const { mutateAsync } = useMoveConversationUpdates()
-  const [notice, setNotice] = useState<{ notice: ConversationMoveNotice; threadId: string } | null>(null)
-  // The press a retry repeats, while it has not succeeded or been refused.
-  const press = useRef<Press | null>(null)
+  const [notices, setNotices] = useState<Readonly<Record<string, ConversationMoveNotice>>>({})
+  const [presses] = useState(createConversationMovePresses)
   // Where the reader stands when an answer arrives: one who has gone on to
-  // another conversation is not pulled out of it.
+  // another conversation, or left Channels altogether, is not pulled into it.
   const onScreen = useRef(activeThreadId)
-  onScreen.current = activeThreadId
-  // The "what stayed" notice this arrival carries, until it is dismissed.
-  const [dismissedKept, setDismissedKept] = useState<string | null>(null)
-  const kept = dismissedKept === location.key ? null : readConversationMoveKept(location.state, activeThreadId)
+  useEffect(() => {
+    onScreen.current = activeThreadId
+    return () => { onScreen.current = null }
+  }, [activeThreadId])
+  const kept = readConversationMoveKept(location.state, activeThreadId)
 
-  const send = useCallback((current: Press) => {
+  const setNoticeFor = useCallback((threadId: string, next: ConversationMoveNotice | null) => {
+    setNotices((all) => {
+      const rest: Record<string, ConversationMoveNotice> = { ...all }
+      delete rest[threadId]
+      return next ? { ...rest, [threadId]: next } : rest
+    })
+  }, [])
+
+  const send = useCallback((current: ConversationMovePress) => {
     if (!conversationAgent || !activeChannel) return
     const channelId = activeChannel.id
-    setNotice({ notice: { kind: 'pending' }, threadId: current.threadId })
+    setNoticeFor(current.threadId, { kind: 'pending' })
     mutateAsync({ agentId: conversationAgent.id, ...current }).then((result) => {
-      if (press.current?.clientRequestId === current.clientRequestId) press.current = null
-      setNotice((shown) => (shown?.threadId === current.threadId ? null : shown))
+      presses.end(current)
+      setNoticeFor(current.threadId, null)
       if (onScreen.current !== current.threadId) return
       const state = conversationMoveKeptState(result, { channelId, threadId: current.threadId })
       void openRoute(conversationPath({ id: result.threadId, channel: { id: result.channelId } }),
@@ -72,38 +85,37 @@ export const useConversationMoveDoorway = (input: {
     }, (error: unknown) => {
       const failure = conversationMoveNotice(error, t)
       // Only a failure a retry may cure keeps the press; a refusal ends it.
-      if (failure.kind === 'refused' && press.current?.clientRequestId === current.clientRequestId) {
-        press.current = null
-      }
-      setNotice({ notice: failure, threadId: current.threadId })
+      if (failure.kind === 'refused') presses.end(current)
+      setNoticeFor(current.threadId, failure)
     })
-  }, [activeChannel, conversationAgent, mutateAsync, openRoute, t])
+  }, [activeChannel, conversationAgent, mutateAsync, openRoute, presses, setNoticeFor, t])
 
   const onMove = useCallback(() => {
-    if (!activeThreadId) return
     // A failed press here is still outstanding: pressing again is its retry.
-    if (press.current?.threadId !== activeThreadId) {
-      press.current = { clientRequestId: crypto.randomUUID(), threadId: activeThreadId }
-    }
-    send(press.current)
-  }, [activeThreadId, send])
+    if (activeThreadId) send(presses.press(activeThreadId))
+  }, [activeThreadId, presses, send])
 
   const onRetry = useCallback(() => {
-    if (press.current?.threadId === activeThreadId) send(press.current)
-  }, [activeThreadId, send])
+    const outstanding = activeThreadId ? presses.outstanding(activeThreadId) : null
+    if (outstanding) send(outstanding)
+  }, [activeThreadId, presses, send])
 
   const onDismiss = useCallback(() => {
-    press.current = null
-    setNotice(null)
-  }, [])
+    if (!activeThreadId) return
+    presses.drop(activeThreadId)
+    setNoticeFor(activeThreadId, null)
+  }, [activeThreadId, presses, setNoticeFor])
 
-  const onDismissKept = useCallback(() => setDismissedKept(location.key), [location.key])
+  const onDismissKept = useCallback(() => {
+    void openRoute({ pathname: location.pathname, search: location.search, hash: location.hash },
+      { replace: true, state: withoutConversationMoveKept(location.state) })
+  }, [location.hash, location.pathname, location.search, location.state, openRoute])
 
   const offered = mayMoveConversationUpdates({
     channel: activeChannel, conversation: record, conversationAgentId: conversationAgent?.id ?? null,
   })
-  // A notice belongs to the conversation it was pressed in; another one on screen starts clean.
-  const shown = notice?.threadId === activeThreadId ? notice.notice : null
+  // A notice belongs to the conversation it was pressed in; another one on screen shows its own.
+  const shown = activeThreadId ? notices[activeThreadId] ?? null : null
   if (!offered && !shown && !kept) return null
   return { kept, notice: shown, offered, onDismiss, onDismissKept, onMove, onRetry }
 }
