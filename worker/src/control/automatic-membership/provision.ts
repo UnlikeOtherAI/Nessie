@@ -84,7 +84,7 @@ export const executeAutomaticMembershipProvisionJob = async (
       })
       continue
     }
-    if (result.outcome === 'skipped_existing') continue
+    if (result.outcome === 'skipped_existing' || result.outcome === 'skipped_guest') continue
 
     if (result.outcome === 'unauthorized') {
       if (result.healthTransition) {

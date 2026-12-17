@@ -283,6 +283,7 @@ export const executeAutomaticMembershipReconcileJob = async (
       }
       else if (
         result.outcome === 'skipped_existing'
+        || result.outcome === 'skipped_guest'
         || result.outcome === 'skipped_no_such_team'
         || result.outcome === 'in_flight'
       ) skipped += 1

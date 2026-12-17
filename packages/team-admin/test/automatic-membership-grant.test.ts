@@ -62,6 +62,7 @@ let addCalls: { team: unknown; input: Record<string, unknown> }[]
 let teamAccess: { id: string; name: string; hasAccess: boolean }[]
 let accessError: Error | null
 let addError: Error | null
+let orgRole: string | undefined
 
 const key = (ruleId: string, uoaSub: string) => `${ruleId}::${uoaSub}`
 
@@ -129,6 +130,7 @@ beforeEach(() => {
   teamAccess = [{ hasAccess: false, id: 'team-external', name: 'Engineering' }]
   accessError = null
   addError = null
+  orgRole = undefined
 })
 
 // The two UOA calls, injected through the helper's own seam. ESM exports are
@@ -141,7 +143,7 @@ const upstream = {
   },
   listTeamAccess: async () => {
     if (accessError) throw accessError
-    return { items: teamAccess, permissions: { changeTeamAccess: true } }
+    return { items: teamAccess, permissions: { changeTeamAccess: true }, ...(orgRole ? { orgRole } : {}) }
   },
 } as unknown as Parameters<typeof grantAutomaticMembership>[5]
 
@@ -177,6 +179,19 @@ test('a team the rule points at that UOA does not offer is skipped, not failed',
   const result = await grant('person-1')
   assert.equal(result.outcome, 'skipped_no_such_team')
   assert.equal(addCalls.length, 0)
+})
+
+test('a project guest is never added to a team by a rule', async () => {
+  orgRole = 'guest'
+  const result = await grant('guest-sub', 'reconcile')
+  assert.equal(result.outcome, 'skipped_guest')
+  assert.equal(addCalls.length, 0, 'a full membership would end their guest standing')
+  // Retryable: once UOA counts them a full organisation member, the rule applies.
+  assert.equal(grants[0]?.outcome, 'attempted')
+  assert.equal(grants[0]?.leaseExpiresAt, null)
+  orgRole = 'member'
+  assert.equal((await grant('guest-sub', 'reconcile')).outcome, 'granted')
+  assert.equal(addCalls.length, 1)
 })
 
 test('replaying a completed grant makes no second upstream call', async () => {
