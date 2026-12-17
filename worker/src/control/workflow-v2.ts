@@ -8,7 +8,7 @@ import type { Prisma } from '@prisma/client'
 import { executeWorkflowBuiltinTool } from '../run/workflow-builtin-tools.js'
 import type { ClassifierModelClient, LedgerIdentityService } from '@nessie/runtime'
 import {
-  waitingForEvidence, workflowSteps, buildWorkflowClassifierQuestion, projectWorkflowSource, resolveWorkflowClassifierOutcome,
+  isWorkflowT3Tool, waitingForEvidence, workflowSteps, buildWorkflowClassifierQuestion, projectWorkflowSource, resolveWorkflowClassifierOutcome,
   workflowClassifierForColumns, WorkflowGraphV2Schema, type AuthorizedActionContext, type WorkflowCursor, type WorkflowTriggerV2,
 } from '@nessie/schemas'
 import { workflowCommitFailure, workflowFailure, readWorkflowEffect, saveWorkflowEffect, workflowDeployments, refreshWorkflowReceipts, workflowAuthority, executeWorkflowAttempt, workflowNotificationAllowed, sanitizeWorkflowData, readWorkflowTicket, workflowViewer, isWorkflowAdmin,
@@ -141,7 +141,7 @@ export async function executeWorkflowV2(input: Dispatch) {
           })
           return typeof value === 'string' ? value : JSON.stringify(value)
         }
-        if (node.type === 't3_session' || node.type === 'tool' && ['dev_thread_publish', 'dev_thread_organize', 'dev_thread_group'].includes(node.tool)) {
+        if (node.type === 't3_session' || node.type === 'tool' && isWorkflowT3Tool(node.tool)) {
           if (!ticketId) return { state: 'failed', outcome: 'ticket_required' }
           const result = await dispatchWorkflowT3({
             db: prisma, actor: actorContext, admission: input.humanAuthorityAdmission, id, version,

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { WorkflowT3OrganizeFields } from './WorkflowT3OrganizeFields'
 import {
   workflowTriggerKinds, workflowProjectionFields, workflowSourceLimit, measureWorkflowSource,
   type WorkflowGraphV2, type WorkflowNodeV2, type WorkflowTriggerV2,
@@ -120,6 +121,8 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rev
         ['dev_thread_group', 'v2.tool_dev_thread_group'],
       ] as const).map(([tool, label]) => <option key={tool} value={tool}>{t(label)}</option>)}
     </select>}
+    {node.type === 'tool' && ['dev_thread_organize', 'dev_thread_group'].includes(node.tool) ?
+      <WorkflowT3OrganizeFields tool={node.tool} args={node.args} onChange={args => patch({ args })} /> : null}
     {node.type === 'hold' && field('reason', node.reason, t('v2.hold'))}
     {node.type === 'subworkflow' && <WorkflowRevisionPicker revisions={revisions} value={node.revisionId} change={revisionId => patch({ revisionId })} />}
     <select aria-label={t('v2.insert')} value="" onChange={e => insert(e.target.value)}>

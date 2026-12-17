@@ -5,42 +5,62 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const url = (theme, scenario) => `${ADMIN_URL}/e2e/dev-work/index.html?path=/dev/work?source=t3&theme=${theme}&organize=${scenario}`
 const admin = await startAdmin({ env: { NESSIE_DEV_WORK_E2E_FIXTURE: '1' } })
-const browser = await launchBrowser()
+let browser
 try {
+  browser = await launchBrowser()
   for (const width of [1440, 390]) for (const theme of ['daylight', 'midnight']) {
     const session = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB',
       viewport: { width, height: 900 } })
     try {
       const page = await session.newPage()
       const main = page.locator('main')
+      const actions = () => main.getByRole('button', { name: 'Actions for Check webhook logs' }).click()
       await page.goto(url(theme, 'live'), { timeout: 120_000 })
       await main.getByRole('button', { name: 'Checkout rewrite', exact: false }).waitFor({ timeout: 90_000 })
       await main.getByText('Review checkout', { exact: true }).waitFor()
       await main.getByText('Update cart', { exact: true }).waitFor()
-      await main.getByRole('button', { name: 'Actions for Check webhook logs' }).click()
+      await actions()
       await page.getByRole('menuitem', { name: 'Group' }).click()
-      await page.getByRole('menuitemradio', { name: 'Checkout rewrite' }).waitFor()
-      await page.keyboard.press('Escape')
-      await main.getByRole('button', { name: 'Actions for Check webhook logs' }).click()
+      await page.getByRole('menuitemradio', { name: 'Checkout rewrite' }).click()
+      const checkout = main.locator('section').filter({ has: page.getByRole('button', { name: /Checkout rewrite/ }) }).last()
+      await checkout.getByText('Check webhook logs', { exact: true }).waitFor()
+      await actions()
+      await page.getByRole('menuitem', { name: 'Group' }).click()
+      await page.getByRole('menuitemradio', { name: 'No group' }).click()
+      await checkout.getByText('Check webhook logs', { exact: true }).waitFor({ state: 'hidden' })
+      await actions()
       await page.getByRole('menuitem', { name: 'Snooze' }).click()
-      await page.getByRole('menuitem', { name: 'In 3 hours' }).waitFor()
-      await page.keyboard.press('Escape')
-      await main.getByRole('button', { name: 'Actions for Check webhook logs' }).click()
+      await page.getByRole('menuitem', { name: 'In 3 hours' }).click()
+      await main.getByText('Check webhook logs', { exact: true }).waitFor({ state: 'hidden' })
+      await main.getByRole('button', { name: /Snoozed/ }).click()
+      await actions()
+      await page.getByRole('menuitem', { name: 'Wake now' }).click()
+      await actions()
       await page.getByRole('menuitem', { name: 'Archive' }).click()
       await main.getByText('Saving…').waitFor()
       await main.getByText('Check webhook logs', { exact: true }).waitFor({ state: 'hidden' })
       await main.getByRole('button', { name: /Archived/ }).click()
-      await main.getByRole('button', { name: 'Actions for Check webhook logs' }).click()
+      await actions()
       await page.getByRole('menuitem', { name: 'Restore' }).click()
-      await main.getByRole('button', { name: /No group/ }).waitFor()
+      await main.getByText('Check webhook logs', { exact: true }).waitFor()
       await page.goto(url(theme, 'unsupported'), { timeout: 120_000 })
-      await main.getByRole('button', { name: 'Actions for Check webhook logs' }).click()
+      await actions()
       assert.equal(await page.getByRole('menuitem', { name: /Group/ }).getAttribute('aria-disabled'), 'true')
       await page.getByText('Update T3 Code on Studio Mac').waitFor()
+      for (const [scenario, message] of [
+        ['offline', 'Studio Mac is offline. Try again when it is back online.'],
+        ['unknown', 'No answer from Studio Mac'],
+      ]) {
+        await page.goto(url(theme, scenario), { timeout: 120_000 })
+        await actions()
+        await page.getByRole('menuitem', { name: 'Archive' }).click()
+        await page.getByText(message, { exact: true }).waitFor()
+        await main.getByText('Check webhook logs', { exact: true }).waitFor()
+      }
     } finally { await session.close() }
   }
-  console.log('T3 organization menu, grouping, pending, archive, restore and unsupported groups passed at 1440 and 390 px, in daylight and midnight.')
+  console.log('T3 grouping, snooze, wake, pending, archive, restore, unsupported groups, offline and unknown results passed at 1440 and 390 px, in daylight and midnight.')
 } finally {
-  await browser.close()
+  await browser?.close()
   await stopProcess(admin)
 }

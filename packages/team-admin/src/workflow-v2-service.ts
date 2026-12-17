@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { computeNextCronRunAt, workflowSchemaParameters } from '@nessie/runtime'
 import {
-  workflowCommands as commands, WorkflowBindingV2Schema, WorkflowGraphV2Schema, WorkflowTicketPlanSchema,
+  workflowCommands as commands, WorkflowBindingV2Schema, WorkflowGraphV2Schema, WorkflowTicketPlanSchema, WorkflowToolV2Schema,
   workflowSteps, workflowOrder, workflowStarters, matchesWorkflowTrigger, resolveWorkflowBinding, resolveWorkflowModels, type WorkflowCommandName, type AuthorizedActionContext,
   type WorkflowCursor, type WorkflowGraphV2,
 } from '@nessie/schemas'
@@ -18,7 +18,7 @@ const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringif
 const conflict = () => new Error('WORKFLOW_REVISION_CONFLICT')
 const validateGraph = (graph: WorkflowGraphV2) => {
   validateWorkflowExpressions(graph)
-  if (graph.nodes.some(n => n.type === 'tool' && !['web_search', 'web_fetch', 'dev_thread_publish'].includes(n.tool)))
+  if (graph.nodes.some(n => n.type === 'tool' && !WorkflowToolV2Schema.safeParse(n.tool).success))
     throw new Error('UNSUPPORTED_WORKFLOW_TOOL')
   for (const node of graph.nodes) if (node.type === 'trigger' && node.trigger.kind === 'schedule' &&
     !computeNextCronRunAt({ config: { cron: node.trigger.cron, timezone: 'UTC' }, currentDate: new Date() }))

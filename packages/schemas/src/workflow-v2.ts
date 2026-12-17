@@ -63,6 +63,11 @@ const base = z.object({
   joinMode: z.enum(['all_active', 'all', 'any', 'quorum', 'settled']).optional(),
   quorum: z.number().int().positive().optional(),
 }).strict()
+const workflowT3Tools: ReadonlySet<string> = new Set(['dev_thread_publish', 'dev_thread_organize', 'dev_thread_group'])
+export const isWorkflowT3Tool = (tool: string) => workflowT3Tools.has(tool)
+export const WorkflowToolV2Schema = name.refine(tool => ['web_search', 'web_fetch'].includes(tool) || isWorkflowT3Tool(tool),
+  'Unsupported workflow tool')
+
 const role = { prompt: z.string().max(16000), modelPlan: ScenarioModelPlanSchema.optional() }
 export const WorkflowNodeV2Schema = z.discriminatedUnion('type', [
   base.extend({ type: z.literal('trigger'), trigger: WorkflowTriggerV2Schema }),
@@ -74,7 +79,7 @@ export const WorkflowNodeV2Schema = z.discriminatedUnion('type', [
   ]) }),
   base.extend({ type: z.literal('agent'), ...role, agentId: id.optional() }),
   base.extend({ type: z.literal('t3_session'), ...role, access: z.enum(['writer', 'read_only']) }),
-  base.extend({ type: z.literal('tool'), tool: name.refine(tool => ['web_search', 'web_fetch', 'dev_thread_publish', 'dev_thread_organize', 'dev_thread_group'].includes(tool), 'Unsupported workflow tool'), args: z.record(z.unknown()) }),
+  base.extend({ type: z.literal('tool'), tool: WorkflowToolV2Schema, args: z.record(z.unknown()) }),
   base.extend({ type: z.literal('human_approval'), question: name }),
   base.extend({ type: z.literal('board_action'), action: z.enum(['move_to_column', 'create_ticket']),
     overruleUncheckedEvals: z.boolean().optional(), overruleReason: z.string().max(4000).optional(),
