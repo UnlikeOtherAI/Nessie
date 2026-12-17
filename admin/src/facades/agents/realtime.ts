@@ -19,6 +19,7 @@ import { taskKeys } from '../tasks/keys'
 import { invalidateTicketRuleReads } from '../ticket-work/realtime'
 import { iterationKeys } from '../iterations/keys'
 import { threadKeys } from '../threads/keys'
+import { triggerKeys } from '../triggers/keys'
 import { agentKeys } from './keys'
 import { refreshAgentRecord } from './record-realtime'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -250,16 +251,20 @@ export const useAgentRealtime = (input: {
       return
     }
 
-    // A conversation's title changed — the short name the model gave it, or a
-    // rename elsewhere. Content-free: the header's record and the agent's
-    // lists refetch it through their own entitled reads.
+    // A conversation changed in an agent's lists: its title (the short name
+    // the model gave it, or a rename), its first visible message from a
+    // source, or what reports into it (a trigger created, edited, retired,
+    // deleted or moved). Content-free: the header's record, the agent's
+    // conversation lists (each conversation's sources among them) and its
+    // trigger reads refetch through their own entitled reads.
     if (message.event === 'conversation.updated') {
       void queryClient.invalidateQueries({ queryKey: taskKeys.all })
       void queryClient.invalidateQueries({ queryKey: outcomeJobKeys.all })
-    }
-    if (message.event === 'conversation.updated') {
       void queryClient.invalidateQueries({ queryKey: threadKeys.conversation(message.data.threadId) })
       void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(message.data.agentId) })
+      // The Triggers tab: live triggers and their activity, and the Done list.
+      void queryClient.invalidateQueries({ queryKey: agentKeys.triggers(message.data.agentId) })
+      void queryClient.invalidateQueries({ queryKey: triggerKeys.agentDone(message.data.agentId) })
       // The Threads inbox names a conversation by its title too; a rename
       // moves no row across a page, so a refetch is enough.
       void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
@@ -272,12 +277,7 @@ export const useAgentRealtime = (input: {
     }
 
     if (message.event === 'message.new') {
-      if (message.data.agentId) {
-        invalidateAgentCaches(message.data.agentId)
-        // A conversation a source opened is listed from its first message, so the
-        // agent's conversation list re-reads when one arrives.
-        void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(message.data.agentId) })
-      }
+      if (message.data.agentId) invalidateAgentCaches(message.data.agentId)
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
       if (message.data.threadId === threadIdRef.current) {
         void queryClient.invalidateQueries({
