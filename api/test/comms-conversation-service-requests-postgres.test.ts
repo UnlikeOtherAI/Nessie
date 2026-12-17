@@ -237,7 +237,7 @@ databaseTest('authority refusal settles both customer approval kinds and hands o
       await prisma.queueJob.deleteMany({ where: { idempotencyKey: {
         startsWith: `clients-attention:conversation:${seeded.conversation.id}:`,
       } } })
-      await prisma.commsServiceRequest.deleteMany({ where: { run: { threadId: seeded.thread.id } } })
+      await prisma.commsServiceRequest.deleteMany({ where: { id: seeded.running.id } })
       await prisma.run.deleteMany({ where: { threadId: seeded.thread.id } })
       await prisma.channel.delete({ where: { id: seeded.channel.id } })
     }
