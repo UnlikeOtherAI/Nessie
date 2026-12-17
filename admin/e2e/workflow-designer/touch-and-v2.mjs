@@ -47,7 +47,10 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
     await page.getByTestId('workflow-canvas').waitFor({ timeout: 300_000 })
     assert.equal(await page.getByTestId('workflow-canvas').count(), 1)
     if (scenario === 'saved') {
-      await page.getByText('Kubernetes release watch').waitFor()
+      const title = page.getByRole('textbox', { name: 'Workflow name', exact: true })
+      await title.waitFor()
+      await page.waitForFunction(() => document.querySelector('input[aria-label="Workflow name"]')?.value === 'Kubernetes release watch')
+      await page.locator('[data-workflow-node-id="fetch"] [data-workflow-node-card]').waitFor()
       await shoot(page, 'phone-canvas')
     }
     await page.getByRole('button', { name: /Back/ }).click()
