@@ -2268,6 +2268,7 @@ model OrganizationMember {
   @@map("organization_members")
 }
 model Project {
+  agentConversationBindings AgentConversationBinding[]
   liveVerificationRequired Boolean @default(false) @map("live_verification_required")
   liveVerificationTarget Json? @map("live_verification_target")
   liveVerificationTargetRevision Int @default(0) @map("live_verification_target_revision")
@@ -3360,6 +3361,7 @@ model TeamMember {
 }
 
 model Channel {
+  agentConversationBindings AgentConversationBinding[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
   /// Integrated conversation: audience and lifecycle belong to this dashboard.
   dashboardId                           String?                                @unique @map("dashboard_id") @db.Uuid
@@ -3491,6 +3493,12 @@ model Thread {
   /// `canManageChannel`. SetNull for the same reason.
   startedByUserId            String?                     @map("started_by_user_id") @db.Uuid
   metadata                   Json?                       @default("{}")
+  /// What kind of workspace this thread is: 'ticket', 'document' or 'event',
+  /// computed by Postgres from the marker in `metadata` (a GENERATED column,
+  /// docs/plans/2026-12-17-agent-conversation-organisation.md → "Data"); NULL for
+  /// an ordinary conversation. Unsupported so the client can neither write it
+  /// nor select it: read it in SQL as `work_kind`.
+  workKind                   Unsupported("text")?        @default(dbgenerated("\nCASE\n    WHEN (jsonb_typeof(metadata) <> 'object'::text) THEN NULL::text\n    WHEN (metadata ? 'internalEvent'::text) THEN 'event'::text\n    WHEN ((metadata ? 'triggerId'::text) AND (metadata ? 'taskId'::text)) THEN 'ticket'::text\n    WHEN ((metadata ? 'triggerId'::text) AND (metadata ? 'pageId'::text)) THEN 'document'::text\n    ELSE NULL::text\nEND")) @map("work_kind")
   createdAt                  DateTime                    @default(now()) @map("created_at")
   updatedAt                  DateTime                    @updatedAt @map("updated_at")
   channel                    Channel                     @relation(fields: [channelId], references: [id], onDelete: Cascade)
@@ -3506,6 +3514,9 @@ model Thread {
   runThreadPendingMessages   RunThreadPendingMessage[]
   streamEvents               ThreadStreamEvent[]
   triggerTargets             AgentTrigger[]              @relation("TriggerTargetThread")
+  triggerReports             AgentTrigger[]              @relation("TriggerReportThread")
+  triggerDeliveryRuns        AgentTriggerDelivery[]      @relation("TriggerDeliveryRunThread")
+  conversationBindings       AgentConversationBinding[]
   productIntegrationRuns     ProductIntegrationRun[]
   pushSurfacePresences       UserPushSurfacePresence[]
   agentTodos                 AgentTodo[]
@@ -3536,6 +3547,10 @@ model Thread {
   /// absent here: Prisma cannot express a partial index, and every row it would
   /// otherwise carry is a General thread the agent list never reads.
   @@index([channelId, agentId], map: "threads_channel_agent_idx")
+  /// A thread and its room as one key, so `agent_triggers.report_thread_id` and
+  /// `agent_conversation_bindings.thread_id` can only name a thread of their
+  /// own room.
+  @@unique([id, channelId])
   @@map("threads")
 }
 
@@ -4541,6 +4556,7 @@ model Favorite {
 }
 
 model Agent {
+  conversationBindings AgentConversationBinding[]
   projectSetupReferences ProjectSetupReference[]
   sponsoredT3LaunchGrants T3PairedLaunchGrant[]
   outboxMutations OutboxAgentMutation[]
@@ -6286,6 +6302,16 @@ model AgentTrigger {
   config                   Json                      @default("{}")
   targetChannelId          String?                   @map("target_channel_id") @db.Uuid
   targetThreadId           String?                   @map("target_thread_id") @db.Uuid
+  /// Where this trigger's runs happen when that is not its target: a
+  /// conversation in the target's own room (agent DMs only). Null means at the
+  /// target. Read it through `triggerReportThreadId` (@nessie/team-admin). The
+  /// foreign key is composite in the migration — (report_thread_id,
+  /// target_channel_id) → threads (id, channel_id), ON DELETE SET NULL on this
+  /// column only — with a CHECK that a report thread has a target room, and a
+  /// BEFORE trigger that clears it when the target moves without a new one
+  /// named, or when `config.skipWhenEmpty` is true. Not in
+  /// `advance_trigger_launch_revision`: a move is not a new rule.
+  reportThreadId           String?                   @map("report_thread_id") @db.Uuid
   schedulerClaimId         String?                   @map("scheduler_claim_id") @db.Uuid
   schedulerClaimedAt       DateTime?                 @map("scheduler_claimed_at")
   // Inbound webhook HMAC signing secret (sp-webhook). When set, the webhook
@@ -6338,6 +6364,7 @@ model AgentTrigger {
   workflowInstallation     WorkflowInstallation?     @relation(fields: [workflowInstallationId], references: [id], onDelete: Cascade)
   targetChannel            Channel?                  @relation("TriggerTargetChannel", fields: [targetChannelId], references: [id], onDelete: SetNull)
   targetThread             Thread?                   @relation("TriggerTargetThread", fields: [targetThreadId], references: [id], onDelete: SetNull)
+  reportThread             Thread?                   @relation("TriggerReportThread", fields: [reportThreadId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "agent_triggers_report_thread_fkey")
   scopeProject             Project?                  @relation("AgentTriggerScopeProject", fields: [scopeProjectId], references: [id], onDelete: SetNull)
   scopeBoard               Board?                    @relation("AgentTriggerScopeBoard", fields: [scopeBoardId], references: [id], onDelete: SetNull)
   deliveries               AgentTriggerDelivery[]
@@ -6378,6 +6405,42 @@ model UntrustedInputEvidence {
   @@map("untrusted_input_evidence")
 }
 
+/// The conversation in one agent DM that a source without a trigger thread of
+/// its own reports into: a project's ticket work, a workflow, the watched CRM
+/// records, newsletter subscriber alerts. Found or created only by
+/// `ensureBoundConversation` (@nessie/team-admin), under an advisory lock on
+/// (channel, agent, source). A trigger's own binding is its
+/// `report_thread_id`, not a row here.
+///
+/// In the migration and not expressible here: the thread foreign key is
+/// composite, (thread_id, channel_id) → threads (id, channel_id) ON DELETE
+/// CASCADE, so a binding always names a thread of its own room; the CHECKs that
+/// `kind` is one of the four and that `project_id` / `workflow_installation_id`
+/// are set exactly for their kind; and the source key is UNIQUE NULLS NOT
+/// DISTINCT (channel_id, agent_id, kind, project_id, workflow_installation_id).
+model AgentConversationBinding {
+  id                     String                 @id @default(uuid()) @db.Uuid
+  channelId              String                 @map("channel_id") @db.Uuid
+  agentId                String                 @map("agent_id") @db.Uuid
+  threadId               String                 @map("thread_id") @db.Uuid
+  /// 'project' | 'workflow' | 'crm_watches' | 'newsletter_subscribers'
+  kind                   String
+  projectId              String?                @map("project_id") @db.Uuid
+  workflowInstallationId String?                @map("workflow_installation_id") @db.Uuid
+  createdAt              DateTime               @default(now()) @map("created_at")
+  channel                Channel                @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  agent                  Agent                  @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  thread                 Thread                 @relation(fields: [threadId, channelId], references: [id, channelId], onDelete: Cascade, onUpdate: NoAction, map: "agent_conversation_bindings_thread_fkey")
+  project                Project?               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  workflowInstallation   WorkflowInstallationV2? @relation(fields: [workflowInstallationId], references: [id], onDelete: Cascade)
+
+  @@index([threadId])
+  @@index([agentId])
+  @@index([projectId])
+  @@index([workflowInstallationId])
+  @@map("agent_conversation_bindings")
+}
+
 model AgentTriggerDelivery {
   evidence UntrustedInputEvidence?
   /// Scoped idempotency reservation for a keyed public event.
@@ -6414,8 +6477,14 @@ model AgentTriggerDelivery {
   /// (`agent_trigger_deliveries_subject_wake_idx`, only the wakes that cost a
   /// run) is in the migration: Prisma cannot express it.
   subjectKey               String?                    @map("subject_key")
+  /// The thread this occurrence was given when it was first queued; it never
+  /// changes, so a retry runs where the occurrence began. Null on rows from
+  /// before it existed: they ran at the trigger's target. Compare a run with
+  /// `isOccurrenceThread` / `occurrenceThreadSql` (@nessie/team-admin).
+  runThreadId              String?                    @map("run_thread_id") @db.Uuid
   createdAt                DateTime                   @default(now()) @map("created_at")
   trigger                  AgentTrigger               @relation(fields: [triggerId], references: [id], onDelete: Cascade)
+  runThread                Thread?                    @relation("TriggerDeliveryRunThread", fields: [runThreadId], references: [id], onDelete: SetNull)
   run                      Run?                       @relation("RunTriggerDelivery")
   manualMailboxMessage     AgentMailboxMessage?       @relation("MailboxDispatchDelivery")
   taskSetControllerRuns    Run[]                      @relation("TaskSetControllerRunDelivery")
@@ -21350,6 +21419,7 @@ model WorkflowInstallationV2 {
   revokedAt DateTime? @map("revoked_at")
   bindings WorkflowBinding[]
   runs WorkflowRunV2[]
+  agentConversationBindings AgentConversationBinding[]
   @@map("workflow_installations_v2")
 }
 
