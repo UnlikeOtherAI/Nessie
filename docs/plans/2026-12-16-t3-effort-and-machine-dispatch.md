@@ -94,38 +94,125 @@ Earlier replicas can deserialize newly recorded ordinary monitor samples.
 All standalone bridge calls require a fresh signed report of the scoped bridge
 version. An older Computer can keep running its other local apps.
 
-## Live verification after deployment
+## Before running the live eval
 
-These steps are pending. No post-deploy verification was run during implementation.
+1. Release the Nessie Computer changes from the public `UnlikeOtherAI/nessie-computer`
+   repository. The candidate is `e582c6977e4f4716f4216ca0ce3bfc2754dc0444`
+   on `t3/w45-t3-effort-machines`. Its base `a6ed969` is on
+   `t3/wave3-isolated-t3-session` and is absent from executor `main`. The release owner must
+   integrate that prerequisite and the candidate into executor `main`, then
+   publish the signed Windows x64 MSI and Apple Silicon DMG from the integrated
+   source under the [native release procedure](../../executor/docs/native-releases.md)
+   and [release publication checks](../../executor/docs/automatic-updates.md#github-publication-and-release-notes).
+   Advance the Nessie executor gitlink to the reviewed release source if the
+   integration SHA differs from the current pin. Deploy Nessie with that pin
+   and [install the matching packages](../../executor/docs/wiki/Install-Nessie-Computer.md)
+   on Maxis and the Mac mini. Record the release source SHA and the installed
+   `nessie-computer --version` on both.
+2. Start T3 Code and Nessie Computer on both machines. The pairing owner opens
+   the selected team's Nessie Computer settings and switches on T3 Code under
+   **Local apps**. The CLI equivalent is
+   `nessie-computer access local-apps on t3-code --team "<team>"`.
+   Confirm `t3-code` is `on` in `nessie-computer access local-apps list --team "<team>"`.
+   If it is missing, check T3 Code and its CLI on the Computer. If the CLI says
+   the team uses only manually added apps, review the team's policy before
+   switching to discovered apps. In Admin, the owner can open **Computers**,
+   select the machine and check **Overview → Local apps** for `t3-code` marked
+   **available** after the Computer reports in. See the
+   [local app settings](../../executor/docs/wiki/What-agents-can-use.md#local-apps).
+3. In Admin, select the test team. Under **Apps and connections**, connect your
+   T3 Code account to the host's T3 Connect URL. In **Dev → Machines → T3 Code**,
+   choose **Use for Dev**, set **Runs on** to that Computer and grant the shared
+   CTO agent access under **Agents with access**. Check the requester has Dev
+   access and belongs to the project chat. Use the pairing owner's own messages
+   in the CTO DM or project chat, with **Local apps on this computer** enabled
+   for the selected Computer when dispatching. See
+   [T3 Code environments](../standards/dev-section.md#t3-code-environments).
+4. Open **Automations → Triggers → Webhook → GitHub / Forgejo** and open the
+   trigger for the target project and repository. Under **Sender**, check for
+   **Signed delivery verified**. The trigger must also be enabled and active.
+   If none exists or it shows **Waiting for a signed test**, follow
+   [Project repository senders](../standards/trigger-visibility.md#project-repository-senders)
+   to set it up or verify it using an existing pull request linked to a ticket.
+   Enable or resume it once verified. For that Nessie `projectId`,
+   `dev_t3_readiness` and `dev_machines` report `t3_repository_webhook_required`
+   under `standaloneRepository` when no eligible webhook exists.
+   If several repositories are verified, select one by `host/owner/repo` and
+   record its approved base.
 
-1. Release and install the updated Nessie Computer on Maxis and the Mac mini.
-   Enable the `t3-code` app on both. Select the authorised team and confirm
-   that the target project has an enabled, verified repository webhook.
-   In Dev › Machines, check both environments and their Runs on bindings.
-   Confirm the CTO has the T3 Code grant in Accounts and the human has Dev access.
-2. From the person's CTO DM, call `dev_machines`. Verify fresh non-null CPU,
-   memory totals/free bytes and active T3 session readings for both machines.
-   Check OS, checkout and toolchain facts. On a cold read, call again after
-   the Computer's next heartbeat and sample. Verify stale readings are unknown.
-3. In the same DM, and in a joined project conversation, call
-   `dev_t3_readiness` and confirm the correct registered environment and model
-   options. Test a missing registration and a revoked agent grant in a test
-   team. Confirm the response gives the relevant setup action.
-4. Select Maxis in the Computer picker from the pairing owner's conversation.
-   In the local `t3-code` catalogue, call `orchestrator_capabilities` and check the
-   project's checkout and approved base via `t3_project_checkout` with the
-   Nessie project ID. Call `dev_machines` again just before dispatch to confirm
-   fresh capacity and admission. Dispatch `t3_thread_start` with the matching T3 project,
-   a new UUID launch key and Maxis's `executorId`. Launch a
-   standalone T3 parent in a worktree with an advertised effort. Confirm the
-   created thread's environment in T3. Check the actual checkout, resolved base
-   and working directory there to verify workspace preparation independently.
-   The launch reply will normally show unknown observed model and effort until
-   T3 confirms execution. Check the exact launched run in T3 and compare its
-   executed model and effort with the configured options.
-5. Repeat with a value outside that model's catalogue. Verify the preflight
-   refuses it and no thread or worktree is created. Retry a confirmed test
-   request using its original key and confirm that no second thread is created.
+## Eval 2 · Live post-deploy checklist
+
+These steps were not run during implementation. Use a non-ticket conversation
+and a test project so the valid launch has a distinct thread to inspect.
+
+1. **Read both Computers.** Ask the CTO to call `dev_machines` with the Nessie
+   `projectId` from the authorised conversation. Find Maxis and the Mac mini,
+   using `machineId` to focus each if needed. Expect non-null `load.cpu`,
+   `load.memoryTotalBytes`, `memoryFreeBytes` and `activeT3Sessions` on both.
+   Record each machine ID, the sample time, CPU percentage, free and total RAM,
+   session count, and `standaloneT3` availability and reason. Zero sessions is
+   a valid reading. A cold non-ticket call requests a 75-second monitor lease.
+   Uploads run every five seconds while the lease is active. Wait for a sample
+   and rerun if the first call is cold. A Dev load reading requires an online
+   or draining Computer, a heartbeat under 60 seconds old (normal interval
+   20 seconds), and a snapshot at most 30 seconds old. The Dev telemetry sample
+   has the same 30-second limit. Sample timestamps more than five seconds ahead
+   are rejected. Persistent nulls mean the telemetry check failed. A fresh
+   reading can still be busy. Standalone admission blocks CPU at or above 90%
+   and free RAM at or below 10% of total, and still checks pause, slots, access,
+   the bridge, and confirmed active T3 session identities.
+2. **Check readiness from the authorised chats.** Ask the CTO to call
+   `dev_t3_readiness` with the same `projectId` in the registration owner's CTO
+   DM and in the joined project chat. Expect the granted environment and only
+   T3 checkouts for approved repositories, with live provider, model and
+   advertised effort choices. Record the environment and T3 project IDs, the
+   approved repository, and the model and effort to use. A missing registration,
+   grant or repository prerequisite means setup is incomplete. An opaque denial
+   in either authorised chat or a checkout from another team fails the eval.
+3. **Launch a standalone parent on Maxis.** Through `executor_mcp_call`, set
+   `executorId` to Maxis and `server` to `t3-code`. Call
+   `orchestrator_capabilities` with the Nessie `projectId` and repository to read
+   the exact local provider and model IDs. Call `t3_project_checkout` with
+   `projectId`, the repository, the chosen `t3ProjectId` and approved `baseRef`.
+   Expect `repositoryCheckout: base_resolves` and a `baseCommit`. Any other
+   checkout result blocks this step. Call `dev_machines` for Maxis again just
+   before dispatch and expect `standaloneT3.available: true`. Through the same
+   route, call `t3_thread_start` with `projectId`, `repository`, `project` (the
+   local T3 project ID), a new UUID `requestKey`, a short test `message`,
+   `provider`, `model`, explicit advertised `effort`, and `worktree` set to the
+   approved base. Expect a single parent thread on Maxis. Record the request
+   key, `threadId`, `runId` if present, branch, base, configured provider/model
+   and options, and separately `observed.executedModel` and `observed.effort`.
+   In T3 on Maxis, check the exact run and record its observed values when T3
+   confirms them. Open the actual workspace and record its worktree ID if shown,
+   or its path and branch, and confirm its repository and starting commit.
+   An absent receipt or a thread on the wrong host fails the launch check. An
+   absent or wrong worktree fails workspace verification. If the receipt is
+   lost, retry the same request with its original key and check that T3 still has
+   only one thread for it.
+4. **Reject an invalid option before launch.** With Maxis still admitted and the
+   same checkout and model, call `t3_thread_start` using a different UUID and a
+   well-formed effort string absent from the advertised choices. Expect
+   `invalid_model_option`. Record the refusal and compare T3's threads and Git
+   worktrees before and after the call. A new thread or worktree, or a refusal
+   for an unrelated prerequisite, fails the pre-launch validation check.
+
+## Residual risks
+
+- A single model with roughly a thousand distinct effort values can exceed the
+  report's 32,000-character budget on its own. Even a focused page can omit
+  that model and return a cursor to the next one. Paging inside one model's
+  effort list is unimplemented. This is an extreme catalogue size.
+- Without an exact `machineId`, `dev_machines` queries at most the first 200
+  authorised Computer candidates. Use the exact ID for a Computer beyond
+  that limit.
+- Observed model and effort normally read `unknown` at launch. Check the exact
+  run in T3 and record any values it confirms. A successful launch receipt
+  establishes thread creation. Verify workspace preparation separately in T3.
+- Standalone dispatch requires an enabled, verified repository webhook in the
+  selected project, which currently requires an existing PR linked to a ticket.
+- Bridge 2.0 refuses approved base refs outside its original grammar, such as
+  `release+hotfix`. Use bridge 2.1 for those refs.
 
 ## Initial implementation verification
 
