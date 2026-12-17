@@ -17,7 +17,7 @@ import './workflow-v2.css'
 type Definition = { id: string; name: string; version: number; graph: WorkflowGraphV2 }
 type Item = Omit<Definition, 'graph'> & { revisions: { id: string; version: number; installations: { id: string; revokedAt: string | null; healthIssue?: string | null }[] }[] }
 type Preview = Record<string, Record<string, unknown>>
-type Execution = { revisionId: string; id: string; version: number; status: string; installationId: string; graph: WorkflowGraphV2; results: WorkflowCursor['results']; questions: Record<string, string> }
+type Execution = { revisionId: string; id: string; version: number; status: string; cursor?: WorkflowCursor; installationId: string; graph: WorkflowGraphV2; results: WorkflowCursor['results']; questions: Record<string, string> }
 type Input = { command: WorkflowCommandName | 'grants/decision' | 'approvals/decision'; args: Record<string, unknown> }
 const controls = [
   ['workflow_pause', ['pending', 'waiting']],
@@ -247,11 +247,11 @@ export function WorkflowV2Page() {
       <button type="button" className="admin-button-primary" disabled={!!pinned || isTicket && !plan}
         onClick={() => void perform(save)}>{t('v2.save')}</button></>}
     </fieldset>}
-    {!isTicket && issue && <p role="alert">{t(issue === 'destination' ? 'editorV2.destinationHealth' : 'editorV2.authHealth')}</p>
+    {!isTicket && issue && <p role="alert">{t(issue === 'destination' ? 'editorV2.destinationHealth' : 'editorV2.authHealth')}</p>}
     {!isTicket && execution?.installationId === installation && <fieldset className="wf-bar" disabled={busy}>
       <output>{t('v2.' + execution.status)}</output>
       <button type="button" onClick={closeRun}>{t('v2.closeRun')}</button>
-      {execution.status === 'paused' && <span>{t('v2.pausedHint')}</span>}
+      {execution.status === 'paused' && <span>{t(execution.cursor?.incident?.recovery === 'reauthorize' ? 'editorV2.authHealth' : 'v2.pausedHint')}</span>}
       {execution.status === 'reconciling' && <span>{t('editorV2.recover')}</span>}
       {execution.status === 'failed' && <span>{t('editorV2.retryHint')}</span>}
       {controls.map(([command, states]) => states.some(s => s === execution.status) &&

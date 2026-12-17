@@ -152,3 +152,9 @@ Review slots use independent request IDs derived from the run, unit, visit, scen
 The repository feedback reader replaces CI observations for that exact generation and head. Partial observations withdraw previous CI success. A new head clears the unit's previous evidence. Resuming a run checks previously consumed results and reopens downstream decisions when their evidence changed.
 
 For a staging readiness check, set `stagingVersionUrl` on the operator-approved dedicated workspace. It must be a public HTTPS address without credentials, a query string or a fragment. The worker reads at most 4 KiB of JSON without redirects. Return a full lowercase commit hash in `versionSha` and optionally a stable `deploymentId`. An unreadable or different version leaves the wait pending. The workflow cannot supply a URL or attest the result.
+
+For a WorkUnit, publication claims, PR URLs, checks and delivery receipts belong
+to the unit. The assignment remains the source of the ticket-wide hold. An
+unresolved publication blocks another POST on that unit. Legacy unscoped
+publications retain the ticket lock. Matching review requests use the unit,
+generation and head, so a sibling push cannot rotate their identities.

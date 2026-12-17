@@ -6,9 +6,16 @@ export class WorkflowUncertainEffect extends Error {
   constructor() { super('VERIFY_ORIGINAL_ATTEMPT') }
 }
 
+/** Only apply at the transaction boundary of a durable mutation. A transport
+ * error during projection, inference or an access check cannot lose a commit. */
+export function workflowCommitFailure(error: unknown): never {
+  if (error && typeof error === 'object' && 'code' in error &&
+      ['P1017', 'ECONNRESET', 'EPIPE'].includes(String(error.code))) throw new WorkflowUncertainEffect()
+  throw error
+}
+
 export function workflowFailure(error: unknown): WorkflowNodeResult {
-  if (error instanceof WorkflowUncertainEffect || error && typeof error === 'object' && 'code' in error &&
-      ['P1017', 'ECONNRESET', 'EPIPE'].includes(String(error.code)))
+  if (error instanceof WorkflowUncertainEffect)
     return { state: 'reconciling', outcome: 'VERIFY_ORIGINAL_ATTEMPT', recovery: 'verify_original_attempt' }
   const deferred = !!error && typeof error === 'object' && 'authorityStatus' in error
   const message = error instanceof Error ? error.message.split(/[:,]/, 1)[0]! : ''

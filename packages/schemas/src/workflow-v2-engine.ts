@@ -10,6 +10,7 @@ export type WorkflowNodeResult = {
   route?: string
   recovery?: 'retry' | 'reauthorize' | 'verify_original_attempt'
   deploymentStamp?: string
+  deployed?: boolean
   stopped?: boolean
 }
 export type WorkflowCursor = {
@@ -43,7 +44,8 @@ function edgeState(edge: WorkflowEdgeV2, cursor: WorkflowCursor): EdgeState {
   if (!result || !['skipped', 'completed', 'failed'].includes(result.state)) return 'pending'
   if (result.state === 'failed') return 'failed'
   if (result.state === 'skipped' || result.stopped || edge.outcome && (result.route ?? result.outcome) !== edge.outcome) return 'pruned'
-  return !edge.requiredState || edge.requiredState === 'completed' || edge.requiredState === result.requiredState
+  return !edge.requiredState || edge.requiredState === 'completed' || edge.requiredState === result.requiredState ||
+    edge.requiredState === 'deployed' && result.deployed
     ? 'satisfied' : 'pending'
 }
 

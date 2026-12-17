@@ -110,6 +110,8 @@ export async function executeWorkflowAttempt(input: WorkflowAttempt): Promise<'w
       const staging = node.waitUntil?.includes('current.staging') || node.assert?.includes('current.staging')
       const deployment = staging && input.deployments ? await input.deployments() : undefined
       const stamp = deployment?.stamp
+      const deployed = !!deployment?.views.length &&
+        deployment.views.every(v => v.headSha && v.staging?.versionSha === v.headSha)
       const targets = scoped && ids.length ? ids : deployment?.views.length ? deployment.views.map(v => v.workUnit) : ['']
       for (const id of targets) {
         const live = await input.hydrate(id || undefined)
@@ -125,8 +127,7 @@ export async function executeWorkflowAttempt(input: WorkflowAttempt): Promise<'w
       if (!decisions.every(r => r?.state === first?.state && r?.outcome === first?.outcome))
         return { state: 'waiting' as const, outcome: 'unit_states_differ' }
       if (first) return { ...first, ...(stamp ? { deploymentStamp: stamp } : {}),
-        ...(first.state === 'completed' && deployment?.views.length &&
-          deployment.views.every(v => v.headSha && v.staging?.versionSha === v.headSha)
+        ...(first.state === 'completed' && deployed
           ? { requiredState: 'deployed' as const } : {}) }
       const document = documents.get(targets[0]!)!
       await check()
@@ -148,7 +149,7 @@ export async function executeWorkflowAttempt(input: WorkflowAttempt): Promise<'w
         return { state, outcome: 'subworkflow' }
       }
       const performed = await input.perform(node, document, previous[node.id], { path, cursor, visit: nextVisit, documents })
-      return stamp ? { ...performed, deploymentStamp: stamp } : performed
+      return stamp ? { ...performed, deploymentStamp: stamp, deployed } : performed
     }))
     for (const [i, result] of outcomes.entries()) {
       const key = wave[i]!.id

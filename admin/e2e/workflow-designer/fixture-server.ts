@@ -106,7 +106,7 @@ const pinnedRun = () => {
   let planVersion = 1
   let decided = false
   return (command: string, args: unknown): unknown => {
-    if (command === 'workflow_capabilities_list') return { canManage: true }
+    if (command === 'workflow_capabilities_list') return { canManage: !location.search.includes('v2-member') }
     if (command === 'workflow_list') return [definition]
     if (command === 'workflow_get') return definition
     if (command === 'workflow_revision_get') return revision
@@ -131,12 +131,13 @@ const pinnedRun = () => {
     throw new Error('Unexpected pinned workflow request')
   }
 }
-const readRun = ['v2-ticket', 'v2-run'].includes(new URLSearchParams(location.search).get('scenario') ?? '') ? pinnedRun() : null
+const readRun = ['v2-ticket', 'v2-run', 'v2-member'].includes(new URLSearchParams(location.search).get('scenario') ?? '') ? pinnedRun() : null
 
 const write = (method: string) => async (path: string, body: unknown): Promise<unknown> => {
   state.writes.push({ body, method, path })
   const url = new URL(path, location.origin)
   if (readRun && url.pathname.startsWith('/api/v1/workflows/v2/')) return readRun(url.pathname.slice('/api/v1/workflows/v2/'.length), body)
+  if (url.pathname === '/api/v1/workflows/v2/workflow_capabilities_list') return { canManage: true }
   if (url.pathname === '/api/v1/workflows/v2/workflow_list') return [...definitions.values()]
   if (url.pathname === '/api/v1/workflows/v2/workflow_get')
     return definitions.get(workflowCommands.workflow_get.schema.parse(body).definitionId)

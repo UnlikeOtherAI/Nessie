@@ -11,7 +11,7 @@ import {
   waitingForEvidence, workflowSteps, buildWorkflowClassifierQuestion, projectWorkflowSource, resolveWorkflowClassifierOutcome,
   workflowClassifierForColumns, WorkflowGraphV2Schema, type AuthorizedActionContext, type WorkflowCursor, type WorkflowTriggerV2,
 } from '@nessie/schemas'
-import { workflowFailure, readWorkflowEffect, saveWorkflowEffect, workflowDeployments, refreshWorkflowReceipts, workflowAuthority, executeWorkflowAttempt, workflowNotificationAllowed, sanitizeWorkflowData, readWorkflowTicket, workflowViewer, isWorkflowAdmin,
+import { workflowCommitFailure, workflowFailure, readWorkflowEffect, saveWorkflowEffect, workflowDeployments, refreshWorkflowReceipts, workflowAuthority, executeWorkflowAttempt, workflowNotificationAllowed, sanitizeWorkflowData, readWorkflowTicket, workflowViewer, isWorkflowAdmin,
   createProjectTask, canActorEditProjectBoards, WorkflowMoveBlocked, moveProjectTaskToColumn, canModifyProject, findAccessibleTask, resolveTaskHomeBoard } from '@nessie/team-admin'
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps } from '../run/human-authority.js'
 import { resolveWorkflowStepInput } from './workflow-bindings.js'
@@ -36,11 +36,15 @@ export async function executeWorkflowV2(input: Dispatch) {
     if (!isWorkflowAdmin(actorContext)) throw new HumanAuthorityDeferredError('denied')
   } catch (error) {
     if (!(error instanceof HumanAuthorityDeferredError) || error.authorityStatus !== 'denied') throw error
-    await prisma.workflowRunV2.updateMany({
-      where: { id, status: { in: ['pending', 'waiting'] }, version: dispatchVersion, delegatedActorId: userId,
-        revision: { definition: { organizationId, teamId } } },
-      data: { status: 'paused', version: { increment: 1 } },
-    })
+    const where = { id, status: { in: ['pending', 'waiting'] }, version: dispatchVersion, delegatedActorId: userId,
+      revision: { definition: { organizationId, teamId } } }
+    const denied = await prisma.workflowRunV2.findFirst({ where, select: { cursor: true } })
+    if (denied) {
+      const cursor = denied.cursor as unknown as WorkflowCursor
+      cursor.incident = { code: 'AUTHORITY_REVOKED_REAUTHORIZE_INSTALLATION', recovery: 'reauthorize' }
+      await prisma.workflowRunV2.updateMany({ where, data: { status: 'paused', version: { increment: 1 },
+        cursor: cursor as unknown as Prisma.InputJsonValue } })
+    }
     return
   }
   const row = await prisma.workflowRunV2.findFirst({
@@ -85,7 +89,9 @@ export async function executeWorkflowV2(input: Dispatch) {
   try {
     if (sourceProject && !await canModifyProject(prisma, workflowViewer(actorContext), sourceProject))
       throw new HumanAuthorityDeferredError('denied')
-    if (row.units.length && [...workflowSteps(graph, cursor).values()].some(({ node }) => JSON.stringify(node).includes('current.staging'))) {
+    if (row.units.length && (JSON.stringify(graph).includes('current.staging') ||
+      graph.edges.some(e => e.requiredState === 'deployed') ||
+      [...workflowSteps(graph, cursor).values()].some(({ node }) => node.type === 'subworkflow'))) {
       const grant = await authorize()
       workflowAuthority({ event: row.event as WorkflowTriggerV2['kind'], delegatedActorId: userId,
         grantId: row.grantId ?? undefined }, grant)
@@ -122,10 +128,15 @@ export async function executeWorkflowV2(input: Dispatch) {
           const receipt = await notice('approval', node.question)
           return { state: 'waiting', outcome: previous?.outcome ?? 'human_approval', output: receipt ?? undefined }
         }
-        const render = async (text: string, context = document) => {
+        const render = async (text: string, context?: Record<string, unknown>): Promise<string> => {
+          if (!context && frame.documents.size > 1 && text.includes('current.')) {
+            const values = await Promise.all([...frame.documents.values()].map(doc => render(text, doc)))
+            if (values.some(v => v !== values[0])) throw new Error('AMBIGUOUS_WORK_UNIT_FIELD')
+            return values[0]!
+          }
           const value = await resolveWorkflowStepInput(text, {
             workflowBindings: {}, workflowConfig: {}, workflowInput: {}, stepSnapshots: {},
-            live: context as Awaited<ReturnType<typeof hydrate>>,
+            live: (context ?? document) as Awaited<ReturnType<typeof hydrate>>,
           })
           return typeof value === 'string' ? value : JSON.stringify(value)
         }
@@ -161,7 +172,7 @@ export async function executeWorkflowV2(input: Dispatch) {
             await tx.workflowRunV2.update({ where: { id, version, status: 'running' }, data: { taskId: result.id } })
             await saveWorkflowEffect(tx, id, version, operation, { state: 'completed', output: { ticketId: result.id } })
             return result.id
-          })
+          }).catch(workflowCommitFailure)
           ticketId = created
           return { state: 'completed', output: { ticketId } }
         }
@@ -184,10 +195,16 @@ export async function executeWorkflowV2(input: Dispatch) {
           // Ticket contents cannot be copied to a broader room.
           if (!workflowNotificationAllowed(node.message))
             return { state: 'failed', outcome: 'restricted_source' }
+          const clearDestinationIssue = () => prisma.workflowInstallationV2.updateMany({
+            where: { id: row.installationId, healthIssue: 'destination' }, data: { healthIssue: null },
+          })
           const body = await render(node.message)
           if (!channel) {
             const dm = await notice('notify', body)
-            if (dm) return { state: 'completed', output: dm }
+            if (dm) {
+              await clearDestinationIssue()
+              return { state: 'completed', output: dm }
+            }
             await prisma.workflowInstallationV2.updateMany({ where: { id: row.installationId,
               healthIssue: null }, data: { healthIssue: 'destination' } })
             return { state: 'failed', outcome: 'notification_destination_required', recovery: 'retry' }
@@ -199,14 +216,19 @@ export async function executeWorkflowV2(input: Dispatch) {
             })
             await saveWorkflowEffect(tx, id, version, operation, { state: 'completed', output: message })
             return message
-          })
+          }).catch(workflowCommitFailure)
+          await clearDestinationIssue()
           return { state: 'completed', output: receipt }
         }
         if (node.type === 'classify') {
           if (!input.classifier) return { state: 'failed', outcome: 'classification_unavailable' }
           const { ticket } = document as Awaited<ReturnType<typeof hydrate>>
           const config = workflowClassifierForColumns(node, ticket?.columns ?? [])
-          const state = projectWorkflowSource(node.source, document)
+          // A classifier has one route. Never base it silently on the first PR.
+          const projections = [...frame.documents.values()].map(doc => projectWorkflowSource(node.source, doc))
+          const state = projections[0]!
+          if (projections.some(p => JSON.stringify(p) !== JSON.stringify(state)))
+            return { state: 'failed', outcome: 'ambiguous_unit_projection', recovery: 'retry' }
           const answer = await input.classifier.classify({
             state, question: buildWorkflowClassifierQuestion(config), timeoutMs: 30000,
             usage: buildWorkflowClassifierUsage({ actorContext, workflowRunId: id, stepRunId: randomUUID() }),
@@ -233,7 +255,7 @@ export async function executeWorkflowV2(input: Dispatch) {
               overruleUncheckedEvals: node.overruleUncheckedEvals, overruleReason: node.overruleReason,
             } }).catch(error => {
               if (error instanceof WorkflowMoveBlocked) return { error: error.code, uncheckedEvals: error.uncheckedEvals }
-              throw error
+              return workflowCommitFailure(error)
             })
           return 'error' in result ? { state: 'failed', outcome: result.error, output: result } : { state: 'completed', outcome: target }
         }

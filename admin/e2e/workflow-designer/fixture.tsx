@@ -49,7 +49,7 @@ const entry = scenario === 'preview'
   : templateId
     ? `/admin/automations/workflows/designer/${templateId}`
     : '/admin/automations/workflows/designer' + (scenario === 'v2-run' ? '?schema=2&run=61000000-0000-4000-8000-00000000000c'
-      : scenario === 'v2-ticket' ? '?schema=2&view=ticket&ticket=61000000-0000-4000-8000-000000000001'
+      : scenario === 'v2-ticket' || scenario === 'v2-member' ? '?schema=2&view=ticket&ticket=61000000-0000-4000-8000-000000000001'
       : scenario === 'v2' ? '?schema=2' : '')
 
 const router = createMemoryRouter([

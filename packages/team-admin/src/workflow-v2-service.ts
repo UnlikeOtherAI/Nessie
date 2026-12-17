@@ -289,6 +289,7 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
           retryWorkflowFailures(cursor)
         }
         if (key === 'workflow_resume') {
+          delete cursor.incident
           if (!['paused', 'waiting', 'reconciling'].includes(row.status)) throw conflict()
           for (const { node, cursor: local } of steps.values()) {
             const result = local.results[node.id]

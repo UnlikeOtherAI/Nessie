@@ -275,3 +275,21 @@ authorized coordinator can also receive a warning about repeated shell polls,
 cascading builds or work drifting off course. The model sees only redacted,
 project-disclosable excerpts. Repeated identical concerns stay quiet until the
 condition changes. Steering remains a separate decision of the assigned agent.
+
+## Recovery and permissions
+
+The selected team and ticket entitlement control reads of a ticket plan, blockers
+and evidence. Only managers may change a plan. The designer keeps pan and zoom
+available on a read-only plan. Dashed arrows show bounded returns and dotted
+lines show observers. Neither kind counts as a dependency.
+
+A failed validation or read retains a step error and supports Retry. Denied
+authority pauses the run until the original person restores access and resumes.
+A lost commit reply requires reconciliation. Resume checks the same operation
+and its durable receipt before continuing. Cancel stops the workflow without
+claiming to undo a committed action. A missing notification destination fails
+the step and marks the installation for repair.
+
+Waiting edges recheck merged, deployed and approved evidence. Each unit gets
+its own current context. A ticket-wide decision requires agreement across the
+units. Staging guards remember deployment identity even on approval steps.

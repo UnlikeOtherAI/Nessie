@@ -263,3 +263,24 @@ test('ticket and trigger evidence mask provider keys, connection strings and pri
     }
   }
 })
+
+test('a waiting deployment edge wakes without repeating a completed action or losing its merge state', async () => {
+  const { waitingForEvidence } = await import('@nessie/schemas')
+  const graph = workflowStarter('Blank')
+  graph.nodes.push({ id: 'ship', title: 'Ship', type: 'gate', cases: [], defaultOutcome: 'pass' })
+  graph.edges.push({ id: 'e', from: 'start', to: 'ship', requiredState: 'deployed' })
+  const cursor: WorkflowCursor = { loops: {}, results: { start: { state: 'completed', requiredState: 'merged' } } }
+  assert.equal(waitingForEvidence(graph, cursor), true)
+  invalidateWorkflowReceipts(graph, cursor, [{ id: 'a', generation: 1, repository: 'repo',
+    pullRequest: { headSha: 'new' }, evidence: [{ environment: 'staging', workUnit: 'a', generation: 1,
+      repo: 'repo', headSha: 'new', versionSha: 'new', checkId: 'stage' }] }])
+  assert.equal(waitingForEvidence(graph, cursor), false)
+  assert.equal(cursor.results.start?.requiredState, 'merged')
+})
+
+test('an interrupted read has no effect to reconcile, a lost transaction response does', async () => {
+  const { workflowCommitFailure, workflowFailure } = await import('@nessie/team-admin')
+  const error = Object.assign(new Error('network'), { code: 'ECONNRESET' })
+  assert.equal(workflowFailure(error).recovery, 'retry')
+  assert.throws(() => workflowCommitFailure(error), WorkflowUncertainEffect)
+})

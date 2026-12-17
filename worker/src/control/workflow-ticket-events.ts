@@ -58,7 +58,13 @@ export async function prepareWorkflowSignal(prisma: PrismaClient, organizationId
   signal: WorkflowSignal, humanAuthorityAdmission?: HumanAuthorityAdmission) {
   const { deliveryId, facts: { ticketId, projectId } } = signal
   const installation = await workflowSignalTarget(prisma, organizationId, teamId, signal)
-  if (!installation?.grantId) return null
+  if (!installation?.grantId) {
+    const inactive = await workflowSignalTarget(prisma, organizationId, teamId, signal, true)
+    if (inactive && !inactive.grantId && !inactive.revokedAt)
+      await prisma.workflowInstallationV2.updateMany({ where: { id: inactive.id, grantId: null,
+        revokedAt: null, healthIssue: null }, data: { healthIssue: 'reauthorize' } })
+    return null
+  }
   const lapse = async () => {
     await prisma.workflowInstallationV2.updateMany({ where: { id: installation.id, grantId: installation.grantId,
       revokedAt: null, healthIssue: null }, data: { healthIssue: 'reauthorize' } })

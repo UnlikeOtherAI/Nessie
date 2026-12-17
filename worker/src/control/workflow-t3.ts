@@ -165,7 +165,9 @@ export async function dispatchWorkflowT3(input: Input): Promise<WorkflowNodeResu
     }
     if (!writer?.sessionId) return wait('t3_session')
     if (node.type === 'tool') {
-      const publishKey = workflowDeliveryId(id, [key, writer.lastRunId ?? 'initial'], {}, 'publish')
+      // A CI refresh, review retry or sibling repair is not a new writer turn.
+      const publishKey = workflowDeliveryId(id, [...input.path, unit.id, String(unit.generation),
+        writer.lastRunId ?? 'initial'], {}, 'publish')
       await wake(unit, publishKey, 'Verify and publish the current pushed head via dev_thread_publish for sessionId ' + writer.id + '.')
       const checks = records.filter(e => e.environment === 'ci')
       if (!writer.prHead || !checks.length || checks.some(e => !['passed', 'failed', 'neutral'].includes(e.state ?? '')))
@@ -219,8 +221,11 @@ export async function dispatchWorkflowT3(input: Input): Promise<WorkflowNodeResu
   }))
   const blocked = results.find(r => r.state === 'failed') ?? results.find(r => r.state !== 'completed')
   if (blocked) return blocked
-  return { state: 'completed', outcome: results.some(r => r.outcome === 'fail') ? 'fail' : 'pass',
-    requiredState: results.every(r => r.requiredState === 'merged') ? 'merged' : 'completed', output: results.map(r => r.output) }
+  const passed = results.every(r => r.outcome !== 'fail')
+  return { state: 'completed', outcome: passed ? 'pass' : 'fail',
+    requiredState: results.every(r => r.requiredState === 'merged') ? 'merged' :
+      node.type === 't3_session' && !writers && passed ? 'approved' : 'completed',
+    output: results.map(r => r.output) }
 }
 
 /** Shared gate retries and another unit's repair iterations never change

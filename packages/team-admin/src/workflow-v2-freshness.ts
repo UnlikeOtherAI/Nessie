@@ -49,12 +49,22 @@ export function invalidateWorkflowReceipts(graph: WorkflowGraphV2, cursor: Workf
       const retries = (cursor.unitRetries ??= {})[key] ??= {}
       for (const unit of affected) retries[unit.workUnit] = (retries[unit.workUnit] ?? 0) + 1
     }
+    // A dependency can wait for staging independently of the node's own
+    // outcome (for instance a PR that has already merged). Never re-run the
+    // producing action simply to learn that a deployment has appeared.
+    if (result?.state === 'completed' && graph.edges.some(e => e.from === key && e.requiredState === 'deployed')) {
+      const { views, stamp } = workflowDeployments(units)
+      if (result.deploymentStamp === undefined && views.length && views.every(v => v.headSha && v.staging?.versionSha === v.headSha)) {
+        result.deployed = true
+        result.deploymentStamp = stamp
+      }
+    }
     const redeployed = result?.deploymentStamp !== undefined && result.deploymentStamp !== workflowDeployments(units).stamp
     if (!(derived || changedChild || stale || redeployed)) continue
     changed.add(key)
     if (!result) continue
     if (result.state === 'running' || result.state === 'reconciling') throw new Error('RECONCILE_ORIGINAL_ATTEMPT')
-    if (derived && result.state === 'completed' && (step.type === 'board_action' || step.type === 'notify' ||
+    if ((derived || redeployed) && result.state === 'completed' && (step.type === 'board_action' || step.type === 'notify' ||
         step.type === 'agent' || step.type === 't3_session' && step.access === 'writer'))
       throw new Error('REVIEW_COMPLETED_EFFECT')
     delete cursor.results[key]
