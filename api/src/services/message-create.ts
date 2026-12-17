@@ -8,7 +8,7 @@ import {
   followReplyThread,
   notificationPreview,
 } from '@nessie/runtime'
-import { projectCreatedMessageTicketLinks, selectedTeamIdOf } from '@nessie/db'
+import { guestReachOf, projectCreatedMessageTicketLinks, selectedTeamIdOf } from '@nessie/db'
 import {
   PERSON_MESSAGE_AUTHORSHIP,
   TICKET_WORK_STEER_METADATA_KEY,
@@ -196,6 +196,7 @@ export const createThreadMessage = async (
 
   const mentions = await resolveHumanMessageMentions(prisma, {
     channel:thread.channel,content:input.content,teamId:mentionTeamId,
+    guest: Boolean(guestReachOf(input.actorContext?.tenant)),
     channelMentionUserIds: input.directTextRecipientId ? [input.directTextRecipientId] : input.channelMentionUserIds,
     identity:input.actorContext?.actionContext.uoaIdentity,directory:input.identityDirectory,
   })

@@ -88,6 +88,7 @@ export {
   resolveKnowledgeSpaceTeamId,
   resolveOrganizationHomeTeamId,
   selectedTeamIdOf, taskSetInTeamWhere,
+  splitTeamScope,
   taskInTeamWhere,
   teamContentProjectWhere,
   type TeamScope,

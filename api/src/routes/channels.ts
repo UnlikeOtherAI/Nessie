@@ -1,6 +1,6 @@
 import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
-import { selectedTeamIdOf } from '@nessie/db'
+import { reachOf, selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, SetChannelMuteRequestSchema } from '@nessie/schemas'
 
 import {
@@ -58,7 +58,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
   registerChannelFileRoutes(app, deps)
   registerChannelWebhookRoutes(app, deps)
 
-  app.get('/api/v1/messaging/channels', async (request, reply) => {
+  app.get('/api/v1/messaging/channels', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -69,8 +69,8 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       prisma,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      // `?teamId` narrows inside the session's team; it never replaces it.
-      { selectedTeamId: selectedTeamIdOf(actorContext.tenant), ...(query.teamId ? { teamId: query.teamId } : {}) },
+      // `?teamId` narrows inside the session's team (a guest's projects); it never replaces it.
+      { selectedTeamId: reachOf(actorContext.tenant), ...(query.teamId ? { teamId: query.teamId } : {}) },
       // sp-channels: archived channels are excluded unless explicitly requested
       query.includeArchived === 'true',
       {
@@ -83,7 +83,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return createApiResponse(ChannelRecordSchema.array().parse(channels))
   })
 
-  app.post('/api/v1/messaging/channels', async (request, reply) => {
+  app.post('/api/v1/messaging/channels', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -114,7 +114,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         visibility: body.visibility ?? 'public',
         organizationId: actorContext.tenant.organizationId,
         ...placement,
-        selectedTeamId: selectedTeamIdOf(actorContext.tenant),
+        selectedTeamId: reachOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
       })
     } catch (error) {
@@ -364,7 +364,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     return reply.code(204).send()
   })
 
-  app.post('/api/v1/messaging/channels/:channelId/join', async (request, reply) => {
+  app.post('/api/v1/messaging/channels/:channelId/join', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -377,7 +377,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       channelId,
       isOrganizationAdmin: isAdminActor(actorContext),
       organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
+      scope: reachOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
     if (!channel) {

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
  */
 const GUEST_ROUTES = [
   'DELETE /api/auth/sessions/:sessionId',
+  'DELETE /api/v1/messaging/threads/:threadId/messages/:messageId',
   'DELETE /api/v1/tasks/:taskId/attachments/:attachmentId',
   'DELETE /api/v1/tasks/:taskId/comments/:commentId',
   'DELETE /api/v1/tasks/projects/:projectId/boards/:boardId/columns/:columnId',
@@ -18,7 +19,13 @@ const GUEST_ROUTES = [
   'GET /api/auth/sessions',
   'GET /api/hosts/address',
   'GET /api/hosts/team',
+  'GET /api/v1/messaging/channels',
+  'GET /api/v1/messaging/channels/:channelId',
+  'GET /api/v1/messaging/channels/:channelId/members',
+  'GET /api/v1/messaging/channels/unread',
   'GET /api/v1/messaging/push/web/config',
+  'GET /api/v1/messaging/threads/:threadId/messages',
+  'GET /api/v1/messaging/threads/:threadId/messages/:messageId',
   'GET /api/v1/tasks',
   'GET /api/v1/tasks/:taskId',
   'GET /api/v1/tasks/:taskId/activity',
@@ -33,6 +40,7 @@ const GUEST_ROUTES = [
   'GET /api/v1/tasks/projects/directory',
   'GET /api/v1/tasks/projects/search',
   'PATCH /api/auth/me/preferences',
+  'PATCH /api/v1/messaging/threads/:threadId/messages/:messageId',
   'PATCH /api/v1/tasks/:taskId',
   'PATCH /api/v1/tasks/:taskId/comments/:commentId',
   'PATCH /api/v1/tasks/projects/:projectId/boards/:boardId',
@@ -41,9 +49,15 @@ const GUEST_ROUTES = [
   'POST /api/auth/uoa/team',
   'POST /api/v1/identity/presence/heartbeat',
   'POST /api/v1/identity/push-surfaces/heartbeat',
+  'POST /api/v1/messaging/channels',
+  'POST /api/v1/messaging/channels/:channelId/join',
+  'POST /api/v1/messaging/channels/unread/read',
   'POST /api/v1/messaging/push/web/logout',
   'POST /api/v1/messaging/push/web/subscribe',
   'POST /api/v1/messaging/push/web/unsubscribe',
+  'POST /api/v1/messaging/threads/:threadId/messages',
+  'POST /api/v1/messaging/threads/:threadId/messages/:messageId/reactions',
+  'POST /api/v1/messaging/threads/:threadId/read',
   'POST /api/v1/tasks',
   'POST /api/v1/tasks/:taskId/assign',
   'POST /api/v1/tasks/:taskId/attachments',
@@ -57,6 +71,7 @@ const GUEST_ROUTES = [
   'POST /api/v1/tasks/projects/:projectId/boards/:boardId/columns',
   'POST /api/v1/tasks/projects/:projectId/boards/:boardId/remove',
   'PUT /api/v1/identity/presence/me',
+  'PUT /api/v1/messaging/threads/:threadId/messages/:messageId/follow',
 ]
 
 const sourceRoot = fileURLToPath(new URL('../src', import.meta.url))

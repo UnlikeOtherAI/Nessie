@@ -4,6 +4,7 @@ import {
   mailboxReadableWhere,
   channelInTeamWhere,
   type AgentVisibilityScope,
+  type GuestReach,
 } from '@nessie/db'
 import type {
   AgentAvatarBackgroundColor,
@@ -48,6 +49,12 @@ export { agentWorkingInTeamWhere, channelInTeamWhere, selectedTeamIdOf } from '@
  */
 export type ChannelReachScope = Pick<AgentVisibilityScope, 'includeAllOrgChannels' | 'organizationId' | 'userId'> & {
   teamId: string
+  /**
+   * A project guest's projects (docs/plans/2026-12-17-project-guests). Their
+   * `teamId` is the no-team id, so only ordinary rooms filed under these
+   * projects match; mail, Clients and system rooms never do.
+   */
+  reach?: GuestReach
   isOrganizationAdmin?: boolean
   uoaMembershipVerified?: boolean
   /**
@@ -106,6 +113,9 @@ export const buildAccessibleChannelWhere = (
     : preResolvedMailboxes !== undefined
       ? { id: { in: [...preResolvedMailboxes] } }
       : buildReadableMailboxWhere(visibility)
+  const inReach: Prisma.ChannelWhereInput[] = visibility.reach
+    ? [channelInTeamWhere(visibility.reach), { type: 'standard', systemChannelType: null }]
+    : [channelInTeamWhere(visibility.teamId)]
 
   return {
     organizationId: visibility.organizationId,
@@ -119,11 +129,11 @@ export const buildAccessibleChannelWhere = (
     // for channel administrators. A reused personal home keeps its normal gate.
     AND: hasNoReadableMailboxes
       ? [
-          channelInTeamWhere(visibility.teamId),
+          ...inReach,
           { OR: [{ systemChannelType: null }, { systemChannelType: { notIn: ['client_channel', 'agent_email'] } }] },
         ]
       : [
-          channelInTeamWhere(visibility.teamId),
+          ...inReach,
           { OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }] },
           { OR: [
             { systemChannelType: null },

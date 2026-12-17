@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { parseAgentId, parseOrganizationId, parseTeamId, type WsScope } from '@nessie/schemas'
 
-import type { TeamReach } from './team-reach.js'
+import type { GuestReach, TeamReach } from './team-reach.js'
 
 /**
  * The team boundary, as the one Prisma fragment every access predicate
@@ -52,6 +52,16 @@ const wholeTeamOf = (selected: TeamScope): string => {
   const { teamId, projectIds } = scopeOf(selected)
   return projectIds ? NO_SELECTED_TEAM_ID : teamId
 }
+
+/**
+ * A scope as the two things a reader that takes one asks separately: the
+ * selected team for whatever is not filed under a project (none for a guest),
+ * and the guest's reach, which only project-filed things match.
+ */
+export const splitTeamScope = (selected: TeamScope): { teamId: string; reach: GuestReach | null } => ({
+  teamId: wholeTeamOf(selected),
+  reach: typeof selected !== 'string' && selected?.kind === 'projects' ? selected : null,
+})
 
 /**
  * Ordinary rooms are in their project's team. Clients activity rooms have

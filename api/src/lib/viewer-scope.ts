@@ -2,6 +2,8 @@ import { guestReachOf, selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import type { LivePersonDisplayInput, ProjectViewer } from '@nessie/team-admin'
 
+import type { MessageDisplayScope } from '../services/message-author-display.js'
+
 /**
  * The two shapes a request's caller takes when it reads projects and people.
  * One implementation, so a route opened to project guests
@@ -41,4 +43,10 @@ export const personDisplayScopeOf = (
     ...(actorContext.actionContext.uoaIdentity ? { identity: actorContext.actionContext.uoaIdentity } : {}),
     ...(reach ? { asProduct: true } : {}),
   }
+}
+
+/** `personDisplayScopeOf` in the shape message authors are drawn with. */
+export const messageDisplayScopeOf = (actorContext: AuthorizedActionContext): MessageDisplayScope => {
+  const { organizationId, teamId, identity, asProduct } = personDisplayScopeOf(actorContext)
+  return { organizationId, teamId, ...(identity ? { uoaIdentity: identity } : {}), ...(asProduct ? { asProduct } : {}) }
 }
