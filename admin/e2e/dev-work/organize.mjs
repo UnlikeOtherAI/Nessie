@@ -99,6 +99,13 @@ try {
       await page.getByRole('menuitem', { name: /^Settle/ }).click()
       await superseded()
       await page.getByRole('menuitem', { name: 'Move back to active' }).waitFor()
+      await page.goto(url(theme, 'live', '/dev'), { timeout: 120_000 })
+      const sidebar = page.getByRole('navigation', { name: 'Dev', exact: true })
+      const foldedShelf = sidebar.getByRole('button', { name: /^Snoozed/ })
+      assert.equal(await foldedShelf.getAttribute('aria-expanded'), 'false')
+      await foldedShelf.click()
+      await sidebar.getByText('Retry webhook', { exact: true }).waitFor()
+      assert.equal(await foldedShelf.getAttribute('aria-expanded'), 'true')
     } finally { await session.close() }
   }
   console.log('T3 group, snooze, wake, pending, archive, restore, error and ticket checks passed at 1440 and 390 px, in daylight and midnight.')
