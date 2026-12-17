@@ -118,8 +118,8 @@ async function exercise(prisma, model, browser, seed) {
   ])
   await goto(janaPage, chat)
   await sendMessage(janaPage, prisma, assistant.thread.id, COMPLAINT)
-  await janaPage.getByText(QUESTION).waitFor({ timeout: 180_000 })
-  await janaPage.getByText(APOLOGY).waitFor({ timeout: 120_000 })
+  await card(janaPage).getByRole('heading', { name: QUESTION }).waitFor({ timeout: 180_000 })
+  await janaPage.getByText(APOLOGY).first().waitFor({ timeout: 120_000 })
   await settled(janaPage)
   const offered = await prisma.agentCard.findFirstOrThrow({ where: { threadId: assistant.thread.id },
     orderBy: { createdAt: 'desc' } })
@@ -158,7 +158,7 @@ async function exercise(prisma, model, browser, seed) {
   // Who sent it, from which team: the customer details the reader opens.
   await petraPage.getByRole('button', { name: 'Customer details' }).click()
   await petraPage.getByText('Jana Novak').first().waitFor({ timeout: 60_000 })
-  await petraPage.getByText(seed.home.name).first().waitFor()
+  await petraPage.getByTestId('nessie-support-reporter').getByText(seed.home.name, { exact: true }).waitFor()
   await shot(petraPage, '04b-support-reporter')
 
   // 5. Petra replies from the Inbox, as any support-team member may.
@@ -177,7 +177,7 @@ async function exercise(prisma, model, browser, seed) {
   await shot(janaPage, '06-card-replied')
   await janaPage.getByRole('button', { name: 'Read the reply' }).click()
   await settled(janaPage)
-  await janaPage.getByText(REPLY).waitFor({ timeout: 60_000 })
+  await janaPage.getByText(REPLY).first().waitFor({ timeout: 60_000 })
   assert.ok(janaPage.url().includes(`/channels/${feedback.supportChannelId}`), 'Read the reply opens the support DM')
   await janaPage.getByText(DRAFT + ADDED).first().waitFor()
   await shot(janaPage, '07-support-dm')
@@ -193,7 +193,7 @@ async function exercise(prisma, model, browser, seed) {
   }))
   assert.equal(await prisma.run.count({ where: { threadId: supportThread.id } }), 0, 'Nessie Support never runs an agent')
   await goto(petraPage, `/comms/conversations/${conversation.id}`)
-  await petraPage.getByText(FOLLOW_UP).waitFor({ timeout: 60_000 })
+  await petraPage.getByText(FOLLOW_UP).first().waitFor({ timeout: 60_000 })
   await shot(petraPage, '08-support-follow-up')
 
   // 8. A second offer she declines files nothing and never wakes the agent.
@@ -203,7 +203,7 @@ async function exercise(prisma, model, browser, seed) {
   ])
   await goto(janaPage, chat)
   await sendMessage(janaPage, prisma, assistant.thread.id, GRUMBLE)
-  await janaPage.getByText(SECOND_REPLY).waitFor({ timeout: 180_000 })
+  await janaPage.getByText(SECOND_REPLY).first().waitFor({ timeout: 180_000 })
   const runs = () => prisma.run.count({ where: { threadId: assistant.thread.id } })
   const runsBefore = await runs()
   await card(janaPage).getByRole('button', { name: 'Not now' }).click()
