@@ -13,6 +13,7 @@ import { z } from 'zod'
 
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import {
+  loadRoomCountedThreadIds,
   loadUnreadCountsByThread,
   messageReadStateJoins,
   unreadMessagePredicate,
@@ -108,9 +109,13 @@ const listUnreadChannels = async (
       threads: { orderBy: { createdAt: 'asc' }, select: { agentId: true, id: true } },
     },
   })
-  const threadIds = channelId && channels.length > 0
+  const candidateThreadIds = channelId && channels.length > 0
     ? await listReadableChannelThreadIds(prisma, channelId, input) ?? []
     : channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
+  // A room's unread is its own threads' (`roomCountedThreadSql`): an agent DM's
+  // workspaces raise no notice of their own, their news does under its card.
+  const roomThreadIds = await loadRoomCountedThreadIds(prisma, candidateThreadIds)
+  const threadIds = candidateThreadIds.filter((id) => roomThreadIds.has(id))
   const unreadByThread = await loadUnreadCountsByThread(prisma, threadIds, input.userId)
   return channels.flatMap((channel) => {
     const defaultThreadId = channel.threads.find((thread) => !thread.agentId)?.id

@@ -16,7 +16,9 @@ import {
 import type { AuthorizedActionContext, ChannelRecord } from '@nessie/schemas'
 
 import { isAnnouncementAdministrator } from './channel-announcement-authority.js'
+import { feedVisibleMessageSql } from './feed-visible-message.js'
 import { loadChannelUnreadCount } from './message-unread.js'
+import { roomCountedThreadSql } from './room-counted-thread.js'
 export { loadChannelUnreadCount, loadUnreadCountsByThread } from './message-unread.js'
 
 type ChannelWithProject = Channel & {
@@ -128,12 +130,15 @@ export const loadTeamProjectScope = async (
 // Last activity per thread: the newest message's `created_at`, the honest
 // source for "when did this room last say anything". It is deliberately a
 // *separate* read from loadUnreadCountsByThread: recency includes the entire
-// history while unread counts apply each root's cursor. Tombstoned messages
-// still count for recency: deletion does not undo activity.
+// history while unread counts apply each root's cursor. Only what the feed
+// draws is activity (`feedVisibleMessageSql`): a hidden kickoff of a check
+// that found nothing must not lift a conversation, and a deleted message is
+// gone from the feed (docs/plans/2026-12-17-agent-conversation-organisation.md
+// → "Seen when it first speaks").
 //
 // One newest-first probe per thread on `messages_thread_id_created_at_id_keyset_idx`
-// (`LIMIT 1` inside a LATERAL), so the cost is the number of threads, never
-// the number of messages in them. Every channel-list load asks this for every
+// (`LIMIT 1` inside a LATERAL), stepping over the few hidden rows above the
+// newest visible one. Every channel-list load asks this for every
 // thread of every visible room.
 export const loadLastMessageAtByThread = async (
   prisma: PrismaClient,
@@ -149,7 +154,7 @@ export const loadLastMessageAtByThread = async (
     CROSS JOIN LATERAL (
       SELECT m.created_at
       FROM "messages" m
-      WHERE m.thread_id = t.id
+      WHERE m.thread_id = t.id AND ${feedVisibleMessageSql('m')}
       ORDER BY m.created_at DESC, m.id DESC
       LIMIT 1
     ) latest
@@ -172,9 +177,9 @@ export const loadLastMessageAtByThread = async (
 // a question about rooms, and answering it by selecting each candidate's
 // threads and scoring them in memory fetches a set bounded by nothing — one
 // row per thread of up to `AGENT_CONVERSATION_CANDIDATE_LIMIT` channels. One
-// grouped query is a fixed cost whatever a room's thread count is. Tombstoned
-// messages are excluded here (a deleted message is not activity a room should
-// be ranked by); the per-thread aggregate retains them for recency.
+// grouped query is a fixed cost whatever a room's thread count is. The same
+// feed-visible rule as per thread, over the threads that count towards the
+// room (`roomCountedThreadSql`: not an agent DM's workspaces).
 export const loadLastMessageAtByChannel = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   channelIds: string[],
@@ -190,7 +195,8 @@ export const loadLastMessageAtByChannel = async (
     FROM "messages" m
     JOIN "threads" t ON t.id = m.thread_id
     WHERE t.channel_id IN (${Prisma.join(channelIds.map((channelId) => Prisma.sql`${channelId}::uuid`))})
-      AND m.deleted_at IS NULL
+      AND ${feedVisibleMessageSql('m')}
+      AND ${roomCountedThreadSql('t')}
     GROUP BY t.channel_id
   `)
 

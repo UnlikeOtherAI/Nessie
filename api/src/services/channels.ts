@@ -26,6 +26,7 @@ import {
   deleteChannel,
   ensureDefaultThread,
   loadLastMessageAtByThread,
+  loadRoomCountedThreadIds,
   loadUnreadCountsByThread,
   mapChannelRecord,
   isAnnouncementAdministrator,
@@ -204,6 +205,7 @@ export const listChannelsForUser = async (
   const [
     unreadCountsByThread,
     lastMessageAtByThread,
+    roomCountedThreadIds,
     organization,
     viewerOrgMember,
     viewerTeamMembers,
@@ -212,6 +214,7 @@ export const listChannelsForUser = async (
   ] = await Promise.all([
     loadUnreadCountsByThread(prisma, allThreadIds, userId),
     loadLastMessageAtByThread(prisma, allThreadIds),
+    loadRoomCountedThreadIds(prisma, allThreadIds),
     prisma.organization.findUnique({
       where: { id: organizationId }, select: { externalOrgId: true },
     }),
@@ -248,8 +251,14 @@ export const listChannelsForUser = async (
   // otherwise read as never used and drop out of Direct messages the moment
   // its reader left it. Every thread is readable by the room's audience, so
   // the instant says nothing the badge does not. ISO strings compare in order.
+  //
+  // An agent DM's workspace threads (ticket work, document review, event
+  // subjects) are left out of both: their news reaches the DM under its card
+  // (`roomCountedThreadSql`, "One place counts").
+  const roomThreadsOf = (channel: (typeof channels)[number]) =>
+    channel.threads.filter((thread) => roomCountedThreadIds.has(thread.id))
   const lastMessageAtOf = (channel: (typeof channels)[number]): string | null =>
-    channel.threads.reduce<string | null>((latest, thread) => {
+    roomThreadsOf(channel).reduce<string | null>((latest, thread) => {
       const at = lastMessageAtByThread.get(thread.id)
       return at && (!latest || at > latest) ? at : latest
     }, null)
@@ -342,7 +351,7 @@ export const listChannelsForUser = async (
     teamName: organization?.externalOrgId ? teamNames.get(channel.team.externalTeamId ?? '') ?? null : channel.team.name,
     defaultThreadId: parseThreadId(defaultThreadIdByChannel.get(channel.id)!),
     // Every thread of the room, not only General: the badge is the room's.
-    unreadCount: channel.threads.reduce(
+    unreadCount: roomThreadsOf(channel).reduce(
       (total, thread) => total + (unreadCountsByThread.get(thread.id) ?? 0),
       0,
     ),
