@@ -3,14 +3,14 @@ import test from 'node:test'
 
 import { Prisma } from '@prisma/client'
 
-import { feedVisibleMessageSql, feedVisibleMessageWhere } from '../src/feed-visible-message.js'
+import { feedVisibleMessageSql, readAdmittedInBatches, spokenThreadIds } from '../src/feed-visible-message.js'
 import { withSourceRoom } from './agent-source-conversation-fixture.js'
 
-/** The feed-visible rule holds one answer in SQL and as a Prisma filter. */
+/** The feed-visible rule, stated once in SQL, and the reads that ask it on its partial index. */
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
-runDatabaseTest('SQL and Prisma agree on which messages the feed draws', async () => {
+runDatabaseTest('the rule draws exactly the messages the feed draws', async () => {
   await withSourceRoom(async (prisma, seed) => {
     const rows: Array<{ data: Prisma.MessageUncheckedCreateInput; visible: boolean }> = [
       { data: { threadId: seed.chatId, role: 'user', content: 'hi' }, visible: true },
@@ -29,15 +29,11 @@ runDatabaseTest('SQL and Prisma agree on which messages the feed draws', async (
     const created = []
     for (const row of rows) created.push({ ...row, id: (await prisma.message.create({ data: row.data })).id })
     const all = created.map((row) => row.id)
-    const viaPrisma = new Set((await prisma.message.findMany({
-      where: { id: { in: all }, AND: [feedVisibleMessageWhere()] }, select: { id: true },
-    })).map((row) => row.id))
     const viaSql = new Set((await prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
       SELECT m.id FROM messages m
       WHERE m.id IN (${Prisma.join(all.map((id) => Prisma.sql`${id}::uuid`))}) AND ${feedVisibleMessageSql('m')}`))
       .map((row) => row.id))
     for (const row of created) {
-      assert.equal(viaPrisma.has(row.id), row.visible, `prisma: ${row.data.content}`)
       assert.equal(viaSql.has(row.id), row.visible, `sql: ${row.data.content}`)
     }
   })
@@ -56,5 +52,30 @@ runDatabaseTest('the partial index names every literal the rule names', async ()
       .filter((literal) => !['system', 'channelAccess', 'ticketWorkEvent', 'kind'].includes(literal ?? ''))
     assert.ok(literals.length >= 7, 'the rule writes its constants into the SQL text')
     for (const literal of literals) assert.ok(index.indexdef.includes(`'${literal}'`), `index names ${literal}`)
+  })
+})
+
+runDatabaseTest('a thread read admits by "spoken" before its limit, in batches', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const silent = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId } })
+    await prisma.message.create({ data: { threadId: silent.id, role: 'system', content: 'kickoff' } })
+    await prisma.message.create({ data: { threadId: seed.secondChatId, role: 'assistant', content: 'said' } })
+    const spoken = await spokenThreadIds(prisma, [silent.id, seed.secondChatId, seed.chatId])
+    assert.deepEqual([...spoken], [seed.secondChatId])
+
+    // The silent thread is the newest; a limit of one still finds the spoken one behind it.
+    const order = [silent.id, seed.secondChatId]
+    const reads: Array<string | null> = []
+    const kept = await readAdmittedInBatches<{ id: string }>(prisma, {
+      read: async (after) => {
+        reads.push(after?.id ?? null)
+        const from = after ? order.indexOf(after.id) + 1 : 0
+        return order.slice(from).map((id) => ({ id }))
+      },
+      admit: (_row, isSpoken) => isSpoken,
+      take: 1,
+    })
+    assert.deepEqual(kept.map((row) => row.id), [seed.secondChatId])
+    assert.deepEqual(reads, [null], 'a short batch ends the read')
   })
 })

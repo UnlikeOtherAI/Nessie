@@ -1,4 +1,5 @@
-import { messageThreadAdmissionWhere, spokenThreadWhere } from '@nessie/team-admin'
+import type { Prisma } from '@prisma/client'
+import { afterUpdatedWhere, messageThreadAdmissionWhere, readAdmittedInBatches } from '@nessie/team-admin'
 
 import { channelReferenceProjectSelect } from '../channel-reference.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -18,6 +19,24 @@ import {
 import { recordMessageChannelRead, recordVisibleAgentRead } from './message-search-basis.js'
 import { presentMessageHits, runThreadTitleWhere, searchRunMessages, stampReturnedMessages } from './message-search-run.js'
 import { resolveRunMessageThreads } from './message-thread-reader.js'
+
+const searchedThreadSelect = {
+  id: true,
+  title: true,
+  updatedAt: true,
+  agentId: true,
+  agent: { select: { visibility: true } },
+  channel: {
+    select: {
+      id: true,
+      label: true,
+      visibility: true,
+      ...channelReferenceProjectSelect,
+      team: { select: { name: true } },
+    },
+  },
+} as const satisfies Prisma.ThreadSelect
+type SearchedThread = Prisma.ThreadGetPayload<{ select: typeof searchedThreadSelect }>
 
 export const runTeamSearchTool = async (
   context: BuiltinToolRuntimeContext,
@@ -76,27 +95,18 @@ export const runTeamSearchTool = async (
       },
       take,
     }),
-    context.prisma.thread.findMany({
-      // A title is found once something visible was said under it
-      // (`spokenThreadWhere`): a conversation opened for a source that has not
-      // reported yet is not there to be found.
-      where: { AND: [messageThreadAdmissionWhere(admission), { title: textFilter }, spokenThreadWhere(), ticketWorkspaces] },
-      orderBy: { updatedAt: 'desc' },
-      select: {
-        id: true,
-        title: true,
-        agentId: true,
-        agent: { select: { visibility: true } },
-        channel: {
-          select: {
-            id: true,
-            label: true,
-            visibility: true,
-            ...channelReferenceProjectSelect,
-            team: { select: { name: true } },
-          },
-        },
-      },
+    // A title is found once something visible was said under it (the
+    // feed-visible rule, on its partial index): a conversation opened for a
+    // source that has not reported yet is not there to be found.
+    readAdmittedInBatches<SearchedThread>(context.prisma, {
+      read: (after, batch) => context.prisma.thread.findMany({
+        where: { AND: [messageThreadAdmissionWhere(admission), { title: textFilter }, ticketWorkspaces,
+          afterUpdatedWhere(after)] },
+        orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+        select: searchedThreadSelect,
+        take: batch,
+      }),
+      admit: (_thread, spoken) => spoken,
       take,
     }),
     searchRunMessages(context, { query: searchQuery, threads: admission, take }),

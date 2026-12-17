@@ -22,8 +22,8 @@ import { CONVERSATION_SEARCH_MAX_CHARS } from '@nessie/schemas'
  *   conversation by the name of a project this reader may open now
  *   (`boundProjectSearchWhere`).
  *
- * The list itself requires something visible to have been said
- * (`spokenThreadWhere`), so a title alone never finds a conversation nobody
+ * The list itself requires something visible to have been said (the
+ * feed-visible rule, `readAdmittedInBatches`), so a title alone never finds a conversation nobody
  * has spoken in.
  *
  * Callers AND this with the list's own access predicate. It is deliberately a
