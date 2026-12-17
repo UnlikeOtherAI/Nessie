@@ -1,3 +1,4 @@
+import { isLiveCompletionDenied } from './ticket-live-verification-state.js'
 import type { BoardSourceResultAuthority } from './board-source-result-authority.js'
 import { Prisma, type PrismaClient, type TaskStatus } from '@prisma/client'
 import {
@@ -202,6 +203,15 @@ export const applyInboundItemInTransaction = async (
     taskId_boardId: { taskId: existing.taskId, boardId: existing.task.boardId! } }, select: { columnId: true } }) : null
   if (existing?.task.board?.archivedAt) return { applied: 'paused' }
 
+  // The GitHub issue node can resolve on a later poll without any change to
+  // the issue fingerprint. Pin only the original source and issue, once.
+  if (currentSource.provider === 'github' && item.repositoryId && existing
+    && existing.task.importedRepositoryId === null && existing.task.importedSourceId === currentSource.id
+    && existing.sourceId === currentSource.id && existing.externalId === item.externalId) {
+    await tx.task.updateMany({ where: { id: existing.taskId, importedSourceId: currentSource.id,
+      importedRepositoryId: null }, data: { importedRepositoryId: item.repositoryId } })
+  }
+
   const mappedCategory = source.stateMapping.find(row => row.externalStateId === item.stateId)?.category
   const stateCurrent = existing && mappedCategory && existing.task.status === statusForItem(
     item.archived ? 'archived' : mappedCategory,
@@ -269,7 +279,15 @@ export const applyInboundItemInTransaction = async (
   }
 
   const { taskData, fieldValues, labels } = applyFieldMappings(item, source.fieldMappings)
+  if (existing) await lockTicketForWork(tx, existing.taskId)
   let status = statusForItem(category, identity !== null)
+  const projectedDone = status === 'done'
+  const completionHeld = projectedDone && (existing
+    ? await isLiveCompletionDenied(tx, existing.taskId, {})
+    : Boolean(await tx.project.findFirst({ where: { id: source.projectId, liveVerificationRequired: true },
+      select: { id: true } })))
+  if (completionHeld) status = existing ? (await tx.task.findUniqueOrThrow({ where: { id: existing.taskId },
+    select: { status: true } })).status : 'in_progress'
 
   const base = {
     title: item.title,
@@ -295,7 +313,6 @@ export const applyInboundItemInTransaction = async (
   let boardId: string | null = route?.boardId ?? currentSource.boardId
   let localAgentAssignment = false
   if (id) {
-    await lockTicketForWork(tx, id)
     const previous = await tx.task.findUnique({
       where: { id },
       select: {
@@ -315,7 +332,7 @@ export const applyInboundItemInTransaction = async (
     if (localAgentAssignment && previous) {
       base.assigneeUserId = null
       base.assigneeAgentId = previous.assigneeAgentId
-      status = statusForItem(category, true)
+      if (!completionHeld) status = statusForItem(category, true)
       base.status = status
     }
     await tx.task.update({ where: { id }, data: base })
@@ -349,6 +366,8 @@ export const applyInboundItemInTransaction = async (
       data: {
         organizationId: source.organizationId,
         projectId: source.projectId,
+        importedSourceId: currentSource.id,
+        importedRepositoryId: currentSource.provider === 'github' ? item.repositoryId : undefined,
         boardId,
         priority: 'medium',
         ...base,
@@ -405,7 +424,7 @@ export const applyInboundItemInTransaction = async (
   })
 
   if (config) {
-    await reconcileLinearTaskPlacements(tx, { taskId: id as string, sourceId: source.id, config,
+    if (!completionHeld) await reconcileLinearTaskPlacements(tx, { taskId: id as string, sourceId: source.id, config,
       externalProjectId: item.externalProjectId ?? null, stateId: item.stateId })
     if (!echo && !unchanged) await recordInboundItemEvents(tx, {
       source, taskId: id as string, boardId, previous: existing?.task ?? null, next: base,

@@ -164,5 +164,9 @@
       "Ruajtja e dosjes në këtë rrjedhë pune heq vendosjen automatike të vektorëve AI në radhë. Dosja e plotë mbetet e disponueshme nëpërmjet lidhjeve të dokumenteve të biletës/CRM dhe leximeve direkte. Copat e tekstit dhe lidhjet deterministe të dokumenteve ruhen akoma; kërkimi semantik dhe kujtimi automatik që kanë nevojë për vektorët e hequr nuk premtohen. Ky është një kufizim specifik i operacionit, jo një ndalim i përhershëm i indeksimit të autorizuar veçmas.",
       "Puna gjeneruese përdor shtegun lokal të pranuar të kërkuesit pa rezervë në cloud. Vektorët dhe indeksimi i vendosjes janë një kufi tjetër përpunimi. Sponsorizimi nuk i jep kërkuesit të drejta për të dërguar email ose nga kutia dalëse, dhe nuk trashëgon asnjë korrigjim privat ose kujtesë të koordinatorit."
     ]
+  },
+  "failurePause": {
+    "title": "Pauzë pas dështimeve",
+    "text": "Një aktivizues i planifikuar ndalet pas tri dështimeve radhazi. Shihni gabimin te Aktivizuesit dhe rifilloni pas rregullimit."
   }
 }

@@ -1,7 +1,8 @@
+import { currentUnitAuthority } from './workflow-unit-authority.js'
 import type { encryptWithKeyRing } from '@nessie/runtime'
 import type { DevThreadLink, Prisma } from '@prisma/client'
-import { lockWriterFence, sameWriterFence, ticketWriterFence, type WriterFence } from '@nessie/executor-manage'
-import { DEV_T3_GRANT, devThreadGrantees, type DevT3Client } from '@nessie/mcp-manage'
+import { allowsExternalTicketLaunch, lockWriterFence, sameWriterFence, ticketWriterFence, type WriterFence } from '@nessie/executor-manage'
+import { DEV_T3_GRANT, devThreadGrantees, t3RunObservation, type DevT3Client } from '@nessie/mcp-manage'
 import { digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
 export class WriterWithdrawn extends Error {}
@@ -11,23 +12,24 @@ export type LaunchIntent = {
   transfer?: { from: string; marker: string; head: string; number: number }
   sealedStart?: ReturnType<typeof encryptWithKeyRing>
   launchLineage?: ReturnType<typeof import('./dev-ticket-audience.js').outgoingTicketLineage>
-  grant: string; policy: string; instanceId: string; environmentId: string; t3ProjectId: string
+  family?: string; grant: string; policy: string; instanceId: string; environmentId: string; t3ProjectId: string
   repository: TicketWorkspace['repository']; choice: Choice; exhausted: string[]; checkedAt: string
   reason: string; effort: string | boolean | null; provider: string
 }
 export type TicketWriter = WriterFence & {
+  workUnitId?: string | null
   withdrawnAt: Date | null; pendingTurn: string | null; id: string; machineId: string;
   sessionId: string | null; requestKey: string; branch: string; worktree: string | null
   intent: LaunchIntent; prNumber: number | null; prHead: string | null; prAttemptAt: Date | null
   publication: { head: string; phase: 'posting' } | null
-  lastRunId: string | null; releasedAt: Date | null; observed: { model: string; effort: string | null } | null
+  lastRunId: string | null; releasedAt: Date | null; configured: unknown; observed: unknown
 }
 export async function readWriter(db: Db, id: string) {
   const [row] = await db.$queryRaw<TicketWriter[]>`
-    SELECT id, task_id AS "taskId", work_id AS "workId", agent_id AS "agentId", project_id AS "projectId",
+    SELECT id, work_unit_id AS "workUnitId", task_id AS "taskId", work_id AS "workId", agent_id AS "agentId", project_id AS "projectId",
       organization_id AS "organizationId", team_id AS "teamId", assignment_revision AS "assignmentRevision",
       generation, machine_id AS "machineId", session_id AS "sessionId", request_key AS "requestKey", intent,
-      withdrawn_at AS "withdrawnAt", pending_turn AS "pendingTurn", branch, worktree, last_run_id AS "lastRunId", observed, released_at AS "releasedAt",
+      withdrawn_at AS "withdrawnAt", pending_turn AS "pendingTurn", branch, worktree, last_run_id AS "lastRunId", configured, observed, released_at AS "releasedAt",
       publication, pr_number AS "prNumber", pr_head AS "prHead", pr_attempt_at AS "prAttemptAt"
     FROM dev_ticket_writers WHERE id = ${id}::uuid AND source = 't3'`
   return row
@@ -61,13 +63,17 @@ export async function currentWriter(db: Db, writer: TicketWriter, link: DevThrea
   const [live] = await db.$queryRaw<{id: string}[]>`SELECT id FROM dev_ticket_writers WHERE id = ${writer.id}::uuid
     AND released_at IS NULL AND withdrawn_at IS NULL AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
     AND session_id IS NOT DISTINCT FROM ${writer.sessionId}`
-  if (!live) throw new WriterWithdrawn('Stale ticket writer.')
+  if (!live || !await currentUnitAuthority(db, writer)) throw new WriterWithdrawn('Stale ticket writer.')
   return currentWorkspace(db, writer, link, readRoutes)
 }
 
 /** A parked assignment retains exclusivity but still loses a withdrawn grant.
  * This narrower check never authorizes a new tool call or result. */
 export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader) {
+  if (!await allowsExternalTicketLaunch(db, writer.projectId, link.environmentId,
+    writer.machineId, writer.intent.repository)) {
+    throw new WriterWithdrawn('Ticket workspace or grant changed.')
+  }
   const route = (await readRoutes(writer)).map(r => r.isolation === 'stock'
     ? { ...r, t3ProjectId: writer.intent.t3ProjectId } : r).find(r => digest(r) === writer.intent.policy)
   if (!route || route.machineId !== writer.machineId || !await db.devEnvironment.count({ where: {
@@ -88,15 +94,16 @@ export function threadEvidence(row: TicketWriter, page: Page) {
   // The configured pair in the thread header is not evidence of a started run.
   const run = page.recentRuns?.find(run => run.runId === row.lastRunId && run.startedAt)
   return { worktree: thread.worktreePath && thread.branch === row.branch ? thread.worktreePath : null,
-    observed: run ? { runId: run.runId, provider: run.providerInstanceId, model: run.model,
-      effort: run.effort ?? null } : null }
+    observed: run ? { runId: run.runId, provider: run.providerInstanceId, ...t3RunObservation(run) } : null }
 }
 
 export async function recordThreadEvidence(tx: Db, writer: TicketWriter, page: Page) {
   const { observed, worktree } = threadEvidence(writer, page)
   const updated = await tx.$executeRaw`UPDATE dev_ticket_writers SET worktree = coalesce(worktree, ${worktree}),
     parent_thread_id = coalesce(parent_thread_id, ${page.thread.parentThreadId ?? null}),
-    observed = coalesce(${observed ? JSON.stringify(observed) : null}::jsonb, observed)
+    observed = coalesce(${observed ? JSON.stringify(writer.workUnitId ? {
+      ...observed, status: page.recentRuns?.find(run => run.runId === writer.lastRunId)?.status,
+    } : observed) : null}::jsonb, observed)
     WHERE id = ${writer.id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL AND session_id = ${writer.sessionId}
       AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
       AND EXISTS (SELECT 1 FROM tasks t JOIN agent_ticket_work w ON w.task_id = t.id

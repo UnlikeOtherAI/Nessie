@@ -1,5 +1,5 @@
 import { buildVisibleAgentWhere } from '@nessie/db'
-import { currentT3Host, liveDevThreadStates, executorInSelectedTeamWhere } from '@nessie/executor-manage'
+import { liveDevThreadStates, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { mailboxPersonalAssistantWhere } from '@nessie/team-admin'
 import { DEV_T3_CATALOG_ID, DevT3Error, devThreadGrantees, devT3Connection,
   type SecretResolver } from '@nessie/mcp-manage'
@@ -8,7 +8,7 @@ import type { DevEnvironment as StoredEnvironment, Prisma, PrismaClient } from '
 
 export type DevViewer = { organizationId: string; teamId: string; userId: string; uoaMembershipVerified: boolean }
 export class DevAccessError extends Error {
-  constructor(readonly code: 'NOT_FOUND' | 'CONFLICT') { super(code) }
+  constructor(readonly code: 'NOT_FOUND' | 'CONFLICT' | 'REGISTRATION_UNAVAILABLE' | 'HOST_NOT_VERIFIED') { super(code) }
 }
 
 const personal = (viewer: DevViewer) => ({ organizationId: viewer.organizationId, catalogEntryId: DEV_T3_CATALOG_ID,
@@ -23,24 +23,24 @@ export async function presentEnvironment(prisma: PrismaClient, resolver: SecretR
   const viewerOwns = instance.installedBy === viewer.userId && instance.scopeId === viewer.userId
   const agentIds = await devThreadGrantees(prisma, row.instanceId, viewer.organizationId)
   const agents = await prisma.agent.findMany({
-    where: { organizationId: viewer.organizationId, id: { in: agentIds }, OR: [
+    where: { organizationId: viewer.organizationId, teamId: viewer.teamId, id: { in: agentIds }, OR: [
       buildVisibleAgentWhere(viewer), ...(viewerOwns ? [mailboxPersonalAssistantWhere(viewer.userId)] : []),
     ] },
     take: 50, orderBy: [{ name: 'asc' }, { id: 'asc' }], select: { id: true, name: true },
   })
   let state: DevEnvironment['state'] = 'connected'
-  let projects: DevEnvironment['projects'] = []
   let label = instance.accountLabel || 'T3 Code'
   try {
     const { client } = await devT3Connection(prisma, resolver, viewer.organizationId, instance.id, null)
     const environment = await client.environment()
-    if (viewerOwns) projects = await client.projects()
     label = environment.label.slice(0, 200)
   } catch (error) {
     if (!(error instanceof DevT3Error)) throw error
     state = error.state === 'signed_out' ? 'signed_out' : 'unreachable'
   }
-  return { id: row.id, label, machineId: row.machineId, state, viewerOwns, agents, projects }
+  const machineId = row.machineId
+    ? await verifiedDevEnvironmentMachine(prisma, viewer, row.instanceId, row.machineId) : null
+  return { id: row.id, label, machineId, state, viewerOwns, agents, projects: [] }
 }
 
 export async function devEnvironments(prisma: PrismaClient, resolver: SecretResolver, viewer: DevViewer)
@@ -50,7 +50,8 @@ export async function devEnvironments(prisma: PrismaClient, resolver: SecretReso
   const instances = await prisma.mcpServerInstance.findMany({ where: personal(viewer),
     select: { id: true, accountLabel: true }, orderBy: { id: 'asc' } })
   const registered = new Set((await prisma.devEnvironment.findMany({
-    where: { instanceId: { in: instances.map(x => x.id) } }, select: { instanceId: true },
+    where: { organizationId: viewer.organizationId, teamId: viewer.teamId,
+      instanceId: { in: instances.map(x => x.id) } }, select: { instanceId: true },
   })).map(x => x.instanceId))
   const environments: DevEnvironment[] = []
   for (let index = 0; index < rows.length; index += 5) {
@@ -83,15 +84,13 @@ export async function changeEnvironment(tx: Prisma.TransactionClient, viewer: De
     await tx.devTicketWriter.updateMany({ where: { source: 't3', releasedAt: null, withdrawnAt: null,
       organizationId: scope.organizationId, teamId: scope.teamId,
       intent: { path: ['environmentId'], equals: change.id } }, data: { withdrawnAt: new Date() } })
-    await tx.toolGrant.deleteMany({ where: { tool: { mcpInstanceId: instanceId } } })
+    await tx.toolGrant.deleteMany({ where: { tool: { mcpInstanceId: instanceId }, agent: { teamId: scope.teamId } } })
     await tx.devEnvironment.update({ where: { id: change.id, instanceId },
       data: { instanceId: null, machineId: null } })
     return null
   }
-  if (change.machineId && !await tx.executor.count({ where: { id: change.machineId,
-    organizationId: viewer.organizationId,
-    removedAt: null, AND: [await executorInSelectedTeamWhere(tx, scope)] } })) {
-    throw new DevAccessError('NOT_FOUND')
+  if (change.machineId && !await verifiedDevEnvironmentMachine(tx, scope, instanceId, change.machineId)) {
+    throw new DevAccessError('HOST_NOT_VERIFIED')
   }
   if (change.action === 'update') {
     await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${change.id}::uuid FOR UPDATE`
@@ -101,25 +100,11 @@ export async function changeEnvironment(tx: Prisma.TransactionClient, viewer: De
     } })) throw new DevAccessError('CONFLICT')
     return tx.devEnvironment.update({ where: { id: change.id }, data: { machineId: change.machineId } })
   }
-  if (instance.lifecycleState !== 'active' || await tx.devEnvironment.count({ where: { instanceId } })) {
-    throw new DevAccessError('CONFLICT')
+  if (instance.lifecycleState !== 'active' || await tx.devEnvironment.count({ where: { ...scope, instanceId } })) {
+    throw new DevAccessError('REGISTRATION_UNAVAILABLE')
   }
   // Use for Dev inherits the computer's normal session admission checks. Never
   // infer a pairing from a label, another owner's machine or an ambiguous match.
-  let machineId = change.machineId
-  const config = instance.transportConfig
-  const url = config && typeof config === 'object' && !Array.isArray(config) ? config.url : null
-  if (!machineId && typeof url === 'string') {
-    const candidates = await tx.executor.findMany({ where: {
-      organizationId: viewer.organizationId, pairingOwnerUserId: viewer.userId, scopeKind: 'private',
-      removedAt: null, t3ConnectHost: { not: null }, AND: [await executorInSelectedTeamWhere(tx, scope)],
-    } })
-    const now = new Date()
-    const matches = candidates.filter(machine => {
-      const host = currentT3Host(machine, viewer.userId, now)
-      return host && url === `https://${host}/mcp`
-    })
-    if (matches.length === 1) machineId = matches[0]!.id
-  }
+  const machineId = change.machineId ?? await verifiedDevEnvironmentMachine(tx, scope, instanceId)
   return tx.devEnvironment.create({ data: { ...scope, machineId, instanceId } })
 }

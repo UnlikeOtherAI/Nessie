@@ -6,6 +6,7 @@
   "where": {
     "title": "Kur to atrast",
     "items": [
+      "Sadaļā Dev atveriet darbu un izvēlieties darbplūsmas. Sāciet ar veidni vai tukšu audeklu. Pieskarieties solim, lai to rediģētu. Saglabājiet melnrakstu un publicējiet versiju. Pieteikuma plānu rediģējiet tā atkarību sadaļā.",
       "Galvenajā sānjoslā zem <strong>Projects</strong> (Projekti) atveriet <strong>Dev</strong>. Tas atveras lapā <strong>Work</strong> (Darbs).",
       "Dev izvēlnē ir trīs lapas: <strong>Work</strong>, <strong>Machines</strong> (Mašīnas) un <strong>Failing CI</strong> (Neveiksmīgs CI), tad <strong>Needs you</strong> (Gaida jūs) un <strong>Tickets in progress</strong> (Uzdevumi darbā) ar vienu rindu katram uzdevumam. Pēc tām uzskaitītas kodēšanas sesijas jūsu datoros.",
       "Tālrunī Dev atveras ar izvēlni. Tur izvēlieties <strong>Work</strong> vai uzdevumu.",
@@ -253,5 +254,17 @@
       "<strong>Lietojumu un izmaksas</strong> no T3 Code Nessie nerāda. Limits, ko Nessie Computer nolasa no jūsu kodēšanas lietotnēm, ir sadaļā <strong>Live load</strong>."
     ],
     "more": "Par aģentu un uzdevumu darbplūsmu iestatīšanu skatiet <development>Izstrāde</development>. Par pašiem datoriem skatiet <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Izvēlieties aģentu iecienītos modeļus un piepūles līmeņus",
+    "intro": "Atveriet <strong>Dev → Modeļu preferences</strong> — vai nospiediet <strong>Modeļu preferences</strong> lapu <strong>Darbs</strong> vai <strong>Ierīces</strong> augšpusē — lai noteiktu, kuru modeli un piepūles līmeni komandas izstrādes aģenti izvēlas katram darba veidam. Izmaiņas tiek saglabātas automātiski.",
+    "steps": [
+      "Augšpusē sadaļā <strong>Pieejamie modeļi</strong> skatiet pievienoto datoru un lokālo serveru ziņotos modeļus un to precīzos piepūles līmeņus.",
+      "Sakārtojiet tabulu <strong>Prioritāte</strong>, velkot rindas vai izmantojot pogas uz augšu/leju. Vienādas atbilstības gadījumā uzvar augstākā rinda.",
+      "Izvēlieties modeli, iebūvētu vai savu darba veidu, piepūles līmeni (ar izvēles <strong>līdz</strong> eskalāciju) un pievienojiet piezīmes.",
+      "Izmantojiet <strong>Pievienot rindu</strong> jaunām rindām vai <strong>Atiestatīt uz Nessie noklusējumiem</strong>, saglabājot vai noņemot pielāgotās rindas.",
+      "Apakšā sadaļā <strong>Uzvednes priekšskatījums</strong> skatiet precīzu Markdown tabulu, kas tiek nodota komandas izstrādes aģentiem."
+    ],
+    "rules": "Preferences attiecas tikai uz izvēlēto komandu. Tabulu var lasīt katrs dalībnieks, bet rediģēt drīkst tikai komandas pārvaldnieki. Komandas teksti tiek ietverti atpakaļpēdiņās kā dati un nekad neapiet piekļuves tiesības vai apstiprinājumus."
   }
 }

@@ -1,12 +1,13 @@
 import { monitorProvider } from './dev-ticket-placement.js'
-import { readDevAgentCapacity, type DevAllowanceObservation } from '@nessie/executor-manage'
+import { readDevAgentCapacity, standaloneT3Repository, verifiedDevEnvironmentMachine,
+  type DevAllowanceObservation } from '@nessie/executor-manage'
 import { devT3Readiness, DevT3Error, DevT3ProjectUnlisted, readDevT3Connection, validateDevT3Selection,
   escapeDevT3Json, safeDevT3Field, type DevT3Readiness } from '@nessie/mcp-manage'
 import { filterReadableRunDerivedIds } from '@nessie/runtime'
 import { projectTaskVisibilityFor, projectTaskVisibilityWhere } from '@nessie/team-admin'
 import { DevT3ReadinessInputSchema, redactDetectedSecrets } from '@nessie/schemas'
-import { authorizeDevReadiness, devReadinessEnvironments } from './dev-thread-authority.js'
-import { actorContextInTeam } from './pa-tools/access.js'
+import { authorizeDevReadiness, devReadinessEnvironments, stampDevSetupDisclosure } from './dev-thread-authority.js'
+import { approvedT3Projects, ticketWorkspaces, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
 type Access = NonNullable<Awaited<ReturnType<typeof authorizeDevReadiness>>>
@@ -21,19 +22,26 @@ const nextStep = {
 } as const
 
 async function readCatalog(ctx: BuiltinToolRuntimeContext, env: Environment, projectId: string | undefined,
-  connect: typeof readDevT3Connection, signal: AbortSignal) {
+  connect: typeof readDevT3Connection, signal: AbortSignal, routes: TicketWorkspace[]) {
   if (!ctx.mcpSecrets) throw new DevT3Error('unreachable')
   const client = await connect(ctx.prisma, ctx.mcpSecrets.resolver, env.organizationId, env.instanceId, signal)
   signal.throwIfAborted()
-  const preview = await client.projectPreview()
+  const preview = routes.length ? await client.projectPreview() : { projects: [], projectsTruncated: false }
+  const projects = await approvedT3Projects(routes, client,
+    [...new Set([...preview.projects.map(item => item.id), ...(projectId ? [projectId] : [])])])
   signal.throwIfAborted()
   const capabilities = await client.capabilities()
   signal.throwIfAborted()
   let project: Awaited<ReturnType<Client['projectRead']>> | 'unknown' | undefined
   let unlisted = false
-  if (projectId) {
+  const approved = projects.find(item => item.id === projectId)
+  if (approved && projectId) {
     try {
-      project = await client.projectRead(projectId)
+      const [owner, repository] = approved.title.split('/')
+      if (owner && repository) {
+        const checked = await client.projectRead(projectId, { host: approved.host, owner, repository })
+        if (checked.id === projectId && checked.repositoryMatches) project = checked
+      }
     } catch (error) {
       if (error instanceof DevT3Error && error.state === 'signed_out') throw error
       project = 'unknown'
@@ -41,13 +49,16 @@ async function readCatalog(ctx: BuiltinToolRuntimeContext, env: Environment, pro
     }
   }
   signal.throwIfAborted()
-  return { ...preview, project, capabilities, unlisted, observedAt: new Date() }
+  return { projects: projects.map(({ id, title }) => ({ id, title })),
+    projectsTruncated: preview.projectsTruncated, project, capabilities,
+    unlisted: unlisted || !!projectId && (!project || project === 'unknown'), observedAt: new Date() }
 }
 
 async function launchHistory(ctx: BuiltinToolRuntimeContext, access: Access, environmentId: string,
   signal: AbortSignal) {
   const { organizationId, teamId, projectId, member } = access
   const { prisma } = ctx
+  if (!projectId) return null
   const where = { organizationId, teamId, projectId, environmentId, threadId: { not: null },
     state: { not: 'failed' }, provider: { not: null }, model: { not: null } }
   const links = await prisma.devThreadLink.groupBy({ by: ['taskId'], where })
@@ -96,11 +107,11 @@ async function capacityFor(ctx: BuiltinToolRuntimeContext, access: Access, envir
   const ids = environments.flatMap(env => env.machineId ? [env.machineId] : [])
   const readings = new Map<string, DevAllowanceObservation[]>()
   const machines = encryption && ids.length ? await readDevAgentCapacity(prisma, encryption,
-    actorContextInTeam(ctx.actorContext, access.teamId), ctx.agentId, new Date(), ids, null,
+    access.member.actorContext, ctx.agentId, new Date(), ids, null,
     environments.map(({ id, machineId, ownerId }) => ({
       machineId, ownerId,
       observe: (reading: DevAllowanceObservation) => readings.set(id, [...(readings.get(id) ?? []), reading]),
-    }))) : []
+    })), access.privateChat) : []
   return (env: Environment) => {
     const machine = machines.find(item => item.id === env.machineId)
     return {
@@ -181,7 +192,8 @@ function discoveryBudget(ctx: BuiltinToolRuntimeContext) {
 }
 
 export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: unknown,
-  connect = readDevT3Connection): Promise<ToolExecutionResult> {
+  connect = readDevT3Connection,
+  readRoutes: WorkspaceReader = ticketWorkspaces(ctx.prisma)): Promise<ToolExecutionResult> {
   const unsupported = { toolName: 'dev_t3_readiness', inputSummary: '', outputPreview: JSON.stringify({
     state: 'ticket_run_unsupported', nextStep: 'plan_in_setup_or_launch_preflight',
   }) }
@@ -196,6 +208,21 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
   const t3ProjectId = input.t3ProjectId ?? input.selection?.t3ProjectId
   const { environments, emptyState, truncated } = await within(() =>
     devReadinessEnvironments(ctx, access, signal, environmentId))
+  const nessieProjectId = access.projectId
+  const repositoryGuide = nessieProjectId ? (await within(() => standaloneT3Repository(ctx.prisma,
+    { ...access, projectId: nessieProjectId }))).guide : undefined
+  if (!environments.length && repositoryGuide?.repositories.length) {
+    stampDevSetupDisclosure(ctx, access, access.privateChat)
+  }
+  const routes = nessieProjectId
+    ? await within(() => readRoutes({ ...access, projectId: nessieProjectId }, environments)) : []
+  for (const env of environments) if (env.machineId) {
+    const machineId = env.machineId
+    try {
+      env.machineId = await within(() => verifiedDevEnvironmentMachine(ctx.prisma, env, env.instanceId, machineId))
+    }
+    catch (error) { if (!timedOut()) throw error; env.machineId = null }
+  }
   let capacity: Awaited<ReturnType<typeof capacityFor>> = () => ({ capacity: null, readings: [] })
   try {
     capacity = await within(() => capacityFor(ctx, access, environments))
@@ -214,7 +241,8 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
     const base = { machineId: env.machineId, ...machine }
     let catalog
     try {
-      catalog = await within(() => readCatalog(ctx, env, t3ProjectId, connect, signal))
+      catalog = await within(() => readCatalog(ctx, env, t3ProjectId, connect, signal,
+        routes.filter(route => route.environmentId === env.id && route.machineId === env.machineId)))
     } catch (error) {
       checkRun()
       const reason = error instanceof DevT3Error ? error.state : 'unreachable'
@@ -245,15 +273,20 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
       if (!shown.has(choice.choiceId) || (quotas.has(key) && !readings.length)) continue
       quotas.set(key, { machineId: env.machineId, provider, ...quota(provider, readings) })
     }
+    const unlisted = catalog.projects.length ? { reason: 'project_unlisted', nextStep: nextStep.project_unlisted }
+      : repositoryGuide && repositoryGuide.code !== 'ready'
+        ? { reason: repositoryGuide.code, nextStep: repositoryGuide.nextStep }
+        : { reason: 'project_checkout_required', nextStep: 'check_t3_checkout' }
     results.push({ ...base, ...report, state: 'listed',
-      ...(catalog.unlisted ? { reason: 'project_unlisted', nextStep: nextStep.project_unlisted }
+      ...(catalog.unlisted ? unlisted
         : !env.machineId ? { nextStep: 'dev_machines_runs_on' } : {}) })
   }
   const machineQuotas: Array<{ machineId: string; provider: string } & ReturnType<typeof quota>> = []
   const result = {
     ...(results.length ? { state: results.some(item => item.state === 'listed') ? 'listed' : 'unknown' }
-      : { state: emptyState, nextStep: nextStep[emptyState] }),
-    arm: 'setup', projectId: access.projectId, environments: results,
+      : { state: emptyState, nextStep: nextStep[emptyState],
+        missing: emptyState === 'not_granted' ? 'nessie_ticket_thread_access' : 'dev_environment_registration' }),
+    arm: 'setup', projectId: access.projectId, environments: results, standaloneRepository: repositoryGuide,
     environmentsTruncated: truncated, machineQuotas, omittedQuotas: quotaKeys.size,
     ...(input.selection ? { preflight: validateDevT3Selection(input.selection, {
       environmentId: environmentId!, t3ProjectId: t3ProjectId!, projectConfirmed,

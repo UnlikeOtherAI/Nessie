@@ -49,7 +49,7 @@ export const documentPublishTools = (): McpToolDefinition[] => [
       'Ask for a document to be published. Publication is a human decision here, '
       + 'so this does not publish: it opens an approval for the person whose '
       + 'account this credential acts as, and returns its id. They approve it in '
-      + 'Nessie and the page goes live. Calling again for the same draft returns '
+      + 'Nessie or through a connection they allowed to decide approvals. Calling again for the same draft returns '
       + 'the request already waiting rather than opening a second one.',
     inputSchema: {
       pageId: z.string().uuid(),

@@ -21,11 +21,9 @@ export type CanvasSize = { height: number; width: number }
 export type CanvasPoint = { x: number; y: number }
 
 /**
- * The zoom range. Below two fifths a step is a sliver and its name is gone;
- * above twice three steps no longer fit a laptop window abreast. Both ends are
- * limits a person can feel, not a point the canvas would ever reach on its own.
+ * A phone can fit the whole graph and then zoom in to edit individual cards.
  */
-export const MIN_ZOOM = 0.4
+export const MIN_ZOOM = 0.2
 export const MAX_ZOOM = 2
 
 /** One press of the zoom controls, one notch of a mouse wheel. */

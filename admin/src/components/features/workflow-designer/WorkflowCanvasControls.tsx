@@ -18,8 +18,8 @@ type WorkflowCanvasControlsProps = {
 }
 
 const controlClass =
-  'workflow-canvas-control inline-flex items-center justify-center rounded-md text-[var(--ink)] '
-  + 'transition-colors hover:enabled:bg-[var(--surface-inverse-2)] disabled:opacity-30'
+  'workflow-canvas-control inline-flex items-center justify-center rounded-md text-[var(--tx)] '
+  + 'transition-colors hover:enabled:bg-[var(--main-hover)] disabled:opacity-30'
 
 const ControlButton = ({
   disabled = false,
@@ -56,7 +56,7 @@ export const WorkflowCanvasControls = ({
   return (
     <div
       aria-label={t('zoomControls')}
-      className="absolute bottom-3 left-3 flex items-center gap-px rounded-lg border border-[var(--line)] bg-[var(--surface-inverse)] p-0.5 shadow-[0_1px_2px_var(--scrim-weak)]"
+      className="absolute bottom-3 left-3 flex items-center gap-px rounded-lg border border-[var(--line)] bg-[var(--panel)] p-0.5 shadow-[0_1px_2px_var(--scrim-weak)]"
       data-workflow-canvas-control
       role="group"
     >

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { ticketWorkCodingDescriptors } from './ticket-work-coding-descriptors.js'
 import type { ExecutorCodingSessionsFacts } from '@nessie/schemas'
 import {
   codingAgentGuidance,
@@ -14,6 +15,18 @@ const facts = { agents: ['terminal'], rootNames: [], terminalCommands: 'commandR
 const send = (args: Record<string, unknown>) => codingBridgeArguments('terminal_session_write', {
   sessionId: 'session', ...args,
 }, facts)
+
+test('the isolated ticket catalog exposes the assigned Codex root and no host review', () => {
+  const offered = ticketWorkCodingDescriptors({ ...facts, agents: ['claude', 'codex', 'terminal'],
+    rootNames: ['other', 'client'] }, { isolated: true, allowedRootNames: ['client'], codingAgents: ['codex'] })
+  assert.ok(!offered.some(t => t.toolName === 'coding_session_review' || t.toolName.startsWith('terminal_')))
+  const start = offered.find(t => t.toolName === 'coding_session_start')!
+  const properties = start.inputSchema.properties as Record<string, { enum: string[] }>
+  assert.deepEqual(properties.root?.enum, ['client'])
+  assert.deepEqual(properties.path?.enum, ['.'])
+  assert.deepEqual(properties.role?.enum, ['implementer'])
+  assert.deepEqual(properties.agent?.enum, ['codex'])
+})
 
 test('terminal keys become actual control bytes while command text stays exact', () => {
   assert.equal(send({ key: 'Submit' }).message, '\u001b[13;1u')

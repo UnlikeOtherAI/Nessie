@@ -1014,6 +1014,14 @@
         "label": "Créer et modifier des agents",
         "detail": "Créer des agents qui vous appartiennent. Pour les agents que vous pouvez modifier, changer leurs paramètres, AGENTS.md et personality.md, compétences, sous-agents, souvenirs, canaux, déclencheurs, outils, navigateur cloud et ordinateurs, dans la limite de vos propres autorisations."
       },
+      "approvals_read": {
+        "label": "Lire vos demandes d’approbation",
+        "detail": "Consulter les demandes de cette équipe qui attendent votre décision."
+      },
+      "approvals_write": {
+        "label": "Traiter des demandes en votre nom",
+        "detail": "Cette application peut approuver ou refuser des demandes en votre nom. Une approbation peut publier un brouillon ou autoriser une action."
+      },
       "calendar_read": {
         "label": "Lire le calendrier de l’équipe",
         "detail": "Voir le calendrier de votre équipe, dans la mesure où chacun le montre, les moments où les personnes sont libres ensemble, ainsi que vos propres horaires de travail et absences."

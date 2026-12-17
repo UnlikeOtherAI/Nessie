@@ -159,5 +159,9 @@
       "Choisissez un ticket pour l'ouvrir sur son propre tableau. Utilisez les noms de tableau au-dessus de la liste pour voir le reste du travail. Les compteurs <strong>En retard</strong>, <strong>Urgent</strong>, <strong>Échoué</strong> et <strong>En attente d'approbation</strong> signalent le travail qui nécessite une attention.",
       "<strong>Documents récents</strong> affiche les documents les plus récemment modifiés. Choisissez-en un pour l'ouvrir, ou choisissez <strong>Docs</strong> pour parcourir les dossiers du projet."
     ]
+  },
+  "liveVerification": {
+    "title": "Vérification en conditions réelles",
+    "text": "Dans les paramètres du projet, choisissez le site HTTPS déployé et, si besoin, un tableau de test de l’équipe. Le ticket reste ouvert jusqu’à la réussite des vérifications."
   }
 }

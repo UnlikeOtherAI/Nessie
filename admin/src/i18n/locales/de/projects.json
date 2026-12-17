@@ -739,7 +739,8 @@
       "boards": "Boards",
       "fields": "Felder",
       "sources": "Verbundene Quellen",
-      "computers": "Computer"
+      "computers": "Computer",
+      "verification": "Live-Prüfung"
     },
     "visibility": {
       "publicDescription": "Jede Person in der Organisation kann dieses Projekt finden und ansehen.",
@@ -1222,5 +1223,76 @@
     "chooseNamed": "Emoji für {{name}}",
     "remove": "Emoji entfernen",
     "saveError": "Das Spalten-Emoji konnte nicht gespeichert werden."
+  },
+  "verification": {
+    "authority": {
+      "repository": "Forgejo-Repository",
+      "recordedBy": "Merge von {{name}} erfasst",
+      "recorded": "Merge von einem Administrator erfasst",
+      "title": "Merge-Nachweis und Tester",
+      "pullRequest": "Zusammengeführter Forgejo-Pull-Request",
+      "recordMerge": "Merge erfassen",
+      "hostUnconfirmed": "Zusammenführung vom Host nicht bestätigt",
+      "recordReplacement": "Ersatzzusammenführung erfassen",
+      "replacementHelp": "Stelle die erfasste Revision erneut bereit oder erfasse einen zusammengeführten Ersatz-Pull-Request und verschiebe das Ticket zur erneuten Überprüfung zurück in die Prüfung.",
+      "writer": "Umsetzender Agent",
+      "externalWriter": "Person oder externer Autor",
+      "tester": "Unabhängiger Testagent",
+      "assign": "Tester zuweisen",
+      "remove": "Tester entfernen",
+      "saveError": "Speichern fehlgeschlagen. Prüfen Sie die Merge-Daten oder wählen Sie einen unabhängigen Agenten aus diesem Projekt."
+    },
+    "title": "Live-Prüfung",
+    "states": {
+      "target_required": "Prüfung einrichten",
+      "awaiting_deployment": "Wartet auf Bereitstellung",
+      "awaiting_verification": "Wartet auf Live-Prüfung",
+      "failed": "Live-Prüfung fehlgeschlagen",
+      "blocked": "Live-Prüfung blockiert",
+      "verified": "Live geprüft"
+    },
+    "settingsHelp": "Wähle die bereitgestellte HTTPS-Website und für Prüfungen, die Tickets anlegen, ein Board in diesem Team. Geben Sie die Adresse der bereitgestellten API ein, etwa https://api.nessie.works. Für manuelle Forgejo-Nachweise geben Sie die Repository-URL ein.",
+    "required": "Für dieses Projekt ist eine Live-Prüfung erforderlich.",
+    "environment": "Bereitgestellte Website",
+    "sandboxProject": "Testprojekt (optional)",
+    "sandboxBoard": "Testboard",
+    "none": "Keines",
+    "chooseBoard": "Board auswählen",
+    "save": "Speichern",
+    "clear": "Ziel entfernen",
+    "loadError": "Die Prüfeinstellungen konnten nicht geladen werden.",
+    "saveError": "Verwende eine gültige HTTPS-Adresse und ein aktives Board in diesem Team. Die zuletzt gespeicherten Einstellungen gelten weiterhin.",
+    "help": {
+      "target_required": "Füge in den Projekteinstellungen ein Ziel hinzu. Das Ticket bleibt offen.",
+      "awaiting_deployment": "Die Website muss die zusammengeführte Änderung noch bereitstellen.",
+      "awaiting_verification": "Die bereitgestellte Revision ist bestätigt. Führe die Live-Prüfungen des Tickets aus, bevor du es als erledigt markierst.",
+      "failed": "Das Ticket ist wieder in Bearbeitung. Lies vor der Korrektur die Fehlerdetails.",
+      "blocked": "Führe den erforderlichen Schritt aus und prüfe erneut. Das Ticket bleibt offen."
+    },
+    "merged": "Zusammengeführter Commit",
+    "deployed": "Bereitgestellter Commit",
+    "outcomes": {
+      "passed": "Bestanden",
+      "failed": "Fehlgeschlagen",
+      "blocked": "Ungeprüft"
+    },
+    "reasons": {
+      "human_click": "Erfordert einen Klick",
+      "hardware": "Erfordert ein Gerät",
+      "external_credential": "Erfordert ein externes Konto oder einen Schlüssel"
+    },
+    "check": "Erneut prüfen",
+    "checkError": "Die Live-Prüfung konnte nicht abgeschlossen werden. Versuche es erneut.",
+    "openSettings": "Prüfeinstellungen öffnen",
+    "observedResult": "Beobachtetes Ergebnis",
+    "recordResult": "Ergebnis erfassen",
+    "evalMethod": "Prüfmethode",
+    "evalChecklist": "Checkliste",
+    "evalHttp": "HTTPS-Antwort",
+    "evalSandbox": "Testticket erstellen und archivieren",
+    "evalObserved": "Beobachteter Ablauf",
+    "evalPath": "Anfragepfad",
+    "evalExpectedText": "Erwarteter Antworttext",
+    "evalPossibleBlock": "Mögliches Hindernis"
   }
 }

@@ -94,4 +94,7 @@ const pages = (input: DevMenuInput): SidebarMenuItem[] => [
   { id: 'dev-failing-ci', kind: 'row', label: input.t('dashboard.ci'), leading: { icon: 'list' },
     testId: 'dev-failing-ci', to: '/dev/failing-ci',
     selection: input.currentPath === '/dev/failing-ci' ? 'current' : undefined },
+  { id: 'dev-model-preferences', kind: 'row', label: input.t('modelPreferences.title'),
+    leading: { icon: 'listOrdered' }, testId: 'dev-model-preferences', to: '/dev/model-preferences',
+    selection: input.currentPath === '/dev/model-preferences' ? 'current' : undefined },
 ]

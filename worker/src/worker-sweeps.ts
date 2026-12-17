@@ -33,6 +33,7 @@ import {
   sweepStrandedReconciliations,
 } from './control/automatic-membership/revalidate.js'
 import { sweepDueBoardSources } from './control/board-source-sync.js'
+import { sweepWorkflowSchedules } from './control/workflow-schedules.js'
 import { reapStuckWorkflowSteps } from './control/workflow-step-reaper.js'
 import { retryFailedTriggerDeliveries, reattemptTriggerDelivery, sweepDueScheduledTriggers } from './control/triggers.js'
 import {
@@ -107,6 +108,11 @@ const triggerSweepInterval = setInterval(async () => {
     })
   } catch (error) {
     console.error('[worker.trigger-sweep] failed', error)
+  }
+  try {
+    await sweepWorkflowSchedules(prisma, deps.humanAuthorityAdmission)
+  } catch (error) {
+    captureWorkerFault(error, 'sweep', 'workflow_schedule_failed')
   }
   // The same tick delivers due `check_back_in` reminders, each claimed with
   // FOR UPDATE SKIP LOCKED (docs/standards/ticket-work.md).

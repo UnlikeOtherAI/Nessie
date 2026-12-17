@@ -1,3 +1,4 @@
+import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
 import { coordinationSession, recordCoordinationObservations } from '../run/dev-ticket-coordination.js'
 import { checkQueuedContribution, deliverTicketCoordination } from '../run/dev-ticket-coordination-delivery.js'
@@ -120,6 +121,13 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
     ? await classifyTicketQuestions(db, client, writer, link, coordinated, pending, coordination?.classifier)
     : new Map()
   const { snapshot, requestIds } = observeDevThread(link, page)
+  // A separate one-page delta, never the backwards log reader. Supervision
+  // runs only for active sessions without a pending human question.
+  const progress = writer?.workUnitId && page.thread.activeRunId && page.thread.activeRunId === writer.lastRunId
+    && !raw.hasMore && !page.thread.pendingRequestCount
+    ? await readProgress(db, client, writer, link, raw.nextPosition ?? link.pollPosition ?? 0,
+        coordination?.classifier, coordination?.humanAuthority).catch(() => [])
+    : []
   const finished = !raw.hasMore && writer && !page.thread.activeRunId && page.thread.latestRunId === writer.lastRunId
     ? page.recentRuns?.find(r => r.runId === writer.lastRunId
       && ['completed', 'failed', 'cancelled', 'interrupted', 'rolled_back'].includes(r.status)) : undefined
@@ -127,7 +135,7 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
   const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
     updatedAt: link.updatedAt }
   await db.$transaction(async tx => {
-    if (requestIds.length || coordinated) {
+    if (requestIds.length || coordinated || progress.length) {
       await lockTicketDeliveryTrigger(tx, triggerId)
       await lockTicketForWork(tx, taskId)
     }
@@ -146,6 +154,8 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
     const observed = active && writer
       ? await recordCoordinationObservations(tx, writer, active, page, pending, classified, finished?.status)
       : requestIds
+    const concerns = await persistProgress(tx, progress)
+    if (concerns.length) observed.push('monitor:' + writer?.lastRunId + ':' + (raw.nextPosition ?? link.pollPosition) + ':' + concerns.join(','))
     if (!observed.length) return
     if (finished) await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
     // The delivery and the work-thread wake commit together. A failed dispatch
@@ -163,8 +173,11 @@ export async function checkDevThreadRequest(db: PrismaClient, candidate: Candida
       trigger: prepared, task: { id: taskId, projectId }, workId, deliveryId: delivery.id,
       reason: 't3_request', machineLess: false, resumes: false, untrusted: false,
       event: { id, kind: 'workflow', eventType: 't3_request', createdAt: new Date(), described: {
-        summary: finished ? 'T3 Code finished a turn' : 'T3 Code needs an answer',
-        text: active ? `Check the coordinated session ${id} with dev_thread_coordinate. `
+        summary: concerns.length ? 'Check T3 session progress' : finished ? 'T3 Code finished a turn' : 'T3 Code needs an answer',
+        text: concerns.length ? `Progress alert in linked session ${id}: ${concerns.join(', ')}. `
+          + 'Check the latest activity and question the approach or steer the same open writer if appropriate. '
+          + 'This observation grants no permission to start work, approve, merge or change policy.'
+          : active ? `Check the coordinated session ${id} with dev_thread_coordinate. `
           + 'Read only the needed result or engineering question and decide what the writer needs next.'
           : finished ? `Read the result of linked session ${id} with dev_thread_read. Keep this writer for repairs.`
           : `T3 Code needs an answer in linked session ${id}. Read it with dev_thread_read before acting. `

@@ -1,5 +1,9 @@
 {
   "codingLaunch": "Open Je instellingen → Beveiliging → Nessie MCP om programmeersessies vanuit een verbonden app te starten. Kies de app, een T3-omgeving en een Nessie-agent en bevestig de toestemming. Je kunt die op dezelfde pagina intrekken.",
+  "approvals": {
+    "heading": "Goedkeuringsrechten",
+    "body": "Kies bij het verbinden van een app <code>approvals_read</code> om de app aanvragen te laten zien die in dit team op jouw beslissing wachten. Kies <code>approvals_write</code> als de app namens jou mag goedkeuren of afwijzen."
+  },
   "address": {
     "heading": "Het adres",
     "intro": "Gebruik voor Claude en andere aangepaste clients het algemene MCP-adres.",

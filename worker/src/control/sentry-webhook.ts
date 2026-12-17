@@ -7,6 +7,8 @@ import { AuthorizedActionContextSchema, SentryWebhookEventSchema, readSentryWebh
 import { canMemberEditProjectBoards, createProjectTask, updateProjectTask, resolveTaskHomeBoard,
   sentryAnalysisKey, sentryIssueUrl, sentryTaskId } from '@nessie/team-admin'
 
+import { workflowSignalTarget, commitWorkflowSignal, type WorkflowSignal } from '@nessie/team-admin'
+import { prepareWorkflowSignal } from './workflow-ticket-events.js'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 import { lockSentryDeliveryLease } from './sentry-delivery-lease.js'
 import { lockTriggerFireScope } from './trigger-fire-commit.js'
@@ -120,6 +122,32 @@ export const dispatchSentryWebhook = async (
         throw new StaleTriggerLaunchError()
       }
       await assertDestinationBoard(tx)
+    }
+
+    // A bound graph owns both the triage and the optional ticket creation.
+    // A replay must not fall through to the legacy analysis when dedup wins.
+    const releaseSha = event.release?.match(/(?:^|@)([a-f0-9]{40,64})$/i)?.[1]?.toLowerCase()
+    const signal: WorkflowSignal = {
+      trigger: { kind: 'error_alert', provider: 'sentry', regressionOnNewSha: true },
+      facts: { boardId, projectId }, deliveryId: input.dedupeKey, occurredAt: new Date(event.seenAt),
+      fingerprint: JSON.stringify([settings.organizationSlug, event.projectSlug, event.issueId]),
+      issueId: event.issueId, message: event.title, payload: event, headSha: releaseSha,
+    }
+    const workflow = await prepareWorkflowSignal(prisma, organizationId, teamId, signal, humanAuthorityAdmission)
+    if (!workflow && await workflowSignalTarget(prisma, organizationId, teamId, signal, true)) {
+      await prisma.$transaction(async tx => {
+        if (await admitReceipt(tx)) await settleReceipt(tx, { skip: 'workflow_authorization_required' })
+      })
+      return
+    }
+    if (workflow) {
+      await prisma.$transaction(async tx => {
+        if (!await admitReceipt(tx)) return
+        await assertDestination(tx)
+        const runId = await commitWorkflowSignal(tx, workflow.actor, workflow.grantId, signal)
+        await settleReceipt(tx, { skip: runId ? 'handled_by_workflow' : 'duplicate_workflow_alert' })
+      })
+      return
     }
 
     const wroteTicket = await prisma.$transaction(async tx => {

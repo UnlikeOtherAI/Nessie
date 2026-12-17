@@ -5,7 +5,7 @@ import { Readable } from 'node:stream'
 import { EMPTY_DIGEST } from './markdown-projection.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
-  conversableSiteAgentFilter, writeAuditEntryInTransaction,
+  agentInTeamWhere, conversableSiteAgentFilter, selectedTeamIdOf, writeAuditEntryInTransaction,
 } from '@nessie/db'
 import { assertAgentFieldAuthority, AgentEditAuthorityError, attributionFromActorContext,
   resolveAgentActorEntitlements, resolveDisclosureViewer, type AgentEditActor, type FileService } from '@nessie/runtime'
@@ -27,7 +27,11 @@ import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disc
 type Request = ReconcileAgentCoreDocumentBody & {
   organizationId: string
   agentId: string
-  assertPublicationAllowed: (tx: Prisma.TransactionClient, projectId: string) => Promise<void>
+  pairedDecisionNote?: string
+  admitPairedDecision?: (tx: Prisma.TransactionClient, projectId: string) => Promise<AuthorizedActionContext>
+  assertPublicationAllowed: (
+    tx: Prisma.TransactionClient, projectId: string, actor: AuthorizedActionContext,
+  ) => Promise<void>
   actor: AgentEditActor & { sourceActor: AuthorizedActionContext }
 }
 
@@ -47,6 +51,7 @@ const inspect = async (db: Prisma.TransactionClient, input: Request) => {
   const { agentId, organizationId, actor, pageId, role, action,
     expectedPublishedVersionId, expectedLatestVersionId } = input
   const agent = await db.agent.findFirst({ where: { id: agentId, organizationId, deletedAt: null,
+    ...(input.admitPairedDecision ? agentInTeamWhere(selectedTeamIdOf(actor.sourceActor.tenant)) : {}),
     systemManaged: false, siteAgentInstallation: conversableSiteAgentFilter() } })
   if (!agent) throw stale()
   await assertAgentFieldAuthority(db, actor, agent, {})
@@ -91,7 +96,8 @@ export const reconcileAgentCoreDocument = async (
 ): Promise<boolean> => {
   const { agentId, organizationId, actor, pageId, role, action, expectedPublishedVersionId } = input
   const context = actor.sourceActor
-  if (context.actionContext.agentCredentialId || context.actionContext.machinePurpose
+  if (Boolean(context.actionContext.agentCredentialId) !== Boolean(input.admitPairedDecision)
+    || context.actionContext.machinePurpose
     || context.actor.actorType !== 'user' || context.actor.actorId !== actor.userId
     || context.tenant.organizationId !== organizationId) throw denied()
   const initial = await inspect(prisma, input)
@@ -140,7 +146,8 @@ export const reconcileAgentCoreDocument = async (
         if (id === pageId) page = current
       }
       if (!page) throw stale()
-      const locked = await inspect(tx, input)
+      const current = await input.admitPairedDecision?.(tx, page.projectId) ?? context
+      const locked = await inspect(tx, { ...input, actor: { ...actor, sourceActor: current } })
       if (!locked) return false
       if (copy && (page.teamId !== scope.teamId || page.projectId !== scope.projectId
         || page.spaceId !== scope.spaceId)) throw stale()
@@ -148,7 +155,7 @@ export const reconcileAgentCoreDocument = async (
       if (!copy && latest.attachmentId !== attachmentId) throw stale()
       // Binding locks the attachment row and rejects competing owners.
       await bindCoreAttachment(tx, attachmentId, pageId, organizationId)
-      if (action === 'publish_draft') await input.assertPublicationAllowed(tx, page.projectId)
+      if (action === 'publish_draft') await input.assertPublicationAllowed(tx, page.projectId, current)
       const version = copy ? await tx.knowledgePageVersion.create({ data: {
         pageId, attachmentId: copy, versionNumber: latest.versionNumber + 1, ...projection,
         authorType: 'user', authorId: actor.userId, origin: 'user_authored', trust: 'explicitly_confirmed',
@@ -173,7 +180,12 @@ export const reconcileAgentCoreDocument = async (
         organizationId, projectId: page.projectId, teamId: page.teamId, actorType: 'user', actorId: actor.userId,
         resourceType: 'knowledge_page', resourceId: pageId, action: 'kb.page.updated', outcome: 'success', requestId,
         metadata: { agentId, role, reconcile: action, expectedPublishedVersionId, ...draftReceipt(input),
-          publishedVersionId: version.id },
+          publishedVersionId: version.id, ...(current.actionContext.agentCredentialId ? {
+            actorUserId: actor.userId, agentCredentialId: current.actionContext.agentCredentialId,
+            via: 'mcp_agent_credential', publishedVersionHash: projection.sourceContentHash,
+            reviewedDraftHash: latest.sourceContentHash,
+            ...(input.pairedDecisionNote === undefined ? {} : { note: input.pairedDecisionNote }),
+          } : {}) },
       })
       await recordKnowledgeChange(tx, { organizationId, spaceId: page.spaceId,
         kind: copy ? 'version_created' : 'page_published', pageId, versionId: version.id, revision: page.revision + 1,

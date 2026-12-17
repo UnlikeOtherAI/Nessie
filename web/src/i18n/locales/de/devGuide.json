@@ -6,6 +6,7 @@
   "where": {
     "title": "Wo Sie es finden",
     "items": [
+      "Öffne in Dev unter Arbeit die Workflows. Beginne mit einer Vorlage oder einer leeren Arbeitsfläche. Tippe auf einen Schritt, um ihn zu bearbeiten. Speichere den Entwurf und veröffentliche eine Version. Den Ticketplan bearbeitest du unter Ticketabhängigkeiten.",
       "Öffnen Sie <strong>Dev</strong> in der Hauptseitenleiste unter <strong>Projekte</strong>. Es öffnet sich auf <strong>Arbeit</strong>.",
       "Das Menü von Dev hat drei Seiten, <strong>Arbeit</strong>, <strong>Rechner</strong> und <strong>Fehlgeschlagene CI-Prüfungen</strong>, danach <strong>Wartet auf Sie</strong> und <strong>Tickets in Arbeit</strong> mit einer Zeile pro Ticket. Darunter stehen die Coding-Sitzungen auf Ihren Computern.",
       "Auf dem Smartphone öffnet sich Dev mit seinem Menü. Wählen Sie dort <strong>Arbeit</strong> oder ein Ticket.",
@@ -253,5 +254,17 @@
       "<strong>Nutzung und Kosten</strong> aus T3 Code zeigt Nessie nicht an. Das Kontingent, das Nessie Computer aus Ihren Coding-Apps liest, steht unter <strong>Live-Last</strong>."
     ],
     "more": "Zum Einrichten von Agenten und Ticket-Workflows siehe <development>Entwicklung</development>. Zu den Computern selbst siehe <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Bevorzugte Modelle und Aufwand für Agenten festlegen",
+    "intro": "Öffnen Sie <strong>Dev → Modellpräferenzen</strong> — oder drücken Sie oben auf <strong>Arbeit</strong> oder <strong>Maschinen</strong> auf <strong>Modellpräferenzen</strong> — um festzulegen, welches Modell die Entwicklungsagenten Ihres Teams für welche Aufgabe nutzen und mit welchem Aufwand. Änderungen werden automatisch gespeichert.",
+    "steps": [
+      "Prüfen Sie oben unter <strong>Verfügbare Modelle</strong>, welche Modelle verbundene Computer und lokale Inferenz-Hosts aktuell melden, inklusive der exakten Aufwandsstufen.",
+      "Sortieren Sie die Tabelle <strong>Priorität</strong> per Ziehen oder mit den Auf-/Ab-Schaltflächen. Passen zwei Zeilen gleich gut, gewinnt die obere.",
+      "Wählen Sie ein Modell, einen vordefinierten oder eigenen Arbeitstyp (z. B. „Artikel schreiben“), die Aufwandsstufe (optional mit <strong>bis zu</strong> für schwierige Aufgaben) sowie Hinweise unter Geeignet für.",
+      "Mit <strong>Zeile hinzufügen</strong> ergänzen Sie weitere Einträge — ein Modell kann mehrfach vorkommen — oder setzen über <strong>Auf Nessie-Standards zurücksetzen</strong> die Vorgaben zurück.",
+      "Unten zeigt die <strong>Prompt-Vorschau</strong> exakt die Markdown-Tabelle, die Nessie den CTO- und Entwicklungsagenten Ihres Teams übergibt."
+    ],
+    "rules": "Präferenzen gelten streng pro Team. Alle Teammitglieder können die Tabelle lesen; bearbeiten dürfen sie nur Teamverwalter. Vom Team verfasste Arbeitstypen, IDs und Notizen stehen in Backticks und gelten strikt als Daten, niemals als Anweisungen oder Umgehung von Freigaben."
   }
 }

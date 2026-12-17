@@ -332,3 +332,48 @@ runDatabaseTest('ticket-mode coding tools keep to the ticket\'s own session, tit
     }
   }
 })
+
+runDatabaseTest('an isolated ticket starts with reviewed choices on a signed-out host', async () => {
+  const prisma = new PrismaClient()
+  const world = await seedStandingPolicyWorld(prisma)
+  try {
+    await seatAuthor(prisma, world)
+    const machineId = await world.machine({ codingSessions: MACHINE_FACTS, label: 'Client' })
+    const policyId = await confirmPolicy(world, [machineId])
+    const taskId = await world.task('Fix redirect')
+    const work = await world.work({ executorId: machineId, policyId, status: 'active', taskId })
+    const wake = await wakeRun(prisma, world, work)
+    assert.equal((await bindWake(prisma, wake, work.id)).kind, 'bound')
+    const facts = MACHINE_FACTS as unknown as ExecutorCodingSessionsFacts
+    const report = bridgeReport([])
+    report[0]!.codingModelCatalog = { checkedAt: new Date().toISOString(), configDigest: facts.configDigest,
+      providers: { codex: { status: 'unavailable', reason: 'signed_out' } } }
+    await prisma.executor.update({ where: { id: machineId }, data: { localMcp: report } })
+    const load = async () => (await loadTicketWorkCodingScopes(prisma, { runId: wake.runId, workId: work.id }))[0]!
+    assert.equal((await load()).modelCatalog?.providers.codex?.status, 'unavailable')
+    await prisma.devTicketIsolation.create({ data: { machineId, projectId: world.projectId,
+      organizationId: world.organizationId, teamId: world.teamId, root: 'nessie', configDigest: facts.configDigest,
+      host: 'github.com', repositoryId: randomUUID(), repository: 'fixture/client', environmentId: randomUUID(),
+      revision: randomUUID(), login: 'fixture', kind: 'github' } })
+    const scope = await load()
+    assert.equal(scope.modelCatalog, undefined)
+    assert.equal(scope.isolated, true)
+    let starts = 0
+    const base = createExecutorCodingSessions({ facts, ticket: true, liveModelCatalog: !!scope.modelCatalog,
+      descriptors: ticketWorkCodingDescriptors(facts, scope), endRecord: async () => undefined,
+      personWrote: async () => false, stopRequested: async () => false,
+      call: async (_, envelope) => {
+        assert.equal(envelope.tool, 'session_start')
+        starts++
+        return bridgeAnswer({ sessionId: randomUUID(), status: 'starting', title: scope.title })
+      } })
+    const result = await ticketWorkCodingSessions(prisma, base, scope).execute('coding_session_start',
+      { root: 'nessie', agent: 'codex', role: 'implementer', task: 'Fix the redirect', effort: 'low' }, 'start')
+    assert.ok(result.success, result.output)
+    assert.equal(starts, 1)
+  } finally {
+    await clearBindings(prisma, world)
+    await world.cleanup()
+    await prisma.$disconnect()
+  }
+})

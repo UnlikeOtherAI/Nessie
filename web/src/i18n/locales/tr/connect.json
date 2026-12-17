@@ -1,5 +1,9 @@
 {
   "codingLaunch": "Bağlı bir uygulamadan kodlama oturumları başlatmak için Ayarlarınız → Güvenlik → Nessie MCP bölümünü açın. Uygulamayı, bir T3 ortamını ve bir Nessie aracısını seçip izni onaylayın. İzni aynı sayfadan geri alabilirsiniz.",
+  "approvals": {
+    "heading": "Onay izinleri",
+    "body": "Bir uygulamayı bağlarken, bu ekipte kararınızı bekleyen istekleri görebilmesi için <code>approvals_read</code> iznini seçin. İstekleri sizin adınıza onaylayabilmesini veya reddedebilmesini istiyorsanız <code>approvals_write</code> iznini seçin."
+  },
   "address": {
     "heading": "Adres",
     "intro": "Claude ve diğer özel istemciler için genel MCP adresini kullanın.",

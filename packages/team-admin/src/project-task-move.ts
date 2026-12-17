@@ -1,3 +1,4 @@
+import { guardWorkflowMove, type WorkflowMovePolicy } from './workflow-done.js'
 import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import type { TicketWorkMergeEvidence } from '@nessie/executor-manage'
 import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
@@ -18,6 +19,7 @@ import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-so
 import { boardTaskPoolWhere, lockTaskHomeBoard, resolveBoardPlacement, resolveTaskHomeBoard, writeBoardColumnOrder } from './board-placement.js'
 import { withLockedBoardTaskPool, type BoardOrderChanged } from './board-order-transaction.js'
 import { mapProjectTask, projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
+import { isLiveCompletionDenied, type LiveVerificationTransport } from './ticket-live-verification-state.js'
 import { isProjectTaskTransitionValid, requiresTicketDelivery } from './project-task-status.js'
 import { rehomeTaskLabels } from './task-labels.js'
 import { rehomeTaskType } from './task-type-rehome.js'
@@ -28,7 +30,7 @@ import { recordTaskEvent } from './task-event-dispatch.js'
 import { recordPickupAssignment, resolvePickupAssignment } from './ticket-work-pickup.js'
 
 export type ProjectTaskMoveError =
-  | { error: 'NOT_FOUND' | 'COLUMN_NOT_FOUND' | 'INVALID_TRANSITION'; from?: TaskStatus }
+  | { error: 'NOT_FOUND' | 'COLUMN_NOT_FOUND' | 'INVALID_TRANSITION' | 'LIVE_VERIFICATION_REQUIRED'; from?: TaskStatus }
   | TaskHierarchyError
   | BoardOrderChanged
   | BoardSourceWriteBackError
@@ -116,6 +118,7 @@ export const moveProjectTaskToColumn = async (
     taskId: string
     organizationId: string
     columnId: string
+    workflowMove?: WorkflowMovePolicy
     /**
      * The person moving it, or null for an agent with no person behind it
      * (a `ticket.work` run), which then names itself with `agentId` and
@@ -129,6 +132,7 @@ export const moveProjectTaskToColumn = async (
     /** The authenticated door, stamped by the caller's auth layer; absent ⇒ `system`. */
     origin?: TaskEventOrigin
     actorContext?: AuthorizedActionContext
+    liveVerificationTransport?: LiveVerificationTransport
   },
   /**
    * Injected by the API and the worker alike. Absent means "no source can be
@@ -196,6 +200,11 @@ export const moveProjectTaskToColumn = async (
     }
   }
 
+  const target = CATEGORY_TO_STATUS[column.category]
+  if (target === 'done' && await isLiveCompletionDenied(prisma, existing.id,
+    existing.externalLink ? { transport: input.liveVerificationTransport } : undefined)) {
+    return { error: 'LIVE_VERIFICATION_REQUIRED' }
+  }
   if (parseLinearBoardConfig(existing.externalLink?.source.linearBoardConfig)) {
     return writeBack?.moveToManagedColumn ? writeBack.moveToManagedColumn(input)
       : { error: 'SOURCE_UNAVAILABLE', detail: 'Reconnect the saved source before moving this managed ticket.' }
@@ -203,7 +212,6 @@ export const moveProjectTaskToColumn = async (
   if (column.board.managedSourceId) return { error: 'COLUMN_NOT_FOUND' }
   if (column.board.projectId !== existing.projectId) return { error: 'COLUMN_NOT_FOUND' }
 
-  const target = CATEGORY_TO_STATUS[column.category]
   const needsTransition = existing.status !== target
   if (needsTransition && !isProjectTaskTransitionValid(existing.status, target)) {
     return { error: 'INVALID_TRANSITION', from: existing.status }
@@ -251,7 +259,8 @@ export const moveProjectTaskToColumn = async (
     ? { assigneeUserId: input.actorId, assigneeAgentId: null }
     : input.agentId ? { assigneeUserId: null, assigneeAgentId: input.agentId } : null
 
-  const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
+  const authorship = { ...taskEventAuthorship({ ...input, userId: input.actorId }),
+    ...(input.workflowMove ? { workflowInitiated: true } : {}) }
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
 
   const moved = await catchTaskHierarchyRefusal(() => withLockedBoardTaskPool(prisma, {
@@ -275,8 +284,18 @@ export const moveProjectTaskToColumn = async (
       select: { assigneeUserId: true, assigneeAgentId: true, status: true, archivedAt: true } })
     if (!current || current.status !== (confirmedStatus ?? existing.status)) return null
     const changesBoard = leaving.home?.id !== column.board.id
+    if (target === 'done' && await isLiveCompletionDenied(tx, existing.id,
+      { transport: input.liveVerificationTransport })) {
+      return { error: 'LIVE_VERIFICATION_REQUIRED' as const }
+    }
     if (!mergedWork && !existing.externalLink && target === 'done' && await requiresTicketDelivery(tx, existing.id, input.origin)) return null
     if (mergedWork && (changesBoard || column.category !== 'done' || !await mergedWork.beforeMove(tx))) return null
+    const override = input.workflowMove && await guardWorkflowMove(tx, {
+      ...input, projectId: scope.projectId, homeBoardId: leaving.home?.id,
+      category: column.category, policy: input.workflowMove,
+    })
+    if (override) await recordTaskEvent(tx, { taskId: existing.id, eventType: 'comment_added',
+      payload: { ...authorship, commentId: override.id }, scope })
     const materializesBoard = leaving.boardId !== column.board.id
     // Nothing of the tree leaves with it: an epic holding tickets is refused,
     // a child leaves its epic (`parent_changed`, `moved_board`).
@@ -295,6 +314,7 @@ export const moveProjectTaskToColumn = async (
           status: confirmedStatus ?? existing.status, externalLink: confirmation },
         data: { status: confirmedStatus ?? target as TaskStatus, ...boardData },
       })
+      if (count === 0 && override) throw new Error('Workflow move lost its ticket lock')
       if (count === 0) return null
       await recordTaskEvent(tx, {
         taskId: existing.id,
@@ -383,6 +403,7 @@ export const moveProjectTaskToColumn = async (
       ...(mergedWork ? { mergedWork: { workId: mergedWork.workId, evidence: mergedWork.evidence } } : {}),
     })
     if (mergedWork) await mergedWork.afterMove(tx)
+    await input.workflowMove?.afterMove?.(tx)
     const row = await tx.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
     return row ? { row, leftEpicId: detached.leftEpicId } : null
   }))

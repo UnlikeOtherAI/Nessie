@@ -33,6 +33,7 @@ export const TOOL_DOMAINS: readonly ToolDomainDescriptor[] = [
   { id: 'calendar', title: 'Calendar', when: 'Team availability, working hours, time off, meetings and Nessie calendars.' },
   { id: 'clients', title: 'Clients', when: 'Customer inbox, outbox, contacts, CRM, imports, follow-ups, outreach, newsletters, forms, channels, phone and signatures.' },
   { id: 'finance', title: 'Finance', when: 'Cash book, invoicing, receivables, supplier payables, general ledger and reports.' },
+  { id: 'approvals', title: 'Approvals', when: 'Review and decide requests and agent instruction drafts.' },
   { id: 'agents', title: 'Agents', when: 'Team agents: settings, access, computers, skills, memory, rooms, triggers, sub-agents and templates.' },
   { id: 'coding-sessions', title: 'Coding sessions', when: 'T3 coding sessions, catalogs, retained source imports and Builderella builds.' },
   { id: 'workspace', title: 'Workspace', when: 'Hosted website browser control and team avatar.' },

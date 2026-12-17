@@ -38,6 +38,8 @@ export const ProjectsGuidePage = () => {
       <GuideSection copy={copy.agents} id="agents-in-a-project" tags={tags} />
       <GuideSection copy={copy.docs} id="docs-conversations-and-dashboards" tags={tags} />
       <GuideSection copy={copy.general} id="name-description-and-picture" tags={tags} />
+      <h2 id="live-verification">{copy.liveVerification.title}</h2>
+      <p>{copy.liveVerification.text}</p>
       <GuideSection copy={copy.shortcut} id="add-a-shortcut" tags={tags} />
       <GuideSection copy={copy.archive} id="archive-a-project" tags={tags}>
         <GuideFigure copy={figures.archive} picture={{ height: 552, src: `${media}/archive-project.webp`, width: 1000 }} />

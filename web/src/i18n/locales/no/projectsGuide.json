@@ -159,5 +159,9 @@
       "Velg en sak for å åpne den på sin egen tavle. Bruk tavlenavnene over listen for å se resten av arbeidet. Antall <strong>Forfalt</strong>, <strong>Haster</strong>, <strong>Mislyktes</strong> og <strong>Venter på godkjenning</strong> markerer arbeid som trenger oppmerksomhet.",
       "<strong>Siste dokumenter</strong> viser de sist endrede dokumentene. Velg ett for å åpne det, eller velg <strong>Dokumenter</strong> for å bla gjennom prosjektets mapper."
     ]
+  },
+  "liveVerification": {
+    "title": "Kontroll på det utrullede nettstedet",
+    "text": "Velg det utrullede HTTPS-nettstedet og eventuelt en testtavle i teamet i prosjektinnstillingene. Saken forblir åpen til kontrollene er bestått."
   }
 }

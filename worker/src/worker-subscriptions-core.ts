@@ -1,3 +1,5 @@
+import { WORKFLOW_REPOSITORY_TOPIC } from '@nessie/schemas'
+import { dispatchRepositoryWorkflow } from './control/workflow-repository-events.js'
 import { processUntrustedInput } from './control/untrusted-input.js'
 import { INITIAL_TRIGGER_LAUNCH_REVISION } from '@nessie/db'
 import { registerMessageDeliverySubscriptions } from './worker-subscriptions-message-delivery.js'
@@ -301,8 +303,8 @@ subscribe(
   },
   { signal: abortSignal },
 )
-subscribe(
-  'trigger.health-alert',
+for (const topic of ['trigger.health-alert', 'trigger.circuit-alert']) subscribe(
+  topic,
   async (job) => {
     const payload = TriggerHealthAlertJobPayloadSchema.parse(job.payload)
     await handleTriggerHealthAlert(
@@ -414,6 +416,9 @@ subscribe(UNTRUSTED_INPUT_TOPIC, async job => {
   await processUntrustedInput({ prisma, decisionClient, deepCrm,
     humanAuthorityAdmission: deps.humanAuthorityAdmission }, job.payload)
 }, { signal: abortSignal })
+subscribe(WORKFLOW_REPOSITORY_TOPIC, async job => {
+  await dispatchRepositoryWorkflow(prisma, job.payload, deps.humanAuthorityAdmission)
+}, { signal: abortSignal })
 // Inbound webhook deliveries. The intake route verifies and acks; the fire
 // happens here, on the same seam the scheduler and event dispatch use
 // (docs/standards/horizontal-scaling/overview.md § 3).
@@ -445,6 +450,8 @@ subscribe(
   async (job) => {
     const payload = WorkflowRunExecuteJobPayloadSchema.parse(job.payload)
     await executeWorkflowRun({
+      graphVersion: payload.graphVersion,
+      dispatchVersion: payload.dispatchVersion,
       humanAuthorityAdmission: deps.humanAuthorityAdmission,
       uoaAssuranceResolver: deps.uoaAssuranceResolver,
       actorContext: payload.actorContext,

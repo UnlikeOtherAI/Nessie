@@ -146,6 +146,17 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     parameters: { type: 'object', properties: { ticketId: UUID, change: { type: 'object', properties: { action: { type: 'string', enum: ['add', 'update', 'reorder', 'remove'] }, evalId: UUID, evalIds: { type: 'array', items: { type: 'string' } }, title: { type: 'string', maxLength: 500 }, description: { type: 'string', maxLength: 10000 }, links: { type: 'array', maxItems: 10, items: { type: 'object', properties: { label: { type: 'string', maxLength: 200 }, url: { type: 'string', maxLength: 2000 } }, required: ['url'] } }, checked: { type: 'boolean' } }, required: ['action'] } }, required: ['ticketId', 'change'] },
   },
   {
+    id: 'ticket_verify_live', category: 'projects', label: 'Verify Live Delivery', personalAssistantOnly: true, projectDelegatedOnly: true,
+    summary: 'Check the deployed revision and record live verification for a ticket assigned to you as tester.', safe: false,
+    description: 'First read ticket_evals_read, then call without observations to confirm the deployment. Run declared observed flows at that environment and submit exact outcomes with the returned deployed SHA. Only an independent, assigned project agent may verify. For a mutation use the declared sandbox ticket check. Report a block only for its declared human click, hardware or external credential. A block keeps the ticket open.',
+    parameters: { type: 'object', properties: { ticketId: UUID, check: { type: 'object', properties: {
+      expectedDeployedSha: { type: 'string' }, observations: { type: 'array', maxItems: 100, items: { type: 'object', properties: {
+        evalId: UUID, outcome: { type: 'string', enum: ['passed', 'failed', 'blocked'] },
+        detail: { type: 'string', maxLength: 4000 }, reason: { type: 'string', enum: ['human_click', 'hardware', 'external_credential'] },
+      }, required: ['evalId', 'outcome', 'detail'] } },
+    } } }, required: ['ticketId'] },
+  },
+  {
     id: 'ticket_board_read', category: 'projects', label: 'Read Ticket Board', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'List a project’s boards and their columns.', safe: true,
     description: 'Read a project’s boards before ticket_create or ticket_move. Each board owns its own tickets, columns and ticket types; use a returned boardId, columnId or typeId, and do not guess UUIDs.',

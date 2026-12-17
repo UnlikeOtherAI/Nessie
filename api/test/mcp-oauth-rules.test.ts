@@ -65,11 +65,12 @@ test('a code goes only to https, or to http on this machine', () => {
 test('a scope request names Nessie scopes, and foreign names are ignored, not fatal', () => {
   const defaults = Object.keys(AgentAccessScope).filter(scope =>
     scope !== 'coding_sessions_read' && scope !== 'coding_sessions_execute'
-    && scope !== 'finance_read' && scope !== 'finance_write')
+    && scope !== 'finance_read' && scope !== 'finance_write'
+    && scope !== 'approvals_read' && scope !== 'approvals_write')
   assert.deepEqual(requestedScopesOf('boards_read documents_write'), ['boards_read', 'documents_write'])
   // Clients add these on their own; refusing them would refuse the client.
   assert.deepEqual(requestedScopesOf('openid offline_access boards_read'), ['boards_read'])
-  // Older clients keep their existing request; coding access is never implicit.
+  // Older clients keep their existing request. Coding, Finance and approval access are opt-in.
   assert.deepEqual(requestedScopesOf(undefined), defaults)
   assert.deepEqual(requestedScopesOf('openid'), defaults)
   // The retired scope is not resurrected by asking for it.

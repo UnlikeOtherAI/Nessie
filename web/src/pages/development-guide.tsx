@@ -67,6 +67,7 @@ export const DevelopmentGuidePage = () => {
       <Items items={copy.tickets.steps} ordered />
       <Para text={copy.tickets.rules} />
       <Para text={copy.tickets.computers} />
+      <p>{copy.tickets.t3Setup}</p>
       <p>{copy.tickets.choice}</p>
       <p>{copy.tickets.review}</p>
       <p>{copy.tickets.missing}</p>

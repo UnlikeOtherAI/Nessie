@@ -204,3 +204,4 @@ export { projectContentReadLevel } from './project-read-policy.js'
 export { clientsRecordCreateArgumentsHash } from './clients-record-dispatch.js'
 
 export { loadRunBillingOrigin } from './run-billing-origin.js'
+export { parametersOf as workflowSchemaParameters } from './builtin-tool-parameters.js'

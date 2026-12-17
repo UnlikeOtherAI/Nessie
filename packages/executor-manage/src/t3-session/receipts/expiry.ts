@@ -18,7 +18,8 @@ export async function expireT3Deliveries(prisma: PrismaClient, executorId: strin
           AND command_id = ${delivery.commandId} FOR UPDATE`)
       await tx.executorT3Delivery.update({ where: { executorId_environmentId_correlationId: {
         executorId, environmentId: delivery.environmentId, correlationId: delivery.correlationId,
-      } }, data: { state: 'expired', payloadCiphertext: null } })
+      } }, data: { state: 'expired', payloadCiphertext: null,
+        expiredUnoffered: delivery.state === 'prepared' } })
       if (delivery.state !== 'prepared') await tx.executorT3CommandReceipt.updateMany({ where: {
         executorId, environmentId: delivery.environmentId, commandId: delivery.commandId, state: 'prepared',
       }, data: { state: 'unknown' } })

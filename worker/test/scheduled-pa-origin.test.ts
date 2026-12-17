@@ -98,6 +98,11 @@ const createTriggerHarness = (
   let createdRun: Prisma.RunUncheckedCreateInput | undefined
   let admittedRunId: string | undefined
 
+  const recordFailedDelivery = async ({ data }: { data: Record<string, unknown> }) => {
+    assert.equal(data.status, 'failed')
+    failedDeliveries.push(data)
+    return {}
+  }
   const tx = {
     channel: { findFirst: async () => ({ projectId: PROJECT_ID, teamId: TEAM_ID, systemChannelType: null }) },
     project: {
@@ -107,8 +112,9 @@ const createTriggerHarness = (
     agentTicketWork: { findMany: async () => [] },
     executorStandingPolicy: { findMany: async () => [] },
     agentTriggerDelivery: {
-      create: async ({ data }: { data: { triggerId: string } }) => {
-        deliveredTriggerId = data.triggerId
+      create: async (args: { data: { triggerId: string; status?: string } }) => {
+        if (args.data.status === 'failed') return recordFailedDelivery(args)
+        deliveredTriggerId = args.data.triggerId
         return { id: DELIVERY_ID }
       },
       update: async () => ({}),
@@ -220,10 +226,7 @@ const createTriggerHarness = (
     },
     agentTriggerDelivery: {
       findFirst: async () => null,
-      create: async (args: { data: Record<string, unknown> }) => {
-        failedDeliveries.push(args.data)
-        return {}
-      },
+      create: recordFailedDelivery,
       updateMany: async () => ({ count: 1 }),
     },
     agentTrigger: {

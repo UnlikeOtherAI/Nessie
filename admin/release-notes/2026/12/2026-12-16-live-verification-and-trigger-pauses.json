@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Verify tickets on the deployed site",
+  "changes": [
+    "Set a live verification target in Project Settings. Tickets that require live verification stay open until the deployed change passes their live checks.",
+    "See the deployed commit and actual results on the ticket. A failed check returns the ticket to In progress and wakes the original work.",
+    "Scheduled triggers pause after three consecutive failures. Open the trigger from its alert, read the error and select Resume after fixing it."
+  ]
+}

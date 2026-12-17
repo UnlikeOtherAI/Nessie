@@ -16,7 +16,7 @@ import type { AgentAccessScope } from '@prisma/client'
 
 export const DOMAIN_IDS = [
   'projects', 'documents', 'tables', 'mail', 'channels', 'calendar',
-  'clients', 'finance', 'agents', 'coding-sessions', 'workspace',
+  'clients', 'finance', 'agents', 'approvals', 'coding-sessions', 'workspace',
 ] as const
 
 export type DomainId = typeof DOMAIN_IDS[number]
@@ -32,7 +32,7 @@ export const SECTION_IDS = [
   'clients-followups', 'clients-outreach', 'clients-newsletters', 'clients-forms',
   'clients-channels', 'clients-phone', 'clients-signatures',
   'finance-cash', 'finance-billing', 'finance-payables', 'finance-ledger', 'finance-reports',
-  'agents',
+  'agents', 'approvals',
   'coding-sessions', 'builds',
   'website', 'team',
 ] as const

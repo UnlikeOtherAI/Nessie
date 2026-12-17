@@ -14,6 +14,8 @@ import { suspendRunForApproval, retrySetupCards } from '../../src/run/execute/ap
 import type { RunContext, ExecutionDependencies } from '../../src/run/execute/types.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { bindFixtureDevHost } from './dev-verified-host.js'
+import { provisionOwner } from '../../src/run/dev-ticket-provision.js'
 
 for (const outcome of ['approved', 'rejected'] as const) test('UOA autonomous setup ' + outcome,
   { skip: !process.env.DATABASE_URL }, async t => {
@@ -47,6 +49,7 @@ for (const outcome of ['approved', 'rejected'] as const) test('UOA autonomous se
       scopeType: 'user', scopeId: ownerId, installedBy: ownerId, lifecycleState: 'active' } })
     const { id: environmentId } = await prisma.devEnvironment.create({ data: { organizationId, teamId, machineId,
       instanceId: instance.id } })
+    await bindFixtureDevHost(prisma, environmentId, machineId)
     await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
       descriptors: [DEV_T3_GRANT],
       classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
@@ -79,6 +82,17 @@ for (const outcome of ['approved', 'rejected'] as const) test('UOA autonomous se
       consumedSources } as unknown as RunContext
     const name = 'dev_thread_provision'
     const args = { taskId: task.id, environmentId, machineId, component: 'java', version: '17', operation: 'install_sdk' }
+    if (outcome === 'approved') {
+      const { t3ConnectHost } = await prisma.executor.findUniqueOrThrow({ where: { id: machineId },
+        select: { t3ConnectHost: true } })
+      await prisma.executor.update({ where: { id: machineId },
+        data: { t3ConnectHost: 'another-computer.example.test' } })
+      try {
+        await assert.rejects(provisionOwner(prisma, actorContext, agentId, args), /No authorised Computer owner/)
+      } finally {
+        await prisma.executor.update({ where: { id: machineId }, data: { t3ConnectHost } })
+      }
+    }
     const auth = { agentKind: 'shared' as const, allowedToolIds: new Set([name]),
       resolvedBuiltinToolIds: new Set([name]), projectDelegatedToolIds: new Set([name]),
       maySuspendForApproval: true, parentAgentId: null, toolPolicy: { [name]: true },

@@ -8,7 +8,7 @@ import { FinanceCashError } from './finance-cash/values.js'
 import { cashEffectProposals } from './finance-cash-effects.js'
 import { generalLedgerProposals } from './finance-general-ledger/proposals.js'
 import type { FinanceNativeRequirement } from './finance-native-access.js'
-import type { FinanceProposalGrantCheck } from './finance-proposals.js'
+import type { FinanceProposalDecisionAdmission, FinanceProposalGrantCheck } from './finance-proposals.js'
 import { bankMatchProposals, createBankStatementProposals } from './finance-bank-proposals.js'
 import { receiptPostingProposals } from './finance-receipt-proposals.js'
 import { financePayableProposalServices as payables } from './finance-payables/proposals.js'
@@ -31,7 +31,8 @@ type FinanceProposalRegistration = {
   verifyRead?: (db: PrismaClient, actor: AuthorizedActionContext, id: string) => Promise<void>
   cancel: (db: PrismaClient, actor: AuthorizedActionContext, id: string) => Promise<unknown>
   decide: (db: PrismaClient, actor: AuthorizedActionContext, id: string, decision: 'approved' | 'declined',
-    intentHash: string, checkOriginalGrant: FinanceProposalGrantCheck, confirmation?: unknown) => Promise<unknown>
+    intentHash: string, checkOriginalGrant: FinanceProposalGrantCheck, confirmation?: unknown,
+    admission?: FinanceProposalDecisionAdmission) => Promise<unknown>
 }
 
 const services: Partial<Record<FinanceProposalApprovalAction, FinanceProposalRegistration>> = {

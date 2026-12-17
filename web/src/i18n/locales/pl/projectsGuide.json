@@ -159,5 +159,9 @@
       "Wybierz ticket, aby otworzyć go na jego własnym board. Użyj nazw boardów powyżej listy, aby zobaczyć resztę pracy. Liczby <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> i <strong>Awaiting approval</strong> oznaczają pracę, która wymaga uwagi.",
       "<strong>Najnowsze dokumenty</strong> pokazują najczęściej zmieniane dokumenty. Wybierz jeden, aby go otworzyć, lub wybierz <strong>Docs</strong>, aby przeglądać foldery projektu."
     ]
+  },
+  "liveVerification": {
+    "title": "Weryfikacja wdrożonej wersji",
+    "text": "W ustawieniach projektu wybierz wdrożoną witrynę HTTPS i opcjonalną tablicę testową zespołu. Zgłoszenie pozostaje otwarte do pomyślnego zakończenia kontroli."
   }
 }

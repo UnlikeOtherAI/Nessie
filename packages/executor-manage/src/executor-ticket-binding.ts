@@ -26,6 +26,7 @@ export const resolveTicketMachineWork = async (
       select: {
         id: true, policyId: true, agentId: true, organizationId: true, projectId: true,
         status: true, taskId: true, threadId: true, ownerOrigin: true,
+        project: { select: { ticketIsolation: { select: { machineId: true } } } },
         trigger: { select: { enabled: true, status: true, agentId: true } },
       },
     }),
@@ -55,7 +56,9 @@ export const assertTicketMachineBindingCurrent = async (
       privateAssignments: { some: { principalKind: 'agent', agentId: candidate.agentId } } },
     select: { organizationId: true },
   })
-  if (!work || work.agentId !== candidate.agentId || executor?.organizationId !== work.organizationId) {
+  const isolated = work?.project.ticketIsolation
+  if (!work || work.agentId !== candidate.agentId || executor?.organizationId !== work.organizationId
+    || isolated && isolated.machineId !== binding.executorId) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED, 'The ticket or its Computers access is no longer active.')
   }
   return { contextId: ticketWorkCodingSessionContext(work.policyId ?? work.id, work.taskId) }
@@ -75,8 +78,10 @@ export const bindTicketExecutors = async (
   const work = await resolveTicketMachineWork(prisma, input.runId, input.workId)
   if (!work || work.agentId !== input.job.agentId || work.organizationId !== actor.tenant.organizationId
     || work.messageId !== input.job.messageId || work.threadId !== input.job.threadId) return
+  const isolated = work.project.ticketIsolation
   const machines = await prisma.executor.findMany({
     where: { organizationId: work.organizationId, scopeKind: 'private', removedAt: null,
+      ...(isolated ? { id: isolated.machineId } : {}),
       privateAssignments: { some: { principalKind: 'agent', agentId: work.agentId } } },
     select: { id: true, pairingOwnerUserId: true },
   })

@@ -128,13 +128,13 @@ revision cancels that confirmation. A refused
 save refreshes the documents and leaves the unsaved text available to copy.
 Resolving one file preserves the other field’s local text and conflict warning.
 
-Only an interactive human can reconcile. The machine-facing decision is
-read-only reporting. After a source edit, `nessie_agent_get` reports
-`coreState: draft_pending`, `pendingDrafts` with readable details and
-`aboutPath`. On `AGENT_CORE_DRAFT_PENDING`, send the person to About.
-Paired credentials and machine requests receive `canEdit: false` and cannot
-choose a version through HTTP or a tool. Ordinary document publication approval
-covers a single version and cannot authorise replacing a draft with a new copy.
+A signed-in person can reconcile in About. A paired MCP connection can do
+the same for its granting human when they opted into `approvals_write` and
+`agents_write`. Worker and machine actors cannot choose the version.
+`nessie_agent_get` reports `coreState: draft_pending`, `pendingDrafts` with
+readable details and `aboutPath`. The [Approvals section](mcp-human-approvals.md)
+lists drafts that person can review. Ordinary document publication approval
+covers a single version. Keeping the published text uses reconciliation.
 About uses the agent field authority for publication, including for a member
 who owns a private agent. After validating the mapping and full history under
 lock, the transaction checks the page’s project and agent publication policy.

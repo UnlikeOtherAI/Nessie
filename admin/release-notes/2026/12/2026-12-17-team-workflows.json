@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Design team workflows and ticket dependencies",
+  "changes": [
+    "Open Workflows from Dev or Agents to edit a starter, connect steps and publish a revision. Open a ticket to edit its dependencies.",
+    "Pan and zoom the canvas on a phone. Tap a connection to select it before removing it."
+  ]
+}

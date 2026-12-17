@@ -1,3 +1,4 @@
+import { workflowCommands, workflowStarter } from '@nessie/schemas'
 import type { ApiClient } from '@nessie/client-core'
 
 import type { WorkflowTemplateRecord } from '../../src/lib/api-client'
@@ -82,9 +83,77 @@ const get = async (path: string): Promise<unknown> => {
   }
 }
 
+const definitions = new Map<string, { id: string; name: string; graph: unknown; version: number; revisions: never[] }>()
+
+const pinnedRun = () => {
+  const definitionId = '61000000-0000-4000-8000-00000000000b'
+  const revisionId = '61000000-0000-4000-8000-00000000000d'
+  const installationId = '61000000-0000-4000-8000-00000000000e'
+  const id = '61000000-0000-4000-8000-00000000000c'
+  const graph = workflowStarter('Quick Bugfix')
+  const revision = { id: revisionId, definitionId, version: 1, graph, installations: [{ id: installationId, revokedAt: null }] }
+  const definition = { id: definitionId, name: 'Delivery', version: 2, graph: workflowStarter('Security Audit'),
+    revisions: [{ id: '61000000-0000-4000-8000-00000000000f', version: 2, installations: [] }, revision] }
+  const base = { ticketId: '61000000-0000-4000-8000-000000000001', graph, revisionId,
+    workUnits: ['api', 'admin', 'docs'].map((branch, index) => ({
+      id: '61000000-0000-4000-8000-00000000000' + (index + 2),
+      branch: 'ticket/' + branch, repository: 'forge.example/7', workspace: 'project',
+    })),
+  }
+  let ticket = workflowCommands.workflow_plan_validate.schema.parse({ plan: { ...base, dependencies: [
+    { from: base.workUnits[0]!.id, to: base.workUnits[1]!.id, requiredState: 'completed' },
+  ] } }).plan
+  let planVersion = 1
+  let decided = false
+  return (command: string, args: unknown): unknown => {
+    if (command === 'workflow_capabilities_list') return { canManage: !location.search.includes('v2-member') }
+    if (command === 'workflow_list') return [definition]
+    if (command === 'workflow_get') return definition
+    if (command === 'workflow_revision_get') return revision
+    if (command === 'workflow_context_preview') return { ticket: { title: 'Split work' } }
+    if (command === 'workflow_plan_get') return { version: planVersion, plan: ticket }
+    if (command === 'workflow_plan_update') {
+      const input = workflowCommands.workflow_plan_update.schema.parse(args)
+      if (input.expectedVersion !== planVersion) throw new Error('WORKFLOW_REVISION_CONFLICT')
+      ticket = input.plan
+      return { version: ++planVersion, plan: ticket }
+    }
+    if (command === 'workflow_run_get') return { id, revisionId, installationId, version: decided ? 4 : 3,
+      graph, status: decided ? 'pending' : 'waiting', questions: { approval: 'Approve this revision?' },
+      results: decided ? {} : { approval: { state: 'waiting', outcome: 'human_approval' } } }
+    if (command === 'approvals/decision') {
+      const input = args as { runId: string; expectedVersion: number; nodeId: string; outcome: string }
+      if (decided || input.expectedVersion !== 3 || input.runId !== id || input.nodeId !== 'approval' ||
+        !['approved', 'changes'].includes(input.outcome)) throw new Error('WORKFLOW_REVISION_CONFLICT')
+      decided = true
+      return input
+    }
+    throw new Error('Unexpected pinned workflow request')
+  }
+}
+const readRun = ['v2-ticket', 'v2-run', 'v2-member'].includes(new URLSearchParams(location.search).get('scenario') ?? '') ? pinnedRun() : null
+
 const write = (method: string) => async (path: string, body: unknown): Promise<unknown> => {
   state.writes.push({ body, method, path })
   const url = new URL(path, location.origin)
+  if (readRun && url.pathname.startsWith('/api/v1/workflows/v2/')) return readRun(url.pathname.slice('/api/v1/workflows/v2/'.length), body)
+  if (url.pathname === '/api/v1/workflows/v2/workflow_capabilities_list') return { canManage: true }
+  if (url.pathname === '/api/v1/workflows/v2/workflow_list') return [...definitions.values()]
+  if (url.pathname === '/api/v1/workflows/v2/workflow_get')
+    return definitions.get(workflowCommands.workflow_get.schema.parse(body).definitionId)
+  if (url.pathname === '/api/v1/workflows/v2/workflow_create') {
+    const { name, graph } = workflowCommands.workflow_create.schema.parse(body)
+    const row = { id: '61000000-0000-4000-8000-00000000000b', name, graph, version: 1, revisions: [] }
+    definitions.set(row.id, row)
+    return row
+  }
+  if (url.pathname === '/api/v1/workflows/v2/workflow_update') {
+    const { name, graph, definitionId, expectedVersion } = workflowCommands.workflow_update.schema.parse(body)
+    if (definitions.get(definitionId)?.version !== expectedVersion) throw new Error('WORKFLOW_REVISION_CONFLICT')
+    const row = { id: definitionId, name, graph, version: expectedVersion + 1, revisions: [] }
+    definitions.set(row.id, row)
+    return row
+  }
   if (url.pathname === '/api/v1/workflows' && method === 'POST') {
     const input = body as Pick<WorkflowTemplateRecord, 'graph' | 'name' | 'triggers'>
     const created: WorkflowTemplateRecord = {
