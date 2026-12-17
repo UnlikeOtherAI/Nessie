@@ -27,6 +27,8 @@ export const recordManualTriggerDispatchFailure = async (
     manualAuthority?: Prisma.InputJsonObject | undefined
     launchRevision: string
     payload: Prisma.InputJsonValue
+    /** The thread this occurrence was given, stamped with its failure; null where a workflow runs it. */
+    runThreadId: string | null
     triggerId: string
     visibilityRevision: string | null
   },
@@ -42,6 +44,7 @@ export const recordManualTriggerDispatchFailure = async (
           manualAuthority: input.manualAuthority,
           nextRetryAt: null,
           payload: input.payload,
+          runThreadId: input.runThreadId,
           source: 'manual',
           status: 'failed',
           triggerId: input.triggerId,

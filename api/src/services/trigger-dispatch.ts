@@ -464,7 +464,7 @@ export const dispatchAgentTrigger = async (
       if (admittedWhere && !await loadTrigger()) return { kind: 'rejected', reason: 'trigger_not_found' }
       return recordManualTriggerDispatchFailure(prisma, {
         ...provenance, manualAuthority, admittedWhere, dedupeKey, error,
-        payload: normalizedPayload, triggerId: trigger.id,
+        payload: normalizedPayload, runThreadId: threadTarget.threadId, triggerId: trigger.id,
       })
     }
     // sp-webhook: persist a retryable failed delivery so the worker retry poller
@@ -474,6 +474,8 @@ export const dispatchAgentTrigger = async (
       dedupeKey,
       error,
       payload: normalizedPayload,
+      // A connector-recovery retry stays in the conversation this occurrence was given.
+      runThreadId: threadTarget.threadId,
       source: input.source,
       triggerId: trigger.id,
     })
