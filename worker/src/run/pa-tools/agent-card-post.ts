@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto'
+
 import { Prisma } from '@prisma/client'
 import {
   AgentCardMessageMetadataSchema,
@@ -34,8 +36,9 @@ import { buildRealtimeScopesForChannel } from './message-destination.js'
  * `card_post` posts the card a model wrote; a tool that posts a card the
  * server wrote — the executor review card, the browser sign-in card — goes
  * through the same door, so a card can never exist without its message, and
- * the pointer is written only after the row exists, so a client never reads a
- * card id that resolves to nothing. What follows the commit is best-effort:
+ * the message carries its pointer from the start, beside the stamp of the run
+ * that posted it, so the run never reads its own card back as a message that
+ * arrived while it worked. What follows the commit is best-effort:
  * the card is durable and answerable by then, so a step that fails is logged
  * and the post still answers with the card, rather than a failure the model
  * would answer by posting it again.
@@ -120,11 +123,15 @@ export const postAgentCard = async (
   const presentationContext = input.destination ? { ...runContext, channel: input.destination.channel,
     run: { ...runContext.run, threadId: input.destination.threadId }, replyRootMessageId: undefined,
     soleReaderUserId: undefined, soleReaderScopes: undefined } : runContext
+  const cardId = input.previewCardId ?? randomUUID()
   const created = await context.prisma.$transaction(async (tx) => {
     await input.authorizePost?.(tx)
     const message = await createAgentMessage(tx, runContext, {
       agentId: context.agentId,
       content: renderAgentCardPlainText(input.card),
+      metadata: AgentCardMessageMetadataSchema.parse({
+        agentCard: { cardId, schemaVersion: 1 },
+      }) as unknown as Prisma.InputJsonValue,
       role: 'assistant',
       threadId: context.run.threadId,
       ...(input.destination ? { basis: runReplyBasis(presentationContext) } : {}),
@@ -157,21 +164,13 @@ export const postAgentCard = async (
         ...(input.supportReport ? { supportReport: NessieSupportCardRequestSchema.parse(input.supportReport) } : {}),
         ...(input.wait ? { waitRunId: context.run.id } : {}),
         runId: context.run.id,
-        ...(input.previewCardId ? { id: input.previewCardId } : {}),
+        id: cardId,
         spec: input.card as unknown as Prisma.InputJsonValue,
         threadId: context.run.threadId,
       },
       select: { id: true },
     })
     await input.afterCardCreated?.(tx, card.id)
-    await tx.message.update({
-      data: {
-        metadata: AgentCardMessageMetadataSchema.parse({
-          agentCard: { cardId: card.id, schemaVersion: 1 },
-        }) as unknown as Prisma.InputJsonValue,
-      },
-      where: { id: message.id },
-    })
     return { cardId: card.id, message }
   })
 
