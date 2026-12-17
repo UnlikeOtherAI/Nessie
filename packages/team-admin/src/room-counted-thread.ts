@@ -1,5 +1,7 @@
 import { Prisma } from '@prisma/client'
 
+import { agentDirectRoomSql } from './agent-direct-room.js'
+
 /**
  * What a room's own unread count, recency and badge are made of
  * (docs/plans/2026-12-17-agent-conversation-organisation.md → "One place
@@ -14,24 +16,6 @@ import { Prisma } from '@prisma/client'
 
 /** The thread `t` is a workspace: `threads.work_kind` (`notWorkspaceThreadWhere`). */
 const workspaceThreadSql = (t: Prisma.Sql): Prisma.Sql => Prisma.sql`${t}.work_kind IS NOT NULL`
-
-/**
- * The channel `channelId` is an agent's DM with one person, read structurally:
- * a keyed DM of a project with exactly one member and exactly one bound agent.
- * `loadAgentDirectRoom` is the full answer for one room (it also proves the key
- * names that person); this is its form for a count over many rooms, and the two
- * agree on every room the bootstrap writes
- * (`test/room-counted-thread-db.test.ts`).
- */
-const agentDirectRoomSql = (channelId: Prisma.Sql): Prisma.Sql => Prisma.sql`EXISTS (
-  SELECT 1 FROM channels dm
-  WHERE dm.id = ${channelId}
-    AND dm.dm_key IS NOT NULL
-    AND dm.project_id IS NOT NULL
-    AND (SELECT COUNT(*) FROM channel_members only_member WHERE only_member.channel_id = dm.id) = 1
-    AND (SELECT COUNT(DISTINCT only_agent.agent_id) FROM agent_bindings only_agent
-      WHERE only_agent.channel_id = dm.id) = 1
-)`
 
 /** The thread aliased `alias` counts towards its room's totals. */
 export const roomCountedThreadSql = (alias = 't'): Prisma.Sql => {
