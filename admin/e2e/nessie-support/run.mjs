@@ -54,20 +54,34 @@ async function settled(page) {
   }
 }
 
-// Sent means the API took the message; a reload mid-way means typing it again.
-async function sendMessage(page, text) {
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const editor = composer(page)
-    await editor.waitFor({ timeout: 60_000 })
-    await editor.click()
-    await editor.press('ControlOrMeta+A')
-    await editor.press('Backspace')
-    await editor.pressSequentially(text)
-    if (!(await editor.innerText()).includes(text)) continue
-    const posted = page.waitForResponse((response) => response.request().method() === 'POST'
-      && new URL(response.url()).pathname.endsWith('/messages') && response.ok(), { timeout: 30_000 }).catch(() => null)
-    await editor.press('Enter')
-    if (await posted) return
+// Sent means the thread holds the message and the composer is free again. A
+// reload while sending leaves the attempt in the composer behind its retry
+// button, as it would for a person; retry resends under the same client id,
+// which the API answers with the message it already has. A reload while
+// typing loses the text, so it is typed again.
+const RETRY = 'Retry sending this message'
+async function typeAndSend(page, text) {
+  const editor = composer(page)
+  await editor.waitFor({ timeout: 60_000 })
+  await editor.click()
+  await editor.press('ControlOrMeta+A')
+  await editor.press('Backspace')
+  await editor.pressSequentially(text)
+  if (!(await editor.innerText()).includes(text)) return false
+  await editor.press('Enter')
+  return true
+}
+async function sendMessage(page, prisma, threadId, text) {
+  const sent = () => prisma.message.count({ where: { content: text, role: 'user', threadId } })
+  const before = await sent()
+  const retry = page.getByRole('button', { name: RETRY })
+  let typedAt = 0
+  for (const deadline = Date.now() + 180_000; Date.now() < deadline; await delay(1_000)) {
+    if (await retry.isVisible().catch(() => false)) await retry.click().catch(() => {})
+    else if (await sent() > before) return
+    else if (Date.now() - typedAt > 30_000) {
+      typedAt = await typeAndSend(page, text).catch(() => false) ? Date.now() : 0
+    }
   }
   throw new Error('the composer would not send: ' + text)
 }
@@ -99,7 +113,7 @@ async function exercise(prisma, model, browser, seed) {
     { text: APOLOGY },
   ])
   await goto(janaPage, chat)
-  await sendMessage(janaPage, COMPLAINT)
+  await sendMessage(janaPage, prisma, assistant.thread.id, COMPLAINT)
   await janaPage.getByText(QUESTION).waitFor({ timeout: 180_000 })
   await janaPage.getByText(APOLOGY).waitFor({ timeout: 120_000 })
   await settled(janaPage)
@@ -163,7 +177,7 @@ async function exercise(prisma, model, browser, seed) {
   if (!(await composer(janaPage).isVisible())) {
     await goto(janaPage, `/channels/${feedback.supportChannelId}/threads/${supportThread.id}`)
   }
-  await sendMessage(janaPage, FOLLOW_UP)
+  await sendMessage(janaPage, prisma, supportThread.id, FOLLOW_UP)
   await waitFor('the follow-up in the support Inbox', () => prisma.commsMessage.findFirst({
     where: { conversationId: conversation.id, body: FOLLOW_UP },
   }))
@@ -178,7 +192,7 @@ async function exercise(prisma, model, browser, seed) {
     { text: SECOND_REPLY },
   ])
   await goto(janaPage, chat)
-  await sendMessage(janaPage, GRUMBLE)
+  await sendMessage(janaPage, prisma, assistant.thread.id, GRUMBLE)
   await janaPage.getByText(SECOND_REPLY).waitFor({ timeout: 180_000 })
   const runs = () => prisma.run.count({ where: { threadId: assistant.thread.id } })
   const runsBefore = await runs()
