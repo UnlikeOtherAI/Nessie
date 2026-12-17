@@ -15685,6 +15685,10 @@ model CommsNessieSupportLink {
   organizationName     String?   @map("organization_name")
   /// What came with the newest report: agent, Nessie version, device.
   provenance           Json?
+  /// The support person the reporter is written to the CRM as: whoever first
+  /// answered them, with the UOA identity their answer was authorised with.
+  crmIdentityUserId      String?   @map("crm_identity_user_id") @db.Uuid
+  crmIdentityUoaIdentity Json?     @map("crm_identity_uoa_identity")
   /// When the reporter was written to the support team's CRM.
   crmCapturedAt        DateTime? @map("crm_captured_at")
   createdAt            DateTime  @default(now()) @map("created_at")

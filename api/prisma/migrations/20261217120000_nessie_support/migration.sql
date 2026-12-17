@@ -30,6 +30,8 @@ CREATE TABLE "comms_nessie_support_links" (
   "team_name" TEXT,
   "organization_name" TEXT,
   "provenance" JSONB,
+  "crm_identity_user_id" UUID,
+  "crm_identity_uoa_identity" JSONB,
   "crm_captured_at" TIMESTAMP(3),
   "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updated_at" TIMESTAMP(3) NOT NULL,

@@ -31,6 +31,7 @@ import {
   loadCommsConversationAccess,
 } from './access.js'
 import { CommsReplyFilesError, loadCommsReplyFiles } from './reply-files.js'
+import { NessieSupportReplyRefused, sendNessieSupportReply, type NessieSupportRealtime } from './nessie-support-reply.js'
 
 type ReplyInput = z.infer<typeof CommsReplyInputSchema>
 type ReplyDeps = {
@@ -46,6 +47,8 @@ type ReplyDeps = {
   /** Reads the files a person attached, through the one FileService. */
   fileService: FileService
   publicAssetUrl?: string | null
+  /** Announces a Nessie Support answer in the reporter's direct message. */
+  realtime?: NessieSupportRealtime
 }
 
 export class CommsReplyFailure extends Error {
@@ -286,7 +289,7 @@ export const sendHumanCommsReply = async (
   const endpoint = link?.stream.endpoint
   // An SMS goes out as words: MMS sending needs a public link to the file, which Nessie does not mint.
   // A website visitor's widget shows words only.
-  if ((endpoint?.provider === 'sms' || endpoint?.provider === 'web' || endpoint?.provider === 'apple_business' || endpoint?.provider === 'whatsapp') && input.attachmentIds.length > 0) {
+  if ((endpoint?.provider === 'sms' || endpoint?.provider === 'web' || endpoint?.provider === 'nessie' || endpoint?.provider === 'apple_business' || endpoint?.provider === 'whatsapp') && input.attachmentIds.length > 0) {
     throw new CommsReplyFailure(422, 'ATTACHMENTS_UNSUPPORTED', 'This channel sends words only')
   }
   if (link && endpoint?.provider === 'apple_business') {
@@ -306,6 +309,18 @@ export const sendHumanCommsReply = async (
   if (link && endpoint?.provider === 'web') {
     const result = await sendWebReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input })
     return rememberTranslationSource(prisma, conversationId, input, result)
+  }
+  if (link && endpoint?.provider === 'nessie') {
+    const replyingTo = await findReplyTarget(prisma, conversationId, input)
+    await requireLatestInbound(prisma, conversationId, input, replyingTo.id)
+    try {
+      const result = await sendNessieSupportReply({ prisma, realtime: deps.realtime }, actor, { conversationId, input,
+        authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory) })
+      return rememberTranslationSource(prisma, conversationId, input, result)
+    } catch (error) {
+      if (error instanceof NessieSupportReplyRefused) throw new CommsReplyFailure(error.status, error.code, error.message)
+      throw error
+    }
   }
   const files = await loadFiles(deps, actor, input)
   if (link && endpoint && (endpoint.provider === 'facebook' || endpoint.provider === 'instagram' || endpoint.provider === 'whatsapp')) {

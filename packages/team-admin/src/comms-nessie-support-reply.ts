@@ -1,5 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { NESSIE_SUPPORT_REPORT_MAX_CHARS } from '@nessie/schemas'
+import { enqueueQueueJob } from '@nessie/db'
+import { notificationPreview } from '@nessie/runtime'
+import { NESSIE_SUPPORT_NAME, NESSIE_SUPPORT_REPORT_MAX_CHARS, PushDispatchJobPayloadSchema } from '@nessie/schemas'
 
 import { ensureDefaultThread } from './channel-records.js'
 import { humanMayDispatchReply } from './comms-human-reply.js'
@@ -42,6 +44,9 @@ export type NessieSupportDelivery = {
   messageId: string
   /** The report cards whose reporter now has an answer. */
   answeredCardIds: string[]
+  /** The reporter's link, and whether they still wait for a CRM identity to be written as. */
+  linkId: string
+  crmIdentityMissing: boolean
 }
 
 export type CommsNessieSupportReplyInput = Omit<CommsReplyClaimInput, 'endpointId' | 'attachments'> & {
@@ -62,7 +67,7 @@ const deliver = async (tx: Prisma.TransactionClient, streamId: string, body: str
   const link = await tx.commsNessieSupportLink.findUnique({
     where: { streamId },
     select: {
-      sourceOrganizationId: true, sourceUserId: true,
+      id: true, sourceOrganizationId: true, sourceUserId: true, crmCapturedAt: true, crmIdentityUserId: true,
       supportChannel: { select: { id: true, deletedAt: true, members: { select: { userId: true } } } },
     },
   })
@@ -78,6 +83,15 @@ const deliver = async (tx: Prisma.TransactionClient, streamId: string, body: str
     select: { id: true },
   })
   await tx.thread.update({ where: { id: threadId }, data: { updatedAt: now } })
+  await enqueueQueueJob(tx, {
+    topic: 'push.dispatch',
+    idempotencyKey: `push:${message.id}`,
+    payload: PushDispatchJobPayloadSchema.parse({
+      authorName: NESSIE_SUPPORT_NAME, channelId: channel.id, threadId, messageId: message.id,
+      organizationId: link.sourceOrganizationId, contentSnippet: notificationPreview(body, 140),
+      recipientUserIds: [link.sourceUserId], mentionUserIds: [link.sourceUserId],
+    }),
+  })
   const answered = await tx.feedback.findMany({
     where: { supportChannelId: channel.id, repliedAt: null }, select: { id: true, cardId: true },
   })
@@ -87,6 +101,8 @@ const deliver = async (tx: Prisma.TransactionClient, streamId: string, body: str
   return {
     organizationId: link.sourceOrganizationId, channelId: channel.id, threadId, messageId: message.id,
     answeredCardIds: answered.flatMap((row) => row.cardId ? [row.cardId] : []),
+    linkId: link.id,
+    crmIdentityMissing: !link.crmCapturedAt && !link.crmIdentityUserId,
   }
 }
 

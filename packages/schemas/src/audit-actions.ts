@@ -215,6 +215,10 @@ export const AuditActionSchema = z.enum([
   'agent_card.dismissed',
   'agent_card.email_send_requested',
   'agent_card.email_sent',
+  // A person sent a Nessie Support report from an agent's card, or Nessie
+  // Support answered one. The feedback or message id only; never the text.
+  'nessie_support.report_sent',
+  'nessie_support.reply_sent',
   // Personal secret vault (org/team/project/personal scoped secrets stored
   // in the external Infisical vault). Reference and scope only — never the
   // plaintext value.

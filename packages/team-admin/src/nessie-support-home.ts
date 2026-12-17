@@ -1,5 +1,12 @@
 import type { Prisma } from '@prisma/client'
-import { NESSIE_SUPPORT_NAME, nessieSupportHomeKey } from '@nessie/schemas'
+import { enqueueQueueJob } from '@nessie/db'
+import {
+  NESSIE_SUPPORT_NAME,
+  NESSIE_SUPPORT_RELAY_TOPIC,
+  NessieSupportRelayJobPayloadSchema,
+  nessieSupportHomeKey,
+  type NessieSupportRelayJobPayload,
+} from '@nessie/schemas'
 
 import { ensureDefaultThread } from './channel-records.js'
 import { ensureSystemTeamInTransaction } from './system-teams.js'
@@ -84,4 +91,23 @@ export const ensureNessieSupportHomeInTransaction = async (
   })
   await tx.channelMember.deleteMany({ where: { channelId: channel.id, userId: { not: input.userId } } })
   return { agentId, channelId: channel.id, threadId: await ensureDefaultThread(tx, channel.id) }
+}
+
+/**
+ * File a reporter's message in their Nessie Support DM with the support team,
+ * in the transaction that wrote it. Any other channel's message is ignored, so
+ * a message writer calls this for every person-authored message it commits.
+ */
+export const enqueueNessieSupportRelayInTransaction = async (
+  tx: Prisma.TransactionClient,
+  systemChannelType: string | null | undefined,
+  payload: NessieSupportRelayJobPayload,
+): Promise<void> => {
+  if (systemChannelType !== 'nessie_support') return
+  await enqueueQueueJob(tx, {
+    topic: NESSIE_SUPPORT_RELAY_TOPIC,
+    idempotencyKey: `nessie-support-relay:${payload.messageId}`,
+    payload: NessieSupportRelayJobPayloadSchema.parse(payload),
+    maxAttempts: 8,
+  })
 }

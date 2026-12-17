@@ -71,16 +71,6 @@ export const NessieSupportCardPresenterSchema = z.object({
 }).strict()
 export type NessieSupportCardPresenter = z.infer<typeof NessieSupportCardPresenterSchema>
 
-/** A message in a reporter's Nessie Support direct message, to file with Nessie Support. */
-export const NESSIE_SUPPORT_RELAY_TOPIC = 'nessie_support.relay'
-export const NessieSupportRelayJobPayloadSchema = z.object({ messageId: z.string().uuid() }).strict()
-export type NessieSupportRelayJobPayload = z.infer<typeof NessieSupportRelayJobPayloadSchema>
-
-/** A reporter becomes a person in our CRM, once per reporter link. */
-export const NESSIE_SUPPORT_CRM_CAPTURE_TOPIC = 'nessie_support.crm_capture'
-export const NessieSupportCrmCaptureJobPayloadSchema = z.object({ linkId: z.string().uuid() }).strict()
-export type NessieSupportCrmCaptureJobPayload = z.infer<typeof NessieSupportCrmCaptureJobPayloadSchema>
-
 /** The contact list every reporter is added to, in the support team's Clients. */
 export const NESSIE_SUPPORT_CONTACT_LIST_NAME = 'Nessie customers'
 
@@ -91,6 +81,29 @@ export const NessieSupportProvenanceSchema = z.object({
   device: z.string().max(300).optional(),
 }).strict()
 export type NessieSupportProvenance = z.infer<typeof NessieSupportProvenanceSchema>
+
+/**
+ * A message in a reporter's Nessie Support direct message, to file with Nessie
+ * Support. A report sent from a card carries the reporter's current
+ * UnlikeOtherAuthenticator name and email, read with their session at Send,
+ * and what came with it; a later message in the direct message carries neither
+ * and is filed under what the first one recorded.
+ */
+export const NESSIE_SUPPORT_RELAY_TOPIC = 'nessie_support.relay'
+export const NessieSupportRelayJobPayloadSchema = z.object({
+  messageId: z.string().uuid(),
+  reporter: z.object({
+    name: z.string().max(200).nullable(),
+    email: z.string().max(320).nullable(),
+  }).strict().optional(),
+  provenance: NessieSupportProvenanceSchema.optional(),
+}).strict()
+export type NessieSupportRelayJobPayload = z.infer<typeof NessieSupportRelayJobPayloadSchema>
+
+/** A reporter becomes a person in our CRM, once per reporter link. */
+export const NESSIE_SUPPORT_CRM_CAPTURE_TOPIC = 'nessie_support.crm_capture'
+export const NessieSupportCrmCaptureJobPayloadSchema = z.object({ linkId: z.string().uuid() }).strict()
+export type NessieSupportCrmCaptureJobPayload = z.infer<typeof NessieSupportCrmCaptureJobPayloadSchema>
 
 /** The reporter facts our Inbox shows beside a Nessie Support conversation. */
 export const NessieSupportReporterSchema = z.object({

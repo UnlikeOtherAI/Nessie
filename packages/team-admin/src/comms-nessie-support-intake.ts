@@ -138,7 +138,29 @@ const saveLink = async (tx: Tx, endpointId: string, streamId: string, input: Nes
     },
     create: { endpointId, sourceUserId: reporter.userId, sourceTeamId: reporter.teamId, ...facts },
     update: facts,
-    select: { id: true, crmCapturedAt: true },
+    select: { id: true, crmCapturedAt: true, crmIdentityUserId: true },
+  })
+}
+
+/**
+ * Write a reporter to the support team's CRM, by a job, as the support person
+ * who first answered them (`crmIdentityUserId`): Nessie never writes to a CRM
+ * as nobody. Until someone has answered there is nobody to act as, and the
+ * first answer queues it (comms-nessie-support-reply.ts). One job per message,
+ * because the capture itself is idempotent and a dead earlier job must not
+ * block a later one.
+ */
+export const enqueueNessieSupportCrmCapture = async (
+  tx: Tx,
+  link: { id: string; crmCapturedAt: Date | null; crmIdentityUserId: string | null },
+  messageId: string,
+): Promise<void> => {
+  if (link.crmCapturedAt || !link.crmIdentityUserId) return
+  await enqueueQueueJob(tx, {
+    topic: NESSIE_SUPPORT_CRM_CAPTURE_TOPIC,
+    payload: NessieSupportCrmCaptureJobPayloadSchema.parse({ linkId: link.id }),
+    idempotencyKey: `nessie-support-crm-capture:${link.id}:${messageId}`,
+    maxAttempts: 12,
   })
 }
 
@@ -158,8 +180,7 @@ const openConversation = async (tx: Tx, organizationId: string, streamId: string
 
 /**
  * File one message from a reporter's Nessie Support direct message. Replaying
- * the same message stores nothing. The reporter becomes a person in the
- * support team's CRM by a job, once per link.
+ * the same message stores nothing.
  */
 export const intakeNessieSupportMessage = async (
   prisma: PrismaClient,
@@ -180,13 +201,6 @@ export const intakeNessieSupportMessage = async (
     conversationId, streamId, providerMessageId: input.sourceMessageId, text: input.text,
     authorLabel: input.reporter.name, now: input.occurredAt,
   })
-  if (!link.crmCapturedAt) {
-    await enqueueQueueJob(tx, {
-      topic: NESSIE_SUPPORT_CRM_CAPTURE_TOPIC,
-      payload: NessieSupportCrmCaptureJobPayloadSchema.parse({ linkId: link.id }),
-      idempotencyKey: `nessie-support-crm-capture:${link.id}`,
-      maxAttempts: 12,
-    })
-  }
+  await enqueueNessieSupportCrmCapture(tx, link, messageId)
   return { ...base, outcome: 'stored' as const, conversationId, messageId }
 })

@@ -131,6 +131,7 @@ export const clientsSendTools = (): McpToolDefinition[] => [
           ...clients.send, prisma: context.prisma, publicAssetUrl: clients.outbox?.publicAssetUrl,
           uoaIdentityDirectory: clients.outbox?.uoaIdentityDirectory,
           assuranceResolver: clients.outbox?.uoaAssuranceResolver,
+          ...(clients.outbox ? { realtime: clients.outbox } : {}),
         },
         admitted.actor,
         conversationId as string,

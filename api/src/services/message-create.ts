@@ -15,6 +15,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
+  enqueueNessieSupportRelayInTransaction,
   enqueueTicketWorkThreadMessage,
   nameConversationFromMessage,
   type ConversationTitleOrigin,
@@ -364,6 +365,7 @@ export const createThreadMessage = async (
         contentSnippet: notificationPreview(created.content, 140),
         mentionUserIds: mentions.userIds,
       }, `push:${created.id}`)
+      await enqueueNessieSupportRelayInTransaction(tx, thread.channel.systemChannelType, { messageId: created.id })
       await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,
         agentMentions, channelId: thread.channel.id,
         selectedMentionUserIds: input.channelMentionUserIds?.length ? mentions.userIds : undefined })
@@ -473,6 +475,7 @@ export const createThreadMessage = async (
         threadId: input.threadId,
       })
       const answered = await answerWaitingCardInChat(tx, candidate, created.id, input.userId)
+      await enqueueNessieSupportRelayInTransaction(tx, thread.channel.systemChannelType, { messageId: created.id })
       await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,
         agentMentions, channelId: thread.channel.id, answeredCard: Boolean(answered),
         selectedMentionUserIds: input.channelMentionUserIds?.length ? mentions.userIds : undefined })

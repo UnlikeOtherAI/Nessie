@@ -121,6 +121,7 @@ export const registerCustomerCommsReplyRoutes = (
         humanAuthority: deps.humanAuthority,
         sms,
         fileService: deps.fileService, publicAssetUrl: deps.config?.storage?.publicAssetUrl,
+        realtime: { realtimeHub: deps.realtimeHub, buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes },
       }, actor, params.id, input, input.composeMode === 'draft' ? emailMediaPersonForRequest(actor) : undefined)
       return createApiResponse(result)
     } catch (error) {
