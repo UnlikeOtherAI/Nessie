@@ -1,7 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { isAgentCardResponseMessage, isResearchRunRefMessage } from '@nessie/schemas'
+import { isAgentCardResponseMessage, isResearchRunRefMessage, readTicketWorkStarted } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { writeAuditEntryInTransaction } from '@nessie/db'
+import { selectedTeamIdOf, writeAuditEntryInTransaction } from '@nessie/db'
+import { loadViewerDirectRoom } from '@nessie/team-admin/agent-source-conversation'
 
 import { messageInclude, type MessageWithReactions } from './message-read-model.js'
 import { canAdminPostInChannel } from './channel-posting-policy.js'
@@ -77,6 +78,32 @@ export const updateMessage = async (
   return { kind: 'updated', message }
 }
 
+/**
+ * The one message somebody other than its author deletes: a ticket work card
+ * (its `ticketWorkStarted` marker, as the card writer stamps it on the agent's
+ * top-level message) in the person's own one-person DM with that agent, in
+ * their selected team (`loadViewerDirectRoom`), asked in their own signed-in
+ * session. Deleting it mutes that work's news there
+ * (docs/plans/2026-12-17-agent-conversation-organisation.md → D2). An owner or
+ * admin who is not the DM's person, a group DM, a token or a connected program
+ * gets nothing here.
+ */
+const isOwnDirectRoomTicketCard = async (
+  prisma: PrismaClient,
+  existing: { role: string; agentId: string | null; rootMessageId: string | null; metadata: Prisma.JsonValue;
+    thread: { channel: { id: string } } },
+  input: { userId: string; actorContext?: AuthorizedActionContext; personsOwnSession?: boolean },
+): Promise<boolean> => {
+  const actor = input.actorContext
+  if (!input.personsOwnSession || !actor || actor.actor.actorId !== input.userId) return false
+  if (existing.role !== 'assistant' || existing.rootMessageId !== null || !existing.agentId) return false
+  if (!readTicketWorkStarted(existing.metadata)) return false
+  const room = await loadViewerDirectRoom(prisma, existing.thread.channel.id, {
+    organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant), userId: input.userId,
+  })
+  return room?.agentId === existing.agentId
+}
+
 export type SoftDeleteMessageResult =
   | { kind: 'deleted'; message: MessageWithReactions }
   | { kind: 'not_found' }
@@ -89,11 +116,17 @@ export const softDeleteMessage = async (
     threadId: string
     userId: string
     actorContext?: AuthorizedActionContext
+    /**
+     * The request is the person's own signed-in session (`isPersonsOwnSession`):
+     * the only one that may delete a ticket work card in their agent DM.
+     */
+    personsOwnSession?: boolean
   },
 ): Promise<SoftDeleteMessageResult> => {
   const existing = await prisma.message.findFirst({
     where: { id: input.messageId, threadId: input.threadId },
     select: { id: true, userId: true, role: true, metadata: true, deletedAt: true, requiresConfirmation: true,
+      agentId: true, rootMessageId: true,
       thread: { select: { channel: { select: {
         id: true, organizationId: true, projectId: true, teamId: true,
         type: true, systemChannelType: true,
@@ -108,8 +141,10 @@ export const softDeleteMessage = async (
   // Only the author deletes a message. Nobody else — a fellow channel member,
   // an organisation owner or admin, a team role — may remove what somebody
   // else said (`docs/standards/team-model.md` → "Who may change a project or a
-  // channel").
-  if (existing.userId !== input.userId || isAccessNotice(existing)) {
+  // channel"). The one exception: a person's own ticket work card in their
+  // agent DM (`isOwnDirectRoomTicketCard`).
+  if (isAccessNotice(existing)) return { kind: 'forbidden' }
+  if (existing.userId !== input.userId && !(await isOwnDirectRoomTicketCard(prisma, existing, input))) {
     return { kind: 'forbidden' }
   }
   if (existing.thread.channel.adminOnlyPosting && !(await canAdminPostInChannel(

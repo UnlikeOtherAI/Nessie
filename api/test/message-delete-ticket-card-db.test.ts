@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import Fastify from 'fastify'
+import { Prisma, PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { createLivePersonDisplayResolver, ensureDefaultThread } from '@nessie/team-admin'
+import { persistAgentNoticeMessage } from '@nessie/team-admin/agent-notice-message'
+import { ensureTicketWorkCard, postTicketWorkNews } from '@nessie/team-admin/ticket-work-conversation'
+
+import { registerThreadRoutes } from '../src/routes/threads.js'
+import { createGroupFromDm } from '../src/services/channel-dms.js'
+import { softDeleteMessage } from '../src/services/message-edit.js'
+
+/**
+ * The one message somebody other than its author deletes
+ * (docs/standards/team-model.md → "A message belongs to its author";
+ * docs/plans/2026-12-17-agent-conversation-organisation.md → D2): the person
+ * of a one-person agent DM deletes a ticket work card there, in their own
+ * session, through the real route, and that work's later news is not posted.
+ * Everybody else keeps the author-only rule: a teammate and an admin, who
+ * cannot open the DM; the person in another team; the person's bearer token
+ * or a paired agent acting for them; the same card in a group DM; an ordinary
+ * agent message in the same DM; and an admin asking the rule directly. The
+ * card is written by the card writer and its news by the news writer.
+ */
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('the DM\'s person deletes their ticket work card, which mutes its news; nobody else may', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const [person, teammate, admin] = await Promise.all(['person', 'teammate', 'admin'].map((name) =>
+    prisma.user.create({ data: { displayName: name, email: `card-delete-${name}-${suffix}@example.test` } })))
+  const organization = await prisma.organization.create({ data: { name: `card-delete-${suffix}` } })
+  t.after(async () => {
+    const messages = await prisma.message.findMany({
+      where: { thread: { channel: { organizationId: organization.id } } }, select: { id: true } })
+    await prisma.queueJob.deleteMany({ where: { OR: [
+      { idempotencyKey: { in: messages.flatMap((message) =>
+        [`scheduled-message:${message.id}`, `push:${message.id}`]) } },
+      { payload: { path: ['organizationId'], equals: organization.id } },
+    ] } })
+    await prisma.organization.deleteMany({ where: { id: organization.id } })
+    await prisma.user.deleteMany({ where: { id: { in: [person!.id, teammate!.id, admin!.id] } } })
+    await prisma.$disconnect()
+  })
+  await prisma.organizationMember.createMany({ data: [
+    { organizationId: organization.id, userId: person!.id, role: 'member' },
+    { organizationId: organization.id, userId: teammate!.id, role: 'member' },
+    { organizationId: organization.id, userId: admin!.id, role: 'admin' },
+  ] })
+  const project = await prisma.project.create({ data: { name: `Cards ${suffix}`, organizationId: organization.id } })
+  await prisma.projectMember.create({ data: { projectId: project.id, userId: person!.id } })
+  const team = await prisma.team.create({ data: { name: 'Team', projectId: project.id } })
+  await prisma.teamMember.createMany({ data: [person!, teammate!].map((user) => ({ teamId: team.id, userId: user.id })) })
+  const otherProject = await prisma.project.create({ data: { name: 'Other', organizationId: organization.id } })
+  const otherTeam = await prisma.team.create({ data: { name: 'Other team', projectId: otherProject.id } })
+  const agent = await prisma.agent.create({ data: {
+    name: 'Scout', organizationId: organization.id, teamId: team.id, projectId: project.id, role: 'assistant',
+    visibility: 'team',
+  } })
+  // The ticket, and the work the person's move started on it, in a project room.
+  const room = await prisma.channel.create({ data: { label: 'engineering', slug: `engineering-${suffix}`,
+    organizationId: organization.id, projectId: project.id, teamId: team.id } })
+  const task = await prisma.task.create({ data: { organizationId: organization.id, projectId: project.id,
+    title: 'Fix login redirect' } })
+  const workThread = await prisma.thread.create({ data: { channelId: room.id, agentId: agent.id } })
+  const work = await prisma.agentTicketWork.create({ data: {
+    organizationId: organization.id, triggerId: null, agentId: agent.id, taskId: task.id, projectId: project.id,
+    threadId: workThread.id, status: 'active', startedByUserId: person!.id,
+  } })
+
+  // The card, as its writer posts it in the person's DM with the agent, and one piece of news under it.
+  const card = await prisma.$transaction((tx) =>
+    ensureTicketWorkCard(tx, { organizationId: organization.id, workId: work.id, push: 'none' }))
+  assert.equal(card.outcome, 'card')
+  if (card.outcome !== 'card') return
+  assert.equal(card.personUserId, person!.id)
+  const news = (key: string) => prisma.$transaction((tx) => postTicketWorkNews(tx,
+    { organizationId: organization.id, workId: work.id, event: 'finished', key, push: 'none' }))
+  assert.equal(await news('before'), 'posted')
+  const cardRow = await prisma.message.findUniqueOrThrow({ where: { id: card.messageId } })
+
+  // An ordinary agent message in the same DM, and the same card in a group DM the person started from it.
+  const generalId = await ensureDefaultThread(prisma, card.channelId)
+  const ordinaryId = randomUUID()
+  const group = await createGroupFromDm(prisma, { dmChannelId: card.channelId, newUserId: teammate!.id,
+    currentUserId: person!.id })
+  assert.ok(group)
+  const groupThreadId = await ensureDefaultThread(prisma, group.id)
+  const groupCardId = randomUUID()
+  await prisma.$transaction(async (tx) => {
+    await persistAgentNoticeMessage(tx, { messageId: ordinaryId, agentId: agent.id, channelId: card.channelId,
+      threadId: generalId, organizationId: organization.id, content: 'Morning summary.', basis: [],
+      privateSources: [], push: 'none' })
+    await persistAgentNoticeMessage(tx, { messageId: groupCardId, agentId: agent.id, channelId: group.id,
+      threadId: groupThreadId, organizationId: organization.id, content: cardRow.content, basis: [],
+      privateSources: [], metadata: cardRow.metadata as Prisma.InputJsonObject, push: 'none' })
+  })
+
+  let signedIn: { userId: string; role: 'member' | 'admin'; teamId: string } =
+    { userId: person!.id, role: 'member', teamId: team.id }
+  let via: 'session' | 'bearer' | 'credential' = 'session'
+  const published: string[] = []
+  const actorContext = () => ({
+    actionContext: { requestId: randomUUID(), ...(via === 'credential' ? { agentCredentialId: randomUUID() } : {}) },
+    actor: { actorId: signedIn.userId, actorType: 'user', roles: [signedIn.role] },
+    tenant: { organizationId: organization.id, teamId: signedIn.teamId },
+  }) as unknown as AuthorizedActionContext
+  const app = Fastify({ logger: false })
+  app.addHook('onRequest', async (request) => {
+    if (via === 'session') request.authenticatedWith = 'session'
+  })
+  registerThreadRoutes(app, {
+    allowedCorsOrigins: [],
+    buildChannelRealtimeScopes: () => [],
+    config: { mode: 'selfHosted' },
+    personDisplays: createLivePersonDisplayResolver(),
+    prisma,
+    realtimeHub: { publishWs: async (_scopes: unknown, input: { event: string }) => {
+      published.push(input.event)
+      return input
+    } },
+    requireActorContext: actorContext,
+  } as unknown as Parameters<typeof registerThreadRoutes>[1])
+  await app.ready()
+  t.after(() => app.close())
+
+  const remove = (threadId: string, messageId: string) =>
+    app.inject({ method: 'DELETE', url: `/api/v1/messaging/threads/${threadId}/messages/${messageId}` })
+  const refused = async (threadId: string, messageId: string, status: number, label: string) => {
+    const response = await remove(threadId, messageId)
+    assert.equal(response.statusCode, status, `${label}: ${response.body}`)
+    const row = await prisma.message.findUniqueOrThrow({ where: { id: messageId } })
+    assert.equal(row.deletedAt, null, `${label}: nothing was deleted`)
+  }
+
+  // ── Another member, an admin, and the person in another team cannot open the DM ──
+  for (const other of [
+    { userId: teammate!.id, role: 'member' as const, teamId: team.id },
+    { userId: admin!.id, role: 'admin' as const, teamId: team.id },
+    { userId: person!.id, role: 'member' as const, teamId: otherTeam.id },
+  ]) {
+    signedIn = other
+    await refused(card.threadId, card.messageId, 404, `${other.userId} in ${other.teamId}`)
+  }
+  signedIn = { userId: person!.id, role: 'member', teamId: team.id }
+
+  // ── An admin asking the rule itself, even claiming their own session, is not the DM's person ──
+  const asAdmin = { actionContext: { requestId: randomUUID() },
+    actor: { actorId: admin!.id, actorType: 'user', roles: ['admin'] },
+    tenant: { organizationId: organization.id, teamId: team.id } } as unknown as AuthorizedActionContext
+  assert.equal((await softDeleteMessage(prisma, { messageId: card.messageId, threadId: card.threadId,
+    userId: admin!.id, actorContext: asAdmin, personsOwnSession: true })).kind, 'forbidden')
+
+  // ── The person, but through their token or a program acting for them ──
+  for (const door of ['bearer', 'credential'] as const) {
+    via = door
+    await refused(card.threadId, card.messageId, 403, door)
+  }
+  via = 'session'
+
+  // ── The person, on anything but their card in their own DM ──
+  await refused(generalId, ordinaryId, 403, 'an ordinary agent message')
+  await refused(groupThreadId, groupCardId, 403, 'the card in a group DM')
+  signedIn = { userId: teammate!.id, role: 'member', teamId: team.id }
+  await refused(groupThreadId, groupCardId, 403, 'the group DM\'s other member')
+  signedIn = { userId: person!.id, role: 'member', teamId: team.id }
+  assert.deepEqual(published, [], 'a refusal announces nothing')
+
+  // ── The person deletes their card: its news stops there ──
+  const deleted = await remove(card.threadId, card.messageId)
+  assert.equal(deleted.statusCode, 200, deleted.body)
+  const tombstone = await prisma.message.findUniqueOrThrow({ where: { id: card.messageId } })
+  assert.ok(tombstone.deletedAt)
+  assert.equal(tombstone.content, '')
+  assert.deepEqual(published, ['message.deleted'])
+  assert.equal(await news('after'), 'skipped', 'no news under a deleted card')
+  const again = await prisma.$transaction((tx) =>
+    ensureTicketWorkCard(tx, { organizationId: organization.id, workId: work.id, push: 'none' }))
+  assert.deepEqual(again, { outcome: 'none', reason: 'muted' }, 'and no fresh card')
+  assert.equal(await prisma.message.count({ where: { rootMessageId: card.messageId } }), 1,
+    'the news already posted stays under it')
+})

@@ -25,6 +25,7 @@ import {
   UpdateThreadMessageBodySchema,
 } from '../contracts/messaging.js'
 import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { isPersonsOwnSession } from '../lib/person-session.js'
 import { softDeleteMessage, updateMessage } from '../services/message-edit.js'
 import {
   listThreadMessages,
@@ -469,12 +470,14 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
-    // Only the author may delete a message; `softDeleteMessage` decides.
+    // Only the author may delete a message, or a person their own ticket work
+    // card in their agent DM, in their own session; `softDeleteMessage` decides.
     const result = await softDeleteMessage(prisma, {
       messageId,
       threadId: thread.id,
       userId: actorContext.actor.actorId,
       actorContext,
+      personsOwnSession: isPersonsOwnSession(request, actorContext),
     })
     if (result.kind === 'not_found') {
       sendApiError(reply, 404, 'MESSAGE_NOT_FOUND', 'Message not found')
