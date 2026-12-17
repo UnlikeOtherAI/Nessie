@@ -187,7 +187,7 @@ export const registerMcpEndpointRoutes = (
       }
 
       const entries = (Array.isArray(request.body) ? request.body : [request.body]) as Array<{
-        method?: string; params?: { name?: string; arguments?: { name?: unknown } }
+        method?: string; params?: { name?: string; arguments?: { teamId?: unknown; name?: unknown } }
       } | null>
       const calls = entries.flatMap(rpc => rpc?.method === 'tools/call' && rpc.params ? [rpc.params] : [])
       for (const call of calls) {
