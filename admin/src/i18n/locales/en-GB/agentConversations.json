@@ -1,6 +1,14 @@
 {
   "starting": "Starting…",
   "newConversation": "New conversation",
+  "source": {
+    "schedule": "Scheduled updates",
+    "event": "Event updates",
+    "project": "Project work",
+    "workflow": "Workflow updates",
+    "crm_watches": "Watched records",
+    "newsletter_subscribers": "Newsletter subscribers"
+  },
   "home": {
     "starterQuestion": "What can you help me with?",
     "talkWith": "Talk with {{name}}",

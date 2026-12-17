@@ -1,6 +1,14 @@
 {
   "starting": "Démarrage…",
   "newConversation": "Nouvelle conversation",
+  "source": {
+    "schedule": "Mises à jour planifiées",
+    "event": "Mises à jour d’événements",
+    "project": "Travail sur le projet",
+    "workflow": "Mises à jour du workflow",
+    "crm_watches": "Fiches suivies",
+    "newsletter_subscribers": "Abonnés à la newsletter"
+  },
   "home": {
     "starterQuestion": "Comment peux-tu m’aider ?",
     "talkWith": "Parler à {{name}}",

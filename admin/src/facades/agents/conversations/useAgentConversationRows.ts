@@ -49,6 +49,13 @@ export const useAgentConversationRows = ({
       ? { channelId: roomId, pageSize: pageSize ?? null, search }
       : null,
   })
+  // Ticket work and document reviews are workspaces the server leaves out of
+  // a conversation list; across every room (the agent's Activity page) their
+  // folds are read on their own, filtered by the server
+  // (docs/plans/2026-12-17-agent-conversation-organisation.md → D2).
+  const workRoom = (work: 'ticket' | 'document') => ({ channelId: null, pageSize: pageSize ?? null, search, work })
+  const ticketQuery = useAgentConversations(agentId, { enabled: roomId === null, room: workRoom('ticket') })
+  const documentQuery = useAgentConversations(agentId, { enabled: roomId === null, room: workRoom('document') })
   const searching = search.trim().length > 0
   // The conversation on screen is listed by the server once something has
   // been said in it. Until then it is only this reader's, and only while they
@@ -69,8 +76,16 @@ export const useAgentConversationRows = ({
   const visible = hideEmptyRooms
     ? query.data.filter((row) => !row.isGeneral || row.lastActivityAt !== null) : query.data
   const rows = standing ? [standing, ...visible] : visible
+  const window = conversationRowWindow({ activeThreadId, rows, limit: requestedLimit, hasNextPage: query.hasNextPage })
+  if (roomId !== null) return { ...window, query, searching }
+  const tickets = ticketQuery.data
+  const documents = documentQuery.data.filter((row) => !row.ticket)
   return {
-    ...conversationRowWindow({ activeThreadId, rows, limit: requestedLimit, hasNextPage: query.hasNextPage }),
+    ...window,
+    tickets,
+    documents,
+    ticketsOnScreen: tickets.some((row) => row.id === activeThreadId),
+    documentsOnScreen: documents.some((row) => row.id === activeThreadId),
     query,
     searching,
   }
