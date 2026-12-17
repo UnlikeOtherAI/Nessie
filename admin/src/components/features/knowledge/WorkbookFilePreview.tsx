@@ -26,7 +26,8 @@ const columnName = (index: number): string => {
 }
 
 /** The file pane owns the preview and its fixed footer; URL state preserves the selected sheet and rows. */
-export const useWorkbookFilePreview = (pageId?: string, version?: KnowledgeVersionRecord, options?: {
+export const useWorkbookFilePreview = (pageId?: string,
+  version?: Pick<KnowledgeVersionRecord, 'id' | 'draftRevision'>, options?: {
   page: KnowledgePageRecord; canWrite: boolean
 }) => {
   const { t } = useTranslation('knowledgeContent')
