@@ -36,9 +36,10 @@ and page locks and returns `AGENT_CORE_STALE` when either version moved. The aud
 chain records the person, deciding credential and the reviewed version or
 frozen action hash in the decision transaction.
 
-
 Revoking a paired connection prevents new decisions. A committed decision
-still delivers through the shared effect path, subject to the action's
-current human authority and policy. If that authority is definitively denied,
-delivery records a terminal refusal and closes any run waiting on the
-approval. Temporary authority failures remain retryable.
+still delivers through the shared effect path while the original resolver
+retains human access to the selected team and the action is still permitted.
+Delivery checks that access independently of the connection. If the resolver
+loses team or organisation access, delivery records a terminal refusal and
+closes any run waiting on the approval. Temporary authority failures remain
+retryable.

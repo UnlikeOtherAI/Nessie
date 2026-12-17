@@ -410,26 +410,41 @@ if (process.env.NESSIE_NESTED_RESOURCE_EVIDENCE) {
 }
 
 
-for (const membershipEnded of [false, true]) {
-  runDatabaseTest('delivery settles a committed paired approval after credential revocation, membership ended: '
-    + membershipEnded, async t => {
+for (const ended of ['connection only', 'connection and team membership', 'connection and organisation membership'] as const) {
+  runDatabaseTest('delivery settles a committed paired approval after losing ' + ended, async t => {
     const prisma = new PrismaClient()
     const seed = await seedTeam(prisma)
-    t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
+    const resolver = await prisma.user.create({ data: { email: `resolver-${randomUUID()}@example.test` } })
+    t.after(async () => {
+      await cleanup(prisma, seed)
+      await prisma.user.delete({ where: { id: resolver.id } })
+      await prisma.$disconnect()
+    })
+    await prisma.organizationMember.create({ data: {
+      organizationId: seed.organizationId, userId: resolver.id, role: 'owner',
+    } })
+    await prisma.teamMember.create({ data: { teamId: seed.teamId, userId: resolver.id, role: 'owner' } })
     const { approval, run } = await seedSuspendedApproval(prisma, seed)
     const credential = await prisma.agentAccessCredential.create({ data: {
-      organizationId: seed.organizationId, teamId: seed.teamId, projectId: seed.projectId, userId: seed.userId,
+      organizationId: seed.organizationId, teamId: seed.teamId, projectId: seed.projectId, userId: resolver.id,
       label: 'Revoked approval credential', tokenPrefix: 'nag1_test', tokenHash: randomUUID(),
       scopes: ['approvals_write'], tokenVersion: 0, expiresAt: new Date(Date.now() + 60_000),
     } })
-    const actor = actorFor(seed)
+    const actor = actorFor({ ...seed, userId: resolver.id })
     await prisma.approvalRequest.update({ where: { id: approval.id }, data: {
-      status: 'approved', resolution: 'approved', resolverId: seed.userId, resolvedAt: new Date(),
+      status: 'approved', resolution: 'approved', resolverId: resolver.id, resolvedAt: new Date(),
       effectActorContext: { ...actor, actionContext: { ...actor.actionContext, agentCredentialId: credential.id } },
     } })
     await prisma.agentAccessCredential.update({ where: { id: credential.id }, data: { revokedAt: new Date() } })
-    if (membershipEnded) await prisma.organizationMember.updateMany({
-      where: { organizationId: seed.organizationId, userId: seed.userId }, data: { deactivatedAt: new Date() },
+    if (ended === 'connection and team membership') {
+      await prisma.teamMember.delete({ where: { teamId_userId: { teamId: seed.teamId, userId: resolver.id } } })
+      const member = await prisma.organizationMember.findUniqueOrThrow({
+        where: { organizationId_userId: { organizationId: seed.organizationId, userId: resolver.id } },
+      })
+      assert.equal(member.deactivatedAt, null)
+    }
+    if (ended === 'connection and organisation membership') await prisma.organizationMember.updateMany({
+      where: { organizationId: seed.organizationId, userId: resolver.id }, data: { deactivatedAt: new Date() },
     })
     await sweepApprovalEffects(prisma)
     const settled = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval.id } })
@@ -437,7 +452,7 @@ for (const membershipEnded of [false, true]) {
     assert.ok(settled.effectCompletedAt, settled.resolutionNote ?? 'effect did not settle')
     assert.equal(settled.effectRetryAt, null)
     assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
-    assert.equal(await prisma.run.count({ where: { continuationOfRunId: run.id } }), membershipEnded ? 0 : 1)
-    if (membershipEnded) assert.match(settled.resolutionNote ?? '', /effect refused/)
+    assert.equal(await prisma.run.count({ where: { continuationOfRunId: run.id } }), ended === 'connection only' ? 1 : 0)
+    if (ended !== 'connection only') assert.match(settled.resolutionNote ?? '', /effect refused/)
   })
 }
