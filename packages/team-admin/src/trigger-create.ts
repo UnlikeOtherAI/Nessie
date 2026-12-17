@@ -128,6 +128,8 @@ export const createAgentTrigger = async (
     launchOrigin?: ScheduledTriggerLaunchOrigin
     privateVisibilityRefusal?: string
     repository?: { source: RepositorySource; key: string }
+    /** A mailbox rule's routing, server-owned, so the row is a mailbox rule from its first write. */
+    mailboxRouting?: { accountId: string; source: 'mailbox' | 'provider'; teamId: string }
   } = {},
 ): Promise<AgentTriggerRecord | null> => {
   // The surfaces refuse an unreleased type with its own sentence first; this
@@ -210,9 +212,16 @@ export const createAgentTrigger = async (
   const authorship = authorUserId ? { authorUserId } : {}
   const launchIdentity = launchOrigin ? { createdByUserId: launchOrigin.userId, launchOrigin }
     : authorizerOrigin ? { authorizerOrigin } : {}
+  // A mailbox rule is its author's whatever its visibility: the routing and the
+  // launch identity are written together, never patched on afterwards.
+  if (trusted.mailboxRouting && !trusted.launchOrigin) return null
+  const mailboxRule = trusted.mailboxRouting && trusted.launchOrigin
+    ? { createdByUserId: trusted.launchOrigin.userId, launchOrigin: trusted.launchOrigin,
+      mailboxRouting: trusted.mailboxRouting }
+    : {}
   const normalizedConfig = input.type === 'webhook'
     ? { ...ensureWebhookConfig(clientConfig), ...authorship, ...launchIdentity }
-    : { ...clientConfig, ...authorship, ...launchIdentity }
+    : { ...clientConfig, ...authorship, ...launchIdentity, ...mailboxRule }
 
   if (input.type === 'webhook') await validateSentryWebhookSettings(prisma, {
     config: normalizedConfig, actorContext: trusted.actorContext, signingSecret: input.webhookSigningSecret,
