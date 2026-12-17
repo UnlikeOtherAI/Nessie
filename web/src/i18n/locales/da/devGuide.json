@@ -6,6 +6,7 @@
   "where": {
     "title": "Sådan finder du det",
     "items": [
+      "Åbn Arbejde under Dev, og vælg Arbejdsgange. Start med en skabelon eller et tomt lærred. Tryk på et trin for at redigere det. Gem kladden, og udgiv en version. Rediger sagens plan under dens afhængigheder.",
       "Åbn <strong>Dev</strong> i hovedsidepanelet under <strong>Projekter</strong>. Den åbner på <strong>Arbejde</strong>.",
       "Devs menu har tre sider, <strong>Arbejde</strong>, <strong>Maskiner</strong> og <strong>Fejlende CI</strong>, og derefter <strong>Har brug for dig</strong> og <strong>Tickets i gang</strong> med en række pr. ticket. Kodesessionerne på dine computere står efter dem.",
       "På en telefon åbner Dev på sin menu. Vælg <strong>Arbejde</strong> eller et ticket derfra.",

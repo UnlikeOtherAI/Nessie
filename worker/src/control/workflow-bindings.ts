@@ -30,6 +30,7 @@ type WorkflowStepSnapshot = {
 export type WorkflowBindingContext = {
   /** W0: refs the workflow's own bindings marked secret. Never leave a sink. */
   taintedRefs?: ReadonlySet<string>
+  live?: Partial<Record<'ticket' | 'current' | 'run' | 'trigger', unknown>>
   workflowBindings: unknown
   workflowConfig: unknown
   workflowInput: unknown
@@ -38,6 +39,7 @@ export type WorkflowBindingContext = {
 
 export const buildWorkflowBindingContext = (input: {
   stepSnapshots: Record<string, WorkflowStepSnapshot>
+  live?: Partial<Record<'ticket' | 'current' | 'run' | 'trigger', unknown>>
   workflowBindings: unknown
   workflowConfig: unknown
   workflowInput: unknown
@@ -66,6 +68,7 @@ const getPathValue = (value: unknown, path: string[]): unknown => {
       return undefined
     }
 
+    if (!Object.hasOwn(current, segment)) return undefined
     current = (current as Record<string, unknown>)[segment]
   }
 
@@ -76,6 +79,9 @@ const resolveWorkflowBindingScope = (
   reference: WorkflowBindingScope,
   context: WorkflowBindingContext & { taintedRefs: ReadonlySet<string> },
 ): unknown => {
+  if (reference.kind === 'live') {
+    return redactWorkflowSecretValues(getPathValue(context.live?.[reference.scope], reference.path), context.taintedRefs)
+  }
   if (reference.kind === 'workflow') {
     const source =
       reference.scope === 'config'
@@ -138,6 +144,7 @@ const formatBindingExpression = (segments: string[]): string => segments.join('.
 export const buildWorkflowWhenDocument = (
   context: WorkflowBindingContext & { taintedRefs: ReadonlySet<string> },
 ): Record<string, unknown> => ({
+  ...context.live,
   steps: Object.fromEntries(
     Object.entries(context.stepSnapshots).map(([stepId, snapshot]) => [
       stepId,

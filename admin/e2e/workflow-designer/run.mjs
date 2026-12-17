@@ -15,7 +15,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  *   sequence an agent wrote with no canvas data opens as a left-to-right
  *   chain with its trigger first;
  * - the wheel pans, Shift + wheel pans sideways, Ctrl + wheel zooms around
- *   the pointer and stops at 200% and 40%, two fingers pinch, a drag on the
+ *   the pointer and stops at 200% and 20%, two fingers pinch, a drag on the
  *   background pans without touching the selection, and the keyboard has
  *   `-`, `0` and `1`;
  * - the zoom cluster's four controls do what they say, and are 44 px under
@@ -23,7 +23,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
  * - a step dragged at 50% moves twice the pointer's distance in world
  *   units, and that position is what the next autosave writes;
  * - a click on a step opens its settings beside the canvas and a click on the
- *   background closes them, on a tablet too; a phone draws no designer at
+ *   background closes them, on a tablet too; a phone draws the designer at
  *   all — its address says why and offers Back;
  * - Add step — from the header and from the empty canvas — places the chosen
  *   step in the middle of the view and selects it;
@@ -128,7 +128,7 @@ try {
     const canvas = await page.getByTestId('workflow-canvas').boundingBox()
     assert.ok(allInside(await nodeBoxes(page), canvas), 'every step is on screen after opening')
     const fitted = await readViewport(page)
-    assert.ok(fitted.zoom < 1 && fitted.zoom >= 0.4, `fit shrank the view to ${fitted.zoom}`)
+    assert.ok(fitted.zoom < 1 && fitted.zoom >= 0.2, `fit shrank the view to ${fitted.zoom}`)
     assert.equal(await page.getByTestId('workflow-step-settings').count(), 0, 'nothing is selected on open')
     await shoot(page, 'desktop-saved')
 
@@ -167,7 +167,7 @@ try {
     await page.keyboard.down('Control')
     for (let notch = 0; notch < 20; notch += 1) await page.mouse.wheel(0, 100)
     await page.keyboard.up('Control')
-    assert.equal(await readZoomLabel(page), '40%', 'zooming out stops at 40%')
+    assert.equal(await readZoomLabel(page), '20%', 'zooming out stops at 20%')
 
     // The cluster: fit, then 100%, then one step either way.
     await page.getByRole('button', { name: 'Show every step' }).click()
@@ -495,9 +495,6 @@ try {
   }
   await tablet.close()
 
-  // A phone does not draw the designer: its address says so and offers Back,
-  // and nothing on a phone points at it (the list and the chat card hide their
-  // doorways through the same answer).
   const phone = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } })
   phone.setDefaultNavigationTimeout(300_000)
   for (const scenario of ['saved', 'empty']) {
@@ -505,13 +502,11 @@ try {
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
     await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=${scenario}`)
-    await page.getByTestId('workflow-designer-unavailable').waitFor({ timeout: 300_000 })
-    await page.getByText('The workflow designer needs a larger screen', { exact: false }).waitFor()
-    assert.equal(await page.getByTestId('workflow-canvas').count(), 0, 'no canvas on a phone')
-    assert.equal(await page.locator('[data-workflow-palette]').count(), 0, 'no palette on a phone')
+    await page.getByTestId('workflow-canvas').waitFor({ timeout: 300_000 })
+    assert.equal(await page.getByTestId('workflow-canvas').count(), 1)
     if (scenario === 'saved') {
       await page.getByText('Kubernetes release watch').waitFor()
-      await shoot(page, 'phone-unavailable')
+      await shoot(page, 'phone-canvas')
     }
     await page.getByRole('button', { name: /Back/ }).click()
     await page.getByTestId('left-to').waitFor()

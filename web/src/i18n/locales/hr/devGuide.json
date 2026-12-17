@@ -6,6 +6,7 @@
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
+      "U odjeljku Dev otvorite Rad i odaberite Tijekovi rada. Počnite od predloška ili praznog platna. Dodirnite korak za uređivanje. Spremite skicu i objavite verziju. Plan tiketa uredite u njegovim ovisnostima.",
       "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
       "Izbornik odjeljka Dev ima tri stranice, <strong>Rad</strong>, <strong>Strojevi</strong> i <strong>CI koji ne prolazi</strong>, zatim <strong>Trebaju vas</strong> i <strong>Zadaci u tijeku</strong> s jednim retkom po zadatku. Nakon njih navedene su programske sesije na vašim računalima.",
       "Na telefonu se Dev otvara na svom izborniku. Ondje odaberite <strong>Rad</strong> ili zadatak.",

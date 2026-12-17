@@ -6,6 +6,7 @@
   "where": {
     "title": "Hvar þú finnur það",
     "items": [
+      "Í Dev skaltu opna Vinna og velja Verkflæði. Byrjaðu með sniðmáti eða á auðum fleti. Pikkaðu á skref til að breyta því. Vistaðu drögin og birtu útgáfu. Breyttu áætlun verkbeiðninnar undir tengslum hennar við önnur verk.",
       "Opnaðu <strong>Dev</strong> í aðalhliðarstikunni, fyrir neðan <strong>Projects</strong> (Verkefni). Það opnast á <strong>Work</strong> (Vinna).",
       "Valmynd Dev er með þrjár síður, <strong>Work</strong>, <strong>Machines</strong> (Vélar) og <strong>Failing CI</strong> (CI sem mistekst), og svo <strong>Needs you</strong> (Þarfnast þín) og <strong>Tickets in progress</strong> (Verkmiðar í vinnslu) með einni línu fyrir hvern verkmiða. Forritunarlotur á tölvunum þínum koma þar á eftir.",
       "Í síma opnast Dev á valmyndinni. Veldu <strong>Work</strong> eða verkmiða þaðan.",

@@ -22,6 +22,7 @@ export const DEV_THREAD_TOOLS = [
     + 'Use the offered effortOptionId for effort. Retry a lost reply with the identical arguments and key. '
     + 'Never ask the writer to install tools, use personal credentials, open another PR or merge.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' },
+      workUnitId: { type: 'string', format: 'uuid', description: 'An admitted work unit of this ticket.' },
       t3ProjectId: { type: 'string', description: 'The T3 project id in that environment.' }, requestKey, message,
       title: { type: 'string' }, sourceDelegationIds, role: { type: 'string', enum: ['implementer'] }, modelSelection,
       workspaceStrategy: { type: 'object', properties: { type: { type: 'string', enum: ['worktree'] } }, required: ['type'] },

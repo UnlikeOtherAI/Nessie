@@ -6,6 +6,7 @@
   "where": {
     "title": "Waar je het vindt",
     "items": [
+      "Open in Dev de pagina Werk en kies Werkstromen. Begin met een sjabloon of een leeg canvas. Tik op een stap om die te bewerken. Sla het concept op en publiceer een versie. Bewerk het ticketplan bij de afhankelijkheden van het ticket.",
       "Open <strong>Dev</strong> in de hoofdzijbalk, onder <strong>Projects</strong> (Projecten). Het opent op <strong>Work</strong> (Werk).",
       "Het menu van Dev heeft drie pagina’s, <strong>Work</strong>, <strong>Machines</strong> en <strong>Failing CI</strong> (Mislukte CI), daarna <strong>Needs you</strong> (Wacht op jou) en <strong>Tickets in progress</strong> (Tickets in uitvoering) met één rij per ticket. Daaronder staan de codesessies op je computers.",
       "Op een telefoon opent Dev op het menu. Kies daar <strong>Work</strong> of een ticket.",

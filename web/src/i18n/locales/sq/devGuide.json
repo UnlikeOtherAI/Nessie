@@ -6,6 +6,7 @@
   "where": {
     "title": "Ku ta gjeni",
     "items": [
+      "Te Dev, hapni Punën dhe zgjidhni Rrjedhat e punës. Nisni me një shabllon ose kanavacë bosh. Prekni një hap për ta ndryshuar. Ruani draftin dhe publikoni një version. Ndryshoni planin e kërkesës te varësitë e saj.",
       "Hapni <strong>Dev</strong> në shiritin kryesor anësor, poshtë <strong>Projektet</strong>. Hapet te <strong>Puna</strong>.",
       "Menuja e Dev ka tri faqe, <strong>Puna</strong>, <strong>Makinat</strong> dhe <strong>CI që dështon</strong>, pastaj <strong>Kanë nevojë për ju</strong> dhe <strong>Biletat në proces</strong> me një rresht për çdo biletë. Pas tyre renditen seancat e kodimit në kompjuterët tuaj.",
       "Në telefon, Dev hapet te menuja e vet. Zgjidhni aty <strong>Puna</strong> ose një biletë.",

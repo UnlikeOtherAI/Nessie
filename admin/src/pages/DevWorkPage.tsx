@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 
 import { useNoComputersYet } from '../components/features/dev/dashboard/useComputerReadings'
@@ -23,6 +24,8 @@ const VIEWS = ['open', 'done'] as const
  */
 export const DevWorkPage = ({ doorway = false }: { doorway?: boolean }) => {
   const { t } = useTranslation('dev')
+  const open = useOpenRoute()
+  const { t: workflow } = useTranslation('workflows')
   const layout = useNavigationLayout()
   const [view, setView] = useTabParam('view', VIEWS, 'open')
   const work = useDevWork(view)
@@ -35,7 +38,10 @@ export const DevWorkPage = ({ doorway = false }: { doorway?: boolean }) => {
   const firstTime = noComputers && view === 'open' && work.isSuccess && items.length === 0
   return (
     <div className={`flex h-full min-h-0 flex-col ${firstTime ? SETUP_DOORWAY_PAGE_CLASS : ''}`}>
-      <ScreenHeader leading={<Icon name="code" />} title={t('work.title')} />
+      <ScreenHeader leading={<Icon name="code" />} title={t('work.title')} actions={[{
+        id: 'workflows', label: workflow('workflows'), priority: 85,
+        onSelect: () => void open('/admin/automations/workflows/designer?schema=2'),
+      }]} />
       <PageBody className={firstTime ? SETUP_DOORWAY_BODY_CLASS : undefined}>
         {firstTime ? <DevComputerDoorway /> : (
           <div className="grid min-w-0 gap-6">

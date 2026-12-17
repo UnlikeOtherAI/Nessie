@@ -92,6 +92,7 @@ export const writerSelection = z.object({
 }).strict().transform(choice => ({ ...choice, options: [...choice.options].sort((a, b) =>
   a.id < b.id ? -1 : a.id === b.id ? 0 : 1) }))
 export const startArgs = z.object({
+  workUnitId: id.optional(),
   taskId: id, environmentId: id, t3ProjectId: field, requestKey: id, role: z.literal('implementer'),
   title: z.string().trim().min(1).max(300), message: z.string().trim().min(1).max(20_000),
   modelSelection: writerSelection, alternatives: z.array(writerSelection).max(8).default([]),

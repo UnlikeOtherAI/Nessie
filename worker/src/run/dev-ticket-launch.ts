@@ -65,7 +65,15 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   if (prior && prior.credentialDigest !== plan.credentialDigest) throw new Error('The unresolved launch belongs to an earlier sign-in.')
   const sealedStart = encryptWithKeyRing(toEncryptionKeyRing(ring),
     AT_REST_SECRET_PURPOSE.executorCommand, JSON.stringify(input))
-  const branch = 'nessie/' + taskId + '/' + workId
+  const canonicalRepository = route.repository.host.toLowerCase() + '/' + route.repository.repositoryId
+  const branch = 'nessie/' + taskId + '/' + (input.workUnitId ?? workId)
+  if (input.workUnitId) {
+    const unit = await prisma.workUnit.findFirst({ where: {
+      id: input.workUnitId, repository: canonicalRepository, workspace: input.t3ProjectId, branch,
+      run: { taskId, status: { in: ['pending', 'running'] }, revision: { definition: { organizationId, teamId } } },
+    } })
+    if (!unit) throw new Error('The work unit no longer targets this ticket and workspace.')
+  }
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
   const intent: LaunchIntent = { sealedStart, transfer, grant, policy: digest(route), launchLineage: lineage,
     instanceId: env.instanceId, environmentId,
@@ -78,7 +86,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       title: input.title, remoteProjectId: input.t3ProjectId, requestDigest, credentialDigest: plan.credentialDigest },
     async (tx, id, machineId) => {
       if (machineId !== route.machineId || !await reserveTicketWriter(tx, { ...fence, id, source: 't3',
-        machineId, requestKey, branch, intent, transfer })) throw new Error('This ticket already has a writer. Reconcile the original session.')
+        machineId, requestKey, branch, intent, transfer, canonicalRepository, workUnitId: input.workUnitId })) throw new Error('This ticket already has a writer. Reconcile the original session.')
       if (input.coordination) {
         await readTicketSpecialistSources(tx, fence, sourceIds, true)
         await registerCoordination(tx, coordinationScope({ ...fence, id }), ctx.run.id,

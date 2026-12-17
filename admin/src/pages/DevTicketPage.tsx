@@ -33,6 +33,7 @@ export const DevTicketPage = () => {
   const { t, i18n } = useTranslation('dev')
   const ticket = useDevTicket(taskId)
   const openRoute = useOpenRoute()
+  const { t: workflow } = useTranslation('workflows')
   const locale = i18n.resolvedLanguage ?? i18n.language
   const data = ticket.data
   const reason = data ? stageReasonText(data.stageReason, t) : null
@@ -40,6 +41,8 @@ export const DevTicketPage = () => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
         actions={data ? [
+          { id: 'workflow', label: workflow('v2.ticket'), priority: 75,
+            onSelect: () => void openRoute('/admin/automations/workflows/designer?schema=2&view=ticket&ticket=' + taskId) },
           { id: 'ticket', kind: 'link' as const, href: data.ticketPath, label: t('ticket.openTicket'), priority: 90 },
           ...(data.threadPath ? [{
             id: 'thread', kind: 'link' as const, href: data.threadPath, label: t('ticket.openConversation'), priority: 80,

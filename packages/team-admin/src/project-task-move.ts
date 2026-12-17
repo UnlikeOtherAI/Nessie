@@ -1,3 +1,4 @@
+import { guardWorkflowMove, type WorkflowMovePolicy } from './workflow-done.js'
 import { privateTicketOwnerGrantForActor } from '@nessie/runtime'
 import type { TicketWorkMergeEvidence } from '@nessie/executor-manage'
 import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
@@ -116,6 +117,7 @@ export const moveProjectTaskToColumn = async (
     taskId: string
     organizationId: string
     columnId: string
+    workflowMove?: WorkflowMovePolicy
     /**
      * The person moving it, or null for an agent with no person behind it
      * (a `ticket.work` run), which then names itself with `agentId` and
@@ -277,6 +279,12 @@ export const moveProjectTaskToColumn = async (
     const changesBoard = leaving.home?.id !== column.board.id
     if (!mergedWork && !existing.externalLink && target === 'done' && await requiresTicketDelivery(tx, existing.id, input.origin)) return null
     if (mergedWork && (changesBoard || column.category !== 'done' || !await mergedWork.beforeMove(tx))) return null
+    const override = input.workflowMove && await guardWorkflowMove(tx, {
+      ...input, projectId: scope.projectId, homeBoardId: leaving.home?.id,
+      category: column.category, policy: input.workflowMove,
+    })
+    if (override) await recordTaskEvent(tx, { taskId: existing.id, eventType: 'comment_added',
+      payload: { ...authorship, commentId: override.id }, scope })
     const materializesBoard = leaving.boardId !== column.board.id
     // Nothing of the tree leaves with it: an epic holding tickets is refused,
     // a child leaves its epic (`parent_changed`, `moved_board`).
@@ -295,6 +303,7 @@ export const moveProjectTaskToColumn = async (
           status: confirmedStatus ?? existing.status, externalLink: confirmation },
         data: { status: confirmedStatus ?? target as TaskStatus, ...boardData },
       })
+      if (count === 0 && override) throw new Error('Workflow move lost its ticket lock')
       if (count === 0) return null
       await recordTaskEvent(tx, {
         taskId: existing.id,

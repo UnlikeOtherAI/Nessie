@@ -6,6 +6,7 @@
   "where": {
     "title": "Wo Sie es finden",
     "items": [
+      "Öffne in Dev unter Arbeit die Workflows. Beginne mit einer Vorlage oder einer leeren Arbeitsfläche. Tippe auf einen Schritt, um ihn zu bearbeiten. Speichere den Entwurf und veröffentliche eine Version. Den Ticketplan bearbeitest du unter Ticketabhängigkeiten.",
       "Öffnen Sie <strong>Dev</strong> in der Hauptseitenleiste unter <strong>Projekte</strong>. Es öffnet sich auf <strong>Arbeit</strong>.",
       "Das Menü von Dev hat drei Seiten, <strong>Arbeit</strong>, <strong>Rechner</strong> und <strong>Fehlgeschlagene CI-Prüfungen</strong>, danach <strong>Wartet auf Sie</strong> und <strong>Tickets in Arbeit</strong> mit einer Zeile pro Ticket. Darunter stehen die Coding-Sitzungen auf Ihren Computern.",
       "Auf dem Smartphone öffnet sich Dev mit seinem Menü. Wählen Sie dort <strong>Arbeit</strong> oder ein Ticket.",

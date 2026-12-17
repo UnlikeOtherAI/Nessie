@@ -6,6 +6,7 @@
   "where": {
     "title": "Var du hittar det",
     "items": [
+      "Öppna Arbete under Dev och välj Arbetsflöden. Börja med en mall eller en tom arbetsyta. Tryck på ett steg för att redigera det. Spara utkastet och publicera en version. Redigera ärendets plan under dess beroenden.",
       "Öppna <strong>Dev</strong> i huvudsidofältet, under <strong>Projekt</strong>. Den öppnas på <strong>Arbete</strong>.",
       "Devs meny har tre sidor, <strong>Arbete</strong>, <strong>Maskiner</strong> och <strong>Misslyckad CI</strong>, och sedan <strong>Behöver dig</strong> och <strong>Pågående ärenden</strong> med en rad per ärende. Kodsessionerna på dina datorer listas efter dem.",
       "På en telefon öppnas Dev på sin meny. Välj <strong>Arbete</strong> eller ett ärende därifrån.",

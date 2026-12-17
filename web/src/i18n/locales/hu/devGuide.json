@@ -6,6 +6,7 @@
   "where": {
     "title": "Hol található",
     "items": [
+      "A Dev területen nyissa meg a Munka nézetet, majd válassza a Munkafolyamatokat. Kezdjen sablonnal vagy üres vászonnal. A szerkesztéshez koppintson egy lépésre. Mentse a piszkozatot, majd tegye közzé a verziót. A jegy tervét a függőségeinél módosíthatja.",
       "Nyissa meg a <strong>Dev</strong> részt a fő oldalsávban, a <strong>Projektek</strong> alatt. A <strong>Munka</strong> oldalon nyílik meg.",
       "A Dev menüjében három oldal van, a <strong>Munka</strong>, a <strong>Gépek</strong> és a <strong>Hibás CI</strong>, utánuk az <strong>Önre vár</strong> és a <strong>Folyamatban lévő jegyek</strong>, jegyenként egy sorral. Ezek után a számítógépein futó kódolási munkamenetek következnek.",
       "Telefonon a Dev a menüjével nyílik meg. Ott válassza a <strong>Munka</strong> oldalt vagy egy jegyet.",

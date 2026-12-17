@@ -6,6 +6,7 @@
   "where": {
     "title": "Unde îl găsiți",
     "items": [
+      "În Dev, deschideți Lucru și alegeți Fluxuri de lucru. Porniți de la un șablon sau o planșă goală. Atingeți un pas pentru a-l edita. Salvați schița și publicați o versiune. Modificați planul tichetului în secțiunea de dependențe.",
       "Deschideți <strong>Dev</strong> din bara laterală principală, sub <strong>Projects</strong> (Proiecte). Se deschide pe <strong>Work</strong> (Lucru).",
       "Meniul Dev are trei pagini, <strong>Work</strong>, <strong>Machines</strong> (Mașini) și <strong>Failing CI</strong> (CI cu erori), apoi <strong>Needs you</strong> (Vă așteaptă) și <strong>Tickets in progress</strong> (Tichete în lucru), cu un rând pentru fiecare tichet. După ele sunt listate sesiunile de programare de pe computerele dumneavoastră.",
       "Pe telefon, Dev se deschide pe meniul său. Alegeți de acolo <strong>Work</strong> sau un tichet.",

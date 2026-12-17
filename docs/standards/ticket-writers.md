@@ -1,6 +1,6 @@
 # Ticket coding sessions
 
-Dev Work and the board ticket display one writer's repository, branch, generation and T3 session.
+Each work unit reserves one repository, branch, generation and writer session. Legacy writers without a unit stay exclusive across the ticket.
 The configured model comes from the launch receipt. A started run with the matching run ID supplies
 the last run's model. Missing effort stays unknown. A T3 thread can have no parent. The external
 launch endpoint creates a top-level thread and cannot guarantee a separate child.
@@ -127,3 +127,15 @@ another. A stopped queue stays stopped. Retirement releases its reservation
 after T3 confirms archival and no active run. A model change request may be
 recorded after a turn ends. The current Nessie transport defers the change and
 retains the same writer and original model receipt.
+
+## Workflow work units
+
+The reservation transaction checks the active ticket assignment and matches
+the run, selected team, canonical host and numeric repository ID, workspace
+and issued branch. Each unit uses the ref nessie/<ticket>/<unit>. The partial
+unique indexes protect both the unit and repository branch across all tickets.
+Read-only reviewers do not reserve writer slots. A unitless reservation,
+including an ambiguous older launch, blocks every new unit of its ticket.
+Neither a new head nor a review request releases a writer. Return changes
+to its existing session and keep the independent publication and archive
+checks in force through Done.

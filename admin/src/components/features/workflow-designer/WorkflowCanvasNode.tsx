@@ -108,7 +108,7 @@ export const WorkflowCanvasNode = ({
     invalidDraftTarget?.nodeId === node.id &&
     invalidDraftTarget.kind === 'output'
   const isSelected = selectedNodeId === node.id
-  const metaDetail = getWorkflowNodeDetail(node, sourceLabel)
+  const metaDetail = node.meta === 'v2' ? sourceLabel : getWorkflowNodeDetail(node, sourceLabel)
   // Screen-sized controls undo the world's zoom so they stay the same size.
   const unscaled = `scale(${1 / zoom})`
 

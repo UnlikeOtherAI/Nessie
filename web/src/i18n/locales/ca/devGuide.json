@@ -6,6 +6,7 @@
   "where": {
     "title": "On trobar-lo",
     "items": [
+      "A Dev, obriu Treball i trieu Fluxos de treball. Comenceu amb una plantilla o un llenç buit. Toqueu un pas per editar-lo. Deseu l’esborrany i publiqueu una versió. Editeu el pla del tiquet a les dependències.",
       "Obre <strong>Dev</strong> a la barra lateral principal, sota <strong>Projects</strong> (Projectes). S’obre a <strong>Work</strong> (Feina).",
       "El menú de Dev té tres pàgines, <strong>Work</strong>, <strong>Machines</strong> (Màquines) i <strong>Failing CI</strong> (CI amb errors), i després <strong>Needs you</strong> (T’espera) i <strong>Tickets in progress</strong> (Tiquets en curs), amb una fila per tiquet. A continuació hi ha les sessions de programació dels teus ordinadors.",
       "Al telèfon, Dev s’obre al seu menú. Tria-hi <strong>Work</strong> o un tiquet.",

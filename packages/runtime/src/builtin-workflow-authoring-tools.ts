@@ -1,4 +1,5 @@
-import { WORKFLOW_CLASSIFIER_LIMITS, WORKFLOW_EXECUTABLE_STEP_TYPE_IDS } from '@nessie/schemas'
+import { parametersOf } from './builtin-tool-parameters.js'
+import { workflowCommands, WORKFLOW_CLASSIFIER_LIMITS, WORKFLOW_EXECUTABLE_STEP_TYPE_IDS } from '@nessie/schemas'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 // The bounds an agent is told are the contract's own, so they cannot drift from it.
@@ -54,7 +55,7 @@ const WorkflowGraphParameter = {
   required: ['steps'],
 } as const
 
-export const WORKFLOW_AUTHORING_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+const legacyWorkflowTools: BuiltinToolDefinition[] = [
   {
     id: 'workflow_list',
     category: 'workflows',
@@ -235,4 +236,23 @@ export const WORKFLOW_AUTHORING_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     },
     safe: true,
   },
+]
+
+export const WORKFLOW_AUTHORING_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  ...legacyWorkflowTools.filter(tool => !Object.hasOwn(workflowCommands, tool.id)),
+  ...Object.entries(workflowCommands).map(([id, command]): BuiltinToolDefinition => {
+    const legacy = legacyWorkflowTools.find(tool => tool.id === id)
+    const parameters = parametersOf(command.schema.shape)
+    if (legacy) {
+      const v1 = legacy.parameters.properties
+      const v2 = parameters.properties
+      parameters.properties = { ...v1, ...v2, ...(v1.graph ? { graph: { anyOf: [v1.graph, v2.graph] } } : {}) }
+      parameters.required = parameters.required?.filter(key => legacy.parameters.required?.includes(key))
+    }
+    return {
+      id, label: command.title, category: 'workflows', summary: command.title,
+      description: command.title + (legacy ? '. For a legacy sequential workflow use its original template or installation arguments.' : ''),
+      parameters, safe: !command.write, ...(command.write ? { projectOperator: true, requiresLiveRequester: true } : {}),
+    }
+  }),
 ]

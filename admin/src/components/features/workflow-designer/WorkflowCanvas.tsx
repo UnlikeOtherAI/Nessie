@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useState } from 'react'
 import type {
   CSSProperties,
   Dispatch,
@@ -113,12 +114,17 @@ export const WorkflowCanvas = ({
   viewport = IDENTITY_VIEWPORT,
 }: WorkflowCanvasProps) => {
   const { t } = useTranslation('workflows')
+  const [tapped, setTapped] = useState<string | null>(null)
   const gridPitch = CANVAS_GRID_SIZE * viewport.zoom
   return (
     <div
       ref={canvasRef}
       aria-label={readOnly ? undefined : t('canvasAria')}
       {...canvasProps}
+      onPointerDownCapture={(event) => {
+        canvasProps?.onPointerDownCapture?.(event)
+        if (event.target instanceof Element && !event.target.closest('[data-workflow-connection],[data-connection-delete-id]')) setTapped(null)
+      }}
       className={[
         'relative flex-1 touch-none select-none overflow-hidden bg-[var(--surface-inverse)] outline-none',
         'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]',
@@ -147,7 +153,7 @@ export const WorkflowCanvas = ({
           width="1"
         >
           {connectionLayouts.map((connectionLayout) => {
-            const hovered = hoveredConnectionId === connectionLayout.id
+            const hovered = (tapped ?? hoveredConnectionId) === connectionLayout.id
             return (
               <g
                 key={connectionLayout.id}
@@ -158,11 +164,17 @@ export const WorkflowCanvas = ({
                   d={connectionLayout.path}
                   fill="none"
                   stroke={hovered ? 'var(--accent)' : 'var(--border-strong)'}
+                  strokeDasharray={connectionLayout.watches ? '3 6' : undefined}
                   strokeLinecap="round"
                   strokeWidth={hovered ? 2.5 : 2}
                 />
                 <path
                   className="cursor-pointer"
+                  onPointerDown={event => {
+                    if (readOnly) return
+                    event.stopPropagation()
+                    setTapped(connectionLayout.id)
+                  }}
                   d={connectionLayout.path}
                   fill="none"
                   onMouseEnter={() => setHoveredConnectionId(connectionLayout.id)}
@@ -184,7 +196,7 @@ export const WorkflowCanvas = ({
                     )
                   }}
                   stroke="transparent"
-                  strokeWidth="18"
+                  strokeWidth={Math.max(18, 22 / viewport.zoom)}
                 />
               </g>
             )
@@ -206,13 +218,16 @@ export const WorkflowCanvas = ({
         </svg>
 
         {connectionLayouts.map((connectionLayout) =>
-          !readOnly && hoveredConnectionId === connectionLayout.id ? (
+          !readOnly && (tapped ?? hoveredConnectionId) === connectionLayout.id ? (
             <button
               aria-label={t('removeConnection')}
               key={connectionLayout.id}
-              className="absolute z-40 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-inverse)] text-[var(--ink)] shadow-[0_1px_2px_var(--scrim-weak)] hover:text-[var(--danger)]"
+              className="absolute z-40 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-inverse)] text-[var(--ink)] shadow-[0_1px_2px_var(--scrim-weak)] hover:text-[var(--danger)]"
               data-connection-delete-id={connectionLayout.id}
-              onClick={() => onConnectionDelete(connectionLayout.id)}
+              onClick={() => {
+                setTapped(null)
+                onConnectionDelete(connectionLayout.id)
+              }}
               onMouseEnter={() => setHoveredConnectionId(connectionLayout.id)}
               onMouseLeave={() =>
                 setHoveredConnectionId((currentHoveredConnectionId) =>

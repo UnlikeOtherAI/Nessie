@@ -1,0 +1,136 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  workflowTriggerKinds, workflowProjectionFields, workflowSourceLimit, measureWorkflowSource,
+  type WorkflowGraphV2, type WorkflowNodeV2, type WorkflowTriggerV2,
+} from '@nessie/schemas'
+import { newTrigger } from '../../../lib/workflow-designer/graph-v2'
+import { buildClassifierPreset } from '../../../lib/workflow-designer/classifier'
+import { WorkflowClassifierFields } from './WorkflowClassifierFields'
+import { WorkflowRolePlan } from './WorkflowRolePlan'
+
+export function WorkflowV2Inspector({ node, graph, change, connect, context, remove }: {
+  node: WorkflowNodeV2
+  graph: WorkflowGraphV2
+  change: (node: WorkflowNodeV2) => void
+  connect: (from: string, to: string, state: 'completed' | 'merged' | 'approved' | 'deployed') => void
+  context?: Record<string, Record<string, unknown>>
+  remove: () => void
+}) {
+  const { t } = useTranslation('workflows')
+  const [required, setRequired] = useState<'completed' | 'merged' | 'approved' | 'deployed'>('completed')
+  const patch = (values: Record<string, unknown>) => change({ ...node, ...values } as WorkflowNodeV2)
+  const field = (key: string, value: string | undefined, title: string) =>
+    <label>{title}<input value={value ?? ''} onChange={e => patch({ [key]: e.target.value || undefined })} /></label>
+  const source = node.type === 'classify' ? node.source : []
+  const selected = source.map(path => {
+    const [root, key] = path.split('.')
+    return [path, context?.[root!]?.[key!]] as const
+  })
+  const measured = selected.every(([, value]) => value !== undefined) ? measureWorkflowSource(Object.fromEntries(selected)) : null
+  const insert = (path: string) => {
+    if (node.type === 'classify') return patch({ source: [...new Set([...source, path])] })
+    const key = 'prompt' in node ? 'prompt' : 'message' in node ? 'message' : 'detail' in node ? 'detail' : 'waitUntil'
+    const old = (node as Record<string, unknown>)[key] ?? ''
+    patch({ [key]: String(old) + (key === 'waitUntil' ? path : '{{' + path + '}}') })
+  }
+  const columns = context?.ticket?.columns as { id: string; name: string }[] | undefined
+  return <>
+    {field('title', node.title, t('stepName'))}
+    {node.type === 'trigger' && <>
+      <select aria-label={t('trigger')} value={node.trigger.kind} onChange={e =>
+        patch({ trigger: newTrigger(e.target.value as WorkflowTriggerV2['kind']) })}>
+        {workflowTriggerKinds.map(kind => <option key={kind} value={kind}>{t('v2.' + kind)}</option>)}
+      </select>
+      {(node.trigger.kind === 'ticket_assigned' ? ['agentId', 'userId', 'role']
+        : node.trigger.kind === 'board_column_entered' ? ['columnId'] : node.trigger.kind === 'schedule' ? ['cron']
+          : node.trigger.kind === 'error_alert' ? ['provider'] : []).map(key => <label key={key}>{key}
+        <input list={key === 'columnId' ? 'workflow-columns' : undefined}
+          value={String((node.trigger as Record<string, unknown>)[key] ?? '')}
+          onChange={e => patch({ trigger: { ...node.trigger, [key]: e.target.value || undefined } })} />
+      </label>)}
+      <datalist id="workflow-columns">{columns?.map(c => <option value={c.id} key={c.id}>{c.name}</option>)}</datalist>
+      {node.trigger.kind === 'pr_event' && <select value={node.trigger.action} aria-label={t('v2.pr_event')}
+        onChange={e => patch({ trigger: { ...node.trigger, action: e.target.value } })}>
+        {['opened', 'synchronized', 'checks_completed', 'review_requested'].map(action => <option key={action}>{action}</option>)}
+      </select>}
+    </>}
+    {node.type === 'gate' && <>
+      {node.cases.map((entry, i) => <div className="flex gap-1" key={i}>
+        {(['match', 'outcome'] as const).map(key => <input key={key} aria-label={key} placeholder={key}
+          value={entry[key]} onChange={e => patch({ cases: node.cases.map((c, j) =>
+            j === i ? { ...c, [key]: e.target.value } : c) })} />)}
+        <button type="button" onClick={() => patch({ cases: node.cases.filter((_, j) => i !== j) })}>×</button>
+      </div>)}
+      <button type="button" onClick={() => patch({ cases: [...node.cases, { match: '', outcome: '' }] })}>+ JMESPath</button>
+      {field('defaultOutcome', node.defaultOutcome, 'defaultOutcome')}
+    </>}
+    {node.type === 'classify' && <>
+      <label><input type="checkbox" checked={'optionsFrom' in node.config} onChange={e => patch({ config: {
+        ...(e.target.checked ? { kind: 'choice', optionsFrom: 'board.columns', minimumConfidence: 75 }
+          : buildClassifierPreset('choice')), instructions: node.config.instructions,
+      } })} /> {t('v2.columns')}</label>
+      {'optionsFrom' in node.config ? <>
+        <label>{t('classify.question')}<textarea value={node.config.instructions}
+          onChange={e => patch({ config: { ...node.config, instructions: e.target.value } })} /></label>
+        <label>minimumConfidence<input type="number" min={1} max={100} value={node.config.minimumConfidence}
+          onChange={e => patch({ config: { ...node.config, minimumConfidence: Number(e.target.value) } })} /></label>
+        <p>{[...columns?.map(c => c.name) ?? [], t('v2.unsure')].join(' · ')}</p>
+      </> : <WorkflowClassifierFields projected config={node.config} onConfigPatch={values =>
+        patch({ config: { ...node.config, ...values, source: undefined } })} />}
+      {source.map(path => <button key={path} type="button" onClick={() =>
+        patch({ source: source.filter(key => key !== path) })}>{path} ×</button>)}
+      <meter min={0} max={workflowSourceLimit} value={measured ?? 0} />
+      <output>{measured ?? '—'} / {workflowSourceLimit} B</output>
+    </>}
+    {node.type === 'board_action' && <>
+      <select value={node.action} aria-label={t('v2.board_action')} onChange={e => patch({ action: e.target.value })}>
+        <option value="move_to_column">{t('v2.move')}</option><option value="create_ticket">{t('v2.create')}</option>
+      </select>
+      {node.action === 'move_to_column' && <>
+        <label><input type="checkbox" checked={node.overruleUncheckedEvals ?? false} onChange={e =>
+          patch({ overruleUncheckedEvals: e.target.checked })} /> {t('v2.override')}</label>
+        {node.overruleUncheckedEvals && field('overruleReason', node.overruleReason, t('v2.reason'))}
+      </>}
+      {node.action === 'move_to_column' ? <select value={node.fromStepId ?? ''} aria-label={t('input')}
+        onChange={e => patch({ fromStepId: e.target.value })}><option value="">{t('input')}</option>
+        {graph.nodes.filter(n => n.type === 'classify' && 'optionsFrom' in n.config).map(n =>
+          <option key={n.id} value={n.id}>{n.title}</option>)}</select> : <>
+        {field('boardId', node.boardId, 'boardId')}{field('titleTemplate', node.titleTemplate, 'titleTemplate')}
+        {field('detail', node.detail, 'detail')}
+      </>}
+    </>}
+    {node.type === 't3_session' && <select aria-label={t('v2.t3_session')} value={node.access}
+      onChange={e => patch({ access: e.target.value })}><option>read_only</option><option>writer</option></select>}
+    {'prompt' in node && <label>{t('input')}<textarea value={node.prompt} onChange={e => patch({ prompt: e.target.value })} /></label>}
+    {'message' in node && field('message', node.message, t('v2.notify'))}
+    {node.type === 'human_approval' && field('question', node.question, t('classify.question'))}
+    {node.type === 'agent' && field('agentId', node.agentId, 'agentId')}
+    {node.type === 'tool' && field('tool', node.tool, t('tool'))}
+    {node.type === 'hold' && field('reason', node.reason, t('v2.hold'))}
+    {node.type === 'subworkflow' && field('revisionId', node.revisionId, 'revisionId')}
+    <select aria-label={t('v2.insert')} value="" onChange={e => insert(e.target.value)}>
+      <option value="">{t('v2.insert')}</option>
+      {workflowProjectionFields.map(path => <option key={path} value={path}>{'{{' + path + '}}'}</option>)}
+    </select>
+    {'prompt' in node && <WorkflowRolePlan plan={node.modelPlan} onChange={modelPlan => patch({ modelPlan })}
+      upstream={graph.nodes.filter(n => 'prompt' in n && n.id !== node.id)} />}
+    {node.type !== 'trigger' && <fieldset>
+      <legend>{t('v2.waits')}</legend>
+      <select aria-label="requiredState" value={required} onChange={e => setRequired(e.target.value as typeof required)}>
+        {['completed', 'approved', 'merged', 'deployed'].map(value => <option key={value}>{value}</option>)}
+      </select>
+      <select aria-label={t('v2.waits')} value="" onChange={e => connect(e.target.value, node.id, required)}>
+        <option value="">{t('v2.waits')}</option>
+        {graph.nodes.filter(n => n.id !== node.id).map(n => <option key={n.id} value={n.id}>{n.title}</option>)}
+      </select>
+      <select aria-label="joinMode" value={node.joinMode ?? 'all_active'} onChange={e => patch({ joinMode: e.target.value })}>
+        {['all_active', 'all', 'any', 'quorum', 'settled'].map(v => <option key={v}>{v}</option>)}
+      </select>
+      {node.joinMode === 'quorum' && <input type="number" min={1} aria-label={t('v2.quorum')} value={node.quorum ?? ''}
+        onChange={e => patch({ quorum: Number(e.target.value) })} />}
+      {field('when', node.when, 'when')}{field('waitUntil', node.waitUntil, 'waitUntil')}{field('assert', node.assert, 'assert')}
+    </fieldset>}
+    <button type="button" onClick={remove}>{t('removeStep')}</button>
+  </>
+}

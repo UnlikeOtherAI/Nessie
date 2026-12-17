@@ -1,4 +1,5 @@
 import { loadWorkflowExecutionActorContext } from '@nessie/team-admin'
+import { executeWorkflowV2 } from './workflow-v2.js'
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
 import type { HumanAuthorityAdmission, UoaAssuranceResolver } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -566,6 +567,8 @@ const releaseWorkflowOverlapSlot = async (
 
 export const executeWorkflowRun = async (
   execution: {
+    graphVersion?: 2
+    dispatchVersion?: number
     actorContext: AuthorizedActionContext
     /** The decision model `classify` steps ask. Absent when the installation is not on Ledger. */
     classifier?: ClassifierModelClient
@@ -581,6 +584,7 @@ export const executeWorkflowRun = async (
     prisma,
     workflowRunId,
   } = execution
+  if (execution.graphVersion === 2) return executeWorkflowV2(execution)
   const workflow = await loadWorkflowGraph(prisma, workflowRunId)
   if (!workflow) {
     return

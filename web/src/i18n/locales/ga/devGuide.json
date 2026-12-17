@@ -6,6 +6,7 @@
   "where": {
     "title": "Cá bhfaighidh tú é",
     "items": [
+      "In Dev, oscail Obair agus roghnaigh Sreafaí oibre. Tosaigh le teimpléad nó le canbhás bán. Tapáil céim lena cur in eagar. Sábháil an dréacht agus foilsigh leagan. Cuir plean an ticéid in eagar faoi spleáchais an ticéid.",
       "Oscail <strong>Dev</strong> sa phríomh-chliathán, faoi <strong>Projects</strong> (Tionscadail). Osclaíonn sé ar <strong>Work</strong> (Obair).",
       "Tá trí leathanach i roghchlár Dev, <strong>Work</strong>, <strong>Machines</strong> (Meaisíní) agus <strong>Failing CI</strong> (CI ag teip), ansin <strong>Needs you</strong> (Ag fanacht leat) agus <strong>Tickets in progress</strong> (Ticéid ar siúl) le sraith amháin do gach ticéad. Liostaítear na seisiúin códaithe ar do ríomhairí ina ndiaidh.",
       "Ar ghuthán, osclaíonn Dev ar a roghchlár. Roghnaigh <strong>Work</strong> nó ticéad as.",

@@ -11,27 +11,22 @@ is about the picture a person works in.
 
 ## Where the designer is
 
-- Admin's Workflows item sits below Agents and above Computers. It opens
-  Automations on the Workflows tab; New workflow and Open in designer lead
-  into the existing canvas. The Agents header has no Automations link.
-- The visual designer **needs a wide screen**: it exists on the two-column
-  (`split`) navigation layout only. The one answer is
-  `useWorkflowDesignerAvailable()`
-  (`components/features/workflow-designer/designer-availability.ts`), and
-  **every doorway reads it**: Automations' New workflow, a workflow's Open in
-  designer, the list's empty line (which says to build one on a tablet or a
-  computer instead of "in the designer") and a chat card's Open in Admin. On a
-  phone none of them is drawn. A doorway that decides this for itself is the
-  fork Rule zero forbids.
-- The designer's **own address** on a phone — a deep link, a bookmark — draws
-  no canvas: a header with Back and one sentence saying the designer needs a
-  larger screen and to open the workflow on a tablet or a computer
-  (`workflow-designer-unavailable`). It never half-renders; a canvas that
-  cannot be panned with a thumb while a sheet covers it is not a smaller
-  designer, it is a broken one.
-- A tablet (`split`, 768 px and up) is the smallest screen that draws it,
-  with the settings beside the canvas and the palette's flyouts and the step
-  menu as bottom sheets under a finger.
+- Open Workflows from Dev Work or Agents. A Dev ticket opens Ticket dependencies
+  for that ticket. The v2 designer uses the same canvas as sequential workflows.
+  Team and decisions edits the definition. Ticket dependencies edits the plan.
+  Both views save the shared contract, including optional world coordinates.
+- Every width draws the graph. Touch starts in Move mode. Tap a card to select
+  it or choose it from the step picker. Select an output and destination, or
+  choose a predecessor and required state in Waits for. Tap a line to select it,
+  then use Remove connection. On phones the inspector sits below the canvas.
+  Fit measures the space remaining after the sheet opens.
+- A monitor watches nodes over dotted lines. It never participates in a join.
+  A repair return belongs in a bounded loop with an exhaustion path. An ordinary
+  edge cannot introduce a cycle. Review is a single role with ordered scenarios.
+  A ticket writer keeps its original session through review and change requests,
+  including those after publication. Done is the settlement boundary. Never
+  draw a shorter session lane around an intermediate group of steps.
+- V2 uses explicit Save and Publish. The following autosave rule applies to v1.
 - **A saved workflow has no Save.** It saves itself shortly after each change
   (never mid-drag), and the header's line says where that stands. A new one is
   held as a local draft until **Create workflow**, the header's one button for
@@ -49,7 +44,7 @@ is about the picture a person works in.
   which one to call. The canvas was a fixed box before this — a step dragged
   past its edge was clamped, and a workflow wider than the window could not be
   reached at all.
-- **Zoom is bounded**: `MIN_ZOOM` is 0.4 and `MAX_ZOOM` is 2. Below two fifths
+- **Zoom is bounded**: `MIN_ZOOM` is 0.2 and `MAX_ZOOM` is 2. Below one fifth
   a step is a sliver and its name is gone; above twice, three steps no longer
   fit a laptop window abreast. Every path to a zoom — wheel, pinch, keys, the
   cluster, fit — goes through `clampZoom`, so no gesture reaches past either
@@ -227,13 +222,13 @@ Back.
 It pins what a settled screenshot cannot show: a saved workflow opening fitted
 with every step on screen, an agent-written sequence opening as a chain with
 its trigger first, the wheel panning and Shift + wheel panning sideways, Ctrl +
-wheel zooming around the pointer and stopping at 200% and 40%, two fingers
+wheel zooming around the pointer and stopping at 200% and 20%, two fingers
 pinching, the arrow leaving a background drag alone and the hand panning from
 the background and from a step without grabbing it, `V`, `H` and Space held,
 the keyboard's `-`, `0` and `1`, each control of the cluster, 44 px controls under
 a finger, a step dragged at 51% moving the pointer's distance divided by the
 zoom and that position being what autosave writes, a click or a tap opening
-the settings beside the canvas, a phone's address drawing no canvas, a step added from
+the settings beside the canvas, a phone drawing the same canvas, a step added from
 the palette landing in the middle of the view, from a right-click landing at
 the pointer, and from a step's "+" landing one column after it and connected
 with no trigger offered, a step's own menu on right-click, and Delete asking

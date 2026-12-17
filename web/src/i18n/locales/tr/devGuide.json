@@ -6,6 +6,7 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
+      "Dev bölümünde İş’i açıp İş akışları’nı seçin. Bir şablonla veya boş tuvalle başlayın. Düzenlemek için bir adıma dokunun. Taslağı kaydedip bir sürüm yayımlayın. Biletin planını bağımlılıklar bölümünde düzenleyin.",
       "Ana kenar çubuğunda <strong>Projects</strong> (Projeler) altındaki <strong>Dev</strong>’i açın. <strong>Work</strong> (İşler) ile açılır.",
       "Dev menüsünde üç sayfa vardır: <strong>Work</strong>, <strong>Machines</strong> (Makineler) ve <strong>Failing CI</strong> (Başarısız CI). Ardından her görev için bir satırla <strong>Needs you</strong> (Sizi bekleyenler) ve <strong>Tickets in progress</strong> (Devam eden görevler) gelir. Bilgisayarlarınızdaki kodlama oturumları bunlardan sonra listelenir.",
       "Telefonda Dev, menüsüyle açılır. Oradan <strong>Work</strong>’ü ya da bir görevi seçin.",

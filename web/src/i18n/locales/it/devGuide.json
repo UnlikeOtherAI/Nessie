@@ -6,6 +6,7 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
+      "In Dev, apri Lavoro e scegli Flussi di lavoro. Inizia con un modello o una tela vuota. Tocca un passaggio per modificarlo. Salva la bozza e pubblica una versione. Modifica il piano del ticket nelle sue dipendenze.",
       "Apri <strong>Dev</strong> nella barra laterale principale, sotto <strong>Progetti</strong>. Si apre su <strong>Lavoro</strong>.",
       "Il menu di Dev ha tre pagine, <strong>Lavoro</strong>, <strong>Macchine</strong> e <strong>Controlli CI non riusciti</strong>, poi <strong>Aspetta te</strong> e <strong>Ticket in corso</strong> con una riga per ticket. Dopo sono elencate le sessioni di programmazione sui tuoi computer.",
       "Sul telefono, Dev si apre sul suo menu. Scegli da lì <strong>Lavoro</strong> o un ticket.",

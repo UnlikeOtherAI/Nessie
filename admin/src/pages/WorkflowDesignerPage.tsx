@@ -9,7 +9,7 @@ import type {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
-import { useWorkflowDesignerAvailable } from '../components/features/workflow-designer/designer-availability'
+import { WorkflowV2Page } from './workflow-designer/WorkflowV2Page'
 import { WorkflowCanvas } from '../components/features/workflow-designer/WorkflowCanvas'
 import { WorkflowCanvasEmptyState } from '../components/features/workflow-designer/WorkflowCanvasEmptyState'
 import { WorkflowDesignerHeader } from '../components/features/workflow-designer/WorkflowDesignerHeader'
@@ -25,8 +25,7 @@ import { useWorkflowTestRun } from '../components/features/workflow-designer/use
 import { ContextMenu, type ContextMenuItem } from '../components/overlays/ContextMenu'
 import { useContextMenu } from '../components/overlays/useContextMenu'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
-import { EmptyState } from '../components/shared/EmptyState'
-import { ScreenHeader } from '../components/shared/ScreenHeader'
+
 import { useWorkflowStepSamples } from '../facades/workflows/hooks'
 import {
   CANVAS_NODE_GAP_X,
@@ -66,10 +65,15 @@ const nodeIdUnder = (target: EventTarget | null): string | undefined =>
  * says so and offers Back instead of drawing the canvas.
  */
 export const WorkflowDesignerPage = () => {
+  const location = useLocation()
+  return new URLSearchParams(location.search).get('schema') === '2' ? <WorkflowV2Page /> : <SequentialDesigner />
+}
+
+const SequentialDesigner = () => {
   const { t } = useTranslation('workflows')
   const navigate = useOpenRoute()
   const location = useLocation()
-  const designerAvailable = useWorkflowDesignerAvailable()
+
 
   const canvasRef = useRef<HTMLDivElement | null>(null)
   const nextInsertOffsetRef = useRef(0)
@@ -99,6 +103,7 @@ export const WorkflowDesignerPage = () => {
     canvasRef,
     nodes: state.nodes,
     onBackgroundClick: clearSelection,
+    onStepTap: setSelectedNodeId,
   })
   insertionPointRef.current = viewport.getInsertionPoint
 
@@ -273,7 +278,7 @@ export const WorkflowDesignerPage = () => {
   }, [ensureNodeVisible, selectedNode?.id])
 
   useWorkflowSiteAgent(canvasRef, {
-    enabled: designerAvailable && !graphIo.isWorkflowTemplateLoading,
+    enabled: !graphIo.isWorkflowTemplateLoading,
     nodes, connections: state.connections, selectedNodeId,
     select: canvas.selectNode, move: canvas.moveNode, connect: canvas.connectNodes,
     remove: setPendingRemoval, removeConnection: canvas.handleConnectionDelete,
@@ -283,20 +288,7 @@ export const WorkflowDesignerPage = () => {
     },
   })
 
-  if (!designerAvailable) {
-    return (
-      <div
-        aria-label={t('workflowDesignerAria')}
-        className="flex h-full w-full flex-col bg-[color:var(--main)]"
-        data-testid="workflow-designer-unavailable"
-      >
-        <ScreenHeader flowOwnsBack onBack={graphIo.handleBack} title={t('designer')} />
-        <div className="px-[var(--page-gutter)] py-5">
-          <EmptyState title={state.workflowName}>{t('designerNeedsLargerScreen')}</EmptyState>
-        </div>
-      </div>
-    )
-  }
+
 
   return (
     <div
@@ -325,7 +317,7 @@ export const WorkflowDesignerPage = () => {
         onTakeTheirs={graphIo.takeTheirWorkflow}
       />
 
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
         <WorkflowCanvas
           canvasRef={canvasRef}
           canvasProps={canvasProps}
@@ -368,7 +360,7 @@ export const WorkflowDesignerPage = () => {
         />
 
         {selectedNode ? (
-          <aside className="w-[336px] shrink-0 border-l border-[var(--line)]">
+          <aside className="h-[48%] shrink-0 overflow-hidden rounded-t-2xl border border-[var(--line)] md:h-full md:w-[336px] md:rounded-none">
             <WorkflowNodeInspector
               channels={state.channels}
               configDraft={state.selectedNodeConfigDraft}

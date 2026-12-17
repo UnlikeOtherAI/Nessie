@@ -49,9 +49,11 @@ type UseWorkflowViewportInput = {
   nodes: WorkflowCanvasNode[]
   /** A background press that did not become a pan — the canvas was clicked. */
   onBackgroundClick: () => void
+  onStepTap?: (id: string) => void
 }
 
 type PressState = {
+  step?: string
   moved: boolean
   originX: number
   originY: number
@@ -91,10 +93,12 @@ export const useWorkflowViewport = ({
   canvasRef,
   nodes,
   onBackgroundClick,
+  onStepTap,
 }: UseWorkflowViewportInput) => {
   const [viewport, setViewport] = useState<WorkflowViewport>(IDENTITY_VIEWPORT)
   const [isPanning, setIsPanning] = useState(false)
-  const [tool, setTool] = useState<CanvasTool>('select')
+  const [tool, setTool] = useState<CanvasTool>(() =>
+    typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 'pan' : 'select')
   const [spaceHeld, setSpaceHeld] = useState(false)
   const viewportRef = useRef(viewport)
   const nodesRef = useRef(nodes)
@@ -243,6 +247,7 @@ export const useWorkflowViewport = ({
       return
     }
     pressRef.current = {
+      step: event.target instanceof Element ? event.target.closest<HTMLElement>('[data-workflow-node-id]')?.dataset.workflowNodeId : undefined,
       moved: false,
       originX: viewportRef.current.x,
       originY: viewportRef.current.y,
@@ -303,8 +308,9 @@ export const useWorkflowViewport = ({
     pressRef.current = null
     setIsPanning(false)
     // A click on the background — with either tool — clears the selection.
-    if (!press.moved && event.type === 'pointerup' && event.button === 0 && !isStep(event.target)) {
-      onBackgroundClick()
+    if (!press.moved && event.type === 'pointerup' && event.button === 0) {
+      if (press.step) onStepTap?.(press.step)
+      else onBackgroundClick()
     }
   }
 

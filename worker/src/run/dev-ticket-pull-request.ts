@@ -194,6 +194,7 @@ export async function verifiedTransfer(db: PrismaClient, route: TicketWorkspace,
   const [previous] = await db.$queryRaw<{ id: string; machineId: string }[]>`
     SELECT id, machine_id AS "machineId" FROM dev_ticket_writers
     WHERE task_id = ${taskId}::uuid AND generation = ${generation} AND session_id IS NOT NULL AND NOT no_work
+      AND (work_unit_id IS NULL OR branch = ${target})
     ORDER BY created_at DESC, id LIMIT 1`
   if (!previous || previous.machineId === route.machineId) return undefined
   const writer = await readWriter(db, previous.id)

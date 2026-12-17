@@ -6,6 +6,7 @@
   "where": {
     "title": "Gde ga naći",
     "items": [
+      "У одељку Dev отворите Рад и изаберите Токови рада. Почните од шаблона или празног платна. Додирните корак да га измените. Сачувајте нацрт и објавите верзију. План тикета измените у његовим зависностима.",
       "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
       "Meni odeljka Dev ima tri stranice, <strong>Rad</strong>, <strong>Mašine</strong> i <strong>CI koji ne prolazi</strong>, zatim <strong>Potrebni ste</strong> i <strong>Zadaci u toku</strong> sa po jednim redom za svaki zadatak. Posle njih su navedene sesije kodiranja na vašim računarima.",
       "Na telefonu se Dev otvara na svom meniju. Odatle izaberite <strong>Rad</strong> ili zadatak.",

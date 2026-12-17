@@ -21003,6 +21003,9 @@ model DevEnvironment {
 /// Partial unique indexes reserve a single writer per ticket and one native
 /// session per machine. Prisma cannot express those predicates.
 model DevTicketWriter {
+  workUnitId String? @map("work_unit_id") @db.Uuid
+  workUnit WorkUnit? @relation(fields: [workUnitId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  canonicalRepository String? @map("canonical_repository")
   id                 String    @id @db.Uuid
   taskId             String    @map("task_id") @db.Uuid
   task               Task      @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: NoAction)
@@ -21247,4 +21250,108 @@ model TeamPracticeReview {
   @@unique([runId, slot, attempt], map: "team_practice_source_attempt")
   @@unique([teamId, version], map: "team_practice_team_version")
   @@map("team_practice_reviews")
+}
+
+model WorkflowDefinition {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  name String
+  version Int @default(1)
+  graph Json
+  revisions WorkflowRevision[]
+  @@index([organizationId, teamId])
+  @@map("workflow_definitions")
+}
+
+model WorkflowRevision {
+  id String @id @default(uuid()) @db.Uuid
+  definitionId String @map("definition_id") @db.Uuid
+  definition WorkflowDefinition @relation(fields: [definitionId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  version Int
+  graph Json
+  createdAt DateTime @default(now()) @map("created_at")
+  installations WorkflowInstallationV2[]
+  runs WorkflowRunV2[]
+  @@unique([definitionId, version])
+  @@map("workflow_revisions")
+}
+
+model WorkflowInstallationV2 {
+  id String @id @default(uuid()) @db.Uuid
+  revisionId String @map("revision_id") @db.Uuid
+  revision WorkflowRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  responsibleActorId String? @map("responsible_actor_id") @db.Uuid
+  grantId String? @map("grant_id") @db.Uuid
+  revokedAt DateTime? @map("revoked_at")
+  bindings WorkflowBinding[]
+  runs WorkflowRunV2[]
+  @@map("workflow_installations_v2")
+}
+
+model WorkflowBinding {
+  id String @id @default(uuid()) @db.Uuid
+  installationId String @map("installation_id") @db.Uuid
+  installation WorkflowInstallationV2 @relation(fields: [installationId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  selector Json
+  @@map("workflow_bindings")
+}
+
+model WorkflowSignalReceipt {
+  dedupKey String @id @map("dedup_key")
+  issueKey String? @map("issue_key")
+  @@index([issueKey])
+  @@map("workflow_signal_receipts")
+}
+
+model WorkflowRunV2 {
+  triggerData Json @default("{}") @map("trigger_data")
+  id String @id @default(uuid()) @db.Uuid
+  installationId String @map("installation_id") @db.Uuid
+  installation WorkflowInstallationV2 @relation(fields: [installationId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  revisionId String @map("revision_id") @db.Uuid
+  revision WorkflowRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  delegatedActorId String @map("delegated_actor_id") @db.Uuid
+  grantId String? @map("grant_id") @db.Uuid
+  taskId String? @map("task_id") @db.Uuid
+  event String
+  status String @default("pending")
+  cursor Json
+  version Int @default(1)
+  units WorkUnit[]
+  @@map("workflow_runs_v2")
+}
+
+model WorkUnit {
+  id String @id @default(uuid()) @db.Uuid
+  workflowRunId String @map("workflow_run_id") @db.Uuid
+  run WorkflowRunV2 @relation(fields: [workflowRunId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  repository String
+  branch String
+  workspace String
+  generation Int @default(1)
+  sessions Json @default("[]")
+  pullRequest Json? @map("pull_request")
+  evidence Json @default("[]")
+  writers DevTicketWriter[]
+  @@unique([workflowRunId, repository, branch])
+  @@map("workflow_work_units")
+}
+
+model WorkflowPlan {
+  taskId String @id @map("task_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  version Int @default(1)
+  plan Json
+  @@map("workflow_ticket_plans")
+}
+
+model WorkflowCommandReceipt {
+  teamId String @map("team_id") @db.Uuid
+  actorId String @map("actor_id") @db.Uuid
+  key String
+  digest String
+  result Json
+  @@id([teamId, actorId, key])
+  @@map("workflow_command_receipts")
 }

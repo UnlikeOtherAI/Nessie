@@ -6,6 +6,7 @@
   "where": {
     "title": "Kje ga najdete",
     "items": [
+      "V razdelku Dev odprite Delo in izberite Poteki dela. Začnite s predlogo ali praznim platnom. Tapnite korak, da ga uredite. Shranite osnutek in objavite različico. Načrt zahtevka uredite med njegovimi odvisnostmi.",
       "Odprite <strong>Dev</strong> v glavni stranski vrstici, pod <strong>Projekti</strong>. Odpre se na strani <strong>Delo</strong>.",
       "Meni razdelka Dev ima tri strani, <strong>Delo</strong>, <strong>Naprave</strong> in <strong>Neuspešni CI</strong>, nato <strong>Potrebujejo vas</strong> in <strong>Naloge v teku</strong> z eno vrstico na nalogo. Za njimi so navedene programerske seje na vaših računalnikih.",
       "Na telefonu se Dev odpre v svojem meniju. Tam izberite <strong>Delo</strong> ali nalogo.",
