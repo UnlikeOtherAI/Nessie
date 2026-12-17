@@ -40,7 +40,7 @@ import { WebhookTriggerFields } from './WebhookTriggerFields'
 import { isPrivateWebhookConversion, triggerVisibilityIsChosen } from './trigger-visibility'
 import { TriggerEditorFooter } from './TriggerEditorFooter'
 import { TriggerReportConversation } from './TriggerReportConversation'
-import { triggerConversationChoice, triggerReportPlacement } from './trigger-report-conversation'
+import { editorReportPlacement, triggerConversationChoice } from './trigger-report-conversation'
 import { triggerSaveRefusal } from './trigger-save-refusal'
 import { Dialog } from '../../shared/Dialog'
 import { agentDisplayName } from '../../../facades/agents/agent-display-name'
@@ -126,8 +126,8 @@ export const TriggerEditorDialog = ({
   )
   const targetChannel = channels.find((candidate) => candidate.id === form.targetChannelId)
   const opened = defaultTarget?.targetKind === 'agent' ? defaultTarget : undefined
-  const placement = triggerReportPlacement({ catalogueThreads: catalogueEvent?.threads ?? null, form, isEmail, mode,
-    openedInChannelId: opened?.targetChannelId, openedInThreadId: opened?.targetThreadId, targetChannel })
+  const placement = editorReportPlacement({ catalogueThreads: catalogueEvent?.threads ?? null, channels, form, isEmail,
+    mode, opened, personalAssistant: selectedAgent?.agentKind === 'personal_assistant' })
   const conversation = triggerConversationChoice(placement, form.postHere === true)
 
   const selectedWorkflowInstallation = useMemo(
@@ -284,7 +284,7 @@ export const TriggerEditorDialog = ({
     if (isEmail) {
       await emailSave.submit(form, selectedAgent?.agentKind === 'personal_assistant',
         defaultTarget?.targetKind === 'agent' ? defaultTarget.targetChannelId : undefined,
-        defaultTarget?.targetKind === 'agent' ? defaultTarget.targetThreadId : undefined)
+        defaultTarget?.targetKind === 'agent' ? defaultTarget.targetThreadId : undefined, conversation)
       return
     }
     const result = payloadFor(form)
