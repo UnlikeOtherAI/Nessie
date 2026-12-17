@@ -1,6 +1,6 @@
 import type { encryptWithKeyRing } from '@nessie/runtime'
 import type { DevThreadLink, Prisma } from '@prisma/client'
-import { lockWriterFence, sameWriterFence, ticketWriterFence, type WriterFence } from '@nessie/executor-manage'
+import { allowsExternalTicketLaunch, lockWriterFence, sameWriterFence, ticketWriterFence, type WriterFence } from '@nessie/executor-manage'
 import { DEV_T3_GRANT, devThreadGrantees, type DevT3Client } from '@nessie/mcp-manage'
 import { digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
@@ -68,6 +68,10 @@ export async function currentWriter(db: Db, writer: TicketWriter, link: DevThrea
 /** A parked assignment retains exclusivity but still loses a withdrawn grant.
  * This narrower check never authorizes a new tool call or result. */
 export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader) {
+  if (!await allowsExternalTicketLaunch(db, writer.projectId, link.environmentId,
+    writer.machineId, writer.intent.repository)) {
+    throw new WriterWithdrawn('Ticket workspace or grant changed.')
+  }
   const route = (await readRoutes(writer)).map(r => r.isolation === 'stock'
     ? { ...r, t3ProjectId: writer.intent.t3ProjectId } : r).find(r => digest(r) === writer.intent.policy)
   if (!route || route.machineId !== writer.machineId || !await db.devEnvironment.count({ where: {

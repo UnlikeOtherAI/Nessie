@@ -2268,6 +2268,7 @@ model OrganizationMember {
   @@map("organization_members")
 }
 model Project {
+  ticketIsolation DevTicketIsolation?
   projectSetupReferences ProjectSetupReference[]
   nessieCalendars NessieCalendar[]
   archivedAt DateTime? @map("archived_at")
@@ -7991,6 +7992,8 @@ model ProjectSetupReference {
 }
 
 model Task {
+  importedSourceId String? @map("imported_source_id") @db.Uuid
+  importedRepositoryId String? @map("imported_repository_id")
   ticketWriters DevTicketWriter[]
   briefRevision Int @default(0) @map("brief_revision")
   startGeneration Int @default(0) @map("start_generation")
@@ -9262,6 +9265,9 @@ model ExecutorT3NativeAlias {
 
 /// Broker idempotency, never a substitute for the engine's atomic command receipt.
 model ExecutorT3CommandReceipt {
+  launchThreadId String? @map("launch_thread_id")
+  launchScope Json? @map("launch_scope")
+  launchOfferedAt DateTime? @map("launch_offered_at") @db.Timestamptz(6)
   executorId String @map("executor_id") @db.Uuid
   environmentId String @map("environment_id")
   commandId String @map("command_id")
@@ -9316,6 +9322,8 @@ model SessionSecretSaveClaim {
 
 /// Bounded encrypted mutation spool. Answers use ExecutorSessionAction's existing one-use sealing.
 model ExecutorT3Delivery {
+  /// Positive evidence retained when expiry erases an attempt that never left the queue.
+  expiredUnoffered Boolean @default(false) @map("expired_unoffered")
   executorId String @map("executor_id") @db.Uuid
   environmentId String @map("environment_id")
   correlationId String @map("correlation_id")
@@ -20988,6 +20996,30 @@ model FinancePeriodEvidence {
   retained FinanceRetainedFile @relation(fields: [attachmentId], references: [attachmentId], onDelete: Restrict, onUpdate: NoAction)
   @@id([bookId, month, attachmentId])
   @@map("finance_period_evidence")
+}
+
+/// Presence requires an isolated ticket writer, including during key rotation or suspension.
+/// The credential itself lives in the existing encrypted MCP store.
+model DevTicketIsolation {
+  project        Project @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  projectId      String @id @map("project_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId         String @map("team_id") @db.Uuid
+  environmentId  String @unique @map("environment_id") @db.Uuid
+  machineId      String @unique @map("machine_id") @db.Uuid
+  revision       String @unique @db.Uuid
+  configDigest   String @map("config_digest")
+  root           String
+  host           String
+  repository     String
+  repositoryId   String @map("repository_id")
+  kind           String
+  login          String
+  secretRef      String? @unique @map("secret_ref")
+
+  @@unique([machineId, root])
+  @@unique([host, repositoryId])
+  @@map("dev_ticket_isolations")
 }
 
 model DevEnvironment {

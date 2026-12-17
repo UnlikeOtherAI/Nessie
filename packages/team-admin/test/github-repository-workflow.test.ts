@@ -118,9 +118,13 @@ run('real board moves mirror labels and closing/reopening; upstream close retain
       fields: {}, createdAt: '2026-01-01T00:00:00Z', updatedAt: new Date().toISOString(), archived: false,
       normalizationVersion: 3,
     })
-    const imported = await applyInboundItem(p, context, issue('open'))
+    const imported = await applyInboundItem(p, context, { ...issue('open'), repositoryId: '14752' })
     assert.ok('taskId' in imported)
     const taskId = imported.taskId
+    await applyInboundItem(p, context, { ...issue('open'), repositoryId: '99999' })
+    const pinned = await p.task.findUniqueOrThrow({ where: { id: taskId } })
+    assert.equal(pinned.importedSourceId, source.id)
+    assert.equal(pinned.importedRepositoryId, '14752')
     const calls: string[] = []
     const writeBack = createBoardSourceWriteBack({ prisma: p, humanAuthority: s.humanAuthority,
       encryptionSecret: 'github-workflow-test-secret', resolveAdapter: () => ({
