@@ -1,3 +1,4 @@
+import { automaticTitleThreadWhere } from './agent-reported-conversation.js'
 import { captureConversationTitleSource } from './conversation-title-source.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
@@ -157,7 +158,9 @@ export const nameConversationFromMessage = async (
 
   if (input.thread.title === null) {
     const named = await tx.thread.updateMany({
-      where: { id: input.threadId, agentId: { not: null }, title: null },
+      // Never a workspace or a conversation a source reports into: its label
+      // is drawn per reader, and a message could quote what one may not read.
+      where: { id: input.threadId, title: null, AND: [automaticTitleThreadWhere()] },
       data: { title: interimTitle },
     })
     if (named.count === 0) return undefined
@@ -194,7 +197,8 @@ export const replaceInterimConversationTitle = async (
 ): Promise<boolean> => {
   if (input.title === input.interimTitle) return false
   const swapped = await prisma.thread.updateMany({
-    where: { id: input.threadId, agentId: { not: null }, title: input.interimTitle },
+    // A source may have moved in since the interim title: then it stays.
+    where: { id: input.threadId, title: input.interimTitle, AND: [automaticTitleThreadWhere()] },
     data: { title: input.title },
   })
   return swapped.count > 0
