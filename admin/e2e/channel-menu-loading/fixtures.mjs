@@ -21,7 +21,7 @@ const assistantRoom = {
 export const assistantThreadId = assistantRoom.defaultThreadId
 export const conversation = (agent, index) => ({
   id: uuid(100 + agents.indexOf(agent) * 100 + index), agentId: agent.id,
-  title: `${agent.name} conversation ${index + 1}`, titleIsDefault: false, isGeneral: false,
+  title: `${agent.name} conversation ${index + 1}`, titleIsDefault: false, source: null, isGeneral: false,
   channel: { id: agent.channelIds[0], label: agent.name, type: 'dm', systemChannelType: null, projectName: null },
   lastActivityAt: new Date(Date.parse(at) - (index < 4 ? index * 1000 : (index + 3) * 86_400_000)).toISOString(),
   unreadCount: index === 0 ? 2 : 0,

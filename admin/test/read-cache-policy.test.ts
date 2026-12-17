@@ -47,7 +47,7 @@ test('menu projections recursively exclude profiles, hierarchy, membership, perm
   const navigation = { id: id(5), type: 'dm', lastMessageAt: at,
     label: forbidden, teamName: forbidden, team: { name: forbidden }, members: [profile],
     viewerCanManage: true, viewerIsMember: true, personalAssistantPresences: [profile] }
-  const summary = { id: id(6), agentId: id(4), title: 'Plan release', titleIsDefault: false, isGeneral: false,
+  const summary = { id: id(6), agentId: id(4), title: 'Plan release', titleIsDefault: false, source: null, isGeneral: false,
     channel: { id: id(5), label: 'CTO', type: 'dm', systemChannelType: null, projectName: null, owner: profile },
     lastActivityAt: at, unreadCount: 2, createdAt: at,
     ticket: { taskId: id(7), owner: profile }, document: { pageId: id(8), author: profile },

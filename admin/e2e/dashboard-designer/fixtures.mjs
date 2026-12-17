@@ -128,7 +128,7 @@ export const createDashboardFixture = ({
     if (path === `/api/v1/integrations/dashboards/${ids.dashboard}/conversation`) return json({ channelId: ids.channel, threadId: ids.thread, agentId: ids.agent })
     if (path === `/api/v1/messaging/channels/${ids.channel}`) return json({ access: 'full', channel, viewerIsMember: true })
     if (path === `/api/v1/agents/threads/${ids.thread}/conversation`) return json({
-      id: ids.thread, agentId: ids.agent, title: 'Delivery overview', titleIsDefault: false, isGeneral: false,
+      id: ids.thread, agentId: ids.agent, title: 'Delivery overview', titleIsDefault: false, source: null, isGeneral: false,
       channel: { id: ids.channel, label: channel.label, type: 'standard', systemChannelType: null, projectName: 'Delivery' },
       startedByUserId: ids.user, lastActivityAt: timestamp, lastMessagePreview: '', unreadCount: 0,
       activeRun: null, lastRunOutcome: null, ticket: null, document: null, createdAt: timestamp,

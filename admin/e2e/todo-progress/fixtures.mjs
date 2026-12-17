@@ -14,7 +14,7 @@ export const installTodoProgressFixture = async (context, { privateHome = false 
     channelIds: [shell.ids.channel], todosEnabled: true, ownerUserId: shell.ids.user,
     createdAt: record.createdAt, updatedAt: record.updatedAt, lastActivityAt: record.updatedAt })
   const conversation = AgentConversationRecordSchema.parse({ id: shell.ids.thread, agentId: todoAgentId, title: 'Hotel operations',
-    titleIsDefault: false, isGeneral: true, startedByUserId: shell.ids.user,
+    titleIsDefault: false, source: null, isGeneral: true, startedByUserId: shell.ids.user,
     channel: { id: shell.ids.channel, label: shell.channel.label, type: privateHome ? 'dm' : 'standard',
       systemChannelType: null, projectName: shell.channel.projectName },
     lastActivityAt: record.updatedAt, lastMessagePreview: null, unreadCount: 0,

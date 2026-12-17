@@ -34,6 +34,7 @@ export const createChannelHeaderFixture = ({ state = 'joined', browser = true } 
         viewerIsMember: channel.viewerIsMember })
       if (path === `/api/v1/agents/threads/${ids.thread}/conversation`) return json(AgentConversationRecordSchema.parse({
         id: ids.thread, agentId: ids.agent, title: channel.label, titleIsDefault: false, isGeneral: !subject,
+        source: null,
         channel: { id: channel.id, label: channel.label, type: channel.type,
           systemChannelType: channel.systemChannelType ?? null, projectName: channel.projectName ?? null },
         startedByUserId: ids.user, lastActivityAt: channel.createdAt, lastMessagePreview: '', unreadCount: 0,

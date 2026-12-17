@@ -11,7 +11,7 @@ const threadId = '00000000-0000-4000-8000-000000000101'
 const channelId = '00000000-0000-4000-8000-000000000102'
 const conversation = AgentConversationRecordSchema.parse({
   id: threadId, agentId: '00000000-0000-4000-8000-000000000103', title: 'Handover',
-  titleIsDefault: false, isGeneral: false, startedByUserId: null, activeRun: null,
+  titleIsDefault: false, source: null, isGeneral: false, startedByUserId: null, activeRun: null,
   channel: { id: channelId, label: 'Hotel', type: 'standard', systemChannelType: null, projectName: null },
   lastActivityAt: null, lastMessagePreview: null, unreadCount: 0, lastRunOutcome: null,
   createdAt: '2026-10-08T11:03:53.000Z',

@@ -125,7 +125,7 @@ const conversationActivity = (index) => new Date(index < RECENT_CONVERSATIONS
 
 const conversation = (agentId, channelId, label, index, extra = {}) => ({
   id: conversationId(agentId, index), agentId, title: `Conversation ${index + 1}`,
-  titleIsDefault: false, isGeneral: false,
+  titleIsDefault: false, source: null, isGeneral: false,
   channel: { id: channelId, label, type: 'dm', systemChannelType: null, projectName: null },
   startedByUserId: ids.user,
   lastActivityAt: conversationActivity(index),

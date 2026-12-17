@@ -13,7 +13,7 @@ export const createUnreadFixtures = (navigationStyle) => {
   const repliesLeft = () => rootIds.filter((id) => !replyRead.has(id)).length
   const conversations = () => conversationIds.map((id, index) => ({
     id, agentId: sidebar.agentId, title: index === 0 ? 'Unread conversation' : 'Unopened conversation',
-    titleIsDefault: false, isGeneral: false,
+    titleIsDefault: false, source: null, isGeneral: false,
     channel: { id: sidebar.dmId, label: 'CTO', type: 'dm', systemChannelType: null, projectName: null },
     startedByUserId: ids.user, lastActivityAt: at, lastMessagePreview: 'Latest answer',
     unreadCount: index === 0 && conversationRead ? 0 : 1,

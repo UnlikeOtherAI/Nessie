@@ -54,7 +54,7 @@ export const RECENT_CONVERSATIONS = 4
 export const CONVERSATION_COUNT = 20
 const conversations = Array.from({ length: CONVERSATION_COUNT }, (_, index) => ({
   id: uuid(60 + index), agentId: sidebar.agentId, title: `Saved conversation ${index + 1}`,
-  titleIsDefault: false, isGeneral: false,
+  titleIsDefault: false, source: null, isGeneral: false,
   channel: { id: sidebar.dmId, label: 'CTO', type: 'dm', systemChannelType: null, projectName: null },
   startedByUserId: ids.user,
   lastActivityAt: new Date(index < RECENT_CONVERSATIONS

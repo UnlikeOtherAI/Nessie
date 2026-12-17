@@ -79,6 +79,9 @@ export const projectConversationSummary = (input: {
     },
     lastActivityAt: input.lastActivityAt,
     unreadCount: input.unreadCount,
+    // Projected from bindings and report threads once lists read them
+    // (docs/plans/2026-12-17-agent-conversation-organisation.md); none yet.
+    source: null,
     createdAt: row.createdAt.toISOString(),
   }
 }

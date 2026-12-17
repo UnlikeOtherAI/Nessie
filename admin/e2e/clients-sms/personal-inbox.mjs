@@ -15,7 +15,7 @@ export const verifyPersonalSmsInbox = async ({ browser, origin, artifacts, phase
     page.setDefaultTimeout(45000)
     const fixture = createChannelHeaderFixture({ state: 'assistant', browser: false })
     const conversation = AgentConversationRecordSchema.parse({
-      id: threadId, agentId: ids.agent, title: 'SMS · Apple', titleIsDefault: false, isGeneral: false,
+      id: threadId, agentId: ids.agent, title: 'SMS · Apple', titleIsDefault: false, source: null, isGeneral: false,
       channel: { id: ids.channel, label: 'Personal Assistant', type: 'dm',
         systemChannelType: 'personal_assistant', projectName: null }, startedByUserId: ids.user,
       lastActivityAt: '2026-10-26T12:00:00.000Z', lastMessagePreview: content,

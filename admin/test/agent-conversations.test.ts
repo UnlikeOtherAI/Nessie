@@ -75,7 +75,7 @@ const record = (overrides: Partial<AgentConversationRecord> = {}): AgentConversa
   lastRunOutcome: null,
   startedByUserId: null,
   title: 'Pricing page copy',
-  titleIsDefault: false,
+  titleIsDefault: false, source: null,
   unreadCount: 0,
   ...overrides,
 } as AgentConversationRecord)

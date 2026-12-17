@@ -4,6 +4,7 @@ import { z } from 'zod'
 import {
   AgentIdSchema,
   ChannelIdSchema,
+  ProjectIdSchema,
   RunIdSchema,
   ThreadIdSchema,
   UserIdSchema,
@@ -91,6 +92,30 @@ export const AgentConversationActiveRunSchema = z.object({
 })
 export type AgentConversationActiveRun = z.infer<typeof AgentConversationActiveRunSchema>
 
+/**
+ * What reports into a conversation of an agent DM on its own
+ * (docs/plans/2026-12-17-agent-conversation-organisation.md → "Shared contract"):
+ * a recurring schedule or interval (`schedule`), an event or webhook (`event`),
+ * or a bound source — a project's ticket work, a workflow, the watched CRM
+ * records, newsletter subscriber alerts.
+ */
+export const AGENT_CONVERSATION_SOURCE_KINDS = [
+  'schedule', 'event', 'project', 'workflow', 'crm_watches', 'newsletter_subscribers',
+] as const
+export const AgentConversationSourceKindSchema = z.enum(AGENT_CONVERSATION_SOURCE_KINDS)
+export type AgentConversationSourceKind = z.infer<typeof AgentConversationSourceKindSchema>
+
+/**
+ * The source a conversation is bound to. Names nothing a reader may not open:
+ * `projectId` is present only when this reader may open the project now, and
+ * a client draws the kind's own label and icon, never stored text.
+ */
+export const AgentConversationSourceSchema = z.object({
+  kind: AgentConversationSourceKindSchema,
+  projectId: ProjectIdSchema.optional(),
+}).strict()
+export type AgentConversationSource = z.infer<typeof AgentConversationSourceSchema>
+
 export const AgentConversationRecordSchema = z.object({
   id: ThreadIdSchema,
   agentId: AgentIdSchema,
@@ -132,9 +157,39 @@ export const AgentConversationRecordSchema = z.object({
    * change lands").
    */
   document: DocumentReviewThreadRefSchema.nullable().optional(),
+  /**
+   * The standing source that reports here: the thread has a binding, or a live
+   * standing trigger reports into it (not retired, not platform-managed; a
+   * pending one-off does not count). With several, the one that spoke last.
+   * Null for every other conversation.
+   */
+  source: AgentConversationSourceSchema.nullable(),
   createdAt: TimestampSchema,
 })
 export type AgentConversationRecord = z.infer<typeof AgentConversationRecordSchema>
+
+/**
+ * How a conversation list narrows by what its conversations are
+ * (docs/plans/2026-12-17-agent-conversation-organisation.md → "Shared contract").
+ * Each is a `where` clause inside every arm, before the candidate limit, so a
+ * page is whole.
+ *
+ * - `bound`: `only` lists the conversations a source reports into (Ongoing),
+ *   `exclude` the rest (chats).
+ * - `work`: lists workspace threads of that kind instead of conversations.
+ *   Absent, workspace threads are excluded.
+ * - `projectId`: narrows `work` to one project's; refused without `work`.
+ */
+export const AgentConversationListFilterFields = z.object({
+  bound: z.enum(['only', 'exclude']).optional(),
+  work: z.enum(['ticket', 'document', 'event']).optional(),
+  projectId: ProjectIdSchema.optional(),
+}).strict()
+export const AgentConversationListFilterSchema = AgentConversationListFilterFields.refine(
+  (filter) => filter.projectId === undefined || filter.work !== undefined,
+  { message: 'projectId narrows workspace threads; name work with it', path: ['projectId'] },
+)
+export type AgentConversationListFilter = z.infer<typeof AgentConversationListFilterSchema>
 
 /**
  * `POST /api/v1/agents/:agentId/conversations`.
