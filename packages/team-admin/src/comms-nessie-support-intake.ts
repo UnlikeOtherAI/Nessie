@@ -43,7 +43,9 @@ export const ensureNessieSupportEndpointInTransaction = async (tx: Tx): Promise<
   const teamId = nessieSupportTeamId()
   if (!teamId) return null
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${teamId}), hashtext('nessie_support_endpoint'))`
-  const team = await tx.team.findUnique({ where: { id: teamId }, select: { project: { select: { organizationId: true } } } })
+  const team = await tx.team.findUnique({
+    where: { id: teamId }, select: { project: { select: { organizationId: true } } },
+  })
   if (!team) return null
   const organizationId = team.project.organizationId
   const select = { id: true, organizationId: true, teamId: true, externalAccountId: true } as const
@@ -136,7 +138,9 @@ const saveLink = async (tx: Tx, endpointId: string, streamId: string, input: Nes
   }
   return tx.commsNessieSupportLink.upsert({
     where: {
-      endpointId_sourceUserId_sourceTeamId: { endpointId, sourceUserId: reporter.userId, sourceTeamId: reporter.teamId },
+      endpointId_sourceUserId_sourceTeamId: {
+        endpointId, sourceUserId: reporter.userId, sourceTeamId: reporter.teamId,
+      },
     },
     create: { endpointId, sourceUserId: reporter.userId, sourceTeamId: reporter.teamId, ...facts },
     update: facts,
@@ -192,7 +196,9 @@ export const intakeNessieSupportMessage = async (
   if (!endpoint) return { outcome: 'unconfigured' as const }
   const streamId = await openStream(tx, endpoint, input.reporter, input.occurredAt)
   const link = await saveLink(tx, endpoint.id, streamId, input)
-  const base = { organizationId: endpoint.organizationId, teamId: endpoint.teamId, endpointId: endpoint.id, linkId: link.id }
+  const base = {
+    organizationId: endpoint.organizationId, teamId: endpoint.teamId, endpointId: endpoint.id, linkId: link.id,
+  }
   const stored = await tx.commsMessage.findUnique({
     where: { streamId_providerMessageId: { streamId, providerMessageId: input.sourceMessageId } },
     select: { id: true, conversationId: true },

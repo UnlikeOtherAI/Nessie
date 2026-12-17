@@ -2,7 +2,7 @@
 
 A person reports a serious Nessie problem from any chat, and the people who
 make Nessie answer them in a private direct message called **Nessie Support**.
-Design and mock-up: [docs/plans/2026-12-17-nessie-support/overview.md](../plans/2026-12-17-nessie-support/overview.md).
+Design and mock-up: [docs/plans/2026-12-17-nessie-support.md](../plans/2026-12-17-nessie-support.md).
 
 ## Switches
 

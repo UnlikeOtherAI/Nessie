@@ -318,7 +318,9 @@ export const sendHumanCommsReply = async (
         authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId, deps.uoaIdentityDirectory) })
       return rememberTranslationSource(prisma, conversationId, input, result)
     } catch (error) {
-      if (error instanceof NessieSupportReplyRefused) throw new CommsReplyFailure(error.status, error.code, error.message)
+      if (error instanceof NessieSupportReplyRefused) {
+        throw new CommsReplyFailure(error.status, error.code, error.message)
+      }
       throw error
     }
   }

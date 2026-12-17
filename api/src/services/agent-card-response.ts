@@ -284,8 +284,9 @@ export const respondToAgentCard = async (
     userId,
     values: input.values ?? {},
   });
-  const supportPress = await respondToNessieSupportCard(deps, { actionKey: prepared.actionKey, actor: input.actorContext,
-    card: prepared.card, values: prepared.values, userAgent: input.userAgent }).catch((error: unknown) => {
+  const supportPress = await respondToNessieSupportCard(deps, { actionKey: prepared.actionKey,
+    actor: input.actorContext, card: prepared.card, values: prepared.values, userAgent: input.userAgent,
+  }).catch((error: unknown) => {
     if (error instanceof NessieSupportCardError) throw new AgentCardResponseError(409, error.code, error.message);
     throw error;
   });

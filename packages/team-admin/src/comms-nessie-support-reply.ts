@@ -72,7 +72,8 @@ const deliver = async (tx: Prisma.TransactionClient, streamId: string, body: str
     },
   })
   const channel = link?.supportChannel
-  if (!link || !channel || channel.deletedAt || !channel.members.some((m) => m.userId === link.sourceUserId)) return null
+  if (!link || !channel || channel.deletedAt) return null
+  if (!channel.members.some((member) => member.userId === link.sourceUserId)) return null
   const agentId = await ensureNessieSupportAgentInTransaction(tx, link.sourceOrganizationId)
   const threadId = await ensureDefaultThread(tx, channel.id)
   const message = await tx.message.create({
@@ -116,7 +117,8 @@ export const sendCommsNessieSupportReply = async (
     if (previous.conversationId !== input.conversationId || previous.streamId !== input.streamId
       || previous.body !== input.body) throw new CommsNessieSupportReplyError('SEND_KEY_REUSED')
     if (!await input.authorize()) throw new CommsNessieSupportReplyError('REPLY_UNAVAILABLE')
-    return { messageId: previous.id, deliveryState: await recoverCommsReply(prisma, input.idempotencyKey), delivery: null }
+    const deliveryState = await recoverCommsReply(prisma, input.idempotencyKey)
+    return { messageId: previous.id, deliveryState, delivery: null }
   }
   const length = [...input.body].length
   if (length === 0 || length > NESSIE_SUPPORT_REPORT_MAX_CHARS) throw new CommsNessieSupportReplyError('MESSAGE_TOO_LONG')
@@ -152,7 +154,8 @@ export const sendCommsNessieSupportReply = async (
   }
 
   const now = input.now ?? new Date()
-  const outcome = await prisma.$transaction(async (tx): Promise<CommsNessieSupportReplyErrorCode | NessieSupportDelivery> => {
+  type Outcome = CommsNessieSupportReplyErrorCode | NessieSupportDelivery
+  const outcome = await prisma.$transaction(async (tx): Promise<Outcome> => {
     // Endpoint, stream, then conversation: the order intake, claim, settlement and recovery take.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${endpointId}))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.streamId}))`

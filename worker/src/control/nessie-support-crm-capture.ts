@@ -166,7 +166,9 @@ export const captureNessieSupportReporter = async (
 
     step = 'list'
     const listId = await nessieCustomersList(prisma, { organizationId, teamId, userId: person.userId })
-    await addContactListMembers(prisma, { listId, authorityId: authority.id, recordIds: [recordId], userId: person.userId })
+    await addContactListMembers(prisma, {
+      listId, authorityId: authority.id, recordIds: [recordId], userId: person.userId,
+    })
 
     step = 'link'
     const linked = await withCustomerAuthorityLock(prisma, { organizationId, teamId }, async (tx) => {
@@ -205,7 +207,8 @@ export const registerNessieSupportCrmCaptureSubscription = (
 ): void => {
   deps.subscribe(NESSIE_SUPPORT_CRM_CAPTURE_TOPIC, async (job) => {
     try {
-      const outcome = await captureNessieSupportReporter(deps, NessieSupportCrmCaptureJobPayloadSchema.parse(job.payload))
+      const payload = NessieSupportCrmCaptureJobPayloadSchema.parse(job.payload)
+      const outcome = await captureNessieSupportReporter(deps, payload)
       if (outcome.outcome === 'refused' && ['identity_lost', 'identity_refused'].includes(outcome.reason)) {
         throw new HumanAuthorityDeferredError('denied')
       }

@@ -1,8 +1,8 @@
 # Nessie Support: report a problem from any chat, get our reply back
 
 Status: step 1 of the build order is built (17 December 2026). How it works
-now is in [the standard](../../standards/nessie-support.md); this page keeps
-the design and what is still to come. Open [mockups/flow.html](mockups/flow.html)
+now is in [the standard](../standards/nessie-support.md); this page keeps
+the design and what is still to come. Open [the mock-up](2026-12-17-nessie-support/mockups/flow.html)
 in a browser to click through it.
 
 Built differently from the design below, or not yet built:
@@ -93,19 +93,19 @@ agent behaviour prompt, voice context, delegates and history lookup. Draft:
   teams they have written from.
 - **Getting it fixed.** **Create ticket** and the Support triage that merged
   on 16 December work on these conversations as they are
-  ([conversation tickets](../../standards/clients-conversation-tickets.md)).
+  ([conversation tickets](../standards/clients-conversation-tickets.md)).
 
 ## How it is built
 
 | Part | Reuses | New |
 | --- | --- | --- |
-| Offer card | [Agent cards](../../standards/agent-cards.md): prefilled text field, named respondents, alerts. A server-owned card from a dedicated tool, as `agent_portrait_offer` does. `presentAgentCard` already drops input blocks for everyone but the respondent on model-replacement cards. | `nessie_report_offer`; a card binding that moves offer → write → sent → replied without waking the agent |
+| Offer card | [Agent cards](../standards/agent-cards.md): prefilled text field, named respondents, alerts. A server-owned card from a dedicated tool, as `agent_portrait_offer` does. `presentAgentCard` already drops input blocks for everyone but the respondent on model-replacement cards. | `nessie_report_offer`; a card binding that moves offer → write → sent → replied without waking the agent |
 | Intake | `Feedback` stays the record. Website chat's `intakeCommsWebMessage` is the model for storing the message. | One intake function, called by a queue job written in the same transaction as Send. `Feedback` gains team, agent, run and conversation links. |
 | Our channel | Clients conversations, Inbox, tickets | `CommsEndpointProvider.nessie`, live only where `NESSIE_SUPPORT_TEAM_ID` names our team |
 | Our reply | `sendCommsWebReply`: the same claim, limits and fences, with no outside provider to call | Delivery into the person's Nessie Support chat |
 | Nessie Support direct message | The external-agent direct message (`externalAgentHomeKey`): private, one per person per team, no inference | A `nessie-support` entry, created by the intake at the first Send and never in advance, and a relay that takes what they type or attach to our Inbox without starting a run |
 | CRM | `website-chat-crm-capture.ts`: find the person by email or create them, log the activity, link the contact. `addContactListMembers` for the list. | The **internal contact** mark (an `internal` choice on the CRM's `source` field, written the way `inbound` is), company affiliation and a team field, all by the same job; a Team column on the list |
-| Alerts | `clients_attention` bell rows and the `pushClientsAttention` switch ([user alerts](../../standards/user-alerts.md)) | A new cause: a Nessie Support report or answer waiting for us |
+| Alerts | `clients_attention` bell rows and the `pushClientsAttention` switch ([user alerts](../standards/user-alerts.md)) | A new cause: a Nessie Support report or answer waiting for us |
 
 **One direct message per person per team is one thread in our Inbox.** A new
 report while that conversation is open joins it. After **Resolve**, the next one
@@ -143,7 +143,7 @@ Each step ships with its translations and nessie.works/docs section.
    Inbox channel, reply, customer list. Checked end to end from a second
    organisation, with complaints in English, Czech, slang and misspelt text, and
    cases where no card should appear
-   ([evaluation guide](../../testing/agent-capability-evaluation-guide.md)).
+   ([evaluation guide](../testing/agent-capability-evaluation-guide.md)).
 2. **Feedback page and shake-to-report** on the same path, the GitHub mirror
    removed, MCP and page tools.
 3. **Self-hosted installs**, through a support MCP on nessie.works that wraps
