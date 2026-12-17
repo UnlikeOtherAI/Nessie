@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { NO_SELECTED_TEAM_ID } from '../src/team-scope.js'
+import {
+  agentInTeamWhere, approvalInTeamWhere, channelInTeamWhere, knowledgeSpaceInTeamWhere, NO_SELECTED_TEAM_ID,
+  projectInTeamWhere, taskInTeamWhere,
+} from '../src/team-scope.js'
 import { attachGuestReach, guestReachIncludesProject, guestReachOf, reachOf } from '../src/team-reach.js'
 import { canUseTeamSection } from '../src/team-section-access.js'
 
@@ -55,4 +58,30 @@ test('of the sections a team configures, a guest has Projects and nothing else',
   for (const section of ['comms', 'finance', 'dev', 'admin', 'search'] as const) {
     assert.equal(await canUseTeamSection(prisma as never, actor, section), false, section)
   }
+})
+
+test('a guest reach keeps only the project arms of the team fragments', () => {
+  const reach = { kind: 'projects', teamId: 'team-1', projectIds: ['p-1'] } as const
+  const only = { id: { in: ['p-1'] } }
+  // Inside each arm, so a caller's own `{ id, ...projectInTeamWhere() }` still narrows it.
+  assert.deepEqual(projectInTeamWhere(reach), { OR: [
+    { teamId: 'team-1', ...only }, { teamId: null, teams: { some: { id: 'team-1' } }, ...only },
+  ] })
+  assert.deepEqual(projectInTeamWhere({ kind: 'team', teamId: 'team-1' }), projectInTeamWhere('team-1'))
+  assert.deepEqual(agentInTeamWhere(reach), { teamId: NO_SELECTED_TEAM_ID })
+  assert.deepEqual(approvalInTeamWhere(reach), { id: { in: [] } })
+  const task = taskInTeamWhere(reach).OR!
+  assert.deepEqual(task[0], { project: { is: projectInTeamWhere(reach) } })
+  assert.deepEqual(task[1], { projectId: null, teamId: NO_SELECTED_TEAM_ID })
+  const channelArms = (channelInTeamWhere(reach).AND as Array<{ OR: unknown[] }>)[0]!.OR
+  assert.deepEqual(channelArms[1],
+    { systemChannelType: 'client_channel', projectId: null, teamId: NO_SELECTED_TEAM_ID })
+  const spaceArms = knowledgeSpaceInTeamWhere(reach).OR!
+  assert.deepEqual(spaceArms[0], { ownerAgentId: { not: null }, ownerAgent: { is: { teamId: NO_SELECTED_TEAM_ID } } })
+})
+
+test('a member passing a team id or a team reach gets the same fragments as before', () => {
+  assert.deepEqual(approvalInTeamWhere({ kind: 'team', teamId: 'team-1' }), approvalInTeamWhere('team-1'))
+  assert.deepEqual(taskInTeamWhere({ kind: 'team', teamId: 'team-1' }), taskInTeamWhere('team-1'))
+  assert.deepEqual(projectInTeamWhere(''), projectInTeamWhere(NO_SELECTED_TEAM_ID))
 })

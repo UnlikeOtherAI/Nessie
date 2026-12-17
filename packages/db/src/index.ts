@@ -90,6 +90,7 @@ export {
   selectedTeamIdOf, taskSetInTeamWhere,
   taskInTeamWhere,
   teamContentProjectWhere,
+  type TeamScope,
 } from './team-scope.js'
 export {
   attachGuestReach,
