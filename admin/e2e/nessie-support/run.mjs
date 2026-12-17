@@ -38,13 +38,38 @@ const SCREENSHOTS = process.env.NESSIE_SUPPORT_SCREENSHOTS?.trim()
 const card = (page) => page.locator('[data-testid="agent-card"]').last()
 const composer = (page) => page.locator('form.admin-compose:visible [contenteditable="true"]').last()
 
+// Vite's dev server finds dependencies as screens first render and reloads the
+// page to use them, which drops whatever was half done. `settled` waits until a
+// page has gone eight seconds without loading again.
+const loads = new WeakMap()
+function watchLoads(page) {
+  loads.set(page, 0)
+  page.on('load', () => loads.set(page, loads.get(page) + 1))
+}
+async function settled(page) {
+  for (;;) {
+    const before = loads.get(page)
+    await delay(8_000)
+    if (loads.get(page) === before) return
+  }
+}
+
+// Sent means the API took the message; a reload mid-way means typing it again.
 async function sendMessage(page, text) {
-  const editor = composer(page)
-  await editor.waitFor({ timeout: 60_000 })
-  await editor.click()
-  await editor.pressSequentially(text)
-  assert.ok((await editor.innerText()).includes(text), 'the composer holds the complaint')
-  await editor.press('Enter')
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const editor = composer(page)
+    await editor.waitFor({ timeout: 60_000 })
+    await editor.click()
+    await editor.press('ControlOrMeta+A')
+    await editor.press('Backspace')
+    await editor.pressSequentially(text)
+    if (!(await editor.innerText()).includes(text)) continue
+    const posted = page.waitForResponse((response) => response.request().method() === 'POST'
+      && new URL(response.url()).pathname.endsWith('/messages') && response.ok(), { timeout: 30_000 }).catch(() => null)
+    await editor.press('Enter')
+    if (await posted) return
+  }
+  throw new Error('the composer would not send: ' + text)
 }
 
 async function shot(page, name) {
@@ -62,6 +87,11 @@ async function exercise(prisma, model, browser, seed) {
   const { page: janaPage, errors: janaErrors } = await janaView.newPage()
   const { page: petraPage, errors: petraErrors } = await petraView.newPage()
   const goto = (page, path) => page.goto(ADMIN_URL + path, { waitUntil: 'domcontentloaded' })
+  watchLoads(janaPage)
+  watchLoads(petraPage)
+  // Warm both people's screens before anything counts.
+  await Promise.all([goto(janaPage, chat).then(() => settled(janaPage)),
+    goto(petraPage, '/comms/inbox').then(() => settled(petraPage))])
 
   // 1. The complaint, the offer, and the agent's own fix beside it.
   model.begin('offer', () => [
@@ -72,6 +102,7 @@ async function exercise(prisma, model, browser, seed) {
   await sendMessage(janaPage, COMPLAINT)
   await janaPage.getByText(QUESTION).waitFor({ timeout: 180_000 })
   await janaPage.getByText(APOLOGY).waitFor({ timeout: 120_000 })
+  await settled(janaPage)
   const offered = await prisma.agentCard.findFirstOrThrow({ where: { threadId: assistant.thread.id },
     orderBy: { createdAt: 'desc' } })
   const offerMessage = await prisma.message.findUniqueOrThrow({ where: { id: offered.messageId } })
@@ -102,6 +133,7 @@ async function exercise(prisma, model, browser, seed) {
     where: { streams: { some: { endpoint: { provider: 'nessie', teamId: seed.support.id } } } },
   }))
   await goto(petraPage, `/comms/conversations/${conversation.id}/client`)
+  await settled(petraPage)
   await petraPage.getByText(DRAFT + ADDED).first().waitFor({ timeout: 60_000 })
   await petraPage.getByText('Jana Novak').first().waitFor()
   await shot(petraPage, '04-support-inbox')
@@ -120,6 +152,7 @@ async function exercise(prisma, model, browser, seed) {
   await janaPage.getByText('They replied').waitFor({ timeout: 60_000 })
   await shot(janaPage, '06-card-replied')
   await janaPage.getByRole('button', { name: 'Read the reply' }).click()
+  await settled(janaPage)
   await janaPage.getByText(REPLY).waitFor({ timeout: 60_000 })
   assert.ok(janaPage.url().includes(`/channels/${feedback.supportChannelId}`), 'Read the reply opens the support DM')
   await janaPage.getByText(DRAFT + ADDED).first().waitFor()
