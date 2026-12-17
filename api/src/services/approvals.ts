@@ -328,7 +328,7 @@ export const resolveApprovalRequest = async (
   if (decision === null) {
     const current = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
     const error = current.status === 'expired' ? 'DOCUMENT_REVIEW_REQUIRED' : 'ALREADY_RESOLVED'
-    return { error, approval: mapApprovalRequest(current) }
+    return { error, approval: mapApprovalRequest(current) } as const
   }
 
   if (decision.count === 0) {
