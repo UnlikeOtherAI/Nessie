@@ -161,7 +161,16 @@ runDatabaseTest('an edit that makes a one-off repeat opens its conversation thro
     await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: oneOff.id, conversation: 'own' }))
     assert.equal((await reportThreadOf(prisma, oneOff.id)).reportThreadId, null, 'a one-off answers in its chat')
     const scope = { organizationId: seed.organizationId, triggerId: oneOff.id }
-    await updateAgentTrigger(prisma, scope, { config: { mode: null, at: null, cron: '0 9 * * 1' } })
+    // The patch a client sends to make it repeat: a cron, naming no mode. The one-off's mode and time go with it,
+    // or the scheduler would still fire it once.
+    await updateAgentTrigger(prisma, scope, { config: { cron: '0 9 * * 1' } })
+    const row = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: oneOff.id } })
+    const config = row.config as Record<string, unknown>
+    assert.equal(config['mode'], undefined)
+    assert.equal(config['at'], undefined)
+    assert.equal(config['cron'], '0 9 * * 1')
+    assert.equal(config['createdByUserId'], seed.personId, 'who it acts as is kept')
+    assert.ok(row.nextRunAt && row.nextRunAt.getTime() > Date.now(), 'its next run follows the cron')
     const repeating = await reportThreadOf(prisma, oneOff.id)
     assert.ok(repeating.reportThreadId && repeating.reportThreadId !== seed.chatId,
       'once it repeats it gets a conversation of its own')

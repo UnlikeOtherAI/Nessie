@@ -1,8 +1,10 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
-import { computeInitialScheduleRunAt } from '@nessie/runtime'
+import { computeInitialScheduleRunAt, SCHEDULE_TIMING_KEYS } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
-import { ensureDefaultThread, isDoneOneOffSchedule, liveTriggerWhere, stampCarriedAuthority } from '@nessie/team-admin'
+import {
+  ensureDefaultThread, isDoneOneOffSchedule, isOneOffSchedule, liveTriggerWhere, stampCarriedAuthority,
+} from '@nessie/team-admin'
 import {
   followTriggerDestination, placeTriggerConversation, triggerReportThreadId,
 } from '@nessie/team-admin/agent-source-conversation'
@@ -319,11 +321,15 @@ export const runListScheduledTasksTool = async (
 /** Amend the durable task in place; an immediate answer never changes its next prompt. */
 const amendScheduledTask = async (
   context: BuiltinToolRuntimeContext,
-  input: { id?: unknown; name?: unknown; schedule?: unknown; target?: unknown },
+  input: { id?: unknown; name?: unknown; schedule?: unknown; target?: unknown; conversation?: unknown },
   instructions: string,
 ): Promise<ToolExecutionResult> => {
   const id = requireString(input.id, 'id')
   if (input.target !== undefined) throw new Error('An amendment keeps its destination; omit target.')
+  if (input.conversation !== undefined && input.conversation !== 'own' && input.conversation !== 'here') {
+    throw new Error('conversation must be "own" or "here".')
+  }
+  const conversation = input.conversation
   const userId = resolveEffectiveUserId(context)
   const owned = buildOwnedScheduleWhere(context, userId)
   const trigger = await context.prisma.agentTrigger.findFirst({
@@ -337,13 +343,17 @@ const amendScheduledTask = async (
     assertPrivateScheduleStaysHome(context, trigger.targetChannelId)
   }
   const config = { ...asRecord(trigger.config) }
-  const timingKeys = ['mode', 'at', 'cron', 'timezone', 'interval_minutes']
   const requested = input.schedule === undefined ? null : parseSchedule(input.schedule)
   const parsed = requested && (trigger.type !== requested.type
-    || timingKeys.some(key => config[key] !== requested.config[key])) ? requested : null
+    || SCHEDULE_TIMING_KEYS.some(key => config[key] !== requested.config[key])) ? requested : null
   if (parsed) {
-    for (const key of timingKeys) delete config[key]
+    for (const key of SCHEDULE_TIMING_KEYS) delete config[key]
     Object.assign(config, parsed.config)
+  }
+  // Only a one-off made to repeat is placed again, so only then is there a conversation to choose (D1).
+  if (conversation && !(parsed && isOneOffSchedule(trigger) && !isOneOffSchedule({ type: parsed.type, config }))) {
+    throw new Error('An amendment keeps where the task reports; omit conversation. Only a one-off made to repeat '
+      + 'chooses one.')
   }
   config['prompt'] = instructions
   if (config['scheduledMessage']) {
@@ -371,7 +381,8 @@ const amendScheduledTask = async (
         ...(parsed ? { nextRunAt, type: parsed.type } : {}) },
     })
     // A one-off made to repeat gets its conversation now, as it would have at creation (D1).
-    const placed = written.count === 1 ? await followTriggerDestination(tx, { triggerId: id, before: trigger }) : null
+    const placed = written.count === 1 ? await followTriggerDestination(tx, { triggerId: id, before: trigger,
+      ...(conversation ? { conversation } : {}) }) : null
     return { updated: written, placed }
   })
   if (updated.count !== 1) {
@@ -382,7 +393,9 @@ const amendScheduledTask = async (
     outputPreview: `Updated scheduled task ${id}${name ? ` ("${name}")` : ''}. `
       + `Saved instructions: ${instructions}\nRuns ${describeStoredSchedule(config)}. `
       + (placed?.created ? `Now that it repeats it reports into a conversation of its own (threadId=${placed.threadId}); `
-        + 'its runs do not see this chat. ' : 'Destination and authorizer unchanged. ')
+        + 'its runs do not see this chat. '
+        : placed?.threadId ? `Now that it repeats it reports into thread ${placed.threadId}. `
+          : 'Destination and authorizer unchanged. ')
       + (parsed ? `Next run: ${nextRunAt!.toISOString()}.` : 'Existing next run time preserved.'),
     toolName: 'schedule_task',
   }

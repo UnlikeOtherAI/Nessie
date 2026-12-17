@@ -62,7 +62,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
         enum: ['own', 'here'],
         description: 'In a direct chat with this agent: own (default for recurring and interval) reports into a '
           + 'conversation of its own, which does not see this chat, so instructions must stand alone; here '
-          + '(default for once) reports into this chat.',
+          + '(default for once) reports into this chat. With id, only when the amendment makes a one-off repeat.',
       },
     },
     required: ['instructions'],
