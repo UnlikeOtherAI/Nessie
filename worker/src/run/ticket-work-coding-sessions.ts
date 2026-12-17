@@ -1,4 +1,5 @@
 import { deliveryReceipt } from './ticket-work-delivery.js'
+import { isFableModel } from './dev-ticket-model-role.js'
 import { isTicketReviewer, nativeTicketReceipt } from './ticket-native-writer.js'
 import { safeDevT3Field } from '@nessie/mcp-manage'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -366,12 +367,25 @@ export const ticketWorkCodingSessions = (
         choices.add(key)
         refusedChoices.set(role, choices)
       }
+      const requestedModel = typeof args.model === 'string' ? args.model.trim() : undefined
+      const designModel = 'Fable is reserved for the design specialist.'
+      if (role === 'implementer' && isFableModel(requestedModel)) return refusal(args, designModel)
+      if (role === 'implementer' && agent === 'claude' && !scope.modelCatalog
+        && (!requestedModel || requestedModel === 'default')) {
+        return refusal(args, 'Choose a specific approved Claude model for the ticket writer.')
+      }
       if (scope.modelCatalog && (agent === 'claude' || agent === 'codex')) {
         const current = freshExecutorCodingModelCatalog(refreshed, scope.modelCatalog.configDigest)
         if (!current) return refusal(args, 'Read coding_session_list for current model choices before starting this role.')
         const provider = current.providers[agent]
-        const choice = provider?.status === 'listed' && provider.models.find(model =>
-          typeof args.model === 'string' && args.model.trim() ? model.selectable && model.id === args.model : model.isDefault)
+        const choice = provider?.status === 'listed' ? provider.models.find(model =>
+          requestedModel ? model.selectable && model.id === requestedModel : model.isDefault) : undefined
+        if (role === 'implementer' && (isFableModel(choice?.id) || isFableModel(choice?.resolvedModel))) {
+          return refusal(args, designModel)
+        }
+        if (role === 'implementer' && agent === 'claude' && choice?.id === 'default' && !choice.resolvedModel) {
+          return refusal(args, 'Choose a specific approved Claude model for the ticket writer.')
+        }
         if (!choice || typeof args.effort === 'string' && args.effort.trim()
           && !choice.efforts?.some(effort => effort.level === args.effort && effort.selectable !== false)) {
           return refusal(args, 'Choose an advertised model and effort for this agent from coding_session_list.')

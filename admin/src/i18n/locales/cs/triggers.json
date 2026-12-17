@@ -1,4 +1,25 @@
 {
+  "intake": {
+    "name": "Nedůvěryhodný vstup",
+    "scope": "Soukromé. Jev ověří, zda má vstup škodlivý záměr. Nespouští agenta, neotvírá odkazy ani nečte vaše soubory. Podezřelé a nejasné vstupy zde počkají na kontrolu.",
+    "categories": "2–8 kategorií oddělených čárkami",
+    "create": "U nezávadných vstupů vytvořit záznam v DeepCRM",
+    "automation": "Zadejte identifikátor objektu a dvou textových polí. Zapíše se jen odkaz na doručení a kategorie. Mohou se spustit vaše automatizace v CRM.",
+    "objectType": "Identifikátor objektu",
+    "titleField": "Identifikátor pole názvu",
+    "categoryField": "Identifikátor pole kategorie",
+    "invalid": "Zadejte 2–8 různých krátkých kategorií. Použijte písmena, číslice, mezery, spojovníky nebo podtržítka. V DeepCRM zvolte různá textová pole a identifikátory malými písmeny.",
+    "pending": "Probíhá kontrola",
+    "clear": "Zařazeno",
+    "suspicious": "Možná manipulace",
+    "uncertain": "Vyžaduje kontrolu",
+    "unavailable": "Kontrola není dostupná",
+    "inactive": "Změnil se přístup nebo spouštěč",
+    "crmCreated": "Záznam v CRM vytvořen",
+    "crmUnconfirmed": "Zápis do CRM nebyl potvrzen. Před dalším pokusem zkontrolujte DeepCRM.",
+    "original": "Zobrazit původní vstup · uchovává se 7 dní",
+    "expired": "Původní vstup není dostupný"
+  },
   "repository": {
     "delete": "Smazat tento spouštěč v Nessie? Historie doručení zůstane zachována. V repozitáři {{repository}} samostatně odstraňte webhook odpovídající údaji {{hook}}.",
     "needsRepair": "Před ověřením je nutné opravit odesílatele.",
@@ -17,7 +38,16 @@
     "comments": "Komentáře",
     "reviews": "Recenze",
     "checks": "Kontroly",
-    "limit": "I po aktivaci čekají události na směrování a nespustí práci na tiketu. Čtení aktuálního PR vyžaduje samostatný přístup.",
+    "limit": "Nessie ověřuje aktuální pull request a předává zpětnou vazbu do jeho původní relace T3 Code. Je k tomu potřeba připojení repozitáře k projektu.",
+    "feedback": {
+      "observed": "Pull request ověřen",
+      "partial": "Některé údaje z repozitáře nebylo možné ověřit",
+      "unverified": "Pull request se nepodařilo ověřit",
+      "waiting": "Čeká na původní relaci",
+      "sent": "Odesláno do původní relace",
+      "superseded": "Nahrazeno novější kontrolou",
+      "unmatched": "Nebyla nalezena vhodná relace"
+    },
     "repair": "Požádat CTO o opravu odesílatele nebo výměnu tajného klíče"
   },
   "types": {
@@ -644,6 +674,7 @@
         "not_board_editor": "Přesun zpět provedla osoba bez práva upravovat panel, práce se proto neobnovila."
       },
       "wakeReasons": {
+        "build_observed": "propojené sestavení ohlásilo změnu",
         "pickup": "práce začala",
         "dequeued": "přišla na řadu",
         "queued": "zařazena do fronty",
@@ -655,6 +686,7 @@
         "ticket_moved": "přesun",
         "thread_message": "zpráva ve vlákně práce",
         "document_changed": "upravený dokument",
+        "repository_feedback": "Pull request ověřen",
         "t3_request": "T3 Code čeká na odpověď",
         "session_turn_ended": "relace kódování ukončila tah",
         "session_interrupted": "relace kódování byla přerušena",

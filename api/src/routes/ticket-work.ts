@@ -67,7 +67,8 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
       return reply
     }
-    return createApiResponse(TaskTicketWorkRecordSchema.parse(await loadTaskTicketWork(prisma, {
+    reply.header('Cache-Control', 'no-store')
+    const record = await loadTaskTicketWork(prisma, {
       taskId: task.id,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
@@ -76,7 +77,8 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       personNames: displayViewer(actorContext).personNames,
       // The cancel route below asks the same rule with this request's role.
       isOrganizationAdmin: isAdminActor(actorContext),
-    })))
+    })
+    return createApiResponse(TaskTicketWorkRecordSchema.parse(record))
   })
 
   registerTicketStart(app, deps)

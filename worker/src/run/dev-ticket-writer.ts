@@ -10,6 +10,7 @@ type Db = Prisma.TransactionClient
 export type LaunchIntent = {
   transfer?: { from: string; marker: string; head: string; number: number }
   sealedStart?: ReturnType<typeof encryptWithKeyRing>
+  launchLineage?: ReturnType<typeof import('./dev-ticket-audience.js').outgoingTicketLineage>
   grant: string; policy: string; instanceId: string; environmentId: string; t3ProjectId: string
   repository: TicketWorkspace['repository']; choice: Choice; exhausted: string[]; checkedAt: string
   reason: string; effort: string | boolean | null; provider: string

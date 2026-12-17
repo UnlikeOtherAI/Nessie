@@ -96,3 +96,29 @@ test('stock T3 launch preflight failures are definitive, delivery failures remai
     code === 'orchestration_error' ? { state: 'unreachable' } : { code })
   }
 })
+
+test('ticket coordination queues guidance and answers only the addressed user-input request', async () => {
+  const calls: unknown[] = []
+  const client = new DevT3Client(async (tool, args) => {
+    calls.push({ tool, args })
+    const reply = tool === 't3_thread_send'
+      ? { threadId: 'writer', runId: 'run', messageId: 'message', status: 'queued', delivery: 'queued' }
+      : args.action === 'read'
+        ? { requestId: 'question', questions: [{ id: 'field', header: 'Fixture', question: 'Which pattern?', options: [] }] }
+        : args.action === 'list' ? { requestIds: ['question'] } : { sequence: 9 }
+    return { isError: false, content: [], structuredContent: reply }
+  }, async () => {})
+  await client.send('writer', 'Approved guidance', 'stable/turn', 'queue')
+  assert.deepEqual(await client.pendingQuestions('writer'), ['question'])
+  assert.deepEqual(calls[1], { tool: 't3_pending_request', args: { threadId: 'writer', action: 'list' } })
+  const question = await client.readQuestion('writer', 'question')
+  assert.equal(question.questions[0]?.id, 'field')
+  await assert.rejects(client.readQuestion('writer', 'other'), { state: 'invalid_response' })
+  await client.answerQuestion('writer', 'question', { field: 'Reuse the existing view.' })
+  assert.deepEqual(calls[0], { tool: 't3_thread_send', args: {
+    threadId: 'writer', message: 'Approved guidance', clientRequestId: 'stable/turn', mode: 'queue',
+  } })
+  assert.deepEqual(calls.at(-1), { tool: 't3_pending_request', args: {
+    threadId: 'writer', requestId: 'question', action: 'respond', answers: { field: 'Reuse the existing view.' },
+  } })
+})

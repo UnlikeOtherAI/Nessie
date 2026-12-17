@@ -1,4 +1,25 @@
 {
+  "intake": {
+    "name": "Entrée non fiable",
+    "scope": "Privé. Jev recherche une intention malveillante sans lancer l’agent, ouvrir de liens ni lire vos fichiers. Les entrées suspectes ou ambiguës restent ici pour vérification.",
+    "categories": "2 à 8 catégories séparées par des virgules",
+    "create": "Créer une fiche DeepCRM pour les entrées sans risque détecté",
+    "automation": "Indiquez les identifiants de l’objet et de deux champs de texte. Seules la référence de livraison et la catégorie sont enregistrées. Vos automatisations CRM peuvent se déclencher.",
+    "objectType": "Identifiant de l’objet",
+    "titleField": "Identifiant du champ de titre",
+    "categoryField": "Identifiant du champ de catégorie",
+    "invalid": "Utilisez 2 à 8 catégories courtes et distinctes avec des lettres, chiffres, espaces, tirets ou tirets bas. Pour DeepCRM, choisissez deux champs de texte distincts et des identifiants en minuscules.",
+    "pending": "Analyse en cours",
+    "clear": "Classée",
+    "suspicious": "Manipulation possible",
+    "uncertain": "À vérifier",
+    "unavailable": "Analyse indisponible",
+    "inactive": "Accès ou déclencheur modifié",
+    "crmCreated": "Fiche CRM créée",
+    "crmUnconfirmed": "Écriture non confirmée. Vérifiez DeepCRM avant de réessayer.",
+    "original": "Voir l’original · conservé 7 jours",
+    "expired": "Original indisponible"
+  },
   "repository": {
     "delete": "Supprimer ce déclencheur dans Nessie ? L’historique des livraisons sera conservé. Dans {{repository}}, supprimez séparément le webhook correspondant à {{hook}}.",
     "needsRepair": "Réparez l’expéditeur avant la vérification.",
@@ -17,7 +38,16 @@
     "comments": "Commentaires",
     "reviews": "Revues",
     "checks": "Contrôles",
-    "limit": "Même après l’activation, les événements restent en attente de routage et ne déclenchent aucun travail sur le ticket. La lecture de la PR actuelle nécessite un accès distinct.",
+    "limit": "Nessie vérifie la pull request actuelle et transmet les retours à sa session T3 Code d’origine. Le projet doit être connecté au dépôt.",
+    "feedback": {
+      "observed": "Pull request vérifiée",
+      "partial": "Certaines données du dépôt n’ont pas pu être vérifiées",
+      "unverified": "Impossible de vérifier la pull request",
+      "waiting": "En attente de la session d’origine",
+      "sent": "Envoyé à la session d’origine",
+      "superseded": "Remplacé par une vérification plus récente",
+      "unmatched": "Aucune session autorisée trouvée"
+    },
     "repair": "Demander au CTO de réparer l’expéditeur ou de renouveler sa clé secrète"
   },
   "types": {
@@ -644,6 +674,7 @@
         "not_board_editor": "Ramené par une personne sans droit de modifier le tableau ; le travail n’a pas repris."
       },
       "wakeReasons": {
+        "build_observed": "un build associé a signalé un changement",
         "pickup": "travail démarré",
         "dequeued": "son tour est arrivé",
         "queued": "mis en file",
@@ -655,6 +686,7 @@
         "ticket_moved": "un déplacement",
         "thread_message": "un message dans son fil de travail",
         "document_changed": "un document modifié",
+        "repository_feedback": "Pull request vérifiée",
         "t3_request": "T3 Code attend une réponse",
         "session_turn_ended": "une session de programmation a terminé un tour",
         "session_interrupted": "une session de programmation a été interrompue",

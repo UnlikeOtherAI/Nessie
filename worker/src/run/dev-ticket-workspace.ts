@@ -1,6 +1,8 @@
+import { specialistSourceIds } from './dev-ticket-audience.js'
+import { isFableModel } from './dev-ticket-model-role.js'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import { readRepositorySource, repositoryVerified } from '@nessie/schemas'
 import { z } from 'zod'
 import { DevPlatformSchema, RepositorySetupSchema, canonicalExecutorJson } from '@nessie/schemas'
@@ -47,7 +49,7 @@ const configuredRoutes: WorkspaceReader = async scope => {
 
 // The verified repository webhook is a project binding, never a publishing
 // credential. Stock routes discover their project and catalogue through T3.
-export const ticketWorkspaces = (db: PrismaClient): WorkspaceReader => async (scope, granted) => {
+export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader => async (scope, granted) => {
   const { organizationId, teamId, projectId } = scope
   const configured = await configuredRoutes(scope)
   const [triggers, environments] = await Promise.all([
@@ -105,7 +107,7 @@ export async function approvedT3Projects(routes: TicketWorkspace[], client: Proj
 export const digest = (value: unknown) => createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')
 const byOptionId = (left: { id: string }, right: { id: string }) =>
   left.id < right.id ? -1 : left.id === right.id ? 0 : 1
-const selection = z.object({
+export const writerSelection = z.object({
   choiceId: field, model: field, effort: field.refine(text => text.length <= 64).optional(), options: z.array(z.object({
     id: field, value: z.union([field, z.boolean()]),
   }).strict()).max(32).default([]),
@@ -113,13 +115,14 @@ const selection = z.object({
 export const startArgs = z.object({
   taskId: id, environmentId: id, t3ProjectId: field, requestKey: id, role: z.literal('implementer'),
   title: z.string().trim().min(1).max(300), message: z.string().trim().min(1).max(20_000),
-  modelSelection: selection, alternatives: z.array(selection).max(8).default([]),
+  modelSelection: writerSelection, alternatives: z.array(writerSelection).max(8).default([]),
   selectionReason: z.string().trim().min(1).max(300), observedAt: z.string().datetime().optional(),
   workspaceStrategy: z.object({ type: z.literal('worktree') }).strict(),
   platform: DevPlatformSchema.optional(), requires: labels.default([]),
+  coordination: z.enum(['ui', 'backend']).optional(), sourceDelegationIds: specialistSourceIds.optional(),
 }).strict()
 export type StartArgs = z.infer<typeof startArgs>
-export type Choice = z.infer<typeof selection>
+export type Choice = z.infer<typeof writerSelection>
 type Catalogue = Awaited<ReturnType<DevT3Client['capabilities']>>
 export const choiceScope = (route: TicketWorkspace, encryption: EncryptionKeyRingInput) => ({
   environmentId: route.environmentId, organizationId: route.organizationId, teamId: route.teamId, encryption,
@@ -132,6 +135,7 @@ export function offeredModels(route: TicketWorkspace, capabilities: Catalogue, e
   const instances = new Map(providersFor(route, capabilities).map(id => [devT3ChoiceId(scope, id), id]))
   const providers = devT3Readiness(scope, capabilities, new Date(), null).choices
     .filter(row => instances.has(row.choiceId) && ['no_reported_constraint', 'no_adapter'].includes(row.status))
+    .map(row => ({ ...row, models: row.models.filter(model => !isFableModel(model.model)) }))
   let seenModels = 0
   const choices = (modelOffset === undefined ? providers.slice(0, 8) : providers).flatMap(row => {
     const start = modelOffset === undefined ? 0 : modelOffset - seenModels
@@ -155,8 +159,9 @@ export function offeredModels(route: TicketWorkspace, capabilities: Catalogue, e
     nextModelOffset: modelOffset !== undefined && modelOffset + 1 < total ? modelOffset + 1 : undefined }
 }
 
-export async function verifyChoice(route: TicketWorkspace, client: DevT3Client, input: StartArgs,
-  choice: Choice, encryption: EncryptionKeyRingInput) {
+export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
+  input: Pick<StartArgs, 'environmentId' | 't3ProjectId' | 'selectionReason'>, choice: Choice, encryption: EncryptionKeyRingInput) {
+  if (isFableModel(choice.model)) throw new Error('Fable is reserved for the design specialist.')
   const scope = choiceScope(route, encryption)
   const [owner, name] = route.repository.repository.split('/')
   const [project, capabilities] = await Promise.all([

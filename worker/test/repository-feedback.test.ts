@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { test } from 'node:test'
+import { feedbackChanges, repositoryFeedbackMessage, retainNotifiedFeedback,
+  retainUnverified } from '../src/run/repository-feedback-changes.js'
+import { readRepositoryFeedback } from '../src/run/repository-feedback-read.js'
+import type { TicketWriter } from '../src/run/dev-ticket-writer.js'
+import { feedbackHost, HEAD, injection, OTHER_HEAD } from './db/repository-feedback-host-fixture.js'
+
+for (const provider of ['forgejo', 'github'] as const) {
+  const writer = { id: randomUUID(), taskId: randomUUID(), branch: 'nessie/assignment/one', prNumber: 12, prHead: HEAD,
+    intent: { repository: { repositoryId: '987', repository: 'demo/app', publisher: 'publisher', provider,
+      host: provider === 'github' ? 'github.com' : 'forge.example', base: 'main' } } } as TicketWriter
+
+  test(`${provider} confirms current pages and preserves an objection when a read is partial`, async () => {
+    const host = feedbackHost(writer)
+    const baseline = await readRepositoryFeedback(writer, host.request)
+    assert.equal(feedbackChanges(baseline, undefined, HEAD, new Date()).count, 0)
+    Object.assign(host.state, { review: 'Review from the app', inline: true, comment: injection,
+      objection: true, secondPage: true, check: 'failure', queue: true })
+    const current = await readRepositoryFeedback(writer, host.request)
+    assert.ok(host.calls.some(path => path.includes('/comments?') && path.includes('page=2')))
+    assert.equal(current.queue, provider === 'github' ? 'queued' : 'unknown')
+    const changes = feedbackChanges(current, baseline, HEAD, new Date())
+    assert.deepEqual(changes.bots.map(item => item.id), provider === 'github' ? ['115', '119'] : [])
+    if (provider === 'forgejo') assert.ok(changes.human.some(item => item.id === '115'))
+    assert.ok(changes.human.some(item => item.id === '90'))
+    assert.deepEqual(changes.checks.map(check => [check.id, check.state]),
+      (provider === 'github' ? ['108', '109', '110'] : ['108', '110']).map(id => [id, 'failed']))
+    const message = repositoryFeedbackMessage(writer, current, changes)
+    assert.match(message, /original ticket/)
+    assert.ok(!JSON.stringify(current).includes(injection) && !message.includes(injection))
+    const repeated = await readRepositoryFeedback(writer, host.request)
+    assert.equal(feedbackChanges(repeated, current, HEAD, new Date()).count, 0)
+    if (provider === 'forgejo') {
+      host.state.reviewReplay = true
+      const replay = await readRepositoryFeedback(writer, host.request)
+      assert.ok(replay.discussion['review:512'])
+      assert.deepEqual(feedbackChanges(replay, current, HEAD, new Date()).human.map(item => item.id), ['512'])
+      assert.equal(feedbackChanges(current, replay, HEAD, new Date()).removedDiscussion, 1)
+      host.state.reviewReplay = false
+      host.state.objectionAgain = true
+      const secondObjection = await readRepositoryFeedback(writer, host.request)
+      const objections = feedbackChanges(secondObjection, current, HEAD, new Date())
+      assert.deepEqual(objections.human.map(item => item.id), ['517'])
+      assert.deepEqual(objections.objections.map(item => item.id), ['517'])
+      host.state.objectionAgain = false
+    } else {
+      repeated.discussion['review:512'] = { ...current.discussion['review:115']!, id: '512' }
+      assert.equal(feedbackChanges(repeated, current, HEAD, new Date()).count, 0)
+    }
+    host.state.comment = 'An edited objection'
+    const edit = await readRepositoryFeedback(writer, host.request)
+    assert.deepEqual(feedbackChanges(edit, current, HEAD, new Date()).human.map(item => item.id), ['90'])
+    host.state.pull.head.sha = OTHER_HEAD
+    host.state.reviewReadFails = true
+    const partial = retainUnverified(await readRepositoryFeedback(writer, host.request), edit)
+    assert.ok(partial.incomplete.includes('reviews'))
+    assert.equal(feedbackChanges(partial, edit, HEAD, new Date()).objections[0]?.id, '116')
+  })
+
+  test(`${provider} rejects a different writer or repository and keeps closure scoped to one PR`, async () => {
+    const host = feedbackHost(writer)
+    const baseline = await readRepositoryFeedback(writer, host.request)
+    host.state.pull.head.ref = 'unrelated'
+    await assert.rejects(readRepositoryFeedback(writer, host.request), /ownership/)
+    host.state.pull.head.ref = writer.branch
+    host.state.pull.base.repo.id++
+    await assert.rejects(readRepositoryFeedback(writer, host.request), /ownership/)
+    host.state.pull.base.repo.id--
+    host.state.pull.base.sha = OTHER_HEAD
+    host.state.pull.mergeable = false
+    const moved = await readRepositoryFeedback(writer, host.request)
+    assert.equal(moved.conflicts, 'present')
+    assert.equal(moved.base, OTHER_HEAD)
+    assert.ok(feedbackChanges(moved, baseline, HEAD, new Date()).candidate)
+    host.state.pull.state = 'closed'
+    if (provider === 'forgejo') {
+      host.state.pull.head.ref = 'refs/pull/12/head'
+      host.state.pull.head.label = 'demo:' + writer.branch
+    }
+    const closed = await readRepositoryFeedback(writer, host.request)
+    assert.equal(closed.state, 'closed')
+    assert.equal(closed.mergeCommit, null)
+    assert.ok(feedbackChanges(closed, baseline, HEAD, new Date()).candidate)
+    const otherWriter = { ...writer, id: randomUUID(), taskId: randomUUID(), prNumber: 14 }
+    const other = feedbackHost(otherWriter)
+    other.state.pull.state = 'closed'
+    other.state.pull.merged = true
+    assert.equal((await readRepositoryFeedback(otherWriter, other.request)).state, 'merged')
+    assert.equal(closed.state, 'closed')
+  })
+}
+
+test('a clear conflict and queue refinement is quiet while a verified removal still matters', async () => {
+  const writer = { id: randomUUID(), taskId: randomUUID(), branch: 'ticket/ref', prNumber: 12, prHead: HEAD,
+    intent: { repository: { repositoryId: '987', repository: 'demo/app', publisher: 'publisher', provider: 'github',
+      host: 'github.com', base: 'main' } } } as TicketWriter
+  const host = feedbackHost(writer)
+  const clear = await readRepositoryFeedback(writer, host.request)
+  const unknown = { ...clear, conflicts: 'unknown', queue: 'unknown' } as const
+  assert.equal(feedbackChanges(clear, unknown, HEAD, new Date()).count, 0)
+  const conflictKnown = retainNotifiedFeedback(unknown, { ...clear, conflicts: 'present' })
+  const queueKnown = retainNotifiedFeedback(unknown, { ...clear, queue: 'queued' })
+  assert.equal(feedbackChanges(clear, conflictKnown, HEAD, new Date()).count, 1)
+  assert.equal(feedbackChanges(clear, queueKnown, HEAD, new Date()).count, 1)
+})
+
+test('large Forgejo review feeds preserve the CI budget and advance inline reads', async () => {
+  const writer = { id: randomUUID(), taskId: randomUUID(), branch: 'ticket/ref', prNumber: 12, prHead: HEAD,
+    intent: { repository: { repositoryId: '987', repository: 'demo/app', publisher: 'publisher', provider: 'forgejo',
+      host: 'forge.example', base: 'main' } } } as TicketWriter
+  const host = feedbackHost(writer)
+  Object.assign(host.state, { reviewCount: 120, check: 'failure' })
+  const first = await readRepositoryFeedback(writer, host.request)
+  assert.deepEqual(Object.values(first.checks).map(check => [check.id, check.state]),
+    [['108', 'failed'], ['110', 'failed']])
+  assert.ok(first.incomplete.includes('inline'))
+  assert.ok(first.discussion['inline:3000'])
+  assert.ok(first.forgejoInlineCursor)
+  const second = await readRepositoryFeedback(writer, host.request, { inlineCursor: first.forgejoInlineCursor })
+  assert.deepEqual(second.checks, first.checks)
+  assert.notEqual(second.forgejoInlineCursor, first.forgejoInlineCursor)
+  assert.ok(!second.discussion['inline:3000'])
+  assert.ok(second.discussion['inline:3024'])
+})
+
+test('a capped feed follows next pages and never infers removal from a partial lane', async () => {
+  const writer = { id: randomUUID(), taskId: randomUUID(), branch: 'ticket/ref', prNumber: 12, prHead: HEAD,
+    intent: { repository: { repositoryId: '987', repository: 'demo/app', publisher: 'publisher', provider: 'forgejo',
+      host: 'forge.example', base: 'main' } } } as TicketWriter
+  const host = feedbackHost(writer)
+  Object.assign(host.state, { comment: 'Current comment', secondPage: true, pageCap: 2, totalHeader: true })
+  const full = await readRepositoryFeedback(writer, host.request)
+  assert.ok(full.discussion['comment:90'])
+  host.state.morePages = true
+  host.state.totalHeader = false
+  const partial = await readRepositoryFeedback(writer, host.request)
+  assert.ok(partial.incomplete.includes('comments'))
+  assert.equal(feedbackChanges(partial, full, HEAD, new Date()).removedDiscussion, 0)
+})
+
+test('the final PR confirmation shares the host read deadline', async t => {
+  const writer = { id: randomUUID(), taskId: randomUUID(), branch: 'ticket/ref', prNumber: 12, prHead: HEAD,
+    intent: { repository: { repositoryId: '987', repository: 'demo/app', publisher: 'publisher', provider: 'github',
+      host: 'github.com', base: 'main' } } } as TicketWriter
+  const host = feedbackHost(writer)
+  const deadline = new AbortController()
+  t.mock.method(AbortSignal, 'timeout', () => deadline.signal)
+  await assert.rejects(readRepositoryFeedback(writer, async (path, query, options) => {
+    const reply = await host.request(path, query, options)
+    if (path === '/graphql') deadline.abort(new Error('Host deadline passed'))
+    return reply
+  }), /Host deadline passed/)
+  assert.equal(host.calls.filter(path => path === '/repos/demo/app/pulls/12').length, 1)
+})
+
+test('a provider rate-limit reset stops the remaining reads and reports when to resume', async () => {
+  const writer = { id: randomUUID(), taskId: randomUUID(), branch: 'ticket/ref', prNumber: 12, prHead: HEAD,
+    intent: { repository: { repositoryId: '987', repository: 'demo/app', publisher: 'publisher', provider: 'github',
+      host: 'github.com', base: 'main' } } } as TicketWriter
+  const host = feedbackHost(writer)
+  const reset = Math.floor(Date.now() / 1000) + 120
+  const backoff: number[] = []
+  await assert.rejects(readRepositoryFeedback(writer, async (path, query, options) => {
+    const reply = await host.request(path, query, options)
+    if (path.includes('/issues/12/comments')) options?.onHeaders?.(new Headers({
+      'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(reset),
+    }))
+    return reply
+  }, { onRateLimit: until => backoff.push(until.getTime()) }), /paused reads/)
+  assert.deepEqual(backoff, [reset * 1000])
+  assert.ok(!host.calls.some(path => path.includes('/reviews')))
+})

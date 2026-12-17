@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Sort external input without starting an agent",
+  "changes": [
+    "Choose Untrusted input when creating a webhook. Jev checks incoming data for malicious intent and sorts it into categories you choose. Only you can open the original in delivery history for seven days.",
+    "You can create a DeepCRM record with the category and delivery reference. Your CRM automations can run as usual. Suspicious or uncertain input stays in history for review."
+  ]
+}

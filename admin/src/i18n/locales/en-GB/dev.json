@@ -716,6 +716,37 @@
     }
   },
   "build": {
+    "setupNeed": {
+      "team": "Ask a team administrator to restore your team membership.",
+      "dev": "Ask a team administrator for access to Dev.",
+      "buildGrant": "Ask the deployment operator for a Builderella read grant.",
+      "computer": "Ask the Nessie Computer owner for access to the connected computer.",
+      "project": "Ask a project administrator for project access.",
+      "projectMapping": "Ask the deployment operator to map the project to Builderella.",
+      "controller": "Ask the deployment operator to check the controller connection and read credential."
+    },
+    "enrollment": {
+      "unchecked": "Not checked",
+      "installed": "Installed",
+      "enrolled": "Enrolled",
+      "stale": "Stale",
+      "offline": "Offline"
+    },
+    "revision": {
+      "current": "Current revision",
+      "title": "Ticket revision",
+      "implementer": "Implementation build",
+      "verifier": "Independent check",
+      "pending": "Check pending",
+      "verified": "Check passed for this revision",
+      "failed": "Check failed for this revision",
+      "historical": "Earlier revision",
+      "missing": "Check coverage missing",
+      "commit": "Commit",
+      "snapshot": "Source snapshot",
+      "check": "Check",
+      "artifacts": "Artifact digests"
+    },
     "provider": "Builderella",
     "memoryAmount": "{{value}} GiB",
     "name": "Build",

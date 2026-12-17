@@ -1,4 +1,25 @@
 {
+  "intake": {
+    "name": "Nicht vertrauenswürdige Eingaben",
+    "scope": "Privat. Jev prüft auf schädliche Absichten, ohne den Agenten zu starten, Links zu öffnen oder Ihre Dateien zu lesen. Verdächtige oder unklare Eingaben bleiben hier zur Prüfung.",
+    "categories": "2–8 Kategorien, durch Kommas getrennt",
+    "create": "Für unbedenkliche Eingaben einen DeepCRM-Eintrag erstellen",
+    "automation": "Geben Sie die Kennungen des Objekts und zweier Textfelder ein. Nur die Zustellreferenz und die Kategorie werden gespeichert. Ihre CRM-Automatisierungen können starten.",
+    "objectType": "Objektkennung",
+    "titleField": "Kennung des Titelfelds",
+    "categoryField": "Kennung des Kategoriefelds",
+    "invalid": "Verwenden Sie 2–8 verschiedene kurze Kategorien mit Buchstaben, Ziffern, Leerzeichen, Binde- oder Unterstrichen. Wählen Sie für DeepCRM zwei getrennte Textfelder und kleingeschriebene Kennungen.",
+    "pending": "Prüfung läuft",
+    "clear": "Einsortiert",
+    "suspicious": "Mögliche Manipulation",
+    "uncertain": "Prüfung nötig",
+    "unavailable": "Prüfung nicht verfügbar",
+    "inactive": "Zugriff oder Auslöser geändert",
+    "crmCreated": "CRM-Eintrag erstellt",
+    "crmUnconfirmed": "CRM-Eintrag unbestätigt. Prüfen Sie DeepCRM vor einem erneuten Versuch.",
+    "original": "Original anzeigen · 7 Tage gespeichert",
+    "expired": "Original nicht verfügbar"
+  },
   "repository": {
     "delete": "Diesen Trigger in Nessie löschen? Der Zustellverlauf bleibt erhalten. Entfernen Sie in {{repository}} den zu {{hook}} gehörenden Webhook separat.",
     "needsRepair": "Der Absender muss vor der Überprüfung repariert werden.",
@@ -17,7 +38,16 @@
     "comments": "Kommentare",
     "reviews": "Reviews",
     "checks": "Prüfungen",
-    "limit": "Auch nach der Aktivierung warten Ereignisse auf die Weiterleitung und starten keine Arbeit am Ticket. Zum Lesen des aktuellen PR ist ein eigener Zugriff nötig.",
+    "limit": "Nessie prüft den aktuellen Pull Request und leitet Feedback an dessen ursprüngliche T3 Code-Sitzung weiter. Dafür braucht das Projekt eine Verbindung zum Repository.",
+    "feedback": {
+      "observed": "Pull Request geprüft",
+      "partial": "Einige Repository-Angaben konnten nicht geprüft werden",
+      "unverified": "Pull Request konnte nicht geprüft werden",
+      "waiting": "Wartet auf die ursprüngliche Sitzung",
+      "sent": "An die ursprüngliche Sitzung gesendet",
+      "superseded": "Durch eine neuere Prüfung ersetzt",
+      "unmatched": "Keine berechtigte Sitzung gefunden"
+    },
     "repair": "Den CTO bitten, den Absender zu reparieren oder den geheimen Schlüssel zu wechseln"
   },
   "types": {
@@ -644,6 +674,7 @@
         "not_board_editor": "Von einer Person ohne Board-Bearbeitungsrechte zurückverschoben; die Arbeit wurde nicht fortgesetzt."
       },
       "wakeReasons": {
+        "build_observed": "ein verknüpfter Build hat eine Änderung gemeldet",
         "pickup": "Arbeit gestartet",
         "dequeued": "an der Reihe",
         "queued": "eingereiht",
@@ -655,6 +686,7 @@
         "ticket_moved": "eine Verschiebung",
         "thread_message": "eine Nachricht im Arbeits-Thread",
         "document_changed": "ein bearbeitetes Dokument",
+        "repository_feedback": "Pull Request geprüft",
         "t3_request": "T3 Code wartet auf eine Antwort",
         "session_turn_ended": "eine Codingsitzung beendete einen Zug",
         "session_interrupted": "eine Codingsitzung wurde unterbrochen",

@@ -1,9 +1,11 @@
+import { devWorkDetails } from './work-data'
 import type { BuildWorker, DevBuild, DevBuildReport } from '@nessie/schemas'
 
 const GiB = 1024 ** 3
 const start = Date.now() - 5 * 3600_000 - 12 * 60_000
 const id = (n: number) => 'job_' + String(n).padStart(32, '0')
 const requested = new Set<string>()
+const ticketId = '10000000-0000-4000-8000-000000000002'
 const assistant = '33333333-0000-4000-8000-000000000013'
 const channel = '33333333-0000-4000-8000-000000000014'
 export let question = ''
@@ -19,10 +21,11 @@ export const answerBuilds = (url: string, init: RequestInit | undefined, params:
     return { data: { conversation: { id: assistant, channel: { id: channel } } } }
   }
   const root = '/api/v1/executors/dev/builds'
-  if (!url.startsWith(root)) return undefined
-  const now = Date.now()
   const scenario = params.get('builds')
-  const target = url.slice(root.length + 1)
+  const ticket = scenario === 'revisions' && url === '/api/v1/executors/dev/work/' + ticketId
+  if (!ticket && !url.startsWith(root)) return undefined
+  const now = Date.now()
+  const target = ticket ? '' : url.slice(root.length + 1)
   if (target.endsWith('/stop')) {
     const body = JSON.parse(String(init?.body))
     const key = target.slice(0, -'/stop'.length)
@@ -58,6 +61,17 @@ export const answerBuilds = (url: string, init: RequestInit | undefined, params:
     cpu: null, memory: null, history: [], steps: [], reportedAt: null, lastStepChangeAt: null, processes: null,
     startedAt: null, reasons: [{ kind: 'size' as const, permanent: true }],
   }]
+  if (scenario === 'revisions') {
+    const running = jobs[1]!
+    running.projectId = devWorkDetails[ticketId]!.project.id
+    running.revision = { taskId: ticketId, head: 'a'.repeat(40), snapshotId: 'b'.repeat(64),
+      role: 'implementer', status: 'missing' }
+    const check: DevBuild = { ...running, id: id(4), name: 'browser-verifier', phase: 'finished',
+      sign: 'finished', outcome: 'succeeded', cleanup: 'released', released: true, releasedAt: now - 1000,
+      stop: null, revision: { ...running.revision, checkId: 'browser', role: 'verifier', status: 'historical',
+        artifacts: [{ digest: 'c'.repeat(64), kind: 'test_report', size: 1024 }] } }
+    if (ticket || target === check.id) jobs.push(check)
+  }
   if (scenario === 'withheld') {
     worker.free = worker.reserved = null
     const active = jobs[1]!
@@ -77,5 +91,9 @@ export const answerBuilds = (url: string, init: RequestInit | undefined, params:
   const connected = params.get('state') !== 'first' && scenario !== 'none' && scenario !== 'restricted'
   const data: DevBuildReport = { status: connected ? 'partial' : scenario === 'restricted' ? 'restricted' : 'unconfigured', observedAt: now,
     workers: connected ? workers : [], jobs: connected ? jobs.filter(j => !target || j.id === target) : [] }
-  return { data }
+  if (!ticket) return { data }
+  return { data: { ...devWorkDetails[ticketId], builds: {
+    ...data, coverage: { taskId: ticketId, head: 'd'.repeat(40), status: 'missing' },
+    jobs: data.jobs.filter(j => j.revision),
+  } } }
 }

@@ -11,7 +11,9 @@ export const publication = z.object({ sessionId: z.string().uuid(), head: sha,
 type Publication = z.infer<typeof publication>
 export class PublicationRejected extends Error {}
 export class PublicationMissing extends Error {}
-export type Request = (path: string, post?: Record<string, unknown>) => Promise<unknown>
+export type Request = (path: string, post?: Record<string, unknown>, policy?: {
+  signal?: AbortSignal; onHeaders?: (headers: Headers) => void
+}) => Promise<unknown>
 const repository = z.object({ id: z.number().int().safe().positive(), full_name: z.string() })
 const ref = z.object({ ref: z.string(), repo: repository })
 const identity = z.object({ login: z.string() })
@@ -21,7 +23,25 @@ const pull = z.object({ number, html_url: z.string(), user: identity, body: z.st
 const branch = z.object({ name: z.string(), commit: z.object({ id: sha.optional(), sha: sha.optional() }) })
 const mismatch = () => new Error('Repository, ticket, writer, branch or PR head changed. Read the original outcome.')
 
-export async function publisher(route: TicketWorkspace): Promise<Request> {
+async function readPublisherJson(response: Response, limit: number) {
+  const stream = response.body?.getReader()
+  if (!stream) throw new Error('Repository response was empty')
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const next = await stream.read()
+    if (next.done) break
+    size += next.value.byteLength
+    if (size > limit) {
+      await stream.cancel()
+      throw new Error('Repository response exceeded its read budget')
+    }
+    chunks.push(next.value)
+  }
+  return JSON.parse(Buffer.concat(chunks, size).toString('utf8')) as unknown
+}
+
+export async function publisher(route: TicketWorkspace, options?: { maxReadBytes: number }): Promise<Request> {
   const { host, provider } = route.repository
   const github = provider === 'github'
   if (github && host !== 'github.com') throw mismatch()
@@ -29,16 +49,17 @@ export async function publisher(route: TicketWorkspace): Promise<Request> {
   if (!route.publisherTokenFile || !route.ticketOrigin) throw new Error('A project publisher is required.')
   const token = await readFile(route.publisherTokenFile, 'utf8').catch(() => '')
   if (!token.trim()) throw new Error('Ticket publisher unavailable.')
-  return async (path, post) => {
+  return async (path, post, policy) => {
     let status = 0
     try {
       const response = await safeFetch(endpoint + path, {
         headers: { Authorization: (github ? 'Bearer ' : 'token ') + token.trim(),
           'Content-Type': 'application/json', 'User-Agent': 'Nessie-Ticket-Publisher' },
         method: post ? 'POST' : 'GET', ...(post ? { body: JSON.stringify(post) } : {}),
-        signal: AbortSignal.timeout(12_000),
+        signal: AbortSignal.any([AbortSignal.timeout(12_000), ...(policy?.signal ? [policy.signal] : [])]),
       }, { credentialsPresent: true, redirectPolicy: 'none' })
-      if (response.ok) return await response.json()
+      policy?.onHeaders?.(response.headers)
+      if (response.ok) return options ? await readPublisherJson(response, options.maxReadBytes) : await response.json()
       status = response.status
       await response.body?.cancel()
     } catch { /* A transport error must never expose headers or a provider response. */ }

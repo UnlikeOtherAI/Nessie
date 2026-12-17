@@ -722,6 +722,37 @@
     }
   },
   "build": {
+    "setupNeed": {
+      "team": "Požádejte správce týmu o obnovení členství.",
+      "dev": "Požádejte správce týmu o přístup do Dev.",
+      "buildGrant": "Požádejte správce nasazení o oprávnění ke čtení v Builderelle.",
+      "computer": "Požádejte vlastníka Nessie Computer o přístup k připojenému počítači.",
+      "project": "Požádejte správce projektu o přístup.",
+      "projectMapping": "Požádejte správce nasazení o propojení projektu s Builderellou.",
+      "controller": "Požádejte správce nasazení o kontrolu připojení k řadiči a oprávnění ke čtení."
+    },
+    "enrollment": {
+      "unchecked": "Neověřeno",
+      "installed": "Nainstalováno",
+      "enrolled": "Zaregistrováno",
+      "stale": "Zastaralý stav",
+      "offline": "Offline"
+    },
+    "revision": {
+      "current": "Aktuální revize",
+      "title": "Revize úkolu",
+      "implementer": "Sestavení implementace",
+      "verifier": "Nezávislá kontrola",
+      "pending": "Čeká na kontrolu",
+      "verified": "Kontrola této revize prošla",
+      "failed": "Kontrola této revize selhala",
+      "historical": "Starší revize",
+      "missing": "Chybí ověření",
+      "commit": "Commit",
+      "snapshot": "Snímek zdrojového kódu",
+      "check": "Kontrola",
+      "artifacts": "Kontrolní součty artefaktů"
+    },
     "provider": "Builderella",
     "memoryAmount": "{{value}} GiB",
     "name": "Sestavení",

@@ -50,6 +50,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
   const { t } = useTranslation('triggers')
   const { t: agentText } = useTranslation('agents')
   const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
+  const intake = trigger.config?.untrustedInput != null
   const sentryWebhook = trigger.type === 'webhook' && trigger.config?.sentry != null
   const signedWebhook = sentryWebhook || trigger.hasWebhookSigningSecret === true
   const eventNames = getTriggerEventNames(trigger)
@@ -65,7 +66,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
   const signals = (values: readonly (typeof REPOSITORY_SIGNALS)[number][]) =>
     values.map(signal => t(`repository.${signal}`)).join(', ') || '—'
   const teamFact = canManage && canRunTriggerNow(trigger) ? 'visibility.teamRunNowFact' : 'visibility.teamFact'
-  const visibilityFact = sentry ? 'visibility.sentryFact'
+  const visibilityFact = intake ? 'intake.scope' : sentry ? 'visibility.sentryFact'
     : trigger.visibility === 'private' ? 'visibility.privateFact' : teamFact
   const agent = registry.agentsById.get(trigger.agentId ?? '')
   const agentName = agent ? agentDisplayName(agent, agentText) : ''
@@ -120,7 +121,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
                 },
               ]
             : []),
-          ...(trigger.privateManualStart || source ? [] : [{ label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) }]),
+          ...(intake || trigger.privateManualStart || source ? [] : [{ label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) }]),
           ...(eventNames.length > 0 && emailFacts.length === 0
             ? [{ label: t('facts.events'), value: eventNames.join(', ') }]
             : []),
@@ -156,11 +157,11 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
         <section>
           <SectionLabel>{t('facts.webhookEndpoint')}</SectionLabel>
           {sentryWebhook || !signedWebhook ? <p className="mt-1 text-xs text-[color:var(--tx3)]">
-            {t(sentryWebhook ? 'sentry.setup' : 'facts.webhookDescription')}
+            {t(intake ? 'intake.name' : sentryWebhook ? 'sentry.setup' : 'facts.webhookDescription')}
           </p> : null}
           <div className="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
             <CopyField label={t(sentryWebhook ? 'sentry.endpoint' : 'facts.endpoint')}
-              value={`${webhookBaseUrl}/api/v1/workflows/triggers/${signedWebhook ? `${trigger.id}/` : ''}webhook`} />
+              value={`${webhookBaseUrl}/api/${intake ? '' : 'v1/workflows/'}triggers/${signedWebhook ? `${trigger.id}/` : ''}webhook`} />
             {signedWebhook || !canManage ? null : (
               <WebhookSecretControl hasSecret={trigger.hasWebhookApiKey === true} key={trigger.id}
                 triggerId={trigger.id} />

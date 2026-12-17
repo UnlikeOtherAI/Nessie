@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Pull request feedback reaches the original T3 Code writer",
+  "changes": [
+    "Connected GitHub and Forgejo repositories check the current pull request before routing review and CI updates to its ticket writer.",
+    "Open the repository trigger’s delivery history to see verified updates, pending notices and incomplete reads. Periodic checks recover updates when a webhook is missed."
+  ]
+}

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 
+import { BuildRows } from '../components/features/dev/builds/BuildRows'
 import { DevPlacementSection } from '../components/features/dev/work/DevPlacementSection'
 import { DevSessionsTable } from '../components/features/dev/work/DevSessionsTable'
 import {
@@ -28,6 +29,7 @@ const EVENT_KINDS = new Set([
  */
 export const DevTicketPage = () => {
   const { taskId = '' } = useParams<{ taskId: string }>()
+  const { t: triggerWords } = useTranslation('triggers')
   const { t, i18n } = useTranslation('dev')
   const ticket = useDevTicket(taskId)
   const openRoute = useOpenRoute()
@@ -84,6 +86,15 @@ export const DevTicketPage = () => {
               <Section description={t('ticket.sessions.description')} title={t('ticket.sessions.title')}>
                 <DevSessionsTable sessions={data.sessions} taskId={data.taskId} />
               </Section>
+              {data.builds && (data.builds.jobs.length || data.builds.coverage) ? <Section title={t('machines.columns.builds')}>
+                {data.builds.coverage ? <div className="flex flex-wrap gap-x-2 text-sm" data-testid="build-coverage">
+                  <span>{t(`build.revision.${data.builds.coverage.status}`)}</span>
+                  <span>{t('build.revision.current')} · {data.builds.coverage.head
+                    ? <code>{data.builds.coverage.head.slice(0, 12)}</code> : t('sessionState.unknown')}</span>
+                </div> : null}
+                {data.builds.jobs.length ? <BuildRows jobs={data.builds.jobs} title={t('machines.columns.builds')}
+                  revisionStatus /> : null}
+              </Section> : null}
               <DevPlacementSection taskId={data.taskId} />
               <Section title={t('ticket.events.title')}>
                 {data.events.length ? (
@@ -92,9 +103,19 @@ export const DevTicketPage = () => {
                       <li className="grid gap-0.5 text-sm" key={event.id}>
                         <span className="text-xs text-[color:var(--tx3)]">{formatDateTime(event.at, locale)}</span>
                         <span>
-                          {[EVENT_KINDS.has(event.kind) ? t(`ticket.events.kind.${event.kind}`) : null, event.detail]
+                          {event.kind.startsWith('repository_feedback') ? [
+                            event.detail, triggerWords(`repository.feedback.${event.repositoryFeedbackStatus ??
+                            (event.kind === 'repository_feedback_sent' ? 'sent' : event.kind === 'repository_feedback_unverified'
+                              ? 'unverified' : 'observed')}`),
+                          ].filter(Boolean).join(' · ') : [
+                            EVENT_KINDS.has(event.kind) ? t(`ticket.events.kind.${event.kind}`) : null, event.detail,
+                          ]
                             .filter(Boolean).join(': ')}
                         </span>
+                        {event.repositoryTriggerId ? <button className="admin-link w-fit" type="button"
+                          onClick={() => openRoute(`/admin/automations/triggers/${event.repositoryTriggerId}`)}>
+                          {triggerWords('facts.recentDeliveries')}
+                        </button> : null}
                       </li>
                     ))}
                   </ol>

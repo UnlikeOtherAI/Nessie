@@ -1,0 +1,205 @@
+import assert from 'node:assert/strict'
+import { createHash, randomUUID } from 'node:crypto'
+import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors,
+  setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
+import type { DecisionModelClient, HumanAuthorityAdmission } from '@nessie/runtime'
+import { checkDevThreadRequest } from '../../src/control/dev-thread-requests.js'
+import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
+import { queueTicketWorkRun } from '../../src/control/ticket-work-run.js'
+import { runDevThread } from '../../src/run/dev-thread-tools.js'
+import { fixtureRead, fixtureRoute, fixtureStart } from './dev-ticket-writer.js'
+import { newTask, ticketWorkToolContext, type TicketWorkSeed } from './ticket-work-fixture.js'
+
+export type Parent = ReturnType<typeof ticketWorkToolContext>
+type Calls = { name: string; args: Record<string, unknown> }[]
+const response = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
+export const ring = 'dev-fixture'
+
+export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: 'ui' | 'backend') {
+  const { prisma } = parent
+  const { organizationId, teamId, projectId, agentId, channelId, triggerId } = seed
+  const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
+    pairingOwnerUserId: seed.editorId, label: 'Coordination', scopeKind: 'organization',
+    status: 'online', lastSeenAt: new Date(), devKind: 'team', profiles: ['workspace_sandbox'], devSettings: { maxSessions: 8 } } })
+  const instance = await prisma.mcpServerInstance.create({ data: { organizationId,
+    catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user', scopeId: seed.editorId, installedBy: seed.editorId,
+    accountLabel: 'Coordination ' + randomUUID(), lifecycleState: 'active' } })
+  const env = await prisma.devEnvironment.create({ data: { organizationId, teamId,
+    instanceId: instance.id, machineId: machine.id } })
+  const environmentId = env.id
+  await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
+    descriptors: [DEV_T3_GRANT],
+    classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
+  const entry = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
+  await setAgentToolPolicyForRegistryEntry(prisma, { organizationId, agentId,
+    actorUserId: seed.editorId, actorTeamId: teamId, toolRegistryEntryId: entry.id, enabled: true })
+  const task = await newTask(prisma, seed, { detail: 'Approved ticket requirements' })
+  const thread = await prisma.thread.create({ data: { channelId, agentId } })
+  const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId, agentId, taskId: task.id,
+    threadId: thread.id, triggerId, status: 'active', startedByUserId: seed.editorId } })
+  const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
+  const kickoff = await prisma.$transaction(async tx => {
+    const delivery = await tx.agentTriggerDelivery.create({ data: { triggerId, source: 'ticket',
+      launchRevision: trigger.launchRevision, status: 'delivered', deliveredAt: new Date(),
+      payload: { eventType: 'moved', taskId: task.id, workId: work.id, originKind: 'session', outcome: 'pickup' } } })
+    return queueTicketWorkRun(tx, { work, trigger: { ...trigger, agentId, organizationId }, deliveryId: delivery.id,
+      event: { reason: 'pickup', at: new Date().toISOString(), summary: 'Ticket picked up', text: 'Read the ticket.' } })
+  })
+  assert.equal(kickoff.kind, 'started')
+  const initial = await prisma.run.findFirstOrThrow({ where: { ticketWorkId: work.id, triggerId } })
+  const run = await prisma.run.update({ where: { id: initial.id }, data: { status: 'running' } })
+  const ctx = { ...ticketWorkToolContext(prisma, seed, work), mcpSecrets: parent.mcpSecrets,
+    executorCommandEncryptionSecret: ring }
+  ctx.run.id = run.id
+  const route = fixtureRoute(seed, environmentId, machine.id)
+  const routes = async () => [route]
+  const calls: Calls = []
+  const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
+    lost: false, question: null as string | null, protectedItem: null as string | null,
+    classification: 'engineering' as 'engineering' | 'scope' | 'spend' | 'unknown' | 'error',
+    refuseLaunch: false, questionToolActivity: false }
+  const questionKey = (question: string) => createHash('sha256').update(question).digest('hex')
+  const classificationInputs: unknown[] = []
+  const classifier: DecisionModelClient = { evaluate: async input => {
+    classificationInputs.push(input.state)
+    if (remote.classification === 'error') throw new Error('Classifier unavailable')
+    const choice = remote.classification
+    return { decision: { type: 'choice', choice, probabilities: Object.fromEntries(
+      ['engineering', 'scope', 'spend', 'unknown'].map(value => [value, Number(value === choice)]),
+    ) } }
+  } }
+  const messages = new Map<string, Record<string, unknown>>()
+  const sentAnswers = new Set<string>()
+  let threadId = randomUUID()
+  const branch = 'nessie/' + task.id + '/' + work.id
+  const connect = async () => ({ credentialDigest: 'first', client: new DevT3Client(async (name, args) => {
+    calls.push({ name, args })
+    const facts = fixtureRead(name)
+    if (facts && 'providers' in facts && facts.providers) {
+      facts.providers[0]!.models.push({ ...facts.providers[0]!.models[0]!, id: 'claude-fable-5' })
+    }
+    if (facts) return response(facts)
+    if (name !== 't3_thread_launch') assert.equal(args.threadId, threadId)
+    const at = new Date().toISOString()
+    if (name === 't3_thread_launch') {
+      if (remote.refuseLaunch) return { isError: true, content: [],
+        structuredContent: { code: 'invalid_request', message: 'Unknown approved branch' } }
+      assert.equal(args.message, undefined)
+      assert.equal((args.workspaceStrategy as { branch: string }).branch, branch)
+      threadId = randomUUID()
+      return response({ threadId, projectId: 'demo', modelSelection: args.modelSelection, runId: null, status: null })
+    }
+    if (name === 't3_thread_read') return response({
+      thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
+        branch, worktreePath: '/fixture/worktree', status: remote.active ? 'running' : remote.terminal,
+        latestRunId: remote.latest, activeRunId: remote.active ? remote.latest : null,
+        pendingRequestCount: Number(!!remote.question) + Number(!!remote.protectedItem),
+        runtimeMode: 'approval-required',
+        providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
+      recentRuns: remote.latest ? [{ runId: remote.latest, status: remote.active ? 'running' : remote.terminal,
+        startedAt: at, providerInstanceId: 'codex', model: 'fixture' }] : [],
+      items: [...(remote.question ? [{ sourceThreadId: threadId,
+        itemId: questionKey(remote.question), runId: remote.latest,
+        position: 1, visibility: 'local', status: 'pending', type: 'user_input_request', title: remote.question,
+        text: remote.question, textTruncated: false, updatedAt: at }] : []),
+      ...(remote.question && remote.questionToolActivity ? [{
+        sourceThreadId: threadId, itemId: 'question-tool', runId: remote.latest, position: 2,
+        visibility: 'local', status: 'running', type: 'dynamic_tool', title: null,
+        text: JSON.stringify({ toolName: 'AskUserQuestion',
+          input: { questions: [{ question: remote.question }] } }, null, 2).slice(0, -2),
+        textTruncated: true, updatedAt: at,
+      }, { sourceThreadId: threadId, itemId: 'ordinary-tool', runId: remote.latest, position: 3,
+        visibility: 'local', status: 'running', type: 'dynamic_tool', title: null,
+        text: JSON.stringify({ toolName: 'Read', input: { path: 'reference.md' } }, null, 2),
+        textTruncated: false, updatedAt: at }] : []),
+      ...(remote.protectedItem ? [{ sourceThreadId: threadId, itemId: remote.protectedItem, runId: remote.latest,
+        position: 1, visibility: 'local', status: 'pending', type: 'secret_request', title: null,
+        text: 'protected prompt text', textTruncated: false, updatedAt: at }] : [])],
+      hasMore: false, nextPosition: null,
+    })
+    if (name === 't3_thread_send') {
+      assert.equal(args.mode, 'queue')
+      const key = String(args.clientRequestId)
+      const seen = messages.get(key)
+      if (seen) {
+        assert.equal(seen.message, args.message)
+        return response(seen.receipt as Record<string, unknown>)
+      }
+      remote.latest = randomUUID()
+      remote.active = true
+      const receipt = { threadId, runId: remote.latest, messageId: remote.latest, status: 'running', delivery: 'started' }
+      messages.set(key, { message: args.message, receipt })
+      if (remote.lost) {
+        remote.lost = false
+        throw new Error('The remote accepted the send before the connection failed')
+      }
+      return response(receipt)
+    }
+    if (name === 't3_pending_request') {
+      if (args.action === 'list') return response({ requestIds: remote.question ? [questionKey(remote.question)] : [] })
+      assert.ok(remote.question)
+      assert.equal(args.requestId, questionKey(remote.question))
+      if (args.action === 'read') return response({ requestId: args.requestId,
+        questions: [{ id: 'q', header: 'Fixture', question: String(remote.question), options: [] }] })
+      assert.equal(args.action, 'respond')
+      assert.ok(!sentAnswers.has(String(args.requestId)))
+      sentAnswers.add(String(args.requestId))
+      remote.question = null
+      return response({ sequence: 3 })
+    }
+    if (name === 't3_thread_interrupt') {
+      remote.active = false
+      remote.terminal = 'interrupted'
+      return response({ threadId, runId: remote.latest, status: 'no_active_run' })
+    }
+    assert.equal(name, 't3_thread_organize')
+    remote.archived = true
+    return response({ sequence: 5 })
+  }, async () => {}) })
+  const launch = (override?: Record<string, unknown>) =>
+    runDevThread('dev_thread_start', { ...fixtureStart(seed, task.id, environmentId), coordination: kind,
+      ...override }, ctx, connect, routes)
+  const started = await launch()
+  assert.ok('sessionId' in started)
+  const sessionId = started.sessionId as string
+  const session = await prisma.devTicketCoordination.findFirstOrThrow({ where: { writerId: sessionId, kind: 'session' } })
+  assert.equal(session.coordinatorRunId, run.id)
+  const update = () => ({ wakeTicketWork: async (tx, input) => {
+    assert.ok(!JSON.stringify(input.event).includes('protected prompt text'))
+    await tx.agentTicketWork.update({ where: { id: work.id }, data: { wakeCount: { increment: 1 } } })
+    return { outcome: 'woken', workId: work.id }
+  }, startTicketWork: async () => assert.fail('The request path must not launch a writer') }) satisfies TicketWorkSeam
+  const check = (humanAuthority?: HumanAuthorityAdmission) => checkDevThreadRequest(prisma,
+    { id: sessionId, workId: work.id, instanceId: env.instanceId!, triggerId },
+    parent.mcpSecrets!.resolver, update(), connect, routes,
+    { ring, humanAuthority, classifier, realtimeTransport: ctx.realtimeTransport })
+  const tool = (args: Record<string, unknown>) => runDevThread('dev_thread_coordinate', { ...args, sessionId }, ctx, connect, routes)
+  const assign = async (role: string, model = role === 'design' ? 'claude-fable-5' : 'fixture-model',
+    sourceDelegationIds?: string[]) => {
+    const specialist = await prisma.agent.create({ data: { name: role + ' ' + randomUUID().slice(0, 8),
+      organizationId, teamId, projectId, ownerUserId: seed.editorId, visibility: 'team', model,
+      provider: role === 'design' ? 'claude' : null } })
+    const edge = await prisma.agentSpecialist.create({ data: { organizationId, coordinatorAgentId: agentId,
+      specialistAgentId: specialist.id, targetOwnerUserId: seed.editorId, createdByUserId: seed.editorId,
+      enlistmentActorContext: seed.actorContext, purpose: role } })
+    const result = await tool({ action: 'assign', role, agentId: specialist.id,
+      evidence: 'Approved criteria and evidence', sourceDelegationIds })
+    assert.ok('assignmentId' in result)
+    const item = await prisma.devTicketCoordination.findFirstOrThrow({ where: { writerId: sessionId,
+      delegationId: result.assignmentId as string } })
+    return { item, edge, finish: (resultText: string) => prisma.agentDelegation.update({ where: {
+      id: result.assignmentId as string }, data: { status: 'completed', resultText } }) }
+  }
+  const finish = (terminal = 'completed') => { remote.active = false; remote.terminal = terminal }
+  const query = () => prisma.devTicketCoordination.findMany({ where: { writerId: sessionId } })
+  const release = (itemId: string) => tool({ action: 'release', itemId })
+  const interrupt = (retire = false) => runDevThread('dev_thread_interrupt', {
+    sessionId, retire, requestKey: randomUUID(),
+  }, ctx, connect, routes)
+  const send = (message: string, requestKey = randomUUID(), sourceDelegationIds?: string[]) => runDevThread('dev_thread_send', {
+    sessionId, requestKey, message, sourceDelegationIds,
+  }, ctx, connect, routes)
+  return { prisma, work, task, sessionId, tool, assign, release, check, finish, query, interrupt, send,
+    calls, remote, messages, sentAnswers, connect, routes, ctx, environmentId,
+    launch, questionKey, classificationInputs }
+}

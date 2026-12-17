@@ -716,6 +716,37 @@
     }
   },
   "build": {
+    "setupNeed": {
+      "team": "Chiedi a un amministratore del team di ripristinare la tua appartenenza al team.",
+      "dev": "Chiedi a un amministratore del team l’accesso a Dev.",
+      "buildGrant": "Chiedi al responsabile del deployment l’accesso in lettura a Builderella.",
+      "computer": "Chiedi al proprietario di Nessie Computer l’accesso al computer connesso.",
+      "project": "Chiedi l’accesso all’amministratore del progetto.",
+      "projectMapping": "Chiedi al responsabile del deployment di associare il progetto a Builderella.",
+      "controller": "Chiedi al responsabile del deployment di verificare la connessione al controller e la credenziale di lettura."
+    },
+    "enrollment": {
+      "unchecked": "Da verificare",
+      "installed": "Installato",
+      "enrolled": "Registrato",
+      "stale": "Non aggiornato",
+      "offline": "Offline"
+    },
+    "revision": {
+      "current": "Revisione attuale",
+      "title": "Revisione del ticket",
+      "implementer": "Build di implementazione",
+      "verifier": "Verifica indipendente",
+      "pending": "Verifica in attesa",
+      "verified": "Verifica superata per questa revisione",
+      "failed": "Verifica fallita per questa revisione",
+      "historical": "Revisione precedente",
+      "missing": "Verifica mancante",
+      "commit": "Commit",
+      "snapshot": "Istantanea del codice sorgente",
+      "check": "Verifica",
+      "artifacts": "Hash degli artefatti"
+    },
     "provider": "Builderella",
     "memoryAmount": "{{value}} GiB",
     "name": "Compilazione",

@@ -199,7 +199,10 @@ export const queueTicketWorkRun = async (
   }
   if (input.answerQuestion) await closeTicketWorkQuestion(tx, work.id)
   const touch = { lastWakeAt: new Date(), lastWakeReason: input.event.reason }
-  const row = () => writeTicketWorkThreadRow(tx, {
+  // Build authorization cannot be carried into a shared ticket thread. Keep
+  // the worker wake generic and omit its public activity row.
+  const restrictedWake = input.event.reason === 'build_observed'
+  const row = () => restrictedWake ? Promise.resolve() : writeTicketWorkThreadRow(tx, {
     threadId: work.threadId,
     event: {
       kind: 'woken', workId: work.id, reason: input.event.reason, summary: input.event.summary,
@@ -308,7 +311,7 @@ export const queueTicketWorkRun = async (
       channelId: thread.channelId,
       messageId: kickoff.id,
       organizationId: trigger.organizationId,
-      purpose: `Ticket work (${input.event.reason})${facts.ticket.title ? `: ${facts.ticket.title}` : ''}`,
+      purpose: `Ticket work${restrictedWake ? '' : ` (${input.event.reason})`}${facts.ticket.title ? `: ${facts.ticket.title}` : ''}`,
       threadId: work.threadId,
       triggerDeliveryId: input.deliveryId,
       triggerId: input.deliveryTriggerId ?? trigger.id,
