@@ -110,7 +110,7 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
           await tx.devEnvironment.update({ where: { id: environmentId }, data: { machineId: other.id } })
           const launchScope = await launch()
           assert.equal(launchScope.binding?.repositoryId, row.repositoryId)
-          const receipt = { ...route, actorReference: {}, fingerprint: 'fixture',
+          const receipt = { ...route, actorReference: {}, fingerprint: 'hmac-sha256:' + 'a'.repeat(64),
             fingerprintKeyVersion: 'v1', launchScope }
           const where = { executorId_environmentId_commandId: route }
           await tx.executorT3CommandReceipt.create({ data: receipt })
@@ -120,17 +120,30 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
           await launch()
           await tx.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
           await requireIsolationDrain(tx, row)
-          for (const state of ['prepared', 'admitted', 'provider_observed', 'unknown']) {
-            await tx.executorT3CommandReceipt.update({ where, data: { state, launchOfferedAt: new Date(),
-              launchScope: { ...launchScope, projectIds: [randomUUID()] } } })
-            await assert.rejects(requireIsolationDrain(tx, row), /Ticket coding access/)
-          }
-          await tx.executorT3CommandReceipt.update({ where, data: { state: 'rejected' } })
-          await requireIsolationDrain(tx, row)
+          // A second registered project with the same repository cannot outlive enrollment.
+          const alias = { ...route, commandId: randomUUID() }
+          const aliasKey = { executorId_environmentId_commandId: alias }
+          await tx.executorT3CommandReceipt.create({ data: { ...receipt, ...alias,
+            launchScope: { ...launchScope, projectIds: [randomUUID()] } } })
+          const drain = () => requireIsolationDrain(tx, row)
+          await tx.executorT3CommandReceipt.update({ where: aliasKey, data: { launchOfferedAt: new Date() } })
+          await assert.rejects(drain(), /Ticket coding access/)
+          await tx.executorT3CommandReceipt.update({ where: aliasKey, data: { state: 'unknown' } })
+          await assert.rejects(drain(), /Ticket coding access/)
+          await tx.executorT3CommandReceipt.update({ where: aliasKey,
+            data: { state: 'rejected', rejectionCode: 'fixture' } })
+          await drain()
           await tx.devTicketIsolation.create({ data: { ...row, secretRef } })
           await tx.devEnvironment.update({ where: { id: environmentId }, data: { machineId: other.id } })
-          await tx.executorT3CommandReceipt.update({ where, data: { launchScope } })
           await assert.rejects(launch(), { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
+          await tx.devTicketIsolation.delete({ where: { projectId } })
+          await tx.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
+          await tx.executorT3CommandReceipt.update({ where,
+            data: { state: 'admitted', sourceSequence: 1n, launchOfferedAt: new Date() } })
+          await assert.rejects(drain(), /Ticket coding access/)
+          await tx.executorT3CommandReceipt.update({ where,
+            data: { state: 'provider_observed', providerObservationRef: 'fixture' } })
+          await assert.rejects(drain(), /Ticket coding access/)
           throw rollback
         }), error => error === rollback)
       } finally {
