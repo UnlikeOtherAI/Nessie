@@ -1,6 +1,9 @@
 import { Prisma } from '@prisma/client'
-import { CONVERSATION_REF_SCHEMA_VERSION, ConversationRefMetadataSchema } from '@nessie/schemas'
-import { listAgentConversationsForUser, loadConversationForUser } from '@nessie/team-admin'
+import {
+  AgentConversationListFilterSchema, CONVERSATION_REF_SCHEMA_VERSION, ConversationRefMetadataSchema,
+  type AgentConversationRecord,
+} from '@nessie/schemas'
+import { CONVERSATION_SOURCE_LABELS, listAgentConversationsForUser, loadConversationForUser } from '@nessie/team-admin'
 import { z } from 'zod'
 import { createAgentMessage } from '../execute/agent-message.js'
 import { applyRunReplyBookkeeping } from '../execute/lifecycle.js'
@@ -42,7 +45,25 @@ const AgentConversationsListInputSchema = z.object({
   agent: z.string().trim().min(1).optional(),
   cursor: z.string().optional(),
   query: z.string().trim().optional(),
+  bound: z.enum(['only', 'exclude']).optional(),
+  work: z.enum(['ticket', 'document', 'event']).optional(),
+  projectId: z.string().trim().uuid('projectId must be a project id.').optional(),
 })
+
+/**
+ * What a row is about, from the record's own fields: the source that reports
+ * into it (`source.kind`), or the ticket or document a work thread is for.
+ * The project's id comes only when the reader may open it.
+ */
+const describeAbout = (record: AgentConversationRecord): string | null => {
+  if (record.source) {
+    const project = record.source.projectId ? ` projectId=${record.source.projectId}` : ''
+    return `reports: ${CONVERSATION_SOURCE_LABELS[record.source.kind]}${project}`
+  }
+  if (record.ticket) return `ticket work taskId=${record.ticket.taskId}`
+  if (record.document) return 'document review'
+  return null
+}
 
 const ConversationReferenceInputSchema = z.object({
   // UUID-guarded here rather than in the handler: a malformed id reaching a
@@ -59,6 +80,11 @@ export const runAgentConversationsListTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = AgentConversationsListInputSchema.parse(input)
+  const filter = AgentConversationListFilterSchema.parse({
+    ...(args.bound ? { bound: args.bound } : {}),
+    ...(args.work ? { work: args.work } : {}),
+    ...(args.projectId ? { projectId: args.projectId } : {}),
+  })
   const member = await resolveActingMember(context)
   const agent = args.agent ?? context.agentId
   const target = await resolveAddressableAgent(context, member, agent)
@@ -72,6 +98,8 @@ export const runAgentConversationsListTool = async (
     cursor: args.cursor,
     search: args.query,
     publicSearchOnly: Boolean(args.query?.trim()),
+    filter,
+    isOrganizationAdmin: member.isOrganizationAdmin,
     organizationId: member.organizationId,
     teamId: member.teamId,
     userId: member.userId,
@@ -84,10 +112,11 @@ export const runAgentConversationsListTool = async (
     context, page.data.map((record) => record.channel.id),
   )
   const lines = page.data.map((record) => {
-    const name = privateChannels.has(record.channel.id)
-      ? 'Private conversation'
-      : `${record.title} · ${describeRoom(record.channel)}`
-    return `- ${name} · ${describeStatus(record)}`
+    // A private row keeps its redaction: neither its name nor what it is about.
+    const isPrivate = privateChannels.has(record.channel.id)
+    const name = isPrivate ? 'Private conversation' : `${record.title} · ${describeRoom(record.channel)}`
+    const about = isPrivate ? null : describeAbout(record)
+    return `- ${name} · ${describeStatus(record)}${about ? ` · ${about}` : ''}`
       + ` · threadId=${record.id} channelId=${record.channel.id}`
   })
   const privateHint = privateChannels.size > 0

@@ -1,4 +1,4 @@
-import { messageThreadAdmissionWhere } from '@nessie/team-admin'
+import { messageThreadAdmissionWhere, spokenThreadWhere } from '@nessie/team-admin'
 
 import { channelReferenceProjectSelect } from '../channel-reference.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -73,7 +73,10 @@ export const runTeamSearchTool = async (
       take,
     }),
     context.prisma.thread.findMany({
-      where: { AND: [messageThreadAdmissionWhere(admission), { title: textFilter }] },
+      // A title is found once something visible was said under it
+      // (`spokenThreadWhere`): a conversation opened for a source that has not
+      // reported yet is not there to be found.
+      where: { AND: [messageThreadAdmissionWhere(admission), { title: textFilter }, spokenThreadWhere()] },
       orderBy: { updatedAt: 'desc' },
       select: {
         id: true,
