@@ -32,7 +32,7 @@ import { DUO_TAB_RAIL_GAP, DUO_TAB_RAIL_WIDTH, DuoNativeTabRail } from './DuoNat
 import { IpadNativeChrome } from './IpadNativeChrome'
 import { chatPreviewEnabled } from './NativeChatPreview'
 import { NativeCreationMenu } from './NativeCreationMenu'
-import { NativeLaunchArtwork } from './NativeLaunchArtwork'
+import { NativeLaunchSplash } from './NativeLaunchSplash'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
 import { resolveIphoneTabBarTintColors } from '../lib/iphone-tab-bar'
 import { withProjectShortcutPictures } from '../lib/project-shortcuts'
@@ -86,6 +86,7 @@ type Props = PropsWithChildren<{
   connectionRecoveryVisible: boolean
   onIndexChange: (index: number) => void
   onScreenBarTransitionEnd: () => void
+  onSplashHidden?: () => void
   presentation: NativeShellPresentation
   runScript: (script: string) => void
   screenBarState: NativeScreenBarState
@@ -101,7 +102,7 @@ export const NativeShellFrame = ({
   dismissCreationMenuVersion, display, index,
   entryReady = false,
   initialLoadPending, lastKnownScreen,
-  nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
+  nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd, onSplashHidden,
   presentation, runScript, screenBarState, navigationTabs, statusInkRevision,
 }: Props): React.JSX.Element => {
   const { androidKeyboardOpen, androidLandscape, duoLayout, insets, keyboardOpen, keyboardOverlap,
@@ -138,13 +139,17 @@ export const NativeShellFrame = ({
     runScript(nativePhoneTabBarClearanceScript(insets.bottom, keyboardOpen, tabsOnSide))
   }, [insets.bottom, keyboardOpen, runScript, tabsOnSide])
 
-  // Hide the tab bar until we know the user is past the login/bootstrap gate.
+  // Hide the tab bar until we know the user is past the login/bootstrap gate,
+  // or while the cached native Channels home is already presenting on cold start.
   const nativeHome = Boolean(renderNativeHome)
-  // The stack shows its bar from the first screen the signed-in page names.
+  // The stack shows its bar from the first screen the signed-in page names,
+  // or immediately when the cached native Channels home opens on cold launch.
   const stackShowing = nativeStack?.top.bar === true && !connectionRecoveryVisible
-  const pastAuthGate = nativeHome
+  const stackCachedHome = nativeStack?.top.kind === 'home' && stackShowing
+  const pastAuthGate = nativeHome || stackCachedHome
     || (!connectionRecoveryVisible && currentPath != null && !isAuthGateRoute(currentPath))
-  const showBar = pastAuthGate && (nativeHome || (currentPath !== null && !isFullScreenTaskRoute(currentPath)))
+  const showBar = pastAuthGate && (nativeHome || stackCachedHome
+    || (currentPath !== null && !isFullScreenTaskRoute(currentPath)))
   const showDuoRail = showBar && tabsOnSide
   const contentLeft = duoLayout ? Math.max(duoLayout.left, insets.left, DUO_TAB_RAIL_GAP) : 0
   const contentRight = duoLayout ? Math.max(
@@ -403,7 +408,7 @@ export const NativeShellFrame = ({
         />
       ) : null}
       {!connectionRecoveryVisible && renderNativeSheets(focusedPresentation)}
-      <NativeLaunchArtwork pending={launchPending} />
+      <NativeLaunchSplash pending={launchPending} onHidden={onSplashHidden} />
     </View>
     </NativeCopyProvider>
   )

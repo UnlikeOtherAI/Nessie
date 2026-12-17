@@ -57,6 +57,24 @@ public final class NessieChatModule: Module {
       guard let admin = URL(string: site), let api = URL(string: origin) else { return }
       await NativeSessionUpgrade.prepare(admin: admin, api: api)
     }
+    Function("hasCachedHome") { (origin: String) -> Bool in
+      ChannelsHomeCache.shared.hasLastActive(endpoint: origin)
+    }
+    Function("clearCachedHome") {
+      ChannelsHomeCache.shared.clearAll()
+    }
+    Function("readStartupTheme") { () -> String? in
+      ChannelsHomeCache.shared.readStartupTheme()
+    }
+    Function("saveStartupTheme") { (json: String) in
+      ChannelsHomeCache.shared.saveStartupTheme(json)
+    }
+    Function("readStartupTabs") { () -> String? in
+      ChannelsHomeCache.shared.readStartupTabs()
+    }
+    Function("saveStartupTabs") { (json: String) in
+      ChannelsHomeCache.shared.saveStartupTabs(json)
+    }
     Constant("sharedChannelsHomeVersion") { 1 }
     Constant("teamPickerVersion") { 1 }
     // One system navigation stack for every phone screen, web ones included (PhoneStack.swift).

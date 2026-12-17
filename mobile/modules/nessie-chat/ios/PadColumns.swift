@@ -619,6 +619,27 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
     settleSoon()
   }
 
+  /// Show the cached native Channels menu immediately on cold launch on iPad
+  /// while the WebView stays unmounted until after the splash fades out.
+  func showCachedHome(_ controller: HomeScreenController) {
+    signedIn = true
+    listSection = "channels"
+    browsing = false
+    sections = Sections(
+      items: sections.items,
+      selected: "channels",
+      current: "channels",
+      creation: sections.creation,
+      creationLabel: sections.creationLabel
+    )
+    state.selected = "channels"
+    homeController?.dispose()
+    homeController = controller
+    listBar = nil
+    arrange()
+    settle()
+  }
+
   /// Signed out, loading or between documents.
   func reset() {
     cancelActiveResize()

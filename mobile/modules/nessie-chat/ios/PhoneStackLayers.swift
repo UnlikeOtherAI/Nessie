@@ -243,16 +243,16 @@ extension PhoneStackHost {
   var home: HomeScreenController? { (screens.first as? HomeScreenController) ?? pad?.homeController }
 
   func openFromHome(_ path: String) {
-    guard let home, path.hasPrefix("/") else { return }
+    guard let home, let homeAPI = home.api, path.hasPrefix("/") else { return }
     if let inboxRoute = ChatPath.inboxRoute(path), case .mailCompose(let target) = inboxRoute {
-      MailComposeSheetPresenter.present(api: home.api, target: target, palette: palette, from: container)
+      MailComposeSheetPresenter.present(api: homeAPI, target: target, palette: palette, from: container)
       return
     }
     if pad != nil {
       home.store.selectedPath = path
       home.store.visited(path)
       let eventID = ChatPath.canOpenFromChannels(path) ? "navigate" : "present-web"
-      send(home.api.owner, eventID, path, nil)
+      send(homeAPI.owner, eventID, path, nil)
       return
     }
     if let inboxRoute = ChatPath.inboxRoute(path) {
@@ -263,7 +263,7 @@ extension PhoneStackHost {
       return
     }
     guard ChatPath.canOpenFromChannels(path) else {
-      send(home.api.owner, "present-web", path, nil)
+      send(homeAPI.owner, "present-web", path, nil)
       return
     }
     if let index = screens.lastIndex(where: {
@@ -288,17 +288,17 @@ extension PhoneStackHost {
       send(screen.api.owner, id, value, nil)
       return
     }
-    guard let home else { return }
+    guard let home, let homeAPI = home.api else { return }
     switch id {
     case "navigate":
       openFromHome(value)
     case "back", "close":
       if let screen, screens.last === screen { show(Array(screens.dropLast()), animated: true) }
     case "present-web":
-      send(home.api.owner, id, value.isEmpty ? (screen?.path ?? "/channels") : value, nil)
+      send(homeAPI.owner, id, value.isEmpty ? (screen?.path ?? "/channels") : value, nil)
     default:
       // The web presenter validates present-message and opens that exact card, including replies.
-      send(home.api.owner, id, value, nil)
+      send(homeAPI.owner, id, value, nil)
     }
   }
 }
