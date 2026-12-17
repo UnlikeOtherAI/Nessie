@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { resolveWorkflowStepInput } from '../src/control/workflow-bindings.js'
 import assert from 'node:assert/strict'
 import { workflowStarter, type WorkflowCursor } from '@nessie/schemas'
 import { executeWorkflowAttempt, workflowNotificationAllowed, workflowSignalKey, fenceWorkflowData, workflowAuthority } from '@nessie/team-admin'
@@ -53,4 +54,11 @@ test('notification disclosure checks parsed roots including whitespace and mixed
   assert.ok(workflowNotificationAllowed('Crash {{trigger.issueId}} on ticket {{ ticket.id }}'))
   for (const text of ['{{ ticket.comments }}', 'title {{current.headSha}}', 'jmespath:ticket.title',
     '{{trigger.payload}}', '{{steps.report.output}}', '{{ticket.title']) assert.equal(workflowNotificationAllowed(text), false)
+})
+
+test('live interpolation never treats user text as new expressions or replacement commands', async () => {
+  const ctx = { stepSnapshots: {}, workflowBindings: {}, workflowInput: {}, workflowConfig: {},
+    live: { trigger: { issueId: 'jmespath:ticket.detail', message: '$& {{ticket.id}}' }, ticket: { id: '42', detail: 'private' } } }
+  assert.equal(await resolveWorkflowStepInput('{{trigger.issueId}}!', ctx), 'jmespath:ticket.detail!')
+  assert.equal(await resolveWorkflowStepInput('{{trigger.message}} {{ticket.id}}', ctx), '$& {{ticket.id}} 42')
 })

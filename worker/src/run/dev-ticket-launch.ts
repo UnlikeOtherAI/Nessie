@@ -1,3 +1,4 @@
+import { isWorkflowBranch } from '@nessie/schemas'
 import { DevT3Refusal, isTicketAudienceLineage } from '@nessie/mcp-manage'
 import { verifiedTransfer } from './dev-ticket-pull-request.js'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
@@ -66,13 +67,15 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   const sealedStart = encryptWithKeyRing(toEncryptionKeyRing(ring),
     AT_REST_SECRET_PURPOSE.executorCommand, JSON.stringify(input))
   const canonicalRepository = route.repository.host.toLowerCase() + '/' + route.repository.repositoryId
-  const branch = 'nessie/' + taskId + '/' + (input.workUnitId ?? workId)
+  let branch = 'nessie/' + taskId + '/' + workId
   if (input.workUnitId) {
     const unit = await prisma.workUnit.findFirst({ where: {
-      id: input.workUnitId, repository: canonicalRepository, workspace: input.t3ProjectId, branch,
-      run: { taskId, status: { in: ['pending', 'running'] }, revision: { definition: { organizationId, teamId } } },
+      id: input.workUnitId, repository: canonicalRepository, workspace: input.t3ProjectId,
+      run: { taskId, status: { in: ['pending', 'running', 'waiting'] }, installation: { revokedAt: null }, revision: { definition: { organizationId, teamId } } },
     } })
-    if (!unit) throw new Error('The work unit no longer targets this ticket and workspace.')
+    if (!unit || unit.branch === route.repository.base || !isWorkflowBranch(unit.branch))
+      throw new Error('The work unit no longer targets a valid ticket branch and workspace.')
+    branch = unit.branch
   }
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
   const intent: LaunchIntent = { sealedStart, transfer, grant, policy: digest(route), launchLineage: lineage,

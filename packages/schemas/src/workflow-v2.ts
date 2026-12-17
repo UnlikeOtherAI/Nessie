@@ -92,6 +92,10 @@ export const WorkflowLoopSchema = z.object({
   invalidateNodesOnReturn: z.array(id).max(256).refine(unique),
 }).strict()
 export const WorkflowMonitorSchema = z.object({
+  type: z.literal('monitor_progress'),
+  tailMessages: z.number().int().min(1).max(5).default(4),
+  maxCharsPerMessage: z.number().int().min(50).max(1000).default(320),
+  afterPosition: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
   id, title: name, watches: z.array(id).min(1).refine(unique), intervalSeconds: z.number().int().min(60).max(86400),
 }).strict()
 export const WorkflowBindingV2Schema = z.object({
@@ -172,12 +176,21 @@ export const WorkflowGraphV2Schema = z.object({
 }).describe('Executable team workflow. Connections form a DAG. Only bounded loops can return to an earlier step.')
 export type WorkflowGraphV2 = z.infer<typeof WorkflowGraphV2Schema>
 
+/** A short local branch, never a refspec, option, HEAD, or remote-tracking ref. */
+export function isWorkflowBranch(branch: string) {
+  return branch !== 'HEAD' && !branch.startsWith('refs/') && !branch.includes('..') &&
+    branch.split('/').every(segment => /^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(segment) &&
+      !segment.endsWith('.') && !segment.endsWith('.lock'))
+}
+
 export const WorkflowTicketPlanSchema = z.object({
   ticketId: z.string().uuid(), revisionId: z.string().uuid(), graph: WorkflowGraphV2Schema,
-  workUnits: z.array(z.object({ id: z.string().uuid(), repository: name.refine(s => !!s.trim() && s === s.trim().toLowerCase()), branch: name.refine(s => !!s.trim() && s === s.trim()), workspace: name }).strict()).max(64),
+  workUnits: z.array(z.object({ id: z.string().uuid(), repository: name.refine(s => !!s.trim() && s === s.trim().toLowerCase()), branch: name.refine(isWorkflowBranch), workspace: name }).strict()).max(64),
   dependencies: z.array(z.object({ from: z.string().uuid(), to: z.string().uuid(),
     requiredState: z.enum(['completed', 'merged', 'deployed', 'approved']) }).strict()).max(512),
 }).strict().superRefine(({ workUnits, dependencies }, ctx) => {
+  if (!unique(workUnits.map(u => JSON.stringify([u.repository, u.branch]))))
+    ctx.addIssue({ code: 'custom', message: 'Two work units target the same branch' })
   try { workflowOrder(workUnits.map(u => u.id), dependencies) }
   catch { ctx.addIssue({ code: 'custom', message: 'Invalid work unit dependency graph' }) }
 })

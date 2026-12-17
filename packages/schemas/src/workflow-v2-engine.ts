@@ -10,6 +10,7 @@ export type WorkflowNodeResult = {
   stopped?: boolean
 }
 export type WorkflowCursor = {
+  decisions?: { nodeId: string; outcome: 'approved' | 'changes'; actorId: string; version: number; decidedAt: string }[]
   plan?: WorkflowTicketPlan
   consumedProjectIds?: string[]
   results: Record<string, WorkflowNodeResult>

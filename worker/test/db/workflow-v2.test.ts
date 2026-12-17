@@ -30,6 +30,17 @@ runDatabaseTest('three work units can reserve three writers while competing clai
       requestKey: randomUUID(), workUnitId: unit.id, canonicalRepository: repository, branch: unit.branch }] })
   const claims = await Promise.all([...units, ...units].map(claim))
   assert.equal(claims.reduce((n, r) => n + r.count, 0), 3)
+  const publish = async (index: number, head: string) => db.devTicketWriter.updateMany({
+    where: { workUnitId: units[index]!.id }, data: { prHead: head, prNumber: index + 1 },
+  })
+  await publish(0, 'before')
+  await publish(1, 'unchanged')
+  for (const u of units.slice(0, 2)) await db.workUnit.update({ where: { id: u.id },
+    data: { evidence: [{ provider: 'staging', checkId: 'deploy', headSha: u === units[0] ? 'before' : 'unchanged' }] } })
+  await publish(0, 'after')
+  const evidence = async (i: number) => (await db.workUnit.findUniqueOrThrow({ where: { id: units[i]!.id } })).evidence
+  assert.deepEqual(await evidence(0), [])
+  assert.deepEqual(await evidence(1), [{ provider: 'staging', checkId: 'deploy', headSha: 'unchanged' }])
   const other = await db.workflowRunV2.create({ data: { delegatedActorId: userId, taskId: task.id, event: 'manual',
     installationId: installation.id, cursor: {}, revisionId: revision.id } })
   const alias = await db.workUnit.create({ data: {

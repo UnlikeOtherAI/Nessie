@@ -195,7 +195,10 @@ const resolveWorkflowTemplateString = async (
     return resolved
   }
 
-  let resolved_value = value
+  // Expand against the source positions once. Inserted text is data, even
+  // when it contains a token, a replacement pattern or a JMESPath prefix.
+  let resolved_value = ''
+  let offset = 0
   for (const token of template.kind === 'mixed' ? template.tokens : []) {
     const resolved = resolveWorkflowBindingScope(token.reference, context)
     if (resolved === undefined) {
@@ -203,10 +206,13 @@ const resolveWorkflowTemplateString = async (
         `WORKFLOW_BINDING_NOT_FOUND:${formatBindingExpression(token.segments)}`,
       )
     }
-    resolved_value = resolved_value.replace(token.raw, stringifyWorkflowBindingValue(resolved))
+    const index = value.indexOf(token.raw, offset)
+    resolved_value += value.slice(offset, index) + stringifyWorkflowBindingValue(resolved)
+    offset = index + token.raw.length
   }
 
-  if (prefixed || isJmespathPrefixed(resolved_value)) {
+  resolved_value += value.slice(offset)
+  if (prefixed || !context.live && isJmespathPrefixed(resolved_value)) {
     const expression = resolved_value.slice('jmespath:'.length)
     // The document is the same redacted scope the `when:` guard and the
     // transform default-source form see.

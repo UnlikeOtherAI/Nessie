@@ -238,3 +238,20 @@ diagram over the same renderer. The unit tests are
 `admin/test/workflow-viewport.test.ts` (the viewport's arithmetic) and
 `admin/test/workflow-designer-structure.test.ts` (parsing, layout and the
 chain rule).
+
+### Active session supervision
+
+Use a top-level `monitor_progress` observer for the assigned writer. It is outside
+the DAG and cannot supply readiness, launch a session, send instructions, approve
+a change or merge a pull request. The default sample is four activities and 320
+characters per activity. Validation caps these at five and 1,000. The poller uses
+a single forward read with `afterPosition`, never the backwards history walker.
+The configured position is a lower bound. A separate durable cursor belongs to
+each writer, monitor and turn. Only the position, check time and alert category
+are retained.
+
+A quiet interval can signal a stall. When the decision model is available, the
+authorized coordinator can also receive a warning about repeated shell polls,
+cascading builds or work drifting off course. The model sees only redacted,
+project-disclosable excerpts. Repeated identical concerns stay quiet until the
+condition changes. Steering remains a separate decision of the assigned agent.

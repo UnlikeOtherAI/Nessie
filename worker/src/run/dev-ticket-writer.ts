@@ -16,6 +16,7 @@ export type LaunchIntent = {
   reason: string; effort: string | boolean | null; provider: string
 }
 export type TicketWriter = WriterFence & {
+  workUnitId?: string | null
   withdrawnAt: Date | null; pendingTurn: string | null; id: string; machineId: string;
   sessionId: string | null; requestKey: string; branch: string; worktree: string | null
   intent: LaunchIntent; prNumber: number | null; prHead: string | null; prAttemptAt: Date | null
@@ -24,7 +25,7 @@ export type TicketWriter = WriterFence & {
 }
 export async function readWriter(db: Db, id: string) {
   const [row] = await db.$queryRaw<TicketWriter[]>`
-    SELECT id, task_id AS "taskId", work_id AS "workId", agent_id AS "agentId", project_id AS "projectId",
+    SELECT id, work_unit_id AS "workUnitId", task_id AS "taskId", work_id AS "workId", agent_id AS "agentId", project_id AS "projectId",
       organization_id AS "organizationId", team_id AS "teamId", assignment_revision AS "assignmentRevision",
       generation, machine_id AS "machineId", session_id AS "sessionId", request_key AS "requestKey", intent,
       withdrawn_at AS "withdrawnAt", pending_turn AS "pendingTurn", branch, worktree, last_run_id AS "lastRunId", observed, released_at AS "releasedAt",

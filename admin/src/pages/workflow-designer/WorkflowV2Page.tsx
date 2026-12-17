@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import {
   WorkflowGraphV2Schema, WorkflowTicketPlanSchema, workflowStarter, workflowStarters,
-  type WorkflowCommandName, type WorkflowGraphV2, type WorkflowTicketPlan, type WorkflowStarter,
+  type WorkflowCommandName, type WorkflowCursor, type WorkflowGraphV2, type WorkflowTicketPlan, type WorkflowStarter,
 } from '@nessie/schemas'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { TabBar } from '../../components/primitives/TabBar'
@@ -15,7 +15,8 @@ import './workflow-v2.css'
 type Definition = { id: string; name: string; version: number; graph: WorkflowGraphV2 }
 type Item = Omit<Definition, 'graph'> & { revisions: { id: string; version: number; installations: { id: string; revokedAt: string | null }[] }[] }
 type Preview = Record<string, Record<string, unknown>>
-type Input = { command: WorkflowCommandName | 'grants/decision'; args: Record<string, unknown> }
+type Execution = { id: string; version: number; status: string; installationId: string; cursor: WorkflowCursor; questions: Record<string, string> }
+type Input = { command: WorkflowCommandName | 'grants/decision' | 'approvals/decision'; args: Record<string, unknown> }
 const modes = ['team', 'ticket'] as const
 const first = workflowStarters[0]
 
@@ -34,6 +35,8 @@ export function WorkflowV2Page() {
   const [message, setMessage] = useState('')
   const [binding, setBinding] = useState('{}')
   const [installation, setInstallation] = useState('')
+  const [execution, setExecution] = useState<Execution>()
+  const [runId, setRunId] = useState('')
   const [busy, setBusy] = useState(false)
   const { mutateAsync } = useApiMutation<unknown, Input>({
     mutationFn: (api, { command, args }) => api.post('/api/v1/workflows/v2/' + command, args),
@@ -77,6 +80,8 @@ export function WorkflowV2Page() {
     } else setDraft(await call<Definition>('workflow_get', { definitionId: value }))
     setInstallation(items.find(item => item.id === value)?.revisions[0]?.installations[0]?.id ?? '')
     setBinding('{}')
+    setExecution(undefined)
+    setRunId('')
     setAdvanced(undefined)
     setPlan(undefined)
     setPreview(undefined)
@@ -130,7 +135,7 @@ export function WorkflowV2Page() {
           setInstallation(saved.id)
         })}>{t('install')}</button>}
         {published && published.installations.length > 0 && <select aria-label={t('installations')}
-          value={installation} onChange={e => setInstallation(e.target.value)}>
+          value={installation} onChange={e => { setInstallation(e.target.value); setRunId(''); setExecution(undefined) }}>
           {published.installations.map(item => <option key={item.id} value={item.id}>
             {item.id.slice(0, 8)} {item.revokedAt ? t('v2.revoke') : ''}
           </option>)}
@@ -140,6 +145,8 @@ export function WorkflowV2Page() {
             <button type="button" onClick={() => void perform(async () => {
               const run = await call<{ id: string }>('workflow_run', { installationId: installation,
                 ticketId: ticketId || undefined, idempotencyKey: crypto.randomUUID() })
+              setRunId(run.id)
+              setExecution(undefined)
               setMessage(t('run') + ' ' + run.id)
             })}>{t('run')}</button>}
           <button type="button" onClick={() => void perform(async () => {
@@ -157,6 +164,13 @@ export function WorkflowV2Page() {
             await call('workflow_binding_set', { installationId: installation, selector: JSON.parse(binding), idempotencyKey: crypto.randomUUID() })
             setMessage(t('savedWorkflow'))
           })}>{t('v2.bind')}</button>
+          <input aria-label={t('v2.runId')} placeholder={t('v2.runId')} value={runId}
+            onChange={e => { setRunId(e.target.value); setExecution(undefined) }} />
+          <button type="button" disabled={!runId} onClick={() => void perform(async () => {
+            const row = await call<Execution>('workflow_run_get', { runId })
+            if (row.installationId !== installation) throw new Error(t('v2.runId'))
+            setExecution(row)
+          })}>{t('v2.refresh')}</button>
         </>}
       </> : <>
         <input aria-label={t('v2.ticket')} placeholder={t('v2.ticket')} value={ticketId}
@@ -172,6 +186,24 @@ export function WorkflowV2Page() {
       <button type="button" className="admin-button-primary" disabled={isTicket && !plan}
         onClick={() => void perform(save)}>{t('v2.save')}</button>
     </fieldset>
+    {!isTicket && execution?.installationId === installation && <fieldset className="wf-bar" disabled={busy}>
+      <output>{execution.status}</output>
+      {Object.entries(execution.cursor.results).map(([nodeId, result]) => {
+        const question = execution.questions[nodeId]
+        if (!question || result.state !== 'waiting' ||
+          !['human_approval', 'approval_requested'].includes(result.outcome ?? '')) return null
+        return <div key={nodeId}>
+          <strong>{question}</strong>
+          {(['approved', 'changes'] as const).map(outcome => <button key={outcome} type="button"
+            onClick={() => void perform(async () => {
+              await mutateAsync({ command: 'approvals/decision', args: {
+                runId, nodeId, outcome, expectedVersion: execution.version,
+              } })
+              setExecution(await call<Execution>('workflow_run_get', { runId }))
+            })}>{t('v2.' + outcome)}</button>)}
+        </div>
+      })}
+    </fieldset>}
     {message && <p className="max-h-20 overflow-auto px-3 text-sm" role="status">{message}</p>}
     {advanced !== undefined
       ? <textarea aria-label={t('advancedJson')} className="min-h-0 flex-1 p-4 font-mono" value={advanced}

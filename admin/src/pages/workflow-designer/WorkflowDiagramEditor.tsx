@@ -116,6 +116,13 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled }: {
           <option value="">+ {t('addStep')}</option>
           {nodeKinds.map(kind => <option key={kind} value={kind}>{t('v2.' + kind)}</option>)}
         </select>
+        <button type="button" disabled={disabled || !current} onClick={() => {
+          if (!current) return
+          const id = crypto.randomUUID()
+          change({ ...graph, monitors: [...graph.monitors, { type: 'monitor_progress', id, watches: [current.id],
+            title: t('v2.monitor_progress'), intervalSeconds: 900, tailMessages: 4, maxCharsPerMessage: 320 }] })
+          select(id)
+        }}>+ {t('v2.monitor_progress')}</button>
         {error && <output>{error}</output>}
         {origin && <button type="button" onClick={() => setOrigin(undefined)}>{t('cancel')}</button>}
       </div>}
@@ -127,6 +134,17 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled }: {
       </header>
       {current && <WorkflowV2Inspector key={current.id} node={current} graph={graph} connect={connect} remove={remove}
         context={context} change={next => change({ ...graph, nodes: graph.nodes.map(n => n.id === current.id ? next : n) })} />}
+      {monitor && <button type="button" onClick={remove}>{t('v2.remove')}</button>}
+      {monitor && <fieldset>
+        <legend>{t('v2.monitor_progress')}</legend>
+        {(['intervalSeconds', 'tailMessages', 'maxCharsPerMessage', 'afterPosition'] as const).map(key =>
+          <label key={key}>{t('v2.' + key)}
+            <input type="number" step={1} min={key === 'intervalSeconds' ? 60 : key === 'maxCharsPerMessage' ? 50 : key === 'tailMessages' ? 1 : 0}
+              max={key === 'intervalSeconds' ? 86400 : key === 'maxCharsPerMessage' ? 1000 : key === 'tailMessages' ? 5 : Number.MAX_SAFE_INTEGER}
+              value={monitor[key] ?? ''} onChange={e => change({ ...graph, monitors: graph.monitors.map(m => m.id === monitor.id
+                ? { ...m, [key]: e.target.value === '' ? undefined : Number(e.target.value) } : m) })} />
+          </label>)}
+      </fieldset>}
       {monitor && <label>{t('v2.watches')}<select multiple value={monitor.watches} onChange={e => change({
         ...graph, monitors: graph.monitors.map(m => m.id === monitor.id
           ? { ...m, watches: Array.from(e.target.selectedOptions, o => o.value) } : m),

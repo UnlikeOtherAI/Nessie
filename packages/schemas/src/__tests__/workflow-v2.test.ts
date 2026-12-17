@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { workflowCommands } from '../workflow-v2-commands.js'
 import { defaultScenarioPlan, workflowStarter, workflowStarters } from '../workflow-starters.js'
-import { WorkflowGraphV2Schema, type WorkflowGraphV2, type WorkflowNodeV2 } from '../workflow-v2.js'
+import { isWorkflowBranch, WorkflowGraphV2Schema, type WorkflowGraphV2, type WorkflowNodeV2 } from '../workflow-v2.js'
 import { resolveWorkflowClassifierOutcome } from '../workflow-classifier.js'
 import {
   applyWorkflowReturns, evaluateWorkflowGate, projectWorkflowSource, reserveWorkflowWave, resolveWorkflowBinding,
@@ -113,4 +113,22 @@ test('unknown quota keeps the primary and confirmed fallback rechecks family pol
     upstream: { upstream: ['writer'] }, quota: () => 'unknown' as const }
   assert.equal((await resolveWorkflowModels(plan, input)).participants[0]?.model, 'independent')
   await assert.rejects(resolveWorkflowModels(plan, { ...input, quota: m => m === 'writer' ? 'available' : 'exhausted' }), /CROSS_FAMILY/)
+})
+
+test('work units use local branch names without options or refspecs', () => {
+  assert.ok(isWorkflowBranch('feature/ios-12'))
+  for (const ref of ['HEAD', '-d', 'refs/heads/main', 'a:b', '.../head', 'bad.lock', 'x/', 'x//y', 'x @{}'])
+    assert.equal(isWorkflowBranch(ref), false)
+})
+
+test('progress monitoring permits one bounded delta and no effect settings', () => {
+  const base = graph()
+  const monitor = { type: 'monitor_progress', id: 'dm', title: 'Watch', intervalSeconds: 90, watches: ['a'] }
+  const parse = (extra: object) => WorkflowGraphV2Schema.safeParse({ ...base, monitors: [{ ...monitor, ...extra }] })
+  const saved = parse({})
+  assert.ok(saved.success)
+  assert.equal(saved.data.monitors[0]!.tailMessages, 4)
+  assert.equal(saved.data.monitors[0]!.maxCharsPerMessage, 320)
+  for (const invalid of [{ tailMessages: 6 }, { maxCharsPerMessage: 1001 }, { afterPosition: -1 },
+    { tool: 'dev_thread_start' }, { command: 'merge' }, { intervalSeconds: 0 }]) assert.ok(!parse(invalid).success)
 })

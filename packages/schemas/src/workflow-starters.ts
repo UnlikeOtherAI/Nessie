@@ -76,6 +76,7 @@ export function workflowStarter(kind: WorkflowStarter): WorkflowGraphV2 {
     graph.loops.push({ loopId: from, entryNodeId: 'writer', returnFromNodeId: from, outcome, maxIterations: 3,
       exhaustedGateNodeId: 'escalate', invalidateNodesOnReturn: ['review', 'pr'] })
   }
-  if (factory) graph.monitors.push({ id: 'delivery', title: 'Delivery Manager', watches: ['writer', 'approval'], intervalSeconds: 900 })
+  if (factory) graph.monitors.push({ type: 'monitor_progress', id: 'delivery', title: 'Delivery Manager',
+    watches: ['writer'], intervalSeconds: 900, tailMessages: 4, maxCharsPerMessage: 320 })
   return graph
 }

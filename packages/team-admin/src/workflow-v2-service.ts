@@ -200,13 +200,19 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
           where: { id: a.runId, revision: { definition: scope }, delegatedActorId: actorId },
         })
         if (row.taskId) await ticket(row.taskId)
-        if (key === 'workflow_run_get') return row
         const cursor = row.cursor as unknown as WorkflowCursor
+        if (key === 'workflow_run_get') {
+          const graph = WorkflowGraphV2Schema.parse(cursor.plan?.graph ?? (await revision(row.revisionId)).graph)
+          const questions = Object.fromEntries(graph.nodes.flatMap(node => node.type === 'human_approval'
+            ? [[node.id, node.question]] : []))
+          return { ...row, questions }
+        }
         if (key === 'workflow_decision_explain') return cursor.results[commands[key].schema.parse(args).nodeId] ?? null
         if (!('expectedVersion' in a) || row.version !== a.expectedVersion) throw conflict()
         if (key === 'workflow_approval_request') {
           const { nodeId } = commands[key].schema.parse(args)
-          if (cursor.results[nodeId]?.state !== 'waiting' || !WorkflowGraphV2Schema.parse(cursor.plan?.graph ?? (await revision(row.revisionId)).graph)
+          if (row.status !== 'waiting' || cursor.results[nodeId]?.state !== 'waiting'
+            || cursor.results[nodeId]?.outcome !== 'human_approval' || !WorkflowGraphV2Schema.parse(cursor.plan?.graph ?? (await revision(row.revisionId)).graph)
             .nodes.some(n => n.id === nodeId && n.type === 'human_approval')) throw conflict()
           cursor.results[nodeId] = { state: 'waiting', outcome: 'approval_requested' }
         }

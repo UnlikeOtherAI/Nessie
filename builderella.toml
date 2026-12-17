@@ -185,6 +185,7 @@ inputs = [
   "executor/src/t3-session/requests",
   "packages",
   "scripts/dev-ports.mjs",
+  "scripts/dev-ports.d.mts",
 ]
 
 [[recipes.admin-typecheck.steps]]
@@ -2236,7 +2237,7 @@ run = "pnpm install --frozen-lockfile"
 [[recipes.workflow-v2-contract.steps]]
 name = "contract"
 needs = ["install"]
-run = "pnpm --filter @nessie/schemas exec node --test --import tsx src/__tests__/workflow-v2.test.ts"
+run = "pnpm --filter @nessie/schemas exec node --test --import tsx src/__tests__/workflow-v2.test.ts src/__tests__/workflow-progress-read.test.ts"
 
 [recipes.workflow-v2-db]
 description = "Exercise v2 workflows and writer constraints on disposable Postgres"
@@ -2345,15 +2346,9 @@ inputs = [
 ]
 
 [[recipes.workflow-v2-gates.steps]]
-name = "install"
-run = "pnpm install --frozen-lockfile"
-
-[[recipes.workflow-v2-gates.steps]]
 name = "navigation"
-needs = ["install"]
 run = "pnpm lint:navigation-surfaces"
 
 [[recipes.workflow-v2-gates.steps]]
 name = "translations"
-needs = ["install"]
 run = "pnpm lint:translations"

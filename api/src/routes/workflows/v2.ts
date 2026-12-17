@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { workflowViewer } from '@nessie/team-admin'
+import type { Prisma } from '@prisma/client'
+import { enqueueQueueJob } from '@nessie/db'
+import { WorkflowGraphV2Schema, type WorkflowCursor } from '@nessie/schemas'
+import { workflowViewer, findAccessibleTask } from '@nessie/team-admin'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import type { FastifyInstance } from 'fastify'
 import { isWorkflowCommand } from '@nessie/schemas'
@@ -29,6 +32,49 @@ export function registerWorkflowV2Routes(app: FastifyInstance, deps: RouteDeps) 
     })
     if (!result.count) return sendApiError(reply, 404, 'NOT_FOUND', 'Installation unavailable')
     return createApiResponse({ accepted: input.data.accept })
+  })
+  app.post('/api/v1/workflows/v2/approvals/decision', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor) return reply
+    const input = z.object({
+      runId: z.string().uuid(), nodeId: z.string().min(1).max(96), expectedVersion: z.number().int().positive(),
+      outcome: z.enum(['approved', 'changes']),
+    }).strict().safeParse(request.body)
+    if (!input.success) return sendApiError(reply, 400, 'WORKFLOW_INVALID', 'Invalid decision')
+    if (!isWorkflowAdmin(actor) || actor.actor.actorType !== 'user' || actor.actionContext.agentId)
+      return sendApiError(reply, 403, 'FORBIDDEN', 'A person must review this request.')
+    const viewer = workflowViewer(actor)
+    const { runId: id, expectedVersion: version, nodeId, outcome } = input.data
+    const result = await deps.prisma.$transaction(async tx => {
+      const where = { id, version, delegatedActorId: viewer.userId, status: 'waiting' }
+      const row = await tx.workflowRunV2.findFirst({
+        where: { ...where, revision: { definition: { teamId: viewer.teamId, organizationId: viewer.organizationId } } },
+        include: { revision: true, installation: true },
+      })
+      if (!row || row.installation.revokedAt || row.grantId && row.grantId !== row.installation.grantId ||
+        row.taskId && !await findAccessibleTask(tx, viewer, row.taskId)) return null
+      const cursor = row.cursor as unknown as WorkflowCursor
+      const graph = WorkflowGraphV2Schema.parse(cursor.plan?.graph ?? row.revision.graph)
+      const previous = cursor.results[nodeId]
+      if (!graph.nodes.some(n => n.id === nodeId && n.type === 'human_approval') ||
+        previous?.state !== 'waiting' || !['human_approval', 'approval_requested'].includes(previous.outcome ?? '')) return null
+      if ((await consumeActorHumanAuthority(tx, actor)).status !== 'allowed') return null
+      const decision = { nodeId, outcome, actorId: viewer.userId, version, decidedAt: new Date().toISOString() }
+      cursor.decisions = [...cursor.decisions ?? [], decision]
+      cursor.results[nodeId] = { state: 'completed', outcome,
+        ...(outcome === 'approved' ? { requiredState: 'approved' as const } : {}) }
+      const changed = await tx.workflowRunV2.updateMany({ where, data: {
+        cursor: cursor as unknown as Prisma.InputJsonValue, status: 'pending', version: { increment: 1 },
+      } })
+      if (!changed.count) return null
+      await enqueueQueueJob(tx, {
+        topic: 'workflow.run.execute', idempotencyKey: 'workflow-v2:' + id + ':' + (version + 1),
+        payload: { graphVersion: 2, dispatchVersion: version + 1, actorContext: actor, workflowRunId: id },
+      })
+      return decision
+    })
+    if (!result) return sendApiError(reply, 409, 'WORKFLOW_CONFLICT', 'Reload the request before deciding.')
+    return createApiResponse(result)
   })
   app.post('/api/v1/workflows/v2/:command', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
