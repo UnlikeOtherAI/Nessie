@@ -170,7 +170,8 @@ export const AgentConversationRecordSchema = z.object({
   /**
    * The standing source that reports here: the thread has a binding, or a live
    * standing trigger reports into it (not retired, not platform-managed; a
-   * pending one-off does not count). With several, the one that spoke last.
+   * pending one-off does not count). With several: the project binding, then
+   * other bindings, then triggers; the newest made first within each.
    * Null for every other conversation.
    */
   source: AgentConversationSourceSchema.nullable(),

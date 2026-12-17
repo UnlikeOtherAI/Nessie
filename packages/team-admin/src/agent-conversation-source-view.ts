@@ -1,4 +1,4 @@
-import { Prisma, type PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import {
   parseProjectId, type AgentConversationSource, type AgentConversationSourceKind,
 } from '@nessie/schemas'
@@ -14,9 +14,10 @@ import { listAccessibleProjectIds, type ProjectViewer } from './project-structur
  * come from here.
  *
  * - A conversation's source is a binding row, or a live standing trigger whose
- *   route (`report_thread_id ?? target_thread_id`) is it. With several, the one
- *   that spoke last: a trigger by its newest run in that conversation; a
- *   binding, which runs nothing of its own there, by when it was made.
+ *   route (`report_thread_id ?? target_thread_id`) is it. With several, a fixed
+ *   order read from these rows alone, no run scanned: the project binding
+ *   first (the project always wins), then other bindings, then triggers; the
+ *   newest made first within each.
  * - A project is named, and its id given, only when this reader may open it
  *   now (`listAccessibleProjectIds`), read on every list: a reader removed from
  *   the project sees "Project work" and no id.
@@ -39,24 +40,14 @@ export type ConversationSourceView = {
   projectName: string | null
 }
 
-type Candidate = { at: number; view: ConversationSourceView }
+/** Lower ranks first: the project binding, other bindings, then triggers. */
+type Candidate = { rank: 0 | 1 | 2; at: number; view: ConversationSourceView }
 
 const triggerKind = (type: string): AgentConversationSourceKind =>
   type === 'scheduled' || type === 'interval' ? 'schedule' : 'event'
 
-/** The newest run of each (thread, trigger) among these threads. */
-const loadLastTriggerRuns = async (
-  prisma: Pick<PrismaClient, '$queryRaw'>,
-  threadIds: readonly string[],
-): Promise<Map<string, number>> => {
-  const rows = await prisma.$queryRaw<Array<{ thread_id: string; trigger_id: string; at: Date }>>(Prisma.sql`
-    SELECT r.thread_id, r.trigger_id, MAX(r.created_at) AS at
-    FROM runs r
-    WHERE r.thread_id IN (${Prisma.join(threadIds.map((id) => Prisma.sql`${id}::uuid`))})
-      AND r.trigger_id IS NOT NULL
-    GROUP BY r.thread_id, r.trigger_id`)
-  return new Map(rows.map((row) => [`${row.thread_id}:${row.trigger_id}`, row.at.getTime()]))
-}
+const precedes = (candidate: Candidate, current: Candidate): boolean =>
+  candidate.rank !== current.rank ? candidate.rank < current.rank : candidate.at > current.at
 
 export const loadConversationSourceViews = async (
   prisma: PrismaClient,
@@ -64,7 +55,7 @@ export const loadConversationSourceViews = async (
 ): Promise<Map<string, ConversationSourceView>> => {
   const threadIds = [...new Set(input.threadIds)]
   if (threadIds.length === 0) return new Map()
-  const [conversations, bindings, triggers, lastRuns] = await Promise.all([
+  const [conversations, bindings, triggers] = await Promise.all([
     prisma.thread.findMany({ where: { id: { in: threadIds }, agentId: { not: null } }, select: { id: true } }),
     prisma.agentConversationBinding.findMany({
       where: { threadId: { in: threadIds } },
@@ -77,7 +68,6 @@ export const loadConversationSourceViews = async (
       ] }] },
       select: { ...sourceTriggerCandidateSelect, id: true, createdAt: true, reportThreadId: true, targetThreadId: true },
     }),
-    loadLastTriggerRuns(prisma, threadIds),
   ])
   const isConversation = new Set(conversations.map((thread) => thread.id))
   const readableProjects = input.viewer && bindings.some((binding) => binding.projectId)
@@ -89,6 +79,7 @@ export const loadConversationSourceViews = async (
     const readable = binding.projectId !== null && readableProjects.has(binding.projectId)
     candidates.push({
       threadId: binding.threadId,
+      rank: binding.kind === 'project' ? 0 : 1,
       at: binding.createdAt.getTime(),
       view: {
         source: {
@@ -104,7 +95,8 @@ export const loadConversationSourceViews = async (
     if (!threadId || !isStandingTrigger(trigger)) continue
     candidates.push({
       threadId,
-      at: lastRuns.get(`${threadId}:${trigger.id}`) ?? trigger.createdAt.getTime(),
+      rank: 2,
+      at: trigger.createdAt.getTime(),
       view: { source: { kind: triggerKind(trigger.type) }, projectName: null },
     })
   }
@@ -113,7 +105,7 @@ export const loadConversationSourceViews = async (
   for (const candidate of candidates) {
     if (!isConversation.has(candidate.threadId)) continue
     const current = views.get(candidate.threadId)
-    if (!current || candidate.at > current.at) views.set(candidate.threadId, candidate)
+    if (!current || precedes(candidate, current)) views.set(candidate.threadId, candidate)
   }
   return new Map([...views].map(([threadId, candidate]) => [threadId, candidate.view]))
 }

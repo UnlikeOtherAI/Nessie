@@ -329,3 +329,29 @@ runDatabaseTest('ticket work is admitted as opening it is: both projects, by mem
     assert.deepEqual(ids(await tickets(seed.personId, moved.id)), [], 'a project the reader may not open lists nothing')
   })
 })
+
+runDatabaseTest('with several sources the project wins, then other bindings, then triggers', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const both = await conversation(prisma, seed)
+    await prisma.agentConversationBinding.create({ data: {
+      channelId: seed.dmId, agentId: seed.agentId, threadId: both.id, kind: 'project', projectId: seed.projectId,
+    } })
+    // Made later and reporting since: neither lets a trigger or another binding take the project's place.
+    await prisma.agentConversationBinding.create({ data: {
+      channelId: seed.dmId, agentId: seed.agentId, threadId: both.id, kind: 'crm_watches',
+    } })
+    await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId, reportThreadId: both.id })
+    await say(prisma, both.id, 'Weekly review.', 'assistant')
+
+    const watched = await conversation(prisma, seed)
+    await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId, reportThreadId: watched.id })
+    await prisma.agentConversationBinding.create({ data: {
+      channelId: seed.dmId, agentId: seed.agentId, threadId: watched.id, kind: 'crm_watches',
+    } })
+    await say(prisma, watched.id, 'A record changed.', 'assistant')
+
+    const rows = (await list(prisma, seed, { channelId: seed.dmId }))!.data
+    assert.equal(rows.find((row) => row.id === both.id)!.source?.kind, 'project')
+    assert.equal(rows.find((row) => row.id === watched.id)!.source?.kind, 'crm_watches')
+  })
+})

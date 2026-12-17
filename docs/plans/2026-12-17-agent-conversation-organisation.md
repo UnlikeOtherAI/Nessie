@@ -318,7 +318,9 @@ moveConversationUpdates(tx, { actor, from: { threadId } | { sourceIds }, to: 'ne
 
 `source` is non-null when the thread has a binding or is where a live standing trigger reports: a
 recurring schedule, interval, event or webhook; not retired, not platform-managed. With several,
-it is the one that spoke last. A pending one-off does not make a chat a standing conversation.
+the order is fixed and read from those rows alone, with no scan of runs: the project binding first
+(the project always wins), then other bindings, then triggers; the newest made first within each.
+A pending one-off does not make a chat a standing conversation.
 
 List input gains `bound: 'only' | 'exclude'` and `work: 'ticket' | 'document' | 'event'` with
 `projectId`. Absent `work`, workspace threads are excluded. Both are `where` clauses inside
