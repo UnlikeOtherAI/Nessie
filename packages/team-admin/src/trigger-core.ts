@@ -17,6 +17,7 @@ import {
 import { ensureDefaultThread } from './channel-records.js'
 import { isDoneOneOffSchedule } from './trigger-done.js'
 import { triggerVisibilityOf } from './trigger-visibility.js'
+import { triggerReportThreadId } from './agent-trigger-route.js'
 
 // Trigger internals every writer needs: the record mapper, the webhook-key
 // invariant, schedule arming, and target resolution. Shared with the worker so
@@ -93,6 +94,8 @@ const redactTriggerConfig = (value: unknown): Record<string, unknown> => {
  */
 export type TriggerRecordAudience = Record<string, never>
 
+const optionalThreadId = (threadId: string | null) => threadId ? parseThreadId(threadId) : undefined
+
 export const mapTriggerRecord = (
   trigger: {
     agentId: string | null
@@ -113,6 +116,8 @@ export const mapTriggerRecord = (
     status: 'active' | 'paused' | 'error' | 'needs_reauthorization'
     targetChannelId: string | null
     targetThreadId: string | null
+    /** Required, so a reader that forgot to select it fails to compile rather than naming the target. */
+    reportThreadId: string | null
     scopeProjectId?: string | null
     type: AgentTriggerType
     updatedAt: Date
@@ -145,7 +150,8 @@ export const mapTriggerRecord = (
   ...(trigger.type === 'webhook' && trigger.signingSecret ? { hasWebhookSigningSecret: true } : {}),
   scopeProjectId: trigger.scopeProjectId ?? undefined,
   targetChannelId: trigger.targetChannelId ? parseChannelId(trigger.targetChannelId) : undefined,
-  targetThreadId: trigger.targetThreadId ? parseThreadId(trigger.targetThreadId) : undefined,
+  // Where it reports, for every reader (D1): the target stays the approved address in the database only.
+  targetThreadId: optionalThreadId(triggerReportThreadId(trigger)),
   lastFiredAt: toTimestamp(trigger.lastFiredAt),
   nextRunAt: toTimestamp(trigger.nextRunAt),
   // Every surface reads the record, so this is where a done one-off is said once.

@@ -9,6 +9,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   prepareScheduledAgentTodoTrigger,
 } from '@nessie/team-admin'
+import { triggerReportThreadId } from '@nessie/team-admin/agent-source-conversation'
 import {
   buildTriggerPrompt, type HumanAuthorityAdmission,
   insertMessageBasis,
@@ -64,6 +65,11 @@ type TriggerRunAdmissionPolicy = 'recheck_then_skip' | 'scheduled_fail_closed'
 export type TriggerRunTarget = Omit<TriggerRunAdmissionInput, 'triggerType'> & {
   id: string
   launchRevision: string
+  /**
+   * Read with the trigger when the fire starts: where a fresh occurrence runs
+   * (`triggerReportThreadId`). Required, so a writer that forgot it fails to compile.
+   */
+  reportThreadId: string | null
   type: AgentTriggerType
   schedulerClaim?: { id: string; nextRunAt: Date; observedAt: Date }
 }
@@ -91,16 +97,34 @@ export const normalizePayload = (payload: unknown): Prisma.InputJsonValue => {
 const findExistingDelivery = async (
   prisma: PrismaClient,
   input: { dedupeKey?: string; triggerId: string },
-): Promise<{ id: string; status: string } | null> =>
+): Promise<{ id: string; runThreadId: string | null; status: string } | null> =>
   input.dedupeKey
     ? prisma.agentTriggerDelivery.findFirst({
         where: {
           ...triggerDeliveryDedupeWhere(input.dedupeKey),
           triggerId: input.triggerId,
         },
-        select: { id: true, status: true },
+        select: { id: true, runThreadId: true, status: true },
       })
     : null
+
+/**
+ * The thread this occurrence runs in (docs/plans/2026-12-17-agent-conversation-organisation.md → D1).
+ * A retry continues where its occurrence was first queued, which a move never
+ * changes: its delivery's `run_thread_id`, or the target for a row from before
+ * the column. A fresh occurrence runs where the trigger reports now.
+ */
+const occurrenceRunThreadId = async (
+  prisma: PrismaClient,
+  trigger: TriggerRunTarget,
+  retry: RetryContext | undefined,
+): Promise<string> => {
+  if (!retry?.reuseDeliveryId) return triggerReportThreadId(trigger) ?? trigger.targetThreadId
+  const delivery = await prisma.agentTriggerDelivery.findUnique({
+    where: { id: retry.reuseDeliveryId }, select: { runThreadId: true },
+  })
+  return delivery?.runThreadId ?? trigger.targetThreadId
+}
 
 const occurrenceAlreadyHandled = (
   delivery: { id: string; status: string } | null,
@@ -151,6 +175,7 @@ export const preflightScheduledTriggerRun = async (
       dedupeKey: input.dedupeKey,
       error,
       payload,
+      runThreadId: await occurrenceRunThreadId(prisma, input.trigger, undefined),
       source: input.source,
       triggerId: input.trigger.id,
     })
@@ -241,6 +266,7 @@ export const queueTriggerRun = async (
     return
   }
   const normalizedPayload = normalizePayload(input.payload)
+  const runThreadId = await occurrenceRunThreadId(prisma, input.trigger, input.retry)
   try {
     let admission
     try {
@@ -277,7 +303,7 @@ export const queueTriggerRun = async (
     return await prisma.$transaction(async (tx) => {
       if (!await lockTriggerFireCommit(tx, input.trigger, admission, {
         source: input.source, dedupeKey: input.dedupeKey, payload: normalizedPayload, visibilityRevision,
-        savedMessage: Boolean(savedMessage), retryDeliveryId: input.retry?.reuseDeliveryId,
+        savedMessage: Boolean(savedMessage), retryDeliveryId: input.retry?.reuseDeliveryId, runThreadId,
       })) return 'scope_changed' as const
       if (input.canCommit && !await input.canCommit(tx)) return 'scope_changed' as const
       if (input.source === 'sentry:issue' && input.retry?.reuseDeliveryId && !await lockSentryDeliveryLease(tx, {
@@ -291,13 +317,14 @@ export const queueTriggerRun = async (
         dedupeKey: input.dedupeKey,
         payload: normalizedPayload,
         retry: input.retry,
+        runThreadId,
         source: input.source,
         triggerId: input.trigger.id,
         visibilityRevision,
       })
 
       if (await deliverWeeklyProjection(tx, { trigger: input.trigger, admission,
-        deliveryId: delivery.id,
+        deliveryId: delivery.id, runThreadId,
         payload: input.payload, source: input.source, dedupeKey: input.dedupeKey })) return
       // Existing receipts are handled before this transaction. A fresh elapsed
       // slot settles without creating a kickoff, run, or pending start.
@@ -307,7 +334,7 @@ export const queueTriggerRun = async (
         return
       }
       if (savedMessage) {
-        await deliverScheduledMessage(tx, { trigger: input.trigger, deliveryId: delivery.id,
+        await deliverScheduledMessage(tx, { trigger: input.trigger, runThreadId, deliveryId: delivery.id,
           message: savedMessage, organizationId: executionOrigin.organizationId })
         return
       }
@@ -335,7 +362,7 @@ export const queueTriggerRun = async (
               }
             : {}),
           role: 'system',
-          threadId: input.trigger.targetThreadId,
+          threadId: runThreadId,
         },
         select: { id: true },
       })
@@ -362,7 +389,7 @@ export const queueTriggerRun = async (
           && isJsonRecord(input.payload) && typeof input.payload['emailReplyScopeHash'] === 'string'
           ? EMAIL_TRIGGER_REPLY_PURPOSE : input.source,
         teamId: executionOrigin.teamId,
-        threadId: input.trigger.targetThreadId,
+        threadId: runThreadId,
         ...(executionOrigin.uoaIdentity
           ? { uoaIdentity: executionOrigin.uoaIdentity }
           : {}),
@@ -374,7 +401,7 @@ export const queueTriggerRun = async (
       // delivery/trigger bookkeeping below still records the fire.
       const claim = await claimThreadRunOrPend(tx, {
         agentId: input.trigger.agentId,
-        threadId: input.trigger.targetThreadId,
+        threadId: runThreadId,
         pending: {
           actorContext,
           channelId: input.trigger.targetChannelId,
@@ -395,7 +422,7 @@ export const queueTriggerRun = async (
           messageId: message.id,
           organizationId: executionOrigin.organizationId,
           purpose: content,
-          threadId: input.trigger.targetThreadId,
+          threadId: runThreadId,
           triggerDeliveryId: delivery.id,
           triggerId: input.trigger.id,
         })
@@ -437,6 +464,8 @@ export const queueTriggerRun = async (
       error,
       payload: normalizedPayload,
       retry: input.retry,
+      // So the retry continues in the thread this occurrence was given.
+      runThreadId,
       source: input.source,
       triggerId: input.trigger.id,
     })

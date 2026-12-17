@@ -121,6 +121,8 @@ export const recordTriggerDeliveryFailure = async (
     dedupeKey?: string
     error: unknown
     payload: Prisma.InputJsonValue
+    /** The thread this occurrence was given, so a retry runs there (the retry never stamps it). */
+    runThreadId: string | null
     source: string
     launchRevision: string
     visibilityRevision: string | null
@@ -137,7 +139,7 @@ export const recordTriggerDeliveryFailure = async (
     await prisma.agentTriggerDelivery.createMany({
       data: { ...where, ...failure, launchRevision: input.launchRevision,
         visibilityRevision: input.visibilityRevision,
-        payload: input.payload, source: input.source, status: 'failed' },
+        payload: input.payload, runThreadId: input.runThreadId, source: input.source, status: 'failed' },
       skipDuplicates: true,
     })
     return
@@ -149,6 +151,7 @@ export const recordTriggerDeliveryFailure = async (
       visibilityRevision: input.visibilityRevision,
       triggerId: input.triggerId,
       payload: input.payload,
+      runThreadId: input.runThreadId,
       source: input.source,
       status: 'failed',
       errorMessage,

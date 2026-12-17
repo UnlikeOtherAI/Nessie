@@ -21,6 +21,8 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { updateInternalEventTrigger } from './trigger-internal-event-write.js'
+import { followTriggerDestination, withoutUnchangedDestination } from './agent-source-conversation.js'
+import { inTransaction } from './agent-source-transaction.js'
 import { mergeTriggerConfigPreservingIdentity, stripServerOwnedTriggerConfig } from './trigger-config-identity.js'
 import { approvesAsCarriedPerson, carriedWorkChanged, stampCarriedAuthority } from './trigger-carried-authority.js'
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
@@ -276,15 +278,15 @@ const updateDocumentChangedTrigger = async (
 export const updateAgentTrigger = async (
   prisma: PrismaClient,
   scope: AgentTriggerScope,
-  input: AgentTriggerUpdateInput,
+  requested: AgentTriggerUpdateInput,
   options: AgentTriggerWriteOptions = {},
 ): Promise<AgentTriggerUpdateResult | null> => {
-  const targetChanged = input.targetChannelId !== undefined || input.targetThreadId !== undefined
+  const requestsTarget = requested.targetChannelId !== undefined || requested.targetThreadId !== undefined
   const editableWhere: Prisma.AgentTriggerWhereInput = {
     ...agentTriggerScopeWhere({ organizationId: scope.organizationId, triggerId: scope.triggerId }),
     deliveries: { none: { source: EXPLICIT_START_DELIVERY } },
   }
-  const visibilityWhere = scope.viewerUserId === undefined ? [] : [targetChanged && options.actorContext
+  const visibilityWhere = scope.viewerUserId === undefined ? [] : [requestsTarget && options.actorContext
     ? { OR: [visibleTriggerWhere(scope.viewerUserId), mailRoutingTriggerWhere] }
     : visibleTriggerWhere(scope.viewerUserId)]
   const existing = await prisma.agentTrigger.findFirst({
@@ -292,11 +294,13 @@ export const updateAgentTrigger = async (
     select: {
       agent: { select: { agentKind: true, visibility: true } },
       agentId: true, config: true, enabled: true, eventName: true, id: true,
-      managedSourceKey: true, scopeRef: true, targetChannelId: true,
+      managedSourceKey: true, reportThreadId: true, scopeRef: true, targetChannelId: true,
       targetThreadId: true, type: true, signingSecret: true, status: true,
     },
   })
   if (!existing) return null
+  const input = withoutUnchangedDestination(existing, requested)
+  const targetChanged = input.targetChannelId !== undefined || input.targetThreadId !== undefined
   if (isUntrustedInput(input.config) || (isUntrustedInput(existing.config)
     && (input.config !== undefined || input.visibility === 'team'))) {
     throw new TriggerConfigRefusalError([{ path: 'untrustedInput',
@@ -394,9 +398,9 @@ export const updateAgentTrigger = async (
       targetChannelId: existing.targetChannelId, targetThreadId: existing.targetThreadId }, work)
     ? stampCarriedAuthority(configRecord, author, work) : null
   const configToWrite = restamped ?? (shouldPersistConfig ? normalizedConfig : undefined)
-  const write = async (tx: PrismaClient | Prisma.TransactionClient, destination = target) => {
+  const write = async (tx: Prisma.TransactionClient, destination = target) => {
     try {
-      return await tx.agentTrigger.update({
+      const updated = await tx.agentTrigger.update({
         where: {
           id: existing.id,
           ...(privatizingWebhook ? { signingSecret: existing.signingSecret } : {}),
@@ -418,6 +422,10 @@ export const updateAgentTrigger = async (
           ...(targetChanged ? { targetChannelId: destination.channelId, targetThreadId: destination.threadId } : {}),
           nextRunAt },
       })
+      // A real destination edit, or `skipWhenEmpty` turned off, opens a fresh conversation (D1).
+      await followTriggerDestination(tx, { triggerId: existing.id, before: existing })
+      return updated.reportThreadId === null ? await tx.agentTrigger.findUniqueOrThrow({ where: { id: existing.id } })
+        : updated
     } catch (error) {
       if (error instanceof Prisma.PrismaClientKnownRequestError
         && error.code === 'P2025') return null
@@ -438,7 +446,7 @@ export const updateAgentTrigger = async (
             ? write(tx) : null
         })
       : null
-    : await write(prisma)
+    : await inTransaction(prisma, (tx) => write(tx))
   return trigger ? mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE) : null
 }
 

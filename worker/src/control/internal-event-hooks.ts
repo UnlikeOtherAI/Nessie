@@ -12,6 +12,7 @@ import {
 import { supportHooks } from './support-triage.js'
 import { boardIssueArrivedFireHooks } from './board-issue-arrived-hooks.js'
 import { renderInternalEventKickoff } from './internal-event-kickoff.js'
+import { triggerReportThreadId } from '@nessie/team-admin/agent-source-conversation'
 import { ensureSubjectThread } from './internal-event-subject-thread.js'
 import { socialPageCommentFireHooks } from './social-page-comment-event.js'
 import { assertTargetChannel } from './ticket-work.js'
@@ -62,6 +63,8 @@ export type InternalEventTriggerRow = {
   config: Record<string, unknown>
   targetChannelId: string
   targetThreadId: string | null
+  /** Where a `fixed` event's trigger reports now (`triggerReportThreadId`). */
+  reportThreadId: string | null
   /** The person whose standing a recheck asks; null when nobody set it up. */
   installedByUserId: string | null
 }
@@ -168,13 +171,18 @@ const defaultSubjectThread: NonNullable<InternalEventFireHooks['subjectThread']>
   return { threadId: thread.id, channel }
 }
 
-/** The one thread a `fixed` event wakes the agent in: the trigger's own. */
+/**
+ * The one thread a `fixed` event wakes the agent in: where its trigger reports
+ * (D1). The fire stamps it as the delivery's `run_thread_id`, which is what a
+ * run's tools compare with (`isOccurrenceThread`, `dev-build-tools.ts`).
+ */
 export const fixedThreadPlace = async (
   tx: Prisma.TransactionClient,
   trigger: InternalEventTriggerRow,
 ): Promise<InternalEventThreadPlace> => {
-  if (!trigger.targetThreadId) throw new Error(`Trigger ${trigger.id} works in one thread, and names none.`)
-  return { threadId: trigger.targetThreadId, channel: await loadChannelPlace(tx, trigger) }
+  const threadId = triggerReportThreadId(trigger)
+  if (!threadId) throw new Error(`Trigger ${trigger.id} works in one thread, and names none.`)
+  return { threadId, channel: await loadChannelPlace(tx, trigger) }
 }
 
 export const DEFAULT_FIRE_HOOKS: Required<Omit<InternalEventFireHooks, 'onResult'>> = {

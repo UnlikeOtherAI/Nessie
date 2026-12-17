@@ -74,6 +74,10 @@ export const AgentTriggerRecordSchema = z.object({
 })
 export type AgentTriggerRecord = z.infer<typeof AgentTriggerRecordSchema>
 
+/** Where a new trigger reports in an agent DM (docs/plans/2026-12-17-agent-conversation-organisation.md → Doors). */
+export const TriggerConversationChoiceSchema = z.enum(['own', 'here'])
+export type TriggerConversationChoice = z.infer<typeof TriggerConversationChoiceSchema>
+
 export const CreateAgentTriggerBodySchema = z.object({
   type: AgentTriggerTypeSchema,
   name: z.string().min(1).optional(),
@@ -85,6 +89,10 @@ export const CreateAgentTriggerBodySchema = z.object({
   nextRunAt: TimestampSchema.optional(),
   targetChannelId: ChannelIdSchema.optional(),
   targetThreadId: ThreadIdSchema.optional(),
+  // In an agent's DM with one person: a standing trigger reports into a
+  // conversation of its own (`own`), or into the thread named here (`here`).
+  // `own` unless a thread is named. Ignored everywhere else.
+  conversation: TriggerConversationChoiceSchema.optional(),
 })
 export type CreateAgentTriggerBody = z.infer<typeof CreateAgentTriggerBodySchema>
 

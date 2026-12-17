@@ -37,7 +37,7 @@ export const boardIssueTriageRefusal = async (prisma: PrismaClient, input: {
   const checked = await prisma.$transaction((tx) => boardIssueArrivedFireHooks.recheck!(tx, {
     entry: BOARD_ISSUE_ARRIVED_EVENT,
     trigger: { id: trigger.id, agentId: context.agent.id, organizationId: context.channel.organizationId,
-      config, targetChannelId: context.channel.id, targetThreadId: null,
+      config, targetChannelId: context.channel.id, targetThreadId: null, reportThreadId: null,
       installedByUserId: typeof config['installedByUserId'] === 'string' ? config['installedByUserId'] : null },
     fire: { event: BOARD_ISSUE_ARRIVED_EVENT.name, organizationId: context.channel.organizationId,
       scope: { kind: 'board_source', ref: payload.data.sourceId }, subject: { key: payload.data.taskId, label: 'Issue triage' },

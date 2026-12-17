@@ -11,7 +11,7 @@ import {
   ensureBoundConversation, listConversationSources, loadAgentDirectRoom, moveConversationUpdates,
   openTriggerConversation,
 } from '../src/agent-source-conversation.js'
-import { withSourceRoom, type SourceSeed } from './agent-source-conversation-fixture.js'
+import { conversationOf, withSourceRoom, type SourceSeed } from './agent-source-conversation-fixture.js'
 
 /**
  * Every kind of agent DM with one person
@@ -68,8 +68,9 @@ runDatabaseTest('every kind of agent DM is in its own team, and opens, binds and
       assert.deepEqual([conversation.channelId, conversation.startedByUserId, conversation.title],
         [room.channelId, seed.personId, `Review ${room.kind}`], room.kind)
 
-      const bound = await prisma.$transaction((tx) => ensureBoundConversation(tx, { agentId: room.agentId,
-        channelId: room.channelId, personUserId: seed.personId, kind: 'project', projectId: seed.projectId }))
+      const bound = conversationOf(await prisma.$transaction((tx) => ensureBoundConversation(tx, {
+        agentId: room.agentId, channelId: room.channelId, personUserId: seed.personId, kind: 'project',
+        projectId: seed.projectId })))
       assert.equal(bound.created, true, room.kind)
 
       const moved = await prisma.$transaction((tx) => moveConversationUpdates(tx, { actor,

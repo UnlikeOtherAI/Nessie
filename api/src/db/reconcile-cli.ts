@@ -9,6 +9,7 @@ import { Pool } from 'pg'
 import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
 
 import { initApiErrorReporting } from '../instrument.js'
+import { reconcileTriggerConversations } from '@nessie/team-admin/agent-source-conversation'
 
 import { reconcileCommsContacts } from '../services/comms/contacts/backfill.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
@@ -38,6 +39,7 @@ export type ReconcileSummary = {
   contactNamesClaimed: number
   contactStreamsLinked: number
   contactStreamsUnresolved: number
+  triggerConversationsOpened: number
 }
 
 export type ReconcileLog = (message: string) => void
@@ -114,7 +116,12 @@ export const runReconcile = async (
     + `${contacts.teams} team(s) evaluated`,
   )
 
+  // Existing standing triggers in an agent DM get their own conversation, as a new one does.
+  const conversations = await reconcileTriggerConversations(prisma)
+  log(`trigger conversations: ${conversations.opened} opened of ${conversations.examined} examined`)
+
   return {
+    triggerConversationsOpened: conversations.opened,
     contactNamesClaimed: contacts.claimed,
     contactNamesFolded: contacts.named,
     contactStreamsLinked: contacts.linked,

@@ -160,7 +160,7 @@ export const nameConversationFromMessage = async (
     const named = await tx.thread.updateMany({
       // Never a workspace or a conversation a source reports into: its label
       // is drawn per reader, and a message could quote what one may not read.
-      where: { id: input.threadId, title: null, AND: [automaticTitleThreadWhere()] },
+      where: { id: input.threadId, title: null, AND: [automaticTitleThreadWhere(input.threadId)] },
       data: { title: interimTitle },
     })
     if (named.count === 0) return undefined
@@ -198,7 +198,7 @@ export const replaceInterimConversationTitle = async (
   if (input.title === input.interimTitle) return false
   const swapped = await prisma.thread.updateMany({
     // A source may have moved in since the interim title: then it stays.
-    where: { id: input.threadId, title: input.interimTitle, AND: [automaticTitleThreadWhere()] },
+    where: { id: input.threadId, title: input.interimTitle, AND: [automaticTitleThreadWhere(input.threadId)] },
     data: { title: input.title },
   })
   return swapped.count > 0

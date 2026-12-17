@@ -101,7 +101,8 @@ continues in the same conversation.
 
 **Editing the destination** in the trigger editor clears `report_thread_id` (enforced by a database
 trigger, so no writer can forget) and, when the new room is an agent DM, opens a fresh
-conversation. Turning `skipWhenEmpty` on clears it the same way; turning it off opens one. The revision and approvals behave as they do today.
+conversation. Turning `skipWhenEmpty` on clears it the same way; turning it off opens one. An edit
+that makes a one-off recurring opens one too. The revision and approvals behave as they do today.
 
 **Seen when it first speaks.** "On first use it creates a conversation" is what the person sees. A
 conversation is listed, searchable and counted only once something visible has been said in it.
@@ -317,10 +318,9 @@ moveConversationUpdates(tx, { actor, from: { threadId } | { sourceIds }, to: 'ne
 ```
 
 `source` is non-null when the thread has a binding or is where a live standing trigger reports: a
-recurring schedule, interval, event or webhook; not retired, not platform-managed. With several,
-the order is fixed and read from those rows alone, with no scan of runs: the project binding first
-(the project always wins), then other bindings, then triggers; the newest made first within each.
-A pending one-off does not make a chat a standing conversation.
+recurring schedule, interval, event or webhook; not retired, not platform-managed. With several, a
+project comes first, because its name and its Tickets tab hang on it, then any other binding, then a
+trigger; the newest within each. A pending one-off does not make a chat a standing conversation.
 
 List input gains `bound: 'only' | 'exclude'` and `work: 'ticket' | 'document' | 'event'` with
 `projectId`. Absent `work`, workspace threads are excluded. Both are `where` clauses inside

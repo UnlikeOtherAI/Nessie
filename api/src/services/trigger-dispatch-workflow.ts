@@ -254,7 +254,8 @@ export const dispatchWorkflowTrigger = async (
       if (input.admittedWhere && !await input.loadTrigger()) return { kind: 'rejected', reason: 'trigger_not_found' }
       return recordManualTriggerDispatchFailure(prisma, {
         ...provenance, admittedWhere: input.admittedWhere, dedupeKey: input.dedupeKey, error,
-        payload: normalizedPayload, triggerId: input.trigger.id,
+        // A workflow runs in its own threads, not a trigger's conversation.
+        payload: normalizedPayload, runThreadId: null, triggerId: input.trigger.id,
       })
     }
     throw error

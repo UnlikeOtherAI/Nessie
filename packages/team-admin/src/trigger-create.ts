@@ -34,6 +34,10 @@ import { unreleasedTriggerTypeRefusal } from './trigger-type-availability.js'
 import { acquireAgentTodoAgentLock } from './agent-todo-lock.js'
 import { isOwnPersonalAssistantChannel, personalAssistantTriggerTypeRefusal } from './personal-assistant-triggers.js'
 import { resolveTriggerVisibility, type TriggerVisibility } from './trigger-visibility.js'
+import {
+  defaultTriggerConversation, placeTriggerConversation, type TriggerConversationChoice,
+} from './agent-source-conversation.js'
+import { inTransaction } from './agent-source-transaction.js'
 
 /**
  * The config JSON is otherwise open-ended. This named check is the one place
@@ -78,6 +82,8 @@ export const PERSONAL_ASSISTANT_INTERNAL_EVENT_REFUSAL =
 
 type CreateAgentTriggerInput = {
   webhookSigningSecret?: string
+  /** Where a standing trigger reports in an agent DM (`placeTriggerConversation`). */
+  conversation?: TriggerConversationChoice
   config?: Record<string, unknown>
   description?: string
   enabled?: boolean
@@ -276,7 +282,7 @@ export const createAgentTrigger = async (
 
   }
 
-  const create = async (tx: Prisma.TransactionClient | PrismaClient) => {
+  const create = async (tx: Prisma.TransactionClient) => {
     if (launchOrigin && !await verifyTriggerLaunchOrigin(tx, launchOrigin, trusted.actorContext)) return null
     if (!await validateTodoTemplateTriggerConfig(tx, agentId, normalizedConfig)) {
       return null
@@ -314,13 +320,18 @@ export const createAgentTrigger = async (
         targetChannelId: target.channelId,
         targetThreadId: target.threadId,
       },
+      select: { id: true },
     })
-    return mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE)
+    // Its conversation is opened in the transaction that writes it (D1).
+    await placeTriggerConversation(tx, {
+      triggerId: trigger.id, conversation: input.conversation ?? defaultTriggerConversation(input),
+    })
+    return mapTriggerRecord(await tx.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } }),
+      TRIGGER_ADMIN_AUDIENCE)
   }
 
-  if (!hasTodoTemplateReference(normalizedConfig)) return create(prisma)
-  return prisma.$transaction(async (tx) => {
-    await acquireAgentTodoAgentLock(tx, agentId)
+  return inTransaction(prisma, async (tx) => {
+    if (hasTodoTemplateReference(normalizedConfig)) await acquireAgentTodoAgentLock(tx, agentId)
     return create(tx)
   })
 }

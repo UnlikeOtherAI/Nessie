@@ -20,6 +20,8 @@ export const recordTriggerRunFailure = async (
     launchRevision?: string
     payload: Prisma.InputJsonValue
     retry?: RetryContext
+    /** The thread the failed occurrence was given; stamped when this records it fresh, never on a retry. */
+    runThreadId?: string
     source: string
     triggerId: string
     config?: unknown
@@ -37,6 +39,7 @@ export const recordTriggerRunFailure = async (
     launchRevision: input.launchRevision,
     payload: input.payload,
     retryCount: input.retry?.retryCount ?? 0,
+    runThreadId: input.runThreadId,
     retryable: !classified,
     preserveRetryBudget: !!classified || deferred !== null,
     classifiedHealthFailure: !!classified,

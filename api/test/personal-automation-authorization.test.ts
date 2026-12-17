@@ -32,7 +32,7 @@ dbTest('explicit private owner automation grant requires local opt-in and preser
   assert.equal(grant.automationId, trigger.id)
   assert.equal(grant.backgroundConsentRevision, 7)
   const read = { automationId: trigger.id, principal: f.pin.personalAuthority.principal, binding: f.pin,
-    agentId: f.seed.agentId, rootThreadId: f.thread.id, rootChannelId: f.thread.channelId,
+    agentId: f.seed.agentId, rootThreadId: f.thread.id, rootOccurrenceThreadId: null, rootChannelId: f.thread.channelId,
     backgroundConsentRevision: 7, authorizationRevision: grant.revision }
   assert.deepEqual(await readPersonalAutomationGrant(f.prisma, read), grant)
   for (const change of [{ authorizationRevision: 2 }, { backgroundConsentRevision: null },

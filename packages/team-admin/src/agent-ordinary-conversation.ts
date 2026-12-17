@@ -19,7 +19,9 @@ import type { PrismaLike } from './agent-conversation-access.js'
  * - `personalSmsKey`, `personalSmsInboxKey`: `sms`;
  * - `personalGuestBookingRequestId`: `booking`;
  * - an `email_conversations` row (it lives in a private agent's or the
- *   Personal Assistant's DM) or an agent mailbox message: `email`;
+ *   Personal Assistant's DM): `email`. Checked before `general`, because an
+ *   email thread has no `agent_id`. An agent mailbox message (internal mail
+ *   between agents) posted into a chat does not make it an email thread;
  * - `wireframePackageId`: `wireframe`;
  * - `dashboardId`: `dashboard`;
  * - `commsConversationId`, `clientsServiceRequestId` or a
@@ -75,15 +77,14 @@ export const ordinaryConversationRefusal = async (
     SELECT t.agent_id, t.metadata, t.work_kind,
       EXISTS (SELECT 1 FROM agent_ticket_work w WHERE w.thread_id = t.id)
         OR EXISTS (SELECT 1 FROM agent_trigger_subject_threads s WHERE s.thread_id = t.id) AS owned_work,
-      EXISTS (SELECT 1 FROM email_conversations e WHERE e.thread_id = t.id)
-        OR EXISTS (SELECT 1 FROM agent_mailbox_messages m WHERE m.thread_id = t.id) AS email,
+      EXISTS (SELECT 1 FROM email_conversations e WHERE e.thread_id = t.id) AS email,
       EXISTS (SELECT 1 FROM comms_conversations c WHERE c.agent_thread_id = t.id) AS clients
     FROM threads t
     WHERE t.id = ${threadId}::uuid AND t.channel_id = ${room.channelId}::uuid`)
   if (!thread) return 'destination_not_found'
+  if (thread.email) return 'email'
   if (thread.agent_id === null) return 'general'
   if (thread.work_kind !== null || thread.owned_work) return 'workspace'
-  if (thread.email) return 'email'
   if (thread.clients) return 'clients'
   const metadata = isJsonRecord(thread.metadata) ? thread.metadata : {}
   const marked = METADATA_MARKERS.find(([key]) => Object.hasOwn(metadata, key))

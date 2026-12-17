@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 
-import { resolveRunTriggerDelivery } from '../src/run-trigger-lineage.js'
+import { isOccurrenceThread } from '../src/agent-trigger-route.js'
+import { resolveRunOccurrenceDelivery, resolveRunTriggerDelivery } from '../src/run-trigger-lineage.js'
 
 const input = { runId: 'continued', agentId: 'agent', threadId: 'thread', organizationId: 'org' }
 type Row = { id: string; triggerId: string | null; triggerDeliveryId: string | null;
@@ -39,4 +40,24 @@ test('cyclic or oversized continuation ancestry grants no dispatch authority', a
   const rows = Array.from({ length: 65 }, (_, i) => ({ ...continued,
     id: i === 0 ? 'continued' : `run-${i}`, continuationOfRunId: `run-${i + 1}` }))
   assert.equal(await resolveRunTriggerDelivery(fake(rows), input), null)
+})
+
+test('a continuation in a routine\'s own conversation is held to its root receipt\'s thread', async () => {
+  // The occurrence was queued in `thread` (its report thread); the trigger's target is elsewhere.
+  const trigger = { targetThreadId: 'target' }
+  const receipts = { receipt: { runThreadId: 'thread' } }
+  const prisma = { ...fake([continued, initial]), agentTriggerDelivery: { findFirst: async (query: {
+    where: { id: string; triggerId: string } }) => {
+    assert.equal(query.where.triggerId, 'trigger')
+    return receipts[query.where.id as keyof typeof receipts] ?? null
+  } } } as unknown as PrismaClient
+  const occurrence = await resolveRunOccurrenceDelivery(prisma, input)
+  assert.deepEqual(occurrence, { runThreadId: 'thread' })
+  assert.equal(isOccurrenceThread({ trigger, delivery: occurrence, run: { threadId: 'thread' } }), true,
+    'the continuation is admitted where its occurrence runs')
+  // Without the lineage the continuation has no delivery and falls back to the target: refused.
+  assert.equal(isOccurrenceThread({ trigger, delivery: null, run: { threadId: 'thread' } }), false)
+  const orphan = { ...fake([continued]), agentTriggerDelivery: { findFirst: async () => receipts.receipt } }
+  assert.equal(await resolveRunOccurrenceDelivery(orphan as unknown as PrismaClient, input), null,
+    'no receipt in the lineage: the caller compares with the target')
 })

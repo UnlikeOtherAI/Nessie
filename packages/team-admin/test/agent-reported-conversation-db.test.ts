@@ -128,3 +128,30 @@ runDatabaseTest('a message names an ordinary conversation, never one a source re
     assert.equal(await titleOf(prisma, reported!.id), 'My reviews')
   })
 })
+
+runDatabaseTest('a chat a trigger reports into at its target is still named from what was written', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const [here, older, interim] = await Promise.all(Array.from({ length: 3 }, () => conversation(prisma, seed)))
+    // "Post the cost review here every Monday": the report thread is the chat it was asked in.
+    await createSourceTrigger(prisma, seed, { targetThreadId: here!.id, reportThreadId: here!.id })
+    // A trigger set up before conversations existed reports at its target.
+    await createSourceTrigger(prisma, seed, { targetThreadId: older!.id })
+    await createSourceTrigger(prisma, seed, { targetThreadId: interim!.id, reportThreadId: interim!.id })
+    // A project room's conversation is named too.
+    await createSourceTrigger(prisma, seed, { targetChannelId: seed.roomId, targetThreadId: seed.roomThreadId })
+
+    assert.equal(await nameFrom(prisma, seed, here!.id, 'post the cost review here every Monday'),
+      'post the cost review here every Monday')
+    assert.equal(await nameFrom(prisma, seed, older!.id, 'Daily standup notes'), 'Daily standup notes')
+    assert.equal(await nameFrom(prisma, seed, seed.roomThreadId, 'Room plans'), 'Room plans')
+    await prisma.thread.update({ where: { id: interim!.id }, data: { title: 'post the cost review here every…' } })
+    assert.equal(await replaceInterimConversationTitle(prisma, { interimTitle: 'post the cost review here every…',
+      threadId: interim!.id, title: 'Monday cost review' }), true, 'the model-made title replaces the clipped one')
+    assert.equal(await titleOf(prisma, interim!.id), 'Monday cost review')
+
+    // A conversation of its own (a report thread away from the target) is still left alone.
+    const own = await conversation(prisma, seed)
+    await createSourceTrigger(prisma, seed, { targetThreadId: here!.id, reportThreadId: own.id })
+    assert.equal(await nameFrom(prisma, seed, own.id, 'Secret project codename'), undefined)
+  })
+})

@@ -8,7 +8,9 @@ import {
   type MoveConversationUpdatesOutcome,
 } from '../src/agent-source-conversation.js'
 import { ensureSharedAgentDm } from '../src/agent-conversation.js'
-import { createSourceTrigger, reportThreadOf, withSourceRoom, type SourceSeed } from './agent-source-conversation-fixture.js'
+import {
+  conversationOf, createSourceTrigger, reportThreadOf, withSourceRoom, type SourceSeed,
+} from './agent-source-conversation-fixture.js'
 
 /**
  * "Move this to another conversation"
@@ -39,8 +41,8 @@ runDatabaseTest('the person moves everything that reports into a chat, in one wr
     const manual = await createSourceTrigger(prisma, seed, { name: 'Press me', type: 'manual',
       config: { createdByUserId: seed.personId } })
     const elsewhere = await createSourceTrigger(prisma, seed, { name: 'Stays', targetThreadId: seed.secondChatId })
-    const bound = await prisma.$transaction((tx) => ensureBoundConversation(tx, { agentId: seed.agentId,
-      channelId: seed.dmId, personUserId: seed.personId, kind: 'crm_watches' }))
+    const bound = conversationOf(await prisma.$transaction((tx) => ensureBoundConversation(tx, { agentId: seed.agentId,
+      channelId: seed.dmId, personUserId: seed.personId, kind: 'crm_watches' })))
     await prisma.agentConversationBinding.updateMany({ where: { threadId: bound.threadId },
       data: { threadId: seed.chatId } })
     const before = await reportThreadOf(prisma, own.id)
@@ -105,6 +107,10 @@ runDatabaseTest('every destination that is not an ordinary conversation of this 
     const emailThread = await thread({})
     await prisma.emailConversation.create({ data: { organizationId: seed.organizationId, mailboxId: mailbox.id,
       subject: 'Invoice', threadId: emailThread.id, lastMessageAt: new Date() } })
+    // A real email thread has no agent: it is an email thread, not the general one.
+    const agentlessEmail = await thread({ agentId: null })
+    await prisma.emailConversation.create({ data: { organizationId: seed.organizationId, mailboxId: mailbox.id,
+      subject: 'Receipt', threadId: agentlessEmail.id, lastMessageAt: new Date() } })
     const subjectThread = await thread({})
     await prisma.agentTriggerSubjectThread.create({ data: { triggerId: trigger.id, subjectKey: 's',
       threadId: subjectThread.id } })
@@ -118,6 +124,7 @@ runDatabaseTest('every destination that is not an ordinary conversation of this 
       [(await thread({ metadata: { personalSmsInboxKey: 'k' } })).id, 'sms'],
       [(await thread({ metadata: { personalGuestBookingRequestId: 'k' } })).id, 'booking'],
       [emailThread.id, 'email'],
+      [agentlessEmail.id, 'email'],
       [(await thread({ metadata: { wireframePackageId: seed.projectId } })).id, 'wireframe'],
       [(await thread({ metadata: { dashboardId: seed.projectId } })).id, 'dashboard'],
       [(await thread({ metadata: { commsConversationId: seed.projectId } })).id, 'clients'],
@@ -138,6 +145,14 @@ runDatabaseTest('every destination that is not an ordinary conversation of this 
     const ordinary = await move(prisma, { actor: personOf(seed), from: { threadId: seed.chatId },
       to: { threadId: external.id } })
     assert.equal(ordinary.kind, 'moved', 'an external agent\'s conversation id is not a marker')
+    // Internal mail from another agent posted into a chat leaves it an ordinary chat.
+    const mailed = await thread({})
+    await prisma.agentMailboxMessage.create({ data: { organizationId: seed.organizationId,
+      fromAgentId: seed.otherAgentId, toAgentId: seed.agentId, channelId: seed.dmId, threadId: mailed.id,
+      body: 'Here is the brief' } })
+    const intoMailed = await move(prisma, { actor: personOf(seed), from: { threadId: external.id },
+      to: { threadId: mailed.id } })
+    assert.equal(intoMailed.kind, 'moved', 'an agent mailbox message is not email ownership')
     await prisma.agentMailbox.deleteMany({ where: { agentId: seed.agentId } })
   })
 })
@@ -240,8 +255,8 @@ runDatabaseTest('a workflow is named only to whoever reads the team\'s workflow 
       graph: {} } })
     const installation = await prisma.workflowInstallationV2.create({ data: { revisionId: revision.id } })
     try {
-      await prisma.$transaction((tx) => ensureBoundConversation(tx, { agentId: seed.agentId, channelId: seed.dmId,
-        personUserId: seed.personId, kind: 'workflow', workflowInstallationId: installation.id }))
+      conversationOf(await prisma.$transaction((tx) => ensureBoundConversation(tx, { agentId: seed.agentId,
+        channelId: seed.dmId, personUserId: seed.personId, kind: 'workflow', workflowInstallationId: installation.id })))
       const nameFor = async (isOrganizationAdmin: boolean) => (await listConversationSources(prisma,
         { viewer: { ...personOf(seed), isOrganizationAdmin }, channelId: seed.dmId }))?.[0]?.name
       assert.equal(await nameFor(false), null)

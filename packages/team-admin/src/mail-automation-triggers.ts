@@ -6,6 +6,9 @@ import { resolveAgentConversation } from './agent-conversation.js'
 import { isJsonRecord } from '@nessie/runtime'
 import type { AuthorizedActionContext, ScheduledTriggerLaunchOrigin } from '@nessie/schemas'
 import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
+import {
+  defaultTriggerConversation, followTriggerDestination, triggerReportThreadId,
+} from './agent-source-conversation.js'
 
 /** Create only the canonical author-owned wake; no mailbox/tool grant is changed. */
 export const ensureMailRoutingTrigger = async (
@@ -23,16 +26,22 @@ export const ensureMailRoutingTrigger = async (
     const rule = await tx.agentTrigger.findFirst({ where: { id: input.explicitExistingId, agentId: input.agentId,
       AND: [{ config: { path: ['mailboxRouting', 'accountId'], equals: input.accountId } },
         { config: { path: ['mailboxRouting', 'teamId'], equals: origin.teamId } }] },
-    select: { id: true, config: true, enabled: true, status: true, retiredAt: true, targetChannelId: true } })
+    select: { id: true, config: true, enabled: true, status: true, retiredAt: true, targetChannelId: true,
+      targetThreadId: true, reportThreadId: true } })
     if (rule && !rule.retiredAt) {
       if (!rule.enabled || rule.status !== 'active' || !isJsonRecord(rule.config)
         || rule.config['createdByUserId'] !== origin.userId) throw new EmailTriggerSetupError(
         'EMAIL_TRIGGER_READER_CONFLICT',
         'This inbox already has a saved reader. Manage it in Triggers or Incoming mail actions.',
       )
-      if (destination) {
+      // Naming the thread it already reports to is no change of destination.
+      const sameRoute = input.destination?.targetThreadId !== undefined
+        && input.destination.targetThreadId === triggerReportThreadId(rule)
+      if (destination && !sameRoute) {
         await tx.agentTrigger.update({ where: { id: rule.id },
           data: { targetChannelId: destination.channelId, targetThreadId: destination.threadId } })
+        await followTriggerDestination(tx, { triggerId: rule.id, before: rule,
+          conversation: defaultTriggerConversation({ targetThreadId: input.destination?.targetThreadId }) })
       } else if (rule.targetChannelId) {
         await assertMailRoutingLaunchMember(tx, rule.targetChannelId, origin.userId)
       }
@@ -50,6 +59,8 @@ export const ensureMailRoutingTrigger = async (
   const trigger = await createAgentTrigger(tx as unknown as PrismaClient, input.agentId, {
     type: 'event', name: 'Mailbox folder action', enabled: true,
     targetChannelId: target.channelId, targetThreadId: target.threadId,
+    // The routed room's General, or a thread the person named.
+    conversation: defaultTriggerConversation({ targetThreadId: input.destination?.targetThreadId }),
     config: { events: ['comms.email.received'], filter: { connectionId: input.accountId },
       prompt: 'Review the newly arrived email in this exact mailbox and provider folder. Follow existing standing instructions and approval requirements. Do not send automatically without existing permission.' },
   }, { actorContext: input.actorContext, authorUserId: origin.userId,

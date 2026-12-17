@@ -2,8 +2,8 @@ import { Prisma } from '@prisma/client'
 
 import { openRoomConversation, type AgentDirectRoom } from './agent-direct-room.js'
 import {
-  loadRoomSources, loadViewerDirectRoom, type ConversationSource, type ConversationSourceViewer, type RoomSource,
-  type RoomSourceFilter,
+  loadRoomSourceIds, loadRoomSources, loadViewerDirectRoom, type ConversationSource, type ConversationSourceViewer,
+  type RoomSource, type RoomSourceFilter,
 } from './agent-conversation-sources.js'
 import { ordinaryConversationRefusal, type OrdinaryConversationRefusal } from './agent-ordinary-conversation.js'
 import { conversationSourceTriggerWhere } from './agent-source-trigger.js'
@@ -107,9 +107,8 @@ const lockRoomSources = async (
   actor: MoveConversationActor,
   filter: RoomSourceFilter,
 ): Promise<RoomSource[]> => {
-  const candidates = await loadRoomSources(tx, room, actor, filter)
-  const triggerIds = candidates.filter((source) => source.origin === 'trigger').map((source) => source.id)
-  const bindingIds = candidates.filter((source) => source.origin === 'binding').map((source) => source.id)
+  // Ids only: names are drawn once, under the locks.
+  const { triggerIds, bindingIds } = await loadRoomSourceIds(tx, room, filter)
   if (triggerIds.length > 0) {
     await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ANY(${triggerIds}::uuid[]) ORDER BY id
       FOR NO KEY UPDATE`
@@ -119,7 +118,7 @@ const lockRoomSources = async (
       FOR UPDATE`
   }
   // Re-read under the locks; a row that stopped qualifying meanwhile drops out.
-  return candidates.length === 0 ? [] : await loadRoomSources(tx, room, actor, {
+  return triggerIds.length + bindingIds.length === 0 ? [] : await loadRoomSources(tx, room, actor, {
     ...filter, ids: [...triggerIds, ...bindingIds],
   })
 }

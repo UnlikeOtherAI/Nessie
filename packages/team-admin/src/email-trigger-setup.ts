@@ -8,6 +8,7 @@ import { createAgentTrigger } from './trigger-create.js'
 import { captureScheduledLaunchOrigin } from './trigger-launch-origin.js'
 import { ensurePersonalAssistantHomeInTransaction } from './personal-assistant-home.js'
 import { mapTriggerRecord } from './trigger-core.js'
+import { defaultTriggerConversation, triggerReportThreadId } from './agent-source-conversation.js'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 import { mailAutomationSettings, type MailAutomationDependencies, type MailAutomationViewer } from './mail-automation-settings.js'
 import { emailTriggerAgent, emailTriggerIncomingActions, readClientsEmailTriggerSources, readEmailTriggerSetupOptions } from './email-trigger-sources.js'
@@ -158,7 +159,11 @@ export const configureEmailTrigger = async (
       ? existing.config['launchOrigin']['teamId'] : null
     if (existing && (existing.agentId !== agentId || existingTeam !== viewer.teamId
       || (targetChannelId && existing.targetChannelId !== targetChannelId)
-      || (targetThreadId && existing.targetThreadId !== targetThreadId))) {
+      // Only a thread the caller named can conflict, and neither of the watch's own is another place: the form
+      // names the thread it reports to (the record's `targetThreadId`), a chat re-saving it names the thread it was
+      // set up from. The home's default thread is not named, so it never conflicts with a conversation of its own.
+      || (input.targetThreadId && input.targetThreadId !== triggerReportThreadId(existing)
+        && input.targetThreadId !== existing.targetThreadId))) {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_DESTINATION_CONFLICT',
         'This email watch already posts in another private conversation. Open its trigger to change it.')
     }
@@ -167,7 +172,8 @@ export const configureEmailTrigger = async (
         ? existing.config['prompt'] : defaultPrompt) }
     const created = existing ? mapTriggerRecord(existing)
       : await createAgentTrigger(tx as unknown as typeof deps.prisma,
-      agentId, { type: 'event', name: input.name, enabled: true, config, targetChannelId, targetThreadId }, {
+      agentId, { type: 'event', name: input.name, enabled: true, config, targetChannelId, targetThreadId,
+        conversation: input.conversation ?? defaultTriggerConversation(input) }, {
         actorContext: actor, authorUserId: viewer.userId, authorUoaIdentity: actor.actionContext.uoaIdentity,
         launchOrigin: capture.launchOrigin,
       })

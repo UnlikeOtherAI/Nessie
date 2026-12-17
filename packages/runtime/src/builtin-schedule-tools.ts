@@ -57,6 +57,13 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
       name: {
         type: 'string',
       },
+      conversation: {
+        type: 'string',
+        enum: ['own', 'here'],
+        description: 'In a direct chat with this agent: own (default for recurring and interval) reports into a '
+          + 'conversation of its own, which does not see this chat, so instructions must stand alone; here '
+          + '(default for once) reports into this chat.',
+      },
     },
     required: ['instructions'],
   },
@@ -197,6 +204,7 @@ export const SCHEDULE_MESSAGE_TOOL_DEFINITION: BuiltinToolDefinition = {
     schedule: messageScheduleParameters,
     target: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['target'],
     name: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['name'],
+    conversation: SCHEDULE_TASK_TOOL_DEFINITION.parameters.properties['conversation'],
   }, required: ['content', 'schedule'] },
 }
 

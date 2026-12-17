@@ -32,10 +32,11 @@ const originUserId = (value: unknown): string | null =>
  *
  * - A private trigger: its current private owner only (`createdByUserId`; a
  *   visibility change rewrites it, `trigger-visibility-change.ts`).
- * - A team trigger: `authorUserId` (`trigger-create.ts`), else the launch
- *   origin's person (older rows and schedule tools), else the authorizer's
- *   (a private trigger made team-wide), else `installedByUserId` (an internal
- *   event, `trigger-internal-event-write.ts`).
+ * - A team trigger: the live authority first — the launch origin's person,
+ *   else the authorizer's (a private trigger made team-wide), else
+ *   `installedByUserId` (an internal event, `trigger-internal-event-write.ts`)
+ *   — and only then `authorUserId`, which goes stale when somebody takes a
+ *   trigger over (`trigger-visibility-change.ts`, `trigger-reauthorize.ts`).
  *
  * Null when nobody is recorded: a platform row, or a legacy one.
  */
@@ -43,10 +44,10 @@ export const triggerSetUpBy = (trigger: VisibilityCandidate): string | null => {
   if (triggerVisibilityOf(trigger) === 'private') return privateTriggerOwnerOf(trigger)
   const config = typeof trigger.config === 'object' && trigger.config !== null && !Array.isArray(trigger.config)
     ? trigger.config as Record<string, unknown> : {}
-  return userIdIn(config['authorUserId'])
-    ?? originUserId(config['launchOrigin'])
+  return originUserId(config['launchOrigin'])
     ?? originUserId(config['authorizerOrigin'])
     ?? userIdIn(config['installedByUserId'])
+    ?? userIdIn(config['authorUserId'])
 }
 
 export const isTriggerVisibleTo = (trigger: VisibilityCandidate, viewerUserId: string | null): boolean =>

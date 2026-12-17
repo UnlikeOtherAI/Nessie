@@ -26,7 +26,8 @@ export const offerAppConnectionRecovery = async (
     const origin = extractTriggerLaunchOrigin(isJsonRecord(trigger.config) ? trigger.config : null)
     const run = trigger.runs[0]
     return origin?.userId && trigger.agentId && run
-      ? [{ agentId: trigger.agentId, threadId: trigger.targetThreadId ?? run.threadId,
+      // Offered where the routine reports now (D1).
+      ? [{ agentId: trigger.agentId, threadId: trigger.reportThreadId ?? trigger.targetThreadId ?? run.threadId,
         userId: origin.userId, originRunId: run.id }] : []
   })
   if (use.current) destinations.push(use.current)

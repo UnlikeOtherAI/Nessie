@@ -79,10 +79,12 @@ export const lockTriggerFireCommit = async (
   admission: TriggerRunAdmission,
   input: Omit<TriggerOccurrence, 'retry'> & {
     savedMessage: boolean; retryDeliveryId?: string; visibilityRevision: string | null;
+    /** The occurrence's thread, whose run slot this fire claims; the target stays the approved address locked below. */
+    runThreadId: string
   },
 ): Promise<boolean> => {
   // Match the lock order used by manual fires before locking the trigger row.
-  if (!input.savedMessage) await lockThreadRunSlot(tx, { agentId: trigger.agentId, threadId: trigger.targetThreadId })
+  if (!input.savedMessage) await lockThreadRunSlot(tx, { agentId: trigger.agentId, threadId: input.runThreadId })
   const scopeLocked = await lockTriggerFireScope(tx, trigger, admission, {
     ...input, retry: Boolean(input.retryDeliveryId),
   })

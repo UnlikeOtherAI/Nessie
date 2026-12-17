@@ -122,6 +122,23 @@ const bindingName = async (
   return null
 }
 
+/**
+ * The ids `loadRoomSources` would answer with, by the same predicates and
+ * without naming anything: what a writer locks before it reads the sources
+ * for real.
+ */
+export const loadRoomSourceIds = async (
+  db: PrismaLike,
+  room: AgentDirectRoom,
+  filter: RoomSourceFilter = {},
+): Promise<{ triggerIds: string[]; bindingIds: string[] }> => {
+  const [triggers, bindings] = await Promise.all([
+    db.agentTrigger.findMany({ where: roomTriggerWhere(room, filter), select: { id: true } }),
+    db.agentConversationBinding.findMany({ where: roomBindingWhere(room, filter), select: { id: true } }),
+  ])
+  return { triggerIds: triggers.map((row) => row.id), bindingIds: bindings.map((row) => row.id) }
+}
+
 /** Every source of one room, narrowed by `filter`, in creation order. */
 export const loadRoomSources = async (
   db: PrismaLike,

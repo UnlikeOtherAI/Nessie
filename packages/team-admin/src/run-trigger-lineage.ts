@@ -38,3 +38,23 @@ export const resolveRunTriggerDelivery = async (
   }
   return null
 }
+
+/**
+ * The receipt a run's occurrence holds, as `isOccurrenceThread` reads it
+ * (docs/plans/2026-12-17-agent-conversation-organisation.md → D1). A
+ * continuation, resume, delegation return or goal turn inherits `triggerId`
+ * but not the delivery, so the receipt is found through the lineage, which
+ * keeps every run of it in this one thread. Null when no receipt holds the
+ * run: the caller then compares with the target, as it always did.
+ */
+export const resolveRunOccurrenceDelivery = async (
+  prisma: PrismaClient | Prisma.TransactionClient,
+  input: { runId: string; agentId: string; threadId: string; organizationId: string },
+): Promise<{ runThreadId: string | null } | null> => {
+  const lineage = await resolveRunTriggerDelivery(prisma, input)
+  if (!lineage) return null
+  return prisma.agentTriggerDelivery.findFirst({
+    where: { id: lineage.triggerDeliveryId, triggerId: lineage.triggerId },
+    select: { runThreadId: true },
+  })
+}

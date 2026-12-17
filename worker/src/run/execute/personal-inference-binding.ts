@@ -7,7 +7,7 @@ import {
 } from '@nessie/schemas'
 import { hashJsonValue, soleReaderOfChannel } from '@nessie/runtime'
 import { channelInTeamWhere } from '@nessie/db'
-import { personalInferenceHostSourceIsCurrent, readPersonalAutomationGrant,
+import { personalInferenceHostSourceIsCurrent, readPersonalAutomationGrant, resolveRunOccurrenceDelivery,
   } from '@nessie/team-admin'
 import type { RunLocalInferenceResolution } from './local-inference-binding.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -106,6 +106,9 @@ export const resolvePersonalInferenceBinding = async (
     if (root.triggerId) {
       const grant = await readPersonalAutomationGrant(deps.prisma, { automationId: root.triggerId, principal,
         agentId, rootThreadId: root.threadId, rootChannelId: root.thread.channel.id,
+        // The receipt through the root's lineage: a continuation holds none of its own (D1).
+        rootOccurrenceThreadId: (await resolveRunOccurrenceDelivery(deps.prisma, { runId: root.id, agentId,
+          threadId: root.threadId, organizationId: context.channel.organizationId }))?.runThreadId ?? null,
         backgroundConsentRevision: model.personalBackgroundConsentRevision ?? null,
         binding: { inferenceSource: source.data, bindingId: binding.id, bindingRevision: binding.revision,
           hostId: host.id, modelName: model.name, modelDigest: model.manifestDigest } })

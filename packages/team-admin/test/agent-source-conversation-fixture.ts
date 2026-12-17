@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma, PrismaClient, type AgentTriggerType } from '@prisma/client'
 
 import { ensureSharedAgentDm } from '../src/agent-conversation.js'
+import type { BoundConversationOutcome } from '../src/agent-source-conversation.js'
 import { ensureDefaultThread } from '../src/channel-records.js'
 
 /**
@@ -127,3 +128,9 @@ export const rejection = async (prisma: PrismaClient, sql: Prisma.Sql): Promise<
 export const reportThreadOf = async (prisma: PrismaClient, triggerId: string) =>
   (await prisma.agentTrigger.findUniqueOrThrow({ where: { id: triggerId },
     select: { reportThreadId: true, launchRevision: true, targetThreadId: true, targetChannelId: true } }))
+
+/** The conversation an `ensureBoundConversation` call opened or found; a refusal fails the test. */
+export const conversationOf = (outcome: BoundConversationOutcome) => {
+  if (outcome.outcome !== 'conversation') throw new Error(`expected a conversation, got ${outcome.reason}`)
+  return outcome
+}

@@ -45,6 +45,8 @@ export const runEmailTriggerSetupTool = async (
     && !setup.targetChannelId && !setup.targetThreadId) {
     setup.targetChannelId = context.channel.id
     setup.targetThreadId = context.run.threadId
+    // Set up from this chat, not named by the model: a watch keeps reporting, so it gets its own conversation.
+    setup.conversation ??= 'own'
   }
   const holder = {
     authorUserId: target?.agentKind === 'personal_assistant' ? member.userId : null, teamId: member.teamId,

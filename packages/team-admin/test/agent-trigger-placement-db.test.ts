@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import {
+  followTriggerDestination, placeTriggerConversation, reconcileTriggerConversations, withoutUnchangedDestination,
+} from '../src/agent-source-conversation.js'
+import { mapTriggerRecord } from '../src/trigger-core.js'
+import { createSourceTrigger, reportThreadOf, withSourceRoom } from './agent-source-conversation-fixture.js'
+
+/**
+ * Where a trigger reports from the moment it is written
+ * (docs/plans/2026-12-17-agent-conversation-organisation.md → D1, "Existing
+ * triggers"): the chokepoint every creation path calls, the destination edit,
+ * the record every reader is given, and the deploy's reconcile.
+ */
+
+const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+
+runDatabaseTest('a standing trigger in an agent DM gets a conversation of its own; the target stays', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const trigger = await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId })
+    const before = await reportThreadOf(prisma, trigger.id)
+    const placed = await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: trigger.id, conversation: 'own' }))
+    const after = await reportThreadOf(prisma, trigger.id)
+    assert.equal(placed.created, true)
+    assert.equal(after.reportThreadId, placed.threadId)
+    assert.notEqual(after.reportThreadId, seed.generalId)
+    assert.equal(after.targetThreadId, seed.generalId, 'the approved address is untouched')
+    assert.equal(after.launchRevision, before.launchRevision, 'placing it is no new launch')
+    const thread = await prisma.thread.findUniqueOrThrow({ where: { id: placed.threadId! } })
+    assert.equal(thread.channelId, seed.dmId)
+    assert.equal(thread.startedByUserId, seed.personId)
+    // Every reader is told where it reports.
+    assert.equal(mapTriggerRecord(await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } }))
+      .targetThreadId, placed.threadId)
+    // Placing again changes nothing.
+    const again = await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: trigger.id, conversation: 'own' }))
+    assert.deepEqual(again, { threadId: placed.threadId, created: false })
+  })
+})
+
+runDatabaseTest('"post it here" is a report thread equal to the target', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const trigger = await createSourceTrigger(prisma, seed)
+    const placed = await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: trigger.id, conversation: 'here' }))
+    assert.deepEqual(placed, { threadId: seed.chatId, created: false })
+    assert.equal((await reportThreadOf(prisma, trigger.id)).reportThreadId, seed.chatId)
+  })
+})
+
+runDatabaseTest('outside an agent DM, and for a one-off, nothing is stored', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const shared = await createSourceTrigger(prisma, seed, { targetChannelId: seed.roomId, targetThreadId: seed.roomThreadId })
+    const oneOff = await createSourceTrigger(prisma, seed, {
+      config: { mode: 'once', at: new Date(Date.now() + 3_600_000).toISOString(), createdByUserId: seed.personId },
+      targetThreadId: seed.generalId,
+    })
+    for (const trigger of [shared, oneOff]) {
+      const placed = await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: trigger.id, conversation: 'own' }))
+      assert.equal(placed.created, false)
+      assert.equal((await reportThreadOf(prisma, trigger.id)).reportThreadId, null)
+    }
+  })
+})
+
+runDatabaseTest('naming the thread it reports to is no change of destination', () => {
+  const existing = { reportThreadId: 'r', targetChannelId: 'c', targetThreadId: 't' }
+  assert.deepEqual(withoutUnchangedDestination(existing, { targetThreadId: 'r', name: 'x' }), { name: 'x' })
+  assert.deepEqual(withoutUnchangedDestination(existing, { targetChannelId: 'c', targetThreadId: 'r' }), {})
+  assert.deepEqual(withoutUnchangedDestination(existing, { targetThreadId: 't' }), { targetThreadId: 't' })
+  assert.deepEqual(withoutUnchangedDestination(existing, { targetChannelId: 'other', targetThreadId: 'r' }),
+    { targetChannelId: 'other', targetThreadId: 'r' })
+})
+
+runDatabaseTest('a destination edit or skipWhenEmpty turned off opens a fresh conversation; a rename does not', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const trigger = await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId })
+    const first = await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: trigger.id, conversation: 'own' }))
+    const edit = async (data: Record<string, unknown>) => prisma.$transaction(async (tx) => {
+      const before = await tx.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id },
+        select: { config: true, targetChannelId: true, targetThreadId: true } })
+      await tx.agentTrigger.update({ where: { id: trigger.id }, data })
+      await followTriggerDestination(tx, { triggerId: trigger.id, before })
+    })
+
+    await edit({ name: 'Renamed' })
+    assert.equal((await reportThreadOf(prisma, trigger.id)).reportThreadId, first.threadId, 'a rename keeps the route')
+
+    await edit({ targetThreadId: seed.chatId })
+    const moved = (await reportThreadOf(prisma, trigger.id)).reportThreadId
+    assert.ok(moved && moved !== first.threadId && moved !== seed.chatId, 'a new destination opens a fresh conversation')
+
+    await edit({ config: { cron: '0 9 * * 1', createdByUserId: seed.personId, skipWhenEmpty: true } })
+    assert.equal((await reportThreadOf(prisma, trigger.id)).reportThreadId, null, 'skipWhenEmpty reads its own thread')
+    await edit({ config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
+    const reopened = (await reportThreadOf(prisma, trigger.id)).reportThreadId
+    assert.ok(reopened && reopened !== moved, 'turning it off opens one')
+  })
+})
+
+runDatabaseTest('reconcile gives General-targeted standing DM triggers a conversation, once, and leaves chats alone', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const general = await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId })
+    const chat = await createSourceTrigger(prisma, seed, { targetThreadId: seed.chatId })
+    const elsewhere = await createSourceTrigger(prisma, seed, { targetChannelId: seed.roomId, targetThreadId: seed.roomThreadId })
+    const before = await reportThreadOf(prisma, general.id)
+    await reconcileTriggerConversations(prisma)
+    const after = await reportThreadOf(prisma, general.id)
+    assert.ok(after.reportThreadId && after.reportThreadId !== seed.generalId)
+    assert.equal(after.launchRevision, before.launchRevision, 'no approval or revision change')
+    assert.equal((await reportThreadOf(prisma, chat.id)).reportThreadId, null, 'a chat-bound trigger stays in its chat')
+    assert.equal((await reportThreadOf(prisma, elsewhere.id)).reportThreadId, null)
+    assert.equal(await prisma.message.count({ where: { threadId: after.reportThreadId! } }), 0, 'no message')
+    await reconcileTriggerConversations(prisma)
+    assert.equal((await reportThreadOf(prisma, general.id)).reportThreadId, after.reportThreadId, 'idempotent')
+  })
+})

@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { isOccurrenceThread } from './agent-trigger-route.js'
 import { hashJsonValue } from '@nessie/runtime'
 import { PersonalInferenceAutomationGrantSchema, sameExecutorInferenceSource,
   type PersonalInferencePrincipal, type PersonalInferenceRunSnapshot } from '@nessie/schemas'
@@ -20,6 +21,12 @@ export const readPersonalAutomationGrant = async (
     binding: Pick<PersonalInferenceRunSnapshot, 'inferenceSource' | 'bindingId' | 'bindingRevision'
       | 'hostId' | 'modelName' | 'modelDigest'>;
     agentId: string; rootThreadId: string; rootChannelId: string;
+    /**
+     * The root run's occurrence thread (its delivery's `run_thread_id`), so a
+     * run where the automation reports is its own (D1). Null when the run has
+     * none recorded, and for a status read with no run: the target is asked.
+     */
+    rootOccurrenceThreadId: string | null;
     backgroundConsentRevision: number | null; authorizationRevision?: number;
   },
 ) => {
@@ -45,7 +52,9 @@ export const readPersonalAutomationGrant = async (
     || grant.backgroundConsentRevision !== input.backgroundConsentRevision
     || grant.definitionDigest !== personalAutomationDefinitionDigest(trigger)
     || trigger.targetChannelId !== null && trigger.targetChannelId !== input.rootChannelId
-    || (trigger.targetThreadId !== null ? trigger.targetThreadId !== input.rootThreadId
+    || (trigger.targetThreadId !== null
+      ? !isOccurrenceThread({ trigger, delivery: { runThreadId: input.rootOccurrenceThreadId },
+        run: { threadId: input.rootThreadId } })
       : trigger.targetChannelId === null)) return null
   return grant
 }

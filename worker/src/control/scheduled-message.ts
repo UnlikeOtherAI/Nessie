@@ -69,7 +69,9 @@ export const persistScheduledAgentMessage = async (
 export const deliverScheduledMessage = async (
   tx: Prisma.TransactionClient,
   input: {
-    trigger: { id: string; agentId: string; targetChannelId: string; targetThreadId: string }
+    trigger: { id: string; agentId: string; targetChannelId: string }
+    /** The occurrence's thread (`run_thread_id`): where the trigger reports, in its target's room. */
+    runThreadId: string
     deliveryId: string
     /** Private authorization evidence belongs to the delivery, outside recipient-visible metadata. */
     projectionGrantId?: string
@@ -79,7 +81,7 @@ export const deliverScheduledMessage = async (
 ): Promise<void> => {
   const { trigger } = input
   await persistScheduledAgentMessage(tx, { messageId: input.deliveryId, agentId: trigger.agentId,
-    channelId: trigger.targetChannelId, threadId: trigger.targetThreadId, organizationId: input.organizationId,
+    channelId: trigger.targetChannelId, threadId: input.runThreadId, organizationId: input.organizationId,
     message: input.message, ...(input.projectionGrantId ? {} : { metadata: { scheduledTriggerId: trigger.id } }) })
   await tx.agentTriggerDelivery.update({ where: { id: input.deliveryId },
     data: { status: 'delivered', deliveredAt: new Date(), result: { messageId: input.deliveryId,

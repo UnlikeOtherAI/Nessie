@@ -121,6 +121,7 @@ const triggerRowOf = (
       config,
       targetChannelId: live.targetChannelId,
       targetThreadId: live.targetThreadId,
+      reportThreadId: live.reportThreadId,
       installedByUserId: typeof installed === 'string' ? installed : null,
     },
   }
@@ -165,7 +166,9 @@ const settle = async (
     where: { id: input.deliveryId },
     data: skipped
       ? { status: 'skipped', errorMessage: input.skipReason ?? null, nextRetryAt: null, payload }
-      : { status: 'delivered', deliveredAt: input.fire.now, errorMessage: null, payload },
+      // The thread this occurrence was given, stamped in the transaction that queues it.
+      : { status: 'delivered', deliveredAt: input.fire.now, errorMessage: null, payload,
+        ...(input.threadId ? { runThreadId: input.threadId } : {}) },
   })
   if (!skipped) {
     await tx.agentTrigger.update({ where: { id: input.triggerId }, data: { lastFiredAt: input.fire.now } })
