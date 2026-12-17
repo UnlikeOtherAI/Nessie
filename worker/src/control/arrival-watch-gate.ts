@@ -13,12 +13,12 @@ import { emailReceiptPayloads } from './email-trigger-arrival-matching.js'
  */
 
 /** Delivered or waiting for its run: the arrival a one-shot watch was for. */
-const SPENT_DELIVERY_STATUSES = ['pending', 'delivered']
+const SPENT_DELIVERY_STATUSES = ['pending', 'delivered'] as const
 
 type Reader = Pick<PrismaClient, 'agentTriggerDelivery'>
 
 const hasSpentDelivery = async (db: Reader, triggerId: string): Promise<boolean> =>
-  await db.agentTriggerDelivery.count({ where: { triggerId, status: { in: SPENT_DELIVERY_STATUSES } } }) > 0
+  await db.agentTriggerDelivery.count({ where: { triggerId, status: { in: [...SPENT_DELIVERY_STATUSES] } } }) > 0
 
 export type OpenArrivalWatch = { watch: ArrivalWatch }
 
