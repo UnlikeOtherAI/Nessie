@@ -229,7 +229,7 @@ export const updateInternalEventTrigger = async (
     }),
     write: async (tx, resolution) => {
       const before = await tx.agentTrigger.findUniqueOrThrow({ where: { id: existing.id },
-        select: { config: true, targetChannelId: true, targetThreadId: true } })
+        select: { config: true, targetChannelId: true, targetThreadId: true, type: true } })
       await tx.agentTrigger.update({
         where: { id: existing.id },
         data: {

@@ -3,7 +3,9 @@ import { channelInTeamWhere } from '@nessie/db'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
 import { isDoneOneOffSchedule, liveTriggerWhere, stampCarriedAuthority } from '@nessie/team-admin'
-import { placeTriggerConversation, triggerReportThreadId } from '@nessie/team-admin/agent-source-conversation'
+import {
+  followTriggerDestination, placeTriggerConversation, triggerReportThreadId,
+} from '@nessie/team-admin/agent-source-conversation'
 import {
   admitScheduledTaskDisclosure, captureScheduledTaskDisclosure, readScheduledTaskDisclosure,
   TASK_DISCLOSURE_CONFIG_KEY,
@@ -358,11 +360,16 @@ const amendScheduledTask = async (
   // Compare the configuration read above so a concurrent amendment cannot be
   // overwritten. A scheduler claim also fences amendments: its finalization
   // otherwise could overwrite the new cadence using its earlier snapshot.
-  const updated = await context.prisma.agentTrigger.updateMany({
-    where: { ...owned, id, enabled: true, status: 'active', schedulerClaimId: null,
-      updatedAt: trigger.updatedAt, AND: [...owned.AND, { config: { equals: trigger.config ?? Prisma.JsonNull } }] },
-    data: { config: saved as Prisma.InputJsonValue, ...(input.name === undefined ? {} : { name }),
-      ...(parsed ? { nextRunAt, type: parsed.type } : {}) },
+  const { updated, placed } = await context.prisma.$transaction(async (tx) => {
+    const written = await tx.agentTrigger.updateMany({
+      where: { ...owned, id, enabled: true, status: 'active', schedulerClaimId: null,
+        updatedAt: trigger.updatedAt, AND: [...owned.AND, { config: { equals: trigger.config ?? Prisma.JsonNull } }] },
+      data: { config: saved as Prisma.InputJsonValue, ...(input.name === undefined ? {} : { name }),
+        ...(parsed ? { nextRunAt, type: parsed.type } : {}) },
+    })
+    // A one-off made to repeat gets its conversation now, as it would have at creation (D1).
+    const placed = written.count === 1 ? await followTriggerDestination(tx, { triggerId: id, before: trigger }) : null
+    return { updated: written, placed }
   })
   if (updated.count !== 1) {
     throw new Error('The scheduled task changed, was cancelled or is being dispatched. Read it again before amending it.')
@@ -371,7 +378,8 @@ const amendScheduledTask = async (
     inputSummary: name ?? instructions.slice(0, 80),
     outputPreview: `Updated scheduled task ${id}${name ? ` ("${name}")` : ''}. `
       + `Saved instructions: ${instructions}\nRuns ${describeStoredSchedule(config)}. `
-      + 'Destination and authorizer unchanged. '
+      + (placed?.created ? `Now that it repeats it reports into a conversation of its own (threadId=${placed.threadId}); `
+        + 'its runs do not see this chat. ' : 'Destination and authorizer unchanged. ')
       + (parsed ? `Next run: ${nextRunAt!.toISOString()}.` : 'Existing next run time preserved.'),
     toolName: 'schedule_task',
   }

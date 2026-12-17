@@ -30,7 +30,7 @@ export const ensureMailRoutingTrigger = async (
     const rule = await tx.agentTrigger.findFirst({ where: { id: input.explicitExistingId, agentId: input.agentId,
       AND: [{ config: { path: ['mailboxRouting', 'accountId'], equals: input.accountId } },
         { config: { path: ['mailboxRouting', 'teamId'], equals: origin.teamId } }] },
-    select: { id: true, config: true, enabled: true, status: true, retiredAt: true, targetChannelId: true,
+    select: { id: true, config: true, enabled: true, status: true, retiredAt: true, targetChannelId: true, type: true,
       targetThreadId: true, reportThreadId: true } })
     if (rule && !rule.retiredAt) {
       if (!rule.enabled || rule.status !== 'active' || !isJsonRecord(rule.config)

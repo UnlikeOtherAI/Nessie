@@ -1,9 +1,10 @@
-import { Prisma } from '@prisma/client'
+import { Prisma, type AgentTriggerType } from '@prisma/client'
 import { projectInTeamWhere, triggerSetUpBy } from '@nessie/db'
 import { soleReaderCandidateOf } from '@nessie/runtime'
 
 import { loadAgentDirectRoom, openRoomConversation, type AgentDirectRoom } from './agent-direct-room.js'
 import { isStandingTrigger, sourceTriggerCandidateSelect, triggerSkipsWhenEmpty } from './agent-source-trigger.js'
+import { isOneOffSchedule } from './trigger-done.js'
 import { AgentSourceConversationError, assertTransactionClient } from './agent-source-transaction.js'
 import { hasMailRoutingTrigger } from './mail-routing-trigger-access.js'
 
@@ -174,14 +175,15 @@ export const withoutUnchangedDestination = <T extends { targetChannelId?: string
 /** What a trigger was before an edit, for `followTriggerDestination`. */
 export type TriggerDestinationBefore = {
   config: unknown
+  type: AgentTriggerType
   targetChannelId: string | null
   targetThreadId: string | null
 }
 
 /**
  * After an edit in this transaction: a real destination edit (another room or
- * thread), or turning `skipWhenEmpty` off, opens a fresh conversation when the
- * trigger is a standing one in an agent DM. The database has already cleared
+ * thread), turning `skipWhenEmpty` off, or making a one-off repeat, opens a
+ * fresh conversation when the trigger is a standing one in an agent DM. The database has already cleared
  * the old route (`agent_trigger_report_thread_follows_target`). Any other edit
  * leaves the route alone, including a trigger that reports at its target
  * because it was set up before conversations existed.
@@ -189,17 +191,18 @@ export type TriggerDestinationBefore = {
 export const followTriggerDestination = async (
   tx: Tx,
   input: { triggerId: string; before: TriggerDestinationBefore; conversation?: TriggerConversationChoice },
-): Promise<void> => {
+): Promise<{ threadId: string | null; created: boolean } | null> => {
   const after = await tx.agentTrigger.findUnique({
     where: { id: input.triggerId },
-    select: { config: true, reportThreadId: true, targetChannelId: true, targetThreadId: true },
+    select: { config: true, reportThreadId: true, targetChannelId: true, targetThreadId: true, type: true },
   })
-  if (!after || after.reportThreadId) return
+  if (!after || after.reportThreadId) return null
   const moved = after.targetChannelId !== input.before.targetChannelId
     || after.targetThreadId !== input.before.targetThreadId
   const readsItsThreadNoLonger = triggerSkipsWhenEmpty(input.before.config) && !triggerSkipsWhenEmpty(after.config)
-  if (!moved && !readsItsThreadNoLonger) return
-  await placeTriggerConversation(tx, { triggerId: input.triggerId, conversation: input.conversation ?? 'own' })
+  const nowRepeats = isOneOffSchedule(input.before) && !isOneOffSchedule(after)
+  if (!moved && !readsItsThreadNoLonger && !nowRepeats) return null
+  return placeTriggerConversation(tx, { triggerId: input.triggerId, conversation: input.conversation ?? 'own' })
 }
 
 /** A source with no trigger thread of its own (D5), as a binding row names it. */

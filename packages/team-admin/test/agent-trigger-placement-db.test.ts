@@ -6,6 +6,7 @@ import {
 } from '../src/agent-source-conversation.js'
 import { mapTriggerRecord } from '../src/trigger-core.js'
 import { createAgentTrigger } from '../src/trigger-create.js'
+import { updateAgentTrigger } from '../src/trigger-lifecycle.js'
 import { TriggerConfigRefusalError } from '../src/trigger-config-refusal.js'
 import { createSourceTrigger, reportThreadOf, withSourceRoom } from './agent-source-conversation-fixture.js'
 
@@ -97,7 +98,7 @@ runDatabaseTest('a destination edit or skipWhenEmpty turned off opens a fresh co
     const first = await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: trigger.id, conversation: 'own' }))
     const edit = async (data: Record<string, unknown>) => prisma.$transaction(async (tx) => {
       const before = await tx.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id },
-        select: { config: true, targetChannelId: true, targetThreadId: true } })
+        select: { config: true, targetChannelId: true, targetThreadId: true, type: true } })
       await tx.agentTrigger.update({ where: { id: trigger.id }, data })
       await followTriggerDestination(tx, { triggerId: trigger.id, before })
     })
@@ -114,6 +115,23 @@ runDatabaseTest('a destination edit or skipWhenEmpty turned off opens a fresh co
     await edit({ config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
     const reopened = (await reportThreadOf(prisma, trigger.id)).reportThreadId
     assert.ok(reopened && reopened !== moved, 'turning it off opens one')
+  })
+})
+
+runDatabaseTest('an edit that makes a one-off repeat opens its conversation through the edit path', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const oneOff = await createSourceTrigger(prisma, seed, {
+      config: { mode: 'once', at: new Date(Date.now() + 3_600_000).toISOString(), createdByUserId: seed.personId },
+      targetThreadId: seed.chatId,
+    })
+    await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: oneOff.id, conversation: 'own' }))
+    assert.equal((await reportThreadOf(prisma, oneOff.id)).reportThreadId, null, 'a one-off answers in its chat')
+    const scope = { organizationId: seed.organizationId, triggerId: oneOff.id }
+    await updateAgentTrigger(prisma, scope, { config: { mode: null, at: null, cron: '0 9 * * 1' } })
+    const repeating = await reportThreadOf(prisma, oneOff.id)
+    assert.ok(repeating.reportThreadId && repeating.reportThreadId !== seed.chatId,
+      'once it repeats it gets a conversation of its own')
+    assert.equal(repeating.targetThreadId, seed.chatId, 'the approved address is untouched')
   })
 })
 
