@@ -238,14 +238,17 @@ const startTicketWork = async (
   })
   await queueTicketWorkRun(tx, { work: ref, trigger, event: described, deliveryId: input.deliveryId })
   // The work's card goes in the project conversation of whichever DM holds it:
-  // a private agent's home whoever started it, a shared agent's starter's DM,
-  // or nobody's (the handler decides). Only queued here: opening that
-  // conversation can lose a unique-key race, which would abort this pickup.
-  await enqueueQueueJob(tx, {
-    topic: TICKET_WORK_STARTED_ACK_TOPIC,
-    idempotencyKey: `ticket-work-started-ack:${work.id}`,
-    payload: { organizationId: trigger.organizationId, workId: work.id },
-  })
+  // a private agent's home whoever started it, a shared agent's starter's DM.
+  // A shared agent's unprompted work is nobody's, so nothing is queued for it.
+  // Only queued here: opening that conversation can lose a unique-key race,
+  // which would abort this pickup.
+  if (input.startedByUserId || privateChannelId) {
+    await enqueueQueueJob(tx, {
+      topic: TICKET_WORK_STARTED_ACK_TOPIC,
+      idempotencyKey: `ticket-work-started-ack:${work.id}`,
+      payload: { organizationId: trigger.organizationId, workId: work.id },
+    })
+  }
   return { outcome: 'started', workId: work.id }
 }
 
