@@ -24,9 +24,10 @@ export type SenderFacts =
   /**
    * A person in another Nessie team writing to Nessie Support: their
    * UnlikeOtherAI subject, or their Nessie user where there is none, so one
-   * person writing from two teams is one contact.
+   * person writing from two teams is one contact. Their email is the address
+   * the support team reads for them; the key is not.
    */
-  | { provider: 'nessie'; personKey: string; name: string | null }
+  | { provider: 'nessie'; personKey: string; name: string | null; email: string | null }
 
 type IdentityKey = {
   provider: 'email' | 'sms' | 'whatsapp' | 'instagram' | 'facebook' | 'web' | 'nessie'
@@ -96,7 +97,7 @@ const identityKeyFor = (
     if (!personKey) return null
     return {
       provider: 'nessie', providerScope: endpoint.id, senderKey: personKey,
-      senderLabel: trimmedOrNull(facts.name), handle: null,
+      senderLabel: trimmedOrNull(facts.name), handle: trimmedOrNull(facts.email)?.toLowerCase() ?? null,
     }
   }
   if (facts.provider === 'facebook') {

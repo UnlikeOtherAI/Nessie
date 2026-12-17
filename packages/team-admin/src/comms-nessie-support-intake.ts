@@ -99,6 +99,7 @@ export type NessieSupportIntakeResult =
 const openStream = async (tx: Tx, endpoint: NessieSupportEndpoint, reporter: NessieSupportReporterFacts, now: Date) => {
   const identity = await resolveContactIdentity(tx, endpoint, {
     provider: 'nessie', personKey: reporter.uoaSubject ?? `user:${reporter.userId}`, name: reporter.name,
+    email: reporter.email,
   }, now)
   const externalStreamId = `${reporter.organizationId}:${reporter.teamId}:${reporter.userId}`
   const customerAddress = reporter.email ?? `nessie:${reporter.userId}`

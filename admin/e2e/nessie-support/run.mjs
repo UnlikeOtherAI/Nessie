@@ -158,7 +158,12 @@ async function exercise(prisma, model, browser, seed) {
   // Who sent it, from which team: the customer details the reader opens.
   await petraPage.getByRole('button', { name: 'Customer details' }).click()
   await petraPage.getByText('Jana Novak').first().waitFor({ timeout: 60_000 })
-  await petraPage.getByTestId('nessie-support-reporter').getByText(seed.home.name, { exact: true }).waitFor()
+  const facts = petraPage.getByTestId('nessie-support-reporter')
+  await facts.getByText(seed.home.name, { exact: true }).waitFor()
+  // Jana is listed by her email and her device in plain words, never an internal key or a user agent.
+  await petraPage.getByText('jana@example.test', { exact: true }).first().waitFor({ timeout: 60_000 })
+  assert.equal(await petraPage.getByText(/^user:|^nessie:/).count(), 0)
+  assert.doesNotMatch(await facts.innerText(), /Mozilla/)
   await shot(petraPage, '04b-support-reporter')
 
   // 5. Petra replies from the Inbox, as any support-team member may.
@@ -169,6 +174,11 @@ async function exercise(prisma, model, browser, seed) {
   await petraPage.getByRole('button', { name: 'Send', exact: true }).click()
   await waitFor('the reply to reach Jana', async () =>
     (await prisma.feedback.findUniqueOrThrow({ where: { id: feedback.id } })).repliedAt)
+  // Sent, as Petra's Inbox shows it: the answer in the thread and an empty composer.
+  await petraPage.getByText(REPLY).first().waitFor({ timeout: 60_000 })
+  await waitFor('the composer to clear', async () => (await reply.inputValue()) === '' || null, 60_000)
+  await petraPage.getByText('From Nessie Support → Jana Novak').waitFor()
+  await settled(petraPage)
   await shot(petraPage, '05-support-replied')
 
   // 6. Jana: the card says they replied, and the Nessie Support DM holds the answer.

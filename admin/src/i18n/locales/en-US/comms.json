@@ -595,7 +595,7 @@
     },
     "sms": "SMS",
     "web": "Website chat",
-    "nessie": "Nessie Support"
+    "nessie": "Nessie"
   },
   "sort": {
     "label": "Sort conversations",

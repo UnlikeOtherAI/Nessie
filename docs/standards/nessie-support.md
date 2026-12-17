@@ -71,14 +71,17 @@ that conversation sees only the reporter's name and whether it was reported.
   message) is filed by `intakeNessieSupportMessage` on the support team's
   `nessie` Clients channel, created on first use with `audience: team`. One
   stream per reporter per team; one contact per person, keyed by their UOA
-  subject. A resolved conversation is followed by a new one; the direct
-  message keeps the whole history.
+  subject and listed under their email (the identity's `handle`), never the
+  key. A resolved conversation is followed by a new one; the direct message
+  keeps the whole history.
 - **Reporter facts** (`CommsNessieSupportLink`): name, email, team, company and
-  what came with the newest report, shown beside the conversation in the Inbox.
+  what came with the newest report, shown beside the conversation in the Inbox
+  (the device as "Chrome on Windows PC", its user agent on hover).
   This is our own customer data about people who wrote to us; Nessie's product
   tables for the reporter's own team still hold only the UOA reference.
 - **Replies** (`comms-nessie-support-reply.ts`, `api/src/services/comms/nessie-support-reply.ts`):
-  a person on the support team answers from the Inbox. The answer is posted
+  a person on the support team answers from the Inbox; the composer names the
+  reporter, not their email, because the answer is not an email. It is posted
   into the reporter's direct message as Nessie Support in the same transaction
   that settles it `sent`, with a push to the reporter, and their report cards
   turn to **They replied**. Agents do not answer on this channel.

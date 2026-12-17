@@ -17051,7 +17051,7 @@ model CommsContactIdentity {
   senderKey      String                @map("sender_key")
   senderLabel    String?               @map("sender_label")
   nameKey        String?               @map("name_key") // folded senderLabel, suggestions.md §1.1
-  handle         String? // instagram username, lower-cased
+  handle         String? // instagram username, or a Nessie customer's email; lower-cased
   firstSeenAt    DateTime              @map("first_seen_at")
   lastSeenAt     DateTime              @map("last_seen_at")
   judgedAt       DateTime?             @map("judged_at") // shortlist walked, suggestions.md §6.4

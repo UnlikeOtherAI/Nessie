@@ -11,7 +11,7 @@ import { formatRelativeTime } from '../../../i18n/formatters'
 import { QueryState } from '../../shared/QueryState'
 import { ContactDialogs } from './contacts/ContactDialogs'
 import { ContactNotices } from './contacts/ContactNotices'
-import { contactHomePath, standingEndpoint } from './contacts/contact-presentation'
+import { channelKey, contactHomePath, standingEndpoint } from './contacts/contact-presentation'
 import { identityLinkLabel } from './contacts/IdentityRow'
 import { customerLastActiveAt } from './customer-activity'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
@@ -128,7 +128,7 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
               {streamIdentities.map(({ stream, identity }) => identity ? (
                 // casey@acme.example → Casey Morgan · Change
                 <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5" key={stream.id}>
-                  <span className="min-w-0 break-all font-medium text-[color:var(--tx)]">{identity.senderKey}</span>
+                  <span className="min-w-0 break-all font-medium text-[color:var(--tx)]">{channelKey(identity)}</span>
                   <span aria-hidden="true" className="text-[color:var(--tx3)]">→</span>
                   <span className="text-[color:var(--tx2)]">
                     {identity.assignment?.status === 'ready' && identity.assignment.label

@@ -167,6 +167,11 @@ runDatabaseTest('a report travels from an agent’s card to Nessie Support and t
     assert.equal(link.teamName, 'Harbour Books team')
     assert.equal(link.organizationName, 'Harbour Books')
     assert.deepEqual(link.provenance, provenance)
+    // The support team reads the contact by its email; the UOA subject is only the key.
+    const stream = await prisma.commsStream.findFirstOrThrow({
+      where: { endpointId: filed.endpointId }, select: { identity: { select: { handle: true, senderLabel: true } } },
+    })
+    assert.deepEqual(stream.identity, { handle: 'jana@harbour.example', senderLabel: 'Jana Nováková' })
     // A report rings whoever answers the channel; nobody has answered, so there is no CRM identity to write as.
     const alerts = await prisma.queueJob.findMany({ where: { topic: COMMS_ATTENTION_ALERT_TOPIC,
       idempotencyKey: `clients-attention:nessie-support-report:${filed.messageId}` } })
