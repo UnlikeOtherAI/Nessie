@@ -37,9 +37,14 @@ export const registerKnowledgeWorkbookProgressRoutes = (app: FastifyInstance, de
     if (!await requireAgentCoreDocumentEditAuthority(deps, actor, pageId, reply)) return reply
     try {
       const source = await progress.source(actor, pageId, body.sourceVersionId)
+      const observed = { id: body.sourceVersionId, draftRevision: source.draftRevision }
+      if (!hasFileDraftRevision(source, body.sourceDraftRevision ?? 0)) {
+        throw new KnowledgePageRevisionConflictError(page.revision)
+      }
       if (body.progressPageId) {
-        await progress.resolve(actor, page, body.sourceVersionId, body.sheet, undefined, {
-          sourceVersionId: body.sourceVersionId, sheet: body.sheet, progressPageId: body.progressPageId,
+        await progress.resolve(actor, page, observed, body.sheet, undefined, {
+          sourceVersionId: body.sourceVersionId, sourceDraftRevision: source.draftRevision,
+          sheet: body.sheet, progressPageId: body.progressPageId,
         })
         const opened = await deps.fileService.openStream(source.attachmentId, actor.tenant.organizationId)
         if (!opened) throw new TaskSetSourceError('source_unavailable', 'The original workbook bytes are unavailable.')
@@ -47,7 +52,8 @@ export const registerKnowledgeWorkbookProgressRoutes = (app: FastifyInstance, de
       }
       const metadata = { ...page.metadata }
       if (body.progressPageId) metadata.workbookProgress = {
-        sourceVersionId: body.sourceVersionId, sheet: body.sheet, progressPageId: body.progressPageId,
+        sourceVersionId: body.sourceVersionId, sourceDraftRevision: source.draftRevision,
+        sheet: body.sheet, progressPageId: body.progressPageId,
       }
       else delete metadata.workbookProgress
       const saved = await access.provider.updatePage(pageId, { organizationId: actor.tenant.organizationId,
@@ -86,7 +92,8 @@ export const registerKnowledgeWorkbookProgressRoutes = (app: FastifyInstance, de
       if (!hasFileDraftRevision(source, query.draftRevision)) {
         return sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', 'The workbook version changed.')
       }
-      const linked = await progress.resolve(actor, page, versionId, query.sheet ?? '')
+      const observed = { id: versionId, draftRevision: source.draftRevision }
+      const linked = await progress.resolve(actor, page, observed, query.sheet ?? '')
       if (!linked) return sendApiError(reply, 404, 'WORKBOOK_PROGRESS_NOT_FOUND', 'Link a progress spreadsheet first')
       const opened = await deps.fileService.openStream(source.attachmentId, actor.tenant.organizationId)
       if (!opened) throw new TaskSetSourceError('source_unavailable', 'The original workbook bytes are unavailable.')
@@ -104,7 +111,13 @@ export const registerKnowledgeWorkbookProgressRoutes = (app: FastifyInstance, de
         if (current.draftRevision !== source.draftRevision) {
           throw new KnowledgePageRevisionConflictError(current.draftRevision)
         }
-        await progress.verify(actor, page, versionId, query.sheet ?? '', undefined, linked.reference.versionId)
+        const currentPage = await access.provider.getPage(actor.tenant.organizationId, pageId)
+        const verified = currentPage && await progress.verify(
+          actor, currentPage, observed, query.sheet ?? '', undefined, linked.reference.versionId,
+        )
+        if (verified?.reference.pageId !== linked.reference.pageId) {
+          throw new KnowledgePageRevisionConflictError(currentPage?.revision ?? page.revision)
+        }
       }, linked.disclosure)
       const download = createReadStream(path)
       const completedDirectory = directory

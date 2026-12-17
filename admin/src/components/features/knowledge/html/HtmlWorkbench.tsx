@@ -70,8 +70,8 @@ export const HtmlWorkbench = ({
   const [width, setWidth] = useTabParam('htmlWidth', HTML_PREVIEW_WIDTHS, 'full')
   const canEdit = canWrite && Boolean(onSave)
   const {
-    canResolvePreview, change, conflict, draft, endPageEdit, flush, pending, previewConflict,
-    previousReconciliation, resolvePreviewConflict, retry, revision, startPageEdit, state, takePageEdit,
+    canResolveConflict, change, conflict, draft, endPageEdit, flush, pending, heldConflict,
+    previousReconciliation, resolveConflict, retry, revision, startPageEdit, state, takePageEdit,
   } = useHtmlAutosave({ canEdit, onConflict, onSave, onSaved, version })
   // The text the page is drawn from while its text is edited there: it holds still under the typing.
   const [held, setHeld] = useState<string | null>(null)
@@ -193,7 +193,7 @@ export const HtmlWorkbench = ({
           {presence ? <PresenceStrip presence={presence} /> : null}
           {status ? <span className="html-workbench-status">{status}</span>
             : canEdit ? <SaveStatus error={conflict ? common('autosave.conflict') : null}
-              onRetry={canResolvePreview && showCode ? resolvePreviewConflict : conflict ? undefined : retry} state={conflict ? 'failed' : state} /> : null}
+              onRetry={canResolveConflict && showCode ? resolveConflict : conflict ? undefined : retry} state={conflict ? 'failed' : state} /> : null}
           {canEdit && showPreview && !interactive ? <>
             {textEdit ? <>
               <button className="admin-button admin-button-secondary admin-button-compact" type="button"
@@ -214,8 +214,8 @@ export const HtmlWorkbench = ({
       </div>
       {previousReconciliation !== null ? <textarea aria-label={common('autosave.conflict')}
         className="w-full font-mono" readOnly rows={4} value={previousReconciliation} /> : null}
-      {previewConflict !== null ? <textarea aria-label={t('htmlWorkbench.editText')}
-        className="w-full font-mono" readOnly rows={4} value={previewConflict} /> : null}
+      {heldConflict !== null ? <textarea aria-label={t(heldConflict.source === 'preview' ? 'htmlWorkbench.editText' : 'htmlWorkbench.code')}
+        className="w-full font-mono" readOnly rows={4} value={heldConflict.text} /> : null}
       <div className="html-workbench-panes" data-view={view}>
         {codeOpened ? <div className="html-code-editor" hidden={!showCode}
           onBlur={(event) => {

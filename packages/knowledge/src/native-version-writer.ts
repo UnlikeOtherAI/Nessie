@@ -1,5 +1,6 @@
 import { currentVersionOrder } from './version-order.js'
 import { activeDraft, writeDraft } from './active-draft.js'
+import { invalidateKnowledgePublication } from './publication-review.js'
 import { assertPackageContent } from './document-package.js'
 import { SPREADSHEET_ENGINE_VERSION } from '@nessie/schemas'
 import { lockSpreadsheetPage } from './spreadsheet/head.js'
@@ -359,6 +360,7 @@ export const updatePageInTransaction = async (
     }
     return fetchPage(tx, input.organizationId, pageId)
   }
+  if (!written) await invalidateKnowledgePublication(tx, existing)
   const updated = await tx.knowledgePage.updateMany({
     where: {
       id: pageId,

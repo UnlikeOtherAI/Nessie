@@ -63,21 +63,22 @@ the attachment's charged scope from the storage ledger.
 
 Connected editors refresh when either the head ID or its draft revision
 changes. Until the matching body arrives, a directory notification leaves the
-cached write revision paired with the older bytes. If an HTML preview edit
-overlaps another edit, automatic saving pauses. The preview edit remains
-available while the editor reconciles the source in Code and retries. A further
-revision requires fresh reconciliation. If the changes overlap again, Code shows
+cached write revision paired with the older bytes. Overlapping edits in HTML
+Preview or Code pause automatic saving. The unsaved edit remains available
+while the editor reconciles the source in Code and retries. A further revision
+requires fresh reconciliation. If the changes overlap again, Code shows
 the latest source and retains the earlier reconciliation separately. Exact-version
 file links read retained revisions directly, including revisions hidden from the
 version history.
 
 File previews authorize one version snapshot and read the attachment from
 that snapshot. Section continuations carry the same draft revision. A
-mismatch asks the reader to reopen the file.
+mismatch asks the reader to reopen the file. A workbook's progress link applies
+only to its saved source version and draft revision, including on export.
 
 A pending publication card is bound to the page, space, version and revision
 that were submitted. Repeating the same request reuses the pending card in its
-original conversation. An edit invalidates that request. Ask again to submit
+original conversation. A save that advances the page revision invalidates the request. Ask again to submit
 the latest draft. A click on the earlier card returns a conflict and cannot
 publish the newer draft.
 

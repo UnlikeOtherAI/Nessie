@@ -132,6 +132,45 @@ export const verifyTwoPeople = async ({ browser, ownerToken, projectId, shots, s
     await savedWhen(text => text.includes('Date: confirmed Monday with Alex'), 'fresh reconciliation')
     console.log('knowledge-html e2e: a third edit required fresh reconciliation and kept both earlier texts')
 
+    // Keep Alex's first request in flight while Dana saves an overlapping Code edit.
+    const routePath = `**/api/v1/knowledge/pages/${file.id}/file-version`
+    let resume
+    const gate = new Promise(resolve => { resume = resolve })
+    const holdSave = async route => {
+      if (route.request().method() === 'POST') await gate
+      await route.continue()
+    }
+    await alexs.page.route(routePath, holdSave)
+    try {
+      await danas.page.locator('.cm-content').getByText('Date: confirmed Monday with Alex').waitFor()
+      const request = alexs.page.waitForRequest(req => req.method() === 'POST' && req.url().endsWith('/file-version'))
+      await replacePreviewLine(alexs.page, alexs.page.locator('.cm-line').getByText('Date: confirmed Monday with Alex'),
+        '<p>Date: Alex suggests Tuesday</p>')
+      await request
+      await replacePreviewLine(danas.page, danas.page.locator('.cm-line').getByText('Date: confirmed Monday with Alex'),
+        '<p>Date: Dana confirms Wednesday</p>')
+      const remoteCode = await savedWhen(text => text.includes('Dana confirms Wednesday'), 'the overlapping Code save')
+      const heldCode = workbench.getByRole('textbox', { name: 'Code', exact: true })
+      await heldCode.waitFor()
+      assert.match(await heldCode.inputValue(), /Alex suggests Tuesday/)
+      const refusal = alexs.page.waitForResponse(res => res.request().method() === 'POST'
+        && res.url().endsWith('/file-version') && res.status() === 409)
+      resume()
+      await refusal
+      await alexs.page.unroute(routePath, holdSave)
+      await replacePreviewLine(alexs.page, alexs.page.locator('.cm-line').getByText('Date: Dana confirms Wednesday'),
+        '<p>Date: Dana and Alex confirm Wednesday</p>')
+      await retry.waitFor()
+      await new Promise(resolve => setTimeout(resolve, 1_100))
+      assert.equal((await latest()).draftRevision, remoteCode.draftRevision, 'typing did not resume autosave')
+      await retry.click()
+      await savedWhen(text => text.includes('Dana and Alex confirm Wednesday'), 'explicit Code reconciliation')
+      await heldCode.waitFor({ state: 'hidden' })
+    } finally {
+      resume()
+      await alexs.page.unroute(routePath, holdSave)
+    }
+
     // Dana leaves the code: she is no longer named as editing.
     await danas.page.getByTestId('html-view-preview').click()
     await alexs.page.getByText('Dana Rivera is editing').waitFor({ state: 'detached' })

@@ -139,7 +139,7 @@ export const useWorkbookFilePreview = (pageId?: string,
       <p className="text-sm text-[color:var(--tx3)]">{t('workbook.originalHelp')}</p>
       {data?.progress?.state === 'ready' ? <p className="text-xs text-[color:var(--tx3)]">{t('workbook.progressCopyHelp')}</p> : null}
       {progressOpen && options && versionId && data ? <WorkbookProgressDialog page={options.page} sheet={data.sheet}
-        versionId={versionId} onClose={() => setProgressOpen(false)}
+        versionId={versionId} draftRevision={draftRevision} onClose={() => setProgressOpen(false)}
         linked={Boolean(options.page.metadata?.workbookProgress)} current={data.progress?.state === 'ready' ? data.progress : undefined} /> : null}
       {query.isError ? (
         <div className="flex flex-wrap items-center gap-3" role="alert">

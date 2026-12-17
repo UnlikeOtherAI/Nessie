@@ -36,6 +36,19 @@ dbTest('repeat requests publish only the newest revision, with one pending card 
   assert.equal((await f.read()).publishedVersion?.body, 'Two')
 })
 
+dbTest('changing page metadata expires the pending approval without rewriting the draft', async t => {
+  const f = await fixture(t)
+  const approval = await f.ask()
+  const updated = await f.provider.updatePage(f.page.id, {
+    ...f.author, expectedRevision: f.page.revision, metadata: { reviewNote: 'Updated context' },
+  })
+  assert.equal(updated?.latestVersion?.id, f.page.latestVersion?.id)
+  assert.equal(updated?.latestVersion?.draftRevision, f.page.latestVersion?.draftRevision)
+  assert.equal((await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approval } })).status, 'expired')
+  const stale = await resolveApprovalRequest(f.prisma, approval, f.resolver, 'approved')
+  assert.equal(stale && 'error' in stale && stale.error, 'DOCUMENT_REVIEW_REQUIRED')
+})
+
 dbTest('a superseded draft attachment is deleted through FileService while the published file is retained', async t => {
   const f = await draftFixture(t)
   const page = await f.provider.getPage(f.org.id, f.pageId)

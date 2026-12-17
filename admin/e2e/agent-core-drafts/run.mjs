@@ -127,7 +127,8 @@ try {
       todosEnabled: false, systemPrompt: 'Retired source must not reach a header action.', lastActivityAt: stamp, createdAt: stamp, updatedAt: stamp,
       channelIds: [fixture.ids.channel], teamId: fixture.ids.team })
     await context.route('**/api/**', async route => {
-      const path = new URL(route.request().url()).pathname
+      const url = new URL(route.request().url())
+      const path = url.pathname
       const json = data => route.fulfill({ json: { data } })
       const visibleRecord = { ...record, ownerUserId: actor === actors[0] ? fixture.ids.user : owner.id }
       if (path === '/api/auth/me') return json({
@@ -145,7 +146,7 @@ try {
       const method = route.request().method()
       if (path === agentPath + '/docs' || path === agentPath + '/core-documents/reconcile'
         || (path === agentPath && method === 'PUT')) {
-        const result = await wire.inject({ method, url: path,
+        const result = await wire.inject({ method, url: path + url.search,
           ...(method === 'GET' ? {} : { payload: route.request().postDataJSON() }) })
         if (method === 'PUT') updates.push(result.statusCode)
         if (result.statusCode >= 400) console.log('Route response', result.statusCode, result.body.slice(0, 300))
@@ -154,7 +155,7 @@ try {
       if (path === agentPath) return json(visibleRecord)
       const pagePath = `/api/v1/knowledge/pages/${pageId}`
       if (path === pagePath || path === pagePath + '/versions' || path.startsWith(pagePath + '/versions/')) {
-        const response = await wire.inject({ method, url: path })
+        const response = await wire.inject({ method, url: path + url.search })
         if (path.endsWith('/download')) downloads.push(path.split('/').at(-2))
         return route.fulfill({ status: response.statusCode, contentType: response.headers['content-type'],
           body: response.rawPayload })

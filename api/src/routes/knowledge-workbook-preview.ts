@@ -41,7 +41,7 @@ export const registerKnowledgeWorkbookPreviewRoutes = (app: FastifyInstance, dep
       const result = await readWorkbookPreview(opened.stream, query)
       reply.header('Cache-Control', 'private, no-store')
       try {
-        const linked = await progress.resolve(actor, page, versionId, result.sheet,
+        const linked = await progress.resolve(actor, page, version, result.sheet,
           { first: query.firstRow, last: query.firstRow + query.limit - 1 })
         return createApiResponse({ ...result, progress: linked?.reference ?? { state: 'none' },
           rows: linked ? applyWorkbookRowProgress(result.rows, linked.rows, result.keyColumn) : result.rows })
