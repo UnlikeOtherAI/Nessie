@@ -1485,5 +1485,6 @@
       "note": "Agent {{agent}} si to přečte v dalším kroku · zůstane v jeho myšlenkovém postupu",
       "notRead": "Agent {{agent}} si to nepřečetl"
     }
-  }
+  },
+  "guestAgentsNotice": "Agenti zatím hostům neodpovídají. Vaše zprávy vidí lidé v této místnosti."
 }
