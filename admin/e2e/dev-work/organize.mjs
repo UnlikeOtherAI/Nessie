@@ -88,8 +88,11 @@ try {
       assert.equal(await main.getByRole('button', { name: /Checkout rewrite|No group/ }).count(), 0)
       await page.goto(url(theme, 'live', '/dev/work/10000000-0000-4000-8000-000000000002'), { timeout: 120_000 })
       await main.getByRole('button', { name: 'Actions for Implement column menu labels' }).click()
-      assert.equal(await page.getByRole('menuitem', { name: /Settle/ }).getAttribute('aria-disabled'), 'true')
-      await page.getByText('NES-413 still uses it').waitFor()
+      for (const name of [/^Settle/, /^Archive/]) {
+        const protectedAction = page.getByRole('menuitem', { name })
+        assert.equal(await protectedAction.getAttribute('aria-disabled'), 'true')
+        await protectedAction.getByText('NES-413 still uses it', { exact: true }).waitFor()
+      }
       await page.keyboard.press('Escape')
       const superseded = () => main.getByRole('button', { name: 'Actions for Superseded column menu session' }).click()
       await superseded()
