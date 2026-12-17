@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 
 import { PrismaClient } from '@prisma/client'
 import { ticketWorkQuestionKey } from '@nessie/executor-manage'
-import { privateAgentHomeKey, TICKET_WORK_NEWS_METADATA_KEY } from '@nessie/schemas'
+import { privateAgentHomeKey, TICKET_WORK_NEWS_METADATA_KEY, type TicketWorkNewsEvent } from '@nessie/schemas'
+import { ensureDefaultThread, ensurePrivateAgentHome } from '@nessie/team-admin'
 import {
   postTicketWorkNews, reconcileTicketWorkCards, ticketWorkCardMessageId, ticketWorkNewsMessageId,
 } from '@nessie/team-admin/ticket-work-conversation'
@@ -31,7 +32,7 @@ const work = async (prisma: PrismaClient, s: TicketWorkSeed, title: string, inpu
   } })
 }
 
-const news = (prisma: PrismaClient, s: TicketWorkSeed, workId: string, event: 'question' | 'finished', key: string) =>
+const news = (prisma: PrismaClient, s: TicketWorkSeed, workId: string, event: TicketWorkNewsEvent, key: string) =>
   prisma.$transaction((tx) => postTicketWorkNews(tx, { organizationId: s.organizationId, workId, event, key, push: 'normal' }))
 
 const cardsOf = (prisma: PrismaClient, workId: string) => prisma.message.findMany({
@@ -46,18 +47,22 @@ runDatabaseTest('tickets of one project share a conversation, news before the ca
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
-  const login = await work(prisma, s, 'Fix login redirect', { startedByUserId: s.editorId })
+  // A question posts only while it is the work's open one (`awaitingAnswerAt` is its key).
+  const asked = new Date('2026-12-17T08:00:00.000Z')
+  const firstKey = ticketWorkQuestionKey(asked)
+  const login = await work(prisma, s, 'Fix login redirect', { startedByUserId: s.editorId, awaitingAnswerAt: asked })
   const invoices = await work(prisma, s, 'Export invoices', { startedByUserId: s.editorId })
 
   // News arrives before the card's own job: it writes the card quietly, then itself under it.
-  assert.equal(await news(prisma, s, login.id, 'question', 'question:1'), 'posted')
+  assert.equal(await news(prisma, s, login.id, 'question', firstKey), 'posted')
   const [card, ...extra] = await cardsOf(prisma, login.id)
   assert.ok(card)
   assert.equal(extra.length, 0)
   assert.equal(card.id, ticketWorkCardMessageId(login.id, card.threadId))
   assert.equal(await pushesFor(prisma, card.id), 0, 'the card written by news does not push')
-  const question = await prisma.message.findUniqueOrThrow({ where: { id: ticketWorkNewsMessageId(login.id, 'question:1') } })
+  const question = await prisma.message.findUniqueOrThrow({ where: { id: ticketWorkNewsMessageId(login.id, firstKey) } })
   assert.deepEqual([question.rootMessageId, question.threadId, question.role], [card.id, card.threadId, 'assistant'])
+  assert.equal(question.content, 'I asked a question on `Fix login redirect` and I\'m waiting for an answer on the ticket.')
   assert.equal(await pushesFor(prisma, question.id), 1)
   assert.equal(await acknowledgeTicketWorkStarted(prisma, { organizationId: s.organizationId, workId: login.id }),
     'already_posted', 'the started job finds the card the news wrote')
@@ -79,12 +84,15 @@ runDatabaseTest('tickets of one project share a conversation, news before the ca
   const moved = await prisma.thread.create({ data: { channelId: binding.channelId, agentId: s.agentId,
     startedByUserId: s.editorId } })
   await prisma.agentConversationBinding.update({ where: { id: binding.id }, data: { threadId: moved.id } })
-  assert.equal(await news(prisma, s, login.id, 'question', 'question:2'), 'posted')
+  const askedAgain = new Date('2026-12-17T08:30:00.000Z')
+  const secondKey = ticketWorkQuestionKey(askedAgain)
+  await prisma.agentTicketWork.update({ where: { id: login.id }, data: { awaitingAnswerAt: askedAgain } })
+  assert.equal(await news(prisma, s, login.id, 'question', secondKey), 'posted')
   const fresh = await prisma.message.findUniqueOrThrow({ where: { id: ticketWorkCardMessageId(login.id, moved.id) } })
-  const second = await prisma.message.findUniqueOrThrow({ where: { id: ticketWorkNewsMessageId(login.id, 'question:2') } })
+  const second = await prisma.message.findUniqueOrThrow({ where: { id: ticketWorkNewsMessageId(login.id, secondKey) } })
   assert.deepEqual([second.threadId, second.rootMessageId], [moved.id, fresh.id])
   assert.equal(await prisma.message.count({ where: { rootMessageId: card.id } }), 1, 'the old card keeps only its own news')
-  assert.equal(await news(prisma, s, login.id, 'question', 'question:1'), 'already_posted',
+  assert.equal(await news(prisma, s, login.id, 'question', firstKey), 'already_posted',
     'a retry of news written before the move does not post it again in the new conversation')
 
   // A restarted ticket is new work: a card of its own.
@@ -107,6 +115,11 @@ runDatabaseTest('a private agent\'s unprompted work is carded in its owner\'s ho
     ownerUserId: s.editorId, name: 'Ondrej’s helper', visibility: 'private' } })
   const theirs = await prisma.agent.create({ data: { organizationId: s.organizationId, teamId: s.teamId,
     ownerUserId: s.outsiderId, name: 'Visitor’s helper', visibility: 'private' } })
+  // Each private agent has the home it is provisioned with; the card goes only there.
+  for (const agent of [mine, theirs]) {
+    await ensurePrivateAgentHome(prisma, { agentId: agent.id, label: agent.name, organizationId: s.organizationId,
+      ownerUserId: agent.ownerUserId!, teamId: s.teamId })
+  }
 
   const unprompted = await work(prisma, s, 'Tidy the backlog', { agentId: mine.id, startedByUserId: null })
   assert.equal(await acknowledgeTicketWorkStarted(prisma, { organizationId: s.organizationId, workId: unprompted.id }), 'posted')
@@ -137,7 +150,16 @@ runDatabaseTest('a private agent\'s unprompted work is carded in its owner\'s ho
   // Reconcile: live private-agent work gets its card and its open question, quietly, once.
   const asked = new Date('2026-12-16T09:00:00.000Z')
   const waiting = await work(prisma, s, 'Which locale?', { agentId: mine.id, startedByUserId: null, awaitingAnswerAt: asked })
-  await reconcileTicketWorkCards(prisma)
+  // Work whose card is the General one written before gets nothing from reconcile, not even its question.
+  const legacy = await work(prisma, s, 'Carded long ago', { agentId: mine.id, startedByUserId: null,
+    awaitingAnswerAt: asked })
+  await prisma.message.create({ data: { id: legacy.id, threadId: await ensureDefaultThread(prisma, home.id),
+    role: 'assistant', agentId: mine.id, content: 'Started work on "Carded long ago".',
+    metadata: { ticketWorkStarted: { schemaVersion: 1, workId: legacy.id, taskId: legacy.taskId } } } })
+  const scope = { organizationIds: [s.organizationId] }
+  await reconcileTicketWorkCards(prisma, scope)
+  assert.equal((await cardsOf(prisma, legacy.id)).length, 1)
+  assert.equal(await prisma.message.count({ where: { id: ticketWorkNewsMessageId(legacy.id, ticketWorkQuestionKey(asked)) } }), 0)
   const [reconciled] = await cardsOf(prisma, waiting.id)
   assert.ok(reconciled)
   const questionId = ticketWorkNewsMessageId(waiting.id, ticketWorkQuestionKey(asked))
@@ -147,6 +169,6 @@ runDatabaseTest('a private agent\'s unprompted work is carded in its owner\'s ho
     taskId: waiting.taskId, event: 'question' } })
   assert.equal(await pushesFor(prisma, reconciled.id) + await pushesFor(prisma, questionId), 0, 'no push')
   const before = await prisma.message.count({ where: { thread: { channelId: home.id } } })
-  await reconcileTicketWorkCards(prisma)
+  await reconcileTicketWorkCards(prisma, scope)
   assert.equal(await prisma.message.count({ where: { thread: { channelId: home.id } } }), before, 'a second run writes nothing')
 })

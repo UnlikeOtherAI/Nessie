@@ -27,7 +27,9 @@ import {
 // message the person typed on their own live turn, word for word, as a plain
 // steer by them that names its work record — only while they can edit the
 // board, only inside a card's exchange to that card's work, and only when it
-// would wake the work. Everything else is refused with nothing written.
+// would wake the work. One steer per message and workspace: a retry or a
+// restarted turn answers with the first. Everything else is refused with
+// nothing written.
 
 type Turn = { context: BuiltinToolRuntimeContext; messageId: string; runId: string }
 
@@ -38,12 +40,14 @@ type Turn = { context: BuiltinToolRuntimeContext; messageId: string; runId: stri
 const liveTurn = async (prisma: PrismaClient, s: TicketWorkSeed, input: {
   userId: string
   words: string
-  replyRootMessageId?: string
+  /** The card the person replied under: the reply is in the card's own thread. */
+  card?: { id: string; threadId: string }
   restricted?: boolean
 }): Promise<Turn> => {
-  const thread = await prisma.thread.create({ data: { channelId: s.channelId, agentId: s.agentId,
-    startedByUserId: input.userId } })
-  const root = input.replyRootMessageId
+  const threadId = input.card?.threadId ?? (await prisma.thread.create({ data: { channelId: s.channelId,
+    agentId: s.agentId, startedByUserId: input.userId } })).id
+  const thread = { id: threadId }
+  const root = input.card?.id
   const message = await prisma.message.create({ data: {
     threadId: thread.id, role: 'user', userId: input.userId, content: input.words,
     metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP },
@@ -55,6 +59,9 @@ const liveTurn = async (prisma: PrismaClient, s: TicketWorkSeed, input: {
   }
   const run = await prisma.run.create({ data: { agentId: s.agentId, threadId: thread.id, status: 'running',
     triggerMessageId: message.id, ...(root ? { replyRootMessageId: root } : {}) } })
+  // The person's own turn is open on the run, as `openRunRequestedReads` opens it.
+  const consumedSources = createConsumedSourceSink()
+  consumedSources.openRequestedReads({ messageId: message.id, scopeKeys: new Set(), userId: input.userId })
   const context = {
     actorContext: {
       actor: { actorId: input.userId, actorType: 'user', roles: ['member'] },
@@ -64,7 +71,7 @@ const liveTurn = async (prisma: PrismaClient, s: TicketWorkSeed, input: {
     agentId: s.agentId,
     agentKind: 'shared',
     channel: { id: s.channelId, organizationId: s.organizationId, projectId: s.projectId },
-    consumedSources: createConsumedSourceSink(),
+    consumedSources,
     ledgerIdentity: null,
     prisma,
     realtimeTransport: { publishWs: async () => undefined },
@@ -153,25 +160,36 @@ runDatabaseTest('a steer is refused for a non-editor, withdrawn rights, restrict
   }
 
   // Somebody who cannot edit the board (the visitor is in no project).
-  await refusedWith(await liveTurn(prisma, s, { userId: s.outsiderId, words: 'ship it' }), loginWork.threadId,
-    /can edit this ticket's board/)
+  // Somebody outside the work's project: refused by the workspace's own admission, before any ticket is named.
+  const outsider = await send(await liveTurn(prisma, s, { userId: s.outsiderId, words: 'ship it' }), loginWork.threadId)
+  assert.match(outsider.outputPreview, /unavailable/)
+  assert.doesNotMatch(outsider.outputPreview, new RegExp(login.id))
   // Restricted content of its own.
   await refusedWith(await liveTurn(prisma, s, { userId: s.editorId, words: 'use the Q3 numbers', restricted: true }),
     loginWork.threadId, /restricted content/)
   // A run that is no longer live.
   const stale = await liveTurn(prisma, s, { userId: s.editorId, words: 'yes' })
   await prisma.run.update({ where: { id: stale.runId }, data: { status: 'completed' } })
-  await refusedWith(stale, loginWork.threadId, /Only the message the person just typed/)
+  await refusedWith(stale, loginWork.threadId, /Only the one message the person just typed/)
 
   // Under the invoice ticket's card, the login ticket is not this exchange's.
   const invoiceCard = await cardFor(prisma, s, invoiceWork)
   await refusedWith(await liveTurn(prisma, s, { userId: s.editorId, words: 'yes, go ahead',
-    replyRootMessageId: invoiceCard.id }), loginWork.threadId, /only that ticket's work/)
+    card: invoiceCard }), loginWork.threadId, /only that ticket's work/)
+  // A reply whose own root disagrees with the run's exchange is not this person's turn.
+  const crossed = await liveTurn(prisma, s, { userId: s.editorId, words: 'yes', card: invoiceCard })
+  await prisma.run.update({ where: { id: crossed.runId }, data: { replyRootMessageId: null } })
+  await refusedWith(crossed, invoiceWork.threadId, /Only the one message the person just typed/)
+  // A card deleted after the reply: where it belongs can no longer be told.
+  const goneCard = await cardFor(prisma, s, invoiceWork)
+  const orphan = await liveTurn(prisma, s, { userId: s.editorId, words: 'yes', card: goneCard })
+  await prisma.message.update({ where: { id: goneCard.id }, data: { deletedAt: new Date() } })
+  await refusedWith(orphan, invoiceWork.threadId, /answered under is gone/)
 
   // Rights withdrawn: the editor leaves the project.
   await prisma.projectMember.delete({ where: { projectId_userId: { projectId: s.projectId, userId: s.editorId } } })
   await refusedWith(await liveTurn(prisma, s, { userId: s.editorId, words: 'yes' }), loginWork.threadId,
-    /can edit this ticket's board/)
+    /unavailable/)
   await prisma.projectMember.create({ data: { projectId: s.projectId, userId: s.editorId } })
 
   // Finished work under its card: the ticket comes back with new work in the
@@ -181,7 +199,7 @@ runDatabaseTest('a steer is refused for a non-editor, withdrawn rights, restrict
     endedReason: 'left_flow' } })
   await prisma.agentTicketWork.create({ data: { organizationId: s.organizationId, triggerId: s.triggerId,
     agentId: s.agentId, taskId: login.id, projectId: s.projectId, threadId: loginWork.threadId, status: 'active' } })
-  await refusedWith(await liveTurn(prisma, s, { userId: s.editorId, words: 'sure', replyRootMessageId: loginCard.id }),
+  await refusedWith(await liveTurn(prisma, s, { userId: s.editorId, words: 'sure', card: loginCard }),
     loginWork.threadId, /has ended/)
   // And a steer naming the ended record, however it was written, is skipped at dispatch.
   const late = await prisma.message.create({ data: { threadId: loginWork.threadId, role: 'user', userId: s.editorId,
@@ -193,3 +211,46 @@ runDatabaseTest('a steer is refused for a non-editor, withdrawn rights, restrict
   })
   assert.equal(delivery.status, 'skipped')
 })
+
+runDatabaseTest('a restarted turn answers with its first steer; a corrected answer or another person\'s resume is refused',
+  async (t) => {
+    const prisma = new PrismaClient()
+    const s = await seedTicketWork(prisma)
+    t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+    const seen = new Set<string>()
+    const task = await newTask(prisma, s)
+    await move(prisma, s, task.id, s.columns.inProgress)
+    await drainTicketJobs(prisma, s, seen)
+    const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
+    await finishRuns(prisma, work.threadId)
+    const card = await cardFor(prisma, s, work)
+
+    const turn = await liveTurn(prisma, s, { userId: s.editorId, words: 'staging, please', card })
+    assert.match((await send(turn, work.threadId)).outputPreview, /^Passed/)
+    const [steer] = await userRows(prisma, work.threadId)
+    assert.ok(steer)
+
+    // The person restarts the turn: a new run of the same message finds the steer it already wrote.
+    await prisma.run.update({ where: { id: turn.runId }, data: { status: 'completed' } })
+    const restart = await prisma.run.create({ data: { agentId: s.agentId, threadId: card.threadId, status: 'running',
+      triggerMessageId: turn.messageId, replyRootMessageId: card.id, restartOfRunId: turn.runId } })
+    const restarted = { ...turn, runId: restart.id, context: { ...turn.context,
+      run: { ...turn.context.run, id: restart.id, resumedByUserId: s.editorId } } as BuiltinToolRuntimeContext }
+    assert.match((await send(restarted, work.threadId)).outputPreview, /^Passed/)
+    assert.equal((await userRows(prisma, work.threadId)).length, 1, 'nothing written twice')
+
+    // The same restart pressed by somebody else is not the person's turn.
+    const pressedByOther = { ...restarted, context: { ...restarted.context,
+      run: { ...restarted.context.run, resumedByUserId: s.outsiderId } } as BuiltinToolRuntimeContext }
+    const before = (await userRows(prisma, work.threadId)).length
+    assert.match((await send(pressedByOther, work.threadId)).outputPreview, /Only the one message the person just typed/)
+    assert.equal((await userRows(prisma, work.threadId)).length, before)
+
+    // A corrected answer: two typed messages drained into one run steer nothing.
+    const corrected = await liveTurn(prisma, s, { userId: s.editorId, words: 'no wait, production', card })
+    const correction = await prisma.message.create({ data: { threadId: card.threadId, role: 'user', userId: s.editorId,
+      content: 'sorry, staging after all', rootMessageId: card.id, metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP } } })
+    await prisma.run.update({ where: { id: corrected.runId }, data: { drainedMessageIds: [correction.id] } })
+    assert.match((await send(corrected, work.threadId)).outputPreview, /Only the one message the person just typed/)
+    assert.equal((await userRows(prisma, work.threadId)).length, before)
+  })

@@ -255,6 +255,10 @@ runDatabaseTest('a selected team or private agent writes only in the recipient D
     assert.equal(sharedMessage.agentId, shared.id)
     assert.equal(sharedMessage.thread.channel.visibility, 'private')
     assert.deepEqual(sharedMessage.thread.channel.members.map((member) => member.userId), [fixture.memberId])
+    // Subscriber alerts have their own conversation in the DM (D5), not General.
+    const sharedBinding = await prisma.agentConversationBinding.findFirstOrThrow({ where: {
+      channelId: sharedMessage.thread.channelId, agentId: shared.id, kind: 'newsletter_subscribers' } })
+    assert.equal(sharedBinding.threadId, sharedMessage.threadId)
 
     const privateAgent = await prisma.agent.create({ data: {
       name: 'My agent', organizationId: fixture.organizationId,
@@ -283,6 +287,9 @@ runDatabaseTest('a selected team or private agent writes only in the recipient D
     })
     assert.equal(privateMessage.agentId, privateAgent.id)
     assert.equal(privateMessage.thread.channelId, privateHome.id)
+    const privateBinding = await prisma.agentConversationBinding.findFirstOrThrow({ where: {
+      channelId: privateHome.id, agentId: privateAgent.id, kind: 'newsletter_subscribers' } })
+    assert.equal(privateBinding.threadId, privateMessage.threadId)
 
     await prisma.agent.update({ where: { id: privateAgent.id }, data: { deletedAt: new Date() } })
     const revokedEvent = await eventFor(fixture, form.id, 'revoked-agent@example.test',
