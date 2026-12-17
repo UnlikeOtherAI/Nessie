@@ -4,13 +4,15 @@ import { checkT3Organize, devMachineVisible, organizeT3SessionOnComputer, readT3
   verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { changeDevT3Thread, createMcpSecretResolver, devT3Connection, DevT3Error, DevT3Refusal,
   t3ThreadWorking } from '@nessie/mcp-manage'
-import { consumeActorHumanAuthority } from '@nessie/runtime'
+import { consumeActorHumanAuthority, type EncryptionKeyRingInput } from '@nessie/runtime'
 import { isT3GroupAction, type AuthorizedActionContext, type DevWorkSession, type T3SessionList,
   type T3ThreadOrganize, type T3ThreadOrganizeResult } from '@nessie/schemas'
 import type { RouteDeps } from '../routes/types.js'
 import { getTask } from './tasks.js'
 
-type Deps = Pick<RouteDeps, 'prisma' | 'encryptionKeyRing' | 'taskVisibilityFor' | 'personDisplays'>
+type Deps = Pick<RouteDeps, 'prisma' | 'taskVisibilityFor' | 'personDisplays'> & {
+  encryptionKeyRing: EncryptionKeyRingInput
+}
 type Viewer = { organizationId: string; teamId: string; userId: string }
 type Target = { executorId: string; threadId: string } | { sessionId: string }
 
