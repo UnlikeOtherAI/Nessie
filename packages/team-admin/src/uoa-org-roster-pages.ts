@@ -16,6 +16,7 @@ import {
   type UoaRosterTeam,
 } from './uoa-org-request.js'
 import {
+  keepRosterRow,
   parseTeamRosterMembers,
   parseUoaInvitations,
   parseUoaPaginationMeta,
@@ -64,7 +65,8 @@ export const listTeamMembers = async (
       throw new UoaRosterUnavailableError('The complete team roster could not be verified')
   }
   return {
-    items,
+    // A project guest is on the team's UOA roster but is not one of its members.
+    items: items.filter((item) => keepRosterRow(item.teamRole, query)),
     meta: parseUoaPaginationMeta(payload),
     permissions: parseUoaRosterPermissions(payload),
   }

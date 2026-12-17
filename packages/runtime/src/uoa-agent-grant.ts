@@ -3,6 +3,7 @@ import { createUoaSubjectAssertion, type UoaDelegatedIdentitySettings, type UoaS
 export { AGENT_GRANT_REFERENCE_PREFIX, agentGrantReference, isAgentGrantReference, uoaProofClaims }
   from './uoa-proof-claims.js'
 import { requestUoaOrganization, UoaOrgRequestRejectedError, type UoaOrgRequestDeps } from './uoa-org-request.js'
+import { splitUoaTeamsByRole } from '@nessie/schemas'
 
 /**
  * UOA agent connection grants: what keeps a program a person connected to Nessie working after
@@ -94,9 +95,12 @@ export const renewUoaAgentGrant = async (
   const org = record(payload?.org)
   const organizationRole = text(org?.org_role)
   if (!organizationRole && !input.listTeams && !input.connectionOnly) throw new UoaOrgRequestRejectedError('[uoa] malformed agent grant answer', 502)
-  const teamRoles = Object.fromEntries(Object.entries(record(org?.team_roles) ?? {})
+  const listedRoles = Object.fromEntries(Object.entries(record(org?.team_roles) ?? {})
     .flatMap(([teamId, role]) => text(role) ? [[teamId, role as string]] : []))
-  const teamIds = Array.isArray(org?.teams) ? org.teams.flatMap((team) => text(team) ? [team as string] : []) : []
+  const listedTeams = Array.isArray(org?.teams) ? org.teams.flatMap((team) => text(team) ? [team as string] : []) : []
+  // Only teams whose own role makes the person a member: a guest's team never
+  // reaches a connected program (docs/plans/2026-12-17-project-guests).
+  const { memberTeamIds: teamIds, memberTeamRoles: teamRoles } = splitUoaTeamsByRole(listedTeams, listedRoles)
   if (input.target && (org?.org_id !== input.target.organizationId || !teamIds.includes(input.target.teamId))) {
     throw new UoaOrgRequestRejectedError('UOA did not admit the target team', 403)
   }

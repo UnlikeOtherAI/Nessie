@@ -1,7 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
-import type {
-  UoaSessionIdentity,
-  PaginationMeta,
+import {
+  isFullUoaRole,
+  type UoaSessionIdentity,
+  type PaginationMeta,
 } from '@nessie/schemas'
 import {
   createUoaSubjectAssertion,
@@ -102,7 +103,18 @@ export type UoaRosterListQuery = {
   direction?: 'forward' | 'backward'
   limit?: number
   status?: string
+  /**
+   * Keep rows whose role is not a full one (a project guest's). Off by default:
+   * a roster read is a list of the team's or organisation's members, and a
+   * guest is neither. Only a page that shows guests as guests sets it. Never
+   * sent to UOA.
+   */
+  includeGuests?: boolean
 }
+
+/** Drop a row UOA gave a role that does not make someone a member, unless guests were asked for. */
+export const keepRosterRow = (role: string | null | undefined, query: Pick<UoaRosterListQuery, 'includeGuests'>): boolean =>
+  query.includeGuests === true || role === undefined || role === null || isFullUoaRole(role)
 
 /** UOA's paging details stay at the relay boundary; the API writes them into its own envelope. */
 export type UoaRosterPage<T, TPermissions> = {
