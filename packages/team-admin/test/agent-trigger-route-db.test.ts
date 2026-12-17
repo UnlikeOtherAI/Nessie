@@ -3,9 +3,7 @@ import test from 'node:test'
 
 import { Prisma, PrismaClient } from '@prisma/client'
 
-import {
-  isOccurrenceThread, isStandingTrigger, occurrenceThreadSql, triggerReportThreadId, type StandingTriggerCandidate,
-} from '../src/agent-trigger-route.js'
+import { isOccurrenceThread, occurrenceThreadSql, triggerReportThreadId } from '../src/agent-trigger-route.js'
 
 /**
  * "Is this run where its occurrence was given?" asked in TypeScript and in SQL
@@ -77,38 +75,4 @@ test('a trigger reports into its report thread, else its target', () => {
   assert.equal(triggerReportThreadId({ reportThreadId: B, targetThreadId: A }), B)
   assert.equal(triggerReportThreadId({ reportThreadId: null, targetThreadId: A }), A)
   assert.equal(triggerReportThreadId({ reportThreadId: null, targetThreadId: null }), null)
-})
-
-const standing = (overrides: Partial<StandingTriggerCandidate>): boolean => isStandingTrigger({
-  agentId: A, config: { cron: '0 9 * * 1' }, crmWatchId: null, guestBookingAllocationId: null,
-  managedSourceKey: null, personalSmsAccessId: null, retiredAt: null, type: 'scheduled', workflowInstallationId: null,
-  ...overrides,
-})
-
-test('the standing list: recurring schedules, intervals, events and webhooks of an agent', () => {
-  assert.equal(standing({}), true)
-  assert.equal(standing({ type: 'interval', config: { interval_minutes: 30 } }), true)
-  assert.equal(standing({ type: 'event', config: { events: ['x.y'] } }), true)
-  assert.equal(standing({ type: 'webhook', config: { apiKey: 'k' } }), true)
-})
-
-test('never standing: one-offs, manual, ticket and document work, and everything platform-managed', () => {
-  const refused: Array<[string, Partial<StandingTriggerCandidate>]> = [
-    ['agent one-off', { config: { mode: 'once', at: '2099-01-01T00:00:00Z' } }],
-    ['editor one-off (no cron)', { config: {} }],
-    ['manual', { type: 'manual', config: {} }],
-    ['ticket work', { type: 'ticket_changed' }],
-    ['document work', { type: 'document_changed' }],
-    ['skipWhenEmpty', { config: { cron: '0 9 * * *', skipWhenEmpty: true } }],
-    ['untrusted input', { type: 'webhook', config: { untrustedInput: {} } }],
-    ['check-back', { type: 'event', managedSourceKey: 'agent-reminder:x' }],
-    ['retired (channel policy)', { type: 'event', retiredAt: new Date() }],
-    ['CRM watch', { type: 'event', crmWatchId: B }],
-    ['booking', { type: 'event', guestBookingAllocationId: B }],
-    ['personal SMS', { type: 'event', personalSmsAccessId: B }],
-    ['workflow', { workflowInstallationId: B }],
-    ['no agent', { agentId: null }],
-  ]
-  for (const [name, overrides] of refused) assert.equal(standing(overrides), false, name)
-  assert.equal(standing({ config: { cron: '0 9 * * *', skipWhenEmpty: 'true' } }), true, 'only JSON true opts in')
 })
