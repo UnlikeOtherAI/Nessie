@@ -323,14 +323,18 @@ dbTest('only a committed expiry is announced, once and without a successful appr
   await f.prisma.approvalRequest.update({
     where: { id: legacy }, data: { action: APPROVAL_ACTIONS.knowledgePagePublish },
   })
+  // Exercise a press-driven expiry before a fresh request can retire the legacy card.
+  for (const code of ['DOCUMENT_REVIEW_REQUIRED', 'ALREADY_RESOLVED']) {
+    const result = await decide(context, legacy) as { status: number; code: string }
+    assert.deepEqual([result.status, result.code], [409, code])
+  }
   const expired = await f.ask()
   await f.prisma.approvalRequest.update({ where: { id: expired }, data: { expiresAt: new Date(0) } })
-  for (const [id, status, code] of [[legacy, 409, 'DOCUMENT_REVIEW_REQUIRED'], [legacy, 409, 'ALREADY_RESOLVED'],
-    [expired, 410, 'EXPIRED']] as const) {
-    const result = await decide(context, id) as { status: number; code: string }
-    assert.deepEqual([result.status, result.code], [status, code])
-    assert.equal(await f.prisma.auditLog.count({ where: { resourceId: id, action: 'approval.approved' } }), 0)
-  }
+  const late = await decide(context, expired) as { status: number; code: string }
+  assert.deepEqual([late.status, late.code], [410, 'EXPIRED'])
+  assert.equal(await f.prisma.auditLog.count({
+    where: { resourceId: { in: [legacy, expired] }, action: 'approval.approved' },
+  }), 0)
   await f.prisma.approvalRequest.update({
     where: { id: expired }, data: { expiresAt: new Date(Date.now() + 60_000), context: {} },
   })
