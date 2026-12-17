@@ -56,6 +56,7 @@ const GUEST_ROUTES = [
   'GET /api/v1/tasks/projects/:projectId',
   'GET /api/v1/tasks/projects/:projectId/boards',
   'GET /api/v1/tasks/projects/:projectId/boards/:boardId/tasks',
+  'GET /api/v1/tasks/projects/:projectId/members',
   'GET /api/v1/tasks/projects/directory',
   'GET /api/v1/tasks/projects/search',
   'PATCH /api/auth/me/preferences',

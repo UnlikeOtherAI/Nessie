@@ -23,6 +23,7 @@ import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
+import { personDisplayScopeOf } from '../lib/viewer-scope.js'
 import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { registerProjectArchiveRoutes } from './project-archive.js'
 import { registerProjectReadRoutes } from './project-reads.js'
@@ -102,7 +103,7 @@ export const registerProjectRoutes = (
   }
 
 
-  app.get('/api/v1/tasks/projects/:projectId/members', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/members', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -130,15 +131,21 @@ export const registerProjectRoutes = (
       return reply
     }
 
-    const people = await deps.personDisplays.resolve(prisma,{organizationId:actorContext.tenant.organizationId,
-      teamId:selectedTeamIdOf(actorContext.tenant),userIds:project.members.map(member=>member.userId),
-      identity:actorContext.actionContext.uoaIdentity})
+    const userIds = project.members.map((member) => member.userId)
+    const [people, guests] = await Promise.all([
+      deps.personDisplays.resolve(prisma, { ...personDisplayScopeOf(actorContext), userIds }),
+      // Who here is a guest from outside the team (docs/plans/2026-12-17-project-guests), so colleagues know who reads.
+      project.teamId ? prisma.guestSetup.findMany({ where: { teamId: project.teamId, userId: { in: userIds } },
+        select: { userId: true } }) : [],
+    ])
     const byId = new Map(people.map(person=>[person.userId,person]))
+    const guestIds = new Set(guests.map((row) => row.userId))
     return createApiResponse(ProjectMemberRecordSchema.array().parse(project.members.map((m) => ({
       userId: m.userId,
       displayName: byId.get(m.userId)?.displayName ?? null,
       email: byId.get(m.userId)?.email ?? null,
       role: m.role,
+      ...(guestIds.has(m.userId) ? { guest: true } : {}),
     }))))
   })
 

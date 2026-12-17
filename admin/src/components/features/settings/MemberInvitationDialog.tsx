@@ -27,8 +27,9 @@ import { useToasts } from '../../../providers/ToastProvider'
 import { activeTeam } from '../../../lib/teams'
 import { invitationSentToast, memberAddedToast } from './member-roster-feedback'
 import { MemberSeatNotice, isSeatBillingError } from './MemberSeatNotice'
+import { GuestInvitationForm } from './GuestInvitationForm'
 
-type InviteMode = 'existing' | 'workspace'
+export type InviteMode = 'existing' | 'workspace' | 'guest'
 
 type MemberInvitationDialogProps = {
   onClose: () => void
@@ -40,10 +41,16 @@ type MemberInvitationDialogProps = {
    * session is working in is meant, as the routes read it.
    */
   team?: { id: string; name: string }
+  /** The tab it opens on; a project's People settings open it on Guest. */
+  initialMode?: InviteMode
+  /** A project to share with a guest, chosen already. */
+  projectId?: string
 }
 
 /** One invite dialog for both roster scopes; only teams can add an existing person. */
-export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInvitationDialogProps) => {
+export const MemberInvitationDialog = ({
+  initialMode = 'existing', onClose, open, projectId, scope, team,
+}: MemberInvitationDialogProps) => {
   const { t } = useTranslation('settings')
   const { me, token } = useAuthSession()
   const { pushToast } = useToasts()
@@ -65,7 +72,9 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
   const [debouncedCandidateQuery, setDebouncedCandidateQuery] = useState('')
   // This selects a branch of one transient form. It resets when the dialog
   // closes; a URL parameter would outlive the dialog and collide with the page.
-  const [mode, setMode] = useState<InviteMode>('existing')
+  const [mode, setMode] = useState<InviteMode>(initialMode)
+  // Project guests are a team's, and never a family's (docs/plans/2026-12-17-project-guests).
+  const offersGuests = scope === 'team' && me?.context.teamInterface !== 'family'
   const emailRef = useRef<HTMLInputElement | null>(null)
   const currentTeam = activeTeam(me)
   const invitationTeam = team ?? (currentTeam ? { id: currentTeam.teamId, name: currentTeam.label } : undefined)
@@ -97,8 +106,8 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
     resetAddCandidateForm()
     setCandidateQuery('')
     setDebouncedCandidateQuery('')
-    setMode('existing')
-  }, [open, resetAddCandidateForm, resetInviteForm])
+    setMode(initialMode)
+  }, [initialMode, open, resetAddCandidateForm, resetInviteForm])
 
   const selectMode = (next: InviteMode) => setMode(next)
 
@@ -153,7 +162,7 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
       description={t(scope === 'team' ? 'members.invite.teamDescription' : 'members.invite.organizationDescription',
         { team: invitationTeam?.name ?? '' })}
       dismissDisabled={busy}
-      initialFocusRef={scope === 'team' && mode === 'existing' ? undefined : emailRef}
+      initialFocusRef={scope === 'organization' || mode === 'workspace' ? emailRef : undefined}
       onClose={onClose}
       open={open}
       title={t('members.invite.title')}
@@ -190,13 +199,20 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
             items={[
               { compactLabel: t('members.invite.organization'), label: t('members.invite.fromOrganization'), value: 'existing' },
               { compactLabel: t('members.invite.byEmail'), label: t('members.invite.inviteByEmail'), value: 'workspace' },
+              ...(offersGuests ? [{
+                compactLabel: t('members.guests.tab'), label: t('members.guests.invite'), value: 'guest' as const,
+              }] : []),
             ]}
             onChange={selectMode}
             value={mode}
           />
         ) : null}
 
-        {scope === 'team' && mode === 'existing' ? (
+        {offersGuests && mode === 'guest' ? (
+          <div id="member-invite-tabpanel-guest" role="tabpanel">
+            <GuestInvitationForm onCancel={onClose} onSent={onClose} projectId={projectId} teamId={invitationTeam?.id} />
+          </div>
+        ) : scope === 'team' && mode === 'existing' ? (
           <div className="space-y-3" id="member-invite-tabpanel-existing" role="tabpanel">
             <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="member-search">
               {t('members.invite.searchOrganization')}

@@ -129,7 +129,8 @@
     "cloneAgent": "Vytvořit vlastní kopii",
     "viewAgent": "Zobrazit podrobnosti agenta",
     "you": "vy",
-    "user": "uživatel"
+    "user": "uživatel",
+    "guest": "host"
   },
   "messageActions": {
     "copyLink": "Kopírovat odkaz na zprávu",

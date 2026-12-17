@@ -129,7 +129,8 @@
     "cloneAgent": "Crear una copia propia",
     "viewAgent": "Ver detalles del agente",
     "you": "tú",
-    "user": "usuario"
+    "user": "usuario",
+    "guest": "invitado"
   },
   "messageActions": {
     "copyLink": "Copiar enlace al mensaje",

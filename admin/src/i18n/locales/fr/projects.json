@@ -756,7 +756,9 @@
       "membershipManaged": "L’appartenance au projet est gérée par votre fournisseur de connexion.",
       "generic": "Impossible d’enregistrer les modifications du projet. Réessayez."
     },
-    "nameRequired": "Un projet a besoin d’un nom. D’ici là, il garde l’ancien."
+    "nameRequired": "Un projet a besoin d’un nom. D’ici là, il garde l’ancien.",
+    "inviteGuest": "Inviter un invité",
+    "inviteGuestHelp": "Une personne extérieure à l’équipe qui travaille uniquement dans ce projet."
   },
   "sourceSettings": {
     "signInError": "Impossible de démarrer la connexion",

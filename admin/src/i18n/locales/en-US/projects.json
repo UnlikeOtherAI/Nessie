@@ -756,7 +756,9 @@
       "membershipManaged": "Project membership is managed by your sign-in provider.",
       "generic": "Could not save the project changes. Try again."
     },
-    "nameRequired": "A project needs a name. Until it has one, it keeps the old name."
+    "nameRequired": "A project needs a name. Until it has one, it keeps the old name.",
+    "inviteGuest": "Invite a guest",
+    "inviteGuestHelp": "Someone from outside the team who works in this project only."
   },
   "sourceSettings": {
     "signInError": "Could not start sign-in",
