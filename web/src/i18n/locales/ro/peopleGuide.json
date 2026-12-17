@@ -94,6 +94,22 @@
         "Oamenii se alătură ca membri ai echipelor alese. Membrii existenți care se potrivesc sunt adăugați în fundal când îl porniți. Întreruperea regulii oprește adăugarea de persoane noi. Persoanele care s-au alăturat deja își păstrează accesul."
       ]
     },
+    "guests": {
+      "title": "Invită un oaspete în proiectele alese",
+      "text": [
+        "Un oaspete este cineva din afara echipei, de exemplu un client sau un colaborator, care lucrează cu voi doar în proiectele alese. În acestea este membru cu drepturi depline: lucrează pe panouri și tichete, scrie documentele păstrate acolo și scrie în canalele proiectului. Nu vede nimic altceva din echipă. Un oaspete ocupă un loc plătit, ca orice membru."
+      ],
+      "steps": [
+        "Deschideți proiectul, apoi <strong>Setări</strong> → <strong>Persoane</strong>, și apăsați <strong>Invită un oaspete</strong>. Sau, în <strong>Admin</strong> → <strong>Persoane</strong>, apăsați <strong>Invită persoane</strong> și alegeți <strong>Invită un oaspete</strong>.",
+        "Introduceți adresa de e-mail și, dacă doriți, numele.",
+        "Bifați proiectele în care va lucra și apăsați <strong>Trimiteți invitația</strong>."
+      ],
+      "after": [
+        "Oaspetele vede canalele deschise ale proiectului și canalele private în care este adăugat. Pentru a ascunde ceva de el, faceți canalul sau spațiul de documente privat și nu-l adăugați.",
+        "Pentru a schimba proiectele unui oaspete sau a-l elimina, deschideți <strong>Admin</strong> → <strong>Persoane</strong> → <strong>Oaspeți</strong>. Eliminarea îi încheie accesul imediat și eliberează locul.",
+        "Doar proprietarii și administratorii echipei pot invita oaspeți, și doar în proiectele din care fac parte sau în proiecte publice. Echipele de familie nu pot avea oaspeți."
+      ]
+    },
     "organisation": {
       "title": "Gestionați toate persoanele din organizație",
       "text": [

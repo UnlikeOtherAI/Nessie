@@ -94,6 +94,22 @@
         "Mensen worden lid van de gekozen teams. Bestaande leden die overeenkomen, worden na inschakelen op de achtergrond toegevoegd. Pauzeren van de regel stopt het toevoegen van nieuwe mensen. Mensen die al lid zijn, behouden hun toegang."
       ]
     },
+    "guests": {
+      "title": "Een gast uitnodigen voor gekozen projecten",
+      "text": [
+        "Een gast is iemand van buiten het team, zoals een klant of een externe partij, die alleen in gekozen projecten met je samenwerkt. Daarin is de gast een volwaardig lid: werkt aan de borden en tickets, schrijft de documenten die daar staan en plaatst berichten in de kanalen van het project. Verder ziet de gast niets van het team. Een gast gebruikt een betaalde plek, net als elk lid."
+      ],
+      "steps": [
+        "Open het project, daarna <strong>Instellingen</strong> → <strong>Mensen</strong>, en druk op <strong>Gast uitnodigen</strong>. Of druk in <strong>Admin</strong> → <strong>Mensen</strong> op <strong>Mensen uitnodigen</strong> en kies <strong>Gast uitnodigen</strong>.",
+        "Vul het e-mailadres in en, als je wilt, de naam.",
+        "Vink de projecten aan waarin de gast gaat werken en druk op <strong>Uitnodiging verzenden</strong>."
+      ],
+      "after": [
+        "Een gast ziet de open kanalen van het project en de privékanalen waaraan de gast is toegevoegd. Wil je iets voor de gast verborgen houden, maak het kanaal of de documentruimte dan privé en voeg de gast niet toe.",
+        "Je wijzigt de projecten van een gast of verwijdert de gast via <strong>Admin</strong> → <strong>Mensen</strong> → <strong>Gasten</strong>. Na het verwijderen stopt de toegang meteen en komt de plek vrij.",
+        "Alleen eigenaren en beheerders van het team kunnen gasten uitnodigen, en alleen voor projecten waarin ze zelf zitten of openbare projecten. Gezinsteams kunnen geen gasten hebben."
+      ]
+    },
     "organisation": {
       "title": "Iedereen in de organisatie beheren",
       "text": [

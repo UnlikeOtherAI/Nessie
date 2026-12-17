@@ -20,6 +20,7 @@ const sections: GuideSection[] = [
   { id: 'see-who-is-in-your-team', key: 'team' },
   { id: 'invite-someone', key: 'invite' },
   { id: 'automatic-team-access', key: 'automaticAccess' },
+  { id: 'invite-a-guest', key: 'guests' },
   { id: 'everyone-in-the-organisation', key: 'organisation' },
   { id: 'access-levels', key: 'accessLevels' },
   { id: 'show-inactive-people', key: 'inactive' },

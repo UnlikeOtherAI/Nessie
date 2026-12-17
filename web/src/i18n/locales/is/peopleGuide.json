@@ -94,6 +94,22 @@
         "Fólk gengur í valin teymi sem meðlimir. Núverandi meðlimir sem passa bætast við í bakgrunni þegar þú kveikir á þessu. Ef reglan er sett í bið hættir nýju fólki að vera bætt við. Fólk sem þegar hefur gengið í heldur aðgangi sínum."
       ]
     },
+    "guests": {
+      "title": "Bjóða gesti í valin verkefni",
+      "text": [
+        "Gestur er einhver utan teymisins, til dæmis viðskiptavinur eða verktaki, sem vinnur með ykkur aðeins í völdum verkefnum. Þar er hann fullgildur meðlimur: vinnur á töflum og verkbeiðnum, skrifar skjölin sem þar eru geymd og skrifar á rásir verkefnisins. Hann sér ekkert annað í teyminu. Gestur tekur greitt sæti eins og hver annar meðlimur."
+      ],
+      "steps": [
+        "Opnaðu verkefnið, síðan <strong>Stillingar</strong> → <strong>Fólk</strong>, og ýttu á <strong>Bjóða gesti</strong>. Eða ýttu á <strong>Bjóða fólki</strong> í <strong>Stjórnun</strong> → <strong>Fólk</strong> og veldu <strong>Bjóða gesti</strong>.",
+        "Sláðu inn netfang hans og, ef þú vilt, nafn.",
+        "Hakaðu við verkefnin sem hann vinnur í og ýttu á <strong>Senda boð</strong>."
+      ],
+      "after": [
+        "Gestur sér opnar rásir verkefnisins og þær einkarásir sem honum er bætt í. Til að halda einhverju frá honum skaltu gera rásina eða skjalarýmið að einkarými og ekki bæta honum við.",
+        "Til að breyta verkefnum gests eða fjarlægja hann skaltu opna <strong>Stjórnun</strong> → <strong>Fólk</strong> → <strong>Gestir</strong>. Þegar gestur er fjarlægður lýkur aðgangi hans strax og sætið losnar.",
+        "Aðeins eigendur og stjórnendur teymisins geta boðið gestum, og aðeins í verkefni sem þeir eru sjálfir í eða opin verkefni. Fjölskylduteymi geta ekki haft gesti."
+      ]
+    },
     "organisation": {
       "title": "Stjórnaðu öllum í stofnuninni",
       "text": [

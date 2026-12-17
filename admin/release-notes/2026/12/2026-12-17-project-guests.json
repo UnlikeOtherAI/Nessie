@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Invite guests to chosen projects",
+  "changes": [
+    "Invite someone from outside the team to one or more projects from the project's Settings › People or from Admin › People. They work in those projects as a full member and see nothing else in the team.",
+    "A guest sees their projects' boards and tickets, the documents filed in them, and the project's open channels and the private ones they are added to.",
+    "Change a guest's projects or remove them from Admin › People › Guests. A guest uses a paid seat, like any member."
+  ]
+}

@@ -94,6 +94,22 @@
         "Osobe se pridružuju kao članovi izabranih timova. Postojeći članovi koji odgovaraju dodaju se u pozadini kada uključite pravilo. Pauziranje pravila zaustavlja dodavanje novih osoba. Osobe koje su se već pridružile zadržavaju pristup."
       ]
     },
+    "guests": {
+      "title": "Pozovite gosta u izabrane projekte",
+      "text": [
+        "Gost je neko izvan tima, na primer klijent ili saradnik, ko radi sa vama samo u izabranim projektima. U njima je punopravni član: radi na tablama i zadacima, piše dokumente koji su tamo i objavljuje u kanalima projekta. Ništa drugo u timu ne vidi. Gost zauzima plaćeno mesto kao svaki član."
+      ],
+      "steps": [
+        "Otvorite projekat, zatim <strong>Podešavanja</strong> → <strong>Ljudi</strong>, i pritisnite <strong>Pozovi gosta</strong>. Ili u <strong>Admin</strong> → <strong>Ljudi</strong> pritisnite <strong>Pozovi ljude</strong> i izaberite <strong>Pozovi gosta</strong>.",
+        "Unesite njegovu adresu e-pošte i, ako želite, ime.",
+        "Označite projekte u kojima će raditi i pritisnite <strong>Pošalji pozivnicu</strong>."
+      ],
+      "after": [
+        "Gost vidi otvorene kanale projekta i privatne u koje ga dodate. Da nešto sakrijete od njega, učinite kanal ili prostor za dokumente privatnim i ne dodajte ga.",
+        "Da promenite projekte gosta ili ga uklonite, otvorite <strong>Admin</strong> → <strong>Ljudi</strong> → <strong>Gosti</strong>. Uklanjanje gosta odmah prekida njegov pristup i oslobađa mesto.",
+        "Goste mogu da pozivaju samo vlasnici i administratori tima, i to samo u projekte u kojima su i sami ili u javne projekte. Porodični timovi ne mogu imati goste."
+      ]
+    },
     "organisation": {
       "title": "Upravljajte svim osobama u organizaciji",
       "text": [

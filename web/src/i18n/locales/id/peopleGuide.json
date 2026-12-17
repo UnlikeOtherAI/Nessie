@@ -94,6 +94,22 @@
         "Orang bergabung sebagai anggota tim yang dipilih. Anggota yang sudah ada dan cocok ditambahkan di latar belakang saat Anda mengaktifkannya. Menjeda aturan menghentikan penambahan orang baru. Orang yang sudah bergabung tetap memiliki akses."
       ]
     },
+    "guests": {
+      "title": "Undang tamu ke proyek tertentu",
+      "text": [
+        "Tamu adalah orang dari luar tim, misalnya klien atau kontraktor, yang bekerja dengan Anda hanya di proyek yang dipilih. Di proyek itu mereka anggota penuh: mengerjakan papan dan tiket, menulis dokumen yang disimpan di sana, dan memposting di kanal proyek. Mereka tidak melihat apa pun lagi di tim. Tamu memakai satu kursi berbayar, sama seperti anggota lain."
+      ],
+      "steps": [
+        "Buka proyek, lalu <strong>Pengaturan</strong> → <strong>Orang</strong>, dan tekan <strong>Undang tamu</strong>. Atau, di <strong>Admin</strong> → <strong>Orang</strong>, tekan <strong>Undang orang</strong> lalu pilih <strong>Undang tamu</strong>.",
+        "Masukkan alamat emailnya dan, jika mau, namanya.",
+        "Centang proyek tempat mereka akan bekerja, lalu tekan <strong>Kirim undangan</strong>."
+      ],
+      "after": [
+        "Tamu melihat kanal terbuka proyek dan kanal pribadi tempat mereka ditambahkan. Untuk menyembunyikan sesuatu dari mereka, jadikan kanal atau ruang dokumen pribadi dan jangan tambahkan mereka.",
+        "Untuk mengubah proyek tamu atau menghapusnya, buka <strong>Admin</strong> → <strong>Orang</strong> → <strong>Tamu</strong>. Menghapus tamu langsung mengakhiri aksesnya dan membebaskan kursinya.",
+        "Hanya pemilik dan admin tim yang dapat mengundang tamu, dan hanya ke proyek yang mereka ikuti atau proyek publik. Tim keluarga tidak dapat memiliki tamu."
+      ]
+    },
     "organisation": {
       "title": "Kelola semua orang di organisasi",
       "text": [
