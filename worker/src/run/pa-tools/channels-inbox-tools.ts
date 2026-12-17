@@ -470,7 +470,11 @@ export const runChannelsMarkReadTool = async (
     if (args.scope === 'channel' && channels.length === 0) {
       throw new Error('Channel not found or outside the selected team.')
     }
-    threadIds = channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
+    // Marking rooms read marks what the rooms count: an agent DM's workspace
+    // threads keep their own unread until they are opened.
+    const roomThreadIds = channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
+    const counted = await (deps.loadRoomCountedThreadIds ?? loadRoomCountedThreadIds)(context.prisma, roomThreadIds)
+    threadIds = roomThreadIds.filter((id) => counted.has(id))
   }
 
   const acknowledged = await (deps.acknowledgeUnreadCandidates ?? defaultAcknowledgeUnreadCandidates)({

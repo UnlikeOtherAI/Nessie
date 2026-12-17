@@ -274,9 +274,14 @@ export const markUnreadChannelMessagesRead = async (
   const readableLists = await Promise.all(
     unreadChannels.map((channel) => listReadableChannelThreadIds(prisma, channel.id, input)),
   )
-  const threadIds = readableLists.flatMap((readable) =>
+  const readableIds = readableLists.flatMap((readable) =>
     (readable ?? []).filter((id) => !scope.threadId || scope.threadId === id),
   )
+  // Marking a room read marks what the room counts: an agent DM's workspace
+  // threads keep their own unread until they are opened or named
+  // (docs/plans/2026-12-17-agent-conversation-organisation.md → "One place counts").
+  const counted = scope.threadId ? null : await loadRoomCountedThreadIds(prisma, readableIds)
+  const threadIds = counted ? readableIds.filter((id) => counted.has(id)) : readableIds
   if (threadIds.length === 0) return []
   return acknowledgeUnreadMessages(prisma, input.userId, Prisma.sql`
     SELECT m.id AS message_id, COALESCE(m.root_message_id, m.id) AS root_id, m.created_at,

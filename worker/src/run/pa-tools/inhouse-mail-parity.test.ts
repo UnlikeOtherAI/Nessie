@@ -437,6 +437,7 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
   assert.equal(ChannelsInboxUnreadResponseSchema.parse(JSON.parse(denied.outputPreview)).shared[0]?.preview, '')
 
   const markRes = await runChannelsMarkReadTool(context, { scope: 'shared' }, {
+    loadRoomCountedThreadIds: async (_prisma, threadIds) => new Set(threadIds),
     acknowledgeUnreadCandidates: async (input) => {
       ackInput = { threadIds: input.threadIds, rootMessageIds: input.rootMessageIds }
       return 1
@@ -444,6 +445,18 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
   })
   assert.equal(markRes.toolName, 'channels_mark_read')
   assert.deepEqual(ackInput, { threadIds: [THREAD], rootMessageIds: [] })
+
+  // A thread its room does not count (an agent DM's workspace) is not marked with the room.
+  const channelReadsBefore = queriedChannelWhere.length
+  await runChannelsMarkReadTool(context, { scope: 'shared' }, {
+    loadRoomCountedThreadIds: async () => new Set(),
+    acknowledgeUnreadCandidates: async (input) => {
+      ackInput = { threadIds: input.threadIds, rootMessageIds: input.rootMessageIds }
+      return 0
+    },
+  })
+  assert.deepEqual(ackInput, { threadIds: [], rootMessageIds: [] })
+  queriedChannelWhere.splice(channelReadsBefore) // the count below is about the denial checks
 
   currentTeamMember = false
   await assert.rejects(() => runChannelsInboxUnreadTool(context, {}), /team access/)
