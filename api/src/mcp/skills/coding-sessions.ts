@@ -15,6 +15,7 @@ export const codingSessionsSkill: SectionSkill = {
     'import grant `grantId` ← nessie_retained_import_grants_list',
     'model preferences `rows`, `expectedRevision` ← nessie_dev_model_preferences_get',
   ],
+  links: ['Native Codex and Claude conversations have their own session sources and ids.'],
   rules: [
     'A T3 tool such as nessie_t3_session_rpc_orchestration_launchThread takes the original operation’s input as '
       + '`arguments`: read its schema first with nessie_coding_session_schema_get, whose `toolName` is the tool’s '
@@ -26,7 +27,6 @@ export const codingSessionsSkill: SectionSkill = {
       + 'unknown outcome is not permission to launch again.',
     'Human verification, enrollment approval and native confirmation are the person’s; the retained-import tools '
       + 'request and read them.',
-    'A native Codex or Claude conversation is a separate source from T3.',
   ],
   elsewhere: [
     { section: 'agents', for: 'Computers and their ids (nessie_agent_config_get)' },
