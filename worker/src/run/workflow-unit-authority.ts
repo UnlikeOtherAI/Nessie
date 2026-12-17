@@ -29,7 +29,7 @@ export async function currentUnitAuthority(tx: Db, writer: UnitWriter) {
  * The review has no authority to approve a human gate or attest a deployment. */
 export async function recordUnitReview(tx: Db, writer: UnitWriter, receipt: {
   head: string; provider: string; policyRevision: string; sessionId: string; runId: string
-  number: number; attempt: number; passed: boolean
+  number: number; attempt: number; passed: boolean; model?: string; effort?: string
 }) {
   const workUnit = writer.workUnitId
   if (!workUnit) return
@@ -46,11 +46,37 @@ export async function recordUnitReview(tx: Db, writer: UnitWriter, receipt: {
     provider: receipt.provider, checkId: receipt.sessionId, policyRevision: receipt.policyRevision,
     environment: 't3_review', attempt: receipt.attempt,
   }
-  const value = { ...identity, runId: receipt.runId, passed: receipt.passed }
+  const value = { ...identity, model: receipt.model, effort: receipt.effort, runId: receipt.runId, passed: receipt.passed }
   await tx.$executeRaw`
     UPDATE workflow_work_units SET evidence = coalesce((
       SELECT jsonb_agg(entry) FROM jsonb_array_elements(evidence) entry
       WHERE entry->>'environment' IS DISTINCT FROM 't3_review' OR entry->>'checkId' IS DISTINCT FROM ${receipt.sessionId}
     ), '[]'::jsonb) || jsonb_build_array(${JSON.stringify(value)}::jsonb)
     WHERE id = ${workUnit}::uuid`
+}
+
+/** Only complete, authenticated host reads attest CI. Incomplete reads,
+ * reruns and head drift immediately withdraw prior green results. */
+export async function refreshUnitChecks(tx: Db, writer: UnitWriter & { prHead: string | null }, provider: string,
+  policyRevision: string, remote?: import('./repository-feedback-read.js').RepositoryFeedbackSnapshot) {
+  const workUnit = writer.workUnitId
+  if (!workUnit) return
+  const unit = await tx.workUnit.findFirst({ where: { id: workUnit, generation: writer.generation,
+    writers: { some: { id: writer.id, prHead: writer.prHead, releasedAt: null, withdrawnAt: null } } } })
+  if (!unit) return
+  const headSha = writer.prHead
+  const same = !!headSha && remote?.head === headSha
+  const complete = same && !remote?.incomplete.some(lane => ['actions', 'checks', 'statuses'].includes(lane))
+  const checks = complete && remote ? Object.values(remote.checks).map(check => ({
+    repo: unit.repository, workUnit, generation: writer.generation, headSha,
+    provider, policyRevision, environment: 'ci', checkId: check.kind + '/' + check.id,
+    attempt: 1, state: check.state, passed: check.state === 'passed', merged: remote.state === 'merged',
+  })) : []
+  await tx.$executeRaw`
+    UPDATE workflow_work_units SET evidence = coalesce((
+      SELECT jsonb_agg(entry) FROM jsonb_array_elements(evidence) entry
+      WHERE ${!remote || same} AND entry->>'environment' IS DISTINCT FROM 'ci'
+    ), '[]'::jsonb) || ${JSON.stringify(checks)}::jsonb
+    WHERE id = ${workUnit}::uuid AND generation = ${writer.generation}
+      AND pull_request->>'headSha' = ${headSha}`
 }

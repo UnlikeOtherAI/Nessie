@@ -12,8 +12,10 @@ test('only an explicit, live grant can admit automated work', () => {
     assert.throws(() => workflowAuthority(admission, { ...live, ...change }), /REAUTHORIZE/)
   assert.throws(() => workflowAuthority({ ...admission, grantId: undefined }, live), /REAUTHORIZE/)
 })
-test('fresh admission precedes each step, waits hydrate again and security audit requests one read-only session', async () => {
-  const graph = workflowStarter('Security Audit')
+test('fresh admission precedes each step, waits hydrate again and an independent review requests one read-only session', async () => {
+  const graph = workflowStarter('Blank')
+  graph.nodes.push({ id: 'audit', type: 't3_session', access: 'read_only', title: 'Inspect', prompt: 'Inspect this revision' })
+  graph.edges.push({ id: 'e', from: 'start', to: 'audit' })
   graph.nodes[1]!.waitUntil = 'current.headSha && current.headSha == current.staging.versionSha'
   const cursor: WorkflowCursor = { results: {}, loops: {} }
   let revoked = false
@@ -86,7 +88,9 @@ test('a failed branch can retry its dead path without replaying a sibling effect
 })
 
 test('a denied preflight can resume but a lost launch receipt cannot replay', async () => {
-  const graph = workflowStarter('Security Audit')
+  const graph = workflowStarter('Blank')
+  graph.nodes.push({ id: 'audit', type: 't3_session', access: 'read_only', title: 'Inspect', prompt: 'Inspect this revision' })
+  graph.edges.push({ id: 'e', from: 'start', to: 'audit' })
   const cursor: WorkflowCursor = { results: { start: { state: 'completed' } }, loops: {} }
   let calls = 0
   let checks = 0
@@ -102,4 +106,31 @@ test('a denied preflight can resume but a lost launch receipt cannot replay', as
   await assert.rejects(attempt(), /connection lost/)
   assert.equal(await attempt(), 'reconciling')
   assert.equal(calls, 1)
+})
+
+test('a nested wait pins a manual revision, rechecks the original grant and preserves sibling effects', async () => {
+  const graph = workflowStarter('Blank')
+  const child = workflowStarter('Blank')
+  const revisionId = 'c64f5e66-7994-40f2-a466-e0c5ec3cb9fe'
+  graph.nodes.push({ id: 'audit', type: 'subworkflow', title: 'Inspect', revisionId },
+    { id: 'side', type: 'agent', title: 'Parallel', prompt: 'Read' })
+  graph.edges.push({ id: 'a', from: 'start', to: 'audit' }, { id: 'b', from: 'start', to: 'side' })
+  child.nodes.push({ id: 'verify', title: 'Verify', type: 'human_approval', question: 'Accept?' })
+  child.edges.push({ id: 'decision', from: 'start', to: 'verify' })
+  const cursor: WorkflowCursor = { results: {}, loops: {} }
+  const calls: string[] = []
+  let reads = 0
+  const dispatch = () => executeWorkflowAttempt({
+    cursor, graph, admission: { event: 'manual', delegatedActorId: 'owner' },
+    authorize: async () => ({ userId: 'owner' }), hydrate: async () => ({}), persist: async () => {},
+    resolveSubworkflow: async id => { reads++; assert.equal(id, revisionId); return child },
+    perform: async (node, _, previous, frame) => {
+      calls.push(frame.path.join('/'))
+      return node.type === 'human_approval' && !previous ? { state: 'waiting' } : { state: 'completed' }
+    },
+  })
+  assert.equal(await dispatch(), 'waiting')
+  assert.equal(await dispatch(), 'completed')
+  assert.equal(reads, 1)
+  assert.deepEqual(calls.sort(), ['audit/verify', 'audit/verify', 'side'])
 })

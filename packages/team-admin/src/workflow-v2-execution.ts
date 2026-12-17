@@ -54,6 +54,12 @@ export function workflowAuthority(admission: WorkflowAdmission, live: {
  * skips and uncertain receipts, including effects on parallel branches. */
 export function retryWorkflowFailures(cursor: WorkflowCursor) {
   for (const [id, result] of Object.entries(cursor.results)) {
+    if (result.state === 'failed') {
+      const retries = cursor.retries ??= {}
+      retries[id] = (retries[id] ?? 0) + 1
+      const child = cursor.children?.[id]
+      if (child) retryWorkflowFailures(child.cursor)
+    }
     if (result.state === 'failed' || result.state === 'skipped' && result.outcome === 'dead_path')
       delete cursor.results[id]
   }
@@ -66,34 +72,61 @@ export type WorkflowAttempt = {
   authorize: () => Promise<Parameters<typeof workflowAuthority>[1]>
   hydrate: () => Promise<Record<string, unknown>>
   persist: (cursor: WorkflowCursor) => Promise<void>
-  perform: (node: WorkflowNodeV2, document: Record<string, unknown>) => Promise<WorkflowNodeResult>
+  resolveSubworkflow?: (revisionId: string) => Promise<WorkflowGraphV2>
+  scope?: string[]
+  revisionId?: string
+  visit?: string[]
+  perform: (node: WorkflowNodeV2, document: Record<string, unknown>, previous: WorkflowNodeResult | undefined,
+    frame: { path: string[]; cursor: WorkflowCursor; visit: string[] }) => Promise<WorkflowNodeResult>
 }
 
 /** One dispatch drains independent waves. Only a fresh dispatch revisits waits.
  * An ambiguous external receipt is never treated as a retryable failure. */
-export async function executeWorkflowAttempt(input: WorkflowAttempt) {
+export async function executeWorkflowAttempt(input: WorkflowAttempt): Promise<'waiting' | 'failed' | 'completed' | 'reconciling'> {
+  const { scope = [], visit = [] } = input
   const { cursor, admission, graph } = input
   const check = async () => workflowAuthority(admission, await input.authorize())
   await check()
+  const previous = { ...cursor.results }
   for (const [key, result] of Object.entries(cursor.results)) {
     if (result.state === 'waiting') delete cursor.results[key]
     if (result.state === 'running') result.state = 'reconciling'
   }
   for (;;) {
     applyWorkflowReturns(graph, cursor)
-    const wave = reserveWorkflowWave(graph, cursor, admission.event)
+    const wave = reserveWorkflowWave(graph, cursor, scope.length ? 'manual' : admission.event)
     await input.persist(cursor)
     if (!wave.length) break
     const snapshots = structuredClone(cursor.results)
     const dispatched = new Set<string>()
     const outcomes = await Promise.allSettled(wave.map(async node => {
       await check()
-      const document = { ...await input.hydrate(), steps: snapshots }
+      const live = await input.hydrate()
+      const document = { ...live, steps: snapshots, run: { ...live.run as object, loops: cursor.loops,
+        ...(input.revisionId ? { workflowRevision: input.revisionId } : {}) } }
       const result = await evaluateWorkflowGate(node, workflowPredicate(document))
       if (result) return result
       await check()
+      const path = [...scope, node.id]
+      const nextVisit = [...visit, node.id, String(cursor.retries?.[node.id] ?? 0)]
+      if (node.type === 'subworkflow') {
+        if (!input.resolveSubworkflow || scope.length >= 4)
+          return { state: 'failed' as const, outcome: 'invalid_subworkflow' }
+        const children = cursor.children ??= {}
+        const child = children[node.id] ??= {
+          revisionId: node.revisionId, graph: await input.resolveSubworkflow(node.revisionId),
+          cursor: { results: {}, loops: {} },
+        }
+        if (child.revisionId !== node.revisionId || !child.graph.nodes.some(n => n.type === 'trigger' && n.trigger.kind === 'manual'))
+          return { state: 'failed' as const, outcome: 'invalid_subworkflow' }
+        dispatched.add(node.id)
+        const state = await executeWorkflowAttempt({ ...input, ...child, scope: path,
+          visit: [...nextVisit, JSON.stringify(Object.entries(cursor.loops).sort())],
+          persist: () => input.persist(cursor) })
+        return { state, outcome: 'subworkflow' }
+      }
       dispatched.add(node.id)
-      return input.perform(node, document)
+      return input.perform(node, document, previous[node.id], { path, cursor, visit: nextVisit })
     }))
     for (const [i, result] of outcomes.entries()) {
       const key = wave[i]!.id

@@ -15,7 +15,7 @@ import './workflow-v2.css'
 type Definition = { id: string; name: string; version: number; graph: WorkflowGraphV2 }
 type Item = Omit<Definition, 'graph'> & { revisions: { id: string; version: number; installations: { id: string; revokedAt: string | null }[] }[] }
 type Preview = Record<string, Record<string, unknown>>
-type Execution = { id: string; version: number; status: string; installationId: string; cursor: WorkflowCursor; questions: Record<string, string> }
+type Execution = { id: string; version: number; status: string; installationId: string; graph: WorkflowGraphV2; results: WorkflowCursor['results']; questions: Record<string, string> }
 type Input = { command: WorkflowCommandName | 'grants/decision' | 'approvals/decision'; args: Record<string, unknown> }
 const controls = [
   ['workflow_pause', ['pending', 'waiting']],
@@ -74,6 +74,17 @@ export function WorkflowV2Page() {
     void perform(async () => {
       await refresh()
       if (ticketId) await loadPlan()
+      const requested = params.get('run')
+      if (requested) {
+        const row = await call<Execution & { revisionId: string }>('workflow_run_get', { runId: requested })
+        const revision = await call<{ definitionId: string; version: number; graph: WorkflowGraphV2 }>(
+          'workflow_revision_get', { revisionId: row.revisionId })
+        const definition = await call<Definition>('workflow_get', { definitionId: revision.definitionId })
+        setDraft(definition)
+        setInstallation(row.installationId)
+        setRunId(row.id)
+        setExecution(row)
+      }
     })
     // Load only on entering the designer. Further selections are explicit.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -118,6 +129,7 @@ export function WorkflowV2Page() {
     if (isTicket && plan) setPlan({ ...plan, graph: next })
     else setDraft({ ...draft, graph: next })
   }
+  const pinned = !isTicket && execution?.installationId === installation ? execution : undefined
   return <div className="workflow-v2 flex h-full min-h-0 flex-col">
     <ScreenHeader title={t('workflows')} />
     <TabBar ariaLabel={t('workflows')} items={modes.map(value => ({ value, label: t('v2.' + value) }))}
@@ -187,20 +199,21 @@ export function WorkflowV2Page() {
           {items.map(item => item.revisions[0] && <option key={item.id} value={item.revisions[0].id}>{item.name}</option>)}
         </select>}
       </>}
-      <button type="button" onClick={() => setAdvanced(advanced === undefined
+      <button type="button" disabled={!!pinned} onClick={() => setAdvanced(advanced === undefined
         ? JSON.stringify(isTicket ? plan : graph, null, 2) : undefined)}>{advanced === undefined ? t('advancedJson') : t('cancel')}</button>
-      <button type="button" className="admin-button-primary" disabled={isTicket && !plan}
+      <button type="button" className="admin-button-primary" disabled={!!pinned || isTicket && !plan}
         onClick={() => void perform(save)}>{t('v2.save')}</button>
     </fieldset>
     {!isTicket && execution?.installationId === installation && <fieldset className="wf-bar" disabled={busy}>
       <output>{t('v2.' + execution.status)}</output>
+      <button type="button" onClick={() => setExecution(undefined)}>{t('cancel')}</button>
       {execution.status === 'paused' && <span>{t('v2.pausedHint')}</span>}
       {controls.map(([command, states]) => states.some(s => s === execution.status) &&
         <button key={command} type="button" onClick={() => void perform(async () => {
           await call(command, { runId: execution.id, expectedVersion: execution.version, idempotencyKey: crypto.randomUUID() })
           setExecution(await call<Execution>('workflow_run_get', { runId: execution.id }))
         })}>{t('v2.' + command)}</button>)}
-      {Object.entries(execution.cursor.results).map(([nodeId, result]) => {
+      {Object.entries(execution.results).map(([nodeId, result]) => {
         const question = execution.questions[nodeId]
         if (!question || result.state !== 'waiting' ||
           !['human_approval', 'approval_requested'].includes(result.outcome ?? '')) return null
@@ -217,10 +230,10 @@ export function WorkflowV2Page() {
       })}
     </fieldset>}
     {message && <p className="max-h-20 overflow-auto px-3 text-sm" role="status">{message}</p>}
-    {advanced !== undefined
+    {advanced !== undefined && !pinned
       ? <textarea aria-label={t('advancedJson')} className="min-h-0 flex-1 p-4 font-mono" value={advanced}
         onChange={e => setAdvanced(e.target.value)} />
       : <WorkflowDiagramEditor key={mode + (isTicket ? plan?.ticketId ?? '' : draft.id || starter)}
-        graph={graph} change={setGraph} context={preview} disabled={busy || isTicket && !plan} />}
+        graph={pinned?.graph ?? graph} change={setGraph} context={preview} disabled={!!pinned || busy || isTicket && !plan} />}
   </div>
 }

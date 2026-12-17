@@ -1,3 +1,4 @@
+import { refreshUnitChecks } from '../run/workflow-unit-authority.js'
 import { Prisma } from '@prisma/client'
 import type { RepositoryFeedbackHistory } from '@nessie/schemas'
 import { readWriter, type TicketWriter } from '../run/dev-ticket-writer.js'
@@ -23,6 +24,7 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
     await lockFeedback(tx, claim, scope.writer)
     const live = await readDeliveryScope(tx, deps, claim)
     if (!live || !sameFeedbackScope(scope, live)) return
+    await refreshUnitChecks(tx, live.writer, live.source.provider, String(live.source.generation), remote)
     const state = stateOf(live)
     state.readAfter = readAfter
     const sameConnection = state.generation === live.source.generation && state.launchRevision === live.launchRevision

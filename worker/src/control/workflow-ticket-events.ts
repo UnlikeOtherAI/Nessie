@@ -5,7 +5,7 @@ import {
   type AuthorizedActionContext, type TriggerTicketDispatchJobPayload,
 } from '@nessie/schemas'
 import {
-  dispatchWorkflowSignal, findAccessibleTask, isWorkflowAdmin, resolveTaskHomeBoard,
+  canModifyProject, dispatchWorkflowSignal, findAccessibleTask, isWorkflowAdmin, resolveTaskHomeBoard,
   workflowSignalTarget, workflowViewer, type WorkflowSignal,
 } from '@nessie/team-admin'
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError } from '../run/human-authority.js'
@@ -50,32 +50,46 @@ export async function dispatchWorkflowTicketEvent(prisma: PrismaClient, job: Tri
   }
   for (const trigger of triggers) {
     const signal = { trigger, deliveryId, facts, occurredAt }
-    const installation = await workflowSignalTarget(prisma, organizationId, teamId, signal)
-    if (!installation?.grantId) continue
-    const origin = ScheduledTriggerLaunchOriginSchema.safeParse(installation.grantOrigin)
-    if (!origin.success || origin.data.userId !== installation.responsibleActorId ||
-      origin.data.teamId !== teamId || origin.data.organizationId !== organizationId) continue
-    const proof = origin.data
-    const actor: AuthorizedActionContext = {
-      actor: { actorId: proof.userId, actorType: 'user' },
-      tenant: { organizationId: proof.organizationId, teamId: proof.teamId },
-      actionContext: { requestId: deliveryId, effectiveUserId: proof.userId, teamId: proof.teamId, uoaIdentity: proof.uoaIdentity },
-    }
-    // Roles come exclusively from current admission, never a saved role.
-    try {
-      const admission = await createWorkerHumanAuthority({ prisma, humanAuthorityAdmission }, actor)()
-      if (admission.status === 'allowed' && admission.entitlements.kind !== 'uoa') {
-        const member = await prisma.organizationMember.findFirst({
-          where: { organizationId, userId: proof.userId, deactivatedAt: null, organization: { externalOrgId: null } },
-          select: { role: true },
-        })
-        actor.actor.roles = member?.role ? [member.role] : []
-      }
-    } catch (e) {
-      if (e instanceof HumanAuthorityDeferredError && e.authorityStatus === 'denied') continue
-      throw e
-    }
-    if (!isWorkflowAdmin(actor) || !await findAccessibleTask(prisma, workflowViewer(actor), ticketId)) continue
-    await dispatchWorkflowSignal(prisma, actor, installation.grantId, signal)
+    await deliverAuthorizedSignal(prisma, organizationId, teamId, signal, humanAuthorityAdmission)
   }
+}
+
+export async function prepareWorkflowSignal(prisma: PrismaClient, organizationId: string, teamId: string,
+  signal: WorkflowSignal, humanAuthorityAdmission?: HumanAuthorityAdmission) {
+  const { deliveryId, facts: { ticketId, projectId } } = signal
+  const installation = await workflowSignalTarget(prisma, organizationId, teamId, signal)
+  if (!installation?.grantId) return null
+  const origin = ScheduledTriggerLaunchOriginSchema.safeParse(installation.grantOrigin)
+  if (!origin.success || origin.data.userId !== installation.responsibleActorId ||
+    origin.data.teamId !== teamId || origin.data.organizationId !== organizationId) return null
+  const proof = origin.data
+  const actor: AuthorizedActionContext = {
+    actor: { actorId: proof.userId, actorType: 'user' },
+    tenant: { organizationId: proof.organizationId, teamId: proof.teamId },
+    actionContext: { requestId: deliveryId, effectiveUserId: proof.userId, teamId: proof.teamId, uoaIdentity: proof.uoaIdentity },
+  }
+  // Roles come exclusively from current admission, never a saved role.
+  try {
+    const admission = await createWorkerHumanAuthority({ prisma, humanAuthorityAdmission }, actor)()
+    if (admission.status === 'allowed' && admission.entitlements.kind !== 'uoa') {
+      const member = await prisma.organizationMember.findFirst({
+        where: { organizationId, userId: proof.userId, deactivatedAt: null, organization: { externalOrgId: null } },
+        select: { role: true },
+      })
+      actor.actor.roles = member?.role ? [member.role] : []
+    }
+  } catch (e) {
+    if (e instanceof HumanAuthorityDeferredError && e.authorityStatus === 'denied') return null
+    throw e
+  }
+  if (!isWorkflowAdmin(actor) || ticketId && !await findAccessibleTask(prisma, workflowViewer(actor), ticketId)) return null
+  if (projectId && !await canModifyProject(prisma, workflowViewer(actor), projectId)) return null
+  return { actor, grantId: installation.grantId }
+}
+
+export async function deliverAuthorizedSignal(prisma: PrismaClient, organizationId: string, teamId: string,
+  signal: WorkflowSignal, humanAuthorityAdmission?: HumanAuthorityAdmission) {
+  const authority = await prepareWorkflowSignal(prisma, organizationId, teamId, signal, humanAuthorityAdmission)
+  if (!authority) return null
+  return dispatchWorkflowSignal(prisma, authority.actor, authority.grantId, signal)
 }

@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto'
 import type { FastifyRequest } from 'fastify'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, enqueueQueueJob } from '@nessie/db'
 import { verifyHmacSignature } from '@nessie/runtime'
 import {
-  FORGEJO_ACTION_EVENTS, forgejoTestRef, readRepositoryRotation, readRepositorySource, repositoryVerified,
+  WORKFLOW_REPOSITORY_TOPIC, WorkflowRepositoryEventSchema, FORGEJO_ACTION_EVENTS, forgejoTestRef, readRepositoryRotation, readRepositorySource, repositoryVerified,
   type RepositorySignal, type RepositorySource,
 } from '@nessie/schemas'
 
@@ -86,7 +86,13 @@ export const decodeRepositoryDelivery = (
     && (!sha || sha === source.head) && (!pull.base || record(pull.base).ref === source.base)
   const item = id(run?.id ?? record(data.comment).id ?? record(data.review).id ?? record(data[event]).id ?? data.id)
   const fingerprint = createHash('sha256').update(raw).digest('hex')
-  return { delivery, event, signal, known, probe, fingerprint, payload: {
+  const pullAction = event === 'pull_request' && number && sha && record(pull.base).ref === source.base &&
+    !data.comment && !data.review && id(pull.id)
+  const workflowAction = pullAction && (data.action === 'opened' || data.action === 'review_requested') ? data.action
+    : pullAction && (data.action === 'synchronize' || data.action === 'synchronized') ? 'synchronized'
+      : signal === 'checks' && sha && (run || record(data[event]).status === 'completed' ||
+        event === 'status' && ['success', 'failure', 'error'].includes(String(data.state))) ? 'checks_completed' : undefined
+  return { delivery, event, signal, known, probe, fingerprint, ...(workflowAction ? { workflowAction } : {}), payload: {
     event, repositoryId: source.repositoryId, projectId: source.projectId, generation: source.generation,
     ...(number ? { number } : {}), ...(sha ? { sha } : {}), ...(item ? { item } : {}),
     fingerprint,
@@ -179,7 +185,8 @@ export const receiveRepositoryDelivery = async (
       await tx.agentTriggerDelivery.update({ where: { id: prior.id }, data: {
         source: current.provider + ':' + event.event, payload: { ...event.payload, test, proofTicketId: current.ticketId },
       } })
-    } else await tx.agentTriggerDelivery.create({ data: {
+    } else {
+      const receipt = await tx.agentTriggerDelivery.create({ data: {
       triggerId, dedupeKey, launchRevision: trigger.launchRevision,
       source: current.provider + ':' + event.event, payload: {
         ...event.payload, test,
@@ -187,6 +194,16 @@ export const receiveRepositoryDelivery = async (
       },
       status: test ? 'delivered' : 'pending', ...(test ? { deliveredAt: new Date() } : {}),
     } })
+      if (!test && event.workflowAction && event.payload.sha) {
+        const parsed = WorkflowRepositoryEventSchema.safeParse({
+          triggerId, deliveryId: receipt.id, action: event.workflowAction, generation: current.generation,
+          fingerprint: event.fingerprint, headSha: event.payload.sha,
+          ...(event.payload.number ? { number: Number(event.payload.number) } : {}),
+        })
+        if (parsed.success) await enqueueQueueJob(tx, { topic: WORKFLOW_REPOSITORY_TOPIC,
+          idempotencyKey: 'workflow-repo:' + receipt.id, payload: parsed.data })
+      }
+    }
     const proof = current.proof
     const count = current.observed.length
     if (current.testing && challenge && !current.proof) {

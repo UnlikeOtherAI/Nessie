@@ -96,7 +96,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
       policy: policy.versionId, head: findings.length ? null : head } }
     receipt.openFindings = Object.fromEntries(findings.map((finding, i) => [sessionId + ':' + i, digest(finding)]))
     await recordUnitReview(tx, writer, {
-      head, provider, policyRevision: policy.versionId, sessionId, runId: run.runId,
+      head, provider, model, effort: run.effort ?? undefined, policyRevision: policy.versionId, sessionId, runId: run.runId,
       number, attempt: turn, passed: !reviewBlocksDelivery(receipt, sessionId, head, turn),
     })
   })

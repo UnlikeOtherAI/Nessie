@@ -1,3 +1,5 @@
+import { WORKFLOW_REPOSITORY_TOPIC } from '@nessie/schemas'
+import { dispatchRepositoryWorkflow } from './control/workflow-repository-events.js'
 import { processUntrustedInput } from './control/untrusted-input.js'
 import { INITIAL_TRIGGER_LAUNCH_REVISION } from '@nessie/db'
 import { registerMessageDeliverySubscriptions } from './worker-subscriptions-message-delivery.js'
@@ -413,6 +415,9 @@ subscribe(
 subscribe(UNTRUSTED_INPUT_TOPIC, async job => {
   await processUntrustedInput({ prisma, decisionClient, deepCrm,
     humanAuthorityAdmission: deps.humanAuthorityAdmission }, job.payload)
+}, { signal: abortSignal })
+subscribe(WORKFLOW_REPOSITORY_TOPIC, async job => {
+  await dispatchRepositoryWorkflow(prisma, job.payload, deps.humanAuthorityAdmission)
 }, { signal: abortSignal })
 // Inbound webhook deliveries. The intake route verifies and acks; the fire
 // happens here, on the same seam the scheduler and event dispatch use

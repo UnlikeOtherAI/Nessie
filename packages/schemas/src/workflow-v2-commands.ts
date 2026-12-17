@@ -50,8 +50,8 @@ export const workflowCommands = {
   }),
   workflow_blockers_get: command('Read ticket dependencies', ticket),
   workflow_evidence_list: command('List work unit evidence', ticket),
-  workflow_decision_explain: command('Explain a decision', { ...run, nodeId: name }),
-  workflow_approval_request: command('Request a human decision', { ...control, nodeId: name }),
+  workflow_decision_explain: command('Explain a decision', { ...run, nodeId: z.string().min(1).max(512) }),
+  workflow_approval_request: command('Request a human decision', { ...control, nodeId: z.string().min(1).max(512) }),
 }
 export type WorkflowCommandName = keyof typeof workflowCommands
 export function isWorkflowCommand(key: string): key is WorkflowCommandName {

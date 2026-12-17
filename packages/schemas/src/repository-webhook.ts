@@ -131,3 +131,13 @@ export const RepositoryFeedbackHistorySchema = z.object({
   objections: z.number().int().nonnegative().optional(),
 }).strict()
 export type RepositoryFeedbackHistory = z.infer<typeof RepositoryFeedbackHistorySchema>
+
+/** Queue envelope minted only by verified repository intake. No repository
+ * prose, credentials, merge verdicts or human authority travel in the job. */
+export const WORKFLOW_REPOSITORY_TOPIC = 'workflow.repository.dispatch'
+export const WorkflowRepositoryEventSchema = z.object({
+  triggerId: z.string().uuid(), deliveryId: z.string().uuid(), generation: z.string().uuid(),
+  fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+  headSha: RepositoryIdentitySchema.shape.head, number: z.number().int().positive().safe().optional(),
+  action: z.enum(['opened', 'synchronized', 'review_requested', 'checks_completed']),
+}).strict()

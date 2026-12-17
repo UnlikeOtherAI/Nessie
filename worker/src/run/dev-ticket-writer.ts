@@ -12,7 +12,7 @@ export type LaunchIntent = {
   transfer?: { from: string; marker: string; head: string; number: number }
   sealedStart?: ReturnType<typeof encryptWithKeyRing>
   launchLineage?: ReturnType<typeof import('./dev-ticket-audience.js').outgoingTicketLineage>
-  grant: string; policy: string; instanceId: string; environmentId: string; t3ProjectId: string
+  family?: string; grant: string; policy: string; instanceId: string; environmentId: string; t3ProjectId: string
   repository: TicketWorkspace['repository']; choice: Choice; exhausted: string[]; checkedAt: string
   reason: string; effort: string | boolean | null; provider: string
 }
@@ -98,7 +98,9 @@ export async function recordThreadEvidence(tx: Db, writer: TicketWriter, page: P
   const { observed, worktree } = threadEvidence(writer, page)
   const updated = await tx.$executeRaw`UPDATE dev_ticket_writers SET worktree = coalesce(worktree, ${worktree}),
     parent_thread_id = coalesce(parent_thread_id, ${page.thread.parentThreadId ?? null}),
-    observed = coalesce(${observed ? JSON.stringify(observed) : null}::jsonb, observed)
+    observed = coalesce(${observed ? JSON.stringify(writer.workUnitId ? {
+      ...observed, status: page.recentRuns?.find(run => run.runId === writer.lastRunId)?.status,
+    } : observed) : null}::jsonb, observed)
     WHERE id = ${writer.id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL AND session_id = ${writer.sessionId}
       AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
       AND EXISTS (SELECT 1 FROM tasks t JOIN agent_ticket_work w ON w.task_id = t.id

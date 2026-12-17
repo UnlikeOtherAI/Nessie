@@ -1,10 +1,10 @@
 import { enqueueQueueJob } from '@nessie/db'
-import { createHash, randomUUID } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { workflowSchemaParameters } from '@nessie/runtime'
+import { computeNextCronRunAt, workflowSchemaParameters } from '@nessie/runtime'
 import {
   workflowCommands as commands, WorkflowBindingV2Schema, WorkflowGraphV2Schema, WorkflowTicketPlanSchema,
-  workflowOrder, workflowStarters, matchesWorkflowTrigger, resolveWorkflowBinding, resolveWorkflowModels, type WorkflowCommandName, type AuthorizedActionContext,
+  workflowSteps, workflowOrder, workflowStarters, matchesWorkflowTrigger, resolveWorkflowBinding, resolveWorkflowModels, type WorkflowCommandName, type AuthorizedActionContext,
   type WorkflowCursor, type WorkflowGraphV2,
 } from '@nessie/schemas'
 import { findAccessibleTask } from './task-access.js'
@@ -13,8 +13,13 @@ import { executeWorkflowAttempt, retryWorkflowFailures, validateWorkflowExpressi
 
 const json = (value: unknown): Prisma.InputJsonValue => JSON.parse(JSON.stringify(value))
 const conflict = () => new Error('WORKFLOW_REVISION_CONFLICT')
-const check = (graph: WorkflowGraphV2) => {
+import { snapshotWorkflowPlan } from './workflow-v2-events.js'
+
+const validateGraph = (graph: WorkflowGraphV2) => {
   validateWorkflowExpressions(graph)
+  for (const node of graph.nodes) if (node.type === 'trigger' && node.trigger.kind === 'schedule' &&
+    !computeNextCronRunAt({ config: { cron: node.trigger.cron, timezone: 'UTC' }, currentDate: new Date() }))
+    throw new Error('INVALID_WORKFLOW_SCHEDULE')
   if (/\bsecret_[\w-]+/.test(JSON.stringify(graph))) throw new Error('SECRET_REFERENCE_FORBIDDEN')
   return graph
 }
@@ -52,6 +57,17 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
       if (expectedVersion !== undefined && row.version !== expectedVersion) throw conflict()
       return row
     }
+    const resolveSubworkflow = async (id: string) => WorkflowGraphV2Schema.parse((await revision(id)).graph)
+    let expanded = 0
+    const check = async (graph: WorkflowGraphV2, depth = 0): Promise<WorkflowGraphV2> => {
+      if (depth > 4 || (expanded += graph.nodes.length) > 512) throw new Error('SUBWORKFLOW_LIMIT')
+      if (depth && !graph.nodes.some(n => n.type === 'trigger' && n.trigger.kind === 'manual'))
+        throw new Error('MANUAL_TRIGGER_REQUIRED')
+      if (commands[key].write) checkOverride(graph)
+      for (const node of graph.nodes) if (node.type === 'subworkflow')
+        await check(await resolveSubworkflow(node.revisionId), depth + 1)
+      return validateGraph(graph)
+    }
     const installation = (id: string) => tx.workflowInstallationV2.findFirstOrThrow({
       where: { id, revision: { definition: scope }, revokedAt: null }, include: { revision: true },
     })
@@ -69,7 +85,7 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
       case 'workflow_get': return definition(commands[key].schema.parse(args).definitionId)
       case 'workflow_create': {
         const a = commands[key].schema.parse(args)
-        return tx.workflowDefinition.create({ data: { ...scope, name: a.name, graph: json(check(a.graph)) } })
+        return tx.workflowDefinition.create({ data: { ...scope, name: a.name, graph: json(await check(a.graph)) } })
       }
       case 'workflow_clone': {
         const a = commands[key].schema.parse(args)
@@ -83,11 +99,11 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         const a = commands[key].schema.parse(args)
         const d = await definition(a.definitionId, a.expectedVersion)
         if (key === 'workflow_publish') return tx.workflowRevision.create({
-          data: { definitionId: d.id, graph: json(check(WorkflowGraphV2Schema.parse(d.graph))), version: d.version },
+          data: { definitionId: d.id, graph: json(await check(WorkflowGraphV2Schema.parse(d.graph))), version: d.version },
         })
         const old = key === 'workflow_rollback' ? await revision(commands[key].schema.parse(args).revisionId) : null
         if (old && old.definitionId !== d.id) throw conflict()
-        const next = 'graph' in a ? check(a.graph) : WorkflowGraphV2Schema.parse(old?.graph)
+        const next = 'graph' in a ? await check(a.graph) : WorkflowGraphV2Schema.parse(old?.graph)
         if (key === 'workflow_diff') return { before: d.graph, after: next, version: d.version }
         return tx.workflowDefinition.update({ where: { id: d.id, version: d.version },
           data: { name: key === 'workflow_update' ? commands[key].schema.parse(args).name : d.name, graph: json(next), version: { increment: 1 } } })
@@ -99,7 +115,7 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
       case 'workflow_install': {
         const rev = await revision(commands[key].schema.parse(args).revisionId)
         const graph = WorkflowGraphV2Schema.parse(rev.graph)
-        checkOverride(graph)
+        await check(graph)
         for (const trigger of graph.nodes) {
           if (trigger.type !== 'trigger') continue
           if (['error_alert', 'schedule'].includes(trigger.trigger.kind)) {
@@ -137,7 +153,21 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
             labels: [...(b.selector.labels ?? []), ...(a.selector.labels ?? [])] }
           resolveWorkflowBinding([b, next], conflictFacts)
         }
-        return tx.workflowBinding.create({ data: { installationId: item.id, selector: json(a.selector) } })
+        const created = await tx.workflowBinding.create({ data: { installationId: item.id, selector: json(a.selector) } })
+        if (!a.selector.trigger || a.selector.trigger.kind === 'schedule') {
+          const crons = new Set(WorkflowGraphV2Schema.parse(item.revision.graph).nodes.flatMap(n =>
+            n.type === 'trigger' && n.trigger.kind === 'schedule' &&
+            (!a.selector.trigger || matchesWorkflowTrigger(n.trigger, a.selector.trigger)) ? [n.trigger.cron] : []))
+          for (const cron of crons) {
+            if (a.selector.ticketId || a.selector.ticketType || a.selector.labels?.length || a.selector.repository)
+              throw new Error('SCHEDULE_REQUIRES_TEAM_PROJECT_OR_BOARD')
+            const at = computeNextCronRunAt({ config: { cron, timezone: 'UTC' }, currentDate: created.createdAt })
+            if (!at) throw new Error('INVALID_WORKFLOW_SCHEDULE')
+            await tx.$executeRaw`INSERT INTO workflow_schedule_clocks (binding_id, cron, next_at)
+              VALUES (${created.id}::uuid, ${cron}, ${at})`
+          }
+        }
+        return created
       }
       case 'workflow_plan_get':
       case 'workflow_evidence_list':
@@ -157,7 +187,7 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         const taskId = a.plan.ticketId
         await ticket(taskId)
         await revision(a.plan.revisionId)
-        check(a.plan.graph)
+        await check(a.plan.graph)
         if (!('expectedVersion' in a)) return a.plan
         checkOverride(a.plan.graph)
         const data = { taskId, teamId, plan: json(a.plan) }
@@ -175,7 +205,7 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         if (!('graph' in a)) return live
         const cursor: WorkflowCursor = { results: {}, loops: {} }
         const status = await executeWorkflowAttempt({
-          graph: check(a.graph), cursor, admission: { event: 'manual', delegatedActorId: actorId },
+          graph: await check(a.graph), resolveSubworkflow, cursor, admission: { event: 'manual', delegatedActorId: actorId },
           authorize: async () => viewer, hydrate: async () => ({ ...live, run: { loops: cursor.loops } }),
           persist: async () => {}, perform: async () => ({ state: 'waiting', outcome: 'external_effect' }),
         })
@@ -190,16 +220,10 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         const plan = a.ticketId && await tx.workflowPlan.findFirst({ where: { taskId: a.ticketId, teamId } })
         const saved = plan ? WorkflowTicketPlanSchema.parse(plan.plan) : null
         if (saved && saved.revisionId !== item.revisionId) throw conflict()
-        checkOverride(saved?.graph ?? WorkflowGraphV2Schema.parse(item.revision.graph))
+        await check(saved?.graph ?? WorkflowGraphV2Schema.parse(item.revision.graph))
         if (saved && !saved.graph.nodes.some(n => n.type === 'trigger' && n.trigger.kind === 'manual'))
           throw new Error('MANUAL_TRIGGER_REQUIRED')
-        // Plan IDs describe logical units. Physical units and their leases belong to one run.
-        const ids = new Map(saved?.workUnits.map(u => [u.id, randomUUID()]))
-        const snapshot = saved && {
-          ...saved,
-          workUnits: saved.workUnits.map(u => ({ ...u, id: ids.get(u.id)! })),
-          dependencies: saved.dependencies.map(d => ({ ...d, from: ids.get(d.from)!, to: ids.get(d.to)! })),
-        }
+        const snapshot = saved && snapshotWorkflowPlan(saved)
         return enqueue(await tx.workflowRunV2.create({ data: {
           installationId: item.id, revisionId: item.revisionId, delegatedActorId: actorId,
           taskId: a.ticketId, event: 'manual', cursor: json({ results: {}, loops: {}, plan: snapshot ?? undefined }),
@@ -213,20 +237,26 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         })
         if (row.taskId) await ticket(row.taskId)
         const cursor = row.cursor as unknown as WorkflowCursor
+        const graph = WorkflowGraphV2Schema.parse(cursor.plan?.graph ?? (await revision(row.revisionId)).graph)
+        const steps = workflowSteps(graph, cursor)
         if (key === 'workflow_run_get') {
-          const graph = WorkflowGraphV2Schema.parse(cursor.plan?.graph ?? (await revision(row.revisionId)).graph)
-          const questions = Object.fromEntries(graph.nodes.flatMap(node => node.type === 'human_approval'
-            ? [[node.id, node.question]] : []))
-          return { ...row, questions }
+          const questions = Object.fromEntries([...steps].flatMap(([id, { node }]) => node.type === 'human_approval'
+            ? [[id, node.question]] : []))
+          const results = Object.fromEntries([...steps].map(([id, step]) => [id, step.cursor.results[step.node.id]]))
+          return { ...row, questions, results, graph }
         }
-        if (key === 'workflow_decision_explain') return cursor.results[commands[key].schema.parse(args).nodeId] ?? null
+        if (key === 'workflow_decision_explain') {
+          const step = steps.get(commands[key].schema.parse(args).nodeId)
+          return step?.cursor.results[step.node.id] ?? null
+        }
         if (!('expectedVersion' in a) || row.version !== a.expectedVersion) throw conflict()
         if (key === 'workflow_approval_request') {
           const { nodeId } = commands[key].schema.parse(args)
-          if (row.status !== 'waiting' || cursor.results[nodeId]?.state !== 'waiting'
-            || cursor.results[nodeId]?.outcome !== 'human_approval' || !WorkflowGraphV2Schema.parse(cursor.plan?.graph ?? (await revision(row.revisionId)).graph)
-            .nodes.some(n => n.id === nodeId && n.type === 'human_approval')) throw conflict()
-          cursor.results[nodeId] = { state: 'waiting', outcome: 'approval_requested' }
+          const step = steps.get(nodeId)
+          const previous = step?.cursor.results[step.node.id]
+          if (row.status !== 'waiting' || step?.node.type !== 'human_approval' ||
+            previous?.state !== 'waiting' || previous.outcome !== 'human_approval') throw conflict()
+          step.cursor.results[step.node.id] = { ...previous, outcome: 'approval_requested' }
         }
         if (key === 'workflow_retry') {
           if (row.status !== 'failed') throw conflict()
@@ -248,7 +278,7 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
         }
         if (['completed', 'cancelled', 'reconciling', 'running'].includes(row.status)) throw conflict()
         const status = key === 'workflow_cancel' ? 'cancelled' : key === 'workflow_pause' ? 'paused'
-          : key === 'workflow_approval_request' ? row.status : 'pending'
+          : 'pending'
         return enqueue(await tx.workflowRunV2.update({ where: { id: row.id, version: row.version },
           data: { status, grantId, cursor: json(cursor), version: { increment: 1 } } }))
       }

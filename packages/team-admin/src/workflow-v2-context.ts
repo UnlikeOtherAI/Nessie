@@ -51,7 +51,7 @@ export async function readWorkflowTicket(db: Prisma.TransactionClient, actor: Au
   })
   const units = await db.workUnit.findMany({
     where: { run: { taskId: ticketId, revision: { definition: { teamId: viewer.teamId, organizationId: viewer.organizationId } } } },
-    select: { id: true, repository: true, branch: true, generation: true, pullRequest: true,
+    select: { id: true, repository: true, branch: true, generation: true, pullRequest: true, evidence: true,
       writers: { orderBy: { createdAt: 'desc' }, select: { id: true, sessionId: true, prNumber: true, prHead: true, releasedAt: true } } },
   })
   const unit = units.find(u => u.id === workUnitId)
@@ -71,7 +71,10 @@ export async function readWorkflowTicket(db: Prisma.TransactionClient, actor: Au
     pullRequests: units.flatMap(u => u.writers.filter(w => w.prNumber).map(w => ({ number: w.prNumber, headSha: w.prHead }))),
     revision: data.updatedAt.toISOString(), observedAt: new Date().toISOString(),
   }
-  const current = { workUnit: unit?.id, session: active?.sessionId, repository: unit?.repository,
+  const evidence = (Array.isArray(unit?.evidence) ? unit.evidence : []) as Array<Record<string, unknown>>
+  const staging = evidence.find(e => e?.environment === 'staging' && e.passed === true &&
+    e.repo === unit?.repository && e.generation === unit?.generation && e.workUnit === unit?.id && e.headSha === active?.prHead)
+  const current = { staging: staging ? { versionSha: staging.headSha } : null, workUnit: unit?.id, session: active?.sessionId, repository: unit?.repository,
     branch: unit?.branch, pullRequest: active?.prNumber, headSha: active?.prHead }
   return { ticket, current }
 }

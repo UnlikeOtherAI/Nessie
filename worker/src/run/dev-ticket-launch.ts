@@ -7,7 +7,7 @@ import { interruptPausedDevThreads, reserveDevThread, reserveTicketWriter, sameW
   ticketWriterFence } from '@nessie/executor-manage'
 import { devT3Connection, linkedDevInterrupt, publicThreadUrl, t3State } from '@nessie/mcp-manage'
 import { authorizeDevThread } from './dev-thread-authority.js'
-import { planTicketLaunch } from './dev-ticket-placement.js'
+import { monitorProvider, planTicketLaunch } from './dev-ticket-placement.js'
 import { digest, matchingProjects, startArgs, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, launchGrant, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
@@ -80,10 +80,21 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     } })
     if (!unit || unit.branch === route.repository.base || !isWorkflowBranch(unit.branch))
       throw new Error('The work unit no longer targets a valid ticket branch and workspace.')
+    const [request] = await prisma.$queryRaw<{ choices: { model: string; effort: string }[] }[]>`
+      SELECT choices FROM workflow_writer_requests WHERE work_unit_id = ${unit.id}::uuid
+        AND request_key = ${requestKey}::uuid`
+    const supplied = [input.modelSelection, ...input.alternatives]
+    const index = supplied.findIndex(choice => choice.choiceId === plan.choice.choiceId && choice.model === plan.choice.model)
+    const expected = request?.choices[index]
+    if (!request || !expected || !original && (
+      index !== plan.exhausted.length || supplied.length !== request.choices.length ||
+      supplied.some((choice, i) => request.choices[i]?.model !== 'inherit' && choice.model !== request.choices[i]?.model) ||
+      expected.effort !== 'inherit' && expected.effort !== plan.checked.effort))
+      throw new Error('Workflow writer choice or quota receipt changed.')
     branch = unit.branch
   }
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
-  const intent: LaunchIntent = { sealedStart, transfer, grant, policy: digest(route), launchLineage: lineage,
+  const intent: LaunchIntent = { family: monitorProvider(plan.checked.driver), sealedStart, transfer, grant, policy: digest(route), launchLineage: lineage,
     instanceId: env.instanceId, environmentId,
     t3ProjectId: input.t3ProjectId, repository: route.repository, choice: plan.choice, exhausted: plan.exhausted,
     checkedAt: plan.checked.checkedAt, reason: input.selectionReason, effort: plan.checked.effort,

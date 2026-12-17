@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
-import { ScheduledTriggerLaunchOriginSchema, WorkflowGraphV2Schema, type WorkflowCursor } from '@nessie/schemas'
+import { ScheduledTriggerLaunchOriginSchema, workflowSteps, WorkflowGraphV2Schema, type WorkflowCursor } from '@nessie/schemas'
 import { workflowViewer, findAccessibleTask } from '@nessie/team-admin'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import type { FastifyInstance } from 'fastify'
@@ -40,7 +40,7 @@ export function registerWorkflowV2Routes(app: FastifyInstance, deps: RouteDeps) 
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const input = z.object({
-      runId: z.string().uuid(), nodeId: z.string().min(1).max(96), expectedVersion: z.number().int().positive(),
+      runId: z.string().uuid(), nodeId: z.string().min(1).max(512), expectedVersion: z.number().int().positive(),
       outcome: z.enum(['approved', 'changes']),
     }).strict().safeParse(request.body)
     if (!input.success) return sendApiError(reply, 400, 'WORKFLOW_INVALID', 'Invalid decision')
@@ -58,13 +58,15 @@ export function registerWorkflowV2Routes(app: FastifyInstance, deps: RouteDeps) 
         row.taskId && !await findAccessibleTask(tx, viewer, row.taskId)) return null
       const cursor = row.cursor as unknown as WorkflowCursor
       const graph = WorkflowGraphV2Schema.parse(cursor.plan?.graph ?? row.revision.graph)
-      const previous = cursor.results[nodeId]
-      if (!graph.nodes.some(n => n.id === nodeId && n.type === 'human_approval') ||
+      const step = workflowSteps(graph, cursor).get(nodeId)
+      if (step?.node.type !== 'human_approval') return null
+      const previous = step.cursor.results[step.node.id]
+      if (
         previous?.state !== 'waiting' || !['human_approval', 'approval_requested'].includes(previous.outcome ?? '')) return null
       if ((await consumeActorHumanAuthority(tx, actor)).status !== 'allowed') return null
       const decision = { nodeId, outcome, actorId: viewer.userId, version, decidedAt: new Date().toISOString() }
       cursor.decisions = [...cursor.decisions ?? [], decision]
-      cursor.results[nodeId] = { state: 'completed', outcome,
+      step.cursor.results[step.node.id] = { state: 'completed', outcome,
         ...(outcome === 'approved' ? { requiredState: 'approved' as const } : {}) }
       const changed = await tx.workflowRunV2.updateMany({ where, data: {
         cursor: cursor as unknown as Prisma.InputJsonValue, status: 'pending', version: { increment: 1 },

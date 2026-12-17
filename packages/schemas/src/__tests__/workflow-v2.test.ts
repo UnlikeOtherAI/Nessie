@@ -95,8 +95,8 @@ test('custom column IDs survive a rename and low confidence explicitly stops', (
 })
 test('audit is read-only and evidence remains scoped to a single unit and head', () => {
   const audit = workflowStarter('Security Audit')
-  assert.deepEqual(audit.nodes.map(n => n.type), ['trigger', 't3_session'])
-  assert.ok(audit.nodes.some(n => n.type === 't3_session' && n.access === 'read_only'))
+  assert.deepEqual(audit.nodes.map(n => n.type), ['trigger', 'classify'])
+  assert.ok(workflowStarter('Quick Bugfix').nodes.some(n => n.type === 't3_session' && n.access === 'read_only'))
   const a = { repo: 'r', workUnit: 'a', generation: 1, headSha: 'old', provider: 'p', checkId: 'test',
     policyRevision: '1', environment: 's', attempt: 1 }
   const b = { ...a, workUnit: 'b' }

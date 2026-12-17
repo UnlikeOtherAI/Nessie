@@ -10,12 +10,27 @@ export type WorkflowNodeResult = {
   stopped?: boolean
 }
 export type WorkflowCursor = {
+  children?: Record<string, { revisionId: string; graph: WorkflowGraphV2; cursor: WorkflowCursor }>
+  retries?: Record<string, number>
   decisions?: { nodeId: string; outcome: 'approved' | 'changes'; actorId: string; version: number; decidedAt: string }[]
   plan?: WorkflowTicketPlan
   consumedProjectIds?: string[]
   results: Record<string, WorkflowNodeResult>
   loops: Record<string, number>
 }
+/** Approval targets come only from the server's pinned graphs and durable receipts. */
+export function workflowSteps(graph: WorkflowGraphV2, cursor: WorkflowCursor, prefix = '') {
+  const steps = new Map<string, { node: WorkflowNodeV2; cursor: WorkflowCursor }>()
+  for (const node of graph.nodes) {
+    const path = prefix + node.id
+    steps.set(path, { node, cursor })
+    const child = cursor.children?.[node.id]
+    if (child && node.type === 'subworkflow' && child.revisionId === node.revisionId)
+      for (const [id, step] of workflowSteps(child.graph, child.cursor, path + '/')) steps.set(id, step)
+  }
+  return steps
+}
+
 type EdgeState = 'pending' | 'pruned' | 'satisfied' | 'failed'
 
 function edgeState(edge: WorkflowEdgeV2, cursor: WorkflowCursor): EdgeState {
@@ -76,6 +91,7 @@ export function applyWorkflowReturns(graph: WorkflowGraphV2, cursor: WorkflowCur
       if (reset.has(key) || graph.edges.some(e => e.to === key && reset.has(e.from))) {
         reset.add(key)
         delete cursor.results[key]
+        delete cursor.children?.[key]
       }
     }
   }

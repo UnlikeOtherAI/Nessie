@@ -40,7 +40,7 @@ export const workflowContextFields = {
     'labels', 'checklist', 'evals', 'attachments', 'documents', 'dependencies', 'workUnits', 'sessions',
     'pullRequests', 'revision', 'observedAt'],
   current: ['workUnit', 'session', 'repository', 'branch', 'pullRequest', 'headSha', 'staging'],
-  trigger: ['kind', 'provider', 'issueId', 'fingerprint', 'dedupKey', 'headSha', 'regression', 'message', 'payload'],
+  trigger: ['kind', 'provider', 'projectId', 'boardId', 'repository', 'action', 'agentId', 'userId', 'role', 'columnId', 'cron', 'issueId', 'fingerprint', 'dedupKey', 'headSha', 'regression', 'message', 'payload'],
   run: ['id', 'workflowRevision', 'loops'],
 } as const
 export const workflowProjectionFields = Object.entries(workflowContextFields)
