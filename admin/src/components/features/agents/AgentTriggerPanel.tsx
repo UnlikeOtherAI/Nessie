@@ -39,7 +39,7 @@ import {
 import { AgentTriggerRow, type AgentTriggerRowActions } from './AgentTriggerRow'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
 import { useConversationSources } from '../../../facades/agents/conversations/conversation-sources'
-import { readsConversationSources, triggerReaderOf, type TriggerPlace } from './trigger-reader'
+import { rowsOfRead, triggerPanelReads, triggerReaderOf, type TriggerPlace } from './trigger-reader'
 import { ConversationSourceList, MoveUpdatesAction } from './ConversationSourceList'
 import type { ConversationMoveDoorway } from '../channels/move-conversation-updates'
 
@@ -147,15 +147,13 @@ export const AgentTriggerPanel = ({
   const place: TriggerPlace = { channelId, dashboardId, ownConversation, threadId }
   const reader = triggerReaderOf(agent, isOrganizationAdmin, place)
   const listsAgentTriggers = reader !== null
+  const reads = triggerPanelReads(agent, reader, place)
   // What else reports into this conversation; answered for the DM's person alone.
-  const readsSources = readsConversationSources(place)
-  const conversationSources = useConversationSources(threadId, readsSources)
+  const conversationSources = useConversationSources(threadId, reads.conversationSources)
   const agentTriggerQuery = useAgentTriggers(agent.id, listsAgentTriggers)
   const refused = reader === 'dmPerson' && agentTriggerQuery.isError && readRefused(agentTriggerQuery.error)
   const agentTriggers = listsAgentTriggers && !refused ? agentTriggerQuery.data ?? [] : []
-  // The Clients email rows are the agent's, not any one conversation's.
-  const sources = useClientsEmailTriggerSources(agent.id, reader === 'manager' && !threadId
-    && agent.agentKind !== 'personal_assistant')
+  const sources = useClientsEmailTriggerSources(agent.id, reads.emailSources)
   const dashboardTriggers = useDashboardTriggers(dashboardId)
   const ownDoneList = useAgentDoneSchedules(agent, { ...place, enabled: !doneList })
   const done = doneList ?? ownDoneList
@@ -174,13 +172,14 @@ export const AgentTriggerPanel = ({
     startTransition(() => setEditor(next))
   const [actionError, setActionError] = useState<string | null>(null)
 
-  const managedSources = useManagedRunSources(agent.id, !dashboardId && !channelId && !threadId)
-  const showManagedSources = managedSources.isSuccess && !managedSources.isFetching && managedSources.data.length > 0
+  const managedSources = useManagedRunSources(agent.id, reads.managedSources)
+  const showManagedSources = reads.managedSources && managedSources.isSuccess && !managedSources.isFetching
+    && managedSources.data.length > 0
   const managedSourceSection = showManagedSources
     ? <ManagedRunSourceSection sources={managedSources.data} /> : null
 
   // In the person's own conversation what reports there is listed whatever their triggers' read answers.
-  if (!dashboardId && !readsSources && (reader === null || refused)) {
+  if (!dashboardId && !reads.conversationSources && (reader === null || refused)) {
     const ownerNotice = !managedSourceSection && <p className="text-sm text-[color:var(--tx2)]">
       {t('triggers.ownerCanSee', { name: displayName })}
     </p>
@@ -199,8 +198,8 @@ export const AgentTriggerPanel = ({
   }
 
   // Nothing is said to be here, or not, until every read of it has answered.
-  const unsettled = [...(listsAgentTriggers && !refused ? [agentTriggerQuery] : []), sources,
-    ...(readsSources ? [conversationSources] : [])]
+  const unsettled = [...(listsAgentTriggers && !refused ? [agentTriggerQuery] : []),
+    ...(reads.emailSources ? [sources] : []), ...(reads.conversationSources ? [conversationSources] : [])]
     .find((query) => query.isLoading || query.isError)
   if (!dashboardId && unsettled) {
     return <QueryState query={unsettled}
@@ -240,12 +239,12 @@ export const AgentTriggerPanel = ({
   // and its done one-offs are two reads, the second a page at a time.
   const listed = dashboardId ? dashboardTriggers.data ?? []
     : threadId ? agentTriggers.filter(trigger => trigger.targetThreadId === threadId) : agentTriggers
-  const emailSources = dashboardId ? [] : sources.data ?? []
+  const emailSources = rowsOfRead(reads.emailSources, sources)
   const represented = new Set(emailSources.map(source => source.triggerId))
   const live = listed.filter(trigger => !trigger.done && !represented.has(trigger.id))
   // A source the list above already shows is not named twice.
   const shownIds = new Set([...listed.map(trigger => trigger.id), ...represented])
-  const otherSources = (conversationSources.data ?? [])
+  const otherSources = rowsOfRead(reads.conversationSources, conversationSources)
     .filter(source => source.threadId === threadId && !shownIds.has(source.id))
   const doneRows: DoneScheduleRow[] = dashboardId
     ? listed.filter(trigger => trigger.done).map(trigger => ({ lastOutcome: null, trigger }))

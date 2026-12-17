@@ -31,3 +31,26 @@ export const triggerReaderOf = (
  */
 export const readsConversationSources = (place: TriggerPlace): boolean =>
   place.ownConversation === true && !place.dashboardId
+
+/**
+ * Which of the panel's other reads run here. Each answer decides its read's
+ * fetch, whether the panel waits for it, and whether its rows are drawn: a
+ * disabled query still holds what an earlier screen cached (an admin's agent
+ * page, say), which must never show in a conversation.
+ */
+export type TriggerPanelReads = { conversationSources: boolean; emailSources: boolean; managedSources: boolean }
+
+export const triggerPanelReads = (
+  agent: Pick<AgentRecord, 'agentKind'>,
+  reader: ReturnType<typeof triggerReaderOf>,
+  place: TriggerPlace,
+): TriggerPanelReads => ({
+  conversationSources: readsConversationSources(place),
+  // The Clients email rows are the agent's, not any one conversation's.
+  emailSources: reader === 'manager' && !place.threadId && agent.agentKind !== 'personal_assistant',
+  managedSources: !place.dashboardId && !place.channelId && !place.threadId,
+})
+
+/** A read's rows where it runs, and none where it does not, whatever its cache holds. */
+export const rowsOfRead = <T>(runs: boolean, query: { data?: readonly T[] | undefined }): readonly T[] =>
+  runs ? query.data ?? [] : []
