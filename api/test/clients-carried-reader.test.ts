@@ -46,3 +46,27 @@ test('another person’s instructions or a schedule nobody approved carry nobody
     { targetChannelId: 'another-room', targetThreadId: THREAD })
   await assert.rejects(read(elsewhere), refusedForReauthorization, 'a moved destination is not the approved one')
 })
+
+test('a continuation in the routine’s own conversation is held to the thread its occurrence was given', async () => {
+  const REPORT = '77777777-7777-4777-8777-777777777777'
+  const trigger = { id: 'trigger-1', agentId: AGENT, targetChannelId: ROOM, targetThreadId: THREAD, enabled: true,
+    status: 'active', type: 'scheduled', config: { prompt: 'Review my pipeline', ...identity },
+    agent: { organizationId: ORG } }
+  // run-1 continues run-0, which holds the receipt; both are in the routine's own conversation.
+  const lineage: Record<string, unknown> = {
+    'run-1': { id: 'run-1', triggerId: trigger.id, triggerDeliveryId: null, continuationOfRunId: 'run-0',
+      principalUserId: null },
+    'run-0': { id: 'run-0', triggerId: trigger.id, triggerDeliveryId: 'receipt', continuationOfRunId: null,
+      principalUserId: null },
+  }
+  const prisma = {
+    run: { findFirst: async (query: { where: { id: string; threadId: string; thread?: unknown } }) =>
+      query.where.thread ? (query.where.threadId === REPORT ? lineage[query.where.id] ?? null : null) : { trigger } },
+    agentTriggerDelivery: { findFirst: async () => ({ runThreadId: REPORT }) },
+  }
+  const readIn = (threadId: string) => carriedClientsReader({ prisma } as never,
+    { request, userId: ALICE, teamId: TEAM, threadId })
+  // Past the thread check, the unapproved schedule is refused for reauthorization: the thread was accepted.
+  await assert.rejects(readIn(REPORT), refusedForReauthorization)
+  assert.equal(await readIn('88888888-8888-4888-8888-888888888888'), false, 'any other thread carries nobody')
+})

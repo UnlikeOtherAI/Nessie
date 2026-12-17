@@ -53,6 +53,21 @@ dbTest('signed private automation needs the exact owner grant and live local con
     dispatchFence: f.attempt.dispatchFence })).state, 'active')
 })
 
+dbTest('a continuation in the routine\'s own conversation keeps the grant its root receipt holds', async t => {
+  const f = await fixture(t)
+  // The occurrence was queued in the routine's own conversation; the continuation holds no delivery of its own.
+  const report = await f.prisma.thread.create({ data: { channelId: f.thread.channelId } })
+  const run = await f.prisma.run.findUniqueOrThrow({ where: { id: f.attempt.runId } })
+  const receipt = await f.prisma.agentTriggerDelivery.create({ data: { triggerId: f.trigger.id,
+    dedupeKey: `scheduled:${randomUUID()}`, status: 'delivered', runThreadId: report.id } })
+  const root = await f.prisma.run.create({ data: { agentId: run.agentId, threadId: report.id, status: 'completed',
+    triggerId: f.trigger.id, triggerDeliveryId: receipt.id, principalUserId: run.principalUserId } })
+  await f.prisma.run.update({ where: { id: run.id }, data: { threadId: report.id, continuationOfRunId: root.id } })
+  assert.ok(data(await f.invoke('claim', { requestId: randomUUID(), inferenceSource: f.source })).attempt)
+  assert.equal(data(await f.invoke('accept', { attemptId: f.attempt.id,
+    dispatchFence: f.attempt.dispatchFence })).state, 'active', 'admitted where its occurrence runs')
+})
+
 for (const withdrawn of ['grant', 'local_consent', 'local_consent_revision', 'definition'] as const) {
   dbTest(`automation ${withdrawn} withdrawal refuses private ciphertext before lease`, async t => {
     const f = await fixture(t)

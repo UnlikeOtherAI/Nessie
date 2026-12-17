@@ -10,7 +10,7 @@ import { ExecutorInferenceSourceSchema, GoalOwnerSchema, ObservedLocalModelSchem
   personalInferenceAuthorityDecision, sameExecutorInferenceSource } from '@nessie/schemas'
 import { acquireAgentToolPolicyLock, personalInferenceScopePolicyRefusal,
   lockRootInferenceReservationInTransaction, readRootInferenceReservationState,
-  readPersonalAutomationGrant, rootInferenceInvocationId } from '@nessie/team-admin'
+  readPersonalAutomationGrant, resolveRunOccurrenceDelivery, rootInferenceInvocationId } from '@nessie/team-admin'
 import { personalInputSourcesAreAuthorized } from './personal-inference-input-authority.js'
 
 /**
@@ -129,8 +129,7 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
         entitlements: originalSources.entitlements })) return false
     const root = await tx.run.findFirst({ where: { id: authority.data.rootRunId,
       thread: { channel: { organizationId: principal.organizationId, ...channelInTeamWhere(principal.teamId) } } },
-      include: { thread: { include: { channel: { include: { members: { select: { userId: true }, take: 2 } } } } },
-        triggerDelivery: { select: { runThreadId: true } } } })
+      include: { thread: { include: { channel: { include: { members: { select: { userId: true }, take: 2 } } } } } } })
     if (!root || root.cancelRequestedAt || root.status === 'cancelled'
       || soleReaderOfChannel(root.thread.channel) !== principal.ownerUserId) return false
     if (authority.data.origin.kind === 'background') {
@@ -142,7 +141,10 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
       const grant = await readPersonalAutomationGrant(tx, { automationId: root.triggerId,
         principal: live, agentId: authority.data.agent.id, binding: pin.data,
         rootThreadId: root.threadId, rootChannelId: root.thread.channelId,
-        rootOccurrenceThreadId: root.triggerDelivery?.runThreadId ?? null,
+        // The receipt through the root's lineage: a continuation holds none of its own (D1).
+        rootOccurrenceThreadId: (await resolveRunOccurrenceDelivery(tx, { runId: root.id,
+          agentId: authority.data.agent.id, threadId: root.threadId,
+          organizationId: principal.organizationId }))?.runThreadId ?? null,
         backgroundConsentRevision: model.personalBackgroundConsentRevision ?? null,
         authorizationRevision: origin.authorizationRevision })
       if (!grant || origin.backgroundConsentRevision !== grant.backgroundConsentRevision) return false

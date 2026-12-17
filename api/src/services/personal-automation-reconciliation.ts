@@ -3,7 +3,8 @@ import { lockLocalInferenceRun, notifyLocalInferenceAttempt } from '@nessie/runt
 import { ObservedLocalModelSchema, PersonalInferenceAuthoritySchema, PersonalInferenceRunSnapshotSchema,
   sameExecutorInferenceSource } from '@nessie/schemas'
 import { acquireAgentToolPolicyLock, lockRootInferenceReservationInTransaction,
-  readPersonalAutomationGrant, reconcilePersonalInferenceAttemptInterruption } from '@nessie/team-admin'
+  readPersonalAutomationGrant, reconcilePersonalInferenceAttemptInterruption, resolveRunOccurrenceDelivery,
+} from '@nessie/team-admin'
 
 /** The retained grant is the recovery signal when a post-commit wake is lost. */
 export const reconcilePersonalAutomationAttempts = async (prisma: PrismaClient, scope:
@@ -37,7 +38,7 @@ export const reconcilePersonalAutomationAttempts = async (prisma: PrismaClient, 
       await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${origin.automationId}::uuid FOR SHARE`
       const run = await tx.run.findUnique({ where: { id: attempt.runId } })
       const root = await tx.run.findUnique({ where: { id: authority.data.rootRunId },
-        include: { thread: { select: { channelId: true } }, triggerDelivery: { select: { runThreadId: true } } } })
+        include: { thread: { select: { channelId: true } } } })
       const pin = PersonalInferenceRunSnapshotSchema.safeParse(run?.personalInferenceSnapshot)
       const model = pin.success && models.success && host?.role === 'chatgpt' && !host.pausedAt && !host.revokedAt
         ? models.data.find(item => item.name === pin.data.modelName && item.manifestDigest === pin.data.modelDigest
@@ -46,7 +47,10 @@ export const reconcilePersonalAutomationAttempts = async (prisma: PrismaClient, 
         ? await readPersonalAutomationGrant(tx, { automationId: origin.automationId,
           principal: authority.data.principal, agentId: authority.data.agent.id, binding: pin.data,
           rootThreadId: root.threadId, rootChannelId: root.thread.channelId,
-          rootOccurrenceThreadId: root.triggerDelivery?.runThreadId ?? null,
+          // The receipt through the root's lineage: a continuation holds none of its own (D1).
+          rootOccurrenceThreadId: (await resolveRunOccurrenceDelivery(tx, { runId: root.id,
+            agentId: authority.data.agent.id, threadId: root.threadId,
+            organizationId: authority.data.principal.organizationId }))?.runThreadId ?? null,
           backgroundConsentRevision: model.personalBackgroundConsentRevision ?? null,
           authorizationRevision: origin.authorizationRevision }) : null
       if (grant) return false

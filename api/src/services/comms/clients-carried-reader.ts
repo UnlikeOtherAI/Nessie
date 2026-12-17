@@ -1,6 +1,6 @@
 import { extractTriggerEffectiveUserId, extractTriggerLaunchOrigin } from '@nessie/runtime'
 import { CLIENTS_CARRIED_PERSON_REFUSED, type CommsContactAgentRequest } from '@nessie/schemas'
-import { agentHoldsCommsChannelAccess, carriedAuthorityHolds } from '@nessie/team-admin'
+import { agentHoldsCommsChannelAccess, carriedAuthorityHolds, resolveRunOccurrenceDelivery } from '@nessie/team-admin'
 import { isOccurrenceThread } from '@nessie/team-admin/agent-source-conversation'
 
 import type { RouteDeps } from '../../routes/types.js'
@@ -36,12 +36,14 @@ export const carriedClientsReader = async (
   const run = await deps.prisma.run.findFirst({ where: { id: request.runId, agentId: request.agentId,
     status: 'running', threadId: input.threadId },
   select: { trigger: { select: { agentId: true, targetChannelId: true, targetThreadId: true, enabled: true,
-    status: true, type: true, config: true, agent: { select: { organizationId: true } } } },
-  triggerDelivery: { select: { runThreadId: true } } } })
+    status: true, type: true, config: true, agent: { select: { organizationId: true } } } } } })
   const trigger = run?.trigger
-  // The run is in the thread its occurrence was given (D1); the approval below still names the target.
+  // The run, or the run it continues, is in the thread its occurrence was given (D1); the approval below still
+  // names the target.
+  const occurrence = trigger ? await resolveRunOccurrenceDelivery(deps.prisma, { runId: request.runId,
+    agentId: request.agentId, threadId: input.threadId, organizationId }) : null
   if (!trigger || trigger.agentId !== request.agentId
-    || !isOccurrenceThread({ trigger, delivery: run?.triggerDelivery ?? null, run: { threadId: input.threadId } })
+    || !isOccurrenceThread({ trigger, delivery: occurrence, run: { threadId: input.threadId } })
     || !trigger.enabled || trigger.status !== 'active' || trigger.agent?.organizationId !== organizationId
     || (trigger.type !== 'scheduled' && trigger.type !== 'interval')) return false
   const origin = extractTriggerLaunchOrigin(trigger.config)
