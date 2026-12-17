@@ -1,53 +1,38 @@
 import { specialistSourceIds } from './dev-ticket-audience.js'
 import { isFableModel } from './dev-ticket-model-role.js'
 import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { readTicketWorkspaces, ticketWorkspaceSchema, ticketWorkspaceRepository as repository }
+  from '@nessie/executor-manage'
 import type { Prisma } from '@prisma/client'
 import { readRepositorySource, repositoryVerified } from '@nessie/schemas'
 import { z } from 'zod'
-import { DevPlatformSchema, RepositorySetupSchema, canonicalExecutorJson } from '@nessie/schemas'
+import { DevPlatformSchema, canonicalExecutorJson } from '@nessie/schemas'
 import { devT3ChoiceId, devT3Readiness, safeDevT3Field, validateDevT3Selection, type DevT3Client } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 
 const id = z.string().uuid()
 const field = z.string().min(1).max(200).refine(value => value.trim() === value && safeDevT3Field(value))
 const labels = z.array(z.string().regex(/^[\w.+@/-]{1,80}$/)).max(64)
-const repository = RepositorySetupSchema.pick({ provider: true, host: true, repository: true }).extend({
-  repositoryId: z.string().regex(/^[1-9]\d{0,18}$/), base: z.string().regex(/^[\w-]+(?:\/[\w-]+)*$/),
-  draft: z.boolean(), publisher: z.string().regex(/^[\w.-]{1,128}$/),
-}).strict()
-
-// This is an operator-owned allowlist on the worker, independent of caller input,
-// the personal T3 connection and the webhook setup credential. Never send file paths to T3.
-export const workspaceSchema = z.object({
-  organizationId: id, teamId: id, projectId: id, environmentId: id, machineId: id, t3ProjectId: field,
-  quotaSources: z.record(field, field).optional(),
-  revision: id, repository, providers: z.array(field).min(1).max(64), installed: labels,
-  isolation: z.literal('dedicated_branch_only'), publisherTokenFile: z.string().min(1),
-  ticketOrigin: z.string().url().refine(value => {
-    const url = new URL(value)
-    return url.protocol === 'https:' && value === url.origin
-  }),
-}).strict()
+export const workspaceSchema = ticketWorkspaceSchema(field)
 export type TicketWorkspace = Omit<z.infer<typeof workspaceSchema>, 'isolation' | 'publisherTokenFile' | 'ticketOrigin'> & {
   isolation: 'stock' | 'dedicated_branch_only'; publisherTokenFile?: string; ticketOrigin?: string
 }
 export type WorkspaceScope = Pick<TicketWorkspace, 'organizationId' | 'teamId' | 'projectId'>
 export type WorkspaceReader = (scope: WorkspaceScope) => Promise<TicketWorkspace[]>
 const configuredRoutes: WorkspaceReader = async scope => {
-  const path = process.env.NESSIE_TICKET_WORKSPACES_FILE
-  if (!path) return []
-  try {
-    const rows = workspaceSchema.array().max(512).parse(JSON.parse(await readFile(path, 'utf8')))
-    return rows.filter(row => row.organizationId === scope.organizationId && row.teamId === scope.teamId
-      && row.projectId === scope.projectId)
-  } catch { throw new Error('Ticket workspace policy is unavailable.') }
+  const rows = await readTicketWorkspaces(workspaceSchema)
+  return rows.filter(row => row.organizationId === scope.organizationId && row.teamId === scope.teamId
+    && row.projectId === scope.projectId)
 }
 
 // The verified repository webhook is a project binding, never a publishing
 // credential. Stock routes discover their project and catalogue through T3.
 export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader => async scope => {
   const { organizationId, teamId, projectId } = scope
+  const restricted = await db.devTicketIsolation.findMany({
+    select: { machineId: true, projectId: true, environmentId: true, host: true, repositoryId: true },
+  })
+  if (restricted.some(r => r.projectId === projectId)) return []
   const configured = await configuredRoutes(scope)
   const [triggers, environments] = await Promise.all([
     db.agentTrigger.findMany({ where: { type: 'webhook', scopeProjectId: projectId, agent: { organizationId, deletedAt: null },
@@ -70,7 +55,9 @@ export const ticketWorkspaces = (db: Prisma.TransactionClient): WorkspaceReader 
         revision: source.generation, t3ProjectId: '', repository: repo.data, providers: [], installed: [], isolation: 'stock' })
     }
   }
-  return routes
+  return routes.filter(route => !restricted.some(r => r.machineId === route.machineId
+    || r.environmentId === route.environmentId
+    || r.host === route.repository.host && r.repositoryId === route.repository.repositoryId))
 }
 
 export async function matchingProjects(route: TicketWorkspace, client: DevT3Client, ids: string[]) {

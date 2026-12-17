@@ -23,7 +23,7 @@ const MEDIA = '/media/dev'
 /** Dev: the tickets being developed, their coding sessions and the machines they run on. */
 export const DevGuidePage = () => {
   const copy = useCopy('devGuide')
-  const { apps, availability, connect, machines, pause, placement, t3, ticket, words, work } = copy
+  const { apps, availability, connect, machines, modelPreferences, pause, placement, t3, ticket, words, work } = copy
   return (
     <>
       <h2 id="what-it-is-for">{copy.purpose.title}</h2>
@@ -94,6 +94,11 @@ export const DevGuidePage = () => {
       <p>{connect.agentPicks}</p>
       <Para text={connect.states} />
       <p>{connect.who}</p>
+
+      <h2 id="model-preferences">{modelPreferences.title}</h2>
+      <Para text={modelPreferences.intro} />
+      <Items items={modelPreferences.steps} ordered />
+      <Para text={modelPreferences.rules} />
 
       <h2 id="in-the-apps">{apps.title}</h2>
       <Para text={apps.intro} />

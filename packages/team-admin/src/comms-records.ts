@@ -56,18 +56,18 @@ export const commsConversationClientRecord = async (
 }
 
 /**
- * Cancel or expiry of a `stage` or `follow_up` card: the entry ends `declined`
- * or `expired`, by one conditional update, so a second delivery changes
- * nothing. False when the approval names no entry still waiting. Nothing is
- * handed over: the agent's replies were never paused for it.
+ * Settle a `stage` or `follow_up` card whose approval can no longer run.
+ * False when the approval names no entry still waiting. Nothing is handed
+ * over because the agent's replies were never paused for it.
  */
 export const settleCommsRecordApprovalDeclined = async (
   tx: Tx,
-  input: { approvalRequestId: string; reason: 'cancelled' | 'expired' },
+  input: { approvalRequestId: string; reason: 'cancelled' | 'expired' | 'authority' },
 ): Promise<boolean> => {
   const settled = await tx.commsRecordEntry.updateMany({
     where: { approvalRequestId: input.approvalRequestId, status: 'awaiting_approval' },
-    data: { status: input.reason === 'cancelled' ? 'declined' : 'expired', failureReason: input.reason,
+    data: { status: input.reason === 'cancelled' ? 'declined' : input.reason === 'authority' ? 'failed' : 'expired',
+      failureReason: input.reason,
       settledAt: new Date() },
   })
   return settled.count === 1

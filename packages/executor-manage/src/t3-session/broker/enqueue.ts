@@ -1,3 +1,4 @@
+import { admittedLaunchScope } from '../authorization/ticket-isolation.js'
 import { Prisma } from '@prisma/client'
 import { encodeExecutorT3LaneOperation, decodeExecutorT3LaneOperation, isExecutorT3Stream, isRetainedT3LaneOperation,
   T3_LANE_LIMITS, type ExecutorT3LaneOperation } from '@nessie/schemas/t3-session'
@@ -58,7 +59,8 @@ export async function enqueueT3Operation(deps: T3BrokerDeps, credential: T3Broke
       const old = await tx.executorT3CommandReceipt.findUnique({ where: { executorId_environmentId_commandId: id } })
       const identity = t3InitiatedCommandIdentity(deps.encryptionKeyRing,
         authority.actor, request, authority.initiation, old)
-      if (!old) await tx.executorT3CommandReceipt.create({ data: { ...id,
+      const launchScope = execution ? await admittedLaunchScope(tx, authority.admission) : undefined
+      if (!old) await tx.executorT3CommandReceipt.create({ data: { ...id, launchScope,
         actorReference: identity.captured as Prisma.InputJsonObject,
         fingerprint: identity.fingerprint, fingerprintKeyVersion: identity.fingerprintKeyVersion } })
       await tx.executorT3Delivery.create({ data: { ...id, correlationId: request.correlationId,

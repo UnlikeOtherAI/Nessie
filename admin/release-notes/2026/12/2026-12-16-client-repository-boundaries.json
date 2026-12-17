@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Isolate client repositories for ticket work",
+  "changes": [
+    "Operators can restrict a project to a reviewed Linux Computer folder and a dedicated Git credential. Ticket work stops if the repository, Computer or profile no longer matches.",
+    "Isolated projects decline external T3 starts. Projects without isolation keep their existing coding sessions."
+  ]
+}

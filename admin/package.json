@@ -76,6 +76,7 @@
     "test:e2e:dev": "node e2e/dev/run.mjs",
     "test:e2e:dev-builds": "node e2e/dev/run-builds.mjs",
     "test:e2e:dev-work": "node e2e/dev-work/run.mjs",
+    "test:e2e:dev-model-preferences": "node e2e/dev-model-preferences/run.mjs",
     "test:e2e:tables": "node e2e/tables/run.mjs",
     "test:e2e:tables:real": "node e2e/tables/run-real.mjs",
     "test:e2e:session-catalog": "node e2e/session-catalog/run.mjs",

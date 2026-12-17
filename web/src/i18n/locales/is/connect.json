@@ -1,5 +1,9 @@
 {
   "codingLaunch": "Til að hefja forritunarlotur úr tengdu forriti skaltu opna Stillingarnar þínar → Öryggi → Nessie MCP. Veldu forritið, T3-umhverfi og Nessie-fulltrúa og staðfestu heimildina. Þú getur afturkallað hana á sömu síðu.",
+  "approvals": {
+    "heading": "Heimildir til samþykktar",
+    "body": "Þegar þú tengir forrit skaltu velja <code>approvals_read</code> svo það geti séð beiðnir í þessu teymi sem bíða ákvörðunar þinnar. Veldu <code>approvals_write</code> ef forritið má samþykkja eða hafna beiðnum fyrir þína hönd."
+  },
   "address": {
     "heading": "Vistfangið",
     "intro": "Notaðu almenna MCP-vistfangið fyrir Claude og aðra sérsniðna biðlara.",

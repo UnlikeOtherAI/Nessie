@@ -2,11 +2,13 @@ import { currentWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.
 import { matchingProjects, offeredModels, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3Connection, DevT3Error, linkedDevInterrupt } from '@nessie/mcp-manage'
 import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema, DevPlacementSchema } from '@nessie/schemas'
-import { authorizeDevEnvironment, devCapacityTicket, devRunTeam, DevThreadDenied } from './dev-thread-authority.js'
+import {
+  authorizeDevEnvironment, devCapacityTicket, devRunTeam, DevThreadDenied, hasDevTicketLaunchTool,
+} from './dev-thread-authority.js'
 import { actorContextInTeam } from './pa-tools/access.js'
 import { z } from 'zod'
 import { changeAgentSessionPause, interruptPausedDevThreads, changeDevPause,
-  readDevAgentCapacity } from '@nessie/executor-manage'
+  allowsExternalTicketLaunch, readDevAgentCapacity } from '@nessie/executor-manage'
 import { launchConversationScope } from './executor-host-output.js'
 import { requireDelegatedExecutorSurface } from './pa-tools/executor-human-surface.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
@@ -23,12 +25,14 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
     where: { taskId: work.taskId }, select: { platform: true, pinnedMachineId: true },
   }) ?? { platform: null, pinnedMachineId: null }) : null
   const environments: Array<{ machineId: string | null; item: z.infer<typeof DevCapacityEnvironmentSchema> }> = []
-  if (context.resolvedBuiltinToolIds?.has('dev_thread_start') && context.mcpSecrets) {
+  if (hasDevTicketLaunchTool(context.resolvedBuiltinToolIds) && context.mcpSecrets) {
     const routes = work ? await readRoutes({
       organizationId: work.organizationId, teamId, projectId: work.projectId }) : []
     const rows = await context.prisma.devEnvironment.findMany({ where: { teamId,
       organizationId: actor.tenant.organizationId, instanceId: { not: null } }, orderBy: { id: 'asc' } })
     for (const row of rows) {
+      if (!await allowsExternalTicketLaunch(context.prisma, work?.projectId ?? context.channel.projectId,
+        row.id, row.machineId)) continue
       let auth
       try { auth = await authorizeDevEnvironment(context, row.id, work?.taskId) }
       catch (error) { if (error instanceof DevThreadDenied) continue; throw error }

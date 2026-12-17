@@ -253,5 +253,17 @@
       "<strong>Gebruik en kosten</strong> uit T3 Code toont Nessie niet. Het tegoed dat Nessie Computer uit je codeerapps leest, staat onder <strong>Live load</strong>."
     ],
     "more": "Voor het instellen van agents en ticketworkflows, zie <development>Ontwikkeling</development>. Voor de computers zelf, zie <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Voorkeursmodellen en inspanningsniveaus voor agenten instellen",
+    "intro": "Open <strong>Dev → Modelvoorkeuren</strong> — of klik bovenaan op <strong>Werk</strong> of <strong>Machines</strong> op <strong>Modelvoorkeuren</strong> — om te kiezen welk model en inspanningsniveau de ontwikkelagenten van je team gebruiken. Wijzigingen worden automatisch opgeslagen.",
+    "steps": [
+      "Bekijk bovenaan <strong>Beschikbare modellen</strong> voor de modellen en exacte inspanningsniveaus die verbonden computers en lokale hosts melden.",
+      "Orden de tabel <strong>Prioriteit</strong> door rijen te slepen of met de knoppen omhoog/omlaag. Bij gelijke geschiktheid wint de bovenste rij.",
+      "Kies een model, een ingebouwd of eigen werktype, het inspanningsniveau (met optionele <strong>tot</strong>-escalatie) en notities.",
+      "Gebruik <strong>Rij toevoegen</strong> voor extra rijen of <strong>Herstellen naar Nessie-standaarden</strong> met behoud of verwijdering van eigen rijen.",
+      "Controleer onderaan <strong>Promptvoorbeeld</strong> voor de exacte Markdown-tabel die de ontwikkelagenten van je team ontvangen."
+    ],
+    "rules": "Voorkeuren gelden strikt per team. Elk teamlid kan de tabel lezen; alleen teambeheerders kunnen deze aanpassen. Door het team geschreven tekst wordt in backticks geplaatst als gegevens en overschrijft nooit rechten of goedkeuringen."
   }
 }

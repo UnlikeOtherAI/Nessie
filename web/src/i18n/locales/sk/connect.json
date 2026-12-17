@@ -1,5 +1,9 @@
 {
   "codingLaunch": "Ak chcete spúšťať relácie programovania z pripojenej aplikácie, otvorte Vaše nastavenia → Zabezpečenie → Nessie MCP. Vyberte aplikáciu, prostredie T3 a agenta Nessie a potvrďte povolenie. Na tej istej stránke ho môžete zrušiť.",
+  "approvals": {
+    "heading": "Oprávnenia na schvaľovanie",
+    "body": "Pri pripájaní aplikácie vyberte <code>approvals_read</code>, aby videla žiadosti, ktoré v tomto tíme čakajú na vaše rozhodnutie. Vyberte <code>approvals_write</code>, ak ich aplikácia môže schvaľovať alebo zamietať vo vašom mene."
+  },
   "address": {
     "heading": "Adresa",
     "intro": "Pre Claude a ďalších vlastných klientov použite všeobecnú adresu MCP.",

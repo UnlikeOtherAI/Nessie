@@ -101,6 +101,9 @@ codex mcp login nessie`}</code></pre>
       <p>{copy.tools.body}</p>
       <p>{copy.tools.skills}</p>
 
+      <h2 id="approval-permissions">{copy.approvals.heading}</h2>
+      <p><Rich text={copy.approvals.body} /></p>
+
       <GuideSection copy={copy.agents} id="change-agents" />
 
       <h2 id="mailbox-access">{copy.mail.heading}</h2>

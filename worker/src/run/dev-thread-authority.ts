@@ -1,3 +1,4 @@
+import { allowsExternalTicketLaunch } from '@nessie/executor-manage'
 import { channelInTeamWhere, memberCanUseTeamSection, projectInTeamWhere } from '@nessie/db'
 import { devThreadGrantees, DEV_T3_CATALOG_ID } from '@nessie/mcp-manage'
 import { isConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
@@ -15,6 +16,11 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 const denied = () => new DevThreadDenied('No access to this ticket thread.')
 
 export class DevThreadDenied extends Error {}
+
+/** Shared predicate for Dev ticket launch authority: `dev_thread_start` is resolved in the run's toolset. */
+export const hasDevTicketLaunchTool = (resolvedToolIds: ReadonlySet<string> | null | undefined): boolean =>
+  Boolean(resolvedToolIds?.has('dev_thread_start'))
+
 export function devRunTeam(ctx: BuiltinToolRuntimeContext) {
   const teamId = resolveRunTeamId(ctx)
   if (ctx.actorContext.tenant.teamId && ctx.actorContext.tenant.teamId !== teamId) throw denied()
@@ -165,7 +171,7 @@ export async function devReadinessEnvironments(ctx: BuiltinToolRuntimeContext,
   signal.throwIfAborted()
   const environments = []
   for (const env of rows.slice(0, 8)) {
-    if (!env.instanceId) continue
+    if (!env.instanceId || !await allowsExternalTicketLaunch(prisma, access.projectId, env.id, env.machineId)) continue
     // Personal setup reads retain every scope, even in the owner's own conversation.
     const sink = ctx.consumedSources!.assembled()
     sink.add({ scopeType: DEV_SECTION_SCOPE, scopeId: teamId })

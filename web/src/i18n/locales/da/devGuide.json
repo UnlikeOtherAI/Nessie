@@ -253,5 +253,17 @@
       "<strong>Forbrug og omkostninger</strong> fra T3 Code vises ikke i Nessie. Den kvote, Nessie Computer aflæser fra dine kodeapps, findes under <strong>Live-belastning</strong>."
     ],
     "more": "Om opsætning af agenter og ticket-workflows, se <development>Udvikling</development>. Om selve computerne, se <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Vælg foretrukne modeller og indsatsniveauer til agenter",
+    "intro": "Åbn <strong>Dev → Modelpræferencer</strong> — eller tryk på <strong>Modelpræferencer</strong> øverst på <strong>Arbejde</strong> eller <strong>Maskiner</strong> — for at vælge hvilken model og indsats dit teams kodningsagenter bruger til hver opgavetype. Ændringer gemmes automatisk.",
+    "steps": [
+      "Tjek <strong>Tilgængelige modeller</strong> øverst for at se de modeller og præcise indsatsniveauer, som forbundne computere og lokale hosts rapporterer.",
+      "Sortér tabellen <strong>Prioritet</strong> ved at trække rækker eller bruge op/ned-knapperne. Når to rækker passer lige godt, vinder den øverste.",
+      "Vælg model, en indbygget eller egen opgavetype, indsatsniveau (med valgfri <strong>op til</strong>-eskalering) samt noter.",
+      "Brug <strong>Tilføj række</strong> for ekstra rækker eller <strong>Nulstil til Nessie-standarder</strong> med eller uden dine egne rækker.",
+      "Se <strong>Prompt-forhåndsvisning</strong> nederst for at kontrollere den nøjagtige Markdown-tabel, som teamets udviklingsagenter modtager."
+    ],
+    "rules": "Præferencer gælder udelukkende for det valgte team. Alle teammedlemmer kan læse tabellen, mens kun teamadministratorer kan redigere den. Tekster skrevet af teamet sættes i backticks som data og tilsidesætter aldrig adgangsrettigheder eller godkendelser."
   }
 }
