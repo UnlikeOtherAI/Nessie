@@ -350,8 +350,10 @@ each arm, before the candidate limit, so pages are whole.
   links each conversation the sources left, one card per pair. The model decides from the
   person's words whether they asked for a move. The run's note names the tool only when
   something reports into the chat, and a refused `schedule_task` amendment names it.
-  A retry of the same message and arguments finds the first attempt's conversation and writes
-  nothing new.
+  A retry of the same message and arguments finds the first attempt's receipt and writes
+  nothing new. `sources` and `conversation` together are refused with a sentence. A program
+  connected over MCP posting as the person (`agentCredentialId`) is not the person, and every
+  message a turn folded in (`drainedMessageIds`) must be the person's own.
 - `agent_conversation_send` into a ticket work thread, as D2 says. Without a live requester it
   stays refused.
 - `agent_conversations_list` labels each row with its source or its ticket.
@@ -359,15 +361,43 @@ each arm, before the candidate limit, so pages are whole.
 
 **REST.** `POST /api/v1/agents/threads/:threadId/move-updates` `{ to: 'new' | <id>, title?,
 clientRequestId? }` moves everything that reports into that conversation. It does not take
-`sourceIds`, because the tool alone moves single sources. A repeat with the same
-`clientRequestId` writes nothing. Refusals are HTTP errors: a missing or foreign thread is 404
-`THREAD_NOT_FOUND`, a missing destination is 404, nothing to move and the same conversation are
-409, and a refused destination is 422 with its reason. A move is audited as
-`conversation.updates_moved` and announced to the DM only: `conversation.updated` for each
-conversation it touched and `message.new` for the reference card.
-`GET /api/v1/agents/threads/:threadId/sources` lists what reports there, for the DM's person
-only. A source they may not read is listed by its kind and has no name. Neither route has an
-MCP tool. Trigger creation over REST and
+`sourceIds`, because the tool alone moves single sources. Refusals are HTTP errors: a missing or
+foreign thread is 404 `THREAD_NOT_FOUND`, a missing destination is 404, nothing to move and the
+same conversation are 409, and a refused destination is 422 with its reason.
+`GET /api/v1/agents/threads/:threadId/sources` lists what reports there. A source the person may
+not read is listed by its kind and has no name. Both routes answer the person alone, in their own
+session (`isPersonsOwnSession`): their bearer token, a paired agent or MCP client acting for them,
+a voice credential or a delegated identity gets 404 `THREAD_NOT_FOUND`. Neither route has an MCP
+tool.
+
+**The receipt.** Every keyed move (the REST `clientRequestId`, the tool's message and arguments)
+keeps a receipt, `agent_conversation_move_receipts`, keyed by person and key and deleted with its
+room: what moved, from where, what stayed and why, and where to. It is written in the move's
+transaction under a lock on the key. A repeat with the same input, whichever destination form it
+named, answers from the receipt with the original ids, names each source under the person's access
+now, and writes nothing. The same key with other input is refused: REST answers 409
+`CLIENT_REQUEST_ID_REUSED` on `clientRequestId`. A destination deleted since reads as
+`destination_not_found`. The move is checked against the caller's room before any other verdict.
+
+**Audit.** A move is audited as `conversation.updates_moved` inside its transaction
+(`writeAuditEntryInTransaction`), ids only, so a move that committed is audited whatever happens
+next, and a repeat is not audited again.
+
+**Realtime.** The admin no longer refetches every conversation list on every `message.new`. The
+server publishes the content-free `conversation.updated` on the DM's channel scope, once and after
+commit, when an agent DM's list changes:
+
+- a move: each conversation it touched, and `message.new` for each reference card; a repeat
+  announces again, so a crash between commit and announcement leaves no screen stale;
+- a bound or report conversation's first visible message (`announceFirstVisibleMessage`), at the
+  end of work nobody waits on: an automation run, and a ticket card when its writer calls it;
+- a trigger whose report conversation is in an agent DM created, edited, retired or deleted
+  (`triggerConversationPlace` before and after, `announceConversationPlaces`): REST and MCP trigger
+  writes, `schedule_task` create, amend and cancel (`here` included), and the PA trigger tools.
+
+An ordinary chat turn runs no extra query. On `conversation.updated` the admin refetches the
+conversation, the agent's conversation lists (each conversation's sources sit under them), and
+its trigger reads: live, activity and Done. Trigger creation over REST and
 MCP takes `conversation: 'own' | 'here'` for an agent DM: `own` unless the caller names a thread,
 and the editor always sends one of them. The record returns where the trigger reports.
 
@@ -379,8 +409,15 @@ and the editor always sends one of them. The record returns where the trigger re
   on the agent's Activity page, filtered by the server.
 - A bound conversation's header menu has **Move updates to a new conversation**, which opens
   the new one. Its Triggers tab shows what reports there. Today only an organisation admin may
-  read a shared or private agent's triggers; the DM's person may now also read the ones they
-  set up themselves, and sees any other by its kind. Editing keeps today's rule.
+  read a shared or private agent's triggers. The DM's person, in their own session, may now also
+  read the triggers they set up that post into their own live DM with the agent, in their
+  selected team, through one function (`ownDirectRoomTriggerHolder`) for the agent's Triggers
+  tab, its Done list and activity, and the trigger's own page. Owning the room is the admission,
+  so shared, private and global agents are covered; a ticket trigger also needs its board to be
+  editable by them now, and a mailbox rule its mailbox rule. A trigger of theirs in a project
+  room is not read this way, and any other source they see by its kind. It never widens what an
+  owner, an admin or the Personal Assistant's person reads, and MCP and tokens keep the
+  manager-only rule. Editing keeps today's rule.
 - The trigger page's Target names and links the conversation. When the destination is a
   DM the editor says updates get their own conversation; opened from a conversation's Triggers tab
   it also offers "Post in this conversation".
