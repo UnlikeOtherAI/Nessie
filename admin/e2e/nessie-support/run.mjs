@@ -31,6 +31,7 @@ const APOLOGY = 'I am sorry. I put your price list back from this morning’s ve
 const DRAFT = 'Changes Jana made to the Q3 price list were lost twice. She had to redo them by hand.'
 const ADDED = ' It happened twice this morning.'
 const REPLY = 'Thank you, Jana. We found the bug that dropped your changes and are fixing it today.'
+const FOLLOW_UP = 'Thanks! It is the Q3 price list in the Finance space, if that helps.'
 const GRUMBLE = 'The export to Excel failed again.'
 const SECOND_DRAFT = 'Excel export failed for Jana.'
 const SECOND_REPLY = 'I tried the export again and it worked this time.'
@@ -166,7 +167,21 @@ async function exercise(prisma, model, browser, seed) {
   await janaPage.getByText(DRAFT + ADDED).first().waitFor()
   await shot(janaPage, '07-support-dm')
 
-  // 7. A second offer she declines files nothing and never wakes the agent.
+  // 7. Writing back in the direct message reaches the same Inbox conversation; no agent runs there.
+  const supportThread = await prisma.thread.findFirstOrThrow({ where: { channelId: feedback.supportChannelId } })
+  if (!(await composer(janaPage).isVisible())) {
+    await goto(janaPage, `/channels/${feedback.supportChannelId}/threads/${supportThread.id}`)
+  }
+  await sendMessage(janaPage, FOLLOW_UP)
+  await waitFor('the follow-up in the support Inbox', () => prisma.commsMessage.findFirst({
+    where: { conversationId: conversation.id, body: FOLLOW_UP },
+  }))
+  assert.equal(await prisma.run.count({ where: { threadId: supportThread.id } }), 0, 'Nessie Support never runs an agent')
+  await goto(petraPage, `/comms/conversations/${conversation.id}`)
+  await petraPage.getByText(FOLLOW_UP).waitFor({ timeout: 60_000 })
+  await shot(petraPage, '08-support-follow-up')
+
+  // 8. A second offer she declines files nothing and never wakes the agent.
   model.begin('decline', () => [
     { toolCalls: [{ toolName: 'nessie_report_offer', arguments: { report: SECOND_DRAFT }, toolCallId: 'offer-2' }] },
     { text: SECOND_REPLY },
@@ -182,7 +197,7 @@ async function exercise(prisma, model, browser, seed) {
   assert.equal(await runs(), runsBefore, 'declining never wakes the agent')
   assert.equal(await prisma.feedback.count(), 1, 'declining files nothing')
   assert.equal(await prisma.commsMessage.count({ where: { conversationId: conversation.id, body: { contains: SECOND_DRAFT } } }), 0)
-  await shot(janaPage, '08-declined')
+  await shot(janaPage, '09-declined')
 
   assert.deepEqual(janaErrors, [], 'Jana’s page raised no errors')
   assert.deepEqual(petraErrors, [], 'Petra’s page raised no errors')
