@@ -159,5 +159,9 @@
       "Tria un tiquet per obrir-lo al seu propi tauler. Fes servir els noms dels taulers damunt de la llista per veure la resta de la feina. Els comptadors de <strong>Vençut</strong>, <strong>Urgent</strong>, <strong>Fallit</strong> i <strong>En espera d’aprovació</strong> marquen la feina que necessita atenció.",
       "<strong>Documents recents</strong> mostra els documents que han canviat més recentment. Tria’n un per obrir-lo, o tria <strong>Documents</strong> per explorar les carpetes del projecte."
     ]
+  },
+  "liveVerification": {
+    "title": "Verificació al lloc desplegat",
+    "text": "A la configuració del projecte, trieu el lloc HTTPS desplegat i, si cal, un tauler de proves de l’equip. El tiquet continua obert fins que passen les verificacions."
   }
 }

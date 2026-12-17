@@ -159,5 +159,9 @@
       "Escolha um ticket para abri-lo em seu próprio quadro. Use os nomes dos quadros acima da lista para ver o restante do trabalho. As contagens de <strong>Atrasado</strong>, <strong>Urgente</strong>, <strong>Falhou</strong> e <strong>Aguardando aprovação</strong> destacam trabalhos que precisam de atenção.",
       "<strong>Documentos mais recentes</strong> mostra os documentos alterados mais recentemente. Escolha um para abri-lo ou escolha <strong>Documentos</strong> para navegar pelas pastas do projeto."
     ]
+  },
+  "liveVerification": {
+    "title": "Verificação no site publicado",
+    "text": "Nas definições do projeto, escolha o site HTTPS publicado e, se necessário, um quadro de testes da equipa. O ticket permanece aberto até as verificações passarem."
   }
 }

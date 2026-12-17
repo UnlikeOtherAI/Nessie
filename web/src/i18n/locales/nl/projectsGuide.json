@@ -159,5 +159,9 @@
       "Kies een ticket om het op zijn eigen bord te openen. Gebruik de bordnamen boven de lijst om de rest van het werk te zien. De aantallen <strong>Verlopen</strong>, <strong>Urgent</strong>, <strong>Mislukt</strong> en <strong>Wacht op goedkeuring</strong> markeren werk dat aandacht nodig heeft.",
       "<strong>Recente documenten</strong> toont de recentst gewijzigde documenten. Kies er een om het te openen, of kies <strong>Docs</strong> om de projectmappen te bekijken."
     ]
+  },
+  "liveVerification": {
+    "title": "Verificatie op de live site",
+    "text": "Kies in de projectinstellingen de uitgerolde HTTPS-site en eventueel een testbord in het team. Het ticket blijft open totdat de controles slagen."
   }
 }

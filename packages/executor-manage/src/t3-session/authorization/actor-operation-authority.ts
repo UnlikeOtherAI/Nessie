@@ -1,3 +1,4 @@
+import { requireUnisolatedLaunch } from './ticket-isolation.js'
 import { AuthorizedActionContextSchema, captureActorAuthorityReference,
   matchesActorAuthorityReference, type AuthorizedActionContext } from '@nessie/schemas'
 import { prepareActorHumanAuthority } from '@nessie/runtime'
@@ -135,6 +136,10 @@ const admitOperationTarget = async (
     await lockT3HumanAuthorityRows(tx, [prepared.actor, prepared.human])
     const launchOrigin = purpose === 'command' && input.operation.method === 'orchestration.launchThread'
       ? await readT3LaunchOrigin(tx, prepared.actor, services.launchParentRunId) : undefined
+    if (input.operation.method === 'orchestration.launchThread') {
+      await requireUnisolatedLaunch(tx, input, input.targets, launchOrigin?.parentRunId,
+        input.launchCommand?.input, prepared.actor.tenant.teamId)
+    }
     const toolDeadline = await consumeT3ActorToolGrant(tx, prepared.actor, purpose, input.operation, entrypoint)
     const pairedLaunchOrigin = prepared.actor.actionContext.agentCredentialId && input.launchCommand
       ? await prepareT3PairedLaunchOrigin(tx, prepared.actor,

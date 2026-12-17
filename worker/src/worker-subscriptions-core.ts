@@ -301,8 +301,8 @@ subscribe(
   },
   { signal: abortSignal },
 )
-subscribe(
-  'trigger.health-alert',
+for (const topic of ['trigger.health-alert', 'trigger.circuit-alert']) subscribe(
+  topic,
   async (job) => {
     const payload = TriggerHealthAlertJobPayloadSchema.parse(job.payload)
     await handleTriggerHealthAlert(

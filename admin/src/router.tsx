@@ -73,6 +73,7 @@ import {
   DevBuildPage,
   DevMachinesPage,
   DevCiPage,
+  DevModelPreferencesPage,
   FinanceSettingsPage,
   DevSessionPage,
   TablePage,
@@ -306,6 +307,7 @@ export const createAppRouter = (basename = '/') => {
       // DevSidebarNav lists the tickets being developed and the coding sessions behind them.
       { path: '/dev/computers/:executorId', element: lazyElement(DevComputerPage, 'detail') },
       { path: '/dev/failing-ci', element: lazyElement(DevCiPage, 'detail') },
+      { path: '/dev/model-preferences', element: lazyElement(DevModelPreferencesPage, 'detail') },
       { path: '/dev/builds/:buildId', element: lazyElement(DevBuildPage, 'detail') },
       { path: '/dev/machines', element: lazyElement(DevMachinesPage, 'detail') },
       { path: '/dev/work', element: lazyElement(DevWorkDoorwayPage, 'detail') },

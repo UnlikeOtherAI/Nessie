@@ -164,5 +164,9 @@
       "Penyimpanan dossier dalam alur kerja ini melewatkan antrean embedding AI otomatis. Dossier lengkap tetap tersedia melalui tautan dokumen tiket/CRM dan pembacaan langsung. Potongan teks dan tautan dokumen deterministik tetap disimpan; pencarian semantik dan recall otomatis yang memerlukan embedding yang dilewati tidak dijanjikan. Ini adalah batasan khusus operasi, bukan larangan permanen untuk pengindeksan terpisah yang diotorisasi.",
       "Pekerjaan generatif menggunakan jalur model lokal peneliti yang diizinkan tanpa cadangan cloud. Embedding dan pengindeksan deployment adalah batas pemrosesan yang terpisah. Sponsor tidak memberi peneliti hak kirim email atau Outbox, dan tidak mewarisi koreksi pribadi atau memori koordinator."
     ]
+  },
+  "failurePause": {
+    "title": "Jeda setelah kegagalan",
+    "text": "Pemicu terjadwal dijeda setelah tiga kegagalan beruntun. Buka Pemicu untuk melihat kesalahan, lalu lanjutkan setelah diperbaiki."
   }
 }

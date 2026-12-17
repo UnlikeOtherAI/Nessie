@@ -1052,5 +1052,215 @@
       "steerTag": "↪ Guida ·",
       "notified": "· {{agent}} avvisato"
     }
+  },
+  "modelPreferences": {
+    "title": "Preferenze modelli",
+    "lead": "Scegli quale modello usano gli agenti del tuo team per ogni tipo di lavoro di sviluppo e quanto sforzo applicano.",
+    "readOnlyLead": "Solo chi gestisce questo team può modificare la tabella.",
+    "loadError": "Impossibile caricare le preferenze dei modelli.",
+    "save": {
+      "conflict": "Aggiornato da qualcun altro proprio ora",
+      "conflictBody": "Qui sotto è mostrata la tabella più recente del team. Riapplica le tue modifiche senza sovrascrivere quelle altrui, oppure scartale.",
+      "reapply": "Riapplica le mie modifiche",
+      "discard": "Scarta le mie modifiche"
+    },
+    "upgradeNotice": {
+      "title_one": "{{count}} riga predefinita aggiornata ai valori predefiniti v{{version}}.",
+      "title_other": "{{count}} righe predefinite aggiornate ai valori predefiniti v{{version}}.",
+      "body": "Le righe modificate dal tuo team non sono cambiate."
+    },
+    "empty": {
+      "title": "Nessun computer connesso",
+      "body": "Nessie rileva i modelli sui computer connessi a questo team. La tabella qui sotto funziona già con i valori predefiniti di Nessie. Connetti un computer per vedere i modelli utilizzabili ora.",
+      "openComputers": "Apri Computer"
+    },
+    "models": {
+      "title": "Modelli disponibili",
+      "addRowFor": "Aggiungi una riga per {{name}}",
+      "computers_one": "{{count}} computer",
+      "computers_other": "{{count}} computer",
+      "fixedEffort": "Sforzo fisso",
+      "offline": "Offline",
+      "offlineRecent": "Offline, visto poco fa",
+      "offlineMinutes_one": "Offline, visto {{count}} min fa",
+      "offlineMinutes_other": "Offline, visto {{count}} min fa",
+      "offlineHours_one": "Offline, visto {{count}} h fa",
+      "offlineHours_other": "Offline, visto {{count}} h fa",
+      "offlineDays_one": "Offline, visto {{count}} g fa",
+      "offlineDays_other": "Offline, visto {{count}} g fa",
+      "discoveryIncomplete": "Alcuni computer o ambienti T3 Code non hanno risposto in tempo. Vengono mostrati gli ultimi modelli noti insieme ai risultati in tempo reale.",
+      "summaryAll_one": "{{models}} disponibili ora, trovati su {{count}} computer connesso",
+      "summaryAll_other": "{{models}} disponibili ora, trovati su {{count}} computer connessi",
+      "summaryPartial_one": "{{online}} di {{total}} disponibili ora, trovati su {{count}} computer connesso",
+      "summaryPartial_other": "{{online}} di {{total}} disponibili ora, trovati su {{count}} computer connessi"
+    },
+    "table": {
+      "title": "Priorità",
+      "subtitle": "Quando due righe si adattano ugualmente bene, vince quella più in alto"
+    },
+    "columns": {
+      "priority": "Priorità",
+      "model": "Modello",
+      "workType": "Tipo di lavoro",
+      "effort": "Sforzo",
+      "notes": "Ideale per",
+      "source": "Origine",
+      "actions": "Azioni"
+    },
+    "badges": {
+      "live": "Attivo",
+      "alias": "Alias",
+      "customSlug": "ID personalizzato",
+      "offline": "Offline",
+      "notChecked": "Non verificato",
+      "default": "Predefinito Nessie",
+      "edited": "Modificato",
+      "custom": "Personalizzato",
+      "notReported": "Non rilevato"
+    },
+    "effort": {
+      "chooseModelFirst": "Scegli prima un modello",
+      "fixed": "Fisso",
+      "modelDefault": "Predefinito del modello",
+      "fixedTooltip": "Questo modello ha un unico livello di sforzo fisso.",
+      "defaultTooltip": "I livelli compaiono quando un computer connesso segnala questo modello.",
+      "readonlyRange": "{{effort}}, fino a {{max}}",
+      "selectLabel": "Sforzo per la riga {{index}}",
+      "maxLabel": "Sforzo massimo per la riga {{index}} per lavori complessi",
+      "upTo": "fino a",
+      "same": "uguale"
+    },
+    "notes": {
+      "ariaLabel": "Per cosa è indicata la riga {{index}}",
+      "placeholder": "Per cosa è indicato?"
+    },
+    "picker": {
+      "modelLabel": "Scegli un modello",
+      "modelPlaceholder": "Cerca o digita un ID modello",
+      "modelHint": "Non è in elenco? Digita il suo ID sopra.",
+      "modelRowLabel": "Modello per la riga {{index}}: {{name}}",
+      "chooseModel": "Scegli un modello",
+      "notChosen": "non scelto",
+      "effortRange": "da {{first}} a {{last}}",
+      "useCustom": "Usa «{{value}}»",
+      "customSlugNote": "ID personalizzato, non confermato dal vivo",
+      "workTypeLabel": "Scegli un tipo di lavoro",
+      "workTypePlaceholder": "Cerca o scrivi il tuo",
+      "workTypeHint": "Altro? Scrivilo sopra, ad esempio «Scrittura articoli».",
+      "workTypeRowLabel": "Tipo di lavoro per la riga {{index}}: {{value}}",
+      "chooseWorkType": "Scegli o scrivi",
+      "reviewSeatHint": "Conta come posizione di revisione",
+      "customWorkTypeNote": "Il tuo tipo di lavoro"
+    },
+    "workTypes": {
+      "daily_driver": "Uso quotidiano",
+      "standard_coding": "Sviluppo standard",
+      "tiny_jobs": "Piccole modifiche",
+      "complex_coding_architecture": "Sviluppo complesso e architettura",
+      "ui_design": "Design UI",
+      "getting_unstuck": "Sblocco problemi",
+      "coding_performance": "Sviluppo e prestazioni",
+      "research": "Ricerca",
+      "review": "Revisione"
+    },
+    "vendors": {
+      "anthropic": "Anthropic",
+      "openai": "OpenAI",
+      "google": "Google",
+      "xai": "xAI",
+      "muse": "Muse",
+      "local": "Locale",
+      "other": "Altro"
+    },
+    "reorder": {
+      "handle": "Sposta {{name}}, priorità {{priority}}. Trascina o premi le frecce.",
+      "newRow": "nuova riga",
+      "up": "Sposta su la riga {{index}}",
+      "down": "Sposta giù la riga {{index}}",
+      "moved": "{{name}} spostato alla priorità {{priority}} di {{total}}"
+    },
+    "actions": {
+      "addRow": "Aggiungi riga",
+      "resetDefaults": "Ripristina predefiniti Nessie",
+      "moreForRow": "Altre azioni per la riga {{index}}",
+      "rowMenu": "Azioni riga",
+      "duplicate": "Duplica",
+      "resetRow": "Ripristina riga predefinita",
+      "delete": "Elimina",
+      "dismiss": "Chiudi",
+      "undo": "Annulla"
+    },
+    "warnings": {
+      "modelOffline": "{{name}} non è presente su nessun computer connesso al momento. Gli agenti usano la riga successiva adatta finché non torna.",
+      "stalePrimary": "{{name}} non offre più {{levels}}. Finché non scegli un altro livello, gli agenti usano lo sforzo predefinito del modello.",
+      "staleEscalation": "{{name}} non offre più {{levels}}. Finché non scegli un altro livello, gli agenti restano su {{kept}}.",
+      "useLevel": "Usa {{level}}",
+      "clearEffort": "Usa predefinito",
+      "removeLevel": "Rimuovi {{level}}",
+      "customSlug": "ID personalizzato non confermato dal vivo. Nessun computer connesso segnala questo modello, controlla l’ortografia.",
+      "incomplete": {
+        "both": "Scegli un modello e un tipo di lavoro. La riga verrà salvata subito dopo.",
+        "model": "Scegli un modello. La riga verrà salvata subito dopo.",
+        "workType": "Scegli un tipo di lavoro. La riga verrà salvata subito dopo."
+      },
+      "sameVendorReviewTwo": "Entrambe le posizioni di revisione usano modelli {{vendor}}. Le revisioni indipendenti funzionano meglio con fornitori diversi.",
+      "sameVendorReviewMany": "Tutte le {{count}} posizioni di revisione usano modelli {{vendor}}. Le revisioni indipendenti funzionano meglio con fornitori diversi.",
+      "presetNotReported": "Predefinito di Nessie — nessun computer connesso ha segnalato questo modello."
+    },
+    "legend": {
+      "summary": "Significato delle etichette",
+      "live": "Un computer connesso segnala esattamente questo modello.",
+      "alias": "Un nome breve come «sonnet». Il programma sul computer decide quale versione usare.",
+      "customSlug": "Un ID modello digitato a mano. Nessun computer lo ha confermato.",
+      "default": "Arriva da Nessie e si aggiorna quando cambiano i valori predefiniti.",
+      "edited": "Una riga Nessie modificata dal tuo team. Gli aggiornamenti non la toccano.",
+      "custom": "Una riga aggiunta dal tuo team.",
+      "upTo": "Gli agenti partono dal primo sforzo e possono salire fino al secondo per i lavori più difficili."
+    },
+    "preview": {
+      "title": "Anteprima prompt",
+      "subtitle": "Ciò che gli agenti leggono prima di scegliere un modello",
+      "copy": "Copia",
+      "copied": "Copiato",
+      "empty": "Aggiungi almeno una riga completa per generare la tabella delle preferenze.",
+      "ariaLabel": "Prompt compilato, Markdown",
+      "fencedNote": "Il testo evidenziato è stato scritto dal tuo team. Nessie lo mette su una riga tra apici inversi ed esegue l’escape di ogni | per mantenerlo nella cella. Gli apici inversi nel testo diventano apostrofi."
+    },
+    "resetDialog": {
+      "title": "Ripristinare i predefiniti di Nessie?",
+      "body": "Le {{count}} righe Nessie tornano ai valori predefiniti v{{version}}, nell’ordine di Nessie. Le modifiche su di esse vanno perse e le righe predefinite eliminate ritornano.",
+      "removeCustom_one": "Rimuovi anche {{count}} riga personalizzata. Altrimenti verrà spostata in fondo.",
+      "removeCustom_other": "Rimuovi anche le {{count}} righe personalizzate. Altrimenti verranno spostate in fondo.",
+      "cancel": "Annulla",
+      "confirm": "Ripristina"
+    },
+    "toast": {
+      "deleted": "{{name}} eliminato",
+      "rowReset": "Riga ripristinata al valore predefinito",
+      "resetDefaults": "Ripristinato ai predefiniti di Nessie"
+    },
+    "corrupt": {
+      "title": "Impossibile leggere le preferenze dei modelli salvate",
+      "body": "La tabella salvata per questo team non ha superato la convalida e non è stata sovrascritta. Ripristina i valori predefiniti di Nessie per recuperarla.",
+      "readOnlyBody": "La tabella salvata per questo team non ha superato la convalida e non è stata sovrascritta. Chiedi a chi gestisce il team di ripristinare i valori predefiniti di Nessie.",
+      "resetAction": "Ripristina i valori predefiniti di Nessie",
+      "resetting": "Ripristino…"
+    },
+    "resetDroppedNotice": {
+      "title_one": "{{count}} riga personalizzata non valida è stata rimossa durante il ripristino.",
+      "title_other": "{{count}} righe personalizzate non valide sono state rimosse durante il ripristino.",
+      "body": "Nessie mantiene solo le righe personalizzate che superano la convalida:",
+      "item": "{{model}} ({{workType}}) — {{reason}}",
+      "unnamedModel": "Modello senza nome",
+      "unnamedWorkType": "Nessun tipo di lavoro",
+      "reasons": {
+        "missing_model": "Il nome del modello manca o non è valido.",
+        "missing_work_type": "Il tipo di lavoro manca o non è valido.",
+        "max_effort_requires_effort": "Il livello massimo richiede un livello iniziale.",
+        "invalid_effort_range": "Il livello massimo deve essere superiore al livello iniziale.",
+        "effort_not_offered": "Questo livello di impegno non è offerto da questo modello.",
+        "invalid_row": "La riga non ha superato la convalida."
+      }
+    }
   }
 }

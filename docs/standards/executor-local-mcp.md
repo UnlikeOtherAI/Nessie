@@ -1,5 +1,37 @@
 # Executor-fronted local MCP servers
 
+## Isolated ticket starts
+
+The machine-only [ticket writer profile](ticket-writers.md#client-tenancy-and-isolated-writers)
+uses the existing Computer session bridge. Command creation stamps the sealed ticket profile
+after tool input summarisation. A model cannot supply it. Delivery checks the current
+project, verified remote, registration, Computer, root and configuration digest again.
+Only the assigned Computer and Codex root appear in the ticket's coding catalog.
+Other local MCP servers and host-side review are unavailable to an isolated ticket.
+No raw credentials belong in tool arguments, grants, events or receipts.
+
+The Linux Computer opens the envelope for that root and starts Codex under Bubblewrap.
+The only writable host mount is the assigned clone. The runtime image is read-only.
+The session has private temporary files and no host home, SSH agent, personal CLI profile,
+Git helper or host-side Git review. Unsupported profiles fail closed. A private network namespace
+blocks host loopback and abstract Unix sockets. Mount only the operator's two fixed-destination
+streams for Git and the model. See the [runtime requirements](../../executor/docs/ticket-isolation.md).
+
+Reserve one Computer with one root and one bound pairing per isolated project. Use a dedicated
+unprivileged OS account with no personal credentials, terminals, other programs or local
+users sharing that identity. A process outside the sandbox with the same UID can read
+recipient keys and process data. A session can inspect its own Git and model credentials,
+including GH_TOKEN, FJ_TOKEN and NESSIE_MODEL_KEY through /proc. Both credentials must be
+short lived, revocable and dedicated to one client. Use reviewed static Codex choices.
+Host sign-in and live model discovery are outside this profile. A status read never starts
+an isolated host. Removing the sealed secret fences starts, sends, questions and status.
+Close and interrupt remain available for cleanup. A recovery host discards queued execution
+before cleanup. Every isolated start and send must renew its bound execution permit.
+Unbound local installations cannot renew permits and refuse these calls. On a headless host
+the process guard forwards the pinned checkout descriptor even without a systemd user unit.
+
+## Local servers
+
 A paired executor can front MCP servers installed on its own host and reachable
 from nowhere else — a browser automation server bound to loopback, a tool that
 drives hardware on that desk. Nessie never speaks to those servers. It names one

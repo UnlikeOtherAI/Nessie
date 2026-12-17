@@ -119,12 +119,14 @@ export const handleWorkflowRunFailureDispatch = async (
     },
     select: {
       id: true,
+      triggerDelivery: { select: { source: true } },
       installation: { select: { channelId: true, workflowTemplate: { select: { name: true } } } },
     },
   })
   // The run may have been cancelled/retried past this alert, or deleted; an
   // alert for a run that is no longer failed would be a lie.
-  if (!run) {
+  // The recurring schedule's circuit owns the human alert for this occurrence.
+  if (!run || run.triggerDelivery?.source === 'scheduler') {
     return summary
   }
 

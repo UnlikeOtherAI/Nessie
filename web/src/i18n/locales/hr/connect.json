@@ -1,5 +1,9 @@
 {
   "codingLaunch": "Za pokretanje sesija programiranja iz povezane aplikacije otvorite Vaše postavke → Sigurnost → Nessie MCP. Odaberite aplikaciju, okruženje T3 i Nessie agenta pa potvrdite dopuštenje. Možete ga opozvati na istoj stranici.",
+  "approvals": {
+    "heading": "Dozvole za odobravanje",
+    "body": "Pri povezivanju aplikacije odaberite <code>approvals_read</code> kako bi mogla vidjeti zahtjeve koji čekaju vašu odluku u ovom timu. Odaberite <code>approvals_write</code> ako smije odobravati ili odbijati u vaše ime."
+  },
   "address": {
     "heading": "Adresa",
     "intro": "Za Claude i druge prilagođene klijente koristite opću MCP adresu.",

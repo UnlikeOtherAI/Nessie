@@ -159,5 +159,9 @@
       "Välj ett ärende för att öppna det på dess egen tavla. Använd tavlans namn ovanför listan för att se resten av arbetet. Antalen för <strong>Försenat</strong>, <strong>Brådskande</strong>, <strong>Misslyckat</strong> och <strong>Väntar på godkännande</strong> markerar arbete som behöver uppmärksamhet.",
       "<strong>Senaste dokument</strong> visar de senast ändrade dokumenten. Välj ett för att öppna det eller välj <strong>Dokument</strong> för att bläddra i projektets mappar."
     ]
+  },
+  "liveVerification": {
+    "title": "Verifiering på den driftsatta webbplatsen",
+    "text": "Välj den driftsatta HTTPS-webbplatsen och vid behov en testtavla i teamet i projektinställningarna. Ärendet förblir öppet tills kontrollerna har godkänts."
   }
 }

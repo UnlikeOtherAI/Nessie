@@ -207,7 +207,14 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
             data: { id },
             changedProject: { id: board.projectId, organizationId: board.organizationId },
           } as const
+        }).catch((error: unknown) => {
+          if (error instanceof Error && /(?:^|\b)LIVE_VERIFICATION_REQUIRED\b/u.test(error.message)) {
+            return { status: 409, liveVerification: true } as const
+          }
+          throw error
         })
+        if ('liveVerification' in result) return sendApiError(reply, 409, 'LIVE_VERIFICATION_REQUIRED',
+          'Done is available after the live check passes.')
         if (result.status !== 200)
           return sendApiError(
             reply,

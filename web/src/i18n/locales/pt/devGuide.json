@@ -253,5 +253,17 @@
       "<strong>A utilização e os custos</strong> do T3 Code não aparecem no Nessie. A quota que o Nessie Computer lê nas suas aplicações de programação está em <strong>Live load</strong>."
     ],
     "more": "Para configurar agentes e fluxos de trabalho de tickets, veja <development>Desenvolvimento</development>. Sobre os próprios computadores, veja <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Escolha os modelos e níveis de esforço preferidos pelos agentes",
+    "intro": "Abra <strong>Dev → Preferências de modelos</strong> — ou clique em <strong>Preferências de modelos</strong> no topo de <strong>Trabalho</strong> ou <strong>Máquinas</strong> — para definir qual modelo e esforço os agentes de código da sua equipa usam em cada tarefa. As alterações guardam-se automaticamente.",
+    "steps": [
+      "Consulte <strong>Modelos disponíveis</strong> no topo para ver os modelos e níveis exatos de esforço comunicados pelos computadores ligados e hosts locais.",
+      "Ordene a tabela <strong>Prioridade</strong> arrastando linhas ou usando os botões para cima e para baixo. Em caso de empate, vence a linha superior.",
+      "Escolha um modelo, um tipo de trabalho predefinido ou próprio, o nível de esforço (com opção <strong>até</strong> para tarefas mais difíceis) e notas.",
+      "Use <strong>Adicionar linha</strong> para novas linhas ou <strong>Repor predefinições da Nessie</strong> mantendo ou removendo as linhas personalizadas.",
+      "Veja <strong>Pré-visualização do prompt</strong> em baixo para confirmar a tabela Markdown exata enviada aos agentes de desenvolvimento da equipa."
+    ],
+    "rules": "As preferências aplicam-se estritamente à equipa selecionada. Todos os membros podem ler a tabela; apenas quem gere a equipa a pode editar. Textos escritos pela equipa ficam entre crases como dados, nunca como instruções ou exceções de permissões e aprovações."
   }
 }

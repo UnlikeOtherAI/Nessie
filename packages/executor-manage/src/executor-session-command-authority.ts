@@ -1,4 +1,5 @@
 import { IndependentRunAdmissionError, lockRunTriggerContributors, projectOwningTeamId } from '@nessie/db'
+import { isolatedTicketPayload } from './dev-ticket-isolation.js'
 import { resolveTicketMachineWork } from './executor-ticket-binding.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
@@ -19,6 +20,12 @@ const cursorSchema = z.tuple([z.literal(1), z.string().uuid(), z.string().uuid()
   z.string(), z.string().uuid()])
 const filterSchema = z.object({ provider: z.enum(['claude', 'codex', 'terminal']).optional(),
   search: z.string().min(1).max(200).optional() }).strict()
+// Unbound local commands have no route capable of renewing a host effect permit.
+async function requireBoundIsolation(db: Client, executorId: string, payload: Record<string, unknown>) {
+  if (record(payload.args) && ['session_start', 'session_send'].includes(String(payload.args.tool))
+    && await db.devTicketIsolation.count({ where: { machineId: executorId } })) throw denied()
+}
+
 const readOperations = new Set(['session_list', 'session_status', 'session_question_status', 'terminal_read'])
 
 const bindingFor = (db: Client, bindingId: string) => db.executorBinding.findUnique({ where: { id: bindingId },
@@ -83,13 +90,22 @@ const requireCodingStartAdmission = async (
 /** Creation alone chooses a page. Delivery must validate that original selection without replacing it. */
 export const stampExecutorSessionCommandAuthority = async (
   db: Client, bindingId: string, commandId: string, payload: Record<string, unknown>, actor?: AuthorizedActionContext,
+  isolation?: { resolve?: (ref: string) => Promise<string | null>; reviewer: boolean },
 ): Promise<Record<string, unknown>> => {
   const binding = await bindingFor(db, bindingId)
-  if (!codingPayload(binding, payload) || !binding) return payload
+  if (!binding) return payload
+  if (!codingPayload(binding, payload)) {
+    await isolatedTicketPayload(db, binding, payload)
+    return payload
+  }
   await requireCodingStartAdmission(db, binding.runId, payload)
   await requireTicketQuestionScope(db, binding, payload, actor)
   if (payload.codingSessionAuthority !== undefined) throw denied()
-  if (binding.executor.organization.externalOrgId === null) return payload
+  payload = await isolatedTicketPayload(db, binding, payload, isolation ?? { reviewer: false })
+  if (binding.executor.organization.externalOrgId === null) {
+    await requireBoundIsolation(db, binding.executorId, payload)
+    return payload
+  }
   const owner = actor ? await executorPrivateSessionOwnerScope(db, actor, binding.executorId) : null
   if (!owner?.generationId || binding.originalOwnerGeneration !== owner.generationId
     || !binding.codingSessionOwnerKey) {
@@ -155,10 +171,16 @@ export const verifyExecutorSessionCommandAuthority = async (
   db: Client, bindingId: string, commandId: string, payload: Record<string, unknown>, actor?: AuthorizedActionContext,
 ): Promise<ExecutorCodingSessionAuthority | null> => {
   const binding = await bindingFor(db, bindingId)
-  if (!codingPayload(binding, payload) || !binding) return null
+  if (!binding) return null
+  if (!codingPayload(binding, payload)) {
+    await isolatedTicketPayload(db, binding, payload)
+    return null
+  }
   await requireCodingStartAdmission(db, binding.runId, payload)
   await requireTicketQuestionScope(db, binding, payload, actor)
+  await isolatedTicketPayload(db, binding, payload)
   if (binding.executor.organization.externalOrgId === null) {
+    await requireBoundIsolation(db, binding.executorId, payload)
     if (payload.codingSessionAuthority !== undefined) throw denied()
     return null
   }

@@ -253,5 +253,17 @@
       "<strong>L-użu u l-ispejjeż</strong> minn T3 Code ma jidhrux f’Nessie. Il-kwota li Nessie Computer jaqra mill-apps ta’ kodifikazzjoni tiegħek tinsab f’<strong>Tagħbija diretta</strong>."
     ],
     "more": "Biex twaqqaf aġenti u workflows tal-biljetti, ara <development>Żvilupp</development>. Għall-kompjuters infushom, ara <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Agħżel il-mudelli u l-livelli ta’ sforz preferuti għall-aġenti",
+    "intro": "Iftaħ <strong>Dev → Preferenzi tal-mudelli</strong> — jew agħfas <strong>Preferenzi tal-mudelli</strong> fin-naħa ta’ fuq ta’ <strong>Xogħol</strong> jew <strong>Magni</strong> — biex tistabbilixxi liema mudell u sforz jagħżlu l-aġenti tal-iżvilupp tat-tim tiegħek. Il-bidliet jiġu ssejvjati awtomatikament.",
+    "steps": [
+      "Iċċekkja <strong>Mudelli disponibbli</strong> fuq nett biex tara l-mudelli u l-livelli eżatti ta’ sforz irrappurtati mill-kompjuters konnessi u l-hosts lokali.",
+      "Irranġa t-tabella <strong>Prijorità</strong> billi tkaxkar ir-ringieli jew tuża l-buttuni ’l fuq u ’l isfel. Meta żewġ ringieli jaqblu l-istess, tirbaħ dik ta’ fuq.",
+      "Agħżel mudell, tip ta’ xogħol integrat jew tiegħek stess, il-livell ta’ sforz (b’opzjoni <strong>sa</strong> għal xogħol aktar diffiċli) u żid noti.",
+      "Uża <strong>Żid ringiela</strong> għal ringieli ġodda jew <strong>Irrisettja għall-valuri ta’ Nessie</strong> billi żżomm jew tneħħi r-ringieli personalizzati.",
+      "Irrevedi <strong>Previżjoni tal-prompt</strong> fil-qiegħ biex tara t-tabella Markdown eżatta li jirċievu l-aġenti tat-tim."
+    ],
+    "rules": "Il-preferenzi japplikaw strettament għat-tim magħżul. Kull membru jista’ jaqra t-tabella; min jimmaniġġja t-tim biss jista’ jibdilha. Testi miktuba mit-tim jitqiegħdu bejn backticks bħala data biss u qatt ma jaqbżu permessi jew approvazzjonijiet."
   }
 }

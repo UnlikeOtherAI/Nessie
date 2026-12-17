@@ -22,6 +22,9 @@ export class McpScopeError extends Error {
   }
 }
 
+/** A person's approval authority is never inherited from their other workspace access. */
+export const APPROVAL_ACCESS_SCOPES: readonly AgentAccessScope[] = ['approvals_read', 'approvals_write']
+
 export const MAIL_ACCESS_SCOPES = [
   'mail_read',
   'mail_write',

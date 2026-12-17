@@ -4,10 +4,11 @@ import { devT3Connection, DevT3Error, linkedDevInterrupt } from '@nessie/mcp-man
 import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema,
   DevPlacementSchema, type DevMachinesInput } from '@nessie/schemas'
 import { authorizeDevEnvironment, authorizeDevReadiness, devReadinessEnvironments,
-  devCapacityTicket, devRunTeam, DevThreadDenied, stampDevSetupDisclosure } from './dev-thread-authority.js'
+  devCapacityTicket, devRunTeam, DevThreadDenied, hasDevTicketLaunchTool,
+  stampDevSetupDisclosure } from './dev-thread-authority.js'
 import { actorContextInTeam } from './pa-tools/access.js'
 import { z } from 'zod'
-import { changeAgentSessionPause, interruptPausedDevThreads, changeDevPause,
+import { allowsExternalTicketLaunch, changeAgentSessionPause, interruptPausedDevThreads, changeDevPause,
   readDevAgentCapacity, standaloneT3Repository, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { launchConversationScope } from './executor-host-output.js'
 import { requireDelegatedExecutorSurface } from './pa-tools/executor-human-surface.js'
@@ -59,12 +60,14 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
       }
     }
   }
-  if (work && context.resolvedBuiltinToolIds?.has('dev_thread_start') && context.mcpSecrets) {
+  if (work && hasDevTicketLaunchTool(context.resolvedBuiltinToolIds) && context.mcpSecrets) {
     const routes = work ? await readRoutes({
       organizationId: work.organizationId, teamId, projectId: work.projectId }) : []
     const rows = await context.prisma.devEnvironment.findMany({ where: { teamId,
       organizationId: actor.tenant.organizationId, instanceId: { not: null } }, orderBy: { id: 'asc' } })
     for (const row of rows) {
+      if (!await allowsExternalTicketLaunch(context.prisma, work?.projectId ?? context.channel.projectId,
+        row.id, row.machineId)) continue
       let auth
       try { auth = await authorizeDevEnvironment(context, row.id, work?.taskId) }
       catch (error) { if (error instanceof DevThreadDenied) continue; throw error }

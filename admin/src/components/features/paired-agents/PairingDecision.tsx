@@ -7,7 +7,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { Checkbox } from '../../primitives/Checkbox'
 import { MailboxChoices } from './MailboxChoices'
-import { offeredScopes, formatCredentialDate, hasMailScope } from './paired-agent-presentation'
+import { APPROVAL_SCOPES, offeredScopes, formatCredentialDate, hasMailScope } from './paired-agent-presentation'
 
 /** The mailboxes ticked for this decision, offered once the mail permission is ticked. */
 export type PairingMailSelection = {
@@ -18,14 +18,22 @@ export type PairingMailSelection = {
 
 /** An absent custom selection means all permissions in this offer. */
 export const useGrantedScopes = (requested: AgentAccessScope[], requestKey: string) => {
-  const eligible = offeredScopes(requested)
+  const offered = offeredScopes(requested)
+  const eligible = offered.filter(scope => !APPROVAL_SCOPES.includes(scope))
+  const approvals = offered.filter(scope => APPROVAL_SCOPES.includes(scope))
   const [custom, setCustom] = useState<{ key: string; scopes: AgentAccessScope[] } | null>(null)
+  const [approvalChoices, setApprovalChoices] = useState<{ key: string; scopes: AgentAccessScope[] }>()
   const individual = custom !== null && custom.key === requestKey
-  const granted = individual ? eligible.filter((scope) => custom.scopes.includes(scope)) : eligible
+  const granted = individual ? eligible.filter(scope => custom.scopes.includes(scope)) : eligible
+  const grantedApprovals = approvals.filter(scope =>
+    approvalChoices?.key === requestKey && approvalChoices.scopes.includes(scope))
   return {
-    individual, granted, eligible,
+    individual, eligible, approvals, grantedApprovals, granted: [...granted, ...grantedApprovals],
     onGrantedChange: (scopes: AgentAccessScope[]) => setCustom({ key: requestKey, scopes }),
     onModeChange: (all: boolean) => setCustom(all ? null : { key: requestKey, scopes: [] }),
+    onApprovalChange: (scope: AgentAccessScope, checked: boolean) =>
+      setApprovalChoices({ key: requestKey, scopes: checked ? [...grantedApprovals, scope]
+        : grantedApprovals.filter(held => held !== scope) }),
   }
 }
 
@@ -78,7 +86,7 @@ export const PairingDecision = ({
   mail,
   note,
   onGrantedChange,
-  eligible, individual, onModeChange,
+  eligible, individual, onModeChange, approvals, grantedApprovals, onApprovalChange,
   teamAvatar,
 }: {
   /** What else the decision covers — the OAuth screen's teams. */
@@ -92,6 +100,9 @@ export const PairingDecision = ({
   mail?: PairingMailSelection
   note: ReactNode
   onGrantedChange: (next: AgentAccessScope[]) => void
+  approvals: AgentAccessScope[]
+  grantedApprovals: AgentAccessScope[]
+  onApprovalChange: (scope: AgentAccessScope, checked: boolean) => void
   eligible: AgentAccessScope[]
   individual: boolean
   onModeChange: (all: boolean) => void
@@ -104,6 +115,7 @@ export const PairingDecision = ({
   const team = activeTeam(me)?.label
   // For a platform superuser the agents permission reaches one thing more, so the screen says so.
   const superUser = useIsSuperAdmin()
+  const grantedStandard = granted.filter(scope => !APPROVAL_SCOPES.includes(scope))
   return (
     <div className="grid gap-3 rounded-lg border border-[var(--bd)] p-3">
       <div className="grid gap-1">
@@ -123,13 +135,13 @@ export const PairingDecision = ({
       {/* First, before the permissions: what to check before allowing. */}
       <p className="text-sm text-[color:var(--tx2)]">{note}</p>
 
-      <Checkbox checked={!individual} label={t('pairedAgents.allRequested')}
-        description={t('pairedAgents.chooseIndividually')} onChange={onModeChange} />
-      {individual ? <fieldset className="grid gap-2">
+      {approvals.length === 0 ? <Checkbox checked={!individual} label={t('pairedAgents.allRequested')}
+        description={t('pairedAgents.chooseIndividually')} onChange={onModeChange} /> : null}
+      {(individual || approvals.length > 0) && eligible.length > 0 ? <fieldset className="grid gap-2">
         <legend className="text-sm font-medium">{t('pairedAgents.ableTo')}</legend>
         <button className="admin-button admin-button-secondary justify-self-start" type="button"
-          onClick={() => onGrantedChange(granted.length === eligible.length ? [] : eligible)}>
-          {t(granted.length === eligible.length ? 'pairedAgents.clearAll' : 'pairedAgents.tickAll')}
+          onClick={() => onGrantedChange(grantedStandard.length === eligible.length ? [] : eligible)}>
+          {t(grantedStandard.length === eligible.length ? 'pairedAgents.clearAll' : 'pairedAgents.tickAll')}
         </button>
         {eligible.map((scope) => (
           <Checkbox
@@ -141,13 +153,19 @@ export const PairingDecision = ({
             label={t(`pairedAgents.scopes.${scope}.label`)}
             onChange={(checked) =>
               onGrantedChange(checked
-                ? [...granted, scope]
-                : granted.filter((held) => held !== scope))}
+                ? [...grantedStandard, scope]
+                : grantedStandard.filter((held) => held !== scope))}
           />
         ))}
-      </fieldset> : <p className="text-sm text-[color:var(--tx2)]">
+      </fieldset> : eligible.length > 0 ? <p className="text-sm text-[color:var(--tx2)]">
         {eligible.map((scope) => t(`pairedAgents.scopes.${scope}.label`)).join(t('pairedAgents.scopeSummary.separator'))}
-      </p>}
+      </p> : null}
+      {approvals.map(scope => (
+        <Checkbox key={scope} checked={grantedApprovals.includes(scope)}
+          label={t(`pairedAgents.scopes.${scope}.label`)}
+          description={t(`pairedAgents.scopes.${scope}.detail`)}
+          onChange={checked => onApprovalChange(scope, checked)} />
+      ))}
       {mail && hasMailScope(granted) ? (
         <MailboxChoices
           onSelectedChange={mail.onSelectedChange}

@@ -9,6 +9,7 @@ import {
   parseAgentId,
   parseChannelId,
   parseThreadId,
+  ScheduledTriggerFailureSchema,
   type AgentTriggerRecord,
   type AgentTriggerType,
 } from '@nessie/schemas'
@@ -106,6 +107,8 @@ export const mapTriggerRecord = (
     retiredAt?: Date | null
     healthDetail?: string | null
     healthReason?: string | null
+    consecutiveFailures?: number
+    lastScheduledFailure?: string | null
     signingSecret?: string | null
     status: 'active' | 'paused' | 'error' | 'needs_reauthorization'
     targetChannelId: string | null
@@ -131,6 +134,11 @@ export const mapTriggerRecord = (
   config: redactTriggerConfig(trigger.config),
   ...(trigger.healthReason ? { healthReason: trigger.healthReason } : {}),
   ...(trigger.healthDetail ? { healthDetail: trigger.healthDetail } : {}),
+  ...(SCHEDULER_TRIGGER_TYPES.includes(trigger.type) ? { scheduledFailures: {
+    count: trigger.consecutiveFailures ?? 0,
+    paused: trigger.healthReason === 'consecutive_failures',
+    lastError: ScheduledTriggerFailureSchema.safeParse(trigger.lastScheduledFailure).data ?? null,
+  } } : {}),
   ...(trigger.type === 'webhook' && extractWebhookApiKey(trigger.config)
     ? { hasWebhookApiKey: true }
     : {}),

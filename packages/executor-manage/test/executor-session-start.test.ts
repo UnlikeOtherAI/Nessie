@@ -42,6 +42,28 @@ const offerCodex = (world: LeaseWorld, facts: Record<string, unknown> = CODEX_FA
   })
 }
 
+dbTest('a reserved Computer never offers ordinary start roots, even to its owner', async () => {
+  await withWorld(async world => {
+    await offerCodex(world)
+    const { organizationId, executorId, prisma } = world
+    const project = await prisma.project.create({ data: { name: 'reserved', organizationId } })
+    try {
+      const profile = { projectId: project.id, organizationId, machineId: executorId, revision: randomUUID(),
+        teamId: randomUUID(), environmentId: randomUUID(), configDigest: 'fixture', root: 'client',
+        host: 'github.com', repositoryId: randomUUID(), repository: 'org/repo', kind: 'github', login: 'user' }
+      await prisma.devTicketIsolation.create({ data: profile })
+      assert.deepEqual(await readExecutorSessionStartFacts(prisma, world.holderContext, executorId),
+        { rootNames: [], unavailable: 'coding_sessions_off' })
+      const second = await prisma.project.create({ data: { name: 'second', organizationId } })
+      try {
+        await assert.rejects(prisma.devTicketIsolation.create({ data: { ...profile, projectId: second.id,
+          environmentId: randomUUID(), revision: randomUUID(), repositoryId: randomUUID(), root: 'other' } }),
+        { code: 'P2002' })
+      } finally { await prisma.project.delete({ where: { id: second.id } }) }
+    } finally { await prisma.project.delete({ where: { id: project.id } }) }
+  })
+})
+
 dbTest('only the pairing owner in the selected team is answered, with the reviewed folder names', async () => {
   await withWorld(async (world) => {
     await offerCodex(world)

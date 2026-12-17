@@ -16,6 +16,7 @@ import { SETUP_DOORWAY_BODY_CLASS, SETUP_DOORWAY_PAGE_CLASS } from '../component
 import { useBuildReport } from '../facades/dev/builds'
 import { useDevMachines } from '../facades/dev/hooks'
 import { useExecutorMonitors } from '../facades/executors/monitor'
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTabParam } from '../navigation/useTabParam'
 
 const VIEWS = ['capacity', 'monitor', 'builds'] as const
@@ -33,6 +34,7 @@ const groupOf = (machine: DevMachine): typeof GROUPS[number] =>
  */
 export const DevMachinesPage = () => {
   const { t } = useTranslation('dev')
+  const openRoute = useOpenRoute()
   const [view, setView] = useTabParam('view', VIEWS, 'capacity')
   const machines = useDevMachines()
   const builds = useBuildReport(undefined, view === 'capacity')
@@ -50,7 +52,17 @@ export const DevMachinesPage = () => {
   }))
   return (
     <div className={`flex h-full min-h-0 flex-col ${noComputers ? SETUP_DOORWAY_PAGE_CLASS : ''}`}>
-      <ScreenHeader leading={<Icon name="computer" />} title={t('machines.title')} />
+      <ScreenHeader
+        actions={[{
+          id: 'model-preferences',
+          icon: 'sliders',
+          label: t('modelPreferences.title'),
+          onSelect: () => { void openRoute('/dev/model-preferences') },
+          priority: 2,
+        }]}
+        leading={<Icon name="computer" />}
+        title={t('machines.title')}
+      />
       <PageBody className={noComputers ? SETUP_DOORWAY_BODY_CLASS : undefined}>
         <div className="grid min-w-0 gap-6">
             <TabBar ariaLabel={t('machines.views')}

@@ -53,6 +53,17 @@ export type McpToolContext = {
   /** Pass null when the family app cannot open this particular resource. */
   teamUrl?: (path: string, familyPath?: string | null) => Promise<string | undefined>
   actorContext: AuthorizedActionContext
+  approvalRuntime?: {
+    effects?: import('../services/approval-effects.js').ApprovalEffectServices
+    finance?: ReturnType<typeof import('./finance-approval-runtime.js').createFinanceApprovalRuntime>
+    announce: (actor: AuthorizedActionContext,
+      approval: ReturnType<typeof import('@nessie/team-admin').mapApprovalRequest>,
+      resolution: 'approved' | 'rejected' | 'expired') => Promise<void>
+    reconcile: (actor: AuthorizedActionContext, agentId: string,
+      body: import('@nessie/schemas').ReconcileAgentCoreDocumentBody,
+      paired: import('../services/agent-core-reconcile.js').PairedCoreDecision) =>
+      ReturnType<typeof import('../services/agent-core-reconcile.js').reconcileAgentCoreForPerson>
+  }
   /** Account preference resolved by credential verification for this request. */
   mcpAccessInheritanceEnabled?: boolean
   replaceTeamAvatar?: (image: import('../services/uoa-avatar.js').UoaAvatarUpload) =>

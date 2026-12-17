@@ -2,6 +2,7 @@ import { GITHUB_REPOSITORY_IMPORT_VERSION } from './issue-workflow.js'
 import type {
   ConnectionContext,
   NormalisedComment,
+  NormalisedItem,
   SyncCheckpoint,
   SyncPage,
 } from '@nessie/board-sources'
@@ -78,7 +79,8 @@ export const fetchIssuesLane = async (
     headers: restHeaders(ctx),
   })
   // The issues endpoint returns pull requests too; they are not board work.
-  const items = rows.filter((row) => !row.pull_request).map((row) => normaliseGitHubIssue(row))
+  const items = await retainIssueRepositories(http, ctx,
+    rows.filter((row) => !row.pull_request).map((row) => normaliseGitHubIssue(row)))
   const commentClock = {
     ...(checkpoint.commentsSince ? { commentsSince: checkpoint.commentsSince } : {}),
     ...(checkpoint.commentsCursor ? { commentsCursor: checkpoint.commentsCursor } : {}),
@@ -249,4 +251,27 @@ export const fetchIssueComments = async (
     if (rows.length < GITHUB_COMMENT_PAGE_SIZE) break
   }
   return all
+}
+
+/** Resolve the issue nodes themselves. Looking up the current slug independently
+ * could attach a replacement repository to an issue read before the rename. */
+export async function retainIssueRepositories(http: GitHubTransport, ctx: ConnectionContext,
+  items: NormalisedItem[]): Promise<NormalisedItem[]> {
+  if (!items.length) return items
+  const result = await graphqlPayload<{
+    nodes: ({ id: string; repository: { databaseId: number | null } } | null)[]
+  }>(http, ctx, `query IssueRepositories($ids: [ID!]!) {
+    nodes(ids: $ids) { ... on Issue { id repository { databaseId } } }
+  }`, { ids: items.map(item => item.externalId) }).catch(async () => {
+    ctx.signal?.throwIfAborted()
+    await ctx.assertCurrent?.()
+    return null
+  })
+  // REST results stand on their own. Isolated delivery requires positive immutable identity.
+  if (!Array.isArray(result?.data?.nodes)) return items
+  const repositories = new Map(result.data.nodes.flatMap(node => {
+    const id = node?.repository?.databaseId
+    return node && id && Number.isSafeInteger(id) && id > 0 ? [[node.id, String(id)] as const] : []
+  }))
+  return items.map(item => ({ ...item, repositoryId: repositories.get(item.externalId) }))
 }

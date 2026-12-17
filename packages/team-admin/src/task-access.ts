@@ -29,6 +29,7 @@ export type TaskActor = PersonTaskActor | AgentTaskActor
 
 /** A ticket write with a person behind it: their reach, whoever performs it. */
 export type PersonTaskActor = ProjectViewer & {
+  humanAuthorityContext?: import('@nessie/schemas').AuthorizedActionContext
   agentId?: string | null
   unattended?: boolean
   origin?: TaskEventOrigin

@@ -159,5 +159,9 @@
       "Pilih tiket untuk membukanya di board tersendiri. Gunakan nama board di atas daftar untuk melihat pekerjaan lainnya. Jumlah <strong>Terlambat</strong>, <strong>Mendesak</strong>, <strong>Gagal</strong>, dan <strong>Menunggu persetujuan</strong> menandai pekerjaan yang memerlukan perhatian.",
       "<strong>Dokumen terbaru</strong> menampilkan dokumen yang baru saja diubah. Pilih salah satunya untuk membukanya, atau pilih <strong>Dokumen</strong> untuk menelusuri folder proyek."
     ]
+  },
+  "liveVerification": {
+    "title": "Verifikasi di situs yang diterapkan",
+    "text": "Di Pengaturan Proyek, pilih situs HTTPS yang diterapkan dan, jika perlu, papan uji di tim. Tiket tetap terbuka hingga pemeriksaan berhasil."
   }
 }

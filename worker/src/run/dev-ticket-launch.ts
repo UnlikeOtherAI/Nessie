@@ -2,7 +2,7 @@ import { DevT3Refusal, isTicketAudienceLineage, t3RunObservation } from '@nessie
 import { verifiedTransfer } from './dev-ticket-pull-request.js'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 import { isDeepStrictEqual } from 'node:util'
-import { interruptPausedDevThreads, reserveDevThread, reserveTicketWriter, sameWriterFence,
+import { allowsExternalTicketLaunch, interruptPausedDevThreads, reserveDevThread, reserveTicketWriter, sameWriterFence,
   ticketWriterFence } from '@nessie/executor-manage'
 import { devT3Connection, linkedDevInterrupt, publicThreadUrl, t3State } from '@nessie/mcp-manage'
 import { authorizeDevThread } from './dev-thread-authority.js'
@@ -21,6 +21,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   const auth = await authorizeDevThread(ctx, environmentId, taskId)
   const { organizationId, teamId, projectId, env, workId } = auth
   if (!workId || !mcpSecrets || !ring) throw new Error('A live ticket assignment is required.')
+  if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId)) throw new Error('Ticket authority changed.')
   const sourceIds = input.sourceDelegationIds ?? []
   if (!input.coordination && sourceIds.length) throw new Error('Specialist sources require a coordinated ticket session.')
   const lineage = outgoingTicketLineage(projectId, ctx.consumedSources, sourceIds)
@@ -50,6 +51,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   const routes = await readRoutes(fence)
   const matches = []
   for (const r of routes.filter(r => r.environmentId === environmentId && r.machineId === env.machineId)) {
+    if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId, r.machineId, r.repository)) continue
     if (r.isolation === 'stock') {
       const remote = await connect(prisma, mcpSecrets.resolver, organizationId, env.instanceId, auth.triggerId)
       matches.push(...await matchingProjects(r, remote.client, [input.t3ProjectId]))
@@ -107,6 +109,9 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         if (!replay) throw new Error('Missing T3 launch receipt.')
         if (replay.prior.threadId) return { sessionId: link.id, state: replay.prior.state,
           choice: replay.original.intent.choice, ...launchEvidence(replay.original) }
+      }
+      if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId, route.machineId, route.repository)) {
+        throw new Error('Ticket authority changed.')
       }
       const sent = await plan.client.launch({ clientRequestId: link.id,
         ...(input.coordination ? {} : { message: input.message }),

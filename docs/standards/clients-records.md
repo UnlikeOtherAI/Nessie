@@ -260,8 +260,10 @@ title between fresh `note-<hex>` markers under `CLIENTS_RECORD_CARD_NOTICE`
 
 - **Approve** (`runClientsRecordApplyEffect`,
   `api/src/services/comms/clients-record-effect.ts`) needs a person's own
-  press: not a paired program (the approval route refuses it), in the entry's
-  team, holding a grant on the channel. It reads the client record again from
+  decision in the entry's team and a grant on the channel. A paired program
+  can submit that decision for the person with `approvals_write`. Delivery
+  requires the committed receipt for that person, connection, and entry's
+  approval. It reads the client record again from
   the conversation; when that is no longer the frozen `clientRecordRef`, the
   entry ends `failed` with `record_changed` and nothing is applied. Otherwise
   it applies the entry as the presser:
@@ -272,10 +274,9 @@ title between fresh `note-<hex>` markers under `CLIENTS_RECORD_CARD_NOTICE`
     as the task's, so a redelivered effect makes no second task.
   - A CRM outage retries the effect. Any other refusal ends the entry `failed`
     with its code.
-- **Cancel** (`approval-effect-delivery.ts`) and **expiry** (`approvals.ts`)
-  end the entry `declined` or `expired` through
-  `settleCommsRecordApprovalDeclined`. Nothing is handed over: replies were
-  never paused for it.
+- **Cancel**, **expiry**, and **loss of the paired resolver's authority**
+  end the entry `declined`, `expired`, or `failed` through the same
+  settlement. Replies continue under their existing settings.
 
 ## Reading the outcomes
 

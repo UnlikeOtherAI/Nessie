@@ -159,5 +159,9 @@
       "Izvēlieties biļeti, lai to atvērtu tās dēlī. Izmantojiet virs saraksta redzamos dēļu nosaukumus, lai skatītu pārējo darbu. Skaits <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> un <strong>Awaiting approval</strong> izceļ darbu, kam nepieciešama uzmanība.",
       "<strong>Latest documents</strong> rāda nesenāk mainītos dokumentus. Izvēlieties vienu, lai to atvērtu, vai izvēlieties <strong>Docs</strong>, lai pārlūkotu projekta mapes."
     ]
+  },
+  "liveVerification": {
+    "title": "Pārbaude izvietotajā vidē",
+    "text": "Projekta iestatījumos izvēlieties izvietoto HTTPS vietni un, ja vajadzīgs, komandas testa dēli. Uzdevums paliek atvērts, līdz pārbaudes ir sekmīgas."
   }
 }

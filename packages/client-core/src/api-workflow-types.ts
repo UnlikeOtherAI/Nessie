@@ -22,6 +22,11 @@ export type AgentTriggerRecord = {
   config: Record<string, unknown>
   healthReason?: string
   healthDetail?: string
+  scheduledFailures?: {
+    count: number
+    paused: boolean
+    lastError: 'agent_run_failed' | 'workflow_run_failed' | 'delivery_failed' | null
+  }
   webhookApiKey?: string
   hasWebhookApiKey?: boolean
   hasWebhookSigningSecret?: boolean

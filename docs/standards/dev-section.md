@@ -52,6 +52,7 @@ This file states the rules someone changing the section must keep.
 | `/dev/computers/:executorId` | `DevComputerPage` | One machine: Monitor, Computer sessions, Availability, Pause all work |
 | `/dev/:executorId/:sessionId` | `DevSessionPage` → `ExecutorSessionWatch` | One native session, where its owner answers |
 | `/dev/failing-ci` | `DevCiPage` | Pull requests with failing checks ([GitHub CI](../testing/github-ci.md)) |
+| `/dev/model-preferences` | `DevModelPreferencesPage` | Team model and effort priority table, live computer discovery, and compiled prompt preview |
 
 `/admin/computers/:executorId/sessions/:sessionId` renders the same
 `ExecutorSessionWatch` as `/dev/:executorId/:sessionId`; only Back differs.
@@ -60,8 +61,8 @@ A second implementation of either view is the defect Rule zero names.
 
 ### The menu
 
-`buildDevMenuModel` draws, in order: the three pages (**Work**, **Machines**,
-**Failing CI**), then **Needs you** (tickets in `needs_you`) and **Tickets in
+`buildDevMenuModel` draws, in order: the four pages (**Work**, **Machines**,
+**Failing CI**, **Model preferences**), then **Needs you** (tickets in `needs_you`) and **Tickets in
 progress** (every other open ticket), each row saying the ticket's key and its
 stage reason or stage. The shared session catalog (`ExecutorSessionCatalog`
 with `home="dev"`) adds the reader's coding sessions after them. Each group
@@ -521,6 +522,7 @@ page, shown as a web screen in the same stack, so nothing is unreachable.
 | Machine settings and pause | `machineViewer` (`viewer.canManage`) in `packages/executor-manage/src/dev-machines.ts` |
 | Placement | `canActorEditProjectBoards`, in `api/src/routes/dev-placement.ts` |
 | What a personal computer shows to others | The machines read lists `work` only for the viewer's own computers and team machines |
+| Model preferences read/write & prompt injection | `api/src/services/dev-model-preferences.ts` (`resolveSelectedTeamManagement`, `ScopedSetting` at `scope='team'`, `dev.modelPreferences`), `api/src/mcp/tools/dev-model-preferences.ts`, and `worker/src/run/execute/dev-model-preferences.ts` (strict selected-team load, fenced data compiler) |
 
 ## Verification
 

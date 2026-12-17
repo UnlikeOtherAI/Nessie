@@ -1,6 +1,6 @@
 import { captureWorkerRemoteFault } from '../instrument.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { AgentTriggerType } from '@nessie/schemas'
+import { redactDetectedSecrets, type AgentTriggerType } from '@nessie/schemas'
 import { MAX_DELIVERY_RETRIES, computeNextRetryAt } from '@nessie/runtime'
 
 // sp-webhook: trigger-delivery retry/backoff.
@@ -28,7 +28,7 @@ const errorMessageOf = (error: unknown): string =>
 // When `existingDeliveryId` is provided (a retry attempt) the row is updated in
 // place; otherwise a new `failed` row is created so the poller can pick it up.
 export const recordDeliveryFailure = async (
-  prisma: PrismaClient,
+  prisma: Pick<Prisma.TransactionClient, 'agentTriggerDelivery'>,
   input: {
     publisherJobId?: string
     dedupeKey?: string | null
@@ -43,6 +43,7 @@ export const recordDeliveryFailure = async (
     deferralMs?: number
     /** Classified authority failures are terminal until a person repairs them. */
     retryable?: boolean
+    classifiedHealthFailure?: boolean
     source: string
     triggerId: string
   },
@@ -62,7 +63,8 @@ export const recordDeliveryFailure = async (
   const nextRetryAt = retryAt && retryAt.getTime() === input.retryLeaseUntil?.getTime()
     ? new Date(retryAt.getTime() + 1)
     : retryAt
-  const errorMessage = errorMessageOf(input.error)
+  const errorMessage = redactDetectedSecrets(errorMessageOf(input.error))
+  const circuit = input.classifiedHealthFailure ? { circuitOutcomeRecorded: true } : {}
 
   if (input.existingDeliveryId) {
     const updated = await prisma.agentTriggerDelivery.updateMany({
@@ -76,6 +78,7 @@ export const recordDeliveryFailure = async (
         errorMessage,
         retryCount: nextRetryCount,
         nextRetryAt,
+        ...circuit,
       },
     })
     return updated.count > 0
@@ -95,6 +98,7 @@ export const recordDeliveryFailure = async (
         errorMessage,
         retryCount: nextRetryCount,
         nextRetryAt,
+        ...circuit,
       },
     })
     return true

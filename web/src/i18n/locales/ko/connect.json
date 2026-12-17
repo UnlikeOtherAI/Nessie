@@ -1,5 +1,9 @@
 {
   "codingLaunch": "연결된 앱에서 코딩 세션을 시작하려면 내 설정 → 보안 → Nessie MCP를 여세요. 앱, T3 환경, Nessie 에이전트를 선택한 뒤 권한을 승인하세요. 같은 페이지에서 권한을 취소할 수 있습니다.",
+  "approvals": {
+    "heading": "승인 권한",
+    "body": "앱을 연결할 때 <code>approvals_read</code>를 선택하면 이 팀에서 내 결정을 기다리는 요청을 앱이 볼 수 있습니다. 앱이 나를 대신해 승인하거나 거절할 수 있도록 하려면 <code>approvals_write</code>를 선택하세요."
+  },
   "address": {
     "heading": "주소",
     "intro": "Claude와 다른 사용자 지정 클라이언트에는 일반 MCP 주소를 사용하세요.",

@@ -159,5 +159,9 @@
       "Pasirinkite bilietą, kad atidarytumėte jį jo lentoje. Kitą darbą pamatysite naudodami virš sąrašo esančius lentų pavadinimus. Skaičiai <strong>Vėluoja</strong>, <strong>Skubu</strong>, <strong>Nepavyko</strong> ir <strong>Laukia patvirtinimo</strong> pažymi darbą, kuriam reikia dėmesio.",
       "<strong>Naujausi dokumentai</strong> rodo neseniai pakeistus dokumentus. Pasirinkite vieną, kad jį atidarytumėte, arba pasirinkite <strong>Docs</strong>, kad naršytumėte projekto aplankus."
     ]
+  },
+  "liveVerification": {
+    "title": "Patikra įdiegtoje aplinkoje",
+    "text": "Projekto nustatymuose pasirinkite įdiegtą HTTPS svetainę ir, jei reikia, komandos bandomąją lentą. Užduotis lieka atvira, kol patikros sėkmingos."
   }
 }

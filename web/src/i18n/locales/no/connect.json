@@ -1,5 +1,9 @@
 {
   "codingLaunch": "For å starte kodeøkter fra en tilkoblet app, åpne Dine innstillinger → Sikkerhet → Nessie MCP. Velg appen, et T3-miljø og en Nessie-agent, og bekreft tillatelsen. Du kan trekke den tilbake på samme side.",
+  "approvals": {
+    "heading": "Godkjenningstillatelser",
+    "body": "Når du kobler til en app, velger du <code>approvals_read</code> for å la den se forespørsler som venter på avgjørelsen din i dette teamet. Velg <code>approvals_write</code> hvis appen kan godkjenne eller avslå på dine vegne."
+  },
   "address": {
     "heading": "Adressen",
     "intro": "Bruk den generelle MCP-adressen for Claude og andre tilpassede klienter.",

@@ -211,6 +211,10 @@
     "./finance-payroll-setup": {
       "types": "./src/finance-payroll-setup.ts",
       "default": "./dist/finance-payroll-setup.js"
+    },
+    "./dev-model-preferences": {
+      "types": "./src/dev-model-preferences.ts",
+      "default": "./dist/dev-model-preferences.js"
     }
   },
   "scripts": {

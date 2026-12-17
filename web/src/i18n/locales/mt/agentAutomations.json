@@ -164,5 +164,9 @@
       "Il-ħażna tad-dossier f’dan il-workflow ma tqegħidx awtomatikament fil-kju l-embeddings tal-IA. Id-dossier sħiħ jibqa’ disponibbli permezz tal-links tad-dokumenti tal-biljett/CRM u l-qari dirett. Il-biċċiet tat-test u l-links deterministiċi tad-dokumenti jibqgħu maħżuna; ma hemm l-ebda garanzija għat-tfittxija semantika u għar-rikonoxximent awtomatiku li jeħtieġu l-embeddings mhux inklużi. Din hija limitazzjoni speċifika għal din l-operazzjoni, mhux projbizzjoni permanenti tal-indiċjar awtorizzat separatament.",
       "Ix-xogħol ġenerattiv juża l-kanal lokali approvat tar-riċerkatur mingħajr fallback fuq il-cloud. L-embeddings u l-indiċjar tal-iskjerament huma qasam ta’ proċessar separat. Is-sponsorship ma jagħtix lir-riċerkatur drittijiet ta’ bgħit tal-posta jew tal-Outbox, u ma jieħux mingħand il-koordinatur l-ebda korrezzjoni privata jew memorja tiegħu."
     ]
+  },
+  "failurePause": {
+    "title": "Pawża wara fallimenti",
+    "text": "Skattatur skedat jieqaf wara tliet fallimenti konsekuttivi. Ara l-iżball fl-Iskattaturi u kompli wara li tirranġah."
   }
 }

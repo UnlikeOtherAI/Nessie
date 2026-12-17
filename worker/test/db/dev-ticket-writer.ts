@@ -255,3 +255,14 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
   return checkOwnerCopy
 }
+
+export const catalog = (calls: unknown[]) => async () => new DevT3Client(async (tool, args) => {
+  calls.push([tool, args])
+  if (tool === 't3_project_read' && args.projectId !== 'demo') return { isError: true, content: [],
+    structuredContent: { code: 'invalid_request', message: 'The project was not found.' } }
+  const structuredContent = tool === 't3_project_list' ? { projects: [{ id: 'demo', title: 'Demo' }], nextCursor: null }
+    : tool === 't3_project_read' ? { id: 'demo', defaultModelSelection: { instanceId: 'codex', model: 'fixture' } }
+    : { providers: [{ providerInstanceId: 'codex', driverKind: 'codex', models: [{ id: 'fixture' }],
+      canRunChildTask: true, constraints: [] }] }
+  return { isError: false, content: [], structuredContent }
+}, async () => {})
