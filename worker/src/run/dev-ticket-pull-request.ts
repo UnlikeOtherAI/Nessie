@@ -144,12 +144,23 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
 export async function publishTicket(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, input: Publication,
   routes: WorkspaceReader, revalidate: () => Promise<void>, host = publisher) {
   const route = await currentWriter(db, writer, link, routes)
+  return publishVerifiedBranch(db, writer, input, route, revalidate, host,
+    tx => currentWriter(tx, writer, link, routes, true))
+}
+
+/** Publication is idempotent per admitted writer. Recheck the assignment
+ * under the existing ticket lock before both the claim and the commit. */
+export async function publishVerifiedBranch(db: PrismaClient, writer: TicketWriter, input: Publication,
+  route: TicketWorkspace, revalidate: () => Promise<void>, host: typeof publisher,
+  lock: (tx: Prisma.TransactionClient) => Promise<unknown>) {
   const check = async (tx: Prisma.TransactionClient) => {
-    await currentWriter(tx, writer, link, routes, true)
+    await lock(tx)
     const live = await readWriter(tx, writer.id)
-    const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId },
-      select: { pullRequestUrl: true, deliveryReceipt: true } })
-    if (!live || live.pendingTurn || live.prNumber !== writer.prNumber || live.prHead !== writer.prHead
+    const select = { pullRequestUrl: true, deliveryReceipt: true } as const
+    const work = writer.workUnitId
+      ? await tx.workUnit.findUniqueOrThrow({ where: { id: writer.workUnitId, generation: writer.generation }, select })
+      : await tx.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId }, select })
+    if (!live || live.workUnitId !== (writer.workUnitId ?? null) || live.pendingTurn || live.prNumber !== writer.prNumber || live.prHead !== writer.prHead
       || !writer.prNumber && work.pullRequestUrl) throw mismatch()
     return work
   }
@@ -162,6 +173,7 @@ export async function publishTicket(db: PrismaClient, writer: TicketWriter, link
         WHERE id = ${writer.id}::uuid AND pr_attempt_at IS NULL AND released_at IS NULL
         AND withdrawn_at IS NULL AND pending_turn IS NULL
         AND NOT EXISTS (SELECT 1 FROM dev_ticket_writers prior WHERE prior.task_id = ${writer.taskId}::uuid
+          AND prior.work_unit_id IS NOT DISTINCT FROM ${writer.workUnitId ?? null}::uuid
           AND prior.id <> ${writer.id}::uuid AND prior.pr_attempt_at IS NOT NULL AND prior.pr_number IS NULL)` === 1
     })
   }, async () => {
@@ -178,10 +190,11 @@ export async function publishTicket(db: PrismaClient, writer: TicketWriter, link
     }
     const receipt = deliveryReceipt.parse(work.deliveryReceipt ?? {})
     if (writer.prHead !== result.head) invalidateReview(receipt)
-    await tx.agentTicketWork.update({ where: { id: writer.workId }, data: {
-      pullRequestUrl: result.pullRequestUrl, lastPrState: 'OPEN', prSeenAt: new Date(),
-      lastChecks: Prisma.DbNull, deliveryReceipt: receipt,
-    } })
+    const data = { pullRequestUrl: result.pullRequestUrl, lastPrState: 'OPEN', prSeenAt: new Date(),
+      lastChecks: Prisma.DbNull, deliveryReceipt: receipt }
+    if (writer.workUnitId) {
+      await tx.workUnit.update({ where: { id: writer.workUnitId, generation: writer.generation }, data })
+    } else await tx.agentTicketWork.update({ where: { id: writer.workId }, data })
   })
   return result
 }

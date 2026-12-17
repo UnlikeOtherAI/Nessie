@@ -37,12 +37,17 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
       await currentWriter(tx, writer, link, routes, true)
       const live = await readWriter(tx, writer.id)
       const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })
-      const receipt = deliveryReceipt.parse(work.deliveryReceipt ?? {})
-      if ((!workflow && work.pullRequestUrl !== url) || live?.prNumber !== number || live.prHead !== head
+      const unit = writer.workUnitId ? await tx.workUnit.findUniqueOrThrow({
+        where: { id: writer.workUnitId, generation: writer.generation } }) : null
+      const policy = deliveryReceipt.parse(work.deliveryReceipt ?? {})
+      const receipt = unit ? { ...deliveryReceipt.parse(unit.deliveryReceipt ?? {}),
+        deliveryPolicy: policy.deliveryPolicy, hold: policy.hold } : policy
+      if ((unit ?? work).pullRequestUrl !== url || live?.prNumber !== number || live.prHead !== head
         || live.pendingTurn || !receipt.deliveryPolicy || receipt.hold) throw stale()
       if (save) await save(receipt, tx)
       else if (!workflow && (!receipt.reviewKey || receipt.reviewSessionId)) invalidateReview(receipt)
-      if (!workflow) await tx.agentTicketWork.update({ where: { id: writer.workId }, data: { deliveryReceipt: receipt } })
+      if (unit && !workflow) await tx.workUnit.update({ where: { id: unit.id }, data: { deliveryReceipt: receipt } })
+      else if (!workflow) await tx.agentTicketWork.update({ where: { id: writer.workId }, data: { deliveryReceipt: receipt } })
       return receipt
     })
   }

@@ -5,6 +5,7 @@ import { canActorEditProjectBoards } from './resource-authority.js'
 export type WorkflowMovePolicy = {
   overruleUncheckedEvals?: boolean
   overruleReason?: string
+  afterMove?: (tx: Prisma.TransactionClient) => Promise<void>
 }
 
 export class WorkflowMoveBlocked extends Error {

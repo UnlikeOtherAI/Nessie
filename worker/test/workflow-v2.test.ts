@@ -3,7 +3,7 @@ import test from 'node:test'
 import { resolveWorkflowStepInput } from '../src/control/workflow-bindings.js'
 import assert from 'node:assert/strict'
 import { workflowStarter, type WorkflowCursor } from '@nessie/schemas'
-import { workflowDeployments, invalidateWorkflowReceipts, executeWorkflowAttempt, retryWorkflowFailures, workflowNotificationAllowed, workflowSignalKey, fenceWorkflowData, workflowAuthority } from '@nessie/team-admin'
+import { WorkflowUncertainEffect, workflowDeployments, invalidateWorkflowReceipts, executeWorkflowAttempt, retryWorkflowFailures, workflowNotificationAllowed, workflowSignalKey, fenceWorkflowData, workflowAuthority } from '@nessie/team-admin'
 
 test('only an explicit, live grant can admit automated work', () => {
   const admission = { event: 'ticket_assigned' as const, delegatedActorId: 'person', grantId: 'grant' }
@@ -99,12 +99,12 @@ test('a denied preflight can resume but a lost launch receipt cannot replay', as
     graph, cursor, admission: { event: 'manual', delegatedActorId: 'person' },
     authorize: async () => ({ userId: ++checks === 3 ? 'revoked' : 'person' }),
     hydrate: async () => ({}), persist: async () => {},
-    perform: async () => { calls++; throw new Error('connection lost') },
+    perform: async () => { calls++; throw new WorkflowUncertainEffect() },
   })
   await assert.rejects(attempt(), /REAUTHORIZE/)
   assert.equal(calls, 0)
   assert.ok(!Object.hasOwn(cursor.results, 'audit'))
-  await assert.rejects(attempt(), /connection lost/)
+  await assert.rejects(attempt(), /VERIFY_ORIGINAL_ATTEMPT/)
   assert.equal(await attempt(), 'reconciling')
   assert.equal(calls, 1)
 })
@@ -187,4 +187,79 @@ test('a staging gate waits for every work unit and reopens the approval on a sam
   units[0]!.evidence[0]!.checkId = 'deploy2'
   assert.equal(invalidateWorkflowReceipts(graph, cursor, units), true)
   assert.deepEqual(Object.keys(cursor.results), ['start'])
+})
+
+test('validation failures are recoverable without rolling an uncertain operation key', async () => {
+  const graph = workflowStarter('Security Audit')
+  const cursor: WorkflowCursor = { results: {}, loops: {} }
+  const dispatch = (error?: string) => executeWorkflowAttempt({
+    graph, cursor, admission: { event: 'manual', delegatedActorId: 'person' },
+    authorize: async () => ({ userId: 'person' }), hydrate: async () => ({}), persist: async () => {},
+    perform: async () => {
+      if (error) throw new Error(error)
+      return { state: 'completed' }
+    },
+  })
+  for (const code of ['PROJECTION_EXCEEDS_24_KB', 'FIELD_UNAVAILABLE', 'QUOTA_EXHAUSTED', 'CROSS_FAMILY']) {
+    assert.equal(await dispatch(code), 'failed')
+    assert.deepEqual(cursor.results.audit, { state: 'failed', outcome: code, recovery: 'retry' })
+    retryWorkflowFailures(cursor)
+  }
+  assert.equal(await dispatch(), 'completed')
+})
+
+test('each unit hydrates independently and approval assertions carry a deployment stamp', async () => {
+  const graph = workflowStarter('Blank')
+  graph.nodes.push({ id: 'ask', title: 'Review', type: 'human_approval', question: 'Ready?',
+    assert: 'current.staging.versionSha == current.headSha' })
+  graph.edges.push({ id: 'e', from: 'start', to: 'ask' })
+  const cursor: WorkflowCursor = { results: {}, loops: {} }
+  const units = ['a', 'b'].map(id => ({ id, generation: 1, repository: 'repo', pullRequest: { headSha: id },
+    evidence: [{ repo: 'repo', generation: 1, workUnit: id, headSha: id, versionSha: id,
+      environment: 'staging', checkId: 'deploy1' }] }))
+  const result = await executeWorkflowAttempt({
+    graph, cursor, admission: { event: 'manual', delegatedActorId: 'person' },
+    authorize: async () => ({ userId: 'person' }), hydrate: async id => ({ current: { branch: id } }),
+    unitIds: () => units.map(u => u.id), deployments: async () => workflowDeployments(units),
+    persist: async () => {}, perform: async (_node, _doc, _prev, frame) => {
+      assert.deepEqual([...frame.documents.values()].map(v => (v.current as { branch: string }).branch), ['a', 'b'])
+      return { state: 'waiting', outcome: 'human_approval' }
+    },
+  })
+  assert.equal(result, 'waiting')
+  assert.ok(cursor.results.ask?.deploymentStamp)
+  units[1]!.evidence[0]!.checkId = 'deploy2'
+  assert.ok(invalidateWorkflowReceipts(graph, cursor, units))
+  assert.equal(cursor.results.ask, undefined)
+})
+
+test('a changed PR rotates only that unit’s request, preserving the sibling review receipt', async () => {
+  const { workflowUnitRequest } = await import('../src/control/workflow-t3.js')
+  const graph = workflowStarter('Quick Bugfix')
+  const units = ['a', 'b'].map(id => ({ id, generation: 1, repository: 'repo', pullRequest: { headSha: id },
+    evidence: [{ repo: 'repo', generation: 1, workUnit: id, headSha: id, checkId: 'check' + id, attempt: 1,
+      environment: 't3_review', policyRevision: 'v1', provider: 'host', passed: true }] }))
+  const cursor: WorkflowCursor = { loops: {}, results: { review: { state: 'completed', output: units.map(u =>
+    ({ workUnit: u.id, headSha: u.id, reviews: u.evidence })) } } }
+  const keys = () => units.map(u => workflowUnitRequest('run', ['review'], cursor, 'review', u))
+  const before = keys()
+  units[0]!.pullRequest.headSha = 'changed'
+  assert.equal(invalidateWorkflowReceipts(graph, cursor, units), true)
+  assert.notEqual(keys()[0], before[0])
+  assert.equal(keys()[1], before[1])
+  assert.equal(units[1]!.evidence[0]!.checkId, 'checkb')
+})
+
+test('ticket and trigger evidence mask provider keys, connection strings and private keys', () => {
+  const token = 'Ab3456789C'.repeat(6)
+  for (const value of ['OPENAI_API_KEY=' + token, 'AWS_SECRET_ACCESS_KEY=' + token,
+    'ghp_' + token, 'github_pat_' + token, 'sk-ant-' + token, 'sk-proj-' + token, 'AKIA' + 'A'.repeat(16),
+    'eyJ' + token + '.' + token + '.' + token, 'postgres://db:' + token + '@example.org/db',
+    '-----BEGIN PRIVATE KEY-----\n' + token + '\n-----END PRIVATE KEY-----']) {
+    for (const kind of ['trigger', 'ticket'] as const) {
+      const safe = fenceWorkflowData(value, kind)
+      assert.ok(!safe.includes(token) && !safe.includes('AKIA'), kind)
+      assert.ok(safe.includes('[redacted]'), kind)
+    }
+  }
 })

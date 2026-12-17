@@ -74,7 +74,7 @@ export const WorkflowNodeV2Schema = z.discriminatedUnion('type', [
   ]) }),
   base.extend({ type: z.literal('agent'), ...role, agentId: id.optional() }),
   base.extend({ type: z.literal('t3_session'), ...role, access: z.enum(['writer', 'read_only']) }),
-  base.extend({ type: z.literal('tool'), tool: name, args: z.record(z.unknown()) }),
+  base.extend({ type: z.literal('tool'), tool: name.refine(tool => ['web_search', 'web_fetch', 'dev_thread_publish'].includes(tool), 'Unsupported workflow tool'), args: z.record(z.unknown()) }),
   base.extend({ type: z.literal('human_approval'), question: name }),
   base.extend({ type: z.literal('board_action'), action: z.enum(['move_to_column', 'create_ticket']),
     overruleUncheckedEvals: z.boolean().optional(), overruleReason: z.string().max(4000).optional(),
@@ -93,7 +93,7 @@ export const WorkflowLoopSchema = z.object({
 }).strict()
 export const WorkflowMonitorSchema = z.object({
   type: z.literal('monitor_progress'),
-  tailMessages: z.number().int().min(1).max(5).default(4),
+  tailMessages: z.number().int().min(3).max(5).default(4),
   maxCharsPerMessage: z.number().int().min(50).max(1000).default(320),
   afterPosition: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
   id, title: name, watches: z.array(id).min(1).refine(unique), intervalSeconds: z.number().int().min(60).max(86400),
@@ -159,8 +159,8 @@ export const WorkflowGraphV2Schema = z.object({
         fail('Move requires a previous board column choice')
     }
     const outcomes = node.type === 'gate' ? [...node.cases.map(c => c.outcome), node.defaultOutcome]
-      : node.type === 'classify' && !('optionsFrom' in node.config)
-        ? listWorkflowClassifierOutcomes(node.config).filter(o => !o.stops).map(o => o.id)
+      : node.type === 'classify'
+        ? 'optionsFrom' in node.config ? ['unsure', 'selected'] : listWorkflowClassifierOutcomes(node.config).filter(o => !o.stops).map(o => o.id)
         : node.type === 'human_approval' ? ['approved', 'changes'] : []
     for (const e of edges.filter(e => e.from === key)) if (e.outcome && !outcomes.includes(e.outcome)) fail('Unknown or stopped outcome')
     for (const loop of loops.filter(l => l.returnFromNodeId === key)) {

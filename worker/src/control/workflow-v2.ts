@@ -8,10 +8,10 @@ import type { Prisma } from '@prisma/client'
 import { executeWorkflowBuiltinTool } from '../run/workflow-builtin-tools.js'
 import type { ClassifierModelClient, LedgerIdentityService } from '@nessie/runtime'
 import {
-  workflowSteps, buildWorkflowClassifierQuestion, projectWorkflowSource, resolveWorkflowClassifierOutcome,
+  waitingForEvidence, workflowSteps, buildWorkflowClassifierQuestion, projectWorkflowSource, resolveWorkflowClassifierOutcome,
   workflowClassifierForColumns, WorkflowGraphV2Schema, type AuthorizedActionContext, type WorkflowCursor, type WorkflowTriggerV2,
 } from '@nessie/schemas'
-import { workflowDeployments, refreshWorkflowReceipts, workflowAuthority, executeWorkflowAttempt, workflowNotificationAllowed, sanitizeWorkflowData, readWorkflowTicket, workflowViewer, isWorkflowAdmin,
+import { workflowFailure, readWorkflowEffect, saveWorkflowEffect, workflowDeployments, refreshWorkflowReceipts, workflowAuthority, executeWorkflowAttempt, workflowNotificationAllowed, sanitizeWorkflowData, readWorkflowTicket, workflowViewer, isWorkflowAdmin,
   createProjectTask, canActorEditProjectBoards, WorkflowMoveBlocked, moveProjectTaskToColumn, canModifyProject, findAccessibleTask, resolveTaskHomeBoard } from '@nessie/team-admin'
 import { createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps } from '../run/human-authority.js'
 import { resolveWorkflowStepInput } from './workflow-bindings.js'
@@ -69,9 +69,9 @@ export async function executeWorkflowV2(input: Dispatch) {
   const sourceProject = (row.triggerData as { projectId?: string } | null)?.projectId
   if (sourceProject) sources.add(sourceProject)
   let ticketId = row.taskId
-  const hydrate = async () => ({
+  const hydrate = async (unitId?: string) => ({
     ...ticketId ? await readWorkflowTicket(prisma, actorContext, ticketId, p => sources.add(p),
-      row.units.length === 1 ? row.units[0]?.id : undefined) : {},
+      unitId ?? (row.units.length === 1 ? row.units[0]?.id : undefined)) : {},
     run: { id, workflowRevision: row.revisionId, loops: cursor.loops }, trigger: { ...row.triggerData as Record<string, unknown>, kind: row.event },
   })
   let saving = Promise.resolve()
@@ -92,7 +92,9 @@ export async function executeWorkflowV2(input: Dispatch) {
       for (const unit of row.units) await refreshWorkflowStaging(prisma, unit.id, id, version)
     }
     if (row.units.length) await refreshWorkflowReceipts(prisma, id, graph, cursor)
+    delete cursor.incident
     const status = await executeWorkflowAttempt({
+      unitIds: () => row.units.map(u => u.id),
       graph, cursor, authorize, hydrate, persist, revisionId: row.revisionId,
       deployments: async () => workflowDeployments(await prisma.workUnit.findMany({ where: { workflowRunId: id },
         select: { id: true, generation: true, repository: true, pullRequest: true, evidence: true } })),
@@ -102,6 +104,14 @@ export async function executeWorkflowV2(input: Dispatch) {
       admission: { event: row.event as WorkflowTriggerV2['kind'], delegatedActorId: row.delegatedActorId, grantId: row.grantId ?? undefined },
       perform: async (node, document, previous, frame) => {
         const delivery = (purpose: string) => workflowDeliveryId(id, frame.visit, frame.cursor.loops, purpose)
+        const operation = delivery('effect')
+        if (node.type === 'board_action' || node.type === 'notify') {
+          const recorded = await readWorkflowEffect(prisma, id, operation)
+          if (recorded) return recorded
+          if (node.type === 'board_action' && node.action === 'create_ticket' && ticketId &&
+            previous?.recovery === 'verify_original_attempt')
+            return { state: 'completed', output: { ticketId } }
+        }
         const notice = (purpose: 'approval' | 'notify', body: string) =>
           workflowOwnerNotice(prisma, actorContext, {
             installationId: row.installationId, version, runId: id, nodeId: frame.path.join('/'), body, purpose,
@@ -112,10 +122,10 @@ export async function executeWorkflowV2(input: Dispatch) {
           const receipt = await notice('approval', node.question)
           return { state: 'waiting', outcome: previous?.outcome ?? 'human_approval', output: receipt ?? undefined }
         }
-        const render = async (text: string) => {
+        const render = async (text: string, context = document) => {
           const value = await resolveWorkflowStepInput(text, {
             workflowBindings: {}, workflowConfig: {}, workflowInput: {}, stepSnapshots: {},
-            live: document as Awaited<ReturnType<typeof hydrate>>,
+            live: context as Awaited<ReturnType<typeof hydrate>>,
           })
           return typeof value === 'string' ? value : JSON.stringify(value)
         }
@@ -123,7 +133,10 @@ export async function executeWorkflowV2(input: Dispatch) {
           if (!ticketId) return { state: 'failed', outcome: 'ticket_required' }
           const result = await dispatchWorkflowT3({
             db: prisma, actor: actorContext, admission: input.humanAuthorityAdmission, id, version,
-            ticketId, node, cursor, document, request: delivery('ticket'), prompt: node.type === 't3_session' ? await render(node.prompt) : '',
+            ticketId, node, cursor: frame.cursor, plan: cursor.plan, document, documents: frame.documents,
+            request: delivery('ticket'), path: frame.path,
+            prompts: new Map(await Promise.all([...frame.documents].map(async ([key, doc]) =>
+              [key, node.type === 't3_session' ? await render(node.prompt, doc) : ''] as const))),
           })
           if (!row.units.length) row.units = await prisma.workUnit.findMany({ where: { workflowRunId: id }, select: { id: true } })
           return result
@@ -146,6 +159,7 @@ export async function executeWorkflowV2(input: Dispatch) {
               boardId: board.id, title, detail, assigneeAgentId: node.assigneeAgentId, actorContext, createdByUserId: userId, workflowInitiated: true }, tx)
             if ('error' in result) throw new Error(result.error)
             await tx.workflowRunV2.update({ where: { id, version, status: 'running' }, data: { taskId: result.id } })
+            await saveWorkflowEffect(tx, id, version, operation, { state: 'completed', output: { ticketId: result.id } })
             return result.id
           })
           ticketId = created
@@ -173,12 +187,19 @@ export async function executeWorkflowV2(input: Dispatch) {
           const body = await render(node.message)
           if (!channel) {
             const dm = await notice('notify', body)
-            return dm ? { state: 'completed', output: dm } : { state: 'waiting', outcome: 'notification_destination_required' }
+            if (dm) return { state: 'completed', output: dm }
+            await prisma.workflowInstallationV2.updateMany({ where: { id: row.installationId,
+              healthIssue: null }, data: { healthIssue: 'destination' } })
+            return { state: 'failed', outcome: 'notification_destination_required', recovery: 'retry' }
           }
-          const receipt = await prisma.$transaction(tx => createWorkflowChannelMessage(tx, {
-            actorContext, channelId: channel.id, body, workflowInstallationId: row.installationId,
-            workflowRunId: id, workflowStepRunId: randomUUID(),
-          }))
+          const receipt = await prisma.$transaction(async tx => {
+            const message = await createWorkflowChannelMessage(tx, {
+              actorContext, channelId: channel.id, body, workflowInstallationId: row.installationId,
+              workflowRunId: id, workflowStepRunId: operation,
+            })
+            await saveWorkflowEffect(tx, id, version, operation, { state: 'completed', output: message })
+            return message
+          })
           return { state: 'completed', output: receipt }
         }
         if (node.type === 'classify') {
@@ -191,7 +212,9 @@ export async function executeWorkflowV2(input: Dispatch) {
             usage: buildWorkflowClassifierUsage({ actorContext, workflowRunId: id, stepRunId: randomUUID() }),
           })
           const output = resolveWorkflowClassifierOutcome(config, answer)
-          return { state: 'completed', outcome: output.outcome, output, stopped: config.stopOutcomes?.includes(output.outcome) }
+          return { state: 'completed', outcome: output.outcome, output,
+            ...('optionsFrom' in node.config ? { route: output.outcome === 'unsure' ? 'unsure' : 'selected' } : {}),
+            stopped: config.stopOutcomes?.includes(output.outcome) }
         }
         if (node.type === 'board_action' && node.action === 'move_to_column') {
           const target = frame.cursor.results[node.fromStepId!]?.outcome
@@ -206,6 +229,7 @@ export async function executeWorkflowV2(input: Dispatch) {
           await assertAuthority()
           const result = await moveProjectTaskToColumn(prisma, { organizationId, taskId: ticketId,
             columnId: target, actorId: userId, actorContext, workflowMove: {
+              afterMove: tx => saveWorkflowEffect(tx, id, version, operation, { state: 'completed', outcome: target }),
               overruleUncheckedEvals: node.overruleUncheckedEvals, overruleReason: node.overruleReason,
             } }).catch(error => {
               if (error instanceof WorkflowMoveBlocked) return { error: error.code, uncheckedEvals: error.uncheckedEvals }
@@ -220,19 +244,22 @@ export async function executeWorkflowV2(input: Dispatch) {
     await prisma.$transaction(async tx => {
       const updated = await tx.workflowRunV2.update({ where: { id, version, status: 'running' },
         data: { status, version: { increment: 1 } } })
-      if (status === 'waiting' && [...workflowSteps(graph, cursor).values()].some(({ node, cursor: local }) => {
+      if (status === 'waiting' && (waitingForEvidence(graph, cursor) || [...workflowSteps(graph, cursor).values()].some(({ node, cursor: local }) => {
         const result = local.results[node.id]
         return result?.state === 'waiting' && (node.waitUntil && !result.outcome ||
-          ['agent_running', 'agent_busy', 'ticket_assignment_required', 't3_session', 't3_review', 'pr_checks'].includes(result.outcome ?? '') ||
+          ['notification_destination_required', 'unit_states_differ', 'agent_running', 'agent_busy', 'ticket_assignment_required', 't3_session', 't3_review', 'pr_checks'].includes(result.outcome ?? '') ||
           node.type === 'human_approval' && !result.output)
-      })) {
+      }))) {
         await enqueueQueueJob(tx, { topic: 'workflow.run.execute', delayMs: 60000,
           idempotencyKey: 'workflow-v2:' + id + ':' + updated.version,
           payload: { actorContext, workflowRunId: id, graphVersion: 2, dispatchVersion: updated.version } })
       }
     })
   } catch (error) {
+    const failure = workflowFailure(error)
+    cursor.incident = { code: failure.outcome!, recovery: failure.recovery! }
     await prisma.workflowRunV2.updateMany({ where: { id, version, status: 'running' }, data: {
+      cursor: JSON.parse(JSON.stringify(cursor)),
       version: { increment: 1 },
       status: Object.values(cursor.results).some(r => r.state === 'reconciling' || r.state === 'running')
         ? 'reconciling' : 'paused',

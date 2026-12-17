@@ -7,12 +7,16 @@ export type WorkflowNodeResult = {
   outcome?: string
   output?: unknown
   requiredState?: WorkflowEdgeV2['requiredState']
+  route?: string
+  recovery?: 'retry' | 'reauthorize' | 'verify_original_attempt'
   deploymentStamp?: string
   stopped?: boolean
 }
 export type WorkflowCursor = {
   children?: Record<string, { revisionId: string; graph: WorkflowGraphV2; cursor: WorkflowCursor }>
   retries?: Record<string, number>
+  unitRetries?: Record<string, Record<string, number>>
+  incident?: { code: string; recovery: 'retry' | 'reauthorize' | 'verify_original_attempt' }
   decisions?: { nodeId: string; outcome: 'approved' | 'changes'; actorId: string; version: number; decidedAt: string }[]
   plan?: WorkflowTicketPlan
   consumedProjectIds?: string[]
@@ -38,9 +42,15 @@ function edgeState(edge: WorkflowEdgeV2, cursor: WorkflowCursor): EdgeState {
   const result = cursor.results[edge.from]
   if (!result || !['skipped', 'completed', 'failed'].includes(result.state)) return 'pending'
   if (result.state === 'failed') return 'failed'
-  if (result.state === 'skipped' || result.stopped || edge.outcome && result.outcome !== edge.outcome) return 'pruned'
+  if (result.state === 'skipped' || result.stopped || edge.outcome && (result.route ?? result.outcome) !== edge.outcome) return 'pruned'
   return !edge.requiredState || edge.requiredState === 'completed' || edge.requiredState === result.requiredState
     ? 'satisfied' : 'pending'
+}
+
+export function waitingForEvidence(graph: WorkflowGraphV2, cursor: WorkflowCursor): boolean {
+  return graph.edges.some(edge => edge.requiredState && edge.requiredState !== 'completed' &&
+    !cursor.results[edge.to] && cursor.results[edge.from]?.state === 'completed' && edgeState(edge, cursor) === 'pending') ||
+    Object.values(cursor.children ?? {}).some(child => waitingForEvidence(child.graph, child.cursor))
 }
 
 export function workflowJoin(node: WorkflowNodeV2, states: EdgeState[]) {
@@ -138,14 +148,19 @@ export async function resolveWorkflowModels(plan: ScenarioModelPlan, input: {
   upstream: Record<string, string[]>
 }) {
   const scenario = await selectWorkflowScenario(plan, input.test)
+  const selected = new Set<string>()
+  const rails = plan.guardRails
   const participants = scenario.participants.map(({ fallbacks, ...primary }) => {
-    const choice = [primary, ...fallbacks].find(p => input.quota(p.model) !== 'exhausted')
+    const available = [primary, ...fallbacks].filter(p => input.quota(p.model) !== 'exhausted')
+    const choice = available.find(p => rails.mode === 'warn' ||
+      ((!rails.requireDistinctModels || !selected.has(p.model)) && rails.crossFamilyAgainstStepIds.every(id =>
+        input.family(p.model) && input.upstream[id]?.every(other => input.family(other) !== input.family(p.model))))) ?? available[0]
     if (!choice) throw new Error('QUOTA_EXHAUSTED')
+    selected.add(choice.model)
     const effort = choice.effort === 'inherit' ? input.effort(choice.model) : choice.effort
     if (!effort) throw new Error('MODEL_PREFERENCE_REQUIRED')
     return { model: choice.model, effort, quota: input.quota(choice.model) }
   })
-  const rails = plan.guardRails
   const warnings: string[] = []
   if (participants.length < rails.minParticipants) warnings.push('MIN_PARTICIPANTS')
   if (rails.requireDistinctModels && new Set(participants.map(p => p.model)).size < participants.length)
@@ -165,7 +180,7 @@ export function workflowClassifierForColumns(node: Extract<WorkflowNodeV2, { typ
   if (!('optionsFrom' in node.config)) return node.config
   return WorkflowClassifierConfigSchema.parse({
     kind: 'choice', instructions: node.config.instructions, minimumConfidence: node.config.minimumConfidence,
-    options: columns.map(({ id, name }) => ({ id, label: name })), stopOutcomes: ['unsure'],
+    options: columns.map(({ id, name }) => ({ id, label: name })), stopOutcomes: [],
   })
 }
 

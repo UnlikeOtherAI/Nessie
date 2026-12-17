@@ -83,7 +83,7 @@ test('guards skip, readiness waits and assertions fail without classification', 
     assert.equal((await evaluateWorkflowGate({ ...node, [field]: 'x' }, async () => false))?.state, state)
   assert.throws(() => projectWorkflowSource(['ticket.detail'], { ticket: { detail: '😀'.repeat(6200) } }), /24_KB/)
 })
-test('custom column IDs survive a rename and low confidence explicitly stops', () => {
+test('custom column IDs survive a rename and low confidence routes to unsure', () => {
   const node: WorkflowNodeV2 = { id: 'route', title: 'Route', type: 'classify', source: ['ticket.title'],
     config: { kind: 'choice', instructions: 'Choose column', optionsFrom: 'board.columns', minimumConfidence: 75 } }
   const config = workflowClassifierForColumns(node, [{ id: 'a', name: 'Backlog' }, { id: 'b', name: 'Čeká na dodání' }])
@@ -91,7 +91,7 @@ test('custom column IDs survive a rename and low confidence explicitly stops', (
     { type: 'choice', choice: 'Čeká na dodání', probabilities: { 'Čeká na dodání': probability } })
   assert.equal(choose(0.99).outcome, 'b')
   assert.equal(choose(0.5).outcome, 'unsure')
-  assert.deepEqual(config.stopOutcomes, ['unsure'])
+  assert.deepEqual(config.stopOutcomes, [])
 })
 test('audit is read-only and evidence remains scoped to a single unit and head', () => {
   const audit = workflowStarter('Security Audit')
@@ -129,6 +129,22 @@ test('progress monitoring permits one bounded delta and no effect settings', () 
   assert.ok(saved.success)
   assert.equal(saved.data.monitors[0]!.tailMessages, 4)
   assert.equal(saved.data.monitors[0]!.maxCharsPerMessage, 320)
-  for (const invalid of [{ tailMessages: 6 }, { maxCharsPerMessage: 1001 }, { afterPosition: -1 },
+  for (const invalid of [{ tailMessages: 2 }, { tailMessages: 6 }, { maxCharsPerMessage: 1001 }, { afterPosition: -1 },
     { tool: 'dev_thread_start' }, { command: 'merge' }, { intervalSeconds: 0 }]) assert.ok(!parse(invalid).success)
+})
+
+test('blocking family and sibling exclusions skip incompatible choices without assuming exhausted quota', async () => {
+  const plan = defaultScenarioPlan()
+  const participants = plan.scenarios[0]!.participants
+  participants[0]!.model = 'writer'
+  participants[0]!.fallbacks.push({ model: 'review', effort: 'inherit' })
+  participants.push({ model: 'review', effort: 'inherit', fallbacks: [{ model: 'independent', effort: 'high' }] })
+  plan.guardRails.crossFamilyAgainstStepIds = ['write']
+  const result = await resolveWorkflowModels(plan, { test: async () => true, family: m => m, effort: () => 'medium',
+    upstream: { write: ['writer'] }, quota: () => 'unknown' })
+  assert.deepEqual(result.participants.map(p => p.model), ['review', 'independent'])
+  assert.equal(result.participants[0]!.effort, 'medium')
+  const bad = workflowStarter('Quick Bugfix')
+  Object.assign(bad.nodes.find(n => n.type === 'tool')!, { tool: 'not_permitted' })
+  assert.equal(WorkflowGraphV2Schema.safeParse(bad).success, false)
 })

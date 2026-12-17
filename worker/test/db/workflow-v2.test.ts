@@ -7,6 +7,7 @@ import { executeWorkflowV2 } from '../../src/control/workflow-v2.js'
 import { deliverAuthorizedSignal, dispatchWorkflowTicketEvent } from '../../src/control/workflow-ticket-events.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { runTriggerContributorsAreCurrent } from '@nessie/db'
+import { publishSiblings } from './workflow-unit-publication.js'
 import { workflowStarter } from '@nessie/schemas'
 import { guardWorkflowMove, moveProjectTaskToColumn, WorkflowMoveBlocked, workflowCommand,
   type WorkflowMovePolicy } from '@nessie/team-admin'
@@ -26,16 +27,29 @@ runDatabaseTest('three work units can reserve three writers while competing clai
   const installation = await db.workflowInstallationV2.create({ data: { revisionId: revision.id } })
   const run = await db.workflowRunV2.create({ data: { delegatedActorId: userId, event: 'manual', taskId: task.id,
     installationId: installation.id, cursor: {}, revisionId: revision.id } })
-  const repository = 'forge.example/' + randomUUID()
+  const repository = 'forge.example/987'
+  const worker = await db.agent.create({ data: { name: 'Writer', organizationId, projectId, teamId } })
+  const thread = await db.thread.create({ data: { channelId: seed.channelId } })
+  const work = await db.agentTicketWork.create({ data: { status: 'active', taskId: task.id, agentId: worker.id,
+    organizationId, projectId, threadId: thread.id, startedByUserId: userId } })
   const units = await Promise.all([1, 2, 3].map(i => db.workUnit.create({ data: {
     workflowRunId: run.id, repository, workspace: 'w', branch: 'feature/' + i,
   } })))
   const claim = (unit: typeof units[number]) => db.devTicketWriter.createMany({ skipDuplicates: true,
-    data: [{ id: randomUUID(), taskId: task.id, workId: randomUUID(), agentId: randomUUID(),
+    data: [{ id: randomUUID(), taskId: task.id, workId: work.id, agentId: worker.id,
       organizationId, projectId, teamId, assignmentRevision: 1, generation: 1, source: 't3', intent: {},
       requestKey: randomUUID(), workUnitId: unit.id, canonicalRepository: repository, branch: unit.branch }] })
+  const child = workflowStarter('Quick Bugfix')
+  const root = workflowStarter('Blank')
+  root.nodes.push({ id: 'nested', type: 'subworkflow', title: 'Child', revisionId: revision.id })
+  await db.workflowRunV2.update({ where: { id: run.id }, data: { status: 'waiting', cursor: JSON.parse(JSON.stringify({
+    plan: { graph: root }, results: { nested: { state: 'waiting' } }, children: { nested: { graph: child,
+      revisionId: revision.id, cursor: { results: { writer: { state: 'waiting', outcome: 't3_session' } } } } },
+  })) } })
   const claims = await Promise.all([...units, ...units].map(claim))
   assert.equal(claims.reduce((n, r) => n + r.count, 0), 3)
+  await publishSiblings(db, units)
+  assert.equal((await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).pullRequestUrl, null)
   const publish = async (index: number, head: string) => db.devTicketWriter.updateMany({
     where: { workUnitId: units[index]!.id }, data: { prHead: head, prNumber: index + 1 },
   })
@@ -169,7 +183,9 @@ runDatabaseTest('classify uses live custom column labels, keeps unsure in place 
   graph.nodes.push({ type: 'classify', id: 'choose', title: 'Choose', source: ['ticket.title'],
     config: { kind: 'choice', optionsFrom: 'board.columns', instructions: 'Select the next phase', minimumConfidence: 80 } },
   { type: 'board_action', action: 'move_to_column', id: 'move', title: 'Move', fromStepId: 'choose' })
-  graph.edges.push({ id: 'one', from: 'start', to: 'choose' }, { id: 'two', from: 'choose', to: 'move' })
+  graph.nodes.push({ id: 'manual', title: 'Manual triage', type: 'gate', cases: [], defaultOutcome: 'ask' })
+  graph.edges.push({ id: 'one', from: 'start', to: 'choose' }, { id: 'two', from: 'choose', to: 'move', outcome: 'selected' },
+    { id: 'three', from: 'choose', to: 'manual', outcome: 'unsure' })
   const data = JSON.parse(JSON.stringify(graph))
   const definition = await db.workflowDefinition.create({ data: { organizationId, teamId, graph: data, name: 'Dispatch' } })
   const revision = await db.workflowRevision.create({ data: { definitionId: definition.id, version: 1, graph: data } })
@@ -193,7 +209,7 @@ runDatabaseTest('classify uses live custom column labels, keeps unsure in place 
   }
   const placed = () => db.task.findUniqueOrThrow({ where: { id: task.id }, select: { placements: { select: { columnId: true } } } })
   const before = await placed()
-  assert.match(JSON.stringify((await dispatch(0.6)).cursor), /unsure/)
+  assert.match(JSON.stringify((await dispatch(0.6)).cursor), /"ask"/)
   assert.deepEqual(await placed(), before)
   assert.equal((await dispatch(0.95)).status, 'completed')
   assert.deepEqual((await placed()).placements, [{ columnId: target.id }])
@@ -377,4 +393,44 @@ runDatabaseTest('error alerts suppress repeat occurrences before classification 
   assert.equal((rows.find(row => row.id === next)!.triggerData as { regression: boolean }).regression, true)
   assert.doesNotMatch(JSON.stringify(rows), /never_visible|unreadable/)
   assert.match(JSON.stringify(rows), /untrusted_trigger_data/)
+})
+
+runDatabaseTest('resume reconciles a committed ticket without another create, cancellation stays available', async t => {
+  const db = new PrismaClient()
+  t.after(() => db.$disconnect())
+  const seed = await seedWorkflowInstallation(db)
+  const { organizationId, teamId, userId, projectId } = seed
+  await db.project.update({ where: { id: projectId }, data: { teamId } })
+  await db.projectMember.create({ data: { projectId, userId } })
+  const actorContext = await prepareWorkflowLocalActor(db, seed)
+  const task = await db.task.create({ data: { projectId, organizationId, title: 'Already created' } })
+  const graph = workflowStarter('Blank')
+  graph.nodes.push({ type: 'board_action', id: 'create', action: 'create_ticket', title: 'Create', titleTemplate: 'New' })
+  graph.edges.push({ id: 'first', from: 'start', to: 'create' })
+  const data = JSON.parse(JSON.stringify(graph))
+  const definition = await db.workflowDefinition.create({ data: { organizationId, teamId, graph: data, name: 'Recover' } })
+  const revision = await db.workflowRevision.create({ data: { definitionId: definition.id, version: 1, graph: data } })
+  const installation = await db.workflowInstallationV2.create({ data: { revisionId: revision.id } })
+  const lost = () => db.workflowRunV2.create({ data: { event: 'manual', delegatedActorId: userId, taskId: task.id,
+    revisionId: revision.id, installationId: installation.id, status: 'reconciling',
+    cursor: { results: { start: { state: 'completed' }, create: { state: 'reconciling' } }, loops: {} } } })
+  for (const command of ['workflow_resume', 'workflow_cancel'] as const) {
+    const run = await lost()
+    const update = await workflowCommand(db, actorContext, command, {
+      runId: run.id, expectedVersion: run.version, idempotencyKey: randomUUID(),
+    }, () => {}) as { version: number }
+    if (command === 'workflow_resume')
+      await executeWorkflowV2({ prisma: db, workflowRunId: run.id, actorContext, dispatchVersion: update.version,
+        ledgerIdentity: null, humanAuthorityAdmission: localFixtureAdmission(db) })
+    const row = await db.workflowRunV2.findUniqueOrThrow({ where: { id: run.id } })
+    assert.equal(row.status, command === 'workflow_resume' ? 'completed' : 'cancelled')
+    assert.equal(row.taskId, task.id)
+  }
+  assert.equal(await db.task.count({ where: { projectId } }), 1)
+  const member = { ...actorContext, actor: { ...actorContext.actor, roles: ['member'] } }
+  for (const key of ['workflow_plan_get', 'workflow_evidence_list', 'workflow_blockers_get'] as const)
+    await workflowCommand(db, member, key, { ticketId: task.id }, () => {})
+  await assert.rejects(workflowCommand(db, member, 'workflow_publish', {}, () => {}), /WORKFLOW_ADMIN_REQUIRED/)
+  const list = await workflowCommand(db, actorContext, 'workflow_list', {}, () => {}) as { schemaVersion: number }[]
+  assert.deepEqual(new Set(list.map(r => r.schemaVersion)), new Set([1, 2]))
 })

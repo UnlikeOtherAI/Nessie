@@ -43,7 +43,9 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
     if (!remote) {
       if (state.status !== 'unverified' || !sameConnection) {
         await addHistory(history(live, 'unverified'), false)
-        await tx.agentTicketWork.update({ where: { id: live.writer.workId }, data: { lastChecks: Prisma.DbNull } })
+        if (live.writer.workUnitId) await tx.workUnit.update({ where: { id: live.writer.workUnitId,
+          generation: live.writer.generation }, data: { lastChecks: Prisma.DbNull } })
+        else await tx.agentTicketWork.update({ where: { id: live.writer.workId }, data: { lastChecks: Prisma.DbNull } })
       }
       state.status = 'unverified'
       await save(tx, claim, state)
@@ -71,10 +73,13 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
         pending: verified.filter(check => check.state === 'pending' || check.state === 'unknown').length,
       }
       const incompleteCI = snapshot.incomplete.some(lane => ['actions', 'statuses', 'checks'].includes(lane))
-      await tx.agentTicketWork.update({ where: { id: live.writer.workId }, data: {
+      const data = {
         lastPrState: snapshot.state.toUpperCase(), prSeenAt: new Date(),
         lastChecks: incompleteCI && !counts.failed ? Prisma.DbNull : counts,
-      } })
+      }
+      if (live.writer.workUnitId) await tx.workUnit.update({ where: { id: live.writer.workUnitId,
+        generation: live.writer.generation }, data })
+      else await tx.agentTicketWork.update({ where: { id: live.writer.workId }, data })
     }
     state.status = 'confirmed'
     state.snapshot = snapshot
@@ -123,7 +128,9 @@ async function reconcileRetiredFeedback(deps: FeedbackDeps, claim: FeedbackClaim
         launchRevision: fresh.launchRevision, source: feedbackSource, subjectKey: writer.id, payload,
         status: 'delivered', deliveredAt: new Date() } })
       await recordFeedbackEvent(tx, writer, claim.repositoryTriggerId, payload)
-      await tx.agentTicketWork.updateMany({ where: { id: writer.workId, projectId: writer.projectId,
+      if (writer.workUnitId) await tx.workUnit.updateMany({ where: { id: writer.workUnitId, generation: writer.generation,
+        pullRequestUrl: writerPullRequestUrl(writer) }, data: { lastPrState: remote.state.toUpperCase(), prSeenAt: new Date() } })
+      else await tx.agentTicketWork.updateMany({ where: { id: writer.workId, projectId: writer.projectId,
         pullRequestUrl: writerPullRequestUrl(writer) }, data: { lastPrState: remote.state.toUpperCase(),
         prSeenAt: new Date() } })
       state.snapshot = remote

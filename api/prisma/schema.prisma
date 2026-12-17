@@ -21278,6 +21278,7 @@ model WorkflowRevision {
 }
 
 model WorkflowInstallationV2 {
+  healthIssue String? @map("health_issue")
   grantOrigin Json? @map("grant_origin")
   authorizedAt DateTime? @map("authorized_at")
   id String @id @default(uuid()) @db.Uuid
@@ -21336,6 +21337,11 @@ model WorkUnit {
   generation Int @default(1)
   sessions Json @default("[]")
   pullRequest Json? @map("pull_request")
+  pullRequestUrl String? @map("pull_request_url")
+  lastPrState String? @map("last_pr_state")
+  prSeenAt DateTime? @map("pr_seen_at")
+  lastChecks Json? @map("last_checks")
+  deliveryReceipt Json? @map("delivery_receipt")
   evidence Json @default("[]")
   writers DevTicketWriter[]
   @@unique([workflowRunId, repository, branch])

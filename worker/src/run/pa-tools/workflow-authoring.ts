@@ -410,7 +410,7 @@ export function dispatchWorkflowV2(name: string, args: Record<string, unknown>, 
   if (!isWorkflowCommand(name)) return null
   if ('workflowTemplateId' in args || 'workflowInstallationId' in args ||
     name === 'workflow_create' && (args.graph as { schemaVersion?: number } | undefined)?.schemaVersion !== 2 ||
-    name === 'workflow_list' && Object.keys(args).length) return null
+    name === 'workflow_list' && Object.keys(args).some(key => key !== 'version')) return null
   return async (): Promise<ToolExecutionResult> => {
     const { member } = await resolveOperatorAwareMember(context, name)
     const result = await workflowCommand(context.prisma, member.actorContext, name, args, projectId => {

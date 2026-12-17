@@ -393,6 +393,7 @@ export const moveProjectTaskToColumn = async (
       ...(mergedWork ? { mergedWork: { workId: mergedWork.workId, evidence: mergedWork.evidence } } : {}),
     })
     if (mergedWork) await mergedWork.afterMove(tx)
+    await input.workflowMove?.afterMove?.(tx)
     const row = await tx.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
     return row ? { row, leftEpicId: detached.leftEpicId } : null
   }))

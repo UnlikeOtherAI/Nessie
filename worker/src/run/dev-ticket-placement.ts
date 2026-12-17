@@ -41,7 +41,8 @@ export function exhausted(driver: string, source: string | undefined, readings: 
 // Re-evaluate the selected route and other granted, equivalent checkouts. A
 // refusal tells the planner where to retry. Never silently reroute the request.
 export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: StartArgs, route: TicketWorkspace,
-  routes: TicketWorkspace[], connect: typeof devT3Connection, recovering: boolean) {
+  routes: TicketWorkspace[], connect: typeof devT3Connection, recovering: boolean,
+  exclusions?: { families: readonly string[]; models: readonly string[] }) {
   const { prisma, mcpSecrets, executorCommandEncryptionSecret: encryption } = ctx
   if (!mcpSecrets || !encryption) throw new Error('Ticket launch unavailable.')
   const placement = DevPlacementSchema.parse(await prisma.devTicketPlacement.findUnique({
@@ -95,6 +96,8 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
     if (spent.has(choice.choiceId)) continue
     ctx.signal?.throwIfAborted()
     const checked = await verifyChoice(route, remote.client, input, choice, encryption)
+    if (!recovering && exclusions && (exclusions.families.includes(monitorProvider(checked.driver)) ||
+      exclusions.models.includes(checked.modelSelection.model))) continue
     if (!recovering && limited(route, checked.driver, checked.modelSelection.instanceId, chosen.readings)) {
       spent.add(choice.choiceId)
       continue

@@ -543,3 +543,7 @@ export * from './workflow-done.js'
 export * from './workflow-v2-events.js'
 
 export * from './workflow-v2-freshness.js'
+
+export * from './workflow-v2-recovery.js'
+
+export * from './workflow-v2-models.js'

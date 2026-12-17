@@ -2,6 +2,7 @@ import {
   applyWorkflowReturns, evaluateWorkflowGate, reserveWorkflowWave, type WorkflowCursor,
   type WorkflowGraphV2, type WorkflowNodeResult, type WorkflowNodeV2, type WorkflowTriggerV2,
 } from '@nessie/schemas'
+import { workflowFailure } from './workflow-v2-recovery.js'
 import { parseWorkflowBindingTemplate } from './workflow-binding-grammar.js'
 import { compileWorkflowJmespath, evaluateWorkflowJmespath, isWorkflowJmespathTruthy } from './workflow-jmespath.js'
 
@@ -70,7 +71,8 @@ export type WorkflowAttempt = {
   cursor: WorkflowCursor
   admission: WorkflowAdmission
   authorize: () => Promise<Parameters<typeof workflowAuthority>[1]>
-  hydrate: () => Promise<Record<string, unknown>>
+  hydrate: (unitId?: string) => Promise<Record<string, unknown>>
+  unitIds?: () => string[]
   deployments?: () => Promise<ReturnType<typeof import('./workflow-v2-freshness.js').workflowDeployments>>
   persist: (cursor: WorkflowCursor) => Promise<void>
   resolveSubworkflow?: (revisionId: string) => Promise<WorkflowGraphV2>
@@ -78,7 +80,7 @@ export type WorkflowAttempt = {
   revisionId?: string
   visit?: string[]
   perform: (node: WorkflowNodeV2, document: Record<string, unknown>, previous: WorkflowNodeResult | undefined,
-    frame: { path: string[]; cursor: WorkflowCursor; visit: string[] }) => Promise<WorkflowNodeResult>
+    frame: { path: string[]; cursor: WorkflowCursor; visit: string[]; documents: Map<string, Record<string, unknown>> }) => Promise<WorkflowNodeResult>
 }
 
 /** One dispatch drains independent waves. Only a fresh dispatch revisits waits.
@@ -99,31 +101,34 @@ export async function executeWorkflowAttempt(input: WorkflowAttempt): Promise<'w
     await input.persist(cursor)
     if (!wave.length) break
     const snapshots = structuredClone(cursor.results)
-    const dispatched = new Set<string>()
     const outcomes = await Promise.allSettled(wave.map(async node => {
       await check()
-      const live = await input.hydrate()
-      const document = { ...live, steps: snapshots, run: { ...live.run as object, loops: cursor.loops,
-        ...(input.revisionId ? { workflowRevision: input.revisionId } : {}) } }
-      // The same staging gate must hold independently on each branch. Never
-      // substitute one PR's staging response for a sibling's missing response.
-      if (input.deployments && node.type === 'gate' && node.waitUntil?.includes('current.staging')) {
-        const { views, stamp } = await input.deployments()
-        const decisions = await Promise.all(views.map(view => evaluateWorkflowGate(node,
-          workflowPredicate({ ...document, current: { ...live.current as object, ...view } }))))
-        const blocked = decisions.find(r => r?.state === 'failed') ?? decisions.find(r => r?.state === 'waiting')
-        if (blocked) return blocked
-        const first = decisions[0]
-        if (first) {
-          if (!decisions.every(r => r?.state === first.state && r.outcome === first.outcome))
-            return { state: 'waiting' as const }
-          return { ...first, deploymentStamp: stamp,
-            ...(first.state === 'completed' && views.every(v => v.headSha && v.staging?.versionSha === v.headSha)
-              ? { requiredState: 'deployed' as const } : {}) }
-        }
+      const ids = input.unitIds?.() ?? []
+      const documents = new Map<string, Record<string, unknown>>()
+      const scoped = JSON.stringify(node).includes('current.') || node.type === 't3_session' ||
+        node.type === 'tool' && node.tool === 'dev_thread_publish'
+      const staging = node.waitUntil?.includes('current.staging') || node.assert?.includes('current.staging')
+      const deployment = staging && input.deployments ? await input.deployments() : undefined
+      const stamp = deployment?.stamp
+      const targets = scoped && ids.length ? ids : deployment?.views.length ? deployment.views.map(v => v.workUnit) : ['']
+      for (const id of targets) {
+        const live = await input.hydrate(id || undefined)
+        const view = deployment?.views.find(v => v.workUnit === id)
+        documents.set(id, { ...live, ...(view ? { current: { ...live.current as object, ...view } } : {}),
+          steps: snapshots, run: { ...live.run as object, loops: cursor.loops,
+            ...(input.revisionId ? { workflowRevision: input.revisionId } : {}) } })
       }
-      const result = await evaluateWorkflowGate(node, workflowPredicate(document))
-      if (result) return result
+      const decisions = await Promise.all([...documents.values()].map(doc => evaluateWorkflowGate(node, workflowPredicate(doc))))
+      const blocked = decisions.find(r => r?.state === 'failed') ?? decisions.find(r => r?.state === 'waiting')
+      if (blocked) return blocked
+      const first = decisions[0]
+      if (!decisions.every(r => r?.state === first?.state && r?.outcome === first?.outcome))
+        return { state: 'waiting' as const, outcome: 'unit_states_differ' }
+      if (first) return { ...first, ...(stamp ? { deploymentStamp: stamp } : {}),
+        ...(first.state === 'completed' && deployment?.views.length &&
+          deployment.views.every(v => v.headSha && v.staging?.versionSha === v.headSha)
+          ? { requiredState: 'deployed' as const } : {}) }
+      const document = documents.get(targets[0]!)!
       await check()
       const path = [...scope, node.id]
       const nextVisit = [...visit, node.id, String(cursor.retries?.[node.id] ?? 0)]
@@ -137,23 +142,28 @@ export async function executeWorkflowAttempt(input: WorkflowAttempt): Promise<'w
         }
         if (child.revisionId !== node.revisionId || !child.graph.nodes.some(n => n.type === 'trigger' && n.trigger.kind === 'manual'))
           return { state: 'failed' as const, outcome: 'invalid_subworkflow' }
-        dispatched.add(node.id)
         const state = await executeWorkflowAttempt({ ...input, ...child, scope: path,
           visit: [...nextVisit, JSON.stringify(Object.entries(cursor.loops).sort())],
           persist: () => input.persist(cursor) })
         return { state, outcome: 'subworkflow' }
       }
-      dispatched.add(node.id)
-      return input.perform(node, document, previous[node.id], { path, cursor, visit: nextVisit })
+      const performed = await input.perform(node, document, previous[node.id], { path, cursor, visit: nextVisit, documents })
+      return stamp ? { ...performed, deploymentStamp: stamp } : performed
     }))
     for (const [i, result] of outcomes.entries()) {
       const key = wave[i]!.id
       if (result.status === 'fulfilled') cursor.results[key] = result.value
-      else if (dispatched.has(key)) cursor.results[key] = { state: 'reconciling', outcome: 'verify_original_attempt' }
-      else delete cursor.results[key] // No external operation began. Recheck admission on resume.
+      else {
+        const failure = workflowFailure(result.reason)
+        if (failure.recovery === 'reauthorize') {
+          delete cursor.results[key]
+          cursor.incident = { code: failure.outcome!, recovery: 'reauthorize' }
+        } else cursor.results[key] = failure
+      }
     }
     await input.persist(cursor)
-    const error = outcomes.find(r => r.status === 'rejected')
+    const error = outcomes.find(r => r.status === 'rejected' &&
+      (workflowFailure(r.reason).state === 'reconciling' || workflowFailure(r.reason).recovery === 'reauthorize'))
     if (error?.status === 'rejected') throw error.reason
   }
   const states = Object.values(cursor.results).map(r => r.state)

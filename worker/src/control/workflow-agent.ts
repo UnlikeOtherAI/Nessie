@@ -2,8 +2,8 @@ import { z } from 'zod'
 import type { PrismaClient } from '@prisma/client'
 import { isThreadRunSlotBusy } from '@nessie/db'
 import { consumeActorHumanAuthority, insertMessageBasis, isAgentAccessibleToActor } from '@nessie/runtime'
-import { resolveAgentConversation, workflowPredicate, workflowViewer } from '@nessie/team-admin'
-import { resolveWorkflowModels, type AuthorizedActionContext, type WorkflowNodeResult, type WorkflowNodeV2 } from '@nessie/schemas'
+import { workflowModelContext, resolveAgentConversation, workflowPredicate, workflowViewer } from '@nessie/team-admin'
+import { resolveWorkflowModels, type WorkflowCursor, type AuthorizedActionContext, type WorkflowNodeResult, type WorkflowNodeV2 } from '@nessie/schemas'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 
 type Input = {
@@ -34,9 +34,9 @@ export async function dispatchWorkflowAgent(input: Input): Promise<WorkflowNodeR
     return { state: 'failed', outcome: 'agent_permission_required' }
   if (node.modelPlan) {
     const plan = await resolveWorkflowModels(node.modelPlan, {
+      ...await workflowModelContext(db, { teamId, organizationId },
+        input.document.steps as WorkflowCursor['results'], undefined, agentId),
       test: workflowPredicate(input.document), effort: () => agent.effort,
-      family: model => model === agent.model ? agent.provider ?? undefined : undefined,
-      upstream: {}, quota: () => 'unknown',
     })
     const participant = plan.participants[0]
     if (!participant || plan.participants.length !== 1 ||

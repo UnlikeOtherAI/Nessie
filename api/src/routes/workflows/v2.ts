@@ -6,7 +6,7 @@ import { refreshWorkflowReceipts, workflowViewer, findAccessibleTask } from '@ne
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import type { FastifyInstance } from 'fastify'
 import { isWorkflowCommand } from '@nessie/schemas'
-import { workflowCommand, isWorkflowAdmin } from '@nessie/team-admin'
+import { workflowCommand, isWorkflowAdmin, memberWorkflowRead } from '@nessie/team-admin'
 import { z } from 'zod'
 import { createApiResponse, sendApiError } from '../../lib/api.js'
 import { workflowCommands } from '../../contracts/workflows.js'
@@ -28,7 +28,7 @@ export function registerWorkflowV2Routes(app: FastifyInstance, deps: RouteDeps) 
       where: { id: input.data.installationId, revision: { definition: { organizationId, teamId } },
         OR: [{ responsibleActorId: null }, { responsibleActorId: userId }] },
       data: input.data.accept ? {
-        responsibleActorId: userId, grantId: randomUUID(), revokedAt: null, authorizedAt: new Date(),
+        responsibleActorId: userId, grantId: randomUUID(), healthIssue: null, revokedAt: null, authorizedAt: new Date(),
         grantOrigin: ScheduledTriggerLaunchOriginSchema.parse({ userId, organizationId, teamId,
           uoaIdentity: actor.actionContext.uoaIdentity }),
       } : { revokedAt: new Date(), grantOrigin: Prisma.DbNull, authorizedAt: null },
@@ -67,7 +67,7 @@ export function registerWorkflowV2Routes(app: FastifyInstance, deps: RouteDeps) 
       if ((await consumeActorHumanAuthority(tx, actor)).status !== 'allowed') return null
       const decision = { nodeId, outcome, actorId: viewer.userId, version, decidedAt: new Date().toISOString() }
       cursor.decisions = [...cursor.decisions ?? [], decision]
-      step.cursor.results[step.node.id] = { state: 'completed', outcome,
+      step.cursor.results[step.node.id] = { state: 'completed', outcome, deploymentStamp: previous.deploymentStamp,
         ...(outcome === 'approved' ? { requiredState: 'approved' as const } : {}) }
       const changed = await tx.workflowRunV2.updateMany({ where, data: {
         cursor: cursor as unknown as Prisma.InputJsonValue, status: 'pending', version: { increment: 1 },
@@ -82,13 +82,15 @@ export function registerWorkflowV2Routes(app: FastifyInstance, deps: RouteDeps) 
     if (!result) return sendApiError(reply, 409, 'WORKFLOW_CONFLICT', 'Reload the request before deciding.')
     return createApiResponse(result)
   })
-  app.post('/api/v1/workflows/v2/:command', async (request, reply) => {
+  app.route({ method: ['GET', 'POST'], url: '/api/v1/workflows/v2/:command', handler: async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    if (!isWorkflowAdmin(actor)) return sendApiError(reply, 403, 'FORBIDDEN', 'Workflow admin access required')
     const { command } = z.object({ command: z.string() }).parse(request.params)
     if (!isWorkflowCommand(command)) return sendApiError(reply, 404, 'NOT_FOUND', 'Unknown workflow command')
-    const args = workflowCommands[command].schema.safeParse(request.body)
+    if (!isWorkflowAdmin(actor) && !memberWorkflowRead(command))
+      return sendApiError(reply, 403, 'FORBIDDEN', 'Workflow admin access required')
+    if (request.method === 'GET' && !memberWorkflowRead(command)) return sendApiError(reply, 405, 'METHOD', 'Use POST')
+    const args = workflowCommands[command].schema.safeParse(request.method === 'GET' ? request.query : request.body)
     if (!args.success) return sendApiError(reply, 400, 'WORKFLOW_INVALID', JSON.stringify(args.error.issues))
     try {
       return createApiResponse(await workflowCommand(deps.prisma, actor, command, args.data, () => {}))
@@ -98,5 +100,5 @@ export function registerWorkflowV2Routes(app: FastifyInstance, deps: RouteDeps) 
         return sendApiError(reply, 409, 'WORKFLOW_CONFLICT', 'Reload the workflow and try again.')
       throw e
     }
-  })
+  } })
 }

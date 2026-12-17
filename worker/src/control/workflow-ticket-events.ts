@@ -59,9 +59,14 @@ export async function prepareWorkflowSignal(prisma: PrismaClient, organizationId
   const { deliveryId, facts: { ticketId, projectId } } = signal
   const installation = await workflowSignalTarget(prisma, organizationId, teamId, signal)
   if (!installation?.grantId) return null
+  const lapse = async () => {
+    await prisma.workflowInstallationV2.updateMany({ where: { id: installation.id, grantId: installation.grantId,
+      revokedAt: null, healthIssue: null }, data: { healthIssue: 'reauthorize' } })
+    return null
+  }
   const origin = ScheduledTriggerLaunchOriginSchema.safeParse(installation.grantOrigin)
   if (!origin.success || origin.data.userId !== installation.responsibleActorId ||
-    origin.data.teamId !== teamId || origin.data.organizationId !== organizationId) return null
+    origin.data.teamId !== teamId || origin.data.organizationId !== organizationId) return lapse()
   const proof = origin.data
   const actor: AuthorizedActionContext = {
     actor: { actorId: proof.userId, actorType: 'user' },
@@ -79,11 +84,11 @@ export async function prepareWorkflowSignal(prisma: PrismaClient, organizationId
       actor.actor.roles = member?.role ? [member.role] : []
     }
   } catch (e) {
-    if (e instanceof HumanAuthorityDeferredError && e.authorityStatus === 'denied') return null
+    if (e instanceof HumanAuthorityDeferredError && e.authorityStatus === 'denied') return lapse()
     throw e
   }
-  if (!isWorkflowAdmin(actor) || ticketId && !await findAccessibleTask(prisma, workflowViewer(actor), ticketId)) return null
-  if (projectId && !await canModifyProject(prisma, workflowViewer(actor), projectId)) return null
+  if (!isWorkflowAdmin(actor) || ticketId && !await findAccessibleTask(prisma, workflowViewer(actor), ticketId)) return lapse()
+  if (projectId && !await canModifyProject(prisma, workflowViewer(actor), projectId)) return lapse()
   return { actor, grantId: installation.grantId }
 }
 

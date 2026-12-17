@@ -10,6 +10,8 @@ type Clock = { id: string; cron: string; at: Date; claim: Date }
  * Delivery and advancement share one transaction. Late ticks coalesce to one
  * invocation and a lost worker leaves the same tick available for retry. */
 export async function sweepWorkflowSchedules(db: PrismaClient, admission?: HumanAuthorityAdmission, now = new Date()) {
+  await db.$executeRaw`UPDATE workflow_runs_v2 SET status = 'reconciling', version = version + 1
+    WHERE status = 'running' AND heartbeat_at < now() - interval '15 minutes'`
   const clocks = await db.$queryRaw<Clock[]>`
     WITH due AS (
       SELECT c.binding_id, c.cron FROM workflow_schedule_clocks c

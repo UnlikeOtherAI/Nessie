@@ -33,8 +33,8 @@ export function invalidateWorkflowReceipts(graph: WorkflowGraphV2, cursor: Workf
     const derived = graph.edges.some(e => e.to === key && changed.has(e.from))
     const hasReceipts = step.type === 't3_session' && step.access === 'read_only' ||
       step.type === 'tool' && step.tool === 'dev_thread_publish'
-    const stale = hasReceipts && result?.state === 'completed' && Array.isArray(result.output) &&
-      result.output.some((out: Output) => {
+    const affected: Output[] = hasReceipts && result?.state === 'completed' && Array.isArray(result.output)
+      ? result.output.filter((out: Output) => {
         const unit = units.find(u => u.id === out.workUnit)
         if (!unit || (unit.pullRequest as { headSha?: string } | null)?.headSha !== out.headSha) return true
         const live = (Array.isArray(unit.evidence) ? unit.evidence : []) as Evidence[]
@@ -43,7 +43,12 @@ export function invalidateWorkflowReceipts(graph: WorkflowGraphV2, cursor: Workf
         return prior.some(old => old.generation !== unit.generation || old.repo !== unit.repository ||
           !live.some(e => workflowEvidenceCurrent(old, e) && old.state === e.state &&
             old.passed === e.passed && old.merged === e.merged))
-      })
+      }) : []
+    const stale = affected.length > 0
+    if (stale) {
+      const retries = (cursor.unitRetries ??= {})[key] ??= {}
+      for (const unit of affected) retries[unit.workUnit] = (retries[unit.workUnit] ?? 0) + 1
+    }
     const redeployed = result?.deploymentStamp !== undefined && result.deploymentStamp !== workflowDeployments(units).stamp
     if (!(derived || changedChild || stale || redeployed)) continue
     changed.add(key)
@@ -53,7 +58,7 @@ export function invalidateWorkflowReceipts(graph: WorkflowGraphV2, cursor: Workf
         step.type === 'agent' || step.type === 't3_session' && step.access === 'writer'))
       throw new Error('REVIEW_COMPLETED_EFFECT')
     delete cursor.results[key]
-    if (step.type === 'human_approval' || step.type === 'hold' || hasReceipts) {
+    if (step.type === 'human_approval' || step.type === 'hold') {
       const retries = cursor.retries ??= {}
       retries[key] = (retries[key] ?? 0) + 1
     }

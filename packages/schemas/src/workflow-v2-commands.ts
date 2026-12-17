@@ -19,7 +19,7 @@ const command = <T extends z.ZodRawShape>(title: string, shape: T) => ({
 export const workflowCommands = {
   workflow_schema_get: command('Get the workflow graph schema', {}),
   workflow_capabilities_list: command('List workflow capabilities', {}),
-  workflow_list: command('List team workflows', {}),
+  workflow_list: command('List team workflows', { version: z.union([z.literal(1), z.literal(2)]).optional() }),
   workflow_get: command('Read a workflow', definition),
   workflow_create: command('Create a workflow', { ...mutation, ...graph, name }),
   workflow_clone: command('Copy a workflow', { ...edit, ...definition, name }),

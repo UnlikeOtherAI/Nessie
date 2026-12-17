@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { detectSecrets, type AuthorizedActionContext } from '@nessie/schemas'
 import { isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
 import { findAccessibleTask } from './task-access.js'
 import { isWorkflowAdmin } from './workflow-access.js'
@@ -18,7 +18,10 @@ export const sanitizeWorkflowData = (value: unknown): unknown => {
     .map(([key, item]) => [key, /password|authorization|api[_-]?key|token|secret/i.test(key)
       ? '[redacted]' : sanitizeWorkflowData(item)]))
   if (typeof value !== 'string') return value
-  return value.replace(/\bsecret_[\w-]+|\bBearer\s+[^\s,]+|\b(?:password|api[_-]?key|token|secret)\s*[:=]\s*[^\s,]+/gi, '[redacted]')
+  let clean = value
+  for (const secret of detectSecrets(value).reverse())
+    clean = clean.slice(0, secret.start) + '[redacted]' + clean.slice(secret.end)
+  return clean.replace(/\bsecret_[\w-]+|\bBearer\s+[^\s,]+|\b(?:password|api[_-]?key|token|secret)\s*[:=]\s*[^\s,]+/gi, '[redacted]')
 }
 
 export const fenceWorkflowData = (value: unknown, kind: 'ticket' | 'trigger' = 'ticket') =>
