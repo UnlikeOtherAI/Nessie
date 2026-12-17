@@ -150,13 +150,19 @@ async function exercise(prisma, model, browser, seed) {
   const conversation = await waitFor('the report in the support Inbox', () => prisma.commsConversation.findFirst({
     where: { streams: { some: { stream: { endpoint: { provider: 'nessie', teamId: seed.support.id } } } } },
   }))
-  await goto(petraPage, `/comms/conversations/${conversation.id}/client`)
+  const conversationPath = `/comms/conversations/${conversation.id}`
+  await goto(petraPage, conversationPath)
   await settled(petraPage)
   await petraPage.getByText(DRAFT + ADDED).first().waitFor({ timeout: 60_000 })
-  await petraPage.getByText('Jana Novak').first().waitFor()
   await shot(petraPage, '04-support-inbox')
+  // Who sent it, from which team: the customer details the reader opens.
+  await petraPage.getByRole('button', { name: 'Customer details' }).click()
+  await petraPage.getByText('Jana Novak').first().waitFor({ timeout: 60_000 })
+  await petraPage.getByText(seed.home.name).first().waitFor()
+  await shot(petraPage, '04b-support-reporter')
 
   // 5. Petra replies from the Inbox, as any support-team member may.
+  if (!(await petraPage.getByRole('textbox', { name: 'Reply' }).isVisible())) await goto(petraPage, conversationPath)
   const reply = petraPage.getByRole('textbox', { name: 'Reply' })
   await reply.click()
   await reply.fill(REPLY)
