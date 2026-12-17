@@ -42,11 +42,14 @@ async function wasTicketWriter(tx: Prisma.TransactionClient, taskId: string, age
 
 async function needsLegacyWriterDeclaration(tx: Prisma.TransactionClient, taskId: string) {
   const [row] = await tx.$queryRaw<{ missing: boolean }[]>`
-    SELECT EXISTS (
-      SELECT 1 FROM task_events WHERE task_id = ${taskId}::uuid AND event_type = 'created'
-        AND payload #>> '{origin,kind}' = 'source'
-        AND NOT (payload ? 'assigneeAgentId')
-        AND payload->>'assigneeUserId' IS NULL
+    WITH creation AS (
+      SELECT payload FROM task_events WHERE task_id = ${taskId}::uuid AND event_type = 'created'
+    )
+    SELECT NOT EXISTS (
+      SELECT 1 FROM creation WHERE payload ? 'assigneeAgentId' OR payload->>'assigneeUserId' IS NOT NULL
+    ) AND (
+      EXISTS (SELECT 1 FROM creation WHERE payload #>> '{origin,kind}' = 'source')
+      OR EXISTS (SELECT 1 FROM task_external_links WHERE task_id = ${taskId}::uuid)
     ) AS missing`
   return row?.missing === true
 }

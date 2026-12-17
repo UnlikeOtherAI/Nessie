@@ -60,7 +60,7 @@ const PATTERNS: SecretPattern[] = [
   // The complete field value is credential material, including obsolete HTTP
   // line folding. Quoted config values end at their matching unescaped quote.
   { type: 'token_assignment', expression: new RegExp(
-    String.raw`(?<![\w-])${AUTHORIZATION_HEADER}(?:"(?:\\.|[^"\\\r\n]|\r?\n[ \t])*"|'(?:\\.|[^'\\\r\n]|\r?\n[ \t])*'|[^\r\n]+|(?=\r?\n[ \t]))(?:\r?\n[ \t][^\r\n]*)*`, 'gi',
+    String.raw`(?<![\w-])${AUTHORIZATION_HEADER}(?:"(?:\\.|[^"\\\r\n]|\r?\n[ \t])*(?=")|'(?:\\.|[^'\\\r\n]|\r?\n[ \t])*(?=')|[^\r\n]+|(?=\r?\n[ \t]))(?:\r?\n[ \t][^\r\n]*)*`, 'gi',
   ) },
   {
     type: 'token_assignment',

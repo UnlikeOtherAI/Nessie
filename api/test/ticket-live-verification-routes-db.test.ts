@@ -104,7 +104,7 @@ dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate
       title: 'Started by the signed-in person', status: 'review' } })
     const agent = await db.agent.create({ data: { name: 'Writer', organizationId: org.id, teamId: mine.team.id } })
     const channel = await db.channel.create({ data: { label: 'Delivery', organizationId: org.id,
-      projectId: mine.project.id, teamId: mine.team.id } })
+      projectId: mine.project.id, teamId: mine.team.id, slug: randomUUID() } })
     const thread = await db.thread.create({ data: { channelId: channel.id } })
     await db.agentTicketWork.create({ data: { taskId: started.id, organizationId: org.id, projectId: mine.project.id,
       agentId: agent.id, threadId: thread.id, startedByUserId: user.id, status: 'active' } })

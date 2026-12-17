@@ -99,7 +99,7 @@ export const recordInboundItemEvents = async (
     await record(assigned ? 'assigned' : 'unassigned', {
       assigneeUserId: next.assigneeUserId,
       assigneeAgentId: next.assigneeAgentId,
-      previousAssigneeAgentId: previous.assigneeAgentId,
+      ...(previous.assigneeAgentId ? { previousAssigneeAgentId: previous.assigneeAgentId } : {}),
     })
   }
   if ((previous.detail ?? null) !== (next.detail ?? null)) {
