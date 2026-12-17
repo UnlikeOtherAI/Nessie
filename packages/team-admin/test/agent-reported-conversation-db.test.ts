@@ -61,7 +61,7 @@ runDatabaseTest('the database answers "something reports here" as TypeScript doe
   })
 })
 
-runDatabaseTest('the workspace where-form excludes what work_kind marks, and owned threads', async () => {
+runDatabaseTest('the workspace where-form excludes exactly what work_kind marks', async () => {
   await withSourceRoom(async (prisma, seed) => {
     const trigger = await createSourceTrigger(prisma, seed)
     const shapes: Array<Prisma.InputJsonValue | typeof Prisma.DbNull> = [
@@ -70,14 +70,18 @@ runDatabaseTest('the workspace where-form excludes what work_kind marks, and own
     ]
     const ids: string[] = []
     for (const metadata of shapes) ids.push((await conversation(prisma, seed, { metadata })).id)
-    const owned = await conversation(prisma, seed)
+    // An owned thread is one its writer made, so it carries the marker
+    // (`ensureSubjectThread`); the column alone excludes it.
+    const owned = await conversation(prisma, seed, {
+      metadata: { internalEvent: { triggerId: trigger.id, event: 'x.y', subjectKey: 's' } },
+    })
     await prisma.agentTriggerSubjectThread.create({ data: { triggerId: trigger.id, subjectKey: 's', threadId: owned.id } })
     const kinds = await prisma.$queryRaw<Array<{ id: string; work_kind: string | null }>>`
       SELECT id::text, work_kind FROM threads WHERE id = ANY(${ids}::uuid[])`
     const allowed = new Set((await prisma.thread.findMany({ where: { id: { in: [...ids, owned.id] },
       AND: [notWorkspaceThreadWhere] }, select: { id: true } })).map((thread) => thread.id))
     for (const row of kinds) assert.equal(allowed.has(row.id), row.work_kind === null, row.id)
-    assert.equal(allowed.has(owned.id), false, 'a subject row owns its thread')
+    assert.equal(allowed.has(owned.id), false, 'a subject thread is a workspace')
   })
 })
 

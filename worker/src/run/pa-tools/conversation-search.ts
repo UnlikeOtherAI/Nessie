@@ -1,9 +1,11 @@
-import { messageThreadAdmissionWhere } from '@nessie/team-admin'
+import { admittedTicketWorkspaceOrOtherWhere, messageThreadAdmissionWhere, spokenThreadWhere } from '@nessie/team-admin'
 
 import { channelReferenceProjectSelect } from '../channel-reference.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   buildVisibleChannelWhere,
+  resolveActingMember,
+  resolveEffectiveUserId,
   resolveRunTeamId,
   resolveAccessibleChannelIds,
 } from './access.js'
@@ -42,6 +44,14 @@ export const runTeamSearchTool = async (
     }
   }
 
+  // A ticket workspace's title is found only by a person who may open it
+  // (`ticketWorkspaceAdmissionWhere`). A run nobody is behind reads as its own
+  // agent, whose ticket work it is.
+  const ticketWorkspaces = resolveEffectiveUserId(context)
+    ? await resolveActingMember(context).then((member) => admittedTicketWorkspaceOrOtherWhere(context.prisma, {
+        isOrganizationAdmin: false, organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
+      }))
+    : {}
   const channelFilter = { id: { in: [...admission.channelIds] } }
   // Channel and thread *labels* are short and few, so a contains match is fine.
   // Message *content* is the big table: it goes through the shared message
@@ -73,7 +83,10 @@ export const runTeamSearchTool = async (
       take,
     }),
     context.prisma.thread.findMany({
-      where: { AND: [messageThreadAdmissionWhere(admission), { title: textFilter }] },
+      // A title is found once something visible was said under it
+      // (`spokenThreadWhere`): a conversation opened for a source that has not
+      // reported yet is not there to be found.
+      where: { AND: [messageThreadAdmissionWhere(admission), { title: textFilter }, spokenThreadWhere(), ticketWorkspaces] },
       orderBy: { updatedAt: 'desc' },
       select: {
         id: true,

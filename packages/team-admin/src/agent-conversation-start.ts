@@ -3,6 +3,8 @@ import type { PrismaClient } from '@prisma/client'
 import { buildViewerThreadWhere, type PrismaLike } from './agent-conversation-access.js'
 import { DEFAULT_CONVERSATION_TITLE } from './agent-conversation-records.js'
 import { isAgentVisibleForConversations, resolveDefaultRoom, resolveNamedRoom } from './agent-conversation-rooms.js'
+import { notWorkspaceThreadWhere, reportedIntoThreadWhere } from './agent-reported-conversation.js'
+import { spokenThreadWhere } from './feed-visible-message.js'
 import { canModifyChannel } from './resource-authority.js'
 import { boundTypedConversationTitle, deriveConversationTitle } from './conversation-title.js'
 
@@ -77,9 +79,14 @@ export const startAgentConversation = async (
   // a name is the "New conversation" button and nothing else — and pressing it
   // while a conversation this person opened here is *still* empty asks for the
   // conversation they already have, not a second empty thread beside the
-  // first. `messages: { none: {} }` is the same structural fact the list leaves
-  // a conversation out by (`lastActivityAt`, `MAX(messages.created_at)`), so
-  // the button and the list can never disagree about which are empty.
+  // first. Empty means nothing anybody can see was said in it
+  // (`spokenThreadWhere`, the feed-visible rule): the rule the list leaves a
+  // conversation out by, so a thread holding only hidden rows (a kickoff, a
+  // tombstone) is empty to both, and the button and the list never disagree.
+  //
+  // A conversation something reports into is never handed back, even before
+  // its source has spoken: it is that source's, and its first report would land
+  // in what the person meant as a fresh chat. A workspace is never one either.
   //
   // A start that carries a job (`agent_conversation_start`, worker) or a typed
   // title never reuses anything: the opener belongs in its own context, and a
@@ -89,9 +96,9 @@ export const startAgentConversation = async (
       where: {
         agentId: input.agentId,
         channelId,
-        messages: { none: {} },
         startedByUserId: input.startedByUserId,
         title: null,
+        AND: [notWorkspaceThreadWhere, { NOT: reportedIntoThreadWhere() }, { NOT: spokenThreadWhere() }],
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       select: { id: true, channelId: true },

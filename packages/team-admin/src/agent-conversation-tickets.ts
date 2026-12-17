@@ -5,6 +5,7 @@ import { listAgentConversationRecordsForUser, loadConversationRecordForUser } fr
 import { selectAgentConversationPage, type AgentConversationListInput } from './agent-conversation-selection.js'
 import { projectConversationSummary } from './agent-conversation-projection.js'
 import { loadUnreadCountsByThread } from './channel-records.js'
+import { loadConversationSourceViews } from './agent-conversation-source-view.js'
 
 /**
  * A person's conversations, each naming the ticket it works when it is a
@@ -63,13 +64,21 @@ export const listAgentConversationSummariesForUser = async (
 ) => {
   const page = await selectAgentConversationPage(prisma, input)
   if (!page) return null
-  const unread = await loadUnreadCountsByThread(prisma, page.rows.map((row) => row.id), input.userId)
+  const threadIds = page.rows.map((row) => row.id)
+  const [unread, sourceViews] = await Promise.all([
+    loadUnreadCountsByThread(prisma, threadIds, input.userId),
+    loadConversationSourceViews(prisma, { threadIds, viewer: {
+      isOrganizationAdmin: page.isOrganizationAdmin,
+      organizationId: input.organizationId, teamId: input.teamId, userId: input.userId,
+    } }),
+  ])
   return {
     data: await withTicketRefs(prisma, page.rows.map((row) => projectConversationSummary({
       agentId: row.agentId ?? input.agentId,
       row,
       lastActivityAt: page.lastActivityByThread.get(row.id) ?? null,
       unreadCount: unread.get(row.id) ?? 0,
+      sourceView: sourceViews.get(row.id),
     }))),
     meta: page.meta,
   }

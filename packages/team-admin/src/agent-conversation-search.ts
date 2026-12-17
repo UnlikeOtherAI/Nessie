@@ -17,7 +17,14 @@ import { CONVERSATION_SEARCH_MAX_CHARS } from '@nessie/schemas'
  *   message-search.ts`): a message carrying a disclosure basis is left out
  *   outright rather than evaluated, because a match on it would confirm words
  *   the reader may be shown only as withheld. Internal `system` rows (the
- *   assistant's kickoff prompts) never render and are left out too.
+ *   assistant's kickoff prompts) never render and are left out too;
+ * - the reader-dependent names the list projects (`extraArms`): a project
+ *   conversation by the name of a project this reader may open now
+ *   (`boundProjectSearchWhere`).
+ *
+ * The list itself requires something visible to have been said
+ * (`spokenThreadWhere`), so a title alone never finds a conversation nobody
+ * has spoken in.
  *
  * Callers AND this with the list's own access predicate. It is deliberately a
  * separate clause rather than spread into it: that predicate carries an `OR`
@@ -26,8 +33,12 @@ import { CONVERSATION_SEARCH_MAX_CHARS } from '@nessie/schemas'
 
 const contains = (value: string): Prisma.StringFilter => ({ contains: value, mode: 'insensitive' })
 
-export const buildConversationSearchWhere = (search: string): Prisma.ThreadWhereInput => ({
+export const buildConversationSearchWhere = (
+  search: string,
+  extraArms: readonly Prisma.ThreadWhereInput[] = [],
+): Prisma.ThreadWhereInput => ({
   OR: [
+    ...extraArms,
     { agentId: { not: null }, title: contains(search) },
     { agentId: null, channel: { label: contains(search) } },
     {

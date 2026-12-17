@@ -136,3 +136,25 @@ ALTER TABLE "threads" ADD COLUMN "work_kind" TEXT GENERATED ALWAYS AS (CASE
   WHEN "metadata" ? 'triggerId' AND "metadata" ? 'taskId' THEN 'ticket'
   WHEN "metadata" ? 'triggerId' AND "metadata" ? 'pageId' THEN 'document'
 END) STORED;
+
+-- A conversation is listed, ordered and counted by its newest message the feed
+-- draws (`feedVisibleMessageSql`). The predicate is the same text, literal for
+-- literal, so the planner can use this for "newest visible message of a
+-- thread" and for "has anything visible been said" without stepping over a
+-- silent schedule's hidden kickoffs. `test/feed-visible-message-db.test.ts`
+-- holds the two to one list of notices and kinds.
+CREATE INDEX "messages_feed_visible_thread_created_idx"
+  ON "messages" ("thread_id", "created_at" DESC, "id" DESC)
+  WHERE "deleted_at" IS NULL
+    AND ("role" <> 'system'
+      OR ("metadata" ->> 'channelAccess') IN ('requested', 'requestClosed', 'granted')
+      OR (("metadata" -> 'ticketWorkEvent') ->> 'kind') IN ('woken', 'stopped', 'document_woken', 'reminder_cancelled'));
+
+-- One agent DM's conversations, newest first, workspaces left out: the list
+-- a DM's own column and the Channels tree read.
+CREATE INDEX "threads_channel_agent_conversations_idx"
+  ON "threads" ("channel_id", "agent_id", "updated_at" DESC, "id" DESC)
+  WHERE "work_kind" IS NULL AND "agent_id" IS NOT NULL;
+
+-- The Tickets tab: one agent's work in one project.
+CREATE INDEX "agent_ticket_work_agent_id_project_id_idx" ON "agent_ticket_work" ("agent_id", "project_id");

@@ -7,6 +7,7 @@ export const AgentConversationSummarySchema = AgentConversationRecordSchema.pick
   agentId: true,
   title: true,
   titleIsDefault: true,
+  titleFrom: true,
   isGeneral: true,
   channel: true,
   lastActivityAt: true,

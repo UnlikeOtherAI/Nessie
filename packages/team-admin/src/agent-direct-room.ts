@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client'
 import { projectOwningTeamId } from '@nessie/db'
 import { soleReaderOfChannel } from '@nessie/runtime'
 import { parsePrivateAgentHomeKey, parseSharedAgentDmKey } from '@nessie/schemas'
@@ -46,6 +47,7 @@ const keyAgreesWithAgent = (dmKey: string | null, agentId: string): boolean => {
  * The one-person agent DM a channel is, with its agent and person; null for
  * any other room. The room is live (not deleted, not archived: an archived room
  * is hidden from every conversation list) and so is its one agent.
+ * `agentDirectRoomSql` is its SQL twin.
  */
 export const loadAgentDirectRoom = async (
   db: PrismaLike,
@@ -73,6 +75,66 @@ export const loadAgentDirectRoom = async (
   if (!teamId) return null
   return { agentId, channelId: channel.id, organizationId: channel.organizationId, personUserId, teamId }
 }
+
+/**
+ * `loadAgentDirectRoom` as SQL over a channel id, for counts over many rooms
+ * (`roomCountedThreadSql`): true exactly when that function returns a room.
+ * Clause by clause it asks the same:
+ *
+ * - the room is live and has a project, whose owning team exists
+ *   (`projectOwningTeamId`: the project's own team, else its first unmanaged
+ *   team);
+ * - the key names one person as `soleReaderCandidateOf` reads it — a
+ *   Personal Assistant's (`pa:{org}:{user}:{team}`) or global agent's
+ *   (`gagent:{slug}:{org}:{user}:{team}`) home of its system type, or with no
+ *   system type a private agent's home (`agent:{org}:{owner}:{agent}`) or a
+ *   shared-agent DM (`{org}:{team}:{person}:agent:{agent}`); no segment empty,
+ *   the organisation the room's own. An external agent's DM, a self-DM and a
+ *   group DM name nobody;
+ * - the membership is that person alone (`soleReaderOfChannel`);
+ * - exactly one agent is bound, no bound agent is deleted, and a key that names
+ *   its agent names that one (`keyAgreesWithAgent`).
+ *
+ * `test/room-counted-thread-db.test.ts` holds the two to one answer.
+ */
+export const agentDirectRoomSql = (channelId: Prisma.Sql): Prisma.Sql => Prisma.sql`EXISTS (
+  SELECT 1
+  FROM channels dm
+  CROSS JOIN LATERAL (SELECT string_to_array(dm.dm_key, ':') AS parts) k
+  CROSS JOIN LATERAL (SELECT
+    CASE
+      WHEN dm.system_channel_type = 'personal_assistant' THEN CASE
+        WHEN cardinality(k.parts) = 4 AND k.parts[1] = 'pa' AND k.parts[2] = dm.organization_id::text THEN k.parts[3] END
+      WHEN dm.system_channel_type = 'system_agent' THEN CASE
+        WHEN cardinality(k.parts) = 5 AND k.parts[1] = 'gagent' AND k.parts[3] = dm.organization_id::text THEN k.parts[4] END
+      WHEN dm.system_channel_type IS NULL THEN CASE
+        WHEN cardinality(k.parts) = 4 AND k.parts[1] = 'agent' AND k.parts[2] = dm.organization_id::text THEN k.parts[3]
+        WHEN cardinality(k.parts) = 5 AND k.parts[4] = 'agent' AND k.parts[1] = dm.organization_id::text THEN k.parts[3] END
+    END AS person,
+    CASE
+      WHEN cardinality(k.parts) = 4 AND k.parts[1] = 'agent' THEN k.parts[4]
+      WHEN cardinality(k.parts) = 5 AND k.parts[4] = 'agent' THEN k.parts[5]
+    END AS keyed_agent) who
+  CROSS JOIN LATERAL (SELECT
+      MIN(b.agent_id::text) AS agent_id,
+      COUNT(DISTINCT b.agent_id) AS agents,
+      COUNT(*) FILTER (WHERE a.deleted_at IS NOT NULL) AS deleted
+    FROM agent_bindings b JOIN agents a ON a.id = b.agent_id
+    WHERE b.channel_id = dm.id) bound
+  WHERE dm.id = ${channelId}
+    AND dm.deleted_at IS NULL
+    AND dm.archived_at IS NULL
+    AND dm.project_id IS NOT NULL
+    AND '' <> ALL (k.parts)
+    AND who.person IS NOT NULL
+    AND (SELECT COUNT(*) FROM channel_members cm WHERE cm.channel_id = dm.id) = 1
+    AND EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id = dm.id AND cm.user_id::text = who.person)
+    AND bound.agents = 1
+    AND bound.deleted = 0
+    AND (who.keyed_agent IS NULL OR who.keyed_agent = bound.agent_id)
+    AND EXISTS (SELECT 1 FROM projects p WHERE p.id = dm.project_id AND (p.team_id IS NOT NULL
+      OR EXISTS (SELECT 1 FROM teams ot WHERE ot.project_id = p.id AND NOT ot.system_managed)))
+)`
 
 /**
  * Whether this channel is this agent's DM with one person, and whose. Null for

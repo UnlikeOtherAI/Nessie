@@ -1,16 +1,14 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { TicketWorkThreadEventSchema } from '@nessie/schemas'
+
+import { feedVisibleMessageSql } from './feed-visible-message.js'
+import { roomCountedThreadSql } from './room-counted-thread.js'
 
 type ThreadUnreadRow = { thread_id: string; unread_count: bigint | number }
 
-// Internal kickoffs and tombstones cannot be read in a chat. Ticket work
-// events are the system-role exception: these rows are rendered in the feed.
+// Only what the feed draws can be unread (`feedVisibleMessageSql`); the rest
+// is this person's read state.
 export const unreadMessagePredicate = (userId: string): Prisma.Sql => Prisma.sql`
-  m.deleted_at IS NULL
-  AND (m.role <> 'system' OR m.metadata->>'channelAccess' IN ('requested', 'requestClosed', 'granted')
-    OR m.metadata->'ticketWorkEvent'->>'kind' IN (
-    ${Prisma.join(TicketWorkThreadEventSchema.options.map((option) => option.shape.kind.value))}
-  ))
+  ${feedVisibleMessageSql('m')}
   AND (manual_unread.message_id IS NOT NULL OR (
     m.created_at > cm.created_at
     AND (m.user_id IS NULL OR m.user_id <> ${userId}::uuid)
@@ -103,9 +101,11 @@ export const loadChannelUnreadCount = async (
   channelId: string,
   userId: string,
 ): Promise<number> => {
+  // The room's own total: an agent DM's workspace threads are left out
+  // (`roomCountedThreadSql`), their news counts under its card instead.
   const counts = await loadUnreadCounts(
     prisma,
-    Prisma.sql`t.channel_id = ${channelId}::uuid`,
+    Prisma.sql`t.channel_id = ${channelId}::uuid AND ${roomCountedThreadSql('t')}`,
     userId,
   )
   let total = 0

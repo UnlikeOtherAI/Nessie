@@ -313,6 +313,29 @@ describe('the name a send gives a conversation', () => {
     assert.equal(updated?.titleIsDefault, false)
   })
 
+  it('stores a typed name over a title taken from the source', () => {
+    const cached = record({ title: 'Scheduled updates', titleIsDefault: false, titleFrom: 'sourceLabel',
+      source: { kind: 'schedule' } })
+    const updated = applyConversationTitle(cached, 'Scheduled updates')
+    assert.equal(updated?.titleFrom, undefined, 'the same words, now stored')
+    assert.equal(updated?.title, 'Scheduled updates')
+  })
+
+  it('translates a source label by its kind and draws a project name as sent', async () => {
+    const original = i18n.language
+    try {
+      await i18n.changeLanguage('cs')
+      const label = record({ title: 'Scheduled updates', titleIsDefault: false, titleFrom: 'sourceLabel',
+        source: { kind: 'schedule' } })
+      assert.equal(conversationDisplayTitle(label), 'Plánované zprávy', 'translated by source.kind, never the default')
+      const project = record({ title: 'Launch', titleIsDefault: false, titleFrom: 'projectName',
+        source: { kind: 'project' } })
+      assert.equal(conversationDisplayTitle(project), 'Launch')
+    } finally {
+      await i18n.changeLanguage(original)
+    }
+  })
+
   it('keeps an authored title identical to the default and translates only the generated one', async () => {
     const original = i18n.language
     try {

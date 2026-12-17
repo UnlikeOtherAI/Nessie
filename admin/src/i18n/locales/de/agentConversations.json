@@ -1,6 +1,14 @@
 {
   "starting": "Wird gestartet…",
   "newConversation": "Neue Unterhaltung",
+  "source": {
+    "schedule": "Geplante Updates",
+    "event": "Ereignis-Updates",
+    "project": "Projektarbeit",
+    "workflow": "Workflow-Updates",
+    "crm_watches": "Beobachtete Einträge",
+    "newsletter_subscribers": "Newsletter-Abonnenten"
+  },
   "home": {
     "starterQuestion": "Wobei kannst du mir helfen?",
     "talkWith": "Mit {{name}} sprechen",
@@ -61,6 +69,7 @@
     "loadedSoFar": "Bisher geladen: {{value}}",
     "tickets": "Tickets",
     "documents": "Dokumente",
+    "events": "Ereignisse",
     "loading": "Wird geladen…",
     "showOlder": "Ältere anzeigen",
     "showMore": "Mehr anzeigen",

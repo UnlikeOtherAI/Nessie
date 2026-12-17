@@ -95,6 +95,8 @@ export const registerAgentConversationRoutes = (
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       search: query.q,
+      filter: { bound: query.bound, work: query.work, projectId: query.projectId },
+      isOrganizationAdmin: isAdminActor(actorContext),
       userId: actorContext.actor.actorId,
     })
     // Null, not an empty page: an agent this person cannot see must not be

@@ -1,0 +1,163 @@
+/**
+ * EXPLAIN for the agent conversation list and "One place counts"
+ * (docs/plans/2026-12-17-agent-conversation-organisation.md), at the scale the
+ * reviewers asked about: one agent DM with 5,000 spoken conversations, 500
+ * ticket workspaces, and a silent schedule conversation holding 35,000 hidden
+ * kickoffs.
+ *
+ * It decides which of the three indexes migration
+ * `20261218050000_agent_conversation_sources` adds stay: every read the list,
+ * the unread count and the recency make is captured from Prisma's query log
+ * and explained with all indexes present, then with each of the three dropped
+ * inside a rolled-back transaction. An index whose removal changes no plan and
+ * no time is not justified.
+ *
+ * It also checks the generated column the filters now read: no thread owned by
+ * ticket work or an event subject has `work_kind` NULL.
+ *
+ * Run it only against a throwaway database with every migration applied; it
+ * writes ~45,000 rows into a fresh organisation and deletes it afterwards.
+ *
+ *   DATABASE_URL=postgresql://…/throwaway pnpm --filter @nessie/team-admin exec \
+ *     tsx scripts/explain-agent-conversation-list.ts
+ */
+import { randomUUID } from 'node:crypto'
+
+import { PrismaClient } from '@prisma/client'
+
+import { listAgentConversationsForUser } from '../src/agent-conversation-tickets.js'
+import { loadLastMessageAtByChannel } from '../src/channel-records.js'
+import { loadChannelUnreadCount } from '../src/message-unread.js'
+import { loadRoomCountedThreadIds } from '../src/room-counted-thread.js'
+import { cleanupSourceRoom, createSourceTrigger, seedSourceRoom } from '../test/agent-source-conversation-fixture.js'
+
+const INDEXES = [
+  'messages_feed_visible_thread_created_idx',
+  'threads_channel_agent_conversations_idx',
+  'agent_ticket_work_agent_id_project_id_idx',
+] as const
+
+const CONVERSATIONS = 5_000
+const TICKETS = 500
+const KICKOFFS = 35_000
+const CHUNK = 5_000
+
+type Captured = { label: string; query: string; params: unknown[] }
+
+const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
+let capturing: string | null = null
+const captured: Captured[] = []
+prisma.$on('query', (event) => {
+  if (!capturing || event.query.startsWith('EXPLAIN')) return
+  captured.push({ label: capturing, query: event.query, params: JSON.parse(event.params) as unknown[] })
+})
+
+const capture = async (label: string, read: () => Promise<unknown>) => {
+  capturing = label
+  try { await read() } finally { capturing = null }
+}
+
+const inChunks = async <T>(rows: T[], write: (chunk: T[]) => Promise<unknown>) => {
+  for (let at = 0; at < rows.length; at += CHUNK) await write(rows.slice(at, at + CHUNK))
+}
+
+const explain = async (entry: Captured, drop: string | null): Promise<{ ms: number; plan: string }> => {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      if (drop) await tx.$executeRawUnsafe(`DROP INDEX "${drop}"`)
+      const rows = await tx.$queryRawUnsafe<Array<{ 'QUERY PLAN': unknown }>>(
+        `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${entry.query}`, ...entry.params)
+      const [root] = rows[0]!['QUERY PLAN'] as Array<{ 'Execution Time': number; Plan: unknown }>
+      throw new Rollback({ ms: root!['Execution Time'], plan: JSON.stringify(root!.Plan) })
+    }, { timeout: 120_000 })
+  } catch (error) {
+    if (error instanceof Rollback) return error.result
+    return { ms: Number.NaN, plan: `could not explain: ${error instanceof Error ? error.message : String(error)}` }
+  }
+}
+
+class Rollback extends Error {
+  constructor(readonly result: { ms: number; plan: string }) { super('rollback') }
+}
+
+const indexesIn = (plan: string): string[] =>
+  [...new Set([...plan.matchAll(/"Index Name":"([^"]+)"/g)].map((match) => match[1]!))]
+
+const main = async () => {
+  const seed = await seedSourceRoom(prisma)
+  try {
+    await prisma.agent.update({ where: { id: seed.agentId }, data: { teamId: seed.teamId } })
+    await prisma.teamMember.create({ data: { teamId: seed.teamId, userId: seed.personId, role: 'member' } })
+    const start = Date.parse('2026-01-01T00:00:00Z')
+
+    const conversations = Array.from({ length: CONVERSATIONS }, (_, index) => ({
+      id: randomUUID(), channelId: seed.dmId, agentId: seed.agentId, startedByUserId: seed.personId,
+      title: `Conversation ${index}`, updatedAt: new Date(start + index * 60_000),
+    }))
+    await inChunks(conversations, (chunk) => prisma.thread.createMany({ data: chunk }))
+    await inChunks(conversations.map((thread, index) => ({
+      threadId: thread.id, role: 'user' as const, content: 'hello', createdAt: new Date(start + index * 60_000),
+    })), (chunk) => prisma.message.createMany({ data: chunk }))
+
+    const trigger = await createSourceTrigger(prisma, seed, { type: 'event', config: {}, name: 'Tickets' })
+    for (let index = 0; index < TICKETS; index += 1) {
+      const task = await prisma.task.create({ data: {
+        organizationId: seed.organizationId, projectId: seed.projectId, title: `Ticket ${index}`,
+      } })
+      const thread = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId,
+        metadata: { triggerId: trigger.id, taskId: task.id } } })
+      await prisma.agentTicketWork.create({ data: {
+        organizationId: seed.organizationId, agentId: seed.agentId, taskId: task.id, projectId: seed.projectId,
+        threadId: thread.id, triggerId: trigger.id, status: 'active',
+      } })
+      await prisma.message.create({ data: { threadId: thread.id, role: 'assistant', content: 'Working on it.' } })
+    }
+
+    const silent = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId,
+      startedByUserId: seed.personId } })
+    await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId, reportThreadId: silent.id })
+    await inChunks(Array.from({ length: KICKOFFS }, (_, index) => ({
+      threadId: silent.id, role: 'system' as const, content: 'Run the check.',
+      createdAt: new Date(start + (CONVERSATIONS + index) * 60_000),
+    })), (chunk) => prisma.message.createMany({ data: chunk }))
+    await prisma.$executeRawUnsafe('ANALYZE threads, messages, agent_ticket_work, channels, agent_bindings')
+
+    const viewer = { agentId: seed.agentId, organizationId: seed.organizationId, teamId: seed.teamId,
+      userId: seed.personId }
+    await capture('list: the DM, first page', () => listAgentConversationsForUser(prisma, { ...viewer,
+      channelId: seed.dmId, limit: 30 }))
+    await capture('list: every room, first page', () => listAgentConversationsForUser(prisma, { ...viewer, limit: 30 }))
+    await capture('list: Tickets tab', () => listAgentConversationsForUser(prisma, { ...viewer, limit: 30,
+      filter: { work: 'ticket' } }))
+    await capture('list: Ongoing', () => listAgentConversationsForUser(prisma, { ...viewer, channelId: seed.dmId,
+      limit: 30, filter: { bound: 'only' } }))
+    await capture('room unread', () => loadChannelUnreadCount(prisma, seed.dmId, seed.personId))
+    await capture('room recency', () => loadLastMessageAtByChannel(prisma, [seed.dmId]))
+    const threadIds = (await prisma.thread.findMany({ where: { channelId: seed.dmId }, select: { id: true } }))
+      .map((row) => row.id)
+    await capture('room-counted threads', () => loadRoomCountedThreadIds(prisma, threadIds))
+
+    for (const entry of captured) {
+      const base = await explain(entry, null)
+      console.log(`\n## ${entry.label} — ${base.ms.toFixed(1)} ms, indexes ${indexesIn(base.plan).join(', ') || 'none'}`)
+      console.log(entry.query.slice(0, 400))
+      for (const index of INDEXES) {
+        const without = await explain(entry, index)
+        const changed = without.plan !== base.plan
+        console.log(`  without ${index}: ${without.ms.toFixed(1)} ms${changed ? ' (plan changed)' : ''}`)
+      }
+    }
+
+    const [unmarked] = await prisma.$queryRawUnsafe<Array<{ count: bigint }>>(`
+      SELECT COUNT(*) AS count FROM threads t
+      WHERE t.work_kind IS NULL AND (
+        EXISTS (SELECT 1 FROM agent_ticket_work w WHERE w.thread_id = t.id)
+        OR EXISTS (SELECT 1 FROM agent_trigger_subject_threads s WHERE s.thread_id = t.id))`)
+    console.log(`\nOwned threads with work_kind NULL (whole database, must be 0): ${unmarked?.count ?? 'unknown'}`)
+  } finally {
+    await cleanupSourceRoom(prisma, seed)
+    await prisma.$disconnect()
+  }
+}
+
+await main()

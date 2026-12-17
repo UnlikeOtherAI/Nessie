@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 
 import type { PrismaLike } from './agent-conversation-access.js'
 import { isStandingTrigger, standingTriggerWhere, type SourceTriggerCandidate } from './agent-source-trigger.js'
@@ -37,25 +37,14 @@ export const isThreadReportedInto = async (db: PrismaLike, threadId: string): Pr
   await db.thread.count({ where: { id: threadId, AND: [reportedIntoThreadWhere()] } }) > 0
 
 /**
- * Not a workspace: `threads.work_kind` is NULL and no ticket or subject row
- * owns the thread. The generated column cannot be filtered through Prisma, so
- * its markers are restated here (a key that is absent or JSON null reads as
- * absent; no writer stores one as null).
+ * Not a workspace: `threads.work_kind` is NULL. The generated column is
+ * computed from the marker every workspace writer stores
+ * (`ensureTicketWorkThread`, `ensureSubjectThread`, the document review
+ * thread), and every `agent_ticket_work` and `agent_trigger_subject_threads`
+ * row names a thread one of those writers made, so the column alone says what
+ * the metadata and the ownership tables said, on an index.
  */
-export const notWorkspaceThreadWhere: Prisma.ThreadWhereInput = {
-  AND: [
-    { ticketWork: { none: {} } },
-    { internalEventSubjects: { none: {} } },
-    { metadata: { path: ['internalEvent'], equals: Prisma.AnyNull } },
-    { OR: [
-      { metadata: { path: ['triggerId'], equals: Prisma.AnyNull } },
-      { AND: [
-        { metadata: { path: ['taskId'], equals: Prisma.AnyNull } },
-        { metadata: { path: ['pageId'], equals: Prisma.AnyNull } },
-      ] },
-    ] },
-  ],
-}
+export const notWorkspaceThreadWhere: Prisma.ThreadWhereInput = { workKind: null }
 
 /**
  * The thread `threadId` if automatic naming may title it: a conversation with

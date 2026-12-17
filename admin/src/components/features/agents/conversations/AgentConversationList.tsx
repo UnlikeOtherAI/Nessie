@@ -27,7 +27,10 @@ import {
 } from '../../../../facades/agents/conversations/conversation-presentation'
 import { conversationBodyLine, conversationListCadence } from './conversation-status'
 import { communicationPath, useAgentCommunications } from '../../../../facades/agents/communications'
-import { useAgentConversationRows } from '../../../../facades/agents/conversations/useAgentConversationRows'
+import {
+  useAgentConversationRows, type WorkFold, type WorkFoldKind,
+} from '../../../../facades/agents/conversations/useAgentConversationRows'
+import { conversationListState } from '../../../../facades/agents/conversations/conversation-list-state'
 
 /**
  * Each presentation's row id. The column's are its own: an agent DM can show
@@ -160,31 +163,37 @@ export const AgentConversationList = ({
   const prewarm = usePrewarm()
   const {
     conversations,
-    documents: documentRows,
-    documentsOnScreen,
+    folds,
     others: otherRows,
     query,
     searching,
-    tickets: ticketRows,
-    ticketsOnScreen,
   } = useAgentConversationRows({
     activeThreadId, agentId, hideEmptyRooms, pageSize, refetchInterval, roomId, search,
   })
-  const [ticketsOpen, setTicketsOpen] = useState<boolean | null>(null)
-  const [documentsOpen, setDocumentsOpen] = useState<boolean | null>(null)
+  const [foldOpen, setFoldOpen] = useState<Partial<Record<WorkFoldKind, boolean>>>({})
 
   const communications = useAgentCommunications(agentId, {
     enabled: roomId === null, pageSize, search,
   })
   const exchangeRows = roomId === null ? communications.items : []
-  const exchangesPending = roomId === null && communications.isPending
-  const exchangesFailed = roomId === null && communications.isError
+  // Across every room each fold is its own query: the page is loading, failed
+  // or empty only as all of them together are, chats, tickets, documents and
+  // events alike, searching or not.
+  const ownFolds = folds.filter((fold) => fold.query !== query)
+  const state = conversationListState([
+    { isPending: query.isPending, isError: query.isError, hasNextPage: query.hasNextPage,
+      rowCount: conversations.length },
+    ...(roomId === null ? [{ isPending: communications.isPending, isError: communications.isError,
+      hasNextPage: communications.hasNextPage, rowCount: exchangeRows.length }] : []),
+    ...ownFolds.map((fold) => ({ isPending: fold.query.isPending, isError: fold.query.isError,
+      hasNextPage: fold.query.hasNextPage, rowCount: fold.rows.length })),
+  ])
 
-  if (query.isPending || exchangesPending) {
+  if (state === 'pending') {
     return <Skeleton className="p-3" count={3} variant="list" />
   }
 
-  if (query.isError || exchangesFailed) {
+  if (state === 'error') {
     return (
       <div className="p-3">
         <Notice role="alert" size="sm" tone="danger">
@@ -192,7 +201,11 @@ export const AgentConversationList = ({
             <span>{t('list.loadFailed')}</span>
             <button
               className="admin-button admin-button-secondary admin-button-compact"
-              onClick={() => { void query.refetch(); void communications.refetch() }}
+              onClick={() => {
+                void query.refetch()
+                void communications.refetch()
+                for (const fold of ownFolds) void fold.query.refetch()
+              }}
               type="button"
             >
               {t('list.tryAgain')}
@@ -203,8 +216,7 @@ export const AgentConversationList = ({
     )
   }
 
-  if (conversations.length === 0 && exchangeRows.length === 0
-    && !query.hasNextPage && !(roomId === null && communications.hasNextPage)) {
+  if (state === 'empty') {
     return (
       <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">
         {searching ? t('list.noMatches') : t('list.empty')}
@@ -374,61 +386,63 @@ export const AgentConversationList = ({
   ].sort((left, right) => (right.at ?? '').localeCompare(left.at ?? '') || left.id.localeCompare(right.id))
 
   // Ticket work threads fold under Tickets, document review threads under
-  // Documents; everything else lists as before.
-  const fold = (input: {
-    label: string
-    open: boolean
-    rows: AgentConversationRecord[]
-    setOpen: (open: boolean) => void
-    testId: string
-  }) => (input.rows.length > 0 ? (
-    <div className="flex flex-col" data-testid={input.testId}>
-      <button
-        aria-expanded={input.open}
-        className={FOLD_CLASSES[presentation]}
-        onClick={() => input.setOpen(!input.open)}
-        type="button"
-      >
-        <Icon name={input.open ? 'chevronDown' : 'chevronRight'} size="xs" />
-        {/* Sized here: `button { font: inherit }` outranks a size on the button. */}
-        <span className={presentation === 'column' ? 'flex-1 text-xs' : 'flex-1'}>{input.label}</span>
-        {/* Counted over the rows loaded so far: more may sit behind "Show older". */}
-        <span
-          className="font-normal normal-case tracking-normal"
-          title={query.hasNextPage
-            ? t('list.loadedSoFar', { value: input.rows.length }) : undefined}
+  // Documents, event subject threads under Events; everything else lists as
+  // before. A fold with its own query counts and pages from it.
+  const renderFold = (fold: WorkFold) => {
+    const ownQuery = fold.query !== query
+    const more = fold.query.hasNextPage
+    // A search opens every fold: a match nobody can see is not a match.
+    const open = foldOpen[fold.kind] ?? (searching || fold.onScreen)
+    if (fold.rows.length === 0) return null
+    return (
+      <div className="flex flex-col" data-testid={`agent-conversation-${fold.kind}s`} key={fold.kind}>
+        <button
+          aria-expanded={open}
+          className={FOLD_CLASSES[presentation]}
+          onClick={() => setFoldOpen((current) => ({ ...current, [fold.kind]: !open }))}
+          type="button"
         >
-          {input.rows.length}{query.hasNextPage ? '+' : ''}
-        </span>
-      </button>
-      {input.open ? (
-        <div className="flex flex-col" role="list">
-          {input.rows.map(renderRow)}
-        </div>
-      ) : null}
-    </div>
-  ) : null)
+          <Icon name={open ? 'chevronDown' : 'chevronRight'} size="xs" />
+          {/* Sized here: `button { font: inherit }` outranks a size on the button. */}
+          <span className={presentation === 'column' ? 'flex-1 text-xs' : 'flex-1'}>{t(`list.${fold.kind}s`)}</span>
+          {/* Counted over the rows loaded so far: more may sit behind "Show more". */}
+          <span
+            className="font-normal normal-case tracking-normal"
+            title={more ? t('list.loadedSoFar', { value: fold.rows.length }) : undefined}
+          >
+            {fold.rows.length}{more ? '+' : ''}
+          </span>
+        </button>
+        {open ? (
+          <div className="flex flex-col" role="list">
+            {fold.rows.map(renderRow)}
+          </div>
+        ) : null}
+        {open && ownQuery && more ? (
+          <div className={presentation === 'column' ? '' : 'p-3'}>
+            <button
+              className={presentation === 'column'
+                ? 'flex w-full rounded-lg px-2 py-1.5 text-left text-[color:var(--tx2)] hover:bg-[color:var(--conversations-row-hover)] hover:text-[color:var(--tx)] disabled:text-[color:var(--tx3)]'
+                : 'admin-button admin-button-secondary admin-button-compact'}
+              data-testid={`agent-conversation-${fold.kind}s-more`}
+              disabled={fold.query.isFetchingNextPage}
+              onClick={() => { void fold.query.fetchNextPage() }}
+              type="button"
+            >
+              {fold.query.isFetchingNextPage ? t('list.loading') : t('list.showMore')}
+            </button>
+          </div>
+        ) : null}
+      </div>
+    )
+  }
 
   return (
     <div className="flex select-none flex-col">
       <div className="flex flex-col" role="list">
         {ordinary.map((row) => row.render())}
       </div>
-      {/* A search opens both folds: a match nobody can see is not a match. */}
-      {fold({
-        label: t('list.tickets'),
-        open: ticketsOpen ?? (searching || ticketsOnScreen),
-        rows: ticketRows,
-        setOpen: setTicketsOpen,
-        testId: 'agent-conversation-tickets',
-      })}
-      {fold({
-        label: t('list.documents'),
-        open: documentsOpen ?? (searching || documentsOnScreen),
-        rows: documentRows,
-        setOpen: setDocumentsOpen,
-        testId: 'agent-conversation-documents',
-      })}
+      {folds.map(renderFold)}
       {query.hasNextPage || (roomId === null && communications.hasNextPage) ? (
         // The column's pager is one more quiet row, muted like a chat app's
         // "Show more"; it takes its type from the list around it, since the

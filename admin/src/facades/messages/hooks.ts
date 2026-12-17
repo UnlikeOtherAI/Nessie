@@ -26,13 +26,20 @@ export interface SendMessageResponse {
   conversationTitle?: string
 }
 
-export const applyConversationTitle = <Record extends { title: string; titleIsDefault: boolean }>(
+/**
+ * A conversation's stored title, written into a cached record: no longer the
+ * default, and no longer a title taken from its source (`titleFrom`).
+ */
+export const applyConversationTitle = <Record extends {
+  title: string; titleIsDefault: boolean; titleFrom?: 'sourceLabel' | 'projectName' | undefined
+}>(
   cached: Record | undefined,
   title: string | undefined,
 ): Record | undefined => {
   if (!title || cached === undefined) return cached
-  if (cached.title === title && !cached.titleIsDefault) return cached
-  return { ...cached, title, titleIsDefault: false }
+  if (cached.title === title && !cached.titleIsDefault && !cached.titleFrom) return cached
+  const { titleFrom: _derived, ...stored } = cached
+  return { ...stored, title, titleIsDefault: false } as Record
 }
 
 export interface SendMessageThreadExtras {

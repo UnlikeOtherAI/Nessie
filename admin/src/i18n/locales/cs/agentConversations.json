@@ -1,6 +1,14 @@
 {
   "starting": "Zahajování…",
   "newConversation": "Nová konverzace",
+  "source": {
+    "schedule": "Plánované zprávy",
+    "event": "Zprávy o událostech",
+    "project": "Práce na projektu",
+    "workflow": "Zprávy z workflow",
+    "crm_watches": "Sledované záznamy",
+    "newsletter_subscribers": "Odběratelé newsletteru"
+  },
   "home": {
     "starterQuestion": "S čím mi můžeš pomoci?",
     "talkWith": "{{name}} — konverzace",
@@ -61,6 +69,7 @@
     "loadedSoFar": "Dosud načteno: {{value}}",
     "tickets": "Úkoly",
     "documents": "Dokumenty",
+    "events": "Události",
     "loading": "Načítání…",
     "showOlder": "Zobrazit starší",
     "showMore": "Zobrazit další",

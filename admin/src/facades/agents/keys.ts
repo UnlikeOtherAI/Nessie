@@ -40,8 +40,10 @@ export const agentKeys = {
   // never re-reads every page of a list somebody has scrolled.
   latestConversation: (agentId: string, channelId: string) =>
     ['agents', agentId, 'conversations', 'latest', channelId] as const,
-  browsedConversations: (agentId: string, pageSize: number | null, search = '') =>
-    ['agents', agentId, 'conversations', 'browse', pageSize, search] as const,
+  // `work` names the workspace threads the agent's Activity page folds
+  // (ticket work, document reviews, event subjects); absent, the conversations themselves.
+  browsedConversations: (agentId: string, pageSize: number | null, search = '', work = '') =>
+    ['agents', agentId, 'conversations', 'browse', pageSize, search, work] as const,
   communications: (agentId?: string, search = '') => ['agents', agentId, 'communications', search] as const,
   communication: (agentId?: string, communicationId?: string) =>
     ['agents', agentId, 'communication', communicationId] as const,

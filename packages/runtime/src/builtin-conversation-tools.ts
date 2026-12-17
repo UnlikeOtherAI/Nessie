@@ -59,6 +59,8 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'List Agent Conversations',
     description:
       'List permitted conversations with an agent, newest activity first, with status and ids. '
+      + 'Each row says what reports into it, if anything. Ticket, document and event work threads '
+      + 'are left out unless `work` names them. '
       + 'Private rows omit titles and room names; read a conversation for its contents. '
       + 'Search covers public conversations only. Use returned ids rather than guessing.',
     parameters: {
@@ -73,6 +75,17 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'string',
           description: 'Search public conversation titles or messages. Omit to list private conversations too.',
         },
+        bound: {
+          type: 'string',
+          enum: ['only', 'exclude'],
+          description: 'only: conversations a schedule, event or other source reports into; exclude: the other chats.',
+        },
+        work: {
+          type: 'string',
+          enum: ['ticket', 'document', 'event'],
+          description: 'List the agent\'s work threads of this kind instead of conversations.',
+        },
+        projectId: { type: 'string', description: 'With work=ticket: only this project\'s ticket threads.' },
       },
       required: [],
     },
