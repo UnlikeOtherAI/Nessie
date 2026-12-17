@@ -210,7 +210,8 @@ runDatabaseTest('a human saving after the worker read wins, including an unrelat
   const versions = await prisma.knowledgePageVersion.findMany({ where: { pageId } })
   assert.deepEqual(versions.map(version => [version.id, version.draftRevision]), [[original.id, 1]])
   const attachments = await prisma.attachment.findMany({ where: { organizationId }, select: { id: true } })
-  assert.deepEqual(new Set(attachments.map(file => file.id)), new Set([original.attachmentId, versions[0]?.attachmentId]))
+  const expectedAttachments = new Set([original.attachmentId, versions[0]?.attachmentId])
+  assert.deepEqual(new Set(attachments.map(file => file.id)), expectedAttachments)
   assert.ok((await chat.call('kb_page_read', { pageId })).includes(current))
 })
 

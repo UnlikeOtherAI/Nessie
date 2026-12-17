@@ -156,7 +156,8 @@ export const writeFolderSyncDocument = async (
         } else {
           const base = body.baseVersionId
             ? await tx.knowledgePageVersion.findFirst({
-              where: { id: body.baseVersionId, pageId: body.pageId }, select: { id: true, body: true, draftRevision: true },
+              where: { id: body.baseVersionId, pageId: body.pageId },
+              select: { id: true, body: true, draftRevision: true },
             })
             : null
           if (body.baseVersionId && !base) throw new BaseUnknown()

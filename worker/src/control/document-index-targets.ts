@@ -8,7 +8,8 @@ export const readIndexableFilePage = (db: Pick<Prisma.TransactionClient, 'knowle
   payload: { pageId: string; organizationId: string }) =>
   db.knowledgePage.findFirst({ where: filePage(payload),
     select: { id: true, organizationId: true, projectId: true, teamId: true, channelId: true,
-      threadId: true, userId: true, visibility: true, sensitivityTier: true, privateToAgentId: true, taskId: true, publishedVersionId: true } })
+      threadId: true, userId: true, visibility: true, sensitivityTier: true, privateToAgentId: true,
+      taskId: true, publishedVersionId: true } })
 
 /** Index the requested revision and any current or published rendition of the same bytes. */
 export const lockFileIndexTargets = async (

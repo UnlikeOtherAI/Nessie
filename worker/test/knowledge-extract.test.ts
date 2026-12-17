@@ -103,7 +103,9 @@ const buildPrismaStub = (opts: PrismaStubOpts): PrismaClient => {
     },
     $transaction: async (fn: (tx: unknown) => Promise<void>) => {
       const tx = {
-        knowledgePage: { findFirst: async () => opts.page && { ...opts.page, publishedVersionId: opts.publishedVersionId } },
+        knowledgePage: {
+          findFirst: async () => opts.page && { ...opts.page, publishedVersionId: opts.publishedVersionId },
+        },
         knowledgePageVersion: {
           findFirst: async () => opts.renamedHead ?? { id: VERSION_ID },
           findMany: async ({ where }: { where: { id: { in: string[] }; attachmentId: string } }) =>

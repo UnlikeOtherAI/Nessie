@@ -69,7 +69,8 @@ dbTest('a document write answers written, already_current or remote_only by hash
     assert.equal(written.page.head?.versionId, head.versionId)
     assert.equal(written.page.head?.contentHash, hashOf(head.body!))
     const journal = await prisma.knowledgeChangeJournal.findFirst({
-      where: { pageId: doc.id, versionId: head.versionId, revision: head.revision }, select: { actorExecutorId: true, kind: true },
+      where: { pageId: doc.id, versionId: head.versionId, revision: head.revision },
+      select: { actorExecutorId: true, kind: true },
     })
     assert.deepEqual(journal, { actorExecutorId: world.executorId, kind: 'version_created' }, 'the echo key is set')
 
