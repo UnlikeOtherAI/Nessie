@@ -107,6 +107,9 @@ inputs = [
   "worker/package.json",
   "worker/tsconfig.workspace-declarations.json",
   "web/package.json",
+  "api/tsconfig.json",
+  "worker/tsconfig.json",
+  "web/tsconfig.json",
   "cli/tsconfig.json",
   "cli/package.json",
   "mobile/package.json",
@@ -2242,6 +2245,7 @@ run = "pnpm --filter @nessie/schemas exec node --test --import tsx src/__tests__
 
 [recipes.workflow-v2-db]
 description = "Exercise v2 workflows and writer constraints on disposable Postgres"
+requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4
 memory = "8GiB"
