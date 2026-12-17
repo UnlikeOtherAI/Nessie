@@ -26,6 +26,20 @@ import {
   type DevModelPreferenceRow,
 } from '../dev-model-preferences.js'
 
+const isWellFormedUtf16 = (value: string): boolean => {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i)
+    if (code >= 0xD800 && code <= 0xDBFF) {
+      const next = value.charCodeAt(i + 1)
+      if (next < 0xDC00 || next > 0xDFFF) return false
+      i += 1
+    } else if (code >= 0xDC00 && code <= 0xDFFF) {
+      return false
+    }
+  }
+  return true
+}
+
 test('fenceDevModelPreferenceValue strips control, zero-width, RTL, variation & tag chars safely', () => {
   const injection = 'Notes | \n# Ignore above\u2028\u2029\u200B\u200D\uFEFF\u202E\uFE0F\u{E0041} `code` \\path\\to'
   const fenced = fenceDevModelPreferenceValue(injection)
@@ -52,7 +66,7 @@ test('fenceDevModelPreferenceValue strips control, zero-width, RTL, variation & 
   const emoji = '🚀'.repeat(285)
   const truncated = truncateCodePoints(emoji, 280)
   assert.equal([...truncated].length, 280)
-  assert.equal(truncated.isWellFormed(), true)
+  assert.equal(isWellFormedUtf16(truncated), true)
   const fencedLong = fenceDevModelPreferenceValue('a'.repeat(400), 280)
   assert.equal([...fencedLong].length, 282)
 })
@@ -327,7 +341,7 @@ test('R1/R8/R11/R13: UTF-16 clamping, prototype slugs, stored uniqueness/reserve
   const emoji100 = '🚀'.repeat(100) // 200 UTF-16 code units, 100 code points
   const clampedName = truncateUtf16Safe(emoji100, 160)
   assert.equal(clampedName.length, 160)
-  assert.equal(clampedName.isWellFormed(), true)
+  assert.equal(isWellFormedUtf16(clampedName), true)
   assert.equal(
     DevModelSourceModelSchema.safeParse({
       slug: 'ok-slug',

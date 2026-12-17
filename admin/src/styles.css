@@ -234,8 +234,6 @@
   --warning-border: rgba(245, 158, 11, 0.35); --warning-text: #fde68a; --info: #38bdf8; --info-soft: rgba(56, 189, 248, 0.15);
   --info-border: rgba(56, 189, 248, 0.4); --info-text: #7dd3fc; --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
   --overlay-strong: rgba(255, 255, 255, 0.2); --scrim-weak: rgba(0, 0, 0, 0.1); --scrim: rgba(0, 0, 0, 0.2); --scrim-strong: rgba(0, 0, 0, 0.5);
-  --brand-anthropic: #e58a6c; --brand-google-1: #34d399; --brand-google-2: #fbbf24; --brand-google-3: #f87171;
-  --brand-google-4: #60a5fa; --brand-google-5: #3b82f6; --brand-muse-start: #3b82f6; --brand-muse-end: #60a5fa;
 }
 
 [data-theme="daylight"] {
@@ -285,8 +283,6 @@
   --warning-border: rgba(245, 158, 11, 0.35); --warning-text: #fde68a; --info: #14b8a6; --info-soft: rgba(20, 184, 166, 0.15);
   --info-border: rgba(20, 184, 166, 0.4); --info-text: #5eead4; --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
   --overlay-strong: rgba(255, 255, 255, 0.2); --scrim-weak: rgba(0, 0, 0, 0.1); --scrim: rgba(0, 0, 0, 0.2); --scrim-strong: rgba(0, 0, 0, 0.5);
-  --brand-anthropic: #e58a6c; --brand-google-1: #34d399; --brand-google-2: #fbbf24; --brand-google-3: #f87171;
-  --brand-google-4: #60a5fa; --brand-google-5: #3b82f6; --brand-muse-start: #3b82f6; --brand-muse-end: #60a5fa;
 }
 
 [data-theme="ocean"] {
@@ -303,8 +299,6 @@
   --warning-border: rgba(245, 158, 11, 0.35); --warning-text: #fde68a; --info: #38bdf8; --info-soft: rgba(56, 189, 248, 0.15);
   --info-border: rgba(56, 189, 248, 0.4); --info-text: #7dd3fc; --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
   --overlay-strong: rgba(255, 255, 255, 0.2); --scrim-weak: rgba(0, 0, 0, 0.1); --scrim: rgba(0, 0, 0, 0.2); --scrim-strong: rgba(0, 0, 0, 0.5);
-  --brand-anthropic: #e58a6c; --brand-google-1: #34d399; --brand-google-2: #fbbf24; --brand-google-3: #f87171;
-  --brand-google-4: #60a5fa; --brand-google-5: #3b82f6; --brand-muse-start: #3b82f6; --brand-muse-end: #60a5fa;
 }
 
 [data-theme="sunset"] {
@@ -321,8 +315,6 @@
   --warning-border: rgba(245, 158, 11, 0.35); --warning-text: #fed7aa; --info: #38bdf8; --info-soft: rgba(56, 189, 248, 0.15);
   --info-border: rgba(56, 189, 248, 0.4); --info-text: #7dd3fc; --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
   --overlay-strong: rgba(255, 255, 255, 0.2); --scrim-weak: rgba(0, 0, 0, 0.1); --scrim: rgba(0, 0, 0, 0.2); --scrim-strong: rgba(0, 0, 0, 0.5);
-  --brand-anthropic: #e58a6c; --brand-google-1: #34d399; --brand-google-2: #fbbf24; --brand-google-3: #f87171;
-  --brand-google-4: #60a5fa; --brand-google-5: #3b82f6; --brand-muse-start: #3b82f6; --brand-muse-end: #60a5fa;
 }
 
 [data-theme="rose"] {
@@ -339,8 +331,6 @@
   --warning-border: rgba(245, 158, 11, 0.35); --warning-text: #fde68a; --info: #38bdf8; --info-soft: rgba(56, 189, 248, 0.15);
   --info-border: rgba(56, 189, 248, 0.4); --info-text: #7dd3fc; --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
   --overlay-strong: rgba(255, 255, 255, 0.2); --scrim-weak: rgba(0, 0, 0, 0.1); --scrim: rgba(0, 0, 0, 0.2); --scrim-strong: rgba(0, 0, 0, 0.5);
-  --brand-anthropic: #e58a6c; --brand-google-1: #34d399; --brand-google-2: #fbbf24; --brand-google-3: #f87171;
-  --brand-google-4: #60a5fa; --brand-google-5: #3b82f6; --brand-muse-start: #3b82f6; --brand-muse-end: #60a5fa;
 }
 
 [data-theme="graphite"] {
@@ -357,6 +347,15 @@
   --warning-border: rgba(245, 158, 11, 0.35); --warning-text: #fde68a; --info: #38bdf8; --info-soft: rgba(56, 189, 248, 0.15);
   --info-border: rgba(56, 189, 248, 0.4); --info-text: #7dd3fc; --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
   --overlay-strong: rgba(255, 255, 255, 0.2); --scrim-weak: rgba(0, 0, 0, 0.1); --scrim: rgba(0, 0, 0, 0.2); --scrim-strong: rgba(0, 0, 0, 0.5);
+}
+
+/* Vendor brand mark colours stay outside per-theme THEME_TOKENS parity blocks. */
+[data-theme="midnight"],
+[data-theme="forest"],
+[data-theme="ocean"],
+[data-theme="sunset"],
+[data-theme="rose"],
+[data-theme="graphite"] {
   --brand-anthropic: #e58a6c; --brand-google-1: #34d399; --brand-google-2: #fbbf24; --brand-google-3: #f87171;
   --brand-google-4: #60a5fa; --brand-google-5: #3b82f6; --brand-muse-start: #3b82f6; --brand-muse-end: #60a5fa;
 }
