@@ -32,7 +32,7 @@ const requestsApp = (fixture: MetaFixture, userId: string) => {
   return app
 }
 
-const seed = async (fixture: MetaFixture, inputDate = privateInputDate, serviceName = 'Book a table') => {
+const seed = async (fixture: MetaFixture, inputDate = privateInputDate) => {
   const { prisma, organizationId, teamId, memberId, facebookEndpointId: endpointId } = fixture
   const team = await prisma.team.findUniqueOrThrow({ where: { id: teamId }, select: { projectId: true } })
   const conversation = await prisma.commsConversation.create({ data: {
@@ -51,7 +51,7 @@ const seed = async (fixture: MetaFixture, inputDate = privateInputDate, serviceN
     organizationId, teamId, ownerUserId: memberId, visibility: 'team', name: 'Host',
   } })
   const service = await prisma.commsEndpointService.create({ data: {
-    organizationId, teamId, endpointId, name: serviceName, procedure: 'Open the booking page and book.',
+    organizationId, teamId, endpointId, name: 'Book a table', procedure: 'Open the booking page and book.',
     fields: [{ name: 'Date', type: 'date', required: true }],
     capability: { kind: 'team_browser', origins: ['https://booking.example.test'] },
     effect: 'act', identity: 'sender', approval: 'ask', limits: {}, grantedByUserId: memberId,
@@ -60,7 +60,7 @@ const seed = async (fixture: MetaFixture, inputDate = privateInputDate, serviceN
     label: 'Harbour Books activity', organizationId, projectId: team.projectId, teamId,
     slug: `service-activity-${randomUUID().slice(0, 8)}`, type: 'standard', visibility: 'private',
   } })
-  const thread = await prisma.thread.create({ data: { channelId: channel.id, title: serviceName } })
+  const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'Book a table' } })
   const run = await prisma.run.create({ data: { agentId: agent.id, status: 'running', threadId: thread.id } })
   // The unique (conversation, message, service) key allows one per message; the second request is a later message's.
   const later = await prisma.commsMessage.create({ data: {
@@ -174,8 +174,18 @@ databaseTest('authority refusal settles both customer approval kinds and hands o
   await withMetaFixture(async (fixture) => {
     const { prisma, organizationId, teamId, memberId, facebookEndpointId: endpointId } = fixture
     const seeded = await seed(fixture)
-    const record = await seed(fixture, privateInputDate, 'Follow up a booking')
     try {
+      const recordConversation = await prisma.commsConversation.create({ data: {
+        organizationId, topic: 'Follow up a booking', state: 'needs_reply',
+      } })
+      const recordStream = await prisma.commsStream.create({ data: {
+        endpointId, externalStreamId: randomUUID(), customerAddress: randomUUID(),
+        conversations: { create: { conversationId: recordConversation.id } },
+      } })
+      const recordInbound = await prisma.commsMessage.create({ data: {
+        conversationId: recordConversation.id, streamId: recordStream.id, kind: 'inbound',
+        occurredAt: new Date(), body: 'Can you send the booking details?',
+      } })
       const connection = await prisma.agentAccessCredential.create({ data: {
         organizationId, teamId, projectId: seeded.channel.projectId!, userId: memberId,
         label: 'Customer approvals', tokenPrefix: 'nag1_test', tokenHash: randomUUID(),
@@ -186,18 +196,19 @@ databaseTest('authority refusal settles both customer approval kinds and hands o
         tenant: { organizationId, teamId, projectId: seeded.channel.projectId! },
         actionContext: { requestId: randomUUID(), agentCredentialId: connection.id },
       })
-      const approval = (action: string, agentId: string) => prisma.approvalRequest.create({ data: {
+      const agentId = seeded.agent.id
+      const approval = (action: string) => prisma.approvalRequest.create({ data: {
         organizationId, teamId, agentId, action, reason: 'Review customer request', requesterId: agentId,
         resolverId: memberId, status: 'approved', resolvedAt: new Date(), resolution: 'approved',
         expiresAt: connection.expiresAt, continuationToken: randomUUID(), effectActorContext,
       } })
-      const serviceApproval = await approval(APPROVAL_ACTIONS.clientsServiceRun, seeded.agent.id)
+      const serviceApproval = await approval(APPROVAL_ACTIONS.clientsServiceRun)
       await prisma.commsServiceRequest.update({ where: { id: seeded.waiting.id },
         data: { approvalRequestId: serviceApproval.id } })
-      const recordApproval = await approval(APPROVAL_ACTIONS.clientsRecordApply, record.agent.id)
+      const recordApproval = await approval(APPROVAL_ACTIONS.clientsRecordApply)
       const entry = await prisma.commsRecordEntry.create({ data: {
-        organizationId, teamId, endpointId, conversationId: record.conversation.id, inboundMessageId: record.inbound.id,
-        streamId: record.waiting.streamId, agentId: record.agent.id, customerAddress: record.waiting.customerAddress,
+        organizationId, teamId, endpointId, conversationId: recordConversation.id, inboundMessageId: recordInbound.id,
+        streamId: recordStream.id, agentId, customerAddress: recordStream.customerAddress,
         approvalRequestId: recordApproval.id, kind: 'stage', value: { kind: 'stage', stage: 'proposal' },
         status: 'awaiting_approval',
       } })
@@ -215,7 +226,7 @@ databaseTest('authority refusal settles both customer approval kinds and hands o
       assert.deepEqual([finished.status, finished.failureReason], ['failed', 'authority'])
       const conversation = (id: string) => prisma.commsConversation.findUniqueOrThrow({ where: { id } })
       assert.ok((await conversation(seeded.conversation.id)).automationPausedAt)
-      assert.equal((await conversation(record.conversation.id)).automationPausedAt, null)
+      assert.equal((await conversation(recordConversation.id)).automationPausedAt, null)
       const handovers = await prisma.commsMessage.count({ where: { conversationId: seeded.conversation.id, kind: 'note' } })
       assert.equal(handovers, 1)
       const starts = await prisma.queueJob.count({ where: {
@@ -223,14 +234,12 @@ databaseTest('authority refusal settles both customer approval kinds and hands o
       } })
       assert.equal(starts, 0)
     } finally {
-      for (const { thread, channel, conversation } of [seeded, record]) {
-        await prisma.queueJob.deleteMany({ where: { idempotencyKey: {
-          startsWith: `clients-attention:conversation:${conversation.id}:`,
-        } } })
-        await prisma.commsServiceRequest.deleteMany({ where: { run: { threadId: thread.id } } })
-        await prisma.run.deleteMany({ where: { threadId: thread.id } })
-        await prisma.channel.delete({ where: { id: channel.id } })
-      }
+      await prisma.queueJob.deleteMany({ where: { idempotencyKey: {
+        startsWith: `clients-attention:conversation:${seeded.conversation.id}:`,
+      } } })
+      await prisma.commsServiceRequest.deleteMany({ where: { run: { threadId: seeded.thread.id } } })
+      await prisma.run.deleteMany({ where: { threadId: seeded.thread.id } })
+      await prisma.channel.delete({ where: { id: seeded.channel.id } })
     }
   })
 })
