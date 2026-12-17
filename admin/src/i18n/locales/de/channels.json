@@ -1120,7 +1120,18 @@
     },
     "genericAgent": "Agent",
     "systemName": "System",
-    "personalAssistantName": "Persönlicher Assistent"
+    "personalAssistantName": "Persönlicher Assistent",
+    "move": {
+      "headerAction": "Updates in eine neue Unterhaltung verschieben",
+      "headerTitle": "Dem, was hierher berichtet, eine eigene Unterhaltung geben",
+      "pending": "Updates werden verschoben…",
+      "failed": "Die Updates wurden nicht verschoben.",
+      "retry": "Erneut versuchen",
+      "dismiss": "Schließen",
+      "nothingToMove": "In diese Unterhaltung berichtet gerade nichts.",
+      "skipWhenEmpty": "Dieser Zeitplan postet nur, wenn es in seiner Unterhaltung etwas Neues gibt, deshalb bleibt er hier.",
+      "notFound": "Diese Unterhaltung ist nicht mehr verfügbar."
+    }
   },
   "agentInfo": {
     "close": "Schließen",

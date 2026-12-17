@@ -1120,7 +1120,18 @@
     },
     "genericAgent": "Agent",
     "systemName": "Système",
-    "personalAssistantName": "Assistant personnel"
+    "personalAssistantName": "Assistant personnel",
+    "move": {
+      "headerAction": "Déplacer les mises à jour vers une nouvelle conversation",
+      "headerTitle": "Donner à ce qui publie ici sa propre conversation",
+      "pending": "Déplacement des mises à jour…",
+      "failed": "Les mises à jour n’ont pas été déplacées.",
+      "retry": "Réessayer",
+      "dismiss": "Fermer",
+      "nothingToMove": "Plus rien ne publie dans cette conversation.",
+      "skipWhenEmpty": "Cette planification ne publie que lorsque sa conversation a du nouveau : elle reste donc ici.",
+      "notFound": "Cette conversation n’est plus disponible."
+    }
   },
   "agentInfo": {
     "close": "Fermer",

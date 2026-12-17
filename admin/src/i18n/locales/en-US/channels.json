@@ -1120,7 +1120,18 @@
     },
     "genericAgent": "Agent",
     "systemName": "System",
-    "personalAssistantName": "Personal Assistant"
+    "personalAssistantName": "Personal Assistant",
+    "move": {
+      "headerAction": "Move updates to a new conversation",
+      "headerTitle": "Give what reports here a conversation of its own",
+      "pending": "Moving updates…",
+      "failed": "The updates were not moved.",
+      "retry": "Try again",
+      "dismiss": "Dismiss",
+      "nothingToMove": "Nothing reports into this conversation now.",
+      "skipWhenEmpty": "This schedule posts only when its conversation has something new, so it stays here.",
+      "notFound": "This conversation is no longer available."
+    }
   },
   "agentInfo": {
     "close": "Close",

@@ -1120,7 +1120,18 @@
     },
     "genericAgent": "Agente",
     "systemName": "Sistema",
-    "personalAssistantName": "Assistente personale"
+    "personalAssistantName": "Assistente personale",
+    "move": {
+      "headerAction": "Sposta gli aggiornamenti in una nuova conversazione",
+      "headerTitle": "Dai a ciò che riporta qui una conversazione tutta sua",
+      "pending": "Spostamento degli aggiornamenti…",
+      "failed": "Gli aggiornamenti non sono stati spostati.",
+      "retry": "Riprova",
+      "dismiss": "Chiudi",
+      "nothingToMove": "Ora nulla riporta in questa conversazione.",
+      "skipWhenEmpty": "Questa pianificazione pubblica solo quando la sua conversazione ha qualcosa di nuovo, quindi resta qui.",
+      "notFound": "Questa conversazione non è più disponibile."
+    }
   },
   "agentInfo": {
     "close": "Chiudi",
