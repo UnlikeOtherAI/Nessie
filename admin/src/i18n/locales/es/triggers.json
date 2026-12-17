@@ -173,7 +173,7 @@
     "agent": "agente {{id}}",
     "workflowLower": "flujo de trabajo {{id}}",
     "unassigned": "sin asignar",
-    "conversationGone": "La conversación ya no está disponible"
+    "conversationHidden": "Una conversación en un mensaje directo que no puedes abrir"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie no pudo verificar quién autorizó este activador. Vuelve a autorizarlo para reanudarlo.",

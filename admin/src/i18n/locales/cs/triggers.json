@@ -173,7 +173,7 @@
     "agent": "agent {{id}}",
     "workflowLower": "pracovní postup {{id}}",
     "unassigned": "nepřiřazeno",
-    "conversationGone": "Konverzace už není k dispozici"
+    "conversationHidden": "Konverzace v přímé zprávě, kterou nemůžete otevřít"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie nemohla ověřit, kdo spouštěč povolil. Znovu ho autorizujte, aby mohl pokračovat.",

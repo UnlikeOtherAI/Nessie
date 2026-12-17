@@ -173,7 +173,7 @@
     "agent": "agent {{id}}",
     "workflowLower": "flux de travail {{id}}",
     "unassigned": "non attribué",
-    "conversationGone": "Conversation plus disponible"
+    "conversationHidden": "Une conversation dans un message direct que vous ne pouvez pas ouvrir"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie n’a pas pu vérifier qui a autorisé ce déclencheur. Réautorisez-le pour le relancer.",

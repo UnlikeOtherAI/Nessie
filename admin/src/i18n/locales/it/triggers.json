@@ -173,7 +173,7 @@
     "agent": "agente {{id}}",
     "workflowLower": "flusso di lavoro {{id}}",
     "unassigned": "non assegnato",
-    "conversationGone": "Conversazione non più disponibile"
+    "conversationHidden": "Una conversazione in un messaggio diretto che non puoi aprire"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie non ha potuto verificare chi ha autorizzato questo trigger. Autorizzalo di nuovo per riattivarlo.",

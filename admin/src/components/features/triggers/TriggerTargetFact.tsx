@@ -1,3 +1,4 @@
+import { ApiClientError } from '@nessie/client-core'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -11,8 +12,10 @@ import { formatTriggerTarget, type TriggerRegistryMaps } from './trigger-present
  * A trigger's Target fact: the agent and room, and — when it reports into a
  * conversation of its own — that conversation by name, as a link to it
  * (docs/plans/2026-12-17-agent-conversation-organisation.md → Doors). The
- * room's General thread is the room, so it adds nothing. A conversation the
- * reader may not open, or that is gone, is said as such rather than linked.
+ * room's General thread is the room, so it adds nothing. The server answers
+ * 404 alike for a conversation that is gone and one in somebody else's DM (an
+ * admin reading a member's trigger), so that is said without a link; any
+ * other failed read leaves the target as it is, without the conversation.
  */
 export const TriggerTargetFact = ({ registry, trigger }: {
   registry: TriggerRegistryMaps
@@ -26,7 +29,10 @@ export const TriggerTargetFact = ({ registry, trigger }: {
   const conversation = useConversation(threadId)
   if (!threadId) return <>{target}</>
   if (conversation.isError) {
-    return <>{target} · <span className="text-[color:var(--tx3)]">{t('target.conversationGone')}</span></>
+    const hidden = conversation.error instanceof ApiClientError && conversation.error.status === 404
+    return hidden
+      ? <>{target} · <span className="text-[color:var(--tx3)]">{t('target.conversationHidden')}</span></>
+      : <>{target}</>
   }
   const record = conversation.data?.id === threadId ? conversation.data : null
   if (!record || record.isGeneral) return <>{target}</>

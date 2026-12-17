@@ -173,7 +173,7 @@
     "agent": "Agent {{id}}",
     "workflowLower": "Workflow {{id}}",
     "unassigned": "nicht zugewiesen",
-    "conversationGone": "Unterhaltung nicht mehr verfügbar"
+    "conversationHidden": "Eine Unterhaltung in einer Direktnachricht, die Sie nicht öffnen können"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie konnte nicht prüfen, wer diesen Auslöser autorisiert hat. Autorisieren Sie ihn erneut, damit er weiterläuft.",
