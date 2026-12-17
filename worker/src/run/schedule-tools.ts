@@ -322,7 +322,8 @@ const describeStoredSchedule = (config: unknown): string => {
   return 'custom schedule'
 }
 
-// "What are you watching?" reaches this always-loaded list first; watches live in list_watches (docs/standards/arrival-watches.md).
+// "What are you watching?" reaches this always-loaded list first; watches live in
+// list_watches (docs/standards/arrival-watches.md).
 const watchesPointer = (context: BuiltinToolRuntimeContext): string => context.agentKind === 'personal_assistant'
   ? '\nArrival watches ("tell me when it arrives") are not scheduled tasks: list_watches lists them.' : ''
 
