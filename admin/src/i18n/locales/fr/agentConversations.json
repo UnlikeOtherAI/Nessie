@@ -7,7 +7,8 @@
     "project": "Travail sur le projet",
     "workflow": "Mises à jour du workflow",
     "crm_watches": "Fiches suivies",
-    "newsletter_subscribers": "Abonnés à la newsletter"
+    "newsletter_subscribers": "Abonnés à la newsletter",
+    "manual": "Déclencheur manuel"
   },
   "home": {
     "starterQuestion": "Comment peux-tu m’aider ?",

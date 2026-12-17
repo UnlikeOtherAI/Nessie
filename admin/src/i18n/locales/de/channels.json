@@ -202,7 +202,8 @@
     "todos": "Aufgaben",
     "triggers": "Auslöser",
     "automations": "Automatisierungen",
-    "sections": "Kanalbereiche"
+    "sections": "Kanalbereiche",
+    "tickets": "Tickets"
   },
   "decisions": {
     "title": "Agentenentscheidungen",

@@ -293,6 +293,10 @@
       "label": "Einmalige Zeitpläne, die bereits gelaufen sind",
       "open": "{{name}} öffnen",
       "loadError": "Die bereits gelaufenen Zeitpläne konnten nicht geladen werden."
+    },
+    "alsoHere": {
+      "title": "Postet auch hier",
+      "description": "Weitere Quellen, die Updates in diese Unterhaltung senden."
     }
   },
   "triggerStatus": {

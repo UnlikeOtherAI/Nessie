@@ -151,6 +151,8 @@ export interface ChannelConversationSurfaceProps {
   isConversationSurface: boolean
   isExternalAgentConversation: boolean
   isPersonalAssistantConversation: boolean
+  /** The project a conversation's Tickets tab lists ticket work for; null where it has none. */
+  ticketsProjectId: string | null
   triggersTabAvailable: boolean
   todosTabAvailable: boolean
   personalAssistantPresences: PersonalAssistantPresenceParticipant[]
@@ -225,6 +227,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   isConversationSurface,
   isExternalAgentConversation,
   isPersonalAssistantConversation,
+  ticketsProjectId,
   triggersTabAvailable,
   todosTabAvailable,
   personalAssistantPresences,
@@ -336,6 +339,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                 showConversationsTab={conversationsTab !== null}
                 showAgentsTab={agentsTabAvailable}
                 showAutomationsTab={!isConversationSurface}
+                showTicketsTab={ticketsProjectId !== null}
                 showTriggersTab={triggersTabAvailable}
                 showTodosTab={todosTabAvailable}
                 visibleActiveTab={visibleActiveTab}
@@ -444,6 +448,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     isPersonalAssistantConversation={isPersonalAssistantConversation}
                     personalAssistantPresences={personalAssistantPresences}
                     currentUserId={me.user.id}
+                    ticketsProjectId={ticketsProjectId}
                     visibleActiveTab={visibleActiveTab}
                     onCreateAgent={onCreateAgent}
                   />

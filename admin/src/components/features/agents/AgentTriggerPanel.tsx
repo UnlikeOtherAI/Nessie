@@ -37,6 +37,8 @@ import {
 } from './AgentDoneSchedules'
 import { AgentTriggerRow, type AgentTriggerRowActions } from './AgentTriggerRow'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
+import { useConversationSources } from '../../../facades/agents/conversations/conversation-sources'
+import { ConversationSourceList } from './ConversationSourceList'
 
 // The editor opens on a press, so its code loads then and not with the list
 // (docs/standards/admin/first-load.md). Its two ways in start the load early:
@@ -55,6 +57,13 @@ type AgentTriggerPanelProps = {
   channelId?: string
   threadId?: string
   /**
+   * The reader is the person of this agent DM, in a conversation something
+   * reports into. They read the triggers they set up here, without editing
+   * them, and everything else that reports here by its kind
+   * (docs/plans/2026-12-17-agent-conversation-organisation.md → Doors).
+   */
+  ownConversation?: boolean
+  /**
    * What this surface calls the list, when the tab it sits in does not already
    * say. The agent page's Triggers tab and a conversation's Triggers tab both
    * render this one panel; the prop exists so a surface with different words
@@ -69,9 +78,14 @@ type AgentTriggerPanelProps = {
   doneList?: DoneScheduleList
 }
 
-/** Whose triggers a reader may list here: an owner or admin's, or their own on the Personal Assistant. */
-const canListAgentTriggers = (agent: AgentRecord, isOrganizationAdmin: boolean, dashboardId?: string): boolean =>
-  (isOrganizationAdmin || agent.agentKind === 'personal_assistant') && !dashboardId
+/**
+ * Whose triggers a reader may list here: an owner or admin's, their own on the
+ * Personal Assistant, or their own in a conversation of their agent DM.
+ */
+const canListAgentTriggers = (
+  agent: AgentRecord, isOrganizationAdmin: boolean, dashboardId?: string, ownConversation = false,
+): boolean =>
+  (isOrganizationAdmin || agent.agentKind === 'personal_assistant' || ownConversation) && !dashboardId
 
 /**
  * The paged read of an agent's done one-off schedules, on the terms the panel
@@ -80,11 +94,12 @@ const canListAgentTriggers = (agent: AgentRecord, isOrganizationAdmin: boolean, 
  */
 export const useAgentDoneSchedules = (
   agent: AgentRecord,
-  options: { dashboardId?: string; enabled?: boolean; threadId?: string } = {},
+  options: { dashboardId?: string; enabled?: boolean; ownConversation?: boolean; threadId?: string } = {},
 ): DoneScheduleList => {
   const isOrganizationAdmin = useIsOrganizationAdmin()
   return useAgentDoneTriggers(agent.id, {
-    enabled: (options.enabled ?? true) && canListAgentTriggers(agent, isOrganizationAdmin, options.dashboardId),
+    enabled: (options.enabled ?? true)
+      && canListAgentTriggers(agent, isOrganizationAdmin, options.dashboardId, options.ownConversation),
     ...(options.threadId ? { threadId: options.threadId } : {}),
   })
 }
@@ -120,21 +135,23 @@ const quietLinkClass =
  * reader's own triggers: each runs as its author and posts there.
  */
 export const AgentTriggerPanel = ({
-  agent, channelId, threadId, dashboardId, title, doneList,
+  agent, channelId, threadId, dashboardId, title, doneList, ownConversation = false,
 }: AgentTriggerPanelProps) => {
   const { t } = useTranslation('agents')
   const { t: emailText } = useTranslation('triggers')
   const { t: dashboardText } = useTranslation('dashboards')
   const displayName = agentDisplayName(agent, t)
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const listsAgentTriggers = canListAgentTriggers(agent, isOrganizationAdmin, dashboardId)
+  const listsAgentTriggers = canListAgentTriggers(agent, isOrganizationAdmin, dashboardId, ownConversation)
+  // What else reports into this conversation; answered for the DM's person alone.
+  const conversationSources = useConversationSources(threadId, ownConversation && !dashboardId)
   const agentTriggerQuery = useAgentTriggers(agent.id, listsAgentTriggers)
   const agentTriggers = agentTriggerQuery.data ?? []
   const sources = useClientsEmailTriggerSources(agent.id, isOrganizationAdmin && !dashboardId
     && agent.agentKind !== 'personal_assistant')
   const dashboardTriggers = useDashboardTriggers(dashboardId)
   const ownDoneList = useAgentDoneSchedules(agent, {
-    enabled: !doneList, ...(dashboardId ? { dashboardId } : {}), ...(threadId ? { threadId } : {}),
+    enabled: !doneList, ownConversation, ...(dashboardId ? { dashboardId } : {}), ...(threadId ? { threadId } : {}),
   })
   const done = doneList ?? ownDoneList
   const { data: activity = [] } = useAgentTriggerActivity(agent.id, listsAgentTriggers)
@@ -157,7 +174,7 @@ export const AgentTriggerPanel = ({
   const managedSourceSection = showManagedSources
     ? <ManagedRunSourceSection sources={managedSources.data} /> : null
 
-  if (!isOrganizationAdmin && !dashboardId && agent.agentKind !== 'personal_assistant') {
+  if (!isOrganizationAdmin && !dashboardId && agent.agentKind !== 'personal_assistant' && !ownConversation) {
     const ownerNotice = !managedSourceSection && <p className="text-sm text-[color:var(--tx2)]">
       {t('triggers.ownerCanSee', { name: displayName })}
     </p>
@@ -217,6 +234,9 @@ export const AgentTriggerPanel = ({
   const emailSources = dashboardId ? [] : sources.data ?? []
   const represented = new Set(emailSources.map(source => source.triggerId))
   const live = listed.filter(trigger => !trigger.done && !represented.has(trigger.id))
+  // A source the list above already shows is not named twice.
+  const shownIds = new Set([...listed.map(trigger => trigger.id), ...represented])
+  const otherSources = (conversationSources.data ?? []).filter(source => !shownIds.has(source.id))
   const doneRows: DoneScheduleRow[] = dashboardId
     ? listed.filter(trigger => trigger.done).map(trigger => ({ lastOutcome: null, trigger }))
     : done.items
@@ -234,7 +254,8 @@ export const AgentTriggerPanel = ({
   // A built-in agent holds no trigger of its own (`createAgentTrigger` refuses
   // one), so nothing offers to ask it for a schedule or to add one by hand.
   const canAskAgent = !dashboardId && !agent.systemSlug
-  const canAddByHand = canAskAgent
+  // By hand is an admin's, or a person's own Email received on their Personal Assistant.
+  const canAddByHand = canAskAgent && (isOrganizationAdmin || agent.agentKind === 'personal_assistant')
   const home = privateAgentHomeChannelId(agent)
   const askAgent = () => {
     setActionError(null)
@@ -308,7 +329,7 @@ export const AgentTriggerPanel = ({
 
       {managedSourceSection}
 
-      {groups.length === 0 && !showManagedSources ? (
+      {groups.length === 0 && !showManagedSources && otherSources.length === 0 ? (
         // A conversation lists only the triggers that answer in it.
         <EmptyState>{t(threadId ? 'triggers.emptyHere' : 'triggers.empty', { name: displayName })}</EmptyState>
       ) : (
@@ -348,6 +369,8 @@ export const AgentTriggerPanel = ({
           </div>
         ))
       )}
+
+      <ConversationSourceList sources={otherSources} />
 
       {editor ? <AgentScheduleEditor agent={agent} channelId={channelId} threadId={threadId}
         trigger={editor.trigger} email={editor.email}

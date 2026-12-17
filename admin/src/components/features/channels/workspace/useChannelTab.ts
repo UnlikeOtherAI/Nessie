@@ -1,9 +1,14 @@
 import { useEffect, useRef } from 'react'
+import { useConversation } from '../../../../facades/threads/conversation'
 import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 import type { NavigationStyle } from '../../../../lib/navigation-style'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { useAgentDmHasConversations } from './useAgentDmHasConversations'
-import { CHANNEL_TABS, conversationListStyle, isAgentsTabAvailable, isConversationsColumnShown, isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable, resolveConversationAgent, type ChannelTab } from '../channel-tabs'
+import {
+  CHANNEL_TABS, conversationListStyle, conversationTicketsProjectId, isAgentsTabAvailable, isConversationsColumnShown,
+  isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable,
+  isOwnBoundConversation, resolveConversationAgent, type ChannelTab,
+} from '../channel-tabs'
 
 // Which section of a conversation is showing, in one place.
 //
@@ -43,8 +48,12 @@ type ChannelTabInput = {
   // conversation's To-dos land on Messages every time.
   participantsSettled: boolean
   personalAssistantAgent: AgentRecord | null
-  /** The route names a thread — any thread, General included — so this is not the DM's home. */
-  threadRoute: boolean
+  /**
+   * The thread the route names — any thread, General included — so this is
+   * not the DM's home; null on the home. Its record decides the sections a
+   * conversation has of its own (Tickets, and Triggers for the DM's person).
+   */
+  threadId: string | null
 }
 
 export type ChannelTabState = {
@@ -63,6 +72,11 @@ export type ChannelTabState = {
    */
   conversationsInSidebar: boolean
   conversationsTabAvailable: boolean
+  /**
+   * The project whose ticket work the conversation's Tickets tab lists; null
+   * where there is no such tab (`conversationTicketsProjectId`).
+   */
+  ticketsProjectId: string | null
   triggersTabAvailable: boolean
   setActiveTab: (tab: ChannelTab) => void
   todosTabAvailable: boolean
@@ -80,8 +94,9 @@ export const useChannelTab = ({
   navigationStyle,
   participantsSettled,
   personalAssistantAgent,
-  threadRoute,
+  threadId,
 }: ChannelTabInput): ChannelTabState => {
+  const threadRoute = threadId !== null
   const conversationAgent = resolveConversationAgent({
     boundAgents,
     isConversationSurface,
@@ -106,6 +121,14 @@ export const useChannelTab = ({
     navigationStyle: listStyle,
   }
   const conversationsTabAvailable = isConversationsTabAvailable(conversationsList)
+  // A conversation's own record, read in a DM's conversation other than its
+  // General thread: the header reads the same key, so this costs nothing more.
+  const conversationRead = !messagesOnly && activeChannel?.type === 'dm' && threadId !== null
+    && threadId !== activeChannel.defaultThreadId
+  const conversationQuery = useConversation(conversationRead ? threadId : undefined)
+  // `keepPreviousData` holds the last conversation's record across a switch; only this one's counts.
+  const conversation = conversationQuery.data?.id === threadId ? conversationQuery.data : null
+  const ticketsProjectId = conversationTicketsProjectId(conversation)
   // Where the list is a tab it is the first one, and the one the DM's home
   // opens on: the home is there to pick a conversation or start one. Inside a
   // conversation the reader came to read it, so it opens on Messages. Every
@@ -125,6 +148,7 @@ export const useChannelTab = ({
     || isConversationTriggersTabAvailable({
     conversationAgent,
     isOrganizationAdmin,
+    ownBoundConversation: isOwnBoundConversation({ agentDm, conversation, groupDm: activeChannel?.isGroupDm === true }),
   })
 
   // One record maps every conditional section to the fact that makes it
@@ -136,6 +160,7 @@ export const useChannelTab = ({
     conversations: conversationsTabAvailable,
     files: true,
     messages: true,
+    tickets: ticketsProjectId !== null,
     triggers: triggersTabAvailable,
     'to-dos': todosTabAvailable,
   }
@@ -146,6 +171,8 @@ export const useChannelTab = ({
   const settled = !messagesOnly && participantsSettled
     && conversationsColumnFits !== null
     && (!agentDm || hasConversations !== null)
+    // A conversation's own sections are not known until its record is.
+    && (!conversationRead || conversation !== null || conversationQuery.isError)
   // Hold the selection through the loading window rather than falling back to
   // Messages; the panels render nothing until their agent resolves, so the
   // cost is an empty pane for a beat instead of a lost deep link.
@@ -169,6 +196,7 @@ export const useChannelTab = ({
     agentsTabAvailable,
     conversationsTabAvailable,
     isConversationSurface,
+    ticketsProjectId,
     triggersTabAvailable,
     todosTabAvailable,
   ])
@@ -179,6 +207,7 @@ export const useChannelTab = ({
     conversationsColumnShown: isConversationsColumnShown(conversationsList),
     conversationsInSidebar: listStyle === 'tree' && agentDm && hasConversations === true,
     conversationsTabAvailable,
+    ticketsProjectId,
     triggersTabAvailable,
     setActiveTab,
     todosTabAvailable,

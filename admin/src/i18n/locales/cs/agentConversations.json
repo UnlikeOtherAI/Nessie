@@ -7,7 +7,8 @@
     "project": "Práce na projektu",
     "workflow": "Zprávy z workflow",
     "crm_watches": "Sledované záznamy",
-    "newsletter_subscribers": "Odběratelé newsletteru"
+    "newsletter_subscribers": "Odběratelé newsletteru",
+    "manual": "Ruční spouštěč"
   },
   "home": {
     "starterQuestion": "S čím mi můžeš pomoci?",

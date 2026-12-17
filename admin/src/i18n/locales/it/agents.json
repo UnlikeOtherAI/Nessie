@@ -293,6 +293,10 @@
       "label": "Pianificazioni singole già eseguite",
       "open": "Apri {{name}}",
       "loadError": "Impossibile caricare le pianificazioni già eseguite."
+    },
+    "alsoHere": {
+      "title": "Pubblica anche qui",
+      "description": "Altre cose che inviano aggiornamenti a questa conversazione."
     }
   },
   "triggerStatus": {

@@ -202,7 +202,8 @@
     "todos": "Tareas",
     "triggers": "Activadores",
     "automations": "Automatizaciones",
-    "sections": "Secciones del canal"
+    "sections": "Secciones del canal",
+    "tickets": "Tickets"
   },
   "decisions": {
     "title": "Decisiones de agentes",

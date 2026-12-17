@@ -33,7 +33,7 @@ export function NativeConversationSections({ path, publish }: { path: string; pu
   const directConversation = activeChannel?.type === 'dm' || personal
   const tabs = useChannelTab({
     activeChannel, boundAgents, isPersonalAssistantConversation: personal, isConversationSurface: directConversation,
-    navigationStyle: useNavigationStyle(), conversationsColumnFits: false, threadRoute: Boolean(threadId),
+    navigationStyle: useNavigationStyle(), conversationsColumnFits: false, threadId: threadId || null,
     isOrganizationAdmin: useIsOrganizationAdmin(),
     personalAssistantAgent: assistant.data?.agent ?? boundAgents[0] ?? null,
     participantsSettled: areConversationParticipantsSettled({ agentsPending: agents.isPending,
@@ -42,6 +42,7 @@ export function NativeConversationSections({ path, publish }: { path: string; pu
   })
   const items = useChannelTabItems({
     showConversationsTab: tabs.conversationsTabAvailable, showAgentsTab: tabs.agentsTabAvailable,
+    showTicketsTab: tabs.ticketsProjectId !== null,
     showTodosTab: tabs.todosTabAvailable, showTriggersTab: tabs.triggersTabAvailable,
     showAutomationsTab: !directConversation,
   })

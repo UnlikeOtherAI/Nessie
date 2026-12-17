@@ -202,7 +202,8 @@
     "todos": "To-dos",
     "triggers": "Triggers",
     "automations": "Automations",
-    "sections": "Channel sections"
+    "sections": "Channel sections",
+    "tickets": "Tickets"
   },
   "decisions": {
     "title": "Agent decisions",

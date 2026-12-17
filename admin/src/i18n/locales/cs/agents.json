@@ -294,6 +294,10 @@
       "label": "Jednorázová spuštění, která už proběhla",
       "open": "Otevřít {{name}}",
       "loadError": "Proběhlá jednorázová spuštění se nepodařilo načíst."
+    },
+    "alsoHere": {
+      "title": "Sem také posílá",
+      "description": "Další věci, které do této konverzace posílají aktualizace."
     }
   },
   "triggerStatus": {

@@ -202,7 +202,8 @@
     "todos": "Úkoly",
     "triggers": "Spouštěče",
     "automations": "Automatizace",
-    "sections": "Sekce kanálu"
+    "sections": "Sekce kanálu",
+    "tickets": "Tikety"
   },
   "decisions": {
     "title": "Rozhodnutí agentů",

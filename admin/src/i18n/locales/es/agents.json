@@ -293,6 +293,10 @@
       "label": "Programaciones únicas ya ejecutadas",
       "open": "Abrir {{name}}",
       "loadError": "No se pudieron cargar las programaciones ya ejecutadas."
+    },
+    "alsoHere": {
+      "title": "También publica aquí",
+      "description": "Otras cosas que envían actualizaciones a esta conversación."
     }
   },
   "triggerStatus": {
