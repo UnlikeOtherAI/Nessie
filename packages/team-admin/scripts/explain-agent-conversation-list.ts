@@ -9,11 +9,17 @@
  * `20261218050000_agent_conversation_sources` adds stay: every read the list,
  * the unread count and the recency make is captured from Prisma's query log
  * and explained with all indexes present, then with each of the three dropped
- * inside a rolled-back transaction. An index whose removal changes no plan and
- * no time is not justified.
+ * inside a rolled-back transaction. Plans are compared by shape — node types,
+ * relations and indexes, never the text with its timings and row counts — so
+ * "plan changed" means the planner chose another way. An index whose removal
+ * changes no shape and no time is not justified.
  *
- * It also checks the generated column the filters now read: no thread owned by
- * ticket work or an event subject has `work_kind` NULL.
+ * It also checks the generated column the filters now read on the rows it
+ * seeded: every thread an owner table claims carries the kind that owner
+ * implies (ticket work `ticket`, an event subject `event`). The same count over
+ * a real database is the read-only `scripts/work-kind-owner-check.sql`.
+ *
+ * Typechecked with the package (`tsconfig.scripts.json`).
  *
  * Run it only against a throwaway database with every migration applied; it
  * writes ~45,000 rows into a fresh organisation and deletes it afterwards.
@@ -24,9 +30,11 @@
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
+import { parseProjectId } from '@nessie/schemas'
 
 import { listAgentConversationsForUser } from '../src/agent-conversation-tickets.js'
 import { loadLastMessageAtByChannel } from '../src/channel-records.js'
+import { spokenThreadIds } from '../src/feed-visible-message.js'
 import { loadChannelUnreadCount } from '../src/message-unread.js'
 import { loadRoomCountedThreadIds } from '../src/room-counted-thread.js'
 import { cleanupSourceRoom, createSourceTrigger, seedSourceRoom } from '../test/agent-source-conversation-fixture.js'
@@ -83,6 +91,15 @@ class Rollback extends Error {
 const indexesIn = (plan: string): string[] =>
   [...new Set([...plan.matchAll(/"Index Name":"([^"]+)"/g)].map((match) => match[1]!))]
 
+type PlanNode = { 'Node Type'?: string; 'Index Name'?: string; 'Relation Name'?: string; Plans?: PlanNode[] }
+
+/** What the planner chose, without timings or row counts: a node's type, relation and index, then its children. */
+const shapeOf = (plan: string): string => {
+  const walk = (node: PlanNode): string => [node['Node Type'], node['Relation Name'], node['Index Name']]
+    .filter(Boolean).join(':') + (node.Plans?.length ? `(${node.Plans.map(walk).join(',')})` : '')
+  try { return walk(JSON.parse(plan) as PlanNode) } catch { return plan }
+}
+
 const main = async () => {
   const seed = await seedSourceRoom(prisma)
   try {
@@ -129,6 +146,8 @@ const main = async () => {
     await capture('list: every room, first page', () => listAgentConversationsForUser(prisma, { ...viewer, limit: 30 }))
     await capture('list: Tickets tab', () => listAgentConversationsForUser(prisma, { ...viewer, limit: 30,
       filter: { work: 'ticket' } }))
+    await capture('list: Tickets tab of one project', () => listAgentConversationsForUser(prisma, { ...viewer,
+      limit: 30, filter: { work: 'ticket', projectId: parseProjectId(seed.projectId) } }))
     await capture('list: Ongoing', () => listAgentConversationsForUser(prisma, { ...viewer, channelId: seed.dmId,
       limit: 30, filter: { bound: 'only' } }))
     await capture('room unread', () => loadChannelUnreadCount(prisma, seed.dmId, seed.personId))
@@ -136,6 +155,10 @@ const main = async () => {
     const threadIds = (await prisma.thread.findMany({ where: { channelId: seed.dmId }, select: { id: true } }))
       .map((row) => row.id)
     await capture('room-counted threads', () => loadRoomCountedThreadIds(prisma, threadIds))
+    // The list's candidate read admits each batch by this probe; one batch's worth, newest first.
+    const batch = (await prisma.thread.findMany({ where: { channelId: seed.dmId },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }], take: 500, select: { id: true } })).map((row) => row.id)
+    await capture('list candidate read: spoken probe', () => spokenThreadIds(prisma, batch))
 
     for (const entry of captured) {
       const base = await explain(entry, null)
@@ -143,17 +166,24 @@ const main = async () => {
       console.log(entry.query.slice(0, 400))
       for (const index of INDEXES) {
         const without = await explain(entry, index)
-        const changed = without.plan !== base.plan
+        const changed = shapeOf(without.plan) !== shapeOf(base.plan)
         console.log(`  without ${index}: ${without.ms.toFixed(1)} ms${changed ? ' (plan changed)' : ''}`)
       }
     }
 
-    const [unmarked] = await prisma.$queryRawUnsafe<Array<{ count: bigint }>>(`
-      SELECT COUNT(*) AS count FROM threads t
-      WHERE t.work_kind IS NULL AND (
-        EXISTS (SELECT 1 FROM agent_ticket_work w WHERE w.thread_id = t.id)
-        OR EXISTS (SELECT 1 FROM agent_trigger_subject_threads s WHERE s.thread_id = t.id))`)
-    console.log(`\nOwned threads with work_kind NULL (whole database, must be 0): ${unmarked?.count ?? 'unknown'}`)
+    // Only the rows seeded here: the count over a real database is work-kind-owner-check.sql.
+    const owners = await prisma.$queryRawUnsafe<Array<{ owner: string; mismatched: bigint; owned: bigint }>>(`
+      SELECT 'agent_ticket_work' AS owner, COUNT(*) FILTER (WHERE t.work_kind IS DISTINCT FROM 'ticket') AS mismatched,
+             COUNT(*) AS owned
+        FROM threads t WHERE t.channel_id = $1::uuid
+         AND EXISTS (SELECT 1 FROM agent_ticket_work w WHERE w.thread_id = t.id)
+      UNION ALL
+      SELECT 'agent_trigger_subject_threads', COUNT(*) FILTER (WHERE t.work_kind IS DISTINCT FROM 'event'), COUNT(*)
+        FROM threads t WHERE t.channel_id = $1::uuid
+         AND EXISTS (SELECT 1 FROM agent_trigger_subject_threads s WHERE s.thread_id = t.id)`, seed.dmId)
+    for (const row of owners) {
+      console.log(`\n${row.owner}: ${row.mismatched} of ${row.owned} owned threads with the wrong work_kind (must be 0)`)
+    }
   } finally {
     await cleanupSourceRoom(prisma, seed)
     await prisma.$disconnect()
