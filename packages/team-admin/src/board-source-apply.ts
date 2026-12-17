@@ -202,6 +202,15 @@ export const applyInboundItemInTransaction = async (
     taskId_boardId: { taskId: existing.taskId, boardId: existing.task.boardId! } }, select: { columnId: true } }) : null
   if (existing?.task.board?.archivedAt) return { applied: 'paused' }
 
+  // The GitHub issue node can resolve on a later poll without any change to
+  // the issue fingerprint. Pin only the original source and issue, once.
+  if (currentSource.provider === 'github' && item.repositoryId && existing
+    && existing.task.importedRepositoryId === null && existing.task.importedSourceId === currentSource.id
+    && existing.sourceId === currentSource.id && existing.externalId === item.externalId) {
+    await tx.task.updateMany({ where: { id: existing.taskId, importedSourceId: currentSource.id,
+      importedRepositoryId: null }, data: { importedRepositoryId: item.repositoryId } })
+  }
+
   const mappedCategory = source.stateMapping.find(row => row.externalStateId === item.stateId)?.category
   const stateCurrent = existing && mappedCategory && existing.task.status === statusForItem(
     item.archived ? 'archived' : mappedCategory,

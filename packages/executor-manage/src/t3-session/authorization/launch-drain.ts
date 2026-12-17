@@ -29,10 +29,10 @@ export async function hasOutstandingLaunch(tx: Prisma.TransactionClient,
       LEFT JOIN executor_t3_deliveries d ON d.executor_id=c.executor_id AND d.environment_id=c.environment_id
         AND d.command_id=c.command_id AND d.correlation_id=i.correlation_id
       WHERE c.launch_scope IS NULL AND c.state <> 'rejected'
-        -- Expiry changes a prepared receipt to unknown exactly when its delivery was
-        -- offered. An expired delivery with a still-prepared receipt never ran.
+        -- Cancellation can make the command unknown even for an unoffered attempt.
+        -- Use per-delivery evidence. Legacy expired + unknown remains ambiguous.
         AND (d.state IN ('offered','received','unknown')
-          OR d.state='expired' AND c.state <> 'prepared'
+          OR d.state='expired' AND NOT d.expired_unoffered AND c.state <> 'prepared'
           OR d.state IS NULL AND (g.id IS NOT NULL OR c.state <> 'prepared'))
     )
     SELECT 1 AS found FROM attempts a JOIN executors x ON x.id=a.executor_id

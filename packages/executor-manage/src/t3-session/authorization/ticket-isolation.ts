@@ -60,21 +60,24 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
       LEFT JOIN dev_environments e ON e.id=l.environment_id CROSS JOIN route r
       WHERE (l.remote_project_id IN (SELECT ref FROM refs) OR l.thread_id=ANY(${threads}::text[]))
         AND (e.machine_id=r.executor_id OR lower(r.environment_id) IN (e.id::text,e.instance_id::text)
-          OR l.organization_id=r.organization_id AND (l.team_id=r.team_id OR e.machine_id IS NULL))
+          OR l.organization_id=r.organization_id AND l.team_id=r.team_id)
     ), setup AS (
-      SELECT p.project_id,p.environment_id,p.computer_id FROM project_setup_references p CROSS JOIN route r
-      WHERE p.t3_project_id IN (SELECT ref FROM refs) AND (p.computer_id=r.executor_id
-        OR p.environment_id::text=lower(r.environment_id)
-        OR p.organization_id=r.organization_id AND (p.team_id=r.team_id OR p.computer_id IS NULL))
+      SELECT p.project_id,p.environment_id,p.computer_id FROM project_setup_references p
+      LEFT JOIN dev_environments e ON e.id=p.environment_id CROSS JOIN route r
+      WHERE p.t3_project_id IN (SELECT ref FROM refs) AND (p.computer_id=r.executor_id OR e.machine_id=r.executor_id
+        OR lower(r.environment_id) IN (p.environment_id::text,e.instance_id::text)
+        OR p.organization_id=r.organization_id AND p.team_id=r.team_id)
     ), environments AS (
       SELECT id,machine_id FROM dev_environments
       WHERE id::text=lower(${environmentId}) OR instance_id::text=lower(${environmentId})
         OR id IN (SELECT environment_id FROM linked UNION SELECT environment_id FROM setup)
     ), writers AS (
-      SELECT w.machine_id,w.project_id,w.intent FROM dev_ticket_writers w CROSS JOIN route r
+      SELECT w.machine_id,w.project_id,w.intent FROM dev_ticket_writers w
+      LEFT JOIN dev_environments e ON e.id::text=w.intent->>'environmentId' CROSS JOIN route r
       WHERE w.id IN (SELECT id FROM linked) OR w.intent->>'t3ProjectId' IN (SELECT ref FROM refs)
-        AND (w.machine_id=r.executor_id OR w.intent->>'environmentId'=r.environment_id
-          OR w.organization_id=r.organization_id AND (w.team_id=r.team_id OR w.machine_id IS NULL))
+        AND (w.machine_id=r.executor_id OR e.machine_id=r.executor_id
+          OR lower(r.environment_id) IN (w.intent->>'environmentId',e.instance_id::text)
+          OR w.organization_id=r.organization_id AND w.team_id=r.team_id)
     ), resolved_projects AS (
       SELECT unnest(${mapped}::uuid[]) AS project_id UNION SELECT project_id FROM writers UNION
       SELECT project_id FROM route UNION SELECT project_id FROM linked UNION SELECT project_id FROM setup

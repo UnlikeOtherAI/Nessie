@@ -21,9 +21,11 @@ options but cannot attest to confinement. A separate worktree, command allowlist
 prompt does not confine host reads. The ordinary non-isolated journey remains below.
 
 Only a manual ticket inherits the project's sole verified repository. On import GitHub issue
-nodes supply their immutable repository IDs. The first import pins the board source and
-repository on the task. Legacy imports without that evidence, interrupted links and
-repositories replaced at the same slug cannot obtain a credential. The setup
+nodes supply their immutable repository IDs. The first import pins the board source.
+If the lookup fails, a refresh of the same issue from that source can fill a missing ID.
+A pinned ID never changes. An isolated repository's reservation also covers imported
+tickets in other projects, even without a webhook.
+Missing identity, interrupted links and repositories replaced at the same slug prevent credential delivery. The setup
 verification ticket ID identifies the webhook test. Other tickets need the same owning team
 and project. Conflicting external board links, repository triggers, retained delivery receipts,
 prior writer repositories or a second verified repository block credential delivery.
@@ -40,7 +42,9 @@ the same organisation, retain ordinary routing unless the selection reaches a re
 An existing worktree path cannot establish repository identity. Launch scope is retained
 on the command receipt and rechecked before offer. Enrollment drains remote offers,
 including unknown outcomes, until rejection or confirmed session closure. Legacy launches
-require correlated delivery and thread evidence. Unoffered work is rechecked before dispatch. Never register
+require correlated delivery and thread evidence. Cancellation before the first offer
+does not block enrollment when delivery evidence confirms the attempt stayed queued.
+Unoffered work is rechecked before dispatch. Never register
 an unmanaged copy of a client repository.
 
 ### Provision a project

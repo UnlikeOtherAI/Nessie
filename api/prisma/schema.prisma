@@ -9312,6 +9312,8 @@ model SessionSecretSaveClaim {
 
 /// Bounded encrypted mutation spool. Answers use ExecutorSessionAction's existing one-use sealing.
 model ExecutorT3Delivery {
+  /// Positive evidence retained when expiry erases an attempt that never left the queue.
+  expiredUnoffered Boolean @default(false) @map("expired_unoffered")
   executorId String @map("executor_id") @db.Uuid
   environmentId String @map("environment_id")
   correlationId String @map("correlation_id")

@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { ExecutorError } from './executor-errors.js'
-import { allowsExternalTicketLaunch, isolatedTicketPayload } from './dev-ticket-isolation.js'
+import { allowsExternalTicketLaunch, allowsNativeTicketLaunch, isolatedTicketPayload } from './dev-ticket-isolation.js'
 import { projectOwningTeamId } from '@nessie/db'
 import { ticketWorkSessionOriginsOf, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
 
@@ -139,7 +139,7 @@ export async function nativeWriter(tx: Db, workId: string, executorId: string, c
       throw error
     }
   } else if (input && typeof input === 'object' && 'ticketIsolation' in input
-    || !await allowsExternalTicketLaunch(tx, fence.projectId, undefined, executorId)) return false
+    || !await allowsNativeTicketLaunch(tx, fence, executorId)) return false
   if (command.ticketStartRole === 'reviewer') {
     if (!await lockWriterFence(tx, fence)) return false
     // Bind the read-only role to this command, independently of any writer

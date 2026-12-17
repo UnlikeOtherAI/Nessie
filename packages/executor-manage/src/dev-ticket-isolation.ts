@@ -117,7 +117,9 @@ export async function allowsExternalTicketLaunch(db: Db, projectId?: string | nu
   } })
   if (restricted.some(r => r.projectId === projectId || r.environmentId === environmentId
     || r.machineId === machineId || env && r.machineId === env.machineId
-    || object(repository) && repository.host === r.host && repository.repositoryId === r.repositoryId)) return false
+    || object(repository) && typeof repository.host === 'string'
+      && repository.host.toLowerCase() === r.host.toLowerCase()
+      && repository.repositoryId === r.repositoryId)) return false
   if (!projectId || !restricted.length) return true
   const sources = await db.agentTrigger.findMany({ where: { type: 'webhook', scopeProjectId: projectId },
     select: { config: true } })
@@ -126,6 +128,15 @@ export async function allowsExternalTicketLaunch(db: Db, projectId?: string | nu
     return source && repositoryVerified(source) && restricted.some(r =>
       r.host.toLowerCase() === source.host.toLowerCase() && r.repositoryId === source.repositoryId)
   })
+}
+
+// Only GitHub imports populate importedRepositoryId. The task retains that identity
+// across unlinking, independently of the project's current webhook configuration.
+export async function allowsNativeTicketLaunch(db: Db, work: { taskId: string; projectId: string }, machineId: string) {
+  const { importedRepositoryId } = await db.task.findUniqueOrThrow({ where: { id: work.taskId },
+    select: { importedRepositoryId: true } })
+  return allowsExternalTicketLaunch(db, work.projectId, undefined, machineId,
+    importedRepositoryId ? { host: 'github.com', repositoryId: importedRepositoryId } : undefined)
 }
 
 export async function requireIsolationDrain(tx: Db, row: Policy) {
@@ -145,10 +156,13 @@ export async function requireIsolationDrain(tx: Db, row: Policy) {
     return scopeProjectId && source && repositoryVerified(source)
       && source.host.toLowerCase() === row.host.toLowerCase() ? [scopeProjectId] : []
   })]
+  const githubId = row.host.toLowerCase() === 'github.com' ? row.repositoryId : null
+  const affected = [{ projectId: { in: projects } },
+    ...(githubId ? [{ task: { importedRepositoryId: githubId } }] : [])]
   const siblings = await tx.devEnvironment.findMany({ where: { machineId }, select: { id: true } })
   if (!await currentIsolationTarget(tx, row)
     || await tx.devTicketWriter.count({ where: { releasedAt: null, OR: [
-      { projectId: { in: projects } }, { machineId },
+      ...affected, { machineId },
       { intent: { path: ['environmentId'], equals: environmentId } },
       { AND: [{ intent: { path: ['repository', 'host'], equals: row.host } },
         { intent: { path: ['repository', 'repositoryId'], equals: row.repositoryId } }] }] } })
@@ -156,7 +170,7 @@ export async function requireIsolationDrain(tx: Db, row: Policy) {
       { projectId: { in: projects } }, { environmentId },
       { environmentId: { in: siblings.map(env => env.id) } }] } })
     || await tx.executorCommand.count({ where: { state: { in: ['leased', 'accepted', 'started', 'unknown_outcome'] },
-      binding: { OR: [{ executorId: machineId }, { ticketWork: { projectId: { in: projects } } },
+      binding: { OR: [{ executorId: machineId }, { ticketWork: { OR: affected } },
         { run: { thread: { channel: { projectId } } } }] } } })
     || await tx.executorHostSession.count({ where: { executorId: machineId, status: { not: 'closed' } } })
     || await tx.executorT3Relay.count({ where: { OR: [{ executorId: machineId }, { environmentId }],
@@ -168,11 +182,15 @@ export async function requireIsolationDrain(tx: Db, row: Policy) {
     LEFT JOIN dev_session_slots s ON s.command_id=c.id
     LEFT JOIN executor_host_sessions h ON h.executor_id=b.executor_id
       AND h.session_id::text=c.ticket_reviewer_fence->>'sessionId'
-    WHERE (w.project_id=ANY(${projects}::uuid[]) OR b.executor_id=${machineId}::uuid)
+    JOIN tasks t ON t.id=w.task_id
+    WHERE (w.project_id=ANY(${projects}::uuid[]) OR b.executor_id=${machineId}::uuid
+      OR t.imported_repository_id=${githubId})
       AND (s.command_id IS NOT NULL OR h.status <> 'closed'
         OR c.ticket_reviewer_fence ? 'sessionId' AND h.status IS NULL)
     UNION ALL SELECT 1 FROM executor_host_sessions h JOIN agent_ticket_work w ON h.session_id::text=ANY(w.session_ids)
-    WHERE w.project_id=ANY(${projects}::uuid[]) AND h.status <> 'closed' LIMIT 1`
+    JOIN tasks t ON t.id=w.task_id
+    WHERE (w.project_id=ANY(${projects}::uuid[]) OR t.imported_repository_id=${githubId})
+      AND h.status <> 'closed' LIMIT 1`
   if (active) return deny()
 }
 
@@ -206,7 +224,7 @@ export async function isolatedTicketPayload(db: Db | PrismaClient, binding: Bind
   const row = await db.devTicketIsolation.findUnique({ where: { projectId: work.projectId } })
   if (!row) {
     if (supplied || reserved || args.tool === 'session_start'
-      && !await allowsExternalTicketLaunch(db, work.projectId, undefined, binding.executorId)) return deny()
+      && !await allowsNativeTicketLaunch(db, work, binding.executorId)) return deny()
     return payload
   }
   if (row.machineId !== binding.executorId || row.organizationId !== work.organizationId) return deny()
