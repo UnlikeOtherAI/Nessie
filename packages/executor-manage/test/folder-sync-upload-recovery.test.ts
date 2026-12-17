@@ -111,7 +111,7 @@ dbTest('the Computer resends a changed part and the sweep reclaims the rejected 
     const scopedCharge = async (attachmentId: string) => {
       const aggregate = await prisma.storageUsageEvent.aggregate({
         where: { attachmentId, organizationId: world.organizationId, uploaderId: world.ownerId,
-          projectId: world.project.id, teamId: world.team.id, spaceId: world.spaces.project.id },
+          projectId: world.project.id, teamId: world.spaces.project.teamId, spaceId: world.spaces.project.id },
         _sum: { deltaBytes: true },
       })
       return aggregate._sum.deltaBytes
