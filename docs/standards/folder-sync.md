@@ -335,7 +335,7 @@ the journal lock:
 
 1. The operation receipt claim: `INSERT … ON CONFLICT DO NOTHING RETURNING` on
    `executor_folder_sync_operations`, the transaction's first statement. An
-   upload completion first locks its session row `FOR UPDATE`.
+   part replacement takes the session row lock, and a no-op completion holds it from digest verification to receipt.
 2. The canonical writer's own locks, which sync calls rather than
    pre-empting: `lockNativePage` for content; `movePage` locks the page, then
    the space's tree (`lockKnowledgeTreeMoves`); `archivePage` and

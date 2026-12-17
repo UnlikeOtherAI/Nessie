@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
+import { setTimeout as delay } from 'node:timers/promises'
 
 import type { PrismaClient } from '@prisma/client'
 import { collectStream } from '@nessie/runtime'
@@ -295,6 +296,64 @@ dbTest('original local bytes settle remote_only after the same draft id changes 
     await sendAll(prisma, world, localEdit.uploadId, intermediate)
     await assert.rejects(complete(prisma, world, localEdit.uploadId), refused('EXECUTOR_FOLDER_SYNC_CONFLICT'))
   } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('a part retry cannot replace bytes after no-op completion starts verifying', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  const verified = Promise.withResolvers<void>()
+  const settle = Promise.withResolvers<void>()
+  try {
+    await goLive(prisma, world)
+    const bytes = Buffer.from('the current file')
+    const initial = await begin(prisma, world, newPage(world), bytes)
+    await sendAll(prisma, world, initial.uploadId, bytes)
+    const { page } = await complete(prisma, world, initial.uploadId)
+
+    const upload = await begin(prisma, world, { kind: 'new_version', operationKey: randomUUID(),
+      pageId: page.id, baseRevision: page.revision, baseVersionId: page.head!.versionId,
+      changeComment: 'Retry original file' }, bytes)
+    await sendAll(prisma, world, upload.uploadId, bytes)
+    let replacements = 0
+    const raced = { ...world, deps: { ...world.deps, fileService: {
+      ...world.fileService,
+      verifyMultipartDigest: async (input: Parameters<typeof world.fileService.verifyMultipartDigest>[0]) => {
+        await world.fileService.verifyMultipartDigest(input)
+        verified.resolve()
+        await settle.promise
+      },
+      appendPart: async (input: Parameters<typeof world.fileService.appendPart>[0]) => {
+        replacements += 1
+        return world.fileService.appendPart(input)
+      },
+    } } }
+    const completion = complete(prisma, raced, upload.uploadId)
+    await Promise.race([verified.promise, completion])
+    const retry = part(prisma, raced, upload.uploadId, 1, Buffer.alloc(bytes.length, 42))
+    const blocked = async () => {
+      for (let attempt = 0; attempt < 50; attempt++) {
+        const [row] = await prisma.$queryRaw<{ waiting: boolean }[]>`
+          SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE wait_event_type = 'Lock'
+            AND query LIKE '%FROM executor_folder_sync_uploads WHERE id = % FOR UPDATE%') AS waiting`
+        if (row?.waiting) return true
+        await delay(20)
+      }
+      return false
+    }
+    try {
+      assert.equal(await Promise.race([blocked(), retry.then(() => false)]), true)
+    } finally {
+      settle.resolve()
+      await Promise.allSettled([completion, retry])
+    }
+    assert.equal((await completion).outcome, 'already_current')
+    assert.deepEqual((await retry).partsReceived, [1])
+    assert.equal(replacements, 0)
+  } finally {
+    settle.resolve()
     await world.teardown()
     await prisma.$disconnect()
   }

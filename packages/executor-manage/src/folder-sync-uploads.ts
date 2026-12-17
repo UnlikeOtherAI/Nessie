@@ -218,19 +218,25 @@ export const putFolderSyncUploadPart = async (
   if (`sha256:${createHash('sha256').update(input.bytes).digest('hex')}` !== envelope.digest) {
     throw folderSyncError('UPLOAD_INVALID', 'The part does not match its signed digest.')
   }
-  await deps.fileService.appendPart({
-    organizationId: admission.executor.organizationId, uploadKey: session.storageKey,
-    partNumber: input.partNumber, bytes: input.bytes,
+  const uploadKey = session.storageKey
+  return writeTransaction(prisma, async tx => {
+    const current = await lockUploadSession(tx, session.id)
+    if (current.completedAt) return { partsReceived: current.partsReceived }
+    if (current.expiresAt <= now) throw folderSyncError('UPLOAD_EXPIRED', 'The upload session is gone; begin again.')
+    await deps.fileService.appendPart({
+      organizationId: admission.executor.organizationId, uploadKey,
+      partNumber: input.partNumber, bytes: input.bytes,
+    })
+    const [updated] = await tx.$queryRaw<Array<{ partsReceived: number[] }>>`
+      UPDATE executor_folder_sync_uploads
+      SET parts_received = (SELECT array_agg(DISTINCT part ORDER BY part)
+                            FROM unnest(parts_received || ARRAY[${input.partNumber}::integer]) AS part),
+          part_digests = part_digests || jsonb_build_object(${String(input.partNumber)}::text, ${envelope.digest}::text),
+          updated_at = now()
+      WHERE id = ${session.id}::uuid
+      RETURNING parts_received AS "partsReceived"`
+    return { partsReceived: updated!.partsReceived }
   })
-  const [updated] = await prisma.$queryRaw<Array<{ partsReceived: number[] }>>`
-    UPDATE executor_folder_sync_uploads
-    SET parts_received = (SELECT array_agg(DISTINCT part ORDER BY part)
-                          FROM unnest(parts_received || ARRAY[${input.partNumber}::integer]) AS part),
-        part_digests = part_digests || jsonb_build_object(${String(input.partNumber)}::text, ${envelope.digest}::text),
-        updated_at = now()
-    WHERE id = ${session.id}::uuid AND completed_at IS NULL
-    RETURNING parts_received AS "partsReceived"`
-  return { partsReceived: updated?.partsReceived ?? [...session.partsReceived] }
 }
 
 class SessionCompleted extends Error {
@@ -247,11 +253,18 @@ const freeParts = (deps: FolderSyncUploadDeps, session: ExecutorFolderSyncUpload
     }).catch(() => undefined)
     : Promise.resolve()
 
-/** Lock the session; a complete that already finished answers its stored result. */
-const lockOpenSession = async (tx: Prisma.TransactionClient, sessionId: string): Promise<void> => {
-  const [row] = await tx.$queryRaw<Array<{ result: SessionResult | null }>>`
-    SELECT result FROM executor_folder_sync_uploads WHERE id = ${sessionId}::uuid FOR UPDATE`
+/** Serialize part replacement with a completion's verification and receipt. */
+const lockUploadSession = async (tx: Prisma.TransactionClient, sessionId: string) => {
+  const [row] = await tx.$queryRaw<Array<Pick<ExecutorFolderSyncUpload, 'partsReceived' | 'completedAt' | 'expiresAt'>
+    & { result: SessionResult | null }>>`
+    SELECT result, parts_received AS "partsReceived", completed_at AS "completedAt", expires_at AS "expiresAt"
+    FROM executor_folder_sync_uploads WHERE id = ${sessionId}::uuid FOR UPDATE`
   if (!row) throw folderSyncError('UPLOAD_EXPIRED', 'The upload session is gone; begin again.')
+  return row
+}
+
+const lockOpenSession = async (tx: Prisma.TransactionClient, sessionId: string): Promise<void> => {
+  const row = await lockUploadSession(tx, sessionId)
   if (row.result) throw new SessionCompleted(row.result)
 }
 
@@ -359,10 +372,10 @@ const completeSession = async (
       if (originalHash === session.digest) outcome = 'remote_only'
     }
     if (outcome) {
-      await deps.fileService.verifyMultipartDigest(parts)
       const settled = outcome
-      return writeTransaction(prisma, async (tx) => {
+      return prisma.$transaction(async (tx) => {
         await lockOpenSession(tx, session.id)
+        await deps.fileService.verifyMultipartDigest(parts)
         await claimFolderSyncReceiptInTransaction(tx, receiptKey!)
         await lockNativePage(tx, organizationId, intent.pageId, 'update')
         const current = await tx.knowledgePage.findUnique({
@@ -373,7 +386,7 @@ const completeSession = async (
         await settleFolderSyncReceiptInTransaction(tx, { ...receiptKey!, result: { response: result } })
         await markCompleted(tx, session.id, result, now)
         return result
-      })
+      }, { maxWait: 10_000, timeout: FOLDER_SYNC_COMPLETION_LEASE_MS })
     }
     if (target.page.record.revision !== intent.baseRevision) {
       throw new KnowledgePageRevisionConflictError(target.page.record.revision)
