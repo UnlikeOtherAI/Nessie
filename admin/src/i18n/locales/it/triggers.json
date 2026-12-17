@@ -1202,5 +1202,15 @@
     "noBoard": "Questo progetto non ha bacheche native. Creane una o scegli un altro progetto.",
     "boardHelp": "Le segnalazioni arrivano in questa bacheca. L’avvio dello sviluppo richiede un’autorizzazione separata.",
     "example": "Descrivi come riprodurre il problema e cosa resta da chiarire."
+  },
+  "circuit": {
+    "paused": "In pausa dopo 3 errori",
+    "resumeHelp": "Correggi l’errore, poi seleziona Riprendi.",
+    "count": "Errori consecutivi · {{count}}",
+    "errors": {
+      "agent_run_failed": "L’esecuzione pianificata dell’agente è fallita.",
+      "workflow_run_failed": "L’esecuzione pianificata del flusso è fallita.",
+      "delivery_failed": "La pianificazione non si è avviata all’ultimo tentativo."
+    }
   }
 }

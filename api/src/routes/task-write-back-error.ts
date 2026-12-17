@@ -1,7 +1,7 @@
 import { sendApiError } from '../lib/api.js'
 
 /**
- * A source refusal, in words that name the remedy. Synchronous by design: the
+ * A ticket move or source refusal, in words that name the remedy. Synchronous by design: the
  * drag snaps back with the reason rather than a toast contradicting a board
  * the reader has already moved on from.
  */
@@ -10,6 +10,9 @@ export const sendWriteBackError = (
   result: { error: string; detail?: string; code?: string },
 ): boolean => {
   switch (result.error) {
+    case 'LIVE_VERIFICATION_REQUIRED':
+      sendApiError(reply, 409, result.error, 'Done is available after the live check passes.')
+      return true
     case 'SOURCE_READ_ONLY':
       sendApiError(reply, 409, 'SOURCE_READ_ONLY', result.detail ?? 'That source is read only.')
       return true

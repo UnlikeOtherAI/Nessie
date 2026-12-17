@@ -13,6 +13,7 @@ import { resumeLegacyTicketQueue } from './ticket-work-migration.js'
 import { dispatchTicketWorkSession } from './ticket-work-session-wake.js'
 import { enqueueQueueJob } from '../queue.js'
 import { startDevThreadRequests } from './dev-thread-requests.js'
+import { sweepStandaloneVerification } from './standalone-verification-sweep.js'
 
 /** Recover lost dispatches and drain the retired machine queue. Timing the
  * next progress check belongs to the agent's workflow and check_back_in.
@@ -97,7 +98,9 @@ export const runTicketWorkSweep = async (
     after = records[records.length - 1]!.id
   }
   if (!input.machinesOnly) {
-    await recoverLostTicketJobs(prisma, input.now ?? new Date(), 20, input.humanAuthorityAdmission)
+    const now = input.now ?? new Date()
+    await recoverLostTicketJobs(prisma, now, 20, input.humanAuthorityAdmission)
+    await sweepStandaloneVerification(prisma, now)
   }
 }
 

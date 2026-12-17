@@ -60,6 +60,7 @@ const POLLER_TOPICS = new Set([
   'trigger.document.dispatch',
   'trigger.event.dispatch',
   'trigger.health-alert',
+  'trigger.circuit-alert',
   'trigger.ticket.dispatch',
   'trigger.webhook.dispatch',
   'workflow.run.execute',

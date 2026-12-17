@@ -159,5 +159,9 @@
       "Valitse lippu avataksesi sen omalla taulullaan. Käytä listan yläpuolella olevien taulujen nimiä nähdäksesi loput työt. <strong>Myöhässä</strong>, <strong>Kiireellinen</strong>, <strong>Epäonnistunut</strong> ja <strong>Odottaa hyväksyntää</strong> merkitsevät huomiota vaativat työt.",
       "<strong>Viimeisimmät asiakirjat</strong> näyttää viimeksi muutetut asiakirjat. Valitse yksi avataksesi sen tai valitse <strong>Dokumentit</strong> selataksesi projektin kansioita."
     ]
+  },
+  "liveVerification": {
+    "title": "Tarkistus julkaistussa ympäristössä",
+    "text": "Valitse projektin asetuksista julkaistu HTTPS-sivusto ja halutessasi tiimin testitaulu. Tehtävä pysyy avoinna, kunnes tarkistukset onnistuvat."
   }
 }

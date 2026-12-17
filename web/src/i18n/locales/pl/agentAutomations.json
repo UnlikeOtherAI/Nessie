@@ -164,5 +164,9 @@
       "Zapis dossier w tym przepływie pomija automatyczne kolejkowanie osadzeń AI. Pełne dossier pozostaje dostępne przez linki do dokumentów przy zgłoszeniu i w CRM oraz przez bezpośrednie odczyty. Fragmenty tekstu i deterministyczne linki do dokumentów są nadal zapisywane; wyszukiwanie semantyczne i automatyczne przywoływanie, które wymagają pominiętych osadzeń, nie są obiecane. To ograniczenie dotyczy tej operacji, a nie trwałego zakazu osobno autoryzowanego indeksowania.",
       "Generowanie korzysta z dopuszczonego lokalnego toru badacza bez zapasowego przejścia do chmury. Osadzenia i indeksowanie na poziomie wdrożenia to osobna granica przetwarzania. Sponsorowanie nie daje badaczowi praw wysyłki poczty ani Skrzynki wychodzącej i nie dziedziczy prywatnych poprawek ani pamięci koordynatora."
     ]
+  },
+  "failurePause": {
+    "title": "Wstrzymanie po błędach",
+    "text": "Zaplanowany wyzwalacz zostaje wstrzymany po trzech niepowodzeniach z rzędu. Sprawdź błąd w sekcji Wyzwalacze i wznów działanie po jego usunięciu."
   }
 }

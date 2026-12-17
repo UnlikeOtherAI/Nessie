@@ -164,5 +164,9 @@
       "A gravação do dossiê deste fluxo omite a colocação automática em fila de embeddings de IA. O dossiê completo continua disponível através das ligações de documentos do ticket e do CRM e de leituras diretas. Os fragmentos de texto e as ligações determinísticas a documentos continuam guardados; não se garante pesquisa semântica nem recuperação automática que dependam dos embeddings omitidos. Trata-se de uma limitação específica desta operação, não de uma proibição permanente de indexação autorizada em separado.",
       "O trabalho generativo usa a via local admitida do investigador, sem recurso à nuvem. Os embeddings e a indexação ao nível da implementação são um limite de processamento separado. O patrocínio não dá ao investigador direitos de envio de correio nem de Caixa de saída, e não herda as correções privadas nem a memória do coordenador."
     ]
+  },
+  "failurePause": {
+    "title": "Pausa após falhas",
+    "text": "Um acionador agendado é colocado em pausa após três falhas consecutivas. Veja o erro em Acionadores e retome após o corrigir."
   }
 }

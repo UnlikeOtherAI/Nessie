@@ -19,6 +19,9 @@ const FieldsSettingsSection = lazyDoorway(
 const ProjectBoardsSection = lazyDoorway(
   () => import('./settings/ProjectBoardsSection').then((module) => module.ProjectBoardsSection),
 )
+const ProjectVerificationSection = lazyDoorway(
+  () => import('./settings/ProjectVerificationSection').then(module => module.ProjectVerificationSection),
+)
 const ProjectComputersSection = lazyDoorway(
   () => import('./settings/ProjectComputersSection').then((module) => module.ProjectComputersSection),
 )
@@ -98,6 +101,8 @@ export const ProjectSettingsPage = ({ projectId }: ProjectSettingsPageProps) => 
           <LegacySourceSettings projectId={projectId} />
         ) : section === 'boards' ? (
           <ProjectBoardsSection canModify={canModify} projectId={projectId} />
+        ) : section === 'verification' ? (
+          <ProjectVerificationSection canModify={canModify} key={projectId} projectId={projectId} />
         ) : section === 'computers' ? (
           <ProjectComputersSection projectId={projectId} />
         ) : (

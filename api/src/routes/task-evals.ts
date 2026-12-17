@@ -13,6 +13,8 @@ const ERRORS: Record<TaskEvalsError['error'], [number, string]> = {
   NOT_FOUND: [404, 'Task not found'],
   EVAL_NOT_FOUND: [404, 'Eval not found'],
   EVAL_ORDER_INVALID: [400, 'Name every eval once'],
+  LIVE_EVAL_REOPEN_REQUIRED: [409, 'Reopen this ticket before changing its live Evals.'],
+  LIVE_EVAL_PERSON_REQUIRED: [403, 'Change an existing live verification Eval from the ticket in Nessie.'],
   EVAL_LIMIT: [400, 'A ticket may have at most 100 evals'],
 }
 

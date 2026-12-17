@@ -44,7 +44,7 @@ test('the lists access is the lent board tools, admitted only on a person’s tu
   const lent = resolveProjectDelegatedToolIds(isProjectDelegatedRun(run), listsPolicy)
   // Ticket write grants carry the ticket's own Checklist and Evals (docs/standards/ticket-activity.md).
   const inherited = ['ticket_checklist_apply', 'ticket_checklist_read', 'ticket_checklist_step_update',
-    'ticket_evals_read', 'ticket_evals_update']
+    'ticket_evals_read', 'ticket_evals_update', 'ticket_verify_live']
   assert.deepEqual([...lent].sort(), [...LISTS, ...inherited].sort(), 'the granted list tools and their Checklist and Evals')
   assert.deepEqual([...resolveProjectDelegatedToolIds(isProjectDelegatedRun(run), {})], [], 'nothing ungranted')
   assert.equal(isProjectDelegatedRun({ ...run, interactive: false }), false, 'no person on the turn, no lists')

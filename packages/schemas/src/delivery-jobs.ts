@@ -1,3 +1,4 @@
+import { ScheduledTriggerFailureSchema } from './agent-trigger-records.js'
 import { z } from 'zod'
 import { AuthorizedActionContextSchema } from '@nessie/executor-protocol/access-context'
 import { DeepWaterNoticeKindSchema } from './deep-water-message-metadata.js'
@@ -185,6 +186,7 @@ export type BudgetAlertDispatchJobPayload = z.infer<typeof BudgetAlertDispatchJo
  */
 export const TriggerHealthAlertJobPayloadSchema = z.object({
   healthRevision: z.number().int().nonnegative(),
+  scheduledFailure: ScheduledTriggerFailureSchema.optional(),
   visibilityRevision: z.string().optional(),
   reason: z.string(),
   status: z.enum(['error', 'needs_reauthorization']),

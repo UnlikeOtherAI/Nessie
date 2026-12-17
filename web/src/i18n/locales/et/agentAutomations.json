@@ -164,5 +164,9 @@
       "Selle töövoo dokumendi salvestamine jätab välja automaatse tehisintellekti vektorite (embedding) järjekorda lisamise. Täielik dossier jääb saadavaks oma pileti/CRM-i dokumendilinkide ja otselugemiste kaudu. Teksti tükid ja deterministlikud dokumendilingid salvestatakse endiselt; semantilist otsingut ja automaatset meenutamist, mis vajavad välja jäetud vektoreid, ei lubata. See on selle toimingu piirang, mitte püsiv keeld eraldi volitatud indekseerimisele.",
       "Genereeriv töö kasutab uurija lubatud kohalikku rada ilma pilvelahenduse varuvariandita. Juurutuse vektorid ja indekseerimine on eraldi töötlemispiir. Sponsorlus ei anna uurijale e-posti ega Outboxi saatmisõigusi ning ta ei päri koordinaatori privaatseid parandusi ega mälu."
     ]
+  },
+  "failurePause": {
+    "title": "Peatamine pärast tõrkeid",
+    "text": "Ajastatud päästik peatub pärast kolme järjestikust tõrget. Vaata päästiku viga ja jätka pärast parandamist."
   }
 }

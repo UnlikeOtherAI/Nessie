@@ -159,5 +159,9 @@
       "Choose a ticket to open it on its own board. Use the board names above the list to see the rest of the work. The <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> and <strong>Awaiting approval</strong> counts flag work that needs attention.",
       "<strong>Latest documents</strong> shows the most recently changed documents. Choose one to open it, or choose <strong>Docs</strong> to browse the project’s folders."
     ]
+  },
+  "liveVerification": {
+    "title": "Live verification",
+    "text": "In Project Settings, enter the deployed API address, such as https://api.nessie.works, and select an optional test board in your team. For a manual Forgejo merge record, also set that project’s Forgejo repository URL. A ticket that requires live verification stays open until its live Evals pass. If a person needs to finish a step, complete it and select Check again."
   }
 }

@@ -164,5 +164,9 @@
       "Čuvanje ovog dosijea u ovom toku izostavlja automatsko stavljanje AI ugrađivanja u red. Ceo dosije ostaje dostupan kroz veze ka dokumentu zadatka i CRM-a i direktna čitanja. Tekstualni delovi i deterministične veze dokumenata i dalje se čuvaju; semantička pretraga i automatsko prisećanje koji zahtevaju izostavljena ugrađivanja nisu obećani. Ovo je ograničenje specifično za operaciju, a ne trajna zabrana zasebno ovlašćenog indeksiranja.",
       "Generativni rad koristi lokalnu liniju istraživača koja je odobrena, bez rezervnog prelaska u oblak. Ugrađivanja i indeksiranje na nivou platforme su zasebna granica obrade. Sponzorstvo ne daje istraživaču prava slanja imejla ni Outbox-a i ne nasleđuje nijednu privatnu ispravku ni memoriju koordinatora."
     ]
+  },
+  "failurePause": {
+    "title": "Пауза после грешака",
+    "text": "Заказани окидач паузира се после три узастопна неуспеха. Погледајте грешку у Окидачима и наставите после исправке."
   }
 }
