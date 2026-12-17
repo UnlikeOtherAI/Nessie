@@ -54,8 +54,9 @@ async function settled(page) {
   }
 }
 
-// Sent means the thread holds the message and the composer is free again. A
-// reload while sending leaves the attempt in the composer behind its retry
+// Sent means the thread holds the message and, once the page has settled, the
+// composer is free again. A reload while sending, even one landing after the
+// API has the message, leaves the attempt in the composer behind its retry
 // button, as it would for a person; retry resends under the same client id,
 // which the API answers with the message it already has. A reload while
 // typing loses the text, so it is typed again.
@@ -76,10 +77,13 @@ async function sendMessage(page, prisma, threadId, text) {
   const before = await sent()
   const retry = page.getByRole('button', { name: RETRY })
   let typedAt = 0
+  const unresolved = () => retry.isVisible().catch(() => false)
   for (const deadline = Date.now() + 180_000; Date.now() < deadline; await delay(1_000)) {
-    if (await retry.isVisible().catch(() => false)) await retry.click().catch(() => {})
-    else if (await sent() > before) return
-    else if (Date.now() - typedAt > 30_000) {
+    if (await unresolved()) await retry.click().catch(() => {})
+    else if (await sent() > before) {
+      await settled(page)
+      if (!(await unresolved())) return
+    } else if (Date.now() - typedAt > 30_000) {
       typedAt = await typeAndSend(page, text).catch(() => false) ? Date.now() : 0
     }
   }
