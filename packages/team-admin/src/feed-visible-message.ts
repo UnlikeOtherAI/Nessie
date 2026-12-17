@@ -60,16 +60,23 @@ export const spokenThreadIds = async (db: PrismaLike, threadIds: readonly string
   return new Set(rows.map((row) => row.id))
 }
 
-/** How many rows one batch of `readAdmittedInBatches` reads. */
-const SPOKEN_BATCH = 500
+/**
+ * The batches `readAdmittedInBatches` reads, in order: each a keyset read and
+ * one "spoken" probe, so a read costs at most six statements and looks at no
+ * more than 7,500 rows. A reader with more than that many newer silent
+ * threads in one arm sees none of the older ones, as the candidate window of
+ * 1,000 before it did.
+ */
+export const SPOKEN_BATCHES: readonly number[] = [500, 2000, 5000]
 
 /**
  * The first `take` rows of an ordered thread read that `admit` keeps, given
  * whether each was spoken in (`spokenThreadIds`). The read goes on in keyset
  * batches after the last row seen, so whether a row is admitted is decided
- * before the limit (a page is whole) and no read loads more than one batch of
- * ids. `read(after, take)` must answer rows strictly after `after` in its own
- * order, or the first rows when `after` is null.
+ * before the limit (a page is whole), and stops after the last of `batches`
+ * (default `SPOKEN_BATCHES`) whatever it found. `read(after, take)` must
+ * answer rows strictly after `after` in its own order, or the first rows when
+ * `after` is null.
  */
 export const readAdmittedInBatches = async <Row extends { id: string }>(
   db: PrismaLike,
@@ -77,20 +84,22 @@ export const readAdmittedInBatches = async <Row extends { id: string }>(
     read: (after: Row | null, take: number) => Promise<Row[]>
     admit: (row: Row, spoken: boolean) => boolean
     take: number
+    batches?: readonly number[]
   },
 ): Promise<Row[]> => {
   const kept: Row[] = []
   let after: Row | null = null
-  for (;;) {
-    const batch = await input.read(after, SPOKEN_BATCH)
+  for (const size of input.batches ?? SPOKEN_BATCHES) {
+    const batch = await input.read(after, size)
     const spoken = await spokenThreadIds(db, batch.map((row) => row.id))
     for (const row of batch) {
       if (input.admit(row, spoken.has(row.id))) kept.push(row)
       if (kept.length === input.take) return kept
     }
-    if (batch.length < SPOKEN_BATCH) return kept
+    if (batch.length < size) return kept
     after = batch[batch.length - 1]!
   }
+  return kept
 }
 
 /** The keyset clause after `row` for a read ordered by `updatedAt` then `id`, both descending. */

@@ -247,6 +247,7 @@ test('agent_conversations_list prints one line per conversation', async () => {
       id: NEW_THREAD_ID,
       startedByUserId: ACTOR_ID,
       title: 'Pricing scan',
+      updatedAt: new Date('2026-09-08T09:05:00.000Z'),
     },
   ]
 
@@ -379,6 +380,7 @@ test('agent_conversations_list reads the run\'s own private room in full and red
       team: { project: { channelRoot: false, name: 'Website' } }, type: 'standard',
     },
     createdAt: new Date('2026-09-08T09:00:00.000Z'), id, startedByUserId: ACTOR_ID, title,
+    updatedAt: new Date('2026-09-08T09:05:00.000Z'),
   })
   let rows = [
     row(NEW_THREAD_ID, ORIGIN_CHANNEL_ID, 'here', 'Pricing scan'),

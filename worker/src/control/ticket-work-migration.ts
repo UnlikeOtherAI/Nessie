@@ -26,7 +26,8 @@ export const resumeLegacyTicketQueue = async (prisma: PrismaClient, workId: stri
     })
     if (!authorCanEdit) {
       await closeTicketWorkSessionsInTransaction(tx, [work], 'mover_lost_access', null)
-      await endTicketWork(tx, { work, status: 'cancelled', reason: 'mover_lost_access', by: 'system' })
+      // Draining the retired queue is a migration: quiet.
+      await endTicketWork(tx, { work, status: 'cancelled', reason: 'mover_lost_access', by: 'system', news: 'quiet' })
       return
     }
     const inFlow = trigger?.scopeBoardId && await ticketInWorkFlow(tx, {
@@ -34,7 +35,7 @@ export const resumeLegacyTicketQueue = async (prisma: PrismaClient, workId: stri
     })
     if (!trigger?.agentId || !trigger.enabled || !inFlow) {
       await closeTicketWorkSessionsInTransaction(tx, [work], 'ticket_left_flow', null)
-      await endTicketWork(tx, { work, status: 'cancelled', reason: 'left_flow', by: 'system' })
+      await endTicketWork(tx, { work, status: 'cancelled', reason: 'left_flow', by: 'system', news: 'quiet' })
       return
     }
     if (trigger.status !== 'active' || !goalAllowsTicketWake(workId, 'active', work.goalMetadata)) return

@@ -4,6 +4,7 @@ import { buildVisibleAgentWhere } from '@nessie/db'
 import { type EncryptionKeyRingInput, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { ensurePersonalAssistantHomeInTransaction, resolveAgentConversation, type LivePersonDisplayResolver } from '@nessie/team-admin'
 
+import { reportConversationInDm } from '../agent-dm-report-conversation.js'
 import { persistScheduledAgentMessage } from '../scheduled-message.js'
 import { prepareSubscriberAlertAuthority, consumeSubscriberAlertAuthority, subscriberRecipientAddress }
   from './subscriber-authority.js'
@@ -213,7 +214,7 @@ const subscriberMessage = (delivery: Delivery, source: NonNullable<Awaited<Retur
     : `${delivery.count} new subscribers joined ${teamName}. [View signup forms](/comms/newsletter?tab=forms)`
 }
 
-const subscriberMessageTarget = async (tx: Prisma.TransactionClient, preference: Preference) => {
+const subscriberAlertAgentHome = async (tx: Prisma.TransactionClient, preference: Preference) => {
   if (!preference.agentId) {
     const assistant = await tx.agent.findFirst({ where: {
       agentKind: 'personal_assistant', deletedAt: null, organizationId: preference.organizationId,
@@ -224,7 +225,7 @@ const subscriberMessageTarget = async (tx: Prisma.TransactionClient, preference:
       agentId: assistant.id, organizationId: preference.organizationId,
       teamId: preference.teamId, userId: preference.userId,
     })
-    return { agentId: assistant.id, ...home }
+    return { agentId: assistant.id, home }
   }
   const agent = await tx.agent.findFirst({ where: {
     id: preference.agentId,
@@ -238,7 +239,16 @@ const subscriberMessageTarget = async (tx: Prisma.TransactionClient, preference:
     agentId: agent.id, organizationId: preference.organizationId,
     onBehalfOfUserId: preference.userId, teamId: preference.teamId,
   })
-  return home ? { agentId: agent.id, ...home } : null
+  return home ? { agentId: agent.id, home } : null
+}
+
+/** Subscriber alerts have their own conversation in the agent DM (D5); the receipt makes the choice once. */
+const subscriberMessageTarget = async (tx: Prisma.TransactionClient, preference: Preference) => {
+  const found = await subscriberAlertAgentHome(tx, preference)
+  if (!found) return null
+  const place = await reportConversationInDm(tx, { home: found.home, agentId: found.agentId,
+    userId: preference.userId, source: { kind: 'newsletter_subscribers' } })
+  return { agentId: found.agentId, ...place }
 }
 
 /** A claim is the only point from which a worker may perform a side effect. */

@@ -118,7 +118,7 @@ export const runBoardResearchReadyTool = async (
         crmReadbackEffectIds: evidenceIds, crmReferences: input.crmReferences, sourceLinks: input.sourceLinks,
         disposition: input.disposition, reason: input.reason,
       } })
-    if (!await endTicketWork(tx, { work, status: 'done', reason: 'research_complete',
+    if (!await endTicketWork(tx, { work, status: 'done', reason: 'research_complete', news: 'post',
       by: `agent:${context.agentId}`, causeEventId: event.id })) throw new Error('Required work criteria are still incomplete.')
     await tx.agentTicketWork.update({ where: { id: workId }, data: { researchReadyEventId: event.id } })
     await enqueueQueueJob(tx, { topic: BOARD_RESEARCH_DISPATCH_TOPIC,

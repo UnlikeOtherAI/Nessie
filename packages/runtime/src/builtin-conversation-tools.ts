@@ -103,7 +103,11 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'when you need the recipient to act or answer. A requested reply is queued, not proof '
       + 'that the work finished. Read the destination history to see what happened. '
       + 'Use agent_specialist_delegate for saved specialists whose result must return automatically. '
-      + 'Use agent_conversation_start only when a new conversation is needed.',
+      + 'Use agent_conversation_start only when a new conversation is needed. '
+      + 'A ticket\'s work thread is different: use it there only when the person meant their message '
+      + 'for that ticket\'s work, as an answer or an instruction. It passes on their own message from '
+      + 'this turn, word for word, as their steer, and never your message text; the result says whether '
+      + 'it reached the work.',
     parameters: {
       type: 'object',
       properties: {

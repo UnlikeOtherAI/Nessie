@@ -5,7 +5,6 @@ import {
   captureActorAuthorityReference,
   CHAT_MESSAGE_MAX_CHARS,
   redactDetectedSecrets,
-  TICKET_WORK_STEER_METADATA_KEY,
   withActionContext,
 } from '@nessie/schemas'
 import {
@@ -16,7 +15,6 @@ import {
 import { enqueueOrchestrateDecide, isSelectedTeam } from '@nessie/db'
 import {
   canPostInTicketWorkThread,
-  enqueueTicketWorkThreadMessage,
   findTicketWorkThread,
   TICKET_WORK_THREAD_READ_ONLY_SENTENCE,
 } from '@nessie/team-admin'
@@ -35,6 +33,7 @@ import {
   resolveToolPostBasis,
 } from './tool-message-basis.js'
 import { truncate } from './tool-output.js'
+import { forwardTicketSteer, ticketSteerOutput } from './ticket-steer-forward.js'
 
 const MESSAGE_ATTACHMENT_LIMIT = 10
 
@@ -142,6 +141,18 @@ const deliverToolMessage = async (
   // what they write steers the work rather than starting an ordinary run
   // (docs/standards/ticket-work.md → "The work thread").
   const workThread = await findTicketWorkThread(context.prisma, destination.threadId)
+  // A person's message into a ticket's work thread is their steer, and only
+  // the one steer writer may post it: their own words from this turn, never
+  // the model's (docs/plans/2026-12-17-agent-conversation-organisation.md → D2).
+  if (workThread && delegatedUser) {
+    const outcome = await forwardTicketSteer(context, { workspaceThreadId: destination.threadId, proposedWords: content })
+    return {
+      inputSummary: truncate(content, 200),
+      outputPreview: ticketSteerOutput(outcome)
+        + (attachmentIds.length ? ' The attachments you named were not sent.' : ''),
+      toolName: 'send_message',
+    }
+  }
   if (workThread && !(await canPostInTicketWorkThread(context.prisma, { thread: workThread, userId }))) {
     throw new Error(TICKET_WORK_THREAD_READ_ONLY_SENTENCE)
   }
@@ -161,7 +172,6 @@ const deliverToolMessage = async (
         metadata: {
           delegatedByAgentId: context.agentId,
           delegatedFromRunId: context.run.id,
-          ...(workThread && delegatedUser ? { [TICKET_WORK_STEER_METADATA_KEY]: true } : {}),
         } as Prisma.InputJsonValue,
         role,
         threadId: parseThreadId(destination.threadId),
@@ -226,14 +236,6 @@ const deliverToolMessage = async (
           messageId: created.id,
           organizationId: String(context.channel.organizationId),
         },
-      })
-    }
-    // A steer wakes the thread's work record, decided by the worker as a
-    // `thread_message` follow; enqueued with the message so neither lands alone.
-    if (workThread && delegatedUser) {
-      await enqueueTicketWorkThreadMessage(tx, {
-        organizationId: workThread.organizationId,
-        messageId: created.id,
       })
     }
     return created

@@ -79,7 +79,9 @@ export const pausePrivateAgentsForDeactivatedOwner = async (
   for (const record of work) {
     await tx.$queryRaw(Prisma.sql`SELECT "id" FROM "tasks" WHERE "id" = ${record.taskId}::uuid FOR NO KEY UPDATE`)
     await closeTicketWorkSessionsInTransaction(tx, [record], 'ticket_left_flow', input.actorUserId)
-    await endTicketWork(tx, { work: record, status: 'cancelled', reason: 'left_flow', by: input.actorUserId })
+    // The owner is gone: a bulk teardown, and nobody is left to read news.
+    await endTicketWork(tx, { work: record, status: 'cancelled', reason: 'left_flow', by: input.actorUserId,
+      news: 'quiet' })
     await tx.run.updateMany({ where: { ticketWorkId: record.id,
       status: { in: ['pending', 'running', 'waiting_approval', 'waiting_input'] } },
       data: { cancelRequestedAt: new Date() } })

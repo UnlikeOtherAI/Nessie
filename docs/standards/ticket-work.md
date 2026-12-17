@@ -172,35 +172,113 @@ threads remain owner-only.
 
 ## Started-work acknowledgement
 
-When a person's own assignment or move starts work, the agent tells that person
-so in their conversation with it. Code posts it, never the model.
+The acknowledgement is the work's card. Each piece of work has one card, and
+its news, in the project conversation of one person's DM with the agent
+([D2](../plans/2026-12-17-agent-conversation-organisation.md)). Code writes
+them, never the model.
 
-- **Queue.** `startTicketWork` enqueues `ticket-work.started-ack`
-  (`{organizationId, workId}`, idempotency key `ticket-work-started-ack:<workId>`)
-  in the pickup transaction when the work has a `startedByUserId`. A
-  board-research handoff has none and queues nothing. The pickup never opens
-  the conversation itself: a new shared DM can lose a unique-key race to the
-  person opening it, and that error would abort the pickup's transaction.
-- **Where.** The handler (`worker/src/control/ticket-work-started-ack.ts`) uses
-  the shared DM of a team agent (`agentKind: shared`, `surfacePolicy: shared`,
-  `visibility: team`, not system-managed) in the project's team
-  (`projectOwningTeamId`), the same DM `findOrCreateAgentDmChannel` opens, and
-  opens it if needed. A private agent posts only when the starter is its owner,
-  into its home. Any other agent, a starter outside the organisation, or work
-  that already ended gets nothing.
-- **What.** One `assistant` message by the agent whose id is the work id, so a
-  retry posts nothing twice: `Started work on "<title>" (<key>) on <board> in
-  <project>. I'll post progress in the ticket's work thread.` The title is
-  quoted, on one line and cut at 120 characters.
+- **Whose DM.** A private agent's work, whoever or whatever started it, goes in
+  its owner's home. A shared team agent's (`agentKind: shared`,
+  `surfacePolicy: shared`, `visibility: team`, not system-managed) goes in the
+  DM of the person whose move or assignment started it. A shared agent's
+  unprompted work goes nowhere. The person must still be an active member of
+  the organisation and a member of the work's live project now
+  (`ticketWorkAccessFor`, the workspace's own rule); otherwise nothing is
+  written and no DM is opened.
+- **Card.** `startTicketWork` always enqueues `ticket-work.started-ack`
+  (`{organizationId, workId}`, key `ticket-work-started-ack:<workId>`) in the
+  pickup transaction; the pickup never opens a conversation itself. The handler
+  calls `ensureTicketWorkCard` (`@nessie/team-admin/ticket-work-conversation`),
+  which finds or opens the DM's project conversation (`ensureBoundConversation`,
+  under its advisory lock) and writes one `assistant` message with id
+  `ticketWorkCardMessageId(workId, threadId)`: ``Started work on `<title>`
+  (<key>) on `<board>` in `<project>`. I'll post progress in the ticket's work
+  thread.`` The title, board and project names are data: each one line, cut at
+  120 characters, in a code span whose own backticks become quotes, in the card
+  and the title in every piece of news. `<project>` and `<board>` are the
+  ticket's current ones, read under the ticket's row lock with its title and key.
   `metadata.ticketWorkStarted = {schemaVersion: 1, workId, taskId}` is the
-  `TicketWorkStarted` card's pointer ([agent cards](agent-cards.md)). It
-  carries the work project's basis, plus the agent's for a private agent, and
-  pushes like any agent DM message, without a preview.
-- **Context.** It is an ordinary assistant turn, so a later run in that
-  conversation reads it as something the agent said. System rows would be left
-  out of the window.
-- **Clients.** The admin draws the card in place of the text. Mobile and API
-  readers keep the text, which is also what search and the agent see.
+  `TicketWorkStarted` card's pointer ([agent cards](agent-cards.md)). It carries
+  the basis of the work's project and the ticket's, plus the agent's for a
+  private agent, and pushes without a preview. Only work that has a starter or
+  belongs to a private agent queues the acknowledgement; ended work gets no
+  started card.
+- **Cards written before.** Work started before project conversations has its
+  card in General with `id = workId`. While it is in the same DM and not
+  deleted, it is the card: news goes under it and nothing writes a second one.
+- **News.** Each state is queued as `ticket-work.news`
+  (`enqueueTicketWorkNews`, key `ticket-work-news:<workId>:<key>`) in the
+  transaction that settles it:
+  - `question` — `applyTicketWorkAgentComment` with `awaitsAnswer`, keyed by
+    the comment's own time. It posts only while that very question is still
+    open (live work whose `awaitingAnswerAt` is the key's), read under the
+    card lock and the work row's lock.
+  - `stuck` — work parked for a reason only a person can clear, keyed
+    `stuck:<parked at>`: a Goal that blocked (`endTicketWork` on a blocked
+    Goal) and research whose effect is uncertain (`board-research-crm.ts`).
+    The parking records its instant in `agent_ticket_work.stuck_at`; the news
+    posts only while the work is still parked with that same `stuck_at`, so
+    another parking since, stuck or quiet, lets no older job post. Work
+    already parked quietly that becomes stuck queues its news; work already
+    stuck queues none. A park because the trigger was switched off is quiet
+    and clears `stuck_at`. Nothing ends as `failed`.
+  - `finished`, `cancelled`, or `merged` for a merged review — an end from
+    `endTicketWork` with `news: 'post'`. Bulk teardowns pass `news: 'quiet'`
+    and post nothing: a trigger switched off or deleted (and with it agent
+    deletion and health transitions), machine access ended (policy fences, an
+    archived project or board), a private agent's owner deactivated, a board
+    source removed, and the retired-queue migration.
+  `postTicketWorkNews` writes a reply under the card with id
+  `ticketWorkNewsMessageId(workId, key)` and `metadata.ticketWorkNews`. News that
+  arrives first writes the card quietly. Ids derived from the work make every
+  retry and every racing worker post once.
+- **Deleted cards.** A card the person deleted mutes that work's news in the
+  DM: no reply under it, no new card, no push.
+- **Moves.** If the person moved the project conversation, the next card or news
+  goes into the conversation the binding names now, under a fresh card there.
+  News already written is not written again. If the ticket moved to a project
+  the person cannot open, no new card and no ticket text are written: only an
+  end is posted, under a card that already exists (the newest, in the
+  conversation updates used to go to when the binding has moved since),
+  naming it "a ticket that moved to another project".
+- **One read.** The card and its news lock the ticket's row, then the work's
+  (`FOR SHARE`, `lockTicketWorkRows`), in the order a move and a teardown
+  take them, and decide access, basis and words from that one read.
+- **Answers.** A person's reply under a card reaches the agent's run in that
+  reply thread, which is told the ticket, its status and the open question
+  (`ticket-card-exchange-facts.ts`). The run forwards the person's own words
+  with `agent_conversation_send` (or `send_message`) to the work thread; both go
+  through `forwardTicketSteer`, which posts the typed message verbatim as a
+  `ticketWorkSteer` row naming the work. It needs the person's own live turn
+  (`personsOwnTypedTurn` in `ticket-steer-turn.ts`): `liveRequesterOf` with no
+  purpose, no delegation or parent launch, and a lineage that leads, through
+  Restarts that person pressed (`run_restart` deliveries) and Continues, to
+  the `conversation_message` delivery chat ingress wrote for that very message
+  and person. Automation, channel policy work and somebody else's message
+  have no such root. The turn holds exactly one message: drained, batched and
+  steered ones and taken thought steers of every run of the turn count, and a
+  second one is refused with its own sentence (ask which to pass on, or point
+  to the ticket). The exchange is the message's own reply root, which the
+  run's anchor must match or lack; for a top-level message it is the anchor
+  Jev chose when that is another message (`ticket-card-exchange.ts`, shared
+  with the run's facts). The person must pass the workspace's admission in a
+  live room before any ticket is named back. It refuses another card's work,
+  ended work, a person who can no longer edit the board, restricted words,
+  words other than the person's, and, in `agent_conversation_send`, a named
+  `agent` other than the work's. The steer's receipt is keyed
+  `ticket-steer:<messageId>:<workspace thread>` and read right after admission:
+  a repeat by the same person answers with the work the first one reached,
+  unless the message has been edited or deleted since, when nothing is sent
+  and the correction belongs on the ticket. The message is locked and read
+  again as the steer is written. The thread dispatch wakes nothing when the
+  named work is no longer live.
+- **Never folded.** Waiting messages under different reply roots drain into
+  separate runs (`thread-serialization.ts`), so two cards' answers never steer
+  one run.
+- **Existing work.** `runReconcile` gives each live private-agent work its card
+  and its open question, without a push. It writes nothing for work that has a
+  card anywhere in the DM, the General one included; that work's next news
+  goes under it, or writes the fresh card after a move.
 
 ## Computers and waiting
 

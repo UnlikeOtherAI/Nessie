@@ -31,9 +31,11 @@ const isGeneralThread = async (
  * DM-shaped (a DM key, live, an agent bound); each is checked to be its agent's
  * one-person DM and General-targeted before any lock is taken, and only then
  * placed under the row lock in a transaction of its own.
+ * `organizationIds` limits it to rooms of those organisations (a test's own rows).
  */
 export const reconcileTriggerConversations = async (
   prisma: PrismaClient,
+  options: { organizationIds?: readonly string[] } = {},
 ): Promise<{ examined: number; opened: number }> => {
   let examined = 0
   let opened = 0
@@ -43,7 +45,8 @@ export const reconcileTriggerConversations = async (
       where: { AND: [standingTriggerWhere(), { reportThreadId: null, targetChannelId: { not: null },
         targetThreadId: { not: null }, targetThread: { agentId: null },
         // Every one-person agent DM has a key (`soleReaderCandidateOf`); the exact shape is checked per row.
-        targetChannel: { dmKey: { not: null }, deletedAt: null, archivedAt: null, agentBindings: { some: {} } } }],
+        targetChannel: { dmKey: { not: null }, deletedAt: null, archivedAt: null, agentBindings: { some: {} },
+          ...(options.organizationIds ? { organizationId: { in: [...options.organizationIds] } } : {}) } }],
       ...(after ? { id: { gt: after } } : {}) },
       orderBy: { id: 'asc' }, take: BATCH,
       select: { id: true, agentId: true, targetChannelId: true, targetThreadId: true },

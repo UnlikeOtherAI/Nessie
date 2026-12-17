@@ -4,7 +4,7 @@ import { BoardResearchAuthorizationSchema, TICKET_WORK_PURPOSE,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { BoardResearchAuthorityError, lockBoardResearchAgent, lockTicketForWork,
   prepareBoardResearchSponsor } from '@nessie/team-admin'
-import { syncTicketWorkClock } from '@nessie/executor-manage'
+import { enqueueTicketWorkNews, syncTicketWorkClock, ticketWorkStuckKey } from '@nessie/executor-manage'
 import { invocationExecutorToken } from './execute/lifecycle.js'
 import { deepCrmRequestId, type DeepCrmCallOutcome } from './deepcrm-call.js'
 
@@ -96,11 +96,20 @@ export const prepareBoardResearchCrm = async (
       const hold = async () => {
         await prisma.$transaction(async tx => {
           await lockBoardResearchAgent(tx, captured.researcherAgentId)
-          await tx.agentTicketWork.updateMany({ where: { id: workId,
-            status: { in: ['active', 'queued', 'parked', 'waiting_machine'] } },
-          data: { status: 'parked', stateReason: 'research_effect_uncertain' } })
-          if (await tx.agentTicketWork.count({ where: { id: workId } })) await syncTicketWorkClock(tx, workId,
-            new Date())
+          const at = new Date()
+          const data = { status: 'parked', stateReason: 'research_effect_uncertain' }
+          // Already in a parking only a person can clear: the reason changes, the parking and its news stay.
+          await tx.agentTicketWork.updateMany({ where: { id: workId, status: 'parked', stuckAt: { not: null } }, data })
+          // Parking for an effect nobody can confirm: only a person can clear it, so it is news — from live
+          // work, and from work parked quietly before (the trigger switched off).
+          const parked = await tx.agentTicketWork.updateMany({ where: { id: workId, OR: [
+            { status: { in: ['active', 'queued', 'waiting_machine'] } }, { status: 'parked', stuckAt: null },
+          ] }, data: { ...data, stuckAt: at } })
+          if (parked.count > 0) {
+            await enqueueTicketWorkNews(tx, { organizationId: captured.organizationId, workId, event: 'stuck',
+              key: ticketWorkStuckKey(at) })
+          }
+          if (await tx.agentTicketWork.count({ where: { id: workId } })) await syncTicketWorkClock(tx, workId, at)
         })
       }
       let outcome: DeepCrmCallOutcome

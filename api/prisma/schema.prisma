@@ -6651,6 +6651,11 @@ model AgentTicketWork {
   /// next person event that wakes the record, or by a later agent comment
   /// that asks nothing. While set, quiet wakes stop and the clock is paused.
   awaitingAnswerAt DateTime?               @map("awaiting_answer_at")
+  /// When the work was parked for a reason only a person can clear: its
+  /// `stuck` news is keyed by it (`ticketWorkStuckKey`). Null when the
+  /// parking is quiet (the trigger switched off). Meaningful only while the
+  /// record is `parked`.
+  stuckAt          DateTime?               @map("stuck_at")
   /// Coding cost deltas plus the Nessie run cost, at the ledger's precision.
   costUsd          Decimal                 @default(0) @map("cost_usd") @db.Decimal(20, 8)
   lastWakeAt       DateTime?               @map("last_wake_at")

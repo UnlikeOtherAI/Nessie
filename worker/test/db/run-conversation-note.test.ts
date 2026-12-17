@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 import type { PrismaClient } from '@prisma/client'
 
+import { runConversationFacts } from '../../src/run/execute/run-conversation-facts.js'
 import { conversationPlaceFacts } from '../../src/run/execute/run-conversation-note.js'
 import {
   createSourceTrigger, withSourceRoom, type SourceSeed,
@@ -172,3 +173,45 @@ runDatabaseTest('only the person\'s own turn, holding the tool, is told agent_co
         null, 'nothing reports into a plain chat, so nothing is offered')
     })
   })
+
+runDatabaseTest('a chat turn\'s continuation, holding only the receipt of who started it, is not a routine', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const own = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId } })
+    await createSourceTrigger(prisma, seed, { name: 'Weekly review', reportThreadId: own.id,
+      config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
+    // As `recordManualStartDelivery` writes it: no room, because it reports nowhere.
+    const receipt = await prisma.agentTrigger.create({ data: { agentId: seed.agentId, type: 'manual',
+      enabled: false, status: 'paused' } })
+    assert.equal((await facts(prisma, seed, { threadId: own.id, triggerId: receipt.id }, routine)).text, null)
+  })
+})
+
+runDatabaseTest('the move is offered only on a turn its tool would admit', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const own = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId } })
+    await createSourceTrigger(prisma, seed, { name: 'Weekly review', reportThreadId: own.id,
+      config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
+    const message = await prisma.message.create({ data: { threadId: own.id, role: 'user', userId: seed.personId,
+      content: 'Hello' } })
+    const note = async (turn: { agentCredentialId?: string; resumedByUserId?: string }) => {
+      const sink = { add: () => undefined, assembled: () => ({ add: () => undefined }) }
+      return await runConversationFacts(prisma, { agent: { id: seed.agentId }, channel: { id: seed.dmId },
+        run: { threadId: own.id, triggerId: null, delegationInvocationId: null }, consumedSources: sink,
+        replyRootMessageId: null } as never, {
+        payload: { interactive: true, messageId: message.id,
+          ...(turn.resumedByUserId ? { resumedByUserId: turn.resumedByUserId } : {}),
+          actorContext: { actor: { actorType: 'user', actorId: seed.personId },
+            actionContext: turn.agentCredentialId ? { agentCredentialId: turn.agentCredentialId } : {} } } as never,
+        liveRequester: true, viewer: { kind: 'user', userId: seed.personId } as never, isHandoffTurn: false,
+        admission: { clientsReply: false, confined: false }, resolvedToolIds: new Set(['agent_conversation_move']),
+      }) ?? ''
+    }
+    assert.match(await note({}), /agent_conversation_move/)
+    assert.match(await note({ resumedByUserId: seed.personId }), /agent_conversation_move/)
+    for (const refused of [{ agentCredentialId: seed.chatId }, { resumedByUserId: seed.teammateId }]) {
+      const text = await note(refused)
+      assert.match(text, /Weekly review/, 'it still hears what reports here')
+      assert.doesNotMatch(text, /agent_conversation_move/, JSON.stringify(refused))
+    }
+  })
+})

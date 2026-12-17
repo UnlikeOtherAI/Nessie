@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { projectInTeamWhere } from '@nessie/db'
 
 import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
 
@@ -54,3 +55,41 @@ export const admittedTicketWorkspaceOrOtherWhere = async (
     await ticketWorkspaceAdmissionWhere(prisma, { viewer }),
   ],
 })
+
+/**
+ * The same rule for one piece of work and one person: `both` when they are a
+ * member, now and in the selected team, of the work's project and of the
+ * ticket's current one; `work_only` when the ticket moved to a project they
+ * cannot open (its title, board and status are then not theirs to read);
+ * `none` when they cannot open the work's project. `activeOnly` also refuses
+ * an archived project, for a writer that would open something new in it.
+ */
+export type TicketWorkAccess = 'both' | 'work_only' | 'none'
+
+export const ticketWorkAccessFor = async (
+  prisma: Pick<PrismaClient, 'project'>,
+  input: {
+    viewer: Omit<ProjectViewer, 'isOrganizationAdmin'>
+    workProjectId: string
+    ticketProjectId: string
+    activeOnly?: boolean
+  },
+): Promise<TicketWorkAccess> => {
+  const { viewer } = input
+  // `listAccessibleProjectIds` by membership, for the two projects alone.
+  const readable = await prisma.project.findMany({
+    where: {
+      id: { in: [...new Set([input.workProjectId, input.ticketProjectId])] },
+      channelRoot: false,
+      organizationId: viewer.organizationId,
+      deletedAt: null,
+      ...(input.activeOnly ? { archivedAt: null } : {}),
+      members: { some: { userId: viewer.userId } },
+      AND: [projectInTeamWhere(viewer.teamId)],
+    },
+    select: { id: true },
+  })
+  const ids = new Set(readable.map((project) => project.id))
+  if (!ids.has(input.workProjectId)) return 'none'
+  return ids.has(input.ticketProjectId) ? 'both' : 'work_only'
+}

@@ -3,6 +3,7 @@ import {
   listConversationSources, loadAgentDirectRoom, triggerReportThreadId,
 } from '@nessie/team-admin/agent-source-conversation'
 
+import { confinedToOwnInput } from './own-input-confinement.js'
 import type { RunContext } from './types.js'
 
 /** How many sources the note names; the rest are counted. */
@@ -10,17 +11,14 @@ const NAMED_SOURCES = 5
 
 /**
  * Which runs hear where their conversation sits: a turn or routine that reads
- * this conversation as the room does. A run confined to its own input never
- * does (docs/standards/email-trigger-replies.md forbids foreign context): an
- * automatic email reply, Sentry triage, a customer's reply, an untrusted
- * event's wake and a customer service. Nor does a delegated child, which has
- * its own brief, or a DeepWater handoff turn, whose prompt is server-authored.
+ * this conversation as the room does. A run confined to its own input
+ * (`confinedToOwnInput`, the rule automatic recall uses too) never does, nor
+ * does a DeepWater handoff turn, whose prompt is server-authored.
  */
 export const hearsConversationPlace = (
   context: Pick<RunContext, 'emailTriggerReply' | 'sentryTriageScope' | 'run'>,
   run: { isHandoffTurn: boolean; clientsReply: boolean; confined: boolean },
-): boolean => !run.isHandoffTurn && !run.clientsReply && !run.confined && !context.emailTriggerReply
-  && !context.sentryTriageScope && !context.run.delegationInvocationId
+): boolean => !run.isHandoffTurn && !confinedToOwnInput(context, run)
 
 /**
  * What a run in an agent DM is told about where its conversation sits
@@ -58,7 +56,7 @@ export const conversationPlaceFacts = async (
     requesterUserId: string | null
     /** Who the run reads as (its disclosure viewer), if a person. */
     readerUserId: string | null
-    /** `agent_conversation_move` survived toolset assembly for this run. */
+    /** This turn holds `agent_conversation_move` and the tool would admit it. */
     hasMoveTool: boolean
     run: { isHandoffTurn: boolean; clientsReply: boolean; confined: boolean }
   },
@@ -66,8 +64,9 @@ export const conversationPlaceFacts = async (
   if (!hearsConversationPlace(context, input.run)) return null
   const room = await loadAgentDirectRoom(prisma, context.channel.id)
   if (!room || room.agentId !== context.agent.id) return null
+  // A chat turn's continuation inherits the receipt of who started it: a trigger with no room to report to.
   const trigger = context.run.triggerId && !input.interactive ? await prisma.agentTrigger.findFirst({
-    where: { id: context.run.triggerId, agentId: context.agent.id },
+    where: { id: context.run.triggerId, agentId: context.agent.id, targetChannelId: { not: null } },
     select: { targetChannelId: true, targetThreadId: true, reportThreadId: true },
   }) : null
   const personTurn = input.interactive && input.requesterUserId === room.personUserId

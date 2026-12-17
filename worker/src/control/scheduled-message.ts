@@ -1,10 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
-import {
-  insertMessageBasis, insertMessageDisclosureSources, isJsonRecord,
-  notificationPreview, publishMessageEnvelope, type MessageEnvelopePublisher,
-} from '@nessie/runtime'
-import { parseChannelId } from '@nessie/schemas'
+import { isJsonRecord, publishMessageEnvelope, type MessageEnvelopePublisher } from '@nessie/runtime'
+import { parseChannelId, parseThreadId } from '@nessie/schemas'
+import { persistAgentNoticeMessage, SCHEDULED_MESSAGE_PUBLISH_TOPIC } from '@nessie/team-admin/agent-notice-message'
+import { announceFirstVisibleMessage } from '@nessie/team-admin/agent-source-conversation'
 import { z } from 'zod'
 import { BasisScopeSchema, PrivateConversationSourceSchema } from '../run/execute/disclosure-basis.js'
 
@@ -15,7 +13,7 @@ const ScheduledMessageSchema = z.object({
   privateSources: z.array(PrivateConversationSourceSchema),
 })
 export type ScheduledMessage = z.infer<typeof ScheduledMessageSchema>
-export const SCHEDULED_MESSAGE_PUBLISH_TOPIC = 'scheduled-message.publish'
+export { SCHEDULED_MESSAGE_PUBLISH_TOPIC }
 export const ScheduledMessagePublishJobSchema = z.object({ messageId: z.string().uuid() })
 
 export const readScheduledMessage = (config: unknown): ScheduledMessage | null => {
@@ -27,6 +25,7 @@ export const readScheduledMessage = (config: unknown): ScheduledMessage | null =
  * Commit an already-authorized agent message and its delivery outboxes.
  * The caller supplies its durable receipt UUID as messageId and commits its
  * receipt in this transaction. A retry or racing delivery cannot duplicate it.
+ * One writer for every such message (`persistAgentNoticeMessage`).
  */
 export const persistScheduledAgentMessage = async (
   tx: Prisma.TransactionClient,
@@ -42,27 +41,10 @@ export const persistScheduledAgentMessage = async (
     push?: 'none' | 'normal'
   },
 ): Promise<void> => {
-  const { message, organizationId, agentId, channelId, threadId } = input
-  const created = await tx.message.create({
-    data: { id: input.messageId, agentId, content: message.content, role: 'assistant', threadId,
-      ...(message.onBehalfOfUserId ? { onBehalfOfUserId: message.onBehalfOfUserId } : {}),
-      ...(input.metadata ? { metadata: input.metadata } : {}) },
-    select: { id: true },
-  })
-  await insertMessageBasis(tx, { messageId: created.id, organizationId, basis: message.basis })
-  await insertMessageDisclosureSources(tx, { messageId: created.id, organizationId, sources: message.privateSources })
-  await enqueueQueueJob(tx, { topic: SCHEDULED_MESSAGE_PUBLISH_TOPIC,
-    idempotencyKey: `scheduled-message:${created.id}`, payload: { messageId: created.id } })
-  if (input.push === 'none') return
-  const members = await tx.channelMember.findMany({ where: { channelId }, select: { userId: true } })
-  if (members.length > 0) {
-    await enqueueQueueJob(tx, { topic: 'push.dispatch', idempotencyKey: `push:${created.id}`,
-      payload: { messageId: created.id, organizationId, channelId, threadId,
-        recipientUserIds: members.map(member => member.userId),
-        contentSnippet: message.basis.length ? '' : notificationPreview(message.content, 140),
-        ...(message.basis.length ? { contentVisibility: 'generic' } : {}), mentionUserIds: [] },
-    })
-  }
+  const { message, ...rest } = input
+  await persistAgentNoticeMessage(tx, { ...rest, content: message.content, basis: message.basis,
+    privateSources: message.privateSources,
+    ...(message.onBehalfOfUserId ? { onBehalfOfUserId: message.onBehalfOfUserId } : {}) })
 }
 
 /** The occurrence receipt, exact message and publishing outbox commit together. */
@@ -89,7 +71,13 @@ export const deliverScheduledMessage = async (
   await tx.agentTrigger.update({ where: { id: trigger.id }, data: { lastFiredAt: new Date() } })
 }
 
-/** Retryable, idempotent realtime publishing outbox; restricted messages carry no preview. */
+/**
+ * Retryable, idempotent realtime publishing outbox; restricted messages carry
+ * no preview. A reply announces as `message.reply` with its root's reply
+ * metadata as it is now, as every reply writer does — except a restricted
+ * reply, whose counts are metadata of a withheld row: only its readers refetch
+ * them (`deepwater-announce.ts`, the run executor's rule).
+ */
 export const publishScheduledMessage = async (
   prisma: PrismaClient, publisher: MessageEnvelopePublisher, messageId: string,
 ): Promise<void> => {
@@ -100,12 +88,29 @@ export const publishScheduledMessage = async (
   const message = await prisma.message.findUnique({ where: { id: messageId },
     select: { id: true, content: true, role: true, agentId: true, threadId: true, deletedAt: true, createdAt: true,
       basisScopes: { select: { scopeId: true }, take: 1 },
+      rootMessage: { select: { id: true, replyCount: true, lastReplyAt: true, replyParticipantIds: true } },
       thread: { select: { channelId: true, channel: { select: { deletedAt: true } } } } },
   })
   if (!message || message.deletedAt || message.thread.channel.deletedAt) return
-  await publishMessageEnvelope(publisher, [{ kind: 'channel', channelId: parseChannelId(message.thread.channelId) }], {
+  const scopes = [{ kind: 'channel' as const, channelId: parseChannelId(message.thread.channelId) }]
+  const root = message.rootMessage
+  await publishMessageEnvelope(publisher, scopes, {
     channelId: message.thread.channelId, threadId: message.threadId,
     message: { id: message.id, content: message.content, role: message.role, agentId: message.agentId,
       restricted: message.basisScopes.length > 0 },
+    ...(root ? { rootMessageId: root.id } : {}),
   }, { idempotencyKey: key, timestamp: message.createdAt.toISOString() })
+  // A ticket card or a scheduled message may be the first thing said in a bound or report conversation of an
+  // agent DM, which lists it from then on. Content-free, so a restricted message announces it too.
+  if (!root) {
+    await announceFirstVisibleMessage(prisma, publisher, { threadId: message.threadId, since: message.createdAt })
+  }
+  if (!root || message.basisScopes.length > 0) return
+  await publisher.publishWs(scopes, {
+    event: 'message.reply.meta',
+    idempotencyKey: `${key}:meta`,
+    data: { channelId: message.thread.channelId, threadId: parseThreadId(message.threadId), rootMessageId: root.id,
+      replyCount: root.replyCount, lastReplyAt: root.lastReplyAt?.toISOString(),
+      replyParticipantIds: root.replyParticipantIds },
+  })
 }

@@ -9,8 +9,8 @@ import {
   type EncryptionKeyRingInput, type HumanAuthorityAdmission, type PrivateTicketOwnerGrant,
 } from '@nessie/runtime'
 import {
-  BoardColumnStateBindingsSchema, completionProblems, goalView, parseGoalMetadata, TaskEventAuthorshipSchema,
-  TicketChangedStoredConfigSchema, UiLanguageSchema, type AuthorizedActionContext, type UiLanguage,
+  BoardColumnStateBindingsSchema, completionProblems, goalView, parseGoalMetadata,
+  TicketChangedStoredConfigSchema, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
   boardSourceResultAuthorityFor, consumeBoardSourceResultAuthority, isBoardSourceCredentialError,
@@ -20,27 +20,9 @@ import {
 import { priorMergeAuthorization } from './ticket-work-merge-consent.js'
 import { applyDeliveryRead, reserveDeliveryRead } from './ticket-work-delivery-observation.js'
 import { auditDeliveryDecision, invalidateReview, holdRelease, reviewBlocksDelivery, reviewVerdict, ctoReviewEvent, deliveryReceipt, type DeliveryDecision, type DeliveryResult } from './ticket-work-delivery.js'
-import { persistScheduledAgentMessage } from '../control/scheduled-message.js'
 import { resolveTicketAuthorizerPerson } from '../control/ticket-authorizer-people.js'
 import { consumeTicketWorkOwner, prepareTicketWorkOwner } from '../control/ticket-work-owner.js'
-import { ticketWorkRequesterConversation } from '../control/ticket-work-started-ack.js'
 import type { TicketWorkCodingScope } from './ticket-work-coding-sessions.js'
-
-const englishNotice = (ticket: string, href: string) =>
-  `Moved ${ticket || 'the ticket'} to Done after the [pull request](${href}) merged.`
-const mergeNotice: Record<UiLanguage, (ticket: string, href: string) => string> = {
-  'en-GB': englishNotice,
-  'en-US': englishNotice,
-  cs: (ticket, href) => `Po sloučení [pull requestu](${href}) je ${ticket || 'úkol'} ve sloupci Hotovo.`,
-  de: (ticket, href) =>
-    `${ticket || 'Das Ticket'} steht nach dem Merge des [Pull Requests](${href}) in der Spalte „Erledigt“.`,
-  es: (ticket, href) =>
-    `${ticket || 'El ticket'} está en la columna de completados tras la fusión de la [pull request](${href}).`,
-  fr: (ticket, href) =>
-    `${ticket || 'Le ticket'} est passé dans la colonne Terminés après la fusion de la [pull request](${href}).`,
-  it: (ticket, href) =>
-    `${ticket || 'Il ticket'} è nella colonna Completati dopo il merge della [pull request](${href}).`,
-}
 
 type MergeDependencies = {
   actor: AuthorizedActionContext
@@ -79,7 +61,6 @@ const workFor = async (db: Prisma.TransactionClient, scope: TicketWorkCodingScop
         deliveryReceipt: true, awaitingAnswerAt: true,
       trigger: { select: { id: true, agentId: true, scopeBoardId: true, scopeProjectId: true,
         targetChannelId: true, type: true, enabled: true, status: true, config: true } },
-      startedByEvent: { select: { taskId: true, payload: true } },
       agent: { select: { visibility: true, deletedAt: true, toolPolicy: true } },
       task: { select: { status: true, assigneeAgentId: true, archivedAt: true, projectId: true, runId: true,
         title: true, externalLink: { select: { id: true } } } },
@@ -308,7 +289,6 @@ export const checkTicketDelivery = async (
   const actor = work.agent.visibility === 'private' && trigger.ownerGrant
     ? carryPrivateTicketOwnerGrant(deps.actor, trigger.ownerGrant) : deps.actor
   if (!actor) return { success: false, output: 'Private ticket authority changed. Read the ticket again.' }
-  let requesterMessageQueued = false
   const resultMove = await moveProjectTaskToColumn(prisma, {
     taskId: work.taskId, organizationId: scope.organizationId, columnId, actorId: null, agentId: scope.agentId,
     unattended: true, origin: { kind: 'agent', agentId: scope.agentId, runId: scope.runId }, actorContext: actor,
@@ -341,35 +321,12 @@ export const checkTicketDelivery = async (
         await tx.$executeRaw`UPDATE agent_ticket_work SET delivery_receipt = delivery_receipt - 'openFindings'
           WHERE id = ${work.id}::uuid`
       }
-      const author = TaskEventAuthorshipSchema.safeParse(work.startedByEvent?.payload)
-      if (!work.startedByUserId || work.startedByEvent?.taskId !== work.taskId || !author.success
-        || author.data.origin.kind !== 'session' || author.data.by !== work.startedByUserId) return
-      if (!(await resolveTicketAuthorizerPerson(tx, { ...trigger, projectId: work.projectId,
-        userId: work.startedByUserId })).editor) return
-      const target = await ticketWorkRequesterConversation(tx, { ...work, agentId: scope.agentId,
-        organizationId: scope.organizationId, startedByUserId: work.startedByUserId })
-      if (!target) return
-      // Hosted identity and its preferences belong to UOA. Read the local preference only in local mode.
-      const requester = await tx.user.findUnique({ where: { id: work.startedByUserId },
-        select: { uoaSub: true, preferences: true } })
-      const language = requester?.uoaSub === null && isJsonRecord(requester.preferences)
-        ? UiLanguageSchema.safeParse(requester.preferences['language']).data : undefined
-      const title = work.task.title?.replace(/[\x60]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120)
-      await persistScheduledAgentMessage(tx, {
-        messageId: randomUUID(), agentId: scope.agentId,
-        organizationId: scope.organizationId, channelId: target.channelId, threadId: target.threadId,
-        message: { content: mergeNotice[language ?? 'en-GB'](title ? `\`${title}\`` : '', pr.html_url),
-          basis: [{ scopeType: 'project', scopeId: work.projectId },
-            ...(target.privateAgent ? [{ scopeType: 'agent' as const, scopeId: scope.agentId }] : [])],
-          privateSources: [] },
-        metadata: { ticketWorkMerged: { workId: work.id, taskId: work.taskId } },
-      })
-      requesterMessageQueued = true
     },
   })
   if ('error' in resultMove) return { success: false, output: 'Ticket delivery changed. Read the ticket again.' }
-  const notice = requesterMessageQueued ? 'One requester message was queued.' : 'No requester message was queued.'
-  return { success: true, output: 'You moved the reviewed ticket to Done. ' + notice + ' End your turn.' }
+  // The end of the work is its news under the ticket's card (`endTicketWork` queues it in the move).
+  return { success: true, output: 'You moved the reviewed ticket to Done. The merge is posted under the ticket\'s card '
+    + 'in the conversation that follows its work. End your turn.' }
 }
 
 const stillHasTicketAccess = async (tx: Prisma.TransactionClient, actor: AuthorizedActionContext,

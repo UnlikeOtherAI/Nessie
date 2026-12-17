@@ -18,7 +18,6 @@ import { isSelectedTeam } from '@nessie/db'
 import { markRecallsInjected } from '@nessie/memory'
 import {
   AGENT_CONVERSATIONS_LIST_TOOL_ID,
-  AGENT_CONVERSATION_MOVE_TOOL_ID,
   AGENT_CONVERSATION_START_TOOL_ID,
   AGENT_HANDOFF_TOOL_ID,
   CAPABILITY_USE_TOOL_ID,
@@ -53,6 +52,7 @@ import { QueueRetryAfterError, viewerSatisfiesBasis, withDevSectionAccess } from
 import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
 import { ticketWorkRecallSkipped } from './ticket-work-setup.js'
+import { confinedToOwnInput } from './own-input-confinement.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import {
   browserLoginRequestPromptTools,
@@ -63,7 +63,7 @@ import { admitRunToolset, joinInOrder } from './run-setup-toolset.js'
 import { loadEmailReplyConfinement, emailReplyConfinementPrompt } from './email-trigger-reply-confinement.js'
 import { loadFormOfAddress } from './form-of-address.js'
 import { loadRunTimeZone } from './run-clock.js'
-import { conversationPlaceFacts } from './run-conversation-note.js'
+import { runConversationFacts } from './run-conversation-facts.js'
 import { loadFinanceRoutingFacts } from './finance-routing.js'
 import {
   loadDevModelPreferencesPrompt,
@@ -217,8 +217,7 @@ export const prepareRunExecution = async (
   // Package editing has its own private thread and checkpoint; unrelated recall must not enter shared authoring.
   const packageAuthoring = context.agent.systemManaged && context.agent.systemSlug === WIREFRAME_DESIGNER_SLUG
   const recall = !packageAuthoring && !ticketWorkRecallSkipped(payload.actorContext)
-    && !context.run.delegationInvocationId
-    && !admission.clientsReply && !admission.confined && !context.emailTriggerReply && !context.sentryTriageScope
+    && !confinedToOwnInput(context, admission)
   const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds, context.agent)
   // Mail is not a Message row, so a run woken by email would otherwise see only
   // the one-line reference. This is also where its disclosure scope is fed.
@@ -379,10 +378,8 @@ export const prepareRunExecution = async (
   }
 
   // Where this conversation sits is platform-assembled too, so it is read before the turn opens.
-  const conversationPlace = await conversationPlaceFacts(deps.prisma, context, { interactive: payload.interactive === true,
-    requesterUserId: liveRequester ? payload.actorContext.actor.actorId : null, readerUserId: viewer.kind === 'user' ? viewer.userId : null,
-    hasMoveTool: resolvedToolIds.has(AGENT_CONVERSATION_MOVE_TOOL_ID),
-    run: { isHandoffTurn: input.isHandoffTurn, clientsReply: admission.clientsReply, confined: admission.confined } })
+  const conversationPlace = await runConversationFacts(deps.prisma, context,
+    { payload, liveRequester, viewer, isHandoffTurn: input.isHandoffTurn, admission, resolvedToolIds })
   // Everything the platform assembles is in the sink now. On a live person's
   // own turn — reading as that person, not as someone they act for — what
   // enters from here on is what their request fetched, and a reply built only

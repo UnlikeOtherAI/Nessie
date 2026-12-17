@@ -115,7 +115,9 @@ that found nothing would list an empty conversation, and every silent sweep woul
 top. One **feed-visible** predicate is extracted from `message-unread.ts` (visible role or
 ticket-work event, not deleted; no read state in it). Conversation lists apply it before the
 candidate limit, for admission and for order; both title searches require it; "New conversation"
-never reuses a bound thread. A conversation whose trigger was deleted before it ever spoke
+never reuses a bound thread. Each read asks it in keyset batches of 500, 2,000 and 5,000 rows and then
+stops, so it costs at most six statements; a reader with more than 7,500 newer silent threads in one
+arm sees none of the older ones, as the 1,000-candidate window did before. A conversation whose trigger was deleted before it ever spoke
 simply stays unseen; nothing deletes threads today and this does not start.
 
 **Titles.** The trigger's name if the DM's own person set it up, else a neutral label for its kind
@@ -139,21 +141,39 @@ conversation** per (DM, agent, project), created on first use:
   of work gets a card there, whoever or whatever started it. A shared agent's ticket work
   lives in the project's channel: the person who started a piece of work gets its card in
   their own DM with the agent, as today. Work a shared agent picked up unprompted is in the
-  project's channel and on the ticket, and is nobody's DM.
+  project's channel and on the ticket, and is nobody's DM. The person must be an active member of
+  the organisation and of the work's live project, by the workspace's own rule
+  (`ticketWorkAccessFor`), before any DM is resolved.
 - **The card.** The existing live "Started work" card, one per piece of work, moves here from
   General. `ensureTicketWorkCard` writes it if it is missing, with an id derived from the work and
   the conversation, so news never arrives without one and two at once cannot write two. News ids
   derive from the work and the event. Picking up work in a private agent's home queues the card
-  whoever started it.
-- **The news.** It asked a question, it finished, it failed or was cancelled: a reply under
-  that card. The existing "merged" notice goes the same way. The main feed stays one live card
-  per piece of work.
+  whoever started it; a shared agent's unprompted work queues nothing. A card written before this
+  change, in General with `id = work.id`, stays the card while it is in the same DM. A card the
+  person deleted mutes that work's news in the DM. Titles, board and project names are data: one line
+  in a code span.
+- **The news.** It asked a question (posted only while that question is still open), it is
+  stuck where only a person can clear it, it finished or was cancelled: a reply under that card.
+  The existing "merged" notice goes the same way. Bulk teardowns (a trigger switched off, machine
+  access ended, an owner deactivated, a board source removed) post nothing. The main feed stays one
+  live card per piece of work. When the ticket moved to a project the person cannot open, nothing
+  new is written and no ticket text is shown: only an end is posted, under a card that exists, as
+  "a ticket that moved to another project".
 - **Answering.** A reply under a card is about that ticket because the exchange names it. The
   run that answers is told the ticket, its work's status and the open question, and passes
   instructions or answers on with `agent_conversation_send`. For a ticket workspace that tool
-  forwards the person's own message, word for word, as their steer: only on their own live turn,
-  only with board-edit authority read live (`canActorEditProjectBoards`), and, in a card's
-  exchange, only to that card's work. The model chooses whether and where, never the words. The
+  forwards the person's own message, word for word, as their steer: only on their own live turn
+  of one typed message — a run whose lineage leads, through Restarts that person pressed, to chat
+  ingress's `conversation_message` delivery for that very message and person — never on a run
+  somebody else resumed, only after the workspace's own admission, only with board-edit authority
+  read live (`canActorEditProjectBoards`), and, in a card's exchange, only to that card's work.
+  The exchange is the message's own reply root, which the run's anchor must match or lack; for a
+  top-level message it is the anchor Jev chose when that is another message. A second message in
+  the turn (drained, batched, steered or a taken thought steer, on any run of it) gets its own
+  refusal: ask which to pass on, or point to the ticket. One steer per message and workspace: a
+  repeat by the same person answers with the work the first reached, unless the message was edited
+  or deleted since; then nothing more is sent and the correction belongs on the ticket. The model
+  chooses whether and where, never the words. The
   steer names the work record, and its dispatch wakes nothing if that record is no longer the
   live one, checked when it is written and again when it is dispatched, so an answer for
   finished work never wakes a later restart of the ticket. When nothing would wake (the work
@@ -299,8 +319,10 @@ ALTER TABLE threads ADD COLUMN work_kind text GENERATED ALWAYS AS (CASE
     Only `report_thread_id` is written: no approval, no message. A trigger that reports into
     somebody's chat stays there until the person moves it, because its instructions may lean on
     what was said in that chat;
-  - each live piece of ticket work in a private agent's home that has no card yet gets one, and its
-    open question if it has one, in the project conversation, without a push.
+  - each live piece of ticket work in a private agent's home that has no card anywhere in that DM
+    gets one, and its open question if it has one, in the project conversation, without a push.
+    Work whose card is in General (`id = work.id`) gets nothing written: its next news goes under
+    that card.
 
 ## Shared contract (built first, alone)
 

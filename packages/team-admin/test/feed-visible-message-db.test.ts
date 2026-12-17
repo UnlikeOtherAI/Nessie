@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { randomUUID } from 'node:crypto'
+
 import { Prisma } from '@prisma/client'
 
-import { feedVisibleMessageSql, readAdmittedInBatches, spokenThreadIds } from '../src/feed-visible-message.js'
+import {
+  afterUpdatedWhere, feedVisibleMessageSql, readAdmittedInBatches, SPOKEN_BATCHES, spokenThreadIds,
+} from '../src/feed-visible-message.js'
 import { withSourceRoom } from './agent-source-conversation-fixture.js'
 
 /** The feed-visible rule, stated once in SQL, and the reads that ask it on its partial index. */
@@ -77,5 +81,72 @@ runDatabaseTest('a thread read admits by "spoken" before its limit, in batches',
     })
     assert.deepEqual(kept.map((row) => row.id), [seed.secondChatId])
     assert.deepEqual(reads, [null], 'a short batch ends the read')
+  })
+})
+
+runDatabaseTest('a read stops after its last batch: a spoken row just inside is found, just outside is not', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    await prisma.message.create({ data: { threadId: seed.secondChatId, role: 'assistant', content: 'said' } })
+    // Silent rows (ids no message names) in front of the one spoken thread, read in the order given.
+    const readBehind = async (silent: number, batches?: readonly number[]) => {
+      const order = [...Array.from({ length: silent }, () => randomUUID()), seed.secondChatId]
+      const sizes: number[] = []
+      const kept = await readAdmittedInBatches<{ id: string }>(prisma, {
+        read: async (after, take) => {
+          sizes.push(take)
+          const from = after ? order.indexOf(after.id) + 1 : 0
+          return order.slice(from, from + take).map((id) => ({ id }))
+        },
+        admit: (_row, isSpoken) => isSpoken,
+        take: 1,
+        ...(batches ? { batches } : {}),
+      })
+      return { found: kept.map((row) => row.id), sizes }
+    }
+    const total = SPOKEN_BATCHES.reduce((sum, size) => sum + size, 0)
+    assert.equal(total, 7500)
+    const inside = await readBehind(total - 1)
+    assert.deepEqual(inside.found, [seed.secondChatId], 'the last row the batches reach is admitted')
+    assert.deepEqual(inside.sizes, [...SPOKEN_BATCHES], 'three reads, each with one probe')
+    const outside = await readBehind(total)
+    assert.deepEqual(outside.found, [], 'a row past the last batch is never read')
+    assert.deepEqual(outside.sizes, [...SPOKEN_BATCHES], 'and nothing is read after it')
+    // A caller's own batches bound it the same way.
+    assert.deepEqual((await readBehind(2, [2, 3])).found, [seed.secondChatId])
+    assert.deepEqual((await readBehind(5, [2, 3])).found, [])
+  })
+})
+
+runDatabaseTest('threads that tie on updatedAt are each read once across batch edges', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const threads = []
+    for (let index = 0; index < 5; index += 1) {
+      threads.push(await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId } }))
+    }
+    const ids = threads.map((thread) => thread.id)
+    // The lowest id is the last in (updatedAt desc, id desc) order, and the only one spoken in.
+    const last = [...ids].sort()[0]!
+    await prisma.message.create({ data: { threadId: last, role: 'user', content: 'hello' } })
+    const tie = new Date('2026-12-17T09:00:00.000Z')
+    await prisma.$executeRaw(Prisma.sql`UPDATE threads SET updated_at = ${tie} WHERE id = ANY(${ids}::uuid[])`)
+    const seen: string[] = []
+    const kept = await readAdmittedInBatches<{ id: string; updatedAt: Date }>(prisma, {
+      read: async (after, take) => {
+        const rows = await prisma.thread.findMany({
+          where: { AND: [{ id: { in: ids } }, afterUpdatedWhere(after)] },
+          orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+          take,
+          select: { id: true, updatedAt: true },
+        })
+        seen.push(...rows.map((row) => row.id))
+        return rows
+      },
+      admit: (_row, isSpoken) => isSpoken,
+      take: 1,
+      batches: [2, 2, 2],
+    })
+    assert.deepEqual(kept.map((row) => row.id), [last])
+    assert.equal(seen.length, 5, 'every tied thread was read')
+    assert.equal(new Set(seen).size, 5, 'and none twice')
   })
 })

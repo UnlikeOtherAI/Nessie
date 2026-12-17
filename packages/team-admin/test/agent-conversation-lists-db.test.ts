@@ -344,16 +344,17 @@ runDatabaseTest('with several sources the project wins, then other bindings, the
     await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId, reportThreadId: both.id })
     await say(prisma, both.id, 'Weekly review.', 'assistant')
 
+    // A source key is held once per room and agent, so the second conversation's binding is another kind.
     const watched = await conversation(prisma, seed)
     await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId, reportThreadId: watched.id })
     await prisma.agentConversationBinding.create({ data: {
-      channelId: seed.dmId, agentId: seed.agentId, threadId: watched.id, kind: 'crm_watches',
+      channelId: seed.dmId, agentId: seed.agentId, threadId: watched.id, kind: 'newsletter_subscribers',
     } })
     await say(prisma, watched.id, 'A record changed.', 'assistant')
 
     const rows = (await list(prisma, seed, { channelId: seed.dmId }))!.data
     assert.equal(rows.find((row) => row.id === both.id)!.source?.kind, 'project')
-    assert.equal(rows.find((row) => row.id === watched.id)!.source?.kind, 'crm_watches')
+    assert.equal(rows.find((row) => row.id === watched.id)!.source?.kind, 'newsletter_subscribers')
   })
 })
 
@@ -362,8 +363,9 @@ runDatabaseTest('the list, the note and the move read one loader: same order, sa
     const thread = await conversation(prisma, seed)
     const viewer = { organizationId: seed.organizationId, teamId: seed.teamId, userId: seed.personId }
     // A pending one-off is listed as reporting here, but never makes the chat a standing conversation.
-    const oneOff = await createSourceTrigger(prisma, seed, { targetThreadId: thread.id, config: { mode: 'once',
-      at: new Date(Date.now() + 3_600_000).toISOString(), createdByUserId: seed.personId } })
+    const at = new Date(Date.now() + 3_600_000)
+    const oneOff = await createSourceTrigger(prisma, seed, { targetThreadId: thread.id, nextRunAt: at,
+      config: { mode: 'once', at: at.toISOString(), createdByUserId: seed.personId } })
     await say(prisma, thread.id, 'Reminder set.', 'assistant')
     assert.deepEqual((await listConversationSources(prisma, { viewer, threadId: thread.id }))!.map((s) => s.id),
       [oneOff.id])
