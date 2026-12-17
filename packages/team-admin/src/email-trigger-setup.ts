@@ -159,8 +159,11 @@ export const configureEmailTrigger = async (
       ? existing.config['launchOrigin']['teamId'] : null
     if (existing && (existing.agentId !== agentId || existingTeam !== viewer.teamId
       || (targetChannelId && existing.targetChannelId !== targetChannelId)
-      // The form names the thread the watch reports to (the record's `targetThreadId`): that is no other place.
-      || (targetThreadId && triggerReportThreadId(existing) !== targetThreadId))) {
+      // Only a thread the caller named can conflict, and neither of the watch's own is another place: the form
+      // names the thread it reports to (the record's `targetThreadId`), a chat re-saving it names the thread it was
+      // set up from. The home's default thread is not named, so it never conflicts with a conversation of its own.
+      || (input.targetThreadId && input.targetThreadId !== triggerReportThreadId(existing)
+        && input.targetThreadId !== existing.targetThreadId))) {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_DESTINATION_CONFLICT',
         'This email watch already posts in another private conversation. Open its trigger to change it.')
     }

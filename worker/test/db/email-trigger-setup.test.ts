@@ -61,11 +61,14 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   assert.deepEqual(config['emailSource'], { version: 1, account: input.account, senderAccount: input.senderAccount })
   assert.equal(row.targetThreadId, child.id, 'private requester setup posts into its actual current conversation')
   assert.equal(row.targetChannelId, home.channelId)
+  assert.ok(row.reportThreadId && row.reportThreadId !== child.id,
+    'a watch set up from a chat reports into a conversation of its own in the home')
   const readback = JSON.parse((await runEmailTriggerSetupTool(context, {}, false)).outputPreview)
   assert.equal(readback.agentId, agent.id, 'no-argument discovery names the actual live PA, absent from agent_list')
   assert.equal(readback.accounts.find((choice: { account: { id: string } }) => choice.account.id === account.id)
     ?.readerEligible, true, 'self discovery reads current eligibility without searching unrelated shared agents')
-  assert.equal(readback.watches.find((watch: { id: string }) => watch.id === row.id)?.targetThreadId, child.id)
+  assert.equal(readback.watches.find((watch: { id: string }) => watch.id === row.id)?.targetThreadId, row.reportThreadId,
+    'every reader is given the thread it reports to')
   assert.equal(config['emailReplyBehavior'], 'automatic', 'a preference is stored, never an approval')
   assert.equal(Object.hasOwn(config, 'approved'), false)
   assert.equal(config['prompt'], input.instructions)
@@ -77,6 +80,13 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   const explicit = await runEmailTriggerSetupTool(context, { ...input, agentId: agent.id }, true)
   const again = JSON.parse(explicit.outputPreview)
   assert.equal(again.trigger.id, row.id, 'same source and destination reuse the existing real trigger')
+  const named = await configureEmailTrigger({ prisma, encryptionKeyRing: 'synthetic-email-setup-key-not-a-secret' },
+    { organizationId: organization.id, teamId: team.id, userId: user.id, isManager: false }, actor, agent.id,
+    { name: input.name, instructions: input.instructions, account: { kind: 'mailbox', id: account.id },
+      senderAccount: { kind: 'mailbox', id: correspondent.id }, replyBehavior: 'automatic',
+      targetChannelId: home.channelId, targetThreadId: row.reportThreadId! })
+  assert.equal(named.kind === 'trigger' && named.trigger.id, row.id,
+    'naming the thread the watch reports to, as the form shows it, is no other place')
   await prisma.agentTrigger.update({ where: { id: row.id }, data: { enabled: false, status: 'paused' } })
   const paused = JSON.parse((await runEmailTriggerSetupTool(context, input, true)).outputPreview)
   assert.equal(paused.trigger.enabled, false, 'same-watch setup never silently rearms a paused watch')
