@@ -73,7 +73,10 @@
     "loading": "Načítání…",
     "showOlder": "Zobrazit starší",
     "showMore": "Zobrazit další",
-    "loadMore": "Načíst další"
+    "loadMore": "Načíst další",
+    "ongoing": "Probíhající",
+    "chats": "Chaty",
+    "noTicketWork": "V tomto projektu zatím není žádná práce na úkolech."
   },
   "card": {
     "hidden": "Konverzace, kterou nemůžete zobrazit.",

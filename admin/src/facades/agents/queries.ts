@@ -193,6 +193,10 @@ export type AgentConversationRoom = {
   search?: string
   /** Workspace threads of this kind instead of conversations, which leave them out. */
   work?: 'ticket' | 'document' | 'event'
+  /** With `work`: one project's workspace threads only (a project conversation's Tickets tab). */
+  projectId?: string
+  /** An agent DM's two halves: what a source reports into (`only`), or the chats (`exclude`). */
+  bound?: 'only' | 'exclude'
 }
 
 const agentConversationsPath = (
@@ -206,6 +210,8 @@ const agentConversationsPath = (
     limit: room?.pageSize ?? undefined,
     q: room?.search?.trim() || undefined,
     work: room?.work,
+    projectId: room?.work ? room.projectId : undefined,
+    bound: room?.bound,
   })
 
 export const agentConversationsInfiniteQueryOptions = (
@@ -220,8 +226,10 @@ export const agentConversationsInfiniteQueryOptions = (
       apiClient.getPage<AgentConversationRecord[]>(agentConversationsPath(agentId, pageParam, room)),
     queryKey: room
       ? room.channelId
-        ? agentKeys.roomConversations(agentId, room.channelId, room.pageSize, room.search?.trim() ?? '')
-        : agentKeys.browsedConversations(agentId, room.pageSize, room.search?.trim() ?? '', room.work ?? '')
+        ? agentKeys.roomConversations(agentId, room.channelId, room.pageSize, room.search?.trim() ?? '',
+          room.bound ?? '')
+        : agentKeys.browsedConversations(agentId, room.pageSize, room.search?.trim() ?? '', room.work ?? '',
+          room.bound ?? '', room.work ? room.projectId ?? '' : '')
       : agentKeys.conversations(agentId),
   })
 

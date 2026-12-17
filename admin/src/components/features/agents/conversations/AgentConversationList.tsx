@@ -4,18 +4,17 @@ import {
 import { ScreenSlots } from '../../../shared/interface/ScreenSlots'
 import { RowTitle, RowPreview } from '../../../shared/interface/RowParts'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { agentMessageDisplayText } from '../../../../i18n/agent-failure-notice'
 import { useState, type ComponentPropsWithoutRef } from 'react'
 
 import { useTranslation } from 'react-i18next'
-import type { AgentCommunicationSummary, AgentConversationRecord } from '@nessie/schemas'
+import type { AgentConversationRecord } from '@nessie/schemas'
 
 import { RAIL_POLL_MS, WATCHING_POLL_MS } from '../../../../facades/browser-cloud/hooks'
 import { conversationPath } from '../../../../lib/conversation-path'
 import { prewarmRowHandlers, usePrewarm } from '../../../../navigation/prewarm'
 import { useBulkRead } from '../../../../facades/threads/bulk-read'
 import { useContextAction } from '../../../overlays/useContextAction'
-import { Icon } from '../../../primitives/icons'
+import { Icon, type IconName } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { Pill } from '../../../primitives/Pill'
 import { Skeleton } from '../../../primitives/Skeleton'
@@ -26,11 +25,15 @@ import {
   formatConversationTime,
 } from '../../../../facades/agents/conversations/conversation-presentation'
 import { conversationBodyLine, conversationListCadence } from './conversation-status'
-import { communicationPath, useAgentCommunications } from '../../../../facades/agents/communications'
+import { useAgentCommunications } from '../../../../facades/agents/communications'
 import {
-  useAgentConversationRows, type WorkFold, type WorkFoldKind,
+  useAgentConversationRows, type ConversationListShape, type WorkFold, type WorkFoldKind,
 } from '../../../../facades/agents/conversations/useAgentConversationRows'
 import { conversationListState } from '../../../../facades/agents/conversations/conversation-list-state'
+import { AgentCommunicationRow } from './AgentCommunicationRow'
+import {
+  AgentOngoingConversations, COLUMN_HEADING_CLASS, COLUMN_MORE_CLASS,
+} from './AgentOngoingConversations'
 
 /**
  * Each presentation's row id. The column's are its own: an agent DM can show
@@ -42,11 +45,9 @@ const ROW_TEST_IDS = {
   panel: 'agent-conversation-row',
 } as const
 
-/** Each presentation's fold toggle (Tickets, Documents). */
-const FOLD_CLASSES = {
-  column: 'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[color:var(--tx3)] hover:bg-[color:var(--conversations-row-hover)]',
-  panel: 'flex min-h-11 w-full items-center gap-2 border-b border-[color:var(--sep)] px-3 text-left text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)]',
-} as const
+/** The fold toggle (Tickets, Documents, Events) on the Activity page and the rail's panel. */
+const FOLD_CLASS = 'flex min-h-11 w-full items-center gap-2 border-b border-[color:var(--sep)] px-3 text-left text-xs '
+  + 'font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)]'
 
 /** How often an open list asks again: closely only while a listed row is running. */
 export const openListCadence = (conversations: readonly { activeRun: unknown }[]): number =>
@@ -97,6 +98,12 @@ type AgentConversationListProps = {
   search?: string
   /** Within `roomId`: rows per page, when the caller pages in steps of its own. */
   pageSize?: number
+  /**
+   * Which list this is (`ConversationListShape`): an agent DM's own, with
+   * Ongoing above its chats; every conversation, with workspace folds; or one
+   * project's ticket work. Absent, every conversation.
+   */
+  shape?: ConversationListShape
 }
 
 const ConversationRowButton = ({
@@ -135,12 +142,14 @@ const ConversationRowButton = ({
  * conversations rather than a document to open in a new tab; the destination
  * is one function (`conversationPath`) so nothing hand-builds it.
  *
- * A ticket's work threads fold under **Tickets**, after the agent's other
- * conversations (docs/standards/ticket-work.md → "The work thread"): an agent
- * that works twenty tickets would otherwise bury the conversations people
- * started with it. A document trigger's review threads fold the same way
- * under **Documents** (docs/standards/document-triggers.md → "Where a change
- * lands"). A fold opens by itself when the one on screen is in it.
+ * In an agent DM's own list (`shape: dm`) the conversations a source
+ * reports into stand above the chats as **Ongoing**, five then "Show more",
+ * and the chats page on their own below. Across every room (`shape: all`, the
+ * agent's Activity page) a ticket's work threads fold under **Tickets**, a
+ * document trigger's review threads under **Documents** and event subjects
+ * under **Events**, each read, filtered and paged by the server; a fold opens
+ * by itself when the one on screen is in it
+ * (docs/plans/2026-12-17-agent-conversation-organisation.md → D2, Doors).
  */
 export const AgentConversationList = ({
   activeChannelId = null,
@@ -155,8 +164,9 @@ export const AgentConversationList = ({
   refetchInterval,
   roomId = null,
   search = '',
+  shape,
 }: AgentConversationListProps) => {
-  const { t, i18n } = useTranslation('agentConversations')
+  const { t } = useTranslation('agentConversations')
   const { t: inbox } = useTranslation('inbox')
   const bulkRead = useBulkRead()
   const navigate = useOpenRoute()
@@ -164,28 +174,32 @@ export const AgentConversationList = ({
   const {
     conversations,
     folds,
-    others: otherRows,
+    ongoing,
     query,
     searching,
   } = useAgentConversationRows({
-    activeThreadId, agentId, hideEmptyRooms, pageSize, refetchInterval, roomId, search,
+    activeThreadId, agentId, hideEmptyRooms, pageSize, refetchInterval, roomId, search, ...(shape ? { shape } : {}),
   })
   const [foldOpen, setFoldOpen] = useState<Partial<Record<WorkFoldKind, boolean>>>({})
+  const ticketsOnly = shape?.kind === 'tickets'
 
+  // Exchanges with other agents are conversations too; one project's ticket work is not.
+  const withExchanges = roomId === null && !ticketsOnly
   const communications = useAgentCommunications(agentId, {
-    enabled: roomId === null, pageSize, search,
+    enabled: withExchanges, pageSize, search,
   })
-  const exchangeRows = roomId === null ? communications.items : []
-  // Across every room each fold is its own query: the page is loading, failed
-  // or empty only as all of them together are, chats, tickets, documents and
-  // events alike, searching or not.
-  const ownFolds = folds.filter((fold) => fold.query !== query)
+  const exchangeRows = withExchanges ? communications.items : []
+  // Each part is its own query — chats, Ongoing, exchanges and the Activity
+  // page's folds: the list is loading, failed or empty only as all of them
+  // together are, searching or not.
   const state = conversationListState([
     { isPending: query.isPending, isError: query.isError, hasNextPage: query.hasNextPage,
       rowCount: conversations.length },
-    ...(roomId === null ? [{ isPending: communications.isPending, isError: communications.isError,
+    ...(ongoing ? [{ isPending: ongoing.query.isPending, isError: ongoing.query.isError,
+      hasNextPage: ongoing.query.hasNextPage, rowCount: ongoing.rows.length }] : []),
+    ...(withExchanges ? [{ isPending: communications.isPending, isError: communications.isError,
       hasNextPage: communications.hasNextPage, rowCount: exchangeRows.length }] : []),
-    ...ownFolds.map((fold) => ({ isPending: fold.query.isPending, isError: fold.query.isError,
+    ...folds.map((fold) => ({ isPending: fold.query.isPending, isError: fold.query.isError,
       hasNextPage: fold.query.hasNextPage, rowCount: fold.rows.length })),
   ])
 
@@ -203,8 +217,9 @@ export const AgentConversationList = ({
               className="admin-button admin-button-secondary admin-button-compact"
               onClick={() => {
                 void query.refetch()
-                void communications.refetch()
-                for (const fold of ownFolds) void fold.query.refetch()
+                if (ongoing) void ongoing.query.refetch()
+                if (withExchanges) void communications.refetch()
+                for (const fold of folds) void fold.query.refetch()
               }}
               type="button"
             >
@@ -219,12 +234,15 @@ export const AgentConversationList = ({
   if (state === 'empty') {
     return (
       <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">
-        {searching ? t('list.noMatches') : t('list.empty')}
+        {searching ? t('list.noMatches') : ticketsOnly ? t('list.noTicketWork') : t('list.empty')}
       </p>
     )
   }
 
-  const renderRow = (conversation: AgentConversationRecord) => {
+  // `leading` is an Ongoing row's mark: what reports into it.
+  const renderRow = (
+    conversation: AgentConversationRecord, leading: { icon: IconName; label: string } | null = null,
+  ) => {
     const current = conversation.id === activeThreadId
     // The press that asked for this row's blink, or null: it is the key
     // suffix as much as the flag, so pressing twice plays it twice.
@@ -276,6 +294,9 @@ export const AgentConversationList = ({
             onClick={open}
             {...prewarmRowHandlers(prewarm, to)}
           >
+            {leading ? (
+              <Icon className="text-[color:var(--tx2)]" name={leading.icon} size="sm" title={leading.label} />
+            ) : null}
             <span
               className={[
                 'min-w-0 flex-1 truncate text-[color:var(--tx)]',
@@ -342,54 +363,18 @@ export const AgentConversationList = ({
     )
   }
 
-  const renderExchange = (exchange: AgentCommunicationSummary) => {
-    const to = communicationPath(agentId ?? '', exchange.id)
-    const elsewhere = showAllRooms || (activeChannelId !== null && exchange.channel.id !== activeChannelId)
-    const correspondents = new Intl.ListFormat(i18n.language, { style: 'short', type: 'conjunction' }).format(
-      exchange.participants.filter((participant) => participant.id !== agentId).map((participant) => participant.name),
-    )
-    return (
-      <div key={exchange.id} role="listitem">
-        <button
-          className={presentation === 'column'
-            ? 'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-[color:var(--conversations-row-hover)]'
-            : 'flex w-full items-start gap-2 border-b border-[color:var(--sep)] px-3 py-2 text-left hover:bg-[color:var(--main-hover)]'}
-          data-testid="agent-communication-row"
-          onClick={() => void navigate(to)}
-          type="button"
-          {...prewarmRowHandlers(prewarm, to)}
-        >
-          {presentation === 'panel' ? <span aria-hidden className="w-6 flex-shrink-0" /> : null}
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm text-[color:var(--tx)]">
-              {correspondents ? <><span className="font-medium">{correspondents}</span>{' · '}</> : null}
-              {exchange.title}
-            </span>
-            {presentation === 'panel' ? (
-              <span className="block truncate text-xs text-[color:var(--tx2)]">{agentMessageDisplayText({
-                content: exchange.lastMessagePreview,
-                ...(exchange.lastMessageNotice
-                  ? { metadata: { agentPresentationNotice: exchange.lastMessageNotice } } : {}),
-              })}</span>
-            ) : null}
-          </span>
-          {elsewhere ? (
-            <span className="max-w-24 truncate text-xs text-[color:var(--tx3)]">{exchange.channel.label}</span>
-          ) : null}
-        </button>
-      </div>
-    )
-  }
   const ordinary = [
-    ...otherRows.map((row) => ({ at: row.lastActivityAt, id: row.id, render: () => renderRow(row) })),
-    ...exchangeRows.map((row) => ({ at: row.lastActivityAt, id: row.id, render: () => renderExchange(row) })),
+    ...conversations.map((row) => ({ at: row.lastActivityAt, id: row.id, render: () => renderRow(row) })),
+    ...exchangeRows.map((row) => ({ at: row.lastActivityAt, id: row.id, render: () => (
+      <AgentCommunicationRow agentId={agentId} key={row.id} exchange={row} presentation={presentation}
+        elsewhere={showAllRooms || (activeChannelId !== null && row.channel.id !== activeChannelId)} />
+    ) })),
   ].sort((left, right) => (right.at ?? '').localeCompare(left.at ?? '') || left.id.localeCompare(right.id))
 
-  // Ticket work threads fold under Tickets, document review threads under
-  // Documents, event subject threads under Events; everything else lists as
-  // before. A fold with its own query counts and pages from it.
+  // On the Activity page ticket work threads fold under Tickets, document
+  // review threads under Documents, event subject threads under Events. Each
+  // fold counts and pages from its own query.
   const renderFold = (fold: WorkFold) => {
-    const ownQuery = fold.query !== query
     const more = fold.query.hasNextPage
     // A search opens every fold: a match nobody can see is not a match.
     const open = foldOpen[fold.kind] ?? (searching || fold.onScreen)
@@ -398,13 +383,12 @@ export const AgentConversationList = ({
       <div className="flex flex-col" data-testid={`agent-conversation-${fold.kind}s`} key={fold.kind}>
         <button
           aria-expanded={open}
-          className={FOLD_CLASSES[presentation]}
+          className={FOLD_CLASS}
           onClick={() => setFoldOpen((current) => ({ ...current, [fold.kind]: !open }))}
           type="button"
         >
           <Icon name={open ? 'chevronDown' : 'chevronRight'} size="xs" />
-          {/* Sized here: `button { font: inherit }` outranks a size on the button. */}
-          <span className={presentation === 'column' ? 'flex-1 text-xs' : 'flex-1'}>{t(`list.${fold.kind}s`)}</span>
+          <span className="flex-1">{t(`list.${fold.kind}s`)}</span>
           {/* Counted over the rows loaded so far: more may sit behind "Show more". */}
           <span
             className="font-normal normal-case tracking-normal"
@@ -415,15 +399,13 @@ export const AgentConversationList = ({
         </button>
         {open ? (
           <div className="flex flex-col" role="list">
-            {fold.rows.map(renderRow)}
+            {fold.rows.map((row) => renderRow(row))}
           </div>
         ) : null}
-        {open && ownQuery && more ? (
-          <div className={presentation === 'column' ? '' : 'p-3'}>
+        {open && more ? (
+          <div className="p-3">
             <button
-              className={presentation === 'column'
-                ? 'flex w-full rounded-lg px-2 py-1.5 text-left text-[color:var(--tx2)] hover:bg-[color:var(--conversations-row-hover)] hover:text-[color:var(--tx)] disabled:text-[color:var(--tx3)]'
-                : 'admin-button admin-button-secondary admin-button-compact'}
+              className="admin-button admin-button-secondary admin-button-compact"
               data-testid={`agent-conversation-${fold.kind}s-more`}
               disabled={fold.query.isFetchingNextPage}
               onClick={() => { void fold.query.fetchNextPage() }}
@@ -437,26 +419,35 @@ export const AgentConversationList = ({
     )
   }
 
+  const chatsMore = query.hasNextPage || (withExchanges && communications.hasNextPage)
   return (
     <div className="flex select-none flex-col">
-      <div className="flex flex-col" role="list">
+      {ongoing ? (
+        <AgentOngoingConversations activeThreadId={activeThreadId} ongoing={ongoing} renderRow={renderRow} />
+      ) : null}
+      {/* Under Ongoing the chats are named too, so neither reads as part of the other. */}
+      {ongoing && ongoing.rows.length > 0 && (ordinary.length > 0 || chatsMore) ? (
+        <p aria-hidden className={COLUMN_HEADING_CLASS}>{t('list.chats')}</p>
+      ) : null}
+      <div aria-label={ongoing && ongoing.rows.length > 0 ? t('list.chats') : undefined} className="flex flex-col"
+        role="list">
         {ordinary.map((row) => row.render())}
       </div>
       {folds.map(renderFold)}
-      {query.hasNextPage || (roomId === null && communications.hasNextPage) ? (
+      {chatsMore ? (
         // The column's pager is one more quiet row, muted like a chat app's
         // "Show more"; it takes its type from the list around it, since the
         // admin's `button { font: inherit }` outranks a size on the button.
         <div className={presentation === 'column' ? '' : 'p-3'}>
           <button
             className={presentation === 'column'
-              ? 'flex w-full rounded-lg px-2 py-1.5 text-left text-[color:var(--tx2)] hover:bg-[color:var(--conversations-row-hover)] hover:text-[color:var(--tx)] disabled:text-[color:var(--tx3)]'
+              ? COLUMN_MORE_CLASS
               : 'admin-button admin-button-secondary admin-button-compact'}
             data-testid="agent-conversation-list-more"
             disabled={query.isFetchingNextPage || communications.isFetchingNextPage}
             onClick={() => {
               if (query.hasNextPage) void query.fetchNextPage()
-              if (roomId === null && communications.hasNextPage) void communications.fetchNextPage()
+              if (withExchanges && communications.hasNextPage) void communications.fetchNextPage()
             }}
             type="button"
           >

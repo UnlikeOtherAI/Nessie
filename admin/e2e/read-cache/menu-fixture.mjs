@@ -122,7 +122,8 @@ export const menuSavedReadFixture = () => {
       const data = !agent ? [] : Array.from({ length: 20 }, (_, index) => ({
         ...conversation(agent, index), ticket: null, document: null,
         lastActivityAt: new Date(Date.now() - (index < 5 ? index * 60_000 : (index + 3) * 86_400_000)).toISOString(),
-      })).slice(offset, offset + limit)
+      // Bound rows answer `bound=only` (Ongoing); this fixture has none.
+      })).filter(() => url.searchParams.get('bound') !== 'only').slice(offset, offset + limit)
       return route.fulfill({ json: { data, meta: {
         hasMore: offset + limit < 20, nextCursor: offset + limit < 20 ? String(offset + limit) : null, prevCursor: null,
       } } })

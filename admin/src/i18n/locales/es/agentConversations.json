@@ -73,7 +73,10 @@
     "loading": "Cargando…",
     "showOlder": "Mostrar anteriores",
     "showMore": "Mostrar más",
-    "loadMore": "Cargar más"
+    "loadMore": "Cargar más",
+    "ongoing": "En curso",
+    "chats": "Chats",
+    "noTicketWork": "Todavía no hay trabajo en tickets de este proyecto."
   },
   "card": {
     "hidden": "Una conversación que no puedes ver.",

@@ -109,13 +109,13 @@ export const exerciseHomeColumn = async ({ fixture, gallery, goto, prisma, scree
         `the home opens on its Conversations tab (${viewport})`)
     }
 
-    // One page, then a link for the rest of the history. A page is 30
-    // conversations; the Tickets and Documents folds hold some of them closed,
+    // One page, then a link for the rest of the history. A page is 30 chats;
+    // Ongoing above them shows at most five rows until its own Show more,
     // so the rows on screen are counted against each other, not against 30.
     const more = list.getByTestId('agent-conversation-list-more')
     await more.waitFor({ timeout: 30_000 })
     const firstPage = await columnRows(list).allInnerTexts()
-    assert.ok(firstPage.length > 20 && firstPage.length <= 30,
+    assert.ok(firstPage.length > 20 && firstPage.length <= 35,
       `one page of history (${viewport}): ${firstPage.length}`)
     assert.ok(!firstPage.some((row) => row.includes(oldestTitle)), `the oldest is not loaded yet (${viewport})`)
     assert.equal((await more.innerText()).trim(), 'Show more', `the pager is a quiet Show more row (${viewport})`)

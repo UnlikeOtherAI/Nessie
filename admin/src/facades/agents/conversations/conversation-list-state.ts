@@ -23,12 +23,14 @@ export const conversationListState = (sources: readonly ListSource[]): 'pending'
 /**
  * Whether a room or browse list may show the previous list's rows while its
  * own first page loads: only the same list under another page size or search.
- * A room key names its room at [4]; a browse key names its page size there
- * and the workspace kind it folds (`work`) at [6] (`agentKeys`).
+ * A room key names its room at [4] and its half of a DM (`bound`) at [7]; a
+ * browse key names its page size at [4], the workspace kind it folds (`work`)
+ * at [6], `bound` at [7] and the project at [8] (`agentKeys`). Ongoing and the
+ * chats under it are two lists: neither may stand in for the other.
  */
 export const sameConversationList = (previous: readonly unknown[] | undefined, next: readonly unknown[]): boolean => {
   if (!previous || previous[1] !== next[1] || previous[3] !== next[3]) return false
-  if (next[3] === 'room') return previous[4] === next[4]
-  if (next[3] === 'browse') return previous[6] === next[6]
+  if (next[3] === 'room') return previous[4] === next[4] && previous[7] === next[7]
+  if (next[3] === 'browse') return previous[6] === next[6] && previous[7] === next[7] && previous[8] === next[8]
   return false
 }

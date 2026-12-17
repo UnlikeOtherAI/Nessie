@@ -72,6 +72,18 @@ test('menu projections recursively exclude profiles, hierarchy, membership, perm
   }
 })
 
+test('Tree keeps both halves of an agent DM\'s menu list, and nothing that names another half', () => {
+  const pages = { pages: [{ data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } }],
+    pageParams: [undefined] }
+  for (const bound of ['only', 'exclude'] as const) {
+    assert.notEqual(projectCachedRead(agentKeys.sidebarConversations(id(4), id(5), 15, bound), pages), undefined, bound)
+  }
+  assert.equal(projectCachedRead(['agents', id(4), 'conversations', 'sidebar', id(5), 15, 'typed text'], pages),
+    undefined)
+  assert.equal(projectCachedRead(['agents', id(4), 'conversations', 'sidebar', id(5), 15], pages), undefined,
+    'a key from before the split is not revived')
+})
+
 test('full DTO and authority families cannot be revived as product metadata', () => {
   for (const key of [agentKeys.all, agentKeys.allScopes, channelKeys.all, userKeys.all, teamKeys.all,
     organizationKeys.current, personalAssistantKeys.all, projectKeys.members(id(1)), taskKeys.forBoard(id(1), id(9)),

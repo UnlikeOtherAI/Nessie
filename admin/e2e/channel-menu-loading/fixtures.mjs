@@ -19,14 +19,20 @@ const assistantRoom = {
   ...rooms.at(-1), label: emptyAssistant.name, systemChannelType: 'personal_assistant', lastMessageAt: null,
 }
 export const assistantThreadId = assistantRoom.defaultThreadId
+/**
+ * The CTO's second and third conversations are ones a source reports into: a
+ * schedule's and a project's. The server lists them only when asked for
+ * `bound=only` (the DM's Ongoing section), and the rest only for `bound=exclude`.
+ */
+const ONGOING_SOURCES = new Map([[1, { kind: 'schedule' }], [2, { kind: 'project' }]])
+const isOngoing = (agent, index) => agent === agents[0] && ONGOING_SOURCES.has(index)
 export const conversation = (agent, index) => ({
   id: uuid(100 + agents.indexOf(agent) * 100 + index), agentId: agent.id,
-  title: `${agent.name} conversation ${index + 1}`, titleIsDefault: false, source: null, isGeneral: false,
+  title: `${agent.name} conversation ${index + 1}`, titleIsDefault: false,
+  source: isOngoing(agent, index) ? ONGOING_SOURCES.get(index) : null, isGeneral: false,
   channel: { id: agent.channelIds[0], label: agent.name, type: 'dm', systemChannelType: null, projectName: null },
   lastActivityAt: new Date(Date.parse(at) - (index < 4 ? index * 1000 : (index + 3) * 86_400_000)).toISOString(),
-  unreadCount: index === 0 ? 2 : 0,
-  ticket: index === 1 ? { taskId: uuid(801) } : null,
-  document: index === 2 ? { pageId: uuid(802) } : null, createdAt: at,
+  unreadCount: index === 0 ? 2 : 0, ticket: null, document: null, createdAt: at,
 })
 
 /** Real app and HTTP adapters; all data is synthetic and all delays are controlled here. */
@@ -66,7 +72,8 @@ export const channelMenuFixture = ({ includeEmptyAssistant = false, ...options }
     }
     const summary = /^\/api\/v1\/agents\/([^/]+)\/conversation-summaries$/u.exec(path)
     if (summary) {
-      const record = { agentId: summary[1], cursor: url.searchParams.get('cursor'), settled: false }
+      const bound = url.searchParams.get('bound')
+      const record = { agentId: summary[1], bound, cursor: url.searchParams.get('cursor'), settled: false }
       requests.push(record)
       if (held) await held
       record.settled = true
@@ -74,10 +81,12 @@ export const channelMenuFixture = ({ includeEmptyAssistant = false, ...options }
       const agent = agents.find((row) => row.id === summary[1])
       const offset = Number(url.searchParams.get('cursor') ?? 0)
       const limit = Number(url.searchParams.get('limit') ?? 25)
-      const count = agent && (!includeEmptyAssistant || agent.id !== emptyAssistant.id) ? 20 : 0
-      const data = Array.from({ length: count }, (_, i) => ({
+      const total = agent && (!includeEmptyAssistant || agent.id !== emptyAssistant.id) ? 20 : 0
+      const rows = Array.from({ length: total }, (_, i) => ({
         ...conversation(agent, i), ...(revision && i === 0 ? { title: `${agent.name} updated conversation` } : {}),
-      })).slice(offset, offset + limit)
+      })).filter((_, i) => (bound === 'only') === isOngoing(agent, i))
+      const count = rows.length
+      const data = rows.slice(offset, offset + limit)
       const hasMore = offset + limit < count
       return route.fulfill({ json: { data, meta: {
         hasMore, nextCursor: hasMore ? String(offset + limit) : null, prevCursor: null,

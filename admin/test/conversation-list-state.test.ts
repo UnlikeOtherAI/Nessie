@@ -44,4 +44,22 @@ describe('the previous list a loading list may show', () => {
     assert.equal(sameConversationList(agentKeys.roomConversations('agent', 'room-a', 20, ''), tickets), false)
     assert.equal(sameConversationList(undefined, tickets), false)
   })
+
+  it('never shows Ongoing rows in place of the chats, or the reverse', () => {
+    // An agent DM reads its chats (`bound: 'exclude'`) and Ongoing (`bound: 'only'`) side by side.
+    const chats = agentKeys.roomConversations('agent', 'room-a', 30, '', 'exclude')
+    assert.equal(sameConversationList(agentKeys.roomConversations('agent', 'room-a', 30, '', 'only'), chats), false)
+    assert.equal(sameConversationList(agentKeys.roomConversations('agent', 'room-a', 60, 'x', 'exclude'), chats), true)
+    const browsed = agentKeys.browsedConversations('agent', 30, '', '', 'exclude')
+    assert.equal(sameConversationList(agentKeys.browsedConversations('agent', 15, '', '', 'only'), browsed), false)
+    assert.equal(sameConversationList(agentKeys.browsedConversations('agent', 60, 'x', '', 'exclude'), browsed), true)
+  })
+
+  it('never keeps one project\'s ticket conversations for another project', () => {
+    const first = agentKeys.browsedConversations('agent', 30, '', 'ticket', '', 'project-a')
+    assert.equal(sameConversationList(agentKeys.browsedConversations('agent', 30, '', 'ticket', '', 'project-b'), first),
+      false)
+    assert.equal(sameConversationList(agentKeys.browsedConversations('agent', 60, 'x', 'ticket', '', 'project-a'), first),
+      true)
+  })
 })
