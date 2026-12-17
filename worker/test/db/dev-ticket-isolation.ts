@@ -117,8 +117,10 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
         const otherOrg = await tx.organization.create({ data: { name: randomUUID() } })
         for (const org of [organizationId, otherOrg.id]) {
           const project = await tx.project.create({ data: { name: randomUUID(), organizationId: org } })
-          const team = await tx.team.create({ data: { name: randomUUID(), projectId: project.id } })
-          const other = await tx.executor.create({ data: { organizationId: org, pairingTeamId: team.id,
+          const team = await tx.team.create({ data: { name: randomUUID(), projectId: project.id,
+            externalTeamId: org === organizationId ? null : 'external-' + randomUUID() } })
+          const other = await tx.executor.create({ data: { organizationId: org,
+            pairingTeamId: team.externalTeamId ?? team.id,
             pairingOwnerUserId: seed.editorId, status: 'online', scopeKind: 'private', label: 'ordinary' } })
           const route = { executorId: other.id, environmentId: randomUUID() }
           await tx.executorT3Environment.create({ data: route })

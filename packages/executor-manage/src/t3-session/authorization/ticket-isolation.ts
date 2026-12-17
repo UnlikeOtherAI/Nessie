@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
 import { readRepositorySource, repositoryVerified } from '@nessie/schemas'
+import { resolveExecutorLocalTeam } from '../../folder-sync-authority.js'
 import { readTicketWorkspaces } from '../../ticket-workspace-policy.js'
 import type { T3OperationAdmission } from './operation-admission.js'
 import type { ExecutorT3Target } from '@nessie/schemas/t3-session'
@@ -29,6 +30,12 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
   }
   const threads = targets.filter(t => t.kind === 'thread').map(t => t.id)
   await tx.$executeRaw`LOCK TABLE dev_ticket_isolations IN SHARE MODE`
+  if (!selectedTeam) {
+    const executor = await tx.executor.findUnique({ where: { id: executorId },
+      select: { organizationId: true, pairingTeamId: true } })
+    if (!executor) return deny()
+    selectedTeam = (await resolveExecutorLocalTeam(tx, executor))?.id
+  }
   if (threads.length) {
     const sources = await tx.executorT3SessionSource.findMany({ where: { executorId, environmentId,
       threadId: { in: threads } }, select: { projectRef: true } })
@@ -43,7 +50,7 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
     teamId: string | null; projectIds: string[]; repositories: string[] }[]>`
     WITH route AS (
       SELECT e.executor_id, e.environment_id, x.project_id, x.organization_id,
-        coalesce(${selectedTeam ?? null}::uuid, x.pairing_team_id) AS team_id
+        ${selectedTeam ?? null}::uuid AS team_id
       FROM executor_t3_environments e JOIN executors x ON x.id=e.executor_id
       WHERE e.executor_id=${executorId}::uuid AND e.environment_id=${environmentId}
     ), refs AS (
