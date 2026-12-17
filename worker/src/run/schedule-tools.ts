@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
-import { isDoneOneOffSchedule, liveTriggerWhere, stampCarriedAuthority } from '@nessie/team-admin'
+import { ensureDefaultThread, isDoneOneOffSchedule, liveTriggerWhere, stampCarriedAuthority } from '@nessie/team-admin'
 import {
   followTriggerDestination, placeTriggerConversation, triggerReportThreadId,
 } from '@nessie/team-admin/agent-source-conversation'
@@ -162,11 +162,13 @@ export const runScheduleTaskTool = async (
     throw new Error('The schedule was invalid (check the cron expression or interval).')
   }
 
-  const saved = approvedByLiveCreator(context, userId)
-    ? stampCarriedAuthority(config, userId, { targetChannelId: target.channelId, targetThreadId: target.threadId })
-    : config
-  // Its conversation is opened in the transaction that writes it (D1).
-  const { trigger, placed } = await context.prisma.$transaction(async (tx) => {
+  // Its conversation, and a named room's General, are made in the transaction
+  // that writes it (D1), after every refusal above.
+  const { trigger, placed, threadId } = await context.prisma.$transaction(async (tx) => {
+    const threadId = target.threadId ?? await ensureDefaultThread(tx, target.channelId)
+    const saved = approvedByLiveCreator(context, userId)
+      ? stampCarriedAuthority(config, userId, { targetChannelId: target.channelId, targetThreadId: threadId })
+      : config
     const trigger = await tx.agentTrigger.create({
       data: {
         agentId: context.agentId,
@@ -176,19 +178,20 @@ export const runScheduleTaskTool = async (
         nextRunAt,
         status: 'active',
         targetChannelId: target.channelId,
-        targetThreadId: target.threadId,
+        targetThreadId: threadId,
         type: parsed.type,
       },
       select: { id: true },
     })
-    return { trigger, placed: await placeTriggerConversation(tx, { triggerId: trigger.id, conversation }) }
+    return { trigger, threadId,
+      placed: await placeTriggerConversation(tx, { triggerId: trigger.id, conversation }) }
   })
 
   return {
     inputSummary: name ?? instructions.slice(0, 80),
     outputPreview:
       `Scheduled task ${name ? `"${name}" ` : ''}created (id ${trigger.id}). ` +
-      `Runs ${parsed.describe}, reporting into ${describeScheduleDestination(target, placed,
+      `Runs ${parsed.describe}, reporting into ${describeScheduleDestination({ label: target.label, threadId }, placed,
         { conversation, oneOff: parsed.config['mode'] === 'once' })}. ` +
       `Next run: ${nextRunAt.toISOString()}.`,
     toolName: scheduledMessage ? 'schedule_message' : 'schedule_task',

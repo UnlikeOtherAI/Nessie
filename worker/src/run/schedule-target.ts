@@ -4,7 +4,6 @@ import { channelReferenceProjectSelect, qualifiedChannelLabel, type ChannelRefer
 import { formatChannelRef } from './pa-tools/tool-output.js'
 import { getChannelSlug, getScopedChannelSlug, parseScopedChannelTarget, toChannelSlug } from './channel-slugs.js'
 import { resolveRunTeamId } from './pa-tools/access.js'
-import { ensureDefaultThread } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import type { TriggerConversationChoice } from '@nessie/schemas'
 
@@ -31,7 +30,8 @@ const visibleChannelWhere = (
 type ResolvedTarget = {
   channelId: string
   label: string
-  threadId: string
+  /** Null for a named room: its General, made only once the task is written (`ensureDefaultThread`). */
+  threadId: string | null
 }
 
 type ChannelTargetRow = ChannelReferenceSource & {
@@ -103,7 +103,8 @@ const resolveNamedChannelTarget = async (
 /**
  * Resolve where the scheduled task is set up: the conversation the tool was
  * called in, or a channel by id or label that the requesting user can see,
- * at its General thread, as the trigger editor does. Whether it then reports
+ * at its General thread, as the trigger editor does — resolved in the
+ * transaction that writes the task, so a refused task creates no thread. Whether it then reports
  * into a conversation of its own is the chokepoint's
  * (`placeTriggerConversation`); nothing here picks another thread.
  */
@@ -139,16 +140,12 @@ export const resolveScheduleTarget = async (
     )
   }
 
-  return {
-    channelId: channel.id,
-    label: `#${qualifiedChannelLabel(channel)}`,
-    threadId: await ensureDefaultThread(context.prisma, channel.id),
-  }
+  return { channelId: channel.id, label: `#${qualifiedChannelLabel(channel)}`, threadId: null }
 }
 
 /** The receipt's "reporting into …": a conversation of its own is named, and said not to see this chat. */
 export const describeScheduleDestination = (
-  target: Pick<ResolvedTarget, 'label' | 'threadId'>,
+  target: { label: string; threadId: string },
   placed: { threadId: string | null; created: boolean },
   asked: { conversation: TriggerConversationChoice; oneOff: boolean },
 ): string => {

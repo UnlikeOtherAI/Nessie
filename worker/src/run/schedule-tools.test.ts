@@ -167,6 +167,8 @@ test('schedule_task into another channel requires the agent to be a member', asy
       }),
     /not a member/,
   )
+  // Refused before the room's General is looked up or made: a refusal leaves no thread behind.
+  assert.equal(prisma.calls['thread.findFirst'], undefined)
 })
 
 test('schedule_task: personal assistant reaches the owner\'s channels without a binding', async () => {
@@ -187,6 +189,7 @@ test('schedule_task: personal assistant reaches the owner\'s channels without a 
   assert.equal(result.toolName, 'schedule_task')
   const create = (prisma.calls['agentTrigger.create'] as Array<{ data: Record<string, unknown> }>)[0]!
   assert.equal(create.data.targetChannelId, 'channel-2')
+  assert.equal(create.data.targetThreadId, 'thread-2', 'the named room\'s General, resolved as the task is written')
   // No binding lookup: the personal assistant acts as its owner, so the bot does
   // not need its own binding to the target channel.
   assert.equal(prisma.calls['agentBinding.findFirst'], undefined)
