@@ -99,10 +99,19 @@ describe('an email watch in the editor', () => {
       false)
   })
 
-  it('names the room the save will name', () => {
+  it('names the room the save will name, with the conversation it was set up from when that is the room\'s', () => {
+    // The Personal Assistant's watch posts in the conversation it was set up from, whatever the form's room says:
+    // "Post in this conversation instead" is offered there, so the save names that conversation.
     assert.deepEqual(emailTriggerDestination({ formChannelId: 'room', personalAssistant: true,
-      pinnedChannelId: 'dm', pinnedThreadId: 'chat' }), { targetChannelId: 'dm', targetThreadId: undefined })
+      pinnedChannelId: 'dm', pinnedThreadId: 'chat' }), { targetChannelId: 'dm', targetThreadId: 'chat' })
     assert.deepEqual(emailTriggerDestination({ formChannelId: undefined, personalAssistant: false,
       pinnedChannelId: 'dm', pinnedThreadId: 'chat' }), { targetChannelId: 'dm', targetThreadId: 'chat' })
+    // An agent's watch the form points at another room takes no thread of the room it was set up from.
+    assert.deepEqual(emailTriggerDestination({ formChannelId: 'room', personalAssistant: false,
+      pinnedChannelId: 'dm', pinnedThreadId: 'chat' }), { targetChannelId: 'room', targetThreadId: undefined })
+    assert.deepEqual(emailTriggerDestination({ formChannelId: 'dm', personalAssistant: false,
+      pinnedChannelId: 'dm', pinnedThreadId: 'chat' }), { targetChannelId: 'dm', targetThreadId: 'chat' })
+    assert.deepEqual(emailTriggerDestination({ formChannelId: 'room', personalAssistant: true,
+      pinnedChannelId: undefined, pinnedThreadId: undefined }), { targetChannelId: 'room', targetThreadId: undefined })
   })
 })
