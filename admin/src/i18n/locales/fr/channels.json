@@ -1288,6 +1288,7 @@
     "adminsReplyOnly": "Seuls les administrateurs peuvent répondre dans ce canal en lecture seule.",
     "joinToReply": "Rejoignez ce canal pour répondre.",
     "deleteAnnouncementConsequences": "La suppression de cette annonce annule les confirmations et rappels en attente. Cette action est irréversible.",
+    "deleteTicketCardConsequences": "Supprimer cette carte arrête les nouvelles de ce ticket dans votre discussion avec cet agent ; l’agent continue d’y travailler. Cette action est irréversible.",
     "cannotUndo": "Cette action est irréversible.",
     "adminAnnouncementNote": "Les annonces administratives avertissent toutes les personnes concernées par ce canal. Ces alertes sont toujours activées.",
     "requiresConfirmation": "Confirmation requise",

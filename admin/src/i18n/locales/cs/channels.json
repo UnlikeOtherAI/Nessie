@@ -1290,6 +1290,7 @@
     "adminsReplyOnly": "V tomto kanálu jen pro čtení mohou odpovídat pouze správci.",
     "joinToReply": "Chcete-li odpovědět, připojte se ke kanálu.",
     "deleteAnnouncementConsequences": "Smazáním tohoto oznámení zrušíte nevyřízená potvrzení i připomenutí. Tuto akci nelze vrátit zpět.",
+    "deleteTicketCardConsequences": "Smazáním této karty přestanou v chatu s tímto agentem chodit novinky o tomto tiketu; agent na něm dál pracuje. Tuto akci nelze vrátit zpět.",
     "cannotUndo": "Tuto akci nelze vrátit zpět.",
     "adminAnnouncementNote": "Oznámení správců upozorní všechny v rozsahu tohoto kanálu. Tato upozornění jsou vždy zapnutá.",
     "requiresConfirmation": "Vyžaduje potvrzení",

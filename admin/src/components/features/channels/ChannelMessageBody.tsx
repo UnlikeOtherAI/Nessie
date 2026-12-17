@@ -12,6 +12,7 @@ import { MessageAttachments, useMessageAttachments } from '../../shared/MessageA
 import { ChannelMessageActions, type MessageThoughtProcessAction } from './ChannelMessageActions'
 import { MessageMarkdown } from '../../shared/MessageMarkdown'
 import { CollapsibleMessageText } from './CollapsibleMessageText'
+import type { MessageDeleteConsequence } from './message-delete'
 import type { ResolveReactorName } from './ReactionPills'
 import type { DisclosureDuration } from './RestrictedMessageCard'
 import { ReplySummaryBar } from './thread-panel/ReplySummaryBar'
@@ -39,6 +40,8 @@ interface ChannelMessageBodyProps {
   /** Long text folds behind "Show all" (see ChannelMessageFeed for when). */
   folded?: boolean
   canDelete: boolean
+  /** What the delete confirmation names beyond "This cannot be undone" (`messageDeleteConsequence`). */
+  deleteConsequence?: MessageDeleteConsequence
   canEdit: boolean
   meUserId: string
   viewerCanConfigureAnnouncements?: boolean
@@ -60,7 +63,7 @@ interface ChannelMessageBodyProps {
   onSubmitEdit: (messageId: string) => void
   onCancelEdit: () => void
   onAddReaction: (messageId: string, emoji: string) => void
-  onConfirmDelete: (messageId: string, requiresConfirmation?: boolean) => void
+  onConfirmDelete: (messageId: string, consequence?: MessageDeleteConsequence) => void
   onOpenThread?: (rootMessageId: string) => void
   onOpenAttachment?: (attachment: AttachmentRecord) => void
   resolveReactorName: ResolveReactorName
@@ -78,6 +81,7 @@ export const ChannelMessageBody = ({
   message,
   folded = false,
   canDelete,
+  deleteConsequence,
   canEdit,
   meUserId,
   viewerCanConfigureAnnouncements,
@@ -237,7 +241,7 @@ export const ChannelMessageBody = ({
           content={displayContent}
           currentUserId={meUserId}
           messageId={message.id}
-          requiresConfirmation={message.requiresConfirmation}
+          deleteConsequence={deleteConsequence}
           reactions={message.reactions ?? []}
           resolveReactorName={resolveReactorName}
           thoughtProcess={thoughtProcess}

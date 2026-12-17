@@ -25,7 +25,7 @@ test('the message row hides edit on a card press and a research card but keeps d
     /!isAgentCardResponseMessage\(message\.metadata\)\s+&& !isResearchRunRefMessage\(message\.metadata\)/,
   )
   assert.match(source, /canEdit=\{canEditOwnMessage\}/)
-  assert.match(source, /canDelete=\{canManageOwnMessage\}/)
+  assert.match(source, /canDelete=\{canManageOwnMessage \|\| canDeleteCard\}/)
 })
 
 test('every edit affordance runs through the one gated row', () => {

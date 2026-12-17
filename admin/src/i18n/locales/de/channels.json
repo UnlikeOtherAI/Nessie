@@ -1288,6 +1288,7 @@
     "adminsReplyOnly": "In diesem schreibgeschützten Kanal können nur Administratoren antworten.",
     "joinToReply": "Treten Sie diesem Kanal bei, um zu antworten.",
     "deleteAnnouncementConsequences": "Wenn Sie diese Ankündigung löschen, werden ausstehende Bestätigungen und Erinnerungen abgebrochen. Dies kann nicht rückgängig gemacht werden.",
+    "deleteTicketCardConsequences": "Wenn diese Karte gelöscht wird, kommen im Chat mit diesem Agenten keine Neuigkeiten mehr zu diesem Ticket; der Agent arbeitet weiter daran. Dies kann nicht rückgängig gemacht werden.",
     "cannotUndo": "Dies kann nicht rückgängig gemacht werden.",
     "adminAnnouncementNote": "Admin-Ankündigungen benachrichtigen alle im Geltungsbereich dieses Kanals. Diese Hinweise sind immer aktiviert.",
     "requiresConfirmation": "Bestätigung erforderlich",

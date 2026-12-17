@@ -22,6 +22,7 @@ import { useFamilyAssistantName } from '../../shared/assistant-name'
 import type { AvatarSources } from '../../shared/UserAvatar'
 import { ChannelMessageRow } from './ChannelMessageRow'
 import type { DisclosureDuration } from './RestrictedMessageCard'
+import type { MessageDeleteConsequence } from './message-delete'
 import { OptimisticMessageRow } from './ChannelTransientMessageRows'
 import { ChannelLiveStreamTail } from './ChannelLiveStreamTail'
 import { AgentLivenessHint } from './AgentLivenessHint'
@@ -141,7 +142,7 @@ interface ChannelMessageFeedProps {
   onSubmitEdit: (messageId: string) => void
   onCancelEdit: () => void
   onAddReaction: (messageId: string, emoji: string) => void
-  onConfirmDelete: (messageId: string, requiresConfirmation?: boolean) => void
+  onConfirmDelete: (messageId: string, consequence?: MessageDeleteConsequence) => void
   // Opens the reply-thread panel for a message's root (#233); when absent the
   // feed renders no thread affordances.
   onOpenThread?: (rootMessageId: string) => void
@@ -445,6 +446,7 @@ export const ChannelMessageFeed = ({
                   projectedReceipt={projectedReceipt}
                   readOnly={projectedReceipt || readOnly}
                   authorIdentities={authorIdentities}
+                  channel={channel}
                   channelAdminOnlyPosting={channelAdminOnlyPosting}
                   viewerCanConfigureAnnouncements={viewerCanConfigureAnnouncements}
                   activeActionMessageId={activeActionMessageId}

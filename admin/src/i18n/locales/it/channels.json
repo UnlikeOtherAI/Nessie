@@ -1288,6 +1288,7 @@
     "adminsReplyOnly": "Solo gli amministratori possono rispondere in questo canale di sola lettura.",
     "joinToReply": "Unisciti a questo canale per rispondere.",
     "deleteAnnouncementConsequences": "Eliminando questo annuncio annullerai le conferme e i promemoria in sospeso. L’azione non può essere annullata.",
+    "deleteTicketCardConsequences": "Eliminando questa scheda non riceverai più aggiornamenti su questo ticket nella chat con questo agente; l’agente continua a lavorarci. L’azione non può essere annullata.",
     "cannotUndo": "L’azione non può essere annullata.",
     "adminAnnouncementNote": "Gli annunci degli amministratori avvisano tutte le persone incluse nel canale. Questi avvisi sono sempre attivi.",
     "requiresConfirmation": "Richiede conferma",
