@@ -135,3 +135,19 @@ export const applyRowPresetReset = (
     notes: preset.notes,
   } : row))
 }
+
+export const duplicateRowInList = (
+  rows: readonly DevModelPreferenceRow[],
+  rowId: string,
+): DevModelPreferenceRow[] | null => {
+  const idx = rows.findIndex((r) => r.id === rowId)
+  if (idx < 0) return null
+  const copy: DevModelPreferenceRow = {
+    ...rows[idx]!,
+    id: newDevModelRowId(),
+    presetKey: null,
+    presetVersion: null,
+    editedFromDefault: false,
+  }
+  return [...rows.slice(0, idx + 1), copy, ...rows.slice(idx + 1)]
+}

@@ -13,15 +13,14 @@ import {
 
 import type { ExecutorReachFacts } from './executor-reach-facts.js'
 
-// Strictly tools that launch, drive, or select models for coding sessions.
-// Capacity reads (e.g. `dev_machines`) and read-only listings do NOT qualify.
+// Strictly tools that launch or drive coding sessions (explicitly granted by policy).
+// Readiness (`dev_t3_readiness`), capacity reads (`dev_machines`), and read-only listings do NOT qualify.
 const DEV_PREFERENCE_TOOL_IDS: ReadonlySet<string> = new Set([
   'dev_thread_start',
   'dev_thread_send',
   'dev_thread_recover',
   'dev_thread_review',
   'dev_thread_coordinate',
-  'dev_t3_readiness',
   'coding_session_start',
   'coding_session_send',
 ])
@@ -29,8 +28,6 @@ const DEV_PREFERENCE_TOOL_IDS: ReadonlySet<string> = new Set([
 const EXECUTOR_CODING_LAUNCH_TOOLS: ReadonlySet<string> = new Set([
   'coding_session_start',
   'coding_session_send',
-  't3_session_start',
-  't3_session_send',
 ])
 
 const hasCodingExecutorReach = (reach: ExecutorReachFacts | null | undefined): boolean => {

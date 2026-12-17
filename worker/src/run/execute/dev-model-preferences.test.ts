@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
+import { ALL_BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import {
   aggregateCatalogModels,
   compileDevModelPreferencesPrompt,
@@ -11,6 +12,7 @@ import {
   type StoredDevModelPreferences,
 } from '@nessie/schemas/dev-model-preferences'
 
+import { resolveAgentTools } from '../tool-policy.js'
 import {
   loadDevModelPreferencesPrompt,
   shouldInjectDevModelPreferences,
@@ -51,19 +53,54 @@ test('shouldInjectDevModelPreferences gates strictly on CTO/Dev coding reach or 
     false,
   )
 
-  // R9: Shared ticket-only run with ONLY `dev_machines` capacity-read grant or read-only listings: excluded!
+  // Item 4: Real tool-policy resolution — ordinary agents get `dev_t3_readiness` by default,
+  // so `{}`, `{ dev_machines: true }`, and readiness-only policies MUST NOT inject the table!
+  const allEnabled = new Set(ALL_BUILTIN_TOOL_DEFINITIONS.map((d) => d.id))
+  const emptyPolicyTools = resolveAgentTools(allEnabled, ALL_BUILTIN_TOOL_DEFINITIONS, {}, null, 'shared').allowedIds
+  assert.equal(emptyPolicyTools.has('dev_t3_readiness'), true, 'sanity: readiness is granted by default')
+  assert.equal(
+    shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: emptyPolicyTools }),
+    false,
+  )
+  const devMachinesPolicyTools = resolveAgentTools(
+    allEnabled, ALL_BUILTIN_TOOL_DEFINITIONS, { dev_machines: true }, null, 'shared',
+  ).allowedIds
+  assert.equal(
+    shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: devMachinesPolicyTools }),
+    false,
+  )
+  const readinessOnlyTools = resolveAgentTools(
+    allEnabled, ALL_BUILTIN_TOOL_DEFINITIONS, { dev_t3_readiness: true }, null, 'shared',
+  ).allowedIds
+  assert.equal(
+    shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: readinessOnlyTools }),
+    false,
+  )
+  const launchGrantedTools = resolveAgentTools(
+    allEnabled, ALL_BUILTIN_TOOL_DEFINITIONS, { dev_thread_start: true }, null, 'shared',
+  ).allowedIds
+  assert.equal(
+    shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: launchGrantedTools }),
+    true,
+  )
+  const paTools = resolveAgentTools(
+    allEnabled, ALL_BUILTIN_TOOL_DEFINITIONS, { dev_thread_start: true }, null, 'personal_assistant',
+  ).allowedIds
   assert.equal(
     shouldInjectDevModelPreferences({
       ...baseContext,
-      resolvedToolIds: new Set(['dev_machines']),
+      agentKind: 'personal_assistant',
+      resolvedToolIds: paTools,
     }),
     false,
   )
+
+  // Nonexistent t3_session_start/send and read-only listings never qualify.
   assert.equal(
     shouldInjectDevModelPreferences({
       ...baseContext,
-      resolvedToolIds: new Set(['dev_machines', 'coding_session_list', 'ticket_update']),
-      executorHandledNames: new Set(['coding_session_list', 't3_catalog_list']),
+      resolvedToolIds: new Set(['dev_machines', 'dev_t3_readiness', 'coding_session_list', 'ticket_update']),
+      executorHandledNames: new Set(['coding_session_list', 't3_catalog_list', 't3_session_start']),
     }),
     false,
   )
@@ -93,11 +130,11 @@ test('shouldInjectDevModelPreferences gates strictly on CTO/Dev coding reach or 
     true,
   )
 
-  // Executor-handled T3/coding session launch/drive tools: included.
+  // Executor-handled coding_session_start/send tools: included.
   assert.equal(
     shouldInjectDevModelPreferences({
       ...baseContext,
-      executorHandledNames: new Set(['t3_session_start']),
+      executorHandledNames: new Set(['coding_session_start']),
     }),
     true,
   )

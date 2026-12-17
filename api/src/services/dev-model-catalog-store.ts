@@ -27,7 +27,7 @@ export const parseStoredCatalog = (raw: unknown): StoredDevModelCatalog => {
   return parsed.success ? parsed.data : { version: 1, sources: {} }
 }
 
-const isNewerTimestamp = (candidateIso: string, existingIso: string): boolean => {
+const isNewerOrEqualTimestamp = (candidateIso: string, existingIso: string): boolean => {
   const candMs = Date.parse(candidateIso)
   const prevMs = Date.parse(existingIso)
   if (!Number.isFinite(candMs) || !Number.isFinite(prevMs)) return true
@@ -45,10 +45,8 @@ const isCachedSourceStillRetained = (
   prev: DevModelDiscoverySource,
   discovery: DiscoverySnapshot,
 ): boolean => {
-  if (!discovery.entitlementComplete[prev.sourceKind]) {
-    // Enumeration for this source category timed out or hit its cap; preserve cached evidence.
-    return true
-  }
+  // Never retain cached sources whose category entitlement could not be confirmed.
+  if (!discovery.entitlementComplete[prev.sourceKind]) return false
   if (prev.sourceKind === 'executor_cli') {
     const execId = executorIdFromSourceId(sourceId)
     if (!execId || !discovery.entitledExecutorIds.has(execId)) return false
@@ -62,19 +60,23 @@ const isCachedSourceStillRetained = (
 
 /**
  * Merges fresh discovery evidence into the persisted catalog:
+ * - Monotonic discovery-start guard: an earlier discovery that finishes after a newer
+ *   refresh cannot re-insert sources pruned by the newer refresh.
  * - Per-source monotonic freshness: an older `checkedAt` never overwrites a newer one.
- * - Strict entitlement pruning: even during partial/incomplete refreshes, revoked, private,
- *   or removed computers/envs/hosts are dropped immediately once their category enumerated;
- *   only still-entitled-but-unreachable sources retain cached evidence.
+ * - Strict entitlement pruning: revoked, private, removed, or unconfirmed sources are
+ *   dropped immediately; only still-entitled-but-unreachable sources retain cached evidence.
  */
 export const mergeCatalogSources = (
   existing: StoredDevModelCatalog,
   discovery: DiscoverySnapshot,
 ): { next: StoredDevModelCatalog; changed: boolean } => {
+  if (existing.discoveredAt && !isNewerOrEqualTimestamp(discovery.startedAt, existing.discoveredAt)) {
+    return { next: existing, changed: false }
+  }
   const nextMap = new Map<string, DevModelDiscoverySource>()
   for (const [sourceId, observed] of Object.entries(discovery.observedSources)) {
     const prev = ownRecordLookup(existing.sources, sourceId)
-    if (prev && !isNewerTimestamp(observed.checkedAt, prev.checkedAt)) {
+    if (prev && !isNewerOrEqualTimestamp(observed.checkedAt, prev.checkedAt)) {
       nextMap.set(sourceId, prev)
     } else {
       nextMap.set(sourceId, observed)
@@ -86,8 +88,13 @@ export const mergeCatalogSources = (
       nextMap.set(sourceId, prev)
     }
   }
-  const validated = StoredDevModelCatalogSchema.parse({ version: 1, sources: Object.fromEntries(nextMap) })
+  const validated = StoredDevModelCatalogSchema.parse({
+    version: 1,
+    discoveredAt: discovery.startedAt,
+    sources: Object.fromEntries(nextMap),
+  })
   const changed = JSON.stringify(validated.sources) !== JSON.stringify(existing.sources)
+    || validated.discoveredAt !== existing.discoveredAt
   return { next: validated, changed }
 }
 

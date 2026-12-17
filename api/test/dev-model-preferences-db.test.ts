@@ -430,6 +430,48 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
       orderBy: { createdAt: 'desc' },
     })
     assert.equal((auditRecover?.metadata as Record<string, unknown> | null)?.recoveredFromCorrupt, true)
+
+    // 8. Item 6: Reset keeping custom rows validates retained custom rows (drops invisible-only slug & max->low range)
+    //    and reports removed rows in droppedCustomRows; valid custom rows survive!
+    await prisma.scopedSetting.updateMany({
+      where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
+      data: {
+        value: {
+          revision: 5,
+          defaultsVersion: 1,
+          deletedPresetKeys: [],
+          dismissedUpgradeVersion: 1,
+          lastUpgradeSummary: null,
+          rows: [
+            ...mcpRecovered.rows.slice(0, 1),
+            {
+              id: 'custom:valid-keep', presetKey: null, presetVersion: null, editedFromDefault: false,
+              modelSlug: 'inkling-2', workTypeKey: null, workTypeCustom: 'Docs', effort: null, maxEffort: null, notes: '',
+            },
+            {
+              id: 'custom:invisible-slug', presetKey: null, presetVersion: null, editedFromDefault: false,
+              modelSlug: '\u200B\u200C\uFEFF', workTypeKey: 'research', workTypeCustom: '', effort: null, maxEffort: null, notes: '',
+            },
+            {
+              id: 'custom:inverted-range', presetKey: null, presetVersion: null, editedFromDefault: false,
+              modelSlug: 'claude-opus-5-5', workTypeKey: 'research', workTypeCustom: '', effort: 'max', maxEffort: 'low', notes: '',
+            },
+          ],
+        },
+      },
+    })
+    const sanitizedReset = await app.inject({
+      method: 'PUT',
+      url: '/api/v1/executors/dev/model-preferences',
+      payload: { expectedRevision: 5, resetToDefaults: { removeCustomRows: false } },
+    })
+    assert.equal(sanitizedReset.statusCode, 200)
+    const sanitizedData = sanitizedReset.json().data as DevModelPreferencesResponse
+    assert.equal(sanitizedData.rows.some((r) => r.id === 'custom:valid-keep'), true)
+    assert.equal(sanitizedData.rows.some((r) => r.id === 'custom:invisible-slug'), false)
+    assert.equal(sanitizedData.rows.some((r) => r.id === 'custom:inverted-range'), false)
+    const droppedIds = (sanitizedData.droppedCustomRows ?? []).map((d) => d.id).sort()
+    assert.deepEqual(droppedIds, ['custom:inverted-range', 'custom:invisible-slug'])
   } finally {
     await app.close()
     await prisma.scopedSetting.deleteMany({ where: { organizationId: world.organizationId } }).catch(() => undefined)

@@ -84,6 +84,23 @@ try {
       metrics.scrollHeight <= metrics.clientHeight + 4,
       `Good for textarea clipped at ${width}px: scroll=${metrics.scrollHeight} client=${metrics.clientHeight}`,
     )
+    if (width === 1440 || width === 1920) {
+      // Item 7: No default work-type label may be truncated (scrollWidth <= clientWidth) with real 320px shell width.
+      const workLabels = await page.locator('[data-row-focus^="work:"] > span:first-child').evaluateAll((els) =>
+        els.map((el) => ({
+          text: el.textContent?.trim() ?? '',
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth,
+        })),
+      )
+      assert.ok(workLabels.length >= 10, `expected default work-type labels at ${width}px`)
+      for (const lbl of workLabels) {
+        assert.ok(
+          lbl.scrollWidth <= lbl.clientWidth + 1,
+          `Work-type label "${lbl.text}" truncated at ${width}px: scroll=${lbl.scrollWidth} client=${lbl.clientWidth}`,
+        )
+      }
+    }
     if (width === 1280) {
       const shellShot = resolve(output, 'shell-1280.png')
       await page.screenshot({ animations: 'disabled', fullPage: true, path: shellShot })

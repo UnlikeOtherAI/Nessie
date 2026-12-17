@@ -10,9 +10,11 @@ import {
 } from '@nessie/schemas/dev-model-preferences'
 
 import {
+  buildPendingConflictOn409,
   createSerializedWriteQueue,
   extractConflictView,
   mergeServerRowsWithDrafts,
+  prepareQueuedAutosavePatch,
   rebaseDevModelRows,
 } from '../src/components/features/dev/model-preferences/devModelPreferencesConflict'
 import { selectCatalogForCompiler } from '../src/components/features/dev/model-preferences/devModelPreferencesRowOps'
@@ -70,41 +72,123 @@ test('mergeServerRowsWithDrafts keeps local incomplete draft rows while syncing 
   assert.equal(mergedCommitted.length, 3)
 })
 
-test('R3: createSerializedWriteQueue serializes WebMCP immediate writes behind in-flight autosave', async () => {
-  let syncedRev = 0
-  const seenCalls: Array<{ tag: string; rev: number }> = []
-  let releaseFirst!: () => void
-  const firstGate = new Promise<void>((resolve) => { releaseFirst = resolve })
+test('R3 / Item 2: note edit during in-flight WebMCP add rebases onto added row; immediate 409 drops queued autosave', async () => {
+  const baseRows = createDefaultDevModelRows().slice(0, 2)
+  const webmcpRow: DevModelPreferenceRow = {
+    id: 'custom:webmcp-added',
+    presetKey: null,
+    presetVersion: null,
+    editedFromDefault: false,
+    modelSlug: 'inkling-2',
+    workTypeKey: null,
+    workTypeCustom: 'Articles',
+    effort: null,
+    maxEffort: null,
+    notes: 'Added by WebMCP',
+  }
 
-  const queue = createSerializedWriteQueue<{ tag: string }, { revision: number }>({
+  // Case 2a: WebMCP add is in flight at rev 0; user edits row 0 notes during flight.
+  // When WebMCP lands at rev 1, queued note autosave rebases onto [baseRows, webmcpRow] and keeps BOTH!
+  let syncedRev = 0
+  let syncedServerRows = [...baseRows]
+  const sent: Array<{ rev: number; rows: DevModelPreferenceRow[] }> = []
+  let releaseWebMcp!: () => void
+  const webMcpGate = new Promise<void>((resolve) => { releaseWebMcp = resolve })
+
+  const queue = createSerializedWriteQueue<{ rows?: DevModelPreferenceRow[] }, { revision: number }>({
+    prepareAutosave: (entry) => prepareQueuedAutosavePatch(entry, syncedRev, syncedServerRows)?.patch ?? null,
     send: async (patch) => {
       const rev = syncedRev
-      seenCalls.push({ tag: patch.tag, rev })
-      if (patch.tag === 'autosave-1') await firstGate
+      const rows = patch.rows ?? []
+      sent.push({ rev, rows })
+      if (rev === 0) await webMcpGate
       syncedRev = rev + 1
+      syncedServerRows = rows
       return { revision: syncedRev }
     },
   })
 
-  // Start slow autosave at rev 0.
-  queue.enqueueAutosave({ tag: 'autosave-1' })
-  // WebMCP immediate mutation arrives while autosave is in flight.
-  const immediatePromise = queue.enqueueImmediate(() => ({ tag: `webmcp-at-rev-${syncedRev}` }))
-  // Another autosave arrives behind WebMCP.
-  queue.enqueueAutosave({ tag: 'autosave-2' })
+  const webmcpPromise = queue.enqueueImmediate(() => ({ rows: [...syncedServerRows, webmcpRow] }))
+  // User edits row 0 notes while WebMCP is in flight (captured at baseRevision 0, without webmcpRow).
+  const notedRows = baseRows.map((r, i) => (i === 0 ? { ...r, notes: 'User note during WebMCP' } : r))
+  queue.enqueueAutosave({ baseRevision: 0, baseRows: [...baseRows], patch: { rows: notedRows } })
 
-  assert.equal(seenCalls.length, 1)
-  releaseFirst()
-  const immediateResult = await immediatePromise
-  assert.equal(immediateResult.revision, 2)
+  assert.equal(sent.length, 1)
+  releaseWebMcp()
+  const webmcpResult = await webmcpPromise
+  assert.equal(webmcpResult.revision, 1)
 
-  // Allow trailing autosave to settle.
-  await new Promise((r) => setTimeout(r, 15))
-  assert.deepEqual(seenCalls, [
-    { tag: 'autosave-1', rev: 0 },
-    { tag: 'webmcp-at-rev-1', rev: 1 },
-    { tag: 'autosave-2', rev: 2 },
-  ])
+  await new Promise((r) => setTimeout(r, 20))
+  assert.equal(sent.length, 2)
+  assert.equal(sent[1]!.rev, 1)
+  // Both user's note AND WebMCP's added row survive!
+  assert.equal(sent[1]!.rows[0]!.notes, 'User note during WebMCP')
+  assert.equal(sent[1]!.rows.some((r) => r.id === webmcpRow.id), true)
+
+  // Case 2b: Immediate save gets 409 while an autosave is queued behind it -> queued autosave is DROPPED,
+  // never overwriting the teammate's rev 1!
+  let release409!: () => void
+  const gate409 = new Promise<void>((resolve) => { release409 = resolve })
+  const calls409: number[] = []
+  let rev409 = 0
+  const queue409 = createSerializedWriteQueue<{ rows?: DevModelPreferenceRow[] }, { revision: number }>({
+    send: async () => {
+      calls409.push(rev409)
+      await gate409
+      rev409 = 1
+      throw Object.assign(new Error('conflict'), { status: 409 })
+    },
+  })
+  const failingImmediate = queue409.enqueueImmediate(() => ({ rows: [...baseRows, webmcpRow] }))
+  queue409.enqueueAutosave({ baseRevision: 0, baseRows: [...baseRows], patch: { rows: notedRows } })
+  release409()
+  await assert.rejects(failingImmediate, /conflict/)
+  await new Promise((r) => setTimeout(r, 20))
+  assert.deepEqual(calls409, [0], 'queued stale autosave must be dropped after immediate 409')
+})
+
+test('Item 1: second queued edit survives 409 conflict and new edit does not discard pending conflict set', () => {
+  const baseRows = createDefaultDevModelRows().slice(0, 3)
+  const r0 = baseRows[0]!
+  const r1 = baseRows[1]!
+  const r2 = baseRows[2]!
+
+  // Autosave A edited r0; queued edit B edited r2 + added custom row C2.
+  const customB: DevModelPreferenceRow = {
+    id: 'custom:edit-b',
+    presetKey: null,
+    presetVersion: null,
+    editedFromDefault: false,
+    modelSlug: 'inkling-2',
+    workTypeKey: null,
+    workTypeCustom: 'Queued edit B',
+    effort: null,
+    maxEffort: null,
+    notes: 'Edit B note',
+  }
+  const patchA = { rows: [{ ...r0, notes: 'Edit A note' }, r1, r2] }
+  const currentLocalWithAB = [{ ...r0, notes: 'Edit A note' }, r1, { ...r2, notes: 'Edit B on r2' }, customB]
+
+  // Teammate edited r1 at rev 1 -> A gets 409.
+  const serverRev1 = [r0, { ...r1, effort: 'low' }, r2]
+  const pending1 = buildPendingConflictOn409(null, baseRows, currentLocalWithAB, patchA)
+  assert.equal(pending1.localRows.some((r) => r.id === customB.id), true)
+
+  // Re-applying pending1 onto serverRev1 preserves teammate's r1 + Edit A + Edit B!
+  const rebased1 = rebaseDevModelRows(pending1.baseRows, pending1.localRows, serverRev1)
+  assert.equal(rebased1.rows[0]!.notes, 'Edit A note')
+  assert.equal(rebased1.rows[1]!.effort, 'low')
+  assert.equal(rebased1.rows[2]!.notes, 'Edit B on r2')
+  assert.equal(rebased1.rows.some((r) => r.id === customB.id), true)
+
+  // While conflict banner is showing, user makes edit C on r1 notes -> pending1 stays alive and combines cleanly!
+  const serverRev2WithC = [r0, { ...r1, effort: 'low', notes: 'Edit C while banner shown' }, r2]
+  const rebasedAfterC = rebaseDevModelRows(pending1.baseRows, pending1.localRows, serverRev2WithC)
+  assert.equal(rebasedAfterC.rows[0]!.notes, 'Edit A note')
+  assert.equal(rebasedAfterC.rows[1]!.effort, 'low')
+  assert.equal(rebasedAfterC.rows[1]!.notes, 'Edit C while banner shown')
+  assert.equal(rebasedAfterC.rows[2]!.notes, 'Edit B on r2')
+  assert.equal(rebasedAfterC.rows.some((r) => r.id === customB.id), true)
 })
 
 test('R4: client draft preview uses persisted catalogModels and matches worker even for offline-only effort', () => {
@@ -141,7 +225,6 @@ test('R4: client draft preview uses persisted catalogModels and matches worker e
   const sources = { [onlineSource.sourceId]: onlineSource, [offlineSource.sourceId]: offlineSource }
   const { bySlug } = aggregateCatalogModels(sources)
   const { available } = aggregateCatalogModels(sources, new Set([onlineSource.sourceId]))
-  // Online-prioritized availableModels only shows ['low', 'medium'], while persisted bySlug includes 'xhigh'.
   assert.deepEqual(available[0]!.efforts, ['low', 'medium'])
   assert.deepEqual(bySlug['sol-6.2']!.efforts, ['low', 'medium', 'high', 'xhigh'])
 
@@ -159,7 +242,6 @@ test('R12: rebaseDevModelRows keeps concurrent server edits while re-applying lo
   const r1 = baseRows[1]!
   const r2 = baseRows[2]!
 
-  // Person B edited r1's effort AND r0's effort, and added server custom row S1.
   const serverAdded: DevModelPreferenceRow = {
     id: 'custom:from-person-b',
     presetKey: null,
@@ -178,8 +260,6 @@ test('R12: rebaseDevModelRows keeps concurrent server edits while re-applying lo
     r2,
     serverAdded,
   ]
-
-  // Person A edited r0's notes, deleted r2, and added custom row C1.
   const localAdded: DevModelPreferenceRow = {
     id: 'custom:from-person-a',
     presetKey: null,
@@ -200,18 +280,15 @@ test('R12: rebaseDevModelRows keeps concurrent server edits while re-applying lo
 
   const rebased = rebaseDevModelRows(baseRows, localRows, serverRows)
   assert.equal(rebased.hasChanges, true)
-  // r0 keeps BOTH Person B's effort AND Person A's notes!
   assert.equal(rebased.rows[0]!.effort, 'high')
   assert.equal(rebased.rows[0]!.notes, 'Updated by Person A')
-  // r1 keeps Person B's effort!
   assert.equal(rebased.rows[1]!.effort, 'low')
-  // r2 deleted by Person A is absent; BOTH S1 and C1 are present!
   assert.equal(rebased.rows.some((r) => r.id === r2.id), false)
   assert.equal(rebased.rows.some((r) => r.id === serverAdded.id), true)
   assert.equal(rebased.rows.some((r) => r.id === localAdded.id), true)
 })
 
-test('R13: WebMCP input validators reject default-ignorable-only custom workType and modelSlug', () => {
+test('R13 & R15: WebMCP input validators reject invisible text, inverted efforts, and unoffered efforts', () => {
   const row = createDefaultDevModelRows()[0]!
   assert.throws(
     () => validateAddRowToolInput({ modelSlug: 'inkling-2', workTypeCustom: '\u200B\u200C\uFEFF' }, {}),
@@ -225,12 +302,10 @@ test('R13: WebMCP input validators reject default-ignorable-only custom workType
     () => validateUpdateRowToolInput({ workTypeCustom: '\u200B\uFEFF' }, row, {}),
     /workTypeCustom must contain 1-120 visible characters/,
   )
-  // Valid custom work type still succeeds cleanly.
   const validPatch = validateUpdateRowToolInput({ workTypeCustom: 'Writing articles' }, row, {})
   assert.equal(validPatch.workTypeKey, null)
   assert.equal(validPatch.workTypeCustom, 'Writing articles')
 
-  // R15: WebMCP rejects inverted effort range and unoffered effort on known models; null maxEffort stays valid.
   const known = {
     'claude-opus-5-5': {
       slug: 'claude-opus-5-5',

@@ -285,7 +285,7 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Work type */}
-        <td className="order-4 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[180px] @[1200px]:w-[220px] @[1440px]:w-[250px] @[1040px]:p-2 @[1040px]:align-top">
+        <td className="order-4 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[196px] @[1200px]:w-[232px] @[1440px]:w-[260px] @[1040px]:p-2 @[1040px]:align-top">
           <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] @[1040px]:hidden">
             {t('modelPreferences.columns.workType')}
           </span>
@@ -298,16 +298,16 @@ export const PriorityRowItem = ({
                   index: index + 1,
                   value: workLabel || t('modelPreferences.picker.notChosen'),
                 })}
-                className={`${quietField} flex items-center gap-2`}
+                className={`${quietField} flex items-start gap-2`}
                 data-row-focus={`work:${row.id}`}
                 onClick={() => setOpenMenu(openMenu === 'work' ? null : 'work')}
                 ref={workBtnRef}
                 type="button"
               >
-                <span className={`min-w-0 flex-1 truncate ${workLabel ? '' : 'text-[color:var(--tx3)]'}`}>
+                <span className={`min-w-0 flex-1 break-words leading-snug ${workLabel ? '' : 'text-[color:var(--tx3)]'}`}>
                   {workLabel || t('modelPreferences.picker.chooseWorkType')}
                 </span>
-                <span className="shrink-0 text-[color:var(--tx3)]">
+                <span className="mt-1 shrink-0 text-[color:var(--tx3)]">
                   <Icon name="chevronDown" size="xs" />
                 </span>
               </button>

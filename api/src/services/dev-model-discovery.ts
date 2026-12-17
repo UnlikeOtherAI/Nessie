@@ -74,6 +74,7 @@ export type DiscoveryEntitlementCompleteness = {
 }
 
 export type DiscoverySnapshot = {
+  startedAt: string
   connectedComputers: number
   onlineComputers: number
   incomplete: boolean
@@ -88,6 +89,7 @@ export type DiscoverySnapshot = {
 
 export type DiscoverTeamDevModelsOptions = {
   deadlineMs?: number
+  readOnly?: boolean
   connectT3?: typeof readDevT3Connection
 }
 
@@ -124,8 +126,10 @@ export const discoverTeamDevModels = async (
 ): Promise<DiscoverySnapshot> => {
   const { prisma, encryptionKeyRing } = deps
   const organizationId = actor.tenant.organizationId
+  const startedAt = now.toISOString()
   const deadlineMs = options.deadlineMs ?? DISCOVERY_DEADLINE_MS
   const connectT3 = options.connectT3 ?? readDevT3Connection
+  const readOnly = Boolean(options.readOnly)
   const deadlineController = new AbortController()
   const deadlineTimer = setTimeout(() => deadlineController.abort(), deadlineMs)
 
@@ -146,8 +150,10 @@ export const discoverTeamDevModels = async (
   const labelById = new Map<string, string>()
 
   try {
+    // Enumerate ALL three DB entitlements BEFORE slow network T3 RPCs so a T3 timeout
+    // can never starve local-host or executor entitlement resolution and pruning.
+
     // 1. Strictly team-shared, non-revoked executors in the selected team.
-    // Personal (`scopeKind: 'private'`) computers are never persisted into the shared team catalogue.
     try {
       const teamScope = await raceDeadline(
         executorInSelectedTeamWhere(prisma, { organizationId, teamId }),
@@ -235,112 +241,7 @@ export const discoverTeamDevModels = async (
       incomplete = true
     }
 
-    // 2. Team-registered T3 Code environments.
-    // Entitlement is team-visible DevEnvironment registration in (organizationId, teamId);
-    // T3 connections are user-scoped (`scopeType: 'user'`, `DEV_T3_CATALOG_ID`) and read using
-    // the registering connection's credentials, independent of who is viewing.
-    try {
-      const rawEnvs = await raceDeadline(
-        prisma.devEnvironment.findMany({
-          where: { organizationId, teamId, instanceId: { not: null } },
-          select: { id: true, instanceId: true, machineId: true },
-          orderBy: { id: 'asc' },
-          take: MAX_TEAM_ENVIRONMENTS + 1,
-        }),
-        deadlineController.signal,
-      )
-      if (rawEnvs.length > MAX_TEAM_ENVIRONMENTS) {
-        incomplete = true
-      } else {
-        entitlementComplete.t3_env = true
-      }
-      const candidateEnvs = rawEnvs.slice(0, MAX_TEAM_ENVIRONMENTS).filter((env) => Boolean(env.instanceId))
-
-      if (candidateEnvs.length > 0) {
-        const instanceIds = candidateEnvs.map((e) => e.instanceId!).filter(Boolean)
-        const activeInstances = await raceDeadline(
-          prisma.mcpServerInstance.findMany({
-            where: {
-              id: { in: instanceIds },
-              organizationId,
-              catalogEntryId: DEV_T3_CATALOG_ID,
-              lifecycleState: 'active',
-              scopeType: 'user',
-            },
-            select: { id: true },
-          }),
-          deadlineController.signal,
-        )
-        const allowedInstanceIds = new Set(activeInstances.map((i) => i.id))
-        const eligibleEnvs = candidateEnvs.filter((e) => e.instanceId && allowedInstanceIds.has(e.instanceId))
-
-        const resolver = createMcpSecretResolver(prisma, encryptionKeyRing)
-        await Promise.all(eligibleEnvs.map(async (env) => {
-          const sourceId = `t3-env:${env.id}`
-          const computerId = env.machineId ? `exec:${env.machineId}` : `env:${env.id}`
-          entitledSourceIds.add(sourceId)
-          connectedComputerIds.add(computerId)
-          if (!env.instanceId || deadlineController.signal.aborted) {
-            incomplete = true
-            unreachableSourceIds.add(sourceId)
-            return
-          }
-          try {
-            const client = await raceDeadline(
-              connectT3(prisma, resolver, organizationId, env.instanceId, deadlineController.signal),
-              deadlineController.signal,
-            )
-            const capabilities = await raceDeadline(client.capabilities(), deadlineController.signal)
-            const checkedAt = now.toISOString()
-            const modelsMap = new Map<string, DevModelSourceModel>()
-            for (const provider of capabilities.providers) {
-              if (!provider) continue
-              if (provider.constraints.some((c) => FATAL_T3_CONSTRAINTS.has(c))) continue
-              for (const model of provider.models) {
-                if (!model) continue
-                const optionsList = (model.options ?? []).filter((opt): opt is NonNullable<typeof opt> => Boolean(opt))
-                const effortOptions = optionsList.filter((opt) => EFFORT_OPTION_KEYS.has(opt.id))
-                const effortOption = effortOptions.length === 1 ? effortOptions[0] : undefined
-                const rawEfforts = effortOption ? effortOption.values.map(safeRawString) : []
-                const modelRecord = model as Record<string, unknown>
-                const rawVendor = typeof modelRecord.vendor === 'string' ? modelRecord.vendor : provider.driverKind
-                const rawDisplayName = typeof modelRecord.displayName === 'string' ? modelRecord.displayName : model.id
-                const advertisedAlias = typeof modelRecord.isAlias === 'boolean'
-                  ? modelRecord.isAlias
-                  : typeof modelRecord.resolvedModel === 'string' && modelRecord.resolvedModel !== model.id
-                    ? true
-                    : null
-                const sanitized = sanitizeSourceModel({
-                  slug: model.id,
-                  displayName: rawDisplayName,
-                  vendor: inferDevModelVendor(model.id, rawVendor),
-                  kind: isAliasModelSlug(model.id, advertisedAlias) ? 'alias' : 'live',
-                  efforts: rawEfforts,
-                })
-                if (sanitized) modelsMap.set(sanitized.slug, sanitized)
-              }
-            }
-            onlineSourceIds.add(sourceId)
-            onlineComputerIds.add(computerId)
-            observedSources.set(sourceId, {
-              sourceId,
-              sourceKind: 't3_env',
-              computerId,
-              checkedAt,
-              models: Object.fromEntries(modelsMap),
-            })
-          } catch {
-            incomplete = true
-            unreachableSourceIds.add(sourceId)
-          }
-        }))
-      }
-    } catch {
-      incomplete = true
-      entitlementComplete.t3_env = false
-    }
-
-    // 3. Team-shared local inference hosts only (strictly bound to team-shared executors; never org-wide desktop).
+    // 2. Team-shared local inference hosts (resolved before T3 RPCs so revoked hosts always prune).
     try {
       if (entitledExecutorIds.size === 0) {
         if (entitlementComplete.executor_cli) entitlementComplete.local_host = true
@@ -418,11 +319,116 @@ export const discoverTeamDevModels = async (
       incomplete = true
       entitlementComplete.local_host = false
     }
+
+    // 3. Team-registered T3 Code environments (DB entitlement first, then bounded RPC probes).
+    try {
+      const rawEnvs = await raceDeadline(
+        prisma.devEnvironment.findMany({
+          where: { organizationId, teamId, instanceId: { not: null } },
+          select: { id: true, instanceId: true, machineId: true },
+          orderBy: { id: 'asc' },
+          take: MAX_TEAM_ENVIRONMENTS + 1,
+        }),
+        deadlineController.signal,
+      )
+      if (rawEnvs.length > MAX_TEAM_ENVIRONMENTS) {
+        incomplete = true
+      } else {
+        entitlementComplete.t3_env = true
+      }
+      const candidateEnvs = rawEnvs.slice(0, MAX_TEAM_ENVIRONMENTS).filter((env) => Boolean(env.instanceId))
+
+      if (candidateEnvs.length > 0) {
+        const instanceIds = candidateEnvs.map((e) => e.instanceId!).filter(Boolean)
+        const activeInstances = await raceDeadline(
+          prisma.mcpServerInstance.findMany({
+            where: {
+              id: { in: instanceIds },
+              organizationId,
+              catalogEntryId: DEV_T3_CATALOG_ID,
+              lifecycleState: 'active',
+              scopeType: 'user',
+            },
+            select: { id: true },
+          }),
+          deadlineController.signal,
+        )
+        const allowedInstanceIds = new Set(activeInstances.map((i) => i.id))
+        const eligibleEnvs = candidateEnvs.filter((e) => e.instanceId && allowedInstanceIds.has(e.instanceId))
+
+        const resolver = createMcpSecretResolver(prisma, encryptionKeyRing)
+        await Promise.all(eligibleEnvs.map(async (env) => {
+          const sourceId = `t3-env:${env.id}`
+          const computerId = env.machineId ? `exec:${env.machineId}` : `env:${env.id}`
+          entitledSourceIds.add(sourceId)
+          connectedComputerIds.add(computerId)
+          if (!env.instanceId || deadlineController.signal.aborted) {
+            incomplete = true
+            unreachableSourceIds.add(sourceId)
+            return
+          }
+          try {
+            const client = await raceDeadline(
+              connectT3(
+                prisma, resolver, organizationId, env.instanceId, deadlineController.signal, undefined, { readOnly },
+              ),
+              deadlineController.signal,
+            )
+            const capabilities = await raceDeadline(client.capabilities(), deadlineController.signal)
+            const checkedAt = now.toISOString()
+            const modelsMap = new Map<string, DevModelSourceModel>()
+            for (const provider of capabilities.providers) {
+              if (!provider) continue
+              if (provider.constraints.some((c) => FATAL_T3_CONSTRAINTS.has(c))) continue
+              for (const model of provider.models) {
+                if (!model) continue
+                const optionsList = (model.options ?? []).filter((opt): opt is NonNullable<typeof opt> => Boolean(opt))
+                const effortOptions = optionsList.filter((opt) => EFFORT_OPTION_KEYS.has(opt.id))
+                const effortOption = effortOptions.length === 1 ? effortOptions[0] : undefined
+                const rawEfforts = effortOption ? effortOption.values.map(safeRawString) : []
+                const modelRecord = model as Record<string, unknown>
+                const rawVendor = typeof modelRecord.vendor === 'string' ? modelRecord.vendor : provider.driverKind
+                const rawDisplayName = typeof modelRecord.displayName === 'string' ? modelRecord.displayName : model.id
+                const advertisedAlias = typeof modelRecord.isAlias === 'boolean'
+                  ? modelRecord.isAlias
+                  : typeof modelRecord.resolvedModel === 'string' && modelRecord.resolvedModel !== model.id
+                    ? true
+                    : null
+                const sanitized = sanitizeSourceModel({
+                  slug: model.id,
+                  displayName: rawDisplayName,
+                  vendor: inferDevModelVendor(model.id, rawVendor),
+                  kind: isAliasModelSlug(model.id, advertisedAlias) ? 'alias' : 'live',
+                  efforts: rawEfforts,
+                })
+                if (sanitized) modelsMap.set(sanitized.slug, sanitized)
+              }
+            }
+            onlineSourceIds.add(sourceId)
+            onlineComputerIds.add(computerId)
+            observedSources.set(sourceId, {
+              sourceId,
+              sourceKind: 't3_env',
+              computerId,
+              checkedAt,
+              models: Object.fromEntries(modelsMap),
+            })
+          } catch {
+            incomplete = true
+            unreachableSourceIds.add(sourceId)
+          }
+        }))
+      }
+    } catch {
+      incomplete = true
+      entitlementComplete.t3_env = false
+    }
   } finally {
     clearTimeout(deadlineTimer)
   }
 
   return {
+    startedAt,
     connectedComputers: connectedComputerIds.size,
     onlineComputers: onlineComputerIds.size,
     incomplete,

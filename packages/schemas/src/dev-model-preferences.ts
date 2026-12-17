@@ -212,6 +212,7 @@ export type DevModelDiscoverySource = z.infer<typeof DevModelDiscoverySourceSche
 
 export const StoredDevModelCatalogSchema = z.object({
   version: z.literal(1).default(1),
+  discoveredAt: z.string().datetime().optional(),
   sources: z.record(z.string().trim().min(1).max(160), DevModelDiscoverySourceSchema).default({}),
 }).strict()
 export type StoredDevModelCatalog = z.infer<typeof StoredDevModelCatalogSchema>
@@ -263,6 +264,12 @@ export const CompiledDevModelPromptSchema = z.object({
 }).strict()
 export type CompiledDevModelPrompt = z.infer<typeof CompiledDevModelPromptSchema>
 
+export const DevModelDroppedRowSchema = z.object({
+  id: NonBlankIdSchema,
+  reason: z.string().min(1).max(200),
+}).strict()
+export type DevModelDroppedRow = z.infer<typeof DevModelDroppedRowSchema>
+
 export const DevModelPreferencesResponseSchema = z.object({
   revision: z.number().int().min(0),
   defaultsVersion: z.number().int().min(1),
@@ -276,6 +283,7 @@ export const DevModelPreferencesResponseSchema = z.object({
   rows: z.array(DevModelPreferenceRowSchema),
   deletedPresetKeys: z.array(z.string()),
   upgradeNotice: DevModelUpgradeSummarySchema.nullable(),
+  droppedCustomRows: z.array(DevModelDroppedRowSchema).optional(),
   compiled: CompiledDevModelPromptSchema,
 }).strict()
 export type DevModelPreferencesResponse = z.infer<typeof DevModelPreferencesResponseSchema>

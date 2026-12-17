@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
-import { DEV_T3_CATALOG_ID } from '@nessie/mcp-manage'
+import { McpAuthError } from '@nessie/mcp-client'
+import { DEV_T3_CATALOG_ID, DevT3Error, readDevT3Connection } from '@nessie/mcp-manage'
 import {
   createDefaultDevModelRows,
   DEV_MODEL_CATALOG_SETTING_KEY,
@@ -70,6 +71,7 @@ test('R1/R5/R10/R11: UTF-16 sanitizeSourceModel, monotonic mergeCatalogSources, 
     },
   }
   const staleDiscovery: DiscoverySnapshot = {
+    startedAt: '2026-12-16T12:06:00.000Z',
     connectedComputers: 1,
     onlineComputers: 1,
     incomplete: false,
@@ -82,8 +84,14 @@ test('R1/R5/R10/R11: UTF-16 sanitizeSourceModel, monotonic mergeCatalogSources, 
     entitlementComplete: { executor_cli: true, t3_env: true, local_host: true },
   }
   const merged = mergeCatalogSources({ version: 1, sources: { [newerSource.sourceId]: newerSource } }, staleDiscovery)
-  assert.equal(merged.changed, false)
   assert.deepEqual(merged.next.sources[newerSource.sourceId]?.models['sol-6.2']?.efforts, ['low', 'xhigh'])
+
+  // Item 3b: Older discovery started BEFORE a newer refresh committed cannot re-insert pruned sources!
+  const olderRefresh: DiscoverySnapshot = { ...staleDiscovery, startedAt: '2026-12-16T12:00:00.000Z' }
+  const afterNewerPrune = { version: 1 as const, discoveredAt: '2026-12-16T12:05:00.000Z', sources: {} }
+  const guarded = mergeCatalogSources(afterNewerPrune, olderRefresh)
+  assert.equal(guarded.changed, false)
+  assert.deepEqual(guarded.next.sources, {})
 
   // R10: Stalled DB query inside discovery is bounded by shared deadline and marks incomplete=true.
   const stalledPrisma = {
@@ -122,6 +130,7 @@ dbTest('R5/R6/R7/R11/R13: T3 team discovery (2 viewers), revoke-while-partial, m
   const secondProjectId = randomUUID()
   const secondTeamId = randomUUID()
   const secondExecutorId = randomUUID()
+  const localHostId = randomUUID()
   const t3InstanceTeam1Id = randomUUID()
   const t3InstanceTeam2Id = randomUUID()
   const t3EnvTeam1Id = randomUUID()
@@ -171,6 +180,8 @@ dbTest('R5/R6/R7/R11/R13: T3 team discovery (2 viewers), revoke-while-partial, m
         scopeType: 'user',
         scopeId: world.adminId,
         installedBy: world.adminId,
+        credentialRef: 'ref-t3-team1',
+        transportConfig: { transport: 'http', url: 'https://t3-team1.example.test/mcp' },
         lifecycleState: 'active',
       },
     })
@@ -182,6 +193,8 @@ dbTest('R5/R6/R7/R11/R13: T3 team discovery (2 viewers), revoke-while-partial, m
         scopeType: 'user',
         scopeId: world.adminId,
         installedBy: world.adminId,
+        credentialRef: 'ref-t3-team1',
+        transportConfig: { transport: 'http', url: 'https://t3-team1.example.test/mcp' },
         lifecycleState: 'active',
       },
     })
@@ -237,10 +250,24 @@ dbTest('R5/R6/R7/R11/R13: T3 team discovery (2 viewers), revoke-while-partial, m
         localMcp: makeLocalMcp('exec-b-model', 'Exec B Model', checkedAt),
       },
     })
+    await prisma.localInferenceHost.create({
+      data: {
+        id: localHostId,
+        organizationId: world.organizationId,
+        executorId: world.executorId,
+        custodianUserId: world.adminId,
+        transport: 'executor',
+        displayLabel: 'Team Local Host',
+        lastSeenAt: new Date(),
+        inventoryObservedAt: new Date(),
+        inventory: [{
+          name: 'local-strata-1', displayName: 'Local Strata 1', source: 'strata',
+          capabilities: ['text'], remoteHost: null, remoteModel: null,
+        }],
+      },
+    })
 
-    let t3ShouldFail = false
     const fakeConnectT3 = (async (_p: unknown, _r: unknown, _org: string, instanceId: string) => {
-      if (t3ShouldFail) throw new Error('T3 env unreachable')
       if (instanceId === t3InstanceTeam1Id) {
         return {
           capabilities: async () => ({
@@ -282,129 +309,90 @@ dbTest('R5/R6/R7/R11/R13: T3 team discovery (2 viewers), revoke-while-partial, m
     )
     assert.equal(viewer1View.compiled.prompt, viewer2View.compiled.prompt)
 
-    // R6 (revoke-while-partial): Revoke Executor B while Team 1's T3 env becomes unreachable (incomplete=true).
-    // Executor B MUST be dropped immediately from catalog & view, while Executor A and the still-entitled-but-
-    // unreachable Team 1 T3 env are retained!
+    // R6 + Item 3a/3b/3c: Snapshot an older discovery (T1) BEFORE revoking Executor B and Local Host.
+    const olderSnapshot = await discoverTeamDevModels(
+      deps, world.adminContext, teamId, new Date('2026-12-16T12:04:00.000Z'), { connectT3: fakeConnectT3 },
+    )
+    assert.equal(`local-host:${localHostId}` in olderSnapshot.observedSources, true)
+
+    // Revoke Executor B + Local Host while T3 RPC stalls past deadline (40ms): local host MUST still prune!
     await prisma.executor.update({ where: { id: secondExecutorId }, data: { status: 'revoked' } })
-    t3ShouldFail = true
-    const partialView = await readDevModelPreferences(deps, world.adminContext, { discover: discoverWithT3 })
+    await prisma.localInferenceHost.update({ where: { id: localHostId }, data: { revokedAt: new Date() } })
+    const stallConnectT3 = (() => new Promise(() => undefined)) as never
+    const discoverWithStall = (d: typeof deps, a: typeof actor, t: string) =>
+      discoverTeamDevModels(d, a, t, new Date('2026-12-16T12:06:00.000Z'), {
+        deadlineMs: 60, connectT3: stallConnectT3,
+      })
+
+    // Item 3c: MCP read (`persistCatalog: false`) compiles & returns pruned catalogModels without DB writes!
+    const mcpReadPruned = await readDevModelPreferences(deps, world.adminContext, {
+      discover: discoverWithStall, persistCatalog: false,
+    })
+    assert.equal(mcpReadPruned.discoveryIncomplete, true)
+    assert.equal('local-strata-1' in mcpReadPruned.catalogModels, false)
+    assert.equal('exec-b-model' in mcpReadPruned.catalogModels, false)
+    assert.equal(mcpReadPruned.availableModels.some((m) => m.slug === 't3-team1-neon'), true)
+
+    // Persisted refresh prunes Executor B + revoked Local Host even on T3 timeout; T3 env stays retained.
+    const partialView = await readDevModelPreferences(deps, world.adminContext, { discover: discoverWithStall })
     assert.equal(partialView.discoveryIncomplete, true)
     assert.equal(partialView.availableModels.some((m) => m.slug === 'exec-a-model'), true)
     assert.equal(partialView.availableModels.some((m) => m.slug === 'exec-b-model'), false)
+    assert.equal(partialView.availableModels.some((m) => m.slug === 'local-strata-1'), false)
     assert.equal(partialView.availableModels.some((m) => m.slug === 't3-team1-neon'), true)
+
+    // Item 3b: Older discovery (T1) finishing AFTER newer refresh (T2) cannot re-insert pruned sources!
+    await readDevModelPreferences(deps, world.adminContext, { discover: async () => olderSnapshot })
     const catalogRow = await prisma.scopedSetting.findFirst({
       where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_CATALOG_SETTING_KEY },
     })
     const parsedCatalog = StoredDevModelCatalogSchema.parse(catalogRow?.value)
     assert.equal(`exec-cli:${secondExecutorId}:claude` in parsedCatalog.sources, false)
+    assert.equal(`local-host:${localHostId}` in parsedCatalog.sources, false)
     assert.equal(`t3-env:${t3EnvTeam1Id}` in parsedCatalog.sources, true)
 
-    // R11 + R13 on HTTP route: reserved preset:* custom id and default-ignorable-only custom workType return 400.
+    // Item 5: readDevT3Connection with readOnly=true records ZERO McpCredentialFailure on 401; default records 1.
+    const resolver = { resolve: async () => 'test-secret-token' }
+    const call401 = async () => { throw new McpAuthError('HTTP 401 Unauthorized', { statusCode: 401 }) }
+    const roClient = await readDevT3Connection(
+      prisma, resolver, world.organizationId, t3InstanceTeam1Id, undefined, call401, { readOnly: true },
+    )
+    await assert.rejects(() => roClient.capabilities(), (err: unknown) =>
+      err instanceof DevT3Error && err.state === 'signed_out')
+    assert.equal(await prisma.mcpCredentialFailure.count({ where: { instanceId: t3InstanceTeam1Id } }), 0)
+
+    const rwClient = await readDevT3Connection(
+      prisma, resolver, world.organizationId, t3InstanceTeam1Id, undefined, call401,
+    )
+    await assert.rejects(() => rwClient.capabilities(), (err: unknown) =>
+      err instanceof DevT3Error && err.state === 'signed_out')
+    assert.equal(await prisma.mcpCredentialFailure.count({ where: { instanceId: t3InstanceTeam1Id } }), 1)
+
+    // R11 + R13 + R15 on HTTP route: reserved preset:* id, invisible workType, inverted/unoffered effort -> 400.
     registerDevModelPreferencesRoutes(app, deps)
     await app.ready()
-    const reservedIdRes = await app.inject({
-      method: 'PUT',
-      url: '/api/v1/executors/dev/model-preferences',
-      payload: {
-        expectedRevision: 0,
-        rows: [{
-          id: 'preset:sol-tiny',
-          presetKey: null,
-          presetVersion: null,
-          editedFromDefault: false,
-          modelSlug: 'exec-a-model',
-          workTypeKey: null,
-          workTypeCustom: 'Docs',
-          effort: 'medium',
-          maxEffort: null,
-          notes: '',
-        }],
-      },
-    })
-    assert.equal(reservedIdRes.statusCode, 400)
-
-    const invisibleWorkRes = await app.inject({
-      method: 'PUT',
-      url: '/api/v1/executors/dev/model-preferences',
-      payload: {
-        expectedRevision: 0,
-        rows: [{
-          id: 'custom:invisible',
-          presetKey: null,
-          presetVersion: null,
-          editedFromDefault: false,
-          modelSlug: 'exec-a-model',
-          workTypeKey: null,
-          workTypeCustom: '\u200B\u200C\uFEFF',
-          effort: 'medium',
-          maxEffort: null,
-          notes: '',
-        }],
-      },
-    })
-    assert.equal(invisibleWorkRes.statusCode, 400)
-
-    // R15 on HTTP route: inverted range (max -> low) and unoffered effort on known model return 400; null maxEffort OK.
-    const invertedEffortRes = await app.inject({
-      method: 'PUT',
-      url: '/api/v1/executors/dev/model-preferences',
-      payload: {
-        expectedRevision: 0,
-        rows: [{
-          id: 'custom:inverted',
-          presetKey: null,
-          presetVersion: null,
-          editedFromDefault: false,
-          modelSlug: 'exec-a-model',
-          workTypeKey: 'research',
-          workTypeCustom: '',
-          effort: 'max',
-          maxEffort: 'low',
-          notes: '',
-        }],
-      },
-    })
-    assert.equal(invertedEffortRes.statusCode, 400)
-
-    const unofferedEffortRes = await app.inject({
-      method: 'PUT',
-      url: '/api/v1/executors/dev/model-preferences',
-      payload: {
-        expectedRevision: 0,
-        rows: [{
-          id: 'custom:unoffered',
-          presetKey: null,
-          presetVersion: null,
-          editedFromDefault: false,
-          modelSlug: 'exec-a-model',
-          workTypeKey: 'research',
-          workTypeCustom: '',
-          effort: 'xhigh',
-          maxEffort: null,
-          notes: '',
-        }],
-      },
-    })
-    assert.equal(unofferedEffortRes.statusCode, 400)
-
+    const baseCustom = {
+      presetKey: null, presetVersion: null, editedFromDefault: false,
+      modelSlug: 'exec-a-model', workTypeKey: 'research', workTypeCustom: '',
+      effort: 'medium', maxEffort: null, notes: '',
+    }
+    for (const badRow of [
+      { ...baseCustom, id: 'preset:sol-tiny', workTypeKey: null, workTypeCustom: 'Docs' },
+      { ...baseCustom, id: 'custom:invisible', workTypeKey: null, workTypeCustom: '\u200B\u200C\uFEFF' },
+      { ...baseCustom, id: 'custom:inverted', effort: 'max', maxEffort: 'low' },
+      { ...baseCustom, id: 'custom:unoffered', effort: 'xhigh', maxEffort: null },
+    ]) {
+      const res = await app.inject({
+        method: 'PUT',
+        url: '/api/v1/executors/dev/model-preferences',
+        payload: { expectedRevision: 0, rows: [badRow] },
+      })
+      assert.equal(res.statusCode, 400, `expected 400 for ${badRow.id}`)
+    }
     const validSingleEffortRes = await app.inject({
       method: 'PUT',
       url: '/api/v1/executors/dev/model-preferences',
-      payload: {
-        expectedRevision: 0,
-        rows: [{
-          id: 'custom:valid-effort',
-          presetKey: null,
-          presetVersion: null,
-          editedFromDefault: false,
-          modelSlug: 'exec-a-model',
-          workTypeKey: 'research',
-          workTypeCustom: '',
-          effort: 'medium',
-          maxEffort: null,
-          notes: '',
-        }],
-      },
+      payload: { expectedRevision: 0, rows: [{ ...baseCustom, id: 'custom:valid-effort' }] },
     })
     assert.equal(validSingleEffortRes.statusCode, 200)
 
@@ -415,6 +403,8 @@ dbTest('R5/R6/R7/R11/R13: T3 team discovery (2 viewers), revoke-while-partial, m
   } finally {
     await app.close()
     await prisma.scopedSetting.deleteMany({ where: { organizationId: world.organizationId } }).catch(() => undefined)
+    await prisma.mcpCredentialFailure.deleteMany({ where: { instanceId: t3InstanceTeam1Id } }).catch(() => undefined)
+    await prisma.localInferenceHost.deleteMany({ where: { id: localHostId } }).catch(() => undefined)
     await prisma.devEnvironment.deleteMany({
       where: { id: { in: [t3EnvTeam1Id, t3EnvTeam2Id] } },
     }).catch(() => undefined)

@@ -19,10 +19,14 @@ import { useDevModelPreferences, useSaveDevModelPreferences } from '../../../../
 import { AUTOSAVE_REST_MS, type AutosaveState } from '../../../../hooks/useAutosave'
 import { claimError } from '../../../../lib/claimed-errors'
 import {
+  buildPendingConflictOn409,
   createSerializedWriteQueue,
   extractConflictView,
   mergeServerRowsWithDrafts,
+  prepareQueuedAutosavePatch,
   rebaseDevModelRows,
+  type AutosaveQueueEntry,
+  type PendingConflictSnapshot,
 } from './devModelPreferencesConflict'
 import {
   applyRowEffortChange,
@@ -30,12 +34,14 @@ import {
   applyRowPresetReset,
   applyRowStaleEffortFix,
   buildFixtureSaveResponse,
+  duplicateRowInList,
   newDevModelRowId,
   selectCatalogForCompiler,
   type DevModelPreferencesPatch,
 } from './devModelPreferencesRowOps'
 
 export {
+  buildPendingConflictOn409,
   extractConflictView,
   mergeServerRowsWithDrafts,
   newDevModelRowId,
@@ -54,12 +60,7 @@ export type DevModelPreferencesFixtureProps = {
 }
 
 export type UndoToast = { text: string; before: DevModelPreferenceRow[] }
-
-export type PendingConflict = {
-  baseRows: DevModelPreferenceRow[]
-  localRows: DevModelPreferenceRow[]
-  patch: DevModelPreferencesPatch
-}
+export type PendingConflict = PendingConflictSnapshot<DevModelPreferencesPatch>
 
 const SAVED_FOR_MS = 2_000
 
@@ -97,26 +98,45 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
   const hasSyncedOnce = useRef<boolean>(Boolean(serverData))
   const lastAppliedServerData = useRef<DevModelPreferencesResponse | undefined>(serverData)
   const lastSyncedServerRows = useRef<DevModelPreferenceRow[]>(serverData?.rows ?? [])
+  const pendingConflictRef = useRef<PendingConflict | null>(pendingConflict)
+  pendingConflictRef.current = pendingConflict
   const rowsRef = useRef<DevModelPreferenceRow[]>(rows)
   rowsRef.current = rows
   const lastCommittedRowsJson = useRef<string>(
     JSON.stringify((serverData?.rows ?? []).filter(isDevModelRowComplete)),
   )
-  const failedRetryablePatch = useRef<DevModelPreferencesPatch | null>(null)
-  const restState = useRef<{ patch: DevModelPreferencesPatch | null; timer: number | null }>({
-    patch: null,
+  const failedRetryableEntry = useRef<AutosaveQueueEntry<DevModelPreferencesPatch> | null>(null)
+  const restState = useRef<{ entry: AutosaveQueueEntry<DevModelPreferencesPatch> | null; timer: number | null }>({
+    entry: null,
     timer: null,
   })
   const undoTimer = useRef<number | null>(null)
 
-  const applyServerView = useCallback((next: DevModelPreferencesResponse, preserveDrafts: boolean) => {
+  const writeQueueRef = useRef<ReturnType<typeof createSerializedWriteQueue<
+    DevModelPreferencesPatch,
+    DevModelPreferencesResponse | false
+  >> | null>(null)
+
+  const applyServerView = useCallback((
+    next: DevModelPreferencesResponse,
+    preserveDrafts: boolean,
+    preserveQueuedLocalEdits = false,
+  ) => {
+    const prevSyncedRows = lastSyncedServerRows.current
     syncedRevision.current = next.revision
     hasSyncedOnce.current = true
     lastSyncedServerRows.current = next.rows
     lastCommittedRowsJson.current = JSON.stringify(next.rows.filter(isDevModelRowComplete))
     setRevision(next.revision)
     setCorrupt(Boolean(next.corrupt))
-    setRows((prev) => (preserveDrafts && !next.corrupt ? mergeServerRowsWithDrafts(next.rows, prev) : next.rows))
+    setRows((prev) => {
+      if (!preserveDrafts || next.corrupt) return next.rows
+      if (preserveQueuedLocalEdits) {
+        const rebased = rebaseDevModelRows(prevSyncedRows, prev, next.rows)
+        return mergeServerRowsWithDrafts(rebased.rows, prev)
+      }
+      return mergeServerRowsWithDrafts(next.rows, prev)
+    })
     setUpgradeNotice(next.upgradeNotice)
     setServerCompiled(next.compiled)
     setCatalogModels(selectCatalogForCompiler(next))
@@ -169,20 +189,43 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
           })
           : await mutation.mutateAsync(payload)
 
-      applyServerView(next, !patch.resetToDefaults)
-      setPendingConflict(null)
+      const hasPendingLocal = Boolean(restState.current.entry || writeQueueRef.current?.hasQueuedAutosave())
+      applyServerView(next, !patch.resetToDefaults, hasPendingLocal)
       setSaveError(null)
-      failedRetryablePatch.current = null
+      failedRetryableEntry.current = null
       return next
     },
     [applyServerView, catalogModels, fixture, mutation, serverData, upgradeNotice],
   )
 
+  const prepareAutosave = useCallback(
+    (entry: AutosaveQueueEntry<DevModelPreferencesPatch>): DevModelPreferencesPatch | null => {
+      const prepared = prepareQueuedAutosavePatch(entry, syncedRevision.current, lastSyncedServerRows.current)
+      if (!prepared) return null
+      if (prepared.rebasedRows) {
+        setRows((prev) => mergeServerRowsWithDrafts(prepared.rebasedRows!, prev))
+        lastCommittedRowsJson.current = JSON.stringify(prepared.rebasedRows)
+      }
+      return prepared.patch
+    },
+    [],
+  )
+
+  const clearRestTimer = () => {
+    if (restState.current.timer !== null) {
+      window.clearTimeout(restState.current.timer)
+      restState.current.timer = null
+    }
+  }
+
   const handleWriteFailure = useCallback((patch: DevModelPreferencesPatch, error: unknown) => {
     claimError(error)
     const conflict = extractConflictView(error)
     if (conflict) {
-      failedRetryablePatch.current = null
+      clearRestTimer()
+      restState.current.entry = null
+      writeQueueRef.current?.clearQueuedAutosave()
+      failedRetryableEntry.current = null
       setSaveError(null)
       setSaveState('idle')
       if (conflict.corrupt) {
@@ -190,78 +233,71 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
         applyServerView(conflict, false)
         return
       }
-      setPendingConflict({
-        baseRows: lastSyncedServerRows.current,
-        localRows: patch.rows ?? rowsRef.current,
-        patch,
-      })
+      setPendingConflict(
+        buildPendingConflictOn409(pendingConflictRef.current, lastSyncedServerRows.current, rowsRef.current, patch),
+      )
       applyServerView(conflict, true)
       announce(t('modelPreferences.save.conflict'))
       return
     }
-    failedRetryablePatch.current = patch
+    failedRetryableEntry.current = {
+      patch,
+      baseRevision: syncedRevision.current,
+      baseRows: [...lastSyncedServerRows.current],
+    }
     setSaveError(error)
     setSaveState('failed')
   }, [announce, applyServerView, t])
 
-  const writeHandlers = useRef({ sendUpdate, handleWriteFailure })
-  writeHandlers.current = { sendUpdate, handleWriteFailure }
+  const writeHandlers = useRef({ sendUpdate, prepareAutosave, handleWriteFailure })
+  writeHandlers.current = { sendUpdate, prepareAutosave, handleWriteFailure }
 
-  const writeQueueRef = useRef<ReturnType<typeof createSerializedWriteQueue<
-    DevModelPreferencesPatch,
-    DevModelPreferencesResponse | false
-  >> | null>(null)
   if (!writeQueueRef.current) {
+    const onStart = () => { setSaveError(null); setSaveState('saving') }
+    const onDone = (result: DevModelPreferencesResponse | false) => setSaveState((p) => (result === false ? p : 'saved'))
+    const onErr = (p: DevModelPreferencesPatch, e: unknown) => writeHandlers.current.handleWriteFailure(p, e)
     writeQueueRef.current = createSerializedWriteQueue({
       send: (patch) => writeHandlers.current.sendUpdate(patch),
-      onAutosaveStart: () => {
-        setSaveError(null)
-        setSaveState('saving')
-      },
-      onAutosaveDone: (result) => {
-        setSaveState((prev) => (result === false ? prev : 'saved'))
-      },
-      onAutosaveError: (patch, error) => writeHandlers.current.handleWriteFailure(patch, error),
-      onImmediateStart: () => {
-        setSaveError(null)
-        setSaveState('saving')
-      },
-      onImmediateDone: (result) => {
-        setSaveState((prev) => (result === false ? prev : 'saved'))
-      },
-      onImmediateError: (patch, error) => writeHandlers.current.handleWriteFailure(patch, error),
+      prepareAutosave: (entry) => writeHandlers.current.prepareAutosave(entry),
+      onAutosaveStart: onStart, onAutosaveDone: onDone, onAutosaveError: onErr,
+      onImmediateStart: onStart, onImmediateDone: onDone, onImmediateError: onErr,
     })
   }
 
   const flushRest = useCallback(() => {
-    if (restState.current.timer !== null) {
-      window.clearTimeout(restState.current.timer)
-      restState.current.timer = null
-    }
-    const patch = restState.current.patch
-    restState.current.patch = null
-    if (patch) writeQueueRef.current!.enqueueAutosave(patch)
+    clearRestTimer()
+    const entry = restState.current.entry
+    restState.current.entry = null
+    if (entry) writeQueueRef.current!.enqueueAutosave(entry)
   }, [])
 
   const queueAutosave = useCallback((patch: DevModelPreferencesPatch, defer = false) => {
-    failedRetryablePatch.current = null
+    failedRetryableEntry.current = null
     setSaveError(null)
+    const entry: AutosaveQueueEntry<DevModelPreferencesPatch> = {
+      patch,
+      baseRevision: syncedRevision.current,
+      baseRows: [...lastSyncedServerRows.current],
+    }
     if (defer) {
-      restState.current.patch = { ...(restState.current.patch ?? {}), ...patch }
+      const prev = restState.current.entry
+      restState.current.entry = prev
+        ? { baseRevision: prev.baseRevision, baseRows: prev.baseRows, patch: { ...prev.patch, ...patch } }
+        : entry
       if (restState.current.timer !== null) window.clearTimeout(restState.current.timer)
       restState.current.timer = window.setTimeout(flushRest, AUTOSAVE_REST_MS)
       return
     }
     flushRest()
-    writeQueueRef.current!.enqueueAutosave(patch)
+    writeQueueRef.current!.enqueueAutosave(entry)
   }, [flushRest])
 
   const retrySave = useCallback(() => {
-    const patch = failedRetryablePatch.current
-    if (!patch) return
-    failedRetryablePatch.current = null
+    const entry = failedRetryableEntry.current
+    if (!entry) return
+    failedRetryableEntry.current = null
     setSaveError(null)
-    writeQueueRef.current!.enqueueAutosave(patch)
+    writeQueueRef.current!.enqueueAutosave(entry)
   }, [])
 
   useEffect(() => flushRest, [flushRest])
@@ -300,6 +336,7 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
 
   const handleRecoverCorrupt = useCallback(async () => {
     setRecoveringCorrupt(true)
+    setPendingConflict(null)
     try {
       await saveImmediate({ resetToDefaults: { removeCustomRows: true } })
     } finally {
@@ -311,8 +348,6 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
     ? fixture.initialSaveState
     : saveState
 
-  // Uses server compiler output when synced, or compiles from the exact persisted catalogModels
-  // (identical to worker/server compilation — never shadowed by live online-only models).
   const compiled = useMemo(() => {
     if (serverCompiled && rows === lastSyncedServerRows.current) return serverCompiled
     return compileDevModelPreferencesPrompt(rows, catalogModels)
@@ -328,9 +363,9 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
     if (undoTimer.current !== null) window.clearTimeout(undoTimer.current)
   }, [])
 
+  // Editing while a conflict banner is showing keeps `pendingConflict` intact until explicitly applied/discarded.
   const commitRows = useCallback((next: DevModelPreferenceRow[], defer = false) => {
     setRows(next)
-    setPendingConflict(null)
     const persistable = next.filter(isDevModelRowComplete)
     const nextJson = JSON.stringify(persistable)
     if (nextJson === lastCommittedRowsJson.current) return
@@ -383,49 +418,33 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
   }, [commitRows, knownBySlug, rows])
 
   const handleSelectWorkType = useCallback(
-    (rowId: string, choice: { key: DevModelWorkTypePresetKey | null; custom: string }) => {
-      commitRows(rows.map((row) =>
-        row.id === rowId ? { ...row, workTypeKey: choice.key, workTypeCustom: choice.custom } : row,
-      ))
-    },
+    (rowId: string, choice: { key: DevModelWorkTypePresetKey | null; custom: string }) =>
+      commitRows(rows.map((r) => (
+        r.id === rowId ? { ...r, workTypeKey: choice.key, workTypeCustom: choice.custom } : r
+      ))),
     [commitRows, rows],
   )
-
   const handleChangeEffort = useCallback(
     (rowId: string, effort: string) => commitRows(applyRowEffortChange(rows, rowId, effort, knownBySlug)),
     [commitRows, knownBySlug, rows],
   )
-
   const handleChangeMaxEffort = useCallback(
     (rowId: string, maxEffort: string | null) =>
-      commitRows(rows.map((row) => (row.id === rowId ? { ...row, maxEffort } : row))),
+      commitRows(rows.map((r) => (r.id === rowId ? { ...r, maxEffort } : r))),
     [commitRows, rows],
   )
-
   const handleFixStaleEffort = useCallback(
     (rowId: string) => commitRows(applyRowStaleEffortFix(rows, rowId, knownBySlug)),
     [commitRows, knownBySlug, rows],
   )
-
   const handleChangeNotes = useCallback(
-    (rowId: string, notes: string) =>
-      commitRows(rows.map((row) => (row.id === rowId ? { ...row, notes } : row)), true),
+    (rowId: string, notes: string) => commitRows(rows.map((r) => (r.id === rowId ? { ...r, notes } : r)), true),
     [commitRows, rows],
   )
-
   const handleDuplicateRow = useCallback((rowId: string) => {
-    const idx = rows.findIndex((r) => r.id === rowId)
-    if (idx < 0) return
-    const copy: DevModelPreferenceRow = {
-      ...rows[idx]!,
-      id: newDevModelRowId(),
-      presetKey: null,
-      presetVersion: null,
-      editedFromDefault: false,
-    }
-    commitRows([...rows.slice(0, idx + 1), copy, ...rows.slice(idx + 1)])
+    const next = duplicateRowInList(rows, rowId)
+    if (next) commitRows(next)
   }, [commitRows, rows])
-
   const handleResetRow = useCallback((rowId: string) => {
     const next = applyRowPresetReset(rows, rowId)
     if (!next) return

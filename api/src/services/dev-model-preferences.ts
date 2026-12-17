@@ -16,10 +16,13 @@ import {
   DEV_MODEL_PREFERENCES_SETTING_KEY,
   DEV_MODEL_PRESET_DEFAULTS,
   DEV_MODEL_PROMPT_INTRO,
+  DevModelPreferenceWriteRowSchema,
   DevModelPreferencesResponseSchema,
   matchesDevModelPreset,
   StoredDevModelPreferencesSchema,
   validateDevModelRowEfforts,
+  type DevModelDroppedRow,
+  type DevModelLastKnown,
   type DevModelPreferenceRow,
   type DevModelPreferencesResponse,
   type DevModelPreferencesUpdateBody,
@@ -122,6 +125,32 @@ export const decollideKeptCustomRows = (
   })
 }
 
+export const sanitizeRetainedCustomRows = (
+  defaults: readonly DevModelPreferenceRow[],
+  customRows: readonly DevModelPreferenceRow[],
+  catalogBySlug: Readonly<Record<string, Pick<DevModelLastKnown, 'efforts'>>>,
+): { kept: DevModelPreferenceRow[]; dropped: DevModelDroppedRow[] } => {
+  const decollided = decollideKeptCustomRows(defaults, customRows)
+  const kept: DevModelPreferenceRow[] = []
+  const dropped: DevModelDroppedRow[] = []
+  for (const rawRow of decollided) {
+    const normalized = normalizeRowsForSave([rawRow])[0]!
+    const parsed = DevModelPreferenceWriteRowSchema.safeParse(normalized)
+    if (!parsed.success) {
+      const reason = parsed.error.issues[0]?.message ?? 'Invalid custom row.'
+      dropped.push({ id: rawRow.id, reason: reason.slice(0, 200) })
+      continue
+    }
+    const effortError = validateDevModelRowEfforts([parsed.data], catalogBySlug)
+    if (effortError) {
+      dropped.push({ id: rawRow.id, reason: effortError.slice(0, 200) })
+      continue
+    }
+    kept.push(parsed.data)
+  }
+  return { kept, dropped }
+}
+
 const authorizeTeamAccess = async (
   deps: DevModelPreferencesDeps,
   actor: AuthorizedActionContext,
@@ -147,15 +176,15 @@ const authorizeTeamAccess = async (
 
 const toResponse = (
   stored: StoredDevModelPreferences,
-  persistedCatalog: StoredDevModelCatalog,
+  effectiveCatalog: StoredDevModelCatalog,
   discovery: DiscoverySnapshot,
   canEdit: boolean,
-  displayCatalog: StoredDevModelCatalog = persistedCatalog,
+  droppedCustomRows?: DevModelDroppedRow[],
 ): DevModelPreferencesResponse => {
-  // Compile from persisted catalog evidence independent of live online/offline state so
-  // REST/page preview and worker prompt injection are byte-identical and offline-invariant.
-  const { bySlug } = aggregateCatalogModels(persistedCatalog.sources)
-  const { available } = aggregateCatalogModels(displayCatalog.sources, discovery.onlineSourceIds)
+  // Compile from the pruned catalog evidence independent of live online/offline state so
+  // REST/MCP/page preview and worker prompt injection are byte-identical and offline-invariant.
+  const { bySlug } = aggregateCatalogModels(effectiveCatalog.sources)
+  const { available } = aggregateCatalogModels(effectiveCatalog.sources, discovery.onlineSourceIds)
   const compiled = compileDevModelPreferencesPrompt(stored.rows, bySlug)
   const showUpgrade = Boolean(
     stored.lastUpgradeSummary
@@ -175,19 +204,19 @@ const toResponse = (
     rows: stored.rows,
     deletedPresetKeys: stored.deletedPresetKeys,
     upgradeNotice: showUpgrade ? stored.lastUpgradeSummary : null,
+    ...(droppedCustomRows && droppedCustomRows.length > 0 ? { droppedCustomRows } : {}),
     compiled,
   })
 }
 
 const toCorruptResponse = (
   revision: number,
-  persistedCatalog: StoredDevModelCatalog,
+  effectiveCatalog: StoredDevModelCatalog,
   discovery: DiscoverySnapshot,
   canEdit: boolean,
-  displayCatalog: StoredDevModelCatalog = persistedCatalog,
 ): DevModelPreferencesResponse => {
-  const { bySlug } = aggregateCatalogModels(persistedCatalog.sources)
-  const { available } = aggregateCatalogModels(displayCatalog.sources, discovery.onlineSourceIds)
+  const { bySlug } = aggregateCatalogModels(effectiveCatalog.sources)
+  const { available } = aggregateCatalogModels(effectiveCatalog.sources, discovery.onlineSourceIds)
   return DevModelPreferencesResponseSchema.parse({
     revision,
     defaultsVersion: DEV_MODEL_PREFERENCES_DEFAULTS_VERSION,
@@ -214,21 +243,21 @@ export const readDevModelPreferences = async (
   const organizationId = actor.tenant.organizationId
   const teamId = access.teamId
   const discover = options.discover ?? discoverTeamDevModels
+  const readOnly = options.persistCatalog === false
 
-  const discovery = await discover(deps, actor, teamId)
+  const discovery = await discover(deps, actor, teamId, new Date(), { readOnly })
   // Sync ONLY the separate catalog key when permitted (never touches `dev.modelPreferences` rows/revision).
-  let persistedCatalog: StoredDevModelCatalog
-  let displayCatalog: StoredDevModelCatalog
-  if (options.persistCatalog === false) {
+  // In read-only mode (MCP _get), compile & present from the freshly pruned catalog without writing DB.
+  let effectiveCatalog: StoredDevModelCatalog
+  if (readOnly) {
     const existingCatalogRow = await deps.prisma.scopedSetting.findFirst({
       where: { organizationId, scope: 'team', teamId, key: DEV_MODEL_CATALOG_SETTING_KEY },
       select: { value: true },
     })
-    persistedCatalog = parseStoredCatalog(existingCatalogRow?.value)
-    displayCatalog = mergeCatalogSources(persistedCatalog, discovery).next
+    const persistedCatalog = parseStoredCatalog(existingCatalogRow?.value)
+    effectiveCatalog = mergeCatalogSources(persistedCatalog, discovery).next
   } else {
-    persistedCatalog = await syncTeamCatalog(deps.prisma, organizationId, teamId, actor.actor.actorId, discovery)
-    displayCatalog = persistedCatalog
+    effectiveCatalog = await syncTeamCatalog(deps.prisma, organizationId, teamId, actor.actor.actorId, discovery)
   }
 
   const row = await deps.prisma.scopedSetting.findFirst({
@@ -242,10 +271,10 @@ export const readDevModelPreferences = async (
       teamId,
       storedRevision: parsed.revision,
     })
-    return toCorruptResponse(parsed.revision, persistedCatalog, discovery, access.canManageTeam, displayCatalog)
+    return toCorruptResponse(parsed.revision, effectiveCatalog, discovery, access.canManageTeam)
   }
   const { state: effective } = applyDevModelDefaultsUpgrade(parsed.state)
-  return toResponse(effective, persistedCatalog, discovery, access.canManageTeam, displayCatalog)
+  return toResponse(effective, effectiveCatalog, discovery, access.canManageTeam)
 }
 
 export const writeDevModelPreferences = async (
@@ -278,6 +307,7 @@ export const writeDevModelPreferences = async (
 
     let nextStored: StoredDevModelPreferences
     let recoveredFromCorrupt = false
+    let droppedCustomRows: DevModelDroppedRow[] = []
 
     if (!parsed.ok) {
       const corruptView = toCorruptResponse(parsed.revision, catalog, discovery, true)
@@ -324,9 +354,17 @@ export const writeDevModelPreferences = async (
 
       if (input.resetToDefaults) {
         const defaults = createDefaultDevModelRows(DEV_MODEL_PREFERENCES_DEFAULTS_VERSION)
-        const keptCustom = input.resetToDefaults.removeCustomRows
-          ? []
-          : decollideKeptCustomRows(defaults, current.rows.filter((row) => row.presetKey === null))
+        const { bySlug } = aggregateCatalogModels(catalog.sources)
+        let keptCustom: DevModelPreferenceRow[] = []
+        if (!input.resetToDefaults.removeCustomRows) {
+          const sanitized = sanitizeRetainedCustomRows(
+            defaults,
+            current.rows.filter((row) => row.presetKey === null),
+            bySlug,
+          )
+          keptCustom = sanitized.kept
+          droppedCustomRows = sanitized.dropped
+        }
         if (defaults.length + keptCustom.length > DEV_MODEL_PREFERENCES_MAX_ROWS) {
           throw new DevModelPreferencesError(
             'VALIDATION_ERROR',
@@ -364,7 +402,7 @@ export const writeDevModelPreferences = async (
       })
     }
 
-    const response = toResponse(nextStored, catalog, discovery, true)
+    const response = toResponse(nextStored, catalog, discovery, true, droppedCustomRows)
 
     if (existingRow) {
       await tx.scopedSetting.update({
@@ -401,6 +439,9 @@ export const writeDevModelPreferences = async (
         revision: nextStored.revision,
         rowCount: nextStored.rows.length,
         resetToDefaults: Boolean(input.resetToDefaults),
+        ...(droppedCustomRows.length > 0
+          ? { droppedCustomRowIds: droppedCustomRows.map((d) => d.id) }
+          : {}),
         ...(recoveredFromCorrupt ? { recoveredFromCorrupt: true } : {}),
       },
     })
