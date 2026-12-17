@@ -42,13 +42,14 @@ const item = (over: Partial<NormalisedItem> = {}): NormalisedItem => ({
 
 /** A stand-in provider that records what it was asked and answers with items. */
 const fakeAdapter = (behaviour: {
+  provider?: 'linear' | 'github'
   items?: NormalisedItem[]
   throws?: Error
   seen?: { container: Record<string, unknown>; query: RemoteItemQuery }[]
 }): BoardSourceAdapter =>
   ({
-    provider: 'linear',
-    allowedHosts: ['api.linear.app'],
+    provider: behaviour.provider ?? 'linear',
+    allowedHosts: [behaviour.provider === 'github' ? 'api.github.com' : 'api.linear.app'],
     auth: {
       oauth: {
         buildAuthorizeUrl: () => '',
@@ -85,8 +86,9 @@ type Seed = {
 
 const seed = async (
   prisma: PrismaClient,
-  options: { healthState?: 'active' | 'paused' } = {},
+  options: { healthState?: 'active' | 'paused'; provider?: 'linear' | 'github' } = {},
 ): Promise<Seed> => {
+  const provider = options.provider ?? 'linear'
   const suffix = randomUUID()
   const user = await prisma.user.create({
     data: { displayName: 'Remote tester', email: `remote-${suffix}@example.test` },
@@ -106,7 +108,7 @@ const seed = async (
     data: {
       organizationId: organization.id,
       ownerUserId: user.id, selectedTeamId: team.id,
-      provider: 'linear',
+      provider,
       externalAccountId: `acct-${suffix}`,
       externalTenantId: `org-${suffix}`,
       credential: { create: { accessTokenCiphertext: sealSecret(SECRET, 'token', 'board-source.credential') } },
@@ -125,10 +127,10 @@ const seed = async (
       projectId: project.id,
       organizationId: organization.id,
       connectionId: connection.id,
-      provider: 'linear',
+      provider,
       name: 'Engineering',
-      container: { teamId: 'team-1' },
-      containerKey: 'team-1',
+      container: provider === 'github' ? { kind: 'repository', owner: 'fixture', repo: 'client' } : { teamId: 'team-1' },
+      containerKey: provider === 'github' ? 'repo:fixture/client' : 'team-1',
       createdByUserId: user.id,
       ...(options.healthState ? { healthState: options.healthState } : {}),
     },
@@ -286,6 +288,91 @@ runDatabaseTest('no projects and no text both answer without dialling out', asyn
       { matches: [], unavailable: [] },
     )
     assert.deepEqual(seen, [])
+  } finally {
+    await cleanup(prisma, seeded)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('github search backfills missing importedRepositoryId once for original active imports only', async () => {
+  const prisma = new PrismaClient()
+  const seeded = await seed(prisma, { provider: 'github' })
+  try {
+    const applyCtx: BoardSourceApplyContext = {
+      id: seeded.sourceId,
+      organizationId: seeded.organizationId,
+      projectId: seeded.projectId,
+      provider: 'github',
+      stateMapping: [
+        { externalStateId: 'open', externalStateName: 'Open', category: 'todo', isDefaultForCategory: true },
+      ],
+      fieldMappings: [],
+      identityByExternalUserId: new Map(),
+    }
+    const recoverable = item({
+      externalId: 'gh-1',
+      externalKey: '#1',
+      url: 'https://github.com/fixture/client/issues/1',
+      stateId: 'open',
+      stateName: 'Open',
+    })
+    const foreignOrigin = item({
+      externalId: 'gh-2',
+      externalKey: '#2',
+      url: 'https://github.com/fixture/client/issues/2',
+      stateId: 'open',
+      stateName: 'Open',
+    })
+    const archivedItem = item({
+      externalId: 'gh-3',
+      externalKey: '#3',
+      url: 'https://github.com/fixture/client/issues/3',
+      stateId: 'open',
+      stateName: 'Open',
+    })
+    const r1 = await applyInboundItem(prisma, applyCtx, recoverable)
+    const r2 = await applyInboundItem(prisma, applyCtx, foreignOrigin)
+    const r3 = await applyInboundItem(prisma, applyCtx, archivedItem)
+    assert.ok('taskId' in r1 && 'taskId' in r2 && 'taskId' in r3)
+    await prisma.task.update({ where: { id: r2.taskId }, data: { importedSourceId: randomUUID() } })
+    const archivedBoard = await prisma.board.create({
+      data: { organizationId: seeded.organizationId, projectId: seeded.projectId, name: 'Archived', position: 0 },
+    })
+    await prisma.task.update({ where: { id: r3.taskId }, data: { boardId: archivedBoard.id } })
+    await prisma.board.update({ where: { id: archivedBoard.id }, data: { archivedAt: new Date() } })
+
+    registerBoardSourceAdapter('github', () => fakeAdapter({
+      provider: 'github',
+      items: [
+        { ...recoverable, repositoryId: '424242' },
+        { ...foreignOrigin, repositoryId: '424242' },
+        { ...archivedItem, repositoryId: '424242' },
+      ],
+    }))
+    const first = await searchRemoteTickets(prisma, {
+      organizationId: seeded.organizationId,
+      projectIds: [seeded.projectId],
+      text: 'ship',
+      humanAuthority: seeded.humanAuthority,
+      encryptionSecret: SECRET,
+    })
+    assert.equal(first.matches.length, 3)
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: r1.taskId } })).importedRepositoryId, '424242')
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: r2.taskId } })).importedRepositoryId, null)
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: r3.taskId } })).importedRepositoryId, null)
+
+    registerBoardSourceAdapter('github', () => fakeAdapter({
+      provider: 'github',
+      items: [{ ...recoverable, repositoryId: '999999' }],
+    }))
+    await searchRemoteTickets(prisma, {
+      organizationId: seeded.organizationId,
+      projectIds: [seeded.projectId],
+      text: 'ship',
+      humanAuthority: seeded.humanAuthority,
+      encryptionSecret: SECRET,
+    })
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: r1.taskId } })).importedRepositoryId, '424242')
   } finally {
     await cleanup(prisma, seeded)
     await prisma.$disconnect()

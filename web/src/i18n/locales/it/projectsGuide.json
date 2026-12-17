@@ -159,5 +159,9 @@
       "Scegli un ticket per aprirlo sulla sua bacheca. Usa i nomi delle bacheche sopra la lista per vedere il resto del lavoro. I conteggi <strong>Scaduto</strong>, <strong>Urgente</strong>, <strong>Fallito</strong> e <strong>In attesa di approvazione</strong> segnalano il lavoro che richiede attenzione.",
       "<strong>Documenti recenti</strong> mostra i documenti modificati più recentemente. Scegli uno per aprirlo, o scegli <strong>Docs</strong> per esplorare le cartelle del progetto."
     ]
+  },
+  "liveVerification": {
+    "title": "Verifica dal vivo",
+    "text": "Nelle impostazioni del progetto, scegli il sito HTTPS distribuito e, se serve, una bacheca di test del team. Il ticket resta aperto finché tutti i controlli non riescono."
   }
 }

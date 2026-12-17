@@ -164,5 +164,9 @@
       "Salvarea dosarului din acest flux omite punerea automată în coadă a încorporărilor AI. Dosarul complet rămâne disponibil prin linkurile de documente ale tichetului și CRM-ului și prin citiri directe. Fragmentele de text și linkurile deterministe către documente sunt păstrate; căutarea semantică și reamintirea automată care au nevoie de încorporările omise nu sunt garantate. Aceasta este o limitare specifică operațiunii, nu o interdicție permanentă a indexării autorizate separat.",
       "Lucrul generativ folosește canalul local admis al cercetătorului, fără rezervă în cloud. Încorporările și indexarea la nivelul instalării sunt o limită separată de prelucrare. Sponsorizarea nu îi acordă cercetătorului drepturi de trimitere a e-mailurilor sau din Outbox și nu moștenește corecturile private sau memoria coordonatorului."
     ]
+  },
+  "failurePause": {
+    "title": "Pauză după eșecuri",
+    "text": "Un declanșator programat este pus pe pauză după trei eșecuri consecutive. Consultă eroarea în Declanșatoare și reia după remediere."
   }
 }

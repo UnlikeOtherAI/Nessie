@@ -73,7 +73,9 @@ const recorded = (answers: ((call: Call) => unknown)[]) => {
     return answer(call)
   }
   const transport: GitHubTransport = {
-    json: async <T>(input: SourceFetchInput) => next({ kind: 'json', input }) as T,
+    json: async <T>(input: SourceFetchInput) => String(input.body).includes('IssueRepositories')
+      ? { data: { nodes: [{ id: 'I_node17', repository: { databaseId: 14752 } }] } } as T
+      : next({ kind: 'json', input }) as T,
     raw: async (input) => next({ kind: 'raw', input }) as Awaited<ReturnType<GitHubTransport['raw']>>,
     stream: async (input) =>
       next({ kind: 'stream', input }) as Awaited<ReturnType<GitHubTransport['stream']>>,
@@ -204,6 +206,7 @@ test('a full comment page keeps the lane open on the next page number', async ()
 test('the webhook path re-reads an issue with its comments', async () => {
   const { transport } = recorded([() => issue(), () => [comment()]])
   const [item] = await adapterWith(transport).fetchItems(ctx, repo, ['17'])
+  assert.equal(item?.repositoryId, '14752')
   assert.equal(item?.comments?.[0]?.externalId, '901')
 })
 

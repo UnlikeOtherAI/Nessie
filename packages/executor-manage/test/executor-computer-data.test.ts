@@ -6,6 +6,7 @@ import { canonicalExecutorPayload, type ExecutorMonitorSnapshot,
 import { exchangeExecutorSessionViews, readExecutorSessionView, reportExecutorHeartbeat,
   requestExecutorSessionAction, readExecutorSessionAction, readExecutorMonitor } from '../src/index.js'
 import { seedLeaseWorld, leaseTestPrisma } from './lease-fixture.js'
+import { decryptExecutorCommandJson } from '../src/executor-command-codec.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const secret = 'computer-data-test-only'
@@ -45,8 +46,13 @@ dbTest('signed monitor intake is encrypted, monotonic, scoped and redacts person
       'an older daemon keeps the original strict response shape')
     const requested = await readExecutorMonitor(prisma, secret, world.holderContext, world.executorId, now)
     assert.equal(requested?.snapshot, null)
-    await heartbeat(snapshot(now.toISOString()))
+    const dev = { capturedAt: now.toISOString(), activeT3Sessions: 1, activeT3ThreadIds: ['thread-a'],
+      toolchain: { git: 'available' as const } }
+    await heartbeat({ ...snapshot(now.toISOString()), dev })
     const stored = await prisma.executor.findUniqueOrThrow({ where: { id: world.executorId } })
+    const payload = decryptExecutorCommandJson(secret, stored.monitorCiphertext!)
+    assert.equal(Object.hasOwn(payload, 'dev'), false, 'old strict readers only see the legacy-shaped snapshot')
+    assert.deepEqual(decryptExecutorCommandJson(secret, stored.devMonitorCiphertext!), dev)
     assert(!stored.monitorCiphertext?.includes('private-provider'))
     assert(!stored.monitorCiphertext?.includes('private/repository'))
     assert.equal((await readExecutorMonitor(prisma, secret, world.holderContext,

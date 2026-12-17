@@ -9,6 +9,7 @@ import { deliveryReceipt, type ReviewerPolicy } from './ticket-work-delivery.js'
 import { structuredCodingAgents } from './coding-session-tools.js'
 
 export type TicketWorkCodingScope = {
+  isolated?: boolean
   deliveryRequired?: boolean
   reviewer?: ReviewerPolicy
   agentId: string
@@ -48,6 +49,7 @@ export const loadTicketWorkCodingScopes = async (
   const work = await prisma.agentTicketWork.findUnique({
     where: { id: input.workId },
     select: { agentId: true, organizationId: true, taskId: true, policyId: true, deliveryReceipt: true,
+      project: { select: { ticketIsolation: { select: { machineId: true, root: true, configDigest: true } } } },
       task: { select: { externalLink: { select: { externalKey: true } }, title: true } } },
   })
   if (!work) return []
@@ -59,12 +61,18 @@ export const loadTicketWorkCodingScopes = async (
       where: { handleDigest: binding.candidateHandleDigest }, select: { actorUserId: true },
     })
     if (!facts || !candidate) continue
+    const isolated = work.project.ticketIsolation
+    if (isolated && (binding.executorId !== isolated.machineId || isolated.configDigest !== facts.configDigest
+      || !facts.rootNames.includes(isolated.root) || !facts.agents.includes('codex'))) continue
     // Existing sessions retain their namespace through the configuration migration.
     const contextId = ticketWorkCodingSessionContext(work.policyId ?? input.workId, work.taskId)
-    const modelCatalog = reportedCodingModelCatalog(binding.executor?.localMcp, facts.configDigest)
+    const modelCatalog = isolated ? undefined
+      : reportedCodingModelCatalog(binding.executor?.localMcp, facts.configDigest)
     scopes.push({
       deliveryRequired: Boolean(deliveryReceipt.parse(work.deliveryReceipt ?? {}).deliveryPolicy),
-      agentId: work.agentId, allowedRootNames: facts.rootNames, codingAgents: structuredCodingAgents(facts),
+      agentId: work.agentId,
+      ...(isolated ? { isolated: true, allowedRootNames: [isolated.root], codingAgents: ['codex' as const] }
+        : { allowedRootNames: facts.rootNames, codingAgents: structuredCodingAgents(facts) }),
       ...(facts.models || facts.efforts ? { codingChoices: {
         ...(facts.models ? { models: facts.models } : {}), ...(facts.efforts ? { efforts: facts.efforts } : {}),
       } } : {}),

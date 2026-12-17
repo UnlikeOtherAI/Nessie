@@ -159,5 +159,9 @@
       "Vyberte tiket a otvorte ho na vlastnej tabuli. Pomocou názvov tabúľ nad zoznamom zobrazte zvyšnú prácu. Počty <strong>Po termíne</strong>, <strong>Naliehavé</strong>, <strong>Zlyhané</strong> a <strong>Čaká na schválenie</strong> označujú prácu, ktorá potrebuje pozornosť.",
       "<strong>Najnovšie dokumenty</strong> zobrazujú naposledy zmenené dokumenty. Jeden vyberte a otvorte alebo vyberte <strong>Dokumenty</strong> a prehľadajte priečinky projektu."
     ]
+  },
+  "liveVerification": {
+    "title": "Overenie v nasadenom prostredí",
+    "text": "V nastaveniach projektu vyberte nasadenú stránku HTTPS a prípadne testovaciu nástenku tímu. Úloha zostane otvorená, kým kontroly neprejdú."
   }
 }

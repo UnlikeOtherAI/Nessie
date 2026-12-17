@@ -51,6 +51,9 @@ export const readExecutorSessionStartFacts = async (
     select: { ownerPausedAt: true, status: true, localMcp: true },
   })
   if (!executor) throw notFound()
+  if (await prisma.devTicketIsolation.count({ where: { machineId: executorId } })) {
+    return { rootNames: [], unavailable: 'coding_sessions_off' }
+  }
   const latest = await latestActiveCapabilityRevision(prisma, executorId)
   const facts = ExecutorCodingSessionsFactsSchema.safeParse(
     (latest?.descriptor as { codingSessions?: unknown } | null | undefined)?.codingSessions,

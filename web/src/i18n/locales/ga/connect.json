@@ -1,5 +1,9 @@
 {
   "codingLaunch": "Chun seisiúin chódaithe a thosú ó aip nasctha, oscail Do shocruithe → Slándáil → Nessie MCP. Roghnaigh an aip, timpeallacht T3 agus gníomhaire Nessie agus deimhnigh an cead. Féadfaidh tú é a chúlghairm ar an leathanach céanna.",
+  "approvals": {
+    "heading": "Ceadanna ceadaithe",
+    "body": "Agus aip á nascadh agat, roghnaigh <code>approvals_read</code> chun ligean di na hiarrataí atá ag fanacht le do chinneadh san fhoireann seo a fheiceáil. Roghnaigh <code>approvals_write</code> má tá cead aici glacadh leo nó iad a dhiúltú ar do shon."
+  },
   "address": {
     "heading": "An seoladh",
     "intro": "Úsáid an seoladh ginearálta MCP le haghaidh Claude agus cliaint shaincheaptha eile.",

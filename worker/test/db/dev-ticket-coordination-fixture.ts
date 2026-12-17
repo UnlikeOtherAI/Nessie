@@ -8,6 +8,7 @@ import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { queueTicketWorkRun } from '../../src/control/ticket-work-run.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { fixtureRead, fixtureRoute, fixtureStart } from './dev-ticket-writer.js'
+import { bindFixtureDevHost } from './dev-verified-host.js'
 import { newTask, ticketWorkToolContext, type TicketWorkSeed } from './ticket-work-fixture.js'
 
 export type Parent = ReturnType<typeof ticketWorkToolContext>
@@ -27,6 +28,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const env = await prisma.devEnvironment.create({ data: { organizationId, teamId,
     instanceId: instance.id, machineId: machine.id } })
   const environmentId = env.id
+  await bindFixtureDevHost(prisma, environmentId, machine.id)
   await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
     descriptors: [DEV_T3_GRANT],
     classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))

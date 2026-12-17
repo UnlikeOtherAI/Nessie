@@ -739,7 +739,8 @@
       "boards": "Board",
       "fields": "Campi",
       "sources": "Fonti collegate",
-      "computers": "Computer"
+      "computers": "Computer",
+      "verification": "Verifica dal vivo"
     },
     "visibility": {
       "publicDescription": "Chiunque nell’organizzazione può trovare e vedere questo progetto.",
@@ -1222,5 +1223,76 @@
     "chooseNamed": "Emoji per {{name}}",
     "remove": "Rimuovi emoji",
     "saveError": "Impossibile salvare l’emoji della colonna."
+  },
+  "verification": {
+    "authority": {
+      "repository": "Repository Forgejo",
+      "recordedBy": "Unione registrata da {{name}}",
+      "recorded": "Unione registrata da un amministratore",
+      "title": "Registro di unione e tester",
+      "pullRequest": "Richiesta di modifica unita in Forgejo",
+      "recordMerge": "Registra unione",
+      "hostUnconfirmed": "Unione non confermata dal server",
+      "recordReplacement": "Registra un’unione sostitutiva",
+      "replacementHelp": "Distribuisci di nuovo la revisione registrata oppure registra una richiesta sostitutiva già unita e riporta il ticket in Revisione per verificarlo di nuovo.",
+      "writer": "Agente autore",
+      "externalWriter": "Persona o autore esterno",
+      "tester": "Agente di test indipendente",
+      "assign": "Assegna tester",
+      "remove": "Rimuovi tester",
+      "saveError": "Salvataggio non riuscito. Verifica i dettagli dell’unione o scegli un agente indipendente di questo progetto."
+    },
+    "title": "Verifica dal vivo",
+    "states": {
+      "target_required": "Configura la verifica",
+      "awaiting_deployment": "In attesa della distribuzione",
+      "awaiting_verification": "In attesa della verifica dal vivo",
+      "failed": "Verifica dal vivo fallita",
+      "blocked": "Verifica bloccata",
+      "verified": "Verificato dal vivo"
+    },
+    "settingsHelp": "Scegli il sito HTTPS distribuito e, per i controlli che creano ticket, una bacheca di questo team. Inserisci l’indirizzo dell’API distribuita, per esempio https://api.nessie.works. Per le registrazioni manuali di Forgejo, inserisci l’URL del repository.",
+    "required": "Questo progetto richiede una verifica dal vivo.",
+    "environment": "Sito distribuito",
+    "sandboxProject": "Progetto di test (facoltativo)",
+    "sandboxBoard": "Bacheca di test",
+    "none": "Nessuno",
+    "chooseBoard": "Scegli una bacheca",
+    "save": "Salva",
+    "clear": "Rimuovi destinazione",
+    "loadError": "Impossibile caricare le impostazioni di verifica.",
+    "saveError": "Usa un indirizzo HTTPS valido e una bacheca attiva di questo team. Le ultime impostazioni salvate restano valide.",
+    "help": {
+      "target_required": "Aggiungi una destinazione nelle impostazioni del progetto. Il ticket rimane aperto.",
+      "awaiting_deployment": "Il sito non mostra ancora la modifica unita.",
+      "awaiting_verification": "La revisione distribuita è confermata. Esegui le verifiche dal vivo prima di completare il ticket.",
+      "failed": "Il ticket è tornato in lavorazione. Leggi i dettagli del problema prima di correggerlo.",
+      "blocked": "Completa il passaggio richiesto e ripeti il controllo. Il ticket rimane aperto."
+    },
+    "merged": "Commit unito",
+    "deployed": "Commit distribuito",
+    "outcomes": {
+      "passed": "Riuscito",
+      "failed": "Fallito",
+      "blocked": "Non verificato"
+    },
+    "reasons": {
+      "human_click": "Richiede il clic di una persona",
+      "hardware": "Richiede un dispositivo",
+      "external_credential": "Richiede un account o una chiave esterna"
+    },
+    "check": "Ripeti il controllo",
+    "checkError": "Non è stato possibile completare la verifica. Riprova.",
+    "openSettings": "Apri le impostazioni di verifica",
+    "observedResult": "Risultato osservato",
+    "recordResult": "Registra il risultato",
+    "evalMethod": "Metodo di verifica",
+    "evalChecklist": "Lista di controllo",
+    "evalHttp": "Risposta HTTPS",
+    "evalSandbox": "Crea e archivia un ticket di prova",
+    "evalObserved": "Flusso osservato",
+    "evalPath": "Percorso della richiesta",
+    "evalExpectedText": "Testo atteso nella risposta",
+    "evalPossibleBlock": "Possibile blocco"
   }
 }

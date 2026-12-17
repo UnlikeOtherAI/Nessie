@@ -9,7 +9,7 @@ import { DevT3Client, DevT3Error } from './dev-t3-client.js'
 
 const connectT3 = async (
   prisma: PrismaClient, resolver: SecretResolver, organizationId: string, instanceId: string, triggerId: string | null,
-  discovery: boolean, signal?: AbortSignal, call = callInstanceTool,
+  discovery: boolean, signal?: AbortSignal, call = callInstanceTool, readOnly = false,
 ) => {
   signal?.throwIfAborted()
   const instance = await prisma.mcpServerInstance.findFirst({
@@ -47,6 +47,7 @@ const connectT3 = async (
       return call({ transport, toolName, args, timeoutMs: 35_000, abort: signal })
     }, async () => {
       if (signal?.aborted) throw new DevT3Error('unreachable')
+      if (readOnly) return
       await recordMcpCredentialFailure(prisma, binding)
     }),
   }
@@ -56,10 +57,18 @@ export const devT3Connection = (prisma: PrismaClient, resolver: SecretResolver, 
   instanceId: string, triggerId: string | null) =>
   connectT3(prisma, resolver, organizationId, instanceId, triggerId, false)
 
-export async function readDevT3Connection(prisma: PrismaClient, resolver: SecretResolver, organizationId: string,
-  instanceId: string, signal?: AbortSignal, call = callInstanceTool):
-  Promise<Pick<DevT3Client, 'capabilities' | 'projectPreview' | 'projectRead'>> {
-  return (await connectT3(prisma, resolver, organizationId, instanceId, null, true, signal, call)).client
+export async function readDevT3Connection(
+  prisma: PrismaClient,
+  resolver: SecretResolver,
+  organizationId: string,
+  instanceId: string,
+  signal?: AbortSignal,
+  call = callInstanceTool,
+  options: { readOnly?: boolean } = {},
+): Promise<Pick<DevT3Client, 'capabilities' | 'projectPreview' | 'projectRead'>> {
+  return (await connectT3(
+    prisma, resolver, organizationId, instanceId, null, true, signal, call, Boolean(options.readOnly),
+  )).client
 }
 
 export const linkedDevInterrupt = (db: PrismaClient, resolver: SecretResolver, connect = devT3Connection) =>

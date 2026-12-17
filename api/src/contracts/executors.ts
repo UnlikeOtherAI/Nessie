@@ -142,7 +142,9 @@ export const ExecutorDaemonCommandAttachmentSchema = ExecutorDaemonCommandAttach
 
 export const ExecutorDaemonChallengeSchema = ExecutorDaemonChallengeResponseSchema
 export const ExecutorDaemonConnectionSchema = ExecutorDaemonConnectionResponseSchema
-export const ExecutorDaemonHeartbeatSchema = ExecutorDaemonHeartbeatResponseSchema
+export const ExecutorDaemonHeartbeatSchema = ExecutorDaemonHeartbeatResponseSchema.extend({
+  devMonitorSupported: z.literal(true).optional(),
+})
 export const ExecutorDaemonDescriptorSchema = ExecutorDaemonDescriptorResponseSchema
 export const ExecutorDaemonCommandPollSchema = ExecutorDaemonLegacyCommandPollResponseSchema
 

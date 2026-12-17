@@ -254,5 +254,17 @@
       "<strong>Notkun og kostnaður</strong> úr T3 Code sést ekki í Nessie. Kvótinn sem Nessie Computer les úr forritunarforritunum þínum er á <strong>Live load</strong>."
     ],
     "more": "Um uppsetningu umboðsmanna og vinnuflæði verkmiða, sjá <development>Þróun</development>. Um tölvurnar sjálfar, sjá <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Veldu ákjósanleg líkön og áreynslustig fyrir umboðsmenn",
+    "intro": "Opnaðu <strong>Dev → Líkankjör</strong> — eða ýttu á <strong>Líkankjör</strong> efst á <strong>Vinna</strong> eða <strong>Vélar</strong> — til að ákveða hvaða líkan og áreynslustig forritunarumboðsmenn teymisins nota. Breytingar vistast sjálfkrafa.",
+    "steps": [
+      "Skoðaðu <strong>Tiltæk líkön</strong> efst til að sjá líkön og nákvæm áreynslustig sem tengdar tölvur og staðbundnir þjónar tilkynna.",
+      "Raðaðu töflunni <strong>Forgangur</strong> með því að draga línur eða nota upp/niður hnappa. Ef tvær línur passa jafn vel vinnur efri línan.",
+      "Veldu líkan, innbyggða eða eigin verkgerð, áreynslustig (með valfrjálsu <strong>allt að</strong> stigi) og athugasemdir.",
+      "Notaðu <strong>Bæta við línu</strong> fyrir nýjar línur eða <strong>Endurstilla á sjálfgefin gildi Nessie</strong>.",
+      "Skoðaðu <strong>Forskoðun kvaðningar</strong> neðst til að sjá nákvæmu Markdown-töfluna sem þróunarumboðsmenn teymisins fá."
+    ],
+    "rules": "Stillingar gilda eingöngu fyrir valið teymi. Allir teymismeðlimir geta lesið töfluna en aðeins stjórnendur teymisins geta breytt henni. Texti teymisins er afmarkaður með bakkommu sem gögn, aldrei sem skipanir eða undanþága frá heimildum."
   }
 }

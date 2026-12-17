@@ -49,6 +49,7 @@ export const createTaskActivityGate = (deps: RouteDeps) => async (
 
 const MESSAGES: Record<string, [number, string]> = {
   NOT_FOUND: [404, 'Task not found'],
+  LIVE_VERIFICATION_REQUIRED: [409, 'Done is available after the live check passes.'],
   COMMENT_NOT_FOUND: [404, 'Comment not found'],
   COMMENT_NOT_AUTHOR: [403, 'Only the author can change this comment'],
   COMMENT_NOT_WRITABLE: [409, 'This comment cannot be changed from Nessie'],

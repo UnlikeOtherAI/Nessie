@@ -136,6 +136,10 @@ export async function deliverTicketCoordination(input: Delivery) {
       organizationId: writer.organizationId, teamId: writer.teamId } })
     const reason = await devThreadAdmission(tx, ring, env, link.taskId, null, { id: link.id, active: true })
     if (reason) return false
+    const pending = await tx.devTicketCoordination.findFirst({ where: { ...scope, id: item.id,
+      status: { in: ['ready', 'sending'] }, OR: [{ leaseUntil: null }, { leaseUntil: { lte: now } }] },
+    select: { id: true } })
+    if (!pending) return false
     await lockedCoordination(tx, writer, link, routes)
     if (!await tx.devTicketCoordination.updateMany({ where: { ...scope, id: item.id,
       status: { in: ['ready', 'sending'] }, AND: [

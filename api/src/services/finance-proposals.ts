@@ -15,6 +15,12 @@ type Decision = 'approved' | 'declined' | 'cancelled'
 type Status = 'pending' | 'completed' | 'declined' | 'cancelled' | 'expired' | 'dispatching' | 'delivery_unknown'
 export type FinanceProposalGrantCheck = (credentialId: string) => Promise<void>
 
+export type FinanceProposalDecisionAdmission = {
+  check: (tx: Prisma.TransactionClient) => Promise<void>
+  record: (tx: Prisma.TransactionClient) => Promise<void>
+  note?: string
+}
+
 export type FinanceProposalCommit<Receipt> = {
   /** Inside the canonical effect transaction, after locking its selected-team and action authority. */
   check: (tx: Prisma.TransactionClient, replaying: boolean) => Promise<void>
@@ -218,7 +224,8 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
     })
 
   const decide = (db: PrismaClient, actor: AuthorizedActionContext, id: string, decision: Decision,
-    intentHash?: string, checkOriginalGrant?: FinanceProposalGrantCheck, humanConfirmation?: unknown) =>
+    intentHash?: string, checkOriginalGrant?: FinanceProposalGrantCheck, humanConfirmation?: unknown,
+    admission?: FinanceProposalDecisionAdmission) =>
     readFor(db, actor, async () => {
       const program = actor.actionContext.agentCredentialId
       if (Boolean(program) !== (decision === 'cancelled') || actor.actor.actorType !== 'user'
@@ -252,10 +259,13 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
           await inspect.lockForCommit(tx)
           if (program) { await lockGrant(tx, program, initial.teamId); await requireProgramGrant(tx, actor, program) }
           await inspect.consume(tx)
+          await admission?.check(tx)
           const now = new Date()
           const { count } = await tx.approvalRequest.updateMany({ where: pending(now), data: {
             status: 'rejected', resolution: decision, resolverId: program ?? actor.actor.actorId, resolvedAt: now,
+            ...(admission?.note === undefined ? {} : { resolutionNote: admission.note }),
           } })
+          if (count) await admission?.record(tx)
           if (!count && project(await find(tx, actor, id)).status !== desired) throw new FinanceCashError('conflict')
         })
       } else {
@@ -277,6 +287,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
             if (current.intentHash !== initial.intentHash) throw new FinanceCashError('conflict')
             if (replaying && current.status === 'completed') return
             if (replaying || current.status !== 'pending') throw new FinanceCashError('conflict')
+            await admission?.check(tx)
             const review = await domain.readReview(tx, scope, content.command, actor)
             if (hashJsonValue(review) !== hashJsonValue(content.review)) throw new FinanceCashError('conflict')
           },
@@ -285,12 +296,14 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
             const { count } = await tx.approvalRequest.updateMany({
               where: domain.staleDispatchMs ? dispatch : pending(now), data: {
                 status: 'approved', resolution: decision, resolverId: actor.actor.actorId, effectCompletedAt: now,
+                ...(admission?.note === undefined ? {} : { resolutionNote: admission.note }),
                 ...(domain.staleDispatchMs ? {} : { resolvedAt: now, proofConsumedAt: now }),
                 resumeState: { intent: content, receipt: domain.receipt.parse(output),
                   ...(confirmationHash ? { confirmationHash } : {}) },
               },
             })
             if (count !== 1) throw new FinanceCashError('conflict')
+            if (!domain.staleDispatchMs) await admission?.record(tx)
           },
           ...(domain.staleDispatchMs ? {
             dispatch: async (tx: Prisma.TransactionClient) => {
@@ -300,6 +313,7 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
                 resolvedAt: now, proofConsumedAt: now,
               } })
               if (count !== 1) throw new FinanceCashError('conflict')
+              await admission?.record(tx)
             },
             unknown: async (tx: Prisma.TransactionClient) => {
               await tx.approvalRequest.updateMany({ where: dispatch, data: { resolution: 'delivery_unknown' } })
@@ -312,8 +326,9 @@ export function createFinanceProposalService<Command extends Prisma.InputJsonObj
 
   return { open, read, list, view: domain.view, views, requireReadGrant, verifyRead,
     decide: (db: PrismaClient, human: AuthorizedActionContext, id: string, decision: Exclude<Decision, 'cancelled'>,
-      intentHash: string, checkOriginalGrant: FinanceProposalGrantCheck, humanConfirmation?: unknown) =>
-      decide(db, human, id, decision, intentHash, checkOriginalGrant, humanConfirmation),
+      intentHash: string, checkOriginalGrant: FinanceProposalGrantCheck, humanConfirmation?: unknown,
+      admission?: FinanceProposalDecisionAdmission) =>
+      decide(db, human, id, decision, intentHash, checkOriginalGrant, humanConfirmation, admission),
     cancel: (db: PrismaClient, paired: AuthorizedActionContext, id: string) => decide(db, paired, id, 'cancelled'),
   }
 }

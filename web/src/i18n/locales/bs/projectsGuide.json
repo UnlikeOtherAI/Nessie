@@ -159,5 +159,9 @@
       "Izaberite tiket da ga otvorite na vlastitoj tabli. Koristite nazive tabli iznad spiska da vidite ostatak rada. Brojevi <strong>Prekoračen rok</strong>, <strong>Hitno</strong>, <strong>Neuspješno</strong> i <strong>Čeka odobrenje</strong> označavaju rad kojem treba pažnja.",
       "<strong>Najnoviji dokumenti</strong> prikazuju nedavno promijenjene dokumente. Izaberite jedan da ga otvorite ili izaberite <strong>Dokumenti</strong> da pregledate fascikle projekta."
     ]
+  },
+  "liveVerification": {
+    "title": "Provjera na objavljenoj verziji",
+    "text": "U postavkama projekta izaberite objavljenu HTTPS adresu i, po želji, testnu tablu u timu. Zadatak ostaje otvoren dok provjere ne prođu."
   }
 }

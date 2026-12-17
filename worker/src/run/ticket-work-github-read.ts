@@ -83,3 +83,26 @@ export const repositorySource = async (db: Prisma.TransactionClient, work: { pro
   return parsed.success && `${parsed.data.owner}/${parsed.data.repo}`.toLowerCase() === name.toLowerCase()
     ? source : null
 }
+
+/** The forge verifies ancestry in the same repository and authorization epoch as the merge. */
+export async function githubDeploymentContainsMerge(
+  connection: ConnectionContext, name: string, mergedSha: string, deployedSha: string,
+  readGitHub = sourceFetchJson,
+) {
+  if (connection.provider !== 'github' || !connection.authorityEpochId) return false
+  const result = await readGitHub<unknown>({
+    url: `https://api.github.com/repos/${name}/compare/${mergedSha}...${deployedSha}`,
+    allowedHosts: ['api.github.com'],
+    ...(connection.assertCurrent ? { assertCurrent: connection.assertCurrent } : {}),
+    ...(connection.signal ? { signal: connection.signal } : {}),
+    headers: { authorization: `Bearer ${connection.credential.accessToken}`,
+      accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' },
+  })
+  const comparison = z.object({
+    status: z.enum(['ahead', 'identical']),
+    merge_base_commit: z.object({ sha }),
+    base_commit: z.object({ sha }),
+  }).safeParse(result)
+  return comparison.success && comparison.data.merge_base_commit.sha === mergedSha
+    && comparison.data.base_commit.sha === mergedSha
+}

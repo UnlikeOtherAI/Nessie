@@ -164,5 +164,9 @@
       "Ennek a munkafolyamatnak a dossziémentése kihagyja az automatikus MI-beágyazás sorba állítását. A teljes dosszié a jegy/CRM-dokumentumhivatkozásokon és közvetlen olvasáson keresztül elérhető. A szövegrészletek és a determinisztikus dokumentumhivatkozások továbbra is mentésre kerülnek; a szemantikus keresés és az automatikus visszahívás, amelyhez a kihagyott beágyazások kellenek, nem ígért. Ez egy műveletspecifikus korlát, nem tartós tilalom a külön engedélyezett indexelés ellen.",
       "A generatív munka a kutató engedélyezett helyi sávján fut, felhőbeli visszalépés nélkül. A telepítési beágyazások és indexelés külön feldolgozási határ. A szponzorság nem ad a kutatónak levél- vagy Outbox-küldési jogot, és nem örökli a koordinátor privát javításait vagy memóriáját."
     ]
+  },
+  "failurePause": {
+    "title": "Szüneteltetés hibák után",
+    "text": "Az ütemezett indító három egymást követő hiba után szünetel. Nézd meg a hibát az indítóknál, majd a javítás után folytasd."
   }
 }

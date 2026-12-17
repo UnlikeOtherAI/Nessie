@@ -155,12 +155,18 @@ export const assertExecutorMcpCallPayload = async (
       operationKey: true,
       standingPolicyId: true,
       ticketWorkId: true,
+      ticketWork: { select: { project: { select: { ticketIsolation: { select: { machineId: true } } } } } },
     },
   })
   if (!binding) return
   const mcp = binding.operationKey === 'mcp.call' || binding.operationKey === 'mcp.tools'
   if (!mcp && !isStandingBinding(binding)) return
   const codingSessionsServer = reviewedCodingSessionsServer(binding.capabilityRevision.descriptor)
+  const isolated = binding.ticketWork?.project.ticketIsolation
+  if (isolated && (isolated.machineId !== binding.executorId || !codingSessionsServer
+    || !isRecord(payload.args) || payload.args.server !== codingSessionsServer)) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED, 'Ticket coding access is no longer available.')
+  }
   // A standing binding reaches the coding-sessions bridge and nothing else.
   const program = standingProgramRefusal(binding, codingSessionsServer, payload)
   if (program) throw new ExecutorError(EXECUTOR_ERROR_CODES.COMMAND_PAYLOAD_INVALID, program)

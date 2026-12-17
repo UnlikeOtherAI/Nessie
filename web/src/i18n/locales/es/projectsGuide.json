@@ -159,5 +159,9 @@
       "Elige un ticket para abrirlo en su propio tablero. Usa los nombres de los tableros encima de la lista para ver el resto del trabajo. Los recuentos de <strong>Vencido</strong>, <strong>Urgente</strong>, <strong>Fallido</strong> y <strong>En espera de aprobación</strong> señalan el trabajo que necesita atención.",
       "<strong>Documentos recientes</strong> muestra los documentos modificados más recientemente. Elige uno para abrirlo o elige <strong>Documentos</strong> para explorar las carpetas del proyecto."
     ]
+  },
+  "liveVerification": {
+    "title": "Verificación en vivo",
+    "text": "En la configuración del proyecto, elige el sitio HTTPS desplegado y, si hace falta, un tablero de pruebas del equipo. El ticket sigue abierto hasta que pasan las verificaciones."
   }
 }

@@ -159,5 +159,9 @@
       "选择工单，在其独立看板中打开。使用列表上方的看板名称查看其他工作。<strong>Overdue</strong>、<strong>Urgent</strong>、<strong>Failed</strong> 和 <strong>Awaiting approval</strong> 的数量会标记需要处理的工作。",
       "<strong>Latest documents</strong> 显示最近更改的文档。选择一个打开，或选择 <strong>Docs</strong> 浏览项目文件夹。"
     ]
+  },
+  "liveVerification": {
+    "title": "部署环境验证",
+    "text": "在项目设置中选择已部署的 HTTPS 站点，并按需选择团队内的测试看板。在实时检查通过前，工单保持未完成。"
   }
 }

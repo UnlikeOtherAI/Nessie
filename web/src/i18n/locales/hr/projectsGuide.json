@@ -159,5 +159,9 @@
       "Odaberite ulaznicu da biste je otvorili na vlastitoj ploči. Upotrijebite nazive ploča iznad popisa da biste vidjeli ostatak rada. Brojači <strong>Prekoračeno</strong>, <strong>Hitno</strong>, <strong>Neuspjelo</strong> i <strong>Čeka odobrenje</strong> označavaju rad koji zahtijeva pažnju.",
       "<strong>Najnoviji dokumenti</strong> prikazuju nedavno promijenjene dokumente. Odaberite jedan da biste ga otvorili ili odaberite <strong>Dokumenti</strong> za pregled mapa projekta."
     ]
+  },
+  "liveVerification": {
+    "title": "Provjera objavljene verzije",
+    "text": "U postavkama projekta odaberite objavljenu HTTPS adresu i po potrebi testnu ploču tima. Zadatak ostaje otvoren dok provjere ne prođu."
   }
 }

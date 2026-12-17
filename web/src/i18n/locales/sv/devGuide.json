@@ -254,5 +254,17 @@
       "<strong>Förbrukning och kostnader</strong> från T3 Code visas inte i Nessie. Kvoten som Nessie Computer läser av från dina kodappar finns under <strong>Belastning i realtid</strong>."
     ],
     "more": "För att sätta upp agenter och ärendearbetsflöden, se <development>Utveckling</development>. Om själva datorerna, se <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Välj föredragna modeller och ansträngningsnivåer för agenter",
+    "intro": "Öppna <strong>Dev → Modellinställningar</strong> — eller klicka på <strong>Modellinställningar</strong> högst upp på <strong>Arbete</strong> eller <strong>Maskiner</strong> — för att välja vilken modell och ansträngning teamets kodagenter använder. Ändringar sparas automatiskt.",
+    "steps": [
+      "Kontrollera <strong>Tillgängliga modeller</strong> högst upp för att se modeller och exakta ansträngningsnivåer från anslutna datorer och lokala värdar.",
+      "Ordna tabellen <strong>Prioritet</strong> genom att dra rader eller använda upp/ned-knapparna. Vid lika bra träff vinner den övre raden.",
+      "Välj modell, en inbyggd eller egen arbetstyp, ansträngningsnivå (med valfri <strong>upp till</strong>-eskalering) och anteckningar.",
+      "Använd <strong>Lägg till rad</strong> för fler rader eller <strong>Återställ till Nessies standarder</strong> med eller utan egna rader.",
+      "Granska <strong>Promptförhandsgranskning</strong> längst ned för att se exakt den Markdown-tabell som teamets utvecklingsagenter får."
+    ],
+    "rules": "Inställningarna gäller strikt per team. Alla medlemmar kan läsa tabellen; endast teamansvariga kan ändra den. Teamets egna texter kapslas in i backticks som data och åsidosätter aldrig behörigheter eller godkännanden."
   }
 }

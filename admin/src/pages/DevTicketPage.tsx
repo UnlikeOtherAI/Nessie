@@ -1,3 +1,4 @@
+import { LiveVerificationPanel } from '../components/features/ticket-work/LiveVerificationPanel'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 
@@ -56,6 +57,7 @@ export const DevTicketPage = () => {
         <QueryState errorLabel={t('ticket.loadError')} loadingLabel={t('ticket.loading')} query={ticket}>
           {() => data ? (
             <div className="grid min-w-0 gap-8" data-testid="dev-ticket">
+              <LiveVerificationPanel taskId={taskId} />
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[color:var(--tx2)]">
                 <DevStagePill stage={data.stage} t={t} />
                 {reason ? <span>{reason}</span> : null}

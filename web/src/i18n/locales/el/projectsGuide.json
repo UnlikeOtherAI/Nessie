@@ -159,5 +159,9 @@
       "Στα ελληνικά: Choose a ticket to open it on its own board. Use the board names above the list to see the rest of the work. The <strong>Overdue</strong>, <strong>Urgent</strong>, <strong>Failed</strong> and <strong>Awaiting approval</strong> counts flag work that needs attention.",
       "Στα ελληνικά: <strong>Latest documents</strong> shows the most recently changed documents. Choose one to open it, or choose <strong>Docs</strong> to browse the project’s folders."
     ]
+  },
+  "liveVerification": {
+    "title": "Επαλήθευση στον δημοσιευμένο ιστότοπο",
+    "text": "Στις ρυθμίσεις του έργου, επιλέξτε τον ιστότοπο HTTPS που έχει αναπτυχθεί και προαιρετικά έναν πίνακα δοκιμών της ομάδας. Το αίτημα παραμένει ανοικτό μέχρι να περάσουν οι έλεγχοι."
   }
 }

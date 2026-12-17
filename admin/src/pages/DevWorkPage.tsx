@@ -1,4 +1,3 @@
-import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 
 import { useNoComputersYet } from '../components/features/dev/dashboard/useComputerReadings'
@@ -13,6 +12,7 @@ import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { SETUP_DOORWAY_BODY_CLASS, SETUP_DOORWAY_PAGE_CLASS } from '../components/shared/SetupDoorway'
 import { useDevMachines, useDevWork } from '../facades/dev/hooks'
 import { useNavigationLayout } from '../navigation/mobile-shell'
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTabParam } from '../navigation/useTabParam'
 
 const VIEWS = ['open', 'done'] as const
@@ -24,7 +24,7 @@ const VIEWS = ['open', 'done'] as const
  */
 export const DevWorkPage = ({ doorway = false }: { doorway?: boolean }) => {
   const { t } = useTranslation('dev')
-  const open = useOpenRoute()
+  const openRoute = useOpenRoute()
   const { t: workflow } = useTranslation('workflows')
   const layout = useNavigationLayout()
   const [view, setView] = useTabParam('view', VIEWS, 'open')
@@ -38,10 +38,25 @@ export const DevWorkPage = ({ doorway = false }: { doorway?: boolean }) => {
   const firstTime = noComputers && view === 'open' && work.isSuccess && items.length === 0
   return (
     <div className={`flex h-full min-h-0 flex-col ${firstTime ? SETUP_DOORWAY_PAGE_CLASS : ''}`}>
-      <ScreenHeader leading={<Icon name="code" />} title={t('work.title')} actions={[{
-        id: 'workflows', label: workflow('workflows'), priority: 85,
-        onSelect: () => void open('/admin/automations/workflows/designer?schema=2'),
-      }]} />
+      <ScreenHeader
+        actions={[
+          ...(!firstTime ? [{
+            id: 'model-preferences',
+            icon: 'sliders' as const,
+            label: t('modelPreferences.title'),
+            onSelect: () => { void openRoute('/dev/model-preferences') },
+            priority: 2,
+          }] : []),
+          {
+            id: 'workflows',
+            label: workflow('workflows'),
+            priority: 85,
+            onSelect: () => { void openRoute('/admin/automations/workflows/designer?schema=2') },
+          },
+        ]}
+        leading={<Icon name="code" />}
+        title={t('work.title')}
+      />
       <PageBody className={firstTime ? SETUP_DOORWAY_BODY_CLASS : undefined}>
         {firstTime ? <DevComputerDoorway /> : (
           <div className="grid min-w-0 gap-6">

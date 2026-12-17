@@ -39,6 +39,7 @@ test('command payload and terminal result are encrypted at rest and receipt tran
     state: 'leased',
   }
   const prisma = {
+    devSessionSlot: { findUnique: async () => null },
     $executeRaw: async () => 1,
     $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback(prisma),
     executorCommand: {
@@ -200,6 +201,7 @@ test('a late terminal receipt can resolve an unknown outcome without changing it
     state: 'unknown_outcome',
   }
   const prisma = {
+    devSessionSlot: { findUnique: async () => null },
     $executeRaw: async () => 1,
     $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback(prisma),
     executorCommand: {
@@ -240,6 +242,7 @@ test('a terminal receipt that wins the timeout lock is returned instead of unkno
     $transaction: async (callback: (tx: unknown) => Promise<unknown>) => {
       let transactionRelease: (() => void) | undefined
       const tx = {
+        devSessionSlot: { findUnique: async () => null },
         $executeRaw: async () => {
           if (transactionRelease) return 1
           const prior = queuedLock
@@ -309,6 +312,7 @@ test('a failed browser receipt terminalizes only its exact active session', asyn
   }
   let terminalState: string | undefined
   const prisma = {
+    devSessionSlot: { findUnique: async () => null },
     $executeRaw: async () => 1,
     $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback(prisma),
     executorCommand: {
@@ -357,6 +361,7 @@ test('an exited coding receipt moves only its exact session to attention', async
   }
   let terminalState: string | undefined
   const prisma = {
+    devSessionSlot: { findUnique: async () => null },
     $executeRaw: async () => 1,
     $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback(prisma),
     executorCommand: {

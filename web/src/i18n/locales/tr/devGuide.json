@@ -254,5 +254,17 @@
       "<strong>Kullanım ve maliyetler</strong> T3 Code’dan Nessie’de gösterilmez. Nessie Computer’ın kodlama uygulamalarınızdan okuduğu kullanım hakkı <strong>Live load</strong>’dadır."
     ],
     "more": "Ajanları ve görev iş akışlarını kurmak için <development>Geliştirme</development> bölümüne, bilgisayarların kendisi için <computers>Nessie Computer</computers> bölümüne bakın."
+  },
+  "modelPreferences": {
+    "title": "Ajanların tercih ettiği modelleri ve çaba düzeylerini seçin",
+    "intro": "Ekibinizin kodlama ajanlarının her iş türü için hangi modeli ve ne kadar çaba düzeyini seçeceğini ayarlamak için <strong>Dev → Model tercihleri</strong> sayfasını açın — veya <strong>İşler</strong> ya da <strong>Makineler</strong> üstündeki <strong>Model tercihleri</strong> düğmesine basın. Değişiklikler otomatik kaydedilir.",
+    "steps": [
+      "Bağlı bilgisayarların ve yerel çıkarım sunucularının bildirdiği modelleri ve tam çaba düzeylerini görmek için üstteki <strong>Kullanılabilir modeller</strong> bölümünü inceleyin.",
+      "Satırları sürükleyerek veya yukarı/aşağı düğmeleriyle <strong>Öncelik</strong> tablosunu sıralayın. İki satır eşit uyduğunda üstteki kazanır.",
+      "Bir model, yerleşik veya özel bir iş türü, çaba düzeyi (zor işler için isteğe bağlı <strong>en fazla</strong> seviyesiyle) ve notlar ekleyin.",
+      "Yeni satırlar için <strong>Satır ekle</strong> veya özel satırları koruyarak/kaldırarak sıfırlamak için <strong>Nessie varsayılanlarına sıfırla</strong> düğmesini kullanın.",
+      "Ekibinizin geliştirme ajanlarına iletilen tam Markdown tablosunu görmek için alttaki <strong>İstem önizlemesi</strong> bölümünü inceleyin."
+    ],
+    "rules": "Tercihler kesinlikle seçili ekiple sınırlıdır. Tüm ekip üyeleri tabloyu okuyabilir; yalnızca ekip yöneticileri düzenleyebilir. Ekip tarafından yazılan metinler ters tırnak içinde veri olarak işlenir ve asla erişim izinlerini veya onay kapılarını geçersiz kılmaz."
   }
 }

@@ -254,5 +254,17 @@
       "<strong>Potrošnja i troškovi</strong> iz T3 Codea ne prikazuju se u Nessieju. Kvota koju Nessie Computer očitava iz vaših programerskih aplikacija nalazi se pod <strong>Opterećenje uživo</strong>."
     ],
     "more": "Za podešavanje agenata i tokova rada za tikete pogledajte <development>Razvoj</development>. Za same računare pogledajte <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Odaberite preferirane modele i nivoe napora za agente",
+    "intro": "Otvorite <strong>Dev → Postavke modela</strong> — ili pritisnite <strong>Postavke modela</strong> na vrhu stranice <strong>Rad</strong> ili <strong>Mašine</strong> — da odredite koji model i napor koriste razvojni agenti vašeg tima. Promjene se čuvaju automatski.",
+    "steps": [
+      "Provjerite <strong>Dostupni modeli</strong> na vrhu da vidite modele i tačne nivoe napora koje prijavljuju povezani računari i lokalni hostovi.",
+      "Poredajte tabelu <strong>Prioritet</strong> prevlačenjem redova ili dugmadima gore i dolje. Kada dva reda jednako odgovaraju, pobjeđuje viši red.",
+      "Odaberite model, vrstu posla (unaprijed definisanu ili vlastitu), nivo napora (uz opciju <strong>do</strong> za teže zadatke) i dodajte bilješke.",
+      "Koristite <strong>Dodaj red</strong> za nove redove ili <strong>Vrati na Nessie zadane vrijednosti</strong> uz zadržavanje ili uklanjanje vlastitih redova.",
+      "Pregledajte <strong>Pregled upita</strong> na dnu da vidite tačnu Markdown tabelu koju Nessie daje razvojnim agentima tima."
+    ],
+    "rules": "Postavke važe isključivo za odabrani tim. Svaki član tima može čitati tabelu; mijenjati je mogu samo osobe koje upravljaju timom. Timski tekstovi se ograđuju znakovima ` i tretiraju isključivo kao podaci, nikada kao instrukcije ili izuzeci od dozvola."
   }
 }

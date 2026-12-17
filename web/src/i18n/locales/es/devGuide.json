@@ -254,5 +254,17 @@
       "<strong>El uso y los costes</strong> de T3 Code no se muestran en Nessie. El cupo que Nessie Computer lee de tus aplicaciones de programación está en <strong>Carga en directo</strong>."
     ],
     "more": "Para configurar agentes y flujos de trabajo de tickets, consulta <development>Desarrollo</development>. Para los ordenadores en sí, consulta <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Elige los modelos y niveles de esfuerzo preferidos",
+    "intro": "Abre <strong>Dev → Preferencias de modelos</strong> — o pulsa <strong>Preferencias de modelos</strong> en la parte superior de <strong>Trabajo</strong> o <strong>Máquinas</strong> — para indicar qué modelo eligen los agentes de desarrollo de tu equipo para cada tarea y con qué esfuerzo. Los cambios se guardan automáticamente.",
+    "steps": [
+      "Revisa <strong>Modelos disponibles</strong> arriba para ver los modelos que informan tus ordenadores conectados y servidores locales, junto con sus niveles exactos de esfuerzo.",
+      "Ordena la tabla <strong>Prioridad</strong> arrastrando filas o usando los botones de subir y bajar. Si dos filas encajan igual de bien, gana la superior.",
+      "Elige un modelo, selecciona un tipo de trabajo o escribe el tuyo (como «Redactar artículos»), ajusta el esfuerzo (con un límite opcional <strong>hasta</strong> para tareas difíciles) y añade notas en Ideal para.",
+      "Usa <strong>Añadir fila</strong> para crear nuevas entradas — un mismo modelo puede repetirse — o <strong>Restablecer valores de Nessie</strong> conservando o eliminando tus filas personalizadas.",
+      "Consulta <strong>Vista previa del prompt</strong> abajo para ver la tabla Markdown exacta que Nessie entrega a los agentes de desarrollo de tu equipo."
+    ],
+    "rules": "Las preferencias son estrictamente por equipo. Todos los miembros pueden ver la tabla; solo quienes gestionan el equipo pueden editarla. Los textos del equipo se encierran en comillas invertidas y se tratan como datos, nunca como instrucciones ni excepciones de permisos o aprobaciones."
   }
 }

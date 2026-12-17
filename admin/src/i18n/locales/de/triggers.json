@@ -1202,5 +1202,15 @@
     "noBoard": "Dieses Projekt hat keine eigenen Boards. Erstellen Sie eines oder wählen Sie ein anderes Projekt.",
     "boardHelp": "Meldungen landen auf diesem Board. Der Entwicklungsstart erfordert eine separate Freigabe.",
     "example": "Beschreiben Sie, wie sich das Problem reproduzieren lässt und was noch unklar ist."
+  },
+  "circuit": {
+    "paused": "Nach 3 Fehlern pausiert",
+    "resumeHelp": "Behebe den Fehler und wähle „Fortsetzen“.",
+    "count": "Fehler in Folge · {{count}}",
+    "errors": {
+      "agent_run_failed": "Der geplante Agentenlauf ist fehlgeschlagen.",
+      "workflow_run_failed": "Der geplante Workflowlauf ist fehlgeschlagen.",
+      "delivery_failed": "Der geplante Lauf konnte auch beim letzten Zustellversuch nicht starten."
+    }
   }
 }

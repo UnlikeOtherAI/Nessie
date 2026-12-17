@@ -1,6 +1,8 @@
+import { checkTicketIsolation, isolationScenarios } from './dev-ticket-isolation.js'
 import { registerTicketSpecialistTests } from './dev-ticket-specialist-turns.js'
 import { createWakeWriter, checkWithdrawnLaunch } from './dev-ticket-withdrawal.js'
-import { fixtureRoute, fixtureRead, fixtureStart, replayWriter } from './dev-ticket-writer.js'
+import { catalog, fixtureRoute, fixtureRead, fixtureStart, replayWriter } from './dev-ticket-writer.js'
+import { bindFixtureDevHost } from './dev-verified-host.js'
 import assert from 'node:assert/strict'
 import { observeTicketDeliveryLocks } from './ticket-delivery-locks.js'
 import { randomUUID } from 'node:crypto'
@@ -92,16 +94,6 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     return { ...ctx, actorContext, channel: { ...ctx.channel, id: channelId }, consumedSources,
       run: { id, threadId, messageId, interactive: true } }
   }
-  const catalog = (calls: unknown[]) => async () => new DevT3Client(async (tool, args) => {
-    calls.push([tool, args])
-    if (tool === 't3_project_read' && args.projectId !== 'demo') return { isError: true, content: [],
-      structuredContent: { code: 'invalid_request', message: 'The project was not found.' } }
-    const structuredContent = tool === 't3_project_list' ? { projects: [{ id: 'demo', title: 'Demo' }], nextCursor: null }
-      : tool === 't3_project_read' ? { id: 'demo', defaultModelSelection: { instanceId: 'codex', model: 'fixture' } }
-      : { providers: [{ providerInstanceId: 'codex', driverKind: 'codex', models: [{ id: 'fixture' }],
-        canRunChildTask: true, constraints: [] }] }
-    return { isError: false, content: [], structuredContent }
-  }, async () => {})
   const readiness = async (context: typeof ctx, args: Record<string, unknown>, calls: unknown[]) =>
     JSON.parse((await runDevT3Readiness(context, args, catalog(calls))).outputPreview!)
   it('offers the setup route without launch access and hides a missing grant', async () => {
@@ -131,6 +123,13 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     assert.equal(result.success, false)
     assert.match(result.output, /No access/)
   })
+  for (const scenario of isolationScenarios) {
+    it('checks project isolation at ' + scenario, { timeout: 5000 }, async () => {
+      await grant(true)
+      try { await checkTicketIsolation(seed, ctx, taskId, environmentId, scenario) }
+      finally { await grant(false) }
+    })
+  }
   it('retains a traceable delegated project receipt on the next ticket turn', async () => {
     await grant(true)
     await checkTicketReceipt(ctx, environmentId, taskId, seed.editorId)
@@ -154,9 +153,9 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const [env] = result.environments
     assert.equal(env.environmentId, environmentId)
     assert.equal(env.nessieAdmission, undefined)
-    assert.equal(env.userDecision.projectDefault.model, 'fixture')
-    assert.deepEqual(calls, [['t3_project_list', { cursor: 0, limit: 50 }],
-      ['orchestrator_capabilities', {}], ['t3_project_read', { projectId: 'demo' }]])
+    assert.equal(env.reason, 't3_repository_webhook_required')
+    assert.equal(env.nextStep, 'verify_project_repository_webhook')
+    assert.deepEqual(calls, [['orchestrator_capabilities', {}]])
     assert.deepEqual(owner.consumedSources.list(), [
       { scopeType: 'dev_section', scopeId: seed.teamId }, { scopeType: 'user', scopeId: seed.editorId },
       { scopeType: 'project', scopeId: seed.projectId },
@@ -166,12 +165,12 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const withStart = { ...owner, resolvedBuiltinToolIds: new Set(['dev_thread_start']) }
     assert.equal((await readiness(withStart, args, [])).environments[0].nessieAdmission, undefined)
     await assert.rejects(runDevThread('dev_thread_start', start(), withStart), /No access/)
-    await assert.rejects(readiness(owner, {}, calls), /No access/)
+    assert.equal((await readiness(owner, {}, [])).projectId, seed.projectId)
     await assert.rejects(readiness(owner, { projectId: randomUUID() }, calls), /No access/)
     await assert.rejects(readiness({ ...owner, run: { ...owner.run, interactive: false } }, args, calls), /No access/)
     await prisma.message.update({ where: { id: owner.run.messageId }, data: { metadata: {} } })
     await assert.rejects(readiness(owner, args, calls), /No access/)
-    assert.equal(calls.length, 3)
+    assert.equal(calls.length, 1)
     await grant(false)
   })
   it('refuses other people even with full project access and an effective agent grant', async () => {
@@ -179,7 +178,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const userId = seed.outsiderId
     const calls: unknown[] = []
     const result = await readiness(await setup(userId), { projectId: seed.projectId }, calls)
-    assert.equal(result.state, 'not_granted')
+    assert.equal(result.state, 'no_environment')
     assert.deepEqual(result.environments, [])
     assert.deepEqual(calls, [])
     await grant(false)
@@ -195,7 +194,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     await assert.rejects(readiness({ ...dm, actorContext: { ...dm.actorContext,
       actionContext: { ...dm.actorContext.actionContext,
         effectiveUserId: UserIdSchema.parse(seed.outsiderId) } } }, args, calls), /No access/)
-    assert.equal(calls.length, 2)
+    assert.equal(calls.length, 1)
     await grant(false)
   })
   it('counts only launched, nonfailed links in this project and rechecks the chosen model', async () => {
@@ -224,14 +223,14 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const context = await setup()
     await assert.rejects(readiness(context, { projectId: other.id }, calls), /No access/)
     const unlisted = await readiness(context, { projectId, t3ProjectId: 'other' }, calls)
-    assert.equal(unlisted.environments[0].reason, 'project_unlisted')
-    assert.equal(calls.length, 3)
+    assert.equal(unlisted.environments[0].reason, 't3_repository_webhook_required')
+    assert.equal(calls.length, 1)
     const result = await readiness(context, { projectId }, calls)
     const [env] = result.environments
     const [choice] = env.choices
     assert.deepEqual(choice.models[0].recordedLaunches, { count: 2, latestAt: startedAt.toISOString() })
     const selection = { environmentId, t3ProjectId: 'demo', choiceId: choice.choiceId, model: 'fixture', observedAt: env.observedAt, reason: 'Fix' }
-    assert.equal((await readiness(context, { projectId, selection }, calls)).preflight.catalogMatch, true)
+    assert.equal((await readiness(context, { projectId, selection }, calls)).preflight.refusal, 'project_unknown')
     assert.equal(calls.filter(call => Array.isArray(call) && call[0] === 'orchestrator_capabilities').length, 3)
     const offline = JSON.parse((await runDevT3Readiness(context, { projectId, selection },
       async () => { throw new Error('private@example.test') })).outputPreview!)
@@ -416,7 +415,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     const connect = async () => ({ client, credentialDigest: 'first' })
     const capacity = async () => JSON.parse((await runDevMachines(context, connect, routes)).outputPreview!)
     assert.deepEqual((await capacity()).unassignedEnvironments,
-      [{ id: environmentId, projects: [] }])
+      [{ id: environmentId, projects: [], repositoryCheckout: 'unknown' }])
     const elsewhere = await prisma.team.create({ data: { projectId: seed.projectId, name: 'Elsewhere' } })
     const external = await prisma.mcpServerInstance.create({ data: { organizationId, accountLabel: 'Other team',
       catalogEntryId: DEV_T3_CATALOG_ID,
@@ -433,7 +432,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     assert.ok(!JSON.stringify(await capacity()).includes(outside.id))
     const outsider = { ...context, channel: { ...context.channel, owningTeamId: elsewhere.id } }
     await assert.rejects(runDevMachines(outsider, connect), /No access/)
-    await prisma.devEnvironment.update({ where: { id: environmentId }, data: { teamId, machineId: host.id } })
+    await bindFixtureDevHost(prisma, environmentId, host.id)
     await prisma.devTicketPlacement.create({ data: { taskId, pinnedMachineId: other.id, setByUserId: seed.editorId } })
     const offer = await capacity()
     const owner = await setup()
@@ -451,6 +450,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     assert.deepEqual(sameHost.machineQuotas, [{ machineId: host.id, provider: 'codex', bucket: 'unknown',
       shared: 'unknown', checkedAt: null }])
     assert.equal(offer.machines.find((m: { id: string }) => m.id === host.id).environments[0].id, environmentId)
+    assert.equal(offer.machines.find((m: { id: string }) => m.id === host.id).repositoryCheckout, 'matched')
     assert.equal(offer.catalogue, 'ticket-placement/v1')
     assert.doesNotMatch(JSON.stringify(offer), /"load"|"allowances"|"remainingPercent"|Dev host/)
     assert.equal(offer.placement.pinnedMachineId, other.id)

@@ -2268,6 +2268,10 @@ model OrganizationMember {
   @@map("organization_members")
 }
 model Project {
+  liveVerificationRequired Boolean @default(false) @map("live_verification_required")
+  liveVerificationTarget Json? @map("live_verification_target")
+  liveVerificationTargetRevision Int @default(0) @map("live_verification_target_revision")
+  ticketIsolation DevTicketIsolation?
   projectSetupReferences ProjectSetupReference[]
   nessieCalendars NessieCalendar[]
   archivedAt DateTime? @map("archived_at")
@@ -3197,6 +3201,7 @@ model TeamSectionRule {
 }
 
 model Team {
+  devT3LaunchRoutes DevT3LaunchRoute[]
   projectSetupReferences ProjectSetupReference[]
   pairedT3LaunchGrants T3PairedLaunchGrant[]
   sectionRules TeamSectionRule[]
@@ -6299,6 +6304,8 @@ model AgentTrigger {
   // `@@unique([userId, eventKey])`. A stuck state therefore never re-notifies,
   // while a genuine repeat failure after a repair does.
   healthRevision           Int                       @default(0) @map("health_revision")
+  consecutiveFailures      Int                       @default(0) @map("consecutive_failures")
+  lastScheduledFailure     String?                   @map("last_scheduled_failure")
   lastFiredAt              DateTime?                 @map("last_fired_at")
   nextRunAt                DateTime?                 @map("next_run_at")
   // The resolved project and board of a `ticket_changed` or `document_changed`
@@ -6391,6 +6398,7 @@ model AgentTriggerDelivery {
   payload                  Json                       @default("{}")
   /// Insert-time audience stamped by Postgres: team, a person ID, or null when unknown.
   historyAudience          String?                    @map("history_audience")
+  circuitOutcomeRecorded   Boolean                    @default(false) @map("circuit_outcome_recorded")
   errorMessage             String?                    @map("error_message")
   deliveredAt              DateTime?                  @map("delivered_at")
   // Delivery retry/backoff (sp-webhook). A `failed` delivery with
@@ -7991,6 +7999,12 @@ model ProjectSetupReference {
 }
 
 model Task {
+  liveVerificationRequired Boolean @default(false) @map("live_verification_required")
+  liveVerificationRevision Int @default(0) @map("live_verification_revision")
+  liveVerification Json? @map("live_verification")
+  liveVerificationAuthority Json? @map("live_verification_authority")
+  importedSourceId String? @map("imported_source_id") @db.Uuid
+  importedRepositoryId String? @map("imported_repository_id")
   ticketWriters DevTicketWriter[]
   briefRevision Int @default(0) @map("brief_revision")
   startGeneration Int @default(0) @map("start_generation")
@@ -8227,6 +8241,7 @@ model TaskChecklistStep {
 /// links (docs/standards/ticket-activity.md → "Ticket evals"). Ticking them all
 /// never moves the ticket; the board shows how many are ticked.
 model TaskEval {
+  liveVerification Json? @map("live_verification")
   id             String       @id @default(uuid()) @db.Uuid
   taskId         String       @map("task_id") @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
@@ -8346,10 +8361,23 @@ model DevSessionSlot {
   commandId  String @id @map("command_id") @db.Uuid
   executorId String @map("executor_id") @db.Uuid
   sessionId  String? @map("session_id")
+  launchKey  String? @map("launch_key")
   executor   Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
 
   @@index([executorId])
+  @@index([executorId, launchKey], map: "dev_session_slots_launch_key_idx")
   @@map("dev_session_slots")
+}
+
+model DevT3LaunchRoute {
+  teamId     String @map("team_id") @db.Uuid
+  requestKey String @map("request_key") @db.Uuid
+  executorId String @map("executor_id") @db.Uuid
+  commandId  String @unique @map("command_id") @db.Uuid
+  team       Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, requestKey])
+  @@map("dev_t3_launch_routes")
 }
 
 model DevTicketPlacement {
@@ -8401,6 +8429,7 @@ model Executor {
   t3ConnectObservedAt    DateTime?                       @map("t3_connect_observed_at")
   localMcp               Json?                           @map("local_mcp")
   monitorCiphertext     String?                         @map("monitor_ciphertext") @db.Text
+  devMonitorCiphertext  String?                         @map("dev_monitor_ciphertext") @db.Text
   monitorObservedAt     DateTime?                       @map("monitor_observed_at")
   monitorRequestedUntil DateTime?                       @map("monitor_requested_until")
   localMcpObservedAt     DateTime?                       @map("local_mcp_observed_at")
@@ -9262,6 +9291,9 @@ model ExecutorT3NativeAlias {
 
 /// Broker idempotency, never a substitute for the engine's atomic command receipt.
 model ExecutorT3CommandReceipt {
+  launchThreadId String? @map("launch_thread_id")
+  launchScope Json? @map("launch_scope")
+  launchOfferedAt DateTime? @map("launch_offered_at") @db.Timestamptz(6)
   executorId String @map("executor_id") @db.Uuid
   environmentId String @map("environment_id")
   commandId String @map("command_id")
@@ -9316,6 +9348,8 @@ model SessionSecretSaveClaim {
 
 /// Bounded encrypted mutation spool. Answers use ExecutorSessionAction's existing one-use sealing.
 model ExecutorT3Delivery {
+  /// Positive evidence retained when expiry erases an attempt that never left the queue.
+  expiredUnoffered Boolean @default(false) @map("expired_unoffered")
   executorId String @map("executor_id") @db.Uuid
   environmentId String @map("environment_id")
   correlationId String @map("correlation_id")
@@ -14727,6 +14761,8 @@ enum AgentAccessScope {
   /// Create and change agents and their sub-agents. Never granted unless the
   /// person ticks it (docs/standards/paired-agents.md).
   agents_write
+  approvals_read
+  approvals_write
   /// See the team's calendar as far as each person shows it, and the person's
   /// own working hours and time off.
   calendar_read
@@ -20988,14 +21024,39 @@ model FinancePeriodEvidence {
   @@map("finance_period_evidence")
 }
 
+/// Presence requires an isolated ticket writer, including during key rotation or suspension.
+/// The credential itself lives in the existing encrypted MCP store.
+model DevTicketIsolation {
+  project        Project @relation(fields: [projectId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  projectId      String @id @map("project_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId         String @map("team_id") @db.Uuid
+  environmentId  String @unique @map("environment_id") @db.Uuid
+  machineId      String @unique @map("machine_id") @db.Uuid
+  revision       String @unique @db.Uuid
+  configDigest   String @map("config_digest")
+  root           String
+  host           String
+  repository     String
+  repositoryId   String @map("repository_id")
+  kind           String
+  login          String
+  secretRef      String? @unique @map("secret_ref")
+
+  @@unique([machineId, root])
+  @@unique([host, repositoryId])
+  @@map("dev_ticket_isolations")
+}
+
 model DevEnvironment {
   id             String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   teamId         String @map("team_id") @db.Uuid
-  instanceId     String? @unique @map("instance_id") @db.Uuid
+  instanceId     String? @map("instance_id") @db.Uuid
   machineId      String? @map("machine_id") @db.Uuid
 
   @@unique([id, organizationId, teamId])
+  @@unique([instanceId, organizationId, teamId], map: "dev_environments_selected_instance_key")
   @@index([organizationId, teamId], map: "dev_environments_team_idx")
   @@map("dev_environments")
 }
@@ -21364,4 +21425,22 @@ model WorkflowCommandReceipt {
   result Json
   @@id([teamId, actorId, key])
   @@map("workflow_command_receipts")
+}
+
+/// One scoped, replay-safe challenge for a synthetic ticket in the configured live sandbox.
+model LiveVerificationChallenge {
+  keyHash String @id @map("key_hash")
+  taskId String @map("task_id") @db.Uuid
+  evalId String @map("eval_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  projectId String @map("project_id") @db.Uuid
+  targetRevision Int @map("target_revision")
+  evalRevision Int @map("eval_revision")
+  deployedSha String @map("deployed_sha")
+  scratchId String @map("scratch_id") @db.Uuid
+  expiresAt DateTime @map("expires_at")
+  finishedAt DateTime? @map("finished_at")
+
+  @@index([expiresAt])
+  @@map("live_verification_challenges")
 }

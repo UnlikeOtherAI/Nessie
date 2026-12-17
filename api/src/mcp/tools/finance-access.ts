@@ -197,6 +197,12 @@ const runFinanceTool = async (context: McpToolContext, tool: FinanceTool, input:
   }
   // Nothing may be awaited between these checks and the answer.
   try {
+    // The audit write can outlive the original receipt. Re-admit its exact
+    // proof before checking the answer, even when an inner read renewed it.
+    const delivery = await prepareActorHumanAuthority(humanAuthority, actorContext)
+    if (!delivery.actorContext) throw new FinanceNativeAccessError(
+      delivery.decision.status === 'unavailable' ? 'authority_unavailable' : 'authority_denied')
+    session.actor = delivery.actorContext
     for (const check of checks) await check()
     await requireStillAdmitted(session, requiredScopes)
   } catch (error) {

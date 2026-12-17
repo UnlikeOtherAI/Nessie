@@ -216,12 +216,20 @@ export const DevPlacementViewSchema = z.object({
 }).strict()
 export type DevPlacementView = z.infer<typeof DevPlacementViewSchema>
 
+const repositoryCheckout = z.enum(['matched', 'unknown']).optional()
+const omitted = z.number().int().nonnegative().optional()
 export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true, projects: true }).extend({
+  repositoryCheckout,
+  projectsOmitted: omitted,
+  workspacesOmitted: omitted,
   writer: z.object({ requestKey: z.string().uuid(), sessionId: z.string().uuid() }).optional(),
   workspaces: z.array(z.object({
-    t3ProjectId: z.string(), installed: z.array(z.string()), choices: z.array(z.object({
-      driver: z.string(), choiceId: z.string(), models: z.array(z.object({
+    t3ProjectId: z.string(), installed: z.array(z.string()), choicesOmitted: omitted,
+    nextModelOffset: omitted, choices: z.array(z.object({
+      driver: z.string(), choiceId: z.string(), modelsOmitted: omitted, models: z.array(z.object({
         model: z.string(), effortOptionId: z.string().nullable(), efforts: z.array(z.string()),
+        options: z.array(z.object({ id: z.string(), values: z.array(z.union([z.string(), z.boolean()])) })).optional(),
+        optionsOmitted: omitted,
       })),
     })),
   })).optional(),
@@ -233,29 +241,69 @@ export const DevT3SelectionSchema = z.object({
   reason: z.string().trim().min(1).max(300), observedAt: time,
 }).strict()
 export const DevT3ReadinessInputSchema = z.object({
-  projectId: z.string().uuid().optional().describe('Nessie project ID. Required for setup. Ticket runs cannot read readiness.'),
+  projectId: z.string().uuid().optional().describe('Nessie project ID for project-specific history. A direct conversation can check team registrations without it.'),
   environmentId: z.string().uuid().optional(), t3ProjectId: z.string().min(1).max(200).optional(),
   announced: z.array(t3Model).max(20).optional(), selection: DevT3SelectionSchema.optional(),
 }).strict()
 export type DevT3ReadinessInput = z.infer<typeof DevT3ReadinessInputSchema>
+
+export const DevMachinesInputSchema = z.object({
+  projectId: z.string().uuid().optional(),
+  machineOffset: z.number().int().min(0).max(200).optional()
+    .describe('Use nextMachineOffset from the previous dev_machines report.'),
+  machineId: z.string().uuid().optional().describe('Inspect the launch details for one listed Computer.'),
+  environmentId: z.string().uuid().optional().describe('Inspect one granted environment after catalogue shortening.'),
+  t3ProjectId: z.string().min(1).max(200).optional().describe('Inspect one T3 project within environmentId.'),
+  modelOffset: z.number().int().nonnegative().safe().optional()
+    .describe('For a ticket, name environmentId and t3ProjectId and use 0 or nextModelOffset to page through models.'),
+}).strict()
+export type DevMachinesInput = z.infer<typeof DevMachinesInputSchema>
 export type DevT3Selection = z.infer<typeof DevT3SelectionSchema>
 
+const devHostFacts = {
+  localT3: z.enum(['available', 'unavailable', 'unknown']).optional(),
+  memoryFreeBytes: bytes.nullable().optional(),
+  activeT3Sessions: z.number().int().nonnegative().nullable().optional(),
+  standaloneT3: z.object({ available: z.boolean(), reason: z.string().nullable() }).optional(),
+  toolchain: z.record(z.string(), z.enum(['available', 'missing', 'unknown'])).nullable().optional(),
+}
+
+export const StandaloneT3RepositoryStatusSchema = z.object({
+  code: z.enum(['ready', 't3_repository_webhook_required', 't3_repository_selection_required']),
+  nextStep: z.enum(['check_t3_checkout', 'verify_project_repository_webhook', 'choose_verified_repository']),
+  message: z.string(),
+  repositories: z.array(z.object({ repository: z.string(), baseRef: z.string() })),
+  repositoriesTruncated: z.boolean(),
+  repositoriesOmitted: z.number().int().nonnegative(),
+})
+
+const capacityOmissions = {
+  machinesOmitted: omitted,
+  nextMachineOffset: z.number().int().nonnegative().optional(),
+  unassignedEnvironmentsOmitted: omitted,
+}
+
 export const DevAgentCapacitySchema = z.object({
+  ...capacityOmissions,
   machines: z.array(DevMachineSchema.pick({ id: true, label: true, sessions: true, now: true, load: true }).extend({
-    kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(), allowances: z.array(DevAllowanceSchema),
+    ...devHostFacts, kind: DevMachineKindSchema, platform: DevPlatformSchema.nullable(),
+    allowances: z.array(DevAllowanceSchema), allowancesOmitted: omitted, toolchainOmitted: omitted,
+    repositoryCheckout, environmentsOmitted: omitted,
     environments: z.array(DevCapacityEnvironmentSchema),
   })),
   unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),
   placement: DevPlacementSchema.nullable(),
+  standaloneRepository: StandaloneT3RepositoryStatusSchema.optional(),
 }).strict()
 
 // Ticket runs receive a projection of admission facts only. Strip private labels,
 // load, subscription records, raw capacities and any fields added to telemetry.
 export const TicketPlacementCatalogueSchema = z.object({
   catalogue: z.literal('ticket-placement/v1'),
+  ...capacityOmissions,
   machines: z.array(z.object({ id: z.string().uuid(), platform: DevPlatformSchema.nullable(),
     now: z.object({ sessions: DevUseNowSchema, builds: DevUseNowSchema }),
-    environments: z.array(DevCapacityEnvironmentSchema) })),
+    repositoryCheckout, environmentsOmitted: omitted, environments: z.array(DevCapacityEnvironmentSchema) })),
   unassignedEnvironments: z.array(DevCapacityEnvironmentSchema),
   placement: DevPlacementSchema.nullable(),
 })

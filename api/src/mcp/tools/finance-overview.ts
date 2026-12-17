@@ -137,21 +137,21 @@ const attempt = async (run: () => Promise<unknown>) => {
 }
 
 const overview = async (session: FinanceToolSession) => {
-  const { actor, finance, scope } = session
+  const { finance, scope } = session
   const clientsLent = session.context.scopes.includes('clients_read')
   return {
     ...scope,
     page: await financePageUrl(session, 'home'),
     mayPrepare: session.context.scopes.includes('finance_write'),
     // The invoice ledger id and the native views this connection may use.
-    invoicing: await attempt(() => readCurrentSource(session, () => finance.native().readContext(actor),
+    invoicing: await attempt(() => readCurrentSource(session, () => finance.native().readContext(session.actor),
       value => [value.ledger, value.admittedActions])),
     cash: await attempt(() => guardFinance(session, FINANCE_CASH_VIEW,
       () => readCashOverview(session.context.prisma, scope))),
-    drafts: await attempt(() => readCurrentSource(session, () => finance.drafts().capabilities(actor),
+    drafts: await attempt(() => readCurrentSource(session, () => finance.drafts().capabilities(session.actor),
       value => value)),
     clients: clientsLent ? await attempt(() => readCurrentSource(session,
-      () => finance.clients().capabilities(actor),
+      () => finance.clients().capabilities(session.actor),
       value => value.state === 'ready' ? [value.state, value.binding] : [value.state]))
       : { code: 'FINANCE_CLIENTS_SCOPE_MISSING', error: 'Clients also needs the Read Clients permission.' },
   }

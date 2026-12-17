@@ -41,6 +41,7 @@ import {
   type ParentReadable,
   type TaskHierarchyError,
 } from './task-hierarchy.js'
+import { isLiveCompletionDenied, type LiveVerificationTransport } from './ticket-live-verification-state.js'
 import { isProjectTaskTransitionValid, requiresTicketDelivery } from './project-task-status.js'
 import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-source-writeback.js'
 import { dropStalePlacements } from './project-task-move.js'
@@ -342,7 +343,7 @@ export const createProjectTask = async (
 }
 
 export type ProjectTaskTransitionError = {
-  error: 'NOT_FOUND' | 'INVALID_TRANSITION' | 'SOURCE_MANAGED_COLUMN_REQUIRED'; from?: TaskStatus
+  error: 'NOT_FOUND' | 'INVALID_TRANSITION' | 'SOURCE_MANAGED_COLUMN_REQUIRED' | 'LIVE_VERIFICATION_REQUIRED'; from?: TaskStatus
 } | BoardSourceWriteBackError
 
 export const transitionProjectTask = async (
@@ -360,6 +361,7 @@ export const transitionProjectTask = async (
     unattended?: boolean
     /** The authenticated door, stamped by the caller's auth layer; absent ⇒ `system`. */
     origin?: TaskEventOrigin
+    liveVerificationTransport?: LiveVerificationTransport
   },
   writeBack?: BoardSourceWriteBack,
 ): Promise<ProjectTaskRecord | ProjectTaskTransitionError> => {
@@ -371,6 +373,10 @@ export const transitionProjectTask = async (
     },
   })
   if (!existing) return { error: 'NOT_FOUND' }
+  if (input.status === 'done' && await isLiveCompletionDenied(prisma, input.taskId,
+    existing.externalLink ? { transport: input.liveVerificationTransport } : undefined)) {
+    return { error: 'LIVE_VERIFICATION_REQUIRED' }
+  }
   if (parseLinearBoardConfig(existing.externalLink?.source.linearBoardConfig)) {
     return { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' }
   }
@@ -394,6 +400,10 @@ export const transitionProjectTask = async (
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
   const task = await prisma.$transaction(async (tx) => {
     await lockTicketForWork(tx, input.taskId)
+    if (input.status === 'done' && await isLiveCompletionDenied(tx, input.taskId,
+      { transport: input.liveVerificationTransport })) {
+      return { error: 'LIVE_VERIFICATION_REQUIRED' as const }
+    }
     if (!existing.externalLink && input.status === 'done' && await requiresTicketDelivery(tx, input.taskId, input.origin)) {
       return null
     }

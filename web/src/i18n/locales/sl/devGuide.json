@@ -254,5 +254,17 @@
       "<strong>Poraba in stroški</strong> iz T3 Code se v Nessie ne prikazujejo. Kvota, ki jo Nessie Computer odčita iz vaših programerskih aplikacij, je pod <strong>Obremenitev v živo</strong>."
     ],
     "more": "Za nastavitev agentov in delovnih tokov za naloge glejte <development>Razvoj</development>. Za same računalnike glejte <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Izberite prednostne modele in ravni truda za agente",
+    "intro": "Odprite <strong>Dev → Nastavitve modelov</strong> — ali pritisnite <strong>Nastavitve modelov</strong> na vrhu strani <strong>Delo</strong> ali <strong>Stroji</strong> — da določite, kateri model in raven truda izberejo razvojni agenti vaše ekipe. Spremembe se shranjujejo samodejno.",
+    "steps": [
+      "Zgoraj pod <strong>Razpoložljivi modeli</strong> preverite modele in natančne ravni truda, ki jih poročajo povezani računalniki in lokalni gostitelji.",
+      "Razvrstite tabelo <strong>Prioriteta</strong> z vlečenjem vrstic ali gumboma gor/dol. Pri enakem ujemanju zmaga višja vrstica.",
+      "Izberite model, vgrajeno ali lastno vrsto dela, raven truda (z izbirno mejo <strong>do</strong> za zahtevnejše naloge) in dodajte opombe.",
+      "Uporabite <strong>Dodaj vrstico</strong> za nove vrstice ali <strong>Ponastavi na privzeto Nessie</strong> z ohranitvijo ali odstranitvijo lastnih vrstic.",
+      "Spodaj v <strong>Predogledu poziva</strong> preverite natančno tabelo Markdown, ki jo prejmejo razvojni agenti ekipe."
+    ],
+    "rules": "Nastavitve veljajo izključno za izbrano ekipo. Tabelo lahko bere vsak član, urejajo pa jo le skrbniki ekipe. Besedila ekipe so obdana z obrnjenimi opuščaji kot podatki in nikoli ne preglasijo dovoljenj ali odobritev."
   }
 }

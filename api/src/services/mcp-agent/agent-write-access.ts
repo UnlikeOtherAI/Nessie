@@ -10,14 +10,14 @@ import { readAgentTeamState } from './agent-teams.js'
  * supplied this team's roles for this call. Never renew a grant under the lock.
  */
 export const recheckAgentTeamAccess = async (
-  tx: Prisma.TransactionClient, actor: AuthorizedActionContext, scope: AgentAccessScope,
+  tx: Prisma.TransactionClient, actor: AuthorizedActionContext, ...scopes: AgentAccessScope[]
 ): Promise<AuthorizedActionContext | null> => {
   const { agentCredentialId: credentialId, uoaIdentity: identity } = actor.actionContext
   const { organizationId, teamId, projectId } = actor.tenant
   const userId = actor.actor.actorId
   if (!credentialId || !teamId || !projectId) return null
   const state = await readAgentCredentialState(tx, { id: credentialId })
-  if (!state.ok || !state.policy.scopes.includes(scope)) return null
+  if (!state.ok || scopes.some(scope => !state.policy.scopes.includes(scope))) return null
   const { credential } = state
   if (credential.userId !== userId || credential.blockedOrgIds.includes(organizationId)) return null
 

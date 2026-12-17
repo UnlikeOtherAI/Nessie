@@ -341,6 +341,9 @@ export const runTicketMoveTool = async (
     if (moved.error === 'COLUMN_NOT_FOUND') {
       throw new Error('Column not found in this ticket’s project. Read the board first.')
     }
+    if (moved.error === 'LIVE_VERIFICATION_REQUIRED') {
+      throw new Error('Done is available after the live check passes.')
+    }
     if (moved.error === 'INVALID_TRANSITION') {
       throw new Error(`Cannot move this ticket from ${moved.from ?? 'its current status'} into that column.`)
     }

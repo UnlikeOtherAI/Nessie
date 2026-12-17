@@ -4,6 +4,8 @@ import type { CodingSessionToolGateway } from '@nessie/executor-manage/coding-se
 
 import { pilotWorkflows, type SkillEvalArm } from './skill-eval.js'
 import type { McpToolDefinition } from './tool-context.js'
+import { approvalsSkill } from './skills/approvals.js'
+import { approvalTools } from './tools/approvals.js'
 import { agentsSkill } from './skills/agents.js'
 import { calendarSkill } from './skills/calendar.js'
 import { channelsInboxSkill } from './skills/channels-inbox.js'
@@ -22,6 +24,7 @@ import { clientsSignaturesSkill } from './skills/clients-signatures.js'
 import { buildsSkill } from './skills/builds.js'
 import { workflowV2Tools } from './tools/workflow-v2.js'
 import { devBuildTools } from './tools/dev-builds.js'
+import { devModelPreferencesTools } from './tools/dev-model-preferences.js'
 import { codingSessionsSkill } from './skills/coding-sessions.js'
 import { documentsSkill } from './skills/documents.js'
 import { financeBillingSkill } from './skills/finance-billing.js'
@@ -191,6 +194,10 @@ export const nessieMcpToolSections = (
   },
   ...tablesSection(features),
   {
+    id: 'approvals', domain: 'approvals', access: null, title: 'Approvals',
+    skill: approvalsSkill, workflows: [], tools: approvalTools(),
+  },
+  {
     id: 'agents', domain: 'agents', access: 'admin',
     title: 'Agents',
     skill: agentsSkill, workflows: [],
@@ -223,6 +230,7 @@ export const nessieMcpToolSections = (
       ...codingSessionTools(codingSessions),
       ...t3CatalogTools(catalogServices),
       ...retainedImportTools(),
+      ...devModelPreferencesTools(),
     ],
   },
   {

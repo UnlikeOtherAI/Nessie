@@ -164,5 +164,9 @@
       "Uloženie dossier v tomto pracovnom postupe vynecháva automatické zaradenie AI vektorov do fronty. Celé dossier zostáva dostupné cez odkazy na dokumenty tiketu/CRM a priame čítania. Textové časti a deterministické odkazy na dokumenty sa stále ukladajú; sémantické vyhľadávanie a automatické vybavovanie spomienok, ktoré potrebujú vynechané vektory, sa nesľubuje. Ide o obmedzenie konkrétnej operácie, nie o trvalý zákaz samostatne povolenej indexácie.",
       "Generatívna práca používa schválený lokálny kanál výskumníka bez záložného cloudu. Vektory a indexovanie nasadenia sú samostatná hranica spracovania. Sponzorovanie výskumníkovi nedáva práva posielať e-maily ani odosielať z odchádzajúcej pošty a nededí žiadne súkromné opravy ani pamäť koordinátora."
     ]
+  },
+  "failurePause": {
+    "title": "Pozastavenie po zlyhaniach",
+    "text": "Naplánovaný spúšťač sa po troch zlyhaniach za sebou pozastaví. Pozrite si chybu v časti Spúšťače a po oprave pokračujte."
   }
 }

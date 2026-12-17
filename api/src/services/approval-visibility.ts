@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { approvalInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { approvalInTeamWhere, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 
 /**
@@ -56,3 +56,16 @@ export const approvalAudienceWhere = (
   }
 }
 
+
+/** Unbound legacy rows only belong to this MCP team if their project does. */
+export const pairedApprovalWhere = (actor: AuthorizedActionContext): Prisma.ApprovalRequestWhereInput => {
+  const teamId = selectedTeamIdOf(actor.tenant)
+  return { AND: [
+    approvalVisibilityWhere(actor),
+    { OR: [
+      { channelId: { not: null } },
+      { teamId },
+      { teamId: null, project: { is: projectInTeamWhere(teamId) } },
+    ] },
+  ] }
+}

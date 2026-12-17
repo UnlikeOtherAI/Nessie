@@ -1,4 +1,4 @@
-import { selectedTeamIdOf } from '@nessie/db'
+import { memberCanUseTeamSection, selectedTeamIdOf } from '@nessie/db'
 import { getExecutorForManagement } from '@nessie/executor-manage'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
@@ -15,25 +15,41 @@ export function registerDevEnvironmentRoutes(app: FastifyInstance, deps: RouteDe
   const resolver = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
   const viewerFor = async (actor: AuthorizedActionContext) => {
     const teamId = selectedTeamIdOf(actor.tenant)
+    if (!actor.tenant.teamId || actor.actionContext.teamId && actor.actionContext.teamId !== teamId) return null
     const admission = await consumeActorHumanAuthority(prisma, actor)
     if (admission?.status !== 'allowed' || (admission.entitlements.kind === 'uoa'
       && !admission.entitlements.teamIds.includes(teamId))) return null
+    if (admission.entitlements.kind === 'local' && !await prisma.teamMember.count({
+      where: { teamId, userId: actor.actor.actorId },
+    })) return null
     return { organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
       uoaMembershipVerified: admission.entitlements.kind === 'uoa' }
+  }
+  const devViewerFor = async (actor: AuthorizedActionContext, reply: FastifyReply) => {
+    const viewer = await viewerFor(actor)
+    if (!viewer) {
+      sendApiError(reply, 403, 'FORBIDDEN', 'Membership in the selected team is required.')
+      return null
+    }
+    if (!await memberCanUseTeamSection(prisma, viewer.teamId, viewer.userId, 'dev')) {
+      sendApiError(reply, 403, 'FORBIDDEN', 'Ask a team administrator for access to Dev.')
+      return null
+    }
+    return viewer
   }
 
   app.get('/api/v1/executors/dev/environments', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
-    const viewer = await viewerFor(actor)
-    if (!viewer) return sendApiError(reply, 403, 'FORBIDDEN', 'Team access is required.')
+    const viewer = await devViewerFor(actor, reply)
+    if (!viewer) return reply
     return createApiResponse(DevEnvironmentsResponseSchema.parse(await devEnvironments(prisma, resolver, viewer)))
   })
 
   const mutate = async (actor: AuthorizedActionContext, reply: FastifyReply,
     change: Parameters<typeof changeEnvironment>[2]) => {
-    const viewer = await viewerFor(actor)
-    if (!viewer) return sendApiError(reply, 403, 'FORBIDDEN', 'Team access is required.')
+    const viewer = await devViewerFor(actor, reply)
+    if (!viewer) return reply
     if (change.action !== 'delete' && change.machineId
       && !await getExecutorForManagement(prisma, actor, change.machineId)) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Computer not found.')
@@ -44,9 +60,14 @@ export function registerDevEnvironmentRoutes(app: FastifyInstance, deps: RouteDe
       return createApiResponse(DevEnvironmentSchema.parse(await presentEnvironment(prisma, resolver, row, viewer)))
     } catch (error) {
       if (!(error instanceof DevAccessError)) throw error
+      if (error.code === 'REGISTRATION_UNAVAILABLE') return sendApiError(reply, 409, error.code,
+        'Connect T3 Code for the selected team in Dev → Machines, then choose Use for Dev.')
+      if (error.code === 'HOST_NOT_VERIFIED') return sendApiError(reply, 409, error.code,
+        'Open T3 Code on this Computer, enable T3 Connect and select the connection it reports.')
       return sendApiError(reply, error.code === 'NOT_FOUND' ? 404 : 409, error.code,
         error.code === 'NOT_FOUND'
-          ? 'Environment or computer not found.' : 'The connection cannot be changed in its current state.')
+          ? 'Environment or computer not found in the selected team.'
+          : 'Wait for this environment’s active sessions to finish before changing its Computer.')
     }
   }
 
