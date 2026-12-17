@@ -201,11 +201,14 @@ try {
       captures.push({ width, state, file }); console.log(`Captured ${file}`)
     }
     const visit = tab => page.goto(`${ADMIN_URL}/admin/agents/${agentId}?tab=${tab}`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
-    const section = async name => {
-      const tab = page.getByRole('tab', { name, exact: true })
-      if (await tab.count()) await tab.click()
-      else { await page.getByRole('button', { name: 'Agent sections', exact: true }).click()
-        await page.getByRole('option', { name, exact: true }).click() }
+    const section = async (tab, name) => {
+      if (['access', 'activity', 'memories'].includes(tab)) {
+        await page.getByRole('tab', { name: 'Advanced', exact: true }).click()
+        await page.getByTestId(`agent-advanced-${tab}`).click()
+      } else {
+        await page.getByRole('tab', { name, exact: true }).click()
+      }
+      await page.getByTestId(`agent-tab-${tab}`).waitFor()
     }
     holdRead = true
     await visit('instructions')
@@ -233,17 +236,19 @@ try {
       assert.equal(avatarRequests[0].systemPrompt, '', 'an available header action cannot use unreadable retired source')
       await avatarDialog.getByRole('button', { name: 'Close', exact: true }).click()
       for (const [tab, name] of otherTabs) {
-        await section(name); await page.getByTestId(`agent-tab-${tab}`).waitFor(); await capture(tab)
+        await section(tab, name); await capture(tab)
       }
-      await section('Settings')
+      await section('about', 'About')
       await page.getByRole('textbox', { name: 'Name', exact: true }).fill('The Sales Guy simulation')
       await page.getByRole('textbox', { name: 'Name', exact: true }).blur()
       await page.waitForTimeout(1_500)
       assert.ok(updates.length > 0)
       assert.ok(updates.every(input => !('systemPrompt' in input || 'speakingStyle' in input || 'instructionsVersion' in input)))
       await capture('settings')
-      await section('Activity'); await page.getByText('Right now', { exact: true }).waitFor(); await capture('activity')
-      await section('Instructions'); await restoreButton.waitFor()
+      await section('activity', 'Activity')
+      await page.getByTestId('agent-tab-activity').getByRole('heading', { name: 'Conversations', exact: true }).waitFor()
+      await capture('activity')
+      await section('about', 'About'); await restoreButton.waitFor()
       actor = actors[1]; await page.reload({ waitUntil: 'domcontentloaded' })
       await page.getByText('Ask the person who manages this agent to restore the required file.', { exact: true }).waitFor()
       assert.equal(await restoreButton.count(), 0); await capture('reader')
