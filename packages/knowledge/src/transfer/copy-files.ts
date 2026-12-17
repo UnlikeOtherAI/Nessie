@@ -29,7 +29,7 @@ export type TransferCopyFileOps = {
       uploaderId: string | null
       scope: { projectId?: string | null; teamId?: string | null; spaceId?: string | null }
       knowledgePageId?: string | null
-      attribution: unknown
+      attribution: never
       onStored?: OnStored
     },
   ): Promise<{ attachment: { id: string } } | null>
@@ -90,10 +90,10 @@ export const applyTransferCopyAttachments = async (
         scope,
         knowledgePageId: versionId ? null : item.newPageId,
         onStored,
-        attribution: input.attribution,
+        attribution: input.attribution as never,
       }
       const copied = 'bytes' in item
-        ? await files.store({ ...destination, attribution: input.attribution as never,
+        ? await files.store({ ...destination,
           body: Readable.from([item.bytes]), filename: item.filename,
           mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
         : await files.copy(item.sourceAttachmentId, destination)

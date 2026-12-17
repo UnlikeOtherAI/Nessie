@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 
-const filePage = (payload: { pageId: string; organizationId: string }) => ({
+const filePage = (payload: { pageId: string; organizationId: string }): Prisma.KnowledgePageWhereInput => ({
   id: payload.pageId, organizationId: payload.organizationId, kind: 'file', deletedAt: null,
 })
 
