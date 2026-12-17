@@ -1,11 +1,41 @@
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
-import type { DevTicketIsolation, Prisma } from '@prisma/client'
+import { retireT3Relay } from '../../../packages/executor-manage/src/t3-session/broker/retire.js'
+import { sweepT3Broker } from '../../../packages/executor-manage/src/t3-session/broker/sweep.js'
+import type { DevTicketIsolation, Prisma, PrismaClient } from '@prisma/client'
 import { requireIsolationDrain } from '@nessie/executor-manage'
 import { recordLaunchOffer, requireUnisolatedLaunch }
   from '../../../packages/executor-manage/src/t3-session/authorization/ticket-isolation.js'
 
 const digest = () => randomBytes(32).toString('hex')
+
+async function prepareLaunch(tx: Prisma.TransactionClient,
+  route: { executorId: string; environmentId: string }, organizationId: string, teamId: string,
+  userId: string, target: string, queued: boolean, expired = false) {
+  const commandId = randomUUID(), correlationId = randomUUID(), threadId = randomUUID(), sessionId = randomUUID()
+  const key = { ...route, commandId }, attempt = { ...route, correlationId }
+  const where = { executorId_environmentId_commandId: key }
+  const createdAt = new Date(Date.now() - 5000), expiresAt = new Date(Date.now() + 30000)
+  const fingerprint = 'hmac-sha256:' + digest(), requestSha256 = 'sha256:' + digest()
+  await tx.executorT3CommandReceipt.create({ data: { ...key, actorReference: {}, fingerprint,
+    fingerprintKeyVersion: 'v1', createdAt } })
+  await tx.executorT3Delivery.create({ data: { ...attempt, commandId, createdAt, expiresAt,
+    connectionEpoch: 1n, runtimeGeneration: 'fixture', relayOrdinal: 1n,
+    state: expired ? 'expired' : queued ? 'prepared' : 'offered' } })
+  const issuerId = digest(), inspectionId = digest()
+  await tx.executorT3ExecutionIssuer.create({ data: { id: issuerId, executorId: route.executorId, organizationId,
+    teamId, userId, humanAuthority: {}, requestId: randomUUID(), keyId: digest(), publicKey: 'fixture',
+    descriptor: {}, challenge: {}, challengeDigest: requestSha256, executorRevision: 1, connectionEpoch: 1n,
+    createdAt, expiresAt } })
+  await tx.executorT3ExecutionInspection.create({ data: { ...attempt, id: inspectionId, issuerId,
+    requestSha256, relayHmac: fingerprint, fingerprintKeyVersion: 'v1', requestCiphertext: 'fixture',
+    authorityReference: {}, challenge: { commandId }, createdAt, expiresAt } })
+  const targets = [{ kind: 'project' as const, id: target, scope: 'existing' as const }]
+  await tx.executorT3ExecutionGraph.create({ data: { ...attempt, issuerId, inspectionId, id: digest(),
+    requestSha256, sourceRootKey: 'fixture', sourceGeneration: 'fixture', receipt: {},
+    payload: { binding: { threadId, commandId }, targets }, createdAt, expiresAt } })
+  return { key, attempt, threadId, sessionId, targets, where, fingerprint, createdAt, expiresAt }
+}
 
 export async function checkLaunchEvidence(tx: Prisma.TransactionClient, row: Omit<DevTicketIsolation, 'secretRef'>,
   userId: string, queued: boolean) {
@@ -18,28 +48,8 @@ export async function checkLaunchEvidence(tx: Prisma.TransactionClient, row: Omi
       pairingOwnerUserId: userId, status: 'online', scopeKind: 'private', label: 'registered' } })
     const route = { executorId: executor.id, environmentId: randomUUID() }
     await tx.executorT3Environment.create({ data: route })
-    const commandId = randomUUID(), correlationId = randomUUID(), threadId = randomUUID(), sessionId = randomUUID()
-    const key = { ...route, commandId }, attempt = { ...route, correlationId }
-    const where = { executorId_environmentId_commandId: key }
-    const createdAt = new Date(Date.now() - 5000), expiresAt = new Date(Date.now() + 30000)
-    const fingerprint = 'hmac-sha256:' + digest(), requestSha256 = 'sha256:' + digest()
-    await tx.executorT3CommandReceipt.create({ data: { ...key, actorReference: {}, fingerprint,
-      fingerprintKeyVersion: 'v1', createdAt } })
-    await tx.executorT3Delivery.create({ data: { ...attempt, commandId, createdAt, expiresAt,
-      connectionEpoch: 1n, runtimeGeneration: 'fixture', relayOrdinal: 1n,
-      state: expired ? 'expired' : queued ? 'prepared' : 'offered' } })
-    const issuerId = digest(), inspectionId = digest()
-    await tx.executorT3ExecutionIssuer.create({ data: { id: issuerId, executorId: executor.id, organizationId,
-      teamId, userId, humanAuthority: {}, requestId: randomUUID(), keyId: digest(), publicKey: 'fixture',
-      descriptor: {}, challenge: {}, challengeDigest: requestSha256, executorRevision: 1, connectionEpoch: 1n,
-      createdAt, expiresAt } })
-    await tx.executorT3ExecutionInspection.create({ data: { ...attempt, id: inspectionId, issuerId,
-      requestSha256, relayHmac: fingerprint, fingerprintKeyVersion: 'v1', requestCiphertext: 'fixture',
-      authorityReference: {}, challenge: { commandId }, createdAt, expiresAt } })
-    const targets = [{ kind: 'project' as const, id: target, scope: 'existing' as const }]
-    await tx.executorT3ExecutionGraph.create({ data: { ...attempt, issuerId, inspectionId, id: digest(),
-      requestSha256, sourceRootKey: 'fixture', sourceGeneration: 'fixture', receipt: {},
-      payload: { binding: { threadId, commandId }, targets }, createdAt, expiresAt } })
+    const { key, threadId, sessionId, targets, where, expiresAt } = await prepareLaunch(
+      tx, route, organizationId, teamId, userId, target, queued, expired)
     if (expired) return
     const resume = () => requireUnisolatedLaunch(tx, key, targets)
     if (queued) {
@@ -82,5 +92,32 @@ export async function checkLaunchEvidence(tx: Prisma.TransactionClient, row: Omi
     await assert.rejects(drain(), /Ticket coding access/)
     await close(new Date(Date.now() + 60000))
     await drain()
+  }
+}
+
+export async function checkCancelledLaunch(prisma: PrismaClient, row: Omit<DevTicketIsolation, 'secretRef'>,
+  userId: string) {
+  const { organizationId, teamId, machineId: executorId, projectId } = row
+  const route = { executorId, environmentId: randomUUID() }
+  await prisma.executorT3Environment.create({ data: route })
+  const drain = () => prisma.$transaction(tx => requireIsolationDrain(tx, row))
+  for (const offered of [false, true]) {
+    const launch = await prepareLaunch(prisma, route, organizationId, teamId, userId, projectId, !offered)
+    const { key, attempt, fingerprint, createdAt, expiresAt } = launch
+    const relay = await prisma.executorT3Relay.create({ data: { ...attempt, commandId: key.commandId,
+      readerId: randomUUID(), connectionEpoch: 1n, runtimeGeneration: 'fixture', authorityReference: {},
+      requestDigest: fingerprint, fingerprintKeyVersion: 'v1', requestCiphertext: 'fixture', stream: false,
+      state: offered ? 'offered' : 'queued', createdAt, expiresAt } })
+    await prisma.$transaction(tx => retireT3Relay(tx, relay))
+    await sweepT3Broker(prisma, new Date(expiresAt.getTime() + 1))
+    assert.equal(await prisma.executorT3Relay.count({ where: attempt }), 0)
+    const delivery = await prisma.executorT3Delivery.findUniqueOrThrow({
+      where: { executorId_environmentId_correlationId: attempt } })
+    assert.equal(delivery.state, 'expired')
+    if (offered) {
+      const receipt = await prisma.executorT3CommandReceipt.findUniqueOrThrow({ where: launch.where })
+      assert.equal(receipt.state, 'unknown')
+      await assert.rejects(drain(), /Ticket coding access/)
+    } else await drain()
   }
 }

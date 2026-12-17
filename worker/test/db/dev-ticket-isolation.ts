@@ -1,4 +1,5 @@
-import { checkLaunchEvidence } from './ticket-launch-evidence.js'
+import { checkImportedIdentity } from './ticket-imported-identity.js'
+import { checkCancelledLaunch, checkLaunchEvidence } from './ticket-launch-evidence.js'
 import { mkdtemp, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -22,6 +23,8 @@ import type { seedTicketWork, ticketWorkToolContext } from './ticket-work-fixtur
 export const isolationScenarios = [
   'broker scope and enrollment drain', 'import provenance', 'enrollment lock order',
   'ticket launch and Computer delivery', 'delivery lock order', 'native repository aliases',
+  'computer-less aliases across teams', 'cancellation before and after offer',
+  'imported GitHub repository reservation', 'GitHub identity recovery on refresh',
   'team boundaries', 'legacy launch evidence', 'queued launch evidence', 'workspace aliases',
 ]
 
@@ -101,6 +104,59 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
       return
     }
     const rollback = new Error('rollback fixture')
+    if (scenario === 'cancellation before and after offer') {
+      await checkCancelledLaunch(prisma, row, seed.editorId)
+      return
+    }
+    if (scenario === 'imported GitHub repository reservation' || scenario === 'GitHub identity recovery on refresh') {
+      await assert.rejects(prisma.$transaction(async tx => {
+        await checkImportedIdentity(prisma, tx, row, seed, secretRef, binding, payload, create,
+          scenario === 'GitHub identity recovery on refresh')
+        throw rollback
+      }), error => error === rollback)
+      return
+    }
+    if (scenario === 'computer-less aliases across teams') {
+      await assert.rejects(prisma.$transaction(async tx => {
+        const project = await tx.project.create({ data: { name: randomUUID(), organizationId } })
+        const team = await tx.team.create({ data: { name: randomUUID(), projectId: project.id } })
+        const other = await tx.executor.create({ data: { organizationId, pairingTeamId: team.id,
+          pairingOwnerUserId: seed.editorId, status: 'online', scopeKind: 'private', label: 'sibling' } })
+        await tx.devTicketIsolation.create({ data: { ...row, secretRef } })
+        const route = { executorId: other.id, environmentId: randomUUID() }
+        await tx.executorT3Environment.create({ data: route })
+        const alias = await tx.projectSetupReference.create({ data: { ...scope, agentId, requesterId: seed.editorId,
+          t3ProjectId: 'shared-label', environmentId: sibling, columnIds: [],
+          expiresAt: new Date(Date.now() + 60000) } })
+        const launch = (team = other.pairingTeamId) => requireUnisolatedLaunch(tx, route,
+          [{ kind: 'project', scope: 'existing', id: 'shared-label' }], undefined, undefined, team)
+        const denied = { code: 'T3_ENVIRONMENT_SCOPE_DENIED' }
+        await launch()
+        await assert.rejects(launch(teamId), denied)
+        await tx.projectSetupReference.update({ where: { id: alias.id }, data: { computerId: other.id } })
+        await assert.rejects(launch(), denied)
+        await tx.projectSetupReference.update({ where: { id: alias.id },
+          data: { computerId: null, environmentId: route.environmentId } })
+        await assert.rejects(launch(), denied)
+        await tx.projectSetupReference.delete({ where: { id: alias.id } })
+        await tx.devEnvironment.create({ data: { id: sibling, organizationId, teamId } })
+        const link = await tx.devThreadLink.create({ data: { ...scope, taskId, agentId, environmentId: sibling,
+          remoteProjectId: 'shared-label', requestKey: randomUUID(), requestDigest: 'fixture',
+          credentialDigest: 'fixture', role: 'implementer', title: 'Alias', runId: ctx.run.id } })
+        await launch()
+        await tx.devEnvironment.update({ where: { id: sibling }, data: { machineId: other.id } })
+        await assert.rejects(launch(), denied)
+        await tx.devThreadLink.delete({ where: { id: link.id } })
+        await tx.devTicketWriter.create({ data: { ...scope, id: writerId, taskId, workId: work.id, agentId,
+          source: 't3', requestKey: randomUUID(), assignmentRevision: 0, generation: 0,
+          intent: { t3ProjectId: 'shared-label' } } })
+        await launch()
+        await tx.devTicketWriter.update({ where: { id: writerId }, data: { machineId: other.id } })
+        await assert.rejects(launch(), denied)
+        throw rollback
+      }), error => error === rollback)
+      return
+    }
     if (scenario.endsWith('launch evidence')) {
       await assert.rejects(prisma.$transaction(async tx => {
         await checkLaunchEvidence(tx, row, seed.editorId, scenario === 'queued launch evidence')
