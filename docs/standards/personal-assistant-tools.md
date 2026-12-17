@@ -425,6 +425,20 @@ Per-tool facts:
   target's run in the same transaction as the doorway message it writes back
   into the origin thread. It is deliberately allowed on unattended runs: a
   scheduled "every morning, ask the researcher to…" is the point.
+- `agent_conversation_move` calls `requestConversationMove`
+  (`packages/team-admin/src/agent-conversation-move-request.ts`), which is
+  the same service behind `POST /api/v1/agents/threads/:threadId/move-updates`.
+  It moves what reports into a conversation of an agent DM to a new conversation
+  or another one in that DM. Unlike `agent_conversation_start`, it is refused on
+  every run that is not the DM person's own live turn. A routine, a trigger, a
+  delegation, a handoff, a confined run and a continuation someone else
+  resumed are all refused. It is also refused outside that DM and for anybody
+  else. The tool is not always active (`requiresLiveRequester`, category
+  `conversation`). The run's note names it only when something reports into
+  the chat, so the cached tool prefix does not change. A missing id and a
+  foreign id get the same answer. The person's message and the arguments key
+  the new conversation and the card, so a restart writes nothing new.
+  ([design](../plans/2026-12-17-agent-conversation-organisation.md), D3).
 - `agent_bind_channel` → `bindAgentToChannel`. Reproduces all four gates of
   `POST /api/v1/agents/:agentId/bindings`: channel membership
   (`getChannelIfMember`), the system-channel refusal (any non-null
