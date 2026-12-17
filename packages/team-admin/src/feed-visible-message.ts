@@ -37,7 +37,7 @@ const ticketWorkEventKinds = (): string[] =>
 const sqlLiterals = (values: readonly string[]): Prisma.Sql =>
   Prisma.raw(values.map((value) => `'${value.replaceAll("'", "''")}'`).join(','))
 
-/** `feedVisibleMessageWhere` over a `messages` row aliased `alias` (default `m`). */
+/** The feed-visible rule over a `messages` row aliased `alias` (default `m`). */
 export const feedVisibleMessageSql = (alias = 'm'): Prisma.Sql => {
   const m = Prisma.raw(alias)
   return Prisma.sql`(
