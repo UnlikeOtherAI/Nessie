@@ -380,8 +380,9 @@ dbTest('a PUT finishing after its transaction timed out cannot change the comple
     const shortTransaction = new Proxy(prisma, {
       get(target, property) {
         if (property !== '$transaction') return Reflect.get(target, property, target)
-        return <T>(run: (tx: Prisma.TransactionClient) => Promise<T>, options?: { maxWait?: number; timeout?: number }) =>
-          target.$transaction(run, { ...options, timeout: 200 })
+        return <T>(
+          run: (tx: Prisma.TransactionClient) => Promise<T>, options?: { maxWait?: number; timeout?: number },
+        ) => target.$transaction(run, { ...options, timeout: 200 })
       },
     })
     const replacement = Buffer.alloc(bytes.length, 42)
