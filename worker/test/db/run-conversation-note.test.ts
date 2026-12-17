@@ -17,12 +17,30 @@ import { runDatabaseTest } from './support.js'
 
 type Recorded = Array<{ scopeType: string; scopeId: string }>
 
+type Input = { interactive: boolean; requesterUserId: string | null; readerUserId?: string | null }
+type Confinement = { isHandoffTurn?: boolean; clientsReply?: boolean; confined?: boolean; emailTriggerReply?: boolean;
+  sentryTriage?: boolean; delegationInvocationId?: string }
+
 const facts = async (prisma: PrismaClient, seed: SourceSeed, run: { threadId: string; triggerId?: string | null },
-  input: { interactive: boolean; requesterUserId: string | null }, channelId = seed.dmId) => {
+  input: Input, channelId = seed.dmId, confinement: Confinement = {}) => {
   const recorded: Recorded = []
+  const assembled: Recorded = []
+  // Only the assembled phase may be written: the note is read before the person's turn opens.
+  const sink = { add: (scope: Recorded[number]) => recorded.push(scope),
+    assembled: () => ({ add: (scope: Recorded[number]) => { assembled.push(scope); recorded.push(scope) } }) }
   const context = { agent: { id: seed.agentId }, channel: { id: channelId },
-    run: { triggerId: null, ...run }, consumedSources: { add: (scope: Recorded[number]) => recorded.push(scope) } }
-  return { text: await conversationPlaceFacts(prisma, context as never, input), recorded }
+    run: { triggerId: null, delegationInvocationId: confinement.delegationInvocationId ?? null, ...run },
+    consumedSources: sink,
+    ...(confinement.emailTriggerReply ? { emailTriggerReply: {} } : {}),
+    ...(confinement.sentryTriage ? { sentryTriageScope: { projectId: seed.projectId } } : {}) }
+  const text = await conversationPlaceFacts(prisma, context as never, {
+    interactive: input.interactive, requesterUserId: input.requesterUserId,
+    readerUserId: input.readerUserId === undefined ? seed.personId : input.readerUserId,
+    run: { isHandoffTurn: confinement.isHandoffTurn ?? false, clientsReply: confinement.clientsReply ?? false,
+      confined: confinement.confined ?? false },
+  })
+  assert.deepEqual(assembled, recorded, 'every scope the note records is assembled context')
+  return { text, recorded }
 }
 
 const routine = { interactive: false, requesterUserId: null }
@@ -86,5 +104,50 @@ runDatabaseTest('a named project records its scope; an unreadable one is "this p
     assert.match(unnamed.text ?? '', /this project's tickets/)
     assert.doesNotMatch(unnamed.text ?? '', new RegExp(binding.id))
     assert.deepEqual(unnamed.recorded, [])
+  })
+})
+
+runDatabaseTest('a confined or delegated run hears nothing about this conversation', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const own = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId } })
+    const trigger = await createSourceTrigger(prisma, seed, { name: 'Weekly review', reportThreadId: own.id,
+      config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
+    const run = { threadId: own.id, triggerId: trigger.id }
+    assert.match((await facts(prisma, seed, run, routine)).text ?? '', /Weekly review/, 'the control hears it')
+    for (const confinement of [{ emailTriggerReply: true }, { sentryTriage: true }, { clientsReply: true },
+      { confined: true }, { delegationInvocationId: seed.chatId }, { isHandoffTurn: true }] satisfies Confinement[]) {
+      const { text, recorded } = await facts(prisma, seed, run, routine, seed.dmId, confinement)
+      assert.equal(text, null, JSON.stringify(confinement))
+      assert.deepEqual(recorded, [])
+    }
+  })
+})
+
+runDatabaseTest('a run a move left behind is not told the old conversation is its own', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const old = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId } })
+    const moved = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId } })
+    const trigger = await createSourceTrigger(prisma, seed, { name: 'Weekly review', reportThreadId: moved.id,
+      config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
+    const { text } = await facts(prisma, seed, { threadId: old.id, triggerId: trigger.id }, routine)
+    assert.doesNotMatch(text ?? '', /reports into this conversation of its own/)
+    const now = await facts(prisma, seed, { threadId: moved.id, triggerId: trigger.id }, routine)
+    assert.match(now.text ?? '', /reports into this conversation of its own/)
+  })
+})
+
+runDatabaseTest('an unattended run that does not read as the DM\'s person names sources by kind only', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const bound = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId } })
+    await prisma.agentConversationBinding.create({ data: { channelId: seed.dmId,
+      agentId: seed.agentId, threadId: bound.id, kind: 'project', projectId: seed.projectId } })
+    const trigger = await createSourceTrigger(prisma, seed, { name: 'Weekly review', reportThreadId: bound.id,
+      config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
+    const asAgent = await facts(prisma, seed, { threadId: bound.id, triggerId: trigger.id },
+      { ...routine, readerUserId: null })
+    assert.match(asAgent.text ?? '', /this project's tickets/)
+    assert.match(asAgent.text ?? '', /a schedule source/)
+    assert.doesNotMatch(asAgent.text ?? '', /Weekly review|\(id /)
+    assert.deepEqual(asAgent.recorded, [])
   })
 })

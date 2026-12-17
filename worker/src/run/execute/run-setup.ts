@@ -377,6 +377,10 @@ export const prepareRunExecution = async (
     await admitRunCheckpoint(deps.prisma, context.consumedSources, checkpoint)
   }
 
+  // Where this conversation sits is platform-assembled too, so it is read before the turn opens.
+  const conversationPlace = await conversationPlaceFacts(deps.prisma, context, { interactive: payload.interactive === true,
+    requesterUserId: liveRequester ? payload.actorContext.actor.actorId : null, readerUserId: viewer.kind === 'user' ? viewer.userId : null,
+    run: { isHandoffTurn: input.isHandoffTurn, clientsReply: admission.clientsReply, confined: admission.confined } })
   // Everything the platform assembles is in the sink now. On a live person's
   // own turn — reading as that person, not as someone they act for — what
   // enters from here on is what their request fetched, and a reply built only
@@ -411,9 +415,7 @@ export const prepareRunExecution = async (
       emailConversation: emailContext?.block ?? null,
       checkpointNotes: checkpoint ? buildCheckpointInjection(checkpoint) : null,
       executorReach: admission.executorReach,
-      conversationPlace: input.isHandoffTurn ? null : await conversationPlaceFacts(deps.prisma, context, {
-        interactive: payload.interactive === true,
-        requesterUserId: liveRequester ? payload.actorContext.actor.actorId : null }),
+      conversationPlace,
       replyPlan: buildOneOnOnePlanBlock(context.oneOnOnePlan),
       deepCrm: input.isHandoffTurn ? null : deepCrmRoutingFacts(mcpToolset, resolvedToolIds),
       finance: input.isHandoffTurn ? null : finance,
