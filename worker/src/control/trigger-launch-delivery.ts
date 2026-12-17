@@ -12,6 +12,8 @@ export const upsertDelivery = async (
     visibilityRevision?: string | null
     payload: Prisma.InputJsonValue
     retry?: RetryContext
+    /** Stamped on a fresh occurrence only; a retry keeps the thread its occurrence was first given. */
+    runThreadId: string
     source: string
     triggerId: string
   },
@@ -40,6 +42,7 @@ export const upsertDelivery = async (
       launchRevision: input.launchRevision,
       visibilityRevision: input.visibilityRevision,
       payload: input.payload,
+      runThreadId: input.runThreadId,
       source: input.source,
       status: 'pending',
       triggerId: input.triggerId,

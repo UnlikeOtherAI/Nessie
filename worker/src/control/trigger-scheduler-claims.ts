@@ -12,6 +12,8 @@ type ClaimedScheduledTrigger = {
   launchRevision: string
   nextRunAt: Date
   schedulerClaimId: string
+  /** Read with the claim, so the fire runs where the trigger reports when it starts. */
+  reportThreadId: string | null
   targetChannelId: string | null
   targetThreadId: string | null
   type: AgentTriggerType
@@ -61,6 +63,7 @@ export const claimDueScheduledTriggers = async (
         at."launch_revision" AS "launchRevision",
         at."next_run_at" AS "nextRunAt",
         at."scheduler_claim_id" AS "schedulerClaimId",
+        at."report_thread_id" AS "reportThreadId",
         at."target_channel_id" AS "targetChannelId",
         at."target_thread_id" AS "targetThreadId",
         at."type",

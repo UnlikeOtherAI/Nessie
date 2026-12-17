@@ -2,6 +2,7 @@ import { isUntrustedInput } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildAgentActorContext } from '@nessie/team-admin/agent-run-start'
+import { triggerReportThreadId } from '@nessie/team-admin/agent-source-conversation'
 import { buildTriggerPrompt, isJsonRecord } from '@nessie/runtime'
 import {
   captureScheduledLaunchOrigin,
@@ -201,10 +202,12 @@ export const dispatchAgentTrigger = async (
     return { kind: 'rejected', reason: 'agent_not_bound' }
   }
 
+  // The target was checked above; the run happens where the trigger reports
+  // (D1), read with the trigger, and the delivery records it.
   const threadTarget = {
     channelId: trigger.targetChannelId,
     organizationId: thread.channel.organizationId,
-    threadId: trigger.targetThreadId,
+    threadId: triggerReportThreadId(trigger) ?? trigger.targetThreadId,
   }
 
   if (dedupeKey) {
@@ -295,6 +298,7 @@ export const dispatchAgentTrigger = async (
           manualAuthority,
           payload: normalizedPayload,
           dedupeKey,
+          runThreadId: threadTarget.threadId,
           source: input.source,
           status: 'pending',
           triggerId: trigger.id,

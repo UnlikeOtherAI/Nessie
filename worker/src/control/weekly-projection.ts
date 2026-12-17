@@ -10,6 +10,8 @@ import { deliverScheduledMessage } from './scheduled-message.js'
 /** Called after the trigger, live launch authority, destination and unique receipt are locked. */
 export async function deliverWeeklyProjection(tx: Prisma.TransactionClient, input: {
   trigger: TriggerRunTarget; admission: TriggerRunAdmission; deliveryId: string
+  /** Where the post lands; the consent names the target, which is checked below, and both are the same DM. */
+  runThreadId: string
   source: string; dedupeKey?: string; payload: unknown
 }) {
   const { trigger, admission, payload } = input
@@ -74,7 +76,7 @@ export async function deliverWeeklyProjection(tx: Prisma.TransactionClient, inpu
     SELECT id FROM weekly_projection_grants
     WHERE id = ${grant.id}::uuid AND withdrawn_at IS NULL FOR SHARE`
   if (!consent.length) return skip()
-  await deliverScheduledMessage(tx, { trigger, deliveryId: input.deliveryId, organizationId: grant.organizationId,
+  await deliverScheduledMessage(tx, { trigger, runThreadId: input.runThreadId, deliveryId: input.deliveryId, organizationId: grant.organizationId,
     projectionGrantId: grant.id, message: { content: String(count), basis: [], privateSources: [] } })
   return true
 }

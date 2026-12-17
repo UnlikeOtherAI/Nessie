@@ -188,6 +188,8 @@ export const reattemptTriggerDelivery = async (
       agentId: trigger.agent.id,
       config: trigger.config,
       id: trigger.id,
+      // Unused by a retry, which continues in its delivery's thread; read so the fire has one shape.
+      reportThreadId: trigger.reportThreadId,
       targetChannelId: trigger.targetChannelId,
       targetThreadId: trigger.targetThreadId,
       launchRevision: trigger.launchRevision,
