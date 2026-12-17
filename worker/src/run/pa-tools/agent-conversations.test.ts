@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ConversationRefMetadataSchema } from '@nessie/schemas'
+import { ConversationRefMetadataSchema, parseProjectId } from '@nessie/schemas'
 
 import {
   runAgentConversationStartTool,
   runAgentConversationsListTool,
+  neutralTitle,
+  recordProjectNameRead,
   runConversationReferenceTool,
 } from './agent-conversations.js'
 import { recordStructuralConversationDirectoryRead } from './agent-conversation-directory.js'
@@ -347,4 +349,61 @@ test('a reference the run may make posts one message carrying the doorway', asyn
       threadId: NEW_THREAD_ID,
     },
   )
+})
+
+test('agent_conversations_list reads the run\'s own private room in full and redacts other private rooms', async () => {
+  const fixture = makeFixture()
+  const prisma = fixture.context.prisma as unknown as {
+    $queryRaw: (query: { sql?: string; strings?: string[] }) => Promise<unknown>
+    thread: { findMany: (args: unknown) => Promise<unknown> }
+    channel: { findMany: (args: unknown) => Promise<unknown> }
+  }
+  prisma.channel.findMany = async (args: unknown) => {
+    const requested = args as { where?: { id?: { in?: string[] } } }
+    return (requested.where?.id?.in ?? []).map((id) => ({
+      id, visibility: 'private', type: 'standard', systemChannelType: null,
+    }))
+  }
+  const OTHER_THREAD_ID = '00000000-0000-4000-8000-0000000000d1'
+  prisma.$queryRaw = async (query) =>
+    (query.sql ?? query.strings?.join('') ?? '').includes('last_message_at')
+      ? [NEW_THREAD_ID, OTHER_THREAD_ID].map((threadId) => ({
+          thread_id: threadId, last_message_at: new Date('2026-09-08T09:05:00.000Z'),
+        }))
+      : []
+  const row = (id: string, channelId: string, label: string, title: string) => ({
+    agentId: TARGET_AGENT_ID,
+    channel: {
+      agentBindings: [{ agentId: TARGET_AGENT_ID, principalUserId: null }],
+      id: channelId, label, systemChannelType: null,
+      team: { project: { channelRoot: false, name: 'Website' } }, type: 'standard',
+    },
+    createdAt: new Date('2026-09-08T09:00:00.000Z'), id, startedByUserId: ACTOR_ID, title,
+  })
+  prisma.thread.findMany = async () => [
+    row(NEW_THREAD_ID, ORIGIN_CHANNEL_ID, 'here', 'Pricing scan'),
+    row(OTHER_THREAD_ID, DESTINATION_CHANNEL_ID, 'elsewhere', 'Salary review'),
+  ]
+
+  const result = await runAgentConversationsListTool(fixture.context, { agent: 'Researcher' })
+
+  assert.match(result.outputPreview, /- Pricing scan · /, 'this room\'s own row is named')
+  assert.doesNotMatch(result.outputPreview, /Salary review/, 'another private room\'s row is not')
+  assert.match(result.outputPreview, new RegExp(`- Private conversation · .*threadId=${OTHER_THREAD_ID}`))
+})
+
+test('a title taken from a project\'s name joins the run\'s sources and never reaches another room\'s text', () => {
+  const fixture = makeFixture()
+  const projectId = parseProjectId('00000000-0000-4000-8000-0000000000e1')
+  const named = { title: 'Launch', titleFrom: 'projectName' as const, source: { kind: 'project' as const, projectId } }
+  recordProjectNameRead(fixture.context, named)
+  assert.ok(fixture.context.consumedSources?.list().some((scope) =>
+    scope.scopeType === 'project' && scope.scopeId === projectId))
+  assert.equal(neutralTitle(named), 'Project work')
+
+  const stored = { title: 'Pricing scan', source: { kind: 'project' as const, projectId } }
+  const before = fixture.context.consumedSources?.size()
+  recordProjectNameRead(fixture.context, stored)
+  assert.equal(fixture.context.consumedSources?.size(), before, 'a stored title names no project')
+  assert.equal(neutralTitle(stored), 'Pricing scan')
 })
