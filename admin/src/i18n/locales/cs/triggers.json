@@ -17,6 +17,7 @@
     "inactive": "Změnil se přístup nebo spouštěč",
     "crmCreated": "Záznam v CRM vytvořen",
     "crmUnconfirmed": "Zápis do CRM nebyl potvrzen. Před dalším pokusem zkontrolujte DeepCRM.",
+    "record": "DeepCRM · {{id}}",
     "original": "Zobrazit původní vstup · uchovává se 7 dní",
     "expired": "Původní vstup není dostupný"
   },

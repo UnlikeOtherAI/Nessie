@@ -17,6 +17,7 @@
     "inactive": "Accès ou déclencheur modifié",
     "crmCreated": "Fiche CRM créée",
     "crmUnconfirmed": "Écriture non confirmée. Vérifiez DeepCRM avant de réessayer.",
+    "record": "DeepCRM · {{id}}",
     "original": "Voir l’original · conservé 7 jours",
     "expired": "Original indisponible"
   },
