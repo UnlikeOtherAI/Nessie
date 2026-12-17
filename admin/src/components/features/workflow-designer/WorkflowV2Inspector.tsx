@@ -7,15 +7,16 @@ import {
 import { newTrigger } from '../../../lib/workflow-designer/graph-v2'
 import { buildClassifierPreset } from '../../../lib/workflow-designer/classifier'
 import { WorkflowClassifierFields } from './WorkflowClassifierFields'
-import { WorkflowAgentPicker, WorkflowBoardPicker } from './WorkflowEntityPicker'
+import { WorkflowAgentPicker, WorkflowBoardPicker, WorkflowRevisionPicker, WorkflowUserPicker } from './WorkflowEntityPicker'
 import { WorkflowRolePlan } from './WorkflowRolePlan'
 
-export function WorkflowV2Inspector({ node, graph, change, connect, context, remove }: {
+export function WorkflowV2Inspector({ node, graph, change, connect, context, revisions, remove }: {
   node: WorkflowNodeV2
   graph: WorkflowGraphV2
   change: (node: WorkflowNodeV2) => void
   connect: (from: string, to: string, state: 'completed' | 'merged' | 'approved' | 'deployed') => void
   context?: Record<string, Record<string, unknown>>
+  revisions?: { id: string; name: string }[]
   remove: () => void
 }) {
   const { t } = useTranslation('workflows')
@@ -49,6 +50,7 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rem
         const value = String((node.trigger as Record<string, unknown>)[key] ?? '')
         const update = (id: string) => patch({ trigger: { ...node.trigger, [key]: id || undefined } })
         if (key === 'agentId') return <WorkflowAgentPicker key={key} value={value} change={update} />
+        if (key === 'userId') return <WorkflowUserPicker key={key} value={value} change={update} />
         if (key === 'columnId') return <WorkflowBoardPicker key={key} column columns={columns} value={value} change={update} />
         return <label key={key}>{t('v2.' + key)}<input value={value} onChange={e => update(e.target.value)} /></label>
       })}
@@ -110,10 +112,14 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rem
     {node.type === 'human_approval' && field('question', node.question, t('classify.question'))}
     {node.type === 'agent' && <WorkflowAgentPicker value={node.agentId} change={agentId => patch({ agentId: agentId || undefined })} />}
     {node.type === 'tool' && <select value={node.tool} aria-label={t('tool')} onChange={e => patch({ tool: e.target.value })}>
-      {['web_search', 'web_fetch', 'dev_thread_publish'].map(tool => <option key={tool} value={tool}>{tool}</option>)}
+      {([
+        ['web_search', 'v2.tool_web_search'],
+        ['web_fetch', 'v2.tool_web_fetch'],
+        ['dev_thread_publish', 'v2.tool_dev_thread_publish'],
+      ] as const).map(([tool, label]) => <option key={tool} value={tool}>{t(label)}</option>)}
     </select>}
     {node.type === 'hold' && field('reason', node.reason, t('v2.hold'))}
-    {node.type === 'subworkflow' && field('revisionId', node.revisionId, t('v2.revisionId'))}
+    {node.type === 'subworkflow' && <WorkflowRevisionPicker revisions={revisions} value={node.revisionId} change={revisionId => patch({ revisionId })} />}
     <select aria-label={t('v2.insert')} value="" onChange={e => insert(e.target.value)}>
       <option value="">{t('v2.insert')}</option>
       {workflowProjectionFields.map(path => <option key={path} value={path}>{'{{' + path + '}}'}</option>)}

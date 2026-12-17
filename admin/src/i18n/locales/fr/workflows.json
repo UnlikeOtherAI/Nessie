@@ -389,7 +389,7 @@
     "workspace": "ID du projet T3",
     "closeRun": "Fermer l’exécution",
     "agentId": "ID de l’agent",
-    "userId": "ID de l’utilisateur",
+    "userId": "Personne",
     "role": "Rôle",
     "columnId": "ID de la colonne",
     "cron": "Expression cron (UTC)",
@@ -404,7 +404,7 @@
     "boardId": "ID du tableau",
     "titleTemplate": "Modèle de titre du ticket",
     "detail": "Description",
-    "revisionId": "ID de la révision",
+    "revisionId": "Version du workflow",
     "read_only": "Lecture seule",
     "writer": "Auteur des modifications",
     "requiredState": "État requis",
@@ -497,6 +497,9 @@
     "board_column_entered": "Entrée dans une colonne",
     "pr_event": "Événement de pull request",
     "error_alert": "Alerte d’erreur",
-    "schedule": "Planification"
+    "schedule": "Planification",
+    "tool_web_search": "Recherche web",
+    "tool_web_fetch": "Récupérer une page web",
+    "tool_dev_thread_publish": "Publier une pull request"
   }
 }

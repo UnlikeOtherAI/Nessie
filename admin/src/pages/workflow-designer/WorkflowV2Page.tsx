@@ -210,7 +210,7 @@ export function WorkflowV2Page() {
             setMessage(t('v2.revoke'))
           })}>{t('v2.revoke')}</button>
           {!pinned && <WorkflowBindingPicker value={binding} change={setBinding} />}
-          <input disabled={!!pinned} aria-label={t('v2.bind')} value={binding} onChange={e => setBinding(e.target.value)} />
+          {advanced !== undefined && <input disabled={!!pinned} aria-label={t('v2.bind')} value={binding} onChange={e => setBinding(e.target.value)} />}
           <button type="button" disabled={!!pinned} onClick={() => void perform(async () => {
             await call('workflow_binding_set', { installationId: installation, selector: JSON.parse(binding), idempotencyKey: crypto.randomUUID() })
             setMessage(t('savedWorkflow'))
@@ -283,6 +283,8 @@ export function WorkflowV2Page() {
         graph={unitDiagram(units.plan, t('v2.workUnit'))}
         change={next => setPlan(updateUnitDiagram(units.plan, next))} disabled={!canManage || busy} />
       : <WorkflowDiagramEditor key={mode + (isTicket ? plan?.ticketId ?? '' : draft.id || starter)}
-        graph={pinned?.graph ?? graph} change={setGraph} context={preview} disabled={!canManage || !!pinned || busy || isTicket && !plan} />}
+        graph={pinned?.graph ?? graph} change={setGraph} context={preview}
+        revisions={items.flatMap(item => item.revisions.map(r => ({ id: r.id, name: `${item.name} · v${r.version}` })))}
+        disabled={!canManage || !!pinned || busy || isTicket && !plan} />}
   </div>
 }

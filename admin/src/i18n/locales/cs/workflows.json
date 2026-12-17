@@ -389,7 +389,7 @@
     "workspace": "ID projektu T3",
     "closeRun": "Zavřít běh",
     "agentId": "ID agenta",
-    "userId": "ID uživatele",
+    "userId": "Osoba",
     "role": "Role",
     "columnId": "ID sloupce",
     "cron": "Výraz cron (UTC)",
@@ -404,7 +404,7 @@
     "boardId": "ID nástěnky",
     "titleTemplate": "Šablona názvu požadavku",
     "detail": "Popis",
-    "revisionId": "ID revize",
+    "revisionId": "Verze workflow",
     "read_only": "Jen pro čtení",
     "writer": "Autor změn",
     "requiredState": "Požadovaný stav",
@@ -497,6 +497,9 @@
     "board_column_entered": "Přesun do sloupce",
     "pr_event": "Událost pull requestu",
     "error_alert": "Hlášení chyby",
-    "schedule": "Plán"
+    "schedule": "Plán",
+    "tool_web_search": "Vyhledávání na webu",
+    "tool_web_fetch": "Načíst webovou stránku",
+    "tool_dev_thread_publish": "Publikovat pull request"
   }
 }

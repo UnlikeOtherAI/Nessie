@@ -36,9 +36,8 @@ export const DEFAULT_WORKFLOW_NAME = 'Untitled workflow'
 export const WORKFLOW_DESIGNER_DRAFT_STORAGE_KEY = 'nessie.admin.workflow-designer.draft'
 
 // Each node type maps to one semantic token (accent/info/success/warning/thinking) and
-// is tinted onto the canvas's `--surface-inverse` via color-mix so the tile
-// stays legible on the light "whiteboard" surface in every theme, including
-// dark ones where `--surface-inverse` stays light by design. The icon is the
+// is tinted onto `--panel` via color-mix so tiles and outcome pills stay legible
+// against `--tx` in every theme, including dark themes. The icon is the
 // library's mark for the kind: the one icon library, not a second drawing.
 export const nodeThemes: Record<
   WorkflowCanvasNodeType,
@@ -51,40 +50,37 @@ export const nodeThemes: Record<
   }
 > = {
   agent: {
-    badgeBackground: 'color-mix(in srgb, var(--accent) 14%, var(--surface-inverse))',
+    badgeBackground: 'color-mix(in srgb, var(--accent) 16%, var(--panel))',
     border: 'var(--accent)',
-    fill: 'var(--surface-inverse)',
+    fill: 'var(--panel)',
     icon: 'bot',
     label: 'Agent',
   },
-  // `--thinking` is a pale tint in the dark themes, where it is drawn on a dark
-  // surface. On the whiteboard it is deepened with the ink colour so the tile,
-  // the selection outline and the outcome pills stay legible there too.
   classifier: {
-    badgeBackground: 'color-mix(in srgb, var(--thinking) 16%, var(--surface-inverse))',
-    border: 'color-mix(in srgb, var(--thinking) 68%, var(--ink))',
-    fill: 'var(--surface-inverse)',
+    badgeBackground: 'color-mix(in srgb, var(--thinking) 18%, var(--panel))',
+    border: 'var(--thinking)',
+    fill: 'var(--panel)',
     icon: 'listTree',
     label: 'Classifier',
   },
   tool: {
-    badgeBackground: 'color-mix(in srgb, var(--info) 14%, var(--surface-inverse))',
+    badgeBackground: 'color-mix(in srgb, var(--info) 16%, var(--panel))',
     border: 'var(--info)',
-    fill: 'var(--surface-inverse)',
+    fill: 'var(--panel)',
     icon: 'tools',
     label: 'Tool',
   },
   transform: {
-    badgeBackground: 'color-mix(in srgb, var(--success) 14%, var(--surface-inverse))',
+    badgeBackground: 'color-mix(in srgb, var(--success) 16%, var(--panel))',
     border: 'var(--success)',
-    fill: 'var(--surface-inverse)',
+    fill: 'var(--panel)',
     icon: 'arrowRightLeft',
     label: 'Transform',
   },
   trigger: {
-    badgeBackground: 'color-mix(in srgb, var(--warning) 16%, var(--surface-inverse))',
+    badgeBackground: 'color-mix(in srgb, var(--warning) 18%, var(--panel))',
     border: 'var(--warning)',
-    fill: 'var(--surface-inverse)',
+    fill: 'var(--panel)',
     icon: 'zap',
     label: 'Trigger',
   },

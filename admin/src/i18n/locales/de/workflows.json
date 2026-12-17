@@ -389,7 +389,7 @@
     "workspace": "T3-Projekt-ID",
     "closeRun": "Lauf schließen",
     "agentId": "Agenten-ID",
-    "userId": "Benutzer-ID",
+    "userId": "Person",
     "role": "Rolle",
     "columnId": "Spalten-ID",
     "cron": "Cron-Ausdruck (UTC)",
@@ -404,7 +404,7 @@
     "boardId": "Board-ID",
     "titleTemplate": "Vorlage für den Tickettitel",
     "detail": "Beschreibung",
-    "revisionId": "Revisions-ID",
+    "revisionId": "Workflow-Version",
     "read_only": "Nur lesen",
     "writer": "Autor der Änderungen",
     "requiredState": "Erforderlicher Status",
@@ -497,6 +497,9 @@
     "board_column_entered": "In Spalte verschoben",
     "pr_event": "Pull-Request-Ereignis",
     "error_alert": "Fehlermeldung",
-    "schedule": "Zeitplan"
+    "schedule": "Zeitplan",
+    "tool_web_search": "Websuche",
+    "tool_web_fetch": "Webseite abrufen",
+    "tool_dev_thread_publish": "Pull Request veröffentlichen"
   }
 }

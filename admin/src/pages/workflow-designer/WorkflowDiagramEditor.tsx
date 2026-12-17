@@ -7,12 +7,13 @@ import { WorkflowV2Inspector } from '../../components/features/workflow-designer
 import { newNode, nodeKinds, removeWorkflowNode, workflowDiagram } from '../../lib/workflow-designer/graph-v2'
 import { useWorkflowViewport } from './useWorkflowViewport'
 
-export function WorkflowDiagramEditor({ graph, change, context, disabled, units }: {
+export function WorkflowDiagramEditor({ graph, change, context, disabled, units, revisions }: {
   units?: UnitEditor
   graph: WorkflowGraphV2
   change: (graph: WorkflowGraphV2) => void
   context?: Record<string, Record<string, unknown>>
   disabled: boolean
+  revisions?: { id: string; name: string }[]
 }) {
   const { t } = useTranslation('workflows')
   const canvasRef = useRef<HTMLDivElement | null>(null)
@@ -140,7 +141,7 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units 
       </header>
       {current && units && <WorkflowUnitInspector editor={units} id={current.id} connect={connect} remove={remove} />}
       {current && !units && <WorkflowV2Inspector key={current.id} node={current} graph={graph} connect={connect} remove={remove}
-        context={context} change={next => change({ ...graph, nodes: graph.nodes.map(n => n.id === current.id ? next : n) })} />}
+        context={context} revisions={revisions} change={next => change({ ...graph, nodes: graph.nodes.map(n => n.id === current.id ? next : n) })} />}
       {monitor && <button type="button" onClick={remove}>{t('v2.remove')}</button>}
       {monitor && <fieldset>
         <legend>{t('v2.monitor_progress')}</legend>

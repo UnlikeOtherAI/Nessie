@@ -4,6 +4,7 @@ import { useProjects } from '../../../facades/projects/hooks'
 import { useProjectBoards } from '../../../facades/boards/hooks'
 import { useBoardTaskTypes } from '../../../facades/task-types/hooks'
 import { useAgents } from '../../../facades/agents/queries'
+import { useTeamMembers } from '../../../facades/users/team-members'
 
 type Item = { id: string; name: string }
 function Picker({ label, value, items, change }: {
@@ -23,6 +24,21 @@ export function WorkflowAgentPicker({ value, change }: { value?: string; change:
   const { t } = useTranslation('workflows')
   const { data = [] } = useAgents()
   return <Picker label={t('agent')} items={data} value={value} change={change} />
+}
+
+export function WorkflowUserPicker({ value, change }: { value?: string; change: (id: string) => void }) {
+  const { t } = useTranslation('workflows')
+  const { data = [] } = useTeamMembers()
+  const items = data.flatMap(member =>
+    member.userId ? [{ id: member.userId, name: member.displayName || member.email || member.uoaSub }] : [])
+  return <Picker label={t('v2.userId')} items={items} value={value} change={change} />
+}
+
+export function WorkflowRevisionPicker({ revisions = [], value, change }: {
+  revisions?: Item[]; value?: string; change: (id: string) => void
+}) {
+  const { t } = useTranslation('workflows')
+  return <Picker label={t('v2.revisionId')} items={revisions} value={value} change={change} />
 }
 
 /** Only request boards and ticket types for a project the person picked. */

@@ -389,7 +389,7 @@
     "workspace": "T3 project ID",
     "closeRun": "Close run",
     "agentId": "Agent ID",
-    "userId": "User ID",
+    "userId": "Person",
     "role": "Role",
     "columnId": "Column ID",
     "cron": "Cron expression (UTC)",
@@ -404,7 +404,7 @@
     "boardId": "Board ID",
     "titleTemplate": "Ticket title template",
     "detail": "Description",
-    "revisionId": "Revision ID",
+    "revisionId": "Workflow version",
     "read_only": "Read only",
     "writer": "Writer",
     "requiredState": "Required state",
@@ -497,6 +497,9 @@
     "board_column_entered": "Entered column",
     "pr_event": "Pull request event",
     "error_alert": "Error alert",
-    "schedule": "Schedule"
+    "schedule": "Schedule",
+    "tool_web_search": "Web search",
+    "tool_web_fetch": "Fetch web page",
+    "tool_dev_thread_publish": "Publish pull request"
   }
 }
