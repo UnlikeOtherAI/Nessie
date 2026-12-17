@@ -6,6 +6,7 @@ import {
 } from '@nessie/team-admin/agent-source-conversation'
 import { z } from 'zod'
 
+import { emitWorkerAuditEvent } from '../execute/policy.js'
 import { isPersonsOwnTurn, loadTurnMessages } from '../project-operator-admission.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveLiveActingMember, resolveRunTeamId } from './access.js'
@@ -121,6 +122,13 @@ export const runAgentConversationMoveTool = async (
   if (outcome.kind === 'refused') throw new Error(REFUSALS[outcome.reason])
 
   if (!outcome.repeated) {
+    await emitWorkerAuditEvent(context.prisma, member.actorContext, {
+      action: 'conversation.updates_moved', outcome: 'success', resourceType: 'thread', resourceId: outcome.threadId,
+      metadata: { agentId: outcome.agentId, created: outcome.created,
+        sourceIds: outcome.moved.map((source) => source.id),
+        fromThreadIds: [...new Set(outcome.moved.map((source) => source.fromThreadId))], via: 'agent_tool' },
+      tenantOverride: { organizationId: member.organizationId, teamId: member.teamId, channelId: outcome.channelId },
+    })
     await announceConversationMove(context.realtimeTransport, outcome).catch((error: unknown) => {
       console.warn('[worker] a conversation move was not announced', error)
     })
