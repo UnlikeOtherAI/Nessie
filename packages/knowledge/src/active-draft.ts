@@ -1,9 +1,11 @@
 import type { Prisma } from '@prisma/client'
 import { invalidateKnowledgePublication } from './publication-review.js'
 import { versionInclude } from './native-mappers.js'
+import { crossesDocumentTriggerBaseline, detachLegacyCopySource, rememberRetiredFileDigest } from './draft-history.js'
 
 type DraftHead = { id: string; versionNumber: number; draftRevision: number }
 type DraftPage = { id: string; organizationId: string; kind: string; publishedVersionId: string | null }
+type WritableDraftPage = DraftPage & { projectId: string; spaceId: string }
 
 export const activeDraft = <T extends DraftHead>(page: DraftPage, latest: T | null): T | null =>
   (page.kind === 'document' || page.kind === 'file') && latest?.id !== page.publishedVersionId
@@ -40,7 +42,7 @@ type Content = Pick<Prisma.KnowledgePageVersionUncheckedCreateInput,
  */
 export const writeDraft = async (
   tx: Prisma.TransactionClient,
-  page: DraftPage,
+  page: WritableDraftPage,
   latest: (DraftHead & { attachmentId: string | null; body: string | null }) | null,
   content: Content,
 ) => {
@@ -48,7 +50,11 @@ export const writeDraft = async (
   const draft = activeDraft(page, latest)
   const draftRevision = draft ? (draft.draftRevision ?? 0) + 1 : 0
   if (draft) {
-    if (!await isPinned(tx, draft.id)) {
+    if (page.kind === 'file' && draft.attachmentId && draft.versionNumber === 1 && !draft.draftRevision) {
+      await detachLegacyCopySource(tx, page, draft.attachmentId)
+    }
+    if (!await isPinned(tx, draft.id) && !await crossesDocumentTriggerBaseline(tx, page, draft.id)) {
+      if (page.kind === 'file') await rememberRetiredFileDigest(tx, page.id, draft.id)
       const unchangedFile = page.kind === 'file' && draft.attachmentId === content.attachmentId
         && draft.body === null && content.body === null
       if (!unchangedFile) await tx.knowledgePageChunk.deleteMany({ where: { versionId: draft.id } })
@@ -62,7 +68,7 @@ export const writeDraft = async (
   }
   return tx.knowledgePageVersion.create({
     data: { ...content, pageId: page.id, versionNumber: draft?.versionNumber ?? (latest?.versionNumber ?? 0) + 1,
-      draftRevision },
+      draftRevision, createdAt: new Date() },
     include: versionInclude,
   })
 }

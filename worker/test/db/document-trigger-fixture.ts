@@ -29,7 +29,7 @@ export const seedDocumentTrigger = async (
   prisma: PrismaClient,
   s: TicketWorkSeed,
   config: Record<string, unknown> = {},
-  options: { targetChannelId?: string } = {},
+  options: { targetChannelId?: string; baselineBody?: string } = {},
 ) => {
   const space = await prisma.knowledgeSpace.create({
     data: {
@@ -56,6 +56,9 @@ export const seedDocumentTrigger = async (
     spaceId: space.id,
   }
   const specs = await provider.createPage({ ...scope, kind: 'folder', title: 'Specs' })
+  const baseline = options.baselineBody === undefined ? null : await provider.createPage({
+    ...scope, title: 'Existing draft', parentPageId: specs.id, body: options.baselineBody,
+  })
   const capture = captureScheduledLaunchOrigin({ actorContext: s.actorContext, ledgerSigningConfigured: false })
   if (capture.kind !== 'captured') throw new Error('The fixture needs its original authorizer')
   const trigger = await createAgentTrigger(prisma, s.agentId, {
@@ -68,7 +71,7 @@ export const seedDocumentTrigger = async (
   const { launchRevision } = await prisma.agentTrigger.findUniqueOrThrow({
     where: { id: trigger.id }, select: { launchRevision: true },
   })
-  return { launchRevision, spaceId: space.id, specsId: specs.id, documentTriggerId: trigger.id, provider, scope }
+  return { baseline, launchRevision, spaceId: space.id, specsId: specs.id, documentTriggerId: trigger.id, provider, scope }
 }
 export type DocumentTriggerSeed = Awaited<ReturnType<typeof seedDocumentTrigger>>
 

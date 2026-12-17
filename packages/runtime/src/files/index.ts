@@ -320,7 +320,7 @@ export const createFileService = (deps: {
 
   const deleteFile = async (
     attachmentId: string, organizationId: string, attribution: Parameters<FileService['delete']>[2],
-    scope?: FileScope, options?: { onlyUnreferenced?: boolean; unattachedOnly?: boolean; archivedPageId?: string;
+    scope?: FileScope, options?: { onlyUnreferenced?: boolean; expectedKnowledgePageId?: string; archivedPageId?: string;
       archive?: { operationId: string; before?: Date } },
   ) => {
     const attachment = await prisma.attachment.findUnique({ where: { id: attachmentId } })
@@ -342,14 +342,13 @@ export const createFileService = (deps: {
       }
       if (options?.onlyUnreferenced) {
         const [locked] = await lockAttachmentOwnershipInTransaction(tx, organizationId, [attachmentId])
-        if (!locked) return false
-        if (await tx.knowledgePageVersion.count({ where: { attachmentId } }) > 0) {
-          if (options.unattachedOnly) return false
-          throw new ReferencedAttachmentError()
-        }
+        if (!locked || locked.knowledgePageId !== (options.expectedKnowledgePageId ?? null)) return false
         if (locked.messageId || locked.emailMessageId || locked.commsMessageId || locked.taskId
-          || locked.taskCommentId || locked.executorCommandId
-          || (options.unattachedOnly && locked.knowledgePageId)) return false
+          || locked.taskCommentId || locked.executorCommandId) return false
+        if (await tx.knowledgePageVersion.count({ where: { attachmentId } }) > 0) {
+          if (options.expectedKnowledgePageId) throw new ReferencedAttachmentError()
+          return false
+        }
       }
       const removed = await tx.attachment.delete({ where: { id: attachment.id } })
       const usageScope = await resolveAttachmentStorageScope(tx, removed, scope)

@@ -46,6 +46,7 @@ import {
   FolderSyncReceiptRaced,
   loadMirrored,
   readFolderSyncReceipt,
+  readReplacedFileDigest,
   readMirroredPage,
   requireMirroredPage,
   revisionChangeReason,
@@ -342,8 +343,12 @@ const completeSession = async (
     if (intent.baseVersionId && !base) throw new BaseUnknown()
     let outcome: FolderSyncWriteOutcome | null = null
     if (head?.contentHash === session.digest) outcome = 'already_current'
-    else if (base && head && head.versionId !== base.id
-      && (await renderVersion(prisma, deps, target.page.record, base)).contentHash === session.digest) outcome = 'remote_only'
+    else if (base && head) {
+      const originalHash = head.versionId === base.id
+        ? await readReplacedFileDigest(prisma, organizationId, intent.pageId, base.id, intent.baseRevision)
+        : (await renderVersion(prisma, deps, target.page.record, base)).contentHash
+      if (originalHash === session.digest) outcome = 'remote_only'
+    }
     if (outcome) {
       const settled = outcome
       return writeTransaction(prisma, async (tx) => {

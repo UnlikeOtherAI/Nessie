@@ -109,6 +109,7 @@ export const registerKnowledgeBaseRoutes = (
     try {
       page = await provider.updatePage(pageId, {
         ...update,
+        requireObservedDraft: body.body !== undefined || body.bodyRef !== undefined,
         ...(version === undefined ? {} : { versionIntent: version ? 'version' as const : 'autosave' as const }),
         ...(ifMatch.kind === 'revision' ? { expectedRevision: ifMatch.revision } : {}),
         organizationId: actorContext.tenant.organizationId,
@@ -374,6 +375,13 @@ export const registerKnowledgeBaseRoutes = (
       }
     }
 
+    const ifMatch = readIfMatchRevision(request)
+    if (ifMatch.kind === 'malformed') return sendMalformedIfMatch(reply)
+    if (ifMatch.kind === 'absent' && existingPage.latestVersion
+      && existingPage.latestVersion.id !== existingPage.publishedVersionId) {
+      return sendRevisionConflict(reply, 'KNOWLEDGE_PAGE_REVISION_CONFLICT',
+        'Review the active draft before restoring a version', existingPage.revision)
+    }
     let page: KnowledgePageRecord | null
     try {
       page = await provider.restoreVersion({
@@ -383,13 +391,17 @@ export const registerKnowledgeBaseRoutes = (
         authorId: actorContext.actor.actorId,
         authorType: actorAuthorType(actorContext),
         changeComment: body.changeComment,
-        expectedRevision: existingPage.revision,
+        expectedRevision: ifMatch.kind === 'revision' ? ifMatch.revision : existingPage.revision,
         releaseAttachment: attachmentId => deps.fileService.delete(
           attachmentId, actorContext.tenant.organizationId, attributionFromActorContext(actorContext),
           undefined, { onlyUnreferenced: true },
         ).catch(error => request.log.warn({ err: error, attachmentId }, 'released file bytes stayed')),
       })
     } catch (error) {
+      if (error instanceof KnowledgePageRevisionConflictError) {
+        return sendRevisionConflict(reply, 'KNOWLEDGE_PAGE_REVISION_CONFLICT',
+          'This page changed since you started editing', error.currentRevision)
+      }
       return sendKnowledgeMutationError(request, reply, error, {
         code: 'KNOWLEDGE_VERSION_INVALID',
         message: 'Knowledge version could not be restored',

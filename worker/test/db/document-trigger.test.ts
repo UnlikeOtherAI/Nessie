@@ -130,6 +130,25 @@ runDatabaseTest('saves in one quiet window are one review in the page\'s own thr
   assert.equal(pinned.draftPinned, true)
 })
 
+runDatabaseTest('a save trigger preserves the exact draft already present when it was created', async t => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const d = await seedDocumentTrigger(prisma, s, {}, { baselineBody: '<p>Baseline draft</p>' })
+  const page = d.baseline!
+  const original = page.latestVersion!
+  const edited = (await d.provider.updatePage(page.id, { ...d.scope, body: '<p>Current draft</p>' }))!.latestVersion!
+  assert.notEqual(edited.id, original.id)
+  assert.equal(edited.versionNumber, original.versionNumber)
+  assert.equal(await drainDocumentJobs(prisma, s, new Set()), 1)
+  const [delivery] = await documentDeliveries(prisma, d.documentTriggerId)
+  assert.equal(delivery?.parsed.fromVersionId, original.id)
+  assert.equal(delivery?.parsed.toVersionId, edited.id)
+  assert.equal(delivery?.parsed.versionsCoalesced, 1)
+  assert.equal((await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: original.id } })).body,
+    '<p>Baseline draft</p>')
+})
+
 runDatabaseTest('direct and pended page reviews re-admit the delivery before inference', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)

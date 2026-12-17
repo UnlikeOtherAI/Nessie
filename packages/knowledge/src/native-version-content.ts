@@ -6,6 +6,21 @@ import { replaceKnowledgePageLinks } from './native-links.js'
 import { isMarkdownAttachment, projectMarkdownAttachment, type MarkdownProjection } from './markdown-projection.js'
 import type { KnowledgeVersionIndexedEvent, NativeKnowledgeProviderOptions } from './version-events.js'
 
+type ExtractedFile = { body: string | null; id: string; attachmentId?: string | null }
+
+const copyExtractedChunks = async (tx: Prisma.TransactionClient, from: string, to: string) =>
+  tx.$executeRaw`
+    INSERT INTO knowledge_page_chunks (
+      page_id, version_id, chunk_index, content, content_hash, start_offset, end_offset, token_count,
+      embedding, embedding_model, dims, organization_id, project_id, team_id, channel_id, thread_id,
+      user_id, visibility, sensitivity_tier, private_to_agent_id, task_id, created_at, updated_at
+    )
+    SELECT page_id, ${to}::uuid, chunk_index, content, content_hash, start_offset, end_offset, token_count,
+      embedding, embedding_model, dims, organization_id, project_id, team_id, channel_id, thread_id,
+      user_id, visibility, sensitivity_tier, private_to_agent_id, task_id, now(), now()
+    FROM knowledge_page_chunks WHERE version_id = ${from}::uuid
+    ON CONFLICT (version_id, chunk_index) DO NOTHING`
+
 type AttachmentLookupClient = Pick<Prisma.TransactionClient, 'attachment'>
 
 export const markdownProjectionForAttachment = async (
@@ -38,9 +53,10 @@ export const indexVersionChunks = async (
   // page row that carries it, and a caller that somehow does not is treated as
   // a content page, which is what it was before folders existed.
   page: ChunkablePage & { kind?: string },
-  version: { body: string | null; id: string; draftRevision?: number },
+  version: ExtractedFile & { draftRevision?: number },
   inferenceOrigin?: KnowledgeVersionIndexedEvent['inferenceOrigin'],
   replaced = false,
+  extractedFrom?: ExtractedFile | null,
 ): Promise<void> => {
   // A folder is never indexed: it has no version to chunk, and a chunk row for
   // one would answer retrieval with a name and no content.
@@ -52,15 +68,19 @@ export const indexVersionChunks = async (
   const deploymentEmbedding = await admitKnowledgeEmbeddingSourceInTransaction(tx, {
     versionId: version.id, organizationId: page.organizationId,
   })
+  const sameExtraction = page.kind === 'file' && version.body === null && Boolean(version.attachmentId)
+    && extractedFrom?.body === null && extractedFrom.attachmentId === version.attachmentId
+  const copied = sameExtraction && extractedFrom.id !== version.id
+    ? await copyExtractedChunks(tx, extractedFrom.id, version.id) : 0
   const written = await replaceKnowledgePageVersionChunks(tx, { page, version })
-  if (!written && !replaced) return
+  if (!written && !replaced && !copied) return
   await replaceKnowledgePageLinks(tx, {
     organizationId: page.organizationId,
     sourcePageId: page.id,
     bodyHtml: version.body,
   })
   if (deploymentEmbedding && options.onVersionChunksReplaced) {
-    const keptExtraction = !written && replaced && page.kind === 'file' && version.body === null
+    const keptExtraction = !written && (replaced || copied) && page.kind === 'file' && version.body === null
       && await tx.knowledgePageChunk.findFirst({ where: { versionId: version.id, embeddingModel: null },
         select: { id: true } })
     if (!written && !keptExtraction) return

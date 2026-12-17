@@ -151,6 +151,16 @@ dbTest('renaming an extracted file keeps its chunks and queues any pending embed
   assert.equal(renamed?.latestVersion?.draftRevision, 1)
   assert.deepEqual(await s.prisma.knowledgePageChunk.findMany({ where: { versionId: original.id } }), before)
   assert.deepEqual(scheduled, [1])
+  await s.prisma.knowledgePageVersion.update({ where: { id: original.id }, data: { draftPinned: true } })
+  const moved = await provider.updatePage(file.id, { ...s.as(s.alice), title: 'Pinned notes.txt' })
+  assert.notEqual(moved?.latestVersion?.id, original.id)
+  assert.equal(moved?.latestVersion?.versionNumber, original.versionNumber)
+  const chunks = (versionId: string) => s.prisma.knowledgePageChunk.findMany({
+    where: { versionId }, select: { chunkIndex: true, content: true, contentHash: true },
+    orderBy: { chunkIndex: 'asc' },
+  })
+  assert.deepEqual(await chunks(moved!.latestVersion!.id), await chunks(original.id))
+  assert.deepEqual(scheduled, [1, 2])
 })
 
 dbTest('a file draft releases superseded bytes, keeps a run pin and rejects a stale editor', async (t) => {

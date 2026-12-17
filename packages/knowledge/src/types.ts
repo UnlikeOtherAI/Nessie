@@ -361,6 +361,7 @@ export class KnowledgePageRevisionConflictError extends Error {
 }
 
 export type UpdatePageInput = KnowledgePageVersionDisclosureInput & Partial<{
+  requireObservedDraft: boolean
   body: string | null
   bodyRef: string | null
   origin?: KnowledgeDocumentOrigin

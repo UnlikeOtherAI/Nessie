@@ -58,7 +58,7 @@ export const restoreVersion = async (
         disclosure: mergeVersionDisclosure(current ?? undefined, mergeVersionDisclosure(version, input)),
         organizationId: input.organizationId, versionId: restored.id,
       })
-      await indexVersionChunks(tx, options, page, restored, undefined, restored.id === current?.id)
+      await indexVersionChunks(tx, options, page, restored, undefined, restored.id === current?.id, version)
       await announceVersionCreated(tx, options, page, restored)
       // The revision is the page's one guard for content, placement and lifecycle.
       await tx.knowledgePage.update({

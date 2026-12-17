@@ -163,6 +163,10 @@ export const addFileVersionInTransaction = async (
   if (input.expectedLatestVersionId && latest?.id !== input.expectedLatestVersionId) {
     throw new KnowledgeFileVersionConflictError()
   }
+  if (input.requireObservedDraft && activeDraft(page, latest)
+    && (input.expectedLatestVersionId === undefined || input.expectedDraftRevision === undefined)) {
+    throw new KnowledgeFileVersionConflictError()
+  }
   const currentDraftRevision = latest?.draftRevision ?? 0
   if ((input.expectedDraftRevision !== undefined && input.expectedDraftRevision !== currentDraftRevision)
     || (input.expectedRevision !== undefined && input.expectedRevision !== page.revision)
@@ -220,7 +224,7 @@ export const addFileVersionInTransaction = async (
         : page.kind === 'file' ? { status: 'draft' } : {}),
     },
   })
-  await indexVersionChunks(tx, options, page, version, input.inferenceOrigin, version.id === replaced?.id)
+  await indexVersionChunks(tx, options, page, version, input.inferenceOrigin, version.id === replaced?.id, latest)
   await announceVersionCreated(tx, options, page, version)
   const record = mapVersion({ ...version,
     ...mergeVersionDisclosure(latest ?? undefined, input),
@@ -311,6 +315,9 @@ export const updatePageInTransaction = async (
   let sealed: { id: string } | null = null
   const amendment = createsVersion ? await loadAmendmentBase(tx, existing, input) : null
   const { latest: previous, base } = amendment ?? { latest: null, base: null }
+  if (input.requireObservedDraft && input.expectedRevision === undefined && activeDraft(existing, previous)) {
+    throw new KnowledgePageRevisionConflictError(existing.revision)
+  }
   // An autosaving editor sends the whole object, so presence is not change.
   const differs = intent === undefined
     || await autosaveChangesContent(tx, { latest: previous, page: existing, update: input })
@@ -335,7 +342,7 @@ export const updatePageInTransaction = async (
       disclosure: mergeVersionDisclosure(previous ?? undefined, mergeVersionDisclosure(base ?? undefined, input)),
       organizationId: input.organizationId, versionId: version.id,
     })
-    await indexVersionChunks(tx, options, existing, version, undefined, version.id === previous?.id)
+    await indexVersionChunks(tx, options, existing, version, undefined, version.id === previous?.id, previous ?? base)
     written = version
   }
   // An autosave never publishes: the save that seals it does, so readers of

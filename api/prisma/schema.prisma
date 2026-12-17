@@ -10880,6 +10880,7 @@ model KnowledgeChangeJournal {
   versionId       String?  @map("version_id") @db.Uuid
   versionNumber   Int?     @map("version_number")
   draftRevision   Int?     @map("draft_revision")
+  fileContentHash String?  @map("file_content_hash") @db.Text
   /// The page's revision after the change.
   revision        Int?
   parentPageId    String?  @map("parent_page_id") @db.Uuid

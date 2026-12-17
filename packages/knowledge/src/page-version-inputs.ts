@@ -60,6 +60,8 @@ export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
   expectedLatestVersionId?: string
   expectedDraftRevision?: number
   expectedRevision?: number
+  /** A whole-file upload must identify the draft it replaces. */
+  requireObservedDraft?: boolean
   /** A streamed run result will retain the exact bytes saved here. */
   retainForRun?: boolean
   /** Admit extraction in the same transaction before the draft is advanced. */

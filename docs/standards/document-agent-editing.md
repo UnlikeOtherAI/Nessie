@@ -39,8 +39,10 @@ spreadsheet snapshot and a wireframe package revision keep their own lifecycles.
 
 The page row lock serializes content, location and publication. Editors carry
 the last page revision or the file version ID and draft revision they read.
-A stale save conflicts. Full body replacement through MCP or `kb_draft_write`
-requires the page revision from the caller's read of the active draft. A
+A stale save conflicts. Full body replacement through HTTP, MCP or `kb_draft_write`
+requires the page revision from the caller's read of the active draft. File uploads send
+the version ID and draft revision seen when the editor or upload dialog opened.
+Restoring over an active draft requires its observed page revision. A
 published-base amendment also requires access to that draft. A published-only
 run can start a draft when no draft is open. If a draft is already open, a
 document editor must resolve it in Documents before the run can retry.
@@ -53,14 +55,21 @@ review, a research handoff or an annotation anchor, keeps its immutable revision
 the same display number and advances the revision counter. Unpinned drafts
 reuse the row and release replaced attachments through `FileService` after
 commit. The write queues a durable retry before it commits. An attachment stays available while any version or other owner still
-references it. Deletion credits the attachment's charged scope from the
-storage ledger.
+references it. Genuine drawer ownership protects a shared attachment even after
+its last version reference disappears. Copied version sources use version ownership.
+For an older copy, the writer detaches a drawer link only when the copy's audit and
+storage records prove that it was created for the initial version. Deletion credits
+the attachment's charged scope from the storage ledger.
 
 Connected editors refresh when either the head ID or its draft revision
 changes. Until the matching body arrives, a directory notification leaves the
 cached write revision paired with the older bytes. If an HTML preview edit
 overlaps another edit, automatic saving pauses. The preview edit remains
-available while the editor reconciles the source in Code and retries.
+available while the editor reconciles the source in Code and retries. A further
+revision requires fresh reconciliation. If the changes overlap again, Code shows
+the latest source and retains the earlier reconciliation separately. Exact-version
+file links read retained revisions directly, including revisions hidden from the
+version history.
 
 File previews authorize one version snapshot and read the attachment from
 that snapshot. Section continuations carry the same draft revision. A

@@ -241,7 +241,7 @@ export const registerContentIndexingSubscriptions = (
     async job => {
       const { attachmentId, ...actor } = KnowledgeDraftFileCleanupSchema.parse(job.payload)
       await fileService.delete(attachmentId, actor.organizationId, actor, undefined,
-        { onlyUnreferenced: true, unattachedOnly: true })
+        { onlyUnreferenced: true })
     },
     { signal: abortSignal },
   )

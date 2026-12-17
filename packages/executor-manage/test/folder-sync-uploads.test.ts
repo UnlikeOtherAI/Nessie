@@ -240,6 +240,43 @@ dbTest('a new version from a stale base is a 409; bytes equal to the head store 
   }
 })
 
+dbTest('original local bytes settle remote_only after the same draft id changes remotely', async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  try {
+    await goLive(prisma, world)
+    const bytes = Buffer.from('original mirror bytes')
+    const store = (text: Buffer) => world.fileService.store({
+      organizationId: world.organizationId, uploaderId: world.ownerId, filename: 'report.bin',
+      mime: 'application/octet-stream', body: Readable.from([text]),
+      attribution: { organizationId: world.organizationId, actorId: world.ownerId, actorType: 'user' },
+    })
+    const first = await store(bytes)
+    const page = await world.page(world.spaces.project.id, { kind: 'file', attachmentId: first.attachment.id })
+    const base = page.latestVersion!
+    const upload = await begin(prisma, world, { kind: 'new_version', operationKey: randomUUID(), pageId: page.id,
+      baseRevision: page.revision, baseVersionId: base.id }, bytes)
+    await sendAll(prisma, world, upload.uploadId, bytes)
+    const replacement = await store(Buffer.from('new server bytes'))
+    const edited = await world.provider.addFileVersion({
+      organizationId: world.organizationId, authorId: world.ownerId, authorType: 'user',
+      pageId: page.id, attachmentId: replacement.attachment.id,
+    })
+    assert.equal(edited?.id, base.id)
+    assert.equal(edited?.releasedAttachmentId, first.attachment.id)
+    await world.fileService.delete(first.attachment.id, world.organizationId,
+      { organizationId: world.organizationId, actorId: world.ownerId, actorType: 'user' },
+      undefined, { onlyUnreferenced: true })
+    const settled = await complete(prisma, world, upload.uploadId)
+    assert.equal(settled.outcome, 'remote_only')
+    assert.equal(settled.page.head?.contentHash, digestOf(Buffer.from('new server bytes')))
+    assert.equal(await prisma.attachment.count({ where: { organizationId: world.organizationId } }), 1)
+  } finally {
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
 dbTest('a completion racing the expiry sweep either completes intact or is told to begin again', async () => {
   const prisma = syncPrisma()
   const world = await seedSyncWorld(prisma)

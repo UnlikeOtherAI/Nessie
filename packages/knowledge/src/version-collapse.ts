@@ -20,6 +20,12 @@ export const supersededAttachment = async (
   actor: { authorId: string; authorType: KnowledgeAuthorType },
 ): Promise<string | null> => {
   if (!attachmentId || await tx.knowledgePageVersion.count({ where: { attachmentId } })) return null
+  // A page drawer owns its files independently of the version that used them.
+  const file = await tx.attachment.findFirst({
+    where: { id: attachmentId, organizationId: page.organizationId, knowledgePageId: null },
+    select: { id: true },
+  })
+  if (!file) return null
   // Commit the retry intent with the edit. The synchronous caller may have
   // already removed the attachment by the time the worker handles this.
   await enqueueQueueJob(tx, {

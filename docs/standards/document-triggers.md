@@ -16,6 +16,10 @@ working, otherwise in the document's own review thread. The wake carries **no
 document text**: the agent reads the change itself, through the same gates as
 any read.
 
+A draft that predates a save trigger is retained when its first in-place edit
+would overwrite the trigger's baseline. The first review compares that exact
+revision with the revision the trigger delivers.
+
 ## What is shipped (T2)
 
 Everything below is enforced in code: the typed configuration and its

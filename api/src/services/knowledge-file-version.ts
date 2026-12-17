@@ -38,6 +38,7 @@ export const writeKnowledgeFileVersion = async (input: {
       authorId: actor.actor.actorId, authorType: actor.actor.actorType === 'agent' ? 'agent' : 'user',
       expectedLatestVersionId: input.expectedLatestVersionId,
       expectedDraftRevision: input.expectedDraftRevision,
+      requireObservedDraft: true,
       expectedRevision: input.expectedLatestVersionId === undefined ? page.revision : undefined,
       expectedSpaceId: page.spaceId,
       invalidateHtmlPreview: isHtmlFilePage(page),
@@ -55,7 +56,7 @@ export const writeKnowledgeFileVersion = async (input: {
   if (releasedAttachmentId) {
     // A committed version remains valid even if storage cleanup needs a later retry.
     await fileService.delete(releasedAttachmentId, actor.tenant.organizationId, attribution,
-      undefined, { onlyUnreferenced: true, unattachedOnly: true })
+      undefined, { onlyUnreferenced: true })
       .catch(error => input.onCleanupError?.(error, releasedAttachmentId))
   }
   return { ...outcome, row: written }

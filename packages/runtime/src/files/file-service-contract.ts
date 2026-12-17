@@ -147,7 +147,7 @@ export type FileService = ThumbnailOps & FileTransferOps & PublicObjectOps & Mul
     organizationId: string,
     attribution: LedgerAttribution,
     scope?: FileScope,
-    options?: { onlyUnreferenced: boolean; unattachedOnly?: boolean },
+    options?: { onlyUnreferenced: boolean; expectedKnowledgePageId?: string },
   ): Promise<boolean>
   // Free every stored object a knowledge page owns (its file-node version
   // attachments + drawer attachments) and decrement usage. Used when a page is
