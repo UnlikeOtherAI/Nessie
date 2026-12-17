@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import Fastify from 'fastify'
+import type { PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+
+import { registerProjectGuestRoutes } from '../src/routes/project-guests.js'
+import { createUoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
+import {
+  actorContextFor, forbidUpstream, json, makePrisma, rosterDeps, withUoaEnv, type StubCall,
+} from './uoa-team-members-fixture.js'
+
+const shared = '00000000-0000-4000-8000-0000000000a1'
+const protectedElsewhere = '00000000-0000-4000-8000-0000000000a2'
+
+type Store = { invitations: { reference: string; projectIds: string[] }[]; family?: boolean }
+
+const makeStorePrisma = (store: Store): PrismaClient => {
+  const base = makePrisma() as unknown as Record<string, unknown>
+  return {
+    ...base,
+    scopedSetting: {
+      findFirst: async () => null,
+      findMany: async ({ where }: { where: { teamId: { in: string[] } } }) => store.family
+        ? where.teamId.in.map((teamId) => ({ teamId, value: 'family' }))
+        : [],
+    },
+    // Only `shared` is a project this inviter is in, or a public one.
+    project: {
+      findMany: async ({ where }: { where: { id?: { in: string[] } } }) =>
+        (where.id?.in ?? [shared]).filter((id) => id === shared).map((id) => ({ id, name: 'Website relaunch' })),
+    },
+    projectGuestInvitation: {
+      create: async ({ data }: { data: { reference: string; projectIds: string[] } }) => {
+        store.invitations.push({ reference: data.reference, projectIds: data.projectIds })
+        return data
+      },
+      deleteMany: async ({ where }: { where: { reference: string } }) => {
+        const before = store.invitations.length
+        store.invitations = store.invitations.filter((row) => row.reference !== where.reference)
+        return { count: before - store.invitations.length }
+      },
+    },
+    auditEvent: { create: async () => ({}) },
+  } as unknown as PrismaClient
+}
+
+const makeGuestApp = async (
+  actorContext: AuthorizedActionContext,
+  store: Store,
+  deps: Parameters<typeof registerProjectGuestRoutes>[2],
+) => {
+  const app = Fastify({ logger: false })
+  registerProjectGuestRoutes(app, {
+    prisma: makeStorePrisma(store),
+    uoaIdentityDirectory: createUoaIdentityDirectory({ rosterDeps: deps }),
+    requireActorContext: () => actorContext,
+  } as unknown as Parameters<typeof registerProjectGuestRoutes>[1], deps)
+  return app
+}
+
+const invite = (projectIds: string[]) => ({
+  method: 'POST' as const, url: '/api/v1/identity/team/guest-invitations',
+  payload: { email: 'alex@outside.test', projectIds },
+})
+
+test('a guest invitation never shares a project the inviter could not give away', async () => {
+  await withUoaEnv(async () => {
+    const store: Store = { invitations: [] }
+    const app = await makeGuestApp(actorContextFor(['admin']), store,
+      forbidUpstream('nothing is sent for a project the inviter cannot share'))
+    try {
+      const response = await app.inject(invite([shared, protectedElsewhere]))
+      assert.equal(response.statusCode, 403)
+      assert.equal(response.json().error.code, 'PROJECT_NOT_SHAREABLE')
+      assert.deepEqual(store.invitations, [])
+    } finally {
+      await app.close()
+    }
+  })
+})
+
+test('a family team has no project guests', async () => {
+  await withUoaEnv(async () => {
+    const store: Store = { invitations: [], family: true }
+    const app = await makeGuestApp(actorContextFor(['owner']), store,
+      forbidUpstream('a family team never sends a guest invitation'))
+    try {
+      const response = await app.inject(invite([shared]))
+      assert.equal(response.statusCode, 409)
+      assert.equal(response.json().error.code, 'GUESTS_NOT_AVAILABLE')
+      assert.deepEqual(store.invitations, [])
+    } finally {
+      await app.close()
+    }
+  })
+})
+
+test('a guest invitation keeps its projects under the reference UnlikeOtherAI carries', async () => {
+  await withUoaEnv(async () => {
+    const store: Store = { invitations: [] }
+    const calls: StubCall[] = []
+    let sentReference: string | undefined
+    const app = await makeGuestApp(actorContextFor(['admin']), store, rosterDeps(calls, (call) => {
+      if (call.method === 'POST') {
+        const body = JSON.parse(call.body ?? '{}') as { teamRole?: string; clientReference?: string }
+        assert.equal(body.teamRole, 'guest')
+        sentReference = body.clientReference
+        return json({ status: 'ok' })
+      }
+      return json({ data: [{ id: 'inv_1', email: 'alex@outside.test', teamRole: 'guest',
+        clientReference: sentReference, status: 'pending' }], meta: { hasMore: false } })
+    }))
+    try {
+      const response = await app.inject(invite([shared]))
+      assert.equal(response.statusCode, 200, response.body)
+      assert.ok(sentReference)
+      assert.deepEqual(store.invitations, [{ reference: sentReference, projectIds: [shared] }])
+      assert.ok(calls.every((call) => call.subjectAssertion), 'UnlikeOtherAI decides as the inviting person')
+    } finally {
+      await app.close()
+    }
+  })
+})
+
+test('when UnlikeOtherAI sends nothing, the stored projects go and the inviter is told why', async () => {
+  await withUoaEnv(async () => {
+    const store: Store = { invitations: [] }
+    const app = await makeGuestApp(actorContextFor(['admin']), store, rosterDeps([], (call) =>
+      call.method === 'POST' ? json({ status: 'ok' }) : json({ data: [], meta: { hasMore: false } })))
+    try {
+      const response = await app.inject(invite([shared]))
+      assert.equal(response.statusCode, 409)
+      assert.equal(response.json().error.code, 'GUEST_INVITATION_NOT_CREATED')
+      assert.deepEqual(store.invitations, [])
+    } finally {
+      await app.close()
+    }
+  })
+})
+
+test('a refused guest invitation leaves nothing stored', async () => {
+  await withUoaEnv(async () => {
+    const store: Store = { invitations: [] }
+    const app = await makeGuestApp(actorContextFor(['member']), store, rosterDeps([], () =>
+      json({ error: { code: 'FORBIDDEN' } }, 403)))
+    try {
+      const response = await app.inject(invite([shared]))
+      assert.notEqual(response.statusCode, 200)
+      assert.deepEqual(store.invitations, [])
+    } finally {
+      await app.close()
+    }
+  })
+})
+
+test('only a team owner or admin changes or removes a guest', async () => {
+  await withUoaEnv(async () => {
+    const store: Store = { invitations: [] }
+    const app = await makeGuestApp(actorContextFor(['member']), store,
+      forbidUpstream('a member never reaches UnlikeOtherAI to remove a guest'))
+    try {
+      const change = await app.inject({ method: 'PUT',
+        url: '/api/v1/identity/team/guests/00000000-0000-4000-8000-0000000000b1/projects',
+        payload: { projectIds: [shared] } })
+      assert.equal(change.statusCode, 403)
+      const removal = await app.inject({ method: 'DELETE', url: '/api/v1/identity/team/guests/usr_alex' })
+      assert.equal(removal.statusCode, 403)
+    } finally {
+      await app.close()
+    }
+  })
+})

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { GuestProjectRef } from './project-guests.js'
 
 /**
  * Team roster and invitation records, as Nessie serves them from the
@@ -113,6 +114,10 @@ export type TeamInvitationRecord = {
   supervision?: { ageBand: string | null }
   /** UOA's: the subject who accepted it, on a read by id. */
   acceptedUoaSub?: string
+  /** The inviting product's own reference, when it gave one (a project guest invitation). */
+  clientReference?: string
+  /** Nessie's own: the projects a guest invitation shares (docs/plans/2026-12-17-project-guests). */
+  guest?: { projects: GuestProjectRef[] }
 }
 
 /** Per-email outcome of a bulk invite: invited | resent_existing | already_member | … */
@@ -146,6 +151,7 @@ export const CreateMemberInvitationRequestSchema = z.object({
   email: z.string().trim().email().max(320),
   name: z.string().trim().min(1).max(120).optional(),
   teamRole: z.string().trim().min(1).max(100).optional(),
+  clientReference: z.string().trim().min(1).max(200).optional(),
 })
 
 export type CreateMemberInvitationRequest = z.infer<typeof CreateMemberInvitationRequestSchema>

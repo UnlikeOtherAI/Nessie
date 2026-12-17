@@ -92,6 +92,8 @@ export const ensureGuestSetup = async (
           projectIds: invitation.projectIds,
         })
       : []
+    // Used once: a later standing (invited again) brings its own reference.
+    if (invitation && reference) await tx.projectGuestInvitation.delete({ where: { reference } })
     const removed = await tx.projectMember.deleteMany({ where: { userId, project: projectInTeamWhere(teamId) } })
     await tx.channelMember.deleteMany({ where: { userId, channel: channelInTeamWhere(teamId) } })
     await tx.knowledgeSpaceMember.deleteMany({ where: { userId, space: knowledgeSpaceInTeamWhere(teamId) } })
