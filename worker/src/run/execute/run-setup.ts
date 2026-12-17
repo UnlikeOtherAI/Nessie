@@ -52,6 +52,7 @@ import { QueueRetryAfterError, viewerSatisfiesBasis, withDevSectionAccess } from
 import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
 import { ticketWorkRecallSkipped } from './ticket-work-setup.js'
+import { confinedToOwnInput } from './own-input-confinement.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import {
   browserLoginRequestPromptTools,
@@ -216,8 +217,7 @@ export const prepareRunExecution = async (
   // Package editing has its own private thread and checkpoint; unrelated recall must not enter shared authoring.
   const packageAuthoring = context.agent.systemManaged && context.agent.systemSlug === WIREFRAME_DESIGNER_SLUG
   const recall = !packageAuthoring && !ticketWorkRecallSkipped(payload.actorContext)
-    && !context.run.delegationInvocationId
-    && !admission.clientsReply && !admission.confined && !context.emailTriggerReply && !context.sentryTriageScope
+    && !confinedToOwnInput(context, admission)
   const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds, context.agent)
   // Mail is not a Message row, so a run woken by email would otherwise see only
   // the one-line reference. This is also where its disclosure scope is fed.
