@@ -189,7 +189,7 @@ export const drainPendingThreadMessages = async (
       take: 64,
       orderBy: [{ message: { createdAt: 'asc' } }, { seq: 'asc' }],
       include: {
-        message: { select: { content: true, role: true, metadata: true, clientMessageId: true } },
+        message: { select: { content: true, role: true, metadata: true, clientMessageId: true, rootMessageId: true } },
         triggerDelivery: { select: { source: true, payload: true } },
         mailboxMessage: { select: { taskSetControllerDeliveryId: true } },
       },
@@ -237,6 +237,10 @@ export const drainPendingThreadMessages = async (
       // cap also belongs to one launch and cannot be inherited by a batch.
       if (isChat(pending) !== isChat(first) || (isChat(pending)
         && !matchesActorAuthorityReference(firstActor, actor))) return true
+      // One run answers in one exchange: a message under another reply root
+      // (another ticket's card, another reply thread, or the main chat) waits
+      // for a run of its own, in arrival order.
+      if (pending.message.rootMessageId !== first.message.rootMessageId) return true
       return Boolean((pending.triggerDeliveryId && !isChat(pending)) || pending.launchParentRunId
         || pending.promptOverride || pending.creditBudgetIntent)
         || purposeDrainsAlone(actor.actionContext.purpose)

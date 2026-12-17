@@ -342,3 +342,46 @@ runDatabaseTest('chat steering rechecks the saved human at claim and records onl
   const run = await prisma.run.findUniqueOrThrow({ where: { id: working.id } })
   assert.deepEqual(run.drainedTriggerDeliveryIds, [permitted.triggerDelivery.id])
 })
+
+// docs/plans/2026-12-17-agent-conversation-organisation.md → D2 "One reply, one
+// ticket": two tickets' cards in one project conversation are two exchanges.
+runDatabaseTest('waiting replies under different cards drain into one run each, in arrival order', async (t) => {
+  const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
+  const s = await seed(prisma, t)
+  const working = await prisma.run.create({ data: { agentId: s.agent.id, threadId: s.thread.id, status: 'running' } })
+  const [loginCard, invoiceCard] = await Promise.all(['Started work on "Fix login"', 'Started work on "Invoices"']
+    .map((content) => prisma.message.create({ data: {
+      agentId: s.agent.id, content, role: 'assistant', threadId: s.thread.id,
+    } })))
+  const at = (second: number) => new Date(Date.UTC(2026, 11, 17, 9, 0, second))
+  const login = await pend(prisma, s, { content: 'ano, použij SSO', createdAt: at(1), rootMessageId: loginCard!.id,
+    userId: s.person.id })
+  const loginAgain = await pend(prisma, s, { content: 'and keep the old redirect', createdAt: at(2),
+    rootMessageId: loginCard!.id, userId: s.person.id })
+  const invoices = await pend(prisma, s, { content: 'yh skip march', createdAt: at(3), rootMessageId: invoiceCard!.id,
+    userId: s.person.id })
+  const loginLate = await pend(prisma, s, { content: 'thx', createdAt: at(4), rootMessageId: loginCard!.id,
+    userId: s.person.id })
+
+  // Neither card's run is offered the other card's reply as a steer.
+  assert.deepEqual((await findSteeringCandidates(prisma, slotOf(s, working.id, loginCard!.id))).map(idOf),
+    [login, loginAgain, loginLate])
+  assert.deepEqual((await findSteeringCandidates(prisma, slotOf(s, working.id, invoiceCard!.id))).map(idOf), [invoices])
+
+  const finish = (runId: string) => prisma.run.update({ where: { id: runId },
+    data: { finishedAt: new Date(), status: 'completed' } })
+  const drained: string[] = []
+  await finish(working.id)
+  for (;;) {
+    const runId = await drainPendingThreadMessages(prisma, { agentId: s.agent.id, threadId: s.thread.id })
+    if (!runId) break
+    const run = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: { triggerMessageId: true } })
+    drained.push(run.triggerMessageId!)
+    await finish(runId)
+  }
+  // The first two replies under the login card are one exchange; the invoice
+  // reply and the later login reply each wait for their own run.
+  assert.deepEqual(drained, [loginAgain, invoices, loginLate])
+  assert.equal(await prisma.runThreadPendingMessage.count({ where: { threadId: s.thread.id } }), 0)
+})
