@@ -58,9 +58,12 @@ const main = async () => {
     await page.addInitScript((value) => {
       if (window === window.top) localStorage.setItem('nessie.admin.token', value)
     }, token)
-    await page.goto(`${adminUrl}/knowledge-base/spaces/${space.id}?pageId=${html.id}`, { waitUntil: 'commit' })
+    await page.goto(`${adminUrl}/knowledge-base/spaces/${space.id}?pageId=${html.id}&htmlView=split`, { waitUntil: 'commit' })
     const detail = page.frameLocator('[data-testid="html-file-detail"]')
     await detail.locator('h1').waitFor({ timeout: 180_000 })
+    // Load the lazy editor before the first write so Vite's dependency scan cannot reload an active edit.
+    await htmlCode(page).waitFor({ timeout: 180_000 })
+    await chooseHtmlView(page, 'preview')
     page.off('pageerror', reportLoadError)
     assert.equal(await detail.locator('h1').evaluate((node) => getComputedStyle(node).color), 'rgb(20, 100, 30)', 'nested CSS resolves')
     assert.equal(await page.locator('body').getAttribute('data-injected'), null, 'uploaded script cannot reach Nessie')
