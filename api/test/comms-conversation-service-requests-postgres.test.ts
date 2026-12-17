@@ -32,7 +32,7 @@ const requestsApp = (fixture: MetaFixture, userId: string) => {
   return app
 }
 
-const seed = async (fixture: MetaFixture, inputDate = privateInputDate) => {
+const seed = async (fixture: MetaFixture, inputDate = privateInputDate, serviceName = 'Book a table') => {
   const { prisma, organizationId, teamId, memberId, facebookEndpointId: endpointId } = fixture
   const team = await prisma.team.findUniqueOrThrow({ where: { id: teamId }, select: { projectId: true } })
   const conversation = await prisma.commsConversation.create({ data: {
@@ -51,7 +51,7 @@ const seed = async (fixture: MetaFixture, inputDate = privateInputDate) => {
     organizationId, teamId, ownerUserId: memberId, visibility: 'team', name: 'Host',
   } })
   const service = await prisma.commsEndpointService.create({ data: {
-    organizationId, teamId, endpointId, name: 'Book a table', procedure: 'Open the booking page and book.',
+    organizationId, teamId, endpointId, name: serviceName, procedure: 'Open the booking page and book.',
     fields: [{ name: 'Date', type: 'date', required: true }],
     capability: { kind: 'team_browser', origins: ['https://booking.example.test'] },
     effect: 'act', identity: 'sender', approval: 'ask', limits: {}, grantedByUserId: memberId,
@@ -60,7 +60,7 @@ const seed = async (fixture: MetaFixture, inputDate = privateInputDate) => {
     label: 'Harbour Books activity', organizationId, projectId: team.projectId, teamId,
     slug: `service-activity-${randomUUID().slice(0, 8)}`, type: 'standard', visibility: 'private',
   } })
-  const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'Book a table' } })
+  const thread = await prisma.thread.create({ data: { channelId: channel.id, title: serviceName } })
   const run = await prisma.run.create({ data: { agentId: agent.id, status: 'running', threadId: thread.id } })
   // The unique (conversation, message, service) key allows one per message; the second request is a later message's.
   const later = await prisma.commsMessage.create({ data: {
@@ -174,7 +174,7 @@ databaseTest('authority refusal settles both customer approval kinds and hands o
   await withMetaFixture(async (fixture) => {
     const { prisma, organizationId, teamId, memberId, facebookEndpointId: endpointId } = fixture
     const seeded = await seed(fixture)
-    const record = await seed(fixture)
+    const record = await seed(fixture, privateInputDate, 'Follow up a booking')
     try {
       const connection = await prisma.agentAccessCredential.create({ data: {
         organizationId, teamId, projectId: seeded.channel.projectId!, userId: memberId,
@@ -223,7 +223,10 @@ databaseTest('authority refusal settles both customer approval kinds and hands o
       } })
       assert.equal(starts, 0)
     } finally {
-      for (const { thread, channel } of [seeded, record]) {
+      for (const { thread, channel, conversation } of [seeded, record]) {
+        await prisma.queueJob.deleteMany({ where: { idempotencyKey: {
+          startsWith: `clients-attention:conversation:${conversation.id}:`,
+        } } })
         await prisma.commsServiceRequest.deleteMany({ where: { run: { threadId: thread.id } } })
         await prisma.run.deleteMany({ where: { threadId: thread.id } })
         await prisma.channel.delete({ where: { id: channel.id } })
