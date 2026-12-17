@@ -156,8 +156,7 @@ export const useChannelTab = ({
   const triggersTabAvailable = managedTriggersTabAvailable || isConversationTriggersTabAvailable({
     conversationAgent,
     isOrganizationAdmin,
-    ownDmConversation: isOwnDmConversation({ agentDm, conversation, groupDm: activeChannel?.isGroupDm === true,
-      personalAssistant: isPersonalAssistantConversation }),
+    ownDmConversation: isOwnDmConversation({ agentDm, conversation, groupDm: activeChannel?.isGroupDm === true }),
   })
 
   // One record maps every conditional section to the fact that makes it

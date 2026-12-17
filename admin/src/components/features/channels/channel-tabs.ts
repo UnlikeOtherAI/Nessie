@@ -88,17 +88,18 @@ export const resolveConversationAgent = (input: {
 // right answer on the agent's configuration page and pure noise as a whole tab
 // in a chat. Triggers follows `GET /api/v1/workflows/agents/:id/triggers`, which is
 // organisation-management and answers for the agents that hold triggers (`holdsTriggers`):
-// an ordinary agent, and the Personal Assistant, whose list is the reader's own
-// triggers on it. For anyone else, or a built-in agent that holds none, the tab
-// could render nothing but a refusal.
+// an ordinary agent, and the Personal Assistant. For anyone else, or a built-in
+// agent that holds none, the tab could render nothing but a refusal.
 export const isConversationTodosTabAvailable = (
   conversationAgent: AgentRecord | null,
 ): boolean => Boolean(conversationAgent?.todosEnabled)
 
 //
-// The person of an agent DM also has the tab in any conversation of it but
-// General (`ownDmConversation`): there it lists what reports here, the
-// triggers they set up read-only and any other source by its kind
+// The person of a one-person agent DM also has the tab in any conversation of
+// it but General (`ownDmConversation`), whatever the agent: an ordinary one,
+// the Personal Assistant or another built-in. There it lists what reports
+// here and the triggers they set up, which the server answers for the DM's
+// person (`ownDirectRoomTriggerHolder`; the Personal Assistant's own arm)
 // (docs/plans/2026-12-17-agent-conversation-organisation.md → Doors). A
 // one-off or a manual trigger gives the conversation no source, yet the
 // server lets them read it, so a source is not required.
@@ -107,8 +108,8 @@ export const isConversationTriggersTabAvailable = (input: {
   isOrganizationAdmin: boolean
   ownDmConversation?: boolean
 }): boolean =>
-  input.conversationAgent !== null && holdsTriggers(input.conversationAgent)
-  && (input.isOrganizationAdmin || input.ownDmConversation === true)
+  input.conversationAgent !== null
+  && (input.ownDmConversation === true || (input.isOrganizationAdmin && holdsTriggers(input.conversationAgent)))
 
 /** The facts a conversation's sections are decided from, off its record. */
 export type SectionConversation = {
@@ -117,18 +118,16 @@ export type SectionConversation = {
 }
 
 /**
- * A conversation of a one-person agent DM other than its General thread: its
- * person reads what reports there, and their own triggers, on the Triggers
- * tab. Not the Personal Assistant's, whose triggers keep their own rule.
+ * A conversation of a one-person agent DM other than its General thread, the
+ * Personal Assistant's and a built-in agent's included: its person reads what
+ * reports there, and their own triggers, on the Triggers tab.
  */
 export const isOwnDmConversation = (input: {
   agentDm: boolean
   conversation: Pick<SectionConversation, 'isGeneral'> | null
   groupDm: boolean
-  personalAssistant: boolean
 }): boolean =>
-  input.agentDm && !input.groupDm && !input.personalAssistant
-  && input.conversation !== null && !input.conversation.isGeneral
+  input.agentDm && !input.groupDm && input.conversation !== null && !input.conversation.isGeneral
 
 /**
  * The project whose ticket work a conversation's Tickets tab lists: a

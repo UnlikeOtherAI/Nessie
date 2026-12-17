@@ -136,7 +136,6 @@ export const ChannelTabPanels = ({
     agentDm: activeChannel?.type === 'dm' && conversationAgent !== null,
     conversation: conversation?.id === activeThreadId ? conversation : null,
     groupDm: activeChannel?.isGroupDm === true,
-    personalAssistant: isPersonalAssistantConversation,
   })
 
   return (

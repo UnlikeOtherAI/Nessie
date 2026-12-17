@@ -39,6 +39,7 @@ import {
 import { AgentTriggerRow, type AgentTriggerRowActions } from './AgentTriggerRow'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
 import { useConversationSources } from '../../../facades/agents/conversations/conversation-sources'
+import { readsConversationSources, triggerReaderOf, type TriggerPlace } from './trigger-reader'
 import { ConversationSourceList, MoveUpdatesAction } from './ConversationSourceList'
 import type { ConversationMoveDoorway } from '../channels/move-conversation-updates'
 
@@ -83,25 +84,6 @@ type AgentTriggerPanelProps = {
    * panel reads the list itself and closes it with the pager.
    */
   doneList?: DoneScheduleList
-}
-
-type TriggerPlace = { channelId?: string; dashboardId?: string; ownConversation?: boolean; threadId?: string }
-
-/**
- * Who reads an agent's triggers here, and how: an owner or admin manages them;
- * the Personal Assistant's person, their own on it; the person of a DM with
- * the agent reads the ones they set up there without managing them, in a
- * conversation of that DM and on the agent's own page, where the server
- * answers whether they have such a DM. Null where nothing is read: a
- * dashboard lists its own schedules, and a room is not a DM of theirs.
- */
-const triggerReaderOf = (
-  agent: AgentRecord, isOrganizationAdmin: boolean, place: TriggerPlace,
-): 'manager' | 'personal' | 'dmPerson' | null => {
-  if (place.dashboardId) return null
-  if (isOrganizationAdmin) return 'manager'
-  if (agent.agentKind === 'personal_assistant') return 'personal'
-  return place.ownConversation || (!place.channelId && !place.threadId) ? 'dmPerson' : null
 }
 
 /** The server's no to a reader with no DM of theirs with the agent: then the owner's notice stands. */
@@ -166,11 +148,11 @@ export const AgentTriggerPanel = ({
   const reader = triggerReaderOf(agent, isOrganizationAdmin, place)
   const listsAgentTriggers = reader !== null
   // What else reports into this conversation; answered for the DM's person alone.
-  const readsSources = ownConversation && !dashboardId
+  const readsSources = readsConversationSources(place)
   const conversationSources = useConversationSources(threadId, readsSources)
   const agentTriggerQuery = useAgentTriggers(agent.id, listsAgentTriggers)
-  const agentTriggers = agentTriggerQuery.data ?? []
   const refused = reader === 'dmPerson' && agentTriggerQuery.isError && readRefused(agentTriggerQuery.error)
+  const agentTriggers = listsAgentTriggers && !refused ? agentTriggerQuery.data ?? [] : []
   // The Clients email rows are the agent's, not any one conversation's.
   const sources = useClientsEmailTriggerSources(agent.id, reader === 'manager' && !threadId
     && agent.agentKind !== 'personal_assistant')
@@ -197,7 +179,8 @@ export const AgentTriggerPanel = ({
   const managedSourceSection = showManagedSources
     ? <ManagedRunSourceSection sources={managedSources.data} /> : null
 
-  if (!dashboardId && (reader === null || refused)) {
+  // In the person's own conversation what reports there is listed whatever their triggers' read answers.
+  if (!dashboardId && !readsSources && (reader === null || refused)) {
     const ownerNotice = !managedSourceSection && <p className="text-sm text-[color:var(--tx2)]">
       {t('triggers.ownerCanSee', { name: displayName })}
     </p>
@@ -216,7 +199,8 @@ export const AgentTriggerPanel = ({
   }
 
   // Nothing is said to be here, or not, until every read of it has answered.
-  const unsettled = [agentTriggerQuery, sources, ...(readsSources ? [conversationSources] : [])]
+  const unsettled = [...(listsAgentTriggers && !refused ? [agentTriggerQuery] : []), sources,
+    ...(readsSources ? [conversationSources] : [])]
     .find((query) => query.isLoading || query.isError)
   if (!dashboardId && unsettled) {
     return <QueryState query={unsettled}
