@@ -214,6 +214,7 @@ export const resolveApprovalRequest = async (
     }
     return {
       error: 'EXPIRED' as const,
+      expiredNow: true,
       approval: mapApprovalRequest({ ...approval, status: 'expired' }),
     }
   }
@@ -299,7 +300,9 @@ export const resolveApprovalRequest = async (
     where: { id: approvalId },
   })
 
-  if (legacyPublication) return { error: 'DOCUMENT_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(updated) }
+  if (legacyPublication) return {
+    error: 'DOCUMENT_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(updated), expiredNow: true,
+  }
 
   // The decision row itself is the durable effect intent. Inline delivery
   // preserves immediate feedback; the maintenance sweep owns crash/retry recovery.

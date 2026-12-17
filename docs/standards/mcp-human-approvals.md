@@ -36,6 +36,11 @@ and page locks and returns `AGENT_CORE_STALE` when either version moved. The aud
 chain records the person, deciding credential and the reviewed version or
 frozen action hash in the decision transaction.
 
+An expiry event follows a committed status change. Approving a legacy
+publication request expires it once and asks for a new review. A pending
+request past its deadline or a malformed version reference returns an error
+without an expiry event.
+
 Revoking a paired connection prevents new decisions. A committed decision
 still delivers through the shared effect path while the original resolver
 retains human access to the selected team and the action is still permitted.

@@ -104,7 +104,7 @@ export const registerApprovalRoutes = (app: FastifyInstance, deps: RouteDeps): v
         status: approval.status,
         ...('documentPublicationOutcome' in approval ? { documentPublicationOutcome: approval.documentPublicationOutcome } : {}),
       } : undefined
-      if (result.approval && (result.error === 'EXPIRED' || result.error === 'DOCUMENT_REVIEW_REQUIRED')) {
+      if (result.expiredNow) {
         await announceApprovalResolution(realtimeHub, actorContext, result.approval, 'expired')
       }
       sendApiError(reply, err.code, result.error, err.message, undefined, terminal)

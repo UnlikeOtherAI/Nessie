@@ -204,7 +204,7 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
     { expectedVersionId, files: context.fileService ?? undefined })
   if (!result) return notFound
   if ('error' in result && result.error) {
-    if (result.error === 'EXPIRED' || result.error === 'DOCUMENT_REVIEW_REQUIRED') {
+    if (result.expiredNow) {
       await context.approvalRuntime?.announce(context.actorContext, result.approval, 'expired')
     }
     return decisionError(result.error)

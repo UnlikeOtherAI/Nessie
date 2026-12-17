@@ -333,12 +333,15 @@ dbTest('private approval visibility uses the current UOA role and the claim cons
   assert.ok(consumedUnderLock > 0, 'the decision consumes the current UOA receipt inside its transaction')
 })
 
-
-dbTest('legacy publication and elapsed approvals signal expiry without a successful approval receipt', async t => {
+dbTest('only a committed expiry is announced, once and without a successful approval receipt', async t => {
   const f = await publication(t)
   const notices: string[] = []
   const context: McpToolContext = { ...f.context, approvalRuntime: {
-    announce: async (_actor, _approval, resolution) => { notices.push(resolution) },
+    announce: async (_actor, { id }, resolution) => {
+      assert.equal(resolution, 'expired')
+      assert.equal((await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id } })).status, 'expired')
+      notices.push(id)
+    },
     reconcile: async () => null,
   } }
   const legacy = await f.ask()
@@ -347,16 +350,19 @@ dbTest('legacy publication and elapsed approvals signal expiry without a success
   })
   const expired = await f.ask()
   await f.prisma.approvalRequest.update({ where: { id: expired }, data: { expiresAt: new Date(0) } })
-  for (const [id, status, code] of [[legacy, 409, 'DOCUMENT_REVIEW_REQUIRED'], [expired, 410, 'EXPIRED']] as const) {
+  for (const [id, status, code] of [[legacy, 409, 'DOCUMENT_REVIEW_REQUIRED'], [legacy, 409, 'ALREADY_RESOLVED'],
+    [expired, 410, 'EXPIRED']] as const) {
     const result = await decide(context, id) as { status: number; code: string }
     assert.deepEqual([result.status, result.code], [status, code])
     assert.equal(await f.prisma.auditLog.count({ where: { resourceId: id, action: 'approval.approved' } }), 0)
   }
-  assert.equal((await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: legacy } })).status, 'expired')
-  assert.deepEqual(notices, ['expired', 'expired'])
-  assert.equal((await f.read()).publishedVersionId, null)
+  await f.prisma.approvalRequest.update({
+    where: { id: expired }, data: { expiresAt: new Date(Date.now() + 60_000), context: {} },
+  })
+  assert.equal((await decide(context, expired) as { code: string }).code, 'DOCUMENT_REVIEW_REQUIRED')
+  assert.equal((await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: expired } })).status, 'pending')
+  assert.deepEqual(notices, [legacy])
 })
-
 
 dbTest('paired readers cannot see the advertising handoff, even as its named approver', async t => {
   const f = await publication(t)
@@ -375,7 +381,6 @@ dbTest('paired readers cannot see the advertising handoff, even as its named app
   assert.equal('advertisingAuthorizationUrl' in result.approval.context, false)
   assert.equal('advertisingUploadReady' in result.approval.context, false)
 })
-
 
 dbTest('core draft disclosure uses its project and agent policies', async t => {
   const f = await coreApprovalContext(t)
