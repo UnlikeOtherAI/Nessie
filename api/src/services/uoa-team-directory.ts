@@ -1,3 +1,5 @@
+import { isUoaGuestRole } from '@nessie/schemas'
+
 import { captureApiFault } from '../lib/api-faults.js'
 import {
   safeFetch,
@@ -14,6 +16,8 @@ export type UoaTeamDirectoryEntry = {
   organizationId: string
   teamId: string
   role?: 'owner' | 'admin'
+  /** UOA reports the person a project guest of this team. */
+  standing?: 'guest'
   orgSlug?: string
   teamSlug?: string
   avatarImageUrl?: string
@@ -160,6 +164,7 @@ const parseTeamDirectoryEntries = (
       ...(avatarImageUrl ? { avatarImageUrl } : {}),
       label,
       ...(entry.role === 'owner' || entry.role === 'admin' ? { role: entry.role } : {}),
+      ...(isUoaGuestRole(entry.role) ? { standing: 'guest' as const } : {}),
       ...(orgName ? { orgName } : {}),
       ...(teamSlug ? { teamSlug } : {}),
       ...(orgSlug ? { orgSlug } : {}),

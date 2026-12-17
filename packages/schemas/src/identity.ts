@@ -228,6 +228,9 @@ export const MeContextSchema = z.object({
   supervised: z.boolean().default(false),
   channelId: ChannelIdSchema.nullish(),
   bootstrapMode: z.boolean(),
+  // A project guest (docs/plans/2026-12-17-project-guests): only the projects
+  // shared with them, their documents and rooms. Absent for a member.
+  standing: z.literal('guest').optional(),
 })
 export type MeContext = z.infer<typeof MeContextSchema>
 
@@ -263,6 +266,8 @@ export type MeMembership = z.infer<typeof MeMembershipSchema>
 export const UoaTeamDirectoryEntrySchema = z.object({
   // Optional chooser subtitle from UOA. Access checks use live admission.
   role: z.enum(['owner', 'admin']).optional(),
+  // A team the person was invited into as a project guest: labelled "Guest" in the switcher.
+  standing: z.literal('guest').optional(),
   organizationId: z.string().min(1),
   teamId: z.string().min(1),
   // The local team id is only present when this person belongs to the Nessie
