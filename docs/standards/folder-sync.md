@@ -335,7 +335,7 @@ the journal lock:
 
 1. The operation receipt claim: `INSERT … ON CONFLICT DO NOTHING RETURNING` on
    `executor_folder_sync_operations`. Upload completion locks the session row first.
-   Part replacement takes the same lock, and a no-op completion keeps it through digest verification and receipt.
+   A part retry writes a fresh key. Completion keeps the lock while verifying the selected keys and settling the receipt.
 2. The canonical writer's own locks, which sync calls rather than
    pre-empting: `lockNativePage` for content; `movePage` locks the page, then
    the space's tree (`lockKnowledgeTreeMoves`); `archivePage` and
@@ -898,7 +898,7 @@ wait is never answered with what was readable before it.
 | Journal rows | 31 days (archived bytes + 1); the floor rises with each prune | worker sweep |
 | File bytes of pages a sync archived | 30 days after the archive, then purged under `lockNativePage`, re-checked as still archived by the same operation | worker sweep |
 | Operation receipts | 7 days | worker sweep |
-| Abandoned upload sessions | parts freed and rows deleted after expiry (24 h; a completion leases at least 1 h) | worker sweep |
+| Abandoned upload sessions | Expire after 24 h (completion leases at least 1 h). The sweep revisits discarded part keys with uncertain PUT outcomes. | worker sweep |
 | Completed upload sessions | 7 days, for a retried complete | worker sweep |
 | Local trash | 30 days, swept daily by day folder | engine |
 | Merge bases | until the base advances | engine |

@@ -3,6 +3,7 @@ import { withSweepLock, type SweepLockPool } from '@nessie/db'
 import { knowledgeChangeRetentionCutoff, purgeArchiveFileCleanups, pruneKnowledgeChanges } from '@nessie/knowledge'
 import type { FileService } from '@nessie/runtime'
 import { FOLDER_SYNC_RETENTION_DAYS } from '@nessie/schemas'
+import { retireUploadParts, sweepMultipartPartAttempts } from './folder-sync-parts.js'
 
 /**
  * The folder-sync retention sweeps, one replica per tick under
@@ -25,7 +26,7 @@ export const FOLDER_SYNC_KEEP_MS = 7 * 24 * 60 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
 const BATCH = 100
 
-type Files = Pick<FileService, 'abortMultipartStore' | 'purgeKnowledgePageFiles'>
+type Files = Pick<FileService, 'abortMultipartStore' | 'discardMultipartPart' | 'purgeKnowledgePageFiles'>
 
 /** Abandoned sessions: parts freed, rows deleted. Completed ones go after 7 days. */
 export const pruneFolderSyncUploads = async (
@@ -37,13 +38,14 @@ export const pruneFolderSyncUploads = async (
   for (;;) {
     const claimed = await prisma.$transaction(async (tx) => {
       const rows = await tx.$queryRaw<Array<{ id: string; organizationId: string; storageKey: string | null; partCount: number }>>`
-        SELECT id::text AS id, organization_id::text AS "organizationId", storage_key AS "storageKey",
-          part_count AS "partCount"
+        SELECT id::text AS id, organization_id::text AS "organizationId",
+          CASE WHEN has_legacy_parts THEN storage_key END AS "storageKey", part_count AS "partCount"
         FROM executor_folder_sync_uploads
         WHERE completed_at IS NULL AND expires_at < ${now}
         ORDER BY expires_at LIMIT ${BATCH}
         FOR UPDATE SKIP LOCKED`
       if (rows.length > 0) {
+        await retireUploadParts(tx, rows.map(row => row.id), now)
         await tx.$executeRaw`UPDATE executor_folder_sync_uploads SET parts_received = ARRAY[]::integer[], updated_at = now()
           WHERE id IN (${Prisma.join(rows.map((row) => Prisma.sql`${row.id}::uuid`))})`
       }
@@ -67,6 +69,7 @@ export const pruneFolderSyncUploads = async (
   const completed = await prisma.executorFolderSyncUpload.deleteMany({
     where: { completedAt: { lt: new Date(now.getTime() - FOLDER_SYNC_KEEP_MS) } },
   })
+  await sweepMultipartPartAttempts(prisma, files, now)
   return { abandoned, completed: completed.count }
 }
 

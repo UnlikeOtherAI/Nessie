@@ -24,9 +24,8 @@ import type { StoreFileInput } from './file-service-contract.js'
  * refuses parts under 5 MiB except the last, and an assembled object would have
  * to be copied into `store` anyway).
  *
- * Parts are working bytes, not stored files: they are not accounted. The
- * caller frees them with `abortMultipartStore` once the completion committed,
- * or when the session is abandoned.
+ * Working parts are unaccounted. The caller retires the attempt keys after
+ * completion or abandonment, and the stored attachment carries the charge.
  */
 
 const UPLOAD_KEY = /^([0-9a-f-]{36})\/multipart\/([0-9a-f-]{36})$/
@@ -77,6 +76,8 @@ export const sha256PassThrough = (body: Readable): { stream: Readable; digest: (
 export type CompleteMultipartStoreInput = Omit<StoreFileInput, 'body' | 'computeDigest'> & {
   uploadKey: string
   partCount: number
+  /** When provided, each ordinal reads from its own immutable attempt prefix. */
+  partUploadKeys?: readonly string[]
   /** `sha256:<hex>` of the bytes as they were sent; checked before any row is written. */
   expectedDigest: string
 }
@@ -91,7 +92,7 @@ export type MultipartStoreOps = {
    * The digest of the bytes as sent must equal `expectedDigest` before
    * `onStored` runs; otherwise nothing is kept (`MultipartDigestMismatchError`).
    * Answers the digest of the bytes as stored too, which differs when `store`
-   * re-encoded an image. The parts stay until `abortMultipartStore`.
+   * re-encoded an image. The caller remains responsible for the parts.
    */
   completeMultipartStore(input: CompleteMultipartStoreInput): Promise<{
     attachment: Attachment
@@ -100,7 +101,9 @@ export type MultipartStoreOps = {
   }>
   /** Check the ordered parts before settling a write that needs no new attachment. */
   verifyMultipartDigest(input: Pick<CompleteMultipartStoreInput,
-    'organizationId' | 'uploadKey' | 'partCount' | 'expectedDigest'>): Promise<void>
+    'organizationId' | 'uploadKey' | 'partCount' | 'partUploadKeys' | 'expectedDigest'>): Promise<void>
+  /** Delete a known attempt and surface failures so its cleanup can retry. */
+  discardMultipartPart(input: { organizationId: string; uploadKey: string; partNumber: number }): Promise<void>
   /** Free every part of an upload. Missing parts are fine. */
   abortMultipartStore(input: { organizationId: string; uploadKey: string; partCount: number }): Promise<void>
 }
@@ -123,10 +126,12 @@ const assertPartNumber = (partNumber: number): void => {
 export const createMultipartStoreOps = (deps: { storage: Storage; store: StoreWithDigest }): MultipartStoreOps => {
   const { storage, store } = deps
 
-  const assembled = (uploadKey: string, partCount: number): Readable =>
+  const assembled = (uploadKey: string, partCount: number, partUploadKeys?: readonly string[]): Readable =>
     Readable.from((async function* parts() {
       for (let partNumber = 1; partNumber <= partCount; partNumber += 1) {
-        const part = await storage.getStream(partKey(uploadKey, partNumber))
+        const key = partUploadKeys ? partUploadKeys[partNumber - 1] : uploadKey
+        if (!key) throw new MultipartPartMissingError(partNumber)
+        const part = await storage.getStream(partKey(key, partNumber))
         if (!part) throw new MultipartPartMissingError(partNumber)
         for await (const chunk of part) yield chunk as Buffer
       }
@@ -142,10 +147,11 @@ export const createMultipartStoreOps = (deps: { storage: Storage; store: StoreWi
     },
 
     completeMultipartStore: async (input) => {
-      const { uploadKey, partCount, expectedDigest, onStored, ...storeInput } = input
+      const { uploadKey, partCount, partUploadKeys, expectedDigest, onStored, ...storeInput } = input
       assertUploadKey(input.organizationId, uploadKey)
       assertPartNumber(partCount)
-      const sent = sha256PassThrough(assembled(uploadKey, partCount))
+      partUploadKeys?.forEach(key => assertUploadKey(input.organizationId, key))
+      const sent = sha256PassThrough(assembled(uploadKey, partCount, partUploadKeys))
       const stored = await store({
         ...storeInput,
         body: sent.stream,
@@ -162,13 +168,20 @@ export const createMultipartStoreOps = (deps: { storage: Storage; store: StoreWi
       return { attachment: stored.attachment, bytesWritten: stored.bytesWritten, storedDigest: stored.contentDigest }
     },
 
-    verifyMultipartDigest: async ({ organizationId, uploadKey, partCount, expectedDigest }) => {
+    verifyMultipartDigest: async ({ organizationId, uploadKey, partCount, partUploadKeys, expectedDigest }) => {
       assertUploadKey(organizationId, uploadKey)
       assertPartNumber(partCount)
       const digest = createHash('sha256')
-      for await (const chunk of assembled(uploadKey, partCount)) digest.update(chunk)
+      partUploadKeys?.forEach(key => assertUploadKey(organizationId, key))
+      for await (const chunk of assembled(uploadKey, partCount, partUploadKeys)) digest.update(chunk)
       const actual = `sha256:${digest.digest('hex')}`
       if (actual !== expectedDigest) throw new MultipartDigestMismatchError(actual)
+    },
+
+    discardMultipartPart: async ({ organizationId, uploadKey, partNumber }) => {
+      assertUploadKey(organizationId, uploadKey)
+      assertPartNumber(partNumber)
+      await storage.delete(partKey(uploadKey, partNumber))
     },
 
     abortMultipartStore: async ({ organizationId, uploadKey, partCount }) => {

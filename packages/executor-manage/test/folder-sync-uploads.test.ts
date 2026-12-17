@@ -3,8 +3,8 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { setTimeout as delay } from 'node:timers/promises'
 
-import type { PrismaClient } from '@prisma/client'
-import { collectStream } from '@nessie/runtime'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { collectStream, getStorage } from '@nessie/runtime'
 import {
   FOLDER_SYNC_PART_BYTES,
   FolderSyncPageResponseSchema,
@@ -103,9 +103,7 @@ dbTest('a two-part file becomes a page; corrupt parts are refused; a retried com
     assert.ok(row.completedAt)
 
     // The parts are gone; a retried complete answers from the session.
-    await world.fileService.abortMultipartStore({
-      organizationId: world.organizationId, uploadKey: row.storageKey!, partCount: row.partCount,
-    })
+    assert.equal(await prisma.executorFolderSyncPartAttempt.count({ where: { uploadId: session.uploadId } }), 0)
     assert.deepEqual(await complete(prisma, world, session.uploadId), created)
     const usage = await prisma.storageUsageEvent.aggregate({
       where: { organizationId: world.organizationId }, _sum: { deltaBytes: true },
@@ -354,6 +352,74 @@ dbTest('a part retry cannot replace bytes after no-op completion starts verifyin
     assert.equal(replacements, 0)
   } finally {
     settle.resolve()
+    await world.teardown()
+    await prisma.$disconnect()
+  }
+})
+
+dbTest('a PUT finishing after its transaction timed out cannot change the completed bytes', { timeout: 5000 }, async () => {
+  const prisma = syncPrisma()
+  const world = await seedSyncWorld(prisma)
+  const putStarted = Promise.withResolvers<string>()
+  const finishPut = Promise.withResolvers<void>()
+  let retry: Promise<unknown> | undefined
+  try {
+    await goLive(prisma, world)
+    const bytes = Buffer.from('the current file')
+    const initial = await begin(prisma, world, newPage(world), bytes)
+    await sendAll(prisma, world, initial.uploadId, bytes)
+    const { page } = await complete(prisma, world, initial.uploadId)
+    const upload = await begin(prisma, world, { kind: 'new_version', operationKey: randomUUID(),
+      pageId: page.id, baseRevision: page.revision, baseVersionId: page.head!.versionId,
+      changeComment: 'Retry original file' }, bytes)
+    await sendAll(prisma, world, upload.uploadId, bytes)
+
+    const selected = await prisma.executorFolderSyncPartAttempt.findFirstOrThrow({
+      where: { uploadId: upload.uploadId, state: 'selected' },
+    })
+    const shortTransaction = new Proxy(prisma, {
+      get(target, property) {
+        if (property !== '$transaction') return Reflect.get(target, property, target)
+        return <T>(run: (tx: Prisma.TransactionClient) => Promise<T>, options?: { maxWait?: number; timeout?: number }) =>
+          target.$transaction(run, { ...options, timeout: 200 })
+      },
+    })
+    const replacement = Buffer.alloc(bytes.length, 42)
+    const raced = { ...world, deps: { ...world.deps, fileService: {
+      ...world.fileService,
+      appendPart: async (input: Parameters<typeof world.fileService.appendPart>[0]) => {
+        putStarted.resolve(input.uploadKey)
+        await finishPut.promise
+        await world.fileService.appendPart(input)
+      },
+      discardMultipartPart: async () => { throw new Error('Inline cleanup unavailable') },
+    } } }
+    const pending = part(shortTransaction, raced, upload.uploadId, 1, replacement)
+    retry = pending.catch(() => undefined)
+    const lateKey = await Promise.race([putStarted.promise, pending.then(() => assert.fail('PUT did not start'))])
+    assert.notEqual(lateKey, selected.uploadKey)
+
+    // Completion can only acquire the session lock after the retry's transaction expires.
+    const completed = await complete(prisma, world, upload.uploadId)
+    assert.equal(completed.outcome, 'already_current')
+    assert.equal(completed.page.head?.contentHash, digestOf(bytes))
+    const abandoned = await prisma.executorFolderSyncPartAttempt.findFirstOrThrow({ where: { uploadKey: lateKey } })
+    assert.equal(abandoned.state, 'retired')
+    assert.equal(abandoned.putSettled, false, 'cleanup remembers a PUT that has not returned')
+    const storage = getStorage({ provider: 'filesystem', localPath: world.storageDir })
+    assert.equal(await storage.get(lateKey + '/1'), null)
+    assert.equal(await storage.get(selected.uploadKey + '/1'), null, 'the committed part was freed')
+
+    finishPut.resolve()
+    await assert.rejects(pending, { code: 'P2028' })
+    assert.deepEqual(await storage.get(lateKey + '/1'), replacement, 'the timed-out PUT really landed')
+    await pruneFolderSyncUploads(prisma, world.fileService, new Date(Date.now() + 2 * 60 * 60 * 1000))
+    assert.equal(await storage.get(lateKey + '/1'), null)
+    assert.equal(await prisma.executorFolderSyncPartAttempt.count({ where: { uploadId: upload.uploadId } }), 0)
+    assert.deepEqual(await complete(prisma, world, upload.uploadId), completed)
+  } finally {
+    finishPut.resolve()
+    await retry
     await world.teardown()
     await prisma.$disconnect()
   }

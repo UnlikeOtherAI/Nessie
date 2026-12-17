@@ -9473,6 +9473,7 @@ model ExecutorFolderSyncUpload {
   partsReceived   Int[]     @default([]) @map("parts_received")
   /// `{ "<partNumber>": "sha256:<hex>" }` for the parts received.
   partDigests     Json      @default("{}") @map("part_digests")
+  hasLegacyParts  Boolean   @default(false) @map("has_legacy_parts")
   storageUploadId String?   @map("storage_upload_id")
   storageKey      String?   @map("storage_key")
   expiresAt       DateTime  @map("expires_at")
@@ -9488,6 +9489,29 @@ model ExecutorFolderSyncUpload {
   @@index([executorId, expiresAt])
   @@index([expiresAt])
   @@map("executor_folder_sync_uploads")
+}
+
+enum ExecutorFolderSyncPartState {
+  pending
+  selected
+  retired
+}
+
+/// Storage cleanup survives session and executor deletion. A PUT whose result
+/// is uncertain retains its cleanup record even after a successful delete.
+model ExecutorFolderSyncPartAttempt {
+  id             String                       @id @default(uuid()) @db.Uuid
+  uploadId       String                       @map("upload_id") @db.Uuid
+  organizationId String                       @map("organization_id") @db.Uuid
+  uploadKey      String                       @map("upload_key")
+  partNumber     Int                          @map("part_number")
+  state          ExecutorFolderSyncPartState  @default(pending)
+  putSettled     Boolean                      @default(false) @map("put_settled")
+  cleanupAt      DateTime?                    @map("cleanup_at")
+
+  @@index([uploadId, state])
+  @@index([cleanupAt])
+  @@map("executor_folder_sync_part_attempts")
 }
 
 /// A receipt for one sync write (`write_document`, a `new_version` upload,

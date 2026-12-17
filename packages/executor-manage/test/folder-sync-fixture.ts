@@ -157,6 +157,7 @@ export const seedSyncWorld = async (prisma: PrismaClient, options: { scopeKind?:
   } as Parameters<typeof provider.createPage>[0])
 
   const teardown = async () => {
+    await prisma.executorFolderSyncPartAttempt.deleteMany({ where: { organizationId } })
     await prisma.knowledgeChangeJournal.deleteMany({ where: { organizationId } })
     await prisma.organization.delete({ where: { id: organizationId } }).catch(() => undefined)
     await prisma.user.deleteMany({ where: { id: { in: [ownerId, colleagueId] } } })
