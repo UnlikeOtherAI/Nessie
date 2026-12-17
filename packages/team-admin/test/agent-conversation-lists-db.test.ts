@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { AgentConversationListFilter } from '@nessie/schemas'
+import { parseProjectId, type AgentConversationListFilter } from '@nessie/schemas'
 
+import { AGENT_CONVERSATION_CANDIDATE_LIMIT } from '../src/agent-conversation-access.js'
 import { startAgentConversation } from '../src/agent-conversation-start.js'
 import { listAgentConversationsForUser, listAgentConversationSummariesForUser } from '../src/agent-conversation-tickets.js'
 import { withSourceRoom, createSourceTrigger, type SourceSeed } from './agent-source-conversation-fixture.js'
@@ -182,7 +183,9 @@ runDatabaseTest('120 ticket threads leave the first page all chats; the Tickets 
     const room = await list(prisma, seed, { channelId: seed.dmId, limit: 30 })
     assert.deepEqual(ids(room), [...chats].reverse().slice(0, 30))
 
-    const work = await list(prisma, seed, { filter: { work: 'ticket', projectId: seed.projectId }, limit: 50 })
+    const work = await list(prisma, seed, {
+      filter: { work: 'ticket', projectId: parseProjectId(seed.projectId) }, limit: 50,
+    })
     assert.equal(work!.data.length, 50, 'a filtered page is whole too')
     assert.ok(work!.data.every((row) => tickets.includes(row.id)))
     assert.equal(work!.meta.hasMore, true)
@@ -197,7 +200,7 @@ runDatabaseTest('120 ticket threads leave the first page all chats; the Tickets 
 
     // Revoked: the person leaves the project.
     await prisma.projectMember.deleteMany({ where: { projectId: seed.projectId, userId: seed.personId } })
-    const revoked = await list(prisma, seed, { filter: { work: 'ticket', projectId: seed.projectId } })
+    const revoked = await list(prisma, seed, { filter: { work: 'ticket', projectId: parseProjectId(seed.projectId) } })
     assert.deepEqual(ids(revoked), [], 'withdrawn access withdraws the Tickets tab')
   })
 })
@@ -252,5 +255,15 @@ runDatabaseTest('another person and another team see none of the DM\'s rows', as
     assert.ok(!ids(admin).includes(bound.id), 'an organisation admin does not read another person\'s DM')
     const otherTeam = await list(prisma, seed, { teamId: seed.otherTeamId })
     assert.ok(!ids(otherTeam).includes(bound.id) && !ids(otherTeam).includes(seed.chatId))
+  })
+})
+
+runDatabaseTest('a thousand conversations nobody has spoken in do not crowd a chat out of the candidate window', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    await say(prisma, seed.chatId, 'still here')
+    await prisma.thread.createMany({ data: Array.from({ length: AGENT_CONVERSATION_CANDIDATE_LIMIT }, () => ({
+      channelId: seed.dmId, agentId: seed.agentId, startedByUserId: seed.personId,
+    })) })
+    assert.deepEqual(ids(await list(prisma, seed, { channelId: seed.dmId })), [seed.chatId])
   })
 })
