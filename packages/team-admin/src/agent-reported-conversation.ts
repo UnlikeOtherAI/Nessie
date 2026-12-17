@@ -10,8 +10,8 @@ import { triggerReportThreadId } from './agent-trigger-route.js'
  * contract")? A binding names it, or a standing trigger's route
  * (`report_thread_id ?? target_thread_id`) is it. A pending one-off or a manual
  * trigger does not make a chat a standing conversation. One answer for the
- * conversation lists' `source` and for automatic naming, which must not title
- * such a conversation from a message: its label depends on who reads it.
+ * conversation lists' `source`. Automatic naming asks a narrower question
+ * (`automaticTitleThreadWhere`).
  */
 
 /** The rows `isReportedInto` reads for one thread. */
@@ -58,10 +58,23 @@ export const notWorkspaceThreadWhere: Prisma.ThreadWhereInput = {
 }
 
 /**
- * The threads automatic naming may title: a conversation with an agent that
- * is not a workspace and that nothing reports into. A person's own rename is
- * not automatic and is not held to this.
+ * The thread `threadId` if automatic naming may title it: a conversation with
+ * an agent that is not a workspace, that no binding names, and that no
+ * standing trigger was given as a conversation of its own (a report thread
+ * that differs from its target). Such a conversation's label depends on who
+ * reads it. A chat where someone said "post it here", or that an older
+ * trigger reports into at its target, is still the person's own chat and is
+ * named from what they wrote. A person's own rename is not automatic and is
+ * not held to this.
  */
-export const automaticTitleThreadWhere = (): Prisma.ThreadWhereInput => ({
-  AND: [{ agentId: { not: null } }, notWorkspaceThreadWhere, { NOT: reportedIntoThreadWhere() }],
+export const automaticTitleThreadWhere = (threadId: string): Prisma.ThreadWhereInput => ({
+  AND: [
+    { id: threadId, agentId: { not: null } },
+    notWorkspaceThreadWhere,
+    { conversationBindings: { none: {} } },
+    { triggerReports: { none: { AND: [
+      standingTriggerWhere(),
+      { OR: [{ targetThreadId: null }, { targetThreadId: { not: threadId } }] },
+    ] } } },
+  ],
 })

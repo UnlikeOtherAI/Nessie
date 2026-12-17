@@ -83,6 +83,7 @@ test('never a source: done, platform, mailbox, routed, workflow, untrusted, tick
     ['ticket work', { type: 'ticket_changed' }],
     ['document work', { type: 'document_changed' }],
     ['untrusted input', { type: 'webhook', config: { untrustedInput: {} } }],
+    ['untrusted input stored as null', { type: 'webhook', config: { untrustedInput: null } }],
     ['check-back', { type: 'event', managedSourceKey: 'agent-reminder:x' }],
     ['retired (channel policy)', { type: 'event', retiredAt: new Date() }],
     ['own mailbox', { type: 'event', admittedMailboxId: B }],
@@ -121,6 +122,8 @@ const seedShapes = async (prisma: PrismaClient, seed: SourceSeed): Promise<strin
     make({ config: { cron: '0 9 * * *', skipWhenEmpty: false } }),
     make({ config: { cron: '0 9 * * *', skipWhenEmpty: 'true' } }),
     make({ type: 'webhook', config: { untrustedInput: { kind: 'form' } } }),
+    // The key alone marks it, JSON null included.
+    make({ type: 'webhook', config: { untrustedInput: null } }),
     make({ type: 'ticket_changed', config: {} }),
     make({ type: 'document_changed', config: {} }),
     make({}, { managedSourceKey: 'agent-reminder:x' }),

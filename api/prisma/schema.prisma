@@ -6485,10 +6485,12 @@ model AgentTriggerDelivery {
   /// run) is in the migration: Prisma cannot express it.
   subjectKey               String?                    @map("subject_key")
   /// The thread this occurrence was given when it was first queued; it never
-  /// changes, so a retry runs where the occurrence began. Written once: a
-  /// database trigger refuses any other value once set, and only the foreign
-  /// key's ON DELETE SET NULL may clear it. Null on rows from
-  /// before it existed: they ran at the trigger's target. Compare a run with
+  /// changes, so a retry runs where the occurrence began. Stamped only in the
+  /// transaction that queues the occurrence, or that records its queueing
+  /// failed; never by a retry, which reads it. Written once: a database
+  /// trigger refuses any other value once set, and only the foreign key's
+  /// ON DELETE SET NULL may clear it. Null on rows from before it existed:
+  /// they ran at the trigger's target. Compare a run with
   /// `isOccurrenceThread` / `occurrenceThreadSql` (@nessie/team-admin).
   runThreadId              String?                    @map("run_thread_id") @db.Uuid
   createdAt                DateTime                   @default(now()) @map("created_at")

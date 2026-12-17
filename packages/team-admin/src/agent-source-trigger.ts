@@ -84,8 +84,9 @@ export const isConversationSourceTrigger = (trigger: SourceTriggerCandidate): bo
 
 /**
  * `isConversationSourceTrigger` for the database. A function, because the
- * internal-event catalogue it reads can gain entries. `untrustedInput` is read
- * as "present and not JSON null"; no writer stores it as null.
+ * internal-event catalogue it reads can gain entries. `untrustedInput` counts
+ * when the key is present, JSON null included, as `isUntrustedInput` reads it:
+ * a path read that finds no key is SQL NULL (`DbNull`); a JSON null is not.
  */
 export const conversationSourceTriggerWhere = (): Prisma.AgentTriggerWhereInput => ({
   agentId: { not: null },
@@ -100,7 +101,7 @@ export const conversationSourceTriggerWhere = (): Prisma.AgentTriggerWhereInput 
   AND: [
     liveTriggerWhere,
     { OR: [{ eventName: null }, { eventName: { in: fixedEventNames() } }] },
-    { config: { path: ['untrustedInput'], equals: Prisma.AnyNull } },
+    { config: { path: ['untrustedInput'], equals: Prisma.DbNull } },
   ],
 })
 

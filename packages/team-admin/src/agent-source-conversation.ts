@@ -1,9 +1,11 @@
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { projectInTeamWhere, triggerSetUpBy } from '@nessie/db'
+import { soleReaderCandidateOf } from '@nessie/runtime'
 
 import { loadAgentDirectRoom, openRoomConversation, type AgentDirectRoom } from './agent-direct-room.js'
 import { isStandingTrigger, sourceTriggerCandidateSelect, triggerSkipsWhenEmpty } from './agent-source-trigger.js'
 import { AgentSourceConversationError, assertTransactionClient } from './agent-source-transaction.js'
+import { hasMailRoutingTrigger } from './mail-routing-trigger-access.js'
 
 /**
  * Where a standing source reports in an agent DM, decided in one place
@@ -57,19 +59,33 @@ const requireDirectRoom = async (
 }
 
 /**
+ * The trigger row, as a move locks it (`FOR NO KEY UPDATE`): a writer that
+ * reads a route and then stores one waits for any other such writer.
+ */
+const lockTrigger = async (tx: Tx, triggerId: string): Promise<void> => {
+  await tx.$queryRaw(Prisma.sql`SELECT id FROM agent_triggers WHERE id = ${triggerId}::uuid FOR NO KEY UPDATE`)
+}
+
+/**
  * A standing trigger's own conversation in its agent DM, opened in the
  * transaction that creates the trigger (or opens a fresh one for a new
  * target) and stored as its `report_thread_id`. Everything is read from the
  * trigger: its room, agent and person, and its title — the trigger's name when
  * the DM's own person set it up (`triggerSetUpBy`), else untitled, and the
- * list supplies a neutral label for its kind. Instructions are never a title.
- * A trigger that already has a report thread keeps it.
+ * list supplies a neutral label for its kind. A mailbox rule is untitled too:
+ * its name may be read only with live access to the mailbox. Instructions are
+ * never a title. A trigger that already has a report thread keeps it.
+ *
+ * The trigger row is locked before its route is read, so two openers give one
+ * conversation, a move that committed first is kept, and a `skipWhenEmpty` set
+ * meanwhile is seen (no conversation is opened for it).
  */
 export const openTriggerConversation = async (
   tx: Tx,
   input: { triggerId: string },
 ): Promise<{ threadId: string; created: boolean }> => {
   assertTransactionClient(tx)
+  await lockTrigger(tx, input.triggerId)
   const trigger = await tx.agentTrigger.findUnique({
     where: { id: input.triggerId },
     select: { ...sourceTriggerCandidateSelect, name: true, reportThreadId: true, targetChannelId: true },
@@ -82,7 +98,9 @@ export const openTriggerConversation = async (
     throw new AgentSourceConversationError('not_agent_direct_room', 'The trigger has no agent DM.')
   }
   const room = await requireDirectRoom(tx, { agentId: trigger.agentId, channelId: trigger.targetChannelId })
-  const title = triggerSetUpBy(trigger) === room.personUserId ? trigger.name : null
+  const title = !hasMailRoutingTrigger(trigger.config) && triggerSetUpBy(trigger) === room.personUserId
+    ? trigger.name
+    : null
   const { threadId } = await openRoomConversation(tx, room, title)
   await tx.agentTrigger.update({ where: { id: input.triggerId }, data: { reportThreadId: threadId } })
   return { threadId, created: true }
@@ -115,6 +133,7 @@ export const placeTriggerConversation = async (
   input: { triggerId: string; conversation: TriggerConversationChoice },
 ): Promise<{ threadId: string | null; created: boolean }> => {
   assertTransactionClient(tx)
+  await lockTrigger(tx, input.triggerId)
   const trigger = await tx.agentTrigger.findUnique({
     where: { id: input.triggerId },
     select: { ...sourceTriggerCandidateSelect, reportThreadId: true, targetChannelId: true, targetThreadId: true },
@@ -196,54 +215,95 @@ const sourceColumns = (source: BoundSource) => ({
 /**
  * Nothing crosses teams: a project or workflow is bound only in a DM of its
  * own team, and a project only while it is live (not deleted, not archived).
+ * A project of the room's team that was archived or deleted is an expected
+ * outcome (`source_unavailable`); any other answer is the caller's mistake.
  */
-const sourceIsInRoomTeam = async (tx: Tx, room: AgentDirectRoom, source: BoundSource): Promise<boolean> => {
+const sourceStanding = async (
+  tx: Tx,
+  room: AgentDirectRoom,
+  source: BoundSource,
+): Promise<'live' | 'source_unavailable' | 'outside_room'> => {
   if (source.kind === 'project') {
-    return await tx.project.count({ where: {
-      id: source.projectId, organizationId: room.organizationId, deletedAt: null, archivedAt: null,
-      AND: [projectInTeamWhere(room.teamId)],
-    } }) > 0
+    const project = await tx.project.findFirst({
+      where: { id: source.projectId, organizationId: room.organizationId, AND: [projectInTeamWhere(room.teamId)] },
+      select: { archivedAt: true, deletedAt: true },
+    })
+    if (!project) return 'outside_room'
+    return project.archivedAt || project.deletedAt ? 'source_unavailable' : 'live'
   }
   if (source.kind === 'workflow') {
     return await tx.workflowInstallationV2.count({ where: {
       id: source.workflowInstallationId,
       revision: { definition: { organizationId: room.organizationId, teamId: room.teamId } },
-    } }) > 0
+    } }) > 0 ? 'live' : 'outside_room'
   }
-  return true
+  return 'live'
 }
+
+/**
+ * A room that was this agent's DM with this person and is no longer one: it
+ * was archived or deleted, or its membership or agents changed. Its key still
+ * names the person and the agent is still bound to it. Anything else is a room
+ * that never was one, which is the caller's mistake.
+ */
+const isLapsedDirectRoom = async (
+  tx: Tx,
+  input: { agentId: string; channelId: string; personUserId: string },
+): Promise<boolean> => {
+  const channel = await tx.channel.findUnique({
+    where: { id: input.channelId },
+    select: { dmKey: true, organizationId: true, systemChannelType: true, agentBindings: { select: { agentId: true } } },
+  })
+  return channel !== null && soleReaderCandidateOf(channel) === input.personUserId
+    && channel.agentBindings.some((binding) => binding.agentId === input.agentId)
+}
+
+/** Why a source has no conversation to report into: an expected outcome, not an error. */
+export type BoundConversationRefusal = 'room_unavailable' | 'source_unavailable'
+
+export type BoundConversationOutcome =
+  | { outcome: 'conversation'; threadId: string; created: boolean }
+  | { outcome: 'refused'; reason: BoundConversationRefusal }
 
 /**
  * The conversation a source reports into in one agent DM, created on first
  * use in the DM person's name. Under a transaction-scoped advisory lock on
  * (channel, agent, source), the room, its person and the source are checked
  * every time, before an existing binding is returned: two first reports at
- * once open one conversation, and a room or project that is no longer what it
- * was is refused rather than reported into.
+ * once open one conversation. A DM that lapsed (archived, deleted, no longer
+ * one person's) or a project archived or deleted is refused with a reason;
+ * a room that never was this DM, another person, or another team's source
+ * throws, because the caller asked for something that cannot be.
  */
 export const ensureBoundConversation = async (
   tx: Tx,
   input: { agentId: string; channelId: string; personUserId: string } & BoundSource,
-): Promise<{ threadId: string; created: boolean }> => {
+): Promise<BoundConversationOutcome> => {
   assertTransactionClient(tx)
   const columns = sourceColumns(input)
   const lockKey = ['agent-conversation-binding', input.channelId, input.agentId, columns.kind,
     columns.projectId ?? '', columns.workflowInstallationId ?? ''].join(':')
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockKey}, 0))`
 
+  const live = await loadAgentDirectRoom(tx, input.channelId)
+  if ((!live || live.agentId !== input.agentId) && await isLapsedDirectRoom(tx, input)) {
+    return { outcome: 'refused', reason: 'room_unavailable' }
+  }
   const room = await requireDirectRoom(tx, input)
-  if (!await sourceIsInRoomTeam(tx, room, input)) {
-    throw new AgentSourceConversationError('source_outside_room', 'The source is not a live source of this DM\'s team.')
+  const standing = await sourceStanding(tx, room, input)
+  if (standing === 'source_unavailable') return { outcome: 'refused', reason: 'source_unavailable' }
+  if (standing === 'outside_room') {
+    throw new AgentSourceConversationError('source_outside_room', 'The source is not a source of this DM\'s team.')
   }
   const existing = await tx.agentConversationBinding.findFirst({
     where: { channelId: room.channelId, agentId: room.agentId, ...columns },
     select: { threadId: true },
   })
-  if (existing) return { threadId: existing.threadId, created: false }
+  if (existing) return { outcome: 'conversation', threadId: existing.threadId, created: false }
 
   const { threadId } = await openRoomConversation(tx, room, null)
   await tx.agentConversationBinding.create({
     data: { channelId: room.channelId, agentId: room.agentId, threadId, ...columns },
   })
-  return { threadId, created: true }
+  return { outcome: 'conversation', threadId, created: true }
 }
