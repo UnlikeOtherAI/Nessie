@@ -11,6 +11,12 @@ const ctx: ConnectionContext = {
   provider: 'github', externalAccountId: '42', externalTenantId: '',
   credential: { accessToken: 'fixture', scopes: ['repo'] },
 }
+function issueIdentities(input: { url: string; body?: unknown }) {
+  if (!input.url.endsWith('/graphql') || !String(input.body).includes('IssueRepositories')) return
+  const { variables } = JSON.parse(String(input.body)) as { variables: { ids: string[] } }
+  return { data: { nodes: variables.ids.map(id => ({ id, repository: { databaseId: 14752 } })) } }
+}
+
 const repo = { kind: 'repository', owner: 'acme', repo: 'app' }
 const since = '2026-10-01T00:00:00.000Z'
 const oldIssue = (number: number): GitHubIssue => ({
@@ -30,10 +36,8 @@ test('every page of repository history precedes incremental polling and preserve
   ]
   const adapter = createGitHubAdapter({ clientId: 'id', clientSecret: 'secret', transport: {
     json: async <T>(input: { url: string; body?: unknown }): Promise<T> => {
-      if (input.url.endsWith('/graphql') && String(input.body).includes('IssueRepositories')) {
-        const { variables } = JSON.parse(String(input.body)) as { variables: { ids: string[] } }
-        return { data: { nodes: variables.ids.map(id => ({ id, repository: { databaseId: 14752 } })) } } as T
-      }
+      const identity = issueIdentities(input)
+      if (identity) return identity as T
       calls.push(new URL(input.url))
       assert.ok(pages.length, 'unexpected request')
       return pages.shift() as T
@@ -75,10 +79,8 @@ test('an existing checkpoint starts the rescue at page one without rewinding rec
   let request: URL | undefined
   const adapter = createGitHubAdapter({ clientId: 'id', clientSecret: 'secret', transport: {
     json: async <T>(input: { url: string; body?: unknown }): Promise<T> => {
-      if (input.url.endsWith('/graphql') && String(input.body).includes('IssueRepositories')) {
-        const { variables } = JSON.parse(String(input.body)) as { variables: { ids: string[] } }
-        return { data: { nodes: variables.ids.map(id => ({ id, repository: { databaseId: 14752 } })) } } as T
-      }
+      const identity = issueIdentities(input)
+      if (identity) return identity as T
       request = new URL(input.url)
       return [oldIssue(1)] as T
     },
@@ -98,10 +100,8 @@ test('a failed rescue page can retry the same cursor without marking it complete
   const seenPages: string[] = []
   const adapter = createGitHubAdapter({ clientId: 'id', clientSecret: 'secret', transport: {
     json: async <T>(input: { url: string; body?: unknown }): Promise<T> => {
-      if (input.url.endsWith('/graphql') && String(input.body).includes('IssueRepositories')) {
-        const { variables } = JSON.parse(String(input.body)) as { variables: { ids: string[] } }
-        return { data: { nodes: variables.ids.map(id => ({ id, repository: { databaseId: 14752 } })) } } as T
-      }
+      const identity = issueIdentities(input)
+      if (identity) return identity as T
       seenPages.push(new URL(input.url).searchParams.get('page') ?? '')
       if (seenPages.length === 1) throw new Error('temporary provider failure')
       return [oldIssue(101)] as T
@@ -127,10 +127,8 @@ test('old repository mirrors refresh closed states before resuming their saved c
   ]
   const adapter = createGitHubAdapter({ clientId: 'id', clientSecret: 'secret', transport: {
     json: async <T>(input: { url: string; body?: unknown }): Promise<T> => {
-      if (input.url.endsWith('/graphql') && String(input.body).includes('IssueRepositories')) {
-        const { variables } = JSON.parse(String(input.body)) as { variables: { ids: string[] } }
-        return { data: { nodes: variables.ids.map(id => ({ id, repository: { databaseId: 14752 } })) } } as T
-      }
+      const identity = issueIdentities(input)
+      if (identity) return identity as T
       calls.push(new URL(input.url))
       assert.ok(pages.length, 'unexpected request')
       return pages.shift() as T
@@ -164,10 +162,8 @@ test('a legacy history cursor restarts the corrected state refresh at page one',
   let request: URL | undefined
   const adapter = createGitHubAdapter({ clientId: 'id', clientSecret: 'secret', transport: {
     json: async <T>(input: { url: string; body?: unknown }): Promise<T> => {
-      if (input.url.endsWith('/graphql') && String(input.body).includes('IssueRepositories')) {
-        const { variables } = JSON.parse(String(input.body)) as { variables: { ids: string[] } }
-        return { data: { nodes: variables.ids.map(id => ({ id, repository: { databaseId: 14752 } })) } } as T
-      }
+      const identity = issueIdentities(input)
+      if (identity) return identity as T
       request = new URL(input.url)
       return [] as T
     },

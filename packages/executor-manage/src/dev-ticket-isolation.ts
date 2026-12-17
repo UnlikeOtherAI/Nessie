@@ -165,7 +165,8 @@ export async function requireIsolationDrain(tx: Db, row: Policy) {
       OR c.launch_scope IS NULL AND EXISTS (
         SELECT 1 FROM executor_t3_execution_inspections i WHERE i.executor_id=c.executor_id
           AND i.environment_id=c.environment_id AND i.challenge->>'commandId'=c.command_id))
-      AND (c.state IN ('prepared','unknown') OR h.status IS DISTINCT FROM 'closed')
+      AND (c.state IN ('prepared','unknown') OR h.status IS DISTINCT FROM 'closed'
+        OR h.closed_at IS NULL OR h.closed_at < c.launch_offered_at)
     LIMIT 1`
   if (running) return deny()
   const [active] = await tx.$queryRaw<{ found: number }[]>`SELECT 1 AS found FROM executor_commands c

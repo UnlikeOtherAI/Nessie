@@ -48,7 +48,11 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
       SELECT id,machine_id FROM dev_environments
       WHERE id::text=lower(${environmentId}) OR instance_id::text=lower(${environmentId})
         OR id IN (SELECT environment_id FROM linked UNION SELECT environment_id FROM setup)
+    ), writers AS (
+      SELECT machine_id, project_id, intent FROM dev_ticket_writers
+      WHERE id IN (SELECT id FROM linked) OR intent->>'t3ProjectId' IN (SELECT ref FROM refs)
     ), resolved_projects AS (
+      SELECT project_id FROM writers UNION
       SELECT project_id FROM route UNION SELECT project_id FROM linked UNION SELECT project_id FROM setup
       UNION SELECT p.id FROM projects p JOIN refs ON lower(refs.ref)=p.id::text
       UNION SELECT w.project_id FROM runs r JOIN agent_ticket_work w ON w.id=r.ticket_work_id
@@ -63,13 +67,17 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
           (t.config #>> '{repositorySource,repositoryId}') FROM agent_triggers t
         WHERE t.scope_project_id IN (SELECT project_id FROM resolved_projects)
           AND t.config #>> '{repositorySource,repositoryId}' IS NOT NULL
-          AND t.config #>> '{repositorySource,host}' IS NOT NULL ORDER BY 1) AS repositories,
+          AND t.config #>> '{repositorySource,host}' IS NOT NULL
+        UNION SELECT lower(intent #>> '{repository,host}') || '/' || (intent #>> '{repository,repositoryId}')
+          FROM writers WHERE intent #>> '{repository,host}' IS NOT NULL
+            AND intent #>> '{repository,repositoryId}' IS NOT NULL ORDER BY 1) AS repositories,
       EXISTS (SELECT 1 FROM dev_ticket_isolations WHERE organization_id=r.organization_id) AS restricted,
       EXISTS (SELECT 1 FROM dev_ticket_isolations) AND (
         r.project_id IS NOT NULL OR EXISTS (SELECT 1 FROM executor_t3_session_sources s
           WHERE s.executor_id=r.executor_id)
         OR EXISTS (SELECT 1 FROM dev_environments e WHERE e.machine_id=r.executor_id)
-        OR EXISTS (SELECT 1 FROM setup) OR EXISTS (SELECT 1 FROM linked)) AS registered,
+        OR EXISTS (SELECT 1 FROM setup) OR EXISTS (SELECT 1 FROM linked)
+        OR EXISTS (SELECT 1 FROM writers)) AS registered,
       EXISTS (
       SELECT 1 FROM dev_ticket_isolations i WHERE i.machine_id=${executorId}::uuid
         OR i.environment_id::text=lower(${environmentId})
@@ -79,9 +87,7 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
         OR EXISTS (SELECT 1 FROM agent_triggers t WHERE t.scope_project_id IN (SELECT project_id FROM resolved_projects)
           AND lower(t.config #>> '{repositorySource,host}')=lower(i.host)
           AND t.config #>> '{repositorySource,repositoryId}'=i.repository_id)
-        OR EXISTS (SELECT 1 FROM dev_ticket_writers w WHERE
-          (w.id IN (SELECT id FROM linked) OR w.intent->>'t3ProjectId' IN (SELECT ref FROM refs))
-          AND (w.machine_id=i.machine_id OR w.project_id=i.project_id
+        OR EXISTS (SELECT 1 FROM writers w WHERE (w.machine_id=i.machine_id OR w.project_id=i.project_id
             OR w.intent->>'environmentId'=i.environment_id::text
             OR lower(w.intent #>> '{repository,host}')=lower(i.host)
               AND w.intent #>> '{repository,repositoryId}'=i.repository_id))) AS blocked FROM route r`
