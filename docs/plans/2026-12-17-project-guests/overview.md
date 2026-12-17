@@ -14,117 +14,128 @@ only what belongs to the projects they were given.
 An external person joins the team with a new UnlikeOtherAI (UOA) role,
 `guest`. Nessie keeps one fact of its own: which projects that guest may open.
 
-Everything in Nessie starts closed to a guest. A route opens to guests only
-when its code says so, and the project list narrows the same team filters every
-page already uses. If the project list is missing or the code forgets about
-guests, the guest sees nothing. They never fall back to being a normal member.
+Everything in Nessie starts closed to a guest. A route opens to guests only when
+its code says so, and the project list narrows the same team filters every page
+already uses. A missing project list, or a page nobody thought about, shows the
+guest nothing.
 
 ## What a guest sees
 
 | Tab | Shows | Never shows |
 | --- | --- | --- |
-| Projects | Only their projects: boards, backlog, tickets, comments, files | Other projects, project settings, dashboards, insights, the Overview page (first release) |
-| Documents | The document spaces of those projects | Team documents, private documents, agents' own documents, shared-with-me from elsewhere |
-| Channels | The projects' open channels, plus private channels of those projects they were added to | `#general`, other projects' channels, the channel directory, direct messages (first release) |
+| Projects | Their projects: boards, backlog, tickets, comments, files. With one project, the tab opens it directly | Other projects, project settings, dashboards, insights, the Overview page, boards fed by an outside tracker |
+| Documents | The project document spaces of those projects | Team documents, private documents, agents' own documents, anything shared from elsewhere |
+| Channels | The open channels of those projects | `#general`, private channels, other projects' channels, the channel directory, direct messages |
 
-Also available: their own name and picture, language, notification settings,
-signed-in devices, alerts about their projects, and sign-out.
+Each tab keeps its own search box, limited to what the guest can open. They also
+have their name and picture, language, notification settings, signed-in devices,
+alerts about their projects, leaving the team, and sign-out.
 
-Closed: Search across the team, Clients, Finance, Dev, Admin, agents, the
-Personal Assistant, people directory, calendar, mail, connected apps, Nessie
-Computers, secrets, approvals, goals, billing, team switch into anything they
-were not invited to, and creating teams or projects.
+Everything else is closed: team search, Clients, Finance, Dev, Admin, agents, the
+Personal Assistant, the people directory, calendar, mail, connected apps, Nessie
+Computers, secrets, approvals, goals, billing, and creating teams or projects.
+
+**Keeping something internal is simple: make the channel private, or the document
+space private.** Guests never see private channels in the first release.
 
 ## What a guest can do
 
-- Create, edit, move and comment on tickets.
+- Post, reply, react and attach files in channels.
+- Create and comment on tickets, edit and move them, and be assigned work.
 - Read, write and upload documents.
-- Read and post in channels, reply, react and attach files.
-- Mention and assign people in the project.
 
 They cannot invite people, change settings, rename or delete the project, its
 boards, channels or document spaces, publish a public link, or connect anything.
 
+Two limits protect agents' work. While an agent is working on a ticket, a guest
+can comment but not edit or move it. Documents that give agents instructions, or
+that an agent watches, are read-only for guests.
+
 ## Where the owner finds it
 
-- **Project › Settings › People**: "Invite a guest". The project is already
-  filled in. This is the main doorway, because this is where the question comes up.
-- **Admin › People › Invite**: a third choice beside the existing two, "Guest",
-  with a project picker. At least one project is required.
-- **Admin › People**: guests are listed in their own group with their projects.
-  An owner or admin can change the projects, remove the guest, or make them a
-  full member.
+- **Project › Settings › People**: "Invite a guest", with the project filled in.
+  This is the main doorway, because this is where the question comes up.
+- **Admin › People › Invite**: a third choice, "Guest", with a project picker. At
+  least one project is required.
+- **Admin › People**: guests have their own group, with their projects. An owner
+  or admin can change the projects, remove the guest, or make them a full member.
 
-Only team owners and admins can invite or change guests in the first release.
+Only team owners and admins can invite guests, and only to projects they can fully
+read themselves.
 
-Before sending, the dialog says what opens up: "Alex will be able to read 3
-channels, 24 documents and 112 tickets in Website relaunch." The numbers link to
-the lists so the owner can move or protect something first.
+The dialog shows what opens up before anything is sent: "Alex will be able to read
+3 channels, 24 documents and 112 tickets in Website relaunch." The numbers link to
+the lists, so the owner can make something private first. It also shows UOA's price
+for the seat. Inviting anyone during the free trial ends the trial and charges for
+the whole team, so the dialog says that too.
 
-Everyone in a project with guests sees that. The project header, channel header
-and message composer carry a "Guests can read this" mark, and every guest has a
-**Guest** label beside their name.
+Everyone in a project with guests can tell. The project, its channels and the
+message box carry a "Guests can read this" mark, and each guest has a **Guest**
+label beside their name.
 
 ## Agents
 
-This is the part most likely to leak, so the rules are strict.
+1. **Guests don't see agents' channel messages unless a team member shows them.**
+   Agents answer from anything the person asking can open, and Nessie treats such
+   an answer as shared with the whole room. A guest sees "An agent answered here".
+   Each agent message has a "Show to guests" button for team members who can read
+   everything behind it. Agents work for the team exactly as they do today.
+2. **Agents can't put outside material into a guest's project unnoticed.** When an
+   agent writes to a ticket or document in a project with guests and used anything
+   from outside that project, a team member confirms it first. An agent working
+   alone is refused.
+3. **A guest cannot start, steer or answer an agent.** Agents in these projects can
+   hold computer access and connected accounts. The message box says "Agents don't
+   answer guests yet" when a guest mentions one.
+4. **Guest text is marked for good.** It is never saved to agents' memory, and it
+   stays marked as outside text even after the guest leaves. An agent with computer
+   access does not start on a ticket a guest wrote or changed until a team member
+   has reviewed it.
 
-1. **A guest cannot start an agent in the first release.** Their messages,
-   ticket moves, comments and document edits never start, wake or steer one.
-   Agents in these projects can hold computer access and connected accounts. The
-   composer says "Agents don't answer guests yet" when a guest mentions one.
-2. **Agents must stop assuming the whole team is in the room.** Today an agent's
-   answer in a project channel may use team-wide material without recording it,
-   because every reader was a team member. In a project with guests that
-   material is recorded with the answer, and a guest sees "This answer uses
-   something you can't open" in its place. Team members see it as before.
-3. **Agent answers written before the first guest arrived** carry no such
-   record, so they can't be checked. Guests see a "From before guests joined"
-   placeholder instead. Messages from people stay visible.
-4. **Guest text is outside text.** When an agent later reads it for a team
-   member, it is marked as written by an external person and cannot give
-   instructions.
+A mark lowers the risk that guest text misleads an agent, but cannot remove it. The
+review step is there for that reason.
 
 ## Decisions
 
-These are the recommended choices. Each can be changed before building starts.
+Recommended choices. Each can be changed before building starts.
 
 | Question | Recommended | Why |
 | --- | --- | --- |
-| Does a guest use a paid seat? | Yes, as today's billing does for every active person | Free guests need a UOA pricing change, and nothing in Nessie should decide seats |
-| Old channel messages | Show messages from people, hide older agent answers | Matches "see what is in the project" while closing the one part that can't be checked |
-| Agents answering guests | Not in the first release | Needs its own confined tool set |
-| Guest direct messages | Not in the first release | A direct message belongs to no project |
+| Can guests edit, or only read? | They can work in the project | That is what a contractor or client needs. Reading ships first, so this can still change |
+| Does a guest use a paid seat? | Yes, under UOA's normal seat rules | Free guests would be a UOA pricing change |
+| Old channel messages | Show people's messages, hide agents' | Matches "see what is in the project" |
+| Old tickets and documents | Visible, including those agents wrote | They are the project's content, and the owner sees the list before inviting |
 | Who can invite | Owners and admins | It opens company data and uses a seat |
-| Family teams, installs without UOA | Not offered | Family has supervised members; installs without UOA have no identity provider to hold the role |
+| A colleague's address | Refused when the address already joins the team automatically | They would become a full member anyway |
+| Family teams, installs without UOA | Not offered | Family has supervised members; installs without UOA have nowhere to hold the role |
 
 ## Order of work
 
-Nothing is visible to users until phase 5, and each phase can ship by itself.
+Guests can't be created until phase 4, and each phase ships by itself.
 
-1. **UOA and sister products.** UOA accepts `guest` as both organisation and
-   team role, keeps guests out of self-join, default teams and member lists, and
-   each connected product refuses the role until it has its own rules.
-2. **Closed by default.** Role mapping, the guest session, the `ProjectGuest`
-   table and the route gate. A guest can sign in and sees an empty Nessie.
-   The leak test suite starts here.
-3. **Agents and provenance.** The four rules above, before a guest can read any
-   channel.
-4. **The three tabs.** Reading first, then writing, live updates, alerts and
-   files.
-5. **Inviting.** Both doorways, managing guests, labels, phone and desktop,
-   documentation, translations and release note. Turned on for UnlikeOtherAI's
-   own team first, then everyone.
-6. **Later.** Confined agent answers, dashboards chosen by the owner, direct
-   messages inside a project, and connecting an AI assistant as a guest.
+1. **Refuse safely everywhere.** Nessie, then every connected product, checks the
+   role in the exact team and refuses `guest`. This has to be live everywhere
+   before UOA can hand out the role.
+2. **UOA.** The `guest` role, its rules for changing roles, and invitations that can
+   be repeated safely.
+3. **The guest session.** Project list, route gate, and a web, phone and desktop app
+   that starts properly with no projects. The leak test suite starts here.
+4. **Reading and inviting.** The three tabs to read, agent messages hidden, live
+   updates, both invitation doorways and removal. UnlikeOtherAI's own team only.
+5. **Working.** Posting, tickets, documents, files and alerts, with the agent
+   protections.
+6. **Everyone.** Documentation, translations, release note, then all teams.
+7. **Later.** Agents answering guests, private channels, dashboards, direct messages
+   inside a project, and connecting an AI assistant as a guest.
 
 ## Done means
 
-- A person with no other Nessie access accepts an invitation, sees exactly their
-  projects in the three tabs, and works in them on web, iPhone, Android and
-  desktop.
-- Every one of Nessie's ~1,840 API routes is either on the guest list with a
-  leak test or refuses a guest. A test fails when a new route opens by accident.
-- Removing a project, or the guest, cuts access on the next request and closes
-  live updates at once.
-- With no guests in a team, nothing changes for anyone.
+- Someone with no other Nessie access accepts an invitation, sees exactly their
+  projects in the three tabs, and works in them on web, iPhone, Android and desktop.
+- Someone who is a full member of one team and a guest in another gets guest access
+  in the second, through every way of signing in or connecting.
+- Every route is either on the guest list with a leak test, or refuses a guest. A
+  test fails when a new route opens by accident.
+- Removing a project or a guest in Nessie stops the next request, and stops pages
+  already open within five seconds. Files already downloaded can't be recalled.
+- A team with no guests, or one that had a guest last year, works as it does today.

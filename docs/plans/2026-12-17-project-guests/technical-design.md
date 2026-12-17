@@ -4,174 +4,221 @@ Read [overview.md](overview.md) first. Code references are to `origin/main` at
 `3883efa603`; UOA references are to `UnlikeOtherAuthenticator` `origin/main`
 (`ad8e3fbe`).
 
-## 1. Constraints this design answers to
+## 1. Constraints
 
-- UOA owns identity, membership, roles and invitations. Nessie may hold a
-  stable UOA reference plus facts UOA does not own. "Which Nessie projects" is
-  such a fact; email, name and team membership are not.
-- The selected team is the data boundary, enforced in the predicates that
-  already decide each read. `docs/standards/team-model.md` ("How it is not
-  enforced") rules out row-level security or a second enforcement framework.
+- UOA owns identity, membership, roles and invitations. Nessie may hold a stable
+  UOA reference plus facts UOA does not own. "Which Nessie projects" is such a
+  fact; email, name and team membership are not.
+- The selected team is the data boundary, enforced in the predicates that already
+  decide each read. `docs/standards/team-model.md` ("How it is not enforced") rules
+  out row-level security or a second enforcement framework.
 - "Public" means public within the team, and roughly 60 server sites have a
-  `visibility: 'public'` arm that relies on it. `#general` and project channels
-  share those arms.
-- Existing limits on people (supervised members in
-  `api/src/lib/supervised-member-hook.ts`, sections in
-  `api/src/lib/team-section-hook.ts`) are deny-lists: a route nobody listed is
-  open. That is the wrong default for an outsider.
+  `visibility: 'public'` arm that relies on it.
+- Existing limits on people (supervised members, team sections) are deny-lists: a
+  route nobody listed is open. That is the wrong default for an outsider.
+- Agents' disclosure rules for team members stay as they are.
 
 ### Options rejected
 
 | Option | Why not |
 | --- | --- |
 | Normal member plus a "restricted" flag in Nessie | A lost or unread flag means full team access, and all ~60 public arms need editing correctly |
-| Guest in their own team, project shared through `ResourceShare` | Only board sharing is live; channels, documents and live updates have no cross-team path. See `2026-09-19-cross-organisation-sharing` |
-| A `ProjectMember` row with a guest marker | `canModifyProject` in `packages/team-admin/src/resource-authority.ts` gives every `ProjectMember` full rights, including delete, and `canMemberEditProjectBoards` lets them steer agent work. Every check that forgot the marker would grant |
+| Guest in their own team, project shared through `ResourceShare` | Only board sharing is live; channels, documents and live updates have no cross-team path |
+| A `ProjectMember` row with a guest marker | `canModifyProject` gives every `ProjectMember` full rights, including delete, and `canMemberEditProjectBoards` lets them steer agent work. A check that forgot the marker would grant |
+| Keep team scopes on agent replies and withhold per reader | A requested share stores no basis (`reply-disclosure.ts`), grants lift it, and keeping it would stop live streaming, search and memory for ordinary members in that project |
 
-## 2. Identity: the `guest` role in UOA
+## 2. Refuse `guest` safely first (phase 1)
 
-**Nessie config** (`api/src/services/uoa-auth.ts`): declare
-`org_features.org_roles` and `team_roles` as `owner, admin, member, guest`, with
-no entry for `guest` in `role_grants`. A role with no grants holds no capability.
+`mapUoaMemberRole` refuses unknown roles, but several paths map only the
+organisation role and then check only that the team is listed. Someone who is a
+member of team A and a guest in B would enter B as a member. These must read the
+role in the exact target team, before UOA can issue `guest`:
 
-**UOA changes needed**
+- `authorizeUoaRequest` (`api/src/services/uoa-request-authorization.ts`)
+- `admitsUoaSelectedTeam` (`uoa-selected-team-admission.ts`)
+- `readDelegatedCredentialAuthority` (`uoa-delegated-credential-authority.ts`),
+  which backs MCP and voice credentials
+- `resolveUoaLocalSessionContext`, `assertUoaSessionAdmission`, and team switch
+- `resolveLiveEntitlements` (`packages/runtime/src/uoa-live-entitlements.ts`):
+  guest teams leave `teamIds` and go to `guestTeamIds`. 95 files treat `teamIds` as
+  membership, so all of them refuse until one is deliberately changed
+- folder sync, Nessie Computer pairing, scheduled and delegated agent work
 
-1. `team-invite.service.acceptance.ts` always creates or reactivates the
-   organisation membership as `member`. For a guest invitation it must use
-   `guest`. If the person is already an active organisation member, their
-   organisation role stays as it is.
-2. A `guest` organisation role must not self-join (`OPEN_TO_ORG`), be added to a
-   default team, join through a verified domain, create a team, or read the
-   organisation's team list and roster.
-3. Member lists mark guests and leave them out for non-admins.
-4. Giving a guest a full team role raises the organisation role to `member` in
-   the same transaction. The reverse is refused while other full team roles exist.
-5. Invite links (`roleToAssign`) cannot carry `guest`: the project list belongs
-   to a named invitation.
-6. A renewed or resent invitation keeps a stable id, or returns the id it
-   replaced, so the project list follows it. Check `team-invite.service.resend.ts`.
+`createUoaHumanAdmission` (`packages/runtime/src/uoa-human-admission.ts`) already
+requires an ordinary team role, so it refuses guests today. Section 5 adds a
+separate guest result there.
 
-Roles are per team. Someone can be a full member of one team and a guest in
-another. An organisation owner or admin holds every team implicitly
-(`org-context.service.ts`), so they can't be invited as a guest, and promoting a
-guest to organisation admin clears the guest role.
+Rolling back must land on a version that still refuses `guest`, so this phase stays
+released before phase 2 starts. DeepCRM, DeepSignal, DeepWater, Ledger and every
+other UOA-connected product need the same check; none was inspected for this plan.
 
-**Nessie role mapping** (`api/src/services/uoa-roles.ts`): `mapUoaMemberRole`
-returns null for an unknown role and the session is refused with
-`UoaUnrecognizedRoleError`. An old deployment therefore refuses guests, which is
-the right rollout behaviour. The new code returns a separate
-`TeamStanding = MemberRole | 'guest'`. `MemberRole` itself does not gain a value,
-so no existing `role` check, schema or native client can meet `guest` by surprise.
+## 3. UOA changes (phase 2)
 
-**Organisation-wide teams**: `enterOrganizationWideTeam` in
-`api/src/services/actor-context-switch.ts` and `organization-wide-session.ts`
-admits any organisation member. It must refuse organisation role `guest`.
+Nessie's signed config (`api/src/services/uoa-auth.ts`) declares `guest` in
+`org_roles` and `team_roles`, with no `role_grants` entry, so it holds no capability.
+Roles are per team. An organisation owner or admin holds every team implicitly, so
+they can't be a guest.
 
-**Sister products**: a guest is a real team membership, so DeepCRM, DeepSignal,
-DeepWater, Ledger and any other UOA-connected product will see them. Each must be
-checked for "any active team member may…" before phase 5. DeepSignal already
-models `guest`. Products reached through Nessie's server on a person's behalf
-need the same check.
+**Every way to gain or change a role needs a rule, enforced in UOA:**
 
-## 3. The project list: `ProjectGuest`
+| Path | Rule for `guest` |
+| --- | --- |
+| Named invitation | Allowed. Creates organisation role `guest`, or leaves an existing active organisation role alone. Today acceptance always writes `member` |
+| Invitation when a removed membership exists | Must work. Today `team-invite.service.member.ts` and `.management.ts` look up team membership without checking status, so inviting back a removed person sends nothing |
+| Suspended (`DEACTIVATED`) membership | Still refused |
+| Invite link, bulk invite, multi-team invite | Cannot carry `guest` |
+| Role editor: member to guest, guest to admin | Refused. `teamRoleOptions` must not offer `guest`, in UOA or in Nessie's `team-members.ts` and `organization-members.ts` |
+| Guest to member | Explicit action; raises the organisation role to `member` in the same transaction |
+| Full-role invitation or link accepted by a guest of the same organisation | Grants that team; raises the organisation role |
+| Last full membership lost, guest access kept | Organisation role drops to `guest` |
+| Self-join, default team, personal team, verified domain, SSO, SCIM | Never applied to a guest automatically. Nessie's `automatic-membership-grant.ts` must skip guests too |
+
+A guest must also be refused by UOA's organisation and team member lists and team
+list, and by member invitations (`memberInvitePermission` admits any active team
+member today).
+
+**Two additions to the API:**
+
+1. Create, resend and read-invitation carry an opaque `client_reference` chosen by
+   the caller. It is unique per request, makes a retry safe, and is copied to a
+   resent invitation. Today create returns only `ok`, resend makes a new id, and
+   Nessie finds an invitation by searching for the email.
+2. `/org/me` returns, per team, a `standing_id` that changes whenever a membership is
+   created, reactivated or changes role, plus the `client_reference` it came from.
+   UOA reuses the membership row on reactivation, so the row id can't serve.
+
+Seats follow UOA's existing rules. Nessie shows the price UOA quotes, and the project
+choice survives a payment hold or retry.
+
+## 4. Nessie's own facts
 
 ```prisma
 model ProjectGuest {
-  id              String   @id @default(uuid()) @db.Uuid
-  projectId       String   @map("project_id") @db.Uuid
-  userId          String   @map("user_id") @db.Uuid
-  addedByUserId   String?  @map("added_by_user_id") @db.Uuid
-  createdAt       DateTime @default(now()) @map("created_at")
+  id            String   @id @default(uuid()) @db.Uuid
+  projectId     String   @map("project_id") @db.Uuid
+  teamId        String   @map("team_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  standingId    String   @map("standing_id")
+  addedByUserId String?  @map("added_by_user_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at")
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, userId])
-  @@index([userId, projectId])
+  @@index([userId, teamId])
   @@map("project_guests")
+}
+
+model ProjectGuestInvitation {
+  reference       String   @id @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  invitedByUserId String   @map("invited_by_user_id") @db.Uuid
+  projectIds      String[] @map("project_ids") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([teamId])
+  @@map("project_guest_invitations")
 }
 ```
 
-- A row grants nothing alone. The live UOA role must be `guest` in the project's
-  team on the same request. A row left behind after promotion or removal is inert.
-- It is not a copy of UOA data: no email, name, role or membership.
-- `ProjectMember` rows are ignored for a guest session.
-- `Project.openedToGuestsAt` is set when the first guest row is added and is
-  never cleared. Section 6 uses it.
+**A grant counts only when** the live UOA role in that team is `guest`, the row's
+`standingId` equals the live one, and the project is still in the team. Rows from an
+earlier stay never come back to life, even if cleanup was missed.
 
-**Not allowed to hold guests**: the project that mirrors the UOA team (it treats
-live team membership as project membership, see
-`packages/knowledge/src/space-viewer.ts`, and holds `#general`), archived
-projects, and projects in family teams.
+**Inviting**
 
-**Invitation to projects.** Same pattern as supervised invitations
-(`packages/team-admin/src/supervised-invitations.ts`): the chosen project ids are
-stored against the UOA invitation id, then turned into `ProjectGuest` rows when
-the person accepts and again before any session is issued for that team. Projects
-deleted meanwhile are skipped. If UOA can't confirm the invitation, entry fails
-with a retry message. Revoked and expired invitations drop the marker.
+1. Nessie checks that the inviter manages this team *and* can fully read each chosen
+   project. A team admin does not automatically read a protected project
+   (`resolveProjectAccess`).
+2. It stores `ProjectGuestInvitation` under a new reference, then calls UOA with that
+   reference. No email address is stored in Nessie.
+3. At sign-in or team switch, only for a person whose live role is `guest`, Nessie
+   reads the reference from the same UOA answer, rechecks the projects and the
+   inviter's authority, replaces that person's rows for the team, and then issues the
+   session. Ordinary members do no extra work.
 
-**Inviting someone already there**: an existing guest gets the project added with
-no new invitation. A full member is refused with "Alex is already in this team.
-Add them to the project instead."
+Adding a project to someone with a pending invitation edits the stored list and sends
+nothing. Adding one to an existing guest adds a row. A full member is refused with
+"Alex is already in this team. Add them to the project instead."
 
-**Moves**: a project moved to another team loses its guest rows. Moving a ticket,
-document or channel into a project with guests warns that guests will be able to
-read it.
+The supervised-invitation store is not reused: it holds at most 30 markers, asks UOA
+about each on every member's sign-in, and drops markers when an invitation is
+replaced.
 
-## 4. The guest session, closed by default
+**Projects that can't have guests:** the hidden `channelRoot` project, which holds
+`#general` and `#random`; archived projects; family teams. The team's first project
+(`Team.projectId`) can have guests, because it is the only project many teams have.
+`space-viewer.ts` treats live team membership as membership of that project, so it
+must read ordinary teams only.
+
+**Supervised and guest** can't be combined. Each refuses the other.
+
+## 5. The guest session (phase 3)
 
 ### Admission
 
-`admitUoaSelectedTeam` (`api/src/services/request-admission.ts`) already learns
-the live team role. When it is `guest`, the request gets a guest context and no
-ordinary one:
+The existing human-authority decision gains a distinct guest result that keeps the
+original subject, exact team, credential epoch, assurance and expiry:
 
 ```ts
 type GuestContext = {
+  uoaIdentity: UoaSessionIdentity
   organizationId: string
   userId: string
   reach: { kind: 'projects'; teamId: string; projectIds: readonly string[] }
 }
 ```
 
-- `request.actorContext` stays empty, so `requireActorContext` refuses. 349 of
-  the route files use it, and none of them changes.
-- `GuestContext` is not assignable to `AuthorizedActionContext`, so passing it to
-  a service that was not written for guests is a type error.
-- `projectIds` is read from `ProjectGuest` on every request. UOA decisions may be
-  reused for up to 30 minutes on reads; Nessie's rows never are. Removing a guest
-  deletes the rows first, so access stops at once even while UOA is slow.
+- `request.actorContext` stays empty, so `requireActorContext` refuses. The ~350
+  route files using it don't change.
+- `GuestContext` is not assignable to `AuthorizedActionContext`, so handing it to a
+  service not written for guests is a type error.
+- `projectIds` is read on every request, never from a held decision.
+- Sign-in for a guest skips Personal Assistant and global agent provisioning and
+  default policies.
+
+**Hooks that return early without an actor must be taught the guest context:** the
+billing hold (`billing-access-hook.ts`), or guests keep working while an unpaid
+organisation is paused; the Projects section rule (`team-section-hook.ts`); and the
+release of UOA reads in `global-auth-hook.ts`.
 
 ### Route gate
 
-A route opens with `config: { guest: true }`, beside the existing `public` and
-`sessionAuthority` route options. The global auth hook refuses a guest on every
-other route with `403 GUEST_NOT_ALLOWED`, including:
+A route opens with `config: { guest: true }`, beside `public` and
+`sessionAuthority`. The auth hook refuses a guest on every other authenticated route,
+including `sessionAuthority: 'organization'` and `'billing'`.
 
-- `sessionAuthority: 'organization'` and `'billing'` routes, which carry no
-  selected team and would otherwise pass as a plain organisation member. Only
-  `auth/me`, own sessions, sign-out, team switch and invitation responses open.
-- `/mcp` and its OAuth consent, voice credentials and agent credentials: a guest
-  can't create one, and one created while they were a full member stops working.
-- Server-sent events, WebSocket upgrade, document live-editing streams and
-  upload endpoints, which each need an explicit decision.
+Routes marked `public` that authenticate themselves (`auth/me`, refresh, accounts,
+`/mcp`) are outside that hook. They are listed by admission mechanism and each gets a
+decision. MCP consent, voice and agent credentials refuse guests, including ones
+created while the person was a full member.
 
-A test lists every registered route with `guest: true` and compares it to a
-committed list, so opening a route is always a reviewed change. A second test
-calls every other route as a guest and expects a refusal.
+Besides the three tabs, the open set covers: `auth/me`, session refresh, sign-out, own
+sessions, own avatar and preferences, team switch, tenant hand-off and host lookup,
+themes, presence heartbeat, alerts and push registration, billing hold state without a
+financial reason, invitation responses, and leaving.
 
-`canUseTeamSection` returns true when there is no team or user. With a guest
-context that must be false.
+A test compares every `guest: true` route to a committed list. Another calls the rest
+with valid input and expects a refusal, so a validation error can't pass for one.
 
-### Entitlements outside a request
+### Starting the apps
 
-`resolveLiveEntitlements` (`packages/runtime/src/uoa-live-entitlements.ts`)
-returns `teamIds`, and 95 files treat presence in it as membership. Teams held as
-guest move to a separate `guestTeamIds`, so all 95 refuse until one is
-deliberately changed. Push, alerts, live delivery and workers use this path.
+Verified: with the agent and people lists refused, Android's `readDirectory` and iOS's
+`ChannelsHome.read` fail, and the web shell asks for teams, agents, favourites and
+people on load. `MeContextSchema` also requires a `projectId`.
 
-## 5. Reading: narrow the fragments that already exist
+- `auth/me` returns `standing: 'guest'`, sections limited to Projects, no role ids, and
+  a null project when none is shared.
+- Each client branches on `standing` before requesting directories. Lists are not
+  widened to keep an old client happy.
+- An older app gets a clear "Update Nessie to continue" answer at sign-in.
+- Saved startup data is keyed by standing and a fingerprint of the project list, so
+  losing one project clears it before first paint.
 
-Every team fragment in `packages/db/src/team-scope.ts` composes
-`projectInTeamWhere(teamId)` first. Give that family one typed argument:
+## 6. Reading
+
+Every team fragment in `packages/db/src/team-scope.ts` composes `projectInTeamWhere`.
+The family takes one typed argument:
 
 ```ts
 type TeamReach =
@@ -179,170 +226,179 @@ type TeamReach =
   | { kind: 'projects'; teamId: string; projectIds: readonly string[] }
 ```
 
-For a guest, `projectInTeamWhere(reach)` adds `id: { in: projectIds }`. The
-channel, ticket, document-space and SQL fragments inherit it. The `public` arms
-stay as they are: they sit inside the reach, so "public" becomes "public in one
-of these projects". An empty list matches nothing.
+Inside the guest branch, "public" becomes "public in one of these projects", so the
+public arms stay. An empty list matches nothing. Three traps:
 
-Fragments that have a path not going through a project need a decision each:
-team-owned channels, agents, approvals, mailboxes, team document spaces and
-Clients rooms match nothing for `kind: 'projects'`.
-
-Protected projects: a guest has no `ProjectMember` row, so the readers used by
-guest routes take the reach as proof instead of the public-or-member arm. These
-are `resolveProjectAccess`, `listProjectsForUser`, `listAccessibleProjectIds`,
-`projectContentReadLevel` and `visibleKnowledgeSpaceWhere`.
+- **Shape.** Callers write `{ id, ...projectInTeamWhere(teamId) }`, for example
+  `knowledge-space-creation.ts`. A top-level `id` would silently replace theirs, or be
+  replaced. The project list goes inside each existing `OR` arm, so the fragment still
+  returns only `OR`.
+- **Paths that don't go through a project.** `taskInTeamWhere` has two arms for
+  projectless tickets, and `projectTaskVisibilityWhere` adds owner and assignee arms.
+  Team-owned rooms, approvals, agents, mailboxes, Clients and agent-owned spaces have
+  their own. All match nothing for a guest. Every guest ticket, channel and document
+  space needs a non-null project in reach.
+- **Readers that rebuild the decision.** `space-viewer.ts`, `canReadSpace`,
+  `native-search-access.ts` (SQL), `channel-directory.ts`, project counts, board
+  listings and thread previews each need an explicit guest branch.
 
 | Item | Guest rule |
 | --- | --- |
-| Project | id in reach |
-| Board, ticket, comment, checklist, label | project in reach; boards shared in from another team are excluded |
-| Channel | project in reach, and public or a `ChannelMember` row; never a system channel, agent room, dashboard room or DM |
-| Document space | project in reach and project-visible; never private, organisation-wide or agent-owned |
-| Page shares (`KnowledgePageShare`) | ignored unless the page is already in reach |
-| Attachment | `canAccessAttachment` with the reach. Its organisation-wide arm must narrow to pictures of people, agents and projects in reach and the logo; feedback files are excluded |
-| People | project members, its other guests, and authors of content in reach. Name and picture only: no email, role, status or time zone |
+| Project | in reach. Limited (name-only) views of others are refused |
+| Board | project in reach. Boards shared in from another team, and boards with `managedSourceId`, which gather tickets across projects, are excluded |
+| Ticket, comment, checklist, label | project in reach. No agent work thread, work status or coding-session links |
+| Channel | project in reach, standard, public, not a system, agent or dashboard room. `/channels/locked` and the limited channel view are refused |
+| Document space | project in reach, visibility `project`, no owning agent, not restricted. Creator, explicit-member and page-share arms don't apply |
+| Document | as its space, plus the existing version disclosure check |
+| Attachment | through the exact parent the guest can read: that message, comment or document version. The uploader arm covers only files uploaded under the current standing. Clients, mail, dashboard, executor, tool-image and feedback arms are refused |
+| People | project members, its guests, and authors of content in reach. Name and picture only |
+| Counts, previews, search, history, export | computed after the guest rule, never before |
 
-**Links to things outside reach.** Ticket relations, document links, mentions,
-ticket history ("moved from Finance migration"), related panels, link previews
-and search snippets can each carry a title from elsewhere. Guest responses resolve
-links through the reach and return "Not available" without the title. Stored text
-someone typed by hand is shown as written.
+**Links to things outside reach** (ticket relations, document links, mentions, ticket
+history, previews) return "Not available" without the title. `messaging/related` stays
+closed in the first release. Text someone typed by hand is shown as written. A missing
+item and a forbidden one give the same answer.
 
-## 6. Agents and provenance
+**Files** are served to guests with `private, no-cache`. The current one-year immutable
+cache would outlive their access.
 
-**No starts.** The structural fact is that the author is a guest, checked where
-work is queued rather than in each caller: message send and channel engagement,
-ticket pickup and ticket work threads (already refused through
-`canMemberEditProjectBoards`, which needs a `ProjectMember`), ticket and document
-triggers, workflows, internal events, standing policies and scheduled summaries
-that fire on a change. Personal Assistant and global agent provisioning
-(`ensureSystemAgentsForMember`) is skipped for guests.
+## 7. Agents
 
-**Replies in projects with guests.** `impliedByDestination`
-(`packages/runtime/src/disclosure-reply-basis.ts`) drops organisation, team,
-project and channel scopes because every reader held them. When
-`openedToGuestsAt` is set, it drops only the project and channel. The organisation
-and team scopes stay on the message. `resolveDisclosureViewer` gives a guest no
-`team:` or `organization:` scope, so the existing per-reader check withholds the
-message from guests and shows it to members. Reads recorded only through
-`recordOrganizationWideRead` (public rooms elsewhere in the team, message search,
-attachments) must add the team scope too when the destination has guests.
+**Channel messages.** A guest reader withholds any message written by or through an
+agent: an agent author, `delegatedByAgentId`, workflow posts and work-thread event rows.
+It is hidden from lists, replies, previews, counts, files, alerts and live updates.
+"Show to guests" stores who showed it and when, on that message. Only someone who can
+read every source behind it may do so. Existing room grants never count for guests. This
+needs no change to how agents reply to members, and no cut-off date.
 
-The same applies wherever an agent writes in the project: ticket descriptions,
-comments and documents. Document versions have a basis table
-(`KnowledgePageVersionBasisScope`). **Ticket text and comments have no such table
-in the schema**, so in a project with guests an agent may write to a ticket only
-from material the project's readers can all open. Otherwise the write is refused
-with the reason, and the agent can ask a person to share it.
+**Tickets and documents.** `resolveWriteRelease` and `teamAudienceBeyondTeamReadable`
+treat anything open to the whole team as safe for any project, and release whatever the
+person asking can read. For a project with guests:
 
-**Automatic recall** is already limited to what the whole room may read. "The
-whole room" must count guests.
+- the audience is the project alone, so team, organisation, other public projects,
+  other channels and the agent's own documents all count as outside;
+- reads recorded only through `recordOrganizationWideRead` count too, and are carried
+  through checkpoints and hand-offs;
+- outside material needs a confirmation card from a person who can read it. Their
+  request alone isn't enough. An unattended run is refused.
 
-**Before guests.** Agent-written messages, ticket comments and documents older
-than `openedToGuestsAt` have had their team scope dropped, or never had one.
-Guests get a placeholder. An owner or admin can release an item.
+The same gate covers project tables, files and workflow output. Adding the first guest
+locks the project row, and agent writes read it under a share lock in the same
+transaction, so a write can't slip past a guest being added.
 
-**Guest text in prompts** is labelled as written by an external person and treated
-like inbound email: information, never instruction. A team member's run that has
-read guest text keeps its usual approvals.
+Content already in the project is released by the inviter, who has to be able to read it
+all. Document versions with a stored disclosure basis stay withheld.
 
-**Live fact, not a cached one.** "This project has guests" is read when a reply is
-written. A guest added while a run is in progress is covered because the reply is
-stored after the check in the same transaction, and `openedToGuestsAt` is set in
-the transaction that adds the row.
+**Guest text.** `Message`, `TaskComment` and `KnowledgePageVersion` store that the author
+was a guest at the time. `Task` stores when a guest last changed its title or description
+and when a member reviewed it. These outlive the guest's access. Then:
 
-## 7. Live updates, alerts and phones
+| Path | Rule |
+| --- | --- |
+| Channel engagement, mentions, agent cards | Never starts or answers an agent |
+| Ticket comment | Posted, but doesn't answer an agent's open question. `task-comments.ts` treats any non-agent comment as an answer today |
+| Ticket with active agent work | Guest may comment only |
+| Ticket events | Guest changes don't advance start or assignment revisions, or wake triggers |
+| Ticket a guest wrote or changed | Pickup waits until a member reviews the text |
+| Watched or instruction documents | Read-only for guests. A trigger reads the newest version at the end of a quiet window, so a guest's edit could ride along with a member's |
+| Adding a trigger to a document with unreviewed guest text | Asks for review first |
+| Memory capture, reaction learning | Skipped |
+| Workflows, internal events, scheduled work | A guest event never qualifies |
+| Agent reading it for a member | Labelled as outside text, like inbound email, including in summaries |
 
-- `WsScopeSchema` (`packages/schemas/src/realtime-ws.ts`) has no project scope.
-  Ticket and board events use `team`; public-room events use `organization`.
-  Guests must never hold either. Add `{ kind: 'project', organizationId, teamId,
-  projectId }`, published beside the existing scope when the project has guests.
-- A guest connection is admitted only to project scopes in reach, channel scopes
-  that pass the channel rule, and its own user scope. Access is rechecked on
-  delivery and on replay, as it is today. Removing a row closes the subscription.
-- Payloads need the same link and title rules as responses. Presence and typing
-  show only people sharing the project.
-- Replicas must understand the new scope before any replica publishes it, so it
-  ships in two releases.
-- Alerts, push and email: only assignment, mention, reply and comment events in
-  reach, checked again when sent. No team announcements, digests or agent alerts.
-- Web, desktop, iOS and Android take the section list from the server. An older
-  app that shows other tabs gets refusals with a readable message.
-- Local snapshots in the app are keyed by person and team. They are cleared when
-  standing changes between member and guest.
+## 8. Live updates and alerts
 
-## 8. Writing
+Guests get notices, not content. A new scope `{ kind: 'project', organizationId, teamId,
+projectId }` carries only "this ticket, board, channel or document changed". The app then
+refetches through the same guest routes. Guests never hold organisation, team, channel,
+agent or user scopes, and nothing is replayed to them, so existing events and their
+replay don't change. This also covers someone who is a member elsewhere: their own user
+scope carries mail, card and research events with no team on them.
 
-Split "contribute" from "manage" in `resource-authority.ts`:
+- Access is rechecked on delivery. The existing check holds an answer for five seconds,
+  which is the stated limit for pages already open.
+- Removal made in UOA or another product reaches Nessie through UOA's change signal. If
+  it is missed, reads can continue until the held decision expires, at most 30 minutes.
+  Removal in Nessie deletes the rows first and doesn't depend on this.
+- Document live editing has its own entry and recheck (`knowledge-live.ts`,
+  `knowledge-page-entitlement.ts`) and gets a guest branch. It opens in phase 5.
+- All replicas must understand the new scope before any publishes it.
+- Alerts, push and email cover assignment, mention, reply and comment events in reach,
+  rechecked when sent. `push-recipient-authority.ts` needs a guest branch.
 
-- `canContributeToProject`: project member, admin, or guest in reach. Used by
-  ticket create, edit, move and comment, document write and upload, and posting.
-- `canModifyProject`: unchanged. A guest has no `ProjectMember` row, so it
-  refuses them.
+## 9. Writing (phase 5)
 
-Guest writes follow these limits:
+New `canContributeToProject`: project member, admin, or guest in reach.
+`canModifyProject` is unchanged and refuses guests, who have no `ProjectMember` row.
+`canModifyChannel` grants management to any `ChannelMember`, so guests never get such a
+row; posting is decided by reach. Channel and project responses must not mark a guest as
+able to manage.
 
-- Assignee, watcher and mention pickers list only people in the project. The
-  server checks ids sent directly.
-- A board connected to an outside tracker (`TaskExternalLink`, board sources) is
-  read-only for guests, because a change would be sent out under the team's
-  connection.
-- A ticket can move only between boards of projects in reach.
-- Posting in a channel is refused where `adminOnlyPosting` is set.
-- Search indexing of guest messages uses the team's billing context, never a
-  person's.
-- Uploads count towards the team's storage, with a per-guest rate limit.
-- Every guest write is audited with the guest's user id.
+- Assignees, watchers and mentions are limited to people in the project, checked on the
+  server.
+- Tickets connected to an outside tracker are read-only, because a change would go out
+  under the team's connection.
+- Tickets move only within their project, as today.
+- Posting follows `adminOnlyPosting`. The message route accepts only text, replies,
+  mentions and files from a guest, not its agent, goal, budget or browser fields.
+- Uploads are tied to a project and destination when staged and checked again when
+  attached. They are rate-limited per guest and count towards team storage.
+- Every guest write is audited.
+- Moving a document or channel into a project with guests asks the member to confirm.
 
-## 9. Changing and ending access
+## 10. Changing and ending access
 
 | Change | What happens |
 | --- | --- |
-| Project removed from a guest | Row deleted; next request and live updates stop. No projects left: the guest signs in to "No projects are shared with you" |
-| Guest removed | Rows deleted, then UOA membership removed, sessions and push tokens for that team revoked. Their tickets, comments and documents stay under their name |
-| Guest made a full member | Explicit admin action in UOA. Rows become inert and are deleted. Personal Assistant is set up as for any new member |
-| Full member made a guest | Refused in the first release. They may own agents, computers, credentials, direct messages and private documents. The admin removes them and invites them again |
-| Person removed, later invited as guest | Old `ProjectMember`, `ChannelMember` and page share rows must not count. `ChannelMember` rows in the team are deleted before the guest rows are created |
-| Project archived or deleted | Guests lose it; rows go with the project |
+| Project removed from a guest | Row deleted. With none left they sign in to "No projects are shared with you" |
+| Guest removed, or leaves | Rows deleted, then UOA membership removed, retried until UOA confirms. Sessions and devices used for other teams keep working. Their work stays under their name |
+| Guest made a full member | Explicit admin action in UOA; rows deleted; normal member set-up runs. Earlier text stays marked |
+| Full member made a guest | Refused. Remove them and invite them again |
+| Removed person invited back as a guest | New standing, so only the new projects count. Old project, channel, document and ticket ownership grants nothing |
+| Invitation declined, revoked or expired | Stored selection deleted |
+| Project deleted or archived | Guests lose it |
+| Account deleted | Rows go with the user |
 
-## 10. Machine access
+## 11. Machine access
 
-The owner's side is available to programs too, with the same checks as the pages:
-list guests, invite to projects, change projects, remove. This covers Nessie's MCP
-tools and WebMCP on the People pages. Agents may prepare an invitation but a person
-approves sending it.
+Nessie's MCP tools and WebMCP on the People pages cover the owner's side: list guests,
+invite, change projects, remove, show a message to guests. Same checks as the pages. An
+agent may prepare an invitation; a person sends it.
 
-The guest's side is an explicit decision: no MCP, API key or AI assistant
-connection in the first release.
+The guest's side is an explicit decision: no MCP, API key or AI assistant connection in
+the first release.
 
-## 11. Tests
+## 12. Tests
 
-**Leak suite** (Postgres): two teams, three projects, one guest with one project,
-a protected project, a private channel, an agent-owned space and a shared-in board.
-For every `guest: true` route it asserts that no id, title, name or count from
-outside the reach appears in the response. The same fixture drives live events,
-replay, alerts, push, files and links.
+Every denied case is paired with an allowed one, because an app that refuses everything
+would pass a leak test.
 
-**Closed-by-default suite**: every other route refuses; missing `ProjectGuest`
-rows give an empty Nessie; a promoted, removed or re-invited person behaves as in
-section 9; `resolveLiveEntitlements` never lists a guest team in `teamIds`.
+**People in the fixtures:** a guest only; a member of A who is a guest in B; two guests
+with overlapping projects; a guest in two organisations; a former admin with old project,
+channel, document, ticket, credential and device records; a supervised member.
 
-**Agent suite**: an agent in a guest project uses another project's document, a
-public channel elsewhere, team search, memory and a connected app. The guest must
-see none of it. Guest messages in several languages, including ones that name an
-agent, start nothing.
+- **Leaks** (Postgres): for every guest route, no id, title, name or count from outside.
+  Includes a protected project, private channel, agent space, projectless ticket from a
+  project channel, managed board, files, search, export and history.
+- **Closed by default**: every admission mechanism, not only session routes, including
+  delegated credentials and the billing hold.
+- **Invitations**: two admins inviting one address at once, resend, payment failure and
+  retry, acceptance in UOA before Nessie answers, UOA down, a missed cleanup.
+- **Agents**: an agent using team search, memory, another project and a connected app, in
+  chat and on a ticket; a guest added mid-run and across a checkpoint; a guest comment
+  while an agent waits; guest messages in several languages that name an agent.
+- **Live**: removal with a board, channel and document open, across two replicas.
+- **Members unchanged**: streaming, sharing, search and memory in a project with guests,
+  and in one that used to have them.
 
-**By hand**: invite, accept with a new email and with an existing Nessie account,
-work in all three tabs on web, iPhone, Android and desktop, then remove access
-while the guest has a channel open.
+**By hand:** invite, accept with a new address and with an existing account, work in all
+three tabs on web, iPhone, Android and desktop, then remove access with a channel open.
 
-## 12. Open checks before phase 2
+## 13. Open checks before phase 1
 
-1. Every reader of `tenant.teamId` that does not go through `selectedTeamIdOf`.
-   In a Prisma filter an undefined team id removes the filter.
-2. Where agent-written ticket text records its sources today, if anywhere.
-3. Which UOA-connected products treat any active team member as entitled.
-4. Whether native apps fail cleanly when `/identity/users` and the agent list are
-   refused.
-5. How document live editing authorises its connection, and rechecks it.
+1. Which UOA-connected products treat any active team member as entitled.
+2. Every direct reader of `tenant.teamId`. In a Prisma filter an undefined team id
+   removes the filter.
+3. Export, link-preview and email-template paths, which have not been traced.
+4. Whether UOA's change signal covers role changes made in its own admin.
+5. How the Android tab bar and the desktop shell choose their sections.
