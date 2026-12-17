@@ -145,7 +145,7 @@ export const registerProjectRoutes = (
       displayName: byId.get(m.userId)?.displayName ?? null,
       email: byId.get(m.userId)?.email ?? null,
       role: m.role,
-      ...(guestIds.has(m.userId) ? { guest: true } : {}),
+      guest: guestIds.has(m.userId),
     }))))
   })
 
