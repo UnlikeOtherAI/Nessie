@@ -1,4 +1,25 @@
 {
+  "intake": {
+    "name": "Entrada no fiable",
+    "scope": "Privado. Jev comprueba si hay intención maliciosa sin iniciar el agente, abrir enlaces ni leer tus archivos. Las entradas sospechosas o dudosas quedan aquí para su revisión.",
+    "categories": "De 2 a 8 categorías separadas por comas",
+    "create": "Crear un registro en DeepCRM para las entradas sin indicios de riesgo",
+    "automation": "Indica los identificadores del objeto y de dos campos de texto. Solo se guardan la referencia de entrega y la categoría. Tus automatizaciones del CRM pueden activarse.",
+    "objectType": "Identificador del objeto",
+    "titleField": "Identificador del campo de título",
+    "categoryField": "Identificador del campo de categoría",
+    "invalid": "Usa de 2 a 8 categorías breves y distintas con letras, números, espacios, guiones o guiones bajos. Para DeepCRM, usa campos de texto distintos e identificadores en minúsculas.",
+    "pending": "En análisis",
+    "clear": "Clasificada",
+    "suspicious": "Posible manipulación",
+    "uncertain": "Requiere revisión",
+    "unavailable": "Análisis no disponible",
+    "inactive": "El acceso o el activador ha cambiado",
+    "crmCreated": "Registro creado en el CRM",
+    "crmUnconfirmed": "Escritura sin confirmar. Comprueba DeepCRM antes de volver a intentarlo.",
+    "original": "Ver entrada original · se conserva 7 días",
+    "expired": "Entrada original no disponible"
+  },
   "repository": {
     "delete": "¿Eliminar este activador de Nessie? Se conservará el historial de entregas. Elimina por separado el webhook de {{repository}} que corresponda a {{hook}}.",
     "needsRepair": "Hay que reparar el remitente antes de verificarlo.",
@@ -17,7 +38,16 @@
     "comments": "Comentarios",
     "reviews": "Revisiones",
     "checks": "Comprobaciones",
-    "limit": "Incluso después de activar el disparador, los eventos quedan pendientes de enrutamiento y no inician el trabajo en el ticket. Leer la solicitud actual requiere un acceso independiente.",
+    "limit": "Nessie comprueba la solicitud de incorporación actual y envía los comentarios a su sesión original de T3 Code. El proyecto necesita una conexión con el repositorio.",
+    "feedback": {
+      "observed": "Solicitud comprobada",
+      "partial": "No se pudieron verificar algunos datos del repositorio",
+      "unverified": "No se pudo verificar la solicitud",
+      "waiting": "En espera de la sesión original",
+      "sent": "Enviado a la sesión original",
+      "superseded": "Sustituido por una comprobación más reciente",
+      "unmatched": "No se encontró una sesión autorizada"
+    },
     "repair": "Pedir al CTO que repare el remitente o cambie la clave secreta"
   },
   "types": {
@@ -656,6 +686,7 @@
         "ticket_moved": "un movimiento",
         "thread_message": "un mensaje en su hilo de trabajo",
         "document_changed": "un documento editado",
+        "repository_feedback": "Solicitud comprobada",
         "t3_request": "T3 Code espera una respuesta",
         "session_turn_ended": "una sesión de programación terminó un turno",
         "session_interrupted": "una sesión de programación se interrumpió",

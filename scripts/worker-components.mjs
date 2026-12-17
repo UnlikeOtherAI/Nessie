@@ -127,6 +127,7 @@ const EXACT_DB_TEST_OWNER = {
   // db-sessions
   'personal-message-embedding-source': 'db-sessions',
   'run-executor-fencing': 'db-sessions',
+  'repository-feedback-routing': 'db-sessions',
   'secure-entry-chrome': 'db-sessions',
   'ticket-work-coding-tools': 'db-sessions',
   'ticket-work-dequeue-guards': 'db-sessions',
@@ -162,6 +163,8 @@ const EXACT_TOP_UNIT_TEST_OWNER = {
   'prompt-cache-key': 'unit-runtime',
   'publication-audience': 'unit-runtime',
   'recall-benchmark-pack': 'unit-runtime',
+  'repository-feedback': 'unit-runtime',
+  'repository-feedback-outbox': 'unit-runtime',
   'remember-maintenance-protocol': 'unit-runtime',
   'run-executor-fence': 'unit-runtime',
   'scheduled-pa-origin': 'unit-runtime',
@@ -200,7 +203,7 @@ const prefixRe = (...patterns) => new RegExp(`^(?:${patterns.join('|')})`)
 const DB_SESSION_RE = prefixRe(
   'executor-', 'browser-', 'kelpie-', 'local-inference-', 'local-review-',
   'local-usage-', 'local-personal-', 'personal-inference-', 'standing-policy-',
-  'ticket-work-session-', 'dev-',
+  'ticket-work-session-', 'dev-', 'builderella-',
 )
 const DB_COMMS_RE = prefixRe(
   'agent-email-', 'agent-mailbox-', 'mail-', 'mailbox-', 'gmail-',
@@ -1299,7 +1302,9 @@ export const WORKER_COMPONENTS = [
     timeout: 180_000,
     timeoutMs: 180_000,
     testPatterns: [
+      'test/db/builderella-*.test.ts',
       'test/db/dev-*.test.ts',
+      'test/db/repository-feedback-routing.test.ts',
       'test/db/executor-*.test.ts',
       'test/db/browser-*.test.ts',
       'test/db/kelpie-*.test.ts',
@@ -1328,6 +1333,10 @@ export const WORKER_COMPONENTS = [
       'worker/src/run/browser-*.ts',
       'worker/src/run/coding-session-*.ts',
       'worker/src/control/dev-thread-requests.ts',
+      'worker/src/control/repository-feedback*.ts',
+      'worker/src/run/repository-feedback*.ts',
+      'worker/test/db/repository-feedback-host-fixture.ts',
+      'worker/test/db/repository-feedback-routing-fixture.ts',
       'worker/src/run/dev-*.ts',
       'worker/src/run/executor-*.ts',
       'worker/src/run/file-tool-dispatch.ts',

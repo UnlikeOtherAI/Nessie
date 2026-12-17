@@ -83,6 +83,7 @@ import { dispatchBoardResearchHandoff } from './control/board-research-handoff.j
 import { dispatchTicketThreadMessage } from './control/ticket-thread-message-dispatch.js'
 import { dispatchTicketWorkSession } from './control/ticket-work-session-wake.js'
 import { acknowledgeTicketWorkStarted } from './control/ticket-work-started-ack.js'
+import { repositoryFeedbackDependencies, sweepRepositoryFeedback } from './control/repository-feedback.js'
 import { runTicketWorkSweep } from './control/ticket-work-sweep.js'
 import { enqueueBoardSourceHealthAlert } from './queue.js'
 import { registerExecutionRunners } from './control/execution.js'
@@ -284,6 +285,7 @@ subscribe(
     const payload = TicketWorkSweepJobPayloadSchema.parse(job.payload)
     await runTicketWorkSweep(prisma, { ...(payload.machinesOnly ? { machinesOnly: true } : {}),
       humanAuthorityAdmission: deps.humanAuthorityAdmission })
+    if (!payload.machinesOnly) await sweepRepositoryFeedback(repositoryFeedbackDependencies(deps))
   },
   { signal: abortSignal },
 )

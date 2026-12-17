@@ -1,3 +1,4 @@
+import { isUntrustedInput } from '@nessie/schemas'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { readRepositorySource, readSentryWebhookSettings, triggerVisibilityRevision } from '@nessie/schemas'
 import { dispatchSentryWebhook } from './sentry-webhook.js'
@@ -135,6 +136,7 @@ export const dispatchWebhookTrigger = async (
       config: true,
       enabled: true,
       launchRevision: true,
+      managedSourceKey: true,
       status: true,
       targetChannelId: true,
       targetThreadId: true,
@@ -170,8 +172,10 @@ export const dispatchWebhookTrigger = async (
     return
   }
 
+  // This source has its own queue and can never be replayed as an agent or workflow.
+  if (isUntrustedInput(trigger.config)) return
   // Repository receipts are never ordinary agent kickoffs, even on a replay.
-  if (readRepositorySource(trigger.config)) return
+  if (trigger.managedSourceKey?.startsWith('repository:') || readRepositorySource(trigger.config)) return
   if (input.visibilityRevision !== triggerVisibilityRevision(trigger.config)) {
     // The new audience can see the delivery ledger. The body was accepted under the old authority.
     await skipped('trigger_authority_changed')

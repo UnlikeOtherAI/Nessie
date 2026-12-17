@@ -17,6 +17,7 @@ import {
 } from './records.js'
 import { revalidateCompletedDelegationResult } from './dispatch.js'
 import { workerReceiptPlatformDetails } from '../worker-receipt-platform.js'
+import { returnTicketSpecialists } from './ticket-return.js'
 
 const needsCapabilityResponse = (item: AgentDelegation): boolean => Boolean(item.workerAssignment
   && item.status === 'awaiting_input' && (item.workerResult as { state?: string } | null)?.state === 'needs_capability')
@@ -33,6 +34,14 @@ export const returnDelegationResults = async (
     where: { parentRunId: source.parentRunId, deliveredAt: null }, orderBy: { createdAt: 'asc' },
   })
   if (!candidates.length || candidates.some((item) => !readyForParent(item))) return
+  const delegated = await returnTicketSpecialists(prisma, source, candidates, deps)
+  if (delegated) {
+    const other = candidates.find(item => !delegated.has(item.id))
+    if (other && !await prisma.agentDelegation.count({ where: { id: { in: [...delegated] }, deliveredAt: null } })) {
+      await returnDelegationResults(prisma, other, deps)
+    }
+    return
+  }
   const available = new Set<string>()
   const preparedResults = new Map<string, DelegationAuthorityDeps>()
   const destination = await prisma.thread.findUniqueOrThrow({

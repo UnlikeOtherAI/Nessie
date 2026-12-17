@@ -569,6 +569,10 @@
         "removed": "odebrány soubory: {{files}}",
         "removedNone": "odebrán soubor"
       },
+      "repository_feedback_partial": "ověřil část aktualizace pull requestu",
+      "repository_feedback": "ověřil změnu pull requestu",
+      "repository_feedback_sent": "předal zpětnou vazbu k pull requestu autorovi",
+      "repository_feedback_unverified": "nemohl ověřit pull request",
       "checklist_updated": "aktualizace kontrolního seznamu",
       "evals_updated": "aktualizace ověření",
       "schedule": {

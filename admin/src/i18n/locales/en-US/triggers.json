@@ -1,4 +1,25 @@
 {
+  "intake": {
+    "name": "Untrusted input",
+    "scope": "Private. Jev checks for malicious intent without running the agent, opening links or reading your files. Suspicious or uncertain input stays here for review.",
+    "categories": "2–8 categories, separated by commas",
+    "create": "Create a DeepCRM record for clear input",
+    "automation": "Enter the object and two text field slugs. Only the delivery reference and category are written. Your CRM automations can run.",
+    "objectType": "Object slug",
+    "titleField": "Title field slug",
+    "categoryField": "Category field slug",
+    "invalid": "Use 2–8 different short categories with letters, numbers, spaces, hyphens or underscores. For DeepCRM, use separate text fields and lowercase slugs.",
+    "pending": "Screening",
+    "clear": "Sorted",
+    "suspicious": "Possible manipulation",
+    "uncertain": "Needs review",
+    "unavailable": "Screening unavailable",
+    "inactive": "Access or trigger changed",
+    "crmCreated": "CRM record created",
+    "crmUnconfirmed": "CRM write unconfirmed. Check DeepCRM before trying again.",
+    "original": "View original input · kept for 7 days",
+    "expired": "Original input unavailable"
+  },
   "repository": {
     "delete": "Delete this trigger in Nessie? Delivery history is retained. In {{repository}}, remove the webhook matching {{hook}} separately.",
     "needsRepair": "The sender needs repair before verification.",
@@ -17,7 +38,16 @@
     "comments": "Comments",
     "reviews": "Reviews",
     "checks": "Checks",
-    "limit": "Even after you enable the trigger, events wait for routing and do not start work on the ticket. Reading the current PR needs separate access.",
+    "limit": "Nessie checks the current pull request and routes feedback to its original T3 Code session. This requires a project connection to the repository.",
+    "feedback": {
+      "observed": "Pull request checked",
+      "partial": "Some repository details could not be verified",
+      "unverified": "Could not verify the pull request",
+      "waiting": "Waiting for the original writer",
+      "sent": "Sent to the original writer",
+      "superseded": "Replaced by a newer check",
+      "unmatched": "No eligible writer was found"
+    },
     "repair": "Ask the CTO to repair the sender or rotate its secret"
   },
   "types": {
@@ -656,6 +686,7 @@
         "ticket_moved": "a move",
         "thread_message": "a message in its work thread",
         "document_changed": "an edited document",
+        "repository_feedback": "Pull request checked",
         "t3_request": "T3 Code needs an answer",
         "session_turn_ended": "a coding session’s turn ended",
         "session_interrupted": "a coding session was interrupted",

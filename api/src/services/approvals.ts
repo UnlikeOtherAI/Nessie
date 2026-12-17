@@ -1,4 +1,5 @@
 import { expireKnowledgePublicationReviews, lockKnowledgePublicationReview } from '@nessie/knowledge'
+import { ticketCodingDecisionCurrent } from './ticket-coding-decision-review.js'
 import { approvalVisibilityWhere } from './approval-visibility.js'
 export { approvalVisibilityWhere } from './approval-visibility.js'
 import { consumeActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
@@ -179,7 +180,8 @@ export const resolveApprovalRequest = async (
     && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId)) {
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
-  if ((approval.action === APPROVAL_ACTIONS.clientsRecordApply || approval.toolName === 'dev_thread_provision')
+  if ((approval.action === APPROVAL_ACTIONS.clientsRecordApply || approval.toolName === 'dev_thread_provision'
+    || approval.action === APPROVAL_ACTIONS.ticketCodingDecision)
     && (actorContext.actor.actorType !== 'user' || actorContext.actionContext.agentCredentialId
       || actorContext.actionContext.machinePurpose)) {
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
@@ -305,23 +307,22 @@ export const resolveApprovalRequest = async (
   // the request is already resolved (re-reading the now-resolved row).
   // A legacy consent must never enter the approved effect queue, where an older replica could claim it.
   const legacyPublication = resolution === 'approved' && approval.action === APPROVAL_ACTIONS.knowledgePagePublish
-  const claim = (tx: Prisma.TransactionClient) => tx.approvalRequest.updateMany({
-    where: resolutionWhere,
-    data: legacyPublication ? {
-      status: 'expired', documentPublicationOutcome: 'review_required', resolvedAt: new Date(), resolverId: actorContext.actor.actorId,
-      resolutionNote: 'Request publication again to review the current draft.',
-    } : {
-      status: resolution,
-      ...(reviewedContext ? { context: reviewedContext } : {}),
-      effectActorContext: actorContext as Prisma.InputJsonValue,
-      effectRetryAt: new Date(),
-      resolution,
-      resolverId: actorContext.actor.actorId,
-      resolvedAt: new Date(),
-      resolutionNote: note ?? null,
-    },
+  const resolutionData: Prisma.ApprovalRequestUpdateManyMutationInput = legacyPublication ? {
+    status: 'expired', documentPublicationOutcome: 'review_required', resolvedAt: new Date(), resolverId: actorContext.actor.actorId,
+    resolutionNote: 'Request publication again to review the current draft.',
+  } : {
+    status: resolution,
+    ...(reviewedContext ? { context: reviewedContext } : {}),
+    effectActorContext: actorContext as Prisma.InputJsonValue,
+    effectRetryAt: new Date(),
+    resolution,
+    resolverId: actorContext.actor.actorId,
+    resolvedAt: new Date(),
+    resolutionNote: note ?? null,
+  }
+  const claimResolution = (db: Prisma.TransactionClient) => db.approvalRequest.updateMany({
+    where: resolutionWhere, data: resolutionData,
   })
-
   const publication = resolution === 'approved' && approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2
   const decision = publication ? await prisma.$transaction(async tx => {
     const review = KnowledgePublicationReviewSchema.safeParse(approval.context)
@@ -329,8 +330,14 @@ export const resolveApprovalRequest = async (
       await expireKnowledgePublicationReviews(tx, { id: approvalId })
       return null
     }
-    return claim(tx)
-  }) : await claim(prisma)
+    return claimResolution(tx)
+  }) : approval.action === APPROVAL_ACTIONS.ticketCodingDecision
+    ? await prisma.$transaction(async tx =>
+        await ticketCodingDecisionCurrent(tx, approval, actorContext) ? claimResolution(tx) : null)
+    : await claimResolution(prisma)
+  if (decision === null && !publication) {
+    return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(approval) }
+  }
   if (decision === null) {
     const current = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
     const error = current.status === 'expired' ? 'DOCUMENT_REVIEW_REQUIRED' : 'ALREADY_RESOLVED'

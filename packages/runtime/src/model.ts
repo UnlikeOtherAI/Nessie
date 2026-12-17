@@ -1,3 +1,5 @@
+import { createLedgerDecisionClient, type DecisionModelClient } from './decision-model.js'
+import { isLedgerEndpoint } from './ledger-identity.js'
 import type { ProviderReasoningEffort } from '@nessie/schemas'
 import {
   isSameInferenceHost,
@@ -99,6 +101,7 @@ export type CreateModelClientOptions = {
 }
 
 export interface ModelClient {
+  decisionModel?: DecisionModelClient
   chat(messages: ModelMessage[], options?: ModelOptions): Promise<string>
   /** `chat`, with the provider's finish reason beside the text. */
   chatResult(messages: ModelMessage[], options?: ModelOptions): Promise<ModelChatResult>
@@ -164,6 +167,9 @@ export const createModelClient = (
   const requestHeaders = options.requestHeaders
   const systemComponent = options.systemComponent
   const inferenceService = createInferenceService(config)
+  const decisionModel = config.baseUrl && config.apiKey && isLedgerEndpoint(config.baseUrl)
+    ? createLedgerDecisionClient({ baseUrl: config.baseUrl, apiKey: config.apiKey, requestHeaders, recordUsage })
+    : undefined
 
   // Embeddings get their own connector only when the deployment named a
   // separate destination; otherwise they share the chat service object, so an
@@ -357,6 +363,7 @@ export const createModelClient = (
   }
 
   return {
+    decisionModel,
     chat,
     chatJson,
     chatResult,

@@ -1,3 +1,4 @@
+import { isUntrustedInput } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildAgentActorContext } from '@nessie/team-admin/agent-run-start'
@@ -114,6 +115,7 @@ export const dispatchAgentTrigger = async (
   // work starts when a person moves a ticket, in that ticket's own thread, as
   // a `ticket.work` run. A hand fire would be an ordinary run in the channel's
   // General thread acting as whoever fired it (docs/standards/ticket-work.md).
+  if (isUntrustedInput(trigger.config)) return { kind: 'rejected', reason: 'untrusted_input_not_fireable' }
   if (trigger.type === 'webhook' && readRepositorySource(trigger.config)) {
     return { kind: 'rejected', reason: 'repository_webhook_not_fireable' }
   }

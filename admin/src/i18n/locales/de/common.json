@@ -566,6 +566,10 @@
         "removed": "entfernte Dateien: {{files}}",
         "removedNone": "entfernte eine Datei"
       },
+      "repository_feedback_partial": "hat einen Teil der Pull-Request-Aktualisierung geprüft",
+      "repository_feedback": "hat ein Pull-Request-Update geprüft",
+      "repository_feedback_sent": "hat Pull-Request-Feedback weitergeleitet",
+      "repository_feedback_unverified": "konnte den Pull Request nicht prüfen",
       "checklist_updated": "aktualisierte die Checkliste",
       "evals_updated": "aktualisierte die Prüfungen",
       "schedule": {

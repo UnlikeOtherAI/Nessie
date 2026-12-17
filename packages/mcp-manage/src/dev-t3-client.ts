@@ -47,12 +47,13 @@ export class DevT3ProjectUnlisted extends Error {}
 const thread = z.object({
   threadId: id, projectId: id, title: z.string(), status: threadStatus,
   archived: z.boolean(), settled: z.boolean(), pendingRequestCount: position,
+  readOnly: z.literal(true).nullish(), snoozed: z.boolean().optional(),
   branch: id.nullish(), worktreePath: z.string().max(4096).nullish(), parentThreadId: id.nullish(),
   latestRunId: id.nullish(), activeRunId: id.nullish(), runtimeMode: z.string().optional(),
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
 })
 const timeline = z.object({
-  itemId: id, runId: id.nullish(), sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
+  itemId: id, messageId: id.nullish(), runId: id.nullish(), sourceThreadId: id, position, visibility: z.enum(['local', 'inherited', 'synthetic']),
   type: z.string(), status: z.enum(['idle', 'pending', 'running', 'waiting', 'completed', 'failed',
     'cancelled', 'interrupted']), title: z.string().nullable(), text: z.string().max(20_000).nullable(),
   textTruncated: z.boolean(), updatedAt: z.string().datetime(),
@@ -115,13 +116,13 @@ function failureCode(result: McpToolResult) {
   return null
 }
 
-type Call = (tool: keyof typeof outputs, args: Record<string, unknown>) => Promise<McpToolResult>
+type Call = (tool: keyof typeof outputs | 't3_pending_request', args: Record<string, unknown>) => Promise<McpToolResult>
 
 /** Only typed operations can reach the transport. Never serialize an upstream error body. */
 export class DevT3Client {
   constructor(private readonly call: Call, private readonly onRejected: () => Promise<void>) {}
 
-  private async request<S extends z.ZodTypeAny>(name: keyof typeof outputs, args: Record<string, unknown>, schema: S)
+  private async request<S extends z.ZodTypeAny>(name: keyof typeof outputs | 't3_pending_request', args: Record<string, unknown>, schema: S)
     : Promise<z.output<S>> {
     let result: McpToolResult
     try {
@@ -210,7 +211,7 @@ export class DevT3Client {
     return projects.slice(0, 200)
   }
 
-  async launch(args: { projectId: string; clientRequestId: string; title: string; message: string
+  async launch(args: { projectId: string; clientRequestId: string; title: string; message?: string
     modelSelection: { instanceId: string; model: string; options: { id: string; value: string | boolean }[] }
     runtimeMode: 'approval-required'
     workspaceStrategy: { type: 'worktree'; baseRef: string; branch: string; startFromOrigin: boolean }
@@ -247,10 +248,35 @@ export class DevT3Client {
       items: items.filter(item => item.sourceThreadId === threadId && item.visibility === 'local') }
   }
 
-  async send(threadId: string, message: string, clientRequestId: string) {
-    const result = await this.request('t3_thread_send', { threadId, message, clientRequestId }, outputs.t3_thread_send)
+  async send(threadId: string, message: string, clientRequestId: string, mode?: 'queue') {
+    const result = await this.request('t3_thread_send', { threadId, message, clientRequestId,
+      ...(mode ? { mode } : {}) }, outputs.t3_thread_send)
     if (result.threadId !== threadId) throw new DevT3Error('invalid_response')
     return result
+  }
+
+  async pendingQuestions(threadId: string) {
+    const result = await this.request('t3_pending_request', { action: 'list', threadId },
+      z.object({ requestIds: z.array(id).max(100) }))
+    return result.requestIds
+  }
+
+  async readQuestion(threadId: string, requestId: string) {
+    const result = await this.request('t3_pending_request', { action: 'read', threadId, requestId },
+      z.object({ requestId: id, questions: z.array(z.object({
+        id, header: z.string().max(500), question: z.string().max(4000),
+        options: z.array(z.object({ label: z.string(), value: z.string().optional(),
+          description: z.string().optional(), preview: z.string().optional() })).max(25),
+        multiSelect: z.boolean().optional(), allowCustomAnswer: z.boolean().optional(),
+        required: z.boolean().optional(), initialAnswer: z.string().optional(),
+      })).min(1).max(20) }))
+    if (result.requestId !== requestId) throw new DevT3Error('invalid_response')
+    return result
+  }
+
+  answerQuestion(threadId: string, requestId: string, answers: Record<string, string>) {
+    return this.request('t3_pending_request', { action: 'respond', threadId, requestId, answers },
+      z.object({ sequence: position }))
   }
 
   async wait(threadId: string, timeoutMs: number) {

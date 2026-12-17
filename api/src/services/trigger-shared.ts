@@ -240,6 +240,7 @@ export type DispatchTriggerResult =
         | 'webhook_secret_mismatch'
         | 'repository_webhook_not_fireable'
         | 'sentry_webhook_not_fireable'
+        | 'untrusted_input_not_fireable'
         | 'ticket_trigger_not_fireable'
         | 'document_trigger_not_fireable'
         | 'internal_event_trigger_not_fireable'
