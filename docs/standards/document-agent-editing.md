@@ -63,7 +63,8 @@ the attachment's charged scope from the storage ledger.
 
 Connected editors refresh when either the head ID or its draft revision
 changes. Until the matching body arrives, a directory notification leaves the
-cached write revision paired with the older bytes. Overlapping edits in HTML
+cached write revision paired with the older bytes. A late save acknowledgement
+leaves a newer displayed revision in place. Overlapping edits in HTML
 Preview or Code pause automatic saving. The unsaved edit remains available
 while the editor reconciles the source in Code and retries. A further revision
 requires fresh reconciliation. If the changes overlap again, Code shows

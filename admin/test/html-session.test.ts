@@ -39,6 +39,16 @@ test('a version saved after the viewer’s own still arrives', () => {
   assert.equal(adoptHtmlVersion(next, version(2)), next)
 })
 
+test('a late save never moves the viewer behind an already displayed revision', () => {
+  const acknowledged = { ...version(1), draftRevision: 1, text: 'Own save' }
+  const remote = { ...acknowledged, draftRevision: 2, text: 'Newer remote save' }
+  const current = adoptHtmlVersion(opened, remote)
+  assert.equal(ownHtmlVersion(current, acknowledged), current)
+  assert.equal(ownHtmlVersion(current, { ...acknowledged, id: 'retained-fork' }), current)
+  assert.equal(ownHtmlVersion(adoptHtmlVersion(current, version(2)), remote).shown?.id, 'v2')
+  assert.ok(!current.passed.has('v1:2'))
+})
+
 test('an in-place edit follows the same version id and refuses stale listing data', () => {
   const before = { ...version(1), draftRevision: 0 }
   const after = { ...before, draftRevision: 1, text: 'Changed' }

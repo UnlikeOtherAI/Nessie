@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAutosave } from '../../../../hooks/useAutosave'
 import { isKnowledgeConflict, useSealOnLeave } from '../useVersionedAutosave'
 import { mergeTextEdits } from './html-merge'
-import { fileRevisionKey, type HtmlVersionText } from './html-session'
+import { fileRevisionKey, isOlderHtmlRevision, type HtmlVersionText } from './html-session'
 
 /** How long typing rests before the file is saved. Each save uploads the whole file. */
 export const HTML_REST_MS = 1_000
@@ -111,6 +111,7 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
     }
     try {
       const saved = await save(html, from.id, patch.seal === true, from.draftRevision ?? 0)
+      if (isOlderHtmlRevision(saved, head.current)) return false
       if (review && fileRevisionKey(head.current) === review) clearConflict()
       head.current = { ...saved, text: html }
       open.current = patch.seal ? null : fileRevisionKey(saved)
