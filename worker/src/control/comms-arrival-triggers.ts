@@ -9,6 +9,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { enqueueQueueJob } from '@nessie/db'
+import { emailSenderKeys } from './arrival-watch-keys.js'
 
 /** The topic the worker subscribes for event-trigger fan-out. */
 const TRIGGER_EVENT_DISPATCH_TOPIC = 'trigger.event.dispatch'
@@ -47,6 +48,8 @@ export type ArrivalConnection = {
  * Subjects, sender profiles and message bodies stay at the provider. A trigger
  * payload is durable; the agent fetches content with the authorized mail tools
  * under the run's own basis instead of copying it into queue/delivery records.
+ * The From address travels only as one-way keys, which an arrival watch's
+ * senders are compared with (docs/standards/arrival-watches.md).
  */
 const arrivalPayload = (
   connection: ArrivalConnection,
@@ -62,6 +65,7 @@ const arrivalPayload = (
   automationExcluded: event.automationExcluded ?? false,
   excludedFolderIds: event.mailExcludedFolderIds ?? [],
   hasAttachments: (event.attachments ?? []).length > 0,
+  ...emailSenderKeys(event.senderEmail),
 })
 
 /**

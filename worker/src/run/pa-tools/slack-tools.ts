@@ -123,6 +123,8 @@ const present = (rows: readonly MessageRow[], names: ReadonlyMap<string, string>
   messageId: row.messageId,
   threadId: row.threadId,
   from: row.senderDisplayName ?? row.senderExternalId,
+  // The member ID a `watch_for` sender is matched by (docs/standards/arrival-watches.md).
+  ...(row.senderExternalId ? { fromId: row.senderExternalId } : {}),
   sentAt: row.occurredAt.toISOString(),
   ...(row.editedAt ? { editedAt: row.editedAt.toISOString() } : {}),
   text: (row.contentText ?? '').slice(0, MESSAGE_TEXT_LIMIT),

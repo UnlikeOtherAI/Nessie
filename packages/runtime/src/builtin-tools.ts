@@ -71,6 +71,7 @@ import { WEB_FETCH_TOOL_DEFINITION, WEB_PICTURE_SAVE_TOOL_DEFINITION, WEB_SEARCH
 export { KB_DOCUMENT_COMPOSE_TOOL_ID, KB_DOCUMENT_EDIT_TOOL_ID } from './builtin-kb-tools.js'
 export { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS } from './builtin-schedule-tools.js'
 import { SCHEDULE_TOOL_DEFINITIONS } from './builtin-schedule-tools.js'
+import { WATCH_TOOL_DEFINITIONS } from './builtin-watch-tools.js'
 import {
   FILE_GLOB_TOOL_DEFINITION,
   FILE_READ_TOOL_DEFINITION,
@@ -312,6 +313,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   FILE_WRITE_TOOL_DEFINITION,
   FILE_GLOB_TOOL_DEFINITION,
   ...SCHEDULE_TOOL_DEFINITIONS,
+  ...WATCH_TOOL_DEFINITIONS,
   ...WORKFLOW_AUTHORING_TOOL_DEFINITIONS,
   // sp-messaging slice: full-text search + agent-authored message lifecycle
   {

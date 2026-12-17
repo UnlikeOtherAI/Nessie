@@ -4,6 +4,7 @@ import { authorizeMailEvents, commsMailSyncEnabled, mailAutomationAgentAuthorize
 import { z } from 'zod'
 import { mailArrivalRoutingAllowsTrigger, readMailArrivalRouting } from './mail-automation-routing.js'
 import { readScopedEmailWatch, emailArrivalSenderFacts, type EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
+import { loadSlackArrivalOwner } from './slack-arrival-triggers.js'
 import { EmailTriggerSourceSchema } from '@nessie/schemas'
 import { isJsonRecord } from '@nessie/runtime'
 import {
@@ -129,6 +130,17 @@ export const canReceiveEmailArrival = async (
     && soleReaderOfChannel(channel) === input.ownerUserId
 }
 
+/**
+ * A person's own arrival that is not mail (Slack) reaches only that person's
+ * private trigger whose room nobody else reads: the same private-home branch
+ * as mail, with no shared-reader routing (docs/standards/arrival-watches.md).
+ */
+export const canReceivePersonalArrival = (
+  prisma: PrismaClient,
+  input: { ownerUserId: string; agentId: string | null; organizationId: string; config: unknown;
+    targetChannelId: string | null; teamId: string; workflow: boolean },
+): Promise<boolean> => canReceiveEmailArrival(prisma, { ...input, connectionId: undefined, source: undefined })
+
 /** The same owner and private-home checks apply to a queued delivery retry. */
 export const resolveEmailArrivalRunOwner = async (
   prisma: PrismaClient,
@@ -162,4 +174,21 @@ export const resolveEmailArrivalRunOwner = async (
     if (facts.length !== 1 || !facts[0]?.normal || facts[0].from !== watch.address) return null
   }
   return mail.ownerUserId
+}
+
+/** A queued Slack delivery rechecks its connection, owner and private home, as mail does. */
+export const resolveSlackArrivalRunOwner = async (
+  prisma: PrismaClient,
+  input: { payload: Record<string, unknown>; config: unknown; targetChannelId: string | null; agentId: string },
+  deps: EmailArrivalReadDeps = {},
+): Promise<string | null> => {
+  const origin = extractTriggerLaunchOrigin(input.config)
+  if (!origin) return null
+  const owner = await loadSlackArrivalOwner(prisma, { connectionId: input.payload['connectionId'],
+    organizationId: origin.organizationId, ownerUserId: origin.userId }, deps)
+  if (!owner || owner.teamId !== origin.teamId || !(await canReceivePersonalArrival(prisma, {
+    ownerUserId: owner.ownerUserId, organizationId: origin.organizationId, agentId: input.agentId,
+    config: input.config, targetChannelId: input.targetChannelId, teamId: owner.teamId, workflow: false,
+  }))) return null
+  return owner.ownerUserId
 }
