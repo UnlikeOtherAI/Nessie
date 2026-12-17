@@ -1242,6 +1242,11 @@
       "readOnlyBody": "La tabla guardada de este equipo no superó la validación y no se sobrescribió. Pide a alguien que gestione este equipo que restablezca los valores predeterminados de Nessie.",
       "resetAction": "Restablecer valores predeterminados de Nessie",
       "resetting": "Restableciendo…"
+    },
+    "resetDroppedNotice": {
+      "title_one": "Se eliminó {{count}} fila personalizada no válida durante el restablecimiento.",
+      "title_other": "Se eliminaron {{count}} filas personalizadas no válidas durante el restablecimiento.",
+      "body": "Nessie solo conserva las filas personalizadas que superan la validación:"
     }
   }
 }

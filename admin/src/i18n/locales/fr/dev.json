@@ -1242,6 +1242,11 @@
       "readOnlyBody": "Le tableau enregistré pour cette équipe n’a pas passé la validation et n’a pas été écrasé. Demandez à un responsable de l’équipe de le réinitialiser aux valeurs par défaut de Nessie.",
       "resetAction": "Réinitialiser aux valeurs par défaut de Nessie",
       "resetting": "Réinitialisation…"
+    },
+    "resetDroppedNotice": {
+      "title_one": "{{count}} ligne personnalisée invalide a été supprimée lors de la réinitialisation.",
+      "title_other": "{{count}} lignes personnalisées invalides ont été supprimées lors de la réinitialisation.",
+      "body": "Nessie conserve uniquement les lignes personnalisées qui passent la validation :"
     }
   }
 }

@@ -19,6 +19,7 @@ import {
 } from '../src/components/features/dev/model-preferences/devModelPreferencesConflict'
 import { selectCatalogForCompiler } from '../src/components/features/dev/model-preferences/devModelPreferencesRowOps'
 import {
+  formatResetDefaultsToolResult,
   validateAddRowToolInput,
   validateUpdateRowToolInput,
 } from '../src/components/features/dev/model-preferences/useDevModelPreferencesPageTools'
@@ -332,4 +333,27 @@ test('R13 & R15: WebMCP input validators reject invisible text, inverted efforts
   const validNullMax = validateUpdateRowToolInput({ effort: 'high', maxEffort: null }, row, known)
   assert.equal(validNullMax.effort, 'high')
   assert.equal(validNullMax.maxEffort, null)
+
+  // Round 4 Item 2: WebMCP reset tool result reports droppedCustomRows cleanly.
+  const rows = createDefaultDevModelRows()
+  const dropped = [{ id: 'custom:inv', reason: 'Model slug must contain visible characters.' }]
+  const resetResult = formatResetDefaultsToolResult({
+    revision: 6,
+    defaultsVersion: 1,
+    corrupt: false,
+    canEdit: true,
+    connectedComputers: 1,
+    onlineComputers: 1,
+    discoveryIncomplete: false,
+    availableModels: [],
+    catalogModels: {},
+    rows,
+    deletedPresetKeys: [],
+    upgradeNotice: null,
+    droppedCustomRows: dropped,
+    compiled: compileDevModelPreferencesPrompt(rows, {}),
+  })
+  assert.deepEqual(resetResult.droppedCustomRows, dropped)
+  assert.equal(resetResult.revision, 6)
+  assert.equal(resetResult.rowCount, rows.length)
 })

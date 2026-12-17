@@ -148,6 +148,13 @@ export const validateUpdateRowToolInput = (
   return patch
 }
 
+export const formatResetDefaultsToolResult = (saved: DevModelPreferencesResponse) => ({
+  ok: true as const,
+  revision: saved.revision,
+  rowCount: saved.rows.length,
+  droppedCustomRows: saved.droppedCustomRows ?? [],
+})
+
 export const useDevModelPreferencesPageTools = (
   root: RefObject<HTMLElement | null>,
   live: DevModelPreferencesLiveSurface,
@@ -303,7 +310,7 @@ export const useDevModelPreferencesPageTools = (
           const s = ensureEditable(true)
           const removeCustom = Boolean((raw as Record<string, unknown> | undefined)?.removeCustomRows)
           const saved = await s.resetDefaults(removeCustom)
-          return { ok: true, revision: saved.revision, rowCount: saved.rows.length }
+          return formatResetDefaultsToolResult(saved)
         },
       },
     ]

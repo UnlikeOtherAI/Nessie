@@ -475,6 +475,15 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
     assert.equal(sanitizedData.rows.some((r) => r.id === 'custom:inverted-range'), false)
     const droppedIds = (sanitizedData.droppedCustomRows ?? []).map((d) => d.id).sort()
     assert.deepEqual(droppedIds, ['custom:inverted-range', 'custom:invisible-slug'])
+    // MCP reset returns droppedCustomRows as well
+    await prisma.scopedSetting.updateMany({
+      where: { organizationId: world.organizationId, scope: 'team', teamId, key: DEV_MODEL_PREFERENCES_SETTING_KEY },
+      data: { value: { revision: 6, defaultsVersion: 1, deletedPresetKeys: [], dismissedUpgradeVersion: 1, lastUpgradeSummary: null,
+        rows: [...sanitizedData.rows.slice(0, 1), { id: 'custom:mcp-bad', presetKey: null, presetVersion: null,
+          editedFromDefault: false, modelSlug: '\u200B', workTypeKey: 'research', workTypeCustom: '', effort: null, maxEffort: null, notes: '' }] } },
+    })
+    const mcpSanitized = await mcpSet.run(mcpContext, { expectedRevision: 6, resetToDefaults: { removeCustomRows: false } }) as DevModelPreferencesResponse
+    assert.deepEqual((mcpSanitized.droppedCustomRows ?? []).map((d) => d.id), ['custom:mcp-bad'])
   } finally {
     await app.close()
     await prisma.scopedSetting.deleteMany({ where: { organizationId: world.organizationId } }).catch(() => undefined)

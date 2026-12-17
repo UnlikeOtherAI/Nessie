@@ -219,7 +219,7 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Model */}
-        <td className="order-3 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[188px] @[1040px]:p-2 @[1040px]:align-top">
+        <td className="order-3 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[188px] @[1200px]:w-[224px] @[1440px]:w-[252px] @[1040px]:p-2 @[1040px]:align-top">
           <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] @[1040px]:hidden">
             {t('modelPreferences.columns.model')}
           </span>
@@ -242,7 +242,10 @@ export const PriorityRowItem = ({
                   <ModelVendorLogo muted={Boolean(model && !model.online)} name={displayName} vendor={vendor} />
                 ) : null}
                 <span className="min-w-0 flex-1">
-                  <span className={`block truncate font-semibold ${row.modelSlug ? '' : 'text-[color:var(--tx3)] font-normal'}`}>
+                  <span
+                    className={`block break-words leading-snug font-semibold ${row.modelSlug ? '' : 'text-[color:var(--tx3)] font-normal'}`}
+                    data-model-name=""
+                  >
                     {row.modelSlug ? displayName : t('modelPreferences.picker.chooseModel')}
                   </span>
                   {row.modelSlug ? (
@@ -272,7 +275,9 @@ export const PriorityRowItem = ({
                 <ModelVendorLogo muted={Boolean(model && !model.online)} name={displayName} vendor={vendor} />
               ) : null}
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold text-[color:var(--tx)]">{displayName}</span>
+                <span className="block break-words leading-snug font-semibold text-[color:var(--tx)]" data-model-name="">
+                  {displayName}
+                </span>
                 {row.modelSlug ? (
                   <span className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[11px] leading-4 text-[color:var(--tx3)]">
                     {model ? <span className="break-all">{row.modelSlug}</span> : null}
@@ -285,7 +290,7 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Work type */}
-        <td className="order-4 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[196px] @[1200px]:w-[232px] @[1440px]:w-[260px] @[1040px]:p-2 @[1040px]:align-top">
+        <td className="order-4 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[188px] @[1200px]:w-[224px] @[1440px]:w-[252px] @[1040px]:p-2 @[1040px]:align-top">
           <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] @[1040px]:hidden">
             {t('modelPreferences.columns.workType')}
           </span>
@@ -327,7 +332,7 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Effort */}
-        <td className="order-5 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[224px] @[1040px]:p-2 @[1040px]:align-top">
+        <td className="order-5 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[212px] @[1040px]:p-2 @[1040px]:align-top">
           <span className="mb-1 block text-xs font-semibold text-[color:var(--tx3)] @[1040px]:hidden">
             {t('modelPreferences.columns.effort')}
           </span>
@@ -368,7 +373,7 @@ export const PriorityRowItem = ({
         </td>
 
         {/* Source badge */}
-        <td className="order-7 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[118px] @[1040px]:whitespace-nowrap @[1040px]:p-2 @[1040px]:pt-3.5 @[1040px]:align-top">
+        <td className="order-7 col-span-2 block p-0 @[1040px]:table-cell @[1040px]:w-[112px] @[1040px]:whitespace-nowrap @[1040px]:p-2 @[1040px]:pt-3.5 @[1040px]:align-top">
           {originBadge()}
         </td>
 

@@ -11,46 +11,17 @@ import {
   StoredDevModelPreferencesSchema,
 } from '@nessie/schemas/dev-model-preferences'
 
-import type { ExecutorReachFacts } from './executor-reach-facts.js'
-
-// Strictly tools that launch or drive coding sessions (explicitly granted by policy).
-// Readiness (`dev_t3_readiness`), capacity reads (`dev_machines`), and read-only listings do NOT qualify.
-const DEV_PREFERENCE_TOOL_IDS: ReadonlySet<string> = new Set([
-  'dev_thread_start',
-  'dev_thread_send',
-  'dev_thread_recover',
-  'dev_thread_review',
-  'dev_thread_coordinate',
-  'coding_session_start',
-  'coding_session_send',
-])
-
-const EXECUTOR_CODING_LAUNCH_TOOLS: ReadonlySet<string> = new Set([
-  'coding_session_start',
-  'coding_session_send',
-])
-
-const hasCodingExecutorReach = (reach: ExecutorReachFacts | null | undefined): boolean => {
-  if (!reach) return false
-  if (reach.kind === 'bound') return Boolean(reach.codingSessions)
-  if (reach.kind === 'machines') {
-    return reach.machines.some((entry) => entry.facts.kind === 'bound' && Boolean(entry.facts.codingSessions))
-  }
-  return false
-}
+import { hasDevTicketLaunchTool } from '../dev-thread-authority.js'
 
 /**
- * True ONLY when this run has explicit CTO / Dev coding-session tools or bound
- * coding-session executor reach. Ordinary ticket work (e.g. Sales/Marketing)
- * or non-coding executor reach never qualifies.
+ * True ONLY when a non-PA agent is doing ticket work with `dev_thread_start`
+ * resolved in the run's toolset — reusing the exact runtime predicate used by
+ * `dev-ticket-recovery.ts` and `dev-machine-tools.ts`.
  */
 export const shouldInjectDevModelPreferences = (input: {
   agentKind?: string | null
-  systemSlug?: string | null
-  agentToolPolicy?: Readonly<Record<string, boolean>> | null
+  ticketWorkRun: boolean
   resolvedToolIds: ReadonlySet<string>
-  executorHandledNames: Iterable<string>
-  executorReach: ExecutorReachFacts | null | undefined
   isHandoffTurn: boolean
   clientsReply: boolean
   confined: boolean
@@ -59,7 +30,7 @@ export const shouldInjectDevModelPreferences = (input: {
 }): boolean => {
   if (
     input.agentKind === 'personal_assistant'
-    || (input.systemSlug && input.systemSlug !== 'cto')
+    || !input.ticketWorkRun
     || input.isHandoffTurn
     || input.clientsReply
     || input.confined
@@ -68,18 +39,7 @@ export const shouldInjectDevModelPreferences = (input: {
   ) {
     return false
   }
-  if (hasCodingExecutorReach(input.executorReach)) return true
-  if (input.agentToolPolicy) {
-    for (const id of DEV_PREFERENCE_TOOL_IDS) {
-      if (input.resolvedToolIds.has(id) && input.agentToolPolicy[id] === true) return true
-    }
-  }
-  for (const name of input.executorHandledNames) {
-    if (EXECUTOR_CODING_LAUNCH_TOOLS.has(name)) {
-      return true
-    }
-  }
-  return false
+  return hasDevTicketLaunchTool(input.resolvedToolIds)
 }
 
 /**

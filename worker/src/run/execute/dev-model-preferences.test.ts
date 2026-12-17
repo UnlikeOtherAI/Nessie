@@ -22,10 +22,8 @@ import { makeContext } from './prompt.fixture.js'
 
 const baseContext = {
   agentKind: 'shared' as string,
-  systemSlug: null as string | null,
+  ticketWorkRun: true,
   resolvedToolIds: new Set<string>(),
-  executorHandledNames: [] as string[],
-  executorReach: null,
   isHandoffTurn: false,
   clientsReply: false,
   confined: false,
@@ -33,162 +31,83 @@ const baseContext = {
   sentryTriage: false,
 }
 
-test('shouldInjectDevModelPreferences gates strictly on CTO/Dev coding reach or coding tools', () => {
-  // Ordinary assistant or Sales/Marketing agent without coding tools/reach: excluded.
-  assert.equal(shouldInjectDevModelPreferences(baseContext), false)
-
-  // Non-coding executor reach (codingSessions absent): excluded.
-  assert.equal(
-    shouldInjectDevModelPreferences({
-      ...baseContext,
-      executorReach: {
-        kind: 'bound',
-        machineLabel: 'Office Mac',
-        machineKind: 'shared',
-        online: true,
-        localMcpServers: [],
-        codingSessions: null,
-      } as never,
-    }),
-    false,
-  )
-
-  // Item 4: Real tool-policy resolution — ordinary agents get `dev_t3_readiness` and non-explicit builtins
-  // by default, so `{}`, `{ dev_machines: true }`, and readiness-only policies MUST NOT inject the table!
+test('shouldInjectDevModelPreferences gates on ticket work with dev_thread_start resolved (real tool policy)', () => {
   const allEnabled = new Set(BUILTIN_TOOL_DEFINITIONS.map((d) => d.id))
+
+  // Dev agent with `{}` policy doing ticket work -> table injected!
   const emptyPolicyTools = resolveAgentTools(allEnabled, BUILTIN_TOOL_DEFINITIONS, {}, null, 'shared').allowedIds
-  assert.equal(emptyPolicyTools.has('dev_t3_readiness'), true, 'sanity: readiness is granted by default')
   assert.equal(
-    shouldInjectDevModelPreferences({ ...baseContext, agentToolPolicy: {}, resolvedToolIds: emptyPolicyTools }),
-    false,
+    shouldInjectDevModelPreferences({ ...baseContext, ticketWorkRun: true, resolvedToolIds: emptyPolicyTools }),
+    true,
   )
-  const devMachinesPolicyTools = resolveAgentTools(
-    allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_machines: true }, null, 'shared',
+
+  // Dev agent with `null` policy doing ticket work -> table injected!
+  const nullPolicyTools = resolveAgentTools(allEnabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'shared').allowedIds
+  assert.equal(
+    shouldInjectDevModelPreferences({ ...baseContext, ticketWorkRun: true, resolvedToolIds: nullPolicyTools }),
+    true,
+  )
+
+  // Same agent with `dev_thread_start: false` -> no table!
+  const deniedLaunchTools = resolveAgentTools(
+    allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_thread_start: false }, null, 'shared',
   ).allowedIds
   assert.equal(
-    shouldInjectDevModelPreferences({
-      ...baseContext, agentToolPolicy: { dev_machines: true }, resolvedToolIds: devMachinesPolicyTools,
-    }),
+    shouldInjectDevModelPreferences({ ...baseContext, ticketWorkRun: true, resolvedToolIds: deniedLaunchTools }),
+    false,
+  )
+
+  // Non-ticket run -> no table even when dev_thread_start is in resolvedToolIds!
+  assert.equal(
+    shouldInjectDevModelPreferences({ ...baseContext, ticketWorkRun: false, resolvedToolIds: emptyPolicyTools }),
+    false,
+  )
+
+  // `{ dev_machines: true }`-only and readiness-only (without dev_thread_start or non-ticket) -> no table!
+  const devMachinesOnlyTools = resolveAgentTools(
+    allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_machines: true, dev_thread_start: false }, null, 'shared',
+  ).allowedIds
+  assert.equal(
+    shouldInjectDevModelPreferences({ ...baseContext, ticketWorkRun: true, resolvedToolIds: devMachinesOnlyTools }),
+    false,
+  )
+  assert.equal(
+    shouldInjectDevModelPreferences({ ...baseContext, ticketWorkRun: false, resolvedToolIds: devMachinesOnlyTools }),
     false,
   )
   const readinessOnlyTools = resolveAgentTools(
-    allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_t3_readiness: true }, null, 'shared',
+    allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_t3_readiness: true, dev_thread_start: false }, null, 'shared',
   ).allowedIds
   assert.equal(
-    shouldInjectDevModelPreferences({
-      ...baseContext, agentToolPolicy: { dev_t3_readiness: true }, resolvedToolIds: readinessOnlyTools,
-    }),
+    shouldInjectDevModelPreferences({ ...baseContext, ticketWorkRun: true, resolvedToolIds: readinessOnlyTools }),
     false,
   )
-  const launchGrantedTools = resolveAgentTools(
-    allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_thread_start: true }, null, 'shared',
-  ).allowedIds
-  assert.equal(
-    shouldInjectDevModelPreferences({
-      ...baseContext, agentToolPolicy: { dev_thread_start: true }, resolvedToolIds: launchGrantedTools,
-    }),
-    true,
-  )
+
+  // Personal Assistant -> NEVER injected, even on ticket work or with dev_thread_start.
   const paTools = resolveAgentTools(
-    allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_thread_start: true }, null, 'personal_assistant',
+    allEnabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'personal_assistant',
   ).allowedIds
   assert.equal(
     shouldInjectDevModelPreferences({
       ...baseContext,
       agentKind: 'personal_assistant',
-      agentToolPolicy: { dev_thread_start: true },
-      resolvedToolIds: paTools,
+      ticketWorkRun: true,
+      resolvedToolIds: new Set([...paTools, 'dev_thread_start']),
     }),
     false,
   )
 
-  // Nonexistent t3_session_start/send and read-only listings never qualify.
+  // Confined / client reply / handoff / email / sentry runs: excluded even on ticket work with dev_thread_start.
   assert.equal(
-    shouldInjectDevModelPreferences({
-      ...baseContext,
-      agentToolPolicy: { dev_machines: true, dev_t3_readiness: true },
-      resolvedToolIds: new Set(['dev_machines', 'dev_t3_readiness', 'coding_session_list', 'ticket_update']),
-      executorHandledNames: new Set(['coding_session_list', 't3_catalog_list', 't3_session_start']),
-    }),
-    false,
-  )
-
-  // Explicit Dev coding launch/drive tool granted by policy: included.
-  assert.equal(
-    shouldInjectDevModelPreferences({
-      ...baseContext,
-      agentToolPolicy: { dev_thread_start: true },
-      resolvedToolIds: new Set(['dev_thread_start']),
-    }),
-    true,
-  )
-
-  // Bound coding-session executor reach: included.
-  assert.equal(
-    shouldInjectDevModelPreferences({
-      ...baseContext,
-      executorReach: {
-        kind: 'bound',
-        machineLabel: 'Build Box',
-        machineKind: 'shared',
-        online: true,
-        localMcpServers: [],
-        codingSessions: { available: true },
-      } as never,
-    }),
-    true,
-  )
-
-  // Executor-handled coding_session_start/send tools: included.
-  assert.equal(
-    shouldInjectDevModelPreferences({
-      ...baseContext,
-      executorHandledNames: new Set(['coding_session_start']),
-    }),
-    true,
-  )
-
-  // Personal Assistant and non-CTO global specialists NEVER get Dev model preferences even with coding reach/tools.
-  assert.equal(
-    shouldInjectDevModelPreferences({
-      ...baseContext,
-      agentKind: 'personal_assistant',
-      resolvedToolIds: new Set(['dev_thread_start', 'coding_session_list']),
-      executorReach: {
-        kind: 'bound',
-        machineLabel: 'Personal Mac',
-        machineKind: 'private',
-        online: true,
-        localMcpServers: [],
-        codingSessions: { available: true },
-      } as never,
-    }),
+    shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: emptyPolicyTools, confined: true }),
     false,
   )
   assert.equal(
-    shouldInjectDevModelPreferences({
-      ...baseContext,
-      systemSlug: 'cfo',
-      resolvedToolIds: new Set(['dev_thread_start']),
-    }),
-    false,
-  )
-
-  // Confined / client reply / handoff / email / sentry runs: excluded even with coding tools.
-  assert.equal(
-    shouldInjectDevModelPreferences({
-      ...baseContext,
-      resolvedToolIds: new Set(['dev_thread_start']),
-      confined: true,
-    }),
+    shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: emptyPolicyTools, clientsReply: true }),
     false,
   )
   assert.equal(
-    shouldInjectDevModelPreferences({
-      ...baseContext,
-      resolvedToolIds: new Set(['dev_thread_start']),
-      clientsReply: true,
-    }),
+    shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: emptyPolicyTools, isHandoffTurn: true }),
     false,
   )
 })

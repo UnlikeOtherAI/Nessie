@@ -111,6 +111,18 @@ const buildFixture = (): DevModelPreferencesFixtureProps => {
     rows[0]!.notes = 'Long-running and complex architecture work across backend services, database migrations, '
       + 'and careful end-to-end verification before handoff so reviewers see every nuance without clipping.'
     rows[0]!.editedFromDefault = true
+    rows.push({
+      id: 'custom:long-slug',
+      presetKey: null,
+      presetVersion: null,
+      editedFromDefault: false,
+      modelSlug: 'my-very-long-custom-local-model-70b-instruct',
+      workTypeKey: null,
+      workTypeCustom: 'Architecture reviews',
+      effort: null,
+      maxEffort: null,
+      notes: 'Custom slug wrapping check.',
+    })
   }
   if (stateName === 'upgraded') {
     upgradeNotice = { fromVersion: 2, toVersion: 3, upgradedKeys: ['sol-coding', 'astra-complex'] }
@@ -144,6 +156,25 @@ const buildFixture = (): DevModelPreferencesFixtureProps => {
     loading: stateName === 'loading',
     initialConflict: stateName === 'conflict',
     initialResetOpen: stateName === 'reset',
+    ...(stateName === 'reset-dropped'
+      ? {
+        onSaveOverride: async (body) => {
+          const nextRows = createDefaultDevModelRows(initialData.defaultsVersion)
+          return {
+            ...initialData,
+            revision: initialData.revision + 1,
+            rows: nextRows,
+            droppedCustomRows: body.resetToDefaults && !body.resetToDefaults.removeCustomRows
+              ? [
+                { id: 'custom:invisible-slug', reason: 'Model slug must contain visible characters.' },
+                { id: 'custom:inverted-range', reason: 'maxEffort must be strictly higher than effort.' },
+              ]
+              : [],
+            compiled: compileDevModelPreferencesPrompt(nextRows, known),
+          }
+        },
+      }
+      : {}),
     ...(persistKey
       ? {
         onSaveOverride: async (body) => {

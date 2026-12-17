@@ -1256,6 +1256,12 @@
       "readOnlyBody": "Uložená tabulka tohoto týmu neprošla ověřením a nebyla přepsána. Požádejte správce týmu o resetování na výchozí hodnoty Nessie.",
       "resetAction": "Obnovit výchozí hodnoty Nessie",
       "resetting": "Obnovování…"
+    },
+    "resetDroppedNotice": {
+      "title_one": "Během obnovení byl odebrán {{count}} neplatný vlastní řádek.",
+      "title_few": "Během obnovení byly odebrány {{count}} neplatné vlastní řádky.",
+      "title_other": "Během obnovení bylo odebráno {{count}} neplatných vlastních řádků.",
+      "body": "Nessie zachovává pouze vlastní řádky, které projdou ověřením:"
     }
   }
 }

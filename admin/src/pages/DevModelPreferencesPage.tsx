@@ -226,6 +226,40 @@ export const DevModelPreferencesPage = ({
             </Notice>
           ) : null}
 
+          {!state.isLoading && !state.corrupt && state.droppedCustomRowsNotice.length > 0 ? (
+            <Notice role="status" tone="warning">
+              <div className="flex items-start gap-2.5" data-testid="dev-model-prefs-dropped-rows-notice">
+                <span className="mt-0.5 shrink-0"><Icon name="triangleAlert" size="sm" /></span>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p>
+                    <strong>
+                      {t('modelPreferences.resetDroppedNotice.title', {
+                        count: state.droppedCustomRowsNotice.length,
+                      })}
+                    </strong>{' '}
+                    {t('modelPreferences.resetDroppedNotice.body')}
+                  </p>
+                  <ul className="list-disc space-y-0.5 pl-4 text-xs">
+                    {state.droppedCustomRowsNotice.map((item) => (
+                      <li key={item.id}>
+                        <code className="font-mono">{item.id}</code> — {item.reason}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <button
+                  aria-label={t('modelPreferences.actions.dismiss')}
+                  className="inline-grid h-8 w-8 shrink-0 place-items-center rounded-md hover:bg-[color:var(--overlay-weak)]"
+                  data-testid="dev-model-prefs-dismiss-dropped-rows"
+                  onClick={state.handleDismissDroppedCustomRows}
+                  type="button"
+                >
+                  <Icon name="x" size="xs" />
+                </button>
+              </div>
+            </Notice>
+          ) : null}
+
           <AvailableModelsSection
             canEdit={state.canEdit && !state.corrupt}
             connectedComputers={state.connectedComputers}

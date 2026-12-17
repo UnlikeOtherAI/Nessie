@@ -1242,6 +1242,11 @@
       "readOnlyBody": "Die gespeicherte Tabelle dieses Teams hat die Prüfung nicht bestanden und wurde nicht überschrieben. Bitten Sie eine Person mit Teamverwaltung, sie auf die Nessie-Standardwerte zurückzusetzen.",
       "resetAction": "Auf Nessie-Standardwerte zurücksetzen",
       "resetting": "Wird zurückgesetzt…"
+    },
+    "resetDroppedNotice": {
+      "title_one": "Beim Zurücksetzen wurde {{count}} ungültige benutzerdefinierte Zeile entfernt.",
+      "title_other": "Beim Zurücksetzen wurden {{count}} ungültige benutzerdefinierte Zeilen entfernt.",
+      "body": "Nessie behält nur benutzerdefinierte Zeilen, die die Prüfung bestehen:"
     }
   }
 }

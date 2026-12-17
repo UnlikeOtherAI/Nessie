@@ -1242,6 +1242,11 @@
       "readOnlyBody": "The saved table for this team failed validation and was not overwritten. Ask someone who manages this team to reset it to Nessie defaults.",
       "resetAction": "Reset to Nessie defaults",
       "resetting": "Resetting…"
+    },
+    "resetDroppedNotice": {
+      "title_one": "{{count}} invalid custom row was removed during reset.",
+      "title_other": "{{count}} invalid custom rows were removed during reset.",
+      "body": "Nessie only keeps custom rows that pass validation:"
     }
   }
 }

@@ -7,6 +7,7 @@ import {
   isDevModelRowComplete,
   ownRecordLookup,
   type DevModelAvailable,
+  type DevModelDroppedRow,
   type DevModelLastKnown,
   type DevModelPreferenceRow,
   type DevModelPreferencesResponse,
@@ -76,6 +77,9 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
   const [revision, setRevision] = useState<number>(() => serverData?.revision ?? 0)
   const [corrupt, setCorrupt] = useState<boolean>(() => Boolean(serverData?.corrupt))
   const [upgradeNotice, setUpgradeNotice] = useState(serverData?.upgradeNotice ?? null)
+  const [droppedCustomRowsNotice, setDroppedCustomRowsNotice] = useState<DevModelDroppedRow[]>(
+    () => serverData?.droppedCustomRows ?? [],
+  )
   const [serverCompiled, setServerCompiled] = useState(serverData?.compiled ?? null)
   const [catalogModels, setCatalogModels] = useState<Record<string, DevModelLastKnown>>(() =>
     selectCatalogForCompiler(serverData),
@@ -138,6 +142,8 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
       return mergeServerRowsWithDrafts(next.rows, prev)
     })
     setUpgradeNotice(next.upgradeNotice)
+    if (next.droppedCustomRows?.length) setDroppedCustomRowsNotice(next.droppedCustomRows)
+    else if (!preserveDrafts) setDroppedCustomRowsNotice([])
     setServerCompiled(next.compiled)
     setCatalogModels(selectCatalogForCompiler(next))
   }, [])
@@ -477,16 +483,17 @@ export const useDevModelPreferencesState = (fixture?: DevModelPreferencesFixture
     setUpgradeNotice(null)
     if (canEdit) queueAutosave({ dismissUpgradeNotice: true })
   }, [canEdit, queueAutosave])
+  const handleDismissDroppedCustomRows = useCallback(() => setDroppedCustomRowsNotice([]), [])
 
   return {
     addEmptyRow, announce, announcement, autoOpenTarget, availableModels, canEdit, catalogModels,
-    commitRows, compiled, connectedComputers, corrupt, discoveryIncomplete, effectiveSaveState,
-    flushRest, handleAddForModel, handleChangeEffort, handleChangeMaxEffort, handleChangeNotes,
-    handleConfirmReset, handleDeleteRow, handleDismissConflict, handleDismissUpgrade,
-    handleDragReorder, handleDuplicateRow, handleFixStaleEffort, handleReapplyConflict,
-    handleRecoverCorrupt, handleResetRow, handleSelectModel, handleSelectWorkType, isLoading,
-    knownBySlug, noComputers, pendingConflict, query, recoveringCorrupt, resetOpen, retrySave,
-    revision, rows, saveError, saveImmediate, serverData, setAutoOpenTarget, setResetOpen,
-    setUndoToast, undoToast, upgradeNotice,
+    commitRows, compiled, connectedComputers, corrupt, discoveryIncomplete, droppedCustomRowsNotice,
+    effectiveSaveState, flushRest, handleAddForModel, handleChangeEffort, handleChangeMaxEffort,
+    handleChangeNotes, handleConfirmReset, handleDeleteRow, handleDismissConflict,
+    handleDismissDroppedCustomRows, handleDismissUpgrade, handleDragReorder, handleDuplicateRow,
+    handleFixStaleEffort, handleReapplyConflict, handleRecoverCorrupt, handleResetRow,
+    handleSelectModel, handleSelectWorkType, isLoading, knownBySlug, noComputers, pendingConflict,
+    query, recoveringCorrupt, resetOpen, retrySave, revision, rows, saveError, saveImmediate,
+    serverData, setAutoOpenTarget, setResetOpen, setUndoToast, undoToast, upgradeNotice,
   }
 }

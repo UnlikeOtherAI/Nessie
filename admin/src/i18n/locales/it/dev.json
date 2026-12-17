@@ -1242,6 +1242,11 @@
       "readOnlyBody": "La tabella salvata per questo team non ha superato la convalida e non è stata sovrascritta. Chiedi a chi gestisce il team di ripristinare i valori predefiniti di Nessie.",
       "resetAction": "Ripristina i valori predefiniti di Nessie",
       "resetting": "Ripristino…"
+    },
+    "resetDroppedNotice": {
+      "title_one": "{{count}} riga personalizzata non valida è stata rimossa durante il ripristino.",
+      "title_other": "{{count}} righe personalizzate non valide sono state rimosse durante il ripristino.",
+      "body": "Nessie mantiene solo le righe personalizzate che superano la convalida:"
     }
   }
 }

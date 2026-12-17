@@ -100,6 +100,21 @@ try {
           `Work-type label "${lbl.text}" truncated at ${width}px: scroll=${lbl.scrollWidth} client=${lbl.clientWidth}`,
         )
       }
+      // Round 4 Item 3: No model name (including long custom slugs) may be truncated at 1440/1920 with 320px shell.
+      const modelLabels = await page.locator('[data-model-name]').evaluateAll((els) =>
+        els.map((el) => ({
+          text: el.textContent?.trim() ?? '',
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth,
+        })),
+      )
+      assert.ok(modelLabels.length >= 11, `expected model name labels including custom slug at ${width}px`)
+      for (const lbl of modelLabels) {
+        assert.ok(
+          lbl.scrollWidth <= lbl.clientWidth + 1,
+          `Model label "${lbl.text}" truncated at ${width}px: scroll=${lbl.scrollWidth} client=${lbl.clientWidth}`,
+        )
+      }
     }
     if (width === 1280) {
       const shellShot = resolve(output, 'shell-1280.png')
@@ -243,6 +258,29 @@ try {
     assert.match(await page.getByTestId('model-pref-row-1').innerText(), /Opus 5\.5/)
     assert.equal(await page.getByTestId('dev-model-prefs-corrupt-notice').count(), 0)
     assert.deepEqual(errors, [], 'no R2 corrupt recovery errors')
+    await context.close()
+  }
+
+  // Round 4 Item 2: Reset keeping custom rows shows dropped-rows Notice with IDs & reasons and dismisses cleanly.
+  {
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (err) => errors.push(String(err)))
+    await page.goto(urlFor('state=reset-dropped&theme=nessie'), { timeout: 120_000 })
+    await page.getByTestId('dev-model-preferences-page').waitFor({ timeout: 90_000 })
+    await page.getByTestId('dev-model-prefs-reset-btn').click()
+    await page.getByTestId('dev-model-prefs-confirm-reset').waitFor({ timeout: 10_000 })
+    await page.getByTestId('dev-model-prefs-confirm-reset').click()
+    const droppedNotice = page.getByTestId('dev-model-prefs-dropped-rows-notice')
+    await droppedNotice.waitFor({ timeout: 15_000 })
+    const noticeText = await droppedNotice.innerText()
+    assert.match(noticeText, /2 invalid custom rows were removed during reset/)
+    assert.match(noticeText, /custom:invisible-slug/)
+    assert.match(noticeText, /custom:inverted-range/)
+    await page.getByTestId('dev-model-prefs-dismiss-dropped-rows').click()
+    assert.equal(await droppedNotice.count(), 0)
+    assert.deepEqual(errors, [], 'no reset-dropped notice errors')
     await context.close()
   }
 
