@@ -71,7 +71,8 @@ export const seedDocumentTrigger = async (
   const { launchRevision } = await prisma.agentTrigger.findUniqueOrThrow({
     where: { id: trigger.id }, select: { launchRevision: true },
   })
-  return { baseline, launchRevision, spaceId: space.id, specsId: specs.id, documentTriggerId: trigger.id, provider, scope }
+  return { baseline, launchRevision, spaceId: space.id, specsId: specs.id, documentTriggerId: trigger.id,
+    provider, scope }
 }
 export type DocumentTriggerSeed = Awaited<ReturnType<typeof seedDocumentTrigger>>
 

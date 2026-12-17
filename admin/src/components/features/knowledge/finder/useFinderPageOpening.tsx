@@ -38,7 +38,8 @@ export const useFinderPageOpening = (canWrite: boolean,
   }, [])
   const openFileOrDocument = useCallback((page: KnowledgePageRecord, openInPlace: () => void) => {
     if (page.kind === 'file' && isArchiveFilename(page.title)) {
-      openArchive(page.id, page.spaceId, page.title, canWrite, page.latestVersion?.id, page.latestVersion?.draftRevision)
+      openArchive(page.id, page.spaceId, page.title, canWrite,
+        page.latestVersion?.id, page.latestVersion?.draftRevision)
       return
     }
     openDocument(page, openInPlace)

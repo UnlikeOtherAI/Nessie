@@ -320,8 +320,7 @@ export const createFileService = (deps: {
 
   const deleteFile = async (
     attachmentId: string, organizationId: string, attribution: Parameters<FileService['delete']>[2],
-    scope?: FileScope, options?: { onlyUnreferenced?: boolean; expectedKnowledgePageId?: string; archivedPageId?: string;
-      archive?: { operationId: string; before?: Date } },
+    scope?: FileScope, options?: Parameters<FileService['delete']>[4],
   ) => {
     const attachment = await prisma.attachment.findUnique({ where: { id: attachmentId } })
     if (!attachment || attachment.organizationId !== organizationId) {
