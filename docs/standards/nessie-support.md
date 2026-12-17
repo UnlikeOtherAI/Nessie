@@ -115,5 +115,8 @@ tables.
   `false`.
 - `admin/e2e/nessie-support/run.mjs` (`pnpm --filter @nessie/admin
   test:e2e:nessie-support`, scripted model, its own Postgres database): the loop
-  in the browser for both people, plus a declined offer. It saves screenshots
-  of each step.
+  in the browser for both people, a reply written back in the direct message,
+  and a declined offer. It saves screenshots of each step.
+- `admin/e2e/nessie-support/offer-judgement.mjs` (a real model, on request): who
+  gets an offer and who does not, in four languages
+  ([evaluation guide](../testing/agent-capability-evaluation-guide.md)).

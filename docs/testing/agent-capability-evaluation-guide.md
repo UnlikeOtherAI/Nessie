@@ -41,6 +41,19 @@ a judge model against a twelve-point rubric and the case's gold findings. It
 prints one table by model and case. It is evidence for a person to read, not a
 gate, and it never runs in CI.
 
+### Nessie Support offers
+
+When requested, run `admin/e2e/nessie-support/offer-judgement.mjs` against the
+model under evaluation (`NESSIE_MODEL_BASE_URL`, `NESSIE_MODEL_NAME`) and a
+fresh loopback `nessie_support_*` database. Seven people each tell their own
+Personal Assistant one thing: lost work in English, Czech and misspelt slang,
+an explicit request to tell the Nessie team, a matter of taste, a how-to
+question and a Spanish style preference. It prints whether each agent offered a
+report (`nessie_report_offer`) and the start of its reply. The first four
+should get an offer, the last three none. It is evidence for a person to read,
+not a gate, and it never runs in CI. See
+[Nessie Support](../standards/nessie-support.md).
+
 ### System tool procedure discovery
 
 When this section is requested, use an ordinary agent, a specialist and a

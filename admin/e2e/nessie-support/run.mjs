@@ -12,19 +12,15 @@
 // plumbing, never a real model's judgement of what deserves a report.
 // Screenshots go to e2e/screenshots/nessie-support, or NESSIE_SUPPORT_SCREENSHOTS.
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
-import { mkdir, mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { PrismaClient } from '@prisma/client'
 import { startCardModel } from '../chat-surface/card-conversation-model.mjs'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, API_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
-import { call } from '../navigation/lib/seed.mjs'
-import {
-  assertFreshServersAvailable, readBootstrapToken, startAdmin, startApi, stopProcess,
-} from '../navigation/lib/servers.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { isolateEnvironment, personalAssistant, signIn, startSupportStack, waitFor } from './stack.mjs'
 
 const COMPLAINT = 'Nessie lost the changes I made to the Q3 price list again. I had to redo all of it by hand.'
 const APOLOGY = 'I am sorry. I put your price list back from this morning’s version, so your changes are there again.'
@@ -38,41 +34,6 @@ const SECOND_REPLY = 'I tried the export again and it worked this time.'
 const QUESTION = 'Would you like me to report this to the Nessie team for fixing?'
 const SCREENSHOTS = process.env.NESSIE_SUPPORT_SCREENSHOTS?.trim()
   || resolve(REPO_ROOT, 'e2e', 'screenshots', 'nessie-support')
-
-const post = (path, token, body) => call(path, { token, method: 'POST', body })
-
-async function waitFor(label, read, timeoutMs = 120_000) {
-  const end = Date.now() + timeoutMs
-  do {
-    const result = await read()
-    if (result) return result
-    await delay(250)
-  } while (Date.now() < end)
-  throw new Error('Timed out waiting for ' + label)
-}
-
-// The owner bootstraps a local organisation, adds Jana, and makes a second team
-// to stand for UnlikeOtherAI's support team.
-async function seedPeople(api) {
-  const bootstrapToken = readBootstrapToken(api)
-  assert.ok(bootstrapToken, 'expected a fresh local bootstrap')
-  const petra = { email: 'petra@example.test', password: randomUUID() }
-  const { token } = await post('/api/auth/bootstrap', null, { bootstrapToken, displayName: 'Petra Dvořák', ...petra })
-  const jana = { email: 'jana@example.test', password: randomUUID() }
-  await post('/api/v1/identity/users', token, { ...jana, displayName: 'Jana Novak', role: 'member' })
-  const [home] = await call('/api/v1/identity/teams', { token })
-  const support = await post('/api/v1/identity/teams', token, { name: 'Nessie Support', organizationWide: true })
-  const { context } = await call('/api/auth/me', { token })
-  return { petra, jana, home, support, organizationId: context.organizationId }
-}
-
-async function signIn(person, team, organizationId) {
-  const { token } = await post('/api/auth/session', null, person)
-  const switched = await post('/api/auth/switch-context', token, {
-    organizationId, projectId: team.projectId, teamId: team.id,
-  })
-  return switched.token
-}
 
 const card = (page) => page.locator('[data-testid="agent-card"]').last()
 const composer = (page) => page.locator('form.admin-compose:visible [contenteditable="true"]').last()
@@ -94,10 +55,7 @@ async function shot(page, name) {
 async function exercise(prisma, model, browser, seed) {
   const jana = await signIn(seed.jana, seed.home, seed.organizationId)
   const petra = await signIn(seed.petra, seed.support, seed.organizationId)
-  await post('/api/v1/messaging/personal-assistant/bootstrap', jana, {}).catch(error => {
-    if (!error.message.includes('AGENT_AVATAR_GENERATION_UNAVAILABLE')) throw error
-  })
-  const assistant = await call('/api/v1/messaging/personal-assistant', { token: jana })
+  const assistant = await personalAssistant(jana)
   const chat = `/channels/${assistant.channel.id}/threads/${assistant.thread.id}`
   const janaView = await openViewportContext(browser, { name: 'desktop', token: jana })
   const petraView = await openViewportContext(browser, { name: 'desktop', token: petra })
@@ -205,47 +163,23 @@ async function exercise(prisma, model, browser, seed) {
   await petraView.close()
 }
 
-const database = new URL(process.env.DATABASE_URL || 'about:blank')
-assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(database.hostname)
-  && /^\/nessie_support_[a-z0-9_]+$/.test(database.pathname), 'use a dedicated loopback nessie_support_* database')
-// The servers inherit this driver's environment: pass the OS runtime, this
-// database and the browser, never the operator's provider, vault or deployment settings.
-const runtimeKeys = new Set([
-  'DATABASE_URL', 'PATH', 'PATHEXT', 'SYSTEMROOT', 'WINDIR', 'COMSPEC', 'HOME', 'USERPROFILE',
-  'APPDATA', 'LOCALAPPDATA', 'TMP', 'TEMP', 'TMPDIR', 'LANG', 'LC_ALL', 'TZ', 'PRISMA_QUERY_ENGINE_LIBRARY',
-  'CHROMIUM_PATH', 'NESSIE_SUPPORT_SCREENSHOTS',
-])
-for (const key of Object.keys(process.env)) {
-  if (!runtimeKeys.has(key.toUpperCase()) && !key.startsWith('NAV_E2E_')) delete process.env[key]
-}
+isolateEnvironment(['CHROMIUM_PATH', 'NESSIE_SUPPORT_SCREENSHOTS'])
 const prisma = new PrismaClient()
-let api, admin, model, storage, browser
+let stack, admin, model, browser
 try {
-  assert.equal(await prisma.user.count(), 0, 'use a freshly migrated unbootstrapped database')
-  await assertFreshServersAvailable()
   model = await startCardModel()
-  storage = await mkdtemp(join(tmpdir(), 'nessie-support-'))
-  Object.assign(process.env, { NESSIE_API_HOST: '127.0.0.1', NESSIE_DB_POOL_MAX: '5', NESSIE_MODEL_BASE_URL: model.url + '/v1',
-    NESSIE_MODEL_NAME: 'mock-model', NESSIE_EMBEDDING_BASE_URL: model.url + '/v1', NESSIE_STORAGE_LOCAL_PATH: storage,
-    NESSIE_AUTH_SECRET: randomUUID(), NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: 'support-fixture',
-    NESSIE_ENCRYPTION_KEY_RING: JSON.stringify({ 'support-fixture': randomUUID() }) })
-  api = await startApi({ reuseExisting: false, readyTimeoutMs: 420_000 })
-  const seed = await seedPeople(api)
-  // The support team is configuration the API reads from its environment.
-  await stopProcess(api)
-  process.env.NESSIE_SUPPORT_TEAM_ID = seed.support.id
-  api = await startApi({ reuseExisting: false, readyTimeoutMs: 420_000 })
+  stack = await startSupportStack(prisma, { NESSIE_MODEL_BASE_URL: model.url + '/v1', NESSIE_MODEL_NAME: 'mock-model',
+    NESSIE_EMBEDDING_BASE_URL: model.url + '/v1' })
   admin = await startAdmin({ reuseExisting: false, readyTimeoutMs: 420_000 })
   assert.equal((await fetch(API_URL + '/api/health')).status, 200)
   browser = await launchBrowser()
-  await exercise(prisma, model, browser, seed)
-  console.log('Nessie Support passed: offer, edited send, support Inbox, reply, support DM and a declined offer. '
-    + 'Screenshots: ' + SCREENSHOTS)
+  await exercise(prisma, model, browser, stack.seed)
+  console.log('Nessie Support passed: offer, edited send, support Inbox, reply, support DM, a follow-up and a declined '
+    + 'offer. Screenshots: ' + SCREENSHOTS)
 } finally {
   await browser?.close()
   await stopProcess(admin)
-  await stopProcess(api)
+  await stack?.stop()
   await model?.close()
   await prisma.$disconnect()
-  if (storage) await rm(storage, { recursive: true, force: true })
 }
