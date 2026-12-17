@@ -1316,5 +1316,16 @@
     "approvalBlocked": "Tato změna vyžaduje jiného oprávněného správce CRM. Na této stránce nelze schválení dokončit a údaje pro jeho pokračování se neuchovaly. Požádejte oprávněného správce, aby záznam zkontroloval samostatně. Kontrola záznamu pouze načte jeho aktuální stav.",
     "approvalPending": "Změna je blokována schválením v CRM. Na této stránce v něm nelze pokračovat.",
     "approvalUnchanged": "Záznam se nezměnil. Na této stránce stále nelze pokračovat ve schválení v CRM."
+  },
+  "nessieSupport": {
+    "title": "Zákazník Nessie",
+    "internal": "Interní kontakt",
+    "email": "E-mail",
+    "team": "Tým",
+    "company": "Firma",
+    "sentWith": "Odesláno s",
+    "device": "Zařízení",
+    "agent": "nabídl agent {{agent}}",
+    "build": "build Nessie {{build}}"
   }
 }

@@ -698,6 +698,27 @@
           "review_required": "Odpověď vyžaduje kontrolu. Požádejte správce účtu, aby ji zkontroloval v aktivitě zákazníka.",
           "stopped": "Odpověď nebyla odeslána. Požádejte správce účtu o kontrolu aktivity zákazníka; sdílená odpověď je uložená."
         }
+      },
+      "nessieSupport": {
+        "agentFallback": "Agent",
+        "reporterFallback": "Někdo",
+        "question": "Mám to nahlásit týmu Nessie, aby to opravil?",
+        "yes": "Ano, nahlásit",
+        "notNow": "Teď ne",
+        "writeTitle": "Hlášení pro Nessie Support",
+        "draftLabel": "Návrh od agenta {{agent}}. Upravte, co chcete.",
+        "sentWith": "Spolu s ním se odešle: vaše jméno, e-mail, tým a firma, jméno agenta {{agent}} a vaše zařízení a verze Nessie. Nessie Support je uchová, aby vám mohl odpovědět. Tuto konverzaci nevidí a nikdo další tady toto hlášení neuvidí.",
+        "send": "Odeslat",
+        "dontSend": "Neodesílat",
+        "sentTitle": "Nahlášeno Nessie Support",
+        "sentPill": "Odesláno",
+        "repliedPill": "Odpověděli",
+        "open": "Otevřít Nessie Support",
+        "readReply": "Přečíst odpověď",
+        "replyPromise": "Odpoví co nejdříve, ve vašich přímých zprávách.",
+        "declined": "Nenahlášeno. Pokud si to rozmyslíte, řekněte agentovi {{agent}}.",
+        "mateAsked": "Agent {{agent}} nabídl, že to nahlásí týmu Nessie. Rozhoduje {{reporter}}.",
+        "mateReported": "Nahlášeno Nessie Support ({{reporter}})."
       }
     },
     "documentTarget": {

@@ -16,6 +16,7 @@ import { identityLinkLabel } from './contacts/IdentityRow'
 import { customerLastActiveAt } from './customer-activity'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { ConversationSalesStage } from './ConversationSalesStage'
+import { NessieSupportReporterFacts } from './NessieSupportReporterFacts'
 
 const PROVIDER_KEYS = { deepcrm: 'settings.deepCrm', hubspot: 'settings.hubSpot' } as const
 
@@ -44,6 +45,7 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
   const streamIdentities = conversation.data?.conversation.streams
     .map((stream) => ({ stream, identity: contact?.identities.find((row) => row.id === stream.identityId) }))
     .filter((row) => row.identity) ?? []
+  const reporter = conversation.data?.conversation.streams.find((stream) => stream.nessieSupport)?.nessieSupport ?? null
   const others = (summary?.providers ?? []).filter((item) => item !== provider)
   const alsoOn = others.length
     ? new Intl.ListFormat(i18n.language, { style: 'long', type: 'conjunction' })
@@ -101,6 +103,7 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
             >
               {t('context.open')}
             </Link>
+            {reporter ? <NessieSupportReporterFacts reporter={reporter} /> : null}
             {link ? <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3 text-sm">
               <div className="text-xs font-semibold uppercase text-[color:var(--tx3)]">{t('contact.record')}</div>
               {link?.status === 'ready' ? (

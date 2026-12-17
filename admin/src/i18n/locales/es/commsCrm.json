@@ -1302,5 +1302,16 @@
     "approvalBlocked": "Este cambio requiere otro administrador del CRM con los permisos necesarios. La aprobación no puede completarse desde esta página y no se conservó la información para continuarla. Pida a un administrador autorizado que revise el registro por separado. Comprobar registro solo lee su estado actual.",
     "approvalPending": "El cambio está bloqueado por una aprobación del CRM. Esta página no puede reanudarla.",
     "approvalUnchanged": "El registro no ha cambiado. Esta página sigue sin poder reanudar la aprobación del CRM."
+  },
+  "nessieSupport": {
+    "title": "Cliente de Nessie",
+    "internal": "Contacto interno",
+    "email": "Correo",
+    "team": "Equipo",
+    "company": "Empresa",
+    "sentWith": "Enviado con",
+    "device": "Dispositivo",
+    "agent": "ofrecido por {{agent}}",
+    "build": "compilación de Nessie {{build}}"
   }
 }

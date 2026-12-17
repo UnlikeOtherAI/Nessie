@@ -21,9 +21,16 @@ export const isExternalAgentChannel = (channel?: Pick<ChannelRecord, 'systemChan
 export const isGlobalAgentChannel = (channel?: Pick<ChannelRecord, 'systemChannelType'> | null): boolean =>
   channel?.systemChannelType === 'system_agent'
 
+// A person's direct message with Nessie Support, which exists only once they
+// have sent a report (docs/standards/nessie-support.md). Nessie's own support
+// team answers in it; no agent runs there.
+export const isNessieSupportChannel = (channel?: Pick<ChannelRecord, 'systemChannelType'> | null): boolean =>
+  channel?.systemChannelType === 'nessie_support'
+
 export const isUserDmChannel = (channel?: ChannelRecord | null): boolean =>
   channel?.type === 'dm'
   && !isPersonalAssistantChannel(channel)
   && !isExternalAgentChannel(channel)
   && !isGlobalAgentChannel(channel)
+  && !isNessieSupportChannel(channel)
   && Boolean(channel.dmUserId)

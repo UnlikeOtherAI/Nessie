@@ -1302,5 +1302,16 @@
     "approvalBlocked": "Ce changement nécessite un autre administrateur CRM habilité. L’approbation ne peut pas être effectuée depuis cette page et ses données de reprise n’ont pas été conservées. Demandez à un administrateur habilité d’examiner la fiche séparément. Vérifier la fiche lit uniquement son état actuel.",
     "approvalPending": "Le changement est bloqué par une approbation du CRM. Cette page ne permet pas de la reprendre.",
     "approvalUnchanged": "La fiche n’a pas changé. Cette page ne permet toujours pas de reprendre l’approbation du CRM."
+  },
+  "nessieSupport": {
+    "title": "Client Nessie",
+    "internal": "Contact interne",
+    "email": "E-mail",
+    "team": "Équipe",
+    "company": "Entreprise",
+    "sentWith": "Envoyé avec",
+    "device": "Appareil",
+    "agent": "proposé par {{agent}}",
+    "build": "build Nessie {{build}}"
   }
 }

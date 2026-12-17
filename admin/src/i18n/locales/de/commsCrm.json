@@ -1302,5 +1302,16 @@
     "approvalBlocked": "Diese Änderung erfordert einen anderen berechtigten CRM-Administrator. Die Genehmigung kann auf dieser Seite nicht abgeschlossen werden; ihre Fortsetzungsdaten wurden nicht gespeichert. Bitten Sie einen berechtigten Administrator, den Datensatz separat zu prüfen. Datensatz prüfen liest nur den aktuellen Zustand.",
     "approvalPending": "Die Änderung ist durch eine CRM-Genehmigung blockiert. Diese Seite kann die Genehmigung nicht fortsetzen.",
     "approvalUnchanged": "Der Datensatz wurde nicht geändert. Diese Seite kann die CRM-Genehmigung weiterhin nicht fortsetzen."
+  },
+  "nessieSupport": {
+    "title": "Nessie-Kunde",
+    "internal": "Interner Kontakt",
+    "email": "E-Mail",
+    "team": "Team",
+    "company": "Unternehmen",
+    "sentWith": "Gesendet mit",
+    "device": "Gerät",
+    "agent": "angeboten von {{agent}}",
+    "build": "Nessie-Build {{build}}"
   }
 }
