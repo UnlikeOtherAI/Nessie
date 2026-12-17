@@ -17,10 +17,11 @@ import type { RouteDeps } from '../src/routes/types.js'
  * triggers they set up that post into that DM, through one function
  * (`ownDirectRoomTriggerHolder`) for the list, the Done list, activity and a
  * trigger's own page. A trigger of theirs in a project room they are in,
- * another person's DM, another team's DM, a ticket trigger whose board they
- * no longer edit, and someone else's trigger in their DM stay out; a global
- * agent's home counts as a DM; a bearer token and MCP keep the manager-only
- * rule.
+ * another person's DM, a ticket trigger whose board they no longer edit, and
+ * someone else's trigger in their DM stay out; a global agent's home counts as
+ * a DM, and the person's home with it in another team is read only from that
+ * team; a team's own agent is not read from another team at all; a bearer
+ * token and MCP keep the manager-only rule.
  */
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -44,14 +45,15 @@ databaseTest('a DM\'s person reads what they set up there, in the list and on th
   const team = await prisma.team.create({ data: { name: 'Team', projectId: project.id } })
   const otherProject = await prisma.project.create({ data: { name: 'Other', organizationId: organization.id } })
   const otherTeam = await prisma.team.create({ data: { name: 'Other team', projectId: otherProject.id } })
+  // An ordinary agent belongs to one team; only a global agent has a home in every team.
   const agent = await prisma.agent.create({ data: {
-    name: 'Scout', organizationId: organization.id, projectId: project.id, role: 'assistant', visibility: 'team',
+    name: 'Scout', organizationId: organization.id, teamId: team.id, projectId: project.id, role: 'assistant',
+    visibility: 'team',
   } })
   const dm = (userId: string, teamId: string, projectId: string) => ensureSharedAgentDm(prisma, {
     agentId: agent.id, agentName: agent.name, organizationId: organization.id, projectId, teamId, userId })
   const ownDm = await dm(person!.id, team.id, project.id)
   const teammatesDm = await dm(teammate!.id, team.id, project.id)
-  const otherTeamDm = await dm(person!.id, otherTeam.id, otherProject.id)
   // A project room the person is in, with the agent in it.
   const room = await prisma.channel.create({ data: { label: 'room', slug: `room-${suffix.slice(0, 8)}`,
     organizationId: organization.id, projectId: project.id, teamId: team.id, visibility: 'private',
@@ -86,19 +88,24 @@ databaseTest('a DM\'s person reads what they set up there, in the list and on th
     { config: { ...weekly, authorizerOrigin: { userId: person!.id } } })
   const mineInTeammatesDm = await create('My weekly in the teammate\'s DM', teammatesDm,
     { config: { ...weekly, authorizerOrigin: { userId: person!.id } } })
-  const mineInOtherTeam = await create('My weekly in the other team', otherTeamDm,
-    { config: { ...weekly, authorizerOrigin: { userId: person!.id } } })
 
-  // A global agent's home with the person in this team.
+  // A global agent's home with the person, in this team and in the other one.
   const designer = await prisma.agent.create({ data: { name: 'Designer', role: 'assistant',
     organizationId: organization.id, systemManaged: true, surfacePolicy: 'dm_only' } })
-  const home = await prisma.channel.create({ data: { label: 'designer', slug: `designer-${suffix.slice(0, 8)}`,
-    type: 'dm', organizationId: organization.id, projectId: project.id, teamId: team.id,
-    systemChannelType: 'system_agent', dmKey: globalAgentHomeKey({ organizationId: organization.id,
-      slug: 'designer', teamId: team.id, userId: person!.id }) } })
-  await prisma.channelMember.create({ data: { channelId: home.id, userId: person!.id } })
-  await prisma.agentBinding.create({ data: { agentId: designer.id, channelId: home.id } })
+  const homeIn = async (teamId: string, projectId: string) => {
+    const home = await prisma.channel.create({ data: { label: 'designer',
+      slug: `designer-${randomUUID().slice(0, 8)}`, type: 'dm', organizationId: organization.id, projectId, teamId,
+      systemChannelType: 'system_agent', dmKey: globalAgentHomeKey({ organizationId: organization.id,
+        slug: 'designer', teamId, userId: person!.id }) } })
+    await prisma.channelMember.create({ data: { channelId: home.id, userId: person!.id } })
+    await prisma.agentBinding.create({ data: { agentId: designer.id, channelId: home.id } })
+    return home
+  }
+  const home = await homeIn(team.id, project.id)
+  const otherTeamHome = await homeIn(otherTeam.id, otherProject.id)
   const globalMine = await create('My design review', home.id,
+    { config: { ...weekly, createdByUserId: person!.id } }, designer.id)
+  const globalMineInOtherTeam = await create('My design review in the other team', otherTeamHome.id,
     { config: { ...weekly, createdByUserId: person!.id } }, designer.id)
 
   let signedIn: { userId: string; role: 'member' | 'admin'; teamId: string } =
@@ -136,8 +143,7 @@ databaseTest('a DM\'s person reads what they set up there, in the list and on th
   }
   const page = async (id: string) =>
     (await app.inject({ method: 'GET', url: `/api/v1/workflows/triggers/${id}` })).statusCode
-  const every = [privateMine, teamMine, doneMine, ticketMine, teammatesInMyDm, mineInRoom, mineInTeammatesDm,
-    mineInOtherTeam]
+  const every = [privateMine, teamMine, doneMine, ticketMine, teammatesInMyDm, mineInRoom, mineInTeammatesDm]
   // The tab and the page admit the same rows: what the list (live and Done) holds, and nothing else.
   const agree = async (expected: string[], label: string) => {
     const listed = [...new Set([...await ids(agent.id, ''), ...await ids(agent.id, '/done')])].sort()
@@ -157,17 +163,24 @@ databaseTest('a DM\'s person reads what they set up there, in the list and on th
     assert.ok([privateMine.id, teamMine.id, ticketMine.id].includes(row.triggerId), 'activity stays in the same set')
   }
 
-  // ── A global agent's home is their DM with it ────────────────────────
+  // ── A global agent's home is their DM with it, in this team only ─────
   assert.deepEqual(await ids(designer.id, ''), [globalMine.id])
   assert.equal(await page(globalMine.id), 200)
+  assert.equal(await page(globalMineInOtherTeam.id), 404, 'the home in the other team is not read from this one')
 
   // ── A ticket rule whose board they no longer edit ─────────────────────
   await prisma.projectMember.deleteMany({ where: { projectId: project.id, userId: person!.id } })
   await agree([privateMine.id, teamMine.id, doneMine.id], 'a former board editor')
 
-  // ── The same person in the other team reads that team's DM only ───────
+  // ── The same person in the other team reads that team's home only ─────
   signedIn = { userId: person!.id, role: 'member', teamId: otherTeam.id }
-  await agree([mineInOtherTeam.id], 'the person in the other team')
+  assert.deepEqual(await ids(designer.id, ''), [globalMineInOtherTeam.id])
+  assert.equal(await page(globalMineInOtherTeam.id), 200)
+  assert.equal(await page(globalMine.id), 404, 'this team\'s home is not read from the other team')
+  // This team's own agent is nobody's DM in the other team: its list and every page of it are refused.
+  const fromOtherTeam = await app.inject({ method: 'GET', url: `/api/v1/workflows/agents/${agent.id}/triggers` })
+  assert.notEqual(fromOtherTeam.statusCode, 200, fromOtherTeam.body)
+  for (const trigger of every) assert.equal(await page(trigger.id), 404, `from the other team: ${trigger.name}`)
 
   // ── A teammate reads their own DM, where they set nothing up ──────────
   signedIn = { userId: teammate!.id, role: 'member', teamId: team.id }
