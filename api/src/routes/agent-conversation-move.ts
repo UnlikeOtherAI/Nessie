@@ -2,8 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
-  ConversationSourceRecordSchema, isAdminActor, MoveConversationUpdatesBodySchema, MoveConversationUpdatesResultSchema,
-  ThreadIdSchema, type AuthorizedActionContext,
+  ConversationSourceRecordSchema, isAdminActor, isAdminRole, MoveConversationUpdatesBodySchema,
+  MoveConversationUpdatesResultSchema, ThreadIdSchema, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
   announceConversationMove, listConversationSources, requestConversationMove, type ConversationMoveRequestRefusal,
@@ -48,20 +48,24 @@ const REFUSALS: Record<ConversationMoveRequestRefusal, readonly [number, string,
 }
 
 /**
- * The person asking, as the source loader and the move read them. Whether
- * UOA verified their membership is resolved as every other reader's is, so
- * their own mailbox rule keeps its name here as on the trigger pages.
+ * The person asking, as the source loader and the move read them, from their
+ * live entitlements as every other reader's are read (`request-helpers.ts`):
+ * a membership that is no longer active (`denied`) reads as no viewer, so the
+ * thread reads as missing; the admin role is the live one under UOA. Whether
+ * UOA verified their membership keeps their own mailbox rule's name here as
+ * on the trigger pages.
  */
 const viewerOf = async (prisma: PrismaClient, actor: AuthorizedActionContext) => {
-  const viewer = {
-    isOrganizationAdmin: isAdminActor(actor),
+  const scope = {
     organizationId: actor.tenant.organizationId,
     teamId: selectedTeamIdOf(actor.tenant),
     userId: actor.actor.actorId,
   }
-  const current = await resolveOriginalReaderEntitlements(prisma, { ...viewer,
+  const current = await resolveOriginalReaderEntitlements(prisma, { ...scope,
     uoaIdentity: actor.actionContext.uoaIdentity }, actor)
-  return { ...viewer, uoaMembershipVerified: current.kind === 'uoa' }
+  if (current.kind === 'denied') return null
+  return { ...scope, uoaMembershipVerified: current.kind === 'uoa',
+    isOrganizationAdmin: current.kind === 'uoa' ? isAdminRole(current.organizationRole) : isAdminActor(actor) }
 }
 
 export const registerAgentConversationMoveRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -87,7 +91,8 @@ export const registerAgentConversationMoveRoutes = (app: FastifyInstance, deps: 
     const asked = personAndThread(request, reply)
     if (!asked) return reply
     const { actor, threadId } = asked
-    const sources = await listConversationSources(prisma, { viewer: await viewerOf(prisma, actor), threadId })
+    const viewer = await viewerOf(prisma, actor)
+    const sources = viewer ? await listConversationSources(prisma, { viewer, threadId }) : null
     if (!sources) {
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
@@ -102,9 +107,11 @@ export const registerAgentConversationMoveRoutes = (app: FastifyInstance, deps: 
     const { actor, threadId } = asked
     const body = parseInput(MoveConversationUpdatesBodySchema, request.body ?? {}, reply)
     if (!body) return reply
+    const viewer = await viewerOf(prisma, actor)
+    if (!viewer) return notFound(reply) ?? reply
 
     const outcome = await requestConversationMove(prisma, {
-      actor: await viewerOf(prisma, actor),
+      actor: viewer,
       from: { threadId },
       to: body.to === 'new' ? 'new' : { threadId: body.to },
       title: body.title,

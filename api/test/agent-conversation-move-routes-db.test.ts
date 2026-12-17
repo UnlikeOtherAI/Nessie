@@ -16,7 +16,8 @@ import type { RouteDeps } from '../src/routes/types.js'
  * signed-in person's agent DM. Each refusal is an HTTP error; another person,
  * an organisation admin, the same person in another team, and the person's
  * own bearer token or a paired agent acting for them read it as a missing
- * thread; a move is audited once, in its transaction.
+ * thread, and so does the person once their membership is deactivated; a
+ * move is audited once, in its transaction.
  */
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -106,6 +107,14 @@ databaseTest('the DM\'s person lists and moves its updates; everybody else finds
     }
   }
   via = 'session'
+  // ── The person, after their membership was deactivated: their live entitlements are denied ──
+  const membership = { organizationId_userId: { organizationId: organization.id, userId: person!.id } }
+  await prisma.organizationMember.update({ where: membership, data: { deactivatedAt: new Date() } })
+  for (const response of [await sources(chat.id), await move(chat.id, { to: 'new' })]) {
+    assert.equal(response.statusCode, 404, `deactivated: ${response.body}`)
+    assert.equal(response.json().error.code, 'THREAD_NOT_FOUND')
+  }
+  await prisma.organizationMember.update({ where: membership, data: { deactivatedAt: null } })
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })).reportThreadId, null)
   assert.deepEqual(published, [])
 
