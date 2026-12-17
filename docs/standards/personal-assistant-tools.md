@@ -624,9 +624,10 @@ the PA: they act on another agent.
 ### Arrival watches
 
 "Tell me when it arrives" is `watch_for`, with `list_watches` and `stop_watch`:
-a private event trigger in the person's own PA conversation that wakes once
-when a matching email or Slack message arrives and ends itself. Matching uses
-account, thread and sender without a model. Read
+a private event trigger in the person's own PA conversation that wakes when a
+matching email or Slack message arrives and ends itself once a wake tells the
+person; a wake that finds it is not the awaited message says nothing and keeps
+watching. Matching uses account, thread and sender without a model. Read
 [arrival watches](arrival-watches.md).
 
 ### Private mail arrival notifications

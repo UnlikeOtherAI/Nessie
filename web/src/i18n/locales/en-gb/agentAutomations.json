@@ -83,12 +83,12 @@
     "steps": [
       "In your <strong>Personal Assistant</strong> conversation, ask it to tell you when something arrives. For example: “Tell me when Montage replies about the DDR5 samples, and translate it into English.”",
       "Say who it will come from or which thread it answers. Your assistant works out the address, a whole domain such as @montage-tech.cn, the email thread or the Slack channel. If you have more than one account, it asks which one to watch.",
-      "Your assistant confirms the watch and links to it. When a matching email or Slack message arrives, it wakes in the same conversation, reads the message and does what you asked. If the message turns out not to be what you were waiting for, it can stay silent."
+      "Your assistant confirms the watch and links to it. When a matching email or Slack message arrives, it wakes in the same conversation, reads the message and does what you asked. If the message turns out not to be what you were waiting for, it says nothing and keeps watching."
     ],
     "items": [
       "<strong>What it can watch</strong> — the Gmail, Outlook and IMAP accounts and the Slack you connected in <strong>Connected accounts</strong>. Nessie rooms and customer channels cannot be watched yet.",
-      "<strong>Other messages cost nothing</strong> — Nessie compares the account, thread and sender itself. Your assistant only runs when the message you are waiting for arrives.",
-      "<strong>When it ends</strong> — after the first matching message, unless you ask it to tell you about every one. It also ends after 30 days, or after the time you give, up to 90 days. If nothing arrived, your assistant tells you so.",
+      "<strong>Other messages cost nothing</strong> — Nessie compares the account, thread and sender itself. Your assistant only runs when a matching message arrives.",
+      "<strong>When it ends</strong> — once your assistant has told you about the message you were waiting for, unless you ask it to tell you about every one. It also ends after 30 days, or after the time you give, up to 90 days. If nothing arrived, your assistant tells you so.",
       "<strong>Watching</strong>, <strong>Arrived</strong>, <strong>Ended</strong> — a watch’s state on its trigger page and on your assistant’s <strong>Triggers</strong> tab. Ask your assistant what it is watching for, or tell it to stop a watch.",
       "If your assistant already reads an account’s inbox for you, it hears about every new email there, so it does not set up a separate watch on that account."
     ]

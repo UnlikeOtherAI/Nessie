@@ -1228,7 +1228,7 @@
       "wakes": "Tells you"
     },
     "wakes": {
-      "first": "Once, when the first one arrives",
+      "first": "Once, when it arrives",
       "every": "Every time one arrives"
     }
   }

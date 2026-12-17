@@ -83,12 +83,12 @@
     "steps": [
       "Sa chomhrá le do <strong>Cúntóir Pearsanta</strong>, iarr air tú a chur ar an eolas nuair a thagann rud éigin. Mar shampla: “Cuir in iúl dom nuair a fhreagraíonn Montage faoi shampla DDR5, agus aistrigh go Béarla é.”",
       "Abair cé uaidh a thiocfaidh sé nó cén snáithe a fhreagraíonn sé. Déanann do chúntóir amach an seoladh, fearann iomlán cosúil le @montage-tech.cn, snáithe ríomhphoist nó an cainéal Slack. Má tá níos mó ná cuntas amháin agat, fiafraíonn sé cé acu ba chóir dó a fhaire.",
-      "Deimhníonn do chúntóir an fhaire agus nascann sé leis. Nuair a thagann teachtaireacht ríomhphoist nó Slack a mheaitseálann, dúisíonn sé sa chomhrá céanna, léann an teachtaireacht agus déanann sé an rud a d’iarr tú. Mura é an teachtaireacht a raibh tú ag fanacht leis, is féidir leis fanacht ciúin."
+      "Deimhníonn do chúntóir an fhaire agus nascann sé leis. Nuair a thagann teachtaireacht ríomhphoist nó Slack a mheaitseálann, dúisíonn sé sa chomhrá céanna, léann an teachtaireacht agus déanann sé an rud a d’iarr tú. Mura é an teachtaireacht a raibh tú ag fanacht léi, ní deir sé tada agus leanann sé ag faire."
     ],
     "items": [
       "<strong>Cad is féidir leis a fhaire</strong> — na cuntais Gmail, Outlook agus IMAP agus an Slack a nasc tú faoi <strong>Cuntais nasctha</strong>. Ní féidir seomraí Nessie ná cainéil chustaiméirí a fhaire fós.",
-      "<strong>Ní chosnaíonn teachtaireachtaí eile tada</strong> — déanann Nessie an cuntas, an snáithe agus an seoltóir a chur i gcomparáid leis féin. Ní ritheann do chúntóir ach nuair a thagann an teachtaireacht a bhfuil tú ag fanacht léi.",
-      "<strong>Cathain a stopann sé</strong> — tar éis an chéad teachtaireachta mheaitseáilte, mura n-iarrann tú air insint duit faoi gach ceann. Stopann sé freisin tar éis 30 lá, nó ag an am a thugann tú, suas le 90 lá. Mura dtáinig aon rud, insíonn do chúntóir duit é.",
+      "<strong>Ní chosnaíonn teachtaireachtaí eile tada</strong> — déanann Nessie an cuntas, an snáithe agus an seoltóir a chur i gcomparáid leis féin. Ní ritheann do chúntóir ach nuair a thagann teachtaireacht a mheaitseálann.",
+      "<strong>Cathain a stopann sé</strong> — tar éis do chúntóir insint duit faoin teachtaireacht a raibh tú ag fanacht léi, mura n-iarrann tú air insint duit faoi gach ceann. Stopann sé freisin tar éis 30 lá, nó ag an am a thugann tú, suas le 90 lá. Mura dtáinig aon rud, insíonn do chúntóir duit é.",
       "<strong>Ag faire</strong>, <strong>Tháinig</strong>, <strong>Críochnaithe</strong> — staid faire ar leathanach a spreagtha agus ar chluaisín <strong>Spreagthaí</strong> do chúntóra. Fiafraigh de do chúntóir cad atá á fhaire aige, nó abair leis faire a stopadh.",
       "Má léann do chúntóir bosca isteach cuntais cheana féin duit, cloiseann sé faoi gach ríomhphost nua ann, mar sin ní chruthaítear faire ar leith don chuntas sin."
     ]

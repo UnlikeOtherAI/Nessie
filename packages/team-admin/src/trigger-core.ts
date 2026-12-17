@@ -95,18 +95,14 @@ const redactTriggerConfig = (value: unknown): Record<string, unknown> => {
 export type TriggerRecordAudience = Record<string, never>
 
 /**
- * A watch has arrived once a match has been delivered, which is also when its
- * `lastFiredAt` is stamped (`trigger-run.ts`); it ends at `until` or when it
- * is stopped. Pausing leaves it watching: `status` says it is paused
+ * A watch has arrived once the expiry sweep ends it on an arrival a wake acted
+ * on (`watch.arrivedAt`); it ends at `until` or when it is stopped. Pausing
+ * leaves it watching: `status` says it is paused
  * (docs/standards/arrival-watches.md).
  */
-const watchStateOf = (
-  trigger: { config: unknown; lastFiredAt: Date | null },
-): Pick<AgentTriggerRecord, 'watchState'> => {
+const watchStateOf = (trigger: { config: unknown }): Pick<AgentTriggerRecord, 'watchState'> => {
   const watch = readArrivalWatch(trigger.config)
-  return watch
-    ? { watchState: arrivalWatchState({ watch, delivered: trigger.lastFiredAt !== null }) }
-    : {}
+  return watch ? { watchState: arrivalWatchState({ watch }) } : {}
 }
 
 export const mapTriggerRecord = (

@@ -83,12 +83,12 @@
     "steps": [
       "Bitten Sie in Ihrer Unterhaltung mit dem <strong>Personal Assistant</strong>, Ihnen Bescheid zu geben, wenn etwas eintrifft. Zum Beispiel: „Sagen Sie mir Bescheid, sobald Montage zu den DDR5-Mustern antwortet, und übersetzen Sie die Antwort ins Englische.“",
       "Sagen Sie, von wem es kommen wird oder auf welchen Thread es antwortet. Ihr Assistent ermittelt die Adresse, eine ganze Domain wie @montage-tech.cn, den E-Mail-Thread oder den Slack-Kanal. Haben Sie mehr als ein Konto, fragt er, welches er beobachten soll.",
-      "Ihr Assistent bestätigt die Beobachtung und verlinkt sie. Wenn eine passende E-Mail oder Slack-Nachricht eintrifft, wacht er in derselben Unterhaltung auf, liest die Nachricht und erledigt, was Sie wollten. Stellt sich heraus, dass die Nachricht nicht die war, auf die Sie gewartet haben, kann er still bleiben."
+      "Ihr Assistent bestätigt die Beobachtung und verlinkt sie. Wenn eine passende E-Mail oder Slack-Nachricht eintrifft, wacht er in derselben Unterhaltung auf, liest die Nachricht und erledigt, was Sie wollten. Stellt sich heraus, dass die Nachricht nicht die war, auf die Sie gewartet haben, schweigt er und beobachtet weiter."
     ],
     "items": [
       "<strong>Was er beobachten kann</strong> — die Gmail-, Outlook- und IMAP-Konten und den Slack, die Sie unter <strong>Verbundene Konten</strong> verbunden haben. Nessie-Räume und Kundenkanäle können noch nicht beobachtet werden.",
-      "<strong>Andere Nachrichten kosten nichts</strong> — Nessie vergleicht Konto, Thread und Absender selbst. Ihr Assistent läuft nur, wenn die Nachricht eintrifft, auf die Sie warten.",
-      "<strong>Wann es endet</strong> — nach der ersten passenden Nachricht, außer Sie bitten ihn, Sie über jede einzelne zu informieren. Es endet auch nach 30 Tagen oder zur angegebenen Zeit, höchstens 90 Tage. Wenn nichts eingetroffen ist, teilt Ihnen Ihr Assistent das mit.",
+      "<strong>Andere Nachrichten kosten nichts</strong> — Nessie vergleicht Konto, Thread und Absender selbst. Ihr Assistent läuft nur, wenn eine passende Nachricht eintrifft.",
+      "<strong>Wann es endet</strong> — nachdem Ihr Assistent Sie über die erwartete Nachricht informiert hat, außer Sie bitten ihn, Sie über jede einzelne zu informieren. Es endet auch nach 30 Tagen oder zur angegebenen Zeit, höchstens 90 Tage. Wenn nichts eingetroffen ist, teilt Ihnen Ihr Assistent das mit.",
       "<strong>Beobachtet</strong>, <strong>Eingetroffen</strong>, <strong>Beendet</strong> — der Status einer Beobachtung auf deren Triggerseite und im Reiter <strong>Trigger</strong> Ihres Assistenten. Fragen Sie Ihren Assistenten, was er beobachtet, oder bitten Sie ihn, eine Beobachtung zu beenden.",
       "Liest Ihr Assistent bereits für Sie den Posteingang eines Kontos, erfährt er von jeder neuen E-Mail dort. Deshalb richtet er für dieses Konto keine eigene Beobachtung ein."
     ]

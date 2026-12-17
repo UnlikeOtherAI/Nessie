@@ -83,12 +83,12 @@
     "steps": [
       "Vestluses oma <strong>isikliku assistendiga</strong> palu tal teavitada, kui midagi saabub. Näiteks: „Teata mulle, kui Montage vastab DDR5 proovide kohta, ja tõlgi see inglise keelde.“",
       "Ütle, kellelt see tuleb või millisele lõimele see vastab. Assistent määrab aadressi, terve domeeni nagu @montage-tech.cn, e-kirjalõime või Slacki kanali. Kui sul on mitu kontot, küsib ta, millist jälgida.",
-      "Assistent kinnitab jälgimise ja lingib selle. Kui saabub vastav e-kiri või Slacki sõnum, ärkab ta samas vestluses, loeb sõnumi ja teeb, mida palusid. Kui sõnum ei olnud see, mida ootasid, võib ta vaikida."
+      "Assistent kinnitab jälgimise ja lingib selle. Kui saabub vastav e-kiri või Slacki sõnum, ärkab ta samas vestluses, loeb sõnumi ja teeb, mida palusid. Kui sõnum ei olnud see, mida ootasid, ei ütle ta midagi ja jätkab jälgimist."
     ],
     "items": [
       "<strong>Mida ta saab jälgida</strong> — Gmaili, Outlooki ja IMAP-kontosid ning Slacki, mille ühendasid jaotises <strong>Ühendatud kontod</strong>. Nessie ruume ja kliendikanaleid ei saa veel jälgida.",
-      "<strong>Muud sõnumid ei maksa midagi</strong> — Nessie võrdleb konto, lõimu ja saatja ise. Assistent käivitub ainult siis, kui saabub oodatud sõnum.",
-      "<strong>Millal see lõpeb</strong> — pärast esimest vastavat sõnumit, kui just ei palu teavitada igast. Lõpeb ka 30 päeva pärast või sel ajal, mille määrad, kuni 90 päeva. Kui midagi ei saabunud, ütleb assistent seda.",
+      "<strong>Muud sõnumid ei maksa midagi</strong> — Nessie võrdleb konto, lõimu ja saatja ise. Assistent käivitub ainult siis, kui saabub vastav sõnum.",
+      "<strong>Millal see lõpeb</strong> — pärast seda, kui assistent on sind teavitanud oodatud sõnumist, kui just ei palu teavitada igast. Lõpeb ka 30 päeva pärast või sel ajal, mille määrad, kuni 90 päeva. Kui midagi ei saabunud, ütleb assistent seda.",
       "<strong>Jälgimisel</strong>, <strong>Saabunud</strong>, <strong>Lõppenud</strong> — jälgimise olek päästiku lehel ja assistendi vahekaardil <strong>Päästikud</strong>. Küsi assistendilt, mida ta jälgib, või palu jälgimine peatada.",
       "Kui assistent loeb juba konto postkasti sinu eest, teatab ta igast uuest e-kirjast seal, nii et selle konto jaoks ei looda eraldi jälgimist."
     ]

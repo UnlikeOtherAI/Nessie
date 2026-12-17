@@ -1228,7 +1228,7 @@
       "wakes": "Sagt dir Bescheid"
     },
     "wakes": {
-      "first": "Einmal, wenn das Erste eintrifft",
+      "first": "Einmal, wenn es eintrifft",
       "every": "Jedes Mal, wenn etwas eintrifft"
     }
   }

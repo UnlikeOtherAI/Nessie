@@ -14,17 +14,19 @@ export const WATCH_FOR_TOOL_DEFINITION: BuiltinToolDefinition = {
   label: 'Watch For',
   personalAssistantOnly: true,
   description: 'For "tell me when … replies/arrives". Arrivals are matched by account, thread and sender '
-    + 'without a model, so unrelated mail and messages cost nothing; you wake here once with instructions '
+    + 'without a model, so unrelated mail and messages cost nothing; a match wakes you here with instructions '
     + 'and references to read it. Email needs from or threadId (Gmail/Outlook); Slack needs conversationId, '
-    + 'threadId or from. Ends after the first arrival unless repeat, or after days; if nothing arrived the '
-    + 'person is told. Link the result. Not for times: use schedule_task.',
+    + 'threadId or from. Ends once a wake tells the person (a match that is not it, left unsaid, keeps it '
+    + 'watching) unless repeat, or after days, when the person is told. Link the result. '
+    + 'Not for times: use schedule_task.',
   parameters: {
     type: 'object',
     properties: {
       label: { type: 'string', description: 'What the person waits for, in their words; shown on the watch.' },
       instructions: {
         type: 'string',
-        description: 'What to do on arrival, e.g. summarise it in English. Include when to stay quiet.',
+        description: 'What to do on arrival, e.g. summarise it in English. Include what is not it '
+          + '(say nothing then).',
       },
       source: { type: 'string', enum: [...ARRIVAL_WATCH_SOURCES] },
       accountId: {

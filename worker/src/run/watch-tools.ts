@@ -130,7 +130,8 @@ export const runWatchForTool = async (
     inputSummary: `${input.source} | ${input.label}`,
     outputPreview: [
       `Watching ${account.label}${who}${where} | watchId=${created.id} | ${triggerLink(created.id, input.label)}`,
-      `Until ${watch.until}${watch.repeat ? ', waking on every match' : ', waking once at the first match'}. `
+      `Until ${watch.until}${watch.repeat ? ', waking on every match'
+        : ', until you tell them about a match; a match you leave unsaid keeps it watching'}. `
         + 'Unrelated arrivals cost nothing. You will wake in this conversation with these instructions.',
     ].join('\n'),
   }
@@ -149,13 +150,13 @@ export const runListWatchesTool = async (context: BuiltinToolRuntimeContext): Pr
   const member = await requireOwnAssistantTurn(context, 'list_watches')
   const triggers = await context.prisma.agentTrigger.findMany({
     where: ownWatchesWhere(context, member), orderBy: { createdAt: 'desc' }, take: 50,
-    select: { id: true, enabled: true, config: true, lastFiredAt: true },
+    select: { id: true, enabled: true, config: true },
   })
   const lines = triggers.flatMap((trigger) => {
     const watch = readArrivalWatch(trigger.config)
     if (!watch) return []
     // The same reading as the trigger record's `watchState` (`trigger-core.ts`).
-    const state = arrivalWatchState({ watch, delivered: trigger.lastFiredAt !== null })
+    const state = arrivalWatchState({ watch })
     const shown = state === 'watching' && !trigger.enabled ? 'paused' : state
     return [`- watchId=${trigger.id} | ${shown} | ${watch.source} | until ${watch.until} | `
       + `${triggerLink(trigger.id, watch.label)}${watch.from?.length ? ` | from ${watch.from.join(', ')}` : ''}`]

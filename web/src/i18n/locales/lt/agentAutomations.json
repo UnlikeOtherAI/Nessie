@@ -83,12 +83,12 @@
     "steps": [
       "Pokalbyje su savo <strong>Asmeniniu asistentu</strong> paprašykite, kad praneštų, kai kas nors atkeliaus. Pavyzdžiui: „Praneškite man, kai Montage atsakys dėl DDR5 pavyzdžių, ir išverskite į anglų kalbą.“",
       "Nurodykite, iš ko tai ateis arba į kurią giją tai atsakys. Jūsų asistentas pats nustatys adresą, visą domeną, pavyzdžiui @montage-tech.cn, el. laiško giją ar Slack kanalą. Jei turite daugiau nei vieną paskyrą, jis paklaus, kurią stebėti.",
-      "Jūsų asistentas patvirtina stebėjimą ir pateikia nuorodą į jį. Kai atkeliauja atitinkamas el. laiškas ar Slack žinutė, jis tame pačiame pokalbyje vėl suaktyvėja, perskaito žinutę ir atlieka tai, ko prašėte. Jei paaiškės, kad tai nebuvo ta žinutė, kurios laukėte, jis gali tylėti."
+      "Jūsų asistentas patvirtina stebėjimą ir pateikia nuorodą į jį. Kai atkeliauja atitinkamas el. laiškas ar Slack žinutė, jis tame pačiame pokalbyje vėl suaktyvėja, perskaito žinutę ir atlieka tai, ko prašėte. Jei paaiškės, kad tai nebuvo ta žinutė, kurios laukėte, jis nieko nesako ir toliau stebi."
     ],
     "items": [
       "<strong>Ką gali stebėti</strong> — Gmail, Outlook ir IMAP paskyras bei Slack, kurias prijungėte skiltyje <strong>Prijungtos paskyros</strong>. Nessie kambarių ir klientų kanalų kol kas stebėti negalima.",
-      "<strong>Kitos žinutės nekainuoja</strong> — Nessie pati palygina paskyrą, giją ir siuntėją. Jūsų asistentas paleidžiamas tik tada, kai atkeliauja žinutė, kurios laukiate.",
-      "<strong>Kada baigiasi</strong> — po pirmosios atitinkančios žinutės, nebent paprašote informuoti apie kiekvieną. Taip pat baigiasi po 30 dienų arba po jūsų nurodyto laiko, iki 90 dienų. Jei nieko neatkeliavo, jūsų asistentas apie tai praneša.",
+      "<strong>Kitos žinutės nekainuoja</strong> — Nessie pati palygina paskyrą, giją ir siuntėją. Jūsų asistentas paleidžiamas tik tada, kai atkeliauja atitinkanti žinutė.",
+      "<strong>Kada baigiasi</strong> — kai jūsų asistentas jums praneša apie laukiamą žinutę, nebent paprašote informuoti apie kiekvieną. Taip pat baigiasi po 30 dienų arba po jūsų nurodyto laiko, iki 90 dienų. Jei nieko neatkeliavo, jūsų asistentas apie tai praneša.",
       "<strong>Stebima</strong>, <strong>Atėjo</strong>, <strong>Baigta</strong> — stebėjimo būsena jo paleidiklio puslapyje ir jūsų asistento skirtuke <strong>Paleidikliai</strong>. Paklauskite asistento, ką jis stebi, arba paprašykite sustabdyti stebėjimą.",
       "Jei jūsų asistentas jau skaito paskyros gautuosius, jis sužino apie kiekvieną naują el. laišką ten, todėl tai paskyrai atskiro stebėjimo nekuria."
     ]

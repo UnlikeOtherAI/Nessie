@@ -83,12 +83,12 @@
     "steps": [
       "En tu conversación con <strong>Personal Assistant</strong>, pídele que te avise cuando llegue algo. Por ejemplo: “Avísame cuando Montage responda sobre las muestras de DDR5 y tradúcelo al inglés.”",
       "Dile de quién vendrá o a qué hilo responde. Tu asistente averigua la dirección, un dominio completo como @montage-tech.cn, el hilo de correo o el canal de Slack. Si tienes más de una cuenta, te pregunta cuál vigilar.",
-      "Tu asistente confirma la vigilancia y te enlaza a ella. Cuando llegue un correo o un mensaje de Slack que coincida, se despierta en la misma conversación, lee el mensaje y hace lo que pediste. Si el mensaje no es el que esperabas, puede quedarse en silencio."
+      "Tu asistente confirma la vigilancia y te enlaza a ella. Cuando llegue un correo o un mensaje de Slack que coincida, se despierta en la misma conversación, lee el mensaje y hace lo que pediste. Si el mensaje no es el que esperabas, no dice nada y sigue vigilando."
     ],
     "items": [
       "<strong>Qué puede vigilar</strong> — las cuentas de Gmail, Outlook e IMAP y el Slack que conectaste en <strong>Cuentas conectadas</strong>. Todavía no se pueden vigilar las salas de Nessie ni los canales de clientes.",
-      "<strong>Los demás mensajes no cuestan nada</strong> — Nessie compara por sí mismo la cuenta, el hilo y el remitente. Tu asistente solo se ejecuta cuando llega el mensaje que esperas.",
-      "<strong>Cuándo termina</strong> — después del primer mensaje que coincida, salvo que le pidas que te avise de todos. También termina a los 30 días, o en la hora que indiques, hasta 90 días. Si no llegó nada, tu asistente te lo dice.",
+      "<strong>Los demás mensajes no cuestan nada</strong> — Nessie compara por sí mismo la cuenta, el hilo y el remitente. Tu asistente solo se ejecuta cuando llega un mensaje que coincide.",
+      "<strong>Cuándo termina</strong> — una vez que tu asistente te ha avisado del mensaje que esperabas, salvo que le pidas que te avise de todos. También termina a los 30 días, o en la hora que indiques, hasta 90 días. Si no llegó nada, tu asistente te lo dice.",
       "<strong>Vigilando</strong>, <strong>Llegó</strong>, <strong>Finalizado</strong> — el estado de una vigilancia en la página de su disparador y en la pestaña <strong>Disparadores</strong> de tu asistente. Pregúntale a tu asistente qué vigila o pídele que detenga una vigilancia.",
       "Si tu asistente ya lee la bandeja de entrada de una cuenta por ti, recibe aviso de cada correo nuevo allí, así que no crea una vigilancia aparte para esa cuenta."
     ]

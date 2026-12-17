@@ -83,12 +83,12 @@
     "steps": [
       "U vašem razgovoru sa <strong>Personalnim asistentom</strong> zamolite ga da vam kaže kada nešto stigne. Na primjer: „Javite mi kada Montage odgovori o uzorcima DDR5 i prevedite to na engleski.“",
       "Recite od koga će stići ili na koju nit odgovara. Vaš asistent će sam odrediti adresu, cijeli domen, na primjer @montage-tech.cn, e-mail nit ili Slack kanal. Ako imate više naloga, pitat će koji da prati.",
-      "Vaš asistent potvrđuje praćenje i povezuje ga. Kada stigne odgovarajuća e-mail ili Slack poruka, aktivira se u istom razgovoru, pročita poruku i uradi ono što ste tražili. Ako se ispostavi da poruka nije ona koju ste čekali, može ostati tih."
+      "Vaš asistent potvrđuje praćenje i povezuje ga. Kada stigne odgovarajuća e-mail ili Slack poruka, aktivira se u istom razgovoru, pročita poruku i uradi ono što ste tražili. Ako se ispostavi da poruka nije ona koju ste čekali, ne javlja se i nastavlja sa praćenjem."
     ],
     "items": [
       "<strong>Šta može da prati</strong> — Gmail, Outlook i IMAP naloge te Slack koje ste povezali u <strong>Povezani nalozi</strong>. Nessie sobe i kanali za klijente se još ne mogu pratiti.",
-      "<strong>Ostale poruke ne koštaju ništa</strong> — Nessie sam poredi nalog, nit i pošiljaoca. Vaš asistent radi samo kada stigne poruka koju čekate.",
-      "<strong>Kada se završava</strong> — nakon prve odgovarajuće poruke, osim ako ga ne zamolite da vas obavještava o svakoj. Završava se i nakon 30 dana ili u vrijeme koje odredite, najduže 90 dana. Ako ništa nije stiglo, vaš asistent vam to kaže.",
+      "<strong>Ostale poruke ne koštaju ništa</strong> — Nessie sam poredi nalog, nit i pošiljaoca. Vaš asistent radi samo kada stigne odgovarajuća poruka.",
+      "<strong>Kada se završava</strong> — nakon što vas asistent obavijesti o poruci koju ste čekali, osim ako ga ne zamolite da vas obavještava o svakoj. Završava se i nakon 30 dana ili u vrijeme koje odredite, najduže 90 dana. Ako ništa nije stiglo, vaš asistent vam to kaže.",
       "<strong>Prati</strong>, <strong>Stiglo</strong>, <strong>Okončano</strong> — stanje praćenja na stranici njegovog okidača i na kartici <strong>Okidači</strong> vašeg asistenta. Pitajte asistenta šta prati ili mu recite da zaustavi praćenje.",
       "Ako vaš asistent već čita ulazno sanduče naloga umjesto vas, obavještava ga o svakom novom e-mailu tamo, pa za taj nalog ne postavlja zasebno praćenje."
     ]

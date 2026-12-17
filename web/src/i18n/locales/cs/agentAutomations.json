@@ -83,12 +83,12 @@
     "steps": [
       "Ve své konverzaci s <strong>Osobním asistentem</strong> ho požádejte, aby vám řekl, až něco dorazí. Například: „Dej mi vědět, až Montage odpoví ohledně vzorků DDR5, a přelož to do angličtiny.“",
       "Řekněte, od koho to přijde nebo na které vlákno to odpovídá. Váš asistent zjistí adresu, celou doménu, například @montage-tech.cn, e-mailové vlákno nebo kanál Slacku. Pokud máte více účtů, zeptá se, který má sledovat.",
-      "Váš asistent potvrdí sledování a odkáže na něj. Když dorazí odpovídající e-mail nebo zpráva ve Slacku, probudí se ve stejné konverzaci, zprávu přečte a udělá, co jste požadovali. Pokud se ukáže, že zpráva není tím, na co jste čekali, může zůstat zticha."
+      "Váš asistent potvrdí sledování a odkáže na něj. Když dorazí odpovídající e-mail nebo zpráva ve Slacku, probudí se ve stejné konverzaci, zprávu přečte a udělá, co jste požadovali. Pokud se ukáže, že zpráva není tím, na co jste čekali, nic neřekne a sledování pokračuje."
     ],
     "items": [
       "<strong>Co může sledovat</strong> — účty Gmail, Outlook a IMAP a Slack, které jste připojili v <strong>Připojené účty</strong>. Místnosti Nessie a kanály zákazníků zatím sledovat nelze.",
-      "<strong>Ostatní zprávy nic nestojí</strong> — Nessie sám porovná účet, vlákno a odesílatele. Váš asistent se spustí jen tehdy, když dorazí zpráva, na kterou čekáte.",
-      "<strong>Kdy skončí</strong> — po první odpovídající zprávě, pokud ho nepožádáte, aby vás informoval o každé. Skončí také po 30 dnech nebo v čase, který zadáte, nejdéle po 90 dnech. Pokud nic nedorazilo, váš asistent vám to řekne.",
+      "<strong>Ostatní zprávy nic nestojí</strong> — Nessie sám porovná účet, vlákno a odesílatele. Váš asistent se spustí jen tehdy, když dorazí odpovídající zpráva.",
+      "<strong>Kdy skončí</strong> — poté, co vás asistent upozorní na zprávu, na kterou jste čekali, pokud ho nepožádáte, aby vás informoval o každé. Skončí také po 30 dnech nebo v čase, který zadáte, nejdéle po 90 dnech. Pokud nic nedorazilo, váš asistent vám to řekne.",
       "<strong>Hlídá</strong>, <strong>Přišlo</strong>, <strong>Skončilo</strong> — stav sledování na stránce jeho spouštěče a na kartě <strong>Spouštěče</strong> vašeho asistenta. Zeptejte se asistenta, co hlídá, nebo mu řekněte, ať sledování zastaví.",
       "Pokud váš asistent už za vás čte doručenou poštu nějakého účtu, dostává zprávu o každém novém e-mailu tam, takže pro tento účet nezakládá samostatné sledování."
     ]

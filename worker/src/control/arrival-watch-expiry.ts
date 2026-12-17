@@ -3,19 +3,19 @@ import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { extractTriggerEffectiveUserId, isJsonRecord } from '@nessie/runtime'
 import { readArrivalWatch, type ArrivalWatch, type UiLanguage } from '@nessie/schemas'
+import { arrivalWakeSql, readArrivalWatchWakes } from './arrival-watch-gate.js'
 import { personNoticeLanguage } from './notice-language.js'
 import { persistScheduledAgentMessage } from './scheduled-message.js'
 
 /**
  * Ending arrival watches (docs/standards/arrival-watches.md), on the
- * scheduler tick. A one-shot watch whose arrival woke the assistant, and any
+ * scheduler tick. A one-shot watch whose wake acted on its arrival, and any
  * watch past its date, is switched off — but only once nothing of it is in
- * flight, because changing a trigger invalidates the run it started. A watch
- * that reached its date with nothing arriving tells its person so, in a line
- * the platform writes without a model.
+ * flight, because changing a trigger invalidates the run it started. A wake
+ * that ended quietly leaves a one-shot watch watching. A watch that reached
+ * its date with nothing told tells its person so, in a line the platform
+ * writes without a model.
  */
-
-const LIVE_RUN_STATUSES = ['pending', 'running', 'waiting_approval', 'waiting_input'] as const
 
 const COPY: Record<UiLanguage, { nothing: (label: string, date: string) => string;
   ended: (label: string, date: string) => string }> = {
@@ -72,13 +72,9 @@ export const endArrivalWatchIfDue = async (prisma: PrismaClient, id: string, now
         targetChannel: { select: { organizationId: true } } } })
     const watch = readArrivalWatch(trigger.config)
     if (!watch || watch.endedAt || !isJsonRecord(trigger.config)) return false
-    const [inFlight, pending, delivered] = await Promise.all([
-      tx.run.count({ where: { triggerId: id, status: { in: [...LIVE_RUN_STATUSES] } } }),
-      tx.agentTriggerDelivery.count({ where: { triggerId: id, status: 'pending' } }),
-      tx.agentTriggerDelivery.count({ where: { triggerId: id, status: 'delivered' } }),
-    ])
-    if (inFlight > 0 || pending > 0) return false
-    const arrived = delivered > 0
+    const wakes = await readArrivalWatchWakes(tx, id)
+    if (wakes.inFlight) return false
+    const arrived = wakes.acted
     const expired = new Date(watch.until).getTime() <= now.getTime()
     if (!expired && !(arrived && !watch.repeat)) return false
     const ownerUserId = extractTriggerEffectiveUserId(trigger.config)
@@ -95,23 +91,29 @@ export const endArrivalWatchIfDue = async (prisma: PrismaClient, id: string, now
         metadata: { arrivalWatch: { triggerId: id, ended: arrived ? 'expired_after_arrivals' : 'expired' } },
       })
     }
+    const ended = { ...watch, endedAt: now.toISOString(),
+      ...(arrived && !watch.repeat ? { arrivedAt: now.toISOString() } : {}) }
     await tx.agentTrigger.update({ where: { id }, data: { enabled: false,
-      config: { ...trigger.config, watch: { ...watch, endedAt: now.toISOString() } } as Prisma.InputJsonValue } })
+      config: { ...trigger.config, watch: ended } as Prisma.InputJsonValue } })
     return true
   })
 
-/** The scheduler tick's half: every live watch is a candidate; most are left as they are. */
+/**
+ * The scheduler tick's half: a live watch past its date, or a one-shot one
+ * whose wake acted. A watch whose wakes all ended quietly is not a candidate,
+ * so it never crowds out the ones that are due.
+ */
 export const sweepArrivalWatches = async (
   prisma: PrismaClient, input: { limit: number; now?: Date },
 ): Promise<void> => {
   const now = input.now ?? new Date()
+  const wake = arrivalWakeSql(Prisma.sql`agent_triggers.id`)
   const candidates = await prisma.$queryRaw<Candidate[]>(Prisma.sql`
     SELECT id FROM agent_triggers
     WHERE type = 'event' AND enabled AND status = 'active' AND retired_at IS NULL
       AND config ? 'watch' AND NOT (config->'watch' ? 'endedAt')
-      AND (config->'watch'->>'until' <= ${now.toISOString()} OR EXISTS (
-        SELECT 1 FROM agent_trigger_deliveries d WHERE d.trigger_id = agent_triggers.id AND d.status = 'delivered'
-          AND NOT COALESCE((agent_triggers.config->'watch'->>'repeat')::boolean, false)))
+      AND (config->'watch'->>'until' <= ${now.toISOString()}
+        OR (NOT COALESCE((config->'watch'->>'repeat')::boolean, false) AND ${wake.acted}))
     ORDER BY updated_at ASC
     LIMIT ${input.limit}`)
   for (const candidate of candidates) {

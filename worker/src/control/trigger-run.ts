@@ -33,8 +33,7 @@ import {
 } from './trigger-run-admission.js'
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 import { resolveEmailArrivalRunOwner, resolveSlackArrivalRunOwner } from './comms-arrival-access.js'
-import { appendEmailArrivalReceipt } from './comms-arrival-prompt.js'
-import { appendSlackArrivalReceipt } from './slack-arrival-triggers.js'
+import { arrivalKickoff } from './comms-arrival-prompt.js'
 import type { EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
 import { lockTriggerFireCommit } from './trigger-fire-commit.js'
 import { lockSentryDeliveryLease } from './sentry-delivery-lease.js'
@@ -316,9 +315,8 @@ export const queueTriggerRun = async (
       source: input.source,
       triggerType: input.trigger.type,
     })
-    const content = !mailOwner || !isJsonRecord(input.payload) ? prompt
-      : arrivalEvent === EMAIL_RECEIVED_EVENT_TYPE ? appendEmailArrivalReceipt(prompt, input.payload)
-        : appendSlackArrivalReceipt(prompt, input.payload)
+    const content = mailOwner && isJsonRecord(input.payload)
+      ? arrivalKickoff(prompt, input.trigger.config, input.payload) : prompt
     const scheduledTodo = prepareScheduledAgentTodoTrigger({
       config: input.trigger.config,
       triggerId: input.trigger.id,

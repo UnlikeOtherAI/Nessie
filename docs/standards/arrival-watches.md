@@ -53,9 +53,11 @@ second case the mailbox routing already wakes it for every message.
 ## Matching without a model
 
 Matching decides on structural facts only: account, thread, conversation and
-sender identity. Whether a message is relevant is the woken assistant's call,
-made from its instructions. The assistant may stay silent: unattended runs need
-no written reply.
+sender identity. Whether a message is the awaited one is the woken assistant's
+call, made from its instructions. When it is not, the assistant says nothing,
+finishing with the trigger runs' quiet mark (`POLICY_WORK_QUIET_MARK`), and the
+watch keeps watching. The wake's kickoff says so after the person's
+instructions (`arrivalKickoff`, `comms-arrival-prompt.ts`).
 
 - **Email** reuses `comms.email.received` (`docs/standards/email-triggers.md`).
   Gmail and Outlook arrival payloads carry `senderAddressKey` and
@@ -76,38 +78,56 @@ no written reply.
   from the `comms.slack` queue source, and only for a private PA home
   (`canReceivePersonalArrival`). A Slack event wakes watches only, never
   another event trigger. `openArrivalWatch` (`arrival-watch-gate.ts`) closes a
-  watch that has ended, has passed `until`, or, if it does not repeat, already
-  has a pending or delivered delivery.
+  watch that has ended or has passed `until`, and a one-shot watch while an
+  earlier wake is in flight or after one acted.
+- An email watch's wake keeps the unattended mail confinement, but the mail
+  outcome judge does not decide whether it speaks (`isArrivalWatchWake`,
+  `run-outcome.ts`): telling the person is what the wake is for.
 
-## One wake per watch
+## One telling per watch
 
-A trigger cannot record that it fired in the transaction that starts its run.
-Changing `enabled` or `config` advances its launch revision
-(`advance_trigger_launch_revision`), and that would invalidate the run it had
-just started. A one-shot watch therefore claims its single wake through
-`queueTriggerRun`'s `canCommit` hook. `claimArrivalWatch` locks the trigger row
-and commits the run only while the watch has no pending or delivered delivery.
-Two arrivals racing for the same watch queue one run. The second finds the
-claim taken. A `repeat` watch wakes once for each match until it ends.
+A wake is a delivery and its run: the run it started, or the run it was
+drained into when the conversation was busy. A budget continuation keeps the
+trigger. `arrivalWakeSql` reads two facts from them:
 
-The state a person sees is derived, never stored. `arrivalWatchState` gives
-`arrived` once a match has been delivered (when `lastFiredAt` is stamped) and
-`ended` when the watch has `endedAt` or has passed `until`. Otherwise it gives
-`watching`. Pausing is not ending: a paused watch stays `watching`, its trigger
-status says Paused, and Resume brings it back. `stop_watch` ends a watch
-whether or not it is paused. The trigger record carries it as
-`watchState` (`trigger-core.ts`), just as it carries `done`.
+- **In flight:** a delivery is pending, or its run is still pending, running
+  or waiting.
+- **Acted:** a run of the watch told the person something, through its own
+  reply (`run-reply:<run>`) or a card, or a delivered wake ended other than by
+  completing (failed, cancelled, or no run found). A run that completed
+  without a word decided the arrival was not the awaited one.
+
+A one-shot watch wakes again only when neither holds, so a reply that is not
+the awaited one costs one wake and the watch keeps watching. A trigger cannot
+record its fire in the transaction that starts its run: changing `enabled` or
+`config` advances its launch revision (`advance_trigger_launch_revision`) and
+would invalidate that run. So a one-shot watch claims each wake through
+`queueTriggerRun`'s `canCommit` hook: `claimArrivalWatch` locks the trigger
+row, then reads the facts above before the new delivery exists. Two arrivals
+racing for the same watch queue one run; the second finds the first in
+flight. A `repeat` watch wakes for each match until it ends.
+
+The state a person sees is read from the watch alone (`arrivalWatchState`):
+`arrived` once the sweep has ended a one-shot watch on a wake that acted
+(`arrivedAt`), `ended` when it has `endedAt` or has passed `until`, and
+`watching` otherwise, including while a wake is still deciding. Pausing is not
+ending: a paused watch stays `watching`, its trigger status says Paused, and
+Resume brings it back. `stop_watch` ends a watch whether or not it is paused.
+The trigger record carries the state as `watchState` (`trigger-core.ts`), just
+as it carries `done`.
 
 ## Ending
 
 `sweepArrivalWatches` (`arrival-watch-expiry.ts`) runs on the 15-second trigger
-tick. It ends a watch that has arrived and does not repeat, and any watch past
-`until`. It waits while a run of the watch, or a delivery, is still in flight.
-Ending sets `enabled: false` and `watch.endedAt`.
+tick. It ends a one-shot watch whose wake acted, and any watch past `until`. It
+waits while a wake is in flight. A watch whose wakes all ended quietly is not a
+candidate, so it never crowds out watches that are due. Ending sets
+`enabled: false` and `watch.endedAt`, plus `watch.arrivedAt` for a one-shot
+watch that ended on its arrival.
 
-When a watch reaches `until` without an arrival, the person gets one line in the
-conversation. The platform writes it without a model, in the person's language
-(`personNoticeLanguage`): "Nothing arrived for "<label>" by <date>, so I've
+When a watch reaches `until` without a wake that acted, the person gets one
+line in the conversation. The platform writes it without a model, in the
+person's language (`personNoticeLanguage`): "Nothing arrived for "<label>" by <date>, so I've
 stopped watching for it." A repeating watch that did wake says it ran until
 that date. An answered one-shot watch says nothing more, because the assistant
 has already spoken.

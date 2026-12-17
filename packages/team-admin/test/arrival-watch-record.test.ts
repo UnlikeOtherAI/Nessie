@@ -21,9 +21,13 @@ const row = (fields: Partial<Parameters<typeof mapTriggerRecord>[0]> = {}): Para
   updatedAt: new Date('2026-12-17T00:00:00.000Z'), workflowInstallationId: null, ...fields,
 })
 
-test('a watch reads as watching, then arrived once delivered, and ended when stopped or out of time', () => {
+test('a watch reads as watching, arrived once it ended on its arrival, and ended when stopped or out of time', () => {
   assert.equal(mapTriggerRecord(row()).watchState, 'watching')
-  assert.equal(mapTriggerRecord(row({ lastFiredAt: new Date() })).watchState, 'arrived')
+  assert.equal(mapTriggerRecord(row({ lastFiredAt: new Date() })).watchState, 'watching',
+    'a wake alone is not an arrival: it may be deciding, or have found it was not the awaited one')
+  assert.equal(mapTriggerRecord(row({ enabled: false, lastFiredAt: new Date(), config: { ...row().config as object,
+    watch: { ...watch, endedAt: '2026-12-18T00:00:00.000Z', arrivedAt: '2026-12-18T00:00:00.000Z' } } })).watchState,
+  'arrived')
   const paused = mapTriggerRecord(row({ enabled: false, status: 'paused' }))
   assert.equal(paused.watchState, 'watching', 'a paused watch can be resumed; its status says it is paused')
   assert.equal(paused.status, 'paused')

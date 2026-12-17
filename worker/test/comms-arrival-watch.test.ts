@@ -9,6 +9,8 @@ import { emailSenderKeys, watchSendersMatchAddress } from '../src/control/arriva
 import { arrivalWatchNeedsSenderFacts, arrivalWatchReceipts, claimArrivalWatch, openArrivalWatch }
   from '../src/control/arrival-watch-gate.js'
 import { arrivalWatchEndNotice } from '../src/control/arrival-watch-expiry.js'
+import { arrivalKickoff } from '../src/control/comms-arrival-prompt.js'
+import { isArrivalWatchWake } from '../src/run/execute/mail-automation-outcome.js'
 import { personNoticeLanguage } from '../src/control/notice-language.js'
 import { dispatchSlackArrivals } from '../src/control/slack-arrival-triggers.js'
 
@@ -26,16 +28,18 @@ const email = (fields: Partial<ArrivalWatch> = {}): ArrivalWatch =>
   ArrivalWatchSchema.parse({ version: 1, source: 'email', label: 'Montage DDR5 replies', until, ...fields })
 const slack = (fields: Partial<ArrivalWatch> = {}): ArrivalWatch => email({ source: 'slack', ...fields })
 
-const deliveries = (spent: number) => {
-  const asked: unknown[] = []
-  return { asked, db: { agentTriggerDelivery: { count: async (args: unknown) => {
-    asked.push(args)
-    return spent
-  } } } as unknown as Pick<PrismaClient, 'agentTriggerDelivery'> }
+type SqlQuery = { strings: readonly string[]; values: unknown[] }
+/** A database whose watch has had the given wakes (`readArrivalWatchWakes`). */
+const wakes = (facts: { inFlight?: boolean; acted?: boolean } = {}) => {
+  const asked: SqlQuery[] = []
+  return { asked, db: { $queryRaw: async (query: SqlQuery) => {
+    asked.push(query)
+    return [{ inFlight: facts.inFlight ?? false, acted: facts.acted ?? false }]
+  } } as unknown as Pick<PrismaClient, '$queryRaw'> }
 }
 
 test('only a trigger with a watch is gated, and a watch that ended, ran out or broke is closed', async () => {
-  const { db } = deliveries(0)
+  const { db } = wakes()
   const trigger = (config: unknown) => ({ id: 'trigger', config })
   assert.equal(await openArrivalWatch(db, trigger({ events: ['comms.email.received'] }), now), null)
   assert.equal(await openArrivalWatch(db, trigger({ watch: { version: 9 } }), now), 'closed')
@@ -44,12 +48,21 @@ test('only a trigger with a watch is gated, and a watch that ended, ran out or b
   assert.deepEqual(await openArrivalWatch(db, trigger({ watch: email() }), now), { watch: email() })
 })
 
-test('a one-shot watch closes after its arrival; a repeating one stays open', async () => {
-  const spent = deliveries(1)
-  assert.equal(await openArrivalWatch(spent.db, { id: 'trigger', config: { watch: email() } }, now), 'closed')
-  assert.deepEqual(spent.asked, [{ where: { triggerId: 'trigger', status: { in: ['pending', 'delivered'] } } }])
-  assert.deepEqual(await openArrivalWatch(spent.db, { id: 'trigger', config: { watch: email({ repeat: true }) } }, now),
-    { watch: email({ repeat: true }) })
+test('a one-shot watch closes while a wake runs or after one acted, and stays open after quiet wakes', async () => {
+  const watchOf = (fields: Partial<ArrivalWatch> = {}) => ({ id: 'trigger', config: { watch: email(fields) } })
+  const quiet = wakes()
+  assert.deepEqual(await openArrivalWatch(quiet.db, watchOf(), now), { watch: email() },
+    'a wake that completed without a word found it was not the awaited one')
+  const sql = quiet.asked[0]!.strings.join('?')
+  assert.match(sql, /'run-reply:' \|\| r\.id::text/, 'an answer is the run\'s own reply')
+  assert.match(sql, /agent_cards/, 'or a card it posted')
+  assert.match(sql, /drained_trigger_delivery_ids @> ARRAY\[d\.id\]/, 'a wake drained into a busy run counts')
+  assert.equal(quiet.asked[0]!.values.every((value) => value === 'trigger'), true)
+  assert.equal(await openArrivalWatch(wakes({ inFlight: true }).db, watchOf(), now), 'closed')
+  assert.equal(await openArrivalWatch(wakes({ acted: true }).db, watchOf(), now), 'closed')
+  const repeating = wakes({ inFlight: true, acted: true })
+  assert.deepEqual(await openArrivalWatch(repeating.db, watchOf({ repeat: true }), now), { watch: email({ repeat: true }) })
+  assert.equal(repeating.asked.length, 0, 'a repeating watch does not look at its wakes')
 })
 
 test('senders match by keyed digest for Gmail and Outlook, by address or domain', () => {
@@ -87,22 +100,22 @@ test('Slack senders are compared by member ID', () => {
   assert.deepEqual(arrivalWatchReceipts(slack(), payload, null), [payload])
 })
 
-test('the one-shot claim locks the trigger and refuses once an arrival holds it', async () => {
-  const run = async (spent: number) => {
-    const locked: string[] = []
+test('the one-shot claim locks the trigger and refuses while a wake runs or after one acted', async () => {
+  const run = async (facts: { inFlight?: boolean; acted?: boolean }) => {
+    const asked: string[] = []
     const tx = {
-      $queryRaw: async (query: { strings: readonly string[]; values: unknown[] }) => {
-        locked.push(`${query.strings.join('?')}|${String(query.values[0])}`)
-        return []
+      $queryRaw: async (query: SqlQuery) => {
+        asked.push(`${query.strings.join('?')}|${String(query.values[0])}`)
+        return asked.length === 1 ? [] : [{ inFlight: facts.inFlight ?? false, acted: facts.acted ?? false }]
       },
-      agentTriggerDelivery: { count: async () => spent },
     } as unknown as Prisma.TransactionClient
-    return { claimed: await claimArrivalWatch(tx, 'trigger'), locked }
+    return { claimed: await claimArrivalWatch(tx, 'trigger'), asked }
   }
-  const free = await run(0)
+  const free = await run({})
   assert.equal(free.claimed, true)
-  assert.match(free.locked[0]!, /FOR NO KEY UPDATE\|trigger$/)
-  assert.equal((await run(1)).claimed, false)
+  assert.match(free.asked[0]!, /FOR NO KEY UPDATE\|trigger$/, 'the row is locked before the wakes are read')
+  assert.equal((await run({ inFlight: true })).claimed, false)
+  assert.equal((await run({ acted: true })).claimed, false)
 })
 
 const slackConnection = { id: 'b1a1a1a1-1111-4111-8111-111111111111', organizationId: 'c2a2a2a2-2222-4222-8222-222222222222',
@@ -177,4 +190,31 @@ test('a notice takes a local personâ€™s chosen language and never a UOA profileâ
   assert.equal(await personNoticeLanguage(reader({ uoaSub: 'sub', preferences: { language: 'de' } }), 'u'), 'en-GB')
   assert.equal(await personNoticeLanguage(reader({ uoaSub: null, preferences: { language: 'klingon' } }), 'u'), 'en-GB')
   assert.equal(await personNoticeLanguage(reader(null), 'u'), 'en-GB')
+})
+
+test('a woken watch is told that saying nothing keeps it watching, before the read references', () => {
+  const slackArrival = { eventType: 'comms.slack.message', connectionId: 'c', conversationId: 'C0LAUNCH', messageId: '5' }
+  const once = arrivalKickoff('Summarise it in English.', { watch: slack() }, slackArrival)
+  assert.match(once, /^Summarise it in English\.\n\nThis arrival woke you for the person's watch "Montage DDR5 replies"\./)
+  assert.match(once, /not what they are waiting for, nothing needs to reach them and the watch keeps watching/)
+  assert.ok(once.indexOf('keeps watching') < once.indexOf('Slack arrival references'))
+  assert.match(arrivalKickoff('x', { watch: slack({ repeat: true }) }, slackArrival), /wakes on every match/)
+  const mail = arrivalKickoff('Tell me.', { events: ['comms.email.received'] },
+    { eventType: 'comms.email.received', connectionId: 'c', messageId: 'm' })
+  assert.match(mail, /^Tell me\.\n\nMail arrival references/, 'an ordinary email trigger gets no watch terms')
+})
+
+test('a watch wake is recognised from its own trigger, so the mail outcome judge leaves it alone', async () => {
+  const asked: unknown[] = []
+  const deps = (config: unknown) => ({ prisma: { agentTrigger: { findFirst: async (args: unknown) => {
+    asked.push(args)
+    return config === undefined ? null : { config }
+  } } } }) as unknown as Parameters<typeof isArrivalWatchWake>[0]
+  const context = (triggerId: string | null) =>
+    ({ agent: { id: 'agent' }, run: { triggerId } }) as unknown as Parameters<typeof isArrivalWatchWake>[1]
+  assert.equal(await isArrivalWatchWake(deps({ watch: email() }), context('trigger')), true)
+  assert.deepEqual(asked[0], { where: { id: 'trigger', agentId: 'agent' }, select: { config: true } })
+  assert.equal(await isArrivalWatchWake(deps({ events: ['comms.email.received'] }), context('trigger')), false)
+  assert.equal(await isArrivalWatchWake(deps(undefined), context('trigger')), false)
+  assert.equal(await isArrivalWatchWake(deps({ watch: email() }), context(null)), false)
 })

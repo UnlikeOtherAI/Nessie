@@ -8,10 +8,11 @@ import { z } from 'zod'
  * thread are structural `config.filter` equalities, and its senders are
  * compared with the arrival's own sender facts, so an arrival that does not
  * match costs a database read and no model call. A match wakes the assistant
- * once, with the watch's instructions; nothing is stored on the trigger when
- * it fires, because changing a trigger invalidates the run it just started.
- * Whether a watch has arrived or ended is derived from its deliveries and its
- * `until`.
+ * with the watch's instructions. A one-shot watch is done once a wake tells
+ * the person; a wake that ends quietly, because the arrival was not the awaited
+ * one, leaves it watching. Nothing is stored on the trigger when it fires,
+ * because changing a trigger invalidates the run it just started: the expiry
+ * sweep records the outcome afterwards (`arrivedAt`, `endedAt`).
  */
 
 /** Slack messages from the person's own connection, newly imported. */
@@ -51,6 +52,8 @@ export const ArrivalWatchSchema = z.object({
   repeat: z.boolean().default(false),
   /** Set once, when the watch ends: stopped, answered, or out of time. */
   endedAt: z.string().datetime().optional(),
+  /** Set with `endedAt` when a one-shot watch ends because a wake acted on its arrival. */
+  arrivedAt: z.string().datetime().optional(),
 }).strict()
 export type ArrivalWatch = z.infer<typeof ArrivalWatchSchema>
 
@@ -69,17 +72,13 @@ export const ARRIVAL_WATCH_STATES = ['watching', 'arrived', 'ended'] as const
 export type ArrivalWatchState = typeof ARRIVAL_WATCH_STATES[number]
 
 /**
- * Derived, never stored: a one-shot watch that has woken its assistant has
- * arrived; one stopped or past `until` has ended. A paused watch is still
+ * Read from the watch alone: a one-shot watch that ended on its arrival has
+ * arrived; one stopped or past `until` has ended. A wake still deciding, or
+ * one that ended quietly, leaves it watching. A paused watch is still
  * watching — its trigger status says it is paused, and Resume brings it back.
  */
-export const arrivalWatchState = (input: {
-  watch: ArrivalWatch
-  /** Whether a matched arrival has been delivered to the assistant. */
-  delivered: boolean
-  now?: Date
-}): ArrivalWatchState => {
-  if (input.delivered && !input.watch.repeat) return 'arrived'
+export const arrivalWatchState = (input: { watch: ArrivalWatch; now?: Date }): ArrivalWatchState => {
+  if (input.watch.arrivedAt && !input.watch.repeat) return 'arrived'
   if (input.watch.endedAt) return 'ended'
   return new Date(input.watch.until).getTime() <= (input.now ?? new Date()).getTime() ? 'ended' : 'watching'
 }
