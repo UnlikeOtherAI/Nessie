@@ -416,6 +416,7 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
 
   const context = { ...fixture, actorContext: await prepareLocalFixtureActor(fixture.prisma, fixture.actorContext) }
   const unreadRes = await runChannelsInboxUnreadTool(context, {}, {
+    loadRoomCountedThreadIds: async (_prisma, threadIds) => new Set(threadIds),
     loadThreadUnreadCounts: async () => new Map([[THREAD, 3]]),
     loadReplyUnreadCounts: async () => new Map(),
   })
@@ -429,6 +430,7 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
   }
   devAllowed = false
   const denied = await runChannelsInboxUnreadTool(context, {}, {
+    loadRoomCountedThreadIds: async (_prisma, threadIds) => new Set(threadIds),
     loadThreadUnreadCounts: async () => new Map([[THREAD, 3]]),
     loadReplyUnreadCounts: async () => new Map(),
   })

@@ -15,6 +15,7 @@ import {
 import {
   buildAccessibleThreadWhere,
   DEFAULT_CONVERSATION_TITLE,
+  loadRoomCountedThreadIds,
   loadUnreadCountsByThread,
   loadUnreadReplyCounts,
   messageReadStateJoins,
@@ -29,6 +30,8 @@ import { recordChannelDirectoryRead, recordMessageChannelRead } from './message-
 import { truncate } from './tool-output.js'
 
 export type ChannelsInboxDependencies = {
+  /** Which threads count towards their room (`roomCountedThreadSql`). */
+  loadRoomCountedThreadIds?: (prisma: PrismaClient, threadIds: string[]) => Promise<Set<string>>
   loadThreadUnreadCounts?: (
     prisma: PrismaClient,
     threadIds: string[],
@@ -207,7 +210,12 @@ export const runChannelsInboxUnreadTool = async (
   })
 
   recordChannelDirectoryRead(context, channels)
-  const threadIds = channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
+  // A room's unread is its own threads': an agent DM's workspaces raise no
+  // unread of their own here, their news does under its card.
+  const candidateThreadIds = channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
+  const roomThreadIds = await (deps.loadRoomCountedThreadIds ?? loadRoomCountedThreadIds)(
+    context.prisma, candidateThreadIds)
+  const threadIds = candidateThreadIds.filter((id) => roomThreadIds.has(id))
 
   const [unreadByThread, reader, follows] = await Promise.all([
     (deps.loadThreadUnreadCounts ?? loadUnreadCountsByThread)(context.prisma, threadIds, userId),
