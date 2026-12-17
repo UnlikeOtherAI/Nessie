@@ -6,5 +6,6 @@
     "A guest sees their projects' boards and tickets, the documents filed in them, and the project's open channels and the private ones they are added to.",
     "Change a guest's projects or remove them from Admin › People › Guests. A guest uses a paid seat, like any member.",
     "Agents don't answer guests yet, and a guest's message box says so."
-  ]
+  ],
+  "pullRequest": 138
 }
