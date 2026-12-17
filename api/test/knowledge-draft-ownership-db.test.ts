@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
-import AdmZip from 'adm-zip'
+import { gzipSync } from 'node:zlib'
 import test from 'node:test'
 import { applyTransferCopyAttachments, planTransferCopy } from '@nessie/knowledge'
 import { ReferencedAttachmentError } from '@nessie/runtime'
@@ -141,19 +141,14 @@ dbTest('archive listings, entry previews and extraction use the same observed dr
   const deps = { prisma: f.prisma, knowledgeProvider: f.provider, fileService: f.files,
     requireActorContext: () => f.actor } as unknown as Parameters<typeof registerKnowledgeArchiveRoutes>[1]
   registerKnowledgeArchiveRoutes(f.app, deps)
-  const bytes = (text: string) => {
-    const archive = new AdmZip()
-    archive.addFile('item.txt', Buffer.from(text))
-    return archive.toBuffer()
-  }
   const store = async (text: string) => (await f.files.store({
     attribution: f.input.attribution, organizationId: f.org.id, uploaderId: f.owner.id,
-    filename: 'sample.zip', mime: 'application/zip', body: Readable.from([bytes(text)]),
+    filename: 'item.txt.gz', mime: 'application/gzip', body: Readable.from([gzipSync(text)]),
     scope: { projectId: f.space.projectId, teamId: f.team.id, spaceId: f.space.id },
   })).attachment
   const original = await store('Original')
   const page = await f.provider.createPage({
-    ...f.input, kind: 'file', title: 'sample.zip', spaceId: f.space.id, createdBy: f.owner.id, attachmentId: original.id,
+    ...f.input, kind: 'file', title: 'item.txt.gz', spaceId: f.space.id, createdBy: f.owner.id, attachmentId: original.id,
   })
   const version = `/api/v1/knowledge/pages/${page.id}/versions/${page.latestVersion!.id}`
   assert.equal((await f.app.inject({ url: `${version}/archive?draftRevision=0` })).statusCode, 200)
