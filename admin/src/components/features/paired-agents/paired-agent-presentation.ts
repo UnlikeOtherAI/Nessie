@@ -27,11 +27,15 @@ export const SCOPE_ORDER: AgentAccessScope[] = [
   'coding_sessions_execute',
   'agents_read',
   'agents_write',
+  'approvals_read',
+  'approvals_write',
   'calendar_read',
   'calendar_write',
   'finance_read',
   'finance_write',
 ]
+
+export const APPROVAL_SCOPES: readonly AgentAccessScope[] = ['approvals_read', 'approvals_write']
 
 export const MAIL_SCOPES: readonly AgentAccessScope[] = ['mail_read', 'mail_write', 'mail_send']
 export const hasMailScope = (scopes: readonly AgentAccessScope[]): boolean =>
@@ -141,9 +145,11 @@ export const describeScopes = (
       : null
   const financeRead = scopes.includes('finance_read') ? t('pairedAgents.scopeSummary.financeRead') : null
   const financeWrite = scopes.includes('finance_write') ? t('pairedAgents.scopeSummary.financeWrite') : null
+  const approvals = APPROVAL_SCOPES.filter(scope => scopes.includes(scope))
+    .map(scope => t(`pairedAgents.scopes.${scope}.label`))
   const labels = [
     boards, documents, clients, send, mailRead, mailWrite, mailSend, channels,
-    website, codingRead, codingExecute, agents, calendar, financeRead, financeWrite,
+    website, codingRead, codingExecute, agents, ...approvals, calendar, financeRead, financeWrite,
   ]
     .filter((part): part is string => part !== null)
   return labels.length === 0

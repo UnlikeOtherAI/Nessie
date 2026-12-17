@@ -26,7 +26,7 @@ export const createFinanceHumanAuthority = async (prisma: PrismaClient, original
   const resolver = createUoaAssuranceResolver(prisma, encryption), publicKey = createPublicKey(settings.privateKeyPem)
   const state = { role: 'member', teamIds: [...externalTeamIds],
     teamRoles: Object.fromEntries(externalTeamIds.map(id => [id, 'member'])),
-    unavailable: false, active: true, now: null as number | null, signedRequests: 0 }
+    unavailable: false, active: true, now: null as number | null, uoaNow: null as number | null, signedRequests: 0 }
   const verifyRequest = (url: URL, init?: RequestInit) => {
     const target = new URL(String(url)), headers = new Headers(init?.headers)
     assert.equal(target.origin, settings.authBaseUrl)
@@ -62,7 +62,7 @@ export const createFinanceHumanAuthority = async (prisma: PrismaClient, original
         org_id: identity.organizationId, team_id: identity.teamId })
       return new Response(JSON.stringify({ ok: true, active: state.active, assurance_id: 'finance-original',
         method: 'sso', policy_generation: 1, expires_at: new Date(Date.now() + lifetimeSeconds * 1000).toISOString(),
-        recheck_by: new Date(Date.now() + 60_000).toISOString() }))
+        recheck_by: new Date((state.uoaNow ?? Date.now()) + 60_000).toISOString() }))
     }
     return new Response(JSON.stringify({ org: { org_id: identity.organizationId, org_role: state.role,
       teams: state.teamIds, team_roles: state.teamRoles } }))

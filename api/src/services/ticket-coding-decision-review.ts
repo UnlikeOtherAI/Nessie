@@ -1,7 +1,7 @@
 import type { ApprovalRequest, Prisma } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import { devThreadGrantees } from '@nessie/mcp-manage'
-import { lockWriterFence } from '@nessie/executor-manage'
+import { lockWriterFence, sameWriterFence, ticketWriterFence } from '@nessie/executor-manage'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { mayReviewTicketDecision } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -10,7 +10,7 @@ const reference = z.object({ sessionId: z.string().uuid(), itemId: z.string().uu
 
 /** The notice only acknowledges a pending decision. The person still acts in their own T3 session. */
 export async function ticketCodingDecisionCurrent(tx: Prisma.TransactionClient, approval: ApprovalRequest,
-  actor: AuthorizedActionContext) {
+  actor: AuthorizedActionContext, mode: 'lock' | 'read' = 'lock') {
   const parsed = reference.safeParse(approval.context)
   const teamId = selectedTeamIdOf(actor.tenant)
   if (!parsed.success || !teamId || approval.teamId !== teamId
@@ -21,14 +21,17 @@ export async function ticketCodingDecisionCurrent(tx: Prisma.TransactionClient, 
     where: { id: sessionId, teamId, organizationId: approval.organizationId, taskId: approval.taskId ?? undefined,
       projectId: approval.projectId ?? undefined, withdrawnAt: null, releasedAt: null, source: 't3' },
   })
-  if (!writer || !writer.lastRunId || !await lockWriterFence(tx, writer)) return false
-  await tx.$queryRaw`SELECT id FROM dev_ticket_writers WHERE id = ${writer.id}::uuid FOR UPDATE`
+  if (!writer?.lastRunId) return false
+  const fenced = mode === 'lock' ? await lockWriterFence(tx, writer)
+    : sameWriterFence(writer, await ticketWriterFence(tx, writer.workId))
+  if (!fenced) return false
+  if (mode === 'lock') await tx.$queryRaw`SELECT id FROM dev_ticket_writers WHERE id = ${writer.id}::uuid FOR UPDATE`
   const current = await tx.devTicketWriter.findFirst({ where: { id: writer.id, lastRunId: writer.lastRunId,
     releasedAt: null, withdrawnAt: null } })
   if (!current) return false
   const scope = { writerId: writer.id, teamId, organizationId: writer.organizationId,
     workId: writer.workId, generation: writer.generation, projectId: writer.projectId }
-  await tx.$queryRaw`SELECT id FROM dev_ticket_coordination WHERE id = ${itemId}::uuid FOR UPDATE`
+  if (mode === 'lock') await tx.$queryRaw`SELECT id FROM dev_ticket_coordination WHERE id = ${itemId}::uuid FOR UPDATE`
   const item = await tx.devTicketCoordination.findFirst({ where: { ...scope, id: itemId, kind: 'question',
     runId: writer.lastRunId, status: 'human', verdict: { in: ['approval', 'secret', 'spend', 'scope'] } } })
   if (!item || !await tx.devTicketCoordination.count({ where: { ...scope, key: 'session', status: 'open' } })) return false

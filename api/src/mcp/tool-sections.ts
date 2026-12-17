@@ -4,6 +4,8 @@ import type { CodingSessionToolGateway } from '@nessie/executor-manage/coding-se
 
 import { pilotWorkflows, type SkillEvalArm } from './skill-eval.js'
 import type { McpToolDefinition } from './tool-context.js'
+import { approvalsSkill } from './skills/approvals.js'
+import { approvalTools } from './tools/approvals.js'
 import { agentsSkill } from './skills/agents.js'
 import { calendarSkill } from './skills/calendar.js'
 import { channelsInboxSkill } from './skills/channels-inbox.js'
@@ -189,6 +191,10 @@ export const nessieMcpToolSections = (
     ],
   },
   ...tablesSection(features),
+  {
+    id: 'approvals', domain: 'approvals', access: null, title: 'Approvals',
+    skill: approvalsSkill, workflows: [], tools: approvalTools(),
+  },
   {
     id: 'agents', domain: 'agents', access: 'admin',
     title: 'Agents',

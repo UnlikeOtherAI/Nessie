@@ -1014,6 +1014,14 @@
         "label": "Creare e modificare agenti",
         "detail": "Creare agenti di tua proprietà. Per gli agenti che puoi modificare, cambiare impostazioni, AGENTS.md e personality.md, competenze, sottoagenti, ricordi, canali, trigger, strumenti, browser cloud e computer, nei limiti dei tuoi permessi."
       },
+      "approvals_read": {
+        "label": "Leggere le tue richieste di approvazione",
+        "detail": "Vedere le richieste di questo team che attendono la tua decisione."
+      },
+      "approvals_write": {
+        "label": "Decidere sulle richieste per te",
+        "detail": "Questa app può approvare o rifiutare richieste per tuo conto. Un’approvazione può pubblicare una bozza o autorizzare un’azione."
+      },
       "calendar_read": {
         "label": "Leggere il calendario del team",
         "detail": "Vedere il calendario del tuo team per quanto ciascuno lo mostra, quando le persone sono libere insieme, e il tuo orario di lavoro e le tue assenze."

@@ -1,21 +1,23 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
 import {
   runClientsRecordApplyEffect,
   type ClientRecordEffectServices,
 } from '../src/services/comms/clients-record-effect.js'
 import { CrmRecordError } from '../src/services/comms/crm-records/provider.js'
+import { resolveApprovalRequest } from '../src/services/approvals.js'
+import { enableCommsMonitor, withFixture } from './comms-fixture.js'
 
 /*
  * Approve on a customer run's `stage` or `follow_up` card
  * (docs/standards/clients-records.md → "Approval"): the presser applies it as
- * themself, through the CRM and Clients Task writers, once; a paired program,
- * a person off the channel or in another team applies nothing; an unknown
- * stage fails rather than guessing; the client record is the conversation's.
+ * themself through the CRM and Clients Task writers, once. A paired program
+ * needs a committed approval receipt. Team and channel checks still apply.
  */
 
 const ORG = '00000000-0000-4000-8000-000000000001'
@@ -35,7 +37,7 @@ type Entry = { kind: 'stage' | 'follow_up'; value: Record<string, unknown>; stat
 
 const LINKED = { provider: 'deepcrm', teamId: TEAM, objectId: 'contacts', recordId: 'crm-record-1' }
 
-const fakePrisma = (entry: Entry, options: { grant?: boolean; linked?: boolean } = {}) => {
+const fakePrisma = (entry: Entry, options: { grant?: boolean; linked?: boolean; receipt?: boolean } = {}) => {
   const settled: Array<Record<string, unknown>> = []
   const prisma = {
     commsRecordEntry: {
@@ -49,6 +51,7 @@ const fakePrisma = (entry: Entry, options: { grant?: boolean; linked?: boolean }
     commsCrmAuthority: { findUnique: async () => ({ id: AUTHORITY, provider: 'deepcrm' }) },
     commsContactRecordLink: { findFirst: async () => options.linked === false ? null
       : { recordType: 'contacts', providerRecordId: 'crm-record-1' } },
+    auditLog: { findFirst: async () => options.receipt ? { id: 'receipt' } : null },
   } as unknown as PrismaClient
   return { prisma, settled }
 }
@@ -128,8 +131,11 @@ test('nobody but a person on the channel, in its team, applies an entry', async 
   for (const [actor, options, reason] of [
     [presser({ credential: 'paired-program' }), {}, 'person_required'],
     [presser({ actorType: 'agent' }), {}, 'person_required'],
+    [presser({ actorType: 'agent', credential: 'paired-program' }), { receipt: true }, 'person_required'],
     [presser({ teamId: OTHER_TEAM }), {}, 'other_team'],
+    [presser({ teamId: OTHER_TEAM, credential: 'paired-program' }), { receipt: true }, 'other_team'],
     [presser(), { grant: false }, 'presser_not_on_channel'],
+    [presser({ credential: 'paired-program' }), { grant: false, receipt: true }, 'presser_not_on_channel'],
     [presser(), { linked: false }, 'no_record'],
   ] as const) {
     const { prisma, settled } = fakePrisma(stage, options)
@@ -139,6 +145,75 @@ test('nobody but a person on the channel, in its team, applies an entry', async 
     assert.deepEqual(settled.map((row) => row.failureReason), [reason])
   }
 })
+
+test('a paired person with the committed approval receipt uses the same CRM writer', async () => {
+  const stage = { kind: 'stage' as const, value: { kind: 'stage', stage: 'proposal' } }
+  const { prisma, settled } = fakePrisma(stage, { receipt: true })
+  const { services, calls } = fakeServices()
+  await runClientsRecordApplyEffect(prisma, services, approval, presser({ credential: 'paired-program' }))
+  assert.equal(calls.writes.length, 1)
+  assert.deepEqual(settled.map(row => [row.status, row.appliedByUserId]), [['applied', PRESSER]])
+})
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+for (const canApprove of [false, true]) {
+  databaseTest('a paired customer record decision requires approvals_write and its receipt, granted: ' + canApprove,
+    async () => withFixture(async fixture => {
+      const { prisma, organizationId, teamId, memberId, endpointId, streamId, conversationId } = fixture
+      await enableCommsMonitor(fixture)
+      const { projectId } = await prisma.team.findUniqueOrThrow({ where: { id: teamId } })
+      await prisma.projectMember.create({ data: { projectId, userId: memberId } })
+      const credential = await prisma.agentAccessCredential.create({ data: {
+        organizationId, teamId, projectId, userId: memberId, label: 'CRM review', tokenHash: randomUUID(),
+        tokenPrefix: 'nag1_test', tokenVersion: 0, expiresAt: new Date(Date.now() + 60_000),
+        scopes: canApprove ? ['approvals_write'] : ['approvals_read'],
+      } })
+      const actor = AuthorizedActionContextSchema.parse({
+        actor: { actorType: 'user', actorId: memberId, roles: ['admin'] },
+        tenant: { organizationId, teamId, projectId },
+        actionContext: { requestId: randomUUID(), agentCredentialId: credential.id },
+      })
+      const agent = await prisma.agent.create({ data: { organizationId, teamId, name: 'Help' } })
+      const row = await prisma.approvalRequest.create({ data: {
+        organizationId, teamId, projectId, agentId: agent.id, requesterId: agent.id, reason: 'Review the stage',
+        action: APPROVAL_ACTIONS.clientsRecordApply, continuationToken: randomUUID(), expiresAt: credential.expiresAt,
+      } })
+      const now = new Date()
+      const contact = await prisma.commsContact.create({ data: { organizationId, teamId } })
+      const authority = await prisma.commsCrmAuthority.create({
+        data: { organizationId, teamId, provider: 'deepcrm', connectionRef: 'paired-approval-test' },
+      })
+      const identity = await prisma.commsContactIdentity.create({ data: { organizationId, teamId, contactId: contact.id,
+        provider: 'email', senderKey: randomUUID(), firstSeenAt: now, lastSeenAt: now } })
+      const reference = { ...LINKED, teamId }
+      await prisma.commsContactRecordLink.create({ data: { contactId: contact.id, authorityId: authority.id,
+        recordType: reference.objectId, providerRecordId: reference.recordId, source: 'manual' } })
+      const stream = await prisma.commsStream.update({ where: { id: streamId }, data: { identityId: identity.id } })
+      const message = await prisma.commsMessage.create({ data: {
+        conversationId, streamId, kind: 'inbound', occurredAt: now, body: 'Please send the quote',
+      } })
+      const entry = await prisma.commsRecordEntry.create({ data: {
+        organizationId, teamId, endpointId, conversationId, streamId, inboundMessageId: message.id,
+        agentId: agent.id, customerAddress: stream.customerAddress, approvalRequestId: row.id,
+        kind: 'stage', value: { kind: 'stage', stage: 'proposal' }, clientRecordRef: reference,
+        status: 'awaiting_approval',
+      } })
+      const { services, calls } = fakeServices()
+      const result = await resolveApprovalRequest(prisma, row.id, actor, 'approved',
+        undefined, undefined, { clientRecords: services }, undefined, {})
+      if (canApprove) {
+        assert.equal(result?.approval.status, 'approved')
+      } else {
+        assert.ok(result && 'error' in result && result.error === 'APPROVAL_AUTHORITY_DENIED')
+        assert.equal(result.approval.status, 'pending')
+        const refused = await runClientsRecordApplyEffect(prisma, services, row, actor)
+        assert.equal(refused.note, 'customer record entry not applied: person_required')
+      }
+      const settled = await prisma.commsRecordEntry.findUniqueOrThrow({ where: { id: entry.id } })
+      assert.deepEqual([settled.status, settled.appliedByUserId, calls.writes.length],
+        canApprove ? ['applied', memberId, 1] : ['failed', null, 0])
+    }))
+}
 
 test('an entry already settled is left alone, and a CRM outage retries without failing it', async () => {
   const done = fakePrisma({ kind: 'stage', value: { kind: 'stage', stage: 'proposal' }, status: 'declined' })

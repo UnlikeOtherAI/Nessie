@@ -1,6 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { consumeActorHumanAuthority, prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
+import {
+  captureSavedActorAuthority, consumeActorHumanAuthority, prepareActorHumanAuthority, type HumanAuthorityAdmission,
+} from '@nessie/runtime'
+import { pairedApprovalPerson } from './mcp-agent/approval-authority.js'
 
 /** A current refusal is distinct from an unavailable authority that can be retried. */
 export class ApprovalEffectAuthorityDenied extends Error {}
@@ -18,6 +21,15 @@ export const prepareApprovalEffectActor = async (
     } }, select: { role: true, deactivatedAt: true, user: { select: { uoaSub: true } } } })
     if (!member?.role || member.deactivatedAt || member.user.uoaSub !== null || original.actionContext.uoaIdentity) {
       throw new ApprovalEffectAuthorityDenied('Original approval resolver is no longer entitled')
+    }
+    if (pairedApprovalPerson(original)) {
+      const { organizationId, teamId } = original.tenant
+      const { decision } = await captureSavedActorAuthority(prisma,
+        { organizationId, teamId: teamId!, userId: original.actor.actorId }, original)
+      if (decision.status === 'unavailable') throw new Error('Original approval authority is unavailable')
+      if (decision.status !== 'allowed') {
+        throw new ApprovalEffectAuthorityDenied('Original approval resolver no longer belongs to the selected team')
+      }
     }
     return { ...original, actor: { ...original.actor, roles: [member.role] } }
   }

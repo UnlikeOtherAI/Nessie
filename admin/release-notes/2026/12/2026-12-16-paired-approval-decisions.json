@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Review and decide approvals from a connected program",
+  "changes": [
+    "Choose whether a connected program can read or decide the requests waiting for you in a team. This includes document publication and agent instruction drafts."
+  ]
+}

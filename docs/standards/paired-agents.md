@@ -547,8 +547,9 @@ through the `finance` section; the inventory, classes and checks are in
   is closed to programs until somebody decides otherwise.
 - **Evidence, then a last check.** An answer is committed to the audit chain
   before release, and its resources, sources, credential, scopes, team and person
-  are then proved again. A saved change that no longer passes keeps its receipt
-  for a later admitted read.
+  are then proved again. This check re-admits the original team's proof, so
+  an audit wait can outlast the first receipt. A saved change that no longer
+  passes keeps its receipt for a later admitted read.
 
 A paired program receives Finance as the person's own program, like mail and
 documents: it enters no Nessie room or agent context, so the in-house
@@ -585,7 +586,9 @@ connection.
 The handshake lists the available domains and their section ids from the same
 registry as `nessie_tool_section_list`. Tables appears where it is enabled.
 The `documents` domain includes the `documents` section for document sharing
-and the `spreadsheets` section for spreadsheet work.
+and the `spreadsheets` section for spreadsheet work. The `approvals` section
+exposes the granting person's selected-team queue and the shared decision
+writers. See [human approval decisions](mcp-human-approvals.md).
 
 Scripts can still call a section tool directly by name with `tools/call`.
 Direct calls and runners use the same team, scope, access and result handling.
