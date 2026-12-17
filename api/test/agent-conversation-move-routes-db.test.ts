@@ -125,7 +125,8 @@ databaseTest('the DM\'s person lists and moves its updates; everybody else finds
   assert.equal(moved.statusCode, 200, moved.body)
   const result = moved.json().data as { threadId: string; created: boolean; repeated: boolean;
     moved: Array<{ id: string }> }
-  assert.deepEqual([result.created, result.repeated, result.moved.map((source) => source.id)], [true, false, [trigger.id]])
+  assert.deepEqual([result.created, result.repeated, result.moved.map((source) => source.id)],
+    [true, false, [trigger.id]])
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })).reportThreadId,
     result.threadId)
   const audits = await prisma.auditLog.findMany({ where: { organizationId: organization.id,
@@ -134,7 +135,8 @@ databaseTest('the DM\'s person lists and moves its updates; everybody else finds
   assert.equal(audits[0]!.resourceId, result.threadId)
   assert.deepEqual(published.map((entry) => entry.event).sort(),
     ['conversation.updated', 'conversation.updated', 'message.new'])
-  assert.ok(published.every((entry) => JSON.stringify(entry.scopes) === JSON.stringify([{ kind: 'channel', channelId: dmId }])),
+  const dmScope = JSON.stringify([{ kind: 'channel', channelId: dmId }])
+  assert.ok(published.every((entry) => JSON.stringify(entry.scopes) === dmScope),
     'only the DM hears it')
 
   const retried = await move(chat.id, { to: 'new', title: 'Model reviews', clientRequestId })

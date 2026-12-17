@@ -70,7 +70,8 @@ export const visibleTriggerWhere = (viewerUserId: string | null): Prisma.AgentTr
     : { OR: [...teamTriggerWhere.OR, { config: { path: ['createdByUserId'], equals: viewerUserId } }] }
 
 const absentAt = (path: string[]): Prisma.AgentTriggerWhereInput => ({ config: { path, equals: Prisma.AnyNull } })
-const equalsAt = (path: string[], userId: string): Prisma.AgentTriggerWhereInput => ({ config: { path, equals: userId } })
+const equalsAt = (path: string[], userId: string): Prisma.AgentTriggerWhereInput =>
+  ({ config: { path, equals: userId } })
 
 /**
  * `triggerSetUpBy(trigger) === userId` as a query, for lists that page in
