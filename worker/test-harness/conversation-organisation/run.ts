@@ -49,7 +49,7 @@ if (!values.run) {
         total += 1
         try {
           const { calls, text, rounds, ended } = await runTurn(agent, entry)
-          const pass = verdict(entry.expect, calls)
+          const pass = verdict(entry.expect, { calls, ended })
           if (pass) passed += 1
           console.log(JSON.stringify({ case: entry.scenario.name, repeat: index, expect: entry.expect, pass, calls,
             rounds, ended, text: text.slice(0, 400) }))

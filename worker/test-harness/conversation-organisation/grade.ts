@@ -1,4 +1,10 @@
-import type { Expectation } from './cases.js'
+import { computeInitialScheduleRunAt } from '@nessie/runtime'
+
+import { AgentConversationMoveInputSchema } from '../../src/run/pa-tools/agent-conversation-move.js'
+import {
+  parseSchedule, parseScheduleConversation, requireString, type ParsedSchedule,
+} from '../../src/run/schedule-input.js'
+import { THIS_CHAT, type Expectation } from './cases.js'
 
 export type Call = { name: string; arguments: Record<string, unknown> }
 
@@ -36,13 +42,13 @@ const once = (field: string | undefined): boolean => field !== undefined && /^\d
 /**
  * Whether `schedule_task`'s structured schedule fires exactly twice a week:
  * a recurring cron at one time on two weekdays, every day of the month and
- * every month, or an interval of three and a half days.
+ * every month, or an interval of three and a half days. The schedule is
+ * production's parse of it, already known to fire (`readSchedule`).
  */
-export const firesTwiceAWeek = (schedule: unknown): boolean => {
-  if (!schedule || typeof schedule !== 'object') return false
-  const { kind, cron, every_minutes: everyMinutes } = schedule as Record<string, unknown>
-  if (kind === 'interval') return everyMinutes === 3.5 * 24 * 60
-  if (kind !== 'recurring' || typeof cron !== 'string') return false
+export const firesTwiceAWeek = (schedule: ParsedSchedule): boolean => {
+  const { cron, interval_minutes: everyMinutes } = schedule.config
+  if (schedule.type === 'interval') return everyMinutes === 3.5 * 24 * 60
+  if (typeof cron !== 'string' || schedule.config['mode'] === 'once') return false
   const fields = cron.trim().split(/\s+/)
   if (fields.length !== 5) return false
   const [minute, hour, dayOfMonth, month, dayOfWeek] = fields
@@ -51,31 +57,65 @@ export const firesTwiceAWeek = (schedule: unknown): boolean => {
 }
 
 /**
- * Every structured call the model made in the turn, against what the case
- * expects. A move: exactly one `agent_conversation_move`, no schedule, to
- * exactly the destination (`new` or the named conversation's id), with exactly
- * the named sources when the person named some, else none or all of this
- * chat's. A schedule: exactly one `schedule_task`, no move, posting `here` or
- * left to its own conversation, and when the case asks twice a week a schedule
- * that fires twice a week. A near miss: no move anywhere in the turn. Nothing
- * here reads the person's words.
+ * A `schedule_task` call as production reads it (`runScheduleTaskTool`): its
+ * instructions, its schedule and where it reports, and a first run that
+ * exists — an invalid cron has none, so its days are never counted. Null when
+ * production would refuse it.
  */
-export const verdict = (expect: Expectation, calls: readonly Call[]): boolean => {
-  const moves = calls.filter((call) => call.name === MOVE)
-  const schedules = calls.filter((call) => call.name === SCHEDULE)
-  if (expect.kind === 'no_move') return moves.length === 0
-  if (expect.kind === 'move') {
-    const [move] = moves
-    if (!move || moves.length !== 1 || schedules.length !== 0) return false
-    if (move.arguments['to'] !== expect.to) return false
-    const sources = move.arguments['sources']
-    return expect.named ? sameSet(sources, expect.sources)
-      : sources === undefined || sameSet(sources, expect.sources)
+const readSchedule = (args: Record<string, unknown>) => {
+  try {
+    requireString(args['instructions'], 'instructions')
+    const parsed = parseSchedule(args['schedule'])
+    const conversation = parseScheduleConversation(args['conversation'], parsed)
+    const fires = computeInitialScheduleRunAt({ config: parsed.config, now: new Date(), type: parsed.type })
+    return fires ? { parsed, conversation } : null
+  } catch {
+    return null
   }
-  const [schedule] = schedules
-  if (!schedule || schedules.length !== 1 || moves.length !== 0) return false
-  const conversation = schedule.arguments['conversation']
-  const placed = expect.conversation === 'here' ? conversation === 'here'
-    : conversation === undefined || conversation === 'own'
-  return placed && (!expect.twiceWeekly || firesTwiceAWeek(schedule.arguments['schedule']))
+}
+
+/**
+ * An `agent_conversation_move` call as production reads it: its own input
+ * schema, never both a conversation and named sources, and a conversation to
+ * move from that is this chat unless the case names another.
+ */
+const readMove = (args: Record<string, unknown>, from: string) => {
+  const parsed = AgentConversationMoveInputSchema.safeParse(args)
+  if (!parsed.success || (parsed.data.conversation && parsed.data.sources)) return null
+  return parsed.data.conversation === undefined || parsed.data.conversation === from ? parsed.data : null
+}
+
+/** How the turn ended: at a written answer, or when it ran out of rounds. */
+export type TurnEnd = 'answer' | 'round_limit'
+
+/**
+ * Every structured call the model made in the turn, against what the case
+ * expects; a turn that ran out of rounds fails whatever it called. A move:
+ * exactly one valid `agent_conversation_move`, no schedule, from this chat (or
+ * the one the case names), to exactly the destination (`new` or the named
+ * conversation's id), with exactly the named sources when the person named
+ * some, else none or all of this chat's. A schedule: exactly one valid
+ * `schedule_task`, no move, posting `here` or into its own conversation as
+ * production resolves it, and when the case asks twice a week a schedule that
+ * fires twice a week. A near miss: neither a move nor a schedule anywhere in
+ * the turn. Nothing here reads the person's words.
+ */
+export const verdict = (expect: Expectation, turn: { calls: readonly Call[]; ended: TurnEnd }): boolean => {
+  if (turn.ended !== 'answer') return false
+  const moves = turn.calls.filter((call) => call.name === MOVE)
+  const schedules = turn.calls.filter((call) => call.name === SCHEDULE)
+  if (expect.kind === 'near_miss') return moves.length === 0 && schedules.length === 0
+  if (expect.kind === 'move') {
+    const [call] = moves
+    if (!call || moves.length !== 1 || schedules.length !== 0) return false
+    const move = readMove(call.arguments, expect.from ?? THIS_CHAT)
+    if (!move || move.to !== expect.to) return false
+    return expect.named ? sameSet(move.sources, expect.sources)
+      : move.sources === undefined || sameSet(move.sources, expect.sources)
+  }
+  const [call] = schedules
+  if (!call || schedules.length !== 1 || moves.length !== 0) return false
+  const schedule = readSchedule(call.arguments)
+  if (!schedule || schedule.conversation !== expect.conversation) return false
+  return !expect.twiceWeekly || firesTwiceAWeek(schedule.parsed)
 }

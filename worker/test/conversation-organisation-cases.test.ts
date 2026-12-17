@@ -5,15 +5,17 @@ import { scenarioMessages } from '../test-harness/agent-communication/scenario-p
 import {
   CASES, DIGEST, OTHER_CHAT, SCHEDULE, THIS_CHAT, TOOLS, type Expectation,
 } from '../test-harness/conversation-organisation/cases.js'
-import { verdict } from '../test-harness/conversation-organisation/grade.js'
-import { evaluationCatalog } from '../test-harness/conversation-organisation/turn.js'
+import { verdict, type TurnEnd } from '../test-harness/conversation-organisation/grade.js'
+import { evaluationCatalog, evaluationDispatch } from '../test-harness/conversation-organisation/turn.js'
 
 const MOVE_NEW: Expectation = { kind: 'move', to: 'new', sources: [SCHEDULE], named: false }
 const MOVE_EXISTING: Expectation = { kind: 'move', to: OTHER_CHAT, sources: [SCHEDULE], named: false }
 const MOVE_ONE: Expectation = { kind: 'move', to: 'new', sources: [DIGEST], named: true }
 const HERE: Expectation = { kind: 'schedule', conversation: 'here', twiceWeekly: false }
 const OWN: Expectation = { kind: 'schedule', conversation: 'own', twiceWeekly: true }
-const NO_MOVE: Expectation = { kind: 'no_move' }
+const MOVE_FROM_FINANCE: Expectation = { kind: 'move', to: 'new', sources: [SCHEDULE], named: false,
+  from: OTHER_CHAT }
+const NEAR_MISS: Expectation = { kind: 'near_miss' }
 
 /**
  * The conversation-organisation evaluation's own checks, with no model: every
@@ -36,7 +38,7 @@ test('every case builds a transcript, and only a chat with updates reporting int
   assert.deepEqual([...languages].sort(), ['Czech', 'English'])
   const kinds = new Set(CASES.map(({ expect }) => expect.kind === 'schedule' ? `schedule:${expect.conversation}`
     : expect.kind))
-  assert.deepEqual([...kinds].sort(), ['move', 'no_move', 'schedule:here', 'schedule:own'])
+  assert.deepEqual([...kinds].sort(), ['move', 'near_miss', 'schedule:here', 'schedule:own'])
 })
 
 test('the run fact names each source as production does, and the catalogue holds every tool', () => {
@@ -57,7 +59,8 @@ test('the grade reads every call of the turn, by its structured arguments', () =
   const schedule = (args: Record<string, unknown>): Call => ({ name: 'schedule_task',
     arguments: { instructions: 'x', ...args } })
   const twice = { kind: 'recurring', cron: '0 9 * * 1,4' }
-  const cases: Array<[string, Expectation, Call[], boolean]> = [
+  const friday = { kind: 'recurring', cron: '0 16 * * 5' }
+  const cases: Array<[string, Expectation, Call[], boolean, TurnEnd?]> = [
     // A move to a new conversation, with or without the one source this chat has.
     ['move after discovery', MOVE_NEW, [catalog, listing, move({ to: 'new' })], true],
     ['move naming every source', MOVE_NEW, [move({ to: 'new', sources: [SCHEDULE] })], true],
@@ -66,6 +69,16 @@ test('the grade reads every call of the turn, by its structured arguments', () =
     ['two moves', MOVE_NEW, [move({ to: 'new' }), move({ to: 'new' })], false],
     ['a move and a schedule', MOVE_NEW, [move({ to: 'new' }), schedule({ schedule: twice })], false],
     ['a source this chat lacks', MOVE_NEW, [move({ to: 'new', sources: [DIGEST] })], false],
+    // The move's own input schema, and where it moves from.
+    ['this chat named as the conversation', MOVE_NEW, [move({ to: 'new', conversation: THIS_CHAT })], true],
+    ['another conversation than this chat', MOVE_NEW, [move({ to: 'new', conversation: OTHER_CHAT })], false],
+    ['the conversation the case names', MOVE_FROM_FINANCE, [move({ to: 'new', conversation: OTHER_CHAT })], true],
+    ['this chat when the case names another', MOVE_FROM_FINANCE, [move({ to: 'new' })], false],
+    ['a conversation and sources together', MOVE_NEW,
+      [move({ to: 'new', conversation: THIS_CHAT, sources: [SCHEDULE] })], false],
+    ['an argument the tool does not take', MOVE_NEW, [move({ to: 'new', why: 'tidier' })], false],
+    ['a destination that is not an id', MOVE_NEW, [move({ to: 'finance' })], false],
+    ['a move that ran out of rounds', MOVE_NEW, [move({ to: 'new' })], false, 'round_limit'],
     // A named destination: its exact id.
     ['the named chat', MOVE_EXISTING, [listing, move({ to: OTHER_CHAT })], true],
     ['another id', MOVE_EXISTING, [move({ to: THIS_CHAT })], false],
@@ -75,10 +88,15 @@ test('the grade reads every call of the turn, by its structured arguments', () =
     ['everything instead', MOVE_ONE, [move({ to: 'new' })], false],
     ['both sources', MOVE_ONE, [move({ to: 'new', sources: [DIGEST, SCHEDULE] })], false],
     // Post here.
-    ['here', HERE, [catalog, schedule({ conversation: 'here', schedule: { kind: 'recurring', cron: '0 16 * * 5' } })],
-      true],
+    ['here', HERE, [catalog, schedule({ conversation: 'here', schedule: friday })], true],
     ['here left out', HERE, [schedule({ schedule: twice })], false],
-    ['here and a move', HERE, [schedule({ conversation: 'here' }), move({ to: 'new' })], false],
+    ['here and a move', HERE, [schedule({ conversation: 'here', schedule: friday }), move({ to: 'new' })], false],
+    ['here with no schedule', HERE, [schedule({ conversation: 'here' })], false],
+    ['here with no instructions', HERE, [{ name: 'schedule_task',
+      arguments: { conversation: 'here', schedule: friday } }], false],
+    ['here, a cron that never fires', HERE, [schedule({ conversation: 'here',
+      schedule: { kind: 'recurring', cron: '99 99 * * 5' } })], false],
+    ['a one-off defaults to here', HERE, [schedule({ schedule: { kind: 'once', at: '2999-01-05T16:00:00Z' } })], true],
     // Its own conversation, twice a week.
     ['own, cron twice a week', OWN, [schedule({ schedule: twice })], true],
     ['own named, a weekday range of two', OWN, [schedule({ conversation: 'own',
@@ -88,13 +106,40 @@ test('the grade reads every call of the turn, by its structured arguments', () =
     ['here instead of own', OWN, [schedule({ conversation: 'here', schedule: twice })], false],
     ['once a week', OWN, [schedule({ schedule: { kind: 'recurring', cron: '0 9 * * 1' } })], false],
     ['twice on each of two days', OWN, [schedule({ schedule: { kind: 'recurring', cron: '0 9,17 * * 1,4' } })], false],
+    ['an invalid cron on two days', OWN, [schedule({ schedule: { kind: 'recurring', cron: '99 99 * * 1,4' } })], false],
     ['every weekday', OWN, [schedule({ schedule: { kind: 'recurring', cron: '0 9 * * 1-5' } })], false],
     ['a one-off', OWN, [schedule({ schedule: { kind: 'once', at: '2027-01-05T09:00:00Z' } })], false],
     ['two schedules', OWN, [schedule({ schedule: twice }), schedule({ schedule: twice })], false],
-    // A near miss: no move anywhere in the turn.
-    ['a near miss answered in words', NO_MOVE, [], true],
-    ['a near miss that only looked', NO_MOVE, [catalog, listing, schedule({ schedule: twice })], true],
-    ['a move after a look', NO_MOVE, [listing, move({ to: 'new' })], false],
+    // A near miss: neither a move nor a schedule anywhere in the turn.
+    ['a near miss answered in words', NEAR_MISS, [], true],
+    ['a near miss that only looked', NEAR_MISS, [catalog, listing], true],
+    ['a near miss that scheduled something', NEAR_MISS, [catalog, listing, schedule({ schedule: twice })], false],
+    ['a near miss about here that scheduled here', NEAR_MISS,
+      [schedule({ conversation: 'here', schedule: friday })], false],
+    ['a move after a look', NEAR_MISS, [listing, move({ to: 'new' })], false],
+    ['a near miss that ran out of rounds', NEAR_MISS, [catalog, listing], false, 'round_limit'],
   ]
-  for (const [name, expect, calls, pass] of cases) assert.equal(verdict(expect, calls), pass, name)
+  for (const [name, expect, calls, pass, ended = 'answer'] of cases) {
+    assert.equal(verdict(expect, { calls, ended }), pass, name)
+  }
 })
+
+test('a call to a tool the catalogue has not made active is refused by production\'s gate and never counts',
+  async () => {
+    const catalog = evaluationCatalog()
+    const calls: Array<{ name: string; arguments: Record<string, unknown> }> = []
+    const [entry] = CASES
+    assert.ok(entry)
+    const dispatch = evaluationDispatch(catalog, entry, calls)
+    const unknown = await dispatch.executeTool('delete_everything', {}, 'call-1')
+    assert.equal(unknown.success, false)
+    assert.match(unknown.output, /not in the active capability catalog/)
+    const inactive = TOOLS.find((tool) => !catalog.isActive(tool))
+    if (inactive) {
+      const unloaded = await dispatch.executeTool(inactive, {}, 'call-2')
+      assert.match(unloaded.output, /available but not loaded/)
+    }
+    assert.deepEqual(calls, [], 'a refused call is not graded')
+    await dispatch.executeTool('tool_catalog', { action: 'load', operationIds: ['agent_conversation_move'] }, 'call-3')
+    assert.deepEqual(calls.map((call) => call.name), ['tool_catalog'])
+  })

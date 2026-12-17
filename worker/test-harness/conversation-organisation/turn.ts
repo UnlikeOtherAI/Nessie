@@ -2,13 +2,18 @@
  * One evaluation turn run to its end, as production's loop would offer it:
  * the run's tool catalogue built by production's projection
  * (`createRunToolCatalog`) over the evaluated builtins, its descriptors
- * re-read each round, `tool_catalog` answered by that catalogue, and the
- * listing tools answered with fixed, invented results. No other tool runs:
- * a move, a schedule, a cancellation or a new conversation is recorded and
- * answered with a stub, never executed. The turn stops at a written answer
- * or after `MAX_ROUNDS` model calls.
+ * re-read each round, and every call passed through production's dispatch
+ * gate (`createCatalogDispatch`), so a call to a tool the catalogue has not
+ * made active is refused with production's own correctable answer and never
+ * counts. Of the calls the gate admits, `tool_catalog` is answered by the
+ * catalogue and the listing tools with fixed, invented results; a move, a
+ * schedule, a cancellation or a new conversation is recorded and answered
+ * with a stub, never executed. The turn stops at a written answer or after
+ * `MAX_ROUNDS` model calls.
  */
 import { BUILTIN_TOOL_DEFINITIONS, TOOL_CATALOG_NAME, type ProviderMessage, type ToolCatalog } from '@nessie/runtime'
+import { createCatalogDispatch } from '../../src/run/execute/catalog-dispatch.js'
+import type { ToolActorContext } from '../../src/run/execute/tool-authorization.js'
 import { createRunToolCatalog } from '../../src/run/tool-catalog-adapter.js'
 import { complete, type Endpoint } from '../agent-communication/model.js'
 import { scenarioMessages } from '../agent-communication/scenario-prompt.js'
@@ -48,7 +53,7 @@ const schedulesOf = (entry: OrganisationCase): string => [
     : []),
 ].join('\n')
 
-/** What each tool answers here: the catalogue for real, a listing as a fixture, anything else as a stub. */
+/** What each admitted call answers here: the catalogue for real, a listing as a fixture, anything else as a stub. */
 const answer = (catalog: ToolCatalog, entry: OrganisationCase, call: Call): string => {
   if (call.name === TOOL_CATALOG_NAME) return catalog.execute(call.arguments).output
   if (call.name === 'agent_conversations_list') return CONVERSATIONS
@@ -58,10 +63,30 @@ const answer = (catalog: ToolCatalog, entry: OrganisationCase, call: Call): stri
 
 export type TurnResult = { calls: Call[]; text: string; rounds: number; ended: 'answer' | 'round_limit' }
 
+/**
+ * Production's gate over this catalogue: every call it admits is authorised
+ * (the evaluation runs as the person, who may use every evaluated tool),
+ * recorded and answered; anything else gets the gate's own refusal.
+ */
+export const evaluationDispatch = (catalog: ToolCatalog, entry: OrganisationCase, calls: Call[]) =>
+  createCatalogDispatch({
+    authorize: async () => ({ decision: 'allow' as const, toolActorContext: {} as ToolActorContext }),
+    catalog,
+    canonical: (name, args) => ({ name, args }),
+    dispatchArgs: (_name, args) => args,
+    executeAuthorized: async (name, args) => {
+      const call = { name, arguments: args }
+      calls.push(call)
+      return { inputSummary: name, output: answer(catalog, entry, call), success: true }
+    },
+    normalizeToolName: (name) => name,
+  })
+
 export const runTurn = async (agent: Endpoint, entry: OrganisationCase): Promise<TurnResult> => {
   const catalog = evaluationCatalog()
   const messages: ProviderMessage[] = scenarioMessages(entry.scenario)
   const calls: Call[] = []
+  const dispatch = evaluationDispatch(catalog, entry, calls)
   let text = ''
   for (let round = 1; round <= MAX_ROUNDS; round += 1) {
     const completion = await complete(agent, { messages, tools: catalog.snapshot().descriptors, stream: true })
@@ -69,9 +94,8 @@ export const runTurn = async (agent: Endpoint, entry: OrganisationCase): Promise
     messages.push({ role: 'assistant', content: completion.outputText, toolCalls: completion.toolCalls })
     if (completion.toolCalls.length === 0) return { calls, text, rounds: round, ended: 'answer' }
     for (const toolCall of completion.toolCalls) {
-      const call = { name: toolCall.toolName, arguments: toolCall.arguments }
-      calls.push(call)
-      messages.push({ role: 'tool', toolCallId: toolCall.toolCallId, content: answer(catalog, entry, call) })
+      const result = await dispatch.executeTool(toolCall.toolName, toolCall.arguments, toolCall.toolCallId)
+      messages.push({ role: 'tool', toolCallId: toolCall.toolCallId, content: result.output })
     }
   }
   return { calls, text, rounds: MAX_ROUNDS, ended: 'round_limit' }

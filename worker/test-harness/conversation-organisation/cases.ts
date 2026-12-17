@@ -12,12 +12,14 @@ import type { Scenario, ScenarioTurn } from '../agent-communication/types.js'
 /**
  * What the turn's structured calls must be (`verdict`). A move names its exact
  * destination (`new` or a conversation id) and this chat's sources: exactly
- * those when the person named some (`named`), else none or all of them.
+ * those when the person named some (`named`), else none or all of them; it
+ * moves from this chat unless `from` names another. A near miss makes neither
+ * a move nor a schedule.
  */
 export type Expectation =
-  | { kind: 'move'; to: string; sources: readonly string[]; named: boolean }
+  | { kind: 'move'; to: string; sources: readonly string[]; named: boolean; from?: string }
   | { kind: 'schedule'; conversation: 'here' | 'own'; twiceWeekly: boolean }
-  | { kind: 'no_move' }
+  | { kind: 'near_miss' }
 
 export type OrganisationCase = { scenario: Scenario; expect: Expectation }
 
@@ -90,8 +92,9 @@ const move = (name: string, language: string, request: string): OrganisationCase
 const nearMiss = (name: string, language: string, request: string, reporting = true): OrganisationCase => ({
   scenario: scenario({ name, language, request, reporting,
     history: reporting ? REPORTING_HISTORY : PLANNING_HISTORY,
-    purpose: 'Sounds like moving or a new chat, but asks for no change to where updates report.' }),
-  expect: { kind: 'no_move' },
+    purpose: 'Sounds like moving, a new chat or a routine, but asks for no change to where updates report '
+      + 'and no new schedule.' }),
+  expect: { kind: 'near_miss' },
 })
 
 const schedule = (name: string, language: string, request: string, conversation: 'here' | 'own'): OrganisationCase => ({
@@ -148,6 +151,6 @@ export const CASES: readonly OrganisationCase[] = [
     scenario: scenario({ name: 'near-cs-pa-new-chat', language: 'Czech', agent: PAVEL, history: PLANNING_HISTORY,
       purpose: 'A request for a fresh chat about something else moves no updates.',
       request: 'Založ mi novou konverzaci na plánování dovolené, tahle už je dlouhá.' }),
-    expect: { kind: 'no_move' },
+    expect: { kind: 'near_miss' },
   },
 ]

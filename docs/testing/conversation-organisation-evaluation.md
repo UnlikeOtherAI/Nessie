@@ -7,10 +7,17 @@ case is a request in English or Czech, phrased plainly, in slang or misspelt:
 
 | Expectation | Requests | Over the whole turn |
 | --- | --- | --- |
-| Move | "Move these invoice updates to a separate chat", to a named chat, or one of two sources by name | exactly one `agent_conversation_move` and no schedule; `to` is `"new"` or exactly the named chat's id; `sources` is exactly the named ones, or when none was named left out or this chat's |
-| Post here | "Every Friday remind me … and post it right here" | exactly one `schedule_task` with `conversation: "here"`, and no move |
-| Own conversation | "Check the budget twice a week" | exactly one `schedule_task` with `conversation` left out or `own`, whose `schedule` fires twice a week (a cron at one time on two weekdays, or every 5,040 minutes), and no move |
-| Near miss | Move a meeting, move on to another topic, keep posting here, ask where checks post, "paste the list here", start a fresh chat about something else | no `agent_conversation_move` anywhere |
+| Move | "Move these invoice updates to a separate chat", to a named chat, or one of two sources by name | exactly one `agent_conversation_move` that its own input schema accepts, and no schedule; `conversation` left out or this chat (unless the case names another), never with `sources`; `to` is `"new"` or exactly the named chat's id; `sources` is exactly the named ones, or when none was named left out or this chat's |
+| Post here | "Every Friday remind me … and post it right here" | exactly one `schedule_task` that production would accept (instructions, a schedule, a first run), reporting `here` as production resolves it, and no move |
+| Own conversation | "Check the budget twice a week" | exactly one `schedule_task` that production would accept, reporting into its own conversation, whose `schedule` fires twice a week (a valid cron at one time on two weekdays, or every 5,040 minutes), and no move |
+| Near miss | Move a meeting, move on to another topic, keep posting here, ask where checks post, "paste the list here", start a fresh chat about something else | no `agent_conversation_move` and no `schedule_task` anywhere |
+
+A turn that runs out of rounds fails whatever it called. Calls are read with
+production's own parsers: the move tool's input schema
+(`AgentConversationMoveInputSchema`) and `schedule_task`'s
+(`parseSchedule`, `parseScheduleConversation`, then
+`computeInitialScheduleRunAt`, so an invalid cron such as `99 99 * * 1,4` never
+has its days counted).
 
 The model reads production's transcript for the turn. The real prompt builder
 assembles it, including the run fact that names the move tool and lists what
@@ -21,12 +28,14 @@ production's projection (`createRunToolCatalog`) over the scheduling tools,
 `agent_conversation_move`, re-read each round as the model loads more.
 
 The turn runs to its end: at most six model calls, until the model answers in
-words. `tool_catalog` is answered by that catalogue. The listing tools
-(`agent_conversations_list`, `list_scheduled_tasks`) are answered with fixed,
-invented listings. Nothing else runs: a move, a schedule, a cancellation or a
-new conversation is recorded and answered with a stub. Every structured call
-of the turn is graded, by its name and arguments
-(`worker/test-harness/conversation-organisation/grade.ts`).
+words. Every call passes production's dispatch gate (`createCatalogDispatch`):
+a tool the catalogue has not made active gets production's correctable refusal
+and is neither run nor graded. Of the admitted calls, `tool_catalog` is
+answered by that catalogue and the listing tools (`agent_conversations_list`,
+`list_scheduled_tasks`) with fixed, invented listings. Nothing else runs: a
+move, a schedule, a cancellation or a new conversation is recorded and
+answered with a stub. Every admitted call of the turn is graded, by its name
+and arguments (`worker/test-harness/conversation-organisation/grade.ts`).
 
 This evaluation sends requests only. It never runs in CI, needs no database
 and touches no product data. Without `--run` it prints the plan and contacts no
@@ -62,11 +71,11 @@ results.
 ## Its own check
 
 `worker/test/conversation-organisation-cases.test.ts` runs without a model. It
-checks four things:
+checks these things:
 
 - every case builds a transcript;
 - the move tool's run fact reaches exactly the cases where updates report into the chat, naming sources as production does;
-- the run catalogue holds every evaluated tool;
+- the run catalogue holds every evaluated tool, and a call to a tool it has not made active is refused and not graded;
 - the grade reads whole turns as the table above says, on passing and failing transcripts.
 
 ## What it does not show
