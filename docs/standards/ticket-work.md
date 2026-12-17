@@ -192,10 +192,11 @@ them, never the model.
   which finds or opens the DM's project conversation (`ensureBoundConversation`,
   under its advisory lock) and writes one `assistant` message with id
   `ticketWorkCardMessageId(workId, threadId)`: ``Started work on `<title>`
-  (<key>) on <board> in <project>. I'll post progress in the ticket's work
-  thread.`` The title is data: one line, cut at 120 characters, in a code span
-  whose own backticks become quotes (`ticketTitleSpan`), in the card and in
-  every piece of news. `<project>` and `<board>` are the ticket's current ones.
+  (<key>) on `<board>` in `<project>`. I'll post progress in the ticket's work
+  thread.`` The title, board and project names are data: each one line, cut at
+  120 characters, in a code span whose own backticks become quotes, in the card
+  and the title in every piece of news. `<project>` and `<board>` are the
+  ticket's current ones, read under the ticket's row lock with its title and key.
   `metadata.ticketWorkStarted = {schemaVersion: 1, workId, taskId}` is the
   `TicketWorkStarted` card's pointer ([agent cards](agent-cards.md)). It carries
   the basis of the work's project and the ticket's, plus the agent's for a

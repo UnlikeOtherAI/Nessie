@@ -33,15 +33,19 @@ const TITLE_MAX_CHARS = 120
 type Tx = Prisma.TransactionClient
 
 /**
- * A ticket's title as the card and its news show it: data, never markdown.
- * One line, cut short, in a code span (its own backticks become quotes), so
- * a title can neither format nor link anything.
+ * A name the card and its news show (a ticket's title, a board's, a
+ * project's): data, never markdown. One line, cut short, in a code span (its
+ * own backticks become quotes), so it can neither format nor link anything.
+ * Null when there is nothing to show.
  */
-export const ticketTitleSpan = (title: string | null): string => {
-  const line = (title ?? '').replace(/\s+/g, ' ').replace(/`/g, '\'').trim()
+const dataSpan = (text: string | null): string | null => {
+  const line = (text ?? '').replace(/\s+/g, ' ').replace(/`/g, '\'').trim()
   const cut = line.length > TITLE_MAX_CHARS ? `${line.slice(0, TITLE_MAX_CHARS - 1).trimEnd()}…` : line
-  return cut ? `\`${cut}\`` : 'an untitled ticket'
+  return cut ? `\`${cut}\`` : null
 }
+
+/** A ticket's title as the card and its news show it (`dataSpan`). */
+export const ticketTitleSpan = (title: string | null): string => dataSpan(title) ?? 'an untitled ticket'
 
 /** What the card says, and what the agent later reads it as: never words of the agent's own. */
 export const ticketWorkStartedText = (input: {
@@ -52,7 +56,9 @@ export const ticketWorkStartedText = (input: {
 }): string => {
   const key = input.externalKey?.trim()
   const ticket = [ticketTitleSpan(input.title), key ? `(${key})` : null].filter(Boolean).join(' ')
-  const place = input.boardName ? `on ${input.boardName} in ${input.projectName}` : `in ${input.projectName}`
+  const project = dataSpan(input.projectName) ?? 'its project'
+  const board = dataSpan(input.boardName)
+  const place = board ? `on ${board} in ${project}` : `in ${project}`
   return `Started work on ${ticket} ${place}. I'll post progress in the ticket's work thread.`
 }
 

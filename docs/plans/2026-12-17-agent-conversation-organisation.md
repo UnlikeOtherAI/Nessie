@@ -150,7 +150,8 @@ conversation** per (DM, agent, project), created on first use:
   derive from the work and the event. Picking up work in a private agent's home queues the card
   whoever started it; a shared agent's unprompted work queues nothing. A card written before this
   change, in General with `id = work.id`, stays the card while it is in the same DM. A card the
-  person deleted mutes that work's news in the DM. Titles are data: one line in a code span.
+  person deleted mutes that work's news in the DM. Titles, board and project names are data: one line
+  in a code span.
 - **The news.** It asked a question (posted only while that question is still open), it is
   stuck where only a person can clear it, it finished or was cancelled: a reply under that card.
   The existing "merged" notice goes the same way. Bulk teardowns (a trigger switched off, machine
