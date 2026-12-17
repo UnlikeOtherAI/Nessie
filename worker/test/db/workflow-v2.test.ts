@@ -6,6 +6,7 @@ import { recordUnitReview, refreshUnitChecks } from '../../src/run/workflow-unit
 import { executeWorkflowV2 } from '../../src/control/workflow-v2.js'
 import { deliverAuthorizedSignal, dispatchWorkflowTicketEvent } from '../../src/control/workflow-ticket-events.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
+import { runTriggerContributorsAreCurrent } from '@nessie/db'
 import { workflowStarter } from '@nessie/schemas'
 import { guardWorkflowMove, moveProjectTaskToColumn, WorkflowMoveBlocked, workflowCommand,
   type WorkflowMovePolicy } from '@nessie/team-admin'
@@ -270,7 +271,7 @@ runDatabaseTest('pinned child approval and notification use one private DM, incl
   await db.project.update({ where: { id: projectId }, data: { teamId } })
   const actorContext = await prepareWorkflowLocalActor(db, seed)
   const pa = await db.agent.create({ data: { name: 'Assistant', organizationId, systemManaged: true,
-    agentKind: 'personal_assistant', projectId, teamId } })
+    agentKind: 'personal_assistant', surfacePolicy: 'dm_only', delegationMode: 'act_as_requesting_user', projectId, teamId } })
   const publish = async (name: string, graph: ReturnType<typeof workflowStarter>) => {
     const row = await workflowCommand(db, actorContext, 'workflow_create',
       { name, graph, idempotencyKey: randomUUID() }, () => {}) as { id: string; version: number }
@@ -333,6 +334,11 @@ runDatabaseTest('agent dispatch reserves its ordinary run slot and observes the 
   const pending = await dispatch(run.version)
   assert.equal(pending.status, 'waiting', JSON.stringify(pending.cursor))
   const receipt = await db.run.findFirstOrThrow({ where: { agentId: agent.id } })
+  assert.equal(await runTriggerContributorsAreCurrent(db, receipt.id), true)
+  assert.equal(await runTriggerContributorsAreCurrent(db, receipt.id, { messageId: randomUUID() }), false)
+  await db.workflowInstallationV2.update({ where: { id: installation.id }, data: { revokedAt: new Date() } })
+  assert.equal(await runTriggerContributorsAreCurrent(db, receipt.id), false)
+  await db.workflowInstallationV2.update({ where: { id: installation.id }, data: { revokedAt: null } })
   const stillPending = await dispatch(pending.version)
   assert.equal(stillPending.status, 'waiting')
   await db.run.update({ where: { id: receipt.id }, data: { status: 'completed' } })

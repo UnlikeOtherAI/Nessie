@@ -130,7 +130,7 @@ export async function executeWorkflowV2(input: Dispatch) {
         }
         if (node.type === 'agent') return dispatchWorkflowAgent({
           db: prisma, actor: actorContext, node, messageId: delivery('agent'), prompt: await render(node.prompt),
-          document, projectIds: [...sources],
+          document, projectIds: [...sources], workflow: { runId: id, version, path: frame.path.join('/') },
         })
         if (node.type === 'board_action' && node.action === 'create_ticket') {
           const board = node.boardId && await prisma.board.findFirst({ where: {

@@ -138,7 +138,10 @@ Read-only reviewers do not reserve writer slots. A unitless reservation,
 including an ambiguous older launch, blocks every new unit of its ticket.
 Neither a new head nor a review request releases a writer. Return changes
 to its existing session and keep the independent publication and archive
-checks in force through Done.
+checks in force through Done. For a work unit, a legacy trigger's earlier
+end column cannot retire the writer. A Done column ends the assignment and
+the ordinary reconciliation sweep verifies archival before release. Explicit
+withdrawal, revoked access and archival still stop work.
 
 ## Workflow requests and evidence
 

@@ -11,6 +11,7 @@ type Input = {
   actor: AuthorizedActionContext
   node: Extract<WorkflowNodeV2, { type: 'agent' }>
   messageId: string
+  workflow: { runId: string; version: number; path: string }
   prompt: string
   document: Record<string, unknown>
   projectIds: string[]
@@ -73,7 +74,7 @@ export async function dispatchWorkflowAgent(input: Input): Promise<WorkflowNodeR
       authorizerOrigin: actor.actionContext.authorizerOrigin,
     })
     const { runId } = await startAgentRun(tx, {
-      actorContext, agentId, channelId, messageId, organizationId, threadId, purpose: node.title,
+      actorContext, agentId, channelId, messageId, organizationId, threadId, purpose: node.title, workflow: input.workflow,
     })
     return { state: 'waiting', outcome: 'agent_running', output: { runId } }
   })
