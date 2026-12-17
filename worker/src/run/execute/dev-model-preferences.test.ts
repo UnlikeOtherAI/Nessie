@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { ALL_BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import {
   aggregateCatalogModels,
   compileDevModelPreferencesPrompt,
@@ -55,36 +55,36 @@ test('shouldInjectDevModelPreferences gates strictly on CTO/Dev coding reach or 
 
   // Item 4: Real tool-policy resolution — ordinary agents get `dev_t3_readiness` by default,
   // so `{}`, `{ dev_machines: true }`, and readiness-only policies MUST NOT inject the table!
-  const allEnabled = new Set(ALL_BUILTIN_TOOL_DEFINITIONS.map((d) => d.id))
-  const emptyPolicyTools = resolveAgentTools(allEnabled, ALL_BUILTIN_TOOL_DEFINITIONS, {}, null, 'shared').allowedIds
+  const allEnabled = new Set(BUILTIN_TOOL_DEFINITIONS.map((d) => d.id))
+  const emptyPolicyTools = resolveAgentTools(allEnabled, BUILTIN_TOOL_DEFINITIONS, {}, null, 'shared').allowedIds
   assert.equal(emptyPolicyTools.has('dev_t3_readiness'), true, 'sanity: readiness is granted by default')
   assert.equal(
     shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: emptyPolicyTools }),
     false,
   )
   const devMachinesPolicyTools = resolveAgentTools(
-    allEnabled, ALL_BUILTIN_TOOL_DEFINITIONS, { dev_machines: true }, null, 'shared',
+    allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_machines: true }, null, 'shared',
   ).allowedIds
   assert.equal(
     shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: devMachinesPolicyTools }),
     false,
   )
   const readinessOnlyTools = resolveAgentTools(
-    allEnabled, ALL_BUILTIN_TOOL_DEFINITIONS, { dev_t3_readiness: true }, null, 'shared',
+    allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_t3_readiness: true }, null, 'shared',
   ).allowedIds
   assert.equal(
     shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: readinessOnlyTools }),
     false,
   )
   const launchGrantedTools = resolveAgentTools(
-    allEnabled, ALL_BUILTIN_TOOL_DEFINITIONS, { dev_thread_start: true }, null, 'shared',
+    allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_thread_start: true }, null, 'shared',
   ).allowedIds
   assert.equal(
     shouldInjectDevModelPreferences({ ...baseContext, resolvedToolIds: launchGrantedTools }),
     true,
   )
   const paTools = resolveAgentTools(
-    allEnabled, ALL_BUILTIN_TOOL_DEFINITIONS, { dev_thread_start: true }, null, 'personal_assistant',
+    allEnabled, BUILTIN_TOOL_DEFINITIONS, { dev_thread_start: true }, null, 'personal_assistant',
   ).allowedIds
   assert.equal(
     shouldInjectDevModelPreferences({
