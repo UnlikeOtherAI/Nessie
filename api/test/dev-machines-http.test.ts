@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 import test from 'node:test'
+import { setTimeout as delay } from 'node:timers/promises'
 import Fastify from 'fastify'
 import { leaseTestPrisma, seedLeaseWorld } from '../../packages/executor-manage/test/lease-fixture.js'
-import { setT3SessionList } from '@nessie/executor-manage'
+import { canonicalExecutorPayload, reportExecutorHeartbeat, setT3SessionList } from '@nessie/executor-manage'
+import type { T3SessionsReport } from '@nessie/schemas'
 import { encryptExecutorCommandJson, executorCommandDigest } from '../../packages/executor-manage/src/executor-command-codec.js'
 import { registerDevMachineRoutes } from '../src/routes/dev-machines.js'
 import { registerDevPlacementRoutes } from '../src/routes/dev-placement.js'
@@ -65,6 +67,40 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
       ciphertext: encryptExecutorCommandJson(deps.encryptionKeyRing, { key: feed.key, snapshot: withoutGroups }),
     } })
     assert.deepEqual((await organize()).json().data, { ok: false, code: 'groups_unsupported' })
+
+    // Drive the same signed heartbeat that delivers commands to a paired computer.
+    const keys = generateKeyPairSync('ed25519')
+    const machine = await prisma.executor.update({ where: { id: world.executorId }, data: {
+      machinePublicKey: keys.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'),
+    } })
+    let lastHeartbeat = +at
+    const heartbeat = (t3Sessions: T3SessionsReport) => {
+      lastHeartbeat = Math.max(Date.now(), lastHeartbeat + 1)
+      const payload = { executorId: world.executorId, connectionEpoch: machine.activeConnectionEpoch.toString(),
+        observedAt: new Date(lastHeartbeat).toISOString(), t3Sessions }
+      const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', payload)),
+        keys.privateKey).toString('base64url')
+      return reportExecutorHeartbeat(prisma, { ...payload, signature }, new Date(), deps.encryptionKeyRing)
+    }
+    const pending = app.inject({ url: url + '/t3-sessions/local-thread/organize', method: 'POST',
+      payload: { action: 'pin' } }).then(response => response.json().data)
+    try {
+      for (let attempt = 0; attempt < 100; attempt++) {
+        if (await prisma.executorT3SessionFeed.count({ where: { executorId: world.executorId, organizeId: { not: null } } }))
+          break
+        await delay(25)
+      }
+      const previous = { key: feed.key, digest: executorCommandDigest(withoutGroups) }
+      const command = (await heartbeat(previous)).t3SessionsRequest?.organize
+      assert.equal(command?.threadId, 'local-thread')
+      assert.deepEqual(command?.input, { action: 'pin' })
+      const observedAt = new Date().toISOString()
+      const row = { ...snapshot.rows[0]!, pinned: true, pinnedAt: observedAt }
+      await heartbeat({ ...previous, organized: { id: command!.id, result: { ok: true, observedAt, row } } })
+      assert.deepEqual(await pending, { ok: true, observedAt,
+        row: { ...row, canOrganize: true, supportsGroups: false, supportsArchive: false, ticketHold: null } })
+    } finally { await pending }
+
     actor = world.memberContext
     assert.deepEqual((await organize()).json().data, { ok: false, code: 'gone' })
     const view = await app.inject({ url: placement })

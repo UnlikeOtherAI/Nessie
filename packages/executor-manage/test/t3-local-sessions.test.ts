@@ -15,7 +15,8 @@ const report = { key, digest: executorCommandDigest(snapshot), snapshot }
 const machine: Parameters<typeof receiveT3SessionList>[1] = {
   id: randomUUID(), pairingOwnerUserId: ownerId, scopeKind: 'private', organizationId: randomUUID(),
   status: 'online', devSettings: {}, ownerPausedAt: null, devPausedAt: null, devPausedUntil: null,
-  t3SessionFeed: { ownerId, teamId: randomUUID(), digest: null, key, requestedUntil: new Date(+now + 60_000) },
+  t3SessionFeed: { ownerId, teamId: randomUUID(), digest: null, key, requestedUntil: new Date(+now + 60_000),
+    organizeId: null, organizeExpiresAt: null, organizeRequest: null, organizeResult: null },
   t3ConnectObservedAt: null,
   activeConnectionEpoch: 1n, lastSeenAt: now, removedAt: null, machinePublicKey: 'fixture',
   monitorObservedAt: null, monitorRequestedUntil: null,
