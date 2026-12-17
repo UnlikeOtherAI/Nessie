@@ -4,7 +4,7 @@ import { buildViewerThreadWhere, type PrismaLike } from './agent-conversation-ac
 import { DEFAULT_CONVERSATION_TITLE } from './agent-conversation-records.js'
 import { isAgentVisibleForConversations, resolveDefaultRoom, resolveNamedRoom } from './agent-conversation-rooms.js'
 import { notWorkspaceThreadWhere, reportedIntoThreadWhere } from './agent-reported-conversation.js'
-import { spokenThreadWhere } from './feed-visible-message.js'
+import { readAdmittedInBatches } from './feed-visible-message.js'
 import { canModifyChannel } from './resource-authority.js'
 import { boundTypedConversationTitle, deriveConversationTitle } from './conversation-title.js'
 
@@ -80,7 +80,7 @@ export const startAgentConversation = async (
   // while a conversation this person opened here is *still* empty asks for the
   // conversation they already have, not a second empty thread beside the
   // first. Empty means nothing anybody can see was said in it
-  // (`spokenThreadWhere`, the feed-visible rule): the rule the list leaves a
+  // (the feed-visible rule, on its partial index): the rule the list leaves a
   // conversation out by, so a thread holding only hidden rows (a kickoff, a
   // tombstone) is empty to both, and the button and the list never disagree.
   //
@@ -92,18 +92,25 @@ export const startAgentConversation = async (
   // title never reuses anything: the opener belongs in its own context, and a
   // name is a decision this would quietly drop.
   if (!input.message && title === null) {
-    const empty = await prisma.thread.findFirst({
-      where: {
-        agentId: input.agentId,
-        channelId,
-        startedByUserId: input.startedByUserId,
-        title: null,
-        AND: [notWorkspaceThreadWhere, { NOT: reportedIntoThreadWhere() }, { NOT: spokenThreadWhere() }],
-      },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      select: { id: true, channelId: true },
+    const [empty] = await readAdmittedInBatches<{ id: string; channelId: string; createdAt: Date }>(prisma, {
+      read: (after, take) => prisma.thread.findMany({
+        where: {
+          agentId: input.agentId,
+          channelId,
+          startedByUserId: input.startedByUserId,
+          title: null,
+          AND: [notWorkspaceThreadWhere, { NOT: reportedIntoThreadWhere() },
+            ...(after ? [{ OR: [{ createdAt: { lt: after.createdAt } },
+              { createdAt: after.createdAt, id: { lt: after.id } }] }] : [])],
+        },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        take,
+        select: { id: true, channelId: true, createdAt: true },
+      }),
+      admit: (_row, spoken) => !spoken,
+      take: 1,
     })
-    if (empty) return { kind: 'reused', thread: { ...empty, title: DEFAULT_CONVERSATION_TITLE } }
+    if (empty) return { kind: 'reused', thread: { id: empty.id, channelId: empty.channelId, title: DEFAULT_CONVERSATION_TITLE } }
   }
 
   const thread = await prisma.thread.create({

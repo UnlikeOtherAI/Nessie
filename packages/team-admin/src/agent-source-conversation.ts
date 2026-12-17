@@ -1,11 +1,14 @@
-import { Prisma } from '@prisma/client'
+import { Prisma, type AgentTriggerType } from '@prisma/client'
 import { projectInTeamWhere, triggerSetUpBy } from '@nessie/db'
 import { soleReaderCandidateOf } from '@nessie/runtime'
 
 import { loadAgentDirectRoom, openRoomConversation, type AgentDirectRoom } from './agent-direct-room.js'
 import { isStandingTrigger, sourceTriggerCandidateSelect, triggerSkipsWhenEmpty } from './agent-source-trigger.js'
+import { isOneOffSchedule } from './trigger-done.js'
 import { AgentSourceConversationError, assertTransactionClient } from './agent-source-transaction.js'
 import { hasMailRoutingTrigger } from './mail-routing-trigger-access.js'
+import { ordinaryConversationRefusal } from './agent-ordinary-conversation.js'
+import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 
 /**
  * Where a standing source reports in an agent DM, decided in one place
@@ -121,11 +124,27 @@ export const defaultTriggerConversation = (input: { targetThreadId?: string | nu
   input.targetThreadId ? 'here' : 'own'
 
 /**
+ * "Post it here" names a place only with a thread the caller named itself;
+ * naming a room's General is enough. Asked where the caller's own choice is
+ * known, before any default thread is filled in, so a home or General the
+ * server picked never passes for one the caller chose.
+ */
+export const refuseHereWithoutThread = (
+  input: { conversation?: TriggerConversationChoice | undefined; targetThreadId?: string | null | undefined },
+): void => {
+  if (input.conversation === 'here' && !input.targetThreadId) {
+    throw new TriggerConfigRefusalError([{ path: 'targetThreadId',
+      reason: 'Name the thread to post in, or choose a conversation of its own.' }])
+  }
+}
+
+/**
  * Where a trigger just written in this transaction reports, decided here for
  * every creation path. Outside an agent's one-person DM, and for anything
  * that is not a standing trigger, nothing is stored: it reports at its target,
  * as it always has. `here` is stored as a report thread equal to the target,
- * so a later destination edit clears it like any other route. Returns the
+ * so a later destination edit clears it like any other route; it must name
+ * General or an ordinary conversation of the DM. Returns the
  * thread the trigger now reports into.
  */
 export const placeTriggerConversation = async (
@@ -140,11 +159,21 @@ export const placeTriggerConversation = async (
   })
   if (!trigger) throw new AgentSourceConversationError('not_standing', 'The trigger does not exist.')
   const unchanged = { threadId: trigger.reportThreadId ?? trigger.targetThreadId, created: false }
+  // A route already stored is never overwritten, by either choice: only a
+  // destination edit clears it (in the database), and a move sets it.
+  if (trigger.reportThreadId) return unchanged
   if (!isStandingTrigger(trigger) || !trigger.agentId || !trigger.targetChannelId) return unchanged
   const room = await loadAgentDirectRoom(tx, trigger.targetChannelId)
   if (!room || room.agentId !== trigger.agentId) return unchanged
   if (input.conversation === 'own') return openTriggerConversation(tx, { triggerId: input.triggerId })
   if (!trigger.targetThreadId) return unchanged
+  // "Here" is General or a conversation people have with the agent, never a
+  // ticket, document or event workspace or another kind of thread.
+  const refusal = await ordinaryConversationRefusal(tx, room, trigger.targetThreadId)
+  if (refusal !== null && refusal !== 'general') {
+    throw new TriggerConfigRefusalError([{ path: 'targetThreadId',
+      reason: 'That thread belongs to other work. Post in General or a conversation of this DM, or choose a conversation of its own.' }])
+  }
   await tx.agentTrigger.update({ where: { id: input.triggerId }, data: { reportThreadId: trigger.targetThreadId } })
   return { threadId: trigger.targetThreadId, created: false }
 }
@@ -171,14 +200,15 @@ export const withoutUnchangedDestination = <T extends { targetChannelId?: string
 /** What a trigger was before an edit, for `followTriggerDestination`. */
 export type TriggerDestinationBefore = {
   config: unknown
+  type: AgentTriggerType
   targetChannelId: string | null
   targetThreadId: string | null
 }
 
 /**
  * After an edit in this transaction: a real destination edit (another room or
- * thread), or turning `skipWhenEmpty` off, opens a fresh conversation when the
- * trigger is a standing one in an agent DM. The database has already cleared
+ * thread), turning `skipWhenEmpty` off, or making a one-off repeat, opens a
+ * fresh conversation when the trigger is a standing one in an agent DM. The database has already cleared
  * the old route (`agent_trigger_report_thread_follows_target`). Any other edit
  * leaves the route alone, including a trigger that reports at its target
  * because it was set up before conversations existed.
@@ -186,17 +216,18 @@ export type TriggerDestinationBefore = {
 export const followTriggerDestination = async (
   tx: Tx,
   input: { triggerId: string; before: TriggerDestinationBefore; conversation?: TriggerConversationChoice },
-): Promise<void> => {
+): Promise<{ threadId: string | null; created: boolean } | null> => {
   const after = await tx.agentTrigger.findUnique({
     where: { id: input.triggerId },
-    select: { config: true, reportThreadId: true, targetChannelId: true, targetThreadId: true },
+    select: { config: true, reportThreadId: true, targetChannelId: true, targetThreadId: true, type: true },
   })
-  if (!after || after.reportThreadId) return
+  if (!after || after.reportThreadId) return null
   const moved = after.targetChannelId !== input.before.targetChannelId
     || after.targetThreadId !== input.before.targetThreadId
   const readsItsThreadNoLonger = triggerSkipsWhenEmpty(input.before.config) && !triggerSkipsWhenEmpty(after.config)
-  if (!moved && !readsItsThreadNoLonger) return
-  await placeTriggerConversation(tx, { triggerId: input.triggerId, conversation: input.conversation ?? 'own' })
+  const nowRepeats = isOneOffSchedule(input.before) && !isOneOffSchedule(after)
+  if (!moved && !readsItsThreadNoLonger && !nowRepeats) return null
+  return placeTriggerConversation(tx, { triggerId: input.triggerId, conversation: input.conversation ?? 'own' })
 }
 
 /** A source with no trigger thread of its own (D5), as a binding row names it. */

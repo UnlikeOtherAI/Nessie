@@ -87,7 +87,9 @@ export * from './channel-create.js'
 export * from './channel-manage.js'
 export * from './channel-records.js'
 export { loadUnreadReplyCounts, messageReadStateJoins, unreadMessagePredicate } from './message-unread.js'
-export { feedVisibleMessageSql, feedVisibleMessageWhere, spokenThreadWhere } from './feed-visible-message.js'
+export {
+  afterUpdatedWhere, feedVisibleMessageSql, readAdmittedInBatches, spokenThreadIds,
+} from './feed-visible-message.js'
 export { loadRoomCountedThreadIds, roomCountedThreadSql } from './room-counted-thread.js'
 export {
   admittedTicketWorkspaceOrOtherWhere, ticketWorkAccessFor, ticketWorkspaceAdmissionWhere, type TicketWorkAccess,

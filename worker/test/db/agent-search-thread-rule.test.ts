@@ -216,3 +216,23 @@ withHistoryFixture('hidden threads never take a slot, by words or by meaning', a
   await prisma.thread.deleteMany({ where: { id: { in: hidden.map((key) => s.threads[key].id) } } })
   assert.deepEqual(await answers(), withHidden)
 })
+
+withHistoryFixture('a ticket workspace\'s title is printed only to a reader who may open it, in every arm',
+  async (prisma, pool, s) => {
+    // The room's oldest thread is ticket work nobody here may open: no work record names a project Quinn is in.
+    const workspace = await prisma.thread.create({ data: { channelId: s.rooms.snapshots.id, title: 'kiwi secret title',
+      createdAt: new Date(0), metadata: { triggerId: s.agent.id, taskId: s.agent.id } } })
+    await s.post(workspace.id, 'kiwineedle said in the ticket', 40, { role: 'user', agentId: null, userId: s.personId })
+    const quinn = () => personRun(prisma, pool, s, s.otherPersonId, s.rooms.snapshots)
+
+    // The channel arm's first thread skips it, as the thread arm does.
+    const byRoom = await searchWith('team_search', await quinn(), 'snapshots')
+    assert.match(byRoom, /snapshots/)
+    assert.doesNotMatch(byRoom, /kiwi secret title/)
+    assert.doesNotMatch(byRoom, new RegExp(`threadId=${workspace.id}`))
+    assert.doesNotMatch(await searchWith('team_search', await quinn(), 'kiwi secret'), /kiwi secret title/)
+    // A message hit keeps the shared message rule for its words; its thread's title is not printed.
+    for (const tool of ['team_search', 'message_search'] as const) {
+      assert.doesNotMatch(await searchWith(tool, await quinn(), 'kiwineedle'), /kiwi secret title/, tool)
+    }
+  })

@@ -191,6 +191,17 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await saveDestination()
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetChannelId,
     target.id, 'omitted destination preserves the existing project; it never silently returns to a private home')
+  // Re-saving the form with the same room and no thread names no new place: the
+  // thread it posts in stays, never reset to the room's default.
+  const namedThread = await prisma.thread.create({ data: { channelId: target.id, title: 'Support triage' } })
+  await prisma.agentTrigger.update({ where: { id: actualReader.id }, data: { targetThreadId: namedThread.id } })
+  await saveDestination(target.id)
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetThreadId,
+    namedThread.id, 'the same room with no thread is no change of destination')
+  const ruleConfig = (await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).config as
+    Record<string, unknown>
+  assert.deepEqual(ruleConfig['mailboxRouting'], { accountId: shared.id, source: 'mailbox', teamId: team.id })
+  assert.equal(ruleConfig['createdByUserId'], user.id)
   await prisma.channelMember.deleteMany({ where: { channelId: target.id, userId: user.id } })
   await assert.rejects(saveDestination(), { code: 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED' },
     'omitting the destination cannot reactivate a reader after its captured person leaves')

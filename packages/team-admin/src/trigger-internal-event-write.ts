@@ -6,7 +6,9 @@ import { findLiveInternalEventTriggers } from './internal-event-scope.js'
 import { mergeTriggerConfigPreservingIdentity, stripServerOwnedTriggerConfig } from './trigger-config-identity.js'
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from './trigger-core.js'
-import { followTriggerDestination, placeTriggerConversation } from './agent-source-conversation.js'
+import {
+  defaultTriggerConversation, followTriggerDestination, placeTriggerConversation, type TriggerConversationChoice,
+} from './agent-source-conversation.js'
 import {
   internalEventConfigAsInput,
   internalEventScopePath,
@@ -112,6 +114,7 @@ export const createInternalEventTrigger = async (
       nextRunAt?: string
       targetChannelId?: string
       targetThreadId?: string
+      conversation?: TriggerConversationChoice
     }
   },
 ): Promise<AgentTriggerRecord> => {
@@ -144,8 +147,9 @@ export const createInternalEventTrigger = async (
         },
         select: { id: true },
       })
-      // A fixed event's target is General; it reports into a conversation of its own (D1).
-      await placeTriggerConversation(tx, { triggerId: created.id, conversation: 'own' })
+      // Its own conversation unless the caller chose, or named, the thread it was set up in (D1).
+      await placeTriggerConversation(tx, { triggerId: created.id,
+        conversation: input.input.conversation ?? defaultTriggerConversation(input.input) })
       return tx.agentTrigger.findUniqueOrThrow({ where: { id: created.id } })
     },
   })
@@ -225,7 +229,7 @@ export const updateInternalEventTrigger = async (
     }),
     write: async (tx, resolution) => {
       const before = await tx.agentTrigger.findUniqueOrThrow({ where: { id: existing.id },
-        select: { config: true, targetChannelId: true, targetThreadId: true } })
+        select: { config: true, targetChannelId: true, targetThreadId: true, type: true } })
       await tx.agentTrigger.update({
         where: { id: existing.id },
         data: {

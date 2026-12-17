@@ -87,3 +87,30 @@ runDatabaseTest('the scheduler fires the amended instructions and cancellation p
   await sweepDueScheduledTriggers(prisma, { limit: 10, now: advanced.nextRunAt! })
   assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: trigger.id } }), 1)
 })
+
+runDatabaseTest('an amendment chooses a conversation only when it makes a one-off repeat', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedProjectOperatorWorld(prisma)
+  t.after(() => s.cleanup().then(() => prisma.$disconnect()))
+  const context = await operatorContext(prisma, s, s.ownerId, { channelId: s.dmId })
+  await runScheduleTaskTool(context, { instructions: 'Post the time', name: 'Clock',
+    schedule: { kind: 'interval', every_minutes: 5 } })
+  const repeating = await prisma.agentTrigger.findFirstOrThrow({ where: { agentId: s.ctoId, name: 'Clock' } })
+  await assert.rejects(runScheduleTaskTool(context, { id: repeating.id, instructions: 'Post the time',
+    conversation: 'own' }), /keeps where the task reports/, 'a repeating task keeps where it reports')
+  await assert.rejects(runScheduleTaskTool(context, { id: repeating.id, instructions: 'Post the time',
+    schedule: { kind: 'interval', every_minutes: 10 }, conversation: 'here' }), /keeps where the task reports/)
+  assert.deepEqual((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: repeating.id } })).config,
+    repeating.config, 'a refused amendment writes nothing')
+
+  await runScheduleTaskTool(context, { instructions: 'Remind me', name: 'Once',
+    schedule: { kind: 'once', at: new Date(Date.now() + 3_600_000).toISOString() } })
+  const oneOff = await prisma.agentTrigger.findFirstOrThrow({ where: { agentId: s.ctoId, name: 'Once' } })
+  await assert.rejects(runScheduleTaskTool(context, { id: oneOff.id, instructions: 'Remind me',
+    conversation: 'own' }), /keeps where the task reports/, 'still a one-off: nothing to choose')
+  const made = await runScheduleTaskTool(context, { id: oneOff.id, instructions: 'Remind me',
+    schedule: { kind: 'recurring', cron: '0 9 * * 1' }, conversation: 'here' })
+  assert.match(made.outputPreview, /Updated scheduled task/)
+  const after = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: oneOff.id } })
+  assert.equal((after.config as Record<string, unknown>)['mode'], undefined, 'it repeats now')
+})

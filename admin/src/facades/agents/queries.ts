@@ -33,6 +33,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { usePagedList } from '../pagination/usePagedList'
 import { useAdmittedQuery, useApiQuery } from '../shared/api-hooks'
+import { sameConversationList } from './conversations/conversation-list-state'
 import { agentKeys } from './keys'
 
 export type AgentListScope = 'all' | 'visible'
@@ -247,14 +248,13 @@ export const useAgentConversations = (
   const { refetchInterval } = options
   const room = options.room ?? null
 
+  const queryOptions = agentConversationsInfiniteQueryOptions(apiClient, agentId ?? '', room)
   const query = useInfiniteQuery({
-    ...agentConversationsInfiniteQueryOptions(apiClient, agentId ?? '', room),
+    ...queryOptions,
     enabled: Boolean(agentId) && (options.enabled ?? true),
     placeholderData: room
       ? (previousData, previousQuery) =>
-          previousQuery?.queryKey[1] === agentId && previousQuery?.queryKey[4] === room.channelId
-            ? previousData
-            : undefined
+          sameConversationList(previousQuery?.queryKey, queryOptions.queryKey) ? previousData : undefined
       : keepPreviousData,
     ...(refetchInterval === undefined
       ? {}

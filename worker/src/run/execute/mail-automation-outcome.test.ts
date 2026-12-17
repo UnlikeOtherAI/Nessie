@@ -50,11 +50,13 @@ test('a continued PA mail run resolves the exact original receipt without taking
     run: { ...context.run, id: 'continued', threadId: 'thread',
       triggerDeliveryId: null, continuationOfRunId: 'initial' } }
   const deps = { prisma: {
-    run: { findFirst: async (query: { where: { id: string } }) => ({
-      id: query.where.id, triggerId: 'trigger', principalUserId: 'owner',
-      triggerDeliveryId: query.where.id === 'initial' ? 'delivery' : null,
-      continuationOfRunId: query.where.id === 'initial' ? null : 'initial',
-    }) },
+    // The lineage's one recursive read: the continued run, then the initial run holding the receipt.
+    $queryRaw: async () => [
+      { id: 'continued', trigger_id: 'trigger', trigger_delivery_id: null, continuation_of_run_id: 'initial',
+        principal_user_id: 'owner', cycle: false },
+      { id: 'initial', trigger_id: 'trigger', trigger_delivery_id: 'delivery', continuation_of_run_id: null,
+        principal_user_id: 'owner', cycle: false },
+    ],
     agentTriggerDelivery: { findFirst: async (query: unknown) => {
       assert.deepEqual(query, { where: { id: 'delivery', triggerId: 'trigger' }, select: { payload: true } })
       return { payload: { eventType: 'comms.email.received' } }

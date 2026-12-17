@@ -22,7 +22,7 @@ export const personalAutomationAuthorizationStatus = async (prisma: PrismaClient
     const { binding, model, principal } = source
     const grant = await readPersonalAutomationGrant(prisma, { automationId: trigger.id, principal,
       // No run: the approval is asked of the target it names.
-      agentId: trigger.agentId, rootThreadId: trigger.targetThreadId ?? '', rootOccurrenceThreadId: null,
+      agentId: trigger.agentId, rootThreadId: trigger.targetThreadId ?? '', rootOccurrence: null,
       rootChannelId: trigger.targetThread?.channelId ?? trigger.targetChannelId!,
       binding: { inferenceSource: source.source, bindingId: binding.id, bindingRevision: binding.revision,
         hostId: binding.hostId, modelName: model.name, modelDigest: model.manifestDigest },

@@ -4,6 +4,7 @@ import { readTicketWorkStarted, TICKET_WORK_LIVE_STATUSES, type RunExecuteJobPay
 import { ticketWorkAccessFor } from '@nessie/team-admin'
 import { loadAgentDirectRoom } from '@nessie/team-admin/agent-source-conversation'
 
+import { hearsConversationPlace } from './run-conversation-note.js'
 import type { RunContext } from './types.js'
 
 const QUESTION_MAX_CHARS = 600
@@ -36,10 +37,10 @@ export const ticketCardExchangeFacts = async (
     admission: { clientsReply: boolean; confined: boolean }
   },
 ): Promise<string | null> => {
-  const confined = turn.handoff || turn.admission.clientsReply || turn.admission.confined
-    || Boolean(context.emailTriggerReply) || Boolean(context.sentryTriageScope)
+  if (!hearsConversationPlace(context, { isHandoffTurn: turn.handoff, clientsReply: turn.admission.clientsReply,
+    confined: turn.admission.confined })) return null
   const person = turn.liveRequester ? turn.payload.actorContext.actor.actorId : null
-  if (confined || !person || !context.replyRootMessageId) return null
+  if (!person || !context.replyRootMessageId) return null
   if (turn.viewer.kind !== 'user' || turn.viewer.userId !== person) return null
   const card = await prisma.message.findFirst({
     where: { id: context.replyRootMessageId, threadId: context.run.threadId, role: 'assistant',

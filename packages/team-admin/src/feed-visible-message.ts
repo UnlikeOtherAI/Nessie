@@ -1,6 +1,8 @@
 import { Prisma } from '@prisma/client'
 import { TicketWorkThreadEventSchema } from '@nessie/schemas'
 
+import type { PrismaLike } from './agent-conversation-access.js'
+
 /**
  * A message a person sees in the feed: not deleted, and either a role the feed
  * draws or one of the `system` rows it draws anyway (a channel-access notice,
@@ -13,8 +15,11 @@ import { TicketWorkThreadEventSchema } from '@nessie/schemas'
  * what was said in it that somebody can see, so a check that found nothing
  * neither lists nor lifts it. It carries no read state.
  *
- * Stated once in SQL and once as a Prisma filter;
- * `test/feed-visible-message-db.test.ts` holds the two to one answer.
+ * Stated once, in SQL, so every read of it is served by the partial index
+ * `messages_feed_visible_thread_created_idx`. A Prisma JSON filter binds its
+ * values and compiles to a semi-join over every message, which the planner
+ * cannot match to that index, so there is no Prisma form: a thread read that
+ * needs "spoken" asks `spokenThreadIds` for its batch (`readAdmittedInBatches`).
  */
 
 /** The `channelAccess` notices the feed draws although their role is `system`. */
@@ -32,7 +37,7 @@ const ticketWorkEventKinds = (): string[] =>
 const sqlLiterals = (values: readonly string[]): Prisma.Sql =>
   Prisma.raw(values.map((value) => `'${value.replaceAll("'", "''")}'`).join(','))
 
-/** `feedVisibleMessageWhere` over a `messages` row aliased `alias` (default `m`). */
+/** The feed-visible rule over a `messages` row aliased `alias` (default `m`). */
 export const feedVisibleMessageSql = (alias = 'm'): Prisma.Sql => {
   const m = Prisma.raw(alias)
   return Prisma.sql`(
@@ -43,15 +48,51 @@ export const feedVisibleMessageSql = (alias = 'm'): Prisma.Sql => {
   )`
 }
 
-/** `feedVisibleMessageSql` as a Prisma message filter. */
-export const feedVisibleMessageWhere = (): Prisma.MessageWhereInput => ({
-  deletedAt: null,
-  OR: [
-    { role: { not: 'system' } },
-    ...CHANNEL_ACCESS_NOTICES.map((notice) => ({ metadata: { path: ['channelAccess'], equals: notice } })),
-    ...ticketWorkEventKinds().map((kind) => ({ metadata: { path: ['ticketWorkEvent', 'kind'], equals: kind } })),
-  ],
-})
+/**
+ * Which of these threads somebody has said something visible in: one probe of
+ * the partial index per thread.
+ */
+export const spokenThreadIds = async (db: PrismaLike, threadIds: readonly string[]): Promise<Set<string>> => {
+  if (threadIds.length === 0) return new Set()
+  const rows = await db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    SELECT t.id::text AS id FROM unnest(${[...new Set(threadIds)]}::uuid[]) AS t(id)
+    WHERE EXISTS (SELECT 1 FROM messages m WHERE m.thread_id = t.id AND ${feedVisibleMessageSql('m')})`)
+  return new Set(rows.map((row) => row.id))
+}
 
-/** A thread somebody has said something visible in. */
-export const spokenThreadWhere = (): Prisma.ThreadWhereInput => ({ messages: { some: feedVisibleMessageWhere() } })
+/** How many rows one batch of `readAdmittedInBatches` reads. */
+const SPOKEN_BATCH = 500
+
+/**
+ * The first `take` rows of an ordered thread read that `admit` keeps, given
+ * whether each was spoken in (`spokenThreadIds`). The read goes on in keyset
+ * batches after the last row seen, so whether a row is admitted is decided
+ * before the limit (a page is whole) and no read loads more than one batch of
+ * ids. `read(after, take)` must answer rows strictly after `after` in its own
+ * order, or the first rows when `after` is null.
+ */
+export const readAdmittedInBatches = async <Row extends { id: string }>(
+  db: PrismaLike,
+  input: {
+    read: (after: Row | null, take: number) => Promise<Row[]>
+    admit: (row: Row, spoken: boolean) => boolean
+    take: number
+  },
+): Promise<Row[]> => {
+  const kept: Row[] = []
+  let after: Row | null = null
+  for (;;) {
+    const batch = await input.read(after, SPOKEN_BATCH)
+    const spoken = await spokenThreadIds(db, batch.map((row) => row.id))
+    for (const row of batch) {
+      if (input.admit(row, spoken.has(row.id))) kept.push(row)
+      if (kept.length === input.take) return kept
+    }
+    if (batch.length < SPOKEN_BATCH) return kept
+    after = batch[batch.length - 1]!
+  }
+}
+
+/** The keyset clause after `row` for a read ordered by `updatedAt` then `id`, both descending. */
+export const afterUpdatedWhere = (row: { id: string; updatedAt: Date } | null): Prisma.ThreadWhereInput =>
+  row ? { OR: [{ updatedAt: { lt: row.updatedAt } }, { updatedAt: row.updatedAt, id: { lt: row.id } }] } : {}

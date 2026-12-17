@@ -2,11 +2,14 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 
 import { placeTriggerConversation } from './agent-source-conversation.js'
 import { standingTriggerWhere } from './agent-source-trigger.js'
+import { loadAgentDirectRoom } from './agent-direct-room.js'
 
 const BATCH = 100
 
 /** A thread is its room's General: the first thread no agent started (`ensureDefaultThread`). */
-const isGeneralThread = async (tx: Prisma.TransactionClient, threadId: string, channelId: string): Promise<boolean> => {
+const isGeneralThread = async (
+  tx: Prisma.TransactionClient | PrismaClient, threadId: string, channelId: string,
+): Promise<boolean> => {
   const general = await tx.thread.findFirst({
     where: { channelId, OR: [{ agentId: null }, { channel: { dashboardId: { not: null } } }] },
     orderBy: { createdAt: 'asc' }, select: { id: true },
@@ -24,8 +27,10 @@ const isGeneralThread = async (tx: Prisma.TransactionClient, threadId: string, c
  *
  * Only `report_thread_id` is written: no message, no approval, no launch
  * revision. Idempotent: a second run finds nothing to do. Bounded batches in
- * id order, one transaction per trigger, so a row outside an agent DM is
- * passed over once rather than read again forever.
+ * id order. The scan reads only rows still without a route whose room is
+ * DM-shaped (a DM key, live, an agent bound); each is checked to be its agent's
+ * one-person DM and General-targeted before any lock is taken, and only then
+ * placed under the row lock in a transaction of its own.
  */
 export const reconcileTriggerConversations = async (
   prisma: PrismaClient,
@@ -36,13 +41,19 @@ export const reconcileTriggerConversations = async (
   for (;;) {
     const batch = await prisma.agentTrigger.findMany({
       where: { AND: [standingTriggerWhere(), { reportThreadId: null, targetChannelId: { not: null },
-        targetThreadId: { not: null }, targetThread: { agentId: null } }],
+        targetThreadId: { not: null }, targetThread: { agentId: null },
+        // Every one-person agent DM has a key (`soleReaderCandidateOf`); the exact shape is checked per row.
+        targetChannel: { dmKey: { not: null }, deletedAt: null, archivedAt: null, agentBindings: { some: {} } } }],
       ...(after ? { id: { gt: after } } : {}) },
-      orderBy: { id: 'asc' }, take: BATCH, select: { id: true },
+      orderBy: { id: 'asc' }, take: BATCH,
+      select: { id: true, agentId: true, targetChannelId: true, targetThreadId: true },
     })
     if (!batch.length) break
-    for (const { id } of batch) {
+    for (const { id, agentId, targetChannelId, targetThreadId } of batch) {
       examined += 1
+      if (!agentId || !targetChannelId || !targetThreadId) continue
+      const room = await loadAgentDirectRoom(prisma, targetChannelId)
+      if (room?.agentId !== agentId || !await isGeneralThread(prisma, targetThreadId, targetChannelId)) continue
       const placed = await prisma.$transaction(async (tx) => {
         // Read again under the row lock: an edit or a move since the scan wins.
         const [row] = await tx.$queryRaw<Array<{ target_channel_id: string | null; target_thread_id: string | null;

@@ -62,8 +62,7 @@ import { admitRunToolset, joinInOrder } from './run-setup-toolset.js'
 import { loadEmailReplyConfinement, emailReplyConfinementPrompt } from './email-trigger-reply-confinement.js'
 import { loadFormOfAddress } from './form-of-address.js'
 import { loadRunTimeZone } from './run-clock.js'
-import { conversationPlaceFacts } from './run-conversation-note.js'
-import { ticketCardExchangeFacts } from './ticket-card-exchange-facts.js'
+import { runConversationFacts } from './run-conversation-facts.js'
 import { loadFinanceRoutingFacts } from './finance-routing.js'
 import {
   loadDevModelPreferencesPrompt,
@@ -378,7 +377,9 @@ export const prepareRunExecution = async (
     await admitRunCheckpoint(deps.prisma, context.consumedSources, checkpoint)
   }
 
-  const ticketCard = await ticketCardExchangeFacts(deps.prisma, context, { liveRequester, payload, viewer, handoff: input.isHandoffTurn, admission })
+  // Where this conversation sits is platform-assembled too, so it is read before the turn opens.
+  const conversationPlace = await runConversationFacts(deps.prisma, context,
+    { payload, liveRequester, viewer, isHandoffTurn: input.isHandoffTurn, admission })
   // Everything the platform assembles is in the sink now. On a live person's
   // own turn — reading as that person, not as someone they act for — what
   // enters from here on is what their request fetched, and a reply built only
@@ -413,8 +414,7 @@ export const prepareRunExecution = async (
       emailConversation: emailContext?.block ?? null,
       checkpointNotes: checkpoint ? buildCheckpointInjection(checkpoint) : null,
       executorReach: admission.executorReach,
-      conversationPlace: input.isHandoffTurn ? null : [await conversationPlaceFacts(deps.prisma, context, { interactive:
-        payload.interactive === true, requesterUserId: liveRequester ? payload.actorContext.actor.actorId : null }), ticketCard].filter(Boolean).join('\n') || null,
+      conversationPlace,
       replyPlan: buildOneOnOnePlanBlock(context.oneOnOnePlan),
       deepCrm: input.isHandoffTurn ? null : deepCrmRoutingFacts(mcpToolset, resolvedToolIds),
       finance: input.isHandoffTurn ? null : finance,

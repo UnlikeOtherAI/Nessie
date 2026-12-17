@@ -63,6 +63,9 @@ const roomsOf = async (prisma: PrismaClient, seed: SourceSeed): Promise<Room[]> 
   // A shared-agent DM whose key names another agent than the one bound.
   const misKeyed = await dm('miskeyed', { dmKey: `${seed.organizationId}:${seed.teamId}:${seed.personId}:agent:${seed.otherAgentId}` })
   await bind(misKeyed.id, [seed.personId], seed.agentId)
+  // Unread is counted for a room's members only (`message-unread.ts`): the reader joins the shared room.
+  // Every other room above already has them as a member (its creator, or `bind`).
+  await prisma.channelMember.create({ data: { channelId: seed.roomId, userId: seed.personId } })
   return [
     { kind: 'shared-agent DM', channelId: seed.dmId, agentId: seed.agentId, agentDm: true },
     { kind: 'private agent home', channelId: privateHome, agentId: privateAgent.id, agentDm: true },

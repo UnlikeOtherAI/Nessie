@@ -5,6 +5,11 @@ import {
   followTriggerDestination, placeTriggerConversation, reconcileTriggerConversations, withoutUnchangedDestination,
 } from '../src/agent-source-conversation.js'
 import { mapTriggerRecord } from '../src/trigger-core.js'
+import { createAgentTrigger } from '../src/trigger-create.js'
+import { updateAgentTrigger } from '../src/trigger-lifecycle.js'
+import { TriggerConfigRefusalError } from '../src/trigger-config-refusal.js'
+import { configureEmailTrigger } from '../src/email-trigger-setup.js'
+import { ensureMailRoutingTrigger } from '../src/mail-automation-triggers.js'
 import { createSourceTrigger, reportThreadOf, withSourceRoom } from './agent-source-conversation-fixture.js'
 
 /**
@@ -48,6 +53,55 @@ runDatabaseTest('"post it here" is a report thread equal to the target', async (
   })
 })
 
+runDatabaseTest('a stored route is never overwritten by placing again, by either choice', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const trigger = await createSourceTrigger(prisma, seed, { targetThreadId: seed.chatId })
+    const own = await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: trigger.id, conversation: 'own' }))
+    const here = await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: trigger.id, conversation: 'here' }))
+    assert.deepEqual(here, { threadId: own.threadId, created: false })
+    assert.equal((await reportThreadOf(prisma, trigger.id)).reportThreadId, own.threadId)
+  })
+})
+
+test('"post it here" without a named thread is refused before anything is read', async () => {
+  // No database: the refusal comes before the first read.
+  await assert.rejects(createAgentTrigger({} as never, 'agent', {
+    type: 'scheduled', config: { cron: '0 9 * * 1' }, conversation: 'here', targetChannelId: 'room',
+  }), (error: unknown) => error instanceof TriggerConfigRefusalError && error.refusals[0]?.path === 'targetThreadId')
+})
+
+const refusedHere = (error: unknown) => error instanceof TriggerConfigRefusalError
+  && error.refusals[0]?.path === 'targetThreadId'
+
+test('every writer refuses "here" without a thread the caller named, before a default is filled in', async () => {
+  // No database: each refusal comes before the first read, so a PA home or a
+  // routed room's General the server would pick never passes for a named thread.
+  const account = { kind: 'mailbox' as const, id: '00000000-0000-4000-8000-000000000001' }
+  const viewer = { organizationId: 'org', teamId: 'team', userId: 'user', isManager: false }
+  await assert.rejects(configureEmailTrigger({ prisma: {} } as never, viewer as never, {} as never, 'agent',
+    { account, name: 'Watch', conversation: 'here' } as never), refusedHere)
+  await assert.rejects(ensureMailRoutingTrigger({} as never, { accountId: account.id, source: 'mailbox', agentId: 'agent',
+    launchOrigin: {} as never, actorContext: {} as never, conversation: 'here' }), refusedHere, 'a new rule')
+  await assert.rejects(ensureMailRoutingTrigger({} as never, { accountId: account.id, source: 'mailbox', agentId: 'agent',
+    launchOrigin: {} as never, actorContext: {} as never, conversation: 'here', explicitExistingId: 'rule',
+    destination: { targetChannelId: 'room' } }), refusedHere, 'an existing rule, naming only a room')
+})
+
+runDatabaseTest('"here" names General or an ordinary conversation, never a workspace', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const ticket = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId,
+      metadata: { triggerId: seed.agentId, taskId: seed.projectId } } })
+    const onTicket = await createSourceTrigger(prisma, seed, { targetThreadId: ticket.id })
+    await assert.rejects(prisma.$transaction((tx) => placeTriggerConversation(tx,
+      { triggerId: onTicket.id, conversation: 'here' })), refusedHere)
+    assert.equal((await reportThreadOf(prisma, onTicket.id)).reportThreadId, null)
+
+    const onGeneral = await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId })
+    assert.deepEqual(await prisma.$transaction((tx) => placeTriggerConversation(tx,
+      { triggerId: onGeneral.id, conversation: 'here' })), { threadId: seed.generalId, created: false })
+  })
+})
+
 runDatabaseTest('outside an agent DM, and for a one-off, nothing is stored', async () => {
   await withSourceRoom(async (prisma, seed) => {
     const shared = await createSourceTrigger(prisma, seed, { targetChannelId: seed.roomId, targetThreadId: seed.roomThreadId })
@@ -78,7 +132,7 @@ runDatabaseTest('a destination edit or skipWhenEmpty turned off opens a fresh co
     const first = await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: trigger.id, conversation: 'own' }))
     const edit = async (data: Record<string, unknown>) => prisma.$transaction(async (tx) => {
       const before = await tx.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id },
-        select: { config: true, targetChannelId: true, targetThreadId: true } })
+        select: { config: true, targetChannelId: true, targetThreadId: true, type: true } })
       await tx.agentTrigger.update({ where: { id: trigger.id }, data })
       await followTriggerDestination(tx, { triggerId: trigger.id, before })
     })
@@ -95,6 +149,32 @@ runDatabaseTest('a destination edit or skipWhenEmpty turned off opens a fresh co
     await edit({ config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
     const reopened = (await reportThreadOf(prisma, trigger.id)).reportThreadId
     assert.ok(reopened && reopened !== moved, 'turning it off opens one')
+  })
+})
+
+runDatabaseTest('an edit that makes a one-off repeat opens its conversation through the edit path', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const oneOff = await createSourceTrigger(prisma, seed, {
+      config: { mode: 'once', at: new Date(Date.now() + 3_600_000).toISOString(), createdByUserId: seed.personId },
+      targetThreadId: seed.chatId,
+    })
+    await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: oneOff.id, conversation: 'own' }))
+    assert.equal((await reportThreadOf(prisma, oneOff.id)).reportThreadId, null, 'a one-off answers in its chat')
+    const scope = { organizationId: seed.organizationId, triggerId: oneOff.id }
+    // The patch a client sends to make it repeat: a cron, naming no mode. The one-off's mode and time go with it,
+    // or the scheduler would still fire it once.
+    await updateAgentTrigger(prisma, scope, { config: { cron: '0 9 * * 1' } })
+    const row = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: oneOff.id } })
+    const config = row.config as Record<string, unknown>
+    assert.equal(config['mode'], undefined)
+    assert.equal(config['at'], undefined)
+    assert.equal(config['cron'], '0 9 * * 1')
+    assert.equal(config['createdByUserId'], seed.personId, 'who it acts as is kept')
+    assert.ok(row.nextRunAt && row.nextRunAt.getTime() > Date.now(), 'its next run follows the cron')
+    const repeating = await reportThreadOf(prisma, oneOff.id)
+    assert.ok(repeating.reportThreadId && repeating.reportThreadId !== seed.chatId,
+      'once it repeats it gets a conversation of its own')
+    assert.equal(repeating.targetThreadId, seed.chatId, 'the approved address is untouched')
   })
 })
 

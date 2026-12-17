@@ -73,7 +73,11 @@ run's thread with the trigger's target: `scheduled-trigger-admission.ts`,
 `email-trigger-reply-dispatch-authority.ts`, `dev-build-tools.ts` (both places) and
 `nested-manual-authority.ts` (SQL). They ask the occurrence instead: the run's thread equals its
 delivery's `run_thread_id`, or the target when none was recorded. That is as tight as today and
-does not change when the trigger moves. The helper has one TypeScript and one SQL form in the
+does not change when the trigger moves. A continuation holds no receipt of its own: its delivery is
+the one its lineage holds (`resolveRunOccurrenceDelivery`, one recursive read). The answer is typed:
+`found`, `none` (no receipt anywhere in a sound ancestry, compared with the target as before) or
+`invalid` (a loop, another thread, agent, organisation, trigger or principal, or a missing receipt),
+which every caller refuses and never compares with the target. The helper has one TypeScript and one SQL form in the
 shared contract. `sentry-triage-scope.ts` and `private-agent-placement.ts` stay as they are: the
 first only admits project channels and the second already admits the whole home.
 
@@ -323,16 +327,21 @@ AgentConversationRecord.source: {
 resolveAgentDirectRoom(db, { channelId, agentId }): Promise<{ personUserId: string } | null>
 triggerReportThreadId(trigger): string | null
 isOccurrenceThread({ trigger, delivery, run }): boolean      // and occurrenceThreadSql(...)
+resolveRunOccurrenceDelivery(db, { runId, agentId, threadId, organizationId })
+  : Promise<{ kind: 'found'; runThreadId: string | null } | { kind: 'none' } | { kind: 'invalid' }>
 openTriggerConversation(tx, { agentId, channelId, name, personUserId }): Promise<{ threadId: string }>
 ensureBoundConversation(tx, { channelId, agentId, personUserId, kind, projectId?, workflowInstallationId? })
-listConversationSources(db, { viewer, threadId | channelId }): Promise<{ id, kind, name, threadId }[]>
+listConversationSources(db, { viewer, threadId | channelId }): Promise<{ id, kind, name, threadId, projectId }[]>
 moveConversationUpdates(tx, { actor, from: { threadId } | { sourceIds }, to: 'new' | { threadId }, title? })
 ```
 
 `source` is non-null when the thread has a binding or is where a live standing trigger reports: a
 recurring schedule, interval, event or webhook; not retired, not platform-managed. With several, a
 project comes first, because its name and its Tickets tab hang on it, then any other binding, then a
-trigger; the newest within each. A pending one-off does not make a chat a standing conversation.
+trigger; the newest within each. A pending one-off does not make a chat a standing conversation. One loader
+reads every source for the list, the run's note, the move and `listConversationSources`, in that order, with
+a `standing` flag; `source` is the first standing one. A project's name and id follow ticket work's rule:
+the reader's current membership, no organisation-admin shortcut.
 
 List input gains `bound: 'only' | 'exclude'` and `work: 'ticket' | 'document' | 'event'` with
 `projectId`. Absent `work`, workspace threads are excluded. Both are `where` clauses inside

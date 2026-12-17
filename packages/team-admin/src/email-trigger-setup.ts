@@ -8,7 +8,7 @@ import { createAgentTrigger } from './trigger-create.js'
 import { captureScheduledLaunchOrigin } from './trigger-launch-origin.js'
 import { ensurePersonalAssistantHomeInTransaction } from './personal-assistant-home.js'
 import { mapTriggerRecord } from './trigger-core.js'
-import { defaultTriggerConversation, triggerReportThreadId } from './agent-source-conversation.js'
+import { defaultTriggerConversation, refuseHereWithoutThread, triggerReportThreadId } from './agent-source-conversation.js'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 import { mailAutomationSettings, type MailAutomationDependencies, type MailAutomationViewer } from './mail-automation-settings.js'
 import { emailTriggerAgent, emailTriggerIncomingActions, readClientsEmailTriggerSources, readEmailTriggerSetupOptions } from './email-trigger-sources.js'
@@ -25,6 +25,8 @@ export const configureEmailTrigger = async (
   agentId: string, raw: EmailTriggerSetup,
 ): Promise<EmailTriggerSetupResult> => {
   const input = EmailTriggerSetupSchema.parse(raw)
+  // The caller's own choice, before a PA home or a routed room's General is filled in.
+  refuseHereWithoutThread(input)
   if (actor.actor.actorType !== 'user' || actor.actor.actorId !== viewer.userId
     || actor.tenant.organizationId !== viewer.organizationId
     || actor.tenant.teamId !== viewer.teamId) throw unavailable()
@@ -95,7 +97,8 @@ export const configureEmailTrigger = async (
       { id: input.account.id, kind: input.account.kind === 'provider' ? 'comms' : 'mailbox' },
       { defaultAction: agentId, folderActions: {} }, undefined, undefined,
       { agentId, name: input.name, prompt: input.instructions || defaultPrompt, source,
-        targetChannelId: input.targetChannelId, targetThreadId: input.targetThreadId })
+        targetChannelId: input.targetChannelId, targetThreadId: input.targetThreadId,
+        ...(input.conversation ? { conversation: input.conversation } : {}) })
     if (!saved || typeof saved === 'string') throw unavailable()
     const trigger = await deps.prisma.agentTrigger.findFirst({ where: { agentId, AND: [
       { config: { path: ['emailSource', 'account', 'id'], equals: input.account.id } },

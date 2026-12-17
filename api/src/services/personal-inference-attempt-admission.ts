@@ -142,9 +142,9 @@ export const authorizePersonalInferenceAttemptAdmission = async (tx: Prisma.Tran
         principal: live, agentId: authority.data.agent.id, binding: pin.data,
         rootThreadId: root.threadId, rootChannelId: root.thread.channelId,
         // The receipt through the root's lineage: a continuation holds none of its own (D1).
-        rootOccurrenceThreadId: (await resolveRunOccurrenceDelivery(tx, { runId: root.id,
+        rootOccurrence: await resolveRunOccurrenceDelivery(tx, { runId: root.id,
           agentId: authority.data.agent.id, threadId: root.threadId,
-          organizationId: principal.organizationId }))?.runThreadId ?? null,
+          organizationId: principal.organizationId }),
         backgroundConsentRevision: model.personalBackgroundConsentRevision ?? null,
         authorizationRevision: origin.authorizationRevision })
       if (!grant || origin.backgroundConsentRevision !== grant.backgroundConsentRevision) return false

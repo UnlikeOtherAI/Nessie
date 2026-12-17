@@ -59,6 +59,13 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   await prisma.mailboxConnection.update({ where: { id: h.ids.mailboxPersonal }, data: { status: 'active' } })
   await prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: h.ids.mailboxPersonal, agentId: pa.id,
     organizationId: h.ids.organizationId, grantedByUserId: h.ids.users.member } })
+  // "Post it here" without a thread is the caller's to fix: a 400 naming the field, never a 500.
+  const hereless = await h.app.inject({ method: 'POST', url: '/api/v1/workflows/agents/' + pa.id + '/email-trigger', payload: {
+    account: { kind: 'mailbox', id: h.ids.mailboxPersonal }, name: 'Private canonical review', conversation: 'here',
+  } })
+  assert.equal(hereless.statusCode, 400, hereless.body)
+  assert.equal(hereless.json().error.code, 'TRIGGER_CONFIG_REFUSED')
+  assert.equal(hereless.json().error.field, 'targetThreadId')
   const created = await h.app.inject({ method: 'POST', url: '/api/v1/workflows/agents/' + pa.id + '/email-trigger', payload: {
     account: { kind: 'mailbox', id: h.ids.mailboxPersonal }, name: 'Private canonical review',
     instructions: 'Read these decisions and ask before sharing anything.', replyBehavior: 'review',

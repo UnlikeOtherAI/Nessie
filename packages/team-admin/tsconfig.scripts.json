@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.typecheck.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "rootDir": "."
+  },
+  "include": [
+    "scripts/**/*.ts"
+  ]
+}

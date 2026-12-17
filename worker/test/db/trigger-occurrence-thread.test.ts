@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient, type AgentTriggerType, type Prisma } from '@prisma/client'
-import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { RunExecuteJobPayloadSchema, TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 
 import { retryFailedTriggerDeliveries } from '../../src/control/trigger-delivery-retry.js'
 import { reattemptTriggerDelivery } from '../../src/control/trigger-retry-dispatch.js'
+import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { dispatchWebhookTrigger } from '../../src/control/trigger-webhook.js'
 import { revalidateUnattendedTriggerRunAdmission } from '../../src/run/execute/scheduled-trigger-admission.js'
@@ -152,6 +153,32 @@ runDatabaseTest('a webhook fire is stamped when it is queued', async () => {
       include: { run: true },
     })
     assert.equal(delivery.status, 'delivered')
+    assert.equal(delivery.runThreadId, seed.reportThreadId)
+    assert.equal(delivery.run?.threadId, seed.reportThreadId)
+    assert.equal(await kickoffs(prisma, seed.targetThreadId), 0)
+  } finally {
+    await cleanup(prisma, seed)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('an event fire runs in the report thread and is stamped when it is queued', async () => {
+  const prisma = new PrismaClient()
+  const seed = await seedTrigger(prisma, { type: 'event', config: { events: ['deal.won'] } })
+  try {
+    const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: seed.triggerId },
+      include: { targetChannel: { select: { teamId: true } } } })
+    const dedupeKey = randomUUID()
+    await dispatchEventTriggers(prisma, TriggerEventDispatchJobPayloadSchema.parse({
+      actorContext: { actor: { actorId: randomUUID(), actorType: 'user', roles: ['member'] },
+        actionContext: { requestId: randomUUID() },
+        tenant: { organizationId: seed.organizationId, teamId: trigger.targetChannel!.teamId } },
+      dedupeKey, eventType: 'deal.won', payload: { dealId: 'd-1' }, source: 'test',
+    }))
+    const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+      where: { triggerId_dedupeKey: { triggerId: seed.triggerId, dedupeKey: `event:${seed.triggerId}:${dedupeKey}` } },
+      include: { run: true },
+    })
     assert.equal(delivery.runThreadId, seed.reportThreadId)
     assert.equal(delivery.run?.threadId, seed.reportThreadId)
     assert.equal(await kickoffs(prisma, seed.targetThreadId), 0)

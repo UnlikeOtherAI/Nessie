@@ -7,7 +7,7 @@ import { buildConversationSearchWhere, normalizeConversationSearch } from './age
 import {
   boundProjectSearchWhere, conversationListFilterWhere, resolveViewerIsOrganizationAdmin,
 } from './agent-conversation-filters.js'
-import { spokenThreadWhere } from './feed-visible-message.js'
+import { afterUpdatedWhere, readAdmittedInBatches } from './feed-visible-message.js'
 import {
   buildAgentConversationArms, buildViewerThreadWhere, AGENT_CONVERSATION_CANDIDATE_LIMIT,
 } from './agent-conversation-access.js'
@@ -141,7 +141,8 @@ export const selectAgentConversationPage = async (
   const viewerWhere = buildViewerThreadWhere(input.userId, input.organizationId, input.teamId)
 
   // A conversation is a candidate once something visible has been said in it
-  // (`spokenThreadWhere`), decided here, before the candidate limit, so
+  // (the feed-visible rule, asked on its partial index by
+  // `readAdmittedInBatches`), decided here, before the candidate limit, so
   // threads nobody has spoken in — a bound conversation whose source has not
   // reported yet, a silent check's hidden kickoff, an empty "New conversation"
   // — can neither crowd the window nor be listed. The person standing in an
@@ -150,15 +151,17 @@ export const selectAgentConversationPage = async (
   // General row regardless, because there it stands for a room the agent
   // works in; a room's own list names its General thread by the same rule as
   // any other.
-  const listed: Prisma.ThreadWhereInput = !input.channelId && !input.filter?.work
-    ? { OR: [{ agentId: null }, spokenThreadWhere()] }
-    : spokenThreadWhere()
-  const participationArms = buildAgentConversationArms(input).map((arm) => ({ AND: [arm, listed] }))
-  const arms = await Promise.all(participationArms.map((arm) => prisma.thread.findMany({
-    where: { AND: [viewerWhere, arm, ...narrowing] },
-    orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+  const keepsSilentGeneral = !input.channelId && !input.filter?.work
+  type Candidate = { id: string; agentId: string | null; createdAt: Date; updatedAt: Date }
+  const arms = await Promise.all(buildAgentConversationArms(input).map((arm) => readAdmittedInBatches<Candidate>(prisma, {
+    read: (after, take) => prisma.thread.findMany({
+      where: { AND: [viewerWhere, arm, ...narrowing, afterUpdatedWhere(after)] },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+      take,
+      select: { id: true, agentId: true, createdAt: true, updatedAt: true },
+    }),
+    admit: (row, spoken) => spoken || (keepsSilentGeneral && row.agentId === null),
     take: AGENT_CONVERSATION_CANDIDATE_LIMIT,
-    select: { id: true, agentId: true, createdAt: true, updatedAt: true },
   })))
   const found = newestCandidates(arms.flat())
 
