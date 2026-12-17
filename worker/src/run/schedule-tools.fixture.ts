@@ -2,9 +2,11 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 type FakePrisma = {
   calls: Record<string, unknown[]>
+  $transaction: <T>(work: (tx: Omit<FakePrisma, '$transaction'>) => Promise<T>) => Promise<T>
   agentTrigger: {
     count: (args: unknown) => Promise<number>
     create: (args: unknown) => Promise<{ id: string }>
+    findUnique: (args: unknown) => Promise<unknown>
     findFirst: (args: unknown) => Promise<unknown>
     findMany: (args: unknown) => Promise<unknown[]>
     updateMany: (args: unknown) => Promise<{ count: number }>
@@ -30,7 +32,10 @@ export const makeFakePrisma = (overrides: {
     calls[key] = calls[key] ?? []
     ;(calls[key] as unknown[]).push(value)
   }
-  return {
+  // The row `create` wrote, read back by the conversation placement. No agent on
+  // it, so it is never a standing trigger in an agent DM: these tests are not about that.
+  let created: Record<string, unknown> | null = null
+  const fake: Omit<FakePrisma, '$transaction'> = {
     calls,
     agentTrigger: {
       count: async (args) => {
@@ -39,8 +44,10 @@ export const makeFakePrisma = (overrides: {
       },
       create: async (args) => {
         record('agentTrigger.create', args)
+        created = (args as { data: Record<string, unknown> }).data
         return { id: 'trigger-1' }
       },
+      findUnique: async () => created && { ...created, id: 'trigger-1', agentId: null, reportThreadId: null },
       findFirst: async (args) => {
         record('agentTrigger.findFirst', args)
         return overrides.findFirstTrigger ?? null
@@ -81,6 +88,7 @@ export const makeFakePrisma = (overrides: {
       },
     },
   }
+  return { ...fake, $transaction: (work) => work(fake) }
 }
 
 export const makeContext = (

@@ -3,23 +3,19 @@ import { channelInTeamWhere } from '@nessie/db'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
 import { isDoneOneOffSchedule, liveTriggerWhere, stampCarriedAuthority } from '@nessie/team-admin'
+import { placeTriggerConversation, triggerReportThreadId } from '@nessie/team-admin/agent-source-conversation'
 import {
   admitScheduledTaskDisclosure, captureScheduledTaskDisclosure, readScheduledTaskDisclosure,
   TASK_DISCLOSURE_CONFIG_KEY,
 } from '../control/scheduled-task-disclosure.js'
 import { isDelegatingPersonalAssistant } from './pa-tools.js'
-import { resolveScheduleTarget } from './schedule-target.js'
+import { describeScheduleDestination, resolveScheduleTarget } from './schedule-target.js'
+import { asRecord, parseSchedule, parseScheduleConversation, requireString } from './schedule-input.js'
 import { resolveToolPostBasis } from './pa-tools/tool-message-basis.js'
 import type { ScheduledMessage } from '../control/scheduled-message.js'
 import { resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
-
-type ParsedSchedule = {
-  config: Record<string, unknown>
-  describe: string
-  type: AgentTriggerType
-}
 
 export const resolveEffectiveUserId = (
   context: BuiltinToolRuntimeContext,
@@ -28,18 +24,6 @@ export const resolveEffectiveUserId = (
   ?? (context.actorContext.actor.actorType === 'user'
     ? context.actorContext.actor.actorId
     : null)
-
-const asRecord = (value: unknown): Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {}
-
-const requireString = (value: unknown, field: string): string => {
-  if (typeof value !== 'string' || value.trim().length === 0) {
-    throw new Error(`schedule_task requires a non-empty "${field}".`)
-  }
-  return value.trim()
-}
 
 /**
  * A scheduled task's instructions are saved as `config.prompt` with the basis
@@ -68,64 +52,6 @@ const assertPrivateScheduleStaysHome = (context: BuiltinToolRuntimeContext, targ
 const approvedByLiveCreator = (context: BuiltinToolRuntimeContext, userId: string | null): userId is string =>
   Boolean(userId) && context.run.interactive === true && context.consumedSources?.requester()?.userId === userId
 
-/**
- * Translate the tool's friendly schedule object into an AgentTrigger type +
- * config. Throws on malformed input so wrapTool surfaces a clear message.
- */
-const parseSchedule = (raw: unknown): ParsedSchedule => {
-  const schedule = asRecord(raw)
-  const kind = schedule['kind']
-
-  if (kind === 'once') {
-    const at = requireString(schedule['at'], 'schedule.at')
-    const parsed = new Date(at)
-    if (Number.isNaN(parsed.getTime())) {
-      throw new Error('schedule.at must be a valid ISO 8601 date-time.')
-    }
-    if (parsed.getTime() <= Date.now()) {
-      throw new Error('schedule.at must be in the future.')
-    }
-    return {
-      config: { mode: 'once', at: parsed.toISOString() },
-      describe: `once at ${parsed.toISOString()}`,
-      type: 'scheduled',
-    }
-  }
-
-  if (kind === 'recurring') {
-    const cron = requireString(schedule['cron'], 'schedule.cron')
-    // Default to UTC when the caller omits a timezone, so cadence is deterministic
-    // rather than dependent on the server's local zone.
-    const timezone =
-      typeof schedule['timezone'] === 'string' && schedule['timezone'].trim().length > 0
-        ? schedule['timezone'].trim()
-        : 'UTC'
-    return {
-      config: { cron, timezone },
-      describe: `cron "${cron}" (${timezone})`,
-      type: 'scheduled',
-    }
-  }
-
-  if (kind === 'interval') {
-    const everyMinutes = schedule['every_minutes']
-    if (
-      typeof everyMinutes !== 'number' ||
-      !Number.isInteger(everyMinutes) ||
-      everyMinutes < 1
-    ) {
-      throw new Error('schedule.every_minutes must be a positive integer.')
-    }
-    return {
-      config: { interval_minutes: everyMinutes },
-      describe: `every ${everyMinutes} minute(s)`,
-      type: 'interval',
-    }
-  }
-
-  throw new Error('schedule.kind must be one of "once", "recurring", or "interval".')
-}
-
 export const runScheduleTaskTool = async (
   context: BuiltinToolRuntimeContext,
   input: {
@@ -134,12 +60,14 @@ export const runScheduleTaskTool = async (
     name?: unknown
     schedule?: unknown
     target?: unknown
+    conversation?: unknown
   },
   scheduledMessage?: Pick<ScheduledMessage, 'content'>,
 ): Promise<ToolExecutionResult> => {
   const instructions = requireString(input.instructions, 'instructions')
   if (input.id !== undefined) return amendScheduledTask(context, input, instructions)
   const parsed = parseSchedule(input.schedule)
+  const conversation = parseScheduleConversation(input.conversation, parsed)
   const userId = resolveEffectiveUserId(context)
   if (context.channel.dashboardId && !userId) {
     throw new Error('A dashboard schedule requires the person authorizing its future updates.')
@@ -235,26 +163,30 @@ export const runScheduleTaskTool = async (
   const saved = approvedByLiveCreator(context, userId)
     ? stampCarriedAuthority(config, userId, { targetChannelId: target.channelId, targetThreadId: target.threadId })
     : config
-  const trigger = await context.prisma.agentTrigger.create({
-    data: {
-      agentId: context.agentId,
-      config: saved as Prisma.InputJsonValue,
-      enabled: true,
-      name,
-      nextRunAt,
-      status: 'active',
-      targetChannelId: target.channelId,
-      targetThreadId: target.threadId,
-      type: parsed.type,
-    },
-    select: { id: true },
+  // Its conversation is opened in the transaction that writes it (D1).
+  const { trigger, placed } = await context.prisma.$transaction(async (tx) => {
+    const trigger = await tx.agentTrigger.create({
+      data: {
+        agentId: context.agentId,
+        config: saved as Prisma.InputJsonValue,
+        enabled: true,
+        name,
+        nextRunAt,
+        status: 'active',
+        targetChannelId: target.channelId,
+        targetThreadId: target.threadId,
+        type: parsed.type,
+      },
+      select: { id: true },
+    })
+    return { trigger, placed: await placeTriggerConversation(tx, { triggerId: trigger.id, conversation }) }
   })
 
   return {
     inputSummary: name ?? instructions.slice(0, 80),
     outputPreview:
       `Scheduled task ${name ? `"${name}" ` : ''}created (id ${trigger.id}). ` +
-      `Runs ${parsed.describe}, reporting into ${target.label}. ` +
+      `Runs ${parsed.describe}, reporting into ${describeScheduleDestination(target, placed)}. ` +
       `Next run: ${nextRunAt.toISOString()}.`,
     toolName: scheduledMessage ? 'schedule_message' : 'schedule_task',
   }
@@ -340,6 +272,7 @@ export const runListScheduledTasksTool = async (
       status: true,
       type: true,
       nextRunAt: true,
+      reportThreadId: true,
       targetThreadId: true,
       targetChannel: { select: { label: true } },
     },
@@ -365,7 +298,7 @@ export const runListScheduledTasksTool = async (
     const next = trigger.nextRunAt ? trigger.nextRunAt.toISOString() : 'n/a'
     return (
       `- [${trigger.id}] ${label ? `${label}: ` : ''}${id ? prompt : prompt.slice(0, 80)} — ` +
-      `${describeStoredSchedule(trigger.config)} → ${channel} (thread ${trigger.targetThreadId ?? 'General'}; ` +
+      `${describeStoredSchedule(trigger.config)} → ${channel} (thread ${triggerReportThreadId(trigger) ?? 'General'}; ` +
       `${state}, next ${next})`
     )
   })
