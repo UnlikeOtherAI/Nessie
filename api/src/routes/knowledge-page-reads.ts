@@ -11,6 +11,7 @@ import { activityAgentPresenter, isUuid } from '@nessie/team-admin';
 import { KnowledgeListQuerySchema, SearchKnowledgePagesBodySchema } from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js';
 import { organizationPersonNames } from '../services/organization-person-names.js';
+import { guestReachArm } from '../lib/viewer-scope.js';
 import { searchKnowledgePages } from '../services/knowledge-page-search.js';
 import { attachPageEnvelope, createKnowledgeAccess, policyTrace, requireKnowledgePolicy, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
 import { readableKnowledgePageVersions } from './knowledge-base-file-access.js';
@@ -73,8 +74,8 @@ export const registerKnowledgePageReadRoutes = (
       ? parseOutput(KnowledgePageSummarySchema, attachPageEnvelope(page, decision))
       : attachPageEnvelope(page, decision)))
   }
-  app.get('/api/v1/knowledge/spaces/:spaceId/pages', listSpacePages(false))
-  app.get('/api/v1/knowledge/spaces/:spaceId/page-summaries', listSpacePages(true))
+  app.get('/api/v1/knowledge/spaces/:spaceId/pages', { config: { guest: true } }, listSpacePages(false))
+  app.get('/api/v1/knowledge/spaces/:spaceId/page-summaries', { config: { guest: true } }, listSpacePages(true))
 
   app.post('/api/v1/knowledge/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -126,11 +127,11 @@ export const registerKnowledgePageReadRoutes = (
     }
     return createApiResponse(attachPageEnvelope(visible, decision))
   }
-  app.get('/api/v1/knowledge/pages/:pageId', readPage('page'))
-  app.get('/api/v1/knowledge/pages/:pageId/head', readPage('head'))
+  app.get('/api/v1/knowledge/pages/:pageId', { config: { guest: true } }, readPage('page'))
+  app.get('/api/v1/knowledge/pages/:pageId/head', { config: { guest: true } }, readPage('head'))
   app.get('/api/v1/knowledge/pages/:pageId/package/routes', readPage('routes'))
 
-  app.get('/api/v1/knowledge/pages/:pageId/versions', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/versions', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
@@ -154,7 +155,7 @@ export const registerKnowledgePageReadRoutes = (
   // above with who saved them, and the change journal's renames, moves,
   // archive, restore and publish rows. It passes the version list's own gate,
   // and a page that has since been deleted answers as a missing one.
-  app.get('/api/v1/knowledge/pages/:pageId/activity', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/activity', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(DocumentActivityQuerySchema, request.query ?? {}, reply, 'query')
@@ -179,7 +180,7 @@ export const registerKnowledgePageReadRoutes = (
           viewerUserId: actorContext.actor.actorId,
           personNames: organizationPersonNames(deps.prisma, {
             organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
-            uoaIdentity: actorContext.actionContext.uoaIdentity,
+            uoaIdentity: actorContext.actionContext.uoaIdentity, ...guestReachArm(actorContext),
           }, deps.personDisplays),
         }),
       })

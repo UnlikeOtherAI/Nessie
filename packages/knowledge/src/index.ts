@@ -92,6 +92,7 @@ export {
   canReadSpace,
   canWriteSpace,
   isSpaceInViewerTeam,
+  loadGuestSpaceViewer,
   loadSpaceViewer,
   pageSharedWithUser,
   canShareKnowledgePageWithPerson,

@@ -15,7 +15,7 @@ export const registerKnowledgeSpaceRoutes = (
   const { prisma, requireActorContext } = deps
   const { provider, buildViewer, accessSpace } = access
 
-  app.get('/api/v1/knowledge/spaces', async (request, reply) => {
+  app.get('/api/v1/knowledge/spaces', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeListQuerySchema, request.query, reply, 'query')
@@ -57,7 +57,7 @@ export const registerKnowledgeSpaceRoutes = (
     )
   })
 
-  app.post('/api/v1/knowledge/spaces', async (request, reply) => {
+  app.post('/api/v1/knowledge/spaces', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(CreateKnowledgeSpaceBodySchema, request.body, reply)
@@ -83,7 +83,7 @@ export const registerKnowledgeSpaceRoutes = (
     )
   })
 
-  app.get('/api/v1/knowledge/spaces/:spaceId', async (request, reply) => {
+  app.get('/api/v1/knowledge/spaces/:spaceId', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_space', 'view')

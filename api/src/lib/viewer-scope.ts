@@ -1,4 +1,4 @@
-import { guestReachOf, selectedTeamIdOf } from '@nessie/db'
+import { guestReachOf, selectedTeamIdOf, type GuestReach } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import type { LivePersonDisplayInput, ProjectViewer } from '@nessie/team-admin'
 
@@ -43,6 +43,12 @@ export const personDisplayScopeOf = (
     ...(actorContext.actionContext.uoaIdentity ? { identity: actorContext.actionContext.uoaIdentity } : {}),
     ...(reach ? { asProduct: true } : {}),
   }
+}
+
+/** `{ reach }` for a project guest, nothing for anybody else: spread into a reader's input. */
+export const guestReachArm = (actorContext: Pick<AuthorizedActionContext, 'tenant'>): { reach?: GuestReach } => {
+  const reach = guestReachOf(actorContext.tenant)
+  return reach ? { reach } : {}
 }
 
 /** `personDisplayScopeOf` in the shape message authors are drawn with. */

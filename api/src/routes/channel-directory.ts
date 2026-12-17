@@ -8,7 +8,8 @@ import {
   isAdminActor,
 } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/team-admin'
-import { channelInTeamWhere, guestReachOf } from '@nessie/db'
+import { channelInTeamWhere } from '@nessie/db'
+import { guestReachArm } from '../lib/viewer-scope.js'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
@@ -39,10 +40,6 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
 
   const CHANNEL_NOT_FOUND = 'Channel not found'
   // A project guest reads a room of their projects only (`ChannelDirectoryViewer.reach`).
-  const guestReachArm = (tenant: object) => {
-    const reach = guestReachOf(tenant)
-    return reach ? { reach } : {}
-  }
 
   app.get('/api/v1/messaging/channels/locked', async (request, reply) => {
     const actor = requireActorContext(request, reply)
@@ -100,7 +97,7 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
-        ...guestReachArm(actorContext.tenant),
+        ...guestReachArm(actorContext),
         userId: actorContext.actor.actorId,
       },
       channelId,
@@ -136,7 +133,7 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
-        ...guestReachArm(actorContext.tenant),
+        ...guestReachArm(actorContext),
         userId: actorContext.actor.actorId,
       },
       channelId,

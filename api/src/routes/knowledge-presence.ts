@@ -97,7 +97,7 @@ export const registerKnowledgePresenceRoutes = (
   const { requireActorContext, realtimeHub } = deps
   const { presence, openPage } = context
 
-  app.post('/api/v1/knowledge/pages/:pageId/presence', async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/presence', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
@@ -124,7 +124,7 @@ export const registerKnowledgePresenceRoutes = (
     }
   })
 
-  app.delete('/api/v1/knowledge/pages/:pageId/presence', async (request, reply) => {
+  app.delete('/api/v1/knowledge/pages/:pageId/presence', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
@@ -143,7 +143,7 @@ export const registerKnowledgePresenceRoutes = (
     return createApiResponse({ left: true })
   })
 
-  app.get('/api/v1/knowledge/pages/:pageId/presence', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/presence', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read'))) return reply
