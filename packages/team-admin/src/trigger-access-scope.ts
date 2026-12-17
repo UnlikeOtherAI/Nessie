@@ -1,4 +1,4 @@
-import { agentInTeamWhere, channelInTeamWhere, triggerSetUpByWhere } from '@nessie/db'
+import { agentInTeamWhere, channelInTeamWhere } from '@nessie/db'
 import { Prisma } from '@prisma/client'
 import { DEEP_WATER_DELIVERY_PURPOSE } from '@nessie/schemas'
 import { EXPLICIT_START_DELIVERY } from './manual-trigger-delivery.js'
@@ -49,15 +49,6 @@ export const agentTriggerScopeWhere = (
   ],
 })
 
-/** Set up by this person, posting into a room they are still a member of (`AgentTriggerHolder.setUpByUserId`). */
-const setUpByMemberWhere = (userId: string): Prisma.AgentTriggerWhereInput[] => {
-  const member = { members: { some: { userId } } }
-  return [triggerSetUpByWhere(userId), { OR: [
-    { targetChannel: { is: member } },
-    { targetChannelId: null, targetThread: { is: { channel: member } } },
-  ] }]
-}
-
 /** An agent's triggers a holder may read (`resolveAgentTriggerHolder`), before any narrowing. */
 export const agentTriggerHolderWhere = (
   agentId: string,
@@ -82,7 +73,7 @@ export const agentTriggerHolderWhere = (
             { targetChannelId: null, targetThread: { is: { channel: channelInTeamWhere(holder.teamId) } } },
           ] },
         ] }] : []),
-        ...(holder.setUpByUserId ? setUpByMemberWhere(holder.setUpByUserId) : []),
+        ...(holder.ownDirectRoom ? [holder.ownDirectRoom] : []),
       ] }
       : personalAssistantTriggerAuthorWhere(holder.authorUserId, holder.teamId)],
 })

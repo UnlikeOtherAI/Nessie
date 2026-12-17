@@ -108,12 +108,12 @@ export type AgentTriggerHolder = (
   | {
     authorUserId: null; viewerUserId?: string | null; teamId?: string
     /**
-     * Narrows to the triggers this person set up (`triggerSetUpBy`) that post
-     * into a room they are a member of: what a member who is not an owner or
-     * admin reads on an ordinary agent's Triggers tab. Others' sources reach
-     * them by kind only, through the conversation's sources list.
+     * Narrows to what a person who is not an owner or admin reads of the
+     * agent in their own DM with it: the triggers they set up that post into
+     * that DM, as `ownDirectRoomTriggerHolder` (api) builds it. Others'
+     * sources reach them by kind only, through the conversation's sources list.
      */
-    setUpByUserId?: string
+    ownDirectRoom?: Prisma.AgentTriggerWhereInput
   }
   /** The PA arm: the author, in the team whose PA conversation the triggers post into. */
   | { authorUserId: string; teamId: string }

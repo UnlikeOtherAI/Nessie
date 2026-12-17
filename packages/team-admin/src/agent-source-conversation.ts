@@ -36,7 +36,8 @@ export {
   type ReportedIntoFacts,
 } from './agent-reported-conversation.js'
 export {
-  listConversationSources, type ConversationSource, type ConversationSourceKind, type ConversationSourceViewer,
+  listConversationSources, loadViewerDirectRoom, type ConversationSource, type ConversationSourceKind,
+  type ConversationSourceViewer,
 } from './agent-conversation-sources.js'
 export { AgentSourceConversationError, assertTransactionClient } from './agent-source-transaction.js'
 export { reconcileTriggerConversations } from './agent-trigger-conversation-reconcile.js'

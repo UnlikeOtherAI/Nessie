@@ -21,6 +21,7 @@ import type { z } from 'zod'
 import type { CreateAgentTriggerBodySchema, UpdateAgentTriggerBodySchema } from '../contracts/triggers.js'
 import type { RouteDeps } from '../routes/types.js'
 import { emitAuditEvent } from './audit.js'
+import { ownDirectRoomTriggerHolder } from './direct-room-trigger-read.js'
 import { createAgentTrigger } from './triggers.js'
 
 /*
@@ -260,30 +261,34 @@ export const deleteAgentTriggerAsPerson = async (
 }
 
 /**
- * Whose triggers on this agent the person may read, as the agent's Triggers
+ * Whose triggers on this agent the caller may read, as the agent's Triggers
  * tab lists them: all of an ordinary agent's for an organisation owner or
- * admin, and to any other person the ones they set up in rooms they are in
- * (their DM with the agent among them); the Personal Assistant's only its own
- * person's. A token or agent that is not a manager is still refused.
+ * admin; the Personal Assistant's only its own person's. In their own session
+ * (`personSession`) a person who is neither reads what they set up in their
+ * own DM with the agent (`ownDirectRoomTriggerHolder`), whatever the agent's
+ * sharing. Anyone else, MCP and tokens included, is refused as before.
  */
 export const admitAgentTriggerRead = async (
   deps: Pick<RouteDeps, 'prisma' | 'resolveAgentTriggerHolder'>, actor: AuthorizedActionContext, agentId: string,
+  options: { personSession?: boolean } = {},
 ) => {
   const holder = await deps.resolveAgentTriggerHolder(actor, agentId)
-  if (!holder) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')
   try {
+    // Never in place of the Personal Assistant's own arm.
+    if (options.personSession && (holder === null || holder.authorUserId === null)) {
+      const own = await ownDirectRoomTriggerHolder(deps.prisma, actor, agentId)
+      if (own) return own
+    }
+    if (!holder) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')
     const readable = holder.authorUserId === null ? holder
       : await readOwnPersonalAssistantTriggerHolder(deps.prisma, actor, agentId)
     if (!readable) throw new AgentTriggerWriteError(404, 'AGENT_NOT_FOUND', 'Agent not found')
-    // A person reads their own; a token or an agent has no "own" to narrow to.
-    if (holder.authorUserId === null && actor.actor.actorType !== 'user') requireOrganizationManager(actor)
-    const narrowed = holder.authorUserId === null && !isAdminActor(actor)
-      ? { ...holder, setUpByUserId: actor.actor.actorId } : readable
-    if (actor.actor.actorType !== 'user') return narrowed
+    if (holder.authorUserId === null) requireOrganizationManager(actor)
+    if (actor.actor.actorType !== 'user') return readable
     const viewer = { organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
       userId: actor.actor.actorId }
-    const base = agentTriggerHolderWhere(agentId, narrowed, false)
-    return { ...narrowed, mailboxRules: await mailRoutingTriggerVisibility(deps.prisma, viewer, base, actor) }
+    const base = agentTriggerHolderWhere(agentId, readable, false)
+    return { ...readable, mailboxRules: await mailRoutingTriggerVisibility(deps.prisma, viewer, base, actor) }
   } catch (error) {
     if (error instanceof EmailTriggerSetupError) {
       throw new AgentTriggerWriteError(error.status, error.code, error.message)
