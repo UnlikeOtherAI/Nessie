@@ -181,33 +181,60 @@ them, never the model.
   its owner's home. A shared team agent's (`agentKind: shared`,
   `surfacePolicy: shared`, `visibility: team`, not system-managed) goes in the
   DM of the person whose move or assignment started it. A shared agent's
-  unprompted work goes nowhere. The person must still be in the organisation
-  and able to open the project now; otherwise nothing is written and no DM is
-  opened.
+  unprompted work goes nowhere. The person must still be an active member of
+  the organisation and a member of the work's live project now
+  (`ticketWorkAccessFor`, the workspace's own rule); otherwise nothing is
+  written and no DM is opened.
 - **Card.** `startTicketWork` always enqueues `ticket-work.started-ack`
   (`{organizationId, workId}`, key `ticket-work-started-ack:<workId>`) in the
   pickup transaction; the pickup never opens a conversation itself. The handler
   calls `ensureTicketWorkCard` (`@nessie/team-admin/ticket-work-conversation`),
   which finds or opens the DM's project conversation (`ensureBoundConversation`,
   under its advisory lock) and writes one `assistant` message with id
-  `ticketWorkCardMessageId(workId, threadId)`: `Started work on "<title>"
+  `ticketWorkCardMessageId(workId, threadId)`: ``Started work on `<title>`
   (<key>) on <board> in <project>. I'll post progress in the ticket's work
-  thread.` The title is quoted, on one line, cut at 120 characters.
+  thread.`` The title is data: one line, cut at 120 characters, in a code span
+  whose own backticks become quotes (`ticketTitleSpan`), in the card and in
+  every piece of news. `<project>` and `<board>` are the ticket's current ones.
   `metadata.ticketWorkStarted = {schemaVersion: 1, workId, taskId}` is the
   `TicketWorkStarted` card's pointer ([agent cards](agent-cards.md)). It carries
-  the project's basis, plus the agent's for a private agent, and pushes without
-  a preview. Ended work gets no started card.
-- **News.** A question (`applyTicketWorkAgentComment` with `awaitsAnswer`) and
-  an end (`endTicketWork`: `finished`, `failed`, `cancelled`, or `merged` for a
-  merged review) enqueue `ticket-work.news` (`enqueueTicketWorkNews`, key
-  `ticket-work-news:<workId>:<key>`) in the transaction that settles the state.
+  the basis of the work's project and the ticket's, plus the agent's for a
+  private agent, and pushes without a preview. Only work that has a starter or
+  belongs to a private agent queues the acknowledgement; ended work gets no
+  started card.
+- **Cards written before.** Work started before project conversations has its
+  card in General with `id = workId`. While it is in the same DM and not
+  deleted, it is the card: news goes under it and nothing writes a second one.
+- **News.** Each state is queued as `ticket-work.news`
+  (`enqueueTicketWorkNews`, key `ticket-work-news:<workId>:<key>`) in the
+  transaction that settles it:
+  - `question` — `applyTicketWorkAgentComment` with `awaitsAnswer`, keyed by
+    the comment's own time. It posts only while that very question is still
+    open (live work whose `awaitingAnswerAt` is the key's), read under the
+    card lock and the work row's lock.
+  - `stuck` — work parked for a reason only a person can clear, keyed
+    `stuck:<parked at>`: a Goal that blocked (`endTicketWork` on a blocked
+    Goal) and research whose effect is uncertain (`board-research-crm.ts`).
+    It posts only while the work is still parked. A park because the trigger
+    was switched off is quiet. Nothing ends as `failed`.
+  - `finished`, `cancelled`, or `merged` for a merged review — an end from
+    `endTicketWork` with `news: 'post'`. Bulk teardowns pass `news: 'quiet'`
+    and post nothing: a trigger switched off or deleted (and with it agent
+    deletion and health transitions), machine access ended (policy fences, an
+    archived project or board), a private agent's owner deactivated, a board
+    source removed, and the retired-queue migration.
   `postTicketWorkNews` writes a reply under the card with id
   `ticketWorkNewsMessageId(workId, key)` and `metadata.ticketWorkNews`. News that
   arrives first writes the card quietly. Ids derived from the work make every
   retry and every racing worker post once.
+- **Deleted cards.** A card the person deleted mutes that work's news in the
+  DM: no reply under it, no new card, no push.
 - **Moves.** If the person moved the project conversation, the next card or news
   goes into the conversation the binding names now, under a fresh card there.
-  News already written is not written again.
+  News already written is not written again. If the ticket moved to a project
+  the person cannot open, no new card and no ticket text are written: only an
+  end is posted, under a card that already exists, naming it "a ticket that
+  moved to another project".
 - **Answers.** A person's reply under a card reaches the agent's run in that
   reply thread, which is told the ticket, its status and the open question
   (`ticket-card-exchange-facts.ts`). The run forwards the person's own words
@@ -221,7 +248,9 @@ them, never the model.
   separate runs (`thread-serialization.ts`), so two cards' answers never steer
   one run.
 - **Existing work.** `runReconcile` gives each live private-agent work its card
-  and its open question, without a push.
+  and its open question, without a push. It writes nothing for work that has a
+  card anywhere in the DM, the General one included; that work's next news
+  goes under it, or writes the fresh card after a move.
 
 ## Computers and waiting
 

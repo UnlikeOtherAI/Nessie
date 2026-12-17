@@ -5,10 +5,11 @@
  * reconcile that brings existing work over.
  */
 export {
-  ensureTicketWorkCard, quotedTicketTitle, ticketWorkCardMessageId, ticketWorkCardPlace, ticketWorkStartedText,
-  type TicketWorkCardOutcome, type TicketWorkCardPlace, type TicketWorkCardRefusal,
+  ensureTicketWorkCard, lockTicketWorkCard, ticketTitleSpan, ticketWorkCardMessageId, ticketWorkStartedText,
+  type TicketWorkCardOutcome, type TicketWorkCardRefusal,
 } from './ticket-work-card.js'
+export { ticketWorkCardRoom, type TicketWorkCardRoom } from './ticket-work-card-room.js'
 export {
-  postTicketWorkNews, ticketWorkNewsMessageId, ticketWorkNewsText, type TicketWorkNewsOutcome,
+  MOVED_TICKET_PHRASE, postTicketWorkNews, ticketWorkNewsMessageId, ticketWorkNewsText, type TicketWorkNewsOutcome,
 } from './ticket-work-news.js'
 export { reconcileTicketWorkCards } from './ticket-work-card-reconcile.js'

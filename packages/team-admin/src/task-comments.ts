@@ -327,11 +327,11 @@ export const createTaskComment = async (
           where: { sourceId_externalId: { sourceId: external.sourceId, externalId: external.externalId } },
           create: { organizationId: task.organizationId, taskId: task.id, body, ...author, ...external },
           update: { body, ...author, deletedAt: null },
-          select: { id: true },
+          select: { id: true, createdAt: true },
         })
       : await tx.taskComment.create({
           data: { organizationId: task.organizationId, taskId: task.id, body, ...author },
-          select: { id: true },
+          select: { id: true, createdAt: true },
         })
     if (holdWorkId && command === 'Release merge hold') {
       await tx.$executeRaw`UPDATE agent_ticket_work SET delivery_receipt = (delivery_receipt - 'hold')
@@ -346,10 +346,13 @@ export const createTaskComment = async (
     // else's answers every question open on the ticket (ticket-work-clock.ts).
     let answeredWorkIds: string[] = []
     if (actor.agentId) {
+      // The question's time is the comment's own, so the work's open question
+      // and the comment it names are one instant (`ticket-card-exchange-facts.ts`).
       await applyTicketWorkAgentComment(tx, {
         taskId: task.id,
         agentId: actor.agentId,
         awaitsAnswer: input.awaitsAnswer === true,
+        at: comment.createdAt,
       })
     } else {
       answeredWorkIds = await answerTicketWorkQuestions(tx, { taskId: task.id })

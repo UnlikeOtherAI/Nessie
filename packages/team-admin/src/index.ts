@@ -89,7 +89,9 @@ export * from './channel-records.js'
 export { loadUnreadReplyCounts, messageReadStateJoins, unreadMessagePredicate } from './message-unread.js'
 export { feedVisibleMessageSql, feedVisibleMessageWhere, spokenThreadWhere } from './feed-visible-message.js'
 export { loadRoomCountedThreadIds, roomCountedThreadSql } from './room-counted-thread.js'
-export { admittedTicketWorkspaceOrOtherWhere, ticketWorkspaceAdmissionWhere } from './ticket-workspace-admission.js'
+export {
+  admittedTicketWorkspaceOrOtherWhere, ticketWorkAccessFor, ticketWorkspaceAdmissionWhere, type TicketWorkAccess,
+} from './ticket-workspace-admission.js'
 export * from './system-teams.js'
 export * from './message-include.js'
 export * from './system-authored-message.js'
