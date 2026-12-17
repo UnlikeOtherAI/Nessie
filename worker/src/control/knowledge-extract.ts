@@ -203,9 +203,9 @@ export const executeKnowledgeExtractJob = async (
 
   await deps.prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM knowledge_page_versions WHERE id = ${payload.versionId}::uuid FOR NO KEY UPDATE`
-    const current = await tx.knowledgePageVersion.count({ where: {
+    const current = await tx.knowledgePageVersion.findFirst({ where: {
       id: payload.versionId, pageId: payload.pageId, attachmentId: payload.attachmentId,
-    } })
+    }, select: { draftRevision: true } })
     if (!current) return
     // Canonical chunk writer — passing
     // extracted plain text as the body is correct: chunking runs its
@@ -216,16 +216,15 @@ export const executeKnowledgeExtractJob = async (
     })
     if (!written) return
     await enqueueQueueJob(tx, {
-      idempotencyKey: knowledgeEmbeddingJobKey(
-        payload.pageId,
-        payload.versionId,
-        deps.modelClient?.embeddingModel ?? 'unresolved',
-      ),
+      idempotencyKey: `${knowledgeEmbeddingJobKey(
+        payload.pageId, payload.versionId, deps.modelClient?.embeddingModel ?? 'unresolved',
+      )}:draft:${current.draftRevision}`,
       payload: {
         organizationId: payload.organizationId,
         origin: payload.origin,
         pageId: payload.pageId,
         versionId: payload.versionId,
+        draftRevision: current.draftRevision,
       },
       topic: KNOWLEDGE_EMBED_TOPIC,
     })

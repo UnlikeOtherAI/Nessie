@@ -31,7 +31,7 @@ export const restoreVersion = async (
         throw new KnowledgeConflictError('Only an authorized person may restore required agent instructions')
       }
       const version = await tx.knowledgePageVersion.findFirst({
-        where: { id: input.versionId, pageId: input.pageId },
+        where: { id: input.versionId, pageId: input.pageId, supersededDraft: false },
         include: versionInclude,
       })
       if (!version) return null

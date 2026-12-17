@@ -76,7 +76,7 @@ test('scoped dossier persists and reads its full bytes with chunks and links, sk
     await runKbDocumentEditTool(f.context, { pageId: page.id, baseVersionId: version.id,
       edits: [{ find: 'Sourced research:', replace: 'Checked sourced research:' }] })
     const edited = await f.prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: page.id },
-      orderBy: { versionNumber: 'desc' } })
+      orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }] })
     const { disclosureViewer } = await resolveKnowledgeAccessViewers(f.context)
     const readback = await readMarkdownDocument(f.prisma, fileServiceFor(f.prisma), f.organization.id,
       page.id, { ...f.context, disclosureViewer })
@@ -91,6 +91,7 @@ test('scoped dossier persists and reads its full bytes with chunks and links, sk
       answer: { kind: 'complete', output: 'Read company and saved dossier relation',
         structured: { recordId: 'fixture-company', documentLinkId: 'fixture-link', dossierPageId: page.id } } }))
     const ready = { ticketId: f.first.id, dossierPageId: page.id, dossierVersionId: edited.id,
+      dossierDraftRevision: edited.draftRevision,
       crmReadbackEffectIds: [receipt.effectId], crmReferences: [{ readbackEffectId: receipt.effectId,
         recordId: 'fixture-company', dossierLinkId: 'fixture-link', recordUrl: 'https://crm.example.test/fixture-company' }], sourceLinks: ['https://example.test/company'],
       disposition: 'contact', reason: 'Sourced evidence is ready for coordinator review.' }

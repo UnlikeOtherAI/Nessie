@@ -102,7 +102,7 @@ export const documentDeliveries = async (prisma: PrismaClient, triggerId: string
     .map((row) => ({ ...row, parsed: DocumentTriggerDeliveryPayloadSchema.parse(row.payload) }))
 
 export const versionIds = async (prisma: PrismaClient, pageId: string) =>
-  (await prisma.knowledgePageVersion.findMany({ where: { pageId }, orderBy: { versionNumber: 'asc' }, select: { id: true } }))
+  (await prisma.knowledgePageVersion.findMany({ where: { pageId }, orderBy: [{ versionNumber: 'asc' }, { draftRevision: 'asc' }], select: { id: true } }))
     .map((version) => version.id)
 
 export const uniqueTitle = (base: string) => `${base} ${randomUUID().slice(0, 4)}`

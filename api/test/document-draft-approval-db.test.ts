@@ -28,7 +28,11 @@ dbTest('repeat requests publish only the newest revision, with one pending card 
   assert.equal(pending[0]?.id, receipts[0])
   assert.equal((pending[0]?.context as Prisma.JsonObject)['draftRevision'], 1)
   assert.equal((await f.read()).publishedVersionId, null)
-  assert.equal(await f.resolve(receipts[0]!), 'effect: published')
+  const decisions = await Promise.all(receipts.slice(0, 2).map(id =>
+    resolveApprovalRequest(f.prisma, id, f.resolver, 'approved')))
+  assert.equal(decisions.filter(decision => decision && !('error' in decision)).length, 1)
+  assert.equal(decisions.filter(decision => decision && 'error' in decision
+    && decision.error === 'ALREADY_RESOLVED').length, 1)
   assert.equal((await f.read()).publishedVersion?.body, 'Two')
 })
 
@@ -46,6 +50,15 @@ dbTest('a superseded draft attachment is deleted through FileService while the p
   assert.equal(updated.kind, 'created')
   assert.equal(await f.storage.get(old.storageKey), null)
   assert.ok(await f.storage.get(published.storageKey))
+  const events = await f.prisma.storageUsageEvent.findMany({ where: { attachmentId: old.id },
+    select: { operation: true, organizationId: true, projectId: true, teamId: true, spaceId: true,
+      uploaderId: true, deltaBytes: true } })
+  const { operation, deltaBytes, ...chargedScope } = events.find(event => event.operation === 'store')!
+  assert.equal(operation, 'store')
+  assert.equal(chargedScope.spaceId, page.spaceId)
+  assert.deepEqual(events.find(event => event.operation === 'delete'), {
+    ...chargedScope, deltaBytes: -deltaBytes, operation: 'delete',
+  })
   assert.ok(await f.prisma.queueJob.findFirst({ where: { topic: 'knowledge.draft_file_cleanup',
     idempotencyKey: { endsWith: old.id } } }))
 })

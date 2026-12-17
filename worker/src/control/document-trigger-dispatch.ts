@@ -141,6 +141,7 @@ const decideWindow = async (
     agentId,
     config: parsed.success ? parsed.data : { includeAgentEdits: false },
     pageId: page.id,
+    triggerCreatedAt: trigger.createdAt,
     fromNumber: from?.number ?? 0, fromDraftRevision: from?.draftRevision,
     toNumber: to.versionNumber, toDraftRevision: to.draftRevision,
   })

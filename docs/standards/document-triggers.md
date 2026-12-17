@@ -162,7 +162,9 @@ the row badge).
   `worker/src/control/document-trigger-dispatch.ts`) it pins the exact draft revision
   under the page lock for `fireOn: save`, or reads the immutable publication
   for `fireOn: publish`. A subsequent edit can advance the same draft number
-  while the review keeps reading the pinned bytes. The **marker** is the
+  while the review keeps reading the pinned bytes. Save eligibility uses each
+  save's journaled actor, version number and draft revision. An agent edit
+  later in the same draft cannot hide a person's earlier save. The **marker** is the
   highest version number and draft revision among this trigger's deliveries
   for the page that moved it — delivered ones, and `agent_edits_only` skips
   (`loadMarker`); a skip for lost access, a narrower page, a

@@ -64,6 +64,8 @@ dbTest('the Finder read gives each readable page its newest review, and the door
     organizationId: organization.id, projectId: project.id, spaceId: space.id,
   }
   const spec = await provider.createPage({ ...scope, title: 'Login spec', body: '<p>v1</p>' })
+  await provider.publishPage({ organizationId: organization.id, actorUserId: owner!.id, pageId: spec.id,
+    expectedVersionId: spec.latestVersion!.id })
   await provider.updatePage(spec.id, { ...scope, body: '<p>v2</p>' })
   const leadsOnly = await provider.createPage({ ...scope, title: 'Leads spec', body: '<p>v1</p>' })
   const unreviewed = await provider.createPage({ ...scope, title: 'Quiet page', body: '<p>v1</p>' })

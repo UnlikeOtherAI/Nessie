@@ -18,7 +18,7 @@ export const executeDocumentIndexJob = async (deps: {
   if (!page) return
   const version = await prisma.knowledgePageVersion.findFirst({ where: {
     id: payload.versionId, pageId: payload.pageId, attachmentId: payload.attachmentId,
-  }, select: { id: true, draftRevision: true } })
+  }, select: { id: true } })
   if (!version) return
   const file = await prisma.attachment.findFirst({
     where: { id: payload.attachmentId, organizationId: payload.organizationId } })
@@ -33,17 +33,18 @@ export const executeDocumentIndexJob = async (deps: {
     // Serialize the final attachment check with replacement of the draft.
     await tx.$queryRaw`SELECT id FROM knowledge_page_versions WHERE id = ${version.id}::uuid FOR NO KEY UPDATE`
     // The source may have been removed or converted during asynchronous preparation.
-    const current = await tx.knowledgePageVersion.count({ where: { id: version.id, pageId: page.id,
-      attachmentId: file.id, page: { organizationId: payload.organizationId, kind: 'file', deletedAt: null } } })
+    const current = await tx.knowledgePageVersion.findFirst({ where: { id: version.id, pageId: page.id,
+      attachmentId: file.id, page: { organizationId: payload.organizationId, kind: 'file', deletedAt: null } },
+    select: { draftRevision: true } })
     if (!current) return
     const written = await replaceKnowledgePageVersionChunks(tx, { page, version: { id: version.id, body: text } })
     if (!written && !await tx.knowledgePageChunk.count({ where: { versionId: version.id } })) return
     const key = knowledgeEmbeddingJobKey(page.id, version.id, deps.modelClient?.embeddingModel ?? 'unresolved')
-    if (!version.draftRevision && await tx.queueJob.count({ where: { topic: KNOWLEDGE_EMBED_TOPIC,
+    if (!current.draftRevision && await tx.queueJob.count({ where: { topic: KNOWLEDGE_EMBED_TOPIC,
       idempotencyKey: { startsWith: key }, status: { in: ['pending', 'processing'] } } })) return
     await enqueueQueueJob(tx, { topic: KNOWLEDGE_EMBED_TOPIC,
-      idempotencyKey: `${key}:document-index:${deps.jobId}`,
+      idempotencyKey: `${key}:draft:${current.draftRevision}:document-index:${deps.jobId}`,
       payload: { organizationId: payload.organizationId, pageId: page.id,
-        versionId: version.id, draftRevision: version.draftRevision, origin: payload.origin } })
+        versionId: version.id, draftRevision: current.draftRevision, origin: payload.origin } })
   })
 }

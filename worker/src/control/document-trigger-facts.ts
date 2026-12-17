@@ -224,18 +224,39 @@ export const countVersions = async (
     fromDraftRevision?: number
     toNumber: number
     toDraftRevision?: number
+    triggerCreatedAt: Date
   },
 ): Promise<CountedVersions> => {
-  const versions = await prisma.knowledgePageVersion.findMany({
-    where: { pageId: input.pageId, AND: [
-      { OR: [{ versionNumber: { gt: input.fromNumber } },
-        { versionNumber: input.fromNumber, draftRevision: { gt: input.fromDraftRevision ?? 0 } }] },
-      { OR: [{ versionNumber: { lt: input.toNumber } },
-        { versionNumber: input.toNumber, draftRevision: { lte: input.toDraftRevision ?? 0 } }] },
-    ] },
-    orderBy: [{ versionNumber: 'asc' }, { draftRevision: 'asc' }],
-    select: { id: true, versionNumber: true, authorType: true, authorId: true, createdAt: true },
-  })
+  const window = [
+    { OR: [{ versionNumber: { gt: input.fromNumber } },
+      { versionNumber: input.fromNumber, draftRevision: { gt: input.fromDraftRevision ?? 0 } }] },
+    { OR: [{ versionNumber: { lt: input.toNumber } },
+      { versionNumber: input.toNumber, draftRevision: { lte: input.toDraftRevision ?? 0 } }] },
+  ]
+  const createdAt = { gte: input.triggerCreatedAt }
+  const orderBy = [{ versionNumber: 'asc' }, { draftRevision: 'asc' }] as const
+  const [journal, rows] = await Promise.all([
+    prisma.knowledgeChangeJournal.findMany({
+      where: { organizationId: input.organizationId, pageId: input.pageId, kind: 'version_created',
+        createdAt, AND: window },
+      orderBy: [...orderBy],
+      select: { versionId: true, versionNumber: true, draftRevision: true,
+        actorType: true, actorId: true, createdAt: true },
+    }),
+    prisma.knowledgePageVersion.findMany({
+      where: { pageId: input.pageId, createdAt, AND: window },
+      orderBy: [...orderBy],
+      select: { id: true, versionNumber: true, draftRevision: true, authorType: true, authorId: true, createdAt: true },
+    }),
+  ])
+  const captured = new Set(journal.map((save) => `${save.versionId}:${save.draftRevision}`))
+  const versions = [
+    ...journal.flatMap((save) => save.versionId && save.versionNumber !== null && save.actorType !== 'system'
+      ? [{ id: save.versionId, versionNumber: save.versionNumber, authorType: save.actorType,
+        authorId: save.actorId, createdAt: save.createdAt }] : []),
+    // Older saves and journal rows outside retention still have their immutable version metadata.
+    ...rows.filter((row) => !captured.has(`${row.id}:${row.draftRevision}`)),
+  ]
   const counted = await wakingVersions(prisma, {
     organizationId: input.organizationId,
     agentId: input.agentId,

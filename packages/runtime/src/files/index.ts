@@ -374,7 +374,7 @@ export const createFileService = (deps: {
 
   const deleteFile = async (
     attachmentId: string, organizationId: string, attribution: Parameters<FileService['delete']>[2],
-    scope?: FileScope, options?: { onlyUnreferenced?: boolean; archivedPageId?: string;
+    scope?: FileScope, options?: { onlyUnreferenced?: boolean; unattachedOnly?: boolean; archivedPageId?: string;
       archive?: { operationId: string; before?: Date } },
   ) => {
     const attachment = await prisma.attachment.findUnique({ where: { id: attachmentId } })
@@ -396,14 +396,22 @@ export const createFileService = (deps: {
       }
       if (options?.onlyUnreferenced) {
         const [locked] = await lockAttachmentOwnershipInTransaction(tx, organizationId, [attachmentId])
-        if (!locked || locked.messageId || locked.emailMessageId || locked.commsMessageId
-          || locked.taskId || locked.taskCommentId || locked.executorCommandId || locked.knowledgePageId) return false
+        if (!locked) return false
         if (await tx.knowledgePageVersion.count({ where: { attachmentId } }) > 0) {
+          if (options.unattachedOnly) return false
           throw new ReferencedAttachmentError()
         }
+        if (options.unattachedOnly && (locked.messageId || locked.emailMessageId || locked.commsMessageId
+          || locked.taskId || locked.taskCommentId || locked.executorCommandId || locked.knowledgePageId)) return false
       }
       const removed = await tx.attachment.delete({ where: { id: attachment.id } })
-      const usageScope = await deriveScope(removed, scope)
+      // The ledger follows the charged object even when its page has moved or the draft no longer references it.
+      const charged = await tx.storageUsageEvent.findFirst({
+        where: { organizationId, attachmentId: removed.id, operation: { in: ['store', 'move.in'] } },
+        orderBy: [{ occurredAt: 'desc' }, { operation: 'asc' }],
+        select: { organizationId: true, projectId: true, teamId: true, spaceId: true, uploaderId: true },
+      })
+      const usageScope = charged ?? await deriveScope(removed, scope)
       try {
         await storage.delete(removed.storageKey)
         if (removed.thumbnailKey) await storage.delete(removed.thumbnailKey)

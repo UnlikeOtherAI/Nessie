@@ -75,6 +75,7 @@ const baseAttachment = (overrides: Partial<Attachment> = {}): Attachment =>
 type PrismaStubOpts = {
   page: PageRow | null
   version: { attachmentId: string | null } | null
+  lockedDraftRevision?: number
   attachment: Attachment | null
   existingChunks: boolean
   executeRawCalls: CapturedCall[]
@@ -100,7 +101,11 @@ const buildPrismaStub = (opts: PrismaStubOpts): PrismaClient => {
     },
     $transaction: async (fn: (tx: unknown) => Promise<void>) => {
       const tx = {
+        knowledgePageVersion: {
+          findFirst: async () => opts.version ? { draftRevision: opts.lockedDraftRevision ?? 0 } : null,
+        },
         $queryRaw: async (query: SqlLike) => {
+          if (Array.isArray(query)) return []
           opts.queryRawCalls.push({ sql: query.sql, values: query.values })
           return opts.existingChunks ? [{ present: 1 }] : []
         },
@@ -230,6 +235,7 @@ test('executeKnowledgeExtractJob chunks plain text and enqueues knowledge.embed'
   const attachment = baseAttachment()
   const prisma = buildPrismaStub({
     page: PAGE,
+    lockedDraftRevision: 4,
     version: { attachmentId: ATTACHMENT_ID },
     attachment,
     existingChunks: false,
@@ -253,7 +259,7 @@ test('executeKnowledgeExtractJob chunks plain text and enqueues knowledge.embed'
   assert.ok(executeRawCalls[1]!.sql.includes('INSERT INTO queue_jobs'))
   assert.ok(executeRawCalls[1]!.values.includes('knowledge.embed'))
   assert.ok(executeRawCalls[1]!.values.some((value) =>
-    typeof value === 'string' && value.startsWith(`kb-embed:${PAGE.id}:${VERSION_ID}:`),
+    typeof value === 'string' && value.endsWith(':draft:4') && value.startsWith(`kb-embed:${PAGE.id}:${VERSION_ID}:`),
   ))
 })
 

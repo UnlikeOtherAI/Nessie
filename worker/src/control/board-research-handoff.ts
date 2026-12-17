@@ -77,6 +77,7 @@ export const dispatchBoardResearchHandoff = async (
       by: `agent:${source.researcherAgentId}`,
       described: { text: `Research is ready for your review. Read ticket ${work.taskId}, its Checklist, `
         + `dossier ${String(payload.dossierPageId)} version ${String(payload.dossierVersionId)}, `
+        + `draft revision ${String(payload.dossierDraftRevision ?? 0)}, `
         + `and the sourced CRM readback references on research-ready event ${event.id}. `
         + 'Review the evidence before preparing unsent outreach through your existing channel access.',
       summary: 'company research ready for review' } }

@@ -240,8 +240,8 @@ export const registerContentIndexingSubscriptions = (
     KNOWLEDGE_DRAFT_FILE_CLEANUP_TOPIC,
     async job => {
       const { attachmentId, ...actor } = KnowledgeDraftFileCleanupSchema.parse(job.payload)
-      if (await prisma.knowledgePageVersion.count({ where: { attachmentId } })) return
-      await fileService.delete(attachmentId, actor.organizationId, actor, undefined, { onlyUnreferenced: true })
+      await fileService.delete(attachmentId, actor.organizationId, actor, undefined,
+        { onlyUnreferenced: true, unattachedOnly: true })
     },
     { signal: abortSignal },
   )

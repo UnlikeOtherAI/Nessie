@@ -10408,6 +10408,7 @@ model StorageUsageEvent {
   @@index([organizationId, teamId])
   @@index([organizationId, spaceId])
   @@index([organizationId, uploaderId])
+  @@index([organizationId, attachmentId, occurredAt(sort: Desc)], map: "storage_usage_attachment_scope_idx")
   @@map("storage_usage_events")
 }
 
@@ -10877,6 +10878,8 @@ model KnowledgeChangeJournal {
   /// `FOLDER_SYNC_JOURNAL_KINDS`.
   kind            String
   versionId       String?  @map("version_id") @db.Uuid
+  versionNumber   Int?     @map("version_number")
+  draftRevision   Int?     @map("draft_revision")
   /// The page's revision after the change.
   revision        Int?
   parentPageId    String?  @map("parent_page_id") @db.Uuid
