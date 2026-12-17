@@ -261,8 +261,15 @@ dbTest('R5/R6/R7/R11/R13: T3 team discovery (2 viewers), revoke-while-partial, m
         lastSeenAt: new Date(),
         inventoryObservedAt: new Date(),
         inventory: [{
-          name: 'local-strata-1', displayName: 'Local Strata 1', source: 'ollama',
-          capabilities: ['text'], remoteHost: null, remoteModel: null,
+          name: 'local-strata-1',
+          displayName: 'Local Strata 1',
+          capabilities: ['text'],
+          manifestDigest: 'd'.repeat(64),
+          numCtxCap: 32768,
+          remoteHost: null,
+          remoteModel: null,
+          reportedAt: checkedAt,
+          sizeBytes: 1024,
         }],
       },
     })

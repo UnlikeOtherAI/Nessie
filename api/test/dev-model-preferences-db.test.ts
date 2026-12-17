@@ -154,10 +154,13 @@ dbTest('Dev model preferences HTTP + MCP enforce scoping, race safety, entitleme
         inventory: [{
           name: 'desktop-only-secret',
           displayName: 'Desktop Secret',
-          source: 'ollama',
           capabilities: ['text'],
+          manifestDigest: 'e'.repeat(64),
+          numCtxCap: 32768,
           remoteHost: null,
           remoteModel: null,
+          reportedAt: checkedAt,
+          sizeBytes: 1024,
         }],
       },
     })
