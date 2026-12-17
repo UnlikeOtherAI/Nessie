@@ -274,7 +274,7 @@ export const applyInboundItemInTransaction = async (
   let status = statusForItem(category, identity !== null)
   const projectedDone = status === 'done'
   const completionHeld = projectedDone && (existing
-    ? await isLiveCompletionDenied(tx, existing.taskId)
+    ? await isLiveCompletionDenied(tx, existing.taskId, {})
     : Boolean(await tx.project.findFirst({ where: { id: source.projectId, liveVerificationRequired: true },
       select: { id: true } })))
   if (completionHeld) status = existing ? (await tx.task.findUniqueOrThrow({ where: { id: existing.taskId },

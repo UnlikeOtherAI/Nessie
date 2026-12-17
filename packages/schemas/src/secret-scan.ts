@@ -57,10 +57,10 @@ const PATTERNS: SecretPattern[] = [
   { type: 'token_assignment', expression: /\bhttps?:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9]+\/[A-Za-z0-9]+\/[A-Za-z0-9]{16,}/gi },
   { type: 'token_assignment', expression: /\bhttps?:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[A-Za-z0-9_-]{20,}/gi },
   { type: 'token_assignment', expression: /(?<![A-Za-z0-9_-])(?:bot)?\d{6,}:AA[A-Za-z0-9_-]{30,}/gi },
-  // The complete field value is credential material, including scheme-specific
-  // parameters. Quoted config values end at their matching unescaped quote.
+  // The complete field value is credential material, including obsolete HTTP
+  // line folding. Quoted config values end at their matching unescaped quote.
   { type: 'token_assignment', expression: new RegExp(
-    String.raw`(?<![\w-])${AUTHORIZATION_HEADER}(?:"(?:\\.|[^"\\\r\n])+|'(?:\\.|[^'\\\r\n])+|[^"'\r\n][^\r\n]*)`, 'gi',
+    String.raw`(?<![\w-])${AUTHORIZATION_HEADER}(?:"(?:\\.|[^"\\\r\n]|\r?\n[ \t])*"|'(?:\\.|[^'\\\r\n]|\r?\n[ \t])*'|[^\r\n]+|(?=\r?\n[ \t]))(?:\r?\n[ \t][^\r\n]*)*`, 'gi',
   ) },
   {
     type: 'token_assignment',
@@ -301,7 +301,7 @@ const highEntropyTokens = (content: string): DetectedSecret[] => {
  * match `sk-ant-…` end to end, and only the provider match carries the prefix
  * that names the credential in the capture form.
  */
-export const detectSecrets = (content: string): DetectedSecret[] => {
+const findSecretSpans = (content: string, mergeOverlaps: boolean): DetectedSecret[] => {
   const candidates: (DetectedSecret & { priority: number })[] = []
   for (const pattern of PATTERNS) {
     pattern.expression.lastIndex = 0
@@ -322,7 +322,10 @@ export const detectSecrets = (content: string): DetectedSecret[] => {
     left.start - right.start || right.end - left.end || left.priority - right.priority)
   for (const candidate of ordered) {
     const previous = nonOverlapping.at(-1)
-    if (previous && candidate.start < previous.end) continue
+    if (previous && candidate.start < previous.end) {
+      if (mergeOverlaps) previous.end = Math.max(previous.end, candidate.end)
+      continue
+    }
     nonOverlapping.push({
       type: candidate.type,
       prefix: candidate.prefix,
@@ -333,15 +336,18 @@ export const detectSecrets = (content: string): DetectedSecret[] => {
   return nonOverlapping
 }
 
+export const detectSecrets = (content: string): DetectedSecret[] => findSecretSpans(content, false)
 
 export const redactDetectedSecrets = (content: string): string => {
-  const matches = detectSecrets(content)
+  // Capture needs one recognized credential per match. Redaction must also
+  // cover the trailing bytes of any match that overlaps it.
+  const matches = findSecretSpans(content, true)
   if (matches.length === 0) return content
   let cursor = 0
   let result = ''
   for (const match of matches) {
     result += content.slice(cursor, match.start)
-    result += maskSecretValue(content.slice(match.start, match.end), match.type)
+    result += match.prefix + SECRET_MASK
     cursor = match.end
   }
   return result + content.slice(cursor)

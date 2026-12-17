@@ -18,8 +18,10 @@ status and distinctive response text. A sandbox ticket check creates, reads
 and archives a scratch ticket. An independent person or an assigned tester
 agent records the actual outcome of an observed flow. Under **Merge record
 and tester**, a signed-in administrator can assign a project agent to test
-and identify the writer. An agent that wrote or owns the ticket's implementation
-cannot verify it. The tester reads `ticket_evals_read`, runs `ticket_verify_live`
+and identify the writer. For older mirrored tickets whose history omits the
+original assignee, select the writer before assigning an agent tester. An agent
+that wrote or owns the ticket's implementation cannot verify it. The tester
+reads `ticket_evals_read`, runs `ticket_verify_live`
 first to confirm the deployed SHA, executes the declared flows, then submits
 their outcomes with that SHA. Nessie retains the testing agent and run on the
 evidence. Where the declared flow requires a human click,
@@ -41,13 +43,16 @@ Live-blocked tickets stay open. A tick in the Eval list cannot provide a pass.
   not confirm it. A recorded merge applies only to standalone delivery and
   requires an exact deployed SHA. If the revision changes, redeploy that SHA
   or have a team owner or administrator record a replacement merged PR and
-  return the ticket to Review for fresh Evals. Connected Forgejo delivery can
-  establish containment through the host's comparison parent links, and the
-  GitHub connection can establish it through the repository compare endpoint.
+  return the ticket to Review for fresh Evals. Forgejo checks whether any
+  history from the merged commit is missing from the deployed commit. GitHub
+  checks ancestry through the repository compare endpoint.
 - Compose copies the revision from the deployed image. The API returns it
   in the X-Nessie-Source-Revision header. A pinned HTTPS probe checks that
   value. Every HTTP Eval checks the revision on its own response. The source
-  sweeps and **Check again** re-probe the deployed revision. The ticket sweep
+  sweeps and **Check again** re-probe the deployed revision. Anyone with
+  project edit access can run **Check again** without submitting observations.
+  Moving a standalone ticket to **Done** also checks that the attested
+  revision is still deployed. The ticket sweep
   also re-probes standalone proof without running its Evals. A rollout that
   cannot be tied to the merged delivery records a failure and wakes the
   writer. A qualifying newer revision needs fresh live Evals.

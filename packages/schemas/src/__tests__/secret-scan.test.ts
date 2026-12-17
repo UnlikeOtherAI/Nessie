@@ -130,6 +130,22 @@ test('credentials wearing the shapes tool results actually carry are detected', 
   }
 })
 
+test('folded Basic authorization credentials are redacted across CRLF and LF continuations', () => {
+  for (const value of ['Basic\r\n\tdXNlcjpw\r\n YXNz', '\r\n Basic dXNlcjpw\r\n\tYXNz', 'Basic dXNlcjpw\n YXNz']) {
+    const sample = `Authorization: ${value}\r\nX-Request-Id: request-42`
+    assert.equal(detectSecrets(sample).length, 1)
+    const redacted = redactDetectedSecrets(sample)
+    assert.doesNotMatch(redacted, /dXNlcjpw|YXNz/)
+    assert.ok(redacted.endsWith('\r\nX-Request-Id: request-42'))
+  }
+})
+
+test('an overlapping assignment cannot leave Basic authorization bytes visible', () => {
+  for (const sample of ['password=Authorization: Basic dTpw', 'password=Proxy-Authorization: Basic\r\n dTpw']) {
+    assert.equal(redactDetectedSecrets(sample), 'password=' + '•'.repeat(12))
+  }
+})
+
 test('a document id inside a URL path survives, a credential in its query does not', () => {
   const documentLink = 'https://docs.google.com/document/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit'
   assert.equal(redactDetectedSecrets(documentLink), documentLink)

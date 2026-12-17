@@ -7,22 +7,24 @@ import { sweepStandaloneVerification } from '../../src/control/standalone-verifi
 import { forgejoDeploymentContainsMerge } from '../../src/run/forgejo-deployment-ancestry.js'
 
 const merged = 'a'.repeat(40)
-const intermediate = 'b'.repeat(40)
 const deployed = 'c'.repeat(40)
 const unrelated = 'd'.repeat(40)
 
-test('Forgejo containment comes from the exact deployed commit and its returned ancestors', async () => {
-  const commit = (sha: string, ...parents: string[]) => ({ sha, parents: parents.map(sha => ({ sha })) })
-  let commits = [commit(deployed, intermediate), commit(intermediate, merged)]
+test('Forgejo checks the exact deployed history even after more than 250 newer commits', async () => {
+  const deployedHistory = [deployed, ...Array.from({ length: 300 }, (_, index) => index.toString(16).padStart(40, '0')), merged]
+  const histories = new Map([[deployed, deployedHistory], [unrelated, [unrelated]], [merged, [merged]]])
   const request = async (path: string) => {
-    assert.equal(path, `/repos/acme/release/compare/${merged}...${deployed}`)
-    return { commits }
+    const url = new URL(path, 'https://forgejo.example.test')
+    assert.equal(url.pathname, '/repos/acme/release/commits')
+    assert.equal(url.searchParams.get('sha'), merged)
+    assert.equal(url.searchParams.get('limit'), '1')
+    const excluded = histories.get(url.searchParams.get('not') ?? '')
+    assert.ok(excluded)
+    return histories.get(merged)!.filter(sha => !excluded.includes(sha)).map(sha => ({ sha }))
   }
   assert.equal(await forgejoDeploymentContainsMerge(request, 'acme/release', merged, deployed), true)
-  commits = [commit(deployed, unrelated), commit(intermediate, merged), commit(merged)]
-  assert.equal(await forgejoDeploymentContainsMerge(request, 'acme/release', merged, deployed), false)
-  commits = [commit(intermediate, merged)]
-  assert.equal(await forgejoDeploymentContainsMerge(request, 'acme/release', merged, deployed), false)
+  assert.equal(await forgejoDeploymentContainsMerge(request, 'acme/release', merged, unrelated), false)
+  assert.equal(await forgejoDeploymentContainsMerge(async () => ({}), 'acme/release', merged, deployed), false)
 })
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip

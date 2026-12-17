@@ -30,7 +30,8 @@ export async function confirmRevisionContract(url: string, transport = pinnedFet
 }
 
 export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps: RouteDeps,
-  validateTarget: (url: string) => Promise<unknown> = confirmRevisionContract) {
+  validateTarget: (url: string) => Promise<unknown> = confirmRevisionContract,
+  check = checkTicketLiveVerification) {
   const { prisma } = deps
   app.post('/api/v1/tasks/live-verification/sandbox-ticket', { config: { public: true } }, async (request, reply) => {
     const key = request.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/u)?.[1]
@@ -178,11 +179,11 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     if (!task?.projectId) return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket not found')
     if (!await deps.requireProjectModifier(access.actorContext, task.projectId, reply)) return reply
     if (access.actor.origin?.kind !== 'session') return sendApiError(reply, 403, 'SESSION_REQUIRED', 'Open the ticket in Nessie to check it.')
-    const outcome = await checkTicketLiveVerification(prisma, {
+    const outcome = await check(prisma, {
       taskId: params.taskId, expectedProjectId: task.projectId,
       expectedTeamId: selectedTeamIdOf(access.actorContext.tenant),
       observations: body.observations, expectedDeployedSha: body.expectedDeployedSha,
-      tester: access.actor.userId ? { kind: 'user', userId: access.actor.userId } : undefined,
+      tester: body.observations?.length && access.actor.userId ? { kind: 'user', userId: access.actor.userId } : undefined,
       assertAuthorized: async tx => {
         const current = await findAccessibleTask(tx, access.actor, params.taskId)
         if (current?.projectId !== task.projectId) return false

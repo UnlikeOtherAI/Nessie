@@ -29,13 +29,26 @@ export async function canManageLiveVerification(tx: Prisma.TransactionClient, ac
 }
 
 async function wasTicketWriter(tx: Prisma.TransactionClient, taskId: string, agentId: string) {
-  const [assigned, previouslyAssigned, work, writer] = await Promise.all([
+  const [assigned, previouslyAssigned, priorMirrorAssignee, work, writer] = await Promise.all([
     tx.task.count({ where: { id: taskId, OR: [{ agentId }, { assigneeAgentId: agentId }] } }),
     historicalAssignee(tx, taskId, 'assigneeAgentId', agentId),
+    tx.taskEvent.count({ where: { taskId, eventType: { in: ['assigned', 'unassigned'] },
+      payload: { path: ['previousAssigneeAgentId'], equals: agentId } } }),
     tx.agentTicketWork.count({ where: { taskId, agentId } }),
     tx.devTicketWriter.count({ where: { taskId, agentId } }),
   ])
-  return assigned + previouslyAssigned + work + writer > 0
+  return assigned + previouslyAssigned + priorMirrorAssignee + work + writer > 0
+}
+
+async function needsLegacyWriterDeclaration(tx: Prisma.TransactionClient, taskId: string) {
+  const [row] = await tx.$queryRaw<{ missing: boolean }[]>`
+    SELECT EXISTS (
+      SELECT 1 FROM task_events WHERE task_id = ${taskId}::uuid AND event_type = 'created'
+        AND payload #>> '{origin,kind}' = 'source'
+        AND NOT (payload ? 'assigneeAgentId')
+        AND payload->>'assigneeUserId' IS NULL
+    ) AS missing`
+  return row?.missing === true
 }
 
 function historicalAssignee(tx: Prisma.TransactionClient, taskId: string,
@@ -58,6 +71,7 @@ export async function canRecordLiveVerification(tx: Prisma.TransactionClient, ti
   }
   const grant = ticket.authority?.tester
   return grant?.agentId === tester.agentId && grant.writerAgentId !== tester.agentId
+    && (!!grant.writerAgentId || !await needsLegacyWriterDeclaration(tx, ticket.id))
     && await isProjectTestingAgent(tx, ticket, teamId, tester.agentId)
     && !await wasTicketWriter(tx, ticket.id, tester.agentId)
     && !!await tx.run.count({ where: { id: tester.runId, agentId: tester.agentId,
@@ -94,6 +108,7 @@ export async function changeTicketLiveVerificationAuthority(prisma: PrismaClient
       if (agentId === writerAgentId || !await isProjectTestingAgent(tx, ticket, teamId, agentId)
         || await wasTicketWriter(tx, taskId, agentId)) return 'tester_invalid'
       if (writerAgentId && !await isProjectTestingAgent(tx, ticket, teamId, writerAgentId)) return 'tester_invalid'
+      if (!writerAgentId && await needsLegacyWriterDeclaration(tx, taskId)) return 'tester_invalid'
       if (authority.tester?.agentId === agentId && authority.tester.writerAgentId === writerAgentId) return 'saved'
       authority.tester = { agentId, writerAgentId, assignedByUserId: userId, assignedAt: recordedAt }
     } else {

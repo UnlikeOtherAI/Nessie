@@ -4,6 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { checkTicketLiveVerification } from '@nessie/team-admin'
 import { confirmRevisionContract, registerTicketLiveVerificationRoutes } from '../src/routes/ticket-live-verification.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { createLocalHumanAuthorityFixture } from './fixtures/local-human-authority.js'
@@ -63,7 +64,10 @@ dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate
     } as unknown as RouteDeps, async url => {
       if (url === 'https://public.example.test') throw new Error('No revision header')
       return new URL(url)
-    })
+    }, (prisma, input) => checkTicketLiveVerification(prisma, {
+      ...input,
+      transport: async () => new Response('The deployment is ready', { headers: { 'x-nessie-source-revision': revision } }),
+    }))
 
     const url = `/api/v1/tasks/projects/${mine.project.id}/live-verification`
     const target = { url: 'https://live.example.test', forgejoRepository: 'https://forgejo.example.test/team/project',
@@ -96,6 +100,26 @@ dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate
     assert.equal(receipt.recordedByUserId, user.id)
     assert.equal(receipt.mergedSha, revision)
     await assert.rejects(db.task.update({ where: { id: ticket.id }, data: { status: 'done' } }), /LIVE_VERIFICATION_REQUIRED/)
+    const started = await db.task.create({ data: { organizationId: org.id, projectId: mine.project.id,
+      title: 'Started by the signed-in person', status: 'review' } })
+    const agent = await db.agent.create({ data: { name: 'Writer', organizationId: org.id, teamId: mine.team.id } })
+    const channel = await db.channel.create({ data: { label: 'Delivery', organizationId: org.id,
+      projectId: mine.project.id, teamId: mine.team.id } })
+    const thread = await db.thread.create({ data: { channelId: channel.id } })
+    await db.agentTicketWork.create({ data: { taskId: started.id, organizationId: org.id, projectId: mine.project.id,
+      agentId: agent.id, threadId: thread.id, startedByUserId: user.id, status: 'active' } })
+    assert.equal((await record(started.id, { 'x-fixture-session': 'yes' })).statusCode, 200)
+    const observed = await db.taskEval.create({ data: { taskId: started.id, organizationId: org.id, title: 'Delivery options',
+      sequence: 0, liveVerification: { method: 'observed_flow', mutates: false } } })
+    const recheck = (payload: Record<string, unknown>) => app.inject({ method: 'POST', url: `/api/v1/tasks/${started.id}/live-verification/check`,
+      headers: { 'x-fixture-session': 'yes' }, payload })
+    const empty = await recheck({ observations: [] })
+    assert.equal(empty.statusCode, 200, empty.body)
+    assert.deepEqual(empty.json().data, { state: 'awaiting_verification' })
+    const selfReviewed = await recheck({ expectedDeployedSha: revision,
+      observations: [{ evalId: observed.id, outcome: 'passed', detail: 'Looked at the delivery options.' }] })
+    assert.equal(selfReviewed.statusCode, 403, selfReviewed.body)
+
     const evalRow = await db.taskEval.create({ data: { taskId: ticket.id, organizationId: org.id,
       title: 'Scratch ticket', sequence: 0, liveVerification: { method: 'sandbox_ticket' } } })
     const current = await db.task.findUniqueOrThrow({ where: { id: ticket.id } })

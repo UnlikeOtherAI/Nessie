@@ -18,7 +18,7 @@ import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-so
 import { boardTaskPoolWhere, lockTaskHomeBoard, resolveBoardPlacement, resolveTaskHomeBoard, writeBoardColumnOrder } from './board-placement.js'
 import { withLockedBoardTaskPool, type BoardOrderChanged } from './board-order-transaction.js'
 import { mapProjectTask, projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
-import { isLiveCompletionDenied } from './ticket-live-verification-state.js'
+import { isLiveCompletionDenied, type LiveVerificationTransport } from './ticket-live-verification-state.js'
 import { isProjectTaskTransitionValid, requiresTicketDelivery } from './project-task-status.js'
 import { rehomeTaskLabels } from './task-labels.js'
 import { rehomeTaskType } from './task-type-rehome.js'
@@ -130,6 +130,7 @@ export const moveProjectTaskToColumn = async (
     /** The authenticated door, stamped by the caller's auth layer; absent ⇒ `system`. */
     origin?: TaskEventOrigin
     actorContext?: AuthorizedActionContext
+    liveVerificationTransport?: LiveVerificationTransport
   },
   /**
    * Injected by the API and the worker alike. Absent means "no source can be
@@ -198,7 +199,8 @@ export const moveProjectTaskToColumn = async (
   }
 
   const target = CATEGORY_TO_STATUS[column.category]
-  if (target === 'done' && await isLiveCompletionDenied(prisma, existing.id)) {
+  if (target === 'done' && await isLiveCompletionDenied(prisma, existing.id,
+    existing.externalLink ? { transport: input.liveVerificationTransport } : undefined)) {
     return { error: 'LIVE_VERIFICATION_REQUIRED' }
   }
   if (parseLinearBoardConfig(existing.externalLink?.source.linearBoardConfig)) {
@@ -279,7 +281,8 @@ export const moveProjectTaskToColumn = async (
       select: { assigneeUserId: true, assigneeAgentId: true, status: true, archivedAt: true } })
     if (!current || current.status !== (confirmedStatus ?? existing.status)) return null
     const changesBoard = leaving.home?.id !== column.board.id
-    if (target === 'done' && await isLiveCompletionDenied(tx, existing.id)) {
+    if (target === 'done' && await isLiveCompletionDenied(tx, existing.id,
+      { transport: input.liveVerificationTransport })) {
       return { error: 'LIVE_VERIFICATION_REQUIRED' as const }
     }
     if (!mergedWork && !existing.externalLink && target === 'done' && await requiresTicketDelivery(tx, existing.id, input.origin)) return null

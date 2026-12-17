@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { changeTicketLiveVerificationAuthority, checkTicketLiveVerification, readTicketVerification, type TaskActor } from '../src/index.js'
+import { changeTicketLiveVerificationAuthority, checkTicketLiveVerification, moveProjectTaskToColumn,
+  readTicketVerification, transitionProjectTask, type TaskActor } from '../src/index.js'
 import { recordInboundItemEvents } from '../src/board-source-apply-events.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -36,8 +37,11 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     const independent = await agent('Independent tester')
     const unassigned = await agent('Unassigned tester')
     const mirroredAssignee = await agent('Original mirrored assignee')
+    const board = await db.board.create({ data: { projectId: project.id, organizationId: org.id, name: 'Release',
+      position: 0, columns: { create: { organizationId: org.id, name: 'Done', category: 'done', position: 0 } } },
+      include: { columns: true } })
     const task = await db.task.create({ data: { organizationId: org.id, projectId: project.id,
-      status: 'review', assigneeAgentId: writer.agentId, title: 'Standalone release' } })
+      boardId: board.id, status: 'review', assigneeAgentId: writer.agentId, title: 'Standalone release' } })
     const evalRow = await db.taskEval.create({ data: { organizationId: org.id, taskId: task.id, sequence: 0,
       title: 'Inspect the delivery options', liveVerification: { method: 'observed_flow', mutates: false } } })
     await db.taskEvent.create({ data: { taskId: task.id, eventType: 'created',
@@ -56,6 +60,13 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     const confirm = () => changeTicketLiveVerificationAuthority(db, actor, task.id, receipt,
       { organizationId: org.id, teamId: team.id, userId: person.id })
     const done = () => db.task.update({ where: { id: task.id }, data: { status: 'done' } })
+    const liveVerificationTransport = async (url: URL | Request | string) => {
+      assert.equal(String(url), 'https://live.example.test/api/health')
+      return new Response('ready', { headers: { 'x-nessie-source-revision': deployedSha } })
+    }
+    const doneInput = { taskId: task.id, organizationId: org.id, actorId: person.id, liveVerificationTransport }
+    const transitionDone = () => transitionProjectTask(db, { ...doneInput, status: 'done' })
+    const moveDone = () => moveProjectTaskToColumn(db, { ...doneInput, columnId: board.columns[0]!.id })
     const syntheticKey = 'sk_test_' + 'a'.repeat(24)
     const authorizationValue = 'dTpw'
     const check = (tester?: typeof writer, submit = false, outcome: 'passed' | 'failed' = 'passed') => checkTicketLiveVerification(db, {
@@ -91,6 +102,14 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     assert.equal(await assign(unassigned.agentId), 'tester_invalid', 'a former assignee from the created event was a writer')
     assert.equal(await assign(mirroredAssignee.agentId), 'tester_invalid', 'a mirrored creation preserves the original assignee')
     assert.equal(await assign(independent.agentId), 'saved')
+    const legacy = await db.task.create({ data: { organizationId: org.id, projectId: project.id, status: 'review' } })
+    await db.taskEvent.create({ data: { taskId: legacy.id, eventType: 'created',
+      payload: { origin: { kind: 'source', boardSourceId: randomUUID() }, assigneeUserId: null } } })
+    const assignLegacy = (agentId: string, writerAgentId: string | null) => changeTicketLiveVerificationAuthority(db, actor,
+      legacy.id, { action: 'assign_tester', agentId, writerAgentId })
+    assert.equal(await assignLegacy(mirroredAssignee.agentId, null), 'tester_invalid', 'missing history cannot establish independence')
+    assert.equal(await assignLegacy(mirroredAssignee.agentId, mirroredAssignee.agentId), 'tester_invalid')
+    assert.equal(await assignLegacy(independent.agentId, mirroredAssignee.agentId), 'saved', 'the administrator can identify the original writer')
     assert.equal(await checkTicketLiveVerification(db, { taskId: task.id, tester: { kind: 'user', userId: person.id } }),
       'tester_forbidden', 'the original human assignee cannot recheck after handover')
     deployedSha = mergedSha
@@ -123,6 +142,10 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
     assert.deepEqual(event.payload, proof)
 
     deployedSha = 'b'.repeat(40)
+    assert.deepEqual(await transitionDone(), { error: 'LIVE_VERIFICATION_REQUIRED' })
+    assert.deepEqual(await moveDone(), { error: 'LIVE_VERIFICATION_REQUIRED' })
+    assert.equal((await readTicketVerification(db, task.id))?.proof?.state, 'verified', 'the Done requests re-probed before any sweep')
+    assert.equal((await db.task.findUniqueOrThrow({ where: { id: task.id } })).status, 'in_progress')
     assert.equal(await check(), 'failed', 'a confirmed proof is re-probed even without a tester')
     await assert.rejects(done, /LIVE_VERIFICATION_REQUIRED/)
     const mismatch = (await readTicketVerification(db, task.id))?.proof
@@ -151,7 +174,9 @@ dbTest('Forgejo attestation needs an exact deployed SHA and independent recorded
       expectedDeployedSha: replacementSha, observations: [{ evalId: evalRow.id, outcome: 'passed', detail: 'Replacement flow passed.' }],
       transport: async () => new Response('ready', { headers: { 'x-nessie-source-revision': deployedSha } }),
     }), 'verified')
-    assert.equal((await done()).status, 'done')
+    const finished = await transitionDone()
+    assert.ok('status' in finished)
+    assert.equal(finished.status, 'done')
 
     const connected = await db.task.create({ data: { organizationId: org.id, projectId: project.id, status: 'review',
       liveVerificationAuthority: { projectId: project.id, merge: evidence! } } })

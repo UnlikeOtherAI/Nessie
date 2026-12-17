@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { pinnedFetch } from '@nessie/runtime'
 import { DeliveryShaSchema, LiveVerificationAuthoritySchema, LiveVerificationProofSchema, LiveVerificationTargetSchema } from '@nessie/schemas'
 import { z } from 'zod'
 import { projectInTeamWhere, projectOwningTeamId } from './project-structure.js'
@@ -65,9 +66,26 @@ export const readTicketVerification = async (db: Prisma.TransactionClient, taskI
   }
 }
 
-export const isLiveCompletionDenied = async (db: Prisma.TransactionClient, taskId: string) => {
+export type LiveVerificationTransport = typeof pinnedFetch
+export const LIVE_REVISION_HEADER = 'x-nessie-source-revision'
+
+export async function probeLiveDeploymentRevision(origin: string, request = pinnedFetch, timeoutMs = 8_000) {
+  const response = await request(new URL(origin + '/api/health'), {
+    headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(timeoutMs),
+  }).catch(() => undefined)
+  await response?.body?.cancel().catch(() => undefined)
+  return response?.ok ? DeliveryShaSchema.safeParse(response.headers.get(LIVE_REVISION_HEADER)).data : undefined
+}
+
+export const isLiveCompletionDenied = async (db: Prisma.TransactionClient, taskId: string,
+  recheck?: { transport?: LiveVerificationTransport }) => {
   const ticket = await readTicketVerification(db, taskId)
-  return !!ticket && ticket.status !== 'done' && (!ticket.target || ticket.proof?.state !== 'verified')
+  if (!ticket || ticket.status === 'done') return false
+  if (!ticket.target || ticket.proof?.state !== 'verified') return true
+  if (!recheck || !ticket.proof.mergeAttestationId) return false
+  // Keep the probe within the completion transaction's budget.
+  const deployed = await probeLiveDeploymentRevision(ticket.target.url, recheck.transport, 2_000)
+  return deployed !== ticket.proof.mergedSha
 }
 
 export const isLiveVerificationCheckStatus = (ticket: NonNullable<Awaited<ReturnType<typeof readTicketVerification>>>) =>

@@ -1,19 +1,18 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { pinnedFetch } from '@nessie/runtime'
 import {
-  DeliveryShaSchema, LiveVerificationEvalSchema, redactDetectedSecrets,
+  LiveVerificationEvalSchema, redactDetectedSecrets,
   type LiveVerificationFlow, type LiveVerificationProof,
 } from '@nessie/schemas'
 
 import { executeSandboxTicketEval } from './live-verification-sandbox.js'
 import { projectOwningTeamId } from './project-structure.js'
 import { canRecordLiveVerification } from './ticket-live-verification-authority.js'
-import { hasConnectedDelivery, isLiveVerificationCheckStatus, liveVerificationSandboxWhere, readLiveDeliveryWork, readTicketVerification } from './ticket-live-verification-state.js'
+import { hasConnectedDelivery, isLiveVerificationCheckStatus, LIVE_REVISION_HEADER, liveVerificationSandboxWhere,
+  probeLiveDeploymentRevision, readLiveDeliveryWork, readTicketVerification } from './ticket-live-verification-state.js'
 import { recordTaskEvent } from './task-event-dispatch.js'
 import { wakeStandaloneVerification } from './ticket-live-verification-wake.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
-
-const revisionHeader = 'x-nessie-source-revision'
 
 /** Use the same durable ticket reminder as a recorded merge. The caller holds the ticket lock. */
 export async function wakeTicketVerification(tx: Prisma.TransactionClient,
@@ -125,9 +124,7 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
     ...(ticket.proof?.standaloneProbeAt ? { standaloneProbeAt: ticket.proof.standaloneProbeAt } : {}),
   }
   const request = input.transport ?? pinnedFetch
-  const deployed = await fetchVerification(new URL(target.url + '/api/health'), request).catch(() => undefined)
-  await deployed?.body?.cancel().catch(() => undefined)
-  const deployedSha = deployed?.ok ? DeliveryShaSchema.safeParse(deployed.headers.get(revisionHeader)).data : undefined
+  const deployedSha = await probeLiveDeploymentRevision(target.url, request)
 
   const staleObservations = !!(observations.size && deployedSha && deployedSha !== input.expectedDeployedSha)
   if (staleObservations) {
@@ -169,7 +166,7 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
       if (url.origin !== new URL(target.url).origin) return 'invalid_evidence'
       try {
         const response = await fetchVerification(url, request)
-        if (response.headers.get(revisionHeader) !== deployedSha) {
+        if (response.headers.get(LIVE_REVISION_HEADER) !== deployedSha) {
           await response.body?.cancel().catch(() => undefined)
           proof.flows.push({ ...flow, detail: `GET ${url.pathname} returned HTTP ${response.status} without the confirmed deployed revision.` })
           continue
