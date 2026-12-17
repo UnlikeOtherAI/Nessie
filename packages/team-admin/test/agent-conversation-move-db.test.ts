@@ -134,6 +134,12 @@ runDatabaseTest('every destination that is not an ordinary conversation of this 
       [seed.roomThreadId, 'destination_not_found'],
       [UNKNOWN, 'destination_not_found'],
       [(await thread({ agentId: seed.otherAgentId })).id, 'other_agent'],
+      // A thread with no agent is General only when it is the room's own; a
+      // marked one keeps its marker's reason.
+      [(await thread({ agentId: null })).id, 'other_agent'],
+      [(await thread({ agentId: null, metadata: { internalEvent: { triggerId: trigger.id } } })).id, 'workspace'],
+      [(await thread({ agentId: null, metadata: { personalSmsKey: 'agentless' } })).id, 'sms'],
+      [(await thread({ agentId: null, metadata: { commsConversationId: seed.projectId } })).id, 'clients'],
       [seed.chatId, 'same_conversation'],
     ]
     for (const [threadId, reason] of destinations) {

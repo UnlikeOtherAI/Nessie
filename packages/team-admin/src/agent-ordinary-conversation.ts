@@ -19,13 +19,17 @@ import type { PrismaLike } from './agent-conversation-access.js'
  * - `personalSmsKey`, `personalSmsInboxKey`: `sms`;
  * - `personalGuestBookingRequestId`: `booking`;
  * - an `email_conversations` row (it lives in a private agent's or the
- *   Personal Assistant's DM): `email`. Checked before `general`, because an
- *   email thread has no `agent_id`. An agent mailbox message (internal mail
+ *   Personal Assistant's DM): `email`. An agent mailbox message (internal mail
  *   between agents) posted into a chat does not make it an email thread;
  * - `wireframePackageId`: `wireframe`;
  * - `dashboardId`: `dashboard`;
  * - `commsConversationId`, `clientsServiceRequestId` or a
  *   `comms_conversations.agent_thread_id` row: `clients`.
+ *
+ * Every marker is read before `general`, because several marked threads have
+ * no `agent_id` either. `general` is only the room's own General thread, the
+ * one `ensureDefaultThread` returns (its oldest thread with no agent); any
+ * other thread with no agent is no conversation of this agent (`other_agent`).
  *
  * An external agent's conversation id (`external-conversation-store.ts`, keyed
  * by the agent's slug) is not a marker: every conversation with such an agent
@@ -56,6 +60,7 @@ const METADATA_MARKERS: ReadonlyArray<readonly [string, OrdinaryConversationRefu
 
 type ThreadFacts = {
   agent_id: string | null
+  room_general: boolean
   metadata: unknown
   work_kind: string | null
   owned_work: boolean
@@ -75,6 +80,8 @@ export const ordinaryConversationRefusal = async (
 ): Promise<OrdinaryConversationRefusal | null> => {
   const [thread] = await db.$queryRaw<ThreadFacts[]>(Prisma.sql`
     SELECT t.agent_id, t.metadata, t.work_kind,
+      t.id = (SELECT g.id FROM threads g WHERE g.channel_id = t.channel_id AND g.agent_id IS NULL
+        ORDER BY g.created_at ASC LIMIT 1) AS room_general,
       EXISTS (SELECT 1 FROM agent_ticket_work w WHERE w.thread_id = t.id)
         OR EXISTS (SELECT 1 FROM agent_trigger_subject_threads s WHERE s.thread_id = t.id) AS owned_work,
       EXISTS (SELECT 1 FROM email_conversations e WHERE e.thread_id = t.id) AS email,
@@ -83,12 +90,12 @@ export const ordinaryConversationRefusal = async (
     WHERE t.id = ${threadId}::uuid AND t.channel_id = ${room.channelId}::uuid`)
   if (!thread) return 'destination_not_found'
   if (thread.email) return 'email'
-  if (thread.agent_id === null) return 'general'
   if (thread.work_kind !== null || thread.owned_work) return 'workspace'
   if (thread.clients) return 'clients'
   const metadata = isJsonRecord(thread.metadata) ? thread.metadata : {}
   const marked = METADATA_MARKERS.find(([key]) => Object.hasOwn(metadata, key))
   if (marked) return marked[1]
+  if (thread.agent_id === null) return thread.room_general ? 'general' : 'other_agent'
   if (thread.agent_id !== room.agentId) return 'other_agent'
   return null
 }
