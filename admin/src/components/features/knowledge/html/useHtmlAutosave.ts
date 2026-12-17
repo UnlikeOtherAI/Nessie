@@ -87,7 +87,8 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
     const html = text.current
     const from = head.current
     const sealOnly = patch.seal && open.current === fileRevisionKey(from)
-    if (previewEdit.current !== null || handlers.current.conflict || !save || (html === from.text && !sealOnly)) return false
+    if (previewEdit.current !== null || handlers.current.conflict || !save
+      || (html === from.text && !sealOnly)) return false
     try {
       const saved = await save(html, from.id, patch.seal === true, from.draftRevision ?? 0)
       head.current = { ...saved, text: html }
@@ -161,5 +162,6 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
 
   // Typed here and not yet saved: the page's own tools leave the file alone until it is.
   const pending = draft !== base
-  return { change, conflict, draft, endPageEdit, flush, pending, previewConflict, resolvePreviewConflict, retry, revision, startPageEdit, state, takePageEdit }
+  return { change, conflict, draft, endPageEdit, flush, pending, previewConflict, resolvePreviewConflict,
+    retry, revision, startPageEdit, state, takePageEdit }
 }

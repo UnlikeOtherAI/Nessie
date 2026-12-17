@@ -55,7 +55,8 @@ export const writeKnowledgeFileVersion = async (input: {
   if (releasedAttachmentId) {
     // A committed version remains valid even if storage cleanup needs a later retry.
     await fileService.delete(releasedAttachmentId, actor.tenant.organizationId, attribution,
-      undefined, { onlyUnreferenced: true, unattachedOnly: true }).catch(error => input.onCleanupError?.(error, releasedAttachmentId))
+      undefined, { onlyUnreferenced: true, unattachedOnly: true })
+      .catch(error => input.onCleanupError?.(error, releasedAttachmentId))
   }
   return { ...outcome, row: written }
 })

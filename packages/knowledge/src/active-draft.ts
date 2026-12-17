@@ -39,7 +39,10 @@ type Content = Pick<Prisma.KnowledgePageVersionUncheckedCreateInput,
  * head takes the same display number with the next draft revision.
  */
 export const writeDraft = async (
-  tx: Prisma.TransactionClient, page: DraftPage, latest: (DraftHead & { attachmentId: string | null; body: string | null }) | null, content: Content,
+  tx: Prisma.TransactionClient,
+  page: DraftPage,
+  latest: (DraftHead & { attachmentId: string | null; body: string | null }) | null,
+  content: Content,
 ) => {
   if (latest) await invalidateKnowledgePublication(tx, page)
   const draft = activeDraft(page, latest)

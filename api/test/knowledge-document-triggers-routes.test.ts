@@ -115,7 +115,9 @@ dbTest('the Finder read gives each readable page its newest review, and the door
     },
   })
   // Newer still, by the reviewer the member cannot see.
-  const hiddenReview = await deliver(spec.id, 2, leads.id, new Date(), { agentId: hidden.id, triggerId: hiddenTrigger.id })
+  const hiddenReview = await deliver(spec.id, 2, leads.id, new Date(), {
+    agentId: hidden.id, triggerId: hiddenTrigger.id,
+  })
   const leadsThread = await deliver(leadsOnly.id, 1, leads.id, new Date())
   // A run still going in its thread: sent, not yet reviewed.
   await prisma.run.create({

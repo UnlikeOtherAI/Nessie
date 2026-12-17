@@ -42,7 +42,8 @@ const matchesValues = (page: KnowledgePageRecord, values: SavePageInput): boolea
 const acknowledgement = (page: KnowledgePageRecord, values: SavePageInput): State['ack'] => {
   if (page.revision === undefined) return conflict()
   return AckSchema.parse({ pageId: page.id, revision: page.revision, versionId: page.latestVersion?.id ?? null,
-    versionNumber: page.latestVersion?.versionNumber ?? null, draftRevision: page.latestVersion?.draftRevision ?? 0, values })
+    versionNumber: page.latestVersion?.versionNumber ?? null,
+    draftRevision: page.latestVersion?.draftRevision ?? 0, values })
 }
 const matchesVersion = (page: KnowledgePageRecord, ack: State['ack']): boolean =>
   (page.latestVersion?.id ?? null) === ack.versionId && (page.latestVersion?.draftRevision ?? 0) === ack.draftRevision

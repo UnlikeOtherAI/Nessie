@@ -188,7 +188,8 @@ dbTest('a file draft releases superseded bytes, keeps a run pin and rejects a st
   assert.equal(pinned.version.attachmentId, opened?.attachmentId)
   assert.equal(s.markdown.get(pinned.version.attachmentId!), '# One')
   assert.equal(pinned.version.supersededDraft, true)
-  assert.deepEqual((await s.provider.listVersions(file.organizationId, file.id)).map(version => version.id), [edited!.id])
+  assert.deepEqual((await s.provider.listVersions(file.organizationId, file.id)).map(version => version.id),
+    [edited!.id])
   assert.equal((await s.provider.listVersions(file.organizationId, file.id, pinned.version.id))[0]?.attachmentId,
     pinned.version.attachmentId)
   const third = await s.provider.addFileVersion({

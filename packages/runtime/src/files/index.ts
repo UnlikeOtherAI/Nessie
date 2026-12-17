@@ -348,7 +348,8 @@ export const createFileService = (deps: {
           throw new ReferencedAttachmentError()
         }
         if (locked.messageId || locked.emailMessageId || locked.commsMessageId || locked.taskId
-          || locked.taskCommentId || locked.executorCommandId || (options.unattachedOnly && locked.knowledgePageId)) return false
+          || locked.taskCommentId || locked.executorCommandId
+          || (options.unattachedOnly && locked.knowledgePageId)) return false
       }
       const removed = await tx.attachment.delete({ where: { id: attachment.id } })
       const usageScope = await resolveAttachmentStorageScope(tx, removed, scope)

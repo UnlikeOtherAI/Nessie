@@ -70,7 +70,8 @@ export const HtmlWorkbench = ({
   const [width, setWidth] = useTabParam('htmlWidth', HTML_PREVIEW_WIDTHS, 'full')
   const canEdit = canWrite && Boolean(onSave)
   const {
-    change, conflict, draft, endPageEdit, flush, pending, previewConflict, resolvePreviewConflict, retry, revision, startPageEdit, state, takePageEdit,
+    change, conflict, draft, endPageEdit, flush, pending, previewConflict, resolvePreviewConflict,
+    retry, revision, startPageEdit, state, takePageEdit,
   } = useHtmlAutosave({ canEdit, onConflict, onSave, onSaved, version })
   // The text the page is drawn from while its text is edited there: it holds still under the typing.
   const [held, setHeld] = useState<string | null>(null)

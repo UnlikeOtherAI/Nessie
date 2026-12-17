@@ -308,7 +308,8 @@ const listVersions = async (
 ) => {
   if (versionId !== undefined && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/iu.test(versionId)) return []
   const versions = await client.knowledgePageVersion.findMany({
-    where: { pageId, ...(versionId === undefined ? { supersededDraft: false } : { id: versionId }), page: { organizationId, deletedAt: null } },
+    where: { pageId, ...(versionId === undefined ? { supersededDraft: false } : { id: versionId }),
+      page: { organizationId, deletedAt: null } },
     orderBy: currentVersionOrder,
     include: versionInclude,
   })
