@@ -255,7 +255,9 @@ dbTest('original local bytes settle remote_only after the same draft id changes 
     const page = await world.page(world.spaces.project.id, { kind: 'file', attachmentId: first.attachment.id })
     const base = page.latestVersion!
     const upload = await begin(prisma, world, { kind: 'new_version', operationKey: randomUUID(), pageId: page.id,
-      baseRevision: page.revision, baseVersionId: base.id }, bytes)
+      baseRevision: page.revision, baseVersionId: base.id, changeComment: 'Synced original bytes' }, bytes)
+    const original = await prisma.attachment.findUniqueOrThrow({ where: { id: first.attachment.id } })
+    assert.equal(original.storedSha256, digestOf(bytes))
     await sendAll(prisma, world, upload.uploadId, bytes)
     const replacement = await store(Buffer.from('new server bytes'))
     const edited = await world.provider.addFileVersion({
