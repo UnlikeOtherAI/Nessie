@@ -1,7 +1,8 @@
 # Project guests: invite an external person to chosen projects
 
-Status: plan, not started. Design detail is in
-[technical-design.md](technical-design.md).
+Status: phases 1 to 4 and 6 built (Nessie #136 and #138, UnlikeOtherAI #195);
+phase 5, agents, not started. Design detail and what was decided while building
+are in [technical-design.md](technical-design.md).
 
 ## What was asked for
 

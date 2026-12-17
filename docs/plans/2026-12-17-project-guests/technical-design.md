@@ -399,7 +399,38 @@ channel, document, ticket, credential and device records; a supervised member.
 three tabs and talk to an agent on web, iPhone, Android and desktop, then remove access
 with a channel open.
 
-## 11. Open checks before phase 1
+## 11. Decided while building (2026-12-17)
+
+- **Route gate.** A route opens to guests with `config: { guest: true }` on the line that
+  registers it. `api/test/guest-route-gate.test.ts` compares them with a committed list.
+- **Sign-in with no project.** A guest whose projects are all gone is still set up and
+  signs in to empty tabs, rather than being refused.
+- **Automatic membership.** Domain and organisation rules never add a guest to a team.
+- **Roles.** UOA may report a full organisation role for someone who is a guest in this
+  team (a member elsewhere). Nessie's guest actor still carries only the `guest` role, and
+  every route not opened to guests refuses it before any role is read.
+- **Invitation.** Its stored projects are used once, when the guest's standing is set
+  up, and then deleted. A declined invitation's row stays until the team cleans up.
+- **Names.** A guest reads people's names with `asProduct: true` inside their reach,
+  like any reader of the product, never the team directory.
+- **Mentions.** A guest's @-mentions bind nobody for now: the team's people directory
+  is not theirs to read (`resolveHumanMessageMentions`).
+- **Disclosure.** A guest's disclosure viewer is their own scopes
+  (`guestDisclosureScopes`): their user, the rooms they are in, their projects, and the
+  agents bound to their own rooms. Not the organisation and not the team.
+- **Team policy.** `buildScopeChain` includes the guest's team, so team settings apply to
+  them as to members.
+- **My Docs.** A guest's own space is filed in one of their projects.
+- **Agent spaces.** An agent's own document spaces stay hidden from guests.
+- **Guest label.** The Guest pill comes from `GuestSetup`, not from a UOA read per row.
+- **Agents.** Until phase 5, a guest's post wakes no agent (`enqueueMessageAgentWake`), and
+  the message box says agents don't answer guests yet. A run's authority
+  (`createWorkerHumanAuthority`, `assertHumanRunScope`, the engagement check in
+  `worker/src/run/orchestrate.ts`) admits members only, so phase 5 needs a guest
+  admission there, with the reach rebuilt in the worker (a WeakMap does not survive the
+  queue).
+
+## 12. Open checks before phase 1
 
 1. Which UOA-connected products treat any active team member as entitled.
 2. Which agent tools read as the person asking, and which use the agent's own grants.
