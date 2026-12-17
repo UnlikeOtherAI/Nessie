@@ -112,10 +112,12 @@ export const useAgentConversationRows = ({
   const listed = dm ? [...query.data, ...ongoingQuery.data] : query.data
   const activeListed = activeThreadId !== null && listed.some((conversation) => conversation.id === activeThreadId)
   const standingRecord = useConversation(activeThreadId ?? undefined, {
-    enabled: activeThreadId !== null && projectId === null && query.isSuccess && !activeListed && !searching,
+    enabled: activeThreadId !== null && projectId === null && query.isSuccess && (!dm || ongoingQuery.isSuccess)
+      && !activeListed && !searching,
   }).data
   const standing = searching || projectId !== null ? null : unlistedStandingConversation({
     activeThreadId,
+    admitBound: dm,
     agentId,
     listed,
     record: standingRecord,
@@ -157,7 +159,7 @@ export const useSidebarConversationRows = (input: {
     enabled: input.activeThreadId !== null && query.isSuccess && ongoingQuery.isSuccess && !activeListed,
   }).data
   const standing = unlistedStandingConversation({
-    activeThreadId: input.activeThreadId, agentId: input.agentId, listed,
+    activeThreadId: input.activeThreadId, admitBound: true, agentId: input.agentId, listed,
     record: standingRecord, roomId: input.channelId,
   })
   const summary = standing ? AgentConversationSummarySchema.parse(standing) : null
