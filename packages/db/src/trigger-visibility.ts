@@ -68,3 +68,31 @@ export const visibleTriggerWhere = (viewerUserId: string | null): Prisma.AgentTr
   viewerUserId === null
     ? teamTriggerWhere
     : { OR: [...teamTriggerWhere.OR, { config: { path: ['createdByUserId'], equals: viewerUserId } }] }
+
+const absentAt = (path: string[]): Prisma.AgentTriggerWhereInput => ({ config: { path, equals: Prisma.AnyNull } })
+const equalsAt = (path: string[], userId: string): Prisma.AgentTriggerWhereInput => ({ config: { path, equals: userId } })
+
+/**
+ * `triggerSetUpBy(trigger) === userId` as a query, for lists that page in
+ * SQL (the Triggers tab of a DM's person). Clause by clause it asks the same:
+ * a private trigger's owner; else the first recorded of the launch origin's
+ * person, the authorizer's, `installedByUserId` and `authorUserId`. One
+ * difference, which only narrows: a recorded value that is not a user id
+ * stops the chain here, where `triggerSetUpBy` reads past it.
+ */
+export const triggerSetUpByWhere = (userId: string): Prisma.AgentTriggerWhereInput => {
+  const launch = ['launchOrigin', 'userId']
+  const authorizer = ['authorizerOrigin', 'userId']
+  return { OR: [
+    // Private: an agent's trigger with an owner, unless it is a Sentry webhook (`triggerVisibilityOf`).
+    { AND: [{ agentId: { not: null } }, equalsAt(['createdByUserId'], userId),
+      { OR: [{ type: { not: 'webhook' } }, absentAt(['sentry'])] }] },
+    { AND: [teamTriggerWhere, { OR: [
+      equalsAt(launch, userId),
+      { AND: [absentAt(launch), equalsAt(authorizer, userId)] },
+      { AND: [absentAt(launch), absentAt(authorizer), equalsAt(['installedByUserId'], userId)] },
+      { AND: [absentAt(launch), absentAt(authorizer), absentAt(['installedByUserId']),
+        equalsAt(['authorUserId'], userId)] },
+    ] }] },
+  ] }
+}

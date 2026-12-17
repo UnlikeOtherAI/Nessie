@@ -93,8 +93,8 @@ export {
 } from './team-scope.js'
 export { CLIENTS_ATTENTION_PAUSE_REASONS } from './user-alert-clients.js'
 export { visibleUserAlertWhere } from './user-alerts.js'
-export { isTriggerVisibleTo, privateTriggerOwnerOf, teamTriggerWhere, triggerSetUpBy, triggerVisibilityOf,
-  visibleTriggerWhere } from './trigger-visibility.js'
+export { isTriggerVisibleTo, privateTriggerOwnerOf, teamTriggerWhere, triggerSetUpBy, triggerSetUpByWhere,
+  triggerVisibilityOf, visibleTriggerWhere } from './trigger-visibility.js'
 export type { UserAlertReaderAuthority } from './user-alert-authority.js'
 export {
   withSweepLock,

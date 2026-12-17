@@ -91,10 +91,33 @@ databaseTest('an agent\'s live triggers, its paged done one-offs and their outco
     assert.equal((await h.app.inject({ method: 'GET', url })).statusCode, 400, `${url} is refused as malformed`)
   }
 
-  // A shared agent's triggers are an owner's or admin's to read, in every part.
+  // Anyone else reads, in every part, only what they set up themselves in a room they are in: the
+  // DM person's Triggers tab. Someone else's source in that room, and theirs in a room they are not
+  // in, stay out.
+  const { member, owner } = h.ids.users
+  const dm = await prisma.channel.create({ data: {
+    label: 'dm', slug: `dm-${agentId.slice(0, 8)}`, organizationId: h.ids.organizationId, teamId: h.ids.team,
+    projectId: (await prisma.channel.findUniqueOrThrow({ where: { id: h.ids.channel } })).projectId,
+    visibility: 'private', members: { create: [{ userId: member }] },
+  } })
+  const dmThread = await prisma.thread.create({ data: { channelId: dm.id } })
+  const setUp = (name: string, userId: string, channelId: string, threadId: string) => prisma.agentTrigger.create({
+    data: { agentId, name, targetChannelId: channelId, targetThreadId: threadId, type: 'scheduled',
+      config: { cron: '0 9 * * 1', authorizerOrigin: { userId } }, nextRunAt: new Date('2099-01-01T09:00:00.000Z') },
+  })
+  const theirs = await setUp('Member weekly', member, dm.id, dmThread.id)
+  await setUp('Owner weekly in the DM', owner, dm.id, dmThread.id)
+  await setUp('Member weekly elsewhere', member, h.ids.channel, thread.id)
   h.as('member')
-  for (const url of [base, `${base}?state=live`, `${base}/done`, `${base}/activity?state=live`]) {
-    const refused = await h.app.inject({ method: 'GET', url })
-    assert.equal(refused.statusCode, 403, `${url}: ${refused.body}`)
+  for (const url of [base, `${base}?state=live`]) {
+    const own = await h.app.inject({ method: 'GET', url })
+    assert.equal(own.statusCode, 200, `${url}: ${own.body}`)
+    assert.deepEqual(own.json().data.map((row: { id: string }) => row.id), [theirs.id], url)
   }
+  const done = await h.app.inject({ method: 'GET', url: `${base}/done` })
+  assert.equal(done.statusCode, 200, done.body)
+  assert.deepEqual(done.json().data, [], 'none of the done one-offs is theirs')
+  h.as('admin')
+  const everything = await h.app.inject({ method: 'GET', url: `${base}?state=live` })
+  assert.equal(everything.json().data.length, 4, 'an admin still reads every live one')
 })
