@@ -10,4 +10,11 @@ export async function chooseHtmlView(page, view) {
 /** The code editor's text area. `fill` replaces the whole source, as select-all and typing would. */
 export const htmlCode = page => page.getByRole('textbox', { name: 'HTML source' })
 
+export async function replacePreviewLine(page, paragraph, replacement) {
+  await paragraph.click()
+  await page.keyboard.press('Home')
+  await page.keyboard.press('Shift+End')
+  await page.keyboard.insertText(replacement)
+}
+
 export const interactiveSwitch = page => page.getByRole('switch', { name: 'Interactive preview' })

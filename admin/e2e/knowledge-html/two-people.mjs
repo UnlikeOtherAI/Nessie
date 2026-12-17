@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { ADMIN_URL, API_URL } from '../navigation/lib/config.mjs'
 import { addColleagues, call, signIn, uploadFileNode } from '../spreadsheets/lib/seed.mjs'
-import { chooseHtmlView, htmlCode } from './workbench.mjs'
+import { chooseHtmlView, htmlCode, replacePreviewLine } from './workbench.mjs'
 
 // Two colleagues in one HTML file: each sees the other in the presence strip,
 // sees who is editing, and sees the other's saved changes arrive in place.
@@ -107,7 +107,9 @@ export const verifyTwoPeople = async ({ browser, ownerToken, projectId, shots, s
     for (let step = 0; step < 'Friday)'.length; step += 1) await danas.page.keyboard.press('ArrowLeft')
     await danas.page.keyboard.type('tentative ', { delay: 20 })
     await savedWhen(text => text.includes('to be agreed (tentative Friday)'), 'Dana’s overlapping save')
-    await heldPreview.getByText('Date: to be agreed (Friday)', { exact: true }).fill('Alex proposes Thursday')
+    const paragraph = heldPreview.locator('body[contenteditable=true] p')
+      .filter({ hasText: /^Date: to be agreed \(Friday\)$/ })
+    await replacePreviewLine(alexs.page, paragraph, 'Alex proposes Thursday')
     const retained = alexs.page.getByRole('textbox', { name: 'Edit text', exact: true })
     await retained.waitFor()
     assert.match(await retained.inputValue(), /Alex proposes Thursday/)

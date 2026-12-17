@@ -4,7 +4,7 @@ import { withDocumentMcpWriter } from '../../../api/test/document-window-mcp-wri
 import { verifyAgentEdit, verifyChatBesideFile, verifyChatOnPhone } from './agent-edit.mjs'
 import { verifyRemoteWindow } from './remote-window.mjs'
 import { verifyTwoPeople } from './two-people.mjs'
-import { chooseHtmlView, htmlCode } from './workbench.mjs'
+import { chooseHtmlView, htmlCode, replacePreviewLine } from './workbench.mjs'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -74,6 +74,7 @@ const main = async () => {
         if (latest.latestVersion.draftRevision > after) break
         await new Promise((done) => setTimeout(done, 250))
       }
+      assert.ok(latest.latestVersion.draftRevision > after, `draft did not advance after revision ${after}`)
       const bytes = await (await fetch(`${apiUrl}/api/v1/knowledge/pages/${html.id}/versions/${latest.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
       return { bytes, latest }
     }
@@ -82,7 +83,12 @@ const main = async () => {
     // Nothing is saved by hand: text edited on the page saves itself once the typing rests.
     assert.equal(await page.getByRole('button', { name: 'Save version' }).count(), 0)
     await page.getByRole('button', { name: 'Edit text' }).click()
-    await detail.locator('p').fill('Edited visually')
+    const [written] = await Promise.all([
+      page.waitForResponse(response => response.url().endsWith('/file-version')),
+      replacePreviewLine(page, detail.locator('body[contenteditable=true] p'), 'Edited visually'),
+    ])
+    await detail.getByText('Edited visually', { exact: true }).waitFor()
+    assert.equal(written.status(), 201, await written.text())
     const visual = await nextVersion(html.latestVersion.draftRevision ?? 0)
     assert.equal(visual.latest.latestVersion.id, html.latestVersion.id, 'visual edit keeps the draft ID')
     assert.equal(visual.latest.latestVersion.draftRevision, (html.latestVersion.draftRevision ?? 0) + 1)
@@ -104,7 +110,7 @@ const main = async () => {
     const { bytes, latest: saved } = await nextVersion(visual.latest.latestVersion.draftRevision)
     assert.equal(saved.latestVersion.id, visual.latest.latestVersion.id)
     assert.ok(saved.latestVersion.draftRevision > visual.latest.latestVersion.draftRevision, 'the code edit is saved')
-    // One sitting is one version: the code edit joins the page edit's version instead of adding one.
+    // Preview and Code both edit the active draft.
     assert.equal(saved.latestVersion.versionNumber, visual.latest.latestVersion.versionNumber)
     assert.match(bytes, /Report title, edited in code/, 'code edit is what was saved')
     assert.match(bytes, /Edited visually/)
