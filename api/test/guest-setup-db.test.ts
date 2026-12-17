@@ -64,6 +64,7 @@ dbTest('a guest standing is set up once, from the projects the inviter may share
 
   await Promise.all([setUp('invite-1', reference), setUp('invite-1', reference)])
   assert.deepEqual(new Set(await readGuestProjectIds(prisma, { teamId, userId: guest })), new Set([open, inviterOnly]))
+  assert.equal(await prisma.projectGuestInvitation.count({ where: { reference } }), 0, 'an invitation is used once')
   assert.equal(await prisma.channelMember.count({ where: { userId: guest, channelId: room.id } }), 0)
   assert.equal(await prisma.projectMember.count({ where: { userId: guest, projectId: elsewhere } }), 1)
   assert.equal((await prisma.guestSetup.findUniqueOrThrow({

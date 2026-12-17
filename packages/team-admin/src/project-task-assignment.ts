@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
-import { taskInTeamWhere } from '@nessie/db'
+import { guestReachOf, projectInTeamWhere, reachOf, taskInTeamWhere } from '@nessie/db'
 import { parseUserId, type AuthorizedActionContext, type TaskEventOrigin } from '@nessie/schemas'
 
 import { listTicketRecipients } from './live-team-people.js'
@@ -17,15 +17,30 @@ import { handProviderIssueToWorkerOwner } from './ticket-worker-source-owner.js'
 
 export type AssignableProjectTaskUser = { id: string; displayName: string | null }
 
+/**
+ * Who may own or be assigned a ticket the actor writes. A project guest is one
+ * of the people of the projects they are in (docs/plans/2026-12-17-project-guests),
+ * so a ticket in `projectId` may go to its guests too; a guest picks only from
+ * the people of that project, never from the rest of the team.
+ */
 export const ticketRecipientsForActor = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, deps?: UoaRosterDeps,
+  prisma: PrismaClient, actor: AuthorizedActionContext, deps?: UoaRosterDeps, projectId?: string | null,
 ): Promise<Map<string, string | null>> => {
   const { organizationId, teamId } = actor.tenant
-  if (!teamId) return new Map()
+  const reach = guestReachOf(actor.tenant)
+  if (!reach && !teamId) return new Map()
+  const projectPeople = projectId ? await prisma.projectMember.findMany({
+    where: { projectId, project: { deletedAt: null, AND: [projectInTeamWhere(reachOf(actor.tenant))] },
+      ...(reach ? {} : { user: { guestSetups: { some: { teamId: teamId! } } } }) },
+    select: { userId: true },
+  }) : []
+  if (reach || !teamId) return new Map(projectPeople.map((member) => [member.userId, null]))
   const people = await listTicketRecipients(prisma, {
     organizationId, teamId, uoaIdentity: actor.actionContext.uoaIdentity,
   }, deps)
-  return new Map(people.map(person => [person.id, person.displayName]))
+  const recipients = new Map<string, string | null>(people.map(person => [person.id, person.displayName]))
+  for (const guest of projectPeople) if (!recipients.has(guest.userId)) recipients.set(guest.userId, null)
+  return recipients
 }
 
 export const listAssignableProjectTaskUsers = async (
@@ -78,8 +93,11 @@ export const assignProjectTask = async (
   },
   writeBack?: BoardSourceWriteBack,
 ): Promise<ProjectTaskRecord | ProjectTaskAssignError | BoardSourceWriteBackError> => {
-  const teamId = input.actorContext.tenant.teamId
-  if (!teamId || input.actorContext.tenant.organizationId !== input.organizationId) return { error: 'NOT_FOUND' }
+  // A project guest's reach is their projects (`reachOf`); everyone else's is their team.
+  const teamId = reachOf(input.actorContext.tenant)
+  if (!input.actorContext.tenant.teamId || input.actorContext.tenant.organizationId !== input.organizationId) {
+    return { error: 'NOT_FOUND' }
+  }
   const readTask = () => prisma.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId, AND: [taskInTeamWhere(teamId)] },
     select: { id: true, status: true, assigneeAgentId: true, assigneeUserId: true, projectId: true, archivedAt: true },
@@ -99,7 +117,7 @@ export const assignProjectTask = async (
   const clearLocalWorker = Boolean(link?.localAgentAssignment && !agentId && !userId)
   let nextAgentId = agentId
   const recipients = userId || clearLocalWorker
-    ? await ticketRecipientsForActor(prisma, input.actorContext, input.rosterDeps) : null
+    ? await ticketRecipientsForActor(prisma, input.actorContext, input.rosterDeps, existing.projectId) : null
   if (userId && !recipients?.has(userId)) return { error: 'ASSIGNEE_NOT_MEMBER' }
   if (agentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, agentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
   if (existing.assigneeUserId === userId && existing.assigneeAgentId === nextAgentId
