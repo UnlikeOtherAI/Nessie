@@ -5,7 +5,6 @@ import type { PgQueueProvider, resolveLiveEntitlementDecision } from '@nessie/ru
 import {
   WEBSITE_CHAT_CRM_CAPTURE_TOPIC,
   WebsiteChatCrmCaptureJobPayloadSchema,
-  type CommsCustomerSummary,
   type WebsiteChatCrmCaptureJobPayload,
 } from '@nessie/schemas'
 import {
@@ -14,14 +13,13 @@ import {
   CustomerProviderError,
   customerProviderForAuthority,
   evaluateSuggestionsForRecord,
-  HubSpotHttpError,
   normaliseCrmEmail,
   withCustomerAuthorityLock,
-  type CustomerProvider,
   type CustomerSecretResolver,
 } from '@nessie/team-admin'
 
-import { classifyDeepCrmCallFailure, type DeepCrmConnection, type DeepCrmToolCaller } from '../run/deepcrm-transport.js'
+import type { DeepCrmConnection, DeepCrmToolCaller } from '../run/deepcrm-transport.js'
+import { classifyCrmCaptureFailure, findOrCreateCrmPerson } from './crm-capture-person.js'
 import {
   CrmCaptureRefusal,
   crmCaptureDeepCrmCall,
@@ -74,36 +72,6 @@ export type WebsiteChatCrmCaptureOutcome =
   }
   | { outcome: 'refused'; reason: CrmCaptureRefusalReason; code: string | null }
 
-/** DeepCRM codes that mean "not now" rather than "no". */
-const RETRYABLE_DEEPCRM_CODES: ReadonlySet<string> = new Set([
-  'INTERNAL', 'TENANT_REPARENTING', 'IDEMPOTENCY_IN_PROGRESS',
-])
-
-type Failure = { kind: 'refusal'; refusal: CrmCaptureRefusal } | { kind: 'outage'; cause: string }
-
-/** A refusal is the CRM or UOA saying no; anything that did not answer is an outage. */
-const classifyFailure = (error: unknown): Failure => {
-  if (error instanceof CrmCaptureRefusal) return { kind: 'refusal', refusal: error }
-  if (error instanceof CrmCaptureStandingUnavailable) return { kind: 'outage', cause: 'uoa_unavailable' }
-  if (error instanceof HubSpotHttpError) {
-    return error.status === 429 || error.status >= 500
-      ? { kind: 'outage', cause: `hubspot_${error.status}` }
-      : { kind: 'refusal', refusal: new CrmCaptureRefusal('crm_refused', `HUBSPOT_${error.status}`) }
-  }
-  if (error instanceof CustomerProviderError) {
-    if (error.code === 'UNAUTHORIZED') {
-      return { kind: 'refusal', refusal: new CrmCaptureRefusal('crm_refused', error.upstreamCode ?? 'UNAUTHORIZED') }
-    }
-    if (error.code === 'UPSTREAM_ERROR' && error.upstreamCode && !RETRYABLE_DEEPCRM_CODES.has(error.upstreamCode)) {
-      return { kind: 'refusal', refusal: new CrmCaptureRefusal('crm_refused', error.upstreamCode) }
-    }
-    return { kind: 'outage', cause: error.upstreamCode ?? error.code }
-  }
-  const transport = classifyDeepCrmCallFailure(error)
-  if (transport.kind === 'identity') return { kind: 'refusal', refusal: new CrmCaptureRefusal('identity_refused') }
-  return { kind: 'outage', cause: transport.kind }
-}
-
 /** "Website chat on example.com" — the page's host, never its path. */
 const activitySubject = (firstPageUrl: string): string => {
   try {
@@ -129,33 +97,6 @@ const consentNote = (consent: { acceptedAt: Date; text: string | null; termsUrl:
     ...(consent.text ? [`The sentence they agreed to: "${consent.text}"`] : []),
   ].join('\n'),
 })
-
-/** A person the CRM already holds under this email, or a new one; one race with another writer is re-read. */
-const findOrCreatePerson = async (
-  provider: CustomerProvider,
-  input: { email: string; displayName: string; visitorRowId: string },
-  assertCurrent?: () => Promise<void>,
-): Promise<{ record: CommsCustomerSummary; created: boolean }> => {
-  await assertCurrent?.()
-  const [existing] = await provider.findByIdentity({ email: input.email })
-  if (existing) return { record: existing, created: false }
-  try {
-    await assertCurrent?.()
-    const record = await provider.create({
-      displayName: input.displayName, email: input.email, source: 'inbound',
-      reason: 'A website chat visitor gave this email', idempotencyKey: `website-chat:${input.visitorRowId}:person`,
-    })
-    return { record, created: true }
-  } catch (error) {
-    const collided = (error instanceof CustomerProviderError && error.upstreamCode === 'DUPLICATE_FOUND')
-      || (error instanceof HubSpotHttpError && error.status === 409)
-    if (!collided) throw error
-    await assertCurrent?.()
-    const [found] = await provider.findByIdentity({ email: input.email })
-    if (!found) throw error
-    return { record: found, created: false }
-  }
-}
 
 export const captureWebsiteChatVisitor = async (
   deps: WebsiteChatCrmCaptureDeps,
@@ -221,8 +162,10 @@ export const captureWebsiteChatVisitor = async (
     })
 
     const displayName = visitor.name?.trim() || email.split('@')[0] || email
-    const { record, created } = await findOrCreatePerson(provider,
-      { email, displayName, visitorRowId: visitor.id }, person.assertCurrent)
+    const { record, created } = await findOrCreateCrmPerson(provider, {
+      email, displayName, source: 'inbound', reason: 'A website chat visitor gave this email',
+      idempotencyKey: `website-chat:${visitor.id}:person`,
+    }, person.assertCurrent)
     const recordId = record.key.recordId
     step = 'activity'
     await person.assertCurrent?.()
@@ -265,7 +208,7 @@ export const captureWebsiteChatVisitor = async (
     line('captured', { recordId, created, link })
     return { outcome: 'captured', recordId, created, link }
   } catch (error) {
-    const failure = classifyFailure(error)
+    const failure = classifyCrmCaptureFailure(error)
     if (failure.kind === 'outage') {
       line('retry', { step, cause: failure.cause })
       throw error

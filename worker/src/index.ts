@@ -51,6 +51,8 @@ import { registerWorkerClientsAlertSubscriptions } from './worker-subscriptions-
 import { registerWorkerExecutorAlertSubscriptions } from './worker-subscriptions-executor-alerts.js'
 import { registerWorkerSupervisionSubscriptions } from './worker-subscriptions-supervision.js'
 import { registerWebsiteChatCrmCaptureSubscription } from './control/website-chat-crm-capture.js'
+import { registerNessieSupportCrmCaptureSubscription } from './control/nessie-support-crm-capture.js'
+import { registerNessieSupportRelaySubscription } from './control/nessie-support-relay.js'
 import { registerWorkerAgentStoreSubscriptions } from './worker-subscriptions-agent-store.js'
 import { registerWorkerAgentPortraitSubscriptions } from './worker-subscriptions-agent-portraits.js'
 import { registerWorkerCatalogContentSubscriptions } from './worker-subscriptions-catalog-content.js'
@@ -368,6 +370,14 @@ export const startWorker = async (
   })
   // A website visitor who gave an email, into the team's CRM as the widget's CRM identity.
   registerWebsiteChatCrmCaptureSubscription({
+    humanAuthorityAdmission,
+    abortSignal: abortController.signal, deepCrm, prisma, secretResolver: mcpSecrets.resolver, subscribe,
+  })
+  // Nessie Support: a reporter's message into the support team's Inbox, and the reporter into its CRM.
+  registerNessieSupportRelaySubscription({
+    abortSignal: abortController.signal, prisma, realtime: realtimeTransport, subscribe,
+  })
+  registerNessieSupportCrmCaptureSubscription({
     humanAuthorityAdmission,
     abortSignal: abortController.signal, deepCrm, prisma, secretResolver: mcpSecrets.resolver, subscribe,
   })

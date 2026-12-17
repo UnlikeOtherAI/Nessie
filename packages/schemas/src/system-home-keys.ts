@@ -26,6 +26,15 @@ export const personalAssistantHomeKey = (input: Person): string =>
 export const nessieSupportHomeKey = (input: Person): string =>
   `nsupport:${input.organizationId}:${input.userId}:${input.teamId}`
 
+const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+const NESSIE_SUPPORT_HOME_KEY = new RegExp(`^nsupport:(${UUID}):(${UUID}):(${UUID})$`, 'i')
+
+/** The person and team a Nessie Support direct message belongs to, read back from its key. */
+export const parseNessieSupportHomeKey = (dmKey: string): Person | null => {
+  const match = NESSIE_SUPPORT_HOME_KEY.exec(dmKey)
+  return match ? { organizationId: match[1]!, userId: match[2]!, teamId: match[3]! } : null
+}
+
 /** A person's home with a DM-homed global agent in one team. */
 export const globalAgentHomeKey = (input: Person & { slug: string }): string =>
   `gagent:${input.slug}:${input.organizationId}:${input.userId}:${input.teamId}`

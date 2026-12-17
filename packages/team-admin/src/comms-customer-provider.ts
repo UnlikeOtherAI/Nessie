@@ -27,6 +27,9 @@ export type CustomerRecordUnmergeOutcome =
   | { state: 'restored' }
   | { state: 'conflicts'; conflicts: Array<{ kind: string; attribute?: string }> }
 
+/** How a person reached the team, where the CRM records it. */
+export type CustomerRecordSource = 'inbound' | 'internal'
+
 /** One interaction to log about a record: a message that reached the team. */
 export type CustomerActivityInput = {
   recordId: string
@@ -57,14 +60,15 @@ export type CustomerProvider = {
   list(input: { query?: string; cursor?: string; limit: number }): Promise<CommsCustomerProviderPage>
   get(recordId: string): Promise<CustomerRecord | null>
   /**
-   * Create one person. `source: 'inbound'` is written only where the CRM's
+   * Create one person. `source` (`inbound`, or `internal` for a Nessie
+   * customer who wrote to Nessie Support) is written only where the CRM's
    * live schema holds that choice (DeepCRM's `standard_crm` person); `reason`
    * and `idempotencyKey` reach a CRM that records them.
    */
   create(input: {
     displayName: string
     email?: string
-    source?: 'inbound'
+    source?: CustomerRecordSource
     reason?: string
     idempotencyKey?: string
   }): Promise<CommsCustomerSummary>
