@@ -393,7 +393,7 @@ Every write answers `FolderSyncPageResponse`: the page as it now is and an
 |---|---|---|
 | `written` | A new version, a rename or a move was stored | base ← the answer's head; `synced` after a matching re-hash |
 | `already_current` | The bytes equal the head's; nothing stored | base ← the head; `synced` after a matching re-hash |
-| `remote_only` | The bytes equal the digest recorded for the base revision while the head moved on. No upload is stored. | download the head; `preserved` until it is installed |
+| `remote_only` | The bytes equal the digest recorded for the observed page revision while the head moved on. File uploads verify the assembled digest before settling either no-op. | download the head; `preserved` until it is installed |
 | `created` | `create_page`, or a `new_page` upload | base ← the new page's head |
 
 For a document, "the bytes" are compared both as the submitted Markdown and as

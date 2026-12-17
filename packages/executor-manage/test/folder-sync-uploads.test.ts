@@ -209,6 +209,9 @@ dbTest('a new version from a stale base is a 409; bytes equal to the head store 
       kind: 'new_version', operationKey, pageId: page.id, baseRevision: page.revision,
       baseVersionId: page.head!.versionId, changeComment: 'Synced from Ondrej PC',
     })
+    const forged = await begin(prisma, world, version(), first)
+    await sendAll(prisma, world, forged.uploadId, Buffer.from(first.map(byte => byte ^ 1)))
+    await assert.rejects(complete(prisma, world, forged.uploadId), refused('EXECUTOR_FOLDER_SYNC_UPLOAD_INVALID'))
     const same = await begin(prisma, world, version(), first)
     await sendAll(prisma, world, same.uploadId, first)
     const current = await complete(prisma, world, same.uploadId)
@@ -254,8 +257,11 @@ dbTest('original local bytes settle remote_only after the same draft id changes 
     const first = await store(bytes)
     const page = await world.page(world.spaces.project.id, { kind: 'file', attachmentId: first.attachment.id })
     const base = page.latestVersion!
-    const upload = await begin(prisma, world, { kind: 'new_version', operationKey: randomUUID(), pageId: page.id,
-      baseRevision: page.revision, baseVersionId: base.id, changeComment: 'Synced original bytes' }, bytes)
+    const intent = (): FolderSyncUploadIntent => ({ kind: 'new_version', operationKey: randomUUID(), pageId: page.id,
+      baseRevision: page.revision, baseVersionId: base.id, changeComment: 'Synced original bytes' })
+    const upload = await begin(prisma, world, intent(), bytes)
+    const forged = await begin(prisma, world, intent(), bytes)
+    await sendAll(prisma, world, forged.uploadId, Buffer.alloc(bytes.length, 1))
     const original = await prisma.attachment.findUniqueOrThrow({ where: { id: first.attachment.id } })
     assert.equal(original.storedSha256, digestOf(bytes))
     await sendAll(prisma, world, upload.uploadId, bytes)
@@ -269,10 +275,25 @@ dbTest('original local bytes settle remote_only after the same draft id changes 
     await world.fileService.delete(first.attachment.id, world.organizationId,
       { organizationId: world.organizationId, actorId: world.ownerId, actorType: 'user' },
       undefined, { onlyUnreferenced: true })
+    await assert.rejects(complete(prisma, world, forged.uploadId), refused('EXECUTOR_FOLDER_SYNC_UPLOAD_INVALID'))
     const settled = await complete(prisma, world, upload.uploadId)
     assert.equal(settled.outcome, 'remote_only')
-    assert.equal(settled.page.head?.contentHash, digestOf(Buffer.from('new server bytes')))
+    const intermediate = Buffer.from('new server bytes')
+    assert.equal(settled.page.head?.contentHash, digestOf(intermediate))
     assert.equal(await prisma.attachment.count({ where: { organizationId: world.organizationId } }), 1)
+    await prisma.knowledgePageVersion.update({ where: { id: base.id }, data: { draftPinned: true } })
+    const newest = await store(Buffer.from('third server revision'))
+    const fork = await world.provider.addFileVersion({
+      organizationId: world.organizationId, authorId: world.ownerId, authorType: 'user',
+      pageId: page.id, attachmentId: newest.attachment.id,
+    })
+    assert.notEqual(fork?.id, base.id)
+    const replayBase = await begin(prisma, world, intent(), bytes)
+    await sendAll(prisma, world, replayBase.uploadId, bytes)
+    assert.equal((await complete(prisma, world, replayBase.uploadId)).outcome, 'remote_only')
+    const localEdit = await begin(prisma, world, intent(), intermediate)
+    await sendAll(prisma, world, localEdit.uploadId, intermediate)
+    await assert.rejects(complete(prisma, world, localEdit.uploadId), refused('EXECUTOR_FOLDER_SYNC_CONFLICT'))
   } finally {
     await world.teardown()
     await prisma.$disconnect()

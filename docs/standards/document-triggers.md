@@ -18,7 +18,9 @@ any read.
 
 A draft that predates a save trigger is retained when its first in-place edit
 would overwrite the trigger's baseline. The first review compares that exact
-revision with the revision the trigger delivers.
+revision with the revision the trigger delivers. Trigger creation and every draft
+save, including a save that forks a pinned draft, share a project lock and use
+the database clock to order the baseline and subsequent saves.
 
 ## What is shipped (T2)
 

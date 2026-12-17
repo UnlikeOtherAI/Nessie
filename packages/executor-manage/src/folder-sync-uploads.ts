@@ -46,7 +46,7 @@ import {
   FolderSyncReceiptRaced,
   loadMirrored,
   readFolderSyncReceipt,
-  readReplacedFileDigest,
+  readObservedSyncDigest,
   readMirroredPage,
   requireMirroredPage,
   revisionChangeReason,
@@ -335,7 +335,17 @@ const completeSession = async (
     if (!page) throw new PageGone()
     return { outcome, page: page.described }
   }
-  // Bytes the page already holds store nothing: decided by hash, before streaming.
+  // Lease the session, so the expiry sweep leaves its parts alone while they stream.
+  const leased = await prisma.executorFolderSyncUpload.updateMany({
+    where: { id: session.id, completedAt: null, expiresAt: { gt: now } },
+    data: {
+      expiresAt: new Date(Math.max(session.expiresAt.getTime(), now.getTime() + FOLDER_SYNC_COMPLETION_LEASE_MS)),
+    },
+  })
+  if (leased.count === 0) throw folderSyncError('UPLOAD_EXPIRED', 'The upload session is gone; begin again.')
+  const parts = { organizationId, uploadKey: session.storageKey!, partCount: session.partCount,
+    expectedDigest: session.digest }
+  // No-op writes must prove the parts match the signed whole-file digest.
   if (intent.kind === 'new_version') {
     const target = await requireMirroredPage(prisma, deps, admission, intent.pageId)
     const head = target.described.head
@@ -344,12 +354,12 @@ const completeSession = async (
     let outcome: FolderSyncWriteOutcome | null = null
     if (head?.contentHash === session.digest) outcome = 'already_current'
     else if (base && head) {
-      const originalHash = head.versionId === base.id
-        ? await readReplacedFileDigest(prisma, organizationId, intent.pageId, base.id, intent.baseRevision)
-        : (await renderVersion(prisma, deps, target.page.record, base)).contentHash
+      const originalHash = await readObservedSyncDigest(prisma, target.page.record, intent.baseRevision, base,
+        'file', async () => (await renderVersion(prisma, deps, target.page.record, base)).contentHash)
       if (originalHash === session.digest) outcome = 'remote_only'
     }
     if (outcome) {
+      await deps.fileService.verifyMultipartDigest(parts)
       const settled = outcome
       return writeTransaction(prisma, async (tx) => {
         await lockOpenSession(tx, session.id)
@@ -369,19 +379,10 @@ const completeSession = async (
       throw new KnowledgePageRevisionConflictError(target.page.record.revision)
     }
   }
-  // Lease the session, so the expiry sweep leaves its parts alone while they stream.
-  const leased = await prisma.executorFolderSyncUpload.updateMany({
-    where: { id: session.id, completedAt: null, expiresAt: { gt: now } },
-    data: {
-      expiresAt: new Date(Math.max(session.expiresAt.getTime(), now.getTime() + FOLDER_SYNC_COMPLETION_LEASE_MS)),
-    },
-  })
-  if (leased.count === 0) throw folderSyncError('UPLOAD_EXPIRED', 'The upload session is gone; begin again.')
   const scope = await admitIntent(prisma, deps, admission, intent)
   const stored = await deps.fileService.completeMultipartStore({
-    attribution: folderSyncAttribution(admission), organizationId, uploaderId: owner,
+    ...parts, attribution: folderSyncAttribution(admission), uploaderId: owner,
     filename: session.filename, mime: session.mime, scope,
-    uploadKey: session.storageKey!, partCount: session.partCount, expectedDigest: session.digest,
   })
   const attachmentId = stored.attachment.id
   const free = () => deps.fileService.delete(attachmentId, organizationId, folderSyncAttribution(admission), undefined,

@@ -1,3 +1,4 @@
+import { documentSaveTime } from '../draft-history.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from '../errors.js'
 
@@ -225,6 +226,7 @@ export const planTransferCopy = async (
       data: {
         pageId: created.id,
         versionNumber: 1,
+        createdAt: await documentSaveTime(tx, space.projectId),
         body: spreadsheet?.body ?? version?.body,
         bodyRef: spreadsheet ? null : version?.bodyRef,
         // Pointed at the source's bytes only until phase two re-stores them;

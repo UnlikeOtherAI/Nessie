@@ -36,6 +36,7 @@ import {
   folderSyncOperationDigest,
   loadMirrored,
   readFolderSyncReceipt,
+  readObservedSyncDigest,
   readMirroredPage,
   requireMirroredPage,
   requireOperationKey,
@@ -146,7 +147,8 @@ export const writeFolderSyncDocument = async (
         })
         if (!row || row.status === 'archived') throw new PageGone()
         const latest = await tx.knowledgePageVersion.findFirst({
-          where: { pageId: body.pageId }, orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }], select: { id: true, body: true },
+          where: { pageId: body.pageId, supersededDraft: false },
+          orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }], select: { id: true, body: true },
         })
         let outcome: FolderSyncWriteOutcome
         if (latest && submitted.has(hashOfBody(latest.body))) {
@@ -154,11 +156,14 @@ export const writeFolderSyncDocument = async (
         } else {
           const base = body.baseVersionId
             ? await tx.knowledgePageVersion.findFirst({
-              where: { id: body.baseVersionId, pageId: body.pageId }, select: { id: true, body: true },
+              where: { id: body.baseVersionId, pageId: body.pageId }, select: { id: true, body: true, draftRevision: true },
             })
             : null
           if (body.baseVersionId && !base) throw new BaseUnknown()
-          if (base && latest && latest.id !== base.id && submitted.has(hashOfBody(base.body))) {
+          const originalHash = base && latest
+            ? await readObservedSyncDigest(tx, { id: body.pageId, organizationId, revision: row.revision },
+              body.baseRevision, base, 'document', () => hashOfBody(base.body)) : null
+          if (originalHash && submitted.has(originalHash)) {
             outcome = 'remote_only'
           } else {
             if (row.revision !== body.baseRevision) throw new KnowledgePageRevisionConflictError(row.revision)

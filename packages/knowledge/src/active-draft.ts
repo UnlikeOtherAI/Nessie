@@ -1,7 +1,10 @@
 import type { Prisma } from '@prisma/client'
 import { invalidateKnowledgePublication } from './publication-review.js'
 import { versionInclude } from './native-mappers.js'
-import { crossesDocumentTriggerBaseline, detachLegacyCopySource, rememberRetiredFileDigest } from './draft-history.js'
+import {
+  crossesDocumentTriggerBaseline, detachLegacyCopySource, documentSaveTime, rememberRetiredDocumentDigest,
+  rememberRetiredFileDigest,
+} from './draft-history.js'
 
 type DraftHead = { id: string; versionNumber: number; draftRevision: number }
 type DraftPage = { id: string; organizationId: string; kind: string; publishedVersionId: string | null }
@@ -46,6 +49,7 @@ export const writeDraft = async (
   latest: (DraftHead & { attachmentId: string | null; body: string | null }) | null,
   content: Content,
 ) => {
+  const createdAt = await documentSaveTime(tx, page.projectId)
   if (latest) await invalidateKnowledgePublication(tx, page)
   const draft = activeDraft(page, latest)
   const draftRevision = draft ? (draft.draftRevision ?? 0) + 1 : 0
@@ -53,14 +57,15 @@ export const writeDraft = async (
     if (page.kind === 'file' && draft.attachmentId && draft.versionNumber === 1 && !draft.draftRevision) {
       await detachLegacyCopySource(tx, page, draft.attachmentId)
     }
+    if (page.kind === 'file') await rememberRetiredFileDigest(tx, page.id, draft.id)
+    else await rememberRetiredDocumentDigest(tx, page, draft)
     if (!await isPinned(tx, draft.id) && !await crossesDocumentTriggerBaseline(tx, page, draft.id)) {
-      if (page.kind === 'file') await rememberRetiredFileDigest(tx, page.id, draft.id)
       const unchangedFile = page.kind === 'file' && draft.attachmentId === content.attachmentId
         && draft.body === null && content.body === null
       if (!unchangedFile) await tx.knowledgePageChunk.deleteMany({ where: { versionId: draft.id } })
       return tx.knowledgePageVersion.update({
         where: { id: draft.id },
-        data: { ...content, draftRevision, createdAt: new Date() },
+        data: { ...content, draftRevision, createdAt },
         include: versionInclude,
       })
     }
@@ -68,7 +73,7 @@ export const writeDraft = async (
   }
   return tx.knowledgePageVersion.create({
     data: { ...content, pageId: page.id, versionNumber: draft?.versionNumber ?? (latest?.versionNumber ?? 0) + 1,
-      draftRevision, createdAt: new Date() },
+      draftRevision, createdAt },
     include: versionInclude,
   })
 }

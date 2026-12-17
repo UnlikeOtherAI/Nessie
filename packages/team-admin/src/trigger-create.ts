@@ -4,7 +4,7 @@ import { captureBoardResearchAuthorization } from './board-research-authority.js
 import { enqueueBoardResearchDispatch } from './board-research-dispatch-job.js'
 import { preparePrivateTicketOwnerGrantFromActor, type PrivateTicketOwnerGrant } from '@nessie/runtime'
 import { agentTodoScopeWhere, hasPersonalAgentTodoScope } from './agent-todo-scope.js'
-import { lockDocumentTriggerBaseline } from '@nessie/knowledge'
+import { documentTriggerCreationTime } from '@nessie/knowledge'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   isInternalEventTriggerConfig, isUntrustedInput, UntrustedInputSettingsSchema,
@@ -426,10 +426,10 @@ const createDocumentChangedTrigger = async (
   const target = await resolveExecutionTarget(prisma, input.agent.id, { targetChannelId: resolved.targetChannelId })
   if (!target) return null
   const trigger = await prisma.$transaction(async tx => {
-    await lockDocumentTriggerBaseline(tx, resolved.scopeProjectId, 'creating')
+    const createdAt = await documentTriggerCreationTime(tx, resolved.scopeProjectId, resolved.config.spaceId)
     return tx.agentTrigger.create({ data: {
       agentId: input.agent.id,
-      createdAt: new Date(),
+      createdAt,
       type: 'document_changed',
       enabled: input.input.enabled ?? true,
       status: input.input.enabled === false ? 'paused' : 'active',

@@ -98,6 +98,9 @@ export type MultipartStoreOps = {
     bytesWritten: number
     storedDigest: string
   }>
+  /** Check the ordered parts before settling a write that needs no new attachment. */
+  verifyMultipartDigest(input: Pick<CompleteMultipartStoreInput,
+    'organizationId' | 'uploadKey' | 'partCount' | 'expectedDigest'>): Promise<void>
   /** Free every part of an upload. Missing parts are fine. */
   abortMultipartStore(input: { organizationId: string; uploadKey: string; partCount: number }): Promise<void>
 }
@@ -157,6 +160,15 @@ export const createMultipartStoreOps = (deps: { storage: Storage; store: StoreWi
       })
       if (!stored.contentDigest) throw new Error('The store did not report the stored digest')
       return { attachment: stored.attachment, bytesWritten: stored.bytesWritten, storedDigest: stored.contentDigest }
+    },
+
+    verifyMultipartDigest: async ({ organizationId, uploadKey, partCount, expectedDigest }) => {
+      assertUploadKey(organizationId, uploadKey)
+      assertPartNumber(partCount)
+      const digest = createHash('sha256')
+      for await (const chunk of assembled(uploadKey, partCount)) digest.update(chunk)
+      const actual = `sha256:${digest.digest('hex')}`
+      if (actual !== expectedDigest) throw new MultipartDigestMismatchError(actual)
     },
 
     abortMultipartStore: async ({ organizationId, uploadKey, partCount }) => {

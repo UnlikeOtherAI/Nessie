@@ -1,3 +1,4 @@
+import { documentSaveTime } from './draft-history.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { admitCreationSpace } from './native-create-space.js'
 import { assertPackageContent } from './document-package.js'
@@ -123,6 +124,7 @@ export const createPageInTransaction = async (
       data: {
         pageId: page.id,
         versionNumber: 1,
+        createdAt: await documentSaveTime(tx, page.projectId),
         ...(input.retainForRun ? { draftPinned: true } : {}),
         body: projection?.body ?? input.body ?? null,
         bodyRef: projection ? null : input.bodyRef ?? null,

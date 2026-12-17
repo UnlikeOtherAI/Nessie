@@ -1,17 +1,38 @@
 import { Prisma } from '@prisma/client'
 
+import { documentRendition } from './sync-projection/renditions.js'
+
 type Tx = Prisma.TransactionClient
 
-/** Serialize the trigger's creation timestamp with edits of drafts it could watch. */
-export const lockDocumentTriggerBaseline = async (tx: Tx, projectId: string, mode: 'saving' | 'creating') => {
+/** Serialize trigger creation with saves in its project. */
+const lockDocumentTriggerBaseline = async (tx: Tx, projectId: string, mode: 'saving' | 'creating') => {
   const lock = mode === 'saving' ? Prisma.sql`pg_advisory_xact_lock_shared` : Prisma.sql`pg_advisory_xact_lock`
   await tx.$executeRaw(Prisma.sql`SELECT ${lock}(hashtextextended(${`document-trigger-baseline:${projectId}`}, 0))`)
+}
+
+// Use one millisecond clock for the version row and its trigger baseline.
+export const documentSaveTime = async (tx: Tx, projectId: string): Promise<Date> => {
+  await lockDocumentTriggerBaseline(tx, projectId, 'saving')
+  const [row] = await tx.$queryRaw<{ time: Date }[]>`
+    SELECT GREATEST(date_trunc('milliseconds', clock_timestamp() AT TIME ZONE 'UTC'),
+      (SELECT MAX(created_at) FROM agent_triggers
+       WHERE scope_project_id = ${projectId}::uuid AND type = 'document_changed' AND retired_at IS NULL)) AS time`
+  return row!.time
+}
+
+export const documentTriggerCreationTime = async (tx: Tx, projectId: string, spaceId: string): Promise<Date> => {
+  await lockDocumentTriggerBaseline(tx, projectId, 'creating')
+  const [row] = await tx.$queryRaw<{ time: Date }[]>`
+    SELECT GREATEST(date_trunc('milliseconds', clock_timestamp() AT TIME ZONE 'UTC'),
+      (SELECT MAX(v.created_at) + interval '1 millisecond'
+       FROM knowledge_page_versions v JOIN knowledge_pages p ON p.id = v.page_id
+       WHERE p.project_id = ${projectId}::uuid AND p.space_id = ${spaceId}::uuid)) AS time`
+  return row!.time
 }
 
 export const crossesDocumentTriggerBaseline = async (
   tx: Tx, page: { id: string; projectId: string; spaceId: string; kind: string }, versionId: string,
 ): Promise<boolean> => {
-  await lockDocumentTriggerBaseline(tx, page.projectId, 'saving')
   const [row] = await tx.$queryRaw<{ needed: boolean }[]>`
     SELECT EXISTS (
       SELECT 1 FROM agent_triggers t
@@ -24,6 +45,20 @@ export const crossesDocumentTriggerBaseline = async (
         AND (t.config->>'pageIds' IS NULL OR t.config->'pageIds' ? ${page.id})
     ) AS needed`
   return row?.needed === true
+}
+
+/** Save the canonical Markdown digest before an edit can reuse the row. */
+export const rememberRetiredDocumentDigest = async (
+  tx: Tx, page: { id: string; organizationId: string },
+  version: { id: string; draftRevision: number; body: string | null },
+): Promise<void> => {
+  await tx.knowledgeChangeJournal.updateMany({
+    where: { organizationId: page.organizationId, pageId: page.id, versionId: version.id,
+      kind: { in: ['page_created', 'version_created'] }, documentContentHash: null,
+      ...(version.draftRevision ? { draftRevision: version.draftRevision }
+        : { OR: [{ draftRevision: 0 }, { draftRevision: null }] }) },
+    data: { documentContentHash: documentRendition(version.body).sha256 },
+  })
 }
 
 /** A folder mirror may have computed the digest after this revision's journal row was written. */

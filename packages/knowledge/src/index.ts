@@ -1,4 +1,4 @@
-export { lockDocumentTriggerBaseline } from './draft-history.js'
+export { documentTriggerCreationTime } from './draft-history.js'
 export { currentVersionOrder } from './version-order.js'
 export {
   ensureInitialPlatformSkills, type InitialPlatformSkill,

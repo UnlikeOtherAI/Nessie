@@ -31,13 +31,13 @@ import type { FolderSyncReadDeps } from './folder-sync-snapshot.js'
  * What every sync write shares: the operation receipt (A2), the target page
  * as the owner may write it, and the 409 that carries the head that won.
  *
- * **Receipts.** A write's receipt is read first â€” after the signature, the
+ * **Receipts.** A write's receipt is read first — after the signature, the
  * epoch and the owner's live authority, before the CAS and before an upload
  * session must exist: the same key and digest answer the stored result, the
  * same key with another digest is `OPERATION_MISMATCH`. Otherwise the write's
- * own transaction claims the key with `INSERT â€¦ ON CONFLICT DO NOTHING` as its
- * first statement â€” a concurrent duplicate waits on that insert and then reads
- * the committed receipt â€” does its work, and settles the receipt's result last
+ * own transaction claims the key with `INSERT … ON CONFLICT DO NOTHING` as its
+ * first statement — a concurrent duplicate waits on that insert and then reads
+ * the committed receipt — does its work, and settles the receipt's result last
  * (an update of the row it inserted, which waits on nothing). A refused write
  * rolls its claim back, so only effects are receipted.
  */
@@ -234,16 +234,29 @@ export const folderSyncConflict = async (
 }
 
 
-/** Digest of the revision the mirror observed, before an in-place save reused its version id. */
-export const readReplacedFileDigest = async (
-  prisma: PrismaClient, organizationId: string, pageId: string, versionId: string, baseRevision: number,
+const normalizeDigest = (digest: string) => digest.startsWith('sha256:') ? digest : `sha256:${digest}`
+
+/** Resolve the bytes that the mirror observed at its page revision. */
+export const readObservedSyncDigest = async (
+  tx: Prisma.TransactionClient,
+  page: { id: string; organizationId: string; revision: number },
+  baseRevision: number,
+  base: { id: string; draftRevision?: number },
+  kind: 'file' | 'document',
+  readRetainedDigest: () => string | null | Promise<string | null>,
 ): Promise<string | null> => {
-  const saved = await prisma.knowledgeChangeJournal.findFirst({
-    where: { organizationId, pageId, revision: { lte: baseRevision },
+  const saved = await tx.knowledgeChangeJournal.findFirst({
+    where: { organizationId: page.organizationId, pageId: page.id, revision: { lte: baseRevision },
       kind: { in: ['page_created', 'version_created'] }, versionId: { not: null } },
     orderBy: [{ revision: 'desc' }, { seq: 'desc' }],
-    select: { versionId: true, fileContentHash: true },
+    select: { versionId: true, draftRevision: true, fileContentHash: true, documentContentHash: true },
   })
-  const digest = saved?.versionId === versionId ? saved.fileContentHash : null
-  return digest && !digest.startsWith('sha256:') ? `sha256:${digest}` : digest
+  if (saved && saved.versionId !== base.id) return null
+  const recorded = kind === 'file' ? saved?.fileContentHash : saved?.documentContentHash
+  if (recorded) return normalizeDigest(recorded)
+  // Old journal rows have no draft revision. Their base is still readable
+  // when its first revision survives or the requested page revision is current.
+  if (baseRevision !== page.revision && (saved?.draftRevision ?? 0) !== (base.draftRevision ?? 0)) return null
+  const retained = await readRetainedDigest()
+  return retained && normalizeDigest(retained)
 }

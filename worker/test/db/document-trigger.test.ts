@@ -149,6 +149,29 @@ runDatabaseTest('a save trigger preserves the exact draft already present when i
     '<p>Baseline draft</p>')
 })
 
+runDatabaseTest('a retained draft fork is ordered after trigger creation by the database clock', async t => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const d = await seedDocumentTrigger(prisma, s, {}, { baselineBody: '<p>Retained baseline</p>' })
+  const page = d.baseline!
+  const original = page.latestVersion!
+  await prisma.knowledgePageVersion.update({ where: { id: original.id }, data: { draftPinned: true } })
+  // Advance the trigger's logical timestamp, as can happen when creation
+  // follows a save in the same millisecond.
+  const [trigger] = await prisma.$queryRaw<{ created_at: Date }[]>`
+    UPDATE agent_triggers SET created_at = (clock_timestamp() AT TIME ZONE 'UTC') + interval '2 seconds'
+    WHERE id = ${d.documentTriggerId}::uuid RETURNING created_at`
+  const edited = (await d.provider.updatePage(page.id, { ...d.scope, body: '<p>New revision</p>' }))!.latestVersion!
+  assert.notEqual(edited.id, original.id)
+  const saved = await prisma.knowledgePageVersion.findUniqueOrThrow({ where: { id: edited.id } })
+  assert.ok(saved.createdAt >= trigger!.created_at)
+  assert.equal(await drainDocumentJobs(prisma, s, new Set()), 1)
+  const [delivery] = await documentDeliveries(prisma, d.documentTriggerId)
+  assert.equal(delivery?.parsed.fromVersionId, original.id)
+  assert.equal(delivery?.parsed.toVersionId, edited.id)
+})
+
 runDatabaseTest('direct and pended page reviews re-admit the delivery before inference', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
