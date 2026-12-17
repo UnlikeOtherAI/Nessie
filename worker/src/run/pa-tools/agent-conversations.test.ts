@@ -14,7 +14,7 @@ import { recordStructuralConversationDirectoryRead } from './agent-conversation-
 
 import {
   ACTOR_ID, DESTINATION_CHANNEL_ID, NEW_THREAD_ID, ORIGIN_THREAD_ID, ORIGIN_CHANNEL_ID,
-  TARGET_AGENT_ID, RUN_ID, OPENER_ID, PRIVATE_SOURCE_CHANNEL_ID, makeFixture,
+  TARGET_AGENT_ID, RUN_ID, OPENER_ID, PRIVATE_SOURCE_CHANNEL_ID, answerSpoken, makeFixture,
 } from './agent-conversations.fixture.js'
 
 test('the opener and the doorway are written, and the doorway carries the ref', async () => {
@@ -216,7 +216,7 @@ test('an agent is addressable by the name the person used', async () => {
 test('agent_conversations_list prints one line per conversation', async () => {
   const fixture = makeFixture()
   const prisma = fixture.context.prisma as unknown as {
-    $queryRaw: (query: { sql?: string; strings?: string[] }) => Promise<unknown>
+    $queryRaw: (query: { sql?: string; strings?: string[]; values?: unknown[] }) => Promise<unknown>
     thread: { findMany: (args: unknown) => Promise<unknown> }
     channel: { findMany: (args: unknown) => Promise<unknown> }
   }
@@ -228,10 +228,10 @@ test('agent_conversations_list prints one line per conversation', async () => {
   }
   // A conversation is listed once something has been said in it, so this one
   // has an answer to the last-activity aggregate and nothing else.
-  prisma.$queryRaw = async (query) =>
-    (query.sql ?? query.strings?.join('') ?? '').includes('last_message_at')
+  prisma.$queryRaw = async (query) => answerSpoken(query)
+    ?? ((query.sql ?? query.strings?.join('') ?? '').includes('last_message_at')
       ? [{ thread_id: NEW_THREAD_ID, last_message_at: new Date('2026-09-08T09:05:00.000Z') }]
-      : []
+      : [])
   prisma.thread.findMany = async () => [
     {
       agentId: TARGET_AGENT_ID,
@@ -354,7 +354,7 @@ test('a reference the run may make posts one message carrying the doorway', asyn
 test('agent_conversations_list reads the run\'s own private room in full and redacts other private rooms', async () => {
   const fixture = makeFixture()
   const prisma = fixture.context.prisma as unknown as {
-    $queryRaw: (query: { sql?: string; strings?: string[] }) => Promise<unknown>
+    $queryRaw: (query: { sql?: string; strings?: string[]; values?: unknown[] }) => Promise<unknown>
     thread: { findMany: (args: unknown) => Promise<unknown> }
     channel: { findMany: (args: unknown) => Promise<unknown> }
   }
@@ -365,12 +365,12 @@ test('agent_conversations_list reads the run\'s own private room in full and red
     }))
   }
   const OTHER_THREAD_ID = '00000000-0000-4000-8000-0000000000d1'
-  prisma.$queryRaw = async (query) =>
-    (query.sql ?? query.strings?.join('') ?? '').includes('last_message_at')
+  prisma.$queryRaw = async (query) => answerSpoken(query)
+    ?? ((query.sql ?? query.strings?.join('') ?? '').includes('last_message_at')
       ? [NEW_THREAD_ID, OTHER_THREAD_ID].map((threadId) => ({
           thread_id: threadId, last_message_at: new Date('2026-09-08T09:05:00.000Z'),
         }))
-      : []
+      : [])
   const row = (id: string, channelId: string, label: string, title: string) => ({
     agentId: TARGET_AGENT_ID,
     channel: {
@@ -380,16 +380,24 @@ test('agent_conversations_list reads the run\'s own private room in full and red
     },
     createdAt: new Date('2026-09-08T09:00:00.000Z'), id, startedByUserId: ACTOR_ID, title,
   })
-  prisma.thread.findMany = async () => [
+  let rows = [
     row(NEW_THREAD_ID, ORIGIN_CHANNEL_ID, 'here', 'Pricing scan'),
     row(OTHER_THREAD_ID, DESTINATION_CHANNEL_ID, 'elsewhere', 'Salary review'),
   ]
+  prisma.thread.findMany = async () => rows
 
   const result = await runAgentConversationsListTool(fixture.context, { agent: 'Researcher' })
 
   assert.match(result.outputPreview, /- Pricing scan · /, 'this room\'s own row is named')
   assert.doesNotMatch(result.outputPreview, /Salary review/, 'another private room\'s row is not')
   assert.match(result.outputPreview, new RegExp(`- Private conversation · .*threadId=${OTHER_THREAD_ID}`))
+  assert.match(result.outputPreview, /Private titles are omitted/)
+
+  // The only private room listed is the run's own: nothing was omitted, so nothing is said to be.
+  rows = [row(NEW_THREAD_ID, ORIGIN_CHANNEL_ID, 'here', 'Pricing scan')]
+  const own = await runAgentConversationsListTool(fixture.context, { agent: 'Researcher' })
+  assert.match(own.outputPreview, /- Pricing scan · /)
+  assert.doesNotMatch(own.outputPreview, /Private titles are omitted/)
 })
 
 test('a title taken from a project\'s name joins the run\'s sources and never reaches another room\'s text', () => {

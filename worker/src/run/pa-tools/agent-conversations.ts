@@ -131,18 +131,20 @@ export const runAgentConversationsListTool = async (
   const privateChannels = await recordStructuralConversationDirectoryRead(
     context, page.data.map((record) => record.channel.id),
   )
+  let omitted = false
   const lines = page.data.map((record) => {
     // A row of another private room keeps its redaction: neither its name nor
     // what it is about. The room this run is in is already this run's audience,
     // so its own rows read in full (its provenance is still recorded above).
     const isPrivate = privateChannels.has(record.channel.id) && record.channel.id !== context.channel.id
+    if (isPrivate) omitted = true
     const name = isPrivate ? 'Private conversation' : `${record.title} · ${describeRoom(record.channel)}`
     const about = isPrivate ? null : describeAbout(record)
     if (!isPrivate) recordProjectNameRead(context, record)
     return `- ${name} · ${describeStatus(record)}${about ? ` · ${about}` : ''}`
       + ` · threadId=${record.id} channelId=${record.channel.id}`
   })
-  const privateHint = privateChannels.size > 0
+  const privateHint = omitted
     ? 'Private titles are omitted. Read a conversation to inspect its contents.' : null
   const searchHint = args.query?.trim() ? 'Search covers public conversations only.' : null
   return {

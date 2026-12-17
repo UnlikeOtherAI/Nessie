@@ -19,3 +19,16 @@ export const conversationListState = (sources: readonly ListSource[]): 'pending'
   if (sources.some((source) => source.isError)) return 'error'
   return sources.every((source) => source.rowCount === 0 && !source.hasNextPage) ? 'empty' : 'ready'
 }
+
+/**
+ * Whether a room or browse list may show the previous list's rows while its
+ * own first page loads: only the same list under another page size or search.
+ * A room key names its room at [4]; a browse key names its page size there
+ * and the workspace kind it folds (`work`) at [6] (`agentKeys`).
+ */
+export const sameConversationList = (previous: readonly unknown[] | undefined, next: readonly unknown[]): boolean => {
+  if (!previous || previous[1] !== next[1] || previous[3] !== next[3]) return false
+  if (next[3] === 'room') return previous[4] === next[4]
+  if (next[3] === 'browse') return previous[6] === next[6]
+  return false
+}

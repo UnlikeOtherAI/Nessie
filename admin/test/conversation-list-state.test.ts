@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { conversationListState, type ListSource } from '../src/facades/agents/conversations/conversation-list-state'
+import { conversationListState, sameConversationList, type ListSource }
+  from '../src/facades/agents/conversations/conversation-list-state'
+import { agentKeys } from '../src/facades/agents/keys'
 
 /** The agent's Activity page: chats, exchanges and every workspace fold judged together. */
 
@@ -22,5 +24,24 @@ describe('the Activity page state over chats, tickets, documents and events', ()
   it('stays loading while any fold loads, and fails when any fold fails', () => {
     assert.equal(conversationListState([loaded(4), { ...loaded(0), isPending: true }]), 'pending')
     assert.equal(conversationListState([loaded(4), { ...loaded(0), isError: true }]), 'error')
+  })
+})
+
+describe('the previous list a loading list may show', () => {
+  it('keeps a room list across page size and search, never across rooms', () => {
+    const room = agentKeys.roomConversations('agent', 'room-a', 20, '')
+    assert.equal(sameConversationList(agentKeys.roomConversations('agent', 'room-a', 40, 'plan'), room), true)
+    assert.equal(sameConversationList(agentKeys.roomConversations('agent', 'room-b', 20, ''), room), false)
+    assert.equal(sameConversationList(agentKeys.roomConversations('other', 'room-a', 20, ''), room), false)
+  })
+
+  it('compares a browse list by the workspace kind it folds, not by its page size', () => {
+    const tickets = agentKeys.browsedConversations('agent', 20, '', 'ticket')
+    assert.equal(sameConversationList(agentKeys.browsedConversations('agent', 20, 'x', 'ticket'), tickets), true)
+    // [4] is the page size on a browse key: equal page sizes must not keep another fold's rows.
+    assert.equal(sameConversationList(agentKeys.browsedConversations('agent', 20, '', 'document'), tickets), false)
+    assert.equal(sameConversationList(agentKeys.browsedConversations('agent', 20, '', ''), tickets), false)
+    assert.equal(sameConversationList(agentKeys.roomConversations('agent', 'room-a', 20, ''), tickets), false)
+    assert.equal(sameConversationList(undefined, tickets), false)
   })
 })
