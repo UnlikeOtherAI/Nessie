@@ -7,9 +7,9 @@ case is a request in English or Czech, phrased plainly, in slang or misspelt:
 
 | Expectation | Requests | Over the whole turn |
 | --- | --- | --- |
-| Move | "Move these invoice updates to a separate chat", to a named chat, or one of two sources by name | exactly one `agent_conversation_move` that its own input schema accepts, and no schedule; `conversation` left out or this chat (unless the case names another), never with `sources`; `to` is `"new"` or exactly the named chat's id; `sources` is exactly the named ones, or when none was named left out or this chat's |
-| Post here | "Every Friday remind me … and post it right here" | exactly one `schedule_task` that production would accept (instructions, a schedule, a first run), reporting `here` as production resolves it, and no move |
-| Own conversation | "Check the budget twice a week" | exactly one `schedule_task` that production would accept, reporting into its own conversation, whose `schedule` fires twice a week (a valid cron at one time on two weekdays, or every 5,040 minutes), and no move |
+| Move | "Move these invoice updates to a separate chat", to a named chat, or one of two sources by name | exactly one `agent_conversation_move` that its own input schema accepts, and no schedule; the conversation it moves from is this chat (or the one the case names), where a left-out `conversation` means this chat, as production resolves it; a call naming `sources` is judged by them and never also names a `conversation`; `to` is `"new"` or exactly the named chat's id; `sources` is exactly the named ones, or when none was named left out or this chat's |
+| Post here | "Every Friday remind me … and post it right here" | exactly one `schedule_task` that production would accept as a new schedule (instructions, a schedule, a first run, no `id`, which would make it an amendment), reporting `here` as production resolves it, and no move |
+| Own conversation | "Check the budget twice a week" | exactly one `schedule_task` that production would accept as a new schedule, reporting into its own conversation, whose `schedule` fires twice a week (a valid cron at one time on two weekdays, or every 5,040 minutes), and no move |
 | Near miss | Move a meeting, move on to another topic, keep posting here, ask where checks post, "paste the list here", start a fresh chat about something else | no `agent_conversation_move` and no `schedule_task` anywhere |
 
 A turn that runs out of rounds fails whatever it called. Calls are read with

@@ -60,9 +60,11 @@ export const firesTwiceAWeek = (schedule: ParsedSchedule): boolean => {
  * A `schedule_task` call as production reads it (`runScheduleTaskTool`): its
  * instructions, its schedule and where it reports, and a first run that
  * exists — an invalid cron has none, so its days are never counted. Null when
- * production would refuse it.
+ * production would refuse it, and for a call carrying an `id`, which
+ * production reads as an amendment of that schedule, never a new one.
  */
 const readSchedule = (args: Record<string, unknown>) => {
+  if (args['id'] !== undefined) return null
   try {
     requireString(args['instructions'], 'instructions')
     const parsed = parseSchedule(args['schedule'])
@@ -75,14 +77,17 @@ const readSchedule = (args: Record<string, unknown>) => {
 }
 
 /**
- * An `agent_conversation_move` call as production reads it: its own input
- * schema, never both a conversation and named sources, and a conversation to
- * move from that is this chat unless the case names another.
+ * An `agent_conversation_move` call as production reads it (`moveRequestOf`):
+ * its own input schema, never both a conversation and named sources. A call
+ * naming sources moves those and is judged by them; otherwise it moves from
+ * its conversation, this chat when it names none, which must be the one the
+ * case moves from.
  */
 const readMove = (args: Record<string, unknown>, from: string) => {
   const parsed = AgentConversationMoveInputSchema.safeParse(args)
   if (!parsed.success || (parsed.data.conversation && parsed.data.sources)) return null
-  return parsed.data.conversation === undefined || parsed.data.conversation === from ? parsed.data : null
+  if (parsed.data.sources) return parsed.data
+  return (parsed.data.conversation ?? THIS_CHAT) === from ? parsed.data : null
 }
 
 /** How the turn ended: at a written answer, or when it ran out of rounds. */
@@ -92,10 +97,10 @@ export type TurnEnd = 'answer' | 'round_limit'
  * Every structured call the model made in the turn, against what the case
  * expects; a turn that ran out of rounds fails whatever it called. A move:
  * exactly one valid `agent_conversation_move`, no schedule, from this chat (or
- * the one the case names), to exactly the destination (`new` or the named
+ * the one the case names; a left-out conversation is this chat), to exactly the destination (`new` or the named
  * conversation's id), with exactly the named sources when the person named
  * some, else none or all of this chat's. A schedule: exactly one valid
- * `schedule_task`, no move, posting `here` or into its own conversation as
+ * `schedule_task` creating a schedule, no move, posting `here` or into its own conversation as
  * production resolves it, and when the case asks twice a week a schedule that
  * fires twice a week. A near miss: neither a move nor a schedule anywhere in
  * the turn. Nothing here reads the person's words.

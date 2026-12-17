@@ -74,6 +74,9 @@ test('the grade reads every call of the turn, by its structured arguments', () =
     ['another conversation than this chat', MOVE_NEW, [move({ to: 'new', conversation: OTHER_CHAT })], false],
     ['the conversation the case names', MOVE_FROM_FINANCE, [move({ to: 'new', conversation: OTHER_CHAT })], true],
     ['this chat when the case names another', MOVE_FROM_FINANCE, [move({ to: 'new' })], false],
+    ['this chat named when the case names another', MOVE_FROM_FINANCE,
+      [move({ to: 'new', conversation: THIS_CHAT })], false],
+    ['sources named, judged by them', MOVE_FROM_FINANCE, [move({ to: 'new', sources: [SCHEDULE] })], true],
     ['a conversation and sources together', MOVE_NEW,
       [move({ to: 'new', conversation: THIS_CHAT, sources: [SCHEDULE] })], false],
     ['an argument the tool does not take', MOVE_NEW, [move({ to: 'new', why: 'tidier' })], false],
@@ -96,6 +99,8 @@ test('the grade reads every call of the turn, by its structured arguments', () =
       arguments: { conversation: 'here', schedule: friday } }], false],
     ['here, a cron that never fires', HERE, [schedule({ conversation: 'here',
       schedule: { kind: 'recurring', cron: '99 99 * * 5' } })], false],
+    ['here, amending a schedule instead', HERE, [schedule({ id: SCHEDULE, conversation: 'here', schedule: friday })],
+      false],
     ['a one-off defaults to here', HERE, [schedule({ schedule: { kind: 'once', at: '2999-01-05T16:00:00Z' } })], true],
     // Its own conversation, twice a week.
     ['own, cron twice a week', OWN, [schedule({ schedule: twice })], true],
@@ -109,6 +114,7 @@ test('the grade reads every call of the turn, by its structured arguments', () =
     ['an invalid cron on two days', OWN, [schedule({ schedule: { kind: 'recurring', cron: '99 99 * * 1,4' } })], false],
     ['every weekday', OWN, [schedule({ schedule: { kind: 'recurring', cron: '0 9 * * 1-5' } })], false],
     ['a one-off', OWN, [schedule({ schedule: { kind: 'once', at: '2027-01-05T09:00:00Z' } })], false],
+    ['own, amending a schedule instead', OWN, [schedule({ id: DIGEST, schedule: twice })], false],
     ['two schedules', OWN, [schedule({ schedule: twice }), schedule({ schedule: twice })], false],
     // A near miss: neither a move nor a schedule anywhere in the turn.
     ['a near miss answered in words', NEAR_MISS, [], true],
