@@ -15,6 +15,12 @@ const prefix = (generation: string, executorId: string) => JSON.stringify([gener
 const key = (generation: string, executorId: string, threadId: string) =>
   prefix(generation, executorId) + JSON.stringify(threadId) + ']'
 
+function applyOrganizeRow(current: T3SessionRow | null | undefined, observed: T3SessionRow): T3SessionRow {
+  // The receipt replaces the metadata. An omitted date or group can mean it was cleared.
+  return { canOrganize: current?.canOrganize, supportsArchive: current?.supportsArchive,
+    supportsGroups: current?.supportsGroups, ticketHold: current?.ticketHold, ...observed }
+}
+
 /** A feed sampled before the mutation reply cannot undo its confirmed state. */
 export function withT3OrganizeReplies(client: QueryClient, generation: string, lists: T3SessionList[]): T3SessionList[] {
   const patches = replies.get(client)
@@ -27,7 +33,7 @@ export function withT3OrganizeReplies(client: QueryClient, generation: string, l
     if (!matches.length) return list
     const rows = snapshot.rows.map(row => {
       const saved = patches.get(key(generation, list.executorId, row.id))
-      return saved && (!stamp || stamp <= saved.observedAt) ? { ...row, ...saved.row } : row
+      return saved && (!stamp || stamp <= saved.observedAt) ? applyOrganizeRow(row, saved.row) : row
     })
     for (const [id, saved] of matches) if (stamp && stamp > saved.observedAt) patches.delete(id)
     return { ...list, snapshot: { ...snapshot, rows } }
@@ -61,7 +67,7 @@ export function useT3OrganizeMutation() {
           query.setQueriesData<T3SessionList[]>({ queryKey: root },
             lists => lists && withT3OrganizeReplies(query, generation, lists))
           query.setQueryData<{ session?: T3SessionRow | null }>(detail,
-            data => data && { ...data, session: { ...data.session, ...result.row } })
+            data => data && { ...data, session: applyOrganizeRow(data.session, result.row) })
         }
         if (result.ok || result.code === 'unknown') {
           void query.invalidateQueries({ queryKey: root })

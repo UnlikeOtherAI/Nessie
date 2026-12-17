@@ -74,7 +74,8 @@ export function createOrganizeAnswers(scenario: string) {
       const observedAt = new Date().toISOString()
       if (input.action === 'archive' || input.action === 'unarchive') {
         row.archived = input.action === 'archive'
-        row.archivedAt = row.archived ? observedAt : null
+        if (row.archived) row.archivedAt = observedAt
+        else delete row.archivedAt
       } else if (input.action === 'settle' || input.action === 'unsettle') {
         row.settled = input.action === 'settle'
         row.settledAt = row.settled ? observedAt : null
@@ -82,9 +83,9 @@ export function createOrganizeAnswers(scenario: string) {
         row.pinned = input.action === 'pin'
         row.pinnedAt = row.pinned ? observedAt : null
       } else if (input.action === 'snooze') row.snoozedUntil = input.snoozedUntil
-      else if (input.action === 'unsnooze') row.snoozedUntil = null
+      else if (input.action === 'unsnooze') delete row.snoozedUntil
       else if (input.action === 'group') row.group = input.group
-      else if (input.action === 'ungroup') row.group = null
+      else if (input.action === 'ungroup') delete row.group
       else if (input.action === 'create_group') row.group = { id: 'new-group', name: input.name }
       snapshot.observedAt = observedAt
       resolve({ data: { ok: true, observedAt, row } satisfies T3ThreadOrganizeResult })

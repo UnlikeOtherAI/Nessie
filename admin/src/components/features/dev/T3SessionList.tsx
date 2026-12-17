@@ -17,8 +17,8 @@ function ShelfHeader({ label, count, attention, expanded, onToggle, leading }: {
   const { t } = useTranslation('dev')
   return <button type="button" aria-expanded={expanded} onClick={onToggle}
     className={`flex min-h-11 w-full items-center gap-2 text-left ${leading
-      ? 'text-sm font-medium text-[color:var(--tx)]' : 'text-xs font-medium text-[color:var(--tx3)]'}`}>
-    {leading}<span className="min-w-0 flex-1 truncate">{label}</span>
+      ? 'text-sm font-semibold text-[color:var(--tx)]' : 'text-xs font-medium text-[color:var(--tx3)]'}`}>
+    {leading}<span className="min-w-0 flex-1 truncate" title={leading ? label : undefined}>{label}</span>
     {!expanded && attention ? <Pill size="sm" tone="warning" uppercase={false}>
       {t('t3Organize.needsYou', { count: attention })}</Pill> : null}
     {count !== undefined ? <span className="shrink-0 tabular-nums" aria-label={t('t3Organize.count', { count })}>
