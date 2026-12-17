@@ -191,7 +191,7 @@ export type AgentConversationRoom = {
   pageSize: number | null
   search?: string
   /** Workspace threads of this kind instead of conversations, which leave them out. */
-  work?: 'ticket' | 'document'
+  work?: 'ticket' | 'document' | 'event'
 }
 
 const agentConversationsPath = (

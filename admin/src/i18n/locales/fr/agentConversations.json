@@ -69,6 +69,7 @@
     "loadedSoFar": "Déjà chargées : {{value}}",
     "tickets": "Tickets",
     "documents": "Documents",
+    "events": "Événements",
     "loading": "Chargement…",
     "showOlder": "Afficher les plus anciennes",
     "showMore": "Afficher plus",
