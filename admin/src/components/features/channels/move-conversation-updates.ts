@@ -11,7 +11,6 @@
  */
 
 import { ApiClientError } from '@nessie/client-core'
-import type { AgentConversationRecord } from '@nessie/schemas'
 
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { PageHeaderAction } from '../../shared/page-header-action-types'
@@ -49,7 +48,7 @@ export type ConversationMoveDoorway = {
  */
 export const mayMoveConversationUpdates = (input: {
   channel: { isGroupDm?: boolean | null; type: string } | null
-  conversation: Pick<AgentConversationRecord, 'agentId' | 'isGeneral' | 'source'> | null
+  conversation: { agentId: string; isGeneral: boolean; source: { kind: string } | null } | null
   conversationAgentId: string | null
 }): boolean => {
   const { channel, conversation, conversationAgentId } = input

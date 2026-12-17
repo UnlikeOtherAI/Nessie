@@ -1,5 +1,3 @@
-import type { AgentConversationRecord } from '@nessie/schemas'
-
 import type { AgentRecord } from '../../../lib/api-client'
 import type { NavigationStyle } from '../../../lib/navigation-style'
 import { holdsTriggers } from '../triggers/trigger-holders'
@@ -111,7 +109,10 @@ export const isConversationTriggersTabAvailable = (input: {
   && (input.isOrganizationAdmin || input.ownBoundConversation === true)
 
 /** The facts a conversation's sections are decided from, off its record. */
-export type SectionConversation = Pick<AgentConversationRecord, 'isGeneral' | 'source'>
+export type SectionConversation = {
+  isGeneral: boolean
+  source: { kind: string; projectId?: string | undefined } | null
+}
 
 /**
  * A conversation of a one-person agent DM that something reports into: its
