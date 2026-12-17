@@ -4,6 +4,12 @@
 ALTER TYPE "CommsEndpointProvider" ADD VALUE 'nessie';
 ALTER TYPE "ChannelSystemType" ADD VALUE 'nessie_support';
 
+-- A reporter's Nessie Support direct message is a private DM keyed
+-- nsupport:<organisation>:<user>:<team>. The arm compares the type as text:
+-- the value added above cannot be used as an enum literal before this commits.
+ALTER TABLE "channels" DROP CONSTRAINT "channels_personal_assistant_surface_chk";
+ALTER TABLE "channels" ADD CONSTRAINT "channels_personal_assistant_surface_chk" CHECK ((((system_channel_type IS NULL) AND ((dm_key IS NULL) OR (dm_key !~~ 'agent:%'::text) OR ((type = 'dm'::public."ChannelType") AND (visibility = 'private'::public."ChannelVisibility") AND (dm_key ~ '^agent:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'::text)))) OR ((type = 'dm'::public."ChannelType") AND (visibility = 'private'::public."ChannelVisibility") AND (dm_key ~~ 'pa:%'::text)) OR ((system_channel_type = 'external_agent'::public."ChannelSystemType") AND (type = 'dm'::public."ChannelType") AND (visibility = 'private'::public."ChannelVisibility") AND (dm_key ~~ 'extagent:%'::text)) OR ((system_channel_type = 'agent_email'::public."ChannelSystemType") AND (type = 'standard'::public."ChannelType") AND (dm_key IS NULL)) OR ((system_channel_type = 'system_agent'::public."ChannelSystemType") AND (type = 'dm'::public."ChannelType") AND (visibility = 'private'::public."ChannelVisibility") AND (dm_key ~~ 'gagent:%'::text)) OR ((system_channel_type = 'client_channel'::public."ChannelSystemType") AND (type = 'standard'::public."ChannelType") AND (dm_key IS NULL)) OR ((system_channel_type::text = 'nessie_support') AND (type = 'dm'::public."ChannelType") AND (visibility = 'private'::public."ChannelVisibility") AND (dm_key ~~ 'nsupport:%'::text))));
+
 ALTER TABLE "agent_cards" ADD COLUMN "support_report" JSONB;
 
 ALTER TABLE "feedback"
