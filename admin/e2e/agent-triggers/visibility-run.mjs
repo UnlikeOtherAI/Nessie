@@ -246,11 +246,44 @@ const completed = async (browser, { name, options }) => {
   await context.close()
 }
 
+const untrusted = async (browser, { name, options }) => {
+  const { context, dialog, errors, page } = await openDialog(browser, options, 'create')
+  await dialog.getByLabel('Trigger name').fill('External intake')
+  await pickType(dialog, 'webhook')
+  await dialog.locator('#webhook-source').selectOption('untrusted')
+  assert.equal(await choice(dialog).count(), 0)
+  await dialog.getByLabel('2–8 categories, separated by commas').fill('Research, Events')
+  const write = dialog.getByLabel('Create a DeepCRM record for clear input')
+  assert.equal(await write.isChecked(), false)
+  await write.check()
+  await dialog.getByLabel('Object slug').fill('intake')
+  await dialog.getByLabel('Title field slug').fill('title')
+  await dialog.getByLabel('Category field slug').fill('title')
+  await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
+  const invalid = dialog.getByText(/Use 2–8 different short categories/).first()
+  await invalid.waitFor()
+  assert.equal((await posted(page)).length, 0)
+  await dialog.getByLabel('Category field slug').fill('category')
+  await invalid.waitFor({ state: 'hidden' })
+  await dialog.locator('#webhook-source').scrollIntoViewIfNeeded()
+  await settled(page)
+  await assertNoSidewaysScroll(page, name + ' untrusted intake')
+  await page.screenshot({ path: resolve(SHOTS, 'intake-' + options.viewport.width + '.png') })
+  await createTrigger(dialog)
+  const [created] = await posted(page)
+  assert.equal(created.body.visibility, 'private')
+  assert.deepEqual(created.body.config, { untrustedInput: { categories: ['Research', 'Events'],
+    crm: { objectType: 'intake', titleField: 'title', categoryField: 'category' } } })
+  assert.deepEqual(errors, [])
+  await context.close()
+}
+
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   await mkdir(SHOTS, { recursive: true })
   for (const viewport of VIEWPORTS) {
+    await untrusted(browser, viewport)
     await create(browser, viewport)
     await untouched(browser, viewport)
     await notAsked(browser, viewport, 'pa', 'the Personal Assistant')

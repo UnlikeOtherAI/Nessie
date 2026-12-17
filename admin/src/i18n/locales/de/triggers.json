@@ -1,4 +1,25 @@
 {
+  "intake": {
+    "name": "Nicht vertrauenswürdige Eingaben",
+    "scope": "Privat. Jev prüft auf schädliche Absichten, ohne den Agenten zu starten, Links zu öffnen oder Ihre Dateien zu lesen. Verdächtige oder unklare Eingaben bleiben hier zur Prüfung.",
+    "categories": "2–8 Kategorien, durch Kommas getrennt",
+    "create": "Für unbedenkliche Eingaben einen DeepCRM-Eintrag erstellen",
+    "automation": "Geben Sie die Kennungen des Objekts und zweier Textfelder ein. Nur die Zustellreferenz und die Kategorie werden gespeichert. Ihre CRM-Automatisierungen können starten.",
+    "objectType": "Objektkennung",
+    "titleField": "Kennung des Titelfelds",
+    "categoryField": "Kennung des Kategoriefelds",
+    "invalid": "Verwenden Sie 2–8 verschiedene kurze Kategorien mit Buchstaben, Ziffern, Leerzeichen, Binde- oder Unterstrichen. Wählen Sie für DeepCRM zwei getrennte Textfelder und kleingeschriebene Kennungen.",
+    "pending": "Prüfung läuft",
+    "clear": "Einsortiert",
+    "suspicious": "Mögliche Manipulation",
+    "uncertain": "Prüfung nötig",
+    "unavailable": "Prüfung nicht verfügbar",
+    "inactive": "Zugriff oder Auslöser geändert",
+    "crmCreated": "CRM-Eintrag erstellt",
+    "crmUnconfirmed": "CRM-Eintrag unbestätigt. Prüfen Sie DeepCRM vor einem erneuten Versuch.",
+    "original": "Original anzeigen · 7 Tage gespeichert",
+    "expired": "Original nicht verfügbar"
+  },
   "repository": {
     "delete": "Diesen Trigger in Nessie löschen? Der Zustellverlauf bleibt erhalten. Entfernen Sie in {{repository}} den zu {{hook}} gehörenden Webhook separat.",
     "needsRepair": "Der Absender muss vor der Überprüfung repariert werden.",

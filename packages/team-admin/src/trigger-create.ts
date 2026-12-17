@@ -6,7 +6,7 @@ import { preparePrivateTicketOwnerGrantFromActor, type PrivateTicketOwnerGrant }
 import { agentTodoScopeWhere, hasPersonalAgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
-  isInternalEventTriggerConfig,
+  isInternalEventTriggerConfig, isUntrustedInput, UntrustedInputSettingsSchema,
   ScheduledTriggerLaunchOriginSchema,
   type AuthorizedActionContext,
   type AgentTriggerRecord,
@@ -159,6 +159,18 @@ export const createAgentTrigger = async (
     throw new TriggerConfigRefusalError([{ path: 'repository', reason: 'Connect the repository in a live project conversation.' }])
   }
   const clientConfig = stripServerOwnedTriggerConfig(input.config)
+  if (isUntrustedInput(clientConfig)) {
+    const actor = trusted.actorContext?.actor
+    if (input.type !== 'webhook' || input.visibility !== 'private' || trusted.repository
+      || trusted.actorContext?.actionContext.agentCredentialId || trusted.actorContext?.actionContext.agentId
+      || actor?.actorType !== 'user' || actor.actorId !== trusted.launchOrigin?.userId
+      || input.nextRunAt !== undefined
+      || Object.keys(clientConfig).some(key => key !== 'untrustedInput')
+      || !UntrustedInputSettingsSchema.safeParse(clientConfig.untrustedInput).success) {
+      throw new TriggerConfigRefusalError([{ path: 'untrustedInput',
+        reason: 'Create a private webhook with valid categories and optional CRM fields.' }])
+    }
+  }
   const isScheduled = SCHEDULER_TRIGGER_TYPES.includes(input.type)
   // Whose the trigger is decides whose identity its fires carry: a private
   // one its owner's, on every type; a team-wide one nobody's.

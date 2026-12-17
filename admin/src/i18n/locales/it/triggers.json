@@ -1,4 +1,25 @@
 {
+  "intake": {
+    "name": "Input non attendibile",
+    "scope": "Privato. Jev verifica se c’è un intento dannoso senza avviare l’agente, aprire link o leggere i tuoi file. Gli input sospetti o dubbi restano qui per la verifica.",
+    "categories": "Da 2 a 8 categorie separate da virgole",
+    "create": "Crea un record DeepCRM per gli input senza rischi rilevati",
+    "automation": "Inserisci gli identificatori dell’oggetto e di due campi di testo. Vengono salvati solo il riferimento della consegna e la categoria. Le automazioni del CRM possono avviarsi.",
+    "objectType": "Identificatore dell’oggetto",
+    "titleField": "Identificatore del campo titolo",
+    "categoryField": "Identificatore del campo categoria",
+    "invalid": "Usa da 2 a 8 categorie brevi e distinte con lettere, numeri, spazi, trattini o trattini bassi. Per DeepCRM scegli campi di testo distinti e identificatori in minuscolo.",
+    "pending": "Verifica in corso",
+    "clear": "Classificato",
+    "suspicious": "Possibile manipolazione",
+    "uncertain": "Da verificare",
+    "unavailable": "Verifica non disponibile",
+    "inactive": "Accesso o attivatore modificato",
+    "crmCreated": "Record CRM creato",
+    "crmUnconfirmed": "Scrittura non confermata. Controlla DeepCRM prima di riprovare.",
+    "original": "Vedi input originale · conservato per 7 giorni",
+    "expired": "Input originale non disponibile"
+  },
   "repository": {
     "delete": "Eliminare questo trigger in Nessie? La cronologia delle consegne verrà conservata. In {{repository}}, rimuovi separatamente il webhook corrispondente a {{hook}}.",
     "needsRepair": "Ripara il mittente prima della verifica.",

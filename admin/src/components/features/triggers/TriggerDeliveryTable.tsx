@@ -1,3 +1,4 @@
+import { UntrustedInputDelivery } from './UntrustedInputDelivery'
 import { RepositoryFeedbackHistorySchema } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import type { AgentTriggerDeliveryRecord } from '../../../lib/api-client'
@@ -31,6 +32,7 @@ export const TriggerDeliveryTable = ({ history }: { history: PagedList<AgentTrig
       {() => <DataTable expandable={false} label={t('facts.recentDeliveries')} layout="fixed"
         rows={history.items} rowKey={(row) => row.id} emptyRow={t('facts.noDeliveries')} columns={[
           { key: 'result', header: t('delivery.result'), render: (delivery) => {
+            if (delivery.source === 'untrusted') return <UntrustedInputDelivery delivery={delivery} />
             const line = deliveryLine(delivery.payload)
             const feedback = RepositoryFeedbackHistorySchema.safeParse(delivery.payload)
             const hint = delivery.payload && typeof delivery.payload === 'object' && 'feedbackStatus' in delivery.payload
