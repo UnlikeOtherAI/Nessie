@@ -417,6 +417,8 @@ export const channelsInboxTools = (): McpToolDefinition[] => [
           identityDirectory: context.uoaIdentityDirectory,
           humanAuthority: context.humanAuthority,
           authorship: PERSON_MESSAGE_AUTHORSHIP,
+          // Every caller of this tool is a program: it is never the person's own typing.
+          postedByProgram: true,
           actorContext: preparedActorContext,
           content: finalContent,
           threadId: thread.id,

@@ -96,6 +96,13 @@ export type CreateThreadMessageInput = {
    * the voice model's tool call and leaves it unset.
    */
   authorship?: typeof PERSON_MESSAGE_AUTHORSHIP
+  /**
+   * Set only by the MCP send tool: a program connected over MCP posted this
+   * for the person. Stamped as `metadata.postedBy` beside the authorship, so a
+   * ticket steer or a conversation move never takes it for the person's own
+   * typing (`isProgramPostedMessageMetadata`).
+   */
+  postedByProgram?: true
   /** Required when the destination has agent bindings; captured from the authorizing request. */
   actorContext?: AuthorizedActionContext
   /**
