@@ -63,7 +63,7 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
     id: member.userId,
     ...(member.guest ? { guest: true } : {}),
   }))
-  const { availableUsers, filteredUsers } = useUserMemberFilters({
+  const { availableUsers, filteredUsers } = useUserMemberFilters<MemberUser>({
     allUsers: users,
     members: memberUsers,
     search,
