@@ -12,14 +12,15 @@ const deny = (): never => { throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_D
 export function admittedLaunchScope(tx: T3CredentialDb, admission: T3OperationAdmission) {
   const parent = admission.initiation && 'launchOrigin' in admission.initiation
     ? admission.initiation.launchOrigin?.parentRunId : undefined
-  return requireUnisolatedLaunch(tx, admission.request, admission.targets, parent)
+  return requireUnisolatedLaunch(tx, admission.request, admission.targets, parent, undefined,
+    admission.actor.tenant.teamId)
 }
 
 // Original T3 project and environment IDs are opaque. Resolve them against the retained
 // mappings, including historical links. Aliases can narrow authority, never establish it.
 // Share the enrollment fence until the enqueue/offer transaction commits.
 export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
-  targets: readonly ExecutorT3Target[], parentRunId?: string, command?: unknown) {
+  targets: readonly ExecutorT3Target[], parentRunId?: string, command?: unknown, selectedTeam?: string | null) {
   const { executorId, environmentId } = route
   command ??= route.input
   const projects = targets.filter(t => t.kind === 'project').map(t => t.id)
@@ -29,9 +30,10 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
   const threads = targets.filter(t => t.kind === 'thread').map(t => t.id)
   await tx.$executeRaw`LOCK TABLE dev_ticket_isolations IN SHARE MODE`
   const [facts] = await tx.$queryRaw<{ blocked: boolean; organizationId: string; restricted: boolean
-    registered: boolean; projectIds: string[]; repositories: string[] }[]>`
+    teamId: string | null; projectIds: string[]; repositories: string[] }[]>`
     WITH route AS (
-      SELECT e.executor_id, e.environment_id, x.project_id, x.organization_id
+      SELECT e.executor_id, e.environment_id, x.project_id, x.organization_id,
+        coalesce(${selectedTeam ?? null}::uuid, x.pairing_team_id) AS team_id
       FROM executor_t3_environments e JOIN executors x ON x.id=e.executor_id
       WHERE e.executor_id=${executorId}::uuid AND e.environment_id=${environmentId}
     ), refs AS (
@@ -71,13 +73,9 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
         UNION SELECT lower(intent #>> '{repository,host}') || '/' || (intent #>> '{repository,repositoryId}')
           FROM writers WHERE intent #>> '{repository,host}' IS NOT NULL
             AND intent #>> '{repository,repositoryId}' IS NOT NULL ORDER BY 1) AS repositories,
-      EXISTS (SELECT 1 FROM dev_ticket_isolations WHERE organization_id=r.organization_id) AS restricted,
-      EXISTS (SELECT 1 FROM dev_ticket_isolations) AND (
-        r.project_id IS NOT NULL OR EXISTS (SELECT 1 FROM executor_t3_session_sources s
-          WHERE s.executor_id=r.executor_id)
-        OR EXISTS (SELECT 1 FROM dev_environments e WHERE e.machine_id=r.executor_id)
-        OR EXISTS (SELECT 1 FROM setup) OR EXISTS (SELECT 1 FROM linked)
-        OR EXISTS (SELECT 1 FROM writers)) AS registered,
+      r.team_id AS "teamId",
+      EXISTS (SELECT 1 FROM dev_ticket_isolations WHERE organization_id=r.organization_id
+        AND team_id=r.team_id) AS restricted,
       EXISTS (
       SELECT 1 FROM dev_ticket_isolations i WHERE i.machine_id=${executorId}::uuid
         OR i.environment_id::text=lower(${environmentId})
@@ -96,8 +94,9 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
   // The operator's exact route, independently checked against the project's verified forge
   // source, is the positive binding. A slug, a T3 label or a caller-supplied path cannot be one.
   const policies = (await readTicketWorkspaces()).filter(p => p.machineId === executorId)
-  const matches = policies.filter(p => (p.t3EnvironmentId ?? p.environmentId) === environmentId
-    && projects.length && projects.every(id => id === p.t3ProjectId))
+  const selected = policies.filter(p => (p.t3EnvironmentId ?? p.environmentId) === environmentId
+    && projects.includes(p.t3ProjectId))
+  const matches = selected.filter(p => projects.every(id => id === p.t3ProjectId))
   const policy = matches.length === 1 ? matches[0] : undefined
   const threadsSelected = targets.filter(t => t.kind === 'thread')
   const threadId = threadsSelected.length === 1 ? threadsSelected[0]!.id : null
@@ -107,20 +106,24 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
   if (policy) {
     const { organizationId, teamId, projectId, revision, repository } = policy
     const { host, repositoryId } = repository
-    if (organizationId !== facts.organizationId || targets.some(t => t.kind === 'workspace')
+    if (organizationId !== facts.organizationId || teamId !== facts.teamId
+      || targets.some(t => t.kind === 'workspace')
       || !await tx.devEnvironment.count({ where: { id: policy.environmentId, organizationId, teamId,
         machineId: executorId, instanceId: { not: null } } })) return deny()
     const triggers = await tx.agentTrigger.findMany({ where: { type: 'webhook', scopeProjectId: projectId,
       targetChannel: { organizationId, projectId }, enabled: true, status: 'active', retiredAt: null },
     select: { config: true } })
-    if (!triggers.some(({ config }) => {
+    const sources = triggers.flatMap(({ config }) => {
       const source = readRepositorySource(config)
-      return source && !source.testing && repositoryVerified(source) && source.projectId === projectId
+      return source && repositoryVerified(source) ? [source] : []
+    })
+    if (!sources.some(source => !source.testing && source.projectId === projectId
         && source.teamId === teamId && source.host === host && source.repositoryId === repositoryId
-        && source.repository === repository.repository && source.provider === repository.provider
-    })) return deny()
+        && source.repository === repository.repository && source.provider === repository.provider)) return deny()
+    for (const source of sources) repositories.add(source.host.toLowerCase() + '/' + source.repositoryId)
     if (await tx.devTicketIsolation.count({ where: { OR: [{ projectId }, { environmentId: policy.environmentId },
-      { host: { equals: host, mode: 'insensitive' }, repositoryId }] } })) return deny()
+      ...sources.map(source => ({ host: { equals: source.host, mode: 'insensitive' as const },
+        repositoryId: source.repositoryId }))] } })) return deny()
     if (threadsSelected.some(t => t.scope === 'existing')) {
       const original = threadId && await tx.executorT3SessionSource.findFirst({ where: { executorId, environmentId,
         threadId }, select: { projectRef: true } })
@@ -129,13 +132,35 @@ export async function requireUnisolatedLaunch(tx: T3CredentialDb, route: Route,
     projectsSeen.add(projectId)
     repositories.add(host.toLowerCase() + '/' + repositoryId)
     binding = { revision, projectId, host, repositoryId }
-  } else if (facts.restricted || facts.registered || policies.length) return deny()
-  const scope = { organizationId: facts.organizationId, projectIds: [...projectsSeen].sort(),
+  } else if (facts.restricted || selected.length) return deny()
+  const scope = { organizationId: facts.organizationId, teamId: facts.teamId, projectIds: [...projectsSeen].sort(),
     repositories: [...repositories].sort(), binding, threadId }
   if (route.commandId) {
     const saved = await tx.executorT3CommandReceipt.findUnique({ where: { executorId_environmentId_commandId: {
-      executorId, environmentId, commandId: route.commandId } }, select: { launchScope: true } })
-    if (saved && !isDeepStrictEqual(saved.launchScope, scope)) return deny()
+      executorId, environmentId, commandId: route.commandId } }, select: { launchScope: true,
+        state: true, launchOfferedAt: true, deliveries: { select: { state: true } } } })
+    if (saved?.launchScope === null) {
+      // Only a prepared command with positive unoffered delivery evidence may acquire
+      // today's scope. Never reinterpret an ambiguous or previously executed launch.
+      if (saved.state !== 'prepared' || saved.launchOfferedAt || !saved.deliveries.length
+        || saved.deliveries.some(d => d.state !== 'prepared')) return deny()
+    } else if (saved && !isDeepStrictEqual(saved.launchScope, scope)) return deny()
   }
   return scope
+}
+
+// Re-offers must retain the first offer instant and the accepted graph's actual thread,
+// including when the engine assigned it after the original selection was admitted.
+export async function recordLaunchOffer(tx: T3CredentialDb,
+  key: { executorId: string; environmentId: string; commandId: string }, threadId: string,
+  scope: Awaited<ReturnType<typeof requireUnisolatedLaunch>>) {
+  const changed = await tx.$executeRaw`UPDATE executor_t3_command_receipts
+    SET launch_offered_at=coalesce(launch_offered_at,clock_timestamp()), launch_thread_id=${threadId},
+      launch_scope=coalesce(launch_scope,${JSON.stringify(scope)}::jsonb)
+    WHERE executor_id=${key.executorId}::uuid AND environment_id=${key.environmentId} AND command_id=${key.commandId}
+      AND (launch_thread_id IS NULL OR launch_thread_id=${threadId})
+      AND (launch_scope IS NOT NULL OR (state='prepared' AND launch_offered_at IS NULL
+        AND NOT EXISTS (SELECT 1 FROM executor_t3_deliveries d WHERE d.executor_id=${key.executorId}::uuid
+          AND d.environment_id=${key.environmentId} AND d.command_id=${key.commandId} AND d.state<>'prepared')))`
+  if (changed !== 1) deny()
 }

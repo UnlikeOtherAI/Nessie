@@ -1,3 +1,4 @@
+import { hasOutstandingLaunch } from './t3-session/authorization/launch-drain.js'
 import { isDeepStrictEqual } from 'node:util'
 import type { DevTicketIsolation, Prisma } from '@prisma/client'
 import { ExecutorCodingSessionsFactsSchema, readRepositorySource, repositoryVerified } from '@nessie/schemas'
@@ -123,7 +124,7 @@ export async function allowsExternalTicketLaunch(db: Db, projectId?: string | nu
   return !sources.some(({ config }) => {
     const source = readRepositorySource(config)
     return source && repositoryVerified(source) && restricted.some(r =>
-      r.host === source.host && r.repositoryId === source.repositoryId)
+      r.host.toLowerCase() === source.host.toLowerCase() && r.repositoryId === source.repositoryId)
   })
 }
 
@@ -134,52 +135,44 @@ export async function requireIsolationDrain(tx: Db, row: Policy) {
   await tx.$queryRaw`SELECT id FROM executors WHERE id = ${machineId}::uuid FOR UPDATE`
   await tx.$queryRaw`SELECT id FROM projects WHERE id = ${projectId}::uuid FOR UPDATE`
   await tx.$executeRaw`LOCK TABLE dev_ticket_isolations IN SHARE ROW EXCLUSIVE MODE`
+  // Include ordinary Computers with a reviewed root for another project backed by
+  // this repository. Root labels have no authority outside their Computer.
+  const aliases = await tx.agentTrigger.findMany({ where: { type: 'webhook',
+    config: { path: ['repositorySource', 'repositoryId'], equals: row.repositoryId } },
+    select: { scopeProjectId: true, config: true } })
+  const projects = [projectId, ...aliases.flatMap(({ scopeProjectId, config }) => {
+    const source = readRepositorySource(config)
+    return scopeProjectId && source && repositoryVerified(source)
+      && source.host.toLowerCase() === row.host.toLowerCase() ? [scopeProjectId] : []
+  })]
   const siblings = await tx.devEnvironment.findMany({ where: { machineId }, select: { id: true } })
   if (!await currentIsolationTarget(tx, row)
-    || await tx.devTicketWriter.count({ where: { releasedAt: null, OR: [{ projectId }, { machineId },
+    || await tx.devTicketWriter.count({ where: { releasedAt: null, OR: [
+      { projectId: { in: projects } }, { machineId },
       { intent: { path: ['environmentId'], equals: environmentId } },
       { AND: [{ intent: { path: ['repository', 'host'], equals: row.host } },
         { intent: { path: ['repository', 'repositoryId'], equals: row.repositoryId } }] }] } })
-    || await tx.devThreadLink.count({ where: { fencedAt: null, OR: [{ projectId }, { environmentId },
+    || await tx.devThreadLink.count({ where: { fencedAt: null, OR: [
+      { projectId: { in: projects } }, { environmentId },
       { environmentId: { in: siblings.map(env => env.id) } }] } })
     || await tx.executorCommand.count({ where: { state: { in: ['leased', 'accepted', 'started', 'unknown_outcome'] },
-      binding: { OR: [{ executorId: machineId }, { ticketWork: { projectId } },
+      binding: { OR: [{ executorId: machineId }, { ticketWork: { projectId: { in: projects } } },
         { run: { thread: { channel: { projectId } } } }] } } })
     || await tx.executorHostSession.count({ where: { executorId: machineId, status: { not: 'closed' } } })
     || await tx.executorT3Relay.count({ where: { OR: [{ executorId: machineId }, { environmentId }],
       state: { in: ['offered', 'responding'] }, final: false, expiresAt: { gt: new Date() } } })) return deny()
-  // Offers and enrollment share the policy lock. Durable command receipts outlive relay cleanup.
-  // Unknown outcomes still own the workspace until we have positive evidence of closure.
-  const [running] = await tx.$queryRaw<{ found: number }[]>`SELECT 1 AS found
-    FROM executor_t3_command_receipts c
-    JOIN executors x ON x.id=c.executor_id
-    LEFT JOIN executor_t3_session_sources s ON s.executor_id=c.executor_id AND s.environment_id=c.environment_id
-      AND s.thread_id=c.launch_scope->>'threadId'
-    LEFT JOIN executor_host_sessions h ON h.executor_id=c.executor_id AND h.session_id=s.session_id
-    WHERE c.state <> 'rejected' AND (
-      c.launch_offered_at IS NOT NULL AND (
-        c.executor_id=${machineId}::uuid OR c.environment_id=${environmentId}
-        OR c.launch_scope->'projectIds' ? ${projectId}
-        OR c.launch_scope->'repositories' ? ${row.host.toLowerCase() + '/' + row.repositoryId}
-        OR c.launch_scope->>'binding' IS NULL AND x.organization_id=${row.organizationId}::uuid)
-      OR c.launch_scope IS NULL AND EXISTS (
-        SELECT 1 FROM executor_t3_execution_inspections i WHERE i.executor_id=c.executor_id
-          AND i.environment_id=c.environment_id AND i.challenge->>'commandId'=c.command_id))
-      AND (c.state IN ('prepared','unknown') OR h.status IS DISTINCT FROM 'closed'
-        OR h.closed_at IS NULL OR h.closed_at < c.launch_offered_at)
-    LIMIT 1`
-  if (running) return deny()
+  if (await hasOutstandingLaunch(tx, row, projects)) return deny()
   const [active] = await tx.$queryRaw<{ found: number }[]>`SELECT 1 AS found FROM executor_commands c
     JOIN executor_bindings b ON b.id=c.binding_id
     JOIN agent_ticket_work w ON w.id=b.ticket_work_id
     LEFT JOIN dev_session_slots s ON s.command_id=c.id
     LEFT JOIN executor_host_sessions h ON h.executor_id=b.executor_id
       AND h.session_id::text=c.ticket_reviewer_fence->>'sessionId'
-    WHERE (w.project_id=${projectId}::uuid OR b.executor_id=${machineId}::uuid)
+    WHERE (w.project_id=ANY(${projects}::uuid[]) OR b.executor_id=${machineId}::uuid)
       AND (s.command_id IS NOT NULL OR h.status <> 'closed'
         OR c.ticket_reviewer_fence ? 'sessionId' AND h.status IS NULL)
     UNION ALL SELECT 1 FROM executor_host_sessions h JOIN agent_ticket_work w ON h.session_id::text=ANY(w.session_ids)
-    WHERE w.project_id=${projectId}::uuid AND h.status <> 'closed' LIMIT 1`
+    WHERE w.project_id=ANY(${projects}::uuid[]) AND h.status <> 'closed' LIMIT 1`
   if (active) return deny()
 }
 
@@ -205,10 +198,14 @@ export async function isolatedTicketPayload(db: Db, binding: Binding, payload: D
   const work = await db.agentTicketWork.findUnique({ where: { id: binding.ticketWorkId },
     select: { projectId: true, organizationId: true, taskId: true } })
   if (!work) return deny()
-  await db.$queryRaw`SELECT id FROM projects WHERE id = ${work.projectId}::uuid FOR SHARE`
+  // A task UPDATE already holds the task when its archive trigger locks the project.
+  await db.$queryRaw`SELECT id FROM tasks WHERE id = ${work.taskId}::uuid FOR NO KEY UPDATE`
+  await db.$queryRaw`SELECT id FROM projects WHERE id = ${work.projectId}::uuid FOR UPDATE`
+  await db.$executeRaw`LOCK TABLE dev_ticket_isolations IN SHARE MODE`
   const row = await db.devTicketIsolation.findUnique({ where: { projectId: work.projectId } })
   if (!row) {
-    if (supplied || reserved) return deny()
+    if (supplied || reserved || args.tool === 'session_start'
+      && !await allowsExternalTicketLaunch(db, work.projectId, undefined, binding.executorId)) return deny()
     return payload
   }
   if (row.machineId !== binding.executorId || row.organizationId !== work.organizationId) return deny()

@@ -124,7 +124,9 @@ export async function nativeWriter(tx: Db, workId: string, executorId: string, c
     } } } })
   const fence = await ticketWriterFence(tx, workId)
   if (!fence || command.binding.ticketWorkId !== workId || command.binding.executorId !== executorId) return false
-  await tx.$queryRaw`SELECT id FROM projects WHERE id = ${fence.projectId}::uuid FOR SHARE`
+  await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${fence.taskId}::uuid FOR NO KEY UPDATE`
+  await tx.$queryRaw`SELECT id FROM projects WHERE id = ${fence.projectId}::uuid FOR UPDATE`
+  await tx.$executeRaw`LOCK TABLE dev_ticket_isolations IN SHARE MODE`
   const policy = await tx.devTicketIsolation.findUnique({ where: { projectId: fence.projectId } })
   if (policy) {
     if (command.ticketStartRole === 'reviewer' || policy.machineId !== executorId) return false
@@ -137,7 +139,7 @@ export async function nativeWriter(tx: Db, workId: string, executorId: string, c
       throw error
     }
   } else if (input && typeof input === 'object' && 'ticketIsolation' in input
-    || await tx.devTicketIsolation.count({ where: { machineId: executorId } })) return false
+    || !await allowsExternalTicketLaunch(tx, fence.projectId, undefined, executorId)) return false
   if (command.ticketStartRole === 'reviewer') {
     if (!await lockWriterFence(tx, fence)) return false
     // Bind the read-only role to this command, independently of any writer

@@ -9255,6 +9255,7 @@ model ExecutorT3NativeAlias {
 
 /// Broker idempotency, never a substitute for the engine's atomic command receipt.
 model ExecutorT3CommandReceipt {
+  launchThreadId String? @map("launch_thread_id")
   launchScope Json? @map("launch_scope")
   launchOfferedAt DateTime? @map("launch_offered_at") @db.Timestamptz(6)
   executorId String @map("executor_id") @db.Uuid

@@ -12,7 +12,7 @@ export const ticketWorkspaceRepository = RepositorySetupSchema.pick({
   draft: z.boolean(), publisher: z.string().regex(/^[\w.-]{1,128}$/),
 }).strict()
 
-// This is an operator-owned allowlist on the worker, independent of caller input,
+// API and worker must both mount the same operator-owned allowlist. It is independent of caller input,
 // the personal T3 connection and the webhook setup credential. Never send file paths to T3.
 export const ticketWorkspaceSchema = (field = defaultField) => z.object({
   t3EnvironmentId: field.optional(),
@@ -26,6 +26,7 @@ export const ticketWorkspaceSchema = (field = defaultField) => z.object({
   }),
 }).strict()
 
+// NESSIE_TICKET_WORKSPACES_FILE is read at admission and offer as well as by the ticket worker.
 export async function readTicketWorkspaces(schema = ticketWorkspaceSchema()) {
   const path = process.env.NESSIE_TICKET_WORKSPACES_FILE
   if (!path) return []

@@ -1,4 +1,4 @@
-import { checkTicketIsolation } from './dev-ticket-isolation.js'
+import { checkTicketIsolation, isolationScenarios } from './dev-ticket-isolation.js'
 import { registerTicketSpecialistTests } from './dev-ticket-specialist-turns.js'
 import { createWakeWriter, checkWithdrawnLaunch } from './dev-ticket-withdrawal.js'
 import { catalog, fixtureRoute, fixtureRead, fixtureStart, replayWriter } from './dev-ticket-writer.js'
@@ -122,8 +122,7 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     assert.equal(result.success, false)
     assert.match(result.output, /No access/)
   })
-  for (const scenario of ['broker scope and enrollment drain', 'import provenance', 'enrollment lock order',
-    'ticket launch and Computer delivery'] as const) {
+  for (const scenario of isolationScenarios) {
     it('checks project isolation at ' + scenario, { timeout: 5000 }, async () => {
       await grant(true)
       try { await checkTicketIsolation(seed, ctx, taskId, environmentId, scenario) }

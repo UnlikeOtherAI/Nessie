@@ -262,8 +262,13 @@ export async function retainIssueRepositories(http: GitHubTransport, ctx: Connec
     nodes: ({ id: string; repository: { databaseId: number | null } } | null)[]
   }>(http, ctx, `query IssueRepositories($ids: [ID!]!) {
     nodes(ids: $ids) { ... on Issue { id repository { databaseId } } }
-  }`, { ids: items.map(item => item.externalId) })
-  if (!result.data?.nodes) throw new Error('GitHub could not resolve issue repositories')
+  }`, { ids: items.map(item => item.externalId) }).catch(async () => {
+    ctx.signal?.throwIfAborted()
+    await ctx.assertCurrent?.()
+    return null
+  })
+  // REST results stand on their own. Isolated delivery requires positive immutable identity.
+  if (!Array.isArray(result?.data?.nodes)) return items
   const repositories = new Map(result.data.nodes.flatMap(node => {
     const id = node?.repository?.databaseId
     return node && id && Number.isSafeInteger(id) && id > 0 ? [[node.id, String(id)] as const] : []

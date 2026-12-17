@@ -137,7 +137,8 @@ const admitOperationTarget = async (
     const launchOrigin = purpose === 'command' && input.operation.method === 'orchestration.launchThread'
       ? await readT3LaunchOrigin(tx, prepared.actor, services.launchParentRunId) : undefined
     if (input.operation.method === 'orchestration.launchThread') {
-      await requireUnisolatedLaunch(tx, input, input.targets, launchOrigin?.parentRunId, input.launchCommand?.input)
+      await requireUnisolatedLaunch(tx, input, input.targets, launchOrigin?.parentRunId,
+        input.launchCommand?.input, prepared.actor.tenant.teamId)
     }
     const toolDeadline = await consumeT3ActorToolGrant(tx, prepared.actor, purpose, input.operation, entrypoint)
     const pairedLaunchOrigin = prepared.actor.actionContext.agentCredentialId && input.launchCommand

@@ -30,15 +30,17 @@ prior writer repositories or a second verified repository block credential deliv
 The Computer, its sibling Dev environments and repository are reserved across teams.
 The broker rechecks its registered route, original targets, parent run and retained project
 links when admitting and offering a queued launch. Opaque T3 labels alone cannot prove
-repository identity. The API and worker share the operator's existing
+repository identity. The API and worker must both mount the same operator-controlled
 `NESSIE_TICKET_WORKSPACES_FILE`. Bind an exact T3 project and Computer to the verified
 forge host and numeric ID. Add `t3EnvironmentId` for an opaque broker environment that
 differs from the Dev environment UUID. Keep this file under trusted operator control.
 The broker checks the original selection against the current verified webhook. Unknown
-selections in an isolated organisation and unresolved registered workspaces are refused.
+selections are refused in teams with an isolated project. Other teams, including those in
+the same organisation, retain ordinary routing unless the selection reaches a reserved resource.
 An existing worktree path cannot establish repository identity. Launch scope is retained
 on the command receipt and rechecked before offer. Enrollment drains remote offers,
-including unknown outcomes, until rejection or confirmed session closure. Never register
+including unknown outcomes, until rejection or confirmed session closure. Legacy launches
+require correlated delivery and thread evidence. Unoffered work is rechecked before dispatch. Never register
 an unmanaged copy of a client repository.
 
 ### Provision a project

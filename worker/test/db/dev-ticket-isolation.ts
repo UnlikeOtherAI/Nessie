@@ -1,3 +1,4 @@
+import { checkLaunchEvidence } from './ticket-launch-evidence.js'
 import { mkdtemp, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -17,6 +18,12 @@ import { devReadinessEnvironments } from '../../src/run/dev-thread-authority.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { fixtureStart } from './dev-ticket-writer.js'
 import type { seedTicketWork, ticketWorkToolContext } from './ticket-work-fixture.js'
+
+export const isolationScenarios = [
+  'broker scope and enrollment drain', 'import provenance', 'enrollment lock order',
+  'ticket launch and Computer delivery', 'delivery lock order', 'native repository aliases',
+  'team boundaries', 'legacy launch evidence', 'queued launch evidence', 'workspace aliases',
+]
 
 export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedTicketWork>>,
   ctx: ReturnType<typeof ticketWorkToolContext>, taskId: string, environmentId: string, scenario: string) {
@@ -59,17 +66,21 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
     await assert.rejects(provision())
     const revision = await prisma.executorCapabilityRevision.create({ data: { executorId: machine.id, revision: 1,
       descriptor: binding.capabilityRevision.descriptor, signature: 'fixture', localPolicyDigest: configDigest } })
-    if (scenario === 'enrollment lock order') {
+    if (scenario === 'enrollment lock order' || scenario === 'delivery lock order') {
+      const delivery = scenario === 'delivery lock order'
       let attempt: Promise<void> | undefined
       await prisma.$transaction(async holder => {
-        const [owner] = await holder.$queryRaw<{ pid: number }[]>
+        const [owner] = delivery ? await holder.$queryRaw<{ pid: number }[]>
+          `SELECT pg_backend_pid() AS pid FROM tasks WHERE id=${taskId}::uuid FOR UPDATE`
+          : await holder.$queryRaw<{ pid: number }[]>
           `SELECT pg_backend_pid() AS pid FROM dev_environments WHERE id=${environmentId}::uuid FOR UPDATE`
         let ready!: (pid: number) => void
         const waiting = new Promise<number>(resolve => { ready = resolve })
         attempt = prisma.$transaction(async tx => {
           const [client] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
           ready(client!.pid)
-          await requireIsolationDrain(tx, row)
+          if (delivery) await isolatedTicketPayload(tx, binding, payload)
+          else await requireIsolationDrain(tx, row)
         })
         const pid = await waiting
         const until = Date.now() + 1200
@@ -79,13 +90,70 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
           if (blocked?.waiting) break
           assert.ok(Date.now() < until, 'provisioner did not wait for Dev admission')
         }
+        if (delivery) {
+          await holder.$queryRaw`SELECT id FROM projects WHERE id=${projectId}::uuid FOR UPDATE NOWAIT`
+          await holder.task.update({ where: { id: taskId }, data: { updatedAt: new Date() } })
+          return
+        }
         await holder.$queryRaw`SELECT id FROM executors WHERE id=${machine.id}::uuid FOR NO KEY UPDATE NOWAIT`
       })
       await attempt
       return
     }
     const rollback = new Error('rollback fixture')
-    if (scenario === 'broker scope and enrollment drain') {
+    if (scenario.endsWith('launch evidence')) {
+      await assert.rejects(prisma.$transaction(async tx => {
+        await checkLaunchEvidence(tx, row, seed.editorId, scenario === 'queued launch evidence')
+        throw rollback
+      }), error => error === rollback)
+      return
+    }
+    if (scenario === 'team boundaries') {
+      await assert.rejects(prisma.$transaction(async tx => {
+        await tx.devTicketIsolation.create({ data: { ...row, secretRef } })
+        const otherOrg = await tx.organization.create({ data: { name: randomUUID() } })
+        for (const org of [organizationId, otherOrg.id]) {
+          const project = await tx.project.create({ data: { name: randomUUID(), organizationId: org } })
+          const team = await tx.team.create({ data: { name: randomUUID(), projectId: project.id } })
+          const other = await tx.executor.create({ data: { organizationId: org, pairingTeamId: team.id,
+            pairingOwnerUserId: seed.editorId, status: 'online', scopeKind: 'private', label: 'ordinary' } })
+          const route = { executorId: other.id, environmentId: randomUUID() }
+          await tx.executorT3Environment.create({ data: route })
+          await tx.devEnvironment.create({ data: { machineId: other.id, teamId: team.id, organizationId: org } })
+          await requireUnisolatedLaunch(tx, route, [{ kind: 'project', scope: 'existing', id: 'ordinary' }])
+          await assert.rejects(requireUnisolatedLaunch(tx, route, [
+            { kind: 'project', scope: 'existing', id: projectId },
+          ]), { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
+        }
+        throw rollback
+      }), error => error === rollback)
+      return
+    }
+    if (scenario === 'native repository aliases') {
+      await assert.rejects(prisma.$transaction(async tx => {
+        const alias = await tx.project.create({ data: { name: randomUUID(), organizationId } })
+        const other = await tx.executor.create({ data: { organizationId, pairingTeamId: teamId,
+          pairingOwnerUserId: seed.editorId, status: 'online', scopeKind: 'private', label: 'ordinary' } })
+        await tx.agentTrigger.create({ data: { agentId, type: 'webhook', targetChannelId: channelId,
+          scopeProjectId: alias.id, enabled: true, status: 'active',
+          config: { repositorySource: { ...source, projectId: alias.id } } } })
+        await tx.devTicketWriter.create({ data: { ...scope, id: writerId, projectId: alias.id, taskId,
+          workId: work.id, agentId, machineId: other.id, source: 'native', requestKey: randomUUID(),
+          assignmentRevision: 0, generation: 0, sessionId, intent: { root: 'acme' } } })
+        await assert.rejects(requireIsolationDrain(tx, row), /Ticket coding access/)
+        await tx.devTicketWriter.delete({ where: { id: writerId } })
+        await requireIsolationDrain(tx, row)
+        // Reserve the verified alias. The original ticket is still ordinary and on another Computer.
+        const ordinary = { ...binding, executorId: other.id }
+        const issued = await isolatedTicketPayload(tx, ordinary, payload, create)
+        await tx.devTicketIsolation.create({ data: { ...row, projectId: alias.id, secretRef } })
+        await assert.rejects(isolatedTicketPayload(tx, ordinary, payload, create), /Ticket coding access/)
+        await assert.rejects(isolatedTicketPayload(tx, ordinary, issued), /Ticket coding access/)
+        throw rollback
+      }), error => error === rollback)
+      return
+    }
+    if (scenario === 'broker scope and enrollment drain' || scenario === 'workspace aliases') {
       const dir = await mkdtemp(join(tmpdir(), 'workspace-'))
       const prior = process.env.NESSIE_TICKET_WORKSPACES_FILE
       try {
@@ -108,6 +176,18 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
             { kind: 'project', id: 'opaque', scope: 'existing' }, { kind: 'thread', id: threadId, scope: 'create' },
           ])
           await tx.devEnvironment.update({ where: { id: environmentId }, data: { machineId: other.id } })
+          if (scenario === 'workspace aliases') {
+            await requireUnisolatedLaunch(tx, registered, [{ kind: 'project', id: 'unmapped', scope: 'existing' }])
+            const alias = await tx.project.create({ data: { name: randomUUID(), organizationId } })
+            await tx.devTicketIsolation.create({ data: { ...row, projectId: alias.id, environmentId: sibling,
+              repositoryId: '111', secretRef } })
+            await launch()
+            await tx.agentTrigger.create({ data: { agentId, type: 'webhook', targetChannelId: channelId,
+              scopeProjectId: projectId, enabled: true, status: 'active',
+              config: { repositorySource: { ...source, repositoryId: '111' } } } })
+            await assert.rejects(launch(), { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
+            throw rollback
+          }
           const launchScope = await launch()
           assert.equal(launchScope.binding?.repositoryId, row.repositoryId)
           const receipt = { ...route, actorReference: {}, fingerprint: 'hmac-sha256:' + 'a'.repeat(64),

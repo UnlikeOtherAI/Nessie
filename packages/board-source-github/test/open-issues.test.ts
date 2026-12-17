@@ -171,3 +171,25 @@ test('a legacy history cursor restarts the corrected state refresh at page one',
   await adapter.fetchPage(ctx, repo, { phase: 'initial', since, cursor: 'history:3' }, { syncWindowDays: 30 })
   assert.equal(request?.searchParams.get('page'), '1')
 })
+
+test('optional node identity failure preserves REST sync, webhook and search', { timeout: 5000 }, async () => {
+  for (const failure of ['transport', 'graphql']) {
+    const adapter = createGitHubAdapter({ clientId: 'id', clientSecret: 'secret', transport: {
+      json: async <T>({ url }: { url: string }): Promise<T> => {
+        if (url.endsWith('/graphql')) {
+          if (failure === 'transport') throw new Error('unavailable')
+          return { errors: [{ message: 'unavailable' }] } as T
+        }
+        const path = new URL(url).pathname
+        if (path.endsWith('/comments')) return [] as T
+        if (path.endsWith('/1')) return oldIssue(1) as T
+        return (path === '/search/issues' ? { items: [oldIssue(1)] } : [oldIssue(1)]) as T
+      },
+    } })
+    const page = await adapter.fetchPage(ctx, repo, { phase: 'initial', since }, { syncWindowDays: 30 })
+    for (const items of [page.items, await adapter.fetchItems(ctx, repo, ['1']),
+      await adapter.searchItems(ctx, repo, { text: 'issue', limit: 1 })]) {
+      assert.deepEqual(items.map(item => [item.externalId, item.repositoryId]), [['I_1', undefined]])
+    }
+  }
+})
