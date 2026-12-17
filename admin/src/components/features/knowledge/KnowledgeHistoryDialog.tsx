@@ -38,8 +38,10 @@ export const KnowledgeHistoryDialog = () => {
     >
       <VersionHistory
         canRestore={selectedSpace?.canWrite ?? false}
-        onDownload={(versionId) => void downloadAuthedPath(versionDownloadPath(page.id, versionId), page.title, token)}
-        onRestore={(versionId) => restoreVersion({ pageId: page.id, versionId })}
+        onDownload={(version) => void downloadAuthedPath(
+          versionDownloadPath(page.id, version.id, version.draftRevision), page.title, token)}
+        onRestore={(versionId) => restoreVersion({ pageId: page.id, versionId,
+          revision: fullPage.data?.id === page.id ? fullPage.data.revision : page.revision })}
         page={fullPage.data?.id === page.id ? fullPage.data : page}
         pending={restorePending}
         versions={versions.data ?? []}

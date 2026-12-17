@@ -158,7 +158,7 @@ export const useKnowledgeMutations = ({
     publishPageMutation.mutate({ pageId, expectedVersionId, revision })
   }, [publishPageMutation])
 
-  const restoreVersion = useCallback((input: { pageId: string; versionId: string }): void => {
+  const restoreVersion = useCallback((input: { pageId: string; versionId: string; revision: number }): void => {
     restoreVersionMutation.mutate({
       ...input,
       changeComment: 'Restored from admin version history',

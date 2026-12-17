@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { starterWireframe } from '@nessie/schemas'
 import { API_URL } from '../navigation/lib/config.mjs'
-import { interactiveSwitch } from './workbench.mjs'
+import { interactiveSwitch, readHtmlDraft } from './workbench.mjs'
 
 // Disable document SSE to require the authenticated activity WebSocket for both remote MCP writes.
 export async function verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, mcp }) {
@@ -45,12 +45,8 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
       assert.equal(receipt.persisted, true)
       return receipt.version
     }
-    const latest = async () => {
-      const { latestVersion } = await call(`/api/v1/knowledge/pages/${html.id}`)
-      const response = await fetch(`${API_URL}/api/v1/knowledge/pages/${html.id}/versions/${latestVersion.id}/download`,
-        { headers: { authorization: `Bearer ${token}` } })
-      return { ...latestVersion, text: await response.text() }
-    }
+    const latest = () => readHtmlDraft(API_URL, html.id, token, async () =>
+      (await call(`/api/v1/knowledge/pages/${html.id}`)).latestVersion)
     const savedWhen = async (test, what) => {
       let last
       for (let attempt = 0; attempt < 80; attempt += 1) {

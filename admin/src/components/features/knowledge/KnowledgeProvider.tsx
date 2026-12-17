@@ -134,7 +134,7 @@ type KnowledgeContextValue = {
   publishPending: boolean
   archivePage: (pageId: string) => Promise<void>
   archivePending: boolean
-  restoreVersion: (input: { pageId: string; versionId: string }) => void
+  restoreVersion: (input: { pageId: string; versionId: string; revision: number }) => void
   restorePending: boolean
 }
 

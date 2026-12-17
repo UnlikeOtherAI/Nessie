@@ -71,7 +71,8 @@ export const KnowledgeDocumentPane = ({
     publishPending,
     selectedSpace, sharedItemAccess,
   } = useKnowledge()
-  const [versionDialogOpen, setVersionDialogOpen] = useState(false)
+  const [versionUploadBase, setVersionUploadBase] =
+    useState<NonNullable<KnowledgePageRecord['latestVersion']> | null>(null)
   const [versionProgress, setVersionProgress] = useState<UploadProgress | null>(null)
   const [versionError, setVersionError] = useState<string | null>(null)
 
@@ -147,7 +148,7 @@ export const KnowledgeDocumentPane = ({
             file: new File([markdown], page.title, { type: 'text/markdown' }),
             version,
           })}
-          onUploadVersion={() => setVersionDialogOpen(true)}
+          onUploadVersion={() => setVersionUploadBase((fullPage ?? page).latestVersion ?? null)}
           page={filePage}
           screen={screen}
         />
@@ -179,21 +180,22 @@ export const KnowledgeDocumentPane = ({
           spaceName={spaceName}
         />
       )}
-      {versionDialogOpen && canWrite ? (
+      {versionUploadBase && canWrite ? (
         <FileVersionUploadDialog
           error={versionError}
           onClose={() => {
-            setVersionDialogOpen(false)
+            setVersionUploadBase(null)
             setVersionError(null)
           }}
           onPick={(file) => {
             setVersionError(null)
             setVersionProgress({ loaded: 0, total: file.size, pct: 0 })
             fileVersionUpload.mutate(
-              { file, onProgress: setVersionProgress },
+              { file, onProgress: setVersionProgress, baseVersionId: versionUploadBase.id,
+                baseDraftRevision: versionUploadBase.draftRevision ?? 0 },
               {
                 onError: () => setVersionError(t('versionUploadFailed')),
-                onSuccess: () => setVersionDialogOpen(false),
+                onSuccess: () => setVersionUploadBase(null),
                 onSettled: () => setVersionProgress(null),
               },
             )

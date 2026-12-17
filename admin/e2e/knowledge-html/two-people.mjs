@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { ADMIN_URL, API_URL } from '../navigation/lib/config.mjs'
 import { addColleagues, call, signIn, uploadFileNode } from '../spreadsheets/lib/seed.mjs'
-import { chooseHtmlView, htmlCode, replacePreviewLine } from './workbench.mjs'
+import { chooseHtmlView, htmlCode, readHtmlDraft, replacePreviewLine } from './workbench.mjs'
 
 // Two colleagues in one HTML file: each sees the other in the presence strip,
 // sees who is editing, and sees the other's saved changes arrive in place.
@@ -42,12 +42,8 @@ export const verifyTwoPeople = async ({ browser, ownerToken, projectId, shots, s
   const [dana, alex] = await Promise.all(added.map(async (person) => ({ ...person, token: await signIn(person) })))
   const file = await uploadFileNode({ bytes: FILE, filename: 'launch.html', mime: 'text/html', spaceId,
     token: ownerToken })
-  const latest = async () => {
-    const page = await call(`/api/v1/knowledge/pages/${file.id}`, { token: ownerToken })
-    const response = await fetch(`${API_URL}/api/v1/knowledge/pages/${file.id}/versions/${page.latestVersion.id}/download`,
-      { headers: { authorization: `Bearer ${ownerToken}` } })
-    return { ...page.latestVersion, text: await response.text() }
-  }
+  const latest = () => readHtmlDraft(API_URL, file.id, ownerToken, async () =>
+    (await call(`/api/v1/knowledge/pages/${file.id}`, { token: ownerToken })).latestVersion)
   const savedWhen = async (test, what) => {
     let last
     for (let attempt = 0; attempt < 120; attempt += 1) {
@@ -117,7 +113,24 @@ export const verifyTwoPeople = async ({ browser, ownerToken, projectId, shots, s
     await alexs.page.locator('.cm-content').getByText('Date: to be agreed (tentative Friday)').waitFor()
     assert.match((await latest()).text, /to be agreed \(tentative Friday\)/)
     assert.doesNotMatch((await latest()).text, /Alex proposes Thursday/)
-    console.log('knowledge-html e2e: overlapping preview edit retained both texts')
+    const date = 'Date: to be agreed (tentative Friday)'
+    const retry = workbench.getByRole('button', { name: 'Retry', exact: true })
+    await replacePreviewLine(alexs.page, alexs.page.locator('.cm-line').getByText(date), '<p>Alex proposes Sunday</p>')
+    await retry.waitFor()
+    await replacePreviewLine(danas.page, danas.page.locator('.cm-line').getByText(date),
+      '<p>Date: confirmed Monday</p>')
+    await savedWhen(text => text.includes('Date: confirmed Monday'), 'the third edit')
+    await alexs.page.locator('.cm-content').getByText('Date: confirmed Monday').waitFor()
+    await retry.waitFor({ state: 'hidden' })
+    const oldCode = workbench.getByRole('textbox', { name: 'Updated by someone else just now', exact: true })
+    assert.match(await oldCode.inputValue(), /Alex proposes Sunday/)
+    assert.match(await retained.inputValue(), /Alex proposes Thursday/)
+    assert.doesNotMatch((await latest()).text, /Alex proposes/)
+    await replacePreviewLine(alexs.page, alexs.page.locator('.cm-line').getByText('Date: confirmed Monday'),
+      '<p>Date: confirmed Monday with Alex</p>')
+    await retry.click()
+    await savedWhen(text => text.includes('Date: confirmed Monday with Alex'), 'fresh reconciliation')
+    console.log('knowledge-html e2e: a third edit required fresh reconciliation and kept both earlier texts')
 
     // Dana leaves the code: she is no longer named as editing.
     await danas.page.getByTestId('html-view-preview').click()

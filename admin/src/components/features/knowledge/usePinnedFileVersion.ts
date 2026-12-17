@@ -1,14 +1,16 @@
-import { useKnowledgeVersions, type KnowledgePageRecord } from '../../../facades/knowledge/hooks'
+import { type KnowledgePageRecord, type KnowledgeVersionRecord } from '../../../facades/knowledge/hooks'
+import { knowledgeKeys } from '../../../facades/knowledge/keys'
+import { useApiQuery } from '../../../facades/shared/api-hooks'
+import { withQueryParams } from '../../../lib/url'
 
 export const usePinnedFileVersion = (
   pageId: string, reviewedVersion: KnowledgePageRecord['latestVersion'], versionId: string | null, draftRevision?: number,
 ) => {
-  // A newer upload can land while the person follows an About link. Never
-  // substitute it for the version named in the link, even while loading.
-  const otherVersion = Boolean(versionId && reviewedVersion?.id !== versionId)
-  const history = useKnowledgeVersions(otherVersion ? pageId : undefined)
-  const pinned = versionId && reviewedVersion?.id !== versionId
-    ? history.data?.find(version => version.id === versionId && version.pageId === pageId) : reviewedVersion
-  return { pinned: draftRevision === undefined || (pinned?.draftRevision ?? 0) === draftRevision ? pinned : null,
-    loading: otherVersion && (history.isPending || history.isFetching) }
+  const exact = useApiQuery<KnowledgeVersionRecord>({
+    enabled: Boolean(versionId),
+    queryKey: [...knowledgeKeys.versions(pageId), versionId, draftRevision],
+    path: withQueryParams(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}`, { draftRevision }),
+    retry: false,
+  })
+  return { pinned: versionId ? exact.data : reviewedVersion, loading: Boolean(versionId) && exact.isPending }
 }

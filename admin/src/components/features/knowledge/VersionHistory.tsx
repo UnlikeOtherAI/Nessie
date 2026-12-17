@@ -10,7 +10,7 @@ import { buildVersionDiff, type VersionDiffOperation } from './version-history-d
 type VersionHistoryProps = {
   authorLabel?: (authorType: KnowledgeVersionRecord['authorType']) => string
   canRestore: boolean
-  onDownload: (versionId: string) => void
+  onDownload: (version: KnowledgeVersionRecord) => void
   onRestore: (versionId: string) => void
   page: KnowledgePageRecord
   pending?: boolean
@@ -110,7 +110,7 @@ export const VersionHistory = ({
               {page.kind === 'file' && selectedVersion.attachmentId ? (
                 <button
                   className="admin-button admin-button-secondary"
-                  onClick={() => onDownload(selectedVersion.id)}
+                  onClick={() => onDownload(selectedVersion)}
                   type="button"
                 >
                   {t('downloadThisVersion')}

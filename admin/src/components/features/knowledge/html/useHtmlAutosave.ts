@@ -17,7 +17,7 @@ export type SaveHtml = (
   html: string, baseVersionId: string, seal: boolean, baseDraftRevision: number,
 ) => Promise<SavedHtmlVersion>
 
-type Patch = { seal?: true }
+type Patch = { seal?: true; reviewedPreviewRevision?: string }
 
 type Options = {
   canEdit: boolean
@@ -49,19 +49,27 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
   const [revision, setRevision] = useState(0)
   const [conflict, setConflict] = useState(false)
   const [previewConflict, setPreviewConflict] = useState<string | null>(null)
+  const [reviewedPreviewRevision, setReviewedPreviewRevision] = useState<string | null>(null)
+  const [previousReconciliation, setPreviousReconciliation] = useState<string | null>(null)
   const previewEdit = useRef<string | null>(null)
   const lastPageText = useRef<string | null>(null)
   const unsavedPreviewEdit = useRef(false)
   if (seen !== versionKey) {
     setSeen(versionKey)
+    if (previewEdit.current !== null) setReviewedPreviewRevision(null)
     if (base !== version.text) {
       const next = draft === base ? version.text : mergeTextEdits(base, draft, version.text)
       setBase(version.text)
       if (next === null) {
         setConflict(true)
-        if (unsavedPreviewEdit.current && previewEdit.current === null) {
+        if (previewEdit.current !== null) {
+          setPreviousReconciliation(draft)
+          setDraft(version.text)
+          setRevision((count) => count + 1)
+        } else if (unsavedPreviewEdit.current) {
           previewEdit.current = draft
           setPreviewConflict(draft)
+          setReviewedPreviewRevision(versionKey)
           setDraft(version.text)
           setRevision((count) => count + 1)
         }
@@ -82,15 +90,29 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
   // The open version this sitting wrote, which leaving the file seals.
   const open = useRef<string | null>(null)
 
+  const clearPreviewConflict = useCallback(() => {
+    previewEdit.current = null
+    unsavedPreviewEdit.current = false
+    setPreviewConflict(null)
+    setReviewedPreviewRevision(null)
+    setPreviousReconciliation(null)
+    setConflict(false)
+  }, [])
   const send = useCallback(async (patch: Patch) => {
     const save = handlers.current.onSave
     const html = text.current
     const from = head.current
     const sealOnly = patch.seal && open.current === fileRevisionKey(from)
-    if (previewEdit.current !== null || handlers.current.conflict || !save
-      || (html === from.text && !sealOnly)) return false
+    const review = patch.reviewedPreviewRevision
+    if (!save || (review ? review !== fileRevisionKey(from) || previewEdit.current === null
+      : previewEdit.current !== null || handlers.current.conflict)) return false
+    if (html === from.text && !sealOnly) {
+      if (review) clearPreviewConflict()
+      return false
+    }
     try {
       const saved = await save(html, from.id, patch.seal === true, from.draftRevision ?? 0)
+      if (review && fileRevisionKey(head.current) === review) clearPreviewConflict()
       head.current = { ...saved, text: html }
       open.current = patch.seal ? null : fileRevisionKey(saved)
       if (text.current === html) unsavedPreviewEdit.current = false
@@ -103,7 +125,7 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
       handlers.current.onConflict()
       return false
     }
-  }, [])
+  }, [clearPreviewConflict])
   const { flush, retry, save, saveAfterRest, state } = useAutosave<Patch>(send)
 
   // A newer version arrived under typing that was not yet saved: that typing now goes on top of it.
@@ -116,7 +138,10 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
   const change = useCallback((next: string) => {
     text.current = next
     setDraft(next)
-    if (previewEdit.current !== null) return
+    if (previewEdit.current !== null) {
+      setReviewedPreviewRevision(fileRevisionKey(head.current))
+      return
+    }
     setConflict(false)
     saveAfterRest({}, HTML_REST_MS)
   }, [saveAfterRest])
@@ -134,6 +159,7 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
     unsavedPreviewEdit.current = true
     const next = previewEdit.current === null ? mergeTextEdits(last, edited, text.current) : null
     if (next === null) {
+      if (previewEdit.current === null) setReviewedPreviewRevision(fileRevisionKey(head.current))
       previewEdit.current = edited
       setPreviewConflict(edited)
       setConflict(true)
@@ -144,14 +170,10 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
     setRevision((count) => count + 1)
     save({})
   }, [save])
-  const resolvePreviewConflict = useCallback(() => {
-    previewEdit.current = null
-    unsavedPreviewEdit.current = false
-    handlers.current.conflict = false
-    setPreviewConflict(null)
-    setConflict(false)
-    save({})
-  }, [save])
+  const canResolvePreview = reviewedPreviewRevision === versionKey
+  const resolvePreviewConflict = () => {
+    if (canResolvePreview && reviewedPreviewRevision) save({ reviewedPreviewRevision })
+  }
   const endPageEdit = useCallback(() => { lastPageText.current = null }, [])
 
   // Leaving the file closes the sitting, so the next one starts a version of its own.
@@ -162,6 +184,6 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
 
   // Typed here and not yet saved: the page's own tools leave the file alone until it is.
   const pending = draft !== base
-  return { change, conflict, draft, endPageEdit, flush, pending, previewConflict, resolvePreviewConflict,
-    retry, revision, startPageEdit, state, takePageEdit }
+  return { canResolvePreview, change, conflict, draft, endPageEdit, flush, pending, previewConflict,
+    previousReconciliation, resolvePreviewConflict, retry, revision, startPageEdit, state, takePageEdit }
 }

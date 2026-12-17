@@ -21,8 +21,8 @@ import { refreshWrittenKnowledgePage } from './written-directory'
 export type StorageUsage = { usedBytes: string; limitBytes: string | null }
 export type StorageScopeType = 'organization' | 'project' | 'team' | 'space' | 'uploader'
 
-export const versionDownloadPath = (pageId: string, versionId: string, draftRevision?: number): string =>
-  withQueryParams(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/download`, { draftRevision })
+export const versionDownloadPath = (pageId: string, versionId: string, draftRevision: number | undefined): string =>
+  withQueryParams(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/download`, { draftRevision: draftRevision ?? 0 })
 
 export const kbAttachmentDownloadPath = (attachmentId: string): string =>
   `/api/v1/knowledge/attachments/${attachmentId}/download`

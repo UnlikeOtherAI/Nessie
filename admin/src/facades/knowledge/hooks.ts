@@ -315,10 +315,10 @@ export const useArchiveKnowledgePage = () =>
   usePageMutation<{ pageId: string }>((api, input) => api.delete(`/api/v1/knowledge/pages/${input.pageId}`))
 
 export const useRestoreKnowledgeVersion = () =>
-  usePageMutation<{ pageId: string; versionId: string; changeComment?: string }>(
+  usePageMutation<{ pageId: string; versionId: string; changeComment?: string; revision?: number }>(
     (api, input) =>
       api.post(`/api/v1/knowledge/pages/${input.pageId}/versions/${input.versionId}/restore`, {
         changeComment: input.changeComment,
-      }),
+      }, input.revision === undefined ? undefined : { 'If-Match': String(input.revision) }),
     true,
   )
