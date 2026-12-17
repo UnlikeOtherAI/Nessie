@@ -233,7 +233,15 @@ them, never the model.
   arrives first writes the card quietly. Ids derived from the work make every
   retry and every racing worker post once.
 - **Deleted cards.** A card the person deleted mutes that work's news in the
-  DM: no reply under it, no new card, no push.
+  DM: no reply under it, no new card, no push. The card is the one agent message
+  someone other than its author deletes (`softDeleteMessage`): the DM's own
+  person, in their selected team (`loadViewerDirectRoom`) and their own
+  signed-in session (`isPersonsOwnSession`), on a top-level agent message with
+  the `ticketWorkStarted` marker. A group DM, another person's DM, a token or a
+  connected program, an owner or admin who is not the DM's person, and any other
+  agent message are refused. The admin offers Delete on the card in that DM
+  only; the deleted card shows as a deleted message, and its news replies are
+  no longer reachable from the feed.
 - **Moves.** If the person moved the project conversation, the next card or news
   goes into the conversation the binding names now, under a fresh card there.
   News already written is not written again. If the ticket moved to a project
