@@ -8,6 +8,7 @@ import { AGENT_CONVERSATION_CANDIDATE_LIMIT } from '../src/agent-conversation-ac
 import { loadConversationRecordForUser } from '../src/agent-conversation-records.js'
 import { startAgentConversation } from '../src/agent-conversation-start.js'
 import { listAgentConversationsForUser, listAgentConversationSummariesForUser } from '../src/agent-conversation-tickets.js'
+import { listConversationSources } from '../src/agent-conversation-sources.js'
 import { withSourceRoom, createSourceTrigger, type SourceSeed } from './agent-source-conversation-fixture.js'
 
 /**
@@ -353,5 +354,47 @@ runDatabaseTest('with several sources the project wins, then other bindings, the
     const rows = (await list(prisma, seed, { channelId: seed.dmId }))!.data
     assert.equal(rows.find((row) => row.id === both.id)!.source?.kind, 'project')
     assert.equal(rows.find((row) => row.id === watched.id)!.source?.kind, 'crm_watches')
+  })
+})
+
+runDatabaseTest('the list, the note and the move read one loader: same order, same project rule', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const thread = await conversation(prisma, seed)
+    const viewer = { organizationId: seed.organizationId, teamId: seed.teamId, userId: seed.personId }
+    // A pending one-off is listed as reporting here, but never makes the chat a standing conversation.
+    const oneOff = await createSourceTrigger(prisma, seed, { targetThreadId: thread.id, config: { mode: 'once',
+      at: new Date(Date.now() + 3_600_000).toISOString(), createdByUserId: seed.personId } })
+    await say(prisma, thread.id, 'Reminder set.', 'assistant')
+    assert.deepEqual((await listConversationSources(prisma, { viewer, threadId: thread.id }))!.map((s) => s.id),
+      [oneOff.id])
+    assert.equal((await list(prisma, seed, { channelId: seed.dmId }))!.data.find((row) => row.id === thread.id)!
+      .source, null, 'no standing source')
+
+    const older = await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId, reportThreadId: thread.id })
+    const newer = await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId, reportThreadId: thread.id })
+    await prisma.agentTrigger.update({ where: { id: older.id }, data: { createdAt: new Date(Date.now() - 60_000) } })
+    await prisma.agentTrigger.update({ where: { id: oneOff.id }, data: { createdAt: new Date(Date.now() - 120_000) } })
+    const watches = await prisma.agentConversationBinding.create({ data: {
+      channelId: seed.dmId, agentId: seed.agentId, threadId: thread.id, kind: 'crm_watches',
+    } })
+    const project = await prisma.agentConversationBinding.create({ data: {
+      channelId: seed.dmId, agentId: seed.agentId, threadId: thread.id, kind: 'project', projectId: seed.projectId,
+    } })
+    const listed = (await listConversationSources(prisma, { viewer, threadId: thread.id }))!
+    assert.deepEqual(listed.map((s) => s.id), [project.id, watches.id, newer.id, older.id, oneOff.id],
+      'project, other bindings, then triggers; newest first in each')
+    const row = (await list(prisma, seed, { channelId: seed.dmId }))!.data.find((r) => r.id === thread.id)!
+    assert.equal(row.source?.kind, listed[0]!.kind, 'the list\'s source is the loader\'s first standing one')
+
+    // Project access is membership now, for every reader: an organisation admin's reach names nothing more.
+    await prisma.projectMember.deleteMany({ where: { projectId: seed.projectId, userId: seed.personId } })
+    await prisma.organizationMember.update({ where: { organizationId_userId: {
+      organizationId: seed.organizationId, userId: seed.personId } }, data: { role: 'admin' } })
+    const asAdmin = (await listConversationSources(prisma, { viewer: { ...viewer, isOrganizationAdmin: true },
+      threadId: thread.id }))!.find((s) => s.id === project.id)!
+    assert.equal(asAdmin.name, null)
+    assert.equal(asAdmin.projectId, null)
+    assert.deepEqual((await list(prisma, seed, { channelId: seed.dmId }))!.data.find((r) => r.id === thread.id)!
+      .source, { kind: 'project' })
   })
 })

@@ -35,7 +35,8 @@ export const hearsConversationPlace = (
  *   it can read what its instructions refer to. Read from the admitted trigger;
  *   a target in another room is never named, and a run left in an old
  *   conversation by a move is not told this one is its own.
- * - What reports here is said only where it helps: on the routine's own run,
+ * - What reports here is said only where it helps, in the order every reader
+ *   of it uses (`listConversationSources`): on the routine's own run,
  *   and on the DM person's own turn in a conversation something reports into.
  *   Names are the DM person's projection, so a run that does not read as that
  *   person (a team routine acting as the agent) hears sources by kind only. A
@@ -80,15 +81,10 @@ export const conversationPlaceFacts = async (
     threadId: context.run.threadId,
   }))?.filter((source) => source.threadId === context.run.threadId) ?? []
   if (sources.length) {
-    const projects = new Map(named ? (await prisma.agentConversationBinding.findMany({
-      where: { id: { in: sources.filter((source) => source.kind === 'project').map((source) => source.id) } },
-      select: { id: true, projectId: true },
-    })).map((row) => [row.id, row.projectId]) : [])
     const listed = sources.slice(0, NAMED_SOURCES).map((source) => {
       if (source.kind === 'project') {
-        const projectId = projects.get(source.id)
-        if (!named || !source.name || !projectId) return 'this project\'s tickets'
-        context.consumedSources.assembled().add({ scopeType: 'project', scopeId: projectId })
+        if (!named || !source.name || !source.projectId) return 'this project\'s tickets'
+        context.consumedSources.assembled().add({ scopeType: 'project', scopeId: source.projectId })
         return `"${source.name}" tickets (id ${source.id})`
       }
       return named && source.name ? `"${source.name}" (id ${source.id})` : `a ${source.kind} source`

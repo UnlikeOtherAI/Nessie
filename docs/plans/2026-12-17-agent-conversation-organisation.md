@@ -313,14 +313,17 @@ triggerReportThreadId(trigger): string | null
 isOccurrenceThread({ trigger, delivery, run }): boolean      // and occurrenceThreadSql(...)
 openTriggerConversation(tx, { agentId, channelId, name, personUserId }): Promise<{ threadId: string }>
 ensureBoundConversation(tx, { channelId, agentId, personUserId, kind, projectId?, workflowInstallationId? })
-listConversationSources(db, { viewer, threadId | channelId }): Promise<{ id, kind, name, threadId }[]>
+listConversationSources(db, { viewer, threadId | channelId }): Promise<{ id, kind, name, threadId, projectId }[]>
 moveConversationUpdates(tx, { actor, from: { threadId } | { sourceIds }, to: 'new' | { threadId }, title? })
 ```
 
 `source` is non-null when the thread has a binding or is where a live standing trigger reports: a
 recurring schedule, interval, event or webhook; not retired, not platform-managed. With several, a
 project comes first, because its name and its Tickets tab hang on it, then any other binding, then a
-trigger; the newest within each. A pending one-off does not make a chat a standing conversation.
+trigger; the newest within each. A pending one-off does not make a chat a standing conversation. One loader
+reads every source for the list, the run's note, the move and `listConversationSources`, in that order, with
+a `standing` flag; `source` is the first standing one. A project's name and id follow ticket work's rule:
+the reader's current membership, no organisation-admin shortcut.
 
 List input gains `bound: 'only' | 'exclude'` and `work: 'ticket' | 'document' | 'event'` with
 `projectId`. Absent `work`, workspace threads are excluded. Both are `where` clauses inside
