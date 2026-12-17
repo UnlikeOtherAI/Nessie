@@ -254,7 +254,9 @@ try {
       assert.equal(await restoreButton.count(), 0); await capture('reader')
       actor = actors[0]; failRead = true; await page.reload({ waitUntil: 'domcontentloaded' })
       await unavailable.waitFor(); await capture('read-error')
-      failRead = false; await page.getByRole('button', { name: 'Retry', exact: true }).click(); await restoreButton.waitFor()
+      failRead = false
+      await page.getByRole('button', { name: 'Try again', exact: true }).click()
+      await restoreButton.waitFor()
       failRestore = true; await restoreButton.click()
       await page.getByRole('alert').getByText('Couldn’t restore this file. Reload the instructions and try again.', { exact: true }).waitFor()
       assert.equal(await page.getByRole('button', { name: 'Dismiss notification', exact: true }).count(), 0,
