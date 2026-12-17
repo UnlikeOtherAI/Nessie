@@ -7,6 +7,7 @@ import {
   runSlackConversationsListTool,
   runSlackMessagesSearchTool,
   runSlackThreadReadTool,
+  slackLookupPointer,
 } from './slack-tools.js'
 
 /**
@@ -161,6 +162,23 @@ test('without a Slack connection in this team, or without a person, nothing is r
   const nobody = buildContext(null)
   await assert.rejects(runSlackMessagesSearchTool(nobody.context, {}), /when you ask me directly/)
   assert.deepEqual(nobody.consumedSources.list(), [])
+})
+
+test('an empty Nessie channel or people lookup names the Slack tool only where it can be called', async () => {
+  const holding = (userId: string | null, toolIds: string[]) => {
+    const { consumedSources, context } = buildContext(userId)
+    return { consumedSources, context: { ...context, resolvedBuiltinToolIds: new Set(toolIds) } }
+  }
+  const jana = holding(JANA, ['slack_conversations_list', 'slack_messages_search'])
+  assert.match(await slackLookupPointer(jana.context, 'channels'), /^\nSlack channels .* slack_conversations_list/)
+  assert.match(await slackLookupPointer(jana.context, 'people'), /^\nSlack members .* slack_messages_search .*fromId/)
+  assert.deepEqual(jana.consumedSources.list(), [], 'it reads no Slack content, so it records nothing')
+  // Without the tool in this run, without a Slack connection in this team, or without a person: nothing.
+  assert.equal(await slackLookupPointer(holding(JANA, []).context, 'channels'), '')
+  assert.equal(await slackLookupPointer(holding(JANA, ['slack_conversations_list']).context, 'people'), '')
+  assert.equal(await slackLookupPointer(holding('66666666-6666-4666-8666-666666666666',
+    ['slack_conversations_list']).context, 'channels'), '')
+  assert.equal(await slackLookupPointer(holding(null, ['slack_conversations_list']).context, 'channels'), '')
 })
 
 test('arguments outside the declared shape are refused', async () => {

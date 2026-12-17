@@ -13,6 +13,7 @@ import {
 } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireActingUserId, resolveRunTeamId } from './access.js'
+import { slackLookupPointer } from './slack-tools.js'
 import { clampLimit, formatSection } from './tool-output.js'
 
 /**
@@ -121,13 +122,14 @@ export const runPeopleSearchTool = async (
   const personHits = hits.filter((hit): hit is SearchHit<'person'> => hit.card.ref.kind === 'person')
   const lines = people ? await personLines(context, people, personHits, viewer.userId) : []
   const uoa = people?.authority === 'uoa'
+  const found = formatSection(uoa ? `People (${lines.length}) — UnlikeOtherAI team roster` : `People (${lines.length})`,
+    lines)
+  const none = uoa
+    ? `No people matched "${searchQuery}" in the UnlikeOtherAI team roster.`
+    : `No people matched "${searchQuery}".`
   return {
     inputSummary: `query=${searchQuery}`,
-    outputPreview:
-      formatSection(uoa ? `People (${lines.length}) — UnlikeOtherAI team roster` : `People (${lines.length})`, lines)
-      || (uoa
-        ? `No people matched "${searchQuery}" in the UnlikeOtherAI team roster.`
-        : `No people matched "${searchQuery}".`),
+    outputPreview: found || `${none}${await slackLookupPointer(context, 'people')}`,
     toolName: 'people_search',
   }
 }

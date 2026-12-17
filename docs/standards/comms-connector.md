@@ -84,7 +84,11 @@ Additional facts:
   disconnected one excluded), each message at its latest version with deleted
   messages left out, and stamp the owner's `user` scope in the run's
   disclosure sink before returning anything. They are withheld from ticket
-  work (`TICKET_WORK_PERSON_TOOL_IDS`).
+  work (`TICKET_WORK_PERSON_TOOL_IDS`). Slack's channels and members are not
+  Nessie's, so an empty `channel_find` or `people_search` ends by naming
+  `slack_conversations_list` or `slack_messages_search` (`slackLookupPointer`).
+  It does so only in a run that holds that tool, for a person with Slack
+  connected in the team, and reads no Slack content.
 - `slack_message_post` (`worker/src/run/pa-tools/slack-post.ts`) posts a
   message, or a thread reply, as the person with the user token's
   `chat:write` scope. Both exist only once the operator has enabled posting

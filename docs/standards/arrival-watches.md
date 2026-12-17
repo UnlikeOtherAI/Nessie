@@ -45,10 +45,15 @@ working only in the person's own live turn:
   request becomes an hourly check that wakes a model every hour instead of
   once on the arrival. Its schema (about 1.6 KB) is the price, paid only in
   the Personal Assistant's runs, since no other catalogue holds it.
+  Slack ids come from `slack_conversations_list` and `slack_messages_search`
+  (`fromId`). A model told "#suppliers" tends to try the Nessie lookups
+  first, so an empty `channel_find` or `people_search` names those tools
+  ([comms connector](comms-connector.md)).
 - `list_watches` lists the person's watches with their state. It loads on
   demand, while `list_scheduled_tasks` is always loaded, so a
   "what are you watching?" question tends to reach the schedule list first.
-  For the Personal Assistant that list ends by pointing at `list_watches`.
+  In a run that holds `list_watches` (the Personal Assistant's own), that
+  list ends by pointing at it.
 - `stop_watch` ends one.
 
 `resolveWatchAccount` (`worker/src/run/watch-accounts.ts`) picks the account.

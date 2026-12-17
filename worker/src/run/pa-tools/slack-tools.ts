@@ -48,13 +48,8 @@ type MessageRow = Prisma.CommsEventGetPayload<{ select: typeof MESSAGE_SELECT }>
 
 type SlackReach = { ownerUserId: string; connectionIds: string[] }
 
-/** The person's Slack connections in the run's team, or a refusal in words. */
-const slackReachOf = async (context: BuiltinToolRuntimeContext): Promise<SlackReach> => {
-  const ownerUserId = resolveEffectiveUserId(context)
-  if (!ownerUserId) {
-    throw new Error('I can only read your Slack when you ask me directly, or on a schedule you set up yourself.')
-  }
-  const connections = await context.prisma.commsConnection.findMany({
+const liveSlackConnections = (context: BuiltinToolRuntimeContext, ownerUserId: string) =>
+  context.prisma.commsConnection.findMany({
     where: {
       organizationId: context.channel.organizationId,
       teamId: resolveRunTeamId(context),
@@ -64,6 +59,38 @@ const slackReachOf = async (context: BuiltinToolRuntimeContext): Promise<SlackRe
     },
     select: { id: true },
   })
+
+const SLACK_LOOKUP_POINTERS = {
+  channels: { toolId: SLACK_CONVERSATIONS_LIST_TOOL_ID,
+    line: `Slack channels are separate: ${SLACK_CONVERSATIONS_LIST_TOOL_ID} lists the person's.` },
+  people: { toolId: SLACK_MESSAGES_SEARCH_TOOL_ID,
+    line: `Slack members are separate: ${SLACK_MESSAGES_SEARCH_TOOL_ID} gives a sender's fromId.` },
+} as const
+
+/**
+ * Appended to a Nessie channel or people lookup that found nothing: Slack's
+ * channels and members are not Nessie's, and a model asked about "#suppliers"
+ * reaches for the Nessie lookups first. Named only on a run that holds the
+ * Slack tool, for a person with Slack connected in this team; it reads no
+ * Slack content, so it records nothing.
+ */
+export const slackLookupPointer = async (
+  context: BuiltinToolRuntimeContext,
+  subject: keyof typeof SLACK_LOOKUP_POINTERS,
+): Promise<string> => {
+  const pointer = SLACK_LOOKUP_POINTERS[subject]
+  const ownerUserId = resolveEffectiveUserId(context)
+  if (!ownerUserId || context.resolvedBuiltinToolIds?.has(pointer.toolId) !== true) return ''
+  return (await liveSlackConnections(context, ownerUserId)).length ? `\n${pointer.line}` : ''
+}
+
+/** The person's Slack connections in the run's team, or a refusal in words. */
+const slackReachOf = async (context: BuiltinToolRuntimeContext): Promise<SlackReach> => {
+  const ownerUserId = resolveEffectiveUserId(context)
+  if (!ownerUserId) {
+    throw new Error('I can only read your Slack when you ask me directly, or on a schedule you set up yourself.')
+  }
+  const connections = await liveSlackConnections(context, ownerUserId)
   if (!connections.length) {
     throw new Error('No Slack workspace is connected for you in this team. Connect one on the Slack page under '
       + 'Apps › Integrations, then ask again.')
