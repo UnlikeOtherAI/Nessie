@@ -216,8 +216,12 @@ databaseTest('authority refusal settles both customer approval kinds and hands o
       const conversation = (id: string) => prisma.commsConversation.findUniqueOrThrow({ where: { id } })
       assert.ok((await conversation(seeded.conversation.id)).automationPausedAt)
       assert.equal((await conversation(record.conversation.id)).automationPausedAt, null)
-      assert.equal(await prisma.commsMessage.count({ where: { conversationId: seeded.conversation.id, kind: 'note' } }), 1)
-      assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: 'clients-service-start:approval:' + serviceApproval.id } }), 0)
+      const handovers = await prisma.commsMessage.count({ where: { conversationId: seeded.conversation.id, kind: 'note' } })
+      assert.equal(handovers, 1)
+      const starts = await prisma.queueJob.count({ where: {
+        idempotencyKey: 'clients-service-start:approval:' + serviceApproval.id,
+      } })
+      assert.equal(starts, 0)
     } finally {
       for (const { thread, channel } of [seeded, record]) {
         await prisma.commsServiceRequest.deleteMany({ where: { run: { threadId: thread.id } } })

@@ -410,7 +410,8 @@ if (process.env.NESSIE_NESTED_RESOURCE_EVIDENCE) {
 }
 
 
-for (const ended of ['connection only', 'connection and team membership', 'connection and organisation membership'] as const) {
+const lostAuthorityCases = ['connection only', 'connection and team membership', 'connection and organisation membership'] as const
+for (const ended of lostAuthorityCases) {
   runDatabaseTest('delivery settles a committed paired approval after losing ' + ended, async t => {
     const prisma = new PrismaClient()
     const seed = await seedTeam(prisma)
@@ -452,7 +453,8 @@ for (const ended of ['connection only', 'connection and team membership', 'conne
     assert.ok(settled.effectCompletedAt, settled.resolutionNote ?? 'effect did not settle')
     assert.equal(settled.effectRetryAt, null)
     assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
-    assert.equal(await prisma.run.count({ where: { continuationOfRunId: run.id } }), ended === 'connection only' ? 1 : 0)
+    const continuations = await prisma.run.count({ where: { continuationOfRunId: run.id } })
+    assert.equal(continuations, ended === 'connection only' ? 1 : 0)
     if (ended !== 'connection only') assert.match(settled.resolutionNote ?? '', /effect refused/)
   })
 }

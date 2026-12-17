@@ -110,7 +110,9 @@ const settle = async (
 }
 
 /** The shared claim writes this receipt only after checking approvals_write under lock. */
-const approvedThroughPairedConnection = async (prisma: PrismaClient, approvalId: string, actor: AuthorizedActionContext) =>
+const approvedThroughPairedConnection = async (
+  prisma: PrismaClient, approvalId: string, actor: AuthorizedActionContext,
+) =>
   pairedApprovalPerson(actor) && Boolean(await prisma.auditLog.findFirst({
     where: {
       organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId, actorType: 'user',

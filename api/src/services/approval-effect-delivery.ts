@@ -92,8 +92,10 @@ export const deliverApprovalEffect = async (
       note = await rejectOutreachBatchForApproval(prisma, approval)
     } else if (approval.action === APPROVAL_ACTIONS.toolInvoke) {
       note = await terminalizeRejectedToolApproval(prisma, approval.id) ? 'run rejected' : 'run no longer waiting'
-    } else if (approval.action === APPROVAL_ACTIONS.clientsServiceRun || approval.action === APPROVAL_ACTIONS.clientsRecordApply) {
-      note = await prisma.$transaction(tx => settleCustomerApproval(tx, approval, actorContext.actor.actorId, 'cancelled'))
+    } else if (approval.action === APPROVAL_ACTIONS.clientsServiceRun
+      || approval.action === APPROVAL_ACTIONS.clientsRecordApply) {
+      note = await prisma.$transaction(tx =>
+        settleCustomerApproval(tx, approval, actorContext.actor.actorId, 'cancelled'))
     } else if (approval.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
       const effect = approvalResumeEffect(await resumeDeepCrmRunFromApproval(prisma, approval.id,
         deepCrmApprovalPresser(actorContext), humanAuthority))

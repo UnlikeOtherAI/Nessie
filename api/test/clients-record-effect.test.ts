@@ -147,7 +147,8 @@ test('nobody but a person on the channel, in its team, applies an entry', async 
 })
 
 test('a paired person with the committed approval receipt uses the same CRM writer', async () => {
-  const { prisma, settled } = fakePrisma({ kind: 'stage', value: { kind: 'stage', stage: 'proposal' } }, { receipt: true })
+  const stage = { kind: 'stage' as const, value: { kind: 'stage', stage: 'proposal' } }
+  const { prisma, settled } = fakePrisma(stage, { receipt: true })
   const { services, calls } = fakeServices()
   await runClientsRecordApplyEffect(prisma, services, approval, presser({ credential: 'paired-program' }))
   assert.equal(calls.writes.length, 1)
@@ -194,7 +195,8 @@ for (const canApprove of [false, true]) {
       const entry = await prisma.commsRecordEntry.create({ data: {
         organizationId, teamId, endpointId, conversationId, streamId, inboundMessageId: message.id,
         agentId: agent.id, customerAddress: stream.customerAddress, approvalRequestId: row.id,
-        kind: 'stage', value: { kind: 'stage', stage: 'proposal' }, clientRecordRef: reference, status: 'awaiting_approval',
+        kind: 'stage', value: { kind: 'stage', stage: 'proposal' }, clientRecordRef: reference,
+        status: 'awaiting_approval',
       } })
       const { services, calls } = fakeServices()
       const result = await resolveApprovalRequest(prisma, row.id, actor, 'approved',

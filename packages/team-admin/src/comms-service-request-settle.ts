@@ -138,7 +138,11 @@ export const commsServiceHandoverReason = (serviceName: string, reason: CommsSer
  */
 export const settleCommsServiceApprovalDeclined = async (
   tx: Tx,
-  input: { approvalRequestId: string; reason: 'cancelled' | 'expired' | 'authority'; actor: CommsServiceSettleInput['actor'] },
+  input: {
+    approvalRequestId: string
+    reason: 'cancelled' | 'expired' | 'authority'
+    actor: CommsServiceSettleInput['actor']
+  },
 ): Promise<boolean> => {
   const request = await tx.commsServiceRequest.findFirst({ where: { approvalRequestId: input.approvalRequestId,
     status: 'awaiting_approval' }, include: { service: { select: { name: true } } } })
