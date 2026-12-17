@@ -340,6 +340,7 @@ runDatabaseTest('arrival delivery stays in its owner home and carries user prove
       agentId: own.agent.id,
       config: own.config,
       id: own.trigger.id,
+      reportThreadId: null,
       targetChannelId: own.channel.id,
       targetThreadId: own.thread.id,
       type: 'event',

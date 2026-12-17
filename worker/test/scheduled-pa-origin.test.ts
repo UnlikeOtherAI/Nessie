@@ -313,6 +313,7 @@ const fireSchedule = async (
       config,
       id: TRIGGER_ID,
       launchRevision: LAUNCH_REVISION,
+      reportThreadId: null,
       targetChannelId: CHANNEL_ID,
       targetThreadId: THREAD_ID,
       type: 'interval',
