@@ -15,7 +15,9 @@ import type {
 } from '../../../components/shared/sidebar-menu'
 import { conversationPath } from '../../../lib/conversation-path'
 import { focusComposerState } from '../../../facades/agents/conversations/conversation-intent'
-import { conversationDisplayTitle, conversationRoomLabel } from '../../../facades/agents/conversations/conversation-presentation'
+import {
+  conversationDisplayTitle, conversationRoomLabel, formatConversationTime,
+} from '../../../facades/agents/conversations/conversation-presentation'
 import {
   initialTreeReveal,
   loadMoreStep,
@@ -143,6 +145,8 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
     const title = conversationDisplayTitle(conversation)
     const to = conversationPath(conversation)
     const source = inOngoing ? conversation.source : null
+    // Ongoing rows often share a label ("Scheduled updates"); when each last spoke tells them apart.
+    const age = inOngoing ? formatConversationTime(conversation.lastActivityAt) : null
     return {
       contextAction: {
         disabled: bulkRead.isPending || !conversation.unreadCount,
@@ -151,6 +155,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
         label: inbox('markAllRead'),
         onPress: () => bulkRead.markAllRead({ kind: 'messages', channelIds: [channelId], threadId: conversation.id }),
       },
+      ...(age ? { hint: age } : {}),
       id: `conversation:${conversation.id}`,
       kind: 'row',
       label: title,

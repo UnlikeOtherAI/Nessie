@@ -305,6 +305,12 @@ export const AgentConversationList = ({
             >
               <RowTitle value={model[ConversationSummaryBindings.rowTitle]} />
             </span>
+            {/* Ongoing rows often share a label ("Scheduled updates"); when each last spoke tells them apart. */}
+            {leading && age ? (
+              <span className="shrink-0 text-xs text-[color:var(--tx3)]" data-testid="agent-conversation-ongoing-age">
+                {age}
+              </span>
+            ) : null}
             {elsewhere ? (
               <span className="max-w-24 truncate text-xs text-[color:var(--tx3)]">
                 {conversationRoomLabel(conversation.channel)}
