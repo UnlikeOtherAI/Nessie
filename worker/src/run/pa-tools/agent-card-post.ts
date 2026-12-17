@@ -5,6 +5,8 @@ import {
   type AgentCardSpec,
   type AgentModelReplacement,
   type AgentPortraitCardRequest,
+  NessieSupportCardRequestSchema,
+  type NessieSupportCardRequest,
   type BrowserSignInCardRecord,
   type MailComposeCardRecord,
   type PreparedCardActions,
@@ -88,6 +90,8 @@ export const postAgentCard = async (
     mailCompose?: MailComposeCardRecord
     /** The verified profile target. Model-authored cards never supply it. */
     portraitRequest?: AgentPortraitCardRequest
+    /** The Nessie Support report binding; only `nessie_report_offer` supplies it. */
+    supportReport?: NessieSupportCardRequest
     authorizePost?: (tx: Prisma.TransactionClient) => Promise<void>
     /** Bind a domain record to the card in the same transaction as its message. */
     afterCardCreated?: (tx: Prisma.TransactionClient, cardId: string) => Promise<void>
@@ -150,6 +154,7 @@ export const postAgentCard = async (
           ? { modelReplacement: input.modelReplacement } : {}),
         ...(input.mailCompose ? { mailCompose: MailComposeCardRecordSchema.parse(input.mailCompose) } : {}),
         ...(input.portraitRequest ? { portraitRequest: input.portraitRequest } : {}),
+        ...(input.supportReport ? { supportReport: NessieSupportCardRequestSchema.parse(input.supportReport) } : {}),
         ...(input.wait ? { waitRunId: context.run.id } : {}),
         runId: context.run.id,
         ...(input.previewCardId ? { id: input.previewCardId } : {}),

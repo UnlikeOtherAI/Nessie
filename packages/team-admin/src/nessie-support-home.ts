@@ -1,0 +1,87 @@
+import type { Prisma } from '@prisma/client'
+import { NESSIE_SUPPORT_NAME, nessieSupportHomeKey } from '@nessie/schemas'
+
+import { ensureDefaultThread } from './channel-records.js'
+import { ensureSystemTeamInTransaction } from './system-teams.js'
+
+const NESSIE_SUPPORT_SYSTEM_TEAM_NAME = 'Nessie Support System'
+
+/*
+ * A person's Nessie Support direct message in one team
+ * (docs/standards/nessie-support.md). It exists only once they have sent a
+ * report, so it is never bootstrapped ahead of one. It is shaped like the
+ * Personal Assistant's home: a hidden system team under the team's channel
+ * root, a private DM with the person as its only member, and the default
+ * thread. The organisation's "Nessie Support" agent authors the support
+ * team's replies; it has no binding, runs no inference and is never woken.
+ */
+
+/** The organisation's Nessie Support author, created on first use. */
+export const ensureNessieSupportAgentInTransaction = async (
+  tx: Prisma.TransactionClient,
+  organizationId: string,
+): Promise<string> => {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${organizationId}), hashtext('nessie_support_agent'))`
+  const data = {
+    agentKind: 'shared' as const,
+    delegationMode: 'none' as const,
+    // An external agent runs no inference here; with no binding nothing wakes it.
+    executionMode: 'external_mcp' as const,
+    name: NESSIE_SUPPORT_NAME,
+    organizationId,
+    role: 'assistant',
+    surfacePolicy: 'dm_only' as const,
+    systemManaged: true,
+  }
+  const existing = await tx.agent.findFirst({
+    where: { organizationId, systemManaged: true, executionMode: 'external_mcp', name: NESSIE_SUPPORT_NAME },
+    orderBy: { createdAt: 'asc' },
+    select: { id: true },
+  })
+  if (existing) return existing.id
+  return (await tx.agent.create({ data, select: { id: true } })).id
+}
+
+export type NessieSupportHome = { agentId: string; channelId: string; threadId: string }
+
+/**
+ * Create or repair one person's Nessie Support DM in one team, inside the
+ * caller's transaction, and return it with the organisation's support author.
+ */
+export const ensureNessieSupportHomeInTransaction = async (
+  tx: Prisma.TransactionClient,
+  input: { organizationId: string; teamId: string; userId: string },
+): Promise<NessieSupportHome> => {
+  const systemTeam = await ensureSystemTeamInTransaction(tx, {
+    lockKey: 'nessie_support_system_team',
+    name: NESSIE_SUPPORT_SYSTEM_TEAM_NAME,
+    organizationId: input.organizationId,
+    teamId: input.teamId,
+  })
+  const agentId = await ensureNessieSupportAgentInTransaction(tx, input.organizationId)
+  const dmKey = nessieSupportHomeKey(input)
+  const channelData = {
+    archivedAt: null,
+    deletedAt: null,
+    label: NESSIE_SUPPORT_NAME,
+    organizationId: input.organizationId,
+    projectId: systemTeam.projectId,
+    systemChannelType: 'nessie_support' as const,
+    teamId: systemTeam.teamId,
+    type: 'dm' as const,
+    visibility: 'private' as const,
+  }
+  const channel = await tx.channel.upsert({
+    where: { dmKey },
+    create: { ...channelData, dmKey, members: { create: { userId: input.userId } } },
+    update: channelData,
+    select: { id: true },
+  })
+  await tx.channelMember.upsert({
+    where: { channelId_userId: { channelId: channel.id, userId: input.userId } },
+    create: { channelId: channel.id, userId: input.userId },
+    update: {},
+  })
+  await tx.channelMember.deleteMany({ where: { channelId: channel.id, userId: { not: input.userId } } })
+  return { agentId, channelId: channel.id, threadId: await ensureDefaultThread(tx, channel.id) }
+}

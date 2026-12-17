@@ -19,6 +19,13 @@ type Person = { organizationId: string; teamId: string; userId: string }
 export const personalAssistantHomeKey = (input: Person): string =>
   `pa:${input.organizationId}:${input.userId}:${input.teamId}`
 
+/**
+ * A person's direct message with Nessie Support in one team, created by their
+ * first report, shaped like the Personal Assistant's key.
+ */
+export const nessieSupportHomeKey = (input: Person): string =>
+  `nsupport:${input.organizationId}:${input.userId}:${input.teamId}`
+
 /** A person's home with a DM-homed global agent in one team. */
 export const globalAgentHomeKey = (input: Person & { slug: string }): string =>
   `gagent:${input.slug}:${input.organizationId}:${input.userId}:${input.teamId}`

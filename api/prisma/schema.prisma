@@ -721,6 +721,9 @@ enum ChannelSystemType {
   // agent, one Thread per customer conversation an agent worked on. The
   // conversations themselves live in comms_messages.
   client_channel
+  // A person's private direct message with Nessie Support in one team, made by
+  // their first report. One member; replies are posted by the support team.
+  nessie_support
 }
 
 enum ChannelVisibility {
@@ -3412,6 +3415,7 @@ model Channel {
 
   agentCards AgentCard[]
   webhooks   ChannelWebhook[]
+  nessieSupportLink CommsNessieSupportLink? @relation("NessieSupportLinkChannel")
 
   @@index([organizationId, type])
   @@index([projectId])
@@ -5720,6 +5724,8 @@ model AgentCard {
   modelReplacement  Json?           @map("model_replacement")
   /// Only the portrait offer tool can bind a target to a card.
   portraitRequest   Json?           @map("portrait_request")
+  /// Only the Nessie Support offer tool can bind a report to a card.
+  supportReport     Json?           @map("support_report")
   /// Server-only marker: a generic card can never release a Clients answer.
   clientsQuestionCard Boolean      @default(false) @map("clients_question_card")
   clientsQuestion CommsQuestion?
@@ -11689,12 +11695,25 @@ model Feedback {
   githubIssueNumber Int?         @map("github_issue_number")
   githubIssueUrl    String?      @map("github_issue_url")
   status            String       @default("saved")
+  /// `person` from the Feedback page, `agent` from an agent's report card.
+  source            String       @default("person")
+  /// The team the report was sent from, for an agent card's report.
+  teamId            String?      @map("team_id") @db.Uuid
+  /// The report card it was sent from.
+  cardId            String?      @unique @map("card_id") @db.Uuid
+  /// The reporter's Nessie Support direct message it was posted to.
+  supportChannelId  String?      @map("support_channel_id") @db.Uuid
+  /// What came with it: the agent's name, Nessie version and device.
+  provenance        Json?
+  /// When Nessie Support first answered after it was sent.
+  repliedAt         DateTime?    @map("replied_at")
   createdAt         DateTime     @default(now()) @map("created_at")
   organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   attachment        Attachment?  @relation("FeedbackAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, userId, createdAt])
+  @@index([supportChannelId, repliedAt])
   @@map("feedback")
 }
 
@@ -15340,6 +15359,10 @@ enum CommsEndpointProvider {
   // A chat bubble on the team's own website; its widget is
   // CommsWebsiteChatWidget (docs/plans/2026-10-16-website-chat/api.md).
   web
+  // Reports and messages from people in other Nessie teams, filed with the
+  // support team and answered into each reporter's Nessie Support direct
+  // message (docs/standards/nessie-support.md).
+  nessie
 }
 
 enum CommsEndpointStatus {
@@ -15549,6 +15572,7 @@ model CommsEndpoint {
   userAlerts UserAlert[]
   websiteChat CommsWebsiteChatWidget?
   websiteChatVisitors CommsWebsiteChatVisitor[]
+  nessieSupportLinks CommsNessieSupportLink[]
   outreachBatches OutreachBatch[]
   outboxItems OutboxItem[]
 
@@ -15638,6 +15662,40 @@ model CommsWebsiteChatVisitor {
 
   @@unique([endpointId, visitorId])
   @@map("comms_website_chat_visitors")
+}
+
+/// One reporter's Nessie Support direct message in their team, bound to its
+/// stream on the support team's `nessie` channel. Their messages are filed on
+/// the stream; replies to the stream are posted into the direct message
+/// (docs/standards/nessie-support.md). Name, email and team are what the
+/// reporter's UnlikeOtherAI profile said when they last wrote, kept for the
+/// support team's own customer records.
+model CommsNessieSupportLink {
+  id                   String    @id @default(uuid()) @db.Uuid
+  endpointId           String    @map("endpoint_id") @db.Uuid
+  streamId             String    @unique @map("stream_id") @db.Uuid
+  sourceOrganizationId String    @map("source_organization_id") @db.Uuid
+  sourceTeamId         String    @map("source_team_id") @db.Uuid
+  sourceUserId         String    @map("source_user_id") @db.Uuid
+  supportChannelId     String    @unique @map("support_channel_id") @db.Uuid
+  uoaSubject           String?   @map("uoa_subject")
+  name                 String?
+  email                String?
+  teamName             String?   @map("team_name")
+  organizationName     String?   @map("organization_name")
+  /// What came with the newest report: agent, Nessie version, device.
+  provenance           Json?
+  /// When the reporter was written to the support team's CRM.
+  crmCapturedAt        DateTime? @map("crm_captured_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  endpoint       CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  stream         CommsStream   @relation(fields: [streamId], references: [id], onDelete: Cascade)
+  supportChannel Channel       @relation("NessieSupportLinkChannel", fields: [supportChannelId], references: [id], onDelete: Cascade)
+
+  @@unique([endpointId, sourceUserId, sourceTeamId])
+  @@map("comms_nessie_support_links")
 }
 
 /// Shared visitor-language copy keyed to an exact welcome generation and model policy.
@@ -16066,6 +16124,7 @@ model CommsStream {
   customerPicture Attachment? @relation("CommsStreamCustomerPicture", fields: [customerPictureAttachmentId], references: [id], onDelete: SetNull)
   conversations CommsConversationStream[]
   messages CommsMessage[]
+  nessieSupportLink CommsNessieSupportLink?
 
   @@unique([endpointId, externalStreamId])
   @@index([identityId])

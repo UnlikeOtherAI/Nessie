@@ -11,8 +11,7 @@ import {
 } from '@nessie/schemas'
 
 import { resolveContactIdentity } from './comms-contact-identity.js'
-import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
-import { queueCommsMessageScreening } from './comms-records.js'
+import { storeInboundCommsMessage } from './comms-inbound-store.js'
 
 /*
  * A website visitor's message into Clients (docs/plans/2026-10-16-website-chat/
@@ -185,60 +184,24 @@ const lockConversation = async (tx: Tx, conversationId: string): Promise<void> =
 }
 
 /**
- * The message, and everything a customer's message does on every channel:
- * Needs reply, the revision and send fence advanced, the event the widget
- * polls (written under the conversation's row lock, so event id order is
- * commit order) and the agent's wake, which the worker decides whether to act
- * on. The CRM suggestion review is queued only where the team has a CRM: a
- * model reads every message it reviews, and anyone can write to a website.
+ * The message, everything a customer's message does on every channel
+ * (`storeInboundCommsMessage`), then the event the widget polls (written under
+ * the conversation's row lock, so event id order is commit order) and the
+ * agent's wake, which the worker decides whether to act on.
  */
 const storeMessage = async (tx: Tx, endpoint: Endpoint, input: {
   conversationId: string; streamId: string; providerMessageId: string; text: string
   authorLabel: string | null; now: Date
 }): Promise<string> => {
   const { conversationId } = input
-  const message = await tx.commsMessage.create({
-    data: {
-      conversationId, streamId: input.streamId, providerMessageId: input.providerMessageId,
-      kind: 'inbound', body: input.text, authorLabel: input.authorLabel, occurredAt: input.now,
-    },
-    select: { id: true },
-  })
-  const crm = await tx.commsCrmAuthority.findUnique({
-    where: { organizationId_teamId: { organizationId: endpoint.organizationId, teamId: endpoint.teamId } },
-    select: { id: true },
-  })
-  if (crm) await queueCommsCrmSuggestionReview(tx, message.id)
-  await queueCommsMessageScreening(tx, message.id)
-  const [oldest, newest, current] = await Promise.all([
-    tx.commsMessage.findFirst({
-      where: { conversationId, kind: 'inbound', importedAt: null, repliedAt: null, noReplyNeededAt: null },
-      orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }],
-      select: { occurredAt: true },
-    }),
-    tx.commsMessage.findFirst({
-      where: { conversationId }, orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { occurredAt: true },
-    }),
-    tx.commsConversation.findUniqueOrThrow({ where: { id: conversationId }, select: { state: true } }),
-  ])
-  const updated = await tx.commsConversation.update({
-    where: { id: conversationId },
-    data: {
-      revision: { increment: 1 },
-      sendFenceRevision: { increment: 1 },
-      latestMessageAt: newest?.occurredAt ?? input.now,
-      oldestNeedsReplyAt: oldest?.occurredAt ?? null,
-      ...(current.state !== 'needs_routing' ? { state: 'needs_reply', resolutionOutcome: null } : {}),
-    },
-    select: { revision: true },
-  })
-  await tx.commsWebsiteChatEvent.create({ data: { conversationId, messageId: message.id, kind: 'message' } })
+  const stored = await storeInboundCommsMessage(tx, endpoint, input)
+  await tx.commsWebsiteChatEvent.create({ data: { conversationId, messageId: stored.messageId, kind: 'message' } })
   await enqueueQueueJob(tx, {
     topic: COMMS_AGENT_WAKE_TOPIC,
     payload: CommsAgentWakeJobPayloadSchema.parse({ conversationId }),
-    idempotencyKey: `comms-agent-wake:${conversationId}:${updated.revision}`,
+    idempotencyKey: `comms-agent-wake:${conversationId}:${stored.revision}`,
   })
-  return message.id
+  return stored.messageId
 }
 
 const start = async (tx: Tx, input: Extract<CommsWebIntakeInput, { kind: 'start' }>, now: Date) => {

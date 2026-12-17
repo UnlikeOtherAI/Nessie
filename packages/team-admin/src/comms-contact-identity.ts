@@ -21,9 +21,15 @@ export type SenderFacts =
   | { provider: 'facebook'; psid: string; profileName: string | null }
   /** A website chat visitor: the id their browser keeps, and the name they gave, if any. */
   | { provider: 'web'; visitorId: string; name: string | null }
+  /**
+   * A person in another Nessie team writing to Nessie Support: their
+   * UnlikeOtherAI subject, or their Nessie user where there is none, so one
+   * person writing from two teams is one contact.
+   */
+  | { provider: 'nessie'; personKey: string; name: string | null }
 
 type IdentityKey = {
-  provider: 'email' | 'sms' | 'whatsapp' | 'instagram' | 'facebook' | 'web'
+  provider: 'email' | 'sms' | 'whatsapp' | 'instagram' | 'facebook' | 'web' | 'nessie'
   providerScope: string
   senderKey: string
   senderLabel: string | null
@@ -82,6 +88,14 @@ const identityKeyFor = (
     if (!visitorId) return null
     return {
       provider: 'web', providerScope: endpoint.id, senderKey: visitorId,
+      senderLabel: trimmedOrNull(facts.name), handle: null,
+    }
+  }
+  if (facts.provider === 'nessie') {
+    const personKey = facts.personKey.trim()
+    if (!personKey) return null
+    return {
+      provider: 'nessie', providerScope: endpoint.id, senderKey: personKey,
       senderLabel: trimmedOrNull(facts.name), handle: null,
     }
   }
