@@ -197,7 +197,7 @@ dbTest('reindex retries an exhausted job and refuses what it cannot help', async
   assert.equal(await prisma.documentExtraction.count({ where: { attachmentId: replacement.id } }), 0,
     'the route never prepares a replacement admitted only by the old revision')
   const deniedReplacement = await app.inject({ method: 'GET', url: contentPath + '?section=1&draftRevision=0' })
-  assert.equal(deniedReplacement.statusCode, 404)
+  assert.equal(deniedReplacement.statusCode, 403, deniedReplacement.body)
   const missing = await app.inject({ method: 'GET', url:
     `/api/v1/knowledge/pages/${notes.id}/versions/${randomUUID()}/contents` })
   assert.equal(missing.statusCode, 404, missing.body)

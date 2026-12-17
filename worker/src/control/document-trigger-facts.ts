@@ -237,7 +237,8 @@ export const countVersions = async (
   const orderBy = [{ versionNumber: 'asc' }, { draftRevision: 'asc' }] as const
   const [journal, rows] = await Promise.all([
     prisma.knowledgeChangeJournal.findMany({
-      where: { organizationId: input.organizationId, pageId: input.pageId, kind: 'version_created',
+      where: { organizationId: input.organizationId, pageId: input.pageId,
+        kind: { in: ['page_created', 'version_created'] },
         createdAt, AND: window },
       orderBy: [...orderBy],
       select: { versionId: true, versionNumber: true, draftRevision: true,

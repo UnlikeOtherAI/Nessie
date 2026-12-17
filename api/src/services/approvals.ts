@@ -142,6 +142,13 @@ export const getApprovalRequest = async (
   return approval ? mapApprovalRequest(withTicketPublicationStatus(approval), personId) : null
 }
 
+/** A request retired before a human decision still points the reader to a fresh review. */
+const needsDocumentReview = (approval: {
+  status: string; documentPublicationOutcome: string | null; resolverId: string | null
+}): boolean => approval.status === 'expired'
+  && (approval.documentPublicationOutcome === 'changed'
+    || (approval.documentPublicationOutcome === 'review_required' && approval.resolverId === null))
+
 export const resolveApprovalRequest = async (
   prisma: PrismaClient,
   approvalId: string,
@@ -178,8 +185,7 @@ export const resolveApprovalRequest = async (
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
 
-  if (approval.status === 'expired' && approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2
-    && approval.documentPublicationOutcome === 'changed') {
+  if (needsDocumentReview(approval)) {
     return { error: 'DOCUMENT_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(approval) }
   }
   if (approval.status !== 'pending') {
@@ -335,7 +341,7 @@ export const resolveApprovalRequest = async (
     const current = await prisma.approvalRequest.findFirst({
       where: { id: approvalId, organizationId: actorContext.tenant.organizationId },
     })
-    if (current?.status === 'expired' && current.documentPublicationOutcome === 'changed') {
+    if (current && needsDocumentReview(current)) {
       return { error: 'DOCUMENT_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(current) }
     }
     if (current?.status === 'pending' && PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {

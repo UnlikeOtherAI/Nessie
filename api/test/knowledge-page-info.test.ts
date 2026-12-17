@@ -110,13 +110,16 @@ dbTest('Get Info adds up everything inside, and refuses a stranger', async (t) =
   // A second version: the current one is what "Size" counts, the older one is
   // still on disk and is what `retainedVersions` names.
   const secondBlob = await storeAttachment(1234n)
-  await provider.addFileVersion({
+  const second = await provider.addFileVersion({
     organizationId: organization.id,
     pageId: file.id,
     attachmentId: secondBlob.id,
     authorId: alice.id,
     authorType: 'user',
   })
+  assert.ok(second)
+  await provider.publishPage({ organizationId: organization.id, actorUserId: alice.id, pageId: file.id,
+    expectedVersionId: second.id, expectedDraftRevision: second.draftRevision })
 
   const app = Fastify({ logger: false })
   const contextFor = (userId: string): AuthorizedActionContext => ({

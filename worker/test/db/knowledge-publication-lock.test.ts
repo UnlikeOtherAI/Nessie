@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { createNativeKnowledgeProvider, KnowledgeConflictError } from '@nessie/knowledge'
+import {
+  createNativeKnowledgeProvider, KnowledgeConflictError, KnowledgePageRevisionConflictError,
+} from '@nessie/knowledge'
 import { emailReplyFixture } from '../../../packages/team-admin/test/email-trigger-reply-fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -20,8 +22,9 @@ const observeWriter = (prisma: PrismaClient, hooks: {
   return (work: (tx: Prisma.TransactionClient) => Promise<unknown>) => target.$transaction(async tx => {
     let read = false
     return work(new Proxy(tx, { get(inner, key) {
-      if (key === '$queryRaw') return async (query: Prisma.Sql) => {
-        const statement = query.sql.replace(/\s+/g, ' ').trim()
+      if (key === '$queryRaw') return async (query: Prisma.Sql | TemplateStringsArray, ...values: unknown[]) => {
+        if (Array.isArray(query)) return tx.$queryRaw(query, ...values)
+        const statement = (query as Prisma.Sql).sql.replace(/\s+/g, ' ').trim()
         const prefix = 'SELECT id FROM knowledge_pages WHERE id = ?::uuid AND organization_id = ?::uuid'
         const suffixes = [' FOR UPDATE', ' FOR NO KEY UPDATE',
           ' AND deleted_at IS NULL FOR UPDATE', ' AND deleted_at IS NULL FOR NO KEY UPDATE']
@@ -90,7 +93,8 @@ for (const first of ['amendment', 'publication'] as const) {
     const holderPid = await entered.promise
     const loser = first === 'amendment' ? publish(waiting) : amend(waiting)
     // Attach the refusal handler before releasing the real blocked transaction.
-    const refused = assert.rejects(loser, KnowledgeConflictError)
+    const refused = assert.rejects(loser,
+      first === 'amendment' ? KnowledgeConflictError : KnowledgePageRevisionConflictError)
     try { await assertBlockedBy(f.prisma, await competing.promise, holderPid) }
     finally { release.resolve() }
     await winner

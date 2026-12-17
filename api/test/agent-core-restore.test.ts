@@ -269,7 +269,11 @@ dbTest('a newer draft during staging defeats reconciliation and rolls back the s
   assert.equal(await prisma.attachment.findUnique({ where: { id: staged } }), null)
   const page = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: pageId } })
   assert.equal(page.publishedVersionId, f.versionId)
-  assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId } }), 3)
+  const latest = (await f.provider.getPage(f.org.id, pageId))?.latestVersion
+  assert.equal(latest?.id, f.draft.id)
+  assert.equal(latest?.draftRevision, (f.draft.draftRevision ?? 0) + 1)
+  assert.equal(latest?.attachmentId, next.attachment.id)
+  assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId } }), 2)
 })
 
 dbTest('a refused store closes the published stream before consumption', async t => {
