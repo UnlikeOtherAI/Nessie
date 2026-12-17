@@ -31,7 +31,7 @@ import { resolveKnowledgeSpaceWrite } from '../services/knowledge-space-write.js
 import { sendAttachmentDownload, sendFileServiceError } from './uploads.js'
 import { registerKnowledgeBaseAttachmentRoutes } from './knowledge-base-attachments.js'
 import { registerKnowledgeStorageUsageRoutes } from './knowledge-storage-usage.js'
-import { readableKnowledgePageVersion } from './knowledge-base-file-access.js'
+import { FileDraftRevisionQuery, hasFileDraftRevision, readableKnowledgePageVersion } from './knowledge-base-file-access.js'
 import { registerKnowledgeDocumentContentRoutes } from './knowledge-document-content.js'
 
 const CreateFileNodeQuerySchema = z.object({
@@ -39,7 +39,7 @@ const CreateFileNodeQuerySchema = z.object({
   title: z.string().min(1).max(512).optional(),
 })
 
-const ZipEntryQuerySchema = z.object({ path: z.string().min(1).max(4096) })
+const ZipEntryQuerySchema = FileDraftRevisionQuery.extend({ path: z.string().min(1).max(4096) })
 
 export const registerKnowledgeBaseFileRoutes = (
   app: FastifyInstance,
@@ -221,8 +221,9 @@ export const registerKnowledgeBaseFileRoutes = (
     if (!version?.attachmentId) {
       return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Version has no file')
     }
-    const revision = new URLSearchParams(request.url.split('?')[1]).get('draftRevision')
-    if (revision !== null && revision !== String(version.draftRevision ?? 0)) {
+    const query = parseInput(FileDraftRevisionQuery, request.query, reply, 'query')
+    if (!query) return reply
+    if (!hasFileDraftRevision(version, query.draftRevision)) {
       return sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', 'The source draft changed before it could be read.')
     }
     const download = await fileService.openDownload(
@@ -244,6 +245,8 @@ export const registerKnowledgeBaseFileRoutes = (
   app.get('/api/v1/knowledge/pages/:pageId/versions/:versionId/zip', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
+    const query = parseInput(FileDraftRevisionQuery, request.query, reply, 'query')
+    if (!query) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
     if (!decision) return reply
     const { pageId, versionId } = routeParams(request.params, 'pageId', 'versionId')
@@ -254,6 +257,9 @@ export const registerKnowledgeBaseFileRoutes = (
     const version = await readRequestedVersion(actorContext.tenant.organizationId, viewer, pageId, versionId)
     if (!version?.attachmentId) {
       return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Version has no file')
+    }
+    if (!hasFileDraftRevision(version, query.draftRevision)) {
+      return sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', 'The archive version changed.')
     }
     const opened = await fileService.openStream(version.attachmentId, actorContext.tenant.organizationId)
     if (!opened) return sendApiError(reply, 404, 'ATTACHMENT_BYTES_MISSING', 'File bytes not found')
@@ -282,6 +288,9 @@ export const registerKnowledgeBaseFileRoutes = (
     const version = await readRequestedVersion(actorContext.tenant.organizationId, viewer, pageId, versionId)
     if (!version?.attachmentId) {
       return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Version has no file')
+    }
+    if (!hasFileDraftRevision(version, query.draftRevision)) {
+      return sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', 'The archive version changed.')
     }
     const opened = await fileService.openStream(version.attachmentId, actorContext.tenant.organizationId)
     if (!opened) return sendApiError(reply, 404, 'ATTACHMENT_BYTES_MISSING', 'File bytes not found')

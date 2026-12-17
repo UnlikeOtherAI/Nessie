@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
+import AdmZip from 'adm-zip'
 import test from 'node:test'
 import { applyTransferCopyAttachments, planTransferCopy } from '@nessie/knowledge'
 import { ReferencedAttachmentError } from '@nessie/runtime'
+import { registerKnowledgeArchiveRoutes } from '../src/routes/knowledge-archives.js'
 import { writeKnowledgeFileVersion } from '../src/services/knowledge-file-version.js'
 import { fixture } from './agent-core-fixture.js'
 
@@ -131,5 +133,39 @@ dbTest('an exact file link can read a superseded pin without listing it in histo
   const denied = await read(first.id, 0)
   assert.ok(denied.statusCode === 403 || denied.statusCode === 404, denied.body)
   assert.doesNotMatch(denied.body, /Pinned text/)
+  f.markSuccessful()
+})
+
+dbTest('archive listings, entry previews and extraction use the same observed draft', async t => {
+  const f = await setup(t)
+  const deps = { prisma: f.prisma, knowledgeProvider: f.provider, fileService: f.files,
+    requireActorContext: () => f.actor } as unknown as Parameters<typeof registerKnowledgeArchiveRoutes>[1]
+  registerKnowledgeArchiveRoutes(f.app, deps)
+  const bytes = (text: string) => {
+    const archive = new AdmZip()
+    archive.addFile('item.txt', Buffer.from(text))
+    return archive.toBuffer()
+  }
+  const store = async (text: string) => (await f.files.store({
+    attribution: f.input.attribution, organizationId: f.org.id, uploaderId: f.owner.id,
+    filename: 'sample.zip', mime: 'application/zip', body: Readable.from([bytes(text)]),
+    scope: { projectId: f.space.projectId, teamId: f.team.id, spaceId: f.space.id },
+  })).attachment
+  const original = await store('Original')
+  const page = await f.provider.createPage({
+    ...f.input, kind: 'file', title: 'sample.zip', spaceId: f.space.id, createdBy: f.owner.id, attachmentId: original.id,
+  })
+  const version = `/api/v1/knowledge/pages/${page.id}/versions/${page.latestVersion!.id}`
+  assert.equal((await f.app.inject({ url: `${version}/archive?draftRevision=0` })).statusCode, 200)
+  await f.provider.addFileVersion({ ...f.input, pageId: page.id, attachmentId: (await store('Replacement')).id })
+  for (const path of ['archive', 'zip', 'archive/entry', 'zip/entry']) {
+    const read = await f.app.inject({ url: `${version}/${path}?draftRevision=0&path=item.txt` })
+    assert.equal(read.statusCode, 409, read.body)
+  }
+  const stale = await f.app.inject({ method: 'POST', url: `${version}/unarchive?draftRevision=0` })
+  assert.equal(stale.statusCode, 409, stale.body)
+  const current = await f.app.inject({ url: `${version}/archive/entry?draftRevision=1&path=item.txt` })
+  assert.equal(current.statusCode, 200, current.body)
+  assert.equal(current.json().data.text, 'Replacement')
   f.markSuccessful()
 })

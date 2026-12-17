@@ -100,16 +100,17 @@ export const knowledgeKeys = {
   spreadsheet: (pageId?: string) => ['knowledge-page', pageId ?? 'none', 'spreadsheet'] as const,
   spreadsheetFilter: (pageId?: string, sheet?: number) =>
     ['knowledge-page', pageId ?? 'none', 'spreadsheet', 'filter', sheet ?? 'all'] as const,
-  workbookPreview: (pageId: string | undefined, versionId: string | undefined, sheet: string | undefined,
-    firstRow: number, limit: number) =>
-    ['knowledge-page', pageId ?? 'none', 'workbook', versionId ?? 'none', sheet ?? 'first', firstRow, limit] as const,
+  workbookPreview: (pageId: string | undefined, versionId: string | undefined, draftRevision: number | undefined,
+    sheet: string | undefined, firstRow: number, limit: number) =>
+    ['knowledge-page', pageId ?? 'none', 'workbook', versionId ?? 'none', draftRevision ?? 0,
+      sheet ?? 'first', firstRow, limit] as const,
   storageUsage: (scopeType: string, scopeId?: string) =>
     ['knowledge-storage-usage', scopeType, scopeId ?? 'self'] as const,
   versions: (pageId?: string) => ['knowledge-versions', pageId ?? 'none'] as const,
   wikilinkSuggestions: (query: string) =>
     ['knowledge-wikilink-suggestions', query] as const,
-  archive: (pageId?: string, versionId?: string) =>
-    ['knowledge-page', pageId ?? 'none', 'archive', versionId ?? 'none'] as const,
-  archiveEntry: (pageId?: string, versionId?: string, path?: string | null) =>
-    ['knowledge-page', pageId ?? 'none', 'archive', versionId ?? 'none', path ?? 'none'] as const,
+  archive: (pageId: string, versionId: string, draftRevision: number) =>
+    ['knowledge-page', pageId, 'archive', versionId, draftRevision] as const,
+  archiveEntry: (pageId: string, versionId: string, draftRevision: number, path: string | null) =>
+    ['knowledge-page', pageId, 'archive', versionId, draftRevision, path ?? 'none'] as const,
 }

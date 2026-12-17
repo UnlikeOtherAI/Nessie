@@ -53,7 +53,9 @@ export const readKnowledgeFileVersionAttachment = async (
 export const resolveKnowledgeFileVersionSource = async (
   access: TaskSetKnowledgeAccess, source: Pick<TaskSetSource, 'pageId' | 'versionId'>,
   options: { requireSpaceRead?: boolean } = {},
-): Promise<TaskSetResolvedSource & { retainedBasisScopes: TaskSetDisclosure['basisScopes']; savedAt: string; native: boolean }> => {
+): Promise<TaskSetResolvedSource & {
+  retainedBasisScopes: TaskSetDisclosure['basisScopes']; savedAt: string; native: boolean; draftRevision: number
+}> => {
   const { page, space, version, attachmentId } = await readKnowledgeFileVersion(access, source, options)
   const home = space.ownerAgentId ? { scopeType: 'agent', scopeId: space.ownerAgentId }
     : scopeForVisibility({ ...space, visibility: space.visibility ?? 'project' })
@@ -61,7 +63,7 @@ export const resolveKnowledgeFileVersionSource = async (
     throw new TaskSetSourceError('unclassified_input', 'The source home has no disclosure scope.')
   }
   return {
-    attachmentId,
+    attachmentId, draftRevision: version.draftRevision ?? 0,
     retainedBasisScopes: version.basisScopes, savedAt: version.createdAt, native: page.kind === 'spreadsheet',
     disclosure: {
       classified: true,

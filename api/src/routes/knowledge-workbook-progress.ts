@@ -16,6 +16,7 @@ import {
   actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireAgentCoreDocumentEditAuthority,
   requireKnowledgePolicy, type KnowledgeRouteDeps,
 } from './knowledge-base-access.js'
+import { FileDraftRevisionQuery, hasFileDraftRevision } from './knowledge-base-file-access.js'
 import { createWorkbookProgressAccess } from './knowledge-workbook-progress-access.js'
 
 export const registerKnowledgeWorkbookProgressRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
@@ -70,7 +71,8 @@ export const registerKnowledgeWorkbookProgressRoutes = (app: FastifyInstance, de
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     if (!await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'read')) return reply
-    const query = parseInput(WorkbookPreviewQuerySchema.pick({ sheet: true }), request.query, reply, 'query')
+    const query = parseInput(WorkbookPreviewQuerySchema.pick({ sheet: true }).extend(FileDraftRevisionQuery.shape),
+      request.query, reply, 'query')
     if (!query) return reply
     const { pageId, versionId } = routeParams(request.params, 'pageId', 'versionId')
     const page = await access.provider.getPage(actor.tenant.organizationId, pageId)
@@ -81,6 +83,9 @@ export const registerKnowledgeWorkbookProgressRoutes = (app: FastifyInstance, de
     let sourceStream: Readable | undefined
     try {
       const source = await progress.source(actor, pageId, versionId)
+      if (!hasFileDraftRevision(source, query.draftRevision)) {
+        return sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', 'The workbook version changed.')
+      }
       const linked = await progress.resolve(actor, page, versionId, query.sheet ?? '')
       if (!linked) return sendApiError(reply, 404, 'WORKBOOK_PROGRESS_NOT_FOUND', 'Link a progress spreadsheet first')
       const opened = await deps.fileService.openStream(source.attachmentId, actor.tenant.organizationId)
@@ -95,7 +100,10 @@ export const registerKnowledgeWorkbookProgressRoutes = (app: FastifyInstance, de
         source: { kind: 'document', pageId, versionId, format: 'xlsx', selection: { sheet: query.sheet, headerRow: 1 } },
         stream: opened.stream, disclosure: source.disclosure,
       }, async () => {
-        await progress.source(actor, pageId, versionId)
+        const current = await progress.source(actor, pageId, versionId)
+        if (current.draftRevision !== source.draftRevision) {
+          throw new KnowledgePageRevisionConflictError(current.draftRevision)
+        }
         await progress.verify(actor, page, versionId, query.sheet ?? '', undefined, linked.reference.versionId)
       }, linked.disclosure)
       const download = createReadStream(path)
@@ -109,6 +117,9 @@ export const registerKnowledgeWorkbookProgressRoutes = (app: FastifyInstance, de
     } catch (error) {
       sourceStream?.destroy()
       if (directory) await rm(directory, { recursive: true, force: true })
+      if (error instanceof KnowledgePageRevisionConflictError) {
+        return sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', 'The workbook version changed.')
+      }
       if (error instanceof TaskSetSourceError) return sendApiError(reply, 400, error.code, error.message)
       throw error
     }

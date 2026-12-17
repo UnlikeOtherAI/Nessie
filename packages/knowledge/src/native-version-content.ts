@@ -8,7 +8,7 @@ import type { KnowledgeVersionIndexedEvent, NativeKnowledgeProviderOptions } fro
 
 type ExtractedFile = { body: string | null; id: string; attachmentId?: string | null }
 
-const copyExtractedChunks = async (tx: Prisma.TransactionClient, from: string, to: string) =>
+const copyExtractedChunks = async (tx: Prisma.TransactionClient, page: ChunkablePage, from: string, to: string) =>
   tx.$executeRaw`
     INSERT INTO knowledge_page_chunks (
       page_id, version_id, chunk_index, content, content_hash, start_offset, end_offset, token_count,
@@ -16,8 +16,9 @@ const copyExtractedChunks = async (tx: Prisma.TransactionClient, from: string, t
       user_id, visibility, sensitivity_tier, private_to_agent_id, task_id, created_at, updated_at
     )
     SELECT page_id, ${to}::uuid, chunk_index, content, content_hash, start_offset, end_offset, token_count,
-      embedding, embedding_model, dims, organization_id, project_id, team_id, channel_id, thread_id,
-      user_id, visibility, sensitivity_tier, private_to_agent_id, task_id, now(), now()
+      embedding, embedding_model, dims, ${page.organizationId}::uuid, ${page.projectId}::uuid, ${page.teamId}::uuid,
+      ${page.channelId}::uuid, ${page.threadId}::uuid, ${page.userId}::uuid, ${page.visibility}::"ThoughtVisibility",
+      ${page.sensitivityTier}::"SensitivityTier", ${page.privateToAgentId}::uuid, ${page.taskId}::uuid, now(), now()
     FROM knowledge_page_chunks WHERE version_id = ${from}::uuid
     ON CONFLICT (version_id, chunk_index) DO NOTHING`
 
@@ -71,7 +72,7 @@ export const indexVersionChunks = async (
   const sameExtraction = page.kind === 'file' && version.body === null && Boolean(version.attachmentId)
     && extractedFrom?.body === null && extractedFrom.attachmentId === version.attachmentId
   const copied = sameExtraction && extractedFrom.id !== version.id
-    ? await copyExtractedChunks(tx, extractedFrom.id, version.id) : 0
+    ? await copyExtractedChunks(tx, page, extractedFrom.id, version.id) : 0
   const written = await replaceKnowledgePageVersionChunks(tx, { page, version })
   if (!written && !replaced && !copied) return
   await replaceKnowledgePageLinks(tx, {

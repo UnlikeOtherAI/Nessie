@@ -51,6 +51,8 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   assert.deepEqual(preview.json().data.rows, [{ number: 2, cells: ['source-00123', 'Original business'] }])
   assert.equal(preview.headers['cache-control'], 'private, no-store')
   assert.equal(reads, 1)
+  assert.equal((await f.app.inject({ url: `${url}?draftRevision=1` })).statusCode, 409)
+  assert.equal(reads, 1, 'a mismatched revision is rejected before reading through FileService')
   const unknown = await f.app.inject({ url: url.replace(page.latestVersion!.id, randomUUID()) })
   assert.equal(unknown.statusCode, 404)
   assert.equal(reads, 1)
@@ -92,7 +94,8 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   assert.equal(withProgress.json().data.rows[0].progress.status, 'Completed')
   assert.equal(withProgress.json().data.rows[0].progress.fields['CRM record URL'], 'https://crm.example.test/company')
   const downloadUrl = `${url}-progress/download?sheet=Sheet1`
-  const annotated = await f.app.inject({ url: downloadUrl })
+  assert.equal((await f.app.inject({ url: `${downloadUrl}&draftRevision=1` })).statusCode, 409)
+  const annotated = await f.app.inject({ url: `${downloadUrl}&draftRevision=0` })
   assert.equal(annotated.statusCode, 200, annotated.body.slice(0, 120))
   const copy = await readWorkbookPreview(Readable.from(annotated.rawPayload), { sheet: 'Sheet1', firstRow: 2, limit: 1 })
   assert.equal(copy.rows[0]?.cells[0], 'source-00123')

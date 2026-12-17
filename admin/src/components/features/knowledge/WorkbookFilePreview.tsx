@@ -3,7 +3,7 @@ import { useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { WorkbookPreview } from '@nessie/schemas'
 import { useWorkbookPreview } from '../../../facades/knowledge/workbook-preview'
-import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
+import type { KnowledgePageRecord, KnowledgeVersionRecord } from '../../../facades/knowledge/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { downloadAuthedPath } from '../../../lib/uploads'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
@@ -26,7 +26,7 @@ const columnName = (index: number): string => {
 }
 
 /** The file pane owns the preview and its fixed footer; URL state preserves the selected sheet and rows. */
-export const useWorkbookFilePreview = (pageId?: string, versionId?: string, options?: {
+export const useWorkbookFilePreview = (pageId?: string, version?: KnowledgeVersionRecord, options?: {
   page: KnowledgePageRecord; canWrite: boolean
 }) => {
   const { t } = useTranslation('knowledgeContent')
@@ -42,7 +42,9 @@ export const useWorkbookFilePreview = (pageId?: string, versionId?: string, opti
   const pageSize = positiveInteger(params.get('workbookRows'), 25, 100)
   const firstRow = Math.floor((requestedRow - 1) / pageSize) * pageSize + 1
   const [rowInput, setRowInput] = useState('')
-  const query = useWorkbookPreview(pageId, versionId, { sheet, firstRow, limit: pageSize })
+  const versionId = version?.id
+  const draftRevision = version?.draftRevision ?? 0
+  const query = useWorkbookPreview(pageId, versionId, { sheet, firstRow, limit: pageSize, draftRevision })
   const data = query.data
   const selected = data?.sheets.find(candidate => candidate.name === data.sheet)
   const total = selected?.rows
@@ -120,7 +122,7 @@ export const useWorkbookFilePreview = (pageId?: string, versionId?: string, opti
             if (!data || !pageId || !versionId) return
             setDownloadError(false)
             setDownloadPending(true)
-            void downloadAuthedPath(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/workbook-progress/download?sheet=${encodeURIComponent(data.sheet)}`,
+            void downloadAuthedPath(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/workbook-progress/download?draftRevision=${draftRevision}&sheet=${encodeURIComponent(data.sheet)}`,
               `${options?.page.title.replace(/\.xlsx$/i, '') ?? 'Workbook'}-research-progress.xlsx`, token)
               .catch(() => setDownloadError(true)).finally(() => setDownloadPending(false))
           }} type="button">{t(downloadPending ? 'workbook.preparingCopy' : 'workbook.downloadProgress')}</button>

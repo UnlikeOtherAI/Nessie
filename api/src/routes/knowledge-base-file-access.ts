@@ -4,6 +4,7 @@ import {
   type KnowledgePageVersionRecord,
   type SpaceViewer,
 } from '@nessie/knowledge'
+import { z } from 'zod'
 import type { KnowledgeAccess } from '../services/knowledge-reader.js'
 
 /**
@@ -26,3 +27,8 @@ export const readableKnowledgePageVersion = async (
   access: VersionAccess, organizationId: string, viewer: SpaceViewer, pageId: string, versionId: string,
 ): Promise<KnowledgePageVersionRecord | null> =>
   findReadableVersion(access.provider, organizationId, pageId, versionId, access.buildDisclosureViewer(viewer))
+
+export const FileDraftRevisionQuery = z.object({ draftRevision: z.coerce.number().int().nonnegative().optional() })
+
+export const hasFileDraftRevision = (version: { draftRevision?: number }, draftRevision: number | undefined) =>
+  draftRevision === undefined || draftRevision === (version.draftRevision ?? 0)

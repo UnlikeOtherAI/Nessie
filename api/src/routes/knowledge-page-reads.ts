@@ -1,5 +1,4 @@
 import { routeParams } from '../lib/request-input.js'
-import { z } from 'zod'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { selectedTeamIdOf } from '@nessie/db';
 import { buildNativeSourceRef, readPageHistory, PageHistoryError, wireframeRouteIndex } from '@nessie/knowledge';
@@ -14,7 +13,9 @@ import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib
 import { organizationPersonNames } from '../services/organization-person-names.js';
 import { searchKnowledgePages } from '../services/knowledge-page-search.js';
 import { attachPageEnvelope, createKnowledgeAccess, policyTrace, requireKnowledgePolicy, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
-import { readableKnowledgePageVersion, readableKnowledgePageVersions } from './knowledge-base-file-access.js';
+import {
+  FileDraftRevisionQuery, hasFileDraftRevision, readableKnowledgePageVersion, readableKnowledgePageVersions,
+} from './knowledge-base-file-access.js';
 import { listSharedRootSubtree, readSharedRootPageId } from './knowledge-shares.js';
 
 export const registerKnowledgePageReadRoutes = (
@@ -156,7 +157,7 @@ export const registerKnowledgePageReadRoutes = (
     if (!actor) return reply
     const decision = await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'read')
     if (!decision) return reply
-    const query = parseInput(z.object({ draftRevision: z.coerce.number().int().nonnegative().optional() }),
+    const query = parseInput(FileDraftRevisionQuery,
       request.query, reply, 'query')
     if (!query) return reply
     const { pageId, versionId } = routeParams(request.params, 'pageId', 'versionId')
@@ -170,7 +171,7 @@ export const registerKnowledgePageReadRoutes = (
     if (!(await accessPageSpace(actor, page, viewer, 'read', reply))) return reply
     const version = await readableKnowledgePageVersion(access, organizationId, viewer, pageId, versionId)
     if (!version) return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Document version not found')
-    if (query.draftRevision !== undefined && query.draftRevision !== (version.draftRevision ?? 0)) {
+    if (!hasFileDraftRevision(version, query.draftRevision)) {
       return sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', 'The document version changed.')
     }
     return reply.header('Cache-Control', 'private, no-store').send(createApiResponse(version))

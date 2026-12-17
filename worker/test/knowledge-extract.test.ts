@@ -76,6 +76,7 @@ type PrismaStubOpts = {
   page: PageRow | null
   version: { attachmentId: string | null } | null
   lockedDraftRevision?: number
+  renamedHead?: { id: string; attachmentId: string; draftRevision: number }
   attachment: Attachment | null
   existingChunks: boolean
   executeRawCalls: CapturedCall[]
@@ -101,8 +102,11 @@ const buildPrismaStub = (opts: PrismaStubOpts): PrismaClient => {
     },
     $transaction: async (fn: (tx: unknown) => Promise<void>) => {
       const tx = {
+        knowledgePage: { findFirst: async () => opts.page },
         knowledgePageVersion: {
-          findFirst: async () => opts.version ? { draftRevision: opts.lockedDraftRevision ?? 0 } : null,
+          findFirst: async ({ where }: { where: { id?: string } }) => where.id
+            ? { id: where.id, draftRevision: opts.lockedDraftRevision ?? 0, supersededDraft: Boolean(opts.renamedHead) }
+            : opts.renamedHead && { ...opts.renamedHead, body: null, supersededDraft: false },
         },
         $queryRaw: async (query: SqlLike) => {
           if (Array.isArray(query)) return []
@@ -261,6 +265,22 @@ test('executeKnowledgeExtractJob chunks plain text and enqueues knowledge.embed'
   assert.ok(executeRawCalls[1]!.values.some((value) =>
     typeof value === 'string' && value.endsWith(':draft:4') && value.startsWith(`kb-embed:${PAGE.id}:${VERSION_ID}:`),
   ))
+})
+
+test('an extraction in flight indexes a renamed head that still uses the same file', async () => {
+  const executeRawCalls: CapturedCall[] = []
+  const attachment = baseAttachment()
+  const renamedHead = { id: '00000000-0000-4000-8000-000000000099', draftRevision: 1, attachmentId: ATTACHMENT_ID }
+  const prisma = buildPrismaStub({
+    page: PAGE, version: { attachmentId: ATTACHMENT_ID }, renamedHead, attachment,
+    existingChunks: false, executeRawCalls, queryRawCalls: [], attachmentLookups: [],
+  })
+  const { fileService } = buildFileService({ stream: textStream(LONG_TEXT), attachment })
+  await executeKnowledgeExtractJob({ fileService, prisma }, PAYLOAD)
+  assert.deepEqual(executeRawCalls.filter(call => call.sql.includes('INSERT INTO knowledge_page_chunks'))
+    .map(call => call.values[1]), [VERSION_ID, renamedHead.id])
+  assert.ok(executeRawCalls.some(call => call.sql.includes('INSERT INTO queue_jobs') && call.values.some(value =>
+    typeof value === 'string' && value.startsWith(`kb-embed:${PAGE.id}:${renamedHead.id}:`) && value.endsWith(':draft:1'))))
 })
 
 test('executeKnowledgeExtractJob is a no-op when chunks already exist for the version', async () => {

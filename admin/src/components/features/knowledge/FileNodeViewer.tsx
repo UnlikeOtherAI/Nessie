@@ -96,7 +96,7 @@ export const FileNodeViewer = ({
   const version = page.latestVersion
   const workbookFile = /\.xlsx$/i.test(page.title) && !version?.sourceContentHash
   const workbookPreview = useWorkbookFilePreview(workbookFile ? page.id : undefined,
-    workbookFile ? version?.id : undefined, { page, canWrite })
+    workbookFile ? version : undefined, { page, canWrite })
   const titlePreviewKind = previewKindForFilename(page.title)
   // A verified canonical projection is authoritative even after the display
   // title is renamed to another extension (or has no extension).
@@ -429,7 +429,8 @@ export const FileNodeViewer = ({
       {archiveOpen && version ? (
         <ArchiveContentsDialog canWrite={canWrite} onClose={() => setArchiveOpen(false)} open
           onExtracted={(folderId) => openPageDeepLink({ pageId: folderId, spaceId: page.spaceId })}
-          pageId={page.id} spaceId={page.spaceId} title={page.title} versionId={version.id} />
+          pageId={page.id} spaceId={page.spaceId} title={page.title} versionId={version.id}
+          draftRevision={version.draftRevision} />
       ) : null}
     </KnowledgePane>
   )

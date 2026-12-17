@@ -92,28 +92,28 @@ export type ArchiveEntry = {
 }
 export type ArchiveListing = { entries: ArchiveEntry[]; tooLarge: boolean }
 
-export const useArchiveEntries = (pageId?: string, versionId?: string) =>
+export const useArchiveEntries = (pageId: string, versionId: string, draftRevision: number) =>
   useApiQuery<ArchiveListing>({
-    enabled: Boolean(pageId && versionId),
-    path: `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/archive`,
-    queryKey: knowledgeKeys.archive(pageId, versionId),
+    path: withQueryParams(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/archive`, { draftRevision }),
+    queryKey: knowledgeKeys.archive(pageId, versionId, draftRevision),
   })
 
-export const useArchiveEntryText = (pageId?: string, versionId?: string, path?: string | null) =>
+export const useArchiveEntryText = (pageId: string, versionId: string, draftRevision: number, path: string | null) =>
   useApiQuery<{ text: string; truncated: boolean }>({
     enabled: Boolean(pageId && versionId && path),
     path: withQueryParams(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}/archive/entry`, {
-      path: path ?? '',
+      path: path ?? '', draftRevision,
     }),
-    queryKey: knowledgeKeys.archiveEntry(pageId, versionId, path),
+    queryKey: knowledgeKeys.archiveEntry(pageId, versionId, draftRevision, path),
   })
 
 export const useUnarchive = () => {
   const apiClient = useApiClient()
   return useApiMutation({
-    mutationFn: (api, { pageId, versionId }: { pageId: string; versionId: string; spaceId: string }) =>
+    mutationFn: (api, input: { pageId: string; versionId: string; draftRevision: number; spaceId: string }) =>
       api.post<{ folderId: string; title: string }>(
-        `/api/v1/knowledge/pages/${pageId}/versions/${versionId}/unarchive`,
+        withQueryParams(`/api/v1/knowledge/pages/${input.pageId}/versions/${input.versionId}/unarchive`,
+          { draftRevision: input.draftRevision }),
         {},
       ),
     onSuccess: (result, input, { queryClient }) => {
