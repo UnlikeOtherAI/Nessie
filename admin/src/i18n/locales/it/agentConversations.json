@@ -7,7 +7,8 @@
     "project": "Lavoro sul progetto",
     "workflow": "Aggiornamenti del workflow",
     "crm_watches": "Record seguiti",
-    "newsletter_subscribers": "Iscritti alla newsletter"
+    "newsletter_subscribers": "Iscritti alla newsletter",
+    "manual": "Trigger manuale"
   },
   "home": {
     "starterQuestion": "In cosa puoi aiutarmi?",
@@ -73,7 +74,10 @@
     "loading": "Caricamento…",
     "showOlder": "Mostra le precedenti",
     "showMore": "Mostra altro",
-    "loadMore": "Carica altro"
+    "loadMore": "Carica altro",
+    "ongoing": "In corso",
+    "chats": "Chat",
+    "noTicketWork": "Ancora nessun lavoro sui ticket in questo progetto."
   },
   "card": {
     "hidden": "Una conversazione che non puoi vedere.",

@@ -46,6 +46,7 @@ import type { useReplyThread } from '../useReplyThread'
 import { usePhoneLayout } from '../../../../navigation/mobile-shell'
 import { ConversationSurfaceComposer } from './ConversationSurfaceComposer'
 import { ConversationSurfaceHeader } from './ConversationSurfaceHeader'
+import { useConversationMoveDoorway } from './useConversationMoveDoorway'
 import type { AgentSessionHomeState } from './useAgentSessionHome'
 import { ChannelPostRefusal } from '../ChannelPostRefusal'
 import { SupervisionNotice } from '../../supervision/SupervisionNotice'
@@ -151,6 +152,8 @@ export interface ChannelConversationSurfaceProps {
   isConversationSurface: boolean
   isExternalAgentConversation: boolean
   isPersonalAssistantConversation: boolean
+  /** The project a conversation's Tickets tab lists ticket work for; null where it has none. */
+  ticketsProjectId: string | null
   triggersTabAvailable: boolean
   todosTabAvailable: boolean
   personalAssistantPresences: PersonalAssistantPresenceParticipant[]
@@ -225,6 +228,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   isConversationSurface,
   isExternalAgentConversation,
   isPersonalAssistantConversation,
+  ticketsProjectId,
   triggersTabAvailable,
   todosTabAvailable,
   personalAssistantPresences,
@@ -249,6 +253,8 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   // The same derivation the header uses, so the composer and the Join action
   // can never disagree about whether this person is in the room.
   const roomControls = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
+  // One move per surface: the header's menu and the Triggers tab press the same one.
+  const conversationMove = useConversationMoveDoorway({ activeChannel, activeThreadId, conversationAgent })
   const callerName = activeCall?.startedByDisplayName ?? null
   const canPostHere = roomControls.canPost && !sessionHome && !workThread?.readOnly
   // The main chat's steering: its composer's promise, the row pointing at a
@@ -287,7 +293,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
       onClickCapture={replyThread.closeThreadFromConversation}
       {...chatDrop.dropHandlers}
     >
-      {header ?? <ConversationSurfaceHeader surface={props} />}
+      {header ?? <ConversationSurfaceHeader conversationMove={conversationMove} surface={props} />}
 
 
       {search.searchOpen ? (
@@ -336,6 +342,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                 showConversationsTab={conversationsTab !== null}
                 showAgentsTab={agentsTabAvailable}
                 showAutomationsTab={!isConversationSurface}
+                showTicketsTab={ticketsProjectId !== null}
                 showTriggersTab={triggersTabAvailable}
                 showTodosTab={todosTabAvailable}
                 visibleActiveTab={visibleActiveTab}
@@ -444,6 +451,8 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     isPersonalAssistantConversation={isPersonalAssistantConversation}
                     personalAssistantPresences={personalAssistantPresences}
                     currentUserId={me.user.id}
+                    ticketsProjectId={ticketsProjectId}
+                    conversationMove={conversationMove}
                     visibleActiveTab={visibleActiveTab}
                     onCreateAgent={onCreateAgent}
                   />

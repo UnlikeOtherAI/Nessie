@@ -59,10 +59,14 @@ try {
       // On the phone, recovery must happen without a tap after the server
       // resumes. The explicit desktop retry remains covered too.
       await page.getByText('CTO conversation 1', { exact: true }).waitFor({ timeout: 45_000 })
-      await page.getByTestId('agent-conversation-tickets').first().getByRole('button').first().click()
-      await page.getByText('CTO conversation 2', { exact: true }).waitFor()
-      await page.getByTestId('agent-conversation-documents').first().getByRole('button').first().click()
-      await page.getByText('CTO conversation 3', { exact: true }).waitFor()
+      // What a source reports into stands above the chats, under Ongoing; a
+      // DM's list folds no tickets or documents (they are on the Activity page).
+      const ongoing = page.getByTestId('agent-session-sidebar-ongoing-row')
+      await ongoing.filter({ hasText: 'CTO conversation 2' }).waitFor()
+      await ongoing.filter({ hasText: 'CTO conversation 3' }).waitFor()
+      assert.equal(await page.getByTestId('agent-conversation-tickets').count(), 0, 'no Tickets fold in a DM list')
+      assert.ok(fixture.requests.some((read) => read.bound === 'only')
+        && fixture.requests.some((read) => read.bound === 'exclude'), 'Ongoing and the chats are two reads')
       const noConversations = emptyBranch.getByText('No conversations yet', { exact: true })
       await noConversations.waitFor()
       assert.ok(fixture.availabilityRequests.length > 0,

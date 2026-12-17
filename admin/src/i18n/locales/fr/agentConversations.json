@@ -7,7 +7,8 @@
     "project": "Travail sur le projet",
     "workflow": "Mises à jour du workflow",
     "crm_watches": "Fiches suivies",
-    "newsletter_subscribers": "Abonnés à la newsletter"
+    "newsletter_subscribers": "Abonnés à la newsletter",
+    "manual": "Déclencheur manuel"
   },
   "home": {
     "starterQuestion": "Comment peux-tu m’aider ?",
@@ -73,7 +74,10 @@
     "loading": "Chargement…",
     "showOlder": "Afficher les plus anciennes",
     "showMore": "Afficher plus",
-    "loadMore": "Charger plus"
+    "loadMore": "Charger plus",
+    "ongoing": "En cours",
+    "chats": "Discussions",
+    "noTicketWork": "Aucun travail sur des tickets dans ce projet pour l’instant."
   },
   "card": {
     "hidden": "Une conversation que vous ne pouvez pas voir.",

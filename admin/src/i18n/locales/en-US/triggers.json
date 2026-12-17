@@ -172,7 +172,8 @@
     "agentInChannel": "{{agent}} in {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "workflow {{id}}",
-    "unassigned": "unassigned"
+    "unassigned": "unassigned",
+    "conversationHidden": "A conversation in a direct message you can’t open"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie could not verify who authorized this trigger. Reauthorize it to resume.",
@@ -397,7 +398,10 @@
     "enabled": "Enabled",
     "cancel": "Cancel",
     "creating": "Creating…",
-    "createTrigger": "Create trigger"
+    "createTrigger": "Create trigger",
+    "reportOwn": "Its updates will appear in a conversation of their own.",
+    "reportHere": "Its updates will appear in this conversation.",
+    "postHere": "Post in this conversation instead"
   },
   "machineAccess": {
     "ownerFallback": "the person who set it up",

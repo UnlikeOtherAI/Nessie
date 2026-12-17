@@ -169,6 +169,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     conversationsColumnShown,
     conversationsInSidebar,
     conversationsTabAvailable,
+    ticketsProjectId,
     triggersTabAvailable,
     setActiveTab,
     todosTabAvailable,
@@ -182,7 +183,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     isOrganizationAdmin,
     isPersonalAssistantConversation,
     navigationStyle,
-    threadRoute: Boolean(threadId),
+    threadId: threadId ?? null,
     participantsSettled: areConversationParticipantsSettled({
       agentsPending,
       channelsPending,
@@ -398,6 +399,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
             }}
             isConversationSurface={isConversationSurface}
             isExternalAgentConversation={isExternalAgentActiveChannel}
+            ticketsProjectId={ticketsProjectId}
             triggersTabAvailable={triggersTabAvailable}
             todosTabAvailable={todosTabAvailable}
             workThread={workThread}

@@ -18,6 +18,7 @@ import { holdsTriggers } from '../triggers/trigger-holders'
 export const CHANNEL_TABS = [
   'conversations',
   'messages',
+  'tickets',
   'files',
   'to-dos',
   'triggers',
@@ -94,11 +95,50 @@ export const isConversationTodosTabAvailable = (
   conversationAgent: AgentRecord | null,
 ): boolean => Boolean(conversationAgent?.todosEnabled)
 
+//
+// The person of an agent DM also has the tab in any conversation of it but
+// General (`ownDmConversation`): there it lists what reports here, the
+// triggers they set up read-only and any other source by its kind
+// (docs/plans/2026-12-17-agent-conversation-organisation.md → Doors). A
+// one-off or a manual trigger gives the conversation no source, yet the
+// server lets them read it, so a source is not required.
 export const isConversationTriggersTabAvailable = (input: {
   conversationAgent: AgentRecord | null
   isOrganizationAdmin: boolean
+  ownDmConversation?: boolean
 }): boolean =>
-  input.conversationAgent !== null && holdsTriggers(input.conversationAgent) && input.isOrganizationAdmin
+  input.conversationAgent !== null && holdsTriggers(input.conversationAgent)
+  && (input.isOrganizationAdmin || input.ownDmConversation === true)
+
+/** The facts a conversation's sections are decided from, off its record. */
+export type SectionConversation = {
+  isGeneral: boolean
+  source: { kind: string; projectId?: string | undefined } | null
+}
+
+/**
+ * A conversation of a one-person agent DM other than its General thread: its
+ * person reads what reports there, and their own triggers, on the Triggers
+ * tab. Not the Personal Assistant's, whose triggers keep their own rule.
+ */
+export const isOwnDmConversation = (input: {
+  agentDm: boolean
+  conversation: Pick<SectionConversation, 'isGeneral'> | null
+  groupDm: boolean
+  personalAssistant: boolean
+}): boolean =>
+  input.agentDm && !input.groupDm && !input.personalAssistant
+  && input.conversation !== null && !input.conversation.isGeneral
+
+/**
+ * The project whose ticket work a conversation's Tickets tab lists: a
+ * conversation a project reports into, when the reader may open that project
+ * (the record names it only then). Null everywhere else, and no tab.
+ */
+export const conversationTicketsProjectId = (conversation: SectionConversation | null): string | null =>
+  conversation && !conversation.isGeneral && conversation.source?.kind === 'project'
+    ? conversation.source.projectId ?? null
+    : null
 
 // Whether the reads every section above is decided from have landed. Until
 // they have, "unavailable" only means "not known yet", so `useChannelTab` holds

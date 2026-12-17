@@ -202,7 +202,8 @@
     "todos": "To-dos",
     "triggers": "Triggers",
     "automations": "Automations",
-    "sections": "Channel sections"
+    "sections": "Channel sections",
+    "tickets": "Tickets"
   },
   "decisions": {
     "title": "Agent decisions",
@@ -1120,7 +1121,26 @@
     },
     "genericAgent": "Agent",
     "systemName": "System",
-    "personalAssistantName": "Personal Assistant"
+    "personalAssistantName": "Personal Assistant",
+    "move": {
+      "headerAction": "Move updates to a new conversation",
+      "headerTitle": "Scheduled and other automatic updates that arrive here will arrive in a new conversation instead.",
+      "pending": "Moving updates…",
+      "failed": "The updates were not moved.",
+      "retry": "Try again",
+      "dismiss": "Dismiss",
+      "nothingToMove": "Nothing reports into this conversation now.",
+      "skipWhenEmpty": "This schedule posts only when its conversation has something new, so it stays here.",
+      "notFound": "These updates were already moved, or this conversation is gone.",
+      "requestReused": "That attempt can’t be repeated. Choose “Move updates to a new conversation” again to start over.",
+      "destinationGone": "The conversation these updates went to was deleted. Move them again to start a new one.",
+      "destinationRefused": "Updates can’t move into that conversation. Move them to a new conversation instead.",
+      "sameConversation": "These updates already arrive in that conversation.",
+      "keptTitle": "Some updates did not move.",
+      "keptSkipWhenEmpty": "Stays in the old conversation. It posts only when that conversation has something new.",
+      "keptAlreadyThere": "Already posts here.",
+      "keptBack": "Open the old conversation"
+    }
   },
   "agentInfo": {
     "close": "Close",

@@ -202,7 +202,8 @@
     "todos": "Attività",
     "triggers": "Trigger",
     "automations": "Automazioni",
-    "sections": "Sezioni del canale"
+    "sections": "Sezioni del canale",
+    "tickets": "Ticket"
   },
   "decisions": {
     "title": "Decisioni degli agenti",
@@ -1120,7 +1121,26 @@
     },
     "genericAgent": "Agente",
     "systemName": "Sistema",
-    "personalAssistantName": "Assistente personale"
+    "personalAssistantName": "Assistente personale",
+    "move": {
+      "headerAction": "Sposta gli aggiornamenti in una nuova conversazione",
+      "headerTitle": "Gli aggiornamenti pianificati e gli altri aggiornamenti automatici che arrivano qui arriveranno invece in una nuova conversazione.",
+      "pending": "Spostamento degli aggiornamenti…",
+      "failed": "Gli aggiornamenti non sono stati spostati.",
+      "retry": "Riprova",
+      "dismiss": "Chiudi",
+      "nothingToMove": "Ora nulla riporta in questa conversazione.",
+      "skipWhenEmpty": "Questa pianificazione pubblica solo quando la sua conversazione ha qualcosa di nuovo, quindi resta qui.",
+      "notFound": "Questi aggiornamenti sono già stati spostati, oppure questa conversazione non esiste più.",
+      "requestReused": "Questo tentativo non si può ripetere. Scegli di nuovo «Sposta gli aggiornamenti in una nuova conversazione» per ricominciare.",
+      "destinationGone": "La conversazione in cui erano stati spostati questi aggiornamenti è stata eliminata. Spostali di nuovo per crearne una nuova.",
+      "destinationRefused": "Gli aggiornamenti non si possono spostare in quella conversazione. Spostali invece in una nuova conversazione.",
+      "sameConversation": "Questi aggiornamenti arrivano già in quella conversazione.",
+      "keptTitle": "Alcuni aggiornamenti non sono stati spostati.",
+      "keptSkipWhenEmpty": "Resta nella conversazione precedente. Pubblica solo quando lì c’è qualcosa di nuovo.",
+      "keptAlreadyThere": "Pubblica già qui.",
+      "keptBack": "Apri la conversazione precedente"
+    }
   },
   "agentInfo": {
     "close": "Chiudi",

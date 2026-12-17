@@ -43,6 +43,10 @@ import {
 import { exerciseHomeColumn } from './home-column.mjs'
 import { exerciseMessageRef } from './message-ref.mjs'
 import { startMockModelServer } from './mock-server.mjs'
+import {
+  exerciseConversationTickets, exerciseMemberTriggersTab, exerciseMoveUpdates, exerciseOngoing,
+  exerciseTriggerTarget, seedOngoingConversations,
+} from './ongoing-and-move.mjs'
 import { exercisePhoneColumn } from './phone-column.mjs'
 import { openGallery, shot } from './viewports.mjs'
 import { exerciseTreeMenuReturn } from './tree-menu-return.mjs'
@@ -1427,6 +1431,23 @@ const main = async () => {
 
     await exerciseCommunications()
 
+    // ---- ongoing, move, trigger target, tickets tab, a member's triggers ---
+    // What reports into an agent DM (docs/plans/2026-12-17-agent-conversation-organisation.md
+    // → Doors). Last: every conversation it opens would move a count above.
+    const { ensureBoundConversation, openTriggerConversation } =
+      await import('../../../packages/team-admin/src/agent-source-conversation.ts')
+    const seeded = await seedOngoingConversations({ apiOk, fixture, ownerToken, prisma: pipeline.prisma })
+    const flow = {
+      apiOk, browser, composer, desktop, ensureBoundConversation, fixture, gallery, goto, issueSessionToken,
+      openTriggerConversation, ownerToken, prisma: pipeline.prisma, screenshots: SCREENSHOTS, seeded,
+      setNavigationStyle, ticketTitles, tokenFor,
+    }
+    await exerciseOngoing(flow)
+    await exerciseMoveUpdates(flow)
+    await exerciseTriggerTarget(flow)
+    await exerciseConversationTickets(flow)
+    await exerciseMemberTriggersTab(flow)
+
     console.log(
       '[agent-conversations e2e] PASS: rail → two isolated conversations, named by their'
       + ' first message → one empty conversation at a time → rename → concurrent runs'
@@ -1434,7 +1455,9 @@ const main = async () => {
       + ' → an ordinary room’s own doorway → the agent strip → the Tickets fold and the work'
       + ' thread’s posting rule → the Documents fold → the DM’s own column and first tab (Classic)'
       + ' → the same history as Tree, with Load more'
-      + ' → a short title, an empty conversation leaving, and starting with the latest',
+      + ' → a short title, an empty conversation leaving, and starting with the latest'
+      + ' → Ongoing and Show more, moving updates (pending, retried, refused), the trigger'
+      + ' target and editor, a project conversation’s Tickets, a member’s Triggers tab',
     )
   } catch (error) {
     await saveFailureEvidence({

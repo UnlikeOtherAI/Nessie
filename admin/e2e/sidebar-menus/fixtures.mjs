@@ -557,6 +557,9 @@ export const createSidebarMenuFixtures = ({
       const offset = Number(url.searchParams.get('cursor') ?? 0)
       const rows = (conversationList[listed[1]] ?? [])
         .filter((row) => row.channel.id === url.searchParams.get('channelId'))
+        // `bound=only` reads Ongoing, `bound=exclude` the chats.
+        .filter((row) => url.searchParams.get('bound') === 'only' ? Boolean(row.source)
+          : url.searchParams.get('bound') === 'exclude' ? !row.source : true)
       const more = rows.length > offset + limit
       return route.fulfill({ json: {
         data: rows.slice(offset, offset + limit),

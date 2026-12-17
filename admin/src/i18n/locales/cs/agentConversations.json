@@ -7,7 +7,8 @@
     "project": "Práce na projektu",
     "workflow": "Zprávy z workflow",
     "crm_watches": "Sledované záznamy",
-    "newsletter_subscribers": "Odběratelé newsletteru"
+    "newsletter_subscribers": "Odběratelé newsletteru",
+    "manual": "Ruční spouštěč"
   },
   "home": {
     "starterQuestion": "S čím mi můžeš pomoci?",
@@ -73,7 +74,10 @@
     "loading": "Načítání…",
     "showOlder": "Zobrazit starší",
     "showMore": "Zobrazit další",
-    "loadMore": "Načíst další"
+    "loadMore": "Načíst další",
+    "ongoing": "Probíhající",
+    "chats": "Chaty",
+    "noTicketWork": "V tomto projektu zatím není žádná práce na úkolech."
   },
   "card": {
     "hidden": "Konverzace, kterou nemůžete zobrazit.",

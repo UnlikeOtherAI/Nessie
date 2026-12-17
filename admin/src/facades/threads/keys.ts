@@ -16,6 +16,9 @@ export const threadKeys = {
   // card and the conversation header's title. Several cards pointing at the
   // same thread share this key, so a feed full of references polls once.
   conversation: (threadId?: string) => ['threads', threadId, 'conversation'] as const,
+  // What reports into the conversation, for its DM's person. Under the record's
+  // key, so whatever refetches the record (`conversation.updated`) refetches this.
+  conversationSources: (threadId?: string) => ['threads', threadId, 'conversation', 'sources'] as const,
   documentStream: (threadId: string | undefined, sessionId: string) =>
     ['threads', threadId, 'documentStreams', sessionId] as const,
   documentStreams: (threadId?: string) =>

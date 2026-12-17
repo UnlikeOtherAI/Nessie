@@ -390,6 +390,26 @@ describe('the empty conversation the reader is standing in', () => {
     assert.equal(standing({ record: { ...opened, isGeneral: true } }), null)
     assert.equal(standing({ record: { ...opened, ticket: { taskId: uuid('0097') } } as AgentConversationRecord }), null)
   })
+
+  // Ongoing pages, so a conversation a source reports into may have spoken
+  // and still sit past the page loaded while the reader stands in it.
+  describe('when it is one a source reports into', () => {
+    const spoken = { ...opened, lastActivityAt: '2026-09-28T10:00:00.000Z', source: { kind: 'schedule' as const } }
+
+    it('stays on screen past the loaded page of Ongoing', () => {
+      assert.equal(standing({ admitBound: true, record: spoken }), spoken)
+    })
+
+    it('steps aside once its own page arrives', () => {
+      assert.equal(standing({ admitBound: true, listed: [record(), spoken], record: spoken }), null)
+    })
+
+    it('admits nothing else that has spoken, and nothing where bound records are not admitted', () => {
+      assert.equal(standing({ admitBound: true, record: { ...spoken, source: null } }), null)
+      assert.equal(standing({ record: spoken }), null)
+      assert.equal(standing({ admitBound: true, record: { ...spoken, isGeneral: true } }), null)
+    })
+  })
 })
 
 describe('a side panel that covers the shell', () => {

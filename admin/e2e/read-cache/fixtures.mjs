@@ -123,7 +123,10 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       const limit = Number(url.searchParams.get('limit') ?? 25)
       // The cursor is where the next page starts.
       const offset = Number(url.searchParams.get('cursor') ?? 0)
-      const rows = url.searchParams.get('channelId') === sidebar.dmId ? conversations : []
+      // `bound=only` reads Ongoing, `bound=exclude` the chats.
+      const rows = url.searchParams.get('channelId') !== sidebar.dmId ? [] : conversations
+        .filter((row) => url.searchParams.get('bound') === 'only' ? Boolean(row.source)
+          : url.searchParams.get('bound') === 'exclude' ? !row.source : true)
       const more = rows.length > offset + limit
       return route.fulfill({ json: {
         data: rows.slice(offset, offset + limit),
