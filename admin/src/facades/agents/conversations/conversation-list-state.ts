@@ -22,14 +22,18 @@ export const conversationListState = (sources: readonly ListSource[]): 'pending'
 
 /**
  * The state of a list drawn in two halves that each stand on their own — an
- * agent DM's Ongoing and its chats. A half that failed with nothing to show
- * (`isError` is a first-load error here) is left out, so the other half is
- * still drawn and the failed one keeps its own retry note; the list fails
- * only when every half did. Otherwise `conversationListState` over the halves
- * that answered.
+ * agent DM's Ongoing and its chats. The whole list loads only while no half
+ * has answered; once one has, it is drawn (`ready`) and a half still loading
+ * shows a loading row where its rows will be. A half that failed with
+ * nothing to show (`isError` is a first-load error here) is left out, so the
+ * other half is still drawn and the failed one keeps its own retry note; the
+ * list fails only when every half did. Once every half has answered,
+ * `conversationListState` over the halves that did not fail.
  */
 export const splitListState = (halves: readonly ListSource[]): 'pending' | 'error' | 'empty' | 'ready' => {
-  if (halves.some((half) => half.isPending)) return 'pending'
+  if (halves.every((half) => half.isPending)) return 'pending'
+  // Nothing is said to be empty while a half may yet bring rows.
+  if (halves.some((half) => half.isPending)) return 'ready'
   const answered = halves.filter((half) => !half.isError)
   return answered.length === 0 ? 'error' : conversationListState(answered)
 }

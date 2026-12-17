@@ -197,6 +197,11 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
     retryLabel: t('list.tryAgain'), status: 'error',
   })
 
+  // A half still loading while the other is drawn says so where its rows will be.
+  const loadingNote = (id: string, query: typeof ongoingQuery): SidebarMenuItem[] => !query.isPending ? [] : [{
+    id, kind: 'note', text: t('list.loading'), tone: 'quiet',
+  }]
+
   // A half that failed says so where its rows would be, and retries itself.
   const failedNote = (id: string, query: typeof ongoingQuery): SidebarMenuItem[] => !query.isError ? [] : [{
     action: { label: t('list.tryAgain'), onPress: () => void query.refetch() },
@@ -220,7 +225,8 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       testId: 'agent-conversation-ongoing-more',
       tone: 'quiet' as const,
     }] : []),
-    ...(list.conversations.length > 0 ? [{ id: 'chats', kind: 'heading' as const, label: t('list.chats') }] : []),
+    ...(list.conversations.length > 0 || list.query.isPending
+      ? [{ id: 'chats', kind: 'heading' as const, label: t('list.chats') }] : []),
   ]
 
   const items: SidebarMenuItem[] = [
@@ -232,8 +238,10 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       tone: 'quiet' as const,
     }] : []),
     ...(nothingYet ? [] : failedNote('ongoing-load-failed', ongoingQuery)),
+    ...loadingNote('ongoing-loading', ongoingQuery),
     ...ongoingItems,
     ...(nothingYet ? [] : failedNote('load-failed', list.query)),
+    ...loadingNote('chats-loading', list.query),
     ...list.conversations.map((conversation) => row(conversation)),
   ]
 

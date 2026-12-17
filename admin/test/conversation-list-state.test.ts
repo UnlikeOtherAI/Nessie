@@ -36,10 +36,19 @@ describe('an agent DM drawn in two halves, Ongoing and the chats', () => {
     assert.equal(splitListState([failed, loaded(0)]), 'empty', 'the caller keeps the failed half\u2019s retry note')
   })
 
-  it('fails only when both halves failed, and loads while either loads', () => {
+  it('fails only when both halves failed, and loads as a whole only while neither has answered', () => {
+    const pending: ListSource = { ...loaded(0), isPending: true }
     assert.equal(splitListState([failed, failed]), 'error')
-    assert.equal(splitListState([{ ...loaded(0), isPending: true }, failed]), 'pending')
+    assert.equal(splitListState([pending, pending]), 'pending')
     assert.equal(splitListState([loaded(0), loaded(0)]), 'empty')
+  })
+
+  it('draws the half that answered while the other still loads, and calls nothing empty meanwhile', () => {
+    const pending: ListSource = { ...loaded(0), isPending: true }
+    assert.equal(splitListState([loaded(3), pending]), 'ready')
+    assert.equal(splitListState([pending, loaded(2)]), 'ready')
+    assert.equal(splitListState([loaded(0), pending]), 'ready', 'the loading half may yet bring rows')
+    assert.equal(splitListState([pending, failed]), 'ready', 'the failed half\u2019s note beside the loading row')
   })
 })
 
