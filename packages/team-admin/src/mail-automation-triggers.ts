@@ -7,7 +7,7 @@ import { isJsonRecord } from '@nessie/runtime'
 import type { AuthorizedActionContext, ScheduledTriggerLaunchOrigin, TriggerConversationChoice } from '@nessie/schemas'
 import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 import {
-  defaultTriggerConversation, followTriggerDestination, triggerReportThreadId,
+  defaultTriggerConversation, followTriggerDestination, refuseHereWithoutThread, triggerReportThreadId,
 } from './agent-source-conversation.js'
 
 /** Create only the canonical author-owned wake; no mailbox/tool grant is changed. */
@@ -20,6 +20,8 @@ export const ensureMailRoutingTrigger = async (
     conversation?: TriggerConversationChoice },
 ): Promise<string> => {
   const origin = input.launchOrigin
+  // Before the routed room's General or the agent's DM is filled in, for a new rule and an existing one alike.
+  refuseHereWithoutThread({ conversation: input.conversation, targetThreadId: input.destination?.targetThreadId })
   const conversation = input.conversation
     ?? defaultTriggerConversation({ targetThreadId: input.destination?.targetThreadId })
   const destination = input.destination ? await resolveMailRoutingDestination(tx, {

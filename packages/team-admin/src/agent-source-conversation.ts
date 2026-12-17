@@ -7,6 +7,8 @@ import { isStandingTrigger, sourceTriggerCandidateSelect, triggerSkipsWhenEmpty 
 import { isOneOffSchedule } from './trigger-done.js'
 import { AgentSourceConversationError, assertTransactionClient } from './agent-source-transaction.js'
 import { hasMailRoutingTrigger } from './mail-routing-trigger-access.js'
+import { ordinaryConversationRefusal } from './agent-ordinary-conversation.js'
+import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 
 /**
  * Where a standing source reports in an agent DM, decided in one place
@@ -122,11 +124,27 @@ export const defaultTriggerConversation = (input: { targetThreadId?: string | nu
   input.targetThreadId ? 'here' : 'own'
 
 /**
+ * "Post it here" names a place only with a thread the caller named itself;
+ * naming a room's General is enough. Asked where the caller's own choice is
+ * known, before any default thread is filled in, so a home or General the
+ * server picked never passes for one the caller chose.
+ */
+export const refuseHereWithoutThread = (
+  input: { conversation?: TriggerConversationChoice | undefined; targetThreadId?: string | null | undefined },
+): void => {
+  if (input.conversation === 'here' && !input.targetThreadId) {
+    throw new TriggerConfigRefusalError([{ path: 'targetThreadId',
+      reason: 'Name the thread to post in, or choose a conversation of its own.' }])
+  }
+}
+
+/**
  * Where a trigger just written in this transaction reports, decided here for
  * every creation path. Outside an agent's one-person DM, and for anything
  * that is not a standing trigger, nothing is stored: it reports at its target,
  * as it always has. `here` is stored as a report thread equal to the target,
- * so a later destination edit clears it like any other route. Returns the
+ * so a later destination edit clears it like any other route; it must name
+ * General or an ordinary conversation of the DM. Returns the
  * thread the trigger now reports into.
  */
 export const placeTriggerConversation = async (
@@ -149,6 +167,13 @@ export const placeTriggerConversation = async (
   if (!room || room.agentId !== trigger.agentId) return unchanged
   if (input.conversation === 'own') return openTriggerConversation(tx, { triggerId: input.triggerId })
   if (!trigger.targetThreadId) return unchanged
+  // "Here" is General or a conversation people have with the agent, never a
+  // ticket, document or event workspace or another kind of thread.
+  const refusal = await ordinaryConversationRefusal(tx, room, trigger.targetThreadId)
+  if (refusal !== null && refusal !== 'general') {
+    throw new TriggerConfigRefusalError([{ path: 'targetThreadId',
+      reason: 'That thread belongs to other work. Post in General or a conversation of this DM, or choose a conversation of its own.' }])
+  }
   await tx.agentTrigger.update({ where: { id: input.triggerId }, data: { reportThreadId: trigger.targetThreadId } })
   return { threadId: trigger.targetThreadId, created: false }
 }

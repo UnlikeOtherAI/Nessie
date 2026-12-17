@@ -35,7 +35,7 @@ import { acquireAgentTodoAgentLock } from './agent-todo-lock.js'
 import { isOwnPersonalAssistantChannel, personalAssistantTriggerTypeRefusal } from './personal-assistant-triggers.js'
 import { resolveTriggerVisibility, type TriggerVisibility } from './trigger-visibility.js'
 import {
-  defaultTriggerConversation, placeTriggerConversation, type TriggerConversationChoice,
+  defaultTriggerConversation, placeTriggerConversation, refuseHereWithoutThread, type TriggerConversationChoice,
 } from './agent-source-conversation.js'
 import { inTransaction } from './agent-source-transaction.js'
 
@@ -135,11 +135,7 @@ export const createAgentTrigger = async (
   // The surfaces refuse an unreleased type with its own sentence first; this
   // is the floor under them, before anything is read or written.
   if (unreleasedTriggerTypeRefusal(input.type)) return null
-  // "Post it here" names a place only with a thread; naming a room's General is enough.
-  if (input.conversation === 'here' && !input.targetThreadId) {
-    throw new TriggerConfigRefusalError([{ path: 'targetThreadId',
-      reason: 'Name the thread to post in, or choose a conversation of its own.' }])
-  }
+  refuseHereWithoutThread(input)
   const agent = await prisma.agent.findUnique({
     where: { id: agentId },
     select: {

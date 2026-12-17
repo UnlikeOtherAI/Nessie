@@ -8,6 +8,8 @@ import { mapTriggerRecord } from '../src/trigger-core.js'
 import { createAgentTrigger } from '../src/trigger-create.js'
 import { updateAgentTrigger } from '../src/trigger-lifecycle.js'
 import { TriggerConfigRefusalError } from '../src/trigger-config-refusal.js'
+import { configureEmailTrigger } from '../src/email-trigger-setup.js'
+import { ensureMailRoutingTrigger } from '../src/mail-automation-triggers.js'
 import { createSourceTrigger, reportThreadOf, withSourceRoom } from './agent-source-conversation-fixture.js'
 
 /**
@@ -66,6 +68,38 @@ test('"post it here" without a named thread is refused before anything is read',
   await assert.rejects(createAgentTrigger({} as never, 'agent', {
     type: 'scheduled', config: { cron: '0 9 * * 1' }, conversation: 'here', targetChannelId: 'room',
   }), (error: unknown) => error instanceof TriggerConfigRefusalError && error.refusals[0]?.path === 'targetThreadId')
+})
+
+const refusedHere = (error: unknown) => error instanceof TriggerConfigRefusalError
+  && error.refusals[0]?.path === 'targetThreadId'
+
+test('every writer refuses "here" without a thread the caller named, before a default is filled in', async () => {
+  // No database: each refusal comes before the first read, so a PA home or a
+  // routed room's General the server would pick never passes for a named thread.
+  const account = { kind: 'mailbox' as const, id: '00000000-0000-4000-8000-000000000001' }
+  const viewer = { organizationId: 'org', teamId: 'team', userId: 'user', isManager: false }
+  await assert.rejects(configureEmailTrigger({ prisma: {} } as never, viewer as never, {} as never, 'agent',
+    { account, name: 'Watch', conversation: 'here' } as never), refusedHere)
+  await assert.rejects(ensureMailRoutingTrigger({} as never, { accountId: account.id, source: 'mailbox', agentId: 'agent',
+    launchOrigin: {} as never, actorContext: {} as never, conversation: 'here' }), refusedHere, 'a new rule')
+  await assert.rejects(ensureMailRoutingTrigger({} as never, { accountId: account.id, source: 'mailbox', agentId: 'agent',
+    launchOrigin: {} as never, actorContext: {} as never, conversation: 'here', explicitExistingId: 'rule',
+    destination: { targetChannelId: 'room' } }), refusedHere, 'an existing rule, naming only a room')
+})
+
+runDatabaseTest('"here" names General or an ordinary conversation, never a workspace', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const ticket = await prisma.thread.create({ data: { channelId: seed.dmId, agentId: seed.agentId,
+      metadata: { triggerId: seed.agentId, taskId: seed.projectId } } })
+    const onTicket = await createSourceTrigger(prisma, seed, { targetThreadId: ticket.id })
+    await assert.rejects(prisma.$transaction((tx) => placeTriggerConversation(tx,
+      { triggerId: onTicket.id, conversation: 'here' })), refusedHere)
+    assert.equal((await reportThreadOf(prisma, onTicket.id)).reportThreadId, null)
+
+    const onGeneral = await createSourceTrigger(prisma, seed, { targetThreadId: seed.generalId })
+    assert.deepEqual(await prisma.$transaction((tx) => placeTriggerConversation(tx,
+      { triggerId: onGeneral.id, conversation: 'here' })), { threadId: seed.generalId, created: false })
+  })
 })
 
 runDatabaseTest('outside an agent DM, and for a one-off, nothing is stored', async () => {
