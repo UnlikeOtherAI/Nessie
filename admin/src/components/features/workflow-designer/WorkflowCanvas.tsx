@@ -129,7 +129,7 @@ export const WorkflowCanvas = ({
         if (event.target instanceof Element && !event.target.closest('[data-workflow-connection],[data-connection-delete-id]')) setTapped(null)
       }}
       className={[
-        'relative flex-1 touch-none select-none overflow-hidden bg-[var(--surface-inverse)] outline-none',
+        'relative flex-1 touch-none select-none overflow-hidden bg-[var(--main)] outline-none',
         'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]',
         readOnly ? '' : isPanning ? 'cursor-grabbing' : handTool ? 'cursor-grab' : '',
         className,
@@ -157,7 +157,7 @@ export const WorkflowCanvas = ({
         >
           <defs>
             <marker id={arrowId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M 0 0 L 10 5 L 0 10 Z" fill="var(--accent)" />
+              <path d="M 0 0 L 10 5 L 0 10 Z" fill="var(--lnk)" />
             </marker>
           </defs>
           {connectionLayouts.map((connectionLayout) => {
@@ -171,7 +171,7 @@ export const WorkflowCanvas = ({
                 <path
                   d={connectionLayout.path}
                   fill="none"
-                  stroke={hovered || connectionLayout.loop ? 'var(--accent)' : 'var(--border-strong)'}
+                  stroke={hovered || connectionLayout.loop ? 'var(--lnk)' : 'var(--tx3)'}
                   markerEnd={connectionLayout.loop ? `url(#${arrowId})` : undefined}
                   strokeDasharray={connectionLayout.loop ? '9 5' : connectionLayout.watches ? '3 6' : undefined}
                   strokeLinecap="round"
@@ -231,7 +231,7 @@ export const WorkflowCanvas = ({
             <button
               aria-label={t('removeConnection')}
               key={connectionLayout.id}
-              className="absolute z-40 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-inverse)] text-[var(--ink)] shadow-[0_1px_2px_var(--scrim-weak)] hover:text-[var(--danger)]"
+              className="absolute z-40 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--panel)] text-[var(--tx)] shadow-[0_1px_2px_var(--scrim-weak)] hover:text-[var(--danger)]"
               data-connection-delete-id={connectionLayout.id}
               onClick={() => {
                 setTapped(null)

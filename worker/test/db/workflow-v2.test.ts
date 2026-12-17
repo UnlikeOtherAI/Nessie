@@ -434,3 +434,42 @@ runDatabaseTest('resume reconciles a committed ticket without another create, ca
   const list = await workflowCommand(db, actorContext, 'workflow_list', {}, () => {}) as { schemaVersion: number }[]
   assert.deepEqual(new Set(list.map(r => r.schemaVersion)), new Set([1, 2]))
 })
+
+runDatabaseTest('competing installations resolve by ticket, board and type, board, project, then team', async t => {
+  const db = new PrismaClient()
+  t.after(() => db.$disconnect())
+  const seed = await seedWorkflowInstallation(db)
+  const { organizationId, teamId, projectId } = seed
+  await db.project.update({ where: { id: projectId }, data: { teamId } })
+  const actor = await prepareWorkflowLocalActor(db, seed)
+  const { id: boardId } = await db.board.create({ data: { projectId, organizationId, name: 'Product', position: 0 } })
+  const { id: ticketId } = await db.task.create({ data: { projectId, boardId, organizationId, title: 'Login' } })
+  const install = async (name: string) => {
+    const graph = JSON.parse(JSON.stringify(workflowStarter('Blank')))
+    const definition = await db.workflowDefinition.create({ data: { organizationId, teamId, name, graph } })
+    const revision = await db.workflowRevision.create({ data: { definitionId: definition.id, version: 1, graph } })
+    return db.workflowInstallationV2.create({ data: { revisionId: revision.id } })
+  }
+  const bind = (installationId: string, selector: object) => workflowCommand(db, actor, 'workflow_binding_set',
+    { installationId, selector, idempotencyKey: randomUUID() }, () => {})
+  // Insert in neither priority nor reverse priority order.
+  const selectors = { board: { boardId }, team: {}, ticket: { ticketId }, project: { projectId },
+    typed: { boardId, ticketType: 'bug' } }
+  const ids = new Map<string, string>()
+  for (const [key, selector] of Object.entries(selectors)) {
+    const { id } = await install(key)
+    await bind(id, selector)
+    ids.set(key, id)
+  }
+  const resolve = async (facts: object, key: string) => {
+    const match = await workflowCommand(db, actor, 'workflow_binding_resolve', { facts }, () => {})
+    assert.equal((match as { installationId: string }).installationId, ids.get(key))
+  }
+  await resolve({ projectId, boardId, ticketType: 'bug', ticketId }, 'ticket')
+  await resolve({ projectId, boardId, ticketType: 'bug' }, 'typed')
+  await resolve({ projectId, boardId, ticketType: 'feature' }, 'board')
+  await resolve({ projectId }, 'project')
+  await resolve({}, 'team')
+  await assert.rejects(bind((await install('duplicate')).id, selectors.typed), /AMBIGUOUS_WORKFLOW_BINDING/)
+  await resolve({ projectId, boardId, ticketType: 'bug' }, 'typed')
+})

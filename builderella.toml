@@ -2380,3 +2380,64 @@ run = "pnpm lint:navigation-surfaces"
 [[recipes.workflow-v2-gates.steps]]
 name = "translations"
 run = "pnpm lint:translations"
+
+[recipes.workflow-designer-e2e]
+description = "Run the workflow designer in headless Chromium on phone, tablet and desktop"
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+timeout = "45m"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "worker/package.json",
+  "worker/tsconfig.workspace-declarations.json",
+  "web/package.json",
+  "api/tsconfig.json",
+  "worker/tsconfig.json",
+  "web/tsconfig.json",
+  "cli/tsconfig.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "native/dictation/contract.ts",
+  "native/dictation/transcription.ts",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "scripts/dev-ports.mjs",
+]
+
+[[recipes.workflow-designer-e2e.steps]]
+name = "install"
+run = "pnpm install --frozen-lockfile"
+
+[[recipes.workflow-designer-e2e.steps]]
+name = "browser"
+needs = ["install"]
+run = "pnpm exec playwright-core install chromium --only-shell"
+
+[[recipes.workflow-designer-e2e.steps]]
+name = "workflow-designer"
+needs = ["browser"]
+kind = "test"
+run = "pnpm --filter @nessie/admin test:e2e:workflow-designer"

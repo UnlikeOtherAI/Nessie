@@ -10,7 +10,7 @@ export const WorkflowCanvasEmptyState = () => {
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
       <div className="max-w-sm text-center">
-        <p className="text-sm font-semibold text-[var(--ink)]">{t('emptyTitle')}</p>
+        <p className="text-sm font-semibold text-[var(--tx)]">{t('emptyTitle')}</p>
         <p className="mt-1.5 text-xs leading-5 text-[var(--muted)]">{t('emptyHelp')}</p>
       </div>
     </div>
