@@ -48,9 +48,9 @@ export const reconcilePersonalAutomationAttempts = async (prisma: PrismaClient, 
           principal: authority.data.principal, agentId: authority.data.agent.id, binding: pin.data,
           rootThreadId: root.threadId, rootChannelId: root.thread.channelId,
           // The receipt through the root's lineage: a continuation holds none of its own (D1).
-          rootOccurrenceThreadId: (await resolveRunOccurrenceDelivery(tx, { runId: root.id,
+          rootOccurrence: await resolveRunOccurrenceDelivery(tx, { runId: root.id,
             agentId: authority.data.agent.id, threadId: root.threadId,
-            organizationId: authority.data.principal.organizationId }))?.runThreadId ?? null,
+            organizationId: authority.data.principal.organizationId }),
           backgroundConsentRevision: model.personalBackgroundConsentRevision ?? null,
           authorizationRevision: origin.authorizationRevision }) : null
       if (grant) return false

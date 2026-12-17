@@ -73,7 +73,11 @@ run's thread with the trigger's target: `scheduled-trigger-admission.ts`,
 `email-trigger-reply-dispatch-authority.ts`, `dev-build-tools.ts` (both places) and
 `nested-manual-authority.ts` (SQL). They ask the occurrence instead: the run's thread equals its
 delivery's `run_thread_id`, or the target when none was recorded. That is as tight as today and
-does not change when the trigger moves. The helper has one TypeScript and one SQL form in the
+does not change when the trigger moves. A continuation holds no receipt of its own: its delivery is
+the one its lineage holds (`resolveRunOccurrenceDelivery`, one recursive read). The answer is typed:
+`found`, `none` (no receipt anywhere in a sound ancestry, compared with the target as before) or
+`invalid` (a loop, another thread, agent, organisation, trigger or principal, or a missing receipt),
+which every caller refuses and never compares with the target. The helper has one TypeScript and one SQL form in the
 shared contract. `sentry-triage-scope.ts` and `private-agent-placement.ts` stay as they are: the
 first only admits project channels and the second already admits the whole home.
 
@@ -311,6 +315,8 @@ AgentConversationRecord.source: {
 resolveAgentDirectRoom(db, { channelId, agentId }): Promise<{ personUserId: string } | null>
 triggerReportThreadId(trigger): string | null
 isOccurrenceThread({ trigger, delivery, run }): boolean      // and occurrenceThreadSql(...)
+resolveRunOccurrenceDelivery(db, { runId, agentId, threadId, organizationId })
+  : Promise<{ kind: 'found'; runThreadId: string | null } | { kind: 'none' } | { kind: 'invalid' }>
 openTriggerConversation(tx, { agentId, channelId, name, personUserId }): Promise<{ threadId: string }>
 ensureBoundConversation(tx, { channelId, agentId, personUserId, kind, projectId?, workflowInstallationId? })
 listConversationSources(db, { viewer, threadId | channelId }): Promise<{ id, kind, name, threadId, projectId }[]>

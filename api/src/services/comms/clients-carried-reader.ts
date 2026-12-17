@@ -1,6 +1,7 @@
 import { extractTriggerEffectiveUserId, extractTriggerLaunchOrigin } from '@nessie/runtime'
 import { CLIENTS_CARRIED_PERSON_REFUSED, type CommsContactAgentRequest } from '@nessie/schemas'
-import { agentHoldsCommsChannelAccess, carriedAuthorityHolds, resolveRunOccurrenceDelivery } from '@nessie/team-admin'
+import { agentHoldsCommsChannelAccess, carriedAuthorityHolds, occurrenceDeliveryOf,
+  resolveRunOccurrenceDelivery } from '@nessie/team-admin'
 import { isOccurrenceThread } from '@nessie/team-admin/agent-source-conversation'
 
 import type { RouteDeps } from '../../routes/types.js'
@@ -42,8 +43,10 @@ export const carriedClientsReader = async (
   // names the target.
   const occurrence = trigger ? await resolveRunOccurrenceDelivery(deps.prisma, { runId: request.runId,
     agentId: request.agentId, threadId: input.threadId, organizationId }) : null
-  if (!trigger || trigger.agentId !== request.agentId
-    || !isOccurrenceThread({ trigger, delivery: occurrence, run: { threadId: input.threadId } })
+  // A rejected ancestry is refused; it never falls back to the target.
+  if (!trigger || !occurrence || occurrence.kind === 'invalid' || trigger.agentId !== request.agentId
+    || !isOccurrenceThread({ trigger, delivery: occurrenceDeliveryOf(occurrence),
+      run: { threadId: input.threadId } })
     || !trigger.enabled || trigger.status !== 'active' || trigger.agent?.organizationId !== organizationId
     || (trigger.type !== 'scheduled' && trigger.type !== 'interval')) return false
   const origin = extractTriggerLaunchOrigin(trigger.config)

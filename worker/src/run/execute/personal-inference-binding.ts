@@ -107,8 +107,8 @@ export const resolvePersonalInferenceBinding = async (
       const grant = await readPersonalAutomationGrant(deps.prisma, { automationId: root.triggerId, principal,
         agentId, rootThreadId: root.threadId, rootChannelId: root.thread.channel.id,
         // The receipt through the root's lineage: a continuation holds none of its own (D1).
-        rootOccurrenceThreadId: (await resolveRunOccurrenceDelivery(deps.prisma, { runId: root.id, agentId,
-          threadId: root.threadId, organizationId: context.channel.organizationId }))?.runThreadId ?? null,
+        rootOccurrence: await resolveRunOccurrenceDelivery(deps.prisma, { runId: root.id, agentId,
+          threadId: root.threadId, organizationId: context.channel.organizationId }),
         backgroundConsentRevision: model.personalBackgroundConsentRevision ?? null,
         binding: { inferenceSource: source.data, bindingId: binding.id, bindingRevision: binding.revision,
           hostId: host.id, modelName: model.name, modelDigest: model.manifestDigest } })
