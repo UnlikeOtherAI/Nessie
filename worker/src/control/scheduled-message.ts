@@ -73,7 +73,9 @@ export const deliverScheduledMessage = async (
 /**
  * Retryable, idempotent realtime publishing outbox; restricted messages carry
  * no preview. A reply announces as `message.reply` with its root's reply
- * metadata as it is now, as every reply writer does.
+ * metadata as it is now, as every reply writer does — except a restricted
+ * reply, whose counts are metadata of a withheld row: only its readers refetch
+ * them (`deepwater-announce.ts`, the run executor's rule).
  */
 export const publishScheduledMessage = async (
   prisma: PrismaClient, publisher: MessageEnvelopePublisher, messageId: string,
@@ -97,7 +99,7 @@ export const publishScheduledMessage = async (
       restricted: message.basisScopes.length > 0 },
     ...(root ? { rootMessageId: root.id } : {}),
   }, { idempotencyKey: key, timestamp: message.createdAt.toISOString() })
-  if (!root) return
+  if (!root || message.basisScopes.length > 0) return
   await publisher.publishWs(scopes, {
     event: 'message.reply.meta',
     idempotencyKey: `${key}:meta`,
