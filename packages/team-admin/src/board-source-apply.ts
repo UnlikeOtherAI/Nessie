@@ -349,6 +349,8 @@ export const applyInboundItemInTransaction = async (
       data: {
         organizationId: source.organizationId,
         projectId: source.projectId,
+        importedSourceId: currentSource.id,
+        importedRepositoryId: currentSource.provider === 'github' ? item.repositoryId : undefined,
         boardId,
         priority: 'medium',
         ...base,

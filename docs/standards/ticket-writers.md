@@ -20,20 +20,34 @@ An isolated project has no stock T3 route. The external launch contract accepts 
 options but cannot attest to confinement. A separate worktree, command allowlist or approval
 prompt does not confine host reads. The ordinary non-isolated journey remains below.
 
-A manually created ticket inherits the project's sole verified repository. The setup
+Only a manual ticket inherits the project's sole verified repository. On import GitHub issue
+nodes supply their immutable repository IDs. The first import pins the board source and
+repository on the task. Legacy imports without that evidence, interrupted links and
+repositories replaced at the same slug cannot obtain a credential. The setup
 verification ticket ID identifies the webhook test. Other tickets need the same owning team
 and project. Conflicting external board links, repository triggers, retained delivery receipts,
 prior writer repositories or a second verified repository block credential delivery.
 The Computer, its sibling Dev environments and repository are reserved across teams.
 The broker rechecks its registered route, original targets, parent run and retained project
 links when admitting and offering a queued launch. Opaque T3 labels alone cannot prove
-repository identity. Never register a second unmanaged copy of a client repository.
+repository identity. The API and worker share the operator's existing
+`NESSIE_TICKET_WORKSPACES_FILE`. Bind an exact T3 project and Computer to the verified
+forge host and numeric ID. Add `t3EnvironmentId` for an opaque broker environment that
+differs from the Dev environment UUID. Keep this file under trusted operator control.
+The broker checks the original selection against the current verified webhook. Unknown
+selections in an isolated organisation and unresolved registered workspaces are refused.
+An existing worktree path cannot establish repository identity. Launch scope is retained
+on the command receipt and rechecked before offer. Enrollment drains remote offers,
+including unknown outcomes, until rejection or confirmed session closure. Never register
+an unmanaged copy of a client repository.
 
 ### Provision a project
 
 1. Drain previous sessions, commands and writers, including any reviewer, before enrollment
    or rotation. Upgrade all API, worker and Computer replicas. Connect the repository webhook
    and verify it. Register the dedicated Dev environment and select its Computer.
+   Each isolated project requires a separate bound Computer with exactly one root.
+   Local unbound pairings cannot supply fresh session execution permits.
 2. Follow the [Computer root contract](../../executor/docs/ticket-isolation.md). Use a
    dedicated credential-free OS account. Same-account processes outside the namespace
    can read keys and process data. Install the two fixed egress sockets. Use a dedicated

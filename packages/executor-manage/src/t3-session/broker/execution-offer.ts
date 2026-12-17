@@ -46,6 +46,10 @@ export async function prepareT3ExecutionOffer(tx: Prisma.TransactionClient,
     Date.parse(admission.deadline)))
   requireT3(expiresAt > new Date(), 'T3_EXECUTION_GRAPH_EXPIRED')
   await consumeT3OperationAdmission(tx, admission)
+  requireT3(row.commandId, 'T3_OPERATION_UNBOUND')
+  const marked = await tx.executorT3CommandReceipt.updateMany({ where: { executorId: row.executorId,
+    environmentId: row.environmentId, commandId: row.commandId }, data: { launchOfferedAt: new Date() } })
+  requireT3(marked.count === 1, 'T3_OPERATION_UNBOUND')
   await tx.executorT3Relay.update({ where: { executorId_environmentId_correlationId: {
     executorId: row.executorId, environmentId: row.environmentId, correlationId: row.correlationId } }, data: {
     state: 'offered', expiresAt, ...(!saved ? { requestCiphertext: encryptExecutorCommandJson(deps.encryptionKeyRing,

@@ -17,7 +17,7 @@ Git helper or host-side Git review. Unsupported profiles fail closed. A private 
 blocks host loopback and abstract Unix sockets. Mount only the operator's two fixed-destination
 streams for Git and the model. See the [runtime requirements](../../executor/docs/ticket-isolation.md).
 
-Reserve the entire Computer for isolation. Every root needs an isolation ID. Use a dedicated
+Reserve one Computer with one root and one bound pairing per isolated project. Use a dedicated
 unprivileged OS account with no personal credentials, terminals, other programs or local
 users sharing that identity. A process outside the sandbox with the same UID can read
 recipient keys and process data. A session can inspect its own Git and model credentials,
@@ -25,7 +25,10 @@ including GH_TOKEN, FJ_TOKEN and NESSIE_MODEL_KEY through /proc. Both credential
 short lived, revocable and dedicated to one client. Use reviewed static Codex choices.
 Host sign-in and live model discovery are outside this profile. A status read never starts
 an isolated host. Removing the sealed secret fences starts, sends, questions and status.
-Close and interrupt remain available for cleanup.
+Close and interrupt remain available for cleanup. A recovery host discards queued execution
+before cleanup. Every isolated start and send must renew its bound execution permit.
+Unbound local installations cannot renew permits and refuse these calls. On a headless host
+the process guard forwards the pinned checkout descriptor even without a systemd user unit.
 
 ## Local servers
 

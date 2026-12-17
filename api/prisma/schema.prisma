@@ -7982,6 +7982,8 @@ model ProjectSetupReference {
 }
 
 model Task {
+  importedSourceId String? @map("imported_source_id") @db.Uuid
+  importedRepositoryId String? @map("imported_repository_id")
   ticketWriters DevTicketWriter[]
   briefRevision Int @default(0) @map("brief_revision")
   startGeneration Int @default(0) @map("start_generation")
@@ -9253,6 +9255,8 @@ model ExecutorT3NativeAlias {
 
 /// Broker idempotency, never a substitute for the engine's atomic command receipt.
 model ExecutorT3CommandReceipt {
+  launchScope Json? @map("launch_scope")
+  launchOfferedAt DateTime? @map("launch_offered_at") @db.Timestamptz(6)
   executorId String @map("executor_id") @db.Uuid
   environmentId String @map("environment_id")
   commandId String @map("command_id")
@@ -20987,7 +20991,7 @@ model DevTicketIsolation {
   organizationId String @map("organization_id") @db.Uuid
   teamId         String @map("team_id") @db.Uuid
   environmentId  String @unique @map("environment_id") @db.Uuid
-  machineId      String @map("machine_id") @db.Uuid
+  machineId      String @unique @map("machine_id") @db.Uuid
   revision       String @unique @db.Uuid
   configDigest   String @map("config_digest")
   root           String

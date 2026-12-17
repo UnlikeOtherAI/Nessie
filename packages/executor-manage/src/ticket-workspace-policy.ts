@@ -1,0 +1,35 @@
+import { readFile } from 'node:fs/promises'
+import { RepositorySetupSchema } from '@nessie/schemas'
+import { z } from 'zod'
+
+const id = z.string().uuid()
+const defaultField = z.string().min(1).max(200).refine(value => value.trim() === value)
+const labels = z.array(z.string().regex(/^[\w.+@/-]{1,80}$/)).max(64)
+export const ticketWorkspaceRepository = RepositorySetupSchema.pick({
+  provider: true, host: true, repository: true,
+}).extend({
+  repositoryId: z.string().regex(/^[1-9]\d{0,18}$/), base: z.string().regex(/^[\w-]+(?:\/[\w-]+)*$/),
+  draft: z.boolean(), publisher: z.string().regex(/^[\w.-]{1,128}$/),
+}).strict()
+
+// This is an operator-owned allowlist on the worker, independent of caller input,
+// the personal T3 connection and the webhook setup credential. Never send file paths to T3.
+export const ticketWorkspaceSchema = (field: z.ZodString = defaultField) => z.object({
+  t3EnvironmentId: field.optional(),
+  organizationId: id, teamId: id, projectId: id, environmentId: id, machineId: id, t3ProjectId: field,
+  quotaSources: z.record(field, field).optional(),
+  revision: id, repository: ticketWorkspaceRepository, providers: z.array(field).min(1).max(64), installed: labels,
+  isolation: z.literal('dedicated_branch_only'), publisherTokenFile: z.string().min(1),
+  ticketOrigin: z.string().url().refine(value => {
+    const url = new URL(value)
+    return url.protocol === 'https:' && value === url.origin
+  }),
+}).strict()
+
+export async function readTicketWorkspaces(schema = ticketWorkspaceSchema()) {
+  const path = process.env.NESSIE_TICKET_WORKSPACES_FILE
+  if (!path) return []
+  try {
+    return schema.array().max(512).parse(JSON.parse(await readFile(path, 'utf8')))
+  } catch { throw new Error('Ticket workspace policy is unavailable.') }
+}

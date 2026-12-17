@@ -1,3 +1,6 @@
+import { mkdtemp, writeFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import { createPgSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
@@ -16,7 +19,7 @@ import { fixtureStart } from './dev-ticket-writer.js'
 import type { seedTicketWork, ticketWorkToolContext } from './ticket-work-fixture.js'
 
 export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedTicketWork>>,
-  ctx: ReturnType<typeof ticketWorkToolContext>, taskId: string, environmentId: string) {
+  ctx: ReturnType<typeof ticketWorkToolContext>, taskId: string, environmentId: string, scenario: string) {
   const { prisma } = ctx
   const { organizationId, teamId, projectId, agentId, channelId } = seed
   const scope = { organizationId, teamId, projectId }
@@ -56,6 +59,112 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
     await assert.rejects(provision())
     const revision = await prisma.executorCapabilityRevision.create({ data: { executorId: machine.id, revision: 1,
       descriptor: binding.capabilityRevision.descriptor, signature: 'fixture', localPolicyDigest: configDigest } })
+    if (scenario === 'enrollment lock order') {
+      let attempt: Promise<void> | undefined
+      await prisma.$transaction(async holder => {
+        const [owner] = await holder.$queryRaw<{ pid: number }[]>
+          `SELECT pg_backend_pid() AS pid FROM dev_environments WHERE id=${environmentId}::uuid FOR UPDATE`
+        let ready!: (pid: number) => void
+        const waiting = new Promise<number>(resolve => { ready = resolve })
+        attempt = prisma.$transaction(async tx => {
+          const [client] = await tx.$queryRaw<{ pid: number }[]>`SELECT pg_backend_pid() AS pid`
+          ready(client!.pid)
+          await requireIsolationDrain(tx, row)
+        })
+        const pid = await waiting
+        const until = Date.now() + 1200
+        for (;;) {
+          const [blocked] = await holder.$queryRaw<{ waiting: boolean }[]>
+            `SELECT ${owner!.pid}::int = ANY(pg_blocking_pids(${pid}::int)) AS waiting`
+          if (blocked?.waiting) break
+          assert.ok(Date.now() < until, 'provisioner did not wait for Dev admission')
+        }
+        await holder.$queryRaw`SELECT id FROM executors WHERE id=${machine.id}::uuid FOR NO KEY UPDATE NOWAIT`
+      })
+      await attempt
+      return
+    }
+    const rollback = new Error('rollback fixture')
+    if (scenario === 'broker scope and enrollment drain') {
+      const dir = await mkdtemp(join(tmpdir(), 'workspace-'))
+      const prior = process.env.NESSIE_TICKET_WORKSPACES_FILE
+      try {
+        const path = join(dir, 'policy.json')
+        process.env.NESSIE_TICKET_WORKSPACES_FILE = path
+        await assert.rejects(prisma.$transaction(async tx => {
+          const other = await tx.executor.create({ data: { organizationId, pairingTeamId: teamId,
+            pairingOwnerUserId: seed.editorId, status: 'online', scopeKind: 'private', label: 'registered' } })
+          const registered = { executorId: other.id, environmentId: randomUUID() }
+          await tx.executorT3Environment.create({ data: registered })
+          const policy = { ...scope, environmentId, machineId: other.id, revision: randomUUID(),
+            t3EnvironmentId: registered.environmentId, t3ProjectId: 'opaque', providers: ['codex'], installed: [],
+            isolation: 'dedicated_branch_only', publisherTokenFile: '/fixture', ticketOrigin: 'https://example.org',
+            repository: { host: row.host, repository: row.repository, repositoryId: row.repositoryId,
+              provider: 'github', base: 'main', draft: true, publisher: 'fixture' } }
+          await writeFile(path, JSON.stringify([policy]))
+          const commandId = randomUUID(), threadId = randomUUID()
+          const route = { ...registered, commandId }
+          const launch = () => requireUnisolatedLaunch(tx, route, [
+            { kind: 'project', id: 'opaque', scope: 'existing' }, { kind: 'thread', id: threadId, scope: 'create' },
+          ])
+          await tx.devEnvironment.update({ where: { id: environmentId }, data: { machineId: other.id } })
+          const launchScope = await launch()
+          assert.equal(launchScope.binding?.repositoryId, row.repositoryId)
+          const receipt = { ...route, actorReference: {}, fingerprint: 'fixture',
+            fingerprintKeyVersion: 'v1', launchScope }
+          const where = { executorId_environmentId_commandId: route }
+          await tx.executorT3CommandReceipt.create({ data: receipt })
+          await writeFile(path, JSON.stringify([{ ...policy, revision: randomUUID() }]))
+          await assert.rejects(launch(), { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
+          await writeFile(path, JSON.stringify([policy]))
+          await launch()
+          await tx.devEnvironment.update({ where: { id: environmentId }, data: { machineId: machine.id } })
+          await requireIsolationDrain(tx, row)
+          for (const state of ['prepared', 'admitted', 'provider_observed', 'unknown']) {
+            await tx.executorT3CommandReceipt.update({ where, data: { state, launchOfferedAt: new Date(),
+              launchScope: { ...launchScope, projectIds: [randomUUID()] } } })
+            await assert.rejects(requireIsolationDrain(tx, row), /Ticket coding access/)
+          }
+          await tx.executorT3CommandReceipt.update({ where, data: { state: 'rejected' } })
+          await requireIsolationDrain(tx, row)
+          await tx.devTicketIsolation.create({ data: { ...row, secretRef } })
+          await tx.devEnvironment.update({ where: { id: environmentId }, data: { machineId: other.id } })
+          await tx.executorT3CommandReceipt.update({ where, data: { launchScope } })
+          await assert.rejects(launch(), { code: 'T3_ENVIRONMENT_SCOPE_DENIED' })
+          throw rollback
+        }), error => error === rollback)
+      } finally {
+        if (prior === undefined) delete process.env.NESSIE_TICKET_WORKSPACES_FILE
+        else process.env.NESSIE_TICKET_WORKSPACES_FILE = prior
+        await rm(dir, { recursive: true, force: true })
+      }
+      return
+    }
+    if (scenario === 'import provenance') {
+      await assert.rejects(prisma.$transaction(async tx => {
+        await tx.devTicketIsolation.create({ data: { ...row, secretRef } })
+        const connection = await tx.boardSourceConnection.create({ data: { organizationId,
+          ownerUserId: seed.editorId, provider: 'github', externalAccountId: randomUUID() } })
+        const board = await tx.boardSource.create({ data: { organizationId, projectId, connectionId: connection.id,
+          name: 'github', provider: 'github', container: { kind: 'repository', owner: 'fixture', repo: 'client' },
+          containerKey: 'repo:fixture/client', createdByUserId: seed.editorId } })
+        await tx.task.update({ where: { id: taskId }, data: { importedSourceId: board.id,
+          importedRepositoryId: row.repositoryId, externalLink: { create: { organizationId, sourceId: board.id,
+            externalId: 'I_1', externalKey: '#1', externalUrl: 'https://github.com/fixture/client/issues/1' } } } })
+        const launch = () => isolatedTicketPayload(tx, binding, payload, create)
+        const issued = await launch()
+        await isolatedTicketPayload(tx, binding, issued)
+        for (const importedRepositoryId of ['999', null]) {
+          await tx.task.update({ where: { id: taskId }, data: { importedRepositoryId } })
+          await assert.rejects(launch(), /Ticket coding access/)
+          await assert.rejects(isolatedTicketPayload(tx, binding, issued), /Ticket coding access/)
+        }
+        await tx.taskExternalLink.delete({ where: { taskId } })
+        await assert.rejects(launch(), /Ticket coding access/)
+        throw rollback
+      }), error => error === rollback)
+      return
+    }
     await assert.rejects(provision({ root: 'unreviewed' }))
     await assert.rejects(provision({ configDigest: 'sha256:' + 'b'.repeat(64) }))
     await prisma.executorHostSession.create({ data: { executorId: machine.id, sessionId, ownerKey: 'fixture',
@@ -71,15 +180,17 @@ export async function checkTicketIsolation(seed: Awaited<ReturnType<typeof seedT
     await provision()
     await prisma.devTicketIsolation.create({ data: { ...row, secretRef } })
     await assert.rejects(checkLaunch(), /T3_ENVIRONMENT_SCOPE_DENIED/)
-    const rollback = new Error('rollback fixture')
     await assert.rejects(prisma.$transaction(async tx => {
       const other = await tx.executor.create({ data: { organizationId, pairingTeamId: teamId,
         pairingOwnerUserId: seed.editorId, status: 'online', scopeKind: 'private', label: 'other' } })
       const clean = { executorId: other.id, environmentId: randomUUID() }
       await tx.executorT3Environment.create({ data: clean })
       await tx.executorT3Environment.create({ data: { ...clean, environmentId: sibling } })
-      await requireUnisolatedLaunch(tx, clean, [])
       const denied = { code: 'T3_ENVIRONMENT_SCOPE_DENIED' }
+      await assert.rejects(requireUnisolatedLaunch(tx, clean, []), denied)
+      await assert.rejects(requireUnisolatedLaunch(tx, clean, [
+        { kind: 'project', id: 'unlisted-alias', scope: 'existing' },
+      ]), denied)
       await assert.rejects(requireUnisolatedLaunch(tx, { ...clean, environmentId: sibling }, []), denied)
       await assert.rejects(requireUnisolatedLaunch(tx, clean, [], ctx.run.id), denied)
       const target = { kind: 'project' as const, id: projectId, scope: 'existing' as const }

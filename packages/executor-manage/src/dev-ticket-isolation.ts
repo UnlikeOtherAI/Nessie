@@ -25,7 +25,8 @@ type Policy = Omit<DevTicketIsolation, 'secretRef'>
 
 function reviewedProfile(descriptor: unknown, row: Policy) {
   const parsed = ExecutorCodingSessionsFactsSchema.safeParse(object(descriptor) ? descriptor.codingSessions : undefined)
-  return parsed.success && parsed.data.configDigest === row.configDigest && parsed.data.rootNames.includes(row.root)
+  return parsed.success && parsed.data.configDigest === row.configDigest
+    && parsed.data.rootNames.length === 1 && parsed.data.rootNames[0] === row.root
     && !parsed.data.terminalCommands && !parsed.data.existingSessions
     && parsed.data.agents.length === 1 && parsed.data.agents[0] === 'codex'
 }
@@ -58,8 +59,9 @@ export async function currentIsolationTarget(db: Db, row: Policy) {
 async function retainedSourceMatches(db: Db, row: Policy, workId: string) {
   const work = await db.agentTicketWork.findUniqueOrThrow({ where: { id: workId }, select: {
     deliveryReceipt: true, trigger: { select: { config: true } },
-    task: { select: { id: true, organizationId: true, teamId: true, projectId: true, externalLink: {
-      select: { organizationId: true, remoteDeletedAt: true, source: { select: {
+    task: { select: { id: true, organizationId: true, teamId: true, projectId: true,
+      importedSourceId: true, importedRepositoryId: true, externalLink: {
+      select: { organizationId: true, sourceId: true, remoteDeletedAt: true, source: { select: {
         organizationId: true, projectId: true, container: true, provider: true, healthState: true,
       } } } } } },
   } })
@@ -78,7 +80,10 @@ async function retainedSourceMatches(db: Db, row: Policy, workId: string) {
   const trigger = readRepositorySource(work.trigger?.config)
   if (trigger && (!repositoryVerified(trigger) || trigger.teamId !== row.teamId || trigger.projectId !== row.projectId
     || trigger.repositoryId !== row.repositoryId || trigger.host !== row.host)) return false
+  if (task.importedSourceId && !task.externalLink) return false
   if (task.externalLink) {
+    if (task.importedSourceId !== task.externalLink.sourceId
+      || task.importedRepositoryId !== row.repositoryId) return false
     const { source, organizationId, remoteDeletedAt } = task.externalLink
     const repo = source.container
     if (remoteDeletedAt || organizationId !== row.organizationId || source.organizationId !== row.organizationId
@@ -124,8 +129,9 @@ export async function allowsExternalTicketLaunch(db: Db, projectId?: string | nu
 
 export async function requireIsolationDrain(tx: Db, row: Policy) {
   const { projectId, machineId, environmentId } = row
-  await tx.$queryRaw`SELECT id FROM executors WHERE id = ${machineId}::uuid FOR UPDATE`
+  // Same row order as reserveDevThread and devThreadAdmission.
   await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${environmentId}::uuid FOR UPDATE`
+  await tx.$queryRaw`SELECT id FROM executors WHERE id = ${machineId}::uuid FOR UPDATE`
   await tx.$queryRaw`SELECT id FROM projects WHERE id = ${projectId}::uuid FOR UPDATE`
   await tx.$executeRaw`LOCK TABLE dev_ticket_isolations IN SHARE ROW EXCLUSIVE MODE`
   const siblings = await tx.devEnvironment.findMany({ where: { machineId }, select: { id: true } })
@@ -142,6 +148,26 @@ export async function requireIsolationDrain(tx: Db, row: Policy) {
     || await tx.executorHostSession.count({ where: { executorId: machineId, status: { not: 'closed' } } })
     || await tx.executorT3Relay.count({ where: { OR: [{ executorId: machineId }, { environmentId }],
       state: { in: ['offered', 'responding'] }, final: false, expiresAt: { gt: new Date() } } })) return deny()
+  // Offers and enrollment share the policy lock. Durable command receipts outlive relay cleanup.
+  // Unknown outcomes still own the workspace until we have positive evidence of closure.
+  const [running] = await tx.$queryRaw<{ found: number }[]>`SELECT 1 AS found
+    FROM executor_t3_command_receipts c
+    JOIN executors x ON x.id=c.executor_id
+    LEFT JOIN executor_t3_session_sources s ON s.executor_id=c.executor_id AND s.environment_id=c.environment_id
+      AND s.thread_id=c.launch_scope->>'threadId'
+    LEFT JOIN executor_host_sessions h ON h.executor_id=c.executor_id AND h.session_id=s.session_id
+    WHERE c.state <> 'rejected' AND (
+      c.launch_offered_at IS NOT NULL AND (
+        c.executor_id=${machineId}::uuid OR c.environment_id=${environmentId}
+        OR c.launch_scope->'projectIds' ? ${projectId}
+        OR c.launch_scope->'repositories' ? ${row.host.toLowerCase() + '/' + row.repositoryId}
+        OR c.launch_scope->>'binding' IS NULL AND x.organization_id=${row.organizationId}::uuid)
+      OR c.launch_scope IS NULL AND EXISTS (
+        SELECT 1 FROM executor_t3_execution_inspections i WHERE i.executor_id=c.executor_id
+          AND i.environment_id=c.environment_id AND i.challenge->>'commandId'=c.command_id))
+      AND (c.state IN ('prepared','unknown') OR h.status IS DISTINCT FROM 'closed')
+    LIMIT 1`
+  if (running) return deny()
   const [active] = await tx.$queryRaw<{ found: number }[]>`SELECT 1 AS found FROM executor_commands c
     JOIN executor_bindings b ON b.id=c.binding_id
     JOIN agent_ticket_work w ON w.id=b.ticket_work_id

@@ -122,11 +122,14 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     assert.equal(result.success, false)
     assert.match(result.output, /No access/)
   })
-  it('checks project isolation at ticket launch and again at Computer delivery', { timeout: 5000 }, async () => {
-    await grant(true)
-    try { await checkTicketIsolation(seed, ctx, taskId, environmentId) }
-    finally { await grant(false) }
-  })
+  for (const scenario of ['broker scope and enrollment drain', 'import provenance', 'enrollment lock order',
+    'ticket launch and Computer delivery'] as const) {
+    it('checks project isolation at ' + scenario, { timeout: 5000 }, async () => {
+      await grant(true)
+      try { await checkTicketIsolation(seed, ctx, taskId, environmentId, scenario) }
+      finally { await grant(false) }
+    })
+  }
   it('retains a traceable delegated project receipt on the next ticket turn', async () => {
     await grant(true)
     await checkTicketReceipt(ctx, environmentId, taskId, seed.editorId)
