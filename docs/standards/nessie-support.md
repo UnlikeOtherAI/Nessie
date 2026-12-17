@@ -103,3 +103,17 @@ This is the one place a person's words leave their team, and only when they
 press Send or write in their Nessie Support direct message. Each side keeps its
 own copy of the message; neither side can open the other's chats, files or
 tables.
+
+## Checks
+
+- `worker/test/nessie-support-report-offer.test.ts`: who holds the tool, and the
+  one instruction line every agent gets.
+- `worker/test/db/nessie-support-loop.test.ts` (Postgres): offer, home, relay,
+  replay, follow-up and reply, across two organisations.
+- `packages/team-admin/test/uoa-feature-flags.test.ts`: the
+  `inline_customer_support` flag stays on unless UnlikeOtherAuthenticator says
+  `false`.
+- `admin/e2e/nessie-support/run.mjs` (`pnpm --filter @nessie/admin
+  test:e2e:nessie-support`, scripted model, its own Postgres database): the loop
+  in the browser for both people, plus a declined offer. It saves screenshots
+  of each step.
