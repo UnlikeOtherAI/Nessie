@@ -114,6 +114,7 @@ const EXACT_DB_TEST_OWNER = {
 
   // db-boards
   'agent-design-proposal': 'db-boards',
+  'live-verification-recheck': 'db-boards',
   'personal-assistant-board-create': 'db-boards',
   'private-ticket-work': 'db-boards',
 
