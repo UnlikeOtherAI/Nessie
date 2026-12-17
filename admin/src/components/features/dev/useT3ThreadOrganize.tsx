@@ -123,7 +123,8 @@ export function useT3ThreadOrganize(subject: T3OrganizeSubject | null,
   const dialogs = dialog === 'snooze' ? <MomentDialog busy={pending} initial={isSnoozed ? state.snoozedUntil! : choices.in3Hours}
     now={now} onClose={close} onConfirm={snoozedUntil => void submit({ action: 'snooze', snoozedUntil }, true)}
     error={error} words={{ title: t('t3Organize.snoozeDialog.title'),
-      lead: t('t3Organize.snoozeDialog.lead', { title: subject.title }), when: t('t3Organize.snoozeDialog.when'),
+      lead: <span data-nessie-private="t3-session">{t('t3Organize.snoozeDialog.lead', { title: subject.title })}</span>,
+      when: t('t3Organize.snoozeDialog.when'),
       help: t('t3Organize.snoozeDialog.help', { zone: localTimeZone() }), past: t('t3Organize.snoozeDialog.past'),
       confirm: t('t3Organize.snoozeDialog.confirm'), cancel: t('t3Organize.cancel') }} />
     : dialog === 'group' ? <FormDialog open title={t('t3Organize.groupDialog.title')}
@@ -138,7 +139,8 @@ export function useT3ThreadOrganize(subject: T3OrganizeSubject | null,
       }}>
       <FormField label={t('t3Organize.groupDialog.name')} error={name && !parsedName.success
         ? t('t3Organize.groupDialog.required') : undefined}>
-        <Input autoFocus value={name} maxLength={80} onChange={event => setName(event.target.value)} />
+        <Input autoFocus data-nessie-private="t3-group" value={name} maxLength={80}
+          onChange={event => setName(event.target.value)} />
       </FormField>
     </FormDialog> : null
   return { items, pending, dialogs, label }
@@ -148,8 +150,8 @@ export function T3OrganizeButton({ subject, groups, scope }: {
   subject: T3OrganizeSubject; groups: readonly T3ThreadGroup[]; scope: 'list' | 'ticket'
 }) {
   const { items, pending, dialogs, label } = useT3ThreadOrganize(subject, groups, scope)
-  return <div onClick={event => event.stopPropagation()}>
-    <ActionMenuButton items={items} label={label} disabled={pending}
+  return <div data-nessie-private="t3-session-actions" onClick={event => event.stopPropagation()}>
+    <ActionMenuButton items={items} label={label} disabled={pending} privateContent
       className="admin-button admin-button-ghost min-h-11 min-w-11" />
     {dialogs}
   </div>
@@ -160,6 +162,6 @@ export function T3RowOrganizeMenu({ subject, groups, anchor, returnFocusRef }: {
   returnFocusRef: RefObject<HTMLElement | null>
 }) {
   const { items, dialogs, label } = useT3ThreadOrganize(subject, groups, 'list')
-  return <><ContextMenu anchor={anchor.anchor} items={items} label={label} onClose={anchor.close}
+  return <><ContextMenu anchor={anchor.anchor} items={items} label={label} onClose={anchor.close} privateContent
     returnFocusRef={returnFocusRef} />{dialogs}</>
 }

@@ -22,6 +22,7 @@ try {
       await main.getByText('Update cart', { exact: true }).waitFor()
       await actions()
       await page.getByRole('menuitem', { name: 'Group' }).click()
+      assert.equal(await page.getByRole('menu').evaluate(menu => Boolean(menu.closest('[data-nessie-private]'))), true)
       await page.getByRole('menuitemradio', { name: 'Checkout rewrite' }).click()
       const checkout = main.locator('section').filter({ has: page.getByRole('button', { name: /Checkout rewrite/ }) }).last()
       await checkout.getByText('Check webhook logs', { exact: true }).waitFor()

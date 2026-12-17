@@ -63,7 +63,7 @@ function OrganizableRow({ row, now, groups }: { row: UnifiedSessionRow; now: num
   return <li ref={element} data-nessie-private="t3-session" className="flex items-center border-b border-[color:var(--sep)] last:border-b-0"
     {...(pending ? {} : menu.triggerPropsFor(rememberFocus))}>
     <RowControl row={{ ...row, organizing: pending }} now={now} />
-    <ActionMenuButton controller={menu} onOpen={rememberFocus} returnFocusRef={focus} items={items} disabled={pending} label={label}
+    <ActionMenuButton controller={menu} onOpen={rememberFocus} returnFocusRef={focus} items={items} disabled={pending} label={label} privateContent
       className="admin-button admin-button-ghost min-h-11 min-w-11 shrink-0" />
     {dialogs}
   </li>

@@ -82,6 +82,7 @@ type ContextMenuProps = {
   layer?: 'popover' | 'modal'
   /** Where the panel hangs off an element anchor; a pointer anchor always opens below. */
   placement?: PopoverPlacement
+  privateContent?: boolean
 }
 
 const PANEL_CLASS =
@@ -145,6 +146,7 @@ export const ContextMenu = ({
   fallbackFocusRef,
   layer = 'popover',
   placement = 'bottom-start',
+  privateContent,
 }: ContextMenuProps) => {
   const { t } = useTranslation('common')
   const layout = useNavigationLayout()
@@ -416,6 +418,7 @@ export const ContextMenu = ({
         initialFocusRef={firstEnabledNode}
         onClose={onClose}
         open={open}
+        privateContent={privateContent}
         side="bottom"
         size="auto"
         title={label}
@@ -447,6 +450,7 @@ export const ContextMenu = ({
       onKeyDown={onKeyDown}
       open={open}
       placement={placedAnchor?.kind === 'point' ? 'bottom-start' : placement}
+      privateContent={privateContent}
       role="menu"
     >
       {body}

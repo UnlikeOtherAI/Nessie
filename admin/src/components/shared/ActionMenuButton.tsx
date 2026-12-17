@@ -13,6 +13,7 @@ export type ActionMenuButtonProps = {
   label: string
   layer?: 'popover' | 'modal'
   placement?: PopoverPlacement
+  privateContent?: boolean
   controller?: ReturnType<typeof useContextMenu>
   returnFocusRef?: RefObject<HTMLElement | null>
   onOpen?: (button: HTMLButtonElement) => void
@@ -31,6 +32,7 @@ export const ActionMenuButton = ({
   label,
   layer = 'popover',
   placement = 'bottom-end',
+  privateContent,
   controller,
   returnFocusRef,
   onOpen,
@@ -61,6 +63,7 @@ export const ActionMenuButton = ({
         layer={layer}
         onClose={menu.close}
         placement={placement}
+        privateContent={privateContent}
         returnFocusRef={returnFocusRef ?? triggerRef}
       />
     </>

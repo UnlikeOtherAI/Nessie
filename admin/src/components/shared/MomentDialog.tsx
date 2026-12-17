@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { fromLocalInput, toLocalInput } from '../../lib/local-datetime'
 import { Input } from './FormControls'
 import { FormDialog } from './FormDialog'
@@ -6,7 +6,7 @@ import { FormField } from './FormField'
 
 export const MomentDialog = ({ busy, initial, now, onClose, onConfirm, error, words, describe }: {
   busy: boolean; initial: string; now: number; onClose: () => void; onConfirm: (iso: string) => void; error?: string
-  words: { cancel: string; lead: string; title: string; confirm: string; when: string; past: string; help: string }
+  words: { cancel: string; lead: ReactNode; title: string; confirm: string; when: string; past: string; help: string }
   describe?: (iso: string) => string
 }) => {
   const [value, setValue] = useState(() => toLocalInput(initial))

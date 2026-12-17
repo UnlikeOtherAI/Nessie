@@ -69,6 +69,7 @@ type PopoverProps = {
   onKeyDown?: (event: ReactKeyboardEvent<HTMLDivElement>) => void
   open: boolean
   placement?: PopoverPlacement
+  privateContent?: boolean
   role?: PopoverRole
   style?: CSSProperties
 }
@@ -102,6 +103,7 @@ export const Popover = ({
   onKeyDown,
   open,
   placement = 'bottom-start',
+  privateContent = false,
   role = 'dialog',
   returnFocusRef,
   style,
@@ -242,6 +244,7 @@ export const Popover = ({
       <div
         aria-label={label}
         className={className}
+        data-nessie-private={privateContent ? 'overlay' : undefined}
         id={id}
         onKeyDown={onKeyDown}
         ref={panelRef}
