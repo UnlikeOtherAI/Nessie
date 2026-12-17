@@ -42,3 +42,19 @@ runDatabaseTest('SQL and Prisma agree on which messages the feed draws', async (
     }
   })
 })
+
+runDatabaseTest('the partial index names every literal the rule names', async () => {
+  await withSourceRoom(async (prisma) => {
+    // The planner serves `feedVisibleMessageSql` from the partial index only
+    // when the two predicates name the same constants: a kind added to the
+    // rule without a new index silently drops back to scanning a thread.
+    const [index] = await prisma.$queryRaw<Array<{ indexdef: string }>>(Prisma.sql`
+      SELECT indexdef FROM pg_indexes WHERE indexname = 'messages_feed_visible_thread_created_idx'`)
+    assert.ok(index, 'the feed-visible index exists')
+    const rule = feedVisibleMessageSql('m').sql
+    const literals = [...rule.matchAll(/'([^']+)'/g)].map((match) => match[1])
+      .filter((literal) => !['system', 'channelAccess', 'ticketWorkEvent', 'kind'].includes(literal ?? ''))
+    assert.ok(literals.length >= 7, 'the rule writes its constants into the SQL text')
+    for (const literal of literals) assert.ok(index.indexdef.includes(`'${literal}'`), `index names ${literal}`)
+  })
+})

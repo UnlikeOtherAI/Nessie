@@ -23,14 +23,23 @@ const CHANNEL_ACCESS_NOTICES = ['requested', 'requestClosed', 'granted'] as cons
 const ticketWorkEventKinds = (): string[] =>
   TicketWorkThreadEventSchema.options.map((option) => option.shape.kind.value)
 
+/**
+ * Constants written into the SQL text, not bound: the planner uses the partial
+ * index `messages_feed_visible_thread_created_idx` (migration
+ * `20261218050000_agent_conversation_sources`) only when the query's predicate
+ * names the same literals as the index's. A new kind here needs a new index.
+ */
+const sqlLiterals = (values: readonly string[]): Prisma.Sql =>
+  Prisma.raw(values.map((value) => `'${value.replaceAll("'", "''")}'`).join(','))
+
 /** `feedVisibleMessageWhere` over a `messages` row aliased `alias` (default `m`). */
 export const feedVisibleMessageSql = (alias = 'm'): Prisma.Sql => {
   const m = Prisma.raw(alias)
   return Prisma.sql`(
     ${m}.deleted_at IS NULL
     AND (${m}.role <> 'system'
-      OR ${m}.metadata->>'channelAccess' IN (${Prisma.join([...CHANNEL_ACCESS_NOTICES])})
-      OR ${m}.metadata->'ticketWorkEvent'->>'kind' IN (${Prisma.join(ticketWorkEventKinds())}))
+      OR (${m}.metadata ->> 'channelAccess') IN (${sqlLiterals(CHANNEL_ACCESS_NOTICES)})
+      OR ((${m}.metadata -> 'ticketWorkEvent') ->> 'kind') IN (${sqlLiterals(ticketWorkEventKinds())}))
   )`
 }
 

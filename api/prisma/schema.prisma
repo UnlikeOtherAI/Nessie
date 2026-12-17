@@ -3496,12 +3496,14 @@ model Thread {
   /// What kind of workspace this thread is: 'ticket', 'document' or 'event',
   /// computed by Postgres from the marker in `metadata` (a GENERATED column,
   /// docs/plans/2026-12-17-agent-conversation-organisation.md → "Data"); NULL for
-  /// an ordinary conversation. Unsupported so the client can neither write it
-  /// nor select it: read it in SQL as `work_kind`. The database holds a
-  /// GENERATED ALWAYS ... STORED column that Prisma cannot express: never let
-  /// `prisma migrate dev` or `db push` regenerate it as a plain column with a
-  /// default, and change it only in a migration written by hand.
-  workKind                   Unsupported("text")?        @default(dbgenerated("\nCASE\n    WHEN (jsonb_typeof(metadata) <> 'object'::text) THEN NULL::text\n    WHEN (metadata ? 'internalEvent'::text) THEN 'event'::text\n    WHEN ((metadata ? 'triggerId'::text) AND (metadata ? 'taskId'::text)) THEN 'ticket'::text\n    WHEN ((metadata ? 'triggerId'::text) AND (metadata ? 'pageId'::text)) THEN 'document'::text\n    ELSE NULL::text\nEND")) @map("work_kind")
+  /// an ordinary conversation. Read and filter it; never write it (Postgres
+  /// refuses a value for a generated column, so a writer that tries fails
+  /// loudly). Conversation lists filter on it, which is why it is a plain
+  /// `String?` to the client. The database holds a GENERATED ALWAYS ... STORED
+  /// column that Prisma cannot express: never let `prisma migrate dev` or
+  /// `db push` regenerate it as a plain column with a default, and change it
+  /// only in a migration written by hand.
+  workKind                   String?                     @default(dbgenerated("\nCASE\n    WHEN (jsonb_typeof(metadata) <> 'object'::text) THEN NULL::text\n    WHEN (metadata ? 'internalEvent'::text) THEN 'event'::text\n    WHEN ((metadata ? 'triggerId'::text) AND (metadata ? 'taskId'::text)) THEN 'ticket'::text\n    WHEN ((metadata ? 'triggerId'::text) AND (metadata ? 'pageId'::text)) THEN 'document'::text\n    ELSE NULL::text\nEND")) @map("work_kind")
   createdAt                  DateTime                    @default(now()) @map("created_at")
   updatedAt                  DateTime                    @updatedAt @map("updated_at")
   channel                    Channel                     @relation(fields: [channelId], references: [id], onDelete: Cascade)
@@ -6641,6 +6643,8 @@ model AgentTicketWork {
   @@index([triggerId, taskId])
   @@index([taskId, status])
   @@index([agentId, status])
+  /// The Tickets tab: one agent's work in one project.
+  @@index([agentId, projectId])
   @@index([threadId])
   @@index([policyId, status])
   @@index([executorId, status])

@@ -12,16 +12,8 @@ import { Prisma } from '@prisma/client'
  * only about the room's totals.
  */
 
-/**
- * The thread `t` is a workspace: `threads.work_kind`, or a ticket or subject
- * row that owns it — the same markers `notWorkspaceThreadWhere` and
- * `ordinaryConversationRefusal` read.
- */
-const workspaceThreadSql = (t: Prisma.Sql): Prisma.Sql => Prisma.sql`(
-  ${t}.work_kind IS NOT NULL
-  OR EXISTS (SELECT 1 FROM agent_ticket_work w WHERE w.thread_id = ${t}.id)
-  OR EXISTS (SELECT 1 FROM agent_trigger_subject_threads s WHERE s.thread_id = ${t}.id)
-)`
+/** The thread `t` is a workspace: `threads.work_kind` (`notWorkspaceThreadWhere`). */
+const workspaceThreadSql = (t: Prisma.Sql): Prisma.Sql => Prisma.sql`${t}.work_kind IS NOT NULL`
 
 /**
  * The channel `channelId` is an agent's DM with one person, read structurally:
