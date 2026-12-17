@@ -274,6 +274,9 @@ export const useAgentRealtime = (input: {
     if (message.event === 'message.new') {
       if (message.data.agentId) {
         invalidateAgentCaches(message.data.agentId)
+        // A conversation a source opened is listed from its first message, so the
+        // agent's conversation list re-reads when one arrives.
+        void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(message.data.agentId) })
       }
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
       if (message.data.threadId === threadIdRef.current) {
