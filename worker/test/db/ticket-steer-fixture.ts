@@ -97,8 +97,9 @@ export const typedTurn = async (prisma: PrismaClient, s: TicketWorkSeed, room: R
     await prisma.messageBasisScope.create({ data: { messageId: message.id, organizationId: s.organizationId,
       scopeType: 'project', scopeId: randomUUID() } })
   }
+  // Started as its claim stamps it, before setup reads the conversation.
   const run = await prisma.run.create({ data: { agentId: room.agentId, threadId: room.threadId, status: 'running',
-    triggerMessageId: message.id } })
+    startedAt: new Date(), triggerMessageId: message.id } })
   const task = await prisma.task.create({ data: { agentId: room.agentId, organizationId: s.organizationId,
     runId: run.id, title: `run ${run.id.slice(0, 8)}` } })
   const admit = input.admit ?? true
@@ -131,8 +132,8 @@ export const restartOf = async (prisma: PrismaClient, s: TicketWorkSeed, turn: T
   const receipt = await prisma.$transaction((tx) => recordManualStartDelivery(tx, presser,
     { agentId: turn.agentId }, { kind: 'run_restart', actionKey: successorId, subjectId: turn.runId }))
   await prisma.run.create({ data: { id: successorId, triggerDeliveryId: receipt.triggerDeliveryId,
-    agentId: turn.agentId, threadId: turn.threadId, status: 'running', triggerMessageId: turn.messageId,
-    restartOfRunId: turn.runId, replyRootMessageId: original.replyRootMessageId } })
+    agentId: turn.agentId, threadId: turn.threadId, status: 'running', startedAt: new Date(),
+    triggerMessageId: turn.messageId, restartOfRunId: turn.runId, replyRootMessageId: original.replyRootMessageId } })
   const next = { ...turn, runId: successorId }
   return { ...next, context: toolContext(prisma, s, next, claimedPresser) }
 }
@@ -146,7 +147,7 @@ export const continueOf = async (prisma: PrismaClient, turn: Turn, s: TicketWork
   presserId: string): Promise<Turn> => {
   const original = await prisma.run.update({ where: { id: turn.runId }, data: { status: 'completed' } })
   const successor = await prisma.run.create({ data: { agentId: turn.agentId, threadId: turn.threadId,
-    status: 'running', triggerMessageId: turn.messageId, triggerId: original.triggerId,
+    status: 'running', startedAt: new Date(), triggerMessageId: turn.messageId, triggerId: original.triggerId,
     continuationOfRunId: turn.runId, replyRootMessageId: original.replyRootMessageId } })
   const next = { ...turn, runId: successor.id }
   return { ...next, context: toolContext(prisma, s, next, presserId) }
@@ -201,4 +202,5 @@ export const steerInto = async (prisma: PrismaClient, runId: string, messageId: 
 export const NOT_OWN = /Only a message the person typed to you on their own turn/
 export const WROTE_AGAIN =
   /wrote to you more than once in this turn.*Ask them which one to pass on, or point them to the ticket/
+export const CHANGED_MEANWHILE = /edited or deleted while it was being passed on, so nothing was sent/
 export const EDITED = /An earlier version of their message was already passed on.*correction belongs on the ticket/
