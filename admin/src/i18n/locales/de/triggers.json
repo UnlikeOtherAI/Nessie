@@ -172,7 +172,8 @@
     "agentInChannel": "{{agent}} in {{channel}}",
     "agent": "Agent {{id}}",
     "workflowLower": "Workflow {{id}}",
-    "unassigned": "nicht zugewiesen"
+    "unassigned": "nicht zugewiesen",
+    "conversationGone": "Unterhaltung nicht mehr verfügbar"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie konnte nicht prüfen, wer diesen Auslöser autorisiert hat. Autorisieren Sie ihn erneut, damit er weiterläuft.",
@@ -397,7 +398,10 @@
     "enabled": "Aktiviert",
     "cancel": "Abbrechen",
     "creating": "Wird erstellt…",
-    "createTrigger": "Auslöser erstellen"
+    "createTrigger": "Auslöser erstellen",
+    "reportOwn": "Seine Updates erscheinen in einer eigenen Unterhaltung.",
+    "reportHere": "Seine Updates erscheinen in dieser Unterhaltung.",
+    "postHere": "Stattdessen in dieser Unterhaltung posten"
   },
   "machineAccess": {
     "ownerFallback": "die Person, die den Zugriff eingerichtet hat",

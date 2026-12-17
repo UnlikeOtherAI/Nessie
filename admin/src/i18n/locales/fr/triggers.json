@@ -172,7 +172,8 @@
     "agentInChannel": "{{agent}} dans {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "flux de travail {{id}}",
-    "unassigned": "non attribué"
+    "unassigned": "non attribué",
+    "conversationGone": "Conversation plus disponible"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie n’a pas pu vérifier qui a autorisé ce déclencheur. Réautorisez-le pour le relancer.",
@@ -397,7 +398,10 @@
     "enabled": "Activé",
     "cancel": "Annuler",
     "creating": "Création…",
-    "createTrigger": "Créer le déclencheur"
+    "createTrigger": "Créer le déclencheur",
+    "reportOwn": "Ses mises à jour apparaîtront dans une conversation à part.",
+    "reportHere": "Ses mises à jour apparaîtront dans cette conversation.",
+    "postHere": "Publier plutôt dans cette conversation"
   },
   "machineAccess": {
     "ownerFallback": "la personne qui a configuré l’accès",

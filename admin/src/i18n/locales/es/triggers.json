@@ -172,7 +172,8 @@
     "agentInChannel": "{{agent}} en {{channel}}",
     "agent": "agente {{id}}",
     "workflowLower": "flujo de trabajo {{id}}",
-    "unassigned": "sin asignar"
+    "unassigned": "sin asignar",
+    "conversationGone": "La conversación ya no está disponible"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie no pudo verificar quién autorizó este activador. Vuelve a autorizarlo para reanudarlo.",
@@ -397,7 +398,10 @@
     "enabled": "Activado",
     "cancel": "Cancelar",
     "creating": "Creando…",
-    "createTrigger": "Crear activador"
+    "createTrigger": "Crear activador",
+    "reportOwn": "Sus actualizaciones aparecerán en una conversación propia.",
+    "reportHere": "Sus actualizaciones aparecerán en esta conversación.",
+    "postHere": "Publicar en esta conversación en su lugar"
   },
   "machineAccess": {
     "ownerFallback": "la persona que configuró el acceso",

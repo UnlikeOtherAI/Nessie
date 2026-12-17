@@ -13,7 +13,6 @@ import {
   canRunTriggerNow,
   formatRelativeTime,
   formatTimestamp,
-  formatTriggerTarget,
   getRollingStatusLabel,
   getScheduleSummary,
   getTriggerEventNames,
@@ -21,6 +20,7 @@ import {
   type TriggerRegistryMaps,
 } from './trigger-presentation'
 import { useDocumentTriggerFacts } from './document-trigger-facts'
+import { TriggerTargetFact } from './TriggerTargetFact'
 import { useInternalEventFacts } from './internal-event-facts'
 import { EmailTriggerSourceSummary, useEmailTriggerFacts } from './EmailTriggerPresentation'
 import { useTicketTriggerFacts } from './ticket-trigger-facts'
@@ -98,7 +98,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
       {/* Facts: one definition list, no repeated facts */}
       <KeyValueList
         items={[
-          { label: t('facts.target'), value: formatTriggerTarget(trigger, registry) },
+          { label: t('facts.target'), value: <TriggerTargetFact registry={registry} trigger={trigger} /> },
           // Whose access its runs have: why it can, or cannot, read something.
           ...(trigger.agentId && trigger.visibility
             ? [{ label: t('visibility.label'), value: t(visibilityFact) }]

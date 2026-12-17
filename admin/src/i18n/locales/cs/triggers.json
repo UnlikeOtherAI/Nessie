@@ -172,7 +172,8 @@
     "agentInChannel": "{{agent}} v {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "pracovní postup {{id}}",
-    "unassigned": "nepřiřazeno"
+    "unassigned": "nepřiřazeno",
+    "conversationGone": "Konverzace už není k dispozici"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie nemohla ověřit, kdo spouštěč povolil. Znovu ho autorizujte, aby mohl pokračovat.",
@@ -397,7 +398,10 @@
     "enabled": "Zapnuto",
     "cancel": "Zrušit",
     "creating": "Vytváření…",
-    "createTrigger": "Vytvořit trigger"
+    "createTrigger": "Vytvořit trigger",
+    "reportOwn": "Jeho aktualizace se objeví ve vlastní konverzaci.",
+    "reportHere": "Jeho aktualizace se objeví v této konverzaci.",
+    "postHere": "Místo toho psát do této konverzace"
   },
   "machineAccess": {
     "ownerFallback": "osoba, která přístup nastavila",
