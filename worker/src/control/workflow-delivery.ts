@@ -31,16 +31,16 @@ export async function workflowOwnerNotice(db: PrismaClient, actor: AuthorizedAct
     }, select: { id: true } })
     if (!agent) return null
     // The notice's id is derived from the step: an earlier attempt's receipt is
-    // found before asking where to report, so a retry after a move posts once.
+    // found in the person's home before asking where to report, so a retry
+    // after a move posts once. A receipt outside that home conflicts.
+    const general = await ensurePersonalAssistantHomeInTransaction(tx, { organizationId, teamId, userId, agentId: agent.id })
+    if (!await tx.channel.count({ where: { id: general.channelId, organizationId,
+      members: { some: { userId }, every: { userId } } } })) throw new Error('PRIVATE_DESTINATION_REQUIRED')
     const receipt = await tx.message.findUnique({ where: { id: messageId },
       select: { threadId: true, thread: { select: { channelId: true } } } })
-    const home = receipt ? { channelId: receipt.thread.channelId, threadId: receipt.threadId }
-      : await workflowReportConversation(tx, { agentId: agent.id, userId, workflowRunId: runId,
-        home: await ensurePersonalAssistantHomeInTransaction(tx, { organizationId, teamId, userId, agentId: agent.id }) })
-    if (!await tx.channel.count({ where: { id: home.channelId, organizationId,
-      members: { some: { userId }, every: { userId } } } })) {
-      throw new Error(receipt ? 'WORKFLOW_RECEIPT_CONFLICT' : 'PRIVATE_DESTINATION_REQUIRED')
-    }
+    if (receipt && receipt.thread.channelId !== general.channelId) throw new Error('WORKFLOW_RECEIPT_CONFLICT')
+    const home = receipt ? { channelId: general.channelId, threadId: receipt.threadId }
+      : await workflowReportConversation(tx, { agentId: agent.id, userId, workflowRunId: runId, home: general })
     if (!receipt) {
       const metadata: Prisma.InputJsonObject = { workflow: { runId, nodeId, purpose } }
       const href = '/admin/automations/workflows/designer?schema=2&run=' + runId

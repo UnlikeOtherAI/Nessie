@@ -45,12 +45,15 @@ export async function dispatchWorkflowAgent(input: Input): Promise<WorkflowNodeR
       return { state: 'failed', outcome: 'agent_model_unavailable' }
   }
   return db.$transaction(async (tx): Promise<WorkflowNodeResult> => {
+    const home = await resolveAgentConversation(tx, { organizationId, teamId, onBehalfOfUserId: userId, agentId })
+    if (!home) return { state: 'failed', outcome: 'agent_unavailable' }
     // This step's kickoff and run have ids derived from the step: an earlier
-    // attempt's are found before asking where to report, so a retry after a
-    // move finishes in the conversation it started in and posts nothing twice.
-    const inPersonDm = { channel: { organizationId, members: { some: { userId }, every: { userId } } } }
+    // attempt's are found in the person's DM with the agent before asking
+    // where to report, so a retry after a move finishes in the conversation it
+    // started in and posts nothing twice. One elsewhere is not this step's home.
+    const inHome = { channelId: home.channelId }
     const prior = await tx.run.findFirst({
-      where: { agentId, triggerMessageId: messageId, thread: inPersonDm },
+      where: { agentId, triggerMessageId: messageId, thread: inHome },
       select: { id: true, status: true, outcomeModel: true },
     })
     if (prior) {
@@ -59,11 +62,12 @@ export async function dispatchWorkflowAgent(input: Input): Promise<WorkflowNodeR
       if (prior.status === 'failed' || prior.status === 'cancelled') return { state: 'failed', outcome: prior.status, output }
       return { state: 'waiting', outcome: 'agent_running', output }
     }
-    const receipt = await tx.message.findFirst({ where: { id: messageId, thread: inPersonDm },
+    const receipt = await tx.message.findUnique({ where: { id: messageId },
       select: { threadId: true, thread: { select: { channelId: true } } } })
-    const home = await resolveAgentConversation(tx, { organizationId, teamId, onBehalfOfUserId: userId, agentId })
-    if (!home) return { state: 'failed', outcome: 'agent_unavailable' }
-    const { channelId, threadId } = receipt ? { channelId: receipt.thread.channelId, threadId: receipt.threadId }
+    if (receipt && receipt.thread.channelId !== home.channelId) {
+      return { state: 'failed', outcome: 'private_destination_required' }
+    }
+    const { channelId, threadId } = receipt ? { channelId: home.channelId, threadId: receipt.threadId }
       : await workflowReportConversation(tx, { home, agentId, userId, workflowRunId: input.workflow.runId })
     const channel = await tx.channel.findFirst({
       where: { id: channelId, organizationId, archivedAt: null, deletedAt: null, type: 'dm',
