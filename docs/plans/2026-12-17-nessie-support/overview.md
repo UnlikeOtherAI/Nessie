@@ -18,9 +18,9 @@ team shown. We reply from the Inbox, and they read it in their own team as
    agent's description. The person edits it and presses **Send** or
    **Don't send**. Under the field the card lists everything that goes with
    it: name, email, team, company, the agent's name, device and Nessie version.
-3. **Sent.** The card says **Reported to Nessie Support** and links to a new
-   private chat, **Nessie Support**, in that person's sidebar. The report is
-   its first message.
+3. **Sent.** The card says **Reported to Nessie Support**, that they will
+   reply as soon as possible, and links to a new private chat, **Nessie
+   Support**, in that person's sidebar. The report is its first message.
 4. **The reply.** It arrives in that chat as Nessie Support, with the usual
    unread badge and alert. The card changes to **They replied** with **Read
    the reply**. The person can write back there at any time.
@@ -56,8 +56,11 @@ agent behaviour prompt, voice context, delegates and history lookup. Draft:
 ## What we see
 
 - **Clients Inbox.** The report is an ordinary conversation on a new channel,
-  Nessie Support. Beside it: name, the **Nessie customer** tag, team, company,
+  Nessie Support. Beside it: name, the **Internal contact** tag, team, company,
   email, and what came with the report.
+- **Straight away.** Every new report, and every answer from the person, rings
+  the bell and sends a push to the channel's managers, so we can reply as soon
+  as possible.
 - **Replying.** The composer says "Jana sees this as Nessie Support". Our Inbox
   keeps the name of whoever wrote it; the person never sees that name.
 - **Nessie customers.** A contact list in Clients, one row per person, with the
@@ -75,7 +78,8 @@ agent behaviour prompt, voice context, delegates and history lookup. Draft:
 | Our channel | Clients conversations, Inbox, tickets | `CommsEndpointProvider.nessie`, live only where `NESSIE_SUPPORT_ENDPOINT_ID` names our endpoint |
 | Our reply | `sendCommsWebReply`: the same claim, limits and fences, with no outside provider to call | Delivery into the person's Nessie Support chat |
 | Nessie Support chat | The external-agent direct message (`externalAgentHomeKey`): private, one per person per team, no inference | A `nessie-support` entry, and a relay that takes what they type or attach to our Inbox without starting a run |
-| CRM | `website-chat-crm-capture.ts`: find the person by email or create them, log the activity, link the contact. `addContactListMembers` for the list. | Company affiliation and a team field, written by the same job; a Team column on the list |
+| CRM | `website-chat-crm-capture.ts`: find the person by email or create them, log the activity, link the contact. `addContactListMembers` for the list. | The **internal contact** mark (an `internal` choice on the CRM's `source` field, written the way `inbound` is), company affiliation and a team field, all by the same job; a Team column on the list |
+| Alerts | `clients_attention` bell rows and the `pushClientsAttention` switch ([user alerts](../../standards/user-alerts.md)) | A new cause: a Nessie Support report or answer waiting for us |
 
 **One chat per person per team is one thread in our Inbox.** A new report while
 that conversation is open joins it. After **Resolve**, the next one opens a new
@@ -91,19 +95,18 @@ GitHub issue mirror (`NESSIE_GITHUB_*`) is removed. The same actions ship as
 MCP and page tools. The text passes through the `system_tool_feedback` secret
 scanner, and only error codes go with it, never tool output.
 
-## Two rules this touches
+## Decisions
 
-1. **Our CRM will hold a name and email that UnlikeOtherAI sign-in owns.** The
-   identity rule forbids products from keeping a second server-side copy of SSO
-   profiles. This design treats it as customer contact data that the person
-   chose to send, as if they had emailed support. It lives in DeepCRM only, is
-   keyed to the UOA subject, is refreshed from UOA when they write again, and
-   is never used for sign-in or access. Nessie's own tables keep only the UOA
-   reference. **This needs Ondrej's explicit yes.**
-2. **Something now crosses between teams**, which `AGENTS.md` otherwise forbids.
-   It crosses only when a person presses Send. Each side gets a copy of the
-   message and neither can open the other's chats, files or tables. The
-   exception is written into `AGENTS.md`'s team rule when this ships.
+- **Our CRM keeps whatever the report brings** (decided 17 December). It is
+  UnlikeOtherAI's own customer database, and these people are already our
+  customers, so the identity rule about copies of sign-in profiles does not
+  apply to it. Each person is marked as an **internal contact**. Nessie's own
+  tables still keep only the UOA reference.
+- **We reply as soon as possible.** No fixed time is promised.
+- **Something now crosses between teams**, which `AGENTS.md` otherwise forbids.
+  It crosses only when a person presses Send. Each side gets a copy of the
+  message and neither can open the other's chats, files or tables. The
+  exception is written into `AGENTS.md`'s team rule when this ships.
 
 ## Build order
 
@@ -128,17 +131,16 @@ Each step ships with its translations and nessie.works/docs section.
 A first-time user (a briefed agent) read every state at desktop and phone
 width. Changed because of it: the card lists everything that is sent, the draft
 no longer claims things nobody said, teammates' view is defined, the cards after
-the offer say "Nessie Support" like the chat does, and the CSV is a file instead
-of a name in a sentence.
+the offer say "Nessie Support" like the chat does, the sent card says when to
+expect an answer, and the CSV is a file instead of a name in a sentence.
 
 Not changed:
 
 - **Show our person's name in the reply.** The brief is to reply as Nessie
   Support.
-- **Promise a reply time.** We have not agreed one.
 - **Link the reporter's table or file in our Inbox.** That would open their
   team's data to us. The person can attach a file in the chat.
-- **Drop the "Nessie customer" tag.** Our Inbox also holds people who are not
-  Nessie customers.
+- **Drop the customer tag.** Our Inbox also holds people who are not Nessie
+  customers; the tag now reads **Internal contact**.
 - **Conversation list and status in the Inbox.** They exist today; the mock-up
   shows only what is new.

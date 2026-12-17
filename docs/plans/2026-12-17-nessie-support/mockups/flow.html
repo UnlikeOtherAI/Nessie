@@ -132,7 +132,7 @@ const card = () => {
     <div class="acts"><button class="btn p" data-do="send" ${s.draft.trim() ? '' : 'disabled'}>Send</button><button class="btn" data-do="no">Don’t send</button></div></div>`
   return `<div class="card"><div class="ct"><b>Reported to Nessie Support</b><span class="pill ${replied() ? 'new' : 'ok'}">${replied() ? 'They replied' : 'Sent'}</span></div>
     <p class="sent">${esc(s.log[0].text.split(/\n/)[0])}</p>
-    <div class="acts"><button class="btn" data-do="open-support">${replied() ? 'Read the reply' : 'Open Nessie Support'}</button>${replied() ? '' : '<span class="fine" style="margin:0">Their answer comes to your Nessie Support chat.</span>'}</div></div>`
+    <div class="acts"><button class="btn" data-do="open-support">${replied() ? 'Read the reply' : 'Open Nessie Support'}</button>${replied() ? '' : '<span class="fine" style="margin:0">They will reply as soon as possible, in your Nessie Support chat.</span>'}</div></div>`
 }
 
 const side = (on) => `<nav class="side" aria-label="Channels"><div class="team"><i style="background:#b45309">D</i>Design, Acme</div>
@@ -155,13 +155,13 @@ const screens = {
     <div class="feed">${s.log.map((m) => `<div class="grp ${m.from === 'us' ? 'out' : ''}"><div class="bub">${esc(m.text)}</div><small>${m.from === 'us' ? `Ondrej, as Nessie Support · ${m.at}` : m.at}</small></div>`).join('')}</div>
     <p class="as">Jana sees this as <b>Nessie Support</b></p>
     <div class="box"><textarea rows="4" id="reply" data-bind="reply" placeholder="Reply to Jana" aria-label="Reply to Jana">${esc(s.reply)}</textarea><button class="btn p" data-do="reply" ${s.reply.trim() ? '' : 'disabled'}>Send</button></div></div>
-    <aside class="det" aria-label="Customer details"><div class="p">${av('jana', 'l')}<div><b>Jana Nováková</b><span class="pill">Nessie customer</span></div></div>
+    <aside class="det" aria-label="Customer details"><div class="p">${av('jana', 'l')}<div><b>Jana Nováková</b><span class="pill">Internal contact</span></div></div>
     <section><dl><dt>Team</dt><dd>Design</dd><dt>Company</dt><dd>Acme</dd><dt>Email</dt><dd>jana@acme.example</dd></dl></section>
     <section><h4>Sent with the report</h4><dl><dt>Agent</dt><dd>Scout</dd><dt>Nessie</dt><dd>Web, build 4f2a1c9</dd><dt>Device</dt><dd>Chrome, Windows</dd></dl></section>
     <button class="link" style="justify-self:start" data-view="crm">Open in CRM</button></aside></div>`
     : '<div class="app" style="grid-template-columns:1fr"><div class="empty"><b>No reports yet</b><span>Go to Jana’s team chat and send one.</span></div></div>',
 
-  crm: () => `<div class="crm"><div class="head"><div class="sp"><h3>Nessie customers</h3><small>Everyone who has written to Nessie Support. Open a person to see their conversations.</small></div></div>
+  crm: () => `<div class="crm"><div class="head"><div class="sp"><h3>Nessie customers</h3><small>Everyone who has written to Nessie Support, marked as internal contacts. Open a person to see their conversations.</small></div></div>
     <table class="tbl"><thead><tr><th>Name</th><th>Team</th><th class="hide">Email</th><th>Last wrote</th></tr></thead><tbody>
     ${s.log.length ? `<tr class="hit"><td><span class="n">${av('jana', 's')}Jana Nováková</span></td><td>Design<small>Acme</small></td><td class="hide">jana@acme.example</td><td>Just now</td></tr>` : ''}
     <tr><td><span class="n">${av('pk', 's')}Petr Kolář</span></td><td>Sales<small>Northwind</small></td><td class="hide">petr@northwind.example</td><td>Tuesday</td></tr>
