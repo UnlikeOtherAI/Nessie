@@ -14,8 +14,11 @@ import {
  * Asking the provider itself, live, for items Nessie has not mirrored.
  *
  * The mirror is still the model: §5 rejected live query-through as the way to
- * fill a board and this does not revive it — nothing here is written to a
- * `Task`, and no board reads it. It answers the question the mirror
+ * fill a board and this does not revive it — nothing here creates tickets or
+ * edits ticket content, and no board reads it. The sole write is filling a
+ * missing original GitHub `importedRepositoryId` once on an already-imported
+ * active ticket when search is the first call that resolves the repository ID.
+ * It answers the question the mirror
  * structurally cannot: an item outside the sync window, in a state the mapping
  * drops, or simply newer than the last sweep is invisible locally, and before
  * this the only honest answer was "I cannot see it".
@@ -68,6 +71,55 @@ const reasonFor = (error: unknown): string => {
     return 'this deployment has no adapter configured for that provider'
   }
   return error instanceof Error ? error.message : 'the provider could not be reached'
+}
+
+type LinkedSearchTask = {
+  sourceId: string
+  externalId: string
+  taskId: string
+  task: {
+    importedSourceId: string | null
+    importedRepositoryId: string | null
+    board: { archivedAt: Date | null } | null
+    project: { archivedAt: Date | null } | null
+  }
+}
+
+const backfillRecoveredGitHubRepositoryIds = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  found: { source: { id: string; provider: string }; item: { externalId: string; repositoryId?: string } }[],
+  linkByKey: Map<string, LinkedSearchTask>,
+): Promise<void> => {
+  const seen = new Set<string>()
+  for (const { source, item } of found) {
+    if (source.provider !== 'github' || !item.repositoryId) continue
+    const link = linkByKey.get(`${source.id}:${item.externalId}`)
+    if (
+      !link
+      || seen.has(link.taskId)
+      || link.task.importedRepositoryId !== null
+      || link.task.importedSourceId !== source.id
+      || link.task.board?.archivedAt
+      || link.task.project?.archivedAt
+    ) {
+      continue
+    }
+    seen.add(link.taskId)
+    await prisma.task.updateMany({
+      where: {
+        id: link.taskId,
+        organizationId,
+        importedSourceId: source.id,
+        importedRepositoryId: null,
+        AND: [
+          { OR: [{ projectId: null }, { project: { archivedAt: null } }] },
+          { OR: [{ boardId: null }, { board: { archivedAt: null } }] },
+        ],
+      },
+      data: { importedRepositoryId: item.repositoryId },
+    })
+  }
 }
 
 /**
@@ -154,11 +206,24 @@ export const searchRemoteTickets = async (
         externalId: item.externalId,
       })),
     },
-    select: { sourceId: true, externalId: true, taskId: true },
+    select: {
+      sourceId: true,
+      externalId: true,
+      taskId: true,
+      task: {
+        select: {
+          importedSourceId: true,
+          importedRepositoryId: true,
+          board: { select: { archivedAt: true } },
+          project: { select: { archivedAt: true } },
+        },
+      },
+    },
   })
-  const taskByLink = new Map(
-    links.map((link) => [`${link.sourceId}:${link.externalId}`, link.taskId]),
+  const linkByKey = new Map(
+    links.map((link) => [`${link.sourceId}:${link.externalId}`, link]),
   )
+  await backfillRecoveredGitHubRepositoryIds(prisma, input.organizationId, found, linkByKey)
 
   const matches = found
     .map(({ source, item }): RemoteTicketMatch => ({
@@ -174,7 +239,7 @@ export const searchRemoteTickets = async (
       // stores when no identity link resolves, and never a Nessie person.
       assigneeDisplayName: item.assignee?.displayName ?? null,
       updatedAt: item.updatedAt,
-      taskId: taskByLink.get(`${source.id}:${item.externalId}`) ?? null,
+      taskId: linkByKey.get(`${source.id}:${item.externalId}`)?.taskId ?? null,
     }))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, limit)
