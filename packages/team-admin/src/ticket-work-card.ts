@@ -48,6 +48,9 @@ const dataSpan = (text: string | null): string | null => {
 /** A ticket's title as the card and its news show it (`dataSpan`). */
 export const ticketTitleSpan = (title: string | null): string => dataSpan(title) ?? 'an untitled ticket'
 
+/** A ticket's title as its news shows it, or null when it has none: each language names an untitled ticket itself. */
+export const ticketTitleDataSpan = (title: string | null): string | null => dataSpan(title)
+
 /** What the card says, and what the agent later reads it as: never words of the agent's own. */
 export const ticketWorkStartedText = (input: {
   title: string | null

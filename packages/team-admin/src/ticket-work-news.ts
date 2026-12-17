@@ -3,12 +3,15 @@ import { ticketWorkQuestionKey, ticketWorkStuckKey } from '@nessie/executor-mana
 import { derivedUuid, isJsonRecord } from '@nessie/runtime'
 import {
   TICKET_WORK_LIVE_STATUSES, TICKET_WORK_NEWS_METADATA_KEY, UiLanguageSchema,
-  type TicketWorkNews, type TicketWorkNewsEvent, type TicketWorkNewsJobPayload, type UiLanguage,
+  type TicketWorkNews, type TicketWorkNewsJobPayload, type UiLanguage,
 } from '@nessie/schemas'
 
 import { persistAgentNoticeMessage } from './agent-notice-message.js'
-import { ensureTicketWorkCard, lockTicketWorkCard, ticketTitleSpan } from './ticket-work-card.js'
+import { ensureTicketWorkCard, lockTicketWorkCard } from './ticket-work-card.js'
 import { lockTicketWorkRows, type LockedTicketWork } from './ticket-work-card-rows.js'
+import { ticketWorkNewsText } from './ticket-work-news-text.js'
+
+export { MOVED_TICKET_PHRASE, ticketWorkNewsText } from './ticket-work-news-text.js'
 
 /**
  * A piece of ticket work's news: a reply under its card in the project
@@ -28,43 +31,6 @@ type Tx = Prisma.TransactionClient
 /** The news reply's id: one per piece of work and occurrence. */
 export const ticketWorkNewsMessageId = (workId: string, key: string): string =>
   derivedUuid(['ticket-work-news', workId, key])
-
-const englishMerged = (ticket: string, href: string) => `Moved ${ticket} to Done after the [pull request](${href}) merged.`
-const mergedNotice: Record<UiLanguage, (ticket: string, href: string) => string> = {
-  'en-GB': englishMerged,
-  'en-US': englishMerged,
-  cs: (ticket, href) => `Po sloučení [pull requestu](${href}) je ${ticket} ve sloupci Hotovo.`,
-  de: (ticket, href) => `${ticket} steht nach dem Merge des [Pull Requests](${href}) in der Spalte „Erledigt“.`,
-  es: (ticket, href) => `${ticket} está en la columna de completados tras la fusión de la [pull request](${href}).`,
-  fr: (ticket, href) => `${ticket} est passé dans la colonne Terminés après la fusion de la [pull request](${href}).`,
-  it: (ticket, href) => `${ticket} è nella colonna Completati dopo il merge della [pull request](${href}).`,
-}
-
-/** How news names a ticket that moved to a project its reader cannot open: no ticket text. */
-export const MOVED_TICKET_PHRASE = 'a ticket that moved to another project'
-
-/**
- * What each piece of news says. `title` null with `ticketReadable` false names
- * the ticket only as one that moved away, and a merge then carries no link.
- */
-export const ticketWorkNewsText = (input: {
-  event: TicketWorkNewsEvent
-  title: string | null
-  ticketReadable: boolean
-  pullRequestUrl: string | null
-  language: UiLanguage
-}): string => {
-  const ticket = input.ticketReadable ? ticketTitleSpan(input.title) : MOVED_TICKET_PHRASE
-  switch (input.event) {
-    case 'question': return `I asked a question on ${ticket} and I'm waiting for an answer on the ticket.`
-    case 'stuck': return `Work on ${ticket} is stuck until a person looks at it. The ticket says why.`
-    case 'finished': return `Finished work on ${ticket}.`
-    case 'cancelled': return `Stopped work on ${ticket}.`
-    case 'merged': return input.pullRequestUrl && input.ticketReadable
-      ? mergedNotice[input.language](ticket, input.pullRequestUrl)
-      : `Finished work on ${ticket}: its pull request merged.`
-  }
-}
 
 /** Hosted identity and its preferences belong to UOA: a local preference is read only in local mode. */
 const localLanguage = async (tx: Tx, userId: string): Promise<UiLanguage> => {
@@ -132,7 +98,7 @@ export const postTicketWorkNews = async (
       title: card.ticketReadable ? locked.task.title : null,
       ticketReadable: card.ticketReadable,
       pullRequestUrl: locked.work.pullRequestUrl,
-      language: input.event === 'merged' ? await localLanguage(tx, card.personUserId) : 'en-GB',
+      language: await localLanguage(tx, card.personUserId),
     }),
     basis: card.basis,
     privateSources: [],
