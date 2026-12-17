@@ -297,7 +297,7 @@
     },
     "alsoHere": {
       "title": "Sem také posílá",
-      "description": "Další věci, které do této konverzace posílají aktualizace."
+      "description": "Aktualizace, které do této konverzace nastavili jiní lidé nebo tým."
     }
   },
   "triggerStatus": {

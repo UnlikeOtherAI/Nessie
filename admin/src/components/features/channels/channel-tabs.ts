@@ -96,17 +96,19 @@ export const isConversationTodosTabAvailable = (
 ): boolean => Boolean(conversationAgent?.todosEnabled)
 
 //
-// The person of an agent DM also has the tab in a conversation something
-// reports into (`ownBoundConversation`): there it lists what reports here,
-// the triggers they set up read-only and any other source by its kind
-// (docs/plans/2026-12-17-agent-conversation-organisation.md → Doors).
+// The person of an agent DM also has the tab in any conversation of it but
+// General (`ownDmConversation`): there it lists what reports here, the
+// triggers they set up read-only and any other source by its kind
+// (docs/plans/2026-12-17-agent-conversation-organisation.md → Doors). A
+// one-off or a manual trigger gives the conversation no source, yet the
+// server lets them read it, so a source is not required.
 export const isConversationTriggersTabAvailable = (input: {
   conversationAgent: AgentRecord | null
   isOrganizationAdmin: boolean
-  ownBoundConversation?: boolean
+  ownDmConversation?: boolean
 }): boolean =>
   input.conversationAgent !== null && holdsTriggers(input.conversationAgent)
-  && (input.isOrganizationAdmin || input.ownBoundConversation === true)
+  && (input.isOrganizationAdmin || input.ownDmConversation === true)
 
 /** The facts a conversation's sections are decided from, off its record. */
 export type SectionConversation = {
@@ -115,16 +117,18 @@ export type SectionConversation = {
 }
 
 /**
- * A conversation of a one-person agent DM that something reports into: its
- * person reads what reports there on the Triggers tab.
+ * A conversation of a one-person agent DM other than its General thread: its
+ * person reads what reports there, and their own triggers, on the Triggers
+ * tab. Not the Personal Assistant's, whose triggers keep their own rule.
  */
-export const isOwnBoundConversation = (input: {
+export const isOwnDmConversation = (input: {
   agentDm: boolean
-  conversation: SectionConversation | null
+  conversation: Pick<SectionConversation, 'isGeneral'> | null
   groupDm: boolean
+  personalAssistant: boolean
 }): boolean =>
-  input.agentDm && !input.groupDm && input.conversation !== null
-  && !input.conversation.isGeneral && input.conversation.source !== null
+  input.agentDm && !input.groupDm && !input.personalAssistant
+  && input.conversation !== null && !input.conversation.isGeneral
 
 /**
  * The project whose ticket work a conversation's Tickets tab lists: a

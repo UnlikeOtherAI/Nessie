@@ -1126,7 +1126,7 @@
     "personalAssistantName": "Osobní asistent",
     "move": {
       "headerAction": "Přesunout aktualizace do nové konverzace",
-      "headerTitle": "Dát tomu, co sem hlásí, vlastní konverzaci",
+      "headerTitle": "Plánované a další automatické aktualizace, které chodí sem, budou místo toho chodit do nové konverzace.",
       "pending": "Přesouvám aktualizace…",
       "failed": "Aktualizace se nepřesunuly.",
       "retry": "Zkusit znovu",

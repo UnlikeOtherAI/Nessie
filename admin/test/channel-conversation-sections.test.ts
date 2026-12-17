@@ -3,14 +3,14 @@ import { describe, it } from 'node:test'
 
 import type { AgentRecord } from '../src/lib/api-client'
 import {
-  CHANNEL_TABS, conversationTicketsProjectId, isConversationTriggersTabAvailable, isOwnBoundConversation,
+  CHANNEL_TABS, conversationTicketsProjectId, isConversationTriggersTabAvailable, isOwnDmConversation,
 } from '../src/components/features/channels/channel-tabs'
 
 /**
  * The sections a conversation of an agent DM has of its own
  * (docs/plans/2026-12-17-agent-conversation-organisation.md → Doors): Tickets
- * on a project conversation, and Triggers for the DM's person where something
- * reports in.
+ * on a project conversation, and Triggers for the DM's person in any of its
+ * conversations but General.
  */
 
 const agent = { agentKind: 'standard', channelIds: [], id: 'agent', name: 'CTO', status: 'idle',
@@ -38,21 +38,27 @@ describe('the Tickets section', () => {
 })
 
 describe('the Triggers section for the DM\'s person', () => {
+  const own = (overrides: Partial<Parameters<typeof isOwnDmConversation>[0]> = {}) => isOwnDmConversation({
+    agentDm: true, conversation: schedule, groupDm: false, personalAssistant: false, ...overrides,
+  })
+
   it('is theirs in a conversation something reports into', () => {
-    const own = isOwnBoundConversation({ agentDm: true, conversation: schedule, groupDm: false })
-    assert.equal(own, true)
+    assert.equal(own(), true)
     assert.equal(isConversationTriggersTabAvailable({
-      conversationAgent: agent, isOrganizationAdmin: false, ownBoundConversation: own,
+      conversationAgent: agent, isOrganizationAdmin: false, ownDmConversation: own(),
     }), true)
   })
 
-  it('is not theirs in a plain chat, General, a group DM or a room', () => {
-    assert.equal(isOwnBoundConversation({ agentDm: true, conversation: chat, groupDm: false }), false)
-    assert.equal(isOwnBoundConversation({ agentDm: true, conversation: { ...schedule, isGeneral: true },
-      groupDm: false }), false)
-    assert.equal(isOwnBoundConversation({ agentDm: true, conversation: schedule, groupDm: true }), false)
-    assert.equal(isOwnBoundConversation({ agentDm: false, conversation: schedule, groupDm: false }), false)
-    assert.equal(isOwnBoundConversation({ agentDm: true, conversation: null, groupDm: false }), false)
+  it('is theirs in a plain chat too: a one-off or manual trigger gives it no source, yet they may read it', () => {
+    assert.equal(own({ conversation: chat }), true)
+  })
+
+  it('is not theirs in General, a group DM, a room, the Personal Assistant or before the record is read', () => {
+    assert.equal(own({ conversation: { ...schedule, isGeneral: true } }), false)
+    assert.equal(own({ groupDm: true }), false)
+    assert.equal(own({ agentDm: false }), false)
+    assert.equal(own({ personalAssistant: true }), false)
+    assert.equal(own({ conversation: null }), false)
     assert.equal(isConversationTriggersTabAvailable({ conversationAgent: agent, isOrganizationAdmin: false }), false)
   })
 })

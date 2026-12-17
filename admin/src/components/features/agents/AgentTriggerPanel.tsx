@@ -1,6 +1,7 @@
 import { Suspense, startTransition, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { ApiClientError } from '@nessie/client-core'
 import {
   useAgentDoneTriggers,
   useAgentTriggerActivity,
@@ -38,7 +39,8 @@ import {
 import { AgentTriggerRow, type AgentTriggerRowActions } from './AgentTriggerRow'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
 import { useConversationSources } from '../../../facades/agents/conversations/conversation-sources'
-import { ConversationSourceList } from './ConversationSourceList'
+import { ConversationSourceList, MoveUpdatesAction } from './ConversationSourceList'
+import type { ConversationMoveDoorway } from '../channels/move-conversation-updates'
 
 // The editor opens on a press, so its code loads then and not with the list
 // (docs/standards/admin/first-load.md). Its two ways in start the load early:
@@ -57,12 +59,17 @@ type AgentTriggerPanelProps = {
   channelId?: string
   threadId?: string
   /**
-   * The reader is the person of this agent DM, in a conversation something
-   * reports into. They read the triggers they set up here, without editing
+   * The reader is the person of this agent DM, in one of its conversations
+   * but General. They read the triggers they set up here, without editing
    * them, and everything else that reports here by its kind
    * (docs/plans/2026-12-17-agent-conversation-organisation.md → Doors).
    */
   ownConversation?: boolean
+  /**
+   * The conversation surface's one "Move updates to a new conversation",
+   * offered again beside what reports here, where the decision is made.
+   */
+  conversationMove?: ConversationMoveDoorway | null
   /**
    * What this surface calls the list, when the tab it sits in does not already
    * say. The agent page's Triggers tab and a conversation's Triggers tab both
@@ -78,14 +85,28 @@ type AgentTriggerPanelProps = {
   doneList?: DoneScheduleList
 }
 
+type TriggerPlace = { channelId?: string; dashboardId?: string; ownConversation?: boolean; threadId?: string }
+
 /**
- * Whose triggers a reader may list here: an owner or admin's, their own on the
- * Personal Assistant, or their own in a conversation of their agent DM.
+ * Who reads an agent's triggers here, and how: an owner or admin manages them;
+ * the Personal Assistant's person, their own on it; the person of a DM with
+ * the agent reads the ones they set up there without managing them, in a
+ * conversation of that DM and on the agent's own page, where the server
+ * answers whether they have such a DM. Null where nothing is read: a
+ * dashboard lists its own schedules, and a room is not a DM of theirs.
  */
-const canListAgentTriggers = (
-  agent: AgentRecord, isOrganizationAdmin: boolean, dashboardId?: string, ownConversation = false,
-): boolean =>
-  (isOrganizationAdmin || agent.agentKind === 'personal_assistant' || ownConversation) && !dashboardId
+const triggerReaderOf = (
+  agent: AgentRecord, isOrganizationAdmin: boolean, place: TriggerPlace,
+): 'manager' | 'personal' | 'dmPerson' | null => {
+  if (place.dashboardId) return null
+  if (isOrganizationAdmin) return 'manager'
+  if (agent.agentKind === 'personal_assistant') return 'personal'
+  return place.ownConversation || (!place.channelId && !place.threadId) ? 'dmPerson' : null
+}
+
+/** The server's no to a reader with no DM of theirs with the agent: then the owner's notice stands. */
+const readRefused = (error: unknown): boolean =>
+  error instanceof ApiClientError && (error.status === 403 || error.status === 404)
 
 /**
  * The paged read of an agent's done one-off schedules, on the terms the panel
@@ -94,12 +115,11 @@ const canListAgentTriggers = (
  */
 export const useAgentDoneSchedules = (
   agent: AgentRecord,
-  options: { dashboardId?: string; enabled?: boolean; ownConversation?: boolean; threadId?: string } = {},
+  options: TriggerPlace & { enabled?: boolean } = {},
 ): DoneScheduleList => {
   const isOrganizationAdmin = useIsOrganizationAdmin()
   return useAgentDoneTriggers(agent.id, {
-    enabled: (options.enabled ?? true)
-      && canListAgentTriggers(agent, isOrganizationAdmin, options.dashboardId, options.ownConversation),
+    enabled: (options.enabled ?? true) && triggerReaderOf(agent, isOrganizationAdmin, options) !== null,
     ...(options.threadId ? { threadId: options.threadId } : {}),
   })
 }
@@ -129,32 +149,35 @@ const quietLinkClass =
  * to this agent and on a draft of its own, so the Automations page's unsent
  * create is never replaced by one begun here. Editing opens the same editor.
  *
- * The trigger routes are an organisation owner's (reads included), so anybody
- * else is told who manages them rather than shown an empty list. On the
- * Personal Assistant, in its own conversation, the routes answer only the
- * reader's own triggers: each runs as its author and posts there.
+ * The trigger routes are an organisation owner's, so anybody else is told who
+ * manages them rather than shown an empty list, unless the server lets them
+ * read their own: on the Personal Assistant, each its author's, and in their
+ * DM with the agent, read-only, each row opening its trigger's page.
  */
 export const AgentTriggerPanel = ({
-  agent, channelId, threadId, dashboardId, title, doneList, ownConversation = false,
+  agent, channelId, threadId, dashboardId, title, doneList, ownConversation = false, conversationMove = null,
 }: AgentTriggerPanelProps) => {
   const { t } = useTranslation('agents')
   const { t: emailText } = useTranslation('triggers')
   const { t: dashboardText } = useTranslation('dashboards')
   const displayName = agentDisplayName(agent, t)
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const listsAgentTriggers = canListAgentTriggers(agent, isOrganizationAdmin, dashboardId, ownConversation)
+  const place: TriggerPlace = { channelId, dashboardId, ownConversation, threadId }
+  const reader = triggerReaderOf(agent, isOrganizationAdmin, place)
+  const listsAgentTriggers = reader !== null
   // What else reports into this conversation; answered for the DM's person alone.
-  const conversationSources = useConversationSources(threadId, ownConversation && !dashboardId)
+  const readsSources = ownConversation && !dashboardId
+  const conversationSources = useConversationSources(threadId, readsSources)
   const agentTriggerQuery = useAgentTriggers(agent.id, listsAgentTriggers)
   const agentTriggers = agentTriggerQuery.data ?? []
-  const sources = useClientsEmailTriggerSources(agent.id, isOrganizationAdmin && !dashboardId
+  const refused = reader === 'dmPerson' && agentTriggerQuery.isError && readRefused(agentTriggerQuery.error)
+  // The Clients email rows are the agent's, not any one conversation's.
+  const sources = useClientsEmailTriggerSources(agent.id, reader === 'manager' && !threadId
     && agent.agentKind !== 'personal_assistant')
   const dashboardTriggers = useDashboardTriggers(dashboardId)
-  const ownDoneList = useAgentDoneSchedules(agent, {
-    enabled: !doneList, ownConversation, ...(dashboardId ? { dashboardId } : {}), ...(threadId ? { threadId } : {}),
-  })
+  const ownDoneList = useAgentDoneSchedules(agent, { ...place, enabled: !doneList })
   const done = doneList ?? ownDoneList
-  const { data: activity = [] } = useAgentTriggerActivity(agent.id, listsAgentTriggers)
+  const { data: activity = [] } = useAgentTriggerActivity(agent.id, listsAgentTriggers && !refused)
   const pause = usePauseTrigger()
   const resume = useResumeTrigger()
   const reauthorize = useReauthorizeTrigger()
@@ -174,7 +197,7 @@ export const AgentTriggerPanel = ({
   const managedSourceSection = showManagedSources
     ? <ManagedRunSourceSection sources={managedSources.data} /> : null
 
-  if (!isOrganizationAdmin && !dashboardId && agent.agentKind !== 'personal_assistant' && !ownConversation) {
+  if (!dashboardId && (reader === null || refused)) {
     const ownerNotice = !managedSourceSection && <p className="text-sm text-[color:var(--tx2)]">
       {t('triggers.ownerCanSee', { name: displayName })}
     </p>
@@ -192,9 +215,11 @@ export const AgentTriggerPanel = ({
       loadingLabel={dashboardText('designer.scheduleLoading')}>{() => null}</QueryState>
   }
 
-  if (!dashboardId && (agentTriggerQuery.isLoading || agentTriggerQuery.isError
-    || sources.isLoading || sources.isError)) {
-    return <QueryState query={agentTriggerQuery.isLoading || agentTriggerQuery.isError ? agentTriggerQuery : sources}
+  // Nothing is said to be here, or not, until every read of it has answered.
+  const unsettled = [agentTriggerQuery, sources, ...(readsSources ? [conversationSources] : [])]
+    .find((query) => query.isLoading || query.isError)
+  if (!dashboardId && unsettled) {
+    return <QueryState query={unsettled}
       errorLabel={emailText('emailReceived.loadError')} loadingLabel={emailText('emailReceived.loading')}>{() => null}</QueryState>
   }
   // The first read of the done list decides whether anything is here at all,
@@ -236,13 +261,17 @@ export const AgentTriggerPanel = ({
   const live = listed.filter(trigger => !trigger.done && !represented.has(trigger.id))
   // A source the list above already shows is not named twice.
   const shownIds = new Set([...listed.map(trigger => trigger.id), ...represented])
-  const otherSources = (conversationSources.data ?? []).filter(source => !shownIds.has(source.id))
+  const otherSources = (conversationSources.data ?? [])
+    .filter(source => source.threadId === threadId && !shownIds.has(source.id))
   const doneRows: DoneScheduleRow[] = dashboardId
     ? listed.filter(trigger => trigger.done).map(trigger => ({ lastOutcome: null, trigger }))
     : done.items
   // Paging past the first page means done schedules exist, whatever this page holds.
   const hasDone = doneRows.length > 0 || (!dashboardId && (done.page > 0 || done.query.isError))
   const readOnly = Boolean(dashboardId) || !isOrganizationAdmin
+  // The DM's person may open the page of every trigger listed to them, and change none.
+  const opensPage = reader === 'dmPerson'
+  const moveAction = conversationMove?.offered ? <MoveUpdatesAction doorway={conversationMove} /> : null
   const marksPrivate = !dashboardId && agent.agentKind !== 'personal_assistant' && agent.visibility !== 'private'
   const groups = groupTriggers(live)
   if (hasDone && !groups.some(group => group.key === 'time')) {
@@ -322,6 +351,8 @@ export const AgentTriggerPanel = ({
                 {t('triggers.seeAutomations')}
               </Link>
             ) : null}
+            {/* Beside the list it is decided from; above, when nothing else is listed. */}
+            {otherSources.length === 0 ? moveAction : null}
           </div>
         ) : null}
       </div>
@@ -348,6 +379,7 @@ export const AgentTriggerPanel = ({
                     agentName={displayName}
                     key={trigger.id}
                     marksPrivate={marksPrivate}
+                    opensPage={opensPage}
                     trigger={trigger}
                     readOnly={readOnly}
                   />
@@ -361,7 +393,7 @@ export const AgentTriggerPanel = ({
                     loadingLabel={emailText('emailReceived.loading')}>{() => null}</QueryState>
                 ) : (
                   <AgentDoneSchedules loading={!dashboardId && done.query.isLoading}
-                    marksPrivate={marksPrivate} openable={!readOnly} rows={doneRows} />
+                    marksPrivate={marksPrivate} openable={!readOnly || opensPage} rows={doneRows} />
                 )}
                 {!dashboardId && !doneList ? <DoneSchedulesPager list={done} /> : null}
               </div>
@@ -370,7 +402,7 @@ export const AgentTriggerPanel = ({
         ))
       )}
 
-      <ConversationSourceList sources={otherSources} />
+      <ConversationSourceList action={moveAction} sources={otherSources} />
 
       {editor ? <AgentScheduleEditor agent={agent} channelId={channelId} threadId={threadId}
         trigger={editor.trigger} email={editor.email}

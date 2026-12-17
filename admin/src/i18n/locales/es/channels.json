@@ -1124,7 +1124,7 @@
     "personalAssistantName": "Asistente personal",
     "move": {
       "headerAction": "Mover las actualizaciones a una conversación nueva",
-      "headerTitle": "Dar a lo que informa aquí una conversación propia",
+      "headerTitle": "Las actualizaciones programadas y otras automáticas que llegan aquí llegarán en su lugar a una conversación nueva.",
       "pending": "Moviendo las actualizaciones…",
       "failed": "Las actualizaciones no se movieron.",
       "retry": "Reintentar",

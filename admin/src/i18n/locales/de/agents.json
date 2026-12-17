@@ -296,7 +296,7 @@
     },
     "alsoHere": {
       "title": "Postet auch hier",
-      "description": "Weitere Quellen, die Updates in diese Unterhaltung senden."
+      "description": "Updates, die andere Personen oder das Team für diese Unterhaltung eingerichtet haben."
     }
   },
   "triggerStatus": {

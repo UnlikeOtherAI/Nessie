@@ -1124,7 +1124,7 @@
     "personalAssistantName": "Personal Assistant",
     "move": {
       "headerAction": "Move updates to a new conversation",
-      "headerTitle": "Give what reports here a conversation of its own",
+      "headerTitle": "Scheduled and other automatic updates that arrive here will arrive in a new conversation instead.",
       "pending": "Moving updates…",
       "failed": "The updates were not moved.",
       "retry": "Try again",

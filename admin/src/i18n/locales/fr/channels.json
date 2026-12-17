@@ -1124,7 +1124,7 @@
     "personalAssistantName": "Assistant personnel",
     "move": {
       "headerAction": "Déplacer les mises à jour vers une nouvelle conversation",
-      "headerTitle": "Donner à ce qui publie ici sa propre conversation",
+      "headerTitle": "Les mises à jour planifiées et les autres mises à jour automatiques qui arrivent ici arriveront plutôt dans une nouvelle conversation.",
       "pending": "Déplacement des mises à jour…",
       "failed": "Les mises à jour n’ont pas été déplacées.",
       "retry": "Réessayer",

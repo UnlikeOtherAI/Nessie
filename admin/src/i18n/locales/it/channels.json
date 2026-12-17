@@ -1124,7 +1124,7 @@
     "personalAssistantName": "Assistente personale",
     "move": {
       "headerAction": "Sposta gli aggiornamenti in una nuova conversazione",
-      "headerTitle": "Dai a ciò che riporta qui una conversazione tutta sua",
+      "headerTitle": "Gli aggiornamenti pianificati e gli altri aggiornamenti automatici che arrivano qui arriveranno invece in una nuova conversazione.",
       "pending": "Spostamento degli aggiornamenti…",
       "failed": "Gli aggiornamenti non sono stati spostati.",
       "retry": "Riprova",

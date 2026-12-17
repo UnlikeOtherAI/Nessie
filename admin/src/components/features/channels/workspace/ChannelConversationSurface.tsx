@@ -253,7 +253,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   // The same derivation the header uses, so the composer and the Join action
   // can never disagree about whether this person is in the room.
   const roomControls = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
-  // One move per surface, whatever shows its menu item and notices.
+  // One move per surface: the header's menu and the Triggers tab press the same one.
   const conversationMove = useConversationMoveDoorway({ activeChannel, activeThreadId, conversationAgent })
   const callerName = activeCall?.startedByDisplayName ?? null
   const canPostHere = roomControls.canPost && !sessionHome && !workThread?.readOnly
@@ -452,6 +452,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     personalAssistantPresences={personalAssistantPresences}
                     currentUserId={me.user.id}
                     ticketsProjectId={ticketsProjectId}
+                    conversationMove={conversationMove}
                     visibleActiveTab={visibleActiveTab}
                     onCreateAgent={onCreateAgent}
                   />

@@ -296,7 +296,7 @@
     },
     "alsoHere": {
       "title": "Publie aussi ici",
-      "description": "Autres éléments qui envoient des mises à jour dans cette conversation."
+      "description": "Mises à jour que d’autres personnes ou l’équipe ont configurées pour arriver dans cette conversation."
     }
   },
   "triggerStatus": {

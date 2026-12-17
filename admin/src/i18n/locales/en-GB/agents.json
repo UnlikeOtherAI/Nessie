@@ -296,7 +296,7 @@
     },
     "alsoHere": {
       "title": "Also posts here",
-      "description": "Other things that send updates to this conversation."
+      "description": "Updates that other people or the team set up to arrive in this conversation."
     }
   },
   "triggerStatus": {

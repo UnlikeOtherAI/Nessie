@@ -1124,7 +1124,7 @@
     "personalAssistantName": "Persönlicher Assistent",
     "move": {
       "headerAction": "Updates in eine neue Unterhaltung verschieben",
-      "headerTitle": "Dem, was hierher berichtet, eine eigene Unterhaltung geben",
+      "headerTitle": "Geplante und andere automatische Updates, die hier ankommen, kommen stattdessen in einer neuen Unterhaltung an.",
       "pending": "Updates werden verschoben…",
       "failed": "Die Updates wurden nicht verschoben.",
       "retry": "Erneut versuchen",

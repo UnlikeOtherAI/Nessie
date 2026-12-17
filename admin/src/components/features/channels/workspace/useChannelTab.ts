@@ -7,7 +7,7 @@ import { useAgentDmHasConversations } from './useAgentDmHasConversations'
 import {
   CHANNEL_TABS, conversationListStyle, conversationTicketsProjectId, isAgentsTabAvailable, isConversationsColumnShown,
   isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable,
-  isOwnBoundConversation, resolveConversationAgent, type ChannelTab,
+  isOwnDmConversation, resolveConversationAgent, type ChannelTab,
 } from '../channel-tabs'
 
 // Which section of a conversation is showing, in one place.
@@ -156,7 +156,8 @@ export const useChannelTab = ({
   const triggersTabAvailable = managedTriggersTabAvailable || isConversationTriggersTabAvailable({
     conversationAgent,
     isOrganizationAdmin,
-    ownBoundConversation: isOwnBoundConversation({ agentDm, conversation, groupDm: activeChannel?.isGroupDm === true }),
+    ownDmConversation: isOwnDmConversation({ agentDm, conversation, groupDm: activeChannel?.isGroupDm === true,
+      personalAssistant: isPersonalAssistantConversation }),
   })
 
   // One record maps every conditional section to the fact that makes it

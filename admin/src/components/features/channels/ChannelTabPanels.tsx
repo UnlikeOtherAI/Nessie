@@ -9,7 +9,8 @@ import type {
 import type { SkeletonVariant } from '../../primitives/Skeleton'
 import { RouteLoading } from '../../shared/RouteLoading'
 import { ChannelTabBar } from './ChannelTabBar'
-import { isOwnBoundConversation, type ChannelTab } from './channel-tabs'
+import { isOwnDmConversation, type ChannelTab } from './channel-tabs'
+import type { ConversationMoveDoorway } from './move-conversation-updates'
 import { ChannelFilesPlaceholder } from './panels/ChannelFilesSkeleton'
 
 // Each section's code loads when its tab is opened, not with the conversation
@@ -95,6 +96,8 @@ interface ChannelTabPanelsProps {
   currentUserId: string
   /** The project whose ticket work the Tickets section lists. */
   ticketsProjectId: string | null
+  /** The surface's one move, offered again beside what reports here on the Triggers tab. */
+  conversationMove: ConversationMoveDoorway | null
   onCreateAgent: () => void
 }
 
@@ -118,20 +121,22 @@ export const ChannelTabPanels = ({
   personalAssistantPresences,
   currentUserId,
   ticketsProjectId,
+  conversationMove,
   onCreateAgent,
 }: ChannelTabPanelsProps) => {
   // A section the address names (a link, a reload, Back) starts loading with
   // the conversation rather than once its channel and agent have been read.
   useEffect(() => { PANEL_BY_TAB[visibleActiveTab]?.preload() }, [visibleActiveTab])
   // The conversation's record, as `useChannelTab` read it (the same cached
-  // key): in its DM person's conversation that something reports into, the
-  // Triggers section lists what reports there.
+  // key): in a conversation of the DM person's own, the Triggers section
+  // lists what reports there and their triggers, read-only.
   const conversation = useConversation(visibleActiveTab === 'triggers' && activeThreadId
     && activeThreadId !== activeChannel?.defaultThreadId ? activeThreadId : undefined).data
-  const ownConversation = isOwnBoundConversation({
+  const ownConversation = isOwnDmConversation({
     agentDm: activeChannel?.type === 'dm' && conversationAgent !== null,
     conversation: conversation?.id === activeThreadId ? conversation : null,
     groupDm: activeChannel?.isGroupDm === true,
+    personalAssistant: isPersonalAssistantConversation,
   })
 
   return (
@@ -174,6 +179,7 @@ export const ChannelTabPanels = ({
         <div className="p-5" data-testid="channel-triggers-panel">
           <Suspense fallback={<PanelLoading className="py-8" />}>
             <AgentTriggerPanel agent={conversationAgent} channelId={activeChannel?.id}
+              conversationMove={conversationMove}
               ownConversation={ownConversation} threadId={activeThreadId ?? undefined}
               dashboardId={activeChannel?.dashboardId ?? undefined} />
           </Suspense>
