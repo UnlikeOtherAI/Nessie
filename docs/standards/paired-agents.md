@@ -546,8 +546,9 @@ through the `finance` section; the inventory, classes and checks are in
   is closed to programs until somebody decides otherwise.
 - **Evidence, then a last check.** An answer is committed to the audit chain
   before release, and its resources, sources, credential, scopes, team and person
-  are then proved again. A saved change that no longer passes keeps its receipt
-  for a later admitted read.
+  are then proved again. This check re-admits the original team's proof, so
+  an audit wait can outlast the first receipt. A saved change that no longer
+  passes keeps its receipt for a later admitted read.
 
 A paired program receives Finance as the person's own program, like mail and
 documents: it enters no Nessie room or agent context, so the in-house

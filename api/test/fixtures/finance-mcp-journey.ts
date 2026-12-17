@@ -387,6 +387,10 @@ const openCompanion = async (options: CompanionOptions, after: Cleanup,
     evidence, storeTicketEvidence, removeTicketEvidence, mintCredential,
     draftContent: f.content, debtorReference: f.reference, crmState: state, prisma, files,
     authorize, humanAuthority, lockAudit, diagnostics,
+    setSiblingAuthorityClock: (now: number | null) => {
+      siblingAuthority.state.now = now
+      siblingAuthority.state.uoaNow = now
+    },
     revoke: (name: FinanceMcpCredential) => prisma.agentAccessCredential.update({
       where: { id: credentialIds[name] }, data: { revokedAt: new Date() } }) }
 }
