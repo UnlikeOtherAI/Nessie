@@ -1,11 +1,9 @@
-import { admittedTicketWorkspaceOrOtherWhere, messageThreadAdmissionWhere, spokenThreadWhere } from '@nessie/team-admin'
+import { messageThreadAdmissionWhere, spokenThreadWhere } from '@nessie/team-admin'
 
 import { channelReferenceProjectSelect } from '../channel-reference.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   buildVisibleChannelWhere,
-  resolveActingMember,
-  resolveEffectiveUserId,
   resolveRunTeamId,
   resolveAccessibleChannelIds,
 } from './access.js'
@@ -18,7 +16,7 @@ import {
   truncate,
 } from './tool-output.js'
 import { recordMessageChannelRead, recordVisibleAgentRead } from './message-search-basis.js'
-import { presentMessageHits, searchRunMessages, stampReturnedMessages } from './message-search-run.js'
+import { presentMessageHits, runThreadTitleWhere, searchRunMessages, stampReturnedMessages } from './message-search-run.js'
 import { resolveRunMessageThreads } from './message-thread-reader.js'
 
 export const runTeamSearchTool = async (
@@ -44,14 +42,10 @@ export const runTeamSearchTool = async (
     }
   }
 
-  // A ticket workspace's title is found only by a person who may open it
-  // (`ticketWorkspaceAdmissionWhere`). A run nobody is behind reads as its own
-  // agent, whose ticket work it is.
-  const ticketWorkspaces = resolveEffectiveUserId(context)
-    ? await resolveActingMember(context).then((member) => admittedTicketWorkspaceOrOtherWhere(context.prisma, {
-        isOrganizationAdmin: false, organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
-      }))
-    : {}
+  // A ticket workspace's title is found only by a person who may open it, in
+  // every arm that prints one: a channel's first thread, the thread arm and a
+  // message hit's thread.
+  const ticketWorkspaces = await runThreadTitleWhere(context)
   const channelFilter = { id: { in: [...admission.channelIds] } }
   // Channel and thread *labels* are short and few, so a contains match is fine.
   // Message *content* is the big table: it goes through the shared message
@@ -74,7 +68,7 @@ export const runTeamSearchTool = async (
         team: { select: { name: true } },
         // The room's first thread this run may read, never a hidden one's title.
         threads: {
-          where: messageThreadAdmissionWhere(admission),
+          where: { AND: [messageThreadAdmissionWhere(admission), ticketWorkspaces] },
           orderBy: { createdAt: 'asc' },
           take: 1,
           select: { id: true, title: true },
@@ -108,7 +102,7 @@ export const runTeamSearchTool = async (
     searchRunMessages(context, { query: searchQuery, threads: admission, take }),
   ])
   const { returned, lines: messageLines } = await presentMessageHits(context, messageHits, {
-    query: searchQuery, withThreadTitle: true,
+    query: searchQuery, threadTitles: ticketWorkspaces,
   })
 
   // Labels, titles and snippets are all content from somewhere. Record every
@@ -196,7 +190,7 @@ export const runAuthoredMessageSearchTool = async (
   const threads = await resolveRunMessageThreads(context, channelIds)
   const hits = await searchRunMessages(context, { query: searchQuery, threads, take, authorUserId: userId })
   const { returned, lines: messageLines } = await presentMessageHits(context, hits, {
-    query: searchQuery, withThreadTitle: true, author: 'You',
+    query: searchQuery, threadTitles: await runThreadTitleWhere(context), author: 'You',
   })
 
   // The acting user may read these, but the room the reply lands in may not:
