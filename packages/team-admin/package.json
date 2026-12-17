@@ -24,6 +24,10 @@
       "types": "./src/kelpie.ts",
       "default": "./dist/kelpie.js"
     },
+    "./agent-source-conversation": {
+      "types": "./src/agent-source-conversation.ts",
+      "default": "./dist/agent-source-conversation.js"
+    },
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
@@ -68,6 +72,7 @@
     "test:document-triggers": "node --test --test-concurrency=1 --import tsx test/trigger-document-config-db.test.ts test/trigger-type-availability.test.ts",
     "test:issue-triage": "node --test --test-concurrency=1 --import tsx test/trigger-internal-event-config-db.test.ts test/task-event-origin-db.test.ts",
     "test:sentry-webhooks": "node --test --test-concurrency=1 --import tsx test/sentry-webhook-payload.test.ts",
+    "test:agent-source-conversation": "node --test --test-concurrency=1 --import tsx test/agent-source-conversation-db.test.ts test/agent-bound-conversation-db.test.ts test/agent-conversation-move-db.test.ts test/agent-trigger-route-db.test.ts",
     "test:trigger-visibility": "node --test --test-concurrency=1 --import tsx test/trigger-visibility-db.test.ts test/trigger-done-db.test.ts test/trigger-carried-authority.test.ts",
     "test:executor-private-assignments": "node --test --test-concurrency=1 --import tsx test/executor-assignment-roster.test.ts",
     "test:tenant-handoff": "node --test --test-concurrency=1 --import tsx test/uoa-org-provisioning.test.ts",
