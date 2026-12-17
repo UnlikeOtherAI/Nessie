@@ -5,9 +5,10 @@ import Fastify, { type FastifyReply } from 'fastify'
 import pg from 'pg'
 import { updateAgentRecord } from '../../packages/team-admin/src/agent-update.js'
 import { ensureAgentDocsSpace } from '@nessie/knowledge'
-import { ReferencedAttachmentError } from '@nessie/runtime'
+import { createFileService, getStorage, ReferencedAttachmentError } from '@nessie/runtime'
 import { emailReplyFixture } from '../../packages/team-admin/test/email-trigger-reply-fixture.js'
 import { registerKnowledgeBaseAttachmentRoutes } from '../src/routes/knowledge-base-attachments.js'
+import { registerUploadRoutes } from '../src/routes/uploads.js'
 import { registerKnowledgeBaseFileRoutes } from '../src/routes/knowledge-base-files.js'
 import type { KnowledgeRouteDeps } from '../src/routes/knowledge-base-access.js'
 
@@ -74,6 +75,30 @@ dbTest('drawer files exclude saved sources and deleting a source returns a usefu
   const removed = await app.inject({ method: 'DELETE', url: `/api/v1/knowledge/attachments/${drawer.id}` })
   assert.equal(removed.statusCode, 204, removed.body)
   assert.deepEqual(deletions, [drawer.id])
+})
+
+dbTest('the uploads delete route returns a conflict for a version source owned by its uploader', async t => {
+  const f = await emailReplyFixture(t)
+  const space = await f.prisma.knowledgeSpace.create({ data: { organizationId: f.org.id,
+    projectId: f.project.id, teamId: f.team.id, name: 'Source files', createdBy: f.owner.id } })
+  const source = await f.prisma.attachment.create({ data: { organizationId: f.org.id, uploaderId: f.owner.id,
+    filename: 'source.txt', kind: 'file', mime: 'text/plain',
+    storageKey: `source-delete-test/${randomUUID()}`, sizeBytes: 12n } })
+  await f.prisma.knowledgePage.create({ data: { organizationId: f.org.id,
+    projectId: f.project.id, teamId: f.team.id, spaceId: space.id, title: source.filename,
+    createdBy: f.owner.id, kind: 'file',
+    versions: { create: { versionNumber: 1, authorType: 'user', authorId: f.owner.id,
+      attachmentId: source.id } } } })
+  const app = Fastify()
+  t.after(() => app.close())
+  const storage = { provider: 'filesystem' as const, localPath: '.tmp/uploads-version-source-guard' }
+  const fileService = createFileService({ prisma: f.prisma, storage: getStorage(storage), maxUploadBytes: 100 })
+  registerUploadRoutes(app, { prisma: f.prisma, requireActorContext: () => f.actor, fileService,
+    config: { storage } } as unknown as Parameters<typeof registerUploadRoutes>[1])
+  const refused = await app.inject({ method: 'DELETE', url: `/api/attachments/${source.id}` })
+  assert.equal(refused.statusCode, 409, refused.body)
+  assert.equal(refused.json().error.code, 'ATTACHMENT_IN_USE')
+  assert.ok(await f.prisma.attachment.findUnique({ where: { id: source.id } }))
 })
 
 dbTest('an authorized agent rename notifies its existing Documents home without changing its audience', async t => {

@@ -75,7 +75,7 @@ import {
   resolvePersistedKnowledgeOrigin,
 } from '@nessie/knowledge'
 import type { WorkerCoreSubscriptionDeps } from './worker-runtime-types.js'
-import type { DecisionModelClient } from '@nessie/runtime'
+import { ReferencedAttachmentError, type DecisionModelClient } from '@nessie/runtime'
 import { DOCUMENT_EXTRACT_TOPIC, DOCUMENT_INDEX_TOPIC, DocumentExtractJobPayloadSchema } from '@nessie/schemas'
 import { executeDocumentExtractJob } from './control/document-extract.js'
 import { executeDocumentIndexJob } from './control/document-index.js'
@@ -241,7 +241,9 @@ export const registerContentIndexingSubscriptions = (
     async job => {
       const { attachmentId, ...actor } = KnowledgeDraftFileCleanupSchema.parse(job.payload)
       await fileService.delete(attachmentId, actor.organizationId, actor, undefined,
-        { onlyUnreferenced: true })
+        { onlyUnreferenced: true }).catch(error => {
+        if (!(error instanceof ReferencedAttachmentError)) throw error
+      })
     },
     { signal: abortSignal },
   )

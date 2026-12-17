@@ -344,13 +344,13 @@ export const createFileService = (deps: {
       }
       if (options?.onlyUnreferenced) {
         const [locked] = await lockAttachmentOwnershipInTransaction(tx, organizationId, [attachmentId])
-        if (!locked || locked.knowledgePageId !== (options.expectedKnowledgePageId ?? null)) return false
+        if (!locked) return false
+        if (await tx.knowledgePageVersion.count({ where: { attachmentId } }) > 0) {
+          throw new ReferencedAttachmentError()
+        }
+        if (locked.knowledgePageId !== (options.expectedKnowledgePageId ?? null)) return false
         if (locked.messageId || locked.emailMessageId || locked.commsMessageId || locked.taskId
           || locked.taskCommentId || locked.executorCommandId) return false
-        if (await tx.knowledgePageVersion.count({ where: { attachmentId } }) > 0) {
-          if (options.expectedKnowledgePageId) throw new ReferencedAttachmentError()
-          return false
-        }
       }
       const removed = await tx.attachment.delete({ where: { id: attachment.id } })
       const usageScope = await resolveAttachmentStorageScope(tx, removed, scope)

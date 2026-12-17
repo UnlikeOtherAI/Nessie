@@ -8,9 +8,9 @@ export const readIndexableFilePage = (db: Pick<Prisma.TransactionClient, 'knowle
   payload: { pageId: string; organizationId: string }) =>
   db.knowledgePage.findFirst({ where: filePage(payload),
     select: { id: true, organizationId: true, projectId: true, teamId: true, channelId: true,
-      threadId: true, userId: true, visibility: true, sensitivityTier: true, privateToAgentId: true, taskId: true } })
+      threadId: true, userId: true, visibility: true, sensitivityTier: true, privateToAgentId: true, taskId: true, publishedVersionId: true } })
 
-/** A rename may have retained the requested revision while extraction was reading the same file. */
+/** Index the requested revision and any current or published rendition of the same bytes. */
 export const lockFileIndexTargets = async (
   tx: Prisma.TransactionClient,
   payload: { organizationId: string; pageId: string; versionId: string; attachmentId: string },
@@ -19,18 +19,16 @@ export const lockFileIndexTargets = async (
     WHERE id = ${payload.pageId}::uuid AND organization_id = ${payload.organizationId}::uuid FOR NO KEY UPDATE`
   const page = await readIndexableFilePage(tx, payload)
   if (!page) return null
-  const original = await tx.knowledgePageVersion.findFirst({ where: {
-    id: payload.versionId, pageId: page.id, attachmentId: payload.attachmentId,
-  }, select: { id: true, draftRevision: true, supersededDraft: true } })
-  if (!original) return null
-  const versions = [original]
-  if (original.supersededDraft) {
-    const head = await tx.knowledgePageVersion.findFirst({
-      where: { pageId: page.id, supersededDraft: false },
-      orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }],
-      select: { id: true, draftRevision: true, supersededDraft: true, body: true, attachmentId: true },
-    })
-    if (head?.attachmentId === payload.attachmentId && head.body === null) versions.push(head)
-  }
+  const head = await tx.knowledgePageVersion.findFirst({
+    where: { pageId: page.id, supersededDraft: false },
+    orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }],
+    select: { id: true },
+  })
+  const versions = await tx.knowledgePageVersion.findMany({
+    where: { pageId: page.id, attachmentId: payload.attachmentId, body: null,
+      id: { in: [payload.versionId, head?.id, page.publishedVersionId].filter((id): id is string => Boolean(id)) } },
+    orderBy: [{ versionNumber: 'asc' }, { draftRevision: 'asc' }],
+    select: { id: true, draftRevision: true },
+  })
   return { page, versions }
 }

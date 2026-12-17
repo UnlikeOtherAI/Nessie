@@ -76,6 +76,7 @@ type PrismaStubOpts = {
   page: PageRow | null
   version: { attachmentId: string | null } | null
   lockedDraftRevision?: number
+  publishedVersionId?: string
   renamedHead?: { id: string; attachmentId: string; draftRevision: number }
   attachment: Attachment | null
   existingChunks: boolean
@@ -102,11 +103,13 @@ const buildPrismaStub = (opts: PrismaStubOpts): PrismaClient => {
     },
     $transaction: async (fn: (tx: unknown) => Promise<void>) => {
       const tx = {
-        knowledgePage: { findFirst: async () => opts.page },
+        knowledgePage: { findFirst: async () => opts.page && { ...opts.page, publishedVersionId: opts.publishedVersionId } },
         knowledgePageVersion: {
-          findFirst: async ({ where }: { where: { id?: string } }) => where.id
-            ? { id: where.id, draftRevision: opts.lockedDraftRevision ?? 0, supersededDraft: Boolean(opts.renamedHead) }
-            : opts.renamedHead && { ...opts.renamedHead, body: null, supersededDraft: false },
+          findFirst: async () => opts.renamedHead ?? { id: VERSION_ID },
+          findMany: async ({ where }: { where: { id: { in: string[] }; attachmentId: string } }) =>
+            [{ id: VERSION_ID, draftRevision: opts.lockedDraftRevision ?? 0, attachmentId: opts.version?.attachmentId },
+              ...(opts.renamedHead ? [opts.renamedHead] : [])]
+              .filter(version => where.id.in.includes(version.id) && where.attachmentId === version.attachmentId),
         },
         $queryRaw: async (query: SqlLike) => {
           if (Array.isArray(query)) return []
@@ -267,12 +270,12 @@ test('executeKnowledgeExtractJob chunks plain text and enqueues knowledge.embed'
   ))
 })
 
-test('an extraction in flight indexes a renamed head that still uses the same file', async () => {
+test('delayed extraction indexes the published file and its renamed draft', async () => {
   const executeRawCalls: CapturedCall[] = []
   const attachment = baseAttachment()
   const renamedHead = { id: '00000000-0000-4000-8000-000000000099', draftRevision: 1, attachmentId: ATTACHMENT_ID }
   const prisma = buildPrismaStub({
-    page: PAGE, version: { attachmentId: ATTACHMENT_ID }, renamedHead, attachment,
+    page: PAGE, version: { attachmentId: ATTACHMENT_ID }, publishedVersionId: VERSION_ID, renamedHead, attachment,
     existingChunks: false, executeRawCalls, queryRawCalls: [], attachmentLookups: [],
   })
   const { fileService } = buildFileService({ stream: textStream(LONG_TEXT), attachment })

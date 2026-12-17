@@ -123,7 +123,7 @@ runDatabaseTest('two planning threads revise one linked plan and keep the ticket
     { find: 'Hold for ten minutes.', replace: 'Hold for five minutes.' },
     { find: 'D1: ten minutes.', replace: 'D1: ten minutes.\nD2 supersedes D1: five minutes to reduce abandoned holds.' },
   ] })
-  assert.match(saved, /version 2/)
+  assert.match(saved, /version 1\b.*draftRevision=1\b/)
   const latest = await call('kb_page_read', { pageId })
   assert.match(latest, /Hold for five minutes[\s\S]*D2 supersedes D1/)
   assert.equal(await prisma.knowledgePage.count({ where: { projectId, kind: 'file' } }), 1)
@@ -207,8 +207,9 @@ runDatabaseTest('a human saving after the worker read wins, including an unrelat
     pageId, baseVersionId: original.id, edits }, { provider: race }),
     /changed.*Nothing was saved/)
   assert.match(await chat.call('kb_document_edit', { pageId, baseVersionId: original.id, edits }, false), /changed/)
-  assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId } }), 2)
-  assert.equal(await prisma.attachment.count({ where: { organizationId } }), 2)
+  const versions = await prisma.knowledgePageVersion.findMany({ where: { pageId } })
+  assert.deepEqual(versions.map(version => [version.id, version.draftRevision]), [[original.id, 1]])
+  assert.equal(await prisma.attachment.count({ where: { organizationId } }), 1)
   assert.ok((await chat.call('kb_page_read', { pageId })).includes(current))
 })
 
@@ -340,8 +341,9 @@ runDatabaseTest('reading published text identifies the pending draft to reconcil
   assert.match(draft, /Keep accessibility/)
   const result = await call('kb_document_edit', { pageId, baseVersionId: latest,
     edits: [{ find: 'Hold for ten minutes.', replace: 'Hold for five minutes.' }] })
-  assert.match(result, /version 3/)
+  assert.match(result, /version 2\b.*draftRevision=1\b/)
   const versionId = /versionId=([\da-f-]{36})/.exec(result)?.[1]
+  assert.equal(versionId, latest)
   assert.match(await call('kb_page_read', { pageId, versionId }), /five minutes[\s\S]*Keep accessibility/)
 })
 
