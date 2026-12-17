@@ -23,17 +23,24 @@ import { ticketWorkspaceAdmissionWhere } from './ticket-workspace-admission.js'
  *   `exclude` the rest. General is the room's own thread and never Ongoing.
  */
 
-/** Whether the reader is an organisation owner or admin, as the list's caller knows it or the entitlement says. */
+/**
+ * Whether the reader is an organisation owner or admin. The request's live
+ * entitlements decide when it has them: `denied` is never an admin, `uoa` is
+ * the role UnlikeOtherAI answered, `local` is the membership row, which must
+ * not be deactivated. The caller's own flag counts only without live
+ * entitlements; the membership row answers when there is neither.
+ */
 export const resolveViewerIsOrganizationAdmin = async (
   prisma: Pick<PrismaClient, 'organizationMember'>,
   input: { isOrganizationAdmin?: boolean | undefined; liveEntitlements?: LiveEntitlements | undefined;
     organizationId: string; userId: string },
 ): Promise<boolean> => {
-  if (input.isOrganizationAdmin !== undefined) return input.isOrganizationAdmin
-  if (input.liveEntitlements?.kind === 'uoa') return isAdminRole(input.liveEntitlements.organizationRole)
-  if (input.liveEntitlements?.kind === 'denied') return false
+  const live = input.liveEntitlements
+  if (live?.kind === 'denied') return false
+  if (live?.kind === 'uoa') return isAdminRole(live.organizationRole)
+  if (live === undefined && input.isOrganizationAdmin !== undefined) return input.isOrganizationAdmin
   const member = await prisma.organizationMember.findFirst({
-    where: { organizationId: input.organizationId, userId: input.userId }, select: { role: true },
+    where: { organizationId: input.organizationId, userId: input.userId, deactivatedAt: null }, select: { role: true },
   })
   return isAdminRole(member?.role)
 }
