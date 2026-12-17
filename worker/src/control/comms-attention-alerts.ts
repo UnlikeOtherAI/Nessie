@@ -335,6 +335,7 @@ const PUSH_TITLES: Readonly<Record<Reason, PushCopyKey>> = {
   customer_needs_review: 'clientsCustomerAttentionTitle',
   customer_message_flagged: 'clientsCustomerAttentionTitle',
   customer_screening_limit: 'clientsCustomerAttentionTitle',
+  nessie_support_report: 'clientsCustomerAttentionTitle',
 }
 
 /**

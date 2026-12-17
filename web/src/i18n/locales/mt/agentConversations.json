@@ -224,6 +224,22 @@
       "Ħafna falliment jgħidu min jista’ jsewwihom. Erġa’ staqsi ladarba jkun issewwa."
     ]
   },
+  "nessieSupport": {
+    "title": "Irrapporta problema lil Nessie Support",
+    "intro": "Meta Nessie innifsu jfallik, bħal meta titlef bidla jew ma tistax tlesti xogħol, l-aġent l-ewwel isewwih jew isib triq oħra. Jekk il-problema tkun serja, jista’ mbagħad jistaqsi: <strong>Tixtieq li nirrapporta dan lit-tim ta’ Nessie biex jiġi kkoreġut?</strong> Tista’ wkoll titlob lil kull aġent jirrapporta problema.",
+    "steps": [
+      "Agħfas <strong>Iva, irrapportaha</strong>. Id-deskrizzjoni tal-problema mill-aġent tinfetaħ f’kaxxa tat-test.",
+      "Aqrahha, u bidel kull ħaġa li hija ħażina jew nieqsa.",
+      "Agħfas <strong>Ibgħat</strong>. <strong>Nessie Support</strong> jidher taħt <strong>Messaġġi diretti</strong> fil-menu.",
+      "In-nies li jagħmlu Nessie jweġbuk hemm, malajr kemm jistgħu. Ikteb lura fl-istess konversazzjoni kull meta jkollok aktar x’tiżid."
+    ],
+    "notes": [
+      "Int biss tara l-mistoqsija u r-rapport tiegħek. Oħrajn fil-konversazzjoni jaraw biss li ġie offrut jew intbagħat rapport, qatt it-test tiegħu.",
+      "Nessie Support jirċievi r-rapport bl-isem, l-email, it-tim u l-kumpanija tiegħek, l-isem tal-aġent, u l-apparat tiegħek u l-verżjoni ta’ Nessie. Ma jistgħux jaqraw il-konversazzjoni li minnha ġej ir-rapport.",
+      "Agħfas <strong>Mhux issa</strong> jew <strong>Tibgħatx</strong> biex ma tibgħat xejn. Itlob lill-aġent mill-ġdid jekk tibdel fehmtek.",
+      "Ilmenti, xewqat u mistoqsijiet ma jiġux irrapportati. L-aġent joffri dan biss meta Nessie jfallik b’mod serju."
+    ]
+  },
   "words": {
     "title": "X’ifissru l-kliem",
     "items": [

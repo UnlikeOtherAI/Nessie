@@ -24,9 +24,13 @@ Design and mock-up: [docs/plans/2026-12-17-nessie-support/overview.md](../plans/
   The line names the tool rather than depending on it, so the shared prompt
   stays the same for runs that do not hold the tool. Whether to offer is the
   model's judgement, never a keyword match.
-- **Who holds the tool** (`run-setup-toolset.ts`): a run with a live requester,
-  not a Clients reply, website chat or Clients service run, with both switches
-  on.
+- **Who holds the tool**: every agent, whatever its tool policy, the
+  organisation's registry switch or a narrowed tool selection says
+  (`tool-policy.ts`, `tool-catalog-adapter.ts`). Each run then decides
+  (`run-setup-toolset.ts`): only a run with a live requester, never a Clients
+  reply, website chat or Clients service run, and only with both switches on.
+  A run that holds it has it loaded from the start (`agent-loop.ts`), so the
+  model never has to search the catalogue for it.
 - **The card** (`worker/src/run/pa-tools/nessie-report-offer.ts`) is
   server-built: the question, a text field and **Send** / **Not now**. Its only
   respondent is the person whose message started the run. The agent's draft is
@@ -78,6 +82,13 @@ that conversation sees only the reporter's name and whether it was reported.
   into the reporter's direct message as Nessie Support in the same transaction
   that settles it `sent`, with a push to the reporter, and their report cards
   turn to **They replied**. Agents do not answer on this channel.
+- **Alerts** (`comms.attention.alert`, reason `nessie_support_report`): each
+  report sent from a card rings whoever answers the channel, the conversation's
+  assignee, else its monitor, else its managers, in the bell and as a push. A
+  reporter's later messages wait in **Needs reply** like any customer's. The
+  channel is created by the first report with nobody named on it, so an admin
+  of the support team sets its monitor or managers in Clients → Channels →
+  Nessie Support; until then reports wait in the Inbox.
 - **CRM** (`worker/src/control/nessie-support-crm-capture.ts`): the reporter
   becomes a person in the support team's CRM, written as the support person who
   first answered them, because Nessie never writes to a CRM as nobody. Found by

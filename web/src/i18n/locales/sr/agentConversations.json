@@ -224,6 +224,22 @@
       "Većina grešaka kaže ko ih može popraviti. Pitajte ponovo kada se popravi."
     ]
   },
+  "nessieSupport": {
+    "title": "Prijavite problem za Nessie Support",
+    "intro": "Kada vas sam Nessie razočara, na primer kada se izgubi izmena ili posao koji ne možete da završite, agent najpre popravlja problem ili nalazi način da ga zaobiđe. Ako je problem ozbiljan, može da pita: <strong>Želite li da ovo prijavim timu Nessie radi popravke?</strong> Možete i da zamolite bilo kog agenta da prijavi problem.",
+    "steps": [
+      "Pritisnite <strong>Da, prijavi</strong>. Agentov opis problema otvara se u tekstualnom polju.",
+      "Pročitajte ga i izmenite sve što nije tačno ili nedostaje.",
+      "Pritisnite <strong>Pošalji</strong>. <strong>Nessie Support</strong> se pojavljuje u bočnoj traci, u odeljku <strong>Direktne</strong>.",
+      "Ljudi koji prave Nessie odgovaraju vam tamo čim mogu. Pišite u istom razgovoru kad god imate šta da dodate."
+    ],
+    "notes": [
+      "Samo vi vidite pitanje i vaš izveštaj. Ostali u razgovoru vide samo da je izveštaj ponuđen ili poslat, nikada njegov tekst.",
+      "Nessie Support dobija izveštaj sa vašim imenom, imejlom, timom i kompanijom, imenom agenta, kao i podacima o vašem uređaju i verziji Nessie. Ne mogu da čitaju razgovor iz kog izveštaj potiče.",
+      "Pritisnite <strong>Ne sada</strong> ili <strong>Ne šalji</strong> da ne pošaljete ništa. Zamolite agenta ponovo ako se predomislite.",
+      "Žalbe, želje i pitanja se ne prijavljuju. Agent nudi prijavu samo kada vas Nessie ozbiljno razoča."
+    ]
+  },
   "words": {
     "title": "Šta znače reči",
     "items": [

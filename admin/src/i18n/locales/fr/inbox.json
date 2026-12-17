@@ -71,6 +71,7 @@
     "clientsNeedsReview": "{{agent}} vous demande de regarder la conversation avec {{customer}}",
     "clientsMessageFlagged": "Un message de {{customer}} ne ressemble pas à un message client ordinaire",
     "clientsScreeningLimit": "{{customer}} : les vérifications de messages de ce canal sont épuisées pour aujourd’hui, donc les réponses de l’agent attendent une personne jusqu’à demain",
+    "clientsNessieSupportReport": "{{customer}} a signalé un problème à Nessie Support",
     "clientsACustomer": "un client",
     "clientsAnAgent": "Un agent",
     "clientsProvider": {

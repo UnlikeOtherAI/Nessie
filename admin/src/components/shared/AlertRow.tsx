@@ -147,6 +147,7 @@ const describeAlert = (
     if (summary.reason === 'customer_needs_review') return translate('alertRow.clientsNeedsReview', named)
     if (summary.reason === 'customer_message_flagged') return translate('alertRow.clientsMessageFlagged', named)
     if (summary.reason === 'customer_screening_limit') return translate('alertRow.clientsScreeningLimit', named)
+    if (summary.reason === 'nessie_support_report') return translate('alertRow.clientsNessieSupportReport', named)
     return summary.customerLabel
       ? translate('alertRow.clientsRepliesPaused', { customer: summary.customerLabel })
       : translate('alertRow.clientsRepliesPausedUnnamed')

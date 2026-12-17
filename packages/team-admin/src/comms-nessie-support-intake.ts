@@ -1,6 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import {
+  COMMS_ATTENTION_ALERT_TOPIC,
+  CommsAttentionAlertJobPayloadSchema,
   NESSIE_SUPPORT_CRM_CAPTURE_TOPIC,
   NESSIE_SUPPORT_NAME,
   NessieSupportCrmCaptureJobPayloadSchema,
@@ -202,5 +204,16 @@ export const intakeNessieSupportMessage = async (
     authorLabel: input.reporter.name, now: input.occurredAt,
   })
   await enqueueNessieSupportCrmCapture(tx, link, messageId)
+  // A report from an agent's card rings whoever answers the channel; a reporter's
+  // later message waits in Needs reply like any customer's.
+  if (input.provenance) {
+    await enqueueQueueJob(tx, {
+      topic: COMMS_ATTENTION_ALERT_TOPIC,
+      payload: CommsAttentionAlertJobPayloadSchema.parse({
+        reason: 'nessie_support_report', conversationId, eventKey: `nessie-support-report:${messageId}`, agentId: null,
+      }),
+      idempotencyKey: `clients-attention:nessie-support-report:${messageId}`,
+    })
+  }
   return { ...base, outcome: 'stored' as const, conversationId, messageId }
 })

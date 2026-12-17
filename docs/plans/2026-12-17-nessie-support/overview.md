@@ -1,7 +1,27 @@
 # Nessie Support: report a problem from any chat, get our reply back
 
-Status: design, 17 December 2026. Nothing here is built. Open
-[mockups/flow.html](mockups/flow.html) in a browser to click through it.
+Status: step 1 of the build order is built (17 December 2026). How it works
+now is in [the standard](../../standards/nessie-support.md); this page keeps
+the design and what is still to come. Open [mockups/flow.html](mockups/flow.html)
+in a browser to click through it.
+
+Built differently from the design below, or not yet built:
+
+- **Switches.** The tool exists only where `NESSIE_SUPPORT_TEAM_ID` names the
+  team that answers, and while UnlikeOtherAuthenticator's
+  `inline_customer_support` flag is not `false` (on by default).
+- **The instruction** is one line in the agent behaviour prompt every agent
+  carries. Voice calls, delegates and history lookups do not get it, because
+  they cannot post a card.
+- **No 24-hour hold** after **Not now**. The declined card stays in the
+  conversation and the instruction says to offer once.
+- **Alerts** ring for each report sent from a card, not for the person's later
+  messages, which wait in **Needs reply**.
+- **The CRM** is written as the support person who first answered, because
+  Nessie never writes to a CRM as nobody; until someone answers, the reporter
+  is only in the Inbox.
+- **Not built yet:** the composer line "Jana sees this as Nessie Support", a
+  Team column on the **Nessie customers** list, and steps 2 to 4 below.
 
 When someone has a serious problem that is Nessie's fault, any agent can ask
 "Would you like me to report this to the Nessie team for fixing?" on a card in
@@ -81,7 +101,7 @@ agent behaviour prompt, voice context, delegates and history lookup. Draft:
 | --- | --- | --- |
 | Offer card | [Agent cards](../../standards/agent-cards.md): prefilled text field, named respondents, alerts. A server-owned card from a dedicated tool, as `agent_portrait_offer` does. `presentAgentCard` already drops input blocks for everyone but the respondent on model-replacement cards. | `nessie_report_offer`; a card binding that moves offer → write → sent → replied without waking the agent |
 | Intake | `Feedback` stays the record. Website chat's `intakeCommsWebMessage` is the model for storing the message. | One intake function, called by a queue job written in the same transaction as Send. `Feedback` gains team, agent, run and conversation links. |
-| Our channel | Clients conversations, Inbox, tickets | `CommsEndpointProvider.nessie`, live only where `NESSIE_SUPPORT_ENDPOINT_ID` names our endpoint |
+| Our channel | Clients conversations, Inbox, tickets | `CommsEndpointProvider.nessie`, live only where `NESSIE_SUPPORT_TEAM_ID` names our team |
 | Our reply | `sendCommsWebReply`: the same claim, limits and fences, with no outside provider to call | Delivery into the person's Nessie Support chat |
 | Nessie Support direct message | The external-agent direct message (`externalAgentHomeKey`): private, one per person per team, no inference | A `nessie-support` entry, created by the intake at the first Send and never in advance, and a relay that takes what they type or attach to our Inbox without starting a run |
 | CRM | `website-chat-crm-capture.ts`: find the person by email or create them, log the activity, link the contact. `addContactListMembers` for the list. | The **internal contact** mark (an `internal` choice on the CRM's `source` field, written the way `inbound` is), company affiliation and a team field, all by the same job; a Team column on the list |

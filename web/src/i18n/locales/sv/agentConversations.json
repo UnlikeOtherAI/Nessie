@@ -224,6 +224,22 @@
       "De flesta fel säger vem som kan åtgärda dem. Fråga igen när det är åtgärdat."
     ]
   },
+  "nessieSupport": {
+    "title": "Rapportera ett problem till Nessie Support",
+    "intro": "När Nessie själv sviker dig, till exempel om en ändring försvinner eller ett arbete du inte kan slutföra, försöker agenten först åtgärda det eller hitta ett sätt runt det. Om problemet är allvarligt kan den sedan fråga: <strong>Vill du att jag rapporterar detta till Nessie-teamet för åtgärd?</strong> Du kan också be vilken agent som helst att rapportera ett problem.",
+    "steps": [
+      "Tryck på <strong>Ja, rapportera</strong>. Agentens beskrivning av problemet öppnas i en textruta.",
+      "Läs igenom den och ändra det som är fel eller saknas.",
+      "Tryck på <strong>Skicka</strong>. <strong>Nessie Support</strong> visas i sidofältet under <strong>Direkta</strong>.",
+      "De som gör Nessie svarar dig där så snart de kan. Skriv igen i samma konversation när du har mer att lägga till."
+    ],
+    "notes": [
+      "Bara du ser frågan och din rapport. Andra i konversationen ser bara att en rapport erbjöds eller skickades, aldrig dess text.",
+      "Nessie Support får rapporten med ditt namn, din e-post, ditt team och ditt företag, agentens namn samt din enhet och Nessie-versionen. De kan inte läsa konversationen som rapporten kommer från.",
+      "Tryck på <strong>Inte nu</strong> eller <strong>Skicka inte</strong> för att inte skicka något. Be agenten igen om du ändrar dig.",
+      "Klagomål, önskemål och frågor rapporteras inte. Agenten erbjuder bara en rapport när Nessie sviker dig på ett allvarligt sätt."
+    ]
+  },
   "words": {
     "title": "Vad orden betyder",
     "items": [
