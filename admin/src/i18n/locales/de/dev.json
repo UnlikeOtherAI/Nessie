@@ -1049,5 +1049,215 @@
       "steerTag": "↪ Steuern ·",
       "notified": "· {{agent}} benachrichtigt"
     }
+  },
+  "modelPreferences": {
+    "title": "Modellpräferenzen",
+    "lead": "Legen Sie fest, welches Modell die Agenten Ihres Teams für jede Art von Entwicklungsarbeit nutzen und wie viel Aufwand es einsetzt.",
+    "readOnlyLead": "Nur Personen, die dieses Team verwalten, können die Tabelle ändern.",
+    "loadError": "Modellpräferenzen konnten nicht geladen werden.",
+    "save": {
+      "conflict": "Gerade von jemand anderem aktualisiert",
+      "conflictBody": "Unten wird die aktuelle Teamtabelle angezeigt. Wenden Sie Ihre Änderungen erneut an, ohne die anderen zu überschreiben, oder verwerfen Sie sie.",
+      "reapply": "Meine Änderungen erneut anwenden",
+      "discard": "Meine Änderungen verwerfen"
+    },
+    "upgradeNotice": {
+      "title_one": "{{count}} Standardzeile wurde auf Standardwerte v{{version}} aktualisiert.",
+      "title_other": "{{count}} Standardzeilen wurden auf Standardwerte v{{version}} aktualisiert.",
+      "body": "Zeilen, die Ihr Team bearbeitet hat, blieben unverändert."
+    },
+    "empty": {
+      "title": "Kein Computer verbunden",
+      "body": "Nessie erkennt Modelle auf den Computern, die mit diesem Team verbunden sind. Die Tabelle unten funktioniert bereits mit den Standardwerten von Nessie. Verbinden Sie einen Computer, um verfügbare Modelle zu sehen.",
+      "openComputers": "Computer öffnen"
+    },
+    "models": {
+      "title": "Verfügbare Modelle",
+      "addRowFor": "Zeile für {{name}} hinzufügen",
+      "computers_one": "{{count}} Computer",
+      "computers_other": "{{count}} Computer",
+      "fixedEffort": "Fester Aufwand",
+      "offline": "Offline",
+      "offlineRecent": "Offline, zuletzt gerade eben gesehen",
+      "offlineMinutes_one": "Offline, zuletzt vor {{count}} Min.",
+      "offlineMinutes_other": "Offline, zuletzt vor {{count}} Min.",
+      "offlineHours_one": "Offline, zuletzt vor {{count}} Std.",
+      "offlineHours_other": "Offline, zuletzt vor {{count}} Std.",
+      "offlineDays_one": "Offline, zuletzt vor {{count}} Tag",
+      "offlineDays_other": "Offline, zuletzt vor {{count}} Tagen",
+      "discoveryIncomplete": "Einige Computer oder T3-Code-Umgebungen haben nicht rechtzeitig geantwortet. Zuletzt bekannte Modelle werden zusammen mit Live-Ergebnissen angezeigt.",
+      "summaryAll_one": "{{models}} jetzt verfügbar, gefunden auf {{count}} verbundenen Computer",
+      "summaryAll_other": "{{models}} jetzt verfügbar, gefunden auf {{count}} verbundenen Computern",
+      "summaryPartial_one": "{{online}} von {{total}} jetzt verfügbar, gefunden auf {{count}} verbundenen Computer",
+      "summaryPartial_other": "{{online}} von {{total}} jetzt verfügbar, gefunden auf {{count}} verbundenen Computern"
+    },
+    "table": {
+      "title": "Priorität",
+      "subtitle": "Passen zwei Zeilen gleich gut, gewinnt die obere"
+    },
+    "columns": {
+      "priority": "Priorität",
+      "model": "Modell",
+      "workType": "Arbeitstyp",
+      "effort": "Aufwand",
+      "notes": "Geeignet für",
+      "source": "Quelle",
+      "actions": "Aktionen"
+    },
+    "badges": {
+      "live": "Live",
+      "alias": "Alias",
+      "customSlug": "Eigene ID",
+      "offline": "Offline",
+      "notChecked": "Nicht geprüft",
+      "default": "Nessie-Standard",
+      "edited": "Bearbeitet",
+      "custom": "Benutzerdefiniert",
+      "notReported": "Nicht gemeldet"
+    },
+    "effort": {
+      "chooseModelFirst": "Zuerst Modell wählen",
+      "fixed": "Fest",
+      "modelDefault": "Modellstandard",
+      "fixedTooltip": "Dieses Modell hat einen festen Aufwand.",
+      "defaultTooltip": "Stufen erscheinen, sobald ein verbundener Computer dieses Modell meldet.",
+      "readonlyRange": "{{effort}}, bis zu {{max}}",
+      "selectLabel": "Aufwand für Zeile {{index}}",
+      "maxLabel": "Höchster Aufwand für Zeile {{index}} bei anspruchsvoller Arbeit",
+      "upTo": "bis zu",
+      "same": "gleich"
+    },
+    "notes": {
+      "ariaLabel": "Wofür Zeile {{index}} geeignet ist",
+      "placeholder": "Wofür geeignet?"
+    },
+    "picker": {
+      "modelLabel": "Modell auswählen",
+      "modelPlaceholder": "Suchen oder Modell-ID eingeben",
+      "modelHint": "Nicht aufgeführt? ID oben eingeben.",
+      "modelRowLabel": "Modell für Zeile {{index}}: {{name}}",
+      "chooseModel": "Modell auswählen",
+      "notChosen": "nicht gewählt",
+      "effortRange": "{{first}} bis {{last}}",
+      "useCustom": "„{{value}}“ verwenden",
+      "customSlugNote": "Eigene ID, nicht live bestätigt",
+      "workTypeLabel": "Arbeitstyp auswählen",
+      "workTypePlaceholder": "Suchen oder eigenen eingeben",
+      "workTypeHint": "Etwas anderes? Oben eingeben, z. B. „Artikel schreiben“.",
+      "workTypeRowLabel": "Arbeitstyp für Zeile {{index}}: {{value}}",
+      "chooseWorkType": "Auswählen oder eingeben",
+      "reviewSeatHint": "Zählt als Review-Platz",
+      "customWorkTypeNote": "Eigener Arbeitstyp"
+    },
+    "workTypes": {
+      "daily_driver": "Alltagsmodell",
+      "standard_coding": "Standard-Entwicklung",
+      "tiny_jobs": "Kleine Aufgaben",
+      "complex_coding_architecture": "Komplexe Entwicklung und Architektur",
+      "ui_design": "UI-Design",
+      "getting_unstuck": "Blockaden lösen",
+      "coding_performance": "Entwicklung und Performance",
+      "research": "Recherche",
+      "review": "Review"
+    },
+    "vendors": {
+      "anthropic": "Anthropic",
+      "openai": "OpenAI",
+      "google": "Google",
+      "xai": "xAI",
+      "muse": "Muse",
+      "local": "Lokal",
+      "other": "Andere"
+    },
+    "reorder": {
+      "handle": "{{name}} verschieben, Priorität {{priority}}. Ziehen oder Pfeiltasten drücken.",
+      "newRow": "neue Zeile",
+      "up": "Zeile {{index}} nach oben",
+      "down": "Zeile {{index}} nach unten",
+      "moved": "{{name}} auf Priorität {{priority}} von {{total}} verschoben"
+    },
+    "actions": {
+      "addRow": "Zeile hinzufügen",
+      "resetDefaults": "Auf Nessie-Standards zurücksetzen",
+      "moreForRow": "Weitere Aktionen für Zeile {{index}}",
+      "rowMenu": "Zeilenaktionen",
+      "duplicate": "Duplizieren",
+      "resetRow": "Zeile auf Standard zurücksetzen",
+      "delete": "Löschen",
+      "dismiss": "Schließen",
+      "undo": "Rückgängig"
+    },
+    "warnings": {
+      "modelOffline": "{{name}} ist derzeit auf keinem verbundenen Computer verfügbar. Agenten nutzen bis dahin die nächste passende Zeile.",
+      "stalePrimary": "{{name}} bietet {{levels}} nicht mehr an. Bis Sie eine andere Stufe wählen, nutzen Agenten den Modellstandard.",
+      "staleEscalation": "{{name}} bietet {{levels}} nicht mehr an. Bis Sie eine andere Stufe wählen, bleiben Agenten bei {{kept}}.",
+      "useLevel": "{{level}} verwenden",
+      "clearEffort": "Modellstandard verwenden",
+      "removeLevel": "{{level}} entfernen",
+      "customSlug": "Eigene ID, nicht live bestätigt. Kein verbundener Computer meldet dieses Modell — prüfen Sie die Schreibweise.",
+      "incomplete": {
+        "both": "Wählen Sie ein Modell und einen Arbeitstyp. Danach wird die Zeile gespeichert.",
+        "model": "Wählen Sie ein Modell. Danach wird die Zeile gespeichert.",
+        "workType": "Wählen Sie einen Arbeitstyp. Danach wird die Zeile gespeichert."
+      },
+      "sameVendorReviewTwo": "Beide Review-Plätze nutzen Modelle von {{vendor}}. Unabhängige Reviews funktionieren anbieterübergreifend am besten.",
+      "sameVendorReviewMany": "Alle {{count}} Review-Plätze nutzen Modelle von {{vendor}}. Unabhängige Reviews funktionieren anbieterübergreifend am besten.",
+      "presetNotReported": "Nessie-Standard — von keinem verbundenen Computer gemeldet."
+    },
+    "legend": {
+      "summary": "Bedeutung der Kennzeichnungen",
+      "live": "Ein verbundener Computer meldet genau dieses Modell.",
+      "alias": "Ein Kurzname wie „sonnet“. Das Programm auf dem Computer entscheidet über die Version.",
+      "customSlug": "Eine manuell eingegebene Modell-ID. Kein Computer hat sie bestätigt.",
+      "default": "Stammt von Nessie und wird aktualisiert, wenn sich die Standards ändern.",
+      "edited": "Eine von Ihrem Team geänderte Nessie-Zeile. Updates lassen sie unberührt.",
+      "custom": "Eine von Ihrem Team hinzugefügte Zeile.",
+      "upTo": "Agenten starten mit dem ersten Aufwand und können bei schwieriger Arbeit bis zum zweiten hochgehen."
+    },
+    "preview": {
+      "title": "Prompt-Vorschau",
+      "subtitle": "Was Agenten vor der Modellwahl lesen",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "empty": "Fügen Sie mindestens eine vollständige Zeile hinzu, um die Präferenztabelle zu erzeugen.",
+      "ariaLabel": "Kompilierter Prompt, Markdown",
+      "fencedNote": "Hervorgehobener Text stammt von Ihrem Team. Nessie setzt ihn einzeilig in Backticks und maskiert jedes |, damit es in seiner Zelle bleibt. Backticks im Text werden zu Apostrophen."
+    },
+    "resetDialog": {
+      "title": "Auf Nessie-Standards zurücksetzen?",
+      "body": "Die {{count}} Nessie-Zeilen werden auf Version v{{version}} in Nessies Reihenfolge zurückgesetzt. Ihre Änderungen daran gehen verloren und gelöschte Standardzeilen kehren zurück.",
+      "removeCustom_one": "Auch die {{count}} eigene Zeile entfernen. Andernfalls wird sie ans Ende verschoben.",
+      "removeCustom_other": "Auch die {{count}} eigenen Zeilen entfernen. Andernfalls werden sie ans Ende verschoben.",
+      "cancel": "Abbrechen",
+      "confirm": "Zurücksetzen"
+    },
+    "toast": {
+      "deleted": "{{name}} gelöscht",
+      "rowReset": "Zeile auf Standard zurückgesetzt",
+      "resetDefaults": "Auf Nessie-Standards zurückgesetzt"
+    },
+    "corrupt": {
+      "title": "Gespeicherte Modellpräferenzen konnten nicht gelesen werden",
+      "body": "Die gespeicherte Tabelle dieses Teams hat die Prüfung nicht bestanden und wurde nicht überschrieben. Setzen Sie sie zur Wiederherstellung auf die Nessie-Standardwerte zurück.",
+      "readOnlyBody": "Die gespeicherte Tabelle dieses Teams hat die Prüfung nicht bestanden und wurde nicht überschrieben. Bitten Sie eine Person mit Teamverwaltung, sie auf die Nessie-Standardwerte zurückzusetzen.",
+      "resetAction": "Auf Nessie-Standardwerte zurücksetzen",
+      "resetting": "Wird zurückgesetzt…"
+    },
+    "resetDroppedNotice": {
+      "title_one": "Beim Zurücksetzen wurde {{count}} ungültige benutzerdefinierte Zeile entfernt.",
+      "title_other": "Beim Zurücksetzen wurden {{count}} ungültige benutzerdefinierte Zeilen entfernt.",
+      "body": "Nessie behält nur benutzerdefinierte Zeilen, die die Prüfung bestehen:",
+      "item": "{{model}} ({{workType}}) — {{reason}}",
+      "unnamedModel": "Unbenanntes Modell",
+      "unnamedWorkType": "Kein Arbeitstyp",
+      "reasons": {
+        "missing_model": "Der Modellname fehlt oder ist ungültig.",
+        "missing_work_type": "Der Arbeitstyp fehlt oder ist ungültig.",
+        "max_effort_requires_effort": "Ein maximaler Aufwand erfordert einen Startaufwand.",
+        "invalid_effort_range": "Der maximale Aufwand muss höher sein als der Startaufwand.",
+        "effort_not_offered": "Diese Aufwandsstufe wird von diesem Modell nicht angeboten.",
+        "invalid_row": "Die Zeile hat die Prüfung nicht bestanden."
+      }
+    }
   }
 }

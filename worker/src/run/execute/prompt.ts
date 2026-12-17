@@ -222,6 +222,8 @@ export const buildModelPrompt = (
     formOfAddress?: string | null
     /** The run's frozen credit cap, told as advice (`creditCapAdvice`); never a limit. */
     creditCap?: string | null
+    /** Compiled team Dev model & effort preference table for CTO/Dev coding runs. */
+    devModelPreferences?: string | null
     /** Clock for the volatile time message. Injectable so tests can prove the
      * stable anchor carries no time at all. */
     now?: Date
@@ -299,6 +301,7 @@ export const buildModelPrompt = (
     options.todoFacts ? TODO_CAPABILITY_POINTER : '',
     options.memory ? buildMemoryToolsBlock(options.memory) ?? '' : '',
     options.documents ? buildAgentDocumentsBlock(options.documents) ?? '' : '',
+    options.devModelPreferences ?? '',
     buildAgentCardsBlock({
       canGrantBrowserTools: options.canGrantBrowserTools ?? false,
       hasAccountConnectionsTool: options.hasAccountConnectionsTool ?? false,

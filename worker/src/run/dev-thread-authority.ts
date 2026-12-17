@@ -15,6 +15,11 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 const denied = () => new DevThreadDenied('No access to this ticket thread.')
 
 export class DevThreadDenied extends Error {}
+
+/** Shared predicate for Dev ticket launch authority: `dev_thread_start` is resolved in the run's toolset. */
+export const hasDevTicketLaunchTool = (resolvedToolIds: ReadonlySet<string> | null | undefined): boolean =>
+  Boolean(resolvedToolIds?.has('dev_thread_start'))
+
 export function devRunTeam(ctx: BuiltinToolRuntimeContext) {
   const teamId = resolveRunTeamId(ctx)
   if (ctx.actorContext.tenant.teamId && ctx.actorContext.tenant.teamId !== teamId) throw denied()

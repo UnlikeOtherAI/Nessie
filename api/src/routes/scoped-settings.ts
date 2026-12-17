@@ -36,6 +36,10 @@ import {
 } from '@nessie/schemas'
 
 import {
+  DEV_MODEL_CATALOG_SETTING_KEY,
+  DEV_MODEL_PREFERENCES_SETTING_KEY,
+} from '@nessie/schemas/dev-model-preferences'
+import {
   ResolvedSettingListSchema,
   WriteScopedSettingBodySchema,
 } from '../contracts/scoped-settings.js'
@@ -70,6 +74,9 @@ const RESERVED_SETTING_WRITES: ReadonlyMap<string, string> = new Map([
   // member, audited (docs/standards/member-agent-rules.md).
   [MEMBER_AGENT_RULES_SETTING_KEY, '/api/v1/identity/people/:userId/guidance, …/agent-hours and …/allowed-agents'],
   [SUPERVISED_MEMBERS_GUIDANCE_SETTING_KEY, '/api/v1/identity/supervision/guidance'],
+  // Dev model preferences carry row validation, optimistic concurrency and live model discovery.
+  [DEV_MODEL_PREFERENCES_SETTING_KEY, 'PUT /api/v1/executors/dev/model-preferences'],
+  [DEV_MODEL_CATALOG_SETTING_KEY, 'GET /api/v1/executors/dev/model-preferences'],
 ])
 
 /**
@@ -244,6 +251,12 @@ export const registerScopedSettingsRoutes = (
       // The guidance text is for the agents and the team's admins; the member
       // it is for must never read it, so it is read only through People.
       sendApiError(reply, 403, 'RESERVED_SETTING', "Read a member's agent rules through /api/v1/identity/people.")
+      return reply
+    }
+    if (keys.includes(DEV_MODEL_PREFERENCES_SETTING_KEY) || keys.includes(DEV_MODEL_CATALOG_SETTING_KEY)) {
+      // Dev model preferences and their discovery cache are strictly selected-team scoped.
+      sendApiError(reply, 403, 'RESERVED_SETTING',
+        'Read Dev model preferences through /api/v1/executors/dev/model-preferences.')
       return reply
     }
     const scope = (query.scope ?? 'user') as SettingScope

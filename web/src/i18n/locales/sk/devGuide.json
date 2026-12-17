@@ -253,5 +253,17 @@
       "<strong>Využitie a náklady</strong> z T3 Code sa v Nessie nezobrazujú. Zostávajúci limit, ktorý Nessie Computer číta z vašich programovacích aplikácií, nájdete v <strong>Zaťaženie naživo</strong>."
     ],
     "more": "Nastavenie agentov a pracovných postupov tiketov opisuje <development>Vývoj</development>. O samotných počítačoch pozri <computers>Nessie Computer</computers>."
+  },
+  "modelPreferences": {
+    "title": "Vyberte preferované modely a úrovne úsilia pre agentov",
+    "intro": "Otvorte <strong>Dev → Predvoľby modelov</strong> — alebo stlačte <strong>Predvoľby modelov</strong> v hornej lište stránok <strong>Práca</strong> či <strong>Stroje</strong> — a nastavte, ktorý model a aké úsilie volia programovací agenti vášho tímu. Zmeny sa ukladajú automaticky.",
+    "steps": [
+      "V časti <strong>Dostupné modely</strong> hore uvidíte modely a presné úrovne úsilia nahlásené pripojenými počítačmi a lokálnymi hostiteľmi.",
+      "Zoraďte tabuľku <strong>Priorita</strong> potiahnutím riadkov alebo tlačidlami hore a dole. Pri rovnakej zhode vyhráva vyšší riadok.",
+      "Vyberte model, preddefinovaný alebo vlastný typ práce, úroveň úsilia (s voliteľným zvýšením <strong>až po</strong> pre náročnejšie úlohy) a poznámky.",
+      "Pomocou <strong>Pridať riadok</strong> pridáte ďalšie riadky alebo obnovíte pôvodné hodnoty cez <strong>Obnoviť predvolené Nessie</strong>.",
+      "V časti <strong>Náhľad promptu</strong> dole skontrolujte presnú Markdown tabuľku odovzdávanú vývojovým agentom tímu."
+    ],
+    "rules": "Predvoľby sú striktne obmedzené na zvolený tím. Tabuľku môže čítať každý člen; upravovať ju môžu len správcovia tímu. Tímom napísané texty sú uzavreté v spätných úvodzovkách ako dáta a nikdy neobchádzajú oprávnenia ani schvaľovanie."
   }
 }

@@ -21,6 +21,7 @@ import { clientsPhoneSkill } from './skills/clients-phone.js'
 import { clientsSignaturesSkill } from './skills/clients-signatures.js'
 import { buildsSkill } from './skills/builds.js'
 import { devBuildTools } from './tools/dev-builds.js'
+import { devModelPreferencesTools } from './tools/dev-model-preferences.js'
 import { codingSessionsSkill } from './skills/coding-sessions.js'
 import { documentsSkill } from './skills/documents.js'
 import { financeBillingSkill } from './skills/finance-billing.js'
@@ -221,6 +222,7 @@ export const nessieMcpToolSections = (
       ...codingSessionTools(codingSessions),
       ...t3CatalogTools(catalogServices),
       ...retainedImportTools(),
+      ...devModelPreferencesTools(),
     ],
   },
   {

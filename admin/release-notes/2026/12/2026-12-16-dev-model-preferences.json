@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Dev Model Preferences page and agent prompt injection",
+  "changes": [
+    "Added Dev -> Model preferences (/dev/model-preferences) to configure team-scoped model and effort priorities with live discovery from connected computers and local inference hosts.",
+    "Added deterministic prompt compilation with team-authored text fencing, live Prompt preview, smart Nessie defaults upgrades, cross-vendor review hints, REST API, MCP read/write tools, and WebMCP page tools.",
+    "Injected the selected team's compiled model and effort preference table into CTO and Dev coding agent initial prompts."
+  ]
+}

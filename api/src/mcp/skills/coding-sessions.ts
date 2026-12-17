@@ -4,7 +4,7 @@ export const codingSessionsSkill: SectionSkill = {
   id: 'coding-sessions',
   section: 'coding-sessions',
   title: 'Coding sessions',
-  when: 'Read T3 coding sessions on the person’s computers, launch a thread, and request retained source imports.',
+  when: 'Read T3 sessions, launch threads, request retained imports, and manage Dev model preferences.',
   scopes: { read: ['coding_sessions_read'], change: ['coding_sessions_execute', 'coding_sessions_read'] },
   things: [
     'computer `executorId` ← nessie_agent_config_get (aspect computers, Agents)',
@@ -13,6 +13,7 @@ export const codingSessionsSkill: SectionSkill = {
     'issuer enrollment `enrollmentId`, `issuerEnrollmentId` ← nessie_retained_import_issuers_list, '
       + 'nessie_retained_issuer_enrollment_request',
     'import grant `grantId` ← nessie_retained_import_grants_list',
+    'model preferences `rows`, `expectedRevision` ← nessie_dev_model_preferences_get',
   ],
   rules: [
     'A T3 tool such as nessie_t3_session_rpc_orchestration_launchThread takes the original operation’s input as '
@@ -28,5 +29,5 @@ export const codingSessionsSkill: SectionSkill = {
   elsewhere: [
     { section: 'agents', for: 'Computers and their ids (nessie_agent_config_get)' },
   ],
-  toolSetHash: 'ce3bac7d31dab7a6',
+  toolSetHash: 'c93c2968e0568a6a',
 }

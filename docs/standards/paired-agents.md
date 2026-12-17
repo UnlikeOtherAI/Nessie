@@ -43,6 +43,7 @@ does not establish original-human continuity, source access, provider custody or
 operation authority. Those are checked by the canonical operation on every call.
 The consent labels and credential summaries keep read and execute independent.
 The [Builderella reads](../testing/builderella-builds.md#discovery) require `coding_sessions_read` and the same access as Dev. Paired programs cannot stop builds or obtain a confirmation proof.
+Team Dev model preferences (`nessie_dev_model_preferences_get` under `coding_sessions_read`, `nessie_dev_model_preferences_set` under `coding_sessions_execute`) live in the `coding-sessions` section and share the page's team-boundary and team-management service functions.
 The registered adapters and currently unbound production prerequisites are in
 [coding-session tools](../plans/2026-11-07-t3-coding-sessions/mcp-tools.md).
 
