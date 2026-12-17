@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 
 /**
  * A caller asked the agent-source contract (`agent-source-conversation.ts`) for
@@ -32,3 +32,14 @@ export const assertTransactionClient = (db: Prisma.TransactionClient): void => {
     throw new AgentSourceConversationError('not_in_transaction', 'Call this inside prisma.$transaction.')
   }
 }
+
+/**
+ * Run `work` in the caller's transaction, or in a new one when handed the root
+ * client, so a write and the conversation it opens always commit together.
+ */
+export const inTransaction = async <T>(
+  db: PrismaClient | Prisma.TransactionClient,
+  work: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T> => typeof (db as { $transaction?: unknown }).$transaction === 'function'
+  ? (db as PrismaClient).$transaction((tx) => work(tx))
+  : work(db)

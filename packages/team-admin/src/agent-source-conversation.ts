@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client'
 import { projectInTeamWhere, triggerSetUpBy } from '@nessie/db'
 
 import { loadAgentDirectRoom, openRoomConversation, type AgentDirectRoom } from './agent-direct-room.js'
-import { isStandingTrigger, sourceTriggerCandidateSelect } from './agent-source-trigger.js'
+import { isStandingTrigger, sourceTriggerCandidateSelect, triggerSkipsWhenEmpty } from './agent-source-trigger.js'
 import { AgentSourceConversationError, assertTransactionClient } from './agent-source-transaction.js'
 
 /**
@@ -17,7 +17,7 @@ import { AgentSourceConversationError, assertTransactionClient } from './agent-s
  */
 export { loadAgentDirectRoom, resolveAgentDirectRoom, type AgentDirectRoom } from './agent-direct-room.js'
 export {
-  isOccurrenceThread, occurrenceThreadSql, triggerReportThreadId,
+  isOccurrenceThread, occurrenceThreadSql, triggerReportThreadId, triggerReportsIntoThreadWhere,
 } from './agent-trigger-route.js'
 export {
   conversationSourceTriggerWhere, isConversationSourceTrigger, isStandingTrigger, sourceTriggerCandidateSelect,
@@ -34,6 +34,7 @@ export {
   listConversationSources, type ConversationSource, type ConversationSourceKind, type ConversationSourceViewer,
 } from './agent-conversation-sources.js'
 export { AgentSourceConversationError, assertTransactionClient } from './agent-source-transaction.js'
+export { reconcileTriggerConversations } from './agent-trigger-conversation-reconcile.js'
 export {
   moveConversationUpdates, type MoveConversationActor, type MoveConversationUpdatesOutcome, type MoveRefusalReason,
   type MovedConversationSource,
@@ -85,6 +86,98 @@ export const openTriggerConversation = async (
   const { threadId } = await openRoomConversation(tx, room, title)
   await tx.agentTrigger.update({ where: { id: input.triggerId }, data: { reportThreadId: threadId } })
   return { threadId, created: true }
+}
+
+/**
+ * Where a new trigger reports: `own`, a conversation of its own; `here`, the
+ * thread it was set up in ("post it here").
+ */
+export type TriggerConversationChoice = 'own' | 'here'
+
+/**
+ * `own` unless the caller named a thread: a trigger set up from inside a chat
+ * says where it was asked, one set up from a room (the editor, the API) says
+ * nothing and gets its own conversation.
+ */
+export const defaultTriggerConversation = (input: { targetThreadId?: string | null }): TriggerConversationChoice =>
+  input.targetThreadId ? 'here' : 'own'
+
+/**
+ * Where a trigger just written in this transaction reports, decided here for
+ * every creation path. Outside an agent's one-person DM, and for anything
+ * that is not a standing trigger, nothing is stored: it reports at its target,
+ * as it always has. `here` is stored as a report thread equal to the target,
+ * so a later destination edit clears it like any other route. Returns the
+ * thread the trigger now reports into.
+ */
+export const placeTriggerConversation = async (
+  tx: Tx,
+  input: { triggerId: string; conversation: TriggerConversationChoice },
+): Promise<{ threadId: string | null; created: boolean }> => {
+  assertTransactionClient(tx)
+  const trigger = await tx.agentTrigger.findUnique({
+    where: { id: input.triggerId },
+    select: { ...sourceTriggerCandidateSelect, reportThreadId: true, targetChannelId: true, targetThreadId: true },
+  })
+  if (!trigger) throw new AgentSourceConversationError('not_standing', 'The trigger does not exist.')
+  const unchanged = { threadId: trigger.reportThreadId ?? trigger.targetThreadId, created: false }
+  if (!isStandingTrigger(trigger) || !trigger.agentId || !trigger.targetChannelId) return unchanged
+  const room = await loadAgentDirectRoom(tx, trigger.targetChannelId)
+  if (!room || room.agentId !== trigger.agentId) return unchanged
+  if (input.conversation === 'own') return openTriggerConversation(tx, { triggerId: input.triggerId })
+  if (!trigger.targetThreadId) return unchanged
+  await tx.agentTrigger.update({ where: { id: input.triggerId }, data: { reportThreadId: trigger.targetThreadId } })
+  return { threadId: trigger.targetThreadId, created: false }
+}
+
+/**
+ * An edit that names the thread a trigger already reports to — what every
+ * reader was given as its `targetThreadId` — is no change of destination: the
+ * destination fields are dropped, so the target, its approvals and the launch
+ * revision stay as they are.
+ */
+export const withoutUnchangedDestination = <T extends { targetChannelId?: string | null; targetThreadId?: string | null }>(
+  existing: { reportThreadId: string | null; targetChannelId: string | null; targetThreadId: string | null },
+  input: T,
+): T => {
+  const reportsTo = existing.reportThreadId ?? existing.targetThreadId
+  if (!input.targetThreadId || input.targetThreadId !== reportsTo) return input
+  if (input.targetChannelId !== undefined && input.targetChannelId !== existing.targetChannelId) return input
+  const unchanged = { ...input }
+  delete unchanged.targetChannelId
+  delete unchanged.targetThreadId
+  return unchanged
+}
+
+/** What a trigger was before an edit, for `followTriggerDestination`. */
+export type TriggerDestinationBefore = {
+  config: unknown
+  targetChannelId: string | null
+  targetThreadId: string | null
+}
+
+/**
+ * After an edit in this transaction: a real destination edit (another room or
+ * thread), or turning `skipWhenEmpty` off, opens a fresh conversation when the
+ * trigger is a standing one in an agent DM. The database has already cleared
+ * the old route (`agent_trigger_report_thread_follows_target`). Any other edit
+ * leaves the route alone, including a trigger that reports at its target
+ * because it was set up before conversations existed.
+ */
+export const followTriggerDestination = async (
+  tx: Tx,
+  input: { triggerId: string; before: TriggerDestinationBefore; conversation?: TriggerConversationChoice },
+): Promise<void> => {
+  const after = await tx.agentTrigger.findUnique({
+    where: { id: input.triggerId },
+    select: { config: true, reportThreadId: true, targetChannelId: true, targetThreadId: true },
+  })
+  if (!after || after.reportThreadId) return
+  const moved = after.targetChannelId !== input.before.targetChannelId
+    || after.targetThreadId !== input.before.targetThreadId
+  const readsItsThreadNoLonger = triggerSkipsWhenEmpty(input.before.config) && !triggerSkipsWhenEmpty(after.config)
+  if (!moved && !readsItsThreadNoLonger) return
+  await placeTriggerConversation(tx, { triggerId: input.triggerId, conversation: input.conversation ?? 'own' })
 }
 
 /** A source with no trigger thread of its own (D5), as a binding row names it. */

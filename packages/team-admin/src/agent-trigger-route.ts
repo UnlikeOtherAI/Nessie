@@ -47,3 +47,8 @@ export const occurrenceThreadSql = (input: {
   deliveryRunThreadId: Prisma.Sql
   triggerTargetThreadId: Prisma.Sql
 }): Prisma.Sql => Prisma.sql`((${input.runThreadId}) = COALESCE(${input.deliveryRunThreadId}, ${input.triggerTargetThreadId})) IS TRUE`
+
+/** `triggerReportThreadId(trigger) = threadId` for the database: what "filter by conversation" reads. */
+export const triggerReportsIntoThreadWhere = (threadId: string): Prisma.AgentTriggerWhereInput => ({
+  OR: [{ reportThreadId: threadId }, { reportThreadId: null, targetThreadId: threadId }],
+})
