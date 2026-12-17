@@ -1418,6 +1418,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  conversationMoveReceipts AgentConversationMoveReceipt[]
   projectSetupReferences ProjectSetupReference[]
   reviewedT3LaunchGrants T3PairedLaunchGrant[]
   mcpAccessInheritanceEnabled Boolean @default(false) @map("mcp_access_inheritance_enabled")
@@ -3361,6 +3362,7 @@ model TeamMember {
 }
 
 model Channel {
+  conversationMoveReceipts AgentConversationMoveReceipt[]
   agentConversationBindings AgentConversationBinding[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
   /// Integrated conversation: audience and lifecycle belong to this dashboard.
@@ -3522,6 +3524,7 @@ model Thread {
   triggerReports             AgentTrigger[]              @relation("TriggerReportThread")
   triggerDeliveryRuns        AgentTriggerDelivery[]      @relation("TriggerDeliveryRunThread")
   conversationBindings       AgentConversationBinding[]
+  conversationMoveReceipts   AgentConversationMoveReceipt[]
   productIntegrationRuns     ProductIntegrationRun[]
   pushSurfacePresences       UserPushSurfacePresence[]
   agentTodos                 AgentTodo[]
@@ -4561,6 +4564,7 @@ model Favorite {
 }
 
 model Agent {
+  conversationMoveReceipts AgentConversationMoveReceipt[]
   conversationBindings AgentConversationBinding[]
   projectSetupReferences ProjectSetupReference[]
   sponsoredT3LaunchGrants T3PairedLaunchGrant[]
@@ -6448,6 +6452,36 @@ model AgentConversationBinding {
   @@index([projectId])
   @@index([workflowInstallationId])
   @@map("agent_conversation_bindings")
+}
+
+/// A keyed move's receipt (`requestConversationMove`, @nessie/team-admin): what
+/// the first attempt moved and kept behind, with where each came from, so a
+/// repeat of the same request answers the same and writes nothing. Scoped by
+/// person and key; the same key with other input is refused. It goes with its
+/// room; a destination deleted since is null, which a repeat reads as missing.
+model AgentConversationMoveReceipt {
+  userId     String   @map("user_id") @db.Uuid
+  key        String
+  inputHash  String   @map("input_hash") @db.Char(64)
+  channelId  String   @map("channel_id") @db.Uuid
+  agentId    String   @map("agent_id") @db.Uuid
+  threadId   String?  @map("thread_id") @db.Uuid
+  created    Boolean
+  /// [{ id, kind, fromThreadId }]
+  moved      Json
+  /// [{ id, kind, threadId, reason }]
+  keptBehind Json     @map("kept_behind")
+  createdAt  DateTime @default(now()) @map("created_at")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel    Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  agent      Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  thread     Thread?  @relation(fields: [threadId], references: [id], onDelete: SetNull)
+
+  @@id([userId, key])
+  @@index([channelId])
+  @@index([agentId])
+  @@index([threadId])
+  @@map("agent_conversation_move_receipts")
 }
 
 model AgentTriggerDelivery {

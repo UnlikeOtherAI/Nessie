@@ -1,14 +1,16 @@
 import { createHash } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { writeAuditEntryInTransaction, type AuditActorType } from '@nessie/db'
 import { publishMessageEnvelope, type MessageEnvelopePublisher } from '@nessie/runtime'
 import { CONVERSATION_REF_SCHEMA_VERSION, ConversationRefMetadataSchema, parseChannelId } from '@nessie/schemas'
 
 import {
-  moveConversationUpdates, type MoveConversationActor, type MoveRefusalReason,
+  moveConversationUpdates, type MoveConversationActor, type MoveConversationUpdatesOutcome, type MoveRefusalReason,
 } from './agent-conversation-move.js'
 import {
-  listConversationSources, loadViewerDirectRoom, type ConversationSourceKind,
-} from './agent-conversation-sources.js'
+  moveInputHash, nameReceiptSources, readMoveReceipt, receiptRoom, writeMoveReceipt,
+} from './agent-conversation-move-receipt.js'
+import type { ConversationSourceKind } from './agent-conversation-sources.js'
 import { publishConversationUpdated } from './conversation-title.js'
 import { createSystemAuthoredMessage } from './system-authored-message.js'
 
@@ -17,13 +19,23 @@ import { createSystemAuthoredMessage } from './system-authored-message.js'
  * (docs/plans/2026-12-17-agent-conversation-organisation.md → D3), as both
  * doors make it: `POST /api/v1/agents/threads/:threadId/move-updates` and the
  * `agent_conversation_move` tool. One transaction holds the move
- * (`moveConversationUpdates`) and the code-written reference card the
- * destination opens with, which links each conversation the sources came from.
+ * (`moveConversationUpdates`), the code-written reference card the destination
+ * opens with, the request's receipt when it is keyed, and its audit row.
  * Announcing it is the caller's, after commit (`announceConversationMove`).
  */
 
 /** What the card in the destination says; the card itself draws the old conversation, per reader. */
 export const MOVED_HERE_CARD_TEXT = 'Updates moved here from this conversation. Its history stays there.'
+
+/** Who the audit row names and the request it came in on: the door's facts, not the move's. */
+export type ConversationMoveAudit = {
+  actorType: AuditActorType
+  actorId: string
+  requestId: string
+  via: 'rest' | 'agent_tool'
+  ipAddress?: string | null | undefined
+  userAgent?: string | null | undefined
+}
 
 export type ConversationMoveRequest = {
   actor: MoveConversationActor
@@ -33,12 +45,14 @@ export type ConversationMoveRequest = {
   /**
    * Names this request, so doing it again does nothing new: the tool's is the
    * person's message and its arguments, the route's the client's request id.
-   * With `to: 'new'` it fixes the new conversation's id, so a retry finds the
-   * conversation the first attempt opened and reports what reports there.
+   * Scoped by the actor. The first attempt leaves a receipt; a repeat with the
+   * same input answers from it, and the same key with other input is refused.
+   * With `to: 'new'` it also fixes the new conversation's id.
    */
   requestKey?: string | undefined
   /** The one agent DM the move must stay in (the run's own room), when the caller has one. */
   room?: { channelId: string; agentId: string } | undefined
+  audit: ConversationMoveAudit
 }
 
 export type MovedSource = {
@@ -46,9 +60,18 @@ export type MovedSource = {
   kind: ConversationSourceKind
   /** Null when the person may not read it: name it by its kind. */
   name: string | null
-  /** Null on a repeat, which no longer knows where a source was before. */
-  fromThreadId: string | null
+  /** A project's id, only when the person may open it: whoever shows `name` records the project as read. */
+  projectId: string | null
+  fromThreadId: string
 }
+
+export type KeptBehindSource = Omit<MovedSource, 'fromThreadId'> & {
+  threadId: string
+  reason: 'skip_when_empty' | 'already_there'
+}
+
+/** Why a request did not move: the move's own reasons, or a key already used for another request. */
+export type ConversationMoveRequestRefusal = MoveRefusalReason | 'request_key_reused'
 
 export type ConversationMoveRequestOutcome =
   | {
@@ -60,12 +83,14 @@ export type ConversationMoveRequestOutcome =
     threadId: string
     created: boolean
     moved: MovedSource[]
-    keptBehind: Array<{ id: string; kind: ConversationSourceKind; name: string | null; threadId: string
-      reason: 'skip_when_empty' | 'already_there' }>
+    keptBehind: KeptBehindSource[]
     /** Reference cards written now in the destination, one per conversation the sources left. */
     referenceCards: Array<{ messageId: string; fromThreadId: string; content: string }>
   }
-  | { kind: 'refused'; reason: MoveRefusalReason; sourceId?: string }
+  | { kind: 'refused'; reason: ConversationMoveRequestRefusal; sourceId?: string }
+
+type Tx = Prisma.TransactionClient
+type Moved = Extract<ConversationMoveRequestOutcome, { kind: 'moved' }>
 
 /** A UUID-shaped id fixed by its key, so the same key always names the same row. */
 export const keyedUuid = (key: string): string => {
@@ -78,12 +103,24 @@ export const keyedUuid = (key: string): string => {
 const referenceCardId = (threadId: string, fromThreadId: string): string =>
   keyedUuid(`nessie:conversation-move-reference:${threadId}:${fromThreadId}`)
 
-const lockKey = async (tx: Prisma.TransactionClient, key: string): Promise<void> => {
+const lockKey = async (tx: Tx, key: string): Promise<void> => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`
 }
 
-/** Thrown inside the transaction to undo a move that left the room the caller is bound to. */
-class OutsideRoom extends Error {}
+/**
+ * The cards a move into `threadId` writes, one per conversation the sources
+ * left, in the order their locks are taken: by card id, whatever order the
+ * sources came in. Two moves into one conversation from the same two others
+ * (A and B into C, and B and A into C) then lock in one order and never wait
+ * on each other in a cycle.
+ */
+export const referenceCardsFor = (
+  threadId: string,
+  fromThreadIds: readonly string[],
+): Array<{ fromThreadId: string; messageId: string }> => [...new Set(fromThreadIds)]
+  .filter((id) => id !== threadId)
+  .map((fromThreadId) => ({ fromThreadId, messageId: referenceCardId(threadId, fromThreadId) }))
+  .sort((a, b) => (a.messageId < b.messageId ? -1 : a.messageId > b.messageId ? 1 : 0))
 
 /**
  * The destination opens with a card per conversation the sources left. The
@@ -91,12 +128,11 @@ class OutsideRoom extends Error {}
  * or a concurrent move between the same two writes it once.
  */
 const writeReferenceCards = async (
-  tx: Prisma.TransactionClient,
+  tx: Tx,
   input: { agentId: string; channelId: string; threadId: string; fromThreadIds: readonly string[] },
 ): Promise<Array<{ messageId: string; fromThreadId: string; content: string }>> => {
   const written: Array<{ messageId: string; fromThreadId: string; content: string }> = []
-  for (const fromThreadId of [...new Set(input.fromThreadIds)].filter((id) => id !== input.threadId)) {
-    const messageId = referenceCardId(input.threadId, fromThreadId)
+  for (const { fromThreadId, messageId } of referenceCardsFor(input.threadId, input.fromThreadIds)) {
     await lockKey(tx, messageId)
     if (await tx.message.findUnique({ where: { id: messageId }, select: { id: true } })) continue
     await createSystemAuthoredMessage(tx, {
@@ -121,85 +157,125 @@ const writeReferenceCards = async (
 }
 
 /**
- * A `to: 'new'` request already carried out: the conversation its key names
- * exists. What reports there now is the answer; nothing is written.
+ * The audit row, in the move's transaction: a move that committed is audited,
+ * whatever happens after. Ids only, as both doors always recorded it; no name
+ * or title enters the chain.
+ */
+const auditMove = async (tx: Tx, request: ConversationMoveRequest, outcome: Moved): Promise<void> => {
+  await writeAuditEntryInTransaction(tx, {
+    organizationId: request.actor.organizationId,
+    teamId: request.actor.teamId,
+    channelId: outcome.channelId,
+    actorType: request.audit.actorType,
+    actorId: request.audit.actorId,
+    action: 'conversation.updates_moved',
+    resourceType: 'thread',
+    resourceId: outcome.threadId,
+    outcome: 'success',
+    metadata: {
+      agentId: outcome.agentId,
+      channelId: outcome.channelId,
+      created: outcome.created,
+      fromThreadIds: [...new Set(outcome.moved.map((source) => source.fromThreadId))],
+      sourceIds: outcome.moved.map((source) => source.id),
+      keptBehindIds: outcome.keptBehind.map((source) => source.id),
+      via: request.audit.via,
+    },
+    requestId: request.audit.requestId,
+    ipAddress: request.audit.ipAddress ?? null,
+    userAgent: request.audit.userAgent ?? null,
+  })
+}
+
+/**
+ * A keyed request already carried out: its receipt says what it did. The
+ * sources are named under the reader's access now; nothing is written.
  */
 const repeatedOutcome = async (
-  tx: Prisma.TransactionClient,
+  tx: Tx,
   request: ConversationMoveRequest,
-  threadId: string,
+  key: string,
 ): Promise<ConversationMoveRequestOutcome | null> => {
-  const thread = await tx.thread.findUnique({ where: { id: threadId }, select: { channelId: true } })
-  if (!thread) return null
-  const room = await loadViewerDirectRoom(tx, thread.channelId, request.actor)
-  if (!room || (request.room && (request.room.channelId !== room.channelId || request.room.agentId !== room.agentId))) {
-    return { kind: 'refused', reason: 'not_found' }
-  }
-  const sources = await listConversationSources(tx, { viewer: request.actor, threadId }) ?? []
+  const receipt = await readMoveReceipt(tx, request.actor.userId, key)
+  if (!receipt) return null
+  if (receipt.inputHash !== moveInputHash(request)) return { kind: 'refused', reason: 'request_key_reused' }
+  const verdict = await receiptRoom(tx, receipt, request.actor, request.room)
+  if (verdict.kind === 'refused') return verdict
+  const named = await nameReceiptSources(tx, verdict.room, request.actor, receipt)
   return {
-    kind: 'moved', repeated: true, channelId: room.channelId, agentId: room.agentId, threadId, created: true,
-    moved: sources.filter((source) => source.threadId === threadId)
-      .map(({ id, kind, name }) => ({ id, kind, name, fromThreadId: null })),
-    keptBehind: [],
+    kind: 'moved', repeated: true, channelId: verdict.room.channelId, agentId: verdict.room.agentId,
+    threadId: verdict.threadId, created: receipt.created,
+    moved: receipt.moved.map((source) => ({ ...named.get(source.id)!, fromThreadId: source.fromThreadId })),
+    keptBehind: receipt.keptBehind.map((source) => ({ ...named.get(source.id)!, threadId: source.threadId,
+      reason: source.reason })),
     referenceCards: [],
   }
 }
 
-/** Move, and open the destination with its reference cards, in one transaction. */
+const requestOutcome = (
+  moved: Extract<MoveConversationUpdatesOutcome, { kind: 'moved' }>,
+  referenceCards: Moved['referenceCards'],
+): Moved => ({
+  kind: 'moved', repeated: false, channelId: moved.channelId, agentId: moved.agentId,
+  threadId: moved.threadId, created: moved.created,
+  moved: moved.moved.map(({ id, kind, name, projectId, fromThreadId }) =>
+    ({ id, kind, name, projectId, fromThreadId })),
+  keptBehind: moved.keptBehind.map(({ id, kind, name, projectId, threadId, reason }) =>
+    ({ id, kind, name, projectId, threadId, reason })),
+  referenceCards,
+})
+
+/** Move, open the destination with its reference cards, and keep its receipt and audit row, in one transaction. */
 export const requestConversationMove = async (
   prisma: PrismaClient,
   request: ConversationMoveRequest,
-): Promise<ConversationMoveRequestOutcome> => {
-  try {
-    return await prisma.$transaction(async (tx) => {
-      const newThreadId = request.to === 'new' && request.requestKey
-        ? keyedUuid(`nessie:conversation-move:${request.requestKey}`) : undefined
-      if (newThreadId) {
-        // Taken before the read it protects: a concurrent retry waits, then finds the conversation.
-        await lockKey(tx, newThreadId)
-        const repeated = await repeatedOutcome(tx, request, newThreadId)
-        if (repeated) return repeated
-      }
-      const outcome = await moveConversationUpdates(tx, {
-        actor: request.actor, from: request.from, to: request.to, title: request.title, newThreadId,
-      })
-      if (outcome.kind === 'refused') return outcome
-      if (request.room && (request.room.channelId !== outcome.channelId || request.room.agentId !== outcome.agentId)) {
-        throw new OutsideRoom()
-      }
-      const referenceCards = await writeReferenceCards(tx, {
-        agentId: outcome.agentId, channelId: outcome.channelId, threadId: outcome.threadId,
-        fromThreadIds: outcome.moved.map((source) => source.fromThreadId),
-      })
-      return {
-        kind: 'moved', repeated: false, channelId: outcome.channelId, agentId: outcome.agentId,
-        threadId: outcome.threadId, created: outcome.created,
-        moved: outcome.moved.map(({ id, kind, name, fromThreadId }) => ({ id, kind, name, fromThreadId })),
-        keptBehind: outcome.keptBehind,
-        referenceCards,
-      }
-    })
-  } catch (error) {
-    // Another room's conversation reads as a missing one, as everywhere else.
-    if (error instanceof OutsideRoom) return { kind: 'refused', reason: 'not_found' }
-    throw error
+): Promise<ConversationMoveRequestOutcome> => prisma.$transaction(async (tx) => {
+  const key = request.requestKey
+  if (key) {
+    // Taken before the read it protects: a concurrent retry waits, then finds the receipt.
+    await lockKey(tx, `nessie:conversation-move-receipt:${request.actor.userId}:${key}`)
+    const repeated = await repeatedOutcome(tx, request, key)
+    if (repeated) return repeated
   }
-}
+  const moved = await moveConversationUpdates(tx, {
+    actor: request.actor, from: request.from, to: request.to, title: request.title, room: request.room,
+    newThreadId: request.to === 'new' && key ? keyedUuid(`nessie:conversation-move:${request.actor.userId}:${key}`)
+      : undefined,
+  })
+  if (moved.kind === 'refused') return moved
+  const referenceCards = await writeReferenceCards(tx, {
+    agentId: moved.agentId, channelId: moved.channelId, threadId: moved.threadId,
+    fromThreadIds: moved.moved.map((source) => source.fromThreadId),
+  })
+  const outcome = requestOutcome(moved, referenceCards)
+  if (key) {
+    await writeMoveReceipt(tx, {
+      userId: request.actor.userId, key, inputHash: moveInputHash(request), channelId: outcome.channelId,
+      agentId: outcome.agentId, threadId: outcome.threadId, created: outcome.created,
+      moved: outcome.moved.map(({ id, kind, fromThreadId }) => ({ id, kind, fromThreadId })),
+      keptBehind: outcome.keptBehind.map(({ id, kind, threadId, reason }) => ({ id, kind, threadId, reason })),
+    })
+  }
+  await auditMove(tx, request, outcome)
+  return outcome
+})
 
 /**
  * Tell the room's open screens after commit: each conversation the move
  * touched changed what reports into it, so its header and the agent's lists
  * refetch (`conversation.updated`, content-free), and the destination's feed
  * gets its reference cards (`message.new`), on the room's channel scope only:
- * an agent DM has one reader. Best effort, like every announcement: the rows
- * are the record and a dropped event costs a refresh.
+ * an agent DM has one reader. Run for a repeat too: it is idempotent and
+ * carries nothing, so a crash between a move's commit and its announcement
+ * leaves no screen stale once the request is made again. Best effort, like
+ * every announcement: the rows are the record and a dropped event costs a
+ * refresh.
  */
 export const announceConversationMove = async (
   realtime: MessageEnvelopePublisher,
-  outcome: Extract<ConversationMoveRequestOutcome, { kind: 'moved' }>,
+  outcome: Moved,
 ): Promise<void> => {
-  const touched = new Set([outcome.threadId, ...outcome.moved.flatMap((source) =>
-    source.fromThreadId ? [source.fromThreadId] : [])])
+  const touched = new Set([outcome.threadId, ...outcome.moved.map((source) => source.fromThreadId)])
   for (const threadId of touched) {
     await publishConversationUpdated(realtime, { agentId: outcome.agentId, channelId: outcome.channelId, threadId })
   }

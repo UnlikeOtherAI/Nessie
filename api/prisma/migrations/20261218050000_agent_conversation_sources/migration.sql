@@ -158,3 +158,36 @@ CREATE INDEX "threads_channel_agent_conversations_idx"
 
 -- The Tickets tab: one agent's work in one project.
 CREATE INDEX "agent_ticket_work_agent_id_project_id_idx" ON "agent_ticket_work" ("agent_id", "project_id");
+
+-- A keyed move's receipt (`requestConversationMove`): what the first attempt
+-- moved and kept behind, from where and to where, so a repeat of the same
+-- request answers the same and writes nothing, and the same key with other
+-- input is refused. Scoped by person and key. It goes with its room; a
+-- destination deleted since leaves the receipt without one, which a repeat
+-- reads as a missing destination.
+CREATE TABLE "agent_conversation_move_receipts" (
+  "user_id" UUID NOT NULL,
+  "key" TEXT NOT NULL,
+  "input_hash" CHAR(64) NOT NULL,
+  "channel_id" UUID NOT NULL,
+  "agent_id" UUID NOT NULL,
+  "thread_id" UUID,
+  "created" BOOLEAN NOT NULL,
+  "moved" JSONB NOT NULL,
+  "kept_behind" JSONB NOT NULL,
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "agent_conversation_move_receipts_pkey" PRIMARY KEY ("user_id", "key"),
+  CONSTRAINT "agent_conversation_move_receipts_user_id_fkey" FOREIGN KEY ("user_id")
+    REFERENCES "users"("id") ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT "agent_conversation_move_receipts_channel_id_fkey" FOREIGN KEY ("channel_id")
+    REFERENCES "channels"("id") ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT "agent_conversation_move_receipts_agent_id_fkey" FOREIGN KEY ("agent_id")
+    REFERENCES "agents"("id") ON UPDATE CASCADE ON DELETE CASCADE,
+  CONSTRAINT "agent_conversation_move_receipts_thread_id_fkey" FOREIGN KEY ("thread_id")
+    REFERENCES "threads"("id") ON UPDATE CASCADE ON DELETE SET NULL
+);
+
+-- The cascades' lookups.
+CREATE INDEX "agent_conversation_move_receipts_channel_id_idx" ON "agent_conversation_move_receipts" ("channel_id");
+CREATE INDEX "agent_conversation_move_receipts_agent_id_idx" ON "agent_conversation_move_receipts" ("agent_id");
+CREATE INDEX "agent_conversation_move_receipts_thread_id_idx" ON "agent_conversation_move_receipts" ("thread_id");

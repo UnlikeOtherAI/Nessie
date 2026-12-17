@@ -26,9 +26,10 @@ export type MoveConversationActor = ConversationSourceViewer
  * Why a move did not happen.
  *
  * - `not_found`: the conversation moved from, or a named source, is not in an
- *   agent DM whose person the actor is. Another person's and a missing one read
- *   the same, and `sourceId` is the first named id the actor's room does not
- *   hold, whatever the reason.
+ *   agent DM whose person the actor is, or not in the room the caller is bound
+ *   to (`room`). Another person's and a missing one read the same, and
+ *   `sourceId` is the first named id the actor's room does not hold, whatever
+ *   the reason.
  * - `nothing_to_move`, `skip_when_empty` (a `skipWhenEmpty` schedule reads
  *   its own thread), `same_conversation` (everything named reports there
  *   already).
@@ -153,6 +154,12 @@ export const moveConversationUpdates = async (
     title?: string | undefined
     /** The id `to: 'new'` opens its conversation with, when the request names one. */
     newThreadId?: string | undefined
+    /**
+     * The one agent DM the move must stay in (a run's own room). Checked as
+     * soon as the actor's room is known, before any other verdict, so another
+     * room's conversation or source reads as not found and nothing else.
+     */
+    room?: { channelId: string; agentId: string } | undefined
   },
 ): Promise<MoveConversationUpdatesOutcome> => {
   assertTransactionClient(tx)
@@ -161,6 +168,9 @@ export const moveConversationUpdates = async (
 
   const room = await actorRoom(tx, input.actor, named ? { sourceIds: named } : input.from)
   if (!room) return refused('not_found', named?.[0])
+  if (input.room && (input.room.channelId !== room.channelId || input.room.agentId !== room.agentId)) {
+    return refused('not_found', named?.[0])
+  }
   if (input.to !== 'new' && 'threadId' in input.from && input.to.threadId === input.from.threadId) {
     return refused('same_conversation')
   }
@@ -187,7 +197,8 @@ export const moveConversationUpdates = async (
   if (moving.length === 0) return refused('same_conversation')
 
   await writeMove(tx, moving, destination.threadId)
-  const publicSource = ({ id, kind, name }: ConversationSource) => ({ id, kind, name })
+  // The project id goes with its name: a caller that shows the name records the project as read.
+  const publicSource = ({ id, kind, name, projectId }: ConversationSource) => ({ id, kind, name, projectId })
   return {
     kind: 'moved',
     channelId: room.channelId,
