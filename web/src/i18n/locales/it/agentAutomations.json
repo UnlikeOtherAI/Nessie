@@ -7,6 +7,7 @@
       "La pagina di un agente → <strong>Trigger</strong>: tutto ciò che sveglia questo agente, con le pianificazioni una tantum già eseguite elencate sotto <strong>Completate</strong>. <strong>Chiedi … una nuova pianificazione</strong> apre la conversazione con l’agente, che può impostare da solo una pianificazione; <strong>Aggiungi un trigger tu stesso</strong> apre il modulo per qualsiasi tipo di trigger.",
       "<strong>Admin</strong> → <strong>Automazioni</strong> → <strong>Pianificazioni e trigger</strong> — i trigger a cui hai accesso, con filtri per agente, progetto, tipo e stato.",
       "La tua conversazione con il tuo <strong>Assistente personale</strong> → <strong>Trigger</strong>: i trigger che hai impostato per il tuo assistente. Li vedi solo tu.",
+      "Nella tua conversazione con un agente in cui ci sei solo tu, apri una conversazione e scegli <strong>Trigger</strong> per leggere i trigger che vi pubblicano. Tutto il resto che vi pubblica è elencato in <strong>Pubblica anche qui</strong>.",
       "In un canale, apri <strong>Dettagli</strong> → <strong>Automazioni</strong> per vedere cosa è configurato per quel canale.",
       "Le impostazioni di colonna di una bacheca di progetto, una cartella di documenti e le impostazioni email di una casella offrono i trigger che appartengono a quel punto: modifica del ticket, modifica del documento ed email ricevuta."
     ]
@@ -25,7 +26,7 @@
       "<strong>Intervallo</strong> — ogni tot minuti, da una prima esecuzione che scegli, eventualmente fino a un orario di <strong>Interrompi dopo</strong>.",
       "<strong>Evento</strong> — quando succede qualcosa in Nessie, come il cambio di stato di un’attività, il completamento di un flusso di lavoro, un nuovo commento sulla pagina Facebook o sull’account Instagram del team, oppure l’apertura di una newsletter da parte dei destinatari.",
       "<strong>Webhook</strong> — quando un altro servizio chiama Nessie con la chiave propria di questo trigger. Scegli Input non attendibile e inserisci da 2 a 8 categorie. Jev classifica i dati senza avviare l’agente. Gli input sospetti o dubbi restano nella cronologia per la verifica. L’originale è disponibile per 7 giorni. Salvare la categoria e il riferimento in DeepCRM può avviare le tue automazioni.",
-      "<strong>Modifica del ticket</strong> — quando una persona assegna un ticket all’agente o lo sposta in una colonna di avvio lavoro. Ogni ticket ha un proprio thread di lavoro, e l’agente invia a quella persona una scheda <strong>Lavoro avviato</strong> nella sua conversazione con lui.",
+      "<strong>Modifica del ticket</strong> — quando una persona assegna un ticket all’agente o lo sposta in una colonna di inizio lavoro. Ogni ticket ha il proprio thread di lavoro. La sua scheda <strong>Lavoro avviato</strong> e le sue novità vanno in una conversazione per progetto, dentro una conversazione con l’agente in cui c’è una sola persona.",
       "<strong>Modifica del documento</strong> — dopo che una persona salva un documento di progetto che l’agente osserva. L’agente esamina la modifica in una discussione.",
       "<strong>Email ricevuta</strong> — quando arriva posta in una casella: <strong>Esamina email</strong>, <strong>Prepara una risposta</strong> o <strong>Rispondi automaticamente</strong>.",
       "<strong>Manuale</strong> — solo quando qualcuno preme <strong>Esegui ora</strong>."
@@ -50,6 +51,7 @@
       "Apri la pagina dell’agente → <strong>Trigger</strong> → <strong>Aggiungi un trigger tu stesso</strong>. Per farlo impostare all’agente, vedi più sotto <strong>Pianificare da una conversazione</strong>.",
       "Dagli un <strong>Nome del trigger</strong>, per esempio «Controllo consegne del mattino», e in <strong>Tipo di trigger</strong> scegli <strong>Pianificazione</strong>.",
       "Verifica l’<strong>Agente</strong> e scegli il <strong>Canale</strong> su cui pubblica.",
+      "Se scegli la tua conversazione con l’agente in cui ci sei solo tu, una pianificazione ricorrente vi riceve una conversazione dedicata, e il modulo dice <strong>I suoi aggiornamenti appariranno in una conversazione dedicata.</strong> Aperto dalla scheda <strong>Trigger</strong> di una conversazione, offre anche <strong>Pubblica invece in questa conversazione</strong>.",
       "In <strong>Modalità di pianificazione</strong>, scegli <strong>Una tantum</strong> e un orario in <strong>Esegui alle</strong>, oppure <strong>Cron</strong> per una ripetizione.",
       "Per una ripetizione, scegline una in <strong>Ripeti</strong> — <strong>Ogni ora</strong>, <strong>Ogni giorno 9:00</strong>, <strong>Giorni feriali 9:00</strong>, <strong>Settimanale, lun 9:00</strong> o <strong>Mensile, primo del mese 9:00</strong> — e controlla il <strong>Fuso orario</strong>. <strong>Avanzate</strong> accetta qualsiasi altra temporizzazione. La riga sotto le scelte indica quando viene eseguito.",
       "Per un controllo che di solito non trova nulla, attiva <strong>Riunisci le esecuzioni silenziose in un unico messaggio di stato</strong>: un’esecuzione senza novità modifica l’ultimo messaggio invece di aggiungerne uno.",
@@ -74,6 +76,7 @@
     "title": "Pianificare da una conversazione",
     "items": [
       "Chiedi a qualsiasi agente di fare qualcosa più tardi o a ripetizione. Legge gli orari nel tuo fuso orario, impostato in <strong>Le tue impostazioni</strong> → <strong>Profilo</strong>.",
+      "Nella tua conversazione con un agente in cui ci sei solo tu, una pianificazione che si ripete ha una conversazione dedicata, in <strong>In corso</strong>. Di’ «pubblicalo qui» per tenerla nella chat. Un promemoria singolo torna nella chat in cui l’hai chiesto.",
       "Per un promemoria o una nota del team, fornisci il testo esatto, la destinazione, l'ora e il fuso orario. Ad esempio, chiedi di pubblicare “Please send your updates” qui ogni venerdì alle 15:00 Europe/London. Tutti in un canale condiviso ricevono lo stesso post nello stesso momento.",
       "Chiedi “what have you scheduled?” per verificare il testo salvato e la prossima consegna. Le pianificazioni compaiono anche sotto i trigger dell'agente. Per cambiare la formulazione di un messaggio esatto, chiedi all'agente di annullarlo e salvare la sostituzione."
     ]
@@ -127,6 +130,7 @@
     "items": [
       "Un’esecuzione pianificata riferisce solo le eccezioni. Quando non c’è nulla di nuovo, l’agente può concludere senza pubblicare nulla.",
       "I trigger del tuo Assistente personale sono solo tuoi e pubblicano soltanto nella tua conversazione con lui.",
+      "La pagina di un trigger indica in <strong>Destinazione</strong> la conversazione in cui pubblica. Per spostarne gli aggiornamenti, dillo all’agente o usa <strong>Sposta gli aggiornamenti in una nuova conversazione</strong>; vedi <conversations>lavorare con un agente</conversations>.",
       "Gli agenti integrati non hanno trigger propri; chiedi al tuo Assistente personale o a uno dei tuoi agenti.",
       "Flussi di lavoro e processi batch si trovano accanto ai trigger in <strong>Admin</strong> → <strong>Automazioni</strong>. Esegui il flusso di lavoro nell’editor per aggiornare gli esempi dei risultati dei passaggi per il team selezionato. Apri il processo batch nel team in cui lo hai creato. Il catalogo dei flussi di lavoro conta le installazioni che puoi vedere nel team selezionato.",
       "Quando arriva a un passaggio bloccato, il flusso di lavoro resta in attesa. Un amministratore può aprire l’esecuzione e sbloccare o saltare il passaggio. Se si annulla l’esecuzione, i passaggi in attesa non vengono avviati.",

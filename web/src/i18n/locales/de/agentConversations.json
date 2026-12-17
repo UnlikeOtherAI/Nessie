@@ -17,6 +17,7 @@
       "Tippen Sie in der mobilen App in der unteren Navigationsleiste auf <strong>Mehr</strong>. Solange das Menü geöffnet ist, bleibt die Plus-Schaltfläche ausgeblendet.",
       "<strong>Personal Assistant</strong> im linken Menü ist die Unterhaltung mit Ihrem eigenen Assistenten. Bitten Sie Ihren Assistenten, jemanden in der aktuellen Mitgliederliste des Teams zu suchen.",
       "Jeder Agent, mit dem Sie sprechen, hat seine Unterhaltungen unter seinem Namen im Menü. <strong>Neue Unterhaltung</strong> startet eine weitere.",
+      "In Ihrer eigenen Liste der Unterhaltungen mit einem Agenten steht <strong>Laufend</strong> über <strong>Chats</strong>. Dort sind die Unterhaltungen, in die Zeitpläne, Ereignisse und Ticketarbeit posten.",
       "Auf der Seite eines Agenten: <strong>Unterhaltung öffnen</strong>.",
       "In einem Kanal geben Sie <strong>@</strong> und den Namen des Agenten ein.",
       "Um einen Agenten anzurufen, öffnen Sie sein Gespräch im ausgewählten Team und klicken Sie auf die Anruftaste. Das Transkript lässt sich nur speichern, wenn Sie dort Beiträge schreiben dürfen.",
@@ -96,13 +97,61 @@
       "Was der Agent dort schreibt, gehört Ihnen, bis Sie es teilen. Ein Entwurf oder Bericht aus Ihrer Unterhaltung ist für Sie lesbar, nicht für den Rest des Teams.",
       "Eine E-Mail, die er dort schreibt, wird erst gesendet, wenn eine Person sie freigibt.",
       "Er nutzt von dort nicht den Browser des Teams.",
-      "Ein Zeitplan, den er dort anlegt, meldet sich in dieser Unterhaltung zurück.",
+      "Eine einmalige Erinnerung, die er dort anlegt, kommt in diese Unterhaltung zurück. Ein Zeitplan, der sich wiederholt, bekommt eine eigene Unterhaltung unter <strong>Laufend</strong>.",
       "In einem privaten Kanal oder einer Gruppenunterhaltung arbeitet der Agent für jeden, der ihn bittet, genauso: Er nutzt, was diese Person lesen kann, auch was andere dort geschrieben haben. Die Recherche ist die Ausnahme: Sie beginnt nur mit dem, was die bittende Person selbst geschrieben hat."
     ]
   },
   "handoffs": {
     "title": "Mit einer Fachperson weitermachen",
     "text": "Wenn ein Agent eine Anfrage weitergibt, suchen Sie unter seiner Antwort nach dem Namen der Fachperson und <strong>Dort weitermachen</strong>. Öffnen Sie den Link, um die Unterhaltung mit der Fachperson fortzusetzen. Senden Sie dort alle weiteren benötigten Angaben."
+  },
+  "ongoing": {
+    "title": "Updates, die immer wieder kommen",
+    "intro": "In Ihrer Unterhaltung mit einem Agenten, in der nur Sie sind, bekommt alles, was sich von selbst immer wieder meldet, eine eigene Unterhaltung. Seine Updates bleiben beisammen, und Ihre Chats bleiben frei für Ihre Fragen.",
+    "items": [
+      "Eine Routine, die sich wiederholt, bekommt ihre Unterhaltung beim Einrichten: ein wiederkehrender Zeitplan, ein Intervall, ein Ereignis, ein Webhook oder eine Postfachregel. Jedes Update landet dort.",
+      "Die Unterhaltung erscheint unter <strong>Laufend</strong>, sobald die Routine zum ersten Mal etwas sagt. Ein Lauf, der nichts postet, fügt sie nicht hinzu und schiebt sie nicht nach oben.",
+      "<strong>Laufend</strong> zeigt die fünf neuesten zuerst, jede mit einem Zeichen dafür, was dort postet. <strong>Mehr anzeigen</strong> listet den Rest.",
+      "Haben Sie die Routine selbst eingerichtet, trägt die Unterhaltung ihren Namen. Sonst ist sie nach der Art der Updates benannt, etwa <strong>Geplante Updates</strong>. Sie können sie umbenennen.",
+      "Sagen Sie „poste es hier“, damit eine Routine in dem Chat bleibt, in dem Sie sie angefragt haben. Eine einmalige Erinnerung kommt in den Chat zurück, in dem Sie gefragt haben.",
+      "Workflows, beobachtete CRM-Einträge und Hinweise zu Newsletter-Abonnenten funktionieren genauso: eine Unterhaltung pro Workflow, eine für alle beobachteten Einträge und eine für Newsletter-Abonnenten.",
+      "Öffnen Sie eine dieser Unterhaltungen und wählen Sie <strong>Auslöser</strong>, um zu sehen, was dort postet. Ohne Adminrechte können Sie die Auslöser lesen, die Sie selbst eingerichtet haben, aber nicht ändern. Alles andere, was dort postet, steht unter <strong>Postet auch hier</strong>, nur mit seiner Art, wenn Sie es nicht lesen dürfen."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Updates in eine andere Unterhaltung verschieben",
+    "steps": [
+      "Öffnen Sie die Unterhaltung, in der die Updates ankommen.",
+      "Wählen Sie im Menü der Kopfzeile <strong>Updates in eine neue Unterhaltung verschieben</strong>. Dieselbe Aktion steht auf dem Tab <strong>Auslöser</strong> neben der Liste dessen, was dort postet.",
+      "Nessie öffnet die neue Unterhaltung. Sie beginnt mit einem Hinweis, der auf die alte verlinkt, und das nächste Update kommt dort an."
+    ],
+    "notes": [
+      "Sie können es auch dem Agenten sagen, etwa „verschieb diese Updates in einen neuen Chat“. Er kann eine Routine oder alle verschieben, in eine neue Unterhaltung oder in eine andere Ihrer Unterhaltungen mit ihm.",
+      "Die alte Unterhaltung behält ihren Verlauf. Arbeit, die schon begonnen hat, wird dort fertig, wo sie begonnen hat.",
+      "Ein Zeitplan, der nur postet, wenn seine eigene Unterhaltung etwas Neues hat, bleibt, wo er ist, und Nessie sagt das.",
+      "Nur Sie können die Updates in Ihrer Unterhaltung mit einem Agenten verschieben, und dafür brauchen Sie keine Adminrechte. Ein über MCP verbundenes Programm, das in Ihrem Namen postet, kann sie nicht verschieben."
+    ]
+  },
+  "ticketWork": {
+    "title": "Ticketarbeit",
+    "intro": "Arbeitet ein Agent an Tickets, bekommt Ihre Unterhaltung mit ihm eine Unterhaltung pro Projekt, unter <strong>Laufend</strong>. Jedes Ticket hat dort eine Karte, und seine Neuigkeiten kommen als Antworten unter dieser Karte.",
+    "items": [
+      "Bei einem privaten Agenten bekommt jedes Ticket, an dem er arbeitet, eine Karte in der Unterhaltung seines Besitzers. Bei einem geteilten Agenten geht die Karte an die Person, die die Arbeit gestartet hat. Arbeit, die ein geteilter Agent von sich aus aufnimmt, bleibt im Kanal des Projekts und am Ticket.",
+      "Unter der Karte meldet der Agent, wenn er am Ticket eine Frage gestellt hat, wenn die Arbeit feststeckt, bis ein Mensch sie ansieht, und wenn die Arbeit fertig ist oder stoppt. Seine Schritte bleiben im Arbeits-Thread des Tickets.",
+      "Antworten Sie unter der Karte. Ist Ihre Antwort für die Arbeit am Ticket gedacht, gibt der Agent sie in Ihren eigenen Worten weiter: eine Nachricht, die Sie getippt haben, ohne Anhänge. Haben Sie mehrere Nachrichten geschrieben, fragt er, welche er weitergeben soll. Sie brauchen das Recht, das Board des Tickets zu bearbeiten. Ein über MCP verbundenes Programm, das in Ihrem Namen postet, kann keine Antwort weitergeben.",
+      "Löschen Sie eine Karte, um die Neuigkeiten dieses Tickets in Ihrer Unterhaltung abzustellen.",
+      "Wandert ein Ticket in ein Projekt, das Sie nicht öffnen können, wird sein Titel nicht mehr gezeigt. Gepostet wird nur noch das Ende der Arbeit, als Ticket, das in ein anderes Projekt verschoben wurde.",
+      "Eine Projektunterhaltung hat den Tab <strong>Tickets</strong> mit der Arbeit des Agenten an diesem Projekt. Er ist in der Web-App; die Smartphone-Apps haben ihn noch nicht.",
+      "Nach einem Verschieben bekommt laufende Arbeit mit ihrer nächsten Neuigkeit eine neue Karte in der neuen Unterhaltung."
+    ]
+  },
+  "unchanged": {
+    "title": "Was gleich bleibt",
+    "items": [
+      "Nur Unterhaltungen mit einem Agenten, in denen eine einzige Person ist, werden so geordnet. Kanäle und Gruppenunterhaltungen funktionieren wie bisher.",
+      "Bereits gepostete Nachrichten bleiben, wo sie sind.",
+      "Eine Routine, die schon in einen Ihrer Chats postet, postet dort weiter, bis Sie sie verschieben."
+    ]
   },
   "watch": {
     "title": "Bei der Arbeit zusehen",

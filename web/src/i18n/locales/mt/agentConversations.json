@@ -17,6 +17,7 @@
       "Fl-app tal-mowbajl, tektek <strong>Aktar</strong> fil-bar tan-navigazzjoni ta’ isfel. Il-buttuna tal-plus tibqa’ moħbija waqt li l-menu jkun miftuħ.",
       "<strong>Assistent Personali</strong> fil-menu tax-xellug hija l-konversazzjoni ta’ l-assistent tiegħek stess. Itlob lill-assistent ifittex lil xi ħadd fil-lista attwali tal-membri tat-tim.",
       "Kull aġent li titkellem miegħu għandu l-konversazzjonijiet tiegħu taħt ismu fil-menu. <strong>Konversazzjoni ġdida</strong> tibda waħda oħra.",
+      "Fil-lista tiegħek stess ta’ konverżazzjonijiet ma’ aġent, <strong>Ongoing</strong> tinsab fuq <strong>Chats</strong>. Hemm issib il-konverżazzjonijiet fejn jippostjaw l-iskedi, l-avvenimenti u x-xogħol fuq il-biljetti.",
       "Fil-paġna ta’ aġent, <strong>Iftaħ konversazzjoni</strong>.",
       "F’kanal, ikteb <strong>@</strong> u l-isem tal-aġent.",
       "Biex iċċempel aġent, iftaħ il-konversazzjoni miegħu fit-tim magħżul u agħfas il-buttuna tas-sejħa. Biex issalva t-traskrizzjoni jrid ikollok permess tibgħat messaġġi f’dik il-konversazzjoni.",
@@ -96,13 +97,61 @@
       "Dak li l-aġent jikteb hemm huwa tiegħek sakemm taqsmu. Abbozz jew rapport magħmul mill-konversazzjoni tiegħek tista’ taqrah int, mhux il-bqija tat-tim.",
       "Email li jikteb hemm tintbagħat biss wara li persuna tapprovaha.",
       "Minn hemm ma jużax il-browser tat-tim.",
-      "Skeda li jagħmel hemm tirrapporta lura f’dik il-konversazzjoni.",
+      "Tfakkira ta’ darba li jissettja hemm terġa’ lura f’dik il-konverżazzjoni. Skeda li terġa’ ssir tieħu konverżazzjoni tagħha, taħt <strong>Ongoing</strong>.",
       "F’kanal privat jew konversazzjoni ta’ grupp, l-aġent jaħdem bl-istess mod għal kull min jitolbu: juża dak li dik il-persuna tista’ taqra, inkluż dak li kitbu oħrajn hemm. Ir-riċerka hija l-eċċezzjoni: tibda biss minn dak li kitbet il-persuna stess li qed titlob."
     ]
   },
   "handoffs": {
     "title": "Kompli ma’ speċjalista",
     "text": "Meta aġent jgħaddi talba lil ieħor, fittex l-isem tal-ispeċjalista u <strong>Kompli hemm</strong> taħt it-tweġiba tiegħu. Iftaħ dik il-link biex tkompli l-konverżazzjoni tiegħek mal-ispeċjalista. Ibgħat hemm kull dettall ieħor li jeħtieġ l-ispeċjalista."
+  },
+  "ongoing": {
+    "title": "Aġġornamenti li jibqgħu ġejjin",
+    "intro": "Fil-konverżazzjoni tiegħek ma’ aġent fejn int biss, kull ħaġa li tirrapporta waħedha darba wara l-oħra tieħu konverżazzjoni tagħha. L-aġġornamenti tagħha jibqgħu flimkien, u ċ-chats tiegħek jibqgħu ħielsa għal dak li tistaqsi.",
+    "items": [
+      "Rutina li terġa’ ssir tieħu l-konverżazzjoni tagħha meta tiġi ssettjata: skeda rikorrenti, intervall, avveniment, webhook jew regola tal-kaxxa tal-posta. Kull aġġornament li tippostja jmur hemm.",
+      "Il-konverżazzjoni tidher taħt <strong>Ongoing</strong> malli r-rutina tgħid xi ħaġa għall-ewwel darba. Run li ma jippostja xejn la jżidha u lanqas jgħollieha.",
+      "<strong>Ongoing</strong> turi l-ewwel il-ħames l-aktar ġodda, kull waħda b’marka ta’ x’jippostja fiha. <strong>Show more</strong> turi l-bqija.",
+      "Jekk issettjajt ir-rutina int stess, il-konverżazzjoni ġġib isimha. Inkella tissejjaħ għat-tip ta’ aġġornamenti, bħal <strong>Scheduled updates</strong>. Tista’ tibdlilha isimha.",
+      "Għid “ippostjaha hawn” biex rutina tibqa’ fiċ-chat fejn tlabtha. Tfakkira ta’ darba terġa’ lura fiċ-chat fejn tlabtha.",
+      "Il-workflows, ir-rekords tas-CRM segwiti u l-avviżi dwar l-abbonati tan-newsletter jaħdmu bl-istess mod: konverżazzjoni waħda għal kull workflow, waħda għar-rekords kollha li ssegwi u waħda għall-abbonati tan-newsletter.",
+      "Iftaħ waħda minn dawn il-konverżazzjonijiet u agħżel <strong>Triggers</strong> biex tara x’jippostja fiha. Jekk m’intix amministratur, tista’ taqra t-triggers li ssettjajt int iżda mhux tibdilhom. Kull ħaġa oħra li tippostja hemm tidher taħt <strong>Also posts here</strong>, bit-tip tagħha biss meta ma tistax taqraha."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Ċaqlaq l-aġġornamenti għal konverżazzjoni oħra",
+    "steps": [
+      "Iftaħ il-konverżazzjoni fejn jaslu l-aġġornamenti.",
+      "Fil-menu tal-intestatura tal-konverżazzjoni, agħżel <strong>Move updates to a new conversation</strong>. L-istess azzjoni tinsab fit-tab <strong>Triggers</strong> tagħha, ħdejn il-lista ta’ x’jippostja hemm.",
+      "Nessie tiftaħ il-konverżazzjoni l-ġdida. Tibda b’nota li torbot mal-qadima, u l-aġġornament li jmiss jasal hemm."
+    ],
+    "notes": [
+      "Tista’ wkoll tgħidlu lill-aġent, pereżempju “ċaqlaq dawn l-aġġornamenti għal chat ġdid”. Jista’ jċaqlaq rutina waħda jew kollha, għal konverżazzjoni ġdida jew għal konverżazzjoni oħra tiegħek miegħu.",
+      "Il-konverżazzjoni l-qadima żżomm l-istorja tagħha. Ix-xogħol li diġà beda jispiċċa fejn beda.",
+      "Skeda li tippostja biss meta l-konverżazzjoni tagħha stess ikollha xi ħaġa ġdida tibqa’ fejn hi, u Nessie tgħid hekk.",
+      "Int biss tista’ tċaqlaq l-aġġornamenti fil-konverżazzjoni tiegħek ma’ aġent, u m’għandekx bżonn tkun amministratur. Programm imqabbad permezz ta’ MCP li jippostja f’ismek ma jistax iċaqlaqhom."
+    ]
+  },
+  "ticketWork": {
+    "title": "Xogħol fuq il-biljetti",
+    "intro": "Meta aġent jaħdem fuq biljetti, il-konverżazzjoni tiegħek miegħu tieħu konverżazzjoni waħda għal kull proġett, taħt <strong>Ongoing</strong>. Kull biljett għandu kartuna waħda hemm, u l-aħbarijiet tiegħu jaslu bħala tweġibiet taħt dik il-kartuna.",
+    "items": [
+      "F’aġent privat, kull biljett li jaħdem fuqu jieħu kartuna fil-konverżazzjoni tas-sid tiegħu. F’aġent kondiviż, il-kartuna tmur għand il-persuna li bdiet ix-xogħol. Xogħol li aġent kondiviż jieħu waħdu jibqa’ fil-kanal tal-proġett u fuq il-biljett.",
+      "Taħt il-kartuna, l-aġent jgħid meta jkun staqsa mistoqsija fuq il-biljett, meta x-xogħol ikun weħel sakemm persuna tħares lejh, u meta x-xogħol jispiċċa jew jieqaf. Il-passi tiegħu jibqgħu fil-thread tax-xogħol tal-biljett.",
+      "Biex twieġeb, ikteb taħt il-kartuna. Jekk it-tweġiba tiegħek hija għax-xogħol fuq il-biljett, l-aġent jgħaddiha bi kliemek stess: messaġġ wieħed li ktibt int, mingħajr annessi. Jekk ktibt aktar minn messaġġ wieħed, jistaqsi liema jgħaddi. Għandek bżonn permess biex teditja l-bord tal-biljett. Programm imqabbad permezz ta’ MCP li jippostja f’ismek ma jistax jgħaddi tweġiba.",
+      "Ħassar kartuna biex twaqqaf l-aħbarijiet ta’ dak il-biljett fil-konverżazzjoni tiegħek.",
+      "Jekk biljett imur fi proġett li ma tistax tiftaħ, it-titlu tiegħu ma jibqax jintwera. Jiġi ppostjat biss it-tmiem tax-xogħol, bħala biljett li mar fi proġett ieħor.",
+      "Konverżazzjoni ta’ proġett għandha t-tab <strong>Tickets</strong> bix-xogħol tal-aġent fuq dak il-proġett. Tinsab fl-app tal-web; l-apps tat-telefon għadhom m’għandhomx.",
+      "Wara ċaqliq, ix-xogħol li jkun għaddej jieħu kartuna ġdida fil-konverżazzjoni l-ġdida mal-aħbar li jmiss tiegħu."
+    ]
+  },
+  "unchanged": {
+    "title": "Dak li jibqa’ l-istess",
+    "items": [
+      "Huma biss il-konverżazzjonijiet ma’ aġent fejn hemm persuna waħda li huma organizzati b’dan il-mod. Il-kanali u l-konverżazzjonijiet tal-grupp jaħdmu bħal qabel.",
+      "Il-messaġġi li diġà ġew ippostjati jibqgħu fejn huma.",
+      "Rutina li diġà tippostja f’wieħed miċ-chats tiegħek tibqa’ tippostja hemm sakemm iċċaqlaqha."
+    ]
   },
   "watch": {
     "title": "Araw jaħdem",

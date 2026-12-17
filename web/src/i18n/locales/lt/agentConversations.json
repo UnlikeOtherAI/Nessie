@@ -17,6 +17,7 @@
       "Mobiliojoje programėlėje apatinėje naršymo juostoje bakstelėkite <strong>Daugiau</strong>. Kol meniu atidarytas, pliuso mygtukas paslėptas.",
       "<strong>Asmeninis asistentas</strong> kairiajame meniu — tai jūsų asmeninio asistento pokalbis. Paprašykite asistento surasti žmogų dabartiniame komandos narių sąraše.",
       "Kiekvienas agentas, su kuriuo kalbate, turi savo pokalbius po jo vardu meniu. <strong>Naujas pokalbis</strong> pradeda kitą.",
+      "Jūsų pačių pokalbių su agentu sąraše <strong>Ongoing</strong> yra virš <strong>Chats</strong>. Ten yra pokalbiai, į kuriuos rašo tvarkaraščiai, įvykiai ir darbas su užduotimis.",
       "Agento puslapyje — <strong>Atidaryti pokalbį</strong>.",
       "Kanale įveskite <strong>@</strong> ir agento vardą.",
       "Norėdami paskambinti agentui, pasirinktoje komandoje atverkite pokalbį su juo ir paspauskite skambinimo mygtuką. Norėdami išsaugoti pokalbio išrašą, turite turėti teisę rašyti tame pokalbyje.",
@@ -96,13 +97,61 @@
       "Tai, ką agentas ten rašo, yra jūsų, kol jo nepasidalinate. Juodraštį ar ataskaitą, sukurtą iš jūsų pokalbio, galite skaityti jūs, o ne likusi komanda.",
       "Ten parašytas el. laiškas išsiunčiamas tik tada, kai jį patvirtina žmogus.",
       "Iš ten jis nenaudoja komandos naršyklės.",
-      "Tvarkaraštis, kurį jis ten sukuria, praneša atgal į tą pokalbį.",
+      "Vienkartinis priminimas, kurį jis ten nustato, grįžta į tą pokalbį. Pasikartojantis tvarkaraštis gauna savo pokalbį skiltyje <strong>Ongoing</strong>.",
       "Privačiame kanale ar grupės pokalbyje agentas taip pat dirba kiekvienam, kuris paprašo: naudoja tai, ką tas žmogus gali perskaityti, įskaitant tai, ką ten parašė kiti. Išimtis yra tyrimas: jis pradedamas tik nuo to, ką parašė pats prašantis žmogus."
     ]
   },
   "handoffs": {
     "title": "Tęskite su specialistu",
     "text": "Kai agentas perduoda užklausą, po jo atsakymu ieškokite specialisto vardo ir <strong>Tęsti ten</strong>. Atidarykite šią nuorodą, kad tęstumėte pokalbį su specialistu. Ten išsiųskite visą papildomą informaciją, kurios specialistui reikia."
+  },
+  "ongoing": {
+    "title": "Naujienos, kurios vis ateina",
+    "intro": "Jūsų pokalbyje su agentu, kuriame esate tik jūs, viskas, kas vis praneša savaime, gauna savo pokalbį. Jo naujienos lieka kartu, o jūsų pokalbiai lieka laisvi tam, ko klausiate.",
+    "items": [
+      "Pasikartojanti rutina gauna savo pokalbį, kai ji nustatoma: pasikartojantis tvarkaraštis, intervalas, įvykis, webhook arba pašto dėžutės taisyklė. Visos jos naujienos keliauja ten.",
+      "Pokalbis atsiranda skiltyje <strong>Ongoing</strong>, kai tik rutina pirmą kartą ką nors pasako. Vykdymas, kuris nieko neparašo, jo nepridės ir nepakels aukštyn.",
+      "<strong>Ongoing</strong> pirmiausia rodo penkis naujausius, kiekvieną su ženklu, kas į jį rašo. <strong>Show more</strong> parodo likusius.",
+      "Jei rutiną nustatėte patys, pokalbis turi jos pavadinimą. Kitaip jis pavadintas pagal naujienų rūšį, pavyzdžiui, <strong>Scheduled updates</strong>. Galite jį pervadinti.",
+      "Pasakykite „rašyk čia“, kad rutina liktų pokalbyje, kuriame jos paprašėte. Vienkartinis priminimas grįžta į pokalbį, kuriame jo paprašėte.",
+      "Darbo eigos, stebimi CRM įrašai ir pranešimai apie naujienlaiškio prenumeratorius veikia taip pat: po vieną pokalbį kiekvienai darbo eigai, vienas visiems stebimiems įrašams ir vienas naujienlaiškio prenumeratoriams.",
+      "Atidarykite vieną iš šių pokalbių ir pasirinkite <strong>Paleidikliai</strong>, kad pamatytumėte, kas į jį rašo. Jei nesate administratorius, galite skaityti paleidiklius, kuriuos nustatėte patys, bet negalite jų keisti. Visa kita, kas ten rašo, nurodyta skiltyje <strong>Also posts here</strong>, tik pagal rūšį, kai to skaityti negalite."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Naujienų perkėlimas į kitą pokalbį",
+    "steps": [
+      "Atidarykite pokalbį, į kurį ateina naujienos.",
+      "Pokalbio antraštės meniu pasirinkite <strong>Move updates to a new conversation</strong>. Tas pats veiksmas yra jo skirtuke <strong>Paleidikliai</strong>, šalia sąrašo, kas ten rašo.",
+      "Nessie atidaro naują pokalbį. Jis prasideda pastaba su nuoroda į senąjį, o kita naujiena ateina ten."
+    ],
+    "notes": [
+      "Galite tai pasakyti ir agentui, pavyzdžiui, „perkelk šias naujienas į naują pokalbį“. Jis gali perkelti vieną rutiną arba visas, į naują pokalbį arba į kitą jūsų pokalbį su juo.",
+      "Senasis pokalbis išsaugo savo istoriją. Jau pradėtas darbas baigiamas ten, kur prasidėjo.",
+      "Tvarkaraštis, kuris rašo tik tada, kai jo paties pokalbyje yra kas nors nauja, lieka vietoje, ir Nessie tai pasako.",
+      "Tik jūs galite perkelti naujienas savo pokalbyje su agentu, ir jums nereikia būti administratoriumi. Per MCP prijungta programa, rašanti jūsų vardu, negali jų perkelti."
+    ]
+  },
+  "ticketWork": {
+    "title": "Darbas su užduotimis",
+    "intro": "Kai agentas dirba su užduotimis, jūsų pokalbis su juo gauna po vieną pokalbį kiekvienam projektui skiltyje <strong>Ongoing</strong>. Kiekviena užduotis ten turi vieną kortelę, o jos naujienos ateina kaip atsakymai po ta kortele.",
+    "items": [
+      "Privataus agento atveju kiekviena užduotis, su kuria jis dirba, gauna kortelę savininko pokalbyje. Bendrinamo agento atveju kortelė keliauja asmeniui, kuris pradėjo darbą. Darbas, kurį bendrinamas agentas pasiima pats, lieka projekto kanale ir užduotyje.",
+      "Po kortele agentas praneša, kai užduotyje uždavė klausimą, kai darbas užstrigo, kol žmogus į jį pažiūrės, ir kai darbas baigiasi ar sustoja. Jo žingsniai lieka užduoties darbo gijoje.",
+      "Norėdami atsakyti, rašykite po kortele. Jei atsakymas skirtas darbui su užduotimi, agentas jį perduoda jūsų pačių žodžiais: vieną jūsų parašytą žinutę, be priedų. Jei parašėte kelias žinutes, jis klausia, kurią perduoti. Jums reikia teisės redaguoti užduoties lentą. Per MCP prijungta programa, rašanti jūsų vardu, negali perduoti atsakymo.",
+      "Ištrinkite kortelę, kad tos užduoties naujienos nebeateitų į jūsų pokalbį.",
+      "Jei užduotis perkeliama į projektą, kurio negalite atidaryti, jos pavadinimas nebe rodomas. Paskelbiama tik darbo pabaiga, kaip užduotis, perkelta į kitą projektą.",
+      "Projekto pokalbis turi skirtuką <strong>Tickets</strong> su agento darbu tame projekte. Jis yra žiniatinklio programėlėje; telefono programėlės jo dar neturi.",
+      "Po perkėlimo vykstantis darbas su kita savo naujiena gauna naują kortelę naujame pokalbyje."
+    ]
+  },
+  "unchanged": {
+    "title": "Kas nesikeičia",
+    "items": [
+      "Taip tvarkomi tik pokalbiai su agentu, kuriuose yra vienas žmogus. Kanalai ir grupiniai pokalbiai veikia kaip anksčiau.",
+      "Jau paskelbtos žinutės lieka savo vietoje.",
+      "Rutina, kuri jau rašo į vieną iš jūsų pokalbių, ten rašo ir toliau, kol ją perkelsite."
+    ]
   },
   "watch": {
     "title": "Stebėkite, kaip jis dirba",

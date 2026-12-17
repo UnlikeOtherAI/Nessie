@@ -17,6 +17,7 @@
       "Napauta mobiilisovelluksen alareunan navigointipalkissa <strong>Lisää</strong>. Pluspainike pysyy piilossa, kun valikko on auki.",
       "<strong>Personal Assistant</strong> vasemmassa valikossa on oman avustajasi keskustelu. Pyydä avustajaasi etsimään henkilö tiimin ajantasaisesta jäsenluettelosta.",
       "Jokaisen agentin keskustelut ovat valikossa sen nimen alla. <strong>Uusi keskustelu</strong> aloittaa uuden.",
+      "Omassa agentin keskusteluluettelossasi <strong>Ongoing</strong> on <strong>Chats</strong>-osion yläpuolella. Siinä ovat keskustelut, joihin aikataulut, tapahtumat ja tikettityö kirjoittavat.",
       "Agentin sivulla: <strong>Avaa keskustelu</strong>.",
       "Kanavalla kirjoita <strong>@</strong> ja agentin nimi.",
       "Jos haluat soittaa agentille, avaa sen keskustelu valitussa tiimissä ja paina soittopainiketta. Puhelun tekstiversion voi tallentaa vain, jos sinulla on oikeus lähettää viestejä keskusteluun.",
@@ -96,13 +97,61 @@
       "Se, mitä agentti kirjoittaa siellä, on sinun, kunnes jaat sen. Keskustelustasi tehdyn luonnoksen tai raportin voit lukea sinä, ei muu tiimi.",
       "Sieltä kirjoitettu sähköposti lähtee vasta, kun joku hyväksyy sen.",
       "Se ei käytä sieltä tiimin selainta.",
-      "Aikataulu, jonka se tekee siellä, raportoi takaisin siihen keskusteluun.",
+      "Siellä asetettu kertamuistutus palaa siihen keskusteluun. Toistuva aikataulu saa oman keskustelunsa <strong>Ongoing</strong>-osioon.",
       "Yksityisellä kanavalla tai ryhmäkeskustelussa agentti toimii samoin sille, joka pyytää: se käyttää sitä, minkä tämä henkilö voi lukea, myös sitä, mitä muut ovat sinne kirjoittaneet. Tutkimus on poikkeus: se alkaa vain siitä, mitä pyytäjä on itse kirjoittanut."
     ]
   },
   "handoffs": {
     "title": "Jatka asiantuntijan kanssa",
     "text": "Kun agentti siirtää pyynnön eteenpäin, etsi asiantuntijan nimi ja vastauksen alta <strong>Jatka siellä</strong>. Avaa linkki jatkaaksesi keskustelua asiantuntijan kanssa. Lähetä kaikki asiantuntijan tarvitsemat lisätiedot siellä."
+  },
+  "ongoing": {
+    "title": "Päivitykset, jotka tulevat yhä uudelleen",
+    "intro": "Agentin kanssa käymässäsi keskustelussa, jossa olet vain sinä, kaikki itsestään yhä uudelleen raportoiva saa oman keskustelunsa. Sen päivitykset pysyvät yhdessä, ja chattisi jäävät vapaiksi omille kysymyksillesi.",
+    "items": [
+      "Toistuva rutiini saa keskustelunsa, kun se asetetaan: toistuva aikataulu, aikaväli, tapahtuma, webhook tai postilaatikon sääntö. Kaikki sen päivitykset menevät sinne.",
+      "Keskustelu näkyy <strong>Ongoing</strong>-osiossa heti, kun rutiini sanoo jotain ensimmäisen kerran. Ajo, joka ei kirjoita mitään, ei lisää sitä eikä nosta sitä ylemmäs.",
+      "<strong>Ongoing</strong> näyttää ensin viisi uusinta, kukin merkittynä sen mukaan, mikä siihen kirjoittaa. <strong>Show more</strong> näyttää loput.",
+      "Jos asetit rutiinin itse, keskustelu on nimetty sen mukaan. Muuten nimi kertoo päivitysten lajin, esimerkiksi <strong>Scheduled updates</strong>. Voit nimetä sen uudelleen.",
+      "Sano ”kirjoita se tänne”, niin rutiini pysyy chatissa, jossa pyysit sitä. Kertamuistutus palaa chattiin, jossa pyysit sitä.",
+      "Työnkulut, seuratut CRM-tietueet ja uutiskirjeen tilaajia koskevat ilmoitukset toimivat samoin: yksi keskustelu kutakin työnkulkua kohden, yksi kaikille seuraamillesi tietueille ja yksi uutiskirjeen tilaajille.",
+      "Avaa jokin näistä keskusteluista ja valitse <strong>Triggerit</strong> nähdäksesi, mikä siihen kirjoittaa. Jos et ole ylläpitäjä, voit lukea itse asettamasi triggerit mutta et muuttaa niitä. Kaikki muu, mikä sinne kirjoittaa, on kohdassa <strong>Also posts here</strong>, vain lajinsa mukaan, jos et saa lukea sitä."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Siirrä päivitykset toiseen keskusteluun",
+    "steps": [
+      "Avaa keskustelu, johon päivitykset tulevat.",
+      "Valitse keskustelun otsikkorivin valikosta <strong>Move updates to a new conversation</strong>. Sama toiminto on sen <strong>Triggerit</strong>-välilehdellä sen luettelon vieressä, mikä keskusteluun kirjoittaa.",
+      "Nessie avaa uuden keskustelun. Se alkaa merkinnällä, joka linkittää vanhaan, ja seuraava päivitys tulee sinne."
+    ],
+    "notes": [
+      "Voit myös sanoa sen agentille, esimerkiksi ”siirrä nämä päivitykset uuteen chattiin”. Se voi siirtää yhden rutiinin tai kaikki, uuteen keskusteluun tai johonkin toiseen keskusteluusi sen kanssa.",
+      "Vanha keskustelu säilyttää historiansa. Jo alkanut työ valmistuu siellä, missä se alkoi.",
+      "Aikataulu, joka kirjoittaa vain, kun sen omassa keskustelussa on jotain uutta, pysyy paikallaan, ja Nessie kertoo sen.",
+      "Vain sinä voit siirtää keskustelusi päivitykset agentin kanssa, eikä sinun tarvitse olla ylläpitäjä. MCP:n kautta yhdistetty ohjelma, joka kirjoittaa nimissäsi, ei voi siirtää niitä."
+    ]
+  },
+  "ticketWork": {
+    "title": "Tikettityö",
+    "intro": "Kun agentti työskentelee tikettien parissa, keskustelusi sen kanssa saa yhden keskustelun projektia kohden <strong>Ongoing</strong>-osioon. Jokaisella tiketillä on siellä yksi kortti, ja sen uutiset tulevat vastauksina kortin alle.",
+    "items": [
+      "Yksityisellä agentilla jokainen tiketti, jonka parissa se työskentelee, saa kortin omistajan keskusteluun. Jaetulla agentilla kortti menee sille, joka aloitti työn. Työ, jonka jaettu agentti ottaa omatoimisesti, pysyy projektin kanavalla ja tiketissä.",
+      "Kortin alla agentti kertoo, kun se on kysynyt jotain tiketissä, kun työ on jumissa siihen asti, että ihminen katsoo sitä, ja kun työ valmistuu tai pysähtyy. Sen vaiheet pysyvät tiketin työketjussa.",
+      "Vastaa kortin alle. Jos vastauksesi on tarkoitettu tiketin työlle, agentti välittää sen omin sanoin: yhden itse kirjoittamasi viestin ilman liitteitä. Jos kirjoitit useita viestejä, se kysyy, minkä välittää. Tarvitset oikeuden muokata tiketin taulua. MCP:n kautta yhdistetty ohjelma, joka kirjoittaa nimissäsi, ei voi välittää vastausta.",
+      "Poista kortti, niin sen tiketin uutiset lakkaavat tulemasta keskusteluusi.",
+      "Jos tiketti siirtyy projektiin, jota et voi avata, sen otsikkoa ei enää näytetä. Vain työn päättyminen kirjoitetaan, tikettinä, joka on siirtynyt toiseen projektiin.",
+      "Projektin keskustelussa on <strong>Tickets</strong>-välilehti, jossa on agentin työ siinä projektissa. Se on verkkosovelluksessa; puhelinsovelluksissa sitä ei vielä ole.",
+      "Siirron jälkeen käynnissä oleva työ saa seuraavan uutisensa kanssa uuden kortin uuteen keskusteluun."
+    ]
+  },
+  "unchanged": {
+    "title": "Mikä pysyy ennallaan",
+    "items": [
+      "Näin järjestetään vain agentin keskustelut, joissa on yksi ihminen. Kanavat ja ryhmäkeskustelut toimivat kuten ennenkin.",
+      "Jo kirjoitetut viestit pysyvät paikallaan.",
+      "Rutiini, joka jo kirjoittaa johonkin chattiisi, kirjoittaa sinne edelleen, kunnes siirrät sen."
+    ]
   },
   "watch": {
     "title": "Seuraa sen työskentelyä",

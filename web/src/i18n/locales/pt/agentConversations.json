@@ -17,6 +17,7 @@
       "Na aplicação móvel, toque em <strong>Mais</strong> na barra de navegação inferior. O botão mais fica oculto enquanto o menu estiver aberto.",
       "<strong>Assistente Pessoal</strong> no menu da esquerda é a conversa com o seu próprio assistente. Peça ao seu assistente para procurar uma pessoa na lista atual de membros da equipa.",
       "Cada agente com quem fala tem as suas conversas sob o seu nome no menu. <strong>Nova conversa</strong> inicia outra.",
+      "Na sua própria lista de conversas com um agente, <strong>Ongoing</strong> fica acima de <strong>Chats</strong>. Aí estão as conversas onde publicam os agendamentos, os eventos e o trabalho em tickets.",
       "Na página de um agente, <strong>Abrir conversa</strong>.",
       "Num canal, escreva <strong>@</strong> e o nome do agente.",
       "Para ligar a um agente, abra a conversa com ele na equipa selecionada e use o botão de chamada. Para guardar a transcrição, precisa de permissão para publicar nessa conversa.",
@@ -96,13 +97,61 @@
       "O que o agente escreve aí é seu até o partilhar. Um rascunho ou relatório feito a partir da sua conversa é legível por si, não pelo resto da equipa.",
       "Um email que escreva aí só é enviado depois de uma pessoa o aprovar.",
       "Daí não usa o navegador da equipa.",
-      "Uma agenda que crie aí reporta a essa conversa.",
+      "Um lembrete único que ele defina aí volta a essa conversa. Um agendamento que se repete tem uma conversa própria, em <strong>Ongoing</strong>.",
       "Num canal privado ou numa conversa de grupo, o agente trabalha da mesma forma para quem lhe pede: usa o que essa pessoa consegue ler, incluindo o que outros escreveram aí. A pesquisa é a exceção: só parte do que a própria pessoa que pede escreveu."
     ]
   },
   "handoffs": {
     "title": "Continue com um especialista",
     "text": "Quando um agente encaminhar uma solicitação, procure o nome do especialista e <strong>Continuar lá</strong> abaixo da resposta. Abra esse link para continuar a conversa com o especialista. Envie ali todos os detalhes adicionais de que ele precisar."
+  },
+  "ongoing": {
+    "title": "Atualizações que continuam a chegar",
+    "intro": "Na sua conversa com um agente em que só está você, tudo o que reporta por si, vezes sem conta, tem uma conversa própria. As atualizações ficam juntas e os seus chats ficam livres para o que pergunta.",
+    "items": [
+      "Uma rotina que se repete recebe a sua conversa quando é configurada: um agendamento recorrente, um intervalo, um evento, um webhook ou uma regra de caixa de correio. Tudo o que publica vai para lá.",
+      "A conversa aparece em <strong>Ongoing</strong> assim que a rotina diz algo pela primeira vez. Uma execução que não publica nada não a acrescenta nem a faz subir.",
+      "<strong>Ongoing</strong> mostra primeiro as cinco mais recentes, cada uma com uma marca do que publica nela. <strong>Show more</strong> mostra as restantes.",
+      "Se foi você a configurar a rotina, a conversa tem o nome dela. Caso contrário, tem o nome do tipo de atualizações, como <strong>Scheduled updates</strong>. Pode mudar-lhe o nome.",
+      "Diga «publica aqui» para manter uma rotina no chat onde a pediu. Um lembrete único volta ao chat onde o pediu.",
+      "Os fluxos de trabalho, os registos de CRM seguidos e os alertas de subscritores da newsletter funcionam da mesma forma: uma conversa por fluxo de trabalho, uma para todos os registos que segue e uma para os subscritores da newsletter.",
+      "Abra uma destas conversas e escolha <strong>Gatilhos</strong> para ver o que publica nela. Se não for administrador, pode ler os gatilhos que configurou, mas não alterá-los. Tudo o resto que publica aí aparece em <strong>Also posts here</strong>, apenas pelo tipo quando não o pode ler."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Mover atualizações para outra conversa",
+    "steps": [
+      "Abra a conversa onde chegam as atualizações.",
+      "No menu do cabeçalho da conversa, escolha <strong>Move updates to a new conversation</strong>. A mesma ação está no separador <strong>Gatilhos</strong>, junto à lista do que publica aí.",
+      "O Nessie abre a conversa nova. Começa com uma nota que liga à antiga, e a próxima atualização chega lá."
+    ],
+    "notes": [
+      "Também pode dizê-lo ao agente, por exemplo «passa estas atualizações para um chat novo». Ele pode mover uma rotina ou todas, para uma conversa nova ou para outra das suas conversas com ele.",
+      "A conversa antiga mantém o histórico. O trabalho que já começou termina onde começou.",
+      "Um agendamento que só publica quando a sua própria conversa tem algo novo fica onde está, e o Nessie avisa.",
+      "Só você pode mover as atualizações da sua conversa com um agente, e não precisa de ser administrador. Um programa ligado por MCP que publica em seu nome não as pode mover."
+    ]
+  },
+  "ticketWork": {
+    "title": "Trabalho em tickets",
+    "intro": "Quando um agente trabalha em tickets, a sua conversa com ele tem uma conversa por projeto, em <strong>Ongoing</strong>. Cada ticket tem aí um cartão, e as novidades chegam como respostas debaixo desse cartão.",
+    "items": [
+      "Num agente privado, cada ticket em que trabalha tem um cartão na conversa do proprietário. Num agente partilhado, o cartão vai para quem iniciou o trabalho. O trabalho que um agente partilhado pega por si fica no canal do projeto e no ticket.",
+      "Debaixo do cartão, o agente avisa quando fez uma pergunta no ticket, quando o trabalho está bloqueado até alguém olhar para ele e quando o trabalho termina ou para. Os passos ficam no fio de trabalho do ticket.",
+      "Para responder, escreva debaixo do cartão. Se a resposta for para o trabalho do ticket, o agente passa-a com as suas próprias palavras: uma mensagem que escreveu, sem anexos. Se escreveu várias mensagens, pergunta qual deve passar. Precisa de permissão para editar o quadro do ticket. Um programa ligado por MCP que publica em seu nome não pode passar uma resposta.",
+      "Apague um cartão para deixar de receber as novidades desse ticket na sua conversa.",
+      "Se um ticket passar para um projeto que não pode abrir, o título deixa de aparecer. Só o fim do trabalho é publicado, como um ticket que passou para outro projeto.",
+      "Uma conversa de projeto tem o separador <strong>Tickets</strong> com o trabalho do agente nesse projeto. Está na aplicação web; as aplicações para telemóvel ainda não o têm.",
+      "Depois de uma mudança, o trabalho em curso recebe um cartão novo na conversa nova com a próxima novidade."
+    ]
+  },
+  "unchanged": {
+    "title": "O que não muda",
+    "items": [
+      "Só as conversas com um agente em que está uma única pessoa são organizadas assim. Os canais e as conversas de grupo funcionam como antes.",
+      "As mensagens já publicadas ficam onde estão.",
+      "Uma rotina que já publica num dos seus chats continua a publicar aí até a mover."
+    ]
   },
   "watch": {
     "title": "Acompanhe o trabalho",

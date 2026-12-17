@@ -17,6 +17,7 @@
       "V mobilní aplikaci klepněte na <strong>Více</strong> na spodní navigační liště. Tlačítko plus se skryje, dokud nabídku nezavřete.",
       "<strong>Osobní asistent</strong> v levém menu je konverzace s vaším vlastním asistentem. Požádejte asistenta, aby někoho vyhledal v aktuálním seznamu členů týmu.",
       "Každý agent, se kterým mluvíte, má své konverzace pod svým jménem v menu. <strong>Nová konverzace</strong> založí další.",
+      "Ve vašem seznamu konverzací s agentem je nad <strong>Chaty</strong> oddíl <strong>Probíhající</strong>. Najdete v něm konverzace, do kterých píšou plány, události a práce na úkolech.",
       "Na stránce agenta klikněte na <strong>Otevřít konverzaci</strong>.",
       "V kanálu napište <strong>@</strong> a jméno agenta.",
       "Chcete-li agentovi zavolat, otevřete ve vybraném týmu jeho konverzaci a stiskněte tlačítko hovoru. Přepis lze uložit, jen pokud můžete do této konverzace přispívat.",
@@ -96,13 +97,61 @@
       "To, co tam agent napíše, je vaše, dokud to nesdílíte. Koncept nebo zprávu vytvořenou z vaší konverzace čtete vy, ne zbytek týmu.",
       "E-mail, který tam napíše, se odešle, až když ho někdo schválí.",
       "Prohlížeč týmu odtamtud nepoužívá.",
-      "Plán, který tam vytvoří, hlásí výsledek zpět do té konverzace.",
+      "Jednorázová připomínka, kterou tam nastaví, se vrátí do té konverzace. Plán, který se opakuje, dostane vlastní konverzaci v oddílu <strong>Probíhající</strong>.",
       "V soukromém kanálu nebo skupinové konverzaci agent pracuje stejně pro každého, kdo ho požádá: používá to, co si ten člověk může přečíst, včetně toho, co tam napsali ostatní. Výjimkou je průzkum: začne jen z toho, co napsal sám ten, kdo žádá."
     ]
   },
   "handoffs": {
     "title": "Pokračujte se specialistou",
     "text": "Když agent předá požadavek dál, hledejte pod jeho odpovědí jméno specialisty a možnost <strong>Pokračovat tam</strong>. Otevřete tento odkaz a pokračujte v konverzaci se specialistou. Další podrobnosti, které specialista potřebuje, pošlete tam."
+  },
+  "ongoing": {
+    "title": "Zprávy, které chodí znovu a znovu",
+    "intro": "Ve vaší konverzaci s agentem, kde jste jen vy, dostane vlastní konverzaci všechno, co se samo ozývá opakovaně. Jeho zprávy jsou pohromadě a vaše chaty zůstávají volné pro to, na co se ptáte vy.",
+    "items": [
+      "Opakovaná rutina dostane svou konverzaci hned při nastavení: pravidelný plán, interval, událost, webhook nebo pravidlo pro poštovní schránku. Všechny její zprávy jdou tam.",
+      "Konverzace se objeví v oddílu <strong>Probíhající</strong>, jakmile rutina poprvé něco napíše. Běh, který nic nenapíše, ji nepřidá ani neposune výš.",
+      "<strong>Probíhající</strong> ukazuje pět nejnovějších konverzací, nejnovější nahoře, každou se značkou toho, co do ní píše. <strong>Zobrazit další</strong> ukáže zbytek.",
+      "Pokud jste rutinu nastavili sami, konverzace nese její název. Jinak je pojmenovaná podle druhu zpráv, například <strong>Plánované zprávy</strong>. Můžete ji přejmenovat.",
+      "Řekněte „piš to sem“ a rutina zůstane v chatu, kde jste o ni požádali. Jednorázová připomínka se vrátí do chatu, kde jste o ni požádali.",
+      "Stejně fungují workflow, sledované záznamy v CRM a upozornění na odběratele newsletteru: jedna konverzace pro každé workflow, jedna pro všechny sledované záznamy a jedna pro odběratele newsletteru.",
+      "Otevřete jednu z těchto konverzací a zvolte <strong>Spouštěče</strong>, abyste viděli, co do ní píše. Pokud nejste správce, spouštěče, které jste nastavili sami, si přečtete, ale nezměníte. Všechno ostatní, co do ní píše, je v seznamu <strong>Sem také posílá</strong>; co nesmíte číst, je tam jen podle druhu."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Přesunout zprávy do jiné konverzace",
+    "steps": [
+      "Otevřete konverzaci, do které zprávy chodí.",
+      "V nabídce v záhlaví konverzace zvolte <strong>Přesunout aktualizace do nové konverzace</strong>. Stejná akce je na kartě <strong>Spouštěče</strong> vedle seznamu toho, co do konverzace píše.",
+      "Nessie otevře novou konverzaci. Začíná poznámkou s odkazem na tu starou a další zpráva už přijde do ní."
+    ],
+    "notes": [
+      "Můžete to také říct agentovi, například „přesuň tyhle zprávy do nového chatu“. Přesune jednu rutinu nebo všechny, do nové konverzace nebo do jiné vaší konverzace s ním.",
+      "Stará konverzace si ponechá historii. Práce, která už začala, doběhne tam, kde začala.",
+      "Plán, který píše jen tehdy, když je v jeho konverzaci něco nového, zůstane na místě a Nessie to řekne.",
+      "Zprávy ve vaší konverzaci s agentem můžete přesunout jen vy a nemusíte být správce. Program připojený přes MCP, který píše vaším jménem, je přesunout nemůže."
+    ]
+  },
+  "ticketWork": {
+    "title": "Práce na úkolech",
+    "intro": "Když agent pracuje na úkolech, má vaše konverzace s ním jednu konverzaci pro každý projekt, v oddílu <strong>Probíhající</strong>. Každý úkol v ní má jednu kartu a jeho novinky chodí jako odpovědi pod ní.",
+    "items": [
+      "U soukromého agenta dostane kartu každý úkol, na kterém pracuje, a to v konverzaci jeho vlastníka. U sdíleného agenta jde karta tomu, kdo práci spustil. Práce, kterou si sdílený agent vezme sám, zůstává v kanálu projektu a na úkolu.",
+      "Pod kartou agent napíše, když se na úkolu na něco zeptal, když práce stojí, dokud se na ni nepodívá člověk, a když práce skončí nebo se zastaví. Jednotlivé kroky zůstávají ve vlákně práce na úkolu.",
+      "Odpovězte pod kartou. Pokud je odpověď určená pro práci na úkolu, agent ji předá vašimi vlastními slovy: jednu zprávu, kterou jste napsali, bez příloh. Pokud jste napsali víc zpráv, zeptá se, kterou předat. Potřebujete oprávnění upravovat nástěnku úkolu. Program připojený přes MCP, který píše vaším jménem, odpověď předat nemůže.",
+      "Smažte kartu a novinky k tomu úkolu přestanou do vaší konverzace chodit.",
+      "Když se úkol přesune do projektu, který nemůžete otevřít, jeho název se přestane zobrazovat. Napíše se jen konec práce, a to jako úkol, který se přesunul do jiného projektu.",
+      "Konverzace projektu má kartu <strong>Tikety</strong> s prací agenta na tomto projektu. Je ve webové aplikaci; aplikace pro telefon ji zatím nemají.",
+      "Po přesunu dostane rozběhnutá práce se svou další novinkou novou kartu v nové konverzaci."
+    ]
+  },
+  "unchanged": {
+    "title": "Co zůstává stejné",
+    "items": [
+      "Takto se řadí jen konverzace s agentem, ve kterých jste jen vy. Kanály a skupinové konverzace fungují jako dřív.",
+      "Zprávy, které už jsou napsané, zůstávají, kde jsou.",
+      "Rutina, která už píše do některého z vašich chatů, tam píše dál, dokud ji nepřesunete."
+    ]
   },
   "watch": {
     "title": "Sledujte, jak pracuje",

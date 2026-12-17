@@ -17,6 +17,7 @@
       "Nell’app mobile, tocca <strong>Altro</strong> nella barra di navigazione in basso. Il pulsante più resta nascosto finché il menu è aperto.",
       "<strong>Assistente personale</strong> nel menu a sinistra è la conversazione con il tuo assistente. Chiedi al tuo assistente di cercare una persona nell’elenco aggiornato dei membri del team.",
       "Ogni agente con cui parli ha le sue conversazioni sotto il suo nome nel menu. <strong>Nuova conversazione</strong> ne avvia un’altra.",
+      "Nel tuo elenco di conversazioni con un agente, <strong>In corso</strong> sta sopra <strong>Chat</strong>. Contiene le conversazioni in cui pubblicano pianificazioni, eventi e lavoro sui ticket.",
       "Nella pagina di un agente, <strong>Apri conversazione</strong>.",
       "In un canale, digita <strong>@</strong> e il nome dell’agente.",
       "Per chiamare un agente, apri la sua conversazione nel team selezionato e premi il pulsante di chiamata. Per salvare la trascrizione devi avere il permesso di pubblicare in quella conversazione.",
@@ -96,13 +97,61 @@
       "Ciò che l’agente scrive lì è tuo finché non lo condividi. Una bozza o un rapporto fatti dalla tua conversazione li legge solo tu, non il resto del team.",
       "Un’email che scrive lì viene inviata solo dopo che una persona l’ha approvata.",
       "Da lì non usa il browser del team.",
-      "Una pianificazione che crea lì riferisce a quella conversazione.",
+      "Un promemoria singolo che imposta lì torna in quella conversazione. Una pianificazione che si ripete ha una conversazione dedicata, in <strong>In corso</strong>.",
       "In un canale privato o in una conversazione di gruppo, l’agente lavora allo stesso modo per chiunque glielo chieda: usa ciò che quella persona può leggere, compreso ciò che altri hanno scritto lì. La ricerca è l’eccezione: parte solo da ciò che ha scritto la persona stessa che la chiede."
     ]
   },
   "handoffs": {
     "title": "Continua con uno specialista",
     "text": "Quando un agente passa una richiesta, cerca il nome dello specialista e <strong>Continue there</strong> sotto la sua risposta. Apri quel collegamento per continuare nella tua conversazione con lo specialista. Invia lì qualsiasi ulteriore dettaglio che lo specialista necessita."
+  },
+  "ongoing": {
+    "title": "Aggiornamenti che continuano ad arrivare",
+    "intro": "Nella tua conversazione con un agente in cui ci sei solo tu, tutto ciò che riferisce da solo, più e più volte, ha una conversazione dedicata. I suoi aggiornamenti restano insieme e le tue chat restano libere per le tue domande.",
+    "items": [
+      "Una routine che si ripete riceve la sua conversazione quando viene impostata: una pianificazione ricorrente, un intervallo, un evento, un webhook o una regola della casella di posta. Ogni aggiornamento che pubblica va lì.",
+      "La conversazione compare in <strong>In corso</strong> appena la routine dice qualcosa per la prima volta. Un’esecuzione che non pubblica nulla non la aggiunge e non la sposta in alto.",
+      "<strong>In corso</strong> mostra prima le cinque più recenti, ognuna con un segno di ciò che vi pubblica. <strong>Mostra altro</strong> elenca le altre.",
+      "Se hai impostato tu la routine, la conversazione ne porta il nome. Altrimenti prende il nome dal tipo di aggiornamenti, come <strong>Aggiornamenti programmati</strong>. Puoi rinominarla.",
+      "Di’ «pubblicalo qui» per tenere una routine nella chat in cui l’hai chiesta. Un promemoria singolo torna nella chat in cui l’hai chiesto.",
+      "Workflow, record CRM seguiti e avvisi sugli iscritti alla newsletter funzionano allo stesso modo: una conversazione per ogni workflow, una per tutti i record seguiti e una per gli iscritti alla newsletter.",
+      "Apri una di queste conversazioni e scegli <strong>Trigger</strong> per vedere cosa vi pubblica. Se non sei amministratore, puoi leggere i trigger che hai impostato tu, ma non modificarli. Tutto il resto che vi pubblica è elencato in <strong>Pubblica anche qui</strong>, solo per tipo quando non puoi leggerlo."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Spostare gli aggiornamenti in un’altra conversazione",
+    "steps": [
+      "Apri la conversazione in cui arrivano gli aggiornamenti.",
+      "Nel menu dell’intestazione della conversazione, scegli <strong>Sposta gli aggiornamenti in una nuova conversazione</strong>. La stessa azione si trova nella sua scheda <strong>Trigger</strong>, accanto all’elenco di ciò che vi pubblica.",
+      "Nessie apre la nuova conversazione. Inizia con una nota che rimanda a quella vecchia, e il prossimo aggiornamento arriva lì."
+    ],
+    "notes": [
+      "Puoi anche dirlo all’agente, per esempio «sposta questi aggiornamenti in una nuova chat». Può spostare una routine o tutte, in una nuova conversazione o in un’altra delle tue conversazioni con lui.",
+      "La vecchia conversazione conserva la sua cronologia. Il lavoro già iniziato finisce dove è iniziato.",
+      "Una pianificazione che pubblica solo quando la sua conversazione ha qualcosa di nuovo resta dov’è, e Nessie lo dice.",
+      "Solo tu puoi spostare gli aggiornamenti della tua conversazione con un agente, e non serve essere amministratore. Un programma collegato tramite MCP che pubblica a tuo nome non può spostarli."
+    ]
+  },
+  "ticketWork": {
+    "title": "Lavoro sui ticket",
+    "intro": "Quando un agente lavora sui ticket, la tua conversazione con lui ha una conversazione per progetto, in <strong>In corso</strong>. Ogni ticket vi ha una scheda, e le sue novità arrivano come risposte sotto quella scheda.",
+    "items": [
+      "Con un agente privato, ogni ticket su cui lavora ha una scheda nella conversazione del suo proprietario. Con un agente condiviso, la scheda va alla persona che ha avviato il lavoro. Il lavoro che un agente condiviso prende da sé resta nel canale del progetto e sul ticket.",
+      "Sotto la scheda, l’agente avvisa quando ha fatto una domanda sul ticket, quando il lavoro è bloccato finché una persona non lo guarda e quando il lavoro finisce o si ferma. I suoi passaggi restano nel thread di lavoro del ticket.",
+      "Per rispondere, scrivi sotto la scheda. Se la risposta è per il lavoro sul ticket, l’agente la inoltra con le tue parole: un messaggio che hai scritto tu, senza allegati. Se hai scritto più messaggi, chiede quale inoltrare. Ti serve il permesso di modificare la bacheca del ticket. Un programma collegato tramite MCP che pubblica a tuo nome non può inoltrare una risposta.",
+      "Elimina una scheda per non ricevere più le novità di quel ticket nella tua conversazione.",
+      "Se un ticket passa a un progetto che non puoi aprire, il suo titolo non viene più mostrato. Viene pubblicata solo la fine del lavoro, come ticket passato a un altro progetto.",
+      "Una conversazione di progetto ha la scheda <strong>Ticket</strong> con il lavoro dell’agente su quel progetto. È nell’app web; le app per telefono non la hanno ancora.",
+      "Dopo uno spostamento, il lavoro in corso riceve una nuova scheda nella nuova conversazione con la sua prossima novità."
+    ]
+  },
+  "unchanged": {
+    "title": "Cosa resta uguale",
+    "items": [
+      "Solo le conversazioni con un agente in cui c’è una sola persona sono organizzate così. Canali e conversazioni di gruppo funzionano come prima.",
+      "I messaggi già pubblicati restano dove sono.",
+      "Una routine che pubblica già in una delle tue chat continua a pubblicare lì finché non la sposti."
+    ]
   },
   "watch": {
     "title": "Osservalo lavorare",

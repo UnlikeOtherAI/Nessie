@@ -7,6 +7,7 @@
       "Seite eines Agenten → <strong>Trigger</strong>: alles, was diesen Agenten weckt; einmalige Zeitpläne, die bereits gelaufen sind, stehen unter <strong>Erledigt</strong>. <strong>… für einen neuen Zeitplan fragen</strong> öffnet Ihre Unterhaltung mit dem Agenten, der den Zeitplan selbst einrichten kann; <strong>Trigger selbst hinzufügen</strong> öffnet das Formular für jede Art von Trigger.",
       "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Zeitpläne und Trigger</strong> — die Auslöser, auf die Sie Zugriff haben, filterbar nach Agent, Projekt, Typ und Status.",
       "Ihre Unterhaltung mit dem <strong>Personal Assistant</strong> → <strong>Trigger</strong>: die Trigger, die Sie für Ihren eigenen Assistenten eingerichtet haben. Nur Sie sehen sie.",
+      "Öffnen Sie in Ihrer Unterhaltung mit einem Agenten, in der nur Sie sind, eine Unterhaltung und wählen Sie <strong>Auslöser</strong>, um die Auslöser zu lesen, die dort posten. Alles andere, was dort postet, steht unter <strong>Postet auch hier</strong>.",
       "Öffnen Sie in einem Kanal <strong>Details</strong> → <strong>Automatisierungen</strong>, um zu sehen, was für diesen Kanal eingerichtet ist.",
       "Die Spalteneinstellungen eines Projekt-Boards, ein Dokumentordner und die E-Mail-Einstellungen eines Postfachs bieten die Trigger an, die dorthin gehören: Ticketänderung, Dokumentänderung und eingegangene E-Mail."
     ]
@@ -25,7 +26,7 @@
       "<strong>Intervall</strong> – alle so und so viele Minuten, ab einem ersten Lauf Ihrer Wahl, optional bis zu einer Zeit unter <strong>Beenden nach</strong>.",
       "<strong>Ereignis</strong> – wenn in Nessie etwas geschieht, etwa wenn eine Aufgabe ihren Status ändert, ein Workflow abgeschlossen wird, ein neuer Kommentar auf der Facebook-Seite oder dem Instagram-Konto des Teams erscheint oder Empfänger einen Newsletter öffnen.",
       "<strong>Webhook</strong> – wenn ein anderer Dienst Nessie mit dem eigenen Schlüssel dieses Triggers aufruft. Wählen Sie „Nicht vertrauenswürdige Eingaben“ und geben Sie 2–8 Kategorien an. Jev sortiert, ohne den Agenten zu starten. Verdächtige oder unklare Eingaben bleiben zur Prüfung im Verlauf. Das Original ist 7 Tage verfügbar. Wenn Sie Kategorie und Referenz in DeepCRM speichern, können Ihre Automatisierungen starten.",
-      "<strong>Ticketänderung</strong> – wenn eine Person einem Agenten ein Ticket zuweist oder es in eine Spalte für den Arbeitsbeginn verschiebt. Jedes Ticket erhält seinen eigenen Arbeits-Thread, und der Agent sendet dieser Person eine Karte <strong>Arbeit begonnen</strong> in ihrer Unterhaltung mit ihm.",
+      "<strong>Ticketänderung</strong> – wenn eine Person einem Agenten ein Ticket zuweist oder es in eine Spalte für den Arbeitsbeginn verschiebt. Jedes Ticket erhält seinen eigenen Arbeits-Thread. Seine Karte <strong>Arbeit begonnen</strong> und seine Neuigkeiten kommen in eine Unterhaltung pro Projekt, in einer Unterhaltung mit dem Agenten, in der nur eine Person ist.",
       "<strong>Dokumentänderung</strong> – nachdem eine Person ein Projektdokument gespeichert hat, das der Agent beobachtet. Er prüft die Änderung in einem Faden.",
       "<strong>E-Mail eingegangen</strong> – wenn in einem Postfach Post eintrifft: <strong>E-Mail prüfen</strong>, <strong>Antwort vorbereiten</strong> oder <strong>Automatisch antworten</strong>.",
       "<strong>Manuell</strong> – nur wenn jemand <strong>Jetzt starten</strong> drückt."
@@ -50,6 +51,7 @@
       "Öffnen Sie die Seite des Agenten → <strong>Trigger</strong> → <strong>Trigger selbst hinzufügen</strong>. Damit der Agent ihn stattdessen einrichtet, siehe unten <strong>Zeitplan aus einer Unterhaltung</strong>.",
       "Geben Sie einen <strong>Triggernamen</strong> ein, etwa „Prüfung der Morgenlieferungen“, und wählen Sie unter <strong>Triggertyp</strong> den Eintrag <strong>Zeitplan</strong>.",
       "Prüfen Sie den <strong>Agenten</strong> und wählen Sie den <strong>Kanal</strong>, in den er schreibt.",
+      "Wählen Sie Ihre Unterhaltung mit dem Agenten, in der nur Sie sind, bekommt ein wiederkehrender Zeitplan dort eine eigene Unterhaltung, und das Formular sagt <strong>Seine Updates erscheinen in einer eigenen Unterhaltung.</strong> Vom Tab <strong>Auslöser</strong> einer Unterhaltung aus geöffnet, bietet es zusätzlich <strong>Stattdessen in dieser Unterhaltung posten</strong>.",
       "Wählen Sie unter <strong>Zeitplanmodus</strong> <strong>Einmalig</strong> und eine Zeit unter <strong>Ausführen um</strong> oder <strong>Cron</strong> für einen wiederkehrenden Plan.",
       "Bei einem wiederkehrenden Plan wählen Sie unter <strong>Wiederholung</strong> einen Eintrag – <strong>Stündlich</strong>, <strong>Täglich 9:00</strong>, <strong>Werktags 9:00</strong>, <strong>Wöchentlich Mo 9:00</strong> oder <strong>Monatlich am 1. um 9:00</strong> – und prüfen Sie die <strong>Zeitzone</strong>. <strong>Erweitert</strong> nimmt jede andere Taktung an. Die Zeile unter der Auswahl zeigt, wann er läuft.",
       "Bei einer Prüfung, die meist nichts findet, aktivieren Sie <strong>Stille Läufe in eine Statusmeldung zusammenfassen</strong>: Ein Lauf ohne Neuigkeiten bearbeitet die letzte Meldung, statt eine neue hinzuzufügen.",
@@ -74,6 +76,7 @@
     "title": "Aus einer Unterhaltung planen",
     "items": [
       "Bitten Sie einen beliebigen Agenten, etwas später oder regelmäßig zu tun. Er liest Uhrzeiten in Ihrer Zeitzone, die Sie unter <strong>Deine Einstellungen</strong> → <strong>Profil</strong> festlegen.",
+      "In Ihrer Unterhaltung mit einem Agenten, in der nur Sie sind, bekommt ein Zeitplan, der sich wiederholt, eine eigene Unterhaltung unter <strong>Laufend</strong>. Sagen Sie „poste es hier“, damit er im Chat bleibt. Eine einmalige Erinnerung kommt in den Chat zurück, in dem Sie gefragt haben.",
       "Geben Sie für eine Erinnerung oder eine Teamnotiz den genauen Text, das Ziel, die Uhrzeit und die Zeitzone an. Bitten Sie zum Beispiel darum, hier jeden Freitag um 15:00 Uhr Europe/London „Bitte sendet eure Aktualisierungen“ zu veröffentlichen. Alle Personen in einem gemeinsamen Kanal sehen denselben Beitrag zur selben Zeit.",
       "Fragen Sie „Was hast du geplant?“, um den gespeicherten Text und die nächste Zustellung zu prüfen. Die Zeitpläne erscheinen auch unter den Auslösern des Agents. Wenn Sie den Wortlaut einer bestimmten Nachricht ändern möchten, bitten Sie den Agent, sie abzubrechen und den Ersatz zu speichern."
     ]
@@ -127,6 +130,7 @@
     "items": [
       "Ein geplanter Lauf meldet nur Auffälligkeiten. Gibt es nichts Neues, kann der Agent beenden, ohne etwas zu schreiben.",
       "Trigger für Ihren Personal Assistant gehören nur Ihnen und schreiben ausschließlich in Ihre eigene Unterhaltung mit ihm.",
+      "Die Seite eines Auslösers nennt unter <strong>Ziel</strong> die Unterhaltung, in die er postet. Um seine Updates zu verschieben, sagen Sie es dem Agenten oder nutzen Sie <strong>Updates in eine neue Unterhaltung verschieben</strong>; siehe <conversations>mit einem Agenten arbeiten</conversations>.",
       "Eingebaute Agenten besitzen keine eigenen Trigger; fragen Sie stattdessen Ihren Personal Assistant oder einen Ihrer Agenten.",
       "Workflows und Stapelaufträge stehen neben den Triggern unter <strong>Admin</strong> → <strong>Automatisierungen</strong>. Führen Sie den Workflow im Editor aus, um die Beispielausgaben der Schritte für das ausgewählte Team zu aktualisieren. Öffnen Sie einen Stapelauftrag in dem Team, in dem Sie ihn erstellt haben. Der Workflow-Katalog zählt die Installationen, die Sie im ausgewählten Team sehen können.",
       "Erreicht ein Workflow einen blockierten Schritt, wartet er. Ein Administrator kann den Lauf öffnen und den Schritt freigeben oder überspringen. Wird der Lauf abgebrochen, starten ausstehende Schritte nicht mehr.",

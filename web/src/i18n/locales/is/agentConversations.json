@@ -17,6 +17,7 @@
       "Í farsímaforritinu skaltu ýta á <strong>Meira</strong> á neðstu yfirlitsstikunni. Plúshnappurinn er falinn á meðan valmyndin er opin.",
       "<strong>Persónulegur aðstoðarmaður</strong> í valmyndinni til vinstri er samtalið við þinn eigin aðstoðarmann. Biddu aðstoðarmanninn þinn að leita að einhverjum á núverandi félagalista teymisins.",
       "Hver umboðsmaður sem þú talar við er með samtöl sín undir nafni sínu í valmyndinni. <strong>Nýtt samtal</strong> byrjar annað.",
+      "Í þínum eigin lista yfir samtöl við umboðsmann er <strong>Ongoing</strong> fyrir ofan <strong>Chats</strong>. Þar eru samtölin sem tímaáætlanir, atburðir og vinna við verkmiða birta í.",
       "Á síðu umboðsmanns, <strong>Opna samtal</strong>.",
       "Í rás skrifarðu <strong>@</strong> og nafn umboðsmannsins.",
       "Til að hringja í umboðsmann skaltu opna samtalið við hann í valda teyminu og ýta á hringitakkann. Þú þarft heimild til að senda skilaboð í samtalinu til að vista afrit af því sem sagt var.",
@@ -96,13 +97,61 @@
       "Það sem umboðsmaðurinn skrifar þar er þitt þar til þú deilir því. Drög eða skýrslu úr samtalinu þínu getur þú lesið, en ekki restin af teyminu.",
       "Tölvupóstur sem hann skrifar þar er aðeins sendur þegar manneskja hefur samþykkt hann.",
       "Hann notar ekki vafra teymisins þaðan.",
-      "Tímaáætlun sem hann býr til þar skilar til baka í það samtal.",
+      "Stök áminning sem hann setur þar kemur aftur í það samtal. Tímaáætlun sem endurtekur sig fær eigið samtal undir <strong>Ongoing</strong>.",
       "Í einkarás eða hópsamtali vinnur umboðsmaðurinn eins fyrir hvern sem biður hann: hann notar það sem sú manneskja getur lesið, þar á meðal það sem aðrir skrifuðu þar. Rannsókn er undantekningin: hún byrjar aðeins á því sem sá sem biður skrifaði sjálf(ur)."
     ]
   },
   "handoffs": {
     "title": "Haltu áfram hjá sérfræðingi",
     "text": "Þegar umboðsmaður afhendir beiðni skaltu leita að heiti sérfræðingsins og <strong>Continue there</strong> fyrir neðan svar hans. Opnaðu tengilinn til að halda áfram samtalinu við sérfræðinginn. Sendu þar allar frekari upplýsingar sem sérfræðingurinn þarf."
+  },
+  "ongoing": {
+    "title": "Uppfærslur sem halda áfram að berast",
+    "intro": "Í samtali þínu við umboðsmann þar sem aðeins þú ert fær allt sem lætur vita af sér aftur og aftur sitt eigið samtal. Uppfærslurnar haldast saman og spjallið þitt er laust fyrir það sem þú spyrð um.",
+    "items": [
+      "Rútína sem endurtekur sig fær sitt samtal þegar hún er sett upp: endurtekin tímaáætlun, tímabil, atburður, webhook eða pósthólfsregla. Allt sem hún birtir fer þangað.",
+      "Samtalið birtist undir <strong>Ongoing</strong> um leið og rútínan segir eitthvað í fyrsta sinn. Keyrsla sem birtir ekkert bætir því ekki við og færir það ekki ofar.",
+      "<strong>Ongoing</strong> sýnir fyrst fimm þau nýjustu, hvert með merki um hvað birtir þar. <strong>Show more</strong> sýnir afganginn.",
+      "Ef þú settir rútínuna upp ber samtalið nafn hennar. Annars heitir það eftir tegund uppfærslna, til dæmis <strong>Scheduled updates</strong>. Þú getur endurnefnt það.",
+      "Segðu „birtu það hér“ til að halda rútínu í spjallinu þar sem þú baðst um hana. Stök áminning kemur aftur í spjallið þar sem þú baðst um hana.",
+      "Verkflæði, vaktaðar CRM-færslur og tilkynningar um áskrifendur fréttabréfs virka eins: eitt samtal fyrir hvert verkflæði, eitt fyrir allar vaktaðar færslur og eitt fyrir áskrifendur fréttabréfs.",
+      "Opnaðu eitt þessara samtala og veldu <strong>Kveikjur</strong> til að sjá hvað birtir þar. Ef þú ert ekki stjórnandi geturðu lesið kveikjurnar sem þú settir upp en ekki breytt þeim. Allt annað sem birtir þar er undir <strong>Also posts here</strong>, aðeins eftir tegund ef þú mátt ekki lesa það."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Færa uppfærslur í annað samtal",
+    "steps": [
+      "Opnaðu samtalið sem uppfærslurnar berast í.",
+      "Veldu <strong>Move updates to a new conversation</strong> í valmynd samtalsins efst. Sama aðgerð er á flipanum <strong>Kveikjur</strong>, við hliðina á listanum yfir það sem birtir þar.",
+      "Nessie opnar nýja samtalið. Það byrjar á athugasemd með tengli á það gamla og næsta uppfærsla berst þangað."
+    ],
+    "notes": [
+      "Þú getur líka sagt umboðsmanninum það, til dæmis „færðu þessar uppfærslur í nýtt spjall“. Hann getur fært eina rútínu eða allar, í nýtt samtal eða í annað samtal þitt við hann.",
+      "Gamla samtalið heldur sögu sinni. Vinna sem er þegar hafin klárast þar sem hún hófst.",
+      "Tímaáætlun sem birtir aðeins þegar eigið samtal hennar hefur eitthvað nýtt verður kyrr og Nessie segir frá því.",
+      "Aðeins þú getur fært uppfærslurnar í samtali þínu við umboðsmann og þú þarft ekki að vera stjórnandi. Forrit sem er tengt með MCP og birtir í þínu nafni getur ekki fært þær."
+    ]
+  },
+  "ticketWork": {
+    "title": "Vinna við verkmiða",
+    "intro": "Þegar umboðsmaður vinnur við verkmiða fær samtal þitt við hann eitt samtal á hvert verkefni, undir <strong>Ongoing</strong>. Hver verkmiði á þar eitt spjald og fréttir af honum berast sem svör undir spjaldinu.",
+    "items": [
+      "Hjá einkaumboðsmanni fær hver verkmiði sem hann vinnur við spjald í samtali eigandans. Hjá sameiginlegum umboðsmanni fer spjaldið til þess sem hóf vinnuna. Vinna sem sameiginlegur umboðsmaður tekur upp sjálfur verður eftir í rás verkefnisins og á verkmiðanum.",
+      "Undir spjaldinu segir umboðsmaðurinn frá því þegar hann hefur spurt spurningar á verkmiðanum, þegar vinnan er föst þar til manneskja lítur á hana og þegar vinnunni lýkur eða hún stöðvast. Skrefin sjálf eru í vinnuþræði verkmiðans.",
+      "Svaraðu undir spjaldinu. Ef svarið á að fara til vinnunnar við verkmiðann sendir umboðsmaðurinn það áfram með þínum eigin orðum: ein skilaboð sem þú skrifaðir, án viðhengja. Ef þú skrifaðir fleiri skilaboð spyr hann hver eigi að fara áfram. Þú þarft heimild til að breyta töflu verkmiðans. Forrit sem er tengt með MCP og birtir í þínu nafni getur ekki sent svar áfram.",
+      "Eyddu spjaldi til að stöðva fréttir af þeim verkmiða í samtalinu þínu.",
+      "Ef verkmiði færist í verkefni sem þú getur ekki opnað er titill hans ekki lengur sýndur. Aðeins lok vinnunnar eru birt, sem verkmiði sem færðist í annað verkefni.",
+      "Verkefnissamtal hefur flipann <strong>Tickets</strong> með vinnu umboðsmannsins í því verkefni. Hann er í vefforritinu; símaforritin hafa hann ekki enn.",
+      "Eftir flutning fær vinna sem er í gangi nýtt spjald í nýja samtalinu með næstu frétt sinni."
+    ]
+  },
+  "unchanged": {
+    "title": "Það sem helst óbreytt",
+    "items": [
+      "Aðeins samtöl við umboðsmann þar sem ein manneskja er eru skipulögð svona. Rásir og hópsamtöl virka eins og áður.",
+      "Skilaboð sem þegar hafa verið birt verða þar sem þau eru.",
+      "Rútína sem birtir þegar í einu af spjöllunum þínum heldur áfram að birta þar þar til þú færir hana."
+    ]
   },
   "watch": {
     "title": "Fylgstu með vinnunni",

@@ -17,6 +17,7 @@
       "A l’aplicació mòbil, toqueu <strong>Més</strong> a la barra de navegació inferior. El botó més queda ocult mentre el menú és obert.",
       "<strong>Assistent personal</strong> al menú de l'esquerra és la conversa amb el teu propi assistent. Demana al teu assistent que busqui algú a la llista actual de membres de l’equip.",
       "Cada agent amb què parles té les seves converses sota el seu nom al menú. <strong>Conversa nova</strong> n'inicia una altra.",
+      "A la teva pròpia llista de converses amb un agent, <strong>Ongoing</strong> és a sobre de <strong>Chats</strong>. Hi ha les converses on publiquen les programacions, els esdeveniments i la feina en tiquets.",
       "A la pàgina d'un agent, <strong>Obre la conversa</strong>.",
       "En un canal, escriu <strong>@</strong> i el nom de l'agent.",
       "Per trucar a un agent, obre la conversa amb ell a l’equip seleccionat i prem el botó de trucada. Per desar la transcripció, cal que tinguis permís per publicar en aquella conversa.",
@@ -96,13 +97,61 @@
       "El que l'agent hi escriu és teu fins que ho comparteixis. Un esborrany o informe fet a partir de la teva conversa el pots llegir tu, no la resta de l'equip.",
       "Un correu que hi escrigui només s'envia quan una persona l'aprova.",
       "Des d'allà no fa servir el navegador de l'equip.",
-      "Una programació que hi fa informa en aquella conversa.",
+      "Un recordatori únic que hi programi torna a aquella conversa. Una programació que es repeteix té una conversa pròpia, a <strong>Ongoing</strong>.",
       "En un canal privat o una conversa de grup, l'agent treballa igual per a qui li ho demana: fa servir el que aquesta persona pot llegir, inclòs el que hi han escrit altres. La recerca és l'excepció: només comença a partir del que ha escrit la mateixa persona que ho demana."
     ]
   },
   "handoffs": {
     "title": "Continua amb un especialista",
     "text": "Quan un agent passa una sol·licitud a una altra persona, busca el nom de l’especialista i <strong>Continua allà</strong> sota la seva resposta. Obre aquest enllaç per continuar la conversa amb l’especialista. Envia-hi qualsevol detall addicional que necessiti."
+  },
+  "ongoing": {
+    "title": "Actualitzacions que continuen arribant",
+    "intro": "A la teva conversa amb un agent on només hi ets tu, tot el que informa pel seu compte una vegada i una altra té una conversa pròpia. Les seves actualitzacions queden juntes, i els teus xats queden lliures per al que preguntes.",
+    "items": [
+      "Una rutina que es repeteix rep la seva conversa quan es configura: una programació periòdica, un interval, un esdeveniment, un webhook o una regla de bústia. Tot el que publica hi va.",
+      "La conversa apareix a <strong>Ongoing</strong> tan bon punt la rutina diu alguna cosa per primera vegada. Una execució que no publica res no l’afegeix ni la fa pujar.",
+      "<strong>Ongoing</strong> mostra primer les cinc més recents, cadascuna amb una marca del que hi publica. <strong>Show more</strong> mostra la resta.",
+      "Si has configurat tu la rutina, la conversa en porta el nom. Si no, porta el nom del tipus d’actualitzacions, com ara <strong>Scheduled updates</strong>. Li pots canviar el nom.",
+      "Digues «publica-ho aquí» perquè una rutina es quedi al xat on la vas demanar. Un recordatori únic torna al xat on el vas demanar.",
+      "Els fluxos de treball, els registres de CRM seguits i els avisos de subscriptors del butlletí funcionen igual: una conversa per flux de treball, una per a tots els registres que segueixes i una per als subscriptors del butlletí.",
+      "Obre una d’aquestes converses i tria <strong>Disparadors</strong> per veure què hi publica. Si no ets administrador, pots llegir els disparadors que has configurat tu, però no canviar-los. Tota la resta que hi publica apareix a <strong>Also posts here</strong>, només pel tipus quan no ho pots llegir."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Moure les actualitzacions a una altra conversa",
+    "steps": [
+      "Obre la conversa on arriben les actualitzacions.",
+      "Al menú de la capçalera de la conversa, tria <strong>Move updates to a new conversation</strong>. La mateixa acció és a la pestanya <strong>Disparadors</strong>, al costat de la llista del que hi publica.",
+      "Nessie obre la conversa nova. Comença amb una nota que enllaça amb l’antiga, i la següent actualització hi arriba."
+    ],
+    "notes": [
+      "També ho pots dir a l’agent, per exemple «mou aquestes actualitzacions a un xat nou». Pot moure una rutina o totes, a una conversa nova o a una altra de les teves converses amb ell.",
+      "La conversa antiga conserva el seu historial. La feina que ja ha començat acaba on va començar.",
+      "Una programació que només publica quan la seva pròpia conversa té alguna cosa nova es queda on és, i Nessie ho diu.",
+      "Només tu pots moure les actualitzacions de la teva conversa amb un agent, i no cal ser administrador. Un programa connectat per MCP que publica en el teu nom no les pot moure."
+    ]
+  },
+  "ticketWork": {
+    "title": "Feina en tiquets",
+    "intro": "Quan un agent treballa en tiquets, la teva conversa amb ell té una conversa per projecte, a <strong>Ongoing</strong>. Cada tiquet hi té una targeta, i les seves novetats arriben com a respostes sota aquesta targeta.",
+    "items": [
+      "Amb un agent privat, cada tiquet en què treballa té una targeta a la conversa del seu propietari. Amb un agent compartit, la targeta va a la persona que va iniciar la feina. La feina que un agent compartit agafa pel seu compte es queda al canal del projecte i al tiquet.",
+      "Sota la targeta, l’agent avisa quan ha fet una pregunta al tiquet, quan la feina està encallada fins que una persona la mira i quan la feina acaba o s’atura. Els seus passos es queden al fil de feina del tiquet.",
+      "Per respondre, escriu sota la targeta. Si la resposta és per a la feina del tiquet, l’agent la transmet amb les teves pròpies paraules: un missatge que has escrit tu, sense adjunts. Si has escrit diversos missatges, pregunta quin ha de transmetre. Necessites permís per editar el tauler del tiquet. Un programa connectat per MCP que publica en el teu nom no pot transmetre una resposta.",
+      "Suprimeix una targeta per deixar de rebre les novetats d’aquell tiquet a la teva conversa.",
+      "Si un tiquet passa a un projecte que no pots obrir, el seu títol deixa de mostrar-se. Només es publica el final de la feina, com un tiquet que ha passat a un altre projecte.",
+      "Una conversa de projecte té la pestanya <strong>Tickets</strong> amb la feina de l’agent en aquell projecte. És a l’aplicació web; les aplicacions per a telèfon encara no la tenen.",
+      "Després d’un moviment, la feina en curs rep una targeta nova a la conversa nova amb la seva següent novetat."
+    ]
+  },
+  "unchanged": {
+    "title": "Què no canvia",
+    "items": [
+      "Només s’organitzen així les converses amb un agent on hi ha una sola persona. Els canals i les converses de grup funcionen com abans.",
+      "Els missatges ja publicats es queden on són.",
+      "Una rutina que ja publica en un dels teus xats hi continua publicant fins que la moguis."
+    ]
   },
   "watch": {
     "title": "Mira'l treballar",

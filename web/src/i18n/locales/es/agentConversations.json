@@ -17,6 +17,7 @@
       "En la aplicación móvil, toca <strong>Más</strong> en la barra de navegación inferior. El botón más queda oculto mientras el menú está abierto.",
       "<strong>Personal Assistant</strong> en el menú de la izquierda es la conversación con tu propio asistente. Pide a tu asistente que busque a alguien en la lista actual de miembros del equipo.",
       "Cada agente con el que hablas tiene sus conversaciones bajo su nombre en el menú. <strong>Nueva conversación</strong> inicia otra.",
+      "En tu propia lista de conversaciones con un agente, <strong>En curso</strong> está encima de <strong>Chats</strong>. Ahí están las conversaciones en las que publican las programaciones, los eventos y el trabajo en tickets.",
       "En la página de un agente, <strong>Abrir conversación</strong>.",
       "En un canal, escribe <strong>@</strong> y el nombre del agente.",
       "Para llamar a un agente, abre su conversación en el equipo seleccionado y pulsa el botón de llamada. Para guardar la transcripción necesitas permiso para publicar en esa conversación.",
@@ -96,13 +97,61 @@
       "Lo que el agente escribe allí es tuyo hasta que lo compartas. Un borrador o informe hecho a partir de tu conversación puedes leerlo tú, no el resto del equipo.",
       "Un correo que escriba allí solo se envía cuando una persona lo aprueba.",
       "Desde allí no usa el navegador del equipo.",
-      "Una programación que hace allí informa a esa conversación.",
+      "Un recordatorio único que programe ahí vuelve a esa conversación. Una programación que se repite tiene su propia conversación, en <strong>En curso</strong>.",
       "En un canal privado o una conversación de grupo, el agente trabaja igual para quien se lo pide: usa lo que esa persona puede leer, incluido lo que otros escribieron allí. La investigación es la excepción: solo parte de lo que escribió la propia persona que la pide."
     ]
   },
   "handoffs": {
     "title": "Continúa con un especialista",
     "text": "Cuando un agente transfiere una solicitud, busca el nombre del especialista y <strong>Continuar allí</strong> debajo de su respuesta. Abre ese enlace para continuar la conversación con el especialista. Envía allí cualquier otro dato que necesite."
+  },
+  "ongoing": {
+    "title": "Actualizaciones que siguen llegando",
+    "intro": "En tu conversación con un agente en la que solo estás tú, todo lo que informa por su cuenta una y otra vez tiene una conversación propia. Sus actualizaciones quedan juntas y tus chats quedan libres para lo que preguntes.",
+    "items": [
+      "Una rutina que se repite recibe su conversación al configurarse: una programación periódica, un intervalo, un evento, un webhook o una regla de buzón. Todo lo que publica va ahí.",
+      "La conversación aparece en <strong>En curso</strong> en cuanto la rutina dice algo por primera vez. Una ejecución que no publica nada no la añade ni la sube.",
+      "<strong>En curso</strong> muestra primero las cinco más recientes, cada una con una marca de lo que publica en ella. <strong>Mostrar más</strong> lista el resto.",
+      "Si configuraste tú la rutina, la conversación lleva su nombre. Si no, se nombra por el tipo de actualizaciones, como <strong>Actualizaciones programadas</strong>. Puedes cambiarle el nombre.",
+      "Di «publícalo aquí» para que una rutina se quede en el chat donde la pediste. Un recordatorio único vuelve al chat donde lo pediste.",
+      "Los flujos de trabajo, los registros de CRM seguidos y los avisos de suscriptores del boletín funcionan igual: una conversación por flujo de trabajo, una para todos tus registros seguidos y una para los suscriptores del boletín.",
+      "Abre una de estas conversaciones y elige <strong>Activadores</strong> para ver qué publica en ella. Si no eres administrador, puedes leer los activadores que configuraste tú, pero no cambiarlos. Todo lo demás que publica ahí aparece en <strong>También publica aquí</strong>, solo por su tipo cuando no puedes leerlo."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Mover las actualizaciones a otra conversación",
+    "steps": [
+      "Abre la conversación a la que llegan las actualizaciones.",
+      "En el menú de la cabecera de la conversación, elige <strong>Mover las actualizaciones a una conversación nueva</strong>. La misma acción está en su pestaña <strong>Activadores</strong>, junto a la lista de lo que publica ahí.",
+      "Nessie abre la conversación nueva. Empieza con una nota que enlaza con la antigua, y la siguiente actualización llega ahí."
+    ],
+    "notes": [
+      "También puedes decírselo al agente, por ejemplo «mueve estas actualizaciones a un chat nuevo». Puede mover una rutina o todas, a una conversación nueva o a otra de tus conversaciones con él.",
+      "La conversación antigua conserva su historial. El trabajo que ya empezó termina donde empezó.",
+      "Una programación que solo publica cuando su propia conversación tiene algo nuevo se queda donde está, y Nessie lo indica.",
+      "Solo tú puedes mover las actualizaciones de tu conversación con un agente, y no necesitas ser administrador. Un programa conectado por MCP que publica en tu nombre no puede moverlas."
+    ]
+  },
+  "ticketWork": {
+    "title": "Trabajo en tickets",
+    "intro": "Cuando un agente trabaja en tickets, tu conversación con él tiene una conversación por proyecto, en <strong>En curso</strong>. Cada ticket tiene ahí una tarjeta, y sus novedades llegan como respuestas bajo esa tarjeta.",
+    "items": [
+      "Con un agente privado, cada ticket en el que trabaja tiene una tarjeta en la conversación de su propietario. Con un agente compartido, la tarjeta va a la persona que inició el trabajo. El trabajo que un agente compartido retoma por su cuenta se queda en el canal del proyecto y en el ticket.",
+      "Bajo la tarjeta, el agente avisa cuando ha hecho una pregunta en el ticket, cuando el trabajo está atascado hasta que lo revise una persona y cuando el trabajo termina o se detiene. Sus pasos quedan en el hilo de trabajo del ticket.",
+      "Para responder, escribe bajo la tarjeta. Si tu respuesta es para el trabajo del ticket, el agente la transmite con tus propias palabras: un mensaje que escribiste tú, sin adjuntos. Si escribiste varios mensajes, pregunta cuál transmitir. Necesitas permiso para editar el tablero del ticket. Un programa conectado por MCP que publica en tu nombre no puede transmitir una respuesta.",
+      "Elimina una tarjeta para dejar de recibir las novedades de ese ticket en tu conversación.",
+      "Si un ticket pasa a un proyecto que no puedes abrir, su título deja de mostrarse. Solo se publica el final del trabajo, como un ticket que pasó a otro proyecto.",
+      "Una conversación de proyecto tiene la pestaña <strong>Tickets</strong> con el trabajo del agente en ese proyecto. Está en la aplicación web; las aplicaciones para teléfono aún no la tienen.",
+      "Tras un movimiento, el trabajo en curso recibe una tarjeta nueva en la conversación nueva con su siguiente novedad."
+    ]
+  },
+  "unchanged": {
+    "title": "Lo que no cambia",
+    "items": [
+      "Solo se organizan así las conversaciones con un agente en las que hay una sola persona. Los canales y las conversaciones de grupo funcionan como antes.",
+      "Los mensajes ya publicados se quedan donde están.",
+      "Una rutina que ya publica en uno de tus chats sigue publicando ahí hasta que la muevas."
+    ]
   },
   "watch": {
     "title": "Mira cómo trabaja",

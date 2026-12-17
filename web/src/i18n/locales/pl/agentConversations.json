@@ -17,6 +17,7 @@
       "W aplikacji mobilnej stuknij <strong>Więcej</strong> na dolnym pasku nawigacji. Przycisk plusa pozostaje ukryty, dopóki menu jest otwarte.",
       "<strong>Osobisty asystent</strong> w lewym menu to rozmowa z twoim asystentem. Poproś asystenta, aby wyszukał kogoś na aktualnej liście członków zespołu.",
       "Każdy agent, z którym rozmawiasz, ma swoje rozmowy pod nazwą w menu. <strong>Nowa rozmowa</strong> rozpoczyna kolejną.",
+      "Na Twojej liście rozmów z agentem sekcja <strong>Ongoing</strong> jest nad <strong>Chats</strong>. Są w niej rozmowy, do których piszą harmonogramy, zdarzenia i praca nad zgłoszeniami.",
       "Na stronie agenta: <strong>Otwórz rozmowę</strong>.",
       "Na kanale wpisz <strong>@</strong> i nazwę agenta.",
       "Aby zadzwonić do agenta, otwórz rozmowę z nim w wybranym zespole i użyj przycisku połączenia. Do zapisania transkrypcji potrzebne jest uprawnienie do publikowania w tej rozmowie.",
@@ -96,13 +97,61 @@
       "To, co agent tam napisze, jest twoje, dopóki tego nie udostępnisz. Szkic lub raport powstały z twojej rozmowy czytasz ty, a nie reszta zespołu.",
       "E-mail, który tam napisze, zostanie wysłany dopiero po zatwierdzeniu przez osobę.",
       "Nie korzysta stamtąd z przeglądarki zespołu.",
-      "Harmonogram, który tam utworzy, zgłasza wyniki z powrotem do tej rozmowy.",
+      "Jednorazowe przypomnienie, które tam ustawi, wraca do tej rozmowy. Powtarzający się harmonogram dostaje własną rozmowę w sekcji <strong>Ongoing</strong>.",
       "W kanale prywatnym lub rozmowie grupowej agent działa tak samo dla każdego, kto o coś prosi: korzysta z tego, co ta osoba może odczytać, także z tego, co napisali tam inni. Wyjątkiem jest badanie: zaczyna się tylko od tego, co osoba prosząca napisała sama."
     ]
   },
   "handoffs": {
     "title": "Kontynuuj ze specjalistą",
     "text": "Gdy agent przekaże prośbę dalej, pod jego odpowiedzią znajdź imię specjalisty i opcję <strong>Kontynuuj tam</strong>. Otwórz ten odnośnik, aby kontynuować rozmowę ze specjalistą. Prześlij tam wszelkie dodatkowe informacje, których specjalista potrzebuje."
+  },
+  "ongoing": {
+    "title": "Aktualizacje, które wciąż przychodzą",
+    "intro": "W Twojej rozmowie z agentem, w której jesteś tylko Ty, wszystko, co samo raz po raz zgłasza wyniki, dostaje własną rozmowę. Jego aktualizacje są w jednym miejscu, a Twoje czaty zostają wolne na Twoje pytania.",
+    "items": [
+      "Powtarzająca się rutyna dostaje swoją rozmowę przy konfiguracji: cykliczny harmonogram, interwał, zdarzenie, webhook albo reguła skrzynki pocztowej. Wszystko, co publikuje, trafia tam.",
+      "Rozmowa pojawia się w sekcji <strong>Ongoing</strong>, gdy rutyna po raz pierwszy coś napisze. Uruchomienie, które nic nie publikuje, nie dodaje jej ani nie przesuwa wyżej.",
+      "<strong>Ongoing</strong> pokazuje najpierw pięć najnowszych, każdą ze znakiem tego, co do niej pisze. <strong>Show more</strong> pokazuje resztę.",
+      "Jeśli to Ty ustawiłeś rutynę, rozmowa ma jej nazwę. W przeciwnym razie nazywa się od rodzaju aktualizacji, na przykład <strong>Scheduled updates</strong>. Możesz zmienić jej nazwę.",
+      "Powiedz „publikuj to tutaj”, aby rutyna została w czacie, w którym o nią poprosiłeś. Jednorazowe przypomnienie wraca do czatu, w którym o nie poprosiłeś.",
+      "Przepływy pracy, obserwowane rekordy CRM i powiadomienia o subskrybentach newslettera działają tak samo: jedna rozmowa na każdy przepływ pracy, jedna na wszystkie obserwowane rekordy i jedna na subskrybentów newslettera.",
+      "Otwórz jedną z tych rozmów i wybierz <strong>Wyzwalacze</strong>, aby zobaczyć, co do niej pisze. Jeśli nie jesteś administratorem, możesz czytać wyzwalacze ustawione przez siebie, ale nie możesz ich zmieniać. Wszystko inne, co tam pisze, jest w sekcji <strong>Also posts here</strong>, tylko z rodzajem, gdy nie możesz tego czytać."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Przenoszenie aktualizacji do innej rozmowy",
+    "steps": [
+      "Otwórz rozmowę, do której przychodzą aktualizacje.",
+      "W menu w nagłówku rozmowy wybierz <strong>Move updates to a new conversation</strong>. Ta sama akcja jest na karcie <strong>Wyzwalacze</strong>, obok listy tego, co tam pisze.",
+      "Nessie otwiera nową rozmowę. Zaczyna się ona notatką z linkiem do starej, a następna aktualizacja trafia już tam."
+    ],
+    "notes": [
+      "Możesz też powiedzieć to agentowi, na przykład „przenieś te aktualizacje do nowego czatu”. Może przenieść jedną rutynę albo wszystkie, do nowej rozmowy albo do innej Twojej rozmowy z nim.",
+      "Stara rozmowa zachowuje historię. Praca, która już się zaczęła, kończy się tam, gdzie się zaczęła.",
+      "Harmonogram, który publikuje tylko wtedy, gdy w jego własnej rozmowie jest coś nowego, zostaje na miejscu, a Nessie o tym mówi.",
+      "Tylko Ty możesz przenosić aktualizacje w swojej rozmowie z agentem i nie musisz być administratorem. Program połączony przez MCP, który publikuje w Twoim imieniu, nie może ich przenieść."
+    ]
+  },
+  "ticketWork": {
+    "title": "Praca nad zgłoszeniami",
+    "intro": "Gdy agent pracuje nad zgłoszeniami, Twoja rozmowa z nim dostaje jedną rozmowę na projekt, w sekcji <strong>Ongoing</strong>. Każde zgłoszenie ma tam jedną kartę, a jego wiadomości przychodzą jako odpowiedzi pod nią.",
+    "items": [
+      "W przypadku prywatnego agenta każde zgłoszenie, nad którym pracuje, dostaje kartę w rozmowie jego właściciela. W przypadku współdzielonego agenta karta trafia do osoby, która rozpoczęła pracę. Praca, którą współdzielony agent podejmie sam, zostaje w kanale projektu i w zgłoszeniu.",
+      "Pod kartą agent informuje, gdy zadał pytanie w zgłoszeniu, gdy praca utknęła, dopóki nie spojrzy na nią człowiek, oraz gdy praca się kończy lub zatrzymuje. Jej kroki zostają w wątku pracy zgłoszenia.",
+      "Aby odpowiedzieć, napisz pod kartą. Jeśli odpowiedź jest przeznaczona dla pracy nad zgłoszeniem, agent przekaże ją Twoimi słowami: jedną wiadomość, którą napisałeś, bez załączników. Jeśli napisałeś kilka wiadomości, zapyta, którą przekazać. Potrzebujesz uprawnień do edycji tablicy zgłoszenia. Program połączony przez MCP, który publikuje w Twoim imieniu, nie może przekazać odpowiedzi.",
+      "Usuń kartę, aby wiadomości o tym zgłoszeniu przestały trafiać do Twojej rozmowy.",
+      "Jeśli zgłoszenie trafi do projektu, którego nie możesz otworzyć, jego tytuł przestaje być widoczny. Publikowany jest tylko koniec pracy, jako zgłoszenie przeniesione do innego projektu.",
+      "Rozmowa projektu ma kartę <strong>Tickets</strong> z pracą agenta w tym projekcie. Jest w aplikacji internetowej; aplikacje na telefon jeszcze jej nie mają.",
+      "Po przeniesieniu trwająca praca dostaje nową kartę w nowej rozmowie wraz z następną wiadomością."
+    ]
+  },
+  "unchanged": {
+    "title": "Co się nie zmienia",
+    "items": [
+      "Tak porządkowane są tylko rozmowy z agentem, w których jest jedna osoba. Kanały i rozmowy grupowe działają jak wcześniej.",
+      "Opublikowane już wiadomości zostają tam, gdzie są.",
+      "Rutyna, która już pisze do jednego z Twoich czatów, pisze tam dalej, dopóki jej nie przeniesiesz."
+    ]
   },
   "watch": {
     "title": "Obserwuj pracę",

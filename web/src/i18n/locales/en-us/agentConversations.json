@@ -17,6 +17,7 @@
       "In the mobile app, tap <strong>More</strong> in the bottom navigation. The plus button is hidden while the menu is open.",
       "<strong>Personal Assistant</strong> in the left menu is your own assistant’s conversation. Ask your assistant to find someone in the team’s current member list.",
       "Each agent you talk to has its conversations under its name in the menu. <strong>New conversation</strong> starts another one.",
+      "In your own list of conversations with an agent, <strong>Ongoing</strong> sits above <strong>Chats</strong>. It holds the conversations that schedules, events and ticket work post into.",
       "On an agent’s page, <strong>Open conversation</strong>.",
       "In a channel, type <strong>@</strong> and the agent’s name.",
       "To call an agent, open its conversation in the selected team and use the call button. Saving the transcript requires permission to post in that conversation.",
@@ -96,13 +97,61 @@
       "What the agent writes there is yours until you share it. A draft or report made from your conversation is readable by you, not by the rest of the team.",
       "An email it writes there is sent only after a person approves it.",
       "It does not use the team’s browser from there.",
-      "A schedule it makes there reports back to that conversation.",
+      "A one-off reminder it sets there comes back to that conversation. A schedule that repeats gets a conversation of its own, under <strong>Ongoing</strong>.",
       "In a private channel or group conversation, the agent works the same way for whoever asks: it uses what that person can read, including what others wrote there. Research is the exception: it starts only from what the person asking wrote themselves."
     ]
   },
   "handoffs": {
     "title": "Continue with a specialist",
     "text": "When an agent hands a request over, look for the specialist’s name and <strong>Continue there</strong> beneath its reply. Open that link to carry on in your conversation with the specialist. Send any further details the specialist needs there."
+  },
+  "ongoing": {
+    "title": "Updates that keep coming",
+    "intro": "In your one-person conversation with an agent, anything that keeps reporting on its own gets a conversation of its own. Its updates stay together, and your chats stay free for what you ask.",
+    "items": [
+      "A routine that repeats gets its conversation when it is set up: a recurring schedule, an interval, an event, a webhook or a mailbox rule. Every update it posts goes there.",
+      "The conversation appears under <strong>Ongoing</strong> once the routine first says something. A run that posts nothing does not add it or move it up.",
+      "<strong>Ongoing</strong> shows the five newest first, each with a mark for what posts there. <strong>Show more</strong> lists the rest.",
+      "The conversation has the routine’s name when you set the routine up yourself. Otherwise it is named after the kind of updates, such as <strong>Scheduled updates</strong>. You can rename it.",
+      "Say “post it here” to keep a routine in the chat where you asked for it. A one-off reminder comes back to the chat you asked in.",
+      "Workflows, watched CRM records and newsletter subscriber alerts work the same way: one conversation for each workflow, one for all your watched records and one for newsletter subscribers.",
+      "Open one of these conversations and choose <strong>Triggers</strong> to see what posts there. If you are not an admin, you can read the triggers you set up yourself but not change them. Anything else that posts there is listed under <strong>Also posts here</strong>, only by its kind when it is not yours to read."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Move updates to another conversation",
+    "steps": [
+      "Open the conversation the updates arrive in.",
+      "In the conversation’s header menu, choose <strong>Move updates to a new conversation</strong>. The same action is on its <strong>Triggers</strong> tab, beside the list of what posts there.",
+      "Nessie opens the new conversation. It starts with a note that links back to the old one, and the next update arrives there."
+    ],
+    "notes": [
+      "You can also tell the agent, for example “move these updates to a new chat”. It can move one routine or all of them, to a new conversation or to another of your conversations with it.",
+      "The old conversation keeps its history. Work that has already started finishes where it started.",
+      "A schedule that posts only when its own conversation has something new stays where it is, and Nessie says so.",
+      "Only you can move the updates in your conversation with an agent, and you do not need to be an admin. A program connected over MCP that posts in your name cannot move them."
+    ]
+  },
+  "ticketWork": {
+    "title": "Ticket work",
+    "intro": "When an agent works on tickets, your conversation with it gets one conversation per project, under <strong>Ongoing</strong>. Each ticket has one card there, and its news arrives as replies under that card.",
+    "items": [
+      "On a private agent, every ticket it works on gets a card in its owner’s conversation. On a shared agent, the card goes to the person who started the work. Work a shared agent picks up on its own stays in the project’s channel and on the ticket.",
+      "Under the card, the agent says when it has asked a question on the ticket, when the work is stuck until a person looks at it, and when the work finishes or stops. Its steps stay in the ticket’s work thread.",
+      "To answer, reply under the card. If your reply is meant for the ticket’s work, the agent passes it on in your own words: one message you typed, without attachments. If you wrote several messages, it asks which one to pass on. You need permission to edit the ticket’s board. A program connected over MCP that posts in your name cannot pass an answer on.",
+      "Delete a card to stop that ticket’s news in your conversation.",
+      "If a ticket moves to a project you cannot open, its title is no longer shown. Only the end of the work is posted, as “a ticket that moved to another project”.",
+      "A project conversation has a <strong>Tickets</strong> tab with the agent’s work on that project. It is in the web app; the phone apps do not have it yet.",
+      "After a move, work already under way gets a new card in the new conversation with its next news."
+    ]
+  },
+  "unchanged": {
+    "title": "What stays the same",
+    "items": [
+      "Only one-person conversations with an agent are organized this way. Channels and group conversations work as before.",
+      "Messages already posted stay where they are.",
+      "A routine that already posts into one of your chats keeps posting there until you move it."
+    ]
   },
   "watch": {
     "title": "Watch it work",

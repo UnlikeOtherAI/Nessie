@@ -7,6 +7,7 @@
       "La page d’un agent → <strong>Déclencheurs</strong> : tout ce qui réveille cet agent, avec les planifications ponctuelles déjà exécutées listées sous <strong>Terminés</strong>. <strong>Demander … une nouvelle planification</strong> ouvre votre conversation avec l’agent, qui peut configurer une planification lui-même ; <strong>Ajouter un déclencheur moi-même</strong> ouvre le formulaire pour tout type de déclencheur.",
       "<strong>Admin</strong> → <strong>Automatisations</strong> → <strong>Planifications et déclencheurs</strong> — les déclencheurs auxquels vous avez accès, avec des filtres par agent, projet, type et statut.",
       "Votre conversation avec votre <strong>Assistant personnel</strong> → <strong>Déclencheurs</strong> : les déclencheurs que vous avez créés pour votre assistant. Vous seul les voyez.",
+      "Dans votre conversation avec un agent où vous êtes seul, ouvrez une conversation et choisissez <strong>Déclencheurs</strong> pour lire les déclencheurs qui y publient. Tout le reste de ce qui y publie figure sous <strong>Publie aussi ici</strong>.",
       "Dans un canal, ouvrez <strong>Détails</strong> → <strong>Automatisations</strong> pour voir ce qui est configuré pour ce canal.",
       "Les réglages de colonne d’un tableau de projet, un dossier de documents et les réglages e-mail d’une boîte proposent les déclencheurs qui leur correspondent : changement de ticket, changement de document et e-mail reçu."
     ]
@@ -25,7 +26,7 @@
       "<strong>Intervalle</strong> — toutes les n minutes, à partir d’une première exécution choisie, éventuellement jusqu’à une heure d’arrêt <strong>Arrêter après</strong>.",
       "<strong>Événement</strong> — lorsqu’il se passe quelque chose dans Nessie, par exemple un changement d’état de tâche, la fin d’un flux de travail, un nouveau commentaire sur la page Facebook ou le compte Instagram de l’équipe, ou l’ouverture d’une newsletter par ses destinataires.",
       "<strong>Webhook</strong> — lorsqu’un autre service appelle Nessie avec la clé propre à ce déclencheur. Choisissez Entrée non fiable et indiquez 2 à 8 catégories. Jev classe les données sans lancer l’agent. Les entrées suspectes ou ambiguës restent à vérifier dans l’historique. L’original est accessible pendant 7 jours. Enregistrer la catégorie et la référence dans DeepCRM peut déclencher vos automatisations.",
-      "<strong>Changement de ticket</strong> — lorsqu’une personne assigne un ticket à l’agent ou le déplace dans une colonne de démarrage du travail. Chaque ticket a son propre fil de travail, et l’agent envoie à cette personne une carte <strong>Travail démarré</strong> dans leur conversation avec lui.",
+      "<strong>Changement de ticket</strong> — quand une personne attribue un ticket à l’agent ou le place dans une colonne de début de travail. Chaque ticket reçoit son propre fil de travail. Sa carte <strong>Travail démarré</strong> et ses nouvelles vont dans une conversation par projet, au sein d’une conversation avec l’agent où une seule personne est présente.",
       "<strong>Changement de document</strong> — après l’enregistrement, par une personne, d’un document du projet que l’agent surveille. Il examine le changement dans un fil.",
       "<strong>E-mail reçu</strong> — lorsqu’un message arrive dans une boîte : <strong>Examiner l’e-mail</strong>, <strong>Préparer une réponse</strong> ou <strong>Répondre automatiquement</strong>.",
       "<strong>Manuel</strong> — uniquement lorsque quelqu’un appuie sur <strong>Lancer maintenant</strong>."
@@ -50,6 +51,7 @@
       "Ouvrez la page de l’agent → <strong>Déclencheurs</strong> → <strong>Ajouter un déclencheur moi-même</strong>. Pour que l’agent le configure à votre place, voir <strong>Planifier depuis une conversation</strong> ci-dessous.",
       "Donnez-lui un <strong>Nom du déclencheur</strong>, par exemple « Contrôle de livraison du matin », puis, sous <strong>Type de déclencheur</strong>, choisissez <strong>Planification</strong>.",
       "Vérifiez l’<strong>Agent</strong> et choisissez le <strong>Canal</strong> dans lequel il publie.",
+      "Si vous choisissez votre conversation avec l’agent où vous êtes seul, une planification récurrente y reçoit sa propre conversation, et le formulaire indique <strong>Ses mises à jour apparaîtront dans une conversation à part.</strong> Ouvert depuis l’onglet <strong>Déclencheurs</strong> d’une conversation, il propose aussi <strong>Publier plutôt dans cette conversation</strong>.",
       "Sous <strong>Mode de planification</strong>, choisissez <strong>Ponctuel</strong> et une heure sous <strong>Exécuter à</strong>, ou <strong>Cron</strong> pour une répétition.",
       "Pour une répétition, choisissez une option sous <strong>Répétition</strong> — <strong>Toutes les heures</strong>, <strong>Tous les jours 9 h 00</strong>, <strong>Jours ouvrés 9 h 00</strong>, <strong>Chaque lundi 9 h 00</strong> ou <strong>Chaque mois le 1er à 9 h 00</strong> — puis vérifiez le <strong>Fuseau horaire</strong>. <strong>Avancé</strong> permet de définir n’importe quel autre rythme. La ligne sous les choix indique à quel moment il s’exécute.",
       "Pour une vérification qui ne trouve généralement rien, activez <strong>Regrouper les exécutions silencieuses dans un seul message d’état</strong> : une exécution sans nouveauté modifie son dernier message au lieu d’en ajouter un.",
@@ -74,6 +76,7 @@
     "title": "Planifier depuis une conversation",
     "items": [
       "Demandez à n’importe quel agent de faire quelque chose plus tard ou de façon répétée. Il lit les heures dans votre fuseau horaire, défini dans <strong>Vos paramètres</strong> → <strong>Profil</strong>.",
+      "Dans votre conversation avec un agent où vous êtes seul, une planification qui se répète a sa propre conversation, sous <strong>En cours</strong>. Dites « publie-le ici » pour qu’elle reste dans la discussion. Un rappel ponctuel revient dans la discussion où vous l’avez demandé.",
       "Pour un rappel ou une note d’équipe, donnez le texte exact, la destination, l’heure et le fuseau horaire. Par exemple, demandez-lui de publier « Please send your updates » ici chaque vendredi à 15:00 Europe/London. Tout le monde dans un canal partagé reçoit le même message au même moment.",
       "Demandez « what have you scheduled? » pour vérifier le texte enregistré et la prochaine livraison. Les planifications apparaissent aussi sous les déclencheurs de l’agent. Pour changer la formulation d’un message exact, demandez à l’agent d’annuler et d’enregistrer le remplacement."
     ]
@@ -127,6 +130,7 @@
     "items": [
       "Une exécution planifiée rend compte par exception. Lorsqu’il n’y a rien de nouveau, l’agent peut terminer sans rien publier.",
       "Les déclencheurs de votre Assistant personnel ne sont qu’à vous et ne publient que dans votre propre conversation avec lui.",
+      "La page d’un déclencheur indique sous <strong>Cible</strong> la conversation où il publie. Pour déplacer ses mises à jour, dites-le à l’agent ou utilisez <strong>Déplacer les mises à jour vers une nouvelle conversation</strong> ; voir <conversations>travailler avec un agent</conversations>.",
       "Les agents intégrés ne possèdent aucun déclencheur ; demandez plutôt à votre Assistant personnel ou à l’un de vos agents.",
       "Les flux de travail et les traitements par lots se trouvent à côté des déclencheurs, dans <strong>Admin</strong> → <strong>Automatisations</strong>. Exécutez le workflow dans l’éditeur pour actualiser les exemples de résultats des étapes pour l’équipe sélectionnée. Ouvrez le traitement par lots dans l’équipe où vous l’avez créé. Le catalogue des workflows compte les installations que vous pouvez voir dans l’équipe sélectionnée.",
       "Lorsqu’un flux de travail atteint une étape bloquée, il attend. Un administrateur peut ouvrir l’exécution pour débloquer ou ignorer cette étape. Si l’exécution est annulée, les étapes en attente ne démarrent pas.",

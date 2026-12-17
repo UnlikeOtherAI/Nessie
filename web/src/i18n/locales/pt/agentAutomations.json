@@ -7,6 +7,7 @@
       "Página de um agente → <strong>Gatilhos</strong>: tudo o que acorda este agente, com os agendamentos de uma só vez já executados listados em <strong>Concluídos</strong>. <strong>Pedir … um novo agendamento</strong> abre a sua conversa com o agente, que pode configurar um agendamento sozinho; <strong>Adicionar gatilho manualmente</strong> abre o formulário para qualquer tipo de gatilho.",
       "<strong>Admin</strong> → <strong>Automatizações</strong> → <strong>Agendamentos e gatilhos</strong> — os gatilhos a que tem acesso, com filtros por agente, projeto, tipo e estado.",
       "A sua conversa com o <strong>Assistente Pessoal</strong> → <strong>Gatilhos</strong>: os gatilhos que configurou para o seu próprio assistente. Só você os vê.",
+      "Na sua conversa com um agente em que só está você, abra uma conversa e escolha <strong>Gatilhos</strong> para ler os gatilhos que publicam aí. Tudo o resto que publica aí aparece em <strong>Also posts here</strong>.",
       "Na conversa, abra <strong>Detalhes</strong> → <strong>Automações</strong> para ver o que está configurado nesse canal.",
       "As definições de coluna de um quadro de projeto, uma pasta de documentos e as definições de email de uma caixa de correio oferecem os gatilhos que pertencem a cada um: alteração de ticket, alteração de documento e email recebido."
     ]
@@ -25,7 +26,7 @@
       "<strong>Intervalo</strong> — a cada número de minutos, a partir de uma primeira execução que escolher, opcionalmente até uma hora de <strong>Parar após</strong>.",
       "<strong>Evento</strong> — quando algo acontece no Nessie, como uma tarefa mudar de estado, um fluxo de trabalho terminar, um novo comentário na Página de Facebook ou na conta de Instagram da equipa, ou destinatários abrirem uma newsletter.",
       "<strong>Webhook</strong> — quando outro serviço chama o Nessie com a chave deste próprio gatilho. Escolha dados não fiáveis para classificar sem iniciar o agente. Os dados suspeitos ficam para revisão. Pode guardar a categoria e a referência no DeepCRM, o que pode iniciar as suas automatizações.",
-      "<strong>Alteração de ticket</strong> — quando alguém atribui um ticket ao agente ou o move para uma coluna de início de trabalho. Cada ticket tem o seu próprio fio de trabalho, e o agente envia a essa pessoa um cartão <strong>Trabalho iniciado</strong> na conversa com ele.",
+      "<strong>Alteração de ticket</strong> — quando alguém atribui um ticket ao agente ou o move para uma coluna de início de trabalho. Cada ticket tem o seu próprio fio de trabalho. O cartão <strong>Trabalho iniciado</strong> e as novidades vão para uma conversa por projeto, numa conversa com o agente em que está uma única pessoa.",
       "<strong>Alteração de documento</strong> — depois de alguém guardar um documento do projeto que o agente acompanha. O agente revê a alteração num fio.",
       "<strong>Email recebido</strong> — quando chega correio a uma caixa de correio: <strong>Rever email</strong>, <strong>Preparar uma resposta</strong> ou <strong>Responder automaticamente</strong>.",
       "<strong>Manual</strong> — apenas quando alguém carrega em <strong>Executar agora</strong>."
@@ -50,6 +51,7 @@
       "Abra a página do agente → <strong>Gatilhos</strong> → <strong>Adicionar gatilho manualmente</strong>. Para que o agente o configure em vez disso, veja <strong>Agendar a partir de uma conversa</strong> abaixo.",
       "Dê-lhe um <strong>Nome do gatilho</strong>, como «Verificação de entregas da manhã», e, em <strong>Tipo de gatilho</strong>, escolha <strong>Agendamento</strong>.",
       "Confirme o <strong>Agente</strong> e escolha o <strong>Canal</strong> onde publica.",
+      "Se escolher a sua conversa com o agente em que só está você, um agendamento que se repete recebe aí uma conversa própria, e o formulário diz <strong>Its updates will appear in a conversation of their own.</strong> Aberto a partir do separador <strong>Gatilhos</strong> de uma conversa, o formulário também oferece <strong>Post in this conversation instead</strong>.",
       "Em <strong>Modo de agendamento</strong>, escolha <strong>Uma vez</strong> e uma hora em <strong>Executar às</strong>, ou <strong>Cron</strong> para um agendamento repetido.",
       "Para um agendamento repetido, escolha um em <strong>Repete</strong> — <strong>De hora a hora</strong>, <strong>Diariamente 9:00</strong>, <strong>Dias úteis 9:00</strong>, <strong>Semanalmente seg. 9:00</strong> ou <strong>Mensalmente dia 1 às 9:00</strong> — e confirme o <strong>Fuso horário</strong>. <strong>Avançado</strong> aceita qualquer outro horário. A linha por baixo das opções indica quando executa.",
       "Para uma verificação que normalmente não encontra nada, ative <strong>Agrupar execuções silenciosas numa única mensagem de estado</strong>: uma execução sem novidades edita a última mensagem em vez de acrescentar outra.",
@@ -74,6 +76,7 @@
     "title": "Agendar a partir de uma conversa",
     "items": [
       "Peça a qualquer agente que faça algo mais tarde ou repetidamente. Lê as horas no seu fuso horário, definido em <strong>As suas definições</strong> → <strong>Perfil</strong>.",
+      "Na sua conversa com um agente em que só está você, um agendamento que se repete tem uma conversa própria, em <strong>Ongoing</strong>. Diga «publica aqui» para o manter no chat. Um lembrete único volta ao chat onde o pediu.",
       "Para um lembrete ou uma nota para a equipe, informe o texto exato, o destino, o horário e o fuso horário. Por exemplo, peça para publicar “Enviem suas atualizações” aqui toda sexta-feira às 15:00 Europe/London. Todas as pessoas em um canal compartilhado recebem a mesma publicação ao mesmo tempo.",
       "Pergunte “o que você agendou?” para conferir o texto salvo e a próxima entrega. Os agendamentos também aparecem nos gatilhos do agente. Para alterar o texto de uma mensagem exata, peça ao agente para cancelá-la e salvar a substituta."
     ]
@@ -127,6 +130,7 @@
     "items": [
       "Uma execução agendada informa apenas quando há exceções. Quando não há nada de novo, o agente pode terminar sem publicar.",
       "Os gatilhos do seu Assistente Pessoal são só seus e publicam apenas na sua conversa com ele.",
+      "A página de um gatilho indica em <strong>Target</strong> a conversa onde publica. Para mover as atualizações, diga-o ao agente ou use <strong>Move updates to a new conversation</strong>; veja <conversations>trabalhar com um agente</conversations>.",
       "Os agentes integrados não têm gatilhos próprios; pergunte ao seu Assistente Pessoal ou a um dos seus agentes.",
       "Os fluxos de trabalho e as tarefas em lote ficam ao lado dos gatilhos, em <strong>Admin</strong> → <strong>Automatizações</strong>. Execute o fluxo de trabalho no editor para atualizar os exemplos de resultados das etapas da equipa selecionada. Abra a tarefa em lote na equipa onde a criou. O catálogo de fluxos de trabalho conta as instalações que pode ver na equipa selecionada.",
       "Quando o fluxo de trabalho chega a um passo bloqueado, fica à espera. Um administrador pode abrir a execução e desbloquear ou ignorar esse passo. Se a execução for cancelada, os passos pendentes não arrancam.",

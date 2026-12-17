@@ -7,6 +7,7 @@
       "Halaman agen → <strong>Pemicu</strong>: semua yang membangunkan agen ini, dengan jadwal sekali yang sudah berjalan tercantum di bawah <strong>Selesai</strong>. <strong>Tanyakan … untuk jadwal baru</strong> membuka percakapan Anda dengan agen, yang dapat mengatur jadwal sendiri; <strong>Tambahkan pemicu sendiri</strong> membuka formulir untuk jenis pemicu apa pun.",
       "<strong>Admin</strong> → <strong>Otomatisasi</strong> → <strong>Jadwal dan pemicu</strong> — pemicu yang dapat Anda akses, dengan filter menurut agen, proyek, jenis, dan status.",
       "Percakapan <strong>Asisten Pribadi</strong> Anda → <strong>Pemicu</strong>: pemicu yang Anda atur untuk asisten Anda sendiri. Hanya Anda yang dapat melihatnya.",
+      "Di percakapan Anda dengan agen yang hanya berisi Anda, buka sebuah percakapan dan pilih <strong>Pemicu</strong> untuk membaca pemicu yang memposting di sana. Semua hal lain yang memposting di sana tercantum di <strong>Also posts here</strong>.",
       "Di sebuah kanal, buka <strong>Detail</strong> → <strong>Otomatisasi</strong> untuk melihat apa yang telah disiapkan untuk kanal tersebut.",
       "Pengaturan kolom papan proyek, folder dokumen, dan pengaturan email kotak surat menawarkan pemicu yang sesuai dengan tempat tersebut: perubahan tiket, perubahan dokumen, dan email diterima."
     ]
@@ -25,7 +26,7 @@
       "<strong>Interval</strong> — setiap sekian menit, mulai dari eksekusi pertama yang Anda pilih, dan secara opsional hingga waktu <strong>Berhenti setelah</strong>.",
       "<strong>Peristiwa</strong> — saat sesuatu terjadi di Nessie, seperti tugas berubah status, alur kerja selesai, komentar baru di Halaman Facebook atau akun Instagram tim, atau penerima membuka buletin.",
       "<strong>Webhook</strong> — saat layanan lain memanggil Nessie dengan kunci milik pemicu ini. Pilih masukan tidak tepercaya untuk memilah data tanpa menjalankan agen. Masukan mencurigakan menunggu peninjauan. Anda dapat menyimpan kategori dan referensi di DeepCRM, yang dapat memicu otomatisasi Anda.",
-      "<strong>Perubahan tiket</strong> — saat seseorang menugaskan tiket kepada agen atau memindahkannya ke kolom mulai kerja. Setiap tiket mendapat thread kerjanya sendiri, dan agen mengirim kartu <strong>Mulai kerja</strong> di percakapan dengan orang tersebut.",
+      "<strong>Perubahan tiket</strong> — saat seseorang menugaskan tiket kepada agen atau memindahkannya ke kolom mulai kerja. Setiap tiket mendapat thread kerjanya sendiri. Kartu <strong>Mulai kerja</strong> dan kabarnya masuk ke satu percakapan per proyek, di dalam percakapan dengan agen yang berisi satu orang.",
       "<strong>Perubahan dokumen</strong> — setelah seseorang menyimpan dokumen proyek yang diawasi agen. Agen meninjau perubahan tersebut dalam sebuah utas.",
       "<strong>Email diterima</strong> — saat surat masuk ke kotak surat: <strong>Tinjau email</strong>, <strong>Siapkan balasan</strong>, atau <strong>Balas otomatis</strong>.",
       "<strong>Manual</strong> — hanya saat seseorang menekan <strong>Jalankan sekarang</strong>."
@@ -50,6 +51,7 @@
       "Buka halaman agen → <strong>Pemicu</strong> → <strong>Tambahkan pemicu sendiri</strong>. Agar agen yang menyiapkannya, lihat <strong>Jadwalkan dari percakapan</strong> di bawah.",
       "Beri <strong>Nama pemicu</strong>, misalnya “Pengecekan pengiriman pagi”, lalu di bawah <strong>Jenis pemicu</strong> pilih <strong>Jadwal</strong>.",
       "Periksa <strong>Agen</strong> dan pilih <strong>Saluran</strong> tempat agen memposting.",
+      "Jika Anda memilih percakapan Anda dengan agen yang hanya berisi Anda, jadwal berulang mendapat percakapan sendiri di sana, dan formulir menyatakan <strong>Its updates will appear in a conversation of their own.</strong> Jika dibuka dari tab <strong>Pemicu</strong> sebuah percakapan, formulir juga menawarkan <strong>Post in this conversation instead</strong>.",
       "Di bawah <strong>Mode jadwal</strong>, pilih <strong>Sekali</strong> dan waktu di bawah <strong>Jalankan pada</strong>, atau <strong>Cron</strong> untuk jadwal berulang.",
       "Untuk jadwal berulang, pilih salah satu di bawah <strong>Ulangi</strong> — <strong>Setiap jam</strong>, <strong>Harian 9:00</strong>, <strong>Hari kerja 9:00</strong>, <strong>Mingguan Sen 9:00</strong>, atau <strong>Bulanan tgl 1 9:00</strong> — lalu periksa <strong>Zona waktu</strong>. <strong>Lanjutan</strong> menerima waktu lain yang mana pun. Baris di bawah pilihan menjelaskan kapan pemicu berjalan.",
       "Untuk pengecekan yang biasanya tidak menemukan apa-apa, aktifkan <strong>Gabungkan eksekusi sepi ke dalam satu pesan status</strong>: eksekusi tanpa hal baru akan mengedit pesan terakhirnya alih-alih menambah pesan baru.",
@@ -74,6 +76,7 @@
     "title": "Jadwalkan dari percakapan",
     "items": [
       "Minta agen mana pun untuk melakukan sesuatu nanti atau berulang. Agen membaca waktu dalam zona waktu Anda, yang diatur di <strong>Pengaturan Anda</strong> → <strong>Profil</strong>.",
+      "Di percakapan Anda dengan agen yang hanya berisi Anda, jadwal yang berulang mendapat percakapan sendiri di <strong>Ongoing</strong>. Katakan “posting di sini” agar tetap di chat. Pengingat sekali kembali ke chat tempat Anda memintanya.",
       "Untuk pengingat atau catatan tim, berikan teks, tujuan, waktu, dan zona waktu yang tepat. Misalnya, minta agen memposting “Harap kirim pembaruan Anda” di sini setiap Jumat pukul 15.00 Europe/London. Semua orang di kanal bersama akan menerima postingan yang sama pada waktu yang sama.",
       "Tanyakan “apa yang sudah Anda jadwalkan?” untuk memeriksa teks yang tersimpan dan pengiriman berikutnya. Jadwal juga muncul di bagian pemicu agen. Untuk mengubah kata-kata pesan yang tepat, minta agen membatalkannya lalu menyimpan penggantinya."
     ]
@@ -127,6 +130,7 @@
     "items": [
       "Eksekusi terjadwal melaporkan hanya saat ada pengecualian. Jika tidak ada hal baru, agen dapat selesai tanpa memposting.",
       "Pemicu pada Asisten Pribadi Anda hanya milik Anda dan hanya memposting dalam percakapan Anda sendiri dengannya.",
+      "Halaman pemicu menampilkan di <strong>Target</strong> percakapan tempat ia memposting. Untuk memindahkan pembaruannya, beri tahu agen atau gunakan <strong>Move updates to a new conversation</strong>; lihat <conversations>bekerja dengan agen</conversations>.",
       "Agen bawaan tidak memiliki pemicu sendiri; mintalah Asisten Pribadi Anda atau salah satu agen Anda.",
       "Alur kerja dan tugas batch berada di samping pemicu di <strong>Admin</strong> → <strong>Otomatisasi</strong>. Jalankan alur kerja di editor untuk memperbarui contoh keluaran tiap langkah bagi tim yang dipilih. Buka tugas batch di tim tempat Anda membuatnya. Katalog alur kerja menghitung instalasi yang dapat Anda lihat di tim yang dipilih.",
       "Alur kerja akan menunggu saat mencapai langkah yang diblokir. Administrator dapat membuka detail proses untuk membuka blokir atau melewati langkah tersebut. Jika proses dibatalkan, langkah yang masih menunggu tidak akan dimulai.",

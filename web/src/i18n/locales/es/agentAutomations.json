@@ -7,6 +7,7 @@
       "En la página de un agente → <strong>Disparadores</strong>: todo lo que despierta a este agente, con las programaciones de una sola vez que ya se han ejecutado en <strong>Hecho</strong>. <strong>Pide … una nueva programación</strong> abre tu conversación con el agente, que puede configurar una programación por sí mismo; <strong>Añade un disparador tú mismo</strong> abre el formulario para cualquier tipo de disparador.",
       "<strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Programaciones y disparadores</strong> — los disparadores a los que tienes acceso, con filtros por agente, proyecto, tipo y estado.",
       "Tu conversación con <strong>Personal Assistant</strong> → <strong>Disparadores</strong>: los disparadores que configuras para tu propio asistente. Solo tú los ves.",
+      "En tu conversación con un agente en la que solo estás tú, abre una conversación y elige <strong>Activadores</strong> para leer los activadores que publican ahí. Todo lo demás que publica ahí aparece en <strong>También publica aquí</strong>.",
       "En un canal, abre <strong>Detalles</strong> → <strong>Automatizaciones</strong> para ver qué está configurado para ese canal.",
       "La configuración de columnas del tablero de un proyecto, una carpeta de documentos y los ajustes de correo de un buzón ofrecen los disparadores que les corresponden: cambio de ticket, cambio de documento y correo recibido."
     ]
@@ -25,7 +26,7 @@
       "<strong>Intervalo</strong> — cada cierto número de minutos, desde una primera ejecución que elijas, opcionalmente hasta una hora de <strong>Detener después de</strong>.",
       "<strong>Evento</strong> — cuando ocurre algo en Nessie, como un cambio de estado de una tarea, la finalización de un flujo de trabajo, un nuevo comentario en la página de Facebook o en la cuenta de Instagram del equipo, o cuando los destinatarios abren un boletín.",
       "<strong>Webhook</strong> — cuando otro servicio llama a Nessie con la clave propia de este disparador. Elige Entrada no fiable y escribe de 2 a 8 categorías. Jev clasifica sin iniciar el agente. Las entradas sospechosas o dudosas quedan en el historial para su revisión. El original está disponible 7 días. Guardar la categoría y la referencia en DeepCRM puede activar tus automatizaciones.",
-      "<strong>Cambio de ticket</strong> — cuando una persona asigna un ticket al agente o lo mueve a una columna de inicio de trabajo. Cada ticket tiene su propio hilo de trabajo, y el agente envía a esa persona una tarjeta <strong>Trabajo iniciado</strong> en su conversación con él.",
+      "<strong>Cambio de ticket</strong>: cuando una persona asigna un ticket al agente o lo mueve a una columna de inicio de trabajo. Cada ticket tiene su propio hilo de trabajo. Su tarjeta <strong>Trabajo iniciado</strong> y sus novedades van a una conversación por proyecto, dentro de una conversación con el agente en la que hay una sola persona.",
       "<strong>Cambio de documento</strong> — después de que una persona guarde un documento del proyecto que el agente vigila. El agente revisa el cambio en un hilo.",
       "<strong>Correo recibido</strong> — cuando llega correo a un buzón: <strong>Revisar correo</strong>, <strong>Preparar una respuesta</strong> o <strong>Responder automáticamente</strong>.",
       "<strong>Manual</strong> — solo cuando alguien pulsa <strong>Ejecutar ahora</strong>."
@@ -50,6 +51,7 @@
       "Abre la página del agente → <strong>Disparadores</strong> → <strong>Añade un disparador tú mismo</strong>. Para que lo configure el agente en su lugar, consulta más abajo <strong>Programar desde una conversación</strong>.",
       "Ponle un <strong>Nombre del disparador</strong>, como «Revisión de entregas de la mañana», y en <strong>Tipo de disparador</strong> elige <strong>Programación</strong>.",
       "Comprueba el <strong>Agente</strong> y elige el <strong>Canal</strong> donde publica.",
+      "Si eliges tu conversación con el agente en la que solo estás tú, una programación que se repite tiene ahí su propia conversación, y el formulario dice <strong>Sus actualizaciones aparecerán en una conversación propia.</strong> Si lo abres desde la pestaña <strong>Activadores</strong> de una conversación, también ofrece <strong>Publicar en esta conversación en su lugar</strong>.",
       "En <strong>Modo de programación</strong>, elige <strong>Única</strong> y una hora en <strong>Ejecutar a las</strong>, o <strong>Cron</strong> para una programación periódica.",
       "Para una programación periódica, elige una opción en <strong>Repetir</strong> —<strong>Cada hora</strong>, <strong>Diaria 9:00</strong>, <strong>Días laborables 9:00</strong>, <strong>Semanal lunes 9:00</strong> o <strong>Mensual día 1 a las 9:00</strong>— y revisa la <strong>Zona horaria</strong>. <strong>Avanzado</strong> admite cualquier otra temporización. La línea bajo las opciones indica cuándo se ejecuta.",
       "En el caso de una revisión que normalmente no encuentra nada, activa <strong>Agrupar las ejecuciones tranquilas en un solo mensaje de estado</strong>: una ejecución sin novedades edita su último mensaje en lugar de añadir otro.",
@@ -74,6 +76,7 @@
     "title": "Programar desde una conversación",
     "items": [
       "Pide a cualquier agente que haga algo más tarde o de forma repetida. Lee las horas en tu zona horaria, que se fija en <strong>Tus ajustes</strong> → <strong>Perfil</strong>.",
+      "En tu conversación con un agente en la que solo estás tú, una programación que se repite tiene su propia conversación, en <strong>En curso</strong>. Di «publícalo aquí» para que se quede en el chat. Un recordatorio único vuelve al chat donde lo pediste.",
       "Para un recordatorio o una nota del equipo, indica el texto exacto, el destino, la hora y la zona horaria. Por ejemplo, pídele que publique «Enviad vuestras actualizaciones» aquí todos los viernes a las 15:00, hora de Europa/Londres. Todas las personas de un canal compartido reciben la misma publicación a la misma hora.",
       "Pregunta «¿qué tienes programado?» para comprobar el texto guardado y la próxima entrega. Las programaciones también aparecen en los activadores del agente. Para cambiar el texto de un mensaje exacto, pídele al agente que lo cancele y guarde el reemplazo."
     ]
@@ -127,6 +130,7 @@
     "items": [
       "Una ejecución programada informa solo de las excepciones. Cuando no hay nada nuevo, el agente puede terminar sin publicar nada.",
       "Los disparadores de tu Personal Assistant son solo tuyos y publican únicamente en tu conversación con él.",
+      "La página de un activador indica en <strong>Destino</strong> la conversación en la que publica. Para mover sus actualizaciones, díselo al agente o usa <strong>Mover las actualizaciones a una conversación nueva</strong>; consulta <conversations>trabajar con un agente</conversations>.",
       "Los agentes integrados no tienen disparadores propios; pídeselos a tu Personal Assistant o a uno de tus agentes.",
       "Los flujos de trabajo y los trabajos por lotes conviven con los disparadores en <strong>Admin</strong> → <strong>Automatizaciones</strong>. Ejecuta el flujo de trabajo en el editor para actualizar los ejemplos de resultados de los pasos del equipo seleccionado. Abre el trabajo por lotes en el equipo donde lo creaste. El catálogo de flujos de trabajo cuenta las instalaciones que puedes ver en el equipo seleccionado.",
       "El flujo de trabajo espera cuando llega a un paso bloqueado. Un administrador puede abrir la ejecución y desbloquear u omitir ese paso. Si se cancela la ejecución, los pasos pendientes ya no se inician.",

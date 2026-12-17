@@ -7,6 +7,7 @@
       "Agento puslapis → <strong>Paleidikliai</strong>: viskas, kas pažadina šį agentą; vienkartiniai tvarkaraščiai, kurie jau įvykdyti, rodomi skiltyje <strong>Atlikta</strong>. <strong>Paprašyti … naujo tvarkaraščio</strong> atveria jūsų pokalbį su agentu, kuris pats gali nustatyti tvarkaraštį; <strong>Pridėti paleidiklį pačiam</strong> atveria formą bet kokiam paleidikliui.",
       "<strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Tvarkaraščiai ir paleidikliai</strong> — paleidikliai, prie kurių turite prieigą, su filtrais pagal agentą, projektą, tipą ir būseną.",
       "Jūsų <strong>Asmeninio asistento</strong> pokalbis → <strong>Paleidikliai</strong>: paleidikliai, kuriuos nustatėte savo asistentui. Juos mato tik jūs.",
+      "Savo pokalbyje su agentu, kuriame esate tik jūs, atidarykite pokalbį ir pasirinkite <strong>Paleidikliai</strong>, kad perskaitytumėte ten rašančius paleidiklius. Visa kita, kas ten rašo, nurodyta skiltyje <strong>Also posts here</strong>.",
       "Atidarykite kanale <strong>Išsami informacija</strong> → <strong>Automatizavimas</strong>, kad pamatytumėte, kas nustatyta šiam kanalui.",
       "Projekto lentos stulpelių nustatymuose, dokumentų aplanke ir pašto dėžutės el. pašto nustatymuose siūlomi paleidikliai, kurie čia priklauso: užduoties pokytis, dokumento pokytis ir gauto laiško paleidiklis."
     ]
@@ -25,7 +26,7 @@
       "<strong>Intervalas</strong> — kas tam tikras minučių skaičius, nuo pasirinkto pirmo paleidimo, neprivaloma iki laiko <strong>Sustabdyti po</strong>.",
       "<strong>Įvykis</strong> — kai Nessie įvyksta kas nors, pavyzdžiui pasikeičia užduoties būsena, baigiama darbo eiga, komandos Facebook puslapyje ar Instagram paskyroje atsiranda naujas komentaras ar gavėjai atidaro naujienlaiškį.",
       "<strong>Webhook</strong> — kai kita paslauga iškviečia Nessie naudodama šio paleidiklio raktą. Pasirinkite nepatikimą įvestį, kad duomenys būtų rūšiuojami nepaleidžiant agento. Įtartina įvestis paliekama peržiūrėti. Išsaugojus kategoriją ir nuorodą „DeepCRM“, gali prasidėti jūsų nustatyti automatiniai veiksmai.",
-      "<strong>Užduoties pokytis</strong> — kai asmuo priskiria užduotį agentui arba perkelia ją į darbo pradžios stulpelį. Kiekviena užduotis gauna savo darbo giją, o agentas tam asmeniui savo pokalbyje siunčia kortelę <strong>Darbas pradėtas</strong>.",
+      "<strong>Užduoties pokytis</strong> — kai asmuo priskiria užduotį agentui arba perkelia ją į darbo pradžios stulpelį. Kiekviena užduotis gauna savo darbo giją. Jos kortelė <strong>Darbas pradėtas</strong> ir naujienos keliauja į vieną pokalbį kiekvienam projektui, pokalbyje su agentu, kuriame yra vienas žmogus.",
       "<strong>Dokumento pokytis</strong> — po to, kai žmogus išsaugo projekto dokumentą, kurį agentas stebi. Agentas peržiūri pakeitimą gijoje.",
       "<strong>Gautas el. laiškas</strong> — kai į pašto dėžutę ateina laiškas: <strong>Peržiūrėti laišką</strong>, <strong>Parengti atsakymą</strong> arba <strong>Atsakyti automatiškai</strong>.",
       "<strong>Rankinis</strong> — tik tada, kai kas nors paspaudžia <strong>Paleisti dabar</strong>."
@@ -50,6 +51,7 @@
       "Atidarykite agento puslapį → <strong>Paleidikliai</strong> → <strong>Pridėti paleidiklį pačiam</strong>. Jei norite, kad tvarkaraštį nustatytų pats agentas, žr. toliau esantį skyrių <strong>Planuokite iš pokalbio</strong>.",
       "Suteikite jam <strong>Paleidiklio pavadinimą</strong>, pavyzdžiui „Rytinio pristatymo patikra“, ir <strong>Paleidiklio tipe</strong> pasirinkite <strong>Tvarkaraštis</strong>.",
       "Patikrinkite <strong>Agentą</strong> ir pasirinkite <strong>Kanalą</strong>, į kurį jis skelbia.",
+      "Jei pasirenkate savo pokalbį su agentu, kuriame esate tik jūs, pasikartojantis tvarkaraštis ten gauna savo pokalbį, o formoje parašyta <strong>Its updates will appear in a conversation of their own.</strong> Atidaryta iš pokalbio skirtuko <strong>Paleidikliai</strong>, forma dar siūlo <strong>Post in this conversation instead</strong>.",
       "<strong>Tvarkaraščio režime</strong> pasirinkite <strong>Vienkartinis</strong> ir laiką lauke <strong>Paleisti</strong>, arba <strong>Cron</strong> kartojamam tvarkaraščiui.",
       "Kartojamam tvarkaraščiui pasirinkite vieną iš <strong>Kartojimo</strong> variantų — <strong>Kas valandą</strong>, <strong>Kasdien 9:00</strong>, <strong>Darbo dienomis 9:00</strong>, <strong>Kas savaitę pirmadienį 9:00</strong> arba <strong>Kas mėnesį 1 d. 9:00</strong> — ir patikrinkite <strong>Laiko juostą</strong>. <strong>Išplėstinė</strong> leidžia nustatyti bet kokį kitą laiką. Eilutė po pasirinkimais parodo, kada jis paleidžiamas.",
       "Patikrai, kuri dažniausiai nieko neranda, įjunkite <strong>Tyliuosius paleidimus sujungti į vieną būsenos pranešimą</strong>: paleidimas be naujienų redaguoja paskutinį jo pranešimą vietoj naujo.",
@@ -74,6 +76,7 @@
     "title": "Planuokite iš pokalbio",
     "items": [
       "Paprašykite bet kurio agento ką nors atlikti vėliau ar kartojamai. Laiką jis skaito jūsų laiko juostoje, nustatytoje skiltyje <strong>Jūsų nustatymai</strong> → <strong>Profilis</strong>.",
+      "Jūsų pokalbyje su agentu, kuriame esate tik jūs, pasikartojantis tvarkaraštis gauna savo pokalbį skiltyje <strong>Ongoing</strong>. Pasakykite „rašyk čia“, kad jis liktų pokalbyje. Vienkartinis priminimas grįžta į pokalbį, kuriame jo paprašėte.",
       "Priminimui ar komandos pastabai pateikite tikslų tekstą, paskirties vietą, laiką ir laiko juostą. Pavyzdžiui, paprašykite čia kas penktadienį 15:00 Europe/London paskelbti „Prašome atsiųsti naujienas“. Visi bendro kanalo nariai tą patį įrašą gauna tuo pačiu metu.",
       "Paklauskite „ką suplanavai?“, kad patikrintumėte išsaugotą tekstą ir kitą pristatymą. Tvarkaraščiai taip pat rodomi agento paleidikliuose. Norėdami pakeisti tikslios žinutės formuluotę, paprašykite agento ją atšaukti ir išsaugoti pakaitalą."
     ]
@@ -127,6 +130,7 @@
     "items": [
       "Suplanuotas paleidimas praneša tik apie išimtis. Kai naujienų nėra, agentas gali baigti darbą nieko neskelbdamas.",
       "Jūsų Asmeninio asistento paleidikliai priklauso tik jums ir skelbia tik jūsų pokalbyje su juo.",
+      "Paleidiklio puslapyje laukelyje <strong>Target</strong> nurodytas pokalbis, į kurį jis rašo. Norėdami perkelti jo naujienas, pasakykite agentui arba naudokite <strong>Move updates to a new conversation</strong>; žr. <conversations>darbas su agentu</conversations>.",
       "Įmontuoti agentai savo paleidiklių neturi; vietoj to paklauskite savo Asmeninio asistento ar vieno iš savo agentų.",
       "Darbo eigos ir paketinės užduotys gyvena šalia paleidiklių <strong>Administravimas</strong> → <strong>Automatizavimas</strong> skiltyje. Paleiskite darbo eigą rengyklėje, kad atnaujintumėte pasirinktos komandos veiksmų rezultatų pavyzdžius. Paketinę užduotį atverkite komandoje, kurioje ją sukūrėte. Darbo eigų kataloge skaičiuojami diegimai, kuriuos galite matyti pasirinktoje komandoje.",
       "Pasiekusi užblokuotą žingsnį, darbo eiga laukia. Administratorius gali atverti vykdymo informaciją ir žingsnį atblokuoti arba praleisti. Atšaukus vykdymą, laukiantys žingsniai nebepaleidžiami.",
