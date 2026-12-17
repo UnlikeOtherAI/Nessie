@@ -138,6 +138,13 @@ runDatabaseTest('New conversation never hands back a bound conversation', async 
     const second = await start()
     assert.equal(second.kind, 'reused', 'the person\'s own empty chat is still handed back')
     assert.equal(second.kind === 'reused' ? second.thread.id : null, first.kind === 'created' ? first.thread.id : null)
+    // Only hidden rows in it: the list leaves it out as empty, so the button reuses it.
+    const firstId = first.kind === 'created' ? first.thread.id : ''
+    await kickoff(prisma, firstId)
+    await prisma.message.create({ data: { threadId: firstId, role: 'user', content: 'gone', deletedAt: at() } })
+    assert.ok(!ids(await list(prisma, seed, { channelId: seed.dmId })).includes(firstId), 'the list calls it empty')
+    const third = await start()
+    assert.equal(third.kind === 'reused' ? third.thread.id : null, firstId, 'and so does the button')
   })
 })
 
