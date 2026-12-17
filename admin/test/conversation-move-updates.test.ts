@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { ApiClientError } from '@nessie/client-core'
+import type { MoveConversationUpdatesResult } from '@nessie/schemas'
 
 import {
-  MOVE_CONVERSATION_UPDATES_ACTION_ID, conversationMoveNotice, mayMoveConversationUpdates,
-  moveConversationUpdatesHeaderActions, type ConversationMoveDoorway,
+  MOVE_CONVERSATION_UPDATES_ACTION_ID, conversationMoveKeptState, conversationMoveNotice, mayMoveConversationUpdates,
+  moveConversationUpdatesHeaderActions, readConversationMoveKept, type ConversationMoveDoorway,
 } from '../src/components/features/channels/move-conversation-updates'
 
 /** "Move updates to a new conversation": who is offered it, and what each answer says. */
@@ -12,8 +13,10 @@ import {
 const t = (key: string) => key
 const dm = { isGroupDm: false, type: 'dm' }
 const bound = { agentId: 'agent', isGeneral: false, source: { kind: 'schedule' as const } }
-const doorway = (notice: ConversationMoveDoorway['notice'] = null): ConversationMoveDoorway =>
-  ({ notice, onDismiss: () => undefined, onMove: () => undefined, onRetry: () => undefined })
+const doorway = (notice: ConversationMoveDoorway['notice'] = null, offered = true): ConversationMoveDoorway => ({
+  kept: null, notice, offered,
+  onDismiss: () => undefined, onDismissKept: () => undefined, onMove: () => undefined, onRetry: () => undefined,
+})
 
 describe('who is offered the move', () => {
   it('is offered in a conversation of a one-person agent DM that something reports into', () => {
@@ -45,24 +48,70 @@ describe('the header action', () => {
     assert.equal(moveConversationUpdatesHeaderActions(doorway({ kind: 'pending' }), t)[0]?.disabled, true)
     assert.deepEqual(moveConversationUpdatesHeaderActions(null, t), [])
   })
+
+  it('goes when nothing reports here any more, while its notice stays for Try again', () => {
+    // The server announces a move before it answers: a lost answer leaves the
+    // notice with nothing left to offer a fresh move for.
+    assert.deepEqual(moveConversationUpdatesHeaderActions(doorway({ kind: 'failed', message: 'x' }, false), t), [])
+  })
 })
 
 describe('what the header says when the move did not happen', () => {
-  it('names a known refusal, which a retry would not change', () => {
+  it('words every refusal the route answers, and offers no retry for any', () => {
     for (const [code, status, key] of [
       ['NOTHING_TO_MOVE', 409, 'child.move.nothingToMove'],
       ['SKIP_WHEN_EMPTY', 409, 'child.move.skipWhenEmpty'],
+      ['SAME_CONVERSATION', 409, 'child.move.sameConversation'],
+      ['CLIENT_REQUEST_ID_REUSED', 409, 'child.move.requestReused'],
+      ['DESTINATION_NOT_FOUND', 404, 'child.move.destinationGone'],
+      ['DESTINATION_REFUSED', 422, 'child.move.destinationRefused'],
       ['THREAD_NOT_FOUND', 404, 'child.move.notFound'],
     ] as const) {
-      assert.deepEqual(conversationMoveNotice(new ApiClientError('x', code, status), t),
-        { kind: 'refused', message: key })
+      assert.deepEqual(conversationMoveNotice(new ApiClientError('server English', code, status), t),
+        { kind: 'refused', message: key }, code)
     }
   })
 
-  it('treats any other refusal as final, and a server or network failure as worth a retry', () => {
-    assert.equal(conversationMoveNotice(new ApiClientError('No', 'DESTINATION_REFUSED', 422), t).kind, 'refused')
+  it('never shows the server\'s English for a refusal it has no words for', () => {
+    const notice = conversationMoveNotice(new ApiClientError('Server text', 'SOMETHING_NEW', 409), t)
+    assert.deepEqual(notice, { kind: 'refused', message: 'child.move.failed' })
+  })
+
+  it('keeps the press for a busy server, a server failure or a lost connection', () => {
+    assert.equal(conversationMoveNotice(new ApiClientError('Slow down', 'RATE_LIMITED', 429), t).kind, 'failed')
     assert.equal(conversationMoveNotice(new ApiClientError('Down', 'INTERNAL', 503), t).kind, 'failed')
+    assert.equal(conversationMoveNotice(new ApiClientError('Broken', 'INTERNAL', 500), t).kind, 'failed')
     assert.deepEqual(conversationMoveNotice(new TypeError('fetch failed'), t),
       { kind: 'failed', message: 'child.move.failed' })
+  })
+})
+
+describe('what stayed behind, said in the conversation the move opened', () => {
+  const uuid = (tail: string) => `00000000-0000-4000-8000-0000000000${tail}`
+  const [oldThread, newThread] = [uuid('01'), uuid('02')]
+  const from = { channelId: uuid('03'), threadId: oldThread }
+  const stayed = { id: uuid('04'), kind: 'schedule', name: null, reason: 'skip_when_empty', threadId: oldThread,
+  } as MoveConversationUpdatesResult['keptBehind'][number]
+  const result = { keptBehind: [stayed], repeated: false, threadId: newThread } as
+    Pick<MoveConversationUpdatesResult, 'keptBehind' | 'repeated' | 'threadId'>
+
+  it('travels in the navigation state and is read in the new conversation only', () => {
+    const state = conversationMoveKeptState(result, from)
+    assert.deepEqual(readConversationMoveKept(state, newThread),
+      { channelId: from.channelId, fromThreadId: oldThread, items: [stayed], toThreadId: newThread })
+    assert.equal(readConversationMoveKept(state, oldThread), null)
+    assert.equal(readConversationMoveKept(state, null), null)
+  })
+
+  it('says nothing when everything moved, or when a repeat found the move already made', () => {
+    assert.equal(conversationMoveKeptState({ ...result, keptBehind: [] }, from), undefined)
+    assert.equal(conversationMoveKeptState({ ...result, repeated: true }, from), undefined)
+  })
+
+  it('reads nothing from a state that is not its own', () => {
+    for (const state of [null, undefined, 'x', [], { focusComposer: true },
+      { conversationMoveKept: { channelId: from.channelId, fromThreadId: oldThread, items: [], toThreadId: newThread } }]) {
+      assert.equal(readConversationMoveKept(state, newThread), null, JSON.stringify(state))
+    }
   })
 })

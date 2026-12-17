@@ -1131,7 +1131,15 @@
       "dismiss": "Chiudi",
       "nothingToMove": "Ora nulla riporta in questa conversazione.",
       "skipWhenEmpty": "Questa pianificazione pubblica solo quando la sua conversazione ha qualcosa di nuovo, quindi resta qui.",
-      "notFound": "Questa conversazione non è più disponibile."
+      "notFound": "Questi aggiornamenti sono già stati spostati, oppure questa conversazione non esiste più.",
+      "requestReused": "Questo tentativo non si può ripetere. Scegli di nuovo «Sposta gli aggiornamenti in una nuova conversazione» per ricominciare.",
+      "destinationGone": "La conversazione in cui erano stati spostati questi aggiornamenti è stata eliminata. Spostali di nuovo per crearne una nuova.",
+      "destinationRefused": "Gli aggiornamenti non si possono spostare in quella conversazione. Spostali invece in una nuova conversazione.",
+      "sameConversation": "Questi aggiornamenti arrivano già in quella conversazione.",
+      "keptTitle": "Alcuni aggiornamenti non sono stati spostati.",
+      "keptSkipWhenEmpty": "Resta nella conversazione precedente. Pubblica solo quando lì c’è qualcosa di nuovo.",
+      "keptAlreadyThere": "Pubblica già qui.",
+      "keptBack": "Apri la conversazione precedente"
     }
   },
   "agentInfo": {

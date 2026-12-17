@@ -46,6 +46,7 @@ import type { useReplyThread } from '../useReplyThread'
 import { usePhoneLayout } from '../../../../navigation/mobile-shell'
 import { ConversationSurfaceComposer } from './ConversationSurfaceComposer'
 import { ConversationSurfaceHeader } from './ConversationSurfaceHeader'
+import { useConversationMoveDoorway } from './useConversationMoveDoorway'
 import type { AgentSessionHomeState } from './useAgentSessionHome'
 import { ChannelPostRefusal } from '../ChannelPostRefusal'
 import { SupervisionNotice } from '../../supervision/SupervisionNotice'
@@ -252,6 +253,8 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   // The same derivation the header uses, so the composer and the Join action
   // can never disagree about whether this person is in the room.
   const roomControls = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
+  // One move per surface, whatever shows its menu item and notices.
+  const conversationMove = useConversationMoveDoorway({ activeChannel, activeThreadId, conversationAgent })
   const callerName = activeCall?.startedByDisplayName ?? null
   const canPostHere = roomControls.canPost && !sessionHome && !workThread?.readOnly
   // The main chat's steering: its composer's promise, the row pointing at a
@@ -290,7 +293,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
       onClickCapture={replyThread.closeThreadFromConversation}
       {...chatDrop.dropHandlers}
     >
-      {header ?? <ConversationSurfaceHeader surface={props} />}
+      {header ?? <ConversationSurfaceHeader conversationMove={conversationMove} surface={props} />}
 
 
       {search.searchOpen ? (

@@ -1131,7 +1131,15 @@
       "dismiss": "Fermer",
       "nothingToMove": "Plus rien ne publie dans cette conversation.",
       "skipWhenEmpty": "Cette planification ne publie que lorsque sa conversation a du nouveau : elle reste donc ici.",
-      "notFound": "Cette conversation n’est plus disponible."
+      "notFound": "Ces mises à jour ont déjà été déplacées, ou cette conversation n’existe plus.",
+      "requestReused": "Cette tentative ne peut pas être répétée. Choisissez à nouveau « Déplacer les mises à jour vers une nouvelle conversation » pour recommencer.",
+      "destinationGone": "La conversation où ces mises à jour avaient été déplacées a été supprimée. Déplacez-les à nouveau pour en créer une autre.",
+      "destinationRefused": "Les mises à jour ne peuvent pas être déplacées dans cette conversation. Déplacez-les plutôt vers une nouvelle conversation.",
+      "sameConversation": "Ces mises à jour arrivent déjà dans cette conversation.",
+      "keptTitle": "Certaines mises à jour n’ont pas été déplacées.",
+      "keptSkipWhenEmpty": "Reste dans l’ancienne conversation. Ne publie que lorsque cette conversation a du nouveau.",
+      "keptAlreadyThere": "Publie déjà ici.",
+      "keptBack": "Ouvrir l’ancienne conversation"
     }
   },
   "agentInfo": {

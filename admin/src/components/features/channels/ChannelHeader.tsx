@@ -49,9 +49,11 @@ interface ChannelHeaderProps {
    */
   conversationRename: ConversationRenameDoorway | null
   /**
-   * "Move updates to a new conversation", where something reports into this
-   * conversation of the person's agent DM; null everywhere else. The rule is
-   * `move-conversation-updates.ts`; what a press does is `useConversationMoveDoorway`.
+   * "Move updates to a new conversation": offered where something reports into
+   * this conversation of the person's agent DM, and its notices (under way,
+   * failed, refused, what stayed) for as long as they apply; null everywhere
+   * else. The rule is `move-conversation-updates.ts`; what a press does is
+   * `useConversationMoveDoorway`.
    */
   conversationMove?: ConversationMoveDoorway | null
   /**
@@ -276,7 +278,8 @@ export const ChannelHeader = ({
       }
       below={conversationRename?.editing?.error ? (
         <p className="text-sm text-[color:var(--danger-text)]" role="alert">{conversationRename.editing.error}</p>
-      ) : conversationMove?.notice ? <ConversationMoveStatus doorway={conversationMove} /> : undefined}
+      ) : conversationMove && (conversationMove.notice || conversationMove.kept)
+        ? <ConversationMoveStatus doorway={conversationMove} /> : undefined}
       title={title}
       titleInput={conversationRename?.editing ?? undefined}
       titleAside={titleAgent ? <AgentAvailability

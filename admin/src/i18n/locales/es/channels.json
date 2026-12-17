@@ -1131,7 +1131,15 @@
       "dismiss": "Cerrar",
       "nothingToMove": "Ahora nada informa en esta conversación.",
       "skipWhenEmpty": "Esta programación solo publica cuando su conversación tiene algo nuevo, así que se queda aquí.",
-      "notFound": "Esta conversación ya no está disponible."
+      "notFound": "Estas actualizaciones ya se movieron, o esta conversación ya no existe.",
+      "requestReused": "Ese intento no se puede repetir. Elige de nuevo «Mover las actualizaciones a una conversación nueva» para empezar otra vez.",
+      "destinationGone": "Se eliminó la conversación a la que se movieron estas actualizaciones. Muévelas de nuevo para crear otra.",
+      "destinationRefused": "Las actualizaciones no se pueden mover a esa conversación. Muévelas a una conversación nueva.",
+      "sameConversation": "Estas actualizaciones ya llegan a esa conversación.",
+      "keptTitle": "Algunas actualizaciones no se movieron.",
+      "keptSkipWhenEmpty": "Se queda en la conversación anterior. Solo publica cuando esa conversación tiene algo nuevo.",
+      "keptAlreadyThere": "Ya publica aquí.",
+      "keptBack": "Abrir la conversación anterior"
     }
   },
   "agentInfo": {

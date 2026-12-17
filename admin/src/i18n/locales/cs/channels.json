@@ -1133,7 +1133,15 @@
       "dismiss": "Zavřít",
       "nothingToMove": "Do této konverzace teď nic nehlásí.",
       "skipWhenEmpty": "Tento plán posílá zprávy jen tehdy, když je v jeho konverzaci něco nového, takže zůstává tady.",
-      "notFound": "Tato konverzace už není k dispozici."
+      "notFound": "Tyto aktualizace už byly přesunuty, nebo tato konverzace už neexistuje.",
+      "requestReused": "Tento pokus nejde zopakovat. Začněte znovu volbou „Přesunout aktualizace do nové konverzace“.",
+      "destinationGone": "Konverzace, kam se tyto aktualizace přesunuly, byla smazána. Přesuňte je znovu a vznikne nová.",
+      "destinationRefused": "Do této konverzace se aktualizace přesunout nedají. Přesuňte je raději do nové konverzace.",
+      "sameConversation": "Tyto aktualizace už do té konverzace chodí.",
+      "keptTitle": "Některé aktualizace se nepřesunuly.",
+      "keptSkipWhenEmpty": "Zůstává v původní konverzaci. Posílá zprávy jen tehdy, když je v ní něco nového.",
+      "keptAlreadyThere": "Už sem posílá.",
+      "keptBack": "Otevřít původní konverzaci"
     }
   },
   "agentInfo": {

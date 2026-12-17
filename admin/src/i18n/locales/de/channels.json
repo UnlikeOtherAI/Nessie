@@ -1131,7 +1131,15 @@
       "dismiss": "Schließen",
       "nothingToMove": "In diese Unterhaltung berichtet gerade nichts.",
       "skipWhenEmpty": "Dieser Zeitplan postet nur, wenn es in seiner Unterhaltung etwas Neues gibt, deshalb bleibt er hier.",
-      "notFound": "Diese Unterhaltung ist nicht mehr verfügbar."
+      "notFound": "Diese Updates wurden bereits verschoben, oder diese Unterhaltung gibt es nicht mehr.",
+      "requestReused": "Dieser Versuch lässt sich nicht wiederholen. Wählen Sie erneut „Updates in eine neue Unterhaltung verschieben“, um neu zu beginnen.",
+      "destinationGone": "Die Unterhaltung, in die diese Updates verschoben wurden, wurde gelöscht. Verschieben Sie sie erneut, um eine neue zu beginnen.",
+      "destinationRefused": "In diese Unterhaltung lassen sich keine Updates verschieben. Verschieben Sie sie stattdessen in eine neue Unterhaltung.",
+      "sameConversation": "Diese Updates kommen bereits in dieser Unterhaltung an.",
+      "keptTitle": "Einige Updates wurden nicht verschoben.",
+      "keptSkipWhenEmpty": "Bleibt in der alten Unterhaltung. Es postet nur, wenn es dort etwas Neues gibt.",
+      "keptAlreadyThere": "Postet bereits hier.",
+      "keptBack": "Alte Unterhaltung öffnen"
     }
   },
   "agentInfo": {

@@ -1,21 +1,19 @@
 import { ChannelHeader } from '../ChannelHeader'
 import { useConversationReminders } from '../../../../facades/threads/reminders'
+import type { ConversationMoveDoorway } from '../move-conversation-updates'
 import type { ChannelConversationSurfaceProps } from './ChannelConversationSurface'
-import { useConversationMoveDoorway } from './useConversationMoveDoorway'
 
 /**
  * The channel header, its current-thread reminder doorway (one read) and the
- * move of what reports into the conversation (`useConversationMoveDoorway`).
+ * move of what reports into the conversation, whose one instance the surface
+ * shares with the Triggers tab (`useConversationMoveDoorway`).
  */
-export const ConversationSurfaceHeader = ({ surface }: { surface: ChannelConversationSurfaceProps }) => {
+export const ConversationSurfaceHeader = ({ conversationMove, surface }: {
+  conversationMove: ConversationMoveDoorway | null
+  surface: ChannelConversationSurfaceProps
+}) => {
   const reminders = useConversationReminders(surface.activeThreadId,
     Boolean(surface.activeChannel && !surface.activeChannel.systemChannelType))
-  const conversationMove = useConversationMoveDoorway({
-    activeChannel: surface.activeChannel,
-    activeThreadId: surface.activeThreadId,
-    conversationAgent: surface.conversationAgent,
-    onOpenRoute: surface.onOpenRoute,
-  })
   return <ChannelHeader
     activeCall={Boolean(surface.activeCall)}
     activeChannel={surface.activeChannel}

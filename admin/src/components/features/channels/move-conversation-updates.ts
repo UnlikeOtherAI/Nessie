@@ -11,6 +11,8 @@
  */
 
 import { ApiClientError } from '@nessie/client-core'
+import { MoveConversationUpdatesResultSchema, type MoveConversationUpdatesResult } from '@nessie/schemas'
+import { z } from 'zod'
 
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { PageHeaderAction } from '../../shared/page-header-action-types'
@@ -32,8 +34,17 @@ export type ConversationMoveNotice =
   | { kind: 'refused'; message: string }
 
 export type ConversationMoveDoorway = {
+  /**
+   * Whether the menu offers a fresh move: something reports into the
+   * conversation on screen. A notice outlives it, since the server announces a
+   * move before it answers and a lost answer must keep its Try again.
+   */
+  offered: boolean
   notice: ConversationMoveNotice | null
+  /** What stayed behind, said once in the conversation a move just opened. */
+  kept: ConversationMoveKept | null
   onDismiss: () => void
+  onDismissKept: () => void
   onMove: () => void
   onRetry: () => void
 }
@@ -57,12 +68,12 @@ export const mayMoveConversationUpdates = (input: {
   return conversationAgentId !== null && conversation.agentId === conversationAgentId
 }
 
-/** The move as conversation-header data: one action, or none, in the header's own list. */
+/** The move as conversation-header data: one action while a fresh move is offered, else none. */
 export const moveConversationUpdatesHeaderActions = (
   doorway: ConversationMoveDoorway | null,
   t: (key: string) => string,
 ): PageHeaderAction[] =>
-  doorway === null ? [] : [{
+  !doorway?.offered ? [] : [{
     compact: true,
     disabled: doorway.notice?.kind === 'pending',
     icon: 'arrowUpRight',
@@ -73,29 +84,77 @@ export const moveConversationUpdatesHeaderActions = (
     title: t('child.move.headerTitle'),
   }]
 
-/** Refusals a second press cannot change, by the server's code. */
+/** Every refusal the route answers, by its code, as a sentence that says what happened and what to do. */
 const REFUSAL_KEYS: Record<string, string> = {
+  CLIENT_REQUEST_ID_REUSED: 'child.move.requestReused',
+  DESTINATION_NOT_FOUND: 'child.move.destinationGone',
+  DESTINATION_REFUSED: 'child.move.destinationRefused',
   NOTHING_TO_MOVE: 'child.move.nothingToMove',
+  SAME_CONVERSATION: 'child.move.sameConversation',
   SKIP_WHEN_EMPTY: 'child.move.skipWhenEmpty',
   THREAD_NOT_FOUND: 'child.move.notFound',
 }
 
+/** A 4xx the same request may yet get past: the server was busy, or the request timed out. */
+const RETRYABLE_STATUSES = new Set([408, 429])
+
 /**
- * What the header says when the move did not happen. A known refusal is
- * worded here; anything else is the server's own message where it sent one,
- * else a plain failure, and those keep the request id for Try again.
+ * What the header says when the move did not happen. A 4xx is a refusal the
+ * same request would meet again, so it ends the press; a 429, a 5xx and a
+ * lost connection are failures, and keep the press's request id for Try again.
  */
 export const conversationMoveNotice = (
   error: unknown,
   t: (key: string) => string,
 ): Exclude<ConversationMoveNotice, { kind: 'pending' }> => {
-  const key = error instanceof ApiClientError && error.code ? REFUSAL_KEYS[error.code] : undefined
-  if (key) return { kind: 'refused', message: t(key) }
-  // A 4xx other than those (a destination the server will not take, a reused
-  // request id with another body) is a refusal too: the same request again
-  // would get the same answer.
-  if (error instanceof ApiClientError && error.status >= 400 && error.status < 500) {
-    return { kind: 'refused', message: formErrorMessage(error, t('child.move.failed')) }
+  if (error instanceof ApiClientError && error.status >= 400 && error.status < 500
+    && !RETRYABLE_STATUSES.has(error.status)) {
+    const key = error.code ? REFUSAL_KEYS[error.code] : undefined
+    return { kind: 'refused', message: key ? t(key) : formErrorMessage(error, t('child.move.failed')) }
   }
   return { kind: 'failed', message: formErrorMessage(error, t('child.move.failed')) }
+}
+
+/**
+ * What stayed where it was after a move, carried to the conversation the move
+ * opened in that navigation's `state` (one arrival's fact, not an address
+ * anybody could link someone into), with the conversation it stayed in.
+ */
+export type ConversationMoveKept = {
+  /** The DM's channel, which the old conversation shares with the new one. */
+  channelId: string
+  /** The conversation the updates left. */
+  fromThreadId: string
+  items: MoveConversationUpdatesResult['keptBehind']
+  /** The conversation the move opened; the notice is said there only. */
+  toThreadId: string
+}
+
+const KEPT_KEY = 'conversationMoveKept'
+
+const ConversationMoveKeptSchema = z.object({
+  channelId: z.string(),
+  fromThreadId: z.string(),
+  items: MoveConversationUpdatesResultSchema.shape.keptBehind.min(1),
+  toThreadId: z.string(),
+})
+
+/**
+ * The navigation state a finished move opens its conversation with: what
+ * stayed, when anything did. A repeat that finds the move already made says
+ * nothing; it just opens the conversation.
+ */
+export const conversationMoveKeptState = (
+  result: Pick<MoveConversationUpdatesResult, 'keptBehind' | 'repeated' | 'threadId'>,
+  from: { channelId: string; threadId: string },
+): { [KEPT_KEY]: ConversationMoveKept } | undefined =>
+  result.repeated || result.keptBehind.length === 0 ? undefined : { [KEPT_KEY]: {
+    channelId: from.channelId, fromThreadId: from.threadId, items: result.keptBehind, toThreadId: result.threadId,
+  } }
+
+/** The "what stayed" notice a navigation carries for the conversation on screen, or null. */
+export const readConversationMoveKept = (state: unknown, threadId: string | null): ConversationMoveKept | null => {
+  if (typeof state !== 'object' || state === null || Array.isArray(state)) return null
+  const parsed = ConversationMoveKeptSchema.safeParse((state as Record<string, unknown>)[KEPT_KEY])
+  return parsed.success && parsed.data.toThreadId === threadId ? parsed.data : null
 }
