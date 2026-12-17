@@ -131,7 +131,7 @@ export const TOOL_CATEGORIES = [
   },
   {
     description: 'Find and read personal mail, send replies, and use calendar and contacts through connected accounts.',
-    discoveryBrief: 'Use the requester’s connected personal mail, calendars and contacts to search, read, draft, send or schedule. Provider permissions differ; an email connection does not imply calendar, Meet or send access.',
+    discoveryBrief: 'Use the requester’s connected personal mail, Slack, calendars and contacts to search, read, draft, send or schedule. Provider permissions differ; an email connection does not imply calendar, Meet or send access.',
     operatingGuide: [
       'Check the manageable email-account inventory before claiming an account is missing. Reuse its exact kind and ID.',
       'Connect personal email through the secure address-first form, which chooses OAuth or IMAP/SMTP. Never collect passwords, server credentials or OAuth codes in chat.',
