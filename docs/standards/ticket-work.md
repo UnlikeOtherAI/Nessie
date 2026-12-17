@@ -250,27 +250,38 @@ them, never the model.
   with `agent_conversation_send` (or `send_message`) to the work thread; both go
   through `forwardTicketSteer`, which posts the typed message verbatim as a
   `ticketWorkSteer` row naming the work. It needs the person's own live turn
-  (`personsOwnTypedTurn` in `ticket-steer-turn.ts`): `liveRequesterOf` with no
-  purpose, no delegation or parent launch, and a lineage that leads, through
-  Restarts that person pressed (`run_restart` deliveries) and Continues, to
-  the `conversation_message` delivery chat ingress wrote for that very message
-  and person. Automation, channel policy work and somebody else's message
-  have no such root. The turn holds exactly one message: drained, batched and
-  steered ones and taken thought steers of every run of the turn count, and a
-  second one is refused with its own sentence (ask which to pass on, or point
-  to the ticket). The exchange is the message's own reply root, which the
-  run's anchor must match or lack; for a top-level message it is the anchor
-  Jev chose when that is another message (`ticket-card-exchange.ts`, shared
-  with the run's facts). The person must pass the workspace's admission in a
+  (`personsOwnChatTurn` in `own-chat-turn.ts`, the rule `agent_conversation_move`
+  reads too): `liveRequesterOf` with no purpose, no program credential, no
+  delegation or parent launch, and a lineage that leads, through Restarts that
+  person pressed (`run_restart` deliveries) and Continues, to the
+  `conversation_message` delivery chat ingress wrote for that very message and
+  person; every message of the turn (its own, batched, drained and steered) is
+  their own composer message and none carries the `postedBy: 'program'` mark
+  the MCP send tool stamps. Automation, channel policy work, a connected
+  program's post and somebody else's message have no such root. On top,
+  `personsOwnTypedTurn` (`ticket-steer-turn.ts`) needs the turn to hold exactly
+  one message: drained, batched and steered ones and taken thought steers of
+  every run of the turn count, and a second one is refused with its own
+  sentence (ask which to pass on, or point to the ticket). The exchange is the
+  message's own reply root, which the run's anchor must match or lack; for a
+  top-level message it is the anchor Jev chose when that is another message
+  (`ticket-card-exchange.ts`, shared with the run's facts). The anchor is the
+  one the run resolved in memory (`RunContext.replyRootMessageId`), as the
+  run's facts read it; a stored anchor that differs is refused as another
+  exchange. The person must pass the workspace's admission in a
   live room before any ticket is named back. It refuses another card's work,
   ended work, a person who can no longer edit the board, restricted words,
   words other than the person's, and, in `agent_conversation_send`, a named
   `agent` other than the work's. The steer's receipt is keyed
-  `ticket-steer:<messageId>:<workspace thread>` and read right after admission:
-  a repeat by the same person answers with the work the first one reached,
-  unless the message has been edited or deleted since, when nothing is sent
-  and the correction belongs on the ticket. The message is locked and read
-  again as the steer is written. The thread dispatch wakes nothing when the
+  `ticket-steer:<messageId>:<workspace thread>` and read once the turn is
+  found to be the person's own: a repeat by the same person answers with the
+  work the first one reached, unless the message has been edited since, when
+  nothing is sent and the correction belongs on the ticket (a deleted message
+  is no longer the person's turn, so it is refused as not their own). The
+  message is locked and read again as the steer is written; a receipt a
+  concurrent call wrote meanwhile is checked as the first one is (its author,
+  then the words), and an edit or deletion before anything was sent is
+  refused as a change of mind, never as "an earlier version was sent". The thread dispatch wakes nothing when the
   named work is no longer live.
 - **Never folded.** Waiting messages under different reply roots drain into
   separate runs (`thread-serialization.ts`), so two cards' answers never steer

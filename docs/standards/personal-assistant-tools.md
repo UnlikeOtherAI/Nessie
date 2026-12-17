@@ -430,14 +430,25 @@ Per-tool facts:
   the same service behind `POST /api/v1/agents/threads/:threadId/move-updates`.
   It moves what reports into a conversation of an agent DM to a new conversation
   or another one in that DM. Unlike `agent_conversation_start`, it is refused on
-  every run that is not the DM person's own live turn. A routine, a trigger, a
-  delegation, a handoff, a confined run and a continuation someone else
-  resumed are all refused. It is also refused outside that DM and for anybody
-  else. The tool is not always active (`requiresLiveRequester`, category
+  every run that is not the DM person's own live turn. That turn is one rule,
+  `personsOwnChatTurn` (`worker/src/run/pa-tools/own-chat-turn.ts`), which the
+  ticket steer reads too: the run's lineage leads through Restarts the person
+  pressed and Continues to chat ingress's `conversation_message` delivery of
+  that message by them; a replay names them as the presser; and every message
+  of the turn — its own, its batch, drained and steered ones on every run of
+  it — is their own composer message. A program connected over MCP posts as the
+  person, so it is refused twice: by its credential on the run
+  (`actionContext.agentCredentialId`), and by the `postedBy: 'program'` mark
+  the MCP send tool stamps on every message it writes, which only this rule
+  reads. A routine, a trigger, a delegation, a handoff, a confined run and a
+  Continue or Restart someone else (or nobody) pressed are all refused; the
+  run's note leaves the tool out on those runs too (`run-conversation-facts.ts`).
+  It is also refused outside that DM and for anybody else. The tool is not always active (`requiresLiveRequester`, category
   `conversation`). The run's note names it only when something reports into
   the chat, so the cached tool prefix does not change. A missing id and a
   foreign id get the same answer. The person's message and the arguments key
-  the new conversation and the card, so a restart writes nothing new.
+  the new conversation and the card (the updates named sorted and deduplicated,
+  so their order does not matter), so a restart writes nothing new.
   ([design](../plans/2026-12-17-agent-conversation-organisation.md), D3).
 - `agent_bind_channel` → `bindAgentToChannel`. Reproduces all four gates of
   `POST /api/v1/agents/:agentId/bindings`: channel membership

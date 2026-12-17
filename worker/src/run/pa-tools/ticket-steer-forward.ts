@@ -12,6 +12,7 @@ import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { cardOfExchange, messageExchangeOf } from '../execute/ticket-card-exchange.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { buildRealtimeScopesForChannel } from './message-destination.js'
+import { personsOwnChatTurn } from './own-chat-turn.js'
 import { personsOwnTypedTurn } from './ticket-steer-turn.js'
 
 /**
@@ -29,15 +30,19 @@ import { personsOwnTypedTurn } from './ticket-steer-turn.js'
  * - they may open the workspace by its own admission
  *   (`ticketWorkspaceAdmissionWhere`) in a live room, asked before any ticket
  *   is named back;
- * - this is their own live chat turn of exactly one message they typed
- *   (`personsOwnTypedTurn`): the run's lineage leads to that message's own
+ * - this is their own live chat turn (`personsOwnChatTurn`, the rule the move
+ *   tool reads too): the run's lineage leads to that message's own
  *   `conversation_message` delivery by them, through Restarts they pressed,
- *   and drained, batched and steered messages and taken thought steers of
- *   every run of the turn all count; the message carries no restricted basis
- *   or private source;
- * - it is in an exchange the run agrees with, and inside a card's exchange the
- *   workspace is that card's work's (`messageExchangeOf`, `cardOfExchange`,
- *   shared with the run's facts);
+ *   and every message of the turn is their own composer message, none posted
+ *   by a connected program;
+ * - the turn holds exactly one message they typed (`personsOwnTypedTurn`):
+ *   drained, batched and steered messages and taken thought steers of every
+ *   run of the turn all count; the message carries no restricted basis or
+ *   private source;
+ * - it is in an exchange the run agrees with — the anchor the run resolved in
+ *   memory, which a stored anchor must not contradict — and inside a card's
+ *   exchange the workspace is that card's work's (`messageExchangeOf`,
+ *   `cardOfExchange`, shared with the run's facts);
  * - they can edit the ticket's board now (`canActorEditProjectBoards`);
  * - the work it names is the thread's live one and its trigger follows thread
  *   messages (`ticketWorkThreadMessageOutcome`), checked again when the steer
@@ -46,11 +51,13 @@ import { personsOwnTypedTurn } from './ticket-steer-turn.js'
  *   reads as it did.
  *
  * The steer's receipt is keyed by the message and the workspace and read right
- * after admission, so a retry, a restarted turn or a second tool call by the
- * same person answers with the work the first one reached and writes nothing;
- * if the message was edited since, nothing more is sent and the correction
- * belongs on the ticket. Anything else is refused with its own reason, and the
- * ticket to point to once the person may see it.
+ * after the turn is found to be the person's own, so a retry, a restarted turn
+ * or a second tool call by the same person answers with the work the first one
+ * reached and writes nothing; if the message was edited since, nothing more is
+ * sent and the correction belongs on the ticket. A call racing the first finds
+ * its receipt under the lock and is answered the same way. Anything else is
+ * refused with its own reason, and the ticket to point to once the person may
+ * see it.
  */
 
 const LIVE = new Set<string>(TICKET_WORK_LIVE_STATUSES)
@@ -76,6 +83,8 @@ const REFUSALS = {
   restricted: 'Their message carries restricted content, so it cannot be passed on. Ask them to write on the ticket.',
   edited: 'An earlier version of their message was already passed on to that ticket, and nothing more was sent. '
     + 'Their correction belongs on the ticket: point them there.',
+  changed_meanwhile: 'Their message was edited or deleted while it was being passed on, so nothing was sent. '
+    + 'Ask them which words to pass on, or point them to the ticket.',
   other_exchange: 'Their message is not in the exchange this turn answers, so where it belongs cannot be told. '
     + 'Ask them to write on the ticket.',
   card_gone: 'The message they answered under is gone, so where their reply belongs cannot be told. '
@@ -136,12 +145,15 @@ export const forwardTicketSteer = async (
   } })
   if (!admitted) return refused('That ticket\'s work thread is unavailable to the person you are talking to.')
 
+  // Whose turn this is comes first: a repeat is answered only on the person's own turn.
+  const turn = await personsOwnChatTurn(context, userId)
+  if (turn.kind !== 'own') return refused(REFUSALS.not_own, workspace.taskId)
   // One steer per message and workspace: a repeat by the same person answers with the work the first reached.
   const clientMessageId = `ticket-steer:${context.run.messageId}:${input.workspaceThreadId}`
   const receipt = await steerReceipt(context.prisma, input.workspaceThreadId, clientMessageId)
   if (receipt && receipt.userId === userId) return answerRepeat(context, receipt, workspace.taskId)
 
-  const own = await personsOwnTypedTurn(context, userId)
+  const own = await personsOwnTypedTurn(context, userId, turn)
   if (own.kind !== 'own') return refused(REFUSALS[own.kind], workspace.taskId)
   if (input.proposedWords !== undefined && input.proposedWords.trim() !== own.content) {
     return refused('Only the person\'s own message goes to a ticket, word for word, never your words. '
@@ -185,9 +197,15 @@ export const forwardTicketSteer = async (
     // Held until the steer commits, so an edit lands after it and a repeat finds it changed.
     const [current] = await tx.$queryRaw<Array<{ content: string }>>(Prisma.sql`
       SELECT content FROM messages WHERE id = ${context.run.messageId}::uuid AND deleted_at IS NULL FOR SHARE`)
-    if (!current || current.content.trim() !== own.content) return 'edited' as const
     const raced = await steerReceipt(tx, input.workspaceThreadId, clientMessageId)
-    if (raced) return { ...raced, replayed: true }
+    // A concurrent call wrote first: checked as the first receipt is, by its author and its words.
+    if (raced) {
+      if (raced.userId !== userId) return 'not_own' as const
+      if (!current || current.content.trim() !== raced.content) return 'edited' as const
+      return { ...raced, replayed: true }
+    }
+    // Nothing was sent yet, so an edit or a deletion since the read is no earlier version: it is a change of mind.
+    if (!current || current.content.trim() !== own.content) return 'changed_meanwhile' as const
     // The work is still the thread's live one when the steer commits; dispatch asks again.
     const [live] = await tx.$queryRaw<Array<{ status: string }>>(Prisma.sql`
       SELECT status FROM agent_ticket_work WHERE id = ${work.id}::uuid FOR SHARE`)
@@ -200,7 +218,7 @@ export const forwardTicketSteer = async (
     await enqueueTicketWorkThreadMessage(tx, { organizationId: workspace.organizationId, messageId: created.id })
     return { messageId: created.id, workId: work.id, replayed: false }
   })
-  if (written === 'edited') return refused(REFUSALS.edited, work.taskId)
+  if (typeof written === 'string') return refused(REFUSALS[written], work.taskId)
   if (!written) return refused(WAKE_REFUSALS.work_ended, work.taskId)
   if (!written.replayed) {
     const channel = await context.prisma.thread.findUniqueOrThrow({ where: { id: input.workspaceThreadId },

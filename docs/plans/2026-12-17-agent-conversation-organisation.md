@@ -168,11 +168,15 @@ conversation** per (DM, agent, project), created on first use:
   somebody else resumed, only after the workspace's own admission, only with board-edit authority
   read live (`canActorEditProjectBoards`), and, in a card's exchange, only to that card's work.
   The exchange is the message's own reply root, which the run's anchor must match or lack; for a
-  top-level message it is the anchor Jev chose when that is another message. A second message in
-  the turn (drained, batched, steered or a taken thought steer, on any run of it) gets its own
-  refusal: ask which to pass on, or point to the ticket. One steer per message and workspace: a
-  repeat by the same person answers with the work the first reached, unless the message was edited
-  or deleted since; then nothing more is sent and the correction belongs on the ticket. The model
+  top-level message it is the anchor Jev chose when that is another message. The anchor is the one
+  the run resolved in memory, as its facts read it; a stored anchor that differs is refused. A
+  second message in the turn (drained, batched, steered or a taken thought steer, on any run of
+  it) gets its own refusal: ask which to pass on, or point to the ticket. One steer per message and
+  workspace, read once the turn is found to be the person's own: a repeat by the same person
+  answers with the work the first reached, unless the message was edited since; then nothing more
+  is sent and the correction belongs on the ticket. A deleted message is no longer the person's
+  turn, and an edit or deletion before anything was sent is a change of mind, refused as such. The
+  own-turn rule is the one D3's move reads (`personsOwnChatTurn`). The model
   chooses whether and where, never the words. The
   steer names the work record, and its dispatch wakes nothing if that record is no longer the
   live one, checked when it is written and again when it is dispatched, so an answer for
@@ -219,7 +223,14 @@ conversation it was queued in. An event accepted but not yet queued goes to the 
 re-approved, cancelled, replayed or made to wait.
 
 - **Who.** Only the DM's own person, live: in the UI, or through a run they are talking to. They
-  need not be an admin, because a move inside their own DM changes only where they read it.
+  need not be an admin, because a move inside their own DM changes only where they read it. "A run
+  they are talking to" is one rule shared with D2's steer (`personsOwnChatTurn`): its lineage
+  leads to chat ingress's delivery of their message, through Restarts they pressed and Continues;
+  a replay names them as the presser; and every message of the turn — its own, batched, drained
+  and steered — is their own composer message. A program connected over MCP posts as the person,
+  so it is never the person: a run with its credential (`agentCredentialId`) is refused, and so is
+  a turn holding any message the MCP send tool wrote, which it marks `postedBy: 'program'`. Nothing
+  else reads that mark.
 - **What.** By default everything that reports into the conversation, whoever set it up, including
   a pending one-off set to report there; or named sources, from any conversation of that DM, so
   "move that check" works in the chat where it was just scheduled. A source the person may not
@@ -373,9 +384,10 @@ each arm, before the candidate limit, so pages are whole.
   person's words whether they asked for a move. The run's note names the tool only when
   something reports into the chat, and a refused `schedule_task` amendment names it.
   A retry of the same message and arguments finds the first attempt's receipt and writes
-  nothing new. `sources` and `conversation` together are refused with a sentence. A program
-  connected over MCP posting as the person (`agentCredentialId`) is not the person, and every
-  message a turn folded in (`drainedMessageIds`) must be the person's own.
+  nothing new; the updates named are keyed sorted, so their order does not matter. `sources` and
+  `conversation` together are refused with a sentence. A program connected over MCP posting as the
+  person is not the person (D3 "Who"), and every message of the turn — batched, drained or steered
+  — must be the person's own.
 - `agent_conversation_send` into a ticket work thread, as D2 says. Without a live requester it
   stays refused.
 - `agent_conversations_list` labels each row with its source or its ticket.

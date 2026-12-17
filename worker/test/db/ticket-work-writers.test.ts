@@ -2,22 +2,15 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { recordManualStartDelivery } from '@nessie/db'
 import { enqueueTicketWorkThreadMessage, ensureDefaultThread, ensurePrivateAgentHome } from '@nessie/team-admin'
-import {
-  AuthorizedActionContextSchema, PERSON_MESSAGE_AUTHORSHIP, RunExecuteJobPayloadSchema,
-  TICKET_WORK_THREAD_MESSAGE_TOPIC, type AuthorizedActionContext,
-} from '@nessie/schemas'
+import { PERSON_MESSAGE_AUTHORSHIP, TICKET_WORK_THREAD_MESSAGE_TOPIC } from '@nessie/schemas'
 
-import { recordHandledChatIngress } from '../../test-harness/handled-chat-ingress.js'
-import { prepareLocalFixtureActor } from '../../test-harness/local-human-authority.js'
-import { runAgentConversationSendTool } from '../../src/run/pa-tools/agent-conversation-send.js'
 import { runSendMessageTool } from '../../src/run/pa-tools/message-delivery.js'
-import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
-import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from '../../src/run/execute/reply-placement.js'
-import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
-import { drainTicketJobs, finishRuns, move, newTask, seedTicketWork, type TicketWorkSeed } from './ticket-work-fixture.js'
+import {
+  colleagueOf, EDITED, NOT_OWN, restartOf, send, startedWork, typedTurn, userRows, WROTE_AGAIN, type Room, type Turn,
+} from './ticket-steer-fixture.js'
+import { drainTicketJobs, seedTicketWork } from './ticket-work-fixture.js'
 
 // A person's steer into a ticket's work thread from a run, through its one
 // writer (docs/plans/2026-12-17-agent-conversation-organisation.md → D2
@@ -29,150 +22,7 @@ import { drainTicketJobs, finishRuns, move, newTask, seedTicketWork, type Ticket
 // Restart the person pressed answers with the first, unless the message was
 // edited since. Everything else is refused with nothing written.
 //
-// Every turn is admitted as chat ingress admits it (`recordHandledChatIngress`:
-// a manual trigger and a `conversation_message` delivery naming the message
-// and its sender), every Restart as `POST /api/runs/:id/restart` admits it
-// (a `run_restart` delivery naming who pressed it), and every anchor is
-// resolved and persisted as run setup does.
-
-/** A conversation the person talks to an agent in. */
-type Room = { agentId: string; channelId: string; threadId: string; projectId: string | null }
-
-type Turn = Room & { context: BuiltinToolRuntimeContext; messageId: string; runId: string; userId: string;
-  actorContext: AuthorizedActionContext }
-
-const rawActor = (s: TicketWorkSeed, userId: string, room: Room) => AuthorizedActionContextSchema.parse({
-  actor: { actorId: userId, actorType: 'user', roles: ['member'] },
-  actionContext: { agentId: room.agentId, channelId: room.channelId, effectiveUserId: userId, requestId: randomUUID(),
-    teamId: s.teamId, threadId: room.threadId },
-  tenant: { channelId: room.channelId, organizationId: s.organizationId, teamId: s.teamId },
-})
-
-/** The tools' view of a run: the person whose turn is open, and who pressed Restart if anyone did. */
-const toolContext = (prisma: PrismaClient, s: TicketWorkSeed, turn: Omit<Turn, 'context'>,
-  resumedByUserId?: string): BuiltinToolRuntimeContext => {
-  // The person's own turn is open on the run, as `openRunRequestedReads` opens it.
-  const consumedSources = createConsumedSourceSink()
-  consumedSources.openRequestedReads({ messageId: turn.messageId, scopeKeys: new Set(), userId: turn.userId })
-  return {
-    actorContext: turn.actorContext,
-    agentId: turn.agentId,
-    agentKind: 'shared',
-    channel: { id: turn.channelId, organizationId: s.organizationId, projectId: turn.projectId },
-    consumedSources,
-    ledgerIdentity: null,
-    prisma,
-    realtimeTransport: { publishWs: async () => undefined },
-    run: { id: turn.runId, interactive: true, messageId: turn.messageId, threadId: turn.threadId,
-      ...(resumedByUserId ? { resumedByUserId } : {}) },
-    runContext: {},
-    toolCallId: randomUUID(),
-  } as unknown as BuiltinToolRuntimeContext
-}
-
-/**
- * The person types a message in `room` and the run it starts is running.
- * `admit: false` leaves it without chat ingress: automation's shape.
- */
-const typedTurn = async (prisma: PrismaClient, s: TicketWorkSeed, room: Room, input: {
-  words: string
-  userId?: string
-  /** The card or message the person replied under. */
-  rootMessageId?: string
-  /** An earlier exchange Jev placed a top-level message's answer under. */
-  earlierThreadRoot?: string
-  restricted?: boolean
-  admit?: boolean
-}): Promise<Turn> => {
-  const userId = input.userId ?? s.editorId
-  const message = await prisma.message.create({ data: {
-    threadId: room.threadId, role: 'user', userId, content: input.words,
-    metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP }, rootMessageId: input.rootMessageId ?? null,
-  }, select: { id: true, rootMessageId: true } })
-  if (input.restricted) {
-    await prisma.messageBasisScope.create({ data: { messageId: message.id, organizationId: s.organizationId,
-      scopeType: 'project', scopeId: randomUUID() } })
-  }
-  const run = await prisma.run.create({ data: { agentId: room.agentId, threadId: room.threadId, status: 'running',
-    triggerMessageId: message.id } })
-  const task = await prisma.task.create({ data: { agentId: room.agentId, organizationId: s.organizationId,
-    runId: run.id, title: `run ${run.id.slice(0, 8)}` } })
-  const admit = input.admit ?? true
-  const actorContext = admit
-    ? await prepareLocalFixtureActor(prisma, rawActor(s, userId, room))
-    : rawActor(s, userId, room)
-  if (admit) {
-    const payload = RunExecuteJobPayloadSchema.parse({ actorContext, agentId: room.agentId, interactive: true,
-      messageId: message.id, runId: run.id, taskId: task.id, threadId: room.threadId })
-    await prisma.$transaction((tx) => recordHandledChatIngress(tx, payload, room.channelId, input.words))
-  }
-  await persistResolvedReplyAnchor(prisma, run.id, resolveReplyRootMessageId(message, null, null,
-    input.earlierThreadRoot))
-  const turn = { ...room, actorContext, messageId: message.id, runId: run.id, userId }
-  return { ...turn, context: toolContext(prisma, s, turn) }
-}
-
-/**
- * Restart pressed on a finished turn, as `restartRun` admits it: a
- * `run_restart` receipt by the presser naming the run it replays, and a new
- * run of the same message keeping its anchor. `claimedPresser` is who the
- * queued job says pressed it.
- */
-const restartOf = async (prisma: PrismaClient, s: TicketWorkSeed, turn: Turn, presserId: string,
-  claimedPresser = presserId): Promise<Turn> => {
-  const original = await prisma.run.update({ where: { id: turn.runId }, data: { status: 'completed' } })
-  const presser = await prepareLocalFixtureActor(prisma, rawActor(s, presserId, turn))
-  const successorId = randomUUID()
-  const receipt = await prisma.$transaction((tx) => recordManualStartDelivery(tx, presser,
-    { agentId: turn.agentId }, { kind: 'run_restart', actionKey: successorId, subjectId: turn.runId }))
-  await prisma.run.create({ data: { id: successorId, triggerDeliveryId: receipt.triggerDeliveryId,
-    agentId: turn.agentId, threadId: turn.threadId, status: 'running', triggerMessageId: turn.messageId,
-    restartOfRunId: turn.runId, replyRootMessageId: original.replyRootMessageId } })
-  const next = { ...turn, runId: successorId }
-  return { ...next, context: toolContext(prisma, s, next, claimedPresser) }
-}
-
-/** The work's "Started work" card, as the started job wrote it, and the conversation it is in. */
-const cardOf = async (prisma: PrismaClient, workId: string) => {
-  const card = await prisma.message.findFirstOrThrow({
-    where: { metadata: { path: ['ticketWorkStarted', 'workId'], equals: workId } },
-    select: { id: true, threadId: true, agentId: true, thread: { select: { channel: { select: {
-      id: true, projectId: true } } } } },
-  })
-  const room: Room = { agentId: card.agentId!, channelId: card.thread.channel.id, threadId: card.threadId,
-    projectId: card.thread.channel.projectId }
-  return { id: card.id, room }
-}
-
-const userRows = (prisma: PrismaClient, threadId: string) =>
-  prisma.message.findMany({ where: { threadId, role: 'user' }, orderBy: { createdAt: 'asc' } })
-
-const send = (turn: Turn, conversation: string) =>
-  runAgentConversationSendTool(turn.context, { conversation, message: 'model words, never used' })
-
-/** Ticket work started by the editor moving it, with its card in the editor's DM with the agent. */
-const startedWork = async (prisma: PrismaClient, s: TicketWorkSeed, seen: Set<string>, title: string) => {
-  const task = await newTask(prisma, s, { title })
-  await move(prisma, s, task.id, s.columns.inProgress)
-  await drainTicketJobs(prisma, s, seen)
-  const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
-  await finishRuns(prisma, work.threadId)
-  return { work, card: await cardOf(prisma, work.id) }
-}
-
-/** A second editor of the board, in the same team. */
-const colleagueOf = async (prisma: PrismaClient, s: TicketWorkSeed) => {
-  const user = await prisma.user.create({ data: { displayName: 'Colleague',
-    email: `ticket-work-colleague-${randomUUID()}@example.test` } })
-  await prisma.organizationMember.create({ data: { organizationId: s.organizationId, userId: user.id, role: 'member' } })
-  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: user.id } })
-  await prisma.projectMember.create({ data: { projectId: s.projectId, userId: user.id } })
-  return user.id
-}
-
-const NOT_OWN = /Only a message the person typed to you on their own turn/
-const WROTE_AGAIN = /wrote to you more than once in this turn.*Ask them which one to pass on, or point them to the ticket/
-const EDITED = /An earlier version of their message was already passed on.*correction belongs on the ticket/
+// Turns are taken as `ticket-steer-fixture.ts` describes.
 
 runDatabaseTest('the person\'s own typed message is their steer, from a shared agent\'s DM and a private agent\'s home; '
   + 'the model\'s words never are', async (t) => {
@@ -350,9 +200,9 @@ runDatabaseTest('a Restart the person pressed answers with its first steer; an e
   // They edit the message, then the turn runs again: the correction belongs on the ticket.
   await prisma.message.update({ where: { id: turn.messageId }, data: { content: 'production, please' } })
   assert.match((await send(restarted, work.threadId)).outputPreview, EDITED)
-  // Deleted is no different.
+  // Deleted: the message is no longer theirs to pass on, so the turn is not theirs either; nothing is sent.
   await prisma.message.update({ where: { id: turn.messageId }, data: { deletedAt: new Date() } })
-  assert.match((await send(restarted, work.threadId)).outputPreview, EDITED)
+  assert.match((await send(restarted, work.threadId)).outputPreview, NOT_OWN)
   assert.equal(await rows(), 1)
 
   // Somebody else pressed Restart, whatever the queued job claims: not the person's turn.

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 
@@ -193,10 +194,11 @@ runDatabaseTest('the move is offered only on a turn its tool would admit', async
       config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
     const message = await prisma.message.create({ data: { threadId: own.id, role: 'user', userId: seed.personId,
       content: 'Hello' } })
-    const note = async (turn: { agentCredentialId?: string; resumedByUserId?: string }) => {
+    const note = async (turn: { agentCredentialId?: string; resumedByUserId?: string; replays?: boolean }) => {
       const sink = { add: () => undefined, assembled: () => ({ add: () => undefined }) }
       return await runConversationFacts(prisma, { agent: { id: seed.agentId }, channel: { id: seed.dmId },
-        run: { threadId: own.id, triggerId: null, delegationInvocationId: null }, consumedSources: sink,
+        run: { threadId: own.id, triggerId: null, delegationInvocationId: null,
+          ...(turn.replays ? { restartOfRunId: randomUUID() } : {}) }, consumedSources: sink,
         replyRootMessageId: null } as never, {
         payload: { interactive: true, messageId: message.id,
           ...(turn.resumedByUserId ? { resumedByUserId: turn.resumedByUserId } : {}),
@@ -208,7 +210,10 @@ runDatabaseTest('the move is offered only on a turn its tool would admit', async
     }
     assert.match(await note({}), /agent_conversation_move/)
     assert.match(await note({ resumedByUserId: seed.personId }), /agent_conversation_move/)
-    for (const refused of [{ agentCredentialId: seed.chatId }, { resumedByUserId: seed.teammateId }]) {
+    // A Restart or Continue the person pressed is theirs; one with nobody named as pressing it is not.
+    assert.match(await note({ replays: true, resumedByUserId: seed.personId }), /agent_conversation_move/)
+    for (const refused of [{ agentCredentialId: seed.chatId }, { resumedByUserId: seed.teammateId },
+      { replays: true }]) {
       const text = await note(refused)
       assert.match(text, /Weekly review/, 'it still hears what reports here')
       assert.doesNotMatch(text, /agent_conversation_move/, JSON.stringify(refused))

@@ -6,24 +6,26 @@ import {
 } from '@nessie/team-admin/agent-source-conversation'
 import { z } from 'zod'
 
-import { isPersonsOwnTurn, loadTurnMessages } from '../project-operator-admission.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveLiveActingMember, resolveRunTeamId } from './access.js'
 import { postConversationCard } from './agent-conversations.js'
+import { personsOwnChatTurn } from './own-chat-turn.js'
 
 /**
  * `agent_conversation_move` — "move this to another conversation"
  * (docs/plans/2026-12-17-agent-conversation-organisation.md → D3, Doors). The
  * same request `POST /api/v1/agents/threads/:threadId/move-updates` makes
- * (`requestConversationMove`), on the DM person's own live turn only: not a
- * continuation somebody else resumed, not a trigger, delegation or handoff,
- * not a confined run, not a program connected over MCP posting as the person.
- * Whether the person asked for a move is the model's judgement; this handler
- * only checks who is asking and where.
+ * (`requestConversationMove`), on the DM person's own live turn only
+ * (`personsOwnChatTurn`, the rule the ticket steer reads too): not a
+ * continuation or Restart somebody else pressed, not a trigger, delegation or
+ * handoff, not a confined run, not a program connected over MCP posting as the
+ * person. Whether the person asked for a move is the model's judgement; this
+ * handler only checks who is asking and where.
  */
 
 const UUID = z.string().trim().uuid()
-const InputSchema = z.object({
+/** The tool's input, exported for the evaluation's grader to read calls by. */
+export const AgentConversationMoveInputSchema = z.object({
   conversation: UUID.optional(),
   to: z.union([z.literal('new'), UUID]),
   title: z.string().trim().min(1).max(200).optional(),
@@ -56,33 +58,19 @@ const REFUSALS: Record<ConversationMoveRequestRefusal, string> = {
 }
 
 /**
- * Whether this run is the DM person's own live turn, read from the run's own
- * rows. A program connected over MCP posts as the person
- * (`actionContext.agentCredentialId`), so it is refused by that fact. Every
- * message the turn answers is checked: the job's batch and any a drain folded
- * in since (`drainedMessageIds`), as `dev-build-tools.ts` does.
+ * What the tool asks to move, and the key of that request: one move per
+ * message and arguments, so a restarted call finds the first one's receipt.
+ * The same updates named in another order, or twice, are the same request.
  */
-const isOwnLiveTurn = async (context: BuiltinToolRuntimeContext): Promise<boolean> => {
-  const { actor, actionContext } = context.actorContext
-  const runContext = context.runContext
-  if (!runContext || context.run.interactive !== true || actor.actorType !== 'user') return false
-  if (actionContext.purpose || actionContext.agentCredentialId
-    || (actionContext.effectiveUserId && actionContext.effectiveUserId !== actor.actorId)) {
-    return false
-  }
-  if (runContext.run.delegationInvocationId || runContext.emailTriggerReply || runContext.sentryTriageScope) {
-    return false
-  }
-  const run = await context.prisma.run.findUnique({ where: { id: context.run.id },
-    select: { continuationOfRunId: true, restartOfRunId: true, triggerMessageId: true, drainedMessageIds: true } })
-  if (!run) return false
-  const batchMessageIds = [...new Set([context.run.messageId, ...run.drainedMessageIds,
-    ...(context.run.batchMessageIds ?? [])])]
-  return isPersonsOwnTurn({
-    actorId: actor.actorId, batchMessageIds, messageId: context.run.messageId,
-    messages: await loadTurnMessages(context.prisma, batchMessageIds),
-    resumedByUserId: context.run.resumedByUserId ?? null, run, threadId: context.run.threadId,
-  })
+export const moveRequestOf = (
+  messageId: string,
+  threadId: string,
+  args: { conversation?: string; to: string; title?: string; sources?: string[] },
+) => {
+  const from = args.sources ? { sourceIds: [...new Set(args.sources)].sort() }
+    : { threadId: args.conversation ?? threadId }
+  const to = args.to === 'new' ? 'new' as const : { threadId: args.to }
+  return { from, to, requestKey: `tool:${messageId}:${JSON.stringify([from, to, args.title ?? null])}` }
 }
 
 /** The unique-id conflict of a card a concurrent call of the same message already wrote. */
@@ -127,13 +115,13 @@ export const runAgentConversationMoveTool = async (
   context: BuiltinToolRuntimeContext,
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
-  const args = InputSchema.parse(input)
+  const args = AgentConversationMoveInputSchema.parse(input)
   if (args.sources && args.conversation) throw new Error(BOTH_FROMS)
   const runContext = context.runContext
-  if (!runContext || !await isOwnLiveTurn(context)) throw new Error(NOT_LIVE)
+  const personId = context.actorContext.actor.actorId
+  if (!runContext || (await personsOwnChatTurn(context, personId)).kind !== 'own') throw new Error(NOT_LIVE)
   // The run's own room must be this agent's DM with the person asking.
   const room = await loadAgentDirectRoom(context.prisma, context.channel.id)
-  const personId = context.actorContext.actor.actorId
   if (!room || room.agentId !== context.agentId || room.personUserId !== personId
     || room.organizationId !== context.channel.organizationId || room.teamId !== resolveRunTeamId(context)) {
     throw new Error(NOT_LIVE)
@@ -141,14 +129,11 @@ export const runAgentConversationMoveTool = async (
   const member = await resolveLiveActingMember(context)
   if (member.userId !== personId || member.teamId !== room.teamId) throw new Error(NOT_LIVE)
 
-  const from = args.sources ? { sourceIds: args.sources } : { threadId: args.conversation ?? context.run.threadId }
-  const to = args.to === 'new' ? 'new' as const : { threadId: args.to }
+  const { from, to, requestKey } = moveRequestOf(context.run.messageId, context.run.threadId, args)
   const outcome = await requestConversationMove(context.prisma, {
     actor: { organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
       isOrganizationAdmin: member.isOrganizationAdmin, uoaMembershipVerified: member.uoaMembershipVerified === true },
-    from, to, title: args.title,
-    // One move per message and arguments: a restarted call finds the first one's receipt.
-    requestKey: `tool:${context.run.messageId}:${JSON.stringify([from, to, args.title ?? null])}`,
+    from, to, title: args.title, requestKey,
     room: { channelId: room.channelId, agentId: room.agentId },
     audit: { actorType: 'user', actorId: personId, requestId: context.actorContext.actionContext.requestId,
       via: 'agent_tool' },

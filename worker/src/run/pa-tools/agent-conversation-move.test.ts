@@ -1,16 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { PERSON_MESSAGE_AUTHORSHIP } from '@nessie/schemas'
+import { MESSAGE_POSTED_BY_METADATA_KEY, MESSAGE_POSTED_BY_PROGRAM, PERSON_MESSAGE_AUTHORSHIP } from '@nessie/schemas'
 
+import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { runAgentConversationMoveTool } from './agent-conversation-move.js'
+import { moveRequestOf, runAgentConversationMoveTool } from './agent-conversation-move.js'
 
 /**
- * `agent_conversation_move` runs on the DM person's own live turn only. Every
- * other kind of run is refused before anything is read about the room or
- * written: the database fake answers only the two reads the turn check makes,
- * so reaching the move itself fails the test.
+ * `agent_conversation_move` runs on the DM person's own live turn only
+ * (`personsOwnChatTurn`, shared with the ticket steer). Every other kind of run
+ * is refused before anything is read about the room or written: the database
+ * fake answers only the reads the turn check makes, so reaching the move
+ * itself fails the test. The real rows are exercised in
+ * `worker/test/db/own-chat-turn.test.ts`.
  */
 
 const PERSON = '11111111-1111-4111-8111-111111111111'
@@ -21,6 +24,8 @@ const RUN = '55555555-5555-4555-8555-555555555555'
 const AGENT = '66666666-6666-4666-8666-666666666666'
 const OTHER_AGENT = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const CHANNEL = '77777777-7777-4777-8777-777777777777'
+const MANUAL_TRIGGER = 'ffffffff-ffff-4fff-8fff-ffffffffffff'
+const DELIVERY = 'abababab-abab-4bab-8bab-abababababab'
 const ORG = '88888888-8888-4888-8888-888888888888'
 const TEAM = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const OTHER_TEAM = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
@@ -39,6 +44,8 @@ type Overrides = {
   author?: string
   agentCredentialId?: string
   drainedMessageIds?: string[]
+  /** The drained messages, or else the turn's own, were posted by a connected program. */
+  byProgram?: boolean
   room?: { person: string; agent: string; team: string }
 }
 
@@ -49,17 +56,40 @@ const roomRow = (room: { person: string; agent: string }) => ({
   members: [{ userId: room.person }], agentBindings: [{ agentId: room.agent, agent: { deletedAt: null } }],
 })
 
+/** The run's lineage as `readTurnChain` reads it: the person's own chat message delivery, one run deep. */
+const chainRow = (row: NonNullable<Overrides['runRow']>, drainedMessageIds: string[]) => ({
+  id: RUN, agentId: AGENT, threadId: THREAD, triggerMessageId: row.triggerMessageId, triggerId: MANUAL_TRIGGER,
+  triggerDeliveryId: DELIVERY, restartOfRunId: row.restartOfRunId, continuationOfRunId: row.continuationOfRunId,
+  principalUserId: null, drainedMessageIds, cycle: false, deliverySource: 'explicit_human_start',
+  deliveryStatus: 'delivered', deliveryTriggerId: MANUAL_TRIGGER, deliveryKind: 'conversation_message',
+  deliverySubjectId: MESSAGE, deliveryActorId: PERSON, deliveryThreadId: THREAD,
+})
+
 const contextFor = (overrides: Overrides = {}) => {
   const reads: string[] = []
-  const turn = [MESSAGE, ...overrides.drainedMessageIds ?? []]
+  const drained = overrides.drainedMessageIds ?? []
+  const turn = [MESSAGE, ...drained]
   const room = overrides.room
+  const runRow = overrides.runRow ?? { continuationOfRunId: null, restartOfRunId: null, triggerMessageId: MESSAGE }
+  // `author` and `byProgram` mark the turn's own message, or with drained messages those alone.
+  const marked = (index: number) => index > 0 || turn.length === 1
+  const posted = { [MESSAGE_POSTED_BY_METADATA_KEY]: MESSAGE_POSTED_BY_PROGRAM }
   const prisma = new Proxy({
-    run: { findUnique: async () => { reads.push('run'); return { drainedMessageIds: overrides.drainedMessageIds ?? [],
-      ...overrides.runRow ?? { continuationOfRunId: null, restartOfRunId: null, triggerMessageId: MESSAGE } } } },
-    // `author` writes the turn's own message, or with drained messages those alone.
+    // The run row answers the turn check's filter: its own message, and no delegation.
+    run: { findFirst: async ({ where }: { where: { triggerMessageId: string; delegationInvocationId: null } }) => {
+      reads.push('run')
+      const matches = runRow.triggerMessageId === where.triggerMessageId
+        && (overrides.delegationInvocationId ?? null) === where.delegationInvocationId
+      return matches ? { ...runRow, replyRootMessageId: null } : null
+    } },
+    $queryRaw: async () => { reads.push('turnChain'); return [chainRow(runRow, drained)] },
+    taskEvent: { findMany: async () => { reads.push('taskEvent'); return [] } },
+    runSteeringInput: { count: async () => { reads.push('runSteeringInput'); return 0 } },
     message: { findMany: async () => { reads.push('message'); return turn.map((id, index) => ({ id, threadId: THREAD,
-      role: 'user', userId: index === 0 && turn.length > 1 ? PERSON : overrides.author ?? PERSON, deletedAt: null,
-      metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP } })) } },
+      role: 'user', userId: marked(index) ? overrides.author ?? PERSON : PERSON, deletedAt: null,
+      metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP,
+        ...(overrides.byProgram && marked(index) ? posted : {}),
+      } })) } },
     ...room ? {
       channel: { findFirst: async () => { reads.push('channel'); return roomRow(room) } },
       project: { findUnique: async () => { reads.push('project'); return { teamId: room.team, teams: [] } } },
@@ -70,8 +100,12 @@ const contextFor = (overrides: Overrides = {}) => {
       throw new Error(`the refusal read prisma.${String(key)}`)
     },
   })
+  // The person's own turn is open on the run, as `openRunRequestedReads` opens it.
+  const consumedSources = createConsumedSourceSink()
+  consumedSources.openRequestedReads({ messageId: MESSAGE, scopeKeys: new Set(), userId: PERSON })
   const context = {
     prisma,
+    consumedSources,
     agentId: AGENT,
     agentKind: 'shared',
     channel: { id: CHANNEL, organizationId: ORG, owningTeamId: TEAM },
@@ -107,6 +141,9 @@ const NOT_LIVE_RUNS: Array<[string, Overrides]> = [
   ['a program connected over MCP posting as the person', { agentCredentialId: '99999999-9999-4999-8999-999999999990' }],
   ['a turn that folded in a message somebody else wrote', { drainedMessageIds: [SOMEONE_ELSE],
     author: SOMEONE_ELSE }],
+  ['a turn a connected program started by posting in the person\'s name', { byProgram: true }],
+  ['a turn that folded in a message a connected program posted in the person\'s name',
+    { drainedMessageIds: [SOMEONE_ELSE], byProgram: true }],
 ]
 
 for (const [name, overrides] of NOT_LIVE_RUNS) {
@@ -121,7 +158,7 @@ for (const [name, overrides] of NOT_LIVE_RUNS) {
 test('the person\'s own live turn gets past the turn check', async () => {
   const { context, reads } = contextFor()
   await assert.rejects(runAgentConversationMoveTool(context, { to: 'new' }), /the refusal read prisma\./)
-  assert.deepEqual(reads.sort(), ['message', 'run'])
+  assert.deepEqual(reads.sort(), ['message', 'run', 'runSteeringInput', 'taskEvent', 'turnChain'])
 })
 
 test('the arguments are checked before anything is read', async () => {
@@ -152,5 +189,15 @@ for (const [name, room] of WRONG_ROOMS) {
 test('the person\'s own DM with this agent gets past the room checks', async () => {
   const { context, reads } = contextFor({ room: { person: PERSON, agent: AGENT, team: TEAM } })
   await assert.rejects(runAgentConversationMoveTool(context, { to: 'new' }), /no selected team in this organisation/)
-  assert.deepEqual(reads.sort(), ['channel', 'message', 'project', 'run'])
+  assert.deepEqual(reads.sort(),
+    ['channel', 'message', 'project', 'run', 'runSteeringInput', 'taskEvent', 'turnChain'])
+})
+
+test('the updates named in another order, or twice, are the same move request', () => {
+  const [a, b] = [OTHER_AGENT, OTHER_TEAM]
+  const key = (sources: string[]) => moveRequestOf(MESSAGE, THREAD, { to: 'new', sources }).requestKey
+  assert.equal(key([a, b]), key([b, a]))
+  assert.equal(key([a, b, a]), key([b, a]))
+  assert.notEqual(key([a]), key([a, b]))
+  assert.deepEqual(moveRequestOf(MESSAGE, THREAD, { to: 'new', sources: [b, a, b] }).from, { sourceIds: [a, b].sort() })
 })
