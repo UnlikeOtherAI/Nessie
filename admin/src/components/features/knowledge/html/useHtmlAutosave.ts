@@ -38,7 +38,7 @@ type Options = {
  * A version somebody else saved is taken the moment it arrives. Whatever the
  * person typed since their own last save goes on top of it when the two
  * changes are apart (`html-merge.ts`), and the person's own words stand when
- * they meet: the other version stays in the history.
+ * they meet, saving pauses until the person resolves the overlapping changes.
  */
 export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version }: Options) => {
   const [draft, setDraft] = useState(version.text)
@@ -49,6 +49,8 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
   // Counts the times this hook, not the person typing, replaced the code.
   const [revision, setRevision] = useState(0)
   const [conflict, setConflict] = useState(false)
+  const [previewConflict, setPreviewConflict] = useState<string | null>(null)
+  const previewEdit = useRef<string | null>(null)
   if (seen !== versionKey) {
     setSeen(versionKey)
     if (base !== version.text) {
@@ -77,7 +79,7 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
     const html = text.current
     const from = head.current
     const sealOnly = patch.seal && open.current === fileRevisionKey(from)
-    if (handlers.current.conflict || !save || (html === from.text && !sealOnly)) return false
+    if (previewEdit.current !== null || handlers.current.conflict || !save || (html === from.text && !sealOnly)) return false
     try {
       const saved = await save(html, from.id, patch.seal === true, from.draftRevision ?? 0)
       head.current = { ...saved, text: html }
@@ -104,6 +106,7 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
   const change = useCallback((next: string) => {
     text.current = next
     setDraft(next)
+    if (previewEdit.current !== null) return
     setConflict(false)
     saveAfterRest({}, HTML_REST_MS)
   }, [saveAfterRest])
@@ -119,10 +122,23 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
     const last = lastPageText.current
     if (edited === null || last === null || edited === last) return
     lastPageText.current = edited
-    const next = mergeTextEdits(last, edited, text.current) ?? edited
+    const next = previewEdit.current === null ? mergeTextEdits(last, edited, text.current) : null
+    if (next === null) {
+      previewEdit.current = edited
+      setPreviewConflict(edited)
+      setConflict(true)
+      return
+    }
     text.current = next
     setDraft(next)
     setRevision((count) => count + 1)
+    save({})
+  }, [save])
+  const resolvePreviewConflict = useCallback(() => {
+    previewEdit.current = null
+    handlers.current.conflict = false
+    setPreviewConflict(null)
+    setConflict(false)
     save({})
   }, [save])
   const endPageEdit = useCallback(() => { lastPageText.current = null }, [])
@@ -135,5 +151,5 @@ export const useHtmlAutosave = ({ canEdit, onConflict, onSave, onSaved, version 
 
   // Typed here and not yet saved: the page's own tools leave the file alone until it is.
   const pending = draft !== base
-  return { change, conflict, draft, endPageEdit, flush, pending, retry, revision, startPageEdit, state, takePageEdit }
+  return { change, conflict, draft, endPageEdit, flush, pending, previewConflict, resolvePreviewConflict, retry, revision, startPageEdit, state, takePageEdit }
 }

@@ -106,7 +106,7 @@ export const FileNodeViewer = ({
   const documentPreview = !workbookFile && !version?.sourceContentHash
     && (documentKind === 'docx' || documentKind === 'document'
       || previewKind === null && !isArchiveFilename(page.title))
-  const readableFile = useDocumentContentController(page.id, version?.id, documentPreview)
+  const readableFile = useDocumentContentController(page.id, version?.id, version?.draftRevision, documentPreview)
   // A `.md` file node is a document that happens to be stored as a file — a
   // streamed document saves exactly this way — so it renders as markdown
   // through the message renderer (not TipTap, which owns *editing* documents).
