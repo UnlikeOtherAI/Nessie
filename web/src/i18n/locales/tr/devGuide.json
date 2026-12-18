@@ -160,7 +160,7 @@
       "Bir makine: <strong>Availability</strong> (Kullanılabilirlik) altında makinenin ne olduğunu, kodlama oturumları ve derlemeler için saatleri, <strong>Sessions at once</strong> (Aynı anda oturum) ve <strong>Lend to the team</strong> (Ekibe ödünç ver) ayarlarını yapın ya da <strong>Pause all work</strong> (Tüm işi duraklat) veya <strong>Resume work</strong> (İşi sürdür) düğmesine basın. Her seçim yaptığınız anda kaydedilir. Saatler, günlerin altında gösterilen saat dilimini kullanır."
     ],
     "pages": "Bir makinenin <strong>Monitor</strong> (İzleme) ve <strong>Sessions</strong> (Oturumlar) sekmeleri, <strong>Machines</strong> altındaki <strong>Live load</strong> (Canlı yük), <strong>Failing CI</strong> (Başarısız CI) ve Nessie Computer’ın kendi çalıştırdığı bir oturum, uygulamada tarayıcının gösterdiği sayfaların aynısı olarak açılır. Geri sizi bulunduğunuz yere döndürür. Yatay tutulan bir telefon Dev’in tamamını sayfalar olarak gösterir. Görevler, makineler ve bunları kimin değiştirebileceği tarayıcıdakiyle aynıdır.",
-    "android": "Android’de uygulama Dev’i tarayıcıyla aynı sayfalar olarak gösterir."
+    "android": "Android’de Diğer’i açın ve Dev’i seçerek iş kayıtlarını inceleyin, oturum günlüklerini okuyun veya bir bilgisayarın kullanılabilirliğini değiştirin."
   },
   "words": {
     "title": "Sözcüklerin anlamı",

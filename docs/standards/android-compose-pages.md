@@ -58,3 +58,40 @@ carry the owner and are ignored after retirement.
   `packages/mobile-ui/android`. The host supplies NessieTheme and system insets.
   The production module and the standalone device fixture compile the same screen files.
   Keep Expo imports in the host modules.
+
+## Launch and the hosted shell
+
+The v2 capability in the shell selects Compose routes. Older installations keep
+the v1 matcher. The bridge owns navigation history and validates each route
+against the current document, team generation and owner. A route grant alone
+does not hide the hosted page. A matching Compose frame must acknowledge it.
+Opening a sheet keeps the matching parent mounted underneath it.
+
+On a returning Android launch, show the local Channels menu first. Loading its
+small copy catalogue and reading the private launch cache require no network.
+The cache contains labels and route references, never credentials or message
+bodies. A tap is an intent to navigate. Resolve it against the current account,
+team and live directory before opening the channel. A failed native launch
+hands control back to the hosted shell. An explicit link can wake it immediately.
+
+Use the private draft store to record uncertain writes before sending. Scope
+each receipt to the origin, account, organisation, team and destination. Restore
+the frozen payload or look up the server action before creating a new request.
+For Mail, check the action ID, provider and connection before accepting its
+status. A confirmed undo releases the receipt and rotates the request keys.
+
+## Android verification
+
+The small APK under `mobile/test/android-pages/device` runs production Compose
+screens against local responses. It cannot verify the Expo or WebView handoff.
+Use `mobile/test/android-pages/build-emulator.mjs` in a clean Builderella capture
+with the pinned Kelpie checkout to test that handoff. This build uses a bundled
+JS runtime, a test signing key and a loopback Admin origin. Never distribute it.
+
+For a local test account, run `mobile/test/tablet-native/server.mjs` with
+`TABLET_NATIVE_ADMIN_DIST` set to the checked Admin bundle, `CLIENTS_NATIVE_FIXTURE=1`
+and `ANDROID_CHANNELS_FIXTURE=1`. Reverse emulator port 6517 to the same host port.
+Set `ANDROID_DOCUMENT_DELAY_MS` to delay document navigation or
+`ANDROID_TICKET_GATE=denied` to verify read-only rooms and replies even when
+the agent conversation endpoint returns 404. These switches only affect the
+loopback fixture. Verify launch and authenticated navigation separately.

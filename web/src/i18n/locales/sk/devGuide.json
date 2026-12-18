@@ -160,7 +160,7 @@
       "Stroj: v časti <strong>Dostupnosť</strong> nastavte, čo stroj je, hodiny pre programátorské relácie a zostavy, <strong>Relácie naraz</strong> a <strong>Požičať tímu</strong>, alebo stlačte <strong>Pozastaviť všetku prácu</strong> alebo <strong>Obnoviť prácu</strong>. Každá voľba sa uloží hneď, ako ju urobíte. Hodiny používajú časové pásmo zobrazené pod dňami."
     ],
     "pages": "Karty <strong>Monitor</strong> a <strong>Relácie</strong> stroja, <strong>Zaťaženie naživo</strong> v časti <strong>Stroje</strong>, <strong>Zlyhávajúce CI</strong> a relácia, ktorú Nessie Computer spúšťa sám, sa v aplikácii otvoria ako tie isté stránky, aké zobrazuje prehliadač. Tlačidlo Späť vás vráti tam, kde ste boli. Telefón držaný nabok zobrazí celé Dev ako stránky. Tikety, stroje a to, kto ich môže meniť, sú rovnaké ako v prehliadači.",
-    "android": "V aplikácii pre Android sa Dev zobrazuje ako tie isté stránky ako v prehliadači."
+    "android": "V Androide otvorte Viac a vyberte Dev. Môžete si pozrieť tikety, prečítať záznamy relácií a zmeniť dostupnosť počítača."
   },
   "words": {
     "title": "Čo znamenajú slová",

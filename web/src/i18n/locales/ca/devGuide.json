@@ -160,7 +160,7 @@
       "Una màquina: a <strong>Availability</strong>, defineix què és la màquina, les hores per a sessions de programació i compilacions, <strong>Sessions at once</strong> i <strong>Lend to the team</strong>, o prem <strong>Pause all work</strong> o <strong>Resume work</strong>. Cada canvi es desa quan el fas. Les hores usen el fus horari que es mostra sota els dies."
     ],
     "pages": "Les pestanyes <strong>Monitor</strong> i <strong>Sessions</strong> d’una màquina, <strong>Live load</strong> a <strong>Machines</strong>, <strong>Failing CI</strong> i una sessió que Nessie Computer executa ell mateix s’obren dins l’aplicació com les mateixes pàgines que mostra el navegador. Enrere et porta on eres. Un telèfon en horitzontal mostra tot Dev com a pàgines. Els tiquets, les màquines i qui els pot canviar són els mateixos que al navegador.",
-    "android": "A Android, l’aplicació mostra Dev com les mateixes pàgines que el navegador."
+    "android": "A Android, obriu Més i trieu Dev per consultar els tiquets, llegir els registres de les sessions o canviar la disponibilitat d’una màquina."
   },
   "words": {
     "title": "Què volen dir les paraules",
