@@ -1,13 +1,13 @@
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import type { T3SessionRow, T3ThreadOrganize, T3ThreadOrganizeError, T3ThreadOrganizeResult } from '@nessie/schemas'
-import { DevT3Error, DevT3Refusal, type DevT3Client } from './dev-t3-client.js'
+import { DevT3Error, DevT3Refusal, t3WorkInFlight, type DevT3Client } from './dev-t3-client.js'
 import { observeDevThread } from './dev-thread-log.js'
 
 type Page = Awaited<ReturnType<DevT3Client['read']>>
 
 export const t3ThreadWorking = (thread: Page['thread']) =>
   ['preparing', 'queued', 'starting', 'running', 'waiting'].includes(thread.status)
-    || Boolean(thread.activeRunId)
+    || Boolean(thread.activeRunId) || t3WorkInFlight(thread)
 
 export function devT3OrganizeError(error: unknown, sent = false): T3ThreadOrganizeError {
   if (error instanceof DevT3Refusal) {
