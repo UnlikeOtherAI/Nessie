@@ -7,6 +7,7 @@ import { lockTicketWorkCard } from '@nessie/team-admin/ticket-work-conversation'
 import { PERSON_MESSAGE_AUTHORSHIP, TICKET_WORK_THREAD_MESSAGE_TOPIC } from '@nessie/schemas'
 
 import { runSendMessageTool } from '../../src/run/pa-tools/message-delivery.js'
+import { messageRequest, otherRequest } from '../../src/run/execute/trigger-words.js'
 import { runDatabaseTest } from './support.js'
 import {
   CHANGED_MEANWHILE, colleagueOf, EDITED, NOT_OWN, READ_UNKNOWN, restartOf, send, setUpRun, startedWork, typedTurn,
@@ -228,8 +229,8 @@ runDatabaseTest('a Restart the person pressed answers with its first steer; an e
   assert.equal(await rows(), 1)
 })
 
-runDatabaseTest('a message edited before the run read it is passed on; one whose words changed after it was read, '
-  + 'or between the two reads, is refused, nothing written, whatever the clocks say', async (t) => {
+runDatabaseTest('a message edited before the run read it is passed on, whatever follows it; one whose words changed '
+  + 'after it was read, or between the two reads, is refused, nothing written, whatever the clocks say', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
@@ -243,7 +244,7 @@ runDatabaseTest('a message edited before the run read it is passed on; one whose
   // Edited, then the job read it and the run set up: the model judged the edited words, so they go.
   const before = await typedTurn(prisma, s, card.room, { words: 'staging, please', rootMessageId: card.id })
   await edit(before, 'production, please')
-  await setUpRun(prisma, before, 'production, please')
+  await setUpRun(prisma, before, messageRequest('production, please'))
   assert.match((await send(before, work.threadId)).outputPreview, /^Passed/)
   assert.equal((await rows()), 1)
   assert.equal((await userRows(prisma, work.threadId))[0]!.content, 'production, please')
@@ -269,14 +270,36 @@ runDatabaseTest('a message edited before the run read it is passed on; one whose
   assert.equal(await rows(), 2, 'nothing written')
 
   // Edited after the job read the request but before setup read the conversation: the prompt holds the edited
-  // turn and closes with the words the job read. Neither digest describes what the model answers, so it holds none.
+  // turn and closes with the words the job read, which the model was asked. The message no longer reads so.
   const between = await typedTurn(prisma, s, card.room, { words: 'and the dashboards', rootMessageId: card.id })
   await edit(between, 'and the runbooks')
-  const prompt = await setUpRun(prisma, between, 'and the dashboards')
+  const prompt = await setUpRun(prisma, between, messageRequest('and the dashboards'))
   assert.equal(prompt.at(-1)?.content, 'and the dashboards', 'the prompt closes with the request the job read')
-  assert.equal(between.context.runContext?.triggerContentDigest, null)
-  assert.match((await send(between, work.threadId)).outputPreview, READ_UNKNOWN)
+  assert.match((await send(between, work.threadId)).outputPreview, CHANGED_MEANWHILE)
   assert.equal(await rows(), 2, 'nothing written')
+
+  // Ticket news lands after the person's answer before the run sets up: the trigger is no longer the window's
+  // last turn, but the run was asked its words all the same, so the unchanged answer goes, once.
+  const followed = await typedTurn(prisma, s, card.room, { words: 'and the traces', rootMessageId: card.id })
+  await prisma.message.create({ data: { threadId: card.room.threadId, role: 'assistant', agentId: card.room.agentId,
+    content: 'Deploy started on staging.', rootMessageId: card.id } })
+  await setUpRun(prisma, followed, messageRequest('and the traces'))
+  assert.match((await send(followed, work.threadId)).outputPreview, /^Passed/)
+  assert.match((await send(followed, work.threadId)).outputPreview, /^Passed/)
+  assert.equal(await rows(), 3, 'passed on once')
+
+  // Asked in other words (a promptOverride): the model holds the message only as the window's turn, so that
+  // turn's words are the ones it judged and they go; with the turn outside the window, none can be told.
+  const guided = await typedTurn(prisma, s, card.room, { words: 'and the queues', rootMessageId: card.id })
+  await setUpRun(prisma, guided, otherRequest('Follow this room\'s standing guidance for the reply.'))
+  assert.match((await send(guided, work.threadId)).outputPreview, /^Passed/)
+  assert.equal((await userRows(prisma, work.threadId)).at(-1)!.content, 'and the queues')
+  assert.equal(await rows(), 4)
+  const unseen = await typedTurn(prisma, s, card.room, { words: 'and the caches', rootMessageId: card.id })
+  await setUpRun(prisma, unseen, otherRequest('Follow this room\'s standing guidance for the reply.'),
+    { triggerOutsideWindow: true })
+  assert.match((await send(unseen, work.threadId)).outputPreview, READ_UNKNOWN)
+  assert.equal(await rows(), 4, 'nothing written')
 })
 
 runDatabaseTest('a card deleted while a steer under it is being written: the steer waits for the card\'s lock '

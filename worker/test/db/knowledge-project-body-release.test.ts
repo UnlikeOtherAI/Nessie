@@ -83,7 +83,7 @@ dbTest('existing published v4 requires exact human body release; confined read a
     queueProvider: {}, realtimeTransport: {} } as unknown as ExecutionDependencies
   const setup = await prepareRunExecution(deps, payload, context, {
     deepWaterHandoffGuard: { suppressBuiltin: async () => false } as DeepWaterHandoffGuard,
-    isHandoffTurn: false, prompt: kickoff.content, trigger: { id: kickoff.id, rootMessageId: null },
+    isHandoffTurn: false, prompt: kickoff.content, messageWords: kickoff.content, trigger: { id: kickoff.id, rootMessageId: null },
   })
   assert.ok(context.emailTriggerReply)
   assert.deepEqual([...setup.resolvedToolIds].sort(),

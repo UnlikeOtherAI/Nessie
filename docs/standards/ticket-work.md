@@ -298,18 +298,23 @@ them, never the model.
   nothing is sent and the correction belongs on the ticket (a deleted message
   is no longer the person's turn, so it is refused as not their own). The
   words passed on must be the ones the model judged: run setup records a
-  digest of the trigger's words as it gives them to the model
-  (`RunContext.triggerContentDigest`, `trigger-words.ts`), only when the
-  prompt closes with the trigger's own turn by the prompt's rule
-  (`closingConversationTurn`; a message edited between the job's read of the
-  request and setup's read of the conversation closes the prompt in its
-  earlier words, so the run holds none), every crash checkpoint seals it with
-  the transcript, and a resumed run holds the checkpoint's, so a takeover
-  never vouches for words its transcript lacks. Words that differ are refused
-  as a change of mind; with no digest (that case, a trigger outside the
-  window, a run recovered from its durable view, an old checkpoint) whether
-  the words still read so cannot be checked, and the steer is refused for that
-  reason, not as an edit. Times are never compared. The
+  digest of the trigger message's words as the model was given them as the
+  request (`RunContext.triggerContentDigest`, `trigger-words.ts`). A run asked
+  in the message's own words carries the words the job read from resolution
+  to setup (`RunRequest.messageWords`) and takes their digest wherever the
+  trigger sits in the window, so ticket news landing after it changes
+  nothing; a run asked in other words (a `promptOverride`, or a kickoff the
+  platform rewrites) holds the message only as a window turn and takes that
+  turn's words, or none when the trigger is outside the window. A suffix
+  setup adds (email-reply confinement, Sentry triage) is never part of it.
+  Every crash checkpoint seals the digest with the transcript, and a resumed
+  run holds the checkpoint's, so a takeover never vouches for words its
+  transcript lacks. Words that differ, including an edit between the job's
+  read and setup's, are refused as a change of mind; with no digest (a trigger
+  outside the window of a run asked in other words, a run recovered from its
+  durable view, an old checkpoint) whether the words still read so cannot be
+  checked, and the steer is refused for that reason, not as an edit. Times
+  are never compared. The
   message is locked and read again as the steer is written; a receipt a
   concurrent call wrote meanwhile is checked as the first one is (its author,
   then the words), and an edit or deletion before anything was sent is

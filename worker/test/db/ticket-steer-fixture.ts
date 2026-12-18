@@ -14,7 +14,9 @@ import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis
 import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from '../../src/run/execute/reply-placement.js'
 import type { StoredConversationMessage } from '../../src/run/execute/conversation-types.js'
 import { buildModelPrompt } from '../../src/run/execute/prompt.js'
-import { triggerWordsDigestOf, wordsDigest } from '../../src/run/execute/trigger-words.js'
+import {
+  messageRequest, triggerWordsDigestOf, wordsDigest, type RunRequest,
+} from '../../src/run/execute/trigger-words.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { drainTicketJobs, finishRuns, move, newTask, type TicketWorkSeed } from './ticket-work-fixture.js'
@@ -27,9 +29,10 @@ import { drainTicketJobs, finishRuns, move, newTask, type TicketWorkSeed } from 
  * delivery naming the message and its sender), every Restart as
  * `POST /api/runs/:id/restart` admits it (a `run_restart` delivery naming who
  * pressed it), every Continue as a resume makes it (no delivery of its own),
- * and every anchor is resolved in memory and persisted as run setup does. Each
- * run holds the digest of the trigger's words as its setup read them when it
- * was created (`trigger-words.ts`); `setUpRun` sets a run up as `run-job.ts` does.
+ * and every anchor is resolved in memory and persisted as run setup does. A
+ * typed turn's run holds the digest of the words it was asked
+ * (`trigger-words.ts`); a Restart or Continue, and any run a test sets up with
+ * `setUpRun`, takes it as `run-job.ts` and run setup do.
  */
 
 /** A conversation the person talks to an agent in. */
@@ -44,12 +47,6 @@ const rawActor = (s: TicketWorkSeed, userId: string, room: Room) => AuthorizedAc
     teamId: s.teamId, threadId: room.threadId },
   tenant: { channelId: room.channelId, organizationId: s.organizationId, teamId: s.teamId },
 })
-
-/** The digest of the trigger's words a run's setup takes when it reads the message as it reads now. */
-const wordsReadNow = async (prisma: PrismaClient, messageId: string): Promise<string | null> => {
-  const message = await prisma.message.findFirst({ where: { id: messageId, deletedAt: null }, select: { content: true } })
-  return message ? wordsDigest(message.content) : null
-}
 
 /**
  * The tools' view of a run: the person whose turn is open, who pressed Restart
@@ -147,7 +144,7 @@ export const restartOf = async (prisma: PrismaClient, s: TicketWorkSeed, turn: T
     agentId: turn.agentId, threadId: turn.threadId, status: 'running', triggerMessageId: turn.messageId,
     restartOfRunId: turn.runId, replyRootMessageId: original.replyRootMessageId } })
   const next = { ...turn, runId: successorId }
-  return { ...next, context: toolContext(prisma, s, next, await wordsReadNow(prisma, turn.messageId), claimedPresser) }
+  return replayedRun(prisma, { ...next, context: toolContext(prisma, s, next, null, claimedPresser) })
 }
 
 /**
@@ -162,18 +159,22 @@ export const continueOf = async (prisma: PrismaClient, turn: Turn, s: TicketWork
     status: 'running', triggerMessageId: turn.messageId, triggerId: original.triggerId,
     continuationOfRunId: turn.runId, replyRootMessageId: original.replyRootMessageId } })
   const next = { ...turn, runId: successor.id }
-  return { ...next, context: toolContext(prisma, s, next, await wordsReadNow(prisma, turn.messageId), presserId) }
+  return replayedRun(prisma, { ...next, context: toolContext(prisma, s, next, null, presserId) })
 }
 
 /**
  * The run as `run-job.ts` sets it up: the request it is asked (`request`, the
- * message as the job read it before the claim), then setup reads the
- * conversation now and builds the prompt from both. Returns the prompt; the
- * run holds the trigger words that prompt closes with, by its own rule.
+ * message's words as the job read them before the claim, or other words),
+ * then setup reads the conversation now and builds the prompt from both,
+ * taking the run's trigger words by the production rule
+ * (`triggerWordsDigestOf`). `triggerOutsideWindow` leaves the trigger out of
+ * the conversation window, as a long thread does. Returns the prompt.
  */
-export const setUpRun = async (prisma: PrismaClient, turn: Turn, request: string) => {
-  const rows = await prisma.message.findMany({ where: { threadId: turn.threadId, deletedAt: null },
-    orderBy: { createdAt: 'asc' }, select: { id: true, role: true, content: true } })
+export const setUpRun = async (prisma: PrismaClient, turn: Turn, request: RunRequest,
+  options: { triggerOutsideWindow?: boolean } = {}) => {
+  const rows = await prisma.message.findMany({ where: { threadId: turn.threadId, deletedAt: null,
+    ...(options.triggerOutsideWindow ? { id: { not: turn.messageId } } : {}) },
+  orderBy: { createdAt: 'asc' }, select: { id: true, role: true, content: true } })
   const conversation: StoredConversationMessage[] = rows.map((row) => ({ ...row }))
   const context = {
     agent: { agentKind: 'shared', effort: 'medium', executionMode: 'inference', id: turn.agentId, model: null,
@@ -185,10 +186,24 @@ export const setUpRun = async (prisma: PrismaClient, turn: Turn, request: string
     run: { id: turn.runId, threadId: turn.threadId, createdAt: new Date(), replyPlacement: null },
     task: { id: 'task' },
   } as unknown as RunContext
-  const prompt = buildModelPrompt(conversation, context, request, null)
+  const prompt = buildModelPrompt(conversation, context, request.prompt, null)
   turn.context.runContext = { ...turn.context.runContext!,
-    triggerContentDigest: triggerWordsDigestOf(conversation, request, turn.messageId) }
+    triggerContentDigest: triggerWordsDigestOf(request, conversation, turn.messageId) }
   return prompt
+}
+
+/**
+ * A Restart's or Continue's new run, set up as a run is: the earlier run's
+ * reply is already in the thread after the message (`restartRun` keeps it),
+ * the job reads the message's words as they are now, and setup takes the
+ * trigger words by the production rule.
+ */
+const replayedRun = async (prisma: PrismaClient, turn: Turn): Promise<Turn> => {
+  await prisma.message.create({ data: { threadId: turn.threadId, role: 'assistant', agentId: turn.agentId,
+    content: 'On it.', rootMessageId: turn.anchor } })
+  const asked = await prisma.message.findUniqueOrThrow({ where: { id: turn.messageId }, select: { content: true } })
+  await setUpRun(prisma, turn, messageRequest(asked.content))
+  return turn
 }
 
 /** The work's "Started work" card, as the started job wrote it, and the conversation it is in. */

@@ -35,6 +35,8 @@ export const executeClaimedRun = async (
     handoffLocator: DeepWaterHandoffRunLocator | null
     deepWaterHandoffGuard: DeepWaterHandoffGuard
     prompt: string
+    /** The trigger message's own words when the run is asked in them (`RunRequest`, `trigger-words.ts`). */
+    messageWords: string | null
     /** The message the run was asked in (`prepareRunExecution`). */
     trigger: { id: string; rootMessageId: string | null; createdAt?: Date | null }
     planContext: RunPlanContext
@@ -59,6 +61,7 @@ export const executeClaimedRun = async (
     deepWaterHandoffGuard,
     isHandoffTurn: handoffLocator !== null,
     prompt,
+    messageWords: input.messageWords,
     steeringWaiting: steeringProbeOf(deps, context, steeringRequesterUserId),
     trigger: input.trigger,
   })

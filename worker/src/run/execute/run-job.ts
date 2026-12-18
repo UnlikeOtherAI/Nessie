@@ -36,6 +36,7 @@ import type { ExecutionDependencies } from './types.js'
 import { assertGlobalAgentRunPlacement } from './global-agent-placement.js'
 import { assertPrivateAgentExecutionPlacement } from './private-agent-placement.js'
 import { resolveRunKickoffPrompt } from './run-kickoff-prompt.js'
+import { messageRequest, otherRequest, type RunRequest } from './trigger-words.js'
 import { loadCrashCheckpoint } from './crash-checkpoint.js'
 import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
 import { revalidateChannelPolicyRun } from './channel-policy-admission.js'
@@ -108,7 +109,9 @@ const runJobUnderFence = async (
   context.uoaAssuranceResolver = deps.uoaAssuranceResolver
   context.humanAuthorityAdmission = deps.humanAuthorityAdmission
 
-  let prompt = payload.promptOverride ?? message.content
+  // What the run is asked: the message's own words as read here, or the override's (`trigger-words.ts`).
+  let request: RunRequest = payload.promptOverride === undefined
+    ? messageRequest(message.content) : otherRequest(payload.promptOverride)
   const state = createRunJobState()
   // Caller-owned invocation accumulator. The agent loop pushes every inference
   // invocation here live, so a run that throws mid-loop (crash/abort) still
@@ -158,7 +161,7 @@ const runJobUnderFence = async (
       && handoffMarker.kind === 'none'
     ) {
       if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) throw new IndependentRunAdmissionError()
-      await runExternalConversation(deps, payload, context, prompt)
+      await runExternalConversation(deps, payload, context, request.prompt)
       return
     }
     if (
@@ -189,7 +192,7 @@ const runJobUnderFence = async (
       state.terminalOutcome = 'cancelled'
       return
     }
-    if (context.ticketQuestionWorkId) prompt = message.content
+    if (context.ticketQuestionWorkId) request = messageRequest(message.content)
     await admitRunSkills(deps.prisma, context)
 
     if (await completeModelReplacementProbe(executionDeps, payload, context, {
@@ -201,11 +204,11 @@ const runJobUnderFence = async (
       return
     }
 
-    prompt = await resolveRunKickoffPrompt(deps.prisma, context, {
+    request = await resolveRunKickoffPrompt(deps.prisma, context, {
       actorContext: payload.actorContext,
       messageId: payload.messageId,
       metadata: message.metadata,
-      prompt,
+      request,
     }, { humanAuthority: deps.humanAuthorityAdmission, assuranceResolver: deps.uoaAssuranceResolver })
     // Only a reclaimed running turn restores its own crash snapshot or working view.
     const resumeState = claim.priorStatus === 'running'
@@ -231,7 +234,7 @@ const runJobUnderFence = async (
       channelId: context.channel.id,
       createdByActorId: payload.actorContext.actor.actorId,
       createdByActorType: payload.actorContext.actor.actorType,
-      goal: prompt,
+      goal: request.prompt,
       organizationId: context.channel.organizationId,
       runId: context.run.id,
     })
@@ -252,7 +255,7 @@ const runJobUnderFence = async (
     })
 
     state.terminalOutcome = await executeClaimedRun(deps, payload, context, {
-      funding, handoffLocator, deepWaterHandoffGuard: state.deepWaterHandoffGuard, prompt, planContext,
+      funding, handoffLocator, deepWaterHandoffGuard: state.deepWaterHandoffGuard, ...request, planContext,
       trigger: { id: payload.messageId, rootMessageId: message.rootMessageId, createdAt: message.createdAt },
       claimToken: claim.token, resumeState,
       recoverDurableView: claim.priorStatus === 'running' && !resumeState,

@@ -122,6 +122,8 @@ export const prepareRunExecution = async (
     // no routing block and no checkpoint injection.
     isHandoffTurn: boolean
     prompt: string
+    /** The trigger message's own words when the run is asked in them, else null (`RunRequest`, `trigger-words.ts`). */
+    messageWords: string | null
     /** Whether a steer the run takes is waiting (`steeringProbeOf`); absent for a run that takes none. */
     steeringWaiting?: (() => Promise<boolean>) | undefined
     /** The message the run was asked in, whose thread labels an appended prompt. */
@@ -186,6 +188,8 @@ export const prepareRunExecution = async (
   } : undefined
   const window = await loadConversation(deps.prisma, { ...reader, exchangeRootMessageId: context.replyRootMessageId })
   const conversation = window.turns
+  // The trigger's words as the model was given them as its request, which a ticket steer must still read.
+  context.triggerContentDigest = triggerWordsDigestOf(input, conversation, payload.messageId)
   const citation = conversation.find(turn => turn.investigationCitation)?.investigationCitation
   if (citation) context.investigationCitations = mergeInvestigationCitations(context, [citation])
   // Every kickoff is built from the ticket: the run has read its project, so
@@ -389,10 +393,9 @@ export const prepareRunExecution = async (
   openRunRequestedReads(context, payload, viewer, liveRequester)
   // The clock the prompt states, and the instant a working run's next clock is measured from.
   const preparedAt = new Date()
+  // A suffix is the platform's, never part of the request the digest above was taken from.
   const prompt = context.emailTriggerReply ? `${input.prompt}\n\n${emailReplyConfinementPrompt(context.emailTriggerReply)}`
     : context.sentryTriageScope ? `${input.prompt}\n\n${sentryTriagePrompt(context.sentryTriageScope)}` : input.prompt
-  // The trigger's words as the prompt closes with them, which a ticket steer must still read (`trigger-words.ts`).
-  context.triggerContentDigest = triggerWordsDigestOf(conversation, prompt, payload.messageId)
 
   return {
     allowedToolIds: admission.allowedToolIds,

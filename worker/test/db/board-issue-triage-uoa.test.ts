@@ -12,6 +12,7 @@ import { dispatchBoardIssueArrived } from '../../src/control/board-issue-arrived
 import { revalidateQueuedRunAdmission } from '../../src/run/execute/queued-run-admission.js'
 import { runToolConfinement } from '../../src/run/execute/run-tool-confinement.js'
 import { resolveRunKickoffPrompt } from '../../src/run/execute/run-kickoff-prompt.js'
+import { messageRequest } from '../../src/run/execute/trigger-words.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 import { runAgentTriggerCreateTool } from '../../src/run/pa-tools/provisioning.js'
 import { assertHumanRunScope, consumePreparedWorkerAuthority, createWorkerHumanAuthority,
@@ -110,9 +111,11 @@ runDatabaseTest('UOA custody reaches arrival, queued admission and every triage 
   } as unknown as RunContext
   assert.equal(await revalidateQueuedRunAdmission(prisma, running, payload, authority.admission), 'admitted')
   const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: payload.messageId } })
-  const prompt = await resolveRunKickoffPrompt(prisma, running, {
-    actorContext: payload.actorContext, messageId: kickoff.id, metadata: kickoff.metadata, prompt: kickoff.content,
+  const request = await resolveRunKickoffPrompt(prisma, running, {
+    actorContext: payload.actorContext, messageId: kickoff.id, metadata: kickoff.metadata,
+    request: messageRequest(kickoff.content),
   }, { humanAuthority: authority.admission, assuranceResolver: authority.resolver })
+  const { prompt } = request
   assert.match(prompt, /Label, prioritise and check duplicates/)
   assert.doesNotMatch(prompt, /authorizerOrigin|assuranceCredentialId/)
   const tool = { context: running, actorContext: payload.actorContext,

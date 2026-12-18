@@ -136,8 +136,7 @@ export const toProviderConversationMessage = (
  * Compared against the raw stored content, never the attachment-annotated
  * render: a message whose only payload is a photo has empty text, and its turn
  * is already in the window — appending it again would duplicate the turn and
- * strip its images. Run setup reads the same rule for the words the model is
- * answering (`triggerWordsDigestOf`).
+ * strip its images.
  */
 export const closingConversationTurn = <Turn extends Pick<StoredConversationMessage, 'content' | 'role'>>(
   conversation: readonly Turn[],

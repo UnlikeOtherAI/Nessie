@@ -84,7 +84,8 @@ export const replyFromPublishedDecision = async (
     await admitRunSkills(prisma, context)
     const setup = await prepareRunExecution(pipeline.deps, payload, context, {
       isHandoffTurn: false, deepWaterHandoffGuard: {} as DeepWaterHandoffGuard,
-      prompt: kickoff.content, trigger: { id: kickoff.id, rootMessageId: kickoff.rootMessageId },
+      prompt: kickoff.content, messageWords: kickoff.content,
+      trigger: { id: kickoff.id, rootMessageId: kickoff.rootMessageId },
     })
     assert.equal(setup.liveRequester, false)
     assert.deepEqual([...setup.resolvedToolIds].sort(),
