@@ -209,6 +209,7 @@ private const val COMPOSER_LINES = 6
  * send button after it. Attachments, notices and suggestions go in `accessory`, above the field.
  * Put it in a `NessieBottomBar`. `trailing` stands in for Send while there is nothing to send;
  * `canSend` overrides the rule that there has to be text, for a message that is only a file.
+ * While `isBusy`, the draft stays visible and read-only.
  */
 @Composable
 fun NessieComposer(
@@ -241,6 +242,7 @@ fun NessieComposer(
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
+                readOnly = isBusy,
                 modifier = Modifier.weight(1f),
                 textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),

@@ -3,11 +3,22 @@ import { ActivityIndicator, ScrollView, TextInput, View } from 'react-native'
 import { NessieIconButton, NessieLink } from '../actions/NessieButton'
 import { NessieMoreButton } from '../actions/NessieMenu'
 import type { NessieMenuItem } from '../actions/NessieMenu'
+import { NessieListRow } from '../lists/NessieListRow'
 import { NessieAvatarStack, NessieBadge, NessiePill } from '../marks/NessiePill'
 import type { NessieBarAction } from '../screens/NessieBars'
 import { NessiePressable, NessieText } from '../theme/primitives'
 import { useNessiePalette, useNessieStrings } from '../theme/theme'
 import { opacity, radius, size, space, typeScale } from '../theme/tokens.generated'
+import { conversationRowProps } from './conversationRow'
+import type { NessieConversationRowProps } from './conversationRow'
+
+/**
+ * Opens one conversation. Supply a translated label for the source icon and for the current state.
+ * `unreadLabel` is the translated phrase with the full count, even when the badge reads “99+”.
+ */
+export function NessieConversationRow(props: NessieConversationRowProps) {
+  return <NessieListRow {...conversationRowProps(props)} />
+}
 
 /** One reaction under a message: the emoji, how many people chose it, and whether the reader did. */
 export type NessieReaction = { emoji: string; count: number; isMine?: boolean }
@@ -199,6 +210,7 @@ export function NessieReplySummary(props: {
  * send button after it. Attachments, notices and suggestions go in `accessory`, above the field.
  * Put it in a `NessieBottomBar`. `trailing` stands in for Send while there is nothing to send;
  * `canSend` overrides the rule that there has to be text, for a message that is only a file.
+ * While `isBusy`, the draft stays visible and read-only.
  */
 export function NessieComposer(props: {
   value: string
@@ -240,7 +252,8 @@ export function NessieComposer(props: {
         <TextInput
           multiline
           value={props.value}
-          onChangeText={props.onChangeText}
+          editable={!isBusy}
+          onChangeText={isBusy ? undefined : props.onChangeText}
           placeholder={props.placeholder}
           placeholderTextColor={palette.inkSubtle}
           selectionColor={palette.link}
