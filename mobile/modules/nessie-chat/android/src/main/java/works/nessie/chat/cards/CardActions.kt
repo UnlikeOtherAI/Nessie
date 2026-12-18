@@ -178,6 +178,7 @@ internal fun CardAppSetup(card: ConversationCard) {
     }
     CardRead(card, path, actions) { wire ->
         val request = wire.obj("data")
+        if (request.text("requestId") != id) return@CardRead
         val status = request.text("status")
         val busy = actions.busy != null
         LaunchedEffect(status, actions.version, busy) {
@@ -271,9 +272,10 @@ private fun CardConnectionForm(
 ) {
     val t = card.t
     val fields = app.rows("connectionFields")
-    val values = remember(request.id, app.text("catalogEntryId")) { mutableStateMapOf<String, String>() }
-    var clientId by remember(request.id) { mutableStateOf("") }
-    var secret by remember(request.id) { mutableStateOf("") }
+    val requestId = request.text("requestId")
+    val values = remember(requestId, step, app.text("catalogEntryId")) { mutableStateMapOf<String, String>() }
+    var clientId by remember(requestId, step) { mutableStateOf("") }
+    var secret by remember(requestId, step) { mutableStateOf("") }
     fields.forEach { field ->
         val key = field.text("key")
         NessieTextField(values[key].orEmpty(), { values[key] = it }, field.text("label"),

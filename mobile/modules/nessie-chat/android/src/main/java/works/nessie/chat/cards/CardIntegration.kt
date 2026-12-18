@@ -134,7 +134,7 @@ internal fun CardIntegrations(card: ConversationCard) {
                         "warning" -> card.t("Warning")
                         "running" -> card.t("Running")
                         "queued" -> card.t("Queued")
-                        "needs-setup" -> card.t("Needs setup")
+                        "needs_setup" -> card.t("Needs setup")
                         else -> null
                     })
                 CardText(props.text("summary"))

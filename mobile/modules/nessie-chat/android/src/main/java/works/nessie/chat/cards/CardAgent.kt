@@ -165,8 +165,11 @@ internal fun CardAgent(card: ConversationCard) {
                 if (href.isNotBlank() && !action.optBoolean("submits") && !action.optBoolean("collectsValues")) {
                     if (editable) cardAppPath(href)?.let { CardLink(card.session, action.text("label"), it) }
                 } else if (editable) {
-                    NessieButton(action.text("label"), enabled = enabled, onClick = {
-                        if (action.text("variant") == "destructive" || !action.isNull("confirm")) confirm = action
+                    val style = action.text("style")
+                    NessieButton(action.text("label"), enabled = enabled, destructive = style == "danger",
+                        variant = if (style == "primary") NessieButtonVariant.Primary else NessieButtonVariant.Secondary,
+                        onClick = {
+                        if (style == "danger" || !action.isNull("confirm")) confirm = action
                         else press(action)
                     })
                 }
@@ -176,7 +179,7 @@ internal fun CardAgent(card: ConversationCard) {
             val confirmation = action.obj("confirm")
             NessieConfirm(isPresented = true, title = confirmation.text("title").ifBlank { action.text("label") },
                 message = confirmation.text("message").ifBlank { null }, confirmTitle = action.text("label"),
-                cancelTitle = t("Cancel"), destructive = action.text("variant") == "destructive",
+                cancelTitle = t("Cancel"), destructive = action.text("style") == "danger",
                 onDismiss = { confirm = null }, onConfirm = { press(action) })
         }
     }
