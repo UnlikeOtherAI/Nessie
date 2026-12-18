@@ -205,6 +205,7 @@ private fun RecordDetails(session: PageSession, actions: PageActions, scope: Cli
             RecordJournal(session, actions, bound, schema, id, role)
             RecordAssignedContacts(session, actions, bound, id, role)
             RecordStageSettings(session, actions, bound, schema)
+            RecordAffiliations(session, actions, bound, record, schema, catalog, role)
             RecordRelations(session, actions, bound, record, schema, catalog)
             if (scope.provider == "deepcrm") RecordWatch(session, actions, bound, schema, id)
             RecordFinance(session, actions, bound, schema, id, role)
@@ -215,6 +216,7 @@ private fun RecordDetails(session: PageSession, actions: PageActions, scope: Cli
         }
     }
 }
+
 
 
 

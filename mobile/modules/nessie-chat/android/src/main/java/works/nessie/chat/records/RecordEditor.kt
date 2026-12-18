@@ -25,6 +25,7 @@ internal fun RecordEditor(
     scope: ClientsRecordScope,
     record: JSONObject?,
     initialName: String = "",
+    initialValues: JSONObject = JSONObject(),
     onSaved: suspend (String, String) -> Unit,
 ) {
     val read = readPage(session.route.owner to scope.base, actions.version) {
@@ -46,6 +47,7 @@ internal fun RecordEditor(
             val key = field.text("key")
             if (changes.containsKey(key)) return changes[key]
             record?.obj("values")?.opt(key)?.let { return it }
+            initialValues.opt(key)?.let { return it }
             if (initialName.isEmpty() || key != schema.text("nameField")) return null
             return if (field.text("type") == "personal_name") clientsBody("first" to initialName) else initialName
         }
@@ -109,12 +111,19 @@ private fun RecordField(session: PageSession, field: JSONObject, value: Any?, ch
                 change(options.firstOrNull { it.optString("value") == key }?.opt("value"))
             }
         }
-        type == "personal_name" && !multiple -> {
+        type in listOf("personal_name", "currency", "location") && !multiple -> {
             val name = value as? JSONObject ?: JSONObject()
-            listOf("first", "last").forEach { part ->
+            val members = when (type) {
+                "personal_name" -> listOf("first", "last") + if (name.has("full")) listOf("full") else emptyList()
+                "currency" -> listOf("amount", "currency")
+                else -> listOf("line1", "line2", "city", "postal", "region", "country") +
+                    if (name.has("lat") || name.has("lng")) listOf("lat", "lng") else emptyList()
+            }
+            members.forEach { part ->
                 ClientsField(session.records("profiles.members.$part"), name.text(part)) { input ->
                     val updated = JSONObject(name.toString())
-                    if (input.isBlank()) updated.remove(part) else updated.put(part, input)
+                    if (input.isBlank()) updated.remove(part)
+                    else updated.put(part, if (part in listOf("lat", "lng")) input.toDoubleOrNull() ?: input else input)
                     change(updated.takeIf { it.length() > 0 })
                 }
             }
@@ -212,5 +221,6 @@ internal fun RecordLifecycleActions(
         }
     } else result?.let { RecordOutcome(session, actions, it) { token -> submit(token) } }
 }
+
 
 
