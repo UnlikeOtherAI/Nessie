@@ -132,7 +132,7 @@
       "Menuhandlingen findes i samtaler under <strong>Igangværende</strong>.",
       "Den gamle samtale beholder sin historik. Arbejde, der allerede er startet, bliver færdigt der, hvor det startede.",
       "En tidsplan, der kun poster, når dens egen samtale har noget nyt, bliver, hvor den er, og Nessie siger det.",
-      "Kun du kan flytte opdateringerne i din samtale med en agent, og du behøver ikke at være administrator. Et program, der er forbundet via MCP og poster i dit navn, kan ikke flytte dem."
+      "Kun du kan flytte opdateringerne i din samtale med en agent, og du behøver ikke at være administrator."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "For en privat agent går kortet til ejeren, for en delt agent til den, der startede arbejdet, så længe vedkommende kan åbne projektet. Arbejde, som en delt agent selv tager op, får intet kort: det bliver i projektets kanal og på ticketet.",
       "Under kortet fortæller agenten, når den har stillet et spørgsmål på ticketet, når arbejdet sidder fast, indtil et menneske ser på det, og når arbejdet bliver færdigt eller stopper. Dens trin bliver i ticketets arbejdstråd.",
       "Svar med én besked under kortet. Er den ment til arbejdet på ticketet, giver agenten den ord for ord videre til ticketets arbejdstråd, hvor dem, der kan åbne tråden, læser den. Vedhæftninger følger ikke med: læg filer på ticketet.",
-      "Du skal have ret til at redigere ticketets board. Har du sendt flere beskeder, kan agenten bede dig om at gentage svaret i én besked eller skrive det på ticketet. Er arbejdet afsluttet, eller kan agenten ikke give dit svar videre, så skriv det på ticketet. Et program, der er forbundet via MCP og poster i dit navn, kan ikke give et svar videre.",
+      "Du skal have ret til at redigere ticketets board. Har du sendt flere beskeder, kan agenten bede dig om at gentage svaret i én besked eller skrive det på ticketet. Er arbejdet afsluttet, eller kan agenten ikke give dit svar videre, så skriv det på ticketet.",
       "Slet kortet i webappen for at stoppe nyhederne om et ticket i din samtale. Selve arbejdet fortsætter.",
       "Flyttes et ticket til et projekt, du ikke kan åbne, vises dets titel ikke længere. Kun slutningen af arbejdet bliver postet, som et ticket, der er flyttet til et andet projekt.",
       "En projektsamtale har fanen <strong>Tickets</strong> med agentens arbejde på det projekt. Den findes i webappen; telefonappene har den ikke endnu.",

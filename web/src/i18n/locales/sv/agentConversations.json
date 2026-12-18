@@ -132,7 +132,7 @@
       "Menyåtgärden finns i konversationer under <strong>Pågående</strong>.",
       "Den gamla konversationen behåller sin historik. Arbete som redan har börjat blir klart där det började.",
       "Ett schema som bara postar när dess egen konversation har något nytt stannar där det är, och Nessie säger det.",
-      "Bara du kan flytta uppdateringarna i din konversation med en agent, och du behöver inte vara administratör. Ett program som är anslutet via MCP och postar i ditt namn kan inte flytta dem."
+      "Bara du kan flytta uppdateringarna i din konversation med en agent, och du behöver inte vara administratör."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "För en privat agent går kortet till ägaren, för en delad agent till den som startade arbetet, så länge hen kan öppna projektet. Arbete som en delad agent tar sig an på egen hand får inget kort: det stannar i projektets kanal och på ärendet.",
       "Under kortet säger agenten till när den har ställt en fråga på ärendet, när arbetet har fastnat tills en människa tittar på det, och när arbetet blir klart eller stoppas. Stegen stannar i ärendets arbetstråd.",
       "Svara med ett meddelande under kortet. Är det menat för arbetet med ärendet skickar agenten det ord för ord vidare till ärendets arbetstråd, där de som kan öppna tråden läser det. Bilagor följer inte med: lägg filer på ärendet.",
-      "Du behöver behörighet att redigera ärendets tavla. Har du skickat flera meddelanden kan agenten be dig upprepa svaret i ett enda meddelande eller skriva det på ärendet. Har arbetet tagit slut eller kan agenten inte skicka ditt svar vidare, skriv det på ärendet. Ett program som är anslutet via MCP och postar i ditt namn kan inte skicka ett svar vidare.",
+      "Du behöver behörighet att redigera ärendets tavla. Har du skickat flera meddelanden kan agenten be dig upprepa svaret i ett enda meddelande eller skriva det på ärendet. Har arbetet tagit slut eller kan agenten inte skicka ditt svar vidare, skriv det på ärendet.",
       "Ta bort kortet i webbappen för att stoppa nyheterna om ett ärende i din konversation. Själva arbetet fortsätter.",
       "Flyttas ett ärende till ett projekt du inte kan öppna visas inte rubriken längre. Bara slutet på arbetet postas, som ett ärende som har flyttats till ett annat projekt.",
       "En projektkonversation har fliken <strong>Ärenden</strong> med agentens arbete i projektet. Den finns i webbappen; telefonapparna har den inte ännu.",

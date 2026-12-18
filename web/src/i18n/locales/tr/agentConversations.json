@@ -132,7 +132,7 @@
       "Menüdeki bu işlem, <strong>Devam edenler</strong> altındaki konuşmalarda sunulur.",
       "Eski konuşma geçmişini korur. Başlamış olan iş, başladığı yerde biter.",
       "Yalnızca kendi konuşmasında yeni bir şey olduğunda paylaşım yapan bir program olduğu yerde kalır ve Nessie bunu söyler.",
-      "Bir ajanla konuşmanızdaki güncellemeleri yalnızca siz taşıyabilirsiniz ve bunun için yönetici olmanız gerekmez. MCP ile bağlanmış ve sizin adınıza paylaşım yapan bir program bunları taşıyamaz."
+      "Bir ajanla konuşmanızdaki güncellemeleri yalnızca siz taşıyabilirsiniz ve bunun için yönetici olmanız gerekmez."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Kart, ajan özelse ajanın sahibine, paylaşılan bir ajansa işi başlatan kişiye gider; yeter ki o kişi projeyi açabilsin. Paylaşılan bir ajanın kendiliğinden üstlendiği işin kartı olmaz: iş projenin kanalında ve görevde kalır.",
       "Kartın altında ajan; görevde bir soru sorduğunda, iş bir kişi bakana kadar takıldığında ve iş bittiğinde ya da durduğunda haber verir. Adımları görevin iş konuşmasında kalır.",
       "Yanıt vermek için kartın altına tek bir mesaj yazın. Mesaj görevdeki iş içinse ajan onu kelimesi kelimesine görevin iş konuşma dizisine iletir; o diziyi açabilen kişiler orada okur. Ekler iletilmez: dosyaları görevin kendisine ekleyin.",
-      "Görevin panosunu düzenleme izniniz olmalıdır. Birden fazla mesaj gönderdiyseniz ajan, yanıtı tek bir mesajda tekrarlamanızı ya da görevin üzerine yazmanızı isteyebilir. İş bittiyse ya da ajan yanıtınızı iletemiyorsa yanıtı görevin üzerine yazın. MCP ile bağlanmış ve sizin adınıza paylaşım yapan bir program yanıt iletemez.",
+      "Görevin panosunu düzenleme izniniz olmalıdır. Birden fazla mesaj gönderdiyseniz ajan, yanıtı tek bir mesajda tekrarlamanızı ya da görevin üzerine yazmanızı isteyebilir. İş bittiyse ya da ajan yanıtınızı iletemiyorsa yanıtı görevin üzerine yazın.",
       "Bir görevin haberlerini konuşmanızda durdurmak için kartını web uygulamasında silin. İş devam eder.",
       "Bir görev açamadığınız bir projeye geçerse başlığı artık gösterilmez. Yalnızca işin sonu, başka bir projeye geçen görev olarak paylaşılır.",
       "Bir proje konuşmasında, ajanın o projedeki işini gösteren <strong>Görevler</strong> sekmesi vardır. Web uygulamasında bulunur; telefon uygulamalarında henüz yoktur.",

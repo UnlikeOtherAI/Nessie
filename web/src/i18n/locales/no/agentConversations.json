@@ -132,7 +132,7 @@
       "Menyhandlingen finnes i samtaler under <strong>Pågående</strong>.",
       "Den gamle samtalen beholder historikken sin. Arbeid som allerede har startet, blir ferdig der det startet.",
       "En tidsplan som bare poster når dens egen samtale har noe nytt, blir der den er, og Nessie sier fra.",
-      "Bare du kan flytte oppdateringene i samtalen din med en agent, og du trenger ikke være administrator. Et program som er koblet til via MCP og poster i ditt navn, kan ikke flytte dem."
+      "Bare du kan flytte oppdateringene i samtalen din med en agent, og du trenger ikke være administrator."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "For en privat agent går kortet til eieren, for en delt agent til personen som startet arbeidet, så lenge vedkommende kan åpne prosjektet. Arbeid en delt agent tar på seg selv, får ikke noe kort: det blir i prosjektets kanal og på saken.",
       "Under kortet sier agenten fra når den har stilt et spørsmål på saken, når arbeidet står fast til et menneske ser på det, og når arbeidet blir ferdig eller stopper. Stegene blir i sakens arbeidstråd.",
       "Svar med én melding under kortet. Er den ment for arbeidet med saken, sender agenten den ord for ord videre til sakens arbeidstråd, der de som kan åpne tråden, leser den. Vedlegg følger ikke med: legg filer på saken.",
-      "Du trenger tillatelse til å redigere sakens tavle. Har du sendt flere meldinger, kan agenten be deg gjenta svaret i én melding eller skrive det på saken. Er arbeidet avsluttet, eller kan ikke agenten sende svaret ditt videre, skriv det på saken. Et program som er koblet til via MCP og poster i ditt navn, kan ikke sende et svar videre.",
+      "Du trenger tillatelse til å redigere sakens tavle. Har du sendt flere meldinger, kan agenten be deg gjenta svaret i én melding eller skrive det på saken. Er arbeidet avsluttet, eller kan ikke agenten sende svaret ditt videre, skriv det på saken.",
       "Slett kortet i nettappen for å stoppe nyhetene om en sak i samtalen din. Selve arbeidet fortsetter.",
       "Flyttes en sak til et prosjekt du ikke kan åpne, vises ikke tittelen lenger. Bare slutten på arbeidet blir postet, som en sak som er flyttet til et annet prosjekt.",
       "En prosjektsamtale har fanen <strong>Saker</strong> med agentens arbeid i det prosjektet. Den finnes i nettappen; telefonappene har den ikke ennå.",

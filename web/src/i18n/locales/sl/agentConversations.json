@@ -132,7 +132,7 @@
       "Dejanje v meniju je na voljo v pogovorih pod <strong>V teku</strong>.",
       "Stari pogovor obdrži svojo zgodovino. Delo, ki se je že začelo, se konča tam, kjer se je začelo.",
       "Urnik, ki objavlja samo, ko ima njegov lastni pogovor kaj novega, ostane, kjer je, in Nessie to pove.",
-      "Posodobitve v svojem pogovoru z agentom lahko premaknete samo vi in za to vam ni treba biti skrbnik. Program, povezan prek MCP, ki objavlja v vašem imenu, jih ne more premakniti."
+      "Posodobitve v svojem pogovoru z agentom lahko premaknete samo vi in za to vam ni treba biti skrbnik."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Pri zasebnem agentu gre kartica lastniku, pri deljenem agentu pa osebi, ki je delo začela, če lahko odpre projekt. Delo, ki ga deljeni agent prevzame sam, kartice ne dobi: ostane v kanalu projekta in na nalogi.",
       "Pod kartico agent pove, ko je na nalogi postavil vprašanje, ko se je delo zataknilo, dokler ga ne pogleda človek, in ko se delo konča ali ustavi. Njegovi koraki ostanejo v niti za delo naloge.",
       "Če želite odgovoriti, napišite eno sporočilo pod kartico. Če je namenjeno delu na nalogi, ga agent posreduje dobesedno v nit dela naloge, kjer ga preberejo ljudje, ki lahko odprejo to nit. Priloge se ne prenesejo: datoteke dodajte na nalogo.",
-      "Potrebujete dovoljenje za urejanje table naloge. Če ste poslali več sporočil, vas agent lahko prosi, da odgovor ponovite v enem sporočilu ali ga napišete na nalogo. Če se je delo končalo ali agent odgovora ne more posredovati, ga napišite na nalogo. Program, povezan prek MCP, ki objavlja v vašem imenu, ne more posredovati odgovora.",
+      "Potrebujete dovoljenje za urejanje table naloge. Če ste poslali več sporočil, vas agent lahko prosi, da odgovor ponovite v enem sporočilu ali ga napišete na nalogo. Če se je delo končalo ali agent odgovora ne more posredovati, ga napišite na nalogo.",
       "Če želite, da novice o nalogi ne prihajajo več v vaš pogovor, izbrišite njeno kartico v spletni aplikaciji. Delo samo se nadaljuje.",
       "Če se naloga premakne v projekt, ki ga ne morete odpreti, se njen naslov ne prikazuje več. Objavi se samo konec dela, kot naloga, premaknjena v drug projekt.",
       "Pogovor projekta ima zavihek <strong>Naloge</strong> z delom agenta na tem projektu. Na voljo je v spletni aplikaciji; telefonske aplikacije ga še nimajo.",

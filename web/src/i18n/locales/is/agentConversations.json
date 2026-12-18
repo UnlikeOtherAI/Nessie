@@ -132,7 +132,7 @@
       "Valmyndaraðgerðin er í boði í samtölum undir <strong>Í gangi</strong>.",
       "Gamla samtalið heldur sögu sinni. Vinna sem er þegar hafin klárast þar sem hún hófst.",
       "Tímaáætlun sem birtir aðeins þegar eigið samtal hennar hefur eitthvað nýtt verður kyrr og Nessie segir frá því.",
-      "Aðeins þú getur fært uppfærslurnar í samtali þínu við umboðsmann og þú þarft ekki að vera stjórnandi. Forrit sem er tengt með MCP og birtir í þínu nafni getur ekki fært þær."
+      "Aðeins þú getur fært uppfærslurnar í samtali þínu við umboðsmann og þú þarft ekki að vera stjórnandi."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Hjá einkaumboðsmanni fer spjaldið til eigandans, hjá sameiginlegum umboðsmanni til þess sem hóf vinnuna, svo fremi sem hann getur opnað verkefnið. Vinna sem sameiginlegur umboðsmaður tekur upp sjálfur fær ekkert spjald: hún verður eftir í rás verkefnisins og á verkmiðanum.",
       "Undir spjaldinu segir umboðsmaðurinn frá því þegar hann hefur spurt spurningar á verkmiðanum, þegar vinnan er föst þar til manneskja lítur á hana og þegar vinnunni lýkur eða hún stöðvast. Skrefin sjálf eru í vinnuþræði verkmiðans.",
       "Til að svara skaltu senda ein skilaboð undir spjaldinu. Ef þau eiga að fara til vinnunnar við verkmiðann sendir umboðsmaðurinn þau orðrétt áfram í vinnuþráð verkmiðans, þar sem þeir sem geta opnað þráðinn lesa þau. Viðhengi fylgja ekki með: bættu skrám við verkmiðann.",
-      "Þú þarft heimild til að breyta töflu verkmiðans. Ef þú sendir fleiri skilaboð gæti umboðsmaðurinn beðið þig að endurtaka svarið í einum skilaboðum eða skrifa það á verkmiðann. Ef vinnunni er lokið eða umboðsmaðurinn getur ekki sent svarið áfram skaltu skrifa það á verkmiðann. Forrit sem er tengt með MCP og birtir í þínu nafni getur ekki sent svar áfram.",
+      "Þú þarft heimild til að breyta töflu verkmiðans. Ef þú sendir fleiri skilaboð gæti umboðsmaðurinn beðið þig að endurtaka svarið í einum skilaboðum eða skrifa það á verkmiðann. Ef vinnunni er lokið eða umboðsmaðurinn getur ekki sent svarið áfram skaltu skrifa það á verkmiðann.",
       "Til að stöðva fréttir af verkmiða í samtalinu þínu skaltu eyða spjaldinu hans í vefforritinu. Vinnan sjálf heldur áfram.",
       "Ef verkmiði færist í verkefni sem þú getur ekki opnað er titill hans ekki lengur sýndur. Aðeins lok vinnunnar eru birt, sem verkmiði sem færðist í annað verkefni.",
       "Verkefnissamtal hefur flipann <strong>Verkmiðar</strong> með vinnu umboðsmannsins í því verkefni. Hann er í vefforritinu; símaforritin hafa hann ekki enn.",

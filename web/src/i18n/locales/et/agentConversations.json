@@ -132,7 +132,7 @@
       "Menüütoimingut pakutakse vestlustes jaotises <strong>Käimasolevad</strong>.",
       "Vana vestlus jätab oma ajaloo alles. Juba alanud töö lõpeb seal, kus see algas.",
       "Ajakava, mis postitab ainult siis, kui tema enda vestluses on midagi uut, jääb paigale ja Nessie ütleb seda.",
-      "Ainult sina saad uuendusi oma vestluses agendiga teisaldada ja sa ei pea olema administraator. MCP kaudu ühendatud programm, mis postitab sinu nimel, ei saa neid teisaldada."
+      "Ainult sina saad uuendusi oma vestluses agendiga teisaldada ja sa ei pea olema administraator."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Kaart läheb privaatse agendi puhul omanikule ja jagatud agendi puhul inimesele, kes töö alustas, kui ta saab projekti avada. Töö, mille jagatud agent ise ette võtab, kaarti ei saa: see jääb projekti kanalisse ja piletile.",
       "Kaardi all annab agent teada, kui ta on piletil küsimuse esitanud, kui töö on kinni, kuni inimene seda vaatab, ja kui töö lõpeb või peatub. Sammud jäävad pileti töölõime.",
       "Vastamiseks kirjuta kaardi alla üks sõnum. Kui see on mõeldud pileti tööle, edastab agent selle sõna-sõnalt pileti töölõimele, kus seda lugevad inimesed, kes selle lõime avada saavad. Manuseid ei kanta üle: lisa failid piletile.",
-      "Sul on vaja õigust pileti tahvlit muuta. Kui saatsid mitu sõnumit, võib agent paluda sul vastus ühe sõnumina uuesti saata või selle piletile kirjutada. Kui töö on lõppenud või agent ei saa sinu vastust edastada, kirjuta see piletile. MCP kaudu ühendatud programm, mis postitab sinu nimel, ei saa vastust edastada.",
+      "Sul on vaja õigust pileti tahvlit muuta. Kui saatsid mitu sõnumit, võib agent paluda sul vastus ühe sõnumina uuesti saata või selle piletile kirjutada. Kui töö on lõppenud või agent ei saa sinu vastust edastada, kirjuta see piletile.",
       "Et pileti uudised su vestlusesse enam ei tuleks, kustuta selle kaart veebirakenduses. Töö ise jätkub.",
       "Kui pilet liigub projekti, mida sa avada ei saa, selle pealkirja enam ei näidata. Postitatakse ainult töö lõpp, kui teise projekti liikunud pilet.",
       "Projekti vestlusel on vahekaart <strong>Piletid</strong> agendi tööga selles projektis. See on veebirakenduses; telefonirakendustes seda veel pole.",

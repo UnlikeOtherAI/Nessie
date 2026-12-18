@@ -132,7 +132,7 @@
       "A menüműveletet a <strong>Folyamatban</strong> alatti beszélgetések kínálják.",
       "A régi beszélgetés megtartja az előzményeit. A már elkezdett munka ott fejeződik be, ahol elkezdődött.",
       "Az az ütemezés, amely csak akkor ír, ha a saját beszélgetésében van valami új, a helyén marad, és a Nessie ezt jelzi.",
-      "Az ügynökkel folytatott beszélgetésed frissítéseit csak te helyezheted át, és ehhez nem kell adminisztrátornak lenned. Egy MCP-n keresztül csatlakoztatott program, amely a nevedben ír, nem helyezheti át őket."
+      "Az ügynökkel folytatott beszélgetésed frissítéseit csak te helyezheted át, és ehhez nem kell adminisztrátornak lenned."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "A kártya privát ügynöknél a tulajdonoshoz kerül, megosztott ügynöknél ahhoz, aki a munkát elindította, ha meg tudja nyitni a projektet. Az a munka, amelyet egy megosztott ügynök magától vesz fel, nem kap kártyát: a projekt csatornáján és a jegyen marad.",
       "A kártya alatt az ügynök jelzi, ha kérdést tett fel a jegyen, ha a munka elakadt, amíg egy ember meg nem nézi, és ha a munka befejeződik vagy leáll. A lépései a jegy munkaszálában maradnak.",
       "A válaszhoz írj egy üzenetet a kártya alá. Ha a jegyen végzett munkának szól, az ügynök szó szerint átadja a jegy munkaszálába, ahol azok olvassák, akik a szálat meg tudják nyitni. A mellékletek nem kerülnek át: a fájlokat a jegyhez add hozzá.",
-      "Ehhez szerkesztési jogra van szükséged a jegy tábláján. Ha több üzenetet küldtél, az ügynök megkérhet, hogy a választ ismételd meg egyetlen üzenetben, vagy írd meg a jegyen. Ha a munka véget ért, vagy az ügynök nem tudja átadni a válaszodat, írd meg a jegyen. Egy MCP-n keresztül csatlakoztatott program, amely a nevedben ír, nem adhat tovább választ.",
+      "Ehhez szerkesztési jogra van szükséged a jegy tábláján. Ha több üzenetet küldtél, az ügynök megkérhet, hogy a választ ismételd meg egyetlen üzenetben, vagy írd meg a jegyen. Ha a munka véget ért, vagy az ügynök nem tudja átadni a válaszodat, írd meg a jegyen.",
       "Hogy egy jegy hírei ne érkezzenek többé a beszélgetésedbe, töröld a kártyáját a webalkalmazásban. Maga a munka folytatódik.",
       "Ha egy jegy olyan projektbe kerül, amelyet nem tudsz megnyitni, a címe többé nem látszik. Csak a munka vége kerül ki, egy másik projektbe került jegyként.",
       "A projekt beszélgetésének van egy <strong>Jegyek</strong> lapja az ügynök abban a projektben végzett munkájával. A webalkalmazásban érhető el; a telefonos alkalmazásokban még nincs.",

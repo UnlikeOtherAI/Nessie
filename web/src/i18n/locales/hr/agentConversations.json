@@ -132,7 +132,7 @@
       "Radnja iz izbornika nudi se u razgovorima pod <strong>U tijeku</strong>.",
       "Stari razgovor zadržava svoju povijest. Rad koji je već započeo završava ondje gdje je započeo.",
       "Raspored koji objavljuje samo kad njegov vlastiti razgovor ima nešto novo ostaje gdje jest, a Nessie to kaže.",
-      "Samo vi možete premjestiti novosti u svom razgovoru s agentom i ne morate biti administrator. Program povezan putem MCP-a koji objavljuje u vaše ime ne može ih premjestiti."
+      "Samo vi možete premjestiti novosti u svom razgovoru s agentom i ne morate biti administrator."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Kartica ide vlasniku kod privatnog agenta, a osobi koja je pokrenula rad kod dijeljenog agenta, ako može otvoriti projekt. Rad koji dijeljeni agent preuzme sam ne dobiva karticu: ostaje u kanalu projekta i na zadatku.",
       "Ispod kartice agent javlja kad je na zadatku postavio pitanje, kad je rad zapeo dok ga čovjek ne pogleda i kad rad završi ili se zaustavi. Njegovi koraci ostaju u niti rada zadatka.",
       "Za odgovor napišite jednu poruku ispod kartice. Ako je namijenjena radu na zadatku, agent je prosljeđuje doslovno u nit rada zadatka, gdje je čitaju osobe koje tu nit mogu otvoriti. Privici se ne prenose: datoteke dodajte na zadatak.",
-      "Trebate dopuštenje za uređivanje ploče zadatka. Ako ste poslali više poruka, agent vas može zamoliti da odgovor ponovite u jednoj poruci ili da ga napišete na zadatku. Ako je rad završio ili agent ne može proslijediti vaš odgovor, napišite ga na zadatku. Program povezan putem MCP-a koji objavljuje u vaše ime ne može proslijediti odgovor.",
+      "Trebate dopuštenje za uređivanje ploče zadatka. Ako ste poslali više poruka, agent vas može zamoliti da odgovor ponovite u jednoj poruci ili da ga napišete na zadatku. Ako je rad završio ili agent ne može proslijediti vaš odgovor, napišite ga na zadatku.",
       "Da novosti o zadatku prestanu stizati u vaš razgovor, izbrišite njegovu karticu u web-aplikaciji. Sam rad se nastavlja.",
       "Ako zadatak prijeđe u projekt koji ne možete otvoriti, njegov se naslov više ne prikazuje. Objavljuje se samo kraj rada, kao zadatak premješten u drugi projekt.",
       "Razgovor projekta ima karticu <strong>Zadaci</strong> s radom agenta na tom projektu. Dostupna je u web-aplikaciji; aplikacije za telefon je još nemaju.",

@@ -132,7 +132,7 @@
       "Veprimi i menysë ofrohet në bisedat nën <strong>Në vazhdim</strong>.",
       "Biseda e vjetër ruan historikun e saj. Puna që ka nisur tashmë përfundon aty ku nisi.",
       "Një orar që publikon vetëm kur biseda e vet ka diçka të re mbetet aty ku është, dhe Nessie e thotë këtë.",
-      "Vetëm ti mund t’i zhvendosësh përditësimet në bisedën tënde me një agjent, dhe nuk ke nevojë të jesh administrator. Një program i lidhur përmes MCP që publikon në emrin tënd nuk mund t’i zhvendosë."
+      "Vetëm ti mund t’i zhvendosësh përditësimet në bisedën tënde me një agjent, dhe nuk ke nevojë të jesh administrator."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Karta shkon te pronari i agjentit nëse agjenti është privat, dhe te personi që nisi punën nëse agjenti është i përbashkët, për sa kohë që ai person mund ta hapë projektin. Puna që një agjent i përbashkët e merr vetë nuk ka kartë: mbetet në kanalin e projektit dhe te bileta.",
       "Nën kartë, agjenti njofton kur ka bërë një pyetje te bileta, kur puna ka ngecur derisa ta shohë një njeri, dhe kur puna përfundon ose ndalet. Hapat e tij mbeten në fijen e punës së biletës.",
       "Për t’u përgjigjur, shkruaj një mesazh të vetëm nën kartë. Nëse është për punën e biletës, agjenti e përcjell fjalë për fjalë te fija e punës së biletës, ku e lexojnë personat që mund ta hapin atë fije. Bashkëngjitjet nuk përcillen: shtoji skedarët te bileta.",
-      "Të duhet leje për të redaktuar tabelën e biletës. Nëse ke dërguar disa mesazhe, agjenti mund të të kërkojë ta përsëritësh përgjigjen në një mesazh të vetëm ose ta shkruash te bileta. Nëse puna ka mbaruar ose agjenti nuk mund ta përcjellë përgjigjen tënde, shkruaje te bileta. Një program i lidhur përmes MCP që publikon në emrin tënd nuk mund të përcjellë një përgjigje.",
+      "Të duhet leje për të redaktuar tabelën e biletës. Nëse ke dërguar disa mesazhe, agjenti mund të të kërkojë ta përsëritësh përgjigjen në një mesazh të vetëm ose ta shkruash te bileta. Nëse puna ka mbaruar ose agjenti nuk mund ta përcjellë përgjigjen tënde, shkruaje te bileta.",
       "Për të ndaluar lajmet e një bilete në bisedën tënde, fshi kartën e saj në aplikacionin web. Vetë puna vazhdon.",
       "Nëse një biletë kalon në një projekt që nuk mund ta hapësh, titulli i saj nuk shfaqet më. Publikohet vetëm fundi i punës, si biletë që kaloi në një projekt tjetër.",
       "Një bisedë projekti ka skedën <strong>Biletat</strong> me punën e agjentit në atë projekt. Është në aplikacionin web; aplikacionet e telefonit nuk e kanë ende.",

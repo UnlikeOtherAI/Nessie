@@ -132,7 +132,7 @@
       "Tindakan di menu ini tersedia di percakapan pada <strong>Berlangsung</strong>.",
       "Percakapan lama menyimpan riwayatnya. Pekerjaan yang sudah dimulai selesai di tempat ia dimulai.",
       "Jadwal yang hanya memposting saat percakapannya sendiri punya sesuatu yang baru tetap di tempatnya, dan Nessie memberitahukannya.",
-      "Hanya Anda yang bisa memindahkan pembaruan di percakapan Anda dengan agen, dan Anda tidak perlu menjadi admin. Program yang terhubung lewat MCP dan memposting atas nama Anda tidak bisa memindahkannya."
+      "Hanya Anda yang bisa memindahkan pembaruan di percakapan Anda dengan agen, dan Anda tidak perlu menjadi admin."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Kartu dikirim ke pemilik agen untuk agen pribadi, dan ke orang yang memulai pekerjaan untuk agen bersama, selama orang itu bisa membuka proyek. Pekerjaan yang diambil agen bersama atas inisiatif sendiri tidak mendapat kartu: pekerjaan itu tetap di kanal proyek dan di tiket.",
       "Di bawah kartu, agen memberi tahu saat ia mengajukan pertanyaan di tiket, saat pekerjaan macet sampai ada orang yang melihatnya, dan saat pekerjaan selesai atau berhenti. Langkah-langkahnya tetap di thread kerja tiket.",
       "Untuk menjawab, tulis satu pesan di bawah kartu. Jika ditujukan untuk pekerjaan tiket, agen meneruskannya apa adanya ke thread kerja tiket, yang dibaca orang yang bisa membuka thread itu. Lampiran tidak ikut diteruskan: tambahkan file di tiket.",
-      "Anda perlu izin untuk mengedit papan tiket. Jika Anda mengirim beberapa pesan, agen mungkin meminta Anda mengulang jawaban dalam satu pesan atau menuliskannya di tiket. Jika pekerjaan sudah berakhir atau agen tidak bisa meneruskan jawaban Anda, tulis jawaban itu di tiket. Program yang terhubung lewat MCP dan memposting atas nama Anda tidak bisa meneruskan jawaban.",
+      "Anda perlu izin untuk mengedit papan tiket. Jika Anda mengirim beberapa pesan, agen mungkin meminta Anda mengulang jawaban dalam satu pesan atau menuliskannya di tiket. Jika pekerjaan sudah berakhir atau agen tidak bisa meneruskan jawaban Anda, tulis jawaban itu di tiket.",
       "Untuk menghentikan kabar sebuah tiket di percakapan Anda, hapus kartunya di aplikasi web. Pekerjaannya sendiri tetap berjalan.",
       "Jika tiket pindah ke proyek yang tidak bisa Anda buka, judulnya tidak lagi ditampilkan. Hanya akhir pekerjaan yang diposting, sebagai tiket yang pindah ke proyek lain.",
       "Percakapan proyek punya tab <strong>Tiket</strong> berisi pekerjaan agen di proyek itu. Tab ini ada di aplikasi web; aplikasi ponsel belum memilikinya.",

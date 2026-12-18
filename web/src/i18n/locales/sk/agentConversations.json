@@ -132,7 +132,7 @@
       "Akcia v ponuke je dostupná v konverzáciách v sekcii <strong>Prebiehajúce</strong>.",
       "Stará konverzácia si ponechá históriu. Práca, ktorá už začala, dobehne tam, kde začala.",
       "Plán, ktorý píše len vtedy, keď je v jeho konverzácii niečo nové, zostane na mieste a Nessie to povie.",
-      "Správy vo vašej konverzácii s agentom môžete presunúť len vy a nemusíte byť správca. Program pripojený cez MCP, ktorý píše vaším menom, ich presunúť nemôže."
+      "Správy vo vašej konverzácii s agentom môžete presunúť len vy a nemusíte byť správca."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Karta ide vlastníkovi pri súkromnom agentovi a tomu, kto prácu spustil, pri zdieľanom agentovi, ak môže projekt otvoriť. Práca, ktorú si zdieľaný agent vezme sám, kartu nedostane: zostáva v kanáli projektu a na tikete.",
       "Pod kartou agent napíše, keď sa na tikete na niečo opýtal, keď práca stojí, kým sa na ňu nepozrie človek, a keď práca skončí alebo sa zastaví. Jednotlivé kroky zostávajú vo vlákne práce na tikete.",
       "Ak chcete odpovedať, napíšte pod kartou jednu správu. Ak je určená pre prácu na tikete, agent ju odovzdá doslova do vlákna práce tiketu, kde ju čítajú ľudia, ktorí to vlákno môžu otvoriť. Prílohy sa neprenášajú: súbory pridajte na tiket.",
-      "Potrebujete oprávnenie upravovať nástenku tiketu. Ak pošlete viac správ, agent vás môže požiadať, aby ste odpoveď zopakovali v jednej správe alebo ju napísali na tiket. Ak práca skončila alebo agent nemôže vašu odpoveď odovzdať, napíšte ju na tiket. Program pripojený cez MCP, ktorý píše vaším menom, odpoveď odovzdať nemôže.",
+      "Potrebujete oprávnenie upravovať nástenku tiketu. Ak pošlete viac správ, agent vás môže požiadať, aby ste odpoveď zopakovali v jednej správe alebo ju napísali na tiket. Ak práca skončila alebo agent nemôže vašu odpoveď odovzdať, napíšte ju na tiket.",
       "Ak chcete, aby novinky o tikete prestali chodiť do vašej konverzácie, vymažte jeho kartu vo webovej aplikácii. Práca sama pokračuje.",
       "Keď sa tiket presunie do projektu, ktorý nemôžete otvoriť, jeho názov sa prestane zobrazovať. Napíše sa len koniec práce, a to ako tiket, ktorý sa presunul do iného projektu.",
       "Konverzácia projektu má kartu <strong>Tikety</strong> s prácou agenta na tomto projekte. Je vo webovej aplikácii; aplikácie pre telefón ju zatiaľ nemajú.",

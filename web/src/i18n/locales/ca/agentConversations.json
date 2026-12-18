@@ -132,7 +132,7 @@
       "L’acció del menú s’ofereix a les converses de <strong>En curs</strong>.",
       "La conversa antiga conserva el seu historial. La feina que ja ha començat acaba on va començar.",
       "Una programació que només publica quan la seva pròpia conversa té alguna cosa nova es queda on és, i Nessie ho diu.",
-      "Només tu pots moure les actualitzacions de la teva conversa amb un agent, i no cal ser administrador. Un programa connectat per MCP que publica en el teu nom no les pot moure."
+      "Només tu pots moure les actualitzacions de la teva conversa amb un agent, i no cal ser administrador."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "La targeta va al propietari de l’agent si és privat, i a la persona que va iniciar la feina si l’agent és compartit, sempre que pugui obrir el projecte. La feina que un agent compartit agafa pel seu compte no té targeta: es queda al canal del projecte i al tiquet.",
       "Sota la targeta, l’agent avisa quan ha fet una pregunta al tiquet, quan la feina està encallada fins que una persona la mira i quan la feina acaba o s’atura. Els seus passos es queden al fil de feina del tiquet.",
       "Per respondre, escriu un sol missatge sota la targeta. Si és per a la feina del tiquet, l’agent el transmet paraula per paraula al fil de feina del tiquet, on el llegeixen les persones que poden obrir aquest fil. Els adjunts no es transmeten: afegeix els fitxers al tiquet.",
-      "Necessites permís per editar el tauler del tiquet. Si has enviat diversos missatges, l’agent et pot demanar que repeteixis la resposta en un sol missatge o que l’escriguis al tiquet. Si la feina ja ha acabat o l’agent no pot transmetre la teva resposta, escriu-la al tiquet. Un programa connectat per MCP que publica en el teu nom no pot transmetre una resposta.",
+      "Necessites permís per editar el tauler del tiquet. Si has enviat diversos missatges, l’agent et pot demanar que repeteixis la resposta en un sol missatge o que l’escriguis al tiquet. Si la feina ja ha acabat o l’agent no pot transmetre la teva resposta, escriu-la al tiquet.",
       "Per deixar de rebre les novetats d’un tiquet a la teva conversa, suprimeix-ne la targeta a l’aplicació web. La feina continua.",
       "Si un tiquet passa a un projecte que no pots obrir, el seu títol deixa de mostrar-se. Només es publica el final de la feina, com un tiquet que ha passat a un altre projecte.",
       "Una conversa de projecte té la pestanya <strong>Tiquets</strong> amb la feina de l’agent en aquell projecte. És a l’aplicació web; les aplicacions per a telèfon encara no la tenen.",

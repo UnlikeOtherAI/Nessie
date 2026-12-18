@@ -227,15 +227,24 @@ re-approved, cancelled, replayed or made to wait.
   they are talking to" is one rule shared with D2's steer (`personsOwnChatTurn`): its lineage
   leads to chat ingress's delivery of their message, through Restarts they pressed and Continues;
   a replay names them as the presser; and every message of the turn — its own, batched, drained
-  and steered — is their own composer message. A message a connected app (ChatGPT, Claude or
-  another program connected over MCP) sends for the person counts as theirs here, as it does
-  everywhere else: it carries the person's authorship, the run it starts acts as the person, and
-  the person granted the app the right to write in their conversations (`channels_write`). The
+  and steered — is their own composer message. A message a connected app (an AI app or other
+  program connected over MCP) sends for the person counts as theirs here, as it does everywhere
+  else: it carries the person's authorship, the run it starts acts as the person, and the
+  person granted the app the right to write in their conversations (`channels_write`). The
   move and the steer then ask what they ask of the person (their own DM; for a steer, the
-  right to edit the ticket's board) and nothing about the app. Nothing extra is posted when an
-  app asked: no notice names it. (Ruling of 2026-12-18: what an agent is permitted to do, it
-  does, quietly. An earlier draft refused such turns and marked the message
-  `postedBy: 'program'`; that mark and both refusals are gone.)
+  right to edit the ticket's board) and nothing more of the app: no further scope, and no
+  recheck of the app's grant in a turn already running, which finishes as it does for every
+  other conversation tool. The effects are the same as when the person asks themself, and
+  nothing names the app; the audit rows of the move and of the steer carry its credential.
+  (Ruling of 2026-12-18: what an agent is permitted to do, it does, quietly. An earlier draft
+  refused such turns and marked the message `postedBy: 'program'`; both are gone.)
+- **A steer is the person's, whatever sent their message.** A ticket change an app makes
+  directly keeps origin `token` and starts or steers nothing. An answer passed on from the
+  person's own conversation counts as the person's (`session`), and the board right is asked
+  again before the work wakes.
+- **A shared email is never passed on.** A message made by sharing an email
+  (`mailSurfaceDoorway`) can hold an excerpt of a personal mailbox, which the person's own DM
+  takes without the confirmation a shared room asks for. The steer refuses it, whoever sent it.
 - **What.** By default everything that reports into the conversation, whoever set it up, including
   a pending one-off set to report there; or named sources, from any conversation of that DM, so
   "move that check" works in the chat where it was just scheduled. A source the person may not
@@ -419,7 +428,9 @@ now, and writes nothing. The same key with other input is refused: REST answers 
 
 **Audit.** A move is audited as `conversation.updates_moved` inside its transaction
 (`writeAuditEntryInTransaction`), ids only, so a move that committed is audited whatever happens
-next, and a repeat is not audited again.
+next, and a repeat is not audited again. An answer passed on to a ticket is audited the same way as
+`ticket.work_steered`. Both rows name the credential of the connected app whose message asked, if one
+did.
 
 **Realtime.** The admin no longer refetches every conversation list on every `message.new`. The
 server publishes the content-free `conversation.updated` on the DM's channel scope, once and after

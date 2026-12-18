@@ -132,7 +132,7 @@
       "Radnja iz menija nudi se u razgovorima pod <strong>U toku</strong>.",
       "Stari razgovor zadržava svoju historiju. Rad koji je već počeo završava tamo gdje je počeo.",
       "Raspored koji objavljuje samo kad njegov vlastiti razgovor ima nešto novo ostaje gdje jeste, a Nessie to kaže.",
-      "Samo vi možete premjestiti novosti u svom razgovoru s agentom i ne morate biti administrator. Program povezan preko MCP-a koji objavljuje u vaše ime ne može ih premjestiti."
+      "Samo vi možete premjestiti novosti u svom razgovoru s agentom i ne morate biti administrator."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Kod privatnog agenta kartica ide vlasniku, a kod dijeljenog agenta osobi koja je pokrenula rad, ako može otvoriti projekat. Rad koji dijeljeni agent preuzme sam ne dobija karticu: ostaje u kanalu projekta i na tiketu.",
       "Ispod kartice agent javlja kad je na tiketu postavio pitanje, kad je rad zapeo dok ga čovjek ne pogleda i kad rad završi ili se zaustavi. Njegovi koraci ostaju u niti rada tiketa.",
       "Za odgovor napišite jednu poruku ispod kartice. Ako je namijenjena radu na tiketu, agent je prosljeđuje doslovno u nit rada tiketa, gdje je čitaju ljudi koji mogu otvoriti tu nit. Prilozi se ne prenose: dodajte datoteke na tiket.",
-      "Trebate dozvolu za uređivanje ploče tiketa. Ako ste poslali više poruka, agent vas može zamoliti da odgovor ponovite u jednoj poruci ili da ga napišete na tiketu. Ako je rad završen ili agent ne može proslijediti odgovor, napišite ga na tiketu. Program povezan preko MCP-a koji objavljuje u vaše ime ne može proslijediti odgovor.",
+      "Trebate dozvolu za uređivanje ploče tiketa. Ako ste poslali više poruka, agent vas može zamoliti da odgovor ponovite u jednoj poruci ili da ga napišete na tiketu. Ako je rad završen ili agent ne može proslijediti odgovor, napišite ga na tiketu.",
       "Da novosti o tiketu prestanu stizati u vaš razgovor, izbrišite njegovu karticu u web aplikaciji. Sam rad se nastavlja.",
       "Ako tiket pređe u projekat koji ne možete otvoriti, njegov naslov se više ne prikazuje. Objavljuje se samo kraj rada, kao tiket premješten u drugi projekat.",
       "Razgovor projekta ima karticu <strong>Tiketi</strong> s radom agenta na tom projektu. Dostupna je u web aplikaciji; aplikacije za telefon je još nemaju.",

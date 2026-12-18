@@ -132,7 +132,7 @@
       "L’azione del menu è disponibile nelle conversazioni in <strong>In corso</strong>.",
       "La vecchia conversazione conserva la sua cronologia. Il lavoro già iniziato finisce dove è iniziato.",
       "Una pianificazione che pubblica solo quando la sua conversazione ha qualcosa di nuovo resta dov’è, e Nessie lo dice.",
-      "Solo tu puoi spostare gli aggiornamenti della tua conversazione con un agente, e non serve essere amministratore. Un programma collegato tramite MCP che pubblica a tuo nome non può spostarli."
+      "Solo tu puoi spostare gli aggiornamenti della tua conversazione con un agente, e non serve essere amministratore."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "La scheda va al proprietario dell’agente se l’agente è privato, e alla persona che ha avviato il lavoro se è condiviso, purché possa aprire il progetto. Il lavoro che un agente condiviso prende da sé non riceve una scheda: resta nel canale del progetto e sul ticket.",
       "Sotto la scheda, l’agente avvisa quando ha fatto una domanda sul ticket, quando il lavoro è bloccato finché una persona non lo guarda e quando il lavoro finisce o si ferma. I suoi passaggi restano nel thread di lavoro del ticket.",
       "Per rispondere, scrivi un solo messaggio sotto la scheda. Se è destinato al lavoro sul ticket, l’agente lo inoltra parola per parola nel thread di lavoro del ticket, dove lo leggono le persone che possono aprire quel thread. Gli allegati non vengono inoltrati: aggiungi i file sul ticket.",
-      "Ti serve il permesso di modificare la bacheca del ticket. Se hai inviato più messaggi, l’agente può chiederti di ripetere la risposta in un solo messaggio o di scriverla sul ticket. Se il lavoro è terminato o l’agente non può inoltrare la tua risposta, scrivila sul ticket. Un programma collegato tramite MCP che pubblica a tuo nome non può inoltrare una risposta.",
+      "Ti serve il permesso di modificare la bacheca del ticket. Se hai inviato più messaggi, l’agente può chiederti di ripetere la risposta in un solo messaggio o di scriverla sul ticket. Se il lavoro è terminato o l’agente non può inoltrare la tua risposta, scrivila sul ticket.",
       "Per non ricevere più le novità di un ticket nella tua conversazione, elimina la sua scheda nell’app web. Il lavoro in sé continua.",
       "Se un ticket passa a un progetto che non puoi aprire, il suo titolo non viene più mostrato. Viene pubblicata solo la fine del lavoro, come un ticket spostato in un altro progetto.",
       "Una conversazione di progetto ha la scheda <strong>Ticket</strong> con il lavoro dell’agente su quel progetto. È nell’app web; le app per telefono non la hanno ancora.",

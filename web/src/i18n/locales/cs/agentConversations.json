@@ -132,7 +132,7 @@
       "Akce v nabídce je k dispozici v konverzacích v oddílu <strong>Probíhající</strong>.",
       "Stará konverzace si ponechá historii. Práce, která už začala, doběhne tam, kde začala.",
       "Plán, který píše jen tehdy, když je v jeho konverzaci něco nového, zůstane na místě a Nessie to řekne.",
-      "Zprávy ve vaší konverzaci s agentem můžete přesunout jen vy a nemusíte být správce. Program připojený přes MCP, který píše vaším jménem, je přesunout nemůže."
+      "Zprávy ve vaší konverzaci s agentem můžete přesunout jen vy a nemusíte být správce."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "U soukromého agenta jde karta jeho vlastníkovi, u sdíleného agenta tomu, kdo práci spustil, pokud může projekt otevřít. Práce, kterou si sdílený agent vezme sám, kartu nedostane: zůstává v kanálu projektu a na úkolu.",
       "Pod kartou agent napíše, když se na úkolu na něco zeptal, když práce stojí, dokud se na ni nepodívá člověk, a když práce skončí nebo se zastaví. Jednotlivé kroky zůstávají ve vlákně práce na úkolu.",
       "Chcete-li odpovědět, napište pod kartu jednu zprávu. Pokud je určená pro práci na úkolu, agent ji doslovně předá do vlákna práce na úkolu, kde si ji přečtou lidé, kteří toto vlákno mohou otevřít. Přílohy se nepřenášejí: soubory přidejte k úkolu.",
-      "Potřebujete oprávnění upravovat nástěnku úkolu. Pokud jste poslali víc zpráv, agent vás může požádat, abyste odpověď zopakovali v jedné zprávě, nebo abyste ji napsali k úkolu. Pokud práce skončila nebo agent vaši odpověď předat nemůže, napište ji k úkolu. Program připojený přes MCP, který píše vaším jménem, odpověď předat nemůže.",
+      "Potřebujete oprávnění upravovat nástěnku úkolu. Pokud jste poslali víc zpráv, agent vás může požádat, abyste odpověď zopakovali v jedné zprávě, nebo abyste ji napsali k úkolu. Pokud práce skončila nebo agent vaši odpověď předat nemůže, napište ji k úkolu.",
       "Chcete-li, aby novinky k úkolu přestaly chodit do vaší konverzace, smažte jeho kartu ve webové aplikaci. Samotná práce pokračuje.",
       "Když se úkol přesune do projektu, který nemůžete otevřít, jeho název se přestane zobrazovat. Napíše se jen konec práce, a to jako úkol, který se přesunul do jiného projektu.",
       "Konverzace projektu má kartu <strong>Tikety</strong> s prací agenta na tomto projektu. Je ve webové aplikaci; aplikace pro telefon ji zatím nemají.",

@@ -132,7 +132,7 @@
       "A ação do menu é oferecida nas conversas de <strong>Em curso</strong>.",
       "A conversa antiga mantém o histórico. O trabalho que já começou termina onde começou.",
       "Um agendamento que só publica quando a sua própria conversa tem algo novo fica onde está, e o Nessie avisa.",
-      "Só você pode mover as atualizações da sua conversa com um agente, e não precisa de ser administrador. Um programa ligado por MCP que publica em seu nome não as pode mover."
+      "Só você pode mover as atualizações da sua conversa com um agente, e não precisa de ser administrador."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "O cartão vai para o proprietário do agente, se for privado, e para quem iniciou o trabalho, se o agente for partilhado, desde que essa pessoa possa abrir o projeto. O trabalho que um agente partilhado assume por si não tem cartão: fica no canal do projeto e no ticket.",
       "Debaixo do cartão, o agente avisa quando fez uma pergunta no ticket, quando o trabalho está bloqueado até alguém olhar para ele e quando o trabalho termina ou para. Os passos ficam no fio de trabalho do ticket.",
       "Para responder, escreva uma única mensagem debaixo do cartão. Se for para o trabalho do ticket, o agente passa-a palavra por palavra para o fio de trabalho do ticket, onde a leem as pessoas que podem abrir esse fio. Os anexos não passam: adicione os ficheiros no ticket.",
-      "Precisa de permissão para editar o quadro do ticket. Se enviou várias mensagens, o agente pode pedir-lhe que repita a resposta numa só mensagem ou que a escreva no ticket. Se o trabalho já terminou ou o agente não pode passar a sua resposta, escreva-a no ticket. Um programa ligado por MCP que publica em seu nome não pode passar uma resposta.",
+      "Precisa de permissão para editar o quadro do ticket. Se enviou várias mensagens, o agente pode pedir-lhe que repita a resposta numa só mensagem ou que a escreva no ticket. Se o trabalho já terminou ou o agente não pode passar a sua resposta, escreva-a no ticket.",
       "Para deixar de receber as novidades de um ticket na sua conversa, apague o cartão na aplicação web. O trabalho continua.",
       "Se um ticket passar para um projeto que não pode abrir, o título deixa de aparecer. Só o fim do trabalho é publicado, como um ticket que passou para outro projeto.",
       "Uma conversa de projeto tem o separador <strong>Tickets</strong> com o trabalho do agente nesse projeto. Está na aplicação web; as aplicações para telemóvel ainda não o têm.",

@@ -132,7 +132,7 @@
       "L’action du menu est proposée dans les conversations sous <strong>En cours</strong>.",
       "L’ancienne conversation garde son historique. Le travail déjà commencé se termine là où il a commencé.",
       "Une planification qui ne publie que lorsque sa propre conversation a du nouveau reste où elle est, et Nessie le signale.",
-      "Vous seul pouvez déplacer les mises à jour de votre conversation avec un agent, et il n’est pas nécessaire d’être administrateur. Un programme connecté par MCP qui publie en votre nom ne peut pas les déplacer."
+      "Vous seul pouvez déplacer les mises à jour de votre conversation avec un agent, et il n’est pas nécessaire d’être administrateur."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "La carte va au propriétaire de l’agent pour un agent privé, et à la personne qui a lancé le travail pour un agent partagé, à condition que cette personne puisse ouvrir le projet. Le travail qu’un agent partagé prend de lui-même ne reçoit pas de carte : il reste dans le canal du projet et sur le ticket.",
       "Sous la carte, l’agent signale quand il a posé une question sur le ticket, quand le travail est bloqué jusqu’à ce qu’une personne s’en occupe, et quand le travail se termine ou s’arrête. Ses étapes restent dans le fil de travail du ticket.",
       "Pour répondre, écrivez un seul message sous la carte. S’il est destiné au travail sur le ticket, l’agent le transmet mot pour mot dans le fil de travail du ticket, où le lisent les personnes qui peuvent ouvrir ce fil. Les pièces jointes ne sont pas transmises : ajoutez les fichiers sur le ticket.",
-      "Il vous faut le droit de modifier le tableau du ticket. Si vous avez envoyé plusieurs messages, l’agent peut vous demander de répéter la réponse en un seul message ou de l’écrire sur le ticket. Si le travail est terminé ou si l’agent ne peut pas transmettre votre réponse, écrivez-la sur le ticket. Un programme connecté par MCP qui publie en votre nom ne peut pas transmettre de réponse.",
+      "Il vous faut le droit de modifier le tableau du ticket. Si vous avez envoyé plusieurs messages, l’agent peut vous demander de répéter la réponse en un seul message ou de l’écrire sur le ticket. Si le travail est terminé ou si l’agent ne peut pas transmettre votre réponse, écrivez-la sur le ticket.",
       "Pour ne plus recevoir les nouvelles d’un ticket dans votre conversation, supprimez sa carte dans l’application web. Le travail lui-même continue.",
       "Si un ticket passe dans un projet que vous ne pouvez pas ouvrir, son titre n’est plus affiché. Seule la fin du travail est publiée, comme un ticket déplacé vers un autre projet.",
       "Une conversation de projet a un onglet <strong>Tickets</strong> avec le travail de l’agent sur ce projet. Il existe dans l’application web ; les applications pour téléphone ne l’ont pas encore.",

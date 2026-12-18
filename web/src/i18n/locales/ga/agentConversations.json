@@ -132,7 +132,7 @@
       "Tá gníomh an roghchláir ar fáil i gcomhráite faoi <strong>Ar siúl</strong>.",
       "Coinníonn an seanchomhrá a stair. Críochnaíonn obair atá tosaithe cheana san áit ar thosaigh sí.",
       "Fanann sceideal nach bpostálann ach nuair a bhíonn rud nua ina chomhrá féin san áit a bhfuil sé, agus deir Nessie é sin.",
-      "Is tusa amháin atá in ann na nuashonruithe i do chomhrá le gníomhaire a bhogadh, agus ní gá duit a bheith i do riarthóir. Ní féidir le ríomhchlár atá ceangailte trí MCP agus a phostálann i d’ainm iad a bhogadh."
+      "Is tusa amháin atá in ann na nuashonruithe i do chomhrá le gníomhaire a bhogadh, agus ní gá duit a bheith i do riarthóir."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Le gníomhaire príobháideach, téann an cárta chuig an úinéir, agus le gníomhaire comhroinnte chuig an duine a thosaigh an obair, fad is atá sé in ann an tionscadal a oscailt. Ní fhaigheann obair a thógann gníomhaire comhroinnte air féin cárta: fanann sí i gcainéal an tionscadail agus ar an ticéad.",
       "Faoin gcárta, insíonn an gníomhaire nuair a chuir sé ceist ar an ticéad, nuair atá an obair sáinnithe go dtí go bhféachann duine uirthi, agus nuair a chríochnaíonn nó a stopann an obair. Fanann a chéimeanna i snáithe oibre an ticéid.",
       "Chun freagra a thabhairt, scríobh teachtaireacht amháin faoin gcárta. Má tá sé dírithe ar obair an ticéid, cuireann an gníomhaire ar aghaidh focal ar fhocal é chuig snáithe oibre an ticéid, áit a léann daoine atá in ann an snáithe sin a oscailt é. Ní iompraítear ceangaltáin: cuir comhaid leis an ticéad.",
-      "Teastaíonn cead uait chun clár an ticéid a chur in eagar. Má sheol tú roinnt teachtaireachtaí, féadfaidh an gníomhaire iarraidh ort an freagra a thabhairt arís in aon teachtaireacht amháin nó é a scríobh ar an ticéad. Má tá an obair críochnaithe nó mura bhfuil an gníomhaire in ann do fhreagra a chur ar aghaidh, scríobh ar an ticéad é. Ní féidir le ríomhchlár atá ceangailte trí MCP agus a phostálann i d’ainm freagra a chur ar aghaidh.",
+      "Teastaíonn cead uait chun clár an ticéid a chur in eagar. Má sheol tú roinnt teachtaireachtaí, féadfaidh an gníomhaire iarraidh ort an freagra a thabhairt arís in aon teachtaireacht amháin nó é a scríobh ar an ticéad. Má tá an obair críochnaithe nó mura bhfuil an gníomhaire in ann do fhreagra a chur ar aghaidh, scríobh ar an ticéad é.",
       "Chun stop a chur le nuacht ticéid i do chomhrá, scrios a chárta san aip ghréasáin. Leanann an obair féin ar aghaidh.",
       "Má bhogtar ticéad chuig tionscadal nach féidir leat a oscailt, ní thaispeántar a theideal a thuilleadh. Ní phostáiltear ach deireadh na hoibre, mar thicéad a bogadh chuig tionscadal eile.",
       "Tá cluaisín <strong>Ticéid</strong> ag comhrá tionscadail le hobair an ghníomhaire ar an tionscadal sin. Tá sé san aip ghréasáin; níl sé ag na haipeanna fóin fós.",

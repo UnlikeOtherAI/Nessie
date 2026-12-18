@@ -132,7 +132,7 @@
       "Die Menüaktion gibt es in Unterhaltungen unter <strong>Laufend</strong>.",
       "Die alte Unterhaltung behält ihren Verlauf. Arbeit, die schon begonnen hat, wird dort fertig, wo sie begonnen hat.",
       "Ein Zeitplan, der nur postet, wenn seine eigene Unterhaltung etwas Neues hat, bleibt, wo er ist, und Nessie sagt das.",
-      "Nur Sie können die Updates in Ihrer Unterhaltung mit einem Agenten verschieben, und dafür brauchen Sie keine Adminrechte. Ein über MCP verbundenes Programm, das in Ihrem Namen postet, kann sie nicht verschieben."
+      "Nur Sie können die Updates in Ihrer Unterhaltung mit einem Agenten verschieben, und dafür brauchen Sie keine Adminrechte."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Bei einem privaten Agenten geht die Karte an seinen Besitzer, bei einem geteilten Agenten an die Person, die die Arbeit gestartet hat, sofern sie das Projekt öffnen kann. Arbeit, die ein geteilter Agent von sich aus aufnimmt, bekommt keine Karte: Sie bleibt im Kanal des Projekts und am Ticket.",
       "Unter der Karte meldet der Agent, wenn er am Ticket eine Frage gestellt hat, wenn die Arbeit feststeckt, bis ein Mensch sie ansieht, und wenn die Arbeit fertig ist oder stoppt. Seine Schritte bleiben im Arbeits-Thread des Tickets.",
       "Um zu antworten, schreiben Sie eine Nachricht unter die Karte. Ist sie für die Arbeit am Ticket gedacht, gibt der Agent sie wörtlich in den Arbeits-Thread des Tickets weiter, wo die Personen sie lesen, die diesen Thread öffnen können. Anhänge werden nicht übernommen: Fügen Sie Dateien am Ticket hinzu.",
-      "Sie brauchen das Recht, das Board des Tickets zu bearbeiten. Haben Sie mehrere Nachrichten geschickt, bittet der Agent Sie unter Umständen, die Antwort in einer einzigen Nachricht zu wiederholen oder sie ans Ticket zu schreiben. Ist die Arbeit beendet oder kann der Agent Ihre Antwort nicht weitergeben, schreiben Sie sie ans Ticket. Ein über MCP verbundenes Programm, das in Ihrem Namen postet, kann keine Antwort weitergeben.",
+      "Sie brauchen das Recht, das Board des Tickets zu bearbeiten. Haben Sie mehrere Nachrichten geschickt, bittet der Agent Sie unter Umständen, die Antwort in einer einzigen Nachricht zu wiederholen oder sie ans Ticket zu schreiben. Ist die Arbeit beendet oder kann der Agent Ihre Antwort nicht weitergeben, schreiben Sie sie ans Ticket.",
       "Um die Neuigkeiten eines Tickets in Ihrer Unterhaltung abzustellen, löschen Sie seine Karte in der Web-App. Die Arbeit selbst geht weiter.",
       "Wandert ein Ticket in ein Projekt, das Sie nicht öffnen können, wird sein Titel nicht mehr gezeigt. Gepostet wird nur noch das Ende der Arbeit, als Ticket, das in ein anderes Projekt verschoben wurde.",
       "Eine Projektunterhaltung hat den Tab <strong>Tickets</strong> mit der Arbeit des Agenten an diesem Projekt. Er ist in der Web-App; die Smartphone-Apps haben ihn noch nicht.",

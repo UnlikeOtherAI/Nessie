@@ -132,7 +132,7 @@
       "Acțiunea din meniu este oferită în conversațiile de sub <strong>În curs</strong>.",
       "Conversația veche își păstrează istoricul. Lucrul care a început deja se termină acolo unde a început.",
       "O programare care publică doar când propria ei conversație are ceva nou rămâne pe loc, iar Nessie spune asta.",
-      "Doar tu poți muta actualizările din conversația ta cu un agent și nu trebuie să fii administrator. Un program conectat prin MCP care publică în numele tău nu le poate muta."
+      "Doar tu poți muta actualizările din conversația ta cu un agent și nu trebuie să fii administrator."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Cardul ajunge la proprietar în cazul unui agent privat și la persoana care a pornit lucrul în cazul unui agent partajat, dacă poate deschide proiectul. Lucrul pe care un agent partajat îl preia singur nu primește card: rămâne în canalul proiectului și pe tichet.",
       "Sub card, agentul anunță când a pus o întrebare pe tichet, când lucrul s-a blocat până se uită un om la el și când lucrul se termină sau se oprește. Pașii lui rămân în firul de lucru al tichetului.",
       "Ca să răspunzi, scrie un singur mesaj sub card. Dacă este pentru lucrul la tichet, agentul îl transmite cuvânt cu cuvânt în firul de lucru al tichetului, unde îl citesc persoanele care pot deschide acel fir. Atașamentele nu sunt transferate: adaugă fișierele pe tichet.",
-      "Ai nevoie de permisiunea de a edita tabla tichetului. Dacă ai trimis mai multe mesaje, agentul îți poate cere să repeți răspunsul într-un singur mesaj sau să-l scrii pe tichet. Dacă lucrul s-a încheiat sau agentul nu poate transmite răspunsul, scrie-l pe tichet. Un program conectat prin MCP care publică în numele tău nu poate transmite un răspuns.",
+      "Ai nevoie de permisiunea de a edita tabla tichetului. Dacă ai trimis mai multe mesaje, agentul îți poate cere să repeți răspunsul într-un singur mesaj sau să-l scrii pe tichet. Dacă lucrul s-a încheiat sau agentul nu poate transmite răspunsul, scrie-l pe tichet.",
       "Ca să nu mai primești în conversație noutățile unui tichet, șterge cardul lui în aplicația web. Lucrul în sine continuă.",
       "Dacă un tichet trece într-un proiect pe care nu îl poți deschide, titlul lui nu mai este afișat. Se publică doar sfârșitul lucrului, ca un tichet mutat în alt proiect.",
       "O conversație de proiect are fila <strong>Tichete</strong> cu lucrul agentului la acel proiect. Este în aplicația web; aplicațiile pentru telefon nu o au încă.",

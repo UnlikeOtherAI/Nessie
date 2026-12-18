@@ -132,7 +132,7 @@
       "The menu action is offered in conversations under <strong>Ongoing</strong>.",
       "The old conversation keeps its history. Work that has already started finishes where it started.",
       "A schedule that posts only when its own conversation has something new stays where it is, and Nessie says so.",
-      "Only you can move the updates in your conversation with an agent, and you do not need to be an admin. A program connected over MCP that posts in your name cannot move them."
+      "Only you can move the updates in your conversation with an agent, and you do not need to be an admin."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "The card goes to the agent’s owner for a private agent, and to the person who started the work for a shared agent, as long as they can open the project. Work a shared agent picks up on its own gets no card: it stays in the project’s channel and on the ticket.",
       "Under the card, the agent says when it has asked a question on the ticket, when the work is stuck until a person looks at it, and when the work finishes or stops. Its steps stay in the ticket’s work thread.",
       "To answer, reply under the card with one message. If it is meant for the ticket’s work, the agent passes it on word for word into the ticket’s work thread, where people who can open that thread read it. Attachments are not carried over: add files on the ticket.",
-      "You need permission to edit the ticket’s board. If you sent several messages, the agent may ask you to repeat the answer in one message or to write it on the ticket. If the work has ended or the agent cannot pass your answer on, write it on the ticket. A program connected over MCP that posts in your name cannot pass an answer on.",
+      "You need permission to edit the ticket’s board. If you sent several messages, the agent may ask you to repeat the answer in one message or to write it on the ticket. If the work has ended or the agent cannot pass your answer on, write it on the ticket.",
       "To stop a ticket’s news in your conversation, delete its card in the web app. The work itself goes on.",
       "If a ticket moves to a project you cannot open, its title is no longer shown. Only the end of the work is posted, as a ticket that moved to another project.",
       "A project conversation has a <strong>Tickets</strong> tab with the agent’s work on that project. It is in the web app; the phone apps do not have it yet.",

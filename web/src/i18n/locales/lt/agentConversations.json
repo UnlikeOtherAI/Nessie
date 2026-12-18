@@ -132,7 +132,7 @@
       "Meniu veiksmas siūlomas pokalbiuose skiltyje <strong>Vykstantys</strong>.",
       "Senasis pokalbis išsaugo savo istoriją. Jau pradėtas darbas baigiamas ten, kur prasidėjo.",
       "Tvarkaraštis, kuris rašo tik tada, kai jo paties pokalbyje yra kas nors nauja, lieka vietoje, ir Nessie tai pasako.",
-      "Tik jūs galite perkelti naujienas savo pokalbyje su agentu, ir jums nereikia būti administratoriumi. Per MCP prijungta programa, rašanti jūsų vardu, negali jų perkelti."
+      "Tik jūs galite perkelti naujienas savo pokalbyje su agentu, ir jums nereikia būti administratoriumi."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Kortelė keliauja savininkui, jei agentas privatus, ir asmeniui, kuris pradėjo darbą, jei agentas bendrinamas, jeigu jis gali atidaryti projektą. Darbas, kurį bendrinamas agentas pasiima pats, kortelės negauna: jis lieka projekto kanale ir užduotyje.",
       "Po kortele agentas praneša, kai užduotyje uždavė klausimą, kai darbas užstrigo, kol žmogus į jį pažiūrės, ir kai darbas baigiasi ar sustoja. Jo žingsniai lieka užduoties darbo gijoje.",
       "Norėdami atsakyti, parašykite vieną žinutę po kortele. Jei ji skirta darbui su užduotimi, agentas perduoda ją žodis į žodį į užduoties darbo giją, kur ją skaito žmonės, galintys tą giją atidaryti. Priedai neperkeliami: failus pridėkite prie užduoties.",
-      "Jums reikia teisės redaguoti užduoties lentą. Jei išsiuntėte kelias žinutes, agentas gali paprašyti pakartoti atsakymą viena žinute arba parašyti jį užduotyje. Jei darbas baigėsi arba agentas negali perduoti jūsų atsakymo, parašykite jį užduotyje. Per MCP prijungta programa, rašanti jūsų vardu, negali perduoti atsakymo.",
+      "Jums reikia teisės redaguoti užduoties lentą. Jei išsiuntėte kelias žinutes, agentas gali paprašyti pakartoti atsakymą viena žinute arba parašyti jį užduotyje. Jei darbas baigėsi arba agentas negali perduoti jūsų atsakymo, parašykite jį užduotyje.",
       "Norėdami, kad užduoties naujienos nebeateitų į jūsų pokalbį, ištrinkite jos kortelę žiniatinklio programėlėje. Pats darbas tęsiasi.",
       "Jei užduotis perkeliama į projektą, kurio negalite atidaryti, jos pavadinimas nebe rodomas. Paskelbiama tik darbo pabaiga, kaip užduotis, perkelta į kitą projektą.",
       "Projekto pokalbis turi skirtuką <strong>Užduotys</strong> su agento darbu tame projekte. Jis yra žiniatinklio programėlėje; telefono programėlės jo dar neturi.",

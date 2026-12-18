@@ -132,7 +132,7 @@
       "Akcja w menu jest dostępna w rozmowach w sekcji <strong>Bieżące</strong>.",
       "Stara rozmowa zachowuje historię. Praca, która już się zaczęła, kończy się tam, gdzie się zaczęła.",
       "Harmonogram, który publikuje tylko wtedy, gdy w jego własnej rozmowie jest coś nowego, zostaje na miejscu, a Nessie o tym mówi.",
-      "Tylko Ty możesz przenosić aktualizacje w swojej rozmowie z agentem i nie musisz być administratorem. Program połączony przez MCP, który publikuje w Twoim imieniu, nie może ich przenieść."
+      "Tylko Ty możesz przenosić aktualizacje w swojej rozmowie z agentem i nie musisz być administratorem."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Karta trafia do właściciela w przypadku prywatnego agenta, a do osoby, która rozpoczęła pracę, w przypadku współdzielonego agenta, o ile może otworzyć projekt. Praca, którą współdzielony agent podejmie sam, nie dostaje karty: zostaje w kanale projektu i w zgłoszeniu.",
       "Pod kartą agent informuje, gdy zadał pytanie w zgłoszeniu, gdy praca utknęła, dopóki nie spojrzy na nią człowiek, oraz gdy praca się kończy lub zatrzymuje. Jej kroki zostają w wątku pracy zgłoszenia.",
       "Aby odpowiedzieć, napisz jedną wiadomość pod kartą. Jeśli jest przeznaczona dla pracy nad zgłoszeniem, agent przekaże ją słowo w słowo do wątku pracy zgłoszenia, gdzie czytają ją osoby, które mogą ten wątek otworzyć. Załączniki nie są przenoszone: dodaj pliki w zgłoszeniu.",
-      "Potrzebujesz uprawnień do edycji tablicy zgłoszenia. Jeśli wyślesz kilka wiadomości, agent może poprosić o powtórzenie odpowiedzi w jednej wiadomości albo o wpisanie jej w zgłoszeniu. Jeśli praca się zakończyła albo agent nie może przekazać odpowiedzi, napisz ją w zgłoszeniu. Program połączony przez MCP, który publikuje w Twoim imieniu, nie może przekazać odpowiedzi.",
+      "Potrzebujesz uprawnień do edycji tablicy zgłoszenia. Jeśli wyślesz kilka wiadomości, agent może poprosić o powtórzenie odpowiedzi w jednej wiadomości albo o wpisanie jej w zgłoszeniu. Jeśli praca się zakończyła albo agent nie może przekazać odpowiedzi, napisz ją w zgłoszeniu.",
       "Aby wiadomości o zgłoszeniu przestały trafiać do Twojej rozmowy, usuń jego kartę w aplikacji internetowej. Sama praca toczy się dalej.",
       "Jeśli zgłoszenie trafi do projektu, którego nie możesz otworzyć, jego tytuł przestaje być widoczny. Publikowany jest tylko koniec pracy, jako zgłoszenie przeniesione do innego projektu.",
       "Rozmowa projektu ma kartę <strong>Zgłoszenia</strong> z pracą agenta w tym projekcie. Jest w aplikacji internetowej; aplikacje na telefon jeszcze jej nie mają.",

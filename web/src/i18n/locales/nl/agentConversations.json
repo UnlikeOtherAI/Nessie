@@ -132,7 +132,7 @@
       "De menu-actie staat in gesprekken onder <strong>Doorlopend</strong>.",
       "Het oude gesprek houdt zijn geschiedenis. Werk dat al begonnen is, wordt afgemaakt waar het begon.",
       "Een schema dat alleen post als zijn eigen gesprek iets nieuws heeft, blijft waar het is, en Nessie zegt dat.",
-      "Alleen jij kunt de updates in je gesprek met een agent verplaatsen, en je hoeft daarvoor geen beheerder te zijn. Een via MCP verbonden programma dat namens jou post, kan ze niet verplaatsen."
+      "Alleen jij kunt de updates in je gesprek met een agent verplaatsen, en je hoeft daarvoor geen beheerder te zijn."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Bij een privéagent gaat het kaartje naar de eigenaar, bij een gedeelde agent naar degene die het werk startte, zolang die het project kan openen. Werk dat een gedeelde agent uit zichzelf oppakt, krijgt geen kaartje: het blijft in het kanaal van het project en op het ticket.",
       "Onder het kaartje meldt de agent wanneer hij een vraag op het ticket heeft gesteld, wanneer het werk vastzit tot iemand ernaar kijkt, en wanneer het werk klaar is of stopt. De stappen zelf blijven in de werkthread van het ticket.",
       "Antwoord met één bericht onder het kaartje. Is het bedoeld voor het werk aan het ticket, dan geeft de agent het woordelijk door aan de werkthread van het ticket, waar mensen die die thread kunnen openen het lezen. Bijlagen gaan niet mee: voeg bestanden toe op het ticket.",
-      "Je hebt het recht nodig om het bord van het ticket te bewerken. Heb je meerdere berichten gestuurd, dan kan de agent je vragen het antwoord in één bericht te herhalen of het op het ticket te schrijven. Is het werk afgelopen of kan de agent je antwoord niet doorgeven, schrijf het dan op het ticket. Een via MCP verbonden programma dat namens jou post, kan geen antwoord doorgeven.",
+      "Je hebt het recht nodig om het bord van het ticket te bewerken. Heb je meerdere berichten gestuurd, dan kan de agent je vragen het antwoord in één bericht te herhalen of het op het ticket te schrijven. Is het werk afgelopen of kan de agent je antwoord niet doorgeven, schrijf het dan op het ticket.",
       "Verwijder het kaartje in de webapp om het nieuws over een ticket in je gesprek te stoppen. Het werk zelf gaat door.",
       "Gaat een ticket naar een project dat je niet kunt openen, dan wordt de titel niet meer getoond. Alleen het einde van het werk wordt gepost, als een ticket dat naar een ander project is verplaatst.",
       "Een projectgesprek heeft het tabblad <strong>Tickets</strong> met het werk van de agent aan dat project. Het zit in de webapp; de telefoonapps hebben het nog niet.",

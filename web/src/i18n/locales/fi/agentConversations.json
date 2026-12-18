@@ -132,7 +132,7 @@
       "Valikon toiminto on tarjolla <strong>Käynnissä</strong>-osion keskusteluissa.",
       "Vanha keskustelu säilyttää historiansa. Jo alkanut työ valmistuu siellä, missä se alkoi.",
       "Aikataulu, joka kirjoittaa vain, kun sen omassa keskustelussa on jotain uutta, pysyy paikallaan, ja Nessie kertoo sen.",
-      "Vain sinä voit siirtää keskustelusi päivitykset agentin kanssa, eikä sinun tarvitse olla ylläpitäjä. MCP:n kautta yhdistetty ohjelma, joka kirjoittaa nimissäsi, ei voi siirtää niitä."
+      "Vain sinä voit siirtää keskustelusi päivitykset agentin kanssa, eikä sinun tarvitse olla ylläpitäjä."
     ]
   },
   "ticketWork": {
@@ -142,7 +142,7 @@
       "Yksityisellä agentilla kortti menee omistajalle, jaetulla agentilla työn aloittaneelle, kunhan tämä voi avata projektin. Työ, jonka jaettu agentti ottaa omatoimisesti, ei saa korttia: se pysyy projektin kanavalla ja tiketissä.",
       "Kortin alla agentti kertoo, kun se on kysynyt jotain tiketissä, kun työ on jumissa siihen asti, että ihminen katsoo sitä, ja kun työ valmistuu tai pysähtyy. Sen vaiheet pysyvät tiketin työketjussa.",
       "Vastaa yhdellä viestillä kortin alle. Jos se on tarkoitettu tiketin työlle, agentti välittää sen sanasta sanaan tiketin työketjuun, jossa ketjun avaavat ihmiset lukevat sen. Liitteet eivät siirry mukana: lisää tiedostot tiketille.",
-      "Tarvitset oikeuden muokata tiketin taulua. Jos lähetit useita viestejä, agentti voi pyytää sinua toistamaan vastauksen yhdessä viestissä tai kirjoittamaan sen tiketille. Jos työ on päättynyt tai agentti ei voi välittää vastaustasi, kirjoita se tiketille. MCP:n kautta yhdistetty ohjelma, joka kirjoittaa nimissäsi, ei voi välittää vastausta.",
+      "Tarvitset oikeuden muokata tiketin taulua. Jos lähetit useita viestejä, agentti voi pyytää sinua toistamaan vastauksen yhdessä viestissä tai kirjoittamaan sen tiketille. Jos työ on päättynyt tai agentti ei voi välittää vastaustasi, kirjoita se tiketille.",
       "Poista kortti verkkosovelluksessa, niin tiketin uutiset lakkaavat tulemasta keskusteluusi. Itse työ jatkuu.",
       "Jos tiketti siirtyy projektiin, jota et voi avata, sen otsikkoa ei enää näytetä. Vain työn päättyminen kirjoitetaan, tikettinä, joka on siirtynyt toiseen projektiin.",
       "Projektin keskustelussa on <strong>Tiketit</strong>-välilehti, jossa on agentin työ siinä projektissa. Se on verkkosovelluksessa; puhelinsovelluksissa sitä ei vielä ole.",
