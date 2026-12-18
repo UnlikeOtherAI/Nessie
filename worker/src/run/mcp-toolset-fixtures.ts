@@ -91,6 +91,7 @@ export const makeMcpPrisma = (
     },
     teamMember: { findMany: async () => (options.accessibleTeamIds ?? ['team-1'])
       .map((teamId) => ({ teamId })) },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => (options.accessibleProjectIds ?? ['project-1'])
       .map((projectId) => ({ projectId })) },
     channelMember: { findMany: async () => (options.accessibleChannelIds ?? ['channel-1'])

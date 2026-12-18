@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, McpServerScopeType } from '@nessie/schemas'
 import { isAdminRole } from '@nessie/schemas'
-import { isSelectedTeam, listCustomConnectorScopes } from '@nessie/db'
+import { isSelectedTeam, isTeamGuest, listCustomConnectorScopes } from '@nessie/db'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 
@@ -15,6 +15,8 @@ export type McpUserAccess = {
   /** False when a bound caller supplied no current human authority. */
   organizationAuthorized?: boolean
   managesSelectedTeam?: boolean
+  /** A guest of the selected team: what is connected for the whole team or organisation is not theirs. */
+  guest?: boolean
   customScopeIds?: string[]
   managedCustomScopeIds?: string[]
 }
@@ -73,7 +75,7 @@ export const resolveMcpUserAccess = async (
     return { role: null, teamIds: [], projectIds: [], channelIds: [],
       selectedTeamId: selectedTeamId ?? null, organizationAuthorized: false }
   }
-  const [teams, channels, projects] = await Promise.all([
+  const [teams, channels, projects, guest] = await Promise.all([
     bound ? Promise.resolve(canonicalTeams.map(teamId => ({ teamId, role: null }))) : prisma.teamMember.findMany({
       where: { userId, teamId: selectedTeamId || { in: [] },
         team: { project: { organizationId } } },
@@ -89,6 +91,7 @@ export const resolveMcpUserAccess = async (
         deletedAt: null, ...projectInTeamWhere(selectedTeamId || '', userId) } },
       select: { projectId: true },
     }),
+    isTeamGuest(prisma, { teamId: selectedTeamId, userId }),
   ])
   managesSelectedTeam ||= teams.some(team => team.teamId === selectedTeamId && isAdminRole(team.role))
   const custom = isSelectedTeam(selectedTeamId) && teams.some(t => t.teamId === selectedTeamId)
@@ -115,7 +118,8 @@ export const resolveMcpUserAccess = async (
     role,
     ...custom,
     managesSelectedTeam,
-    teamIds: teams.map((t) => t.teamId),
+    ...(guest ? { guest } : {}),
+    teamIds: guest ? [] : teams.map((t) => t.teamId),
     channelIds: channels.map((c) => c.channelId),
     projectIds: projects.map((p) => p.projectId),
     selectedTeamId: selectedTeamId ?? null,
@@ -152,7 +156,7 @@ export const canAccessInstanceScope = (
     case 'custom': return access.customScopeIds?.includes(scopeId) ?? false
     case 'user': return scopeId === userId
     case 'organization':
-    case 'system': return true
+    case 'system': return !access.guest
     case 'team': return access.teamIds?.includes(scopeId) ?? false
     case 'project': return access.projectIds?.includes(scopeId) ?? false
     case 'channel': return access.channelIds?.includes(scopeId) ?? false

@@ -249,13 +249,11 @@ const userScopes = async (
       ...(custom?.customScopeIds ?? []).map(scopeId => ({ scopeType: 'custom', scopeId })),
       ...channels.map((row) => ({ scopeId: row.channelId, scopeType: 'channel' })),
       // What the whole team or organisation may read is not for the team's guests.
-      ...(guest ? [] : [
-        ...teams.map((row) => ({ scopeId: row.teamId, scopeType: 'team' })),
-        { scopeId: organizationId, scopeType: 'organization' },
-      ]),
+      ...(guest ? [] : teams.map((row) => ({ scopeId: row.teamId, scopeType: 'team' }))),
       ...[...projectIds].map((scopeId) => ({ scopeId, scopeType: 'project' })),
       ...visibleAgentIds.map((scopeId) => ({ scopeId, scopeType: 'agent' })),
       ...privateSpaces.map(({ id }) => ({ scopeType: 'space', scopeId: id })),
+      ...(guest ? [] : [{ scopeId: organizationId, scopeType: 'organization' }]),
     ],
     userId,
   }

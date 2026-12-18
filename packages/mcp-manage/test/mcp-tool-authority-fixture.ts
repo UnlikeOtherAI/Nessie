@@ -33,6 +33,7 @@ export const mcpOriginalAuthorityFixture = async (answer: () => Promise<Response
     },
     uoaAssuranceCredential: { findUnique: async () => custody() },
     $queryRaw: async () => [custody()],
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => [{ projectId: 'project-1' }] },
     channelMember: { findMany: async () => [{ channelId: 'channel-1' }] },
     mcpServerInstance: { findMany: async () => [] },

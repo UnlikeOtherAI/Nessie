@@ -31,7 +31,8 @@ The projects themselves are ordinary `ProjectMember` rows.
 ## Where the limit lives
 
 1. **Sections.** `team-section-access.ts` gives a guest `guestTeamSections` and
-   nothing else, whatever the team's own section rules say. Routes outside the
+   nothing else. The team's rules and a rule for that person can close one of those, never
+   open another. Routes outside the
    configurable sections are listed in `api/src/lib/guest-api-access.ts`. A new
    resource is closed to guests until it is added there.
 2. **What a read returns.** Every fragment in `packages/db/src/team-scope.ts` takes
@@ -59,17 +60,20 @@ A read that decides access without one of these fragments needs its own check wi
 | Search, files, alerts, push, calls, live documents, MCP and WebMCP | The same as a member, over the same reach |
 
 They do not have: Clients, Finance, Dev, Admin, the team's mail, connected
-apps, Nessie Computers, research, billing, or projects they were not given. They
-cannot create a project or a channel outside a project.
+apps, Nessie Computers, research, billing, or projects they were not given. A project
+they start themselves is theirs like any member's. A channel they make goes in one of
+their projects, because the team's shared channels are not theirs to see.
 
 ## What to expect
 
 - **What is said in a project is said to everyone there**, the guest included. An
   agent that answers a colleague in a project's room answers the guest too. A private
   room or document space without the guest keeps something internal.
-- **An agent keeps its own abilities.** Accounts an admin connected to an agent work
-  when a guest asks it, because they are the agent's. Which agents are in the project
-  is the owner's control.
+- **What is connected for everybody is not a guest's to ask for.** An app connected for
+  the whole team or organisation, and a Nessie Computer shared with everyone, stay out
+  of the runs a guest starts, whichever agent they ask and whatever that agent was
+  allowed (`loadMcpRunScopeContext`, `resolveExecutorSharedAccess`). Connect the app to
+  the project, or share the computer with it, and agents use it for the guest too.
 - **Live events on the team scope** carry ids only and say "read again". The read that
   follows is the one that is limited, so these events are not filtered for guests. An
   event that carries a title or text must go to the channel, project or user it

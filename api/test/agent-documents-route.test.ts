@@ -232,7 +232,7 @@ const makeApp = (input: {
       // surface without that agent's documents becoming readable.
       findMany: async ({ where }: { where: Record<string, unknown> }) => {
         // The viewer's team: the agent is one of its agents.
-        if (!('AND' in where)) return [{ id: agentId }]
+        if ('teamId' in where) return [{ id: agentId }]
         if (input.expectedVisibleAgentWhere) {
           assert.deepEqual(where, input.expectedVisibleAgentWhere)
         }

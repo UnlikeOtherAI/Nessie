@@ -115,6 +115,7 @@ test('connector_install accepts accountLabel, creates multiple instances per sco
       findUnique: async () => ({ role: 'owner', deactivatedAt: null }),
     },
     teamMember: { findMany: async () => [{ teamId }] },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
     team: {

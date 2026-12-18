@@ -22,6 +22,8 @@ export type McpRunScopeContext = {
   accessibleProjectIds?: readonly string[]
   accessibleChannelIds?: readonly string[]
   authorizedOrganization?: boolean
+  /** The requester is a guest of the run's team (docs/standards/project-guests.md). */
+  guest?: boolean
 }
 
 /** Derives the live run scope; this is never taken from an agent's static owner. */
@@ -97,7 +99,8 @@ export const loadMcpRunScopeContext = async (
   return { ...base,
     authorizedOrganization: access.role !== null,
     customScopeIds: inSelectedTeam ? access.customScopeIds : [],
-    accessibleTeamIds: teams.filter(teamId => teamId === base.teamId),
+    ...(access.guest ? { guest: true } : {}),
+    accessibleTeamIds: access.guest ? [] : teams.filter(teamId => teamId === base.teamId),
     accessibleProjectIds: inSelectedTeam ? access.projectIds : [],
     accessibleChannelIds: inSelectedTeam ? access.channelIds : [],
   }
@@ -113,7 +116,7 @@ const scopeMatchesRun = (
     case 'custom': return Boolean(ctx.effectiveUserId && ctx.customScopeIds?.includes(scopeId))
     case 'system':
     case 'organization':
-      return true
+      return !ctx.guest
     case 'project':
       return ctx.accessibleProjectIds?.includes(scopeId) ?? false
     case 'team':
@@ -129,7 +132,8 @@ const scopeMatchesRun = (
 
 /**
  * The connection scope is a hard ceiling. Explicit grants may narrow it but
- * cannot turn a credential belonging to one person into an agent-wide one.
+ * cannot turn a credential belonging to one person into an agent-wide one, nor
+ * one belonging to the whole team into something its guests may ask for.
  *
  * A user-scoped connection is its person's own account, and the scope check
  * above already confines it to runs that person requested. Inside those runs

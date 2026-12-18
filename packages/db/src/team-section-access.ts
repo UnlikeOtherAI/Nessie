@@ -29,8 +29,10 @@ export async function readTeamSectionPolicy(
   for (const rule of rules) {
     const section = configurableTeamSections.find(id => id === rule.section)
     if (!section) continue
-    if (rule.subject) overrides[section] = rule.allowed
-    else if (!rule.allowed) defaults.delete(section)
+    if (rule.subject) {
+      // It may close a guest's section, not open one: a rule can be left from when they were a member.
+      if (!guest || !rule.allowed || guestTeamSections.includes(section)) overrides[section] = rule.allowed
+    } else if (!rule.allowed) defaults.delete(section)
   }
   return { defaults: [...defaults], overrides }
 }

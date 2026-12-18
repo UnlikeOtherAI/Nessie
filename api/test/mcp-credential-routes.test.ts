@@ -37,6 +37,7 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
     user: { findUnique: async () => ({ uoaSub: null }) },
     teamMember: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => [] },
     mcpServerInstance: {
       findFirst: async (args: { where: { catalogEntry?: unknown } }) =>

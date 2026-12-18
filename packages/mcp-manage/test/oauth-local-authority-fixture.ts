@@ -23,6 +23,7 @@ export const localOAuthStanding = (organizationId: string, userId: string, teamI
   },
   teamMember: { findUnique: async () => ({ id: 'local-team-member' }), findMany: async () => [{ teamId }] },
   channelMember: { findMany: async () => [] },
+  guestSetup: { count: async () => 0 },
   projectMember: { findMany: async () => [] },
   project: { findMany: async () => [] },
   channel: { findMany: async () => [] },

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Prisma, PrismaClient } from '@prisma/client'
+import { loadMcpRunScopeContext } from '@nessie/mcp-manage'
 import { OrchestrateDecideJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { seedConsumedChatIngress } from '../../../packages/db/test/chat-launch-fixture.js'
 import { executeOrchestrateDecideJob } from '../../src/run/orchestrate.js'
@@ -99,6 +100,14 @@ runDatabaseTest('an agent answers a guest, and finds only the guest\'s projects 
     // The next message is its own question, not one added to a run still open.
     await prisma.run.update({ where: { id: run.id }, data: { status: 'completed' } })
   }
+
+  // An app connected for the whole team is the colleague's to ask for, not the guest's.
+  const apps = (context: typeof contexts.guest) => loadMcpRunScopeContext(prisma, context.actorContext, {
+    agentKind: 'shared', channelId: engId, selectedTeamId: teamId })
+  const reach = { guest: await apps(contexts.guest), owner: await apps(contexts.owner) }
+  assert.deepEqual([reach.guest.guest, reach.guest.accessibleTeamIds, reach.guest.accessibleProjectIds],
+    [true, [], [projectId]])
+  assert.deepEqual([reach.owner.guest, reach.owner.accessibleTeamIds], [undefined, [teamId]])
 
   // The same agent looks up the same things for each of them.
   const projects = {
