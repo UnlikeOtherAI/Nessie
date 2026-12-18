@@ -1,17 +1,21 @@
-# Android phone screens in the hybrid app
+# Android Compose screens in the hybrid app
 
-A regular Nessie phone build advertises `androidPages: 1`. The app and the hosted admin share
-`isAndroidPage` in `packages/screen-bar`. The page still owns access, navigation, history, the selected
+A regular Nessie Android build advertises `androidPages: 2`. The app and the hosted admin share
+`isComposePage` and `isComposeSheet` in `packages/screen-bar`. The page still owns access, navigation, history, the selected
 team and token renewal. Android owns the view, reads, user actions and request cancellation.
-No preview flag is needed. Unsupported addresses, tablets, Family, an older build, an API
-mismatch or an explicit web presentation stay with the existing presenter.
+No preview flag is needed. Test phones, large phones in landscape and tablets. The v1 matcher remains
+for older installations. Family, unsupported addresses, a different API origin and explicit
+web presentation keep their existing presenter.
 
 ## Launch
 
 1. Start with no app state. Check that sign-in opens normally. Visit Channels and close the app.
 2. Cold start the same installation. The Compose shortcuts should be usable before WebView
-   startup. The only Android launch marker is the API origin and time of a Channels visit.
-   It expires after seven days. No team names, messages, permissions or credentials are in it.
+   startup. The launch marker records the API origin and time of a Channels visit.
+   The separate, private menu cache contains display labels, icons, unread counts and
+   route references scoped to the last account and team. Both expire after seven days.
+   A cached entry never authorizes a request. Switch teams and check that an old selection
+   cannot open in the new team.
 3. Tap a shortcut during startup. The page must first report the signed-in Channels route.
    A later tab tap replaces a queued shortcut. Push links, a different first route and login
    take priority. Sign-out clears the marker. If the native menu cannot mount within
@@ -47,17 +51,25 @@ The fixture does not test Expo, WebView, real authentication or server writes. K
 separate from installed Nessie builds. Run the Android fixture through Builderella with
 Gradle 8.14.3, JDK 17 and Android SDK 36.
 
-## Remaining iOS coverage
+## End-to-end checks
 
-Keep the list below in sync with the iOS route registries. A route is only ready when a person
-can use the corresponding actions from the real entry point.
+Use [the hybrid test build](../standards/android-compose-pages.md#android-verification)
+for the handoff. Compare the same team and data in SwiftUI. Follow the normal entry point
+and the deep link. Check Back and reopen each item after a change.
 
-| iOS surface | Android implementation |
-| --- | --- |
-| Channels launch | Compose shortcuts on return. The live Channels directory and cached personal menu still differ from iOS. |
-| Alerts, threads, unread | Compose on supported phone routes. Focused deep links, research and other special states retain their existing presenter. |
-| Clients task list, detail, creation and changes | Compose. A linked record opens with its existing presenter. |
-| Conversation, channel information, files, search, creation, account and mail | Existing React Native preview and hosted pages. Kotlin conversion remains. |
-| Clients dashboard, inbox, outbox, contacts, lists, records, CRM, businesses, locations, newsletters, forms, outreach, accounts, settings, calendar | Hosted pages. See the 17 sections in `ClientsRoute.swift`. |
-| Dev work, session logs, machines and T3 | Existing React Native preview and hosted pages. |
-| iPad split navigation, wide layout, tablet and system sheets | Existing Android shell. |
+- Open a room from Channels, reply in a thread, attach an image, edit, react and search.
+  A named thread must pass the ticket check with the current channel ID before loading
+  messages or posting a read marker. Try a mismatched room, a missing conversation
+  record and a read-only ticket. Test replies and attachment controls in each state.
+- In an agent conversation, verify Ongoing, Chats, ticket and trigger actions, moving
+  future updates, research, a tool approval and an interrupted voice call.
+- From Mail, forward a message with a file. Restart during the undo window, undo the
+  send and verify all fields. Review sharing warnings for documents and signature media.
+  In Calendar, switch days and weeks, schedule a meeting and edit time off.
+- In Clients, reply with a saved response and interrupt confirmation. Reopen and check
+  delivery. Follow the same customer into Contacts, records and Tasks. Check account
+  consent, language settings, a newsletter draft, form publication and Outbox review.
+- From More, open Dev, a ticket, a session log and machine availability. Check access
+  again after switching teams. On tablets repeat with the column visible and collapsed.
+- Verify accessibility labels, large text, light and dark appearance and a translated
+  build. Keep the isolated test results separate from those for the full app.

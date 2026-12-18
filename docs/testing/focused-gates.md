@@ -1,6 +1,6 @@
 # Focused verification gates
 
-**Android phone pages.** Use the [Compose launch and route checks](android-compose-pages.md) for WebView deferral, scoped grants, inbox actions and client tasks.
+**Android phones and tablets.** Use the [Compose launch and route checks](android-compose-pages.md) for WebView deferral, scoped grants, Channels, Clients, Calendar, Mail and Dev.
 
 **Shared document links.** Run `pnpm --filter @nessie/admin test:ui:shared-document` for the Share states, policy controls, list and capability path. Run `pnpm --filter @nessie/admin test:e2e:shared-document` locally at 1280 and 390 px for host binding, cross-origin playback under the shipped media policy, recipient recovery, copy, revocation and the organisation lock. Set `SHARED_DOCUMENT_EVIDENCE_DIR` outside the checkout.
 

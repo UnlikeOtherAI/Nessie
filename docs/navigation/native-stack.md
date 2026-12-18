@@ -1,8 +1,10 @@
 # The native stack
 
-On Android phones, [Compose pages](../testing/android-compose-pages.md) use the existing
+On Android phones and tablets, [Compose pages](../testing/android-compose-pages.md) use the existing
 route owner and team grant without advertising a system navigation stack.
-Both ends check `androidPages: 1` and the address before replacing web content.
+Both ends check `androidPages` and the address. Version 2 covers the shared Compose
+route and sheet registries. Version 1 covers the original phone inbox and task screens.
+The web presenter stays available until the native owner acknowledges a frame.
 
 Chapter of [Navigation — how it is done](overview.md), beside
 [the native shell contract](native-shell.md). On an iPhone build that advertises
