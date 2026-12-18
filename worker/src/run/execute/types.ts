@@ -156,6 +156,8 @@ export type RunContext = {
   deferredAlwaysSkills?: Array<{ skillId: string; releaseId: string }>
   /** Timing only: the sections run setup measured inside its prompt (`measurePromptSections`). */
   memoryRecallLatencyMs?: number
+  /** What setup let this run's automatic recall carry, for a later reading of the same memories. */
+  recallFloor?: import('./personal-preference-recall.js').RecallFloor
   /** Derived from the source-checked memory entries actually offered in this prompt. */
   hasProcedureIndex?: boolean
   promptSections?: import('./run-timing-stages.js').PromptSectionLedger

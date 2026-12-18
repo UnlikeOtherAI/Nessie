@@ -91,7 +91,24 @@ const readableSaves = async (deps: RecallDeps, input: {
 /** One preference a run takes, and exactly what it brings into the run's sources. */
 export type StatedPreference = { memory: PersonalSave; basis: ScopeRef[]; sources: PrivateConversationSource[] }
 
+/** What a run's setup decided its automatic recall may carry (`recallLineageGate`). */
+export type RecallFloor = { holdsProjectWriteTools: boolean; privateTodoScope?: PrivateTodoRecallScope }
+
+/** A preference that counts in this conversation, told to the run or not. */
+export type HeldPreference = StatedPreference & {
+  createdAt: Date
+  /** Said in this conversation, so a newer word here may retire it. */
+  saidHere: boolean
+  /** The run's recall floor refuses what it would bring in: not told, on purpose. */
+  withheld: boolean
+}
+
 /**
+ * Every preference of the person asking that counts in this conversation,
+ * their newest word first. The one reading behind both what a run is told
+ * (`recallStatedPreferences`) and what a newly stated wish is compared with
+ * (`saveCheckedMemory`), so "already saved" always means saved where it counts.
+ *
  * How the person asking has told this agent they want to be answered, read by
  * key and never ranked against the question: "shorter answers, please" is about
  * every later reply, and no question resembles it.
@@ -105,14 +122,8 @@ export type StatedPreference = { memory: PersonalSave; basis: ScopeRef[]; source
  * shuts a write or narrows who may read a reply
  * (docs/standards/agent-memories.md, "How a person wants to be answered").
  */
-export const recallStatedPreferences = async (deps: RecallDeps, context: RunContext, payload: RecallPayload,
-  options: {
-    entitlements?: LiveEntitlements
-    facts: DelegatedRunFacts
-    holdsProjectWriteTools: boolean
-    limit?: number
-    privateTodoScope?: PrivateTodoRecallScope
-  }): Promise<StatedPreference[]> => {
+export const heldPreferences = async (deps: RecallDeps, context: RunContext, payload: RecallPayload,
+  options: RecallFloor & { entitlements?: LiveEntitlements; facts: DelegatedRunFacts }): Promise<HeldPreference[]> => {
   const place = await askingPlace(deps, context, payload, runDelegatesToRequestingPerson(options.facts),
     options.entitlements)
   if (!place) return []
@@ -123,20 +134,24 @@ export const recallStatedPreferences = async (deps: RecallDeps, context: RunCont
   const here = context.channel.id
   const saves = await readableSaves(deps, { category: 'preference', owner: place.owner,
     entitlements: options.entitlements, ...(place.home ? {} : { sourceChannelId: here }) })
-  const taken: StatedPreference[] = []
-  for (const { row, authority } of saves) {
+  return saves.flatMap(({ row, authority }, index) => {
     const saidHere = row.channelId === here
       && authority.privateSources.every(source => source.sourceChannelId === here)
+    if (!saidHere && !place.home) return []
     const basis = saidHere ? authority.carried.filter(scope => scope.scopeType !== 'channel' || scope.scopeId !== here)
       : authority.basis
     const sources = saidHere && place.isPublic ? [] : authority.privateSources
-    if (!saidHere && !place.home) continue
-    if (gate && !gate(basis, sources)) continue
-    taken.push({ memory: asResult(row, taken.length + 1), basis, sources })
-    if (taken.length >= Math.min(options.limit ?? MAX_EXPLICIT_PERSONAL_SAVES, MAX_EXPLICIT_PERSONAL_SAVES)) break
-  }
-  return taken
+    return [{ memory: asResult(row, index + 1), basis, sources, createdAt: row.createdAt, saidHere,
+      withheld: gate !== null && !gate(basis, sources) }]
+  })
 }
+
+/** What a run is told: the newest of them, less any its recall floor refuses. */
+export const recallStatedPreferences = async (
+  ...reading: Parameters<typeof heldPreferences>
+): Promise<StatedPreference[]> => (await heldPreferences(...reading))
+  .filter(preference => !preference.withheld).slice(0, MAX_EXPLICIT_PERSONAL_SAVES)
+  .map(({ basis, memory, sources }, index) => ({ basis, sources, memory: { ...memory, rankPosition: index + 1 } }))
 
 /** Facts the person had this agent save in their one-person chat: they supplement the ranked search. */
 export const recallExplicitPersonalFacts = async (deps: RecallDeps, context: RunContext, payload: RecallPayload,

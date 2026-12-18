@@ -9,7 +9,7 @@ import {
   type PrivateConversationSource,
 } from './disclosure-sources.js'
 import { computeFingerprint } from './fingerprint.js'
-import { getEmbedding } from './embed.js'
+import { embedForCapture } from './embed.js'
 import { extractMetadata, type ThoughtMetadata } from './extract-metadata.js'
 import { extractReasoning, type ReasoningExtraction } from './extract-reasoning.js'
 import { gateExtraction } from './extraction-gate.js'
@@ -332,16 +332,9 @@ export const captureThought = async (
 
   // Embedding runs beside Jev's extraction gate; each generative extraction
   // then runs unless Jev was sure it has nothing to find.
-  const embeddingHealth = captureHealth(config.modelClient, 'embedding')
   const embedded = input.embedding !== undefined
     ? Promise.resolve(input.embedding)
-    : config.lexicalOnly ? Promise.resolve(null)
-      : getEmbedding(input.content, config.modelClient, usage)
-        .catch((error: unknown) => {
-          embeddingHealth.failed(error)
-          return null
-        })
-        .finally(embeddingHealth.settled)
+    : embedForCapture(input.content, config, usage)
   const gate = config.decisionClient && !input.skipExtraction
     ? await gateExtraction(config.decisionClient, input.content, usage)
     : null

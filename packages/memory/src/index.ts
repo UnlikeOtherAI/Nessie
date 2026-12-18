@@ -1,6 +1,6 @@
 export { canonicalLearningMarkdown } from './learning-markdown.js'
 export { sourceNames as consolidationSourceNames } from './consolidation-writes.js'
-export { getEmbedding } from './embed.js'
+export { embedForCapture, getEmbedding } from './embed.js'
 export { computeFingerprint } from './fingerprint.js'
 export { extractMetadata, type ThoughtMetadata } from './extract-metadata.js'
 export { extractReasoning, type ReasoningExtraction } from './extract-reasoning.js'
@@ -41,8 +41,19 @@ export {
   mentionsPrivateSource,
   privateSourceIdentifiers,
   SUPERSEDE_SIMILARITY,
+  supersedeMemory,
   teamShareableText,
 } from './consolidation-filing.js'
+export { loadHeldMemories, restateMemory } from './held-memories.js'
+export {
+  checkMemorySave,
+  MAX_HELD_COMPARED,
+  PASSING_MINIMUM_PROBABILITY,
+  SAVE_CHECK_MINIMUM_PROBABILITY,
+  type HeldMemory,
+  type SaveCheck,
+  type SaveCheckEvaluator,
+} from './save-check.js'
 export { CONSOLIDATION_GATE_MINIMUM_PROBABILITY, gateCandidateExtraction } from './extraction-gate.js'
 export {
   deriveMemoryConsolidationInferenceOrigin,

@@ -492,6 +492,72 @@ version. Only a fresh approval can replace it. Forget remains available and
 replaying the original nomination cannot restore it. A practice provides
 evidence only and cannot authorise an action or override project instructions.
 
+## Before a memory is saved
+
+One Jev call stands in front of both ways an agent's memory is written: its own
+`memory_save` (`saveCheckedMemory`, `worker/src/run/pa-tools/memory-save-check.ts`)
+and the filing after a run (`checkConsolidationWrites`,
+`packages/memory/src/consolidation-check.ts`). It answers what neither an exact
+match nor a distance can: "Prefiere respuestas más cortas" and "Keep it brief"
+are one wish, "refunds within 3 days" and "refunds within 5 days" are two rules.
+
+- **Asked of each held memory**: is it the `same`, does the new one `replace`
+  it, or are they `separate` (`checkMemorySave`,
+  `packages/memory/src/save-check.ts`). Yes or no would not do: a changed wish
+  is neither already there nor beside the old one. `memory_save` also asks
+  whether the memory outlasts this one answer, and whether the person's message
+  shows they have said it before.
+- **Only a sure answer does anything**: 0.9 for a relation, 0.95 for not keeping
+  it at all. Doubt, a timeout (4 s), a failure, a text too long to read whole
+  and a run with no evaluator (a personal plan, a local model, no Ledger) save
+  as before. A duplicate costs a line; a lost wish costs the person.
+- **Compared where it would count.** A preference is compared with every
+  preference of that person that counts in this conversation (`heldPreferences`,
+  the same reading a run is told from), and a room's memory with that room's
+  memories of its kind (`loadHeldMemories`), nearest first, at most ten. One
+  that reaches fewer people or places is never "already there".
+- **A replaced preference must have been said in this conversation.** A wish
+  changed in private leaves the one a room was told, and one the memory service
+  also holds is left to **Update memory** and **Forget**.
+- **After a run**, at most five held memories are compared for each write. A
+  sure answer decides; what it leaves open goes to the similarity thresholds
+  (`decideMemoryMerge`), which skip the memories Jev is sure are separate. Card
+  slots, learned documents and episodes have their own rules and are not asked
+  about.
+
+Jev reads the proposed text, the held texts and, for `memory_save`, the
+person's message: the run's own evidence, through the run's own evaluator. A
+call costs about $0.00003.
+
+## When a saved wish was not followed
+
+Somebody who has to say a saved wish again has met a fault, and which one is a
+structural fact. The reply they were unhappy with is the agent's last answer to
+them in this conversation, and its recall receipt says whether the memory was in
+front of the model (`traceUnfollowedMemory`,
+`worker/src/run/pa-tools/repeated-ask.ts`).
+
+- `not_shown`: recall lost it, or five newer ones came first. A fault of ours.
+- `not_followed`: the model was shown it and answered otherwise.
+- Nothing, when there was no answer since it was saved, the run keeps it out on
+  purpose (its recall floor), or that answer was a schedule, a delegated child,
+  ticket work or a run on the person's own plan.
+
+Either cause is logged and sent to error tracking as `saved_memory_<cause>`,
+grouped by kind and model, with ids and codes only. What the person wrote stays
+in their conversation. The repeat counts as their newest word
+(`restateMemory`, `restated_at`), so it is read before the others from then on.
+The agent is told to follow it strictly, and from the second time to offer the
+report card ([nessie-support.md](nessie-support.md)); only the person sends
+their words to us, by pressing it.
+
+A preference said again counts as a repeat by itself. A fact said again counts
+only when Jev is sure the message shows they said it before, because facts come
+up twice on their own.
+
+Pinned by `packages/memory/test/save-check.test.ts` and
+`worker/test/db/local-personal-saved-again.test.ts`.
+
 ## Replaced memories
 
 When a process or fact changes, the new memory replaces the old one and the
@@ -504,8 +570,10 @@ things used to be.
   judgement of meaning, in any language; nothing matches words. Only an id it
   was shown counts (`ExtractedConsolidationCandidate.replaces`). Filing
   retires each one in the same audience and team (`decideMemoryMerge`,
-  `supersedeMemory`), and the similarity rule still catches a restatement the
-  model did not name. A memory the run did not recall cannot be named.
+  `supersedeMemory`). A memory the run did not recall cannot be named there;
+  Jev compares the new one with those held where it goes
+  ([Before a memory is saved](#before-a-memory-is-saved)), and the similarity
+  rule decides what Jev leaves open.
 - **Retired, not erased.** A replaced thought keeps its text, takes
   `deleted_at` and names its successor in `superseded_by`, so no recall,
   search, merge or admission sees it.
@@ -590,8 +658,9 @@ next day is the failure this section exists for.
 - **The agent saves it in the same turn.** The memory tools' guidance
   (`buildMemoryToolsBlock`) asks for `memory_save` with `kind="preference"` when
   somebody says how they want to be answered or worked with from now on, and for
-  nothing when the wish is about one answer or is already listed. The model
-  judges which it is; nothing matches words. `memory_save` is loaded from the
+  nothing when the wish is about one answer. One already listed is saved again
+  only when the person has to ask for it again, which records that it was not
+  followed. The model judges which it is; nothing matches words. `memory_save` is loaded from the
   start for every run answering a live person (`startup-tools.ts`), so no
   catalogue search stands in between.
 - **Read by key, before everything else.** `recallStatedPreferences`
@@ -613,8 +682,11 @@ next day is the failure this section exists for.
   words told to a second agent are saved again for that one
   (`captureThought`'s duplicate check compares the saving agent, the room and
   whether the first source still exists).
-- **Newer counts.** A changed wish is saved as a new preference; the block is
-  newest first and says the newer one wins. **Update memory** and **Forget** in
+- **Newer counts.** A changed wish is saved as a new preference and retires the
+  one it changes when Jev is sure
+  ([Before a memory is saved](#before-a-memory-is-saved)). Otherwise both stay:
+  the block is newest first and says the newer one wins. A wish said again
+  counts from then. **Update memory** and **Forget** in
   the Memories view work as for any explicit save.
 - **Not there**: a run on somebody's own ChatGPT plan has no memory, so it has
   no preferences either. The Memories view does not open for the Personal
@@ -627,7 +699,8 @@ drives the real recall entry point, and the packer tests in
 
 ## The budget
 
-No generative model call and no new grant. Automatic recall adds one keyed read
+No generative model call and no new grant. Saving a memory may cost one Jev call
+([Before a memory is saved](#before-a-memory-is-saved)). Automatic recall adds one keyed read
 of the asking person's standing facts, with no embedding. A search or a run's discover may
 cost Remember at most one query embedding (its own), and none when the
 question's message embedding is supplied; the card is a keyed, revision-cached
