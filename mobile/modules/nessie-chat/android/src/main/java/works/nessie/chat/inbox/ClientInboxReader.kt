@@ -22,6 +22,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
     val value = read.value
     val conversation = value?.obj("conversation") ?: JSONObject()
     val permissions = conversation.obj("permissions")
+    var ticketAnchor by remember(base, grant) { mutableStateOf<String?>(null) }
     var earlier by remember(path, grant) { mutableStateOf<List<JSONObject>>(emptyList()) }
     var cursor by remember(path, value, grant) {
         mutableStateOf(value?.text("nextCursor").orEmpty().ifEmpty { value?.text("nextMessagesCursor").orEmpty() })
@@ -50,6 +51,11 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
             InboxClientDetails(session, conversation)
             return@ClientsNativeScreen
         }
+        val anchor = ticketAnchor
+        if (anchor != null && permissions.optBoolean("canNote")) {
+            InboxTicketEditor(session, base, anchor, actions) { ticketAnchor = null }
+            return@ClientsNativeScreen
+        }
         if (senderMode) {
             value.rows("sources").forEach { source ->
                 if (source.id.isNotBlank()) NessieListRow(source.text("topic").ifEmpty { source.text("customerLabel") },
@@ -59,6 +65,8 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
             }
         } else {
             InboxReaderActions(session, route, base, conversation, actions)
+            InboxTicketLinks(session, base, actions)
+            if (permissions.optBoolean("canNote")) PageButton(session.inbox("tickets.create")) { ticketAnchor = "" }
         }
         if (cursor.isNotEmpty()) PageButton(session.inbox("reader.earlierMessages"), actions.busy == null) {
             actions.submit("earlier", session.inbox("tickets.retry")) {
@@ -73,6 +81,9 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
         messages.forEach { message ->
             InboxMessage(session, message, conversation, base, actions, permissions, saveFile)
             if (annotations != null) InboxReaderAnnotations(session, message.id, actions, annotations)
+            if (permissions.optBoolean("canNote") && !message.optBoolean("deletedByCustomer")) {
+                PageButton(session.inbox("tickets.createFromMessage")) { ticketAnchor = message.id }
+            }
         }
         if (senderMode) InboxSenderRequest(session, base, args, value, actions)
         else InboxReply(session, base, conversation, messages, actions)

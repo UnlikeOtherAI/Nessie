@@ -83,6 +83,9 @@ internal fun CalendarPage(session: PageSession) {
                 PageButton(session.cal(if (week) "previousWeek" else "previousDay")) {
                     change("day" to dayFormat().format(day.shiftDays(-count).time))
                 }
+                NessieDateField(session.cal("view.label"), day.time, {
+                    change("day" to dayFormat().format(it))
+                }, locale = session.copy.locale)
                 PageButton(session.cal("today")) { change("day" to null) }
                 PageButton(session.cal(if (week) "nextWeek" else "nextDay")) {
                     change("day" to dayFormat().format(day.shiftDays(count).time))
@@ -154,10 +157,12 @@ internal fun CalendarPage(session: PageSession) {
                         change("people" to person.text("userId"), "view" to "week", "calendar" to null)
                     })
                 }
-                directory.value?.rows("accounts")?.forEach { account ->
-                    NessieListRow(account.text("account"), onClick = {
-                        change("account" to account.id, "people" to session.route.user, "view" to "week", "calendar" to null)
-                    })
+                val connections = people.firstOrNull { it.optBoolean("self") }?.rows("connections").orEmpty()
+                val accounts = directory.value?.rows("accounts").orEmpty().map { account ->
+                    connections.firstOrNull { it.id == account.id } ?: account
+                }
+                CalendarConnections(session, accounts, actions) { account ->
+                    change("account" to account, "people" to session.route.user, "view" to "week", "calendar" to null)
                 }
                 PageButton(session.cal("schedule.openAccounts")) { session.open("/settings/accounts?tab=mail") }
                 CalendarAvailability(session, actions)
@@ -187,8 +192,8 @@ private fun CalendarEditor(
         }
         val end = (start.clone() as Calendar).apply { add(Calendar.MINUTE, minutes) }
         var title by remember { mutableStateOf(event?.text("title").orEmpty()) }
-        var from by remember { mutableStateOf(event?.text("start") ?: wireTime(start.time)) }
-        var until by remember { mutableStateOf(event?.text("end") ?: wireTime(end.time)) }
+        var from by remember { mutableStateOf(event?.text("start")?.let(::calendarWireDate) ?: start.time) }
+        var until by remember { mutableStateOf(event?.text("end")?.let(::calendarWireDate) ?: end.time) }
         var location by remember { mutableStateOf(event?.text("location").orEmpty()) }
         var notes by remember { mutableStateOf(event?.text("notes").orEmpty()) }
         var guests by remember { mutableStateOf(guest) }
@@ -203,8 +208,11 @@ private fun CalendarEditor(
         val meeting = draft.calendar == null
         val enabled = actions.busy == null
         NessieTextField(title, { title = it }, session.cal("nessie.event.title"), enabled = enabled)
-        NessieTextField(from, { from = it }, session.cal("nessie.event.start"), enabled = enabled)
-        NessieTextField(until, { until = it }, session.cal("nessie.event.end"), enabled = enabled)
+        val dateMode = if (allDay) NessieDateMode.Date else NessieDateMode.DateTime
+        NessieDateField(session.cal("nessie.event.start"), from, { if (enabled) from = it },
+            mode = dateMode, locale = session.copy.locale)
+        NessieDateField(session.cal("nessie.event.end"), until, { if (enabled) until = it },
+            mode = dateMode, locale = session.copy.locale)
         NessieTextField(location, { location = it }, session.cal("nessie.event.place"), enabled = enabled)
         if (meeting) {
             NessieTextField(guests, { guests = it }, session.cal("schedule.guests"), enabled = enabled)
@@ -227,12 +235,12 @@ private fun CalendarEditor(
                 }
             }
         }
-        val first = calendarWireDate(from)
-        val last = calendarWireDate(until)
         PageButton(session.cal(if (meeting) "schedule.create" else "nessie.event.save"),
-            enabled && title.isNotBlank() && first != null && last != null && first < last) {
+            enabled && title.isNotBlank() && from < until) {
             actions.submit("event", session.cal("schedule.failed")) {
-                val body = JSONObject().put("title", title.trim()).put("start", from).put("end", until)
+                val startWire = if (allDay) wireTime(calendarDay(dayFormat().format(from)).time) else wireTime(from)
+                val endWire = if (allDay) wireTime(calendarDay(dayFormat().format(until)).time) else wireTime(until)
+                val body = JSONObject().put("title", title.trim()).put("start", startWire).put("end", endWire)
                 if (location.isNotBlank()) body.put("location", location.trim())
                 if (meeting) {
                     body.put("guests", JSONArray(guests.split(',', ';').map(String::trim).filter(String::isNotEmpty)))

@@ -4,6 +4,7 @@ import androidx.compose.runtime.*
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.DateFormatSymbols
+import java.util.Calendar
 import java.util.TimeZone
 import java.util.UUID
 import works.nessie.ui.*
@@ -87,8 +88,8 @@ internal fun CalendarAvailability(session: PageSession, actions: PageActions) {
     if (showOff) {
         val stored = setting(OFF) as? JSONObject
         val entries = stored?.rows("entries").orEmpty()
-        var from by remember { mutableStateOf("") }
-        var to by remember { mutableStateOf("") }
+        var from by remember { mutableStateOf(Calendar.getInstance().apply { add(Calendar.DATE, 1) }.time) }
+        var to by remember { mutableStateOf(Calendar.getInstance().apply { add(Calendar.DATE, 2) }.time) }
 
         fun saveEntries(next: List<JSONObject>) =
             save(OFF, if (next.isEmpty()) JSONObject.NULL else JSONObject().put("entries", JSONArray(next)))
@@ -97,13 +98,14 @@ internal fun CalendarAvailability(session: PageSession, actions: PageActions) {
             PageNote(session.copy.date(row.text("start")) + " · " + session.copy.date(row.text("end")))
             PageButton(t("timeOff.remove"), actions.busy == null) { saveEntries(entries.filter { it.id != row.id }) }
         }
-        NessieTextField(from, { from = it }, t("timeOff.from"))
-        NessieTextField(to, { to = it }, t("timeOff.until"))
-        val start = parseTime(from)
-        val end = parseTime(to)
-        val valid = start != null && end != null && end.time - start.time in 1L..31_622_400_000L
+        NessieDateField(t("timeOff.from"), from, { from = it },
+            mode = NessieDateMode.DateTime, locale = session.copy.locale)
+        NessieDateField(t("timeOff.until"), to, { to = it },
+            mode = NessieDateMode.DateTime, locale = session.copy.locale)
+        val valid = to.time - from.time in 1L..31_622_400_000L
         PageButton(t("timeOff.add"), valid && entries.size < 50 && actions.busy == null) {
-            val next = entries + JSONObject().put("id", UUID.randomUUID().toString()).put("start", from).put("end", to)
+            val next = entries + JSONObject().put("id", UUID.randomUUID().toString())
+                .put("start", wireTime(from)).put("end", wireTime(to))
             saveEntries(next.sortedBy { it.text("start") })
         }
     }
