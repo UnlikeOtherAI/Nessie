@@ -33,6 +33,9 @@ internal fun ClientsAccountsAdd(session: PageSession, actions: PageActions) {
         NessieSection(title = label("accounts.add.mailbox")) {
             ClientsAccountsMailbox(session, data.rows("availableMailboxes"), actions)
         }
+        NessieSection(title = label("accounts.add.whatsapp")) {
+            ClientsAccountsWhatsApp(session, actions)
+        }
         NessieSection(title = label("accounts.add.sms")) {
             ClientsAccountsSmsConnect(session, actions)
         }

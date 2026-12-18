@@ -116,7 +116,17 @@ private fun NewsletterCampaignMetrics(
     }
     val links = report?.rows("links").orEmpty()
     if (links.isNotEmpty()) NessieSection(title = newsletterCopy(session, "report.links")) {
-        links.forEach { NessieValueRow(it.text("url"), it.optInt("clicks").toString()) }
+        links.forEach { NessieValueRow(it.text("label").ifEmpty { it.text("url") }, it.optInt("clicksTotal").toString()) }
+    }
+    report?.obj("unsubscribeReasons")?.let { reasons ->
+        val present = reasons.keys().asSequence().filter { reasons.optInt(it) > 0 }.toList()
+        if (present.isNotEmpty()) NessieSection(title = newsletterCopy(session, "report.reasons")) {
+            for (reason in present) NessieValueRow(newsletterCopy(session, "reasons.$reason"), reasons.optInt(reason).toString())
+        }
+    }
+    val followUp = report?.obj("followUpConversation")?.text("id").orEmpty()
+    if (followUp.isNotEmpty()) PageButton(newsletterCopy(session, "report.openConversation")) {
+        session.open("/comms/conversations/${segment(followUp)}")
     }
     if (data.text("status") != "sent") return
     var showing by remember(path) { mutableStateOf(false) }
@@ -163,6 +173,7 @@ private fun NewsletterCampaignAction(
     val resolving = action in listOf("send", "schedule")
     val failure = newsletterCopy(session, "errors.notSaved")
     var audience by remember(action, path) { mutableStateOf<JSONObject?>(null) }
+    var audienceUpdatedAt by remember(action, path) { mutableStateOf("") }
     var date by remember(action, path) { mutableStateOf(Date(System.currentTimeMillis() + 3_600_000)) }
     var title by remember(action, path) {
         mutableStateOf(if (action == "duplicate") newsletterCopy(session, "duplicate.defaultName",
@@ -180,13 +191,19 @@ private fun NewsletterCampaignAction(
             actions.submit("audience", failure) {
                 require(session.get(path).text("status") == "draft")
                 var result = session.post("$path/audience", clientMarketingBody("restart" to true))
-                repeat(120) {
-                    if (result.text("state") == "resolving") {
-                        delay(250)
-                        result = session.post("$path/audience", JSONObject())
-                    }
+                var attempts = 0
+                while (result.text("state") == "resolving" && attempts++ < 120) {
+                    delay(250)
+                    result = session.post("$path/audience", JSONObject())
                 }
                 require(result.text("state") == "ready")
+                val reviewed = session.get(path)
+                require(reviewed.text("status") == "draft" &&
+                    reviewed.optInt("contentRevision", -1) == campaign.optInt("contentRevision", -2) &&
+                    reviewed.text("subject") == campaign.text("subject") &&
+                    reviewed.text("listId") == campaign.text("listId") &&
+                    reviewed.obj("sender").text("connectionId") == campaign.obj("sender").text("connectionId"))
+                audienceUpdatedAt = reviewed.text("updatedAt")
                 audience = result
             }
         } else {
@@ -249,7 +266,8 @@ private fun NewsletterCampaignAction(
                     "send", "schedule" -> {
                         val fresh = session.get(path)
                         require(review != null && fresh.text("status") == "draft" &&
-                            fresh.optInt("contentRevision", -1) == campaign.optInt("contentRevision", -2))
+                            fresh.optInt("contentRevision", -1) == campaign.optInt("contentRevision", -2) &&
+                            fresh.text("updatedAt") == audienceUpdatedAt)
                         val input = clientMarketingBody("language" to newsletterCopy(session, "native.languageCode"))
                         if (action == "schedule") input.put("at", wireTime(date))
                         session.post("$path/$action", input)

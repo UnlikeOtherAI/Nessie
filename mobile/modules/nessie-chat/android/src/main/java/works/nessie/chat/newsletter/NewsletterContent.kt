@@ -97,7 +97,8 @@ internal fun NewsletterContent(
         NewsletterContentStyle(session, document.obj("root").obj("props")) { style ->
             edit(JSONObject(document.toString()).put("root", clientMarketingBody("props" to style)))
         }
-        NewsletterContentBlocks(session, document.rows("content")) {
+        val assets = NewsletterContentAssets(session, actions)
+        NewsletterContentBlocks(session, document.rows("content"), assets) {
             edit(JSONObject(document.toString()).put("content", JSONArray(it)))
         }
     }
@@ -154,6 +155,7 @@ private val newsletterTextProps = mapOf(
 private fun NewsletterContentBlocks(
     session: PageSession,
     blocks: List<JSONObject>,
+    pictures: List<JSONObject>,
     change: (List<JSONObject>) -> Unit,
 ) {
     for ((index, block) in blocks.withIndex()) key(block.obj("props").text("id")) {
@@ -178,12 +180,14 @@ private fun NewsletterContentBlocks(
                     update(name, it)
                 })
             }
+            if (type == "Picture") ClientMarketingChoice(newsletterCopy(session, "builder.settings.choosePicture"),
+                props.text("pictureId"), pictures.clientMarketingOptions()) { update("pictureId", it) }
             if (props.has("align")) ClientMarketingChoice(newsletterCopy(session, "builder.fields.align"),
                 props.text("align"), listOf("left", "center", "right").map {
                     it to newsletterCopy(session, "builder.choices.align.$it")
                 }) { update("align", it) }
             for (slot in newsletterChildren(type, props)) key(slot) {
-                NewsletterContentBlocks(session, props.rows(slot)) { update(slot, JSONArray(it)) }
+                NewsletterContentBlocks(session, props.rows(slot), pictures) { update(slot, JSONArray(it)) }
             }
             if (index > 0) PageButton(newsletterCopy(session, "builder.moveUp")) {
                 change(blocks.toMutableList().apply { add(index - 1, removeAt(index)) })
@@ -199,7 +203,8 @@ private fun NewsletterContentBlocks(
             }
         }
     }
-    val types = listOf("Heading", "Text", "Button", "Divider", "Spacer")
+    val types = listOf("Heading", "Text", "Button", "Divider", "Spacer") +
+        if (pictures.isEmpty()) emptyList() else listOf("Picture")
     ClientMarketingChoice(newsletterCopy(session, "builder.addBlock"), "",
         types.map { it to newsletterBlockName(session, it) }) { type ->
         val props = clientMarketingBody("id" to UUID.randomUUID().toString())
@@ -210,6 +215,8 @@ private fun NewsletterContentBlocks(
             "Button" -> props.put("align", "left").put("label", newsletterCopy(session, "builder.placeholders.button"))
                 .put("url", "")
             "Spacer" -> props.put("height", "md")
+            "Picture" -> props.put("align", "center").put("width", "full").put("alt", "")
+                .put("link", "").put("pictureId", pictures.first().id)
         }
         change(blocks + clientMarketingBody("type" to type, "props" to props))
     }

@@ -145,6 +145,7 @@ private fun NewsletterSettings(session: PageSession, data: JSONObject, actions: 
             actions.refresh()
         }
     }
+    NewsletterTeamOptions(session, data, actions, ::save)
     NewsletterSavedField(session, "settings.sending.address", data.text("postalAddress"), 500, actions) {
         save("postalAddress", it)
     }
@@ -155,7 +156,10 @@ private fun NewsletterSettings(session: PageSession, data: JSONObject, actions: 
     if (alert != null) {
         fun update(field: String, value: String) {
             actions.submit(field, newsletterCopy(session, "errors.notSaved")) {
-                session.exchange("$newsletterApi/subscriber-alerts", "PATCH", clientMarketingBody(field to value))
+                session.exchange("$newsletterApi/subscriber-alerts", "PATCH", clientMarketingBody(
+                    "agentId" to alert.opt("agentId"), "channel" to alert.text("channel"),
+                    "cadence" to alert.text("cadence"), "timezone" to java.util.TimeZone.getDefault().id,
+                ).put(field, value))
                 actions.refresh()
             }
         }
@@ -190,12 +194,15 @@ private fun NewsletterPerformance(session: PageSession, campaigns: List<JSONObje
     else {
         val totals = sent.map { it.obj("counts") }
         val delivered = totals.sumOf { it.optInt("delivered", it.optInt("sent") - it.optInt("bounced")) }
-        val opened = totals.sumOf { it.optInt("opened") }
-        val clicked = totals.sumOf { it.optInt("clicked") }
+        val measured = totals.filter { it.optInt("sent") > it.optInt("bounced") }
+        fun average(metric: String) = measured.map {
+            it.optInt(metric).toDouble() / (it.optInt("sent") - it.optInt("bounced"))
+        }.average().takeUnless(Double::isNaN) ?: 0.0
+        val formatter = java.text.NumberFormat.getPercentInstance(session.copy.locale)
         NessieSection(title = newsletterCopy(session, "home.titles.performance")) {
             NessieValueRow(newsletterCopy(session, "report.delivered"), delivered.toString())
-            NessieValueRow(newsletterCopy(session, "performance.avgOpened"), newsletterRate(session, opened, delivered))
-            NessieValueRow(newsletterCopy(session, "performance.avgClicked"), newsletterRate(session, clicked, delivered))
+            NessieValueRow(newsletterCopy(session, "performance.avgOpened"), formatter.format(average("opened")))
+            NessieValueRow(newsletterCopy(session, "performance.avgClicked"), formatter.format(average("clicked")))
         }
         for (row in sent.sortedByDescending { it.text("sentAt") }) {
             ClientMarketingLink(row.clientMarketingLabel(), session.copy.date(row.text("sentAt"))) {
@@ -204,6 +211,3 @@ private fun NewsletterPerformance(session: PageSession, campaigns: List<JSONObje
         }
     }
 }
-
-private fun newsletterRate(session: PageSession, count: Int, total: Int): String =
-    java.text.NumberFormat.getPercentInstance(session.copy.locale).format(if (total > 0) count.toDouble() / total else 0.0)

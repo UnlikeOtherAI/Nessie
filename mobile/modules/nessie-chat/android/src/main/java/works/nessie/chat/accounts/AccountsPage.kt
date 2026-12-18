@@ -162,6 +162,10 @@ private fun ClientsAccountDetail(session: PageSession, endpoint: JSONObject, act
         }
     }
     if (provider == "whatsapp") {
+        if (manage && !endpoint.isNull("audience") && (live || endpoint.optBoolean("canDisconnect")) &&
+            state in listOf("needs_reconnecting", "finishing_setup", "disconnected")) {
+            ClientsAccountsWhatsApp(session, actions, endpoint.text("audience"))
+        }
         if (manage && endpoint.text("audience") == "personal" && endpoint.text("status") == "active") {
             ClientsAccountSharePhone(session, endpoint, provider, actions)
         }

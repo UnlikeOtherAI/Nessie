@@ -1,37 +1,14 @@
 package works.nessie.chat
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import org.json.JSONObject
 import works.nessie.ui.*
 
 @Composable
-internal fun FormPublication(session: PageSession, form: JSONObject, signup: Boolean) {
-    val origin = Uri.parse(session.route.origin)
-    if (origin.scheme !in listOf("http", "https") || origin.host.isNullOrEmpty() || origin.userInfo != null) {
-        NessieErrorState(formsCopy(session, "loadFailedOne"))
-        return
-    }
-    val path = if (signup) "/newsletter/subscribe/" else "/contact/"
-    val url = origin.buildUpon().path(path + form.id).clearQuery().fragment(null).build().toString()
-    val clipboard = LocalContext.current.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+internal fun FormSubmissions(session: PageSession, path: String, form: JSONObject, signup: Boolean, actions: PageActions) {
     val uriHandler = LocalUriHandler.current
-    var copied by remember(url) { mutableStateOf(false) }
-    PageButton(formsCopy(session, "openPage")) { uriHandler.openUri(url) }
-    PageNote(url)
-    PageButton(formsCopy(session, if (copied) "embed.copied" else "copy")) {
-        clipboard.setPrimaryClip(ClipData.newPlainText(formsCopy(session, "openPage"), url))
-        copied = true
-    }
-}
-
-@Composable
-internal fun FormSubmissions(session: PageSession, path: String, signup: Boolean, actions: PageActions) {
     val prefix = "forms.signups."
     fun label(key: String) = if (signup) session.copy.text("ClientsNewsletter", prefix + key)
         else formsCopy(session, "submissions.$key")
@@ -89,9 +66,33 @@ internal fun FormSubmissions(session: PageSession, path: String, signup: Boolean
                 }
             }
         } else {
-            row.rows("answers").forEach { answer ->
-                PageNote(listOf(answer.text("label"), answer.optString("value")).joinToString(" · "))
+            val values = row.obj("values")
+            for (field in form.rows("fields").filter { it.text("kind") != "email" }) {
+                val tag = field.text("tag")
+                val answers = values.optJSONArray(tag)?.let { array ->
+                    (0 until array.length()).map { array.optString(it) }
+                } ?: listOf(values.text(tag))
+                val options = field.rows("options").associate { it.text("value") to it.text("label") }
+                val answer = when {
+                    answers.none(String::isNotBlank) -> "—"
+                    field.text("kind") in listOf("checkbox", "consent") -> label("yes")
+                    else -> answers.joinToString(", ") { options[it] ?: it }
+                }
+                NessieValueRow(field.text("label"), answer)
             }
+            val email = row.text("email")
+            if (email.isNotBlank()) PageButton(label("dialog.reply")) {
+                val link = "mailto:" + Uri.encode(email, "@") + "?subject=" + Uri.encode(form.text("title"))
+                runCatching { uriHandler.openUri(link) }
+            }
+        }
+        val reference = row.obj("record")
+        val team = reference.text("teamKey")
+        val parts = listOf(reference.text("provider"), team, reference.text("recordId")).map(::segment)
+        if (parts[0] in listOf("deepcrm", "hubspot") && parts.all(String::isNotEmpty)) {
+            val title = if (signup) session.copy.text("ClientsNewsletter", "recipients.openContact",
+                "name" to row.clientMarketingLabel()) else label("dialog.openRecord")
+            PageButton(title) { session.open("/comms/customers/" + parts.joinToString("/")) }
         }
         PageButton(if (signup) session.copy.text("ClientsNewsletter", "forms.remove.confirm")
             else label("dialog.remove"), actions.busy == null) { remove = row }

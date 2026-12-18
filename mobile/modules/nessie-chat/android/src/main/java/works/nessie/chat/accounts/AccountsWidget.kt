@@ -85,6 +85,7 @@ internal fun ClientsAccountWidget(session: PageSession, endpoint: JSONObject, ac
             if (intake.obj("consent").optBoolean("required")) PageNote(intake.obj("consent").text("text"))
         }
     }
+    ClientsAccountWidgetLanguages(session, appearance.obj("localization"), actions) { appearance("localization", it) }
     NessieSection(title = label("web.intake.title")) {
         for (field in listOf("name", "email")) {
             ClientMarketingChoice(label("web.intake.$field"), intake.text(field),

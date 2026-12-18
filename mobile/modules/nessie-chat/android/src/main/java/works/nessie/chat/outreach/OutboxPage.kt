@@ -167,6 +167,10 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     if (editable && !conflict) {
         if (email) ClientMarketingField(label("b.message.subject"), draft.text("subject"), { change("subject", it) })
         ClientMarketingField(label("b.message.body"), draft.text("body"), { change("body", it) }, true)
+        if (email) OutreachEmailMedia(session, actions) { markup ->
+            draft = JSONObject(draft.toString()).put("body",
+                listOf(draft.text("body").trimEnd(), markup).filter(String::isNotEmpty).joinToString("\n\n"))
+        }
         if (email && item.optBoolean("trackingAllowed", true)) {
             NessieSwitchRow(label("b.tracking.label"), draft.optBoolean("trackOpens", true), {
                 change("trackOpens", it)
@@ -186,7 +190,7 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
             if (kind in listOf("send", "schedule") && email) {
                 val media = session.post("$clientMarketingApi/email-media/check",
                     clientMarketingBody("body" to submitted.text("body")))
-                require(media.rows("refusals").isEmpty())
+                require(media.optJSONArray("refusals")?.length() == 0)
             }
             try {
                 var current = item

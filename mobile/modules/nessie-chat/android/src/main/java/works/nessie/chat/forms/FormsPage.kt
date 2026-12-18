@@ -22,6 +22,10 @@ internal fun FormsPage(session: PageSession) {
     val home = if (signup) signupHome else formsHome
     val root = if (signup) "$signupApi/forms" else "$clientMarketingApi/contact-forms"
     val identifier = segment(parts.getOrNull(if (signup) 3 else 2).orEmpty())
+    if (signup && identifier.isEmpty() && session.uri.getQueryParameter("new") != "1") {
+        LaunchedEffect(session.route.address) { session.open("/comms/newsletter?tab=forms") }
+        return
+    }
     val tab = session.uri.getQueryParameter("tab") ?: "form"
     val actions = rememberActions()
     val title = if (signup) session.copy.text("ClientsNewsletter", "home.titles.forms") else formsCopy(session, "title")
@@ -59,8 +63,8 @@ internal fun FormsPage(session: PageSession) {
                 })
             }
             when (tab) {
-                personTab -> FormSubmissions(session, path, signup, actions)
-                "embed" -> FormPublication(session, form, signup)
+                personTab -> FormSubmissions(session, path, form, signup, actions)
+                "embed" -> FormPublication(session, form, signup, actions)
                 else -> FormEditor(session, path, form, signup, actions)
             }
             var deleting by remember(path) { mutableStateOf(false) }
@@ -191,52 +195,3 @@ private fun FormEditor(session: PageSession, path: String, form: JSONObject, sig
     }
 }
 
-@Composable
-private fun FormFields(
-    session: PageSession,
-    form: JSONObject,
-    signup: Boolean,
-    properties: List<JSONObject>,
-    actions: PageActions,
-    patch: (JSONObject) -> Unit,
-) {
-    val originals = form.rows("fields")
-    var fields by remember(form.id, form.optJSONArray("fields")?.toString()) { mutableStateOf(originals) }
-    fun replace(index: Int, field: JSONObject) {
-        fields = fields.toMutableList().apply { set(index, field) }
-    }
-    NessieSection(title = formsCopy(session, "setup.fields.title")) {
-        for ((index, row) in fields.withIndex()) key(index, row.text("id"), row.text("key")) {
-            val kind = row.text("kind")
-            ClientMarketingField(formsCopy(session, "fields.label"), row.text("label"), {
-                replace(index, JSONObject(row.toString()).put("label", it))
-            })
-            if (kind !in listOf("email", "consent")) {
-                NessieSwitchRow(formsCopy(session, "fields.required"), row.optBoolean("required"), {
-                    replace(index, JSONObject(row.toString()).put("required", it))
-                })
-                PageButton(formsCopy(session, "fields.remove")) { fields = fields.toMutableList().apply {
-                    removeAt(index)
-                } }
-            }
-        }
-    }
-    if (fields.size < 12) {
-        val mapped = fields.map { it.text("propertyKey") }.toSet()
-        val available = properties.filter {
-            it.text("key").isNotBlank() && it.text("key") !in mapped && it.text("identity") != "email" &&
-                (!signup || it.optBoolean("isName"))
-        }
-        ClientMarketingChoice(formsCopy(session, "fields.add"), "", available.map {
-            it.text("key") to it.clientMarketingLabel()
-        }) { next ->
-            val target = available.firstOrNull { it.text("key") == next } ?: return@ClientMarketingChoice
-            fields = fields + clientMarketingBody(
-                "kind" to "text", "label" to target.clientMarketingLabel(), "propertyKey" to next, "required" to false,
-            )
-        }
-    }
-    if (fields != originals) PageButton(formsCopy(session, "save"), actions.busy == null) {
-        patch(clientMarketingBody("fields" to JSONArray(fields)))
-    }
-}

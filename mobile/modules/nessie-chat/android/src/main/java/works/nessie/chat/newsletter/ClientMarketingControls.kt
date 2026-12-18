@@ -2,10 +2,15 @@ package works.nessie.chat
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import org.json.JSONObject
 import works.nessie.ui.*
 
 internal const val clientMarketingApi = "/api/v1/comms"
+
+internal data class ClientMarketingOrigins(val admin: String, val teamGoogleReview: String? = null)
+
+internal val LocalClientMarketingOrigins = staticCompositionLocalOf<ClientMarketingOrigins?> { null }
 
 internal fun PageSession.clientMarketingScope(): Boolean =
     route.team.isNotBlank() && listOf("team", "teamId").all { name ->

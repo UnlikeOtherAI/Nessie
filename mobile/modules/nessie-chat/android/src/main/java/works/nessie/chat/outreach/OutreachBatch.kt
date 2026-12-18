@@ -168,11 +168,13 @@ internal fun OutreachBatchEditor(
     if (template.isEmpty() && channel != "whatsapp") {
         if (channel == "email") ClientMarketingField(label("r.message.subject"), subject, { subject = it })
         ClientMarketingField(label("r.message.body"), body, { body = it }, true)
+        if (channel == "email") OutreachEmailMedia(session, actions) {
+            body = listOf(body.trimEnd(), it).filter(String::isNotEmpty).joinToString("\n\n")
+        }
     }
     val selected = usable.firstOrNull { it.id == template }
     val placeholders = if (selected != null) {
-        val mapped = selected.obj("mergeFields")
-        mapped.keys().asSequence().filter { mapped.obj(it).text("source") == "batch" }.toList()
+        selected.rows("mergeFields").filter { it.text("source") == "custom" }.map { it.text("key") }
     } else Regex("""\{\{\s*([a-z][a-z0-9_]{0,39})\s*}}""").findAll("$subject\n$body")
         .map { it.groupValues[1] }.filter { it !in listOf("name", "first_name") }.distinct().toList()
     placeholders.forEach { field ->

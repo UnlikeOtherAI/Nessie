@@ -92,6 +92,7 @@ internal fun OutreachTemplate(
             }
         }
     }
+    OutreachTemplateFields(session, path, template, rights.canWrite, actions)
     panel?.takeIf { rights.canWrite }?.let { selected ->
         key(selected.kind, selected.channel, selected.row.id) {
             OutreachVariantEditor(session, path, template, rights, actions, selected) { panel = null }

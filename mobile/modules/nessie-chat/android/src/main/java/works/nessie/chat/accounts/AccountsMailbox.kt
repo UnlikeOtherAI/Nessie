@@ -4,13 +4,15 @@ import android.net.Uri
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalUriHandler
 import org.json.JSONArray
-import org.json.JSONObject
+
 import works.nessie.ui.*
 
 @Composable
 internal fun ClientsAccountsMailbox(session: PageSession, mailboxes: List<JSONObject>, actions: PageActions) {
     fun label(key: String) = clientsAccountsCopy(session, key)
     val urls = LocalUriHandler.current
+    val origins = LocalClientMarketingOrigins.current
+    var audience by remember { mutableStateOf("personal") }
     var mailbox by remember { mutableStateOf("") }
     var fresh by remember { mutableStateOf(false) }
     var address by remember { mutableStateOf("") }
@@ -43,15 +45,32 @@ internal fun ClientsAccountsMailbox(session: PageSession, mailboxes: List<JSONOb
     ClientMarketingField(label("mailSetup.setup.emailPrompt"), address, {
         if (actions.busy == null) { address = it; discovery = null; password = "" }
     })
+    ClientMarketingChoice(label("audience.question"), audience, listOf("personal", "team").map {
+        it to label("audience.$it")
+    }) { audience = it }
     val email = address.trim()
     val providers = readPage("mailbox-providers", actions.version) { session.get("$clientMarketingApi/providers") }
     if (providers.value?.rows("providers")?.any { it.text("provider") == "google" && it.optBoolean("available") } == true) {
-        PageButton(label("mailSetup.connect.gmailTitle"), actions.busy == null) {
+        if (audience == "team" && origins?.teamGoogleReview == null) {
+            PageNote(label("mailSetup.setup.publicOriginNotConfigured"))
+        }
+        PageButton(label("mailSetup.connect.gmailTitle"), actions.busy == null &&
+            (audience != "team" || origins?.teamGoogleReview != null)) {
             actions.submit("google", label("accounts.error")) {
                 val payload = clientMarketingBody("capabilities" to JSONArray(
                     listOf("gmail.read", "gmail.compose", "gmail.send", "gmail.modify"),
                 ))
                 if (email.contains("@")) payload.put("loginHint", email)
+                if (audience == "team") {
+                    val teamOrigins = requireNotNull(origins)
+                    val review = requireNotNull(teamOrigins.teamGoogleReview)
+                    val uri = Uri.parse(review)
+                    val admin = Uri.parse(teamOrigins.admin)
+                    require(uri.scheme == "https" && uri.host == admin.host && uri.port == admin.port &&
+                        uri.userInfo == null && uri.fragment == null && uri.path.orEmpty().endsWith("/settings/google") &&
+                        uri.getQueryParameters("reviewChannel") == listOf("team"))
+                    payload.put("returnTo", review)
+                }
                 val result = session.post("$clientMarketingApi/connections/google/start", payload)
                 val url = Uri.parse(result.text("authorizeUrl"))
                 require(url.scheme == "https" && url.host == "accounts.google.com" && url.userInfo == null)
@@ -103,7 +122,8 @@ internal fun ClientsAccountsMailbox(session: PageSession, mailboxes: List<JSONOb
                 val result = session.post("$clientMarketingApi/mailbox-connections", payload)
                 password = ""
                 require(result.id.isNotEmpty())
-                session.open("/settings/accounts/${segment("mailbox:" + result.id)}")
+                session.open(clientMarketingQuery("/settings/accounts/${segment("mailbox:" + result.id)}",
+                    "reviewChannel" to if (audience == "team") "team" else ""))
             }
         }
     }
