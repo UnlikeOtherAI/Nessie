@@ -15,7 +15,7 @@ lan_only = true
 description = "SwiftLint, NessieUI unit tests on a simulator, and a picture of every gallery page"
 hosts = ["macos-aarch64"]
 requires = ["xcode>=16"]
-cpu = 6
+cpu = 4
 memory = "8GiB"
 timeout = "40m"
 artifacts = ["ios/.artifacts/snapshots/**", "ios/.artifacts/*.log"]

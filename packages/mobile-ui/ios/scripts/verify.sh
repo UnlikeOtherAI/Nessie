@@ -26,9 +26,9 @@ echo "== simulator $UDID"
 
 # However the run ends, take the gallery off the simulator and shut the simulator down again if this
 # run booted it: a simulator left running holds memory the Mac needs for the next job.
+# NESSIE_UI_KEEP_APP=1 leaves the gallery installed, for a walkthrough by hand afterwards.
 cleanup() {
-  [ "${NESSIE_UI_KEEP_APP:-0}" != "1" ] || return 0
-  xcrun simctl uninstall "$UDID" works.nessie.ui.gallery >/dev/null 2>&1 || true
+  [ "${NESSIE_UI_KEEP_APP:-0}" = "1" ] || xcrun simctl uninstall "$UDID" works.nessie.ui.gallery >/dev/null 2>&1 || true
   [ "$WAS_BOOTED" != "0" ] || xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
