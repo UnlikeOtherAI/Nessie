@@ -8,22 +8,16 @@ import type { InvocationRecord } from '@nessie/runtime'
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { markDelegationStepFinished, markRunPlanFinished } from '../plans.js'
 import { maybeContinueParentWorkflow } from './parent-workflow.js'
-import { buildScopes } from './scopes.js'
 import {
   applyRunReplyBookkeeping,
   beforeExecutorClaim,
   claimRunForExecution,
-  setAgentStatus,
-  updateRunStatus,
-  updateTaskStatus,
+  commitRunExit,
+  RunFencedError,
 } from './lifecycle.js'
 import { cancelRunBeforeExecution } from './run-job-admission.js'
-import {
-  publishAgentStatus,
-  publishMessageCreated,
-  publishRunUpdated,
-  publishTaskUpdated,
-} from './realtime.js'
+import { publishMessageCreated } from './realtime.js'
+import { finishAgentActivity, publishAfterCommit, publishTerminalStatus } from './terminal-publication.js'
 import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import type { BudgetStopStats } from './budget-stop.js'
@@ -77,24 +71,43 @@ export const recordCancelStopEvent = async (
   })
 }
 
-// Terminalize a cancelled run: post the terminal message (partial answer with
-// the notice appended, or the notice alone), persist the tokens/cost the run
-// spent, flip the run/task to `cancelled`, and emit the same realtime + plan
-// finalization the completion/failure paths use. Kept separate from
-// `completeRunExecution` because that path forces `completed`; cancellation must
-// leave the run `cancelled` for the status/restart surfaces.
+type CancelledTurn = {
+  invocations: InvocationRecord[]
+  responseText: string
+  hadPartialText: boolean
+  notice: AgentRunNotice
+  stats?: BudgetStopStats
+}
+
+/** Only the winner writes the Stop event, partial answer and follow-ups. */
 export const finalizeCancelledRun = async (
-  deps: ExecutionDependencies,
-  payload: RunExecuteJobPayload,
-  context: RunContext,
-  planContext: RunPlanContext | null,
-  input: {
-    invocations: InvocationRecord[]
-    responseText: string
-    hadPartialText: boolean
-    notice: AgentRunNotice
-  },
+  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
+  planContext: RunPlanContext | null, input: CancelledTurn,
 ): Promise<void> => {
+  if (!await stopReturningRun(deps, context, 'cancelled')) {
+    await context.assertInvestigationCurrent?.()
+    const won = await commitRunExit(deps.prisma, {
+      runId: context.run.id, taskId: context.task.id, kind: 'stop',
+    }, deps.realtimeTransport)
+    if (!won) throw new RunFencedError(context.run.id)
+  }
+  await finishCancelledRun(deps, payload, context, planContext, input)
+}
+
+const finishCancelledRun = async (
+  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
+  planContext: RunPlanContext | null, input: CancelledTurn,
+): Promise<void> => {
+  if (input.stats) {
+    const cancelState = await deps.prisma.run.findUniqueOrThrow({
+      where: { id: context.run.id },
+      select: { cancelRequestedAt: true, cancelRequestedByUserId: true },
+    })
+    await recordCancelStopEvent(deps.prisma, context.task.id, {
+      cancelRequestedAt: cancelState.cancelRequestedAt, cancelledByUserId: cancelState.cancelRequestedByUserId,
+      hadPartialText: input.hadPartialText, stats: input.stats,
+    })
+  }
   await persistInvocationLedgerEvents(deps.prisma, {
     actorContext: payload.actorContext,
     agentId: context.agent.id,
@@ -104,14 +117,13 @@ export const finalizeCancelledRun = async (
   await recordTicketWorkRunSpend(deps.prisma, { actorContext: payload.actorContext, runId: context.run.id })
 
   let replyPushMessage: { content: string; contentVisibility: 'generic'; id: string } | undefined
-  if (!await stopReturningRun(deps, context, 'cancelled')) {
+  if (!context.conversationReturn) {
     const terminalContent = input.hadPartialText
       ? input.responseText
       : input.notice.key
 
     // Partial text is drawn from the same context the completed reply would have
     // used, so cancellation stamps exactly like completion.
-    await context.assertInvestigationCurrent?.()
     const message = await createAgentMessage(deps.prisma, context, {
       agentId: context.agent.id,
       content: terminalContent,
@@ -131,7 +143,7 @@ export const finalizeCancelledRun = async (
     // carries no preview. Neither wire can be filtered per viewer.
     const restricted = hasInvestigation(context) || message.basis.length > 0
 
-    await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
+    await publishAfterCommit(context.run.id, () => deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
       agentId: parseAgentId(context.agent.id),
       content: restricted ? '' : terminalContent,
       ...(restricted ? {} : { metadata: { runStop: { notice: input.notice } } }),
@@ -139,22 +151,19 @@ export const finalizeCancelledRun = async (
       messageId: message.id,
       runId: parseRunId(context.run.id),
       ...(restricted ? { restricted: true } : {}),
-    })
-    await publishMessageCreated(deps.realtimeTransport, context, {
+    }))
+    await publishAfterCommit(context.run.id, () => publishMessageCreated(deps.realtimeTransport, context, {
       content: input.hadPartialText ? terminalContent : '',
       messageId: message.id,
       role: 'assistant',
       ...(restricted ? { restricted: true } : {}),
       ...(reply ? { reply } : {}),
-    })
+    }))
     replyPushMessage = {
       content: '',
       contentVisibility: 'generic' as const,
       id: message.id,
     }
-
-    await updateRunStatus(deps.prisma, context.run.id, 'cancelled', deps.realtimeTransport)
-    await updateTaskStatus(deps.prisma, context.task.id, 'cancelled')
   }
   if (planContext) {
     await markRunPlanFinished(deps.prisma, {
@@ -185,18 +194,8 @@ export const finalizeCancelledRun = async (
     success: false,
     summary: 'Run cancelled by user',
   })
-  await setAgentStatus(deps.prisma, context.agent.id, 'idle')
-  await publishRunUpdated(deps.realtimeTransport, context, 'cancelled')
-  await publishTaskUpdated(
-    deps.realtimeTransport,
-    buildScopes(context),
-    context.task.id,
-    'cancelled',
-  )
-  await publishAgentStatus(deps.realtimeTransport, context, {
-    currentRunId: context.run.id,
-    status: 'idle',
-  })
+  await publishTerminalStatus(deps, context, 'cancelled')
+  await finishAgentActivity(deps, context, 'idle')
   // A cancelled run still releases the (agent, thread) slot: pended messages
   // are delivered as one batched follow-up run (see thread-serialization.ts).
   await drainPendingThreadMessagesBestEffort(deps.prisma, {
@@ -226,29 +225,23 @@ export const handleCancelStop = async (
   responseText: string,
 ): Promise<void> => {
   const hadPartialText = responseText.trim().length > 0
-  const cancelState = await deps.prisma.run.findUnique({
-    where: { id: context.run.id },
-    select: { cancelRequestedAt: true, cancelRequestedByUserId: true },
-  })
-  await recordCancelStopEvent(deps.prisma, context.task.id, {
-    cancelRequestedAt: cancelState?.cancelRequestedAt ?? null,
-    cancelledByUserId: cancelState?.cancelRequestedByUserId ?? null,
-    hadPartialText,
-    stats: {
-      iterations: loopResult.iterations,
-      toolCallsUsed: loopResult.toolCallsUsed,
-      totalCostCents: loopResult.totalCostCents,
-      totalTokensUsed: loopResult.totalTokensUsed,
-      wallclockMs: loopResult.wallclockMs,
-    },
-  })
   await finalizeCancelledRun(deps, payload, context, planContext, {
     hadPartialText,
     invocations: loopResult.invocations,
+    stats: loopResult,
     notice: buildCancelStopNotice(hadPartialText),
     responseText,
   })
 }
+
+const emptyTurn = { iterations: 0, toolCallsUsed: 0, totalCostCents: 0, totalTokensUsed: 0, wallclockMs: 0 }
+
+/** A Stop won the lock during funding or another pre-claim failure. */
+export const finishUnstartedStop = (
+  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
+) => finishCancelledRun(deps, payload, context, null, {
+  invocations: [], hadPartialText: false, responseText: '', notice: buildCancelStopNotice(false), stats: emptyTurn,
+})
 
 /**
  * A claim found the run's Stop requested (`claimRunForExecution` refused it
@@ -269,12 +262,8 @@ export const cancelRunAtClaim = async (
   // An external email turn can lose admission after taking the claim. A second
   // claim would refuse our own live heartbeat, or take someone else's stale one.
   if (!beforeExecutorClaim(context.run.id)) {
-    if (!await cancelRunBeforeExecution(deps, context, { claimedUnstarted: true })) return false
-    await setAgentStatus(deps.prisma, context.agent.id, 'idle')
-    await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
-      agentId: parseAgentId(context.agent.id), runId: parseRunId(context.run.id),
-    })
-    await publishAgentStatus(deps.realtimeTransport, context, { currentRunId: context.run.id, status: 'idle' })
+    if (!await cancelRunBeforeExecution(deps, context, { claimedUnstarted: true }, true)) return false
+    await finishAgentActivity(deps, context, 'idle')
     return true
   }
   const claim = await claimRunForExecution(deps.prisma, context.run.id, { cancelRequested: 'admit',
@@ -282,8 +271,6 @@ export const cancelRunAtClaim = async (
       ? PersonalInferenceRunSnapshotSchema.parse(context.run.personalInferenceSnapshot) : null,
   })
   if (!claim.claimed) return false
-  await handleCancelStop(deps, payload, context, null, {
-    invocations: [], iterations: 0, toolCallsUsed: 0, totalCostCents: 0, totalTokensUsed: 0, wallclockMs: 0,
-  }, '')
+  await handleCancelStop(deps, payload, context, null, { ...emptyTurn, invocations: [] }, '')
   return true
 }

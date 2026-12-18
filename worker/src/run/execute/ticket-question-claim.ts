@@ -5,8 +5,7 @@ import { claimRunExecution, type RunExecutionClaimOptions } from '@nessie/db'
 import { QueueRetryAfterError } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
 import { claimRunForExecution, registerExecutorFence, type RunClaim } from './lifecycle.js'
-import { publishRunUpdated, publishTaskUpdated } from './realtime.js'
-import { buildScopes } from './scopes.js'
+import { publishTerminalStatus } from './terminal-publication.js'
 import { cleanupTerminalRun } from './terminal-cleanup.js'
 import { revalidateClaimedTicketQuestions } from './ticket-question-kickoff.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -16,8 +15,7 @@ export class TicketQuestionClaimBusy extends QueueRetryAfterError {}
 
 export const finishWithdrawnQuestionRun = async (deps: ExecutionDependencies, context: RunContext) => {
   await cleanupTerminalRun(deps.prisma, context.run.id, deps.realtimeTransport, { mode: 'best-effort' })
-  await publishRunUpdated(deps.realtimeTransport, context, 'cancelled')
-  await publishTaskUpdated(deps.realtimeTransport, buildScopes(context), context.task.id, 'cancelled')
+  await publishTerminalStatus(deps, context, 'cancelled')
 }
 
 /** Keep the report and thread locks until the executor has actually taken the run. */

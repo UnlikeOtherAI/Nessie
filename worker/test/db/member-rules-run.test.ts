@@ -165,6 +165,19 @@ runDatabaseTest('member agent rules reach a run, stop it outside hours and keep 
     assert.equal(held.run.status, 'running')
     assert.deepEqual(held.replies, [], 'a duplicate that lost cancellation cannot post the away line')
 
+    for (const stopped of [true, false]) {
+      const quiet = await runAs(child, 'jsi tady?', async ({ runId }) => {
+        if (stopped) await prisma.run.update({ where: { id: runId }, data: { cancelRequestedAt: new Date() } })
+        else {
+          assert.ok((await claimRunForExecution(prisma, runId)).claimed)
+          await prisma.run.update({ where: { id: runId }, data: { executorHeartbeatAt: new Date(0) } })
+        }
+      })
+      assert.equal(quiet.run.status, 'cancelled')
+      assert.deepEqual(quiet.replies, [], 'neither Stop nor a recovered run should send an away line')
+      assert.deepEqual(quiet.prompts, [])
+    }
+
     // A group: the same room with other people in it, the member mentioning the agent.
     const mention = await runAs(child, `@${scope.agentId} pomůžeš mi?`)
     assert.equal(mention.run.status, 'cancelled')

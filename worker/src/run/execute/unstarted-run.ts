@@ -1,9 +1,9 @@
-import { stopReturningRun } from '../delegation/stop-return.js'
+import { commitRunFailure } from './failure-commit.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
-import { buildScopes } from './scopes.js'
-import { updateRunStatus, updateTaskStatus, setAgentStatus, applyRunReplyBookkeeping } from './lifecycle.js'
-import { publishMessageCreated, publishRunUpdated, publishTaskUpdated } from './realtime.js'
+import { finishAgentActivity, publishAfterCommit, publishTerminalStatus } from './terminal-publication.js'
+import { applyRunReplyBookkeeping } from './lifecycle.js'
+import { publishMessageCreated } from './realtime.js'
 import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { createAgentMessage } from './agent-message.js'
@@ -12,7 +12,7 @@ import { postSubscriptionReplacementCard, type SubscriptionReplacementCard } fro
 
 type UnstartedRunOptions = {
   replacementCard?: SubscriptionReplacementCard
-  beforeTerminalization?: () => Promise<void>
+  beforeTerminalization?: (tx: Prisma.TransactionClient) => Promise<void>
   /**
    * Server-authored metadata for a terminal notice.  Local-device admission
    * uses this for its single, authorized restart doorway after a host repair;
@@ -33,9 +33,9 @@ export const terminalizeUnstartedRun = async (
   reason: string,
   options: UnstartedRunOptions,
 ): Promise<void> => {
-  await options.beforeTerminalization?.()
+  if (!await commitRunFailure(deps, payload, context, options.beforeTerminalization)) return
   let replyPushMessage: { content: string; contentVisibility: 'generic' | 'full'; id: string } | undefined
-  if (!await stopReturningRun(deps, context, 'failed')) {
+  if (!context.conversationReturn) {
     const notice = `⚠️ ${reason} — this request was not run.`
     // Fixed server-authored text that predates retrieval, so its basis is always
     // empty — routed through the chokepoint for uniformity, so no post path can
@@ -49,24 +49,16 @@ export const terminalizeUnstartedRun = async (
         ...(options.terminalMessageMetadata === undefined ? {} : { metadata: options.terminalMessageMetadata }),
       })
       const reply = await applyRunReplyBookkeeping(deps.prisma, context, noticeMessage.createdAt)
-      await publishMessageCreated(deps.realtimeTransport, context, {
+      await publishAfterCommit(context.run.id, () => publishMessageCreated(deps.realtimeTransport, context, {
         content: noticeMessage.content, messageId: noticeMessage.id, role: noticeMessage.role,
         ...(reply ? { reply } : {}),
-      })
+      }))
       replyPushMessage = { content: noticeMessage.content,
         contentVisibility: noticeMessage.basis.length > 0 ? 'generic' : 'full', id: noticeMessage.id }
     }
-    await updateRunStatus(deps.prisma, context.run.id, 'failed', deps.realtimeTransport)
-    await updateTaskStatus(deps.prisma, context.task.id, 'failed')
   }
-  await setAgentStatus(deps.prisma, context.agent.id, 'idle')
-  await publishRunUpdated(deps.realtimeTransport, context, 'failed')
-  await publishTaskUpdated(
-    deps.realtimeTransport,
-    buildScopes(context),
-    context.task.id,
-    'failed',
-  )
+  await publishTerminalStatus(deps, context, 'failed')
+  await finishAgentActivity(deps, context, 'idle', false)
   // The run never claimed the model but still held the (agent,
   // thread) slot: release any pended messages as one batched follow-up.
   await drainPendingThreadMessagesBestEffort(deps.prisma, {

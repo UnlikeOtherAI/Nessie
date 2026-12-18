@@ -50,7 +50,7 @@ export const handleRunFailurePath = async (
     streamStarted: boolean
     thinkingRecorder: ThinkingRecorder
   },
-): Promise<never> => {
+): Promise<'cancelled'> => {
   // Being fenced out is not this run failing — it is this executor losing it.
   // Nothing is written: no terminal status, no in-channel failure notice, no
   // ledger events, no handoff recovery marker. The executor that holds the run
@@ -88,6 +88,21 @@ export const handleRunFailurePath = async (
     input.deepWaterHandoffGuard,
   )
   if (shouldRetryRunWithoutTerminalizing(error, input.queueAttempt)) throw error
+  const outcome = await handleRunExecutionFailure(deps, payload, context, {
+    error,
+    planContext: input.planContext,
+    streamStarted: input.streamStarted,
+    onFailureCommitted: () => recordFailedAttempt(deps, payload, context, input, error),
+    ...(error instanceof ExplicitGoalIntentAdmissionError ? { terminalMessage: error.message } : {}),
+  })
+  if (outcome === 'cancelled') return outcome
+  throw error
+}
+
+const recordFailedAttempt = async (
+  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
+  input: Parameters<typeof handleRunFailurePath>[3], error: unknown,
+): Promise<void> => {
   const status = providerFailureDetails(input.caughtError)?.statusCode ?? remoteFaultStatus(input.caughtError)
   if (status !== undefined && status >= 500 && status <= 599 && !isInferenceAbortedError(input.caughtError)) {
     captureWorkerFault(new Error('Upstream run retries exhausted'), 'run', 'terminal_upstream_5xx')
@@ -133,11 +148,4 @@ export const handleRunFailurePath = async (
       console.error('[worker] failed to record the supervision check of a failed run', context.run.id, supervisionError)
     })
   }
-  await handleRunExecutionFailure(deps, payload, context, {
-    error,
-    planContext: input.planContext,
-    streamStarted: input.streamStarted,
-    ...(error instanceof ExplicitGoalIntentAdmissionError ? { terminalMessage: error.message } : {}),
-  })
-  throw error
 }

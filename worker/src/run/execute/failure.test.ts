@@ -50,14 +50,16 @@ for (const scenario of [
       },
     },
     messageBasisScope: { createMany: async () => undefined },
-    run: { findFirst: async () => null },
+    $queryRaw: async () => [{ stopped: false }],
+    run: { findFirst: async () => null, update: async () => undefined },
+    task: { update: async () => undefined },
     runBasisScope: { createMany: async () => undefined },
     runThreadPendingMessage: { findMany: async () => [] },
   }
   const deps = {
     prisma: {
       $transaction: async (work: (tx: typeof transaction) => Promise<unknown>) => work(transaction),
-      agent: { update: async () => undefined },
+      agent: { updateMany: async () => ({ count: 1 }) },
       message: {
         create: async ({ data }: { data: { content: string; role: string } }) => {
           messages.push(data)
@@ -69,8 +71,6 @@ for (const scenario of [
           }
         },
       },
-      run: { update: async () => undefined },
-      task: { update: async () => undefined },
       taskEvent: { create: async () => undefined },
     },
     realtimeTransport: {
@@ -182,14 +182,16 @@ test('a direct peer failure posts one top-level result and redelivery leaves it 
       },
     },
     messageBasisScope: { createMany: async () => undefined },
-    run: { findFirst: async () => null },
+    $queryRaw: async () => [{ stopped: false }],
+    run: { findFirst: async () => null, update: async () => undefined },
+    task: { update: async () => undefined },
     runBasisScope: { createMany: async () => undefined },
     runThreadPendingMessage: { findMany: async () => [] },
   }
   const deps = {
     prisma: {
       $transaction: async (work: (tx: typeof transaction) => Promise<unknown>) => work(transaction),
-      agent: { update: async () => undefined },
+      agent: { updateMany: async () => ({ count: 1 }) },
       message: {
         create: async ({ data }: { data: { content: string; role: string; rootMessageId?: string } }) => {
           messages.push({ ...data, rootMessageId: data.rootMessageId ?? null })
@@ -201,8 +203,6 @@ test('a direct peer failure posts one top-level result and redelivery leaves it 
           }
         },
       },
-      run: { update: async () => undefined },
-      task: { update: async () => undefined },
       taskEvent: { create: async () => undefined },
     },
     realtimeTransport: {
@@ -312,16 +312,16 @@ test('an invalid private placement fails without speaking into the shared destin
     $executeRaw: async () => undefined,
     message: { create: async (input: unknown) => { messages.push(input); return {} } },
     messageBasisScope: { createMany: async () => undefined },
-    run: { findFirst: async () => null },
+    $queryRaw: async () => [{ stopped: false }],
+    run: { findFirst: async () => null, update: async () => undefined },
+    task: { update: async () => undefined },
     runBasisScope: { createMany: async () => undefined },
     runThreadPendingMessage: { findMany: async () => [] },
   }
   const deps = {
     prisma: {
       $transaction: async (work: (tx: typeof transaction) => Promise<unknown>) => work(transaction),
-      agent: { update: async () => undefined },
-      run: { update: async () => undefined },
-      task: { update: async () => undefined },
+      agent: { updateMany: async () => ({ count: 1 }) },
       taskEvent: { create: async () => undefined },
     },
     realtimeTransport: {
@@ -400,16 +400,16 @@ test('an interactive failure is written to the worker log the message points at'
       }),
     },
     messageBasisScope: { createMany: async () => undefined },
-    run: { findFirst: async () => null },
+    $queryRaw: async () => [{ stopped: false }],
+    run: { findFirst: async () => null, update: async () => undefined },
+    task: { update: async () => undefined },
     runBasisScope: { createMany: async () => undefined },
     runThreadPendingMessage: { findMany: async () => [] },
   }
   const deps = {
     prisma: {
       $transaction: async (work: (tx: typeof transaction) => Promise<unknown>) => work(transaction),
-      agent: { update: async () => undefined },
-      run: { update: async () => undefined },
-      task: { update: async () => undefined },
+      agent: { updateMany: async () => ({ count: 1 }) },
       taskEvent: { create: async () => undefined },
     },
     realtimeTransport: {
