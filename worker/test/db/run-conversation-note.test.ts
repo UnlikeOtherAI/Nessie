@@ -176,7 +176,11 @@ runDatabaseTest('only the person\'s own turn, holding the tool, is told agent_co
       await prisma.agentTrigger.update({ where: { id: trigger.id }, data: {
         config: { cron: '0 9 * * 1', createdByUserId: seed.personId, skipWhenEmpty: true },
       } })
-      const fixed = await facts(prisma, seed, { threadId: own.id }, { ...person, hasMoveTool: true })
+      // The database clears the separate report route. A skip-when-empty schedule
+      // reads and reports in its original target, never in the former destination.
+      const previous = await facts(prisma, seed, { threadId: own.id }, { ...person, hasMoveTool: true })
+      assert.equal(previous.text, null)
+      const fixed = await facts(prisma, seed, { threadId: seed.chatId }, { ...person, hasMoveTool: true })
       assert.match(fixed.text ?? '', /Weekly review/)
       assert.doesNotMatch(fixed.text ?? '', /agent_conversation_move/)
     })
