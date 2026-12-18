@@ -63,7 +63,13 @@ runDatabaseTest('workflow organization groups each work unit once and records lo
   }
   const links = await Promise.all(units.map(unit => createWriter(unit)))
   const older = await createWriter(units[0]!, true)
-  links.push(older)
+  const alreadyArchived = await createWriter(units[0]!, true)
+  const threadlessId = randomUUID()
+  await db.devTicketWriter.create({ data: { ...scope, id: threadlessId, taskId, workId, projectId, agentId, machineId,
+    requestKey: randomUUID(), sessionId: null, assignmentRevision: task.assignmentRevision,
+    generation: units[0]!.generation, workUnitId: units[0]!.id, branch: units[0]!.branch,
+    canonicalRepository: units[0]!.repository, intent: {}, source: 't3', releasedAt: new Date() } })
+  links.push(older, alreadyArchived)
   const groups = new Map<string, T3ThreadGroup>()
   let writes = 0
   let reads = 0
@@ -95,8 +101,8 @@ runDatabaseTest('workflow organization groups each work unit once and records lo
     reads++
     return { isError: false, content: [], structuredContent: { thread: {
       threadId, group: groups.get(threadId), projectId: 'demo', title: 'Checkout', status: 'idle',
-      archived: false, settled: false, pendingRequestCount: 0, providerInstanceId: 'codex',
-      model: 'fixture', updatedAt: new Date().toISOString(),
+      archived: threadId === alreadyArchived.threadId, settled: false, pendingRequestCount: 0,
+      providerInstanceId: 'codex', model: 'fixture', updatedAt: new Date().toISOString(),
     }, items: [], nextPosition: null, hasMore: false } }
   }, async () => {})
   const execute = (node: Extract<WorkflowNodeV2, { type: 'tool' }>, request = node.id) => {
@@ -167,7 +173,7 @@ runDatabaseTest('workflow organization groups each work unit once and records lo
     assert.equal(writes, completedWrites)
   } finally {
     await db.devThreadLink.deleteMany({ where: { id: { in: links.map(link => link.id) } } })
-    await db.devTicketWriter.deleteMany({ where: { id: { in: links.map(link => link.id) } } })
+    await db.devTicketWriter.deleteMany({ where: { id: { in: [...links.map(link => link.id), threadlessId] } } })
     await db.workflowRunV2.update({ where: { id: run.id }, data: { status: 'completed' } })
   }
 })

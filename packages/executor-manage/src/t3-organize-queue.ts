@@ -23,7 +23,7 @@ export const cancelT3OrganizeTurns = (db: Prisma.TransactionClient, executorId: 
   db.executorT3OrganizeTurn.updateMany({ where: { executorId, cancelled: false }, data: { cancelled: true } })
 
 async function recordReceipt(tx: Prisma.TransactionClient, feed: Feed, result: T3ThreadOrganizeResult,
-  encryption: EncryptionKeyRingInput) {
+  encryption: EncryptionKeyRingInput, now: Date) {
   const row = T3LocalSnapshotSchema.shape.rows.element.strip().safeParse(result.row).data
   const unchanged = { result, digest: feed.digest }
   if (!row || !feed.ciphertext) return unchanged
@@ -38,7 +38,7 @@ async function recordReceipt(tx: Prisma.TransactionClient, feed: Feed, result: T
     rows: snapshot.rows.map(candidate => candidate.id === row.id ? row : candidate) }
   const digest = executorCommandDigest(t3LocalSnapshotContents(next))
   const saved = await tx.executorT3SessionFeed.update({ where: { executorId: feed.executorId }, data: {
-    snapshotSequence: { increment: 1 }, digest,
+    snapshotSequence: { increment: 1 }, digest, snapshotRefreshedAt: now,
     ciphertext: encryptExecutorCommandJson(encryption, { key: feed.key, snapshot: next }),
   }, select: { snapshotSequence: true } })
   return { result: { ...result, snapshotSequence: saved.snapshotSequence.toString() }, digest }
@@ -79,7 +79,7 @@ export async function deliverT3Organize(tx: Prisma.TransactionClient, machine: M
   // A valid receipt can arrive with the same wall-clock timestamp as the snapshot.
   const receipt = report?.key === feed.key ? report.organized : undefined
   if (receipt?.id === command.id && (!receipt.result.row || receipt.result.row.id === command.threadId)) {
-    const recorded = await recordReceipt(tx, feed, receipt.result, encryption)
+    const recorded = await recordReceipt(tx, feed, receipt.result, encryption, now)
     await finish(recorded.result)
     return { receipt: true as const, digest: recorded.digest }
   }

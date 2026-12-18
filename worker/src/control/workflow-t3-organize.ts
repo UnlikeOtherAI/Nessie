@@ -93,6 +93,12 @@ async function dispatchWriter(input: WorkflowT3Input, node: Extract<WorkflowNode
         VALUES (${operation}::uuid, ${id}::uuid, ${JSON.stringify(unconfirmed)}::jsonb)
         ON CONFLICT (operation_id) DO NOTHING`
       if (!claimed) return await readWorkflowEffect(tx, id, operation) ?? unconfirmed
+      if (action.action === 'archive' && page.thread.archived) {
+        const outcome: WorkflowNodeResult = { state: 'completed', output: { workUnit: unit.id, session: link.id } }
+        dispatched.value = { action, failure: null, result: outcome }
+        await persist(outcome)
+        return outcome
+      }
       const failure = await applyDevT3Organize(client, action, page, policy.link)
       const group = action.action === 'group' ? action.group : undefined
       const outcome: WorkflowNodeResult = failure ? fail(failure === 'unknown' ? 't3_change_unconfirmed' : failure)
@@ -145,6 +151,7 @@ export async function dispatchWorkflowT3Organize(input: WorkflowT3Input,
     orderBy: [{ generation: 'desc' }, { id: 'asc' }], ...(change.target === 'current' ? { take: 1 } : {}) })
     if (!writers.length && !change.sessionId && change.target === 'current') return unavailable
     for (const writer of writers) {
+      if (!change.sessionId && change.target === 'superseded' && !writer.sessionId) continue
       const result = await dispatchWriter(input, node, unit, writer, change, known, connect)
       if (result.state !== 'completed') return result
       const group = z.object({ group: T3ThreadGroupSchema.optional() }).safeParse(result.output).data?.group
