@@ -122,6 +122,7 @@ const makeApp = (options: {
     // organisation with an active membership, plus channel and team reach for
     // the version disclosure viewer.
     channelMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1', role: 'member' }) },
     teamMember: { findMany: async () => [] },
