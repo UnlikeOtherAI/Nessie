@@ -48,7 +48,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
         actions, read, session.inbox("tickets.retry")) {
         if (value == null) return@ClientsNativeScreen
         if (client) {
-            InboxClientDetails(session, conversation)
+            InboxClientDetails(session, base, conversation, actions)
             return@ClientsNativeScreen
         }
         val anchor = ticketAnchor
@@ -64,7 +64,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
                     })
             }
         } else {
-            InboxReaderActions(session, route, base, conversation, actions)
+            InboxReaderActions(session, route, base, conversation, value.obj("translation"), actions)
             InboxTicketLinks(session, base, actions)
             if (permissions.optBoolean("canNote")) PageButton(session.inbox("tickets.create")) { ticketAnchor = "" }
         }
@@ -79,7 +79,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
         val annotations = if (senderMode) null else readInboxAnnotations(session, base, actions)
         val saveFile = rememberMailFileSaver(session, actions)
         messages.forEach { message ->
-            InboxMessage(session, message, conversation, base, actions, permissions, saveFile)
+            InboxMessage(session, message, conversation, base, actions, permissions, value.obj("translation"), saveFile)
             if (annotations != null) InboxReaderAnnotations(session, message.id, actions, annotations)
             if (permissions.optBoolean("canNote") && !message.optBoolean("deletedByCustomer")) {
                 PageButton(session.inbox("tickets.createFromMessage")) { ticketAnchor = message.id }
@@ -93,7 +93,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
 
 @Composable
 private fun InboxReaderActions(
-    session: PageSession, route: String, base: String, conversation: JSONObject, actions: PageActions,
+    session: PageSession, route: String, base: String, conversation: JSONObject, translation: JSONObject, actions: PageActions,
 ) {
     val permissions = conversation.obj("permissions")
     val holder = conversation.text("assignedUserId")
@@ -139,32 +139,123 @@ private fun InboxReaderActions(
     if (automation.text("state") == "awaiting_approval" && conversation.text("provider") == "email") {
         InboxDraftApproval(session, base, actions)
     }
+    val language = translation.text("targetLanguage")
+    if (translation.optBoolean("available") && language.isNotEmpty()) {
+        val active = translation.optBoolean("active")
+        PageButton(session.inbox(if (active) "translation.showOriginalConversation" else "translation.translateConversation"),
+            actions.busy == null) {
+            actions.submit("translation", session.inbox("tickets.retry")) {
+                session.exchange("$base/translation", "PATCH", JSONObject()
+                    .put("mode", if (active) "original" else "translate").put("targetLanguage", language))
+                actions.refresh()
+            }
+        }
+    }
     PageButton(session.inbox("reader.customerDetails")) { session.open("$route/client") }
 }
 
 @Composable
-private fun InboxClientDetails(session: PageSession, conversation: JSONObject) {
-    val contact = conversation.obj("contact")
-    PageNote(contact.text("label").ifEmpty { conversation.text("customerLabel") })
-    listOf("email", "phone", "lastSeenAt").map(contact::text).filter(String::isNotBlank).forEach { PageNote(it) }
-    val lifecycle = conversation.obj("lifecycle").text("label")
-    if (lifecycle.isNotEmpty()) PageNote(lifecycle)
+private fun InboxClientDetails(session: PageSession, base: String, conversation: JSONObject, actions: PageActions) {
+    val summary = conversation.obj("contact")
+    val contactId = segment(summary.id)
+    if (contactId.isEmpty()) {
+        PageNote(session.inbox("crm.context.unknownSender"))
+        return
+    }
+    val path = "/api/v1/comms/contacts/$contactId"
+    val read = readPage(path to LocalGrantRevision.current, actions.version) { session.get(path) }
+    if (read.failed) NessieErrorState(session.inbox("tickets.retry"), onRetry = actions::refresh)
+    val contact = read.value?.obj("contact") ?: return
+    if (contact.text("teamId") != session.route.team) return
+    NessieSection(title = session.inbox("crm.context.title")) {
+        PageNote(contact.text("label").ifEmpty { conversation.text("customerLabel") })
+        val link = contact.obj("recordLink")
+        val key = link.obj("key")
+        PageButton(session.inbox("crm.context.open")) {
+            session.open(if (link.text("status") == "ready") "/comms/customers/${segment(key.text("provider"))}/" +
+                "${segment(session.route.team)}/${segment(key.text("recordId"))}" else "/comms/customers/$contactId")
+        }
+        val record = link.obj("record")
+        listOf("companyLabel", "lifecycle").map(record::text).filter(String::isNotBlank).forEach { PageNote(it) }
+    }
+    NessieSection(title = session.inbox("crm.assignment.addresses")) {
+        conversation.rows("streams").forEach { stream ->
+            val identity = contact.rows("identities").firstOrNull { it.id == stream.text("identityId") }
+            val address = identity?.text("senderKey")?.ifEmpty { stream.text("customerAddress") }
+                ?: stream.text("customerAddress")
+            val assignment = identity?.optJSONObject("assignment")
+            val label = when (assignment?.text("status")) {
+                "ready" -> requireNotNull(assignment).text("label")
+                "restricted" -> session.inbox("crm.assignment.restricted")
+                null -> session.inbox("crm.assignment.unassigned")
+                else -> session.inbox("crm.assignment.unavailable")
+            }
+            NessieListRow(address, subtitle = label)
+        }
+    }
+    val streams = conversation.rows("streams").filter { it.text("provider") in setOf("email", "sms") }
+    if (streams.isNotEmpty() && conversation.obj("permissions").optBoolean("canUpdateState")) {
+        var selected by remember(base) { mutableStateOf("") }
+        val stream = streams.firstOrNull { it.id == selected } ?: streams.first()
+        if (streams.size > 1) InboxChoice(session.inbox("outbox.sales.address"), streams.map { row ->
+            row.text("customerAddress") to { selected = row.id }
+        })
+        val lifecycle = "$base/lifecycle"
+        val request = clientsQuery(lifecycle, mapOf("streamId" to stream.id))
+        val stage = readPage(request, actions.version) { session.get(request) }
+        stage.value?.let { data ->
+            if (data.text("streamId") == stream.id && data.rows("stages").isNotEmpty()) {
+                val label = data.rows("stages").firstOrNull { it.text("key") == data.text("stage") }?.text("label")
+                InboxChoice(label ?: session.inbox("outbox.sales.title"), data.rows("stages").map { row ->
+                    row.text("label") to {
+                        actions.submit("lifecycle", session.inbox("tickets.retry")) {
+                            session.exchange(lifecycle, "PATCH", JSONObject().put("streamId", stream.id)
+                                .put("expectedGeneration", data.optInt("generation")).put("stage", row.text("key")))
+                            actions.refresh()
+                        }
+                    }
+                })
+            }
+        }
+    }
 }
 
 @Composable
 private fun InboxMessage(
     session: PageSession, message: JSONObject, conversation: JSONObject,
-    base: String, actions: PageActions, permissions: JSONObject, saveFile: (String, String) -> Unit,
+    base: String, actions: PageActions, permissions: JSONObject, translation: JSONObject,
+    saveFile: (String, String) -> Unit,
 ) {
     NessieSection {
         val sender = message.text("authorLabel").ifEmpty { message.text("senderLabel") }
         if (sender.isNotEmpty()) PageNote(sender)
         PageNote(session.copy.date(message.text("occurredAt")))
         if (message.optBoolean("deletedByCustomer")) PageNote(session.copy("Message deleted"))
-        else PageNote(message.text("body"))
+        else {
+            val language = translation.text("targetLanguage")
+            val raw = message.text("body")
+            var translated by remember(base, message.id, raw, language) { mutableStateOf("") }
+            var original by remember(base, message.id, language) { mutableStateOf(false) }
+            val automatic = translation.optBoolean("active") && language.isNotEmpty()
+            val cached = message.obj("translation").text("body")
+            val display = translated.ifEmpty { if (automatic) cached else "" }
+            PageNote(if (original || display.isEmpty()) raw else display)
+            if (translation.optBoolean("available") && language.isNotEmpty() && raw.isNotBlank()) {
+                if (!original && display.isNotEmpty()) {
+                    PageButton(session.inbox("translation.showOriginal")) { original = true }
+                } else PageButton(session.inbox("translation.translateMessage"), actions.busy == null) {
+                    if (display.isNotEmpty()) original = false
+                    else actions.submit("translation", session.inbox("tickets.retry")) {
+                        translated = session.post("$base/messages/${segment(message.id)}/translation",
+                            JSONObject().put("targetLanguage", language)).text("body")
+                        original = false
+                    }
+                }
+            }
+        }
         message.rows("attachments").forEach { file ->
             val name = file.text("filename").ifEmpty { session.inbox("attachments." + file.text("kind")) }
-            val path = file.text("url").ifEmpty { file.text("downloadPath") }
+            val path = file.text("downloadUrl").ifEmpty { file.text("url").ifEmpty { file.text("downloadPath") } }
             if (path.startsWith("/api/attachments/") || path.startsWith("$base/")) {
                 PageButton(name, actions.busy == null) {
                     saveFile(path, name)
