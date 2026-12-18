@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { projectContentReadLevel, type LiveEntitlements } from '@nessie/runtime'
-import { projectInTeamWhere } from '@nessie/db'
+import { notGuestWhere, projectInTeamWhere } from '@nessie/db'
 import {
   isAdminRole,
   parseOrganizationId,
@@ -26,8 +26,8 @@ import {
  * membership row into a second place, the operations live here and the routes
  * call them, exactly as channel/agent/trigger creation already do.
  *
- * Any active organisation member may create a project, in a team they are a
- * member of — `createProjectForUser` checks that placement itself (an
+ * Active organisation members may create projects in their teams with full
+ * team membership. `createProjectForUser` checks placement itself (an
  * organisation owner or admin may place one in any team). Creating a team is
  * still an organisation-owner operation: `POST /api/v1/identity/teams` gates with
  * `requireOrgAdmin` and `team_create` with `requireOrganizationAdminMember`, deliberately
@@ -300,7 +300,7 @@ export const createProjectForUser = async (
   // audited inversion backfill. It establishes the team's tenant here; this
   // write itself uses the canonical Project.teamId relation.
   const team = await prisma.team.findFirst({
-    where: { id: input.teamId, project: { organizationId: input.organizationId } },
+    where: { id: input.teamId, project: { organizationId: input.organizationId }, ...notGuestWhere(input.userId) },
     select: { id: true },
   })
   if (!team) throw new ProjectValidationError('Team not found in this organization')

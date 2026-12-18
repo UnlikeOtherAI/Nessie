@@ -131,7 +131,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
     projects: {
       domId: 'sidebar-nav-projects',
       header: {
-        action: {
+        action: input.guest ? undefined : {
           icon: 'plus',
           id: 'create-project',
           label: t.shell('projects.create'),

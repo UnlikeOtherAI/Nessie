@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  createProjectForUser,
   listProjectsForUser,
   projectTaskVisibilityFor,
   projectTaskVisibilityWhere,
@@ -28,6 +29,9 @@ dbTest('a guest has the projects they are in, fully, and no other', async t => {
   assert.ok((await projects(team.colleague)).includes(outside.projectId))
   assert.equal(await resolveProjectAccess(prisma, viewer(guest), inside.projectId), 'full')
   assert.equal(await resolveProjectAccess(prisma, viewer(guest), outside.projectId), 'none')
+  await assert.rejects(createProjectForUser(prisma, {
+    name: 'New project', organizationId, selectedTeamId: teamId, teamId, userId: guest,
+  }), /Team not found/)
 
   const tickets = async (userId: string) => {
     const visibility = await projectTaskVisibilityFor(prisma, viewer(userId))

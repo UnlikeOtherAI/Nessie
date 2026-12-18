@@ -66,6 +66,11 @@ test('Ticket follows Message: the row directly above the Message button', () => 
   assert.deepEqual(NATIVE_CREATION_OPTIONS.at(-1), { action: 'ticket', icon: 'ticket' })
 })
 
+test('the native menu omits project creation when the admin hides it', () => {
+  assert.deepEqual(visibleNativeCreationOptions(true, false).map(({ action }) => action),
+    ['channel', 'agent', 'ticket'])
+})
+
 test('Ticket is a row only for somebody the admin says has a project', () => {
   assert.deepEqual(
     visibleNativeCreationOptions(false).map((option) => option.action),

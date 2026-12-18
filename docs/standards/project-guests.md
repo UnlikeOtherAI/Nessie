@@ -60,9 +60,9 @@ A read that decides access without one of these fragments needs its own check wi
 | Search, files, alerts, push, calls, live documents, MCP and WebMCP | The same as a member, over the same reach |
 
 They do not have: Clients, Finance, Dev, Admin, the team's mail, connected
-apps, Nessie Computers, research, billing, or projects they were not given. A project
-they start themselves is theirs like any member's. A channel they make goes in one of
-their projects, because the team's shared channels are not theirs to see.
+apps, Nessie Computers, research, billing, or projects they were not given. People
+with team-level access create projects. Guests create channels inside the projects
+they can access.
 
 ## What to expect
 

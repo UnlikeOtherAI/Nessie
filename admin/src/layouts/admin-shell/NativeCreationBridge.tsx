@@ -28,17 +28,17 @@ type NativeCreationBridgeProps = {
   onCreateAgent: () => void
   onCreateChannel: (target?: { projectId?: string }) => void
   onCreateMessage: () => void
-  onCreateProject: () => void
+  onCreateProject?: () => void
   /** Absent when the person has no project to put a ticket in. */
   onCreateTicket?: () => void
 }
 
 const postCreationOptions = (
   target: NativeCreationWindow,
-  { suspended, ticket }: { suspended: boolean; ticket: boolean },
+  options: { project: boolean; suspended: boolean; ticket: boolean },
 ): void => {
   target.ReactNativeWebView?.postMessage(
-    JSON.stringify({ suspended, ticket, type: NATIVE_CREATION_OPTIONS_MESSAGE_TYPE }),
+    JSON.stringify({ ...options, type: NATIVE_CREATION_OPTIONS_MESSAGE_TYPE }),
   )
 }
 
@@ -59,7 +59,7 @@ export const NativeCreationBridge = ({
     const target = window as NativeCreationWindow
     target.__nessieCreateFromPhoneMenu = (action) => {
       if (action === 'project') {
-        onCreateProject()
+        onCreateProject?.()
       } else if (action === 'channel') {
         onCreateChannel()
       } else if (action === 'message') {
@@ -79,6 +79,7 @@ export const NativeCreationBridge = ({
     }
   }, [onCreateAgent, onCreateChannel, onCreateMessage, onCreateProject, onCreateTicket])
 
+  const offersProject = Boolean(onCreateProject)
   const offersTicket = Boolean(onCreateTicket)
   // The same count of open modals that retires the iPad's list column
   // (`full-bleed-layers.ts`): while a dialog is up, the control stands down.
@@ -86,12 +87,12 @@ export const NativeCreationBridge = ({
   useEffect(() => subscribeNativeChromeSuspended(setSuspended), [])
   useEffect(() => {
     if (!isReactNativeWebView()) return
-    postCreationOptions(window as NativeCreationWindow, { suspended, ticket: offersTicket })
-  }, [offersTicket, suspended])
+    postCreationOptions(window as NativeCreationWindow, { project: offersProject, suspended, ticket: offersTicket })
+  }, [offersProject, offersTicket, suspended])
   // Leaving the shell (sign-out) takes the row with it.
   useEffect(() => () => {
     if (isReactNativeWebView()) {
-      postCreationOptions(window as NativeCreationWindow, { suspended: false, ticket: false })
+      postCreationOptions(window as NativeCreationWindow, { project: false, suspended: false, ticket: false })
     }
   }, [])
 

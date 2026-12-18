@@ -151,9 +151,8 @@ export const registerProjectRoutes = (
     }))))
   })
 
-  // Any member of the organisation may create a project. What has to be earned
-  // is the placement — the team named in the body — and `createProjectForUser`
-  // decides that: a member of that team, or an organisation owner or admin.
+  // Creating a project requires access at the team level. The shared
+  // `createProjectForUser` checks placement for both the API and agent tools.
   app.post('/api/v1/tasks/projects', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
