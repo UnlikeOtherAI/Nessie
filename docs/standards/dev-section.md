@@ -22,11 +22,13 @@ team. The computer reports its T3 Connect host and its T3 session list only
 while that connection allows T3 Code as an app: **All installed apps**, or
 **Only apps you list** with `t3-code` (or `t3`) among the owner's entries. Its
 command rules must also allow `t3 status --json` and `t3 thread list --json`.
-Releases up to 1.1.25 report the host only under **All installed apps** (fixed
-in nessie-computer PR 8 on build1). On Windows the T3 server must run without
-elevation: an unelevated computer cannot confirm who owns an elevated T3, for
-example one started by an S4U scheduled task, so it reports neither. Without a
-reported host Dev creates no session feed by itself; the pairing owner's **Show
+Releases up to 1.1.25 report the host only under **All installed apps**. On
+Windows the T3 server may run elevated, for example from an S4U scheduled task,
+from release 1.1.28. The computer then reports it only when T3's `userdata`
+folder is inside the owner's profile, nobody but the owner, the administrators
+and Windows can change it, and the server process is older than its
+`server-runtime.json`. Earlier releases report neither for an elevated T3.
+Without a reported host Dev creates no session feed by itself; the pairing owner's **Show
 T3 sessions** switch still can. When the pairing owner turns off local session listing, Dev remembers
 that choice and clears cached titles. Turning listing back on starts a fresh
 read lease.
