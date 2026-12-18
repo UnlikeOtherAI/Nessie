@@ -114,7 +114,8 @@ try {
     const changed = await say(person, entry.id + ' change', entry.change)
     const now = await wishesKept(person.assistant)
     changes.push({ case: entry.id, before: before.join(' | '), after: now.join(' | '), run: changed.status,
-      replaced: before.length === 1 && now.length === 1 && now[0] !== before[0] ? 'yes' : 'NO' })
+      replaced: before.length === 1 && now.length === 1 && now[0] !== before[0] ? 'yes' : 'NO',
+      answered: changed.status === 'completed' && changed.reply ? 'yes' : 'NO' })
     console.log(JSON.stringify({ ...changes.at(-1), reply: changed.reply.slice(0, 1_200), calls: changed.calls }))
   }
   console.table(rows)
@@ -122,7 +123,8 @@ try {
   console.table(changes)
   console.log(`${modelEnv.NESSIE_MODEL_NAME}: ${rows.filter((row) => row.match === 'yes').length}/${rows.length} as expected, `
     + `${lengths.filter((row) => row.shorter === 'yes').length}/${lengths.length} shorter in a later conversation, `
-    + `${changes.filter((row) => row.replaced === 'yes').length}/${changes.length} changed wishes replaced the old one`)
+    + `${changes.filter((row) => row.replaced === 'yes' && row.answered === 'yes').length}/${changes.length} changed `
+    + 'wishes replaced the old one and were answered')
 } finally {
   await stack?.stop()
   await stub?.close()
