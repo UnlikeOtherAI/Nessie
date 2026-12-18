@@ -195,9 +195,11 @@ them, never the model.
   `surfacePolicy: shared`, `visibility: team`, not system-managed) goes in the
   DM of the person whose move or assignment started it. A shared agent's
   unprompted work goes nowhere. For a hosted team, the writer checks the
-  recipient alone on the team's live UOA roster before taking locks. It
-  checks their identity, team binding and any guest invitation again under
-  the work lock. Local installations check active organisation membership.
+  recipient alone on the team's live UOA roster before taking locks. For a
+  guest, the newest invitation that subject accepted on that team must match
+  their project setup. The writer reads the team's invitation history in
+  backend mode and retains only that ID. It rechecks identity, team binding
+  and setup under the work lock. Local installations check active organisation membership.
   Both require current membership of the work's live project through
   `ticketWorkAccessFor`. If access has ended the writer opens no DM and
   writes no message. A roster outage leaves the job available for retry.

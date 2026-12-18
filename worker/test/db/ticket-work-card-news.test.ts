@@ -62,7 +62,8 @@ runDatabaseTest('tickets of one project share a conversation, news before the ca
   assert.equal(extra.length, 0)
   assert.equal(card.id, ticketWorkCardMessageId(login.id, card.threadId))
   assert.equal(await pushesFor(prisma, card.id), 0, 'the card written by news does not push')
-  const question = await prisma.message.findUniqueOrThrow({ where: { id: ticketWorkNewsMessageId(login.id, firstKey) } })
+  const question = await prisma.message.findUniqueOrThrow({
+    where: { id: ticketWorkNewsMessageId(login.id, firstKey) } })
   assert.deepEqual([question.rootMessageId, question.threadId, question.role], [card.id, card.threadId, 'assistant'])
   assert.equal(question.content, 'I asked a question on `Fix login redirect` and I\'m waiting for an answer on the ticket.')
   assert.equal(await pushesFor(prisma, question.id), 1)
@@ -161,7 +162,8 @@ runDatabaseTest('a private agent\'s unprompted work is carded in its owner\'s ho
   const scope = { organizationIds: [s.organizationId] }
   await reconcileTicketWorkCards(prisma, scope)
   assert.equal((await cardsOf(prisma, legacy.id)).length, 1)
-  assert.equal(await prisma.message.count({ where: { id: ticketWorkNewsMessageId(legacy.id, ticketWorkQuestionKey(asked)) } }), 0)
+  const legacyQuestionId = ticketWorkNewsMessageId(legacy.id, ticketWorkQuestionKey(asked))
+  assert.equal(await prisma.message.count({ where: { id: legacyQuestionId } }), 0)
   const [reconciled] = await cardsOf(prisma, waiting.id)
   assert.ok(reconciled)
   const questionId = ticketWorkNewsMessageId(waiting.id, ticketWorkQuestionKey(asked))
@@ -189,12 +191,20 @@ runDatabaseTest('a hosted guest receives ticket cards and news while still in th
   await db.organization.update({ where: { id: organizationId }, data: { externalOrgId } })
   await db.team.update({ where: { id: teamId }, data: { externalOrgId, externalTeamId } })
   await db.user.update({ where: { id: userId }, data: { uoaSub } })
-  await db.guestSetup.create({ data: { teamId, userId, standingId: randomUUID() } })
+  const standingId = randomUUID()
+  await db.guestSetup.create({ data: { teamId, userId, standingId } })
+  const accepted = { orgId: externalOrgId, teamId: externalTeamId, acceptedUserId: uoaSub,
+    id: standingId, acceptedAt: '2026-12-16T09:00:00Z' }
+  const replacement = { ...accepted, id: randomUUID(), acceptedAt: '2026-12-18T10:00:00Z' }
+  const invitations = [{ ...replacement, acceptedUserId: randomUUID() }, accepted]
   const guest = { uoaSub, status: 'ACTIVE', teamRole: 'guest', orgRole: 'guest' }
   const prepare = (items = [guest]) => prepareTicketCardRecipient(db, input, async (team, query) => {
     assert.deepEqual(team, { externalOrgId, externalTeamId })
     assert.deepEqual(query, { status: 'ACTIVE', subjectIds: [uoaSub], limit: 1, includeGuests: true })
     return { items, meta: { hasMore: false } }
+  }, async team => {
+    assert.deepEqual(team, { externalOrgId, externalTeamId })
+    return { data: invitations }
   })
   const card = (recipient: Awaited<ReturnType<typeof prepare>>) =>
     db.$transaction(tx => ensureTicketWorkCard(tx, { ...input, recipient }))
@@ -204,7 +214,12 @@ runDatabaseTest('a hosted guest receives ticket cards and news while still in th
   await assert.rejects(prepare([{ ...guest, uoaSub: randomUUID() }]), /recipient/)
   const first = await prepare()
   assert.ok(first)
-  await db.guestSetup.update({ where: { teamId_userId: { teamId, userId } }, data: { standingId: randomUUID() } })
+  invitations.push({ ...replacement, teamId: randomUUID() })
+  await assert.rejects(prepare(), /invitation/)
+  invitations.pop()
+  invitations.push(replacement)
+  assert.deepEqual(await card(await prepare()), denied, 'reinvited before the next sign-in')
+  await db.guestSetup.update({ where: { teamId_userId: { teamId, userId } }, data: { standingId: replacement.id } })
   assert.deepEqual(await card(first), denied)
   assert.equal((await cardsOf(db, item.id)).length, 0)
   const recipient = await prepare()

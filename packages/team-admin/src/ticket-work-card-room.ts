@@ -5,6 +5,7 @@ import { isFullUoaRole, isUoaGuestRole, type TeamMemberRecord } from '@nessie/sc
 
 import { UoaRosterRejectedError, UoaRosterUnavailableError } from './uoa-org-request.js'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
+import { latestAcceptedTeamInvitation } from './uoa-org-roster-invitations.js'
 
 import { loadAgentDirectRoom } from './agent-direct-room.js'
 import { resolveAgentConversation } from './agent-conversation.js'
@@ -98,6 +99,7 @@ type ReadRecipient = (
 export const prepareTicketCardRecipient = async (
   db: PrismaClient, input: { organizationId: string; workId: string },
   read: ReadRecipient = (team, query) => listTeamMembers(team, query, {}, true),
+  history?: Parameters<typeof latestAcceptedTeamInvitation>[2],
 ): Promise<Readonly<Recipient> | undefined> => {
   const { organizationId, workId } = input
   const organization = await db.organization.findUnique({ where: { id: organizationId },
@@ -134,8 +136,11 @@ export const prepareTicketCardRecipient = async (
     return
   }
   const guest = isUoaGuestRole(member.teamRole)
-  const standingId = person.guestSetups[0]?.standingId ?? null
-  if (guest ? !standingId : !(isFullUoaRole(member.teamRole) && isFullUoaRole(member.orgRole))) return
+  const setup = person.guestSetups[0]
+  if (guest ? !setup?.standingId : setup || !isFullUoaRole(member.teamRole) || !isFullUoaRole(member.orgRole)) return
+  const standingId = guest
+    ? await latestAcceptedTeamInvitation({ externalOrgId, externalTeamId }, subject, history) : null
+  if (guest && (!standingId || standingId !== setup?.standingId)) return
   return { workId, organizationId, teamId, userId, externalOrgId, externalTeamId, subject, standingId }
 }
 
