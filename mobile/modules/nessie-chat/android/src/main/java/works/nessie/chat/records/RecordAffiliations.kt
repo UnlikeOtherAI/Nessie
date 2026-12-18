@@ -64,7 +64,7 @@ internal fun RecordAffiliations(
                 val row = result.obj("record")
                 val link = row.affiliationValue(role) as? JSONObject
                 row.takeIf { target.accepts(result.obj("schema")) && row.id == id &&
-                    link?.text("recordId") == record.id && link.text("objectId") == scope.objectId }
+                    link != null && link.text("recordId") == record.id && link.text("objectId") == scope.objectId }
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { incomplete = true; null }
         }
@@ -149,3 +149,4 @@ private fun EndRecordAffiliation(
         }
     }
 }
+

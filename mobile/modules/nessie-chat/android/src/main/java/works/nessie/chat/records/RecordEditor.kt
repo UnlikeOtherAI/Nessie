@@ -3,6 +3,9 @@ package works.nessie.chat
 import androidx.compose.runtime.*
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
 import works.nessie.ui.*
 
@@ -89,7 +92,7 @@ internal fun RecordEditor(
         }
         if (result == null) {
             fields.forEach { field ->
-                RecordField(session, field, fieldValue(field)) { if (attempt == null) changes[field.text("key")] = it }
+                RecordField(session, actions, scope, field, fieldValue(field)) { if (attempt == null) changes[field.text("key")] = it }
             }
             PageButton(session.records("fields.save"), canSave && actions.busy == null) { submit() }
         } else {
@@ -99,11 +102,28 @@ internal fun RecordEditor(
 }
 
 @Composable
-private fun RecordField(session: PageSession, field: JSONObject, value: Any?, change: (Any?) -> Unit) {
+private fun RecordField(
+    session: PageSession, actions: PageActions, scope: ClientsRecordScope,
+    field: JSONObject, value: Any?, change: (Any?) -> Unit,
+) {
     val label = field.clientsLabel()
     val type = field.text("type")
     val multiple = field.optBoolean("multiple")
     when {
+        type == "reference" -> RecordReferenceField(session, actions, scope, field, value, change)
+        type in listOf("date", "datetime") && !multiple -> {
+            val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false }
+            val selected = (value as? String)?.let {
+                if (type == "date") runCatching { formatter.parse(it) }.getOrNull() else parseTime(it)
+            }
+            fun set(date: Date) = change(if (type == "date") formatter.format(date) else wireTime(date))
+            if (selected == null) PageButton(label) { set(Date()) }
+            else {
+                NessieDateField(label, selected, ::set, mode = if (type == "date")
+                    NessieDateMode.Date else NessieDateMode.DateTime, locale = session.copy.locale)
+                PageButton(session.records("profiles.clear")) { change(null) }
+            }
+        }
         type == "boolean" && !multiple -> NessieSwitchRow(label, value == true, { change(it) })
         type == "select" && !multiple -> {
             val options = field.rows("options")
@@ -224,3 +244,69 @@ internal fun RecordLifecycleActions(
 
 
 
+
+
+@Composable
+private fun RecordReferenceField(
+    session: PageSession, actions: PageActions, scope: ClientsRecordScope,
+    field: JSONObject, value: Any?, change: (Any?) -> Unit,
+) {
+    val rawTargets = field.optJSONArray("targetObjectIds")
+    val targets = (0 until (rawTargets?.length() ?: 0)).mapNotNull { rawTargets?.optString(it) }
+        .filter { segment(it).isNotEmpty() }
+    val multiple = field.optBoolean("multiple")
+    val values = if (multiple) (value as? JSONArray)?.rows().orEmpty() else listOfNotNull(value as? JSONObject)
+    var showing by remember(field.text("key")) { mutableStateOf(false) }
+    PageNote(field.clientsLabel())
+    values.forEachIndexed { index, reference ->
+        val display = recordFieldDisplay(reference, field)
+        if (segment(reference.text("objectId")).isNotEmpty() && segment(reference.text("recordId")).isNotEmpty()) {
+            ClientsLink(display.ifEmpty { session.records("profiles.linkedRecord") }) {
+                session.open(scope.detail(reference.text("objectId"), reference.text("recordId")))
+            }
+        }
+        PageButton(session.records("fields.remove")) {
+            change(if (multiple) JSONArray(values.filterIndexed { i, _ -> i != index }) else null)
+        }
+    }
+    PageButton(session.records("profiles.chooseRecord"), targets.isNotEmpty() && actions.busy == null) {
+        showing = true
+    }
+    NessieSheet(title = session.records("profiles.chooseRecord"), isPresented = showing, onClose = { showing = false }) {
+        var chosen by remember { mutableStateOf(targets.firstOrNull().orEmpty()) }
+        var draft by remember { mutableStateOf("") }
+        var query by remember { mutableStateOf("") }
+        var cursor by remember(chosen, query) { mutableStateOf("") }
+        val profile = "$CLIENTS_API/crm-profiles/" + scope.identity + "/catalog"
+        val read = readPage(listOf(session.route.owner, profile, chosen, query, cursor), actions.version) {
+            val catalog = session.get(profile)
+            require(catalog.text("teamId") == scope.team && catalog.text("provider") == scope.provider)
+            val page = session.get(clientsQuery("$CLIENTS_API/crm-records/objects", "teamId" to scope.team,
+                "objectId" to chosen, "query" to query, "limit" to "25", "cursor" to cursor))
+            catalog.rows("objects").filter { it.id in targets } to page
+        }
+        ClientsField(session.records("profiles.searchRecords"), draft) { draft = it }
+        PageButton(session.records("profiles.searchRecords"), draft.trim() != query) { query = draft.trim() }
+        ClientsRead(session, read, actions, session.records("fields.loadFailed")) { (objects, page) ->
+            if (objects.size > 1) ClientsPicker(session.records("profiles.object"), chosen,
+                objects.map { it.id to it.clientsLabel() }) { chosen = it }
+            val rows = page.rows("records").filter {
+                it.text("teamId") == scope.team && it.text("provider") == scope.provider &&
+                    it.text("objectId") == chosen && segment(it.id).isNotEmpty()
+            }
+            if (rows.isEmpty()) PageNote(session.records("profiles.noMatch"))
+            rows.forEach { row ->
+                PageButton(row.clientsLabel(), actions.busy == null) {
+                    val reference = clientsBody("objectId" to chosen, "recordId" to row.id,
+                        "displayName" to row.clientsLabel())
+                    val appended = (values + reference).distinctBy { it.text("objectId") to it.text("recordId") }
+                    change(if (multiple) JSONArray(appended) else reference)
+                    showing = false
+                }
+            }
+            if (cursor.isNotEmpty()) PageButton(session.records("previous")) { cursor = "" }
+            val next = page.text("nextCursor")
+            if (next.isNotEmpty()) PageButton(session.records("next")) { cursor = next }
+        }
+    }
+}
