@@ -4,6 +4,8 @@ import android.os.SystemClock
 import androidx.compose.runtime.*
 import kotlinx.coroutines.delay
 import org.json.JSONObject
+import java.math.BigDecimal
+import java.text.NumberFormat
 import java.util.UUID
 import works.nessie.ui.*
 
@@ -11,20 +13,20 @@ private data class RecordFinanceAccess(
     val binding: JSONObject, val reference: Map<String, String>, val client: JSONObject,
     val drafts: JSONObject?, val context: JSONObject,
 ) {
-    fun matches(other: RecordFinanceAccess) = reference == other.reference && binding.similar(other.binding) &&
+    fun matches(other: RecordFinanceAccess) = reference == other.reference && binding.financeSame(other.binding) &&
         client.opt("recordVersion") == other.client.opt("recordVersion") &&
         client.text("schemaVersion") == other.client.text("schemaVersion") &&
-        context.obj("ledger").similar(other.context.obj("ledger")) &&
+        context.obj("ledger").financeSame(other.context.obj("ledger")) &&
         context.rows("admittedActions").map { it.text("resourceType") to it.text("action") }.toSet() ==
         other.context.rows("admittedActions").map { it.text("resourceType") to it.text("action") }.toSet() &&
-        (drafts == null && other.drafts == null || drafts?.obj("actions")?.similar(other.drafts?.obj("actions")) == true)
+        (drafts == null && other.drafts == null || drafts?.obj("actions")?.financeSame(other.drafts?.obj("actions")) == true)
 }
 
-private fun JSONObject.similar(other: JSONObject?): Boolean {
+internal fun JSONObject.financeSame(other: JSONObject?): Boolean {
     if (other == null || length() != other.length()) return false
     return keys().asSequence().all { key ->
         val value = opt(key)
-        if (value is JSONObject) value.similar(other.optJSONObject(key)) else value?.toString() == other.opt(key)?.toString()
+        if (value is JSONObject) value.financeSame(other.optJSONObject(key)) else value?.toString() == other.opt(key)?.toString()
     }
 }
 
@@ -49,18 +51,34 @@ internal fun RecordFinance(
     if (!showing) return
     var access by remember(session.route.owner, revision, id) { mutableStateOf<RecordFinanceAccess?>(null) }
     var failed by remember(session.route.owner, revision, id) { mutableStateOf(false) }
+    var summary by remember(session.route.owner, revision, id) { mutableStateOf<RecordFinanceSummary?>(null) }
     var expiry by remember(session.route.owner, revision, id) { mutableLongStateOf(0L) }
     LaunchedEffect(session.route.owner, revision, id, actions.version) {
         var previous: JSONObject? = null
         while (session.active()) {
             access = null
+            summary = null
             failed = false
             val expires = SystemClock.elapsedRealtime() + 30_000
             try {
                 val data = resolveRecordFinance(session, scope, authority, id, role)
-                require(previous == null || data.binding.similar(previous))
+                require(previous == null || data.binding.financeSame(previous))
                 require(SystemClock.elapsedRealtime() < expires)
                 previous = data.binding
+                val ledger = data.context.obj("ledger").id
+                val canRead = data.context.rows("admittedActions").filter { it.text("action") == "view" }
+                    .map { it.text("resourceType") }.toSet()
+                val balances = if (ledger.isNotEmpty() && canRead.containsAll(
+                        listOf("finance_invoice", "finance_credit", "finance_settlement"))) {
+                    try {
+                        readRecordFinanceBalances(session, data.reference, ledger, expires)
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) { null }
+                } else null
+                require(data.matches(resolveRecordFinance(session, scope, authority, id, role)))
+                require(SystemClock.elapsedRealtime() < expires)
+                summary = balances
                 expiry = expires
                 access = data
                 delay((expires - 5_000 - SystemClock.elapsedRealtime()).coerceAtLeast(0))
@@ -112,6 +130,11 @@ internal fun RecordFinance(
     }
     if (admittedViews.isEmpty()) PageNote(text("state.denied"))
     else if (data.context.isNull("ledger")) PageNote(text("state.noLedger"))
+    else {
+        val balances = summary
+        if (balances == null) PageNote(text("state.unavailable"))
+        else RecordFinanceBalances(session, balances)
+    }
 }
 
 private fun PageSession.financeSelected(value: JSONObject) =
@@ -146,7 +169,7 @@ private suspend fun resolveRecordFinance(
     val resolved = session.get(clientsQuery("$root/clients/resolve", *reference.toList().toTypedArray()))
     val client = resolved.obj("client")
     val source = resolved.obj("provenance")
-    require(resolved.obj("binding").similar(binding) && client.obj("reference").similar(JSONObject(reference)) &&
+    require(resolved.obj("binding").financeSame(binding) && client.obj("reference").financeSame(JSONObject(reference)) &&
         client.text("role") == role && client.text("schemaVersion") == admitted.text("schemaVersion") &&
         client.optJSONArray("contactFields") != null && client.optJSONArray("redactedKeys") != null &&
         provenance(source) && listOf("authorityVersion", "catalogSchemaVersion").all {
@@ -165,4 +188,28 @@ private suspend fun resolveRecordFinance(
         (context.isNull("ledger") || isUuid(context.obj("ledger").id)))
     require(financePilot(session))
     return RecordFinanceAccess(binding, reference, client, drafts, context)
+}
+
+
+@Composable
+private fun RecordFinanceBalances(session: PageSession, summary: RecordFinanceSummary) {
+    fun text(key: String) = session.copy.text("ClientsRecordFinance", key)
+    fun money(currency: String, value: BigDecimal) = NumberFormat.getNumberInstance(session.copy.locale).apply {
+        minimumFractionDigits = recordFinanceScales.getValue(currency)
+        maximumFractionDigits = minimumFractionDigits
+    }.format(value)
+    NessieSection(title = text("recordedTitle")) {
+        PageNote(text("clientFilter"))
+        PageNote(text("coverage"))
+        if (summary.amounts.isEmpty()) PageNote(text("empty"))
+        summary.amounts.toSortedMap().forEach { (currency, amounts) ->
+            PageNote(currency)
+            NessieListRow(title = text("invoiceBalance"), meta = money(currency, amounts.outstanding))
+            NessieListRow(title = text("payments"), meta = money(currency, amounts.payments))
+            NessieListRow(title = text("creditsApplied"), meta = money(currency, amounts.credits))
+        }
+        PageNote(text("netUnavailable"))
+        PageNote(session.copy.text("ClientsRecordFinance", "asOf", "date" to session.copy.date(summary.knownThrough)))
+        PageNote(text("scheduleUnavailable"))
+    }
 }

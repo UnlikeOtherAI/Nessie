@@ -111,8 +111,8 @@ private fun RecordField(session: PageSession, field: JSONObject, value: Any?, ch
         }
         type == "personal_name" && !multiple -> {
             val name = value as? JSONObject ?: JSONObject()
-            listOf("first", "middle", "last").forEach { part ->
-                ClientsField(session.records("personalName.$part"), name.text(part)) { input ->
+            listOf("first", "last").forEach { part ->
+                ClientsField(session.records("profiles.members.$part"), name.text(part)) { input ->
                     val updated = JSONObject(name.toString())
                     if (input.isBlank()) updated.remove(part) else updated.put(part, input)
                     change(updated.takeIf { it.length() > 0 })
@@ -212,4 +212,5 @@ internal fun RecordLifecycleActions(
         }
     } else result?.let { RecordOutcome(session, actions, it) { token -> submit(token) } }
 }
+
 
