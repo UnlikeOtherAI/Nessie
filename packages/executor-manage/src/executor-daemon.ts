@@ -2,6 +2,7 @@ import { lockExecutorConnection, requireDaemonExecutor, verifyExecutorDaemonSign
   verifyExecutorDescriptorSignature, type ExecutorDaemonControlType } from './executor-daemon-proof.js'
 export { verifyExecutorDaemonSignature, verifyExecutorDescriptorSignature } from './executor-daemon-proof.js'
 export type { ExecutorDaemonControlType } from './executor-daemon-proof.js'
+import { exchangeBuilderella } from './builderella-dashboard.js'
 import { receiveT3SessionList } from './t3-local-sessions.js'
 import { prepareExecutorMonitorHeartbeat } from './executor-monitor.js'
 import { retireT3DevSlots } from './dev-session-slots.js'
@@ -13,6 +14,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   ExecutorPlatformFactsSchema,
   type ExecutorMonitorSnapshot,
+  type BuilderellaReport, type BuilderellaRequest,
   type T3SessionsReport,
   type T3SessionsRequest,
   type ExecutorSoftwareStatus,
@@ -118,6 +120,7 @@ export const claimExecutorConnection = async (
     data: {
       activeConnectionEpoch: { increment: 1 },
       lastSeenAt: claimedAt,
+      builderellaHost: Prisma.DbNull, builderellaObservedAt: null,
       t3ConnectHost: null,
       t3ConnectObservedAt: null,
       status: executor.status === 'offline' ? 'online' : executor.status,
@@ -154,6 +157,7 @@ export const reportExecutorHeartbeat = async (
     folderSync?: FolderSyncHeartbeatSummary
     monitor?: ExecutorMonitorSnapshot
     monitorVersion?: 1
+    builderella?: BuilderellaReport
     t3ConnectHost?: string
     t3Sessions?: T3SessionsReport
     t3SessionsServiceOnly?: true
@@ -168,6 +172,8 @@ export const reportExecutorHeartbeat = async (
   monitorEncryption?: import('@nessie/runtime').EncryptionKeyRingInput,
 ): Promise<{
   existingSessionsAllowed: boolean
+  builderellaSupported?: true
+  builderellaRequests?: BuilderellaRequest[]
   t3Discovery?: true
   t3SessionsRequest?: T3SessionsRequest
   t3SessionsSupported?: true
@@ -205,6 +211,7 @@ export const reportExecutorHeartbeat = async (
         ...(input.monitor === undefined ? {} : { monitor: input.monitor }),
         ...(input.t3Sessions === undefined ? {} : { t3Sessions: input.t3Sessions }),
         ...(input.t3SessionsServiceOnly ? { t3SessionsServiceOnly: true } : {}),
+        ...(input.builderella ? { builderella: input.builderella } : {}),
         ...(input.t3ConnectHost === undefined ? {} : { t3ConnectHost: input.t3ConnectHost }),
         ...(input.monitorVersion === undefined ? {} : { monitorVersion: input.monitorVersion }),
         // Absent while not paused, so an unpaused daemon signs what an older one did.
@@ -217,6 +224,12 @@ export const reportExecutorHeartbeat = async (
     }
     const privatePairing = executor.scopeKind === 'private'
     const discovery = privatePairing && !input.ownerPaused && (executor.status === 'online' || executor.status === 'offline')
+    const dashboardAllowed = discovery && !executor.removedAt &&
+      !(executor.devPausedAt && (!executor.devPausedUntil || executor.devPausedUntil > now))
+    const newer = !executor.builderellaObservedAt || observedAt > executor.builderellaObservedAt
+    const dashboard = dashboardAllowed && newer ? input.builderella : undefined
+    const builderellaRequests = dashboard
+      ? await exchangeBuilderella(tx, executor.id, executor.activeConnectionEpoch, dashboard, now) : []
     const t3SessionsRequest = executor.t3SessionFeed
       ? await receiveT3SessionList(tx, executor, discovery && !input.t3SessionsServiceOnly,
         input.t3Sessions, observedAt, now, monitorEncryption)
@@ -239,6 +252,10 @@ export const reportExecutorHeartbeat = async (
           ? observedAt
           : executor.lastSeenAt,
         ...monitor.data,
+        ...(newer && (dashboard || executor.builderellaObservedAt) ? {
+          builderellaObservedAt: observedAt,
+          builderellaHost: dashboard ? { publicKey: dashboard.publicKey, fleetId: dashboard.fleetId } : Prisma.DbNull,
+        } : {}),
         // Never admit using a sample older than the identity evidence that freed its slots.
         ...(complete && retired && !('devMonitorCiphertext' in monitor.data) ? { devMonitorCiphertext: null } : {}),
         // A newer signed omission withdraws the suggestion. Other proof-bearing
@@ -301,6 +318,8 @@ export const reportExecutorHeartbeat = async (
     })
     return {
       existingSessionsAllowed: privatePairing,
+      ...(dashboardAllowed ? { builderellaSupported: true as const } : {}),
+      ...(builderellaRequests.length ? { builderellaRequests } : {}),
       ...(t3SessionsRequest ? { t3SessionsRequest } : {}),
       ...(discovery ? { t3Discovery: true as const, t3SessionsSupported: true as const } : {}),
       ...monitor.response,

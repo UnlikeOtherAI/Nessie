@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "Na soukromém Nessie Computer s řadičem se přihlaste přes HTTPS s ověřeným otiskem příkazem bella login a povolte Builderellu v místních aplikacích. V Dev › Builderella vyberte skupinu a přihlaste se vlastním tokenem Builderella. Přepnutím skupiny se odhlásíte. Samostatné pracovní stroje se nezobrazují.",
     "title": "Vývoj › Stroje › Buildy",
     "text": "S přístupem k týmové službě Builderella porovnejte rezervace CPU a paměti se skutečným využitím. Buildy otevřete i z přehledu kapacity nebo monitoru počítače. Otevřete sestavení a zkontrolujte kroky a dobu čekání. Samotná délka neznamená, že se práce zastavila. Požádejte asistenta o prověření. Zastavení vyžaduje oprávnění a samostatné potvrzení. Prostředky se uvolní po úklidu. Sdílené sestavení může po vašem odchodu pokračovat. Pokud údaje chybí, požádejte správce o kontrolu připojení týmu a přístupu k projektu a počítači. V chatu projektu se na jeho sestavení můžete zeptat technického ředitele (CTO). Soukromé údaje v odpovědi vidíte jen vy. Soukromé spouštěče používají oprávnění svého vlastníka. Týmové spouštěče používají oprávnění agenta a vynechávají soukromé počítače. Práce na tiketu sama o sobě nezpřístupní sestavení.",
     "revision": "Otevřete úkol v Dev › Work a zobrazte propojená sestavení. V detailech najdete revizi zdrojového kódu a případný výsledek nezávislé kontroly. Po odeslání nové revize zůstává předchozí výsledek u prověřené revize."

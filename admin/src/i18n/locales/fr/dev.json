@@ -1,4 +1,10 @@
 {
+  "builderella": {
+    "title": "Builderella",
+    "fleets": "Parcs",
+    "empty": "Aucun contrôleur Builderella local disponible",
+    "setup": "Connectez votre Nessie Computer privé sur la machine qui exécute le contrôleur. Connectez-vous sur cette machine avec bella login et autorisez Builderella dans les applications locales."
+  },
   "title": "Dev",
   "stage": {
     "attention": "Vous attend",

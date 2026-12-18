@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "Pe Nessie Computer privat care rulează controlerul, conectează-te cu bella login și permite Builderella în aplicațiile locale. În Dev › Builderella alege un grup și conectează-te cu propriul token Builderella. Schimbarea grupului te deconectează.",
     "title": "Dev › Machines › Builds",
     "text": "Cu acces la Builderella al echipei, comparați procesorul și memoria rezervate cu utilizarea reală. Deschideți compilarea pentru a verifica pașii și așteptarea. Durata mare nu dovedește un blocaj. Cereți asistentului să investigheze. Oprirea necesită permisiune și confirmare separată. Resursele se eliberează după curățare. Compilarea partajată poate continua fără dvs. Dacă lipsesc măsurători, roagă un administrator să verifice conexiunea echipei și accesul tău la proiect și la computer. În conversația proiectului, întreabă directorul tehnic despre compilările proiectului. Doar tu vezi datele private din răspuns. Declanșatoarele private folosesc permisiunile proprietarului. Cele ale echipei folosesc permisiunile agentului și exclud calculatoarele private. Lucrul la un tichet nu oferă acces la compilări.",
     "revision": "Deschide un tichet în Dev › Work pentru a vedea compilările asociate. Detaliile arată revizia codului sursă și rezultatul verificării independente, când este disponibil. După trimiterea unei noi revizii, rezultatul anterior rămâne asociat reviziei testate."

@@ -70,6 +70,7 @@ export const DevGuidePage = () => {
       <Para text={machines.t3} />
 
       <h2 id="builderella">{copy.builds.title}</h2>
+      <p>{copy.builds.dashboard}</p>
       <p>{copy.builds.text}</p>
       <p>{copy.builds.revision}</p>
 

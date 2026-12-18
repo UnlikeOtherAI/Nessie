@@ -406,6 +406,7 @@ export * from './dev-machines.js'
 export { BellaArtifact, BellaDigest, BellaTrustedCheck, BellaRevisionBinding, DevBuildRevision } from './build-revision.js'
 export * from './dev-builds.js'
 export * from './dev-build-reads.js'
+export * from './builderella-dashboard.js'
 export * from './builderella-wire.js'
 export * from './dev-work.js'
 

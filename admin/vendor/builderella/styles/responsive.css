@@ -1,0 +1,383 @@
+/* ------------------------------------------------------------ responsive */
+
+@media (max-width: 1180px) {
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .settings-section {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .grid-2,
+  .steps,
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* One column: what runs and waits comes before the activity log. */
+  .overview-grid > .stack-gap {
+    display: contents;
+  }
+
+  .ov-machines {
+    order: 1;
+  }
+
+  .ov-running {
+    order: 2;
+  }
+
+  .ov-queue {
+    order: 3;
+  }
+
+  .ov-services {
+    order: 4;
+  }
+
+  .ov-activity {
+    order: 5;
+  }
+}
+
+@media (max-width: 860px) {
+  .app,
+  .app-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 260px;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: none;
+    visibility: hidden;
+  }
+
+  .app-menu-open .sidebar {
+    transform: none;
+    box-shadow: var(--shadow-pop);
+    visibility: visible;
+  }
+
+  .app-collapsed .brand-name,
+  .app-collapsed .nav-label {
+    display: inline;
+  }
+
+  /* The menu always opens full width, whatever the desktop sidebar was set to. */
+  .app-collapsed .sidebar {
+    padding: 16px 12px;
+  }
+
+  .app-collapsed .brand {
+    justify-content: flex-start;
+    padding: 4px 8px 12px;
+  }
+
+  .app-collapsed .nav-link {
+    justify-content: flex-start;
+    padding: 8px 10px;
+  }
+
+  .app-collapsed .nav-badge {
+    position: static;
+    min-width: 20px;
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
+
+  .nav-collapse {
+    display: none;
+  }
+
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    background: var(--scrim);
+  }
+
+  .topbar .menu-btn {
+    display: inline-grid;
+    margin-left: -8px;
+  }
+
+  .topbar {
+    padding: 8px 16px;
+  }
+
+  .fleet-version,
+  .who-name,
+  .live-label {
+    display: none;
+  }
+
+  .who {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .content {
+    padding: 16px 16px 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .tiles > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .tile {
+    padding: 10px 12px;
+  }
+
+  .tile-value {
+    font-size: 22px;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+
+  /* Tables become one card per row, each value with its column name. */
+  .table-stack thead {
+    display: none;
+  }
+
+  .table-stack,
+  .table-stack tbody,
+  .table-stack tr,
+  .table-stack th,
+  .table-stack td {
+    display: block;
+    width: 100%;
+  }
+
+  .table-stack tr {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-stack tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table-stack th,
+  .table-stack td {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 8px;
+    padding: 3px 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .table-stack th[data-label]::before,
+  .table-stack td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 400;
+  }
+
+  .table-stack td:not([data-label]) {
+    display: block;
+  }
+
+  .table-stack .num {
+    text-align: left;
+  }
+
+  .table-stack .cell-actions {
+    text-align: left;
+  }
+
+  .table-stack .cell-actions::before {
+    content: none !important;
+  }
+
+  .table-stack .cell-actions {
+    display: block;
+    padding-top: 6px;
+  }
+
+  .table-stack tbody tr:hover > * {
+    background: none;
+  }
+
+  /* Jobs and the queue as compact cards: the essentials on three lines. */
+  .jobs-table tr,
+  .queue-table tr:not(.row-detail) {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 2px 12px;
+    align-items: center;
+  }
+
+  .jobs-table td,
+  .queue-table td {
+    display: block;
+    width: auto;
+    padding: 0;
+  }
+
+  .jobs-table td::before,
+  .queue-table td::before {
+    content: none !important;
+  }
+
+  .jobs-table td[data-label='Status'] {
+    grid-column: 1 / 3;
+  }
+
+  .jobs-table td[data-label='Duration'] {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+    color: var(--muted);
+  }
+
+  .jobs-table td[data-label='Job'] {
+    grid-column: 1 / -1;
+  }
+
+  .jobs-table td[data-label='Project'],
+  .jobs-table td[data-label='Machine'],
+  .jobs-table td[data-label='Started'] {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .jobs-table td[data-label='Started'] {
+    text-align: right;
+  }
+
+  .queue-table tr:not(.row-detail) {
+    grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+  }
+
+  .queue-table td[data-label='Position'] {
+    grid-column: 1;
+    grid-row: 1;
+    color: var(--muted);
+  }
+
+  .queue-table td[data-label='Job'] {
+    grid-column: 2 / 5;
+    grid-row: 1;
+  }
+
+  .queue-table .cell-toggle {
+    grid-column: 5;
+    grid-row: 1;
+    width: auto;
+    padding: 0 !important;
+  }
+
+  .queue-table td[data-label='Why it waits'] {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+
+  .queue-table td[data-label='Project'],
+  .queue-table td[data-label='Priority'],
+  .queue-table td[data-label='Waiting'] {
+    grid-row: 3;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .queue-table td[data-label='Project'] {
+    grid-column: 1 / 3;
+  }
+
+  .queue-table td[data-label='Waiting'] {
+    grid-column: 4 / -1;
+    text-align: right;
+  }
+
+  .queue-table .row-detail {
+    padding: 12px 16px;
+    background: var(--surface-2);
+  }
+
+  .queue-table .reason-line {
+    flex-wrap: wrap;
+  }
+
+  .queue-table .reason-message-inline {
+    flex-basis: 100%;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 13px;
+  }
+
+  .search {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .tab {
+    padding: 8px 6px;
+  }
+
+  .toolbar {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .toolbar {
+    padding-top: 4px;
+  }
+
+  .log-line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .fact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .page-actions {
+    width: 100%;
+  }
+
+  .activity li {
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .mock-badge {
+    display: none;
+  }
+}
+
+/* The worker's own words for why cleanup could not be verified. */
+.result-reason {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}

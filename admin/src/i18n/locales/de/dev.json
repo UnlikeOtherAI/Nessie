@@ -1,4 +1,10 @@
 {
+  "builderella": {
+    "title": "Builderella",
+    "fleets": "Flotten",
+    "empty": "Kein lokaler Builderella-Controller verfügbar",
+    "setup": "Verbinde deinen privaten Nessie Computer auf dem Rechner mit dem Controller. Melde dich dort mit bella login an und erlaube Builderella in den lokalen Apps."
+  },
   "title": "Dev",
   "stage": {
     "attention": "Wartet auf Sie",

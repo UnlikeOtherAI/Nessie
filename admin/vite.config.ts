@@ -182,7 +182,6 @@ export default defineConfig(({ command, mode }) => {
     if (!spec.inputs) continue
     for (const [key, entry] of Object.entries(spec.inputs)) fixtureInputs[key] = resolve(__dirname, entry)
   }
-  const hasFixtureInputs = Object.keys(fixtureInputs).length > 0
   const optimizeEntries = [...new Set(activeFixtures.flatMap((spec) => spec.optimizeDeps ?? []))]
   const useSourceAliases = activeFixtures.some((spec) => spec.sourceAlias)
 
@@ -212,7 +211,7 @@ export default defineConfig(({ command, mode }) => {
       rollupOptions: {
         output: bundleOutput,
         treeshake: bundleTreeshake,
-        ...(hasFixtureInputs ? { input: { app: resolve(__dirname, 'index.html'), ...fixtureInputs } } : {}),
+        input: { app: resolve(__dirname, 'index.html'), builderella: resolve(__dirname, 'builderella.html'), ...fixtureInputs },
       },
     },
     ...(optimizeEntries.length > 0 ? { optimizeDeps: { entries: optimizeEntries } } : {}),

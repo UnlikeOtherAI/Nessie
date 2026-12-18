@@ -1,4 +1,10 @@
 {
+  "builderella": {
+    "title": "Builderella",
+    "fleets": "Gruppi di macchine",
+    "empty": "Nessun controller Builderella locale disponibile",
+    "setup": "Collega il tuo Nessie Computer privato sulla macchina che esegue il controller. Accedi da lì con bella login e consenti Builderella nelle app locali."
+  },
   "title": "Dev",
   "stage": {
     "attention": "Aspetta te",

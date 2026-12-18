@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "Logg inn med bella login på din private Nessie Computer som kjører kontrolleren, og tillat Builderella i lokale apper. Velg en maskingruppe i Dev › Builderella og logg inn med ditt eget Builderella-token. Du logges ut når du bytter gruppe.",
     "title": "Dev › Machines › Builds",
     "text": "Med tilgang til teamets Builderella kan du sammenligne reservert CPU og minne med faktisk bruk. Åpne et bygg for å se trinn og ventetid. Lang kjøretid betyr ikke at det har stoppet. Be assistenten undersøke. Stopp krever tillatelse og egen bekreftelse. Ressursene frigjøres etter opprydding. Et delt bygg kan fortsette uten deg. Mangler det målinger, kan du be en administrator sjekke teamets tilkobling og tilgangen din til prosjektet og datamaskinen. Spør teknologisjefen om byggene i prosjektchatten. Bare du ser de private opplysningene i svaret. Private utløsere bruker eierens rettigheter. Teamutløsere bruker agentens rettigheter og utelater private datamaskiner. Arbeid med en sak gir ikke tilgang til bygg.",
     "revision": "Åpne en oppgave i Dev › Work for å se tilknyttede bygg. Byggdetaljene viser kilderevisjonen og resultatet av en uavhengig kontroll når det er tilgjengelig. Etter at du har pushet en ny revisjon, forblir det forrige resultatet knyttet til revisjonen som ble testet."

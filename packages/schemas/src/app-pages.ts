@@ -66,6 +66,8 @@ export const APP_PAGES: readonly AppPage[] = [
     does: 'Tickets in development, the ones that need you first, with their pull requests.' },
   { path: '/dev/machines', name: 'Machines', menu: 'Dev › Machines', guide: 'dev#machines',
     does: 'Which computers can take coding work now. Start a coding session or pause work here.' },
+  { path: '/dev/builderella', name: 'Builderella', menu: 'Dev › Builderella', guide: 'dev#builderella',
+    does: 'Open the Builderella dashboard of a controller running on your Nessie Computer.' },
   { path: '/dev/failing-ci', name: 'Failing CI', menu: 'Dev › Failing CI', guide: 'dev',
     does: 'Automated checks that fail on GitHub.' },
   { path: '/dev/model-preferences', name: 'Model preferences', menu: 'Dev › Model preferences', guide: 'dev#model-preferences',
