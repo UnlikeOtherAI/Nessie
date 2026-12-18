@@ -79,6 +79,7 @@ fun NessieText(
     color: NessieColorRole = NessieColorRole.Ink,
     tint: Color = Color.Unspecified,
     maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Ellipsis,
     textAlign: TextAlign = TextAlign.Unspecified,
     isHeading: Boolean = false,
     tabularNumbers: Boolean = false,
@@ -93,10 +94,10 @@ fun NessieText(
     val semantics = if (isHeading) modifier.semantics { heading() } else modifier
     if (selectable) {
         SelectionContainer(semantics) {
-            BasicText(text, style = style, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+            BasicText(text, style = style, maxLines = maxLines, overflow = overflow)
         }
     } else {
-        BasicText(text, semantics, style = style, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+        BasicText(text, semantics, style = style, maxLines = maxLines, overflow = overflow)
     }
 }
 
