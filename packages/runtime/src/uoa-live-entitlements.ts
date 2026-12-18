@@ -267,7 +267,8 @@ const resolveLiveEntitlementsInternal = async (
       kind: 'uoa',
       organizationId: input.organizationId,
       // Somebody UOA only calls a guest works here as an ordinary member.
-      organizationRole: organizationMember ? organizationRole : 'member',
+      organizationRole: organizationMember && !guestTeams.some(team => team.externalTeamId === identity.teamId)
+        ? organizationRole : 'member',
       teamRoles: {
         ...(organizationMember ? memberTeamRoles : {}),
         ...Object.fromEntries(guestTeams.map(team => [team.externalTeamId, UOA_GUEST_ROLE])),

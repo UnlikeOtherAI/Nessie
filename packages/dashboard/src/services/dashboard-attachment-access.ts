@@ -3,7 +3,8 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { resolveDashboardAccess } from '../access.js'
 import { createDashboardMembership, resolveDashboardActor } from './dashboard-membership.js'
-import { assertDashboardSourcesReadableForViewer, canReadDashboardSourceBasis } from './dashboard-source-access.js'
+import { assertDashboardSourcesReadableForViewer, canReadDashboardSourceBasis,
+  dashboardSourceWhere } from './dashboard-source-access.js'
 import { DashboardServiceError } from './dashboards.js'
 
 export const canAccessDashboardSourceAttachment = async (
@@ -22,16 +23,15 @@ export const canAccessDashboardSourceAttachment = async (
   ])
   const ids = [...new Set([...datasets, ...materials].map((row) => row.sourceId))]
   if (ids.length === 0) return null
-  const sources = await prisma.dashboardDataSource.findMany({
-    where: { id: { in: ids }, organizationId: input.organizationId, teamId: input.teamId, archivedAt: null },
-    select: { id: true, kind: true, material: { select: { accessBasis: true } } },
-  })
-  if (sources.length === 0) return false
   const actor = await resolveDashboardActor(prisma, input)
   if (!actor) return false
   const context = { prisma, actor, membership: createDashboardMembership(prisma, { authority: {
     teamId: input.teamId, sourceActor: input.sourceActor,
   } }) }
+  const sources = await prisma.dashboardDataSource.findMany({
+    where: { ...dashboardSourceWhere(context), id: { in: ids } },
+    select: { id: true, kind: true, material: { select: { accessBasis: true } } },
+  })
   for (const source of sources) {
     if (source.kind !== 'static' || await canReadDashboardSourceBasis(context, source.material?.accessBasis)) return true
     // A dashboard view grant includes its validated source contents; it does

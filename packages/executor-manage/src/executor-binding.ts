@@ -199,7 +199,8 @@ export const bindExecutorCandidateInTransaction = async (
     return candidateError('CANDIDATE_INVALID', 'The executor choice is invalid.')
   }
   if (!await executorHumanOrganizationRole(
-    tx, candidate.executor.organizationId, candidate.actorUserId, input.actorContext)) {
+    tx, candidate.executor.organizationId, candidate.actorUserId, input.actorContext,
+    candidate.executor.scopeKind === 'organization')) {
     return candidateError('CANDIDATE_INVALID', 'The executor choice is no longer authorized.')
   }
   const existing = await tx.executorBinding.findUnique({
@@ -240,7 +241,8 @@ export const bindExecutorCandidateInTransaction = async (
 
   await lockExecutor(tx, candidate.executorId)
   if (!await executorHumanOrganizationRole(
-    tx, candidate.executor.organizationId, candidate.actorUserId, input.actorContext)) {
+    tx, candidate.executor.organizationId, candidate.actorUserId, input.actorContext,
+    candidate.executor.scopeKind === 'organization')) {
     return candidateError('CANDIDATE_INVALID', 'The original computer proof is no longer authorized.')
   }
   // The executor lock makes all below reads coherent with management changes,

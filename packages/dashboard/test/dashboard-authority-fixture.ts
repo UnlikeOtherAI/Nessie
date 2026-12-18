@@ -12,7 +12,7 @@ const privateKeyPem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privat
   type: 'pkcs8', format: 'pem' }).toString()
 const settings = { authBaseUrl: 'https://uoa.test', sourceDomain: 'nessie.test',
   configUrl: 'https://nessie.test/config', kid: 'test', clientSecret: 'fixture', privateKeyPem }
-export const fixture = async () => {
+export const fixture = async (options: { guest?: boolean } = {}) => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { externalOrgId: randomUUID(), name: null } })
   const user = await prisma.user.create({ data: { uoaSub: randomUUID(), email: null, displayName: null } })
@@ -21,6 +21,10 @@ export const fixture = async () => {
     externalTeamId: randomUUID(), name: null } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id } })
+  const guestStanding = options.guest ? randomUUID() : null
+  if (guestStanding) await prisma.guestSetup.create({
+    data: { teamId: team.id, userId: user.id, standingId: guestStanding },
+  })
   const proofId = randomUUID()
   const proofIds = [proofId]
   const identity = { subject: user.uoaSub!, organizationId: organization.externalOrgId!,
@@ -39,8 +43,10 @@ export const fixture = async () => {
       return new Response(JSON.stringify(url.pathname === '/org/assurance/validate' ? {
         ok: true, active: true, assurance_id: proofId, method: 'sso', policy_generation: 1,
         expires_at: new Date(now + 600_000).toISOString(), recheck_by: new Date(now + 60_000).toISOString(),
-      } : { org: { org_id: identity.organizationId, org_role: 'admin', teams: [identity.teamId],
-        team_roles: { [identity.teamId]: 'member' } } }), { status: 200 })
+      } : { org: { org_id: identity.organizationId, org_role: guestStanding ? 'guest' : 'admin',
+        teams: [identity.teamId], team_roles: { [identity.teamId]: guestStanding ? 'guest' : 'member' },
+        ...(guestStanding ? { team_directory: [{ teamId: identity.teamId, role: 'guest',
+          guestInvitation: { inviteId: guestStanding } }] } : {}) } }), { status: 200 })
     } }, () => now)
   const original = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
     tenant: { organizationId: organization.id, teamId: team.id },

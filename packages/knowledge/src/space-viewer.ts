@@ -141,7 +141,7 @@ const loadAgentViewer = async (
         where: {
           channel: {
             organizationId,
-            ...(teamId ? { project: { is: teamContentProjectWhere(teamId, null) } } : { id: { in: [] } }),
+            ...(teamId ? { project: { is: teamContentProjectWhere(teamId, delegatedUserId) } } : { id: { in: [] } }),
           },
         },
         select: {

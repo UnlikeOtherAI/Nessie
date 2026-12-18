@@ -20,7 +20,7 @@ import { registerBoardSharingRoutes } from '../src/routes/board-sharing.js'
 import { registerSharedBoardRoutes } from '../src/routes/shared-boards.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
-const memberDecision = async (scope: HumanAuthorityScope): Promise<HumanAuthorityDecision> => ({
+const memberDecision = async (scope: HumanAuthorityScope, role = 'member'): Promise<HumanAuthorityDecision> => ({
   status: 'allowed',
   recheckBy: null,
   entitlements: {
@@ -29,18 +29,18 @@ const memberDecision = async (scope: HumanAuthorityScope): Promise<HumanAuthorit
     organizationId: scope.organizationId,
     organizationRole: 'member',
     teamIds: [scope.teamId],
-    teamRoles: { [scope.teamId]: 'member' },
+    teamRoles: { [scope.uoaIdentity?.teamId ?? scope.teamId]: role },
   },
 })
 
-const asTeamMember = async (actor: AuthorizedActionContext, teamId: string) => {
+const asTeamMember = async (actor: AuthorizedActionContext, teamId: string, role = 'member') => {
   const admitted = await prepareActorHumanAuthority(
     Object.assign(memberDecision, {
       prepare: async (scope: HumanAuthorityScope) => ({
-        decision: await memberDecision(scope),
+        decision: await memberDecision(scope, role),
         receipt: {} as HumanAuthorityReceipt,
       }),
-      consume: (_db: unknown, scope: HumanAuthorityScope) => memberDecision(scope),
+      consume: (_db: unknown, scope: HumanAuthorityScope) => memberDecision(scope, role),
     }),
     AuthorizedActionContextSchema.parse({ ...actor, tenant: { ...actor.tenant, teamId } }),
   )
@@ -110,6 +110,11 @@ dbTest(
     assert.equal((await setAccess('read', null, 'not-a-membership')).statusCode, 403)
     const granted = await setAccess('read', null)
     assert.equal(granted.statusCode, 200, granted.body)
+    actor = await asTeamMember(actors.source, s.sourceTeamId, 'guest')
+    assert.equal((await app.inject({ url: settings })).statusCode, 403)
+    assert.equal((await setAccess(null, 'read')).statusCode, 403)
+    actor = await asTeamMember(actors.recipient, s.recipientTeamId, 'guest')
+    assert.equal((await app.inject({ url: '/api/v1/tasks/shared-boards' })).statusCode, 403)
     actor = recipient
     const list = () => app.inject({ url: '/api/v1/tasks/shared-boards' })
     const [board] = (await list()).json().data

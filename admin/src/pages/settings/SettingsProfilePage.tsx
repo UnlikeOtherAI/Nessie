@@ -124,7 +124,7 @@ export const SettingsProfilePage = () => {
             </button>
           </SettingsRow>
         </SettingsGroup>
-        <TelephoneProfileSection />
+        {me.context.standing !== 'guest' ? <TelephoneProfileSection /> : null}
         {/* The company signature's questions, only once admins defined some. */}
         {writesToClients ? <MySignatureDetails /> : null}
         {/* Notifications are part of this page, each group under its own

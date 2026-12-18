@@ -214,7 +214,7 @@ export const assertExecutorCommandBindingCurrent = async (
     },
   })
   if (!executor || !await executorHumanOrganizationRole(
-    tx, executor.organizationId, candidate.actorUserId, options.actorContext)) {
+    tx, executor.organizationId, candidate.actorUserId, options.actorContext, executor.scopeKind === 'organization')) {
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.BINDING_FENCED,
       'Executor binding is no longer authorized for new work.',

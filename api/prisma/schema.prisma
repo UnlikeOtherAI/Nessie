@@ -3212,6 +3212,7 @@ model GuestSetup {
   teamId     String   @map("team_id") @db.Uuid
   userId     String   @map("user_id") @db.Uuid
   standingId String?  @map("standing_id")
+  endedStandingId String? @map("ended_standing_id")
   setUpAt    DateTime @default(now()) @map("set_up_at")
   team       Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -10,6 +10,7 @@ import {
 } from '@nessie/team-admin'
 
 import { endGuestAccess, setGuestProjects } from '../src/services/project-guest-access.js'
+import { ensureGuestSetup } from '../src/services/guest-setup.js'
 import { guestTeam } from './guest-team-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -70,6 +71,12 @@ dbTest('an owner changes a guest’s projects or ends their access, and both tak
   const end = (userId: string) => endGuestAccess(prisma, { organizationId, teamId, userId, actor })
   assert.equal(await end(owner), false, 'a member is not a guest to end')
   assert.equal(await end(guest), true)
+  const endedSetup = await prisma.guestSetup.findUniqueOrThrow({
+    where: { teamId_userId: { teamId, userId: guest } }, select: { endedStandingId: true },
+  })
+  assert.ok(endedSetup.endedStandingId)
+  await ensureGuestSetup(prisma, { organizationId, teamId, userId: guest,
+    standing: { standingId: endedSetup.endedStandingId, clientReference: null } })
   assert.deepEqual(await prisma.guestSetup.findMany({ where: { teamId }, select: { userId: true, standingId: true } }),
     [{ userId: guest, standingId: null }], 'they stay known as a guest, so nothing reads them as a member meanwhile')
   assert.equal(await prisma.projectMember.count({ where: { userId: guest } }), 0)

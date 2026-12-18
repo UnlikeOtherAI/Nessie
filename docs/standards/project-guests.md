@@ -23,8 +23,9 @@ Nessie keeps two small records, neither with a name, an email address or a role:
   when the team next invites a guest.
 - `GuestSetup`: which UOA standing the person's projects were set up for. A request
   is admitted only when it equals the live one, so a removed guest who is invited
-  again starts from the new projects only. Once their access is ended here it names
-  no standing.
+  again starts from the new projects only. Removal ends local access immediately
+  and records the ended invitation reference so a concurrent sign-in cannot
+  restore it.
 
 The projects themselves are ordinary `ProjectMember` rows.
 
@@ -74,6 +75,9 @@ they can access.
   of the runs a guest starts, whichever agent they ask and whatever that agent was
   allowed (`loadMcpRunScopeContext`, `resolveExecutorSharedAccess`). Connect the app to
   the project, or share the computer with it, and agents use it for the guest too.
+- **Team-level sources stay with the team.** Board shares between teams, team-wide
+  dashboard sources, and mail stay out of guest access. Dashboard sources from
+  the guest's projects still follow their own source permissions.
 - **Live events on the team scope** carry ids only and say "read again". The read that
   follows is the one that is limited, so these events are not filtered for guests. An
   event that carries a title or text must go to the channel, project or user it

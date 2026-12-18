@@ -153,7 +153,7 @@ export const buildKnowledgeRoot = async (
       where: {
         organizationId: input.organizationId,
         granteeUserId: input.userId,
-        page: { space: knowledgeSpaceInTeamWhere(team.teamId, input.userId) },
+        page: { space: knowledgeSpaceInTeamWhere(team.teamId, null) },
       },
     }),
   ])
@@ -264,7 +264,8 @@ export const buildKnowledgeRoot = async (
     // A shared folder's subtitle names the project it is filed under, which may
     // be a project the viewer does not belong to.
     const extra = await prisma.project.findMany({
-      where: { id: { in: sharedProjectIds }, organizationId: input.organizationId },
+      where: { id: { in: sharedProjectIds }, organizationId: input.organizationId,
+        ...teamContentProjectWhere(team.teamId, input.userId) },
       select: { id: true, name: true },
     })
     const extraNames = new Map(extra.map((project) => [project.id, project.name]))

@@ -61,12 +61,13 @@ const ROWS: readonly Row[] = [
 ]
 
 type Viewer = 'ada' | 'dev' | 'owen'
-type Case = { name: string; viewer: Viewer; team: 'A' | 'B' | null; expected: string[] }
+type Case = { name: string; viewer: Viewer; team: 'A' | 'B' | null; expected: string[]; guest?: boolean }
 
 /** Frozen from the product's audience and team rules, before any run. */
 const CASES: readonly Case[] = [
   { name: 'Ada (both teams) in team A', viewer: 'ada', team: 'A', expected: ['E1', 'E2', 'E3', 'E4'] },
   { name: 'Ada (both teams) in team B', viewer: 'ada', team: 'B', expected: ['X1', 'X2', 'X5'] },
+  { name: 'Ada as a project guest in team A', viewer: 'ada', team: 'A', expected: ['E1', 'E2', 'E3'], guest: true },
   // The owner's role adds no audience: only the project and team memories their memberships reach.
   { name: 'Owen, organisation owner, in team A', viewer: 'owen', team: 'A', expected: ['E2', 'E4'] },
   { name: 'Ada with no team selected', viewer: 'ada', team: null, expected: [] },
@@ -83,7 +84,7 @@ const vectorFor = (cosine: number): string => {
 }
 const QUERY_VECTOR = new Array<number>(EMBEDDING_DIMENSIONS).fill(0).map((_, index) => (index === 0 ? 1 : 0))
 
-const seedWorld = async (prisma: PrismaClient, pool: Pool, rows: readonly Row[]) => {
+const seedWorld = async (prisma: PrismaClient, pool: Pool, rows: readonly Row[], guest = false) => {
   const suffix = randomUUID().slice(0, 8)
   const user = (name: string) => prisma.user.create({
     data: { displayName: `${name} ${suffix}`, email: `${name.toLowerCase()}-${suffix}@thought-search.test` } })
@@ -110,6 +111,7 @@ const seedWorld = async (prisma: PrismaClient, pool: Pool, rows: readonly Row[])
   await prisma.projectMember.createMany({ data: [
     { projectId: workA.id, userId: ada.id }, { projectId: workA.id, userId: owen.id },
   ] })
+  if (guest) await prisma.guestSetup.create({ data: { teamId: teamA.id, userId: ada.id, standingId: randomUUID() } })
 
   const place: Record<Placement, { projectId: string | null; teamId: string | null }> = {
     teamA: { projectId: workA.id, teamId: teamA.id },
@@ -212,7 +214,7 @@ dbTest('the Thoughts API ranks, marks and logs only the selected team\'s eligibl
   /** One request against a fresh world: the reference with only permitted rows, then the matched world with all. */
   const run = async (scenario: Case, mode: string, limit: number) => {
     const permitted = ROWS.filter((row) => scenario.expected.includes(row.label.split(' ')[0]!))
-    const reference = await seedWorld(prisma, pool, permitted)
+    const reference = await seedWorld(prisma, pool, permitted, scenario.guest)
     let referenceLabels: string[]
     let referenceHits: SearchHit[]
     try {
@@ -225,7 +227,7 @@ dbTest('the Thoughts API ranks, marks and logs only the selected team\'s eligibl
     // The reference itself must be the frozen order, cut at the limit.
     assert.deepEqual(referenceLabels, scenario.expected.slice(0, limit), `${scenario.name} ${mode} reference`)
 
-    const world = await seedWorld(prisma, pool, ROWS)
+    const world = await seedWorld(prisma, pool, ROWS, scenario.guest)
     try {
       const census = [...world.ids.values()]
       const key = { census, expected: referenceLabels.map((label) => world.ids.get(label)!) }

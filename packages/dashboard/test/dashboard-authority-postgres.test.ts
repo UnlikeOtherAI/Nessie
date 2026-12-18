@@ -4,6 +4,7 @@ import test from 'node:test'
 import { fixture } from './dashboard-authority-fixture.js'
 import { createDashboardSource, probeSource, setSourceCredential, updateSourceEndpoint } from '../src/services/dashboard-sources.js'
 import { resolveDashboardActor } from '../src/services/dashboard-actor.js'
+import { assertDashboardSourceReadable, canReadDashboardSourceBasis } from '../src/services/dashboard-source-access.js'
 import { prepareDashboardSourceAuthority, consumeDashboardSourceAuthority } from '../src/services/dashboard-source-authority.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -12,6 +13,19 @@ const input = { name: 'Metrics', origin: 'https://metrics.test', transform: 'ite
   outputColumns: [{ key: 'value', label: 'Value', type: 'number', nullable: false }] }
 const credentials = { put: async () => `secret_dashboard_${randomUUID()}`,
   delete: async () => undefined, resolve: async () => 'confidential-provider-token' }
+
+databaseTest('a project guest may use project data while team sources stay private', async t => {
+  const f = await fixture({ guest: true }); t.after(f.cleanup)
+  const source = await f.prisma.dashboardDataSource.create({ data: {
+    organizationId: f.organization.id, teamId: f.team.id, name: 'Team source', origin: input.origin,
+    transform: input.transform, outputColumns: input.outputColumns, authorityUserId: f.user.id,
+    createdByType: 'user', createdBy: f.user.id,
+  } })
+  await assert.rejects(assertDashboardSourceReadable(f.context, source.id), { code: 'DASHBOARD_SOURCE_NOT_FOUND' })
+  assert.equal(await canReadDashboardSourceBasis(f.context, [{ scopeType: 'team', scopeId: f.team.id }]), false)
+  assert.equal(await canReadDashboardSourceBasis(f.context,
+    [{ scopeType: 'project', scopeId: f.project.id }]), true)
+})
 
 databaseTest('zero-mirror original source consumes under locks, revokes despite healthy replacement and retains data', async t => {
   const f = await fixture(); t.after(f.cleanup)

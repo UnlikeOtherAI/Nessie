@@ -2,7 +2,7 @@
 import { currentDashboardActor } from './dashboard-actor.js'
 import type { Prisma } from '@prisma/client'
 import { DashboardPresentationSchema, WidgetDefinitionSchema } from '@nessie/schemas'
-import { projectOwningTeamId } from '@nessie/team-admin'
+import { channelInTeamWhere, notGuestWhere, projectInTeamWhere } from '@nessie/team-admin'
 import { DashboardServiceError, type DashboardContext } from './dashboards.js'
 
 export const selectedDashboardSourceTeam = (context: DashboardContext): string => {
@@ -17,38 +17,39 @@ export const dashboardSourceWhere = (context: DashboardContext): Prisma.Dashboar
   organizationId: context.actor.organizationId,
   teamId: selectedDashboardSourceTeam(context),
   archivedAt: null,
+  OR: [{ kind: 'static' }, { team: { is: notGuestWhere(context.actor.userId) } }],
 })
 
 export const publicProjectInSelectedTeam = async (context: DashboardContext, projectId: string): Promise<boolean> =>
   await context.membership.isProjectInSelectedTeam(projectId)
   && (await context.prisma.project.count({ where: {
     id: projectId, organizationId: context.actor.organizationId, visibility: 'public', deletedAt: null, channelRoot: false,
+    ...projectInTeamWhere(selectedDashboardSourceTeam(context), context.actor.userId),
   } })) > 0
 
 export const canReadDashboardSourceBasis = async (
   context: DashboardContext, basis: unknown, dashboardId?: string,
 ): Promise<boolean> => {
-  await currentDashboardActor(context.prisma, context.actor, context.membership.selectedTeamId)
+  const actor = await currentDashboardActor(context.prisma, context.actor, context.membership.selectedTeamId)
   if (!Array.isArray(basis) || basis.length === 0) return false
   const subjects = await context.membership.subjectsForActor(context.actor)
   for (const scope of basis) {
     if (!scope || typeof scope !== 'object') return false
     const { scopeType, scopeId } = scope as { scopeType?: unknown; scopeId?: unknown }
     if (typeof scopeType !== 'string' || typeof scopeId !== 'string') return false
-    if (scopeType === 'organization' && scopeId === context.actor.organizationId) continue
+    if (scopeType === 'organization' || scopeType === 'team') {
+      if (actor.guest) return false
+      if (scopeId === (scopeType === 'team' ? context.membership.selectedTeamId : actor.organizationId)) continue
+    }
     if (scopeType === 'user' && scopeId === context.actor.userId) continue
-    if (scopeType === 'team' && scopeId === context.membership.selectedTeamId) continue
     if (scopeType === 'project' && await publicProjectInSelectedTeam(context, scopeId)) continue
     if (scopeType === 'channel') {
       const channel = await context.prisma.channel.findFirst({
-        where: { id: scopeId, organizationId: context.actor.organizationId, deletedAt: null },
-        select: { dashboardId: true, projectId: true },
+        where: { id: scopeId, organizationId: context.actor.organizationId, deletedAt: null,
+          ...channelInTeamWhere(selectedDashboardSourceTeam(context), actor.userId) },
+        select: { dashboardId: true },
       })
-      if (!channel || !channel.projectId) return false
-      // A room is in its project's team, a team's channel root included.
-      if (await projectOwningTeamId(context.prisma, channel.projectId) !== context.membership.selectedTeamId) {
-        return false
-      }
+      if (!channel) return false
       if (channel.dashboardId) {
         if (channel.dashboardId === dashboardId) continue
         if (!await context.membership.isChannelMember(context.actor.userId, scopeId)) return false
@@ -98,6 +99,10 @@ export const assertDashboardSourcesFitAudience = async (
   const uniqueSourceIds = [...new Set(sourceIds)]
   if (uniqueSourceIds.length === 0) return []
   const tx = context.prisma
+  const actor = await currentDashboardActor(tx, context.actor, context.membership.selectedTeamId)
+  if (actor.guest && !await context.membership.isProjectMember(actor.userId, dashboard.projectId)) {
+    throw new DashboardServiceError(404, 'DASHBOARD_NOT_FOUND', 'dashboard not found')
+  }
   const sources = await tx.dashboardDataSource.findMany({
     where: { ...dashboardSourceWhere(context), id: { in: uniqueSourceIds } },
     select: { id: true, kind: true, material: { select: { id: true, accessBasis: true } } },
@@ -153,9 +158,9 @@ export const assertDashboardSourcesFitAudience = async (
       && (((scope as { scopeType?: unknown }).scopeType === expectedScopeType
         && ((scope as { scopeId?: unknown }).scopeId === expectedId
           || publicProjects.has((scope as { scopeId: string }).scopeId)))
-        || ((scope as { scopeType?: unknown }).scopeType === 'organization'
+        || (!actor.guest && (scope as { scopeType?: unknown }).scopeType === 'organization'
           && (scope as { scopeId?: unknown }).scopeId === dashboard.organizationId)
-        || ((scope as { scopeType?: unknown }).scopeType === 'team'
+        || (!actor.guest && (scope as { scopeType?: unknown }).scopeType === 'team'
           && (scope as { scopeId?: unknown }).scopeId === context.membership.selectedTeamId)
         || ((scope as { scopeType?: unknown }).scopeType === 'channel'
           && sameAudience.has((scope as { scopeId: string }).scopeId))),

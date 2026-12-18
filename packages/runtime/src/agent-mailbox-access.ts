@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import { agentWorkingInTeamWhere, buildVisibleAgentWhere } from '@nessie/db'
-import { isAdminRole, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
+import { agentWorkingInTeamWhere, buildVisibleAgentWhere, isTeamGuest } from '@nessie/db'
+import { isAdminRole, isUoaGuestRole, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { isAgentVisibleToUser } from './agent-access.js'
 import { resolveAgentEditAuthority } from './agent-edit-authority.js'
 import { resolveLiveEntitlements, type ResolveLiveEntitlementsDeps, type LiveEntitlements } from './uoa-live-entitlements.js'
@@ -46,6 +46,8 @@ const resolveMailboxReader = async (
     live = decision.entitlements
   }
   live ??= await resolveLiveEntitlements(prisma, input, deps)
+  if (live.kind === 'uoa' && (input.uoaIdentity ? isUoaGuestRole(live.teamRoles[input.uoaIdentity.teamId])
+    : Object.values(live.teamRoles).some(isUoaGuestRole) && await isTeamGuest(prisma, input))) return null
   if (live.kind === 'denied' || !liveEntitlementsMatchReader(live, input.organizationId, input.userId, input.teamId)) {
     return null
   }

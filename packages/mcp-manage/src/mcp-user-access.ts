@@ -94,9 +94,13 @@ export const resolveMcpUserAccess = async (
     isTeamGuest(prisma, { teamId: selectedTeamId, userId }),
   ])
   managesSelectedTeam ||= teams.some(team => team.teamId === selectedTeamId && isAdminRole(team.role))
+  if (guest) {
+    managesSelectedTeam = false
+    role = 'member'
+  }
   const custom = isSelectedTeam(selectedTeamId) && teams.some(t => t.teamId === selectedTeamId)
     ? await listCustomConnectorScopes(prisma, { organizationId, teamId: selectedTeamId, userId,
-      memberProjectIds: projects.map(p => p.projectId), manageTeam: managesSelectedTeam || isAdminRole(role) })
+      memberProjectIds: projects.map(p => p.projectId), manageTeam: managesSelectedTeam || isAdminRole(role), guest })
     : {}
   if (isAdminRole(role) && isSelectedTeam(selectedTeamId)) {
     const [ownedTeams, ownedProjects, ownedChannels] = await Promise.all([

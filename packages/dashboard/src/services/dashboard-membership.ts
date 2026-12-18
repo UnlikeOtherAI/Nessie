@@ -15,7 +15,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { canReadKnowledgePageVersion } from '@nessie/knowledge'
 import { resolveDisclosureViewer, type DisclosureViewerAuthority } from '@nessie/runtime'
-import { projectOwningTeamId } from '@nessie/team-admin'
+import { channelInTeamWhere, projectOwningTeamId } from '@nessie/team-admin'
 import type { DashboardActor, DashboardMembership } from '../access.js'
 import { resolveDashboardActor } from './dashboard-actor.js'
 import { resolveDashboardAccess } from '../access.js'
@@ -48,15 +48,19 @@ export const createDashboardMembership = (
       if (team.externalTeamId) {
         const source = options.authority.sourceActor
         if (!source) return false
-        return Boolean(await resolveDashboardActor(prisma, { userId, teamId, sourceActor: source,
-          organizationId: source.tenant.organizationId }))
+        const actor = await resolveDashboardActor(prisma, { userId, teamId, sourceActor: source,
+          organizationId: source.tenant.organizationId })
+        return actor !== null && !actor.guest
       }
       return (await prisma.teamMember.count({ where: { userId, teamId } })) > 0
     },
 
     isChannelMember: async (userId, channelId) => {
       const channel = await prisma.channel.findFirst({
-        where: { id: channelId, deletedAt: null },
+        where: { id: channelId, deletedAt: null, OR: [
+          { dashboardId: { not: null } },
+          channelInTeamWhere(options.authority.teamId ?? '', userId),
+        ] },
         select: { dashboardId: true, organizationId: true, projectId: true },
       })
       if (!channel || !channel.projectId || !options.authority.teamId) return false

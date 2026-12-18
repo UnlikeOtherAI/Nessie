@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { knowledgeSpaceInTeamWhere, teamContentProjectWhere } from '@nessie/db'
+import { isTeamGuest, knowledgeSpaceInTeamWhere, teamContentProjectWhere } from '@nessie/db'
 import { recordKnowledgeChange } from './change-journal.js'
 import { ProjectDocumentsUnavailableError } from './errors.js'
 
@@ -121,8 +121,18 @@ export const ensureMyDocsSpace = async (
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: { id: true },
     })
-    const projectId = teamProjects.find((project) => project.id === input.projectId)?.id
+    let projectId = teamProjects.find((project) => project.id === input.projectId)?.id
       ?? teamProjects[0]?.id
+    if (!projectId && await isTeamGuest(tx, input)) {
+      // My Docs is private to this person. The team project is only its storage location.
+      const home = await tx.project.findFirst({
+        where: { organizationId: input.organizationId, deletedAt: null, archivedAt: null,
+          ...teamContentProjectWhere(input.teamId, null) },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        select: { id: true },
+      })
+      projectId = home?.id
+    }
     if (!projectId) throw new Error('My Documents require a project in the selected team')
 
     await input.consumeAuthority?.(tx)

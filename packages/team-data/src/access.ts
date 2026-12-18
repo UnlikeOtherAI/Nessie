@@ -29,7 +29,8 @@ export const tableAccess = async (
     return await viewer.readsTeam() ? { canRead: true, canEdit: true, canWidenToTeam: false } : NONE
   }
   if (!(await viewer.readsProject(table.projectId))) return NONE
-  const canWidenToTeam = viewer.actor.kind === 'user' && await viewer.mayWidenProject(table.projectId)
+  const canWidenToTeam = viewer.actor.kind === 'user'
+    && await viewer.readsTeam() && await viewer.mayWidenProject(table.projectId)
   return { canRead: true, canEdit: true, canWidenToTeam }
 }
 

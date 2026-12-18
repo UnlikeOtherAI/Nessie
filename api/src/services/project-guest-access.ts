@@ -3,7 +3,7 @@ import { projectInTeamWhere } from '@nessie/db'
 import type { GuestProjectRef, TeamInvitationRecord } from '@nessie/schemas'
 import { endStandingPoliciesForAuthorInTransaction } from '@nessie/team-admin'
 
-import { guestEligibleProjectWhere, projectsInviterMayShare } from './guest-setup.js'
+import { guestEligibleProjectWhere, lockGuestSetup, projectsInviterMayShare } from './guest-setup.js'
 
 /**
  * What an owner or admin changes about a project guest
@@ -136,6 +136,7 @@ export const setGuestProjects = async (
 ): Promise<SetGuestProjectsResult> => {
   const { organizationId, teamId, guestUserId } = input
   return prisma.$transaction(async (tx) => {
+    await lockGuestSetup(tx, teamId, guestUserId)
     const setup = await tx.guestSetup.findUnique({
       where: { teamId_userId: { teamId, userId: guestUserId } }, select: { standingId: true },
     })
@@ -181,10 +182,13 @@ export const endGuestAccess = async (
   input: { organizationId: string; teamId: string; userId: string; actor: Actor },
 ): Promise<boolean> =>
   prisma.$transaction(async (tx) => {
-    const ended = await tx.guestSetup.updateMany({
-      where: { teamId: input.teamId, userId: input.userId }, data: { standingId: null },
+    await lockGuestSetup(tx, input.teamId, input.userId)
+    const where = { teamId_userId: { teamId: input.teamId, userId: input.userId } }
+    const current = await tx.guestSetup.findUnique({ where, select: { standingId: true } })
+    if (!current) return false
+    if (current.standingId) await tx.guestSetup.update({
+      where, data: { standingId: null, endedStandingId: current.standingId },
     })
-    if (ended.count === 0) return false
     await removeFromProjectsInTransaction(tx, {
       organizationId: input.organizationId, userId: input.userId, actor: input.actor,
       projectWhere: projectInTeamWhere(input.teamId, null),

@@ -160,6 +160,7 @@ export const resolveExecutorAvailabilityCandidates = async (
   const executors = await prisma.executor.findMany({
     where: {
       organizationId,
+      ...(canonical?.guest ? { scopeKind: { not: 'organization' as const } } : {}),
       AND: [await executorInSelectedTeamWhere(prisma, actorContext.tenant)],
       ...(input.executorId ? { id: input.executorId } : {}),
       OR: [

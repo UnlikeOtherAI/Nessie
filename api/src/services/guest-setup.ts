@@ -46,16 +46,19 @@ export const projectsInviterMayShare = async (
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-const isCurrentSetup = async (
+const alreadyHandledStanding = async (
   db: Pick<PrismaClient, 'guestSetup'> | Prisma.TransactionClient,
   input: { teamId: string; userId: string; standingId: string },
 ): Promise<boolean> => {
   const current = await db.guestSetup.findUnique({
     where: { teamId_userId: { teamId: input.teamId, userId: input.userId } },
-    select: { standingId: true },
+    select: { standingId: true, endedStandingId: true },
   })
-  return current?.standingId === input.standingId
+  return current?.standingId === input.standingId || current?.endedStandingId === input.standingId
 }
+
+export const lockGuestSetup = (tx: Prisma.TransactionClient, teamId: string, userId: string) =>
+  tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${teamId}:${userId}`}, 4870))`)
 
 /**
  * Makes a guest's memberships in the team match the UOA standing they now
@@ -74,12 +77,12 @@ export const ensureGuestSetup = async (
   input: { organizationId: string; teamId: string; userId: string; standing: UoaGuestStanding },
 ): Promise<void> => {
   const { teamId, userId, standing } = input
-  if (await isCurrentSetup(prisma, { teamId, userId, standingId: standing.standingId })) return
+  if (await alreadyHandledStanding(prisma, { teamId, userId, standingId: standing.standingId })) return
   const family = await readTeamInterface(prisma, teamId) === 'family'
   await prisma.$transaction(async (tx) => {
-    // Two sign-ins at once set up one standing once.
-    await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`${teamId}:${userId}`}, 4870))`)
-    if (await isCurrentSetup(tx, { teamId, userId, standingId: standing.standingId })) return
+    // Set up and end the same standing in a single order.
+    await lockGuestSetup(tx, teamId, userId)
+    if (await alreadyHandledStanding(tx, { teamId, userId, standingId: standing.standingId })) return
     const reference = standing.clientReference && UUID.test(standing.clientReference)
       ? standing.clientReference : null
     const invitation = reference && !family

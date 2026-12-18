@@ -232,9 +232,9 @@ const userScopes = async (
     page.space.id === spaceId && page.space.userId === grantedByUserId && page.space.projectId === page.projectId)
   const custom = teamId && teams.length && citedScopes.some(scope => scope.scopeType === 'custom')
     ? await listCustomConnectorScopes(prisma, { organizationId, teamId, userId,
-      memberProjectIds: projects.map(p => p.projectId) })
+      memberProjectIds: projects.map(p => p.projectId), guest })
     : null
-  const mailScopes = teamId && teams.length > 0 ? await resolveMailboxDisclosureScopes(prisma, {
+  const mailScopes = teamId && teams.length > 0 && !guest ? await resolveMailboxDisclosureScopes(prisma, {
     organizationId, userId, teamId, entitlements,
     requiredScopes: citedScopes.filter((scope) => scope.scopeType !== 'channel'
       || !knownChannelIds.has(scope.scopeId)),

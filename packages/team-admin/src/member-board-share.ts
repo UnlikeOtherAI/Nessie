@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, BoardShareAccess } from '@nessie/schemas'
+import { isFullUoaRole, type AuthorizedActionContext, type BoardShareAccess } from '@nessie/schemas'
 import { RESOURCE_SHARE_AUDIT_SELECT, writeResourceShareLifecycleAudit } from './resource-share-audit.js'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import { canActorEditProjectBoards } from './resource-authority.js'
@@ -24,7 +24,8 @@ export const saveMemberBoardShare = async (
       !actor.tenant.teamId ||
       member.status !== 'allowed' ||
       member.entitlements.kind !== 'uoa' ||
-      !member.entitlements.teamIds.includes(actor.tenant.teamId)
+      !member.entitlements.teamIds.includes(actor.tenant.teamId) ||
+      !isFullUoaRole(member.entitlements.teamRoles[identity.teamId])
     )
       return false
     const canEdit = await canActorEditProjectBoards(tx, actor, projectId)
