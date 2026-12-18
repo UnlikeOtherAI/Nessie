@@ -39,7 +39,8 @@ Swift, in `Package.swift` or Xcode: add this folder as a local package and depen
 
 For CocoaPods, point the local `NessieUI` pod at this folder. The static pod compiles the same
 Swift sources as the library target for iOS 17 and leaves out the gallery. In a React Native
-Podfile, declare it before `use_native_modules!` so autolinking sees the existing dependency.
+host that declares the pod manually, disable iOS autolinking for `@nessie/mobile-ui` in
+`react-native.config.js` so CocoaPods sees one source for the pod.
 
 ```swift
 import NessieUI

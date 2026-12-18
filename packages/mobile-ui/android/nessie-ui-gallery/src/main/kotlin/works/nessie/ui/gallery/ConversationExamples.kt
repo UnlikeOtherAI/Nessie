@@ -109,7 +109,7 @@ internal fun ConversationExample(onBack: () -> Unit) {
 
     val send = {
         val text = draft.trim()
-        if (text.isNotEmpty()) {
+        if (pending == null && text.isNotEmpty()) {
             val message = ExampleMessage(messages.size + 1, "Dana Petrova", "now", text)
             pending = message
             draft = ""
@@ -164,6 +164,7 @@ internal fun ConversationExample(onBack: () -> Unit) {
                     { draft = it },
                     "Message #finance",
                     { send() },
+                    isBusy = pending != null,
                     leading = NessieBarAction(NessieIconName.PlusCircle, "Add", onClick = noop),
                     trailing = NessieBarAction(NessieIconName.Microphone, "Dictate", onClick = noop),
                 )

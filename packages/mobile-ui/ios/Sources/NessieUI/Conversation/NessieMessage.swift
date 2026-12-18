@@ -262,7 +262,8 @@ public struct NessieComposer<Accessory: View>: View {
 
   @ViewBuilder private var trailingControl: some View {
     if isBusy {
-      ProgressView().frame(width: NessieSize.touchTarget, height: NessieSize.touchTarget)
+      ProgressView().accessibilityLabel(Text(verbatim: strings.send))
+        .frame(width: NessieSize.touchTarget, height: NessieSize.touchTarget)
     } else if !sendable, let trailing {
       NessieIconButton(trailing.icon, label: trailing.label, action: trailing.action)
         .disabled(trailing.disabled)

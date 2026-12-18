@@ -96,6 +96,7 @@ test('a read chat omits incomplete source metadata, emphasis and any stale unrea
   const unlabelled = conversationRowProps({
     ...chat, preview: 'Hotovo', unreadCount: -1, sourceIcon: 'mail', sourceLabel: ' ',
   })
+  assert.equal(conversationRowProps({ ...chat, time: '  ' }).meta, undefined)
   assert.equal(unlabelled.leading, undefined)
   assert.equal(unlabelled.accessory, undefined)
   assert.equal(unlabelled.isEmphasized, false)
