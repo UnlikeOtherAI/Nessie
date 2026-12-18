@@ -102,12 +102,14 @@ export const runTicketSearchTool = async (
       projectIds,
       ...(context.agentKind === 'shared' ? { boardProjectId: projectIds[0]! } : {}),
       teamId: member.teamId,
+      viewer: member.userId,
       textMode: 'any',
       isReadable: async (task) => (
         // Hydration follows the keyset query. A ticket could have moved in between.
         task.projectId !== null && admitted.has(task.projectId)
         && await runIsSearchSafe(context.prisma, {
           runId: task.runId, organizationId: member.organizationId, teamId: member.teamId,
+          viewer: member.userId,
         })
         && canUserReadRunDerivedRecord(context.prisma, {
           organizationId: member.organizationId,
@@ -158,7 +160,7 @@ export const runTicketPeopleReadTool = async (
 
   const [people, unmapped] = await Promise.all([
     listTicketRecipients(context.prisma, { organizationId: member.organizationId, teamId: member.teamId,
-      uoaIdentity: member.actorContext.actionContext.uoaIdentity },
+      projectId: args.projectId, uoaIdentity: member.actorContext.actionContext.uoaIdentity },
     { assuranceResolver: context.uoaAssuranceResolver }),
     listUnmappedTicketPeople(context.prisma, member.organizationId, {
       projectId: args.projectId,

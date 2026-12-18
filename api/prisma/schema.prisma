@@ -3187,7 +3187,7 @@ model ProjectMember {
 }
 
 /// An invitation Nessie asked UnlikeOtherAI to send to an outside person, for
-/// chosen projects of one team (docs/plans/2026-12-17-project-guests). The
+/// chosen projects of one team (docs/standards/project-guests.md). The
 /// reference is the invitation's `clientReference` at UnlikeOtherAI, which
 /// reports it back once the person accepts. No email address, name or role:
 /// UnlikeOtherAI owns those.
@@ -3205,13 +3205,17 @@ model ProjectGuestInvitation {
   @@map("project_guest_invitations")
 }
 
-/// The UnlikeOtherAI guest standing this person's memberships in the team were
-/// last set up for. It grants nothing: admission also needs UnlikeOtherAI's
-/// live `guest` role reporting this same standing.
+/// This person is a guest of the team: their reach in it is the projects they
+/// are in (docs/standards/project-guests.md). `standingId` names the
+/// UnlikeOtherAI guest standing their memberships were last set up for; null
+/// once their access was ended here. It grants nothing: admission also needs
+/// UnlikeOtherAI's live `guest` role reporting this same standing. The row goes
+/// when UnlikeOtherAI makes them a full member of the team.
 model GuestSetup {
   teamId     String   @map("team_id") @db.Uuid
   userId     String   @map("user_id") @db.Uuid
-  standingId String   @map("standing_id")
+  standingId String?  @map("standing_id")
+  endedStandingId String? @map("ended_standing_id")
   setUpAt    DateTime @default(now()) @map("set_up_at")
   team       Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)

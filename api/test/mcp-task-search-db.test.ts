@@ -57,9 +57,9 @@ dbTest('nessie_task_search and a ticket’s documents answer as the person, the 
     const viewer = { isOrganizationAdmin: false, organizationId: w.org.id, teamId: w.teamA.id, userId: w.ben.id }
     const projectIds = await listAccessibleProjectIds(w.prisma, viewer)
     const builtin = async (filters: TicketSearchFilters) => (await searchProjectTasks(w.prisma, w.org.id,
-      { ...filters, limit: 50 }, { projectIds, teamId: w.teamA.id, isReadable: async task =>
+      { ...filters, limit: 50 }, { projectIds, teamId: w.teamA.id, viewer: w.ben.id, isReadable: async task =>
         await runIsSearchSafe(w.prisma, {
-          runId: task.runId, organizationId: w.org.id, teamId: w.teamA.id,
+          runId: task.runId, organizationId: w.org.id, teamId: w.teamA.id, viewer: w.ben.id,
         }) && canUserReadRunDerivedRecord(w.prisma, { organizationId: w.org.id, runId: task.runId,
           uoaIdentity: undefined, userId: w.ben.id }) })).data.map(task => task.id)
     const cases: [Record<string, unknown>, TicketSearchFilters][] = [

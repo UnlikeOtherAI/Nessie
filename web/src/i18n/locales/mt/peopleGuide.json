@@ -97,7 +97,8 @@
     "guests": {
       "title": "Stieden mistieden għal proġetti magħżula",
       "text": [
-        "Mistieden huwa xi ħadd minn barra t-tim, bħal klijent jew kuntrattur, li jaħdem miegħek f’proġetti magħżula biss. F’dawk il-proġetti huwa membru sħiħ: jaħdem fuq il-bordijiet u t-tickets, jikteb id-dokumenti maħżuna hemm u jikteb fil-kanali tal-proġett. Ma jara xejn aktar fit-tim. Mistieden juża siġġu bi ħlas, bħal kull membru."
+        "Mistieden huwa xi ħadd minn barra t-tim, bħal klijent jew kuntrattur, li jaħdem miegħek f’proġetti magħżula biss. F’dawk il-proġetti huwa membru sħiħ: jaħdem fuq il-bordijiet u t-tickets, jikteb id-dokumenti maħżuna hemm u jikteb fil-kanali tal-proġett. Ma jara xejn aktar fit-tim. Mistieden juża siġġu bi ħlas, bħal kull membru.",
+        "L-aġenti jwieġbu lil mistieden bħal kull membru ieħor. Meta aġent ifittex xi ħaġa għal mistieden, isib biss dak li dak il-mistieden jista’ jiftaħ. Mistieden jaqra wkoll dak li l-aġenti jwieġbu lilek fil-kanali tal-proġett. Il-mistednin jistgħu wkoll ifittxu, jingħaqdu ma’ sejħiet u jibagħtu messaġġi diretti lin-nies fil-proġetti tagħhom."
       ],
       "steps": [
         "Iftaħ il-proġett, imbagħad <strong>Issettjar</strong> → <strong>Persuni</strong>, u agħfas <strong>Stieden mistieden</strong>. Jew, f’<strong>Amministrazzjoni</strong> → <strong>Persuni</strong>, agħfas <strong>Stieden persuni</strong> u agħżel <strong>Stieden mistieden</strong>.",

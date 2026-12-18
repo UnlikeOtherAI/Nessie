@@ -87,6 +87,25 @@ export const thoughtIdsInTeam = async (
   return new Set(collectIds(result.rows))
 }
 
+/** Whether the person is a guest of the team (`isTeamGuest`, @nessie/db). */
+const isGuestOfTeam = async (db: Queryable, teamId: string, userId: string): Promise<boolean> => {
+  const result = await db.query(
+    'SELECT team_id AS id FROM guest_setups WHERE team_id = $1 AND user_id = $2',
+    [teamId, userId],
+  )
+  return result.rows.length > 0
+}
+
+/**
+ * A guest's rooms are those of their projects and their own direct messages
+ * (`channelInTeamWhere`, @nessie/db), over a `channels c` row and the person in
+ * parameter `$<index>`.
+ */
+const guestRoomSql = (index: number): string =>
+  `AND (EXISTS (SELECT 1 FROM project_members gpm WHERE gpm.project_id = c.project_id AND gpm.user_id = $${index})
+        OR (c.type = 'dm' AND EXISTS (SELECT 1 FROM channel_members gcm
+              WHERE gcm.channel_id = c.id AND gcm.user_id = $${index})))`
+
 const filterTeamsByMembership = async (
   db: Queryable,
   userId: string,
@@ -163,6 +182,7 @@ const loadAgentBoundChannels = async (
   organizationId: string,
   userId: string | null,
   teamId: string,
+  guest: boolean,
 ): Promise<BoundChannelRow[]> => {
   // When a user is present, restrict to channels that user can also access
   // (public, or a member of). When autonomous, every bound channel counts.
@@ -170,7 +190,8 @@ const loadAgentBoundChannels = async (
   const accessClause = userId
     ? `AND (c.visibility = 'public'
             OR EXISTS (SELECT 1 FROM channel_members cm
-                       WHERE cm.channel_id = c.id AND cm.user_id = $4))`
+                       WHERE cm.channel_id = c.id AND cm.user_id = $4))
+       ${guest ? guestRoomSql(4) : ''}`
     : ''
   const params = userId
     ? [agentId, organizationId, teamId, userId]
@@ -196,6 +217,7 @@ const resolvePersonalAssistantScopes = async (
   organizationId: string,
   userId: string,
   teamId: string,
+  guest: boolean,
   uoaTeamIds?: readonly string[],
 ): Promise<{ channelIds: string[]; teamIds: string[]; projectIds: string[] }> => {
   const [channels, teams, projects] = await Promise.all([
@@ -212,7 +234,8 @@ const resolvePersonalAssistantScopes = async (
          AND ${projectInTeamSql(3)}
          AND (c.visibility = 'public'
               OR EXISTS (SELECT 1 FROM channel_members cm
-                         WHERE cm.channel_id = c.id AND cm.user_id = $2))`,
+                         WHERE cm.channel_id = c.id AND cm.user_id = $2))
+         ${guest ? guestRoomSql(2) : ''}`,
       [organizationId, userId, teamId],
     ),
     uoaTeamIds
@@ -291,26 +314,29 @@ export const resolveAccessibleScopes = async (
     channelIds: [], teamIds: [], projectIds: [], organizationId,
     includeOrg: false, userPrivateId: null,
   })
-  const uoaTeamIds = entitlements?.kind === 'uoa' ? entitlements.teamIds : undefined
+  // What the whole team or organisation remembers is not for the team's guests:
+  // an agent working for one recalls their projects, their rooms and their own memory.
+  const guest = userId !== null && await isGuestOfTeam(db, teamId, userId)
+  const uoaTeamIds = guest ? [] : entitlements?.kind === 'uoa' ? entitlements.teamIds : undefined
 
   if (mode === 'personal_assistant') {
     if (!userId) {
       throw new Error('personal_assistant scope resolution requires a userId')
     }
     const { channelIds, teamIds, projectIds } =
-      await resolvePersonalAssistantScopes(db, organizationId, userId, teamId, uoaTeamIds)
+      await resolvePersonalAssistantScopes(db, organizationId, userId, teamId, guest, uoaTeamIds)
     return assembleScopes({
       channelIds,
       teamIds,
       projectIds,
       organizationId,
-      includeOrg: true,
+      includeOrg: !guest,
       userPrivateId: userId,
     })
   }
 
   const [bound, agentScope] = await Promise.all([
-    loadAgentBoundChannels(db, agentId, organizationId, userId, teamId),
+    loadAgentBoundChannels(db, agentId, organizationId, userId, teamId, guest),
     loadAgentScope(db, agentId),
   ])
   const channelIds = dedupe(bound.map((row) => row.id))
@@ -342,19 +368,18 @@ export const resolveAccessibleScopes = async (
   if (!userId) {
     throw new Error('user_shared scope resolution requires a userId')
   }
-  const [teamIds, projectIds, includeOrg] = await Promise.all([
+  const [teamIds, projectIds] = await Promise.all([
     uoaTeamIds
       ? Promise.resolve(candidateTeamIds.filter((teamId) => uoaTeamIds.includes(teamId)))
       : filterTeamsByMembership(db, userId, candidateTeamIds),
     filterProjectsByMembership(db, userId, candidateProjectIds),
-    Promise.resolve(true),
   ])
   return assembleScopes({
     channelIds,
     teamIds,
     projectIds,
     organizationId,
-    includeOrg,
+    includeOrg: !guest,
     userPrivateId: null,
   })
 }

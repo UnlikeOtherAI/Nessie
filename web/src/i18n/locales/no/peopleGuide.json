@@ -97,7 +97,8 @@
     "guests": {
       "title": "Inviter en gjest til utvalgte prosjekter",
       "text": [
-        "En gjest er en person utenfor teamet, for eksempel en kunde eller en leverandør, som bare jobber med dere i utvalgte prosjekter. Der er gjesten et fullverdig medlem: jobber på tavler og saker, skriver dokumentene som ligger der, og skriver i prosjektets kanaler. Gjesten ser ingenting annet i teamet. En gjest bruker en betalt plass, som alle medlemmer."
+        "En gjest er en person utenfor teamet, for eksempel en kunde eller en leverandør, som bare jobber med dere i utvalgte prosjekter. Der er gjesten et fullverdig medlem: jobber på tavler og saker, skriver dokumentene som ligger der, og skriver i prosjektets kanaler. Gjesten ser ingenting annet i teamet. En gjest bruker en betalt plass, som alle medlemmer.",
+        "Agenter svarer en gjest som ethvert annet medlem. Når en agent slår opp noe for en gjest, finner den bare det gjesten selv kan åpne. Gjesten leser også det agentene svarer deg i prosjektets kanaler. Gjester kan også søke, bli med i samtaler og sende direktemeldinger til personene i prosjektene sine."
       ],
       "steps": [
         "Åpne prosjektet, deretter <strong>Innstillinger</strong> → <strong>Personer</strong>, og trykk på <strong>Inviter en gjest</strong>. Eller trykk på <strong>Inviter personer</strong> under <strong>Admin</strong> → <strong>Personer</strong>, og velg <strong>Inviter en gjest</strong>.",

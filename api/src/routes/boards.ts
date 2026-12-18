@@ -1,6 +1,6 @@
 import { routeParams } from '../lib/request-input.js'
 import type { FastifyInstance } from 'fastify'
-import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 
 import {
   BOARD_TASK_LIMIT,
@@ -31,7 +31,7 @@ import {
 } from '@nessie/team-admin'
 
 import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { listBoardTasksForUser, taskViewerOf } from '../services/tasks.js'
+import { listBoardTasksForUser } from '../services/tasks.js'
 import type { RouteDeps } from './types.js'
 import { registerBoardSharingRoutes } from './board-sharing.js'
 import { registerSharedBoardRoutes } from './shared-boards.js'
@@ -48,8 +48,6 @@ import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../services/
  * gone for both: the entitlement and the lookup below each refuse it.
  */
 export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  // Every route here is opened to project guests: reads and writes are gated on project
-  // access, which for a guest is their own projects (`projectViewerOf`). Shared boards are not.
   registerBoardSharingRoutes(app, deps)
   registerSharedBoardRoutes(app, deps)
   const { prisma, realtimeHub, requireActorContext, requireProjectModifier, isProjectAccessibleToActor } = deps
@@ -70,7 +68,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     const project = await prisma.project.findFirst({
       where: {
         id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null, channelRoot: false,
-        visibility: 'public', AND: [projectInTeamWhere(selectedTeamIdOf(actorContext.tenant))],
+        visibility: 'public', AND: [projectInTeamWhere(selectedTeamIdOf(actorContext.tenant), teamViewerOf(actorContext))],
       },
       select: { id: true, organizationId: true },
     })
@@ -123,7 +121,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     }
   }
 
-  app.get('/api/v1/tasks/projects/:projectId/boards', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/boards', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -139,7 +137,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     return createApiResponse(BoardRecordSchema.array().parse(boards))
   })
 
-  app.post('/api/v1/tasks/projects/:projectId/boards', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/tasks/projects/:projectId/boards', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -165,7 +163,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     return reply.code(201).send(createApiResponse(BoardRecordSchema.parse(result)))
   })
 
-  app.patch('/api/v1/tasks/projects/:projectId/boards/:boardId', { config: { guest: true } }, async (request, reply) => {
+  app.patch('/api/v1/tasks/projects/:projectId/boards/:boardId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -190,7 +188,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     return createApiResponse(BoardRecordSchema.parse(result))
   })
 
-  app.post('/api/v1/tasks/projects/:projectId/boards/:boardId/remove', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/tasks/projects/:projectId/boards/:boardId/remove', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -220,7 +218,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
 
   // The board's own task list, already placed into columns by the server —
   // the client only groups. All tickets are visible regardless of iteration.
-  app.get('/api/v1/tasks/projects/:projectId/boards/:boardId/tasks', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/boards/:boardId/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -241,8 +239,12 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     const read = await listBoardTasksForUser(prisma, board, {
       limit: BOARD_TASK_LIMIT,
     }, {
-      ...taskViewerOf(actorContext, deps.personDisplays),
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
       sourceActor: actorContext.actor.actorType === 'user' ? actorContext : undefined,
+      userId: actorContext.actor.actorId,
+      personDisplays: deps.personDisplays,
       isOrganizationAdmin: isAdminActor(actorContext),
     })
     if (!access.memberAccess) {
@@ -254,7 +256,7 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     return createApiResponse(BoardTasksResponseSchema.parse(read))
   })
 
-  app.post('/api/v1/tasks/projects/:projectId/boards/:boardId/columns', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/tasks/projects/:projectId/boards/:boardId/columns', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -283,7 +285,8 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     return reply.code(201).send(createApiResponse(BoardColumnRecordSchema.parse(column)))
   })
 
-  app.patch('/api/v1/tasks/projects/:projectId/boards/:boardId/columns/:columnId', { config: { guest: true } },
+  app.patch(
+    '/api/v1/tasks/projects/:projectId/boards/:boardId/columns/:columnId',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply
@@ -311,7 +314,8 @@ export const registerBoardRoutes = (app: FastifyInstance, deps: RouteDeps): void
     },
   )
 
-  app.delete('/api/v1/tasks/projects/:projectId/boards/:boardId/columns/:columnId', { config: { guest: true } },
+  app.delete(
+    '/api/v1/tasks/projects/:projectId/boards/:boardId/columns/:columnId',
     async (request, reply) => {
       const actorContext = requireActorContext(request, reply)
       if (!actorContext) return reply

@@ -138,6 +138,7 @@ const fakePrisma = (): FakePrisma => {
     executorToken: EXECUTOR_TOKEN })
   const prisma = {
     ...admission,
+    guestSetup: { count: async () => 0 },
     teamSectionRule: { findMany: async () => [] },
     agentCard: { findUnique: async () => null },
     message: { findMany: async () => [] },

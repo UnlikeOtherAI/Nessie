@@ -47,7 +47,7 @@ const bindingMatches = (saved: FinanceNativeSourceBinding, current: FinanceNativ
 const assertDestination = async (db: FinanceNativeSourceDb, binding: FinanceNativeSourceBinding,
   sink: ConsumedSourceSink): Promise<void> => {
   const channel = await db.channel.findFirst({ where: { id: binding.destination.channelId,
-    organizationId: binding.organizationId, deletedAt: null, AND: [channelInTeamWhere(binding.teamId)] },
+    organizationId: binding.organizationId, deletedAt: null, AND: [channelInTeamWhere(binding.teamId, null)] },
   select: { organizationId: true, dmKey: true, systemChannelType: true,
     members: { select: { userId: true }, take: 2 } } })
   if (!channel) return nativeSourceFailure('destination_denied')

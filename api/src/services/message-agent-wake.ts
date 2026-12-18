@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { enqueueOrchestrateDecide, guestReachOf, selectedTeamIdOf } from '@nessie/db'
+import { enqueueOrchestrateDecide, selectedTeamIdOf } from '@nessie/db'
 import { parseChannelId, parseThreadId, type AgentMention } from '@nessie/schemas'
 import { recordConversationOpener } from '@nessie/team-admin'
 import type { CreateThreadMessageInput } from './message-create-contract.js'
@@ -32,12 +32,6 @@ export const enqueueMessageAgentWake = async (tx: Prisma.TransactionClient, cont
   // Ticket steering and the waiting card each own the delivery of their answer.
   if (input.ticketWorkSteer || context.answeredCard || channelAgents.length === 0) return
   if (!input.actorContext) throw new Error('Message agent wake requires its authorizer context')
-  // A project guest's post wakes no agent yet: a run's authority
-  // (`createWorkerHumanAuthority`, `assertHumanRunScope`) admits members only,
-  // so the wake would be refused and retried as if its author had to sign in
-  // again. Agents answering guests is phase 5 of
-  // docs/plans/2026-12-17-project-guests/technical-design.md.
-  if (guestReachOf(input.actorContext.tenant)) return
   await enqueueOrchestrateDecide(tx, {
     actorContext: input.actorContext,
     ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),

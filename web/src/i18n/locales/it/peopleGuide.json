@@ -97,7 +97,8 @@
     "guests": {
       "title": "Invitare un ospite nei progetti scelti",
       "text": [
-        "Un ospite è una persona esterna al team, per esempio un cliente o un fornitore, che lavora con te solo nei progetti scelti. In quei progetti è un membro a tutti gli effetti: lavora su bacheche e ticket, scrive i documenti archiviati lì e scrive nei canali del progetto. Non vede nient’altro del team. Un ospite occupa un posto a pagamento, come ogni membro."
+        "Un ospite è una persona esterna al team, per esempio un cliente o un fornitore, che lavora con te solo nei progetti scelti. In quei progetti è un membro a tutti gli effetti: lavora su bacheche e ticket, scrive i documenti archiviati lì e scrive nei canali del progetto. Non vede nient’altro del team. Un ospite occupa un posto a pagamento, come ogni membro.",
+        "Gli agenti rispondono a un ospite come a qualsiasi altro membro. Quando un agente cerca qualcosa per un ospite, trova solo ciò che quell’ospite può aprire. L’ospite legge anche quello che gli agenti rispondono a te nei canali del progetto. Gli ospiti possono anche cercare, partecipare alle chiamate e inviare messaggi diretti alle persone dei loro progetti."
       ],
       "steps": [
         "Apri il progetto, poi <strong>Impostazioni</strong> → <strong>Persone</strong>, e premi <strong>Invita un ospite</strong>. Oppure, in <strong>Admin</strong> → <strong>Persone</strong>, premi <strong>Invita persone</strong> e scegli <strong>Invita un ospite</strong>.",

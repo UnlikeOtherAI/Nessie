@@ -62,6 +62,14 @@ const sendChannelMemberRefusal = (
         'USER_NOT_IN_ORGANIZATION',
         'This person is unavailable in the selected team',
       )
+      return
+    case 'guest_outside_project':
+      sendApiError(
+        reply,
+        403,
+        'GUEST_OUTSIDE_PROJECT',
+        'This person is a guest here and only joins channels in their projects. Add them to the project first.',
+      )
   }
 }
 

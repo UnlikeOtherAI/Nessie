@@ -199,7 +199,8 @@ for (const action of ['archive', 'revoke'] as const) {
     } })
     const admitted = await admitAgentTeam(prisma, { base: verified.actorContext, team: {
       home: false, teamId: team.id, name: 'Selected', projectId: project.id, uoaIdentity: identity,
-    } }, async () => ({ status: 'allowed', role: 'admin', externalTeamIds: [externalTeamId], teamRoles: {} }))
+    } }, async () => ({ status: 'allowed', role: 'admin', externalTeamIds: [externalTeamId],
+      teamRoles: { [externalTeamId]: 'admin' } }))
     assert.ok(admitted.ok)
     const f = boardCallFixture({ prisma, org, user, project, team }, {
       actorContext: admitted.actorContext, scopes: verified.scopes,

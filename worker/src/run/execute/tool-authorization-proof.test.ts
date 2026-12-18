@@ -66,6 +66,7 @@ const fakePrisma = (input: { args?: Record<string, unknown>; toolName?: string }
         },
       },
       policyRule: { findMany: async () => [] },
+      guestSetup: { count: async () => 0 },
       teamSectionRule: { findMany: async ({ where }: { where: unknown }) => {
         assert.deepEqual(where, { teamId: TEAM, subject: { in: ['', 'person'] } })
         return []

@@ -72,7 +72,7 @@ const permitted = async (db: Prisma.TransactionClient, link: DevThreadLink, cand
   if (!await db.devEnvironment.count({ where: { id: link.environmentId,
     organizationId, teamId, instanceId } })) return
   if (!await db.task.count({ where: { id: taskId, projectId, organizationId, archivedAt: null,
-    project: { is: { deletedAt: null, ...projectInTeamWhere(teamId) } } } })) return
+    project: { is: { deletedAt: null, ...projectInTeamWhere(teamId, null) } } } })) return
   if (!(await devThreadGrantees(db, instanceId, organizationId)).includes(agentId)) return
   return current.trigger
 }

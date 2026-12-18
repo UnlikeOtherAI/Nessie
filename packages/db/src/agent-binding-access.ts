@@ -5,5 +5,5 @@ import { projectInTeamWhere } from './team-scope.js'
 export const agentBoundProjectWhere = (agentId: string, teamId: string): Prisma.ProjectWhereInput => ({
   deletedAt: null,
   channels: { some: { deletedAt: null, archivedAt: null, agentBindings: { some: { agentId } } } },
-  AND: [projectInTeamWhere(teamId)],
+  AND: [projectInTeamWhere(teamId, null)],
 })

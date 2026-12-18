@@ -1,6 +1,7 @@
 import { readPushSource, type PushAuthorityTarget } from './push-source-authority.js'
 import type { PrismaClient } from '@prisma/client'
-import { resolveChannelOwningTeamId, resolveKnowledgeSpaceTeamId, projectOwningTeamId } from '@nessie/db'
+import { channelInTeamWhere, projectInTeamWhere, resolveChannelOwningTeamId, resolveKnowledgeSpaceTeamId,
+  projectOwningTeamId } from '@nessie/db'
 import { isAdminRole, UoaSessionIdentitySchema, type UoaSessionIdentity } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision, canUserReadDisclosureBasis,
   resolveDisclosureViewer, type HumanAuthorityAdmission, type LiveEntitlements } from '@nessie/runtime'
@@ -55,11 +56,13 @@ const surfaceTeam = async (input: PushRecipientInput): Promise<string | null> =>
 const mayReadSurface = async (input: PushRecipientInput, context: PushRecipientContext): Promise<boolean> => {
   const { prisma, surface, organizationId } = input
   if (surface.kind === 'channel') {
-    const channel = await prisma.channel.findFirst({ where: { id: surface.channelId, organizationId, deletedAt: null },
+    const channel = await prisma.channel.findFirst({ where: { id: surface.channelId, organizationId, deletedAt: null,
+      ...(context.teamId ? channelInTeamWhere(context.teamId, context.userId) : {}) },
       select: { visibility: true, type: true, members: { where: { userId: context.userId }, select: { id: true } } } })
     if (!channel || (channel.members.length === 0 && (channel.type === 'dm' || channel.visibility !== 'public'))) return false
   } else if (surface.kind === 'project_board') {
-    const project = await prisma.project.findFirst({ where: { id: surface.projectId, organizationId, deletedAt: null },
+    const project = await prisma.project.findFirst({ where: { id: surface.projectId, organizationId, deletedAt: null,
+      ...(context.teamId ? projectInTeamWhere(context.teamId, context.userId) : {}) },
       select: { visibility: true, members: { where: { userId: context.userId }, select: { userId: true } } } })
     if (!project || !(project.visibility === 'public' || project.members.length
       || isAdminRole(context.organizationRole))) return false

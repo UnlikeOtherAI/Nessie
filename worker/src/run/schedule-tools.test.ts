@@ -201,7 +201,7 @@ test('schedule_task: personal assistant reaches the owner\'s channels without a 
   assert.deepEqual(lookup.where.AND[0], {
     organizationId: 'org-1',
     // The run's team bounds the owner's reach before visibility does.
-    AND: [channelInTeamWhere('team-1'), { OR: [
+    AND: [channelInTeamWhere('team-1', 'user-1'), { OR: [
       { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
     ] }],
     OR: [{ visibility: 'public' }, { members: { some: { userId: 'user-1' } } }],

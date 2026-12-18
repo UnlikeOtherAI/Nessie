@@ -283,7 +283,8 @@ const sourceStanding = async (
 ): Promise<'live' | 'source_unavailable' | 'outside_room'> => {
   if (source.kind === 'project') {
     const project = await tx.project.findFirst({
-      where: { id: source.projectId, organizationId: room.organizationId, AND: [projectInTeamWhere(room.teamId)] },
+      where: { id: source.projectId, organizationId: room.organizationId,
+        AND: [projectInTeamWhere(room.teamId, room.personUserId)] },
       select: { archivedAt: true, deletedAt: true },
     })
     if (!project) return 'outside_room'

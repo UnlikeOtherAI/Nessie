@@ -24,6 +24,7 @@ import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTabParam } from '../navigation/useTabParam'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { notifyMutationError } from '../providers/ToastProvider'
+import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { UnreadMessagesPage } from './UnreadMessagesPage'
 
 const UNREAD_SECTIONS = ['all', 'projects', 'direct', 'shared'] as const
@@ -43,8 +44,10 @@ export const ChannelsInboxTriagePage = () => {
 
   const inboxUnreadQuery = useChannelsInboxUnread()
   const markRead = useMarkChannelsInboxRead()
-  const mailAccountsQuery = useConnectedMailAccounts()
-  const mailSummaryQuery = useConnectedMailSummary()
+  // Mail belongs to Clients; someone without that section has no mailboxes here.
+  const mailAllowed = useSectionFeatures().enabled('comms')
+  const mailAccountsQuery = useConnectedMailAccounts(mailAllowed)
+  const mailSummaryQuery = useConnectedMailSummary(mailAllowed)
 
   const [selectedChannel, setSelectedChannel] = useState<SelectedUnreadChannel | null>(null)
 
@@ -153,7 +156,7 @@ export const ChannelsInboxTriagePage = () => {
           showPreviewDivider ? 'md:border-r md:border-[color:var(--sep)]' : ''
         }`}>
           <div className="flex flex-col gap-6">
-            {isOverviewPage ? (
+            {isOverviewPage && mailAllowed ? (
               <ChannelsInboxMailSection
                 mailAccounts={mailAccounts}
                 mailAccountsError={mailAccountsQuery.isError}

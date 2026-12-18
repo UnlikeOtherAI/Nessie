@@ -379,6 +379,7 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
         findMany: async () => currentTeamMember ? [{ teamId: TEAM }] : [],
       },
       channelMember: { findMany: async () => [{ channelId: CHANNEL }] },
+      guestSetup: { count: async () => 0 },
       teamSectionRule: { findMany: async () => [{ subject: USER, section: 'dev', allowed: devAllowed }] },
       projectMember: { findMany: async () => [] },
       knowledgeSpace: { findMany: async () => [] },

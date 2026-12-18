@@ -25,14 +25,6 @@ declare module 'fastify' {
      */
     presenceOnly?: boolean
     /**
-     * A project guest's session is admitted here
-     * (docs/plans/2026-12-17-project-guests). Every other authenticated route
-     * refuses a guest before its handler runs, so a route reached through
-     * organisation or team filters alone never sees one. The full list is
-     * pinned by `test/guest-route-gate.test.ts`.
-     */
-    guest?: boolean
-    /**
      * This route also accepts the voice-scoped device credential.
      *
      * Nessie has no generic route-scoping machinery, so the scope *is* this

@@ -76,10 +76,12 @@ export type FakeDeepCrmDb = {
 
 type ProjectScopeQuery = Record<string, unknown>
 type ChannelScopeQuery = Record<string, unknown>
-const fixtureProjects = [{ id: PROJECT, organizationId: ORG, teamId: TEAM, teams: [], deletedAt: null },
-  { id: OTHER_PROJECT, organizationId: ORG, teamId: OTHER_TEAM, teams: [], deletedAt: null }]
+const fixtureProjects = [{ id: PROJECT, teamId: TEAM }, { id: OTHER_PROJECT, teamId: OTHER_TEAM }]
+  .map(project => ({ ...project, organizationId: ORG, team: { guestSetups: [] }, teams: [], members: [],
+    deletedAt: null }))
 const fixtureChannels = [{ id: CHANNEL, projectId: PROJECT }, { id: OTHER_CHANNEL, projectId: OTHER_PROJECT }]
-  .map(channel => ({ ...channel, organizationId: ORG, deletedAt: null,
+  .map(channel => ({ ...channel, organizationId: ORG, type: 'standard', systemChannelType: null, members: [],
+    deletedAt: null,
     project: fixtureProjects.find(project => project.id === channel.projectId) }))
 // Evaluate the canonical query, including nested conjunctions and the legacy anchor relation.
 const matchingProjects = (where: ProjectScopeQuery) =>
@@ -115,6 +117,7 @@ export const fakeDeepCrmDb = (
       ? [TEAM, OTHER_TEAM].filter(teamId => where.teamId === undefined || where.teamId === teamId
         || (typeof where.teamId === 'object' && where.teamId.in.includes(teamId))).map(teamId => ({ teamId }))
       : [] },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async ({ where }: { where: { userId: string; project: ProjectScopeQuery } }) =>
       users[where.userId] ? matchingProjects(where.project).map(project => ({ projectId: project.id })) : [] },
     channelMember: { findMany: async ({ where }: { where: { userId: string; channel: ChannelScopeQuery } }) =>

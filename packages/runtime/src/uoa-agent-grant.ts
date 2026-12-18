@@ -3,7 +3,7 @@ import { createUoaSubjectAssertion, type UoaDelegatedIdentitySettings, type UoaS
 export { AGENT_GRANT_REFERENCE_PREFIX, agentGrantReference, isAgentGrantReference, uoaProofClaims }
   from './uoa-proof-claims.js'
 import { requestUoaOrganization, UoaOrgRequestRejectedError, type UoaOrgRequestDeps } from './uoa-org-request.js'
-import { splitUoaTeamsByRole } from '@nessie/schemas'
+import { splitUoaTeamsByRole, UOA_GUEST_ROLE } from '@nessie/schemas'
 
 /**
  * UOA agent connection grants: what keeps a program a person connected to Nessie working after
@@ -98,9 +98,12 @@ export const renewUoaAgentGrant = async (
   const listedRoles = Object.fromEntries(Object.entries(record(org?.team_roles) ?? {})
     .flatMap(([teamId, role]) => text(role) ? [[teamId, role as string]] : []))
   const listedTeams = Array.isArray(org?.teams) ? org.teams.flatMap((team) => text(team) ? [team as string] : []) : []
-  // Only teams whose own role makes the person a member: a guest's team never
-  // reaches a connected program (docs/plans/2026-12-17-project-guests).
-  const { memberTeamIds: teamIds, memberTeamRoles: teamRoles } = splitUoaTeamsByRole(listedTeams, listedRoles)
+  // A team whose role this deployment does not model counts for nothing. A
+  // guest's team is listed as one: Nessie admits it on their own set-up
+  // (docs/standards/project-guests.md).
+  const { memberTeamIds, memberTeamRoles, guestTeamIds } = splitUoaTeamsByRole(listedTeams, listedRoles)
+  const teamIds = [...memberTeamIds, ...guestTeamIds]
+  const teamRoles = { ...memberTeamRoles, ...Object.fromEntries(guestTeamIds.map(id => [id, UOA_GUEST_ROLE])) }
   if (input.target && (org?.org_id !== input.target.organizationId || !teamIds.includes(input.target.teamId))) {
     throw new UoaOrgRequestRejectedError('UOA did not admit the target team', 403)
   }

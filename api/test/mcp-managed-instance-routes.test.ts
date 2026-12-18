@@ -33,6 +33,7 @@ test('generic lifecycle routes return 409 for managed DeepWater without mutation
     user: { findUnique: async () => ({ uoaSub: null }) },
     organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
     teamMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
     mcpCatalogEntry: {

@@ -1525,6 +1525,5 @@
       "note": "{{agent}} lo leggerà al prossimo passo · resta nel suo ragionamento",
       "notRead": "{{agent}} non l’ha letto"
     }
-  },
-  "guestAgentsNotice": "Gli agenti non rispondono ancora agli ospiti. Le persone in questa stanza vedono i tuoi messaggi."
+  }
 }

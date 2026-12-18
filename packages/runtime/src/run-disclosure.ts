@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { channelInTeamSql, channelInTeamWhere } from '@nessie/db'
+import { channelInTeamSql, channelInTeamWhere, type TeamViewer } from '@nessie/db'
 import type { LiveEntitlements } from './uoa-live-entitlements.js'
 import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
 import { canReadAgentMailbox } from './agent-mailbox-access.js'
@@ -86,7 +86,7 @@ export const canUserReadRunDerivedRecord = async (
       thread: {
         channel: {
           organizationId: input.organizationId,
-          ...(teamId ? channelInTeamWhere(teamId) : {}),
+          ...(teamId ? channelInTeamWhere(teamId, input.userId) : {}),
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },
@@ -179,7 +179,7 @@ export const filterReadableRunDerivedIds = async (
       thread: {
         channel: {
           organizationId: input.organizationId,
-          ...(teamId ? channelInTeamWhere(teamId) : {}),
+          ...(teamId ? channelInTeamWhere(teamId, input.userId) : {}),
           OR: [
             { visibility: 'public' },
             { members: { some: { userId: input.userId } } },
@@ -291,8 +291,10 @@ export const searchSafeRunChannelSql = (input: {
   channel: Prisma.Sql
   organizationId: Prisma.Sql
   teamId: string | null | undefined
+  /** Who is searching: a guest of the team finds only their projects' rooms. */
+  viewer: TeamViewer
 }): Prisma.Sql => {
-  const { channel, organizationId, teamId } = input
+  const { channel, organizationId, teamId, viewer } = input
   return Prisma.sql`
     ${channel}.organization_id = ${organizationId}
     AND ${channel}.deleted_at IS NULL
@@ -300,7 +302,7 @@ export const searchSafeRunChannelSql = (input: {
     AND ${channel}.type = 'standard'
     AND ${channel}.system_channel_type IS NULL
     AND ${channel}.visibility = 'public'
-    AND ${channelInTeamSql(channel, teamId)}
+    AND ${channelInTeamSql(channel, teamId, viewer)}
     AND NOT EXISTS (SELECT 1 FROM agent_mailboxes am WHERE am.channel_id = ${channel}.id)`
 }
 
@@ -314,6 +316,7 @@ export const searchSafeRunSql = (input: {
   channel: Prisma.Sql
   organizationId: Prisma.Sql
   teamId: string | null | undefined
+  viewer: TeamViewer
 }): Prisma.Sql => Prisma.sql`
   ${searchSafeRunChannelSql(input)}
   AND NOT EXISTS (SELECT 1 FROM run_basis_scopes rbs WHERE rbs.run_id = ${input.run}.id)
@@ -336,6 +339,7 @@ export const runIsSearchSafe = async (
     organizationId: string
     /** The selected team; absent fails closed. */
     teamId?: string | null
+    viewer: TeamViewer
   },
 ): Promise<boolean> => {
   if (!input.runId) return true
@@ -349,6 +353,7 @@ export const runIsSearchSafe = async (
         channel: Prisma.sql`ch`,
         organizationId: Prisma.sql`${input.organizationId}::uuid`,
         teamId: input.teamId,
+        viewer: input.viewer,
       })}
     LIMIT 1`)
   return rows.length > 0

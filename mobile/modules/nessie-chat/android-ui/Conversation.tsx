@@ -172,6 +172,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
     const replyCount = number(row.replyCount)
     const target = messageCardTarget(channel.id, row)
     const mentionIds = chatMentionIds(row)
+    const guest = !row.agentId && people.some(candidate => candidate.guest === true && candidate.id === authorId)
     const portrait = agent || row.agentId ? (
       <ChatIdentityTile api={api} palette={palette} kind="agent"
         agent={agent ?? { ...rowAuthor, id: string(row.agentId) || authorId, name: author }}
@@ -182,6 +183,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
         idOverride={authorId} label={author} size={34} />
     )
     return <NessieMessageRow author={author} avatar={portrait} time={dateText(row.createdAt, true)}
+      tag={guest ? chatText(palette, 'guest') : undefined}
       note={access.readable && row.editedAt != null ? chatText(palette, '(edited)') : undefined}
       trailing={access.readable ? <NessieIconButton icon="more" label={chatText(palette, 'Message actions')}
         onPress={() => showActions(id)} /> : undefined}>

@@ -1,5 +1,5 @@
 import type { PrismaClient, VoiceSession } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 import { canPostInTicketWorkThread, findTicketWorkThread } from '@nessie/team-admin'
 import { assertCommsActivityPost, ChannelPostForbiddenError } from '../channel-posting-policy.js'
@@ -26,7 +26,7 @@ export const requireVoiceThreadReadAccess = async (
   const teamId = selectedTeamIdOf(actor.tenant)
   const channel = await prisma.channel.findFirst({ where: { id: session.channelId,
     organizationId: session.organizationId, teamId,
-    ...channelInTeamWhere(teamId), archivedAt: null, deletedAt: null },
+    ...channelInTeamWhere(teamId, teamViewerOf(actor)), archivedAt: null, deletedAt: null },
   select: { id: true, organizationId: true, teamId: true, type: true, adminOnlyPosting: true,
     systemChannelType: true, team: { select: { externalTeamId: true } },
     organization: { select: { externalOrgId: true } } } })

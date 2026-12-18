@@ -14,6 +14,8 @@ struct ChatIdentity: Hashable {
   var role = ""
   var webhook = false
   var channelIDs: [String] = []
+  /// A guest from outside the team, who has only their own projects (docs/standards/project-guests.md).
+  var guest = false
 
   var isAgent: Bool { !agentID.isEmpty }
   /// The relay holding the picture the profile service has, then the person's own upload.
@@ -34,7 +36,8 @@ struct ChatIdentity: Hashable {
     Self(
       name: entry["displayName"].text.isEmpty ? fallbackName : entry["displayName"].text,
       userID: entry.id, uoaSub: entry["uoaSub"].text, attachment: entry["avatarAttachmentId"].text,
-      remote: entry["avatarUrl"].text.hasPrefix("https://") ? entry["avatarUrl"].text : "")
+      remote: entry["avatarUrl"].text.hasPrefix("https://") ? entry["avatarUrl"].text : "",
+      guest: entry["guest"].yes)
   }
 
   static func agent(
@@ -69,6 +72,16 @@ struct ChatAuthorAvatar: View {
       foreground: identity.isAgent && !identity.background.isEmpty ? nil : palette.text
     )
     .environment(\.chatAPI, api)
+  }
+}
+
+/// A role beside a person's name in the people and mention pickers.
+struct ChatBadge: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let text: String
+
+  var body: some View {
+    NessiePill(text, outlined: true).nessieTheme(palette.conversationTheme)
   }
 }
 

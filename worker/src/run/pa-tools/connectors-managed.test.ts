@@ -51,6 +51,7 @@ const createContext = async (managed: boolean) => {
       findFirst: async () => ({ id: 'current-local-membership' }),
       findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
     },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => [] },
     teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
     toolRegistryEntry: {

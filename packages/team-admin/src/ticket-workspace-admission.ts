@@ -85,7 +85,7 @@ export const ticketWorkAccessFor = async (
       deletedAt: null,
       ...(input.activeOnly ? { archivedAt: null } : {}),
       members: { some: { userId: viewer.userId } },
-      AND: [projectInTeamWhere(viewer.teamId)],
+      AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
     },
     select: { id: true },
   })

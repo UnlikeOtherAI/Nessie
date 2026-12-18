@@ -8,7 +8,7 @@ import type { UoaIdentityDirectory } from '../src/services/uoa-identity-director
 const identity = {organizationId:'canonical-org',teamId:'canonical-team',subject:'actor',tokenVersion:2}
 const prisma = ({organization:{findUnique:async ()=>({externalOrgId:identity.organizationId})},
   team:{findFirst:async ()=>({externalTeamId:identity.teamId})},
-  user:{findMany:async ()=>[]},
+  user:{findFirst:async ()=>null,findMany:async ()=>[]},
   organizationMember:{findMany:()=>{throw new Error('Copied membership read')}},
 } as unknown as PrismaClient)
 

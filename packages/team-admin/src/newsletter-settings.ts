@@ -77,7 +77,7 @@ export const findNewsletterPicturesFolder = async (
       id: folder.pageId,
       kind: 'folder',
       organizationId: scope.organizationId,
-      space: { is: { AND: [{ deletedAt: null }, knowledgeSpaceInTeamWhere(scope.teamId)] } },
+      space: { is: { AND: [{ deletedAt: null }, knowledgeSpaceInTeamWhere(scope.teamId, null)] } },
       spaceId: folder.spaceId,
     },
     select: { parentPageId: true, space: { select: { name: true } }, title: true },

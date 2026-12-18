@@ -12,6 +12,7 @@ export function readinessBudgetChecks(fixture: () => Fixture) {
     const timeout = new AbortController()
     t.mock.method(AbortSignal, 'timeout', () => timeout.signal)
     const stalled = prisma.$extends({ query: {
+      guestSetup: { count: async () => 0 },
       teamSectionRule: { findMany() {
         timeout.abort()
         return new Promise<never>(() => {})

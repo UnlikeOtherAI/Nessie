@@ -209,6 +209,9 @@ export class TenantStore {
       project: {
         members: { model: 'projectMember', foreignKey: 'projectId' },
       },
+      team: {
+        guestSetups: { model: 'guestSetup', foreignKey: 'teamId' },
+      },
       knowledgeSpace: {
         members: { model: 'knowledgeSpaceMember', foreignKey: 'spaceId' },
       },

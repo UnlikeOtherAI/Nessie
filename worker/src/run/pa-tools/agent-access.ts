@@ -67,10 +67,10 @@ const visibleMcpInstanceIds = async (
     resolveMcpUserAccess(context.prisma, member.organizationId, member.userId,
       member.teamId, mcpRoleFromRoles([member.role]), member.actorContext),
     context.prisma.projectMember.findMany({ where: { userId: member.userId,
-      project: { organizationId: member.organizationId, ...projectInTeamWhere(member.teamId) } },
+      project: { organizationId: member.organizationId, ...projectInTeamWhere(member.teamId, member.userId) } },
     select: { projectId: true } }),
     context.prisma.channelMember.findMany({ where: { userId: member.userId,
-      channel: { organizationId: member.organizationId, ...channelInTeamWhere(member.teamId) } },
+      channel: { organizationId: member.organizationId, ...channelInTeamWhere(member.teamId, member.userId) } },
     select: { channelId: true } }),
   ])
   // Managing a selected team's connectors does not grant another person's private connection.

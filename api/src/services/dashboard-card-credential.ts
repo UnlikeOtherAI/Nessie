@@ -16,7 +16,7 @@ export const prepareDashboardCardCredential = async (
     mode: 'bearer' | 'header'; headerName?: string },
 ): Promise<DashboardSourcePlacement | null> => {
   const actor = await resolveDashboardActor(prisma, input)
-  if (!actor) return null
+  if (!actor || actor.guest) return null
   const source = await prisma.dashboardDataSource.findFirst({ where: { id: input.sourceId,
     organizationId: input.organizationId, teamId: input.teamId, archivedAt: null, kind: 'http' },
     select: { updatedAt: true } })

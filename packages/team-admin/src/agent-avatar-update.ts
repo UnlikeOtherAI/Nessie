@@ -40,7 +40,7 @@ export const updateAgentAvatar = async (
       id: agentId,
       organizationId: actor.organizationId,
       deletedAt: null,
-      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
+      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor), null)],
       siteAgentInstallation: conversableSiteAgentFilter(),
     },
     select: {
@@ -67,7 +67,7 @@ export const updateAgentAvatar = async (
   const agent = await prisma.agent.update({
     where: {
       id: agentId, organizationId: actor.organizationId, deletedAt: null,
-      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor))],
+      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actor), null)],
       siteAgentInstallation: conversableSiteAgentFilter(),
     },
     data: {

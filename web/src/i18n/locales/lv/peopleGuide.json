@@ -97,7 +97,8 @@
     "guests": {
       "title": "Uzaicināt viesi izvēlētos projektos",
       "text": [
-        "Viesis ir kāds ārpus komandas, piemēram, klients vai darbuzņēmējs, kurš ar jums strādā tikai izvēlētos projektos. Tajos viņš ir pilntiesīgs dalībnieks: strādā ar dēļiem un pieteikumiem, raksta tur glabātos dokumentus un raksta projekta kanālos. Neko citu komandā viņš neredz. Viesis aizņem maksas vietu tāpat kā jebkurš dalībnieks."
+        "Viesis ir kāds ārpus komandas, piemēram, klients vai darbuzņēmējs, kurš ar jums strādā tikai izvēlētos projektos. Tajos viņš ir pilntiesīgs dalībnieks: strādā ar dēļiem un pieteikumiem, raksta tur glabātos dokumentus un raksta projekta kanālos. Neko citu komandā viņš neredz. Viesis aizņem maksas vietu tāpat kā jebkurš dalībnieks.",
+        "Aģenti viesim atbild tāpat kā jebkuram citam dalībniekam. Kad aģents viesim kaut ko meklē, tas atrod tikai to, ko šis viesis pats var atvērt. Viesis lasa arī to, ko aģenti projekta kanālos atbild jums. Viesi var arī meklēt, pievienoties zvaniem un sūtīt tiešās ziņas cilvēkiem savos projektos."
       ],
       "steps": [
         "Atveriet projektu, tad <strong>Iestatījumi</strong> → <strong>Cilvēki</strong>, un nospiediet <strong>Uzaicināt viesi</strong>. Vai arī sadaļā <strong>Admin</strong> → <strong>Cilvēki</strong> nospiediet <strong>Uzaicināt cilvēkus</strong> un izvēlieties <strong>Uzaicināt viesi</strong>.",

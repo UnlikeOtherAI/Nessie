@@ -1,7 +1,7 @@
-import { guestReachOf, readTeamSectionPolicy } from '@nessie/db'
+import { isTeamGuest, readTeamSectionPolicy } from '@nessie/db'
 import { authorizeUoaRequest } from './uoa-request-authorization.js'
 import { UoaSessionAdmissionError } from './uoa-session-admission.js'
-import { resolveGuestMeProject } from './guest-me-context.js'
+import { guestSessionProject } from './guest-setup.js'
 import type { PrismaClient, User } from '@prisma/client'
 import type { AuthProviderConfig, NessieConfig } from '@nessie/config'
 import { readMemberSupervision, readTeamInterface, readTeamInterfaces, readUoaTeamInterfaces } from '@nessie/team-admin'
@@ -259,9 +259,8 @@ export const buildMeResponse = async (
   // App-owned custody/transport and matching ephemeral request admission; never durable membership data.
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps & { admittedActor?: AuthorizedActionContext } = {},
 ): Promise<MeResponse> => {
-  const guest = claims.standing === 'guest'
   const [memberships, uoaDirectory, profile, canonicalRole, teamInterface, supervision, sectionPolicy,
-    guestProjectId] = await Promise.all([
+    guest, projectId] = await Promise.all([
     claims.providerType === 'uoa' ? Promise.resolve([]) : loadUserMemberships(prisma, user.id),
     loadUoaTeamDirectory(prisma, user.id, {
       identity: claims.uoaIdentity,
@@ -270,31 +269,28 @@ export const buildMeResponse = async (
     }, uoaDirectoryRefreshDeps),
     claims.providerType === 'uoa' ? readCurrentUoaSelfProfile(claims.uoaIdentity, uoaDirectoryRefreshDeps)
       : { email: user.email, displayName: user.displayName, avatarUrl: user.avatarUrl ?? undefined },
-    claims.providerType === 'uoa' && !guest && !uoaDirectoryRefreshDeps.admittedActor?.actor.roles?.[0]
+    claims.providerType === 'uoa' && !uoaDirectoryRefreshDeps.admittedActor?.actor.roles?.[0]
       ? authorizeUoaRequest(claims.uoaIdentity?.organizationId ?? '', claims.uoaIdentity, uoaDirectoryRefreshDeps)
       : Promise.resolve(null),
     readTeamInterface(prisma, parseTeamId(claims.team)),
     readMemberSupervision(prisma, { organizationId: claims.org, teamId: claims.team, userId: user.id }),
     readTeamSectionPolicy(prisma, claims.team, user.id),
-    guest ? resolveGuestMeProject(prisma, claims, uoaDirectoryRefreshDeps) : Promise.resolve(null),
+    isTeamGuest(prisma, { teamId: claims.team, userId: user.id }),
+    guestSessionProject(prisma, { projectId: claims.proj, teamId: claims.team, userId: user.id }),
   ])
 
   // Bound UI permissions use current canonical admission, never stale signed roles.
   let activeRole = memberships.find(membership => membership.organizationId === claims.org)?.role
-  // A guest admission answers only a guest session (`resolveGuestMeProject` checks the other way round).
-  if (!guest && guestReachOf(uoaDirectoryRefreshDeps.admittedActor?.tenant)) {
-    throw new UoaSessionAdmissionError('refused')
-  }
   if (claims.providerType === 'uoa') {
     const actor = uoaDirectoryRefreshDeps.admittedActor
     if (actor && (actor.actor.actorType !== 'user' || actor.actor.actorId !== user.id
       || actor.tenant.organizationId !== claims.org
-      || !guest && actor.tenant.teamId && actor.tenant.teamId !== claims.team
+      || actor.tenant.teamId && actor.tenant.teamId !== claims.team
       || JSON.stringify(actor.actionContext.uoaIdentity) !== JSON.stringify(claims.uoaIdentity))) {
       throw new UoaSessionAdmissionError('refused')
     }
     activeRole = actor?.actor.roles?.[0]
-    if (!activeRole && !guest) {
+    if (!activeRole) {
       if (canonicalRole?.status !== 'allowed') throw new UoaSessionAdmissionError(
         canonicalRole?.status === 'unavailable' ? 'unavailable' : 'refused')
       activeRole = canonicalRole.role
@@ -334,8 +330,7 @@ export const buildMeResponse = async (
       ...profile,
       avatarAttachmentId: claims.providerType === 'uoa' ? undefined : user.avatarAttachmentId ?? undefined,
       pronouns: claims.providerType === 'uoa' ? undefined : user.pronouns ?? undefined,
-      // A guest holds no role in the team.
-      roleIds: guest ? [] : activeRole ? [activeRole] : claims.roles,
+      roleIds: activeRole ? [activeRole] : claims.roles,
       superAdmin: user.superAdmin,
       safeguardingReviewer: user.superAdmin && user.safeguardingReviewer,
       preferences,
@@ -347,11 +342,10 @@ export const buildMeResponse = async (
     },
     context: {
       organizationId: parseOrganizationId(claims.org),
-      projectId: guestProjectId ?? parseProjectId(claims.proj),
+      projectId: parseProjectId(projectId),
       teamId: parseTeamId(claims.team),
       teamInterface,
-      // Documents and Channels are always on; of the sections a team configures, a guest has Projects.
-      allowedSections: guest ? ['projects'] : allowedTeamSections(sectionPolicy),
+      allowedSections: allowedTeamSections(sectionPolicy),
       supervised: supervision !== null,
       channelId: null,
       bootstrapMode: false,

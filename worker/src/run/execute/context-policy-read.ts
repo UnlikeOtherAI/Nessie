@@ -28,7 +28,7 @@ export const requireContextPolicyOwner = async (prisma: PrismaClient | Prisma.Tr
   actor: AgentEditActor, agentId: string) => {
   if (!actor.teamId) throw new Error('Select the context policy agent’s team')
   const agent = await prisma.agent.findFirstOrThrow({ where: { id: agentId, organizationId: actor.organizationId,
-    AND: [agentWorkingInTeamWhere(actor.teamId)], systemManaged: false } })
+    AND: [agentWorkingInTeamWhere(actor.teamId, actor.userId)], systemManaged: false } })
   await assertAgentEditAuthority(prisma, actor, agent)
   return agent
 }

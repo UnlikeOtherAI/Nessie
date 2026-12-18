@@ -203,6 +203,7 @@ export const makeFixture = (options: FixtureOptions = {}) => {
       },
       user: { findUnique: async () => ({ uoaSub: null }) },
       channelMember: { findMany: async () => [{ channelId: DESTINATION_CHANNEL_ID }] },
+      guestSetup: { count: async () => 0 },
       teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
       projectMember: { findMany: async () => [{ projectId: PROJECT_ID }] },
       knowledgeSpace: { findMany: async () => [] },

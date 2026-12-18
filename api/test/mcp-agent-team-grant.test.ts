@@ -37,10 +37,11 @@ const base: AuthorizedActionContext = {
   actionContext: { requestId: randomUUID() },
 } as AuthorizedActionContext
 
-test('a call in a further team renews that team\'s grant and slides its deadline', async () => {
+const verifyFurtherTeamGrant = async (role: 'member' | 'guest') => {
   const renewed = new Date(Date.now() + 90 * 24 * 60 * 60_000)
   const slid: unknown[] = []
   const bodies: Record<string, unknown>[] = []
+  let rosterReads = 0
   const prisma = {
     scopedSetting: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
@@ -48,6 +49,8 @@ test('a call in a further team renews that team\'s grant and slides its deadline
       findUnique: async () => ({ externalOrgId: 'uoa-org', externalTeamId: 'uoa-team-b',
         project: { deletedAt: null, organizationId: ORG } }),
       findFirst: async () => ({ externalTeamId: 'uoa-team-b' }),
+      count: async ({ where }: { where: { guestSetups: { some: { standingId: string } } } }) =>
+        Number(where.guestSetups.some.standingId === 'current-invitation'),
     },
     teamMember: { findUnique: async () => null },
     projectMember: { findUnique: async () => null },
@@ -59,19 +62,30 @@ test('a call in a further team renews that team\'s grant and slides its deadline
   } as unknown as PrismaClient
   const admitted = await admitAgentTeam(prisma, {
     base, team: { home: false, name: 'B', projectId: randomUUID(), teamId: TEAM, uoaIdentity: identity },
-  }, async () => { throw new Error('a grant-backed team never reads the session roster') }, {
+  }, async (organizationId, suppliedIdentity) => {
+    assert.equal(role, 'guest')
+    assert.equal(organizationId, identity.organizationId)
+    assert.deepEqual(suppliedIdentity, identity)
+    rosterReads += 1
+    return { status: 'allowed', role: 'member', externalTeamIds: [identity.teamId],
+      teamRoles: { [identity.teamId]: 'guest' }, guest: { standingId: 'current-invitation', clientReference: null } }
+  }, {
     encryptionKeyRing: KEY, assuranceResolver: async () => 'unused', apiPublicUrl: 'https://api.nessie.example',
     settings, request: { resolveHost: async () => ['93.184.216.34'], fetchImpl: async (_url: URL, init: RequestInit) => {
       bodies.push(JSON.parse(String(init.body)))
       return new Response(JSON.stringify({ idle_expires_at: renewed.toISOString(), expires_at: renewed.toISOString(),
-        org: { org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-b'], team_roles: { 'uoa-team-b': 'member' } } }),
+        org: { org_id: 'uoa-org', org_role: role, teams: ['uoa-team-b'], team_roles: { 'uoa-team-b': role } } }),
       { status: 200 })
     } },
   })
   assert.equal(admitted.ok, true, JSON.stringify(admitted))
+  assert.equal(rosterReads, role === 'guest' ? 1 : 0)
   assert.deepEqual(bodies, [{ request_id: requestId, touch: true }], 'the team\'s own call touches its grant')
   assert.equal(slid.length, 1, 'the custody deadline follows UOA\'s answer')
-})
+}
+
+test('a member call in a further team renews the grant and slides its deadline', () => verifyFurtherTeamGrant('member'))
+test('a guest call in a further team also verifies the live invitation', () => verifyFurtherTeamGrant('guest'))
 
 test('without grant settings a grant-backed team is refused, not admitted on the session roster', async () => {
   const prisma = {

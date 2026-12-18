@@ -1,6 +1,6 @@
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { Prisma } from '@prisma/client'
-import { taskInTeamWhere } from '@nessie/db'
+import { taskInTeamWhere, teamViewerOf } from '@nessie/db'
 import { ClientTaskClosedError, createProjectTask, projectTaskVisibilityFor, projectTaskVisibilityWhere } from '@nessie/team-admin'
 import { ClientTaskReferenceSchema, TaskRecordSchema, type AuthorizedActionContext,
   type ClientTaskReference, type ClientTaskCreateSchema, type ClientTaskChangeSchema,
@@ -22,12 +22,13 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
   deepCrm: { mcpUrl: deps.config.integrations.deepCrmMcpUrl, identity: deps.deepCrmMcpIdentity ?? null },
   encryptionKeyRing: deps.encryptionKeyRing,
 })) => {
-  const people = (actor: AuthorizedActionContext) => {
+  // A guest of the team has no Clients section, so no client task is theirs to do.
+  const people = async (actor: AuthorizedActionContext) => {
     if (!actor.tenant.teamId) throw notFound()
-    return listSelectedTeamPeople(deps.prisma, {
+    return (await listSelectedTeamPeople(deps.prisma, {
       organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
       identity: actor.actionContext.uoaIdentity,
-    }, deps.uoaIdentityDirectory)
+    }, deps.uoaIdentityDirectory)).filter(person => !person.guest)
   }
   const reference = async (actor: AuthorizedActionContext, ref: ClientTaskReference) => {
     if (!actor.tenant.teamId || ref.teamId !== actor.tenant.teamId) throw notFound()
@@ -60,7 +61,7 @@ export const createClientTaskService = (deps: RouteDeps, crm = createCrmRecordSe
     const limit = resolvePageLimit(query.limit)
     const noDueDate = new Date('9999-12-31T23:59:59.999Z')
     const rows = await deps.prisma.task.findMany({ where: {
-      organizationId: actor.tenant.organizationId, AND: [taskInTeamWhere(actor.tenant.teamId),
+      organizationId: actor.tenant.organizationId, AND: [taskInTeamWhere(actor.tenant.teamId, teamViewerOf(actor)),
         projectTaskVisibilityWhere(await visibility(actor)),
         ...Object.entries({ provider: query.provider, objectId: query.objectId, recordId: query.recordId })
           .flatMap(([key, value]) => value ? [{ clientReference: { path: [key], equals: value } }] : []),

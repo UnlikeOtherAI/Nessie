@@ -97,7 +97,8 @@
     "guests": {
       "title": "Een gast uitnodigen voor gekozen projecten",
       "text": [
-        "Een gast is iemand van buiten het team, zoals een klant of een externe partij, die alleen in gekozen projecten met je samenwerkt. Daarin is de gast een volwaardig lid: werkt aan de borden en tickets, schrijft de documenten die daar staan en plaatst berichten in de kanalen van het project. Verder ziet de gast niets van het team. Een gast gebruikt een betaalde plek, net als elk lid."
+        "Een gast is iemand van buiten het team, zoals een klant of een externe partij, die alleen in gekozen projecten met je samenwerkt. Daarin is de gast een volwaardig lid: werkt aan de borden en tickets, schrijft de documenten die daar staan en plaatst berichten in de kanalen van het project. Verder ziet de gast niets van het team. Een gast gebruikt een betaalde plek, net als elk lid.",
+        "Agents antwoorden een gast net als elk ander lid. Zoekt een agent iets op voor een gast, dan vindt hij alleen wat die gast zelf kan openen. Een gast leest ook wat agents jou antwoorden in de kanalen van het project. Gasten kunnen ook zoeken, deelnemen aan gesprekken en privéberichten sturen aan de mensen in hun projecten."
       ],
       "steps": [
         "Open het project, daarna <strong>Instellingen</strong> → <strong>Mensen</strong>, en druk op <strong>Gast uitnodigen</strong>. Of druk in <strong>Admin</strong> → <strong>Mensen</strong> op <strong>Mensen uitnodigen</strong> en kies <strong>Gast uitnodigen</strong>.",

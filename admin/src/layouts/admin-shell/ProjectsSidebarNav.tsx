@@ -49,7 +49,8 @@ export const ProjectsSidebarNav = ({
   const { t: tCommon } = useTranslation('common')
   const navigate = useOpenRoute()
   const { search } = useLocation()
-  const { token } = useAuthSession()
+  const { me, token } = useAuthSession()
+  const guest = me?.context.standing === 'guest'
   const boardSettingsMatch = /^\/projects\/[^/]+\/boards\/([^/]+)\/settings$/.exec(pathname)
   const boardWorkMatch = /^\/projects\/[^/]+\/board$/.test(pathname)
   const phoneLayout = usePhoneLayout()
@@ -113,7 +114,7 @@ export const ProjectsSidebarNav = ({
     expandedProjectIds,
     knowledgeByProjectId: attention?.knowledge.projects ?? {},
     onCreateBoard: setBoardCreateProjectId,
-    onCreateProject: () => setCreateOpen(true),
+    onCreateProject: guest ? undefined : () => setCreateOpen(true),
     onArchiveProject: (projectId) => { archiveProject.reset(); setArchiveTarget(projectId) },
     onRestoreProject: (projectId) => archiveProject.mutate({ projectId, archived: false }),
     onOpenProjectSettings: openProjectSettings,
@@ -128,7 +129,7 @@ export const ProjectsSidebarNav = ({
       : projectsQuery.isError ? { status: 'error', message: tProjects('directory.error'),
         onRetry: () => { void projectsQuery.refetch() }, retryLabel: tCommon('retry') }
         : { status: 'loading', label: tProjects('directory.loading') },
-    securityProjects: { locked: deepTest.identity.state !== 'verified', projects: deepTest.projects },
+    securityProjects: guest ? undefined : { locked: deepTest.identity.state !== 'verified', projects: deepTest.projects },
     showBoardSelection: Boolean(boardSettingsMatch || boardWorkMatch),
     starredProjectIds,
     t,

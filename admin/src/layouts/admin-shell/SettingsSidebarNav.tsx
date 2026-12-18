@@ -17,8 +17,12 @@ export const SettingsSidebarNav = ({ pathname }: { pathname: string }) => {
   const billing = useUoaBillingCapability();
   const { me } = useAuthSession();
   const viewer = useMemo<SettingsNavViewer>(
-    () => ({ billingAvailable: billing.isSuccess, isSuperAdmin: me?.user.superAdmin === true }),
-    [billing.isSuccess, me?.user.superAdmin],
+    () => ({
+      billingAvailable: billing.isSuccess,
+      guest: me?.context.standing === 'guest',
+      isSuperAdmin: me?.user.superAdmin === true,
+    }),
+    [billing.isSuccess, me?.context.standing, me?.user.superAdmin],
   );
 
   return <SidebarMenu expansion={nothingFolds} model={buildSettingsMenuModel({ pathname, t, viewer })} />;

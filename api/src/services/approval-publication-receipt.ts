@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { projectInTeamWhere, selectedTeamIdOf, stableStringify } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf, stableStringify, teamViewerOf } from '@nessie/db'
 import { digestStream } from '@nessie/knowledge'
 import type { FileService } from '@nessie/runtime'
 import { KnowledgePublicationReviewSchema, type AuthorizedActionContext,
@@ -24,7 +24,7 @@ export const preparePublicationAttachmentDigest = async (
   const { organizationId } = actor.tenant
   const version = await db.knowledgePageVersion.findFirst({
     where: { id: review.versionId, page: { id: review.pageId, organizationId, deletedAt: null,
-      project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant)) } } },
+      project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)) } } },
     select: { attachmentId: true },
   })
   if (!version?.attachmentId) return

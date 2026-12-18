@@ -12,7 +12,7 @@ import { MemberSeatNotice, isSeatBillingError } from './MemberSeatNotice'
 import { GuestProjectPicker } from './GuestProjectPicker'
 
 /**
- * The invite dialog's Guest tab (docs/plans/2026-12-17-project-guests): an
+ * The invite dialog's Guest tab (docs/standards/project-guests.md): an
  * address, an optional name, and the projects they will work in. A project
  * the dialog was opened from is chosen already.
  */

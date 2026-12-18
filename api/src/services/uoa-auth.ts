@@ -219,7 +219,7 @@ export const buildConfigJwt = (
       // capability against its live role response (never a local role mirror).
       capabilities: NESSIE_UOA_ORG_CAPABILITIES,
       role_grants: NESSIE_UOA_ROLE_GRANTS,
-      // Project guests (docs/plans/2026-12-17-project-guests): naming the
+      // Project guests (docs/standards/project-guests.md): naming the
       // fixed `guest` role in both vocabularies lets an invitation admit an
       // outside person to one team, which Nessie narrows to chosen projects.
       org_roles: UOA_ROLE_VOCABULARY,

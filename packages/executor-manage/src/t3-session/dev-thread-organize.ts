@@ -39,7 +39,7 @@ export async function t3TicketOrganizePolicy(db: Prisma.TransactionClient, link:
     projectId: link.projectId }
   const [task, writer] = await Promise.all([
     db.task.findFirst({ where: { id: link.taskId, organizationId: link.organizationId, projectId: link.projectId,
-      project: { is: { ...projectInTeamWhere(link.teamId), deletedAt: null } } },
+      project: { is: { ...projectInTeamWhere(link.teamId, null), deletedAt: null } } },
     select: { title: true, status: true, assignmentRevision: true, startGeneration: true,
       externalLink: { select: { externalKey: true } } } }),
     db.devTicketWriter.findFirst({ where: { id: link.id, ...scope, source: 't3' },

@@ -33,7 +33,7 @@ const fixture = (input: { ownerTeam?: string; rowTeam?: string; private?: boolea
   const prisma = {
     channel: {
       findUnique: async ({ where }: { where: Record<string, unknown> }) => {
-        assert.deepEqual(where, { id: channelId, AND: [channelInTeamWhere(input.ownerTeam ?? team)] })
+        assert.deepEqual(where, { id: channelId, AND: [channelInTeamWhere(input.ownerTeam ?? team, user)] })
         return channel
       },
       findFirst: async ({ where }: { where: Record<string, unknown> }) => {
@@ -44,7 +44,7 @@ const fixture = (input: { ownerTeam?: string; rowTeam?: string; private?: boolea
         delete scope.organizationId
         if (Object.keys(scope).length) {
           scopedReads.push(scope)
-          assert.deepEqual(scope, channelInTeamWhere(team))
+          assert.deepEqual(scope, channelInTeamWhere(team, null))
           return (input.ownerTeam ?? team) === team ? { id: channelId } : null
         }
         return channel

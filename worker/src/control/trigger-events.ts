@@ -96,7 +96,7 @@ export const dispatchEventTriggers = async (
           targetChannel: {
             is: {
               organizationId: input.actorContext.tenant.organizationId,
-              ...channelInTeamWhere(eventTeamId),
+              ...channelInTeamWhere(eventTeamId, null),
             },
           },
         },

@@ -10,6 +10,7 @@
  * second, silently-drifting name for the package (2026-09-05 review, FO4-7).
  */
 import type { PrismaClient } from '@prisma/client'
+import { isTeamGuest } from '@nessie/db'
 import { ensureGlobalAgentsForUser } from '@nessie/team-admin'
 
 /**
@@ -20,6 +21,10 @@ import { ensureGlobalAgentsForUser } from '@nessie/team-admin'
  * PA is the product's spine; a global agent is not, and a blueprint problem
  * must never lock somebody out of their team. Failures are reported, and
  * the next login retries — the ensure path is idempotent by construction.
+ *
+ * These agents set up and run the team: its agents, finance, releases. None of
+ * that is open to a guest (docs/standards/project-guests.md), so they get the
+ * Personal Assistant and no list of helpers that would turn them down.
  */
 export const attemptGlobalAgentsBootstrap = async (
   prisma: PrismaClient,
@@ -27,6 +32,7 @@ export const attemptGlobalAgentsBootstrap = async (
   onError: (error: unknown) => void,
 ): Promise<void> => {
   try {
+    if (await isTeamGuest(prisma, input)) return
     await ensureGlobalAgentsForUser(prisma, input)
   } catch (error) {
     onError(error)

@@ -2,7 +2,8 @@ import { recordAdvertisingHandoff } from './advertising-upload.js'
 import { McpAuthError, McpClientManager, type McpToolDescriptor } from '@nessie/mcp-client'
 import { loadUoaDelegatedIdentitySettings, resolveDeepCrmPerson, resolveLiveEntitlementDecision,
   type UoaDelegatedIdentitySettings, type UoaOrgRequestDeps, type safeFetch } from '@nessie/runtime'
-import { advertisingOperation, advertisingOperationAllowed, matchesActorAuthorityReference, type RunExecuteJobPayload } from '@nessie/schemas'
+import { advertisingOperation, advertisingOperationAllowed, isUoaGuestRole, matchesActorAuthorityReference,
+  type RunExecuteJobPayload } from '@nessie/schemas'
 import { normalizeAdvertisingArguments } from './advertising-arguments.js'
 import { campaignContentEdit, campaignReviewAgain, campaignRevisionEdit, reviewedCampaign } from './advertising-campaign.js'
 import { containsPrivateAssetTransfer, isAdvertisingAssetTool, publicAdvertisingAssetResult, publicAdvertisingCreative } from './advertising-assets.js'
@@ -55,7 +56,10 @@ export async function advertisingToolset(deps: ExecutionDependencies, context: R
     const access = await resolveLiveEntitlementDecision(deps.prisma, { organizationId: actor.tenant.organizationId,
       userId, uoaIdentity: actor.actionContext.uoaIdentity },
     { ...network.membership, settings, assuranceResolver: deps.uoaAssuranceResolver })
-    if (access.status !== 'allowed' || access.entitlements.kind !== 'uoa' || !access.entitlements.teamIds.includes(teamId)) return null
+    if (access.status !== 'allowed' || access.entitlements.kind !== 'uoa'
+      || !access.entitlements.teamIds.includes(teamId)
+      // Campaigns are the whole team's, so a guest of it has none.
+      || isUoaGuestRole(access.entitlements.teamRoles[team.externalTeamId])) return null
     const agent = await deps.prisma.agent.findFirst({ where: { id: context.agent.id,
       teamId, organizationId: actor.tenant.organizationId, recruitKey: 'advertising-agent', deletedAt: null },
       select: { toolPolicy: true } })

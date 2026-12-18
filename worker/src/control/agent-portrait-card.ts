@@ -138,7 +138,7 @@ export const drawConfirmedPortrait = async (
             const updated = await tx.agent.updateMany({
               where: {
                 id: request.targetAgentId, organizationId, deletedAt: null, systemManaged: false,
-                AND: [agentWorkingInTeamWhere(teamId)], avatarAttachmentId: request.previousAttachmentId ?? null,
+                AND: [agentWorkingInTeamWhere(teamId, null)], avatarAttachmentId: request.previousAttachmentId ?? null,
                 ownerUserId: freshTarget.agent.ownerUserId, visibility: freshTarget.agent.visibility,
               },
               data: generatedAvatarFields({ ...image, avatarAttachmentId: attachmentId }),

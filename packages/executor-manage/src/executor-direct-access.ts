@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { agentInSelectedTeamWhere, writeAuditEntryInTransaction } from '@nessie/db'
+import { agentInSelectedTeamWhere, writeAuditEntryInTransaction, teamViewerOf } from '@nessie/db'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { lockExecutorMutation, requireManagedExecutor } from './executor-access-mutations.js'
 import { setExecutorAgentAccessInTransaction } from './executor-agent-access.js'
@@ -22,7 +22,7 @@ export const setExecutorAgentAccess = async (
     const operationKey = 'dev.manage'
     if (input.manageDevWork) {
       const agent = await tx.agent.findFirst({ where: { id: agentId, organizationId: actor.tenant.organizationId,
-        ...agentInSelectedTeamWhere(actor.tenant.teamId ?? null) }, select: { id: true } })
+        ...agentInSelectedTeamWhere(actor.tenant.teamId ?? null, teamViewerOf(actor)) }, select: { id: true } })
       if (!agent) throw new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Agent is unavailable in this team.')
       const grant = { state: 'allowed' as const, authorizationRevision, updatedByUserId: actor.actor.actorId }
       await tx.executorAgentOperationGrant.upsert({

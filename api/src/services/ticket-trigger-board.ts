@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { canActorEditProjectBoards } from '@nessie/team-admin'
 
@@ -25,7 +25,7 @@ export const canEditTicketTriggerBoard = async (
 ): Promise<boolean> => {
   const board = await prisma.board.findFirst({
     where: { id: boardId, organizationId: actor.tenant.organizationId,
-      project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant)) } },
+      project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)) } },
     select: { projectId: true },
   })
   return board ? canActorEditProjectBoards(prisma, actor, board.projectId) : false

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ADMIN_NAV, isAdminNavItemVisible } from '../src/layouts/admin-shell/admin-nav-items'
-import { SETTINGS_NAV } from '../src/layouts/admin-shell/settings-nav-items'
+import { SETTINGS_NAV, isSettingsNavItemVisible, isSettingsPathVisible } from '../src/layouts/admin-shell/settings-nav-items'
 import { personalSettingsPath } from '../src/navigation/personal-settings-path'
 import { activeNavSection } from '../src/navigation/nav-items'
 import { surfaceParent, surfaceRootPath, surfaceSeedChain } from '../src/navigation/surface-lookup'
@@ -94,4 +94,17 @@ test('nested personal pages preserve their sidebar through links, cold starts an
   assert.equal(personalSettingsPath('/settings/accounts?tab=mail#row', '/admin/personal/google'),
     '/admin/personal/accounts?tab=mail#row')
   assert.equal(personalSettingsPath('/admin/security', '/admin/personal/profile'), '/admin/security')
+})
+
+test('a guest of the team has their own account pages and no work accounts or computers', () => {
+  const guest = { billingAvailable: true, guest: true }
+  assert.deepEqual(SETTINGS_NAV.filter((item) => isSettingsNavItemVisible(item, guest)).map(({ path }) => path), [
+    '/settings/profile', '/settings/notifications', '/settings/appearance', '/settings/status', '/settings/security',
+  ])
+  for (const path of ['/settings/google', '/settings/google/one', '/settings/accounts', '/settings/computers/one']) {
+    assert.equal(isSettingsPathVisible(path, guest), false)
+    assert.equal(isSettingsPathVisible(path, { billingAvailable: true }), true)
+  }
+  assert.equal(isSettingsPathVisible('/settings', guest), true)
+  assert.equal(isSettingsPathVisible('/settings/security/programs/one', guest), true)
 })

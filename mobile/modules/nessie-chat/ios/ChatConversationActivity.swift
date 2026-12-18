@@ -247,6 +247,7 @@ extension ChatConversation {
       var identity = ChatIdentity.person(entry, fallbackName: name(m))
       identity.userID = userID
       identity.name = name(m)
+      identity.guest = mentions.identities[userID]?["guest"].yes ?? false
       return identity
     }
   }

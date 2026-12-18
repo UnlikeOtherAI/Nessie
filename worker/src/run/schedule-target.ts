@@ -18,12 +18,12 @@ const visibleChannelWhere = (
   userId
     ? {
         organizationId,
-        AND: [channelInTeamWhere(teamId), { OR: [
+        AND: [channelInTeamWhere(teamId, userId), { OR: [
           { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
         ] }],
         OR: [{ visibility: 'public' }, { members: { some: { userId } } }],
       }
-    : { organizationId, visibility: 'public', AND: [channelInTeamWhere(teamId), { OR: [
+    : { organizationId, visibility: 'public', AND: [channelInTeamWhere(teamId, null), { OR: [
       { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
     ] }] }
 

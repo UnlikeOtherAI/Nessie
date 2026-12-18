@@ -11,6 +11,7 @@ import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider
 import type { PresenceView } from '../../../providers/PresenceProvider'
 import type { AgentAvatarSource } from '../../shared/AgentAvatar'
 import type { AvatarSources } from '../../shared/UserAvatar'
+import { Pill } from '../../primitives/Pill'
 import { UserStatusEmoji } from '../../primitives/UserStatusEmoji'
 import { ChannelMessageBody } from './ChannelMessageBody'
 import { MessageAuthorAvatar } from './MessageAuthorAvatar'
@@ -49,6 +50,8 @@ interface ChannelMessageRowProps {
   authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
   /** The room the message is in: a ticket work card is deletable only in the person's own agent DM. */
   channel?: Pick<ChannelRecord, 'type' | 'isGroupDm'> | null
+  /** The author is a guest from outside the team, and their line says so. */
+  authorIsGuest?: boolean
   message: ThreadMessageRecord
   /** Long text folds behind "Show all". */
   folded?: boolean
@@ -100,6 +103,7 @@ export const ChannelMessageRow = ({
   readOnly = false,
   authorIdentities,
   channel,
+  authorIsGuest = false,
   message, folded, steeringNote, agentMap, meDisplayName, meUserId, meAvatar, token,
   channelAdminOnlyPosting,
   viewerCanConfigureAnnouncements,
@@ -314,6 +318,7 @@ export const ChannelMessageRow = ({
             </button>
           ) : <span className="text-sm font-bold text-[var(--tx)]">{displayName}</span>}
           {message.role === 'user' && !webhookSender ? <StatusBadge presence={getPresence(message.userId)} /> : null}
+          {authorIsGuest ? <Pill radius="chip" size="sm">{t('members.guest')}</Pill> : null}
           {webhookSender ? (
             <span className="inline-flex items-center rounded border border-[var(--sep)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--tx2)]">
               {t('messageFeed.webhookRole')}

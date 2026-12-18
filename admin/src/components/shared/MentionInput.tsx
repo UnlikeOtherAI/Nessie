@@ -31,6 +31,8 @@ export type MentionEntity = {
   agentVisibility?: AgentVisibility
   detail?: string
   glyph?: string
+  /** A guest from outside the team, named as one before they are addressed. */
+  guest?: boolean
   id: string
   // The canonical token to put in message content. A PA owner sees a friendly
   // label in the picker, but everyone stores the same public form.

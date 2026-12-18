@@ -86,8 +86,7 @@ export const completeConsumedAuthSession = async (
   }
   // A session that entered an organisation-wide team lands back in it; a
   // switch to a team the provider proves leaves it.
-  // A project guest never lands in an organisation-wide team: they are in no team of the organisation.
-  const enteredOrganizationWideTeam = input.forgetOrganizationWideTeam || uoaContext?.standing === 'guest'
+  const enteredOrganizationWideTeam = input.forgetOrganizationWideTeam
     ? await rememberEnteredOrganizationWideTeam(prisma, { sessionId: consumed.sessionId, teamId: null })
       .then(() => null)
     : await resolveEnteredOrganizationWideTeam(prisma, {
@@ -123,7 +122,6 @@ export const completeConsumedAuthSession = async (
         uoaIdentity: consumed.uoaIdentity,
         userAgent: input.userAgent,
         userId: consumed.userId,
-        ...(uoaContext.standing ? { standing: uoaContext.standing } : {}),
       })
     : await buildLocalSession(
         consumed.userId,

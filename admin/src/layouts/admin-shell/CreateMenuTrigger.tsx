@@ -41,7 +41,9 @@ const CreateMenuPopover = ({
   open,
 }: CreateMenuPopoverProps) => {
   const { t } = useTranslation('shell')
-  const allowed = useAuthSession().me?.context.allowedSections
+  const { me } = useAuthSession()
+  const allowed = me?.context.allowedSections
+  const canCreateProject = allowed?.includes('projects') !== false && me?.context.standing !== 'guest'
   const select = (action: () => void) => {
     onClose()
     action()
@@ -88,7 +90,7 @@ const CreateMenuPopover = ({
           <span className="block text-xs text-[color:var(--tx3)]">{t('create.channelDescription')}</span>
         </span>
       </button>
-      {allowed?.includes('projects') !== false && <button className={actionRowClassName} onClick={() => select(onCreateProject)} type="button">
+      {canCreateProject && <button className={actionRowClassName} onClick={() => select(onCreateProject)} type="button">
         <span className="create-menu-icon create-menu-icon-project" aria-hidden="true">
           <Icon name="folderPlus" size="md" />
         </span>

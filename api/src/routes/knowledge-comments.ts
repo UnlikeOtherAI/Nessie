@@ -109,7 +109,7 @@ export const registerKnowledgeCommentRoutes = (
       ...requestIds(request),
     })
 
-  app.get('/api/v1/knowledge/pages/:pageId/annotations', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/annotations', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(AnnotationListQuerySchema, request.query, reply, 'query')
@@ -124,7 +124,7 @@ export const registerKnowledgeCommentRoutes = (
     return createApiResponse(items)
   })
 
-  app.post('/api/v1/knowledge/pages/:pageId/comments', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/comments', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(CreateCommentBodySchema, request.body, reply)
@@ -144,7 +144,7 @@ export const registerKnowledgeCommentRoutes = (
     }
   })
 
-  app.post('/api/v1/knowledge/pages/:pageId/notes', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/knowledge/pages/:pageId/notes', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(CreateNoteBodySchema, request.body, reply)
@@ -169,7 +169,7 @@ export const registerKnowledgeCommentRoutes = (
     }
   })
 
-  app.post('/api/v1/knowledge/annotations/:annotationId/replies', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/knowledge/annotations/:annotationId/replies', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(CreateReplyBodySchema, request.body, reply)
@@ -193,7 +193,7 @@ export const registerKnowledgeCommentRoutes = (
     }
   })
 
-  app.post('/api/v1/knowledge/annotations/:annotationId/reactions', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/knowledge/annotations/:annotationId/reactions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(ToggleReactionBodySchema, request.body, reply)
@@ -249,14 +249,14 @@ export const registerKnowledgeCommentRoutes = (
     }
   }
 
-  app.post('/api/v1/knowledge/annotations/:annotationId/resolve', { config: { guest: true } }, (request, reply) =>
+  app.post('/api/v1/knowledge/annotations/:annotationId/resolve', (request, reply) =>
     setState(request, reply, 'resolved'),
   )
-  app.post('/api/v1/knowledge/annotations/:annotationId/reopen', { config: { guest: true } }, (request, reply) =>
+  app.post('/api/v1/knowledge/annotations/:annotationId/reopen', (request, reply) =>
     setState(request, reply, 'open'),
   )
 
-  app.patch('/api/v1/knowledge/annotations/:annotationId', { config: { guest: true } }, async (request, reply) => {
+  app.patch('/api/v1/knowledge/annotations/:annotationId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(EditAnnotationBodySchema, request.body, reply)
@@ -280,7 +280,7 @@ export const registerKnowledgeCommentRoutes = (
     }
   })
 
-  app.delete('/api/v1/knowledge/annotations/:annotationId', { config: { guest: true } }, async (request, reply) => {
+  app.delete('/api/v1/knowledge/annotations/:annotationId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'edit')

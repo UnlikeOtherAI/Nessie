@@ -219,6 +219,7 @@ const makeRecipientDeps = (input: {
     organizationMember: { findFirst: async () => null, findUnique: async () => null },
     project: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     teamMember: { findMany: async () => [{ teamId: TEAM_ID }] },
   }
   return {

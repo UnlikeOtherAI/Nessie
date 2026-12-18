@@ -45,7 +45,7 @@ export const recordExternalAppConnectionVerification = async (
       organizationId: actor.tenant.organizationId, requestedByUserId: actor.actor.actorId,
       mcpInstanceId: instance.id, selectedCatalogEntryId: instance.catalogEntryId,
       status: 'needs_secret', expiresAt: { gt: new Date() }, continuationRunId: null,
-      thread: { channel: { ...channelInTeamWhere(teamId) } },
+      thread: { channel: { ...channelInTeamWhere(teamId, actor.actor.actorId) } },
     },
     data: { status: 'awaiting_grant', failureCode: null },
   })

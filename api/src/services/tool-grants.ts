@@ -252,7 +252,7 @@ export const createGrant = async (
         ...(input.actorUserId !== undefined
           ? {
               AND: [
-                agentWorkingInTeamWhere(input.actorTeamId),
+                agentWorkingInTeamWhere(input.actorTeamId, input.actorUserId),
                 buildAgentVisibilityWhere({
                   organizationId: input.organizationId,
                   userId: input.actorUserId,
@@ -346,7 +346,7 @@ export const deleteGrant = async (
             ...(actor
               ? {
                   AND: [
-                    agentWorkingInTeamWhere(actor.teamId),
+                    agentWorkingInTeamWhere(actor.teamId, actor.userId),
                     buildAgentVisibilityWhere({ organizationId, userId: actor.userId }),
                   ],
                 }

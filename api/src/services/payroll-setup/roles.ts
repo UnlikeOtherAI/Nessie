@@ -55,7 +55,8 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
     const available = await payrollDelegation(tx, admitted)
     const mayCheckSelf = teamAdmin && await payrollTeamAdmin(tx, admitted)
     if (!available.length && (!mayCheckSelf || change && !editingSelf)) return denied()
-    const members = snapshot ? await consumeTeamMembershipSnapshot(tx, snapshot, scope)
+    const members = snapshot
+      ? (await consumeTeamMembershipSnapshot(tx, snapshot, scope)).filter(member => !member.guest)
       : (await tx.teamMember.findMany({ where: { teamId: scope.teamId, user: { organizationMembers: {
         some: { organizationId: scope.organizationId, deactivatedAt: null } } } },
       select: { userId: true, role: true, user: { select: { displayName: true } } } }))

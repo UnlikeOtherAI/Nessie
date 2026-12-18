@@ -97,7 +97,8 @@
     "guests": {
       "title": "Invitar a un invitado a los proyectos elegidos",
       "text": [
-        "Un invitado es alguien de fuera del equipo, como un cliente o un proveedor, que trabaja contigo solo en los proyectos que elijas. En ellos es un miembro de pleno derecho: trabaja en los tableros y tickets, escribe los documentos guardados allí y publica en los canales del proyecto. No ve nada más del equipo. Un invitado ocupa una plaza de pago, como cualquier miembro."
+        "Un invitado es alguien de fuera del equipo, como un cliente o un proveedor, que trabaja contigo solo en los proyectos que elijas. En ellos es un miembro de pleno derecho: trabaja en los tableros y tickets, escribe los documentos guardados allí y publica en los canales del proyecto. No ve nada más del equipo. Un invitado ocupa una plaza de pago, como cualquier miembro.",
+        "Los agentes responden a un invitado como a cualquier otro miembro. Cuando un agente busca algo para un invitado, solo encuentra lo que ese invitado puede abrir. El invitado también lee lo que los agentes te responden en los canales del proyecto. Los invitados también pueden buscar, unirse a llamadas y enviar mensajes directos a las personas de sus proyectos."
       ],
       "steps": [
         "Abre el proyecto, luego <strong>Configuración</strong> → <strong>Personas</strong>, y pulsa <strong>Invitar a un invitado</strong>. O, en <strong>Admin</strong> → <strong>Personas</strong>, pulsa <strong>Invitar a personas</strong> y elige <strong>Invitar a un invitado</strong>.",

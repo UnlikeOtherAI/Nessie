@@ -33,7 +33,7 @@ test('buildViewerThreadWhere inherits the room audience and excludes integrated 
       // Integrated history belongs to the dashboard's own doorway.
       dashboardId: null,
       // Nor is another team's room, whatever its visibility.
-      AND: [channelInTeamWhere(TEAM), { OR: [
+      AND: [channelInTeamWhere(TEAM, USER), { OR: [
         { systemChannelType: null },
         { systemChannelType: { not: 'client_channel' } },
       ] }, { OR: [

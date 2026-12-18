@@ -73,7 +73,7 @@ const resolveScope = async ({ db, actor, encryption, agentRun, projectId, unatte
   if (!mappings.length) return refuse('projectMapping')
   const visible = await db.project.findMany({ where: {
     organizationId, deletedAt: null, archivedAt: null, id: { in: mappings.map(p => p.projectId) },
-    AND: [teamContentProjectWhere(teamId)],
+    AND: [teamContentProjectWhere(teamId, userId ?? null)],
     ...(!userId ? { visibility: 'public' as const } : {}),
   }, select: { name: true, id: true, visibility: true,
     members: { where: { userId: userId ?? { in: [] } }, select: { id: true }, take: 1 } } })

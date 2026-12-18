@@ -10,7 +10,8 @@ import {
   TicketChangedStoredConfigSchema,
 } from '@nessie/schemas'
 import { agentReminderThreadRefusal } from '@nessie/team-admin'
-import { readRunAuthorityOrigin, resolveChannelOwningTeamId, runTriggerContributorsAreCurrent } from '@nessie/db'
+import { channelInTeamWhere, readRunAuthorityOrigin, resolveChannelOwningTeamId, runTriggerContributorsAreCurrent,
+} from '@nessie/db'
 
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { settleTicketDelivery } from './ticket-trigger-settle.js'
@@ -119,7 +120,8 @@ const fireConversationReminder = async (
     })
     if (sponsor.organizationId !== thread.channel.organizationId || sponsor.teamId !== teamId
       || (thread.channel.members.length === 0
-        && (thread.channel.type !== 'standard' || thread.channel.visibility !== 'public'))) {
+        && (thread.channel.type !== 'standard' || thread.channel.visibility !== 'public'))
+      || !await tx.channel.count({ where: { id: thread.channelId, ...channelInTeamWhere(teamId, sponsor.userId) } })) {
       await cancel()
       return
     }

@@ -48,7 +48,7 @@ export const preparePortraitCardResponse = async (input: {
     `
     const agentWhere = {
       id: request.targetAgentId, organizationId, deletedAt: null, systemManaged: false,
-      AND: [agentWorkingInTeamWhere(teamId)],
+      AND: [agentWorkingInTeamWhere(teamId, userId)],
     } as const
     if (actionKey === 'default') {
       if (request.personal) {

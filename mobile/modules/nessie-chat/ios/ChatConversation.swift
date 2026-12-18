@@ -155,7 +155,7 @@ struct ChatConversation: View {
     }.buttonStyle(.plain).accessibilityLabel(String(format: L("Open %@"), display))
     let readable = !m["restricted"].yes && m["deletedAt"] == .null
     let agent = m["role"].text == "assistant" && channel["type"].text != "dm"
-    let tag = who.webhook ? L("webhook") : (agent ? L("agent") : nil)
+    let tag = who.webhook ? L("webhook") : (agent ? L("agent") : (who.guest ? L("guest") : nil))
     let readOnly = channel["viewerCanPost"] == .flag(false)
     let actions = readable ? messageActions(m, readOnly: readOnly) : []
     return NessieMessageRow(

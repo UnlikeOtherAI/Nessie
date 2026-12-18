@@ -51,7 +51,7 @@ export const narrativeFixture = async (t: TestContext, ids?: Parameters<typeof i
     user: { findUnique: async () => ({ uoaSub: null }) },
     organizationMember: { findFirst: async () => ({ role: 'admin' }) },
     project: { count: async () => 1, findUnique: async () => ({ teamId }) },
-    team: { count: async () => 1 }, channelMember: { count: async () => 1 },
+    team: { count: async () => 1 }, guestSetup: { count: async () => 0 }, channelMember: { count: async () => 1 },
     channel: { findFirst: async () => ({ organizationId, projectId: 'other', members: [] }), findMany: async () => [] },
     dashboard: { findFirst: async () => dashboard },
     dashboardGrant: { findFirst: async () => chart.audienceGrant ? { id: 'room-grant' } : null },

@@ -97,7 +97,8 @@
     "guests": {
       "title": "Convidar um convidado para projetos escolhidos",
       "text": [
-        "Um convidado é alguém de fora da equipa, como um cliente ou um prestador de serviços, que trabalha consigo apenas nos projetos escolhidos. Nesses projetos é um membro de pleno direito: trabalha nos quadros e tickets, escreve os documentos lá guardados e publica nos canais do projeto. Não vê mais nada da equipa. Um convidado ocupa um lugar pago, como qualquer membro."
+        "Um convidado é alguém de fora da equipa, como um cliente ou um prestador de serviços, que trabalha consigo apenas nos projetos escolhidos. Nesses projetos é um membro de pleno direito: trabalha nos quadros e tickets, escreve os documentos lá guardados e publica nos canais do projeto. Não vê mais nada da equipa. Um convidado ocupa um lugar pago, como qualquer membro.",
+        "Os agentes respondem a um convidado como a qualquer outro membro. Quando um agente procura algo para um convidado, só encontra o que esse convidado pode abrir. O convidado também lê o que os agentes lhe respondem a si nos canais do projeto. Os convidados também podem pesquisar, participar em chamadas e enviar mensagens diretas às pessoas dos seus projetos."
       ],
       "steps": [
         "Abra o projeto, depois <strong>Definições</strong> → <strong>Pessoas</strong>, e prima <strong>Convidar um convidado</strong>. Ou, em <strong>Admin</strong> → <strong>Pessoas</strong>, prima <strong>Convidar pessoas</strong> e escolha <strong>Convidar um convidado</strong>.",

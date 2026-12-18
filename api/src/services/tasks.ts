@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { guestReachOf, NO_SELECTED_TEAM_ID, selectedTeamIdOf, type GuestReach } from '@nessie/db'
+import { NO_SELECTED_TEAM_ID, selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import {
   archiveProjectDoneTasks,
@@ -51,8 +51,6 @@ type TaskViewer = {
   userId: string
   uoaIdentity: UoaSessionIdentity | undefined
   isOrganizationAdmin?: boolean
-  /** A project guest's projects (docs/plans/2026-12-17-project-guests); `teamId` is then the no-team id. */
-  reach?: GuestReach
 }
 
 /** The person a request reads tickets as. */
@@ -64,7 +62,6 @@ export const taskViewerOf = (
   teamId: selectedTeamIdOf(actorContext.tenant),
   userId: actorContext.actor.actorId,
   uoaIdentity: actorContext.actionContext.uoaIdentity,
-  ...(guestReachOf(actorContext.tenant) ? { reach: guestReachOf(actorContext.tenant)! } : {}),
 })
 
 /**
@@ -155,7 +152,7 @@ export const listTasks = async (
   const tasks = await listProjectTasks(prisma, organizationId, filters, visibility)
   const viewer = {
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
-    sourceActor: visibility?.sourceActor, ...(visibility?.reach ? { reach: visibility.reach } : {}),
+    sourceActor: visibility?.sourceActor,
   }
   const isReadable = await preloadTaskReadability(prisma, viewer, tasks)
   for (const task of tasks) applyPublicReadAccess(task, visibility)
@@ -164,8 +161,7 @@ export const listTasks = async (
   return projectTicketActors(prisma, visible, {
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, viewerUserId: userId,
     personNames: organizationPersonNames(prisma, { organizationId,
-      teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity,
-      ...(visibility?.reach ? { reach: visibility.reach } : {}) }, personDisplays) })
+      teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity }, personDisplays) })
 }
 
 /**
@@ -230,8 +226,7 @@ export const getTask = async (
 ) => {
   const task = await getProjectTask(prisma, taskId, organizationId, visibility)
   const viewer = { personDisplays, organizationId, sourceActor: visibility?.sourceActor,
-    teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
-    ...(visibility?.reach ? { reach: visibility.reach } : {}) }
+    teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId }
   if (!task || !(await taskReadableBy(prisma, viewer)(task))) return null
   applyPublicReadAccess(task, visibility)
   return projectTaskForViewer(prisma, task, viewer)
@@ -323,10 +318,11 @@ export const searchTasksForUser = async (
   const options = {
     projectIds: canonical ?? viewer.accessibleProjectIds,
     teamId,
+    viewer: userId,
     textMode,
     continuation: { secret: cursorSecret, userId, ...(credentialId ? { credentialId } : {}) },
     isReadable: async (task: ProjectTaskRecord) => (
-      await runIsSearchSafe(prisma, { runId: task.runId, organizationId, teamId })
+      await runIsSearchSafe(prisma, { runId: task.runId, organizationId, teamId, viewer: userId })
       && canUserReadRunDerivedRecord(prisma, {
         organizationId,
         // A search row is never basis-bearing (`runIsSearchSafe`), so no
@@ -340,7 +336,8 @@ export const searchTasksForUser = async (
   const page = await searchProjectTasks(prisma, organizationId, filters, options)
   // Once per page: a result's epic is named only when this viewer can read it.
   const data = await projectReadableParents(prisma, page.data, {
-    isReadable: async (ticket) => (await runIsSearchSafe(prisma, { runId: ticket.runId, organizationId, teamId }))
+    isReadable: async (ticket) => (await runIsSearchSafe(prisma, {
+      runId: ticket.runId, organizationId, teamId, viewer: userId }))
       && taskReadableBy(prisma, { organizationId, teamId: NO_SELECTED_TEAM_ID, uoaIdentity, userId })(ticket),
   })
   return { ...page, data: await projectTicketActors(prisma, data, { organizationId, teamId, viewerUserId: userId,

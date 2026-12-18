@@ -21,6 +21,7 @@ const forbidden = () => {throw new Error('Local mirrored identity must not be re
 const prisma = {organizationMember:{findMany:forbidden},projectMember:{findMany:forbidden},
   teamMember:{findMany:forbidden},team:{findMany:forbidden},
   // The team interface is Nessie's own setting, not identity: it may be read.
+  guestSetup: { count: async () => 0 },
   teamSectionRule: { findMany: async () => [] },
   scopedSetting:{findMany:async () => []}} as unknown as PrismaClient
 const config = {auth:{autoRedirectToSso:true},automaticMembership:{enabled:false},teamData:{enabled:false},

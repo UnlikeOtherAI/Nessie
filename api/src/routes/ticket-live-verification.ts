@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { pinnedFetch } from '@nessie/runtime'
 import { DeliveryShaSchema, HumanAuthorizationOriginSchema, LiveVerificationAuthorityChangeSchema, LiveVerificationCheckSchema, LiveVerificationEvalSchema,
   LiveVerificationTargetSchema } from '@nessie/schemas'
@@ -48,7 +48,7 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     const teamId = selectedTeamIdOf(actor.tenant)
     const project = await prisma.project.findFirst({ where: {
       id: params.projectId, organizationId: actor.tenant.organizationId, archivedAt: null, deletedAt: null,
-      AND: [projectInTeamWhere(teamId)],
+      AND: [projectInTeamWhere(teamId, teamViewerOf(actor))],
     }, select: { liveVerificationTarget: true, liveVerificationRequired: true } })
     return project ? createApiResponse({
       target: LiveVerificationTargetSchema.safeParse(project.liveVerificationTarget).data ?? null,
@@ -81,7 +81,7 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
     const result = await prisma.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM projects WHERE id = ${params.projectId}::uuid FOR NO KEY UPDATE`
       const where = { id: params.projectId, organizationId: actor.tenant.organizationId,
-        archivedAt: null, deletedAt: null, AND: [projectInTeamWhere(teamId)] }
+        archivedAt: null, deletedAt: null, AND: [projectInTeamWhere(teamId, teamViewerOf(actor))] }
       const project = await tx.project.findFirst({
         where, select: { id: true, liveVerificationRequired: true, liveVerificationTarget: true },
       })
@@ -124,7 +124,8 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
       && ticket.status !== 'done' && !ticket.archivedAt ? await prisma.agent.findMany({
         where: { organizationId: ticket.organizationId, visibility: 'team', agentKind: 'shared', deletedAt: null,
           OR: [{ teamId }, { teamId: null }], bindings: { some: { channel: { projectId: ticket.projectId,
-            deletedAt: null, archivedAt: null, AND: [channelInTeamWhere(teamId)] } } } },
+            deletedAt: null, archivedAt: null,
+            AND: [channelInTeamWhere(teamId, teamViewerOf(access.actorContext))] } } } },
         select: { id: true, name: true }, orderBy: [{ name: 'asc' }, { id: 'asc' }],
       }) : undefined
     const evals = await prisma.taskEval.findMany({ where: { taskId: params.taskId, liveVerification: { not: Prisma.DbNull } },

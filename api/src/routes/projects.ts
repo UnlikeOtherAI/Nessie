@@ -23,7 +23,6 @@ import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
-import { personDisplayScopeOf } from '../lib/viewer-scope.js'
 import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { registerProjectArchiveRoutes } from './project-archive.js'
 import { registerProjectReadRoutes } from './project-reads.js'
@@ -103,7 +102,7 @@ export const registerProjectRoutes = (
   }
 
 
-  app.get('/api/v1/tasks/projects/:projectId/members', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/members', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -133,8 +132,11 @@ export const registerProjectRoutes = (
 
     const userIds = project.members.map((member) => member.userId)
     const [people, guests] = await Promise.all([
-      deps.personDisplays.resolve(prisma, { ...personDisplayScopeOf(actorContext), userIds }),
-      // Who here is a guest from outside the team (docs/plans/2026-12-17-project-guests), so colleagues know who reads.
+      deps.personDisplays.resolve(prisma, { organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        ...(actorContext.actionContext.uoaIdentity ? { identity: actorContext.actionContext.uoaIdentity } : {}),
+        userIds }),
+      // Who here is a guest from outside the team (docs/standards/project-guests.md), so colleagues know who reads.
       project.teamId ? prisma.guestSetup.findMany({ where: { teamId: project.teamId, userId: { in: userIds } },
         select: { userId: true } }) : [],
     ])
@@ -149,9 +151,8 @@ export const registerProjectRoutes = (
     }))))
   })
 
-  // Any member of the organisation may create a project. What has to be earned
-  // is the placement — the team named in the body — and `createProjectForUser`
-  // decides that: a member of that team, or an organisation owner or admin.
+  // Creating a project requires access at the team level. The shared
+  // `createProjectForUser` checks placement for both the API and agent tools.
   app.post('/api/v1/tasks/projects', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply

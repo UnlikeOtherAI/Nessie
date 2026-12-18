@@ -92,7 +92,7 @@ const boundDirectoryFixture = () => {
   const deps = { prisma: {
     organization: { findUnique: async () => ({ externalOrgId }) },
     team: { findFirst: async () => ({ id: teamId, externalOrgId, externalTeamId }) },
-    user: { findMany: async () => rows,upsert:async (args:{where:{uoaSub:string}})=>
+    user: { findFirst: async () => null, findMany: async () => rows,upsert:async (args:{where:{uoaSub:string}})=>
       rows.find(row=>row.uoaSub===args.where.uoaSub) },
   } } as unknown as RouteDeps
   // The team endpoint's actual shape has no organisation role or email.

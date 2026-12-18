@@ -5,7 +5,7 @@ import { z } from 'zod'
 import type { PgRealtimeTransport } from '@nessie/runtime'
 import { TaskStatusSchema, type TaskEventOrigin } from '@nessie/schemas'
 import { publishTaskUpdated, taskOwningTeamId, teamScope } from './task-realtime.js'
-import { projectViewerScope, type ProjectViewer } from './project-structure.js'
+import type { ProjectViewer } from './project-structure.js'
 import type { ProjectTaskRecord } from './project-task-records.js'
 import { recordTaskEvent } from './task-event-dispatch.js'
 
@@ -28,7 +28,7 @@ export const triageWritableTasksWhere = (viewer: ProjectViewer): Prisma.TaskWher
   organizationId: viewer.organizationId,
   archivedAt: null,
   AND: [
-    taskInTeamWhere(projectViewerScope(viewer)),
+    taskInTeamWhere(viewer.teamId, viewer.userId),
     { OR: [{ projectId: null }, { project: { archivedAt: null, deletedAt: null,
       ...(viewer.isOrganizationAdmin ? {} : { members: { some: { userId: viewer.userId } } }) } }] },
     { OR: [{ externalLink: null }, { externalLink: { source: { writeMode: 'read_write' } } }] },

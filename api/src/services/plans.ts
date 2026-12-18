@@ -1,5 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentWorkingInTeamWhere, channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import {
+  agentWorkingInTeamWhere, channelInTeamWhere, notGuestWhere, selectedTeamIdOf, teamViewerOf, type TeamViewer,
+} from '@nessie/db'
 import {
   parseAgentId,
   parseChannelId,
@@ -91,8 +93,13 @@ const mapPlanStepRecord = (step: {
  * in. Another team's plan is missing, for an owner or admin too
  * (docs/standards/team-model.md).
  */
-const planInTeamWhere = (teamId: string): Prisma.PlanWhereInput => ({
-  OR: [{ channel: { is: channelInTeamWhere(teamId) } }, { channelId: null, teamId }],
+const planInTeamWhere = (teamId: string, viewer: TeamViewer): Prisma.PlanWhereInput => ({
+  OR: [
+    { channel: { is: channelInTeamWhere(teamId, viewer) } },
+    { channelId: null, teamId, ...(viewer ? { OR: [
+      { team: { is: notGuestWhere(viewer) } }, { createdByActorType: 'user', createdByActorId: viewer },
+    ] } : {}) },
+  ],
 })
 
 export const listPlans = async (
@@ -111,7 +118,7 @@ export const listPlans = async (
   const plans = await prisma.plan.findMany({
     where: {
       organizationId,
-      ...planInTeamWhere(input.teamId),
+      ...planInTeamWhere(input.teamId, userId),
       ...(input.agentId ? { agentId: input.agentId } : {}),
       ...(input.status ? { status: input.status } : {}),
     },
@@ -144,7 +151,7 @@ export const getPlan = async (
     where: {
       id: planId,
       organizationId,
-      ...planInTeamWhere(teamId),
+      ...planInTeamWhere(teamId, userId),
     },
   })
   if (!plan) return null
@@ -180,10 +187,10 @@ export const createPlan = async (
   const organizationId = actorContext.tenant.organizationId
   const teamId = selectedTeamIdOf(actorContext.tenant)
   if (input.channelId && !await prisma.channel.count({
-    where: { organizationId, id: input.channelId, ...channelInTeamWhere(teamId) },
+    where: { organizationId, id: input.channelId, ...channelInTeamWhere(teamId, teamViewerOf(actorContext)) },
   })) return null
   if (input.agentId && !await prisma.agent.count({
-    where: { organizationId, id: input.agentId, ...agentWorkingInTeamWhere(teamId) },
+    where: { organizationId, id: input.agentId, ...agentWorkingInTeamWhere(teamId, teamViewerOf(actorContext)) },
   })) return null
   if (!await canUserReadRunDerivedRecord(prisma, {
     organizationId, runId: input.runId ?? null, sourceActor: actorContext,
@@ -235,12 +242,12 @@ export const addPlanStep = async (
       where: {
         id: planId,
         organizationId,
-        ...planInTeamWhere(teamId),
+        ...planInTeamWhere(teamId, teamViewerOf(actor)),
       },
       select: { runId: true },
     })
     if (input.assignedAgentId && !await tx.agent.count({
-      where: { id: input.assignedAgentId, organizationId, ...agentWorkingInTeamWhere(teamId) },
+      where: { id: input.assignedAgentId, organizationId, ...agentWorkingInTeamWhere(teamId, teamViewerOf(actor)) },
     })) return null
     if (!plan || !await canUserReadRunDerivedRecord(tx, {
       organizationId, runId: plan.runId, sourceActor: actor,

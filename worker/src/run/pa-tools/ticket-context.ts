@@ -160,7 +160,7 @@ export const ticketRunAdmissionSql = (
       WHERE r.id = ${task}.run_id
         AND ch.organization_id = ${member.organizationId}::uuid
         AND ch.deleted_at IS NULL
-        AND ${channelInTeamSql(Prisma.sql`ch`, member.teamId)}
+        AND ${channelInTeamSql(Prisma.sql`ch`, member.teamId, member.userId)}
         AND (ch.visibility = 'public'
           OR EXISTS (SELECT 1 FROM channel_members cm WHERE cm.channel_id = ch.id AND cm.user_id = ${member.userId}::uuid)
           OR ch.system_channel_type = 'agent_email')

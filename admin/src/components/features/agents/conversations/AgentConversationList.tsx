@@ -4,6 +4,7 @@ import {
 import { ScreenSlots } from '../../../shared/interface/ScreenSlots'
 import { RowTitle, RowPreview } from '../../../shared/interface/RowParts'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useSectionFeatures } from '../../../../providers/useSectionFeatures'
 import { useState, type ComponentPropsWithoutRef } from 'react'
 
 import { useTranslation } from 'react-i18next'
@@ -185,7 +186,7 @@ export const AgentConversationList = ({
   const ticketsOnly = shape?.kind === 'tickets'
 
   // Exchanges with other agents are conversations too; one project's ticket work is not.
-  const withExchanges = roomId === null && !ticketsOnly
+  const withExchanges = useSectionFeatures().enabled('admin') && roomId === null && !ticketsOnly
   const communications = useAgentCommunications(agentId, {
     enabled: withExchanges, pageSize, search,
   })

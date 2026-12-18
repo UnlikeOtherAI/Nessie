@@ -45,8 +45,9 @@ export const NATIVE_CREATION_OPTIONS: NativeCreationOption[] = [
  * only the admin knows (`nessie:creation-options`); an admin that never says so
  * predates the row and would ignore it, so it stays hidden.
  */
-export const visibleNativeCreationOptions = (offersTicket: boolean): NativeCreationOption[] =>
-  NATIVE_CREATION_OPTIONS.filter((option) => option.action !== 'ticket' || offersTicket)
+export const visibleNativeCreationOptions = (offersTicket: boolean, offersProject = true): NativeCreationOption[] =>
+  NATIVE_CREATION_OPTIONS.filter(({ action }) =>
+    (action !== 'ticket' || offersTicket) && (action !== 'project' || offersProject))
 
 export type NativeCreationOptionColors = {
   glyph: string

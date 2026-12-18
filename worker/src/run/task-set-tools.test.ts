@@ -58,6 +58,7 @@ test('task-set result chunks reconstruct a large result through the real authori
       organizationMember: { findFirst: async () => ({ id: userId }) },
       user: { findUnique: async () => ({ uoaSub: null }) },
       team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+      guestSetup: { count: async () => 0 },
       channelMember: { findMany: async () => [] }, teamMember: { findMany: async () => [] },
       projectMember: { findMany: async () => [] }, agent: { findMany: async () => [] },
       knowledgeSpace: { findMany: async () => [] },

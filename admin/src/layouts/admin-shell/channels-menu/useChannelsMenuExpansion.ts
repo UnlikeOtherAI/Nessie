@@ -12,6 +12,7 @@ import { getCookie, getStoredJson, setCookie, setStoredJson } from '../../../lib
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import { notifyMutationError } from '../../../providers/ToastProvider'
+import { useSectionFeatures } from '../../../providers/useSectionFeatures'
 import type { RevealedChannel, SidebarProject } from '../types'
 import {
   COLLAPSED_PROJECT_IDS_COOKIE,
@@ -86,8 +87,9 @@ export const useChannelsMenuExpansion = ({
   const personalSettingsPath = usePersonalSettingsPath()
   const inboxUnreadQuery = useChannelsInboxUnread()
   const markInboxRead = useMarkChannelsInboxRead()
-  const mailAccountsQuery = useConnectedMailAccounts()
-  const mailSummaryQuery = useConnectedMailSummary()
+  const mailAllowed = useSectionFeatures().enabled('comms')
+  const mailAccountsQuery = useConnectedMailAccounts(mailAllowed)
+  const mailSummaryQuery = useConnectedMailSummary(mailAllowed)
 
   const [collapsedProjectIds, setCollapsedProjectIds] = useState(() =>
     parseCollapsedProjectIds(getCookie(COLLAPSED_PROJECT_IDS_COOKIE)))

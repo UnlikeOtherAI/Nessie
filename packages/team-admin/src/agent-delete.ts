@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentWorkingInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { agentWorkingInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { AGENT_EDIT_AUTHORITY_ERROR_CODES, AgentEditAuthorityError, assertAgentEditAuthority, resolveAgentEditAuthority, type AgentEditAuthorityErrorCode } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { recordKnowledgeChange } from '@nessie/knowledge'
@@ -43,7 +43,7 @@ export const resolveAgentDeletion = async (
     where: {
       id: agentId,
       organizationId: actorContext.tenant.organizationId,
-      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actorContext.tenant))],
+      AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actorContext.tenant), teamViewerOf(actorContext))],
     },
     select: {
       deletedAt: true, id: true, organizationId: true, ownerUserId: true,
@@ -74,7 +74,7 @@ export const deleteAgent = async (
       where: {
         id: agent.id, organizationId: actorContext.tenant.organizationId, deletedAt: null,
         ownerUserId: agent.ownerUserId, visibility: agent.visibility, systemManaged: agent.systemManaged,
-        AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actorContext.tenant))],
+        AND: [agentWorkingInTeamWhere(selectedTeamIdOf(actorContext.tenant), teamViewerOf(actorContext))],
       },
       data: { deletedAt: now, name: 'Retired Agent', avatarAttachmentId: null, avatarBackgroundColor: null },
     })
