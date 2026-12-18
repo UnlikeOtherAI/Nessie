@@ -133,7 +133,8 @@ test('agent_list gives an owner unbound agents too, and narrows on a named one',
   // one additional route: every agent of the run's team, bound or not.
   assert.ok(
     where.OR.some(
-      (branch) => JSON.stringify(branch) === JSON.stringify({ systemManaged: false, AND: [agentInTeamWhere(TEAM_ID, USER_ID)] }),
+      (branch) => JSON.stringify(branch)
+        === JSON.stringify({ systemManaged: false, AND: [agentInTeamWhere(TEAM_ID, USER_ID)] }),
     ),
     'an owner still reaches unbound agents of the team',
   )

@@ -127,7 +127,8 @@ dbTest('live UOA roles and selected-team membership control a bound credential',
     }
     const externalOrganizationId = identity.organizationId
     const { organizationId, teamId, userId } = seeded
-    assert.equal(await admitsUoaSelectedTeam(prisma, { organizationId, externalOrganizationId, userId }, allowed), false)
+    assert.equal(await admitsUoaSelectedTeam(prisma,
+      { organizationId, externalOrganizationId, userId }, allowed), false)
     assert.equal(await admitsUoaSelectedTeam(prisma, { externalOrganizationId, teamId, userId,
       organizationId: '00000000-0000-4000-8000-000000000001' }, allowed), false)
     await prisma.team.update({ where: { id: seeded.teamId }, data: { systemManaged: true } })
