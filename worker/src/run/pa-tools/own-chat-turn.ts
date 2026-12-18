@@ -32,8 +32,8 @@ import { isPersonsOwnTurn, loadTurnMessages } from '../project-operator-admissio
  * connected over MCP) sends for the person counts as theirs: the person gave
  * the app the right to write in their conversations, the message carries
  * their authorship, and the run it starts acts as them. The app's credential,
- * which the message's own receipt keeps through a Restart, is for the audit
- * rows, not a refusal.
+ * which each message's own receipt keeps through a Restart, is for the audit
+ * rows alone: it admits and refuses nothing.
  *
  * A Clients email request (`clientsEmailRequest`) is no chat message, whoever
  * sent it: an app allowed to work in Clients alone sends it in the person's
@@ -66,6 +66,8 @@ export type TurnChainRow = {
   deliveryThreadId: string | null
   /** The connected app whose message the delivery admitted. */
   deliveryAgentCredentialId: string | null
+  /** The connected app of the latest message drained or steered into this run that an app sent. */
+  drainedAgentCredentialId: string | null
 }
 
 /** Restarts and Continues stack; a lineage deeper than this is not a person's turn. */
@@ -76,11 +78,13 @@ export const readTurnChain = (db: Db, runId: string): Promise<TurnChainRow[]> =>
   WITH RECURSIVE chain AS (
     SELECT r.id, r.agent_id, r.thread_id, r.trigger_message_id, r.trigger_id, r.trigger_delivery_id,
       r.restart_of_run_id, r.continuation_of_run_id, r.principal_user_id, r.drained_message_ids,
+      r.drained_trigger_delivery_ids,
       1 AS depth, ARRAY[r.id] AS path, false AS cycle
     FROM runs r WHERE r.id = ${runId}::uuid
     UNION ALL
     SELECT p.id, p.agent_id, p.thread_id, p.trigger_message_id, p.trigger_id, p.trigger_delivery_id,
       p.restart_of_run_id, p.continuation_of_run_id, p.principal_user_id, p.drained_message_ids,
+      p.drained_trigger_delivery_ids,
       chain.depth + 1, chain.path || p.id, p.id = ANY(chain.path)
     FROM chain JOIN runs p ON p.id = COALESCE(chain.restart_of_run_id, chain.continuation_of_run_id)
     WHERE NOT chain.cycle AND chain.depth < ${MAX_LINEAGE}
@@ -93,7 +97,12 @@ export const readTurnChain = (db: Db, runId: string): Promise<TurnChainRow[]> =>
     d.source AS "deliverySource", d.status::text AS "deliveryStatus", d.trigger_id::text AS "deliveryTriggerId",
     d.payload->>'kind' AS "deliveryKind", d.payload->>'subjectId' AS "deliverySubjectId",
     d.payload->>'actorId' AS "deliveryActorId", d.payload->>'threadId' AS "deliveryThreadId",
-    d.payload->>'agentCredentialId' AS "deliveryAgentCredentialId"
+    d.payload->>'agentCredentialId' AS "deliveryAgentCredentialId",
+    (SELECT t.payload->>'agentCredentialId' FROM agent_trigger_deliveries t
+      WHERE t.id = ANY(chain.drained_trigger_delivery_ids) AND t.source = 'explicit_human_start'
+        AND t.payload->>'kind' = 'conversation_message' AND t.payload->>'agentCredentialId' IS NOT NULL
+      ORDER BY t.created_at DESC, array_position(chain.drained_trigger_delivery_ids, t.id) DESC
+      LIMIT 1) AS "drainedAgentCredentialId"
   FROM chain LEFT JOIN agent_trigger_deliveries d ON d.id = chain.trigger_delivery_id
   ORDER BY chain.depth`)
 
@@ -136,6 +145,16 @@ export const turnLeadsToOwnMessage = (
   return false
 }
 
+/**
+ * The connected app an audit row names: the one that sent the latest message
+ * drained or steered into the turn (the runs of a lineage follow each other,
+ * so the nearest one's is the latest), else the one whose message the turn
+ * answers.
+ */
+const agentCredentialOf = (chain: readonly TurnChainRow[]): string | null =>
+  chain.find((row) => row.drainedAgentCredentialId !== null)?.drainedAgentCredentialId
+  ?? chain.at(-1)?.deliveryAgentCredentialId ?? null
+
 export type OwnChatTurn =
   | {
     kind: 'own'
@@ -145,7 +164,7 @@ export type OwnChatTurn =
     thoughtsTaken: number
     /** The reply anchor stored on the run row. */
     storedAnchor: string | null
-    /** The connected app to name in an audit row: the one whose message this turn answers, or the run's own. */
+    /** The connected app to name in an audit row (`agentCredentialOf`), or the run's own. */
     agentCredentialId: string | undefined
   }
   /** Not the person's own live chat turn. */
@@ -194,5 +213,5 @@ export const personsOwnChatTurn = async (
     where: { runId: { in: runIds }, takenAt: { not: null } },
   })
   return { kind: 'own', messageIds, thoughtsTaken, storedAnchor: run.replyRootMessageId,
-    agentCredentialId: chain.at(-1)?.deliveryAgentCredentialId ?? actionContext.agentCredentialId }
+    agentCredentialId: agentCredentialOf(chain) ?? actionContext.agentCredentialId }
 }

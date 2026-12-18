@@ -67,6 +67,7 @@ const chainRow = (row: NonNullable<Overrides['runRow']>, drainedMessageIds: stri
   principalUserId: null, drainedMessageIds, cycle: false, deliverySource: 'explicit_human_start',
   deliveryStatus: 'delivered', deliveryTriggerId: MANUAL_TRIGGER, deliveryKind: 'conversation_message',
   deliverySubjectId: MESSAGE, deliveryActorId: PERSON, deliveryThreadId: THREAD, deliveryAgentCredentialId: null,
+  drainedAgentCredentialId: null,
 })
 
 const contextFor = (overrides: Overrides = {}) => {

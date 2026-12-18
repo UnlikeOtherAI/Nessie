@@ -434,7 +434,8 @@ now, and writes nothing. The same key with other input is refused: REST answers 
 waits for the organisation's audit lock while it holds the triggers' or the work's rows, which
 deleting an agent takes the other way round; a row that cannot be written is logged and the move or
 answer stands. Both rows name the credential of the connected app whose message asked, if one did,
-and still do when the person restarts that run (the message's own receipt keeps it).
+and still do when the person restarts that run (each message's own receipt keeps it). When an app's
+message was drained or steered into the turn, the latest such message's app is the one named.
 
 **Realtime.** The admin no longer refetches every conversation list on every `message.new`. The
 server publishes the content-free `conversation.updated` on the DM's channel scope, once and after

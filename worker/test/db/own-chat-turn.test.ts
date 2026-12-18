@@ -142,6 +142,54 @@ withSeed('a Restart the person pressed keeps the connected app\'s name in the st
   }
 })
 
+withSeed('a connected app\'s message steered into the person\'s own turn is named in the move\'s audit row, the latest '
+  + 'one first and through a Restart, and decides nothing else', async (prisma, s) => {
+  const { card } = await startedWork(prisma, s, new Set(), 'Staging deploy')
+  const dm = card.room
+  const binding = await prisma.agentConversationBinding.findFirstOrThrow({ where: { threadId: dm.threadId } })
+  /**
+   * A message (a connected app's, or one the person typed) steered into `turn`
+   * with its own receipt, as `claimSteeringMessages` records it. The receipt is
+   * chat ingress's, so it comes from a turn of its own, which takes no part.
+   */
+  const steerWithReceipt = async (turn: Turn, agentCredentialId: string | undefined) => {
+    const sent = await typedTurn(prisma, s, dm, { words: 'and move its updates out', rootMessageId: card.id,
+      agentCredentialId })
+    const { triggerDeliveryId } = await prisma.run.findUniqueOrThrow({ where: { id: sent.runId } })
+    await prisma.run.update({ where: { id: turn.runId },
+      data: { drainedTriggerDeliveryIds: { push: triggerDeliveryId! } } })
+    await steerInto(prisma, turn.runId, sent.messageId)
+  }
+  const named = async (turn: Turn) => {
+    assert.equal(await verdict(turn), 'own')
+    assert.match((await moveUpdates(prisma, turn, { to: 'new', sources: [binding.id] })).outputPreview,
+      /^Moved to a new conversation/)
+    const row = await prisma.auditLog.findFirstOrThrow({ where: { organizationId: s.organizationId,
+      action: 'conversation.updates_moved' }, orderBy: { createdAt: 'desc' } })
+    const { agentCredentialId, via } = row.metadata as Record<string, unknown>
+    return [agentCredentialId, via]
+  }
+  const typed = (agentCredentialId?: string) =>
+    typedTurn(prisma, s, dm, { words: 'staging', rootMessageId: card.id, agentCredentialId })
+  const [root, first, latest] = [randomUUID(), randomUUID(), randomUUID()]
+
+  const own = await typed()
+  await steerWithReceipt(own, first)
+  assert.deepEqual(await named(own), [first, 'mcp_agent_credential'], 'the person typed the turn; the app asked')
+
+  const appTurn = await typed(root)
+  await steerWithReceipt(appTurn, undefined)
+  assert.deepEqual(await named(appTurn), [root, 'mcp_agent_credential'], 'a message the person typed names no app')
+  const both = await typed(root)
+  await steerWithReceipt(both, first)
+  await steerWithReceipt(both, latest)
+  await steerWithReceipt(both, undefined)
+  const restarted = await restartOf(prisma, s, both, s.editorId)
+  await prisma.task.create({ data: { agentId: dm.agentId, organizationId: s.organizationId, runId: restarted.runId,
+    title: 'restarted' } })
+  assert.deepEqual(await named(restarted), [latest, 'mcp_agent_credential'])
+})
+
 withSeed('a request sent from Clients in the person\'s name is not their chat turn, as the turn\'s own message or '
   + 'drained into it, whatever the marker holds', async (prisma, s) => {
   const { work, card } = await startedWork(prisma, s, new Set(), 'Staging deploy')
