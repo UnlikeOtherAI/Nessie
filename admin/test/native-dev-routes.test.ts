@@ -55,7 +55,8 @@ test('the page and the iOS build use the same screen names and addresses', () =>
   const patterns = [...swift.matchAll(/\(\.(\w+), "(\/[^"]+)"\)/g)]
     .map(match => ({ section: match[1]!, path: match[2]! }))
   assert.equal(patterns.length, NATIVE_DEV_ROUTES.length)
-  const router = readFileSync(join(import.meta.dirname, '../src/router.tsx'), 'utf8')
+  // Dev's routes are declared in their own module, which `router.tsx` spreads into the route table.
+  const router = readFileSync(join(import.meta.dirname, '../src/router-dev-routes.tsx'), 'utf8')
   for (const { section, path } of patterns) {
     // The app's `:name` segments are the router's own, so an address the router drops cannot stay native.
     assert.equal(nativeDevSectionOf(path.replace(/:\w+/g, id), true), section, path)
