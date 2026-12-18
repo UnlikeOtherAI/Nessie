@@ -190,6 +190,13 @@ MSI, reads the MSI's real ProductVersion/ProductCode, generates the WinGet
 manifests and runs `winget validate` for stable release tags. Edge publication
 keeps its existing behavior and never submits a stable WinGet package.
 
+Give every build that leaves the build machine its own version, test installs
+included. Windows Installer does not replace an equal version: setup of a second
+1.1.28 kept the old programs beside the new manifest, refused at
+`SecureServiceStateRoot` and rolled back with 1603. After any 1603, remove the
+`\Program Files\Nessie Executor\` pairs from `PendingFileRenameOperations`
+(export the key first), or the next restart deletes the installed files.
+
 ## Publish an approved production candidate
 
 Package publication is an explicit operator action, separate from merging
@@ -249,10 +256,18 @@ automatically, and all pairing state survives ordinary uninstall.
 
 ## Permanent public download links
 
-For the website and README, each stable GitHub release also carries identical-byte
-`Nessie-Computer-macOS-Apple-Silicon.dmg` and `Nessie-Computer-Windows-x64.msi` assets
-and matching `.sha256` files. Mark a verified, non-prerelease version as latest
-only after uploading and checking those aliases. Human download links use
+For the website, README and the 41 installation guides, each stable GitHub release
+also carries these identical-byte assets, each with a matching `.sha256` file:
+
+- `Nessie-Computer-macOS-Apple-Silicon.dmg`
+- `Nessie-Computer-Windows-x64.msi`
+- `Nessie-Computer-Linux-x64.deb` and `Nessie-Computer-Linux-x64.rpm`, each with its `.asc`
+- `Nessie-Computer-Linux-signing-key.asc`
+
+GitHub releases in this repository are immutable: nothing can be added after
+publication. Create the release as a draft, upload every platform, check the
+files, then publish it as latest. A release without the Linux files breaks every
+Linux link until the next one, as 1.1.26 did. Human download links use
 `https://github.com/UnlikeOtherAI/nessie-computer/releases/latest/download/<name>`.
 GitHub redirects to a versioned release. Updaters and package-manager manifests
 keep immutable versioned URLs and hashes. Never replace an existing release asset.
