@@ -36,7 +36,7 @@ const fixture = async (t: test.TestContext) => {
   await prisma.channel.update({ where: { id: channelId }, data: { visibility: 'private' } })
   const makeAgent = async () => {
     const agent = await prisma.agent.create({ data: {
-      name: 'Scout', organizationId, projectId, teamId, visibility: 'team',
+      name: `Scout ${randomUUID().slice(0, 8)}`, organizationId, projectId, teamId, visibility: 'team',
     } })
     await prisma.agentBinding.create({ data: { agentId: agent.id, channelId } })
     return agent
@@ -85,7 +85,7 @@ databaseTest('simultaneous opener POSTs return one exact message, with one wake 
   const send = f.client()
   const retry = f.client()
   const body = { ...opener(), channelId: f.seed.channelId }
-  const responses = await Promise.all([send(body), retry(body)])
+  const responses = await Promise.all([send(body), retry({ ...body, channelId: body.channelId.toUpperCase() })])
   assert.deepEqual(responses.map(r => r.statusCode).sort(), [200, 201], responses.map(r => r.body).join('\n'))
   const [thread, ...extra] = await f.threads()
   assert.ok(thread)
@@ -228,6 +228,9 @@ databaseTest('unbinding after resolving the agent rolls the message and wake bac
   const replay = await f.client()(body)
   assert.equal(replay.statusCode, 200, replay.body)
   assert.equal(replay.json().data.message.id, message.id)
+  await f.prisma.message.update({ where: { id: message.id }, data: { deletedAt: new Date() } })
+  assert.equal((await f.client()(body)).statusCode, 404)
+  assert.equal((await f.receipts())[0]?.messageId, message.id)
 })
 
 databaseTest('replay checks current room membership, binding, archive status and agent access before disclosing a receipt', async t => {
@@ -246,6 +249,9 @@ databaseTest('replay checks current room membership, binding, archive status and
   await f.prisma.channel.update({ where: { id: channelId }, data: { archivedAt: new Date() } })
   assert.equal((await send(body)).statusCode, 404)
   await f.prisma.channel.update({ where: { id: channelId }, data: { archivedAt: null } })
+  await f.prisma.channel.update({ where: { id: channelId }, data: { deletedAt: new Date() } })
+  assert.equal((await send(body)).statusCode, 404)
+  await f.prisma.channel.update({ where: { id: channelId }, data: { deletedAt: null } })
   const binding = { channelId, agentId: f.agent.id }
   await f.prisma.agentBinding.deleteMany({ where: binding })
   assert.equal((await send(body)).statusCode, 404)

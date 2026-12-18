@@ -60,7 +60,7 @@ const openingRequest = (input: StartAgentConversationInput) => {
     },
     // Omitting a room is distinct from naming the room the server would choose.
     inputHash: createHash('sha256').update(stableStringify({
-      channelId: input.channelId ?? null, title: input.title?.trim() || null, message: input.message,
+      channelId: input.channelId?.toLowerCase() ?? null, title: input.title?.trim() || null, message: input.message,
     })).digest('hex'),
   }
 }

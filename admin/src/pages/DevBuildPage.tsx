@@ -11,6 +11,7 @@ import { Notice } from '../components/primitives/Notice'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { PageBody, PageFooter, Section } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { conversationRequestRefused } from '../facades/agents/conversations/conversation-retry'
 import { useStartAgentConversation } from '../facades/agents/hooks'
 import { useBuildReport, useStopBuild } from '../facades/dev/builds'
 import { usePersonalAssistantBootstrap } from '../facades/personal-assistant/hooks'
@@ -145,7 +146,10 @@ const BuildDetail = ({ id }: { id: string }) => {
       })
       request.current = null
       void open(conversationPath(started.conversation))
-    } catch { fail(true) }
+    } catch (error) {
+      if (conversationRequestRefused(error)) request.current = null
+      fail(true)
+    }
   }
   const stopLabel = (item: DevBuild) => t(item.subscription ? 'build.detach'
     : item.phase === 'queued' ? 'build.remove' : 'build.stop')

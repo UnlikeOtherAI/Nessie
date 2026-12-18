@@ -126,20 +126,29 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   assert.deepEqual(foreignActivity.json().data, [])
 
   // Nobody answers for email access now: the rule's author hears so, and to anyone else the rule is still absent.
-  const own = { agentId: pa.id, id: canonical.id as string }
+  // A canonical emailSource watch has a separate reader. Exercise the stored
+  // mailboxRouting rules used by mail automations for both kinds of agent.
   const { organizationId, team, users, agentShared } = h.ids
   const { projectId } = await prisma.team.findUniqueOrThrow({ where: { id: team } })
   const dm = await ensureSharedAgentDm(prisma, {
     agentId: agentShared, agentName: 'Scout', organizationId, teamId: team, projectId, userId: users.member,
   })
-  const makeRule = (userId: string) => prisma.agentTrigger.create({ data: {
-    agentId: agentShared, type: 'event', targetChannelId: dm,
-    config: { createdByUserId: userId, mailboxRouting: {
-      accountId: h.ids.mailboxPersonal, teamId: team, source: 'mailbox',
-    } },
+  const otherMailbox = await prisma.mailboxConnection.create({ data: {
+    organizationId, address: 'other@example.test', username: 'other@example.test', status: 'active',
+    createdByUserId: users.other, ownerUserId: users.other, label: 'Other',
+    imapHost: 'imap.example.test', smtpHost: 'smtp.example.test', smtpPort: 587, imapPort: 993,
   } })
-  const shared = await makeRule(users.member)
-  const unrelated = await makeRule(users.other)
+  const makeRule = (userId: string, accountId: string, agentId = agentShared, targetChannelId = dm) =>
+    prisma.agentTrigger.create({ data: {
+      agentId, type: 'event', targetChannelId,
+      config: { createdByUserId: userId, authorUserId: userId, mailboxRouting: { accountId, teamId: team, source: 'mailbox' } },
+    } })
+  const personal = await makeRule(users.member, h.ids.mailboxPersonal, pa.id, home.channelId)
+  const own = { agentId: pa.id, id: personal.id }
+  const shared = await makeRule(users.member, h.ids.mailboxPersonal)
+  const unrelated = await makeRule(users.other, otherMailbox.id)
+  const ordinary = await prisma.agentTrigger.create({ data: { type: 'scheduled', agentId: agentShared,
+    targetChannelId: dm, config: { createdByUserId: users.member, authorUserId: users.member } } })
   const onShared = { agentId: agentShared, id: shared.id }
   const externalOrgId = 'org-' + organizationId
   const externalTeamId = 'team-' + team
@@ -186,10 +195,14 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   await reachWithAuthorityDown(users.other)
   await reachWithAuthorityDown(users.member)
   const page = (id: string) => h.app.inject({ method: 'GET', url: '/api/v1/workflows/triggers/' + id })
-  assert.equal((await page(unrelated.id)).statusCode, 404)
-  assert.equal((await page(shared.id)).statusCode, 503)
+  for (const suffix of ['', '/history']) {
+    const readable = await page(ordinary.id + suffix)
+    assert.equal(readable.statusCode, 200, readable.body)
+    assert.equal((await page(unrelated.id + suffix)).statusCode, 404)
+    assert.equal((await page(shared.id + suffix)).statusCode, 503)
+  }
   // On any agent, whose mailbox a rule reads is known without that authority.
-  const stored = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: canonical.id } })
+  const stored = personal
   const mailboxFor = (userId: string) => mailRoutingRuleMailbox(prisma,
     { organizationId: h.ids.organizationId, teamId: h.ids.team, userId }, stored)
   assert.equal((await mailboxFor(h.ids.users.member))?.accountId, h.ids.mailboxPersonal)

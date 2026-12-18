@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ConnectedMailSource } from '@nessie/schemas'
 import { focusComposerState } from '../../../facades/agents/conversations/conversation-intent'
+import { conversationRequestRefused } from '../../../facades/agents/conversations/conversation-retry'
 import { useStartAgentConversation } from '../../../facades/agents/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import {
@@ -67,6 +68,7 @@ const MailAgentAssistantPanel = ({ context }: { context: MailHelpRailContext }) 
       attempt.current = null
       void openRoute(conversationPath(started.conversation), { state: focusComposerState() })
     } catch (err) {
+      if (conversationRequestRefused(err)) attempt.current = null
       setError(formErrorMessage(err, t('help.assistantFailed')))
     }
   }

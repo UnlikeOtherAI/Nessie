@@ -10,7 +10,7 @@
  * (`rename-conversation.ts`), so both can be pinned without a DOM.
  */
 
-import { ApiClientError } from '@nessie/client-core'
+import { conversationRequestRefused } from '../../../facades/agents/conversations/conversation-retry'
 import { MoveConversationUpdatesResultSchema, type MoveConversationUpdatesResult } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -95,9 +95,6 @@ const REFUSAL_KEYS: Record<string, string> = {
   THREAD_NOT_FOUND: 'child.move.notFound',
 }
 
-/** Session renewal, a timeout or a busy server can all be retried with the same key. */
-const RETRYABLE_STATUSES = new Set([401, 408, 429])
-
 /**
  * What the header says when the move did not happen. A 4xx is a refusal the
  * same request would meet again, so it ends the press; a 429, a 5xx and a
@@ -107,8 +104,7 @@ export const conversationMoveNotice = (
   error: unknown,
   t: (key: string) => string,
 ): Exclude<ConversationMoveNotice, { kind: 'pending' }> => {
-  if (error instanceof ApiClientError && error.status >= 400 && error.status < 500
-    && !RETRYABLE_STATUSES.has(error.status)) {
+  if (conversationRequestRefused(error)) {
     const key = error.code ? REFUSAL_KEYS[error.code] : undefined
     return { kind: 'refused', message: key ? t(key) : formErrorMessage(error, t('child.move.failed')) }
   }
