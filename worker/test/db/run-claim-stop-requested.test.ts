@@ -8,6 +8,7 @@ import { runDatabaseTest } from './support.js'
 // `executeRunJob`: the run ends `cancelled` with the Stop notice, and the model
 // is never asked — including a takeover of a silent executor, which before the
 // compare-and-set claim resumed the run first and only then noticed the Stop.
+// Nor does one whose trigger was paused between its claim and its first step.
 //
 // Model config must be in place before any worker module loads, which is why
 // every worker import below is dynamic and the mock server is started first.
@@ -62,6 +63,8 @@ const withSeededRun = async (
   state: string,
   check: (harnessed: Harness, seeded: { runId: string; taskId: string; threadId: string }) => Promise<void>,
   values: unknown[] = [],
+  /** Runs before the job, and answers with what happens once the run is claimed and announced. */
+  arrange?: (harnessed: Harness, seeded: { agentId: string; runId: string }) => Promise<() => Promise<void>>,
 ): Promise<void> => {
   const harnessed = await useHarness()
   const { pipeline } = harnessed
@@ -69,8 +72,17 @@ const withSeededRun = async (
   const seeded = await harnessed.harnessModule.seedRun(pipeline.prisma, scope, 'Please do the thing.')
   try {
     await pipeline.pool.query(`UPDATE runs SET ${state} WHERE id = $1::uuid`, [seeded.runId, ...values])
+    const onStart = await arrange?.(harnessed, { agentId: scope.agentId, runId: seeded.runId })
+    const realtimeTransport = new Proxy(pipeline.deps.realtimeTransport, { get: (target, key) => {
+      const value: unknown = Reflect.get(target, key)
+      if (typeof value !== 'function') return value
+      return key !== 'publishSse' ? value.bind(target) : async (...args: unknown[]) => {
+        if (args[1] === 'stream.start') await onStart?.()
+        return Reflect.apply(value, target, args)
+      }
+    } })
     const before = requests(harnessed)
-    await harnessed.runJob.executeRunJob(pipeline.deps, seeded.payload, { attempt: 1, maxAttempts: 3 })
+    await harnessed.runJob.executeRunJob({ ...pipeline.deps, realtimeTransport }, seeded.payload, { attempt: 1, maxAttempts: 3 })
     assert.equal(requests(harnessed), before, 'the model was never asked')
     await check(harnessed, seeded)
   } finally {
@@ -110,6 +122,27 @@ runDatabaseTest('a Stop-requested run a live executor holds is left to that exec
       assert.deepEqual(await runState(harnessed, seeded.runId), { executorToken: holder, status: 'running' })
       assert.equal(await stopNotices(harnessed, seeded.threadId), 0)
     }, [holder])
+})
+
+runDatabaseTest('a run whose trigger is paused once it is claimed, before anything ran, skips the wake it took', async () => {
+  let deliveryId = ''
+  let started = false
+  await withSeededRun('claim-trigger-paused', 'started_at = NULL', async (harnessed, seeded) => {
+    assert.ok(started, 'the run was claimed and announced')
+    assert.equal((await runState(harnessed, seeded.runId)).status, 'cancelled')
+    const delivery = await harnessed.pipeline.prisma.agentTriggerDelivery.findUniqueOrThrow({
+      where: { id: deliveryId }, select: { status: true, errorMessage: true } })
+    assert.deepEqual(delivery, { status: 'skipped', errorMessage: 'trigger_paused' })
+  }, [], async ({ pipeline: { prisma } }, { agentId, runId }) => {
+    const trigger = await prisma.agentTrigger.create({ data: { agentId, type: 'event', enabled: true, status: 'active' } })
+    deliveryId = (await prisma.agentTriggerDelivery.create({ data: { triggerId: trigger.id, source: 'mailbox.events',
+      dedupeKey: `event:${trigger.id}:wake`, status: 'delivered', payload: {} } })).id
+    await prisma.run.update({ where: { id: runId }, data: { drainedTriggerDeliveryIds: { push: deliveryId } } })
+    return async () => {
+      started = (await prisma.run.findUniqueOrThrow({ where: { id: runId } })).status === 'running'
+      await prisma.agentTrigger.update({ where: { id: trigger.id }, data: { enabled: false, status: 'paused' } })
+    }
+  })
 })
 
 runDatabaseTest('harness teardown', async () => {

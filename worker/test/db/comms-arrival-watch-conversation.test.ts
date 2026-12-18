@@ -367,6 +367,39 @@ runDatabaseTest('a resume leaves the wake another run took meanwhile to that run
   await stillInFlight(waiting.row.id)
 })
 
+runDatabaseTest('a resume and a drain that discard the same waiting wakes wait for each other, never in a circle', async (t) => {
+  const { prisma, agent, chat, watchFor, arrive, deliveriesOf, complete, keepChatBusy, scopeOf } = await seedWatches(t)
+  const watches = [await watchFor(false), await watchFor(false), await watchFor(false)]
+  const busy = await keepChatBusy()
+  await arrive(90)
+  const wakes = (await Promise.all(watches.map(async ({ row }) => (await deliveriesOf(row.id))[0]!)))
+    .sort((left, right) => left.id < right.id ? -1 : 1)
+  const [first, low, high] = [wakes[0]!, wakes[1]!, wakes[2]!]
+  for (const wake of wakes) await pauseAgentTrigger(prisma, scopeOf(wake.triggerId))
+  const waiting = (id: string) => ({ where: { triggerDeliveryId: id } })
+  const { principalUserId } = await prisma.runThreadPendingMessage.findFirstOrThrow(waiting(first.id))
+
+  // As a drain does: settle the delivery, then delete the message that carried it.
+  const resumed = await whileItWaits(prisma, (tx) => tx.runThreadPendingMessage.deleteMany(waiting(first.id)), (tx) =>
+    tx.agentTriggerDelivery.update({ where: { id: first.id }, data: { status: 'skipped', errorMessage: 'trigger_paused' } }),
+  () => resumeAgentTrigger(prisma, scopeOf(first.triggerId)))
+  assert.equal(resumed?.status, 'active')
+
+  // As anything that discards wakes does: their deliveries by id. The drain goes by id too, whichever waited first.
+  await prisma.$executeRaw`UPDATE run_thread_pending_messages SET seq = nextval('run_thread_pending_messages_seq_seq')
+    WHERE trigger_delivery_id = ${low.id}::uuid`
+  await complete(busy.id)
+  const lock = (id: string) => (tx: Prisma.TransactionClient) =>
+    tx.$queryRaw`SELECT id FROM agent_trigger_deliveries WHERE id = ${id}::uuid FOR NO KEY UPDATE`
+  assert.equal(await whileItWaits(prisma, lock(high.id), lock(low.id), () => drainPendingThreadMessages(prisma,
+    { agentId: agent.id, threadId: chat.id, ...(principalUserId ? { principalUserId } : {}) })), null)
+  for (const wake of wakes) {
+    assert.deepEqual((await deliveriesOf(wake.triggerId)).map(({ status, errorMessage }) => [status, errorMessage]),
+      [['skipped', 'trigger_paused']])
+    assert.equal(await prisma.runThreadPendingMessage.count(waiting(wake.id)), 0)
+  }
+})
+
 runDatabaseTest('a watch past its date whose wake still waits takes no place in the sweep from one that can end', async (t) => {
   const { prisma, expiry, watchFor, arrive, keepChatBusy, runOut, watchOf } = await seedWatches(t)
   const waiting = await watchFor(false)

@@ -32,6 +32,7 @@ import {
   readPendingRunAdmissions,
   settleStalePendingTriggerDeliveries,
 } from './independent-run-admission.js'
+import { lockSlotWakes } from './discarded-trigger-wakes.js'
 import { bindRetainedConversationMessages } from './conversation-message-admission.js'
 import { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
 import { enqueueRunExecution } from './queue.js'
@@ -165,16 +166,9 @@ export const drainPendingThreadMessages = async (
       return null
     }
 
-    // A mailbox disable takes an update lock on this standing trigger before
-    // discarding its pending wakes. Share the lock until the follow-up commits.
-    await tx.$queryRaw`
-      SELECT t.id FROM agent_triggers t
-      WHERE t.admitted_mailbox_id IS NOT NULL AND EXISTS (
-        SELECT 1 FROM run_thread_pending_messages p
-        WHERE p.trigger_id = t.id AND p.agent_id = ${input.agentId}::uuid
-          AND p.thread_id = ${input.threadId}::uuid
-      ) ORDER BY t.id FOR SHARE OF t
-    `
+    // Before any waiting row is written: a resume or a mailbox switched off
+    // discards these same wakes meanwhile.
+    await lockSlotWakes(tx, input)
 
     // Batch order is thread arrival order (the message's createdAt), not the
     // order concurrent decide jobs happened to record their pending markers;
