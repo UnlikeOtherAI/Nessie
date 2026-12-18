@@ -32,7 +32,7 @@ const settings = {authBaseUrl:'https://uoa.test',clientSecret:'test-secret',sour
   configUrl:'https://nessie.test/config',kid:'test',privateKeyPem}
 const payload = {ok:true,self_identity:{subject:identity.subject,display_name:'Current person',
   email:'current@example.com',avatar_image_url:'https://uoa.test/avatar'},org:{org_id:identity.organizationId,
-  org_role:'member',teams:[identity.teamId],team_directory:[{orgId:identity.organizationId,
+  org_role:'member',teams:[identity.teamId],team_roles:{[identity.teamId]:'member'},team_directory:[{orgId:identity.organizationId,
     teamId:identity.teamId,name:'Current team',orgName:'Current org',role:'admin'}],pending_invites:[]}}
 let authority: Awaited<ReturnType<typeof createUoaAssuranceFixture>>
 before(async () => {

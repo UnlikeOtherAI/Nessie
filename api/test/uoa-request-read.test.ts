@@ -393,6 +393,14 @@ test('selected-team admission requires an admitted exact binding, not local role
   team.organizationWide = true
   assert.equal(await admitsUoaSelectedTeam(prisma, input, { ...allowed, externalTeamIds: [] }), false)
   assert.equal(await admitsUoaSelectedTeam(prisma, input, { ...allowed, externalTeamIds: undefined }), false)
+  // A member of the organisation who is a guest in this exact team is not admitted to it,
+  // and neither is a team UOA listed without a role.
+  team.organizationWide = false
+  assert.equal(await admitsUoaSelectedTeam(prisma, input,
+    { ...allowed, role: 'member', teamRoles: { [identity.teamId]: 'guest' } }), false)
+  assert.equal(await admitsUoaSelectedTeam(prisma, input, { ...allowed, teamRoles: {} }), false)
+  assert.equal(await admitsUoaSelectedTeam(prisma, input,
+    { ...allowed, role: 'member', teamRoles: { [identity.teamId]: 'member' } }), true)
   assert.equal(await admitsUoaSelectedTeam(prisma, input, { ...allowed, externalTeamIds: [null] } as never), false)
 })
 

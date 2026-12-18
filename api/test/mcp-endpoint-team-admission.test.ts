@@ -130,7 +130,8 @@ const fixture = async (multipleTeams = false, avatarGrant = false) => {
     assuranceResolver: createUoaAssuranceResolver(prisma, encryptionKeyRing),
     request: { resolveHost: async () => ['93.184.216.34'], fetchImpl: async (url, init) => {
       if (url.pathname.endsWith('/renew')) {
-        return Response.json({ org: { org_id: 'uoa-org', org_role: 'member', teams: [grantRow.teamId] },
+        return Response.json({ org: { org_id: 'uoa-org', org_role: 'member', teams: [grantRow.teamId],
+          team_roles: { [grantRow.teamId]: 'member' } },
           idle_expires_at: grantRow.expiresAt.toISOString(), expires_at: grantRow.expiresAt.toISOString() })
       }
       assert.ok(init)

@@ -52,7 +52,7 @@ const deps = (role = 'member', status = 200) => ({
   },
   resolveHost: async () => ['8.8.8.8'] as never,
   fetchImpl: (async () => new Response(JSON.stringify({
-    org: { org_id: 'external-org', org_role: role, teams: ['external-team'] },
+    org: { org_id: 'external-org', org_role: role, teams: ['external-team'], team_roles: { 'external-team': role } },
   }), { status })) as never,
 })
 

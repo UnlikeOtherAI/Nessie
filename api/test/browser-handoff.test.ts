@@ -27,6 +27,7 @@ const depsFor = (options: Options = {}): BrowserHandoffDeps & { calls: string[] 
     if (options.unavailable) return json(503, {})
     if (url.pathname === '/org/me') {
       return json(200, { org: { org_id: 'org-acme', org_role: 'member', teams: teams.map(t => `team-${t}`),
+        team_roles: Object.fromEntries(teams.map(t => [`team-${t}`, 'member'])),
         team_directory: teams.map(t => ({ orgId: 'org-acme', teamId: `team-${t}`, name: t, orgName: 'Acme' })) } })
     }
     if (url.pathname === '/domain/organisations/resolve' && url.searchParams.get('org') === 'acme') {

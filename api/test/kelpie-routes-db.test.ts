@@ -38,7 +38,8 @@ dbTest('personal job summaries, reads and stop enforce requester, selected team 
       configUrl: 'https://api.example.test/config.jwt', kid: 'test',
       privateKeyPem: pair.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString() },
     fetchImpl: (async () => new Response(JSON.stringify({
-      org: { org_id: externalOrgId, org_role: 'member', teams: [externalTeamId] },
+      org: { org_id: externalOrgId, org_role: 'member', teams: [externalTeamId],
+        team_roles: { [externalTeamId]: 'member' } },
     }))) as never, resolveHost: async () => ['8.8.8.8'],
   })
   t.after(() => app.close())

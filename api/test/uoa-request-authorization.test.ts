@@ -57,7 +57,8 @@ test('page assistant admission resolves current session assurance through its ap
     const assertion = new Headers(init?.headers).get('x-uoa-subject-assertion')!
     const payload = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString())
     assert.equal(payload.assurance_ref, 'synthetic-assurance-proof')
-    return json({ org: { org_id: identity.organizationId, org_role: 'member', teams: [identity.teamId] } })
+    return json({ org: { org_id: identity.organizationId, org_role: 'member', teams: [identity.teamId],
+      team_roles: { [identity.teamId]: 'member' } } })
   }) as PinnedFetch)
   const authorize: typeof authorizeUoaRequest = (org, who, options) =>
     authorizeUoaRequest(org, who, { ...transport, ...options })
@@ -94,17 +95,15 @@ test('org demotion uses a new signed UOA read on the very next request', async (
     const headers = new Headers(init?.headers)
     assert.ok(headers.get('x-uoa-subject-assertion'))
     return json({ org: { org_id: 'org_acme', org_role: role, teams: ['team_one'],
-      team_roles: { team_one: 'admin', team_other: 'member' } } })
+      team_roles: { team_one: 'admin' } } })
   }) as PinnedFetch)
 
   assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), {
-    status: 'allowed', role: 'owner', teamRoles: { team_one: 'admin', team_other: 'member' },
-    externalTeamIds: ['team_one'],
+    status: 'allowed', role: 'owner', teamRoles: { team_one: 'admin' }, externalTeamIds: ['team_one'],
   })
   role = 'member'
   assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), {
-    status: 'allowed', role: 'member', teamRoles: { team_one: 'admin', team_other: 'member' },
-    externalTeamIds: ['team_one'],
+    status: 'allowed', role: 'member', teamRoles: { team_one: 'admin' }, externalTeamIds: ['team_one'],
   })
   assert.equal(calls, 2)
 })
@@ -167,11 +166,12 @@ test('an isolated UOA 500 recovers with a live read and a later revocation remai
   const deps = requestDeps(async () => {
     calls += 1
     return calls === 1 ? json({ code: 'CONFIG_FETCH_FAILED' }, 500)
-      : calls === 2 ? json({ org: { org_id: identity.organizationId, org_role: 'admin', teams: [identity.teamId] } })
+      : calls === 2 ? json({ org: { org_id: identity.organizationId, org_role: 'admin', teams: [identity.teamId],
+        team_roles: { [identity.teamId]: 'admin' } } })
         : json({ code: 'SUBJECT_REVOKED' }, 403)
   })
   assert.deepEqual(await authorizeUoaRequest(identity.organizationId, identity, deps), {
-    status: 'allowed', role: 'admin', teamRoles: {}, externalTeamIds: [identity.teamId],
+    status: 'allowed', role: 'admin', teamRoles: { [identity.teamId]: 'admin' }, externalTeamIds: [identity.teamId],
   })
   assert.deepEqual(await authorizeUoaRequest(identity.organizationId, identity, deps), {
     status: 'forbidden', authorityFailure: { kind: 'http', statusCode: 403, publicCode: 'SUBJECT_REVOKED' },
