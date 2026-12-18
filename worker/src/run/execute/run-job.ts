@@ -188,7 +188,7 @@ const runJobUnderFence = async (
     const claim = await claimAndStartRunJob(deps, payload, context, state, { handoffLocator, message })
     if (!claim) return
     if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) {
-      await cancelRunBeforeExecution(deps, context)
+      await cancelRunBeforeExecution(deps, context, { claimedUnstarted: claim.priorStatus === 'pending' })
       state.terminalOutcome = 'cancelled'
       return
     }

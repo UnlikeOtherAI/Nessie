@@ -137,8 +137,10 @@ The state a person sees is read from the watch alone (`arrivalWatchState`):
 `watching` otherwise, including while a wake is still deciding. Pausing is not
 ending: until its date a paused watch stays `watching`, its trigger status says
 Paused, and Resume brings it back. A wake the pause overtook, waiting behind a
-busy conversation or not yet started, is discarded by Resume and its delivery
-marked `skipped`, so it does not count as one that acted. `stop_watch` ends a watch whether or not it is paused.
+busy conversation or not yet started, is discarded by Resume, or by the worker
+when it picks the wake up before that, and its delivery marked `skipped`, so it
+does not count as one that acted (`packages/db/src/discarded-trigger-wakes.ts`).
+A wake a run has already taken keeps its delivery. `stop_watch` ends a watch whether or not it is paused.
 The trigger record carries the state as `watchState` (`trigger-core.ts`), just
 as it carries `done`.
 

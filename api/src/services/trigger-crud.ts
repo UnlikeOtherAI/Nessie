@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
+import { agentInTeamWhere, discardTriggerWakes, workflowInstallationInTeamWhere } from '@nessie/db'
 import { isJsonRecord, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { InternalEventScopeKindSchema, readSentryWebhookSettings, readRepositorySource, repositoryVerified, type AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -189,28 +189,6 @@ export const pauseAgentTrigger = async (
 }
 
 /**
- * The wakes a resume discards, settled as `skipped`: the deliveries waiting
- * behind a busy conversation and those whose run never started. Left
- * `delivered` with nothing to run, one reads as a wake that acted, which would
- * end a one-time arrival watch (`arrivalWakeSql`). Read before the waiting rows
- * and runs go. `settleStalePendingTriggerDeliveries` settles the same for one
- * waiting row, but never a delivery that has a run. One that any started run
- * took is history and stays as it is.
- */
-const skipDiscardedWakes = (tx: Prisma.TransactionClient, triggerId: string): Promise<number> =>
-  tx.$executeRaw(Prisma.sql`
-    UPDATE agent_trigger_deliveries d
-    SET status = 'skipped', next_retry_at = NULL, error_message = 'trigger_paused'
-    WHERE d.trigger_id = ${triggerId}::uuid AND d.status IN ('pending', 'delivered')
-      AND (EXISTS (SELECT 1 FROM run_thread_pending_messages p
-          WHERE p.trigger_id = d.trigger_id AND p.trigger_delivery_id = d.id)
-        OR EXISTS (SELECT 1 FROM runs r WHERE r.trigger_id = d.trigger_id AND r.status = 'pending'
-          AND (r.trigger_delivery_id = d.id OR r.drained_trigger_delivery_ids @> ARRAY[d.id])))
-      AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.trigger_delivery_id = d.id AND r.status <> 'pending')
-      AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.drained_trigger_delivery_ids @> ARRAY[d.id]
-        AND r.status <> 'pending')`)
-
-/**
  * Resume a paused or repaired trigger from a fresh cadence.
  *
  * Error recovery first proves that the target, agent and saved human are live
@@ -364,16 +342,7 @@ export const resumeAgentTrigger = async (
       where: { triggerId, status: 'failed' },
       data: { nextRetryAt: null },
     })
-    await skipDiscardedWakes(tx, triggerId)
-    await tx.task.updateMany({
-      where: { run: { triggerId, status: 'pending' } },
-      data: { status: 'cancelled' },
-    })
-    await tx.run.updateMany({
-      where: { triggerId, status: 'pending' },
-      data: { finishedAt: new Date(), status: 'cancelled' },
-    })
-    await tx.runThreadPendingMessage.deleteMany({ where: { triggerId } })
+    await discardTriggerWakes(tx, triggerId)
     if (configRecord.boardResearch) await enqueueBoardResearchDispatch(tx, {
       organizationId: scope.organizationId, triggerId, causeId: `resume:${existing.healthRevision}:${Date.now()}`,
     })

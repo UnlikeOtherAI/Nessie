@@ -6,6 +6,8 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   claimRunExecution,
   EXECUTOR_TAKEOVER_MS,
+  lockDiscardedRunWakes,
+  skipDiscardedWakes,
   type RunExecutionClaimOptions,
 } from '@nessie/db'
 import {
@@ -317,6 +319,25 @@ export const updateRunStatus = async (prisma: PrismaClient, runId: string, statu
   transport: PgRealtimeTransport | null): Promise<void> => {
   const persisted = await persistRunStatus(prisma, runId, status)
   await finishRunStatusEffects(prisma, runId, status, transport, persisted)
+}
+
+/**
+ * Cancel a run that executes nothing, with its task and the trigger deliveries
+ * that will never run (`lockDiscardedRunWakes`), in one transaction, so a
+ * one-time watch never sees its wake gone and still `delivered`.
+ */
+export const cancelUnexecutedRun = async (
+  prisma: PrismaClient, input: { runId: string; taskId: string; claimedUnstarted?: boolean },
+  transport: PgRealtimeTransport | null,
+): Promise<void> => {
+  const persisted = await prisma.$transaction(async (tx) => {
+    const deliveryIds = await lockDiscardedRunWakes(tx, input)
+    const written = await persistRunStatus(tx, input.runId, 'cancelled')
+    await tx.task.updateMany({ where: { id: input.taskId, runId: input.runId }, data: { status: 'cancelled' } })
+    await skipDiscardedWakes(tx, { runIds: [input.runId], deliveryIds })
+    return written
+  })
+  await finishRunStatusEffects(prisma, input.runId, 'cancelled', transport, persisted)
 }
 
 /** Park with the exact approval/checkpoint transaction; effects release the ambient fence only after commit. */

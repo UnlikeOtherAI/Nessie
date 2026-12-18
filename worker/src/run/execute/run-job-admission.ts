@@ -11,7 +11,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { resolveDeepWaterHandoffMarker, type DeepWaterHandoffMarker } from '../deepwater-handoff-metadata.js'
 import type { QueueAttempt } from '../tool-execution-errors.js'
 import { admitDelegationRun, failDelegationSetup } from '../delegation/admission.js'
-import { loadRunContext, updateRunStatus, updateTaskStatus } from './lifecycle.js'
+import { cancelUnexecutedRun, loadRunContext } from './lifecycle.js'
 import { publishRunUpdated, publishTaskUpdated } from './realtime.js'
 import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from './reply-placement.js'
 import { earlierThreadRoot, readOneOnOnePlan } from './one-on-one-plan.js'
@@ -34,9 +34,11 @@ import { revalidateChannelPolicyRun } from './channel-policy-admission.js'
 export const cancelRunBeforeExecution = async (
   deps: ExecutionDependencies,
   context: RunContext,
+  /** This execution claimed the run from `pending` and has run nothing of it. */
+  options: { claimedUnstarted?: boolean } = {},
 ): Promise<void> => {
-  await updateRunStatus(deps.prisma, context.run.id, 'cancelled', deps.realtimeTransport)
-  await updateTaskStatus(deps.prisma, context.task.id, 'cancelled')
+  await cancelUnexecutedRun(deps.prisma, { runId: context.run.id, taskId: context.task.id, ...options },
+    deps.realtimeTransport)
   await publishRunUpdated(deps.realtimeTransport, context, 'cancelled')
   await publishTaskUpdated(
     deps.realtimeTransport,
@@ -105,10 +107,7 @@ export const admitRunJob = async (
   }
   await assertHumanRunScope(deps.prisma, payload.runId, payload.actorContext)
   if (!await runHasCurrentStartOccurrence(deps.prisma, payload.runId)) {
-    await updateRunStatus(deps.prisma, payload.runId, 'cancelled', deps.realtimeTransport)
-    await deps.prisma.task.updateMany({
-      where: { runId: payload.runId, id: payload.taskId }, data: { status: 'cancelled' },
-    })
+    await cancelUnexecutedRun(deps.prisma, { runId: payload.runId, taskId: payload.taskId }, deps.realtimeTransport)
     return null
   }
   await deps.assertHumanAuthority?.()

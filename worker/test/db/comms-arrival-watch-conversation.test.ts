@@ -5,7 +5,9 @@ import type { TestContext } from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/comms-connect'
 import { drainPendingThreadMessages } from '@nessie/db'
-import { AuthorizedActionContextSchema, readArrivalWatch, TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
+import {
+  AuthorizedActionContextSchema, readArrivalWatch, RunExecuteJobPayloadSchema, TriggerEventDispatchJobPayloadSchema,
+} from '@nessie/schemas'
 import { ensurePersonalAssistantHome } from '@nessie/team-admin'
 import { listConversationSources, moveConversationUpdates } from '@nessie/team-admin/agent-source-conversation'
 
@@ -14,8 +16,11 @@ import { endArrivalWatchIfDue, sweepArrivalWatches } from '../../src/control/arr
 import { readArrivalWatchWakes } from '../../src/control/arrival-watch-gate.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { reattemptTriggerDelivery } from '../../src/control/trigger-retry-dispatch.js'
+import { admitRunJob } from '../../src/run/execute/run-job-admission.js'
+import type { ExecutionDependencies } from '../../src/run/execute/types.js'
 import { runStopWatchTool, runWatchForTool } from '../../src/run/watch-tools.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { whileItWaits } from '../../../packages/team-admin/test/agent-source-conversation-fixture.js'
 import { admitLocalActor, runDatabaseTest } from './support.js'
 
 /**
@@ -112,8 +117,17 @@ const seedWatches = async (t: TestContext) => {
   const watchOf = async (id: string) =>
     readArrivalWatch((await prisma.agentTrigger.findUniqueOrThrow({ where: { id } })).config)
   const expiry = { prisma, realtimeTransport: context.realtimeTransport }
+  const scopeOf = (triggerId: string) => ({ organizationId: organization.id, teamId: team.id, viewerUserId: user.id,
+    triggerId })
+  /** The worker picks the run's job up, as far as deciding whether there is a run to execute. */
+  const pickUp = async (runId: string) => {
+    const job = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+      payload: { path: ['runId'], equals: runId } } })
+    return admitRunJob({ prisma, realtimeTransport: null } as unknown as ExecutionDependencies,
+      RunExecuteJobPayloadSchema.parse(job.payload), { attempt: 1, maxAttempts: 3 })
+  }
   return { prisma, agent, home, chat, viewer, context, expiry, announced, watchFor, reporting, arrival, arrive,
-    deliveriesOf, runsOf, complete, answer, keepChatBusy, runOut, watchOf }
+    deliveriesOf, runsOf, complete, answer, keepChatBusy, runOut, watchOf, scopeOf, pickUp }
 }
 
 runDatabaseTest('a watch answers where it was asked, a repeating one in its own conversation, and ends where it reports', async (t) => {
@@ -228,11 +242,10 @@ runDatabaseTest('a wake waiting behind a busy conversation is in flight, and doe
 })
 
 runDatabaseTest('resuming a one-time watch discards the wake the pause overtook, and the watch goes on watching', async (t) => {
-  const { prisma, viewer, expiry, watchFor, arrive, deliveriesOf, runsOf, complete, keepChatBusy, watchOf,
+  const { prisma, expiry, watchFor, arrive, deliveriesOf, runsOf, complete, keepChatBusy, watchOf, scopeOf,
   } = await seedWatches(t)
   const { row } = await watchFor(false)
-  const scope = { organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
-    triggerId: row.id }
+  const scope = scopeOf(row.id)
   const pauseAndResume = async () => {
     assert.equal((await pauseAgentTrigger(prisma, scope))?.status, 'paused')
     assert.equal((await resumeAgentTrigger(prisma, scope))?.status, 'active')
@@ -263,6 +276,95 @@ runDatabaseTest('resuming a one-time watch discards the wake the pause overtook,
   await complete(ran.id)
   await pauseAndResume()
   assert.deepEqual((await deliveriesOf(row.id)).map((delivery) => delivery.status), ['skipped', 'skipped', 'delivered'])
+})
+
+runDatabaseTest('a wake the worker picks up during the pause is discarded with its run, and the watch goes on watching', async (t) => {
+  const { prisma, expiry, watchFor, arrive, deliveriesOf, runsOf, runOut, watchOf, scopeOf, pickUp,
+  } = await seedWatches(t)
+  const { row } = await watchFor(false)
+  await arrive(70)
+  const [overtaken] = await runsOf(row.id)
+  assert.ok(overtaken)
+  // Another watch's wake was drained into the same run: it never runs either.
+  const other = await watchFor(false)
+  const drained = await prisma.agentTriggerDelivery.create({ data: { triggerId: other.row.id, source: 'mailbox.events',
+    dedupeKey: `event:${other.row.id}:drained`, status: 'delivered', payload: {}, launchRevision:
+      (await prisma.agentTrigger.findUniqueOrThrow({ where: { id: other.row.id } })).launchRevision } })
+  await prisma.run.update({ where: { id: overtaken.id }, data: { drainedTriggerDeliveryIds: { push: drained.id } } })
+
+  assert.equal((await pauseAgentTrigger(prisma, scopeOf(row.id)))?.status, 'paused')
+  assert.equal(await pickUp(overtaken.id), null)
+  assert.deepEqual((await runsOf(row.id)).map((run) => run.status), ['cancelled'])
+  for (const id of [row.id, other.row.id]) {
+    assert.deepEqual((await deliveriesOf(id)).map(({ status, errorMessage }) => [status, errorMessage]),
+      [['skipped', 'trigger_paused']])
+    assert.deepEqual(await readArrivalWatchWakes(prisma, id), { inFlight: false, acted: false })
+  }
+
+  await prisma.agentTrigger.update({ where: { id: other.row.id }, data: { enabled: false } })
+
+  // Resumed, the next arrival wakes it, and only once.
+  assert.equal((await resumeAgentTrigger(prisma, scopeOf(row.id)))?.status, 'active')
+  await arrive(71)
+  await arrive(72)
+  assert.deepEqual((await runsOf(row.id)).map((run) => run.status), ['cancelled', 'pending'])
+
+  // Overtaken again and paused until its date: it ends, and nothing arrived.
+  const [, next] = await runsOf(row.id)
+  await pauseAgentTrigger(prisma, scopeOf(row.id))
+  assert.equal(await pickUp(next!.id), null)
+  await runOut(row.id)
+  await sweepArrivalWatches(expiry, { limit: 100 })
+  const ended = await watchOf(row.id)
+  assert.ok(ended?.endedAt)
+  assert.equal(ended.arrivedAt, undefined)
+})
+
+runDatabaseTest('a wake the person stopped counts as one that acted, also when the trigger is paused meanwhile', async (t) => {
+  const { prisma, watchFor, arrive, deliveriesOf, runsOf, scopeOf, pickUp } = await seedWatches(t)
+  const { row } = await watchFor(false)
+  await arrive(75)
+  const [run] = await runsOf(row.id)
+  assert.ok(run)
+  await prisma.run.update({ where: { id: run.id }, data: { cancelRequestedAt: new Date() } })
+  await pauseAgentTrigger(prisma, scopeOf(row.id))
+  assert.equal(await pickUp(run.id), null)
+  assert.deepEqual((await deliveriesOf(row.id)).map((delivery) => delivery.status), ['delivered'])
+  assert.deepEqual(await readArrivalWatchWakes(prisma, row.id), { inFlight: false, acted: true })
+})
+
+runDatabaseTest('a resume leaves the wake another run took meanwhile to that run', async (t) => {
+  const { prisma, watchFor, arrive, deliveriesOf, runsOf, complete, keepChatBusy, scopeOf } = await seedWatches(t)
+  const nothingMore = async () => undefined
+  const stillInFlight = async (triggerId: string) => {
+    assert.deepEqual((await deliveriesOf(triggerId)).map((delivery) => delivery.status), ['delivered'])
+    assert.deepEqual(await readArrivalWatchWakes(prisma, triggerId), { inFlight: true, acted: false })
+  }
+  // A worker claims the queued run while the resume is under way.
+  const claimed = await watchFor(false)
+  await arrive(80)
+  const [run] = await runsOf(claimed.row.id)
+  assert.ok(run)
+  const resumed = await whileItWaits(prisma, nothingMore, (tx) =>
+    tx.run.update({ where: { id: run.id }, data: { status: 'running', startedAt: new Date() } }),
+  () => resumeAgentTrigger(prisma, scopeOf(claimed.row.id)))
+  assert.equal(resumed?.status, 'active')
+  assert.deepEqual((await runsOf(claimed.row.id)).map((row) => row.status), ['running'])
+  await stillInFlight(claimed.row.id)
+  await complete(run.id)
+  await prisma.agentTrigger.update({ where: { id: claimed.row.id }, data: { enabled: false } })
+
+  // A chat turn takes the waiting kickoff while the resume is under way.
+  const waiting = await watchFor(false)
+  const busy = await keepChatBusy()
+  await arrive(81)
+  const [delivery] = await deliveriesOf(waiting.row.id)
+  assert.ok(delivery)
+  await whileItWaits(prisma, nothingMore, async (tx) => {
+    await tx.runThreadPendingMessage.deleteMany({ where: { triggerDeliveryId: delivery.id } })
+    await tx.run.update({ where: { id: busy.id }, data: { drainedTriggerDeliveryIds: { push: delivery.id } } })
+  }, () => resumeAgentTrigger(prisma, scopeOf(waiting.row.id)))
+  await stillInFlight(waiting.row.id)
 })
 
 runDatabaseTest('a watch past its date whose wake still waits takes no place in the sweep from one that can end', async (t) => {
@@ -333,8 +435,8 @@ runDatabaseTest('a watch paused or stopped on a problem stays until its date, th
   const { prisma, home, chat, expiry, announced, watchFor, reporting, runOut, watchOf } = await seedWatches(t)
   for (const status of ['paused', 'error', 'needs_reauthorization'] as const) {
     const { row } = await watchFor(false)
-    const enabled = status !== 'paused'
-    await prisma.agentTrigger.update({ where: { id: row.id }, data: { enabled, status } })
+    // Every one of them is switched off, as the pause and the health transition write it.
+    await prisma.agentTrigger.update({ where: { id: row.id }, data: { enabled: false, status } })
     announced.length = 0
     await sweepArrivalWatches(expiry, { limit: 100 })
     assert.deepEqual(await reporting(chat.id), [row.id], `${status}: before its date it can still be resumed or moved`)

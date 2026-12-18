@@ -133,9 +133,10 @@ export const rejection = async (prisma: PrismaClient, sql: Prisma.Sql): Promise<
  * queues on that, then takes the trigger's row too, as whoever locks in that
  * order does (`deleteAgent`: the agent, then its triggers). Work that held the
  * trigger while it waited would never let go of it, and work that never waits
- * fails here. Answers with what `start` came to once `hold` committed.
+ * fails here. `row` names the trigger, or takes another row instead. Answers with what `start` came to once `hold` committed.
  */
-export const whileItWaits = async <T>(prisma: PrismaClient, triggerId: string,
+export const whileItWaits = async <T>(prisma: PrismaClient,
+  row: string | ((tx: Prisma.TransactionClient) => Promise<unknown>),
   hold: (tx: Prisma.TransactionClient) => Promise<unknown>, start: () => Promise<T>): Promise<T> => {
   const work: { started?: Promise<T>; settled?: boolean } = {}
   try {
@@ -158,7 +159,8 @@ export const whileItWaits = async <T>(prisma: PrismaClient, triggerId: string,
         if (Date.now() > deadline) throw new Error('nothing waited')
         await new Promise((resolve) => setTimeout(resolve, 25))
       }
-      await tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${triggerId}::uuid FOR UPDATE`
+      await (typeof row === 'string'
+        ? tx.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${row}::uuid FOR UPDATE` : row(tx))
     }, { timeout: 20_000 })
   } finally {
     await work.started?.catch(() => undefined)
