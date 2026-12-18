@@ -1,3 +1,4 @@
+import { currentVersionOrder } from './version-order.js'
 import type { Prisma } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
 import { versionInclude } from './native-mappers.js'
@@ -19,10 +20,17 @@ export const loadAmendmentBase = async (
       throw new KnowledgeConflictError('A published-base amendment writes only a reviewed body draft, not page metadata.')
     }
   }
-  const base = await tx.knowledgePageVersion.findFirst({
-    where: { pageId: page.id, ...(input.baseVersionId !== undefined ? { id: input.baseVersionId } : {}) },
-    orderBy: { versionNumber: 'desc' }, include: versionInclude,
+  const latest = await tx.knowledgePageVersion.findFirst({
+    where: { pageId: page.id },
+    orderBy: currentVersionOrder, include: versionInclude,
   })
-  if (input.baseVersionId !== undefined && !base) throw new KnowledgeConflictError('Published version is unavailable.')
-  return base
+  if (input.baseVersionId === undefined) return { latest, base: latest }
+  if (latest && latest.id !== input.baseVersionId && input.expectedRevision === undefined) {
+    throw new KnowledgeConflictError('A draft already exists. Read its revision before replacing it.')
+  }
+  const base = await tx.knowledgePageVersion.findFirst({
+    where: { pageId: page.id, id: input.baseVersionId }, include: versionInclude,
+  })
+  if (!base) throw new KnowledgeConflictError('Published version is unavailable.')
+  return { latest, base }
 }

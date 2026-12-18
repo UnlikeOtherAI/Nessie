@@ -605,7 +605,8 @@
       "web": "Návštěvník webu"
     },
     "sms": "SMS",
-    "web": "Webový chat"
+    "web": "Webový chat",
+    "nessie": "Nessie"
   },
   "sort": {
     "label": "Řazení konverzací",

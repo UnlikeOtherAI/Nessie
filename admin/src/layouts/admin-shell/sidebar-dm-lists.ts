@@ -2,6 +2,7 @@ import { userDisplayLabel } from '../../lib/user-display-label'
 import {
   isExternalAgentChannel,
   isGlobalAgentChannel,
+  isNessieSupportChannel,
   isPersonalAssistantChannel,
   isUserDmChannel,
 } from '../../facades/personal-assistant/channel-kinds'
@@ -209,7 +210,8 @@ export const resolveAgentDms = ({
       // External agents (DeepSignal, ...) bind a system-managed `Agent` row
       // that the general agent list excludes, so it never resolves above —
       // fall back to the channel's own label, keyed by channel id.
-      if (isExternalAgentChannel(channel) && channel.label !== undefined) {
+      // Nessie Support's DM is named by its channel too: no agent row stands behind it.
+      if ((isExternalAgentChannel(channel) || isNessieSupportChannel(channel)) && channel.label !== undefined) {
         return [{ dmChannelId: channel.id, id: channel.id, agentId: null, label: channel.label }]
       }
       // A global agent (the Agent Designer, ...) is system-managed too, so it

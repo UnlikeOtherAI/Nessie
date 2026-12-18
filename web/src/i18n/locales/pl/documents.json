@@ -94,7 +94,7 @@
       ],
       "items": [
         "Możesz publikować zwykłe dokumenty z sekcji Dokumenty należącego do Ciebie agenta zgodnie z zasadami zatwierdzania w Twojej organizacji. W rozmowie otwórz kartę zatwierdzenia, aby sprawdzić, czy przejrzana wersja została opublikowana. Jeśli dokument się zmienił albo twój dostęp wygasł, karta wyjaśnia, dlaczego publikacja została wstrzymana. Zanim poprosisz o nowy przegląd, sprawdź dokument i swój dostęp.",
-        "<strong>Szkice.</strong> Dokument oznaczony jako <strong>Szkic</strong> nie jest jeszcze opublikowany. Wyszukiwarka znajdzie go dopiero po publikacji.",
+        "<strong>Szkice.</strong> Dokument oznaczony jako <strong>Szkic</strong> nie jest jeszcze opublikowany. Wyszukiwarka znajdzie go dopiero po publikacji. Zmiany zapisują się w tym samym szkicu aż do jego opublikowania.",
         "<strong>Etykiety.</strong> Wpisz etykiety pod tekstem; przecinek lub spacja zamienia każdą w znacznik, po którym znajdziesz dokumenty.",
         "<strong>Linki między dokumentami.</strong> Wpisz <strong>[[</strong> i początek tytułu, by podlinkować inny dokument. Jeśli jeszcze nie istnieje, Nessie proponuje jego utworzenie. Dokument wymienia dokumenty, które do niego linkują, w sekcji <strong>Linkowane z</strong>.",
         "<strong>Załączniki.</strong> <strong>Dodaj załącznik</strong> na dole dokumentu dodaje do niego plik, bez umieszczania go w folderze.",
@@ -128,10 +128,11 @@
       "text": [
         "Prześlij samodzielny plik HTML, jeśli masz już zaprojektowaną stronę. Wybierz wireframe, aby naszkicować kilka stron współdzielących komponenty; jego strony są zapisane w formacie YAML. Agent może za ciebie edytować każdy z nich.",
         "Dokumenty pokazują makiety HTML i szkielety w osadzonym podglądzie. Plik HTML ma trzy widoki: <strong>Preview</strong> pokazuje stronę, <strong>Code</strong> pokazuje jej HTML w edytorze, a <strong>Side by side</strong> pokazuje oba, przy czym strona aktualizuje się, gdy piszesz. Wybierz <strong>Phone</strong>, aby zobaczyć stronę w szerokości telefonu.",
-        "Aby zmienić treść bez ruszania kodu, naciśnij <strong>Edit text</strong> w Preview i pisz bezpośrednio na stronie. Wszystko, co zmienisz, na stronie lub w kodzie, zapisuje się na bieżąco, a opuszczenie pliku zamyka tę wersję. JavaScript pozostaje wyłączony, dopóki nie włączysz <strong>Interactive preview</strong>, który uruchamia samodzielny plik HTML, abyś mógł wypróbować jego elementy sterujące.",
-        "Aby agent zmienił stronę, napisz, czego chcesz, w czacie obok niej. Na szerokim ekranie czat jest otwarty po lewej stronie; <strong>Chat</strong> ukrywa go lub pokazuje. Rozmowa jest prywatna dla ciebie. Agent zapisuje każdą zmianę jako nową wersję, a wszyscy, którzy mogą otworzyć plik, ją widzą.",
-        "Kiedy inni mają plik otwarty, ich zdjęcia profilowe pojawiają się na pasku nad nim, wraz z imieniem osoby, która go zmienia, także agenta. Ich zmiany pojawiają się w miarę zapisywania. Jeśli piszesz jednocześnie z kimś innym, obie zmiany są zachowane; tam, gdzie zmieniono te same słowa, zostaje twoja zmiana, a druga pozostaje w historii wersji.",
-        "Aby zaktualizować istniejącą makietę, wybierz <strong>Upload new version…</strong> z menu pliku, a następnie wskaż zmieniony plik HTML. Link i historia wersji pozostaną dostępne."
+        "Aby zmienić treść bez ruszania kodu, naciśnij <strong>Edit text</strong> w Preview i pisz bezpośrednio na stronie. JavaScript pozostaje wyłączony, dopóki nie włączysz <strong>Interactive preview</strong>, który uruchamia samodzielny plik HTML, abyś mógł wypróbować jego elementy sterujące.",
+        "Aby agent zmienił stronę, napisz, czego chcesz, w czacie obok niej. Na szerokim ekranie czat jest otwarty po lewej stronie; <strong>Chat</strong> ukrywa go lub pokazuje. Rozmowa jest prywatna dla ciebie. Zmiany zapisują się w tym samym szkicu aż do jego opublikowania.",
+        "Kiedy inni mają plik otwarty, ich zdjęcia profilowe pojawiają się na pasku nad nim, wraz z imieniem osoby, która go zmienia, także agenta. Ich zmiany pojawiają się w miarę zapisywania.",
+        "Aby zaktualizować istniejącą makietę, wybierz <strong>Upload new version…</strong> z menu pliku, a następnie wskaż zmieniony plik HTML. Link i historia wersji pozostaną dostępne.",
+        "Jeśli dwie osoby edytują ten sam fragment, automatyczne zapisywanie zostaje wstrzymane. Sprawdź obie zmiany w widoku kodu i spróbuj zapisać ponownie."
       ]
     },
     "wireframes": {
@@ -302,7 +303,7 @@
     "agentsReview": {
       "title": "Przejrzyj, co zmienił agent",
       "text": [
-        "Dokument, który agent przygotował jako szkic, jest oznaczony jako <strong>Szkic agenta</strong>, a pasek narzędzi folderu pokazuje <strong>Wymaga przeglądu</strong> z liczbą czekających. Otwórz go i naciśnij <strong>Przejrzyj zmiany</strong>, by zobaczyć, co się zmieniło, <strong>Poproś o zmiany</strong>, by powiedzieć agentowi w komentarzu, albo <strong>Opublikuj</strong>. Każda edycja agenta to wersja, więc zawsze możesz przywrócić wcześniejszą."
+        "Dokument, który agent przygotował jako szkic, jest oznaczony jako <strong>Szkic agenta</strong>, a pasek narzędzi folderu pokazuje <strong>Wymaga przeglądu</strong> z liczbą czekających. Otwórz go i naciśnij <strong>Przejrzyj zmiany</strong>, by zobaczyć, co się zmieniło, <strong>Poproś o zmiany</strong>, by powiedzieć agentowi w komentarzu, albo <strong>Opublikuj</strong>. Zmiany zapisują się w tym samym szkicu aż do jego opublikowania."
       ]
     },
     "agentsLive": {

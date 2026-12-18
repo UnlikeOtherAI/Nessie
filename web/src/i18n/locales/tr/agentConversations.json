@@ -279,6 +279,22 @@
       "Çoğu hatanın kimin düzeltebileceğini söylerler. Düzeltildikten sonra yeniden sorun."
     ]
   },
+  "nessieSupport": {
+    "title": "Nessie Destek’e sorun bildirin",
+    "intro": "Nessie’nin kendisi sizi yarıda bıraktığında, örneğin bir değişikliğin kaybolması ya da bitiremediğiniz bir iş olduğunda, ajan önce sorunu düzeltir ya da çevresinden dolanmanın bir yolunu bulur. Sorun ciddiyse ajan şunu sorabilir: <strong>Bunu düzeltilmesi için Nessie ekibine bildirmemi ister misiniz?</strong> Herhangi bir ajandan da bir sorunu bildirmesini isteyebilirsiniz.",
+    "steps": [
+      "<strong>Evet, bildir</strong> düğmesine basın. Ajanın sorun tanımı bir metin kutusunda açılır.",
+      "Okuyun ve yanlış ya da eksik olan her şeyi değiştirin.",
+      "<strong>Gönder</strong> düğmesine basın. <strong>Nessie Support</strong>, kenar çubuğunda <strong>Doğrudan mesajlar</strong> altında görünür.",
+      "Nessie’yi yapan kişiler mümkün olan en kısa sürede orada size yanıt verir. Eklemek istediğiniz bir şey olursa aynı konuşmaya yazmaya devam edin."
+    ],
+    "notes": [
+      "Soruyu ve raporunuzu yalnızca siz görürsünüz. Konuşmadaki diğer kişiler, bir raporun önerildiğini ya da gönderildiğini görür, metnini asla görmez.",
+      "Nessie Support raporu adınız, e-postanız, ekibiniz ve şirketiniz, ajanın adı ve cihazınız ile Nessie sürümünüzle birlikte alır. Raporun geldiği konuşmayı okuyamazlar.",
+      "Hiçbir şey göndermemek için <strong>Şimdi değil</strong> ya da <strong>Gönderme</strong> düğmesine basın. Fikrinizi değiştirirseniz ajana yeniden sorun.",
+      "Şikâyetler, dilekler ve sorular bildirilmez. Ajan yalnızca Nessie sizi ciddi bir şekilde yarı yolda bıraktığında rapor önerir."
+    ]
+  },
   "words": {
     "title": "Sözcüklerin anlamı",
     "items": [

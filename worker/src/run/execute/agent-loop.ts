@@ -8,7 +8,7 @@ import {
   BUILTIN_TOOL_DEFINITIONS,
   TOOL_CATALOG_NAME,
 } from '@nessie/runtime'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { NESSIE_SUPPORT_REPORT_TOOL, type RunExecuteJobPayload } from '@nessie/schemas'
 import { runAgenticLoop, type LoopResult } from '../agentic-loop.js'
 import { reviewDiscovery } from './discovery-review.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
@@ -89,6 +89,10 @@ export const runExecutionAgentLoop = async (
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds, signal: input.runSignal })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
   catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
+  // Offered only where the run admits it; held loaded so the moment it is needed it is there.
+  if (catalog.hasOperation(NESSIE_SUPPORT_REPORT_TOOL)) {
+    catalog.execute({ action: 'load', operationIds: [NESSIE_SUPPORT_REPORT_TOOL] })
+  }
   // A schema-budget refusal leaves the launched operations loadable.
   const launched = launchedExecutorOperationIds(catalog, input.executorToolset.descriptors)
   if (launched.length) catalog.execute({ action: 'load', operationIds: launched })

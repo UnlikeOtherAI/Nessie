@@ -279,6 +279,22 @@
       "Większość błędów wskazuje, kto może je naprawić. Gdy zostaną naprawione, zapytaj ponownie."
     ]
   },
+  "nessieSupport": {
+    "title": "Zgłoś problem do Nessie Support",
+    "intro": "Gdy sam Nessie zawiedzie, na przykład zginie zmiana albo nie da się dokończyć pracy, agent najpierw to naprawia albo znajduje obejście. Jeśli problem jest poważny, może zapytać: <strong>Chcesz, żebym zgłosił to zespołowi Nessie do naprawy?</strong> Możesz też poprosić dowolnego agenta, żeby zgłosił problem.",
+    "steps": [
+      "Naciśnij <strong>Tak, zgłoś</strong>. Opis problemu przygotowany przez agenta otworzy się w polu tekstowym.",
+      "Przeczytaj go i popraw to, co jest błędne lub brakuje.",
+      "Naciśnij <strong>Wyślij</strong>. <strong>Nessie Support</strong> pojawi się w menu w sekcji <strong>Bezpośrednie</strong>.",
+      "Osoby, które tworzą Nessie, odpowiedzą Ci tam tak szybko, jak będą mogły. Pisz dalej w tej samej rozmowie, gdy będziesz mieć coś do dodania."
+    ],
+    "notes": [
+      "Tylko Ty widzisz pytanie i swoje zgłoszenie. Inni w rozmowie widzą tylko, że zgłoszenie zostało zaproponowane lub wysłane, nigdy jego treści.",
+      "Nessie Support dostaje zgłoszenie z Twoim imieniem, e-mailem, zespołem i firmą, nazwą agenta oraz Twoim urządzeniem i wersją Nessie. Nie mogą przeczytać rozmowy, z której pochodzi zgłoszenie.",
+      "Naciśnij <strong>Nie teraz</strong> lub <strong>Nie wysyłaj</strong>, aby nic nie wysłać. Jeśli zmienisz zdanie, poproś agenta ponownie.",
+      "Skargi, życzenia i pytania nie są zgłaszane. Agent proponuje zgłoszenie tylko wtedy, gdy Nessie zawodzi w poważny sposób."
+    ]
+  },
   "words": {
     "title": "Znaczenie słów",
     "items": [

@@ -65,7 +65,7 @@ const buildPrismaStub = (opts: {
     },
     $queryRaw: async (query: SqlLike) => {
       opts.queryRawCalls.push({ sql: query.sql, values: query.values })
-      if (query.sql.includes('SELECT id, content FROM knowledge_page_chunks')) {
+      if (query.sql.includes('SELECT c.id, c.content FROM knowledge_page_chunks')) {
         return opts.pendingChunks
       }
       return []

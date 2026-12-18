@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { AgentCardActionSchema } from './agent-card-actions.js'
 import { MailComposeCardRecordSchema } from './mail-compose-card.js'
 import { AgentPortraitCardOutcomeSchema } from './agent-portrait-card.js'
+import { NessieSupportCardPresenterSchema } from './nessie-support.js'
 import type { PresentedAgentCardBlockSchema, AgentCardStatusSchema,
   AgentCardResolutionSchema, AgentCardChatAnswerSchema } from './agent-card.js'
 
@@ -83,6 +84,8 @@ export const createAgentCardPresenterSchema = (parts: {
     clientsQuestionDelivery: z.enum(['resuming', 'sent', 'access_required', 'review_required', 'stopped']).optional(),
     /** Frozen server mail reference; editable form values never supply it. */
     mailCompose: MailComposeCardRecordSchema.optional(),
+    /** A Nessie Support report card, as this viewer may see it (nessie-support.ts). */
+    supportReport: NessieSupportCardPresenterSchema.optional(),
     portrait: z.object({
       self: z.boolean(),
       targetName: z.string(),

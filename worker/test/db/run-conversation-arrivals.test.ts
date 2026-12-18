@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { AgentCardMessageMetadataSchema, NESSIE_SUPPORT_REPORT_TOOL, readPostedByRunId } from '@nessie/schemas'
+import { resetUoaFeatureFlagCache } from '@nessie/team-admin'
 
 import { CONVERSATION_UPDATE_INSTRUCTION } from '../../src/run/execute/run-arrivals.js'
 import { threadLabelOf } from '../../src/run/execute/thread-token.js'
@@ -256,6 +258,44 @@ runDatabaseTest('an arrival the run may not read is the placeholder, with no tho
     where: { role: 'assistant', threadId: room.threadId }, include: { basisScopes: true },
   })
   assert.deepEqual(answer?.basisScopes, [], 'and nothing it could not read restricts the reply')
+  await h.deliver(started.runId)
+})
+
+runDatabaseTest('a card the run posts is its own: its next step does not read the card back', async (t) => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  // A Nessie Support offer is the card a run posts and then keeps talking
+  // after; the report tool is loaded from the start while the install answers
+  // reports (no UOA App here, so the flag reads as on).
+  const previous = { app: process.env.UOA_APP_IDENTIFIER, team: process.env.NESSIE_SUPPORT_TEAM_ID }
+  process.env.NESSIE_SUPPORT_TEAM_ID = randomUUID()
+  delete process.env.UOA_APP_IDENTIFIER
+  resetUoaFeatureFlagCache()
+  t.after(() => {
+    if (previous.team === undefined) delete process.env.NESSIE_SUPPORT_TEAM_ID
+    else process.env.NESSIE_SUPPORT_TEAM_ID = previous.team
+    if (previous.app !== undefined) process.env.UOA_APP_IDENTIFIER = previous.app
+    resetUoaFeatureFlagCache()
+  })
+  const started = await h.startRun(room, 'Uložená faktura mi zase zmizela, už podruhé.')
+  // The mock indexes by assistant turns: a card read back as an arrival would
+  // be a second one, and the run would ask for a turn that is not scripted.
+  h.script([
+    { text: '', toolCalls: [{ arguments: { report: 'A saved invoice disappeared twice.' },
+      toolCallId: 'own-card-offer', toolName: NESSIE_SUPPORT_REPORT_TOOL }] },
+    { text: 'Fakturu jsem obnovil z verze z dnešního rána.' },
+  ])
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+
+  const run = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+  assert.equal(run.status, 'completed')
+  assert.equal(h.requests.length, 2)
+  assert.ok(!h.requests[1]!.includes(CONVERSATION_UPDATE_INSTRUCTION.slice(0, 40)), 'nothing arrived')
+  const card = await h.prisma.agentCard.findFirstOrThrow({ where: { runId: started.runId },
+    include: { message: { select: { metadata: true } } } })
+  assert.equal(readPostedByRunId(card.message.metadata), started.runId, 'the card message names its run')
+  assert.equal(AgentCardMessageMetadataSchema.parse(card.message.metadata).agentCard.cardId, card.id)
+  assert.deepEqual(await messageChunks(h.prisma, started.runId), [])
   await h.deliver(started.runId)
 })
 

@@ -37,6 +37,7 @@ import { missingAgentCardFields, refusedAgentCardFields } from './agent-card-fie
 import { clientsQuestionCardLabels } from './clients-question-card'
 import { visibleAgentCardMailFields } from './agent-card-mail-fields'
 import { portraitCardActiveValues } from './AgentCardPortrait'
+import { NessieSupportReportCard } from './NessieSupportReportCard'
 
 // The Computers review dialogs load for the few cards whose press opens one.
 // Both come from one module, so loading either brings the other.
@@ -125,6 +126,7 @@ function ViewerAgentCard({ cardId, projectedReceipt }: { cardId: string; project
   </div>
   if (!query.data) return <p role="status" className="mt-2 text-sm">{t('child.agentCard.unavailable')}</p>
   const card = clientsQuestionCardLabels(query.data, t)
+  if (card.supportReport) return <NessieSupportReportCard card={card} support={card.supportReport} />
   if (card.status === 'cancelled' && card.service?.key === 'mail') return null
   return <AgentCardForm card={card} projectedReceipt={projectedReceipt}
     key={projectedReceipt ? 'receipt' : card.action} />

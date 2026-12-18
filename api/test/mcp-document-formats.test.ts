@@ -256,24 +256,31 @@ databaseTest('external MCP transports opaque file versions and preserves origina
     const read = await call('nessie_doc_source_read', { pageId: page.id, limit: 4 })
     assert.equal(read.attachmentId, stored.attachment.id)
     assert.equal(read.versionId, page.latestVersion!.id)
+    assert.equal(read.draftRevision, 0)
     assert.deepEqual(Buffer.from(read.contentBase64 as string, 'base64'), Buffer.from(initial!, 'utf8').subarray(0, 4))
     assert.deepEqual(readRanges.at(-1), { start: 0, end: 3 })
     const continuation = await call('nessie_doc_source_read', { pageId: page.id, versionId: read.versionId,
-      offset: 4, limit: 4 })
+      draftRevision: read.draftRevision, offset: 4, limit: 4 })
     assert.deepEqual(Buffer.from(continuation.contentBase64 as string, 'base64'),
       Buffer.from(initial!, 'utf8').subarray(4, 8))
     assert.deepEqual(readRanges.at(-1), { start: 4, end: 7 }, 'Continuation never reopens the preceding bytes')
     assert.equal((await call('nessie_doc_source_read', { pageId: page.id, offset: 4 })).error,
       'Continuation requires the versionId from the first read.')
     const update = await call('nessie_doc_source_update', { pageId: page.id, baseVersionId: read.versionId,
-      contentBase64: Buffer.from(edited!, 'utf8').toString('base64') })
+      baseDraftRevision: read.draftRevision, contentBase64: Buffer.from(edited!, 'utf8').toString('base64') })
     assert.equal(update.persisted, true, JSON.stringify(update))
-    const version = update.version as { id: string; attachmentId: string }
+    const version = update.version as { id: string; attachmentId: string; versionNumber: number; draftRevision: number }
+    assert.equal(version.id, read.versionId)
+    assert.equal(version.versionNumber, 1)
+    assert.equal(version.draftRevision, 1)
     const after = await call('nessie_doc_source_read', { pageId: page.id })
     assert.equal(after.attachmentId, version.attachmentId)
     assert.equal(Buffer.from(after.contentBase64 as string, 'base64').toString('utf8'), edited)
+    const staleRead = await call('nessie_doc_source_read', { pageId: page.id, versionId: read.versionId,
+      draftRevision: read.draftRevision, offset: 4, limit: 4 })
+    assert.equal(staleRead.retryable, true)
     const conflict = await call('nessie_doc_source_update', { pageId: page.id, baseVersionId: read.versionId,
-      contentBase64: Buffer.from('stale').toString('base64') })
+      baseDraftRevision: read.draftRevision, contentBase64: Buffer.from('stale').toString('base64') })
     assert.equal(conflict.retryable, true)
     assert.equal(invalidations.filter(id => id === page.id).length, filename === 'Page.html' ? 1 : 0)
     const persisted = await prisma.knowledgePageVersion.findUnique({ where: { id: version.id } })
@@ -284,9 +291,8 @@ databaseTest('external MCP transports opaque file versions and preserves origina
     const discovered = await call('nessie_doc_get', { pageId: page.id })
     assert.equal(discovered.attachmentId, version.attachmentId)
     assert.deepEqual(discovered.editingTools, ['nessie_doc_source_read', 'nessie_doc_source_update'])
-    const old = await fileService.openStream(stored.attachment.id, organizationId)
-    assert.ok(old, 'The previous version remains available')
-    old.stream.destroy()
+    assert.equal(await fileService.openStream(stored.attachment.id, organizationId), null,
+      'The unpinned draft attachment is released after replacement')
   }
 })
 

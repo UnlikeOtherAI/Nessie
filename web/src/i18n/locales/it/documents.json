@@ -94,7 +94,7 @@
       ],
       "items": [
         "Puoi pubblicare documenti ordinari dalla sezione Documenti di un agente di cui sei proprietario, secondo le regole di approvazione della tua organizzazione. Nella conversazione, apri la scheda di approvazione per vedere se è stata pubblicata la versione revisionata. Se il documento è cambiato o il tuo accesso è terminato, la scheda spiega perché la pubblicazione si è fermata. Controlla il documento e il tuo accesso prima di chiedere una nuova revisione.",
-        "<strong>Bozze.</strong> Un documento contrassegnato come <strong>Bozza</strong> non è ancora pubblicato. La ricerca lo trova solo una volta pubblicato.",
+        "<strong>Bozze.</strong> Un documento contrassegnato come <strong>Bozza</strong> non è ancora pubblicato. La ricerca lo trova solo una volta pubblicato. Le modifiche vengono salvate nella stessa bozza fino alla pubblicazione.",
         "<strong>Etichette.</strong> Digita le etichette sotto il testo; una virgola o uno spazio trasforma ciascuna in un tag con cui puoi trovare i documenti.",
         "<strong>Link tra documenti.</strong> Digita <strong>[[</strong> e l’inizio di un titolo per collegare un altro documento. Se non esiste ancora, Nessie propone di crearlo. Un documento elenca i documenti che lo collegano sotto <strong>Collegato da</strong>.",
         "<strong>Allegati.</strong> <strong>Aggiungi allegato</strong> in fondo a un documento vi aggiunge un file, senza metterlo nella cartella.",
@@ -128,10 +128,11 @@
       "text": [
         "Carica un file HTML autonomo se hai già una pagina impaginata. Scegli un wireframe per abbozzare più pagine che condividono componenti; le sue pagine sono scritte in YAML. Un agente può modificare l’uno o l’altro per te.",
         "Documenti mostra i mockup HTML e i wireframe in un riquadro di anteprima integrato. Un file HTML ha tre viste: <strong>Anteprima</strong> mostra la pagina, <strong>Codice</strong> mostra il suo HTML in un editor e <strong>Affiancati</strong> mostra entrambi, con la pagina che si aggiorna mentre scrivi. Scegli <strong>Telefono</strong> per vedere la pagina alla larghezza di un telefono.",
-        "Per cambiare un testo senza toccare il codice, premi <strong>Modifica testo</strong> in Anteprima e scrivi sulla pagina. Qualsiasi modifica, sulla pagina o nel codice, viene salvata man mano, e uscire dal file chiude quella versione. JavaScript resta disattivato finché non attivi <strong>Anteprima interattiva</strong>, che esegue un file HTML autonomo per farti provare i suoi comandi.",
-        "Per far cambiare la pagina a un agente, scrivi cosa vuoi nella chat accanto. Su uno schermo largo la chat è aperta a sinistra; <strong>Chat</strong> la nasconde o la mostra. La conversazione è privata per te. L’agente salva ogni modifica come nuova versione, visibile a tutti quelli che possono aprire il file.",
-        "Quando altre persone hanno il file aperto, le loro foto profilo compaiono nella barra sopra di esso, insieme al nome di chi lo sta modificando, agente compreso. Le loro modifiche appaiono man mano che vengono salvate. Se scrivete entrambi contemporaneamente, si conservano entrambe le modifiche; dove avete cambiato le stesse parole, restano le vostre e le loro rimangono nella cronologia delle versioni.",
-        "Per aggiornare un mockup esistente, scegli <strong>Carica nuova versione…</strong> dal menu del file e seleziona il file HTML aggiornato. Il link e la cronologia delle versioni vengono conservati."
+        "Per cambiare un testo senza toccare il codice, premi <strong>Modifica testo</strong> in Anteprima e scrivi sulla pagina. JavaScript resta disattivato finché non attivi <strong>Anteprima interattiva</strong>, che esegue un file HTML autonomo per farti provare i suoi comandi.",
+        "Per far cambiare la pagina a un agente, scrivi cosa vuoi nella chat accanto. Su uno schermo largo la chat è aperta a sinistra; <strong>Chat</strong> la nasconde o la mostra. La conversazione è privata per te. Le modifiche vengono salvate nella stessa bozza fino alla pubblicazione.",
+        "Quando altre persone hanno il file aperto, le loro foto profilo compaiono nella barra sopra di esso, insieme al nome di chi lo sta modificando, agente compreso. Le loro modifiche appaiono man mano che vengono salvate.",
+        "Per aggiornare un mockup esistente, scegli <strong>Carica nuova versione…</strong> dal menu del file e seleziona il file HTML aggiornato. Il link e la cronologia delle versioni vengono conservati.",
+        "Se due persone modificano lo stesso passaggio, il salvataggio automatico si interrompe. Controlla entrambe le modifiche nella vista del codice, poi riprova a salvare."
       ]
     },
     "wireframes": {
@@ -302,7 +303,7 @@
     "agentsReview": {
       "title": "Rivedere ciò che un agente ha cambiato",
       "text": [
-        "Un documento che un agente ha redatto è contrassegnato come <strong>Bozza dell’agente</strong>, e la barra degli strumenti della cartella mostra <strong>Da revisionare</strong> con il numero di quelli in attesa. Apri un documento e premi <strong>Rivedi modifiche</strong> per vedere cosa è cambiato, <strong>Richiedi modifiche</strong> per dirlo all’agente in un commento, oppure <strong>Pubblica</strong>. Ogni modifica di un agente è una versione, quindi puoi sempre ripristinarne una precedente."
+        "Un documento che un agente ha redatto è contrassegnato come <strong>Bozza dell’agente</strong>, e la barra degli strumenti della cartella mostra <strong>Da revisionare</strong> con il numero di quelli in attesa. Apri un documento e premi <strong>Rivedi modifiche</strong> per vedere cosa è cambiato, <strong>Richiedi modifiche</strong> per dirlo all’agente in un commento, oppure <strong>Pubblica</strong>. Le modifiche vengono salvate nella stessa bozza fino alla pubblicazione."
       ]
     },
     "agentsLive": {

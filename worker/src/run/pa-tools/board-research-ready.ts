@@ -47,8 +47,10 @@ export const runBoardResearchReadyTool = async (
   const version = await context.prisma.knowledgePageVersion.findFirst({ where: { pageId: input.dossierPageId,
     page: { organizationId: source.organizationId, projectId: source.projectId, taskId: input.ticketId,
       deletedAt: null, ticketLinks: { some: { taskId: input.ticketId } } } },
-  orderBy: { versionNumber: 'desc' }, select: { id: true, versionNumber: true, attachmentId: true, sourceContentHash: true } })
-  if (version?.id !== input.dossierVersionId || version.attachmentId !== document.attachmentId) {
+  orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }], select: { id: true, draftRevision: true, attachmentId: true, sourceContentHash: true } })
+  if (version?.id !== input.dossierVersionId || version.id !== document.versionId
+    || version.draftRevision !== input.dossierDraftRevision || version.draftRevision !== document.draftRevision
+    || version.attachmentId !== document.attachmentId) {
     throw new Error('The dossier changed. Read its current full version before handing this company over.')
   }
   const contentHash = createHash('sha256').update(document.content).digest('hex')
@@ -87,33 +89,35 @@ export const runBoardResearchReadyTool = async (
     for (const read of reads) await sponsor.consume(tx, { workId, runId: context.run.id,
       registryEntryId: read.registryEntryId })
     await tx.$queryRaw`SELECT id FROM knowledge_pages WHERE id = ${input.dossierPageId}::uuid FOR SHARE`
-    const saved = await tx.knowledgePageVersion.findFirst({ where: { id: version.id,
-      attachmentId: document.attachmentId, sourceContentHash: version.sourceContentHash,
-      pageId: input.dossierPageId, page: { deletedAt: null, taskId: input.ticketId,
-        ticketLinks: { some: { taskId: input.ticketId } } } }, select: { id: true } })
-    const newer = await tx.knowledgePageVersion.count({ where: { pageId: input.dossierPageId,
-      versionNumber: { gt: version.versionNumber } } })
-    if (!saved || newer) throw new Error('The dossier changed during handoff. Read it again.')
+    const saved = await tx.knowledgePageVersion.findFirst({ where: {
+      pageId: input.dossierPageId, page: { organizationId: source.organizationId, projectId: source.projectId,
+        deletedAt: null, taskId: input.ticketId, ticketLinks: { some: { taskId: input.ticketId } } },
+    }, orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }],
+    include: { basisScopes: true, disclosureSources: true } })
+    if (saved?.id !== version.id || saved.draftRevision !== version.draftRevision
+      || saved.attachmentId !== document.attachmentId || saved.sourceContentHash !== version.sourceContentHash) {
+      throw new Error('The dossier changed during handoff. Read it again.')
+    }
     const folder = await tx.knowledgeSpace.findUniqueOrThrow({ where: { id: readable.space.id },
       include: spaceInclude })
-    const currentVersion = await tx.knowledgePageVersion.findUniqueOrThrow({ where: { id: version.id },
-      include: { basisScopes: true, disclosureSources: true } })
     const humanViewer = await loadSpaceViewer(tx, source.organizationId,
       { actorType: 'user', actorId: sponsor.actorContext.actor.actorId }, { liveEntitlements, teamId: source.teamId })
     const humanDisclosure = await resolveDisclosureViewer(tx, source.organizationId, sponsor.actorContext.actor.actorId,
       { liveEntitlements, teamId: source.teamId, requiredScopes: [
-        ...currentVersion.basisScopes,
-        ...currentVersion.disclosureSources.map(source => ({ scopeType: 'channel', scopeId: source.sourceChannelId })),
+        ...saved.basisScopes,
+        ...saved.disclosureSources.map(source => ({ scopeType: 'channel', scopeId: source.sourceChannelId })),
       ] })
     if (!canReadSpace(mapSpace(folder), humanViewer) || !canWriteSpace(mapSpace(folder), humanViewer)
-      || !canReadKnowledgePageVersion(currentVersion, humanDisclosure)) throw new BoardResearchAuthorityError('revoked')
+      || !canReadKnowledgePageVersion(saved, humanDisclosure)) throw new BoardResearchAuthorityError('revoked')
+    await tx.knowledgePageVersion.update({ where: { id: saved.id }, data: { draftPinned: true } })
     const event = await recordTaskEvent(tx, { taskId: input.ticketId, eventType: 'research_ready',
       scope: { organizationId: source.organizationId, projectId: source.projectId }, payload: {
         by: `agent:${context.agentId}`, origin: { kind: 'agent', agentId: context.agentId, runId: context.run.id },
         workId, authorizationId: source.id, coordinatorAgentId: source.policy.coordinatorAgentId,
         coordinatorTriggerId: source.policy.readyTriggerId, checklistId: checklist.id,
         checklistStepKeys: checklist.steps.map(step => step.key), dossierPageId: input.dossierPageId,
-        dossierVersionId: version.id, dossierAttachmentId: document.attachmentId,
+        dossierVersionId: version.id, dossierDraftRevision: version.draftRevision,
+        dossierAttachmentId: document.attachmentId,
         dossierTicketLink: { taskId: input.ticketId, pageId: input.dossierPageId }, dossierContentHash: contentHash,
         crmReadbackEffectIds: evidenceIds, crmReferences: input.crmReferences, sourceLinks: input.sourceLinks,
         disposition: input.disposition, reason: input.reason,

@@ -77,7 +77,7 @@ const ACCESS_LOST_REASON = 'document_trigger_access_lost'
 const CONFIG_INVALID_REASON = 'document_trigger_config_invalid'
 
 /** What a decided window read, for the check that a later save opens the next one. */
-type WindowRead = { fireOn: 'save' | 'publish'; quietSeconds: number; versionNumber: number }
+type WindowRead = { fireOn: 'save' | 'publish'; quietSeconds: number; versionNumber: number; draftRevision?: number }
 
 const decideWindow = async (
   prisma: PrismaClient,
@@ -107,11 +107,12 @@ const decideWindow = async (
   const to = await loadTargetVersion(prisma, page, fireOn)
   const from = await loadMarker(prisma, trigger.id, page.id) ?? await loadBaseline(prisma, page.id, trigger.createdAt)
   // Nothing after the marker: an earlier job already brought the agent here.
-  if (!to || (from && from.number >= to.versionNumber)) {
+  if (!to || (from && (from.number > to.versionNumber
+    || (from.number === to.versionNumber && (from.draftRevision ?? 0) >= (to.draftRevision ?? 0))))) {
     await settleStaleRetry(prisma, options.retry)
-    return to ? { fireOn, quietSeconds, versionNumber: to.versionNumber } : null
+    return to ? { fireOn, quietSeconds, versionNumber: to.versionNumber, draftRevision: to.draftRevision } : null
   }
-  const read: WindowRead = { fireOn, quietSeconds, versionNumber: to.versionNumber }
+  const read: WindowRead = { fireOn, quietSeconds, versionNumber: to.versionNumber, draftRevision: to.draftRevision }
   const dedupeKey = documentTriggerDeliveryKey(trigger.id, page.id, to.id)
   // A retry whose window has since grown settles the old row and decides afresh.
   let retry = options.retry
@@ -140,8 +141,9 @@ const decideWindow = async (
     agentId,
     config: parsed.success ? parsed.data : { includeAgentEdits: false },
     pageId: page.id,
-    fromNumber: from?.number ?? 0,
-    toNumber: to.versionNumber,
+    triggerCreatedAt: trigger.createdAt,
+    fromNumber: from?.number ?? 0, fromDraftRevision: from?.draftRevision,
+    toNumber: to.versionNumber, toDraftRevision: to.draftRevision,
   })
   const base = {
     ...deliveryBaseOf({ page, fireOn, from, to, versionsCoalesced: counts.versions.length }),

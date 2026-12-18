@@ -79,6 +79,9 @@ export const SystemChannelTypeSchema = z.enum([
   // A Clients channel's agent activity room: one channel per CommsEndpoint
   // with an agent, one thread per customer conversation an agent worked on.
   'client_channel',
+  // A person's private direct message with Nessie Support in one team,
+  // created by their first report (docs/standards/nessie-support.md).
+  'nessie_support',
 ])
 export type SystemChannelType = z.infer<typeof SystemChannelTypeSchema>
 

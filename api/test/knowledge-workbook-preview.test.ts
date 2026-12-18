@@ -51,6 +51,8 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   assert.deepEqual(preview.json().data.rows, [{ number: 2, cells: ['source-00123', 'Original business'] }])
   assert.equal(preview.headers['cache-control'], 'private, no-store')
   assert.equal(reads, 1)
+  assert.equal((await f.app.inject({ url: `${url}?draftRevision=1` })).statusCode, 409)
+  assert.equal(reads, 1, 'a mismatched revision is rejected before reading through FileService')
   const unknown = await f.app.inject({ url: url.replace(page.latestVersion!.id, randomUUID()) })
   assert.equal(unknown.statusCode, 404)
   assert.equal(reads, 1)
@@ -92,7 +94,8 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   assert.equal(withProgress.json().data.rows[0].progress.status, 'Completed')
   assert.equal(withProgress.json().data.rows[0].progress.fields['CRM record URL'], 'https://crm.example.test/company')
   const downloadUrl = `${url}-progress/download?sheet=Sheet1`
-  const annotated = await f.app.inject({ url: downloadUrl })
+  assert.equal((await f.app.inject({ url: `${downloadUrl}&draftRevision=1` })).statusCode, 409)
+  const annotated = await f.app.inject({ url: `${downloadUrl}&draftRevision=0` })
   assert.equal(annotated.statusCode, 200, annotated.body.slice(0, 120))
   const copy = await readWorkbookPreview(Readable.from(annotated.rawPayload), { sheet: 'Sheet1', firstRow: 2, limit: 1 })
   assert.equal(copy.rows[0]?.cells[0], 'source-00123')
@@ -134,11 +137,19 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   await f.prisma.knowledgePage.update({ where: { id: progressPage.id }, data: {
     spaceId: f.space.id, projectId: f.project.id, teamId: f.team.id,
   } })
-  const next = await f.prisma.knowledgePageVersion.create({ data: { pageId: page.id, versionNumber: 2,
-    attachmentId: stored.attachment.id, authorType: 'user', authorId: f.user.id } })
-  const changed = await f.app.inject({ url: `${url.replace(page.latestVersion!.id, next.id)}?sheet=Sheet1` })
+  const replacement = await files.store({ organizationId: f.org.id, uploaderId: f.user.id,
+    filename: stored.attachment.filename, mime: stored.attachment.mime,
+    body: Readable.from(exportXlsxBytes(ledger)), attribution: attributionFromActorContext(f.actor),
+    scope: { projectId: f.project.id, teamId: f.team.id, spaceId: f.space.id } })
+  const next = await f.provider.addFileVersion({ pageId: page.id, organizationId: f.org.id,
+    attachmentId: replacement.attachment.id, authorType: 'user', authorId: f.user.id })
+  assert.equal(next?.id, page.latestVersion!.id)
+  assert.equal(next?.draftRevision, 1)
+  const changed = await f.app.inject({ url: `${url}?draftRevision=1&sheet=Sheet1` })
   assert.equal(changed.statusCode, 200, changed.body)
-  assert.equal(changed.json().data.progress.state, 'none', 'a new original version does not inherit old row matches')
+  assert.equal(changed.json().data.progress.state, 'none', 'replaced bytes do not inherit old row matches')
+  assert.equal(changed.json().data.rows[1].progress, undefined)
+  assert.equal((await f.app.inject({ url: `${downloadUrl}&draftRevision=1` })).statusCode, 404)
   await f.prisma.storageUsageEvent.deleteMany({ where: { organizationId: f.org.id } })
   await f.prisma.attachment.deleteMany({ where: { organizationId: f.org.id } })
   f.markSuccessful()

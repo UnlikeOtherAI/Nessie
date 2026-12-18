@@ -697,6 +697,27 @@
           "review_required": "La risposta richiede una verifica. Chiedi a un gestore dell’account di verificarla nell’attività del cliente.",
           "stopped": "La risposta non è stata inviata. Chiedi a un gestore dell’account di controllare l’attività del cliente; la tua risposta condivisa è salvata."
         }
+      },
+      "nessieSupport": {
+        "agentFallback": "L’agente",
+        "reporterFallback": "Qualcuno",
+        "question": "Vuoi che segnali il problema al team di Nessie perché lo risolva?",
+        "yes": "Sì, segnala",
+        "notNow": "Non ora",
+        "writeTitle": "Segnalazione a Nessie Support",
+        "draftLabel": "{{agent}} l’ha scritta per te. Modifica quello che vuoi.",
+        "sentWith": "Inviati insieme: il tuo nome, email, team e azienda, il nome di {{agent}}, il tuo dispositivo e la versione di Nessie. Nessie Support li conserva per risponderti. Non possono vedere questa chat e nessun altro qui vede questa segnalazione.",
+        "send": "Invia",
+        "dontSend": "Non inviare",
+        "sentTitle": "Segnalato a Nessie Support",
+        "sentPill": "Inviata",
+        "repliedPill": "Hanno risposto",
+        "open": "Apri Nessie Support",
+        "readReply": "Leggi la risposta",
+        "replyPromise": "Risponderanno il prima possibile, nei tuoi messaggi diretti.",
+        "declined": "Non segnalato. Chiedi a {{agent}} se cambi idea.",
+        "mateAsked": "{{agent}} ha chiesto a {{reporter}} se segnalare il problema al team di Nessie.",
+        "mateReported": "{{reporter}} ha segnalato il problema a Nessie Support."
       }
     },
     "documentTarget": {

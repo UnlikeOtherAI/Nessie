@@ -29,11 +29,12 @@ export type CommsMetaVerifyJobPayload = z.infer<typeof CommsMetaVerifyJobPayload
 /**
  * A conversation alert that does not pause automatic replies.
  * `customer_screening_limit` is no longer raised (screening has no daily cap);
- * it stays so the alerts already sent still read.
+ * it stays so the alerts already sent still read. `nessie_support_report` is a
+ * report a Nessie customer sent to Nessie Support (docs/standards/nessie-support.md).
  */
 export const COMMS_CUSTOMER_ATTENTION_REASONS = [
   'customer_hot_lead', 'customer_complaint', 'customer_needs_review', 'customer_message_flagged',
-  'customer_screening_limit',
+  'customer_screening_limit', 'nessie_support_report',
 ] as const
 export type CommsCustomerAttentionReason = (typeof COMMS_CUSTOMER_ATTENTION_REASONS)[number]
 

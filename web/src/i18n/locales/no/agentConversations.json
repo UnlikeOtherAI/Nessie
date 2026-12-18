@@ -279,6 +279,22 @@
       "De fleste feil sier hvem som kan rette dem. Spør igjen når det er rettet."
     ]
   },
+  "nessieSupport": {
+    "title": "Meld et problem til Nessie Support",
+    "intro": "Når Nessie selv svikter, for eksempel en tapt endring eller arbeid du ikke får fullført, løser agenten det først eller finner en annen vei. Hvis problemet er alvorlig, kan den deretter spørre: <strong>Vil du at jeg skal melde dette til Nessie-teamet for retting?</strong> Du kan også be en agent om å melde et problem.",
+    "steps": [
+      "Trykk på <strong>Ja, meld det</strong>. Agentens beskrivelse av problemet åpnes i et tekstfelt.",
+      "Les gjennom den, og endre det som er feil eller mangler.",
+      "Trykk på <strong>Send</strong>. <strong>Nessie Support</strong> vises under <strong>Direkte</strong> i sidemenyen.",
+      "Personene som lager Nessie svarer deg der så snart de kan. Skriv tilbake i samme samtale når du har mer å legge til."
+    ],
+    "notes": [
+      "Bare du ser spørsmålet og rapporten din. Andre i samtalen ser bare at en rapport ble tilbudt eller sendt, aldri teksten.",
+      "Nessie Support får rapporten med navnet, e-postadressen, teamet og selskapet ditt, agentens navn, og enheten og Nessie-versjonen din. De kan ikke lese samtalen rapporten kommer fra.",
+      "Trykk på <strong>Ikke nå</strong> eller <strong>Ikke send</strong> for å sende ingenting. Be agenten på nytt hvis du ombestemmer deg.",
+      "Klager, ønsker og spørsmål blir ikke rapportert. Agenten tilbyr dette bare når Nessie svikter deg på en alvorlig måte."
+    ]
+  },
   "words": {
     "title": "Hva ordene betyr",
     "items": [

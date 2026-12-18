@@ -5,6 +5,8 @@ import {
   AGENT_HOME_SUGGESTIONS_TOPIC,
   AgentHomeSuggestionsJobPayloadSchema,
   KNOWLEDGE_EMBED_TOPIC,
+  KNOWLEDGE_DRAFT_FILE_CLEANUP_TOPIC,
+  KnowledgeDraftFileCleanupSchema,
   KNOWLEDGE_EXTRACT_TOPIC,
   KNOWLEDGE_TRANSFER_TOPIC,
   LEGACY_KNOWLEDGE_TRANSFER_TOPIC,
@@ -73,7 +75,7 @@ import {
   resolvePersistedKnowledgeOrigin,
 } from '@nessie/knowledge'
 import type { WorkerCoreSubscriptionDeps } from './worker-runtime-types.js'
-import type { DecisionModelClient } from '@nessie/runtime'
+import { ReferencedAttachmentError, type DecisionModelClient } from '@nessie/runtime'
 import { DOCUMENT_EXTRACT_TOPIC, DOCUMENT_INDEX_TOPIC, DocumentExtractJobPayloadSchema } from '@nessie/schemas'
 import { executeDocumentExtractJob } from './control/document-extract.js'
 import { executeDocumentIndexJob } from './control/document-index.js'
@@ -231,6 +233,17 @@ export const registerContentIndexingSubscriptions = (
     async (job) => {
       const payload = KnowledgeEmbedJobPayloadSchema.parse(job.payload)
       await executeKnowledgeEmbedJob({ ledgerSigningConfigured, modelClient, prisma }, payload)
+    },
+    { signal: abortSignal },
+  )
+  subscribe(
+    KNOWLEDGE_DRAFT_FILE_CLEANUP_TOPIC,
+    async job => {
+      const { attachmentId, ...actor } = KnowledgeDraftFileCleanupSchema.parse(job.payload)
+      await fileService.delete(attachmentId, actor.organizationId, actor, undefined,
+        { onlyUnreferenced: true }).catch(error => {
+        if (!(error instanceof ReferencedAttachmentError)) throw error
+      })
     },
     { signal: abortSignal },
   )

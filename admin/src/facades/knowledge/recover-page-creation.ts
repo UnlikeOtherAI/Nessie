@@ -11,6 +11,7 @@ import type { KnowledgePageRecord, SavePageInput } from './hooks'
 const AckSchema = z.object({
   pageId: z.string().uuid(), revision: z.number().int().nonnegative(),
   versionId: z.string().uuid().nullable(), versionNumber: z.number().int().nonnegative().nullable(),
+  draftRevision: z.number().int().nonnegative().default(0),
   values: PageCreationInputSchema,
 }).strict()
 const StateSchema = z.object({
@@ -41,10 +42,13 @@ const matchesValues = (page: KnowledgePageRecord, values: SavePageInput): boolea
 const acknowledgement = (page: KnowledgePageRecord, values: SavePageInput): State['ack'] => {
   if (page.revision === undefined) return conflict()
   return AckSchema.parse({ pageId: page.id, revision: page.revision, versionId: page.latestVersion?.id ?? null,
-    versionNumber: page.latestVersion?.versionNumber ?? null, values })
+    versionNumber: page.latestVersion?.versionNumber ?? null,
+    draftRevision: page.latestVersion?.draftRevision ?? 0, values })
 }
+const matchesVersion = (page: KnowledgePageRecord, ack: State['ack']): boolean =>
+  (page.latestVersion?.id ?? null) === ack.versionId && (page.latestVersion?.draftRevision ?? 0) === ack.draftRevision
 const matchesAck = (page: KnowledgePageRecord, ack: State['ack']): boolean =>
-  page.id === ack.pageId && page.revision === ack.revision && (page.latestVersion?.id ?? null) === ack.versionId
+  page.id === ack.pageId && page.revision === ack.revision && matchesVersion(page, ack)
   && page.parentPageId === (ack.values.parentPageId ?? null) && matchesValues(page, ack.values)
 
 /** Explicit human retry only. Receipts authorize the page; local IDs never select it. */
@@ -81,13 +85,19 @@ export const recoverPageCreation = async ({ api, spaceId, recovery, values, publ
   if (pending && !matchesAck(page, current.ack)) {
     const samePage = page.id === current.ack.pageId
     const nextRevision = samePage && page.revision === current.ack.revision + 1
+    const version = page.latestVersion
+    const nextDraft = version?.versionNumber === current.ack.versionNumber
+      && version?.draftRevision === current.ack.draftRevision + 1
+    const nextVersion = version?.versionNumber === (current.ack.versionNumber ?? 0) + 1
+      && (version?.draftRevision ?? 0) === 0
     const completedUpdate = pending.kind === 'update' && nextRevision
-      && page.latestVersion?.versionNumber === (current.ack.versionNumber ?? 0) + 1
+      && (nextDraft || nextVersion)
       && page.parentPageId === (current.ack.values.parentPageId ?? null) && matchesValues(page, pending.values)
     const completedMove = pending.kind === 'move' && nextRevision
-      && (page.latestVersion?.id ?? null) === current.ack.versionId
+      && matchesVersion(page, current.ack)
       && page.parentPageId === (pending.values.parentPageId ?? null) && matchesValues(page, current.ack.values)
     if (pending.kind === 'publish' && samePage && page.publishedVersionId === current.ack.versionId
+      && matchesVersion(page, current.ack)
       && publish && await pageCreationContentHash(values) === await pageCreationContentHash(current.ack.values)
       && (values.parentPageId ?? null) === (current.ack.values.parentPageId ?? null)) return page
     if (!completedUpdate && !completedMove) return conflict()

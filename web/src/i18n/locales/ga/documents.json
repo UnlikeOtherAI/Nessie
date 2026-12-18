@@ -94,7 +94,7 @@
       ],
       "items": [
         "Is féidir leat gnáthdhoiciméid a fhoilsiú ó rannán Doiciméid gníomhaire ar leatsa é, de réir rialacha ceadaithe d’eagraíochta. Sa chomhrá, oscail an cárta ceadaithe chun a fheiceáil an bhfoilsíodh an leagan athbhreithnithe. Má athraigh an doiciméad nó má chríochnaigh do rochtain, míníonn an cárta cén fáth ar stad an fhoilsiú. Seiceáil an doiciméad agus do rochtain sula n-iarrann tú athbhreithniú nua.",
-        "<strong>Dréachtaí.</strong> Níl doiciméad atá marcáilte <strong>Dréacht</strong> foilsithe fós. Ní aimsíonn cuardach é ach nuair a bhíonn sé foilsithe.",
+        "<strong>Dréachtaí.</strong> Níl doiciméad atá marcáilte <strong>Dréacht</strong> foilsithe fós. Ní aimsíonn cuardach é ach nuair a bhíonn sé foilsithe. Sábháiltear na hathruithe sa dréacht céanna go dtí go bhfoilsítear é.",
         "<strong>Lipéid.</strong> Clóscríobh lipéid faoin téacs; déanann camóg nó spás gach ceann acu ina chlib a bhfuil tú in ann doiciméid a aimsiú de réir a chéile.",
         "<strong>Naisc idir doiciméid.</strong> Clóscríobh <strong>[[</strong> agus tús teideal chun doiciméad eile a nascadh. Mura bhfuil sé ann fós, tairgeann Nessie é a chruthú. Liostálann doiciméad na doiciméid a nascann chuige faoi <strong>Nasctha ó</strong>.",
         "<strong>Ceangaltáin.</strong> Cuireann <strong>Cuir ceangaltán leis</strong> ag bun doiciméid comhad leis, gan é a chur sa fhillteán.",
@@ -128,10 +128,11 @@
       "text": [
         "Uaslódáil comhad HTML neamhspleách má tá leathanach deartha agat cheana. Roghnaigh sreangfhráma chun roinnt leathanach a sceitseáil a roinneann comhpháirteanna; scríobhtar leathanaigh an tsreangfhráma in YAML. Is féidir le gníomhaire ceann acu a chur in eagar duit.",
         "Taispeánann Doiciméid múnlaí HTML agus sreangfhrámaí i bhfráma réamhamhairc. Tá trí radharc ag comhad HTML: taispeánann <strong>Preview</strong> an leathanach, taispeánann <strong>Code</strong> a HTML in eagarthóir, agus taispeánann <strong>Side by side</strong> an dá cheann, agus nuashonraítear an leathanach de réir mar a scríobhann tú. Roghnaigh <strong>Phone</strong> chun an leathanach a fheiceáil ar leithead gutháin.",
-        "Chun focail a athrú gan baint leis an gcód, brúigh <strong>Edit text</strong> in Preview agus clóscríobh ar an leathanach. Cibé rud a athraíonn tú, ar an leathanach nó sa chód, sábháiltear de réir a chéile é, agus dúnann an leagan sin nuair a fhágann tú an comhad. Fanann JavaScript as feidhm go dtí go gcasann tú <strong>Interactive preview</strong> air, a ritheann comhad HTML neamhspleách ionas gur féidir leat a rialtáin a thriail.",
-        "Chun go n-athródh gníomhaire an leathanach, scríobh cad is mian leat sa comhrá in aice leis. Ar scáileán leathan bíonn an comhrá oscailte ar thaobh na clé; <strong>Chat</strong> ceilteann nó taispeánann é. Is príobháideach duit an comhrá. Sábhálann an gníomhaire gach athrú mar leagan nua, agus feiceann gach duine a bhfuil rochtain acu ar an gcomhad é.",
-        "Nuair a bhíonn comhad ar oscailt ag daoine eile, taispeántar a bpictiúirí sa bharra os a chionn, mar aon le hainm gach duine atá ag athrú air, an gníomhaire san áireamh. Feictear a n-athruithe de réir mar a shábháiltear iad. Má tá tú féin agus duine eile ag clóscríobh ag an am céanna, coinnítear an dá athrú. Sa chás go ndearna tú agus an duine eile athruithe ar na focail chéanna, fanann d’athruithe féin agus fanann a gcuid sa stair leaganacha.",
-        "Chun múnla atá ann cheana a nuashonrú, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid agus roghnaigh an comhad HTML leasaithe. Coinnítear an nasc agus stair na leaganacha."
+        "Chun focail a athrú gan baint leis an gcód, brúigh <strong>Edit text</strong> in Preview agus clóscríobh ar an leathanach. Fanann JavaScript as feidhm go dtí go gcasann tú <strong>Interactive preview</strong> air, a ritheann comhad HTML neamhspleách ionas gur féidir leat a rialtáin a thriail.",
+        "Chun go n-athródh gníomhaire an leathanach, scríobh cad is mian leat sa comhrá in aice leis. Ar scáileán leathan bíonn an comhrá oscailte ar thaobh na clé; <strong>Chat</strong> ceilteann nó taispeánann é. Is príobháideach duit an comhrá. Sábháiltear na hathruithe sa dréacht céanna go dtí go bhfoilsítear é.",
+        "Nuair a bhíonn comhad ar oscailt ag daoine eile, taispeántar a bpictiúirí sa bharra os a chionn, mar aon le hainm gach duine atá ag athrú air, an gníomhaire san áireamh. Feictear a n-athruithe de réir mar a shábháiltear iad.",
+        "Chun múnla atá ann cheana a nuashonrú, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid agus roghnaigh an comhad HTML leasaithe. Coinnítear an nasc agus stair na leaganacha.",
+        "Má chuireann beirt an sliocht céanna in eagar, cuirtear an sábháil uathoibríoch ar sos. Seiceáil an dá athrú san amharc cóid, ansin bain triail as an tsábháil arís."
       ]
     },
     "wireframes": {
@@ -302,7 +303,7 @@
     "agentsReview": {
       "title": "Athbhreithnigh an méid a athraigh gníomhaire",
       "text": [
-        "Marcáiltear doiciméad a dhréachtaigh gníomhaire mar <strong>Dréacht gníomhaire</strong>, agus taispeánann barra uirlisí an fhillteáin <strong>Teastaíonn athbhreithniú</strong> leis an líon atá ag fanacht. Oscail ceann agus brúigh <strong>Athbhreithnigh na hathruithe</strong> chun a fheiceáil cad a athraíodh, <strong>Iarr athruithe</strong> chun a rá leis an ngníomhaire i dtuairim, nó <strong>Foilsigh</strong>. Is leagan é gach eagarthóireacht a dhéanann gníomhaire, mar sin is féidir leat leagan níos luaithe a athchóiriú i gcónaí."
+        "Marcáiltear doiciméad a dhréachtaigh gníomhaire mar <strong>Dréacht gníomhaire</strong>, agus taispeánann barra uirlisí an fhillteáin <strong>Teastaíonn athbhreithniú</strong> leis an líon atá ag fanacht. Oscail ceann agus brúigh <strong>Athbhreithnigh na hathruithe</strong> chun a fheiceáil cad a athraíodh, <strong>Iarr athruithe</strong> chun a rá leis an ngníomhaire i dtuairim, nó <strong>Foilsigh</strong>. Sábháiltear na hathruithe sa dréacht céanna go dtí go bhfoilsítear é."
       ]
     },
     "agentsLive": {

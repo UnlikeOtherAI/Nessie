@@ -279,6 +279,22 @@
       "Shumicën e dështimeve i thonë kush mund t’i rregullojë. Pyesni sërish pasi të jetë rregulluar."
     ]
   },
+  "nessieSupport": {
+    "title": "Raportoni një problem te Nessie Support",
+    "intro": "Kur Nessie vetë ju zhgënjen, si p.sh. kur humbet një ndryshim ose punë që nuk mund ta përfundoni, agjenti së pari e rregullon ose gjen një rrugë tjetër. Nëse problemi është i rëndë, mund të pyesë më pas: <strong>Dëshironi që ta raportoj këtë te ekipi i Nessie për ta rregulluar?</strong> Mund t’i kërkoni çdo agjenti të raportojë një problem.",
+    "steps": [
+      "Shtypni <strong>Po, raporto</strong>. Përshkrimi i problemit nga agjenti hapet në një fushë teksti.",
+      "Lexojeni dhe ndryshoni çdo gjë që është e gabuar ose mungon.",
+      "Shtypni <strong>Dërgo</strong>. <strong>Nessie Support</strong> shfaqet në shiritin anësor nën <strong>Direkte</strong>.",
+      "Njerëzit që e bëjnë Nessie ju përgjigjen aty, sa më shpejt që të mundin. Shkruani përsëri në të njëjtën bisedë kurdo që keni diçka për të shtuar."
+    ],
+    "notes": [
+      "Vetëm ju e shihni pyetjen dhe raportin tuaj. Të tjerët në bisedë shohin vetëm që u ofrua ose u dërgua një raport, kurrë tekstin e tij.",
+      "Nessie Support merr raportin me emrin, email-in, ekipin dhe kompaninë tuaj, emrin e agjentit, si dhe pajisjen tuaj dhe versionin e Nessie. Ata nuk mund ta lexojnë bisedën nga e cila vjen raporti.",
+      "Shtypni <strong>Jo tani</strong> ose <strong>Mos dërgo</strong> për të mos dërguar asgjë. Pyeteni përsëri agjentin nëse ndryshoni mendje.",
+      "Ankesat, dëshirat dhe pyetjet nuk raportohen. Agjenti ofron raportim vetëm kur Nessie ju zhgënjen seriozisht."
+    ]
+  },
   "words": {
     "title": "Çfarë do të thonë fjalët",
     "items": [

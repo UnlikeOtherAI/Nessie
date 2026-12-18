@@ -6,16 +6,17 @@ import { readStreamCapped } from '../lib/markdown.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { extractKnowledgeArchive } from '../services/knowledge-archive-extract.js'
 import { createKnowledgeAccess, requireKnowledgePolicy, type KnowledgeRouteDeps } from './knowledge-base-access.js'
+import { FileDraftRevisionQuery, hasFileDraftRevision, readableKnowledgePageVersion } from './knowledge-base-file-access.js'
 
-const EntryQuery = z.object({ path: z.string().min(1).max(4096) })
+const EntryQuery = FileDraftRevisionQuery.extend({ path: z.string().min(1).max(4096) })
 
 export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
   const { prisma, fileService, requireActorContext } = deps
-  const { provider, buildViewer, accessPageSpace, accessSpaceForPageCreate, canReadVersion } =
-    createKnowledgeAccess(deps)
+  const access = createKnowledgeAccess(deps)
+  const { provider, buildViewer, accessPageSpace, accessSpaceForPageCreate } = access
 
   const source = async (request: Parameters<typeof requireActorContext>[0],
-    reply: Parameters<typeof requireActorContext>[1], write: boolean) => {
+    reply: Parameters<typeof requireActorContext>[1], write: boolean, draftRevision: number | undefined) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return null
     if (!(await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', write ? 'edit' : 'read'))) return null
@@ -27,10 +28,13 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
     }
     const viewer = await buildViewer(actor)
     if (!(await accessPageSpace(actor, page, viewer, write ? 'write' : 'read', reply))) return null
-    const version = (await provider.listVersions(actor.tenant.organizationId, pageId, versionId))
-      .find((row) => row.id === versionId && canReadVersion(viewer, row))
+    const version = await readableKnowledgePageVersion(access, actor.tenant.organizationId, viewer, pageId, versionId)
     if (!version?.attachmentId) {
       sendApiError(reply, 404, 'ARCHIVE_VERSION_NOT_FOUND', 'Archive version not found')
+      return null
+    }
+    if (!hasFileDraftRevision(version, draftRevision)) {
+      sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', 'The archive version changed.')
       return null
     }
     const opened = await fileService.openStream(version.attachmentId, actor.tenant.organizationId)
@@ -47,7 +51,9 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
   }
 
   app.get('/api/v1/knowledge/pages/:pageId/versions/:versionId/archive', async (request, reply) => {
-    const item = await source(request, reply, false)
+    const query = parseInput(FileDraftRevisionQuery, request.query, reply, 'query')
+    if (!query) return reply
+    const item = await source(request, reply, false, query.draftRevision)
     if (!item) return reply
     try {
       const { entries } = await readArchive(item.page.title, item.bytes)
@@ -60,7 +66,7 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
   app.get('/api/v1/knowledge/pages/:pageId/versions/:versionId/archive/entry', async (request, reply) => {
     const query = parseInput(EntryQuery, request.query, reply, 'query')
     if (!query) return reply
-    const item = await source(request, reply, false)
+    const item = await source(request, reply, false, query.draftRevision)
     if (!item) return reply
     try {
       const { entries, files } = await readArchive(item.page.title, item.bytes, true)
@@ -76,7 +82,9 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
   })
 
   app.post('/api/v1/knowledge/pages/:pageId/versions/:versionId/unarchive', async (request, reply) => {
-    const item = await source(request, reply, true)
+    const query = parseInput(FileDraftRevisionQuery, request.query, reply, 'query')
+    if (!query) return reply
+    const item = await source(request, reply, true, query.draftRevision)
     if (!item) return reply
     const { actor, page, viewer } = item
     const space = await accessSpaceForPageCreate(actor, page.spaceId, viewer, page.parentPageId, reply)

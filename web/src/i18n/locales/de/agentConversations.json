@@ -279,6 +279,22 @@
       "Bei den meisten Fehlern steht dabei, wer sie beheben kann. Fragen Sie erneut, sobald der Fehler behoben ist."
     ]
   },
+  "nessieSupport": {
+    "title": "Ein Problem an Nessie Support melden",
+    "intro": "Wenn Nessie selbst versagt, etwa bei einer verlorenen Änderung oder einer Arbeit, die Sie nicht abschließen können, behebt der Agent das Problem zuerst oder findet einen Umweg. Ist das Problem gravierend, fragt er möglicherweise: <strong>Soll ich das dem Nessie-Team melden, damit es behoben wird?</strong> Sie können auch jeden Agenten bitten, ein Problem zu melden.",
+    "steps": [
+      "Drücken Sie auf <strong>Ja, melden</strong>. Die Beschreibung des Problems durch den Agenten öffnet sich in einem Textfeld.",
+      "Lesen Sie sie durch und ändern Sie alles, was falsch oder unvollständig ist.",
+      "Drücken Sie auf <strong>Senden</strong>. <strong>Nessie Support</strong> erscheint in der Seitenleiste unter <strong>Direktnachrichten</strong>.",
+      "Die Menschen, die Nessie entwickeln, antworten Ihnen dort so schnell wie möglich. Schreiben Sie in derselben Unterhaltung, wenn Sie etwas ergänzen möchten."
+    ],
+    "notes": [
+      "Nur Sie sehen die Frage und Ihren Bericht. Andere in der Unterhaltung sehen nur, dass ein Bericht angeboten oder gesendet wurde, nie seinen Text.",
+      "Nessie Support erhält den Bericht mit Ihrem Namen, Ihrer E-Mail-Adresse, Ihrem Team und Ihrer Firma, dem Namen des Agenten sowie Ihrem Gerät und Ihrer Nessie-Version. Die Unterhaltung, aus der der Bericht stammt, kann Nessie Support nicht lesen.",
+      "Drücken Sie auf <strong>Jetzt nicht</strong> oder <strong>Nicht senden</strong>, um nichts zu senden. Bitten Sie den Agenten erneut, wenn Sie Ihre Meinung ändern.",
+      "Beschwerden, Wünsche und Fragen werden nicht gemeldet. Der Agent bietet eine Meldung nur an, wenn Nessie Sie auf gravierende Weise im Stich lässt."
+    ]
+  },
   "words": {
     "title": "Was die Begriffe bedeuten",
     "items": [

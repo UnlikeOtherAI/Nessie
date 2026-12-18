@@ -279,6 +279,22 @@
       "Dauguma gedimų nurodo, kas gali juos ištaisyti. Kai ištaisoma, paklauskite dar kartą."
     ]
   },
+  "nessieSupport": {
+    "title": "Pranešti apie problemą „Nessie Support“",
+    "intro": "Kai pati „Nessie“ jus nuvilia, pavyzdžiui, dingsta pakeitimas arba negalite baigti darbo, agentas pirmiausia tai ištaiso arba suranda būdą aplinkui. Jei problema rimta, jis gali paklausti: <strong>Ar norėtumėte, kad praneščiau apie tai „Nessie“ komandai, kad ją ištaisytų?</strong> Taip pat bet kuriam agentui galite paprašyti pranešti apie problemą.",
+    "steps": [
+      "Paspauskite <strong>Taip, pranešti</strong>. Agento aprašymas apie problemą atsidaro teksto lauke.",
+      "Perskaitykite ir pataisykite tai, kas neteisinga arba trūksta.",
+      "Paspauskite <strong>Siųsti</strong>. <strong>Nessie Support</strong> pasirodo šoniniame meniu skiltyje <strong>Tiesioginės žinutės</strong>.",
+      "Žmonės, kurie kuria „Nessie“, atsakys ten, kai tik galės. Jei turite ką pridurti, rašykite atgal tame pačiame pokalbyje."
+    ],
+    "notes": [
+      "Tik jūs matote klausimą ir savo pranešimą. Kiti pokalbyje mato tik tai, kad pranešimas buvo pasiūlytas ar išsiųstas, bet ne jo tekstą.",
+      "„Nessie Support“ gauna pranešimą su jūsų vardu, el. paštu, komanda ir įmone, agento vardu, jūsų įrenginiu ir „Nessie“ versija. Jie negali skaityti pokalbio, iš kurio pranešimas gautas.",
+      "Norėdami nieko neišsiųsti, paspauskite <strong>Ne dabar</strong> arba <strong>Nesiųsti</strong>. Jei persigalvosite, paprašykite agento dar kartą.",
+      "Skundai, pageidavimai ir klausimai nepranešami. Agentas siūlo pranešti tik tada, kai „Nessie“ jus rimtai nuvilia."
+    ]
+  },
   "words": {
     "title": "Ką reiškia žodžiai",
     "items": [

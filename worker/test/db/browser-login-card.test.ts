@@ -226,10 +226,11 @@ runDatabaseTest('the sign-in card names the owner’s personal session and is wr
   assert.equal(card.runId, s.runId)
   assert.deepEqual(card.respondentUserIds, [s.ownerId], 'only the person who asked can press Done')
 
-  // The message and its pointer, the way every card's are.
+  // The message, its pointer and the run that posted it, the way every card's are.
   assert.equal(card.message.role, 'assistant')
   assert.equal(card.message.content, renderAgentCardPlainText(AgentCardSpecSchema.parse(expectedSpec)))
-  assert.deepEqual(card.message.metadata, { agentCard: { cardId: outcome.cardId, schemaVersion: 1 } })
+  assert.deepEqual(card.message.metadata,
+    { agentCard: { cardId: outcome.cardId, schemaVersion: 1 }, postedByRunId: s.runId })
 
   // The session the card names: the owner's personal session in this team.
   const store = await prisma.agentBrowser.findFirstOrThrow({

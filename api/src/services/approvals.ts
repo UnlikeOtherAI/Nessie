@@ -1,3 +1,4 @@
+import { expireKnowledgePublicationReviews, lockKnowledgePublicationReview } from '@nessie/knowledge'
 import { approvalVisibilityWhere } from './approval-visibility.js'
 export { approvalVisibilityWhere } from './approval-visibility.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
@@ -6,6 +7,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   APPROVAL_ACTIONS,
+  KnowledgePublicationReviewSchema,
   buildPage,
   decodeKeysetCursor,
   isFinanceProposalApprovalAction,
@@ -142,6 +144,13 @@ export const getApprovalRequest = async (
   return approval ? mapApprovalRequest(withTicketPublicationStatus(approval), personId) : null
 }
 
+/** A request retired before a human decision still points the reader to a fresh review. */
+const needsDocumentReview = (approval: {
+  status: string; documentPublicationOutcome: string | null; resolverId: string | null
+}): boolean => approval.status === 'expired'
+  && (approval.documentPublicationOutcome === 'changed'
+    || (approval.documentPublicationOutcome === 'review_required' && approval.resolverId === null))
+
 export const resolveApprovalRequest = async (
   prisma: PrismaClient,
   approvalId: string,
@@ -180,6 +189,9 @@ export const resolveApprovalRequest = async (
     return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
 
+  if (needsDocumentReview(approval)) {
+    return { error: 'DOCUMENT_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(approval) }
+  }
   if (approval.status !== 'pending') {
     return { error: 'ALREADY_RESOLVED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
@@ -280,13 +292,25 @@ export const resolveApprovalRequest = async (
         if (!await ticketCodingDecisionCurrent(tx, approval, actorContext)) return { error: 'APPROVER_REQUIRED' as const }
         return claimResolution(tx)
       })
-      : await claimResolution(prisma)
+      : resolution === 'approved' && approval.action === APPROVAL_ACTIONS.knowledgePagePublishV2
+        ? await prisma.$transaction(async tx => {
+          const review = KnowledgePublicationReviewSchema.safeParse(approval.context)
+          if (review.success && await lockKnowledgePublicationReview(tx, approval.organizationId, review.data)) {
+            return claimResolution(tx)
+          }
+          await expireKnowledgePublicationReviews(tx, { id: approvalId })
+          return { count: 0 }
+        })
+        : await claimResolution(prisma)
   if ('error' in claim) return { error: claim.error, approval: mapApprovalRequest(approval) }
 
   if (claim.count === 0) {
     const current = await prisma.approvalRequest.findFirst({
       where: { id: approvalId, organizationId: actorContext.tenant.organizationId },
     })
+    if (current && needsDocumentReview(current)) {
+      return { error: 'DOCUMENT_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(current) }
+    }
     if (current?.status === 'pending' && PARKED_RUN_APPROVAL_ACTIONS.includes(approval.action)) {
       return { error: 'RUN_NOT_WAITING' as const, approval: mapApprovalRequest(current) }
     }

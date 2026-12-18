@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Report a Nessie problem from any chat",
+  "changes": [
+    "When Nessie seriously lets you down, the agent you are talking to can offer to report it to the Nessie team. Press Yes, report it, change the report it wrote if you like, and press Send.",
+    "Nessie Support then appears in your Direct messages with your report. The Nessie team answers there as soon as possible, and you can write back in the same place.",
+    "Only you see the report. Others in the conversation see one line saying it was reported."
+  ]
+}

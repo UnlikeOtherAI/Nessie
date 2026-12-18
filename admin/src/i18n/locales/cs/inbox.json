@@ -71,6 +71,7 @@
     "clientsNeedsReview": "{{agent}} žádá o kontrolu konverzace – {{customer}}",
     "clientsMessageFlagged": "Neobvyklá zpráva v konverzaci – {{customer}}",
     "clientsScreeningLimit": "{{customer}}: kontroly zpráv v tomto kanálu jsou na dnešek vyčerpané, proto odpovědi agenta do zítřka čekají na člověka",
+    "clientsNessieSupportReport": "{{customer}} nahlásil(a) problém Nessie Support",
     "clientsACustomer": "zákazník",
     "clientsAnAgent": "Agent",
     "clientsProvider": {

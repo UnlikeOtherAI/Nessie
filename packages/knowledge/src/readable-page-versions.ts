@@ -21,7 +21,7 @@ export const readableKnowledgePageVersions = async (
   return versions.filter((version) => canReadKnowledgePageVersion(version, viewer))
 }
 
-/** One exact immutable version of an admitted page, or null when it is missing or not readable. */
+/** One exact version snapshot of an admitted page, or null when it is missing or not readable. */
 export const readableKnowledgePageVersion = async (
   provider: VersionProvider, organizationId: string, pageId: string, versionId: string,
   viewer: DisclosureViewer | null,

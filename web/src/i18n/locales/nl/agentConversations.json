@@ -279,6 +279,22 @@
       "Bij de meeste fouten staat erbij wie ze kan oplossen. Vraag het opnieuw zodra het is opgelost."
     ]
   },
+  "nessieSupport": {
+    "title": "Een probleem melden aan Nessie Support",
+    "intro": "Als Nessie zelf niet goed werkt, bijvoorbeeld bij een verloren wijziging of werk dat je niet kunt afmaken, lost de agent het eerst op of zoekt hij een andere weg. Is het probleem ernstig, dan vraagt hij misschien: <strong>Wil je dat ik dit aan het Nessie-team meld voor een oplossing?</strong> Je kunt ook elke agent vragen een probleem te melden.",
+    "steps": [
+      "Druk op <strong>Ja, meld het</strong>. De beschrijving van het probleem door de agent opent in een tekstvak.",
+      "Lees hem door en wijzig wat fout of onvolledig is.",
+      "Druk op <strong>Verzenden</strong>. <strong>Nessie Support</strong> verschijnt in het menu onder <strong>Direct</strong>.",
+      "De mensen die Nessie maken, antwoorden je daar zo snel als ze kunnen. Schrijf terug in hetzelfde gesprek wanneer je meer wilt toevoegen."
+    ],
+    "notes": [
+      "Alleen jij ziet de vraag en je melding. Anderen in het gesprek zien alleen dat er een melding is aangeboden of verzonden, nooit de tekst ervan.",
+      "Nessie Support ontvangt de melding met je naam, e-mailadres, team en bedrijf, de naam van de agent, en je apparaat en de Nessie-versie. Ze kunnen het gesprek waar de melding vandaan komt niet lezen.",
+      "Druk op <strong>Nu niet</strong> of <strong>Niet verzenden</strong> om niets te versturen. Vraag de agent opnieuw als je van gedachten verandert.",
+      "Klachten, wensen en vragen worden niet gemeld. De agent biedt dit alleen aan als Nessie je op een ernstige manier in de steek laat."
+    ]
+  },
   "words": {
     "title": "Wat de woorden betekenen",
     "items": [

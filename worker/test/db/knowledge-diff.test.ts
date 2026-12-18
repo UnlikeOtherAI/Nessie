@@ -61,6 +61,8 @@ runDatabaseTest('kb_page_diff shows the change as hunks and records both version
     body: '<p>Keep the redirect target.</p><p>Use the session cookie.</p><p>Log the outcome.</p>',
     basisScopes: [{ scopeType: 'channel', scopeId: s.channelId }],
   })
+  await provider.publishPage({ organizationId: scope.organizationId, actorUserId: scope.authorId,
+    pageId: page.id, expectedVersionId: (await provider.getPage(scope.organizationId, page.id))!.latestVersion!.id })
   await provider.updatePage(page.id, {
     ...scope,
     body: '<p>Keep the redirect target.</p><p>Use a signed token.</p><p>Log the outcome.</p>',
@@ -85,6 +87,8 @@ runDatabaseTest('kb_page_diff refuses what kb_page_read refuses, for the page an
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const { provider, scope } = await seedPages(prisma, s)
   const page = await provider.createPage({ ...scope, title: 'Spec', body: '<p>One.</p>' })
+  await provider.publishPage({ organizationId: scope.organizationId, actorUserId: scope.authorId,
+    pageId: page.id, expectedVersionId: (await provider.getPage(scope.organizationId, page.id))!.latestVersion!.id })
   await provider.updatePage(page.id, { ...scope, body: '<p>Two.</p>' })
   const [v1, v2] = await versions(prisma, page.id)
   const other = await provider.createPage({ ...scope, title: 'Other', body: '<p>Other.</p>' })
@@ -103,6 +107,8 @@ runDatabaseTest('kb_page_diff refuses what kb_page_read refuses, for the page an
       team: { connect: { id: s.teamId } },
     },
   })
+  await provider.publishPage({ organizationId: scope.organizationId, actorUserId: scope.authorId,
+    pageId: page.id, expectedVersionId: (await provider.getPage(scope.organizationId, page.id))!.latestVersion!.id })
   await provider.updatePage(page.id, {
     ...scope, body: '<p>Three, from a private room.</p>',
     basisScopes: [{ scopeType: 'channel', scopeId: privateChannel.id }],
@@ -127,6 +133,8 @@ runDatabaseTest('kb_page_diff cuts a long change at 12 000 characters and says w
   const { provider, scope } = await seedPages(prisma, s)
   const body = (word: string) => Array.from({ length: 600 }, (_, index) => `<p>Line ${index} ${word}</p>`).join('')
   const page = await provider.createPage({ ...scope, title: 'Long', body: body('before') })
+  await provider.publishPage({ organizationId: scope.organizationId, actorUserId: scope.authorId,
+    pageId: page.id, expectedVersionId: (await provider.getPage(scope.organizationId, page.id))!.latestVersion!.id })
   await provider.updatePage(page.id, { ...scope, body: body('after') })
   const [v1, v2] = await versions(prisma, page.id)
   const result = await executeBuiltinTool('kb_page_diff', { pageId: page.id, fromVersionId: v1, toVersionId: v2 }, agentContext(prisma, s))
@@ -145,6 +153,8 @@ runDatabaseTest('kb_page_diff shows one edited line of a long document as that l
   const body = (edited: boolean) => Array.from({ length: 2_100 }, (_, index) =>
     index === 1_000 ? `<p>${paragraph(edited ? 'NEW' : 'OLD')}</p>` : `<p>Line ${index}</p>`).join('')
   const page = await provider.createPage({ ...scope, title: 'Handbook', body: body(false) })
+  await provider.publishPage({ organizationId: scope.organizationId, actorUserId: scope.authorId,
+    pageId: page.id, expectedVersionId: (await provider.getPage(scope.organizationId, page.id))!.latestVersion!.id })
   await provider.updatePage(page.id, { ...scope, body: body(true) })
   const [v1, v2] = await versions(prisma, page.id)
   const result = await executeBuiltinTool('kb_page_diff', { pageId: page.id, fromVersionId: v1, toVersionId: v2 }, agentContext(prisma, s))

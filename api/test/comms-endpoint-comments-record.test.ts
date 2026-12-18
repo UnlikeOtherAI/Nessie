@@ -64,3 +64,19 @@ test('an endpoint says whether its connection allows public comments', () => {
   assert.equal(allowed('instagram', [...MESSAGING, 'pages_read_user_content', 'pages_manage_engagement']), false)
   assert.equal(allowed('email', null), false)
 })
+
+// Nessie Support's channel has no provider to call: Nessie carries an answer
+// into the reporter's own direct message, so any member of the support team
+// replies from the Inbox while the channel is active, and there is nothing to
+// sync (docs/standards/nessie-support.md).
+test('the Nessie Support channel replies from creation and has nothing to sync', () => {
+  const record = (status: string, isAdmin: boolean) => CommsEndpointSchema.parse(commsEndpointRecord({
+    ...row('email', null), provider: 'nessie', address: 'nessie-support', label: 'Nessie Support',
+    audience: 'team', status, mailboxConnection: null,
+  } as unknown as CommsEndpointRecordRow, { isAdmin, userId: '70000000-0000-4000-8000-000000000009' }))
+  const member = record('active', false)
+  assert.equal(member.canReply, true, 'any member of the support team answers')
+  assert.equal(member.health, 'healthy')
+  assert.equal(record('active', true).canSync, false)
+  assert.equal(record('disconnected', false).canReply, false)
+})

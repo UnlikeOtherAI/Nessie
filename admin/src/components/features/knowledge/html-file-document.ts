@@ -118,14 +118,16 @@ export const prepareHtmlFile = async (
     const target = resolve(raw, base)
     if (!target) return null
     const file = files.get(target.pathname)
-    if (!file?.latestVersion?.attachmentId) return null
-    const key = `${file.id}:${file.latestVersion.id}`
+    const version = file?.latestVersion
+    if (!file || !version?.attachmentId) return null
+    const path = versionDownloadPath(file.id, version.id, version.draftRevision)
+    const key = path
     if (ancestors.has(key)) return null
     if (pending.has(key)) return pending.get(key)!
     if (pending.size >= MAX_ASSETS) return null
     const task = (async () => {
       const response = await fetch(
-        `${getBaseUrl()}${versionDownloadPath(file.id, file.latestVersion!.id)}`,
+        `${getBaseUrl()}${path}`,
         { headers },
       )
       if (!response.ok) return null

@@ -279,6 +279,22 @@
       "Useimmat virheet kertovat, kuka voi korjata ne. Pyydä uudelleen, kun ne on korjattu."
     ]
   },
+  "nessieSupport": {
+    "title": "Ongelmasta ilmoittaminen Nessie Supportille",
+    "intro": "Kun Nessie itse pettää, esimerkiksi muutos katoaa tai työtä ei voi saattaa loppuun, agentti korjaa asian ensin tai keksii kiertotien. Jos ongelma on vakava, se voi sitten kysyä: <strong>Haluatko, että ilmoitan tästä Nessie-tiimille korjattavaksi?</strong> Voit myös pyytää mitä tahansa agenttia ilmoittamaan ongelmasta.",
+    "steps": [
+      "Paina <strong>Kyllä, ilmoita</strong>. Agentin kuvaus ongelmasta avautuu tekstikenttään.",
+      "Lue se ja muuta kaikki, mikä on väärin tai puuttuu.",
+      "Paina <strong>Lähetä</strong>. <strong>Nessie Support</strong> ilmestyy sivupalkkiin kohdan <strong>Yksityisviestit</strong> alle.",
+      "Nessien tekijät vastaavat sinulle siellä mahdollisimman pian. Kirjoita samaan keskusteluun, kun sinulla on jotain lisättävää."
+    ],
+    "notes": [
+      "Vain sinä näet kysymyksen ja ilmoituksesi. Muut keskustelussa näkevät vain, että ilmoitus tarjottiin tai lähetettiin, eivät koskaan sen sisältöä.",
+      "Nessie Support saa ilmoituksen nimesi, sähköpostiosoitteesi, tiimisi ja yrityksesi, agentin nimen sekä laitteesi ja Nessie-version kanssa. He eivät voi lukea keskustelua, josta ilmoitus tuli.",
+      "Paina <strong>Ei nyt</strong> tai <strong>Älä lähetä</strong>, jos et halua lähettää mitään. Pyydä agenttia uudelleen, jos muutat mieltäsi.",
+      "Valituksia, toivomuksia ja kysymyksiä ei ilmoiteta. Agentti tarjoaa ilmoitusta vain, kun Nessie pettää sinut vakavalla tavalla."
+    ]
+  },
   "words": {
     "title": "Mitä sanat tarkoittavat",
     "items": [

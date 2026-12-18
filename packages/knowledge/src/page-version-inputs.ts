@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client'
 import type { KnowledgeInferenceOrigin, KnowledgePageKind } from '@nessie/schemas'
 import type {
   KnowledgeAuthorType, KnowledgeDocumentOrigin, KnowledgeDocumentRole, KnowledgeDocumentTrust,
@@ -8,6 +9,8 @@ import type { VersionIntent } from './version-collapse.js'
 export type CreatePageInput = KnowledgeScopeInput & KnowledgePageVersionDisclosureInput & {
   /** Internal explicit indexing choice. Null retains deterministic projection but enqueues no AI indexing. */
   inferenceOrigin?: KnowledgeInferenceOrigin | null
+  /** A streamed run result will retain the exact bytes saved here. */
+  retainForRun?: boolean
   /** Internal durable-effect identity. Routes never accept a caller-selected page id. */
   id?: string
   authorId: string
@@ -55,6 +58,14 @@ export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
   // Pin the authorised space and the bytes edited under the same page lock.
   expectedSpaceId?: string
   expectedLatestVersionId?: string
+  expectedDraftRevision?: number
+  expectedRevision?: number
+  /** A whole-file upload must identify the draft it replaces. */
+  requireObservedDraft?: boolean
+  /** A streamed run result will retain the exact bytes saved here. */
+  retainForRun?: boolean
+  /** Admit extraction in the same transaction before the draft is advanced. */
+  onVersionWritten?: (tx: Prisma.TransactionClient, version: KnowledgePageVersionRecord) => Promise<void>
   /** An autosaving editor's save (`version-collapse.ts`); absent = its own sealed version. */
   versionIntent?: VersionIntent
   /**
@@ -88,6 +99,7 @@ export type PublishPageInput = {
   expectedRevision?: number
   expectedSpaceId?: string
   expectedVersionId?: string
+  expectedDraftRevision?: number
   // The authenticated human that made publication happen. Optional for
   // service-level callers; when present, they are excluded from their own
   // publication attention item.

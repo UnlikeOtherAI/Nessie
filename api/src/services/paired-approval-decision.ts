@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { projectInTeamWhere, selectedTeamIdOf, stableStringify, writeAuditEntryInTransaction } from '@nessie/db'
+import { currentVersionOrder } from '@nessie/knowledge'
 import { APPROVAL_ACTIONS, parseProjectId, type AuthorizedActionContext } from '@nessie/schemas'
 import type { ApprovalRequest, Prisma, PrismaClient } from '@prisma/client'
 import { approvalDecisionRefusal } from './approval-eligibility.js'
@@ -47,7 +48,7 @@ const inspectPublication = async (
       project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant)) } },
     select: { id: true, projectId: true, revision: true, spaceId: true, status: true,
       space: { select: { ownerAgentId: true } },
-      versions: { orderBy: { versionNumber: 'desc' }, take: 1, select: { id: true } } },
+      versions: { orderBy: currentVersionOrder, take: 1, select: { id: true, draftRevision: true } } },
   })
   const version = page && await tx.knowledgePageVersion.findFirst({
     where: { id: review.versionId, pageId: page.id }, select: publicationReceiptFields,
@@ -55,7 +56,8 @@ const inspectPublication = async (
   const versionHash = version ? await publicationVersionHash(tx, approval.organizationId, version) : null
   if (resolution === 'rejected') return { versionId: review.versionId, versionHash }
   if (!page || !versionHash || page.spaceId !== review.spaceId || page.revision !== review.revision
-    || page.status === 'archived' || page.versions[0]?.id !== review.versionId) {
+    || page.status === 'archived' || page.versions[0]?.id !== review.versionId
+    || page.versions[0].draftRevision !== (review.draftRevision ?? 0)) {
     return { error: 'APPROVAL_VERSION_CONFLICT' as const }
   }
   if (!(await documentPublicationPolicy(tx, actor, page, page.space)).allowed) {

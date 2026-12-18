@@ -279,6 +279,22 @@
       "Väčšina chýb hovorí, kto ich môže opraviť. Po oprave sa opýtajte znova."
     ]
   },
+  "nessieSupport": {
+    "title": "Nahlásiť problém Nessie Support",
+    "intro": "Keď vás Nessie samotný sklame, napríklad keď sa stratí zmena alebo práca, ktorú nemôžete dokončiť, agent najprv problém opraví alebo nájde obídenie. Ak je problém závažný, môže sa potom opýtať: <strong>Chcete, aby som to nahlásil tímu Nessie na opravu?</strong> Nahlásiť problém môžete požiadať aj ktoréhokoľvek agenta.",
+    "steps": [
+      "Stlačte <strong>Áno, nahlásiť</strong>. Agentov opis problému sa otvorí v textovom poli.",
+      "Prečítajte si ho a zmeňte všetko, čo je nesprávne alebo chýba.",
+      "Stlačte <strong>Odoslať</strong>. <strong>Nessie Support</strong> sa zobrazí v bočnom paneli pod položkou <strong>Priame</strong>.",
+      "Ľudia, ktorí tvoria Nessie, vám tam odpovedia, hneď ako budú môcť. Ak chcete niečo doplniť, napíšte to v tej istej konverzácii."
+    ],
+    "notes": [
+      "Otázku a vašu správu vidíte len vy. Ostatní v konverzácii vidia len to, že správa bola ponúknutá alebo odoslaná, nikdy nie jej text.",
+      "Nessie Support dostane správu s vaším menom, e-mailom, tímom a firmou, menom agenta a údajmi o vašom zariadení a verzii Nessie. Nemôžu čítať konverzáciu, z ktorej správa pochádza.",
+      "Stlačte <strong>Nie teraz</strong> alebo <strong>Neodosielať</strong>, ak nechcete nič odoslať. Ak si to rozmyslíte, požiadajte agenta znova.",
+      "Sťažnosti, prianí ani otázky sa nenahlasujú. Agent ponúkne nahlásenie, len keď vás Nessie sklame závažným spôsobom."
+    ]
+  },
   "words": {
     "title": "Čo znamenajú slová",
     "items": [

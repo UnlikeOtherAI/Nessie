@@ -279,6 +279,22 @@
       "La maggior parte degli errori indica chi può risolverli. Chiedi di nuovo quando sono stati risolti."
     ]
   },
+  "nessieSupport": {
+    "title": "Segnala un problema a Nessie Support",
+    "intro": "Quando Nessie stessa non funziona, per esempio con una modifica persa o un lavoro che non riesci a finire, l’agente prima lo sistema o trova un’alternativa. Se il problema è grave, può poi chiedere: <strong>Vuoi che segnali il problema al team di Nessie perché lo risolva?</strong> Puoi anche chiedere a qualsiasi agente di segnalare un problema.",
+    "steps": [
+      "Premi <strong>Sì, segnala</strong>. La descrizione del problema fatta dall’agente si apre in una casella di testo.",
+      "Leggila e correggi ciò che è sbagliato o manca.",
+      "Premi <strong>Invia</strong>. <strong>Nessie Support</strong> compare sotto <strong>Messaggi diretti</strong> nella barra laterale.",
+      "Le persone che sviluppano Nessie ti rispondono lì appena possono. Scrivi di nuovo nella stessa conversazione ogni volta che hai altro da aggiungere."
+    ],
+    "notes": [
+      "Solo tu vedi la domanda e la tua segnalazione. Gli altri nella conversazione vedono che una segnalazione è stata proposta o inviata, mai il suo testo.",
+      "Nessie Support riceve la segnalazione con il tuo nome, la tua email, il tuo team e la tua azienda, il nome dell’agente, il tuo dispositivo e la versione di Nessie. Non può leggere la conversazione da cui proviene la segnalazione.",
+      "Premi <strong>Non ora</strong> o <strong>Non inviare</strong> per non inviare nulla. Chiedi di nuovo all’agente se cambi idea.",
+      "Lamentele, desideri e domande non vengono segnalati. L’agente propone una segnalazione solo quando Nessie ti delude in modo grave."
+    ]
+  },
   "words": {
     "title": "Il significato dei termini",
     "items": [

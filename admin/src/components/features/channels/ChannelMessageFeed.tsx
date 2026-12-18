@@ -17,6 +17,7 @@ import {
 } from '../../../facades/threads/thinking'
 import { usePresenceLookup } from '../../../providers/PresenceProvider'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
+import { isNessieSupportChannel } from '../../../facades/personal-assistant/channel-kinds'
 import type { AgentAvatarSource } from '../../shared/AgentAvatar'
 import { useFamilyAssistantName } from '../../shared/assistant-name'
 import type { AvatarSources } from '../../shared/UserAvatar'
@@ -242,16 +243,17 @@ export const ChannelMessageFeed = ({
     () => indexPersonalAssistantPresences(personalAssistantPresences),
     [personalAssistantPresences],
   )
-  // Both the Personal Assistant and any external agent (DeepSignal, ...) read
-  // as a first-class assistant conversation: one dedicated author identity,
-  // no generic "agent" pill, "thinking" rather than "running".
-  const isDedicatedAgentConversation =
-    isPersonalAssistantConversation || isExternalAgentConversation
+  // The Personal Assistant, any external agent (DeepSignal, ...) and Nessie
+  // Support read as a first-class assistant conversation: one dedicated author
+  // identity, no generic "agent" pill, "thinking" rather than "running".
+  // Nessie Support's author is no agent of the reader's, so the channel names it.
+  const channelNamesAuthor = isExternalAgentConversation || isNessieSupportChannel(channel)
+  const isDedicatedAgentConversation = isPersonalAssistantConversation || channelNamesAuthor
   // A family calls the assistant Nessie whatever its row is named.
   const familyAssistantName = useFamilyAssistantName()
   const assistantFallbackName = isPersonalAssistantConversation
     ? familyAssistantName ?? t('child.personalAssistantName')
-    : isExternalAgentConversation
+    : channelNamesAuthor
       ? externalAgentDisplayName ?? t('child.genericAgent')
       : t('child.genericAgent')
   const [activeActionMessageId, setActiveActionMessageId] = useState<string | null>(null)

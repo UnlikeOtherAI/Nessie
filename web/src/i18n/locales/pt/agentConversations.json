@@ -279,6 +279,22 @@
       "A maioria das falhas indica quem as pode resolver. Volte a pedir depois de estar resolvido."
     ]
   },
+  "nessieSupport": {
+    "title": "Relatar um problema ao Nessie Support",
+    "intro": "Quando o próprio Nessie falha, por exemplo ao perder uma alteração ou ao impedir que um trabalho seja concluído, o agente primeiro corrige o problema ou encontra outra forma de o contornar. Se o problema for grave, pode perguntar: <strong>Quer que eu relate isto à equipa do Nessie para ser corrigido?</strong> Também pode pedir a qualquer agente que relate um problema.",
+    "steps": [
+      "Carregue em <strong>Sim, relatar</strong>. A descrição do problema feita pelo agente abre-se numa caixa de texto.",
+      "Leia-a e altere o que estiver errado ou em falta.",
+      "Carregue em <strong>Enviar</strong>. O <strong>Nessie Support</strong> aparece em <strong>Diretas</strong> no menu lateral.",
+      "As pessoas que criam o Nessie respondem-lhe aí assim que possível. Escreva de volta na mesma conversa sempre que tiver mais alguma coisa a acrescentar."
+    ],
+    "notes": [
+      "Só você vê a pergunta e o seu relatório. Os outros na conversa veem apenas que um relatório foi oferecido ou enviado, nunca o seu texto.",
+      "O Nessie Support recebe o relatório com o seu nome, e-mail, equipa e empresa, o nome do agente, o seu dispositivo e a versão do Nessie. Não consegue ler a conversa de onde o relatório veio.",
+      "Carregue em <strong>Agora não</strong> ou <strong>Não enviar</strong> para não enviar nada. Peça ao agente de novo se mudar de ideias.",
+      "Queixas, pedidos e perguntas não são relatados. O agente só oferece isto quando o Nessie falha de forma grave."
+    ]
+  },
   "words": {
     "title": "O que significam as palavras",
     "items": [

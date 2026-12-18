@@ -233,15 +233,15 @@ extension PhoneStackHost {
         show(Array(screens.dropLast()), animated: true)
       }
     case "present-web":
-      if let owner = home?.api.owner ?? screen?.api.owner {
+      if let owner = home?.api?.owner ?? screen?.api.owner {
         send(owner, id, value.isEmpty ? (screen?.path ?? "/channels") : value, nil)
       }
     case "renew":
-      if let owner = screen?.api.owner ?? home?.api.owner {
+      if let owner = screen?.api.owner ?? home?.api?.owner {
         send(owner, id, value, nil)
       }
     default:
-      if let owner = home?.api.owner ?? screen?.api.owner {
+      if let owner = home?.api?.owner ?? screen?.api.owner {
         send(owner, id, value, nil)
       }
     }

@@ -53,7 +53,9 @@ const sourceConnection = (endpoint: CommsEndpointRecordRow, senderActive: boolea
  * An email endpoint's sender is its mailbox connection, or the owner's Google
  * grant for a shared Gmail; a Facebook or Instagram endpoint's is its Page
  * connection; a direct WhatsApp number's is its confirmed Meta subscription; a
- * website chat has no provider to call, so it sends while it is active. Meta,
+ * website chat has no provider to call, so it sends while it is active, and
+ * neither has Nessie Support's channel, whose answers Nessie carries into the
+ * reporter's own direct message. Meta,
  * direct WhatsApp, shared Gmail and Clients-only mailbox channels are
  * disconnected here; email, Meta and website chat channels can be given
  * agents. Other email lifecycle belongs to its shared mailbox, a website
@@ -76,13 +78,16 @@ export const commsEndpointRecord = (
   const meta = endpoint.provider === 'facebook' || endpoint.provider === 'instagram'
   const web = endpoint.provider === 'web'
   const apple = endpoint.provider === 'apple_business'
+  const nessie = endpoint.provider === 'nessie'
   // An SMS endpoint's sender is its current number, ready to send exactly when a conversation's reply is.
   const number = endpoint.smsAllocations[0]?.number
   const senderActive = meta
     ? endpoint.metaPageConnection?.status === 'active'
     : endpoint.provider === 'sms'
       ? number?.status === 'active' && number.routingReady && number.registrationReady
-      : apple || web || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt) || (endpoint.provider === 'email' && sharedMailboxIsActive(endpoint))
+      : apple || web || nessie
+        || (endpoint.provider === 'whatsapp' && !!endpoint.whatsAppConnection?.subscribedAt)
+        || (endpoint.provider === 'email' && sharedMailboxIsActive(endpoint))
   const manages = (endpoint.audience === 'team' && viewer.isAdmin) || role === 'manager' && (viewer.isAdmin || endpoint.audience !== null || web || (endpoint.provider === 'email' && endpoint.grantRequired))
   const source = sourceConnection(endpoint, senderActive)
   return {
@@ -100,7 +105,7 @@ export const commsEndpointRecord = (
       && senderActive
       && ((!apple && endpoint.audience === 'team') || role === 'responder' || role === 'manager'),
     // A website chat has nothing to fetch: its visitors write to the store.
-    canSync: !web && !apple && endpoint.provider !== 'whatsapp' && senderActive && manages,
+    canSync: !web && !apple && !nessie && endpoint.provider !== 'whatsapp' && senderActive && manages,
     canManage: manages,
     // The route's own rule (`mailboxEditAuthority`), so Edit is offered exactly where it will be accepted.
     canEditMailbox: mailbox !== null && mailbox.status !== 'disabled' && endpoint.status !== 'disconnected'

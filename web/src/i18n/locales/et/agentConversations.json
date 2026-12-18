@@ -279,6 +279,22 @@
       "Enamik tõrkeid ütleb, kes need parandada saab. Küsi uuesti, kui see on parandatud."
     ]
   },
+  "nessieSupport": {
+    "title": "Probleemist teatamine Nessie Supportile",
+    "intro": "Kui Nessie ise sind alt vedab, näiteks kui muudatus kaob või tööd ei saa lõpetada, proovib agent esmalt selle parandada või leiab mööduva lahenduse. Kui probleem on tõsine, võib ta seejärel küsida: <strong>Kas soovid, et ma teatan sellest Nessie tiimile parandamiseks?</strong> Võid paluda ka mis tahes agendil probleemist teatada.",
+    "steps": [
+      "Vajuta <strong>Jah, teata</strong>. Agendi kirjeldus probleemist avaneb tekstikastis.",
+      "Loe see läbi ja muuda kõik, mis on vale või puudu.",
+      "Vajuta <strong>Saada</strong>. <strong>Nessie Support</strong> ilmub külgribal jaotise <strong>Otsesõnumid</strong> alla.",
+      "Nessie tegijad vastavad sulle seal nii kiiresti kui võimalik. Kirjuta samasse vestlusse, kui sul on veel midagi lisada."
+    ],
+    "notes": [
+      "Ainult sina näed küsimust ja oma teadet. Teised vestluses näevad vaid, et teade pakuti või saadeti, mitte selle sisu.",
+      "Nessie Support saab teate koos sinu nime, e-posti, tiimi ja ettevõttega, agendi nime ning sinu seadme ja Nessie versiooniga. Vestlust, millest teade pärineb, nad lugeda ei saa.",
+      "Vajuta <strong>Mitte praegu</strong> või <strong>Ära saada</strong>, et midagi ei saadetaks. Küsi agendilt uuesti, kui oled meelt muutnud.",
+      "Kaebusi, soove ja küsimusi ei teavitata. Agent pakub teatamist ainult siis, kui Nessie sind tõsiselt alt vedab."
+    ]
+  },
   "words": {
     "title": "Mida sõnad tähendavad",
     "items": [

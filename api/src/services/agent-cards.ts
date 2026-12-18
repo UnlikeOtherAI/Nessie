@@ -31,6 +31,7 @@ import {
 
 import { toInputJson } from '../db/prisma-json.js'
 import { findThreadForUser } from './message-read-state.js'
+import { nessieSupportRequestOf, presentNessieSupportCard } from './nessie-support-card.js'
 
 /**
  * Reading and answering an agent chat card.
@@ -89,6 +90,7 @@ export const loadReadableCard = async (
       modelReplacement: true,
       mailCompose: true,
       portraitRequest: true,
+      supportReport: true,
       clientsQuestionCard: true,
       resumeState: true,
       resolvedActionKey: true,
@@ -244,7 +246,11 @@ export const presentAgentCard = async (
     ? { at: (card.resolvedAt ?? new Date()).toISOString(), byName: resolvedByName }
     : null
 
+  const supportReport = nessieSupportRequestOf(card)
   return {
+    ...(supportReport ? { supportReport: await presentNessieSupportCard(prisma, card, supportReport, {
+      reporterName: names.get(card.respondentUserIds[0] ?? '') ?? null, userId: viewerUserId,
+    }) } : {}),
     ...(portrait ? { portrait: {
       self: portrait.self, targetName: isRespondent ? portrait.targetName : '',
       ...(portraitOutcome && (!portrait.personal || isRespondent) ? { outcome: portraitOutcome } : {}),
@@ -297,7 +303,7 @@ export const presentAgentCard = async (
             secrets: Object.fromEntries(
               Object.keys(secretOutcomes).map((key) => [key, 'provided' as const]),
             ),
-            values: portrait && !isRespondent ? {} : values,
+            values: (portrait || supportReport) && !isRespondent ? {} : values,
           }
         : null,
     service: spec.service

@@ -279,6 +279,22 @@
       "La plupart des échecs indiquent qui peut les corriger. Redemandez une fois le problème réglé."
     ]
   },
+  "nessieSupport": {
+    "title": "Signaler un problème à Nessie Support",
+    "intro": "Quand Nessie vous fait défaut, par exemple lorsqu’une modification disparaît ou qu’un travail ne peut pas être terminé, l’agent commence par le corriger ou trouve une solution de contournement. Si le problème est grave, il peut ensuite demander : <strong>Voulez-vous que je signale ce problème à l’équipe Nessie pour qu’elle le corrige ?</strong> Vous pouvez aussi demander à n’importe quel agent de signaler un problème.",
+    "steps": [
+      "Appuyez sur <strong>Oui, le signaler</strong>. La description du problème par l’agent s’ouvre dans une zone de texte.",
+      "Relisez-la et corrigez ce qui est faux ou manquant.",
+      "Appuyez sur <strong>Envoyer</strong>. <strong>Nessie Support</strong> apparaît sous <strong>Messages directs</strong> dans la barre latérale.",
+      "Les personnes qui font Nessie vous répondent là-bas dès que possible. Écrivez dans la même conversation si vous avez autre chose à ajouter."
+    ],
+    "notes": [
+      "Vous seul voyez la question et votre signalement. Les autres personnes de la conversation voient seulement qu’un signalement a été proposé ou envoyé, jamais son contenu.",
+      "Nessie Support reçoit le signalement avec votre nom, votre adresse e-mail, votre équipe et votre entreprise, le nom de l’agent, ainsi que votre appareil et la version de Nessie. Il ne peut pas lire la conversation d’où vient le signalement.",
+      "Appuyez sur <strong>Pas maintenant</strong> ou <strong>Ne pas envoyer</strong> pour n’envoyer rien. Redemandez à l’agent si vous changez d’avis.",
+      "Les plaintes, souhaits et questions ne sont pas signalés. L’agent ne propose un signalement que lorsque Nessie vous fait défaut de manière grave."
+    ]
+  },
   "words": {
     "title": "Le sens des termes",
     "items": [

@@ -279,6 +279,22 @@
       "Insíonn an chuid is mó de na teipeanna cé atá in ann iad a dheisiú. Iarr arís nuair a bheidh sé socraithe."
     ]
   },
+  "nessieSupport": {
+    "title": "Tuairisc fadhb le Nessie Support",
+    "intro": "Nuair a theipeann ar Nessie féin ort, mar shampla athrú a cailleadh nó obair nach féidir leat a chríochnú, déanann an gníomhaire an fhadhb a shocrú ar dtús nó faigheann sé bealach thart uirthi. Má tá an fhadhb tromchúiseach, d’fhéadfadh sé fiafraí ansin: <strong>An dteastaíonn uait go gcuirfinn seo in iúl d’fhoireann Nessie chun é a shocrú?</strong> Is féidir leat freisin aon ghníomhaire a iarraidh fadhb a thuairisciú.",
+    "steps": [
+      "Brúigh <strong>Sea, tuairiscigh é</strong>. Osclaítear cur síos an ghníomhaire ar an bhfadhb i mbosca téacs.",
+      "Léigh é, agus athraigh aon rud atá mícheart nó ar iarraidh.",
+      "Brúigh <strong>Seol</strong>. Taispeántar <strong>Nessie Support</strong> faoi <strong>Teachtaireachtaí Díreacha</strong> sa roghchlár taobh.",
+      "Freagraíonn daoine a dhéanann Nessie ansin, a luaithe is féidir leo. Scríobh arís sa chomhrá céanna aon uair a bhfuil tuilleadh agat le cur leis."
+    ],
+    "notes": [
+      "Is tusa amháin a fheiceann an cheist agus do thuairisc. Feiceann daoine eile sa chomhrá go ndearnadh tairiscint nó go seoladh tuairisc, ach ní fheiceann siad a téacs riamh.",
+      "Gheobhaidh Nessie Support an tuairisc le d’ainm, do ríomhphost, do fhoireann agus do chuideachta, ainm an ghníomhaire, agus do ghléas agus leagan Nessie. Ní féidir leo an comhrá ar tháinig an tuairisc as a léamh.",
+      "Brúigh <strong>Ní anois</strong> nó <strong>Ná seol</strong> chun rud ar bith a sheoladh. Iarr ar an ngníomhaire arís má athraíonn tú d’intinn.",
+      "Ní thuairiscítear gearáin, iarratais nó ceisteanna. Tairgeann an gníomhaire tuairisc ach amháin nuair a theipeann ar Nessie go tromchúiseach ort."
+    ]
+  },
   "words": {
     "title": "Cad atá i gciall na bhfocal",
     "items": [

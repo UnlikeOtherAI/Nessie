@@ -154,6 +154,8 @@ export const seedDocumentListWorld = async () => {
   const beacon = await provider.createPage({ organizationId: org.id, projectId: projectA, spaceId: ledgerId,
     title: 'Winter fog signal review', kind: 'document', body: '<p>The fog signal was tested every week.</p>',
     position: 998, createdBy: ben.id, authorId: ben.id, authorType: 'user' })
+  await provider.publishPage({ organizationId: org.id, pageId: beacon.id, actorUserId: ben.id,
+    expectedVersionId: beacon.latestVersion!.id })
   const redraftedBeacon = await provider.updatePage(beacon.id, { organizationId: org.id,
     body: '<p>The fog signal was tested every week and logged.</p>', versionIntent: 'version',
     authorId: ben.id, authorType: 'user' })

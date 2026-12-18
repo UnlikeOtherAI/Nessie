@@ -14,7 +14,7 @@ import type { FinderFolderLevel } from './FinderFolderColumn'
 import type { FinderSelectionEvent } from './finder-selection'
 
 type OpenArchive = (pageId: string, spaceId: string, title: string,
-  canWrite: boolean, versionId?: string) => void
+  canWrite: boolean, versionId?: string, draftRevision?: number) => void
 
 export const useFinderPageOpening = (canWrite: boolean,
   openExtracted: (target: { pageId: string; spaceId: string }) => void,
@@ -31,14 +31,15 @@ export const useFinderPageOpening = (canWrite: boolean,
     openExtracted(target)
   }, [dispatch, openExtracted])
   const [archive, setArchive] = useState<{
-    pageId: string; spaceId: string; title: string; canWrite: boolean; versionId?: string
+    pageId: string; spaceId: string; title: string; canWrite: boolean; versionId?: string; draftRevision?: number
   } | null>(null)
-  const openArchive: OpenArchive = useCallback((pageId, spaceId, title, writable, versionId) => {
-    setArchive({ pageId, spaceId, title, canWrite: writable, versionId })
+  const openArchive: OpenArchive = useCallback((pageId, spaceId, title, writable, versionId, draftRevision) => {
+    setArchive({ pageId, spaceId, title, canWrite: writable, versionId, draftRevision })
   }, [])
   const openFileOrDocument = useCallback((page: KnowledgePageRecord, openInPlace: () => void) => {
     if (page.kind === 'file' && isArchiveFilename(page.title)) {
-      openArchive(page.id, page.spaceId, page.title, canWrite, page.latestVersion?.id)
+      openArchive(page.id, page.spaceId, page.title, canWrite,
+        page.latestVersion?.id, page.latestVersion?.draftRevision)
       return
     }
     openDocument(page, openInPlace)
@@ -62,7 +63,8 @@ export const useFinderPageOpening = (canWrite: boolean,
     void lookupPage.mutateAsync(pageId).then((page) => {
       const version = page.latestVersion
       if (!version) throw new Error('Missing archive version')
-      return unarchive.mutateAsync({ pageId, versionId: version.id, spaceId: page.spaceId })
+      return unarchive.mutateAsync({ pageId, versionId: version.id, draftRevision: version.draftRevision ?? 0,
+        spaceId: page.spaceId })
         .then((result) => ({ result, spaceId: page.spaceId }))
     }).then(({ result, spaceId }) => {
       pushToast({ body: '', title: t('unarchiveDone', { title: result.title }) })

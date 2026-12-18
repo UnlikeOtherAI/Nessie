@@ -56,6 +56,7 @@ import type { RouteDeps } from "../routes/types.js";
 import { prepareModelReplacementAnswer, ModelReplacementAnswerError } from './agent-card-model-replacement.js'
 import { AgentPortraitCardRequestSchema } from '@nessie/schemas'
 import { PortraitCardUnavailable, preparePortraitCardResponse } from './agent-card-portrait.js'
+import { NessieSupportCardError, respondToNessieSupportCard } from './nessie-support-card.js'
 type ResponseDeps = Pick<
   RouteDeps,
   | "encryptionKeyRing"
@@ -255,6 +256,7 @@ export const respondToAgentCard = async (
     actorContext: AuthorizedActionContext;
     ownAnswers?: Record<string, string>;
     secrets?: Record<string, string>;
+    userAgent?: string;
     values?: Record<string, unknown>;
   },
 ): Promise<AgentCardRespondResult> => {
@@ -282,6 +284,13 @@ export const respondToAgentCard = async (
     userId,
     values: input.values ?? {},
   });
+  const supportPress = await respondToNessieSupportCard(deps, { actionKey: prepared.actionKey,
+    actor: input.actorContext, card: prepared.card, values: prepared.values, userAgent: input.userAgent,
+  }).catch((error: unknown) => {
+    if (error instanceof NessieSupportCardError) throw new AgentCardResponseError(409, error.code, error.message);
+    throw error;
+  });
+  if (supportPress) return supportPress;
   const portraitRequest = AgentPortraitCardRequestSchema.safeParse(prepared.card.portraitRequest);
   let applyPortrait: Awaited<ReturnType<typeof preparePortraitCardResponse>> | undefined;
   if (portraitRequest.success) {

@@ -15,6 +15,7 @@ import { Icon } from '../../../primitives/icons'
 import { Dialog } from '../../../shared/Dialog'
 import { Row, RowList } from '../../../shared/RowList'
 import { CreateCrmRecordDialog } from '../crm-records/CreateCrmRecordDialog'
+import { channelKey } from './contact-presentation'
 import { identityLinkLabel } from './IdentityRow'
 import type { ReviewContact } from './merge-review'
 
@@ -163,7 +164,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
   const crmReady = authority && catalog.isSuccess
   return (
     <Dialog dismissDisabled={assign.isPending} onClose={onClose} open size="lg"
-      title={active ? t('assignment.title', { address: active.senderKey }) : t('assignment.chooseTitle')}>
+      title={active ? t('assignment.title', { address: channelKey(active) }) : t('assignment.chooseTitle')}>
       <div className="grid gap-3 pt-3">
         {latest.data?.status === 'merged' ? (
           <p className="text-sm text-[color:var(--tx2)]">{t('assignment.contactGone')}</p>
@@ -173,7 +174,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
           <RowList label={t('assignment.addresses')}>
             {current.identities.map((identity) => (
               <Row key={identity.id} onClick={() => chooseIdentity(identity)}
-                title={identity.senderKey} subtitle={identityLinkLabel(t, identity)} />
+                title={channelKey(identity)} subtitle={identityLinkLabel(t, identity)} />
             ))}
           </RowList>
         ) : authorities.isPending || (authority && catalog.isPending) ? (

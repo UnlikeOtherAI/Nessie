@@ -113,6 +113,7 @@ export const dispatchKbTool = (
           publishedOnly: publishedOnlyArguments.parse(args).publishedOnly,
           pageId: String(args.pageId ?? ''),
           versionId: typeof args.versionId === 'string' ? args.versionId : undefined,
+          draftRevision: typeof args.draftRevision === 'number' ? args.draftRevision : undefined,
           offset: args.offset,
           limit: args.limit,
         }),
@@ -154,6 +155,7 @@ export const dispatchKbTool = (
           spaceId: typeof args.spaceId === 'string' ? args.spaceId : undefined,
           pageId: typeof args.pageId === 'string' ? args.pageId : undefined,
           baseVersionId: typeof args.baseVersionId === 'string' ? args.baseVersionId : undefined,
+          expectedRevision: typeof args.expectedRevision === 'number' ? args.expectedRevision : undefined,
           title: typeof args.title === 'string' ? args.title : undefined,
           body: String(args.body ?? ''),
           summary: typeof args.summary === 'string' ? args.summary : undefined,
@@ -180,6 +182,7 @@ export const dispatchKbTool = (
       return wrapTool(inputSummary, () =>
         runKbDocumentEditTool(context, {
           baseVersionId: typeof args.baseVersionId === 'string' ? args.baseVersionId : '',
+          baseDraftRevision: typeof args.baseDraftRevision === 'number' ? args.baseDraftRevision : undefined,
           changeComment: typeof args.changeComment === 'string' ? args.changeComment : undefined,
           edits: Array.isArray(args.edits)
             ? args.edits.map((entry) => {

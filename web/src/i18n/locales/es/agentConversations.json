@@ -279,6 +279,22 @@
       "La mayoría de los fallos indican quién puede resolverlos. Pregunta de nuevo cuando estén resueltos."
     ]
   },
+  "nessieSupport": {
+    "title": "Informar de un problema a Nessie Support",
+    "intro": "Cuando Nessie falla, por ejemplo si se pierde un cambio o no puedes terminar un trabajo, el agente primero lo arregla o busca una alternativa. Si el problema es grave, puede preguntarte: <strong>¿Quieres que informe de esto al equipo de Nessie para que lo arregle?</strong> También puedes pedir a cualquier agente que informe de un problema.",
+    "steps": [
+      "Pulsa <strong>Sí, informar</strong>. La descripción del problema que hace el agente se abre en un cuadro de texto.",
+      "Léela y cambia lo que esté mal o falte.",
+      "Pulsa <strong>Enviar</strong>. <strong>Nessie Support</strong> aparece en la barra lateral, debajo de <strong>Mensajes directos</strong>.",
+      "Las personas que hacen Nessie te responden allí lo antes posible. Escribe en la misma conversación cuando tengas algo más que añadir."
+    ],
+    "notes": [
+      "Solo tú ves la pregunta y tu informe. Los demás de la conversación solo ven que se ofreció o se envió un informe, nunca su texto.",
+      "Nessie Support recibe el informe con tu nombre, correo electrónico, equipo y empresa, el nombre del agente, y tu dispositivo y la versión de Nessie. No puede leer la conversación de la que procede el informe.",
+      "Pulsa <strong>Ahora no</strong> o <strong>No enviar</strong> para no enviar nada. Pide otra vez al agente si cambias de opinión.",
+      "Las quejas, los deseos y las preguntas no se informan. El agente solo ofrece informar cuando Nessie te falla de forma grave."
+    ]
+  },
   "words": {
     "title": "Qué significan las palabras",
     "items": [

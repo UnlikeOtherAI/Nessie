@@ -1,3 +1,5 @@
+import { invalidateKnowledgePublication } from './publication-review.js'
+import { currentVersionOrder } from './version-order.js'
 import { createHash } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { EMPTY_DIGEST } from './markdown-projection.js'
@@ -33,8 +35,11 @@ type Request = ReconcileAgentCoreDocumentBody & {
   actor: AgentEditActor & { sourceActor: AuthorizedActionContext }
 }
 
-const draftReceipt = (input: Request) => input.action === 'keep_published'
-  ? { expectedLatestVersionHash: createHash('sha256').update(input.expectedLatestVersionId).digest('hex') } : {}
+const draftReceipt = (input: Request) => ({
+  ...(input.action === 'keep_published'
+    ? { expectedLatestVersionHash: createHash('sha256').update(input.expectedLatestVersionId).digest('hex') } : {}),
+  ...(input.expectedDraftRevision !== undefined ? { expectedDraftRevision: input.expectedDraftRevision } : {}),
+})
 
 const stale = () => new AgentCoreConflictError('AGENT_CORE_STALE')
 const denied = () => new AgentEditAuthorityError('AGENT_EDIT_NOT_ENTITLED',
@@ -66,7 +71,7 @@ const inspect = async (db: Prisma.TransactionClient, input: Request) => {
   if (!space || !canReadSpace(mapSpace(space), viewer) || disclosure.kind !== 'user'
     || !canReadKnowledgePageVersion(source.document, disclosure)) throw denied()
   const latest = await db.knowledgePageVersion.findFirst({ where: { pageId },
-    orderBy: { versionNumber: 'desc' }, include: { basisScopes: true, disclosureSources: true } })
+    orderBy: currentVersionOrder, include: { basisScopes: true, disclosureSources: true } })
   if (!latest) throw stale()
   if (!canReadKnowledgePageVersion(latest, disclosure)
     || (await nativePageIdsWithUnreadableVersions(db, organizationId, [pageId], disclosure)).has(pageId)) throw denied()
@@ -81,7 +86,8 @@ const inspect = async (db: Prisma.TransactionClient, input: Request) => {
     if (receipt && (action === 'keep_published' || expectedLatestVersionId === published)) return null
     throw stale()
   }
-  if (published !== expectedPublishedVersionId || latest.id !== expectedLatestVersionId) throw stale()
+  if (published !== expectedPublishedVersionId || latest.id !== expectedLatestVersionId
+    || (latest.draftRevision ?? 0) !== (input.expectedDraftRevision ?? 0)) throw stale()
   return { source, latest }
 }
 
@@ -118,7 +124,13 @@ export const reconcileAgentCoreDocument = async (
     }
     const attachmentId = copy ?? initial.latest.attachmentId
     if (!attachmentId) throw new KnowledgeConflictError('Only a Markdown file can be published.')
-    const projection = await markdownProjectionForAttachment(prisma, options, organizationId, attachmentId)
+    let projection: Awaited<ReturnType<typeof markdownProjectionForAttachment>>
+    try {
+      projection = await markdownProjectionForAttachment(prisma, options, organizationId, attachmentId)
+    } catch (error) {
+      if (!await inspect(prisma, input)) return false
+      throw error
+    }
     if (!projection || projection.sourceContentHash !== (copy ? initial.source : initial.latest).sourceContentHash) {
       throw new KnowledgeConflictError('The selected version needs an intact Markdown file.')
     }
@@ -158,6 +170,7 @@ export const reconcileAgentCoreDocument = async (
       await tx.knowledgePage.update({ where: { id: pageId }, data: {
         publishedVersionId: version.id, openVersionId: null, status: 'published', revision: { increment: 1 },
       } })
+      await invalidateKnowledgePublication(tx, page)
       await indexVersionChunks(tx, options, page, version)
       if (copy) await announceVersionCreated(tx, options, page, version)
       await options.onPagePublished?.(tx, { actorUserId: actor.userId, organizationId, pageId,

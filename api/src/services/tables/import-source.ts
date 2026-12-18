@@ -93,7 +93,7 @@ const fromPage = async (
   const page = await deps.prisma.knowledgePage.findFirst({
     where: { id: pageId, organizationId, deletedAt: null },
     select: { title: true, kind: true,
-      versions: { orderBy: { versionNumber: 'desc' }, take: 1, select: { id: true } } },
+      versions: { orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }], take: 1, select: { id: true } } },
   })
   const versionId = page?.versions[0]?.id
   if (!page || !versionId) throw missing()

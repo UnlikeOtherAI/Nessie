@@ -1,5 +1,6 @@
 import { AGENT_PORTRAIT_CARD_TOOL, AgentPortraitOfferInputSchema,
-  CardPostToolInputSchema, CardPostToolOutputSchema } from '@nessie/schemas'
+  CardPostToolInputSchema, CardPostToolOutputSchema, NESSIE_SUPPORT_REPORT_MAX_CHARS, NESSIE_SUPPORT_REPORT_TOOL,
+  NessieReportOfferInputSchema } from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
@@ -145,6 +146,33 @@ export const CARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     },
     safe: false,
     inputSchema: AgentPortraitOfferInputSchema,
+    outputSchema: CardPostToolOutputSchema,
+  },
+  {
+    id: NESSIE_SUPPORT_REPORT_TOOL,
+    category: 'conversation',
+    summary: 'Offer to report a serious Nessie problem to Nessie Support.',
+    label: 'Offer a Nessie Support report',
+    description: 'Call once, after you fixed or worked around what you could, when Nessie itself seriously failed '
+      + 'the person you are talking to (wrong or lost data, work they cannot finish, the same failure again) or they '
+      + 'ask to report a Nessie problem. Write the report: what happened, what they expected and what you saw, in '
+      + 'plain sentences, only from this conversation, with no guessed cause, private customer data or secrets. '
+      + 'The card asks them whether to report it; they can edit the text, send it or decline. It is the reply: add '
+      + 'no text asking the same. Nessie Support answers them in their own Nessie Support chat.',
+    parameters: {
+      type: 'object',
+      properties: {
+        report: {
+          type: 'string',
+          maxLength: NESSIE_SUPPORT_REPORT_MAX_CHARS,
+          description: 'The report the person will see and can edit before sending, in their language.',
+        },
+      },
+      required: ['report'],
+    },
+    safe: false,
+    requiresLiveRequester: true,
+    inputSchema: NessieReportOfferInputSchema,
     outputSchema: CardPostToolOutputSchema,
   },
 ]

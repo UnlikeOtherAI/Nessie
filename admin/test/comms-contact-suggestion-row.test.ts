@@ -8,7 +8,9 @@ import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter } from 'react-router-dom'
 import type { CommsContactSuggestion, CommsContactSummary } from '@nessie/schemas'
 
-import { evidenceChips, standingEndpoint, survivorPath } from '../src/components/features/comms/contacts/contact-presentation.js'
+import {
+  channelKey, evidenceChips, standingEndpoint, survivorPath,
+} from '../src/components/features/comms/contacts/contact-presentation.js'
 import { SuggestionRow } from '../src/components/features/comms/contacts/SuggestionRow.js'
 import { customerAvatarFace } from '../src/components/features/comms/customer-avatar.js'
 import { CustomerIdentityTile } from '../src/components/features/comms/CustomerIdentityTile.js'
@@ -142,4 +144,12 @@ test('a merged contact\'s address replaces itself with the survivor\'s, keeping 
   assert.equal(survivorPath(jana.id, '?section=history&review=choose&link=1'),
     `/comms/customers/${jana.id}?section=history`)
   assert.equal(survivorPath(jana.id, ''), `/comms/customers/${jana.id}`)
+})
+
+test('addresses read as people know them: Instagram usernames, Nessie customers\' emails, else the key', () => {
+  assert.equal(channelKey({ provider: 'instagram', handle: 'harbour.books', senderKey: '178414' }), '@harbour.books')
+  assert.equal(channelKey({ provider: 'nessie', handle: 'jana@harbour.example', senderKey: 'uoa-subject-1' }),
+    'jana@harbour.example')
+  assert.equal(channelKey({ provider: 'nessie', handle: null, senderKey: 'user:7' }), 'user:7')
+  assert.equal(channelKey({ provider: 'email', handle: 'x', senderKey: 'casey@acme.example' }), 'casey@acme.example')
 })

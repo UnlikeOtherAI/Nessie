@@ -279,6 +279,22 @@
       "Flestar villur segja hver getur lagað þær. Spurðu aftur þegar búið er að laga þær."
     ]
   },
+  "nessieSupport": {
+    "title": "Tilkynna vandamál til Nessie Support",
+    "intro": "Þegar Nessie sjálft bregst þér, til dæmis með týndri breytingu eða verki sem þú getur ekki klárað, lagar umboðsmaðurinn það fyrst eða finnur leið í kringum vandann. Ef vandinn er alvarlegur gæti hann síðan spurt: <strong>Viltu að ég tilkynni þetta til Nessie-teymisins svo hægt sé að laga það?</strong> Þú getur líka beðið hvaða umboðsmann sem er um að tilkynna vandamál.",
+    "steps": [
+      "Ýttu á <strong>Já, tilkynna það</strong>. Lýsing umboðsmannsins á vandanum opnast í textareit.",
+      "Lestu hana og breyttu öllu sem er rangt eða vantar.",
+      "Ýttu á <strong>Senda</strong>. <strong>Nessie Support</strong> birtist undir <strong>Beinum skilaboðum</strong> á hliðarstikunni.",
+      "Fólkið sem smíðar Nessie svarar þér þar eins fljótt og það getur. Skrifaðu aftur í sama samtal hvenær sem þú átt meira við að bæta."
+    ],
+    "notes": [
+      "Aðeins þú sérð spurninguna og tilkynninguna þína. Aðrir í samtalinu sjá að tilkynning var boðin eða send, aldrei textann.",
+      "Nessie Support fær tilkynninguna með nafni þínu, netfangi, teymi og fyrirtæki, nafni umboðsmannsins og tæki þínu og útgáfu Nessie. Þeir geta ekki lesið samtalið sem tilkynningin kom úr.",
+      "Ýttu á <strong>Ekki núna</strong> eða <strong>Ekki senda</strong> til að senda ekkert. Biddu umboðsmanninn aftur ef þú skiptir um skoðun.",
+      "Kvartanir, óskir og spurningar eru ekki tilkynntar. Umboðsmaðurinn býður aðeins tilkynningu þegar Nessie bregst þér á alvarlegan hátt."
+    ]
+  },
   "words": {
     "title": "Hvað orðin þýða",
     "items": [
