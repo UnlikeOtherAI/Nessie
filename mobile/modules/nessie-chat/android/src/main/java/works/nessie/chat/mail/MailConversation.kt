@@ -1,0 +1,227 @@
+package works.nessie.chat
+
+import android.text.Html
+import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.UUID
+import works.nessie.ui.*
+
+@Composable
+internal fun MailThread(
+    session: PageSession, account: AndroidMailAccount, grant: JSONObject,
+    thread: String, folder: String?, actions: PageActions,
+) {
+    val endpoint = account.endpoint + "/threads/" + segment(thread)
+    val path = clientsQuery(endpoint, mapOf("folder" to folder))
+    val read = readPage(path, actions.version) { session.get(path) }
+    var marked by remember(path) { mutableStateOf(false) }
+    var moving by remember(path) { mutableStateOf(false) }
+    val data = read.value
+    val messages = data?.rows("messages").orEmpty()
+    LaunchedEffect(path, data) {
+        if (!marked && messages.isNotEmpty()) {
+            marked = true
+            try {
+                session.post("$endpoint/read", JSONObject().put("folder", folder)
+                    .put("messageIds", JSONArray(messages.map { it.id }.filter(String::isNotEmpty).distinct().take(200))))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Opening the thread remains possible without write access.
+            }
+        }
+    }
+    if (read.failed) {
+        NessieErrorState(session.mail("mail.loadConversationError"), onRetry = actions::refresh)
+        return
+    }
+    if (data == null) {
+        NessieSpinner(label = session.copy("Loading…"))
+        return
+    }
+    PageNote(data.text("subject").ifEmpty { session.mail("mail.noSubject") })
+    messages.forEach { message ->
+        NessieSection {
+            PageNote(message.text("from"))
+            PageNote(session.copy.date(message.text("receivedAt")))
+            val raw = message.text("body")
+            PageNote(if (message.text("bodyFormat") == "html") Html.fromHtml(raw, Html.FROM_HTML_MODE_LEGACY).toString() else raw)
+            message.rows("attachments").forEach { file ->
+                val name = file.text("filename").ifEmpty { file.text("name") }
+                val url = file.text("downloadPath")
+                if (url.startsWith("$endpoint/messages/") && name.isNotEmpty()) {
+                    PageButton(name, actions.busy == null) {
+                        actions.submit("download", session.mail("mail.loadConversationError")) {
+                            val local = session.download(url, name)
+                            session.emit("open-file", local)
+                        }
+                    }
+                }
+            }
+            if (grant.optBoolean("canCompose") && message.id.isNotEmpty()) {
+                listOf("Reply" to "reply", "Reply all" to "replyAll", "Forward" to "forward").forEach { (label, mode) ->
+                    PageButton(session.copy(label)) {
+                        session.open(clientsQuery(account.path + "/compose",
+                            mapOf("threadId" to thread, "reply" to message.id, "mode" to mode, "folder" to folder)))
+                    }
+                }
+            }
+        }
+    }
+
+    fun organise(action: String, target: String? = null) {
+        actions.submit(action, session.mail("mail.loadConversationError")) {
+            session.post(account.endpoint + "/threads/organise", mailThreadBody(thread, action, folder, target))
+            if (action in setOf("archive", "trash", "move")) session.emit("back") else actions.refresh()
+        }
+    }
+    if (grant.optBoolean("canOrganise")) {
+        PageButton(session.copy("Mark unread"), actions.busy == null) { organise("mark_unread") }
+        PageButton(session.copy("Archive"), actions.busy == null) { organise("archive") }
+        PageButton(session.copy("Trash"), actions.busy == null) { organise("trash") }
+        PageButton(session.copy("Move"), actions.busy == null) { moving = !moving }
+        if (moving) MailFolders(session, account, actions) { organise("move", it) }
+    }
+}
+
+@Composable
+internal fun MailCompose(session: PageSession, account: AndroidMailAccount, folder: String?, actions: PageActions) {
+    val address = session.route.address
+    val draftRoute = session.uri.getQueryParameter("draftId").orEmpty()
+    val thread = session.uri.getQueryParameter("threadId").orEmpty()
+    val reply = session.uri.getQueryParameter("reply").orEmpty()
+    val mode = session.uri.getQueryParameter("mode").orEmpty()
+    val initial = readPage(address, actions.version) {
+        when {
+            segment(draftRoute).isNotEmpty() -> session.get(account.endpoint + "/drafts/" + segment(draftRoute))
+            segment(thread).isNotEmpty() -> session.get(clientsQuery(account.endpoint + "/threads/" + segment(thread),
+                mapOf("folder" to folder)))
+            else -> JSONObject()
+        }
+    }
+    if (initial.failed) {
+        NessieErrorState(session.mail("mail.draftUnavailable"), onRetry = actions::refresh)
+        return
+    }
+    val seed = initial.value ?: return
+    val message = seed.rows("messages").firstOrNull { it.id == reply }
+    var to by remember(address) {
+        mutableStateOf(if (message != null && mode != "forward") message.text("replyTo").ifEmpty { message.text("from") }
+        else seed.optJSONArray("to").mailRecipients())
+    }
+    var cc by remember(address) {
+        mutableStateOf(if (mode == "replyAll") message?.optJSONArray("cc").mailRecipients()
+        else seed.optJSONArray("cc").mailRecipients())
+    }
+    var bcc by remember(address) { mutableStateOf(seed.optJSONArray("bcc").mailRecipients()) }
+    var subject by remember(address) {
+        mutableStateOf(seed.text("subject").let {
+            when {
+                message == null || it.isEmpty() -> it
+                mode == "forward" -> "Fwd: $it"
+                else -> "Re: $it"
+            }
+        })
+    }
+    var body by remember(address) { mutableStateOf(if (message == null) seed.text("body") else "") }
+    var draftId by remember(address) { mutableStateOf(seed.id.takeIf { draftRoute.isNotEmpty() }.orEmpty()) }
+    val createKey = remember(address) { UUID.randomUUID().toString() }
+    val sendKey = remember(address) { UUID.randomUUID().toString() }
+    var sendId by remember(address) { mutableStateOf("") }
+    var sendingStatus by remember(address) { mutableStateOf("") }
+    val providerDraft = account.source in setOf("gmail", "microsoft")
+    val enabled = actions.busy == null && sendId.isEmpty()
+    val ready = enabled && recipients(to).isNotEmpty() && body.isNotBlank()
+
+    fun payload(): JSONObject = JSONObject().put("to", JSONArray(recipients(to)))
+        .put("cc", JSONArray(recipients(cc))).put("bcc", JSONArray(recipients(bcc)))
+        .put("subject", subject).put("body", body.trim()).put("format", "text").put("includeSignature", true)
+        .apply {
+            if (message != null && mode != "forward") {
+                put("providerThreadId", seed.text("providerThreadId").ifEmpty { thread })
+                put("inReplyTo", message.text("messageIdHeader").ifEmpty { message.id })
+            }
+        }
+
+    suspend fun save(): JSONObject {
+        val outgoing = payload()
+        val current = draftId
+        val path = account.endpoint + "/drafts"
+        val result = if (current.isEmpty()) session.post(path, outgoing.put("idempotencyKey", createKey))
+        else session.exchange("$path/${segment(current)}", "PATCH", outgoing).obj("data")
+        if (current.isEmpty()) draftId = result.id
+        return result
+    }
+
+    if (sendId.isNotEmpty()) {
+        PageNote(session.copy(if (sendingStatus == "held") "Undo send" else "Sending…"))
+        val expected = sendId
+        LaunchedEffect(expected, actions.version) {
+            while (sendId == expected) {
+                val status = try {
+                    session.get("$MAIL_API/send-actions/" + segment(expected)).text("status")
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    ""
+                }
+                if (status.isNotEmpty()) sendingStatus = status
+                when (status) {
+                    "sent" -> { session.emit("back"); break }
+                    "failed", "cancelled", "undone" -> { sendId = ""; break }
+                }
+                delay(2_000)
+            }
+        }
+        if (sendingStatus == "held") PageButton(session.copy("Undo send"), actions.busy == null) {
+            actions.submit("undo", session.mail("mail.draftUnavailable")) {
+                session.post("$MAIL_API/send-actions/" + segment(sendId) + "/undo", JSONObject())
+                sendId = ""
+            }
+        }
+    }
+    NessieTextField(to, { to = it }, session.copy("To"), enabled = enabled)
+    NessieTextField(cc, { cc = it }, session.copy("Cc"), enabled = enabled)
+    NessieTextField(bcc, { bcc = it }, session.copy("Bcc"), enabled = enabled)
+    NessieTextField(subject, { subject = it }, session.copy("Subject"), enabled = enabled)
+    NessieTextArea(body, { body = it }, session.copy("Message"), enabled = enabled)
+    if (providerDraft) PageButton(session.copy("Save draft"), ready) {
+        actions.submit("draft", session.mail("mail.draftUnavailable")) { save() }
+    }
+    PageButton(session.copy("Send"), ready) {
+        actions.submit("send", session.mail("mail.draftUnavailable")) {
+            val outgoing = if (providerDraft) {
+                val saved = save()
+                val fingerprint = saved.text("contentFingerprint")
+                check(draftId.isNotEmpty() && fingerprint.isNotEmpty())
+                JSONObject().put("draftId", draftId).put("expectedFingerprint", fingerprint)
+            } else payload().put("folder", folder).put("idempotencyKey", sendKey)
+            val result = session.post(account.endpoint + "/send", outgoing.put("holdMs", 15_000))
+            sendingStatus = result.text("status")
+            when (sendingStatus) {
+                "held", "sending" -> {
+                    sendId = result.text("actionId")
+                    check(sendId.isNotEmpty())
+                }
+                "failed" -> error("Mail delivery failed")
+                else -> session.emit("back")
+            }
+        }
+    }
+}
+
+private fun JSONArray?.mailRecipients(): String =
+    (0 until (this?.length() ?: 0)).mapNotNull { index ->
+        val item = this?.opt(index)
+        when (item) {
+            is String -> item
+            is JSONObject -> item.text("email").ifEmpty { item.text("address") }
+            else -> null
+        }
+    }.joinToString(", ")
+
+private fun recipients(value: String): List<String> = value.split(',', ';')
+    .map { it.trim().substringAfterLast('<').substringBefore('>') }.filter(String::isNotBlank)
