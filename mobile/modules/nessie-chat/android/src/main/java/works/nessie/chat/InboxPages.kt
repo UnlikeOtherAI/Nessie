@@ -149,6 +149,7 @@ internal fun UnreadPage(session: PageSession) {
     val t = session.copy
     val actions = rememberActions()
     val projectId = session.uri.pathSegments.takeIf { it.getOrNull(2) == "projects" }?.getOrNull(3)
+    val channelId = session.uri.getQueryParameter("channelId")?.takeIf { it.isNotBlank() }
     var filter by remember {
         mutableStateOf(when (session.uri.lastPathSegment) {
             "direct", "shared" -> session.uri.lastPathSegment
@@ -167,7 +168,10 @@ internal fun UnreadPage(session: PageSession) {
             JSONObject().put("scope", "direct")))
         if (filter == "all" || filter == "shared") add(Queue(t("Shared channels"), data.rows("shared"),
             JSONObject().put("scope", "shared")))
-    }.filter { it.rows.isNotEmpty() }
+    }.mapNotNull { group ->
+        val visible = group.rows.filter { channelId == null || it.text("channelId") == channelId }
+        if (visible.isEmpty()) null else group.copy(rows = visible)
+    }
     fun mark(body: JSONObject) {
         actions.submit(body.toString(), t("Try again")) {
             session.post("$inbox/mark-read", body)
@@ -175,7 +179,7 @@ internal fun UnreadPage(session: PageSession) {
         }
     }
     PageList(session, t("Unread messages"), actions, read, t("Unread messages could not load"), controls = {
-        if (projectId == null) NessieChipStrip {
+        if (projectId == null && channelId == null) NessieChipStrip {
             listOf("all" to "All", "projects" to "Projects", "direct" to "Direct", "shared" to "Shared")
                 .forEach { (key, label) -> NessieChip(t(label), isSelected = filter == key, onClick = { filter = key }) }
         }
@@ -184,7 +188,7 @@ internal fun UnreadPage(session: PageSession) {
         groups.forEach { group ->
             item {
                 PageNote(group.name)
-                PageButton(t("Mark all read"), actions.busy == null) { mark(group.mark) }
+                if (channelId == null) PageButton(t("Mark all read"), actions.busy == null) { mark(group.mark) }
             }
             items(group.rows) { channel ->
                 val id = channel.text("channelId")

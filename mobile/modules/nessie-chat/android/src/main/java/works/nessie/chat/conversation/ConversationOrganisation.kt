@@ -142,14 +142,28 @@ internal fun ConversationSummaryList(
             val label = conversationTitle(copy, row).ifEmpty { copy("Conversation") }
             val kind = row.obj("source").text("kind")
             val source = conversationSourceTitle(copy, kind)
-            NessieListRow(label, subtitle = row.text("lastMessagePreview").ifEmpty { source },
-                meta = copy.date(row.text("lastActivityAt")).ifEmpty { null },
-                accessory = row.optInt("unreadCount").takeIf { it > 0 }?.let { NessieRowAccessory.Badge(it) }
-                    ?: NessieRowAccessory.Chevron, onClick = {
-                    if (segment(row.id).isNotEmpty() && segment(destination).isNotEmpty()) {
-                        session.open(route.copy(channel = destination, thread = row.id).threadPath)
-                    }
-                })
+            val icon = when (kind) {
+                "schedule" -> NessieIconName.CalendarClock
+                "event" -> NessieIconName.Zap
+                "project" -> NessieIconName.Checklist
+                "workflow" -> NessieIconName.Automations
+                "crm_watches" -> NessieIconName.Eye
+                "newsletter_subscribers" -> NessieIconName.Newsletter
+                "manual" -> NessieIconName.Play
+                else -> null
+            }
+            val unread = row.optInt("unreadCount").coerceAtLeast(0)
+            NessieConversationRow(label, preview = row.text("lastMessagePreview").ifBlank { null },
+                time = copy.date(row.text("lastActivityAt")).ifEmpty { null },
+                sourceIcon = icon, sourceLabel = source.takeIf { icon != null && it.isNotBlank() },
+                isSelected = route.thread == row.id, unreadCount = unread,
+                unreadLabel = if (unread > 0) copy("%lld unread", unread) else null,
+                runningLabel = if (row.optJSONObject("activeRun") != null) copy("Running") else null,
+                failedLabel = if (row.text("lastRunOutcome") == "failed") copy("Failed") else null) {
+                if (segment(row.id).isNotEmpty() && segment(destination).isNotEmpty()) {
+                    session.open(route.copy(channel = destination, thread = row.id).threadPath)
+                }
+            }
         }
         val cursor = next ?: conversationNext(read.value)
         if (shown < rows.size || cursor.isNotEmpty()) {

@@ -72,6 +72,7 @@ internal fun ConversationMessage(
         text = when {
             message.optBoolean("restricted") -> t("Restricted message")
             !readable -> t("Message deleted")
+            conversationCardsReplaceText(message) -> null
             else -> message.text("content").ifEmpty { null }
         },
         tag = if (role == "assistant" && channel.text("type") != "dm") t("agent") else null,

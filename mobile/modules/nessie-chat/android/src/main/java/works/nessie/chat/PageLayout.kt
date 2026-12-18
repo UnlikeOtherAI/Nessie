@@ -15,15 +15,47 @@ import works.nessie.ui.*
 
 @Composable
 internal fun AndroidDestination(session: PageSession) {
-    when (val path = session.uri.path?.trimEnd('/')) {
-        "/alerts" -> AlertsPage(session)
-        "/threads", "/channels/inbox/threads" -> ThreadsPage(session)
-        "/comms/tasks" -> TasksPage(session)
-        else -> when {
-            path?.startsWith("/comms/tasks/") == true -> TaskDetailPage(session)
-            path == "/unread-messages" || path?.startsWith("/channels/inbox/") == true -> UnreadPage(session)
-            else -> PageButton(session.copy("Open in web")) { session.emit("present-web") }
+    val parts = session.uri.pathSegments
+    val root = parts.firstOrNull()
+    val area = parts.getOrNull(1)
+    val child = parts.getOrNull(2)
+    val wrongTeam = listOf("team", "teamId").any { key ->
+        session.uri.getQueryParameters(key).any { it.isNotEmpty() && it != session.route.team }
+    }
+    if (wrongTeam) {
+        NessieScreen(topBar = {
+            NessieTopBar(session.copy("Switch team"), leading = NessieBarLeading.Back { session.emit("back") })
+        }) { PageButton(session.copy("Switch team")) { session.emit("team-picker") } }
+        return
+    }
+    // AndroidAdmissions has already validated the complete address against the shared registry.
+    when {
+        root == "account-menu" -> AccountPage(session)
+        root == "alerts" -> AlertsPage(session)
+        root == "dev" -> DevPage(session)
+        root == "calendar" -> CalendarPage(session)
+        root == "mail" -> MailPage(session)
+        root == "threads" -> ThreadsPage(session)
+        root == "unread-messages" -> UnreadPage(session)
+        root == "channels" && area == null -> ChannelsPage(session)
+        root == "channels" && area == "new" -> CreationPage(session)
+        root == "channels" && area == "inbox" -> when (child) {
+            "threads" -> ThreadsPage(session)
+            "unread", "direct", "shared", "projects" -> UnreadPage(session)
+            else -> MailPage(session)
         }
+        root == "channels" -> ConversationPage(session)
+        root == "compose" && area in listOf("project", "ticket", "channel") -> CreationPage(session)
+        root == "compose" && area in listOf("clients-contacts", "clients-list") -> ContactsPage(session)
+        root == "compose" && area == "clients-intro" -> ClientSettingsPage(session)
+        root == "comms" && area == "tasks" -> if (child == null) TasksPage(session) else TaskDetailPage(session)
+        root == "comms" && area == "dashboard" -> ClientWorkPage(session)
+        root == "comms" && area in listOf("inbox", "conversations") -> ClientInboxPage(session)
+        root == "comms" && area == "customers" && parts.size <= 3 -> ContactsPage(session)
+        root == "comms" && area in listOf("objects", "records", "customers", "locations", "businesses") -> RecordsPage(session)
+        root == "comms" && area in listOf("crm-settings", "profile-model", "fields", "sales-lifecycle",
+            "saved-replies", "email-tracking", "translation-settings") -> ClientSettingsPage(session)
+        else -> LaunchedEffect(session.route.owner) { session.emit("present-web") }
     }
 }
 
