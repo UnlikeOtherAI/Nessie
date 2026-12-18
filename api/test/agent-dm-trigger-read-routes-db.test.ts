@@ -6,6 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { globalAgentHomeKey, type AuthorizedActionContext } from '@nessie/schemas'
 import { ensureSharedAgentDm, isAgentTriggerAccessibleToActor, resolveAgentTriggerHolder } from '@nessie/team-admin'
 
+import { registerTeamSectionHook } from '../src/lib/team-section-hook.js'
 import { registerTriggerReadRoutes } from '../src/routes/trigger-reads.js'
 import { admitAgentTriggerRead, AgentTriggerWriteError } from '../src/services/agent-trigger-writes.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -128,10 +129,16 @@ databaseTest('a DM\'s person reads what they set up there, in the list and on th
         ? isAgentTriggerAccessibleToActor(prisma, context, { agentId: record.agentId, id: record.id })
         : Promise.resolve(false),
   } as unknown as RouteDeps
+  let guest = false
   const app = Fastify()
   app.addHook('onRequest', async (request) => {
     if (via === 'session') request.authenticatedWith = 'session'
+    request.actorContext = actor()
   })
+  registerTeamSectionHook(app, {
+    teamSectionRule: prisma.teamSectionRule,
+    guestSetup: { count: async () => guest ? 1 : 0 },
+  } as unknown as PrismaClient)
   registerTriggerReadRoutes(app, deps)
   await app.ready()
   t.after(() => app.close())
@@ -156,6 +163,12 @@ databaseTest('a DM\'s person reads what they set up there, in the list and on th
 
   // ── The person, in their own session ─────────────────────────────────
   await agree([privateMine.id, teamMine.id, doneMine.id, ticketMine.id], 'the DM\'s person')
+  guest = true
+  await agree([privateMine.id, teamMine.id, doneMine.id, ticketMine.id], 'a guest in the same DM')
+  assert.equal((await app.inject('/api/v1/workflows/triggers/' + privateMine.id + '/history')).statusCode, 200)
+  via = 'bearer'
+  assert.equal(await page(privateMine.id), 403, 'no delegated fallback when Admin is closed')
+  via = 'session'
   assert.deepEqual(await ids(agent.id, '/done'), [doneMine.id])
   const activity = await app.inject({ method: 'GET',
     url: `/api/v1/workflows/agents/${agent.id}/triggers/activity?state=live` })
@@ -164,6 +177,7 @@ databaseTest('a DM\'s person reads what they set up there, in the list and on th
     assert.ok([privateMine.id, teamMine.id, ticketMine.id].includes(row.triggerId), 'activity stays in the same set')
   }
 
+  guest = false
   // ── A global agent's home is their DM with it, in this team only ─────
   assert.deepEqual(await ids(designer.id, ''), [globalMine.id])
   assert.equal(await page(globalMine.id), 200)

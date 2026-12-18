@@ -78,6 +78,7 @@ const EXACT_DB_TEST_OWNER = {
   'entity-links': 'db-orchestration',
   'generic-worker-pipeline': 'db-orchestration',
   'global-agent-identity-tools': 'db-orchestration',
+  'guest-agent-answer': 'db-orchestration',
   'inherited-investigation': 'db-orchestration',
   'member-rules-run': 'db-orchestration',
   'message-disclosure-grant-revocation': 'db-orchestration',

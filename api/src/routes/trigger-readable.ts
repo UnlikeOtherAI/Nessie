@@ -36,7 +36,9 @@ const TriggerIdSchema = z.string().uuid()
  * page admit the same rows.
  */
 export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleToActor' | 'prisma'>) =>
-  async (actorContext: AuthorizedActionContext, triggerId: string, options: { personSession?: boolean } = {}) => {
+  async (actorContext: AuthorizedActionContext, triggerId: string, options: {
+    personSession?: boolean; directRoomOnly?: boolean
+  } = {}) => {
     if (!TriggerIdSchema.safeParse(triggerId).success) return null
     const scope = triggerOperationScope(actorContext, triggerId)
     const mailboxScope = { ...scope, includeRetiredMailbox: true as const }
@@ -61,6 +63,15 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
       }) > 0) {
         return readCurrent(hasMailRoutingTrigger(row.config) ? { scope: mailboxScope } : {})
       }
+    }
+    // Outside Admin there is only the DM above or the person's own Assistant.
+    // A board, installed event or repository must never widen this read.
+    if (options.directRoomOnly) {
+      if (!options.personSession || !row.agentId) return null
+      const holder = await readOwnPersonalAssistantTriggerHolder(deps.prisma, actorContext, row.agentId)
+      if (!holder || !await deps.prisma.agentTrigger.count({
+        where: { AND: [{ id: row.id }, agentTriggerHolderWhere(row.agentId, holder)] },
+      })) return null
     }
     if (hasMailRoutingTrigger(row.config)) {
       if (!row.agentId || !await deps.isTriggerAccessibleToActor(actorContext, { id: row.id, agentId: row.agentId })) {

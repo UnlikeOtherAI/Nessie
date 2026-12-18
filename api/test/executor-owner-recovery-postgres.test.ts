@@ -114,7 +114,17 @@ dbTest('guest, admin, other team, lost membership and an invalidated pairing nev
   await f.prune()
   await recoverExecutorOwnerGrants(f.deps, await f.session(f.adminId))
   const claims = await f.session()
-  await recoverExecutorOwnerGrants(f.deps, { ...claims, standing: 'guest' })
+  const authority = f.deps.humanAuthority
+  await recoverExecutorOwnerGrants({ ...f.deps, humanAuthority: {
+    ...authority, async prepare(scope, options) {
+      const prepared = await authority.prepare(scope, options)
+      const { decision } = prepared
+      assert.ok(decision.status === 'allowed' && decision.entitlements.kind === 'uoa')
+      return { ...prepared, decision: { ...decision, entitlements: { ...decision.entitlements,
+        teamRoles: { [f.externalTeamId]: 'guest' } } } }
+    },
+  } }, claims)
+  assert.equal(f.grantCalls.length, 0, 'a fresh guest role prevents issuing a grant')
   await recoverExecutorOwnerGrants(f.deps, { ...claims, team: randomUUID() })
   f.allowed.delete(f.ownerId)
   await recoverExecutorOwnerGrants(f.deps, claims)

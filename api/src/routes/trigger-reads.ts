@@ -25,13 +25,15 @@ import type { RouteDeps } from './types.js'
  */
 export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const reader = createTriggerReader(deps)
+  const personalRead = { config: { directRoomTriggerRead: true } }
   const readableTrigger = async (
     request: FastifyRequest, actor: AuthorizedActionContext, id: string, reply: FastifyReply,
   ) => {
     try {
-      const ordinary = await reader(actor, id, { personSession: isPersonsOwnSession(request, actor) })
+      const ordinary = await reader(actor, id, { personSession: isPersonsOwnSession(request, actor),
+        directRoomOnly: request.directRoomTriggersOnly === true })
       if (ordinary) return { ...ordinary, repository: undefined }
-      if (!z.string().uuid().safeParse(id).success) return null
+      if (request.directRoomTriggersOnly || !z.string().uuid().safeParse(id).success) return null
       const feedback = await readRepositoryFeedbackTrigger(deps.prisma, actor, id)
       if (!feedback) return null
       const { trigger, where } = feedback
@@ -73,7 +75,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     reply.header('Cache-Control', 'private, no-store')
     return createApiResponse(await createManagedRunSourceReader(deps, actor).forAgent(params.agentId))
   })
-  app.get('/api/v1/workflows/agents/:agentId/triggers', async (request, reply) => {
+  app.get('/api/v1/workflows/agents/:agentId/triggers', personalRead, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(AgentParams, request.params, reply, 'params')
@@ -85,7 +87,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     return createApiResponse(AgentTriggerRecordSchema.array().parse(
       await listAgentTriggers(deps.prisma, params.agentId, holder, query)))
   })
-  app.get('/api/v1/workflows/agents/:agentId/triggers/done', async (request, reply) => {
+  app.get('/api/v1/workflows/agents/:agentId/triggers/done', personalRead, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(AgentParams, request.params, reply, 'params')
@@ -97,7 +99,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     const page = await listDoneAgentTriggerRows(deps.prisma, params.agentId, holder, query)
     return createApiResponse(AgentDoneTriggerRecordSchema.array().parse(page.data), page.meta)
   })
-  app.get('/api/v1/workflows/agents/:agentId/triggers/activity', async (request, reply) => {
+  app.get('/api/v1/workflows/agents/:agentId/triggers/activity', personalRead, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(AgentParams, request.params, reply, 'params')
@@ -109,7 +111,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     return createApiResponse(AgentTriggerActivityRecordSchema.array().parse(
       await listAgentTriggerActivity(deps.prisma, params.agentId, holder, query)))
   })
-  app.get('/api/v1/workflows/triggers/:triggerId', async (request, reply) => {
+  app.get('/api/v1/workflows/triggers/:triggerId', personalRead, async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -149,7 +151,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     return createApiResponse(evidence)
   })
 
-  app.get('/api/v1/workflows/triggers/:triggerId/history', async (request, reply) => {
+  app.get('/api/v1/workflows/triggers/:triggerId/history', personalRead, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const { triggerId } = routeParams(request.params, 'triggerId')

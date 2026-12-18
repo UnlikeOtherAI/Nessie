@@ -1,7 +1,8 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import { allowedTeamSections, type ConfigurableTeamSection } from '@nessie/schemas'
+import { allowedTeamSections, isAdminActor, type ConfigurableTeamSection } from '@nessie/schemas'
 import { canUseTeamSection, readTeamSectionPolicy } from '@nessie/db'
+import { isPersonsOwnSession } from './person-session.js'
 import { apiResourceTemplate } from './api-resource.js'
 import { sendApiError } from './api.js'
 import { guestMayUseRoute, isGuestActor } from './guest-api-access.js'
@@ -36,6 +37,7 @@ export const sectionForApiRoute = (url: string, method = 'GET') => {
     // Channels and Docs use these identities, availability reads and conversations outside Admin.
     if (method === 'GET' && (!capability && (!agentId || agentId.startsWith(':')
       || ['pinned', 'retired-identities'].includes(agentId)))) return undefined
+    if (method === 'GET' && template === '/api/agents/:agentId/conversation-summaries') return undefined
     if (['status', 'availability', 'docs', 'conversations', 'conversation-suggestions'].includes(capability ?? '')) return undefined
     return 'admin'
   }
@@ -68,6 +70,12 @@ export function registerTeamSectionHook(app: FastifyInstance, prisma: PrismaClie
       }
       return
     }
-    if (!await canUseTeamSection(prisma, actor, section)) return denySection(reply)
+    if (await canUseTeamSection(prisma, actor, section)) return
+    if (section === 'admin' && request.method === 'GET' && request.routeOptions.config.directRoomTriggerRead
+      && !isAdminActor(actor) && isPersonsOwnSession(request, actor)) {
+      request.directRoomTriggersOnly = true
+      return
+    }
+    return denySection(reply)
   })
 }

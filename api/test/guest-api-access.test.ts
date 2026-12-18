@@ -37,6 +37,7 @@ const server = async (role: 'guest' | 'member') => {
     guestSetup: { count: async () => role === 'guest' ? 1 : 0 },
   } as unknown as PrismaClient)
   for (const url of ['/api/v1/messaging/channels', '/api/v1/tasks/search', '/api/v1/messaging/search',
+    '/api/v1/agents/:agentId/conversation-summaries', '/api/v1/workflows/agents/:agentId/triggers',
     '/api/v1/finance/invoices', '/api/v1/comms/contacts', '/api/v1/workflows', '/api/v1/executors',
     '/api/secrets']) {
     app.get(url, async () => ({ data: 'answered' }))
@@ -54,6 +55,8 @@ test('a guest has Channels, Documents, Projects and search; a member keeps every
     if (response.statusCode !== 200) assert.equal(response.json().error.code, 'TEAM_SECTION_DENIED', url)
     return response.statusCode
   }
+  assert.equal(await status(guest, '/api/v1/agents/scout/conversation-summaries'), 200)
+  assert.equal(await status(guest, '/api/v1/workflows/agents/scout/triggers'), 403, 'no personal session')
   for (const url of ['/api/v1/messaging/channels', '/api/v1/tasks/search', '/api/v1/messaging/search']) {
     assert.equal(await status(guest, url), 200, url)
   }
