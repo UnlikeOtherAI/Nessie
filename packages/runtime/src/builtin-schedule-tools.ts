@@ -7,8 +7,10 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   category: 'scheduling',
   summary: 'Create or amend this agent\'s scheduled task.',
   label: 'Schedule Task',
-  description: 'Save future work here. Leave its searches and other actions for the scheduled time unless also asked to act now. '
-    + 'To amend, read the task by id, replace its instructions, preserve destination and authorizer. Omit unchanged schedule/name. Verify receipt.',
+  description: 'Save future work here. Use the conversation clock unless the person specifies another zone. '
+    + 'For a frequency alone, choose suitable days and times and tell the person. Leave searches and actions '
+    + 'for the scheduled time unless also asked to act now. To amend, read the task by id, replace instructions, '
+    + 'preserve destination and authorizer. Omit unchanged schedule/name. Verify receipt.',
   parameters: {
     type: 'object',
     properties: {
@@ -36,7 +38,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
           cron: {
             type: 'string',
             description:
-              '5-field cron. For a frequency without specific days or times, choose reasonable ones and say when.',
+              '5-field cron.',
           },
           every_minutes: {
             type: 'integer',
@@ -44,7 +46,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
           },
           timezone: {
             type: 'string',
-            description: 'IANA zone for cron. Default UTC; ask if local zone unknown.',
+            description: 'IANA zone for cron. Supply the zone from the conversation clock unless overridden.',
           },
         },
         required: ['kind'],
@@ -52,7 +54,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
       target: {
         type: 'string',
         description:
-          'Omit in this chat, including for reminders to the requester. Only for another room, pass its '
+          'Omit to post in this chat, including reminders here. Only for another room, pass its '
           + 'channel ID or project/channel slug from channel_find.',
       },
       name: {
