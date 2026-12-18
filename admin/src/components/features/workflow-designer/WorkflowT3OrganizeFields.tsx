@@ -36,13 +36,16 @@ export function WorkflowT3OrganizeFields({ tool, args, onChange }: {
     </label>
     {action ? <label>{t('t3Organize.sessionId')}
       <input value={sessionId} placeholder={t('t3Organize.currentSession')} onChange={event => {
-        const { sessionId: _sessionId, retire: _retire, ...rest } = args
+        const rest = { ...args }
+        delete rest.sessionId
+        delete rest.retire
         onChange(event.target.value ? { ...rest, sessionId: event.target.value, ...(retire ? { retire } : {}) } : rest)
       }} />
     </label> : null}
     {retirementAction && sessionId ? <label>
       <input type="checkbox" checked={retire} onChange={event => {
-        const { retire: _retire, ...rest } = args
+        const rest = { ...args }
+        delete rest.retire
         onChange(event.target.checked ? { ...rest, retire: true } : rest)
       }} />
       {t('t3Organize.retire')}
@@ -56,7 +59,9 @@ export function WorkflowT3OrganizeFields({ tool, args, onChange }: {
         <input type="number" min={1} max={43200}
           value={typeof args.snoozeMinutes === 'number' ? args.snoozeMinutes : ''}
           onChange={event => {
-            const { snoozedUntil: _snoozedUntil, snoozeMinutes: _snoozeMinutes, ...rest } = args
+            const rest = { ...args }
+            delete rest.snoozedUntil
+            delete rest.snoozeMinutes
             onChange(event.target.value ? { ...rest, snoozeMinutes: event.target.valueAsNumber } : rest)
           }} />
       </label>
