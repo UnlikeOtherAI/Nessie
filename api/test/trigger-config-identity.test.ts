@@ -91,6 +91,8 @@ test('generic trigger updates preserve server-owned launch identity', () => {
 test('createAgentTrigger cannot persist forged launch identity', async () => {
   let persistedConfig: unknown
   const prisma = {
+    $queryRaw: async () => [{ id: TRIGGER_ID }],
+    channel: { findFirst: async () => null },
     agent: {
       findUnique: async () => ({
         agentKind: 'shared',
@@ -107,6 +109,8 @@ test('createAgentTrigger cannot persist forged launch identity', async () => {
       findUnique: async () => ({ channelId: CHANNEL_ID }),
     },
     agentTrigger: {
+      findUnique: async () => triggerRecord(persistedConfig),
+      findUniqueOrThrow: async () => triggerRecord(persistedConfig),
       create: async (args: { data: { config: unknown } }) => {
         persistedConfig = args.data.config
         return triggerRecord(persistedConfig)

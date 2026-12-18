@@ -28,10 +28,14 @@ export const standingWake = Prisma.sql`d.source IS DISTINCT FROM ${EXPLICIT_STAR
  * those messages is written, and answers with their ids. A person's own
  * message is no wake: nothing settles its delivery.
  */
-const lockWaitingWakes = async (tx: Tx, waiting: Prisma.Sql): Promise<string[]> => {
+const lockWaitingWakes = async (
+  tx: Tx, waiting: Prisma.Sql, carried: readonly string[] = [],
+): Promise<string[]> => {
   const rows = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT d.id::text AS id FROM agent_trigger_deliveries d
-    WHERE ${standingWake} AND d.id IN (SELECT p.trigger_delivery_id FROM run_thread_pending_messages p WHERE ${waiting})
+    WHERE ${standingWake} AND (
+      d.id IN (SELECT p.trigger_delivery_id FROM run_thread_pending_messages p WHERE ${waiting})
+      OR d.id = ANY(${[...carried]}::uuid[]))
     ORDER BY d.id FOR NO KEY UPDATE OF d`)
   return rows.map((row) => row.id)
 }
@@ -40,8 +44,8 @@ const lockWaitingWakes = async (tx: Tx, waiting: Prisma.Sql): Promise<string[]> 
  * A drain holds the slot. Protect the live agent and trigger references a
  * follow-up would need before locking deliveries. If a parent is being
  * deleted, let its writer finish and the next sweep decide what remains.
- * Mailbox disable also updates the trigger before removing messages, so it
- * needs the stronger SHARE guard. A card recovery touches just its answer.
+ * SHARE also conflicts with an edit or mailbox disable that already holds
+ * NO KEY UPDATE. A card recovery touches just its answer.
  */
 export const lockSlotWakes = async (
   tx: Tx, slot: { agentId: string; principalUserId?: string; threadId: string; onlyMessageId?: string },
@@ -55,17 +59,13 @@ export const lockSlotWakes = async (
     ), live AS MATERIALIZED (
       SELECT a.id FROM agents a WHERE a.id = ${slot.agentId}::uuid AND a.deleted_at IS NULL
         AND EXISTS (SELECT 1 FROM needed) FOR KEY SHARE OF a SKIP LOCKED
-    ), ordinary AS (
+    ), guarded AS (
       SELECT t.id FROM agent_triggers t JOIN needed n ON n.trigger_id = t.id
-      WHERE t.admitted_mailbox_id IS NULL AND EXISTS (SELECT 1 FROM live)
-      ORDER BY t.id FOR KEY SHARE OF t SKIP LOCKED
-    ), mailbox AS (
-      SELECT t.id FROM agent_triggers t JOIN needed n ON n.trigger_id = t.id
-      WHERE t.admitted_mailbox_id IS NOT NULL AND EXISTS (SELECT 1 FROM live)
+      WHERE EXISTS (SELECT 1 FROM live)
       ORDER BY t.id FOR SHARE OF t SKIP LOCKED
     )
     SELECT EXISTS (SELECT 1 FROM live) AND (SELECT count(trigger_id) FROM needed)
-      = (SELECT count(*) FROM ordinary) + (SELECT count(*) FROM mailbox) AS ready`)
+      = (SELECT count(*) FROM guarded) AS ready`)
   if (!parents?.ready) return false
   await lockWaitingWakes(tx, waiting)
   return true
@@ -107,13 +107,15 @@ export const discardTriggerWakes = async (tx: Tx, triggerId: string): Promise<vo
   })
   const runIds = runs.map((run) => run.id)
   if (runIds.length) await tx.task.updateMany({ where: { runId: { in: runIds } }, data: { status: 'cancelled' } })
-  const locked = await lockWaitingWakes(tx, Prisma.sql`p.trigger_id = ${triggerId}::uuid`)
+  const carried = runs.flatMap((run) => [run.triggerDeliveryId, ...run.drainedTriggerDeliveryIds])
+    .filter((id): id is string => id !== null)
+  const locked = await lockWaitingWakes(tx, Prisma.sql`p.trigger_id = ${triggerId}::uuid`, carried)
   const waiting = await tx.$queryRaw<Array<{ deliveryId: string | null }>>(Prisma.sql`
     DELETE FROM run_thread_pending_messages WHERE trigger_id = ${triggerId}::uuid
       AND (trigger_delivery_id IS NULL OR trigger_delivery_id = ANY(${locked}::uuid[]))
     RETURNING trigger_delivery_id::text AS "deliveryId"`)
   await skipDiscardedWakes(tx, { runIds, deliveryIds: [
-    ...runs.flatMap((run) => [run.triggerDeliveryId, ...run.drainedTriggerDeliveryIds]),
+    ...carried,
     ...waiting.map((row) => row.deliveryId),
   ].filter((id): id is string => id !== null) })
 }

@@ -183,6 +183,9 @@ const withDb = async (run: (prisma: PrismaClient) => Promise<void>) => {
 
 dbTest('the delete revokes every live capability and keeps the row', async () => {
   await withDb(async (prisma) => {
+    await prisma.agentMailbox.create({ data: {
+      organizationId: orgId, agentId, teamId, channelId, address: `test-${suite}@example.test`,
+    } })
     const thread = await prisma.thread.create({ data: { channelId, agentId } })
     const message = await prisma.message.create({ data: {
       threadId: thread.id, agentId, role: 'assistant', content: 'Keep the historical conversation.',

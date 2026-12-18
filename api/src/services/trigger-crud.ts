@@ -339,7 +339,7 @@ export const resumeAgentTrigger = async (
     // The repair starts a new cadence. Old retries and trigger kickoffs must
     // not wake after the operator has explicitly resumed from a fresh point.
     await tx.agentTriggerDelivery.updateMany({
-      where: { triggerId, status: 'failed' },
+      where: { triggerId, status: 'failed', nextRetryAt: { not: null } },
       data: { nextRetryAt: null },
     })
     await discardTriggerWakes(tx, triggerId)

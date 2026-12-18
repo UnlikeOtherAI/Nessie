@@ -162,10 +162,12 @@ runDatabaseTest('webhook dispatch while a run is active pends, then drains into 
   })
   // A writer already deleting either parent must be able to finish. A drain
   // cannot take the delivery first and then wait on its parent's foreign key.
-  for (const parent of ['agent', 'trigger']) {
+  for (const parent of ['agent', 'trigger', 'edit']) {
     await prisma.$transaction(async held => {
       if (parent === 'agent') await held.$queryRaw`SELECT id FROM agents WHERE id = ${seed.agentId}::uuid FOR UPDATE`
-      else await held.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${seed.triggerId}::uuid FOR UPDATE`
+      else if (parent === 'edit') {
+        await held.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${seed.triggerId}::uuid FOR NO KEY UPDATE`
+      } else await held.$queryRaw`SELECT id FROM agent_triggers WHERE id = ${seed.triggerId}::uuid FOR UPDATE`
       const result = await prisma.$transaction(async tx => {
         await tx.$executeRaw`SET LOCAL lock_timeout = '1s'`
         return drainPendingThreadMessages(tx, { agentId: seed.agentId, threadId: seed.threadId })

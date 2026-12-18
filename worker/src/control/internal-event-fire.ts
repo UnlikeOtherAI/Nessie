@@ -367,6 +367,15 @@ export const fireInternalEvent = async (
   if (live.length === 0) return { kind: 'no_trigger' }
   const fire: Fire = { entry, input, payload, summary, now: input.now ?? new Date(), authorization }
   const deliveries: Delivered[] = []
-  for (const trigger of live) deliveries.push(await fireOne(tx, trigger, fire))
+  // Inserting a delivery locks its trigger. Secure all live parents first
+  // because a concurrent retirement holds the agent while deleting its rules.
+  const agents = await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT id FROM agents WHERE id = ANY(${live.map((row) => row.agentId)}::uuid[])
+      AND deleted_at IS NULL ORDER BY id FOR KEY SHARE`
+  const active = new Set(agents.map((row) => row.id))
+  for (const trigger of live) {
+    if (active.has(trigger.agentId)) deliveries.push(await fireOne(tx, trigger, fire))
+  }
+  if (!deliveries.length) return { kind: 'no_trigger' }
   return { kind: 'fired', deliveries }
 }

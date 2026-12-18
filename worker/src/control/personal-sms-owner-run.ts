@@ -5,6 +5,7 @@ import { SmsDomainError } from '@nessie/team-admin'
 import { lockThreadRunSlot, isThreadRunSlotBusy } from '../run/thread-serialization.js'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
+import { lockLiveTriggerAgent } from './trigger-fire-commit.js'
 import { personalSmsInferenceKey } from './personal-sms-inference.js'
 
 export const PERSONAL_SMS_OWNER_PURPOSE = 'personal_sms.owner'
@@ -59,12 +60,13 @@ export const personalSmsOwnerRunReply = async (prisma: PrismaClient, input: {
     if (!trigger?.enabled || trigger.status !== 'active' || trigger.id !== input.triggerId) {
       throw new SmsDomainError('PERSONAL_SMS_BINDING_CHANGED')
     }
+    await lockThreadRunSlot(tx, input)
+    if (!await lockLiveTriggerAgent(tx, input.agentId)) throw new SmsDomainError('PERSONAL_SMS_BINDING_CHANGED')
     await lockTriggerLaunchRevision(tx, trigger.id, input.launchRevision)
     const counts = await Promise.all([60 * 60_000, 24 * 60 * 60_000].map(window => tx.message.count({
       where: { threadId: input.threadId, role: 'user', clientMessageId: { startsWith: 'personal-sms:' },
         createdAt: { gte: new Date(Date.now() - window) } } })))
     if (counts[0]! > 8 || counts[1]! > 30) throw new SmsDomainError('PERSONAL_SMS_RATE_LIMITED')
-    await lockThreadRunSlot(tx, input)
     if (await isThreadRunSlotBusy(tx, input)) return null
     const actorContext = buildAgentActorContext({ ...input,
       effectiveUserId: input.ownerUserId, uoaIdentity: owner.uoaIdentity,

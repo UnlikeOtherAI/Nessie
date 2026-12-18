@@ -7,6 +7,11 @@ import type { TriggerRunTarget } from './trigger-run.js'
 
 type TriggerOccurrence = { source: string; dedupeKey?: string; payload: unknown; retry: boolean }
 
+/** Deletion locks the agent before removing its triggers. Take this guard before the first trigger lock. */
+export const lockLiveTriggerAgent = async (tx: Prisma.TransactionClient, agentId: string): Promise<boolean> =>
+  (await tx.$queryRaw<Array<{ id: string }>>`
+    SELECT id FROM agents WHERE id = ${agentId}::uuid AND deleted_at IS NULL FOR SHARE`).length > 0
+
 /** Serialize the fire with trigger edits and removal of its destination grants. */
 export const lockTriggerFireScope = async (
   tx: Prisma.TransactionClient,
@@ -19,11 +24,7 @@ export const lockTriggerFireScope = async (
   )
   const claim = trigger.schedulerClaim ? Prisma.sql`AND scheduler_claim_id = ${trigger.schedulerClaim.id}::uuid
     AND next_run_at = ${trigger.schedulerClaim.nextRunAt}` : Prisma.empty
-  // Deletion locks the agent before removing its triggers. Do not wait
-  // for that same agent while already holding one of those triggers.
-  const live = await tx.$queryRaw<Array<{ id: string }>>`
-    SELECT id FROM agents WHERE id = ${trigger.agentId}::uuid AND deleted_at IS NULL FOR SHARE`
-  if (!live.length) return false
+  if (!await lockLiveTriggerAgent(tx, trigger.agentId)) return false
   const revision = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT id FROM agent_triggers
     WHERE id = ${trigger.id}::uuid AND launch_revision = ${trigger.launchRevision}

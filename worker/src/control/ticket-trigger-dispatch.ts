@@ -1,3 +1,4 @@
+import { lockLiveTriggerAgent } from './trigger-fire-commit.js'
 import { resolveTicketAuthorizerPerson } from './ticket-authorizer-people.js'
 import { dispatchWorkflowTicketEvent } from './workflow-ticket-events.js'
 import { dispatchBoardResearch } from './board-research-dispatch.js'
@@ -375,6 +376,7 @@ export const dispatchTicketEvent = async (
       preparationError: trigger.ownerPreparationError,
       claim: async (tx) => {
         await lockBoardResearchAgent(tx, trigger.agentId)
+        if (!await lockLiveTriggerAgent(tx, trigger.agentId)) return false
         await lockTriggerLaunchRevision(tx, row.id, row.launchRevision)
         // ClaimLost leaves no misleading skip on the ticket. Check again under
         // the ticket lock in case either half changed during owner admission.
