@@ -5,6 +5,7 @@ import { useLocation } from 'react-router-dom'
 import { useMoveConversationUpdates } from '../../../../facades/agents/conversations/conversation-sources'
 import { useConversation } from '../../../../facades/threads/conversation'
 import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
+import { claimError } from '../../../../lib/claimed-errors'
 import { conversationPath } from '../../../../lib/conversation-path'
 import { isReactNativeWebView } from '../../../../lib/native-shell'
 import { useOverlayLayerCovered } from '../../../../navigation/overlay-layer'
@@ -104,6 +105,7 @@ export const useConversationMoveDoorway = (input: {
       if (answered.open) openMoved(moved)
       else if (answered.keep) arrivals.hold(moved)
     }, (error: unknown) => {
+      claimError(error)
       const answered = conversationMoveAnswer(presses, current,
         { kind: 'failed', notice: conversationMoveNotice(error, t) }, onScreen.current)
       if (answered) setNoticeFor(current.threadId, answered.notice)

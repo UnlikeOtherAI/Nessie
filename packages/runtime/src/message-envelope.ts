@@ -68,9 +68,11 @@ export type MessageAnnouncement = {
    * `message.new`, so clients can update the reply panel without touching the
    * top-level feed.
    */
-  rootMessageId?: string | null
   threadId: string
-}
+} & (
+  | { rootMessageId?: string | null; silent?: never }
+  | { rootMessageId?: null; silent: true }
+)
 
 // Absent authorship is omitted rather than set to `undefined`: the envelope is
 // compared as a value in tests and persisted as JSON, and an explicit
@@ -84,6 +86,7 @@ export const buildMessageEnvelope = (input: MessageAnnouncement) => ({
     // A browser or desktop notification shows this as raw text.
     : { contentPreview: notificationPreview(input.message.content, MESSAGE_CONTENT_PREVIEW_LENGTH) }),
   messageId: input.message.id,
+  ...(input.silent === true && !input.rootMessageId ? { silent: true as const } : {}),
   ...(input.rootMessageId ? { rootMessageId: input.rootMessageId } : {}),
   role: MessageRoleSchema.parse(input.message.role),
   threadId: parseThreadId(input.threadId),

@@ -200,6 +200,30 @@ export const exerciseMoveUpdates = async (flow) => {
   }
 }
 
+// Catch even a transient banner that clears before the screenshot or the next navigation.
+const watchMoveNotifications = (page) => page.evaluateHandle(() => {
+  const seen = new Set()
+  const observer = new MutationObserver(() => {
+    for (const toast of document.querySelectorAll('.notification-toast')) seen.add(toast.textContent)
+  })
+  observer.observe(document.body, { childList: true, subtree: true })
+  return () => {
+    observer.disconnect()
+    return [...seen]
+  }
+})
+
+const expectQuietMove = async (watch) => {
+  const banners = await watch.evaluate(async (finish) => {
+    // The default mutation toast is deferred by a tick and painted after stack settlement.
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    return finish()
+  })
+  await watch.dispose()
+  assert.deepEqual(banners, [], 'the history card and inline move result do not create extra banners')
+}
+
 const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken, prisma, screenshots }, viewport,
   [first, second]) => {
   const page = gallery.pages[viewport]
@@ -233,6 +257,7 @@ const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken
   try {
     await open(first)
     await expectMoveOffered(page, 'a bound conversation offers the move')
+    const notifications = await watchMoveNotifications(page)
     await pressMove(page)
     await page.getByTestId('conversation-move-pending').waitFor({ timeout: 10_000 })
     await snapshot('pending')
@@ -244,6 +269,7 @@ const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken
     assert.equal(original.repeated, false)
     assert.deepEqual(original.moved.map((source) => source.id), [first.triggerId])
     await snapshot('failed')
+    await expectQuietMove(notifications)
     const [retried] = await Promise.all([
       page.waitForResponse(endpoint),
       failed.getByRole('button', { name: 'Try again' }).click(),
@@ -306,12 +332,14 @@ const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken
     return route.continue()
   })
   try {
+    const notifications = await watchMoveNotifications(page)
     await pressMove(page)
     const refused = page.getByTestId('conversation-move-refused')
     await refused.waitFor({ timeout: 30_000 })
     assert.match(await refused.innerText(), /Nothing reports into this conversation now\./)
     assert.equal(await refused.getByRole('button', { name: 'Try again' }).count(), 0, 'a refusal offers no retry')
     await snapshot('refused')
+    await expectQuietMove(notifications)
     await refused.getByRole('button', { name: 'Dismiss' }).click()
     await refused.waitFor({ state: 'detached' })
     assert.equal(new URL(page.url()).pathname, path(second.threadId))

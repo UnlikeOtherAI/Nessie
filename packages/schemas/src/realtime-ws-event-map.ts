@@ -107,6 +107,7 @@ export type WsEventMap = {
     // Absent exactly when `restricted` is set — see `MessageNewEventSchema`.
     contentPreview?: string
     restricted?: true
+    silent?: true
     threadId: ThreadId
   }
   // sp-messaging slice: message lifecycle events

@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { buildMessageEnvelope } from '@nessie/runtime'
+import { MessageNewEventSchema, WsEventSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { ensureDefaultThread, ensureSharedAgentDm } from '@nessie/team-admin'
 
 import { registerAgentConversationMoveRoutes } from '../src/routes/agent-conversation-move.js'
@@ -20,6 +21,13 @@ import type { RouteDeps } from '../src/routes/types.js'
  * move is audited once, after it has committed.
  */
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+test('ordinary assistant messages and replies retain their notification behaviour', () => {
+  const message = { content: 'Ready', role: 'assistant', id: randomUUID() }
+  const input = { channelId: randomUUID(), message, threadId: randomUUID() }
+  assert.equal('silent' in buildMessageEnvelope(input), false)
+  assert.equal('silent' in buildMessageEnvelope({ ...input, rootMessageId: randomUUID() }), false)
+})
 
 databaseTest('the DM\'s person lists and moves its updates; everybody else finds no such thread', async (t) => {
   const prisma = new PrismaClient()
@@ -59,15 +67,16 @@ databaseTest('the DM\'s person lists and moves its updates; everybody else finds
     { userId: person!.id, role: 'member', teamId: team.id }
   // How the request authenticated: the person's own session, their bearer token, or a paired agent's credential.
   let via: 'session' | 'bearer' | 'credential' = 'session'
-  const published: Array<{ event: string; scopes: unknown }> = []
+  const published: Array<{ event: string; scopes: unknown; data: unknown }> = []
   const app = Fastify()
   app.addHook('onRequest', async (request) => {
     if (via === 'session') request.authenticatedWith = 'session'
   })
   registerAgentConversationMoveRoutes(app, {
     prisma,
-    realtimeHub: { publishWs: async (scopes: unknown, input: { event: string }) => {
-      published.push({ event: input.event, scopes })
+    realtimeHub: { publishWs: async (scopes: unknown, input: { event: string; data: unknown }) => {
+      const wire = WsEventSchema.parse({ ...input, type: 'event', ts: new Date().toISOString() })
+      published.push({ event: wire.event, data: wire.data, scopes })
       return input
     } },
     requireActorContext: () => ({
@@ -159,6 +168,8 @@ databaseTest('the DM\'s person lists and moves its updates; everybody else finds
   assert.equal(audits[0]!.resourceId, result.threadId)
   assert.deepEqual(published.map((entry) => entry.event).sort(),
     ['conversation.updated', 'conversation.updated', 'message.new'])
+  const card = MessageNewEventSchema.parse(published.find(entry => entry.event === 'message.new')?.data)
+  assert.deepEqual([card.threadId, card.role, card.silent], [result.threadId, 'assistant', true])
   const dmScope = JSON.stringify([{ kind: 'channel', channelId: dmId }])
   assert.ok(published.every((entry) => JSON.stringify(entry.scopes) === dmScope),
     'only the DM hears it')

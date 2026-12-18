@@ -301,6 +301,7 @@ export const announceConversationMove = async (
     await publishMessageEnvelope(realtime, [{ kind: 'channel', channelId: parseChannelId(outcome.channelId) }], {
       channelId: outcome.channelId,
       message: { agentId: outcome.agentId, content: card.content, id: card.messageId, role: 'assistant' },
+      silent: true,
       threadId: outcome.threadId,
     })
   }

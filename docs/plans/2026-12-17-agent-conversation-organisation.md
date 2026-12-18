@@ -445,8 +445,9 @@ the other for ever. Once the agent is deleted a move answers `not_found` and an 
 server publishes the content-free `conversation.updated` on the DM's channel scope, once and after
 commit, when an agent DM's list changes:
 
-- a move: each conversation it touched, and `message.new` for each reference card; a repeat
-  announces again, so a crash between commit and announcement leaves no screen stale;
+- A move refreshes every conversation it touched. Each reference card also sends
+  `message.new` with `silent: true` so it refreshes the transcript without a banner.
+  A retry announces the conversation updates again, without another card or alert.
 - an agent-DM conversation's first visible message (`announceFirstVisibleMessage`), at the end of
   work nobody waits on: an automation run, and a ticket card when its writer calls it. Whether
   something still reports into it is not asked, so a source moved or retired while its run wrote
