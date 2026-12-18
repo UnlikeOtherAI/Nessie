@@ -17,10 +17,14 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 databaseTest('email source routes pass the actual requester and recheck live admission before their strict DTO', async t => {
   const prisma = new PrismaClient()
   let hosted: AuthorizedActionContext | undefined
+  let directRoomOnly = false
   const h = await createAccountsHarness(prisma, (app, deps) => {
     registerEmailTriggerSetupRoutes(app, deps)
     registerEmailTriggerReplyRoutes(app, deps)
-    app.addHook('onRequest', async request => { if (hosted) request.authenticatedWith = 'session' })
+    app.addHook('onRequest', async request => {
+      if (hosted || directRoomOnly) request.authenticatedWith = 'session'
+      if (directRoomOnly) request.directRoomTriggersOnly = true
+    })
     registerTriggerReadRoutes(app, { ...deps,
       requireActorContext: (request, reply) => hosted ?? deps.requireActorContext(request, reply),
       resolveAgentTriggerHolder: (actor, id) => resolveAgentTriggerHolder(prisma, actor, id),
@@ -89,7 +93,8 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   const trigger = await createAgentTrigger(prisma, pa.id, { type: 'event', name: 'Legacy business notification',
     targetChannelId: home.channelId, targetThreadId: child.id,
     config: { events: ['comms.email.received'], filter: { connectionId: h.ids.mailboxPersonal, source: 'mailbox' },
-      prompt: 'Preserve this notification.' } }, { authorUserId: h.ids.users.member, launchOrigin: launchOrigin as never })
+      prompt: 'Preserve this notification.' } },
+    { authorUserId: h.ids.users.member, launchOrigin: launchOrigin as never })
   assert.ok(trigger)
   const owned = await h.app.inject({ method: 'GET', url: '/api/v1/workflows/agents/' + pa.id + '/triggers' })
   assert.equal(owned.statusCode, 200, owned.body)
@@ -141,9 +146,19 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   const makeRule = (userId: string, accountId: string, agentId = agentShared, targetChannelId = dm) =>
     prisma.agentTrigger.create({ data: {
       agentId, type: 'event', targetChannelId,
-      config: { createdByUserId: userId, authorUserId: userId, mailboxRouting: { accountId, teamId: team, source: 'mailbox' } },
+      config: { createdByUserId: userId, authorUserId: userId,
+        mailboxRouting: { accountId, teamId: team, source: 'mailbox' } },
     } })
   const personal = await makeRule(users.member, h.ids.mailboxPersonal, pa.id, home.channelId)
+  const page = (id: string) => h.app.inject({ method: 'GET', url: '/api/v1/workflows/triggers/' + id })
+  directRoomOnly = true
+  for (const suffix of ['', '/history']) {
+    h.as('other')
+    assert.equal((await page(personal.id + suffix)).statusCode, 404)
+    h.as('member')
+    const response = await page(personal.id + suffix)
+    assert.equal(response.statusCode, 200, response.body)
+  }
   const own = { agentId: pa.id, id: personal.id }
   const shared = await makeRule(users.member, h.ids.mailboxPersonal)
   const unrelated = await makeRule(users.other, otherMailbox.id)
@@ -194,12 +209,12 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   }
   await reachWithAuthorityDown(users.other)
   await reachWithAuthorityDown(users.member)
-  const page = (id: string) => h.app.inject({ method: 'GET', url: '/api/v1/workflows/triggers/' + id })
   for (const suffix of ['', '/history']) {
     const readable = await page(ordinary.id + suffix)
     assert.equal(readable.statusCode, 200, readable.body)
     assert.equal((await page(unrelated.id + suffix)).statusCode, 404)
     assert.equal((await page(shared.id + suffix)).statusCode, 503)
+    assert.equal((await page(personal.id + suffix)).statusCode, 503)
   }
   // On any agent, whose mailbox a rule reads is known without that authority.
   const stored = personal

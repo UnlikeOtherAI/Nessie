@@ -69,7 +69,10 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
     if (options.directRoomOnly) {
       if (!options.personSession || !row.agentId) return null
       const holder = await readOwnPersonalAssistantTriggerHolder(deps.prisma, actorContext, row.agentId)
-      if (!holder || !await deps.prisma.agentTrigger.count({
+      if (!holder) return null
+      // The mail reader below checks PA authorship and the live mailbox grant,
+      // including history for a retired rule. An unpopulated list holder excludes mail.
+      if (!hasMailRoutingTrigger(row.config) && !await deps.prisma.agentTrigger.count({
         where: { AND: [{ id: row.id }, agentTriggerHolderWhere(row.agentId, holder)] },
       })) return null
     }

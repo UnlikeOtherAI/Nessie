@@ -236,7 +236,9 @@ now (`canEditTicketTriggerBoard`), and a mailbox rule needs its mailbox rule.
 
 When the selected team has closed Admin to a person, including a project
 guest, the section hook admits only their own signed-in session on the five
-DM reads. Their DM and Personal Assistant rules still apply. The exception
+DM reads. Their DM and Personal Assistant rules still apply, including the
+live mailbox grant for an email rule. The DM link opens that one read-only
+trigger page and its history. Back leads to Channels when the list is closed. The exception
 never grants access to trigger management, repository feedback or delivery
 evidence. Setting up email from a conversation also requires Communications.
 

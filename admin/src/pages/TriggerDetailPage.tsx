@@ -1,4 +1,6 @@
 import { readRepositorySource, repositoryCallbackLabel, repositoryVerified } from '@nessie/schemas'
+import { useSectionFeatures } from '../providers/useSectionFeatures'
+import { useBack } from '../navigation/useBack'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { PageBody, PageFooter } from '../components/shared/PageBody'
 import { PaginationFooter } from '../components/shared/PaginationFooter'
@@ -13,7 +15,8 @@ import { TriggerDetail } from '../components/features/triggers/TriggerDetail'
 import { TriggerEditorDialog } from '../components/features/triggers/TriggerEditorDialog'
 import { useTriggerRegistry } from '../components/features/triggers/useTriggersPageState'
 import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTypeLabel, isArrivalWatch,
-  isSentryTrigger, isSettledArrivalWatch, managedTriggerNameKey } from '../components/features/triggers/trigger-presentation'
+  isSentryTrigger, isSettledArrivalWatch, managedTriggerNameKey,
+} from '../components/features/triggers/trigger-presentation'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -23,7 +26,8 @@ import { Pill } from '../components/primitives/Pill'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { deliveryStatusSentence, triggerStateSentence } from '../lib/status-sentences'
-import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger, useResumeTrigger, useTrigger } from '../facades/triggers/hooks'
+import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigger,
+  useResumeTrigger, useTrigger } from '../facades/triggers/hooks'
 
 /**
  * One trigger: what it is, what it has delivered, and everything a person can
@@ -70,14 +74,17 @@ export const TriggerDetailPage = () => {
     setNeedsTakeOver(false)
   }, [triggerId])
 
-  const backToList = () => void navigate('/admin/automations')
+  const canOpenList = useSectionFeatures().enabled('admin')
+  const backToChannels = useBack('/channels')
+  const backToList = canOpenList ? () => void navigate('/admin/automations') : backToChannels
+  const backLabel = canOpenList ? t('detail.backToAutomations') : t('shell:navigation.channels')
 
   if (!trigger) {
     // The header is rendered here too: loading, failure and not-found are
     // states of this screen, and a phone with no header has no Back at all.
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <ScreenHeader backLabel={t('detail.backToAutomations')} onBack={backToList} title={t('detail.trigger')} />
+        <ScreenHeader backLabel={backLabel} onBack={backToList} title={t('detail.trigger')} />
         <QueryState loadingVariant="detail"
           className="p-6"
           emptyLabel={t('detail.notFound')}
@@ -228,7 +235,7 @@ export const TriggerDetailPage = () => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
         actions={actions}
-        backLabel={t('detail.backToAutomations')}
+        backLabel={backLabel}
         onBack={backToList}
         title={title}
       />

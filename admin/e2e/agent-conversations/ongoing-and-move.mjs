@@ -423,6 +423,10 @@ export const exerciseMemberTriggersTab = async ({
   } })
   const { threadId } = await prisma.$transaction((tx) => openTriggerConversation(tx, { triggerId: trigger.id }))
 
+  // DM readers can reach their own trigger and its history with Admin closed.
+  await prisma.teamSectionRule.create({ data: {
+    teamId: fixture.scope.teamId, subject: member.id, section: 'admin', allowed: false,
+  } })
   const context = await openViewportContext(browser, {
     name: 'desktop', token: await tokenFor(issueSessionToken, member, fixture.scope),
   })
@@ -450,8 +454,16 @@ export const exerciseMemberTriggersTab = async ({
     assert.equal(await row.getByRole('button').count(), 0, 'reading is not managing: no Run, Pause or Edit')
     assert.equal(await page.getByTestId('agent-trigger-create').count(), 0, 'still nothing to add by hand')
     await shot(page, screenshots, 'member-triggers-tab', 'desktop-own')
-    await row.getByRole('link').first().click()
+    const read = (suffix) => page.waitForResponse(response => response.request().method() === 'GET'
+      && new URL(response.url()).pathname === `/api/v1/workflows/triggers/${own.id}${suffix}`)
+    const [detail, history] = await Promise.all([read(''), read('/history'), row.getByRole('link').first().click()])
+    assert.equal(detail.status(), 200)
+    assert.equal(history.status(), 200)
     await page.waitForURL((url) => url.pathname.endsWith(own.id), { timeout: 30_000 })
+    await page.getByTestId('trigger-read-only').waitFor()
+    await shot(page, screenshots, 'member-triggers-tab', 'desktop-detail')
+    await goto(page, '/admin/automations')
+    await page.getByText('You do not have access to this section in this team.', { exact: false }).waitFor()
   } finally {
     await context.close().catch(() => {})
   }
