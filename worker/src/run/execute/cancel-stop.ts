@@ -11,11 +11,13 @@ import { maybeContinueParentWorkflow } from './parent-workflow.js'
 import { buildScopes } from './scopes.js'
 import {
   applyRunReplyBookkeeping,
+  beforeExecutorClaim,
   claimRunForExecution,
   setAgentStatus,
   updateRunStatus,
   updateTaskStatus,
 } from './lifecycle.js'
+import { cancelRunBeforeExecution } from './run-job-admission.js'
 import {
   publishAgentStatus,
   publishMessageCreated,
@@ -264,6 +266,17 @@ export const cancelRunAtClaim = async (
   payload: RunExecuteJobPayload,
   context: RunContext,
 ): Promise<boolean> => {
+  // An external email turn can lose admission after taking the claim. A second
+  // claim would refuse our own live heartbeat, or take someone else's stale one.
+  if (!beforeExecutorClaim(context.run.id)) {
+    if (!await cancelRunBeforeExecution(deps, context, { claimedUnstarted: true })) return false
+    await setAgentStatus(deps.prisma, context.agent.id, 'idle')
+    await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
+      agentId: parseAgentId(context.agent.id), runId: parseRunId(context.run.id),
+    })
+    await publishAgentStatus(deps.realtimeTransport, context, { currentRunId: context.run.id, status: 'idle' })
+    return true
+  }
   const claim = await claimRunForExecution(deps.prisma, context.run.id, { cancelRequested: 'admit',
     personalInferenceSnapshot: context.run.personalInferenceSnapshot
       ? PersonalInferenceRunSnapshotSchema.parse(context.run.personalInferenceSnapshot) : null,

@@ -2,9 +2,13 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
+import { claimRunExecution } from '@nessie/db'
+import { whileItWaits } from '../../../packages/team-admin/test/agent-source-conversation-fixture.js'
 
 import {
+  cancelUnexecutedRun,
   claimRunForExecution,
+  handBackRunExecution,
   RunFencedError,
   updateRunStatus,
   withRunExecutorFence,
@@ -101,6 +105,59 @@ const ageHeartbeat = async (
     interval,
   )
 }
+
+for (const winner of ['claim', 'completion', 'suspension'] as const) {
+  runDatabaseTest(`cancellation waiting on a run with no stale wakes loses to ${winner}`, async (t) => {
+    const prisma = new PrismaClient()
+    const fixture = await seed(prisma)
+    t.after(async () => { await cleanup(prisma, fixture); await prisma.$disconnect() })
+    const runId = await createRun(prisma, fixture, 'pending')
+    const { agentId, organizationId, threadId } = fixture
+    const { id: taskId } = await prisma.task.create({ data: { agentId, organizationId, runId } })
+    const status = winner === 'claim' ? 'running' : winner === 'completion' ? 'completed' : 'waiting_input'
+    const token = winner === 'claim' ? randomUUID() : null
+    const taskStatus = winner === 'completion' ? 'done' : 'in_progress'
+    const won = await whileItWaits(prisma, async () => undefined, async tx => {
+      if (token) assert.ok((await claimRunExecution(tx, runId, token)).claimed)
+      else await tx.run.update({ where: { id: runId }, data: { status } })
+      await tx.task.update({ where: { id: taskId }, data: { status: taskStatus } })
+      await tx.runCheckpoint.create({ data: {
+        agentId, organizationId, runId, taskId, threadId, reason: 'crash', note: '', crashExecutorToken: token,
+      } })
+      await tx.runToolEffect.create({ data: { runId, toolCallId: 'one', toolName: 'test', state: 'dispatched' } })
+    }, () => withRunExecutorFence(runId, () => cancelUnexecutedRun(prisma, { runId, taskId }, null)))
+    assert.equal(won, false)
+    const row = await readFence(prisma, runId)
+    assert.deepEqual([row.status, row.executorToken], [status, token])
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: taskId } })).status, taskStatus)
+    assert.equal(await prisma.runCheckpoint.count({ where: { runId } }), 1)
+    assert.equal(await prisma.runToolEffect.count({ where: { runId } }), 1)
+  })
+}
+
+runDatabaseTest('only the invocation that still holds a claim may cancel it', async (t) => {
+  const prisma = new PrismaClient()
+  const fixture = await seed(prisma)
+  t.after(async () => { await cleanup(prisma, fixture); await prisma.$disconnect() })
+  const runId = await createRun(prisma, fixture, 'pending')
+  const task = await prisma.task.create({ data: { agentId: fixture.agentId, organizationId: fixture.organizationId, runId } })
+  const cancel = () => cancelUnexecutedRun(prisma, { runId, taskId: task.id, claimedUnstarted: true }, null)
+  await withRunExecutorFence(runId, async () => {
+    assert.ok((await claimRunForExecution(prisma, runId)).claimed)
+    assert.equal(await withRunExecutorFence(runId, cancel), false, 'a duplicate has no token')
+    assert.equal(await handBackRunExecution(prisma, runId), true)
+    assert.equal(await cancel(), false, 'the original invocation gave up its claim')
+    assert.equal((await readFence(prisma, runId)).status, 'running')
+  })
+  await withRunExecutorFence(runId, async () => {
+    const next = await claimRunForExecution(prisma, runId)
+    assert.ok(next.claimed && next.priorStatus === 'running')
+    assert.equal(await cancel(), true)
+    assert.equal(await cancel(), false, 'a retained token cannot cancel a terminal run twice')
+  })
+  assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: task.id } })).status, 'cancelled')
+  assert.equal(await cancelUnexecutedRun(prisma, { runId: randomUUID(), taskId: task.id }, null), false)
+})
 
 runDatabaseTest('two executors claim one pending run; exactly one wins', async () => {
   const prisma = new PrismaClient()

@@ -120,15 +120,15 @@ const runJobUnderFence = async (
   // owns it so `run.stages` knows when each call returned (see run-timing.ts).
   const stageClock = createRunStageClock()
   const { invocations } = stageClock
-  const { handoffLocator, handoffMarker } = await resolveRunJobPlacement(deps, payload, admitted)
   if (admitted.outsideHours) {
-    if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) {
-      await cancelRunBeforeExecution(deps, context)
-      return
+    const current = await runHasCurrentStartOccurrence(deps.prisma, context.run.id)
+    if (await admitted.cancel() && current) {
+      await resolveRunJobPlacement(deps, payload, admitted)
+      await answerOutsideAgentHours(deps, context, message, admitted.outsideHours)
     }
-    await answerOutsideAgentHours(deps, context, message, admitted.outsideHours)
     return
   }
+  const { handoffLocator, handoffMarker } = await resolveRunJobPlacement(deps, payload, admitted)
 
   // Both live recorders, created before the `try` and closed in its `finally`:
   // they must exist before the first provider chunk, and every exit path —
@@ -188,8 +188,8 @@ const runJobUnderFence = async (
     const claim = await claimAndStartRunJob(deps, payload, context, state, { handoffLocator, message })
     if (!claim) return
     if (!await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) {
-      await cancelRunBeforeExecution(deps, context, { claimedUnstarted: claim.priorStatus === 'pending' })
-      state.terminalOutcome = 'cancelled'
+      const cancelled = await cancelRunBeforeExecution(deps, context, { claimedUnstarted: claim.priorStatus === 'pending' })
+      if (cancelled) state.terminalOutcome = 'cancelled'
       return
     }
     if (context.ticketQuestionWorkId) request = messageRequest(message.content)
@@ -275,8 +275,7 @@ const runJobUnderFence = async (
       return
     }
     if (caughtError instanceof IndependentRunAdmissionError) {
-      await cancelRunBeforeExecution(deps, context)
-      state.terminalOutcome = 'cancelled'
+      if (await admitted.cancel()) state.terminalOutcome = 'cancelled'
       return
     }
     await settleRunJobError(deps, payload, context, state, {

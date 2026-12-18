@@ -19,6 +19,7 @@ import { assertHumanRunScope, consumePreparedWorkerAuthority, createWorkerHumanA
   HumanAuthorityDeferredError } from '../../src/run/human-authority.js'
 import { seedUoaProjectOperator } from './project-operator-uoa-fixture.js'
 import { runDatabaseTest } from './support.js'
+import { cancelRefusedWake } from './refused-wake.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { runTicketUpdateTool, runTicketMoveTool } from '../../src/run/pa-tools/tickets.js'
 import { runTicketCommentAddTool } from '../../src/run/pa-tools/ticket-comments.js'
@@ -199,7 +200,8 @@ runDatabaseTest('UOA custody reaches arrival, queued admission and every triage 
     where: { id: authority.identity(w.ownerId).assuranceCredentialId }, data: { revokedAt: new Date() },
   })
   assert.equal((await runToolConfinement(prisma, tool))?.source, 'board_issue_triage')
-  assert.equal(await revalidateQueuedRunAdmission(prisma, running, payload, authority.admission), 'cancelled')
+  const refusal = await revalidateQueuedRunAdmission(prisma, running, payload, authority.admission)
+  assert.equal(await cancelRefusedWake(prisma, run.id, refusal), true)
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })).status, 'error')
   assert.equal(await prisma.agentTicketWork.count({ where: { agentId: w.ctoId } }), 0)
 })

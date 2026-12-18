@@ -4,6 +4,7 @@ import { SOCIAL_COMMENT_REPLY_PURPOSE, SOCIAL_PAGE_COMMENT_EVENT } from '@nessie
 
 import { revalidateInternalEventRunAdmission } from '../../src/run/execute/internal-event-run-setup.js'
 import { deliveriesOf, runJobOf } from './internal-event-fixture.js'
+import { cancelRefusedWake } from './refused-wake.js'
 import { COMMENT_TEXT, withSocial, type SocialFixture } from './social-comment-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
@@ -143,7 +144,7 @@ runDatabaseTest('a wake whose comment was removed before its run starts is cance
     const admitted = await revalidateInternalEventRunAdmission(fixture.prisma,
       { agent: { id: fixture.agentId }, run: { threadId: run.threadId } },
       { actorContext: job.actorContext as never, messageId: job.messageId })
-    assert.equal(admitted, 'cancelled')
+    assert.equal(await cancelRefusedWake(fixture.prisma, run.id, admitted), true)
     const [delivery] = await deliveriesOf(fixture.prisma, run.triggerId!)
     assert.equal(delivery?.envelope.skipReason, 'comment_removed')
   })

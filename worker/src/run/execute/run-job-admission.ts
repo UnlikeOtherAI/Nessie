@@ -12,6 +12,7 @@ import { resolveDeepWaterHandoffMarker, type DeepWaterHandoffMarker } from '../d
 import type { QueueAttempt } from '../tool-execution-errors.js'
 import { admitDelegationRun, failDelegationSetup } from '../delegation/admission.js'
 import { cancelUnexecutedRun, loadRunContext } from './lifecycle.js'
+import type { CancellationOptions } from './cancellation-claim.js'
 import { publishRunUpdated, publishTaskUpdated } from './realtime.js'
 import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from './reply-placement.js'
 import { earlierThreadRoot, readOneOnOnePlan } from './one-on-one-plan.js'
@@ -28,17 +29,16 @@ import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
 import { revalidateChannelPolicyRun } from './channel-policy-admission.js'
 
 // Everything a run job decides before it may claim its run: whether there is
-// still a run to execute at all, and where its reply will land. Nothing here
-// holds an executor claim, so every status written here is written unfenced.
+// still a run to execute at all, and where its reply will land.
 
 export const cancelRunBeforeExecution = async (
   deps: ExecutionDependencies,
   context: RunContext,
-  /** This execution claimed the run from `pending` and has run nothing of it. */
-  options: { claimedUnstarted?: boolean } = {},
-): Promise<void> => {
-  await cancelUnexecutedRun(deps.prisma, { runId: context.run.id, taskId: context.task.id, ...options },
+  options: CancellationOptions = {},
+): Promise<boolean> => {
+  const cancelled = await cancelUnexecutedRun(deps.prisma, { runId: context.run.id, taskId: context.task.id, ...options },
     deps.realtimeTransport)
+  if (!cancelled) return false
   await publishRunUpdated(deps.realtimeTransport, context, 'cancelled')
   await publishTaskUpdated(
     deps.realtimeTransport,
@@ -46,6 +46,7 @@ export const cancelRunBeforeExecution = async (
     context.task.id,
     'cancelled',
   )
+  return true
 }
 
 const loadTriggerMessage = (deps: ExecutionDependencies, messageId: string) =>
@@ -77,6 +78,8 @@ export type RunJobTriggerMessage = NonNullable<Awaited<ReturnType<typeof loadTri
 export type AdmittedRunJob = {
   context: RunContext
   message: RunJobTriggerMessage
+  /** Keep the recovery decision tied to what this job observed at pickup. */
+  cancel: () => Promise<boolean>
   /** Set when the member's agent hours are closed: the run answers with one line and stops. */
   outsideHours?: Extract<MemberRulesDecision, { kind: 'outside_hours' }>
 }
@@ -97,7 +100,7 @@ export const admitRunJob = async (
   // claim below: only a stale executor heartbeat permits crash recovery.
   const existingRun = await deps.prisma.run.findUnique({
     where: { id: payload.runId },
-    select: { ticketWorkId: true, triggerMessageId: true, status: true, finishedAt: true,
+    select: { ticketWorkId: true, triggerMessageId: true, status: true, executorToken: true,
       delegationRootRunId: true, delegationInvocationId: true, continuationOfRunId: true },
   })
   if (!existingRun) return null
@@ -105,9 +108,11 @@ export const admitRunJob = async (
     console.log(`[worker] Skipping already-${existingRun.status} run ${payload.runId}`)
     return null
   }
+  const recovery = existingRun.status === 'running' ? { recoverFromToken: existingRun.executorToken } : {}
   await assertHumanRunScope(deps.prisma, payload.runId, payload.actorContext)
   if (!await runHasCurrentStartOccurrence(deps.prisma, payload.runId)) {
-    await cancelUnexecutedRun(deps.prisma, { runId: payload.runId, taskId: payload.taskId }, deps.realtimeTransport)
+    await cancelUnexecutedRun(deps.prisma, { runId: payload.runId, taskId: payload.taskId, ...recovery },
+      deps.realtimeTransport)
     return null
   }
   await deps.assertHumanAuthority?.()
@@ -124,6 +129,7 @@ export const admitRunJob = async (
   if (!context) {
     return null
   }
+  const cancel = (options: CancellationOptions = {}) => cancelRunBeforeExecution(deps, context, { ...recovery, ...options })
   if (existingRun?.status === 'pending' && existingRun.ticketWorkId && existingRun.triggerMessageId === payload.messageId) {
     const result = await deps.prisma.$transaction(tx => revalidateClaimedTicketQuestions(tx, { runId: context.run.id,
       agentId: context.agent.id, threadId: context.run.threadId,
@@ -146,7 +152,7 @@ export const admitRunJob = async (
   // Quiet cancellation, like the presence guard below and for the same reason:
   // posting a failure notice would be the deleted agent speaking.
   if (context.agent.deletedAt) {
-    await cancelRunBeforeExecution(deps, context)
+    await cancel()
     return null
   }
   // A queued PA presence run must not act after its owner leaves the room or
@@ -156,12 +162,13 @@ export const admitRunJob = async (
     await assertPersonalAssistantPresenceRunPlacement(deps.prisma, context, payload.actorContext)
   } catch (error) {
     if (!(error instanceof PersonalAssistantPresencePlacementError)) throw error
-    await cancelRunBeforeExecution(deps, context)
+    await cancel()
     return null
   }
 
-  if (await revalidateQueuedRunAdmission(deps.prisma, context, payload, deps.humanAuthorityAdmission) === 'cancelled') {
-    await cancelRunBeforeExecution(deps, context)
+  const admission = await revalidateQueuedRunAdmission(deps.prisma, context, payload, deps.humanAuthorityAdmission)
+  if (admission !== 'admitted') {
+    await cancel(admission === 'cancelled' ? {} : { refusedWake: admission })
     return null
   }
 
@@ -172,7 +179,7 @@ export const admitRunJob = async (
     delegationRootRunId: existingRun?.delegationRootRunId ?? null,
   })
   if (memberRules.kind === 'agent_not_allowed') {
-    await cancelRunBeforeExecution(deps, context)
+    await cancel()
     return null
   }
 
@@ -187,7 +194,7 @@ export const admitRunJob = async (
     context.ticketQuestionWorkId = kickoff.workId
   }
   if (await ticketReferenceNeedsWorkKickoff(deps.prisma, message.metadata, context.run.threadId)) {
-    await cancelRunBeforeExecution(deps, context)
+    await cancel()
     return null
   }
   if (payload.actorContext.actionContext.purpose === 'channel.policy') {
@@ -196,11 +203,11 @@ export const admitRunJob = async (
       await revalidateChannelPolicyRun(deps.prisma, payload, context)
     } catch (error) {
       if (!(error instanceof ChannelDecisionPolicyError)) throw error
-      await cancelRunBeforeExecution(deps, context)
+      await cancel()
       return null
     }
   }
-  return { context, message, ...(memberRules.kind === 'outside_hours' ? { outsideHours: memberRules } : {}) }
+  return { context, message, cancel, ...(memberRules.kind === 'outside_hours' ? { outsideHours: memberRules } : {}) }
 }
 
 /** Where an admitted run's reply lands, and the DeepWater handoff it may carry. */
