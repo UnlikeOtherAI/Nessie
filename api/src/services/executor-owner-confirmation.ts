@@ -21,7 +21,7 @@ function signInAgain(): never {
  * A captured proof (a sign-in's, or the computer's own grant) is usable while its encrypted custody is
  * live; UOA still decides each use. `signIn` admits only a person's own sign-in, never a program's grant.
  */
-const liveProof = async (db: Database, value: unknown, signIn = false): Promise<boolean> => {
+export const liveExecutorOwnerProof = async (db: Database, value: unknown, signIn = false): Promise<boolean> => {
   const identity = UoaSessionIdentitySchema.safeParse(value)
   if (!identity.success || identity.data.tokenVersion === null || !identity.data.assuranceCredentialId) return false
   const proof = await db.uoaAssuranceCredential.findUnique({ where: { id: identity.data.assuranceCredentialId },
@@ -45,7 +45,7 @@ export const executorOwnerConfirmationNeeded = async (
     ? await db.executorPrivateSessionOwner.findUnique({ where: { executorId: executor.id },
     select: { invalidatedAt: true } }) : null
   if ((privateComputer && (!original || original.invalidatedAt))
-    || !await liveProof(db, executor.pairingUoaIdentity)) return true
+    || !await liveExecutorOwnerProof(db, executor.pairingUoaIdentity)) return true
   const captured = UoaSessionIdentitySchema.safeParse(executor.pairingUoaIdentity)
   // The request has already passed live UOA admission. A newer token epoch for
   // this exact person/team invalidates the captured proof even before local expiry.
@@ -94,7 +94,7 @@ export const confirmExecutorOwner = async (
   // The existing owner generation keeps its history. An older computer can enroll
   // future starts explicitly, without adopting any retained history.
   const identity = actor.actionContext.uoaIdentity
-  if (!identity || !await liveProof(prisma, identity, true)) signInAgain()
+  if (!identity || !await liveExecutorOwnerProof(prisma, identity, true)) signInAgain()
   // The same live UOA read a pairing claim makes, scoped to the selected team.
   const authority = await pairingAuthorityForActor(prisma, actor, deps)
   if (executor.pairingTeamId && !authority.options.teams.some((team) => team.id === executor.pairingTeamId)) {

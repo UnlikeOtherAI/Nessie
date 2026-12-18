@@ -25,7 +25,7 @@
     "title": "Mikä T3 Code on",
     "intro": "T3 Code on avoimen lähdekoodin sovellus, joka ajaa koodausagentteja, kuten Claude Codea ja Codexia, kehittäjän omalla koneella. Jokainen työ kulkee säikeenä: keskusteluna koodausagentin kanssa yhdessä projektikansiossa. T3 Codesta on työpöytä-, verkko- ja puhelinsovellukset, joten kehittäjä voi seurata säikeitään ja vastata niihin mistä tahansa.",
     "items": [
-      "Jos T3 Code pyytää vastausta Nessien tikettiä varten aloittamassa ketjussa, Nessie ilmoittaa siitä agentille. Vastaa T3 Codessa.",
+      "CTO-agentti tarkistaa työn vuoron päätyttyä tai kun toimintaa ei ole ollut vähintään 15 minuuttiin. Se voi vastata teknisiin kysymyksiin, jos vastaus löytyy ohjeista. Anna hyväksynnät ja syötä salaiset tiedot itse T3 Codessa.",
       "<strong>Jokainen kehittäjä asentaa sen ja kirjautuu itse.</strong> Nessie ei asenna T3 Codea, ei sisällä mitään siitä eikä korvaa sitä.",
       "<strong>Nessie yhdistää siihen ulkopuolelta, sovelluksen tavoin</strong>, ja vain kun kehittäjä niin valitsee. Kehittäjä hyväksyy yhteyden T3 Codessa ja voi perua sen siellä.",
       "<strong>Nessien tikettiä varten aloittama säie on tavallinen T3 Code -säie.</strong> Se näkyy T3 Coden omissa sovelluksissa kehittäjän muiden säikeiden rinnalla.",

@@ -188,12 +188,17 @@ cases in the ticket work conversation. Only approved contributions enter the
 writer's queue, in that order. Results go back through the saved specialist
 assignment and retain the original disclosure rules.
 
-Use `dev_thread_coordinate` to check the queue, examine results and decide
-on a pending question. A separate classifier decides whether an exact T3 user-input request can
-receive an engineering answer. A question that changes or lacks an engineering
-verdict stays outside the coordinator's answer tool. The existing human
-doorways handle permissions, secrets, spending and scope changes. Ticket
-activity shows request status and omits the associated question tool activity.
+Use `dev_thread_coordinate` to check the queue and examine results. A separate
+classifier reviews only new T3 user-input requests. A database claim prevents
+duplicate classification across pollers. A failed classification gets one
+delayed retry before the request goes to a person. Only a high-confidence
+engineering verdict allows `question` and `decide`. The coordinator answers
+from the approved brief or uses `escalate` to ask the ticket owner. Both paths
+require a read of that question in the current run and recheck the pending
+request, turn and content digest. Approvals, secrets,
+spending and scope changes go to a person without waking the coordinator.
+
+Ticket activity shows request status and omits the associated question tool activity.
 All ticket-linked launches and sends require sources shareable with the ticket's
 project audience. Transcript entries require evidence that the outgoing turn
 passed that check. When a brief, instruction or answer uses a specialist

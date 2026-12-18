@@ -2,7 +2,7 @@ import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { DevWorkSessionSchema, type DevSessionState, type DevSessionLog,
   type DevSessionLogQuery } from '@nessie/schemas'
-import { DevT3Client, DevT3Error } from './dev-t3-client.js'
+import { DevT3Client, DevT3Error, t3WorkInFlight } from './dev-t3-client.js'
 
 export const t3State = (status: string): DevSessionState => {
   switch (status) {
@@ -58,7 +58,7 @@ export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'>,
   const kind = pending?.type === 'approval_request' ? 'approval' : pending?.type === 'user_input_request'
     ? 'question' : pending?.type === 'secret_request' ? 'secret' : null
   const snapshot = { title: page.thread.title.slice(0, 300),
-    state: closed ? 'closed' : waiting ? 'waiting' : t3State(page.thread.status),
+    state: closed ? 'closed' : waiting ? 'waiting' : t3WorkInFlight(page.thread) ? 'working' : t3State(page.thread.status),
     waitingKind: waiting ? kind ?? 'pending' : null,
     // The thread's current settings can change between turns. Never overwrite the launch configuration.
     openUrl: publicThreadUrl(page.thread.link), updatedAt: new Date(page.thread.updatedAt), lastCheckedAt: new Date() }

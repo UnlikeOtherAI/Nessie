@@ -25,7 +25,7 @@
     "title": "Wat T3 Code is",
     "intro": "T3 Code is een opensource-app die codeeragents zoals Claude Code en Codex op de eigen machine van een ontwikkelaar draait. Elk stuk werk loopt als een thread: een gesprek met een codeeragent in één projectmap. T3 Code heeft apps voor desktop, web en telefoon, zodat een ontwikkelaar zijn threads overal kan volgen en beantwoorden.",
     "items": [
-      "Als T3 Code om invoer vraagt in een thread die Nessie voor een ticket heeft gestart, meldt Nessie dit aan de agent. Antwoord in T3 Code.",
+      "De CTO-agent controleert het werk na afloop van een beurt of na minstens 15 minuten zonder activiteit. De agent kan technische vragen beantwoorden als de instructies voldoende zijn. Geef zelf goedkeuring en voer vertrouwelijke gegevens in via T3 Code.",
       "<strong>Elke ontwikkelaar installeert het zelf en meldt zich zelf aan.</strong> Nessie installeert T3 Code niet, bevat er niets van en vervangt het niet.",
       "<strong>Nessie maakt er van buitenaf verbinding mee, als app</strong>, en alleen als de ontwikkelaar dat kiest. De ontwikkelaar keurt de verbinding goed in T3 Code en kan die daar intrekken.",
       "<strong>Een thread die Nessie voor een ticket start, is een gewone T3 Code-thread.</strong> Hij verschijnt in de eigen apps van T3 Code naast de andere threads van de ontwikkelaar.",

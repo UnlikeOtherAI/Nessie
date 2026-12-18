@@ -4,6 +4,8 @@ import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors
   setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
 import type { DecisionModelClient, HumanAuthorityAdmission } from '@nessie/runtime'
 import { checkDevThreadRequest } from '../../src/control/dev-thread-requests.js'
+import { captureScheduledLaunchOrigin } from '@nessie/team-admin'
+import { createTicketWorkSeam } from '../../src/control/ticket-work.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { queueTicketWorkRun } from '../../src/control/ticket-work-run.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
@@ -37,7 +39,9 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     actorUserId: seed.editorId, actorTeamId: teamId, toolRegistryEntryId: entry.id, enabled: true })
   const task = await newTask(prisma, seed, { detail: 'Approved ticket requirements' })
   const thread = await prisma.thread.create({ data: { channelId, agentId } })
-  const work = await prisma.agentTicketWork.create({ data: { organizationId, projectId, agentId, taskId: task.id,
+  const owner = captureScheduledLaunchOrigin({ actorContext: seed.actorContext, ledgerSigningConfigured: false })
+  if (owner.kind !== 'captured') throw new Error('Missing ticket owner')
+  const work = await prisma.agentTicketWork.create({ data: { ownerOrigin: owner.launchOrigin, organizationId, projectId, agentId, taskId: task.id,
     threadId: thread.id, triggerId, status: 'active', startedByUserId: seed.editorId } })
   const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
   const kickoff = await prisma.$transaction(async tx => {
@@ -57,6 +61,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const routes = async () => [route]
   const calls: Calls = []
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
+    updatedAt: null as string | null, background: false, blocked: false, hasMore: false, position: null as number | null,
     lost: false, question: null as string | null, protectedItem: null as string | null,
     classification: 'engineering' as 'engineering' | 'scope' | 'spend' | 'unknown' | 'error',
     refuseLaunch: false, questionToolActivity: false }
@@ -82,7 +87,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     }
     if (facts) return response(facts)
     if (name !== 't3_thread_launch') assert.equal(args.threadId, threadId)
-    const at = new Date().toISOString()
+    const at = remote.updatedAt ?? new Date().toISOString()
     if (name === 't3_thread_launch') {
       if (remote.refuseLaunch) return { isError: true, content: [],
         structuredContent: { code: 'invalid_request', message: 'Unknown approved branch' } }
@@ -93,6 +98,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     }
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
+        blockedOnThreadWait: remote.blocked,
+        pendingBackgroundTasks: remote.background ? [{ kind: 'subagent', taskId: 'still-working' }] : [],
         branch, worktreePath: '/fixture/worktree', status: remote.active ? 'running' : remote.terminal,
         latestRunId: remote.latest, activeRunId: remote.active ? remote.latest : null,
         pendingRequestCount: Number(!!remote.question) + Number(!!remote.protectedItem),
@@ -117,7 +124,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       ...(remote.protectedItem ? [{ sourceThreadId: threadId, itemId: remote.protectedItem, runId: remote.latest,
         position: 1, visibility: 'local', status: 'pending', type: 'secret_request', title: null,
         text: 'protected prompt text', textTruncated: false, updatedAt: at }] : [])],
-      hasMore: false, nextPosition: null,
+      hasMore: remote.hasMore, nextPosition: remote.position,
     })
     if (name === 't3_thread_send') {
       assert.equal(args.mode, 'queue')
@@ -166,14 +173,15 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const sessionId = started.sessionId as string
   const session = await prisma.devTicketCoordination.findFirstOrThrow({ where: { writerId: sessionId, kind: 'session' } })
   assert.equal(session.coordinatorRunId, run.id)
+  const wakes = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } }).then(row => row.wakeCount)
   const update = () => ({ wakeTicketWork: async (tx, input) => {
     assert.ok(!JSON.stringify(input.event).includes('protected prompt text'))
     await tx.agentTicketWork.update({ where: { id: work.id }, data: { wakeCount: { increment: 1 } } })
     return { outcome: 'woken', workId: work.id }
   }, startTicketWork: async () => assert.fail('The request path must not launch a writer') }) satisfies TicketWorkSeam
-  const check = (humanAuthority?: HumanAuthorityAdmission) => checkDevThreadRequest(prisma,
+  const check = (humanAuthority?: HumanAuthorityAdmission, real = false) => checkDevThreadRequest(prisma,
     { id: sessionId, workId: work.id, instanceId: env.instanceId!, triggerId },
-    parent.mcpSecrets!.resolver, update(), connect, routes,
+    parent.mcpSecrets!.resolver, real ? createTicketWorkSeam(prisma, humanAuthority) : update(), connect, routes,
     { ring, humanAuthority, classifier, realtimeTransport: ctx.realtimeTransport })
   const tool = (args: Record<string, unknown>) => runDevThread('dev_thread_coordinate', { ...args, sessionId }, ctx, connect, routes)
   const assign = async (role: string, model = role === 'design' ? 'claude-fable-5' : 'fixture-model',
@@ -203,5 +211,5 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   }, ctx, connect, routes)
   return { prisma, work, task, sessionId, tool, assign, release, check, finish, query, interrupt, send,
     calls, remote, messages, sentAnswers, connect, routes, ctx, environmentId,
-    launch, questionKey, classificationInputs }
+    launch, questionKey, classificationInputs, wakes }
 }

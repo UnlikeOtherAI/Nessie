@@ -1,5 +1,5 @@
 import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
-import { isTicketAudienceLineage, ticketAudienceLineage, type DevT3Client } from '@nessie/mcp-manage'
+import { isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
 import { devThreadAdmission } from '@nessie/executor-manage'
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import { z } from 'zod'
@@ -104,11 +104,11 @@ export async function deliverTicketCoordination(input: Delivery) {
   if (!item || !['ready', 'sending'].includes(item.status)) return
   const answer = item.kind === 'question'
   if (!answer && items.some(row => row.kind === 'question' && row.requestId
-    && row.runId === writer.lastRunId && ['open', 'human', 'ready', 'sending'].includes(row.status))) return
+    && row.runId === writer.lastRunId && ['open', 'classified', 'human', 'ready', 'sending'].includes(row.status))) return
   const page = await client.read(link.threadId, { limit: 1 }, 50)
   if (!availableWriter(writer, page)) return
   if (!writer.pendingTurn && (page.thread.latestRunId ?? null) !== writer.lastRunId) return
-  if (!answer && !writer.pendingTurn && (page.thread.activeRunId || page.thread.pendingRequestCount)) return
+  if (!answer && !writer.pendingTurn && t3TurnBusy(page.thread)) return
   if (answer && (!item.requestId || item.verdict !== 'engineering' || !item.questionDigest
     || item.runId !== writer.lastRunId)) return
   const requestId = item.requestId
@@ -163,6 +163,7 @@ export async function deliverTicketCoordination(input: Delivery) {
       const observed = await client.read(link.threadId, { limit: 1 }, 50)
       if (!availableWriter(writer, observed)) return
       noLongerPending = !observed.thread.pendingRequestCount || observed.thread.activeRunId !== item.runId
+        || observed.thread.latestRunId !== item.runId
         || !(await client.pendingQuestions(link.threadId)).includes(requestId!)
       if (!noLongerPending) {
         const question = await client.readQuestion(link.threadId, requestId!)
