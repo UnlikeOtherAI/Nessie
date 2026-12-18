@@ -353,6 +353,7 @@
     "intro": "Agenter lär sig medan de arbetar: hur du vill bli tilltalad, stegen i ett jobb de gjorde bra, fakta om ditt arbete. <strong>Avancerat</strong> → <strong>Minnen</strong> visar vad en agent har lärt sig.",
     "items": [
       "<strong>Dina</strong> innehåller hur du vill bli bemött och vad agenten lärde sig med dig. <strong>Delat med teamet</strong> innehåller det den sparar åt alla.",
+      "Tala om för agenten hur du vill få svar från och med nu, till exempel ”Kortare svar, tack”. Den sparar det som ditt önskemål och följer det varje gång du skriver till den, tills du säger något annat. Det du säger i en privat konversation används inte i delade kanaler, så säg det där också.",
       "Be agenten föreslå eller ändra ett arbetssätt för teamet. Jev granskar varje version innan den delas. Det ursprungliga samtalet förblir privat.",
       "Något du nämner om dig själv i förbifarten, till exempel en kost, de timmar du är borta eller en beloppsgräns, kommer agenten ihåg separat från uppgiften du frågade om. Agenten har det sedan i åtanke när du frågar om något annat, och bara när det är du som frågar.",
       "Välj ett minne för att se var det lärdes in. För ett inlärt minne sparar <strong>Rätta</strong> vanligtvis ett utkast medan den aktuella versionen fortsätter användas. En rättelse av en overifierad lokal rutin måste kontrolleras igen. För ett minne du uttryckligen bad agenten spara ersätter <strong>Uppdatera minne</strong> den sparade versionen.",

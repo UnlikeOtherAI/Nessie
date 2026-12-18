@@ -25,7 +25,8 @@
       "items": [
         "Apri <strong>Le tue impostazioni</strong> → <strong>Aspetto</strong> → <strong>Colori</strong> per scegliere un <strong>Tema</strong> per il tuo account.",
         "In <strong>Stili</strong>, scegli la tua <strong>Dimensione del testo</strong> o <strong>Stile di navigazione</strong>. <strong>Classico</strong> elenca le conversazioni di un agente accanto alla chat. <strong>Tree</strong> le elenca sotto l'agente nel menu a sinistra e apre i documenti come un albero.",
-        "Dove l'app lo supporta, cambia l'<strong>Icona dell'app</strong> in <strong>Stili</strong>."
+        "Dove l'app lo supporta, cambia l'<strong>Icona dell'app</strong> in <strong>Stili</strong>.",
+        "Per cambiare la lingua di Nessie, apri il menu del tuo account e scegli <strong>Lingua</strong>."
       ],
       "after": [
         "<strong>Ritratti degli agenti</strong> mostra le impostazioni dei ritratti del team. I proprietari e gli amministratori dell'organizzazione possono cambiarle per il team."

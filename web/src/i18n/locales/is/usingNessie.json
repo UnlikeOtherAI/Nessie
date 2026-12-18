@@ -44,7 +44,8 @@
     "help": {
       "title": "Finndu hjálp eða sendu ábendingu",
       "text": [
-        "Leitaðu í <docs>Nessie-skjölunum</docs> að skrefum fyrir verkefni. Til að tilkynna vandamál eða stinga upp á úrbót skaltu opna reikningsvalmyndina og velja <strong>Send feedback</strong>. Í síma finnurðu reikningsvalmyndina efst í <strong>Channels</strong>."
+        "Leitaðu í <docs>Nessie-skjölunum</docs> að skrefum fyrir verkefni. Til að tilkynna vandamál eða stinga upp á úrbót skaltu opna reikningsvalmyndina og velja <strong>Send feedback</strong>. Í síma finnurðu reikningsvalmyndina efst í <strong>Channels</strong>.",
+        "Þú getur líka spurt hvaða umboðsmann sem er með eigin orðum, til dæmis „Hvernig bæti ég við samstarfsmanni?“. Hann finnur skrefin í þessum skjölum og setur tengil á síðuna. Segðu „Farðu með mig þangað“ og hann opnar síðuna fyrir þig."
       ]
     }
   }

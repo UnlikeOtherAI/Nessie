@@ -23,6 +23,7 @@ description: >-
 
 - Navigation, overlays, and Back use one framework, including Admin's Agents tabs and Workflows entry — read [navigation overview](../../../docs/navigation/overview.md) first (and [work team section visibility](../../../docs/navigation/overview.md#work-team-section-visibility)).
 - Person actions use `useOpenRoute`; automatic redirects use `useRedirect`. Route composition/action and browser-prerequisite gates run with `pnpm lint:navigation-surfaces`.
+- A new route with a fixed address joins `APP_PAGES`, the page map agents send people with, or the exclusions in `admin/test/app-pages.test.ts`: [help and navigation](../../../docs/standards/help-and-navigation.md).
 - Screen bars share the `@nessie/screen-bar` descriptor across web and native renderers; read [native shell contract](../../../docs/navigation/native-shell.md) (including [file export](../../../docs/navigation/native-shell.md#file-export)) and [native stack](../../../docs/navigation/native-stack.md) (iPhone/iPad system stack pushing web pages) before changing data, publishers, actions, or layout.
 - **Tablet & startup appearance:**
   - Tablet native chrome, Android Gradle pin, and local-only simulator/HTTP fixture: [tablet navigation verification](../../../docs/testing/tablet-sidebar-navigation.md).

@@ -44,7 +44,8 @@
     "help": {
       "title": "Hitta hjälp eller skicka feedback",
       "text": [
-        "Sök i <docs>Nessie-dokumentationen</docs> efter steg för en uppgift. Om du vill rapportera ett problem eller föreslå en förbättring öppnar du kontomenyn och väljer <strong>Skicka feedback</strong>. På en telefon hittar du kontomenyn högst upp i <strong>Kanaler</strong>."
+        "Sök i <docs>Nessie-dokumentationen</docs> efter steg för en uppgift. Om du vill rapportera ett problem eller föreslå en förbättring öppnar du kontomenyn och väljer <strong>Skicka feedback</strong>. På en telefon hittar du kontomenyn högst upp i <strong>Kanaler</strong>.",
+        "Du kan också fråga vilken agent som helst med egna ord, till exempel ”Hur lägger jag till en kollega?”. Den letar upp stegen i den här dokumentationen och länkar till sidan. Säg ”Ta mig dit” så öppnar den sidan åt dig."
       ]
     }
   }

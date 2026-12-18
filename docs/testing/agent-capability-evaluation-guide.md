@@ -54,6 +54,23 @@ should get an offer, the last three none. It is evidence for a person to read,
 not a gate, and it never runs in CI. See
 [Nessie Support](../standards/nessie-support.md).
 
+### Help and answer preferences
+
+When requested, run `admin/e2e/nessie-help/judgement.mjs` against the model under
+evaluation, with the same settings as the Nessie Support offers above. Nine
+people each tell their own Personal Assistant one thing. Three ask for shorter
+answers from now on, in Spanish, misspelt English slang and Czech; one asks for
+a single text to be made shorter; three ask how to add a colleague, in English,
+Czech slang and Spanish; one asks to be taken to dark mode; one lost an invoice
+draft. The first table prints the tools each agent chose and the start of its
+reply: a saved preference for the first three and none for the fourth, the guide
+read and People linked, the page opened, the report offered. The second table
+compares an ordinary answer in a later conversation with the same question
+answered for somebody who never asked for short answers. It is evidence for a
+person to read, not a gate, and it never runs in CI. See
+[help and navigation](../standards/help-and-navigation.md) and
+[how a person wants to be answered](../standards/agent-memories.md#how-a-person-wants-to-be-answered).
+
 ### System tool procedure discovery
 
 When this section is requested, use an ordinary agent, a specialist and a

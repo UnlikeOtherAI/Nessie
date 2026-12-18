@@ -25,7 +25,8 @@
       "items": [
         "Відкрийте <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong>, щоб вибрати <strong>Theme</strong> для свого облікового запису.",
         "У розділі <strong>Styles</strong> виберіть <strong>Text size</strong> або <strong>Navigation style</strong>. <strong>Classic</strong> показує розмови агента поруч із чатом. <strong>Tree</strong> показує їх під агентом у лівому меню та відкриває документи як дерево.",
-        "Якщо застосунок це підтримує, змініть <strong>App icon</strong> у розділі <strong>Styles</strong>."
+        "Якщо застосунок це підтримує, змініть <strong>App icon</strong> у розділі <strong>Styles</strong>.",
+        "Щоб змінити мову Nessie, відкрийте меню облікового запису та виберіть <strong>Language</strong>."
       ],
       "after": [
         "У розділі <strong>Agent portraits</strong> показано параметри портретів команди. Власники організації та адміністратори можуть змінювати їх для команди."

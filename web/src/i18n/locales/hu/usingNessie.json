@@ -44,7 +44,8 @@
     "help": {
       "title": "Segítség keresése vagy visszajelzés küldése",
       "text": [
-        "A feladat lépéseinek megkereséséhez keress a <docs>Nessie-dokumentációban</docs>. Probléma jelentéséhez vagy fejlesztési javaslathoz nyisd meg a fiókmenüt, és válaszd a <strong>Visszajelzés küldése</strong> lehetőséget. Telefonon a fiókmenüt a <strong>Csatornák</strong> tetején találod."
+        "A feladat lépéseinek megkereséséhez keress a <docs>Nessie-dokumentációban</docs>. Probléma jelentéséhez vagy fejlesztési javaslathoz nyisd meg a fiókmenüt, és válaszd a <strong>Visszajelzés küldése</strong> lehetőséget. Telefonon a fiókmenüt a <strong>Csatornák</strong> tetején találod.",
+        "Bármelyik ügynököt megkérdezheted a saját szavaiddal is, például: „Hogyan adjak hozzá egy kollégát?” Megkeresi a lépéseket ebben a dokumentációban, és belinkeli az oldalt. Mondd azt, hogy „Vigyél oda”, és megnyitja neked az oldalt."
       ]
     }
   }

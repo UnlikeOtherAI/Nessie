@@ -20,6 +20,11 @@ answered `stale_capability`. Test it with
 `packages/site-agent-browser`; never mark a function whose answer depends on
 page state.
 
+`nessie_help` is marked the same way. `HelpPageTools` publishes it and
+`nessie_open_page` as functions of the content area on every screen outside a
+family team, so both are part of every page's capability fingerprint
+([help and navigation](../standards/help-and-navigation.md#on-the-page-webmcp)).
+
 ## Evidence boundaries
 
 Route totality proves that declared authenticated routes have generic procedure

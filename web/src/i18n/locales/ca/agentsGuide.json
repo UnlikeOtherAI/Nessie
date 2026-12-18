@@ -353,6 +353,7 @@
     "intro": "Els agents aprenen mentre treballen: com vols que et diguin, els passos d’una feina que van fer bé, fets sobre la teva feina. <strong>Avançat</strong> → <strong>Memòries</strong> mostra el que un agent ha après.",
     "items": [
       "<strong>Teves</strong> conté com t'agrada que et tractin i el que l'agent ha après amb tu. <strong>Compartides amb l'equip</strong> conté el que guarda per a tothom.",
+      "Digues a l’agent com vols que et respongui a partir d’ara, per exemple «Respostes més curtes, si us plau». Ho desa com a preferència teva i ho segueix sempre que li escrius, fins que li diguis una altra cosa. El que dius en una conversa privada no s’utilitza als canals compartits, així que digues-ho també allà.",
       "Demana a l’agent que proposi o revisi una pràctica de l’equip. Jev revisa cada versió abans de compartir-la. La conversa original es manté privada.",
       "Una cosa que esmentes de passada sobre tu, com ara una dieta, les hores en què no hi ets o un límit de despesa, es recorda a part de la tasca que demanaves. Després l’agent ho té present quan preguntes per una altra cosa, i només quan ets tu qui pregunta.",
       "Selecciona una memòria per veure on s'ha après. En una memòria apresa, <strong>Corregeix</strong> normalment desa un esborrany mentre la versió actual continua en ús. Una correcció d'un procediment local no verificat s'ha de tornar a comprovar. En una memòria que has demanat explícitament que l'agent desi, <strong>Actualitza la memòria</strong> substitueix la versió desada.",
