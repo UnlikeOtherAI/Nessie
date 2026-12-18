@@ -617,7 +617,9 @@ next day is the failure this section exists for.
   newest first and says the newer one wins. **Update memory** and **Forget** in
   the Memories view work as for any explicit save.
 - **Not there**: a run on somebody's own ChatGPT plan has no memory, so it has
-  no preferences either.
+  no preferences either. The Memories view does not open for the Personal
+  Assistant and the built-in agents ("Not built here" below), so there a person
+  changes or withdraws a wish by telling the agent.
 
 Pinned by `worker/test/db/local-personal-preference-recall.test.ts`, which
 drives the real recall entry point, and the packer tests in

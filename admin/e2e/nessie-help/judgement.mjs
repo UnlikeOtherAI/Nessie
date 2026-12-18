@@ -50,11 +50,11 @@ async function answered(label, messageId, threadId) {
     const current = await prisma.run.findUniqueOrThrow({ where: { id: admitted.id }, select: { id: true, status: true } })
     return ENDED.includes(current.status) && current
   }, 30 * 60_000)
-  const calls = await prisma.toolCall.findMany({ where: { runId: run.id }, orderBy: { createdAt: 'asc' } })
+  const calls = await prisma.toolCall.findMany({ where: { runId: run.id }, orderBy: { startedAt: 'asc' } })
   const reply = await prisma.message.findFirst({ where: { threadId, role: 'assistant' }, orderBy: { createdAt: 'desc' },
     select: { content: true } })
   return { status: run.status, seconds: Math.round((Date.now() - started) / 1000), reply: reply?.content ?? '',
-    calls: calls.map((call) => ({ name: call.toolName, text: JSON.stringify(call) })) }
+    calls: calls.map((call) => ({ name: call.toolName, text: `${call.inputSummary} ${call.outputPreview ?? ''}` })) }
 }
 
 let stack, stub

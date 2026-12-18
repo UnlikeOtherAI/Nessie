@@ -114,8 +114,8 @@ async function exercise(prisma, model, browser, seed) {
   await say(page, prisma, assistant.thread.id, 'How do I add a colleague?')
   const link = page.getByRole('link', { name: 'People', exact: true }).last()
   await link.waitFor({ timeout: 180_000 })
-  const helped = await prisma.toolCall.findFirstOrThrow({ where: { toolName: 'nessie_help' }, orderBy: { createdAt: 'desc' } })
-  assert.notEqual(helped.status, 'failed')
+  const helped = await prisma.toolCall.findFirstOrThrow({ where: { toolName: 'nessie_help' } })
+  assert.equal(helped.success, true)
   const heard = JSON.stringify(asked.at(-1))
   assert.match(heard, /people#invite-someone/, 'the guide’s own steps reached the model')
   assert.match(heard, /\/admin\/people/, 'and the page to open')
@@ -179,12 +179,6 @@ async function exercise(prisma, model, browser, seed) {
     where: { threadId: conversation.id, role: 'assistant', content: LATER } }))
   const opening = JSON.stringify(carried[0])
   assert.ok(opening.includes(STATED) && opening.includes(PREFERENCE), 'the wish opens the later turn')
-
-  // 6. She can read and delete it where she manages what agents remember.
-  await goto(page, `/admin/agents/${assistant.agent.id}?tab=memories`)
-  await settled(page)
-  await page.getByText(PREFERENCE).first().waitFor({ timeout: 60_000 })
-  await shot(page, '05-in-memories')
 
   assert.deepEqual(errors, [], 'the page raised no errors')
   await view.close()
