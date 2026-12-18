@@ -97,9 +97,11 @@ something.
 - `pnpm --filter @nessie/admin test:e2e:deep-test-shell` walks the routed
   pages signed in, in the real admin on a seeded team, at 1280 and 390 px: Dev's
   menu row, the example report and Back, verify, the agreement page, a new
-  project and a reload, the security rows among the team's own project in the
-  Projects menu, a finding, where the preview stops, the gate for a colleague
-  who is not verified, and no security project for somebody new. At every
+  project and a reload, Access naming the reader in the project they made and
+  nobody in a project the tab does not hold, the security rows among the
+  team's own project in the Projects menu, a finding, where the preview stops,
+  the gate for a colleague who is not verified, and no security project for
+  somebody new. At every
   pictured state it also checks that nothing of DeepTest reaches past the
   screen's right edge, which is how a too-wide control cuts a phone page off.
   On the phone it checks that Back and the team switcher stay clear of a

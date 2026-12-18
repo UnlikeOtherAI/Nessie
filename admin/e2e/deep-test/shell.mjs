@@ -156,9 +156,16 @@ const walk = async (browser, seed, name) => {
     await seen('deep-test-review-progress').waitFor({ timeout: 120_000 })
     assert.equal(new URL(page.url()).pathname, created, `${name}: the project is still there after a reload`)
 
+    // Access lists who is in the projects this tab holds: the reader in the one they made, and nobody in a project that is not there.
+    await gotoPath(page, HOME)
+    await seen('deep-test-home').getByRole('tab', { name: /^Access/ }).click()
+    await seen('deep-test-access').getByText('Ledger core', { exact: true }).first().waitFor()
+    assert.equal(await seen('deep-test-access').getByText('Checkout API').count(), 0,
+      `${name}: Access names no project the tab does not hold`)
+    await seen('deep-test-home').getByRole('tab', { name: /^Projects/ }).click()
+
     // The Projects menu lists the security projects with the team's own project, each under the warning triangle.
     // The reader's own project already counts as "with projects"; passing through another state loads the example ones.
-    await gotoPath(page, HOME)
     await show('ready')
     await text('No security projects yet').waitFor()
     await show('working')

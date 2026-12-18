@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "DeepTest preview: Access lists the right projects",
+  "changes": [
+    "In the DeepTest preview, Access now lists you in the security projects you actually have, including one you just created, and leaves the list out while there is no project."
+  ]
+}
