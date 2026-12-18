@@ -49,7 +49,7 @@
       "Ha az oldalán az áll, hogy a Nessie nem tudja megerősíteni, hogy még mindig a tiéd, válaszd a <strong>Megerősítem, hogy az enyém</strong> lehetőséget."
     ],
     "after": [
-      "A 2026 decembere előtt csatlakoztatott számítógéphez ezt egyszer meg kell tenni. Ugyanígy kell eljárni bármely számítógépnél, miután mindenhonnan kijelentkeztél, vagy megváltoztattad a jelszavadat vagy a kétlépcsős bejelentkezésedet. A gombot csak te látod tulajdonosként."
+      "Amikor bejelentkezik egy csapatba vagy frissül a munkamenete, a Nessie automatikusan megújítja a hozzáférést a csapat nemrég aktív számítógépeihez. Ha ez nem sikerül, csak a tulajdonos látja a gombot."
     ]
   },
   "operations": {

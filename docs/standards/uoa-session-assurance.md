@@ -131,10 +131,11 @@ An unavailable upstream remains retryable.
 
 Native and web push registrations and executor pairings carry the originating
 identity proof as product delegation metadata. Personal inference challenges
-and grants retain that source separately from their public principal. The
-source is never reconstructed from a later login. These additive columns are
-migration prerequisites; activation also requires the corresponding delivery,
-worker and revocation paths to pass their focused gates.
+and grants retain that source separately from their public principal. Personal
+inference never reconstructs its source from a later login. A computer can
+receive a new grant from its verified owner as described below. These columns
+are migration prerequisites. Activation also requires the corresponding
+delivery, worker and revocation paths to pass their focused gates.
 
 ### Computers hold their own grant
 
@@ -154,20 +155,33 @@ grant never counts as a person's sign-in: it cannot confirm ownership or pair.
 Without UOA delegation settings or `NESSIE_API_PUBLIC_URL`, or when UOA
 refuses, the computer keeps the sign-in's proof and its deadline as before.
 
-A computer whose owner proof is missing, expired, revoked or from an older
-token epoch cannot resolve its team names or serve personal plans. Its page
-shows the pairing owner, and nobody else, a Confirm notice. Confirming is the
-owner's explicit act from any live sign-in of their own: `POST
-/api/v1/executors/:executorId/owner-confirmation` requires that sign-in's live
-custody (a sign-in, never a program's grant) for the same UOA person,
-organisation and team, verifies it against UOA exactly as a pairing claim does,
-and requires the computer's pairing team to be the selected one. The sign-in
-used at pairing is not needed, so a proof the retention sweep erased recovers
-with one Confirm and no new pairing. Confirm stores the new proof and swaps it
-for a new grant, revoking the old one. It never replaces a proof that is still
-live, so delegations bound to it keep their source. The owner generation
-(`ExecutorPrivateSessionOwner`) and its history stay as they were; that row is
-immutable evidence of the original pairing and is not consulted for control.
+After a successful member login, refresh or team switch, the API checks the
+owner’s private computers heard from in the last day. A computer still using
+its original sign-in can acquire its own grant even if retention has erased
+that sign-in. A fresh owner session may have a newer UOA token epoch. The
+session must be the one just issued, with current custody and an open refresh
+family. The API requires the original person, organisation, selected team and
+a signed machine connection. No grant comes from a heartbeat, a guest, an
+administrator acting for someone else or a search of other sign-ins.
+
+Only eligible computers cause a fresh UOA membership check. A per-owner,
+per-team database lock serializes competing rotations. UOA issues one grant
+per computer outside the write transaction. Under lock the API rechecks the
+session, machine key, owner, generation and grant. A failed install retires
+the unused grant. Requests never wait for recovery. Outages leave the old
+pairing intact until the next successful session event. One inventory
+notification to that owner in the selected team refreshes open computer
+pages after any successful repairs. The grant sweep continues to renew
+installed grants.
+
+Removed or revoked computers and invalidated ownership cannot recover this
+way. A revoked computer grant stays revoked, including after its proof is
+pruned. If automatic recovery is unavailable the pairing owner can still
+choose **Confirm it’s mine** on that computer. The existing
+`POST /api/v1/executors/:executorId/owner-confirmation` checks their live
+sign-in and exact team. Neither path changes an existing owner generation
+or adopts retained session history. A pairing which predates those records
+can enroll future sessions only.
 
 ### Saved proofs name a person
 

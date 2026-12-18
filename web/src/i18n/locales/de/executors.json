@@ -49,7 +49,7 @@
       "Wenn auf seiner Seite steht, dass Nessie nicht bestätigen kann, dass er Ihnen noch gehört, wählen Sie <strong>Bestätigen, dass er mir gehört</strong>."
     ],
     "after": [
-      "Ein vor Dezember 2026 verbundener Computer braucht das einmal. Ebenso jeder Computer, nachdem Sie überall abgemeldet sind oder Ihr Passwort oder Ihre Zwei-Faktor-Anmeldung geändert haben. Nur Sie als Besitzer sehen die Schaltfläche."
+      "Wenn du dich beim Team anmeldest oder deine Sitzung erneuert wird, erneuert Nessie automatisch den Zugriff auf kürzlich aktive Computer des Teams. Schlägt das fehl, sieht nur der Eigentümer die Schaltfläche."
     ]
   },
   "operations": {

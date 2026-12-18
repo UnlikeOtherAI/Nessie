@@ -49,7 +49,7 @@
       "Dacă pagina sa spune că Nessie nu poate confirma că îl mai dețineți, selectați <strong>Confirmați că este al meu</strong>."
     ],
     "after": [
-      "Un computer conectat înainte de decembrie 2026 are nevoie de acest pas o singură dată. La fel orice computer după ce vă deconectați de peste tot sau schimbați parola ori autentificarea în doi pași. Doar dumneavoastră, ca proprietar, vedeți butonul."
+      "Când te conectezi la o echipă sau ți se reînnoiește sesiunea, Nessie reînnoiește automat accesul la calculatoarele echipei care au fost active recent. Dacă reînnoirea eșuează, doar proprietarul vede butonul."
     ]
   },
   "operations": {

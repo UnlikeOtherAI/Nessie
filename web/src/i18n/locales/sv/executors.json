@@ -49,7 +49,7 @@
       "Om dess sida säger att Nessie inte kan bekräfta att du fortfarande äger den, välj <strong>Bekräfta att den är min</strong>."
     ],
     "after": [
-      "En dator som anslöts före december 2026 behöver detta en gång. Det gör även varje dator efter att du loggat ut överallt eller bytt lösenord eller tvåfaktorsinloggning. Bara du, som ägare, ser knappen."
+      "När du loggar in i ett team eller din session förnyas förnyar Nessie automatiskt åtkomsten till teamets nyligen aktiva datorer. Om det misslyckas ser bara ägaren knappen."
     ]
   },
   "operations": {

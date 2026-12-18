@@ -9,11 +9,7 @@ import type { SessionTokenClaims } from '../auth/session.js'
 import { LoginRequestSchema } from '../contracts/auth.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
-import {
-  buildMeResponse,
-  LOCAL_AUTH_PROVIDER_ID,
-  resolveConfiguredAuthProvider,
-} from '../services/auth.js'
+import { buildMeResponse, LOCAL_AUTH_PROVIDER_ID, resolveConfiguredAuthProvider } from '../services/auth.js'
 import { exchangeExternalAuthCode } from '../services/external-auth.js'
 import { resolveExternalTeamSelection } from '../services/identity-display.js'
 import { syncUoaProductAccountLinks } from '../services/integrations.js'
@@ -39,6 +35,7 @@ import {
 import { resolveUoaSignInContext } from '../services/team-context.js'
 import { authenticateLocalPassword } from '../services/local-password-login.js'
 import { answerLoginHandoff } from './auth-browser-handoff.js'
+import { onComputerOwnerSession } from '../services/executor-owner-recovery.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
@@ -480,7 +477,7 @@ export const registerAuthLoginRoute = (
         if (uoaLocale) {
           me.user.preferences = { ...(me.user.preferences ?? {}), language: uoaLocale }
         }
-        return createApiResponse({
+        const result = createApiResponse({
           token: session.token,
           me,
           ...(localeWriteFailed ? { localeWriteFailed: true } : {}),
@@ -489,6 +486,8 @@ export const registerAuthLoginRoute = (
             activeTeamHandoff: body.activeTeamHandoff, redirectUri: body.redirectUri,
             claims: session.claims, familyId, sessionId: session.sessionId }),
         })
+        onComputerOwnerSession(deps, session.claims)
+        return result
       } catch (error) {
         return replyToExternalLoginError(request, reply, error)
       }

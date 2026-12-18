@@ -49,7 +49,7 @@ export const executorOwnerConfirmationNeeded = async (
   const captured = UoaSessionIdentitySchema.safeParse(executor.pairingUoaIdentity)
   // The request has already passed live UOA admission. A newer token epoch for
   // this exact person/team invalidates the captured proof even before local expiry.
-  // This only exposes recovery; replacing the proof still requires the owner's act.
+  // This read only exposes the fallback while verified session recovery is pending or unavailable.
   return Boolean(captured.success && currentIdentity && currentIdentity.tokenVersion !== null
     && captured.data.subject === currentIdentity.subject
     && captured.data.organizationId === currentIdentity.organizationId
@@ -72,8 +72,8 @@ export const executorOwnerConfirmationNeededForViewer = async (
  * The pairing owner restores a computer whose owner proof is missing or spent, from any live sign-in
  * of their own: the same UOA person, organisation and team, verified like a pairing claim. The
  * sign-in used at pairing is not needed, so a pruned proof recovers without pairing again. It is
- * the owner's explicit act, never a later login reused silently; a proof from the current UOA
- * token epoch is never replaced, so delegations bound to it keep their source. A replaced proof
+ * the explicit fallback when automatic recovery is unavailable. This path keeps a live proof
+ * from the current UOA token epoch, so delegations bound to it keep their source. A replaced proof
  * becomes the computer's own grant (`attachExecutorOwnerGrant`) when this deployment issues them.
  */
 export const confirmExecutorOwner = async (

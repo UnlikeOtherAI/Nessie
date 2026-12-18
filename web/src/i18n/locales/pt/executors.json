@@ -49,7 +49,7 @@
       "Se a página indicar que o Nessie não consegue confirmar que continua a ser o proprietário, selecione <strong>Confirmar que é meu</strong>."
     ],
     "after": [
-      "Um computador ligado antes de dezembro de 2026 precisa disto uma vez. Qualquer computador também precisa depois de terminar a sessão em todo o lado ou de alterar a palavra-passe ou o início de sessão em dois passos. Só você, como proprietário, vê o botão."
+      "Quando inicia sessão numa equipa ou a sua sessão é atualizada, o Nessie renova automaticamente o acesso aos computadores dessa equipa que estiveram ativos recentemente. Se a renovação falhar, só o proprietário vê o botão."
     ]
   },
   "operations": {
