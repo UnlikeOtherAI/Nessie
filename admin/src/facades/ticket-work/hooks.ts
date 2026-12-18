@@ -73,7 +73,7 @@ export const useBoardTicketWork = (projectId?: string, boardId?: string) =>
 export const useTicketWorkThreadGate = (threadId: string | null | undefined, enabled: boolean, channelId?: string) =>
   useApiQuery<TicketWorkThreadGate | null>({
     enabled: enabled && Boolean(threadId),
-    path: `/api/v1/tasks/threads/${threadId}/ticket-work`
+    path: `/api/v1/tasks/threads/${encodeURIComponent(threadId ?? '')}/ticket-work`
       + (channelId ? '?channelId=' + encodeURIComponent(channelId) : ''),
     queryKey: [...threadKeys.ticketWork(threadId ?? undefined), channelId],
   })

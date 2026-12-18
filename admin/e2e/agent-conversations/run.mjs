@@ -497,6 +497,55 @@ const main = async () => {
     outsiderContext = await openViewportContext(browser, { name: 'desktop', token: outsiderToken })
     outsiderPage = (await outsiderContext.newPage()).page
     const desktop = gallery.pages.desktop
+    const exerciseVisitor = async (ticketSeed, ticketThread) => {
+      // Room access alone grants neither posting nor a link into the project.
+      assert.equal(await pipeline.prisma.projectMember.count({
+        where: { projectId: fixture.scope.projectId, userId: ticketSeed.visitor.id },
+      }), 0, 'the visitor belongs to the room and team but not the project')
+      const visitorToken = await tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope)
+      const record = await api(`/api/v1/agents/threads/${ticketSeed.tickets[0].threadId}/conversation`, visitorToken)
+      assert.equal(record.status, 404, 'a room member outside the project cannot read its ticket conversation record')
+      const gate = await apiOk(`/api/v1/tasks/threads/${ticketSeed.tickets[0].threadId}/ticket-work`, visitorToken)
+      assert.equal(gate?.viewerCanPost, false, 'the visitor can read the work thread but cannot steer the ticket')
+      await mkdir(resolve(SCREENSHOTS, 'tickets-fold'), { recursive: true })
+      const visitorContext = await openViewportContext(browser, { name: 'desktop', token: visitorToken })
+      let visitorPage
+      try {
+        visitorPage = (await visitorContext.newPage()).page
+        await goto(visitorPage, ticketThread)
+        await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').nth(2).waitFor({ timeout: 60_000 })
+        const readOnly = visitorPage.locator('[data-testid="work-thread-read-only"]:visible')
+        await readOnly.waitFor({ timeout: 60_000 })
+        assert.equal(await readOnly.innerText(),
+          'Only people who can edit this ticket’s board can write in its work thread.')
+        assert.equal(await readOnly.getByRole('link').count(), 0)
+        assert.equal(await visitorPage.locator('form.admin-compose:visible').count(), 0, 'and has no composer there')
+        assert.equal(await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').count(), 3,
+          'the wake rows are the room’s to read')
+        await visitorPage.screenshot({ path: resolve(SCREENSHOTS, 'tickets-fold', 'visitor-read-only.png') })
+        const root = await pipeline.prisma.message.create({ data: {
+          userId: fixture.owner.id, role: 'user', content: 'Please check this release.',
+          threadId: ticketSeed.tickets[0].threadId,
+        } })
+        await goto(visitorPage, `${ticketThread}/replies/${root.id}`)
+        const panel = visitorPage.locator('aside.thread-panel:visible')
+        await panel.getByText(root.content, { exact: true }).waitFor({ timeout: 60_000 })
+        await panel.getByTestId('work-thread-read-only').waitFor()
+        assert.equal(await visitorPage.locator('form.admin-compose:visible').count(), 0, 'replies are also read-only')
+      } catch (error) {
+        await saveFailureEvidence({ error, pages: { visitor: visitorPage }, screenshots: SCREENSHOTS })
+        throw error
+      } finally {
+        await visitorContext.close().catch(() => {})
+      }
+    }
+    if (process.env.NESSIE_VISITOR_ONLY === '1') {
+      const seeded = await seedTicketThreads(pipeline.prisma, fixture)
+      visitorId = seeded.visitor.id
+      await exerciseVisitor(seeded, `/channels/${fixture.publicRoom.id}/threads/${seeded.tickets[0].threadId}`)
+      console.log('[agent-conversations e2e] PASS: room visitor reads the ticket and replies without either composer')
+      return
+    }
     if (process.env.NESSIE_TREE_RETURN_ONLY === '1') {
       await setNavigationStyle('tree')
       const title = 'Tree menu return fixture'
@@ -1428,44 +1477,7 @@ const main = async () => {
 
     await exerciseCommunications()
 
-    // Room access alone grants neither posting nor a link into the project.
-    assert.equal(await pipeline.prisma.projectMember.count({
-      where: { projectId: fixture.scope.projectId, userId: ticketSeed.visitor.id },
-    }), 0, 'the visitor belongs to the room and team but not the project')
-    const visitorToken = await tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope)
-    const record = await api(`/api/v1/agents/threads/${ticketSeed.tickets[0].threadId}/conversation`, visitorToken)
-    assert.equal(record.status, 404, 'a room member outside the project cannot read its ticket conversation record')
-    const gate = await apiOk(`/api/v1/tasks/threads/${ticketSeed.tickets[0].threadId}/ticket-work`, visitorToken)
-    assert.equal(gate?.viewerCanPost, false, 'the visitor can read the work thread but cannot steer the ticket')
-    const visitorContext = await openViewportContext(browser, { name: 'desktop', token: visitorToken })
-    let visitorPage
-    try {
-      visitorPage = (await visitorContext.newPage()).page
-      await goto(visitorPage, ticketThread)
-      await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').nth(2).waitFor({ timeout: 60_000 })
-      const readOnly = visitorPage.locator('[data-testid="work-thread-read-only"]:visible')
-      await readOnly.waitFor({ timeout: 60_000 })
-      assert.equal(await readOnly.innerText(), 'Only people who can edit this ticket’s board can write in its work thread.')
-      assert.equal(await readOnly.getByRole('link').count(), 0)
-      assert.equal(await visitorPage.locator('form.admin-compose:visible').count(), 0, 'and has no composer there')
-      assert.equal(await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').count(), 3,
-        'the wake rows are the room’s to read')
-      await visitorPage.screenshot({ path: resolve(SCREENSHOTS, 'tickets-fold', 'visitor-read-only.png') })
-      const root = await pipeline.prisma.message.create({ data: {
-        userId: fixture.owner.id, role: 'user', content: 'Please check this release.',
-        threadId: ticketSeed.tickets[0].threadId,
-      } })
-      await goto(visitorPage, `${ticketThread}/replies/${root.id}`)
-      const panel = visitorPage.locator('aside.thread-panel:visible')
-      await panel.getByText(root.content, { exact: true }).waitFor({ timeout: 60_000 })
-      await panel.getByTestId('work-thread-read-only').waitFor()
-      assert.equal(await visitorPage.locator('form.admin-compose:visible').count(), 0, 'replies are also read-only')
-    } catch (error) {
-      await saveFailureEvidence({ error, pages: { visitor: visitorPage }, screenshots: SCREENSHOTS })
-      throw error
-    } finally {
-      await visitorContext.close().catch(() => {})
-    }
+    await exerciseVisitor(ticketSeed, ticketThread)
 
     console.log(
       '[agent-conversations e2e] PASS: rail → two isolated conversations, named by their'

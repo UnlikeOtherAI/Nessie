@@ -22,7 +22,11 @@ export function useThreadPosting(route: ReturnType<typeof useChannelWorkspaceSco
   const current = check && !guest && !query.isPlaceholderData && !query.isError ? query.data : undefined
   const record = current?.id === threadId && current?.channel.id === activeChannel?.id ? current : null
   const privateRoom = activeChannel?.type === 'dm' && !activeChannel.isGroupDm
-  const needsGate = check && !guest && Boolean(record?.ticket || (!privateRoom && query.isError))
+  // Marking messages read invalidates the conversation. A withheld record has no cached data,
+  // so that refetch temporarily changes its status from error to pending. Keep the room-scoped
+  // permission check active throughout, or mounting the transcript starts another read loop.
+  const withheld = !privateRoom && !current && query.isFetched
+  const needsGate = check && !guest && Boolean(record?.ticket || withheld)
   const gate = useTicketWorkThreadGate(threadId, needsGate, activeChannel?.id)
   const work = needsGate && !gate.isError && !gate.isPlaceholderData ? gate.data : undefined
   const unavailable = t('userInfo.conversationUnavailable')
