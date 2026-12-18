@@ -65,8 +65,8 @@
         "teamFinance": {
           "label": "Finanças da equipa"
         },
-        "development": {
-          "label": "Desenvolvimento de software"
+        "softwareFactory": {
+          "label": "Fábrica de software"
         },
         "projectManagement": {
           "label": "Gestão de projetos"
@@ -144,7 +144,7 @@
       "sales": "Departamento comercial",
       "crm": "CRM e canais de clientes",
       "teamFinance": "Finanças da equipa",
-      "development": "Desenvolvimento de software",
+      "softwareFactory": "Fábrica de software",
       "projectManagement": "Gestão de projetos",
       "localAi": "Modelos de IA próprios",
       "marketing": "Redes sociais e campanhas",
@@ -203,5 +203,6 @@
     "title": "Esta página não existe.",
     "lede": "O endereço pode ter mudado ou nunca ter existido. Estas são as páginas que existem.",
     "home": "Página inicial"
-  }
+  },
+  "softwareFactoryLink": "Isto é uma parte de uma <factory>fábrica de software</factory>, onde projetos, tickets, fluxos de trabalho, agentes, modelos e computadores trabalham em conjunto."
 }

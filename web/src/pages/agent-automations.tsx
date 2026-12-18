@@ -3,6 +3,7 @@ import { linkTags } from '../i18n/link-tags'
 import { LocalLink } from '../i18n/paths'
 import { agentMedia, Narrow, RichItems, RichSteps } from './agent-docs'
 import { DocFigure } from './doc-media'
+import { FactoryLink } from './factory-link'
 
 // /docs/agent-automations: what wakes an agent without anybody asking — the
 // trigger types in the editor (admin triggers catalog), scheduling from a
@@ -84,6 +85,7 @@ export const AgentAutomationsPage = () => {
 
       <h2 id="good-to-know">{copy.good.title}</h2>
       <RichItems items={copy.good.items} tags={tags} />
+      <FactoryLink />
     </>
   )
 }

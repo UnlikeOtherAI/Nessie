@@ -148,7 +148,8 @@
       "Cochez une vérification quand le travail la passe. Tout s’enregistre au fil de vos modifications."
     ],
     "after": [
-      "Les vérifications ne déplacent jamais un ticket : vous pouvez le passer en Terminé avec des vérifications encore décochées. Un lien vers un document l’ouvre dans Documents, où un fichier peut être téléchargé ; un lien ne donne à personne l’accès à un document qu’il ne pouvait pas ouvrir avant."
+      "Les vérifications ne déplacent jamais un ticket : vous pouvez le passer en Terminé avec des vérifications encore décochées. Un lien vers un document l’ouvre dans Documents, où un fichier peut être téléchargé ; un lien ne donne à personne l’accès à un document qu’il ne pouvait pas ouvrir avant.",
+      "Un flux de travail est plus strict. Il ne peut pas faire passer un ticket à Terminé tant qu’une vérification n’est pas cochée, sauf si cela a été autorisé dans le flux avec un motif, publié sur le ticket. Les vérifications qui contrôlent le site en ligne retiennent le ticket hors de Terminé pour tout le monde tant qu’elles ne réussissent pas."
     ]
   },
   "finish": {

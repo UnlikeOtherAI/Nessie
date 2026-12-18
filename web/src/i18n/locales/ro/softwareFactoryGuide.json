@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "Editorul de fluxuri de lucru cu pasul Revizuire selectat. Numele, instrucțiunile, scenariile, modelul și efortul sunt într-un panou din dreapta pânzei.",
+      "caption": "Selectați un pas ca să deschideți setările lui lângă pânză."
+    },
+    "approval": {
+      "alt": "O rulare a fluxului de lucru care așteaptă. Deasupra pânzei sunt Închide rularea, Pune pe pauză, Reia și Anulează rularea, apoi întrebarea Aprobați această revizuire? cu butoanele Aprobă și Cere modificări.",
+      "caption": "O rulare care așteaptă decizia dumneavoastră."
+    },
+    "dependencies": {
+      "alt": "Fila Dependențe ale tichetului cu trei unități de lucru. Este selectată unitatea pentru ramura admin, iar panoul din dreapta arată că așteaptă ca ramura API să fie îmbinată.",
+      "caption": "Ramura admin așteaptă până când ramura API este îmbinată. A treia unitate nu așteaptă nimic."
+    }
+  },
+  "purpose": {
+    "title": "La ce servește",
+    "text": [
+      "O Fabrică de software este un proiect configurat astfel încât un tichet să poată trece de la o idee la o lansare verificată fără ca cineva să-l paseze mai departe. Un flux de lucru pornește lucrul, sesiunile de programare de pe computerele dumneavoastră scriu, revizuiesc și testează, iar dumneavoastră decideți în punctele alese.",
+      "Acest ghid vă duce prin configurarea uneia de la zero. Fiecare parte are un ghid propriu, cu legătură acolo unde e nevoie. Pentru ce aduce echipei dumneavoastră și un exemplu parcurs, citiți <article>Fabrica de software</article>."
+    ]
+  },
+  "where": {
+    "title": "Unde o găsiți",
+    "items": [
+      "<strong>Fluxuri de lucru:</strong> <strong>Dev</strong> → <strong>Lucru</strong> → <strong>Fluxuri de lucru</strong>, sau <strong>Fluxuri de lucru</strong> pe pagina Agenți. Are două file, <strong>Echipă și decizii</strong> și <strong>Dependențe ale tichetului</strong>.",
+      "<strong>Planul unui tichet:</strong> deschideți tichetul și alegeți <strong>Dependențe ale tichetului</strong>.",
+      "<strong>Lucrul în curs:</strong> <strong>Dev</strong> → <strong>Lucru</strong>.",
+      "<strong>Computere și modele:</strong> <strong>Dev</strong> → <strong>Mașini</strong> și <strong>Dev</strong> → <strong>Preferințe modele</strong>.",
+      "<strong>Verificări live:</strong> <strong>Setările</strong> proiectului → <strong>Verificare live</strong>."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Trebuie să fiți proprietar sau administrator al echipei ca să creați și să publicați fluxuri de lucru. Ceilalți membri pot vedea planul unui tichet, dar nu îl pot modifica.",
+      "Aveți nevoie de cel puțin un computer Mac, Windows sau Linux cu <strong>Nessie Computer</strong> instalat, conectat la echipă și pregătit pentru sesiunile de programare. Vedeți <setup>Configurarea Nessie Computer</setup>.",
+      "Depozitul trebuie clonat pe acel computer, iar un agent de programare, precum Claude Code sau Codex, trebuie să fie conectat acolo.",
+      "Pentru revizuire independentă aveți nevoie de modele din două familii diferite, de exemplu Claude și GPT."
+    ]
+  },
+  "project": {
+    "title": "Configurați proiectul",
+    "steps": [
+      "În <strong>Proiecte</strong>, creați un proiect pentru produs. Acesta aparține echipei selectate; celelalte echipe nu îl văd. Vedeți <projects>Proiecte</projects>.",
+      "Verificați coloanele panoului. Cele implicite, De făcut, În lucru, Revizuire și Gata, sunt suficiente la început. Vedeți <boards>Tablouri și tichete</boards>.",
+      "Creați un agent care să conducă lucrul. Ghidul îl numește CTO, dar îi puteți da orice nume. Descrieți sarcina pentru Agent Designer, apoi adăugați agentul în proiect și în canalul lui. Vedeți <development>Dezvoltarea software</development>.",
+      "Lăsați CTO-ul să folosească computerul: deschideți <strong>Administrare</strong> → <strong>Computere</strong>, alegeți computerul și adăugați agentul la <strong>Agenți</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Conectați depozitul",
+    "text": [
+      "Cu un webhook de depozit, noile commituri, revizuirile, comentariile și controalele eșuate ale unui pull request ajung la sesiunea care l-a scris. Fără el, CTO-ul le găsește doar când se uită din nou."
+    ],
+    "steps": [
+      "Deschideți pagina CTO-ului → <strong>Trigger</strong> → <strong>Adaugă un trigger manual</strong> și alegeți <strong>Webhook</strong>.",
+      "La <strong>Sursa webhookului</strong>, alegeți <strong>GitHub / Forgejo</strong>, apoi canalul proiectului. Porniți <strong>Aplicații locale</strong> pe computerul cu Nessie Computer care are acces la depozit.",
+      "CTO-ul răspunde în canal. Răspundeți indicând depozitul, un pull request deschis cu care să testați și tichetul lui. Nessie configurează webhookul prin acel computer și îl testează.",
+      "Deschideți trigger-ul și reluați-l odată ce testul a trecut."
+    ],
+    "after": [
+      "Pașii completi, și ce aveți de făcut dacă testul eșuează, sunt în <webhook>GitHub / Forgejo</webhook>. Ca să importați issue-urile deja existente pe GitHub, conectați și depozitul la panou; vedeți <sources>Surse conectate la tablou</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Conectați monitorizarea erorilor",
+    "steps": [
+      "Creați un epic pe panou pentru fiecare aplicație pe care o urmăriți, de exemplu „Bug-uri: site-ul web”.",
+      "La agentul care se ocupă de erori, adăugați un trigger <strong>Webhook</strong> și alegeți <strong>Sentry</strong> la <strong>Sursa webhookului</strong>.",
+      "Alegeți proiectul, panoul și tipul de tichet Bug. La <strong>Direcționează proiectele Sentry către epicuri</strong>, dați fiecărui proiect Sentry epicul lui.",
+      "Creați o integrare internă în Sentry, lipiți client secret-ul ei în Nessie, apăsați <strong>Creează trigger</strong> și copiați <strong>URL-ul webhookului</strong> înapoi în Sentry."
+    ],
+    "after": [
+      "Fiecare problemă nouă devine un tichet de bug, iar evenimentele suplimentare din aceeași problemă nu creează altul. Dacă o eroare revine după ce a fost reparată, agentul o verifică din nou, cel mult o dată pe zi. Pașii completi sunt în <sentry>Transformarea problemelor Sentry în tichete de bug</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Configurați verificările live",
+    "text": [
+      "verificările live confirmă că o modificare îmbinată funcționează pe site-ul real. Sunt opționale și le puteți adăuga mai târziu."
+    ],
+    "steps": [
+      "Deschideți <strong>Setările</strong> proiectului → <strong>Verificare live</strong>.",
+      "La <strong>Site publicat</strong>, introduceți adresa site-ului live și locul unde raportează versiunea pe care rulează.",
+      "Dacă o verificare trebuie să creeze ceva, alegeți un proiect și un panou de test, ca să nu atingă niciodată lucrul real."
+    ]
+  },
+  "tickets": {
+    "title": "Scrieți un tichet",
+    "steps": [
+      "Creați un tichet cu o singură modificare. În descriere, spuneți ce trebuie să fie diferit și ce trebuie să rămână la fel.",
+      "Deschideți tichetul și adăugați <strong>verificări</strong>: câte un rezultat pe linie, pe care o persoană l-ar putea verifica, de exemplu „Coșul conține încă toate produsele după o plată refuzată”.",
+      "Pentru o verificare pe site-ul live, alegeți cum se verifică: un răspuns HTTPS, crearea și arhivarea unui tichet de test sau un flux pe care îl parcurge testerul și îl înregistrează. <strong>Listă de verificare</strong> este o verificare obișnuită pe care cineva o bifează.",
+      "Setați prioritatea și, pentru lucrările mai mari, epicul.",
+      "Dacă merge doar un anumit tip de computer, deschideți <strong>Unde rulează</strong> pe tichet în Dev și alegeți o platformă sau o singură mașină."
+    ]
+  },
+  "dependencies": {
+    "title": "Împărțiți un tichet ale cărui părți trebuie să ajungă în ordine",
+    "text": [
+      "Folosiți asta când un tichet are nevoie de mai multe ramuri, de exemplu mai întâi o modificare a API-ului, apoi aplicația."
+    ],
+    "steps": [
+      "Deschideți tichetul, alegeți <strong>Dependențe ale tichetului</strong>, apoi <strong>Unități de lucru</strong>.",
+      "Adăugați o <strong>Unitate de lucru</strong> pentru fiecare ramură și completați depozitul și ramura ei.",
+      "Selectați unitatea care trebuie să aștepte. La <strong>Așteaptă</strong>, alegeți unitatea care vine prima și în ce stadiu trebuie să fi ajuns: <strong>Finalizată</strong>, <strong>Aprobată</strong>, <strong>Merge finalizat</strong> sau <strong>Implementată</strong>.",
+      "Alegeți <strong>Salvează</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Configurați fluxul de lucru",
+    "steps": [
+      "Deschideți <strong>Dev</strong> → <strong>Lucru</strong> → <strong>Fluxuri de lucru</strong> și alegeți un șablon. <strong>Fabrica de software a CTO</strong> are toți pașii de control. <strong>Remediere rapidă</strong> este mai scurtă. Puteți porni și de la <strong>Triaj al prăbușirilor și remediere proactivă</strong>, <strong>Audit de securitate</strong>, <strong>Lansare mobilă</strong> sau <strong>Gol</strong>.",
+      "Selectați primul pas și alegeți CTO-ul dumneavoastră la <strong>Agent</strong>.",
+      "Selectați fiecare pas de sesiune de programare și verificați <strong>Model</strong>, <strong>Model de rezervă</strong> și <strong>Efort</strong>. Pentru pasul de revizuire, lăsați <strong>Folosește o familie de modele diferită de</strong> setat pe scriitor.",
+      "Dați fluxului un <strong>Nume al fluxului</strong> și alegeți <strong>Salvează</strong>, apoi <strong>Publică</strong>. Publicarea fixează această versiune; modificările ulterioare devin una nouă.",
+      "Alegeți <strong>Instalează</strong>.",
+      "Alegeți <strong>Autorizează rulările neasistate în numele meu</strong> dacă rulările trebuie să pornească singure. Ele vor acționa cu accesul dumneavoastră. <strong>Revocă autorizarea</strong> oprește asta.",
+      "Alegeți proiectul, panoul și tipul de tichet pentru care este fluxul, apoi <strong>Asociază fluxul</strong>."
+    ],
+    "after": [
+      "Salvarea sau publicarea nu pornesc nimic. Următorul tichet potrivit pe care cineva îl atribuie CTO-ului pornește o rulare."
+    ]
+  },
+  "steps": {
+    "title": "Modificați pașii",
+    "text": [
+      "Adăugați, eliminați și conectați pași pe pânză. Acestea sunt tipurile pe care le veți folosi cel mai des:"
+    ],
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "Ce pornește o rulare: manual, un tichet atribuit sau creat, un tichet care intră într-o coloană, un eveniment de pull request, o alertă de eroare sau un program. Programările folosesc UTC."
+      },
+      {
+        "term": "Sesiune T3",
+        "meaning": "O sesiune de programare pe un computer. Alegeți scenariul ei, cum ar fi scrierea, revizuirea sau testarea, și modelele ei."
+      },
+      {
+        "term": "Poartă",
+        "meaning": "Lasă lucrul să continue doar când rezultatele înregistrate o permit, de exemplu când verificările pull requestului au trecut."
+      },
+      {
+        "term": "Aprobare umană",
+        "meaning": "Se oprește și îi cere unei persoane să decidă."
+      },
+      {
+        "term": "Acțiune pe tablou",
+        "meaning": "Modifică tichetul, de exemplu îl mută într-o coloană."
+      },
+      {
+        "term": "Notifică",
+        "meaning": "Trimite un mesaj în chatul proiectului sau proprietarului."
+      },
+      {
+        "term": "Monitorizează progresul",
+        "meaning": "Verifică o sesiune lungă la intervale stabilite și anunță agentul responsabil dacă se blochează sau deviază. Acest pas nu poate aproba, opri sau îmbina nimic."
+      },
+      {
+        "term": "Reține",
+        "meaning": "Încheie partea automată și lasă următoarea decizie unei persoane."
+      }
+    ]
+  },
+  "done": {
+    "title": "Lăsați fluxul de lucru să mute tichetul",
+    "text": [
+      "Șabloanele se termină când lucrul este aprobat și lasă tichetul în coloana lui. Ca fluxul să îl mute:"
+    ],
+    "steps": [
+      "Adăugați un pas <strong>Clasifică</strong> după aprobare și activați <strong>Folosește coloanele actuale ale tabloului</strong>. Dacă rezultatul nu este clar, tichetul rămâne unde este.",
+      "Adăugați după el un pas <strong>Acțiune pe tablou</strong> și alegeți <strong>Mută tichetul în coloană</strong>.",
+      "Salvați și publicați noua versiune."
+    ],
+    "after": [
+      "Mutarea în Gata este refuzată cât timp tichetul are verificări nebifate, iar rularea le listează. Dacă bifați <strong>Permite finalizarea cu verificări nebifate</strong> în pas, trebuie să completați și <strong>Motiv de postat pe tichet</strong>, iar motivul apare ca un comentariu. Asta se aplică fluxurilor de lucru; puteți totuși muta manual un tichet cu verificări obișnuite nebifate. verificările care controlează site-ul live țin tichetul pentru toată lumea până trec."
+    ]
+  },
+  "computers": {
+    "title": "Alegeți computerele",
+    "steps": [
+      "Deschideți <strong>Dev</strong> → <strong>Mașini</strong>. <strong>Mașinile echipei</strong> sunt pentru tichetele echipei. Un computer personal le primește doar cât timp proprietarul îl împrumută.",
+      "Deschideți o mașină și setați <strong>Sesiuni simultane</strong> și orele în care poate lucra. Nessie nu pornește niciodată mai multe sesiuni decât acest număr.",
+      "Ca să împrumutați propriul computer, alegeți <strong>Împrumută echipei</strong>. Îl puteți relua oricând."
+    ],
+    "after": [
+      "Fiecare rulare lucrează pe propria ramură, în propriul worktree Git. Revizuirile folosesc o copie separată a commitului exact care a fost publicat. Setările de sandbox și de permisiuni ale fiecărui computer rămân valabile, iar proprietarul său este întrebat când o sesiune are nevoie de mai mult. Vedeți <computers>Computere</computers>.",
+      "Dacă echipa dumneavoastră folosește <strong>Builderella</strong>, conectați-o la <strong>Build</strong> pe pagina Mașini. Build-urile și testele rulează atunci pe acea flotă, iar rezultatele apar pe tichet. Fără ea, rulează pe computerul sesiunii sau în CI-ul depozitului dumneavoastră."
+    ]
+  },
+  "models": {
+    "title": "Alegeți modelele",
+    "steps": [
+      "Deschideți <strong>Dev</strong> → <strong>Preferințe modele</strong>. <strong>Modele disponibile</strong> listează ce oferă computerele dumneavoastră conectate.",
+      "În tabelul de priorități, alegeți un model, un tip de lucru și un efort pentru fiecare rând, cu prima alegere sus. Tipurile de lucru includ Programare standard, Programare complexă și arhitectură, Sarcini mici, Design UI și Revizuire.",
+      "Folosiți <strong>Potrivit pentru</strong> ca să spuneți când se aplică un rând. Modificările se salvează pe măsură ce le faceți. <strong>Previzualizare prompt</strong> arată ce li se spune agenților."
+    ],
+    "after": [
+      "Lista se aplică întregii echipe. Un model ales într-un pas de flux are prioritate față de listă. Vedeți <models>Preferințe modele</models>."
+    ]
+  },
+  "run": {
+    "title": "Rulați primul tichet",
+    "steps": [
+      "Alegeți un bug mic cu două sau trei verificări și atribuiți-l CTO-ului.",
+      "Deschideți <strong>Dev</strong> → <strong>Lucru</strong>. Tichetul arată etapa lui, computerul, sesiunile și pull requestul.",
+      "Răspundeți la tot ce este marcat ca având nevoie de dumneavoastră, de exemplu o cerere de permisiune.",
+      "Când lucrul este gata pentru dumneavoastră, cererea ajunge în conversația dumneavoastră cu asistentul, cu un link către rulare. Încercați modificarea pe staging, apoi alegeți <strong>Aprobă</strong> sau <strong>Cere modificări</strong>."
+    ],
+    "after": [
+      "Modificările cerute revin la același scriitor. După trei runde fără rezultat pozitiv, rularea se oprește la <strong>Necesită o decizie</strong>. Un commit nou șterge revizuirea și aprobarea anterioare, deci vi se va cere din nou."
+    ]
+  },
+  "stop": {
+    "title": "Pauză, oprire sau reținere",
+    "items": [
+      "<strong>Pune pe pauză</strong>, <strong>Reia</strong> și <strong>Anulează rularea</strong> controlează rularea unui tichet. <strong>Reîncearcă pașii eșuați</strong> reia de unde a eșuat.",
+      "Dacă vă reatribuiți tichetul, îl luați de la CTO. Ramura și commiturile ei rămân.",
+      "<strong>Pune pe pauză tot lucrul</strong> de pe o mașină oprește fiecare sesiune de pe ea.",
+      "Comentariul <strong>Hold merge</strong> ține un tichet în afara Gata până când cineva comentează <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "Agentul care conduce lucrul de dezvoltare. Îl creați dumneavoastră și îi puteți da orice nume."
+      },
+      {
+        "term": "Verificare (Eval)",
+        "meaning": "Un criteriu de pe un tichet care arată dacă rezultatul este corect."
+      },
+      {
+        "term": "Flux de lucru",
+        "meaning": "Pașii pe care îi parcurge un tichet și cine decide la fiecare."
+      },
+      {
+        "term": "Rulare",
+        "meaning": "Parcursul unui tichet printr-un flux de lucru. Păstrează versiunea cu care a pornit, chiar dacă publicați una nouă."
+      },
+      {
+        "term": "Scriitor, revizor și tester",
+        "meaning": "Sesiuni de programare cu câte o sarcină fiecare. Testerul nu trebuie să fie sesiunea care a scris modificarea."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "O copie de lucru separată a unui depozit, ca mai multe tichete să poată fi lucrate în același timp pe același computer."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Aplicația care conectează unul dintre computerele dumneavoastră la Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Un serviciu opțional de build care distribuie build-urile și testele pe mașinile dumneavoastră."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "Fiecare echipă are propriile proiecte, fluxuri de lucru, preferințe de modele și computere. Nimic nu este partajat între echipe decât dacă cineva îl partajează.",
+      "Cine poate îmbina este stabilit de regulile depozitului dumneavoastră și de instrucțiunile de livrare pe care le dați CTO-ului. Nessie nu ocolește protecția ramurilor.",
+      "Controlul de staging compară versiunea raportată de staging cu cea care se aprobă. Are nevoie de o adresă de staging în politica de livrare a spațiului de lucru; eliminați pasul dacă nu aveți un site de staging.",
+      "Dacă o verificare live eșuează după o lansare, tichetul revine la <strong>În lucru</strong> cu motivul. După o lansare nouă, alegeți <strong>Verifică din nou</strong>.",
+      "Fluxurile de lucru rulează pe Nessie găzduit. Instalați pe mașinile dumneavoastră doar aplicația Nessie Computer. Rularea platformei Nessie pe propria infrastructură este un acord enterprise separat."
+    ]
+  }
+}

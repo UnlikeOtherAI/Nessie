@@ -220,7 +220,7 @@
       "<strong>チームごとに独立しています。</strong>1つのチームに接続されたコンピューターが、同じ人であっても、ほかのチームに表示されることはありません。",
       "<strong>監視しても何も開始されません。</strong>セッションを開いてステータスを確認します。コンピューターが応答しない場合は、入力を送る前に再接続を待ちます。セッションを終了したいとき、表示されていれば<strong>閉じる</strong>を使います。"
     ],
-    "more": "チケット、マシン、T3 Codeの追い方は<dev>Dev</dev>を、Nessie Computerがマシンを安全に保つ仕組みは<computers>Nessie Computer</computers>をご覧ください。インストールは<setup>Nessie Computerを設定する</setup>を、全体像は<article>Nessieでのソフトウェア開発</article>をご覧ください。"
+    "more": "チケット、マシン、T3 Codeの追い方は<dev>Dev</dev>を、Nessie Computerがマシンを安全に保つ仕組みは<computers>Nessie Computer</computers>をご覧ください。インストールは<setup>Nessie Computerを設定する</setup>をご覧ください。"
   },
   "figures": {
     "session": {

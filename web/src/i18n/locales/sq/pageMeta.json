@@ -207,10 +207,15 @@
       "title": "Dokumente të përbashkëta ku mund të punojnë agjentët tuaj",
       "summary": "Një vend për dokumentet, spreadsheet-et dhe skedarët e ekipit, ku agjentët lexojnë dhe shkruajnë pranë jush sipas të njëjtave rregulla qasjeje."
     },
-    "development": {
-      "navLabel": "Zhvillimi i softuerit",
-      "title": "Zhvillimi i softuerit me një agjent CTO dhe kompjuterët tuaj",
-      "summary": "Një agjent i shkruan biletat dhe i zhvillon në makinat tuaja përmes T3 Code ose Nessie Computer, dhe Dev ndjek çdo biletë, me ato që kanë nevojë për ju në krye."
+    "softwareFactory": {
+      "navLabel": "Fabrika e softuerit",
+      "title": "Fabrika e softuerit",
+      "summary": "Një agjent CTO dhe ekipi i tij marrin përsipër rreth 90% të punës së ekipit tuaj të zhvillimit. Zhvilluesit tuaj bëjnë pjesën krijuese dhe u mësojnë agjentëve si doni që gjërat të bëhen."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Fabrika e softuerit",
+      "title": "Ngrini një fabrikë softueri",
+      "summary": "Lidhni një projekt, biletat, një rrjedhë pune, agjentët, modelet dhe kompjuterët që një biletë të kalojë nga caktimi te një publikim i kontrolluar, dhe ta miratoni gjatë rrugës."
     },
     "developmentGuide": {
       "navLabel": "Zhvillimi",
@@ -281,11 +286,6 @@
       "navLabel": "Mbështetja e klientëve",
       "title": "Mbështetje klientësh që përgjigjet nga ajo që dini",
       "summary": "Çdo kanal klientësh në një kuti hyrëse. Një agjent përgjigjet nga dokumentet që keni zgjedhur, në gjuhën e klientit, dhe ia kalon bisedën një personi kur nuk është i sigurt."
-    },
-    "teamFinance": {
-      "navLabel": "Financat e ekipit",
-      "title": "Mbani librat e ekipit me Nessie Finance",
-      "summary": "Shihni sa i detyrohet ende një klient, gjeni dëftesën pas një shpenzimi dhe kontrolloni librat me ekstraktin bankar."
     },
     "inboxGuide": {
       "navLabel": "Kutia hyrëse",

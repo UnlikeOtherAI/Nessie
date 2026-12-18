@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "Projektant przepływów pracy z zaznaczonym krokiem Przegląd. Jego nazwa, instrukcje, scenariusze, model i poziom wysiłku są w panelu po prawej stronie płótna.",
+      "caption": "Wybierz krok, aby otworzyć jego ustawienia obok płótna."
+    },
+    "approval": {
+      "alt": "Uruchomienie przepływu pracy, które czeka. Nad płótnem są przyciski Zamknij uruchomienie, Wstrzymaj, Wznów i Anuluj uruchomienie, a potem pytanie Zatwierdzić tę wersję? z przyciskami Zatwierdź i Poproś o zmiany.",
+      "caption": "Uruchomienie czekające na twoją decyzję."
+    },
+    "dependencies": {
+      "alt": "Karta Zależności zgłoszenia z trzema jednostkami pracy. Wybrana jest jednostka dla gałęzi admin, a panel po prawej pokazuje, że czeka ona na scalenie gałęzi API.",
+      "caption": "Gałąź admin czeka, aż gałąź API zostanie scalona. Trzecia jednostka na nic nie czeka."
+    }
+  },
+  "purpose": {
+    "title": "Do czego służy",
+    "text": [
+      "Fabryka oprogramowania to projekt skonfigurowany tak, aby zgłoszenie mogło przejść od pomysłu do sprawdzonego wydania bez ręcznego przekazywania go dalej. Przepływ pracy uruchamia pracę, sesje programistyczne na twoich komputerach piszą kod, przeglądają go i testują, a ty decydujesz w punktach, które wybierzesz.",
+      "Ten przewodnik prowadzi przez konfigurację od początku. Każda część ma też własny przewodnik, do którego odsyłamy tam, gdzie go potrzebujesz. Co fabryka robi dla twojego zespołu i przykład w działaniu znajdziesz w artykule <article>Fabryka oprogramowania</article>."
+    ]
+  },
+  "where": {
+    "title": "Gdzie to znaleźć",
+    "items": [
+      "<strong>Przepływy pracy:</strong> <strong>Dev</strong> → <strong>Praca</strong> → <strong>Przepływy pracy</strong>, albo <strong>Przepływy pracy</strong> na stronie Agenci. Mają dwie karty: <strong>Zespół i decyzje</strong> oraz <strong>Zależności zgłoszeń</strong>.",
+      "<strong>Plan jednego zgłoszenia:</strong> otwórz zgłoszenie i wybierz <strong>Zależności zgłoszenia</strong>.",
+      "<strong>Praca w toku:</strong> <strong>Dev</strong> → <strong>Praca</strong>.",
+      "<strong>Komputery i modele:</strong> <strong>Dev</strong> → <strong>Maszyny</strong> oraz <strong>Dev</strong> → <strong>Preferencje modeli</strong>.",
+      "<strong>Kontrole na żywo:</strong> <strong>Ustawienia</strong> projektu → <strong>Weryfikacja na żywo</strong>."
+    ]
+  },
+  "before": {
+    "title": "Zanim zaczniesz",
+    "items": [
+      "Aby tworzyć i publikować przepływy pracy, musisz być właścicielem lub administratorem zespołu. Inni członkowie widzą plan zgłoszenia, ale nie mogą go zmieniać.",
+      "Potrzebujesz co najmniej jednego komputera Mac, Windows lub Linux z zainstalowanym <strong>Nessie Computer</strong>, połączonego z zespołem i gotowego do sesji programistycznych. Zobacz <setup>Konfiguracja Nessie Computer</setup>.",
+      "Repozytorium musi być sklonowane na tym komputerze, a agent programistyczny, taki jak Claude Code lub Codex, zalogowany tam.",
+      "Do niezależnego przeglądu potrzebujesz modeli z dwóch różnych rodzin, na przykład Claude i GPT."
+    ]
+  },
+  "project": {
+    "title": "Skonfiguruj projekt",
+    "steps": [
+      "W <strong>Projektach</strong> utwórz projekt dla produktu. Należy on do wybranego przez ciebie zespołu; inne zespoły go nie widzą. Zobacz <projects>Projekty</projects>.",
+      "Sprawdź kolumny tablicy. Domyślne, czyli Do zrobienia, W toku, Przegląd i Gotowe, wystarczą na początek. Zobacz <boards>Tablice i zgłoszenia</boards>.",
+      "Utwórz agenta, który poprowadzi pracę. Przewodnik nazywa go CTO, ale możesz nadać mu dowolną nazwę. Opisz zadanie Agent Designerowi, a potem dodaj agenta do projektu i jego kanału. Zobacz <development>Tworzenie oprogramowania</development>.",
+      "Pozwól CTO korzystać z komputera: otwórz <strong>Administracja</strong> → <strong>Komputery</strong>, wybierz komputer i dodaj agenta w sekcji <strong>Agenci</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Połącz repozytorium",
+    "text": [
+      "Dzięki webhookowi repozytorium nowe commity, przeglądy, komentarze i nieudane kontrole pull requesta trafiają do sesji, która go napisała. Bez niego CTO zauważy je dopiero przy następnym zajrzeniu."
+    ],
+    "steps": [
+      "Otwórz stronę CTO → <strong>Wyzwalacze</strong> → <strong>Dodaj wyzwalacz samodzielnie</strong> i wybierz <strong>Webhook</strong>.",
+      "W polu <strong>Źródło webhooka</strong> wybierz <strong>GitHub / Forgejo</strong>, a potem kanał projektu. Uruchom <strong>Lokalne aplikacje</strong> na Nessie Computer, który ma dostęp do repozytorium.",
+      "CTO odpowiada w kanale. Odpisz, podając repozytorium, jeden otwarty pull request do przetestowania i jego zgłoszenie. Nessie konfiguruje webhook przez ten komputer i go testuje.",
+      "Otwórz wyzwalacz i wznów go, gdy test przejdzie."
+    ],
+    "after": [
+      "Pełne kroki i to, co zrobić, gdy test się nie uda, opisuje <webhook>GitHub / Forgejo</webhook>. Aby zaimportować problemy, które już istnieją na GitHubie, połącz repozytorium także z tablicą; zobacz <sources>Połączone źródła tablicy</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Połącz śledzenie błędów",
+    "steps": [
+      "Utwórz na tablicy jeden epik dla każdej obserwowanej aplikacji, na przykład „Błędy: strona”.",
+      "Dla agenta, który opiekuje się błędami, dodaj wyzwalacz <strong>Webhook</strong> i wybierz <strong>Sentry</strong> w polu <strong>Źródło webhooka</strong>.",
+      "Wybierz projekt, tablicę i typ zgłoszenia Błąd. W sekcji <strong>Kieruj projekty Sentry do epików</strong> przypisz każdemu projektowi Sentry jego epik.",
+      "Utwórz wewnętrzną integrację w Sentry, wklej jej sekret klienta do Nessie, naciśnij <strong>Utwórz wyzwalacz</strong> i skopiuj <strong>Adres URL webhooka</strong> z powrotem do Sentry."
+    ],
+    "after": [
+      "Każdy nowy problem staje się jednym zgłoszeniem błędu, a kolejne zdarzenia z tego samego problemu nie tworzą następnego. Jeśli błąd wróci po naprawie, agent sprawdza go ponownie, najwyżej raz dziennie. Pełne kroki są w <sentry>Zamień problemy Sentry w zgłoszenia błędów</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Ustaw kontrole na żywo",
+    "text": [
+      "Kontrole na żywo potwierdzają, że scalona zmiana działa na prawdziwej stronie. Są opcjonalne i możesz je dodać później."
+    ],
+    "steps": [
+      "Otwórz <strong>Ustawienia</strong> projektu → <strong>Weryfikacja na żywo</strong>.",
+      "W sekcji <strong>Wdrożona strona</strong> wpisz adres działającej strony i miejsce, w którym raportuje, jaką wersję uruchamia.",
+      "Jeśli kontrola ma coś utworzyć, wybierz projekt i tablicę testowe, aby nigdy nie dotykała prawdziwej pracy."
+    ]
+  },
+  "tickets": {
+    "title": "Napisz zgłoszenie",
+    "steps": [
+      "Utwórz zgłoszenie z jedną zmianą. W opisie napisz, co ma być inaczej i co musi pozostać bez zmian.",
+      "Otwórz zgłoszenie i dodaj <strong>Sprawdzenia</strong>: jeden wynik w wierszu, który może sprawdzić człowiek, na przykład „Koszyk nadal zawiera wszystkie pozycje po odrzuconej płatności”.",
+      "Dla sprawdzenia dotyczącego działającej strony wybierz sposób jego weryfikacji: odpowiedź HTTPS, utworzenie i zarchiwizowanie testowego zgłoszenia albo przepływ, który wykonuje tester i zapisuje. <strong>Lista kontrolna</strong> to zwykłe sprawdzenie, które ktoś odhacza.",
+      "Ustaw priorytet i, przy większej pracy, epik.",
+      "Jeśli wystarczy tylko jeden rodzaj komputera, otwórz <strong>Gdzie działa</strong> w zgłoszeniu w Dev i wybierz platformę albo jedną maszynę."
+    ]
+  },
+  "dependencies": {
+    "title": "Podziel zgłoszenie, które musi trafiać po kolei",
+    "text": [
+      "Użyj tego, gdy jedno zgłoszenie wymaga kilku gałęzi, na przykład najpierw zmiany w API, a potem aplikacji."
+    ],
+    "steps": [
+      "Otwórz zgłoszenie, wybierz <strong>Zależności zgłoszenia</strong>, a potem <strong>Jednostki pracy</strong>.",
+      "Dodaj <strong>Jednostkę pracy</strong> dla każdej gałęzi i uzupełnij jej repozytorium oraz gałąź.",
+      "Wybierz jednostkę, która ma czekać. W <strong>Czeka na</strong> wybierz jednostkę, która idzie pierwsza, i stopień, do którego ma dojść: <strong>Ukończona</strong>, <strong>Zatwierdzona</strong>, <strong>Scalona</strong> albo <strong>Wdrożona</strong>.",
+      "Wybierz <strong>Zapisz</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Skonfiguruj przepływ pracy",
+    "steps": [
+      "Otwórz <strong>Dev</strong> → <strong>Praca</strong> → <strong>Przepływy pracy</strong> i wybierz szablon. <strong>CTO Software Factory</strong> ma wszystkie kontrole. <strong>Quick Bugfix</strong> jest krótszy. Możesz też zacząć od <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> albo <strong>Pusty</strong>.",
+      "Wybierz pierwszy krok i w polu <strong>Agent</strong> wskaż swojego CTO.",
+      "Wybierz każdy krok sesji programistycznej i sprawdź jego <strong>Model</strong>, <strong>Rezerwowy</strong> i <strong>Poziom wysiłku</strong>. Przy kroku Przegląd ustaw <strong>Użyj innej rodziny modeli niż</strong> na autora.",
+      "Nadaj przepływowi <strong>Nazwę przepływu pracy</strong> i wybierz <strong>Zapisz</strong>, a potem <strong>Opublikuj</strong>. Publikacja utrwala tę wersję; późniejsze zmiany tworzą nową.",
+      "Wybierz <strong>Zainstaluj</strong>.",
+      "Wybierz <strong>Autoryzuj bezobsługowe uruchomienia jako ja</strong>, jeśli uruchomienia mają startować same. Działają wtedy z twoim dostępem. <strong>Cofnij autoryzację</strong> to zatrzymuje.",
+      "Wybierz projekt, tablicę i typ zgłoszenia, dla których jest przepływ, a potem <strong>Powiąż przepływ pracy</strong>."
+    ],
+    "after": [
+      "Zapisanie lub publikacja niczego nie uruchamia. Najbliższe pasujące zgłoszenie, które ktoś przypisze CTO, uruchamia przebieg."
+    ]
+  },
+  "steps": {
+    "title": "Zmień kroki",
+    "text": [
+      "Dodawaj, usuwaj i łącz kroki na płótnie. To rodzaje, których będziesz używać najczęściej:"
+    ],
+    "terms": [
+      {
+        "term": "Wyzwalacz",
+        "meaning": "Co uruchamia przebieg: ręczne uruchomienie, przypisanie lub utworzenie zgłoszenia, wejście zgłoszenia do kolumny, zdarzenie pull requesta, alert o błędzie albo harmonogram. Harmonogramy używają czasu UTC."
+      },
+      {
+        "term": "Sesja T3",
+        "meaning": "Sesja programistyczna na komputerze. Wybierz jej scenariusz, na przykład pisanie, przegląd lub testy, oraz modele."
+      },
+      {
+        "term": "Bramka",
+        "meaning": "Przepuszcza dalej tylko wtedy, gdy zapisane wyniki na to pozwalają, na przykład gdy kontrole pull requesta przeszły."
+      },
+      {
+        "term": "Zatwierdzenie przez człowieka",
+        "meaning": "Zatrzymuje się i pyta człowieka."
+      },
+      {
+        "term": "Akcja na tablicy",
+        "meaning": "Zmienia zgłoszenie, na przykład przenosi je do kolumny."
+      },
+      {
+        "term": "Powiadomienie",
+        "meaning": "Wysyła wiadomość na czat projektu albo do właściciela."
+      },
+      {
+        "term": "Monitoruj postęp",
+        "meaning": "Zagląda do długiej sesji w ustalonych odstępach czasu i informuje agenta prowadzącego, jeśli stanęła lub zboczyła z drogi. Nie może niczego zatwierdzić, zatrzymać ani scalić."
+      },
+      {
+        "term": "Wstrzymanie",
+        "meaning": "Kończy automatyczną część i zostawia kolejną decyzję człowiekowi."
+      }
+    ]
+  },
+  "done": {
+    "title": "Pozwól przepływowi przenieść zgłoszenie",
+    "text": [
+      "Szablony kończą się po zatwierdzeniu pracy i zostawiają zgłoszenie w jego kolumnie. Aby przepływ je przeniósł:"
+    ],
+    "steps": [
+      "Dodaj krok <strong>Klasyfikacja</strong> po zatwierdzeniu i włącz <strong>Używaj aktualnych kolumn tablicy</strong>. Jeśli wynik jest niejasny, zgłoszenie zostaje tam, gdzie jest.",
+      "Dodaj po nim krok <strong>Akcja na tablicy</strong> i wybierz <strong>Przenieś zgłoszenie do kolumny</strong>.",
+      "Zapisz i opublikuj nową wersję."
+    ],
+    "after": [
+      "Przeniesienie do Gotowe jest odrzucane, dopóki zgłoszenie ma niezaznaczone sprawdzenia, a przebieg je wymienia. Jeśli w kroku zaznaczysz <strong>Zezwól na Gotowe z niezaznaczonymi sprawdzeniami</strong>, musisz też wypełnić <strong>Powód do zapisania w zgłoszeniu</strong>, a powód pojawi się jako komentarz. Dotyczy to przepływów pracy; zgłoszenie możesz nadal przenieść ręcznie, mając niezaznaczone zwykłe sprawdzenia. Sprawdzenia kontrolujące działającą stronę trzymają zgłoszenie poza Gotowe dla wszystkich, dopóki nie przejdą."
+    ]
+  },
+  "computers": {
+    "title": "Wybierz komputery",
+    "steps": [
+      "Otwórz <strong>Dev</strong> → <strong>Maszyny</strong>. <strong>Maszyny zespołu</strong> są do zgłoszeń zespołu. Komputer osobisty przyjmuje je tylko wtedy, gdy jego właściciel go użycza.",
+      "Otwórz maszynę i ustaw <strong>Sesje naraz</strong> oraz godziny, w których może pracować. Nessie nigdy nie uruchamia więcej sesji niż ta liczba.",
+      "Aby użyczyć własny komputer, wybierz <strong>Użycz zespołowi</strong>. Możesz to cofnąć, kiedy chcesz."
+    ],
+    "after": [
+      "Każdy przebieg działa na własnej gałęzi, we własnym worktree Git. Przeglądy korzystają z osobnej kopii dokładnie tego commita, który opublikowano. Ustawienia piaskownicy i uprawnień na każdym komputerze nadal obowiązują, a gdy sesja potrzebuje więcej, pyta jego właściciela. Zobacz <computers>Komputery</computers>.",
+      "Jeśli twój zespół używa <strong>Builderelli</strong>, połącz ją w sekcji <strong>Kompilacje</strong> na stronie Maszyny. Kompilacje i testy działają wtedy na tej flocie, a ich wyniki widać w zgłoszeniu. Bez niej działają na komputerze sesji albo w CI twojego repozytorium."
+    ]
+  },
+  "models": {
+    "title": "Wybierz modele",
+    "steps": [
+      "Otwórz <strong>Dev</strong> → <strong>Preferencje modeli</strong>. <strong>Dostępne modele</strong> pokazuje, co oferują podłączone komputery.",
+      "W tabeli priorytetów wybierz dla każdego wiersza model, rodzaj pracy i poziom wysiłku, z pierwszym wyborem na górze. Do rodzajów pracy należą Standardowe kodowanie, Złożone kodowanie i architektura, Drobne zadania, Projektowanie UI oraz Przegląd.",
+      "Użyj <strong>Dobre do</strong>, aby określić, kiedy wiersz się stosuje. Zmiany zapisują się w miarę ich wprowadzania. <strong>Podgląd promptu</strong> pokazuje, co jest przekazywane agentom."
+    ],
+    "after": [
+      "Lista obowiązuje cały zespół. Model wybrany w kroku przepływu pracy ma pierwszeństwo przed nią. Zobacz <models>Preferencje modeli</models>."
+    ]
+  },
+  "run": {
+    "title": "Uruchom pierwsze zgłoszenie",
+    "steps": [
+      "Wybierz mały błąd z dwoma lub trzema sprawdzeniami i przypisz go CTO.",
+      "Otwórz <strong>Dev</strong> → <strong>Praca</strong>. Zgłoszenie pokazuje etap, komputer, sesje i pull request.",
+      "Odpowiedz na wszystko, co oznaczono jako czekające na ciebie, na przykład na prośbę o uprawnienie.",
+      "Gdy praca czeka na ciebie, prośba trafia do twojej rozmowy z asystentem, z linkiem do przebiegu. Wypróbuj zmianę na stagingu, a potem wybierz <strong>Zatwierdź</strong> albo <strong>Poproś o zmiany</strong>."
+    ],
+    "after": [
+      "Prośby o zmiany wracają do tego samego autora. Po trzech rundach bez pozytywnego wyniku przebieg zatrzymuje się na <strong>Wymaga decyzji</strong>. Nowy commit usuwa wcześniejszy przegląd i zatwierdzenie, więc Nessie zapyta cię ponownie."
+    ]
+  },
+  "stop": {
+    "title": "Wstrzymanie, zatrzymanie i blokada scalenia",
+    "items": [
+      "<strong>Wstrzymaj</strong>, <strong>Wznów</strong> i <strong>Anuluj uruchomienie</strong> sterują przebiegiem jednego zgłoszenia. <strong>Ponów nieudane kroki</strong> próbuje ponownie od miejsca niepowodzenia.",
+      "Przypisanie zgłoszenia sobie zabiera je CTO. Gałąź i jej commity zostają.",
+      "<strong>Wstrzymaj całą pracę</strong> na maszynie zatrzymuje każdą sesję na niej.",
+      "Komentarz <strong>Hold merge</strong> trzyma zgłoszenie poza Gotowe, dopóki ktoś nie napisze komentarza <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "Co znaczą te słowa",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "Agent, który prowadzi prace programistyczne. Tworzysz go, a nazwać możesz dowolnie."
+      },
+      {
+        "term": "Sprawdzenie (Eval)",
+        "meaning": "Kontrola przy zgłoszeniu, która mówi, czy wynik jest poprawny."
+      },
+      {
+        "term": "Przepływ pracy",
+        "meaning": "Kroki, przez które przechodzi zgłoszenie, i kto decyduje na każdym z nich."
+      },
+      {
+        "term": "Przebieg",
+        "meaning": "Droga jednego zgłoszenia przez przepływ pracy. Zachowuje wersję, z którą wystartował, nawet gdy opublikujesz nową."
+      },
+      {
+        "term": "Autor, recenzent i tester",
+        "meaning": "Każdy to sesja programistyczna z jednym zadaniem. Tester nie może być tą samą sesją, która napisała zmianę."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "Osobna kopia robocza repozytorium, dzięki której na tym samym komputerze można jednocześnie pracować nad kilkoma zgłoszeniami."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Aplikacja, która łączy jeden z twoich komputerów z Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Opcjonalna usługa budowania, która rozkłada kompilacje i testy na twoje własne maszyny."
+      }
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Każdy zespół ma własne projekty, przepływy pracy, preferencje modeli i komputery. Nic nie jest współdzielone między zespołami, dopóki ktoś tego wyraźnie nie udostępni.",
+      "O tym, kto może scalać, decydują reguły twojego repozytorium i instrukcje dostarczania, które dajesz CTO. Nessie nie omija ochrony gałęzi.",
+      "Kontrola stagingu porównuje wersję zgłoszoną przez staging z wersją, która jest zatwierdzana. Potrzebuje adresu stagingu w polityce dostarczania przestrzeni roboczej; jeśli nie masz strony stagingu, usuń ten krok.",
+      "Jeśli kontrola na żywo nie przejdzie po wydaniu, zgłoszenie wraca do <strong>W toku</strong> z podaniem powodu. Po nowym wydaniu wybierz <strong>Sprawdź ponownie</strong>.",
+      "Przepływy pracy działają w hostowanym Nessie. Na swoich maszynach instalujesz tylko aplikację Nessie Computer. Uruchomienie samej platformy Nessie na własnej infrastrukturze to osobna usługa dla dużych firm."
+    ]
+  }
+}

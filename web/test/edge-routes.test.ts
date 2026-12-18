@@ -5,6 +5,7 @@ import test from 'node:test'
 
 import { LOCALES } from '../src/i18n/locales'
 import { localizePath } from '../src/i18n/paths'
+import { movedPages } from '../src/pages/moved-pages'
 import { pages } from '../src/pages/registry'
 
 // nessie.works serves the prerendered website and hands a fixed set of
@@ -30,6 +31,16 @@ test('no website page, in any language, is claimed by an admin rule', () => {
     .map((path) => localizePath(path, code)))
   const claimed = addresses.filter((address) => adminRules.some((rule) => rule.test(address)))
   assert.deepEqual(claimed, [])
+})
+
+test('an old address forwards to a page that exists and takes no page’s place', () => {
+  for (const { code } of LOCALES) {
+    const addresses = new Set(pages.map((page) => localizePath(page.path, code)))
+    for (const { from, to } of movedPages) {
+      assert.ok(addresses.has(localizePath(to, code)), `${code} ${to}`)
+      assert.ok(!addresses.has(localizePath(from, code)), `${code} ${from}`)
+    }
+  }
 })
 
 test('the page policy lets the signup form draw Cloudflare Turnstile, in both places it is set', () => {

@@ -62,8 +62,8 @@
         "crm": {
           "label": "CRM und Kundenkanäle"
         },
-        "development": {
-          "label": "Softwareentwicklung"
+        "softwareFactory": {
+          "label": "Softwarefabrik"
         },
         "projectManagement": {
           "label": "Projektmanagement"
@@ -143,7 +143,7 @@
       "title": "Lösungen",
       "sales": "Vertriebsabteilung",
       "crm": "CRM und Kundenkanäle",
-      "development": "Softwareentwicklung",
+      "softwareFactory": "Softwarefabrik",
       "projectManagement": "Projektmanagement",
       "localAi": "Eigene KI-Modelle",
       "marketing": "Social Media und Kampagnen",
@@ -203,5 +203,6 @@
     "title": "Diese Seite gibt es hier nicht.",
     "lede": "Die Adresse hat sich vielleicht geändert, oder es hat sie nie gegeben. Hier sind die Seiten, die es gibt.",
     "home": "Zur Startseite"
-  }
+  },
+  "softwareFactoryLink": "Dies ist ein Teil einer <factory>Softwarefabrik</factory>, in der Projekte, Tickets, Workflows, Agenten, Modelle und Computer zusammenarbeiten."
 }

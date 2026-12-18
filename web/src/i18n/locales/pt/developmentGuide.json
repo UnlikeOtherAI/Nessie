@@ -220,7 +220,7 @@
       "<strong>Cada equipa é independente.</strong> Um computador ligado a uma equipa nunca aparece noutra, mesmo para a mesma pessoa.",
       "<strong>Observar não inicia nada.</strong> Abra a sessão para verificar seu status. Se o computador não responder, espere a reconexão antes de enviar uma entrada. Use <strong>Fechar</strong> se a sessão oferecer essa opção e você quiser encerrá-la."
     ],
-    "more": "Para acompanhar tickets, máquinas e o T3 Code, veja <dev>Dev</dev>. Para saber como o Nessie Computer mantém uma máquina segura, veja <computers>Nessie Computer</computers>. Para o instalar, veja <setup>Configurar o Nessie Computer</setup>. Para a visão geral, leia <article>Desenvolvimento de software com o Nessie</article>."
+    "more": "Para acompanhar tickets, máquinas e o T3 Code, veja <dev>Dev</dev>. Para saber como o Nessie Computer mantém uma máquina segura, veja <computers>Nessie Computer</computers>. Para o instalar, veja <setup>Configurar o Nessie Computer</setup>."
   },
   "figures": {
     "session": {

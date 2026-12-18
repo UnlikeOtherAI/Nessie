@@ -202,10 +202,15 @@
       "title": "Jaetut dokumentit, joita agentit voivat työstää",
       "summary": "Tiimisi dokumentit, spreadsheetit ja tiedostot ovat yhdessä paikassa. Agentit lukevat ja muokkaavat niitä kanssasi samojen käyttöoikeussääntöjen mukaisesti."
     },
-    "development": {
-      "navLabel": "Ohjelmistokehitys",
-      "title": "Ohjelmistokehitystä CTO-agentin ja omien tietokoneidesi avulla",
-      "summary": "Agentti kirjoittaa tiketit ja kehittää ne omilla koneillasi T3 Coden tai Nessie Computerin kautta, ja Dev seuraa jokaista tikettiä, sinua tarvitsevat ensimmäisinä."
+    "softwareFactory": {
+      "navLabel": "Ohjelmistotehdas",
+      "title": "Ohjelmistotehdas",
+      "summary": "CTO-agentti ja sen tiimi ottavat hoitaakseen noin 90 % tiimisi kehitystyöstä. Kehittäjäsi tekevät luovan osan ja opettavat agenteille, miten haluat asioiden tehtävän."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Ohjelmistotehdas",
+      "title": "Perusta ohjelmistotehdas",
+      "summary": "Yhdistä projekti, tiketit, työnkulku, agentit, mallit ja koneet niin, että tiketti kulkee ideasta tarkistettuun julkaisuun ja hyväksyt sen matkan varrella."
     },
     "developmentGuide": {
       "navLabel": "Kehitys",

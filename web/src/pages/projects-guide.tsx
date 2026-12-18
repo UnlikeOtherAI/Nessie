@@ -1,5 +1,6 @@
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
+import { FactoryLink } from './factory-link'
 import { GuideFigure, GuideSection } from './guide-section'
 
 // /docs/projects: creating a project, its overview, people and visibility,
@@ -47,6 +48,7 @@ export const ProjectsGuidePage = () => {
       <GuideSection copy={copy.delete} id="delete-a-project" tags={tags} />
       <GuideSection copy={copy.words} id="what-the-words-mean" tags={tags} />
       <GuideSection copy={copy.good} id="good-to-know" tags={tags} />
+      <FactoryLink />
     </>
   )
 }

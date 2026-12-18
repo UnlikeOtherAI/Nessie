@@ -11,7 +11,7 @@ import { useNamespaces } from '../i18n/catalog'
 import { LocalLink } from '../i18n/paths'
 import { DocsSearch } from './docs-search'
 import { docsCategoryCopy, docsTree } from './docs-tree'
-import type { DocsCategory, Page } from './registry'
+import type { DocsCategory, Page } from './page'
 
 const TreeLink = ({ child, current, page }: { child?: boolean; current: Page; page: Page }) => {
   const get = useNamespaces(['common', 'pageMeta'])

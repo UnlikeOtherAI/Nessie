@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "Verkflæðishönnuðurinn með skrefið Yfirfara valið. Heiti þess, leiðbeiningar, sviðsmyndir, líkan og áreynslustig eru í spjaldi hægra megin við teikniflötinn.",
+      "caption": "Veldu skref til að opna stillingar þess við hliðina á teiknifletinum."
+    },
+    "approval": {
+      "alt": "Verkflæðiskeyrsla sem bíður. Fyrir ofan teikniflötinn eru Close run, Pause, Resume og Cancel run, og síðan spurningin „Approve this revision?“ með hnöppunum Approve og Request changes.",
+      "caption": "Keyrsla sem bíður eftir ákvörðun þinni."
+    },
+    "dependencies": {
+      "alt": "Flipinn Ticket dependencies með þremur vinnueiningum. Eining admin-greinarinnar er valin og spjaldið hægra megin sýnir að hún bíður eftir að API-greinin sé sameinuð.",
+      "caption": "Admin-greinin bíður þar til API-greinin er sameinuð. Þriðja einingin bíður ekki eftir neinu."
+    }
+  },
+  "purpose": {
+    "title": "Til hvers hún er",
+    "text": [
+      "Hugbúnaðarverksmiðja er verkefni sett upp þannig að verkmiði geti farið frá hugmynd til yfirfarinnar útgáfu án þess að einhver þurfi að koma honum áfram. Verkflæði ræsir vinnuna, kóðalotur á tölvunum þínum skrifa, yfirfara og prófa hana, og þú ákveður á þeim punktum sem þú valdir.",
+      "Þessi leiðarvísir setur slíka upp frá byrjun. Hver hluti hefur líka sínar eigin leiðbeiningar, tengdar þar sem þú þarft þær. Um hvað hún gerir fyrir teymið þitt og útfært dæmi, lestu <article>Hugbúnaðarverksmiðja</article>."
+    ]
+  },
+  "where": {
+    "title": "Hvar hún er",
+    "items": [
+      "<strong>Workflows</strong> (Verkflæði): <strong>Dev</strong> → <strong>Work</strong> (Vinna) → <strong>Workflows</strong>, eða <strong>Workflows</strong> á Agents-síðunni. Hún hefur tvo flipa, <strong>Team and decisions</strong> og <strong>Ticket dependencies</strong>.",
+      "<strong>Áætlun eins verkmiða:</strong> opnaðu verkmiðann og veldu <strong>Ticket dependencies</strong>.",
+      "<strong>Vinna í gangi:</strong> <strong>Dev</strong> → <strong>Work</strong>.",
+      "<strong>Tölvur og líkön:</strong> <strong>Dev</strong> → <strong>Machines</strong> (Vélar) og <strong>Dev</strong> → <strong>Model preferences</strong> (Líkankjör).",
+      "<strong>Athuganir í lifandi kerfi:</strong> <strong>Settings</strong> → <strong>Live verification</strong> í verkefninu."
+    ]
+  },
+  "before": {
+    "title": "Áður en þú byrjar",
+    "items": [
+      "Þú þarft að vera eigandi eða stjórnandi teymisins til að búa til og birta verkflæði. Aðrir meðlimir geta séð áætlun verkmiða, en ekki breytt henni.",
+      "Þú þarft að minnsta kosti eina Mac-, Windows- eða Linux-tölvu með <strong>Nessie Computer</strong> uppsett, tengda teyminu og tilbúna fyrir kóðalotur. Sjá <setup>Settu upp Nessie Computer</setup>.",
+      "Geymslan verður að vera klónuð á þá tölvu, og kóðaumboðsmaður á borð við Claude Code eða Codex skráður inn þar.",
+      "Fyrir óháða yfirferð þarftu líkön úr tveimur ólíkum fjölskyldum, til dæmis Claude og GPT."
+    ]
+  },
+  "project": {
+    "title": "Settu upp verkefnið",
+    "steps": [
+      "Í <strong>Projects</strong> býrðu til verkefni fyrir vöruna. Það tilheyrir teyminu sem þú hefur valið; önnur teymi sjá það ekki. Sjá <projects>Verkefni</projects>.",
+      "Athugaðu dálka borðsins. Sjálfgefnu dálkarnir, Á að gera, Í vinnslu, Yfirferð og Lokið, duga til að byrja með. Sjá <boards>Borð og verkmiðar</boards>.",
+      "Búðu til umboðsmann sem leiðir vinnuna. Leiðarvísirinn kallar hann CTO; þú getur gefið honum hvaða nafn sem er. Lýstu starfinu fyrir Agent Designer, bættu síðan umboðsmanninum við verkefnið og rásina þess. Sjá <development>Hugbúnaðarþróun</development>.",
+      "Leyfðu CTO að nota tölvuna: opnaðu <strong>Admin</strong> → <strong>Computers</strong>, veldu tölvuna og bættu umboðsmanninum við undir <strong>Agents</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Tengdu geymsluna",
+    "text": [
+      "Með vefkrók fyrir geymslu berast nýjar commit, yfirferðir, athugasemdir og misheppnaðar prófanir á pull request til lotunnar sem skrifaði það. Án hans finnur CTO þær ekki fyrr en hann lítur næst eftir þeim."
+    ],
+    "steps": [
+      "Opnaðu síðu CTO → <strong>Triggers</strong> → <strong>Add a trigger yourself</strong> og veldu <strong>Webhook</strong>.",
+      "Undir <strong>Webhook source</strong> velur þú <strong>GitHub / Forgejo</strong>, síðan rás verkefnisins. Ræstu <strong>Local apps</strong> á þeirri Nessie Computer sem hefur aðgang að geymslunni.",
+      "CTO svarar í rásinni. Svaraðu með geymslunni, einni opinni pull request til að prófa með og verkmiðanum. Nessie setur upp vefkrókinn í gegnum þá tölvu og prófar hann.",
+      "Opnaðu kveikjuna og taktu hana aftur í gang þegar prófunin hefur staðist."
+    ],
+    "after": [
+      "Öll skrefin, og hvað þú gerir ef prófunin mistekst, eru í <webhook>GitHub / Forgejo</webhook>. Til að sækja verkmiða sem þegar eru á GitHub tengir þú geymsluna líka við borðið; sjá <sources>Tengdar uppsprettur borðs</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Tengdu villurakningu",
+    "steps": [
+      "Búðu til eitt epic á borðinu fyrir hvert forrit sem þú vaktar, til dæmis „Villur: vefsíða“.",
+      "Á umboðsmanninum sem sér um villur bætir þú við <strong>Webhook</strong>-kveikju og velur <strong>Sentry</strong> undir <strong>Webhook source</strong>.",
+      "Veldu verkefnið, borðið og Bug-verkmiðagerðina. Undir <strong>Route Sentry projects to epics</strong> gefur þú hverju Sentry-verkefni sitt epic.",
+      "Búðu til innri samþættingu í Sentry, límdu client secret inn í Nessie, ýttu á <strong>Create trigger</strong> og afritaðu <strong>Webhook URL</strong> aftur í Sentry."
+    ],
+    "after": [
+      "Hvert nýtt vandamál verður einn villuverkmiði, og fleiri atburðir frá sama vandamáli búa ekki til annan. Ef villa kemur aftur eftir að hún var löguð, skoðar umboðsmaðurinn hana aftur, í mesta lagi einu sinni á dag. Öll skrefin eru í <sentry>Breyttu Sentry-vandamálum í villuverkmiða</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Settu upp athuganir í lifandi kerfi",
+    "text": [
+      "Athuganir í lifandi kerfi staðfesta að sameinuð breyting virki á raunverulega vefnum. Þær eru valfrjálsar og þú getur bætt þeim við síðar."
+    ],
+    "steps": [
+      "Opnaðu <strong>Settings</strong> → <strong>Live verification</strong> í verkefninu.",
+      "Undir <strong>Deployed site</strong> skrifar þú vistfang lifandi vefsins og hvar hann segir hvaða útgáfu hann keyrir.",
+      "Ef athugun á að búa eitthvað til, veldu prófunarverkefni og borð, svo hún snerti aldrei raunverulega vinnu."
+    ]
+  },
+  "tickets": {
+    "title": "Skrifaðu verkmiða",
+    "steps": [
+      "Búðu til verkmiða með einni breytingu. Í lýsingunni segir þú hvað á að vera öðruvísi og hvað verður að haldast eins.",
+      "Opnaðu verkmiðann og bættu við staðfestingum undir <strong>Staðfestingar</strong>: eina niðurstöðu í línu sem manneskja getur athugað, til dæmis „Karfan geymir enn alla hluti eftir hafnaða greiðslu“.",
+      "Fyrir athugun á lifandi vefnum velur þú hvernig hún er athuguð: HTTPS-svar, búa til og geyma prófunarverkmiða, eða ferli sem prófarinn framkvæmir og skráir. <strong>Gátlisti</strong> er venjuleg staðfesting sem einhver hakar við.",
+      "Settu forgang og, fyrir stærra verk, epic.",
+      "Ef aðeins ein tegund tölvu dugar, opnaðu <strong>Where it runs</strong> á verkmiðanum í Dev og veldu vettvang eða eina vél."
+    ]
+  },
+  "dependencies": {
+    "title": "Skiptu verkmiða sem þarf að lenda í röð",
+    "text": [
+      "Notaðu þetta þegar einn verkmiði þarf nokkrar greinar, til dæmis API-breytingu fyrst og forritið svo."
+    ],
+    "steps": [
+      "Opnaðu verkmiðann, veldu <strong>Ticket dependencies</strong> og síðan <strong>Work units</strong>.",
+      "Bættu við <strong>Work unit</strong> fyrir hverja grein og fylltu út geymslu og grein.",
+      "Veldu eininguna sem þarf að bíða. Undir <strong>Waits for</strong> velur þú einingu sem kemur fyrst og hversu langt hún þarf að hafa náð: <strong>Completed</strong>, <strong>Approved</strong>, <strong>Merged</strong> eða <strong>Deployed</strong>.",
+      "Veldu <strong>Save</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Settu upp verkflæðið",
+    "steps": [
+      "Opnaðu <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong> og veldu sniðmát. <strong>CTO Software Factory</strong> hefur allar prófanir og athuganir. <strong>Quick Bugfix</strong> er styttra. Þú getur líka byrjað á <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> eða <strong>Blank</strong>.",
+      "Veldu fyrsta skrefið og veldu CTO undir <strong>Agent</strong>.",
+      "Veldu hvert skref kóðalotu og athugaðu <strong>Model</strong>, <strong>Fallback</strong> og <strong>Effort</strong>. Fyrir yfirferðarskrefið hefurðu <strong>Use a different model family from</strong> stillt á skrifarann.",
+      "Gefðu verkflæðinu <strong>Workflow name</strong> og veldu <strong>Save</strong>, síðan <strong>Publish</strong>. Birting festir þessa útgáfu; síðari breytingar verða að nýrri útgáfu.",
+      "Veldu <strong>Install</strong>.",
+      "Veldu <strong>Authorise unattended runs as me</strong> ef keyrslur eiga að ræsast sjálfar. Þær starfa þá með þínum aðgangi. <strong>Revoke authorisation</strong> stöðvar það.",
+      "Veldu verkefnið, borðið og verkmiðagerðina sem verkflæðið er fyrir, og síðan <strong>Bind workflow</strong>."
+    ],
+    "after": [
+      "Vistun eða birting ræsir ekkert. Næsti samsvarandi verkmiði sem einhver úthlutar á CTO ræsir keyrslu."
+    ]
+  },
+  "steps": {
+    "title": "Breyttu skrefunum",
+    "text": [
+      "Bættu við, fjarlægðu og tengdu skref á teikniflötinn. Þetta eru tegundirnar sem þú notar mest:"
+    ],
+    "terms": [
+      {
+        "term": "Kveikja",
+        "meaning": "Það sem ræsir keyrslu: handvirkt, verkmiði sem er úthlutaður eða búinn til, verkmiði sem fer í dálk, pull request-atburður, villuviðvörun eða áætlun. Áætlanir nota UTC."
+      },
+      {
+        "term": "T3-lota",
+        "meaning": "Kóðalota á tölvu. Veldu sviðsmynd hennar, til dæmis skrif, yfirferð eða prófun, og líkönin."
+      },
+      {
+        "term": "Hlið",
+        "meaning": "Opnast aðeins þegar skráðar niðurstöður leyfa, til dæmis þegar prófanir pull requestsins hafa staðist."
+      },
+      {
+        "term": "Samþykki manneskju",
+        "meaning": "Stoppar og spyr manneskju."
+      },
+      {
+        "term": "Aðgerð á borði",
+        "meaning": "Breytir verkmiðanum, til dæmis færir hann í dálk."
+      },
+      {
+        "term": "Tilkynna",
+        "meaning": "Sendir skilaboð í spjall verkefnisins eða til eigandans."
+      },
+      {
+        "term": "Fylgjast með framvindu",
+        "meaning": "Lítur til í langa lotu með föstu millibili og lætur umboðsmanninn sem ber ábyrgð vita ef hún stöðvast eða reikar. Hann getur hvorki samþykkt, stöðvað né sameinað neitt."
+      },
+      {
+        "term": "Hold",
+        "meaning": "Lýkur sjálfvirka hlutanum og skilur næstu ákvörðun eftir hjá manneskju."
+      }
+    ]
+  },
+  "done": {
+    "title": "Láttu verkflæðið færa verkmiðann",
+    "text": [
+      "Sniðmátin enda þegar vinnan er samþykkt og skilja verkmiðann eftir í dálknum sínum. Til að verkflæðið færi hann:"
+    ],
+    "steps": [
+      "Bættu við skrefinu <strong>Classify</strong> á eftir samþykkinu og kveiktu á <strong>Use live board columns</strong>. Ef niðurstaðan er óljós helst verkmiðinn þar sem hann er.",
+      "Bættu við skrefinu <strong>Board action</strong> á eftir því og veldu <strong>Move ticket to column</strong>.",
+      "Vistaðu og birtu nýju útgáfuna."
+    ],
+    "after": [
+      "Færslu í Lokið er hafnað á meðan verkmiðinn hefur óhakaðar staðfestingar, og keyrslan sýnir þær. Ef þú hakar við <strong>Allow Done with unchecked Evals</strong> (Leyfa Lokið með óhökuðum staðfestingum) í skrefinu verðurðu líka að fylla út <strong>Reason to post on the ticket</strong>, og ástæðan birtist sem athugasemd. Þetta gildir um verkflæði; þú getur ennþá fært verkmiða handvirkt með venjulegar staðfestingar óhakaðar. Staðfestingar sem athuga lifandi vefinn halda verkmiðanum fyrir alla þar til þær standast."
+    ]
+  },
+  "computers": {
+    "title": "Veldu tölvurnar",
+    "steps": [
+      "Opnaðu <strong>Dev</strong> → <strong>Machines</strong>. <strong>Team machines</strong> eru þar fyrir verkmiða teymisins. Persónuleg tölva tekur þá aðeins á meðan eigandinn lánar hana.",
+      "Opnaðu vél og stilltu <strong>Sessions at once</strong> og tímana sem hún má vinna. Nessie ræsir aldrei fleiri lotur en þá tölu.",
+      "Til að lána þína eigin tölvu velurðu <strong>Lend to the team</strong>. Þú getur tekið hana til baka hvenær sem er."
+    ],
+    "after": [
+      "Hver keyrsla vinnur á sinni grein í sínu eigin Git-worktree. Yfirferðir nota sérstakt afrit af nákvæmlega þeirri commit sem var birt. Sandkassa- og heimildastillingar á hverri tölvu gilda enn, og eigandinn er spurður þegar lota þarf meira. Sjá <computers>Computers</computers>.",
+      "Ef teymið þitt keyrir <strong>Builderella</strong>, tengdu það undir <strong>Builds</strong> á Machines-síðunni. Smíðar og prófanir keyra þá á þeim vélaflota og niðurstöðurnar birtast á verkmiðanum. Án þess keyra þær á tölvu lotunnar sjálfrar eða í CI geymslunnar."
+    ]
+  },
+  "models": {
+    "title": "Veldu líkönin",
+    "steps": [
+      "Opnaðu <strong>Dev</strong> → <strong>Model preferences</strong>. <strong>Available models</strong> sýnir það sem tengdu tölvurnar þínar bjóða.",
+      "Í forgangstöflunni velur þú líkan, vinnutegund og áreynslustig fyrir hverja röð, með fyrsta valið efst. Vinnutegundir eru meðal annars Standard coding, Complex coding and architecture, Tiny jobs, UI design og Review.",
+      "Notaðu <strong>Good for</strong> til að segja til um hvenær röð á við. Breytingar vistast um leið og þú gerir þær. <strong>Prompt preview</strong> sýnir hvað umboðsmennirnir fá að vita."
+    ],
+    "after": [
+      "Listinn gildir fyrir allt teymið. Líkan sem valið er í skrefi verkflæðis gengur á undan honum. Sjá <models>Model preferences</models>."
+    ]
+  },
+  "run": {
+    "title": "Keyrðu fyrsta verkmiðann",
+    "steps": [
+      "Veldu litla villu með tveimur eða þremur staðfestingum og úthlutaðu henni á CTO.",
+      "Opnaðu <strong>Dev</strong> → <strong>Work</strong>. Verkmiðinn sýnir stigið sitt, tölvuna, lotur og pull request.",
+      "Svaraðu öllu sem er merkt sem þarfnast þín, til dæmis heimildarbeiðni.",
+      "Þegar vinnan er tilbúin fyrir þig berst beiðnin í samtal þitt við aðstoðarmanninn þinn, með tengli á keyrsluna. Prófaðu breytinguna á staging og veldu síðan <strong>Approve</strong> eða <strong>Request changes</strong>."
+    ],
+    "after": [
+      "Breytingar sem beðið er um fara aftur til sama skrifara. Eftir þrjár umferðir án þess að standast stöðvast keyrslan á <strong>Needs a decision</strong>. Ný commit hreinsar fyrri yfirferð og samþykki, svo beðið er um samþykki aftur."
+    ]
+  },
+  "stop": {
+    "title": "Gerðu hlé, stöðvaðu eða haltu",
+    "items": [
+      "<strong>Pause</strong>, <strong>Resume</strong> og <strong>Cancel run</strong> stýra keyrslu eins verkmiða. <strong>Retry failed steps</strong> reynir aftur frá þeim stað þar sem það mistókst.",
+      "Ef þú úthlutar verkmiðanum sjálfum þér er hann tekinn af CTO. Greinin og commit-in hennar haldast.",
+      "<strong>Pause all work</strong> á vél stöðvar allar lotur á henni.",
+      "Athugasemdin <strong>Hold merge</strong> heldur verkmiðanum utan Lokið þar til einhver skrifar <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "Hvað orðin þýða",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "Umboðsmaðurinn sem leiðir þróunarvinnuna. Þú býrð hann til og getur nefnt hann hverju sem er."
+      },
+      {
+        "term": "Staðfesting (Eval)",
+        "meaning": "Athugun á verkmiða sem segir til um hvort niðurstaðan sé rétt."
+      },
+      {
+        "term": "Verkflæði",
+        "meaning": "Skrefin sem verkmiði fer í gegnum, og hver ákveður á hverju þeirra."
+      },
+      {
+        "term": "Keyrsla",
+        "meaning": "Leið eins verkmiða í gegnum verkflæði. Hún heldur þeirri útgáfu sem hún byrjaði með, jafnvel þótt þú birtir nýja."
+      },
+      {
+        "term": "Skrifari, yfirferð og prófun",
+        "meaning": "Kóðalotur með eitt hlutverk hver. Prófarinn má ekki vera lotan sem skrifaði breytinguna."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "Sérstakt vinnuafrit af geymslu, svo hægt sé að vinna að nokkrum verkmiðum í einu á sömu tölvu."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Forritið sem tengir eina af þínum eigin tölvum við Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Valfrjáls smíðaþjónusta sem dreifir smíðum og prófunum yfir þínar eigin vélar."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gott að vita",
+    "items": [
+      "Hvert teymi hefur sín eigin verkefni, verkflæði, líkanastillingar og tölvur. Ekkert er deilt á milli teyma nema einhver deili því.",
+      "Hver má sameina ræðst af reglum geymslunnar og leiðbeiningunum um afhendingu sem þú gefur CTO. Nessie fer ekki framhjá greinavernd.",
+      "Staging-athugunin ber saman útgáfuna sem staging skilar við þá sem er samþykkt. Hún þarf staging-vistfang í afhendingarstefnu vinnusvæðisins; fjarlægðu skrefið ef þú ert ekki með staging-vef.",
+      "Ef athugun í lifandi kerfi mistekst eftir útgáfu fer verkmiðinn aftur í <strong>Í vinnslu</strong> með ástæðunni. Eftir nýja útgáfu velur þú <strong>Check again</strong>.",
+      "Verkflæði keyra í hýstri Nessie-þjónustu. Þú setur bara upp Nessie Computer-appið á vélunum þínum. Að keyra Nessie-vettvanginn sjálfan á eigin innviðum er sérstakt fyrirkomulag fyrir fyrirtæki."
+    ]
+  }
+}

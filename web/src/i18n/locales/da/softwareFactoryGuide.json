@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "Arbejdsgangsdesigneren med trinnet Gennemgå valgt. Dets navn, instruktioner, scenarier, model og indsats står i et panel til højre for lærredet.",
+      "caption": "Vælg et trin for at åbne dets indstillinger ved siden af lærredet."
+    },
+    "approval": {
+      "alt": "En arbejdsgangskørsel, der venter. Over lærredet står Luk kørsel, Sæt på pause, Genoptag og Annuller kørsel, og derefter spørgsmålet Godkend denne revision? med knapperne Godkend og Anmod om ændringer.",
+      "caption": "En kørsel, der venter på din beslutning."
+    },
+    "dependencies": {
+      "alt": "Fanen Ticketafhængigheder med tre arbejdsenheder. Enheden for admin-grenen er valgt, og panelet til højre viser, at den venter på, at API-grenen bliver merget.",
+      "caption": "Admin-grenen venter, indtil API-grenen er merget. Den tredje enhed venter ikke på noget."
+    }
+  },
+  "purpose": {
+    "title": "Hvad den er til",
+    "text": [
+      "En softwarefabrik er et projekt, der er sat op, så et ticket kan gå fra en idé til en kontrolleret release, uden at nogen skal sende det videre. En arbejdsgang starter arbejdet, kodesessioner på dine computere skriver, reviewer og tester det, og du beslutter på de punkter, du har valgt.",
+      "Denne guide sætter en op fra begyndelsen. Hver del har også sin egen guide, med et link der, hvor du har brug for den. Om hvad den gør for dit team og et gennemarbejdet eksempel, læs <article>Softwarefabrik</article>."
+    ]
+  },
+  "where": {
+    "title": "Hvor du finder det",
+    "items": [
+      "<strong>Arbejdsgange:</strong> <strong>Dev</strong> → <strong>Arbejde</strong> → <strong>Arbejdsgange</strong>, eller <strong>Arbejdsgange</strong> på siden Agenter. Den har to faner, <strong>Team og beslutninger</strong> og <strong>Ticketafhængigheder</strong>.",
+      "<strong>Ét tickets plan:</strong> åbn ticketet og vælg <strong>Ticketafhængigheder</strong>.",
+      "<strong>Arbejde i gang:</strong> <strong>Dev</strong> → <strong>Arbejde</strong>.",
+      "<strong>Computere og modeller:</strong> <strong>Dev</strong> → <strong>Maskiner</strong> og <strong>Dev</strong> → <strong>Modelpræferencer</strong>.",
+      "<strong>Livekontroller:</strong> projektets <strong>Indstillinger</strong> → <strong>Livekontrol</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Du skal være ejer eller administrator af teamet for at oprette og udgive arbejdsgange. Andre medlemmer kan se planen for et ticket, men ikke ændre den.",
+      "Du skal have mindst én Mac-, Windows- eller Linux-computer med <strong>Nessie Computer</strong> installeret, forbundet til teamet og klar til kodesessioner. Se <setup>Opsæt Nessie Computer</setup>.",
+      "Repositoryet skal være klonet på den computer, og en kodeagent som Claude Code eller Codex skal være logget ind der.",
+      "Til uafhængig review skal du bruge modeller fra to forskellige familier, for eksempel Claude og GPT."
+    ]
+  },
+  "project": {
+    "title": "Opsæt projektet",
+    "steps": [
+      "Under <strong>Projekter</strong> opretter du et projekt til produktet. Det hører til det team, du har valgt; andre teams ser det ikke. Se <projects>Projekter</projects>.",
+      "Tjek tavlens kolonner. De standardkolonner, At gøre, I gang, Review og Færdig, er nok til at begynde med. Se <boards>Tavler og tickets</boards>.",
+      "Opret en agent til at lede arbejdet. Guiden kalder den CTO'en; du kan give den et hvilket som helst navn. Beskriv jobbet for Agentdesigneren, og føj derefter agenten til projektet og dets kanal. Se <development>Softwareudvikling</development>.",
+      "Lad CTO'en bruge computeren: åbn <strong>Admin</strong> → <strong>Computere</strong>, vælg computeren og tilføj agenten under <strong>Agenter</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Forbind repositoryet",
+    "text": [
+      "Med en repository-webhook når nye commits, reviews, kommentarer og fejlede kontroller på en pull request den session, der skrev den. Uden en finder CTO'en dem først, næste gang den kigger."
+    ],
+    "steps": [
+      "Åbn CTO'ens side → <strong>Udløsere</strong> → <strong>Tilføj en udløser selv</strong> og vælg <strong>Webhook</strong>.",
+      "Under <strong>Webhook-kilde</strong> vælger du <strong>GitHub / Forgejo</strong> og derefter projektets kanal. Start <strong>Lokale apps</strong> på den Nessie Computer, der har adgang til repositoryet.",
+      "CTO'en svarer i kanalen. Svar med repositoryet, én åben pull request at teste med og dens ticket. Nessie opsætter webhooken via den computer og tester den.",
+      "Åbn udløseren og genoptag den, når testen er bestået."
+    ],
+    "after": [
+      "De fulde trin, og hvad du gør, hvis testen fejler, står under <webhook>GitHub / Forgejo</webhook>. For at hente issues ind, der allerede findes på GitHub, forbinder du også repositoryet til tavlen; se <sources>Tilsluttede tavlekilder</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Forbind fejlopsporing",
+    "steps": [
+      "Opret én epic på tavlen for hver app, du overvåger, for eksempel „Fejl: hjemmeside“.",
+      "På agenten, der passer på fejl, tilføjer du en <strong>Webhook</strong>-udløser og vælger <strong>Sentry</strong> under <strong>Webhook-kilde</strong>.",
+      "Vælg projektet, tavlen og tickettypen Bug. Under <strong>Send Sentry-projekter til epics</strong> giver du hvert Sentry-projekt sin epic.",
+      "Opret en intern integration i Sentry, indsæt dens client secret i Nessie, tryk på <strong>Opret udløser</strong>, og kopier <strong>Webhook-URL'en</strong> tilbage til Sentry."
+    ],
+    "after": [
+      "Hvert nyt issue bliver til ét bugticket, og flere hændelser fra det samme issue opretter ikke et nyt. Hvis en fejl vender tilbage, efter den er rettet, kigger agenten på den igen, højst én gang om dagen. Alle trin står under <sentry>Gør Sentry-issues til bugtickets</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Opsæt livekontroller",
+    "text": [
+      "Livekontroller bekræfter, at en merget ændring virker på den rigtige hjemmeside. De er valgfrie, og du kan tilføje dem senere."
+    ],
+    "steps": [
+      "Åbn projektets <strong>Indstillinger</strong> → <strong>Livekontrol</strong>.",
+      "Under <strong>Udrullet hjemmeside</strong> indtaster du adressen på den live hjemmeside og hvor den melder den version, den kører.",
+      "Hvis en kontrol skal oprette noget, så vælg et testprojekt og en testtavle, så den aldrig rører ved rigtigt arbejde."
+    ]
+  },
+  "tickets": {
+    "title": "Skriv et ticket",
+    "steps": [
+      "Opret et ticket med én ændring i. Skriv i beskrivelsen, hvad der skal være anderledes, og hvad der skal forblive det samme.",
+      "Åbn ticketet og tilføj <strong>Tjek</strong>: ét resultat pr. linje, som en person kan efterprøve, for eksempel „Indkøbskurven indeholder stadig alle varer efter en afvist betaling“.",
+      "For et tjek, der gælder den live hjemmeside, vælger du, hvordan det udføres: et HTTPS-svar, oprettelse og arkivering af et testticket, eller et flow, testeren udfører og optager. <strong>Tjekliste</strong> er et almindeligt tjek, som nogen sætter kryds i.",
+      "Angiv prioriteten og, ved større arbejde, epicen.",
+      "Hvis kun én type computer duer, åbner du <strong>Hvor det kører</strong> på ticketet i Dev og vælger en platform eller én maskine."
+    ]
+  },
+  "dependencies": {
+    "title": "Del et ticket op, der skal lande i rækkefølge",
+    "text": [
+      "Brug dette, når et ticket har brug for flere grene, for eksempel en API-ændring først og appen bagefter."
+    ],
+    "steps": [
+      "Åbn ticketet, vælg <strong>Ticketafhængigheder</strong> og derefter <strong>Arbejdsenheder</strong>.",
+      "Tilføj en <strong>Arbejdsenhed</strong> for hver gren, og udfyld dens repository og gren.",
+      "Vælg den enhed, der skal vente. Under <strong>Venter på</strong> vælger du den enhed, der kommer først, og hvor langt den skal være nået: <strong>Afsluttet</strong>, <strong>Godkendt</strong>, <strong>Merget</strong> eller <strong>Udrullet</strong>.",
+      "Vælg <strong>Gem</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Opsæt arbejdsgangen",
+    "steps": [
+      "Åbn <strong>Dev</strong> → <strong>Arbejde</strong> → <strong>Arbejdsgange</strong> og vælg en skabelon. <strong>CTO Software Factory</strong> har alle kontroltrin. <strong>Quick Bugfix</strong> er kortere. Du kan også starte fra <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> eller <strong>Blank</strong>.",
+      "Vælg det første trin, og vælg din CTO under <strong>Agent</strong>.",
+      "Vælg hvert trin for kodesession, og tjek dets <strong>Model</strong>, <strong>Reservemodel</strong> og <strong>Indsats</strong>. For review-trinnet lader du <strong>Brug en anden modelfamilie end</strong> stå på skriveren.",
+      "Giv arbejdsgangen et <strong>Arbejdsgangsnavn</strong>, og vælg <strong>Gem</strong> og derefter <strong>Udgiv</strong>. Udgivelse låser denne version; senere redigeringer bliver til en ny version.",
+      "Vælg <strong>Installer</strong>.",
+      "Vælg <strong>Autorisér kørsler uden opsyn som mig</strong>, hvis kørsler skal starte af sig selv. De handler så med din adgang. <strong>Tilbagekald autorisation</strong> stopper det.",
+      "Vælg projektet, tavlen og tickettypen, arbejdsgangen er til, og derefter <strong>Bind arbejdsgang</strong>."
+    ],
+    "after": [
+      "Gem eller udgiv starter ikke noget. Det næste matchende ticket, som nogen tildeler CTO'en, starter en kørsel."
+    ]
+  },
+  "steps": {
+    "title": "Ændr trinene",
+    "text": [
+      "Tilføj, fjern og forbind trin på lærredet. Dette er de typer, du vil bruge mest:"
+    ],
+    "terms": [
+      {
+        "term": "Udløser",
+        "meaning": "Det, der starter en kørsel: manuelt, et ticket der tildeles eller oprettes, et ticket der flytter til en kolonne, en pull request-hændelse, en fejlalarm eller en plan. Planer bruger UTC."
+      },
+      {
+        "term": "T3-session",
+        "meaning": "En kodesession på en computer. Vælg dens scenarie, for eksempel skrivning, review eller test, og dens modeller."
+      },
+      {
+        "term": "Gate",
+        "meaning": "Slås kun til, når registrerede resultater tillader det, for eksempel når pull requestens kontroller er bestået."
+      },
+      {
+        "term": "Menneskelig godkendelse",
+        "meaning": "Stopper og spørger en person."
+      },
+      {
+        "term": "Tavlehandling",
+        "meaning": "Ændrer ticketet, for eksempel flytter det til en kolonne."
+      },
+      {
+        "term": "Underret",
+        "meaning": "Sender en besked til projektets chat eller til ejeren."
+      },
+      {
+        "term": "Overvåg fremskridt",
+        "meaning": "Kigger ind i en lang session med faste intervaller og fortæller den ansvarlige agent, hvis den går i stå eller driver væk. Den kan ikke godkende, stoppe eller merge noget."
+      },
+      {
+        "term": "Hold",
+        "meaning": "Afslutter den automatiske del og overlader næste beslutning til en person."
+      }
+    ]
+  },
+  "done": {
+    "title": "Lad arbejdsgangen flytte ticketet",
+    "text": [
+      "Skabelonerne slutter, når arbejdet er godkendt, og lader ticketet blive i sin kolonne. For at arbejdsgangen skal flytte det:"
+    ],
+    "steps": [
+      "Tilføj et trin <strong>Klassificer</strong> efter godkendelsen, og slå <strong>Brug live tavlekolonner</strong> til. Hvis resultatet er uklart, bliver ticketet, hvor det er.",
+      "Tilføj et trin <strong>Tavlehandling</strong> efter det, og vælg <strong>Flyt ticket til kolonne</strong>.",
+      "Gem og udgiv den nye version."
+    ],
+    "after": [
+      "Flytningen til Færdig afvises, mens ticketet har uafkrydsede tjek, og kørslen viser dem. Hvis du sætter kryds i <strong>Tillad Færdig med uafkrydsede tjek</strong> i trinnet, skal du også udfylde <strong>Begrundelse til ticketet</strong>, og begrundelsen vises som en kommentar. Dette gælder arbejdsgange; du kan stadig flytte et ticket manuelt med almindelige tjek, der er uafkrydsede. Tjek, der kontrollerer den live hjemmeside, holder ticketet for alle, indtil de består."
+    ]
+  },
+  "computers": {
+    "title": "Vælg computerne",
+    "steps": [
+      "Åbn <strong>Dev</strong> → <strong>Maskiner</strong>. <strong>Teammaskiner</strong> er til teamets tickets. En personlig computer tager dem kun, mens dens ejer låner den ud.",
+      "Åbn en maskine, og angiv <strong>Sessioner ad gangen</strong> og de timer, den må arbejde. Nessie starter aldrig flere sessioner end det tal.",
+      "For at låne din egen computer ud vælger du <strong>Lån ud til teamet</strong>. Du kan tage den tilbage, når du vil."
+    ],
+    "after": [
+      "Hver kørsel arbejder på sin egen gren i sit eget Git-worktree. Reviews bruger en separat kopi af præcis den commit, der blev udgivet. Sandkassen og tilladelsesindstillingerne på hver computer gælder stadig, og dens ejer bliver spurgt, når en session har brug for mere. Se <computers>Computere</computers>.",
+      "Hvis dit team kører <strong>Builderella</strong>, forbinder du det under <strong>Builds</strong> på siden Maskiner. Builds og tests kører så på dem, og resultaterne vises på ticketet. Uden det kører de på sessionens egen computer eller i dit repositorys CI."
+    ]
+  },
+  "models": {
+    "title": "Vælg modellerne",
+    "steps": [
+      "Åbn <strong>Dev</strong> → <strong>Modelpræferencer</strong>. <strong>Tilgængelige modeller</strong> viser, hvad dine forbundne computere tilbyder.",
+      "I prioritetstabellen vælger du en model, en type arbejde og en indsats for hver række, med første valg øverst. Typer af arbejde omfatter Standardkodning, Kompleks kodning og arkitektur, Små opgaver, UI-design og Review.",
+      "Brug <strong>Passer til</strong> til at angive, hvornår en række gælder. Ændringer gemmes, mens du laver dem. <strong>Forhåndsvisning af prompt</strong> viser, hvad agenterne får at vide."
+    ],
+    "after": [
+      "Listen gælder for hele teamet. En model, der er valgt i et trin i en arbejdsgang, går først. Se <models>Modelpræferencer</models>."
+    ]
+  },
+  "run": {
+    "title": "Kør det første ticket",
+    "steps": [
+      "Vælg en lille bug med to eller tre tjek, og tildel den til CTO'en.",
+      "Åbn <strong>Dev</strong> → <strong>Arbejde</strong>. Ticketet viser sit stadie, computeren, sessionerne og pull requesten.",
+      "Besvar alt, der er markeret som ventende på dig, for eksempel en tilladelsesanmodning.",
+      "Når arbejdet er klar til dig, kommer anmodningen i din samtale med din assistent, med et link til kørslen. Prøv ændringen på staging, og vælg derefter <strong>Godkend</strong> eller <strong>Anmod om ændringer</strong>."
+    ],
+    "after": [
+      "Anmodede ændringer går tilbage til den samme skriver. Efter tre runder uden at bestå stopper kørslen ved <strong>Kræver en beslutning</strong>. En ny commit fjerner den tidligere review og godkendelse, så du bliver spurgt igen."
+    ]
+  },
+  "stop": {
+    "title": "Sæt på pause, stop eller hold",
+    "items": [
+      "<strong>Sæt på pause</strong>, <strong>Genoptag</strong> og <strong>Annuller kørsel</strong> på kørselskontrollen for ét ticket. <strong>Prøv fejlede trin igen</strong> prøver igen fra det sted, hvor det fejlede.",
+      "Hvis du tildeler ticketet til dig selv, fjernes det fra CTO'en. Grenen og dens commits bliver stående.",
+      "<strong>Sæt alt arbejde på pause</strong> på en maskine stopper hver session på den.",
+      "Kommentaren <strong>Hold merge</strong> holder et ticket uden for Færdig, indtil nogen kommenterer <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "Agenten, der leder udviklingsarbejdet. Du opretter den, og du kan give den et hvilket som helst navn."
+      },
+      {
+        "term": "Tjek (Eval)",
+        "meaning": "En kontrol på et ticket, der siger, om resultatet er rigtigt."
+      },
+      {
+        "term": "Arbejdsgang",
+        "meaning": "De trin, et ticket gennemgår, og hvem der beslutter på hvert af dem."
+      },
+      {
+        "term": "Kørsel",
+        "meaning": "Ét tickets vej gennem en arbejdsgang. Den beholder den version, den startede med, også selvom du udgiver en ny."
+      },
+      {
+        "term": "Skriver, reviewer og tester",
+        "meaning": "Kodesessioner med hver ét job. Testeren må ikke være den session, der skrev ændringen."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "En separat arbejdskopi af et repository, så flere tickets kan arbejdes på samtidig på samme computer."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Appen, der forbinder en af dine egne computere til Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "En valgfri buildtjeneste, der spreder builds og tests over dine egne maskiner."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "Hvert team har sine egne projekter, arbejdsgange, modelpræferencer og computere. Intet deles mellem teams, medmindre nogen deler det.",
+      "Hvem der må merge, afgøres af dit repositorys regler og de leveranceinstruktioner, du giver CTO'en. Nessie går ikke uden om branch protection.",
+      "Stagingkontrollen sammenligner den version, staging melder, med den, der godkendes. Den kræver en staging-adresse i arbejdsrummets leveranceregler; fjern trinnet, hvis du ikke har en staging-side.",
+      "Hvis en livekontrol fejler efter en udrulning, går ticketet tilbage til <strong>I gang</strong> med årsagen. Efter en ny udrulning vælger du <strong>Tjek igen</strong>.",
+      "Arbejdsgange kører på den hostede Nessie. Du installerer kun appen Nessie Computer på dine maskiner. At køre selve Nessie-platformen på din egen infrastruktur er en separat aftale for virksomheder."
+    ]
+  }
+}

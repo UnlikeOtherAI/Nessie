@@ -1,0 +1,195 @@
+{
+  "intro": [
+    "Eine Softwarefabrik ist ein Entwicklungsteam aus Agenten. Sie sagen, was gebaut werden soll. Der CTO, ein Agent, den Sie anlegen, macht daraus Tickets und übergibt sie an sein eigenes Team: Ein Agent schreibt den Code, ein zweiter prüft ihn und ein dritter testet ihn. Sie arbeiten auf Ihren Computern und liefern Ihnen ein Ergebnis zur Freigabe.",
+    "Zusammen übernehmen sie rund 90 % dessen, was ein Entwicklungsteam die ganze Woche über tut: Tickets schreiben, programmieren, prüfen, testen, fehlgeschlagene Checks verfolgen und sicherstellen, dass die Korrektur wirklich auf der Live-Seite angekommen ist. Ein Ticket wartet nicht mehr, bis ein Entwickler dafür Zeit hat."
+  ],
+  "flow": {
+    "label": "Von einem Plan zu geprüftem Code",
+    "you": "Sie",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Sie beschreiben die Aufgabe."
+      },
+      {
+        "title": "Tickets",
+        "text": "Der CTO schreibt sie aufs Board."
+      },
+      {
+        "title": "Sitzung",
+        "text": "Claude Code oder Codex arbeitet auf Ihrem Computer."
+      },
+      {
+        "title": "Freigabe",
+        "text": "Sie beantworten seine Fragen in T3 Code oder Dev."
+      },
+      {
+        "title": "Review",
+        "text": "Sie prüfen das Ergebnis."
+      }
+    ]
+  },
+  "people": {
+    "title": "Ihre Entwickler machen die kreative Arbeit",
+    "text": [
+      "Ihr Entwicklungsteam behält den Teil, der Menschen braucht: wie ein Problem angegangen wird, welche Lösung die richtige ist und was das Produkt werden soll. Darüber hinaus leitet es die Agenten an und bringt ihnen bei, wie Dinge in Ihrem Unternehmen gemacht werden.",
+      "Wenn ein Agent etwas falsch macht, sagt ein Entwickler es ihm in klaren Worten, so wie er es einem neuen Kollegen sagen würde. Der Agent merkt sich die Korrektur und arbeitet von da an danach, sodass derselbe Fehler nicht noch einmal passiert."
+    ]
+  },
+  "build": {
+    "title": "So greift alles ineinander",
+    "text": [
+      "Sechs Teile bilden einen Weg von einer Idee zu einer geprüften Version. Der Rest dieser Seite zeigt, wie Sie sie einrichten."
+    ]
+  },
+  "figures": {
+    "fit": {
+      "alt": "Diagramm: Sie oben, mit einem Pfeil nach unten zu Tickets. Projekt führt zu Tickets, Tickets zu Workflow und Workflow zu Agenten. Agenten und Modelle führen beide zu Computern, und ein Pfeil geht von Computern zurück nach oben zu Tickets.",
+      "caption": "Die sechs Teile einer Softwarefabrik. Ergebnisse kehren immer zum Ticket zurück."
+    },
+    "loop": {
+      "alt": "Diagramm: ein Weg mit acht nummerierten Schritten, Ticket, Auslöser, Schreiben, Build, Review, Test, Freigeben und Live-Prüfung, der bei Fertig endet. Ein eigener Pfeil mit der Bezeichnung Korrektur führt von Review zurück zu Schreiben.",
+      "caption": "Ein Ticket von Anfang bis Ende. Was bei einer Kontrolle durchfällt, geht zurück an die schreibende Sitzung."
+    },
+    "control": {
+      "alt": "Diagramm: Sie entscheiden, dann Computer, dann Modelle, verbunden durch Pfeile. Eine gestrichelte Linie mit einem Fragezeichen führt von Modelle zurück zu Sie entscheiden.",
+      "caption": "Sie setzen die Grenzen. Agenten wählen darin einen Computer und ein Modell und fragen Sie, wenn eine Entscheidung bei Ihnen liegt."
+    },
+    "ticket": {
+      "alt": "Ein offenes Ticket in Nessie, Kasse für große Warenkörbe beschleunigen. Unter der Beschreibung stehen vier Prüfungen, die erste ist abgehakt. Die Priorität ist Hoch, und das Ticket steht in der Spalte In Bearbeitung.",
+      "caption": "Ein Ticket, an dem die Fabrik arbeiten kann: eine Änderung, eine klare Grenze und Prüfungen, die jeder nachvollziehen kann."
+    },
+    "designer": {
+      "alt": "Der Workflow-Designer mit der Vorlage CTO-Softwarefabrik: Zugewiesen an CTO führt zu einer Sitzung Schreiben, danach Review, Pull Request und CI sowie Test nebeneinander, ein Schritt Checks bestanden?, eine Staging-Prüfung, eine Freigabe durch eine Person und Fertig. Gestrichelte Linien führen zurück zur schreibenden Sitzung.",
+      "caption": "Die Vorlage CTO-Softwarefabrik im Workflow-Designer. Die gestrichelten Linien sind der Rückweg für Korrekturen."
+    },
+    "work": {
+      "alt": "Die Seite Arbeit in Dev: eine Liste von Tickets mit ihrer Phase, dem Agenten und den Sitzungen, die daran arbeiten, dem Rechner und dem Pull Request. Die Tickets oben brauchen Ihre Antwort.",
+      "caption": "Dev → Arbeit. Tickets, die auf Ihre Antwort warten, stehen zuerst."
+    },
+    "models": {
+      "alt": "Modellpräferenzen in Dev: die Modelle auf verbundenen Computern und eine Prioritätstabelle, die jeder Art von Arbeit ein Modell, eine Aufwandsstufe und eine Notiz zuordnet.",
+      "caption": "Dev → Modellpräferenzen. Jede Art von Arbeit bekommt ihr eigenes Modell und ihren eigenen Aufwand."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projekt.</strong> Die Tickets, Dokumente, Unterhaltungen und das Repository für ein Produkt.",
+    "<strong>Tickets.</strong> Was gebaut werden soll und die Prüfungen, die sagen, wann es fertig ist.",
+    "<strong>Workflow.</strong> Die Reihenfolge der Arbeit: was sie startet, wer sie prüft und wo sie für Sie anhält.",
+    "<strong>Agenten.</strong> Der CTO, der das Ticket betreut, und die Coding-Sitzungen, die er startet.",
+    "<strong>Modelle.</strong> Welches KI-Modell welche Art von Arbeit übernimmt und wie viel Aufwand es einsetzt.",
+    "<strong>Computer.</strong> Die Macs, PCs und Linux-Rechner, auf denen der Code geschrieben und gebaut wird."
+  ],
+  "what": {
+    "title": "Wer was tut",
+    "items": [
+      "<strong>Sie</strong> entscheiden, was gebaut wird, geben das Ergebnis frei und beantworten Berechtigungsanfragen. Sie können jeden Teil davon pausieren.",
+      "<strong>Der CTO</strong> ist ein Agent, den Sie anlegen. Er macht aus einem Plan Tickets, wählt für jedes einen Computer und ein Modell und begleitet das Ticket, bis es fertig ist.",
+      "<strong>Sitzungen für Schreiben, Review und Test</strong> sind Coding-Agenten wie Claude Code oder Codex, die der CTO startet. Jede hat eine Aufgabe. Das Review läuft in einer eigenen Kopie des Codes und kann so eingestellt werden, dass es eine andere Modellfamilie verwendet als die schreibende Sitzung.",
+      "<strong>Der Workflow</strong> hält die Reihenfolge ein. Er entscheidet anhand aufgezeichneter Ergebnisse, was als Nächstes geschehen darf, sodass ein Agent, der „fertig“ sagt, allein nicht genügt."
+    ]
+  },
+  "project": {
+    "title": "1. Projekt einrichten",
+    "text": [
+      "Beginnen Sie mit einem Produkt und einem Repository. Ein Projekt gehört zu einem Team, und andere Teams können es nicht sehen. Alles, was die Fabrik braucht, hängt daran."
+    ],
+    "steps": [
+      "<strong>Projekt und Board anlegen.</strong> Ein neues Projekt bekommt die Spalten Zu erledigen, In Bearbeitung, Review und Fertig. Fügen Sie eine Spalte Blockiert oder Test nur hinzu, wenn sie jemand ansieht.",
+      "<strong>Repository verbinden.</strong> Verbinden Sie GitHub mit dem Board, um dessen Issues zu übernehmen. Richten Sie danach den Pull-Request-Webhook für GitHub oder Forgejo ein, damit neue Commits, Reviews und fehlgeschlagene Checks die Sitzung erreichen, die den Code geschrieben hat.",
+      "<strong>CTO anlegen und dem Projektkanal hinzufügen.</strong> Beschreiben Sie die Aufgabe in einfachen Worten dem Agent Designer. Das Team kann dann nachlesen, was der CTO tut, und dort mit ihm sprechen.",
+      "<strong>Fehlerüberwachung anbinden.</strong> Ein Sentry-Webhook legt jedes neue Issue als Fehlerticket unter dem Epic an, das Sie für diese App gewählt haben. Weitere Ereignisse aus demselben Issue erzeugen kein weiteres Ticket.",
+      "<strong>Adresse der Live-Seite eintragen.</strong> Unter Live-Prüfung in den Einstellungen des Projekts erfährt Nessie, wo es nachsehen muss, wenn es prüft, ob eine Änderung wirklich veröffentlicht wurde."
+    ]
+  },
+  "tickets": {
+    "title": "2. Tickets schreiben, die sich abschließen lassen",
+    "text": [
+      "Agenten tun, was im Ticket steht. Ein vages Ticket führt zu einer selbstsicheren Antwort auf die falsche Frage, deshalb wird die Qualität größtenteils hier entschieden. Schreiben Sie die Tickets selbst oder geben Sie dem CTO einen Plan und bearbeiten Sie dann den Entwurf."
+    ],
+    "items": [
+      "<strong>Eine Änderung pro Ticket.</strong> Sagen Sie, was danach anders sein soll und was unangetastet bleibt. „Den Warenkorb behalten, wenn eine Zahlung abgelehnt wird. Den Zahlungsanbieter nicht ändern.“",
+      "<strong>Prüfungen.</strong> Das sind die Kontrollen, die entscheiden, ob es funktioniert hat: „Nach einer abgelehnten Zahlung sind die Artikel und Mengen noch da.“ Schreiben Sie auf, was eine Person sehen würde, und zwar mit genau einer Kontrolle pro Prüfung.",
+      "<strong>Priorität und Epic.</strong> Legen Sie die Priorität fest und fassen Sie größere Arbeiten unter einem Epic zusammen, damit Sie sie als Ganzes verfolgen können.",
+      "<strong>Abhängigkeiten.</strong> Wenn die API vor der App fertig sein muss, sagen Sie es im Plan des Tickets. Der zweite Zweig wartet, bis der erste abgeschlossen, genehmigt, zusammengeführt oder bereitgestellt ist, je nachdem, was Sie wählen.",
+      "<strong>Zuständigkeit.</strong> Wenn Sie das Ticket dem CTO zuweisen, beginnt die Arbeit. Bis dahin ist es nur ein Plan."
+    ],
+    "after": [
+      "Prüfungen erfüllen zwei Aufgaben. Der Tester prüft die Arbeit anhand von ihnen, und sie halten das Ticket offen: Ein Workflow kann ein Ticket nicht auf Fertig setzen, solange eine Prüfung nicht abgehakt ist, außer jemand hat das in diesem Schritt mit einer Begründung erlaubt, die Nessie am Ticket veröffentlicht. Prüfungen, die die Live-Seite kontrollieren, halten es für alle offen."
+    ]
+  },
+  "workflow": {
+    "title": "3. Den Workflow zeichnen",
+    "text": [
+      "Der Workflow ist ein Diagramm, das Sie lesen und ändern können. Öffnen Sie es über <strong>Dev → Arbeit → Arbeitsabläufe</strong> und wählen Sie die Vorlage <strong>CTO-Softwarefabrik</strong>. Hier sehen Sie, was mit einem Ticket auf seinem Weg geschieht."
+    ],
+    "legend": [
+      "<strong>Ticket.</strong> Beschreibung, Prüfungen und Abhängigkeiten werden beim Start der Arbeit gelesen.",
+      "<strong>Auslöser.</strong> Hier ein Ticket, das dem CTO zugewiesen wird. Andere Workflows können durch ein neues Ticket, eine Spalte, ein Pull-Request-Ereignis, eine Fehlermeldung, einen Zeitplan oder einen Knopf starten.",
+      "<strong>Schreiben.</strong> Der CTO startet eine Coding-Sitzung auf einem geeigneten Computer. Sie arbeitet in ihrem eigenen Worktree, einer separaten Kopie des Repositorys auf einem eigenen Branch, damit zwei Tickets nie dieselben Dateien auf der Festplatte bearbeiten.",
+      "<strong>Build.</strong> Die Änderung wird als Pull Request veröffentlicht, und ihre Checks laufen. Wenn Ihr Team Builderella verwendet, laufen Builds und Tests auf Ihrem eigenen Rechnerverbund, und die Ergebnisse sind mit dem Ticket verknüpft.",
+      "<strong>Review.</strong> Eine zweite Sitzung liest genau die veröffentlichte Version. Die Vorlage verlangt ein Modell aus einer anderen Familie als das der schreibenden Sitzung, weil ein Modell eigene Fehler oft übersieht.",
+      "<strong>Test.</strong> Eine dritte Sitzung geht dieselbe Version Prüfung für Prüfung durch.",
+      "<strong>Freigeben.</strong> Sobald Staging diese Version ausführt, werden Sie gebeten, sie freizugeben oder Änderungen anzufordern. Die Anfrage kommt in Ihrer privaten Unterhaltung mit Ihrem Assistenten an.",
+      "<strong>Live-Prüfung.</strong> Nach der Veröffentlichung vergleicht Nessie die Version auf der Live-Seite mit der zusammengeführten Version und führt die Live-Prüfungen aus."
+    ],
+    "after": [
+      "Fällt eine Kontrolle durch, geht das Ticket mit den Befunden zurück an dieselbe schreibende Sitzung, höchstens dreimal. Danach hält es an und fragt Sie. Ein neuer Commit hebt frühere Freigaben auf, weil sie für eine andere Version gegeben wurden.",
+      "Auch lange Sitzungen werden überwacht. Die <strong>Auslieferungsleitung</strong> der Vorlage sieht alle 15 Minuten die letzten Schritte der schreibenden Sitzung an. Steht sie still, dreht sie sich im Kreis oder hat sie sich von der Aufgabe entfernt, wird der CTO informiert. Der Wächter kann nichts freigeben oder zusammenführen.",
+      "Sie müssen nicht den ganzen Weg gehen. <strong>Schnelle Fehlerbehebung</strong> lässt den Tester und Staging aus, und <strong>Abstürze prüfen und vorbeugend beheben</strong> startet bei einer Fehlermeldung und öffnet das Ticket selbst."
+    ]
+  },
+  "computers": {
+    "title": "4. Computer und Modelle auswählen",
+    "text": [
+      "Die Arbeit läuft auf Rechnern, die Sie kontrollieren. Installieren Sie <strong>Nessie Computer</strong>, eine kleine App für Mac, Windows und Linux, auf jedem davon und verbinden Sie ihn mit Ihrem Team. Er verbindet sich nach außen mit Nessie, Sie müssen also nichts in Ihrem Netzwerk öffnen. Dies ist die App für den eigenen Rechner einer Person oder eines Teams. Die gesamte Nessie-Plattform auf der eigenen Infrastruktur zu betreiben ist ein eigener Dienst für Unternehmenskunden."
+    ],
+    "legend": [
+      "<strong>Sie entscheiden.</strong> Sie legen fest, zu welchen Zeiten ein Rechner arbeitet, wie viele Sitzungen er gleichzeitig ausführt, welche Ordner und Programme er verwenden darf und welche Agenten ihn nutzen dürfen. <strong>Alle Arbeit pausieren</strong> stoppt einen Rechner sofort.",
+      "<strong>Computer.</strong> Ein Teamrechner ist für die Tickets des Teams reserviert. Ihr eigener Computer bleibt privat, bis Sie ihn teilen, und nimmt Teamtickets nur an, solange Sie ihn verleihen. Braucht ein Ticket einen Mac, können Sie das am Ticket vermerken.",
+      "<strong>Modelle.</strong> Ihr Team ordnet seine Modelle nach Art der Arbeit, zum Beispiel ein starkes für die Architektur, ein schnelles für kleine Aufgaben und ein anderes für das Review, jeweils mit eigener Aufwandsstufe. Agenten wählen aus dem, was Ihre verbundenen Computer tatsächlich anbieten."
+    ],
+    "after": [
+      "Coding-Sitzungen laufen in T3 Code, der Open-Source-App, die viele Entwickler bereits nutzen, oder in Nessie Computer selbst. Sie verwenden die Coding-Konten, die auf diesem Rechner angemeldet sind. Sie können jede Sitzung in Dev verfolgen und vom Schreibtisch oder vom Smartphone aus antworten."
+    ]
+  },
+  "example": {
+    "title": "Ein Ticket, von Anfang bis Ende",
+    "text": [
+      "So greifen die Teile bei einem typischen Fehler ineinander: Ein erneuter Versuch nach einer abgelehnten Zahlung leert den Warenkorb."
+    ],
+    "steps": [
+      "Sentry meldet den Fehler, und er erscheint als Fehler auf dem Board. Sie fügen drei Prüfungen hinzu und weisen ihn dem CTO zu.",
+      "Der CTO stellt fest, dass der Büro-Mac voll ist, der Linux-Rechner aber Platz hat. Dort startet er die schreibende Sitzung auf einem neuen Branch.",
+      "Die schreibende Sitzung behebt den Fehler und ergänzt einen Test. Der Pull Request wird geöffnet, und seine Checks bestehen.",
+      "Das Review mit einem anderen Modell stellt fest, dass beim Neuladen der Seite der Warenkorb immer noch geleert wird. Der Befund geht zurück an die schreibende Sitzung.",
+      "Die zweite Version besteht das Review, und der Tester geht daran die Prüfungen durch. Staging führt diese Version aus.",
+      "Sie öffnen Staging, probieren es aus und drücken <strong>Freigeben</strong>. Der Pull Request wird nach den eigenen Regeln Ihres Repositorys zusammengeführt.",
+      "Die Live-Seite meldet die neue Version, und die Live-Prüfung wird bestanden. Das Ticket wechselt nach Fertig, samt vollständigem Verlauf."
+    ]
+  },
+  "control": {
+    "title": "Wo Sie die Kontrolle behalten",
+    "items": [
+      "<strong>Nichts startet zufällig.</strong> Das Veröffentlichen eines Workflows startet nichts. Läufe, die von selbst beginnen, brauchen eine Person, die sie freigibt. Sie nutzen deren Zugriff und stoppen, wenn er entzogen wird.",
+      "<strong>Berechtigungen kommen zu Ihnen.</strong> Wenn eine Sitzung etwas ausführen will, das sie nicht darf, oder einen Schlüssel braucht, fragt sie den Eigentümer des Computers. Agenten genehmigen ihre eigenen Anfragen nicht.",
+      "<strong>Sie können ein Zusammenführen anhalten.</strong> Kommentieren Sie ein Ticket mit „Hold merge“, und es bleibt außerhalb von Fertig, bis Sie die Sperre aufheben.",
+      "<strong>Sie können es stoppen.</strong> Pausieren Sie einen Lauf, pausieren Sie einen Rechner oder weisen Sie das Ticket sich selbst zu. Der Code bleibt auf seinem Branch."
+    ]
+  },
+  "today": {
+    "title": "Was Sie heute erwarten können",
+    "items": [
+      "Sie erstellen und beschreiben den CTO selbst, und die Administration richtet den ersten Workflow ein. Planen Sie für das erste Projekt einen Nachmittag ein und beginnen Sie mit einem einzigen kleinen Fehler.",
+      "Die Vorlage endet mit Ihrer Freigabe. Fügen Sie einen Schritt hinzu, wenn der Workflow das Ticket außerdem in eine andere Spalte verschieben soll.",
+      "Ein Rechner, der frei wird, zieht nicht automatisch das nächste wartende Ticket nach. Der CTO startet es, wenn er das nächste Mal nachsieht.",
+      "Agenten machen weiterhin Fehler. Gute Prüfungen, ein unabhängiges Review und Ihre Freigabe sind da, um sie abzufangen, bevor Ihre Kunden sie bemerken."
+    ]
+  },
+  "start": {
+    "title": "Eigene Fabrik aufbauen",
+    "text": "Der <guide>Leitfaden zur Softwarefabrik</guide> beschreibt jeden Bildschirm und jeden Knopf der Reihe nach. Wenn Sie die Teile einzeln durchgehen möchten, lesen Sie über <boards>Boards und Prüfungen</boards>, <dev>Dev</dev>, <automations>Auslöser</automations> und <computers>Nessie Computer</computers>.",
+    "cta": "Einladung anfordern"
+  }
+}

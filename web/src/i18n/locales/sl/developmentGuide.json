@@ -220,7 +220,7 @@
       "<strong>Vsaka ekipa stoji zase.</strong> Računalnik, povezan z eno ekipo, se nikoli ne prikaže v drugi, tudi ne za isto osebo.",
       "<strong>Spremljanje ničesar ne zažene.</strong> Odprite sejo, da preverite njeno stanje. Če računalnik ne odgovarja, pred pošiljanjem vnosa počakajte, da se znova poveže. Uporabite <strong>Zapri</strong>, če jo seja ponuja in jo želite končati."
     ],
-    "more": "Za spremljanje nalog, naprav in T3 Code glejte <dev>Dev</dev>. Kako Nessie Computer varuje napravo, glejte <computers>Nessie Computer</computers>. Za namestitev glejte <setup>Nastavite Nessie Computer</setup>. Za širšo sliko preberite <article>Razvoj programske opreme z Nessie</article>."
+    "more": "Za spremljanje nalog, naprav in T3 Code glejte <dev>Dev</dev>. Kako Nessie Computer varuje napravo, glejte <computers>Nessie Computer</computers>. Za namestitev glejte <setup>Nastavite Nessie Computer</setup>."
   },
   "figures": {
     "session": {

@@ -220,7 +220,7 @@
       "<strong>Varje team står för sig.</strong> En dator som ansluten till ett team visas aldrig i ett annat, inte ens för samma person.",
       "<strong>Att titta startar ingenting.</strong> Öppna sessionen för att kontrollera statusen. Om datorn inte svarar väntar du på att den återansluter innan du skickar indata. Använd <strong>Stäng</strong> om sessionen erbjuder det och du vill avsluta sessionen."
     ],
-    "more": "Om att följa ärenden, maskiner och T3 Code, se <dev>Dev</dev>. För hur Nessie Computer håller en maskin säker, se <computers>Nessie Computer</computers>. För att installera den, se <setup>Konfigurera Nessie Computer</setup>. För den större bilden, läs <article>Mjukvaruutveckling med Nessie</article>."
+    "more": "Om att följa ärenden, maskiner och T3 Code, se <dev>Dev</dev>. För hur Nessie Computer håller en maskin säker, se <computers>Nessie Computer</computers>. För att installera den, se <setup>Konfigurera Nessie Computer</setup>."
   },
   "figures": {
     "session": {

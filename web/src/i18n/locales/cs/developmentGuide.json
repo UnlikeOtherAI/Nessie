@@ -220,7 +220,7 @@
       "<strong>Každý tým stojí sám.</strong> Počítač připojený k jednomu týmu se v jiném nikdy neobjeví, ani pro stejnou osobu.",
       "<strong>Sledování nic nespouští.</strong> Otevřete relaci a zkontrolujte její stav. Pokud počítač neodpovídá, před odesláním vstupu počkejte na jeho opětovné připojení. Pokud relace tuto možnost nabízí a chcete ji ukončit, použijte <strong>Zavřít</strong>."
     ],
-    "more": "O sledování tiketů, strojích a T3 Code viz <dev>Sekce Vývoj</dev>. O tom, jak Nessie Computer chrání počítač, viz <computers>Nessie Computer</computers>. Instalaci najdete v <setup>Nastavení Nessie Computer</setup>. Širší obraz přináší článek <article>Vývoj softwaru s Nessie</article>."
+    "more": "O sledování tiketů, strojích a T3 Code viz <dev>Sekce Vývoj</dev>. O tom, jak Nessie Computer chrání počítač, viz <computers>Nessie Computer</computers>. Instalaci najdete v <setup>Nastavení Nessie Computer</setup>."
   },
   "figures": {
     "session": {

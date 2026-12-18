@@ -220,7 +220,7 @@
       "<strong>Minden csapat önálló.</strong> Egy számítógép, amely az egyik csapathoz tartozik, soha nem jelenik meg egy másikban, még ugyanannak a személynek sem.",
       "<strong>A figyelés nem indít el semmit.</strong> Nyisd meg a munkamenetet az állapotának ellenőrzéséhez. Ha a számítógép nem válaszol, várd meg, amíg újracsatlakozik, mielőtt bemenetet küldenél. Ha a munkamenet felajánlja, használd a <strong>Bezárás</strong> lehetőséget a munkamenet befejezéséhez."
     ],
-    "more": "A jegyek, gépek és a T3 Code követéséhez lásd: <dev>Dev</dev>. Hogy a Nessie Computer hogyan őrzi a gép biztonságát: <computers>Nessie Computer</computers>. A telepítéshez lásd: <setup>Nessie Computer beállítása</setup>. Az átfogó képhez olvassa el: <article>Szoftverfejlesztés a Nessie-vel</article>."
+    "more": "A jegyek, gépek és a T3 Code követéséhez lásd: <dev>Dev</dev>. Hogy a Nessie Computer hogyan őrzi a gép biztonságát: <computers>Nessie Computer</computers>. A telepítéshez lásd: <setup>Nessie Computer beállítása</setup>."
   },
   "figures": {
     "session": {

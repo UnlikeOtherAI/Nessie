@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "İş akışı tasarımcısı, Review adımı seçili. Adı, talimatları, senaryoları, modeli ve çabası tuvalin sağındaki bir panelde.",
+      "caption": "Bir adımı seçin; ayarları tuvalin yanında açılır."
+    },
+    "approval": {
+      "alt": "Bekleyen bir iş akışı çalıştırması. Tuvalin üstünde Close run, Pause, Resume ve Cancel run; altında “Approve this revision?” sorusu ve Approve ile Request changes düğmeleri.",
+      "caption": "Kararınızı bekleyen bir çalıştırma."
+    },
+    "dependencies": {
+      "alt": "Üç çalışma biriminden oluşan Ticket dependencies sekmesi. Admin dalının birimi seçili; sağdaki panel, API dalı birleştirilene kadar beklediğini gösteriyor.",
+      "caption": "Admin dalı, API dalı birleştirilene kadar bekler. Üçüncü birim hiçbir şeyi beklemez."
+    }
+  },
+  "purpose": {
+    "title": "Ne işe yarar",
+    "text": [
+      "Software Factory, bir görevin, biri onu elden ele taşımak zorunda kalmadan bir fikirden kontrol edilmiş bir sürüme gidebilmesi için kurulmuş bir projedir. Bir iş akışı işi başlatır, bilgisayarlarınızdaki kodlama oturumları yazar, inceler ve test eder; siz de seçtiğiniz noktalarda karar verirsiniz.",
+      "Bu rehber her şeyi baştan kurar. Her parçanın kendi rehberi de vardır; ihtiyaç duyduğunuz yerde bağlantısı verilir. Software Factory’nin takımınız için ne yaptığını ve baştan sona bir örneği görmek için <article>Software Factory</article> sayfasını okuyun."
+    ]
+  },
+  "where": {
+    "title": "Nerede bulunur",
+    "items": [
+      "<strong>İş akışları:</strong> <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong> ya da Ajanlar sayfasındaki <strong>Workflows</strong>. İki sekmesi vardır: <strong>Team and decisions</strong> ve <strong>Ticket dependencies</strong>.",
+      "<strong>Bir görevin planı:</strong> görevi açın ve <strong>Ticket dependencies</strong>’i seçin.",
+      "<strong>Devam eden iş:</strong> <strong>Dev</strong> → <strong>Work</strong>.",
+      "<strong>Bilgisayarlar ve modeller:</strong> <strong>Dev</strong> → <strong>Machines</strong> ve <strong>Dev</strong> → <strong>Model preferences</strong>.",
+      "<strong>Canlı kontroller:</strong> projenin <strong>Settings</strong> → <strong>Live verification</strong> bölümü."
+    ]
+  },
+  "before": {
+    "title": "Başlamadan önce",
+    "items": [
+      "İş akışı oluşturmak ve yayımlamak için ekibin sahibi ya da yöneticisi olmanız gerekir. Diğer üyeler bir görevin planını görebilir ama değiştiremez.",
+      "En az bir Mac, Windows ya da Linux bilgisayarında <strong>Nessie Computer</strong> kurulu olmalı, ekibe bağlı ve kodlama oturumlarına hazır olmalıdır. <setup>Nessie Computer kurulumu</setup> bölümüne bakın.",
+      "Depo o bilgisayara klonlanmış olmalı ve orada Claude Code ya da Codex gibi bir kodlama ajanı oturum açmış olmalıdır.",
+      "Bağımsız inceleme için iki farklı model ailesine ihtiyacınız vardır; örneğin Claude ve GPT."
+    ]
+  },
+  "project": {
+    "title": "Projeyi kurun",
+    "steps": [
+      "<strong>Projects</strong> bölümünde ürün için bir proje oluşturun. Seçili ekibinize aittir; diğer ekipler görmez. Bkz. <projects>Projeler</projects>.",
+      "Panonun sütunlarını kontrol edin. Varsayılanlar, Yapılacak, Devam ediyor, İnceleme ve Tamamlandı, başlamak için yeterlidir. Bkz. <boards>Panolar ve görevler</boards>.",
+      "İşi yürütecek bir ajan oluşturun. Rehber ona CTO diyor; istediğiniz adı verebilirsiniz. Ajan Tasarımcısı’na işi anlatın, sonra ajanı projeye ve kanalına ekleyin. Bkz. <development>Yazılım geliştirme</development>.",
+      "CTO’nun bilgisayarı kullanmasına izin verin: <strong>Admin</strong> → <strong>Computers</strong> bölümünü açın, bilgisayarı seçin ve <strong>Agents</strong> altında ajanı ekleyin."
+    ]
+  },
+  "repository": {
+    "title": "Depoyu bağlayın",
+    "text": [
+      "Bir depo webhook’uyla, bir pull request üzerindeki yeni commit’ler, incelemeler, yorumlar ve başarısız kontroller onu yazan oturuma ulaşır. Webhook yoksa CTO bunları yalnızca bir sonraki bakışında görür."
+    ],
+    "steps": [
+      "CTO’nun sayfasını açın → <strong>Triggers</strong> → <strong>Add a trigger yourself</strong> ve <strong>Webhook</strong>’u seçin.",
+      "<strong>Webhook source</strong> altında <strong>GitHub / Forgejo</strong>’yu, sonra proje kanalını seçin. Depoya erişimi olan Nessie Computer’da <strong>Local apps</strong>’i başlatın.",
+      "CTO kanalda yanıt verir. Depoyu, test için açık bir pull request’i ve ilgili görevi yazın. Nessie, webhook’u o bilgisayar üzerinden kurar ve test eder.",
+      "Tetikleyiciyi açın ve test geçer geçmez sürdürün."
+    ],
+    "after": [
+      "Tüm adımlar ve test başarısız olursa ne yapılacağı <webhook>GitHub / Forgejo</webhook> bölümünde. GitHub’da zaten var olan sorunları getirmek için depoyu ayrıca panoya bağlayın; bkz. <sources>Panoya bağlı kaynaklar</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Hata izlemeyi bağlayın",
+    "steps": [
+      "İzlediğiniz her uygulama için panoda bir epik oluşturun, örneğin “Hatalar: web sitesi”.",
+      "Hataları izleyen ajana bir <strong>Webhook</strong> tetikleyicisi ekleyin ve <strong>Webhook source</strong> altında <strong>Sentry</strong>’yi seçin.",
+      "Projeyi, panoyu ve Bug görev türünü seçin. <strong>Route Sentry projects to epics</strong> altında her Sentry projesine kendi epiğini verin.",
+      "Sentry’de bir dahili entegrasyon oluşturun, istemci sırrını Nessie’ye yapıştırın, <strong>Create trigger</strong>’a basın ve <strong>Webhook URL</strong>’yi Sentry’ye geri kopyalayın."
+    ],
+    "after": [
+      "Her yeni sorun bir hata görevi olur; aynı sorundan gelen başka olaylar yeni bir görev açmaz. Düzeltildikten sonra bir hata geri gelirse ajan ona yeniden bakar; en fazla günde bir kez. Tüm adımlar <sentry>Sentry sorunlarını hata görevlerine dönüştürün</sentry> bölümünde."
+    ]
+  },
+  "live": {
+    "title": "Canlı kontrolleri kurun",
+    "text": [
+      "Canlı kontroller, birleştirilen bir değişikliğin gerçek sitede çalıştığını doğrular. İsteğe bağlıdırlar; sonradan da ekleyebilirsiniz."
+    ],
+    "steps": [
+      "Projenin <strong>Settings</strong> → <strong>Live verification</strong> bölümünü açın.",
+      "<strong>Deployed site</strong> altında canlı sitenin adresini ve sitenin çalışan sürümünü nerede bildirdiğini girin.",
+      "Bir kontrol bir şey oluşturacaksa, gerçek işe asla dokunmaması için bir test projesi ve panosu seçin."
+    ]
+  },
+  "tickets": {
+    "title": "Bir görev yazın",
+    "steps": [
+      "Tek bir değişiklik içeren bir görev oluşturun. Açıklamada neyin farklı olması, neyin aynı kalması gerektiğini yazın.",
+      "Görevi açın ve <strong>Kontroller</strong> ekleyin: bir kişinin kontrol edebileceği her satırda bir sonuç, örneğin “Ödeme reddedildikten sonra sepet hâlâ her ürünü tutuyor”.",
+      "Canlı site kontrolü için nasıl kontrol edileceğini seçin: bir HTTPS yanıtı, test görevi oluşturup arşivlemek ya da testçinin uyguladığı ve kaydettiği bir akış. <strong>Checklist</strong>, birisinin işaretlediği sıradan bir kontroldür.",
+      "Önceliği ve daha büyük işler için epiği belirleyin.",
+      "Yalnızca bir tür bilgisayar uygunsa, Dev’de görevdeki <strong>Where it runs</strong> bölümünü açın ve bir platform ya da tek bir makine seçin."
+    ]
+  },
+  "dependencies": {
+    "title": "Sırayla birleşmesi gereken bir görevi bölün",
+    "text": [
+      "Bir görevin birden fazla dala ihtiyacı olduğunda kullanın; örneğin önce bir API değişikliği, sonra uygulama."
+    ],
+    "steps": [
+      "Görevi açın, <strong>Ticket dependencies</strong>’i, sonra <strong>Work units</strong>’i seçin.",
+      "Her dal için bir <strong>Work unit</strong> ekleyin ve deposunu ve dalını doldurun.",
+      "Beklemesi gereken birimi seçin. <strong>Waits for</strong> altında önce gelen birimi ve hangi aşamaya kadar ilerlemesi gerektiğini seçin: <strong>Completed</strong>, <strong>Approved</strong>, <strong>Merged</strong> ya da <strong>Deployed</strong>.",
+      "<strong>Save</strong>’i seçin."
+    ]
+  },
+  "workflow": {
+    "title": "İş akışını kurun",
+    "steps": [
+      "<strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong>’u açın ve bir şablon seçin. <strong>CTO Software Factory</strong> tüm denetim adımlarını içerir. <strong>Quick Bugfix</strong> daha kısadır. <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> ya da <strong>Blank</strong> ile de başlayabilirsiniz.",
+      "İlk adımı seçin ve <strong>Agent</strong> altında CTO’nuzu seçin.",
+      "Her kodlama oturumu adımını seçin ve <strong>Model</strong>, <strong>Fallback</strong> ve <strong>Effort</strong> değerlerini kontrol edin. İnceleme adımında <strong>Use a different model family from</strong> alanını yazara ayarlı bırakın.",
+      "İş akışına bir <strong>Workflow name</strong> verin, <strong>Save</strong>’i, sonra <strong>Publish</strong>’i seçin. Yayımlamak bu sürümü sabitler; sonraki düzenlemeler yeni bir sürüm olur.",
+      "<strong>Install</strong>’ı seçin.",
+      "Çalıştırmaların kendiliğinden başlamasını istiyorsanız <strong>Authorise unattended runs as me</strong>’yi seçin. Bu durumda sizin erişiminizle hareket ederler. <strong>Revoke authorisation</strong> bunu durdurur.",
+      "İş akışının hangi proje, pano ve görev türü için olduğunu seçin, sonra <strong>Bind workflow</strong>’a basın."
+    ],
+    "after": [
+      "Kaydetmek ya da yayımlamak hiçbir şey başlatmaz. Birinin CTO’ya atadığı bir sonraki uygun görev bir çalıştırma başlatır."
+    ]
+  },
+  "steps": {
+    "title": "Adımları değiştirin",
+    "text": [
+      "Adımları tuvalde ekleyin, kaldırın ve bağlayın. En çok kullanacağınız türler şunlardır:"
+    ],
+    "terms": [
+      {
+        "term": "Trigger (Tetikleyici)",
+        "meaning": "Bir çalıştırmayı başlatan şey: elle, atanan ya da oluşturulan bir görev, bir görevin bir sütuna girmesi, bir pull request olayı, bir hata uyarısı ya da bir zamanlama. Zamanlamalar UTC kullanır."
+      },
+      {
+        "term": "T3 session (T3 oturumu)",
+        "meaning": "Bir bilgisayardaki kodlama oturumu. Yazma, inceleme ya da test gibi senaryosunu ve modellerini seçin."
+      },
+      {
+        "term": "Gate (Kapı)",
+        "meaning": "Yalnızca kaydedilmiş sonuçlar izin verdiğinde devam eder; örneğin pull request’in kontrolleri geçtiğinde."
+      },
+      {
+        "term": "Human approval (İnsan onayı)",
+        "meaning": "Durur ve bir kişiye sorar."
+      },
+      {
+        "term": "Board action (Pano işlemi)",
+        "meaning": "Görevi değiştirir; örneğin onu bir sütuna taşır."
+      },
+      {
+        "term": "Notify (Bildirim)",
+        "meaning": "Projenin sohbetine ya da sahibine bir mesaj gönderir."
+      },
+      {
+        "term": "Monitor progress (İlerlemeyi izle)",
+        "meaning": "Uzun bir oturuma belirli aralıklarla bakar ve durursa ya da konudan saparsa sorumlu ajana haber verir. Hiçbir şeyi onaylayamaz, durduramaz ya da birleştiremez."
+      },
+      {
+        "term": "Hold (Beklet)",
+        "meaning": "Otomatik kısmı sonlandırır ve bir sonraki kararı bir kişiye bırakır."
+      }
+    ]
+  },
+  "done": {
+    "title": "İş akışının görevi taşımasına izin verin",
+    "text": [
+      "Şablonlar iş onaylandığında sona erer ve görevi bulunduğu sütunda bırakır. İş akışının görevi taşımasını istiyorsanız:"
+    ],
+    "steps": [
+      "Onaydan sonra bir <strong>Classify</strong> adımı ekleyin ve <strong>Use live board columns</strong>’u açın. Sonuç belirsizse görev olduğu yerde kalır.",
+      "Ondan sonra bir <strong>Board action</strong> adımı ekleyin ve <strong>Move ticket to column</strong>’u seçin.",
+      "Yeni sürümü kaydedin ve yayımlayın."
+    ],
+    "after": [
+      "Görevde işaretlenmemiş kontroller varken Tamamlandı’ya taşınması reddedilir ve çalıştırma bunları listeler. Adımda <strong>Allow Done with unchecked Evals</strong>’i işaretlerseniz, <strong>Reason to post on the ticket</strong> alanını da doldurmanız gerekir; gerekçe göreve yorum olarak eklenir. Bu, iş akışları için geçerlidir; kontroller işaretlenmemiş olsa bile görevi yine elle taşıyabilirsiniz. Canlı siteyi denetleyen kontroller görevi herkes için, geçene kadar Tamamlandı’nın dışında tutar."
+    ]
+  },
+  "computers": {
+    "title": "Bilgisayarları seçin",
+    "steps": [
+      "<strong>Dev</strong> → <strong>Machines</strong>’i açın. <strong>Team machines</strong> ekibin görevleri için oradadır. Kişisel bir bilgisayar, yalnızca sahibi ödünç verdiğinde görev alır.",
+      "Bir makineyi açın ve <strong>Sessions at once</strong> ile çalışabileceği saatleri ayarlayın. Nessie bu sayıdan fazla oturum asla başlatmaz.",
+      "Kendi bilgisayarınızı ödünç vermek için <strong>Lend to the team</strong>’i seçin. İstediğiniz zaman geri alabilirsiniz."
+    ],
+    "after": [
+      "Her çalıştırma kendi dalında, kendi Git çalışma ağacında çalışır. İncelemeler, yayımlanan tam commit’in ayrı bir kopyasını kullanır. Her bilgisayardaki sandbox ve izin ayarları yine geçerlidir; bir oturum daha fazlasına ihtiyaç duyduğunda sahibine sorulur. Bkz. <computers>Bilgisayarlar</computers>.",
+      "Ekibiniz <strong>Builderella</strong> çalıştırıyorsa, Machines sayfasındaki <strong>Builds</strong> altında bağlayın. Derlemeler ve testler o filo üzerinde çalışır ve sonuçları görevde görünür. Bağlamazsanız, oturumun kendi bilgisayarında ya da deponuzun CI’ında çalışırlar."
+    ]
+  },
+  "models": {
+    "title": "Modelleri seçin",
+    "steps": [
+      "<strong>Dev</strong> → <strong>Model preferences</strong>’i açın. <strong>Available models</strong>, bağlı bilgisayarlarınızın sunduklarını listeler.",
+      "Öncelik tablosunda her satır için bir model, bir iş türü ve bir çaba seçin; ilk tercih en üstte olur. İş türleri arasında Standard coding, Complex coding and architecture, Tiny jobs, UI design ve Review bulunur.",
+      "Bir satırın ne zaman geçerli olacağını <strong>Good for</strong> ile belirtin. Değişiklikler yaptıkça kaydedilir. <strong>Prompt preview</strong>, ajanlara ne söylendiğini gösterir."
+    ],
+    "after": [
+      "Liste tüm ekip için geçerlidir. Bir iş akışı adımında seçilen model önce gelir. Bkz. <models>Model tercihleri</models>."
+    ]
+  },
+  "run": {
+    "title": "İlk görevi çalıştırın",
+    "steps": [
+      "İki ya da üç kontrolü olan küçük bir hata seçin ve CTO’ya atayın.",
+      "<strong>Dev</strong> → <strong>Work</strong>’ü açın. Görev, aşamasını, bilgisayarı, oturumları ve pull request’i gösterir.",
+      "Sizi gerektiren diye işaretlenmiş her şeye yanıt verin, örneğin bir izin isteğine.",
+      "İş sizin için hazır olduğunda istek, bir çalıştırma bağlantısıyla birlikte asistanınızla olan sohbetinize gelir. Değişikliği staging’de deneyin, sonra <strong>Approve</strong> ya da <strong>Request changes</strong>’i seçin."
+    ],
+    "after": [
+      "İstenen değişiklikler aynı yazara döner. Üç turdan sonra hâlâ geçmezse çalıştırma <strong>Needs a decision</strong> aşamasında durur. Yeni bir commit önceki inceleme ve onayı temizler; bu yüzden size yeniden sorulur."
+    ]
+  },
+  "stop": {
+    "title": "Duraklatın, durdurun ya da tutun",
+    "items": [
+      "<strong>Pause</strong>, <strong>Resume</strong> ve <strong>Cancel run</strong>, tek bir görevin çalıştırmasını denetler. <strong>Retry failed steps</strong>, başarısız olunan yerden yeniden dener.",
+      "Görevi kendinize yeniden atamak, onu CTO’dan alır. Dal ve commit’leri kalır.",
+      "Bir makinede <strong>Pause all work</strong>, o makinedeki her oturumu durdurur.",
+      "<strong>Hold merge</strong> yorumu, biri <strong>Release merge hold</strong> yazana kadar bir görevi Tamamlandı’nın dışında tutar."
+    ]
+  },
+  "words": {
+    "title": "Sözcüklerin anlamı",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "Geliştirme işini yöneten ajan. Siz oluşturursunuz ve istediğiniz adı verebilirsiniz."
+      },
+      {
+        "term": "Kontrol (Eval)",
+        "meaning": "Bir görevde sonucun doğru olup olmadığını söyleyen, işaretlenebilir madde."
+      },
+      {
+        "term": "Workflow (İş akışı)",
+        "meaning": "Bir görevin geçtiği adımlar ve her birinde kimin karar verdiği."
+      },
+      {
+        "term": "Run (Çalıştırma)",
+        "meaning": "Bir görevin bir iş akışındaki yolculuğu. Yeni bir sürüm yayımlasanız bile başladığı sürümü korur."
+      },
+      {
+        "term": "Writer, reviewer and tester (Yazar, inceleyici ve test eden)",
+        "meaning": "Her biri tek bir işi olan kodlama oturumları. Test eden, değişikliği yazan oturum olamaz."
+      },
+      {
+        "term": "Worktree (Çalışma ağacı)",
+        "meaning": "Bir deponun ayrı bir çalışma kopyası; böylece aynı bilgisayarda birden fazla görev aynı anda yürütülebilir."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Kendi bilgisayarlarınızdan birini Nessie’ye bağlayan uygulama."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Derlemeleri ve testleri kendi makinelerinize dağıtan isteğe bağlı bir derleme hizmeti."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bilmenizde yarar var",
+    "items": [
+      "Her ekibin kendi projeleri, iş akışları, model tercihleri ve bilgisayarları vardır. Biri paylaşmadıkça ekipler arasında hiçbir şey paylaşılmaz.",
+      "Kimin birleştirebileceği, deponuzun kuralları ve CTO’ya verdiğiniz teslim talimatlarıyla belirlenir. Nessie, dal korumasını aşmaz.",
+      "Staging kontrolü, staging’in bildirdiği sürümü onaylanmakta olan sürümle karşılaştırır. Çalışma alanınızın teslim politikasında bir staging adresi gerekir; staging siteniz yoksa adımı kaldırın.",
+      "Bir yayımdan sonra canlı kontrol başarısız olursa görev, gerekçesiyle birlikte <strong>Devam ediyor</strong>’a döner. Yeni bir yayımdan sonra <strong>Check again</strong>’i seçin.",
+      "İş akışları barındırılan Nessie üzerinde çalışır. Makinelerinize yalnızca Nessie Computer uygulamasını kurarsınız. Nessie platformunun kendisini kendi altyapınızda çalıştırmak ayrı bir kurumsal düzenlemedir."
+    ]
+  }
+}

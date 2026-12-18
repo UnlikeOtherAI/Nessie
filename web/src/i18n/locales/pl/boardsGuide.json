@@ -148,7 +148,8 @@
       "Zaznacz sprawdzenie, gdy praca je spełnia. Wszystko zapisuje się w miarę zmian."
     ],
     "after": [
-      "Sprawdzenia nigdy nie przenoszą zgłoszenia: możesz przenieść je do Gotowe, mając niezaznaczone sprawdzenia. Wybór linku do dokumentu otwiera go w Dokumentach, gdzie można pobrać plik; link nikomu nie daje dostępu do dokumentu, którego wcześniej nie mógł otworzyć."
+      "Sprawdzenia nigdy nie przenoszą zgłoszenia: możesz przenieść je do Gotowe, mając niezaznaczone sprawdzenia. Wybór linku do dokumentu otwiera go w Dokumentach, gdzie można pobrać plik; link nikomu nie daje dostępu do dokumentu, którego wcześniej nie mógł otworzyć.",
+      "Przepływ pracy jest surowszy. Nie może przenieść zgłoszenia do Gotowe, dopóki jakieś sprawdzenie jest niezaznaczone, chyba że w przepływie pracy na to zezwolono z podaniem powodu, który zostaje zapisany w zgłoszeniu. Sprawdzenia kontrolujące działającą stronę, trzymają zgłoszenie poza Gotowe dla wszystkich, dopóki nie przejdą."
     ]
   },
   "finish": {

@@ -62,8 +62,8 @@
         "crm": {
           "label": "CRM ja kliendikanalid"
         },
-        "development": {
-          "label": "Tarkvaraarendus"
+        "softwareFactory": {
+          "label": "Tarkvaratehas"
         },
         "projectManagement": {
           "label": "Projektijuhtimine"
@@ -143,7 +143,7 @@
       "title": "Lahendused",
       "sales": "Müügiosakond",
       "crm": "CRM ja kliendikanalid",
-      "development": "Tarkvaraarendus",
+      "softwareFactory": "Tarkvaratehas",
       "projectManagement": "Projektijuhtimine",
       "localAi": "Oma tehisintellekti mudelid",
       "marketing": "Sotsiaalmeedia ja kampaaniad",
@@ -203,5 +203,6 @@
     "title": "Seda lehte siin ei ole.",
     "lede": "Aadress on võib-olla muutunud või pole seda kunagi olnudki. Allpool on lehed, mis on olemas.",
     "home": "Avaleht"
-  }
+  },
+  "softwareFactoryLink": "See on osa <factory>tarkvaratehasest</factory>, kus projektid, piletid, töövood, agendid, mudelid ja arvutid töötavad koos."
 }

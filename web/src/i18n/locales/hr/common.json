@@ -62,8 +62,8 @@
         "crm": {
           "label": "CRM i kanali za kupce"
         },
-        "development": {
-          "label": "Razvoj softvera"
+        "softwareFactory": {
+          "label": "Softverska tvornica"
         },
         "projectManagement": {
           "label": "Upravljanje projektima"
@@ -143,7 +143,7 @@
       "title": "Rješenja",
       "sales": "Prodajni odjel",
       "crm": "CRM i kanali za kupce",
-      "development": "Razvoj softvera",
+      "softwareFactory": "Softverska tvornica",
       "projectManagement": "Upravljanje projektima",
       "localAi": "Vlastiti AI modeli",
       "marketing": "Društvene mreže i kampanje",
@@ -203,5 +203,6 @@
     "title": "Ta stranica nije ovdje.",
     "lede": "Adresa se možda promijenila ili nikada nije postojala. Evo stranica koje postoje.",
     "home": "Početna stranica"
-  }
+  },
+  "softwareFactoryLink": "Ovo je dio <factory>softverske tvornice</factory>, u kojoj projekti, zadaci, tijekovi rada, agenti, modeli i računala zajedno rade."
 }

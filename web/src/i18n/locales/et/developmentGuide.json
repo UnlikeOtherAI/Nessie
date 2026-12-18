@@ -220,7 +220,7 @@
       "<strong>Iga meeskond on iseseisev.</strong> Ühele meeskonnale ühendatud arvuti ei ilmu kunagi teises, isegi samale inimesele.",
       "<strong>Jälgimine ei käivita midagi.</strong> Ava seanss, et kontrollida selle olekut. Kui arvuti ei vasta, oota enne sisendi saatmist ühenduse taastumist. Kui seanss seda pakub ja soovid selle lõpetada, kasuta valikut <strong>Close</strong>."
     ],
-    "more": "Piletite, masinate ja T3 Code'i jälgimise kohta vaata <dev>Dev</dev>. Selle kohta, kuidas Nessie Computer hoiab masina turvalisena, vaata <computers>Nessie Computer</computers>. Paigaldamiseks vaata <setup>Nessie Computeri seadistamine</setup>. Laiemat pilti lugege <article>Tarkvaraarendus Nessiega</article>."
+    "more": "Piletite, masinate ja T3 Code'i jälgimise kohta vaata <dev>Dev</dev>. Selle kohta, kuidas Nessie Computer hoiab masina turvalisena, vaata <computers>Nessie Computer</computers>. Paigaldamiseks vaata <setup>Nessie Computeri seadistamine</setup>."
   },
   "figures": {
     "session": {

@@ -14,7 +14,7 @@ import { Wave } from '../home/wave'
 import { fill, useCopy, useNamespaces } from '../i18n/catalog'
 import { useLocale } from '../i18n/locale-context'
 import { DocsSidebar } from './docs-sidebar'
-import type { Page, PageCopy } from './registry'
+import type { Page, PageCopy } from './page'
 
 /**
  * A page is a place, so its tab and its description are part of it. The

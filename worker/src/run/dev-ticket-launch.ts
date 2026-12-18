@@ -77,7 +77,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     })
     if (!assignment.startedByUserId) throw new Error('Workflow assignment needs a responsible person.')
     const unit = await prisma.workUnit.findFirst({ where: {
-      id: input.workUnitId, repository: canonicalRepository, workspace: input.t3ProjectId,
+      id: input.workUnitId, repository: canonicalRepository,
+      OR: [{ workspace: '' }, { workspace: input.t3ProjectId }],
       run: { taskId, delegatedActorId: assignment.startedByUserId, status: { in: ['running', 'waiting'] },
         installation: { revokedAt: null }, revision: { definition: { organizationId, teamId } } },
     } })

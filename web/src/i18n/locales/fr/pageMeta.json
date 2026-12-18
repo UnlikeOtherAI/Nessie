@@ -207,10 +207,15 @@
       "title": "Des documents partagés dans lesquels vos agents peuvent travailler",
       "summary": "Un espace commun pour les documents, spreadsheets et fichiers de l’équipe, où les agents lisent et écrivent selon les mêmes règles d’accès que vous."
     },
-    "development": {
-      "navLabel": "Développement logiciel",
-      "title": "Développer des logiciels avec un agent CTO et vos ordinateurs",
-      "summary": "Un agent rédige les tickets et les développe sur vos machines via T3 Code ou Nessie Computer, et Dev suit chaque ticket, ceux qui vous attendent en premier."
+    "softwareFactory": {
+      "navLabel": "Atelier logiciel",
+      "title": "Atelier logiciel",
+      "summary": "Un agent CTO et son équipe prennent en charge environ 90 % du travail de votre équipe de développement. Vos développeurs font la part créative et apprennent aux agents votre façon de faire les choses."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Atelier logiciel",
+      "title": "Mettre en place un atelier logiciel",
+      "summary": "Connectez un projet, des tickets, un flux de travail, des agents, des modèles et des ordinateurs pour qu’un ticket aille de son attribution à une version vérifiée, que vous approuvez en cours de route."
     },
     "developmentGuide": {
       "navLabel": "Développement",

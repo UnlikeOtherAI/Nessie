@@ -220,7 +220,7 @@
       "<strong>Elk team staat op zichzelf.</strong> Een computer die aan één team is gekoppeld, verschijnt nooit in een ander, zelfs niet voor dezelfde persoon.",
       "<strong>Kijken start niets.</strong> Open de sessie om de status te controleren. Antwoordt de computer niet, wacht dan tot hij opnieuw verbinding maakt voordat je invoer verstuurt. Gebruik <strong>Sluiten</strong> als de sessie dit biedt en je de sessie wilt beëindigen."
     ],
-    "more": "Voor het volgen van tickets, machines en T3 Code, zie <dev>Dev</dev>. Voor hoe Nessie Computer een machine veilig houdt, zie <computers>Nessie Computer</computers>. Voor de installatie, zie <setup>Nessie Computer instellen</setup>. Voor het grotere plaatje, lees <article>Softwareontwikkeling met Nessie</article>."
+    "more": "Voor het volgen van tickets, machines en T3 Code, zie <dev>Dev</dev>. Voor hoe Nessie Computer een machine veilig houdt, zie <computers>Nessie Computer</computers>. Voor de installatie, zie <setup>Nessie Computer instellen</setup>."
   },
   "figures": {
     "session": {

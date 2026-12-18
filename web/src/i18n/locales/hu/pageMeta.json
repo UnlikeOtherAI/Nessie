@@ -207,10 +207,15 @@
       "title": "Megosztott dokumentumok, amelyeken az ügynökei is dolgozhatnak",
       "summary": "Egy hely a csapat dokumentumainak, spreadsheetjeinek és fájljainak, ahol az ügynökök Ön mellett, ugyanazon hozzáférési szabályok szerint olvasnak és írnak."
     },
-    "development": {
-      "navLabel": "Szoftverfejlesztés",
-      "title": "Szoftverfejlesztés CTO-ügynökkel és saját számítógépekkel",
-      "summary": "Egy ügynök megírja a jegyeket, és a saját gépein fejleszti őket a T3 Code-on vagy a Nessie Computeren keresztül, a Dev pedig minden jegyet követ, elöl az Önre várókat."
+    "softwareFactory": {
+      "navLabel": "Software Factory",
+      "title": "Software Factory",
+      "summary": "A CTO-ügynök és a csapata átveszi a fejlesztőcsapata munkájának körülbelül 90%-át. Az Ön fejlesztői végzik a kreatív részt, és megtanítják az ügynököknek, hogyan szeretné, hogy a dolgok történjenek."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Software Factory",
+      "title": "Software Factory beállítása",
+      "summary": "Kössön össze egy projektet, jegyeket, munkafolyamatot, ügynököket, modelleket és gépeket úgy, hogy a jegy a hozzárendeléstől az ellenőrzött kiadásig jusson, és Ön az út során jóváhagyja."
     },
     "developmentGuide": {
       "navLabel": "Fejlesztés",

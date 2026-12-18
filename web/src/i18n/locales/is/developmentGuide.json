@@ -220,7 +220,7 @@
       "<strong>Hvert teymi stendur eitt.</strong> Tölva tengd einu teymi birtist aldrei í öðru, jafnvel ekki fyrir sama aðila.",
       "<strong>Watching does not start anything.</strong> Opnaðu lotuna til að athuga stöðu hennar. Ef tölvan svarar ekki skaltu bíða eftir að hún tengist aftur áður en þú sendir inntak. Notaðu <strong>Close</strong> ef lotan býður upp á það og þú vilt ljúka henni."
     ],
-    "more": "Um eftirfylgni með verkmiðum, vélum og T3 Code, sjá <dev>Dev</dev>. Um hvernig Nessie Computer heldur vél öruggri, sjá <computers>Nessie Computer</computers>. Til að setja það upp, sjá <setup>Settu upp Nessie Computer</setup>. Fyrir stærri myndina, lestu <article>Hugbúnaðarþróun með Nessie</article>."
+    "more": "Um eftirfylgni með verkmiðum, vélum og T3 Code, sjá <dev>Dev</dev>. Um hvernig Nessie Computer heldur vél öruggri, sjá <computers>Nessie Computer</computers>. Til að setja það upp, sjá <setup>Settu upp Nessie Computer</setup>."
   },
   "figures": {
     "session": {

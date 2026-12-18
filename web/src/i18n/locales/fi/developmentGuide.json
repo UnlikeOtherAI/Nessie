@@ -220,7 +220,7 @@
       "<strong>Jokainen tiimi on itsenäinen.</strong> Yhteen tiimiin yhdistetty kone ei koskaan näy toisessa, ei edes samalle henkilölle.",
       "<strong>Katsominen ei aloita mitään.</strong> Avaa istunto ja tarkista sen tila. Jos tietokone ei vastaa, odota, että se muodostaa yhteyden uudelleen, ennen kuin lähetät syötteen. Valitse <strong>Sulje</strong>, jos istunto tarjoaa sen ja haluat lopettaa istunnon."
     ],
-    "more": "Tikettien, koneiden ja T3 Coden seuraamisesta katso <dev>Dev</dev>. Siitä, miten Nessie Computer pitää koneen turvallisena, katso <computers>Nessie Computer</computers>. Asentamisesta katso <setup>Nessie Computerin asentaminen</setup>. Laajempaa kuvaa varten lue <article>Ohjelmistokehitys Nessiellä</article>."
+    "more": "Tikettien, koneiden ja T3 Coden seuraamisesta katso <dev>Dev</dev>. Siitä, miten Nessie Computer pitää koneen turvallisena, katso <computers>Nessie Computer</computers>. Asentamisesta katso <setup>Nessie Computerin asentaminen</setup>."
   },
   "figures": {
     "session": {
