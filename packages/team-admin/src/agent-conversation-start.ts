@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+import { stableStringify } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { buildViewerThreadWhere, type PrismaLike } from './agent-conversation-access.js'
@@ -13,6 +15,10 @@ const REUSE_BATCHES = [10, 100, 1000] as const
 
 export type StartAgentConversationOutcome =
   | { kind: 'created'; thread: { id: string; channelId: string; title: string } }
+  /** The caller must still post the keyed message. Its first attempt may have stopped here. */
+  | { kind: 'replayed'; thread: { id: string; channelId: string; title: string } }
+  | { kind: 'client_message_id_reused' }
+  | { kind: 'thread_not_found' }
   /**
    * The unnamed conversation this person already has here, still empty. A
    * bare start is answered with it instead of stacking a second empty thread,
@@ -28,26 +34,59 @@ export type StartAgentConversationOutcome =
   /** The named channel: not visible, archived, or the agent is not bound to it. */
   | { kind: 'channel_not_allowed' }
 
-/** Open a thread in an entitled room; the caller writes the opener and claims its run. */
+type StartAgentConversationInput = {
+  agentId: string
+  sourceActor?: AuthorizedActionContext
+  channelId?: string | undefined
+  /** Used for naming and identifying the opener. The caller writes the actual message. */
+  message?: string | undefined
+  /** The person's send key. The machine tool owns its own transaction and receipt. */
+  clientMessageId?: string | undefined
+  organizationId: string
+  startedByUserId: string
+  teamId: string
+  title?: string | undefined
+}
+
+const openingRequest = (input: StartAgentConversationInput) => {
+  if (!input.message || !input.clientMessageId) return null
+  return {
+    // PostgreSQL UUIDs compare case-insensitively. The opaque send key does not.
+    key: {
+      userId: input.startedByUserId.toLowerCase(),
+      teamId: input.teamId.toLowerCase(),
+      agentId: input.agentId.toLowerCase(),
+      clientMessageId: input.clientMessageId,
+    },
+    // Omitting a room is distinct from naming the room the server would choose.
+    inputHash: createHash('sha256').update(stableStringify({
+      channelId: input.channelId ?? null, title: input.title?.trim() || null, message: input.message,
+    })).digest('hex'),
+  }
+}
+
+/** Commit a keyed opener's thread and receipt together. The caller then posts the message. */
 export const startAgentConversation = async (
   prisma: PrismaLike,
-  input: {
-    agentId: string
-    sourceActor?: AuthorizedActionContext
-    channelId?: string | undefined
-    /**
-     * Used only to derive a title when none was given; never written as a
-     * message. The design doc leaves it off this signature, but the title rule
-     * lives here and both doors would otherwise re-implement it.
-     */
-    message?: string | undefined
-    organizationId: string
-    startedByUserId: string
-    /** The selected team: only its rooms can hold the conversation. */
-    teamId: string
-    title?: string | undefined
-  },
+  input: StartAgentConversationInput,
 ): Promise<StartAgentConversationOutcome> => {
+  const opener = openingRequest(input)
+  return opener && '$transaction' in prisma
+    ? prisma.$transaction(tx => openConversation(tx, input, opener))
+    : openConversation(prisma, input, opener)
+}
+
+const openConversation = async (
+  prisma: PrismaLike,
+  input: StartAgentConversationInput,
+  opener: ReturnType<typeof openingRequest>,
+): Promise<StartAgentConversationOutcome> => {
+  if (opener) {
+    // Serialize across replicas before checking current access and choosing a room.
+    const lock = `agent-conversation-start:${stableStringify(opener.key)}`
+    await prisma.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lock}, 0))`
+  }
+
   const agent = await prisma.agent.findFirst({
     where: {
       id: input.agentId,
@@ -60,6 +99,30 @@ export const startAgentConversation = async (
     agentId: input.agentId, sourceActor: input.sourceActor,
     organizationId: input.organizationId, teamId: input.teamId, userId: input.startedByUserId,
   })) return { kind: 'agent_not_found' }
+
+  // A retry must never resolve today's default, even when the original room is gone.
+  if (opener) {
+    const { key, inputHash } = opener
+    const receipt = await prisma.agentConversationStartReceipt.findUnique({
+      where: { userId_teamId_agentId_clientMessageId: key },
+      select: { channelId: true, threadId: true, inputHash: true },
+    })
+    if (receipt) {
+      if (!receipt.threadId || !await resolveNamedRoom(prisma, { ...input, channelId: receipt.channelId })) {
+        return { kind: 'thread_not_found' }
+      }
+      const thread = await prisma.thread.findFirst({
+        where: {
+          id: receipt.threadId, channelId: receipt.channelId, agentId: key.agentId, startedByUserId: key.userId,
+          ...buildViewerThreadWhere(key.userId, input.organizationId, key.teamId),
+        },
+        select: { id: true, channelId: true, title: true },
+      })
+      if (!thread) return { kind: 'thread_not_found' }
+      if (receipt.inputHash !== inputHash) return { kind: 'client_message_id_reused' }
+      return { kind: 'replayed', thread: { ...thread, title: thread.title ?? DEFAULT_CONVERSATION_TITLE } }
+    }
+  }
 
   const channelId = input.channelId
     ? await resolveNamedRoom(prisma, { ...input, channelId: input.channelId })
@@ -102,6 +165,8 @@ export const startAgentConversation = async (
           channelId,
           startedByUserId: input.startedByUserId,
           title: null,
+          // A keyed send may still be between its reservation and its first message.
+          conversationStartReceipt: null,
           AND: [notWorkspaceThreadWhere, { NOT: reportedIntoThreadWhere() },
             ...(after ? [{ OR: [{ createdAt: { lt: after.createdAt } },
               { createdAt: after.createdAt, id: { lt: after.id } }] }] : [])],
@@ -127,6 +192,11 @@ export const startAgentConversation = async (
     },
     select: { id: true, channelId: true },
   })
+  if (opener) {
+    await prisma.agentConversationStartReceipt.create({
+      data: { ...opener.key, inputHash: opener.inputHash, channelId, threadId: thread.id },
+    })
+  }
   // The outcome carries the *displayed* name, the same projection the record
   // makes, so a caller announcing what it just opened need not know the marker.
   return { kind: 'created', thread: { ...thread, title: title ?? DEFAULT_CONVERSATION_TITLE } }
