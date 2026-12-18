@@ -77,6 +77,8 @@ export type MarkdownEditorProps = {
    * written as `![alt](/api/attachments/<id>)`.
    */
   onUploadImage?: MarkdownImageUpload
+  /** One increment per batch and one decrement after its placeholders settle. */
+  onUploadBatchChange?: (delta: 1 | -1) => void
   /** Edit a selected picture's link, play button and description, or remove it. */
   pictureControls?: boolean
   /** Show a paragraph containing only a Documents link as a removable card. */
@@ -110,6 +112,7 @@ export const MarkdownEditor = ({
   editorRef: exposeEditor,
   onChange,
   onSubmitShortcut,
+  onUploadBatchChange,
   onUploadImage,
   pictureControls = false,
   placeholder,
@@ -135,14 +138,16 @@ export const MarkdownEditor = ({
   const startUploads = (files: File[], pos?: number) => {
     const editor = editorRef.current
     const upload = onUploadRef.current
-    if (!editor || !upload || files.length === 0) return
+    if (!editor?.isEditable || !upload || files.length === 0) return
     setFailures([])
-    insertImageUploads(editor, files, {
+    onUploadBatchChange?.(1)
+    const uploads = insertImageUploads(editor, files, {
       onFailure: (failure) => setFailures((current) => [...current, failure]),
       pos,
       store,
       upload,
     })
+    void Promise.allSettled(uploads).then(() => onUploadBatchChange?.(-1))
   }
   const startUploadsRef = useRef(startUploads)
   startUploadsRef.current = startUploads

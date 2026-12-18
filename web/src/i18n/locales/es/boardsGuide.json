@@ -93,6 +93,7 @@
       "Elige <strong>Crear tarea</strong>. El ticket aparece en la primera columna del tablero."
     ],
     "after": [
+      "En el iPhone o iPad, pega una captura de pantalla en la descripción o elige una foto de la fototeca.",
       "Si cierras el diálogo antes de crear el ticket, tu borrador se guarda para la próxima vez."
     ]
   },
