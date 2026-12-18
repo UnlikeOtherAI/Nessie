@@ -7,6 +7,9 @@ import { leaseTestPrisma, seedLeaseWorld } from '../../packages/executor-manage/
 import { canonicalExecutorPayload, reportExecutorHeartbeat, setT3SessionList } from '@nessie/executor-manage'
 import type { T3SessionsReport } from '@nessie/schemas'
 import { encryptExecutorCommandJson, executorCommandDigest } from '../../packages/executor-manage/src/executor-command-codec.js'
+import { commsSourceFixture } from '../../packages/team-admin/test/comms-source-fixture.js'
+import { devThreadOrganizeTools } from '../src/mcp/tools/dev-thread-organize.js'
+import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { registerDevMachineRoutes } from '../src/routes/dev-machines.js'
 import { registerDevPlacementRoutes } from '../src/routes/dev-placement.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -74,8 +77,8 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
       machinePublicKey: keys.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'),
     } })
     let lastHeartbeat = +at
-    const heartbeat = (t3Sessions: T3SessionsReport) => {
-      lastHeartbeat = Math.max(Date.now(), lastHeartbeat + 1)
+    const heartbeat = (t3Sessions: T3SessionsReport, repeat = false) => {
+      if (!repeat) lastHeartbeat = Math.max(Date.now(), lastHeartbeat + 1)
       const payload = { executorId: world.executorId, connectionEpoch: machine.activeConnectionEpoch.toString(),
         observedAt: new Date(lastHeartbeat).toISOString(), t3Sessions }
       const signature = sign(null, Buffer.from(canonicalExecutorPayload('nessie.executor.daemon.heartbeat.v1', payload)),
@@ -96,10 +99,41 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
       assert.deepEqual(command?.input, { action: 'pin' })
       const observedAt = new Date().toISOString()
       const row = { ...snapshot.rows[0]!, pinned: true, pinnedAt: observedAt }
-      await heartbeat({ ...previous, organized: { id: command!.id, result: { ok: true, observedAt, row } } })
+      await heartbeat({ ...previous, organized: { id: command!.id, result: { ok: true, observedAt, row } } }, true)
       assert.deepEqual(await pending, { ok: true, observedAt,
         row: { ...row, canOrganize: true, supportsGroups: false, supportsArchive: false, ticketHold: null } })
     } finally { await pending }
+
+    const consumed = await prisma.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId: world.executorId } })
+    assert.equal(consumed.organizeId, null)
+    assert.equal(consumed.organizeRequest, null)
+    assert.equal(consumed.organizeResult, null)
+    assert.equal(consumed.organizeExpiresAt, null)
+
+    const needsGroups = { ...withoutGroups, groupsAvailability: 'disabled' }
+    await prisma.executorT3SessionFeed.update({ where: { executorId: world.executorId }, data: {
+      digest: executorCommandDigest(needsGroups),
+      ciphertext: encryptExecutorCommandJson(deps.encryptionKeyRing, { key: feed.key, snapshot: needsGroups }),
+    } })
+    assert.deepEqual((await organize()).json().data, { ok: false, code: 'groups_disabled' })
+
+    const revoked = app.inject({ url: url + '/t3-sessions/local-thread/organize', method: 'POST',
+      payload: { action: 'pin' } }).then(response => response.json().data)
+    try {
+      for (let attempt = 0; attempt < 100; attempt++) {
+        if (await prisma.executorT3SessionFeed.count({ where: { executorId: world.executorId, organizeId: { not: null } } }))
+          break
+        await delay(25)
+      }
+      await prisma.teamMember.deleteMany({ where: { teamId, userId: world.adminId } })
+      const reply = await heartbeat({ key: feed.key, digest: executorCommandDigest(needsGroups) })
+      assert.equal(reply.t3SessionsRequest?.organize, undefined)
+      assert.deepEqual(await revoked, { ok: false, code: 'denied' })
+    } finally {
+      await prisma.teamMember.upsert({ where: { teamId_userId: { teamId, userId: world.adminId } },
+        create: { teamId, userId: world.adminId, role: 'owner' }, update: {} })
+      await revoked
+    }
 
     actor = world.memberContext
     assert.deepEqual((await organize()).json().data, { ok: false, code: 'gone' })
@@ -118,4 +152,34 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
     await world.cleanup()
     await prisma.$disconnect()
   }
+})
+
+dbTest('coding-sessions MCP organizes as the admitted UOA member and requires execute scope', async t => {
+  const fixture = await commsSourceFixture(t)
+  const { prisma, org, team, people, deps } = fixture
+  const { actor, raw } = await fixture.identity(0)
+  const owner = people[0]!
+  const at = new Date()
+  const machine = await prisma.executor.create({ data: { organizationId: org.id, pairingOwnerUserId: owner.id,
+    pairingTeamId: team.id, label: 'MCP fixture computer', scopeKind: 'private', status: 'online', lastSeenAt: at,
+    t3ConnectObservedAt: at } })
+  const encryption = 'organize-mcp-fixture'
+  try {
+    assert.equal(await setT3SessionList(prisma, actor, machine.id, true), true)
+    const feed = await prisma.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId: machine.id } })
+    const snapshot = { environmentId: randomUUID(), more: false, supportsOrganize: true, supportsGroups: false,
+      rows: [{ id: 'fixture-thread', title: 'MCP', running: false, updatedAt: at.toISOString() }] }
+    await prisma.executorT3SessionFeed.update({ where: { executorId: machine.id }, data: {
+      digest: executorCommandDigest(snapshot), ciphertext: encryptExecutorCommandJson(encryption, { key: feed.key, snapshot }),
+    } })
+    const context = { prisma, actorContext: raw, humanAuthority: deps.humanAuthority, encryptionKeyRing: encryption,
+      taskVisibilityFor: () => ({}), personDisplays: {}, scopes: ['coding_sessions_execute'] } as unknown as McpToolContext
+    const tool = devThreadOrganizeTools().find(item => item.name === 'nessie_dev_thread_group')!
+    const input = { target: { executorId: machine.id, threadId: 'fixture-thread' }, change: { action: 'ungroup' } }
+    assert.equal(tool.requiredScope, 'coding_sessions_execute')
+    await assert.rejects(() => tool.run({ ...context, scopes: ['coding_sessions_read'] }, input))
+    const result = await tool.run(context, input)
+    assert.deepEqual(result, { ok: false, code: 'groups_unsupported',
+      message: "Thread Groups are unsupported by this computer's T3 Code version." })
+  } finally { await prisma.executor.delete({ where: { id: machine.id } }) }
 })

@@ -2,7 +2,7 @@ import { useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { T3ThreadGroupNameSchema, type DevSessionOrganize,
   type T3ThreadGroup, type T3ThreadOrganize, type T3ThreadOrganizeResult } from '@nessie/schemas'
-import { useT3OrganizeMutation, type T3OrganizeTarget } from '../../../facades/executors/t3-organize'
+import { useT3OrganizeMutation, useT3OrganizePending, type T3OrganizeTarget } from '../../../facades/executors/t3-organize'
 import { foldGroupName } from '../../../lib/t3-thread-groups'
 import { localTimeZone, t3SnoozeChoices } from '../../../lib/local-datetime'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
@@ -22,7 +22,8 @@ export type T3OrganizeSubject = {
 }
 type Failed = Extract<T3ThreadOrganizeResult, { ok: false }>
 const ERRORS = {
-  groups_unsupported: 'groupsUnsupported', organize_unsupported: 'organizeUnsupported',
+  groups_unsupported: 'groupsUnsupported', groups_disabled: 'groupsDisabled',
+  organize_unsupported: 'organizeUnsupported', access_too_low: 'accessTooLow', busy: 'busy',
   offline: 'offline', denied: 'denied', gone: 'gone', refused: 'other', ticket_hold: 'ticketHold',
 } as const
 
@@ -45,7 +46,7 @@ export function useT3ThreadOrganize(subject: T3OrganizeSubject | null,
   const close = () => { setDialog(null); setError(undefined) }
   const show = (kind: 'snooze' | 'group') => { setDialog(kind); setName(''); setError(undefined) }
   const label = t('t3Organize.menu', { title: subject?.title ?? '' })
-  const pending = mutation.isPending
+  const pending = useT3OrganizePending(subject?.target ?? null)
 
   const fail = ({ code, ticketHold }: Failed, dialogOpen: boolean) => {
     if (!subject) return
@@ -62,7 +63,7 @@ export function useT3ThreadOrganize(subject: T3OrganizeSubject | null,
         onOpen: () => void openRoute('/dev/work/' + encodeURIComponent(ticketHold.taskId)) } : {}) })
   }
   const submit = async (input: T3ThreadOrganize, dialogOpen = false) => {
-    if (!subject || inFlight.current) return
+    if (!subject || pending || inFlight.current) return
     inFlight.current = true
     setError(undefined)
     try {
@@ -71,7 +72,7 @@ export function useT3ThreadOrganize(subject: T3OrganizeSubject | null,
       close()
       onMoved?.()
     } catch {
-      fail({ ok: false, code: 'unknown' }, dialogOpen)
+      fail({ ok: false, code: 'refused' }, dialogOpen)
     } finally { inFlight.current = false }
   }
   const item = (key: string, input: T3ThreadOrganize, detail?: string, blocked?: string): ContextMenuItem => ({
@@ -116,7 +117,9 @@ export function useT3ThreadOrganize(subject: T3OrganizeSubject | null,
           { kind: 'separator' },
           { kind: 'item', id: 'new-group', label: t('t3Organize.newGroup'), onSelect: () => show('group') },
         ] }
-      : item('group', { action: 'ungroup' }, undefined, t('t3Organize.blocked.version', { computer: subject.computer })))
+      : item('group', { action: 'ungroup' }, undefined, state.groupsAvailability === 'disabled'
+        ? t('t3Organize.error.groupsDisabled', { computer: subject.computer })
+        : t('t3Organize.blocked.version', { computer: subject.computer })))
     if (state.supportsArchive) items.push({ kind: 'separator' }, item('archive', { action: 'archive' }, undefined, blocked))
   }
   const parsedName = T3ThreadGroupNameSchema.safeParse(name)

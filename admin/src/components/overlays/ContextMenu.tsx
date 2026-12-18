@@ -394,7 +394,7 @@ export const ContextMenu = ({
           : null}
         <span className="min-w-0 flex-1 py-1.5">
           <span className={`block truncate text-sm ${disabled ? "opacity-50" : ""}`}>{item.label}</span>
-          {detail ? <span className={`block truncate text-xs ${subtleClass(disabled)}`}>{detail}</span> : null}
+          {detail ? <span className={`block whitespace-normal break-words text-xs ${subtleClass(disabled)}`}>{detail}</span> : null}
         </span>
         {item.kind === 'item' && item.shortcut && showShortcuts ? (
           <span className={`shrink-0 text-xs ${subtleClass(disabled)}`}>

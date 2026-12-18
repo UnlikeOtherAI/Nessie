@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "Organizimi i seancave të T3 Code",
-    "text": "Te Dev → Work → Të gjitha seancat e kodimit, hapni ⋯ për të fiksuar, shtyrë, mbyllur ose arkivuar një seancë. Grupet mund të mbledhin seanca nga disa kompjuterë. Riktheni një seancë nga arkivi. Menyja është edhe te seanca, detyra dhe regjistri. Seanca kryesore mbetet e hapur kur detyra është në punë ose në shqyrtim."
+    "text": "Te Dev → Work → Të gjitha seancat e kodimit, hapni ⋯ për të fiksuar, shtyrë, mbyllur ose arkivuar një seancë. Grupet mund të mbledhin seanca nga disa kompjuterë. Riktheni një seancë nga arkivi. Menyja është edhe te seanca, detyra dhe regjistri. Seanca kryesore mbetet e hapur kur detyra është në punë ose në shqyrtim.",
+    "availability": "Nga menyja e detyrës dhe e regjistrit mund ta mbyllni, rihapni, gruponi, arkivoni ose riktheni seancën. Aktivizoni Thread Groups në T3 Code te Cilësimet → Labs."
   }
 }

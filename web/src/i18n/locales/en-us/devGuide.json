@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "Organize T3 Code sessions",
-    "text": "In Dev → Work → All coding sessions, open ⋯ to pin, snooze, settle or archive a session. Use Group to collect sessions from several computers. Open Archived and choose Restore to bring a session back. The menu is also on the session, its ticket and its log. The main session stays open while its ticket is in progress or in review."
+    "text": "In Dev → Work → All coding sessions, open ⋯ to pin, snooze, settle or archive a session. Use Group to collect sessions from several computers. Open Archived and choose Restore to bring a session back. The menu is also on the session, its ticket and its log. The main session stays open while its ticket is in progress or in review.",
+    "availability": "The ticket and log menus offer Settle, Unsettle, Group, Archive and Restore. To use groups, turn on Thread Groups in T3 Code under Settings → Labs."
   }
 }

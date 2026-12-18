@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "Urejanje sej T3 Code",
-    "text": "V Dev → Work → Vse seje programiranja odprite ⋯, da sejo pripnete, odložite, zaključite ali arhivirate. Skupine lahko združujejo seje iz več računalnikov. Arhivirano sejo lahko obnovite. Meni je tudi v seji, zahtevku in dnevniku. Glavna seja ostane odprta, dokler je zahtevek v delu ali v pregledu."
+    "text": "V Dev → Work → Vse seje programiranja odprite ⋯, da sejo pripnete, odložite, zaključite ali arhivirate. Skupine lahko združujejo seje iz več računalnikov. Arhivirano sejo lahko obnovite. Meni je tudi v seji, zahtevku in dnevniku. Glavna seja ostane odprta, dokler je zahtevek v delu ali v pregledu.",
+    "availability": "V meniju opravila in dnevnika lahko sejo zaključite, znova odprete, združite v skupino, arhivirate ali obnovite. V T3 Code v Nastavitve → Labs vklopite Thread Groups."
   }
 }

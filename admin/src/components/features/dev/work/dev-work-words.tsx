@@ -8,6 +8,7 @@ import {
   type DevWorkStage,
 } from '@nessie/schemas'
 
+import { useTranslation } from 'react-i18next'
 import { formatLocalWake } from '../../../../lib/local-datetime'
 import { Pill, type PillTone } from '../../../primitives/Pill'
 
@@ -67,6 +68,7 @@ export const DevStagePill = ({ stage, t }: { stage: DevWorkStage; t: TFunction<'
 
 /** A session's state, or what it waits on a person for when it waits. */
 export const DevSessionStatePill = ({ session, t }: { session: DevWorkSession; t: TFunction<'dev'> }) => {
+  const { i18n } = useTranslation('dev')
   const state = session.organize
   const archived = state?.archived ?? Boolean(state?.archivedAt)
   const settled = state?.settled ?? Boolean(state?.settledAt)
@@ -78,7 +80,7 @@ export const DevSessionStatePill = ({ session, t }: { session: DevWorkSession; t
         ? t(`sessionWaiting.${session.waiting.kind}`) : t(`sessionState.${session.state}`)}
     </Pill>
     {until && !archived ? <span className="text-xs text-[color:var(--tx3)]">
-      {t('t3Organize.until', { when: formatLocalWake(until, undefined) })}</span> : null}
+      {t('t3Organize.until', { when: formatLocalWake(until, i18n.resolvedLanguage ?? i18n.language) })}</span> : null}
   </span>
 }
 

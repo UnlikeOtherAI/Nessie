@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "T3 Code oturumlarını düzenleme",
-    "text": "Dev → Work → Tüm kodlama oturumları bölümünde ⋯ menüsünü açarak bir oturumu sabitleyin, erteleyin, tamamlayın veya arşivleyin. Gruplar birden çok bilgisayardaki oturumları bir araya getirebilir. Oturumu arşivden geri yükleyebilirsiniz. Menü oturumda, görevde ve günlükte de vardır. Görev devam ederken veya incelemedeyken ana oturum açık kalır."
+    "text": "Dev → Work → Tüm kodlama oturumları bölümünde ⋯ menüsünü açarak bir oturumu sabitleyin, erteleyin, tamamlayın veya arşivleyin. Gruplar birden çok bilgisayardaki oturumları bir araya getirebilir. Oturumu arşivden geri yükleyebilirsiniz. Menü oturumda, görevde ve günlükte de vardır. Görev devam ederken veya incelemedeyken ana oturum açık kalır.",
+    "availability": "İş kaydı ve günlük menülerinden oturumu tamamlayabilir, yeniden açabilir, gruplandırabilir, arşivleyebilir veya geri yükleyebilirsiniz. T3 Code’da Ayarlar → Labs bölümünden Thread Groups’u açın."
   }
 }

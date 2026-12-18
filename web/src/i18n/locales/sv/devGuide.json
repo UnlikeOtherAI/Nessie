@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "Ordna T3 Code-sessioner",
-    "text": "Öppna ⋯ under Dev → Work → Alla kodningssessioner för att fästa, skjuta upp, avsluta eller arkivera en session. Grupper kan samla sessioner från flera datorer. Återställ en session från arkivet. Menyn finns också i sessionen, ärendet och loggen. Huvudsessionen förblir öppen medan ärendet pågår eller granskas."
+    "text": "Öppna ⋯ under Dev → Work → Alla kodningssessioner för att fästa, skjuta upp, avsluta eller arkivera en session. Grupper kan samla sessioner från flera datorer. Återställ en session från arkivet. Menyn finns också i sessionen, ärendet och loggen. Huvudsessionen förblir öppen medan ärendet pågår eller granskas.",
+    "availability": "På ärendet och i loggen kan du avsluta, öppna igen, gruppera, arkivera och återställa sessionen. Slå på Thread Groups i T3 Code under Inställningar → Labs."
   }
 }

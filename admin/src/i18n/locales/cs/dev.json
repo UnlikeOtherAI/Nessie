@@ -62,7 +62,7 @@
   },
   "sections": {
     "working": "Probíhá",
-    "settled": "Ustálené",
+    "settled": "Uzavřeno",
     "computers": "Počítače",
     "active": "Aktivní relace",
     "idle": "Nečinné relace",
@@ -1026,7 +1026,7 @@
     "shelves": {
       "working": "Probíhá",
       "snoozed": "Odloženo",
-      "settled": "Vyřízeno",
+      "settled": "Uzavřeno",
       "showMore": "Zobrazit další ({{count}})"
     },
     "drawers": {
@@ -1349,7 +1349,10 @@
       "gone": "Tato relace už na počítači {{computer}} není.",
       "other": "T3 Code na počítači {{computer}} změnu odmítl.",
       "ticketHold": "Jde o hlavní relaci úkolu {{ticket}}, který je stále rozpracovaný nebo v kontrole. Nejprve dokončete úkol.",
-      "openTicket": "Otevřít úkol"
+      "openTicket": "Otevřít úkol",
+      "groupsDisabled": "Skupiny vláken jsou na počítači {{computer}} vypnuté. V T3 Code otevřete Nastavení → Labs a zapněte Skupiny vláken.",
+      "accessTooLow": "Oprávnění udělené Nessie pro tuto relaci nestačí.",
+      "busy": "Počítač {{computer}} ukládá jinou změnu relace. Zkuste to za chvíli."
     },
     "unknown": {
       "title": "Počítač {{computer}} neodpověděl",
@@ -1358,6 +1361,12 @@
     "count_few": "{{count}} relace",
     "count_many": "{{count}} relace",
     "needsYou_few": "{{count}} potřebují vaši pozornost",
-    "needsYou_many": "{{count}} potřebuje vaši pozornost"
+    "needsYou_many": "{{count}} potřebuje vaši pozornost",
+    "action": "Akce",
+    "clearGroup": "Odebrat ze skupiny",
+    "sessionId": "ID relace",
+    "currentSession": "Aktuální relace v každé pracovní jednotce",
+    "retire": "Ukončit nahrazenou relaci",
+    "snoozeMinutes": "Odložit o (minuty)"
   }
 }

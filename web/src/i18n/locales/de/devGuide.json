@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "T3-Code-Sitzungen organisieren",
-    "text": "Öffne unter Dev → Arbeit → Alle Coding-Sitzungen das Menü ⋯, um eine Sitzung anzuheften, zurückzustellen, abzuschließen oder zu archivieren. Gruppen können Sitzungen von mehreren Computern enthalten. Stelle eine Sitzung aus dem Archiv wieder her. Das Menü gibt es auch in der Sitzung, im Ticket und im Protokoll. Die Hauptsitzung bleibt offen, solange das Ticket bearbeitet oder geprüft wird."
+    "text": "Öffne unter Dev → Arbeit → Alle Coding-Sitzungen das Menü ⋯, um eine Sitzung anzuheften, zurückzustellen, abzuschließen oder zu archivieren. Gruppen können Sitzungen von mehreren Computern enthalten. Stelle eine Sitzung aus dem Archiv wieder her. Das Menü gibt es auch in der Sitzung, im Ticket und im Protokoll. Die Hauptsitzung bleibt offen, solange das Ticket bearbeitet oder geprüft wird.",
+    "availability": "Im Ticket und im Protokoll kannst du Sitzungen abschließen, wieder öffnen, gruppieren, archivieren und wiederherstellen. Aktiviere Thread-Gruppen in T3 Code unter Einstellungen → Labs."
   }
 }

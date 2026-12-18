@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { listWorkflowClassifierOutcomes, WorkflowClassifierConfigSchema } from './workflow-classifier.js'
+import { hasWorkflowT3OrganizeArgs, isWorkflowT3Organize, workflowT3OrganizeArgs } from './workflow-t3-organize.js'
+export { workflowT3OrganizeArgs } from './workflow-t3-organize.js'
 
 const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/)
   .refine(value => value !== 'prototype' && !Object.hasOwn(Object.prototype, value))
@@ -152,6 +154,10 @@ export const WorkflowGraphV2Schema = z.object({
     const previous = new Set(incoming.flatMap(e => [e.from, ...ancestors.get(e.from)!]))
     ancestors.set(key, previous)
     if ((node.type === 'trigger') !== !incoming.length) fail('Only triggers can start a path')
+    if (node.type === 'tool' && (isWorkflowT3Organize(node.tool)
+      ? !workflowT3OrganizeArgs(node.tool, node.args, 0) : hasWorkflowT3OrganizeArgs(node.args))) {
+      ctx.addIssue({ code: 'custom', path: ['nodes', nodes.indexOf(node), 'args'], message: 'Invalid session action arguments' })
+    }
     if (node.joinMode === 'quorum' && (!node.quorum || node.quorum > incoming.length)) fail('Invalid join quorum')
     if ('modelPlan' in node && node.modelPlan?.guardRails.crossFamilyAgainstStepIds.some(ref =>
       !previous.has(ref) || !['agent', 't3_session'].includes(byId.get(ref)!.type))) fail('Unknown upstream model')

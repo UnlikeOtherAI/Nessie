@@ -96,4 +96,4 @@ export * from './mcp-registry-descriptor.js'
 export * from './first-party-connection.js'
 export * from './project-setup.js'
 
-export { changeDevT3Thread, t3ThreadWorking } from './dev-t3-organize.js'
+export { applyDevT3Organize, devT3OrganizeError, readBackDevT3Organize, t3ThreadWorking } from './dev-t3-organize.js'

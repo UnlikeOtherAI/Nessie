@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "T3 Code sesiju kārtošana",
-    "text": "Sadaļā Dev → Work → Visas programmēšanas sesijas atveriet ⋯, lai piespraustu, atliktu, pabeigtu vai arhivētu sesiju. Grupā var apvienot sesijas no vairākiem datoriem. Atjaunojiet sesiju no arhīva. Izvēlne ir arī sesijā, uzdevumā un žurnālā. Galvenā sesija paliek atvērta, kamēr uzdevums tiek veikts vai pārskatīts."
+    "text": "Sadaļā Dev → Work → Visas programmēšanas sesijas atveriet ⋯, lai piespraustu, atliktu, pabeigtu vai arhivētu sesiju. Grupā var apvienot sesijas no vairākiem datoriem. Atjaunojiet sesiju no arhīva. Izvēlne ir arī sesijā, uzdevumā un žurnālā. Galvenā sesija paliek atvērta, kamēr uzdevums tiek veikts vai pārskatīts.",
+    "availability": "Uzdevuma un žurnāla izvēlnē sesiju var pabeigt, atvērt no jauna, grupēt, arhivēt vai atjaunot. T3 Code iestatījumos atveriet Labs un ieslēdziet Thread Groups."
   }
 }

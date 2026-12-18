@@ -59,7 +59,7 @@
   },
   "sections": {
     "working": "In Arbeit",
-    "settled": "Ruhend",
+    "settled": "Abgeschlossen",
     "computers": "Computer",
     "active": "Aktive Sitzungen",
     "idle": "Ruhende Sitzungen",
@@ -1020,7 +1020,7 @@
     "shelves": {
       "working": "In Arbeit",
       "snoozed": "Zurückgestellt",
-      "settled": "Erledigt",
+      "settled": "Abgeschlossen",
       "showMore": "{{count}} weitere anzeigen"
     },
     "drawers": {
@@ -1334,11 +1334,20 @@
       "gone": "Diese Sitzung ist nicht mehr auf {{computer}} vorhanden.",
       "other": "T3 Code auf {{computer}} hat die Änderung abgelehnt.",
       "ticketHold": "Dies ist die Hauptsitzung für {{ticket}}. Das Ticket wird noch bearbeitet oder geprüft. Schließe zuerst das Ticket ab.",
-      "openTicket": "Ticket öffnen"
+      "openTicket": "Ticket öffnen",
+      "groupsDisabled": "Thread-Gruppen sind auf {{computer}} ausgeschaltet. Schalte sie in T3 Code unter Einstellungen → Labs ein.",
+      "accessTooLow": "Die Nessie erteilten Rechte reichen für diese Sitzung nicht aus.",
+      "busy": "{{computer}} speichert gerade eine andere Sitzungsänderung. Versuche es gleich noch einmal."
     },
     "unknown": {
       "title": "Keine Antwort von {{computer}}",
       "body": "Die Änderung wurde möglicherweise übernommen. Die Liste zeigt den letzten bekannten Stand."
-    }
+    },
+    "action": "Aktion",
+    "clearGroup": "Aus Gruppe entfernen",
+    "sessionId": "Sitzungs-ID",
+    "currentSession": "Aktuelle Sitzung je Arbeitseinheit",
+    "retire": "Ersetzte Sitzung beenden",
+    "snoozeMinutes": "Zurückstellen für (Minuten)"
   }
 }

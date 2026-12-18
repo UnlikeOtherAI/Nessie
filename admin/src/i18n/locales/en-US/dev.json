@@ -1334,11 +1334,20 @@
       "gone": "This session is no longer on {{computer}}.",
       "other": "T3 Code on {{computer}} refused the change.",
       "ticketHold": "It is the main session for {{ticket}}, which is still in progress or in review. Finish the ticket first.",
-      "openTicket": "Open ticket"
+      "openTicket": "Open ticket",
+      "groupsDisabled": "Thread Groups are turned off on {{computer}}. In T3 Code, go to Settings → Labs and turn on Thread Groups.",
+      "accessTooLow": "The access granted to Nessie is too low for this session.",
+      "busy": "{{computer}} is saving another session change. Try again shortly."
     },
     "unknown": {
       "title": "No answer from {{computer}}",
       "body": "The change may still have gone through. The list shows the latest state we have."
-    }
+    },
+    "action": "Action",
+    "clearGroup": "Clear group",
+    "sessionId": "Session ID",
+    "currentSession": "Current session in each work unit",
+    "retire": "Retire superseded session",
+    "snoozeMinutes": "Snooze for (minutes)"
   }
 }

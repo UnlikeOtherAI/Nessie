@@ -8,6 +8,7 @@ import {
   type T3LocalProjectIconColor,
   type T3LocalThreadStatus,
 } from '@nessie/schemas'
+import { t3OrganizeTargetKey, usePendingT3OrganizeThreads } from '../../../facades/executors/t3-organize'
 import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions'
 import { partitionT3Sessions, type T3DisplaySession } from '../../../lib/recent-t3-sessions'
 import { knownT3ThreadGroups, t3NeedsYou, t3OpenGroups } from '../../../lib/t3-thread-groups'
@@ -78,6 +79,7 @@ const t3SidebarRow = (
   currentPath: string,
   slim = false,
   inGroup = false,
+  organizing = false,
 ): SidebarMenuItem => {
   const unified = toUnifiedT3Row(session, { slim, untitled, inGroup })
   const to = localT3SessionPath(session.executorId, session.id)
@@ -85,7 +87,7 @@ const t3SidebarRow = (
     id: session.url,
     kind: 'row',
     label: unified.title,
-    labelNode: <T3SessionRowContent row={unified} now={now} />,
+    labelNode: <T3SessionRowContent row={{ ...unified, organizing }} now={now} />,
     selection: currentPath === to.split('?')[0] ? 'current' : undefined,
     prewarm: to,
     to,
@@ -141,15 +143,17 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
   const menu = useContextMenu()
   const focus = useRef<HTMLElement | null>(null)
   const [subject, setSubject] = useState<T3OrganizeSubject | null>(null)
+  const pending = usePendingT3OrganizeThreads()
   const known = knownT3ThreadGroups(t3?.all ?? [], i18n.language)
   const count = (value: number) => ({ text: String(value), label: dev('t3Organize.count', { count: value }) })
   const a11yAttention = (value: number) => value ? {
     text: String(value), label: dev('t3Organize.needsYou', { count: value }),
   } : undefined
   const rowItem = (row: T3DisplaySession, slim = false, grouped = false): SidebarMenuItem => {
-    const item = t3SidebarRow(row, now, untitled, pathname, slim, grouped)
     const organize = toUnifiedT3Row(row, { untitled }).organize
-    return item.kind === 'row' && organize ? { ...item,
+    const organizing = organize ? pending.has(t3OrganizeTargetKey(organize.target)) : false
+    const item = t3SidebarRow(row, now, untitled, pathname, slim, grouped, organizing)
+    return item.kind === 'row' && organize && !organizing ? { ...item,
       gestures: menu.triggerPropsFor(element => { focus.current = element; setSubject(organize) }),
       menu: { label: dev('t3Organize.menu', { title: organize.title }), onOpen: button => {
         focus.current = button
@@ -285,6 +289,6 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
 
   return <>
     <SidebarMenu expansion={host.expansion} model={{ ...host.model, groups: [...host.model.groups, ...groups] }} />
-    {subject ? <T3RowOrganizeMenu subject={subject} groups={known} anchor={menu} returnFocusRef={focus} /> : null}
+    {subject ? <T3RowOrganizeMenu key={t3OrganizeTargetKey(subject.target)} subject={subject} groups={known} anchor={menu} returnFocusRef={focus} /> : null}
   </>
 }

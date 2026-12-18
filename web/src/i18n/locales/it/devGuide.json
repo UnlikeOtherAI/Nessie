@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "Organizzare le sessioni di T3 Code",
-    "text": "In Dev → Lavoro → Tutte le sessioni di programmazione, apri ⋯ per fissare, rimandare, concludere o archiviare una sessione. I gruppi possono riunire sessioni di più computer. Ripristina una sessione dall’archivio. Il menu è disponibile anche nella sessione, nel ticket e nel registro. La sessione principale resta aperta finché il ticket è in corso o in revisione."
+    "text": "In Dev → Lavoro → Tutte le sessioni di programmazione, apri ⋯ per fissare, rimandare, concludere o archiviare una sessione. I gruppi possono riunire sessioni di più computer. Ripristina una sessione dall’archivio. Il menu è disponibile anche nella sessione, nel ticket e nel registro. La sessione principale resta aperta finché il ticket è in corso o in revisione.",
+    "availability": "Nei menu del ticket e del registro puoi concludere, riaprire, raggruppare, archiviare o ripristinare la sessione. Attiva i gruppi di thread in T3 Code da Impostazioni → Labs."
   }
 }

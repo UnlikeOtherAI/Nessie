@@ -135,7 +135,14 @@ generation cannot adopt an outcome. While a start or follow-up remains ambiguous
 A pause or disconnect retains its reservation. The worker retries cleanup after withdrawal and needs
 confirmation that T3 has archived the thread and has no active run. For a lost reply it looks up the
 unique launch marker on the original connection and checks the project and branch. If identity is
-ambiguous, keep the reservation. To retire a current writer, set `retire` on `dev_thread_interrupt`.
+ambiguous, keep the reservation. To retire a current writer, set `retire` on `dev_thread_interrupt`. A
+thread that is still primary for another ticket stays protected. Use
+`dev_thread_organize` for a linked session’s pin, snooze, settle or archive
+actions, and `dev_thread_group` to assign, create or clear its group. Give the
+exact `workUnitId` for work-unit sessions. Settle and archive stay blocked for an
+active primary while its ticket is In progress or Review, even with `retire`.
+Pass `retire: true` when settling or archiving a superseded session before Done.
+
 Dev Machines only displays ticket writers. Use the authorised ticket tools to send a follow-up.
 Nessie cannot revoke OS-level Git credentials on a person's Computer. Protect repository refs separately.
 Older linked threads stay blocked until the original connection confirms archival.

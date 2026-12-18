@@ -56,6 +56,7 @@ export const DevGuidePage = () => {
         width={1280} narrow={{ height: 900, src: `${MEDIA}/session-log-phone.webp`, width: 390 }} />
       <h2 id="organize-t3-sessions">{copy.organize.title}</h2>
       <p>{copy.organize.text}</p>
+      <p>{copy.organize.availability}</p>
 
       <h2 id="where-it-runs">{placement.title}</h2>
       <Para text={placement.intro} />

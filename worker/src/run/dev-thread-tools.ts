@@ -6,7 +6,8 @@ import { launchConversationScope } from './executor-host-output.js'
 import type { Prisma } from '@prisma/client'
 import { recoverTicketThread } from './dev-ticket-recovery.js'
 import { provisionDecision } from './dev-ticket-provision.js'
-import { checkT3Organize, liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, t3OrganizeFailureText, t3TicketOrganizePolicy } from '@nessie/executor-manage'
+import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, physicalT3OrganizePolicy }
+  from '@nessie/executor-manage'
 import { launchTicketThread } from './dev-ticket-launch.js'
 import { currentWriter, readWriter, recordThreadEvidence } from './dev-ticket-writer.js'
 import { publication, publishTicket } from './dev-ticket-pull-request.js'
@@ -205,14 +206,19 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     }
     case 'dev_thread_interrupt': {
       const input = linkArgs.extend({ requestKey: id, retire: z.boolean().optional() }).parse(args)
+      const threadId = link.threadId
+      const requestKey = link.id + '/' + input.requestKey
       if (input.retire || coordinated) {
         if (!writer) throw new Error('No writer reservation for this session.')
-        await prisma.$transaction(async tx => {
-          await currentWriter(tx, writer, link, readRoutes, true)
+        const retirement = await prisma.$transaction(async tx => {
           if (input.retire) {
-            const refusal = checkT3Organize({ action: 'archive' }, await t3TicketOrganizePolicy(tx, link), false)
-            if (refusal) throw new Error(t3OrganizeFailureText(refusal))
+            const env = await tx.devEnvironment.findUnique({ where: { id: link.environmentId } })
+            const policy = await physicalT3OrganizePolicy(tx, { threadId,
+              executorId: auth.env.machineId, registrationId: link.environmentId, environmentId: env?.remoteEnvironmentId,
+            }, { lock: true, retiringWriterId: writer.id })
+            if (policy.holds.length) throw new Error('No access to retire this ticket session.')
           }
+          await currentWriter(tx, writer, link, readRoutes, true)
           if (coordinated) await stopCoordination(tx, writer, input.requestKey)
           if (coordinated && !input.retire) await tx.devTicketWriter.update({ where: { id: sessionId },
             data: { checkedAt: null } })
@@ -220,10 +226,18 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
             withdrawnAt: new Date(), checkedAt: null,
             ...(!coordinated ? { pendingTurn: null, pendingDigest: null } : {}),
           } })
-        })
+          if (!input.retire) return null
+          return client.interrupt(threadId, requestKey, 5000).then(
+            result => ({ result }), (error: unknown) => ({ error }),
+          )
+        }, { timeout: 9000 })
         // The sweep retries retirement and confirms archival before release.
+        if (retirement) {
+          if ('error' in retirement) throw retirement.error
+          return retirement.result
+        }
       }
-      return client.interrupt(link.threadId, link.id + '/' + input.requestKey)
+      return client.interrupt(threadId, requestKey)
     }
     default: throw new Error('Unknown Dev tool.')
   }

@@ -238,7 +238,7 @@
       "family": "Fils associés",
       "working": "En cours",
       "snoozed": "Reportés",
-      "settled": "Terminés",
+      "settled": "Close",
       "empty": "Aucun fil dans cette vue.",
       "older": "Charger les anciens fils terminés"
     }

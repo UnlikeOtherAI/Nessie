@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "Usporiadanie relácií T3 Code",
-    "text": "V časti Dev → Work → Všetky relácie programovania otvorte ⋯. Reláciu môžete pripnúť, odložiť, uzavrieť alebo archivovať. Skupiny môžu spájať relácie z viacerých počítačov. Reláciu môžete obnoviť z archívu. Ponuka je aj v relácii, úlohe a denníku. Hlavná relácia zostáva otvorená, kým sa na úlohe pracuje alebo sa kontroluje."
+    "text": "V časti Dev → Work → Všetky relácie programovania otvorte ⋯. Reláciu môžete pripnúť, odložiť, uzavrieť alebo archivovať. Skupiny môžu spájať relácie z viacerých počítačov. Reláciu môžete obnoviť z archívu. Ponuka je aj v relácii, úlohe a denníku. Hlavná relácia zostáva otvorená, kým sa na úlohe pracuje alebo sa kontroluje.",
+    "availability": "V ponuke úlohy a záznamu môžete reláciu uzavrieť, znovu otvoriť, zoskupiť, archivovať alebo obnoviť. Skupiny vlákien zapnete v T3 Code v Nastaveniach → Labs."
   }
 }

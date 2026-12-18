@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "Organizar sesiones de T3 Code",
-    "text": "En Dev → Trabajo → Todas las sesiones de programación, abre ⋯ para fijar, posponer, dar por terminada o archivar una sesión. Los grupos reúnen sesiones de varios ordenadores. Abre Archivadas para restaurar una sesión. El menú también está en la sesión, el ticket y su registro. La sesión principal permanece abierta mientras el ticket sigue en curso o en revisión."
+    "text": "En Dev → Trabajo → Todas las sesiones de programación, abre ⋯ para fijar, posponer, dar por terminada o archivar una sesión. Los grupos reúnen sesiones de varios ordenadores. Abre Archivadas para restaurar una sesión. El menú también está en la sesión, el ticket y su registro. La sesión principal permanece abierta mientras el ticket sigue en curso o en revisión.",
+    "availability": "En los menús del ticket y del registro puedes dar por terminada una sesión, reabrirla, agruparla, archivarla o restaurarla. Activa los grupos de hilos en T3 Code, en Ajustes → Labs."
   }
 }

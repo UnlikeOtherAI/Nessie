@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "Organizarea sesiunilor T3 Code",
-    "text": "În Dev → Work → Toate sesiunile de programare, deschide ⋯ pentru a fixa, amâna, încheia sau arhiva o sesiune. Grupurile pot reuni sesiuni de pe mai multe calculatoare. Restaurează o sesiune din arhivă. Meniul se găsește și în sesiune, în tichet și în jurnal. Sesiunea principală rămâne deschisă cât timp tichetul este în lucru sau în revizuire."
+    "text": "În Dev → Work → Toate sesiunile de programare, deschide ⋯ pentru a fixa, amâna, încheia sau arhiva o sesiune. Grupurile pot reuni sesiuni de pe mai multe calculatoare. Restaurează o sesiune din arhivă. Meniul se găsește și în sesiune, în tichet și în jurnal. Sesiunea principală rămâne deschisă cât timp tichetul este în lucru sau în revizuire.",
+    "availability": "Din meniul tichetului și al jurnalului poți încheia, redeschide, grupa, arhiva sau restaura sesiunea. Activează Thread Groups în T3 Code, la Setări → Labs."
   }
 }

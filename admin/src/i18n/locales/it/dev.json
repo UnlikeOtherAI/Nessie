@@ -59,7 +59,7 @@
   },
   "sections": {
     "working": "In corso",
-    "settled": "A riposo",
+    "settled": "Conclusa",
     "computers": "Computer",
     "active": "Sessioni attive",
     "idle": "Sessioni inattive",
@@ -1020,7 +1020,7 @@
     "shelves": {
       "working": "In corso",
       "snoozed": "Posticipate",
-      "settled": "Chiuse",
+      "settled": "Conclusa",
       "showMore": "Mostra altri {{count}}"
     },
     "drawers": {
@@ -1334,11 +1334,20 @@
       "gone": "Questa sessione non è più su {{computer}}.",
       "other": "T3 Code su {{computer}} ha rifiutato la modifica.",
       "ticketHold": "È la sessione principale di {{ticket}}, che è ancora in corso o in revisione. Completa prima il ticket.",
-      "openTicket": "Apri ticket"
+      "openTicket": "Apri ticket",
+      "groupsDisabled": "I gruppi di thread sono disattivati su {{computer}}. Attivali in T3 Code da Impostazioni → Labs.",
+      "accessTooLow": "I permessi concessi a Nessie sono insufficienti per questa sessione.",
+      "busy": "{{computer}} sta salvando un’altra modifica a una sessione. Riprova tra poco."
     },
     "unknown": {
       "title": "Nessuna risposta da {{computer}}",
       "body": "La modifica potrebbe essere stata applicata. L’elenco mostra l’ultimo stato noto."
-    }
+    },
+    "action": "Azione",
+    "clearGroup": "Rimuovi dal gruppo",
+    "sessionId": "ID sessione",
+    "currentSession": "Sessione corrente in ogni unità di lavoro",
+    "retire": "Termina la sessione sostituita",
+    "snoozeMinutes": "Rinvia di (minuti)"
   }
 }

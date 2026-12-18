@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "Organisér T3 Code-sessioner",
-    "text": "Åbn ⋯ under Dev → Work → Alle kodningssessioner for at fastgøre, udsætte, afslutte eller arkivere en session. Grupper kan samle sessioner fra flere computere. Gendan en session fra arkivet. Menuen findes også på sessionen, opgaven og loggen. Hovedsessionen forbliver åben, mens opgaven er i gang eller til gennemgang."
+    "text": "Åbn ⋯ under Dev → Work → Alle kodningssessioner for at fastgøre, udsætte, afslutte eller arkivere en session. Grupper kan samle sessioner fra flere computere. Gendan en session fra arkivet. Menuen findes også på sessionen, opgaven og loggen. Hovedsessionen forbliver åben, mens opgaven er i gang eller til gennemgang.",
+    "availability": "Menuen på opgaven og i loggen lader dig afslutte, genåbne, gruppere, arkivere og gendanne sessionen. Slå Thread Groups til i T3 Code under Indstillinger → Labs."
   }
 }

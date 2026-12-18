@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { GitHubRepository } from './github-repository.js'
-import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, t3RemoteMatches,
-  type T3ThreadOrganize } from '@nessie/schemas'
+import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeSchema, t3RemoteMatches,
+  type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
@@ -120,12 +120,15 @@ function failureCode(result: McpToolResult) {
   for (const value of values) {
     const body = z.object({ error: z.unknown() }).safeParse(value)
     const error = z.object({ code: z.string(), message: z.string() }).safeParse(body.data?.error ?? value)
-    if (error.success) return error.data.code
+    if (error.success) return error.data.code === 'capability_denied'
+      && error.data.message === 'Thread groups is off on this machine. The user can turn it on in its Settings → Labs.'
+      ? 'groups_disabled' : error.data.code
   }
   return null
 }
 
-type Call = (tool: keyof typeof outputs | 't3_pending_request', args: Record<string, unknown>) => Promise<McpToolResult>
+type Call = (tool: keyof typeof outputs | 't3_pending_request', args: Record<string, unknown>,
+  timeoutMs?: number) => Promise<McpToolResult>
 
 /** Only typed operations can reach the transport. Never serialize an upstream error body. */
 export class DevT3Client {
@@ -135,16 +138,22 @@ export class DevT3Client {
   async organizeCapabilities() {
     try {
       const tools = await this.listsTools?.()
-      return { organize: Boolean(tools?.some(tool => tool.name === 't3_thread_organize')),
-        groups: Boolean(tools?.some(tool => tool.name === 't3_thread_group')) }
+      const organize = Boolean(tools?.some(tool => tool.name === 't3_thread_organize'))
+      const groups = Boolean(tools?.some(tool => tool.name === 't3_thread_group'))
+      const version = tools && !groups ? (await this.environment()).serverVersion : ''
+      const [major = 0, minor = 0, patch = 0] = version.replace(/^v/u, '').split(/[.+-]/u).map(Number)
+      const hasGroups = major > 0 || minor > 1 || (minor === 1 && patch >= 16)
+      return { organize, groups, groupsAvailability: groups ? 'enabled' as const
+        : hasGroups ? 'disabled' as const : 'unsupported' as const }
     } catch { throw new DevT3Error('unreachable') }
   }
 
-  private async request<S extends z.ZodTypeAny>(name: keyof typeof outputs | 't3_pending_request', args: Record<string, unknown>, schema: S)
+  private async request<S extends z.ZodTypeAny>(name: keyof typeof outputs | 't3_pending_request',
+    args: Record<string, unknown>, schema: S, timeoutMs?: number)
     : Promise<z.output<S>> {
     let result: McpToolResult
     try {
-      result = await this.call(name, args)
+      result = await this.call(name, args, timeoutMs)
     } catch (error) {
       if (isRejectedMcpCredential(error)) {
         await this.onRejected()
@@ -171,7 +180,7 @@ export class DevT3Client {
         || name === 't3_thread_send' && ['thread_not_sendable', 'thread_not_found'].includes(code)
         || name === 't3_thread_read' && code === 'thread_not_found'
         || (name === 't3_thread_organize' || name === 't3_thread_group')
-          && ['capability_denied', 'invalid_request', 'thread_not_found', 'thread_not_writable'].includes(code))) {
+          && (refusals.has(code) || ['thread_not_found', 'thread_not_writable', 'groups_disabled'].includes(code)))) {
         throw new DevT3Refusal(code)
       }
     }
@@ -303,29 +312,39 @@ export class DevT3Client {
     return result
   }
 
-  archive(threadId: string) {
-    return this.request('t3_thread_organize', { threadId, action: 'archive' }, outputs.t3_thread_organize)
+  archive(threadId: string, timeout?: number) {
+    return this.request('t3_thread_organize', { threadId, action: 'archive' }, outputs.t3_thread_organize, timeout)
   }
 
-  async organizeThread(threadId: string, action: T3ThreadOrganize, currentGroupId?: string) {
-    if (this.listsTools) {
-      const support = await this.organizeCapabilities()
-      if (isT3GroupAction(action.action) ? !support.groups : !support.organize) {
-        throw new DevT3Refusal(isT3GroupAction(action.action) ? 'groups_unsupported' : 'organize_unsupported')
+  async prepareOrganize(action: T3ThreadOrganize) {
+    if (!this.listsTools) return
+    const support = await this.organizeCapabilities()
+    if (isT3GroupAction(action.action) && !support.groups) {
+      if (!support.organize && support.groupsAvailability === 'disabled') throw new DevT3Refusal('access_too_low')
+      throw new DevT3Refusal(support.groupsAvailability === 'disabled' ? 'groups_disabled' : 'groups_unsupported')
+    }
+    if (!isT3GroupAction(action.action) && !support.organize) throw new DevT3Refusal('access_too_low')
+  }
+
+  async organizeThread(threadId: string, action: T3ThreadOrganize, previousGroup?: T3ThreadGroup) {
+    const parsed = T3ThreadOrganizeSchema.parse(action)
+    const input = parsed.action === 'create_group'
+      ? { action: 'group' as const, group: { id: randomUUID(), name: parsed.name } } : parsed
+    const call = t3OrganizeCall(threadId, input)
+    if (input.action === 'group' && previousGroup && previousGroup.id !== input.group.id) {
+      const clear = t3OrganizeCall(threadId, { action: 'ungroup' })
+      await this.request(clear.name, clear.arguments, outputs.t3_thread_group, 5000)
+      try { return await this.request(call.name, call.arguments, outputs[call.name], 5000) }
+      catch (error) {
+        if (error instanceof DevT3Refusal) {
+          // Grouping refuses an assignment over another group. This only restores an empty group.
+          const restore = t3OrganizeCall(threadId, { action: 'group', group: previousGroup })
+          await this.request(restore.name, restore.arguments, outputs.t3_thread_group, 5000).catch(() => undefined)
+        }
+        throw error
       }
     }
-    const input = action.action === 'create_group'
-      ? { action: 'group' as const, group: { id: randomUUID(), name: action.name } } : action
-    const call = t3OrganizeCall(threadId, input)
-    if (input.action === 'group' && currentGroupId && currentGroupId !== input.group.id) {
-      const clear = t3OrganizeCall(threadId, { action: 'ungroup' })
-      await this.request(clear.name, clear.arguments, outputs.t3_thread_group)
-      // T3's MCP group tool refuses moves until the old group is removed.
-      // A failed second call must be reconciled with a read.
-      try { return await this.request(call.name, call.arguments, outputs[call.name]) }
-      catch { throw new DevT3Error('invalid_response') }
-    }
-    return this.request(call.name, call.arguments, outputs[call.name])
+    return this.request(call.name, call.arguments, outputs[call.name], 5000)
   }
 
   async findLaunch(projectId: string, marker: string) {
@@ -337,8 +356,8 @@ export class DevT3Client {
     return match.threadId
   }
 
-  async interrupt(threadId: string, clientRequestId: string) {
-    const result = await this.request('t3_thread_interrupt', { threadId, clientRequestId }, outputs.t3_thread_interrupt)
+  async interrupt(threadId: string, clientRequestId: string, timeout?: number) {
+    const result = await this.request('t3_thread_interrupt', { threadId, clientRequestId }, outputs.t3_thread_interrupt, timeout)
     if (result.threadId !== threadId) throw new DevT3Error('invalid_response')
     return result
   }

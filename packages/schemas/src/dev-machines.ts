@@ -15,6 +15,7 @@ export {
   T3ThreadGroupSchema, T3ThreadGroupNameSchema, T3ThreadOrganizeSchema, T3ThreadOrganizeResultSchema,
   T3LocalThreadIdSchema, T3ThreadOrganizeAccessSchema, T3TicketHoldSchema, isT3GroupAction, t3OrganizeCall,
   T3LocalOrganizeRequestSchema, T3LocalOrganizeReceiptSchema,
+  T3ThreadGroupsAvailabilitySchema, foldT3ThreadGroupName, t3LocalSnapshotContents,
 } from '@nessie/executor-protocol/t3-local-sessions'
 export type {
   T3ThreadGroup, T3ThreadOrganize, T3ThreadOrganizeError, T3ThreadOrganizeResult, T3ThreadOrganizeState,
@@ -169,6 +170,7 @@ export const T3SessionListsSchema = z.array(z.object({
   available: z.boolean(),
   serviceOnly: z.boolean().default(false),
   snapshot: T3LocalSnapshotSchema.extend({ rows: z.array(T3SessionRowSchema).max(1000) }).nullable(),
+  snapshotRevision: z.string().optional(),
 }).strict()).max(200)
 export type T3SessionList = z.infer<typeof T3SessionListsSchema>[number]
 

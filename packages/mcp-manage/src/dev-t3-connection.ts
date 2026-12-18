@@ -42,9 +42,9 @@ const connectT3 = async (
   if (transport.transport !== 'http' || !transport.url.startsWith('https://')) throw new DevT3Error('unreachable')
   return {
     credentialDigest: createHash('sha256').update(secret).digest('hex'),
-    client: new DevT3Client((toolName, args) => {
+    client: new DevT3Client((toolName, args, timeoutMs) => {
       signal?.throwIfAborted()
-      return call({ transport, toolName, args, timeoutMs: 35_000, abort: signal })
+      return call({ transport, toolName, args, timeoutMs: timeoutMs ?? 35_000, abort: signal })
     }, async () => {
       if (signal?.aborted) throw new DevT3Error('unreachable')
       if (readOnly) return

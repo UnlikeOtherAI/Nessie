@@ -2,7 +2,6 @@ import { LoadMoreButton } from '../../shared/LoadMoreButton'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { T3ThreadGroupSchema } from '@nessie/schemas'
 import { T3SessionRowContent } from '../dev/T3SessionRow'
 import type { ExecutorSessionCatalog } from '@nessie/schemas'
 import { decodeT3CatalogReply, type T3CatalogQuery,
@@ -96,6 +95,7 @@ function T3EnvironmentRows({ environment, home, compact, view, threadId, onFamil
     snoozedShelfExpanded: true, settledShelfExpanded: true })
   const row = (thread: Shell.EnvironmentThreadShell, familyDoor = true) => {
     const sessionId = joined.identities.get(thread.id)!
+    const organize = joined.organize.get(thread.id)
     const path = sessionCatalogPath({ source: 't3', executorId: environment.executorId, sessionId }, home)
     return <li key={JSON.stringify([environment.executorId, environmentId, thread.id])}
       className="flex min-w-0 items-start gap-2 border-b border-[color:var(--sep)] py-2">
@@ -103,8 +103,9 @@ function T3EnvironmentRows({ environment, home, compact, view, threadId, onFamil
         aria-label={t('sessions.open', { title: thread.title })}>
         <T3SessionRowContent now={Date.now()} row={{ id: String(thread.id), title: thread.title,
           updatedAt: thread.updatedAt, machine: environment.label, status: 'ready',
-          pinned: Boolean(thread.pinnedAt), snoozedUntil: thread.snoozedUntil ?? undefined,
-          group: T3ThreadGroupSchema.safeParse('group' in thread ? thread.group : undefined).data,
+          pinned: organize?.pinned ?? Boolean(thread.pinnedAt),
+          snoozedUntil: (organize ? organize.snoozedUntil : thread.snoozedUntil) ?? undefined,
+          group: organize?.group ?? undefined,
           slim: compact || view === 'archive', onSelect: () => void navigate(path) }} />
       </button>
       {familyDoor ? <button type="button" className="admin-button admin-button-ghost text-xs"

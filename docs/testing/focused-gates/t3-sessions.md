@@ -775,5 +775,8 @@ The mock answers distinguish a confirmed write, a refusal and a missing reply.
 Use a real paired Nessie Computer and a readable ticket in the same selected
 team to verify the signed heartbeat action and the linked T3 Connect action.
 
-Roll out the Nessie API schema before updating Nessie Computer. Its strict
-older schema rejects a snapshot containing the added fields.
+Check the strict pre-organize heartbeat schema with an updated Nessie Computer.
+The computer waits for the server capability before sending new fields,
+archived rows or action receipts. On Windows, exercise the local bridge with
+`T3_CLI_PATH` unset on isolated T3 Code 0.1.15 and 0.1.16 servers. Use a
+full-access test thread and enable Thread Groups on the 0.1.16 server.

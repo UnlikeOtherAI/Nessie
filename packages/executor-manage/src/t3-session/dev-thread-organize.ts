@@ -1,6 +1,9 @@
-import type { DevThreadLink, Prisma } from '@prisma/client'
-import { projectInTeamWhere } from '@nessie/db'
-import type { T3ThreadOrganize, T3ThreadOrganizeResult } from '@nessie/schemas'
+import { createHash } from 'node:crypto'
+import { Prisma, type DevThreadLink } from '@prisma/client'
+import { memberCanUseTeamSection, projectInTeamWhere } from '@nessie/db'
+import { consumeActorHumanAuthority } from '@nessie/runtime'
+import { foldT3ThreadGroupName, type AuthorizedActionContext, type T3ThreadGroup, type T3ThreadOrganize,
+  type T3ThreadOrganizeResult } from '@nessie/schemas'
 
 type Link = Pick<DevThreadLink, 'id' | 'organizationId' | 'teamId' | 'projectId' | 'taskId' | 'role'>
 type Failure = Extract<T3ThreadOrganizeResult, { ok: false }>
@@ -15,7 +18,10 @@ export const t3OrganizeFailureText = (failure: Failure) => {
   switch (failure.code) {
     case 'ticket_hold': return t3TicketHoldSentence(failure.ticketHold?.key ?? 'this ticket')
     case 'working': return 'Still working'
-    case 'groups_unsupported': return "Thread Groups are unsupported by this computer's T3 Code version or are turned off on that computer."
+    case 'groups_unsupported': return "Thread Groups are unsupported by this computer's T3 Code version."
+    case 'groups_disabled': return 'Turn on Thread Groups in Settings → Labs in T3 Code on this computer.'
+    case 'access_too_low': return 'The access granted to Nessie is too low for this session.'
+    case 'busy': return 'This computer is saving another session change. Try again shortly.'
     case 'organize_unsupported': return "This computer's T3 Code version does not support organizing sessions."
     case 'unknown': return 'The change may still have gone through. Read the session again to check.'
     case 'offline': return 'The computer is offline. Try again when it is back online.'
@@ -30,16 +36,103 @@ export async function t3TicketOrganizePolicy(db: Prisma.TransactionClient, link:
   const [task, writer] = await Promise.all([
     db.task.findFirst({ where: { id: link.taskId, organizationId: link.organizationId, projectId: link.projectId,
       project: { is: { ...projectInTeamWhere(link.teamId), deletedAt: null } } },
-    select: { title: true, status: true, externalLink: { select: { externalKey: true } } } }),
+    select: { title: true, status: true, assignmentRevision: true, startGeneration: true,
+      externalLink: { select: { externalKey: true } } } }),
     db.devTicketWriter.findFirst({ where: { id: link.id, ...scope, source: 't3' },
-      select: { releasedAt: true, withdrawnAt: true, workId: true, workUnitId: true } }),
+      select: { releasedAt: true, withdrawnAt: true, workId: true, workUnitId: true, machineId: true,
+        assignmentRevision: true, generation: true, workUnit: { select: { generation: true } } } }),
   ])
   const primary = link.role === 'implementer'
-  const retired = Boolean(writer?.releasedAt || writer?.withdrawnAt)
+  const retired = Boolean(writer && (writer.releasedAt || writer.withdrawnAt || task
+    && (writer.assignmentRevision !== task.assignmentRevision
+      || writer.generation !== (writer.workUnit?.generation ?? task.startGeneration))))
   const active = primary && !retired
   const hold = task && active && (task.status === 'in_progress' || task.status === 'review')
     ? { taskId: link.taskId, key: task.externalLink?.externalKey || task.title || link.taskId } : null
   return { task, writer, hold, retired }
+}
+
+export async function t3OrganizeViewer(db: Prisma.TransactionClient, actor: AuthorizedActionContext) {
+  const { organizationId, teamId } = actor.tenant
+  const userId = actor.actor.actorId
+  if (actor.actor.actorType !== 'user' || !teamId
+    || !await memberCanUseTeamSection(db, teamId, userId, 'dev')) return null
+  if (actor.actionContext.uoaIdentity) {
+    const current = await consumeActorHumanAuthority(db, actor)
+    if (current.status !== 'allowed' || current.entitlements.kind !== 'uoa'
+      || !current.entitlements.teamIds.includes(teamId)) return null
+  } else if (!await db.teamMember.count({ where: { teamId, userId } })) return null
+  return { organizationId, teamId, userId }
+}
+
+export function resolveT3GroupCreation(input: T3ThreadOrganize, scope: { organizationId: string; teamId: string },
+  visible: Iterable<T3ThreadGroup | null | undefined>): T3ThreadOrganize {
+  if (input.action !== 'create_group') return input
+  const name = foldT3ThreadGroupName(input.name)
+  const matches = [...visible].filter((group): group is T3ThreadGroup => Boolean(group)
+    && foldT3ThreadGroupName(group!.name) === name).sort((a, b) => a.id.localeCompare(b.id))
+  const id = 'nessie-' + createHash('sha256').update(JSON.stringify([scope.organizationId, scope.teamId, name]))
+    .digest('hex').slice(0, 40)
+  return { action: 'group', group: matches[0] ?? { id, name: input.name } }
+}
+
+export const lockT3PhysicalThread = (tx: Prisma.TransactionClient, threadId: string) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${threadId}::text, 279092))`
+
+type PhysicalThread = { threadId: string; environmentId?: string | null; executorId?: string | null;
+  registrationId?: string | null; connectHost?: string | null }
+
+/** Includes registrations outside the caller's scope for fail-closed policy only. */
+export async function readPhysicalT3Links(db: Prisma.TransactionClient, threadIds: string[]) {
+  if (!threadIds.length) return []
+  const links = await db.devThreadLink.findMany({ where: { threadId: { in: threadIds } }, orderBy: { id: 'asc' } })
+  const [environments, writers] = await Promise.all([
+    db.devEnvironment.findMany({ where: { id: { in: links.map(link => link.environmentId) } } }),
+    db.devTicketWriter.findMany({ where: { id: { in: links.map(link => link.id) } },
+      select: { id: true, machineId: true } }),
+  ])
+  const instances = await db.mcpServerInstance.findMany({ where: { id: {
+    in: environments.flatMap(env => env.instanceId ? [env.instanceId] : []),
+  } }, select: { id: true, transportConfig: true } })
+  const envById = new Map(environments.map(env => [env.id, env]))
+  const writerById = new Map(writers.map(writer => [writer.id, writer]))
+  const endpointById = new Map(instances.map(instance => [instance.id,
+    instance.transportConfig && typeof instance.transportConfig === 'object'
+    && !Array.isArray(instance.transportConfig) ? instance.transportConfig.url : null]))
+  return links.map(link => {
+    const env = envById.get(link.environmentId)
+    return { link, environmentId: env?.remoteEnvironmentId, host: endpointById.get(env?.instanceId ?? ''),
+      executorId: env?.machineId ?? writerById.get(link.id)?.machineId }
+  })
+}
+
+export function matchPhysicalT3Links(records: Awaited<ReturnType<typeof readPhysicalT3Links>>, target: PhysicalThread) {
+  return records.filter(record => {
+    if (record.link.threadId !== target.threadId) return false
+    if (target.registrationId && record.link.environmentId === target.registrationId) return true
+    if (target.environmentId && record.environmentId) return target.environmentId === record.environmentId
+    if (target.executorId && record.executorId === target.executorId) return true
+    if (target.connectHost && record.host === 'https://' + target.connectHost + '/mcp') return true
+    // Pre-identity registrations can refer to this exact original thread even after a re-pair.
+    return !record.environmentId || !target.environmentId
+  }).map(record => record.link)
+}
+
+export async function physicalT3OrganizePolicy(tx: Prisma.TransactionClient, target: PhysicalThread,
+  options: { lock?: boolean; retiringWriterId?: string } = {}) {
+  if (options.lock) await lockT3PhysicalThread(tx, target.threadId)
+  const links = matchPhysicalT3Links(await readPhysicalT3Links(tx, [target.threadId]), target)
+  if (options.lock && links.length) {
+    const tasks = [...new Set(links.map(link => link.taskId))].sort()
+    const writers = links.map(link => link.id).sort()
+    await tx.$queryRaw`SELECT id FROM tasks WHERE id IN (${Prisma.join(tasks.map(id => Prisma.sql`${id}::uuid`))})
+      ORDER BY id FOR SHARE`
+    await tx.$queryRaw`SELECT id FROM dev_ticket_writers
+      WHERE id IN (${Prisma.join(writers.map(id => Prisma.sql`${id}::uuid`))}) ORDER BY id FOR SHARE`
+  }
+  const policies = await Promise.all(links.map(async link => ({ link, ...await t3TicketOrganizePolicy(tx, link) })))
+  const holds = policies.filter(policy => policy.hold && policy.link.id !== options.retiringWriterId)
+  return { links, policies, holds }
 }
 
 export function checkT3Organize(

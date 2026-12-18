@@ -9,10 +9,12 @@ import { readExecutorSharingPeople, type PreparedExecutorSharingPeople } from '.
 import { executorAssignmentTargetSubject, lockExecutorAssignmentAuthority,
   prepareExecutorAssignmentActor } from './executor-private-assignment-authority.js'
 import { executorPrivateSessionOwnerScope } from './executor-private-session-owner.js'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { readT3SessionLists } from './t3-local-sessions.js'
 
 export const listExecutorHostSessions = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, executorId?: string, query: PaginationParams = {},
-  nativeSource?: NativeSessionSource,
+  nativeSource?: NativeSessionSource, encryption?: EncryptionKeyRingInput,
 ) => {
   const limit = resolvePageLimit(query.limit)
   const cursor = decodeKeysetCursor(query.cursor)
@@ -37,18 +39,31 @@ export const listExecutorHostSessions = async (
       orderBy: [{ reportedAt: backward ? 'asc' : 'desc' }, { executorId: backward ? 'asc' : 'desc' },
         { sessionId: backward ? 'asc' : 'desc' }],
       include: { executor: { select: { label: true, pairingOwnerUserId: true } },
-        t3Source: { select: { sourceState: true } } },
+        t3Source: { select: { sourceState: true, environmentId: true, threadId: true } } },
     }),
   ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
   const page = buildPage({ rows: rows.map((row) => ({ ...row,
     createdAt: row.reportedAt, id: `${row.executorId}:${row.sessionId}`,
   })), total, limit, direction: query.direction, hasCursor })
-  return { meta: page.meta, data: page.data.map((row) => ({
-    ...sessionSummary(row), executorId: row.executorId, executorLabel: row.executor.label,
-    shared: row.executor.pairingOwnerUserId !== actor.actor.actorId,
-    ...(row.t3Source && ['active', 'archived'].includes(row.t3Source.sourceState)
-      ? { organize: { archived: row.t3Source.sourceState === 'archived' } } : {}),
-  })) }
+  const machines = [...new Set(page.data.flatMap(row => row.t3Source ? [row.executorId] : []))]
+  const lists = encryption ? await Promise.all(machines.map(id =>
+    readT3SessionLists(prisma, encryption, actor, id))) : []
+  const snapshots = new Map(lists.flatMap(group => group.map(list => [list.executorId, list.snapshot] as const)))
+  return { meta: page.meta, data: page.data.map(row => {
+    const source = row.t3Source
+    const snapshot = snapshots.get(row.executorId)
+    const live = source && snapshot?.environmentId === source.environmentId
+      ? snapshot.rows.find(item => item.id === source.threadId) : undefined
+    return {
+      ...sessionSummary(row), executorId: row.executorId, executorLabel: row.executor.label,
+      shared: row.executor.pairingOwnerUserId !== actor.actor.actorId,
+      ...(live ? { organize: { settled: live.settled, settledAt: live.settledAt, archived: live.archived,
+        archivedAt: live.archivedAt, pinned: live.pinned, pinnedAt: live.pinnedAt, snoozed: live.snoozed,
+        snoozedUntil: live.snoozedUntil, group: live.group } }
+        : source && ['active', 'archived'].includes(source.sourceState)
+          ? { organize: { archived: source.sourceState === 'archived' } } : {}),
+    }
+  }) }
 }
 
 export const listExecutorSessionShares = async (

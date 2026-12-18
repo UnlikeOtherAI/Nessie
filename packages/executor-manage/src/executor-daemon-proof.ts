@@ -118,6 +118,7 @@ export const requireDaemonExecutor = async (
       id: true,
       lastSeenAt: true,
       t3ConnectObservedAt: true,
+      t3ConnectHost: true,
       t3SessionFeed: includeSessionFeed && {
         select: { key: true, digest: true, teamId: true, ownerId: true, requestedUntil: true,
           organizeId: true, organizeExpiresAt: true, organizeRequest: true, organizeResult: true },

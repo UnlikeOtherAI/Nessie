@@ -103,7 +103,7 @@ export const T3SessionRowContent = ({ row, now }: { row: UnifiedSessionRow; now:
 
   if (row.slim) {
     return (
-      <span className="flex min-w-0 flex-1 items-center gap-2.5 py-1.5" style={{ opacity: 0.72 }}>
+      <span className="flex min-w-0 flex-1 items-center gap-2.5 py-1.5">
         <ProjectBadge
           monogram={row.projectMonogram}
           color={row.projectColor}
@@ -111,13 +111,13 @@ export const T3SessionRowContent = ({ row, now }: { row: UnifiedSessionRow; now:
           isScratch={row.isScratch}
           dimmed
         />
-        <span className="min-w-0 flex-1 truncate text-sm font-normal text-[color:var(--tx)]" title={fullTitle}>
+        <span className="min-w-0 flex-1 truncate text-sm font-normal text-[color:var(--tx2)]" title={fullTitle}>
           {row.title}
         </span>
         {row.group ? <span className="hidden max-w-36 truncate text-xs text-[color:var(--tx3)] @2xl:inline">
           {row.group.name}</span> : null}
         {pin}
-        {saving ?? (relTime ? <span className="shrink-0 text-xs tabular-nums text-[color:var(--tx3)]">{relTime}</span> : null)}
+        {saving ?? (relTime ? <span className="shrink-0 text-xs tabular-nums text-[color:var(--tx2)]">{relTime}</span> : null)}
       </span>
     )
   }

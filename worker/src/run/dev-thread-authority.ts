@@ -70,7 +70,8 @@ async function verifiedTicket(ctx: BuiltinToolRuntimeContext, run: Awaited<Retur
   if ((!organize && (work.status !== 'active' || work.endedAt)) || work.threadId !== run.threadId || work.agentId !== ctx.agentId
     || work.organizationId !== organizationId || !await ctx.prisma.task.count({ where: {
       id: work.taskId, organizationId, projectId: work.projectId,
-      ...(work.status !== 'active' || work.endedAt ? { status: 'done' } : {}),
+      ...((work.status !== 'active' || work.endedAt)
+        && (work.endedAt || !['parked', 'waiting_machine'].includes(work.status)) ? { status: 'done' } : {}),
       project: { is: { deletedAt: null, ...projectInTeamWhere(teamId) } },
     } })) throw denied()
   if (run.agent.visibility === 'private' && !await resolvePrivateTicketWorkAuthority(ctx.prisma, {

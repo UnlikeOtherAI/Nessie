@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "Skipuleggja T3 Code-lotur",
-    "text": "Í Dev → Work → Allar forritunarlotur skaltu opna ⋯ til að festa, fresta, ljúka eða setja lotu í safn. Hópur getur innihaldið lotur frá fleiri en einni tölvu. Endurheimtu lotu úr safninu. Valmyndin er einnig í lotunni, verkbeiðninni og ferilskránni. Aðallotan er opin meðan unnið er að verkbeiðninni eða hún er í yfirferð."
+    "text": "Í Dev → Work → Allar forritunarlotur skaltu opna ⋯ til að festa, fresta, ljúka eða setja lotu í safn. Hópur getur innihaldið lotur frá fleiri en einni tölvu. Endurheimtu lotu úr safninu. Valmyndin er einnig í lotunni, verkbeiðninni og ferilskránni. Aðallotan er opin meðan unnið er að verkbeiðninni eða hún er í yfirferð.",
+    "availability": "Í valmynd verksins og annálsins má ljúka lotu, opna hana aftur, flokka hana, setja í safn eða endurheimta. Kveiktu á Thread Groups í T3 Code undir Stillingar → Labs."
   }
 }

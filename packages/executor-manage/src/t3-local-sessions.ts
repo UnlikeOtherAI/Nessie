@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
-import { memberCanUseTeamSection } from '@nessie/db'
 import type { Executor, Prisma, PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
-import { T3LocalOrganizeRequestSchema, T3LocalSnapshotSchema, T3ThreadOrganizeResultSchema,
+import { captureActorAuthorityReference } from '@nessie/schemas'
+import { T3LocalOrganizeRequestSchema, T3LocalSnapshotSchema, t3LocalSnapshotContents, T3ThreadOrganizeResultSchema,
   type T3LocalOrganizeRequest, type T3ThreadOrganizeResult, type AuthorizedActionContext,
   type T3SessionList, type T3SessionsReport, type T3SessionsRequest } from '@nessie/schemas'
 import { storedDevSettingsSchema } from './dev-machine-state.js'
@@ -13,6 +13,8 @@ import { decryptExecutorCommandJson, encryptExecutorCommandJson, executorCommand
 import { lockExecutorConnection, type requireDaemonExecutor } from './executor-daemon-proof.js'
 import { executorHeartbeatCutoff, executorTakesWork } from './executor-liveness.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { clearT3Organize, deliverT3Organize, type prepareT3OrganizeDelivery } from './t3-organize-queue.js'
+import { physicalT3OrganizePolicy } from './t3-session/dev-thread-organize.js'
 
 type Client = Prisma.TransactionClient
 type Machine = Awaited<ReturnType<typeof requireDaemonExecutor>>
@@ -39,6 +41,7 @@ const permitsSessions = (machine: Pick<Executor, 'devSettings' | 'devPausedAt' |
 // An omission, pause or superseded opt-in cannot keep a previous list alive.
 export const receiveT3SessionList = async (tx: Client, machine: Machine, discovery: boolean,
   report: T3SessionsReport | undefined, observedAt: Date, now: Date, encryption?: EncryptionKeyRingInput,
+  prepared?: Awaited<ReturnType<typeof prepareT3OrganizeDelivery>>,
 ): Promise<T3SessionsRequest | undefined> => {
   const feed = machine.t3SessionFeed
   if (!feed) return undefined
@@ -49,13 +52,7 @@ export const receiveT3SessionList = async (tx: Client, machine: Machine, discove
     && await tx.executor.findFirst({ where: { id: machine.id,
       ...await executorInSelectedTeamWhere(tx, { organizationId: machine.organizationId, teamId: feed.teamId }) },
       select: { id: true } })
-  let organize: T3LocalOrganizeRequest | undefined
-  if (allowed && encryption && feed.organizeId && feed.organizeRequest && feed.organizeExpiresAt
-    && feed.organizeExpiresAt > now && !feed.organizeResult
-    && await memberCanUseTeamSection(tx, feed.teamId, feed.ownerId, 'dev')) {
-    const parsed = T3LocalOrganizeRequestSchema.safeParse(decryptExecutorCommandJson(encryption, feed.organizeRequest))
-    if (parsed.success && parsed.data.id === feed.organizeId) organize = parsed.data
-  }
+  const organize = await deliverT3Organize(tx, machine, feed, report, Boolean(allowed), now, encryption, prepared)
   const request = (digest?: string): T3SessionsRequest => ({
     key: feed.key, ...(digest ? { digest } : {}), ...(organize ? { organize } : {}),
   })
@@ -63,15 +60,9 @@ export const receiveT3SessionList = async (tx: Client, machine: Machine, discove
     return allowed ? request(feed.digest ?? undefined) : undefined
   }
   if (allowed && encryption && report?.key === feed.key) {
-    if (organize && report.organized?.id === organize.id
-      && (!report.organized.result.ok || report.organized.result.row.id === organize.threadId)) {
-      await tx.executorT3SessionFeed.update({ where, data: {
-        organizeResult: encryptExecutorCommandJson(encryption, report.organized.result), organizeRequest: null,
-      } })
-      organize = undefined
-    }
     if (report.digest === feed.digest) return request(report.digest)
-    if (report.snapshot && executorCommandDigest(report.snapshot) === report.digest) {
+    if (report.snapshot && (executorCommandDigest(t3LocalSnapshotContents(report.snapshot)) === report.digest
+      || executorCommandDigest(report.snapshot) === report.digest)) {
       const ciphertext = encryptExecutorCommandJson(encryption, { key: feed.key, snapshot: report.snapshot })
       await tx.executorT3SessionFeed.update({ where, data: { digest: report.digest, ciphertext } })
       return request(report.digest)
@@ -110,8 +101,7 @@ export const setT3SessionList = async (db: PrismaClient, actor: AuthorizedAction
       await tx.executorT3SessionFeed.upsert({
         where: { executorId },
         create: disabled,
-        update: { ...disabled, key: randomUUID(), organizeId: null, organizeExpiresAt: null,
-          organizeRequest: null, organizeResult: null },
+        update: { ...disabled, key: randomUUID(), ...clearT3Organize },
       })
     }
     await wakeFeed(tx, executorId)
@@ -181,7 +171,8 @@ export const readT3SessionLists = async (db: Client, encryption: EncryptionKeyRi
         }
       }
     }
-    lists.push({ executorId: machine.id, label: machine.label, enabled, available, serviceOnly, snapshot })
+    lists.push({ executorId: machine.id, label: machine.label, enabled, available, serviceOnly, snapshot,
+      ...(snapshot && feed?.digest ? { snapshotRevision: feed.digest } : {}) })
   }
   return lists
 }
@@ -191,15 +182,15 @@ export const readT3SessionLists = async (db: Client, encryption: EncryptionKeyRi
  */
 export async function organizeT3SessionOnComputer(db: PrismaClient, encryption: EncryptionKeyRingInput,
   actor: AuthorizedActionContext, executorId: string, threadId: string, input: T3LocalOrganizeRequest['input'],
-  admissible: (tx: Client) => Promise<boolean>,
 ): Promise<T3ThreadOrganizeResult> {
   const { teamId } = actor.tenant
   if (actor.actor.actorType !== 'user' || !teamId) return { ok: false, code: 'gone' }
   const ownerId = actor.actor.actorId
-  const now = new Date()
   const id = randomUUID()
-  const expiresAt = new Date(+now + 25_000)
-  const admitted = await db.$transaction(async tx => {
+  const slotDeadline = Date.now() + 3_000
+  const admit = () => db.$transaction(async tx => {
+    const now = new Date()
+    const expiresAt = new Date(+now + 25_000)
     await lockExecutorConnection(tx, executorId)
     const machine = await tx.executor.findFirst({ where: { ...await privateComputers(tx, actor), id: executorId },
       include: { t3SessionFeed: true } })
@@ -207,39 +198,53 @@ export async function organizeT3SessionOnComputer(db: PrismaClient, encryption: 
     if (!executorTakesWork(machine, now) || !permitsSessions(machine, now)) return { ok: false, code: 'offline' } as const
     const feed = machine.t3SessionFeed
     if (!feed || feed.teamId !== teamId || feed.ownerId !== ownerId || !feed.requestedUntil
-      || feed.requestedUntil <= now || !feed.ciphertext || !await admissible(tx)) return { ok: false, code: 'gone' } as const
+      || feed.requestedUntil <= now || !feed.ciphertext) return { ok: false, code: 'gone' } as const
     const payload = decryptExecutorCommandJson(encryption, feed.ciphertext)
     const snapshot = T3LocalSnapshotSchema.safeParse(payload.snapshot)
     if (payload.key !== feed.key || !snapshot.success || !snapshot.data.rows.some(row => row.id === threadId)) {
       return { ok: false, code: 'gone' } as const
     }
     if (!snapshot.data.supportsOrganize) return { ok: false, code: 'organize_unsupported' } as const
-    if (feed.organizeRequest && feed.organizeExpiresAt && feed.organizeExpiresAt > now) {
-      return { ok: false, code: 'refused' } as const
+    const { links } = await physicalT3OrganizePolicy(tx, { executorId, threadId,
+      environmentId: snapshot.data.environmentId, connectHost: machine.t3ConnectHost }, { lock: true })
+    if (links.length) return { ok: false, code: 'denied' } as const
+    if (feed.organizeId && feed.organizeExpiresAt && feed.organizeExpiresAt > now) {
+      return { ok: false, code: 'busy' } as const
     }
     const command = T3LocalOrganizeRequestSchema.parse({
       id, environmentId: snapshot.data.environmentId, threadId, input, expiresAt: expiresAt.toISOString(),
     })
     await tx.executorT3SessionFeed.update({ where: { executorId }, data: {
-      organizeId: id, organizeExpiresAt: expiresAt, organizeRequest: encryptExecutorCommandJson(encryption, command),
+      organizeId: id, organizeExpiresAt: expiresAt, organizeRequest: encryptExecutorCommandJson(encryption, { command,
+        origin: actor.actionContext.uoaIdentity ? captureActorAuthorityReference(actor) : null }),
       organizeResult: null,
     } })
     await wakeFeed(tx, executorId)
-    return { key: feed.key }
+    return { key: feed.key, expiresAt }
   })
+  let admitted = await admit()
+  while ('ok' in admitted && admitted.code === 'busy' && Date.now() < slotDeadline) {
+    await delay(250)
+    admitted = await admit()
+  }
   if ('ok' in admitted) return { ok: false, code: admitted.code! }
   const where = { executorId, ownerId, teamId, key: admitted.key, organizeId: id }
-  while (Date.now() < +expiresAt) {
+  while (Date.now() < +admitted.expiresAt) {
     const reply = await db.executorT3SessionFeed.findFirst({ where, select: { organizeResult: true } })
     if (!reply) break
     if (reply.organizeResult) {
       const parsed = T3ThreadOrganizeResultSchema.safeParse(
         decryptExecutorCommandJson(encryption, reply.organizeResult),
       )
-      if (parsed.success) return parsed.data
+      if (parsed.success) {
+        const consumed = await db.executorT3SessionFeed.updateMany({ where: { ...where,
+          organizeResult: reply.organizeResult }, data: clearT3Organize })
+        if (consumed.count) return parsed.data
+      }
       break
     }
     await delay(250)
   }
+  await db.executorT3SessionFeed.updateMany({ where, data: clearT3Organize })
   return { ok: false, code: 'unknown' }
 }

@@ -11,6 +11,7 @@ import { openT3CatalogReader, type T3CatalogRead } from './broker/catalog-reader
 import type { T3CodingSessionToolGatewayServices } from './broker/tool-gateway.js'
 import { requireT3 } from './broker/validation.js'
 import { readT3Environment } from './environments/directory.js'
+import { readT3SessionLists } from '../t3-local-sessions.js'
 
 const CursorSchema = z.object({
   scope: z.string(), publicationId: z.string().uuid(), captureGeneration: z.string(),
@@ -95,6 +96,9 @@ async function readCatalog(deps: T3CodingSessionToolGatewayServices, actor: Auth
         before.publicationId, before.sourceHighWater, before.selectionKey])).digest('hex')
       if (cursor) requireT3(cursor.fence === fence && cursor.snapshotSequence === sequence, 'T3_CATALOG_STALE')
       const threads = t3CatalogThreads(reply)
+      const [live] = await readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, query.executorId)
+      const groups = new Map(live?.snapshot?.environmentId === query.environmentId
+        ? live.snapshot.rows.map(row => [row.id, row.group] as const) : [])
       const now = Date.now()
       const organization = new Map<string, T3ThreadOrganizeState>(threads.map(row => [String(row.id), {
         archived: row.archivedAt != null,
@@ -102,8 +106,10 @@ async function readCatalog(deps: T3CodingSessionToolGatewayServices, actor: Auth
         settled: row.settledOverride === 'settled',
         settledAt: row.settledAt ? DateTime.formatIso(row.settledAt) : null,
         pinned: Boolean(row.pinnedAt),
+        pinnedAt: row.pinnedAt ? DateTime.formatIso(row.pinnedAt) : null,
         snoozed: Boolean(row.snoozedUntil && DateTime.toEpochMillis(row.snoozedUntil) > now),
         snoozedUntil: row.snoozedUntil ? DateTime.formatIso(row.snoozedUntil) : null,
+        group: groups.get(String(row.id)),
       }]))
       const ids = [...organization.keys()]
       const current = await reader.current()

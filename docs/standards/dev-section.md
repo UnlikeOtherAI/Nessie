@@ -89,6 +89,8 @@ reachable.
 ### Organizing T3 sessions
 
 **All coding sessions** and the Dev menu group open T3 sessions by their T3 group ID.
+Rows without an ID use the folded group name. Different IDs stay separate even
+when their names match. Creating a group reuses a visible group with that name.
 Each row names its computer. Snoozed, settled and archived sessions have their own
 folded sections. Archived sessions stay reachable from Work, where **Restore**
 returns them to the live list. The local feed includes the 100 most recently
@@ -105,9 +107,11 @@ before Done requires an explicit retirement request.
 
 For standalone sessions the paired computer confirms the action on its signed
 T3 session feed. A connected ticket session uses the T3 Connect credential
-already bound to that ticket. Both invoke the original T3 Code MCP tools
-`t3_thread_organize` and `t3_thread_group`. Thread Groups must be enabled in
-T3 Code's Labs settings. A lost answer is an unknown outcome. Read the session
+already bound to that ticket and keeps the granted permissions when invoking
+`t3_thread_organize` and `t3_thread_group`. Standalone actions use the verified
+local T3 server's `orchestration.dispatchCommand` with a short-lived owner
+session scoped to `orchestration:operate`. Its allowlist sets groups in one
+command. Turn on Thread Groups under Settings → Labs in T3 Code. A lost answer is an unknown outcome. Read the session
 again to reconcile it.
 
 Each row carries one `DevWorkStage` and an optional `stageReason` code. The

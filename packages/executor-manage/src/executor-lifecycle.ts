@@ -1,3 +1,4 @@
+import { clearT3Organize } from './t3-organize-queue.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { ExecutorCapabilityDescriptorSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
@@ -145,7 +146,7 @@ export const transitionExecutorLifecycleInTransaction = async (
     await eraseExecutorSessionTranscripts(tx, executor.id)
   } else if (input.action !== 'resume') {
     await tx.executorT3SessionFeed.updateMany({ where: { executorId: executor.id },
-      data: { ciphertext: null, digest: null, requestedUntil: null } })
+      data: { ciphertext: null, digest: null, requestedUntil: null, ...clearT3Organize } })
   }
   return updated
 }

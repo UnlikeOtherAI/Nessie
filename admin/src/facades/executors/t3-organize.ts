@@ -1,4 +1,4 @@
-import { useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useIsMutating, useMutationState, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { T3ThreadOrganizeResultSchema, type DevSessionLog, type DevWorkDetail,
   type T3SessionList, type T3SessionRow, type T3ThreadOrganize } from '@nessie/schemas'
 import type { ApiClient } from '@nessie/client-core'
@@ -7,40 +7,32 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { devKeys } from '../dev/keys'
 import { executorKeys } from './keys'
+import { makeT3OrganizePatch, patchT3OrganizeRow, t3OrganizeFields, t3ReplyKey, t3SnapshotRevision,
+  withT3OrganizeReplies, type T3OrganizePatch } from './t3-organize-cache'
 
 export type T3OrganizeTarget = { executorId: string; threadId: string } | { sessionId: string; taskId?: string }
-type Patch = { observedAt: string; row: T3SessionRow }
-const replies = new WeakMap<QueryClient, Map<string, Patch>>()
-const prefix = (generation: string, executorId: string) => JSON.stringify([generation, executorId]).slice(0, -1) + ','
-const key = (generation: string, executorId: string, threadId: string) =>
-  prefix(generation, executorId) + JSON.stringify(threadId) + ']'
+const replies = new WeakMap<QueryClient, Map<string, T3OrganizePatch>>()
+const mutationKey = (generation: string) => ['t3-organize', generation]
+export const t3OrganizeTargetKey = (target: T3OrganizeTarget) => 'executorId' in target
+  ? JSON.stringify([target.executorId, target.threadId]) : target.sessionId
+type Variables = { target: T3OrganizeTarget; input: T3ThreadOrganize }
 
-function applyOrganizeRow(current: T3SessionRow | null | undefined, observed: T3SessionRow): T3SessionRow {
-  // The receipt replaces the metadata. An omitted date or group can mean it was cleared.
-  return { canOrganize: current?.canOrganize, supportsArchive: current?.supportsArchive,
-    supportsGroups: current?.supportsGroups, ticketHold: current?.ticketHold, ...observed }
+export function useT3OrganizePending(target: T3OrganizeTarget | null) {
+  const { generation } = useTeamContentContext()
+  return useIsMutating({ mutationKey: mutationKey(generation), predicate: ({ state }) => {
+    const value = state.variables as Variables | undefined
+    return Boolean(value && target && t3OrganizeTargetKey(value.target) === t3OrganizeTargetKey(target))
+  } }) > 0
 }
 
-/** A feed sampled before the mutation reply cannot undo its confirmed state. */
-export function withT3OrganizeReplies(
-  client: QueryClient, generation: string, lists: T3SessionList[],
-): T3SessionList[] {
-  const patches = replies.get(client)
-  if (!patches?.size) return lists
-  return lists.map(list => {
-    const snapshot = list.snapshot
-    if (!snapshot) return list
-    const stamp = snapshot.observedAt
-    const matches = [...patches.entries()].filter(([id]) => id.startsWith(prefix(generation, list.executorId)))
-    if (!matches.length) return list
-    const rows = snapshot.rows.map(row => {
-      const saved = patches.get(key(generation, list.executorId, row.id))
-      return saved && (!stamp || stamp <= saved.observedAt) ? applyOrganizeRow(row, saved.row) : row
-    })
-    for (const [id, saved] of matches) if (stamp && stamp > saved.observedAt) patches.delete(id)
-    return { ...list, snapshot: { ...snapshot, rows } }
-  })
+export function usePendingT3OrganizeThreads() {
+  const { generation } = useTeamContentContext()
+  return new Set(useMutationState({ filters: { mutationKey: mutationKey(generation), status: 'pending' },
+    select: ({ state }) => state.variables && t3OrganizeTargetKey((state.variables as Variables).target) }))
 }
+
+export const withT3OrganizeQueryReplies = (client: QueryClient, generation: string, lists: T3SessionList[]) =>
+  withT3OrganizeReplies(replies.get(client), generation, lists)
 
 export const mutateT3Session = (api: ApiClient, target: T3OrganizeTarget, input: T3ThreadOrganize) => {
   const path = 'sessionId' in target
@@ -55,34 +47,38 @@ export function useT3OrganizeMutation() {
   const { generation } = useTeamContentContext()
   const root = executorKeys.localT3SessionsRoot(generation)
   return useMutation({
-    mutationFn: ({ target, input }: { target: T3OrganizeTarget; input: T3ThreadOrganize }) =>
+    mutationKey: mutationKey(generation),
+    mutationFn: ({ target, input }: Variables) =>
       mutateT3Session(api, target, input),
     onSuccess: async (result, { target }) => {
+      const observed = result.row
       if ('executorId' in target) {
         const detail = executorKeys.localT3SessionDetail(generation, target.executorId, target.threadId)
-        if (result.ok) {
-          const patches = replies.get(query) ?? new Map<string, Patch>()
+        if (observed) {
+          const patches = replies.get(query) ?? new Map<string, T3OrganizePatch>()
           if (patches.size >= 256) patches.delete(patches.keys().next().value!)
-          patches.set(key(generation, target.executorId, target.threadId), result)
+          const baseline = query.getQueriesData<T3SessionList[]>({ queryKey: root }).flatMap(([, data]) => data ?? [])
+            .find(list => list.executorId === target.executorId)
+          patches.set(t3ReplyKey(generation, target.executorId, target.threadId),
+            makeT3OrganizePatch(observed, baseline && t3SnapshotRevision(baseline), Date.now()))
           replies.set(query, patches)
           await query.cancelQueries({ queryKey: root })
           query.setQueriesData<T3SessionList[]>({ queryKey: root },
-            lists => lists && withT3OrganizeReplies(query, generation, lists))
+            lists => lists && withT3OrganizeReplies(patches, generation, lists))
           query.setQueryData<{ session?: T3SessionRow | null }>(detail,
-            data => data && { ...data, session: applyOrganizeRow(data.session, result.row) })
+            data => data?.session ? { ...data, session: patchT3OrganizeRow(data.session, observed) } : data)
         }
-        if (result.ok || result.code === 'unknown') {
+        if (result.ok || observed || result.code === 'unknown') {
           void query.invalidateQueries({ queryKey: root })
           void query.invalidateQueries({ queryKey: detail })
         }
-      } else if (result.ok || result.code === 'unknown') {
+      } else if (result.ok || observed || result.code === 'unknown') {
         const log = devKeys.sessionLog(generation, target.sessionId)
         const ticket = target.taskId && devKeys.ticket(generation, target.taskId)
-        if (result.ok) {
-          const { archived, archivedAt, settled, settledAt, pinned, snoozed, snoozedUntil, group } = result.row
+        if (observed) {
+          const fields = t3OrganizeFields(observed)
           const update = (session: DevSessionLog['session']) => session.id !== target.sessionId || !session.organize
-            ? session : { ...session, organize: { ...session.organize, archived, archivedAt,
-              settled, settledAt, pinned, snoozed, snoozedUntil, group } }
+            ? session : { ...session, organize: { ...session.organize, ...fields } }
           query.setQueryData<DevSessionLog>(log, data => data && { ...data, session: update(data.session) })
           if (ticket) query.setQueryData<DevWorkDetail>(ticket, data => data && {
             ...data, sessions: data.sessions.map(update),

@@ -77,7 +77,7 @@ export const DEV_THREAD_TOOLS = [
     { sessionId, timeoutMs: { type: 'integer', maximum: 30_000 } }, ['sessionId'], true),
   tool('dev_thread_organize', 'Organize ticket session',
     'Change an exact session of this ticket or work unit. Keep its main writer open through review. '
-    + 'Use retire only to settle or archive an explicitly superseded writer.',
+    + 'Snooze requires snoozedUntil. Use retire only to settle or archive an explicitly superseded writer.',
     { sessionId, workUnitId: { type: 'string', format: 'uuid', description: 'Required when the session is linked to a work unit.' },
       action: { type: 'string', enum: ['pin', 'unpin', 'snooze', 'unsnooze', 'settle', 'unsettle', 'archive', 'unarchive'] },
       snoozedUntil: { type: 'string', format: 'date-time' }, retire: { type: 'boolean', enum: [true] } },

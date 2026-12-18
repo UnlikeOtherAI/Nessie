@@ -269,6 +269,7 @@
   },
   "organize": {
     "title": "Organiser les sessions T3 Code",
-    "text": "Dans Dev → Travail → Toutes les sessions de programmation, ouvrez ⋯ pour épingler, reporter, clore ou archiver une session. Un groupe peut réunir des sessions de plusieurs ordinateurs. Ouvrez les archives pour restaurer une session. Le menu est aussi accessible dans la session, le ticket et son journal. La session principale reste ouverte tant que le ticket est en cours ou en révision."
+    "text": "Dans Dev → Travail → Toutes les sessions de programmation, ouvrez ⋯ pour épingler, reporter, clore ou archiver une session. Un groupe peut réunir des sessions de plusieurs ordinateurs. Ouvrez les archives pour restaurer une session. Le menu est aussi accessible dans la session, le ticket et son journal. La session principale reste ouverte tant que le ticket est en cours ou en révision.",
+    "availability": "Le menu du ticket et du journal permet de clore, rouvrir, regrouper, archiver ou restaurer une session. Activez les groupes de fils dans T3 Code, sous Paramètres → Labs."
   }
 }

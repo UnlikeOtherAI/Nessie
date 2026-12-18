@@ -1,4 +1,4 @@
-import { T3ThreadOrganizeSchema, type T3SessionList, type T3ThreadOrganizeResult } from '@nessie/schemas'
+import { T3ThreadOrganizeSchema, type T3SessionList, type T3ThreadOrganize, type T3ThreadOrganizeState, type T3ThreadOrganizeResult } from '@nessie/schemas'
 import { devWorkDetails } from '../dev/work-data'
 
 const cornflower = { id: 'checkout', name: 'Checkout rewrite', color: 'blue' as const }
@@ -59,12 +59,17 @@ export function createOrganizeAnswers(scenario: string) {
     if (ticketAction) {
       const session = ticket.sessions.find(candidate => candidate.id === ticketAction[1])
       if (!session?.organize) return { data: { ok: false, code: 'gone' } satisfies T3ThreadOrganizeResult }
-      if (session.organize.ticketHold) return { data: { ok: false, code: 'ticket_hold',
-        ticketHold: session.organize.ticketHold } satisfies T3ThreadOrganizeResult }
+      const parsed = T3ThreadOrganizeSchema.safeParse(JSON.parse(String(init?.body ?? '{}')))
+      if (!parsed.success) return { data: { ok: false, code: 'refused' } satisfies T3ThreadOrganizeResult }
+      if (session.organize.ticketHold && ['settle', 'archive'].includes(parsed.data.action)) {
+        return { data: { ok: false, code: 'ticket_hold', ticketHold: session.organize.ticketHold }
+          satisfies T3ThreadOrganizeResult }
+      }
       const observedAt = new Date().toISOString()
-      session.organize = { ...session.organize, settled: true, settledAt: observedAt }
+      const fields = applyOrganize(parsed.data, observedAt)
+      session.organize = { ...session.organize, ...fields }
       return { data: { ok: true, observedAt,
-        row: { ...title(session.id, session.title), settled: true, settledAt: observedAt },
+        row: { ...title(session.id, session.title), ...session.organize },
       } satisfies T3ThreadOrganizeResult }
     }
     const match = /^\/api\/v1\/executors\/([^/]+)\/t3-sessions\/([^/]+)\/organize$/.exec(pathname)
@@ -79,23 +84,29 @@ export function createOrganizeAnswers(scenario: string) {
       if (scenario === 'unknown' || scenario === 'offline') return failed(scenario)
       const input = parsed.data
       const observedAt = new Date().toISOString()
-      if (input.action === 'archive' || input.action === 'unarchive') {
-        row.archived = input.action === 'archive'
-        if (row.archived) row.archivedAt = observedAt
-        else delete row.archivedAt
-      } else if (input.action === 'settle' || input.action === 'unsettle') {
-        row.settled = input.action === 'settle'
-        row.settledAt = row.settled ? observedAt : null
-      } else if (input.action === 'pin' || input.action === 'unpin') {
-        row.pinned = input.action === 'pin'
-        row.pinnedAt = row.pinned ? observedAt : null
-      } else if (input.action === 'snooze') row.snoozedUntil = input.snoozedUntil
-      else if (input.action === 'unsnooze') delete row.snoozedUntil
-      else if (input.action === 'group') row.group = input.group
-      else if (input.action === 'ungroup') delete row.group
-      else if (input.action === 'create_group') row.group = { id: 'new-group', name: input.name }
+      Object.assign(row, applyOrganize(input, observedAt))
       snapshot.observedAt = observedAt
       resolve({ data: { ok: true, observedAt, row } satisfies T3ThreadOrganizeResult })
     }, 350))
   }
+}
+
+function applyOrganize(input: T3ThreadOrganize, observedAt: string): T3ThreadOrganizeState {
+  const row: T3ThreadOrganizeState = {}
+  if (input.action === 'archive' || input.action === 'unarchive') {
+    row.archived = input.action === 'archive'
+    if (row.archived) row.archivedAt = observedAt
+    else row.archivedAt = null
+  } else if (input.action === 'settle' || input.action === 'unsettle') {
+    row.settled = input.action === 'settle'
+    row.settledAt = row.settled ? observedAt : null
+  } else if (input.action === 'pin' || input.action === 'unpin') {
+    row.pinned = input.action === 'pin'
+    row.pinnedAt = row.pinned ? observedAt : null
+  } else if (input.action === 'snooze') row.snoozedUntil = input.snoozedUntil
+  else if (input.action === 'unsnooze') row.snoozedUntil = null
+  else if (input.action === 'group') row.group = input.group
+  else if (input.action === 'ungroup') row.group = null
+  else if (input.action === 'create_group') row.group = { id: 'new-group', name: input.name }
+  return row
 }

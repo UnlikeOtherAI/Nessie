@@ -21058,10 +21058,12 @@ model DevEnvironment {
   teamId         String @map("team_id") @db.Uuid
   instanceId     String? @map("instance_id") @db.Uuid
   machineId      String? @map("machine_id") @db.Uuid
+  remoteEnvironmentId String? @map("remote_environment_id")
 
   @@unique([id, organizationId, teamId])
   @@unique([instanceId, organizationId, teamId], map: "dev_environments_selected_instance_key")
   @@index([organizationId, teamId], map: "dev_environments_team_idx")
+  @@index([remoteEnvironmentId], map: "dev_environments_remote_identity_idx")
   @@map("dev_environments")
 }
 
@@ -21196,6 +21198,7 @@ model DevThreadLink {
   @@unique([runId, requestKey])
   @@unique([environmentId, taskId, requestKey], map: "dev_thread_links_ticket_request_key")
   @@unique([environmentId, threadId])
+  @@index([threadId], map: "dev_thread_links_physical_thread_idx")
   @@index([organizationId, teamId, taskId], map: "dev_thread_links_team_task_idx")
   @@map("dev_thread_links")
 }
