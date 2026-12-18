@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import test from 'node:test'
+import { conversationRowProps } from '../src/conversation/conversationRow'
 import { monthGrid } from '../src/inputs/calendar'
 import { avatarInitials, avatarTone } from '../src/marks/avatar'
 import { applyPalette, parseColor, schemeForSurface, withAlpha } from '../src/theme/color'
@@ -41,6 +42,66 @@ test('host colours replace roles and switch the scheme', () => {
 test('the page string takes both numbers', () => {
   assert.equal(formatPage(defaultStrings, 2, 7), 'Page 2 of 7')
   assert.equal(formatPage({ ...defaultStrings, pageOf: 'Strana %1$d z %2$d' }, 3, 9), 'Strana 3 z 9')
+})
+
+test('one selected conversation button keeps the source, progress and full localized unread count', () => {
+  let opened = 0
+  const row = conversationRowProps({
+    title: 'Faktury',
+    preview: 'Kontroluji platby',
+    time: '09:44',
+    unreadCount: 124,
+    sourceIcon: 'calendarClock',
+    sourceLabel: 'Plán',
+    isSelected: true,
+    runningLabel: 'Probíhá',
+    unreadLabel: '124 nepřečtených',
+    onPress: () => { opened += 1 },
+  })
+  assert.deepEqual(row.leading, { kind: 'icon', name: 'calendarClock' })
+  assert.deepEqual(row.accessory, { kind: 'badge', count: 124 })
+  assert.equal(row.isEmphasized, true)
+  assert.equal(row.isSelected, true)
+  assert.equal(row.subtitle, 'Probíhá · Kontroluji platby')
+  assert.equal(row.meta, '09:44')
+  assert.equal(row.accessibilityLabel, 'Faktury, Plán, Probíhá, Kontroluji platby, 09:44, 124 nepřečtených')
+  assert.equal(opened, 0)
+  row.onPress()
+  assert.equal(opened, 1)
+})
+
+test('a project and its failure stay visible without a preview or formatted unread phrase', () => {
+  const row = conversationRowProps({
+    title: 'Brightwater',
+    unreadCount: 103,
+    sourceIcon: 'checklist',
+    sourceLabel: 'Projekt',
+    failedLabel: 'Selhalo',
+    onPress: () => {},
+  })
+  assert.deepEqual(row.leading, { kind: 'icon', name: 'checklist' })
+  assert.equal(row.subtitle, 'Selhalo')
+  assert.equal(row.accessibilityLabel, 'Brightwater, Projekt, Selhalo, 103')
+})
+
+test('a read chat omits incomplete source metadata, emphasis and any stale unread phrase', () => {
+  const chat = { title: 'Objednávka', onPress: () => {}, unreadLabel: '3 nepřečtené' }
+  const row = conversationRowProps(chat)
+  assert.equal(row.leading, undefined)
+  assert.equal(row.subtitle, undefined)
+  assert.equal(row.accessory, undefined)
+  assert.equal(row.isEmphasized, false)
+  assert.equal(row.isSelected, false)
+  assert.equal(row.accessibilityLabel, 'Objednávka')
+  const unlabelled = conversationRowProps({
+    ...chat, preview: 'Hotovo', unreadCount: -1, sourceIcon: 'mail', sourceLabel: ' ',
+  })
+  assert.equal(unlabelled.leading, undefined)
+  assert.equal(unlabelled.accessory, undefined)
+  assert.equal(unlabelled.isEmphasized, false)
+  assert.equal(unlabelled.subtitle, 'Hotovo')
+  assert.equal(unlabelled.accessibilityLabel, 'Objednávka, Hotovo')
+  assert.equal(conversationRowProps({ ...chat, sourceLabel: 'E-mail' }).accessibilityLabel, 'Objednávka')
 })
 
 test('a month is laid out in whole weeks', () => {
