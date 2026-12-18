@@ -159,6 +159,7 @@ withSeed('a connected app\'s message steered into the person\'s own turn is name
     await prisma.run.update({ where: { id: turn.runId },
       data: { drainedTriggerDeliveryIds: { push: triggerDeliveryId! } } })
     await steerInto(prisma, turn.runId, sent.messageId)
+    return triggerDeliveryId!
   }
   const named = async (turn: Turn) => {
     assert.equal(await verdict(turn), 'own')
@@ -181,9 +182,16 @@ withSeed('a connected app\'s message steered into the person\'s own turn is name
   await steerWithReceipt(appTurn, undefined)
   assert.deepEqual(await named(appTurn), [root, 'mcp_agent_credential'], 'a message the person typed names no app')
   const both = await typed(root)
-  await steerWithReceipt(both, first)
-  await steerWithReceipt(both, latest)
+  const receipts = [await steerWithReceipt(both, first), await steerWithReceipt(both, latest)]
   await steerWithReceipt(both, undefined)
+  // The receipts were written, and drained, the other way round: the message sent last still names its app.
+  for (const [index, id] of receipts.entries()) {
+    await prisma.agentTriggerDelivery.update({ where: { id },
+      data: { createdAt: new Date(Date.now() + 60_000 * (receipts.length - index)) } })
+  }
+  const { drainedTriggerDeliveryIds } = await prisma.run.findUniqueOrThrow({ where: { id: both.runId } })
+  await prisma.run.update({ where: { id: both.runId },
+    data: { drainedTriggerDeliveryIds: { set: [...drainedTriggerDeliveryIds].reverse() } } })
   const restarted = await restartOf(prisma, s, both, s.editorId)
   await prisma.task.create({ data: { agentId: dm.agentId, organizationId: s.organizationId, runId: restarted.runId,
     title: 'restarted' } })

@@ -66,7 +66,7 @@ export type TurnChainRow = {
   deliveryThreadId: string | null
   /** The connected app whose message the delivery admitted. */
   deliveryAgentCredentialId: string | null
-  /** The connected app of the latest message drained or steered into this run that an app sent. */
+  /** The connected app of the latest message, by when it was sent, drained or steered into this run by an app. */
   drainedAgentCredentialId: string | null
 }
 
@@ -101,7 +101,8 @@ export const readTurnChain = (db: Db, runId: string): Promise<TurnChainRow[]> =>
     (SELECT t.payload->>'agentCredentialId' FROM agent_trigger_deliveries t
       WHERE t.id = ANY(chain.drained_trigger_delivery_ids) AND t.source = 'explicit_human_start'
         AND t.payload->>'kind' = 'conversation_message' AND t.payload->>'agentCredentialId' IS NOT NULL
-      ORDER BY t.created_at DESC, array_position(chain.drained_trigger_delivery_ids, t.id) DESC
+      ORDER BY (SELECT m.created_at FROM messages m WHERE m.id = (t.payload->>'subjectId')::uuid) DESC NULLS LAST,
+        array_position(chain.drained_trigger_delivery_ids, t.id) DESC
       LIMIT 1) AS "drainedAgentCredentialId"
   FROM chain LEFT JOIN agent_trigger_deliveries d ON d.id = chain.trigger_delivery_id
   ORDER BY chain.depth`)
