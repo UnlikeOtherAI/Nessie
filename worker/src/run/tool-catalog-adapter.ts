@@ -1,5 +1,4 @@
 import {
-  NESSIE_SUPPORT_REPORT_TOOL,
   renderCategorySkillGuide,
   TOOL_CATEGORIES,
 } from '@nessie/schemas'
@@ -14,6 +13,7 @@ import {
   type ToolSchemaDescriptor,
 } from '@nessie/runtime'
 import type { McpToolset } from './mcp-toolset.js'
+import { HELPING_HAND_TOOL_IDS } from './tool-policy.js'
 import type { LoopResumeState } from './loop-resume.js'
 import { contextWindowForModel } from './context-window.js'
 import { WEB_GATHERING_BRIEF, webGatheringGuide, webOperationGroup } from './web-gathering-catalog.js'
@@ -260,7 +260,7 @@ export const runCatalogMembers = (input: RunCatalogInput): {
   ].filter((operation) => !input.selectedOperationIds
     || input.selectedOperationIds.has(operation.descriptor.toolName)
     || operation.descriptor.toolName === 'system_tool_feedback'
-    || operation.descriptor.toolName === NESSIE_SUPPORT_REPORT_TOOL)
+    || HELPING_HAND_TOOL_IDS.has(operation.descriptor.toolName))
     .filter((operation) => !input.capabilityIds || input.capabilityIds.has(operation.capabilityId)
       || operation.descriptor.toolName === 'worker_report'
       || operation.descriptor.toolName === 'system_tool_feedback')

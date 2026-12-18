@@ -6,9 +6,10 @@ import { CONTEXT_VIEW_TOOL, contextViewDescriptor, createRunContextController } 
 import { retainRunToolEvidence } from './context-tool-evidence.js'
 import {
   BUILTIN_TOOL_DEFINITIONS,
+  MEMORY_SAVE_TOOL_ID,
   TOOL_CATALOG_NAME,
 } from '@nessie/runtime'
-import { NESSIE_SUPPORT_REPORT_TOOL, type RunExecuteJobPayload } from '@nessie/schemas'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { runAgenticLoop, type LoopResult } from '../agentic-loop.js'
 import { reviewDiscovery } from './discovery-review.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
@@ -35,6 +36,7 @@ import { buildClientsServiceApprovalHook, runMaySuspend } from './clients-servic
 import { buildClientsBatchApprovalHook } from './clients-batch-gate.js'
 import { authorizeToolExecution, type ToolAuthorizationDecision } from './tool-authorization.js'
 import { buildApprovalSuspensionResult, createBuiltinToolExecutor } from './builtin-runtime-context.js'
+import { HELPING_HAND_TOOL_IDS } from '../tool-policy.js'
 import { createCatalogDispatch } from './catalog-dispatch.js'
 import { gateExplicitGoalDispatch } from './explicit-goal-dispatch.js'
 import { ExplicitGoalIntentAdmissionError } from './explicit-goal-intent.js'
@@ -89,9 +91,11 @@ export const runExecutionAgentLoop = async (
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds, signal: input.runSignal })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
   catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
-  // Offered only where the run admits it; held loaded so the moment it is needed it is there.
-  if (catalog.hasOperation(NESSIE_SUPPORT_REPORT_TOOL)) {
-    catalog.execute({ action: 'load', operationIds: [NESSIE_SUPPORT_REPORT_TOOL] })
+  // Each is offered only where the run admits it. Held loaded, so a complaint, "where do I…" or "shorter answers,
+  // please" is acted on in the turn it is said, without a search for the tool first.
+  const liveRequester = payload.interactive === true && payload.actorContext.actor.actorType === 'user'
+  for (const toolId of [...HELPING_HAND_TOOL_IDS, ...(liveRequester ? [MEMORY_SAVE_TOOL_ID] : [])]) {
+    if (catalog.hasOperation(toolId)) catalog.execute({ action: 'load', operationIds: [toolId] })
   }
   // A schema-budget refusal leaves the launched operations loadable.
   const launched = launchedExecutorOperationIds(catalog, input.executorToolset.descriptors)

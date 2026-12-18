@@ -25,7 +25,7 @@ import { AgentStatusEventSchema, AgentToolStartEventSchema, AgentToolEndEventSch
   AlertCreatedEventSchema, AlertReadEventSchema, CallIncomingSignalSchema,
   CallInviteUpdatedEventSchema, CallUpdatedEventSchema, DashboardUpdatedEventSchema,
   BoardUpdatedEventSchema, TaskActivityEventSchema, ExecutorLeaseChangedEventSchema,
-  ConversationUpdatedEventSchema, DirectoryUpdatedEventSchema } from './realtime-ws-payloads.js'
+  ConversationUpdatedEventSchema, DirectoryUpdatedEventSchema, PageOpenEventSchema } from './realtime-ws-payloads.js'
 export * from './realtime-ws-payloads.js'
 export type { WsEventMap, WsEventNameDisagreement } from './realtime-ws-event-map.js'
 
@@ -36,6 +36,7 @@ export type { WsEventMap, WsEventNameDisagreement } from './realtime-ws-event-ma
  */
 export const WsEventNameSchema = z.enum([
   'kelpie.presentation',
+  'page.open',
   'comms.updated',
   'comms.contacts.updated',
   'mail.changed',
@@ -183,6 +184,7 @@ export type WsSubscribed = z.infer<typeof WsSubscribedSchema>
 export const WsEventSchema = z.union([
   z.object({ type: z.literal('event'), event: z.literal('kelpie.presentation'),
     data: z.object({ clientId: z.string().uuid(), threadId: z.string().uuid() }).strict(), ts: TimestampSchema }),
+  z.object({ type: z.literal('event'), event: z.literal('page.open'), data: PageOpenEventSchema, ts: TimestampSchema }),
   z.object({ type: z.literal('event'), event: z.literal('comms.updated'),
     data: CommsUpdatedEventSchema, ts: TimestampSchema }),
   z.object({ type: z.literal('event'), event: z.literal('comms.contacts.updated'),

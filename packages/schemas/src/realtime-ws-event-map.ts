@@ -1,5 +1,5 @@
 import type { MailAccountUpdatedEvent, MailSendSettledEvent } from './mail-events.js'
-import type { BoardUpdatedEvent, DirectoryUpdatedEvent, TaskActivityEvent } from './realtime-ws-payloads.js'
+import type { BoardUpdatedEvent, DirectoryUpdatedEvent, PageOpenEvent, TaskActivityEvent } from './realtime-ws-payloads.js'
 import type { WsEventName } from './realtime-ws.js'
 import { type CommsUpdatedEvent, type CommsContactsUpdatedEvent } from './comms-realtime.js'
 import { type ExecutorSessionChanged, type ExecutorStatusChanged } from './executor-realtime.js'
@@ -212,6 +212,8 @@ export type WsEventMap = {
   'table.changed': TableChangedPayload
   /** A browser the person's computer presents opened; only its owner's sockets are addressed. */
   'kelpie.presentation': { clientId: string; threadId: string }
+  /** An agent takes the person to a page they asked for; their own sockets only. */
+  'page.open': PageOpenEvent
 }
 
 /**

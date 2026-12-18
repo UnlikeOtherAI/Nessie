@@ -2,9 +2,12 @@ import { dispatchWorkflowV2 } from './pa-tools/workflow-authoring.js'
 import { dispatchFinanceNativeTool } from './finance-native-tools.js'
 import { dispatchTicketTool } from './ticket-tool-dispatch.js'
 import { dispatchFileTool } from './file-tool-dispatch.js'
-import { AGENT_PORTRAIT_CARD_TOOL, NESSIE_SUPPORT_REPORT_TOOL } from '@nessie/schemas'
+import {
+  AGENT_PORTRAIT_CARD_TOOL, NESSIE_HELP_TOOL, NESSIE_OPEN_PAGE_TOOL, NESSIE_SUPPORT_REPORT_TOOL,
+} from '@nessie/schemas'
 import { runAgentPortraitOfferTool } from './pa-tools/agent-portrait-offer.js'
 import { runNessieReportOfferTool } from './pa-tools/nessie-report-offer.js'
+import { runNessieHelpTool, runNessieOpenPageTool } from './pa-tools/nessie-help-tools.js'
 import { runScheduleMessageTool } from './schedule-message-tool.js'
 import {
   MEMBER_GUIDANCE_ADD_TOOL_ID, MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID,
@@ -204,6 +207,10 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runAgentPortraitOfferTool(context, args))
     case NESSIE_SUPPORT_REPORT_TOOL:
       return wrapTool(inputSummary, () => runNessieReportOfferTool(context, args))
+    case NESSIE_HELP_TOOL:
+      return wrapTool(inputSummary, () => runNessieHelpTool(args))
+    case NESSIE_OPEN_PAGE_TOOL:
+      return wrapTool(inputSummary, () => runNessieOpenPageTool(context, args))
     // Default-on for every agent that can talk, exactly like `card_post`: what
     // a viewer sees is decided per viewer by the card's own read, and the
     // handler bounds which conversations may be pointed at.

@@ -199,11 +199,11 @@ const scopeKey = (scope: { scopeId: string; scopeType: string }): string => `${s
  * not read, because a memory carries no basis and would otherwise publish it —
  * a requested share (rule 4) is the room's already and may be filed. A
  * preference is the person asking's own (`user:<them>`), so it needs a live
- * person and nothing in the run they cannot open. A preference about how the
- * agent should work belongs in the agent's documents
+ * person and nothing in the run they cannot open; `recallStatedPreferences`
+ * reads it back by key at the start of their later turns with this agent. A
+ * rule for everyone belongs in the agent's documents
  * (docs/plans/2026-10-02-memory-gating-and-learning.md → "Preferences belong in
- * the agent's own documents"); until that writer exists it is kept as the
- * person's own preference memory. The model already wrote the memory, so it is
+ * the agent's own documents"). The model already wrote the memory, so it is
  * stored without an extraction call.
  */
 export const runMemorySaveTool = async (
@@ -274,8 +274,9 @@ export const runMemorySaveTool = async (
       userId: asker.userId,
     }, capture)
     return thought.isDuplicate
-      ? `Already remembered as the asking person's own preference (memory ${thought.id}).`
-      : `Saved as the asking person's own preference (memory ${thought.id}); it is recalled for them only.`
+      ? `Already remembered as the asking person's own preference (memory ${thought.id}). Follow it, this reply included.`
+      : `Saved as the asking person's own preference (memory ${thought.id}); it is recalled for them only, at the `
+        + 'start of your later turns with them here. Follow it from this reply on.'
   }
 
   const share = roomShareOf(run)

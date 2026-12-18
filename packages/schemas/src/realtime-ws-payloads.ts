@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { AgentIdSchema, ChannelIdSchema, RunIdSchema, TaskIdSchema, ThreadIdSchema, UserIdSchema, ProjectIdSchema } from '@nessie/executor-protocol/ids'
+import { isAppPagePath } from './app-pages.js'
 import { AgentStatusSchema, RunStatusSchema, TaskStatusSchema } from './lifecycle.js'
 import { MessageRoleSchema } from '@nessie/executor-protocol/messaging'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
@@ -326,3 +327,15 @@ export const DirectoryUpdatedEventSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('crm-stages'), id: z.string().uuid() }),
 ])
 export type DirectoryUpdatedEvent = z.infer<typeof DirectoryUpdatedEventSchema>
+
+/**
+ * An agent takes the person to a page they asked for. On that person's `user`
+ * scope only, and acted on by one window: the one that sent `messageId`, while
+ * it still shows that conversation (docs/standards/help-and-navigation.md).
+ */
+export const PageOpenEventSchema = z.object({
+  messageId: z.string().uuid(),
+  threadId: ThreadIdSchema,
+  path: z.string().refine(isAppPagePath),
+})
+export type PageOpenEvent = z.infer<typeof PageOpenEventSchema>

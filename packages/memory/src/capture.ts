@@ -279,6 +279,16 @@ export const captureThought = async (
        AND team_id IS NOT DISTINCT FROM $6::uuid
        AND ($7::text IS NULL OR (metadata->>'memory_origin' = 'agent_store_install'
          AND metadata->'store'->>'itemId' = $7::text))
+       -- What a person told one agent is that agent's to follow, and it is read
+       -- back through the conversation it was said in. The same words told to
+       -- another agent, in another conversation, or in a message since deleted
+       -- are a new memory: pointing at the old one would save nothing.
+       AND ($8::text IS NULL OR (metadata->>'memory_origin' = 'agent_memory_save'
+         AND metadata->>'source_channel_id' = $9::text
+         AND EXISTS (SELECT 1 FROM runs saving_run WHERE saving_run.id::text = metadata->>'source_run_id'
+           AND saving_run.agent_id::text = $8::text)
+         AND EXISTS (SELECT 1 FROM messages said WHERE said.id::text = metadata->>'source_message_id'
+           AND said.deleted_at IS NULL)))
      LIMIT 1`,
     [
       contentHash,
@@ -289,6 +299,9 @@ export const captureThought = async (
       input.teamId ?? null,
       input.metadata?.['memory_origin'] === 'agent_store_install'
         ? (input.metadata['store'] as { itemId?: string } | undefined)?.itemId ?? null : null,
+      input.metadata?.['memory_origin'] === 'agent_memory_save' && resolvedAudience.audienceType === 'user'
+        ? input.agentId ?? null : null,
+      input.channelId ?? null,
     ],
   )
 

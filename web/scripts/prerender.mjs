@@ -87,8 +87,11 @@ const textOf = (html) => html
   .replace(/\s+/g, ' ')
   .trim()
 
-/** Longest stretch of a section's text the index keeps: enough to find it and to quote it. */
-const SECTION_TEXT = 900
+/**
+ * Longest stretch of a section's text the index keeps. Agents answer from it
+ * (docs/standards/help-and-navigation.md), so it holds a whole set of steps.
+ */
+const SECTION_TEXT = 4_000
 
 /**
  * A rendered page's article as search sections: what comes before the first
@@ -145,7 +148,8 @@ for (const site of server.SITES) {
       const html = page(rendered, locale.code, site)
       const kind = site !== 'main' || canonical === null ? undefined : searchable.get(canonical)
       const indexed = kind ? searchSections(rendered.html) : null
-      if (kind && indexed) searchPages.push({ kind, path: canonical, ...indexed })
+      // `address` is this edition's own, whose words are translated; `path` is the same in all of them.
+      if (kind && indexed) searchPages.push({ kind, path: canonical, address: rendered.path, ...indexed })
       if (canonical === null) {
         // One not-found page for every address, in the default language.
         if (locale.code === server.DEFAULT_LOCALE) await write(join(root, '404.html'), html)

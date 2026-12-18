@@ -10,14 +10,15 @@ import {
 } from './run-tool-admission.js'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import { loadConfig } from '@nessie/config'
-import { NESSIE_SUPPORT_REPORT_TOOL, TICKET_WORK_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
+import { NESSIE_HELP_TOOL, NESSIE_OPEN_PAGE_TOOL, NESSIE_SUPPORT_REPORT_TOOL, TICKET_WORK_PURPOSE,
+  type RunExecuteJobPayload } from '@nessie/schemas'
 import { launchConversationScope } from '../executor-host-output.js'
 import { runHasSocialReach } from '../social-comment-reach.js'
 import { newsletterRunAccess } from '../pa-tools/newsletter-access.js'
 import { resolveRunTeamId } from '../pa-tools/access.js'
 import { buildRunMcpToolset } from './run-setup-mcp.js'
 import { hasPersonalAgentTodoScope, isInlineCustomerSupportEnabled, loadAgentTodoPromptFacts,
-  nessieSupportTeamId } from '@nessie/team-admin'
+  nessieSupportTeamId, readTeamInterface } from '@nessie/team-admin'
 import { isPersonalAssistantPresenceRun, resolveAgentTools } from '../tool-policy.js'
 import { projectOperatorRunInputOfJob, resolveRunProjectOperatorToolIds } from '../project-operator-admission.js'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
@@ -209,11 +210,14 @@ export const admitRunToolset = async (
   const todoScope = resolveRunAgentTodoScope(context, payload.actorContext)
   const liveRequester = payload.interactive === true && payload.actorContext.actor.actorType === 'user'
   const emailReplyWithheld = !context.emailTriggerReply
-  // Only a team member talking to the agent is offered a Nessie Support report:
-  // never a customer's conversation or an unattended run, and only while the
-  // install answers reports and UOA's `inline_customer_support` is not off.
-  const nessieSupportOffered = liveRequester && !clientsReply && !websiteChat && clientsService === undefined
-    && nessieSupportTeamId() !== null && await isInlineCustomerSupportEnabled()
+  // Help with Nessie itself is for a team member talking to the agent: never a
+  // customer's conversation or an unattended run.
+  const memberIsHere = liveRequester && !clientsReply && !websiteChat && clientsService === undefined
+  // A report only while the install answers them and UOA's `inline_customer_support` is not off.
+  const nessieSupportOffered = memberIsHere && nessieSupportTeamId() !== null && await isInlineCustomerSupportEnabled()
+  // The guide and the page map describe the work app; a family team's app is another one.
+  const nessieHelpOffered = memberIsHere && await readTeamInterface(deps.prisma,
+    resolveRunTeamId({ channel: context.channel, actorContext: payload.actorContext })) !== 'family'
 
   const { allowedIds: resolvedAllowedIds } = resolveAgentTools(
     allowedToolIds,
@@ -240,6 +244,7 @@ export const admitRunToolset = async (
         ? BUILTIN_TOOL_DEFINITIONS.filter(tool => !specialistReadIds.has(tool.id)).map(tool => tool.id) : []),
         ...(emailReplyWithheld ? ['email_trigger_reply'] : []),
         ...(nessieSupportOffered ? [] : [NESSIE_SUPPORT_REPORT_TOOL]),
+        ...(nessieHelpOffered ? [] : [NESSIE_HELP_TOOL, NESSIE_OPEN_PAGE_TOOL]),
         ...emailReplyWithheldTools(context.emailTriggerReply),
         ...mailboxTools.withheldToolIds,
         ...(context.sentryTriageScope ? sentryTriageWithheldTools() : []),

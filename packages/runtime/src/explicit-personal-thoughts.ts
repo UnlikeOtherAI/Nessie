@@ -36,8 +36,16 @@ export const personalThoughtWhere = (scope: PersonalThoughtScope): Prisma.Though
 
 export type ExplicitPersonalThought = Prisma.ThoughtGetPayload<{ include: { disclosureSources: true } }>
 
+type CandidateInput = {
+  offset?: number; query?: string; limit?: number
+  /** One kind of save only. */
+  category?: 'fact' | 'preference'
+  /** Only what was saved from this conversation. */
+  sourceChannelId?: string
+}
+
 const findCandidateBatch = async (db: PersonalThoughtReader, scope: PersonalThoughtScope,
-  input: { offset?: number; query?: string; limit?: number } = {}): Promise<Array<ExplicitPersonalThought | null>> => {
+  input: CandidateInput = {}): Promise<Array<ExplicitPersonalThought | null>> => {
   const rows = await db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT t.id FROM thoughts t
     WHERE t.organization_id = ${scope.organizationId}::uuid AND t.team_id = ${scope.teamId}::uuid
@@ -54,6 +62,8 @@ const findCandidateBatch = async (db: PersonalThoughtReader, scope: PersonalThou
       AND EXISTS (SELECT 1 FROM runs r WHERE r.id::text = t.metadata->>'source_run_id'
         AND r.agent_id = ${scope.agentId}::uuid)
       ${input.query ? Prisma.sql`AND position(lower(${input.query}) in lower(t.content)) > 0` : Prisma.empty}
+      ${input.category ? Prisma.sql`AND t.memory_category = ${input.category}::"ThoughtMemoryCategory"` : Prisma.empty}
+      ${input.sourceChannelId ? Prisma.sql`AND t.channel_id = ${input.sourceChannelId}::uuid` : Prisma.empty}
     ORDER BY t.created_at DESC, t.id ASC LIMIT ${resolvePageLimit(input.limit)} OFFSET ${input.offset ?? 0}
   `)
   const thoughts = await db.thought.findMany({
@@ -66,11 +76,14 @@ const findCandidateBatch = async (db: PersonalThoughtReader, scope: PersonalThou
 
 /** Saving-agent lineage is checked before pagination, then current source authority is rechecked on loaded rows. */
 export const findExplicitPersonalThoughtCandidates = async (db: PersonalThoughtReader, scope: PersonalThoughtScope,
-  input: { offset?: number; query?: string; limit?: number } = {}): Promise<ExplicitPersonalThought[]> =>
+  input: CandidateInput = {}): Promise<ExplicitPersonalThought[]> =>
   (await findCandidateBatch(db, scope, input)).filter((thought): thought is ExplicitPersonalThought => thought !== null)
 
 type Authority = {
+  /** What the original turn and the run that saved it carried, plus their conversation and the person. */
   basis: Array<{ scopeType: string; scopeId: string }>;
+  /** The same without the conversation and the person: what saving it there had read. */
+  carried: Array<{ scopeType: string; scopeId: string }>;
   privateSources: Array<{ sourceChannelId: string; sourceAuthorUserId: string }>;
 }
 
@@ -142,6 +155,7 @@ const resolveBatchAuthority = async (db: PersonalThoughtReader, scope: PersonalT
     const sources = [...run.basisScopes, ...message.basisScopes]
     if (sources.some(source => !scope.readableScopeKeys.has(`${source.scopeType}:${source.scopeId}`))) continue
     allowed.set(thought.id, {
+      carried: sources,
       basis: [...sources, { scopeType: 'channel', scopeId: origin.source_channel_id }, { scopeType: 'user', scopeId: scope.userId }],
       privateSources: [{ sourceChannelId: origin.source_channel_id, sourceAuthorUserId: scope.userId },
         ...thought.disclosureSources.map(source => ({ sourceChannelId: source.sourceChannelId,

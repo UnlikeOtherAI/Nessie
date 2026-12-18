@@ -153,9 +153,10 @@ export const CARD_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     category: 'conversation',
     summary: 'Offer to report a serious Nessie problem to Nessie Support.',
     label: 'Offer a Nessie Support report',
-    description: 'Call once, after you fixed or worked around what you could, when Nessie itself seriously failed '
-      + 'the person you are talking to (wrong or lost data, work they cannot finish, the same failure again) or they '
-      + 'ask to report a Nessie problem. Write the report: what happened, what they expected and what you saw, in '
+    description: 'Call once when Nessie itself seriously failed the person you are talking to (wrong or lost data, '
+      + 'work they cannot finish, the same failure again) or they ask to report a Nessie problem. Look for a fix or a '
+      + 'way round it first; offer the report whether or not you found one, rather than ending with a question. '
+      + 'Write the report: what happened, what they expected and what you saw, in '
       + 'plain sentences, only from this conversation, with no guessed cause, private customer data or secrets. '
       + 'The card asks them whether to report it; they can edit the text, send it or decline. It is the reply: add '
       + 'no text asking the same. Nessie Support answers them in their own Nessie Support chat.',

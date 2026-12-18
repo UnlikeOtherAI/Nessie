@@ -6,6 +6,11 @@ import { cacheSentThreadMessage } from '../src/facades/messages/sent-message-cac
 import { threadKeys } from '../src/facades/threads/keys'
 import { flattenThreadMessagePages, type ThreadMessagePages } from '../src/facades/threads/queries'
 
+// A sent message is kept with the screen it was written on (`sent-from-window.ts`).
+Object.defineProperty(globalThis, 'window', {
+  configurable: true, value: { location: { pathname: '/channels/thread' } },
+})
+
 const message = (id: string, rootMessageId: string | null = null): ThreadMessageRecord => ({
   id, rootMessageId, threadId: 'thread', role: 'user', userId: 'viewer',
   content: 'The same text', createdAt: '2026-10-11T22:38:00.000Z',

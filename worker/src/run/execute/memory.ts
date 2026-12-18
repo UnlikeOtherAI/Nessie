@@ -39,7 +39,7 @@ export { admitRememberedThoughtLineage, recallLineageGate, readsRoomHistoryAsRoo
   requiresProjectWriteRecallContainment, retainThoughtsWithLineage, thoughtLineagePrivateSources,
   thoughtLineageScopes, thoughtWithinReach } from './memory-lineage.js'
 
-import { recallExplicitPersonalPreferences } from './personal-preference-recall.js'
+import { recallExplicitPersonalFacts, recallStatedPreferences, type StatedPreference } from './personal-preference-recall.js'
 import { isCurrentRequestCopy } from '../memory-record-kind.js'
 import { exactMemoryCandidate } from './memory-exact.js'
 import { isInstalledProcedure, isSavedProcedure, matchesRankedProcedureQuery, memoryIndexEntry,
@@ -140,6 +140,12 @@ export const buildMemoryToolsBlock = (facts: MemoryToolFacts): string | null => 
       + 'Make focused memory_search calls together in one turn, limit 3 each. Skip recall when the request is self-contained. Results are dated, access-checked evidence. '
       + 'Use history for prior versions. Missing results cannot disprove a past statement; past assistant conclusions are dated reports.' : '',
     facts.hasSave ? 'Use memory_save for durable findings and reusable corrections (use kind="procedure" for procedural or structural rules). Confirm its result before saying something was remembered.' : '',
+    // Said outright because the failure it answers was silent: an agent agreed
+    // to shorter answers, saved nothing, and wrote long ones the next day.
+    facts.hasSave ? 'When the person says how they want to be answered or worked with from now on (length, tone, language, format, '
+      + 'what to ask first), call memory_save with kind="preference" in that same turn, then answer that way, this reply included. '
+      + 'Write one sentence that stands alone. When they change or withdraw such a wish, save the new one the same way. '
+      + 'A wish about this one answer is not saved, and neither is one already listed as theirs.' : '',
   ].filter((line) => line.length > 0)
   return lines.length > 0 ? lines.join(' ') : null
 }
@@ -180,6 +186,8 @@ export type RecallMemoriesOptions = {
    * run setup asks, since only its memory block has a place for them.
    */
   standingFacts?: boolean
+  /** Memories run setup already took by key (`recallStatedPreferences`): never shown twice. */
+  alreadyTaken?: ReadonlySet<string>
   /** Run setup's live viewer, for optional native thoughts only. */
   optionalRecallViewer?: DisclosureViewer
   /** Ranked tool discovery checks live source channels before retaining any result. */
@@ -358,14 +366,14 @@ export const recallMemories = async (
   // private conversation still carries that conversation, so a contained
   // run judges the whole lineage before admitting it.
   let takenLineages: ThoughtDisclosureLineage[] = []
-  let personal: Awaited<ReturnType<typeof recallExplicitPersonalPreferences>> = {
+  let personal: Awaited<ReturnType<typeof recallExplicitPersonalFacts>> = {
     memories: [], lineages: [], basis: [],
   }
   const take: RetainSearchResults = async (found, db) => {
     if (!requestedBy && !projectWrite && !options.privateTodoScope && !options.exactMemoryId) {
-      personal = await recallExplicitPersonalPreferences(deps, context, payload, entitlements, limit)
+      personal = await recallExplicitPersonalFacts(deps, context, payload, entitlements, limit)
     }
-    const personalIds = new Set(personal.memories.map(memory => memory.id))
+    const personalIds = new Set([...personal.memories.map(memory => memory.id), ...options.alreadyTaken ?? []])
     // A memory is its team's: one filed in another team's project is never
     // recalled, an organisation- or person-wide audience included.
     const inTeam = await thoughtIdsInTeam(db, found.map((result) => result.id),
@@ -444,7 +452,8 @@ export const recallMemories = async (
       channelId: context.channel.id,
       organizationId: context.channel.organizationId,
       scopes,
-      shown: new Set([...personal.memories, ...results].map((memory) => memory.id)),
+      shown: new Set([...personal.memories.map((memory) => memory.id), ...results.map((memory) => memory.id),
+        ...options.alreadyTaken ?? []]),
       teamId: resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
       userId: effectiveUserId,
     }).catch((error: unknown) => {
@@ -455,16 +464,7 @@ export const recallMemories = async (
     })
 
   if (personal.memories.length) {
-    const receipts = await logRecalls(personal.memories.map((memory, index) => ({
-      thoughtId: memory.id, requesterUserId: effectiveUserId ?? null,
-      sessionId: payload.actorContext.actionContext.sessionId, channelId: context.channel.id,
-      outputAudienceType: 'user', outputAudienceId: effectiveUserId ?? null, queryText: prompt,
-      queryEmbedding: null, similarity: memory.similarity, rankPosition: index + 1, retrievalMode: 'lexical',
-      runId: context.run.id,
-    })), deps.searchConfig.pool)
-    for (const memory of personal.memories) {
-      memory.recallId = receipts.find(receipt => receipt.thoughtId === memory.id)?.id
-    }
+    await logKeyedRecalls(deps, context, payload, prompt, personal.memories)
     takenLineages = [...personal.lineages, ...takenLineages]
     context.consumedSources.addAll(personal.basis)
   }
@@ -506,6 +506,24 @@ export const recallMemories = async (
   return recalled
 }
 
+/** Memories read by key are recalled like ranked ones, so each gets its receipt in the recall ledger. */
+const logKeyedRecalls = async (
+  deps: RecallDeps, context: RunContext, payload: Pick<RunExecuteJobPayload, 'actorContext'>,
+  prompt: string, memories: readonly SearchResult[],
+): Promise<void> => {
+  const { actionContext, actor } = payload.actorContext
+  const userId = actionContext.effectiveUserId ?? (actor.actorType === 'user' ? actor.actorId : null)
+  const receipts = await logRecalls(memories.map((memory, index) => ({
+    thoughtId: memory.id, requesterUserId: userId, sessionId: actionContext.sessionId, channelId: context.channel.id,
+    outputAudienceType: 'user', outputAudienceId: userId, queryText: prompt,
+    queryEmbedding: null, similarity: memory.similarity, rankPosition: index + 1, retrievalMode: 'lexical',
+    runId: context.run.id,
+  })), deps.searchConfig.pool)
+  for (const memory of memories) {
+    memory.recallId = receipts.find(receipt => receipt.thoughtId === memory.id)?.id
+  }
+}
+
 /**
  * A run's whole recalled context at setup: its thoughts and, when the memory
  * service is set up for the agent, the person's card and what was discovered,
@@ -514,6 +532,10 @@ export const recallMemories = async (
  * what fits comes back, so only what the model reads is marked injected; what
  * was left out is logged with the run id. A failed search continues without
  * memories.
+ *
+ * What the person told this agent about how to answer them is read first and
+ * by key, on its own: no search, embedding or ranking stands between it and
+ * the reply, so an outage of any of them does not bring the long answers back.
  */
 export const retrieveRunRecall = async (
   deps: RecallDeps,
@@ -524,18 +546,47 @@ export const retrieveRunRecall = async (
   options: { holdsProjectWriteTools?: boolean; privateTodoScope?: PrivateTodoRecallScope;
     toolNames?: ReadonlySet<string>; optionalRecallViewer?: DisclosureViewer } = {},
 ): Promise<{ learnedContext: LearnedContext | null; memories: SearchResult[]; selected?: MemorySectionInput }> => {
+  const stated: StatedPreference[] = context.run.personalInferenceSnapshot != null ? []
+    : await recallStatedPreferences(deps, context, payload, {
+      entitlements: liveEntitlements, facts: runDelegationFacts(context),
+      holdsProjectWriteTools: options.holdsProjectWriteTools === true, privateTodoScope: options.privateTodoScope,
+    }).catch((error: unknown) => {
+      console.warn('[worker] Stated preferences could not be read:', { runId: context.run.id,
+        error: error instanceof Error ? error.message : error })
+      return []
+    })
+  const preferences = stated.map(({ memory }) => memoryIndexEntry(memory))
+  const budgetTokens = memorySectionBudgetTokens(context.run.modelContextWindowTokens)
+  // Only what the block holds enters the run's sources and the recall ledger.
+  const takeStated = async (kept: readonly { id: string }[]): Promise<SearchResult[]> => {
+    const keptIds = new Set(kept.map((entry) => entry.id))
+    const taken = stated.filter(({ memory }) => keptIds.has(memory.id))
+    if (taken.length === 0) return []
+    const memories = taken.map(({ memory }) => memory)
+    await logKeyedRecalls(deps, context, payload, prompt, memories)
+    for (const { basis, memory, sources } of taken) {
+      context.consumedSources.addAll(basis)
+      for (const source of sources) context.consumedSources.addPrivateConversationSource(source)
+      context.consumedSources.recordAdmittedVersion?.({ kind: 'thought', id: memory.id, version: '1',
+        hash: hashJsonValue(memory.content) })
+    }
+    return memories
+  }
   try {
     const { admitThoughts, learned, memories, standing } = await recallMemories(deps, context, payload, prompt,
-      liveEntitlements, { ...options, standingFacts: true, deferThoughtAdmission: true })
+      liveEntitlements, { ...options, standingFacts: true, deferThoughtAdmission: true,
+        alreadyTaken: new Set(stated.map(({ memory }) => memory.id)) })
     const candidates = learned
-      ? buildLearnedContext(learned, { skipRevisionIds: learnedShownByThoughts(memories, learned) })
+      ? buildLearnedContext(learned, { skipRevisionIds:
+        learnedShownByThoughts([...stated.map(({ memory }) => memory), ...memories], learned) })
       : null
     // A fact the memory service already offers as a learned entry is left to it: loaded once.
     const offered = new Set((candidates?.learned ?? []).map((entry) => entry.id))
     const facts = standing.facts.filter((fact) => !learned
       || ![...learnedShownByThoughts([fact], learned)].some((revisionId) => offered.has(revisionId)))
     const packed = packMemorySection({
-      budgetTokens: memorySectionBudgetTokens(context.run.modelContextWindowTokens),
+      budgetTokens,
+      preferences,
       cards: candidates?.cards ?? [],
       learned: candidates?.learned ?? [],
       ...memoryIndexParts(memories, options.toolNames),
@@ -566,14 +617,16 @@ export const retrieveRunRecall = async (
       learnedContext: cards.length > 0 || keptLearned.length > 0
         ? { cards: [...cards], learned: [...keptLearned] }
         : null,
-      memories: [...keptMemories, ...keptFacts],
+      memories: [...await takeStated(packed.selected.preferences ?? []), ...keptMemories, ...keptFacts],
     }
   } catch (error) {
     console.warn(
       '[worker] Memory search failed, continuing without memories:',
       error instanceof Error ? error.message : error,
     )
-    return { learnedContext: null, memories: [] }
+    const { selected } = packMemorySection({ budgetTokens, cards: [], learned: [], preferences, procedures: [], thoughts: [] })
+    const memories = await takeStated(selected.preferences ?? []).catch(() => [])
+    return { learnedContext: null, memories, ...(memories.length > 0 ? { selected } : {}) }
   }
 }
 
