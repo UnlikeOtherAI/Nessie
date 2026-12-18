@@ -102,7 +102,10 @@ const walk = async (browser, seed, name) => {
     assert.equal(new URL(page.url()).pathname, created, `${name}: the project is still there after a reload`)
 
     // The Projects menu lists the security projects with the team's own project, each under the warning triangle.
+    // The reader's own project already counts as "with projects"; passing through another state loads the example ones.
     await gotoPath(page, HOME)
+    await show('ready')
+    await seen('deep-test-home').getByText('Ledger core', { exact: true }).waitFor({ state: 'detached' })
     await show('working')
     await seen('deep-test-home').getByText('Checkout API', { exact: true }).first().waitFor()
     await picture('07-home-projects')
@@ -128,7 +131,7 @@ const walk = async (browser, seed, name) => {
     // A colleague who is not verified sees that the project exists, locked, and nothing in it.
     await gotoPath(page, HOME)
     await show('colleague')
-    await seen('deep-test-verify').waitFor()
+    await seen('deep-test-step-open').waitFor()
     await gotoPath(page, PAYMENTS)
     await seen('deep-test-gate-verify').waitFor({ timeout: 120_000 })
     assert.equal(await page.getByText(FINDING).count(), 0, `${name}: the gate shows no finding`)
@@ -172,9 +175,13 @@ try {
   await first.page.goto(`${ADMIN_URL}/dev`, { timeout: 900_000, waitUntil: 'commit' })
   await first.page.locator('[data-testid="dev-deeptest"]').first().waitFor({ timeout: 600_000 })
   await warm.close()
-  await walk(browser, seed, 'desktop')
-  await walk(browser, seed, 'phone')
+  // Both widths are walked even when the first one fails, so one run reports on both.
+  const failures = []
+  for (const name of ['desktop', 'phone']) {
+    await walk(browser, seed, name).catch((error) => { failures.push(name); console.error(error) })
+  }
   console.log(`deep-test shell: pictures in ${output}`)
+  assert.deepEqual(failures, [], 'every width passes')
 } finally {
   await browser?.close()
   await stopProcess(admin)
