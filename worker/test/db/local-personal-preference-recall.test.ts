@@ -186,7 +186,10 @@ dbTest('the five newest are told, each within the existing 220-character line', 
   const first = await turn(f, prisma, pool)
   assert.deepEqual(first.told, ids.slice(0, 5))
   assert.deepEqual((await turn(f, prisma, pool)).told, ids.slice(0, 5))
-  for (const entry of first.selected?.preferences ?? []) assert.ok(entry.text.length <= 223)
+  const told = buildMemoryContext({ memories: first.memories, selected: first.selected }).text!.split('\n')
+    .filter(line => line.startsWith('- '))
+  assert.equal(told.length, 5)
+  for (const line of told) assert.ok(line.replace(/ \[memory [^\]]+\]$/, '').length <= '- '.length + 220, line)
 }))
 
 dbTest('unknown original authority and suppressed preferences are not told', () => fixture(async (f, prisma, pool) => {

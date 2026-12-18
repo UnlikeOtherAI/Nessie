@@ -47,12 +47,19 @@ export const seedLocalMemory = async (prisma: PrismaClient) => {
   }
   const home = await speak(channel, agent.id)
   const { message, run, thread } = home
-  /** Saved as `memory_save` saves it, in the owner's own chat unless another place is given. */
+  /**
+   * Saved as `memory_save` saves it, in the owner's own chat unless another
+   * place is given: a preference is the person's, a fact the conversation's.
+   */
   const save = (content = 'At most three decisions, with uncertainty stated.', extra: Record<string, string> = {},
     at: Awaited<ReturnType<typeof speak>> = home, category: 'fact' | 'preference' = 'preference') =>
     prisma.thought.create({ data: { content, contentHash: computeFingerprint(content),
       organizationId: org.id, teamId: a.id, projectId: a.projectId, channelId: at.channel.id, threadId: at.thread.id,
-      ownerId: user.id, ownerType: 'user', audienceType: 'user', audienceId: user.id, userId: user.id,
+      ...(category === 'fact'
+        ? { ownerId: agent.id, ownerType: 'agent' as const, audienceType: 'channel' as const,
+          audienceId: at.channel.id }
+        : { ownerId: user.id, ownerType: 'user' as const, audienceType: 'user' as const,
+          audienceId: user.id, userId: user.id }),
       memoryCategory: category, visibility: 'private', metadata: { memory_origin: 'agent_memory_save',
         requested_by_user_id: user.id, source_message_id: at.message.id, source_channel_id: at.channel.id,
         source_thread_id: at.thread.id, source_run_id: at.run.id, ...extra },
