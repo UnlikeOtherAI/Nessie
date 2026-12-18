@@ -461,6 +461,8 @@ export const exerciseMemberTriggersTab = async ({
     assert.equal(history.status(), 200)
     await page.waitForURL((url) => url.pathname.endsWith(own.id), { timeout: 30_000 })
     await page.getByTestId('trigger-read-only').waitFor()
+    await page.locator('[data-sidebar-menu="channels"]:visible').waitFor()
+    assert.equal(await page.locator('[data-sidebar-menu="admin"]:visible').count(), 0)
     await shot(page, screenshots, 'member-triggers-tab', 'desktop-detail')
     await goto(page, '/admin/automations')
     await page.getByText('You do not have access to this section in this team.', { exact: false }).waitFor()

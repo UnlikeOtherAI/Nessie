@@ -25,6 +25,9 @@ type ShellNavigationOptions = {
 export const buildShellNavigation = ({
   shell, attentionCountByProjectId, threadUnreadCount,
 }: ShellNavigationOptions) => {
+  // The DM's read-only trigger can live at an Admin address with that section
+  // closed. Keep Channels beside it and underneath it on the phone stack.
+  const showAdmin = shell.isAdminRoute && shell.me?.context.allowedSections?.includes('admin') !== false
   const sidebarNavElement = (
     <Suspense fallback={sidebarPlaceholder}>
       <SidebarNav
@@ -93,7 +96,7 @@ export const buildShellNavigation = ({
       ? 'finance'
     : shell.isDevRoute
       ? 'dev'
-      : shell.isAdminRoute || shell.isSettingsRoute
+      : showAdmin || shell.isSettingsRoute
         ? 'admin'
         : 'channels';
 
@@ -122,7 +125,7 @@ export const buildShellNavigation = ({
         toggleStarredCollapsed={shell.toggleStarredCollapsed}
       />
     </Suspense>
-  ) : shell.isAdminRoute ? (
+  ) : showAdmin ? (
     <Suspense fallback={sidebarPlaceholder}>
       <AdminSidebarNav
         canManageOrganization={shell.canManageOrganization}
