@@ -60,8 +60,15 @@ export const requireOrganizationManager = (actor: AuthorizedActionContext): void
   if (!isAdminActor(actor)) throw new AgentTriggerWriteError(403, 'FORBIDDEN', 'Owner or admin access required')
 }
 
-/** A typed trigger's field-level refusal names the first field and carries every refusal. */
+/**
+ * A refusal the trigger writers throw, as both doors answer it: a typed
+ * trigger's names the first field and carries every one; an email trigger's
+ * keeps its own code and status.
+ */
 const triggerRefusal = (error: unknown): AgentTriggerWriteError | null => {
+  if (error instanceof EmailTriggerSetupError) {
+    return new AgentTriggerWriteError(error.status, error.code, error.message)
+  }
   if (error instanceof BoardResearchAuthorityError) {
     return new AgentTriggerWriteError(error.authorityReason === 'unavailable' ? 503 : 403,
       'BOARD_RESEARCH_AUTHORITY_REFUSED', error.message, 'boardResearch', { reason: error.authorityReason })
@@ -147,9 +154,6 @@ export const createAgentTriggerAsPerson = async (
       ...(launchOrigin ? { launchOrigin } : {}),
     })
   } catch (error) {
-    if (error instanceof EmailTriggerSetupError) {
-      throw new AgentTriggerWriteError(error.status, error.code, error.message)
-    }
     throw triggerRefusal(error) ?? error
   }
   if (!trigger) throw new AgentTriggerWriteError(400, 'TRIGGER_INVALID', 'Trigger configuration is invalid')
@@ -177,7 +181,14 @@ export const admitAgentTriggerChange = async (
   requireOrganizationManager(actor)
   const scope = { organizationId: actor.tenant.organizationId, triggerId }
   const trigger = await getSharedAgentTrigger(deps.prisma, scope)
-  if (!trigger || !(await deps.isTriggerAccessibleToActor(actor, trigger))) {
+  let accessible = false
+  try {
+    accessible = trigger !== null && await deps.isTriggerAccessibleToActor(actor, trigger)
+  } catch (error) {
+    // Reading a shared mailbox's trigger asks the live email authority, which can be unavailable.
+    throw triggerRefusal(error) ?? error
+  }
+  if (!trigger || !accessible) {
     throw new AgentTriggerWriteError(404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
   }
   return { scope: { ...scope, viewerUserId: actor.actor.actorType === 'user' ? actor.actor.actorId : null }, trigger }

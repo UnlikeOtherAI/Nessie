@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import Fastify from 'fastify'
 import type { PrismaClient } from '@prisma/client'
+import { EmailTriggerSetupError } from '@nessie/team-admin'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerTriggerRoutes } from '../src/routes/triggers.js'
@@ -73,7 +74,7 @@ const prisma = {
   },
 } as unknown as PrismaClient
 
-const buildApp = () => {
+const buildApp = (overrides: Record<string, unknown> = {}) => {
   const app = Fastify({ logger: false })
   registerTriggerRoutes(app, {
     isAgentAccessibleToActor: async () => true,
@@ -83,6 +84,7 @@ const buildApp = () => {
     requireActorContext: () => actorContext,
     requireOrgAdmin: () => true,
     requireUserActor: () => true,
+    ...overrides,
   } as unknown as Parameters<typeof registerTriggerRoutes>[1])
   return app
 }
@@ -113,5 +115,40 @@ test('creating and editing a ticket trigger answer its refusal field by field', 
     }
   } finally {
     await app.close()
+  }
+})
+
+test('editing a trigger answers an email refusal with its own code and status', async () => {
+  const put = async (overrides: Record<string, unknown>, payload: Record<string, unknown>) => {
+    const app = buildApp(overrides)
+    try {
+      const response = await app.inject({ method: 'PUT', payload, url: `/api/v1/workflows/triggers/${TRIGGER_ID}` })
+      return [response.statusCode, (response.json() as { error: { code: string } }).error.code]
+    } finally {
+      await app.close()
+    }
+  }
+  const threadId = '31000000-0000-4000-8000-000000000008'
+  const row = { ...triggerRow, type: 'event', targetThreadId: threadId, eventName: null, scopeRef: null,
+    managedSourceKey: null, reportThreadId: null, signingSecret: null, agent: { agentKind: 'shared', visibility: 'team' } }
+  const withRow = (stored: typeof row, transaction: () => Promise<unknown>) => ({ prisma: {
+    ...prisma, $transaction: transaction,
+    agentTrigger: { findFirst: async () => stored, findUnique: async () => null },
+  } })
+
+  // A shared mailbox's rule whose setup can no longer be read, given another room.
+  const moved = { targetChannelId: '31000000-0000-4000-8000-000000000009' }
+  assert.deepEqual(await put(withRow({ ...row, config: { mailboxRouting: {} } },
+    async () => assert.fail('refused before any write')), moved), [404, 'EMAIL_TRIGGER_UNAVAILABLE'])
+
+  // Whatever the email writer refuses with, from inside its transaction or from the read that admits the edit.
+  for (const [code, status] of [
+    ['EMAIL_TRIGGER_UNAVAILABLE', 404], ['EMAIL_TRIGGER_UNAVAILABLE', 409],
+    ['EMAIL_TRIGGER_DESTINATION_UNAVAILABLE', 409], ['EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED', 409],
+    ['EMAIL_TRIGGER_READER_ACCESS_REQUIRED', 403], ['EMAIL_TRIGGER_AUTHORITY_UNAVAILABLE', 503],
+  ] as const) {
+    const refuse = async () => { throw new EmailTriggerSetupError(code, 'No.', status) }
+    assert.deepEqual(await put(withRow(row, refuse), { name: 'Replies' }), [status, code])
+    assert.deepEqual(await put({ isTriggerAccessibleToActor: refuse }, { name: 'Replies' }), [status, code])
   }
 })
