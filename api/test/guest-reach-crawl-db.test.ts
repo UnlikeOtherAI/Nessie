@@ -13,14 +13,14 @@ import { guestTeam, type GuestTeam } from './guest-team-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-type Route = { method: string; url: string }
+type Route = { method: string; url: string; publicRoute: boolean }
 type Half = GuestTeam['inside']
 const routes: Route[] = []
 // Every route the real server registers, as it registers them.
 subscribe('fastify.initialization', (message) => {
   const { fastify } = message as { fastify: FastifyInstance }
-  fastify.addHook('onRoute', ({ method, url }) => {
-    for (const one of [method].flat()) routes.push({ method: one, url })
+  fastify.addHook('onRoute', ({ method, url, config }) => {
+    for (const one of [method].flat()) routes.push({ method: one, url, publicRoute: config?.public === true })
   })
 })
 // A booted server holds timers and a LISTEN client; the process ends with the tests, not with them.
@@ -158,9 +158,9 @@ dbTest('no route a guest can open answers with anything from outside their proje
   assert.ok(guest.shared.size >= 15, `a guest should meet their own project, met it on ${guest.shared.size}`)
 
   // The sections a guest does not have refuse outright.
-  for (const { url } of reads) {
+  for (const { url, publicRoute } of reads) {
     const section = sectionForApiRoute(url, 'GET')
-    if (!section || guestSections.has(section)) continue
+    if (publicRoute || !section || guestSections.has(section)) continue
     const response = await ask(guestToken, 'GET', address(url, team, team.outside))
     // A provider's sign-in callback answers the browser, with a page or the way back, instead of refusing.
     const refused = url.endsWith('/callback') ? [200, 302, 401, 403, 404] : [401, 403, 404]

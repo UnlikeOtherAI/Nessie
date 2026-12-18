@@ -35,7 +35,7 @@ const memberDecision = async (scope: HumanAuthorityScope, role = 'member'): Prom
 
 const asTeamMember = async (actor: AuthorizedActionContext, teamId: string, role = 'member') => {
   const admitted = await prepareActorHumanAuthority(
-    Object.assign(memberDecision, {
+    Object.assign((scope: HumanAuthorityScope) => memberDecision(scope, role), {
       prepare: async (scope: HumanAuthorityScope) => ({
         decision: await memberDecision(scope, role),
         receipt: {} as HumanAuthorityReceipt,
@@ -121,7 +121,11 @@ dbTest(
     actor = await asTeamMember(actors.recipient, s.recipientTeamId, 'guest')
     assert.equal((await app.inject({ url: '/api/v1/tasks/shared-boards' })).statusCode, 403)
     actor = recipient
-    const list = () => app.inject({ url: '/api/v1/tasks/shared-boards' })
+    const list = async () => {
+      const response = await app.inject({ url: '/api/v1/tasks/shared-boards' })
+      assert.equal(response.statusCode, 200, response.body)
+      return response
+    }
     const [board] = (await list()).json().data
     await assert.rejects(
       revokeResourceShare(
