@@ -30,8 +30,15 @@ after(() => { setTimeout(() => process.exit(), 10_000).unref() })
 const guestSections = new Set(['projects', 'search'])
 /** Signs a local developer in as the owner, whoever asks, so what it answers is the owner's. */
 const developerSignIn = '/api/auth/dev-login'
+/**
+ * The team's people. A team here keeps its own list and can have no guests;
+ * a team with guests reads it from UnlikeOtherAI, narrowed to the people a
+ * guest works with (`guestRosterSubjects`, guest-roster-db.test.ts).
+ */
+const localPeople = new Set(['/api/v1/identity/users', '/api/v1/identity/users/:userId/directory',
+  '/api/v1/tasks/assignees'])
 const openToGuest = ({ method, url }: Route) => {
-  if (url === developerSignIn) return false
+  if (url === developerSignIn || localPeople.has(url)) return false
   const section = sectionForApiRoute(url, method)
   return section ? guestSections.has(section) : guestMayUseRoute(url, method)
 }
@@ -127,7 +134,7 @@ dbTest('no route a guest can open answers with anything from outside their proje
           if (answer.includes(team.shared)) shared.add(route.url)
           const at = answer.indexOf(team.secret)
           if (at < 0) continue
-          secret.set(route.url, `${url} → ${response.statusCode} …${answer.slice(Math.max(0, at - 160), at + 40)}`)
+          secret.set(route.url, `${url} → ${response.statusCode} …${answer.slice(Math.max(0, at - 700), at + 40)}`)
         }
       }
     }

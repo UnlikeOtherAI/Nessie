@@ -55,17 +55,20 @@ test('renew reports the live role and deadline, and a refusal is a rejection', a
       { status: 403 }) }), (error: unknown) => error instanceof UoaOrgRequestRejectedError && error.statusCode === 403)
 })
 
-test('a renewal never carries a team where the person is a guest, and cannot target one', async () => {
+test('a renewal names a guest’s team as a guest’s, and drops a team whose role Nessie does not know', async () => {
   const answer = (target?: { organizationId: string; teamId: string }) => renewUoaAgentGrant(settings,
     { handle: 'handle-1', requestId: randomUUID(), touch: false, ...(target ? { target } : {}) },
     { resolveHost, fetchImpl: async () => new Response(JSON.stringify({
       idle_expires_at: '2027-03-01T00:00:00.000Z', expires_at: '2027-03-01T00:00:00.000Z',
-      org: { org_id: 'org-a', org_role: 'member', teams: ['team-a', 'team-b'],
-        team_roles: { 'team-a': 'member', 'team-b': 'guest' } } }), { status: 200 }) })
+      org: { org_id: 'org-a', org_role: 'member', teams: ['team-a', 'team-b', 'team-c'],
+        team_roles: { 'team-a': 'member', 'team-b': 'guest', 'team-c': 'visitor' } } }), { status: 200 }) })
   const renewal = await answer()
-  assert.deepEqual(renewal.teamIds, ['team-a'])
-  assert.deepEqual(renewal.teamRoles, { 'team-a': 'member' })
-  await assert.rejects(answer({ organizationId: 'org-a', teamId: 'team-b' }),
+  assert.deepEqual(renewal.teamIds, ['team-a', 'team-b'])
+  // Whether a guest is let in is decided on their own set-up (`admitsUoaSelectedTeam`).
+  assert.deepEqual(renewal.teamRoles, { 'team-a': 'member', 'team-b': 'guest' })
+  assert.deepEqual((await answer({ organizationId: 'org-a', teamId: 'team-b' })).teamRoles,
+    { 'team-a': 'member', 'team-b': 'guest' })
+  await assert.rejects(answer({ organizationId: 'org-a', teamId: 'team-c' }),
     (error: unknown) => error instanceof UoaOrgRequestRejectedError && error.statusCode === 403)
 })
 
