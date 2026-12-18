@@ -108,11 +108,21 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
                 session.clientsParam("endpoint"), listOf("" to session.contacts("contacts.columns.channels")) +
                     data.endpoints.map { it.id to it.clientsLabel() }) { filter("endpoint", it) }
         }
+        if (view == "suggestions") {
+            val status = session.clientsParam("status").ifEmpty { "open" }
+            ClientsPicker(session.contacts("suggestions.title"), status,
+                listOf("open" to session.contacts("suggestions.open"),
+                    "dismissed" to session.contacts("suggestions.dismissed"))) { filter("status", it) }
+        }
         if (view != "suggestions") {
             ClientsLink(session.contacts("lists.new.title")) { session.open("/compose/clients-list") }
             data.authority?.let {
                 ClientsLink(session.contacts("add.title")) {
                     session.open(clientsQuery("/compose/clients-contacts", "list" to list))
+                }
+                val importId = session.clientsParam("importId")
+                if (segment(importId).isNotEmpty()) ClientsLink(session.contacts("import.resume")) {
+                    session.open(clientsQuery("/compose/clients-contacts", "list" to list, "importId" to importId))
                 }
                 ClientsLink(session.contacts("fields.title")) { session.open("/comms/fields/contacts") }
             }
@@ -241,25 +251,49 @@ private fun ContactListEditor(session: PageSession, actions: PageActions) {
         if (id.isNotEmpty() && (list == null || segment(id).isEmpty())) {
             PageNote(session.contacts("contacts.unavailable"))
         } else {
+
             var name by remember(id) { mutableStateOf(list?.clientsLabel().orEmpty()) }
-            if (delete.isNotEmpty()) {
-                PageNote(session.contacts("lists.delete.action") + " · " + list?.clientsLabel().orEmpty())
-            } else ClientsField(session.contacts("lists.rename.label"), name) { name = it }
-            val label = session.contacts(if (delete.isNotEmpty()) "lists.delete.action" else "lists.new.title")
-            PageButton(label, actions.busy == null && (delete.isNotEmpty() || name.trim().isNotEmpty())) {
-                actions.submit("list", session.contacts("contacts.unavailable")) {
+            var confirm by remember(id) { mutableStateOf(false) }
+            val trimmed = name.trim()
+            val duplicate = lists.any { it.id != id && it.text("name").equals(trimmed, ignoreCase = true) }
+            fun compose(key: String, vararg args: Pair<String, Any?>) =
+                session.copy.text("ClientsCompose", key, *args)
+            val label = when {
+                delete.isNotEmpty() -> compose("lists.delete.confirm")
+                edit.isNotEmpty() -> session.contacts("lists.rename.label")
+                else -> compose("lists.new.submit")
+            }
+            fun save() {
+                val failure = if (delete.isNotEmpty()) "lists.delete.failed" else "lists.new.failed"
+                actions.submit("list", compose(failure)) {
                     val base = "$CLIENTS_API/contact-lists"
                     val path = if (id.isEmpty()) base else "$base/" + segment(id)
                     val saved = when {
                         delete.isNotEmpty() -> session.clientsWrite(path, "DELETE", clientsBody("delete" to true))
-                        edit.isNotEmpty() -> session.clientsWrite(path, "PATCH", clientsBody("name" to name.trim()))
-                        else -> session.post(path, clientsBody("name" to name.trim()))
+                        edit.isNotEmpty() -> session.clientsWrite(path, "PATCH", clientsBody("name" to trimmed))
+                        else -> session.post(path, clientsBody("name" to trimmed))
                     }
-                    session.open(clientsQuery("/comms/customers", "list" to
-                        if (delete.isNotEmpty()) "" else saved.id.ifEmpty { id }))
+                    if (delete.isNotEmpty()) session.emit("confirm")
+                    else {
+                        val savedId = saved.id.ifEmpty { id }
+                        require(segment(savedId).isNotEmpty())
+                        session.open(clientsQuery("/comms/customers", "list" to savedId, "view" to "people"))
+                    }
                 }
+            }
+            if (delete.isNotEmpty()) {
+                PageNote(list?.clientsLabel().orEmpty())
+                PageNote(compose("lists.delete.body"))
+                PageButton(label, actions.busy == null) { confirm = true }
+                NessieConfirm(confirm, label, label, session.copy("Cancel"), onConfirm = ::save,
+                    onDismiss = { confirm = false }, message = list?.clientsLabel())
+            } else {
+                ClientsField(compose("lists.new.name"), name) { name = it }
+                if (edit.isEmpty()) PageNote(compose("lists.new.lead"))
+                if (duplicate) PageNote(compose("lists.new.taken", "name" to trimmed))
+                PageButton(label, actions.busy == null && trimmed.isNotEmpty() && trimmed.length <= 120 && !duplicate,
+                    ::save)
             }
         }
     }
 }
-

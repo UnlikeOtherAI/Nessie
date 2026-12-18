@@ -21,14 +21,17 @@ internal fun ContactSuggestion(session: PageSession, actions: PageActions, sugge
         if (label != "suggestions.evidence.$kind") PageNote(label)
         evidence.text("reason").takeIf { it.isNotEmpty() }?.let { PageNote(it) }
     }
-    PageButton(session.contacts("suggestions.review"), enabled && contact.id.isNotEmpty()) {
+    val restore = suggestion.text("status") == "dismissed" || session.clientsParam("status") == "dismissed"
+    if (!restore) PageButton(session.contacts("suggestions.review"), enabled && contact.id.isNotEmpty()) {
         session.open(clientsQuery(contactPath(contact.id),
             if (merge) "review" to suggestion.id else "link" to "1"))
     }
-    PageButton(session.copy.text("ClientsWork", if (merge) "suggestions.notSame" else "suggestions.notThem"),
+    val answer = if (restore) session.contacts("suggestions.reopen")
+        else session.copy.text("ClientsWork", if (merge) "suggestions.notSame" else "suggestions.notThem")
+    PageButton(answer,
         enabled && segment(suggestion.id).isNotEmpty()) {
         actions.submit("suggestion", session.copy.text("ClientsWork", "suggestions.answerFailed")) {
-            val restore = suggestion.text("status") == "dismissed" || session.clientsParam("status") == "dismissed"
+
             val operation = if (restore) "reopen" else "dismiss"
             session.post("$CLIENTS_API/contact-suggestions/" + segment(suggestion.id) + "/$operation",
                 clientsBody(operation to true))
@@ -266,4 +269,5 @@ private fun ContactLanguagePolicy(
         }
     }
 }
+
 
