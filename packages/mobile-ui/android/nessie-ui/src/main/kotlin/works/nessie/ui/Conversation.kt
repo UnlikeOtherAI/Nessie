@@ -49,7 +49,7 @@ fun NessieReactionChip(
     val shape = RoundedCornerShape(NessieRadius.full)
     NessiePressable(
         onClick,
-        modifier.heightIn(min = NessieSize.controlCompact),
+        modifier.heightIn(min = NessieSize.controlRegular),
         feedback = NessieFeedback.Fade,
         enabled = !isDisabled,
         label = accessibilityLabel ?: "${reaction.emoji} ${reaction.count}",
@@ -129,10 +129,10 @@ fun NessieMessageRow(
             ) {
                 if (onAuthor != null) {
                     NessiePressable(onAuthor, feedback = NessieFeedback.Fade) {
-                        NessieText(author, role = NessieTextRole.LabelStrong, maxLines = 1)
+                        NessieText(author, role = NessieTextRole.LabelStrong)
                     }
                 } else {
-                    NessieText(author, role = NessieTextRole.LabelStrong, maxLines = 1)
+                    NessieText(author, role = NessieTextRole.LabelStrong)
                 }
                 if (tag != null) NessiePill(tag, outlined = true)
                 NessieText(time, role = NessieTextRole.Caption, color = NessieColorRole.InkSubtle)
@@ -208,7 +208,7 @@ fun NessieReplySummary(
     participants: (@Composable () -> Unit)? = null,
     unreadLabel: String? = null,
 ) {
-    NessiePressable(onClick, modifier.heightIn(min = NessieSize.controlCompact), feedback = NessieFeedback.Fade) {
+    NessiePressable(onClick, modifier.heightIn(min = NessieSize.controlRegular), feedback = NessieFeedback.Fade) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
             verticalAlignment = Alignment.CenterVertically,

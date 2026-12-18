@@ -40,7 +40,7 @@ export function NessieReactionChip(props: {
       accessibilityLabel={props.accessibilityLabel ?? `${reaction.emoji} ${reaction.count}`}
       disabled={props.isDisabled}
       accessibilityState={{ selected: mine, disabled: props.isDisabled ?? false }}
-      style={{ minHeight: size.controlCompact, justifyContent: 'center' }}
+      style={{ minHeight: size.controlRegular, justifyContent: 'center' }}
     >
       <View
         style={{
@@ -99,7 +99,7 @@ export function NessieMessageRow(props: {
   const strings = useNessieStrings()
   const state = props.state ?? { status: 'sent' }
   const reactions = props.reactions ?? []
-  const author = <NessieText variant="labelStrong" numberOfLines={1}>{props.author}</NessieText>
+  const author = <NessieText variant="labelStrong">{props.author}</NessieText>
   return (
     <View
       style={{
@@ -201,10 +201,7 @@ export function NessieReplySummary(props: {
     <NessiePressable
       feedback="fade"
       onPress={props.onPress}
-      accessibilityLabel={props.unread && props.unread > 0
-        ? [props.title, props.unreadLabel ?? String(props.unread), props.detail].filter(Boolean).join(', ')
-        : undefined}
-      style={{ minHeight: size.controlCompact, flexDirection: 'row', alignItems: 'center', gap: space.s8 }}
+      style={{ minHeight: size.controlRegular, flexDirection: 'row', alignItems: 'center', gap: space.s8 }}
     >
       {props.participants ?? (
         props.names?.length ? <NessieAvatarStack names={props.names} size="xs" limit={3} /> : null
@@ -212,7 +209,9 @@ export function NessieReplySummary(props: {
       <NessieText variant="labelStrong" color="link">
         {props.title}
       </NessieText>
-      {props.unread && props.unread > 0 ? <NessieBadge count={props.unread} /> : null}
+      {props.unread && props.unread > 0 ? (
+        <NessieBadge count={props.unread} accessibilityLabel={props.unreadLabel ?? String(props.unread)} />
+      ) : null}
       {props.detail ? (
         <NessieText variant="caption" color="inkSubtle" numberOfLines={1}>
           {props.detail}

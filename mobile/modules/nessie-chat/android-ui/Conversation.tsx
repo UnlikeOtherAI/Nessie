@@ -1,7 +1,7 @@
 import { chatMentionIds, createChatMentionMatcher } from '@nessie/schemas/chat-mentions'
 import {
   NessieIconButton, NessieMessageRow, NessieNotice, NessiePageMargin, NessieReactionChip, NessieReplySummary,
-  NessieSheet, NessieTranscriptDivider,
+  NessieSheet, NessieTranscriptDivider, space,
 } from '@nessie/mobile-ui'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native'
@@ -344,7 +344,8 @@ const styles = StyleSheet.create({
   fill: { flex: 1 }, sections: { borderBottomWidth: StyleSheet.hairlineWidth, alignItems: 'flex-start' },
   status: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12 }, loading: { minHeight: 44 },
   author: { fontSize: 14, fontWeight: '700' },
-  workEvent: { paddingHorizontal: 18, paddingVertical: 4 }, reactions: { flexDirection: 'row', flexWrap: 'wrap' },
+  workEvent: { paddingHorizontal: 18, paddingVertical: 4 },
+  reactions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s6 },
   run: { paddingHorizontal: 8, paddingVertical: 6 }, actions: { flexShrink: 1 },
   editor: { minHeight: 100, maxHeight: 220, fontSize: 16, textAlignVertical: 'top', padding: 8, borderRadius: 8 },
 })
