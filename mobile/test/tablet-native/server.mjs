@@ -3,23 +3,25 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { resolve, sep, extname, delimiter } from 'node:path'
-import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
-import { createAppearanceFixture } from '../../../admin/e2e/appearance/fixtures.mjs'
-import { createProjectIconsFixture } from '../../../admin/e2e/appearance/project-icons-fixture.mjs'
-import { createProjectShortcutFixtures, ids } from '../../../admin/e2e/navigation/project-shortcut-fixtures.mjs'
 import { createNativeClientsFixture } from '../clients-native/fixture.mjs'
 
 // Dev's fixture shares the web suite's TypeScript mock data, so start the server with `tsx` for it.
 const dev = process.env.DEV_NATIVE_FIXTURE === '1'
 const clients = !dev && process.env.CLIENTS_NATIVE_FIXTURE === '1'
+const androidChannels = clients && process.env.ANDROID_CHANNELS_FIXTURE === '1'
 const projectIcons = process.env.PROJECT_ICONS_NATIVE_FIXTURE === '1'
 const appearance = process.env.APPEARANCE_NATIVE_FIXTURE === '1' || projectIcons
 const projectShortcuts = !clients && process.env.TABLET_NATIVE_PROJECT_SHORTCUTS === '1'
+// Load only the active fixture. Room and client runs do not require the
+// desktop navigation fixtures or their generated workspace dependencies.
+const { createProjectShortcutFixtures, ids } = projectShortcuts
+  ? await import('../../../admin/e2e/navigation/project-shortcut-fixtures.mjs') : {}
 const fixtures = dev ? (await import('../dev-native/fixture.mjs')).createNativeDevFixture()
-  : clients ? createNativeClientsFixture() : projectIcons ? await createProjectIconsFixture()
+  : clients ? createNativeClientsFixture() : projectIcons ? await (await import('../../../admin/e2e/appearance/project-icons-fixture.mjs')).createProjectIconsFixture()
   : projectShortcuts ? createProjectShortcutFixtures({ pinned: [ids.project],
   identity: process.env.TABLET_NATIVE_PROJECT_IDENTITY === 'emoji' ? 'emoji' : 'image' })
-  : appearance ? await createAppearanceFixture() : createTabletNavigationFixtures()
+  : appearance ? await (await import('../../../admin/e2e/appearance/fixtures.mjs')).createAppearanceFixture()
+  : (await import('../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs')).createTabletNavigationFixtures()
 if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
 const recentRequests = []
 const clientStates = []
@@ -29,7 +31,7 @@ const staticRoot = process.env.TABLET_NATIVE_ADMIN_DIST ? resolve(process.env.TA
 const archiveRoots = (process.env.TABLET_NATIVE_ARCHIVE_DIRS || '').split(delimiter).filter(Boolean).map(path => resolve(path))
 const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
 const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-mail-e2e-token");'
-  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(dev ? '/dev' : clients ? '/comms' : projectShortcuts
+  + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(dev ? '/dev' : androidChannels ? '/channels' : clients ? '/comms' : projectShortcuts
     ? `/projects/${ids.project}/settings` : appearance ? '/settings/appearance?tab=sections' : '/admin/agents')});`
   + 'const report=console.error.bind(console);console.error=(...args)=>{report(...args);'
   + 'fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:args.map(a=>a?.stack||String(a)).join(" ").slice(0,4000)})})};'
@@ -105,6 +107,10 @@ const server = createServer(async (incoming, response) => {
       await fixtures.respond(route, request)
       if (!response.writableEnded) route.fulfill({ json: { data: [] } })
       return
+    }
+    if (androidChannels && incoming.headers['sec-fetch-dest'] === 'document') {
+      const delay = Math.min(20_000, Number(process.env.ANDROID_DOCUMENT_DELAY_MS || 0))
+      if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay))
     }
     if (staticRoot) {
       let target = resolve(staticRoot, '.' + decodeURIComponent(url.pathname))

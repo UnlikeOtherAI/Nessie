@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { androidChannels } from '../android-pages/channels.mjs'
 import { createFirstEmail } from './first-email.mjs'
 import { createClientJourneys } from './journeys.mjs'
 
@@ -13,6 +14,7 @@ const form = {
 }
 
 export function createNativeClientsFixture() {
+  let channels = process.env.ANDROID_CHANNELS_FIXTURE === '1' ? androidChannels() : null
   let journeys = createClientJourneys()
   let marker = randomUUID()
   let firstEmail = createFirstEmail(marker, journeys.base.ids)
@@ -32,6 +34,7 @@ export function createNativeClientsFixture() {
   const control = (method, action) => {
     if (method === 'POST' && action === 'reset') {
       journeys = createClientJourneys()
+      if (channels) channels = androidChannels()
       marker = randomUUID()
       firstEmail = createFirstEmail(marker, journeys.base.ids)
       grants.clear()
@@ -60,6 +63,7 @@ export function createNativeClientsFixture() {
     if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
     }
+    if (channels?.(route, request, ids)) return
     // Count the native team's projection separately from the embedded admin's fetches.
     if (method === 'GET' && pathname === '/api/v1/comms/overview/queue' && searchParams.get('teamId') === ids.team
       && !request.headers()['sec-fetch-mode'] && !request.headers().referer) {
