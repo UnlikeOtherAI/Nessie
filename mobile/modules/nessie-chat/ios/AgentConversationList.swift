@@ -72,7 +72,7 @@ final class AgentConversationList: ObservableObject {
   @Published private var sections: [ConversationListPart: ConversationPages] = [:]
   @Published private(set) var query: Query?
   @Published var expanded = false
-  private var revision = UUID()
+  private var revision: UUID?
   private var refreshAgain: Set<ConversationListPart> = []
   private var pending: Task<Void, Never>?
   typealias Read = @MainActor (String) async throws -> ChatValue
@@ -91,13 +91,15 @@ final class AgentConversationList: ObservableObject {
     pending?.cancel()
     pending = nil
     refreshAgain.removeAll()
-    revision = UUID()
+    revision = nil
     for part in Array(sections.keys) { sections[part]?.loading = false }
   }
 
   func start(_ next: Query, read: @escaping Read) async {
     guard !Task.isCancelled else { return }
     stop()
+    let request = UUID()
+    revision = request
     if next != query {
       if query?.channel != next.channel || query?.agent != next.agent || query?.search != next.search
         || query?.generation != next.generation || query?.split != next.split {
@@ -109,12 +111,12 @@ final class AgentConversationList: ObservableObject {
     if !next.search.isEmpty {
       do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
     }
-    guard query == next else { return }
+    guard query == next, revision == request else { return }
     await refresh(read)
   }
 
   func schedule(_ read: @escaping Read) {
-    guard pending == nil else { return }
+    guard revision != nil, pending == nil else { return }
     pending = Task { [weak self] in
       do { try await Task.sleep(for: .milliseconds(220)) } catch { return }
       self?.pending = nil
@@ -130,14 +132,13 @@ final class AgentConversationList: ObservableObject {
   }
 
   func load(_ part: ConversationListPart, append: Bool = false, read: @escaping Read) async {
-    guard let query, !Task.isCancelled else { return }
+    guard let query, let request = revision, !Task.isCancelled else { return }
     let before = sections[part] ?? ConversationPages()
     if before.loading {
       if !append { refreshAgain.insert(part) }
       return
     }
     guard !append || before.cursor != nil else { return }
-    let request = revision
     var next = append ? before : ConversationPages()
     sections[part, default: ConversationPages()].loading = true
     do {

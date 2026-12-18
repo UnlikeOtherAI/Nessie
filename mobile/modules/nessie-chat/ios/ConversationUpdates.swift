@@ -59,14 +59,16 @@ extension ConversationController {
   /// Do not navigate from beneath another screen. A covered success belongs to this controller
   /// until it is revealed or removed. Only the actual navigation transfers the one-use notice.
   func arrive() {
-    guard visible, active, current(api, address), let context = identity().conversationContext,
+    guard current(api, address), let context = identity().conversationContext,
       let agent = context.directAgent, !context.thread.isEmpty, identity().parts.count == 4 else { return }
-    ChatSeeds.shared.select(context.thread, in: context.channel.id, generation: api.generation)
-    if let direct = context.direct(extras), let carry = ChatSeeds.shared.take(arrival(direct.channel, direct.thread)) {
-      kept = carry
+    if visible && active {
+      ChatSeeds.shared.select(context.thread, in: context.channel.id, generation: api.generation)
+      if let direct = context.direct(extras), let carry = ChatSeeds.shared.take(arrival(direct.channel, direct.thread)) {
+        kept = carry
+      }
     }
-    guard let press = move, case .moved(let destination) = press.status,
-      press.origin.channel == context.channel.id, press.origin.thread == context.thread, press.origin.agent == agent.id
+    guard let destination = move?.destination(
+      channel: context.channel.id, thread: context.thread, agent: agent.id, visible: visible && active)
     else { return }
     move = nil
     if let kept = destination.kept {

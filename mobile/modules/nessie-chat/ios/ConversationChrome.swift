@@ -75,14 +75,14 @@ struct ConversationChrome<Content: View>: View {
 
   private var tabs: [ConversationTab] {
     if homeOwned { return nativeTabs }
-    guard let choices = api.sections, choices.id == ChatPath.pathname(path) else {
+    guard let choices = api.sections?.conversationChoices(at: path) else {
       // Preserve the legacy native sections while the publisher loads. Only a current
       // published model can add the reader's Triggers tab or hand Tickets to the page.
       return nativeTabs.filter { $0.id != "tickets" && ($0.id != "triggers" || managedTriggers) }
     }
     let allowed = Set(nativeTabs.map(\.id))
-    return choices.controls.compactMap { choice in
-      guard allowed.contains(choice.id), choice.disabled != true else { return nil }
+    return choices.compactMap { choice in
+      guard allowed.contains(choice.id) else { return nil }
       return ConversationTab(id: choice.id, label: choice.label)
     }
   }
@@ -93,12 +93,16 @@ struct ConversationChrome<Content: View>: View {
   }
 
   private func hosted(_ section: String) {
-    guard controller.current(api, path), tabs.contains(where: { $0.id == section }),
-      let target = direct?.webPath(section, from: path) else { return }
-    if homeOwned || section == "triggers" {
-      action("present-web", target)
-    } else {
-      action("channel-section", section)
+    guard controller.visible, controller.active, controller.current(api, path),
+      let current = controller.identity().conversationContext, let direct = current.direct(controller.extras),
+      let target = direct.present(section, from: path, homeOwned: homeOwned, panel: api.sections) else { return }
+    if section == "triggers" {
+      guard let agent = current.directAgent, current.channel["dashboardId"].text.isEmpty,
+        access(agent).emailSetup else { return }
+    }
+    switch target {
+    case .web(let address): action("present-web", address)
+    case .channelSection(let id): action("channel-section", id)
     }
   }
 
@@ -125,7 +129,12 @@ struct ConversationChrome<Content: View>: View {
         AgentTodosPanel(api: api, agent: agent, privateHome: context.isPrivateHome, navigate: navigate)
       }
     case "triggers":
-      if let agent = context.agent {
+      if !controller.recordResolved, isThread, context.directAgent != nil,
+        context.thread != context.channel["defaultThreadId"].text {
+        // Managers can enter before the record arrives. Wait for it to decide whether
+        // this thread has a second, independent sources read before announcing an empty panel.
+        NessieSpinner(L("Loading…"))
+      } else if let agent = context.agent {
         let rights = access(agent)
         AgentTriggersPanel(
           api: api, agent: agent, thread: context.thread, rights: rights, revision: controller.revision,
