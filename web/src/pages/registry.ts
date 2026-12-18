@@ -139,15 +139,6 @@ function solutionArticle(path: string, key: Namespace & keyof Catalogs['pageMeta
   return { Component, copy: pageMetaCopy(key), group: 'solutions', namespaces: [key], path }
 }
 
-/**
- * Addresses that were published and are now part of another page. Each is
- * still written in every language, as a page that forwards the visitor and
- * search engines (`scripts/prerender.mjs`).
- */
-export const movedPages: readonly { from: string; to: string }[] = [
-  { from: '/development', to: '/software-factory' },
-]
-
 export const pages: Page[] = [
   {
     // The result, for someone deciding whether to talk to us; `/sales` below

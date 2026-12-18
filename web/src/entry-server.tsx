@@ -14,7 +14,8 @@ import { fill, loadedNamespace, loadNamespaces, namespacesOf, type CopyGetter } 
 import { DEFAULT_LOCALE, LOCALES, localeFor, type LocaleCode } from './i18n/locales'
 import { localizePath } from './i18n/paths'
 import { familyPages } from './family/pages'
-import { movedPages, pages } from './pages/registry'
+import { movedPages } from './pages/moved-pages'
+import { pages } from './pages/registry'
 import { SiteRoutes } from './routes'
 import { siteLocales, SITES, type Site } from './site'
 

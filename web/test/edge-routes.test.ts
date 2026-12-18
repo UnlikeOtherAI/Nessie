@@ -5,7 +5,8 @@ import test from 'node:test'
 
 import { LOCALES } from '../src/i18n/locales'
 import { localizePath } from '../src/i18n/paths'
-import { movedPages, pages } from '../src/pages/registry'
+import { movedPages } from '../src/pages/moved-pages'
+import { pages } from '../src/pages/registry'
 
 // nessie.works serves the prerendered website and hands a fixed set of
 // addresses to the admin app. A website page whose address matches one of
