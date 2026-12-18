@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import type { RepositorySetup } from '@nessie/schemas'
+import { canonicalExecutorJson, type RepositorySetup } from '@nessie/schemas'
 import { HostFailure, repositoryRefusal, type HostRequest } from '../repository-hooks/host.js'
 import { inspect, install } from '../repository-hooks/sender.js'
 import { offerRepositoryComputer, repositoryComputer } from './repository-computer.js'
@@ -270,4 +270,39 @@ test('a Forgejo create landing after final readback requires reconciliation befo
   const final = await install(request, forge, { ...actor, generation: randomUUID() }, url, key)
   assert.equal(final.kind, 'installed')
   assert.deepEqual(hooks.map(item => item.id), [11])
+})
+
+test('repository setup command payloads stay canonicalizable when hookId and callbackId are unset', async () => {
+  const target = { bindingId: 'binding', operationKey: 'mcp.call', sessionId: null, sessionProfile: null,
+    codingSessionsServer: null }
+  const seen: string[] = []
+  const computer = repositoryComputer(target, 'computer', async (_t, _tool, args) => {
+    seen.push(canonicalExecutorJson({ args, runId: 'run-1' }))
+    return { kind: 'result' as const, result: {
+      output: JSON.stringify({ success: true, content: [{ type: 'text', text: JSON.stringify({ kind: 'observed', hook: null }) }] }),
+      inputSummary: 'Repository setup', success: true,
+    } }
+  }, async () => {})
+  const readback = await computer({
+    setup, attemptId: actor.generation,
+    readback: {
+      actor: actor.actor, repositoryId: actor.repositoryId, triggerId: randomUUID(),
+      hookId: undefined, callbackId: undefined,
+      plan: { action: 'connect', target: actor.plan.target, interrupted: undefined },
+    },
+  })
+  assert.deepEqual(readback, { kind: 'observed', hook: null })
+  const sender = await computer({
+    setup, attemptId: actor.generation,
+    sender: {
+      actor: actor.actor, repositoryId: actor.repositoryId, triggerId: randomUUID(),
+      generation: actor.generation, expiresAt: Date.now() + 50_000, sealed: 'abc',
+      callbackId: undefined,
+      plan: { action: 'connect', target: actor.plan.target, interrupted: undefined },
+    },
+  })
+  assert.deepEqual(sender, { kind: 'observed', hook: null })
+  assert.equal(seen.length, 2)
+  assert.ok(!seen[0]!.includes('hookId') && !seen[0]!.includes('callbackId'))
+  assert.ok(!seen[1]!.includes('callbackId'))
 })
