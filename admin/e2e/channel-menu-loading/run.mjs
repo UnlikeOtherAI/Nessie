@@ -89,13 +89,20 @@ try {
           // and moves the button. Let Playwright check the real hit target.
           await retry.click({ trial: true })
           const id = agents[index].id
-          fixture.recover(id)
           const responseFor = (half) => page.waitForResponse((response) => {
             const url = new URL(response.url())
             return url.pathname === `/api/v1/agents/${id}/conversation-summaries`
               && url.searchParams.get('bound') === half
           })
-          const [ongoing, chats] = await Promise.all([responseFor('only'), responseFor('exclude'), retry.click()])
+          // A background refetch can finish between arming the listeners and
+          // the click. Hold answers until the real button has been pressed.
+          fixture.hold()
+          const press = async () => {
+            await retry.click()
+            fixture.recover(id)
+            fixture.release()
+          }
+          const [ongoing, chats] = await Promise.all([responseFor('only'), responseFor('exclude'), press()])
           assert.equal(ongoing.status(), 200)
           assert.equal(chats.status(), 200)
         }

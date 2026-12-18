@@ -39,7 +39,9 @@ export const conversation = (agent, index) => ({
 export const channelMenuFixture = ({ includeEmptyAssistant = false, ...options } = {}) => {
   const base = createReadCacheFixtures(options)
   let release
-  let held = new Promise((done) => { release = done })
+  const hold = () => { held = new Promise((done) => { release = done }) }
+  let held
+  hold()
   const failed = new Set()
   let revision = 0
   const requests = []
@@ -111,11 +113,11 @@ export const channelMenuFixture = ({ includeEmptyAssistant = false, ...options }
     return base.respond(route)
   }
   return {
-    availabilityRequests, requests, respond,
+    availabilityRequests, hold, requests, respond,
     releaseAvailability: () => { const open = releaseAvailability; availabilityHeld = null; open?.() },
     release: () => { const open = release; held = null; open?.() },
     fail: () => { for (const agent of agents) failed.add(agent.id) },
     recover: (id) => { if (id) failed.delete(id); else failed.clear() },
-    refresh: () => { revision += 1; held = new Promise((done) => { release = done }) },
+    refresh: () => { revision += 1; hold() },
   }
 }
