@@ -21,7 +21,8 @@ import java.util.Locale
 internal data class PageRoute(val owner: String, val address: String, val team: String, val user: String,
     val organization: String, val revision: Int, val generation: String = "", val origin: String = "",
     val messageLinkEntry: String = "", val teams: List<JSONObject> = emptyList(),
-    val sections: JSONObject? = null, val accounts: List<JSONObject> = emptyList())
+    val sections: JSONObject? = null, val accounts: List<JSONObject> = emptyList(),
+    val adminOrigin: String = origin, val teamGoogleReviewURL: String? = null, val highlightMessageId: String = "")
 internal class PageFailure(val code: String, val detail: JSONObject? = null) : IOException(code)
 internal data class PageEvent(val name: String, val cursor: String, val data: String)
 internal typealias PageRequest = suspend (Map<String, String>, ((PageEvent) -> Unit)?) -> String

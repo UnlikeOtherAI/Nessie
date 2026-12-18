@@ -75,7 +75,7 @@ internal fun DevReadResult(
     if (read.failed) NessieErrorState(session.dev(errorKey), onRetry = actions::refresh,
         layout = NessieStateLayout.Inline)
     if (read.loading && read.value == null) NessieSpinner(label = session.copy("Loading…"))
-    read.value?.let(content)
+    read.value?.let { content(it) }
 }
 
 @Composable

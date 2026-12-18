@@ -194,4 +194,3 @@ private fun FormEditor(session: PageSession, path: String, form: JSONObject, sig
         PageNote(form.text("buttonLabel"))
     }
 }
-

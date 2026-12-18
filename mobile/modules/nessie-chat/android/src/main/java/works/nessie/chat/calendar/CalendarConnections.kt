@@ -2,7 +2,6 @@ package works.nessie.chat
 
 import android.net.Uri
 import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -13,7 +12,7 @@ internal fun CalendarConnections(
     session: PageSession, accounts: List<JSONObject>, actions: PageActions, focus: (String) -> Unit,
 ) {
     fun t(key: String) = session.copy.text("ClientsCalendar", key)
-    val family = LocalContext.current.packageName == "works.nessie.family"
+    val authorization = LocalClientsAccountAuthorization.current
     val providers = readPage("calendar-providers", actions.version) { session.get("/api/v1/comms/providers") }
     val offered = providers.value?.rows("providers").orEmpty().filter {
         it.optBoolean("available") && it.text("provider") in setOf("google", "microsoft")
@@ -23,7 +22,8 @@ internal fun CalendarConnections(
         if (provider !in setOf("google", "microsoft")) return
         actions.submit("calendar-consent", t("saveFailed")) {
             val state = UUID.randomUUID().toString()
-            val native = JSONObject().put("app", if (family) "family" else "nessie")
+            val host = checkNotNull(authorization)
+            val native = JSONObject().put("app", host.app)
                 .put("transport", "session").put("state", state)
             val body = JSONObject().put("capabilities", JSONArray(listOf("calendar.read"))).put("nativeReturn", native)
             if (!account.isNullOrBlank()) body.put("connectionId", account)
@@ -31,9 +31,12 @@ internal fun CalendarConnections(
             val url = result.text("authorizeUrl")
             val uri = Uri.parse(url)
             check(uri.scheme == "https" && !uri.host.isNullOrBlank())
-            session.emit("calendar-consent", JSONObject().put("authorizeUrl", url).put("state", state)
-                .put("provider", provider).put("callbackUrl", if (family) "nessie-family://consent/callback"
-                    else "nessie://consent/callback").toString())
+            val callback = Uri.parse(host.authenticate(url, state) ?: return@submit)
+            check(callback.scheme == host.scheme && callback.host == "consent" && callback.path == "/callback" &&
+                callback.userInfo == null && callback.port == -1 && callback.fragment == null &&
+                callback.getQueryParameters("state") == listOf(state) &&
+                callback.getQueryParameters("connected") == listOf(provider) && "error" !in callback.queryParameterNames)
+            if (session.active()) actions.refresh()
         }
     }
 

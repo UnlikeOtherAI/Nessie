@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.awaitCancellation
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** No network permission, Expo runtime or sign-in. Only the route grant and its responses are fixtures. */
@@ -19,27 +21,33 @@ class PagesProbe : ComponentActivity() {
         val words = PageCopy.read(this, language, false)
         val responses = ExampleTeam()
         setContent {
-            var history by remember { mutableStateOf(listOf("/channels")) }
+            var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: "/launch")) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }
             BackHandler(history.size > 1) { back() }
             PagesTheme(words, emptyMap()) {
                 Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                     val path = history.last()
                     key(path) {
-                        if (path == "/channels") {
-                            ChannelsLaunch(launch) { if (it != path) history += it }
+                        if (path == "/launch") {
+                            ChannelsLaunch(launch) { history += it }
                         } else {
-                            val session = remember {
-                                PageSession(PageRoute("test", path, "team", "me", "org", 1),
-                                    words, { true }, responses::request) { id, target ->
-                                    if (id == "navigate" && target.startsWith("/comms/tasks")) {
+                            var revision by remember { mutableIntStateOf(1) }
+                            val session = remember(revision) {
+                                PageSession(PageRoute("test", path, "team", "me", "org", revision,
+                                    teams = listOf(JSONObject().put("id", "team").put("name", "Maple Studio"))),
+                                    words, { history.last() == path }, responses::request) { id, target ->
+                                    if (id == "navigate") {
                                         history = if (path.substringBefore('?') == target.substringBefore('?'))
                                             history.dropLast(1) + target else history + target
-                                    }
-                                    else back()
+                                    } else if (id == "renew") revision++
+                                    else if (id in setOf("back", "close", "confirm", "present-web")) back()
                                 }
                             }
-                            AndroidDestination(session)
+                            LaunchedEffect(path) {
+                                val renew = intent.getIntExtra("renewAfterMs", 0)
+                                if (renew > 0) { delay(renew.toLong()); revision++ }
+                            }
+                            CompositionLocalProvider(LocalGrantRevision provides revision) { AndroidDestination(session) }
                         }
                     }
                 }
@@ -49,6 +57,15 @@ class PagesProbe : ComponentActivity() {
 }
 
 private class ExampleTeam {
+    private val room = """{"id":"room","name":"print-studio","scope":"standalone","type":"public",
+        "defaultThreadId":"proof","viewerIsMember":true,"viewerCanPost":true}"""
+    private val parent = JSONObject("""{"id":"one","role":"user","content":"Are the proofs ready?",
+        "createdAt":"2026-12-18T09:30:00Z","replyCount":1,"attachmentCount":0,
+        "author":{"id":"alex","displayName":"Alex Morgan"}}""")
+    private val messages = mutableListOf(parent)
+    private val replies = mutableListOf(JSONObject("""{"id":"two","role":"user","content":"Ready to print.",
+        "createdAt":"2026-12-18T10:20:00Z","attachmentCount":0,"rootMessageId":"one",
+        "author":{"id":"sam","displayName":"Sam Lee"}}"""))
     private var unread = true
     private var fail = true
     private var active = true
@@ -60,10 +77,33 @@ private class ExampleTeam {
         "teamId":"team","provider":"deepcrm","objectId":"people","recordId":"rowan"}}}"""
 
     suspend fun request(options: Map<String, String>, receive: ((PageEvent) -> Unit)?): String {
+        if (receive != null) awaitCancellation()
         val path = options.getValue("path")
         val body = options["body"]?.let { JSONObject(it) }
         delay(150)
         val data = when (path.substringBefore('?')) {
+            "/api/auth/me" -> """{"context":{"teamId":"team"},"user":{"id":"me","displayName":"Jamie"}}"""
+            "/api/v1/messaging/channels" -> "[$room]"
+            "/api/v1/messaging/channels/room" -> """{"channel":$room,"viewerIsMember":true}"""
+            "/api/v1/tasks/projects", "/api/v1/agents", "/api/v1/messaging/favorites",
+            "/api/v1/messaging/channels/locked", "/api/v1/comms/mail/accounts" -> "[]"
+            "/api/v1/identity/users", "/api/v1/messaging/channels/room/members" ->
+                """[{"id":"me","displayName":"Jamie"},{"id":"alex","displayName":"Alex Morgan"}]"""
+            "/api/v1/messaging/personal-assistant", "/api/v1/tasks/threads/proof/ticket-work",
+            "/api/v1/messaging/threads/proof/thinking", "/api/v1/messaging/threads/proof/document-streams" -> "{}"
+            "/api/v1/messaging/threads/proof/messages/one" -> JSONObject().put("message", parent).toString()
+            "/api/v1/messaging/threads/proof/messages" -> if (body == null) {
+                JSONArray(if (path.contains("rootMessageId=one")) replies else messages).toString()
+            } else {
+                val message = JSONObject(body.toString()).put("id", body.getString("clientMessageId"))
+                    .put("userId", "me").put("role", "user").put("attachmentCount", 0)
+                    .put("author", JSONObject().put("id", "me").put("displayName", "Jamie"))
+                    .put("createdAt", wireTime(java.util.Date()))
+                val destination = if (body.text("rootMessageId") == "one") replies else messages
+                if (destination.none { it.id == message.id }) destination.add(message)
+                parent.put("replyCount", replies.size)
+                JSONObject().put("message", message).toString()
+            }
             "/api/v1/messaging/alerts/summary" -> """{"unreadCount":${if (unread) 1 else 0}}"""
             "/api/v1/messaging/alerts/read" -> { unread = false; "{}" }
             "/api/v1/messaging/alerts" -> {

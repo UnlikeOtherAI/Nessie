@@ -32,6 +32,7 @@ import {
 } from './modules/nessie-voice-call'
 import { AndroidPage, cancelAndroidLaunch, hasAndroidPages, rememberAndroidLaunch, returningToAndroid } from './src/components/AndroidPages'
 import { launchDestination } from './src/lib/android-pages'
+import { belongsToPageConsent } from './src/lib/android-consent'
 import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'
 import {
   nativeShellPresentationFor,
@@ -468,7 +469,7 @@ const Shell = (): React.JSX.Element => {
   // session also returned is harmless.
   useEffect(() => {
     const receive = (url: string | null): void => {
-      if (!url || !(isNativeAuthCallbackUrl(url, AUTH_CALLBACK_URL)
+      if (!url || belongsToPageConsent(url) || !(isNativeAuthCallbackUrl(url, AUTH_CALLBACK_URL)
         || isNativeAuthCallbackUrl(url, CONSENT_CALLBACK_URL) || parseNativeHostedLink(url, LINK_APP))) return
       externalAuthDeliveries.current.enqueue(url)
       flushExternalAuthDelivery()

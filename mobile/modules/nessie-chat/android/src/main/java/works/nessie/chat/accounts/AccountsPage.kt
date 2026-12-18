@@ -198,4 +198,3 @@ internal fun ClientsAccountSavedField(session: PageSession, key: String, value: 
     ClientMarketingField(clientsAccountsCopy(session, key), text, { text = it }, multiline)
     if (text != value) PageButton(clientsAccountsCopy(session, "common.save"), actions.busy == null) { save(text) }
 }
-

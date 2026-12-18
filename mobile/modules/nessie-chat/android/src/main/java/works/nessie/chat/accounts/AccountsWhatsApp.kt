@@ -10,7 +10,7 @@ import java.util.UUID
 internal data class ClientsAccountAuthorization(
     val app: String,
     val scheme: String,
-    val authenticate: suspend (launchUrl: String, callbackUrl: String) -> String?,
+    val authenticate: suspend (launchUrl: String, state: String) -> String?,
 )
 
 internal val LocalClientsAccountAuthorization = staticCompositionLocalOf<ClientsAccountAuthorization?> { null }
@@ -51,8 +51,7 @@ internal fun ClientsAccountsWhatsApp(session: PageSession, actions: PageActions,
                 require(launch.scheme == "https" && launch.host == api.host && launch.port == api.port &&
                     launch.userInfo == null && launch.fragment == null && launch.path == "$clientMarketingApi/whatsapp/signup" &&
                     launch.queryParameterNames == setOf("state") && launch.getQueryParameters("state") == listOf(state))
-                val callback = "${host.scheme}://consent/callback"
-                val returned = host.authenticate(launch.toString(), callback) ?: return@submit
+                val returned = host.authenticate(launch.toString(), state) ?: return@submit
                 val uri = Uri.parse(returned)
                 require(uri.scheme == host.scheme && uri.host == "consent" && uri.path == "/callback" &&
                     uri.port == -1 && uri.userInfo == null && uri.fragment == null &&

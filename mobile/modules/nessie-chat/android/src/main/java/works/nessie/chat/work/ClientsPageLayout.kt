@@ -94,5 +94,3 @@ internal fun ClientsPicker(
         }
     }
 }
-
-

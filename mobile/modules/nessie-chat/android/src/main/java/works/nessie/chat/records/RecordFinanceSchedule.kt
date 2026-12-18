@@ -117,4 +117,3 @@ internal suspend fun readRecordFinanceSchedule(
         RecordFinanceSchedule(currency, facts, dated)
     }
 }
-

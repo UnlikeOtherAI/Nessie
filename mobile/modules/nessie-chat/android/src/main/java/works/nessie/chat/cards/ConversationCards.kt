@@ -210,5 +210,5 @@ internal fun CardRead(
         NessieErrorState(card.t("This card is unavailable."), onRetry = actions::refresh,
             layout = NessieStateLayout.Inline)
     } else if (read.value == null) NessieSpinner(label = card.t("Loading…"))
-    read.value?.let(content)
+    read.value?.let { content(it) }
 }

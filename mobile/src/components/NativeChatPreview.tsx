@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, StyleSheet } from 'react-native'
-import { AndroidPage, AndroidPageLayers, hasAndroidPages } from './AndroidPages'
+import { AndroidPage, AndroidPageLayers, hasAndroidPages, retireAndroidScope } from './AndroidPages'
 import { AndroidAdmissions, isComposePage } from '../lib/android-pages'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { type NativeChatAction } from '../../modules/nessie-chat'
@@ -286,7 +286,7 @@ export function useNativeChatPreview(
     }
     if (typeof data.retireScope === 'string' && data.retireScope.length > 0) {
       const scope = data.retireScope
-      if (nativePages) androidRoute.current.retireScope(scope)
+      if (nativePages) { androidRoute.current.retireScope(scope); retireAndroidScope(scope) }
       if (clientsStackGeneration.current === scope) {
         if (capabilities.nativeStack) clientsStackGeneration.current = null
         else leaveClientsStack()

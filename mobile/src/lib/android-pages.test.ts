@@ -1,7 +1,53 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { AndroidAdmissions, isAndroidPage, launchDestination, launchPaths } from './android-pages'
+import { readFileSync } from 'node:fs'
+import { AndroidAdmissions, isAndroidPage, isComposePage, launchDestination, launchPaths } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
+
+test('version two admits every Swift Clients pattern and Dev destination', () => {
+  const source = readFileSync(new URL('../../modules/nessie-chat/ios/Clients/ClientsRoute.swift', import.meta.url), 'utf8')
+  const routes = [...source.matchAll(/\(\.\w+, "(\/[^"]+)"\)/g)].map(match => match[1]!.replace(/:\w+/g, 'one'))
+  assert.ok(routes.length >= 45, 'read the Swift route list')
+  for (const path of [...routes, '/dev/work', '/dev/work/one', '/dev/work/one/sessions/two',
+    '/dev/machines?view=capacity', '/dev/computers/one?view=availability', '/dev/t3/one/two',
+    '/comms/newsletter/forms?new=1']) assert.ok(isComposePage(path), path)
+  assert.ok(isComposePage('/dev', true))
+  for (const path of ['/dev', '/dev/machines?view=load', '/dev/computers/one', '/dev/work?view=done&view=open',
+    '/comms//inbox', '/comms/accounts/%2e%2e', '/comms/customers/%00', '/comms/accounts/one/other']) {
+    assert.equal(isComposePage(path), false, path)
+  }
+})
+
+test('version two accepts channel, message, research and mail links without widening installed v1', () => {
+  const id = '890df18a-a83f-46d6-8718-e03c7cb45702'
+  const room = '/channels/' + id
+  for (const path of ['/channels', '/channels/new', '/channels/inbox', '/channels/inbox/all', '/channels/inbox/compose',
+    '/channels/inbox/mail/compose', '/channels/inbox/mail/gmail/' + id + '/threads/m?reply=1',
+    '/unread-messages?channelId=' + id, '/threads?research=new', room, room + '/info/members/add',
+    room + '/threads/' + id + '/replies/' + id + '?messageId=' + id, room + '?tab=files']) {
+    assert.equal(isComposePage(path), true, path)
+    assert.equal(isAndroidPage(path), false, path)
+  }
+  for (const path of [room + '?tab=unknown', room + '?message=42', room + '?agentCard=one', '/threads?research=42',
+    '/channels/inbox/mail/unknown/' + id, '/channels/inbox/mail/compose?bogus=1']) {
+    assert.equal(isComposePage(path), false, path)
+  }
+})
+
+test('sheet grants expire with the page underneath even when the next page is on the same team', () => {
+  const admission = new AndroidAdmissions()
+  const destination = { kind: 'chat', key: 'first', address: '/channels', generation: 'live' }
+  const sheet = { owner: 's', routeKey: '/compose/channel', path: '/compose/channel?projectId=p',
+    sheetFor: 'first', generation: 'live' }
+  admission.move(destination)
+  assert.ok(admission.admits(sheet))
+  assert.equal(admission.admits({ ...sheet, routeKey: '/account-menu' }), false)
+  admission.move({ ...destination, key: 'next' })
+  assert.equal(admission.admits(sheet), false)
+  admission.retireScope('live')
+  admission.move(destination)
+  assert.equal(admission.admits(sheet), false)
+})
 
 test('only the current Android route and live team can admit or renew an owner', () => {
   const admission = new AndroidAdmissions()

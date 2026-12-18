@@ -33,6 +33,7 @@ export function isComposePage(address: string, besideList = false): boolean {
     })) return false
   } catch { return false }
   if (isComposeSheet(address)) return true
+  if (path === '/comms/newsletter/forms' && query === 'new=1') return true
   if (!hasAllowedNativeQuery(path, query, besideList)) return false
   if (nativeClientsSectionOf(path) || devSectionForLayout(path, besideList)) return true
   if (['/channels', '/channels/new', '/threads', '/unread-messages', '/alerts'].includes(path)) return true

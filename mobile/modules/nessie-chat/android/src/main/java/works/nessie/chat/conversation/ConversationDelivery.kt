@@ -131,4 +131,3 @@ internal suspend fun conversationDeliver(
         throw error
     } finally { draft.sending = false }
 }
-

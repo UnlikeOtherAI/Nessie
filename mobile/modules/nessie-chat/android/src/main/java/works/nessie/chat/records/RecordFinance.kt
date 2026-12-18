@@ -240,5 +240,3 @@ private fun RecordFinanceBalances(session: PageSession, summary: RecordFinanceSu
         }
     }
 }
-
-

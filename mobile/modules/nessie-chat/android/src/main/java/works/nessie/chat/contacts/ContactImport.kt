@@ -243,4 +243,3 @@ private suspend fun readContactImportFile(resolver: ContentResolver, uri: Uri): 
     } ?: error("Unable to read file")
     clientsBody("kind" to "upload", "filename" to name, "contentBase64" to Base64.encodeToString(bytes, Base64.NO_WRAP))
 }
-

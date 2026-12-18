@@ -258,4 +258,3 @@ private fun WorkPager(session: PageSession, key: String, page: Int, pages: Int) 
         session.clientsUpdate(key to (page + 1).toString())
     }
 }
-

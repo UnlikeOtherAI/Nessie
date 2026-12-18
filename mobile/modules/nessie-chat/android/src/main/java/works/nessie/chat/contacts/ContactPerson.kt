@@ -269,5 +269,3 @@ private fun ContactLanguagePolicy(
         }
     }
 }
-
-

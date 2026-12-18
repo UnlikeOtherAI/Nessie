@@ -175,4 +175,3 @@ private fun ConversationResearchBrief(session: PageSession, id: String, close: (
         }
     }
 }
-

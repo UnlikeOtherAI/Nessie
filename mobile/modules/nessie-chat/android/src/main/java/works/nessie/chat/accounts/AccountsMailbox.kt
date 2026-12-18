@@ -128,4 +128,3 @@ internal fun ClientsAccountsMailbox(session: PageSession, mailboxes: List<JSONOb
         }
     }
 }
-

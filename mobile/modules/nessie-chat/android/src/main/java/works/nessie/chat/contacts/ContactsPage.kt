@@ -297,4 +297,3 @@ private fun ContactListEditor(session: PageSession, actions: PageActions) {
         }
     }
 }
-

@@ -206,7 +206,8 @@ internal fun ConversationTranscript(
     val context = LocalContext.current
     val rows = listOfNotNull(state.parent) + state.rows
     val latest = state.rows.lastOrNull { !it.optBoolean("requiresConfirmation") }
-    val target = session.uri.getQueryParameter("message").orEmpty()
+    val target = session.uri.getQueryParameter("message")
+        ?: session.uri.getQueryParameter("messageId") ?: session.route.highlightMessageId
     val unreadCount = channel.optInt("unreadCount")
     var unread by remember(state) { mutableStateOf("") }
     var positioned by remember(state, target) { mutableStateOf(false) }
@@ -375,4 +376,3 @@ internal fun ConversationTranscript(
             }) { NessieTextField(emoji, { emoji = it }, copy("Emoji")) }
     }
 }
-

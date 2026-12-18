@@ -411,7 +411,7 @@ const AuthenticatedAdminShellLayout = () => {
   // On `split` the pinned list column is the section's root, and the detail
   // column is its own navigation stack: a detail → nested push slides inside
   // this column with the detail retained beneath, exactly as on a phone.
-  const showWebDetail = !splitStack || keepWebStack
+  const showWebDetail = !splitStack || keepWebStack || (androidPage && paintedAndroidRoute !== location.key)
     || (!showNativeChat && !(nativePadChannelsHome && shell.pathname === '/channels'));
   const mainContent = phoneLayout ? (
     <main
@@ -429,7 +429,7 @@ const AuthenticatedAdminShellLayout = () => {
     >
       {/* A split stack opened on a native page has no web screen beneath it yet. */}
       {showWebDetail ? (
-        <PhoneNavigationViewport frozen={splitStack && showNativeChat} layout="split"
+        <PhoneNavigationViewport frozen={splitStack && showNativeChat && !androidPage} layout="split"
           pathname={shell.pathname} seed={seedScreen}>
           {outlet}
         </PhoneNavigationViewport>

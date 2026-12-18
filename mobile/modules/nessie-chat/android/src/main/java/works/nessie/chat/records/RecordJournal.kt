@@ -179,5 +179,3 @@ internal fun RecordWatch(
         }
     }
 }
-
-

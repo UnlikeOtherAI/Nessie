@@ -41,6 +41,12 @@ class AndroidPagesModule : Module() {
             update.apply()
         }
         Function("cancelLaunch") { ChannelsLaunchCache.cancel() }
+        Function("finishConsent") { owner: String, state: String, kind: String, url: String ->
+            PageConsent.finish(owner, state, kind, url)
+        }
+        Function("retireScope") { generation: String ->
+            ChannelsLaunchCache.retire(requireNotNull(appContext.reactContext), generation)
+        }
         View(AndroidPageView::class) {
             Events("onAction")
             Prop("owner") { view: AndroidPageView, value: String -> view.owner = value }
@@ -105,7 +111,16 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                 PageSession(route, words, { transport.routes.value.containsKey(id) },
                                     { options, receive -> transport.request(route, options, receive) }, send)
                             }
+                            val authorization = remember(session) {
+                                val family = context.packageName == "works.nessie.family"
+                                ClientsAccountAuthorization(if (family) "family" else "nessie",
+                                    if (family) "nessie-family" else "nessie") { url, state ->
+                                    PageConsent.request(session, url, state)
+                                }
+                            }
                             CompositionLocalProvider(LocalGrantRevision provides route.revision,
+                                LocalClientsAccountAuthorization provides authorization,
+                                LocalClientMarketingOrigins provides ClientMarketingOrigins(route.adminOrigin, route.teamGoogleReviewURL),
                                 LocalPageDictation provides transport.dictation) {
                                 AndroidDestination(session)
                             }

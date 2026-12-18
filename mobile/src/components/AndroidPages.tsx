@@ -4,12 +4,15 @@ import type { NativeChatAction, NativeChatViewProps } from '../../modules/nessie
 import type { AndroidAdmissions } from '../lib/android-pages'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
 import { nativeChatApiOrigin } from '../lib/native-chat-origin'
+import { runPageConsent } from '../lib/android-consent'
 
 type Pages = {
   version: number
   returning(origin: string): boolean
   remember(origin: string, signedIn: boolean): void
   cancelLaunch(): void
+  retireScope(generation: string): void
+  finishConsent(owner: string, state: string, kind: string, url: string): void
 }
 const pages = Platform.OS === 'android' && APP_VARIANT.id === 'nessie'
   ? requireOptionalNativeModule<Pages>('NessieAndroidPages') : null
@@ -17,6 +20,7 @@ const origin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_O
 export const hasAndroidPages = Boolean(origin && pages?.version === 2)
 export const returningToAndroid = () => Boolean(hasAndroidPages && origin && pages?.returning(origin))
 export const cancelAndroidLaunch = () => { if (hasAndroidPages) pages?.cancelLaunch() }
+export const retireAndroidScope = (generation: string) => { if (hasAndroidPages) pages?.retireScope(generation) }
 export function rememberAndroidLaunch(signedIn: boolean) {
   if (hasAndroidPages && origin) pages?.remember(origin, signedIn)
 }
@@ -26,7 +30,14 @@ let PagesView: ReturnType<typeof requireNativeViewManager<NativeChatViewProps>> 
 /** The grant stays in the native transport. A launch menu has no owner and can't make requests. */
 export function AndroidPage(props: NativeChatViewProps) {
   const Surface = PagesView ??= requireNativeViewManager<NativeChatViewProps>('NessieAndroidPages')
-  return <Surface style={StyleSheet.absoluteFill} {...props} />
+  return <Surface style={StyleSheet.absoluteFill} {...props} onAction={event => {
+    const { owner, id, value } = event.nativeEvent
+    if (id !== 'connector-consent') return props.onAction(event)
+    if (owner !== props.owner || !hasAndroidPages) return
+    void runPageConsent(value, APP_VARIANT.id === 'family' ? 'family' : 'nessie', (state, result) => {
+      pages?.finishConsent(owner, state, result.kind, result.callbackUrl)
+    })
+  }} />
 }
 
 type Column = {

@@ -22,6 +22,7 @@ internal object ChannelsLaunchCache {
     private fun file(context: Context) = AtomicFile(File(context.noBackupFilesDir, "channels-menu-v1"))
     private var pending: Pair<String, String>? = null
     private var activeScope: String? = null
+    private var generation: String? = null
     private fun scope(route: PageRoute) =
         JSONArray(listOf(route.origin, route.user, route.organization, route.team)).toString()
 
@@ -29,13 +30,19 @@ internal object ChannelsLaunchCache {
         val next = scope(route)
         if (activeScope != null && next != activeScope) clear(context)
         activeScope = next
+        generation = route.generation
         if (pending?.first != next || route.address != "/channels") pending = null
     }
 
     @Synchronized fun clear(context: Context) {
         activeScope = null
+        generation = null
         pending = null
         file(context).delete()
+    }
+
+    @Synchronized fun retire(context: Context, retired: String) {
+        if (generation == retired) clear(context)
     }
 
     @Synchronized fun queue(scope: String, path: String) { pending = scope to path }

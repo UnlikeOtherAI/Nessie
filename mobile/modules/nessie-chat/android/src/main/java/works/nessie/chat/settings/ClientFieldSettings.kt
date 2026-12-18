@@ -224,4 +224,3 @@ private fun ClientFieldEdit(
     NessieConfirm(confirm, saveTitle, saveTitle, session.copy("Cancel"), onConfirm = { submit() },
         onDismiss = { confirm = false }, message = session.crmField("archiveHelp"))
 }
-

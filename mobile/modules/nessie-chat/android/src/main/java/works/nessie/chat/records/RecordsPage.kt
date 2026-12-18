@@ -216,8 +216,3 @@ private fun RecordDetails(session: PageSession, actions: PageActions, scope: Cli
         }
     }
 }
-
-
-
-
-
