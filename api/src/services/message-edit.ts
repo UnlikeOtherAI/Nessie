@@ -1,8 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isAgentCardResponseMessage, isResearchRunRefMessage, readTicketWorkStarted } from '@nessie/schemas'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, TicketWorkStarted } from '@nessie/schemas'
 import { selectedTeamIdOf, writeAuditEntryInTransaction } from '@nessie/db'
 import { loadViewerDirectRoom } from '@nessie/team-admin/agent-source-conversation'
+import { lockTicketWorkCard } from '@nessie/team-admin/ticket-work-conversation'
 
 import { messageInclude, type MessageWithReactions } from './message-read-model.js'
 import { canAdminPostInChannel } from './channel-posting-policy.js'
@@ -86,22 +87,24 @@ export const updateMessage = async (
  * session. Deleting it mutes that work's news there
  * (docs/plans/2026-12-17-agent-conversation-organisation.md → D2). An owner or
  * admin who is not the DM's person, a group DM, a token or a connected program
- * gets nothing here.
+ * gets nothing here. Returns the card's work and ticket when the rule admits
+ * the delete, null otherwise.
  */
-const isOwnDirectRoomTicketCard = async (
+const ownDirectRoomTicketCard = async (
   prisma: PrismaClient,
   existing: { role: string; agentId: string | null; rootMessageId: string | null; metadata: Prisma.JsonValue;
     thread: { channel: { id: string } } },
   input: { userId: string; actorContext?: AuthorizedActionContext; personsOwnSession?: boolean },
-): Promise<boolean> => {
+): Promise<{ card: TicketWorkStarted; actor: AuthorizedActionContext } | null> => {
   const actor = input.actorContext
-  if (!input.personsOwnSession || !actor || actor.actor.actorId !== input.userId) return false
-  if (existing.role !== 'assistant' || existing.rootMessageId !== null || !existing.agentId) return false
-  if (!readTicketWorkStarted(existing.metadata)) return false
+  if (!input.personsOwnSession || !actor || actor.actor.actorId !== input.userId) return null
+  if (existing.role !== 'assistant' || existing.rootMessageId !== null || !existing.agentId) return null
+  const card = readTicketWorkStarted(existing.metadata)
+  if (!card) return null
   const room = await loadViewerDirectRoom(prisma, existing.thread.channel.id, {
     organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant), userId: input.userId,
   })
-  return room?.agentId === existing.agentId
+  return room?.agentId === existing.agentId ? { card, actor } : null
 }
 
 export type SoftDeleteMessageResult =
@@ -142,16 +145,19 @@ export const softDeleteMessage = async (
   // an organisation owner or admin, a team role — may remove what somebody
   // else said (`docs/standards/team-model.md` → "Who may change a project or a
   // channel"). The one exception: a person's own ticket work card in their
-  // agent DM (`isOwnDirectRoomTicketCard`).
+  // agent DM (`ownDirectRoomTicketCard`).
   if (isAccessNotice(existing)) return { kind: 'forbidden' }
-  if (existing.userId !== input.userId && !(await isOwnDirectRoomTicketCard(prisma, existing, input))) {
-    return { kind: 'forbidden' }
-  }
+  const ownCard = existing.userId === input.userId ? null : await ownDirectRoomTicketCard(prisma, existing, input)
+  if (existing.userId !== input.userId && !ownCard) return { kind: 'forbidden' }
   if (existing.thread.channel.adminOnlyPosting && !(await canAdminPostInChannel(
     prisma, existing.thread.channel, input.userId, input.actorContext,
   ))) return { kind: 'forbidden' }
 
   const message = await prisma.$transaction(async (tx) => {
+    // Deleting a card mutes its work's news there, so it takes the card's lock first, as every writer of the
+    // card and its news does (`lockTicketWorkCard`, before any row): news commits wholly before the deletion
+    // or finds the card deleted, and nothing lands under it after.
+    if (ownCard) await lockTicketWorkCard(tx, ownCard.card.workId)
     if (existing.requiresConfirmation) {
       // Lock the outstanding receipts before the message. The reminder worker
       // takes the same order, so a send and cancellation have one winner.
@@ -179,6 +185,20 @@ export const softDeleteMessage = async (
         action: 'announcement.cancelled', resourceType: 'announcement',
         resourceId: input.messageId, outcome: 'success',
         requestId: input.actorContext.actionContext.requestId,
+      })
+    }
+    // The one message somebody other than its author deletes leaves its record.
+    if (ownCard) {
+      await writeAuditEntryInTransaction(tx, {
+        organizationId: existing.thread.channel.organizationId,
+        projectId: existing.thread.channel.projectId,
+        teamId: existing.thread.channel.teamId,
+        channelId: existing.thread.channel.id,
+        actorType: 'user', actorId: input.userId,
+        action: 'ticket_work.card_deleted', resourceType: 'ticket_work',
+        resourceId: ownCard.card.workId, outcome: 'success',
+        metadata: { messageId: input.messageId, taskId: ownCard.card.taskId },
+        requestId: ownCard.actor.actionContext.requestId,
       })
     }
     return deleted

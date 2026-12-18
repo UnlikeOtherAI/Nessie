@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { enqueueTicketWorkThreadMessage, ensureDefaultThread, ensurePrivateAgentHome } from '@nessie/team-admin'
+import { lockTicketWorkCard } from '@nessie/team-admin/ticket-work-conversation'
 import { PERSON_MESSAGE_AUTHORSHIP, TICKET_WORK_THREAD_MESSAGE_TOPIC } from '@nessie/schemas'
 
 import { runSendMessageTool } from '../../src/run/pa-tools/message-delivery.js'
@@ -265,4 +266,34 @@ runDatabaseTest('a message edited before the run read it is passed on; one whose
   unread.context.runContext = { ...unread.context.runContext!, triggerContentDigest: null }
   assert.match((await send(unread, work.threadId)).outputPreview, CHANGED_MEANWHILE)
   assert.equal(await rows(), 2, 'nothing written')
+})
+
+runDatabaseTest('a card deleted while a steer under it is being written: the steer waits for the card\'s lock '
+  + 'and is refused, nothing written', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const seen = new Set<string>()
+  const { work, card } = await startedWork(prisma, s, seen, 'Staging deploy')
+  const turn = await typedTurn(prisma, s, card.room, { words: 'staging, please', rootMessageId: card.id })
+
+  // The person deletes the card as its deletion does (`softDeleteMessage`): under the card's lock, before any row.
+  let release!: () => void
+  const held = new Promise<void>((resolve) => { release = resolve })
+  let taken!: () => void
+  const lockTaken = new Promise<void>((resolve) => { taken = resolve })
+  const deleting = prisma.$transaction(async (tx) => {
+    await lockTicketWorkCard(tx, work.id)
+    taken()
+    await held
+    await tx.message.update({ where: { id: card.id }, data: { deletedAt: new Date(), content: '' } })
+  }, { timeout: 20_000 })
+  await lockTaken
+  const steering = send(turn, work.threadId)
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  assert.equal((await userRows(prisma, work.threadId)).length, 0, 'the steer waits for the card\'s lock')
+  release()
+  await deleting
+  assert.match((await steering).outputPreview, /answered under is gone/)
+  assert.equal((await userRows(prisma, work.threadId)).length, 0, 'nothing written under a deleted card')
 })

@@ -7,6 +7,7 @@ import {
 import {
   canActorEditProjectBoards, enqueueTicketWorkThreadMessage, findTicketWorkThread, ticketWorkspaceAdmissionWhere,
 } from '@nessie/team-admin'
+import { lockTicketWorkCard } from '@nessie/team-admin/ticket-work-conversation'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { cardOfExchange, messageExchangeOf } from '../execute/ticket-card-exchange.js'
@@ -192,7 +193,10 @@ export const forwardTicketSteer = async (
   if (wakes !== 'wakes') return refused(WAKE_REFUSALS[wakes], work.taskId)
 
   const written = await context.prisma.$transaction(async (tx) => {
+    // Lock order, as every writer of a card takes it: this steer's own lock, then the card's
+    // (`lockTicketWorkCard`, which the card's news and its deletion take before anything of the card), then rows.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${clientMessageId}, 0))`
+    if (cardWorkId) await lockTicketWorkCard(tx, cardWorkId)
     // The message passed on is the person's message as it reads now: not deleted, the words the run read.
     // Held until the steer commits, so an edit lands after it and a repeat finds it changed.
     const [current] = await tx.$queryRaw<Array<{ content: string }>>(Prisma.sql`
@@ -204,6 +208,13 @@ export const forwardTicketSteer = async (
       if (raced.userId !== userId) return 'not_own' as const
       if (!current || current.content.trim() !== raced.content) return 'edited' as const
       return { ...raced, replayed: true }
+    }
+    // The card answered under is still there as the steer is written: its deletion, under the same lock,
+    // commits wholly before or after this.
+    if (cardWorkId) {
+      const card = await cardOfExchange(tx, { threadId: context.run.threadId, agentId: context.agentId,
+        rootMessageId: exchange.rootMessageId })
+      if (card.kind !== 'card' || card.workId !== cardWorkId) return 'card_gone' as const
     }
     // Nothing was sent yet, so other words or a deletion since the run read it is no earlier version: it is a
     // change of mind. The words compared are the ones the run's transcript holds, so own.content is them too.

@@ -72,7 +72,10 @@ export const ticketWorkCardMessageId = (workId: string, threadId: string): strin
 
 /**
  * Serialises every writer of one piece of work's card and news, in any DM, for
- * the rest of the transaction: taken before any of them is read.
+ * the rest of the transaction: taken before any of them is read. The card's
+ * deletion (`softDeleteMessage`) and a person's steer under it
+ * (`forwardTicketSteer`, after its own per-message lock) take it too, before
+ * any row, so the order is the same everywhere: this lock, then rows.
  */
 export const lockTicketWorkCard = async (tx: Tx, workId: string): Promise<void> => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`ticket-work-card:${workId}`}, 0))`

@@ -6,7 +6,7 @@ import { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createLivePersonDisplayResolver, ensureDefaultThread } from '@nessie/team-admin'
 import { persistAgentNoticeMessage } from '@nessie/team-admin/agent-notice-message'
-import { ensureTicketWorkCard, postTicketWorkNews } from '@nessie/team-admin/ticket-work-conversation'
+import { ensureTicketWorkCard, lockTicketWorkCard, postTicketWorkNews } from '@nessie/team-admin/ticket-work-conversation'
 
 import { registerThreadRoutes } from '../src/routes/threads.js'
 import { createGroupFromDm } from '../src/services/channel-dms.js'
@@ -22,7 +22,9 @@ import { softDeleteMessage } from '../src/services/message-edit.js'
  * cannot open the DM; the person in another team; the person's bearer token
  * or a paired agent acting for them; the same card in a group DM; an ordinary
  * agent message in the same DM; and an admin asking the rule directly. The
- * card is written by the card writer and its news by the news writer.
+ * card is written by the card writer and its news by the news writer; news
+ * being written holds the card's lock, which the deletion waits for, and the
+ * deletion leaves an audit entry naming the work, the ticket and the person.
  */
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -108,8 +110,9 @@ databaseTest('the DM\'s person deletes their ticket work card, which mutes its n
     tenant: { organizationId: organization.id, teamId: signedIn.teamId },
   }) as unknown as AuthorizedActionContext
   const app = Fastify({ logger: false })
+  // Every door but the bearer token is a session, so the credential case is refused by its credential alone.
   app.addHook('onRequest', async (request) => {
-    if (via === 'session') request.authenticatedWith = 'session'
+    if (via !== 'bearer') request.authenticatedWith = 'session'
   })
   registerThreadRoutes(app, {
     allowedCorsOrigins: [],
@@ -167,9 +170,31 @@ databaseTest('the DM\'s person deletes their ticket work card, which mutes its n
   await refused(groupThreadId, groupCardId, 403, 'the group DM\'s other member')
   signedIn = { userId: person!.id, role: 'member', teamId: team.id }
   assert.deepEqual(published, [], 'a refusal announces nothing')
+  const audits = () => prisma.auditLog.findMany({ where: { organizationId: organization.id,
+    action: 'ticket_work.card_deleted' } })
+  assert.deepEqual(await audits(), [], 'a refusal is not audited as a deletion')
 
-  // ── The person deletes their card: its news stops there ──
-  const deleted = await remove(card.threadId, card.messageId)
+  // ── The person deletes their card while news is being written under it: the deletion waits for the card's
+  // lock, so the news lands whole before it and nothing after ──
+  let release!: () => void
+  const held = new Promise<void>((resolve) => { release = resolve })
+  let taken!: () => void
+  const lockTaken = new Promise<void>((resolve) => { taken = resolve })
+  const writing = prisma.$transaction(async (tx) => {
+    await lockTicketWorkCard(tx, work.id)
+    taken()
+    await held
+    return postTicketWorkNews(tx, { organizationId: organization.id, workId: work.id, event: 'finished',
+      key: 'during', push: 'none' })
+  }, { timeout: 20_000 })
+  await lockTaken
+  const deleting = remove(card.threadId, card.messageId)
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: card.messageId } })).deletedAt, null,
+    'the deletion waits for the news being written')
+  release()
+  assert.equal(await writing, 'posted')
+  const deleted = await deleting
   assert.equal(deleted.statusCode, 200, deleted.body)
   const tombstone = await prisma.message.findUniqueOrThrow({ where: { id: card.messageId } })
   assert.ok(tombstone.deletedAt)
@@ -179,6 +204,17 @@ databaseTest('the DM\'s person deletes their ticket work card, which mutes its n
   const again = await prisma.$transaction((tx) =>
     ensureTicketWorkCard(tx, { organizationId: organization.id, workId: work.id, push: 'none' }))
   assert.deepEqual(again, { outcome: 'none', reason: 'muted' }, 'and no fresh card')
-  assert.equal(await prisma.message.count({ where: { rootMessageId: card.messageId } }), 1,
+  assert.equal(await prisma.message.count({ where: { rootMessageId: card.messageId } }), 2,
     'the news already posted stays under it')
+
+  // ── Deleting somebody else's message leaves its record ──
+  const [audit] = await audits()
+  assert.ok(audit, 'the deletion is audited')
+  assert.equal(audit.actorType, 'user')
+  assert.equal(audit.actorId, person!.id)
+  assert.equal(audit.resourceType, 'ticket_work')
+  assert.equal(audit.resourceId, work.id)
+  assert.equal(audit.channelId, card.channelId)
+  assert.deepEqual(audit.metadata, { messageId: card.messageId, taskId: task.id })
+  assert.equal((await audits()).length, 1)
 })
