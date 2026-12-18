@@ -19,11 +19,11 @@ export function conversationRowProps(props: NessieConversationRowProps) {
   const source = sourceIcon && sourceLabel?.trim() ? sourceLabel : undefined
   const state = props.runningLabel?.trim() ? props.runningLabel : props.failedLabel
   const detail = [state, preview].filter((value) => value?.trim())
-  const count = unreadCount > 0 ? props.unreadLabel?.trim() || String(unreadCount) : undefined
+  const count = unreadCount > 0 ? (props.unreadLabel?.trim() ? props.unreadLabel : String(unreadCount)) : undefined
   return {
     title,
     subtitle: detail.length ? detail.join(' · ') : undefined,
-    meta: time,
+    meta: time?.trim() ? time : undefined,
     leading: sourceIcon && source ? { kind: 'icon', name: sourceIcon } : undefined,
     accessory: unreadCount > 0 ? { kind: 'badge', count: unreadCount } : undefined,
     isEmphasized: unreadCount > 0,

@@ -25,7 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 
@@ -264,7 +267,14 @@ fun NessieComposer(
                 }
             }
             if (isBusy) {
-                Box(Modifier.size(NessieSize.touchTarget), contentAlignment = Alignment.Center) {
+                val label = LocalNessieStrings.current.send
+                Box(
+                    Modifier.size(NessieSize.touchTarget).semantics {
+                        contentDescription = label
+                        progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+                    },
+                    contentAlignment = Alignment.Center,
+                ) {
                     NessieActivityIndicator(palette.inkSubtle)
                 }
             } else if (!sendable && trailing != null) {

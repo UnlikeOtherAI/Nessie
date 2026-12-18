@@ -280,7 +280,8 @@ export function NessieComposer(props: {
               justifyContent: 'center',
             }}
           >
-            <ActivityIndicator size="small" color={palette.inkSubtle} />
+            <ActivityIndicator accessibilityLabel={strings.send} accessibilityRole="progressbar"
+              accessibilityState={{ busy: true }} size="small" color={palette.inkSubtle} />
           </View>
         ) : !sendable && trailing ? (
           <NessieIconButton

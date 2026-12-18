@@ -2,8 +2,6 @@ package works.nessie.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 
 /**
  * Opens one conversation. Supply a translated label for the source icon and for the current state.
@@ -29,9 +27,10 @@ fun NessieConversationRow(
     )
     NessieListRow(
         title,
-        modifier = modifier.semantics { contentDescription = row.spokenLabel },
+        modifier = modifier,
+        accessibilityLabel = row.spokenLabel,
         subtitle = row.subtitle,
-        meta = time,
+        meta = time?.takeIf { it.isNotBlank() },
         leading = row.leading,
         accessory = if (unreadCount > 0) NessieRowAccessory.Badge(unreadCount) else null,
         isEmphasized = unreadCount > 0,

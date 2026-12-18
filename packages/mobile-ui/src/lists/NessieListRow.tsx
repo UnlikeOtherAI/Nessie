@@ -116,7 +116,11 @@ export function NessieListRow(props: {
     </NessieText>
   ) : null
   const row = (
-    <View style={{ backgroundColor: props.isSelected ? palette.accentSoft : 'transparent' }}>
+    <View
+      accessible={!props.onPress && !!props.accessibilityLabel}
+      accessibilityLabel={!props.onPress ? props.accessibilityLabel : undefined}
+      style={{ backgroundColor: props.isSelected ? palette.accentSoft : 'transparent' }}
+    >
       <NessieRowLayout leading={leadingView} trailing={stacksAccessory ? null : accessoryView}>
         <View style={{ gap: space.s2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s8 }}>

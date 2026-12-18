@@ -24,7 +24,7 @@ public struct NessieConversationRow: View {
     }
 
     self.title = title
-    self.time = time
+    self.time = label(time)
     self.unreadCount = unreadCount
     self.isSelected = isSelected
     self.action = action
