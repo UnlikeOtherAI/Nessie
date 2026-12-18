@@ -57,14 +57,9 @@ export const resolveGeneralThreadAgentId = (
   )?.agentId ?? null
 
 /**
- * A conversation's title as this reader reads it
- * (docs/plans/2026-12-17-agent-conversation-organisation.md → "Titles",
- * "Access"): the stored title (the person's rename, or the trigger's name
- * written when it was opened), else the bound project's current name when this
- * reader may open it, else a label for what reports there, else "New
- * conversation". Only a stored title or a project's name is a name; the rest is
- * `titleIsDefault`, which clients draw in the reader's language from
- * `source.kind` — the English here is for agents' tools.
+ * Prefer the stored title, then a visible project name, then the source label.
+ * Only a chat with none of these gets the default title. Clients localise
+ * source labels using the kind. Tools receive the English label.
  */
 const projectTitle = (
   row: ConversationThreadRow,
