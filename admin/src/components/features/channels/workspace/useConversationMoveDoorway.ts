@@ -9,9 +9,9 @@ import { conversationPath } from '../../../../lib/conversation-path'
 import { useOverlayLayerCovered } from '../../../../navigation/overlay-layer'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import {
-  conversationMoveAnswer, conversationMoveKeptState, conversationMoveNotice, createConversationMovePresses,
-  mayMoveConversationUpdates, readConversationMoveKept, withoutConversationMoveKept,
-  type ConversationMoveDoorway, type ConversationMoveNotice, type ConversationMovePress,
+  conversationMoveAnswer, conversationMoveKeptState, conversationMoveNotice, createConversationMoveArrivals,
+  createConversationMovePresses, mayMoveConversationUpdates, readConversationMoveKept, withoutConversationMoveKept,
+  type ConversationMoveDoorway, type ConversationMoved, type ConversationMoveNotice, type ConversationMovePress,
 } from '../move-conversation-updates'
 
 /**
@@ -55,17 +55,27 @@ export const useConversationMoveDoorway = (input: {
   const { mutateAsync } = useMoveConversationUpdates()
   const [notices, setNotices] = useState<Readonly<Record<string, ConversationMoveNotice>>>({})
   const [presses] = useState(createConversationMovePresses)
+  const [arrivals] = useState(createConversationMoveArrivals)
+  // What an on-screen success does: open the new conversation, with what stayed.
+  const openMoved = useCallback((moved: ConversationMoved) => {
+    const state = conversationMoveKeptState(moved.result, { channelId: moved.channelId, threadId: moved.threadId })
+    void openRoute(conversationPath({ id: moved.result.threadId, channel: { id: moved.result.channelId } }),
+      state ? { state } : undefined)
+  }, [openRoute])
   // Where the reader stands when an answer arrives: one who has gone on to
-  // another conversation, left Channels altogether, or, on a phone, has a page
-  // pushed over this one (the stack keeps it mounted beneath, its layer
-  // covered: `useOverlayLayerCovered`) is not pulled into it. Where no stack
-  // hosts the screen, it is never covered.
+  // another conversation or, on a phone, has a page pushed over this one (the
+  // stack keeps it mounted beneath, its layer covered: `useOverlayLayerCovered`)
+  // is not pulled into it; the success waits until this surface shows its
+  // conversation again (`arrivals`). Where no stack hosts the screen, it is
+  // never covered. A surface that unmounts, leaving Channels, keeps nothing.
   const covered = useOverlayLayerCovered()
   const onScreen = useRef<string | null>(activeThreadId)
   useEffect(() => {
     onScreen.current = covered ? null : activeThreadId
+    const arrived = arrivals.take(onScreen.current)
+    if (arrived) openMoved(arrived)
     return () => { onScreen.current = null }
-  }, [activeThreadId, covered])
+  }, [activeThreadId, arrivals, covered, openMoved])
   const kept = readConversationMoveKept(location.state, activeThreadId)
 
   const setNoticeFor = useCallback((threadId: string, next: ConversationMoveNotice | null) => {
@@ -84,16 +94,15 @@ export const useConversationMoveDoorway = (input: {
       const answered = conversationMoveAnswer(presses, current, { kind: 'moved' }, onScreen.current)
       if (!answered) return
       setNoticeFor(current.threadId, answered.notice)
-      if (!answered.open) return
-      const state = conversationMoveKeptState(result, { channelId, threadId: current.threadId })
-      void openRoute(conversationPath({ id: result.threadId, channel: { id: result.channelId } }),
-        state ? { state } : undefined)
+      const moved = { channelId, result, threadId: current.threadId }
+      if (answered.open) openMoved(moved)
+      else if (answered.keep) arrivals.hold(moved)
     }, (error: unknown) => {
       const answered = conversationMoveAnswer(presses, current,
         { kind: 'failed', notice: conversationMoveNotice(error, t) }, onScreen.current)
       if (answered) setNoticeFor(current.threadId, answered.notice)
     })
-  }, [activeChannel, conversationAgent, mutateAsync, openRoute, presses, setNoticeFor, t])
+  }, [activeChannel, arrivals, conversationAgent, mutateAsync, openMoved, presses, setNoticeFor, t])
 
   const onMove = useCallback(() => {
     // A failed press here is still outstanding: pressing again is its retry.

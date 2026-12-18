@@ -215,27 +215,63 @@ export const createConversationMovePresses = (
 
 /**
  * What the doorway does with one press's answer: the notice its conversation
- * shows, and whether to open the new conversation. Only the press still
+ * shows, whether to open the new conversation now, and whether to keep the
+ * success until its conversation is on screen again. Only the press still
  * outstanding in its conversation speaks; after Dismiss, or a newer press
- * there, its answer writes no notice and opens nothing (null). A success has
- * moved the updates all the same, and the move's mutation refreshes what the
- * screen reads (the conversation's record and sources) whatever this says.
- * A success opens the new conversation only while its conversation is the one
- * on screen (`onScreen`: null once the reader went elsewhere, or a page was
- * pushed over it).
+ * there, its answer writes no notice, opens nothing and keeps nothing (null).
+ * A success has moved the updates all the same, and the move's mutation
+ * refreshes what the screen reads (the conversation's record and sources)
+ * whatever this says. A success opens the new conversation while its
+ * conversation is the one on screen (`onScreen`: null once a page was pushed
+ * over it, another id once the reader went to another conversation); else it
+ * is kept (`createConversationMoveArrivals`), so coming back opens it then.
  */
 export const conversationMoveAnswer = (
   presses: ConversationMovePresses,
   press: ConversationMovePress,
   answer: { kind: 'moved' } | { kind: 'failed'; notice: ConversationMoveNotice },
   onScreen: string | null,
-): { notice: ConversationMoveNotice | null; open: boolean } | null => {
+): { notice: ConversationMoveNotice | null; open: boolean; keep: boolean } | null => {
   if (!presses.isOutstanding(press)) return null
   if (answer.kind === 'moved') {
     presses.end(press)
-    return { notice: null, open: onScreen === press.threadId }
+    const open = onScreen === press.threadId
+    return { notice: null, open, keep: !open }
   }
   // Only a failure a retry may cure keeps the press; a refusal ends it.
   if (answer.notice.kind === 'refused') presses.end(press)
-  return { notice: answer.notice, open: false }
+  return { notice: answer.notice, open: false, keep: false }
+}
+
+/** A finished move as the doorway opens it: the DM, the conversation it was pressed in, and the server's answer. */
+export type ConversationMoved = {
+  channelId: string
+  threadId: string
+  result: Pick<MoveConversationUpdatesResult, 'channelId' | 'keptBehind' | 'repeated' | 'threadId'>
+}
+
+export type ConversationMoveArrivals = {
+  /** Keep a success that arrived while its conversation was not on screen. */
+  hold: (moved: ConversationMoved) => void
+  /** The success kept for the conversation now on screen, handed over once; null when none, or nothing is on screen. */
+  take: (onScreen: string | null) => ConversationMoved | null
+}
+
+/**
+ * Successes of outstanding presses that arrived while their conversation was
+ * not on screen, one per conversation. When the surface shows that
+ * conversation again, uncovered, it takes the success and does what an
+ * on-screen success does: opens the new conversation with what stayed. Held by
+ * the surface that pressed, so an unmounted surface keeps nothing.
+ */
+export const createConversationMoveArrivals = (): ConversationMoveArrivals => {
+  const held = new Map<string, ConversationMoved>()
+  return {
+    hold: (moved) => { held.set(moved.threadId, moved) },
+    take: (onScreen) => {
+      const moved = onScreen === null ? null : held.get(onScreen) ?? null
+      if (moved) held.delete(moved.threadId)
+      return moved
+    },
+  }
 }

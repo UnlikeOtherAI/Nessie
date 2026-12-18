@@ -6,8 +6,9 @@ import type { MoveConversationUpdatesResult } from '@nessie/schemas'
 
 import {
   MOVE_CONVERSATION_UPDATES_ACTION_ID, conversationMoveAnswer, conversationMoveKeptState, conversationMoveNotice,
-  createConversationMovePresses, mayMoveConversationUpdates, moveConversationUpdatesHeaderActions,
-  readConversationMoveKept, withoutConversationMoveKept, type ConversationMoveDoorway,
+  createConversationMoveArrivals, createConversationMovePresses, mayMoveConversationUpdates,
+  moveConversationUpdatesHeaderActions, readConversationMoveKept, withoutConversationMoveKept,
+  type ConversationMoveDoorway, type ConversationMoved,
 } from '../src/components/features/channels/move-conversation-updates'
 
 /** "Move updates to a new conversation": who is offered it, and what each answer says. */
@@ -163,15 +164,26 @@ describe('an answer to a press', () => {
   const failed = { kind: 'failed' as const, notice: { kind: 'failed' as const, message: 'child.move.failed' } }
   const refused = { kind: 'failed' as const, notice: { kind: 'refused' as const, message: 'child.move.notFound' } }
 
-  it('opens the new conversation only while its conversation is the layer on screen', () => {
+  it('opens the new conversation while its conversation is the layer on screen, else keeps it for coming back', () => {
     const presses = createConversationMovePresses(ids())
     assert.deepEqual(conversationMoveAnswer(presses, presses.press('A'), { kind: 'moved' }, 'A'),
-      { notice: null, open: true })
-    // On a phone a page pushed over the conversation covers its layer: the reader is not pulled away.
+      { notice: null, open: true, keep: false })
+    // A page pushed over the conversation covers its layer: the reader is not pulled away, and the success waits.
     assert.deepEqual(conversationMoveAnswer(presses, presses.press('A'), { kind: 'moved' }, null),
-      { notice: null, open: false })
+      { notice: null, open: false, keep: true })
     assert.deepEqual(conversationMoveAnswer(presses, presses.press('A'), { kind: 'moved' }, 'B'),
-      { notice: null, open: false })
+      { notice: null, open: false, keep: true })
+  })
+
+  it('hands a kept success over once, when its own conversation is on screen again', () => {
+    const arrivals = createConversationMoveArrivals()
+    const result = { channelId: 'dm', keptBehind: [], repeated: false, threadId: 'new' } as unknown as
+      ConversationMoved['result']
+    arrivals.hold({ channelId: 'dm', result, threadId: 'A' })
+    assert.equal(arrivals.take(null), null, 'still covered')
+    assert.equal(arrivals.take('B'), null, 'another conversation on screen')
+    assert.deepEqual(arrivals.take('A'), { channelId: 'dm', result, threadId: 'A' })
+    assert.equal(arrivals.take('A'), null, 'opened once')
   })
 
   it('says nothing and opens nothing for a press that was dismissed or replaced', () => {
@@ -184,9 +196,11 @@ describe('an answer to a press', () => {
     const newer = presses.press('A')
     assert.equal(conversationMoveAnswer(presses, dismissed, refused, 'A'), null)
     assert.equal(presses.isOutstanding(newer), true)
-    assert.deepEqual(conversationMoveAnswer(presses, newer, failed, 'A'), { notice: failed.notice, open: false })
+    assert.deepEqual(conversationMoveAnswer(presses, newer, failed, 'A'),
+      { notice: failed.notice, open: false, keep: false })
     assert.equal(presses.isOutstanding(newer), true, 'a failure a retry may cure keeps the press')
-    assert.deepEqual(conversationMoveAnswer(presses, newer, refused, 'A'), { notice: refused.notice, open: false })
+    assert.deepEqual(conversationMoveAnswer(presses, newer, refused, 'A'),
+      { notice: refused.notice, open: false, keep: false })
     assert.equal(presses.isOutstanding(newer), false, 'a refusal ends it')
   })
 
@@ -195,6 +209,9 @@ describe('an answer to a press', () => {
       '../src/components/features/channels/workspace/useConversationMoveDoorway.ts', import.meta.url), 'utf8')
     assert.match(hook, /const covered = useOverlayLayerCovered\(\)/)
     assert.match(hook, /onScreen\.current = covered \? null : activeThreadId/)
+    // Back on screen, a kept success does what an on-screen one does.
+    assert.match(hook, /const arrived = arrivals\.take\(onScreen\.current\)\n\s*if \(arrived\) openMoved\(arrived\)/)
+    assert.match(hook, /else if \(answered\.keep\) arrivals\.hold\(moved\)/)
     assert.equal(hook.match(/conversationMoveAnswer\(presses, current,/g)?.length, 2, 'both answers ask it')
     assert.doesNotMatch(hook, /presses\.end\(/, 'only the answer rule ends a press')
   })
