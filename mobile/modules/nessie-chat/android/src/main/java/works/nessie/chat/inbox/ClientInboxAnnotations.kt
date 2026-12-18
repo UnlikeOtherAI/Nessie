@@ -94,29 +94,22 @@ internal fun InboxDraftApproval(session: PageSession, base: String, actions: Pag
     if (review.failed) NessieErrorState(session.inbox("tickets.retry"), onRetry = actions::refresh)
     val draft = review.value ?: return
     NessieSection(title = session.inbox("composer.emailDraft")) {
-        PageNote(draft.text("mailboxAddress"))
-        for (field in listOf("to", "cc", "bcc")) {
-            val addresses = draft.optJSONArray(field)
-            val recipients = (0 until (addresses?.length() ?: 0)).mapNotNull { addresses?.optString(it) }
-            if (recipients.isNotEmpty()) PageNote(session.inbox("mail.$field") + " · " + recipients.joinToString(", "))
-        }
-        PageNote(draft.text("subject"))
-        PageNote(draft.text("text"))
-        draft.rows("attachments").forEach { PageNote(it.text("name")) }
-        draft.rows("coveredEmails").forEach { PageNote(it.text("subject") + " · " + session.copy.date(it.text("occurredAt"))) }
-        if (draft.text("status") == "pending") {
-            InboxApprovalButtons(session, draft.text("approvalId"), "composer.send", actions) { open = false }
+        FrozenMail(session, draft, formatted = false)
+        if (!review.failed && draft.text("status") == "pending" && draft.hasCardId("approvalId")) {
+            val valid = draft.text("text").isNotBlank() && draft.cardStrings("to").any(String::isNotBlank)
+            InboxApprovalButtons(session, draft.text("approvalId"), "composer.send", actions, valid) { open = false }
         }
     }
 }
 
 @Composable
 private fun InboxApprovalButtons(
-    session: PageSession, id: String, acceptKey: String, actions: PageActions, done: () -> Unit = {},
+    session: PageSession, id: String, acceptKey: String, actions: PageActions,
+    canApprove: Boolean = true, done: () -> Unit = {},
 ) {
     if (segment(id).isEmpty()) return
     for ((key, resolution) in listOf(acceptKey to "approved", "records.cancel" to "rejected")) {
-        PageButton(session.inbox(key), actions.busy == null) {
+        PageButton(session.inbox(key), actions.busy == null && (resolution == "rejected" || canApprove)) {
             actions.submit("approval", session.inbox("tickets.retry")) {
                 session.post("/api/v1/workflows/approvals/${segment(id)}/resolve", JSONObject().put("resolution", resolution))
                 done()

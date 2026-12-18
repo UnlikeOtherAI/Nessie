@@ -20,7 +20,7 @@ internal fun CardApproval(card: ConversationCard) {
     var settled by remember(id) { mutableStateOf("") }
     CardRead(card, path, actions) { wire ->
         val approval = wire.obj("data")
-        val tool = gate.text("toolName")
+        val tool = gate.text("toolName").ifEmpty { approval.text("toolName") }
         if (!approval.id.equals(id, ignoreCase = true) ||
             tool.isNotEmpty() && tool != approval.text("toolName")) {
             NessieNotice(t("Approval details are no longer available."), tone = NessieTone.Danger)
@@ -71,18 +71,21 @@ internal fun CardApproval(card: ConversationCard) {
             CardText(context.text("headline").ifBlank { approval.text("reason") }.takeUnless { it == card.twin }.orEmpty())
             CardText(context.text("audience"))
             CardText(context.text("boundaryReason"))
-            val action = approval.text("action")
+            val requests = setOf(approval.text("action"), gate.text("action"))
             val draftPath = approvalMailPath(tool, id)
             when {
-                draftPath != null && live -> ApprovalMail(card, draftPath, id, actions.busy == null, ::decide)
+                "clients.batch.send" in requests && live ->
+                    ApprovalOutreach(card, context.text("batchId"), actions.busy == null, ::decide)
+                "deepcrm.tool.continue" in requests ->
+                    ApprovalDeepCrm(card, context.obj("deepCrm"), live, actions.busy == null, ::decide)
+                "clients.record.apply" in requests ->
+                    ApprovalRecord(card, context.obj("clientsRecord"), id, live, actions.busy == null, ::decide)
                 tool == "ticket_comment_add" && context.optBoolean("publicationPreview") ->
                     ApprovalTicket(card, path, id, live, actions.busy == null, ::decide)
-                action == "clients.batch.send" && live ->
-                    ApprovalOutreach(card, context.text("batchId"), actions.busy == null, ::decide)
-                action == "deepcrm.tool.continue" ->
-                    ApprovalDeepCrm(card, context.obj("deepCrm"), live, actions.busy == null, ::decide)
-                action == "clients.record.apply" ->
-                    ApprovalRecord(card, context.obj("clientsRecord"), id, live, actions.busy == null, ::decide)
+                tool == "clients_reply" && live ->
+                    ApprovalClientReply(card, context, id, actions.busy == null, ::decide)
+                draftPath != null && live ->
+                    ApprovalMail(card, draftPath, id, formattedMailTool(tool), actions.busy == null, ::decide)
                 else -> {
                     SelectionContainer { CardText(context.text("inputSummary")) }
                     ApprovalValues(context.obj("arguments"))
@@ -111,8 +114,37 @@ private fun approvalMailPath(tool: String, id: String): String? = when (tool) {
 }
 
 @Composable
+private fun ApprovalClientReply(
+    card: ConversationCard, context: JSONObject, id: String, enabled: Boolean,
+    decide: (Boolean, Int?, String) -> Unit,
+) {
+    val actions = rememberActions()
+    val provider = readPage(context.text("commsEndpointId") to LocalGrantRevision.current, actions.version) {
+        require(context.hasCardId("commsEndpointId"))
+        val target = context.text("commsEndpointId")
+        card.session.get(CLIENT_ENDPOINTS).rows("endpoints")
+            .first { it.id.equals(target, ignoreCase = true) }.getString("provider").also { require(it.isNotBlank()) }
+    }
+    when {
+        provider.failed -> NessieErrorState(card.t("Approval details are no longer available."),
+            onRetry = actions::refresh, layout = NessieStateLayout.Inline)
+        provider.value == null -> NessieSpinner(label = card.t("Loading…"))
+        provider.value == "email" -> {
+            ApprovalMail(card, requireNotNull(approvalMailPath("clients_reply", id)), id, false, enabled, decide)
+            if (context.hasCardId("commsConversationId")) CardLink(card.session, card.t("Open conversation"),
+                "/comms/conversations/" + segment(context.text("commsConversationId")))
+        }
+        else -> {
+            SelectionContainer { CardText(context.text("inputSummary")) }
+            ApprovalValues(context.obj("arguments"))
+            ApprovalButtons(card, enabled, true, decide)
+        }
+    }
+}
+
+@Composable
 private fun ApprovalMail(
-    card: ConversationCard, path: String, id: String, enabled: Boolean,
+    card: ConversationCard, path: String, id: String, rendersHtml: Boolean, enabled: Boolean,
     decide: (Boolean, Int?, String) -> Unit,
 ) {
     val actions = rememberActions()
@@ -120,32 +152,22 @@ private fun ApprovalMail(
     CardRead(card, path, actions) { wire ->
         val draft = wire.obj("data")
         val valid = draft.text("approvalId").equals(id, ignoreCase = true) &&
-            draft.text("status") == "pending" && draft.cardStrings("to").isNotEmpty() && draft.opt("text") is String
+            draft.text("status") == "pending" && draft.cardStrings("to").any(String::isNotBlank) && draft.opt("text") is String
         if (!valid) {
             NessieNotice(card.t("The complete email can no longer be read. It cannot be approved."))
             ApprovalButtons(card, enabled, false, decide)
             return@CardRead
         }
-        NessieCardHeader(draft.text("subject"))
-        CardText(draft.text("mailboxAddress"))
-        listOf("To" to "to", "Cc" to "cc", "Bcc" to "bcc").forEach { (label, field) ->
-            val addresses = draft.cardStrings(field)
-            if (addresses.isNotEmpty()) NessieListRow(card.t(label), subtitle = addresses.joinToString(", "))
-        }
-        val html = draft.text("html")
-        val body = draft.text("text")
-        if (html.isNotBlank()) MailReading(card.session, html, allowNavigation = false)
-        else SelectionContainer { CardText(body) }
-        draft.rows("attachments").forEach { CardText(it.text("filename")) }
-        draft.rows("coveredEmails").forEach {
-            NessieListRow(it.text("subject"), subtitle = card.t.date(it.text("occurredAt")))
-        }
-        draft.cardStrings("externalDisclosureSources").forEach { CardText(it) }
-        if (html.isNotBlank()) {
+        val formatted = rendersHtml && draft.text("html").isNotBlank()
+        FrozenMail(card.session, draft, formatted)
+        if (formatted) {
             NessieSwitchRow(card.t("Show the details"), reviewed, onChange = { reviewed = it })
-            if (reviewed) SelectionContainer { NessieText(html) }
+            if (reviewed) NessieText(draft.text("html"), selectable = true)
+            NessieNotice(card.t("The complete email can no longer be read. It cannot be approved."),
+                tone = NessieTone.Warning)
+            NessieLink(card.t("Open in web"), { card.session.emit("present-web") })
         }
-        ApprovalButtons(card, enabled, body.isNotBlank() && html.isBlank(), decide, send = true)
+        ApprovalButtons(card, enabled, draft.text("text").isNotBlank() && !formatted, decide, send = true)
     }
 }
 
@@ -170,6 +192,9 @@ private fun ApprovalTicket(
                     CardDownload(card, actions, file.text("filename"), download, file.text("filename"))
                 }
             }
+        }
+        if (live && valid && draft.rows("files").isNotEmpty()) {
+            NessieLink(card.t("Open in web"), { card.session.emit("present-web") })
         }
         if (live) ApprovalButtons(card, enabled, valid && draft.text("state") == "pending" &&
             draft.rows("files").isEmpty(), decide)

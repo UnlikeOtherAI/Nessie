@@ -195,28 +195,3 @@ private fun NewsletterSettings(session: PageSession, data: JSONObject, actions: 
         }
     }
 }
-
-@Composable
-private fun NewsletterPerformance(session: PageSession, campaigns: List<JSONObject>) {
-    val sent = campaigns.filter { it.text("status") == "sent" }
-    if (sent.isEmpty()) NessieEmptyState(newsletterCopy(session, "performance.empty"))
-    else {
-        val totals = sent.map { it.obj("counts") }
-        val delivered = totals.sumOf { it.optInt("delivered", it.optInt("sent") - it.optInt("bounced")) }
-        val measured = totals.filter { it.optInt("sent") > it.optInt("bounced") }
-        fun average(metric: String) = measured.map {
-            it.optInt(metric).toDouble() / (it.optInt("sent") - it.optInt("bounced"))
-        }.average().takeUnless(Double::isNaN) ?: 0.0
-        val formatter = java.text.NumberFormat.getPercentInstance(session.copy.locale)
-        NessieSection(title = newsletterCopy(session, "home.titles.performance")) {
-            NessieValueRow(newsletterCopy(session, "report.delivered"), delivered.toString())
-            NessieValueRow(newsletterCopy(session, "performance.avgOpened"), formatter.format(average("opened")))
-            NessieValueRow(newsletterCopy(session, "performance.avgClicked"), formatter.format(average("clicked")))
-        }
-        for (row in sent.sortedByDescending { it.text("sentAt") }) {
-            ClientMarketingLink(row.clientMarketingLabel(), session.copy.date(row.text("sentAt"))) {
-                session.open("$newsletterHome/campaigns/${segment(row.id)}")
-            }
-        }
-    }
-}

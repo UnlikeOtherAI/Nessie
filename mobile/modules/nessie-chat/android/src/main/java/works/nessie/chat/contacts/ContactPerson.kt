@@ -171,8 +171,11 @@ private fun ContactConversations(session: PageSession, actions: PageActions, id:
     }
     ClientsRead(session, read, actions, session.contacts("contacts.loadFailed")) { data ->
         val rows = data.rows("conversations").ifEmpty { data.rows("items") }
+        if (rows.isEmpty()) NessieEmptyState(session.contacts("contact.noConversations"))
         rows.forEach { row ->
-            ClientsLink(row.clientsLabel(), row.text("subject").ifEmpty { null }) {
+            val name = row.text("customerLabel").ifEmpty { session.contacts("contact.title") }
+            val topic = row.text("topic").ifEmpty { row.text("subject") }
+            ClientsLink(name, topic.ifEmpty { null }) {
                 session.open("/comms/conversations/" + segment(row.id))
             }
         }

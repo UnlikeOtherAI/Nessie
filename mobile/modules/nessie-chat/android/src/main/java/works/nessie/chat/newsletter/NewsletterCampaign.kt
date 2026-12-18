@@ -110,16 +110,53 @@ private fun NewsletterCampaignMetrics(
     actions: PageActions,
 ) {
     val counts = data.obj("counts")
-    NessieSection(title = newsletterCopy(session, "report.tabs.overview")) {
-        for ((field, key) in listOf("sent" to "report.delivered", "opened" to "table.opened",
-            "clicked" to "table.clicked", "bounced" to "outcomes.bounced", "failed" to "report.failed",
-            "unsubscribed" to "outcomes.unsubscribed")) {
-            if (counts.has(field)) NessieValueRow(newsletterCopy(session, key), counts.optInt(field).toString())
+    val totals = NewsletterMetrics(counts)
+    val integer = java.text.NumberFormat.getIntegerInstance(session.copy.locale)
+    val percent = session.newsletterPercent()
+    val completed = parseTime(data.text("completedAt")) ?: parseTime(data.text("sentAt"))
+    val fresh = totals.opened == 0 && totals.clicked == 0 && totals.left == 0 && completed != null &&
+        System.currentTimeMillis() - completed.time in 0 until 86_400_000L
+    val recipients = counts.optInt("recipients")
+    fun label(key: String, vararg fields: Pair<String, Any?>) = newsletterCopy(session, key, *fields)
+    val sent = data.text("status") == "sent"
+    val previous = if (sent && !fresh) readPage("campaign-averages", actions.version) {
+        session.get("$newsletterApi/campaigns").rows("campaigns").filter { it.text("status") == "sent" }
+            .map { NewsletterMetrics(it.obj("counts")) }
+    } else null
+    NessieSection(title = label("report.tabs.overview")) {
+        if (!sent) {
+            val progress = label("status.sentSoFar", "sent" to integer.format(totals.sent), "total" to integer.format(recipients))
+            PageNote(progress)
+            NessieProgressBar((totals.sent + counts.optInt("failed")).toFloat() / maxOf(1, recipients), progress)
+        } else if (fresh) PageNote(label("report.justSent"))
+        else {
+            for (field in listOf("opened", "clicked")) {
+                NessieValueRow(label("outcomes.$field"), percent.format(totals.rate(field)))
+                previous?.value?.let { campaigns ->
+                    val average = campaigns.averageRate(field)
+                    PageNote(label("report." + totals.comparison(field, average), "average" to percent.format(average)))
+                }
+            }
+            NessieValueRow(label("outcomes.bounced"), integer.format(totals.bounced))
+            PageNote(label("report.bouncedDetail", "rate" to percent.format(totals.rate("bounced"))))
+            NessieValueRow(label("outcomes.unsubscribed"), integer.format(totals.left))
+            PageNote(label(if (totals.left == 0) "report.nobodyLeft" else "report.leftDetail",
+                "fromList" to integer.format(counts.optInt("unsubscribedList")),
+                "all" to integer.format(counts.optInt("unsubscribedAll"))))
         }
+        NessieValueRow(label("report.delivered"), label("report.deliveredValue",
+            "count" to integer.format(totals.delivered), "total" to integer.format(recipients)))
+        if (counts.optInt("failed") > 0) NessieValueRow(label("report.failed"), integer.format(counts.optInt("failed")))
     }
     val links = report?.rows("links").orEmpty()
-    if (links.isNotEmpty()) NessieSection(title = newsletterCopy(session, "report.links")) {
-        links.forEach { NessieValueRow(it.text("label").ifEmpty { it.text("url") }, it.optInt("clicksTotal").toString()) }
+    if (links.isNotEmpty()) NessieSection(title = label("report.links")) {
+        links.forEach { link ->
+            val url = link.text("url")
+            NessieListRow(link.text("label").ifEmpty { url }, subtitle = url.takeIf { link.text("label").isNotEmpty() },
+                subtitleLines = Int.MAX_VALUE)
+            NessieValueRow(label("report.peopleClicked"), integer.format(link.optInt("clickedUnique")))
+            NessieValueRow(label("report.totalClicks"), integer.format(link.optInt("clicksTotal")))
+        }
     }
     report?.obj("unsubscribeReasons")?.let { reasons ->
         val present = reasons.keys().asSequence().filter { reasons.optInt(it) > 0 }.toList()
@@ -134,18 +171,24 @@ private fun NewsletterCampaignMetrics(
         "name" to newsletterCopy(session, "setup.followUp.title"))) {
         session.open("/channels/$channel/threads/$thread")
     }
-    val hours = report?.rows("firstDay").orEmpty().filter { it.optInt("opens") + it.optInt("clicks") > 0 }
-    if (hours.isNotEmpty()) NessieSection(title = newsletterCopy(session, "report.firstDay")) {
-        val timeFormat = java.text.NumberFormat.getIntegerInstance(session.copy.locale)
+    if (!sent) return
+    val hours = report?.rows("firstDay").orEmpty()
+    if (!fresh && hours.isNotEmpty()) NessieSection(title = label("report.firstDay")) {
+        val max = hours.maxOf { maxOf(it.optInt("opens"), it.optInt("clicks"), 1) }
         for (hour in hours) {
-            val heading = timeFormat.format(hour.optInt("hour"))
-            NessieValueRow(heading, listOf(
-                newsletterCopy(session, "table.opened") + " " + hour.optInt("opens"),
-                newsletterCopy(session, "table.clicked") + " " + hour.optInt("clicks"),
-            ).joinToString(" · "))
+            val elapsed = android.icu.text.MeasureFormat.getInstance(session.copy.locale,
+                android.icu.text.MeasureFormat.FormatWidth.WIDE).format(
+                    android.icu.util.Measure(hour.optInt("hour"), android.icu.util.MeasureUnit.HOUR))
+            NessieValueRow(label("report.afterSending"), elapsed)
+            for (field in listOf("opens", "clicks")) {
+                val value = hour.optInt(field)
+                val name = label(if (field == "opens") "table.opened" else "table.clicked")
+                NessieValueRow(name, integer.format(value))
+                NessieProgressBar(value.toFloat() / max, "$elapsed $name " + integer.format(value),
+                    tone = if (field == "opens") NessieTone.Info else NessieTone.Success)
+            }
         }
     }
-    if (data.text("status") != "sent") return
     var showing by remember(path) { mutableStateOf(false) }
     PageButton(newsletterCopy(session, "report.tabs.recipients")) { showing = !showing }
     if (!showing) return

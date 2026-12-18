@@ -21,7 +21,19 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
     private var held = server.getBoolean("held", false)
     private var sendAfter = server.getString("sendAfter", "").orEmpty()
 
+    private val reports = listOf(2, 150).mapIndexed { index, days ->
+        val sentAt = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US)
+            .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+            .format(Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -days) }.time)
+        JSONObject("""{"id":"f80e33d5-ee48-40f7-8759-da97beac113$index","name":"${if (index == 0) "Spring report" else "Launch"}",
+            "sentAt":"$sentAt","status":"sent","counts":{"recipients":100,"sent":100,"bounced":20,
+            "opened":${40 - 20 * index},"clicked":20,"unsubscribedAll":3,"unsubscribedList":5}}""")
+    }
+
     fun response(path: String, body: JSONObject?): String = when (path) {
+        "$newsletterApi/campaigns" -> JSONObject().put("campaigns", JSONArray(reports)).toString()
+        in reports.map { "$newsletterApi/campaigns/${it.id}" } -> reports.first { path.endsWith(it.id) }.toString()
+        in reports.map { "$newsletterApi/campaigns/${it.id}/report" } -> """{"links":[]}"""
         "/api/v1/comms/mail/accounts" -> """[{"id":"box","source":"mailbox","label":"Print desk",
             "address":"desk@example.invalid","scope":"personal","status":"active","canRead":true,"canSend":true,"canCompose":true}]"""
         "/api/v1/comms/mail/accounts/summary" -> """{"accounts":[{"source":"mailbox","accountId":"box","unreadCount":1}]}"""
