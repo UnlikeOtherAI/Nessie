@@ -65,7 +65,7 @@ internal fun ContactPerson(session: PageSession, actions: PageActions, id: Strin
 }
 
 @Composable
-internal fun ContactDetails(session: PageSession, actions: PageActions, contact: JSONObject, linked: Boolean = false) {
+internal fun ContactDetails(session: PageSession, actions: PageActions, contact: JSONObject, linked: Boolean = false, inbox: Boolean = false) {
     val authority = readPage(session.route.owner to "contact-authority", actions.version) {
         session.get("$CLIENTS_API/crm-authorities").rows("authorities").firstOrNull {
             it.text("teamId") == session.route.team
@@ -81,11 +81,16 @@ internal fun ContactDetails(session: PageSession, actions: PageActions, contact:
             else -> ""
         })
     }
-    var identity by remember(contact.id) { mutableStateOf<JSONObject?>(null) }
+    var identity by remember(contact.id) {
+        mutableStateOf(contact.rows("identities").firstOrNull { it.id == session.clientsParam("assign") })
+    }
+    LaunchedEffect(contact.id, identity?.id, authority.value) {
+        if (identity != null && authority.value != null && session.clientsParam("assign") == identity?.id) sheet = "assign"
+    }
     var split by remember(contact.id) { mutableStateOf<JSONObject?>(null) }
     val writable = contact.optBoolean("canAct")
     val linkStatus = contact.obj("recordLink").text("status")
-    PageNote(contact.clientsLabel())
+    if (!inbox) PageNote(contact.clientsLabel())
     if (linkStatus == "restricted") PageNote(session.contacts("contact.restricted"))
     if (linkStatus == "unavailable") PageNote(session.contacts("contact.unavailable",
         "provider" to contact.obj("recordLink").obj("key").text("provider")))
@@ -116,22 +121,24 @@ internal fun ContactDetails(session: PageSession, actions: PageActions, contact:
             }, onDismiss = { split = null })
     }
     suggestions.forEach { ContactSuggestion(session, actions, it) }
-    ContactRecovery(session, actions, contact)
-    val history = session.clientsParam("section") == "history"
-    ClientsPicker(session.contacts("contact.sections.label"), if (history) "history" else "conversations",
-        listOf("conversations", "history").map { it to session.contacts("contact.sections.$it") }) {
-        session.clientsUpdate("section" to it, "link" to "", "review" to "", "create" to "")
-    }
-    if (history) {
-        val merges = contact.rows("merges").filter { it.text("survivorId") == contact.id }
-        if (merges.isEmpty()) PageNote(session.contacts("contact.historyEmpty"))
-        merges.forEach {
-            NessieListRow(title = session.contacts("contact.history.merged", "name" to it.text("mergedLabel")),
-                subtitle = session.copy.date(it.text("mergedAt")))
-            if (!it.isNull("unmergedAt")) PageNote(session.contacts("contact.history.unmerged",
-                "name" to it.text("mergedLabel")))
+    if (!inbox) {
+        ContactRecovery(session, actions, contact)
+        val history = session.clientsParam("section") == "history"
+        ClientsPicker(session.contacts("contact.sections.label"), if (history) "history" else "conversations",
+            listOf("conversations", "history").map { it to session.contacts("contact.sections.$it") }) {
+            session.clientsUpdate("section" to it, "link" to "", "review" to "", "create" to "")
         }
-    } else ContactConversations(session, actions, contact.id)
+        if (history) {
+            val merges = contact.rows("merges").filter { it.text("survivorId") == contact.id }
+            if (merges.isEmpty()) PageNote(session.contacts("contact.historyEmpty"))
+            merges.forEach {
+                NessieListRow(title = session.contacts("contact.history.merged", "name" to it.text("mergedLabel")),
+                    subtitle = session.copy.date(it.text("mergedAt")))
+                if (!it.isNull("unmergedAt")) PageNote(session.contacts("contact.history.unmerged",
+                    "name" to it.text("mergedLabel")))
+            }
+        } else ContactConversations(session, actions, contact.id)
+    }
     if (writable && sheet.isNotEmpty()) {
         val title = when (sheet) {
             "merge" -> "merge.title"

@@ -773,10 +773,17 @@ const Shell = (): React.JSX.Element => {
             if (nativeEvent.id === 'ready') setMenuPainted(true)
             if (nativeEvent.id === 'wake-web') { launchChoice.current = undefined; wakeWebView() }
             if (nativeEvent.id === 'unavailable') { setAndroidLaunch(false); wakeWebView() }
-            if (nativeEvent.id !== 'navigate' || currentPathRef.current !== null) return
+            if (nativeEvent.id !== 'navigate' || pendingPushPath) return
             pendingTabIndexRef.current = null
-            launchChoice.current = nativeEvent.value
-            wakeWebView()
+            const current = currentPathRef.current
+            if (current === null) {
+              launchChoice.current = nativeEvent.value
+              wakeWebView()
+            } else {
+              // A route can arrive while the first Compose owner is still waiting for its grant.
+              const target = launchDestination(current, pendingPushPath, nativeEvent.value)
+              if (target) navigateTo(target)
+            }
           }} />
       ) : !nativeStack && chatPreview.homeShowing
         && (!presentation.creationSuspended || chatPreview.nativeSheetOpen)

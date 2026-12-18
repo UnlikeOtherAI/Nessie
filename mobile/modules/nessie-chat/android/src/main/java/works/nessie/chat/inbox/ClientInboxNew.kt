@@ -10,17 +10,34 @@ import works.nessie.ui.*
 internal fun InboxNewMessage(
     session: PageSession, senders: List<JSONObject>, actions: PageActions, close: () -> Unit,
 ) {
-    var endpoint by remember { mutableStateOf(senders.firstOrNull()?.id.orEmpty()) }
-    val sender = senders.firstOrNull { it.id == endpoint } ?: return
+    val store = rememberClientDraftStore(session, "first-message")
+    val recovery = readPage(store, 0) { store.read() }
+    if (recovery.failed) {
+        NessieErrorState(session.inbox("reader.deliveryUnknown"))
+        return
+    }
+    val saved = recovery.value ?: return
+    val request = saved.optJSONObject("request")
+    var endpoint by remember { mutableStateOf(request?.text("endpointId") ?: senders.firstOrNull()?.id.orEmpty()) }
+    val sender = senders.firstOrNull { it.id == endpoint }
+    if (sender == null) {
+        PageNote(session.inbox("reader.replyUnavailable"))
+        PageButton(session.inbox("newSms.cancel"), true, close)
+        return
+    }
     val email = sender.text("provider") == "email"
-    var to by remember { mutableStateOf("") }
-    var subject by remember { mutableStateOf("") }
-    var body by remember { mutableStateOf("") }
-    var attachments by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
-    var pending by remember { mutableStateOf<JSONObject?>(null) }
-    var conversation by remember { mutableStateOf("") }
-    var message by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf("") }
+    var to by remember { mutableStateOf(request?.text("to").orEmpty()) }
+    var subject by remember { mutableStateOf(request?.text("subject").orEmpty()) }
+    var body by remember { mutableStateOf(request?.text("body").orEmpty()) }
+    var attachments by remember { mutableStateOf(saved.rows("files")) }
+    var pending by remember { mutableStateOf(request) }
+    var conversation by remember { mutableStateOf(saved.text("conversation")) }
+    var message by remember { mutableStateOf(saved.text("message")) }
+    var status by remember { mutableStateOf(if (request != null) "reader.deliveryUnknown" else "") }
+    suspend fun persist(payload: JSONObject) {
+        store.save(JSONObject().put("request", payload).put("files", JSONArray(attachments))
+            .put("conversation", conversation).put("message", message))
+    }
     val pick = rememberMailFilePicker(session, actions) { attachments = attachments + it }
     val editable = pending == null && actions.busy == null
     if (senders.size > 1 && editable) InboxChoice(sender.text("label"), senders.map { row ->
@@ -36,20 +53,22 @@ internal fun InboxNewMessage(
                 if (editable) attachments = attachments.filter { it.id != file.id }
             })
         }
-        PageButton(session.mail("addAttachment"), editable, pick)
+        PageButton(session.mail("addAttachment"), editable && attachments.size < 10, pick)
     }
     if (status.isNotEmpty()) PageNote(session.inbox(status))
-    PageButton(session.inbox("composer.send"),
+    PageButton(session.inbox(if (pending == null) "composer.send" else "reader.checkDelivery"),
         actions.busy == null && to.isNotBlank() && body.isNotBlank() && (!email || subject.isNotBlank())) {
         actions.submit("new-message", session.inbox("reader.replyError")) {
             if (conversation.isNotEmpty() && message.isNotEmpty()) {
                 val latest = session.get("$CLIENT_CONVERSATIONS/${segment(conversation)}").rows("messages")
                     .firstOrNull { it.id == message }?.text("deliveryState")
                 if (latest == "sent") {
+                    store.clear()
                     session.open("/comms/conversations/" + segment(conversation))
                     return@submit
                 }
                 if (latest == "failed") {
+                    store.clear()
                     pending = null
                     conversation = ""
                     message = ""
@@ -65,14 +84,16 @@ internal fun InboxNewMessage(
                         put("attachmentIds", JSONArray(attachments.map { it.id }.filter(String::isNotEmpty)))
                     }
                 }
+            if (existing == null) persist(payload)
             pending = payload
             val channel = if (email) "email" else "sms"
             val result = try {
                 session.post("/api/v1/comms/$channel/conversations", payload)
             } catch (error: PageFailure) {
-                val http = error.code.removePrefix("HTTP_").toIntOrNull()
-                if (existing == null && http != null && http in 400..499 &&
-                    error.detail?.text("code") !in setOf("DELIVERY_UNKNOWN", "SEND_KEY_REUSED")) pending = null
+                if (existing == null && error.definiteDeliveryFailure()) {
+                    store.clear()
+                    pending = null
+                }
                 if (pending != null) status = "reader.deliveryUnknown"
                 throw error
             }
@@ -80,14 +101,17 @@ internal fun InboxNewMessage(
             message = result.text("messageId")
             when {
                 result.text("deliveryState") == "sent" || result.optBoolean("existing") && message.isEmpty() -> {
+                    store.clear()
                     pending = null
                     if (conversation.isNotEmpty()) session.open("/comms/conversations/" + segment(conversation))
                 }
                 result.text("deliveryState") == "failed" -> {
+                    store.clear()
+                    conversation = ""; message = ""
                     pending = null
                     status = "reader.delivery.failed"
                 }
-                else -> status = "reader.deliveryUnknown"
+                else -> { persist(payload); status = "reader.deliveryUnknown" }
             }
         }
     }

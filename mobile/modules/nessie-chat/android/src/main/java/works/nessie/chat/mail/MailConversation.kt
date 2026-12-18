@@ -22,6 +22,12 @@ internal fun MailThread(
     val data = read.value
     val messages = data?.rows("messages").orEmpty()
     val saveFile = rememberMailFileSaver(session, actions)
+    var saveDocument by remember(path) { mutableStateOf<MailFileSource?>(null) }
+    var savedTitle by remember(path) { mutableStateOf("") }
+    saveDocument?.let { file ->
+        MailDocuments(session, { saveDocument = null }, file, onSaved = { savedTitle = it })
+    }
+    if (savedTitle.isNotEmpty()) PageNote(session.copy("Saved %@ to Nessie Documents.", savedTitle))
     LaunchedEffect(path, data) {
         if (!marked && messages.isNotEmpty()) {
             marked = true
@@ -48,8 +54,15 @@ internal fun MailThread(
         NessieSection {
             PageNote(message.text("from"))
             PageNote(session.copy.date(message.text("receivedAt")))
+            if (message.optBoolean("blockedRemoteContent")) {
+                PageNote(session.copy("Remote images were blocked to protect your privacy."))
+            }
             val raw = message.text("body")
             PageNote(if (message.text("bodyFormat") == "html") Html.fromHtml(raw, Html.FROM_HTML_MODE_LEGACY).toString() else raw)
+            val zip = message.text("downloadZipPath")
+            if (zip.startsWith("$endpoint/messages/")) PageButton(session.copy("Download All (.zip)"), actions.busy == null) {
+                saveFile(zip, "attachments.zip")
+            }
             message.rows("attachments").forEachIndexed { index, file ->
                 val name = file.text("filename").ifEmpty { file.text("name") }
                 val url = file.text("downloadPath").ifEmpty {
@@ -58,8 +71,10 @@ internal fun MailThread(
                         mapOf("folder" to folder))
                 }
                 if (url.startsWith("$endpoint/messages/") && name.isNotEmpty()) {
-                    PageButton(name, actions.busy == null) {
-                        saveFile(url, name)
+                    NessieAttachmentPill(name, onClick = if (actions.busy == null) ({ saveFile(url, name) }) else null)
+                    PageButton(session.copy("Save to Nessie Documents"), actions.busy == null) {
+                        val base = "$endpoint/messages/${segment(message.id)}/attachments/$index"
+                        saveDocument = MailFileSource(base, name, folder, grant.text("scope") == "personal")
                     }
                 }
             }
@@ -131,11 +146,11 @@ internal fun MailCompose(
             else -> JSONObject()
         }
     }
-    if (initial.failed) {
+    if (initial.failed && initial.value == null) {
         NessieErrorState(session.mail("mail.draftUnavailable"), onRetry = actions::refresh)
         return
     }
-    val seed = initial.value ?: return
+    val seed = initial.value ?: run { NessieSpinner(label = session.copy("Loading…")); return }
     val messages = seed.rows("messages")
     val message = messages.firstOrNull { it.id == reply } ?: messages.lastOrNull()
     val self = grant.text("address")
@@ -157,7 +172,7 @@ internal fun MailCompose(
     }
     var bcc by remember(address) { mutableStateOf(seed.optJSONArray("bcc").mailRecipients()) }
     var subject by remember(address) {
-        mutableStateOf(session.uri.getQueryParameter("subject") ?: seed.text("subject").let {
+        mutableStateOf(session.uri.getQueryParameter("subject") ?: (message?.text("subject")?.ifBlank { null } ?: seed.text("subject")).let {
             when {
                 message == null || it.isEmpty() -> it
                 mode == "forward" -> if (it.startsWith("Fwd:", true)) it else "Fwd: $it"
@@ -165,27 +180,56 @@ internal fun MailCompose(
             }
         })
     }
-    var body by remember(address) { mutableStateOf(session.uri.getQueryParameter("body") ?: if (message == null) seed.text("body") else "") }
+    var body by remember(address) {
+        val initialText = if (message != null && mode == "forward") {
+            val source = message.text("body")
+            val text = if (message.text("bodyFormat") == "html") Html.fromHtml(source, Html.FROM_HTML_MODE_LEGACY).toString() else source
+            "\n\n---------- ${session.copy("Forward")} ----------\n" +
+                "${session.copy("From")}: ${message.text("from")}\n${session.copy("Subject")}: ${message.text("subject")}\n\n$text"
+        } else if (message == null) seed.text("body") else ""
+        mutableStateOf(session.uri.getQueryParameter("body") ?: initialText)
+    }
+    var signature by remember(address) { mutableStateOf(seed.optBoolean("includeSignature", true)) }
+    var rich by remember(address) { mutableStateOf(seed.text("format") != "plain") }
     var draftId by remember(address) { mutableStateOf(seed.id.takeIf { draftRoute.isNotEmpty() }.orEmpty()) }
-    val createKey = remember(address) { UUID.randomUUID().toString() }
-    val sendKey = remember(address) { UUID.randomUUID().toString() }
+    var createKey by remember(address) { mutableStateOf(UUID.randomUUID().toString()) }
+    var sendKey by remember(address) { mutableStateOf(UUID.randomUUID().toString()) }
     var sendId by remember(address) { mutableStateOf("") }
     var sendingStatus by remember(address) { mutableStateOf("") }
     var pendingSend by remember(address) { mutableStateOf<JSONObject?>(null) }
     var savedSnapshot by remember(address) { mutableStateOf<String?>(null) }
     val providerDraft = account.source in setOf("gmail", "microsoft")
     var attachments by remember(address) { mutableStateOf(seed.rows("attachments")) }
-    val pickFile = rememberMailFilePicker(session, actions) { file ->
-        if (file.id.isNotEmpty()) attachments = attachments + file
+    var documents by remember(address) { mutableStateOf(emptyList<JSONObject>()) }
+    var forwarded by remember(address) { mutableStateOf(if (mode == "forward")
+        forwardedFiles(account, thread, message, folder, 10 - attachments.size) else emptyList()) }
+    var picking by remember { mutableStateOf(false) }
+    val room = attachments.size + documents.size + forwarded.size < 10
+    fun attach(file: JSONObject) {
+        if (file.id.isNotEmpty() && room && attachments.none { it.id == file.id }) attachments = attachments + file
+    }
+    val pickFile = rememberMailFilePicker(session, actions, onUploaded = ::attach)
+    val pickMedia = rememberMailFilePicker(session, actions, media = true, onUploaded = ::attach)
+    fun releaseSend() {
+        draftId = ""
+        sendId = ""
+        savedSnapshot = null
+        createKey = UUID.randomUUID().toString()
+        sendKey = UUID.randomUUID().toString()
     }
     val enabled = actions.busy == null && sendId.isEmpty() && pendingSend == null
     val ready = enabled && recipients(to).isNotEmpty() && body.isNotBlank()
 
     fun payload(): JSONObject = JSONObject().put("to", JSONArray(recipients(to)))
         .put("cc", JSONArray(recipients(cc))).put("bcc", JSONArray(recipients(bcc)))
-        .put("subject", subject).put("body", body.trim()).put("format", "plain").put("includeSignature", true)
-        .put("attachmentIds", JSONArray(attachments.map { it.id }.filter(String::isNotEmpty)))
+        .put("subject", subject.replace('\r', ' ').replace('\n', ' ')).put("body", body)
+        .put("format", if (rich) "rich" else "plain").put("includeSignature", signature)
+        .put("attachmentIds", JSONArray(attachments.filter { it.text("fingerprint").isEmpty() }.map { it.id }.filter(String::isNotEmpty)))
+        .put("documentIds", JSONArray(documents.map { it.id }))
+        .put("forwardedAttachments", JSONArray(forwarded.map { it.reference }))
         .apply {
+            if (draftRoute.isNotEmpty() && account.source == "gmail") put("retainedAttachmentFingerprints",
+                JSONArray(attachments.map { it.text("fingerprint") }.filter(String::isNotEmpty)))
             if (message != null && mode != "forward") {
                 put("providerThreadId", thread)
                 message.text("messageId").takeIf(String::isNotEmpty)?.let { put("inReplyTo", it) }
@@ -215,7 +259,9 @@ internal fun MailCompose(
         }
     }
     if (sendId.isNotEmpty()) {
-        PageNote(session.copy(if (sendingStatus == "held") "Undo" else "Sending…"))
+        if (sendingStatus == "failed" || sendingStatus == "delivery_unknown") {
+            NessieErrorState(session.copy("Delivery failed"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
+        } else PageNote(session.copy(if (sendingStatus == "held") "Undo" else "Sending…"))
         val expected = sendId
         LaunchedEffect(expected, actions.version) {
             while (sendId == expected) {
@@ -229,7 +275,8 @@ internal fun MailCompose(
                 if (status.isNotEmpty()) sendingStatus = status
                 when (status) {
                     "sent" -> { session.emit("back"); break }
-                    "failed", "cancelled", "undone" -> { sendId = ""; break }
+                    "cancelled", "draft", "undone" -> { releaseSend(); break }
+                    "failed", "delivery_unknown" -> break
                 }
                 delay(2_000)
             }
@@ -237,22 +284,51 @@ internal fun MailCompose(
         if (sendingStatus == "held") PageButton(session.copy("Undo"), actions.busy == null) {
             actions.submit("undo", session.mail("mail.draftUnavailable")) {
                 session.post("$MAIL_API/send-actions/" + segment(sendId) + "/undo", JSONObject())
-                sendId = ""
+                releaseSend()
             }
         }
     }
-    NessieTextField(to, { to = it }, session.copy("To"), enabled = enabled)
-    NessieTextField(cc, { cc = it }, session.copy("Cc"), enabled = enabled)
-    NessieTextField(bcc, { bcc = it }, session.copy("Bcc"), enabled = enabled)
-    NessieTextField(subject, { subject = it }, session.mail("compose.subject"), enabled = enabled)
+    MailRecipientField(session, "To", to, enabled) { to = it }
+    MailRecipientField(session, "Cc", cc, enabled) { cc = it }
+    MailRecipientField(session, "Bcc", bcc, enabled) { bcc = it }
+    NessieTextField(subject, { subject = it }, session.mail("compose.subject"), enabled = enabled, maxLength = 500)
     NessieTextArea(body, { body = it }, session.mail("compose.message"), enabled = enabled)
+    val call by AgentCalls.current.collectAsState()
+    if (enabled) {
+        if (call == null) ChatDictationAction(session) { body = listOf(body, it).filter(String::isNotBlank).joinToString(" ") }
+        NessieChipStrip {
+            NessieChip(session.copy(if (rich) "Rich" else "Plain"), isSelected = rich, onClick = { rich = !rich })
+            NessieChip(session.copy("Signature"), isSelected = signature, onClick = { signature = !signature })
+            for ((label, token) in listOf("Bold" to "**", "Italic" to "*", "List" to "- ", "Quote" to "> ")) {
+                NessieChip(session.copy(label), onClick = {
+                    rich = true
+                    body += if (token.endsWith(' ')) "\n$token" else " $token${session.copy("text")}$token"
+                })
+            }
+        }
+    }
     if (savedSnapshot == snapshot) PageNote(session.copy("Draft saved"))
     attachments.forEach { file ->
-        NessieListRow(file.text("filename").ifEmpty { file.text("name") }, onClick = {
-            if (enabled) attachments = attachments.filter { it.id != file.id }
-        })
+        NessieAttachmentPill(file.text("filename").ifEmpty { file.text("name") },
+            onRemove = if (enabled) ({ attachments = attachments - file }) else null)
     }
-    PageButton(session.mail("addAttachment"), enabled, pickFile)
+    forwarded.forEach { file ->
+        NessieAttachmentPill(file.name, onRemove = if (enabled) ({ forwarded = forwarded - file }) else null)
+    }
+    documents.forEach { file ->
+        NessieAttachmentPill(file.text("title"), onRemove = if (enabled) ({ documents = documents - file }) else null)
+    }
+    PageButton(session.mail("addAttachment"), enabled && room, pickFile)
+    PageButton(session.copy("Photos and videos"), enabled && room, pickMedia)
+    PageButton(session.copy("Attach from Nessie Documents"), enabled && room) { picking = true }
+    if (picking) MailDocuments(session, { picking = false }, onPicked = { document, link ->
+        if (link) {
+            val title = document.text("title").ifEmpty { session.copy("Untitled document") }.replace("]", "\\]")
+            val path = "/documents/${segment(document.text("spaceId"))}/${segment(document.id)}"
+            body += (if (body.isBlank()) "" else "\n") + "[$title]($path)"
+            rich = true
+        } else if (documents.none { it.id == document.id }) documents = documents + document
+    })
     if (providerDraft) PageButton(session.copy("Save"), ready) {
         actions.submit("draft", session.mail("mail.draftUnavailable")) { save() }
     }
@@ -271,7 +347,7 @@ internal fun MailCompose(
                 session.post(account.endpoint + "/send", outgoing)
             } catch (error: PageFailure) {
                 val status = error.code.removePrefix("HTTP_").toIntOrNull()
-                if (!retrying && status != null && status in 400..499 &&
+                if (!retrying && status != null && status in 400..499 && status !in setOf(408, 429) &&
                     error.detail?.text("code") !in setOf("DELIVERY_UNKNOWN", "SEND_KEY_REUSED")) pendingSend = null
                 throw error
             }

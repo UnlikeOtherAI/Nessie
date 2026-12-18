@@ -4,7 +4,6 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.CancellationException
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.Date
 import java.util.UUID
 import works.nessie.ui.*
 
@@ -86,7 +85,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
             }
         }
         if (senderMode) InboxSenderRequest(session, base, args, value, actions)
-        else InboxReply(session, base, conversation, messages, actions)
+        else InboxReply(session, base, value, messages, actions)
         PageButton(session.inbox("tickets.retry")) { actions.refresh() }
     }
 }
@@ -177,6 +176,9 @@ private fun InboxClientDetails(session: PageSession, base: String, conversation:
         }
         val record = link.obj("record")
         listOf("companyLabel", "lifecycle").map(record::text).filter(String::isNotBlank).forEach { PageNote(it) }
+    }
+    if (read.value?.text("status") == "ready") {
+        ContactDetails(session, actions, contact, linked = contact.optJSONObject("recordLink") != null, inbox = true)
     }
     NessieSection(title = session.inbox("crm.assignment.addresses")) {
         conversation.rows("streams").forEach { stream ->
@@ -272,71 +274,6 @@ private fun InboxMessage(
                         if (skip) "POST" else "DELETE", JSONObject().put("expectedRevision", conversation.optInt("revision")))
                     actions.refresh()
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun InboxReply(
-    session: PageSession, base: String, conversation: JSONObject, messages: List<JSONObject>, actions: PageActions,
-) {
-    val permissions = conversation.obj("permissions")
-    val canReply = permissions.optBoolean("canReply")
-    val canNote = permissions.optBoolean("canNote")
-    if (!canReply && !canNote) return
-    val accounts = readPage(CLIENT_ENDPOINTS, actions.version) { session.get(CLIENT_ENDPOINTS).rows("endpoints") }
-    val senders = accounts.value.orEmpty().filter { it.optBoolean("canReply") }.associateBy { it.id }
-    val targets = conversation.rows("streams").filter { stream ->
-        val window = stream.obj("replyWindow")
-        val close = parseTime(window.text("closesAt"))
-        stream.text("endpointId") in senders && window.text("state") != "closed" && (close == null || close > Date())
-    }
-    var selected by remember(base) { mutableStateOf("") }
-    var note by remember(base) { mutableStateOf(false) }
-    var draft by remember(base) { mutableStateOf("") }
-    var pending by remember(base) { mutableStateOf<JSONObject?>(null) }
-    var status by remember(base) { mutableStateOf("") }
-    val stream = targets.firstOrNull { it.id == selected } ?: targets.firstOrNull()
-    val anchor = messages.lastOrNull { it.text("kind") == "inbound" && it.text("streamId") == stream?.id }
-    val writingNote = pending == null && canNote && (note || stream == null || !canReply)
-    if (pending == null && canNote && canReply && stream != null) {
-        NessieListRow(session.inbox("reader.internalNote"), isSelected = writingNote, onClick = { note = !note })
-    }
-    if (pending == null && !writingNote && targets.size > 1) {
-        InboxChoice(session.inbox("reader.replyAccount"), targets.map { target ->
-            senders[target.text("endpointId")]?.text("label").orEmpty() to { selected = target.id }
-        })
-    }
-    if (status.isNotEmpty()) PageNote(session.inbox("reader.delivery.$status"))
-    if (writingNote || pending != null || canReply && stream != null && anchor != null) {
-        NessieTextArea(draft, { draft = it }, session.inbox(if (writingNote) "reader.notePlaceholder" else "reader.replyPlaceholder"),
-            enabled = pending == null && actions.busy == null)
-        PageButton(session.copy("Send"), actions.busy == null && draft.isNotBlank()) {
-            actions.submit("reply", session.inbox("tickets.retry")) {
-                if (writingNote) session.post("$base/notes", JSONObject().put("body", draft.trim()))
-                else {
-                    val payload = pending ?: JSONObject().put("body", draft.trim())
-                        .put("expectedRevision", conversation.optInt("revision"))
-                        .put("expectedSendFenceRevision", conversation.optInt("sendFenceRevision"))
-                        .put("streamId", stream?.id).put("inReplyToMessageId", anchor?.id)
-                        .put("idempotencyKey", UUID.randomUUID().toString())
-                    pending = payload
-                    val result = try {
-                        session.post("$base/replies", payload)
-                    } catch (error: PageFailure) {
-                        val http = error.code.removePrefix("HTTP_").toIntOrNull()
-                        if (http != null && http in 400..499 && error.detail?.text("code") != "DELIVERY_UNKNOWN") {
-                            pending = null
-                            actions.refresh()
-                        }
-                        throw error
-                    }
-                    status = result.text("deliveryState")
-                }
-                draft = ""
-                pending = null
-                actions.refresh()
             }
         }
     }

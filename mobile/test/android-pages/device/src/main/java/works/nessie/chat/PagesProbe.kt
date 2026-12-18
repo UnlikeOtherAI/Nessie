@@ -7,6 +7,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.awaitCancellation
 import org.json.JSONArray
@@ -18,24 +20,37 @@ class PagesProbe : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val language = intent.getStringExtra("language")
         val launch = PageCopy.read(this, language, true)
-        val words = PageCopy.read(this, language, false)
+        getSharedPreferences("nessie-launch", MODE_PRIVATE).edit().putString("origin", "https://example.invalid").apply()
+        if (intent.getBooleanExtra("clearMenu", false)) ChannelsLaunchCache.clear(this)
         val responses = ExampleTeam()
         setContent {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: "/launch")) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }
             BackHandler(history.size > 1) { back() }
-            PagesTheme(words, emptyMap()) {
+            val path = history.last()
+            val words by produceState<PageCopy?>(null, path == "/launch") {
+                value = if (path == "/launch") launch else withContext(Dispatchers.IO) {
+                    PageCopy.read(this@PagesProbe, language, false)
+                }
+            }
+            val copy = words?.takeIf { it.launch == (path == "/launch") } ?: return@setContent
+            PagesTheme(copy, emptyMap()) {
                 Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-                    val path = history.last()
                     key(path) {
                         if (path == "/launch") {
-                            ChannelsLaunch(launch) { history += it }
+                            ReturningHome(launch) { event, target ->
+                                if (event == "navigate") history += target
+                                if (event == "wake-web") history += "/channels"
+                            }
                         } else {
                             var revision by remember { mutableIntStateOf(1) }
                             val session = remember(revision) {
                                 PageSession(PageRoute("test", path, "team", "me", "org", revision,
-                                    teams = listOf(JSONObject().put("id", "team").put("name", "Maple Studio"))),
-                                    words, { history.last() == path }, responses::request) { id, target ->
+                                    generation = "test", origin = "https://example.invalid",
+                                    teams = listOf(JSONObject().put("id", "team").put("name", "Maple Studio"))).also {
+                                        ChannelsLaunchCache.enter(this@PagesProbe, it)
+                                    },
+                                    copy, { history.last() == path }, responses::request) { id, target ->
                                     if (id == "navigate") {
                                         history = if (path.substringBefore('?') == target.substringBefore('?'))
                                             history.dropLast(1) + target else history + target
@@ -57,6 +72,7 @@ class PagesProbe : ComponentActivity() {
 }
 
 private class ExampleTeam {
+    private val clients = ExampleClients()
     private val room = """{"id":"room","name":"print-studio","scope":"standalone","type":"public",
         "defaultThreadId":"proof","viewerIsMember":true,"viewerCanPost":true}"""
     private val parent = JSONObject("""{"id":"one","role":"user","content":"Are the proofs ready?",
@@ -86,7 +102,7 @@ private class ExampleTeam {
             "/api/v1/messaging/channels" -> "[$room]"
             "/api/v1/messaging/channels/room" -> """{"channel":$room,"viewerIsMember":true}"""
             "/api/v1/tasks/projects", "/api/v1/agents", "/api/v1/messaging/favorites",
-            "/api/v1/messaging/channels/locked", "/api/v1/comms/mail/accounts" -> "[]"
+            "/api/v1/messaging/channels/locked" -> "[]"
             "/api/v1/identity/users", "/api/v1/messaging/channels/room/members" ->
                 """[{"id":"me","displayName":"Jamie"},{"id":"alex","displayName":"Alex Morgan"}]"""
             "/api/v1/messaging/personal-assistant", "/api/v1/tasks/threads/proof/ticket-work",
@@ -131,7 +147,7 @@ private class ExampleTeam {
                 }
                 task()
             }
-            else -> error("No such fixture response")
+            else -> clients.response(path.substringBefore('?'), body)
         }
         return """{"data":$data}"""
     }

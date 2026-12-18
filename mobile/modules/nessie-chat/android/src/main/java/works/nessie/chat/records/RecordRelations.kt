@@ -46,10 +46,18 @@ internal fun RecordRelations(
         }
         val redacted = record.optJSONArray("redactedKeys")
         val hidden = (0 until (redacted?.length() ?: 0)).any { redacted?.optString(it) == field?.text("key") }
+        val replacement = when {
+            mapped("legal_parent") || mapped("physical_parent") -> "replace_parent"
+            mapped("current_turnover") -> "replace_reference"
+            else -> null
+        }
+        val old = record.obj("values").obj(field?.text("key").orEmpty())
+        val operation = if (old.text("recordId").isEmpty()) "link" else replacement ?: "link"
         val writable = catalog.obj("capabilities").obj("associationWrite").text("state") == "ready" &&
-            !hidden && field?.optBoolean("readOnly") != true &&
-            listOf("affiliation_person", "affiliation_business", "affiliation_location", "observation_entity",
-                "legal_parent", "physical_parent", "current_turnover").none(::mapped)
+            !hidden && (field?.optBoolean("readOnly") != true || field.obj("config").optBoolean("nativeRelationWritable") ||
+                replacement != null) && (replacement == null || chosen.direction != "to") &&
+            (chosen.target.isEmpty() || catalog.rows("objects").any { it.id == chosen.target }) &&
+            listOf("affiliation_person", "affiliation_business", "affiliation_location", "observation_entity").none(::mapped)
         fun change(operation: String, target: JSONObject) {
             actions.submit("relation", session.records("fields.loadFailed")) {
                 val body = clientsBody("authorityVersion" to catalog.text("authorityVersion"),
@@ -57,6 +65,7 @@ internal fun RecordRelations(
                     "relationId" to chosen.relation.id, "operation" to operation, "confirmed" to true,
                     "targetObjectId" to target.text("objectId"),
                     "targetRecordId" to target.text("recordId").ifEmpty { target.id })
+                if (operation.startsWith("replace_")) body.put("displacedRecordId", old.getString("recordId"))
                 outcome = session.post(base, body)
                 if (outcome?.text("state") == "done") actions.refresh()
             }
@@ -92,7 +101,19 @@ internal fun RecordRelations(
             if (next.isNotEmpty()) PageButton(session.records("next")) { cursor = next }
             if (writable && chosen.target.isNotEmpty() && result.text("state") !in
                 listOf("input_required", "approval_required")) {
-                RecordRelationPicker(session, actions, scope, chosen) { change("link", it) }
+                var target by remember(chosen.id, record.id, actions.version) { mutableStateOf<JSONObject?>(null) }
+                RecordRelationPicker(session, actions, scope, chosen) { target = it }
+                target?.let { nextRecord ->
+                    if (operation == "link") PageNote(nextRecord.clientsLabel())
+                    else PageNote(session.copy.text("ClientsRecords", "profiles.replaceParentPreview",
+                        "previous" to old.clientsLabel(), "next" to nextRecord.clientsLabel()))
+                    val label = when (operation) {
+                        "replace_parent" -> "profiles.replaceParent"
+                        "replace_reference" -> "profiles.replaceTurnover"
+                        else -> "profiles.link"
+                    }
+                    PageButton(session.records(label), actions.busy == null) { change(operation, nextRecord) }
+                }
             }
         }
     }

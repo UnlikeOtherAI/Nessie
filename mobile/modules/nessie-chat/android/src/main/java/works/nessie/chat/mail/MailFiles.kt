@@ -45,10 +45,10 @@ internal fun rememberMailFileSaver(session: PageSession, actions: PageActions): 
 
 @Composable
 internal fun rememberMailFilePicker(
-    session: PageSession, actions: PageActions, onUploaded: (JSONObject) -> Unit,
+    session: PageSession, actions: PageActions, media: Boolean = false, onUploaded: (JSONObject) -> Unit,
 ): () -> Unit {
     val resolver = LocalContext.current.contentResolver
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null && session.active()) actions.submit("upload", session.mail("mail.draftUnavailable")) {
             val (name, type) = withContext(Dispatchers.IO) {
                 val filename = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
@@ -62,5 +62,5 @@ internal fun rememberMailFilePicker(
             })
         }
     }
-    return { launcher.launch("*/*") }
+    return { launcher.launch(if (media) arrayOf("image/*", "video/*") else arrayOf("*/*")) }
 }

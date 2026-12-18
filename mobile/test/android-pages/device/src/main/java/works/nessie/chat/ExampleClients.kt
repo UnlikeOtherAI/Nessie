@@ -1,0 +1,81 @@
+package works.nessie.chat
+
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Calendar
+
+/** The first client reply deliberately loses its response after committing. */
+internal class ExampleClients {
+    private val mailbox = "/api/v1/comms/mail/accounts/mailbox/box"
+    private val conversation = JSONObject("""{"id":"client","revision":3,"sendFenceRevision":2,"state":"open",
+        "customerLabel":"Rowan Studio","topic":"Colour proof","provider":"email",
+        "permissions":{"canReply":true,"canNote":true},"streams":[{"id":"stream","endpointId":"box","provider":"email",
+        "customerDisplayName":"Alex Morgan","outboxReplyAnchorId":"incoming","replyWindow":{"state":"open"}}]}""")
+    private val messages = JSONArray("""[{"id":"incoming","kind":"inbound","body":"Can we approve this today?",
+        "streamId":"stream","senderLabel":"Alex Morgan","occurredAt":"2026-12-18T12:00:00Z"}]""")
+    private var sendKey = ""
+    private var held = false
+
+    fun response(path: String, body: JSONObject?): String = when (path) {
+        "/api/v1/comms/mail/accounts" -> """[{"id":"box","source":"mailbox","label":"Print desk",
+            "address":"desk@example.invalid","scope":"personal","status":"active","canRead":true,"canSend":true,"canCompose":true}]"""
+        "/api/v1/comms/mail/accounts/summary" -> """{"accounts":[{"source":"mailbox","accountId":"box","unreadCount":1}]}"""
+        "/api/v1/comms/mail/inbox/threads", "$mailbox/threads" -> """{"items":[{"id":"thread","subject":"Colour proof",
+            "from":"Alex Morgan","snippet":"Please see the proof.","receivedAt":"2026-12-18T12:00:00Z",
+            "accountRef":{"source":"mailbox","accountId":"box"},"unread":true}]}"""
+        "$mailbox/threads/thread" -> """{"subject":"Colour proof","messages":[{"id":"m1","from":"Alex <alex@example.invalid>",
+            "subject":"Colour proof","to":["desk@example.invalid"],"receivedAt":"2026-12-18T12:00:00Z",
+            "body":"Please see the proof.","attachments":[{"filename":"proof.pdf"}]}]}"""
+        "$mailbox/threads/thread/read" -> "{}"
+        "$mailbox/threads/thread/messages/m1/attachments/0/save-to-docs" -> {
+            if (body?.optBoolean("confirmSharedSpace") != true) throw PageFailure("HTTP_409",
+                JSONObject().put("code", "CONFIRM_SHARED_SPACE_REQUIRED"))
+            """{"title":"proof.pdf"}"""
+        }
+        "$mailbox/send" -> {
+            requireNotNull(body)
+            require(body.optJSONArray("to")?.length() == 1)
+            if (body.has("forwardedAttachments") && body.getJSONArray("forwardedAttachments").length() > 0)
+                check(body.rows("forwardedAttachments").first().text("messageId") == "m1")
+            held = true
+            """{"status":"held","actionId":"held"}"""
+        }
+        "/api/v1/comms/mail/send-actions/held" -> if (held) """{"state":"held"}""" else """{"state":"undone"}"""
+        "/api/v1/comms/mail/send-actions/held/undo" -> { held = false; "{}" }
+        "/api/v1/knowledge/spaces" -> """[{"id":"shared","name":"Studio","teamId":"team","canWrite":true,"visibility":"team"}]"""
+        "/api/v1/knowledge/spaces/shared/page-summaries" -> """[{"id":"brief","title":"Print brief","kind":"document"}]"""
+        "/api/v1/knowledge/search" -> """[{"page":{"id":"brief","title":"Print brief","status":"published",
+            "spaceId":"shared","kind":"document","publishedVersion":{"body":"The proof has been approved."}}}]"""
+        "/api/v1/knowledge/pages/brief" -> """{"id":"brief","spaceId":"shared","status":"published","kind":"document",
+            "labels":["comms-saved-reply"],"publishedVersion":{"body":"The proof has been approved."}}"""
+        "/api/v1/comms/contacts/search" -> """{"contacts":[{"email":"alex@example.invalid","label":"Alex Morgan"}]}"""
+        CLIENT_ENDPOINTS -> """{"endpoints":[{"id":"box","canReply":true,"label":"Print desk","provider":"email"}]}"""
+        CLIENT_CONVERSATIONS -> JSONObject().put("conversations", JSONArray().put(conversation)).toString()
+        "$CLIENT_CONVERSATIONS/client" -> JSONObject().put("conversation", conversation).put("messages", messages).toString()
+        "$CLIENT_CONVERSATIONS/client/seen", "$CLIENT_CONVERSATIONS/client/tickets",
+        "$CLIENT_CONVERSATIONS/client/records", "$CLIENT_CONVERSATIONS/client/service-requests",
+        "$CLIENT_CONVERSATIONS/client/crm-suggestions" -> "{}"
+        "$CLIENT_CONVERSATIONS/client/replies" -> {
+            val key = requireNotNull(body).getString("idempotencyKey")
+            if (sendKey.isEmpty()) {
+                sendKey = key
+                messages.put(JSONObject().put("id", "reply").put("kind", "outbound").put("authorLabel", "Jamie")
+                    .put("body", body.getString("body")).put("deliveryState", "sent"))
+                throw PageFailure("HTTP_503")
+            }
+            require(key == sendKey)
+            """{"messageId":"reply","deliveryState":"sent"}"""
+        }
+        "/api/v1/comms/outreach/templates" -> """{"templates":[{"name":"Follow up","defaultLanguage":"en",
+            "variants":[{"channel":"email","language":"en","revision":1,"body":"Hi {{first_name}}, your order {{order_id}} is ready."}]}]}"""
+        "/api/v1/comms/calendars", "/api/v1/workflows/settings/scoped" -> "{}"
+        "/api/v1/comms/calendar/team-week" -> {
+            val start = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 14); set(Calendar.MINUTE, 0) }
+            val from = wireTime(start.time)
+            start.add(Calendar.HOUR_OF_DAY, 1)
+            """{"calendars":[{"id":"calendar","name":"Studio","events":[{"id":"review","title":"Proof review",
+                "start":"$from","end":"${wireTime(start.time)}","location":"Print desk"}]}]}"""
+        }
+        else -> throw PageFailure("HTTP_404")
+    }
+}

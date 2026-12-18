@@ -34,9 +34,12 @@ internal fun ClientsNativeScreen(
     }) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         when {
-            read.failed -> NessieErrorState(failure, onRetry = actions::refresh)
+            read.failed && read.value == null -> NessieErrorState(failure, onRetry = actions::refresh)
             read.loading && read.value == null -> NessieSpinner(label = session.copy("Loading…"))
-            else -> content()
+            else -> {
+                if (read.failed) NessieErrorState(failure, layout = NessieStateLayout.Inline, onRetry = actions::refresh)
+                content()
+            }
         }
     }
 }
@@ -66,7 +69,7 @@ internal fun MailPage(session: PageSession) {
     val actions = rememberActions()
     val grantRevision = LocalGrantRevision.current
     var accessEpoch by remember(session.route.owner) { mutableIntStateOf(0) }
-    val directory = readPage(grantRevision to accessEpoch, actions.version) {
+    val directory = readPage(session.route.owner to accessEpoch, actions.version) {
         session.page("$MAIL_API/accounts").rows("data")
     }
     val latestSession by rememberUpdatedState(session)

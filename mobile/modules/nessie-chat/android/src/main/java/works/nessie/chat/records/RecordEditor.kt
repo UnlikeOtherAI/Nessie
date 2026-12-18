@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -37,14 +38,40 @@ internal fun RecordEditor(
     ClientsRead(session, read, actions, session.records("fields.loadFailed")) { schema ->
         val objectId = schema.text("objectId")
         val base = scope.copy(kind = schema.text("kind").ifEmpty { scope.kind }, objectId = objectId).base
-        val changes = remember(base, record?.id) { mutableStateMapOf<String, Any?>() }
         var result by remember(base, record?.id) { mutableStateOf<JSONObject?>(null) }
-        var attempt by remember(base) { mutableStateOf<JSONObject?>(null) }
+        val context = JSONArray(listOf("crm", schema.text("provider"), schema.text("authorityId"),
+            schema.text("authorityBinding"), objectId, session.route.address, record?.id.orEmpty())).toString()
+        val store = rememberClientDraftStore(session, context)
+        val saved = readPage(store, 0) { if (record == null) store.read() else JSONObject() }
+        if (saved.failed) NessieErrorState(session.records("create.keepOpen"))
+        val recovery = saved.value ?: return@ClientsRead
+        var attempt by remember(store) { mutableStateOf(recovery.optJSONObject("attempt")) }
+        var persistenceError by remember(store) { mutableStateOf(false) }
         val redacted = record?.optJSONArray("redactedKeys")
         val hidden = (0 until (redacted?.length() ?: 0)).map { redacted?.optString(it) }.toSet()
         val fields = schema.rows("fields").filter {
             it.text("key") !in hidden && !it.optBoolean("readOnly") && it.text("type") != "unsupported"
         }
+        val changes = remember(store) {
+            val values = attempt?.obj("values") ?: recovery.obj("values")
+            mutableStateMapOf<String, Any?>().apply {
+                fields.forEach { field ->
+                    val name = field.text("key")
+                    if (values.has(name)) put(name, values.opt(name))
+                }
+            }
+        }
+        val snapshot = changes.toMap()
+        LaunchedEffect(store, snapshot, attempt) {
+            if (record == null && attempt == null && snapshot.isNotEmpty()) {
+                try {
+                    store.save(JSONObject().put("values", JSONObject(snapshot)))
+                    persistenceError = false
+                } catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { persistenceError = true }
+            }
+        }
+        if (persistenceError || attempt != null) PageNote(session.records("create.keepOpen"))
         val canSave = if (record == null) schema.optBoolean("canCreate", true) else record.opt("version") != null
         fun fieldValue(field: JSONObject): Any? {
             val key = field.text("key")
@@ -72,27 +99,35 @@ internal fun RecordEditor(
                             clientsBody("continuation" to continueToken, "confirmed" to true))
                         record == null -> {
                             val original = attempt ?: body.put("idempotencyKey", UUID.randomUUID().toString())
-                                .also { attempt = it }
+                            check(original.obj("values").keys().asSequence().none { it in hidden })
+                            attempt = original
+                            store.save(JSONObject().put("attempt", original))
                             session.post("$base/records", original)
                         }
                         else -> session.clientsWrite("$base/records/" + segment(record.id), "PATCH",
                             body.put("version", record.opt("version")))
                     }
                 } catch (failure: PageFailure) {
-                    if (failure.detail?.text("createAttemptState") == "not_applied") attempt = null
+                    if (failure.detail?.text("createAttemptState") == "not_applied") {
+                        store.save(JSONObject().put("values", values))
+                        attempt = null
+                    }
                     throw failure
                 }
                 result = response
                 if (response.text("state") == "done") {
                     val id = record?.id ?: response.text("recordId")
                     require(segment(id).isNotEmpty())
+                    if (record == null) store.clear()
                     onSaved(id, objectId)
                 }
             }
         }
         if (result == null) {
             fields.forEach { field ->
-                RecordField(session, actions, scope, field, fieldValue(field)) { if (attempt == null) changes[field.text("key")] = it }
+                if (attempt == null && actions.busy != "record") {
+                    RecordField(session, actions, scope, field, fieldValue(field)) { changes[field.text("key")] = it ?: JSONObject.NULL }
+                } else NessieListRow(field.clientsLabel(), subtitle = recordFieldDisplay(fieldValue(field), field))
             }
             PageButton(session.records("fields.save"), canSave && actions.busy == null) { submit() }
         } else {
@@ -110,20 +145,23 @@ private fun RecordField(
     val type = field.text("type")
     val multiple = field.optBoolean("multiple")
     when {
-        type == "reference" -> RecordReferenceField(session, actions, scope, field, value, change)
-        type in listOf("date", "datetime") && !multiple -> {
-            val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false }
-            val selected = (value as? String)?.let {
-                if (type == "date") runCatching { formatter.parse(it) }.getOrNull() else parseTime(it)
+        multiple && type != "reference" -> {
+            val items = value as? JSONArray ?: JSONArray()
+            val itemField = JSONObject(field.toString()).put("multiple", false)
+            for (index in 0 until items.length()) {
+                key(index) {
+                    RecordField(session, actions, scope, itemField, items.opt(index)) {
+                        change(JSONArray(items.toString()).put(index, it ?: JSONObject.NULL))
+                    }
+                    PageButton(session.records("fields.remove")) { change(JSONArray(items.toString()).apply { remove(index) }) }
+                }
             }
-            fun set(date: Date) = change(if (type == "date") formatter.format(date) else wireTime(date))
-            if (selected == null) PageButton(label) { set(Date()) }
-            else {
-                NessieDateField(label, selected, ::set, mode = if (type == "date")
-                    NessieDateMode.Date else NessieDateMode.DateTime, locale = session.copy.locale)
-                PageButton(session.records("profiles.clear")) { change(null) }
-            }
+            PageButton(session.records("fields.addAnother")) { change(JSONArray(items.toString()).put(JSONObject.NULL)) }
         }
+        type == "reference" -> RecordReferenceField(session, actions, scope, field, value, change)
+        type in listOf("date", "datetime") && !multiple -> RecordDate(session, label, type == "date", value, change)
+        type == "hours" && !multiple -> RecordHours(session, label, value as? JSONObject, change)
+        type == "json" && !multiple -> RecordJson(session, label, field.obj("config").obj("schema"), value, change)
         type == "boolean" && !multiple -> NessieSwitchRow(label, value == true, { change(it) })
         type == "select" && !multiple -> {
             val options = field.rows("options")
@@ -140,7 +178,7 @@ private fun RecordField(
                     if (name.has("lat") || name.has("lng")) listOf("lat", "lng") else emptyList()
             }
             members.forEach { part ->
-                ClientsField(session.records("profiles.members.$part"), name.text(part)) { input ->
+                ClientsField(session.records("profiles.members.$part"), recordFieldDisplay(name.opt(part))) { input ->
                     val updated = JSONObject(name.toString())
                     if (input.isBlank()) updated.remove(part)
                     else updated.put(part, if (part in listOf("lat", "lng")) input.toDoubleOrNull() ?: input else input)
@@ -149,24 +187,31 @@ private fun RecordField(
             }
         }
         else -> {
-            var draft by remember(field.text("key")) { mutableStateOf(recordFieldDisplay(value)) }
+            var draft by remember(value) { mutableStateOf(recordFieldDisplay(value)) }
             ClientsField(label, draft) { text ->
                 draft = text
-                val parsed = when {
+                change(when {
                     text.isBlank() -> JSONObject.NULL
-                    multiple -> runCatching { JSONArray(text) }.getOrElse {
-                        if (type in listOf("text", "string", "email", "phone", "url")) {
-                            JSONArray(text.split(',').map(String::trim).filter(String::isNotEmpty))
-                        } else text
-                    }
                     type == "number" -> text.toDoubleOrNull()?.takeIf(Double::isFinite) ?: text
-                    type in listOf("json", "location", "currency", "reference", "hours") ->
-                        runCatching { JSONObject(text) }.getOrDefault(JSONObject()).takeIf { it.length() > 0 } ?: text
                     else -> text
-                }
-                change(parsed)
+                })
             }
         }
+    }
+}
+
+@Composable
+internal fun RecordDate(session: PageSession, label: String, dateOnly: Boolean, value: Any?, change: (Any?) -> Unit) {
+    val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false }
+    val selected = (value as? String)?.let {
+        if (dateOnly) runCatching { formatter.parse(it) }.getOrNull() else parseTime(it)
+    }
+    fun set(date: Date) = change(if (dateOnly) formatter.format(date) else wireTime(date))
+    if (selected == null) PageButton(label) { set(Date()) }
+    else {
+        NessieDateField(label, selected, ::set, mode = if (dateOnly) NessieDateMode.Date else NessieDateMode.DateTime,
+            locale = session.copy.locale)
+        PageButton(session.records("profiles.clear")) { change(null) }
     }
 }
 
