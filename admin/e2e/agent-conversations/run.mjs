@@ -510,7 +510,7 @@ const main = async () => {
         },
       })
       await exerciseTreeMenuReturn({
-        fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: conversation.id, title,
+        composer, fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: conversation.id, title,
       })
       console.log('[agent-conversations e2e] PASS: tree menu return at three widths and latest toggle')
       return
@@ -820,8 +820,27 @@ const main = async () => {
     assert.equal(betaFeed.includes(ALPHA_QUESTION), false,
       'the second conversation holds nothing the first was told')
 
+    // Both rooms are readable. A deep link naming the wrong room must not
+    // fetch the other room's messages or acknowledge them in the background.
+    const wrongRoomReads = []
+    const observeThread = (request) => {
+      const path = new URL(request.url()).pathname
+      if (['messages', 'read'].some(part => path === `/api/v1/messaging/threads/${alphaThreadId}/${part}`)) {
+        wrongRoomReads.push(path)
+      }
+    }
+    desktop.on('request', observeThread)
+    try {
+      await goto(desktop, `/channels/${fixture.privateRoom.id}/threads/${alphaThreadId}`)
+      await desktop.getByText('Conversation unavailable', { exact: true }).last().waitFor({ timeout: 60_000 })
+      assert.equal(await composer(desktop).count(), 0)
+      assert.deepEqual(wrongRoomReads, [])
+    } finally {
+      desktop.off('request', observeThread)
+    }
+
     await exerciseTreeMenuReturn({
-      fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: betaThreadId, title: BETA_QUESTION,
+      composer, fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: betaThreadId, title: BETA_QUESTION,
     })
 
     await gallery.capture('start-two', async (page, viewport) => {

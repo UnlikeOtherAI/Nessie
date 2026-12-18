@@ -10,7 +10,7 @@ const openAgentTree = async (page, agentId) => {
 }
 
 /** Tree selections leave through the same menu they entered from at every width. */
-export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screenshots, threadId, title }) => {
+export const exerciseTreeMenuReturn = async ({ composer, fixture, gallery, goto, screenshots, threadId, title }) => {
   const thread = `/channels/${fixture.dmRoom.id}/threads/${threadId}`
   await gallery.capture('tree-menu-return', async (page, viewport) => {
     await goto(page, '/channels')
@@ -20,6 +20,7 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     await row.click()
     await page.waitForURL((url) => url.pathname === thread)
     await waitForStackSettled(page)
+    await composer(page).waitFor({ timeout: 60_000 })
     await shot(page, screenshots, 'tree-menu-return', `${viewport}-conversation`)
     if (viewport === 'phone') {
       await page.getByRole('button', { name: 'Back to Channels' }).last().click()
@@ -86,6 +87,7 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     }).first()
     await agentRow.click()
     await page.waitForURL((url) => url.pathname === thread, { timeout: 30_000 })
+    await composer(page).waitFor({ timeout: 60_000 })
     if (viewport === 'phone') {
       await page.getByRole('button', { name: 'Back to Channels' }).last().click()
     } else if (viewport === 'desktop') {
