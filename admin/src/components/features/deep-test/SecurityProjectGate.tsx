@@ -5,6 +5,7 @@ import { PageBody } from '../../shared/PageBody'
 import { ProjectAvatar } from '../../shared/ProjectAvatar'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { SETUP_DOORWAY_BODY_CLASS, SETUP_DOORWAY_PAGE_CLASS, SetupDoorway } from '../../shared/SetupDoorway'
+import { useHeaderMark } from './deep-test-header'
 import type { IdentityCheck } from './deep-test-model'
 import { DEEP_TEST_PATH } from './deep-test-paths'
 import { useDeepTestWords } from './deep-test-words'
@@ -29,10 +30,12 @@ export const SecurityProjectGate = ({ addedBy, identity, projectName }: Security
   const { t: shell } = useTranslation('shell')
   const words = useDeepTestWords()
   const mark = <ProjectAvatar security size={72} token={null} />
+  // On a phone the triangle is the one in the page: `mark`, above the reason the project is locked.
+  const headerMark = useHeaderMark(<ProjectAvatar security size={32} token={null} />)
   const added = t('gate.added', { name: addedBy.name, date: words.date(addedBy.at) })
   return (
     <div className={`flex h-full min-h-0 flex-col ${SETUP_DOORWAY_PAGE_CLASS}`} data-testid="deep-test-gate">
-      <ScreenHeader leading={<ProjectAvatar security size={32} token={null} />} title={projectName} />
+      <ScreenHeader leading={headerMark} title={projectName} />
       <PageBody className={SETUP_DOORWAY_BODY_CLASS}>
         {identity.state === 'checking' ? (
           // Stripe has the documents: there is nothing to press, and the project opens by itself.

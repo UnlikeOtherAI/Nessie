@@ -12,6 +12,7 @@ import { PageBody } from '../../shared/PageBody'
 import type { PageHeaderAction } from '../../shared/page-header-action-types'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { DeepTestAccessTab } from './DeepTestAccessTab'
+import { useHeaderMark } from './deep-test-header'
 import { DeepTestHelpRail } from './DeepTestHelpRail'
 import type { AccessPerson, AgreementDocument, DeepTestAccess, SecurityProject } from './deep-test-model'
 import { SecurityProjectsTable } from './SecurityProjectsTable'
@@ -50,6 +51,7 @@ export const DeepTestHome = ({
     compact: phone, icon: 'plus', id: 'new-security-project', label: t('newProjectShort'),
     onSelect: onNewProject, primary: true, priority: 100,
   }]
+  const mark = useHeaderMark(<Icon name="shieldAlert" />)
   const empty = (
     <EmptyState action={<Button onClick={onNewProject}>{t('newProjectShort')}</Button>}
       title={t('projects.empty.title')}>
@@ -59,7 +61,7 @@ export const DeepTestHome = ({
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} onOpen={() => help.setOpen(true)} open={help.open}
       rail={<DeepTestHelpRail onClose={() => help.setOpen(false)} topic="start" />} wide={help.wide}>
-      <ScreenHeader actions={actions} leading={<Icon name="shieldAlert" />} title={t('title')} />
+      <ScreenHeader actions={actions} leading={mark} title={t('title')} />
       <PageBody>
         <div className="grid gap-4" data-testid="deep-test-home">
           {banner}

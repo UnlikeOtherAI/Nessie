@@ -10,6 +10,7 @@ import { Input } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { PageBody, Section } from '../../shared/PageBody'
 import { ScreenHeader } from '../../shared/ScreenHeader'
+import { useHeaderMark } from './deep-test-header'
 import type { AgreementDocument, DeepTestAccess } from './deep-test-model'
 import { useDeepTestWords } from './deep-test-words'
 
@@ -38,6 +39,7 @@ export const DeepTestAgreementPage = ({
   access, banner, document, onBack, onSign, onVerifyFirst,
 }: DeepTestAgreementPageProps) => {
   const { t } = useTranslation('deepTest')
+  const mark = useHeaderMark(<Icon name="fileText" />)
   const words = useDeepTestWords()
   const { agreement, identity, organisation } = access
   const [role, setRole] = useState('')
@@ -55,7 +57,7 @@ export const DeepTestAgreementPage = ({
   }
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="deep-test-agreement">
-      <ScreenHeader backLabel={t('title')} leading={<Icon name="fileText" />} onBack={onBack} title={t('agreement.title')} />
+      <ScreenHeader backLabel={t('title')} leading={mark} onBack={onBack} title={t('agreement.title')} />
       <PageBody>
         <div className="grid max-w-3xl gap-3">
           {banner}

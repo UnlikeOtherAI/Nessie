@@ -12,6 +12,7 @@ import { PageBody } from '../../shared/PageBody'
 import type { PageHeaderAction } from '../../shared/page-header-action-types'
 import { ProjectAvatar } from '../../shared/ProjectAvatar'
 import { ScreenHeader } from '../../shared/ScreenHeader'
+import { SecurityProjectLine, useHeaderMark } from './deep-test-header'
 import { DeepTestHelpRail } from './DeepTestHelpRail'
 import type { Coverage, FindingSummary, Review, SecurityProject } from './deep-test-model'
 import { ReviewStatePill, useDeepTestWords } from './deep-test-words'
@@ -79,6 +80,8 @@ export const SecurityReviewPage = ({
     { icon: 'users', id: 'project-members', label: projects('boardView.members', { count: memberCount }),
       onSelect: onOpenMembers, priority: 80 },
   ]
+  const title = example ? t('example.title', { name: project.name }) : project.name
+  const mark = useHeaderMark(<ProjectAvatar security size={32} token={null} />)
   const noFindings = !review ? (
     <EmptyState title={t('findings.empty.noneYet.title')}>
       {t('findings.empty.noneYet.text', { repository: project.repository.label, branch: project.repository.branch })}
@@ -91,12 +94,12 @@ export const SecurityReviewPage = ({
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} onOpen={() => help.setOpen(true)} open={help.open}
       rail={<DeepTestHelpRail onClose={() => help.setOpen(false)} topic="project" />} wide={help.wide}>
-      <ScreenHeader actions={actions} backLabel={backLabel} leading={<ProjectAvatar security size={32} token={null} />}
-        onBack={onBack} title={example ? t('example.title', { name: project.name }) : project.name} />
+      <ScreenHeader actions={actions} backLabel={backLabel} leading={mark} onBack={onBack} title={title} />
       <PageBody>
         <div className="grid gap-4" data-testid="deep-test-review">
           {banner}
           {example ? <Notice data-testid="deep-test-example-notice" tone="info">{t('example.notice')}</Notice> : null}
+          <SecurityProjectLine name={title} />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {review ? <ReviewStatePill state={review.state} />
               : <Pill height="control" tone="muted" uppercase={false}>{t('reviewState.none')}</Pill>}

@@ -51,6 +51,13 @@ const walk = async (browser, seed, name) => {
     await page.screenshot({ animations: 'disabled', path: resolve(output, `${frame}-${name}.png`) })
     await fits(frame)
   }
+  // A narrow header moves an action that is not its pinned one into More: the action is then a row of that menu.
+  const press = async (label) => {
+    const button = page.getByRole('button', { name: label }).filter({ visible: true })
+    if (await button.count() > 0) return button.last().click()
+    await page.locator('button[aria-haspopup="menu"]').filter({ visible: true }).last().click()
+    return page.getByRole('menuitem', { name: label }).filter({ visible: true }).last().click()
+  }
   const show = (scene) => seen('deep-test-preview-scene').selectOption(scene)
   const absent = async (testId, message) => assert.equal(await seen(testId).count(), 0, `${name}: ${message}`)
   try {
@@ -136,6 +143,9 @@ const walk = async (browser, seed, name) => {
     await at(PAYMENTS)
     const finding = page.getByRole('button', { name: `Open ${FINDING}` }).filter({ visible: true }).last()
     await finding.waitFor({ timeout: 120_000 })
+    // A phone's header has no room for the warning triangle, so the page's first line carries it with the name.
+    if (name === 'phone') await seen('deep-test-project-line').getByText('Payments service', { exact: true }).waitFor()
+    else await absent('deep-test-project-line', 'the header carries the triangle beside a sidebar')
     await picture('09-project')
 
     // A finding opens on its own page; its ticket is where the preview stops, and Back returns to the project.
@@ -143,7 +153,7 @@ const walk = async (browser, seed, name) => {
     await at(`${PAYMENTS}/findings/order-lookup`)
     await seen('deep-test-finding').waitFor()
     await picture('10-finding')
-    await page.getByRole('button', { name: 'Open ticket PAY-41' }).filter({ visible: true }).last().click()
+    await press('Open ticket PAY-41')
     await page.getByText('The preview stops here').first().waitFor()
     await clickBackTo(page, 'Back to the project')
     await at(PAYMENTS)

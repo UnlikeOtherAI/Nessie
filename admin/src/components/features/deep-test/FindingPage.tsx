@@ -10,6 +10,7 @@ import { PageBody, Section } from '../../shared/PageBody'
 import type { PageHeaderAction } from '../../shared/page-header-action-types'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { CodeExcerptView } from './CodeExcerptView'
+import { useHeaderMark } from './deep-test-header'
 import { DeepTestHelpRail } from './DeepTestHelpRail'
 import type { FindingDetail } from './deep-test-model'
 import { SeverityPill, useDeepTestWords } from './deep-test-words'
@@ -53,6 +54,7 @@ export const FindingPage = ({
   banner, commit, example = false, finding, initialHelpOpen, onBack, onOpenTicket, projectName,
 }: FindingPageProps) => {
   const { t } = useTranslation('deepTest')
+  const mark = useHeaderMark(<Icon name="shieldAlert" />)
   const words = useDeepTestWords()
   const help = useHelpRail('deep-test-finding', initialHelpOpen)
   const actions: PageHeaderAction[] = example || !finding.ticket ? [] : [
@@ -66,7 +68,7 @@ export const FindingPage = ({
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} onOpen={() => help.setOpen(true)} open={help.open}
       rail={<DeepTestHelpRail onClose={() => help.setOpen(false)} topic="finding" />} wide={help.wide}>
-      <ScreenHeader actions={actions} backLabel={projectName} leading={<Icon name="shieldAlert" />} onBack={onBack}
+      <ScreenHeader actions={actions} backLabel={projectName} leading={mark} onBack={onBack}
         title={finding.title} wrapTitle />
       <PageBody>
         <div className="grid gap-4" data-testid="deep-test-finding">

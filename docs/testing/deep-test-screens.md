@@ -21,6 +21,12 @@ for each security project in the Projects menu (`buildProjectsMenuModel`), with
 the warning triangle where a project's picture goes and a lock while the
 reader's identity is not verified. The gate points back to Dev › DeepTest.
 
+On a phone the header starts with Back and the team, and a mark placed after
+them is drawn on top of the team's own. So there the pages keep their mark out
+of the header (`useHeaderMark`), a security project's page starts with the
+warning triangle and the project's name (`SecurityProjectLine`), and Dev ›
+DeepTest's "New project" is the plus alone.
+
 Routed pages are `admin/src/pages/DevDeepTestPage.tsx` and
 `SecurityProjectPage.tsx`. Components live in
 `admin/src/components/features/deep-test/` and take their data as props

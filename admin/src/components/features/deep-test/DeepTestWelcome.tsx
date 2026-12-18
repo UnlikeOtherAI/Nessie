@@ -7,6 +7,7 @@ import { PageBody, Section } from '../../shared/PageBody'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { SettingsGroup, SettingsLinkRow } from '../../shared/SettingsRows'
 import { DeepTestAccessSteps } from './DeepTestAccessSteps'
+import { useHeaderMark } from './deep-test-header'
 import { DeepTestHelpRail } from './DeepTestHelpRail'
 import type { DeepTestAccess } from './deep-test-model'
 
@@ -34,13 +35,14 @@ export const DeepTestWelcome = ({
   access, banner, exampleHref, initialHelpOpen, onAskToSign, onNewProject, onOpenAgreement, onVerify,
 }: DeepTestWelcomeProps) => {
   const { t } = useTranslation('deepTest')
+  const mark = useHeaderMark(<Icon name="shieldAlert" />)
   const help = useHelpRail('deep-test', initialHelpOpen)
   // Somebody whose organisation has signed has one thing left to do, and is told so.
   const joining = access.agreement.state === 'signed'
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} onOpen={() => help.setOpen(true)} open={help.open}
       rail={<DeepTestHelpRail onClose={() => help.setOpen(false)} topic="start" />} wide={help.wide}>
-      <ScreenHeader leading={<Icon name="shieldAlert" />} title={t('title')} />
+      <ScreenHeader leading={mark} title={t('title')} />
       <PageBody>
         {banner}
         <div className="grid max-w-2xl gap-1.5" data-testid="deep-test-welcome">
