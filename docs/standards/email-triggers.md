@@ -29,7 +29,9 @@ A private PA watch captures the live requester and selected team on an actual
 `comms.email.received` event trigger. It preserves account routing and existing
 legacy notification filters and instructions. An exact same source and
 destination reuses its existing trigger; moving it to another private
-conversation is an explicit conflict. A create from an open private PA
+conversation is an explicit conflict, and so is asking it to post in this
+conversation (`conversation: 'here'`) while it reports anywhere else: the
+person moves it with Move updates. A create from an open private PA
 conversation carries that exact channel and thread through UI and requester
 setup; its panel filters the already-entitled records to that explicit thread.
 A saved paused watch stays paused on reuse. An independent private PA watch

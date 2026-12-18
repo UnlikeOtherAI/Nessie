@@ -167,7 +167,10 @@ export const configureEmailTrigger = async (
       // names the thread it reports to (the record's `targetThreadId`), a chat re-saving it names the thread it was
       // set up from. The home's default thread is not named, so it never conflicts with a conversation of its own.
       || (input.targetThreadId && input.targetThreadId !== triggerReportThreadId(existing)
-        && input.targetThreadId !== existing.targetThreadId))) {
+        && input.targetThreadId !== existing.targetThreadId)
+      // "Post in this conversation instead" is a place of its own: a watch reporting anywhere else conflicts,
+      // the thread it was set up from included; the person moves it with Move updates.
+      || (input.conversation === 'here' && triggerReportThreadId(existing) !== input.targetThreadId))) {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_DESTINATION_CONFLICT',
         'This email watch already posts in another private conversation. Open its trigger to change it.')
     }

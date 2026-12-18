@@ -96,6 +96,20 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     'naming the thread the watch reports to, as the form shows it, is no other place')
   assert.deepEqual(announced, [{ event: 'conversation.updated',
     data: { agentId: agent.id, channelId: home.channelId, threadId: row.reportThreadId } }])
+  // "Post in this conversation instead" from the chat it was set up from, while it reports into its own: refused,
+  // nothing moved (the person moves it with Move updates). Asked where it already reports, it is the same watch.
+  const placed = { name: input.name, instructions: input.instructions, account: { kind: 'mailbox' as const, id: account.id },
+    senderAccount: { kind: 'mailbox' as const, id: correspondent.id }, replyBehavior: 'automatic' as const,
+    targetChannelId: home.channelId, conversation: 'here' as const }
+  const memberDeps = { prisma, encryptionKeyRing: 'synthetic-email-setup-key-not-a-secret' }
+  const member = { organizationId: organization.id, teamId: team.id, userId: user.id, isManager: false }
+  await assert.rejects(configureEmailTrigger(memberDeps, member, actor, agent.id, { ...placed, targetThreadId: child.id }),
+    /already posts in another private conversation/)
+  const unmoved = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: row.id } })
+  assert.deepEqual([unmoved.targetThreadId, unmoved.reportThreadId], [row.targetThreadId, row.reportThreadId])
+  const hereAgain = await configureEmailTrigger(memberDeps, member, actor, agent.id,
+    { ...placed, targetThreadId: row.reportThreadId! })
+  assert.equal(hereAgain.kind === 'trigger' && hereAgain.trigger.id, row.id, 'an identical "here" is the same watch')
   await prisma.agentTrigger.update({ where: { id: row.id }, data: { enabled: false, status: 'paused' } })
   const paused = JSON.parse((await runEmailTriggerSetupTool(context, input, true)).outputPreview)
   assert.equal(paused.trigger.enabled, false, 'same-watch setup never silently rearms a paused watch')
