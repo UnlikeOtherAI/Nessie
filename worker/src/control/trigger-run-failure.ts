@@ -49,7 +49,10 @@ export const recordTriggerRunFailure = async (
   })
   if (!classified) { await record(prisma); return }
   await prisma.$transaction(async tx => {
-    if (!await record(tx)) return
+    // Resume and retirement both lock the rule before its retry delivery.
+    const [rule] = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id FROM agent_triggers WHERE id = ${input.triggerId}::uuid FOR NO KEY UPDATE`
+    if (!rule || !await record(tx)) return
     await recordTriggerHealthFailureInTransaction(tx, {
       launchRevision: input.launchRevision,
       error: classified,

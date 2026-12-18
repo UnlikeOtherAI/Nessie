@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { discardTriggerWakes, drainPendingThreadMessages } from '@nessie/db'
 import { PrismaClient } from '@prisma/client'
 import { internalEventKickoffOf } from '@nessie/schemas'
 
@@ -190,10 +191,28 @@ runDatabaseTest('one delivery per dedupe key, one thread per request, and a fire
   assert.deepEqual(rows[0]!.envelope.summary, { requestId, correlationId: `fin-${requestId.slice(0, 8)}` })
 
   // Another request opens another thread, through the generic table.
-  const other = await prisma.$transaction((tx) => fireInternalEvent(tx, researchRequest(s, { title: 'Travel spend' })))
+  const otherId = randomUUID()
+  const other = await prisma.$transaction(tx => fireInternalEvent(tx, researchRequest(s, { requestId: otherId, title: 'Travel spend' })))
   const otherThread = other.kind === 'fired' ? other.deliveries[0]!.threadId : null
   assert.ok(otherThread && otherThread !== thread.id)
   assert.equal(await prisma.agentTriggerSubjectThread.count({ where: { triggerId: s.financeTriggerId } }), 2)
+
+  // The two paths that discard waiting work must agree about every event.
+  for (const dedupeKey of ['travel-2', 'travel-3']) {
+    await prisma.$transaction(tx => fireInternalEvent(tx, researchRequest(s, { requestId: otherId, dedupeKey })))
+  }
+  await prisma.run.updateMany({ where: { agentId: s.agentId }, data: { status: 'completed', finishedAt: new Date() } })
+  await prisma.agentTrigger.update({ where: { id: s.financeTriggerId }, data: { enabled: false, status: 'paused' } })
+  await drainPendingThreadMessages(prisma, { agentId: s.agentId, threadId: thread.id })
+  assert.equal(await prisma.runThreadPendingMessage.count({ where: { threadId: thread.id } }), 0)
+  assert.equal(await prisma.runThreadPendingMessage.count({ where: { threadId: otherThread } }), 1)
+  await prisma.$transaction(tx => discardTriggerWakes(tx, s.financeTriggerId))
+  for (const id of [thread.id, otherThread]) {
+    const settled = (await deliveriesOf(prisma, s.financeTriggerId)).filter(d => d.runThreadId === id)
+    assert.deepEqual(settled.map(d => [d.status, d.envelope.outcome, d.envelope.skipReason]), [
+      ['delivered', 'started', undefined], ['skipped', 'skipped', 'trigger_paused'], ['skipped', 'skipped', 'trigger_paused'],
+    ])
+  }
 })
 
 runDatabaseTest('a wake acts as the agent, with nobody behind it, for its own delivery', async (t) => {

@@ -32,7 +32,7 @@ import {
   readPendingRunAdmissions,
   settleStalePendingTriggerDeliveries,
 } from './independent-run-admission.js'
-import { lockSlotWakes } from './discarded-trigger-wakes.js'
+import { drainedEventIds, lockSlotWakes } from './discarded-trigger-wakes.js'
 import { bindRetainedConversationMessages } from './conversation-message-admission.js'
 import { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
 import { enqueueRunExecution } from './queue.js'
@@ -329,8 +329,10 @@ export const drainPendingThreadMessages = async (
         launchParentRunId: latest.launchParentRunId ?? null,
         taskSetControllerDeliveryId: latest.mailboxMessage?.taskSetControllerDeliveryId ?? null,
         drainedMessageIds: pendingBatch.map(({ messageId }) => messageId),
-        drainedTriggerDeliveryIds: [...new Set(pendingBatch.flatMap(({ triggerDeliveryId }) =>
-          triggerDeliveryId ? [triggerDeliveryId] : []))],
+        drainedTriggerDeliveryIds: [...new Set([
+          ...pendingBatch.flatMap(({ triggerDeliveryId }) => triggerDeliveryId ? [triggerDeliveryId] : []),
+          ...(latest.triggerDelivery?.source === 'internal_event' ? await drainedEventIds(tx, latest.seq) : []),
+        ])],
       },
       select: { id: true },
     })

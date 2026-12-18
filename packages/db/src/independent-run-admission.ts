@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { channelPolicyContributorsCurrent, channelPolicyRootCurrent } from './channel-policy-delivery.js'
-import { standingWake } from './discarded-trigger-wakes.js'
+import { skippedWakePayload, standingWake, waitingWakeIds } from './discarded-trigger-wakes.js'
 import { workflowAgentAdmission } from './workflow-agent-admission.js'
 import { conversationStartAdmission } from './conversation-start-guard.js'
 import { channelOwningTeamIdSql } from './team-scope.js'
@@ -250,11 +250,11 @@ export const settleStalePendingTriggerDeliveries = async (
   // Preserve any adopted receipt, even after its run or workflow completes.
   await tx.$executeRaw(Prisma.sql`
     UPDATE agent_trigger_deliveries delivery
-    SET status = 'skipped', next_retry_at = NULL,
+    SET status = 'skipped', next_retry_at = NULL, payload = ${skippedWakePayload},
       error_message = CASE WHEN delivery.source = 'agent.reminder' THEN 'reminder_authority_lapsed'
         ELSE 'trigger_paused' END
     FROM run_thread_pending_messages p
-    WHERE p.seq IN (${Prisma.join(rejected)}) AND delivery.id = p.trigger_delivery_id
+    WHERE p.seq IN (${Prisma.join(rejected)}) AND delivery.id = ANY(${waitingWakeIds})
       AND delivery.status IN ('pending', 'delivered')
       AND EXISTS (${staleStandingDelivery})
       AND NOT trigger_delivery_has_adoption(delivery.id)

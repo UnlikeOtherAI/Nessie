@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentInTeamWhere, discardTriggerWakes, workflowInstallationInTeamWhere } from '@nessie/db'
+import { lockLiveAgent } from '@nessie/team-admin/agent-source-conversation'
 import { isJsonRecord, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { InternalEventScopeKindSchema, readSentryWebhookSettings, readRepositorySource, repositoryVerified, type AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -153,6 +154,7 @@ export const pauseAgentTrigger = async (
     if (source.agentId && source.type === 'ticket_changed') {
       await lockBoardResearchAgent(tx, source.agentId)
     }
+    if (source.agentId && !await lockLiveAgent(tx, source.agentId)) return null
     // Keep a health diagnosis if it races this click. A read followed by the
     // shared update helper could read `active`, then overwrite a worker's
     // freshly-written `error` with `paused`, losing the only repair reason.
@@ -270,6 +272,7 @@ export const resumeAgentTrigger = async (
 
   const updated = await prisma.$transaction(async (tx) => {
     if (existing.type === 'ticket_changed' && existing.agent) await lockBoardResearchAgent(tx, existing.agent.id)
+    if (existing.agent && !await lockLiveAgent(tx, existing.agent.id)) return null
     // An internal event's trigger resolves as a create would, the resumer in
     // the author's place, under its scope's lock: the scope still there, the
     // person still admitted, and no other trigger live on an exclusive scope

@@ -23,6 +23,41 @@ type Tx = Prisma.TransactionClient
 // app. The synthetic manual rule recording a person's own start never fires.
 export const standingWake = Prisma.sql`d.source IS DISTINCT FROM ${EXPLICIT_START_DELIVERY}`
 
+// A pending internal-event message has one FK, even when more events arrived
+// while it waited. Accept only the server's kickoff in this exact slot. Verify
+// each extra id against the ledger, including its subject and owning trigger.
+const foldedEventIds = Prisma.sql`
+  SELECT f.id
+  FROM agent_trigger_deliveries first_wake
+  JOIN messages m ON m.id = p.message_id AND m.thread_id = p.thread_id AND m.role = 'system'
+  CROSS JOIN LATERAL (SELECT m.metadata->'internalEventKickoff' AS kickoff) k
+  CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(kickoff->'events') = 'array'
+    THEN kickoff->'events' ELSE '[]'::jsonb END) e
+  JOIN agent_trigger_deliveries f ON f.id = CASE
+    WHEN e->>'deliveryId' ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' THEN (e->>'deliveryId')::uuid END
+  WHERE first_wake.id = p.trigger_delivery_id AND first_wake.trigger_id = p.trigger_id
+    AND first_wake.source = 'internal_event' AND first_wake.run_thread_id = p.thread_id
+    AND first_wake.payload->>'outcome' = 'pended'
+    AND kickoff->>'triggerId' = p.trigger_id::text
+    AND kickoff->'events'->0->>'deliveryId' = p.trigger_delivery_id::text
+    AND kickoff->>'event' = first_wake.payload->>'event'
+    AND kickoff->>'subjectKey' IS NOT DISTINCT FROM first_wake.subject_key
+    AND f.trigger_id = p.trigger_id AND f.run_thread_id = p.thread_id AND f.source = 'internal_event'
+    AND f.payload->>'outcome' = 'folded' AND f.payload->>'event' = kickoff->>'event'
+    AND f.subject_key IS NOT DISTINCT FROM first_wake.subject_key
+    AND f.status = 'delivered' AND NOT trigger_delivery_has_adoption(f.id)`
+
+export const waitingWakeIds = Prisma.sql`array_prepend(p.trigger_delivery_id, ARRAY(${foldedEventIds}))`
+
+export const drainedEventIds = async (tx: Tx, seq: bigint): Promise<string[]> => {
+  const rows = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    SELECT unnest(ARRAY(${foldedEventIds}))::text AS id FROM run_thread_pending_messages p WHERE p.seq = ${seq}`)
+  return rows.map(row => row.id)
+}
+
+export const skippedWakePayload = Prisma.sql`CASE WHEN source = 'internal_event'
+  THEN payload || '{"outcome":"skipped","skipReason":"trigger_paused"}'::jsonb ELSE payload END`
+
 /**
  * Locks the deliveries of the waiting messages (`p`) that match, before any of
  * those messages is written, and answers with their ids. A person's own
@@ -34,7 +69,7 @@ const lockWaitingWakes = async (
   const rows = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT d.id::text AS id FROM agent_trigger_deliveries d
     WHERE ${standingWake} AND (
-      d.id IN (SELECT p.trigger_delivery_id FROM run_thread_pending_messages p WHERE ${waiting})
+      d.id IN (SELECT unnest(${waitingWakeIds}) FROM run_thread_pending_messages p WHERE ${waiting})
       OR d.id = ANY(${[...carried]}::uuid[]))
     ORDER BY d.id FOR NO KEY UPDATE OF d`)
   return rows.map((row) => row.id)
@@ -85,7 +120,7 @@ export const skipDiscardedWakes = async (
   const runIds = Prisma.sql`${[...input.runIds]}::uuid[]`
   await tx.$executeRaw(Prisma.sql`
     UPDATE agent_trigger_deliveries d
-    SET status = 'skipped', next_retry_at = NULL, error_message = 'trigger_paused'
+    SET status = 'skipped', next_retry_at = NULL, error_message = 'trigger_paused', payload = ${skippedWakePayload}
     WHERE d.id = ANY(${[...new Set(input.deliveryIds)]}::uuid[]) AND d.status IN ('pending', 'delivered')
       AND ${standingWake}
       AND NOT EXISTS (SELECT 1 FROM runs r WHERE r.trigger_delivery_id = d.id AND r.id <> ALL(${runIds}))
@@ -101,7 +136,7 @@ export const skipDiscardedWakes = async (
  */
 export const discardTriggerWakes = async (tx: Tx, triggerId: string): Promise<void> => {
   const runs = await tx.run.updateManyAndReturn({
-    where: { triggerId, status: 'pending' },
+    where: { triggerId, status: 'pending', triggerDelivery: { isNot: { source: EXPLICIT_START_DELIVERY } } },
     data: { finishedAt: new Date(), status: 'cancelled' },
     select: { id: true, triggerDeliveryId: true, drainedTriggerDeliveryIds: true },
   })
@@ -110,13 +145,13 @@ export const discardTriggerWakes = async (tx: Tx, triggerId: string): Promise<vo
   const carried = runs.flatMap((run) => [run.triggerDeliveryId, ...run.drainedTriggerDeliveryIds])
     .filter((id): id is string => id !== null)
   const locked = await lockWaitingWakes(tx, Prisma.sql`p.trigger_id = ${triggerId}::uuid`, carried)
-  const waiting = await tx.$queryRaw<Array<{ deliveryId: string | null }>>(Prisma.sql`
-    DELETE FROM run_thread_pending_messages WHERE trigger_id = ${triggerId}::uuid
+  const waiting = await tx.$queryRaw<Array<{ deliveryIds: (string | null)[] }>>(Prisma.sql`
+    DELETE FROM run_thread_pending_messages p WHERE trigger_id = ${triggerId}::uuid
       AND (trigger_delivery_id IS NULL OR trigger_delivery_id = ANY(${locked}::uuid[]))
-    RETURNING trigger_delivery_id::text AS "deliveryId"`)
+    RETURNING ${waitingWakeIds}::text[] AS "deliveryIds"`)
   await skipDiscardedWakes(tx, { runIds, deliveryIds: [
     ...carried,
-    ...waiting.map((row) => row.deliveryId),
+    ...waiting.flatMap((row) => row.deliveryIds),
   ].filter((id): id is string => id !== null) })
 }
 

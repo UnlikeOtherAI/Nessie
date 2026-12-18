@@ -241,6 +241,8 @@ export const deleteAgentTrigger = async (
       select: { id: true, type: true, agentId: true, managedSourceKey: true, config: true },
     })
     if (!trigger) return false
+    if (trigger.type === 'ticket_changed' && trigger.agentId) await lockBoardResearchAgent(tx, trigger.agentId)
+    if (trigger.agentId && !await lockLiveAgent(tx, trigger.agentId)) return false
     if (trigger.managedSourceKey?.startsWith('repository:') && trigger.type === 'webhook') {
       const source = readRepositorySource(trigger.config)
       if (!source || source.teamId !== scope.teamId) return false
@@ -263,7 +265,6 @@ export const deleteAgentTrigger = async (
       return true
     }
     if (trigger.type === 'ticket_changed' && trigger.agentId) {
-      await lockBoardResearchAgent(tx, trigger.agentId)
       const retired = await tx.agentTrigger.updateMany({
         where: agentTriggerScopeWhere(scope),
         data: { retiredAt: new Date(), enabled: false, status: 'paused' },
