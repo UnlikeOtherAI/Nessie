@@ -66,7 +66,10 @@ export const executeClaimedRun = async (
     trigger: input.trigger,
   })
   // A resumed run continues its checkpoint's transcript, so it holds the trigger words that checkpoint sealed.
-  if (resumeState) context.triggerContentDigest = resumedTriggerWords(resumeState)
+  if (resumeState) {
+    context.triggerContentDigest = resumedTriggerWords(resumeState)
+    context.loopProgress = { iterations: resumeState.iterations, toolCallsUsed: resumeState.toolCallsUsed }
+  }
 
   if (resumeState || recoverDurableView) {
     const view = await readContextView(deps.prisma, context.run.id)

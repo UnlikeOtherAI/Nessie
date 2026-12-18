@@ -19,7 +19,7 @@ export const commitRunFailure = async (
 ): Promise<boolean> => {
   const returned = await stopReturningRun(deps, context, 'failed')
   if (returned) {
-    if (returned === 'cancelled' && turn) await finishStopDuringFailure(deps, payload, context, false, turn)
+    if (returned === 'cancelled') await finishStopDuringFailure(deps, payload, context, false, turn)
     return returned === 'failed'
   }
   const result = await commitRunExit(deps.prisma, {

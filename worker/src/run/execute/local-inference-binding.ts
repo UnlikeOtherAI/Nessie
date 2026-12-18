@@ -92,7 +92,8 @@ const resolveLocalInferenceBinding = async (
   // built-in waits for it, so any other agent's binding read still starts at
   // once beside the dispatch's recipient read.
   if (context.agent.systemManaged) await overlayPrivateBuiltInModelChoice(deps, context)
-  if (context.agent.localInferenceBindingId || context.agent.provider === 'executor/chatgpt') {
+  if (context.agent.localInferenceBindingId || context.agent.provider === 'executor/chatgpt'
+    || context.agent.provider === 'local/ollama') {
     await inheritSubscriptionPin(deps, context)
   }
   // A changed agent default cannot move an existing subscription run to a device.

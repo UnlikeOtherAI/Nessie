@@ -56,16 +56,26 @@ export const inheritSubscriptionPin = async (deps: ExecutionDependencies, contex
     || context.run.localInferenceBindingId) {
     return
   }
-  const predecessorId = context.run.continuationOfRunId ?? context.run.restartOfRunId
-  if (predecessorId && !context.run.modelSubscriptionId) {
-    const parent = await deps.prisma.run.findUnique({ where: { id: predecessorId },
+  // A refused restart never reached claim, so its row may have no pin.
+  // Follow that same agent's lineage up to the first actual model choice.
+  let predecessorId: string | null | undefined = context.run.continuationOfRunId ?? context.run.restartOfRunId
+  const visited = new Set([context.run.id])
+  while (predecessorId && !context.run.modelSubscriptionId) {
+    if (visited.has(predecessorId)) throw new Error('Invalid run restart lineage')
+    visited.add(predecessorId)
+    const parent = await deps.prisma.run.findUnique({ where: { id: predecessorId, threadId: context.run.threadId },
       select: { agentId: true, modelSubscriptionId: true, modelSubscriptionEpoch: true,
+        continuationOfRunId: true, restartOfRunId: true, localInferenceBindingId: true,
+        personalInferenceSnapshot: true, organisationModelPin: true,
         modelFundingVersion: true, modelSubscriptionModel: true, modelContextWindowTokens: true } })
-    if (parent?.agentId === context.agent.id && parent.modelSubscriptionId) Object.assign(context.run, {
+    if (!parent || parent.agentId !== context.agent.id || parent.localInferenceBindingId
+      || parent.personalInferenceSnapshot || parent.organisationModelPin) return
+    if (parent.modelSubscriptionId) Object.assign(context.run, {
       modelSubscriptionId: parent.modelSubscriptionId, modelSubscriptionEpoch: parent.modelSubscriptionEpoch,
       modelFundingVersion: parent.modelFundingVersion, modelSubscriptionModel: parent.modelSubscriptionModel,
       modelContextWindowTokens: parent.modelContextWindowTokens,
     })
+    predecessorId = parent.continuationOfRunId ?? parent.restartOfRunId
   }
 }
 

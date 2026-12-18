@@ -254,18 +254,22 @@ test('every inference stage refuses a credential generation newer than the run p
   }), /personal subscription changed/)
 })
 
-test('switching to a device before Restart cannot replace the original personal subscription', async () => {
-  const context = baseContext({ localInferenceBindingId: 'new-device', provider: 'local/ollama' })
-  context.run.restartOfRunId = 'original'
-  const deps = depsWith()
-  Object.assign(deps.prisma, { run: { findUnique: async () => ({
-    agentId: context.agent.id, modelSubscriptionId: 'original-plan', modelSubscriptionEpoch: 7,
-    modelFundingVersion: 'original-grant', modelSubscriptionModel: 'glm-4.6', modelContextWindowTokens: 262144,
-  }) } })
-  assert.equal((await resolveRunLocalInferenceBinding(deps, context)).kind, 'not-local')
-  assert.equal(context.run.modelSubscriptionId, 'original-plan')
-  assert.equal((await resolveRunSubscriptionBinding(deps, context)).kind, 'unavailable')
-})
+for (const parent of ['original', 'refused-restart']) {
+  test(`a device cannot replace the subscription on Restart from ${parent}`, async () => {
+    const context = baseContext({ localInferenceBindingId: 'new-device', provider: 'local/ollama' })
+    context.run.restartOfRunId = parent
+    const deps = depsWith()
+    Object.assign(deps.prisma, { run: { findUnique: async ({ where }: { where: { id: string } }) => {
+      if (where.id === 'refused-restart') return { agentId: context.agent.id, restartOfRunId: 'original' }
+      assert.equal(where.id, 'original')
+      return { agentId: context.agent.id, modelSubscriptionId: 'original-plan', modelSubscriptionEpoch: 7,
+        modelFundingVersion: 'original-grant', modelSubscriptionModel: 'glm-4.6', modelContextWindowTokens: 262144 }
+    } } })
+    assert.equal((await resolveRunLocalInferenceBinding(deps, context)).kind, 'not-local')
+    assert.equal(context.run.modelSubscriptionId, 'original-plan')
+    assert.equal((await resolveRunSubscriptionBinding(deps, context)).kind, 'unavailable')
+  })
+}
 
 test('continuations and restarts inherit the original funding pins and cannot adopt a replacement grant', async () => {
   for (const lineage of ['continuationOfRunId', 'restartOfRunId'] as const) {
