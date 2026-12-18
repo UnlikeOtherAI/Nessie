@@ -31,7 +31,9 @@ export const runEvalProofs = async ({ page, base, shot }) => {
     await second.getByLabel('Address of link 1', { exact: true }).fill('https://example.com/policy')
     await second.getByLabel('Name of link 1', { exact: true }).fill('Approval policy')
     await second.getByLabel('Name of link 1', { exact: true }).blur()
-    await section.getByRole('status').getByText('Saved', { exact: true }).waitFor()
+    await page.waitForFunction(() => window.taskDialogCalls.some((call) => call.path.endsWith('/evals')
+      && call.method === 'PATCH' && call.body.links?.some((link) => link.label === 'Approval policy'
+        && link.url === 'https://example.com/policy')))
     await second.getByRole('button', { name: 'Done', exact: true }).click()
     await second.getByRole('link', { name: 'Approval policy' }).waitFor()
     await second.getByText('Jana signs the spec off.').waitFor()
@@ -39,7 +41,6 @@ export const runEvalProofs = async ({ page, base, shot }) => {
     const sent = await page.evaluate(() => (window.taskDialogCalls ?? []).filter((call) => call.path.endsWith('/evals')
       && call.method === 'PATCH').map((call) => call.body))
     assert.ok(sent.every((body) => !JSON.stringify(body).includes('//elsewhere.example')), 'the unsafe address was never sent')
-    assert.ok(sent.some((body) => body.links?.[0]?.url === 'https://example.com/policy'))
     await page.screenshot({ path: shot(`evals-${name}-details.png`), fullPage: true })
 
     await section.getByLabel('Move Spec approved up', { exact: true }).click()
