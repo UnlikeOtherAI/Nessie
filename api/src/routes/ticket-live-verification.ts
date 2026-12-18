@@ -124,7 +124,8 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
       && ticket.status !== 'done' && !ticket.archivedAt ? await prisma.agent.findMany({
         where: { organizationId: ticket.organizationId, visibility: 'team', agentKind: 'shared', deletedAt: null,
           OR: [{ teamId }, { teamId: null }], bindings: { some: { channel: { projectId: ticket.projectId,
-            deletedAt: null, archivedAt: null, AND: [channelInTeamWhere(teamId, teamViewerOf(access.actor))] } } } },
+            deletedAt: null, archivedAt: null,
+            AND: [channelInTeamWhere(teamId, teamViewerOf(access.actorContext))] } } } },
         select: { id: true, name: true }, orderBy: [{ name: 'asc' }, { id: 'asc' }],
       }) : undefined
     const evals = await prisma.taskEval.findMany({ where: { taskId: params.taskId, liveVerification: { not: Prisma.DbNull } },
