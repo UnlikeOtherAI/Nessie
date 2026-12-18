@@ -44,7 +44,7 @@
     "reason": "Drain old API and worker replicas before writing the repository_feedback wake reason. Older readers cannot parse it in pending ticket kickoffs or activity."
   },
   {
-    "migration": "20261218050000_agent_conversation_sources",
+    "migration": "20261218070000_agent_conversation_sources",
     "reason": "Drain old API and worker replicas before trigger runs can happen in a report thread. An old worker cancels a run that is not in its trigger's target thread, and an old writer does not record an occurrence's run thread. Adding the generated threads.work_kind column also rewrites threads once, while nothing runs."
   }
 ]

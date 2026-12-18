@@ -6,7 +6,7 @@
  * kickoffs.
  *
  * It decides which of the three indexes migration
- * `20261218050000_agent_conversation_sources` adds stay: every read the list,
+ * `20261218070000_agent_conversation_sources` adds stay: every read the list,
  * the unread count and the recency make is captured from Prisma's query log
  * and explained with all indexes present, then with each of the three dropped
  * inside a rolled-back transaction. Plans are compared by shape — node types,

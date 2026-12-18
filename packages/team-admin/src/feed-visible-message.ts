@@ -31,7 +31,7 @@ const ticketWorkEventKinds = (): string[] =>
 /**
  * Constants written into the SQL text, not bound: the planner uses the partial
  * index `messages_feed_visible_thread_created_idx` (migration
- * `20261218050000_agent_conversation_sources`) only when the query's predicate
+ * `20261218070000_agent_conversation_sources`) only when the query's predicate
  * names the same literals as the index's. A new kind here needs a new index.
  */
 const sqlLiterals = (values: readonly string[]): Prisma.Sql =>
