@@ -9,7 +9,7 @@ import type {
 import type { SkeletonVariant } from '../../primitives/Skeleton'
 import { RouteLoading } from '../../shared/RouteLoading'
 import { ChannelTabBar } from './ChannelTabBar'
-import { isOwnDmConversation, type ChannelTab } from './channel-tabs'
+import { currentDmConversation, type ChannelTab } from './channel-tabs'
 import type { ConversationMoveDoorway } from './move-conversation-updates'
 import { ChannelFilesPlaceholder } from './panels/ChannelFilesSkeleton'
 
@@ -96,6 +96,7 @@ interface ChannelTabPanelsProps {
   currentUserId: string
   /** The project whose ticket work the Tickets section lists. */
   ticketsProjectId: string | null
+  triggersTabAvailable: boolean
   /** The surface's one move, offered again beside what reports here on the Triggers tab. */
   conversationMove: ConversationMoveDoorway | null
   onCreateAgent: () => void
@@ -121,6 +122,7 @@ export const ChannelTabPanels = ({
   personalAssistantPresences,
   currentUserId,
   ticketsProjectId,
+  triggersTabAvailable,
   conversationMove,
   onCreateAgent,
 }: ChannelTabPanelsProps) => {
@@ -131,13 +133,15 @@ export const ChannelTabPanels = ({
   // key): in a conversation of the DM person's own, the Triggers section
   // lists what reports there and their triggers, read-only.
   const conversation = useConversation(visibleActiveTab === 'triggers' && activeThreadId
-    && activeThreadId !== activeChannel?.defaultThreadId ? activeThreadId : undefined).data
-  const ownConversation = isOwnDmConversation({
-    agentDm: activeChannel?.type === 'dm' && conversationAgent !== null,
-    conversation: conversation?.id === activeThreadId ? conversation : null,
-    groupDm: activeChannel?.isGroupDm === true,
-  })
+    && activeThreadId !== activeChannel?.defaultThreadId ? activeThreadId : undefined)
+  const ownConversation = !conversation.isError
+    && currentDmConversation(activeChannel, activeThreadId, conversationAgent, conversation.data) !== null
 
+  // A link can name Triggers before we know whose list it would read. In
+  // particular, a built-in may only expose the conversation's sources.
+  if (visibleActiveTab === 'triggers' && !triggersTabAvailable) {
+    return <PanelLoading className="p-5" />
+  }
   return (
     <>
       {visibleActiveTab === 'automations' && activeChannel ? (

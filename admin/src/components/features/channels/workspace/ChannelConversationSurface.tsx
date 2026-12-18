@@ -452,6 +452,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     personalAssistantPresences={personalAssistantPresences}
                     currentUserId={me.user.id}
                     ticketsProjectId={ticketsProjectId}
+                    triggersTabAvailable={triggersTabAvailable}
                     conversationMove={conversationMove}
                     visibleActiveTab={visibleActiveTab}
                     onCreateAgent={onCreateAgent}

@@ -18,7 +18,14 @@ test('Android workspace classifies the native reply and inspection routes and le
   assert.deepEqual(workspaceLocation(channelPath + '/search'), { kind: 'search', channelId: room })
   assert.deepEqual(workspaceLocation(conversationPath + '/info'), { kind: 'web' })
   assert.deepEqual(workspaceLocation(replyPath + '?message=' + root), { kind: 'web' })
-  assert.deepEqual(workspaceLocation(channelPath + '?tab=files'), { kind: 'web' })
+  for (const tab of ['files', 'conversations', 'messages']) {
+    assert.deepEqual(workspaceLocation(channelPath + '?tab=' + tab), {
+      kind: 'room', channelId: room, threadId: undefined, rootId: undefined, tab,
+    })
+  }
+  for (const tab of ['tickets', 'triggers', 'automations', 'to-dos', 'agents']) {
+    assert.deepEqual(workspaceLocation(conversationPath + '?tab=' + tab), { kind: 'web' })
+  }
   assert.deepEqual(workspaceLocation('/channels/new'), { kind: 'creation', form: 'message' })
   assert.deepEqual(workspaceLocation('/compose/project'), { kind: 'creation', form: 'project' })
   assert.deepEqual(workspaceLocation('/account-menu'), { kind: 'account' })
@@ -34,7 +41,7 @@ test('the native agent home follows private channel membership and personal assi
   assert.equal(roomAgent(directory, { id: room, type: 'dm' }), agent)
   assert.equal(roomAgent(directory, { id: room, type: 'dm', isGroupDm: true }), undefined)
   assert.equal(roomAgent(directory, { id: room, type: 'standard' }), undefined)
-  assert.equal(roomAgent(directory, { id: 'personal' }), owned)
+  assert.equal(roomAgent(directory, { id: 'personal', type: 'dm' }), owned)
 })
 
 test('the native directory refuses a returned session for a different user, organization or team', async () => {

@@ -1,10 +1,11 @@
 import { buildChannelMessagePath } from '@nessie/schemas'
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
   isAndroidNativePage, nativeClientsSections, nativeStackForm, readNativeShellInfo, supportsNativeChat, supportsNativeClientsStack,
-  supportsAndroidPages, supportsNativeDevStack,
+  supportsAndroidPages, supportsConversationSections, supportsNativeDevStack,
 } from '../../lib/native-shell'
+import type { ChannelPanel } from '../../lib/interface/catalogue.generated'
 import { useNativeShellInfo, useNavigationLayout } from '../../navigation/mobile-shell'
 import { getPhoneNavigationScreen } from '../../navigation/phone-navigation'
 import { announceNativeStackPainted, nativeStackScopeOf, useNativeSplitStack } from '../../navigation/native-stack'
@@ -19,7 +20,10 @@ import { holdNativeInterfaceForeground } from '../../navigation/native-interface
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
-import { NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE, isNativeInboxPath } from './native-chat-location'
+import {
+  NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE, canPresentHomeWebAddress,
+  conversationSectionRoute, isNativeInboxPath,
+} from './native-chat-location'
 import { isNativeClientsRoute, replacesNativeClientsLocation } from '../../navigation/native-clients-routes'
 import { isNativeDevRoute, replacesNativeDevLocation } from '../../navigation/native-dev-routes'
 
@@ -103,7 +107,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   onAndroidPage?: (key: string | null) => void
   path: string; close?: () => void; logout?: () => void; onConfirm?: () => void; openAccountInWeb?: () => void
 }) {
-  const [sections, setSections] = useState('')
+  const shell = useNativeShellInfo()
   const { token, me, refreshAccessToken, refreshSession, sessionMode, listSignedInAccounts, switchAccount } = useAuthSession()
   const { toggleFocusMode, updating } = useFocusMode()
   const open = useOpenRoute()
@@ -112,10 +116,20 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   const home = path === '/channels-home'
   const cleanPath = path.split('?')[0] ?? ''
   const isRoute = location.pathname === cleanPath
+  const picker = isRoute && shell?.channelPanels === 1 && room.test(cleanPath) && !/\/replies\//i.test(cleanPath)
   // A sheet opened over the current route keeps its grant across changes to
   // the underlying location. Its own close handler still owns dismissal.
   const routeKey = !home && isRoute ? location.key : cleanPath
   const routeAddress = isRoute ? location.pathname + location.search + location.hash : undefined
+  const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
+  const [published, setPublished] = useState<{
+    routeKey: string; generation: string; model: ChannelPanel; json: string
+  } | null>(null)
+  const publish = useCallback((json: string) => {
+    setPublished({ routeKey, generation: scope.generation, model: JSON.parse(json) as ChannelPanel, json })
+  }, [routeKey, scope.generation])
+  const sections = picker && published?.routeKey === routeKey && published.generation === scope.generation
+    && published.model.id === cleanPath ? published : null
   const routeStateObj = location.state && typeof location.state === 'object' && !Array.isArray(location.state)
     ? location.state as Record<string, unknown> : null
   const highlightMessageId = isRoute && typeof routeStateObj?.highlightMessageId === 'string'
@@ -124,16 +138,15 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
   const current = useRef({ sections, open, close, logout, onConfirm, refreshAccessToken, refreshSession, navigation, routeKey,
-    routeAddress, routeState: location.state, token, openAccountInWeb,
+    routeAddress, routeState: location.state, locationKey: location.key, token, openAccountInWeb,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
   useLayoutEffect(() => {
     current.current = { sections, open, close, logout, onConfirm, refreshAccessToken, refreshSession, navigation, routeKey,
-      routeAddress, routeState: location.state, token, openAccountInWeb,
+      routeAddress, routeState: location.state, locationKey: location.key, token, openAccountInWeb,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
   })
   const userId = me?.user.id, teamId = me?.context.teamId, organizationId = me?.context.organizationId
   const sendToken = useRef<((token: string) => void) | undefined>(undefined)
-  const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
   const signedIn = Boolean(token)
   const splitStack = useNativeSplitStack()
   const canShowNative = isAndroidNativePage(path) || isNativeClientsRoute(path) || isNativeDevRoute(path) || supportsNativeChat()
@@ -173,7 +186,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     }
     const act = (e: Event) => {
       const { open, close, logout, onConfirm, refreshAccessToken, listSignedInAccounts, switchAccount,
-        navigation, routeAddress, routeState, openAccountInWeb, select, teams } = current.current
+        navigation, routeAddress, routeState, locationKey, openAccountInWeb, select, teams } = current.current
       const info = (e as CustomEvent<{ owner: string; id: string; value: string }>).detail
       if (!isCurrentOwner() || info?.owner !== owner) return
       if (info.id === 'ready') {
@@ -201,9 +214,15 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
         return
       }
       if (home && ['present-web', 'channel-section'].includes(info.id)) {
-        if (typeof info.value === 'string' && /^\/(?!\/)/.test(info.value) && !/[\\\u0000-\u001f]/.test(info.value)) {
-          void open(info.value, { state: { interfaceChatPresenter: 'web' } })
-        }
+        if (!canPresentHomeWebAddress(info)) return
+        void open(info.value, { state: { interfaceChatPresenter: 'web', interfaceChatOriginKey: locationKey } })
+        return
+      }
+      if (info.id === 'channel-section' || (info.id === 'present-web' && info.value && isRoute)) {
+        if (routeAddress !== path || !current.current.sections || typeof info.value !== 'string') return
+        const entry = { address: routeAddress, key: routeKey, state: routeState }
+        const section = conversationSectionRoute(entry, current.current.sections.model, info)
+        if (section) void open(section.to, section.options)
         return
       }
       if (info.id === 'present-web' && isRoute && routeAddress) {
@@ -226,13 +245,6 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
         void open(conversation + '?message=' + messageId, {
           state: { interfaceChatPresenter: 'web', highlightMessageId: messageId, interfaceChatOriginKey: routeKey },
         })
-        return
-      }
-      if (info.id === 'channel-section' && routeAddress === path && current.current.sections) {
-        const model = JSON.parse(current.current.sections) as { id: string; controls: Array<{ id: string }> }
-        if (model.id === path && model.controls.some(control => control.id === info.value) && info.value !== 'messages') {
-          void open(path + '?tab=' + encodeURIComponent(info.value), { replace: true })
-        }
         return
       }
       if (info.id === 'accounts' || info.id === 'switch-account') {
@@ -279,7 +291,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     scope.signal.addEventListener('abort', retire, { once: true })
     sendToken.current = credential => {
       if (isCurrentOwner()) post({ owner, path, routeKey, generation: scope.generation, token: credential,
-        userId, organizationId, teamId, apiOrigin, sections: current.current.sections,
+        userId, organizationId, teamId, apiOrigin, sections: current.current.sections?.json ?? '',
         ...(clients ? {
           routeBase: currentTeamPath(),
           teamGoogleReviewURL: new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href,
@@ -309,8 +321,9 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   useEffect(() => {
     if (token) sendToken.current?.(token)
   }, [path, routeKey, token, userId, teamId, organizationId, sessionMode, sections, highlightMessageId])
-  return readNativeShellInfo()?.channelPanels === 1 && room.test(cleanPath) && !cleanPath.includes('/replies/')
+  return picker
     ? <Suspense fallback={null}>
-        <NativeConversationSections key={cleanPath} path={cleanPath} publish={setSections} />
+        <NativeConversationSections key={cleanPath} path={cleanPath}
+          expanded={supportsConversationSections(shell)} publish={publish} />
       </Suspense> : null
 }

@@ -2,12 +2,13 @@ import { useEffect, useRef } from 'react'
 import { useConversation } from '../../../../facades/threads/conversation'
 import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 import type { NavigationStyle } from '../../../../lib/navigation-style'
+import { useOverlayLayerCovered } from '../../../../navigation/overlay-layer'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { useAgentDmHasConversations } from './useAgentDmHasConversations'
 import {
   CHANNEL_TABS, conversationListStyle, conversationTicketsProjectId, isAgentsTabAvailable, isConversationsColumnShown,
   isConversationsTabAvailable, isConversationTriggersTabAvailable, isConversationTodosTabAvailable,
-  isOwnDmConversation, resolveConversationAgent, type ChannelTab,
+  currentDmConversation, resolveConversationAgent, type ChannelTab,
 } from '../channel-tabs'
 
 // Which section of a conversation is showing, in one place.
@@ -80,9 +81,8 @@ export type ChannelTabState = {
   triggersTabAvailable: boolean
   /**
    * Triggers by the managers' rule alone (an owner or admin, a dashboard),
-   * without the DM person's read-only list: what the native shells publish,
-   * whose Triggers panel always shows Run now, Pause and Resume and never
-   * reads what reports into a conversation.
+   * without the DM person's read-only list. Older native shells can only
+   * present this version of the panel.
    */
   managedTriggersTabAvailable: boolean
   setActiveTab: (tab: ChannelTab) => void
@@ -134,7 +134,9 @@ export const useChannelTab = ({
     && threadId !== activeChannel.defaultThreadId
   const conversationQuery = useConversation(conversationRead ? threadId : undefined)
   // `keepPreviousData` holds the last conversation's record across a switch; only this one's counts.
-  const conversation = conversationQuery.data?.id === threadId ? conversationQuery.data : null
+  const conversation = participantsSettled && conversationRead && !conversationQuery.isError
+    ? currentDmConversation(activeChannel, threadId, conversationAgent, conversationQuery.data)
+    : null
   const ticketsProjectId = conversationTicketsProjectId(conversation)
   // Where the list is a tab it is the first one, and the one the DM's home
   // opens on: the home is there to pick a conversation or start one. Inside a
@@ -156,7 +158,7 @@ export const useChannelTab = ({
   const triggersTabAvailable = managedTriggersTabAvailable || isConversationTriggersTabAvailable({
     conversationAgent,
     isOrganizationAdmin,
-    ownDmConversation: isOwnDmConversation({ agentDm, conversation, groupDm: activeChannel?.isGroupDm === true }),
+    ownDmConversation: conversation !== null,
   })
 
   // One record maps every conditional section to the fact that makes it
@@ -180,7 +182,7 @@ export const useChannelTab = ({
     && conversationsColumnFits !== null
     && (!agentDm || hasConversations !== null)
     // A conversation's own sections are not known until its record is.
-    && (!conversationRead || conversation !== null || conversationQuery.isError)
+    && (!conversationRead || conversationQuery.data?.id === threadId || conversationQuery.isError)
   // Hold the selection through the loading window rather than falling back to
   // Messages; the panels render nothing until their agent resolves, so the
   // cost is an empty pane for a beat instead of a lost deep link.
@@ -194,10 +196,13 @@ export const useChannelTab = ({
   // reset actually depends on.
   const setActiveTabRef = useRef(setActiveTab)
   setActiveTabRef.current = setActiveTab
+  // A retained layer can lose a permission while another screen owns the URL.
+  const covered = useOverlayLayerCovered()
   useEffect(() => {
-    if (settled && !selectedTabAvailable) setActiveTabRef.current(openingTab)
+    if (!covered && settled && !selectedTabAvailable) setActiveTabRef.current(openingTab)
   }, [
     activeTab,
+    covered,
     openingTab,
     settled,
     selectedTabAvailable,

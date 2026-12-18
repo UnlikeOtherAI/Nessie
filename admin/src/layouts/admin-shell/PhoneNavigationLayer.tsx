@@ -48,6 +48,7 @@ export type LayerRole = 'top' | 'bottom' | 'hidden'
 
 type PhoneNavigationLayerProps = {
   entry: PhoneNavigationStackEntry<LayerPayload>
+  frozen?: boolean
   role: LayerRole
   transition: LayerTransition | null
 }
@@ -191,6 +192,7 @@ const layerName = (role: LayerRole, transition: LayerTransition | null): string 
 
 export const PhoneNavigationLayer = ({
   entry,
+  frozen = false,
   role,
   transition,
 }: PhoneNavigationLayerProps) => {
@@ -198,7 +200,8 @@ export const PhoneNavigationLayer = ({
   // Overlays opened from this screen follow it: covered while it is.
   const screenRef = useRef<HTMLDivElement | null>(null)
   const screenElement = useCallback(() => screenRef.current, [])
-  const inertLayer = role === 'bottom' || Boolean(transition && role === 'top')
+  // The native stack can cover a retained web layer without a DOM push.
+  const inertLayer = frozen || role === 'bottom' || Boolean(transition && role === 'top')
   const classes = ['phone-navigation-screen']
   if (role === 'top') {
     if (transition) {

@@ -251,6 +251,17 @@ export type ConversationMoved = {
   result: Pick<MoveConversationUpdatesResult, 'channelId' | 'keptBehind' | 'repeated' | 'threadId'>
 }
 
+/** Only the hosted presenter can read the notice in this history entry. A
+ * complete or repeated move can use the native transcript immediately. */
+export const conversationMoveRouteState = (moved: ConversationMoved, originKey?: string) => {
+  const kept = conversationMoveKeptState(moved.result, moved)
+  if (!originKey) return kept
+  return {
+    interfaceChatOriginKey: originKey,
+    ...(kept ? { ...kept, interfaceChatPresenter: 'web' } : {}),
+  }
+}
+
 export type ConversationMoveArrivals = {
   /** Keep a success that arrived while its conversation was not on screen. */
   hold: (moved: ConversationMoved) => void
