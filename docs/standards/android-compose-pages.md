@@ -1,6 +1,6 @@
 # Android Compose pages
 
-Android presents the same destinations as the SwiftUI app inside the Expo shell. Each
+Android renders native destinations inside the Expo shell with Kotlin and Jetpack Compose. Each
 destination has one entry point in the package `works.nessie.chat` under
 `mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/`. Keep each family in
 its own subdirectory with the same package. Use internal visibility for entry points and
@@ -86,6 +86,24 @@ each receipt to the origin, account, organisation, team and destination. Restore
 the frozen payload or look up the server action before creating a new request.
 For Mail, check the action ID, provider and connection before accepting its
 status. A confirmed undo releases the receipt and rotates the request keys.
+
+## Room and team access
+
+For a named thread, send the room ID as `channelId` to
+`GET /api/v1/tasks/threads/:threadId/ticket-work` before opening the transcript,
+marking it read or enabling replies. The server applies the room constraint to the
+same lookup as the team and viewer checks. A readable thread in a different room
+returns 404. Only a successful null result denotes an ordinary thread. Keep the
+write gate independent of the optional agent conversation metadata.
+
+The viewer's team standing comes from `/api/auth/me`. Guests can start a room
+in a project they can use and talk to agents there. Their menu omits project
+creation and shared rooms. Computer, browser and research actions require the
+corresponding work tools. Badge other guests from the team's people directory.
+
+On a tablet, keep the hosted section menu active beside the native detail. Remove
+the hosted detail when Compose confirms the current history entry has painted.
+Sheets still suspend the menu until all covering layers have closed.
 
 ## Android verification
 

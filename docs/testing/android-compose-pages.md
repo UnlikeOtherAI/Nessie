@@ -51,6 +51,11 @@ The fixture does not test Expo, WebView, real authentication or server writes. K
 separate from installed Nessie builds. Run the Android fixture through Builderella with
 Gradle 8.14.3, JDK 17 and Android SDK 36.
 
+Use `--ez guest true` in the device fixture to check the project list, channel
+picker and composer. The editor of a work thread and a visitor should also open
+the same room through the real app. Verify the case where both rooms are readable
+against a migrated API. A simulated 404 cannot establish server behaviour.
+
 ## End-to-end checks
 
 Use [the hybrid test build](../standards/android-compose-pages.md#android-verification)

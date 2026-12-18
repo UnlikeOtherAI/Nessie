@@ -24,13 +24,19 @@ export const loadTicketWorkThreadGate = async (
   prisma: PrismaClient,
   input: {
     threadId: string; organizationId: string; teamId: string; userId: string
+    /** When addressed from a room, a separately readable thread in another room is still a mismatch. */
+    channelId?: string
     isOrganizationAdmin?: boolean; uoaIdentity?: UoaSessionIdentity
     /** The request's live entitlements, which a UOA-bound organisation's board check needs. */
     liveEntitlements?: LiveEntitlements
   },
 ): Promise<TicketWorkThreadGate | null | undefined> => {
   const visible = await prisma.thread.findFirst({
-    where: { id: input.threadId, ...buildViewerThreadWhere(input.userId, input.organizationId, input.teamId) },
+    where: {
+      id: input.threadId,
+      ...buildViewerThreadWhere(input.userId, input.organizationId, input.teamId),
+      ...(input.channelId ? { channelId: input.channelId } : {}),
+    },
     select: { id: true },
   })
   if (!visible) return undefined

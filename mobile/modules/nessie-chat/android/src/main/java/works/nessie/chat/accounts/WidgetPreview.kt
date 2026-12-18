@@ -24,7 +24,8 @@ internal fun WidgetPreview(session: PageSession, appearance: JSONObject, intake:
         widgetPreviewWord(appearance.obj("localization"), language, key, fallback)
     NessieSegmentedControl(label("web.preview.title"), state, { state = it },
         listOf("closed", "form", "chat").map { NessieOption(it, label("web.preview.states.$it")) })
-    ClientMarketingChoice(label("web.preview.language"), language,
+    val languageName = label("web.look.languages.$language")
+    ClientMarketingChoice(clientsAccountsCopy(session, "web.preview.language", "language" to languageName), language,
         listOf("cs", "de", "en-GB", "en-US", "es", "fr", "it").map {
             it to label("web.look.languages.$it")
         }) { language = it }

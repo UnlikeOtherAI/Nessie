@@ -27,7 +27,7 @@ internal fun FormPreview(session: PageSession, form: JSONObject) {
         NessieButton(form.text("buttonLabel"), {}, enabled = false, variant = NessieButtonVariant.Primary)
     }
     if (style == "unstyled") contents() else NessieInset { contents() }
-    PageNote(formsCopy(session, "preview.note"))
+    PageNote(session.copy("forms.preview.local"))
 }
 
 @Composable
