@@ -70,7 +70,7 @@
     "invite": {
       "title": "Invitați pe cineva",
       "steps": [
-        "Apăsați <strong>Invită persoane</strong>.",
+        "Apăsați <strong>Invită persoane</strong>. Poți cere și unui agent să deschidă formularul de invitație.",
         "Alegeți <strong>Din organizația dvs.</strong> și căutați un nume, sau alegeți <strong>Invită prin e-mail</strong> și introduceți adresa.",
         "Selectați un membru existent pentru a-l adăuga la această echipă sau apăsați pe <strong>Trimiteți invitația</strong> pentru a trimite prin e-mail unei persoane noi un link pentru a se alătura."
       ],

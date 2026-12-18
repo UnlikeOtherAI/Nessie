@@ -136,7 +136,7 @@ export const TICKET_WORK_HOST_OUTPUT_WRITES: ReadonlySet<string> = new Set([
   // Each Dev handler verifies the exact work and project from the run and the
   // session or task. No arbitrary Dev destination or general ticket edit is admitted.
   'dev_thread_start', 'dev_thread_send', 'dev_thread_recover', 'dev_thread_interrupt', 'dev_thread_coordinate',
-  'dev_thread_publish', 'dev_thread_provision', 'dev_thread_review',
+  'dev_thread_publish', 'dev_thread_provision', 'dev_thread_review', 'dev_thread_organize', 'dev_thread_group',
 ])
 
 const WRITING_TOOL_IDS: ReadonlySet<string> = new Set(

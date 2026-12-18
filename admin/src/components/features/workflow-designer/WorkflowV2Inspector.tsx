@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { WorkflowT3OrganizeFields } from './WorkflowT3OrganizeFields'
 import {
   workflowTriggerKinds, workflowProjectionFields, workflowSourceLimit, measureWorkflowSource,
   type WorkflowGraphV2, type WorkflowNodeV2, type WorkflowTriggerV2,
@@ -111,13 +112,18 @@ export function WorkflowV2Inspector({ node, graph, change, connect, context, rev
     {'message' in node && field('message', node.message, t('v2.notify'))}
     {node.type === 'human_approval' && field('question', node.question, t('classify.question'))}
     {node.type === 'agent' && <WorkflowAgentPicker value={node.agentId} change={agentId => patch({ agentId: agentId || undefined })} />}
-    {node.type === 'tool' && <select value={node.tool} aria-label={t('tool')} onChange={e => patch({ tool: e.target.value })}>
+    {node.type === 'tool' && <select value={node.tool} aria-label={t('tool')}
+      onChange={e => patch({ tool: e.target.value, args: {} })}>
       {([
         ['web_search', 'v2.tool_web_search'],
         ['web_fetch', 'v2.tool_web_fetch'],
         ['dev_thread_publish', 'v2.tool_dev_thread_publish'],
+        ['dev_thread_organize', 'v2.tool_dev_thread_organize'],
+        ['dev_thread_group', 'v2.tool_dev_thread_group'],
       ] as const).map(([tool, label]) => <option key={tool} value={tool}>{t(label)}</option>)}
     </select>}
+    {node.type === 'tool' && ['dev_thread_organize', 'dev_thread_group'].includes(node.tool) ?
+      <WorkflowT3OrganizeFields tool={node.tool} args={node.args} onChange={args => patch({ args })} /> : null}
     {node.type === 'hold' && field('reason', node.reason, t('v2.hold'))}
     {node.type === 'subworkflow' && <WorkflowRevisionPicker revisions={revisions} value={node.revisionId} change={revisionId => patch({ revisionId })} />}
     <select aria-label={t('v2.insert')} value="" onChange={e => insert(e.target.value)}>

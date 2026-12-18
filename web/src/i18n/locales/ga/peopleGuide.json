@@ -70,7 +70,7 @@
     "invite": {
       "title": "Tabhair cuireadh do dhuine",
       "steps": [
-        "Brúigh <strong>Tabhair cuireadh do dhaoine</strong>.",
+        "Brúigh <strong>Tabhair cuireadh do dhaoine</strong>. Is féidir leat iarraidh ar ghníomhaire an fhoirm chuiridh a oscailt freisin.",
         "Roghnaigh <strong>Ó d’eagraíocht</strong> agus cuardaigh ainm, nó roghnaigh <strong>Tabhair cuireadh trí ríomhphost</strong> agus cuir isteach an seoladh.",
         "Roghnaigh ball atá ann cheana chun é a chur leis an bhfoireann seo, nó brúigh <strong>Send invitation</strong> chun nasc páirtíochta a sheoladh chuig duine nua trí ríomhphost."
       ],

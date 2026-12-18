@@ -59,7 +59,7 @@
   },
   "sections": {
     "working": "In corso",
-    "settled": "A riposo",
+    "settled": "Conclusa",
     "computers": "Computer",
     "active": "Sessioni attive",
     "idle": "Sessioni inattive",
@@ -1020,8 +1020,8 @@
     "composerLabel": "Guida o invia un messaggio alla sessione",
     "shelves": {
       "working": "In corso",
-      "snoozed": "Posticipate",
-      "settled": "Chiuse",
+      "snoozed": "Rimandate",
+      "settled": "Conclusa",
       "showMore": "Mostra altri {{count}}"
     },
     "drawers": {
@@ -1052,6 +1052,19 @@
       "readOnlyInfo": "Sessione T3 locale su {{machine}}. Collega questo computer come ambiente Dev per vedere la cronologia e guidare da Nessie, oppure aprilo in T3 Code.",
       "steerTag": "↪ Guida ·",
       "notified": "· {{agent}} avvisato"
+    },
+    "status": {
+      "approval": "Approvazione",
+      "input": "Input",
+      "action": "Richiede la tua attenzione",
+      "request": "Richiesta",
+      "preparing": "Preparazione",
+      "working": "In corso",
+      "waiting": "In attesa",
+      "failed": "Non riuscita",
+      "limited": "Limitata",
+      "done": "Completata",
+      "woke": "Riattivata"
     }
   },
   "modelPreferences": {
@@ -1263,5 +1276,83 @@
         "invalid_row": "La riga non ha superato la convalida."
       }
     }
+  },
+  "t3Organize": {
+    "menu": "Azioni per {{title}}",
+    "pin": "Fissa",
+    "unpin": "Rimuovi dai fissati",
+    "snooze": "Rimanda",
+    "changeTime": "Cambia orario",
+    "wake": "Riattiva ora",
+    "settle": "Concludi",
+    "settleDetail": "Conclusa per ora. Passa tra le sessioni concluse.",
+    "unsettle": "Riporta tra le attive",
+    "archive": "Archivia",
+    "restore": "Ripristina",
+    "group": "Gruppo",
+    "noGroup": "Nessun gruppo",
+    "newGroup": "Nuovo gruppo…",
+    "snoozeIn3Hours": "Tra 3 ore",
+    "snoozeTomorrow": "Domani alle {{time}}",
+    "snoozeMonday": "Lunedì prossimo alle {{time}}",
+    "snoozePick": "Scegli un orario…",
+    "snoozeDialog": {
+      "title": "Rimanda questa sessione",
+      "lead": "«{{title}}» passa tra le sessioni rimandate e torna all’orario che scegli.",
+      "when": "Torna il",
+      "help": "Il tuo fuso orario: {{zone}}",
+      "past": "Scegli un orario futuro.",
+      "confirm": "Rimanda"
+    },
+    "groupDialog": {
+      "title": "Nuovo gruppo",
+      "lead": "Un gruppo può contenere sessioni di più computer.",
+      "name": "Nome",
+      "required": "Inserisci un nome.",
+      "confirm": "Crea gruppo"
+    },
+    "cancel": "Annulla",
+    "pinned": "Fissata",
+    "until": "Fino a {{when}}",
+    "needsYou_one": "{{count}} richiede la tua attenzione",
+    "needsYou_other": "{{count}} richiedono la tua attenzione",
+    "count_one": "{{count}} sessione",
+    "count_other": "{{count}} sessioni",
+    "archived": "Archiviata",
+    "settled": "Conclusa",
+    "saving": "Salvataggio…",
+    "blocked": {
+      "ticket": "{{ticket}} usa ancora questa sessione",
+      "working": "Lavoro ancora in corso",
+      "version": "Aggiorna T3 Code su {{computer}}"
+    },
+    "error": {
+      "title": "«{{title}}» non è stata modificata",
+      "groupsUnsupported": "La versione di T3 Code su {{computer}} non supporta i gruppi. Aggiorna T3 Code e riprova.",
+      "organizeUnsupported": "Nessie Computer o T3 Code su {{computer}} è troppo vecchio. Aggiorna entrambi e riprova.",
+      "offline": "{{computer}} è offline. Riprova quando torna online.",
+      "denied": "Non puoi più modificare questa sessione.",
+      "gone": "Questa sessione non è più su {{computer}}.",
+      "other": "T3 Code su {{computer}} ha rifiutato la modifica.",
+      "ticketHold": "È la sessione principale di {{ticket}}, che è ancora in corso o in revisione. Completa prima il ticket.",
+      "openTicket": "Apri ticket",
+      "groupsDisabled": "I gruppi di thread sono disattivati su {{computer}}. Attivali in T3 Code da Impostazioni → Labs.",
+      "accessTooLow": "I permessi concessi a Nessie sono insufficienti per questa sessione.",
+      "busy": "{{computer}} sta salvando un’altra modifica a una sessione. Riprova tra poco.",
+      "approval": "La sessione è in attesa di approvazione.",
+      "alreadyArchived": "Ripristina prima la sessione archiviata.",
+      "groupChanged": "Il gruppo è cambiato. Controlla la sessione e riprova.",
+      "notSent": "La modifica non è stata inviata al computer."
+    },
+    "unknown": {
+      "title": "Nessuna risposta da {{computer}}",
+      "body": "La modifica potrebbe essere stata applicata. L’elenco mostra l’ultimo stato noto."
+    },
+    "action": "Azione",
+    "clearGroup": "Rimuovi dal gruppo",
+    "currentSession": "Sessione corrente",
+    "snoozeMinutes": "Rinvia di (minuti)",
+    "targetSession": "Sessione di destinazione",
+    "supersededSessions": "Sessioni sostituite di questa unità di lavoro"
   }
 }

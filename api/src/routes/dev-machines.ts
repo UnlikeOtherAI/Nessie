@@ -9,12 +9,15 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { recordAgentSteeringNotice } from '../services/dev-session-steering-notice.js'
 import { getTask } from '../services/tasks.js'
+import { withT3OrganizeAccess } from '../services/dev-thread-organize.js'
+import { registerDevThreadOrganizeRoutes } from './dev-thread-organize.js'
 import { registerDevBuildRoutes } from './dev-builds.js'
 import { devPauseNames, hydrateDevMachines } from './dev-machine-display.js'
 import type { RouteDeps } from './types.js'
 
 export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   registerDevBuildRoutes(app, deps)
+  registerDevThreadOrganizeRoutes(app, deps)
   app.get('/api/v1/executors/dev/machines/t3-sessions', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -22,7 +25,7 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
     if (!query) return reply
     reply.header('Cache-Control', 'no-store')
     const lists = await readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, query.executorId)
-    return createApiResponse(T3SessionListsSchema.parse(lists))
+    return createApiResponse(T3SessionListsSchema.parse(await withT3OrganizeAccess(deps, actor, lists)))
   })
   app.put('/api/v1/executors/:id/t3-sessions', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -86,7 +89,7 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
     if (!params) return reply
     reply.header('Cache-Control', 'no-store')
     const lists = await readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, params.id)
-    const list = lists[0]
+    const [list] = await withT3OrganizeAccess(deps, actor, lists)
     if (!list) return sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Computer is unavailable.')
     const row = list.snapshot?.rows.find(candidate => candidate.id === params.threadId) ?? null
     const authorized = await resolveAuthorizedLink(actor, params.id, params.threadId)

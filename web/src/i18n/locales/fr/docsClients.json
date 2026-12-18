@@ -375,7 +375,7 @@
   "tasks": {
     "title": "Suivre les relances dans Tâches",
     "text": [
-      "<strong>Tâches</strong> liste les actions que votre équipe a promises à un client : rappeler vendredi, envoyer le devis. Ajoutez-en une depuis la fiche d’une personne ou d’une entreprise avec <strong>Prochaines étapes</strong> ou <strong>Ajouter une relance</strong>. Filtrez par <strong>Assignée à</strong> et <strong>Afficher</strong> — <strong>Ouvertes</strong>, <strong>En retard</strong> ou <strong>Historique</strong> — et ouvrez une tâche pour la <strong>Marquer comme faite</strong>, choisir une nouvelle date ou définir un rappel. Sur iPhone, faites glisser la liste des tâches vers le bas pour l’actualiser."
+      "<strong>Tâches</strong> liste les actions que votre équipe a promises à un client : rappeler vendredi, envoyer le devis. Ajoutez-en une depuis la fiche d’une personne ou d’une entreprise avec <strong>Prochaines étapes</strong> ou <strong>Ajouter une relance</strong>. Filtrez par <strong>Assignée à</strong> et <strong>Afficher</strong> — <strong>Ouvertes</strong>, <strong>En retard</strong> ou <strong>Historique</strong> — et ouvrez une tâche pour la <strong>Marquer comme faite</strong>, choisir une nouvelle date ou définir un rappel. Sur iPhone et Android, faites glisser la liste des tâches vers le bas pour l’actualiser."
     ]
   },
   "tickets": {

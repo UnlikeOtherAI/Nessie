@@ -4,16 +4,19 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { executorKeys } from './keys'
+import { withT3OrganizeQueryReplies } from './t3-organize'
 
-export const useLocalT3Sessions = (executorId?: string) => {
+export const useLocalT3Sessions = (executorId?: string, enabled = true) => {
   const api = useApiClient()
   const context = useTeamContentContext()
   const client = useQueryClient()
   const prefix = executorKeys.localT3SessionsRoot(context.generation)
   const computerFilter = executorId ? `?executorId=${encodeURIComponent(executorId)}` : ''
   const query = useQuery({
+    enabled,
     queryKey: executorKeys.localT3Sessions(context.generation, executorId),
-    queryFn: () => api.get(`/api/v1/executors/dev/machines/t3-sessions${computerFilter}`, T3SessionListsSchema),
+    queryFn: async () => withT3OrganizeQueryReplies(client, context.generation,
+      await api.get(`/api/v1/executors/dev/machines/t3-sessions${computerFilter}`, T3SessionListsSchema)),
     refetchInterval: query => query.state.data?.some(
       list => list.enabled && list.available && !list.serviceOnly && !list.snapshot,
     ) ? 3000 : 10_000,

@@ -70,7 +70,7 @@
     "invite": {
       "title": "Iemand uitnodigen",
       "steps": [
-        "Druk op <strong>Mensen uitnodigen</strong>.",
+        "Druk op <strong>Mensen uitnodigen</strong>. Je kunt ook een agent vragen het uitnodigingsformulier te openen.",
         "Kies <strong>Uit je organisatie</strong> en zoek op een naam, of kies <strong>Uitnodigen per e-mail</strong> en vul het adres in.",
         "Selecteer een bestaand lid om die aan dit team toe te voegen, of druk op <strong>Uitnodiging verzenden</strong> om een nieuw persoon per e-mail een link om lid te worden te sturen."
       ],

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { T3ThreadOrganizeStateSchema, T3ThreadOrganizeAccessSchema } from '@nessie/executor-protocol/t3-local-sessions'
 import { DevBuildReportSchema } from './dev-builds.js'
 
 /**
@@ -58,7 +59,14 @@ export const DevWriterLineageSchema = z.object({
   active: z.boolean(),
 }).strict()
 
+export const DevSessionOrganizeStateSchema = T3ThreadOrganizeStateSchema
+export const DevSessionOrganizeSchema = DevSessionOrganizeStateSchema
+  .extend(T3ThreadOrganizeAccessSchema.shape)
+  .strict()
+export type DevSessionOrganize = z.infer<typeof DevSessionOrganizeSchema>
+
 export const DevWorkSessionSchema = z.object({
+  organize: DevSessionOrganizeSchema.nullable().optional(),
   /** A T3 link id or a native session id; unique together with `source`. */
   id: z.string().min(1).max(200),
   source: DevSessionSourceSchema,

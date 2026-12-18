@@ -70,7 +70,7 @@
     "invite": {
       "title": "Invitare qualcuno",
       "steps": [
-        "Premi <strong>Invita persone</strong>.",
+        "Premi <strong>Invita persone</strong>. Puoi anche chiedere a un agente di aprire il modulo di invito.",
         "Scegli <strong>Dalla tua organizzazione</strong> e cerca un nome, oppure scegli <strong>Invita via email</strong> e inserisci l’indirizzo.",
         "Seleziona un membro esistente per aggiungerlo a questo team, o premere <strong>Send invitation</strong> per inviare a una nuova persona un link per entrare."
       ],

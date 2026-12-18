@@ -2,6 +2,10 @@ import { DevWriterLineage } from './DevWriterLineage'
 import type { DevWorkSession } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
+import { useLocalT3Sessions } from '../../../../facades/executors/local-t3-sessions'
+import { collectT3Sessions } from '../../../../lib/recent-t3-sessions'
+import { knownT3ThreadGroups } from '../../../../lib/t3-thread-groups'
+import { T3GroupMark, T3OrganizeButton } from '../useT3ThreadOrganize'
 import { formatRelativeTime } from '../../../../i18n/formatters'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Icon } from '../../../primitives/icons'
@@ -34,6 +38,8 @@ export const DevSessionsTable = ({ sessions, taskId }: { sessions: DevWorkSessio
   const openRoute = useOpenRoute()
   const locale = i18n.resolvedLanguage ?? i18n.language
   const rows = ordered(sessions)
+  const { query } = useLocalT3Sessions(undefined, sessions.some(session => session.organize?.canOrganize))
+  const groups = knownT3ThreadGroups(collectT3Sessions(query.data ?? []), locale)
   return (
     <DataTable
       canOpenRow={row => sessionPath(taskId, row.session) !== null}
@@ -42,6 +48,9 @@ export const DevSessionsTable = ({ sessions, taskId }: { sessions: DevWorkSessio
           <span className={`grid min-w-0 gap-0.5 py-1 ${child ? 'pl-5' : ''}`}>
             <span className="text-xs text-[color:var(--tx3)]">
               {t(`sessionRole.${session.role}`)} · {t(`sessionSource.${session.source}`)}
+              {session.organize?.group
+                ? <> · <T3GroupMark group={session.organize.group} /> {session.organize.group.name}</>
+                : null}
               {' · '}{formatRelativeTime(session.updatedAt, locale)}
             </span>
             <strong className="min-w-0 break-words font-semibold">{session.title}</strong>
@@ -69,6 +78,12 @@ export const DevSessionsTable = ({ sessions, taskId }: { sessions: DevWorkSessio
             </a>
           ) : null
         ) },
+        { key: 'organize', header: t('t3Organize.menu', { title: '' }), headerSrOnly: true, width: '3.5rem',
+          render: ({ session }) => session.source === 't3' && session.organize?.canOrganize && session.machine
+            ? <T3OrganizeButton subject={{ target: { sessionId: session.id, taskId }, title: session.title,
+                computer: session.machine.label, state: session.organize,
+                working: ['working', 'starting', 'waiting'].includes(session.state) }}
+              groups={groups} scope="ticket" /> : null },
       ]}
       empty={t('ticket.noSessions')}
       expandable={false}

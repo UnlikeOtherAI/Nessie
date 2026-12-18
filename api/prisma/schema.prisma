@@ -8476,6 +8476,7 @@ model Executor {
   /// server. Nothing may collapse the two.
   /// Last signed T3 Connect suggestion, scoped to the current private pairing.
   t3SessionFeed          ExecutorT3SessionFeed?
+  t3OrganizeTurns        ExecutorT3OrganizeTurn[]
   t3SessionsServiceOnly  Boolean                       @default(false) @map("t3_sessions_service_only")
   t3ConnectHost          String?                         @map("t3_connect_host")
   t3ConnectObservedAt    DateTime?                       @map("t3_connect_observed_at")
@@ -8558,8 +8559,40 @@ model ExecutorT3SessionFeed {
   digest     String?
   ciphertext String? @db.Text
   requestedUntil DateTime? @map("requested_until")
+  organizeId String? @map("organize_id") @db.Uuid
+  organizeExpiresAt DateTime? @map("organize_expires_at")
+  organizeRequest String? @map("organize_request") @db.Text
+  organizeResult String? @map("organize_result") @db.Text
+  snapshotSequence BigInt @default(0) @map("snapshot_sequence")
+  snapshotRefreshedAt DateTime? @map("snapshot_refreshed_at")
 
   @@map("executor_t3_session_feeds")
+}
+
+model ExecutorT3OrganizeTurn {
+  id         String    @id @db.Uuid
+  executorId String    @map("executor_id") @db.Uuid
+  executor   Executor  @relation(fields: [executorId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  feedKey    String    @map("feed_key") @db.Uuid
+  position   BigInt    @unique @default(autoincrement())
+  expiresAt  DateTime  @map("expires_at")
+  sentAt     DateTime? @map("sent_at")
+  cancelled  Boolean   @default(false)
+
+  @@index([executorId, position])
+  @@map("executor_t3_organize_turns")
+}
+
+model T3RecentGroup {
+  creatorKey String   @map("creator_key") @db.Text
+  foldedName String   @map("folded_name")
+  groupId    String   @map("group_id")
+  name       String
+  expiresAt  DateTime @map("expires_at")
+
+  @@id([creatorKey, foldedName])
+  @@index([expiresAt])
+  @@map("t3_recent_groups")
 }
 
 /// Sharing belongs to one selected team; members only receive use access.
@@ -21207,10 +21240,12 @@ model DevEnvironment {
   teamId         String @map("team_id") @db.Uuid
   instanceId     String? @map("instance_id") @db.Uuid
   machineId      String? @map("machine_id") @db.Uuid
+  remoteEnvironmentId String? @map("remote_environment_id")
 
   @@unique([id, organizationId, teamId])
   @@unique([instanceId, organizationId, teamId], map: "dev_environments_selected_instance_key")
   @@index([organizationId, teamId], map: "dev_environments_team_idx")
+  @@index([remoteEnvironmentId], map: "dev_environments_remote_identity_idx")
   @@map("dev_environments")
 }
 
@@ -21327,6 +21362,7 @@ model DevThreadLink {
   fencedAt         DateTime? @map("fenced_at")
   pollPosition     Int? @map("poll_position")
   requestCheckAt   DateTime? @map("request_check_at")
+  organizeState   Json?     @map("organize_state")
   role             String
   parentId         String? @map("parent_id") @db.Uuid
   title            String
@@ -21344,6 +21380,7 @@ model DevThreadLink {
   @@unique([runId, requestKey])
   @@unique([environmentId, taskId, requestKey], map: "dev_thread_links_ticket_request_key")
   @@unique([environmentId, threadId])
+  @@index([threadId], map: "dev_thread_links_physical_thread_idx")
   @@index([organizationId, teamId, taskId], map: "dev_thread_links_team_task_idx")
   @@map("dev_thread_links")
 }

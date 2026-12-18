@@ -292,6 +292,7 @@ const releaseWorkflowOverlapSlot = async (
 export const executeWorkflowRun = async (
   execution: {
     graphVersion?: 2
+    encryption?: import('@nessie/runtime').EncryptionKeyRingInput
     dispatchVersion?: number
     actorContext: AuthorizedActionContext
     /** The decision model `classify` steps ask. Absent when the installation is not on Ledger. */

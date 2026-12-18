@@ -1,0 +1,213 @@
+package works.nessie.chat
+
+import org.json.JSONObject
+import kotlin.math.roundToInt
+
+/** Build destinations from structural fields only. No server-supplied URL or message body is used. */
+internal fun alertDestination(alert: JSONObject): String? {
+    fun id(key: String) = segment(alert.text(key))
+    fun nested(key: String, field: String) = segment(alert.obj(key).text(field))
+    val channel = id("channelId")
+    val thread = id("threadId")
+    val message = id("messageId")
+    val root = id("rootMessageId")
+    val project = id("projectId")
+    val task = id("taskId")
+    val computer = id("executorId")
+    val trigger = id("triggerId")
+    return when (alert.text("kind")) {
+        "supervisor_concern" -> {
+            val user = nested("supervisorConcern", "memberUserId")
+            val conversation = nested("supervisorConcern", "threadId")
+            if (user.isEmpty() || conversation.isEmpty()) "/admin/people"
+            else "/admin/people/$user/conversations/$conversation"
+        }
+        "safeguarding_case" -> "/admin/advanced/safeguarding" +
+            nested("safeguardingCase", "caseId").suffix("/")
+        "local_inference_health" -> "/settings/accounts?tab=ai" + id("localInferenceHostId").suffix("#local-inference-host-")
+        "connection_health" -> "/settings/accounts?tab=mail"
+        "executor_folder_sync" -> if (computer.isEmpty()) "/admin/computers" else "/admin/computers/$computer?tab=sync"
+        "executor_session" -> {
+            val session = nested("executorSession", "sessionId")
+            if (computer.isEmpty() || session.isEmpty()) "/dev" else "/dev/computers/$computer/tasks/$session"
+        }
+        "trigger_machine_access", "trigger_health" -> trigger.takeIf { it.isNotEmpty() }?.let {
+            "/admin/automations/triggers/$it" + if (alert.text("kind") == "trigger_health") "" else "#machine-access"
+        }
+        "automatic_membership_health" -> "/admin/people?tab=automatic" +
+            id("automaticMembershipRuleId").suffix("&automaticMembershipRule=")
+        "board_source_health" -> id("boardSourceId").takeIf { it.isNotEmpty() && project.isNotEmpty() }
+            ?.let { "/projects/$project/settings?section=sources&source=$it" }
+        "clients_attention" -> {
+            val account = alert.obj("clientsAttention").text("reason") in setOf("channel_needs_reconnecting", "service_paused")
+            "/comms" + if (account) id("commsEndpointId").suffix("/accounts/")
+                else id("commsConversationId").suffix("/conversations/")
+        }
+        "deep_crm_tools_changed" -> "/admin/apps/deep-crm?tab=agents"
+        "deep_crm_sync_health" -> "/admin/apps/deep-crm"
+        "sms_application_decision" -> nested("smsApplicationDecision", "applicationId").let {
+            if (it.isEmpty()) "/admin/phone-numbers?tab=applications" else "/admin/phone-numbers/applications/$it"
+        }
+        "budget_alert" -> "/admin/usage"
+        "billing_attention", "billing_funding_request" -> "/admin/billing"
+        "workflow_run_failed" -> "/admin/automations?tab=workflows" + id("workflowRunId").suffix("&failedRuns=1&run=")
+        "task_set_health" -> "/admin/automations" + id("taskSetId").suffix("/batch-jobs/")
+        "task_due" -> "/comms/tasks" + task.suffix("/")
+        "task_assigned", "board_ticket_changed" -> if (project.isEmpty()) null else "/projects/$project/board" + task.suffix("?task=")
+        "knowledge_published" -> id("knowledgePageId").takeIf { it.isNotEmpty() && project.isNotEmpty() }
+            ?.let { "/projects/$project/docs?pageId=$it" }
+        "knowledge_shared" -> "/knowledge-base/shared-with-me"
+        "approval_requested" -> if (channel.isEmpty()) null else "/channels/$channel"
+        "call_missed" -> if (channel.isEmpty()) null else "/channels/$channel" + message.suffix("?message=")
+        else -> {
+            if (channel.isEmpty()) return null
+            val target = "/channels/$channel"
+            val conversation = if (thread.isNotEmpty() && (message.isNotEmpty() || root.isNotEmpty()))
+                "/threads/$thread" + if (root != message) root.suffix("/replies/") else ""
+            else ""
+            target + conversation + message.suffix("?message=")
+        }
+    }
+}
+
+private fun String.suffix(prefix: String) = if (isEmpty()) "" else prefix + this
+
+internal fun alertTitle(a: JSONObject, t: PageCopy): String {
+    val name = a.text("actorDisplayName")
+    val actor = name.ifEmpty { t("Someone") }
+    val channel = a.text("channelLabel")
+    return when (a.text("kind")) {
+        "supervisor_concern" -> a.obj("supervisorConcern").text("reason").let {
+            if (it.isEmpty()) t("Something to know about a conversation of %@", actor) else t("Something to know about %@: %@", actor, it)
+        }
+        "safeguarding_case" -> t("A safeguarding case is waiting for review")
+        "sms_application_decision" -> a.obj("smsApplicationDecision").let {
+            val country = it.text("country")
+            when (it.text("status")) {
+                "approved" -> t("Your %@ SMS number application was approved — choose a number", country)
+                "rejected" -> t("Your %@ SMS number application was rejected — see why", country)
+                "expired" -> t("Your %@ SMS number application has expired", country)
+                else -> t("An SMS number application was decided")
+            }
+        }
+        "billing_attention" -> t(when (a.text("billingAttention")) {
+            "low_credits" -> "Team credits are running low"
+            "credits_exhausted" -> "The team has run out of credits"
+            "payment_action_required" -> "A billing payment needs attention"
+            "card_expired" -> "The team's payment card has expired"
+            "auto_top_up_paused" -> "Automatic top-up has stopped"
+            else -> "Team billing needs attention"
+        })
+        "billing_funding_request" -> t("A team member asked the billing manager to review billing")
+        "budget_alert" -> {
+            val budget = a.optJSONObject("budgetAlert") ?: return t("A budget needs your attention")
+            val type = budget.text("scopeType")
+            val scopeName = budget.text("scopeName")
+            val scope = if (type == "organization") scopeName.ifEmpty { t("The organisation") }
+                else t(if (type == "project") "project" else "team") + scopeName.suffix(": ")
+            val period = t(when (budget.text("period")) { "weekly" -> "this week"; "yearly" -> "this year"; else -> "this month" })
+            val used = budget.opt("percentUsed") as? Number
+            when {
+                budget.text("kind") == "blocked" -> t("%@ is over its budget %@, so its automations have stopped", scope, period)
+                used != null -> t("%@ has used %lld%% of its budget %@", scope, used.toDouble().roundToInt(), period)
+                else -> t("%@ reached its budget’s warning level %@", scope, period)
+            }
+        }
+        "team_invitation" -> {
+            val invite = a.obj("metadata")
+            val target = listOf(invite.text("orgName"), invite.text("teamName")).filter(String::isNotEmpty).joinToString(" · ")
+            val sender = invite.text("invitedBy")
+            when {
+                target.isEmpty() -> t("You’ve been invited to a team")
+                sender.isEmpty() -> t("You’re invited to %@", target)
+                else -> t("%@ invited you to %@", sender, target)
+            }
+        }
+        "trigger_health" -> t("A scheduled task stopped running")
+        "trigger_machine_access" -> t("%@ needs machine access: set it up from its Machine access section, or with the Agent Designer",
+            a.text("triggerName").ifEmpty { t("A ticket trigger") })
+        "automatic_membership_health" -> a.text("automaticMembershipRuleTeamName").let {
+            if (it.isEmpty()) t("Automatic access needs reauthorization") else t("Automatic access to %@ needs reauthorization", it)
+        }
+        "board_source_health" -> t("A board source stopped syncing")
+        "clients_attention" -> clientsAttention(a.optJSONObject("clientsAttention"), t)
+        "executor_folder_sync" -> {
+            val sync = a.obj("executorFolderSync")
+            if (sync.text("type") == "conflict") return t("A synced file changed in two places and needs your decision.")
+            t(when (sync.text("reason")) {
+                "needs_reauthorization" -> "Document sync on one of your computers stopped. Allow it again."
+                "root_missing" -> "One of your computers can no longer find its sync folder."
+                "disk_full" -> "One of your computers ran out of disk space for synced documents."
+                "held_deletes" -> "One of your computers is holding deletions until you decide."
+                "engine_error" -> "Document sync on one of your computers hit a problem."
+                else -> "Document sync on one of your computers needs a look."
+            })
+        }
+        "connection_health" -> {
+            val health = a.optJSONObject("connectionHealth")
+                ?: return t("One of your email or calendar accounts stopped working. Open it to reconnect.")
+            val account = health.text("account")
+            val provider = if (health.text("provider") == "microsoft") "Microsoft" else "Google"
+            when {
+                health.text("provider") == "mailbox" -> t("Your mailbox %@ stopped signing in. Connect it again with its current password.", account)
+                health.text("reason") == "calendar_not_allowed" -> t("%@ no longer lets Nessie read the calendar of %@. Allow the calendar again.", provider, account)
+                else -> t("Your %@ account %@ stopped working. Sign in again to reconnect it.", provider, account)
+            }
+        }
+        "executor_session" -> {
+            val session = a.optJSONObject("executorSession") ?: return t("A coding session needs your attention")
+            val reason = t(when (session.text("reason").let { if (it == "waiting") session.text("pendingKind") else it }) {
+                "approval" -> "Needs your approval"
+                "question" -> "Has a question"
+                "secret" -> "Asks for a secret"
+                "turn_finished" -> "Finished its turn"
+                "failed" -> "Failed"
+                "closed" -> "Closed"
+                else -> "Needs your answer"
+            })
+            val title = session.text("title")
+            val computer = session.text("executorLabel")
+            when {
+                title.isNotEmpty() && computer.isNotEmpty() -> t("%@: %@ on %@", reason, title, computer)
+                title.isNotEmpty() -> "$reason: $title"
+                computer.isNotEmpty() -> t("%@: a coding session on %@", reason, computer)
+                else -> t("%@: a coding session", reason)
+            }
+        }
+        "local_inference_health" -> t("Your local Ollama connection needs attention")
+        "board_ticket_changed" -> t("A ticket you watch changed")
+        "workflow_run_failed" -> t("A workflow run failed")
+        "task_set_health" -> t("A task set needs attention")
+        "approval_requested" -> if (name.isEmpty()) t("An agent needs your approval") else t("%@ needs your approval", actor)
+        "task_due" -> t("A task reminder is due")
+        "task_assigned" -> t("%@ assigned work to you", actor)
+        "knowledge_published" -> t("%@ published knowledge for you", actor)
+        "knowledge_shared" -> t("%@ shared a document with you", actor)
+        "call_missed" -> if (channel.isEmpty()) t("Missed call from %@", actor) else t("Missed call from %@ in %@", actor, channel)
+        else -> when {
+            !a.optBoolean("isAnnouncement") && channel.isEmpty() -> t("%@ mentioned you", actor)
+            !a.optBoolean("isAnnouncement") -> t("%@ mentioned you in %@", actor, channel)
+            channel.isEmpty() -> t("Posted an announcement")
+            else -> t("%@ posted an announcement in %@", actor, channel)
+        }
+    }
+}
+
+private fun clientsAttention(value: JSONObject?, t: PageCopy): String {
+    if (value == null) return t("A Clients channel needs attention")
+    val channel = value.text("channelLabel")
+    val agent = value.text("agentName").ifEmpty { t("An agent") }
+    val name = value.text("customerLabel")
+    val customer = name.ifEmpty { t("a customer") }
+    return when (value.text("reason")) {
+        "channel_needs_reconnecting" -> t("%@ on %@ needs reconnecting", channel, value.text("provider").replaceFirstChar { it.uppercase() })
+        "service_paused" -> t("A service on %@ stopped: whoever saved it no longer manages the channel. A manager saves it again to resume it", channel)
+        "agent_needs_help" -> if (name.isEmpty()) t("%@ needs help with a customer", agent) else t("%@ needs help with %@", agent, name)
+        "customer_hot_lead" -> t("%@ marked %@ as a hot lead", agent, customer)
+        "customer_complaint" -> t("%@ flagged a complaint from %@", agent, customer)
+        "customer_needs_review" -> t("%@ asks you to look at the conversation with %@", agent, customer)
+        "customer_message_flagged" -> t("A message from %@ did not read as an ordinary customer message", customer)
+        "customer_screening_limit" -> t("%@: today’s message checks on this channel are used up, so the agent’s replies wait for a person until tomorrow", customer)
+        else -> if (name.isEmpty()) t("Automatic replies to a customer are paused") else t("Automatic replies to %@ are paused", name)
+    }
+}

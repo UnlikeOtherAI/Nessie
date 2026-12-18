@@ -5,7 +5,7 @@
 name = "nessie"
 
 [capture]
-exclude = ["node_modules/", "expo-gallery/node_modules/", "expo-gallery/.expo/", "ios/.artifacts/", "ios/GalleryApp/NessieGalleryApp.xcodeproj/", ".artifacts/"]
+exclude = ["node_modules/", "expo-gallery/node_modules/", "expo-gallery/.expo/", "ios/.artifacts/", "ios/GalleryApp/NessieGalleryApp.xcodeproj/", ".artifacts/", "android/.gradle/", "android/build/", "android/nessie-ui/build/", "android/nessie-ui-gallery/build/", "android/gallery-app/build/", "android/local.properties"]
 
 [defaults]
 retry = "pure"
@@ -79,3 +79,15 @@ run = "npm install --prefix expo-gallery --no-audit --no-fund --no-package-lock"
 name = "bundle"
 needs = ["install"]
 run = "npm --prefix expo-gallery run bundle:android"
+
+# The Jetpack Compose half, for native Android screens. It runs on any machine with an Android SDK
+# and a JDK.
+[recipes.compose]
+description = "Unit tests of NessieUI for Jetpack Compose; compiles it and its gallery with warnings as errors; builds the gallery app"
+hosts = ["any"]
+requires = ["android-sdk", "jdk>=17"]
+cpu = 4
+memory = "6GiB"
+timeout = "30m"
+artifacts = ["android/gallery-app/build/outputs/apk/debug/*.apk"]
+run = ["node", "android/scripts/verify.mjs"]

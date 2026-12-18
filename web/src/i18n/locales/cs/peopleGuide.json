@@ -70,7 +70,7 @@
     "invite": {
       "title": "Pozvěte někoho",
       "steps": [
-        "Stiskněte <strong>Pozvat lidi</strong>.",
+        "Stiskněte <strong>Pozvat lidi</strong>. O otevření formuláře pro pozvání můžete také požádat agenta.",
         "Zvolte <strong>Z organizace</strong> a vyhledejte jméno, nebo zvolte <strong>Pozvat e-mailem</strong> a zadejte adresu.",
         "Vyberte existujícího člena, kterého chcete do tohoto týmu přidat, nebo stiskněte <strong>Odeslat pozvánku</strong> a pošlete nové osobě e-mailem odkaz ke vstupu."
       ],

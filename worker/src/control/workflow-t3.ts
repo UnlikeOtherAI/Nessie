@@ -6,13 +6,16 @@ import type { PrismaClient, WorkUnit } from '@prisma/client'
 import { createTicketWorkSeam } from './ticket-work.js'
 import { lockTicketDeliveryTrigger } from './ticket-wake-lock.js'
 import { ticketWorkspaces } from '../run/dev-ticket-workspace.js'
+import { dispatchWorkflowT3Organize } from './workflow-t3-organize.js'
 import { workflowDeliveryId } from './workflow-delivery.js'
 
 type Step = Extract<WorkflowNodeV2, { type: 't3_session' | 'tool' }>
-type Input = {
+export type WorkflowT3Input = {
   db: PrismaClient; actor: AuthorizedActionContext; admission?: HumanAuthorityAdmission
   id: string; version: number; ticketId: string; node: Step; cursor: WorkflowCursor
   document: Record<string, unknown>; request: string; path: string[]; plan?: WorkflowCursor['plan']
+  encryption?: import('@nessie/runtime').EncryptionKeyRingInput
+  render: (text: string, document: Record<string, unknown>) => Promise<string>
   documents: Map<string, Record<string, unknown>>; prompts: Map<string, string>
 }
 type Evidence = { headSha: string; environment: string; checkId: string; state?: string; merged?: boolean
@@ -30,7 +33,10 @@ function evidence(unit: WorkUnit) {
 /** Reuse the admitted ticket agent. It must go through the normal T3 gateway,
  * including workspace selection, funding, launch reconciliation and retention.
  * A message to the agent is never itself evidence of success. */
-export async function dispatchWorkflowT3(input: Input): Promise<WorkflowNodeResult> {
+export async function dispatchWorkflowT3(input: WorkflowT3Input): Promise<WorkflowNodeResult> {
+  if (input.node.type === 'tool' && (input.node.tool === 'dev_thread_organize' || input.node.tool === 'dev_thread_group')) {
+    return dispatchWorkflowT3Organize(input, input.node)
+  }
   const { db, actor, ticketId: taskId, node, id, version, cursor } = input
   const { teamId, organizationId, userId } = workflowViewer(actor)
   const work = await db.agentTicketWork.findFirst({ where: {

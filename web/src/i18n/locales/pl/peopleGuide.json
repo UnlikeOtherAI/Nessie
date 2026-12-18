@@ -70,7 +70,7 @@
     "invite": {
       "title": "Zaproś kogoś",
       "steps": [
-        "Naciśnij <strong>Zaproś osoby</strong>.",
+        "Naciśnij <strong>Zaproś osoby</strong>. Możesz też poprosić agenta o otwarcie formularza zaproszenia.",
         "Wybierz <strong>Z twojej organizacji</strong> i wyszukaj imię, albo wybierz <strong>Zaproś e-mailem</strong> i wpisz adres.",
         "Wybierz istniejącego członka, aby dodać go do tego zespołu, lub naciśnij <strong>Send invitation</strong>, aby wysłać nowej osobie e-mail z linkiem do dołączenia."
       ],

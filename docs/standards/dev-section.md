@@ -14,7 +14,7 @@ installs it and signs in to it. Nessie connects to a developer's T3 Code
 environment from outside, as an app, when that developer chooses, and contains
 none of it. A thread Nessie starts for a ticket is an ordinary T3 Code thread
 and appears in T3 Code's own apps; a person answers or steers it there, and Dev
-shows its log read-only. **Nessie Computer's own sessions** (`native`) keep
+shows its log and its session organization actions. **Nessie Computer's own sessions** (`native`) keep
 the session screen Dev has always had, where their owner answers requests.
 
 Dev can discover T3 Code on a paired private Nessie Computer in the selected
@@ -46,7 +46,7 @@ This file states the rules someone changing the section must keep.
 | --- | --- | --- |
 | `/dev` (wide), `/dev/work` (phone) | `DevWorkPage` | Which tickets are being developed, and which need me |
 | `/dev/work/:taskId` | `DevTicketPage` | What is happening on this ticket, and where it may run |
-| `/dev/work/:taskId/sessions/:sessionId` | `DevSessionLogPage` | What a T3 Code session did (read-only) |
+| `/dev/work/:taskId/sessions/:sessionId` | `DevSessionLogPage` | What a T3 Code session did and how to organize it |
 | `/dev/machines` | `DevMachinesPage` | Where work can go now; T3 Code connections |
 | `/dev/machines?view=builds` | Builds | Which visible builds are running or waiting, and what each worker can take |
 | `/dev/builds/:buildId` | Build detail | Which attempt ran, what the readings mean and whether to confirm a stop |
@@ -87,6 +87,40 @@ then ticket id; the cursor keeps that order across pages. Below the list,
 **All coding sessions** is the shared session catalog (sources All, T3, Codex,
 Claude, and Import T3 history), so sessions started without a ticket stay
 reachable.
+
+### Organizing T3 sessions
+
+**All coding sessions** and the Dev menu group open T3 sessions by their T3 group ID.
+Rows without an ID use the folded group name. Different IDs stay separate even
+when their names match. Creating a group reuses a visible group with that name.
+Each row names its computer. Snoozed, settled and archived sessions have their own
+folded sections. Archived sessions stay reachable from Work, where **Restore**
+returns them to the live list. The local feed includes the 100 most recently
+archived top-level sessions. A retained history import is a copy and has no
+organization actions.
+
+An entitled person can open the session's action menu from Work, the Dev menu,
+the session, its ticket or its log. Ticket views offer **Settle**, **Group** and
+**Archive**, with the matching restore actions. The main writer of a ticket in
+progress or in review cannot be settled or archived. This applies to the HTTP
+and MCP tools and workflow actions. An agent must name a session linked to its
+ticket and the exact work unit when one exists. Retiring a superseded writer
+before Done requires an explicit retirement request.
+
+For standalone sessions the paired computer confirms the action on its signed
+T3 session feed. Up to five actions per computer are delivered in submission
+order, with a bounded wait. If a command was sent but its answer was lost,
+the list is refreshed and the result is reported as unknown. A computer that
+pauses or stops sharing before delivery reports that the command was never sent.
+A connected ticket session uses the T3 Connect credential
+already bound to that ticket and keeps the granted permissions when invoking
+`t3_thread_organize` and `t3_thread_group`. Standalone actions use the verified
+local T3 server's `orchestration.dispatchCommand` with a short-lived owner
+session scoped to `orchestration:operate`. Both issuing and revoking that
+session must be permitted on the computer. Turn on Thread Groups under Settings
+→ Labs in T3 Code. Workflow authors choose **Current session** or
+**Superseded sessions of this work unit**. Current primary sessions still
+follow the ticket's settle and archive hold.
 
 Each row carries one `DevWorkStage` and an optional `stageReason` code. The
 page words the stage with `workStage.*` and the reason with `stageReason.*`

@@ -99,6 +99,7 @@ test('descriptor signatures bind the complete advertised local policy', () => {
 const claimPrisma = (machinePublicKey: string, challengeMatches: number) => {
   const updateManyCalls: Array<Record<string, unknown>> = []
   const executorUpdates: Array<Record<string, unknown>> = []
+  const clearedFeed: Array<Record<string, unknown>> = []
   let status: 'draining' | 'offline' | 'online' = 'offline'
   const client = {
     $transaction: async (callback: (tx: unknown) => unknown) => callback({
@@ -106,6 +107,8 @@ const claimPrisma = (machinePublicKey: string, challengeMatches: number) => {
       // A machine back online asks whether ticket work waits for it: none here.
       agentTicketWork: { count: async () => 0 },
       executorStandingPolicyExecutor: { count: async () => 0 },
+      executorT3OrganizeTurn: { updateMany: async () => ({ count: 0 }) },
+      executorT3SessionFeed: { update: async ({ data }: { data: Record<string, unknown> }) => clearedFeed.push(data) },
       executor: {
         findUnique: async () => ({
           activeConnectionEpoch: 4n,
@@ -113,6 +116,7 @@ const claimPrisma = (machinePublicKey: string, challengeMatches: number) => {
           lastSeenAt: null,
           machinePublicKey,
           status,
+          t3SessionFeed: { key: 'old-lease', organizeId: 'old-command' },
         }),
         update: async ({ data }: { data: { status?: 'draining' | 'online' } }) => {
           executorUpdates.push(data)
@@ -131,6 +135,7 @@ const claimPrisma = (machinePublicKey: string, challengeMatches: number) => {
   return {
     client,
     executorUpdates,
+    clearedFeed,
     setStatus: (next: 'draining' | 'offline') => { status = next },
     updateManyCalls,
   }
@@ -138,7 +143,7 @@ const claimPrisma = (machinePublicKey: string, challengeMatches: number) => {
 
 test('daemon claim consumes exactly one stored challenge before advancing its fence', async () => {
   const keys = keyPair()
-  const { client, updateManyCalls } = claimPrisma(keys.publicKey, 1)
+  const { client, updateManyCalls, clearedFeed } = claimPrisma(keys.publicKey, 1)
   const challenge = 'server-challenge'
   const signature = sign(
     null,
@@ -152,6 +157,10 @@ test('daemon claim consumes exactly one stored challenge before advancing its fe
     await claimExecutorConnection(client, { challenge, executorId: 'executor-1', signature }),
     { connectionEpoch: '5', status: 'online' },
   )
+  assert.deepEqual(clearedFeed, [{
+    digest: null, ciphertext: null, organizeId: null, organizeExpiresAt: null,
+    organizeRequest: null, organizeResult: null,
+  }])
   assert.equal(updateManyCalls.length, 1)
   assert.equal((updateManyCalls[0].where as { consumedAt: null }).consumedAt, null)
 })

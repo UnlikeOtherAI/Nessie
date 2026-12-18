@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Add screenshots to new tickets on iPhone and iPad",
+  "changes": [
+    "Paste a screenshot into Description or choose Add image when creating a ticket.",
+    "On the web, Create waits for description images to finish uploading."
+  ]
+}

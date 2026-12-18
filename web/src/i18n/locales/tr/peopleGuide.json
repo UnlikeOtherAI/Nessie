@@ -70,7 +70,7 @@
     "invite": {
       "title": "Birini davet edin",
       "steps": [
-        "<strong>Kişi davet et</strong> düğmesine basın.",
+        "<strong>Kişi davet et</strong> düğmesine basın. Bir ajandan davet formunu açmasını da isteyebilirsiniz.",
         "<strong>Kuruluşunuzdan</strong> seçeneğini seçip bir ad arayın ya da <strong>E-postayla davet et</strong> seçeneğini seçip adresi girin.",
         "Seçiçinde bir existing üye içiçinde ekle them içiçinde this ekip, veya press <strong>Gönderin invitation</strong> içiçinde e-posta bir yeni person bir link içiçinde join."
       ],

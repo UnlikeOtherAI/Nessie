@@ -70,7 +70,7 @@
     "invite": {
       "title": "Inviter quelqu’un",
       "steps": [
-        "Appuyez sur <strong>Inviter des personnes</strong>.",
+        "Appuyez sur <strong>Inviter des personnes</strong>. Vous pouvez aussi demander à un agent d’ouvrir le formulaire d’invitation.",
         "Choisissez <strong>Depuis votre organisation</strong> puis recherchez un nom, ou choisissez <strong>Inviter par e-mail</strong> et saisissez l’adresse.",
         "Sélectionnez un membre existant pour l'ajouter à cette équipe, ou appuyez sur <strong>Send invitation</strong> pour envoyer par e-mail à une nouvelle personne un lien pour rejoindre."
       ],

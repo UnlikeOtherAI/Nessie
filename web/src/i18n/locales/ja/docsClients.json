@@ -375,7 +375,7 @@
   "tasks": {
     "title": "タスクでフォローアップを管理する",
     "text": [
-      "<strong>タスク</strong>には、チームがお客様に約束した対応の一覧が表示されます。例えば、金曜日に折り返す、見積書を送る、などです。個人や法人の記録から、<strong>次のステップ</strong>または<strong>フォローアップを追加</strong>で追加します。<strong>担当</strong>で絞り込み、<strong>表示</strong>で<strong>開く</strong>、<strong>期限切れ</strong>、<strong>履歴</strong>のいずれかを選びます。タスクを開き、<strong>完了にする</strong>を押すか、新しい日付を選ぶか、リマインダーを設定します。iPhoneでは、タスクリストを下に引くと更新できます。"
+      "<strong>タスク</strong>には、チームがお客様に約束した対応の一覧が表示されます。例えば、金曜日に折り返す、見積書を送る、などです。個人や法人の記録から、<strong>次のステップ</strong>または<strong>フォローアップを追加</strong>で追加します。<strong>担当</strong>で絞り込み、<strong>表示</strong>で<strong>開く</strong>、<strong>期限切れ</strong>、<strong>履歴</strong>のいずれかを選びます。タスクを開き、<strong>完了にする</strong>を押すか、新しい日付を選ぶか、リマインダーを設定します。iPhone と Androidでは、タスクリストを下に引くと更新できます。"
     ]
   },
   "tickets": {

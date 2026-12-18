@@ -266,5 +266,10 @@
       "V časti <strong>Náhľad promptu</strong> dole skontrolujte presnú Markdown tabuľku odovzdávanú vývojovým agentom tímu."
     ],
     "rules": "Predvoľby sú striktne obmedzené na zvolený tím. Tabuľku môže čítať každý člen; upravovať ju môžu len správcovia tímu. Tímom napísané texty sú uzavreté v spätných úvodzovkách ako dáta a nikdy neobchádzajú oprávnenia ani schvaľovanie."
+  },
+  "organize": {
+    "title": "Usporiadanie relácií T3 Code",
+    "text": "V časti Dev → Work → Všetky relácie programovania otvorte ⋯. Reláciu môžete pripnúť, odložiť, uzavrieť alebo archivovať. Skupiny môžu spájať relácie z viacerých počítačov. Reláciu môžete obnoviť z archívu. Ponuka je aj v relácii, úlohe a denníku. Hlavná relácia zostáva otvorená, kým sa na úlohe pracuje alebo sa kontroluje.",
+    "availability": "V ponuke úlohy a záznamu môžete reláciu uzavrieť, znovu otvoriť, zoskupiť, archivovať alebo obnoviť. Skupiny vlákien zapnete v T3 Code v Nastaveniach → Labs."
   }
 }

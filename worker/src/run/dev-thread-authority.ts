@@ -61,14 +61,17 @@ export const isManagerSetupTurn = async (ctx: BuiltinToolRuntimeContext, asker: 
     && isSetupTurn(ctx, live, asker)
 }
 
-async function verifiedTicket(ctx: BuiltinToolRuntimeContext, run: Awaited<ReturnType<typeof liveRun>>) {
+async function verifiedTicket(ctx: BuiltinToolRuntimeContext, run: Awaited<ReturnType<typeof liveRun>>,
+  organize = false) {
   if (!run?.ticketWork) return null
   const work = run.ticketWork
   const organizationId = ctx.actorContext.tenant.organizationId
   const teamId = devRunTeam(ctx)
-  if (work.status !== 'active' || work.endedAt || work.threadId !== run.threadId || work.agentId !== ctx.agentId
+  if ((!organize && (work.status !== 'active' || work.endedAt)) || work.threadId !== run.threadId || work.agentId !== ctx.agentId
     || work.organizationId !== organizationId || !await ctx.prisma.task.count({ where: {
       id: work.taskId, organizationId, projectId: work.projectId,
+      ...((work.status !== 'active' || work.endedAt)
+        && (work.endedAt || !['parked', 'waiting_machine'].includes(work.status)) ? { status: 'done' } : {}),
       project: { is: { deletedAt: null, ...projectInTeamWhere(teamId, null) } },
     } })) throw denied()
   if (run.agent.visibility === 'private' && !await resolvePrivateTicketWorkAuthority(ctx.prisma, {
@@ -217,7 +220,8 @@ export async function devReadinessEnvironments(ctx: BuiltinToolRuntimeContext,
     ? 'not_granted' as const : 'no_environment' as const }
 }
 
-export async function authorizeDevEnvironment(ctx: BuiltinToolRuntimeContext, environmentId: string, taskId?: string) {
+export async function authorizeDevEnvironment(ctx: BuiltinToolRuntimeContext, environmentId: string,
+  taskId?: string, organize = false) {
   const { prisma, consumedSources } = ctx
   if (!consumedSources || !isConsumedSourceSink(consumedSources)) throw denied()
   const teamId = devRunTeam(ctx)
@@ -228,10 +232,11 @@ export async function authorizeDevEnvironment(ctx: BuiltinToolRuntimeContext, en
   if (!instance || !run) throw denied()
   let projectId: string | null = null
   if (run.ticketWorkId) {
-    const work = await verifiedTicket(ctx, run)
+    const work = await verifiedTicket(ctx, run, organize)
     if (!work || (taskId && work.taskId !== taskId)) throw denied()
     projectId = work.projectId
   } else {
+    if (organize) throw denied()
     const asker = consumedSources.requester()
     if (ctx.agentKind !== 'personal_assistant' || run.agent.agentKind !== 'personal_assistant' || !run.agent.systemManaged
       || !ctx.run.interactive
@@ -262,8 +267,9 @@ export async function authorizeDevEnvironment(ctx: BuiltinToolRuntimeContext, en
     workId: run.ticketWorkId, triggerId: run.triggerId, organizationId, teamId, projectId }
 }
 
-export async function authorizeDevThread(ctx: BuiltinToolRuntimeContext, environmentId: string, taskId: string) {
-  const auth = await authorizeDevEnvironment(ctx, environmentId, taskId)
+export async function authorizeDevThread(ctx: BuiltinToolRuntimeContext, environmentId: string, taskId: string,
+  organize = false) {
+  const auth = await authorizeDevEnvironment(ctx, environmentId, taskId, organize)
   if (!auth.projectId) throw denied()
   return { ...auth, projectId: auth.projectId }
 }
