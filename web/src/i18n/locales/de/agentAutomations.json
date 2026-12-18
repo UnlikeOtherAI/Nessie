@@ -86,7 +86,7 @@
     "steps": [
       "Bitten Sie in Ihrer Unterhaltung mit dem <strong>Personal Assistant</strong>, Ihnen Bescheid zu geben, wenn etwas eintrifft. Zum Beispiel: „Sagen Sie mir Bescheid, sobald Montage zu den DDR5-Mustern antwortet, und übersetzen Sie die Antwort ins Englische.“",
       "Sagen Sie, von wem es kommen wird oder auf welchen Thread es antwortet. Ihr Assistent ermittelt die Adresse, eine ganze Domain wie @montage-tech.cn, den E-Mail-Thread oder den Slack-Kanal. Haben Sie mehr als ein Konto, fragt er, welches er beobachten soll.",
-      "Ihr Assistent bestätigt die Beobachtung und verlinkt sie. Wenn eine passende E-Mail oder Slack-Nachricht eintrifft, wacht er in derselben Unterhaltung auf, liest die Nachricht und erledigt, was Sie wollten. Stellt sich heraus, dass die Nachricht nicht die war, auf die Sie gewartet haben, schweigt er und beobachtet weiter."
+      "Ihr Assistent bestätigt die Beobachtung und verlinkt sie. Wenn eine passende E-Mail oder Slack-Nachricht eintrifft, wacht er auf, liest die Nachricht und erledigt, was Sie wollten. Stellt sich heraus, dass die Nachricht nicht die war, auf die Sie gewartet haben, schweigt er und beobachtet weiter."
     ],
     "items": [
       "<strong>Was er beobachten kann</strong> — die Gmail-, Outlook- und IMAP-Konten und den Slack, die Sie unter <strong>Verbundene Konten</strong> verbunden haben. Nessie-Räume und Kundenkanäle können noch nicht beobachtet werden.",

@@ -86,7 +86,7 @@
     "steps": [
       "În conversația dvs. cu <strong>Asistentul personal</strong>, cereți-i să vă spună când sosește ceva. De exemplu: „Spune-mi când Montage răspunde despre mostrele DDR5 și traduce-l în engleză.”",
       "Spuneți de la cine va veni sau la ce fir de discuție răspunde. Asistentul dvs. află adresa, un domeniu întreg, cum ar fi @montage-tech.cn, firul de e-mail sau canalul Slack. Dacă aveți mai multe conturi, vă întreabă pe care să-l urmărească.",
-      "Asistentul dvs. confirmă urmărirea și face trimitere la ea. Când sosește un e-mail sau un mesaj Slack care se potrivește, se trezește în aceeași conversație, citește mesajul și face ce ați cerut. Dacă mesajul nu este cel la care așteptați, nu spune nimic și continuă urmărirea."
+      "Asistentul dvs. confirmă urmărirea și face trimitere la ea. Când sosește un e-mail sau un mesaj Slack care se potrivește, se trezește, citește mesajul și face ce ați cerut. Dacă mesajul nu este cel la care așteptați, nu spune nimic și continuă urmărirea."
     ],
     "items": [
       "<strong>Ce poate urmări</strong> — conturile Gmail, Outlook și IMAP și Slack-ul pe care le-ați conectat în <strong>Conturi conectate</strong>. Camerele Nessie și canalele clienților nu pot fi urmărite încă.",

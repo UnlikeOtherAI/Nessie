@@ -86,7 +86,7 @@
     "steps": [
       "Na sua conversa com o <strong>Assistente Pessoal</strong>, peça-lhe que o avise quando algo chegar. Por exemplo: «Avise-me quando a Montage responder sobre as amostras de DDR5 e traduza a resposta para inglês.»",
       "Diga de quem vem ou a que fio responde. O seu assistente identifica o endereço, um domínio inteiro como @montage-tech.cn, o fio de email ou o canal do Slack. Se tiver mais do que uma conta, ele pergunta qual deve acompanhar.",
-      "O seu assistente confirma o acompanhamento e liga-o à página. Quando chegar um email ou uma mensagem do Slack correspondente, ele é ativado na mesma conversa, lê a mensagem e faz o que pediu. Se a mensagem não for a que estava à espera, não diz nada e continua a acompanhar."
+      "O seu assistente confirma o acompanhamento e liga-o à página. Quando chegar um email ou uma mensagem do Slack correspondente, ele é ativado, lê a mensagem e faz o que pediu. Se a mensagem não for a que estava à espera, não diz nada e continua a acompanhar."
     ],
     "items": [
       "<strong>O que pode acompanhar</strong> — as contas Gmail, Outlook e IMAP e o Slack que ligou em <strong>Contas ligadas</strong>. Salas do Nessie e canais de clientes ainda não podem ser acompanhados.",

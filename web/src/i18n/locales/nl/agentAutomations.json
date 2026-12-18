@@ -86,7 +86,7 @@
     "steps": [
       "Vraag in je gesprek met je <strong>Personal Assistant</strong> om een melding wanneer er iets binnenkomt. Bijvoorbeeld: „Laat het me weten wanneer Montage antwoordt over de DDR5-samples, en vertaal het naar het Engels.”",
       "Zeg van wie het komt of welke thread het beantwoordt. Je assistent zoekt het adres, een heel domein zoals @montage-tech.cn, de e-mailthread of het Slack-kanaal uit. Heb je meer dan één account, dan vraagt hij welke hij moet volgen.",
-      "Je assistent bevestigt de volging en verwijst ernaar. Wanneer een passende e-mail of Slack-bericht binnenkomt, wordt hij wakker in hetzelfde gesprek, leest het bericht en doet wat je vroeg. Blijkt het bericht niet het bericht te zijn waar je op wachtte, dan zegt hij niets en blijft hij volgen."
+      "Je assistent bevestigt de volging en verwijst ernaar. Wanneer een passende e-mail of Slack-bericht binnenkomt, wordt hij wakker, leest het bericht en doet wat je vroeg. Blijkt het bericht niet het bericht te zijn waar je op wachtte, dan zegt hij niets en blijft hij volgen."
     ],
     "items": [
       "<strong>Wat hij kan volgen</strong> — de Gmail-, Outlook- en IMAP-accounts en de Slack die je hebt verbonden onder <strong>Gekoppelde accounts</strong>. Nessie-kamers en klantkanalen kunnen nog niet worden gevolgd.",

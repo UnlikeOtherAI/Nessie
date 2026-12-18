@@ -86,7 +86,7 @@
     "steps": [
       "Fil-konversazzjoni tiegħek mal-<strong>Assistent Personali</strong>, itlobu jgħidlek meta jasal xi ħaġa. Pereżempju: “Għidli meta Montage iwieġeb dwar il-kampjuni tad-DDR5, u ittraduċih għall-Ingliż.”",
       "Għid min se jasal minnu jew liema thread jwieġeb. L-assistent tiegħek isib l-indirizz, dominju sħiħ bħal @montage-tech.cn, il-thread tal-email jew il-kanal tal-Slack. Jekk għandek aktar minn kont wieħed, jistaqsik liema wieħed għandu jsegwi.",
-      "L-assistent tiegħek jikkonferma l-monitoraġġ u jorbot għalih. Meta jasal email jew messaġġ tal-Slack li jaqbel, iqum fl-istess konversazzjoni, jaqra l-messaġġ u jagħmel dak li tlabt. Jekk il-messaġġ ma jkunx dak li kont qed tistenna, ma jgħid xejn u jkompli jimmonitorja."
+      "L-assistent tiegħek jikkonferma l-monitoraġġ u jorbot għalih. Meta jasal email jew messaġġ tal-Slack li jaqbel, iqum, jaqra l-messaġġ u jagħmel dak li tlabt. Jekk il-messaġġ ma jkunx dak li kont qed tistenna, ma jgħid xejn u jkompli jimmonitorja."
     ],
     "items": [
       "<strong>X’jista’ jimmonitorja</strong> — il-kontijiet Gmail, Outlook u IMAP u s-Slack li konnettejt taħt <strong>Kontijiet konnessi</strong>. Kmamar ta’ Nessie u kanali tal-klijenti ma jistgħux jiġu mmonitorjati għadhom.",

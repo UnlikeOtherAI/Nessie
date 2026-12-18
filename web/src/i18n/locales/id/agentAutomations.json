@@ -86,7 +86,7 @@
     "steps": [
       "Dalam percakapan <strong>Asisten Pribadi</strong> Anda, minta agar Anda diberi tahu saat sesuatu tiba. Misalnya: “Beri tahu saya saat Montage membalas tentang sampel DDR5, dan terjemahkan ke bahasa Inggris.”",
       "Sebutkan dari siapa pesan itu akan datang atau utas mana yang dibalasnya. Asisten Anda akan menentukan alamatnya, seluruh domain seperti @montage-tech.cn, utas email, atau kanal Slack. Jika Anda memiliki lebih dari satu akun, asisten akan bertanya akun mana yang harus dipantau.",
-      "Asisten Anda mengonfirmasi pemantauan dan menautkannya. Saat email atau pesan Slack yang cocok tiba, asisten akan aktif kembali dalam percakapan yang sama, membaca pesan itu, dan melakukan yang Anda minta. Jika pesan itu bukan yang Anda tunggu, asisten tidak akan berkata apa-apa dan tetap memantau."
+      "Asisten Anda mengonfirmasi pemantauan dan menautkannya. Saat email atau pesan Slack yang cocok tiba, asisten akan aktif kembali, membaca pesan itu, dan melakukan yang Anda minta. Jika pesan itu bukan yang Anda tunggu, asisten tidak akan berkata apa-apa dan tetap memantau."
     ],
     "items": [
       "<strong>Apa yang dapat dipantau</strong> — akun Gmail, Outlook, dan IMAP serta Slack yang Anda hubungkan di <strong>Akun terhubung</strong>. Ruang Nessie dan kanal pelanggan belum dapat dipantau.",

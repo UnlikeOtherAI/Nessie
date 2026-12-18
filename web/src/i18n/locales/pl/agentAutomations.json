@@ -86,7 +86,7 @@
     "steps": [
       "W rozmowie z <strong>Osobistym asystentem</strong> poproś go, by powiadomił cię, gdy coś nadejdzie. Na przykład: „Powiedz mi, kiedy Montage odpowie w sprawie próbek DDR5, i przetłumacz to na angielski.”",
       "Powiedz, od kogo to przyjdzie albo na który wątek odpowiada. Twój asystent ustali adres, całą domenę, na przykład @montage-tech.cn, wątek e-mailowy albo kanał Slack. Jeśli masz więcej niż jedno konto, zapyta, które ma obserwować.",
-      "Asystent potwierdzi obserwowanie i poda link do niego. Gdy przyjdzie pasujący e-mail lub wiadomość Slack, obudzi się w tej samej rozmowie, przeczyta wiadomość i zrobi to, o co prosiłeś. Jeśli okaże się, że to nie to, na co czekałeś, nic nie powie i będzie dalej obserwować."
+      "Asystent potwierdzi obserwowanie i poda link do niego. Gdy przyjdzie pasujący e-mail lub wiadomość Slack, obudzi się, przeczyta wiadomość i zrobi to, o co prosiłeś. Jeśli okaże się, że to nie to, na co czekałeś, nic nie powie i będzie dalej obserwować."
     ],
     "items": [
       "<strong>Co może obserwować</strong> — konta Gmail, Outlook i IMAP oraz Slacka, które połączyłeś w sekcji <strong>Połączone konta</strong>. Pokoi Nessie i kanałów klientów nie można jeszcze obserwować.",

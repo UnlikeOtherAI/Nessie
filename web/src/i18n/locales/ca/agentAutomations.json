@@ -86,7 +86,7 @@
     "steps": [
       "A la teva conversa amb l’<strong>Assistent personal</strong>, demana-li que t’avisi quan arribi alguna cosa. Per exemple: “Avisa’m quan Montage respongui sobre les mostres de DDR5 i tradueix-ho a l’anglès.”",
       "Digues de qui vindrà o a quin fil respon. L’assistent trobarà l’adreça, un domini sencer com @montage-tech.cn, el fil de correu o el canal de Slack. Si tens més d’un compte, et preguntarà quin vols que vigili.",
-      "L’assistent confirma el seguiment i n’enllaça la pàgina. Quan arribi un correu o un missatge de Slack que coincideixi, es despertarà en la mateixa conversa, llegirà el missatge i farà el que li has demanat. Si resulta que el missatge no és el que esperaves, no diu res i continua vigilant."
+      "L’assistent confirma el seguiment i n’enllaça la pàgina. Quan arribi un correu o un missatge de Slack que coincideixi, es despertarà, llegirà el missatge i farà el que li has demanat. Si resulta que el missatge no és el que esperaves, no diu res i continua vigilant."
     ],
     "items": [
       "<strong>Què pot vigilar</strong> — els comptes de Gmail, Outlook i IMAP i el Slack que has connectat a <strong>Comptes connectats</strong>. De moment no es poden vigilar les sales de Nessie ni els canals de clients.",

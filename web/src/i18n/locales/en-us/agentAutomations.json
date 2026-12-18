@@ -86,7 +86,7 @@
     "steps": [
       "In your <strong>Personal Assistant</strong> conversation, ask it to tell you when something arrives. For example: “Tell me when Montage replies about the DDR5 samples, and translate it into English.”",
       "Say who it will come from or which thread it answers. Your assistant works out the address, a whole domain such as @montage-tech.cn, the email thread or the Slack channel. If you have more than one account, it asks which one to watch.",
-      "Your assistant confirms the watch and links to it. When a matching email or Slack message arrives, it wakes in the same conversation, reads the message and does what you asked. If the message turns out not to be what you were waiting for, it says nothing and keeps watching."
+      "Your assistant confirms the watch and links to it. When a matching email or Slack message arrives, it wakes, reads the message and does what you asked. If the message turns out not to be what you were waiting for, it says nothing and keeps watching."
     ],
     "items": [
       "<strong>What it can watch</strong> — the Gmail, Outlook and IMAP accounts and the Slack you connected in <strong>Connected accounts</strong>. Nessie rooms and customer channels cannot be watched yet.",

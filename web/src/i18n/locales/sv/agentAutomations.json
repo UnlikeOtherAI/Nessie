@@ -86,7 +86,7 @@
     "steps": [
       "I konversationen med <strong>Din personliga assistent</strong> ber du den säga till när något kommer. Till exempel: ”Säg till när Montage svarar om DDR5-proverna och översätt det till engelska.”",
       "Säg vem det kommer från eller vilken tråd det svarar på. Din assistent tar reda på adressen, en hel domän som @montage-tech.cn, e-posttråden eller Slack-kanalen. Om du har fler än ett konto frågar den vilket som ska bevakas.",
-      "Din assistent bekräftar bevakningen och länkar till den. När ett matchande e-postmeddelande eller Slack-meddelande kommer väcks den i samma konversation, läser meddelandet och gör det du bad om. Visar det sig att meddelandet inte är det du väntade på förblir den tyst och fortsätter bevaka."
+      "Din assistent bekräftar bevakningen och länkar till den. När ett matchande e-postmeddelande eller Slack-meddelande kommer väcks den, läser meddelandet och gör det du bad om. Visar det sig att meddelandet inte är det du väntade på förblir den tyst och fortsätter bevaka."
     ],
     "items": [
       "<strong>Vad den kan bevaka</strong> — Gmail-, Outlook- och IMAP-konton och Slack som du anslutit under <strong>Anslutna konton</strong>. Nessie-rum och kundkanaler kan ännu inte bevakas.",

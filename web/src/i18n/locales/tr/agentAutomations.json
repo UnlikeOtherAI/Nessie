@@ -86,7 +86,7 @@
     "steps": [
       "<strong>Kişisel Asistan</strong> sohbetinizde, bir şey geldiğinde size haber vermesini isteyin. Örneğin: “Montage DDR5 örnekleriyle ilgili yanıt verdiğinde bana haber ver ve İngilizceye çevir.”",
       "Mesajın kimden geleceğini ya da hangi konuya yanıt verdiğini belirtin. Asistanınız adresi bulur; @montage-tech.cn gibi bir alan adının tamamını, e-posta konusunu ya da Slack kanalını. Birden fazla hesabınız varsa hangisinin izleneceğini sorar.",
-      "Asistanınız izlemeyi onaylar ve size bağlantısını verir. Eşleşen bir e-posta ya da Slack mesajı geldiğinde aynı sohbette uyanır, mesajı okur ve istediğinizi yapar. Mesajın beklediğiniz şey olmadığı anlaşılırsa sessiz kalır ve izlemeye devam eder."
+      "Asistanınız izlemeyi onaylar ve size bağlantısını verir. Eşleşen bir e-posta ya da Slack mesajı geldiğinde uyanır, mesajı okur ve istediğinizi yapar. Mesajın beklediğiniz şey olmadığı anlaşılırsa sessiz kalır ve izlemeye devam eder."
     ],
     "items": [
       "<strong>İzleyebildikleri</strong> — <strong>Bağlı hesaplar</strong> bölümünde bağladığınız Gmail, Outlook ve IMAP hesapları ile Slack. Nessie odaları ve müşteri kanalları henüz izlenemez.",

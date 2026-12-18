@@ -86,7 +86,7 @@
     "steps": [
       "Vo svojej konverzácii s <strong>Osobným asistentom</strong> ho požiadajte, aby vám dal vedieť, keď niečo príde. Napríklad: „Daj mi vedieť, keď Montage odpovie k vzorkám DDR5, a prelož to do angličtiny.“",
       "Povedzte, od koho to príde alebo na ktoré vlákno odpovedá. Váš asistent zistí adresu, celú doménu, napríklad @montage-tech.cn, e-mailové vlákno alebo kanál Slack. Ak máte viac účtov, opýta sa, ktorý má sledovať.",
-      "Váš asistent potvrdí sledovanie a odkáže naň. Keď príde zodpovedajúci e-mail alebo správa v Slacku, prebudí sa v tej istej konverzácii, prečíta správu a urobí, čo ste žiadali. Ak sa ukáže, že správa nie je tá, na ktorú čakáte, zostane ticho a ďalej sleduje."
+      "Váš asistent potvrdí sledovanie a odkáže naň. Keď príde zodpovedajúci e-mail alebo správa v Slacku, prebudí sa, prečíta správu a urobí, čo ste žiadali. Ak sa ukáže, že správa nie je tá, na ktorú čakáte, zostane ticho a ďalej sleduje."
     ],
     "items": [
       "<strong>Čo môže sledovať</strong> — účty Gmail, Outlook a IMAP a Slack, ktoré ste pripojili v časti <strong>Pripojené účty</strong>. Miestnosti Nessie a zákaznícke kanály sa zatiaľ sledovať nedajú.",

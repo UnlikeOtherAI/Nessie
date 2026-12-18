@@ -86,7 +86,7 @@
     "steps": [
       "I samtalen med din <strong>Personlige assistent</strong> ber du den si fra når noe kommer. For eksempel: «Si fra når Montage svarer om DDR5-prøvene, og oversett det til engelsk.»",
       "Si hvem det kommer fra, eller hvilken tråd det svarer på. Assistenten finner ut adressen, et helt domene som @montage-tech.cn, e-posttråden eller Slack-kanalen. Har du mer enn én konto, spør den hvilken du vil at den skal følge.",
-      "Assistenten bekrefter overvåkingen og lenker til den. Når en passende e-post eller Slack-melding kommer inn, våkner den i samme samtale, leser meldingen og gjør det du ba om. Viser det seg at meldingen ikke er det du ventet på, sier den ingenting og fortsetter å overvåke."
+      "Assistenten bekrefter overvåkingen og lenker til den. Når en passende e-post eller Slack-melding kommer inn, våkner den, leser meldingen og gjør det du ba om. Viser det seg at meldingen ikke er det du ventet på, sier den ingenting og fortsetter å overvåke."
     ],
     "items": [
       "<strong>Hva den kan overvåke</strong> — Gmail-, Outlook- og IMAP-kontoene og Slack-en du koblet til under <strong>Tilkoblede kontoer</strong>. Nessie-rom og kundekanaler kan ikke overvåkes ennå.",

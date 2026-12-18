@@ -86,7 +86,7 @@
     "steps": [
       "V pogovoru z <strong>Osebnim pomočnikom</strong> ga prosite, naj vas obvesti, ko nekaj prispe. Na primer: „Javi mi, ko Montage odgovori glede vzorcev DDR5, in ga prevedi v angleščino.“",
       "Povejte, od koga bo prišlo sporočilo ali na katero nit odgovarja. Vaš pomočnik sam ugotovi naslov, celo domeno, kot je @montage-tech.cn, e-poštno nit ali kanal Slack. Če imate več računov, vas vpraša, kateri naj spremlja.",
-      "Vaš pomočnik potrdi spremljanje in vam pošlje povezavo do njega. Ko prispe ustrezno e-poštno ali Slack sporočilo, se prebudi v istem pogovoru, sporočilo prebere in naredi, kar ste zahtevali. Če se izkaže, da sporočilo ni tisto, na kar čakate, molči in spremljanje nadaljuje."
+      "Vaš pomočnik potrdi spremljanje in vam pošlje povezavo do njega. Ko prispe ustrezno e-poštno ali Slack sporočilo, se prebudi, sporočilo prebere in naredi, kar ste zahtevali. Če se izkaže, da sporočilo ni tisto, na kar čakate, molči in spremljanje nadaljuje."
     ],
     "items": [
       "<strong>Kaj lahko spremlja</strong> — račune Gmail, Outlook in IMAP ter Slack, ki ste ga povezali v <strong>Povezanih računih</strong>. Nessiejevih sob in kanalov strank zaenkrat ni mogoče spremljati.",

@@ -86,7 +86,7 @@
     "steps": [
       "Nella tua conversazione con il tuo <strong>Assistente personale</strong>, chiedigli di avvisarti quando arriva qualcosa. Per esempio: «Avvisami quando Montage risponde sui campioni DDR5 e traducilo in inglese».",
       "Di’ da chi arriverà o a quale thread risponde. Il tuo assistente individua l’indirizzo, un intero dominio come @montage-tech.cn, il thread email o il canale Slack. Se hai più di un account, chiede quale tenere d’occhio.",
-      "Il tuo assistente conferma il monitoraggio e ti rimanda ad esso. Quando arriva un’email o un messaggio Slack corrispondente, si riattiva nella stessa conversazione, legge il messaggio e fa ciò che hai chiesto. Se il messaggio non è quello che aspettavi, non dice nulla e continua a monitorare."
+      "Il tuo assistente conferma il monitoraggio e ti rimanda ad esso. Quando arriva un’email o un messaggio Slack corrispondente, si riattiva, legge il messaggio e fa ciò che hai chiesto. Se il messaggio non è quello che aspettavi, non dice nulla e continua a monitorare."
     ],
     "items": [
       "<strong>Cosa può monitorare</strong> — gli account Gmail, Outlook e IMAP e lo Slack che hai collegato in <strong>Account collegati</strong>. Le stanze di Nessie e i canali dei clienti non possono ancora essere monitorati.",

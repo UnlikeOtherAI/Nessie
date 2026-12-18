@@ -86,7 +86,7 @@
     "steps": [
       "U razgovoru sa svojim <strong>Personal Assistant</strong>om zamolite ga da vas obavijesti kad nešto stigne. Na primjer: „Javi mi kad Montage odgovori o uzorcima DDR5 i prevedi to na engleski.“",
       "Recite od koga će stići ili na koju nit odgovara. Vaš asistent sam pronalazi adresu, cijelu domenu poput @montage-tech.cn, e-mail nit ili Slack kanal. Ako imate više računa, pita koji da prati.",
-      "Vaš asistent potvrđuje praćenje i povezuje ga. Kad stigne odgovarajuća e-poruka ili Slack poruka, probudi se u istom razgovoru, pročita poruku i učini ono što ste tražili. Ako poruka nije ona koju čekate, ne kaže ništa i nastavlja pratiti."
+      "Vaš asistent potvrđuje praćenje i povezuje ga. Kad stigne odgovarajuća e-poruka ili Slack poruka, probudi se, pročita poruku i učini ono što ste tražili. Ako poruka nije ona koju čekate, ne kaže ništa i nastavlja pratiti."
     ],
     "items": [
       "<strong>Što može pratiti</strong> — Gmail, Outlook i IMAP račune te Slack koji ste povezali u <strong>Povezani računi</strong>. Nessie sobe i kanali za kupce zasad se ne mogu pratiti.",

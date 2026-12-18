@@ -86,7 +86,7 @@
     "steps": [
       "A <strong>Személyi asszisztenssel</strong> folytatott beszélgetésben kérje meg, hogy szóljon, ha valami megérkezik. Például: „Szóljon nekem, amikor a Montage válaszol a DDR5-mintákkal kapcsolatban, és fordítsa le angolra.”",
       "Mondja meg, kitől érkezik, vagy melyik szálra válaszol. Asszisztense kitalálja a címet, egy teljes domaint, például @montage-tech.cn, az e-mail-szálat vagy a Slack-csatornát. Ha több fiókja van, megkérdezi, melyiket figyelje.",
-      "Asszisztense visszaigazolja a figyelést, és linket ad hozzá. Amikor megfelelő e-mail vagy Slack-üzenet érkezik, ugyanabban a beszélgetésben felébred, elolvassa az üzenetet, és elvégzi a kért feladatot. Ha az üzenet nem az, amire várt, nem szól semmit, és tovább figyel."
+      "Asszisztense visszaigazolja a figyelést, és linket ad hozzá. Amikor megfelelő e-mail vagy Slack-üzenet érkezik, felébred, elolvassa az üzenetet, és elvégzi a kért feladatot. Ha az üzenet nem az, amire várt, nem szól semmit, és tovább figyel."
     ],
     "items": [
       "<strong>Mit figyelhet</strong> — a Gmail-, Outlook- és IMAP-fiókokat, valamint a Slacket, amelyet a <strong>Csatlakoztatott fiókok</strong> alatt kapcsolt be. A Nessie-szobák és az ügyfélcsatornák egyelőre nem figyelhetők.",

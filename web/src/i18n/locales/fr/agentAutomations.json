@@ -86,7 +86,7 @@
     "steps": [
       "Dans votre conversation avec votre <strong>Assistant personnel</strong>, demandez-lui de vous prévenir quand quelque chose arrive. Par exemple : « Préviens-moi quand Montage répond au sujet des échantillons DDR5, et traduis la réponse en anglais. »",
       "Indiquez de qui cela viendra ou à quel fil cela répond. Votre assistant détermine l’adresse, un domaine entier comme @montage-tech.cn, le fil d’e-mails ou le canal Slack. Si vous avez plusieurs comptes, il vous demande lequel surveiller.",
-      "Votre assistant confirme la surveillance et vous donne un lien vers elle. Lorsqu’un e-mail ou un message Slack correspondant arrive, il se réveille dans la même conversation, lit le message et fait ce que vous avez demandé. Si le message n’est pas celui attendu, il ne dit rien et continue de surveiller."
+      "Votre assistant confirme la surveillance et vous donne un lien vers elle. Lorsqu’un e-mail ou un message Slack correspondant arrive, il se réveille, lit le message et fait ce que vous avez demandé. Si le message n’est pas celui attendu, il ne dit rien et continue de surveiller."
     ],
     "items": [
       "<strong>Ce qu’il peut surveiller</strong> — les comptes Gmail, Outlook et IMAP, ainsi que le Slack que vous avez connectés dans <strong>Comptes connectés</strong>. Les salons Nessie et les canaux clients ne peuvent pas encore être surveillés.",

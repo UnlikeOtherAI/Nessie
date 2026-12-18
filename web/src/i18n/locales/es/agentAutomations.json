@@ -86,7 +86,7 @@
     "steps": [
       "En tu conversación con <strong>Personal Assistant</strong>, pídele que te avise cuando llegue algo. Por ejemplo: “Avísame cuando Montage responda sobre las muestras de DDR5 y tradúcelo al inglés.”",
       "Dile de quién vendrá o a qué hilo responde. Tu asistente averigua la dirección, un dominio completo como @montage-tech.cn, el hilo de correo o el canal de Slack. Si tienes más de una cuenta, te pregunta cuál vigilar.",
-      "Tu asistente confirma la vigilancia y te enlaza a ella. Cuando llegue un correo o un mensaje de Slack que coincida, se despierta en la misma conversación, lee el mensaje y hace lo que pediste. Si el mensaje no es el que esperabas, no dice nada y sigue vigilando."
+      "Tu asistente confirma la vigilancia y te enlaza a ella. Cuando llegue un correo o un mensaje de Slack que coincida, se despierta, lee el mensaje y hace lo que pediste. Si el mensaje no es el que esperabas, no dice nada y sigue vigilando."
     ],
     "items": [
       "<strong>Qué puede vigilar</strong> — las cuentas de Gmail, Outlook e IMAP y el Slack que conectaste en <strong>Cuentas conectadas</strong>. Todavía no se pueden vigilar las salas de Nessie ni los canales de clientes.",

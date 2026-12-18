@@ -86,7 +86,7 @@
     "steps": [
       "Vestluses oma <strong>isikliku assistendiga</strong> palu tal teavitada, kui midagi saabub. Näiteks: „Teata mulle, kui Montage vastab DDR5 proovide kohta, ja tõlgi see inglise keelde.“",
       "Ütle, kellelt see tuleb või millisele lõimele see vastab. Assistent määrab aadressi, terve domeeni nagu @montage-tech.cn, e-kirjalõime või Slacki kanali. Kui sul on mitu kontot, küsib ta, millist jälgida.",
-      "Assistent kinnitab jälgimise ja lingib selle. Kui saabub vastav e-kiri või Slacki sõnum, ärkab ta samas vestluses, loeb sõnumi ja teeb, mida palusid. Kui sõnum ei olnud see, mida ootasid, ei ütle ta midagi ja jätkab jälgimist."
+      "Assistent kinnitab jälgimise ja lingib selle. Kui saabub vastav e-kiri või Slacki sõnum, ärkab ta, loeb sõnumi ja teeb, mida palusid. Kui sõnum ei olnud see, mida ootasid, ei ütle ta midagi ja jätkab jälgimist."
     ],
     "items": [
       "<strong>Mida ta saab jälgida</strong> — Gmaili, Outlooki ja IMAP-kontosid ning Slacki, mille ühendasid jaotises <strong>Ühendatud kontod</strong>. Nessie ruume ja kliendikanaleid ei saa veel jälgida.",
