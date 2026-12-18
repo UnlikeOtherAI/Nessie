@@ -83,9 +83,11 @@ something.
   menu row, the example report and Back, verify, the agreement page, a new
   project and a reload, the security rows among the team's own project in the
   Projects menu, a finding, where the preview stops, the gate for a colleague
-  who is not verified, and no security project for somebody new. It starts a
-  disposable PostgreSQL through Docker and needs the API's and the worker's
-  packages built; pictures go to `~/.nessie/testing/deep-test-shell`.
+  who is not verified, and no security project for somebody new. At every
+  pictured state it also checks that nothing of DeepTest reaches past the
+  screen's right edge, which is how a too-wide control cuts a phone page off.
+  It starts a disposable PostgreSQL through Docker and needs the API's and the
+  worker's packages built; pictures go to `~/.nessie/testing/deep-test-shell`.
 - `test/projects-menu-model.test.ts` covers the security rows in the Projects
   menu; `test/project-avatar.test.ts` the warning triangle;
   `test/navigation-surfaces-total.test.ts` and `test/route-code-splitting.test.ts`
