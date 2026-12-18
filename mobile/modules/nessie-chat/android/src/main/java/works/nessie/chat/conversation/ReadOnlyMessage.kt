@@ -20,11 +20,12 @@ internal fun ReadOnlyMessage(session: PageSession, message: JSONObject, replies:
         text = when {
             restricted -> null
             deleted -> copy("Message deleted")
-            else -> message.text("content").ifEmpty { message.text("body").ifEmpty { message.text("text") } }
+            else -> null
         },
         note = if (!restricted && !deleted && message.text("editedAt").isNotEmpty()) copy("(edited)") else null,
     ) {
         if (!restricted && !deleted) {
+            TranscriptText(session, message.text("content").ifEmpty { message.text("body").ifEmpty { message.text("text") } })
             if (message.optInt("attachmentCount") > 0) ConversationMessageFiles(session, message)
             val count = message.optInt("replyCount")
             if (replies != null && count > 0) {

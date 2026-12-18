@@ -205,7 +205,12 @@ internal fun ConversationTranscript(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val rows = listOfNotNull(state.parent) + state.rows
-    val people = rows.asSequence().filter { !it.optBoolean("restricted") && it.text("deletedAt").isEmpty() }
+    val authors = rows.filter { !it.optBoolean("restricted") && it.text("deletedAt").isEmpty() }
+    val hasMentions = authors.any { it.optJSONObject("metadata")?.has("mentions") == true }
+    val directory = readPage(route.channel to hasMentions, actions.version) {
+        if (hasMentions) session.page("/api/v1/identity/users").rows("data") else emptyList()
+    }
+    val people = directory.value.orEmpty().associateBy { it.id } + authors.asSequence()
         .mapNotNull { it.optJSONObject("author") }.filter { it.id.isNotEmpty() }.associateBy { it.id }
     val latest = state.rows.lastOrNull { !it.optBoolean("requiresConfirmation") }
     val target = session.uri.getQueryParameter("message")
@@ -332,8 +337,10 @@ internal fun ConversationTranscript(
         pending?.let { attempt ->
             item("pending") {
                 NessieMessageRow(copy("You"), "", { NessieAvatar(copy("You")) },
-                    text = attempt.text("content"), state = if (draft.sending) NessieMessageState.Sending
-                    else NessieMessageState.Failed(copy("conversation.couldNotSendMessage")))
+                    state = if (draft.sending) NessieMessageState.Sending
+                    else NessieMessageState.Failed(copy("conversation.couldNotSendMessage"))) {
+                    TranscriptText(session, attempt.text("content"))
+                }
             }
         }
         runs.forEach { (id, data) ->

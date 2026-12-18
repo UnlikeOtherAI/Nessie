@@ -76,10 +76,11 @@ private class ExampleTeam(private val clients: ExampleClients, private val ticke
     private val room = """{"id":"room","name":"print-studio","scope":"standalone","type":"public",
         "defaultThreadId":"proof","viewerIsMember":true,"viewerCanPost":true}"""
     private val parent = JSONObject("""{"id":"one","role":"user","content":"Are the proofs ready?",
-        "createdAt":"2026-12-18T09:30:00Z","replyCount":1,"attachmentCount":0,
+        "createdAt":"2026-12-18T09:30:00Z","replyCount":1,"unreadReplyCount":1,"attachmentCount":0,
+        "replyParticipantIds":["sam"],"reactions":[{"emoji":"👍","userId":"alex"}],
         "author":{"id":"alex","displayName":"Alex Morgan"}}""")
     private val messages = mutableListOf(parent)
-    private val replies = mutableListOf(JSONObject("""{"id":"two","role":"user","content":"Ready to print.",
+    private val replies = mutableListOf(JSONObject("""{"id":"two","role":"user","content":"Ready to print.\n~~~\nA4\n~~~\n[See tasks](/comms/tasks)",
         "createdAt":"2026-12-18T10:20:00Z","attachmentCount":0,"rootMessageId":"one",
         "author":{"id":"sam","displayName":"Sam Lee"}}"""))
     private var unread = true

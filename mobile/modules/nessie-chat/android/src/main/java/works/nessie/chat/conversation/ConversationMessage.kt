@@ -37,7 +37,7 @@ internal fun ConversationMessage(
     }
     val agent = agents.firstOrNull { it.id == message.text("agentId") }
     val author = message.obj("author")
-    val name = author.conversationLabel().ifEmpty { agent?.conversationLabel().orEmpty() }
+    val name = if (message.optBoolean("restricted")) t("Member") else author.conversationLabel().ifEmpty { agent?.conversationLabel().orEmpty() }
         .ifEmpty { t(if (role == "assistant") "Assistant" else "Member") }
     val ticketCard = conversationTicketCanDelete(channel, message)
     val mine = message.text("userId") == session.route.user || author.id == session.route.user
@@ -74,14 +74,17 @@ internal fun ConversationMessage(
         text = when {
             message.optBoolean("restricted") -> t("Restricted message")
             !readable -> t("Message deleted")
-            conversationCardsReplaceText(message) -> null
-            else -> message.text("content").ifEmpty { null }
+            else -> null
         },
-        tag = if (role == "assistant" && channel.text("type") != "dm") t("agent") else null,
+        tag = if (readable && role == "assistant" && channel.text("type") != "dm") t("agent") else null,
         note = if (readable && message.text("editedAt").isNotEmpty()) t("(edited)") else null,
         isHighlighted = highlight, menu = menu, onAuthor = if (readable) ({ showAuthor = true }) else null,
     ) {
         if (readable) {
+            if (!conversationCardsReplaceText(message)) {
+                TranscriptText(session, message.text("content"))
+                TranscriptMentions(session, route, message, agents, people)
+            }
             ConversationCards(session, message, route.channel, route.thread, onRefresh)
             val broadcast = message.obj("metadata").obj("replyBroadcast").text("rootMessageId")
             if (route.root.isEmpty() && broadcast.isNotEmpty()) NessieReplySummary(t("from a thread"), {
@@ -126,8 +129,7 @@ internal fun ConversationRun(
     var steering by remember(id) { mutableStateOf(false) }
     var input by remember(id) { mutableStateOf("") }
     val canSteer = data.text("steeringRequesterUserId") == session.route.user
-    NessieMessageRow(name, "", { NessieAvatar(name, icon = NessieIconName.Bot, shape = NessieAvatarShape.Tile) },
-        text = data.text("content").ifEmpty { data.text("thinking").ifEmpty { copy("Thinking…") } },
+    NessieMessageRow(name, "", { TranscriptAvatar(session, name, agent, true, "") },
         menu = if (!canSteer) emptyList() else listOf(listOf(
             NessieMenuItem(copy("conversation.steer"), onClick = { steering = true }),
             NessieMenuItem(copy("Pause"), onClick = {
@@ -136,7 +138,9 @@ internal fun ConversationRun(
             NessieMenuItem(copy("Stop"), onClick = {
                 actions.submit(id, copy("Try again")) { session.post("$base/cancel", JSONObject()) }
             }),
-        )))
+        ))) {
+        TranscriptText(session, data.text("content").ifEmpty { data.text("thinking").ifEmpty { copy("Thinking…") } })
+    }
     NessieSheet(copy("conversation.steer"), steering, { steering = false },
         confirm = NessieSheetAction(copy("Send"), enabled = input.isNotBlank(), isLoading = actions.busy != null) {
             actions.submit(id, copy("Try again")) {
