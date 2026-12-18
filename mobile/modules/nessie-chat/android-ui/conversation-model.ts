@@ -5,6 +5,8 @@ export const record = (value: unknown): ChatRecord =>
 export const records = (value: unknown): ChatRecord[] => Array.isArray(value) ? value.map(record) : []
 export const string = (value: unknown): string => typeof value === 'string' ? value : ''
 export const number = (value: unknown): number => typeof value === 'number' && Number.isFinite(value) ? value : 0
+export const isChatId = (value: unknown): value is string =>
+  typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)
 export const label = (value: ChatRecord): string =>
   [value.displayName, value.name, value.label, value.title].map(string).find(Boolean) ?? ''
 
@@ -37,9 +39,10 @@ export function transcriptPath(thread: string, root?: string, cursor?: string) {
 
 export function refreshesNativeTranscript(name: string, envelope: unknown, channelId: string, threadId: string) {
   if (name === 'connected' || name === 'realtime.gap') return true
-  if (name !== 'message.new' && name !== 'message.reply' && name !== 'message.reply.meta') return false
   const data = record(record(envelope).data)
-  return data.channelId === channelId && data.threadId === threadId
+  return ['message.new', 'message.reply', 'message.reply.meta', 'message.updated',
+    'message.deleted', 'message.disclosure.changed'].includes(name)
+    && (data.channelId === undefined || data.channelId === channelId) && data.threadId === threadId
 }
 
 const sortKey = (message: ChatRecord) => `${string(message.createdAt)}\u0000${string(message.id)}`
@@ -67,10 +70,22 @@ export const messageRoot = (message: ChatRecord) => string(message.rootMessageId
 export const roomThreadPath = (channelId: string, threadId: string, rootId?: string) =>
   `/channels/${channelId}/threads/${threadId}${rootId ? `/replies/${rootId}` : ''}`
 
-export function messageCommands(message: ChatRecord, channel: ChatRecord, userId: string, root?: string) {
+/** Mirrors TicketWorkStartedSchema.strict() without pulling the server schema barrel into Metro. */
+export function canDeleteTicketWorkCard(message: ChatRecord, channel: ChatRecord, dmAgentId?: string) {
+  const marker = record(record(message.metadata).ticketWorkStarted)
+  return Boolean(dmAgentId && channel.type === 'dm' && !channel.isGroupDm && channel.viewerCanPost !== false
+    && channel.viewerIsMember !== false && message.role === 'assistant' && !message.rootMessageId
+    && (!message.agentId || message.agentId === dmAgentId) && readableMessage(message)
+    && Object.keys(marker).length === 3 && marker.schemaVersion === 1
+    && isChatId(marker.workId) && isChatId(marker.taskId))
+}
+
+export function messageCommands(message: ChatRecord, channel: ChatRecord, userId: string, root?: string,
+  dmAgentId?: string) {
   const readable = readableMessage(message) && message.role !== 'system'
   const canPost = channel.viewerCanPost !== false
   const ownMessage = message.role === 'user' && (message.userId === userId || record(message.author).id === userId)
+  const ticketWorkCard = canDeleteTicketWorkCard(message, channel, dmAgentId)
   return {
     readable,
     reply: readable && canPost && !root && !message.requiresConfirmation,
@@ -78,7 +93,8 @@ export function messageCommands(message: ChatRecord, channel: ChatRecord, userId
     copyText: readable && Boolean(string(message.content)),
     markUnread: readable && channel.viewerIsMember !== false,
     edit: readable && canPost && ownMessage && !message.requiresConfirmation,
-    delete: readable && canPost && ownMessage,
+    delete: (readable && canPost && ownMessage) || ticketWorkCard,
+    ticketWorkCard,
     thought: readable ? string(record(message.metadata).postedByRunId) : '',
   }
 }

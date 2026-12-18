@@ -1,4 +1,5 @@
 import { chatMentionIds, createChatMentionMatcher } from '@nessie/schemas/chat-mentions'
+import { NessieNotice, NessiePageMargin, NessieSheet } from '@nessie/mobile-ui'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { ConversationStack } from '../catalogue.generated'
@@ -10,6 +11,7 @@ import { chatMedia, composerDraftKey } from './ConversationDraft'
 import { ChatButton, ChatEmojiPicker, ChatSheet, ChatTextInput, type ConversationPalette, InlineChatMarkdown,
   MessageAttachments } from './ConversationMedia'
 import { ThoughtLog } from './ThoughtLog'
+import type { ConversationActivity } from './conversation-activity'
 import { canComposeMessage, type ChatRecord, label, messageCommands, messageRoot, number, record, records,
   roomThreadPath, string } from './conversation-model'
 import { useChatForeground } from './foreground'
@@ -20,7 +22,8 @@ import { describeError, type ThoughtEntry, useTranscript } from './useTranscript
 type Props = {
   api: ChatSession; channel: ChatRecord; threadId: string; rootId?: string;
   palette: ConversationPalette; action: (id: string, value?: string) => void;
-  agents: readonly ChatRecord[]; people: readonly ChatRecord[]; inline?: boolean; openSections?: () => void
+  agents: readonly ChatRecord[]; people: readonly ChatRecord[]; inline?: boolean; roomTabs?: boolean
+  dmAgentId?: string; revision?: number; onActivity?: ConversationActivity
 }
 
 type MessagePanel = { kind: 'actions' | 'reaction' | 'edit' | 'delete'; id: string }
@@ -35,7 +38,8 @@ export function AndroidConversation(props: Props) {
   return <Transcript key={JSON.stringify([api.owner, channel.id, threadId, rootId])} {...props} />
 }
 
-function Transcript({ api, channel, threadId, rootId, palette, action, agents, people, inline, openSections }: Props) {
+function Transcript({ api, channel, threadId, rootId, palette, action, agents, people, inline, roomTabs,
+  dmAgentId, revision, onActivity }: Props) {
   const focused = useChatForeground()
   const [shownPanel, setPanel] = useState<MessagePanel | null>(null)
   const panel = focused ? shownPanel : null
@@ -51,14 +55,15 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
   const fallback = chatText(palette, 'Try again')
   const {
     rows, parent, cursor, loaded, runs, error, setError, refresh, loadEarlier, loadingEarlier, replaceMessage,
-  } = useTranscript(api, channelId, threadId, rootId, focused, !inline, channel.viewerIsMember !== false, fallback)
+  } = useTranscript(api, channelId, threadId, rootId, focused, !inline, channel.viewerIsMember !== false,
+    fallback, onActivity)
   useEffect(() => { if (!focused) setPanel(null) }, [focused])
   const path = `/api/v1/messaging/threads/${threadId}`
   const draftKey = composerDraftKey(channelId, threadId, rootId)
   const displayed = rows.filter(row => row.id !== parent?.id)
   if (parent) displayed.unshift(parent)
   const message = panel && panel.kind !== 'thought' ? displayed.find(row => row.id === panel.id) : undefined
-  const commands = message ? messageCommands(message, channel, api.userId, rootId) : undefined
+  const commands = message ? messageCommands(message, channel, api.userId, rootId, dmAgentId) : undefined
   const navigate = (destination: string) => action('navigate', destination)
   const matchMention = useMemo(() => createChatMentionMatcher([
     ...people.filter(person => !person.deactivatedAt).map(person =>
@@ -132,7 +137,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
 
   const renderRow = (row: ChatRecord) => {
     const id = string(row.id)
-    const access = messageCommands(row, channel, api.userId, rootId)
+    const access = messageCommands(row, channel, api.userId, rootId, dmAgentId)
     if (row.role === 'system') {
       if (row.restricted === true || row.deletedAt != null) return null
       const work = record(record(row.metadata).ticketWorkEvent)
@@ -188,6 +193,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
                 }}
                 onMention={userId => { void openMention(userId) }} /> : null}
               <AndroidChatCards session={api} channel={channel} message={row} palette={palette} navigate={navigate}
+                dmAgentId={dmAgentId} revision={revision}
                 presentMessage={descriptor => action('present-message', descriptor)}
                 renderMarkdown={text => <InlineChatMarkdown text={text} palette={palette} />} />
               {row.attachmentCount !== 0 ? <MessageAttachments api={api} messageId={id} palette={palette}
@@ -249,9 +255,9 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
   </>
 
   const slots = {
-    tabs: rootId ? null : <View style={[styles.sections, { borderBottomColor: palette.divider }]}>
-      <ChatButton palette={palette} label={chatText(palette, openSections ? 'Messages' : 'Files')}
-        onPress={openSections ?? (() => navigate(`/channels/${channelId}?tab=files`))} />
+    tabs: rootId || roomTabs ? null : <View style={[styles.sections, { borderBottomColor: palette.divider }]}>
+      <ChatButton palette={palette} label={chatText(palette, 'Files')}
+        onPress={() => navigate(`/channels/${channelId}?tab=files`)} />
     </View>,
     transcript: inline ? transcript : <ScrollView ref={scroll} style={styles.fill} keyboardShouldPersistTaps="handled"
       maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
@@ -267,6 +273,10 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
       focused={focused} report={setError} /> : null,
   }
   const messageLink = message && commands?.readable ? api.messageLink(channelId, message) : null
+  const confirmDelete = () => {
+    if (panel?.kind !== 'delete' || !commands?.delete) return
+    void messageMutation(() => api.request(`${path}/messages/${panel.id}`, 'DELETE'), true)
+  }
   return <View style={[inline ? undefined : styles.fill, { backgroundColor: palette.surface }]}>
     {ConversationStack.map(slot => <Fragment key={slot}>{slots[slot]}</Fragment>)}
     {panel?.kind === 'actions' && message && commands?.readable ? <ChatSheet palette={palette}
@@ -309,13 +319,20 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
         void messageMutation(() => api.request(`${path}/messages/${panel.id}`, 'PATCH', { content: edit }), true)
       }} />
     </ChatSheet> : null}
-    {panel?.kind === 'delete' && commands?.delete ? <ChatSheet palette={palette} title={chatText(palette, 'Delete message?')}
+    {panel?.kind === 'delete' && commands?.ticketWorkCard ? <NessieSheet isPresented
+      title={chatText(palette, 'Delete message?')} onClose={() => setPanel(null)}
+      confirm={{ title: chatText(palette, 'Delete'), isLoading: panelBusy, onPress: confirmDelete }}>
+      <NessiePageMargin>
+        <NessieNotice tone="warning" message={chatText(palette,
+          'Deleting this card stops news about this ticket in your chat with this agent; the agent keeps working on it. This cannot be undone.')} />
+        {panelError ? <NessieNotice tone="danger" message={panelError} /> : null}
+      </NessiePageMargin>
+    </NessieSheet> : panel?.kind === 'delete' && commands?.delete ? <ChatSheet palette={palette}
+      title={chatText(palette, 'Delete message?')}
       close={() => setPanel(null)} closeLabel={chatText(palette, 'Cancel')} busy={panelBusy}>
       {panelError ? <Text accessibilityRole="alert" style={{ color: palette.danger }}>{panelError}</Text> : null}
       <ChatButton palette={palette} label={chatText(palette, 'Delete message')} tone="danger"
-        disabled={panelBusy} onPress={() => {
-        void messageMutation(() => api.request(`${path}/messages/${panel.id}`, 'DELETE'), true)
-      }} />
+        disabled={panelBusy} onPress={confirmDelete} />
     </ChatSheet> : null}
   </View>
 }

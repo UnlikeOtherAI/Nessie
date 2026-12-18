@@ -1,6 +1,12 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
+import { NessieConversationRow, NessieErrorState, NessieSpinner } from '@nessie/mobile-ui'
 import type { BasicChatSurface, IntegrationChatResult, IntegrationUiCard } from '@nessie/schemas/chat-cards'
+import { conversationRow } from './agent-conversations'
+import { roomThreadPath } from './conversation-model'
+import type { ConversationPlace } from './conversation-move'
+import { useChatForeground } from './foreground'
+import { useConversationRecord } from './useConversationActivity'
 import { AndroidAgentCard } from './AndroidAgentCard'
 import { CardButton, CardPanel, CardText, WebCardButton, cardStyles, openCardLink } from './CardControls'
 import { cardTheme, type CardSemanticColor, type CardTheme } from './card-theme'
@@ -13,15 +19,18 @@ type ChatCardsProps = {
   palette: CardPalette
   channel: CardRecord
   message: CardRecord
+  dmAgentId?: string
+  revision?: number
   navigate: (path: string) => void
   presentMessage: (target: string) => void
   renderMarkdown?: (text: string) => ReactNode
 }
 
 export function AndroidChatCards({ session, palette: publisherPalette, channel, message, navigate, presentMessage,
-  renderMarkdown }: ChatCardsProps) {
+  renderMarkdown, dmAgentId, revision }: ChatCardsProps) {
   const palette = useMemo(() => cardTheme(publisherPalette), [publisherPalette])
-  const presentation = useMemo(() => messageCardPresentation(message), [message])
+  const presentation = useMemo(() => messageCardPresentation(message, channel.id, dmAgentId),
+    [message, channel.id, dmAgentId])
   if (!presentation) return null
   const { cardId, components, needsWeb, results } = presentation
   if (!needsWeb && !components?.length) return null
@@ -29,6 +38,10 @@ export function AndroidChatCards({ session, palette: publisherPalette, channel, 
   const openInWeb = target ? () => presentMessage(target) : undefined
   return <View style={cardStyles.column}>
     {components?.map(component => {
+      if (component === 'Conversation' && presentation.reference) {
+        return <ConversationReference key={presentation.reference.threadId} session={session}
+          place={presentation.reference} revision={revision} palette={publisherPalette} navigate={navigate} />
+      }
       if (component === 'AgentCard' && cardId) {
         return <AndroidAgentCard key={session.generation + '/' + cardId} session={session} cardId={cardId}
           palette={palette} message={message} navigate={navigate}
@@ -43,6 +56,18 @@ export function AndroidChatCards({ session, palette: publisherPalette, channel, 
     })}
     {needsWeb ? <WebCardButton palette={palette} open={openInWeb} /> : null}
   </View>
+}
+
+function ConversationReference({ place, session, palette, navigate, revision = 0 }:
+  Pick<ChatCardsProps, 'session' | 'palette' | 'navigate' | 'revision'> & { place: ConversationPlace }) {
+  const active = useChatForeground()
+  const { item, retry } = useConversationRecord(session, place.agentId, place.channelId, place.threadId,
+    active, revision)
+  if (item === undefined) return <NessieSpinner />
+  if (!item) return <NessieErrorState layout="inline" message={chatText(palette, 'Conversation unavailable')}
+    onRetry={retry} />
+  return <NessieConversationRow {...conversationRow(item, palette)}
+    onPress={() => navigate(roomThreadPath(place.channelId, place.threadId))} />
 }
 
 function BasicResult({ surface, palette }: { surface: BasicChatSurface; palette: CardTheme }) {

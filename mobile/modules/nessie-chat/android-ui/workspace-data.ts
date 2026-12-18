@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { parseDevRoute, type DevRoute } from './dev/devRoutes'
 import { canonicalizeInboxAddress, parseInboxRoute, type ParsedInboxRoute } from './mail/mailRoutes'
 import type { ChatSession } from './session'
+import { roomLocation, type RoomTab } from './conversation-sections'
 
 import { label, record, records, string as text, type ChatRecord } from './conversation-model'
 
@@ -21,10 +22,9 @@ export type WorkspaceLocation =
   | { kind: 'dev'; route: DevRoute }
   | { kind: 'creation'; form: 'channel' | 'project' | 'message' }
   | { kind: 'files' | 'info' | 'search'; channelId: string }
-  | { kind: 'room'; channelId: string; threadId?: string; rootId?: string }
+  | { kind: 'room'; channelId: string; threadId?: string; rootId?: string; tab?: RoomTab }
 
 const uuid = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
-const room = new RegExp('^/channels/(' + uuid + ')(?:/threads/(' + uuid + ')(?:/replies/(' + uuid + '))?)?/?$', 'i')
 const inspection = new RegExp('^/channels/(' + uuid + ')/(files|info|search)/?$', 'i')
 
 export function workspaceLocation(path: string): WorkspaceLocation {
@@ -43,9 +43,8 @@ export function workspaceLocation(path: string): WorkspaceLocation {
   if (inboxRoute) {
     return { kind: 'inbox', route: inboxRoute, rawPath: canonicalizeInboxAddress(path) }
   }
-  const match = room.exec(path)
-  if (match) return { kind: 'room', channelId: match[1]!.toLowerCase(),
-    threadId: match[2]?.toLowerCase(), rootId: match[3]?.toLowerCase() }
+  const match = roomLocation(path)
+  if (match) return match
   const section = inspection.exec(path)
   if (section) return {
     kind: section[2]!.toLowerCase() as 'files' | 'info' | 'search', channelId: section[1]!.toLowerCase(),
@@ -61,7 +60,8 @@ export async function readDirectory(
   api: Pick<ChatSession, 'get' | 'userId' | 'teamId' | 'organizationId'>, problemLabel: string,
 ): Promise<Directory> {
   const [identity, channels, agents, personal, people] = await Promise.all([
-    api.get('/api/auth/me'), api.get('/api/v1/messaging/channels'), api.get('/api/v1/agents'), api.get('/api/v1/messaging/personal-assistant'),
+    api.get('/api/auth/me'), api.get('/api/v1/messaging/channels'), api.get('/api/v1/agents?scope=all'),
+    api.get('/api/v1/messaging/personal-assistant'),
     api.get('/api/v1/identity/users').catch(() => []),
   ])
   const me = record(identity)
@@ -70,18 +70,39 @@ export async function readDirectory(
     || context.organizationId !== api.organizationId) throw new Error(problemLabel)
   const assistant = record(personal)
   const agent = record(assistant.agent)
+  const home = record(assistant.channel)
+  const rooms = records(channels)
   const roster = records(agents)
+  // A separately resolved assistant can have a home outside the ordinary channel listing.
+  if (home.id && home.viewerIsMember === true && !rooms.some(room => room.id === home.id)) rooms.push(home)
   return {
-    me, channels: records(channels), assistant, people: records(people),
+    me, channels: rooms, assistant, people: records(people),
     agents: agent.id && !roster.some(item => item.id === agent.id) ? [...roster, agent] : roster,
   }
 }
 
 export function roomAgent(directory: Directory, channel: ChatRecord): ChatRecord | undefined {
+  if (channel.type !== 'dm' || channel.isGroupDm || !channel.id || channel.dmUserId || channel.otherUserId
+    || channel.viewerIsMember === false || channel.archivedAt || channel.deletedAt) return
+  const kind = text(channel.systemChannelType)
+  if (kind && kind !== 'personal_assistant' && kind !== 'system_agent') return
+  const viewer = byId(record(directory.me.user))
+  const members = records(channel.members)
+  if (members.length > 1 || members.some(member => (text(member.userId) || byId(member)) !== viewer)) return
+  // The selected team's directory is authoritative. A system DM's storage team may be hidden.
   const personal = record(directory.assistant.agent)
-  if (personal.id && record(directory.assistant.channel).id === channel.id) return personal
-  if (channel.type !== 'dm' || channel.isGroupDm) return
-  return directory.agents.find(agent => Array.isArray(agent.channelIds) && agent.channelIds.includes(channel.id))
+  const personalRoom = record(directory.assistant.channel).id === channel.id
+  if (kind === 'personal_assistant' && (!personalRoom || !personal.id)) return
+  const matches = new Map<string, ChatRecord>()
+  for (const agent of directory.agents) {
+    if (!agent.id || agent.deletedAt) continue
+    const bound = Array.isArray(agent.channelIds) && agent.channelIds.includes(channel.id)
+    if (bound || agent.homeChannelId === channel.id) {
+      matches.set(byId(agent), agent)
+    }
+  }
+  if (personalRoom && personal.id) matches.set(byId(personal), personal)
+  return matches.size === 1 ? matches.values().next().value : undefined
 }
 
 export function roomPerson(directory: Directory, channel: ChatRecord): ChatRecord | undefined {

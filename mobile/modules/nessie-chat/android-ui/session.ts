@@ -1,6 +1,9 @@
 import { DEV_SECTIONS } from './dev/devRoutes'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { nativeChatApiOrigin } from '../../../src/lib/native-chat-origin'
+import { sectionModel } from './conversation-sections'
+import { chatHttpError } from './chat-http-error'
+import { MoveArrival } from './conversation-move'
 
 type Grant = Record<string, string>
 type Row = Record<string, unknown>
@@ -17,6 +20,7 @@ const transport = requireOptionalNativeModule<Transport>('NessieAndroidChat')
 const sessions = new Map<string, ChatSession>()
 let sessionTokens = new WeakMap<ChatSession, string>()
 let drafts = new Map<string, unknown>()
+let arrival = new MoveArrival()
 let currentScope = ''
 let nextCall = 0
 let revision = 0
@@ -31,11 +35,6 @@ function readJson(text?: string): unknown {
 function rows(value: unknown): Row[] {
   return Array.isArray(value) ? value.filter((v): v is Row => v !== null && typeof v === 'object') : []
 }
-function sectionModel(wire: string | undefined, path: string) {
-  const value = readJson(wire)
-  return value && typeof value === 'object' && 'id' in value && value.id === path && 'controls' in value
-    && Array.isArray(value.controls) ? value : null
-}
 export class ChatSession {
   readonly owner: string
   readonly path: string
@@ -45,6 +44,7 @@ export class ChatSession {
   readonly generation: string
   readonly teams: Row[]
   readonly drafts: Map<string, unknown>
+  readonly moveArrival = arrival
   readonly origin: string
   readonly messageLinkEntry?: string
   private avatars = new Map<string, string>()
@@ -62,7 +62,7 @@ export class ChatSession {
     this.organizationId = grant.organizationId
     this.teamId = grant.teamId
     this.teams = rows(readJson(grant.teams))
-    this.sections = sectionModel(grant.sections, this.path)
+    this.sections = sectionModel(readJson(grant.sections), this.path)
     this.messageLinkEntry = grant.messageLinkEntry
     this.origin = origin
     this.drafts = draftStore
@@ -99,12 +99,12 @@ export class ChatSession {
     } catch (error) {
       if (sessions.get(this.owner) === this && error && typeof error === 'object' && 'code' in error
         && error.code === 'HTTP_401') this.authorizationFailed?.()
-      throw error
+      throw chatHttpError(error)
     }
   }
   async page(path: string, method = 'GET', body?: unknown) {
     const wire = await this.perform({
-      kind: 'json', path, method, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      kind: 'json', path, method, errorDetail: '1', ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     })
     return wire ? JSON.parse(wire) : null
   }
@@ -218,8 +218,11 @@ function retire(owner: string) {
   transport?.retire(owner)
   if (!owner) {
     sessions.forEach(s => s.clearAvatars())
+    arrival.clear()
+    arrival = new MoveArrival()
     sessions.clear(); sessionTokens = new WeakMap(); drafts.clear(); drafts = new Map(); currentScope = ''
   } else {
+    arrival.retire(owner)
     const existing = sessions.get(owner)
     existing?.clearAvatars()
     if (existing) sessionTokens.delete(existing)
@@ -239,7 +242,7 @@ export const androidChatModule = transport && {
     if (existing && existing.path !== grant.path) return
     transport.admit(grant, origin)
     if (existing) {
-      existing.sections = sectionModel(grant.sections, grant.path)
+      existing.sections = sectionModel(readJson(grant.sections), grant.path)
       sessionTokens.set(existing, grant.token)
     } else {
       const created = new ChatSession(grant, origin, drafts)
