@@ -2,7 +2,8 @@ import { buildChannelMessagePath } from '@nessie/schemas'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
-  isAndroidNativePage, nativeClientsSections, nativeStackForm, readNativeShellInfo, supportsNativeChat, supportsNativeClientsStack,
+  isAndroidNativePage, nativeClientsSections, nativeStackForm, readNativeShellInfo,
+  supportsNativeChat, supportsNativeClientsStack,
   supportsAndroidPages, supportsConversationSections, supportsNativeDevStack,
 } from '../../lib/native-shell'
 import type { ChannelPanel } from '../../lib/interface/catalogue.generated'
@@ -94,7 +95,8 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
       window.removeEventListener('nessie:native-chat-ready', publish)
       scope.signal.removeEventListener('abort', clear)
     }
-  }, [scope, location.key, address, depth, kind, parent, preview, clientsAvailable, clientsStack, apiOrigin, stackForm, androidPages])
+  }, [scope, location.key, address, depth, kind, parent, preview, clientsAvailable, clientsStack,
+    apiOrigin, stackForm, androidPages])
   useLayoutEffect(() => () => {
     if (supportsNativeChat() || supportsNativeClientsStack()) post({ retireScope: scope.generation })
   }, [scope])
@@ -108,7 +110,8 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   path: string; close?: () => void; logout?: () => void; onConfirm?: () => void; openAccountInWeb?: () => void
 }) {
   const shell = useNativeShellInfo()
-  const { token, me, refreshAccessToken, refreshSession, sessionMode, listSignedInAccounts, switchAccount } = useAuthSession()
+  const { token, me, refreshAccessToken, refreshSession, sessionMode,
+    listSignedInAccounts, switchAccount } = useAuthSession()
   const { toggleFocusMode, updating } = useFocusMode()
   const open = useOpenRoute()
   const navigation = usePhoneNavigation()
@@ -137,19 +140,22 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     ? routeStateObj.highlightMessageId : undefined
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
-  const current = useRef({ sections, open, close, logout, onConfirm, refreshAccessToken, refreshSession, navigation, routeKey,
+  const current = useRef({ sections, open, close, logout, onConfirm, refreshAccessToken, refreshSession,
+    navigation, routeKey,
     routeAddress, routeState: location.state, locationKey: location.key, token, openAccountInWeb,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
   useLayoutEffect(() => {
-    current.current = { sections, open, close, logout, onConfirm, refreshAccessToken, refreshSession, navigation, routeKey,
+    current.current = { sections, open, close, logout, onConfirm, refreshAccessToken, refreshSession,
+      navigation, routeKey,
       routeAddress, routeState: location.state, locationKey: location.key, token, openAccountInWeb,
-    listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
+      listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
   })
   const userId = me?.user.id, teamId = me?.context.teamId, organizationId = me?.context.organizationId
   const sendToken = useRef<((token: string) => void) | undefined>(undefined)
   const signedIn = Boolean(token)
   const splitStack = useNativeSplitStack()
-  const canShowNative = isAndroidNativePage(path) || isNativeClientsRoute(path) || isNativeDevRoute(path) || supportsNativeChat()
+  const canShowNative = isAndroidNativePage(path) || isNativeClientsRoute(path) || isNativeDevRoute(path)
+    || supportsNativeChat()
   useLayoutEffect(() => {
     // Only the detail is covered in split layout. Keep the list's publishers active during rotation.
     if (splitStack || home || !signedIn || !canShowNative || !scope.key
@@ -161,7 +167,8 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   useLayoutEffect(() => {
     if (!scope.key || !userId || !teamId || !organizationId || !signedIn) return
     const clients = isNativeClientsRoute(path)
-    const canAdmit = () => supportsNativeChat() || isAndroidNativePage(path) || isNativeClientsRoute(path) || isNativeDevRoute(path)
+    const canAdmit = () => supportsNativeChat() || isAndroidNativePage(path) || isNativeClientsRoute(path)
+      || isNativeDevRoute(path)
     if (scope.key !== teamContentKey({ apiOrigin: getBaseUrl() || window.location.origin, userId,
       organizationId, teamId }) || !canAdmit()) return
     const apiOrigin = readNativeShellInfo()?.chatApiOrigin

@@ -87,7 +87,8 @@ export async function dispatchWorkflowAgent(input: Input): Promise<WorkflowNodeR
       authorizerOrigin: actor.actionContext.authorizerOrigin,
     })
     const { runId } = await startAgentRun(tx, {
-      actorContext, agentId, channelId, messageId, organizationId, threadId, purpose: node.title, workflow: input.workflow,
+      actorContext, agentId, channelId, messageId, organizationId, threadId,
+      purpose: node.title, workflow: input.workflow,
     })
     return { state: 'waiting', outcome: 'agent_running', output: { runId } }
   })

@@ -6,7 +6,8 @@ import {
   workflowCommands as commands, WorkflowBindingV2Schema, WorkflowGraphV2SaveSchema, WorkflowGraphV2Schema,
   WorkflowTicketPlanSchema,
   WorkflowToolV2Schema,
-  workflowSteps, workflowOrder, workflowStarters, matchesWorkflowTrigger, resolveWorkflowBinding, resolveWorkflowModels, type WorkflowCommandName, type AuthorizedActionContext,
+  workflowSteps, workflowOrder, workflowStarters, matchesWorkflowTrigger, resolveWorkflowBinding,
+  resolveWorkflowModels, type WorkflowCommandName, type AuthorizedActionContext,
   type WorkflowCursor, type WorkflowGraphV2,
 } from '@nessie/schemas'
 import { workflowModelContext } from './workflow-v2-models.js'
@@ -87,7 +88,8 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
     switch (key) {
       case 'workflow_schema_get': return workflowSchemaParameters(commands.workflow_validate.schema.shape).properties.graph
       case 'workflow_capabilities_list': return { schemaVersion: 2, canManage: viewer.isOrganizationAdmin,
-        commands: Object.keys(commands).filter(k => viewer.isOrganizationAdmin || memberWorkflowRead(k as WorkflowCommandName)),
+        commands: Object.keys(commands)
+          .filter(k => viewer.isOrganizationAdmin || memberWorkflowRead(k as WorkflowCommandName)),
         starters: viewer.isOrganizationAdmin ? workflowStarters : [] }
       case 'workflow_validate': return check(WorkflowGraphV2SaveSchema.parse(commands[key].schema.parse(args).graph))
       case 'workflow_list': {
@@ -185,7 +187,8 @@ export async function workflowCommand(db: PrismaClient, actor: AuthorizedActionC
             labels: [...(b.selector.labels ?? []), ...(a.selector.labels ?? [])] }
           resolveWorkflowBinding([b, next], conflictFacts)
         }
-        const created = await tx.workflowBinding.create({ data: { installationId: item.id, selector: json(a.selector) } })
+        const created = await tx.workflowBinding.create({
+          data: { installationId: item.id, selector: json(a.selector) } })
         if (!a.selector.trigger || a.selector.trigger.kind === 'schedule') {
           const crons = new Set(WorkflowGraphV2Schema.parse(item.revision.graph).nodes.flatMap(n =>
             n.type === 'trigger' && n.trigger.kind === 'schedule' &&

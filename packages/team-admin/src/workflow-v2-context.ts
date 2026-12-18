@@ -62,7 +62,8 @@ export async function readWorkflowTicket(db: Prisma.TransactionClient, actor: Au
     where: { taskId: ticketId, removedAt: null }, select: { id: true, filename: true },
   })
   const units = await db.workUnit.findMany({
-    where: { run: { taskId: ticketId, revision: { definition: { teamId: viewer.teamId, organizationId: viewer.organizationId } } } },
+    where: { run: { taskId: ticketId,
+      revision: { definition: { teamId: viewer.teamId, organizationId: viewer.organizationId } } } },
     select: { id: true, repository: true, branch: true, generation: true, pullRequest: true, evidence: true,
       writers: { orderBy: { createdAt: 'desc' }, select: { id: true, sessionId: true, prNumber: true, prHead: true, releasedAt: true } } },
   })
@@ -80,15 +81,19 @@ export async function readWorkflowTicket(db: Prisma.TransactionClient, actor: Au
     checklist: fenceWorkflowData(data.checklist), evals: fenceWorkflowData(data.evals),
     // The ticket grants access to the relationship, never to a private page's contents.
     documents: fenceWorkflowData(data.documentLinks),
-    attachments: fenceWorkflowData(attachments), dependencies, workUnits: units.map(u => ({ id: u.id, repository: u.repository, branch: u.branch, generation: u.generation })),
+    attachments: fenceWorkflowData(attachments), dependencies,
+    workUnits: units.map(u => ({ id: u.id, repository: u.repository, branch: u.branch, generation: u.generation })),
     sessions: units.flatMap(u => u.writers.map(w => w.sessionId).filter(Boolean)),
-    pullRequests: units.flatMap(u => u.writers.filter(w => w.prNumber).map(w => ({ number: w.prNumber, headSha: w.prHead }))),
+    pullRequests: units.flatMap(u => u.writers.filter(w => w.prNumber)
+      .map(w => ({ number: w.prNumber, headSha: w.prHead }))),
     revision: data.updatedAt.toISOString(), observedAt: new Date().toISOString(),
   }
   const evidence = (Array.isArray(unit?.evidence) ? unit.evidence : []) as Array<Record<string, unknown>>
   const staging = evidence.find(e => e?.environment === 'staging' && typeof e.versionSha === 'string' &&
-    e.repo === unit?.repository && e.generation === unit?.generation && e.workUnit === unit?.id && e.headSha === active?.prHead)
-  const current = { staging: staging ? { versionSha: staging.versionSha } : null, workUnit: unit?.id, session: active?.sessionId, repository: unit?.repository,
+    e.repo === unit?.repository && e.generation === unit?.generation && e.workUnit === unit?.id
+      && e.headSha === active?.prHead)
+  const current = { staging: staging ? { versionSha: staging.versionSha } : null,
+    workUnit: unit?.id, session: active?.sessionId, repository: unit?.repository,
     branch: unit?.branch, pullRequest: active?.prNumber, headSha: active?.prHead }
   return { ticket, current }
 }
