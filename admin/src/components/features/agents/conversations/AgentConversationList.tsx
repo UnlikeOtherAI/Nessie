@@ -29,8 +29,11 @@ import { useAgentCommunications } from '../../../../facades/agents/communication
 import {
   useAgentConversationRows, type ConversationListShape, type WorkFold, type WorkFoldKind,
 } from '../../../../facades/agents/conversations/useAgentConversationRows'
-import { conversationListState } from '../../../../facades/agents/conversations/conversation-list-state'
+import {
+  conversationListState, joinedSource, splitHalfSlot, splitListState,
+} from '../../../../facades/agents/conversations/conversation-list-state'
 import { AgentCommunicationRow } from './AgentCommunicationRow'
+import { ConversationHalfNote } from './ConversationHalfNote'
 import {
   AgentOngoingConversations, COLUMN_HEADING_CLASS, COLUMN_MORE_CLASS,
 } from './AgentOngoingConversations'
@@ -189,19 +192,33 @@ export const AgentConversationList = ({
     enabled: withExchanges, pageSize, search,
   })
   const exchangeRows = withExchanges ? communications.items : []
-  // Each part is its own query — chats, Ongoing, exchanges and the Activity
-  // page's folds: the list is loading, failed or empty only as all of them
-  // together are, searching or not.
-  const state = conversationListState([
-    { isPending: query.isPending, isError: query.isError, hasNextPage: query.hasNextPage,
-      rowCount: conversations.length },
-    ...(ongoing ? [{ isPending: ongoing.query.isPending, isError: ongoing.query.isError,
-      hasNextPage: ongoing.query.hasNextPage, rowCount: ongoing.rows.length }] : []),
-    ...(withExchanges ? [{ isPending: communications.isPending, isError: communications.isError,
+  // Each part is its own query — chats, exchanges and the Activity page's
+  // folds: the list is loading, failed or empty only as all of them together
+  // are, searching or not. An agent DM's Ongoing and its chats are two halves
+  // that stand on their own, as in Tree (`splitListState`): a half loading or
+  // failed keeps a loading row or its own retry note where its rows go, and
+  // the other half is drawn. There a half fails only with no answer yet; a
+  // refetch error keeps its last page.
+  const chats = joinedSource([
+    { isPending: query.isPending, isError: ongoing ? query.isLoadingError : query.isError,
+      hasNextPage: query.hasNextPage, rowCount: conversations.length },
+    ...(withExchanges ? [{ isPending: communications.isPending,
+      isError: ongoing ? communications.isLoadingError : communications.isError,
       hasNextPage: communications.hasNextPage, rowCount: exchangeRows.length }] : []),
+  ])
+  const ongoingHalf = ongoing ? { isPending: ongoing.query.isPending, isError: ongoing.query.isLoadingError,
+    hasNextPage: ongoing.query.hasNextPage, rowCount: ongoing.rows.length } : null
+  const state = ongoingHalf ? splitListState([ongoingHalf, chats]) : conversationListState([
+    chats,
     ...folds.map((fold) => ({ isPending: fold.query.isPending, isError: fold.query.isError,
       hasNextPage: fold.query.hasNextPage, rowCount: fold.rows.length })),
   ])
+  const ongoingSlot = ongoingHalf ? splitHalfSlot(ongoingHalf) : 'rows'
+  const chatsSlot = ongoingHalf ? splitHalfSlot(chats) : 'rows'
+  const retryChats = () => {
+    void query.refetch()
+    if (withExchanges) void communications.refetch()
+  }
 
   if (state === 'pending') {
     return <Skeleton className="p-3" count={3} variant="list" />
@@ -216,9 +233,8 @@ export const AgentConversationList = ({
             <button
               className="admin-button admin-button-secondary admin-button-compact"
               onClick={() => {
-                void query.refetch()
+                retryChats()
                 if (ongoing) void ongoing.query.refetch()
-                if (withExchanges) void communications.refetch()
                 for (const fold of folds) void fold.query.refetch()
               }}
               type="button"
@@ -231,7 +247,8 @@ export const AgentConversationList = ({
     )
   }
 
-  if (state === 'empty') {
+  // An empty half beside a failed one is not an empty list: the failed half's note stands.
+  if (state === 'empty' && ongoingSlot !== 'failed' && chatsSlot !== 'failed') {
     return (
       <p className="px-3 py-6 text-center text-sm text-[color:var(--tx3)]">
         {searching ? t('list.noMatches') : ticketsOnly ? t('list.noTicketWork') : t('list.empty')}
@@ -425,20 +442,28 @@ export const AgentConversationList = ({
     )
   }
 
-  const chatsMore = query.hasNextPage || (withExchanges && communications.hasNextPage)
+  const chatsMore = chatsSlot === 'rows' && (query.hasNextPage || (withExchanges && communications.hasNextPage))
+  const ongoingShown = ongoing !== null && ongoingSlot === 'rows' && ongoing.rows.length > 0
   return (
     <div className="flex select-none flex-col">
-      {ongoing ? (
+      {ongoing && ongoingSlot === 'rows' ? (
         <AgentOngoingConversations activeThreadId={activeThreadId} ongoing={ongoing} renderRow={renderRow} />
       ) : null}
+      {ongoing && ongoingSlot !== 'rows' ? (
+        <ConversationHalfNote onRetry={() => void ongoing.query.refetch()} slot={ongoingSlot}
+          testId="agent-conversation-ongoing-note" />
+      ) : null}
       {/* Under Ongoing the chats are named too, so neither reads as part of the other. */}
-      {ongoing && ongoing.rows.length > 0 && (ordinary.length > 0 || chatsMore) ? (
+      {ongoingShown && (chatsSlot !== 'rows' || ordinary.length > 0 || chatsMore) ? (
         <p aria-hidden className={COLUMN_HEADING_CLASS}>{t('list.chats')}</p>
       ) : null}
-      <div aria-label={ongoing && ongoing.rows.length > 0 ? t('list.chats') : undefined} className="flex flex-col"
-        role="list">
-        {ordinary.map((row) => row.render())}
-      </div>
+      {chatsSlot === 'rows' ? (
+        <div aria-label={ongoingShown ? t('list.chats') : undefined} className="flex flex-col" role="list">
+          {ordinary.map((row) => row.render())}
+        </div>
+      ) : (
+        <ConversationHalfNote onRetry={retryChats} slot={chatsSlot} testId="agent-conversation-chats-note" />
+      )}
       {folds.map(renderFold)}
       {chatsMore ? (
         // The column's pager is one more quiet row, muted like a chat app's

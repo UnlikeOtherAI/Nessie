@@ -39,6 +39,26 @@ export const splitListState = (halves: readonly ListSource[]): 'pending' | 'erro
 }
 
 /**
+ * Several queries read as one source: an agent DM's chats and its exchanges
+ * with other agents are one half of its list. The source loads while any of
+ * them loads, fails when any fails, and is empty only when all are.
+ */
+export const joinedSource = (sources: readonly ListSource[]): ListSource => ({
+  hasNextPage: sources.some((source) => source.hasNextPage),
+  isError: sources.some((source) => source.isError),
+  isPending: sources.some((source) => source.isPending),
+  rowCount: sources.reduce((total, source) => total + source.rowCount, 0),
+})
+
+/**
+ * What one half of a split list draws where its rows go once the list is
+ * drawn (`splitListState`): a loading row while it has not answered, its own
+ * retry note when it failed with nothing to show, otherwise its rows.
+ */
+export const splitHalfSlot = (half: ListSource): 'rows' | 'loading' | 'failed' =>
+  half.isPending ? 'loading' : half.isError ? 'failed' : 'rows'
+
+/**
  * Whether a room or browse list may show the previous list's rows while its
  * own first page loads: only the same list under another page size or search.
  * A room key names its room at [4] and its half of a DM (`bound`) at [7]; a

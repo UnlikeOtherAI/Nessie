@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 
-import { conversationListState, sameConversationList, splitListState, type ListSource }
+import {
+  conversationListState, joinedSource, sameConversationList, splitHalfSlot, splitListState, type ListSource,
+}
   from '../src/facades/agents/conversations/conversation-list-state'
 import { agentKeys } from '../src/facades/agents/keys'
 
@@ -49,6 +52,38 @@ describe('an agent DM drawn in two halves, Ongoing and the chats', () => {
     assert.equal(splitListState([pending, loaded(2)]), 'ready')
     assert.equal(splitListState([loaded(0), pending]), 'ready', 'the loading half may yet bring rows')
     assert.equal(splitListState([pending, failed]), 'ready', 'the failed half\u2019s note beside the loading row')
+  })
+})
+
+describe('Classic\u2019s agent DM column, drawn in the same two halves', () => {
+  const failed: ListSource = { ...loaded(0), isError: true }
+  const pending: ListSource = { ...loaded(0), isPending: true }
+
+  it('keeps the chats that loaded while Ongoing loads or failed, and the reverse', () => {
+    // Before, one state over both halves: a loading or failed Ongoing hid every chat.
+    const chats = joinedSource([loaded(4), loaded(1)])
+    assert.equal(splitListState([pending, chats]), 'ready')
+    assert.equal(splitHalfSlot(pending), 'loading')
+    assert.equal(splitHalfSlot(chats), 'rows')
+    assert.equal(splitListState([failed, chats]), 'ready')
+    assert.equal(splitHalfSlot(failed), 'failed')
+    assert.equal(splitListState([loaded(2), joinedSource([failed, loaded(0)])]), 'ready')
+    assert.equal(splitHalfSlot(joinedSource([failed, loaded(0)])), 'failed')
+  })
+
+  it('reads the chats and the exchanges as one half', () => {
+    assert.deepEqual(joinedSource([loaded(3), loaded(2, true)]),
+      { isPending: false, isError: false, hasNextPage: true, rowCount: 5 })
+    assert.equal(joinedSource([loaded(3), pending]).isPending, true)
+    assert.equal(joinedSource([loaded(3), failed]).isError, true)
+  })
+
+  it('is what the column draws, with a note in place of a half that has no rows to show', () => {
+    const list = readFileSync(new URL(
+      '../src/components/features/agents/conversations/AgentConversationList.tsx', import.meta.url), 'utf8')
+    assert.match(list, /ongoingHalf \? splitListState\(\[ongoingHalf, chats\]\)/)
+    assert.match(list, /<ConversationHalfNote onRetry=\{retryChats\} slot=\{chatsSlot\}/)
+    assert.match(list, /slot=\{ongoingSlot\}/)
   })
 })
 
