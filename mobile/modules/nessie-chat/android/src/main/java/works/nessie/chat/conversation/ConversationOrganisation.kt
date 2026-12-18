@@ -23,6 +23,17 @@ internal fun conversationSourceTitle(copy: PageCopy, kind: String, fallback: Str
         else -> fallback
     }
 
+internal fun conversationSourceIcon(kind: String) = when (kind) {
+    "schedule" -> NessieIconName.CalendarClock
+    "event" -> NessieIconName.Zap
+    "project" -> NessieIconName.Checklist
+    "workflow" -> NessieIconName.Automations
+    "crm_watches" -> NessieIconName.Eye
+    "newsletter_subscribers" -> NessieIconName.Newsletter
+    "manual" -> NessieIconName.Play
+    else -> null
+}
+
 @Composable
 internal fun conversationOrganisationRevision(session: PageSession, channel: String, enabled: Boolean): Int {
     var revision by remember(session.route.owner, channel) { mutableIntStateOf(0) }
@@ -70,7 +81,7 @@ internal fun ConversationTicketThreads(
     session: PageSession, route: ConversationRoute, agent: String, project: String, revision: Int,
 ) {
     ConversationSummaryList(session, route, agent, revision, "conversation.tickets",
-        filters = listOf("work" to "ticket", "projectId" to project), restrictToRoom = false)
+        filters = listOf("work" to "ticket", "projectId" to project), restrictToRoom = false, emptyKey = "No conversations yet")
 }
 
 @Composable
@@ -91,8 +102,8 @@ internal fun ConversationSummaryList(
     val args = filters + listOf("channelId" to route.channel.takeIf { restrictToRoom }.orEmpty(), "limit" to "15")
     val path = conversationQuery(base, *args.toTypedArray())
     var shown by remember(path) { mutableIntStateOf(display) }
-    var extra by remember(path, revision) { mutableStateOf(emptyList<JSONObject>()) }
-    var next by remember(path, revision) { mutableStateOf<String?>(null) }
+    var extra by remember(path, revision, LocalGrantRevision.current) { mutableStateOf(emptyList<JSONObject>()) }
+    var next by remember(path, revision, LocalGrantRevision.current) { mutableStateOf<String?>(null) }
     val read = readPage(path, revision + actions.version) { session.page(path) }
     val rows = (read.value?.rows("data").orEmpty() + extra).distinctBy { it.id }
     if (emptyKey == null && rows.isEmpty() && !read.loading && !read.failed) return
@@ -105,16 +116,7 @@ internal fun ConversationSummaryList(
             val label = conversationTitle(copy, row).ifEmpty { copy("Conversation") }
             val kind = row.obj("source").text("kind")
             val source = conversationSourceTitle(copy, kind)
-            val icon = when (kind) {
-                "schedule" -> NessieIconName.CalendarClock
-                "event" -> NessieIconName.Zap
-                "project" -> NessieIconName.Checklist
-                "workflow" -> NessieIconName.Automations
-                "crm_watches" -> NessieIconName.Eye
-                "newsletter_subscribers" -> NessieIconName.Newsletter
-                "manual" -> NessieIconName.Play
-                else -> null
-            }
+            val icon = conversationSourceIcon(kind)
             val unread = row.optInt("unreadCount").coerceAtLeast(0)
             NessieConversationRow(label, preview = row.text("lastMessagePreview").ifBlank { null },
                 time = copy.date(row.text("lastActivityAt")).ifEmpty { null },

@@ -8,7 +8,7 @@ import works.nessie.ui.*
 @Composable
 internal fun ConversationPanel(
     session: PageSession, route: ConversationRoute, channel: JSONObject, agent: JSONObject?,
-    agents: List<JSONObject>, tab: String, move: ConversationMove?,
+    agents: List<JSONObject>, tab: String, move: ConversationMove?, access: TriggerAccess?,
 ) {
     val actions = rememberActions()
     val t = session.copy
@@ -17,7 +17,7 @@ internal fun ConversationPanel(
         "files" -> ConversationMedia(session, route, false)
         "agents" -> ConversationAgents(session, route, channel, agents, channel.optBoolean("viewerCanManage"), actions)
         "automations" -> ConversationAutomations(session, route, actions)
-        "triggers" -> agent?.let { ConversationTriggers(session, route, it, actions, move) }
+        "triggers" -> if (agent != null && access != null) ConversationTriggers(session, route, agent, actions, move, access)
         "to-dos" -> agent?.let { ConversationTodos(session, it, actions) }
     }
 }
@@ -36,6 +36,10 @@ internal fun ConversationAgents(
         NessieListRow(agent.conversationLabel(), subtitle = agent.text("description"),
             accessory = NessieRowAccessory.Chevron, onClick = { selected = agent })
     }
+    if (linked.isEmpty() && channel.rows("personalAssistantPresences").isEmpty()) {
+        NessieEmptyState(t("No agents are bound to this channel yet."))
+    }
+    NessieLink(t("Create agent"), { session.open("/admin/agents/new") })
     channel.rows("personalAssistantPresences").forEach { presence ->
         NessieListRow(presence.conversationLabel().ifEmpty { t("Personal Assistant") })
     }
@@ -177,55 +181,5 @@ private fun ConversationTodos(session: PageSession, agent: JSONObject, actions: 
         }) {
         NessieFormField(t("Title")) { NessieTextField(name, { name = it }, t("Title")) }
         NessieFormField(t("Steps")) { NessieTextArea(steps, { steps = it }, t("Steps")) }
-    }
-}
-
-@Composable
-private fun ConversationTriggers(
-    session: PageSession, route: ConversationRoute, agent: JSONObject, actions: PageActions, move: ConversationMove?,
-) {
-    val t = session.copy
-    val path = "/api/v1/workflows/agents/${segment(agent.id)}/triggers?state=live"
-    val read = readPage(path, actions.version) { session.page(path).rows("data") }
-    ConversationReadStatus(session, read, actions)
-    if (move?.offered == true) NessieButton(t("conversation.moveUpdates"), move.send, enabled = !move.busy)
-    read.value.orEmpty().filter {
-        route.thread.isEmpty() || it.text("targetThreadId") == route.thread
-    }.forEach { trigger ->
-        val status = trigger.text("status")
-        val base = "/api/v1/workflows/triggers/${segment(trigger.id)}"
-        NessieListRow(trigger.conversationLabel().ifEmpty { trigger.text("type") }, subtitle = status)
-        if (status in setOf("active", "paused", "error")) {
-            val pause = status == "active"
-            NessieButton(t(if (pause) "Pause" else "Resume"), {
-                actions.submit(trigger.id, t("Try again")) {
-                    session.post(base + if (pause) "/pause" else "/resume", JSONObject())
-                    actions.refresh()
-                }
-            }, enabled = actions.busy == null)
-        }
-    }
-}
-
-@Composable
-internal fun ConversationAutomations(session: PageSession, route: ConversationRoute, actions: PageActions) {
-    val t = session.copy
-    val base = "/api/v1/workflows/workflow-installations"
-    val read = readPage(base to route.channel, actions.version) {
-        session.page(conversationQuery(base, "channelId" to route.channel, "limit" to "100")).rows("data")
-    }
-    ConversationReadStatus(session, read, actions)
-    if (read.value?.isEmpty() == true) NessieEmptyState(t("conversation.noAutomations"))
-    read.value.orEmpty().forEach { installation ->
-        val id = installation.id
-        val state = installation.text("status")
-        NessieListRow(installation.conversationLabel().ifEmpty { installation.obj("workflow").conversationLabel() },
-            subtitle = state)
-        if (state == "active") NessieButton(t("Run now"), {
-            actions.submit(id, t("Try again")) {
-                session.post("$base/${segment(id)}/run", JSONObject())
-                actions.refresh()
-            }
-        }, enabled = actions.busy == null)
     }
 }

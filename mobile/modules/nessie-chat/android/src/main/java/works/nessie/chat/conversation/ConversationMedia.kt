@@ -125,7 +125,10 @@ internal fun ConversationThreads(
         }, enabled = actions.busy == null, variant = NessieButtonVariant.Primary)
     }
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-    if (selected.isEmpty()) return
+    if (selected.isEmpty()) {
+        NessieEmptyState(copy("No conversations yet"))
+        return
+    }
     if (home) ConversationSummaryList(session, route, selected, revision, "conversation.ongoing",
         listOf("bound" to "only"), display = 5)
     ConversationSummaryList(session, route, selected, revision, "conversation.chats",

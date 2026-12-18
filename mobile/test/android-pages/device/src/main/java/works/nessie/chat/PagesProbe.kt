@@ -79,6 +79,8 @@ private class ExampleTeam(private val clients: ExampleClients, private val ticke
         "createdAt":"2026-12-18T09:30:00Z","replyCount":1,"unreadReplyCount":1,"attachmentCount":0,
         "replyParticipantIds":["sam"],"reactions":[{"emoji":"👍","userId":"alex"}],
         "author":{"id":"alex","displayName":"Alex Morgan"}}""")
+    private var paused = false
+    private var ran = false
     private val messages = mutableListOf(parent)
     private val replies = mutableListOf(JSONObject("""{"id":"two","role":"user","content":"Ready to print.\n~~~\nA4\n~~~\n[See tasks](/comms/tasks)",
         "createdAt":"2026-12-18T10:20:00Z","attachmentCount":0,"rootMessageId":"one",
@@ -99,7 +101,22 @@ private class ExampleTeam(private val clients: ExampleClients, private val ticke
         val body = options["body"]?.let { JSONObject(it) }
         delay(150)
         val data = when (path.substringBefore('?')) {
-            "/api/auth/me" -> """{"context":{"teamId":"team"},"user":{"id":"me","displayName":"Jamie"}}"""
+            "/api/auth/me" -> """{"context":{"teamId":"team"},"user":{"id":"me","displayName":"Jamie","roleIds":["admin"]}}"""
+            "/api/v1/workflows" -> """[{"id":"template","name":"Send proofs"}]"""
+            "/api/v1/workflows/workflow-installations" ->
+                """[{"id":"flow","workflowTemplateId":"template","status":"${if (paused) "paused" else "active"}"}]"""
+            "/api/v1/workflows/workflow-installations/flow/runs" -> if (ran)
+                """[{"status":"running","createdAt":"2026-12-18T09:30:00Z"}]""" else "[]"
+            "/api/v1/workflows/workflow-installations/flow/run" -> {
+                check(!paused && options["method"] == "POST")
+                ran = true
+                "{}"
+            }
+            "/api/v1/workflows/workflow-installations/flow" -> {
+                check(options["method"] == "PATCH")
+                paused = body?.getString("status") == "paused"
+                "{}"
+            }
             "/api/v1/messaging/channels" -> "[$room]"
             "/api/v1/messaging/channels/room" -> """{"channel":$room,"viewerIsMember":true}"""
             "/api/v1/tasks/projects", "/api/v1/agents", "/api/v1/messaging/favorites",

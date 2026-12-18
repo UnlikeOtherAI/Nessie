@@ -71,7 +71,8 @@ internal fun NewsletterPerformance(session: PageSession, campaigns: List<JSONObj
     val left = sent.values.sumOf { it.left }
     NessieSection(title = newsletterCopy(session, "home.titles.performance")) {
         NessieValueRow(label("avgOpened"), percent.format(average.getValue("opened")))
-        PageNote(label("sentCount", "count" to number.format(sent.size)))
+        if (sent.size == 1) PageNote(sent.keys.single().clientMarketingLabel())
+        else PageNote(label("sentCount", "count" to number.format(sent.size)))
         NessieValueRow(label("avgClicked"), percent.format(average.getValue("clicked")))
         PageNote(label("ofDelivered", "count" to number.format(sent.values.sumOf { it.delivered })))
         NessieValueRow(label("unsubscribed"), number.format(left))

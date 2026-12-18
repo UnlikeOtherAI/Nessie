@@ -1,12 +1,8 @@
 package works.nessie.chat
 
 import android.net.Uri
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -138,29 +134,39 @@ internal fun ConversationPage(session: PageSession) {
     val search = address.section == "search"
     val files = address.section == "files"
     val tools = address.section == "tools"
-    val sections = session.route.sections?.rows("controls").orEmpty()
+    val admin = viewer.value?.obj("user")?.cardStrings("roleIds").orEmpty().any { it == "admin" || it == "owner" }
+    val sections = session.route.sections?.takeIf {
+        it.id == session.uri.path && it.text("layout") == "picker"
+    }?.rows("controls").orEmpty()
+    val direct = channel?.text("type") == "dm" || agent != null
+    val dashboard = !channel?.text("dashboardId").isNullOrEmpty()
+    val home = address.thread.isEmpty()
+    val access = agent?.let {
+        triggerAccess(admin, it.optBoolean("systemManaged"), it.text("agentKind") == "personal_assistant",
+            direct && !home, dashboard)
+    }
     val fallbackTabs = buildList {
+        if (agent != null && !home) add("conversations" to "Conversations")
         add("messages" to "Messages")
         add("files" to "Files")
-        if (agent != null && address.thread.isNotEmpty()) add(0, "conversations" to "Conversations")
-        if (agent != null && (record.value?.optJSONObject("source") != null || channel?.text("dashboardId").orEmpty().isNotEmpty())) {
-            add("triggers" to "Triggers")
-        }
-        if (agent?.optBoolean("todosEnabled") == true) add("to-dos" to "To-dos")
-        if (channel?.text("type") != "dm") {
-            add("automations" to "Automations")
-            add("agents" to "Agents")
-        }
+        if (agent != null && access?.available == true) add("triggers" to "Triggers")
+        if (!dashboard && agent?.optBoolean("todosEnabled") == true) add("to-dos" to "To-dos")
+        if (!direct) add("automations" to "Automations")
+        if (agent == null && (!direct || agents.any { it.conversationServes(route.channel) } ||
+                !channel?.rows("personalAssistantPresences").isNullOrEmpty())) add("agents" to "Agents")
     }.map { (id, name) -> id to copy(name) }
-    val recognizedTabs = setOf("conversations", "messages", "files", "to-dos", "automations", "agents", "triggers", "tickets")
-    val tabs = (sections.map { it.id to it.text("label") }.filter { it.first in recognizedTabs }.ifEmpty { fallbackTabs } +
-        if (project.isNotEmpty()) listOf("tickets" to copy("conversation.tickets")) else emptyList())
-        .distinctBy { it.first }
-    var tab by remember(session.route.owner, session.route.address) {
-        mutableStateOf(session.uri.getQueryParameter("tab")?.takeIf {
-            it in recognizedTabs && it != "conversations"
-        } ?: "messages")
+    val offered = sections.map { it.id to it.text("label") }
+        .filter { (id, label) -> label.isNotEmpty() && fallbackTabs.any { it.first == id } }
+    val tabs = buildList<Pair<String, String>> {
+        addAll(offered.takeIf { rows -> rows.any { it.first == "messages" } } ?: fallbackTabs)
+        if (access?.sources == true && record.value?.optJSONObject("source") != null &&
+            none { it.first == "triggers" }) add("triggers" to copy("Triggers"))
+        if (agent != null && project.isNotEmpty()) add("tickets" to copy("conversation.tickets"))
+    }.distinctBy { it.first }
+    var requested by remember(session.route.owner, session.route.address) {
+        mutableStateOf(session.uri.getQueryParameter("tab") ?: "messages")
     }
+    val tab = selectedConversationTab(requested, tabs.map { it.first }, route.root.isNotEmpty())
     var research by remember(session.route.owner, session.route.address) {
         mutableStateOf(session.uri.getQueryParameter("research")?.let {
             it == "new" || runCatching { java.util.UUID.fromString(it).toString() == it.lowercase() }.getOrDefault(false)
@@ -220,10 +226,10 @@ internal fun ConversationPage(session: PageSession) {
             tools -> ConversationThreads(session, route, channel, agents, false, organisationRevision)
             else -> {
                 if (route.root.isEmpty()) {
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
+                    NessieChipStrip {
                         tabs.forEach { (key, label) ->
                             NessieChip(label, isSelected = tab == key, onClick = {
-                                if (key == "conversations") session.open(route.roomPath) else tab = key
+                                if (key == "conversations") session.open(route.roomPath) else requested = key
                             })
                         }
                     }
@@ -250,7 +256,7 @@ internal fun ConversationPage(session: PageSession) {
                     tab == "tickets" && project.isNotEmpty() && agent != null ->
                         ConversationTicketThreads(session, route, agent.id, project, organisationRevision)
                     tab != "messages" && route.root.isEmpty() ->
-                        ConversationPanel(session, route, channel, agent, agents, tab, move)
+                        ConversationPanel(session, route, channel, agent, agents, tab, move, access)
                     agentHome -> ConversationThreads(session, route, channel, listOfNotNull(agent), true, organisationRevision)
                     route.thread.isNotEmpty() -> {
                         val portraits = remember(session) { TranscriptPictures(session) }
