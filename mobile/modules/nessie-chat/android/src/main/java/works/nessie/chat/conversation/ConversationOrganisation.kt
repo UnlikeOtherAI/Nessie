@@ -5,7 +5,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import org.json.JSONObject
-import java.util.UUID
 import works.nessie.ui.*
 
 internal fun conversationTitle(copy: PageCopy, record: JSONObject): String {
@@ -23,42 +22,6 @@ internal fun conversationSourceTitle(copy: PageCopy, kind: String, fallback: Str
             copy("conversation.source.$kind")
         else -> fallback
     }
-
-internal class ConversationMove(val offered: Boolean, val busy: Boolean, val failed: Boolean, val send: () -> Unit)
-
-@Composable
-internal fun rememberConversationMove(
-    session: PageSession, route: ConversationRoute, record: JSONObject?, channel: JSONObject?, agent: JSONObject?,
-): ConversationMove? {
-    val actions = rememberActions()
-    var id by remember(session.route.owner, route.thread) { mutableStateOf("") }
-    val eligible = channel != null && channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") &&
-        agent != null && record != null && record.text("agentId") == agent.id && !record.optBoolean("isGeneral") && record.optJSONObject("source") != null
-    if (!eligible && id.isEmpty()) return null
-    return ConversationMove(eligible, actions.busy != null, actions.error != null) {
-        actions.submit("move", session.copy("Try again")) {
-            if (id.isEmpty()) id = UUID.randomUUID().toString()
-            val result = try {
-                session.post("/api/v1/agents/threads/${segment(route.thread)}/move-updates",
-                    JSONObject().put("to", "new").put("clientRequestId", id))
-            } catch (error: PageFailure) {
-                if (error.code in setOf("HTTP_404", "HTTP_409", "HTTP_422")) id = ""
-                throw error
-            }
-            val thread = result.text("threadId")
-            val channelId = result.text("channelId")
-            if (segment(thread).isEmpty() || channelId != route.channel) throw PageFailure("CONVERSATION_UNAVAILABLE")
-            if (result.rows("keptBehind").isEmpty()) {
-                id = ""
-                session.open(route.copy(thread = thread).threadPath)
-            } else {
-                id = ""
-                session.open(conversationQuery(route.copy(thread = thread).threadPath,
-                    "updatesKept" to result.rows("keptBehind").size.toString()))
-            }
-        }
-    }
-}
 
 @Composable
 internal fun conversationOrganisationRevision(session: PageSession, channel: String, enabled: Boolean): Int {

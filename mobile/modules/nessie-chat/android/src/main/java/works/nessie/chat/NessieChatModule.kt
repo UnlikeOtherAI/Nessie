@@ -41,7 +41,7 @@ class NessieChatModule : Module() {
         sendEvent("onDictation", mapOf("id" to id, "command" to command))
     }
     private val client by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
-    private val streaming by lazy { client.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build() }
+    private val streaming by lazy { client.newBuilder().dispatcher(okhttp3.Dispatcher()).readTimeout(0, TimeUnit.MILLISECONDS).build() }
     private val context get() = requireNotNull(appContext.reactContext)
 
     override fun definition() = ModuleDefinition {

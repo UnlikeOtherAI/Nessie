@@ -82,6 +82,7 @@ internal fun ConversationComposer(
     val context = LocalContext.current
     val actions = rememberActions()
     var tools by remember { mutableStateOf(false) }
+    val activeCall by AgentCalls.current.collectAsState()
     var recording by remember { mutableStateOf(false) }
     var research by remember { mutableStateOf(false) }
     val members = readPage(route.channelApi to recipients, actions.version) {
@@ -166,7 +167,7 @@ internal fun ConversationComposer(
         },
         accessory = {
             actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-            if (draft.attempt == null && actions.busy == null) {
+            if (activeCall == null && draft.attempt == null && actions.busy == null) {
                 ChatDictationAction(session) { words ->
                     draft.text = listOf(draft.text, words).filter { it.isNotBlank() }.joinToString(" ")
                     draft.save()
@@ -195,7 +196,7 @@ internal fun ConversationComposer(
     NessieSheet(copy("conversation.tools"), tools, { tools = false }) {
         Column {
             NessieListRow(copy("conversation.attachFiles"), onClick = { tools = false; pickFiles.launch(arrayOf("*/*")) })
-            if (recipients == null) NessieListRow(copy("Record voice message"),
+            if (recipients == null && activeCall == null) NessieListRow(copy("Record voice message"),
                 leading = NessieRowLeading.Icon(NessieIconName.Microphone), onClick = { tools = false; recording = true })
             if (route.root.isNotEmpty()) {
                 NessieListRow(copy("conversation.alsoSendToChannel"), isSelected = draft.alsoSend, onClick = {

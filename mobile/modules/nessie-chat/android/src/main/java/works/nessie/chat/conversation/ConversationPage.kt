@@ -105,7 +105,8 @@ internal fun ConversationPage(session: PageSession) {
         else session.get("/api/v1/messaging/voice/capability").optBoolean("available")
     }
     val header = conversationHeaderActions(session, route, channel, agent, record.value, viewer.value, actions) +
-        conversationCallActions(session, route, channel, voice.value == true, actions)
+        conversationCallActions(session, route, channel, agent != null, actions)
+    val voiceAction = rememberAgentVoiceAction(session, route, agent?.takeIf { voice.value == true }, actions)
     val move = rememberConversationMove(session, route, record.value, channel, agent)
     val info = address.section == "info"
     val search = address.section == "search"
@@ -172,14 +173,10 @@ internal fun ConversationPage(session: PageSession) {
                     }),
                     *listOfNotNull(
                         move?.takeIf { it.offered }?.let { NessieMenuItem(copy("conversation.moveUpdates"), enabled = !it.busy, onClick = it.send) },
-                        agent?.takeIf { voice.value == true }?.let { target ->
-                            NessieMenuItem(copy("conversation.voiceCall"), onClick = {
-                                session.emit("voice-call", JSONObject().put("channelId", route.channel)
-                                    .put("threadId", route.thread).put("agentId", target.id).toString())
-                            })
-                        },
+                        voiceAction,
                     ).toTypedArray(),
                 )))
+            AgentVoiceBanner(session)
         },
         bottomBar = if (channel != null && !info && !search && !files && !tools && tab == "messages" &&
             (route.thread.isNotEmpty() || agentHome) && !waitingForAgent && !ticket.loading &&
@@ -207,10 +204,7 @@ internal fun ConversationPage(session: PageSession) {
                         }
                     }
                 }
-                session.uri.getQueryParameter("updatesKept")?.toIntOrNull()?.takeIf { it > 0 }?.let {
-                    NessieText(copy("conversation.updatesKept", it))
-                }
-                if (move?.failed == true) NessieErrorState(copy("Try again"), onRetry = move.send)
+                ConversationMoveStatus(session, route, move)
                 if (ticketWork != null && (!ticketWork.optBoolean("viewerCanPost", true) ||
                         ticketWork.text("messageOutcome") in setOf("work_ended", "not_followed", "trigger_disabled", "config_invalid"))) {
                     val outcome = ticketWork.text("messageOutcome").takeIf { ticketWork.optBoolean("viewerCanPost") }

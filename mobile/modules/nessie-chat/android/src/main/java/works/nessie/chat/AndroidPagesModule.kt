@@ -37,7 +37,11 @@ class AndroidPagesModule : Module() {
         Function("remember") { origin: String, signedIn: Boolean ->
             val update = preferences.edit().clear()
             if (signedIn) update.putString("origin", origin).putLong("visited", System.currentTimeMillis())
-            else ChannelsLaunchCache.clear(requireNotNull(appContext.reactContext))
+            else {
+                ConversationMoves.retire()
+                AgentCalls.retire()
+                ChannelsLaunchCache.clear(requireNotNull(appContext.reactContext))
+            }
             update.apply()
         }
         Function("cancelLaunch") { ChannelsLaunchCache.cancel() }
@@ -45,6 +49,8 @@ class AndroidPagesModule : Module() {
             PageConsent.finish(owner, state, kind, url)
         }
         Function("retireScope") { generation: String ->
+            ConversationMoves.retire(generation)
+            AgentCalls.retire(generation)
             ChannelsLaunchCache.retire(requireNotNull(appContext.reactContext), generation)
         }
         View(AndroidPageView::class) {
