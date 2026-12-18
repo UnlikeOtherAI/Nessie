@@ -83,6 +83,10 @@ const walk = async (browser, seed, name) => {
     await seen('deep-test-verify').waitFor({ timeout: 120_000 })
     await seen('deep-test-preview-notice').waitFor()
     await absent('deep-test-sign', 'signing waits for the identity check')
+    // Beside a wide screen the shell's Help rail is open on a first visit and holds this page's help. It is
+    // judged at the end, so a blank rail still leaves the pictures of every state.
+    const help = page.getByTestId('help-rail').filter({ visible: true }).last().getByText('What DeepTest does')
+    const helpShown = name !== 'desktop' || await help.waitFor({ timeout: 60_000 }).then(() => true, () => false)
     await picture('01-welcome')
 
     // The example report and one of its findings open without access, and Back returns step by step.
@@ -197,6 +201,7 @@ const walk = async (browser, seed, name) => {
     const ownProject = page.getByText(seed.project.name, { exact: true }).filter({ visible: true }).first()
     await ownProject.waitFor({ timeout: 120_000 })
     await absent('security-project-payments', 'somebody new has no security project in the menu')
+    assert.equal(helpShown, true, `${name}: the Help rail shows DeepTest's help`)
     assert.deepEqual(errors, [], `${name}: no page errors`)
     console.log(`deep-test shell: ${name} passed`)
   } catch (error) {

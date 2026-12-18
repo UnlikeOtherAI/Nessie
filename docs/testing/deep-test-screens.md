@@ -30,6 +30,13 @@ DeepTest, and on a security project "Start review" and its members. The team
 switcher's chevron goes when the switcher has no room for it beside Back
 (`.mobile-web-home-team` in `admin/src/styles.css`), on every page.
 
+Each route is also listed in `packages/schemas/src/site-agent-routes.ts`. A
+route missing there is treated as closed to the page assistant, and the shell
+then draws no Help rail for it either: the rail's column stays blank. So the
+page assistant is offered on the DeepTest pages as on any other page. Whether
+it may read a security project's page once the findings are real is not
+decided.
+
 Routed pages are `admin/src/pages/DevDeepTestPage.tsx` and
 `SecurityProjectPage.tsx`. Components live in
 `admin/src/components/features/deep-test/` and take their data as props
@@ -94,9 +101,10 @@ something.
   Projects menu, a finding, where the preview stops, the gate for a colleague
   who is not verified, and no security project for somebody new. At every
   pictured state it also checks that nothing of DeepTest reaches past the
-  screen's right edge, which is how a too-wide control cuts a phone page off,
-  and on a phone that Back and the team switcher stay clear of a security
-  project's title.
+  screen's right edge, which is how a too-wide control cuts a phone page off.
+  On the phone it checks that Back and the team switcher stay clear of a
+  security project's title; on the wide screen, that the shell's Help rail
+  holds DeepTest's help.
   It starts a disposable PostgreSQL through Docker and needs the API's and the
   worker's packages built; pictures go to `~/.nessie/testing/deep-test-shell`.
 - `test/projects-menu-model.test.ts` covers the security rows in the Projects
