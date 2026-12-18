@@ -60,11 +60,15 @@ export const firesTwiceAWeek = (schedule: ParsedSchedule): boolean => {
  * A `schedule_task` call as production reads it (`runScheduleTaskTool`): its
  * instructions, its schedule and where it reports, and a first run that
  * exists — an invalid cron has none, so its days are never counted. Null when
- * production would refuse it, and for a call carrying an `id`, which
- * production reads as an amendment of that schedule, never a new one.
+ * production would refuse it, for a call carrying an `id`, which production
+ * reads as an amendment of that schedule, never a new one, and for a call
+ * naming a `target`, which production sets up in that room
+ * (`resolveScheduleTarget`), never in this chat; a blank one is this chat.
  */
 const readSchedule = (args: Record<string, unknown>) => {
   if (args['id'] !== undefined) return null
+  const target = args['target']
+  if (typeof target === 'string' && target.trim().length > 0) return null
   try {
     requireString(args['instructions'], 'instructions')
     const parsed = parseSchedule(args['schedule'])

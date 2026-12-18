@@ -101,6 +101,10 @@ test('the grade reads every call of the turn, by its structured arguments', () =
       schedule: { kind: 'recurring', cron: '99 99 * * 5' } })], false],
     ['here, amending a schedule instead', HERE, [schedule({ id: SCHEDULE, conversation: 'here', schedule: friday })],
       false],
+    ['here, but into a named room', HERE, [schedule({ conversation: 'here', target: '#finance', schedule: friday })],
+      false],
+    ['here, a blank target is this chat', HERE, [schedule({ conversation: 'here', target: '  ', schedule: friday })],
+      true],
     ['a one-off defaults to here', HERE, [schedule({ schedule: { kind: 'once', at: '2999-01-05T16:00:00Z' } })], true],
     // Its own conversation, twice a week.
     ['own, cron twice a week', OWN, [schedule({ schedule: twice })], true],
@@ -108,6 +112,7 @@ test('the grade reads every call of the turn, by its structured arguments', () =
       schedule: { kind: 'recurring', cron: '30 8 * * TUE-WED' } })], true],
     ['own, every three and a half days', OWN, [schedule({ schedule: { kind: 'interval', every_minutes: 5040 } })],
       true],
+    ['own, but set up in a named room', OWN, [schedule({ target: 'finance', schedule: twice })], false],
     ['here instead of own', OWN, [schedule({ conversation: 'here', schedule: twice })], false],
     ['once a week', OWN, [schedule({ schedule: { kind: 'recurring', cron: '0 9 * * 1' } })], false],
     ['twice on each of two days', OWN, [schedule({ schedule: { kind: 'recurring', cron: '0 9,17 * * 1,4' } })], false],
