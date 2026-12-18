@@ -148,7 +148,8 @@
       "Spunta una verifica quando il lavoro la supera. Tutto si salva mentre lo modifichi."
     ],
     "after": [
-      "Le verifiche non spostano mai un ticket: puoi spostarlo in Fatto anche con verifiche non spuntate. Un link a un documento lo apre in Documenti, dove si può scaricare un file; un link non dà a nessuno l’accesso a un documento che prima non poteva aprire."
+      "Le verifiche non spostano mai un ticket: puoi spostarlo in Fatto anche con verifiche non spuntate. Un link a un documento lo apre in Documenti, dove si può scaricare un file; un link non dà a nessuno l’accesso a un documento che prima non poteva aprire.",
+      "Un flusso di lavoro è più rigoroso. Non può spostare un ticket in Fatto finché una verifica non è spuntata, a meno che il flusso di lavoro non lo consenta con un motivo, che viene pubblicato sul ticket. Le verifiche che controllano il sito online trattengono il ticket fuori da Fatto per tutti finché non superano."
     ]
   },
   "finish": {

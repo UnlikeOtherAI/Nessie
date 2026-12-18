@@ -94,6 +94,22 @@
         "Cilvēki pievienojas kā atlasīto komandu dalībnieki. Esošie atbilstošie dalībnieki fonā tiek pievienoti, kad to ieslēdzat. Noteikuma apturēšana pārtrauc jaunu cilvēku pievienošanu. Cilvēki, kas jau pievienojušies, saglabā piekļuvi."
       ]
     },
+    "guests": {
+      "title": "Uzaicināt viesi izvēlētos projektos",
+      "text": [
+        "Viesis ir kāds ārpus komandas, piemēram, klients vai darbuzņēmējs, kurš ar jums strādā tikai izvēlētos projektos. Tajos viņš ir pilntiesīgs dalībnieks: strādā ar dēļiem un pieteikumiem, raksta tur glabātos dokumentus un raksta projekta kanālos. Neko citu komandā viņš neredz. Viesis aizņem maksas vietu tāpat kā jebkurš dalībnieks."
+      ],
+      "steps": [
+        "Atveriet projektu, tad <strong>Iestatījumi</strong> → <strong>Cilvēki</strong>, un nospiediet <strong>Uzaicināt viesi</strong>. Vai arī sadaļā <strong>Admin</strong> → <strong>Cilvēki</strong> nospiediet <strong>Uzaicināt cilvēkus</strong> un izvēlieties <strong>Uzaicināt viesi</strong>.",
+        "Ievadiet viņa e-pasta adresi un, ja vēlaties, vārdu.",
+        "Atzīmējiet projektus, kuros viņš strādās, un nospiediet <strong>Sūtīt uzaicinājumu</strong>."
+      ],
+      "after": [
+        "Viesis redz projekta atvērtos kanālus un privātos kanālus, kuros viņu pievieno. Lai kaut ko no viņa paslēptu, padariet kanālu vai dokumentu telpu privātu un nepievienojiet viņu.",
+        "Lai mainītu viesa projektus vai viņu noņemtu, atveriet <strong>Admin</strong> → <strong>Cilvēki</strong> → <strong>Viesi</strong>. Noņemot viesi, viņa piekļuve beidzas uzreiz un vieta atbrīvojas.",
+        "Viesus var uzaicināt tikai komandas īpašnieki un administratori un tikai uz projektiem, kuros viņi paši ir, vai uz publiskiem projektiem. Ģimenes komandām nevar būt viesu."
+      ]
+    },
     "organisation": {
       "title": "Pārvaldiet visus organizācijā",
       "text": [

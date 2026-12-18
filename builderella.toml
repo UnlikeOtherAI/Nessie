@@ -85,6 +85,68 @@ needs = ["prisma"]
 run = "pnpm lint"
 
 # ---------------------------------------------------------------------------
+# Mobile design system (packages/mobile-ui)
+# ---------------------------------------------------------------------------
+
+# The React Native half inside the workspace: ESLint with the repository's rules, the workspace
+# typecheck and the unit tests. packages/mobile-ui/builderella.toml has the recipes that need
+# only that folder: the SwiftUI half and its pictures (ios), the library alone (rn) and the
+# Android gallery bundle (android-bundle).
+[recipes.mobile-ui]
+description = "Lint, typecheck and unit tests of @nessie/mobile-ui in the workspace"
+hosts = ["any"]
+cpu = 4
+memory = "8GiB"
+timeout = "30m"
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "eslint.config.js",
+  "admin/package.json",
+  "api/package.json",
+  "api/patches",
+  "worker/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "mobile/src/lib/native-stack-symbols.ts",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "packages",
+]
+
+[[recipes.mobile-ui.steps]]
+name = "install"
+run = "pnpm install --filter nessie --filter @nessie/mobile-ui... --frozen-lockfile --ignore-scripts"
+
+[[recipes.mobile-ui.steps]]
+name = "lint"
+needs = ["install"]
+run = "pnpm --filter @nessie/mobile-ui lint"
+
+[[recipes.mobile-ui.steps]]
+name = "typecheck"
+needs = ["lint"]
+run = "pnpm --filter @nessie/mobile-ui typecheck"
+
+[[recipes.mobile-ui.steps]]
+name = "test"
+kind = "test"
+needs = ["typecheck"]
+run = "pnpm --filter @nessie/mobile-ui test"
+
+# ---------------------------------------------------------------------------
 # Admin build, typecheck, and unit tests
 # ---------------------------------------------------------------------------
 

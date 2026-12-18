@@ -45,7 +45,7 @@ export const contactRecordLinkStanding = async (
  * its four values: a link nobody suggested is `manual`, as identity assignment
  * records its links, and the activity says which path made it.
  */
-export type ContactRecordLinkVia = 'manual' | 'suggestion' | 'website_chat'
+export type ContactRecordLinkVia = 'manual' | 'suggestion' | 'website_chat' | 'nessie_support'
 
 /**
  * The new active link, its activity row, and every open link claim it makes

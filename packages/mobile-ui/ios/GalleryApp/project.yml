@@ -1,0 +1,35 @@
+# The gallery app: every NessieUI component and example screen on a simulator or a phone.
+# The app is not named after the NessieUIGallery library: xcodebuild would build that scheme instead.
+# Generate the project with `xcodegen generate` in this folder; the project itself is not committed.
+name: NessieGalleryApp
+options:
+  bundleIdPrefix: works.nessie
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  NessieUI:
+    path: ../..
+targets:
+  NessieGalleryApp:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: NessieUI
+        product: NessieUI
+      - package: NessieUI
+        product: NessieUIGallery
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: works.nessie.ui.gallery
+        PRODUCT_NAME: NessieGalleryApp
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Nessie UI
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: NO

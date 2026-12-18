@@ -94,7 +94,7 @@
       ],
       "items": [
         "Voit julkaista tavallisia asiakirjoja omistamasi agentin Asiakirjat-osiossa organisaatiosi hyväksyntäsääntöjen mukaisesti. Avaa keskustelussa hyväksyntäkortti nähdäksesi, julkaistiinko tarkistettu versio. Jos asiakirja on muuttunut tai pääsysi on päättynyt, kortti kertoo, miksi julkaiseminen pysähtyi. Tarkista asiakirja ja oma pääsysi ennen uuden tarkistuksen pyytämistä.",
-        "<strong>Luonnokset.</strong> Dokumentti, joka on merkitty <strong>Luonnos</strong>, ei ole vielä julkaistu. Haku löytää sen vasta, kun se on julkaistu.",
+        "<strong>Luonnokset.</strong> Dokumentti, joka on merkitty <strong>Luonnos</strong>, ei ole vielä julkaistu. Haku löytää sen vasta, kun se on julkaistu. Muutokset tallentuvat samaan luonnokseen, kunnes se julkaistaan.",
         "<strong>Tunnisteet.</strong> Kirjoita tunnisteet tekstin alle; pilkku tai välilyönti muuttaa jokaisen tageiksi, joilla dokumentteja voi etsiä.",
         "<strong>Linkit dokumenttien välillä.</strong> Kirjoita <strong>[[</strong> ja otsikon alku linkittääksesi toisen dokumentin. Jos sitä ei ole vielä olemassa, Nessie tarjoaa luomista. Dokumentti listaa dokumentit, jotka linkittävät siihen, kohdassa <strong>Linkitetty täältä</strong>.",
         "<strong>Liitteet.</strong> <strong>Lisää liite</strong> dokumentin alareunassa lisää siihen tiedoston, sijoittamatta sitä kansioon.",
@@ -128,10 +128,11 @@
       "text": [
         "Lataa erillinen HTML-tiedosto, jos sinulla on jo suunniteltu sivu. Valitse rautalankamalli, jos haluat hahmotella useita sivuja, joilla on yhteisiä komponentteja; sen sivut kirjoitetaan YAML-muodossa. Agentti voi muokata kumpaa tahansa puolestasi.",
         "Dokumentit näyttää HTML-mallit ja rautalankamallit upotetussa esikatselussa. HTML-tiedostolla on kolme näkymää: <strong>Preview</strong> näyttää sivun, <strong>Code</strong> näyttää sen HTML-koodin editorissa ja <strong>Side by side</strong> näyttää molemmat, ja sivu päivittyy kirjoittaessasi. Valitse <strong>Phone</strong> nähdäksesi sivun puhelimen leveydellä.",
-        "Jos haluat muuttaa sanamuotoja koskematta koodiin, paina Preview-näkymässä <strong>Edit text</strong> -painiketta ja kirjoita suoraan sivulle. Kaikki muutoksesi, sivulla tai koodissa, tallentuvat samalla kun teet niitä, ja tiedoston sulkeminen sulkee tämän version. JavaScript on pois päältä, kunnes kytket päälle <strong>Interactive preview</strong> -tilan, joka suorittaa itsenäisen HTML-tiedoston, jotta voit kokeilla sen toimintoja.",
-        "Jos haluat agentin muuttavan sivua, kirjoita, mitä haluat, sen vieressä olevaan chatiin. Leveällä näytöllä chat on auki vasemmalla; <strong>Chat</strong> piilottaa tai näyttää sen. Keskustelu on sinulle yksityinen. Agentti tallentaa jokaisen muutoksen uutena versiona, ja kaikki, jotka voivat avata tiedoston, näkevät sen.",
-        "Kun muilla on tiedosto auki, heidän profiilikuvansa näkyvät sen yläpuolella olevassa palkissa sekä sen henkilön nimi, joka muuttaa tiedostoa, agentti mukaan lukien. Muutokset näkyvät, kun ne tallennetaan. Jos kirjoitatte samaan aikaan, molemmat muutokset säilyvät; jos muutitte samoja sanoja, sinun muutoksesi jäävät ja muiden muutokset säilyvät versiohistoriassa.",
-        "Päivitä olemassa oleva malli valitsemalla tiedoston valikosta <strong>Upload new version…</strong> ja sitten muokattu HTML-tiedosto. Linkki ja versiohistoria säilyvät."
+        "Jos haluat muuttaa sanamuotoja koskematta koodiin, paina Preview-näkymässä <strong>Edit text</strong> -painiketta ja kirjoita suoraan sivulle. JavaScript on pois päältä, kunnes kytket päälle <strong>Interactive preview</strong> -tilan, joka suorittaa itsenäisen HTML-tiedoston, jotta voit kokeilla sen toimintoja.",
+        "Jos haluat agentin muuttavan sivua, kirjoita, mitä haluat, sen vieressä olevaan chatiin. Leveällä näytöllä chat on auki vasemmalla; <strong>Chat</strong> piilottaa tai näyttää sen. Keskustelu on sinulle yksityinen. Muutokset tallentuvat samaan luonnokseen, kunnes se julkaistaan.",
+        "Kun muilla on tiedosto auki, heidän profiilikuvansa näkyvät sen yläpuolella olevassa palkissa sekä sen henkilön nimi, joka muuttaa tiedostoa, agentti mukaan lukien. Muutokset näkyvät, kun ne tallennetaan.",
+        "Päivitä olemassa oleva malli valitsemalla tiedoston valikosta <strong>Upload new version…</strong> ja sitten muokattu HTML-tiedosto. Linkki ja versiohistoria säilyvät.",
+        "Jos kaksi henkilöä muokkaa samaa kohtaa, automaattinen tallennus keskeytyy. Tarkista molemmat muutokset koodinäkymässä ja yritä tallentaa uudelleen."
       ]
     },
     "wireframes": {
@@ -302,7 +303,7 @@
     "agentsReview": {
       "title": "Tarkista, mitä agentti muutti",
       "text": [
-        "Agentin luonnostelema dokumentti on merkitty <strong>Agentin luonnos</strong>, ja kansion työkalupalkki näyttää <strong>Tarvitsee tarkistusta</strong> sekä odottavien määrän. Avaa yksi ja paina <strong>Tarkista muutokset</strong> nähdäksesi, mitä muuttui, <strong>Pyydä muutoksia</strong> kertoaksesi agentille kommentilla, tai <strong>Julkaise</strong>. Jokainen agentin muokkaus on versio, joten voit aina palauttaa aiemman."
+        "Agentin luonnostelema dokumentti on merkitty <strong>Agentin luonnos</strong>, ja kansion työkalupalkki näyttää <strong>Tarvitsee tarkistusta</strong> sekä odottavien määrän. Avaa yksi ja paina <strong>Tarkista muutokset</strong> nähdäksesi, mitä muuttui, <strong>Pyydä muutoksia</strong> kertoaksesi agentille kommentilla, tai <strong>Julkaise</strong>. Muutokset tallentuvat samaan luonnokseen, kunnes se julkaistaan."
       ]
     },
     "agentsLive": {

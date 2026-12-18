@@ -1,6 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { parseAgentId, parseOrganizationId, parseTeamId, type WsScope } from '@nessie/schemas'
 
+import type { GuestReach, TeamReach } from './team-reach.js'
+
 /**
  * The team boundary, as the one Prisma fragment every access predicate
  * composes (docs/standards/team-model.md → "The team is the data boundary").
@@ -16,35 +18,68 @@ import { parseAgentId, parseOrganizationId, parseTeamId, type WsScope } from '@n
  * `teamId` is the selected team: `tenant.teamId` on a request, the owning team
  * of the run's channel for an agent. Never a team id a request body named.
  */
-export const projectInTeamWhere = (selectedTeamId: string): Prisma.ProjectWhereInput => {
+export const projectInTeamWhere = (selected: TeamScope): Prisma.ProjectWhereInput => {
   // An absent team never reads as "no filter": an untyped caller handing in
   // `undefined` would otherwise turn the first arm into "every project".
-  const teamId = selectedTeamId || NO_SELECTED_TEAM_ID
+  const { teamId, projectIds } = scopeOf(selected)
+  // A guest's projects go inside each arm, so a caller's own `id` beside this fragment still applies.
+  const only = projectIds ? { id: { in: [...projectIds] } } : {}
   return {
     OR: [
-      { teamId },
-      { teamId: null, teams: { some: { id: teamId } } },
+      { teamId, ...only },
+      { teamId: null, teams: { some: { id: teamId } }, ...only },
     ],
   }
 }
+
+/**
+ * What every fragment here takes: the selected team id, or a reach
+ * (team-reach.ts). A guest's reach is the projects of one team, so each
+ * fragment keeps only its project arm for them and the arms for things outside
+ * any project (client rooms, projectless tickets, agents' own spaces,
+ * approvals, batch jobs) match nothing.
+ */
+export type TeamScope = string | TeamReach
+
+const scopeOf = (selected: TeamScope): { teamId: string; projectIds: readonly string[] | null } => {
+  if (typeof selected === 'string') return { teamId: selected || NO_SELECTED_TEAM_ID, projectIds: null }
+  const teamId = selected?.teamId || NO_SELECTED_TEAM_ID
+  return selected?.kind === 'projects' ? { teamId, projectIds: selected.projectIds } : { teamId, projectIds: null }
+}
+
+/** The team a non-project arm may match: none for a guest. */
+const wholeTeamOf = (selected: TeamScope): string => {
+  const { teamId, projectIds } = scopeOf(selected)
+  return projectIds ? NO_SELECTED_TEAM_ID : teamId
+}
+
+/**
+ * A scope as the two things a reader that takes one asks separately: the
+ * selected team for whatever is not filed under a project (none for a guest),
+ * and the guest's reach, which only project-filed things match.
+ */
+export const splitTeamScope = (selected: TeamScope): { teamId: string; reach: GuestReach | null } => ({
+  teamId: wholeTeamOf(selected),
+  reach: typeof selected !== 'string' && selected?.kind === 'projects' ? selected : null,
+})
 
 /**
  * Ordinary rooms are in their project's team. Clients activity rooms have
  * no project; their explicit team owns them. The nested conjunction lets a
  * caller add its own audience OR without replacing this team boundary.
  */
-export const channelInTeamWhere = (teamId: string): Prisma.ChannelWhereInput => ({
+export const channelInTeamWhere = (teamId: TeamScope): Prisma.ChannelWhereInput => ({
   AND: [{ OR: [
     { project: { is: projectInTeamWhere(teamId) } },
-    { systemChannelType: 'client_channel', projectId: null, teamId: teamId || NO_SELECTED_TEAM_ID },
+    { systemChannelType: 'client_channel', projectId: null, teamId: wholeTeamOf(teamId) },
   ] }],
 })
 
 /** Batch-job creation captures the selected team in its immutable launch origin. */
-export const taskSetInTeamWhere = (teamId: string): Prisma.TaskSetWhereInput => ({
+export const taskSetInTeamWhere = (teamId: TeamScope): Prisma.TaskSetWhereInput => ({
   AND: [{ OR: [
-    { launchOrigin: { path: ['tenant', 'teamId'], equals: teamId || NO_SELECTED_TEAM_ID } },
-    { legacyTeamId: teamId || NO_SELECTED_TEAM_ID },
+    { launchOrigin: { path: ['tenant', 'teamId'], equals: wholeTeamOf(teamId) } },
+    { legacyTeamId: wholeTeamOf(teamId) },
   ] }],
 })
 
@@ -53,8 +88,8 @@ export const taskSetInTeamWhere = (teamId: string): Prisma.TaskSetWhereInput => 
  * team recorded is in its channel's team. Another team's installation — and
  * the event triggers it owns — is missing (docs/standards/team-model.md).
  */
-export const workflowInstallationInTeamWhere = (teamId: string): Prisma.WorkflowInstallationWhereInput => {
-  const id = teamId || NO_SELECTED_TEAM_ID
+export const workflowInstallationInTeamWhere = (teamId: TeamScope): Prisma.WorkflowInstallationWhereInput => {
+  const id = wholeTeamOf(teamId)
   return { OR: [{ teamId: id }, { teamId: null, channel: { is: channelInTeamWhere(id) } }] }
 }
 
@@ -63,23 +98,29 @@ export const workflowInstallationInTeamWhere = (teamId: string): Prisma.Workflow
  * credential's) is in the team it names, or in every team when it names none.
  * The approvals list and the alerts bell both read it.
  */
-export const approvalInTeamWhere = (teamId: string): Prisma.ApprovalRequestWhereInput => ({
-  OR: [
-    { channelId: null, OR: [{ teamId: null }, { teamId: teamId || NO_SELECTED_TEAM_ID }] },
-    { channel: channelInTeamWhere(teamId) },
-  ],
-})
+export const approvalInTeamWhere = (teamId: TeamScope): Prisma.ApprovalRequestWhereInput => {
+  // Approvals belong to the team's members and agents; a guest has none of them.
+  if (scopeOf(teamId).projectIds) return { id: { in: [] } }
+  const id = wholeTeamOf(teamId)
+  return {
+    OR: [
+      { channelId: null, OR: [{ teamId: null }, { teamId: id }] },
+      { channel: channelInTeamWhere(id) },
+    ],
+  }
+}
 
 /**
  * A ticket is in its project's team. A projectless ticket has no project to
  * follow, so it is in the team its creator had selected (`Task.teamId`), or
  * the team of the run that made it.
  */
-export const taskInTeamWhere = (teamId: string): Prisma.TaskWhereInput => ({
+export const taskInTeamWhere = (teamId: TeamScope): Prisma.TaskWhereInput => ({
   OR: [
     { project: { is: projectInTeamWhere(teamId) } },
-    { projectId: null, teamId: teamId || NO_SELECTED_TEAM_ID },
-    { projectId: null, run: { is: { thread: { is: { channel: { is: channelInTeamWhere(teamId) } } } } } },
+    { projectId: null, teamId: wholeTeamOf(teamId) },
+    { projectId: null,
+      run: { is: { thread: { is: { channel: { is: channelInTeamWhere(wholeTeamOf(teamId)) } } } } } },
   ],
 })
 
@@ -90,15 +131,15 @@ export const taskInTeamWhere = (teamId: string): Prisma.TaskWhereInput => ({
  * agents (the Personal Assistant, global agents) are organisation rows and are
  * not matched here; their homes are per team, in each team's channel root.
  */
-export const agentInTeamWhere = (teamId: string): Prisma.AgentWhereInput => ({
-  teamId: teamId || NO_SELECTED_TEAM_ID,
+export const agentInTeamWhere = (teamId: TeamScope): Prisma.AgentWhereInput => ({
+  teamId: wholeTeamOf(teamId),
 })
 
 /**
  * The projects whose content is the team's: every project in it except its
  * channel root, which holds rooms and homes but no documents.
  */
-export const teamContentProjectWhere = (teamId: string): Prisma.ProjectWhereInput => ({
+export const teamContentProjectWhere = (teamId: TeamScope): Prisma.ProjectWhereInput => ({
   channelRoot: false,
   ...projectInTeamWhere(teamId),
 })
@@ -108,7 +149,7 @@ export const teamContentProjectWhere = (teamId: string): Prisma.ProjectWhereInpu
  * its agent's team instead: its project is only a storage envelope, and an
  * older agent's home is filed under a channel root.
  */
-export const knowledgeSpaceInTeamWhere = (teamId: string): Prisma.KnowledgeSpaceWhereInput => ({
+export const knowledgeSpaceInTeamWhere = (teamId: TeamScope): Prisma.KnowledgeSpaceWhereInput => ({
   OR: [
     { ownerAgentId: { not: null }, ownerAgent: { is: agentInTeamWhere(teamId) } },
     { ownerAgentId: null, project: { is: teamContentProjectWhere(teamId) } },

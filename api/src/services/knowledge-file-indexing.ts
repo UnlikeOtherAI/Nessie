@@ -8,6 +8,7 @@ export type KnowledgeFileExtractionInput = {
   organizationId: string
   pageId: string
   versionId: string
+  draftRevision?: number
   attachmentId: string
   filename: string
   mime: string
@@ -20,7 +21,8 @@ export const enqueueKnowledgeFileExtraction = async (
   if (!isExtractableUpload(input.filename, input.mime)) return
   const origin = await requireApiKnowledgeInferenceOrigin(prisma, input, 'knowledge-file-indexer')
   await enqueueQueueJob(prisma, {
-    idempotencyKey: `kb-extract:${input.pageId}:${input.versionId}`,
+    idempotencyKey: `kb-extract:${input.pageId}:${input.versionId}`
+      + (input.draftRevision ? `:draft:${input.draftRevision}` : ''),
     payload: { organizationId: input.organizationId, pageId: input.pageId, versionId: input.versionId,
       attachmentId: input.attachmentId, origin },
     topic: DOCUMENT_INDEX_TOPIC,

@@ -193,6 +193,7 @@ dbTest('documents persist multi-user project permissions, moves, updates, and ex
     const editChild = await requestAs('bob', {
       method: 'PATCH',
       url: `/api/v1/knowledge/pages/${childPageId}`,
+      headers: { 'if-match': '0' },
       payload: { body: '<p>Edited by the Alpha project member</p>' },
     })
     assert.equal(editChild.statusCode, 200)
@@ -227,6 +228,7 @@ dbTest('documents persist multi-user project permissions, moves, updates, and ex
     const explicitlyGrantedMemberEdits = await requestAs('bob', {
       method: 'PATCH',
       url: `/api/v1/knowledge/pages/${childPageId}`,
+      headers: { 'if-match': '2' },
       payload: { body: '<p>Still editable through the explicit grant</p>' },
     })
     assert.equal(explicitlyGrantedMemberEdits.statusCode, 200)
@@ -250,6 +252,7 @@ dbTest('documents persist multi-user project permissions, moves, updates, and ex
     const explicitlySharedOtherProjectEdits = await requestAs('carol', {
       method: 'PATCH',
       url: `/api/v1/knowledge/pages/${childPageId}`,
+      headers: { 'if-match': '3' },
       payload: { body: '<p>Edited through a direct cross-project grant</p>' },
     })
     assert.equal(explicitlySharedOtherProjectEdits.statusCode, 200)

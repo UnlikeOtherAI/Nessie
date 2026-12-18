@@ -76,7 +76,7 @@ export const NewsletterPicturesProvider = ({ children, folder, wanted }: {
       const version = page.latestVersion
       if (page.kind !== 'file' || page.parentPageId !== folder?.pageId || !version) return []
       if (!page.mime || !SHOWABLE.includes(page.mime)) return []
-      const path = versionDownloadPath(page.id, version.id)
+      const path = versionDownloadPath(page.id, version.id, version.draftRevision)
       return [{ addedAt: page.createdAt, id: page.id, name: page.title, path }]
     })
     .sort((a, b) => b.addedAt.localeCompare(a.addedAt)), [folder?.pageId, pages.data])

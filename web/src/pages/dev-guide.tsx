@@ -4,6 +4,7 @@ import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { Rich } from '../i18n/rich'
 import { DocFigure } from './doc-media'
+import { FactoryLink } from './factory-link'
 
 const tags = {
   ...linkTags({ computers: '/docs/executors', development: '/docs/development', setup: '/docs/executor-setup' }),
@@ -42,9 +43,8 @@ export const DevGuidePage = () => {
 
       <h2 id="work">{work.title}</h2>
       <Para text={work.intro} />
-      <DocFigure alt={work.figure.alt} caption={work.figure.caption} height={975}
-        src={`${MEDIA}/work.webp`} width={1280}
-        narrow={{ height: 1000, src: `${MEDIA}/work-phone.webp`, width: 390 }} />
+      <DocFigure alt={work.figure.alt} caption={work.figure.caption} height={958}
+        src={`${MEDIA}/work.webp`} width={1920} />
       <Items items={work.steps} ordered />
       <Para text={work.allSessions} />
 
@@ -126,6 +126,7 @@ export const DevGuidePage = () => {
       <h2 id="good-to-know">{copy.good.title}</h2>
       <Items items={copy.good.items} />
       <Para text={copy.good.more} />
+      <FactoryLink />
     </>
   )
 }

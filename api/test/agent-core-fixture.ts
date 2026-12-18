@@ -82,7 +82,7 @@ export const draftFixture = async (t: TestContext, realAccess = false) => {
   await f.prisma.knowledgePageVersion.update({ where: { id: versionId }, data: { versionNumber: 4 } })
   const stored = await f.files.store({ attribution: f.input.attribution, organizationId: f.org.id,
     uploaderId: f.owner.id, filename: 'personality.md', mime: 'text/markdown',
-    body: Readable.from([Buffer.from('Draft words')]), scope: { projectId: f.project.id, spaceId: f.style.spaceId } })
+    body: Readable.from([Buffer.from('Draft words')]), scope: { projectId: f.project.id, teamId: f.team.id, spaceId: f.style.spaceId } })
   const draft = await f.provider.addFileVersion({ ...f.input, pageId, attachmentId: stored.attachment.id,
     expectedLatestVersionId: versionId, versionIntent: 'autosave' })
   assert.ok(draft)

@@ -47,6 +47,8 @@ export type BootstrapModeResponse = {
 export type ProjectMemberRecord = {
   displayName: string | null
   email: string | null
+  /** A guest from outside the team, in chosen projects only. */
+  guest?: boolean
   role: string
   userId: string
 }

@@ -1,0 +1,195 @@
+{
+  "intro": [
+    "Ohjelmistotehdas on agenteista koostuva kehitystiimi. Kerrot, mitä halutaan rakentaa. CTO, agentti jonka luot, muuttaa sen tiketeiksi ja antaa ne omalle tiimilleen: yksi agentti kirjoittaa koodin, toinen tarkastaa sen ja kolmas testaa sen. Ne työskentelevät koneillasi ja tuovat sinulle tuloksen hyväksyttäväksi.",
+    "Yhdessä ne hoitavat noin 90 % siitä, mitä kehitystiimi tekee koko viikon: kirjoittavat tiketit, koodaavat, tarkastavat, testaavat, selvittävät epäonnistuneet tarkistukset ja varmistavat, että korjaus on todella päätynyt livesivustolle. Tiketti ei enää odota, että kehittäjällä on aikaa siihen."
+  ],
+  "flow": {
+    "label": "Suunnitelmasta tarkistettuun koodiin",
+    "you": "Sinä",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Suunnitelma",
+        "text": "Sinä kuvaat työn."
+      },
+      {
+        "title": "Tiketit",
+        "text": "CTO kirjoittaa ne taululle."
+      },
+      {
+        "title": "Istunto",
+        "text": "Claude Code tai Codex työskentelee tietokoneellasi."
+      },
+      {
+        "title": "Hyväksyntä",
+        "text": "Vastaat sen kysymyksiin T3 Codessa tai Devissä."
+      },
+      {
+        "title": "Tarkistus",
+        "text": "Tarkistat tuloksen."
+      }
+    ]
+  },
+  "people": {
+    "title": "Kehittäjäsi tekevät luovan työn",
+    "text": [
+      "Kehitystiimisi säilyttää osuuden, joka vaatii ihmisiä: miten ongelmaan lähestytään, mikä ratkaisu on oikea ja mistä tuotteesta on tulossa. Lisäksi he ohjaavat agentteja ja opettavat, miten asioita tehdään yrityksessäsi.",
+      "Kun agentti tekee jotain väärin, kehittäjä kertoo sen kerran selkein sanoin, kuten kertoisi uudelle työkaverille. Agentti muistaa korjauksen ja toimii sen mukaan jatkossa, joten sama virhe ei toistu."
+    ]
+  },
+  "build": {
+    "title": "Miten osat liittyvät yhteen",
+    "text": [
+      "Kuusi osaa muodostaa yhden polun ideasta vahvistettuun julkaisuun. Loppu sivusta näyttää, miten ne pystytetään."
+    ]
+  },
+  "figures": {
+    "fit": {
+      "alt": "Kaavio: sinä ylhäällä, nuoli alas kohtaan Tiketit. Projekti johtaa Tiketeihin, Tiketit Työnkulkuun ja Työnkulku Agentteihin. Agentit ja Mallit johtavat molemmat Koneisiin, ja nuoli kulkee Koneista takaisin ylös Tiketteihin.",
+      "caption": "Ohjelmistotehtaan kuusi osaa. Tulokset palaavat aina tikettiin."
+    },
+    "loop": {
+      "alt": "Kaavio: polku kahdeksasta numeroidusta vaiheesta: Tiketti, Triggeri, Kirjoitus, Rakennus, Tarkastus, Testaus, Hyväksyntä ja Live-tarkistus, joka päättyy kohtaan Valmis. Erillinen nuoli nimeltä Korjaus kulkee takaisin Tarkastuksesta Kirjoitukseen.",
+      "caption": "Yksi tiketti alusta loppuun. Epäonnistuneet tarkistukset palaavat kirjoittajalle."
+    },
+    "control": {
+      "alt": "Kaavio: Sinä päätät, sitten Koneet, sitten Mallit, yhdistettyinä nuolilla. Katkoviiva kysymysmerkillä johtaa Mallista takaisin kohtaan Sinä päätät.",
+      "caption": "Sinä asetat rajat. Agentit valitsevat koneen ja sen sisältä mallin, ja kysyvät sinulta, kun päätös kuuluu sinulle."
+    },
+    "ticket": {
+      "alt": "Avoin tiketti Nessiessä, Nopeuta kassaa suurille ostoskoreille. Kuvauksen alla on neljä tarkistuskohtaa, joista ensimmäinen on rastitettu. Prioriteetti on Korkea ja tiketti on Työn alla -sarakkeessa.",
+      "caption": "Tiketti, jonka parissa tehdas voi työskennellä: yksi muutos, selvä raja ja tarkistuskohdat, jotka kuka tahansa voi tarkistaa."
+    },
+    "designer": {
+      "alt": "Työnkulkueditori CTO Software Factory -pohjalla: Annettu CTO:lle johtaa Kirjoittaja-istuntoon, sitten Tarkastukseen, Pull requestiin ja CI:hin sekä Testaajaan rinnakkain, vaiheeseen Tarkistukset läpäistiin? ja esijulkaisuympäristön tarkistukseen, Ihmisen tarkastukseen ja Valmis-vaiheeseen. Katkoviivat johtavat takaisin kirjoittajalle.",
+      "caption": "CTO Software Factory -pohja työnkulkueditorissa. Katkoviivat ovat korjausten paluureitit."
+    },
+    "work": {
+      "alt": "Devin Työ-sivu: luettelo tiketeistä niiden vaiheineen, agentista ja istunnoista, jotka niitä työstävät, koneesta ja pull requestista. Ylimmät tiketit vaativat sinua.",
+      "caption": "Dev → Työ. Tiketit, jotka odottavat vastaustasi, tulevat ensin."
+    },
+    "models": {
+      "alt": "Malliasetukset Devissä: koneilla saatavilla olevat mallit ja prioriteettitaulukko, joka antaa kullekin työlajille mallin, panostustason ja muistiinpanon.",
+      "caption": "Dev → Malliasetukset. Jokaisella työlajilla on oma mallinsa ja panostustasonsa."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projekti.</strong> Yhden tuotteen tiketit, dokumentit, keskustelut ja koodivarasto.",
+    "<strong>Tiketit.</strong> Mitä rakennetaan, ja tarkistuskohdat, jotka kertovat, milloin työ on valmis.",
+    "<strong>Työnkulku.</strong> Työn järjestys: mikä sen käynnistää, kuka sen tarkistaa ja missä se pysähtyy sinun kohdallesi.",
+    "<strong>Agentit.</strong> CTO, joka johtaa tikettiä, ja koodausistunnot, joita se käynnistää.",
+    "<strong>Mallit.</strong> Mikä tekoälymalli tekee kutakin työlajia ja kuinka paljon panostusta se käyttää.",
+    "<strong>Koneet.</strong> Mac-, Windows- ja Linux-koneet, joilla koodi kirjoitetaan ja rakennetaan."
+  ],
+  "what": {
+    "title": "Kuka tekee mitä",
+    "items": [
+      "<strong>Sinä</strong> päätät, mitä rakennetaan, hyväksyt tuloksen ja vastaat lupapyyntöihin. Voit keskeyttää minkä tahansa osan työstä.",
+      "<strong>CTO</strong> on agentti, jonka luot itse. Se muuttaa suunnitelman tiketeiksi, valitsee kullekin koneen ja mallin ja seuraa tikettiä, kunnes se on valmis.",
+      "<strong>Kirjoittaja-, tarkastaja- ja testaajaistunnot</strong> ovat koodausagentteja, kuten Claude Code tai Codex, jotka CTO käynnistää. Jokaisella on yksi tehtävä. Tarkastaja työskentelee omassa koodikopiossaan, ja sen voidaan vaatia käyttävän eri mallisukua kuin kirjoittaja.",
+      "<strong>Työnkulku</strong> pitää järjestyksen. Se päättää, mitä voi tapahtua seuraavaksi tallennettujen tulosten perusteella, joten se, että agentti sanoo ”valmis”, ei riitä."
+    ]
+  },
+  "project": {
+    "title": "1. Perusta projekti",
+    "text": [
+      "Aloita yhdellä tuotteella ja yhdellä koodivarastolla. Projekti kuuluu yhdelle tiimille, eikä muut tiimit näe sitä. Kaikki, mitä tehdas tarvitsee, kiinnittyy siihen."
+    ],
+    "steps": [
+      "<strong>Luo projekti ja sen taulu.</strong> Uudessa projektissa on sarakkeet Tehtävänä, Työn alla, Tarkistus ja Valmis. Lisää sarake Estynyt tai Testaus vain, jos joku aikoo katsoa sitä.",
+      "<strong>Yhdistä koodivarasto.</strong> Yhdistä GitHub tauluun, niin sen issuet tulevat mukaan. Aseta sitten pull request -webhook GitHubille tai Forgejolle, jotta uudet commitit, tarkastukset ja epäonnistuneet tarkistukset ohjautuvat koodin kirjoittaneelle istunnolle.",
+      "<strong>Luo CTO ja lisää se projektin kanavaan.</strong> Kuvaa tehtävä selkokielellä Agenttisuunnittelijalle. Tiimi voi sitten lukea, mitä CTO tekee, ja keskustella sen kanssa siellä.",
+      "<strong>Yhdistä virheseuranta.</strong> Sentry-webhook kirjaa jokaisen uuden Sentry-issuen virhetiketiksi sen sovelluksen epicin alle, jonka valitsit. Saman issuen lisätapahtumat eivät luo uutta tikettiä.",
+      "<strong>Anna julkaistun sivuston osoite.</strong> Projektin asetuksissa kohdassa Live-tarkistus Nessie oppii, mistä tarkistaa, että muutos on oikeasti julkaistu."
+    ]
+  },
+  "tickets": {
+    "title": "2. Kirjoita tiketit, jotka voidaan saada valmiiksi",
+    "text": [
+      "Agentit tekevät sen, mitä tiketti sanoo. Epäselvä tiketti antaa varman vastauksen väärään kysymykseen, joten suurin osa laadusta ratkeaa tässä. Kirjoita tiketit itse tai anna CTO:lle suunnitelma ja muokkaa sen luonnosta."
+    ],
+    "items": [
+      "<strong>Yksi muutos tikettiä kohden.</strong> Kerro, mitä pitäisi olla toisin jälkeenpäin, ja mitä jättää koskematta. ”Säilytä ostoskori, kun maksu hylätään. Älä muuta maksupalveluntarjoajaa.”",
+      "<strong>Tarkistuskohdat.</strong> Nämä ovat tarkistuksia, jotka ratkaisevat, onnistuiko työ: ”Hylätyn maksun jälkeen tuotteet ja määrät ovat yhä tallella.” Kirjoita, mitä ihminen näkisi, ja yksi tarkistus kutakin tarkistuskohtaa kohden.",
+      "<strong>Prioriteetti ja epic.</strong> Aseta prioriteetti ja ryhmitä laajempi työ epicin alle, jotta voit seurata sitä yhtenä kokonaisuutena.",
+      "<strong>Riippuvuudet.</strong> Jos API:n on mentävä läpi ennen sovellusta, kerro se tiketin suunnitelmassa. Toinen haara odottaa, kunnes ensimmäinen on valmis, hyväksytty, yhdistetty tai julkaistu, sen mukaan mitä valitset.",
+      "<strong>Vastuuhenkilö.</strong> Tiketin osoittaminen CTO:lle käynnistää työn. Sitä ennen tiketti on suunnitelma."
+    ],
+    "after": [
+      "Tarkistuskohdat tekevät kaksi asiaa. Testaaja tarkistaa työn niitä vasten, ja ne pitävät tiketin auki: työnkulku ei voi siirtää tikettiä kohtaan Valmis, kun tarkistuskohta on rastittamatta, ellei joku ole sallinut sitä kyseisessä vaiheessa ja antanut perustelua, jonka Nessie kirjaa tikettiin. Julkaistua sivustoa tarkistavat tarkistuskohdat pitävät tiketin auki poikkeuksetta kaikkien osalta."
+    ]
+  },
+  "workflow": {
+    "title": "3. Piirrä työnkulku",
+    "text": [
+      "Työnkulku on kaavio, jota voit lukea ja muuttaa. Avaa se kohdasta <strong>Dev → Työ → Työnkulut</strong> ja valitse pohja <strong>CTO Software Factory</strong>. Tästä näet, mitä tiketille tapahtuu sen matkalla."
+    ],
+    "legend": [
+      "<strong>Tiketti.</strong> Kuvaus, tarkistuskohdat ja mahdolliset riippuvuudet luetaan, kun työ alkaa.",
+      "<strong>Triggeri.</strong> Tässä se on CTO:lle annettu tiketti. Muut työnkulut voivat käynnistyä uudesta tiketistä, sarakkeesta, pull request -tapahtumasta, virhehälytyksestä, aikataulusta tai painikkeesta.",
+      "<strong>Kirjoitus.</strong> CTO käynnistää koodausistunnon sopivalla koneella. Se työskentelee omassa työpuussaan, eli erillisessä koodivaraston kopiossa omalla haarallaan, joten kaksi tikettiä ei muokkaa samoja tiedostoja levyllä.",
+      "<strong>Rakennus.</strong> Muutos julkaistaan pull requestina ja sen tarkistukset ajetaan. Jos tiimisi käyttää Builderellaa, rakennukset ja testit ajetaan teidän omalla koneparvellanne ja tulokset linkitetään tikettiin.",
+      "<strong>Tarkastus.</strong> Toinen istunto lukee tarkalleen julkaistun version. Pohja vaatii mallin eri mallisuvusta kuin kirjoittajan, koska malli huomaa yleensä harvemmin omat virheensä.",
+      "<strong>Testaus.</strong> Kolmas istunto tarkistaa tarkistuskohdat samasta versiosta.",
+      "<strong>Hyväksyntä.</strong> Kun esijulkaisuympäristö ajaa tätä versiota, sinulta pyydetään hyväksyntää tai muutospyyntöä. Pyyntö saapuu yksityiseen keskusteluusi avustajasi kanssa.",
+      "<strong>Live-tarkistus.</strong> Kun versio on julkaistu, Nessie vertaa julkaistun sivuston versiota yhdistettyyn versioon ja ajaa live-tarkistukset."
+    ],
+    "after": [
+      "Kun tarkistus epäonnistuu, tiketti palaa samalle kirjoittajalle löydösten kanssa, enintään kolme kertaa. Sen jälkeen työ pysähtyy ja kysyy sinulta. Uusi commit mitätöi aiemmat hyväksynnät, koska ne annettiin toiselle versiolle.",
+      "Pitkiä istuntoja valvotaan myös. Pohjan <strong>Toimitusvastaava</strong> katsoo kirjoittajan istunnon viimeisiä vaiheita 15 minuutin välein. Jos istunto on jumittunut, kiertää kehää tai on eksynyt pois tehtävästä, CTO saa tiedon. Valvoja ei voi hyväksyä eikä yhdistää mitään.",
+      "Koko polkua ei tarvitse käyttää. <strong>Pikakorjaus</strong> jättää testaajan ja esijulkaisuympäristön pois, ja <strong>Kaatumisten lajittelu ja ennakoiva korjaus</strong> käynnistyy virhehälytyksestä ja avaa tiketin itse."
+    ]
+  },
+  "computers": {
+    "title": "4. Valitse koneet ja mallit",
+    "text": [
+      "Työ tehdään koneilla, joita hallitset. Asenna jokaiselle koneelle <strong>Nessie Computer</strong> -sovellus Macille, Windowsille tai Linuxille ja yhdistä se tiimiisi. Se yhdistyy ulospäin Nessieen, joten sinun ei tarvitse avata mitään verkossasi. Tämä sovellus on henkilön tai tiimin oman koneen sovellus. Koko Nessie-alustan ajaminen omalla infrastruktuurilla on erillinen palvelu yrityksille."
+    ],
+    "legend": [
+      "<strong>Sinä päätät.</strong> Asetat, mihin aikoihin kone tekee työtä, kuinka monta istuntoa se ajaa kerralla, mitä kansioita ja ohjelmia se saa käyttää ja mitkä agentit saavat käyttää sitä. <strong>Keskeytä kaikki työ</strong> pysäyttää koneen heti.",
+      "<strong>Koneet.</strong> Tiimin kone on varattu tiimin tiketeille. Oma tietokoneesi on yksityinen, kunnes jaat sen, ja ottaa tiimin tikettejä vain silloin, kun lainaat sen. Jos tiketti tarvitsee Macin, voit kertoa sen tiketissä.",
+      "<strong>Mallit.</strong> Tiimisi järjestää mallinsa työlajin mukaan, esimerkiksi vahvan mallin arkkitehtuuriin, nopean mallin pieniin töihin ja eri mallin tarkastukseen, kullakin oma panostustasonsa. Agentit valitsevat vain siitä, mitä yhdistetyt koneesi todella tarjoavat."
+    ],
+    "after": [
+      "Koodausistunnot ajetaan T3 Codessa, avoimen lähdekoodin sovelluksessa, jota monet kehittäjät jo käyttävät, tai itse Nessie Computerissa. Ne käyttävät koneelle kirjauduttuja koodaustilejä. Näet jokaisen istunnon kohdassa Dev, ja voit vastata siihen pöydältäsi tai puhelimeltasi."
+    ]
+  },
+  "example": {
+    "title": "Yksi tiketti alusta loppuun",
+    "text": [
+      "Näin osat kohtaavat tavallisessa virhekorjauksessa: hylätyn maksun uudelleenyritys tyhjentää ostoskorin."
+    ],
+    "steps": [
+      "Sentry ilmoittaa virheen, ja se ilmestyy tauluun virheenä. Lisäät kolme tarkistuskohtaa ja osoitat tiketin CTO:lle.",
+      "CTO huomaa, että toimiston Mac on täynnä ja Linux-koneella on tilaa. Se käynnistää kirjoittajan sinne uudelle haaralle.",
+      "Kirjoittaja korjaa virheen ja lisää testin. Pull request avautuu ja sen tarkistukset menevät läpi.",
+      "Tarkastaja, toisella mallilla, huomaa, että sivun päivitys tyhjentää yhä ostoskorin. Löydös palaa kirjoittajalle.",
+      "Toinen versio menee tarkastuksen läpi, ja testaaja tarkistaa siitä tarkistuskohdat. Esijulkaisuympäristö ajaa tätä versiota.",
+      "Avaat esijulkaisuympäristön, kokeilet sitä ja painat <strong>Hyväksy</strong>. Pull request yhdistetään koodivarastosi omien sääntöjen mukaan.",
+      "Julkaistu sivusto ilmoittaa uuden version, ja live-tarkistus menee läpi. Tiketti siirtyy kohtaan Valmis, ja koko historia on tiketillä."
+    ]
+  },
+  "control": {
+    "title": "Missä pysyt hallinnassa",
+    "items": [
+      "<strong>Mikään ei käynnisty vahingossa.</strong> Työnkulun julkaiseminen ei käynnistä mitään. Itsestään käynnistyvät ajot vaativat henkilön valtuutuksen, ne käyttävät tuon henkilön oikeuksia ja pysähtyvät, jos valtuutus peruutetaan.",
+      "<strong>Luvat tulevat sinulle.</strong> Kun istunto haluaa ajaa jotain, mihin sillä ei ole lupaa, tai tarvitsee avaimen, se kysyy koneen omistajalta. Agentit eivät hyväksy omia pyyntöjään.",
+      "<strong>Voit pitää yhdistämisen.</strong> Kirjoita tikettiin kommentti ”Hold merge”, niin tiketti pysyy poissa kohdasta Valmis, kunnes vapautat sen.",
+      "<strong>Voit pysäyttää työn.</strong> Keskeytä ajo, keskeytä kone tai osoita tiketti takaisin itsellesi. Koodi jää haaralleen."
+    ]
+  },
+  "today": {
+    "title": "Mitä odottaa tänään",
+    "items": [
+      "Luot ja kuvaat CTO:n itse, ja ylläpitäjä asettaa ensimmäisen työnkulun. Varaa iltapäivä ensimmäiseen projektiin ja aloita yhdellä pienellä virheellä.",
+      "Pohja päättyy, kun hyväksyt. Lisää vaihe, jos työnkulun pitää myös siirtää tiketti toiseen sarakkeeseen.",
+      "Vapautunut kone ei hae seuraavaa odottavaa tikettiä itse. CTO käynnistää sen, kun se seuraavan kerran katsoo.",
+      "Agentit tekevät yhä virheitä. Hyvät tarkistuskohdat, riippumaton tarkastus ja hyväksyntäsi ovat sitä varten, että virheet huomataan ennen asiakkaitasi."
+    ]
+  },
+  "start": {
+    "title": "Rakenna oma",
+    "text": "<guide>Ohjelmistotehdas-opas</guide> käy läpi jokaisen näytön ja painikkeen järjestyksessä. Jos haluat osat yksi kerrallaan, lue <boards>tauluista ja tarkistuskohdista</boards>, <dev>Devistä</dev>, <automations>triggereistä</automations> ja <computers>Nessie Computerista</computers>.",
+    "cta": "Pyydä kutsu"
+  }
+}

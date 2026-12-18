@@ -80,6 +80,7 @@ test('team names come from this organisation’s directory rows only', async () 
   await withUoaEnv(async () => {
     const context = await readUoaOrganizationRoleContext('org_acme', identity, {
       fetchImpl: (async () => json({ org: { org_id: 'org_acme', org_role: 'member', teams: ['team_one'],
+        team_roles: { team_one: 'member' },
         team_directory: [
           { teamId: 'team_one', orgId: 'org_acme', name: 'Design' },
           { teamId: 'team_far', orgId: 'org_other', name: 'Elsewhere' },
@@ -96,16 +97,35 @@ test('team names come from this organisation’s directory rows only', async () 
 
 test('only the live explicit team list supplies membership, including an empty list', async () => {
   await withUoaEnv(async () => {
-    for (const teams of [['team_one'], [], undefined, ['team_one', 7]]) {
+    const teamRoles = { team_one: 'member', team_other: 'admin' }
+    for (const [teams, expectedIds, expectedRoles] of [
+      [['team_one'], ['team_one'], { team_one: 'member' }],
+      [[], [], {}],
+      [undefined, undefined, teamRoles],
+      [['team_one', 7], undefined, teamRoles],
+    ] as const) {
       const context = await readUoaOrganizationRoleContext('org_acme', identity, {
         fetchImpl: (async () => json({ org: { org_id: 'org_acme', org_role: 'owner',
-          teams, team_roles: { team_other: 'admin' } } })) as PinnedFetch,
+          teams, team_roles: teamRoles } })) as PinnedFetch,
         resolveHost: async () => ['93.184.216.34'],
       })
-      assert.deepEqual(context.teamIds,
-        teams?.every((team) => typeof team === 'string') ? teams : undefined)
-      assert.deepEqual(context.teamRoles, { team_other: 'admin' })
+      assert.deepEqual(context.teamIds, expectedIds)
+      assert.deepEqual(context.teamRoles, expectedRoles)
     }
+  })
+})
+
+test('a team is membership only when the role in that exact team is a full one', async () => {
+  await withUoaEnv(async () => {
+    const context = await readUoaOrganizationRoleContext('org_acme', identity, {
+      fetchImpl: (async () => json({ org: { org_id: 'org_acme', org_role: 'member',
+        teams: ['team_one', 'team_guest', 'team_unroled', 'team_odd'],
+        team_roles: { team_one: 'member', team_guest: 'guest', team_odd: 'auditor' } } })) as PinnedFetch,
+      resolveHost: async () => ['93.184.216.34'],
+    })
+    // A member of one team who is a guest in another is never a member of the second.
+    assert.deepEqual(context.teamIds, ['team_one'])
+    assert.deepEqual(context.teamRoles, { team_one: 'member' })
   })
 })
 

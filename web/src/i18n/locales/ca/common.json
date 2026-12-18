@@ -65,8 +65,8 @@
         "teamFinance": {
           "label": "Finances de l’equip"
         },
-        "development": {
-          "label": "Desenvolupament de programari"
+        "softwareFactory": {
+          "label": "Fàbrica de programari"
         },
         "projectManagement": {
           "label": "Gestió de projectes"
@@ -144,7 +144,7 @@
       "sales": "Departament de vendes",
       "crm": "CRM i canals de clients",
       "teamFinance": "Finances de l’equip",
-      "development": "Desenvolupament de programari",
+      "softwareFactory": "Fàbrica de programari",
       "projectManagement": "Gestió de projectes",
       "localAi": "Models d’IA propis",
       "marketing": "Xarxes socials i campanyes",
@@ -203,5 +203,6 @@
     "title": "Aquesta pàgina no hi és.",
     "lede": "L’adreça pot haver canviat, o potser no ha existit mai. Aquestes són les pàgines que sí que hi són.",
     "home": "La pàgina d’inici"
-  }
+  },
+  "softwareFactoryLink": "Aquesta és una part d’una <factory>fàbrica de programari</factory>, on els projectes, els tiquets, els fluxos de treball, els agents, els models i els ordinadors treballen junts."
 }

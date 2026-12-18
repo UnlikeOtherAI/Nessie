@@ -1,0 +1,195 @@
+{
+  "intro": [
+    "Software Factory ir izstrādes komanda, ko veido aģenti. Jūs sakāt, ko vēlaties izveidot. CTO, aģents, ko izveidojat jūs, pārvērš to uzdevumos un nodod tos savai komandai: viens aģents raksta kodu, cits to pārskata, bet trešais to testē. Viņi strādā jūsu datoros un atnes rezultātu, ko apstiprināt.",
+    "Kopā tie pārņem aptuveni 90% no visa, ko izstrādes komanda dara visas nedēļas garumā: uzdevumu rakstīšanu, kodēšanu, pārskatīšanu, testēšanu, neizdevušos pārbaužu izsekošanu un to, lai labojums tiešām nonāk tiešraides vietnē. Uzdevums vairs negaida, kamēr izstrādātājam atradīsies laiks."
+  ],
+  "flow": {
+    "label": "No plāna līdz pārskatītam kodam",
+    "you": "Jūs",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plāns",
+        "text": "Jūs aprakstāt darbu."
+      },
+      {
+        "title": "Uzdevumi",
+        "text": "CTO tos ieraksta dēlī."
+      },
+      {
+        "title": "Sesija",
+        "text": "Claude Code vai Codex strādā jūsu datorā."
+      },
+      {
+        "title": "Apstiprinājums",
+        "text": "Jūs atbildat uz tā jautājumiem T3 Code vai Dev."
+      },
+      {
+        "title": "Pārskatīšana",
+        "text": "Jūs pārbaudāt rezultātu."
+      }
+    ]
+  },
+  "people": {
+    "title": "Jūsu izstrādātāji veic radošo darbu",
+    "text": [
+      "Jūsu izstrādes komanda paliek ar daļu, kam vajadzīgi cilvēki: kā pieiet problēmai, kurš risinājums ir pareizais un kādam jākļūst produktam. Turklāt viņi vada aģentus un māca tiem, kā lietas tiek darītas jūsu uzņēmumā.",
+      "Kad aģents kaut ko izdara nepareizi, izstrādātājs to pasaka vienkāršos vārdos, kā teiktu jaunam kolēģim. Aģents iegaumē labojumu un no tā brīža strādā šādi, tāpēc tā pati kļūda vairs neatkārtojas."
+    ]
+  },
+  "build": {
+    "title": "Kā tas viss saistās",
+    "text": [
+      "Sešas daļas veido vienu ceļu no idejas līdz pārbaudītam laidienam. Pārējā šīs lapas daļā parādīts, kā tās iestatīt."
+    ]
+  },
+  "figures": {
+    "fit": {
+      "alt": "Attēls: Jūs augšā, bulta uz leju uz Uzdevumiem. Projekts ved uz Uzdevumiem, Uzdevumi uz Darbplūsmu un Darbplūsma uz Aģentiem. Gan Aģenti, gan Modeļi ved uz Datoriem, un bulta no Datoriem ved atpakaļ uz Uzdevumiem.",
+      "caption": "Software Factory sešas daļas. Rezultāti vienmēr atgriežas pie uzdevuma."
+    },
+    "loop": {
+      "alt": "Attēls: ceļš no astoņiem numurētiem soļiem: Uzdevums, Trigeris, Rakstīšana, Būvēšana, Pārskatīšana, Testēšana, Apstiprināšana un Tiešraides pārbaude, kas beidzas ar Pabeigts. Atsevišķa bulta ar uzrakstu Labojums ved atpakaļ no Pārskatīšanas uz Rakstīšanu.",
+      "caption": "Viens uzdevums no sākuma līdz beigām. Neizdevušās pārbaudes atgriežas pie rakstītāja."
+    },
+    "control": {
+      "alt": "Attēls: Jūs izlemjat, tad Datori, tad Modeļi, savienoti ar bultām. Punktēta līnija ar jautājuma zīmi ved no Modeļiem atpakaļ uz „Jūs izlemjat”.",
+      "caption": "Jūs nosakāt robežas. Aģenti šajās robežās izvēlas datoru un modeli, un jautā jums, kad lēmums pieder jums."
+    },
+    "ticket": {
+      "alt": "Atvērts uzdevums Nessie: Paātrināt pasūtījuma noformēšanu lieliem groziem. Zem apraksta ir četras pārbaudes, pirmā no tām atzīmēta. Prioritāte ir Augsta, un uzdevums atrodas kolonnā Procesā.",
+      "caption": "Uzdevums, ar kuru fabrika var strādāt: viena izmaiņa, skaidra robeža un pārbaudes, ko var pārbaudīt ikviens."
+    },
+    "designer": {
+      "alt": "Darbplūsmu redaktors ar veidni CTO Software Factory: solis Piešķirts CTO ved uz rakstītāja sesiju, tad Pārskatīšana, Pull request un CI, kā arī Testētājs blakus, solis Vai pārbaudes ir izturētas?, staging pārbaude, Cilvēka pārskatīšana un Pabeigts. Punktētas līnijas ved atpakaļ pie rakstītāja.",
+      "caption": "Veidne CTO Software Factory darbplūsmu redaktorā. Punktētās līnijas ir ceļš atpakaļ labojumiem."
+    },
+    "work": {
+      "alt": "Dev lapa Work: uzdevumu saraksts ar to posmu, aģentu un sesijām, kas pie tiem strādā, mašīnu un pull request. Augšējiem uzdevumiem vajadzīga lasītāja atbilde.",
+      "caption": "Dev → Work. Uzdevumi, kas gaida jūsu atbildi, ir pirmie."
+    },
+    "models": {
+      "alt": "Model preferences sadaļā Dev: modeļi, kas pieejami pieslēgtajos datoros, un prioritāšu tabula, kas katram darba veidam piešķir modeli, piepūles līmeni un piezīmi.",
+      "caption": "Dev → Model preferences. Katram darba veidam ir savs modelis un piepūles līmenis."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projekts.</strong> Viena produkta uzdevumi, dokumenti, sarunas un repozitorijs.",
+    "<strong>Uzdevumi.</strong> Kas jāizveido un kādas pārbaudes parāda, ka tas ir pabeigts.",
+    "<strong>Darbplūsma.</strong> Darba secība: kas to sāk, kas to pārbauda un kur tā apstājas, lai jautātu jums.",
+    "<strong>Aģenti.</strong> CTO, kas vada uzdevumu, un kodēšanas sesijas, ko tas palaiž.",
+    "<strong>Modeļi.</strong> Kurš mākslīgā intelekta modelis veic katru darba veidu un cik lielu piepūli tam velta.",
+    "<strong>Datori.</strong> Mac, PC un Linux mašīnas, kurās kods tiek rakstīts un būvēts."
+  ],
+  "what": {
+    "title": "Kas ko dara",
+    "items": [
+      "<strong>Jūs</strong> izlemjat, ko būvēt, apstiprināt rezultātu un atbildat uz atļauju pieprasījumiem. Jebkuru no tiem varat apturēt.",
+      "<strong>CTO</strong> ir aģents, ko izveidojat jūs. Tas pārvērš plānu uzdevumos, katram izvēlas datoru un modeli un seko uzdevumam, līdz tas ir pabeigts.",
+      "<strong>Rakstītāja, pārskatītāja un testētāja sesijas</strong> ir kodēšanas aģenti, piemēram, Claude Code vai Codex, ko palaiž CTO. Katrai sesijai ir viena loma. Pārskatītājs strādā savā koda kopijā, un var prasīt, lai tas izmantotu citas saimes modeļus nekā rakstītājs.",
+      "<strong>Darbplūsma</strong> uztur secību. Tā no reģistrētajiem rezultātiem nosaka, kas drīkst notikt tālāk, tāpēc ar aģenta teikto „gatavs” nepietiek."
+    ]
+  },
+  "project": {
+    "title": "1. Iestatiet projektu",
+    "text": [
+      "Sāciet ar vienu produktu un vienu repozitoriju. Projekts pieder vienai komandai, un citas komandas to neredz. Viss, kas fabrikai vajadzīgs, ir piesaistīts tam."
+    ],
+    "steps": [
+      "<strong>Izveidojiet projektu un tā dēli.</strong> Jaunam projektam ir kolonnas Jādara, Procesā, Pārskatīšana un Pabeigts. Kolonnu Bloķēts vai Testēšana pievienojiet tikai tad, ja kāds uz to skatīsies.",
+      "<strong>Savienojiet repozitoriju.</strong> Savienojiet GitHub ar dēli, lai tā problēmas (issues) nonāktu dēlī. Pēc tam iestatiet pull request webhook GitHub vai Forgejo, lai jauni commit, pārskatīšanas un neizdevušās pārbaudes nonāktu pie sesijas, kas rakstīja kodu.",
+      "<strong>Izveidojiet CTO un pievienojiet to projekta kanālam.</strong> Aprakstiet darbu vienkāršiem vārdiem Aģentu projektētājam. Tad komanda var lasīt, ko CTO dara, un tur ar to runāt.",
+      "<strong>Savienojiet kļūdu izsekošanu.</strong> Sentry webhook katru jaunu problēmu reģistrē kā kļūdas uzdevumu zem epika, ko izvēlējāties šai lietotnei. Citi notikumi no tās pašas problēmas neveido jaunu uzdevumu.",
+      "<strong>Ievadiet tiešraides vietnes adresi.</strong> Projekta iestatījumos sadaļā Live verification Nessie uzzina, kur skatīties, kad pārbauda, vai izmaiņa tiešām ir izlaista."
+    ]
+  },
+  "tickets": {
+    "title": "2. Rakstiet uzdevumus, kurus var pabeigt",
+    "text": [
+      "Aģenti dara to, ko saka uzdevums. Neskaidrs uzdevums dod pārliecinošu atbildi uz nepareizu jautājumu, tāpēc lielākā daļa kvalitātes tiek izlemta šeit. Rakstiet tos paši vai iedodiet CTO plānu un labojiet to, ko tas sagatavo."
+    ],
+    "items": [
+      "<strong>Viena izmaiņa katrā uzdevumā.</strong> Pierakstiet, kam pēc tam jābūt citādam un ko neaiztikt. „Saglabājiet grozu, kad maksājums tiek noraidīts. Nemainiet maksājumu sniedzēju.”",
+      "<strong>Pārbaudes.</strong> Tās izšķir, vai izdevās: „Pēc noraidīta maksājuma preces un daudzumi joprojām ir grozā.” Rakstiet to, ko redzētu cilvēks, un katrā pārbaudē ietveriet tikai vienu nosacījumu.",
+      "<strong>Prioritāte un epiks.</strong> Iestatiet prioritāti un lielāku darbu grupējiet zem epika, lai to varētu sekot kā vienu veselu.",
+      "<strong>Atkarības.</strong> Ja API jānonāk pirms lietotnes, norādiet to uzdevuma plānā. Otrais zars gaida, līdz pirmais ir pabeigts, apstiprināts, sapludināts vai izvietots, atkarībā no jūsu izvēles.",
+      "<strong>Izpildītājs.</strong> Darbs sākas, kad uzdevumu piešķir CTO. Līdz tam tas ir tikai plāns."
+    ],
+    "after": [
+      "Pārbaudēm ir divas funkcijas. Testētājs pārbauda darbu pret tām, un tās notur uzdevumu atvērtu: darbplūsma nevar pārvietot uzdevumu uz kolonnu Pabeigts, kamēr kāda pārbaude nav atzīmēta, ja vien kāds to šajā solī nav atļāvis un norādījis iemeslu, ko Nessie ievieto uzdevumā. Pārbaudes, kas skar tiešraides vietni, uzdevumu notur visiem."
+    ]
+  },
+  "workflow": {
+    "title": "3. Uzzīmējiet darbplūsmu",
+    "text": [
+      "Darbplūsma ir shēma, ko var lasīt un mainīt. Atveriet to sadaļā <strong>Dev → Work → Workflows</strong> un izvēlieties veidni <strong>CTO Software Factory</strong>. Lūk, kas notiek ar uzdevumu tā ceļā."
+    ],
+    "legend": [
+      "<strong>Uzdevums.</strong> Apraksts, pārbaudes un atkarības tiek nolasītas, kad darbs sākas.",
+      "<strong>Trigeris.</strong> Šeit tas ir uzdevums, kas piešķirts CTO. Citas darbplūsmas var sākties ar jaunu uzdevumu, kolonnu, pull request notikumu, kļūdas brīdinājumu, grafiku vai pogu.",
+      "<strong>Rakstīšana.</strong> CTO palaiž kodēšanas sesiju piemērotā datorā. Tā strādā savā worktree, atsevišķā repozitorija kopijā uz sava zara, tāpēc diviem uzdevumiem nekad nav jālabo vieni un tie paši faili diskā.",
+      "<strong>Būvēšana.</strong> Izmaiņa tiek publicēta kā pull request, un tiek palaistas tās automātiskās pārbaudes. Ja jūsu komanda izmanto Builderella, būves un testi darbojas jūsu pašu mašīnu parkā, un rezultāti tiek piesaistīti uzdevumam.",
+      "<strong>Pārskatīšana.</strong> Otra sesija nolasa tieši to versiju, kas tika publicēta. Veidne prasa citas saimes modeli nekā rakstītājam, jo modelis mēdz nepamanīt savas kļūdas.",
+      "<strong>Testēšana.</strong> Trešā sesija tajā pašā versijā pārbauda darbu pret uzdevuma pārbaudēm.",
+      "<strong>Apstiprināšana.</strong> Kad staging vidē darbojas šī versija, jums lūdz to apstiprināt vai pieprasīt izmaiņas. Pieprasījums nonāk jūsu privātajā sarunā ar asistentu.",
+      "<strong>Tiešraides pārbaude.</strong> Pēc izlaides Nessie salīdzina tiešraides vietnē darbojošos versiju ar sapludināto un palaiž pārbaudes, kas skar tiešraides vietni."
+    ],
+    "after": [
+      "Ja pārbaude neizdodas, uzdevums kopā ar atradumiem atgriežas pie tā paša rakstītāja, ne vairāk kā trīs reizes. Pēc tam tas apstājas un jautā jums. Jauns commit atceļ iepriekšējos apstiprinājumus, jo tie tika doti citai versijai.",
+      "Arī garas sesijas tiek uzraudzītas. Veidnes solis <strong>Delivery Manager</strong> ik pēc 15 minūtēm apskata rakstītāja sesijas pēdējos soļus. Ja sesija ir apstājusies, iet pa apli vai novirzījusies no darba, par to uzzina CTO. Novērotājs neko nevar ne apstiprināt, ne sapludināt.",
+      "Nav obligāti iziet visu ceļu. <strong>Quick Bugfix</strong> izlaiž testētāju un staging, bet <strong>Crash Triage & Proactive Fix</strong> sākas ar kļūdas brīdinājumu un uzdevumu atver pats."
+    ]
+  },
+  "computers": {
+    "title": "4. Izvēlieties datorus un modeļus",
+    "text": [
+      "Darbs notiek mašīnās, kuras kontrolējat jūs. Katrā no tām uzstādiet <strong>Nessie Computer</strong>, nelielu lietotni Mac, Windows un Linux datoriem, un savienojiet to ar savu komandu. Tā pati savienojas ar Nessie, tāpēc jūsu tīklā nekas nav jāatver. Šī lietotne paredzēta cilvēka vai komandas pašu mašīnai. Visas Nessie platformas uzturēšana jūsu pašu infrastruktūrā ir atsevišķs pakalpojums uzņēmumu klientiem."
+    ],
+    "legend": [
+      "<strong>Jūs izlemjat.</strong> Jūs nosakāt, cik stundas mašīna strādā, cik sesiju tā palaiž vienlaikus, kuras mapes un programmas tā drīkst izmantot un kuri aģenti to drīkst lietot. <strong>Pause all work</strong> mašīnu aptur uzreiz.",
+      "<strong>Datori.</strong> Komandas mašīna tiek paturēta komandas uzdevumiem. Jūsu pašu dators ir privāts, kamēr to nekopīgojat, un komandas uzdevumus ņem tikai tik ilgi, kamēr to aizdodat. Ja uzdevumam vajadzīgs Mac, to var norādīt uzdevumā.",
+      "<strong>Modeļi.</strong> Jūsu komanda sakārto modeļus pēc darba veida, piemēram, spēcīgu modeli arhitektūrai, ātru sīkiem darbiem un citu pārskatīšanai, katram ar savu piepūles līmeni. Aģenti izvēlas no tā, ko jūsu pieslēgtie datori tiešām piedāvā."
+    ],
+    "after": [
+      "Kodēšanas sesijas darbojas T3 Code, atvērtā koda lietotnē, ko jau lieto daudzi izstrādātāji, vai pašā Nessie Computer. Tās izmanto kodēšanas kontus, kuros attiecīgajā mašīnā ir pierakstīšanās. Katru sesiju varat sekot sadaļā Dev un atbildēt uz to no sava galda vai tālruņa."
+    ]
+  },
+  "example": {
+    "title": "Viens uzdevums no sākuma līdz beigām",
+    "text": [
+      "Lūk, kā daļas sadarbojas tipiskas kļūdas gadījumā: atkārtots mēģinājums pēc noraidīta maksājuma iztukšo grozu."
+    ],
+    "steps": [
+      "Sentry ziņo par kļūdu, un tā parādās dēlī kā kļūdas uzdevums. Jūs pievienojat trīs pārbaudes un piešķirat uzdevumu CTO.",
+      "CTO redz, ka biroja Mac ir pilns, bet Linux mašīnā ir vieta. Tā palaiž rakstītāju tur, jaunā zarā.",
+      "Rakstītājs izlabo kļūdu un pievieno testu. Tiek atvērts pull request, un tā automātiskās pārbaudes ir sekmīgas.",
+      "Pārskatītājs ar citu modeli atrod, ka lapas atsvaidzināšana joprojām iztukšo grozu. Atradums atgriežas pie rakstītāja.",
+      "Otrā versija iztur pārskatīšanu, un testētājs tai pārbauda uzdevuma pārbaudes. Staging vidē darbojas šī versija.",
+      "Jūs atverat staging, izmēģināt to un nospiežat <strong>Approve</strong>. Pull request tiek sapludināts saskaņā ar jūsu repozitorija noteikumiem.",
+      "Tiešraides vietne ziņo par jauno versiju, un tiešraides pārbaude tiek izturēta. Uzdevums pāriet uz Pabeigts, un tam līdzi ir visa vēsture."
+    ]
+  },
+  "control": {
+    "title": "Kur jūs paliekat vadībā",
+    "items": [
+      "<strong>Nekas nesākas nejauši.</strong> Darbplūsmas publicēšana neko nesāk. Izpildēm, kas sākas pašas, vajadzīga cilvēka atļauja, tās izmanto šī cilvēka piekļuvi un apstājas, ja tā tiek atsaukta.",
+      "<strong>Atļaujas nonāk pie jums.</strong> Kad sesija vēlas palaist kaut ko, kas tai nav atļauts, vai tai vajadzīga atslēga, tā jautā datora īpašniekam. Aģenti neapstiprina paši savus pieprasījumus.",
+      "<strong>Varat aizturēt sapludināšanu.</strong> Uzdevumā ierakstiet komentāru „Hold merge”, un tas paliek ārpus kolonnas Pabeigts, līdz jūs to atbrīvojat.",
+      "<strong>Varat to apturēt.</strong> Apturiet izpildi, apturiet mašīnu vai pārpiešķiriet uzdevumu sev. Kods paliek savā zarā."
+    ]
+  },
+  "today": {
+    "title": "Ko sagaidīt šobrīd",
+    "items": [
+      "CTO jūs izveidojat un aprakstāt paši, bet pirmo darbplūsmu iestata administrators. Pirmajam projektam atvēliet pēcpusdienu un sāciet ar vienu nelielu kļūdu.",
+      "Veidne beidzas, kad jūs apstiprināt. Pievienojiet soli, ja darbplūsmai uzdevums jāpārvieto arī uz citu kolonnu.",
+      "Mašīna, kas kļūst brīva, pati nepaņem nākamo gaidošo uzdevumu. To palaiž CTO, kad nākamreiz paskatās.",
+      "Aģenti joprojām kļūdās. Labas pārbaudes, neatkarīga pārskatīšana un jūsu apstiprinājums ir tur, lai kļūdas notvertu, pirms tās pamana jūsu klienti."
+    ]
+  },
+  "start": {
+    "title": "Izveidojiet savu",
+    "text": "<guide>Software Factory ceļvedī</guide> secīgi aprakstīti visi ekrāni un pogas. Ja vēlaties iepazīt daļas pa vienai, lasiet par <boards>dēļiem un pārbaudēm</boards>, <dev>Dev</dev>, <automations>trigeriem</automations> un <computers>Nessie Computer</computers>.",
+    "cta": "Pieprasīt uzaicinājumu"
+  }
+}

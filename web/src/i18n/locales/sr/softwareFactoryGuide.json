@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "Dizajner tokova rada sa izabranim korakom Pregled. Njegov naziv, uputstva, scenariji, model i napor nalaze se u panelu s desne strane platna.",
+      "caption": "Izaberite korak da biste s desne strane platna otvorili njegova podešavanja."
+    },
+    "approval": {
+      "alt": "Izvršavanje toka rada koje čeka. Iznad platna su Zatvori izvršavanje, Pauziraj, Nastavi i Otkaži izvršavanje, zatim pitanje Odobravate li ovu reviziju? sa dugmadima Odobri i Zatraži izmene.",
+      "caption": "Izvršavanje koje čeka vašu odluku."
+    },
+    "dependencies": {
+      "alt": "Kartica Zavisnosti zadatka sa tri radne jedinice. Izabrana je jedinica za admin granu, a panel s desne strane pokazuje da čeka da se grana API-ja spoji.",
+      "caption": "Grana admin čeka dok se grana API spoji. Treća jedinica ne čeka ništa."
+    }
+  },
+  "purpose": {
+    "title": "Čemu služi",
+    "text": [
+      "Softverska fabrika je projekat podešen tako da zadatak može da ide od ideje do proverenog izdanja a da ga niko ne mora ručno prosleđivati dalje. Tok rada pokreće posao, sesije kodiranja na vašim računarima pišu, pregledaju i testiraju ga, a vi odlučujete na tačkama koje ste izabrali.",
+      "Ovaj vodič vas vodi kroz podešavanje od početka. Svaki deo ima i sopstveni vodič, povezan tamo gde vam treba. Šta softverska fabrika radi za vaš tim i primer u praksi pročitajte u članku <article>Softverska fabrika</article>."
+    ]
+  },
+  "where": {
+    "title": "Gde je naći",
+    "items": [
+      "<strong>Tokovi rada:</strong> <strong>Dev</strong> → <strong>Rad</strong> → <strong>Tokovi rada</strong>, ili <strong>Tokovi rada</strong> na stranici Agenti. Ima dve kartice, <strong>Tim i odluke</strong> i <strong>Zavisnosti zadatka</strong>.",
+      "<strong>Plan jednog zadatka:</strong> otvorite zadatak i izaberite <strong>Zavisnosti zadatka</strong>.",
+      "<strong>Rad u toku:</strong> <strong>Dev</strong> → <strong>Rad</strong>.",
+      "<strong>Računari i modeli:</strong> <strong>Dev</strong> → <strong>Mašine</strong> i <strong>Dev</strong> → <strong>Podešavanja modela</strong>.",
+      "<strong>Provere uživo:</strong> <strong>Podešavanja</strong> projekta → <strong>Provera uživo</strong>."
+    ]
+  },
+  "before": {
+    "title": "Pre nego što počnete",
+    "items": [
+      "Potrebno je da budete vlasnik ili administrator tima da biste pravili i objavljivali tokove rada. Ostali članovi mogu videti plan zadatka, ali ga ne mogu menjati.",
+      "Potreban vam je bar jedan Mac, Windows ili Linux računar sa instaliranom aplikacijom <strong>Nessie Computer</strong>, povezan s timom i spreman za sesije kodiranja. Pogledajte <setup>Podešavanje Nessie Computer-a</setup>.",
+      "Repozitorijum mora biti kloniran na tom računaru, a agent za kodiranje, kao što je Claude Code ili Codex, mora biti prijavljen tamo.",
+      "Za nezavisan pregled potrebni su vam modeli iz dve različite porodice, na primer Claude i GPT."
+    ]
+  },
+  "project": {
+    "title": "Podesite projekat",
+    "steps": [
+      "U <strong>Projektima</strong> napravite projekat za proizvod. Pripada timu koji ste izabrali; drugi timovi ga ne vide. Pogledajte <projects>Projekte</projects>.",
+      "Proverite kolone table. Podrazumevane, Za rad, U toku, Pregled i Završeno, dovoljne su za početak. Pogledajte <boards>Table i zadatke</boards>.",
+      "Napravite agenta koji vodi posao. U ovom vodiču zove se CTO, ali možete mu dati bilo koje ime. Opišite posao Dizajneru agenata, zatim dodajte agenta u projekat i njegov kanal. Pogledajte <development>Razvoj softvera</development>.",
+      "Dozvolite CTO-u da koristi računar: otvorite <strong>Admin</strong> → <strong>Računari</strong>, izaberite računar i dodajte agenta pod <strong>Agenti</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Povežite repozitorijum",
+    "text": [
+      "Uz webhook repozitorijuma, novi commit-ovi, pregledi, komentari i neuspele provere na pull request-u stižu do sesije koja ga je napisala. Bez njega CTO to vidi tek kada sledeći put pogleda."
+    ],
+    "steps": [
+      "Otvorite stranicu CTO-a → <strong>Okidači</strong> → <strong>Dodaj okidač sam</strong> i izaberite <strong>Webhook</strong>.",
+      "Pod <strong>Izvor webhooka</strong> izaberite <strong>GitHub / Forgejo</strong>, zatim kanal projekta. Pokrenite <strong>Lokalne aplikacije</strong> na Nessie Computer-u koji ima pristup repozitorijumu.",
+      "CTO odgovara u kanalu. Odgovorite s repozitorijumom, jednim otvorenim pull request-om za probu i njegovim zadatkom. Nessie podešava webhook preko tog računara i testira ga.",
+      "Otvorite okidač i nastavite ga kada test prođe."
+    ],
+    "after": [
+      "Svi koraci i šta da radite ako test ne prođe nalaze se u <webhook>GitHub / Forgejo</webhook>. Da uvezete probleme koji već postoje na GitHub-u, povežite repozitorijum i sa tablom; pogledajte <sources>Povezane izvore table</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Povežite praćenje grešaka",
+    "steps": [
+      "Napravite jedan epik na tabli za svaku aplikaciju koju pratite, na primer „Greške: sajt“.",
+      "Kod agenta koji brine o greškama dodajte okidač <strong>Webhook</strong> i izaberite <strong>Sentry</strong> pod <strong>Izvor webhooka</strong>.",
+      "Izaberite projekat, tablu i tip zadatka Bug. Pod <strong>Preusmeri Sentry projekte na epike</strong>, dodelite svakom Sentry projektu njegov epik.",
+      "Napravite internu integraciju u Sentry-ju, nalepite njen tajni ključ klijenta u Nessie, pritisnite <strong>Napravi okidač</strong> i kopirajte <strong>URL webhooka</strong> nazad u Sentry."
+    ],
+    "after": [
+      "Svaki novi problem postaje jedan zadatak o grešci, a dodatni događaji iz istog problema ne prave novi. Ako se greška vrati posle popravke, agent je ponovo proverava, najviše jednom dnevno. Svi koraci su u <sentry>Pretvaranje Sentry problema u zadatke o greškama</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Podesite provere uživo",
+    "text": [
+      "Provere uživo potvrđuju da spojena izmena radi na pravom sajtu. Nisu obavezne, a možete ih dodati i kasnije."
+    ],
+    "steps": [
+      "Otvorite <strong>Podešavanja</strong> projekta → <strong>Provera uživo</strong>.",
+      "Pod <strong>Objavljeni sajt</strong>, unesite adresu sajta uživo i mesto gde on prijavljuje verziju koju pokreće.",
+      "Ako provera treba nešto da napravi, izaberite probni projekat i tablu, da nikada ne dodirne pravi rad."
+    ]
+  },
+  "tickets": {
+    "title": "Napišite zadatak",
+    "steps": [
+      "Napravite zadatak s jednom izmenom. U opisu napišite šta treba da bude drugačije i šta mora ostati isto.",
+      "Otvorite zadatak i dodajte <strong>Provere</strong>: jedan rezultat po redu, koji osoba može da proveri, na primer „Korpa i dalje sadrži svaku stavku posle odbijenog plaćanja“.",
+      "Za proveru na sajtu uživo izaberite kako se proverava: HTTPS odgovor, pravljenje i arhiviranje probnog zadatka ili tok koji tester sprovodi i beleži. <strong>Spisak zadataka</strong> je obična provera koju neko štiklira.",
+      "Postavite prioritet i, za veći posao, epik.",
+      "Ako samo jedna vrsta računara može da posluži, na zadatku u Dev-u otvorite <strong>Gde se izvršava</strong> i izaberite platformu ili jednu mašinu."
+    ]
+  },
+  "dependencies": {
+    "title": "Podelite zadatak čije grane moraju da stignu redom",
+    "text": [
+      "Koristite ovo kada jedan zadatak treba više grana, na primer prvo izmenu API-ja, pa aplikaciju."
+    ],
+    "steps": [
+      "Otvorite zadatak, izaberite <strong>Zavisnosti zadatka</strong>, pa <strong>Radne jedinice</strong>.",
+      "Dodajte <strong>Radnu jedinicu</strong> za svaku granu i popunite njen repozitorijum i granu.",
+      "Izaberite jedinicu koja mora da čeka. Pod <strong>Čeka</strong>, izaberite jedinicu koja ide prva i koliko daleko mora da stigne: <strong>Završeno</strong>, <strong>Odobreno</strong>, <strong>Spojeno</strong> ili <strong>Objavljeno</strong>.",
+      "Izaberite <strong>Sačuvaj</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Podesite tok rada",
+    "steps": [
+      "Otvorite <strong>Dev</strong> → <strong>Rad</strong> → <strong>Tokovi rada</strong> i izaberite šablon. <strong>CTO Software Factory</strong> ima sve provere. <strong>Quick Bugfix</strong> je kraći. Možete početi i od <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> ili <strong>Blank</strong>.",
+      "Izaberite prvi korak i pod <strong>Agent</strong> izaberite svog CTO-a.",
+      "Izaberite svaki korak sesije kodiranja i proverite njegov <strong>Model</strong>, <strong>Rezervni model</strong> i <strong>Napor</strong>. Za korak pregleda ostavite <strong>Koristi drugu porodicu modela od</strong> postavljeno na pisca.",
+      "Dajte toku rada <strong>Naziv toka rada</strong> i izaberite <strong>Sačuvaj</strong>, pa <strong>Objavi</strong>. Objavljivanje fiksira ovu verziju; kasnije izmene postaju nova verzija.",
+      "Izaberite <strong>Instaliraj</strong>.",
+      "Izaberite <strong>Odobri pokretanje bez nadzora u moje ime</strong> ako izvršavanja treba da počinju sama. Tada rade s vašim pristupom. <strong>Opozovi odobrenje</strong> to zaustavlja.",
+      "Izaberite projekat, tablu i tip zadatka za koje je tok rada, pa <strong>Poveži tok rada</strong>."
+    ],
+    "after": [
+      "Čuvanje ili objavljivanje ništa ne pokreće. Sledeći odgovarajući zadatak koji neko dodeli CTO-u pokreće izvršavanje."
+    ]
+  },
+  "steps": {
+    "title": "Promenite korake",
+    "text": [
+      "Dodajte, uklonite i povežite korake na platnu. Ovo su vrste koje ćete najviše koristiti:"
+    ],
+    "terms": [
+      {
+        "term": "Okidač",
+        "meaning": "Šta pokreće izvršavanje: ručno, dodeljen ili napravljen zadatak, zadatak koji uđe u kolonu, događaj pull request-a, upozorenje o grešci ili raspored. Rasporedi koriste UTC."
+      },
+      {
+        "term": "T3 sesija",
+        "meaning": "Sesija kodiranja na računaru. Izaberite njen scenario, na primer pisanje, pregled ili testiranje, i njene modele."
+      },
+      {
+        "term": "Kapija",
+        "meaning": "Propušta dalje samo kada zabeleženi rezultati to dozvole, na primer kada su provere pull request-a prošle."
+      },
+      {
+        "term": "Odobrenje osobe",
+        "meaning": "Zaustavlja se i pita osobu."
+      },
+      {
+        "term": "Radnja na tabli",
+        "meaning": "Menja zadatak, na primer premešta ga u kolonu."
+      },
+      {
+        "term": "Obavesti",
+        "meaning": "Šalje poruku u čet projekta ili vlasniku."
+      },
+      {
+        "term": "Prati napredak",
+        "meaning": "U zadatim intervalima gleda dugu sesiju i javlja odgovornom agentu ako zastane ili skrene. Ne može ništa da odobri, zaustavi ni spoji."
+      },
+      {
+        "term": "Zadrži",
+        "meaning": "Završava automatski deo i ostavlja sledeću odluku osobi."
+      }
+    ]
+  },
+  "done": {
+    "title": "Neka tok rada pomera zadatak",
+    "text": [
+      "Šabloni se završavaju kada se rad odobri i ostavljaju zadatak u njegovoj koloni. Da tok rada pomeri zadatak:"
+    ],
+    "steps": [
+      "Dodajte korak <strong>Klasifikuj</strong> posle odobrenja i uključite <strong>Koristi kolone žive table</strong>. Ako rezultat nije jasan, zadatak ostaje gde jeste.",
+      "Dodajte korak <strong>Radnja na tabli</strong> posle njega i izaberite <strong>Premesti zadatak u kolonu</strong>.",
+      "Sačuvajte i objavite novu verziju."
+    ],
+    "after": [
+      "Premeštanje u Završeno odbija se dok zadatak ima neštiklirane provere, a izvršavanje ih navodi. Ako u koraku označite <strong>Dozvoli Završeno sa neštikliranim proverama</strong>, morate popuniti i <strong>Razlog za objavu na zadatku</strong>, a razlog se pojavljuje kao komentar. Ovo važi za tokove rada; zadatak i dalje možete ručno premestiti s neštikliranim običnim proverama. Provere sajta uživo drže zadatak za sve dok ne prođu."
+    ]
+  },
+  "computers": {
+    "title": "Izaberite računare",
+    "steps": [
+      "Otvorite <strong>Dev</strong> → <strong>Mašine</strong>. <strong>Timske mašine</strong> tu su za zadatke tima. Lični računar ih prima samo dok ga njegov vlasnik pozajmljuje.",
+      "Otvorite mašinu i postavite <strong>Sesija odjednom</strong> i sate u kojima sme da radi. Nessie nikada ne pokreće više sesija od tog broja.",
+      "Da pozajmite svoj računar, izaberite <strong>Pozajmi timu</strong>. Možete ga vratiti kad god želite."
+    ],
+    "after": [
+      "Svako izvršavanje radi na sopstvenoj grani, u sopstvenom Git worktree-ju. Pregledi koriste odvojenu kopiju tačno onog commit-a koji je objavljen. Podešavanja sandbox-a i dozvola na svakom računaru i dalje važe, a kada sesija traži više, pita se njegov vlasnik. Pogledajte <computers>Računari</computers>.",
+      "Ako vaš tim koristi <strong>Builderella</strong>, povežite je pod <strong>Buildovi</strong> na stranici Mašine. Buildovi i testovi tada rade na tom skupu, a njihovi rezultati se prikazuju na zadatku. Bez nje, rade na samom računaru sesije ili u CI-ju vašeg repozitorijuma."
+    ]
+  },
+  "models": {
+    "title": "Izaberite modele",
+    "steps": [
+      "Otvorite <strong>Dev</strong> → <strong>Podešavanja modela</strong>. <strong>Dostupni modeli</strong> navodi šta nude vaši povezani računari.",
+      "U tabeli prioriteta izaberite model, vrstu posla i napor za svaki red, s prvim izborom na vrhu. Vrste posla uključuju Standardno kodiranje, Složeno kodiranje i arhitekturu, Sitne poslove, Dizajn korisničkog interfejsa i Pregled.",
+      "Koristite <strong>Dobro za</strong> da kažete kada se red primenjuje. Izmene se čuvaju čim ih napravite. <strong>Pregled upita</strong> pokazuje šta se kaže agentima."
+    ],
+    "after": [
+      "Spisak važi za ceo tim. Model izabran u koraku toka rada ima prednost nad njim. Pogledajte <models>Podešavanja modela</models>."
+    ]
+  },
+  "run": {
+    "title": "Pokrenite prvi zadatak",
+    "steps": [
+      "Izaberite malu grešku sa dve ili tri Provere i dodelite je CTO-u.",
+      "Otvorite <strong>Dev</strong> → <strong>Rad</strong>. Zadatak pokazuje svoju fazu, računar, sesije i pull request.",
+      "Odgovorite na sve što je označeno da čeka vas, na primer na zahtev za dozvolu.",
+      "Kada je rad spreman za vas, zahtev dolazi u vaš razgovor sa asistentom, s linkom ka izvršavanju. Isprobajte izmenu na test okruženju, pa izaberite <strong>Odobri</strong> ili <strong>Zatraži izmene</strong>."
+    ],
+    "after": [
+      "Tražene izmene se vraćaju istom piscu. Posle tri kruga bez uspešnog pregleda, izvršavanje staje na <strong>Potrebna odluka</strong>. Nova izmena briše raniji pregled i odobrenje, pa vas pitaju ponovo."
+    ]
+  },
+  "stop": {
+    "title": "Pauzirajte, zaustavite ili zadržite",
+    "items": [
+      "<strong>Pauziraj</strong>, <strong>Nastavi</strong> i <strong>Otkaži izvršavanje</strong> upravljaju izvršavanjem jednog zadatka. <strong>Pokušaj neuspele korake ponovo</strong> pokušava ponovo od mesta gde je korak pao.",
+      "Dodeljivanje zadatka sebi uzima ga od CTO-a. Grana i njeni commit-i ostaju.",
+      "<strong>Pauziraj ceo rad</strong> na mašini zaustavlja svaku sesiju na njoj.",
+      "Komentar <strong>Hold merge</strong> drži zadatak van Završeno dok neko ne napiše <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "Šta znače reči",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "Agent koji vodi razvojni posao. Vi ga pravite i možete mu dati bilo koje ime."
+      },
+      {
+        "term": "Provera (Eval)",
+        "meaning": "Stavka na zadatku koja kaže da li je rezultat tačan."
+      },
+      {
+        "term": "Tok rada",
+        "meaning": "Koraci kroz koje zadatak prolazi i ko odlučuje na svakom od njih."
+      },
+      {
+        "term": "Izvršavanje",
+        "meaning": "Put jednog zadatka kroz tok rada. Zadržava verziju s kojom je počeo, čak i ako objavite novu."
+      },
+      {
+        "term": "Pisac, pregledač i tester",
+        "meaning": "Sesije kodiranja, svaka s jednim poslom. Tester ne sme biti sesija koja je napisala izmenu."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "Zasebna radna kopija repozitorijuma, tako da se više zadataka može raditi istovremeno na istom računaru."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Aplikacija koja povezuje jedan od vaših računara sa sistemom Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Neobavezna usluga za izgradnju koja raspoređuje buildove i testove po vašim mašinama."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "Svaki tim ima sopstvene projekte, tokove rada, podešavanja modela i računare. Ništa se ne deli među timovima, osim ako neko to ne podeli.",
+      "Ko sme da spaja određuju pravila vašeg repozitorijuma i uputstva za isporuku koja date CTO-u. Nessie ne zaobilazi zaštitu grana.",
+      "Provera test okruženja upoređuje verziju koju test okruženje prijavljuje sa onom koja se odobrava. Potrebna joj je adresa test okruženja u pravilima isporuke radnog prostora; ako nemate test sajt, uklonite korak.",
+      "Ako provera uživo padne posle izdanja, zadatak se vraća na <strong>U toku</strong> uz razlog. Posle novog izdanja izaberite <strong>Proveri ponovo</strong>.",
+      "Tokovi rada rade na hostovanoj platformi Nessie. Na svojim mašinama instalirate samo aplikaciju Nessie Computer. Pokretanje cele Nessie platforme na sopstvenoj infrastrukturi je zaseban dogovor za velike kompanije."
+    ]
+  }
+}

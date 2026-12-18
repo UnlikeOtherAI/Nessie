@@ -47,9 +47,9 @@ const write = (
 const headOf = async (prisma: PrismaClient, pageId: string) => {
   const page = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: pageId }, select: { revision: true } })
   const latest = await prisma.knowledgePageVersion.findFirst({
-    where: { pageId }, orderBy: { versionNumber: 'desc' }, select: { id: true, body: true },
+    where: { pageId }, orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }], select: { id: true, body: true, draftRevision: true },
   })
-  return { revision: page.revision, versionId: latest!.id, body: latest!.body }
+  return { revision: page.revision, draftRevision: latest!.draftRevision, versionId: latest!.id, body: latest!.body }
 }
 
 dbTest('a document write answers written, already_current or remote_only by hash', async () => {
@@ -64,11 +64,13 @@ dbTest('a document write answers written, already_current or remote_only by hash
     })
     assert.equal(written.outcome, 'written')
     const head = await headOf(prisma, doc.id)
-    assert.notEqual(head.versionId, base.versionId)
+    assert.equal(head.versionId, base.versionId)
+    assert.equal(head.draftRevision, base.draftRevision + 1)
     assert.equal(written.page.head?.versionId, head.versionId)
     assert.equal(written.page.head?.contentHash, hashOf(head.body!))
     const journal = await prisma.knowledgeChangeJournal.findFirst({
-      where: { pageId: doc.id, versionId: head.versionId }, select: { actorExecutorId: true, kind: true },
+      where: { pageId: doc.id, versionId: head.versionId, revision: head.revision },
+      select: { actorExecutorId: true, kind: true },
     })
     assert.deepEqual(journal, { actorExecutorId: world.executorId, kind: 'version_created' }, 'the echo key is set')
 
@@ -82,7 +84,20 @@ dbTest('a document write answers written, already_current or remote_only by hash
       pageId: doc.id, baseRevision: base.revision, baseVersionId: base.versionId, markdown: 'One\n',
     })
     assert.equal(remote.outcome, 'remote_only')
-    assert.equal((await headOf(prisma, doc.id)).versionId, head.versionId, 'neither stored a version')
+    assert.deepEqual(await headOf(prisma, doc.id), head, 'neither stored a revision')
+    await prisma.knowledgePageVersion.update({ where: { id: head.versionId }, data: { draftPinned: true } })
+    await world.provider.updatePage(doc.id, {
+      organizationId: world.organizationId, body: '<p>Three</p>', authorType: 'user', authorId: world.colleagueId,
+    })
+    const fork = await headOf(prisma, doc.id)
+    assert.notEqual(fork.versionId, base.versionId)
+    assert.equal((await write(prisma, world, {
+      pageId: doc.id, baseRevision: base.revision, baseVersionId: base.versionId, markdown: 'One\n',
+    })).outcome, 'remote_only')
+    await assert.rejects(write(prisma, world, {
+      pageId: doc.id, baseRevision: base.revision, baseVersionId: base.versionId, markdown: 'One\n\nTwo\n',
+    }), refusedWith('EXECUTOR_FOLDER_SYNC_CONFLICT', 'head_changed'))
+    assert.deepEqual(await headOf(prisma, doc.id), fork)
   } finally {
     await world.teardown()
     await prisma.$disconnect()
@@ -182,7 +197,10 @@ dbTest('a receipt answers a lost response first, even after the page moved on; a
     // The retry is checked against its receipt before the CAS, so it is not a 409.
     const replay = await write(prisma, world, input)
     assert.deepEqual(replay, first)
-    assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: doc.id } }), 3, 'written once')
+    const afterReplay = await headOf(prisma, doc.id)
+    assert.equal(afterReplay.versionId, base.versionId)
+    assert.equal(afterReplay.draftRevision, base.draftRevision + 2, 'the receipt replay produced no extra revision')
+    assert.equal(afterReplay.body, '<p>Three</p>')
     await assert.rejects(write(prisma, world, { ...input, markdown: 'Other\n' }),
       refusedWith('EXECUTOR_FOLDER_SYNC_OPERATION_MISMATCH'))
     await assert.rejects(write(prisma, world, { ...input, operationKey: '' }),
@@ -215,7 +233,8 @@ dbTest('two computers writing from one base at once: one wins, the other gets th
     const head = await headOf(prisma, doc.id)
     assert.equal(FolderSyncConflictErrorDetailsSchema.parse((error as FolderSyncError).details).page.head?.versionId,
       head.versionId, 'the loser holds the winner\'s head')
-    assert.equal(await prisma.knowledgePageVersion.count({ where: { pageId: doc.id } }), 2, 'one new version, none lost')
+    assert.equal(head.versionId, base.versionId)
+    assert.equal(head.draftRevision, base.draftRevision + 1, 'one draft revision won')
     assert.equal(await prisma.executorFolderSyncOperation.count({ where: { executorId: world.executorId } }), 1,
       'only the effect is receipted')
   } finally {

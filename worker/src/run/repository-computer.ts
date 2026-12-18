@@ -18,8 +18,9 @@ export const repositoryComputer = (
   finish: (id: string, success: boolean) => Promise<void>,
 ): RepositoryComputer => async (input, signal) => {
   if (input.setup.executorId && input.setup.executorId !== executorId) return { kind: 'refused', reason: 'offline' }
+  const args = JSON.parse(JSON.stringify(input)) as Record<string, unknown>
   const outcome = await dispatch(target, 'agent_trigger_create', {
-    server: REPOSITORY_SETUP_SERVER, tool: 'setup', arguments: input,
+    server: REPOSITORY_SETUP_SERVER, tool: 'setup', arguments: args,
   }, randomUUID(), { signal, ...(input.sender ? {
     repositoryInstallId: input.attemptId, expiresBy: new Date(input.sender.expiresAt),
   } : {}) })

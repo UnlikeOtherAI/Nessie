@@ -53,6 +53,20 @@
     "done": {
       "label": "Done",
       "sentence": "Done: it was set to run once and that time has passed. Give it a new time to run it again."
+    },
+    "watch": {
+      "watching": {
+        "label": "Watching",
+        "sentence": "Watching: your assistant tells you when it arrives."
+      },
+      "arrived": {
+        "label": "Arrived",
+        "sentence": "Arrived: your assistant told you in your conversation."
+      },
+      "ended": {
+        "label": "Ended",
+        "sentence": "Ended: it is no longer watching. Ask your assistant to watch again."
+      }
     }
   },
   "delivery": {

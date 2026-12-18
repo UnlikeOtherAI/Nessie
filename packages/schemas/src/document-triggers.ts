@@ -215,6 +215,7 @@ export const DocumentTriggerDeliveryPayloadSchema = z
     fromVersionNumber: z.number().int().positive().nullable(),
     toVersionId: uuid,
     toVersionNumber: z.number().int().positive(),
+    toDraftRevision: z.number().int().nonnegative().optional(),
     /** Versions saved after the marker, up to and including `toVersionId`. */
     versionsCoalesced: z.number().int().nonnegative(),
     /** Who saved the versions that woke the agent, by kind. Empty on a skip. */

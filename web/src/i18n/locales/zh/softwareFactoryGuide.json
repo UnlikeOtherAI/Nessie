@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "工作流设计器，已选中“评审”步骤。它的名称、说明、场景、模型和推理强度显示在画布右侧的面板中。",
+      "caption": "选择一个步骤，即可在画布旁打开它的设置。"
+    },
+    "approval": {
+      "alt": "一个正在等待的工作流运行。画布上方是“关闭运行”、“暂停”、“继续”和“取消运行”，然后是问题“批准此版本？”以及“批准”和“请求修改”两个按钮。",
+      "caption": "一次等待你决定的运行。"
+    },
+    "dependencies": {
+      "alt": "工单的“工单依赖关系”标签页，列出三个工作单元。选中的是 admin 分支的单元，右侧面板显示它要等待 API 分支合并后才会开始。",
+      "caption": "admin 分支要等 API 分支合并后才能开始。第三个单元不需要等待任何东西。"
+    }
+  },
+  "purpose": {
+    "title": "它的用途",
+    "text": [
+      "软件工厂是一种项目设置，使工单无需有人在中间传递，就能从一个想法走到一次经过检查的发布。工作流负责启动工作，在你的电脑上运行的编程会话负责编写、评审和测试，而你在自己选定的节点上做决定。",
+      "本指南从头开始搭建一套软件工厂。每个部分也都有各自的指南，在需要的地方附有链接。关于它对团队的作用和一个完整示例，请阅读<article>软件工厂</article>。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到它",
+    "items": [
+      "<strong>工作流：</strong><strong>Dev</strong> → <strong>工作</strong>→ <strong>工作流</strong>，或智能体页面上的<strong>工作流</strong>。它有两个标签页：<strong>团队与决定</strong>和<strong>工单依赖关系</strong>。",
+      "<strong>一张工单的计划：</strong>打开工单，然后选择<strong>工单依赖关系</strong>。",
+      "<strong>进行中的工作：</strong><strong>Dev</strong> → <strong>工作</strong>。",
+      "<strong>电脑和模型：</strong><strong>Dev</strong> → <strong>机器</strong>和 <strong>Dev</strong> → <strong>模型偏好</strong>。",
+      "<strong>线上检查：</strong>项目的<strong>设置</strong> → <strong>线上验证</strong>。"
+    ]
+  },
+  "before": {
+    "title": "开始之前",
+    "items": [
+      "你需要是团队的所有者或管理员，才能创建和发布工作流。其他成员可以查看工单的计划，但不能更改。",
+      "你至少需要一台安装了 <strong>Nessie Computer</strong> 的 Mac、Windows 或 Linux 电脑，它已连接到团队并准备好运行编程会话。参阅<setup>设置 Nessie Computer</setup>。",
+      "代码仓库必须已克隆到该电脑上，并且那里已登录 Claude Code 或 Codex 等编程智能体。",
+      "要进行独立评审，你需要两个不同系列的模型，例如 Claude 和 GPT。"
+    ]
+  },
+  "project": {
+    "title": "搭建项目",
+    "steps": [
+      "在<strong>项目</strong>中，为产品创建一个项目。它属于你所选的团队，其他团队看不到它。参阅<projects>项目</projects>。",
+      "检查看板的列。默认的待办、进行中、审阅和完成足以开始。参阅<boards>看板和工单</boards>。",
+      "创建一个负责领导工作的智能体。本指南称它为 CTO，你可以给它任何名字。向智能体设计器描述它的工作，然后把智能体添加到项目及其频道中。参阅<development>软件开发</development>。",
+      "让 CTO 使用这台电脑：打开<strong>管理</strong> → <strong>电脑</strong>，选择该电脑，并在<strong>智能体</strong>下添加这个智能体。"
+    ]
+  },
+  "repository": {
+    "title": "连接代码仓库",
+    "text": [
+      "通过代码仓库 Webhook，新的提交、评审、评论以及拉取请求上失败的检查，都会传达给编写代码的会话。没有它，CTO 只能在下次检查时才发现这些变化。"
+    ],
+    "steps": [
+      "打开 CTO 的页面 → <strong>触发器</strong> → <strong>自行添加触发器</strong>，然后选择 <strong>Webhook</strong>。",
+      "在<strong>Webhook 来源</strong>下选择 <strong>GitHub / Forgejo</strong>，然后选择项目频道。在能访问代码仓库的 Nessie Computer 上启动<strong>本地应用</strong>。",
+      "CTO 会在频道中回复。请告诉它代码仓库、一个用于测试的未关闭拉取请求，以及对应的工单。Nessie 会通过该电脑设置 Webhook 并进行测试。",
+      "测试通过后，打开该触发器并将其恢复。"
+    ],
+    "after": [
+      "完整步骤，以及测试失败时应如何处理，请参阅 <webhook>GitHub / Forgejo</webhook>。如果要导入 GitHub 上已存在的议题，也请把代码仓库连接到看板；参阅<sources>已连接的看板来源</sources>。"
+    ]
+  },
+  "errors": {
+    "title": "连接错误追踪",
+    "steps": [
+      "为你监控的每个应用在看板上创建一个史诗，例如“缺陷：网站”。",
+      "在负责处理错误的智能体上，添加一个 <strong>Webhook</strong> 触发器，并在<strong>Webhook 来源</strong>下选择 <strong>Sentry</strong>。",
+      "选择项目、看板和缺陷（Bug）工单类型。在<strong>将 Sentry 项目路由到史诗</strong>下，为每个 Sentry 项目指定它的史诗。",
+      "在 Sentry 中创建一个内部集成，将其客户端密钥粘贴到 Nessie，按下<strong>创建触发器</strong>，然后把 <strong>Webhook URL</strong> 复制回 Sentry。"
+    ],
+    "after": [
+      "每个新问题会生成一张缺陷工单，同一问题的更多事件不会再创建新工单。如果某个错误在修复后再次出现，智能体会重新查看它，但最多每天一次。完整步骤请参阅<sentry>将 Sentry 问题转为缺陷工单</sentry>。"
+    ]
+  },
+  "live": {
+    "title": "设置线上检查",
+    "text": [
+      "线上检查用于确认已合并的改动在真实网站上可以正常工作。它们是可选的，你可以以后再添加。"
+    ],
+    "steps": [
+      "打开项目的<strong>设置</strong> → <strong>线上验证</strong>。",
+      "在<strong>已部署的网站</strong>下，输入线上网站的地址，以及它报告所运行版本的位置。",
+      "如果某项检查需要创建内容，请选择一个测试项目和看板，确保它永远不会影响真实工作。"
+    ]
+  },
+  "tickets": {
+    "title": "编写工单",
+    "steps": [
+      "创建一张只包含一项改动的工单。在描述中说明应当有什么不同，以及必须保持什么不变。",
+      "打开工单并添加<strong>检查项</strong>：每行写一个人可以核实的结果，例如“付款被拒绝后，购物篮仍保留所有商品”。",
+      "对于线上网站的检查，选择核实方式：HTTPS 响应、创建并归档一张测试工单，或由测试者执行并记录的一个流程。<strong>清单</strong>是普通的检查项，由某人勾选。",
+      "设置优先级，较大的工作还需设置史诗。",
+      "如果只有某一类电脑可以完成，请在 Dev 中打开工单上的<strong>运行位置</strong>，并选择一个平台或某一台机器。"
+    ]
+  },
+  "dependencies": {
+    "title": "拆分必须按顺序完成的工单",
+    "text": [
+      "当一张工单需要多个分支时使用，例如先改 API，再改应用。"
+    ],
+    "steps": [
+      "打开工单，选择<strong>工单依赖关系</strong>，然后选择<strong>工作单元</strong>。",
+      "为每个分支添加一个<strong>工作单元</strong>，并填写它的代码仓库和分支。",
+      "选中需要等待的单元。在<strong>等待于</strong>下，选择应先完成的单元，以及它必须进行到什么程度：<strong>已完成</strong>、<strong>已批准</strong>、<strong>已合并</strong>或<strong>已部署</strong>。",
+      "选择<strong>保存</strong>。"
+    ]
+  },
+  "workflow": {
+    "title": "设置工作流",
+    "steps": [
+      "打开<strong>Dev</strong> → <strong>工作</strong>→ <strong>工作流</strong>，然后选择一个模板。<strong>CTO 软件工厂</strong>包含全部检查。<strong>快速修复缺陷（Quick Bugfix）</strong>更简短。你也可以从<strong>崩溃分诊与主动修复（Crash Triage & Proactive Fix）</strong>、<strong>安全审计（Security Audit）</strong>、<strong>移动端发布（Mobile Release）</strong>或<strong>空白（Blank）</strong>开始。",
+      "选择第一个步骤，并在<strong>智能体</strong>下选择你的 CTO。",
+      "选择每个编程会话步骤，检查它的<strong>模型</strong>、<strong>备用模型</strong>和<strong>推理强度</strong>。对于评审步骤，请保持<strong>使用不同系列的模型，而非</strong>设置为编写者。",
+      "为工作流填写<strong>工作流名称</strong>，选择<strong>保存</strong>，然后选择<strong>发布</strong>。发布会固定当前版本，之后的编辑会生成新版本。",
+      "选择<strong>安装</strong>。",
+      "如果希望运行自动启动，请选择<strong>授权我的无人值守运行</strong>。这些运行会以你的权限行事。选择<strong>撤销授权</strong>即可停止。",
+      "选择该工作流适用的项目、看板和工单类型，然后选择<strong>绑定工作流</strong>。"
+    ],
+    "after": [
+      "保存或发布本身不会启动任何东西。下一张被分配给 CTO 且符合条件的工单，会启动一次运行。"
+    ]
+  },
+  "steps": {
+    "title": "修改步骤",
+    "text": [
+      "在画布上添加、删除和连接步骤。以下是你最常用的几类："
+    ],
+    "terms": [
+      {
+        "term": "触发器",
+        "meaning": "启动一次运行的条件：手动、工单被分配或创建、工单进入某一列、拉取请求事件、错误警报或计划。计划使用 UTC 时间。"
+      },
+      {
+        "term": "T3 会话",
+        "meaning": "在电脑上运行的一个编程会话。选择它的场景（例如编写、评审或测试）及其模型。"
+      },
+      {
+        "term": "闸门",
+        "meaning": "只有在已记录的结果允许时才会继续，例如拉取请求的检查已经通过。"
+      },
+      {
+        "term": "人工批准",
+        "meaning": "停下来询问一个人。"
+      },
+      {
+        "term": "看板操作",
+        "meaning": "修改工单，例如把它移到某一列。"
+      },
+      {
+        "term": "通知",
+        "meaning": "向项目的聊天或所有者发送消息。"
+      },
+      {
+        "term": "监控进度",
+        "meaning": "以设定的间隔查看一个长时间运行的会话，如果它停滞或偏离，就告知负责的智能体。它无法批准、停止或合并任何内容。"
+      },
+      {
+        "term": "挂起",
+        "meaning": "结束自动部分，把下一项决定交给一个人。"
+      }
+    ]
+  },
+  "done": {
+    "title": "让工作流移动工单",
+    "text": [
+      "模板在工作获得批准后结束，并让工单留在原列。若要让工作流移动工单："
+    ],
+    "steps": [
+      "在批准之后添加一个<strong>分类</strong>步骤，并打开<strong>使用线上看板列</strong>。如果结果不明确，工单会留在原处。",
+      "在其后添加一个<strong>看板操作</strong>步骤，并选择<strong>将工单移到列</strong>。",
+      "保存并发布新版本。"
+    ],
+    "after": [
+      "工单上仍有未勾选的检查项时，移到完成会被拒绝，运行会列出这些检查项。如果你在该步骤中勾选<strong>允许在检查项未勾选时完成</strong>，就必须填写<strong>发布到工单上的理由</strong>，理由会以评论的形式出现。这一规则适用于工作流；即使普通检查项未勾选，你仍可以手动移动工单。针对线上网站的检查项会让所有人都无法完成该工单，直到它们通过。"
+    ]
+  },
+  "computers": {
+    "title": "选择电脑",
+    "steps": [
+      "打开<strong>Dev</strong> → <strong>机器</strong>。<strong>团队机器</strong>用于团队的工单。个人电脑只有在其所有者出借期间才接受这些工单。",
+      "打开一台机器，设置<strong>同时会话数</strong>和它可以工作的时段。Nessie 启动的会话数永远不会超过这个数字。",
+      "若要出借你自己的电脑，请选择<strong>出借给团队</strong>。你随时可以收回。"
+    ],
+    "after": [
+      "每次运行都在自己的 Git 工作树中、自己的分支上进行。评审使用已发布提交的独立副本。每台电脑上的沙盒和权限设置仍然适用，会话需要更多权限时会询问其所有者。参阅<computers>电脑</computers>。",
+      "如果你的团队运行 <strong>Builderella</strong>，请在机器页面的<strong>构建</strong>下连接它。构建和测试随后会在该集群上运行，结果显示在工单上。没有它时，构建和测试会在会话所在的电脑上运行，或在你代码仓库的 CI 中运行。"
+    ]
+  },
+  "models": {
+    "title": "选择模型",
+    "steps": [
+      "打开<strong>Dev</strong> → <strong>模型偏好</strong>。<strong>可用模型</strong>列出了你已连接电脑所提供的模型。",
+      "在优先级表中，为每一行选择模型、工作类型和推理强度，第一个选择排在最上面。工作类型包括标准编码、复杂编码与架构、小任务、界面设计和评审。",
+      "使用<strong>适用于</strong>说明某一行何时适用。修改会在你操作时即时保存。<strong>提示词预览</strong>显示智能体会收到的指示。"
+    ],
+    "after": [
+      "该列表适用于整个团队。工作流步骤中选定的模型优先于它。参阅<models>模型偏好</models>。"
+    ]
+  },
+  "run": {
+    "title": "运行第一张工单",
+    "steps": [
+      "选择一个带有两到三项检查项的小缺陷，并分配给 CTO。",
+      "打开<strong>Dev</strong> → <strong>工作</strong>。工单会显示它所处的阶段、电脑、会话和拉取请求。",
+      "回答标记为需要你处理的事项，例如权限请求。",
+      "当工作已准备好让你查看时，请求会出现在你与个人助理的对话中，并附有运行的链接。在预发布环境中试用改动，然后选择<strong>批准</strong>或<strong>请求修改</strong>。"
+    ],
+    "after": [
+      "被要求修改的内容会返回给同一位编写者。经过三轮仍未通过后，运行会停在<strong>需要决定</strong>。新的提交会清除之前的评审和批准，因此会再次询问你。"
+    ]
+  },
+  "stop": {
+    "title": "暂停、停止或挂起",
+    "items": [
+      "在一张工单的运行控制中，可以<strong>暂停</strong>、<strong>继续</strong>和<strong>取消运行</strong>。<strong>重试失败的步骤</strong>会从失败处重新开始。",
+      "把工单重新分配给自己，会把它从 CTO 手中收回。分支及其提交会保留。",
+      "机器上的<strong>暂停全部工作</strong>会停止其上的每个会话。",
+      "评论 <strong>Hold merge</strong> 会让工单留在完成之外，直到有人评论 <strong>Release merge hold</strong>。"
+    ]
+  },
+  "words": {
+    "title": "术语解释",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "领导开发工作的智能体。由你创建，名称可以任意取。"
+      },
+      {
+        "term": "检查项（Eval）",
+        "meaning": "工单上的一项条目，用来判断结果是否正确。"
+      },
+      {
+        "term": "工作流",
+        "meaning": "工单经过的步骤，以及每一步由谁决定。"
+      },
+      {
+        "term": "运行",
+        "meaning": "一张工单在工作流中的完整路径。即使你发布了新版本，它也保留开始时所用的版本。"
+      },
+      {
+        "term": "编写者、评审者和测试者",
+        "meaning": "各自只负责一项工作的编程会话。测试者不能是编写该改动的会话。"
+      },
+      {
+        "term": "工作树",
+        "meaning": "代码仓库的一份独立工作副本，使同一台电脑上可以同时处理多张工单。"
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "把你自己的一台电脑连接到 Nessie 的应用。"
+      },
+      {
+        "term": "Builderella",
+        "meaning": "一项可选的构建服务，可将构建和测试分配到你自己的机器上。"
+      }
+    ]
+  },
+  "good": {
+    "title": "值得了解",
+    "items": [
+      "每个团队都有自己的项目、工作流、模型偏好和电脑。除非有人分享，否则团队之间不共享任何内容。",
+      "谁可以合并由你的代码仓库规则以及你给 CTO 的交付说明决定。Nessie 不会绕过分支保护。",
+      "预发布检查会把预发布环境报告的版本与正在批准的版本进行比较。它需要工作区交付策略中设置预发布地址；如果你没有预发布网站，请删除该步骤。",
+      "如果发布后线上检查失败，工单会带着原因回到<strong>进行中</strong>。新版本发布后，选择<strong>再次检查</strong>。",
+      "工作流运行在托管的 Nessie 上。你只需在自己的机器上安装 Nessie Computer 应用。在你自己的基础设施上运行整个 Nessie 平台，则是另一项单独的企业安排。"
+    ]
+  }
+}

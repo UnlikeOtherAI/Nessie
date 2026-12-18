@@ -59,6 +59,7 @@ import { sweepExpiredActiveCalls } from './control/call-lifecycle.js'
 import type { WorkerSweepDeps } from './worker-runtime-types.js'
 import { startTaskSetSweep } from './task-sets/register.js'
 import { sweepDueAgentReminders } from './control/agent-reminder-fire.js'
+import { sweepArrivalWatches } from './control/arrival-watch-expiry.js'
 import { startTicketWorkSweep } from './control/ticket-work-sweep.js'
 import { startSmsApplicationReviewSweep } from './control/sms-application-review-sweep.js'
 import { startSmsNumberRecoverySweep } from './control/sms-number-recovery-sweep.js'
@@ -120,6 +121,13 @@ const triggerSweepInterval = setInterval(async () => {
     await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: deps.humanAuthorityAdmission })
   } catch (error) {
     console.error('[worker.reminder-sweep] failed', error)
+  }
+  // Arrival watches that were answered or ran out end on the same tick
+  // (docs/standards/arrival-watches.md).
+  try {
+    await sweepArrivalWatches(prisma, { limit: 20 })
+  } catch (error) {
+    console.error('[worker.arrival-watch-sweep] failed', error)
   } finally {
     triggerSweepInFlight = false
   }

@@ -207,10 +207,15 @@
       "title": "Deljeni dokumenti, v katerih lahko delajo vaši agenti",
       "summary": "Eno mesto za dokumente, spreadsheete in datoteke vaše ekipe, kjer agenti berejo in pišejo ob vas po enakih pravilih dostopa."
     },
-    "development": {
-      "navLabel": "Razvoj programske opreme",
-      "title": "Razvoj programske opreme z agentom CTO in vašimi računalniki",
-      "summary": "Agent napiše naloge in jih razvija na vaših napravah prek T3 Code ali Nessie Computer, Dev pa spremlja vsako nalogo, najprej tiste, ki potrebujejo vas."
+    "softwareFactory": {
+      "navLabel": "Programska tovarna",
+      "title": "Programska tovarna",
+      "summary": "Agent CTO in njegova ekipa prevzameta okoli 90 % dela vaše razvojne ekipe. Vaši razvijalci opravljajo ustvarjalni del in agentom pokažejo, kako želite, da se stvari delajo."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Programska tovarna",
+      "title": "Nastavitev programske tovarne",
+      "summary": "Povežite projekt, naloge, delovni tok, agente, modele in računalnike, da naloga gre od dodelitve do preverjene izdaje, vi pa jo odobrite med potekom."
     },
     "developmentGuide": {
       "navLabel": "Razvoj",
@@ -281,11 +286,6 @@
       "navLabel": "Podpora strankam",
       "title": "Podpora strankam, ki odgovarja iz tistega, kar veste",
       "summary": "Vsi kanali za stranke v enem nabiralniku. Agent odgovarja iz dokumentov, ki ste jih izbrali, v jeziku stranke, in pogovor preda osebi, če ni prepričan."
-    },
-    "teamFinance": {
-      "navLabel": "Finance ekipe",
-      "title": "Vodite knjige ekipe z Nessie Finance",
-      "summary": "Poglejte, koliko stranka še dolguje, poiščite potrdilo za strošek in preverite knjige z bančnim izpiskom."
     },
     "inboxGuide": {
       "navLabel": "Prejeto",

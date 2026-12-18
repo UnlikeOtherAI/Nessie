@@ -44,7 +44,8 @@
     "help": {
       "title": "Aimsigh cabhair nó seol aiseolas",
       "text": [
-        "Cuardaigh <docs>doiciméid Nessie</docs> le haghaidh céimeanna ar thasc. Chun fadhb a thuairisciú nó feabhsúchán a mholadh, oscail roghchlár do chuntais agus roghnaigh <strong>Send feedback</strong>. Ar ghuthán, aimsigh roghchlár an chuntais ag barr <strong>Channels</strong>."
+        "Cuardaigh <docs>doiciméid Nessie</docs> le haghaidh céimeanna ar thasc. Chun fadhb a thuairisciú nó feabhsúchán a mholadh, oscail roghchlár do chuntais agus roghnaigh <strong>Send feedback</strong>. Ar ghuthán, aimsigh roghchlár an chuntais ag barr <strong>Channels</strong>.",
+        "Is féidir leat ceist a chur ar aon ghníomhaire i d’fhocail féin freisin, mar shampla “Conas a chuirim comhghleacaí leis an bhfoireann?”. Aimsíonn sé na céimeanna sna doiciméid seo agus tugann sé nasc chuig an leathanach. Abair “Tabhair ann mé” agus osclóidh sé an leathanach duit."
       ]
     }
   }

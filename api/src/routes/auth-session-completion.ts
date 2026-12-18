@@ -17,11 +17,12 @@ import {
   type UoaLocalSessionContext,
 } from '../services/uoa-session-context.js'
 import type { RouteDeps } from './types.js'
+import { onComputerOwnerSession, type OwnerRecoveryDeps } from '../services/executor-owner-recovery.js'
 import { UoaSessionAdmissionError } from '../services/uoa-session-admission.js'
 import type { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 
 type ConsumedSession = Extract<ConsumeRefreshTokenResult, { ok: true }>
-type AuthSessionCompletionDeps = Pick<RouteDeps, 'buildLocalSession' | 'buildSessionForUser' | 'config' | 'prisma' | 'uoaAssuranceResolver'>
+type AuthSessionCompletionDeps = OwnerRecoveryDeps & Pick<RouteDeps, 'buildLocalSession' | 'buildSessionForUser'>
 
 /** Issue the common token/me/cookie response after refresh or UOA rescoping. */
 export const completeConsumedAuthSession = async (
@@ -85,7 +86,8 @@ export const completeConsumedAuthSession = async (
   }
   // A session that entered an organisation-wide team lands back in it; a
   // switch to a team the provider proves leaves it.
-  const enteredOrganizationWideTeam = input.forgetOrganizationWideTeam
+  // A project guest never lands in an organisation-wide team: they are in no team of the organisation.
+  const enteredOrganizationWideTeam = input.forgetOrganizationWideTeam || uoaContext?.standing === 'guest'
     ? await rememberEnteredOrganizationWideTeam(prisma, { sessionId: consumed.sessionId, teamId: null })
       .then(() => null)
     : await resolveEnteredOrganizationWideTeam(prisma, {
@@ -121,6 +123,7 @@ export const completeConsumedAuthSession = async (
         uoaIdentity: consumed.uoaIdentity,
         userAgent: input.userAgent,
         userId: consumed.userId,
+        ...(uoaContext.standing ? { standing: uoaContext.standing } : {}),
       })
     : await buildLocalSession(
         consumed.userId,
@@ -170,6 +173,7 @@ export const completeConsumedAuthSession = async (
         tokenVersion: session.claims.tv ?? 0, userId: consumed.userId,
       })
     : null
+  onComputerOwnerSession(deps, session.claims)
   return createApiResponse({
     token: session.token,
     ...(input.frameSession ? { frameRefreshToken: consumed.rawToken } : {}),

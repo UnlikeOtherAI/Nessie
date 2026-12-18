@@ -1,5 +1,5 @@
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
-import { selectedTeamIdOf } from '@nessie/db'
+import { guestReachOf, selectedTeamIdOf } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { organizationPersonNames } from './organization-person-names.js'
@@ -12,6 +12,7 @@ export const ticketDisplayViewer = (prisma: PrismaClient, context: AuthorizedAct
   viewerUserId: context.actor.actorType === 'user' ? context.actor.actorId : null,
   personNames: organizationPersonNames(prisma, {
     organizationId: context.tenant.organizationId, teamId: selectedTeamIdOf(context.tenant),
-      uoaIdentity: context.actionContext.uoaIdentity,
+    uoaIdentity: context.actionContext.uoaIdentity,
+    ...(guestReachOf(context.tenant) ? { reach: guestReachOf(context.tenant)! } : {}),
   }, displays),
 })

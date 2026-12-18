@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "A munkafolyamat-szerkesztő a kiválasztott Átnézés lépéssel. A neve, az utasításai, a forgatókönyvei, a modellje és az erőfeszítése a vászon jobb oldalán lévő panelen található.",
+      "caption": "Válasszon ki egy lépést, hogy a beállításai megnyíljanak a vászon mellett."
+    },
+    "approval": {
+      "alt": "Egy várakozó munkafolyamat-futtatás. A vászon fölött Futás lezárása, Szüneteltetés, Folytatás és Futás megszakítása gombok állnak, alatta a kérdés: Jóváhagyja ezt a változatot? a Jóváhagyás és a Változtatás kérése gombokkal.",
+      "caption": "Egy futtatás, amely az Ön döntésére vár."
+    },
+    "dependencies": {
+      "alt": "A Jegyfüggőségek lap három munkaegységgel. Az admin ághoz tartozó egység ki van jelölve, a jobb oldali panel pedig azt mutatja, hogy az az API ág egyesítésére vár.",
+      "caption": "Az admin ág addig vár, amíg az API ágat egyesítik. A harmadik egység semmire sem vár."
+    }
+  },
+  "purpose": {
+    "title": "Mire való",
+    "text": [
+      "A Software Factory olyan projekt, amelyet úgy állítottak be, hogy egy jegy ötlettől ellenőrzött kiadásig juthasson el anélkül, hogy valakinek tovább kellene adnia. A munkafolyamat indítja a munkát, az Ön gépein futó kódolási munkamenetek megírják, átnézik és tesztelik, Ön pedig a kiválasztott pontokon dönt.",
+      "Ez az útmutató az elejétől fogva végigvezeti a beállítást. Minden résznek van saját útmutatója is, amelyet ott linkelünk, ahol szükség van rá. A csapatának nyújtott szerepéről és egy kidolgozott példáról a <article>Software Factory</article> cikkben olvashat."
+    ]
+  },
+  "where": {
+    "title": "Hol találja meg",
+    "items": [
+      "<strong>Munkafolyamatok:</strong> <strong>Dev</strong> → <strong>Munka</strong> → <strong>Munkafolyamatok</strong>, vagy a <strong>Munkafolyamatok</strong> az Ügynökök oldalon. Két lapja van: <strong>Csapat és döntések</strong> és <strong>Jegyfüggőségek</strong>.",
+      "<strong>Egy jegy terve:</strong> nyissa meg a jegyet, és válassza a <strong>Jegyfüggőségek</strong> lehetőséget.",
+      "<strong>Folyamatban lévő munka:</strong> <strong>Dev</strong> → <strong>Munka</strong>.",
+      "<strong>Gépek és modellek:</strong> <strong>Dev</strong> → <strong>Gépek</strong> és <strong>Dev</strong> → <strong>Modellbeállítások</strong>.",
+      "<strong>Élő ellenőrzések:</strong> a projekt <strong>Beállítások</strong> → <strong>Élő ellenőrzés</strong> része."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "A munkafolyamatok létrehozásához és közzétételéhez a csapat tulajdonosának vagy adminisztrátorának kell lennie. A csapat többi tagja látja egy jegy tervét, de nem módosíthatja.",
+      "Legalább egy Mac, Windows vagy Linux gépre van szükség, amelyen telepítve van a <strong>Nessie Computer</strong>, csatlakozik a csapathoz, és készen áll a kódolási munkamenetekre. Lásd: <setup>A Nessie Computer beállítása</setup>.",
+      "A tárolót klónozni kell arra a gépre, és ott be kell jelentkezni egy kódolóügynökkel, például a Claude Code-dal vagy a Codex-szel.",
+      "A független átnézéshez két különböző modellcsaládból származó modellre van szükség, például Claude-ra és GPT-re."
+    ]
+  },
+  "project": {
+    "title": "A projekt beállítása",
+    "steps": [
+      "A <strong>Projektek</strong> menüben hozzon létre egy projektet a termékhez. A kiválasztott csapathoz tartozik; más csapatok nem látják. Lásd: <projects>Projektek</projects>.",
+      "Ellenőrizze a tábla oszlopait. Az alapértelmezettek, a Teendő, a Folyamatban, az Ellenőrzés és a Kész, kezdésnek elegendők. Lásd: <boards>Táblák és jegyek</boards>.",
+      "Hozzon létre egy ügynököt, amely vezeti a munkát. Az útmutató CTO-nak nevezi, de bármilyen nevet adhat neki. Írja le a feladatot az Ügynök-tervezőnek, majd adja hozzá az ügynököt a projekthez és annak csatornájához. Lásd: <development>Szoftverfejlesztés</development>.",
+      "Engedje meg a CTO-nak a gép használatát: nyissa meg az <strong>Admin</strong> → <strong>Gépek</strong> menüt, válassza ki a gépet, és az <strong>Ügynökök</strong> alatt adja hozzá az ügynököt."
+    ]
+  },
+  "repository": {
+    "title": "A tároló összekötése",
+    "text": [
+      "Egy tároló-webhookkal az új commitok, átnézések, megjegyzések és a pull requestek sikertelen ellenőrzései eljutnak ahhoz a munkamenethez, amely a kódot írta. Enélkül a CTO csak akkor látja őket, amikor legközelebb ránéz."
+    ],
+    "steps": [
+      "Nyissa meg a CTO oldalát → <strong>Triggerek</strong> → <strong>Trigger hozzáadása saját kézzel</strong>, és válassza a <strong>Webhookot</strong>.",
+      "A <strong>Webhook forrása</strong> alatt válassza a <strong>GitHub / Forgejo</strong> lehetőséget, majd a projekt csatornáját. Indítsa el a <strong>Helyi alkalmazásokat</strong> azon a Nessie Computeren, amelynek hozzáférése van a tárolóhoz.",
+      "A CTO a csatornában válaszol. Válaszoljon a tárolóval, egy nyitott pull requesttel, amellyel tesztelni lehet, és a jegyével. A Nessie ezen a gépen keresztül állítja be a webhookot, és teszteli.",
+      "Nyissa meg a triggert, és folytassa, amint a teszt sikeres."
+    ],
+    "after": [
+      "A teljes lépések és az, mit tegyen, ha a teszt nem sikerül, a <webhook>GitHub / Forgejo</webhook> részben találhatók. Ha a GitHubon már meglévő hibákat szeretne behozni, a tárolót a táblához is kösse; lásd: <sources>Csatlakoztatott táblaforrások</sources>."
+    ]
+  },
+  "errors": {
+    "title": "A hibakövetés összekötése",
+    "steps": [
+      "Hozzon létre a táblán egy epicet minden figyelt alkalmazáshoz, például „Hibák: weboldal”.",
+      "A hibákra figyelő ügynökön adjon hozzá egy <strong>Webhook</strong> triggert, és a <strong>Webhook forrása</strong> alatt válassza a <strong>Sentry</strong> lehetőséget.",
+      "Válassza ki a projektet, a táblát és a Hiba jegytípust. A <strong>Sentry-projektek átirányítása epicekre</strong> alatt adja meg minden Sentry-projektnek az epicjét.",
+      "Hozzon létre belső integrációt a Sentryben, illessze be a kliens titkot a Nessie-be, nyomja meg a <strong>Trigger létrehozása</strong> gombot, majd másolja vissza a <strong>Webhook URL</strong>-t a Sentrybe."
+    ],
+    "after": [
+      "Minden új hibából egy hibajegy lesz, és ugyanazon hiba további eseményei nem hoznak létre újabb jegyet. Ha egy hiba a javítása után visszatér, az ügynök legfeljebb naponta egyszer újra megnézi. A teljes lépések a <sentry>Sentry-hibák átalakítása hibajegyekké</sentry> részben találhatók."
+    ]
+  },
+  "live": {
+    "title": "Élő ellenőrzések beállítása",
+    "text": [
+      "Az élő ellenőrzések azt erősítik meg, hogy az egyesített változtatás működik a valódi oldalon. Ezek nem kötelezőek, később is hozzáadhatók."
+    ],
+    "steps": [
+      "Nyissa meg a projekt <strong>Beállítások</strong> → <strong>Élő ellenőrzés</strong> menüpontját.",
+      "A <strong>Kiadott oldal</strong> alatt adja meg az élő oldal címét, és azt, hol jelzi az oldal a futó verzióját.",
+      "Ha egy ellenőrzésnek létre kell hoznia valamit, válasszon tesztprojektet és táblát, hogy az soha ne érintse a valódi munkát."
+    ]
+  },
+  "tickets": {
+    "title": "Jegy írása",
+    "steps": [
+      "Hozzon létre egy jegyet, amely egyetlen változtatást tartalmaz. A leírásban írja le, mi legyen másképp, és mi maradjon ugyanaz.",
+      "Nyissa meg a jegyet, és adjon hozzá <strong>Ellenőrzéseket</strong>: soronként egy eredményt, amelyet valaki ellenőrizni tud, például „A kosár minden tételt megtart egy elutasított fizetés után”.",
+      "Az élő oldalt vizsgáló ellenőrzésnél válassza ki, hogyan történjen: HTTPS-válasz, egy tesztjegy létrehozása és archiválása, vagy a tesztelő által elvégzett és rögzített folyamat. Az <strong>Ellenőrzőlista</strong> egy hagyományos ellenőrzés, amelyet valaki bepipál.",
+      "Állítsa be a prioritást, és nagyobb munkánál az epicet.",
+      "Ha csak egyfajta gép felel meg, nyissa meg a jegyen a Dev <strong>Hol fut</strong> részét, és válasszon platformot vagy egy konkrét gépet."
+    ]
+  },
+  "dependencies": {
+    "title": "Sorrendben egyesítendő jegy felosztása",
+    "text": [
+      "Ezt akkor használja, ha egy jegynek több ágra van szüksége, például előbb egy API-változtatás, utána az alkalmazás."
+    ],
+    "steps": [
+      "Nyissa meg a jegyet, válassza a <strong>Jegyfüggőségek</strong>, majd a <strong>Munkaegységek</strong> lehetőséget.",
+      "Minden ághoz adjon hozzá egy <strong>Munkaegységet</strong>, és töltse ki a tárolóját és az ágát.",
+      "Válassza ki azt az egységet, amelyiknek várnia kell. Az <strong>Erre vár</strong> alatt válassza ki az előbb lévő egységet, és azt, meddig kell eljutnia: <strong>Befejezett</strong>, <strong>Jóváhagyott</strong>, <strong>Egyesített</strong> vagy <strong>Kiadott</strong>.",
+      "Válassza a <strong>Mentés</strong> lehetőséget."
+    ]
+  },
+  "workflow": {
+    "title": "A munkafolyamat beállítása",
+    "steps": [
+      "Nyissa meg a <strong>Dev</strong> → <strong>Munka</strong> → <strong>Munkafolyamatok</strong> menüt, és válasszon egy sablont. A <strong>CTO Software Factory</strong> minden ellenőrzést tartalmaz. A <strong>Quick Bugfix</strong> rövidebb. Indulhat a <strong>Crash Triage & Proactive Fix</strong>, a <strong>Security Audit</strong>, a <strong>Mobile Release</strong> vagy az <strong>Üres</strong> sablonból is.",
+      "Jelölje ki az első lépést, és az <strong>Ügynök</strong> alatt válassza ki a CTO-ját.",
+      "Jelölje ki az egyes kódolási munkamenet-lépéseket, és ellenőrizze a <strong>Modell</strong>, a <strong>Tartalék</strong> és az <strong>Erőfeszítés</strong> beállítását. Az átnézési lépésnél a <strong>Másik modellcsaládot használjon, mint</strong> mezőt hagyja az íróra állítva.",
+      "Adjon nevet a munkafolyamatnak a <strong>Munkafolyamat neve</strong> mezőben, válassza a <strong>Mentés</strong> lehetőséget, majd a <strong>Közzététel</strong> gombot. A közzététel rögzíti ezt a verziót; a későbbi szerkesztések új verziót hoznak létre.",
+      "Válassza a <strong>Telepítés</strong> lehetőséget.",
+      "Ha a futásoknak maguktól kell indulniuk, válassza a <strong>Felügyelet nélküli futások engedélyezése az én nevemben</strong> lehetőséget. Ezután az Ön hozzáférésével működnek. Az <strong>Engedély visszavonása</strong> ezt leállítja.",
+      "Válassza ki azt a projektet, táblát és jegytípust, amelyre a munkafolyamat vonatkozik, majd a <strong>Munkafolyamat hozzárendelése</strong> lehetőséget."
+    ],
+    "after": [
+      "A mentés vagy közzététel semmit nem indít. A következő megfelelő jegy, amelyet valaki a CTO-nak rendel, indít egy futást."
+    ]
+  },
+  "steps": {
+    "title": "A lépések módosítása",
+    "text": [
+      "Lépéseket a vásznon adhat hozzá, távolíthat el és köthet össze. Ezek a leggyakrabban használt típusok:"
+    ],
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "Ez indítja a futást: kézzel, egy jegy hozzárendelése vagy létrehozása, egy jegy belépése egy oszlopba, pull request esemény, hibariasztás vagy ütemezés. Az ütemezések UTC-t használnak."
+      },
+      {
+        "term": "T3 munkamenet",
+        "meaning": "Kódolási munkamenet egy gépen. Válassza ki a forgatókönyvét, például írás, átnézés vagy tesztelés, és a modelljeit."
+      },
+      {
+        "term": "Kapu",
+        "meaning": "Csak akkor megy tovább, ha a rögzített eredmények engedik, például ha a pull request ellenőrzései átmentek."
+      },
+      {
+        "term": "Emberi jóváhagyás",
+        "meaning": "Megáll, és egy személytől kér döntést."
+      },
+      {
+        "term": "Táblaművelet",
+        "meaning": "Megváltoztatja a jegyet, például átviszi egy oszlopba."
+      },
+      {
+        "term": "Értesítés",
+        "meaning": "Üzenetet küld a projekt csevegésébe vagy a tulajdonosnak."
+      },
+      {
+        "term": "Haladás figyelése",
+        "meaning": "Adott időközönként megnézi a hosszú munkamenetet, és értesíti a vezető ügynököt, ha megakad vagy eltér a feladattól. Nem hagyhat jóvá, nem állíthat le és nem egyesíthet semmit."
+      },
+      {
+        "term": "Tartás",
+        "meaning": "Befejezi az automatikus részt, és a következő döntést egy személyre bízza."
+      }
+    ]
+  },
+  "done": {
+    "title": "A jegy áthelyezése a munkafolyamattal",
+    "text": [
+      "A sablonok a munka jóváhagyásával érnek véget, és a jegyet az oszlopában hagyják. Ahhoz, hogy a munkafolyamat áthelyezze:"
+    ],
+    "steps": [
+      "Adjon hozzá egy <strong>Besorolás</strong> lépést a jóváhagyás után, és kapcsolja be az <strong>Élő tábla-oszlopok használata</strong> beállítást. Ha az eredmény nem egyértelmű, a jegy a helyén marad.",
+      "Adjon hozzá utána egy <strong>Táblaművelet</strong> lépést, és válassza a <strong>Jegy áthelyezése oszlopba</strong> lehetőséget.",
+      "Mentse és tegye közzé az új verziót."
+    ],
+    "after": [
+      "A Kész állapotba helyezést elutasítja a rendszer, amíg a jegyen bepipálatlan ellenőrzések vannak, és a futás felsorolja őket. Ha a lépésben bepipálja a <strong>Kész állapot engedélyezése bepipálatlan ellenőrzésekkel</strong> lehetőséget, ki kell töltenie az <strong>Indok, amelyet a jegyre kell írni</strong> mezőt is, és az indok megjelenik megjegyzésként. Ez a munkafolyamatokra vonatkozik; a jegyet kézzel továbbra is át tudja helyezni, ha a rendes ellenőrzések nincsenek bepipálva. Az élő oldalt vizsgáló ellenőrzések kivétel nélkül mindenkinél kint tartják a jegyet a Kész állapotból, amíg át nem mennek."
+    ]
+  },
+  "computers": {
+    "title": "A gépek kiválasztása",
+    "steps": [
+      "Nyissa meg a <strong>Dev</strong> → <strong>Gépek</strong> menüt. A <strong>Csapatgépek</strong> a csapat jegyeire vannak. Egy személyi számítógép csak addig veszi fel őket, amíg a tulajdonosa kölcsönadja.",
+      "Nyisson meg egy gépet, és állítsa be az <strong>Egyidejű munkamenetek</strong> számát és azokat az órákat, amikor dolgozhat. A Nessie soha nem indít ennél több munkamenetet.",
+      "A saját gépe kölcsönadásához válassza a <strong>Kölcsönadás a csapatnak</strong> lehetőséget. Bármikor visszavonhatja."
+    ],
+    "after": [
+      "Minden futás a saját ágán dolgozik, a saját Git-worktree-ben. Az átnézések a közzétett commit pontos, külön másolatát használják. Az egyes gépek homokozó- és jogosultsági beállításai továbbra is érvényesek, és a tulajdonosától kérdezik meg, ha egy munkamenetnek több kell. Lásd: <computers>Gépek</computers>.",
+      "Ha a csapata a <strong>Builderellát</strong> használja, csatlakoztassa a Gépek oldal <strong>Építések</strong> részén. Az építések és tesztek akkor ezen a gépparkon futnak, az eredményeik pedig a jegyen jelennek meg. Enélkül a munkamenet saját gépén vagy a tároló CI-jában futnak."
+    ]
+  },
+  "models": {
+    "title": "A modellek kiválasztása",
+    "steps": [
+      "Nyissa meg a <strong>Dev</strong> → <strong>Modellbeállítások</strong> menüt. Az <strong>Elérhető modellek</strong> listázza, mit kínálnak a csatlakoztatott gépei.",
+      "A prioritási táblázatban minden sorhoz válasszon modellt, munkatípust és erőfeszítést, az első választás legfelül. A munkatípusok közé tartozik az Általános kódolás, az Összetett kódolás és architektúra, az Apró feladatok, az UI-tervezés és az Átnézés.",
+      "A <strong>Jó ehhez</strong> mezővel mondja meg, mikor vonatkozik egy sor. A módosítások azonnal mentődnek. A <strong>Promptelőnézet</strong> megmutatja, mit kapnak az ügynökök utasításul."
+    ],
+    "after": [
+      "A lista a csapat egészére vonatkozik. Egy munkafolyamat-lépésben kiválasztott modell ezt megelőzi. Lásd: <models>Modellbeállítások</models>."
+    ]
+  },
+  "run": {
+    "title": "Az első jegy futtatása",
+    "steps": [
+      "Válasszon egy kis hibát két-három ellenőrzéssel, és rendelje a CTO-nak.",
+      "Nyissa meg a <strong>Dev</strong> → <strong>Munka</strong> menüt. A jegynél látszik a szakasza, a gép, a munkamenetek és a pull request.",
+      "Válaszoljon mindenre, ami Önre vár, például egy engedélykérésre.",
+      "Amikor a munka készen áll Önre, a kérés a személyes beszélgetésében érkezik az asszisztensével, a futásra mutató linkkel. Próbálja ki a változtatást a stagingon, majd válassza a <strong>Jóváhagyás</strong> vagy a <strong>Változtatás kérése</strong> lehetőséget."
+    ],
+    "after": [
+      "A kért változtatások ugyanahhoz az íróhoz térnek vissza. Három sikertelen kör után a futás a <strong>Döntésre vár</strong> állapotnál áll meg. Egy új commit törli a korábbi átnézést és jóváhagyást, így Öntől újra kérdezik."
+    ]
+  },
+  "stop": {
+    "title": "Szüneteltetés, leállítás vagy tartás",
+    "items": [
+      "A <strong>Szüneteltetés</strong>, a <strong>Folytatás</strong> és a <strong>Futás megszakítása</strong> egy jegy futásvezérlőjén található. A <strong>Hibás lépések újrapróbálása</strong> onnan próbálkozik újra, ahol elakadt.",
+      "Ha a jegyet magának rendeli át, a CTO elveszíti. Az ág és a commitjai megmaradnak.",
+      "A gép <strong>Minden munka szüneteltetése</strong> lehetőségével minden rajta futó munkamenet leáll.",
+      "A <strong>Hold merge</strong> megjegyzés addig tartja a jegyet a Kész állapoton kívül, amíg valaki a <strong>Release merge hold</strong> megjegyzést nem írja."
+    ]
+  },
+  "words": {
+    "title": "Mit jelentenek a szavak",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "A fejlesztési munkát vezető ügynök. Ön hozza létre, és bármilyen nevet adhat neki."
+      },
+      {
+        "term": "Ellenőrzés (Eval)",
+        "meaning": "A jegyen szereplő feltétel, amely megmondja, helyes-e az eredmény."
+      },
+      {
+        "term": "Munkafolyamat",
+        "meaning": "Azok a lépések, amelyeken egy jegy átmegy, és hogy ki dönt mindegyiknél."
+      },
+      {
+        "term": "Futás",
+        "meaning": "Egy jegy útja egy munkafolyamaton. Megtartja azt a verziót, amellyel elindult, akkor is, ha Ön újat tesz közzé."
+      },
+      {
+        "term": "Író, átnéző és tesztelő",
+        "meaning": "Kódolási munkamenetek, amelyeknek egy-egy feladatuk van. A tesztelő nem lehet az a munkamenet, amely a változtatást írta."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "A tároló külön munkamásolata, így több jegyen lehet egyszerre dolgozni ugyanazon a gépen."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Az alkalmazás, amely az Ön egyik saját gépét összeköti a Nessie-vel."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Opcionális építési szolgáltatás, amely az építéseket és teszteket az Ön saját gépeire osztja szét."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "Minden csapatnak saját projektjei, munkafolyamatai, modellbeállításai és gépei vannak. Csapatok között semmi nem osztódik meg, hacsak valaki meg nem osztja.",
+      "A tároló szabályai és a CTO-nak adott kiadási utasítások határozzák meg, ki egyesíthet. A Nessie nem kerüli meg az ágvédelmet.",
+      "A staging-ellenőrzés összeveti a staging által jelentett verziót azzal, amelyet jóváhagynak. A munkaterület kiadási szabályzatában meg kell adni egy staging-címet; ha nincs staging oldala, távolítsa el a lépést.",
+      "Ha kiadás után egy élő ellenőrzés nem sikerül, a jegy az okkal együtt visszakerül a <strong>Folyamatban</strong> állapotba. Új kiadás után válassza az <strong>Újraellenőrzés</strong> lehetőséget.",
+      "A munkafolyamatok az üzemeltetett Nessie-n futnak. A gépeire csak a Nessie Computer alkalmazást telepíti. A teljes Nessie-platform saját infrastruktúrán való futtatása külön vállalati megállapodás."
+    ]
+  }
+}

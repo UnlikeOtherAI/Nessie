@@ -129,7 +129,8 @@
     "cloneAgent": "Créer une copie à vous",
     "viewAgent": "Voir les détails de l’agent",
     "you": "vous",
-    "user": "personne"
+    "user": "personne",
+    "guest": "invité"
   },
   "messageActions": {
     "copyLink": "Copier le lien vers le message",
@@ -696,6 +697,27 @@
           "review_required": "La réponse doit être vérifiée. Demandez à un gestionnaire du compte de la vérifier dans l’activité du client.",
           "stopped": "La réponse n’a pas été envoyée. Demandez à un gestionnaire du compte de vérifier l’activité du client ; votre réponse partagée est enregistrée."
         }
+      },
+      "nessieSupport": {
+        "agentFallback": "L’agent",
+        "reporterFallback": "Quelqu’un",
+        "question": "Voulez-vous que je signale ce problème à l’équipe Nessie pour qu’elle le corrige ?",
+        "yes": "Oui, le signaler",
+        "notNow": "Pas maintenant",
+        "writeTitle": "Signalement à Nessie Support",
+        "draftLabel": "{{agent}} l’a rédigé pour vous. Modifiez ce que vous voulez.",
+        "sentWith": "Envoyés avec : votre nom, votre e-mail, votre équipe et votre entreprise, le nom de {{agent}}, ainsi que votre appareil et votre version de Nessie. Nessie Support les conserve pour vous répondre. Nessie Support ne voit pas cette conversation, et personne d’autre ici ne voit ce signalement.",
+        "send": "Envoyer",
+        "dontSend": "Ne pas envoyer",
+        "sentTitle": "Signalé à Nessie Support",
+        "sentPill": "Envoyé",
+        "repliedPill": "Réponse reçue",
+        "open": "Ouvrir Nessie Support",
+        "readReply": "Lire la réponse",
+        "replyPromise": "La réponse arrivera dès que possible dans vos messages directs.",
+        "declined": "Non signalé. Demandez à {{agent}} si vous changez d’avis.",
+        "mateAsked": "{{agent}} a demandé à {{reporter}} s’il fallait signaler ce problème à l’équipe Nessie.",
+        "mateReported": "{{reporter}} a signalé ce problème à Nessie Support."
       }
     },
     "documentTarget": {
@@ -1481,5 +1503,6 @@
       "note": "{{agent}} lira ceci à la prochaine étape · conservé dans son raisonnement",
       "notRead": "{{agent}} n’a pas lu ceci"
     }
-  }
+  },
+  "guestAgentsNotice": "Les agents ne répondent pas encore aux invités. Les personnes de ce salon voient vos messages."
 }

@@ -94,7 +94,7 @@
       ],
       "items": [
         "Podes publicar documentos normais na secção Documentos de um agente que te pertence, de acordo com as regras de aprovação da tua organização. Na conversa, abre o cartão de aprovação para veres se a versão revista foi publicada. Se o documento mudou ou se o teu acesso terminou, o cartão explica por que razão a publicação parou. Verifica o documento e o teu acesso antes de pedires uma nova revisão.",
-        "<strong>Rascunhos.</strong> Um documento marcado como <strong>Rascunho</strong> ainda não está publicado. A pesquisa só o encontra depois de publicado.",
+        "<strong>Rascunhos.</strong> Um documento marcado como <strong>Rascunho</strong> ainda não está publicado. A pesquisa só o encontra depois de publicado. As alterações são guardadas no mesmo rascunho até à publicação.",
         "<strong>Etiquetas.</strong> Escreva etiquetas por baixo do texto; uma vírgula ou um espaço transforma cada uma numa marca pela qual pode encontrar documentos.",
         "<strong>Ligações entre documentos.</strong> Escreva <strong>[[</strong> e o início de um título para ligar outro documento. Se ainda não existir, o Nessie oferece-se para o criar. Um documento lista os documentos que o ligam em <strong>Ligado a partir de</strong>.",
         "<strong>Anexos.</strong> <strong>Adicionar anexo</strong>, na parte inferior de um documento, acrescenta-lhe um ficheiro sem o colocar na pasta.",
@@ -128,10 +128,11 @@
       "text": [
         "Carregue um arquivo HTML independente se já tiver uma página desenhada. Escolha um wireframe para esboçar várias páginas que compartilham componentes; as páginas dele são escritas em YAML. Um agente pode editar qualquer um dos dois para você.",
         "Documentos mostra maquetes em HTML e wireframes em uma pré-visualização incorporada. Um arquivo HTML tem três visualizações: <strong>Preview</strong> mostra a página, <strong>Code</strong> mostra o HTML dela em um editor, e <strong>Side by side</strong> mostra as duas, com a página sendo atualizada enquanto você digita. Escolha <strong>Phone</strong> para ver a página na largura de um celular.",
-        "Para mudar o texto sem mexer no código, pressione <strong>Edit text</strong> em Preview e digite na página. Tudo o que você mudar, na página ou no código, é salvo automaticamente enquanto trabalha, e sair do arquivo fecha essa versão. O JavaScript fica desligado até você ativar a <strong>Interactive preview</strong>, que executa um arquivo HTML autocontido para que você possa testar os controles dele.",
-        "Para pedir a um agente que altere a página, escreva o que quer no chat ao lado. Em telas largas, o chat fica aberto à esquerda; o <strong>Chat</strong> oculta ou mostra o chat. A conversa é privada para você. O agente guarda cada alteração como uma nova versão, e todos que podem abrir o arquivo a veem.",
-        "Quando outras pessoas têm o arquivo aberto, as fotos delas aparecem na barra acima dele, junto com o nome de quem estiver alterando, incluindo o agente. As alterações delas aparecem conforme são salvas. Se você e outra pessoa digitarem ao mesmo tempo, as duas alterações são mantidas; onde vocês mudaram as mesmas palavras, as suas ficam e as delas permanecem no histórico de versões.",
-        "Para atualizar uma maquete existente, escolha <strong>Upload new version…</strong> no menu do arquivo e selecione o HTML revisado. O link e o histórico de versões são preservados."
+        "Para mudar o texto sem mexer no código, pressione <strong>Edit text</strong> em Preview e digite na página. O JavaScript fica desligado até você ativar a <strong>Interactive preview</strong>, que executa um arquivo HTML autocontido para que você possa testar os controles dele.",
+        "Para pedir a um agente que altere a página, escreva o que quer no chat ao lado. Em telas largas, o chat fica aberto à esquerda; o <strong>Chat</strong> oculta ou mostra o chat. A conversa é privada para você. As alterações são guardadas no mesmo rascunho até à publicação.",
+        "Quando outras pessoas têm o arquivo aberto, as fotos delas aparecem na barra acima dele, junto com o nome de quem estiver alterando, incluindo o agente. As alterações delas aparecem conforme são salvas.",
+        "Para atualizar uma maquete existente, escolha <strong>Upload new version…</strong> no menu do arquivo e selecione o HTML revisado. O link e o histórico de versões são preservados.",
+        "Se duas pessoas editarem a mesma passagem, a gravação automática é interrompida. Reveja ambas as alterações na vista de código e tente gravar novamente."
       ]
     },
     "wireframes": {
@@ -302,7 +303,7 @@
     "agentsReview": {
       "title": "Reveja o que um agente alterou",
       "text": [
-        "Um documento que um agente redigiu fica marcado como <strong>Rascunho do agente</strong>, e a barra de ferramentas da pasta mostra <strong>Precisa de revisão</strong> com o número que aguarda. Abra um e carregue em <strong>Rever alterações</strong> para ver o que mudou, em <strong>Pedir alterações</strong> para dizer ao agente num comentário, ou em <strong>Publicar</strong>. Cada edição de um agente é uma versão, por isso pode sempre restaurar uma anterior."
+        "Um documento que um agente redigiu fica marcado como <strong>Rascunho do agente</strong>, e a barra de ferramentas da pasta mostra <strong>Precisa de revisão</strong> com o número que aguarda. Abra um e carregue em <strong>Rever alterações</strong> para ver o que mudou, em <strong>Pedir alterações</strong> para dizer ao agente num comentário, ou em <strong>Publicar</strong>. As alterações são guardadas no mesmo rascunho até à publicação."
       ]
     },
     "agentsLive": {

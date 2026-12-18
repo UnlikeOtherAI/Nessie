@@ -202,10 +202,15 @@
       "title": "Dokumenti kondiviżi li l-aġenti tiegħek jistgħu jaħdmu fihom",
       "summary": "Post wieħed għad-dokumenti, is-spreadsheets u l-fajls tat-tim tiegħek, fejn l-aġenti jaqraw u jiktbu miegħek taħt l-istess regoli ta’ aċċess."
     },
-    "development": {
-      "navLabel": "Żvilupp tas-softwer",
-      "title": "Żvilupp tas-softwer b’aġent CTO u l-kompjuters tiegħek",
-      "summary": "Aġent jikteb il-biljetti u jiżviluppahom fuq il-magni tiegħek permezz ta’ T3 Code jew Nessie Computer, u Dev isegwi kull biljett, bl-ewwel dawk li qed jistennewk."
+    "softwareFactory": {
+      "navLabel": "Software Factory",
+      "title": "Software Factory",
+      "summary": "Aġent CTO u t-tim tiegħu jieħdu madwar 90% tax-xogħol tat-tim tal-iżvilupp tiegħek. L-iżviluppaturi tiegħek jagħmlu l-parti kreattiva u jgħallmu lill-aġenti kif trid li l-affarijiet isiru."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Software Factory",
+      "title": "Waqqaf Software Factory",
+      "summary": "Ikkonnettja proġett, biljetti, workflow, aġenti, mudelli u kompjuters sabiex biljett jaqsam it-triq minn assenjazzjoni sa rilaxx ivverifikat, u int tapprovah matul it-triq."
     },
     "developmentGuide": {
       "navLabel": "Żvilupp",

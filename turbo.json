@@ -228,6 +228,7 @@
     "test:finance-contracts": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:finance-money": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:ui:crm-reference-picker": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:active-document-drafts": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:document-agents": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/api#test:empty-document-folders": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "@nessie/admin#test:section-features": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -1133,6 +1134,20 @@
         "admin/src/**/*.ts",
         "admin/src/**/*.tsx",
         "api/src/**/*.ts",
+        "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
+      ],
+      "outputs": []
+    },
+    "//#lint:mobile-ui": {
+      "inputs": [
+        "packages/mobile-ui/scripts/*.mjs",
+        "packages/mobile-ui/tokens/*.json",
+        "packages/mobile-ui/catalogue/*.json",
+        "packages/mobile-ui/src/**/*.ts",
+        "packages/mobile-ui/src/**/*.tsx",
+        "packages/mobile-ui/ios/Sources/**/*.swift",
+        "packages/screen-bar/src/icons.ts",
+        "mobile/src/lib/native-stack-symbols.ts",
         "!**/node_modules/**", "!**/dist/**", "!**/.artifacts/**", "!**/.turbo/**"
       ],
       "outputs": []

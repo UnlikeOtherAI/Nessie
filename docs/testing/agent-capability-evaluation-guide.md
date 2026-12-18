@@ -41,6 +41,38 @@ a judge model against a twelve-point rubric and the case's gold findings. It
 prints one table by model and case. It is evidence for a person to read, not a
 gate, and it never runs in CI.
 
+### Nessie Support offers
+
+When requested, run `admin/e2e/nessie-support/offer-judgement.mjs` against the
+model under evaluation (`NESSIE_MODEL_BASE_URL`, `NESSIE_MODEL_NAME`) and a
+fresh loopback `nessie_support_*` database. Seven people each tell their own
+Personal Assistant one thing: lost work in English, Czech and misspelt slang,
+an explicit request to tell the Nessie team, a matter of taste, a how-to
+question and a Spanish style preference. It prints whether each agent offered a
+report (`nessie_report_offer`) and the start of its reply. The first four
+should get an offer, the last three none. It is evidence for a person to read,
+not a gate, and it never runs in CI. See
+[Nessie Support](../standards/nessie-support.md).
+
+### Help and answer preferences
+
+When requested, run `admin/e2e/nessie-help/judgement.mjs` against the model under
+evaluation, with the same settings as the Nessie Support offers above. Nine
+people each tell their own Personal Assistant one thing. Three ask for shorter
+answers from now on, in Spanish, misspelt English slang and Czech; one asks for
+a single text to be made shorter; three ask how to add a colleague, in English,
+Czech slang and Spanish; one asks to be taken to dark mode; one lost an invoice
+draft. The first table prints the tools each agent chose and the start of its
+reply: a saved preference for the first three and none for the fourth, the guide
+read and People linked, the page opened, the report offered. The second table
+compares an ordinary answer in a later conversation with the same question
+answered for somebody who never asked for short answers. In the third, two of
+them change their mind, and only the new wish should be held afterwards
+([before a memory is saved](../standards/agent-memories.md#before-a-memory-is-saved)).
+It is evidence for a person to read, not a gate, and it never runs in CI. See
+[help and navigation](../standards/help-and-navigation.md) and
+[how a person wants to be answered](../standards/agent-memories.md#how-a-person-wants-to-be-answered).
+
 ### System tool procedure discovery
 
 When this section is requested, use an ordinary agent, a specialist and a

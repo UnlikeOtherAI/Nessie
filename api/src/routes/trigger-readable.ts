@@ -1,4 +1,4 @@
-import { isAdminActor } from '@nessie/schemas'
+import { isAdminActor, readArrivalWatch } from '@nessie/schemas'
 import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import type { Prisma } from '@prisma/client'
 
@@ -72,7 +72,8 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
         return viewer ? readCurrent({ receipt: { id: receipt.id, ...ownManualStartDeliveryWhere(viewer) } }) : null
       }
     }
-    // A saved legacy email notification remains its PA author's own. Reading
+    // A saved legacy email notification, and an arrival watch on any source
+    // (docs/standards/arrival-watches.md), remains its PA author's own. Reading
     // it adds neither a stamped email source nor any automatic-reply approval.
     const config = row.config && typeof row.config === 'object' && !Array.isArray(row.config) ? row.config : null
     if (config && Object.hasOwn(config, 'emailSource')
@@ -80,7 +81,8 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
       return readCurrent()
     }
     if (row.agentId && row.type === 'event' && config && !Object.hasOwn(config, 'emailSource')
-      && Array.isArray(config['events']) && config['events'].includes('comms.email.received')) {
+      && (Array.isArray(config['events']) && config['events'].includes('comms.email.received')
+        || readArrivalWatch(config) !== null)) {
       const holder = await readOwnPersonalAssistantTriggerHolder(deps.prisma, actorContext, row.agentId)
       if (holder) return await deps.isTriggerAccessibleToActor(actorContext, { id: row.id, agentId: row.agentId })
         ? readCurrent() : null

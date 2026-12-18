@@ -1,0 +1,195 @@
+{
+  "intro": [
+    "Softverska fabrika je razvojni tim sastavljen od agenata. Vi kažete šta želite da se napravi. CTO, agent kog sami pravite, pretvara to u zadatke i predaje ih sopstvenom timu: jedan agent piše kod, drugi ga pregleda, a treći testira. Rade na vašim računarima i donose vam rezultat na odobravanje.",
+    "Zajedno preuzimaju oko 90% onoga što razvojni tim radi tokom cele nedelje: pisanje zadataka, kodiranje, pregledanje, testiranje, praćenje neuspelih provera i uveravanje da se ispravka zaista pojavi na sajtu uživo. Zadatak više ne čeka dok programer ne nađe vremena za njega."
+  ],
+  "flow": {
+    "label": "Od plana do pregledanog koda",
+    "you": "Vi",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Vi opisujete posao."
+      },
+      {
+        "title": "Zadaci",
+        "text": "CTO ih piše na tabli."
+      },
+      {
+        "title": "Sesija",
+        "text": "Claude Code ili Codex radi na vašem računaru."
+      },
+      {
+        "title": "Odobrenje",
+        "text": "Na njegova pitanja odgovarate u T3 Code-u ili Dev-u."
+      },
+      {
+        "title": "Pregled",
+        "text": "Vi proveravate rezultat."
+      }
+    ]
+  },
+  "people": {
+    "title": "Vaši programeri rade kreativni posao",
+    "text": [
+      "Vaš razvojni tim zadržava deo koji traži ljude: kako pristupiti problemu, koje rešenje je ispravno i šta proizvod treba da postane. Pored toga, vodi agente i uči ih kako se stvari rade u vašoj kompaniji.",
+      "Kada agent nešto uradi pogrešno, programer mu to kaže jednostavnim rečima, kao što bi rekao novom kolegi. Agent zapamti ispravku i od tada radi tako da se ista greška ne ponovi."
+    ]
+  },
+  "build": {
+    "title": "Kako se sve uklapa",
+    "text": [
+      "Šest delova čini jedan put od ideje do proverene verzije. Ostatak ove stranice pokazuje kako ih podesiti."
+    ]
+  },
+  "figures": {
+    "fit": {
+      "alt": "Dijagram: Vi, na vrhu, sa strelicom ka Zadacima. Projekat vodi ka Zadacima, Zadaci ka Toku rada, a Tok rada ka Agentima. Agenti i Modeli vode ka Računarima, a strelica od Računara vraća se ka Zadacima.",
+      "caption": "Šest delova softverske fabrike. Rezultati se uvek vraćaju na zadatak."
+    },
+    "loop": {
+      "alt": "Dijagram: put od osam numerisanih koraka, Zadatak, Okidač, Pisanje, Izgradnja, Pregled, Testiranje, Odobrenje i Provera uživo, koji se završava u Završeno. Posebna strelica označena Ispravka vraća od Pregleda ka Pisanju.",
+      "caption": "Jedan zadatak od početka do kraja. Neuspele provere vraćaju se piscu."
+    },
+    "control": {
+      "alt": "Dijagram: Vi odlučujete, zatim Računari, pa Modeli, povezani strelicama. Isprekidana linija sa znakom pitanja vodi od Modela nazad do Vi odlučujete.",
+      "caption": "Vi postavljate granice. Agenti unutar njih biraju računar i model i pitaju vas kada je odluka vaša."
+    },
+    "ticket": {
+      "alt": "Otvoreni zadatak u Nessieju, Ubrzajte plaćanje za velike korpe. Ispod opisa su četiri provere, od kojih je prva štiklirana. Prioritet je Visok, a zadatak je u koloni U toku.",
+      "caption": "Zadatak na kome fabrika može da radi: jedna izmena, jasna granica i provere koje svako može da potvrdi."
+    },
+    "designer": {
+      "alt": "Dizajner tokova rada sa šablonom CTO Software Factory: Dodeljeno CTO-u vodi do sesije Pisac, zatim Pregled, Pull request i CI, i Tester jedno pored drugog, korak Prolaze li provere?, provera na test okruženju, Pregled od strane osobe i Završeno. Isprekidane linije vode nazad do pisca.",
+      "caption": "Šablon CTO Software Factory u dizajneru tokova rada. Isprekidane linije su put nazad za popravke."
+    },
+    "work": {
+      "alt": "Stranica Rad u Dev-u: spisak zadataka sa njihovom fazom, agentom i sesijama koje rade na njima, mašinom i pull request-om. Zadaci na vrhu čekaju vas.",
+      "caption": "Dev → Rad. Zadaci koji čekaju vaš odgovor dolaze prvi."
+    },
+    "models": {
+      "alt": "Podešavanja modela u Dev-u: modeli dostupni na povezanim računarima i tabela prioriteta koja svakoj vrsti rada dodeljuje model, nivo napora i napomenu.",
+      "caption": "Dev → Podešavanja modela. Svaka vrsta rada dobija sopstveni model i napor."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projekat.</strong> Zadaci, dokumenti, razgovori i repozitorijum za jedan proizvod.",
+    "<strong>Zadaci.</strong> Šta treba izgraditi i provere koje kažu kada je to završeno.",
+    "<strong>Tok rada.</strong> Redosled posla: šta ga pokreće, ko ga proverava i gde staje i čeka vas.",
+    "<strong>Agenti.</strong> CTO, koji vodi zadatak, i sesije kodiranja koje on pokreće.",
+    "<strong>Modeli.</strong> Koji AI model radi svaku vrstu posla i koliko napora troši.",
+    "<strong>Računari.</strong> Mac, PC i Linux mašine na kojima se kod piše i gradi."
+  ],
+  "what": {
+    "title": "Ko šta radi",
+    "items": [
+      "<strong>Vi</strong> odlučujete šta se gradi, odobravate rezultat i odgovarate na zahteve za dozvolu. Bilo koji deo ovoga možete pauzirati.",
+      "<strong>CTO</strong> je agent kog sami pravite. Pretvara plan u zadatke, bira računar i model za svaki i prati zadatak dok se ne završi.",
+      "<strong>Sesije pisca, pregledača i testera</strong> su agenti za kodiranje, kao što su Claude Code ili Codex, koje pokreće CTO. Svaka ima jedan posao. Pregledač radi u sopstvenoj kopiji koda i može se zahtevati da koristi model iz druge porodice nego pisac.",
+      "<strong>Tok rada</strong> čuva redosled. On odlučuje šta sledeće sme da se dogodi na osnovu zabeleženih rezultata, pa nije dovoljno da agent kaže „gotovo“."
+    ]
+  },
+  "project": {
+    "title": "1. Podesite projekat",
+    "text": [
+      "Počnite s jednim proizvodom i jednim repozitorijumom. Projekat pripada jednom timu, a drugi timovi ga ne vide. Sve što fabrici treba vezano je za njega."
+    ],
+    "steps": [
+      "<strong>Napravite projekat i njegovu tablu.</strong> Novi projekat dolazi s kolonama Za rad, U toku, Pregled i Završeno. Dodajte kolonu Blokirano ili Testiranje samo ako će je neko pratiti.",
+      "<strong>Povežite repozitorijum.</strong> Povežite GitHub s tablom da uvezete njegove probleme. Zatim podesite webhook za pull request na GitHub-u ili Forgejo-u, da novi commit-ovi, pregledi i neuspele provere stignu do sesije koja je napisala kod.",
+      "<strong>Napravite CTO-a i dodajte ga u kanal projekta.</strong> Opišite posao običnim rečima Dizajneru agenata. Tim tada može da čita šta CTO radi i da razgovara s njim tamo.",
+      "<strong>Povežite praćenje grešaka.</strong> Sentry webhook svaki novi problem evidentira kao zadatak o grešci, pod epikom koji ste izabrali za tu aplikaciju. Dodatni događaji iz istog problema ne prave novi zadatak.",
+      "<strong>Unesite adresu sajta uživo.</strong> U podešavanjima projekta, pod Provera uživo, Nessie saznaje gde da gleda kada proverava da li je izmena zaista objavljena."
+    ]
+  },
+  "tickets": {
+    "title": "2. Pišite zadatke koji mogu da se završe",
+    "text": [
+      "Agenti rade ono što zadatak kaže. Nejasan zadatak daje siguran odgovor na pogrešno pitanje, pa se najveći deo kvaliteta odlučuje upravo ovde. Napišite ih sami ili dajte CTO-u plan i izmenite ono što on predloži."
+    ],
+    "items": [
+      "<strong>Jedna izmena po zadatku.</strong> Recite šta treba da bude drugačije posle i šta treba ostaviti netaknuto. „Zadržite korpu kada se plaćanje odbije. Nemojte menjati dobavljača plaćanja.“",
+      "<strong>Provere.</strong> Njima se odlučuje da li je uspelo: „Posle odbijenog plaćanja, stavke i količine su i dalje tu.“ Napišite šta bi osoba videla, uz samo jednu stvar za proveru u svakoj proveri.",
+      "<strong>Prioritet i epik.</strong> Postavite prioritet, a veći deo posla grupišite pod epik da biste ga pratili kao jednu celinu.",
+      "<strong>Zavisnosti.</strong> Ako API mora da stigne pre aplikacije, to napišite u planu zadatka. Druga grana čeka dok prva ne bude završena, odobrena, spojena ili objavljena, što izaberete.",
+      "<strong>Izvršilac.</strong> Dodeljivanje zadatka CTO-u pokreće rad. Dotad je to samo plan."
+    ],
+    "after": [
+      "Provere imaju dva posla. Tester proverava rad prema njima, a one drže zadatak otvorenim: tok rada ne može da pomeri zadatak u Završeno dok je neka provera neštiklirana, osim ako je to neko dozvolio u tom koraku i naveo razlog, koji Nessie objavljuje na zadatku. Provere sajta uživo drže zadatak otvorenim za sve."
+    ]
+  },
+  "workflow": {
+    "title": "3. Nacrtajte tok rada",
+    "text": [
+      "Tok rada je dijagram koji možete čitati i menjati. Otvorite ga iz <strong>Dev → Rad → Tokovi rada</strong> i izaberite šablon <strong>CTO Software Factory</strong>. Ovo je ono što se dešava sa zadatkom na putu kroz njega."
+    ],
+    "legend": [
+      "<strong>Zadatak.</strong> Opis, provere i sve zavisnosti čitaju se kada rad počne.",
+      "<strong>Okidač.</strong> Ovde je to zadatak dodeljen CTO-u. Drugi tokovi rada mogu početi od novog zadatka, kolone, događaja pull request-a, upozorenja o grešci, rasporeda ili dugmeta.",
+      "<strong>Pisanje.</strong> CTO pokreće sesiju kodiranja na pogodnom računaru. Radi u sopstvenom worktree-ju, odvojenoj kopiji repozitorijuma na sopstvenoj grani, tako da dva zadatka nikada ne menjaju iste fajlove na disku.",
+      "<strong>Izgradnja.</strong> Izmena se objavljuje kao pull request i pokreću se njegove provere. Ako vaš tim koristi Builderella, izgradnja i testovi se izvršavaju na vašem skupu mašina, a rezultati su povezani sa zadatkom.",
+      "<strong>Pregled.</strong> Druga sesija čita tačno onu verziju koja je objavljena. Šablon traži model iz druge porodice nego pisac, jer model često previdi sopstvene greške.",
+      "<strong>Testiranje.</strong> Treća sesija potvrđuje provere na istoj verziji.",
+      "<strong>Odobrenje.</strong> Kada test okruženje pokrene tu verziju, od vas se traži da je odobrite ili zatražite izmene. Zahtev stiže u vaš privatni razgovor sa asistentom.",
+      "<strong>Provera uživo.</strong> Kada je izmena objavljena, Nessie poredi verziju na sajtu uživo sa onom koja je spojena i pokreće provere uživo."
+    ],
+    "after": [
+      "Kada provera ne prođe, zadatak se vraća istom piscu sa nalazima, do tri puta. Posle toga se zaustavlja i pita vas. Nova izmena poništava ranija odobrenja, jer su ona data drugoj verziji.",
+      "Duge sesije se takođe prate. <strong>Delivery Manager</strong> iz šablona svakih 15 minuta proverava poslednje korake sesije pisca. Ako je zastala, vrti se u krug ili je skrenula sa zadatka, CTO se obaveštava. Nadzornik ne može ništa da odobri ni spoji.",
+      "Ne morate koristiti ceo put. <strong>Quick Bugfix</strong> izostavlja testera i test okruženje, a <strong>Crash Triage & Proactive Fix</strong> počinje od upozorenja o grešci i sam otvara zadatak."
+    ]
+  },
+  "computers": {
+    "title": "4. Izaberite računare i modele",
+    "text": [
+      "Posao se izvršava na mašinama koje vi kontrolišete. Instalirajte <strong>Nessie Computer</strong>, malu aplikaciju za Mac, Windows i Linux, na svaku i povežite je sa svojim timom. Ona sama uspostavlja vezu ka Nessieju, pa u svojoj mreži ne otvarate ništa. Ovo je aplikacija za lični ili timski računar. Hostovanje cele Nessie platforme na sopstvenoj infrastrukturi je zasebna usluga za velike kompanije."
+    ],
+    "legend": [
+      "<strong>Vi odlučujete.</strong> Postavljate sate u kojima mašina radi, koliko sesija istovremeno pokreće, koje fascikle i programe sme da koristi i koji agenti smeju da je koriste. <strong>Pauziraj sav rad</strong> odmah zaustavlja mašinu.",
+      "<strong>Računari.</strong> Timska mašina čuva se za zadatke tima. Vaš lični računar je privatan dok ga ne podelite i prima timske zadatke samo dok ga pozajmljujete. Ako zadatku treba Mac, to možete navesti na zadatku.",
+      "<strong>Modeli.</strong> Vaš tim poređa modele po vrsti posla, na primer jak za arhitekturu, brz za sitne poslove i drugi za pregled, svaki sa svojim nivoom napora. Agenti biraju iz onoga što vaši povezani računari zaista nude."
+    ],
+    "after": [
+      "Sesije kodiranja rade u T3 Code, aplikaciji otvorenog koda koju već koristi mnogo programera, ili u samoj aplikaciji Nessie Computer. Koriste naloge za kodiranje prijavljene na toj mašini. Svaku sesiju možete pratiti u Dev-u i odgovoriti joj sa stola ili telefona."
+    ]
+  },
+  "example": {
+    "title": "Jedan zadatak, od početka do kraja",
+    "text": [
+      "Evo kako se delovi spajaju kod tipične greške: ponovni pokušaj odbijenog plaćanja prazni korpu."
+    ],
+    "steps": [
+      "Sentry prijavljuje grešku i ona se pojavljuje na tabli kao greška. Vi dodajete tri provere i dodeljujete je CTO-u.",
+      "CTO vidi da je kancelarijski Mac zauzet, a da Linux mašina ima mesta. Tamo pokreće pisca, na novoj grani.",
+      "Pisac popravlja grešku i dodaje test. Pull request se otvara i njegove provere prolaze.",
+      "Pregledač, na drugom modelu, vidi da osvežavanje stranice i dalje prazni korpu. Nalaz se vraća piscu.",
+      "Druga verzija prolazi pregled, a tester potvrđuje provere na njoj. Test okruženje pokreće tu verziju.",
+      "Vi otvarate test okruženje, isprobavate ga i pritiskate <strong>Odobri</strong>. Pull request se spaja prema pravilima vašeg repozitorijuma.",
+      "Sajt uživo prijavljuje novu verziju i provera uživo prolazi. Zadatak prelazi u Završeno, sa celom istorijom na njemu."
+    ]
+  },
+  "control": {
+    "title": "Gde ostajete u kontroli",
+    "items": [
+      "<strong>Ništa ne počinje slučajno.</strong> Objavljivanje toka rada ništa ne pokreće. Izvršavanja koja počinju sama mora da odobri osoba, ona koriste pristup te osobe i zaustavljaju se ako se on povuče.",
+      "<strong>Dozvole dolaze vama.</strong> Kada sesija želi da izvrši nešto što ne sme ili joj treba ključ, pita vlasnika računara. Agenti ne odobravaju sopstvene zahteve.",
+      "<strong>Možete zadržati spajanje.</strong> Napišite „Hold merge“ na zadatku i on ostaje van Završeno dok ga ne oslobodite.",
+      "<strong>Možete ga zaustaviti.</strong> Pauzirajte izvršavanje, pauzirajte mašinu ili dodelite zadatak sebi. Kod ostaje na svojoj grani."
+    ]
+  },
+  "today": {
+    "title": "Šta očekivati danas",
+    "items": [
+      "CTO-a pravite i opisujete sami, a administrator podešava prvi tok rada. Za prvi projekat izdvojite jedno popodne i krenite s jednom malom greškom.",
+      "Šablon se završava kada odobrite. Dodajte korak ako tok rada treba da pomeri zadatak i u drugu kolonu.",
+      "Mašina koja se oslobodi ne preuzima sledeći zadatak koji čeka. CTO ga pokreće kada sledeći put pogleda.",
+      "Agenti i dalje prave greške. Dobre provere, nezavisni pregled i vaše odobrenje tu su da ih uhvate pre vaših kupaca."
+    ]
+  },
+  "start": {
+    "title": "Napravite sopstvenu",
+    "text": "<guide>Vodič za softversku fabriku</guide> navodi svaki ekran i dugme redom. Ako želite delove jedan po jedan, pročitajte o <boards>tablama i proverama</boards>, o <dev>Dev-u</dev>, <automations>okidačima</automations> i <computers>Nessie Computer-u</computers>.",
+    "cta": "Zatražite pozivnicu"
+  }
+}

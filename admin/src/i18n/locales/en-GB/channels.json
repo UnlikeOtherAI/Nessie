@@ -129,7 +129,8 @@
     "cloneAgent": "Create a copy you own",
     "viewAgent": "View agent details",
     "you": "you",
-    "user": "user"
+    "user": "user",
+    "guest": "guest"
   },
   "messageActions": {
     "copyLink": "Copy link to message",
@@ -696,6 +697,27 @@
           "review_required": "The reply needs review. Ask an account manager to review it in customer activity.",
           "stopped": "The reply has not been sent. Ask an account manager to check customer activity; your shared answer is saved."
         }
+      },
+      "nessieSupport": {
+        "agentFallback": "The agent",
+        "reporterFallback": "Someone",
+        "question": "Would you like me to report this to the Nessie team for fixing?",
+        "yes": "Yes, report it",
+        "notNow": "Not now",
+        "writeTitle": "Report to Nessie Support",
+        "draftLabel": "{{agent}} wrote this for you. Change anything you like.",
+        "sentWith": "Sent with it: your name, email, team and company, {{agent}}’s name, and your device and Nessie version. Nessie Support keeps these to reply to you. They cannot see this chat, and nobody else here sees this report.",
+        "send": "Send",
+        "dontSend": "Don’t send",
+        "sentTitle": "Reported to Nessie Support",
+        "sentPill": "Sent",
+        "repliedPill": "They replied",
+        "open": "Open Nessie Support",
+        "readReply": "Read the reply",
+        "replyPromise": "They will reply as soon as possible, in your direct messages.",
+        "declined": "Not reported. Ask {{agent}} if you change your mind.",
+        "mateAsked": "{{agent}} asked {{reporter}} whether to report this to the Nessie team.",
+        "mateReported": "{{reporter}} reported this to Nessie Support."
       }
     },
     "documentTarget": {
@@ -1481,5 +1503,6 @@
       "note": "{{agent}} reads this at its next step · kept in its thought process",
       "notRead": "{{agent}} didn’t read this"
     }
-  }
+  },
+  "guestAgentsNotice": "Agents don't answer guests yet. People in this room see your messages."
 }

@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { NO_SELECTED_TEAM_ID, selectedTeamIdOf } from '@nessie/db'
+import { guestReachOf, NO_SELECTED_TEAM_ID, selectedTeamIdOf, type GuestReach } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import {
   archiveProjectDoneTasks,
@@ -51,6 +51,8 @@ type TaskViewer = {
   userId: string
   uoaIdentity: UoaSessionIdentity | undefined
   isOrganizationAdmin?: boolean
+  /** A project guest's projects (docs/plans/2026-12-17-project-guests); `teamId` is then the no-team id. */
+  reach?: GuestReach
 }
 
 /** The person a request reads tickets as. */
@@ -62,6 +64,7 @@ export const taskViewerOf = (
   teamId: selectedTeamIdOf(actorContext.tenant),
   userId: actorContext.actor.actorId,
   uoaIdentity: actorContext.actionContext.uoaIdentity,
+  ...(guestReachOf(actorContext.tenant) ? { reach: guestReachOf(actorContext.tenant)! } : {}),
 })
 
 /**
@@ -152,7 +155,7 @@ export const listTasks = async (
   const tasks = await listProjectTasks(prisma, organizationId, filters, visibility)
   const viewer = {
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
-    sourceActor: visibility?.sourceActor,
+    sourceActor: visibility?.sourceActor, ...(visibility?.reach ? { reach: visibility.reach } : {}),
   }
   const isReadable = await preloadTaskReadability(prisma, viewer, tasks)
   for (const task of tasks) applyPublicReadAccess(task, visibility)
@@ -161,7 +164,8 @@ export const listTasks = async (
   return projectTicketActors(prisma, visible, {
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, viewerUserId: userId,
     personNames: organizationPersonNames(prisma, { organizationId,
-      teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity }, personDisplays) })
+      teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity,
+      ...(visibility?.reach ? { reach: visibility.reach } : {}) }, personDisplays) })
 }
 
 /**
@@ -226,7 +230,8 @@ export const getTask = async (
 ) => {
   const task = await getProjectTask(prisma, taskId, organizationId, visibility)
   const viewer = { personDisplays, organizationId, sourceActor: visibility?.sourceActor,
-    teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId }
+    teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
+    ...(visibility?.reach ? { reach: visibility.reach } : {}) }
   if (!task || !(await taskReadableBy(prisma, viewer)(task))) return null
   applyPublicReadAccess(task, visibility)
   return projectTaskForViewer(prisma, task, viewer)

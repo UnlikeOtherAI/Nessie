@@ -1,4 +1,4 @@
-// From a plan to reviewed code, the five steps the Development page lists,
+// From a plan to reviewed code, five steps on the Software Factory page,
 // each numbered and marked with who does it: the person, or the agent the
 // team calls CTO. Blue is the agent's step, the sand-coloured ones a person's.
 import { useCopy } from '../../i18n/catalog'
@@ -7,7 +7,7 @@ import { useCopy } from '../../i18n/catalog'
 const steps = ['you', 'cto', 'cto', 'you', 'you'] as const
 
 export const DevelopmentFlow = () => {
-  const { flow } = useCopy('development')
+  const { flow } = useCopy('softwareFactory')
   return (
     <figure aria-label={flow.label} className="n-av n-av-steps">
       <ol>

@@ -357,6 +357,29 @@ export const SURFACES: Surface[] = [
     type: 'detail',
   },
   {
+    // A security project (DeepTest): listed with the other projects, opened on
+    // its reviews and findings. Before the project rows below, which would
+    // otherwise read `security` as a project id.
+    depth: 1,
+    identityOf: (match) => `security-project:${match[1]}`,
+    intent: { state: ['tab'] },
+    keyScope: () => 'security-project',
+    parentOf: toProjects,
+    pattern: /^\/projects\/security\/([^/]+)$/,
+    root: PROJECTS_ROOT,
+    section: 'projects',
+    type: 'detail',
+  },
+  {
+    depth: 2,
+    identityOf: (match) => `security-finding:${match[1]}:${match[2]}`,
+    parentOf: (match) => ({ label: 'Back to the project', pathname: `/projects/security/${match[1]}` }),
+    pattern: /^\/projects\/security\/([^/]+)\/findings\/([^/]+)$/,
+    root: PROJECTS_ROOT,
+    section: 'projects',
+    type: 'detail',
+  },
+  {
     // One board's settings. Reached from Settings › Boards, from the board's
     // own Configure menu and from a board just created, so Back returns to
     // whichever the reader came from; a cold link falls back to the project's

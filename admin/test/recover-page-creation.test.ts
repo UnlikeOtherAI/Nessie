@@ -7,7 +7,7 @@ import type { KnowledgePageRecord, SavePageInput } from '../src/facades/knowledg
 
 const id = (n: number) => `72000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const originalInput = { title: 'Čaj 🍵', body: 'Original words', labels: [], changeComment: null, parentPageId: null }
-const setup = async () => {
+const setup = async (inPlace = false) => {
   let page: KnowledgePageRecord | undefined, stored: unknown = null
   let receipt = false, storageWorks = true, deleted = false
   const losses = new Set<string>(), requests: { path: string; body?: unknown; headers?: unknown }[] = []
@@ -65,6 +65,11 @@ const setup = async () => {
       page!.latestVersion = { ...page!.latestVersion!, id: id(10 + counts.updates),
         versionNumber: page!.latestVersion!.versionNumber + 1, body: body.body ?? null,
         changeComment: body.changeComment ?? null }
+      if (inPlace) {
+        page!.latestVersion.id = id(10)
+        page!.latestVersion.versionNumber = 1
+        page!.latestVersion.draftRevision = counts.updates
+      }
       failAfter('update')
       return structuredClone(page)
     },
@@ -106,6 +111,18 @@ for (const step of ['update', 'move', 'publish']) {
     assert.equal(fixture.counts.publications, step === 'publish' ? 1 : 0)
   })
 }
+
+test('a lost in-place update is recovered by its draft revision before publishing', async () => {
+  const fixture = await setup(true)
+  await fixture.save()
+  fixture.losses.add('update')
+  const values = { ...originalInput, body: 'New words on the same draft' }
+  await assert.rejects(fixture.save(values, true), /Lost update response/)
+  await fixture.save(values, true)
+  assert.deepEqual(fixture.counts, { creates: 1, updates: 1, moves: 0, publications: 1 })
+  assert.equal(fixture.current().publishedVersionId, id(10))
+  assert.equal(fixture.current().latestVersion!.draftRevision, 1)
+})
 
 test('changed location after failed publication moves the known page without another version', async () => {
   const fixture = await setup()

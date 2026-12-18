@@ -1,5 +1,13 @@
-import { CommsConversationDetailSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { commsReplyLimit, commsReplyWindow, latestOutboxReplyAnchor } from '@nessie/team-admin'
+import {
+  CommsConversationDetailSchema,
+  NessieSupportProvenanceSchema,
+  type AuthorizedActionContext,
+  type NessieSupportReporter,
+} from '@nessie/schemas'
+import {
+  commsReplyLimit, commsReplyWindow, latestOutboxReplyAnchor, readNessieSupportReporter,
+  UoaRosterRejectedError, UoaRosterUnavailableError,
+} from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 
 import type { loadCommsConversationAccess } from './access.js'
@@ -17,6 +25,28 @@ import { loadCommsLatestMessages } from './message-preview.js'
 import { loadCommsMessagePage } from './message-page.js'
 import type { CommsStagesReader } from './overview-lifecycle.js'
 import { conversationTranslationState } from './translation.js'
+
+/** The Nessie Support reporters behind these streams: who, from which team and company, and with what. */
+const loadNessieSupportReporters = async (
+  prisma: PrismaClient,
+  streamIds: string[],
+): Promise<Map<string, NessieSupportReporter>> => {
+  if (streamIds.length === 0) return new Map()
+  const links = await prisma.commsNessieSupportLink.findMany({
+    where: { streamId: { in: streamIds } },
+    select: { streamId: true, sourceOrganizationId: true, sourceTeamId: true, sourceUserId: true, uoaSubject: true,
+      provenance: true, endpoint: { select: { teamId: true } } },
+  })
+  return new Map(await Promise.all(links.map(async (link) => {
+    const identity = await readNessieSupportReporter(prisma, link.endpoint.teamId, link).catch((error: unknown) => {
+      if (!(error instanceof UoaRosterRejectedError || error instanceof UoaRosterUnavailableError)) throw error
+      return { name: null, email: null, teamName: null, organizationName: null }
+    })
+    return [link.streamId, {
+      ...identity, provenance: NessieSupportProvenanceSchema.safeParse(link.provenance).data ?? null,
+    }] as const
+  })))
+}
 
 /** Build the reader from an admitted conversation without writing its read marker. */
 export const loadCommsConversationDetail = async ({
@@ -71,6 +101,8 @@ export const loadCommsConversationDetail = async ({
     }) : []),
   ])
   const anchorByStream = new Map(anchors)
+  const reporters = await loadNessieSupportReporters(prisma,
+    conversation.streams.flatMap(({ stream }) => stream.endpoint.provider === 'nessie' ? [stream.id] : []))
   const lastInboundAt = new Map(lastInbound.map((row) => [row.streamId, row._max.occurredAt]))
   const latestDeliveries = await loadCommsLatestDeliveries(prisma, latestMessages)
   const now = new Date()
@@ -92,10 +124,16 @@ export const loadCommsConversationDetail = async ({
   const salesBadges = scope && salesStages && await inboxSalesBadges(prisma, scope, salesStages, [conversation.id])
   const stageNames = !salesStages && contactRef?.stage
     ? await loadCommsStageNames(stages, actor, requestId, [contactRef.teamId]) : null
+  const summaryConversation = { ...conversation, streams: conversation.streams.map((entry) => ({
+    ...entry,
+    stream: {
+      ...entry.stream, customerDisplayName: reporters.get(entry.stream.id)?.name ?? entry.stream.customerDisplayName,
+    },
+  })) }
   return CommsConversationDetailSchema.parse({
     conversation: {
       ...commsConversationSummary(
-        conversation, user?.displayName ?? null, {
+        summaryConversation, user?.displayName ?? null, {
           message: latestMessages.get(conversation.id) ?? null,
           delivery: latestDeliveries.get(conversation.id) ?? null,
         }, contactRef,
@@ -118,7 +156,7 @@ export const loadCommsConversationDetail = async ({
         customerAddress: stream.customerAddress,
         identityId: stream.identityId,
         provider: stream.endpoint.provider,
-        customerDisplayName: stream.customerDisplayName,
+        customerDisplayName: reporters.get(stream.id)?.name ?? stream.customerDisplayName,
         replyWindow: stream.endpoint.provider === 'apple_business' && stream.appleClosedAt
           ? { state: 'closed' as const, closesAt: null, extended: false } : commsReplyWindow({
           provider: stream.endpoint.provider,
@@ -128,6 +166,7 @@ export const loadCommsConversationDetail = async ({
           now,
         }),
         replyLimit: commsReplyLimit(stream.endpoint.provider),
+        nessieSupport: reporters.get(stream.id) ?? null,
       })),
       contact,
     },

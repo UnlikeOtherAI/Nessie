@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "Projektuesi i rrjedhës së punës me hapin Shqyrtim të zgjedhur. Emri, udhëzimet, skenarët, modeli dhe përpjekja janë në një panel në të djathtë të kanavacës.",
+      "caption": "Zgjidhni një hap për të hapur cilësimet e tij pranë kanavacës."
+    },
+    "approval": {
+      "alt": "Një ekzekutim i rrjedhës që pret. Mbi kanavacë janë Mbyll ekzekutimin, Pauzo, Vazhdo dhe Anulo ekzekutimin, pastaj pyetja A miratohet ky rishikim? me butonat Miro dhe Kërko ndryshime.",
+      "caption": "Një ekzekutim që pret vendimin tuaj."
+    },
+    "dependencies": {
+      "alt": "Skeda Varësitë e biletës me tre njësi pune. Njësia për degën admin është e zgjedhur, dhe paneli në të djathtë tregon se pret që dega API të bashkohet.",
+      "caption": "Dega admin pret derisa dega API të bashkohet. Njësia e tretë nuk pret asgjë."
+    }
+  },
+  "purpose": {
+    "title": "Për çfarë shërben",
+    "text": [
+      "Një fabrikë softueri është një projekt i ngritur në mënyrë që një biletë të kalojë nga një ide te një publikim i kontrolluar pa pasur nevojë që dikush ta kalojë nga dora në dorë. Një rrjedhë pune nis punën, seancat e kodimit në kompjuterët tuaj shkruajnë, shqyrtojnë dhe testojnë ndryshimin, dhe ju vendosni në pikat që keni zgjedhur.",
+      "Ky udhëzues e ngre një të tillë nga fillimi. Çdo pjesë ka edhe udhëzuesin e vet, i lidhur aty ku ju nevojitet. Për atë që bën për ekipin tuaj dhe një shembull të punuar, lexoni <article>Fabrika e softuerit</article>."
+    ]
+  },
+  "where": {
+    "title": "Ku e gjeni",
+    "items": [
+      "<strong>Rrjedhat e punës:</strong> <strong>Dev</strong> → <strong>Puna</strong> → <strong>Rrjedhat e punës</strong>, ose <strong>Rrjedhat e punës</strong> te faqja e Agjentëve. Ka dy skeda, <strong>Ekipi dhe vendimet</strong> dhe <strong>Varësitë e biletës</strong>.",
+      "<strong>Plani i një bilete:</strong> hapeni biletën dhe zgjidhni <strong>Varësitë e biletës</strong>.",
+      "<strong>Puna në vazhdim:</strong> <strong>Dev</strong> → <strong>Puna</strong>.",
+      "<strong>Kompjuterët dhe modelet:</strong> <strong>Dev</strong> → <strong>Makinat</strong> dhe <strong>Dev</strong> → <strong>Preferencat e modeleve</strong>.",
+      "<strong>Kontrollet live:</strong> te <strong>Cilësimet</strong> e projektit → <strong>Verifikimi live</strong>."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Duhet të jeni pronar ose administrator i ekipit për të krijuar dhe publikuar rrjedha pune. Anëtarët e tjerë shohin planin e një bilete, por nuk mund ta ndryshojnë.",
+      "Ju nevojitet të paktën një kompjuter Mac, Windows ose Linux me <strong>Nessie Computer</strong> të instaluar, të lidhur me ekipin dhe gati për seancat e kodimit. Shihni <setup>Konfiguroni Nessie Computer</setup>.",
+      "Depoja duhet të jetë klonuar në atë kompjuter, dhe një agjent kodimi si Claude Code ose Codex i identifikuar atje.",
+      "Për shqyrtim të pavarur ju duhen modele nga dy familje të ndryshme, për shembull Claude dhe GPT."
+    ]
+  },
+  "project": {
+    "title": "Konfiguroni projektin",
+    "steps": [
+      "Te <strong>Projektet</strong>, krijoni një projekt për produktin. Ai i përket ekipit që keni zgjedhur; ekipet e tjera nuk e shohin. Shihni <projects>Projektet</projects>.",
+      "Kontrolloni kolonat e tabelës. Ato të parazgjedhura, Për t’u bërë, Në punë, Shqyrtim dhe E kryer, mjaftojnë për të nisur. Shihni <boards>Tabelat dhe biletat</boards>.",
+      "Krijoni një agjent që të drejtojë punën. Udhëzuesi e quan CTO; mund t’i jepni çfarëdo emri. Përshkruajani punën Agent Designer, pastaj shtoni agjentin te projekti dhe te kanali i tij. Shihni <development>Zhvillimi i softuerit</development>.",
+      "Lëreni CTO të përdorë kompjuterin: hapni <strong>Admin</strong> → <strong>Kompjuterët</strong>, zgjidhni kompjuterin dhe shtoni agjentin te <strong>Agjentët</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Lidhni depon",
+    "text": [
+      "Me një webhook të depos, commit-et e reja, rishikimet, komentet dhe kontrollet e dështuara te një pull request arrijnë te seanca që e shkroi. Pa të, CTO i gjen vetëm kur shikon përsëri."
+    ],
+    "steps": [
+      "Hapni faqen e CTO → <strong>Trigger</strong> → <strong>Shtoni trigger vetë</strong> dhe zgjidhni <strong>Webhook</strong>.",
+      "Te <strong>Burimi i webhook-ut</strong>, zgjidhni <strong>GitHub / Forgejo</strong>, pastaj kanalin e projektit. Nisni <strong>Aplikacionet lokale</strong> te Nessie Computer që ka qasje në depo.",
+      "CTO përgjigjet në kanal. Përgjigjuni me depon, një pull request të hapur për provë dhe biletën e tij. Nessie e konfiguron webhook-un përmes atij kompjuteri dhe e provon.",
+      "Hapni trigger-in dhe vazhdojeni kur të kalojë testi."
+    ],
+    "after": [
+      "Hapat e plotë, dhe çfarë të bëni nëse testi dështon, janë te <webhook>GitHub / Forgejo</webhook>. Për të sjellë çështje që ekzistojnë tashmë në GitHub, lidhni edhe depon me tabelën; shihni <sources>Burimet e lidhura të tabelës</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Lidhni gjurmimin e gabimeve",
+    "steps": [
+      "Krijoni një epikë në tabelë për çdo aplikacion që ndiqni, si «Gabime: faqja e internetit».",
+      "Te agjenti që kujdeset për gabimet, shtoni një trigger <strong>Webhook</strong> dhe zgjidhni <strong>Sentry</strong> te <strong>Burimi i webhook-ut</strong>.",
+      "Zgjidhni projektin, tabelën dhe llojin e biletës Gabim. Te <strong>Dërgo projektet Sentry te epikat</strong>, jepini secilit projekt Sentry epikën e vet.",
+      "Krijoni një integrim të brendshëm në Sentry, ngjitni client secret-in e tij në Nessie, shtypni <strong>Krijo trigger</strong> dhe kopjoni <strong>URL-në e webhook-ut</strong> përsëri në Sentry."
+    ],
+    "after": [
+      "Çdo çështje e re bëhet një biletë gabimi, dhe ngjarjet e tjera nga e njëjta çështje nuk krijojnë një tjetër. Nëse një gabim kthehet pasi u ndreq, agjenti e shqyrton përsëri, më së shumti një herë në ditë. Hapat e plotë janë te <sentry>Kthe çështjet e Sentry në biletat e gabimeve</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Konfiguroni kontrollet live",
+    "text": [
+      "Kontrollet live konfirmojnë që një ndryshim i bashkuar funksionon në faqen e vërtetë. Janë opsionale, dhe mund t’i shtoni më vonë."
+    ],
+    "steps": [
+      "Hapni <strong>Cilësimet</strong> → <strong>Verifikimi live</strong> të projektit.",
+      "Te <strong>Faqja e publikuar</strong>, shkruani adresën e faqes live dhe ku raporton versionin që po ekzekuton.",
+      "Nëse një kontroll duhet të krijojë diçka, zgjidhni një projekt dhe tabelë testimi, që të mos prekë kurrë punë të vërtetë."
+    ]
+  },
+  "tickets": {
+    "title": "Shkruani një biletë",
+    "steps": [
+      "Krijoni një biletë me një ndryshim. Te përshkrimi, thoni çfarë duhet të jetë ndryshe dhe çfarë duhet të mbetet e njëjtë.",
+      "Hapeni biletën dhe shtoni <strong>Verifikimet</strong>: një rezultat për rresht që një person mund ta kontrollojë, si «Shporta mban ende çdo artikull pas një pagese të refuzuar».",
+      "Për një kontroll në faqen live, zgjidhni si kontrollohet: një përgjigje HTTPS, krijimi dhe arkivimi i një bilete testi, ose një rrjedhë që e kryen testuesi dhe e regjistron. <strong>Lista e kontrollit</strong> është një verifikim i zakonshëm që e shënon dikush.",
+      "Vendosni prioritetin dhe, për punë më të madhe, epikun.",
+      "Nëse vetëm një lloj kompjuteri është i mjaftueshëm, hapni <strong>Ku ekzekutohet</strong> te bileta në Dev dhe zgjidhni një platformë ose një makinë."
+    ]
+  },
+  "dependencies": {
+    "title": "Ndajeni një biletë që duhet të hyjë me radhë",
+    "text": [
+      "Përdoreni kur një biletë ka nevojë për disa degë, për shembull një ndryshim API së pari dhe aplikacionin më pas."
+    ],
+    "steps": [
+      "Hapni biletën, zgjidhni <strong>Varësitë e biletës</strong>, pastaj <strong>Njësitë e punës</strong>.",
+      "Shtoni një <strong>Njësi pune</strong> për çdo degë dhe plotësoni depon dhe degën e saj.",
+      "Zgjidhni njësinë që duhet të presë. Te <strong>Pret për</strong>, zgjidhni njësinë që vjen e para dhe sa larg duhet të ketë arritur: <strong>Përfunduar</strong>, <strong>Miratuar</strong>, <strong>Bashkuar</strong> ose <strong>Vendosur</strong>.",
+      "Zgjidhni <strong>Ruaj</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Konfiguroni rrjedhën e punës",
+    "steps": [
+      "Hapni <strong>Dev</strong> → <strong>Puna</strong> → <strong>Rrjedhat e punës</strong> dhe zgjidhni një shabllon. <strong>CTO Software Factory</strong> ka çdo kontroll. <strong>Quick Bugfix</strong> është më i shkurtër. Mund të nisni gjithashtu nga <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> ose <strong>Bosh</strong>.",
+      "Zgjidhni hapin e parë dhe zgjidhni CTO tuaj te <strong>Agjenti</strong>.",
+      "Zgjidhni çdo hap të një seance kodimi dhe kontrolloni <strong>Modelin</strong>, <strong>Rezervën</strong> dhe <strong>Përpjekjen</strong>. Për hapin e shqyrtimit, lëreni <strong>Përdor një familje modelesh tjetër nga</strong> të vendosur te shkruesi.",
+      "Jepini rrjedhës një <strong>Emër të rrjedhës së punës</strong> dhe zgjidhni <strong>Ruaj</strong>, pastaj <strong>Publiko</strong>. Publikimi e ngrin këtë version; ndryshimet e mëvonshme bëhen version i ri.",
+      "Zgjidhni <strong>Instalo</strong>.",
+      "Zgjidhni <strong>Autorizo ekzekutimet pa mbikëqyrje si unë</strong> nëse ekzekutimet duhet të nisen vetë. Atëherë veprojnë me qasjen tuaj. <strong>Hiq autorizimin</strong> e ndalon këtë.",
+      "Zgjidhni projektin, tabelën dhe llojin e biletës për të cilën është rrjedha, pastaj <strong>Lidh rrjedhën e punës</strong>."
+    ],
+    "after": [
+      "Ruajtja ose publikimi nuk nis asgjë. Bileta tjetër që përputhet dhe që dikush ia cakton CTO-së nis një ekzekutim."
+    ]
+  },
+  "steps": {
+    "title": "Ndryshoni hapat",
+    "text": [
+      "Shtoni, hiqni dhe lidhni hapa në kanavacë. Këto janë llojet që do të përdorni më shpesh:"
+    ],
+    "terms": [
+      {
+        "term": "Trigger",
+        "meaning": "Ajo që nis një ekzekutim: me dorë, një biletë e caktuar ose e krijuar, një biletë që hyn në një kolonë, një ngjarje pull request, një alarm gabimi ose një orar. Oraret përdorin UTC."
+      },
+      {
+        "term": "Seancë T3",
+        "meaning": "Një seancë kodimi në një kompjuter. Zgjidhni skenarin e saj, si shkrimin, shqyrtimin ose testimin, dhe modelet e saj."
+      },
+      {
+        "term": "Portë",
+        "meaning": "Vazhdon vetëm kur rezultatet e regjistruara e lejojnë, për shembull kur kontrollet e pull request-it kanë kaluar."
+      },
+      {
+        "term": "Miratim njerëzor",
+        "meaning": "Ndalon dhe pyet një person."
+      },
+      {
+        "term": "Veprim tabele",
+        "meaning": "Ndryshon biletën, për shembull e zhvendos në një kolonë."
+      },
+      {
+        "term": "Njofto",
+        "meaning": "Dërgon një mesazh te kanali i projektit ose te pronari."
+      },
+      {
+        "term": "Monitoro progresin",
+        "meaning": "Shikon një seancë të gjatë në intervale të caktuara dhe i thotë agjentit përgjegjës nëse ngec ose del nga rruga. Nuk mund të miratojë, ndalojë ose bashkojë asgjë."
+      },
+      {
+        "term": "Mbajtje",
+        "meaning": "Mbyll pjesën automatike dhe e lë vendimin e radhës te një person."
+      }
+    ]
+  },
+  "done": {
+    "title": "Lëreni rrjedhën të zhvendosë biletën",
+    "text": [
+      "Shabllonet mbarojnë kur puna miratohet dhe e lënë biletën në kolonën e vet. Për ta bërë rrjedhën ta zhvendosë:"
+    ],
+    "steps": [
+      "Shtoni një hap <strong>Klasifiko</strong> pas miratimit dhe ndizni <strong>Përdor kolonat e tabelës live</strong>. Nëse rezultati është i paqartë, bileta mbetet aty ku është.",
+      "Shtoni një hap <strong>Veprim tabele</strong> pas tij dhe zgjidhni <strong>Zhvendos biletën në kolonë</strong>.",
+      "Ruani dhe publikoni versionin e ri."
+    ],
+    "after": [
+      "Zhvendosja te E kryer refuzohet për sa kohë që bileta ka verifikime të pashënuara, dhe ekzekutimi i liston ato. Nëse shënoni <strong>Lejo E kryer me verifikime të pashënuara</strong> te hapi, duhet të plotësoni edhe <strong>Arsyen për ta postuar te bileta</strong>, dhe arsyeja shfaqet si koment. Kjo vlen për rrjedhat e punës; ende mund ta zhvendosni biletën me dorë me verifikime të zakonshme të pashënuara. Verifikimet që kontrollojnë faqen live e mbajnë biletën për të gjithë derisa të kalojnë."
+    ]
+  },
+  "computers": {
+    "title": "Zgjidhni kompjuterët",
+    "steps": [
+      "Hapni <strong>Dev</strong> → <strong>Makinat</strong>. <strong>Makinat e ekipit</strong> janë për biletat e ekipit. Një kompjuter personal i merr ato vetëm kur pronari i tij e huazon.",
+      "Hapni një makinë dhe vendosni <strong>Seanca njëherësh</strong> dhe orët kur mund të punojë. Nessie nuk nis kurrë më shumë seanca se ky numër.",
+      "Për të huazuar kompjuterin tuaj, zgjidhni <strong>Huazo ekipit</strong>. Mund ta merrni përsëri kurdo që dëshironi."
+    ],
+    "after": [
+      "Çdo ekzekutim punon në degën e vet, në worktree-n e vet Git. Shqyrtimet përdorin një kopje të veçantë të commit-it të saktë që u publikua. Cilësimet e sandbox-it dhe lejet e çdo kompjuteri vazhdojnë të vlejnë, dhe pronari i tij pyetet kur një seancë ka nevojë për më shumë. Shihni <computers>Kompjuterët</computers>.",
+      "Nëse ekipi juaj përdor <strong>Builderella</strong>, lidheni te <strong>Builds</strong> në faqen Makinat. Atëherë ndërtimet dhe testet ekzekutohen në atë flotë, dhe rezultatet shfaqen te bileta. Pa të, ekzekutohen në vetë kompjuterin e seancës ose në CI-në e depos suaj."
+    ]
+  },
+  "models": {
+    "title": "Zgjidhni modelet",
+    "steps": [
+      "Hapni <strong>Dev</strong> → <strong>Preferencat e modeleve</strong>. <strong>Modelet e disponueshme</strong> tregojnë ç’ofrojnë kompjuterët tuaj të lidhur.",
+      "Te tabela e prioritetit, zgjidhni një model, një lloj pune dhe një përpjekje për çdo rresht, me zgjedhjen e parë lart. Llojet e punës përfshijnë Kodim standard, Kodim i ndërlikuar dhe arkitekturë, Punë shumë të vogla, Dizajn UI dhe Shqyrtim.",
+      "Përdorni <strong>E mirë për</strong> për të thënë kur zbatohet një rresht. Ndryshimet ruhen ndërsa i bëni. <strong>Pamja paraprake e promptit</strong> tregon çfarë u thuhet agjentëve."
+    ],
+    "after": [
+      "Lista vlen për gjithë ekipin. Një model i zgjedhur në një hap të rrjedhës së punës vjen para saj. Shihni <models>Preferencat e modeleve</models>."
+    ]
+  },
+  "run": {
+    "title": "Ekzekutoni biletën e parë",
+    "steps": [
+      "Zgjidhni një gabim të vogël me dy ose tre verifikime dhe caktojeni te CTO.",
+      "Hapni <strong>Dev</strong> → <strong>Puna</strong>. Bileta tregon fazën, kompjuterin, seancat dhe pull request-in.",
+      "Përgjigjuni çdo gjëje të shënuar si e nevojshme për ju, si një kërkesë leje.",
+      "Kur puna është gati për ju, kërkesa arrin te biseda juaj me asistentin, me një lidhje për ekzekutimin. Provoni ndryshimin në staging, pastaj zgjidhni <strong>Miro</strong> ose <strong>Kërko ndryshime</strong>."
+    ],
+    "after": [
+      "Ndryshimet e kërkuara kthehen te i njëjti shkrues. Pas tre raundesh pa kalim, ekzekutimi ndalon te <strong>Ka nevojë për vendim</strong>. Një commit i ri pastron shqyrtimin dhe miratimin e mëparshëm, kështu që do të pyeteni përsëri."
+    ]
+  },
+  "stop": {
+    "title": "Pauzo, ndalo ose mbaje",
+    "items": [
+      "<strong>Pauzo</strong>, <strong>Vazhdo</strong> dhe <strong>Anulo ekzekutimin</strong> te kontrolli i ekzekutimit të një bilete. <strong>Riprovo hapat e dështuar</strong> provon përsëri nga aty ku dështoi.",
+      "Caktimi i biletës përsëri te vetja e heq nga CTO. Dega dhe commit-et e saj mbeten.",
+      "<strong>Pauzo gjithë punën</strong> në një makinë ndalon çdo seancë në të.",
+      "Komenti <strong>Hold merge</strong> e mban një biletë jashtë E kryer derisa dikush të komentojë <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "Çfarë do të thotë fjalët",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "Agjenti që drejton punën e zhvillimit. Ju e krijoni, dhe mund ta emërtoni si të doni."
+      },
+      {
+        "term": "Verifikim (Eval)",
+        "meaning": "Një kontroll mbi një biletë që thotë nëse rezultati është i saktë."
+      },
+      {
+        "term": "Rrjedha e punës",
+        "meaning": "Hapat që kalon një biletë, dhe kush vendos në secilin prej tyre."
+      },
+      {
+        "term": "Ekzekutim",
+        "meaning": "Rruga e një bilete përmes një rrjedhe pune. Mban versionin me të cilin nisi, edhe nëse publikoni një të ri."
+      },
+      {
+        "term": "Shkruesi, rishikuesi dhe testuesi",
+        "meaning": "Seanca kodimi me nga një detyrë secila. Testuesi nuk duhet të jetë seanca që shkroi ndryshimin."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "Një kopje e veçantë punuese e një depoje, që disa bileta të punohen njëkohësisht në të njëjtin kompjuter."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Aplikacioni që lidh një nga kompjuterët tuaj me Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Një shërbim opsional ndërtimi që shpërndan ndërtimet dhe testet mes makinave tuaja."
+      }
+    ]
+  },
+  "good": {
+    "title": "Mirë është ta dini",
+    "items": [
+      "Çdo ekip ka projektet, rrjedhat e punës, preferencat e modeleve dhe kompjuterët e vet. Asgjë nuk ndahet mes ekipeve, përveç nëse dikush e ndan.",
+      "Kush mund të bashkojë përcaktohet nga rregullat e depos suaj dhe nga udhëzimet e dorëzimit që i jepni CTO. Nessie nuk e anashkalon mbrojtjen e degëve.",
+      "Kontrolli staging krahason versionin që raporton staging me atë që po miratohet. Kërkon një adresë staging në politikën e dorëzimit të hapësirës së punës; hiqeni hapin nëse nuk keni faqe staging.",
+      "Nëse një kontroll live dështon pas një publikimi, bileta kthehet te <strong>Në punë</strong> me arsyen. Pas një publikimi të ri, zgjidhni <strong>Kontrollo përsëri</strong>.",
+      "Rrjedhat e punës ekzekutohen në Nessie të strehuar. Instaloni vetëm aplikacionin Nessie Computer në makinat tuaja. Ekzekutimi i vetë platformës Nessie në infrastrukturën tuaj është një marrëveshje e veçantë për ndërmarrjet."
+    ]
+  }
+}

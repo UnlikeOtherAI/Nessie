@@ -9,11 +9,15 @@
 import {
   AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
   AGENT_SECRET_SAFETY_INSTRUCTION,
+  NESSIE_HELP_INSTRUCTION,
+  NESSIE_SUPPORT_REPORT_INSTRUCTION,
   SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
 } from '@nessie/schemas'
 
 export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
+  NESSIE_SUPPORT_REPORT_INSTRUCTION,
+  NESSIE_HELP_INSTRUCTION,
   // Thread labels and attribution must stay stable as the history window moves.
   'Thread labels give the day and thread. Use this request and its evidence '
     + 'for names and references. Other threads are background. Each other agent’s message is prefixed with its author\'s name. Never claim their words or prefix your reply.',

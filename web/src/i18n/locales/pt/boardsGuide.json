@@ -148,7 +148,8 @@
       "Assinale uma verificação quando o trabalho a cumprir. Tudo é guardado à medida que altera."
     ],
     "after": [
-      "As verificações nunca movem um ticket: pode mover um ticket para Concluído com verificações ainda por assinalar. Escolher uma ligação a um documento abre-o em Documentos, onde um ficheiro pode ser transferido; uma ligação não dá acesso a um documento que a pessoa não podia abrir antes."
+      "As verificações nunca movem um ticket: pode mover um ticket para Concluído com verificações ainda por assinalar. Escolher uma ligação a um documento abre-o em Documentos, onde um ficheiro pode ser transferido; uma ligação não dá acesso a um documento que a pessoa não podia abrir antes.",
+      "Um fluxo de trabalho é mais rigoroso. Não pode mover um ticket para Concluído enquanto uma verificação estiver por marcar, a não ser que isso tenha sido permitido no fluxo com um motivo, que fica publicado no ticket. As verificações que confirmam o site em produção mantêm o ticket fora de Concluído para toda a gente até passarem."
     ]
   },
   "finish": {

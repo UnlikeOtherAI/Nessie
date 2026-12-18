@@ -21,7 +21,7 @@ import {
 } from '@nessie/schemas'
 import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions, type LivePersonDisplayResolver } from '@nessie/team-admin'
 
-import { projectMessageAuthors } from './message-author-display.js'
+import { projectMessageAuthors, type MessageDisplayScope } from './message-author-display.js'
 import type { ThreadMessageRecord } from '../contracts/messaging.js'
 
 /**
@@ -178,15 +178,18 @@ export const mapMessageRecordWithAttachments = async (
     organizationId: string
     /** The reader's selected team; a basis is judged inside it. */
     teamId?: string | null
+    /** Where the author's name is read, when not the selected team (`messageDisplayScopeOf`). */
+    displayScope?: MessageDisplayScope
     uoaIdentity?: UoaSessionIdentity
     userId: string
   },
 ): Promise<ThreadMessageRecord> => {
   const counts = await loadAttachmentCounts(prisma, [message.id])
   const count = counts.get(message.id) ?? 0
-  const project = async (record: ThreadMessageRecord) => viewer?.teamId
-    ? (await projectMessageAuthors(prisma, [record], {organizationId:viewer.organizationId,
-      teamId:viewer.teamId,uoaIdentity:viewer.uoaIdentity},viewer.personDisplays))[0] ?? record : record
+  const displayScope = viewer?.displayScope ?? (viewer?.teamId ? { organizationId: viewer.organizationId,
+    teamId: viewer.teamId, uoaIdentity: viewer.uoaIdentity } : undefined)
+  const project = async (record: ThreadMessageRecord) => displayScope
+    ? (await projectMessageAuthors(prisma, [record], displayScope, viewer?.personDisplays))[0] ?? record : record
   if (!viewer || message.basisScopes.length === 0) {
     return project(mapThreadMessageRecord(message, count))
   }
@@ -308,6 +311,8 @@ export const listThreadMessages = async (
     organizationId?: string
     /** The reader's selected team; a basis is judged inside it. */
     teamId?: string | null
+    /** Where authors' names are read, when not the selected team (`messageDisplayScopeOf`). */
+    displayScope?: MessageDisplayScope
     viewerUserId?: string
     includeAuthorSendKeys?: boolean
     uoaIdentity?: UoaSessionIdentity
@@ -477,10 +482,10 @@ export const listThreadMessages = async (
             ? { clientMessageId: row.clientMessageId }
             : {}),
           unreadReplyCount: unreadReplies.get(row.id) ?? 0,
-        })), options.organizationId && options.teamId ? {
+        })), options.displayScope ?? (options.organizationId && options.teamId ? {
           organizationId: options.organizationId,
           teamId: options.teamId, uoaIdentity: options.uoaIdentity,
-        } : undefined, options.personDisplays),
+        } : undefined), options.personDisplays),
     meta: {
       hasMore,
       nextCursor: hasMore && oldest ? `${oldest.createdAt.toISOString()}|${oldest.id}` : null,

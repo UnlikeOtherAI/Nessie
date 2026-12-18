@@ -202,10 +202,15 @@
       "title": "Doiciméid roinnte ar féidir le gníomhairí oibriú orthu",
       "summary": "Áit amháin do dhoiciméid, spreadsheets agus comhaid d’fhoirne. Léann gníomhairí iad agus scríobhann siad iontu in éineacht leat, faoi na rialacha rochtana céanna."
     },
-    "development": {
-      "navLabel": "Forbairt bogearraí",
-      "title": "Forbair bogearraí le gníomhaire CTO agus do ríomhairí féin",
-      "summary": "Scríobhann gníomhaire na ticéid agus forbraíonn sé iad ar do mheaisíní féin trí T3 Code nó Nessie Computer, agus leanann Dev gach ticéad, iad siúd atá ag fanacht leat ar dtús."
+    "softwareFactory": {
+      "navLabel": "Software Factory",
+      "title": "Software Factory",
+      "summary": "Glacann gníomhaire CTO agus a fhoireann thart ar 90% d’obair d’fhoireann forbartha. Déanann do fhorbróirí an chuid chruthaitheach agus múineann siad do ghníomhairí conas is mian leat go ndéanfaí rudaí."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Software Factory",
+      "title": "Socraigh Software Factory",
+      "summary": "Ceangail tionscadal, ticéid, sreabhadh oibre, gníomhairí, múnlaí agus ríomhairí ionas go rachaidh ticéad ó shannadh go scaoileadh seiceáilte, agus go gceadóidh tú é ar an mbealach."
     },
     "developmentGuide": {
       "navLabel": "Forbairt",

@@ -8,10 +8,10 @@ import { parseArgs } from 'node:util'
 const help = `Upload local files to Nessie Documents
 
   node scripts/nessie-doc-upload.mjs upload --space ID [--parent ID] [--zip keep|extract] FILE...
-  node scripts/nessie-doc-upload.mjs update --page ID [--base-version ID] [--publish] FILE
+  node scripts/nessie-doc-upload.mjs update --page ID [--base-version ID] [--base-draft-revision N] [--publish] FILE
   node scripts/nessie-doc-upload.mjs update --page ID [--base-version ID] --package-path PATH [--publish] YAML
   node scripts/nessie-doc-upload.mjs extract --page ID --base-version ID
-  node scripts/nessie-doc-upload.mjs publish --page ID --base-version ID
+  node scripts/nessie-doc-upload.mjs publish --page ID --base-version ID [--base-draft-revision N]
 
 Set NESSIE_API_URL to your Nessie origin and NESSIE_ACCESS_TOKEN to your
 selected-team Nessie bearer token. For filenames starting with a dash, use --.
@@ -30,6 +30,7 @@ const optionTypes = {
   zip: { type: 'string' },
   page: { type: 'string' },
   'base-version': { type: 'string' },
+  'base-draft-revision': { type: 'string' },
   'package-path': { type: 'string' },
   publish: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
@@ -37,9 +38,9 @@ const optionTypes = {
 
 const commandOptions = new Map([
   ['upload', ['space', 'parent', 'zip']],
-  ['update', ['page', 'base-version', 'package-path', 'publish']],
+  ['update', ['page', 'base-version', 'base-draft-revision', 'package-path', 'publish']],
   ['extract', ['page', 'base-version']],
-  ['publish', ['page', 'base-version']],
+  ['publish', ['page', 'base-version', 'base-draft-revision']],
 ])
 
 const mimeByExtension = new Map(Object.entries({
@@ -129,10 +130,11 @@ const readText = async (source, maxBytes) => {
   }
 }
 
-const multipart = ({ name, blob }, baseVersion) => {
+const multipart = ({ name, blob }, baseVersion, baseDraftRevision) => {
   const form = new FormData()
   // Fastify reads fields available before the file stream.
   if (baseVersion) form.append('baseVersionId', baseVersion)
+  if (baseDraftRevision !== undefined) form.append('baseDraftRevision', String(baseDraftRevision))
   form.append('file', blob, name)
   return form
 }
@@ -147,8 +149,10 @@ const extract = async (request, pageId, versionId) => {
   emit({ action: 'extracted', pageId, versionId, folderId: requireId(folder.folderId, 'Folder ID from Nessie') })
 }
 
-const publish = async (request, pageId, versionId) => {
-  const page = await request('POST', `${pagePath(pageId)}/publish`, { expectedVersionId: versionId })
+const publish = async (request, pageId, versionId, draftRevision) => {
+  const page = await request('POST', `${pagePath(pageId)}/publish`, {
+    expectedVersionId: versionId, ...(draftRevision === undefined ? {} : { expectedDraftRevision: draftRevision }),
+  })
   if (page.id !== pageId || page.publishedVersionId !== versionId) {
     throw new Error('Nessie did not confirm publication of the requested version.')
   }
@@ -189,10 +193,20 @@ const updateWireframeFile = async (request, path, page, source, target) => {
   return request('PATCH', `${path}/package`, { revision: page.revision, operations })
 }
 
+const draftRevisionOption = (values) => {
+  const revision = values['base-draft-revision']
+  if (revision === undefined) return undefined
+  if (!values['base-version'] || !/^\d+$/.test(revision) || !Number.isSafeInteger(Number(revision))) {
+    throw new Error('--base-draft-revision requires --base-version and a nonnegative integer.')
+  }
+  return Number(revision)
+}
+
 const update = async (request, paths, values) => {
   if (paths.length !== 1) throw new Error('Supply exactly one local file to update a document.')
   const pageId = requireId(values.page, '--page')
   const expected = values['base-version'] === undefined ? undefined : requireId(values['base-version'], '--base-version')
+  const expectedDraftRevision = draftRevisionOption(values)
   const target = values['package-path']
   const source = await openSource(paths[0])
   const path = pagePath(pageId)
@@ -202,11 +216,13 @@ const update = async (request, paths, values) => {
   if (!Number.isSafeInteger(page.revision) || page.revision < 0) {
     throw new Error('Nessie did not return a valid page revision.')
   }
-  if (expected && expected !== baseVersion) {
+  const currentDraftRevision = page.latestVersion?.draftRevision ?? 0
+  if (expected && (expected !== baseVersion || (expectedDraftRevision ?? 0) !== currentDraftRevision)) {
     throw new Error(`The page has changed since version ${expected}. Review version ${baseVersion} before updating.`)
   }
 
   let versionId
+  let draftRevision = 0
   if (target !== undefined || isWireframe.test(source.name)) {
     if (page.kind !== 'package') throw new Error('Choose an existing wireframe document for a wireframe update.')
     if (target === undefined) {
@@ -220,16 +236,20 @@ const update = async (request, paths, values) => {
     const body = await readText(source, maxMarkdownBytes)
     const saved = await request('PATCH', path, { body, version: true }, { 'if-match': String(page.revision) })
     versionId = versionIdOf(saved, pageId)
+    draftRevision = saved.latestVersion?.draftRevision ?? 0
   } else if (page.kind === 'file') {
-    const saved = await request('POST', `${path}/file-version`, multipart(source, baseVersion))
+    const payload = multipart(source, baseVersion, currentDraftRevision)
+    const saved = await request('POST', `${path}/file-version`, payload)
     if (saved.pageId !== pageId) throw new Error('Nessie did not return a version for the requested page.')
     versionId = requireId(saved.id, 'Saved version ID from Nessie')
+    draftRevision = saved.draftRevision ?? 0
   } else {
     throw new Error('Use Markdown for a native document, a file for a file document, or a .wf.zip or YAML for a wireframe.')
   }
 
-  emit({ action: versionId === baseVersion ? 'unchanged' : 'updated', file: source.name, pageId, versionId })
-  if (values.publish) await publish(request, pageId, versionId)
+  emit({ action: versionId === baseVersion && draftRevision === currentDraftRevision ? 'unchanged' : 'updated',
+    file: source.name, pageId, versionId, draftRevision })
+  if (values.publish) await publish(request, pageId, versionId, draftRevision)
 }
 
 const main = async () => {
@@ -251,7 +271,7 @@ const main = async () => {
   if (paths.length) throw new Error(`${command} takes a page and version ID.`)
   const pageId = requireId(values.page, '--page')
   const versionId = requireId(values['base-version'], '--base-version')
-  return command === 'extract' ? extract(request, pageId, versionId) : publish(request, pageId, versionId)
+  return command === 'extract' ? extract(request, pageId, versionId) : publish(request, pageId, versionId, draftRevisionOption(values))
 }
 
 await main().catch((error) => {

@@ -32,9 +32,15 @@ export const providerChannels = (channels: CommsContactChannel[]): ProviderChann
   return [...byProvider].map(([provider, labels]) => ({ provider, endpoints: [...labels] }))
 }
 
-/** How an identity is written for a person: an Instagram username, else its key. */
-export const channelKey = (channel: Pick<CommsContactChannel, 'handle' | 'provider' | 'senderKey'>): string =>
-  channel.provider === 'instagram' && channel.handle ? `@${channel.handle}` : channel.senderKey
+/**
+ * How an identity is written for a person: an Instagram username, a Nessie
+ * customer's email, else its key.
+ */
+export const channelKey = (channel: Pick<CommsContactChannel, 'handle' | 'provider' | 'senderKey'>): string => {
+  if (!channel.handle) return channel.senderKey
+  if (channel.provider === 'instagram') return `@${channel.handle}`
+  return channel.provider === 'nessie' ? channel.handle : channel.senderKey
+}
 
 export type EvidenceChip = {
   kind: CommsContactEvidenceKind

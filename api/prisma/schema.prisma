@@ -721,6 +721,9 @@ enum ChannelSystemType {
   // agent, one Thread per customer conversation an agent worked on. The
   // conversations themselves live in comms_messages.
   client_channel
+  // A person's private direct message with Nessie Support in one team, made by
+  // their first report. One member; replies are posted by the support team.
+  nessie_support
 }
 
 enum ChannelVisibility {
@@ -1479,6 +1482,8 @@ model User {
   organizationMembers                   OrganizationMember[]
   projectMembers                        ProjectMember[]
   teamMembers                           TeamMember[]
+  projectGuestInvitationsSent          ProjectGuestInvitation[] @relation("ProjectGuestInvitationInviter")
+  guestSetups                           GuestSetup[]
   channelMembers                        ChannelMember[]
   pushSurfacePresences                  UserPushSurfacePresence[]
   knowledgeSpaceMembers                 KnowledgeSpaceMember[]
@@ -3178,6 +3183,41 @@ model ProjectMember {
   @@map("project_members")
 }
 
+/// An invitation Nessie asked UnlikeOtherAI to send to an outside person, for
+/// chosen projects of one team (docs/plans/2026-12-17-project-guests). The
+/// reference is the invitation's `clientReference` at UnlikeOtherAI, which
+/// reports it back once the person accepts. No email address, name or role:
+/// UnlikeOtherAI owns those.
+model ProjectGuestInvitation {
+  reference       String   @id @db.Uuid
+  teamId          String   @map("team_id") @db.Uuid
+  invitedByUserId String   @map("invited_by_user_id") @db.Uuid
+  projectIds      String[] @map("project_ids") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  invitedBy       User     @relation("ProjectGuestInvitationInviter", fields: [invitedByUserId], references: [id], onDelete: Cascade)
+
+  @@index([teamId])
+  @@index([invitedByUserId])
+  @@map("project_guest_invitations")
+}
+
+/// The UnlikeOtherAI guest standing this person's memberships in the team were
+/// last set up for. It grants nothing: admission also needs UnlikeOtherAI's
+/// live `guest` role reporting this same standing.
+model GuestSetup {
+  teamId     String   @map("team_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  standingId String   @map("standing_id")
+  setUpAt    DateTime @default(now()) @map("set_up_at")
+  team       Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@index([userId])
+  @@map("guest_setups")
+}
+
 model TeamCustomDomain {
   teamId         String  @id @map("team_id") @db.Uuid
   team           Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
@@ -3202,6 +3242,8 @@ model TeamSectionRule {
 
 model Team {
   devT3LaunchRoutes DevT3LaunchRoute[]
+  projectGuestInvitations ProjectGuestInvitation[]
+  guestSetups GuestSetup[]
   projectSetupReferences ProjectSetupReference[]
   pairedT3LaunchGrants T3PairedLaunchGrant[]
   sectionRules TeamSectionRule[]
@@ -3417,6 +3459,7 @@ model Channel {
 
   agentCards AgentCard[]
   webhooks   ChannelWebhook[]
+  nessieSupportLink CommsNessieSupportLink? @relation("NessieSupportLinkChannel")
 
   @@index([organizationId, type])
   @@index([projectId])
@@ -4564,6 +4607,8 @@ model Agent {
   /// discriminator `ensureGlobalAgent` keys on — never the display name, which
   /// is what made the Librarian's bootstrap fragile — and the structural way
   /// the worker knows which blueprint a run belongs to.
+  /// `nessie-support` is the one slug with no blueprint: the organisation's
+  /// Nessie Support author, which signs our replies and is hidden from lists.
   systemSlug                     String?                         @map("system_slug")
   /// The Nessie recruit this agent was hired as ('sales-director', ...), set
   /// once by the hire (docs/standards/nessie-recruits.md). NULL for every other
@@ -5725,6 +5770,8 @@ model AgentCard {
   modelReplacement  Json?           @map("model_replacement")
   /// Only the portrait offer tool can bind a target to a card.
   portraitRequest   Json?           @map("portrait_request")
+  /// Only the Nessie Support offer tool can bind a report to a card.
+  supportReport     Json?           @map("support_report")
   /// Server-only marker: a generic card can never release a Clients answer.
   clientsQuestionCard Boolean      @default(false) @map("clients_question_card")
   clientsQuestion CommsQuestion?
@@ -6125,6 +6172,7 @@ model RunDocumentSession {
   /// reaper's read. Prisma cannot express partial indexes, so it is managed
   /// purely in raw SQL and may be reported as drift — a known limitation, not a
   /// missing index.
+  /// A partial index on the saved page and attachment supports draft retention.
   @@map("run_document_sessions")
 }
 
@@ -9505,6 +9553,7 @@ model ExecutorFolderSyncUpload {
   partsReceived   Int[]     @default([]) @map("parts_received")
   /// `{ "<partNumber>": "sha256:<hex>" }` for the parts received.
   partDigests     Json      @default("{}") @map("part_digests")
+  hasLegacyParts  Boolean   @default(false) @map("has_legacy_parts")
   storageUploadId String?   @map("storage_upload_id")
   storageKey      String?   @map("storage_key")
   expiresAt       DateTime  @map("expires_at")
@@ -9520,6 +9569,41 @@ model ExecutorFolderSyncUpload {
   @@index([executorId, expiresAt])
   @@index([expiresAt])
   @@map("executor_folder_sync_uploads")
+}
+
+enum ExecutorFolderSyncPartState {
+  pending
+  selected
+  retired
+}
+
+/// Storage cleanup survives session and executor deletion. A PUT whose result
+/// is uncertain retains its cleanup record even after a successful delete.
+model ExecutorFolderSyncPartAttempt {
+  id             String                       @id @default(uuid()) @db.Uuid
+  uploadId       String                       @map("upload_id") @db.Uuid
+  organizationId String                       @map("organization_id") @db.Uuid
+  uploadKey      String                       @map("upload_key")
+  partNumber     Int                          @map("part_number")
+  state          ExecutorFolderSyncPartState  @default(pending)
+  putSettled     Boolean                      @default(false) @map("put_settled")
+  cleanupAt      DateTime?                    @map("cleanup_at")
+
+  @@index([uploadId, state])
+  @@index([cleanupAt])
+  @@map("executor_folder_sync_part_attempts")
+}
+
+/// Cleanup of an accounted upload that has not yet been bound to a version.
+model ExecutorFolderSyncStagedFile {
+  attachmentId String     @id @map("attachment_id") @db.Uuid
+  attachment   Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  ownerUserId  String     @map("owner_user_id") @db.Uuid
+  teamId       String     @map("team_id") @db.Uuid
+  dueAt        DateTime   @map("due_at")
+
+  @@index([dueAt])
+  @@map("executor_folder_sync_staged_files")
 }
 
 /// A receipt for one sync write (`write_document`, a `new_version` upload,
@@ -10484,6 +10568,7 @@ model StorageUsageEvent {
   @@index([organizationId, teamId])
   @@index([organizationId, spaceId])
   @@index([organizationId, uploaderId])
+  @@index([organizationId, attachmentId, occurredAt(sort: Desc)], map: "storage_usage_attachment_scope_idx")
   @@map("storage_usage_events")
 }
 
@@ -10878,6 +10963,12 @@ model KnowledgePageVersion {
   id                String                  @id @default(uuid()) @db.Uuid
   pageId            String                  @map("page_id") @db.Uuid
   versionNumber     Int                     @map("version_number")
+  // An active draft advances this counter while keeping its version number.
+  draftRevision     Int                     @default(0) @map("draft_revision")
+  // Kept addressable by id for a reference that pinned the draft's bytes.
+  supersededDraft   Boolean                 @default(false) @map("superseded_draft")
+  // A save trigger handed this exact revision to a review run.
+  draftPinned       Boolean                 @default(false) @map("draft_pinned")
   body              String?                 @db.Text
   embeddingSource   MessageEmbeddingSource? @map("embedding_source")
   bodyRef           String?                 @map("body_ref")
@@ -10903,7 +10994,7 @@ model KnowledgePageVersion {
   basisScopes           KnowledgePageVersionBasisScope[]
   disclosureSources     KnowledgePageVersionDisclosureSource[]
 
-  @@unique([pageId, versionNumber], map: "knowledge_page_versions_page_version_key")
+  @@unique([pageId, versionNumber, draftRevision], map: "knowledge_page_versions_page_version_revision_key")
   @@index([pageId, createdAt(sort: Desc)], map: "knowledge_page_versions_page_created_idx")
   @@index([attachmentId], map: "knowledge_page_versions_attachment_id_idx")
   @@map("knowledge_page_versions")
@@ -10947,6 +11038,10 @@ model KnowledgeChangeJournal {
   /// `FOLDER_SYNC_JOURNAL_KINDS`.
   kind            String
   versionId       String?  @map("version_id") @db.Uuid
+  versionNumber   Int?     @map("version_number")
+  draftRevision   Int?     @map("draft_revision")
+  documentContentHash String? @map("document_content_hash") @db.Text
+  fileContentHash String?  @map("file_content_hash") @db.Text
   /// The page's revision after the change.
   revision        Int?
   parentPageId    String?  @map("parent_page_id") @db.Uuid
@@ -11542,6 +11637,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  executorFolderSyncStagedFile ExecutorFolderSyncStagedFile?
   employeeReceiptOriginal FinanceEmployeeReceipt?
   financeCashReceiptOriginal FinanceCashReceipt?
   financeCashStatementOriginal FinanceCashStatement?
@@ -11756,12 +11852,25 @@ model Feedback {
   githubIssueNumber Int?         @map("github_issue_number")
   githubIssueUrl    String?      @map("github_issue_url")
   status            String       @default("saved")
+  /// `person` from the Feedback page, `agent` from an agent's report card.
+  source            String       @default("person")
+  /// The team the report was sent from, for an agent card's report.
+  teamId            String?      @map("team_id") @db.Uuid
+  /// The report card it was sent from.
+  cardId            String?      @unique @map("card_id") @db.Uuid
+  /// The reporter's Nessie Support direct message it was posted to.
+  supportChannelId  String?      @map("support_channel_id") @db.Uuid
+  /// What came with it: the agent's name, Nessie version and device.
+  provenance        Json?
+  /// When Nessie Support first answered after it was sent.
+  repliedAt         DateTime?    @map("replied_at")
   createdAt         DateTime     @default(now()) @map("created_at")
   organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   attachment        Attachment?  @relation("FeedbackAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, userId, createdAt])
+  @@index([supportChannelId, repliedAt])
   @@map("feedback")
 }
 
@@ -15409,6 +15518,10 @@ enum CommsEndpointProvider {
   // A chat bubble on the team's own website; its widget is
   // CommsWebsiteChatWidget (docs/plans/2026-10-16-website-chat/api.md).
   web
+  // Reports and messages from people in other Nessie teams, filed with the
+  // support team and answered into each reporter's Nessie Support direct
+  // message (docs/standards/nessie-support.md).
+  nessie
 }
 
 enum CommsEndpointStatus {
@@ -15618,6 +15731,7 @@ model CommsEndpoint {
   userAlerts UserAlert[]
   websiteChat CommsWebsiteChatWidget?
   websiteChatVisitors CommsWebsiteChatVisitor[]
+  nessieSupportLinks CommsNessieSupportLink[]
   outreachBatches OutreachBatch[]
   outboxItems OutboxItem[]
 
@@ -15707,6 +15821,40 @@ model CommsWebsiteChatVisitor {
 
   @@unique([endpointId, visitorId])
   @@map("comms_website_chat_visitors")
+}
+
+/// One reporter's Nessie Support direct message in their team, bound to its
+/// stream on the support team's `nessie` channel. Their messages are filed on
+/// the stream; replies to the stream are posted into the direct message
+/// (docs/standards/nessie-support.md). Name, email and team are what the
+/// reporter's UnlikeOtherAI profile said when they last wrote, kept for the
+/// support team's own customer records.
+model CommsNessieSupportLink {
+  id                   String    @id @default(uuid()) @db.Uuid
+  endpointId           String    @map("endpoint_id") @db.Uuid
+  streamId             String    @unique @map("stream_id") @db.Uuid
+  sourceOrganizationId String    @map("source_organization_id") @db.Uuid
+  sourceTeamId         String    @map("source_team_id") @db.Uuid
+  sourceUserId         String    @map("source_user_id") @db.Uuid
+  supportChannelId     String    @unique @map("support_channel_id") @db.Uuid
+  uoaSubject           String?   @map("uoa_subject")
+  /// What came with the newest report: agent, Nessie version, device.
+  provenance           Json?
+  /// The support person the reporter is written to the CRM as: whoever first
+  /// answered them, with the UOA identity their answer was authorised with.
+  crmIdentityUserId      String?   @map("crm_identity_user_id") @db.Uuid
+  crmIdentityUoaIdentity Json?     @map("crm_identity_uoa_identity")
+  /// When the reporter was written to the support team's CRM.
+  crmCapturedAt        DateTime? @map("crm_captured_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  endpoint       CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  stream         CommsStream   @relation(fields: [streamId], references: [id], onDelete: Cascade)
+  supportChannel Channel       @relation("NessieSupportLinkChannel", fields: [supportChannelId], references: [id], onDelete: Cascade)
+
+  @@unique([endpointId, sourceUserId, sourceTeamId])
+  @@map("comms_nessie_support_links")
 }
 
 /// Shared visitor-language copy keyed to an exact welcome generation and model policy.
@@ -16135,6 +16283,7 @@ model CommsStream {
   customerPicture Attachment? @relation("CommsStreamCustomerPicture", fields: [customerPictureAttachmentId], references: [id], onDelete: SetNull)
   conversations CommsConversationStream[]
   messages CommsMessage[]
+  nessieSupportLink CommsNessieSupportLink?
 
   @@unique([endpointId, externalStreamId])
   @@index([identityId])
@@ -17055,7 +17204,7 @@ model CommsContactIdentity {
   senderKey      String                @map("sender_key")
   senderLabel    String?               @map("sender_label")
   nameKey        String?               @map("name_key") // folded senderLabel, suggestions.md §1.1
-  handle         String? // instagram username, lower-cased
+  handle         String? // Provider handle, such as an Instagram username.
   firstSeenAt    DateTime              @map("first_seen_at")
   lastSeenAt     DateTime              @map("last_seen_at")
   judgedAt       DateTime?             @map("judged_at") // shortlist walked, suggestions.md §6.4

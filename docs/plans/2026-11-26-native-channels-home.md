@@ -45,6 +45,11 @@ tab bar follows, and the order is saved with `PATCH /api/auth/me/navigation-sect
    epoch- and team-scoped chat grant. The bearer lives in memory. A team or
    account change retires the home, its pages and its cached menu. A returning
    tab in the same team can reuse the menu while it checks for new messages.
+   On cold start, `ChannelsHomeCache.swift` restores the last displayed menu
+   entries, bar identity, theme, and tab order (display-only, no credentials or
+   mutating actions) so the launch screen fades directly into the native menu
+   while the WebView connects and attaches the live grant in place. Sign-out or
+   entering `/login` clears the on-device cache immediately.
    On upgrade a web account or existing web account history takes precedence.
    An installation that used only native Channels can transfer its legacy
    Keychain credential once to the API's secure HttpOnly refresh cookie.

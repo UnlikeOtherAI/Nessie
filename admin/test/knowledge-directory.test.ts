@@ -55,14 +55,16 @@ test('rename/create/move/delete repair only loaded tree rows and preserve editor
   assert.equal(cache.getQueryState(knowledgeKeys.pageSummaries(id(2)))?.isInvalidated, false)
 }))
 
-for (const changed of [false, true]) {
-  test(`a live directory event ${changed ? 'refreshes a changed document body' : 'preserves a body after metadata-only changes'}`,
+for (const change of ['metadata', 'revision', 'version'] as const) {
+  const changed = change !== 'metadata'
+  test(`a live directory event ${changed ? 'refreshes a changed document body (' + change + ')' : 'preserves a body after metadata-only changes'}`,
     () => withCache(async cache => {
       const version = { id: id(10), pageId: page.id, versionNumber: 1, body: null, bodyRef: null,
         attachmentId: null, sourceContentHash: null, authorType: 'user' as const, authorId: id(5),
         changeComment: null, createdAt: time }
       const summary = { ...page, kind: 'document' as const, latestVersion: version }
-      const nextVersion = changed ? { ...version, id: id(11), versionNumber: 2 } : version
+      const nextVersion = change === 'version' ? { ...version, id: id(11), versionNumber: 2 }
+        : change === 'revision' ? { ...version, draftRevision: 1 } : version
       const directory = { ...result, page: { ...summary, revision: 2, title: 'Current title', latestVersion: nextVersion } }
       cache.setQueryData(knowledgeKeys.pageSummaries(page.spaceId), [summary])
       cache.setQueryData(knowledgeKeys.page(page.id), { ...summary, latestVersion: { ...version, body: 'Cached body' } })

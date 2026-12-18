@@ -148,7 +148,8 @@
       "Marca una comprobación cuando el trabajo la supere. Todo se guarda mientras lo cambias."
     ],
     "after": [
-      "Las comprobaciones nunca mueven una tarea: puedes pasarla a Hecho aunque queden comprobaciones sin marcar. Un enlace a un documento lo abre en Documentos, donde se puede descargar un archivo; un enlace no da a nadie acceso a un documento que antes no podía abrir."
+      "Las comprobaciones nunca mueven una tarea: puedes pasarla a Hecho aunque queden comprobaciones sin marcar. Un enlace a un documento lo abre en Documentos, donde se puede descargar un archivo; un enlace no da a nadie acceso a un documento que antes no podía abrir.",
+      "Un flujo de trabajo es más estricto. No puede pasar un ticket a Hecho mientras una comprobación esté sin marcar, salvo que se haya permitido en el flujo de trabajo con un motivo, que se publica en el ticket. Las comprobaciones que revisan el sitio en vivo mantienen el ticket fuera de Hecho para todos hasta que pasen."
     ]
   },
   "finish": {

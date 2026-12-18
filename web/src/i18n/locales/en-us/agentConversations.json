@@ -224,6 +224,22 @@
       "Most failures say who can fix them. Ask again once it is fixed."
     ]
   },
+  "nessieSupport": {
+    "title": "Report a problem to Nessie Support",
+    "intro": "When Nessie itself lets you down, such as a lost change or work you cannot finish, the agent first fixes it or finds a way round. If the problem is serious, it may then ask: <strong>Would you like me to report this to the Nessie team for fixing?</strong> You can also ask any agent to report a problem.",
+    "steps": [
+      "Press <strong>Yes, report it</strong>. The agent’s description of the problem opens in a text box.",
+      "Read it, and change anything that is wrong or missing.",
+      "Press <strong>Send</strong>. <strong>Nessie Support</strong> appears under <strong>Direct messages</strong> in the sidebar.",
+      "The people who make Nessie answer you there, as soon as they can. Write back in the same conversation whenever you have more to add."
+    ],
+    "notes": [
+      "Only you see the question and your report. Others in the conversation see that a report was offered or sent, never its text.",
+      "Nessie Support receives the report with your name, email, team and company, the agent’s name, and your device and Nessie version. They cannot read the conversation the report came from.",
+      "Press <strong>Not now</strong> or <strong>Don’t send</strong> to send nothing. Ask the agent again if you change your mind.",
+      "Grumbles, wishes and questions are not reported. The agent offers only when Nessie fails you in a serious way."
+    ]
+  },
   "words": {
     "title": "What the words mean",
     "items": [

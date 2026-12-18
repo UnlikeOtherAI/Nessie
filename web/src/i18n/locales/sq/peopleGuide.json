@@ -94,6 +94,22 @@
         "Personat bashkohen si anëtarë të ekipeve të zgjedhura. Anëtarët ekzistues që përputhen shtohen në sfond kur e aktivizoni. Pezullimi i rregullit ndalon shtimin e personave të rinj. Personat që u bashkuan tashmë e ruajnë qasjen."
       ]
     },
+    "guests": {
+      "title": "Fto një mysafir në projektet e zgjedhura",
+      "text": [
+        "Mysafiri është dikush jashtë ekipit, si një klient ose një kontraktor, që punon me ju vetëm në projektet e zgjedhura. Në to është anëtar i plotë: punon në tabela dhe biletat, shkruan dokumentet që ruhen aty dhe poston në kanalet e projektit. Nuk sheh asgjë tjetër në ekip. Mysafiri zë një vend me pagesë, si çdo anëtar."
+      ],
+      "steps": [
+        "Hapni projektin, pastaj <strong>Cilësimet</strong> → <strong>Njerëzit</strong>, dhe shtypni <strong>Fto një mysafir</strong>. Ose, te <strong>Admin</strong> → <strong>Njerëzit</strong>, shtypni <strong>Fto persona</strong> dhe zgjidhni <strong>Fto një mysafir</strong>.",
+        "Futni adresën e tij të email-it dhe, nëse doni, emrin.",
+        "Shënoni projektet ku do të punojë dhe shtypni <strong>Dërgo ftesën</strong>."
+      ],
+      "after": [
+        "Mysafiri sheh kanalet e hapura të projektit dhe ato private ku shtohet. Për t’i fshehur diçka, bëjeni kanalin ose hapësirën e dokumenteve private dhe mos e shtoni.",
+        "Për të ndryshuar projektet e një mysafiri ose për ta hequr, hapni <strong>Admin</strong> → <strong>Njerëzit</strong> → <strong>Mysafirët</strong>. Heqja i mbyll aksesin menjëherë dhe e liron vendin.",
+        "Vetëm pronarët dhe administratorët e ekipit mund të ftojnë mysafirë, dhe vetëm në projekte ku janë vetë ose në projekte publike. Ekipet familjare nuk mund të kenë mysafirë."
+      ]
+    },
     "organisation": {
       "title": "Menaxhoni të gjithë në organizatë",
       "text": [

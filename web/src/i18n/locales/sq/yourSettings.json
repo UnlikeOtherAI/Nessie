@@ -25,7 +25,8 @@
       "items": [
         "Hapni <strong>Cilësimet tuaja</strong> → <strong>Pamja</strong> → <strong>Ngjyrat</strong> për të zgjedhur një <strong>Temë</strong> për llogarinë tuaj.",
         "Te <strong>Stilet</strong>, zgjidhni <strong>Madhësia e tekstit</strong> ose <strong>Stili i navigimit</strong>. <strong>Klasik</strong> i liston bisedat e agjentit pranë bisedës. <strong>Pema</strong> i liston nën agjentin në menynë e majtë dhe i hap dokumentet si pemë.",
-        "Kur aplikacioni e mbështet, ndryshoni <strong>Ikonën e aplikacionit</strong> te <strong>Stilet</strong>."
+        "Kur aplikacioni e mbështet, ndryshoni <strong>Ikonën e aplikacionit</strong> te <strong>Stilet</strong>.",
+        "Për të ndryshuar gjuhën e Nessie, hapni menynë e llogarisë dhe zgjidhni <strong>Gjuha</strong>."
       ],
       "after": [
         "<strong>Portretet e agjentëve</strong> tregon cilësimet e portreteve të ekipit. Pronarët dhe administratorët e organizatës mund t’i ndryshojnë për ekipin."

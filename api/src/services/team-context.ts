@@ -35,6 +35,7 @@ import {
   lockBootstrapInitialization,
   seedBootstrapRecordsInTransaction,
 } from '../db/seed.js'
+import { isUoaGuestTeamClaim, resolveGuestTeamContext, type GuestTeamContext } from './guest-team-context.js'
 
 const CREATED_AT_ASC = { createdAt: 'asc' } as const
 
@@ -265,6 +266,30 @@ export const resolveUoaTeamContext = async (
     }, input.supervisedInvitationDeps)
   }
   return context
+}
+
+/**
+ * Sign-in and team switch: a member's context, or a project guest's when the
+ * verified token names the person a guest of the exact team they are entering
+ * (docs/plans/2026-12-17-project-guests). Other callers use
+ * `resolveUoaTeamContext`, which still refuses the guest role.
+ */
+export const resolveUoaSignInContext = async (
+  prisma: PrismaClient,
+  input: TeamIdentityInput,
+): Promise<TeamContext | GuestTeamContext | null> => {
+  const selection = resolveExternalTeamSelection(input.team)
+  if (input.uoaSub && selection.organizationId && selection.teamId
+    && isUoaGuestTeamClaim(input.team, selection.teamId)) {
+    return resolveGuestTeamContext(prisma, {
+      externalOrgId: selection.organizationId,
+      externalTeamId: selection.teamId,
+      uoaSub: input.uoaSub,
+      ...(input.existingUserId ? { existingUserId: input.existingUserId } : {}),
+      ...(input.recoveryLinkClaim ? { recoveryLinkClaim: input.recoveryLinkClaim } : {}),
+    })
+  }
+  return resolveUoaTeamContext(prisma, input)
 }
 
 const resolveTeamContextForIdentity = async (

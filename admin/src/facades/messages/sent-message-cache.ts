@@ -2,9 +2,11 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { ThreadMessageRecord } from '../../lib/api-client'
 import { threadKeys } from '../threads/keys'
 import { upsertNewestThreadMessage, type ThreadMessagePages } from '../threads/queries'
+import { rememberSentFromWindow } from './sent-from-window'
 
 /** Hand an acknowledged send to its feed before the composer retires its bubble. */
 export const cacheSentThreadMessage = (queryClient: QueryClient, message: ThreadMessageRecord): void => {
+  rememberSentFromWindow(message.id)
   const queryKey = message.rootMessageId
     ? threadKeys.repliesOf(message.threadId, message.rootMessageId)
     : threadKeys.messages(message.threadId)

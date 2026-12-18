@@ -22,11 +22,13 @@ team. The computer reports its T3 Connect host and its T3 session list only
 while that connection allows T3 Code as an app: **All installed apps**, or
 **Only apps you list** with `t3-code` (or `t3`) among the owner's entries. Its
 command rules must also allow `t3 status --json` and `t3 thread list --json`.
-Releases up to 1.1.25 report the host only under **All installed apps** (fixed
-in nessie-computer PR 8 on build1). On Windows the T3 server must run without
-elevation: an unelevated computer cannot confirm who owns an elevated T3, for
-example one started by an S4U scheduled task, so it reports neither. Without a
-reported host Dev creates no session feed by itself; the pairing owner's **Show
+Releases up to 1.1.25 report the host only under **All installed apps**. On
+Windows the T3 server may run elevated, for example from an S4U scheduled task,
+from release 1.1.30. The computer then reports it only when T3's `userdata`
+folder is inside the owner's profile, nobody but the owner, the administrators
+and Windows can change it, and the server process is older than its
+`server-runtime.json`. Earlier releases report neither for an elevated T3.
+Without a reported host Dev creates no session feed by itself; the pairing owner's **Show
 T3 sessions** switch still can. When the pairing owner turns off local session listing, Dev remembers
 that choice and clears cached titles. Turning listing back on starts a fresh
 read lease.
@@ -255,8 +257,13 @@ Work's **Needs you** shows waiting T3 Code threads. For a thread started by
 `dev_thread_start` from active ticket work, the worker also checks for pending
 requests every ten seconds, up to eight due links per worker per pass. The
 worker claims checks independently of page refreshes so reading the log cannot
-delay a notification. It wakes the work thread without creating a personal
-bell alert. The agent can ask the person to answer in T3 Code.
+delay a notification. These reads run without a model. A coordinated writer
+wakes the ticket agent for an eligible engineering question, a turn ending
+after reported background work finishes or one prolonged period of inactivity.
+The quiet interval starts at 15 minutes. The worker sends protected questions
+directly to the eligible person's private decision card. Legacy writers keep
+their request notification. Idle writers leave the sweep until there is work
+to deliver. See [ticket supervision](ticket-writers.md).
 A developer's computer catalog and threads started
 through local MCP carry no ticket-work link and cannot trigger this wake.
 
@@ -408,6 +415,7 @@ project in the environment. They get Nessie's own builtins:
 | `dev_thread_review` | Request a separate T3 review of the verified PR head under the delivery policy |
 | `dev_thread_publish` | Reconcile the pushed branch and open or recover the writer's single PR |
 | `dev_thread_provision` | Ask the Computer owner to approve a specific operator setup |
+| `dev_thread_coordinate` | Coordinate specialists, read and answer an eligible question or escalate it to the ticket owner |
 | `dev_thread_send` / `dev_thread_interrupt` | Message or interrupt a linked thread |
 | `dev_thread_read` / `dev_thread_wait` | Read a linked thread's log; wait up to 30 seconds |
 | `dev_machines` | Capacity read: machines, kind, platform, availability now, slots, load, allowance (no account names), and where to start (below) |

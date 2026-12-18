@@ -224,6 +224,22 @@
       "Večina napak pove, kdo jih lahko odpravi. Ko je odpravljeno, vprašajte znova."
     ]
   },
+  "nessieSupport": {
+    "title": "Prijavite težavo Nessie Support",
+    "intro": "Kadar vas Nessie sam pusti na cedilu, na primer ko se izgubi sprememba ali delo, ki ga ne morete dokončati, agent težavo najprej odpravi ali poišče rešitev. Če je težava resna, lahko nato vpraša: <strong>Želite, da to prijavim ekipi Nessie v popravilo?</strong> Prijavo težave lahko zahtevate tudi od katerega koli agenta.",
+    "steps": [
+      "Pritisnite <strong>Da, prijavi</strong>. Agentov opis težave se odpre v besedilnem polju.",
+      "Preberite ga in popravite vse, kar je narobe ali manjka.",
+      "Pritisnite <strong>Pošlji</strong>. <strong>Nessie Support</strong> se prikaže v stranskem meniju pod <strong>Neposredno</strong>.",
+      "Ljudje, ki delajo Nessie, vam tam odgovorijo, takoj ko bodo lahko. Če želite kaj dodati, pišite v istem pogovoru."
+    ],
+    "notes": [
+      "Vprašanje in vašo prijavo vidite samo vi. Drugi v pogovoru vidijo le, da je bila prijava ponujena ali poslana, nikoli pa njenega besedila.",
+      "Nessie Support prejme prijavo z vašim imenom, e-poštnim naslovom, ekipo in podjetjem, imenom agenta ter podatki o vaši napravi in različici Nessie. Pogovora, iz katerega prijava izvira, ne morejo brati.",
+      "Pritisnite <strong>Ne zdaj</strong> ali <strong>Ne pošlji</strong>, če ne želite ničesar poslati. Če si premislite, agenta znova vprašajte.",
+      "Pritožbe, želje in vprašanja se ne prijavljajo. Agent ponudi prijavo samo, ko vas Nessie resno pusti na cedilu."
+    ]
+  },
   "words": {
     "title": "Kaj pomenijo besede",
     "items": [

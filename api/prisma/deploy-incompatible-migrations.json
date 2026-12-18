@@ -32,7 +32,19 @@
     "reason": "Drain old workers before coordinated ticket sessions are admitted. Old workers can send directly to a coordinated writer and bypass the durable queue and stop fence."
   },
   {
+    "migration": "20261218041000_folder_sync_part_attempts",
+    "reason": "Drain folder-sync writers and sweepers before resetting incomplete uploads for immutable parts. Older replicas still write and read mutable part keys."
+  },
+  {
+    "migration": "20261216220000_single_active_document_draft",
+    "reason": "Drain old API and worker replicas before reusing draft version IDs. Old writers and reviewers cannot fence an in-place save or publication by draft revision."
+  },
+  {
     "migration": "20261216211600_repository_feedback_wake_reason",
     "reason": "Drain old API and worker replicas before writing the repository_feedback wake reason. Older readers cannot parse it in pending ticket kickoffs or activity."
+  },
+  {
+    "migration": "20261218093000_nessie_support_reporter_references",
+    "reason": "Drain old API and worker replicas before dropping copied reporter profile columns. Older clients select those columns and can put the copied fields back into support records and relay jobs."
   }
 ]

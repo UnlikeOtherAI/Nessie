@@ -67,8 +67,10 @@ const loadPendingChunks = async (
   embeddingModel: string,
 ): Promise<PendingChunk[]> =>
   prisma.$queryRaw<PendingChunk[]>(Prisma.sql`
-    SELECT id, content FROM knowledge_page_chunks
-    WHERE version_id = ${payload.versionId}::uuid
+    SELECT c.id, c.content FROM knowledge_page_chunks c
+    JOIN knowledge_page_versions v ON v.id = c.version_id
+    WHERE v.draft_revision = ${payload.draftRevision ?? 0}
+      AND c.version_id = ${payload.versionId}::uuid
       AND (embedding IS NULL OR embedding_model IS DISTINCT FROM ${embeddingModel})
     ORDER BY chunk_index
   `)

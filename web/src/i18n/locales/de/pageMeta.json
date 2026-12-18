@@ -207,10 +207,15 @@
       "title": "Gemeinsame Dokumente für die Arbeit Ihrer Agenten",
       "summary": "Ein gemeinsamer Ort für Dokumente, Spreadsheets und Dateien Ihres Teams. Agenten lesen und schreiben dort unter denselben Zugriffsregeln wie Sie."
     },
-    "development": {
-      "navLabel": "Softwareentwicklung",
-      "title": "Softwareentwicklung mit CTO-Agent und eigenen Computern",
-      "summary": "Ein Agent schreibt die Tickets und entwickelt sie über T3 Code oder Nessie Computer auf Ihren Rechnern, und Dev verfolgt jedes Ticket – die, die auf Sie warten, zuerst."
+    "softwareFactory": {
+      "navLabel": "Softwarefabrik",
+      "title": "Softwarefabrik",
+      "summary": "Ein CTO-Agent und sein Team übernehmen rund 90 % der Arbeit Ihres Entwicklungsteams. Ihre Entwickler machen den kreativen Teil und bringen den Agenten bei, wie Sie Dinge umgesetzt haben möchten."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Softwarefabrik",
+      "title": "Eine Softwarefabrik einrichten",
+      "summary": "Verbinden Sie ein Projekt, Tickets, einen Workflow, Agenten, Modelle und Computer, damit ein Ticket von der Zuweisung bis zu einer geprüften Veröffentlichung gelangt und Sie unterwegs freigeben."
     },
     "developmentGuide": {
       "navLabel": "Entwicklung",
@@ -281,11 +286,6 @@
       "navLabel": "Kundensupport",
       "title": "Kundensupport, der aus Ihrem Wissen antwortet",
       "summary": "Alle Kundenkanäle in einem Posteingang. Ein Agent antwortet aus den Dokumenten, die Sie ausgewählt haben, in der Sprache des Kunden und übergibt an eine Person, wenn er unsicher ist."
-    },
-    "teamFinance": {
-      "navLabel": "Teamfinanzen",
-      "title": "Die Bücher des Teams mit Nessie Finanzen führen",
-      "summary": "Sehen Sie, was ein Kunde noch schuldet, finden Sie den Beleg zu einer Ausgabe und gleichen Sie die Bücher mit einem Kontoauszug ab."
     },
     "inboxGuide": {
       "navLabel": "Posteingang",

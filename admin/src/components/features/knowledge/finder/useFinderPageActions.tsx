@@ -60,7 +60,7 @@ export const useFinderPageActions = (renderMoveTo: UseFinderMenusOptions['render
       if (!page) throw new Error('Empty selection')
       const version = page.latestVersion ?? page.publishedVersion
       if (!archive && pages.length === 1 && page.kind === 'file' && version) {
-        return downloadAuthedPath(versionDownloadPath(page.id, version.id), page.title, token)
+        return downloadAuthedPath(versionDownloadPath(page.id, version.id, version.draftRevision), page.title, token)
       }
       return downloadKnowledgeSelection(api, token, page.spaceId, pages.map(row => row.id), `${t('documents')}.zip`)
     },

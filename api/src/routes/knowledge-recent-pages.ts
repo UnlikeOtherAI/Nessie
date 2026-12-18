@@ -24,7 +24,7 @@ export const registerKnowledgeRecentPagesRoutes = (
   const { requireActorContext, isProjectAccessibleToActor } = deps
   const { provider, buildViewer, buildDisclosureViewer } = createKnowledgeAccess(deps)
 
-  app.get('/api/v1/knowledge/recent-pages', async (request, reply) => {
+  app.get('/api/v1/knowledge/recent-pages', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeRecentPagesQuerySchema, request.query, reply, 'query')

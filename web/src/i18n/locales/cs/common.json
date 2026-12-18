@@ -62,8 +62,8 @@
         "crm": {
           "label": "CRM a kanály pro zákazníky"
         },
-        "development": {
-          "label": "Vývoj softwaru"
+        "softwareFactory": {
+          "label": "Softwarová dílna"
         },
         "projectManagement": {
           "label": "Řízení projektů"
@@ -143,7 +143,7 @@
       "title": "Řešení",
       "sales": "Obchodní oddělení",
       "crm": "CRM a kanály pro zákazníky",
-      "development": "Vývoj softwaru",
+      "softwareFactory": "Softwarová dílna",
       "projectManagement": "Řízení projektů",
       "localAi": "Vlastní modely AI",
       "marketing": "Sociální sítě a kampaně",
@@ -203,5 +203,6 @@
     "title": "Tato stránka tu není.",
     "lede": "Adresa se mohla změnit, nebo nikdy neexistovala. Tyto stránky tu jsou.",
     "home": "Úvodní stránka"
-  }
+  },
+  "softwareFactoryLink": "Toto je část <factory>softwarové dílny</factory>, kde spolu fungují projekty, tikety, pracovní postupy, agenti, modely a počítače."
 }

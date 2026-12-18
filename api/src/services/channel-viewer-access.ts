@@ -1,27 +1,29 @@
 import { resolveOriginalReaderEntitlements } from './original-reader-authority.js'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import type { ChannelSystemType, PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, splitTeamScope, type TeamScope } from '@nessie/db'
 import { getChannelIfMember as getChannelIfMemberShared } from '@nessie/team-admin'
 import { canReadDashboardConversation } from '@nessie/dashboard'
 import { canReadAgentMailbox, resolveCommsActivityRoomAccess, prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 
 /** Channel audiences shared by request subscriptions and live delivery checks. */
 export const createChannelViewerAccess = (prisma: PrismaClient, humanAuthority?: HumanAuthorityAdmission) => {
-  // `teamId` (the selected team) is asked first: another team's channel is missing.
+  // `scope` (the selected team, or a guest's reach) is asked first: another
+  // team's channel, or for a guest one outside their projects, is missing.
   const getVisibleChannel = async (
     userId: string,
     organizationId: string,
     channelId: string,
-    teamId: string,
+    scope: TeamScope,
     sourceActor?: AuthorizedActionContext,
   ): Promise<{
     systemChannelType?: ChannelSystemType
     type: string
     visibility: string
   } | null> => {
+    const { teamId, reach } = splitTeamScope(scope)
     const channel = await prisma.channel.findUnique({
-      where: { id: channelId, AND: [channelInTeamWhere(teamId)] },
+      where: { id: channelId, AND: [channelInTeamWhere(scope)] },
       select: {
         deletedAt: true,
         dashboardId: true,
@@ -36,6 +38,8 @@ export const createChannelViewerAccess = (prisma: PrismaClient, humanAuthority?:
     // realtime scope check (`filterAuthorizedScopes`) that asks this.
     if (!channel || channel.deletedAt) return null
     if (channel.organizationId !== organizationId) return null
+    // A guest reads ordinary rooms of their projects only (docs/plans/2026-12-17-project-guests).
+    if (reach && (channel.type !== 'standard' || channel.systemChannelType !== null || channel.dashboardId)) return null
     // Operations follow the mailbox's live agent entitlement, not stale room membership.
     if (channel.systemChannelType === 'agent_email') {
       const mailbox = await prisma.agentMailbox.findUnique({ where: { channelId }, select: { id: true } })

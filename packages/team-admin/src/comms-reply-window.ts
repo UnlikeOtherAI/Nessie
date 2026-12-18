@@ -1,8 +1,9 @@
 import { META_REPLY_LIMITS, type MetaProvider } from '@nessie/comms-meta'
-import type {
-  CommsEndpointProvider,
-  CommsReplyLimit,
-  CommsReplyWindow,
+import {
+  NESSIE_SUPPORT_REPORT_MAX_CHARS,
+  type CommsEndpointProvider,
+  type CommsReplyLimit,
+  type CommsReplyWindow,
 } from '@nessie/schemas'
 
 /*
@@ -53,6 +54,7 @@ export const commsReplyWindow = (input: {
 export const commsReplyLimit = (provider: CommsEndpointProvider): CommsReplyLimit | null => {
   if (provider === 'apple_business') return { unit: 'characters', max: 3000 }
   if (provider === 'whatsapp') return { unit: 'characters', max: 4096 }
+  if (provider === 'nessie') return { unit: 'characters', max: NESSIE_SUPPORT_REPORT_MAX_CHARS }
   const meta = metaProviderOf(provider)
   return meta ? META_REPLY_LIMITS[meta] : null
 }

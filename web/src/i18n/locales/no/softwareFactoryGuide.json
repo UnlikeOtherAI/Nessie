@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "Arbeidsflytdesigneren med gjennomgangssteget valgt. Navn, instruksjoner, scenarier, modell og innsats står i et panel til høyre for lerretet.",
+      "caption": "Velg et steg for å åpne innstillingene ved siden av lerretet."
+    },
+    "approval": {
+      "alt": "En arbeidsflytkjøring som venter. Over lerretet står Lukk kjøring, Pause, Fortsett og Avbryt kjøring, deretter spørsmålet Godkjenne denne revisjonen? med knappene Godkjenn og Be om endringer.",
+      "caption": "En kjøring som venter på avgjørelsen din."
+    },
+    "dependencies": {
+      "alt": "Fanen Avhengigheter for saken med tre arbeidsenheter. Enheten for admin-grenen er valgt, og panelet til høyre viser at den venter på at API-grenen blir slått sammen.",
+      "caption": "Admin-grenen venter til API-grenen er slått sammen. Den tredje enheten venter ikke på noe."
+    }
+  },
+  "purpose": {
+    "title": "Hva det er til",
+    "text": [
+      "En softwarefabrikk er et prosjekt satt opp slik at en sak kan gå fra en idé til en kontrollert utgivelse uten at noen må sende den videre. En arbeidsflyt starter arbeidet, kodeøkter på datamaskinene dine skriver, gjennomgår og tester det, og du avgjør på de punktene du har valgt.",
+      "Denne veiledningen setter en opp fra begynnelsen. Hver del har også en egen veiledning, lenket der du trenger den. Om hva den gjør for teamet ditt og et utarbeidet eksempel, les <article>Softwarefabrikk</article>."
+    ]
+  },
+  "where": {
+    "title": "Hvor du finner den",
+    "items": [
+      "<strong>Arbeidsflyter:</strong> <strong>Dev</strong> → <strong>Arbeid</strong> → <strong>Arbeidsflyter</strong>, eller <strong>Arbeidsflyter</strong> på Agenter-siden. Den har to faner, <strong>Team og avgjørelser</strong> og <strong>Avhengigheter for saken</strong>.",
+      "<strong>Planen for én sak:</strong> åpne saken og velg <strong>Avhengigheter for saken</strong>.",
+      "<strong>Arbeid som pågår:</strong> <strong>Dev</strong> → <strong>Arbeid</strong>.",
+      "<strong>Datamaskiner og modeller:</strong> <strong>Dev</strong> → <strong>Maskiner</strong> og <strong>Dev</strong> → <strong>Modellpreferanser</strong>.",
+      "<strong>Sjekker i drift:</strong> prosjektets <strong>Innstillinger</strong> → <strong>Verifisering i drift</strong>."
+    ]
+  },
+  "before": {
+    "title": "Før du begynner",
+    "items": [
+      "Du må være eier eller administrator av teamet for å opprette og publisere arbeidsflyter. Andre medlemmer kan se planen for en sak, men ikke endre den.",
+      "Du trenger minst én Mac-, Windows- eller Linux-maskin med <strong>Nessie Computer</strong> installert, koblet til teamet og klar for kodeøkter. Se <setup>Sett opp Nessie Computer</setup>.",
+      "Repositoryet må være klonet på den maskinen, og en kodeagent som Claude Code eller Codex må være logget inn der.",
+      "For uavhengig gjennomgang trenger du modeller fra to ulike familier, for eksempel Claude og GPT."
+    ]
+  },
+  "project": {
+    "title": "Sett opp prosjektet",
+    "steps": [
+      "I <strong>Prosjekter</strong> oppretter du et prosjekt for produktet. Det hører til teamet du har valgt; andre team ser det ikke. Se <projects>Prosjekter</projects>.",
+      "Sjekk kolonnene på tavlen. Standardkolonnene, Å gjøre, Pågår, Gjennomgang og Ferdig, er nok til å begynne med. Se <boards>Tavler og saker</boards>.",
+      "Opprett en agent som leder arbeidet. Veiledningen kaller den CTO-en; du kan gi den et hvilket som helst navn. Beskriv jobben for Agentdesigneren, legg deretter agenten til prosjektet og kanalen. Se <development>Programvareutvikling</development>.",
+      "La CTO-en bruke datamaskinen: åpne <strong>Admin</strong> → <strong>Maskiner</strong>, velg datamaskinen og legg til agenten under <strong>Agenter</strong>."
+    ]
+  },
+  "repository": {
+    "title": "Koble til repositoryet",
+    "text": [
+      "Med en webhook for repositoryet kommer nye commits, gjennomganger, kommentarer og mislykkede sjekker på en pull request fram til økten som skrev den. Uten en webhook finner CTO-en dem bare når den ser etter neste gang."
+    ],
+    "steps": [
+      "Åpne CTO-ens side → <strong>Utløsere</strong> → <strong>Legg til en utløser selv</strong> og velg <strong>Webhook</strong>.",
+      "Under <strong>Webhook-kilde</strong> velger du <strong>GitHub / Forgejo</strong>, deretter prosjektkanalen. Start <strong>Lokale apper</strong> på den Nessie Computer som har tilgang til repositoryet.",
+      "CTO-en svarer i kanalen. Svar med repositoryet, én åpen pull request å teste med, og saken. Nessie setter opp webhooken gjennom den datamaskinen og tester den.",
+      "Åpne utløseren og gjenoppta den når testen er bestått."
+    ],
+    "after": [
+      "Alle stegene, og hva du gjør hvis testen mislykkes, står i <webhook>GitHub / Forgejo</webhook>. For å hente inn saker som allerede finnes på GitHub, koble også repositoryet til tavlen; se <sources>Tilkoblede tavlekilder</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Koble til feilsporing",
+    "steps": [
+      "Opprett én epic på tavlen for hver app du overvåker, for eksempel «Feil: nettsiden».",
+      "På agenten som tar seg av feil, legg til en <strong>Webhook</strong>-utløser og velg <strong>Sentry</strong> under <strong>Webhook-kilde</strong>.",
+      "Velg prosjektet, tavlen og sakstypen Feil. Under <strong>Koble Sentry-prosjekter til epics</strong> gir du hvert Sentry-prosjekt sin epic.",
+      "Opprett en intern integrasjon i Sentry, lim klienthemmeligheten inn i Nessie, trykk <strong>Opprett utløser</strong>, og kopier <strong>Webhook-URL</strong> tilbake til Sentry."
+    ],
+    "after": [
+      "Hver ny feil blir én feilsak, og flere hendelser fra samme feil oppretter ikke en ny. Hvis en feil kommer tilbake etter at den ble fikset, ser agenten på den på nytt, høyst én gang per dag. Alle stegene står i <sentry>Gjør Sentry-feil til feilsaker</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Sett opp sjekker i drift",
+    "text": [
+      "Sjekker i drift bekrefter at en sammenslått endring fungerer på den publiserte siden. De er valgfrie, og du kan legge dem til senere."
+    ],
+    "steps": [
+      "Åpne prosjektets <strong>Innstillinger</strong> → <strong>Verifisering i drift</strong>.",
+      "Under <strong>Publisert side</strong> skriver du inn adressen til den publiserte siden, og hvor den melder versjonen den kjører.",
+      "Hvis en sjekk skal opprette noe, velg et testprosjekt og en testtavle, slik at den aldri berører ekte arbeid."
+    ]
+  },
+  "tickets": {
+    "title": "Skriv en sak",
+    "steps": [
+      "Opprett en sak med én enkelt endring. I beskrivelsen skriver du hva som skal være annerledes, og hva som må være det samme.",
+      "Åpne saken og legg til <strong>Kontroller</strong>: ett resultat per linje som en person kan sjekke, for eksempel «Handlekurven har fortsatt alle varene etter en avvist betaling».",
+      "For en kontroll av den publiserte siden velger du hvordan den utføres: et HTTPS-svar, å opprette og arkivere en testsak, eller en flyt testeren gjennomfører og noterer. <strong>Sjekkliste</strong> er en vanlig kontroll som noen krysser av.",
+      "Sett prioriteten og, for større arbeid, epicen.",
+      "Hvis bare én type datamaskin duger, åpner du <strong>Hvor den kjører</strong> på saken i Dev og velger en plattform eller én maskin."
+    ]
+  },
+  "dependencies": {
+    "title": "Del en sak som må komme inn i rekkefølge",
+    "text": [
+      "Bruk dette når én sak trenger flere grener, for eksempel en API-endring først og appen etterpå."
+    ],
+    "steps": [
+      "Åpne saken, velg <strong>Avhengigheter for saken</strong>, og deretter <strong>Arbeidsenheter</strong>.",
+      "Legg til en <strong>Arbeidsenhet</strong> for hver gren, og fyll inn repositoryet og grenen.",
+      "Velg enheten som må vente. Under <strong>Venter på</strong> velger du enheten som kommer først, og hvor langt den må ha kommet: <strong>Fullført</strong>, <strong>Godkjent</strong>, <strong>Slått sammen</strong> eller <strong>Satt i drift</strong>.",
+      "Velg <strong>Lagre</strong>."
+    ]
+  },
+  "workflow": {
+    "title": "Sett opp arbeidsflyten",
+    "steps": [
+      "Åpne <strong>Dev</strong> → <strong>Arbeid</strong> → <strong>Arbeidsflyter</strong> og velg en mal. <strong>CTO Software Factory</strong> har alle sjekkene. <strong>Quick Bugfix</strong> er kortere. Du kan også starte fra <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> eller <strong>Blank</strong>.",
+      "Velg det første steget og velg CTO-en din under <strong>Agent</strong>.",
+      "Velg hvert kodeøktsteg og se over <strong>Modell</strong>, <strong>Reserve</strong> og <strong>Innsats</strong>. For gjennomgangssteget lar du <strong>Bruk en annen modellfamilie enn</strong> stå på skriveren.",
+      "Gi arbeidsflyten et <strong>Navn på arbeidsflyt</strong> og velg <strong>Lagre</strong>, deretter <strong>Publiser</strong>. Publisering låser denne versjonen; senere endringer blir en ny.",
+      "Velg <strong>Installer</strong>.",
+      "Velg <strong>Autoriser kjøringer uten tilsyn som meg</strong> hvis kjøringer skal starte av seg selv. De bruker da din tilgang. <strong>Trekk tilbake autorisasjonen</strong> stopper det.",
+      "Velg prosjektet, tavlen og sakstypen arbeidsflyten gjelder for, og deretter <strong>Knytt arbeidsflyten</strong>."
+    ],
+    "after": [
+      "Lagring eller publisering starter ingenting. Den neste passende saken som noen tildeler CTO-en, starter en kjøring."
+    ]
+  },
+  "steps": {
+    "title": "Endre stegene",
+    "text": [
+      "Legg til, fjern og koble steg på lerretet. Dette er typene du vil bruke oftest:"
+    ],
+    "terms": [
+      {
+        "term": "Utløser",
+        "meaning": "Det som starter en kjøring: manuelt, en sak som tildeles eller opprettes, en sak som går inn i en kolonne, en pull request-hendelse, et feilvarsel eller en tidsplan. Tidsplaner bruker UTC."
+      },
+      {
+        "term": "T3-økt",
+        "meaning": "En kodeøkt på en datamaskin. Velg scenarioet, for eksempel skriving, gjennomgang eller testing, og modellene."
+      },
+      {
+        "term": "Port",
+        "meaning": "Slipper bare gjennom når registrerte resultater tillater det, for eksempel når pull requestens kontroller er bestått."
+      },
+      {
+        "term": "Menneskelig godkjenning",
+        "meaning": "Stopper og spør en person."
+      },
+      {
+        "term": "Tavlehandling",
+        "meaning": "Endrer saken, for eksempel flytter den til en kolonne."
+      },
+      {
+        "term": "Varsle",
+        "meaning": "Sender en melding til prosjektets chat eller til eieren."
+      },
+      {
+        "term": "Følg fremdriften",
+        "meaning": "Ser innom en lang økt med faste mellomrom og sier fra til agenten som har ansvaret, hvis den stopper opp eller driver av sted. Den kan ikke godkjenne, stoppe eller slå sammen noe."
+      },
+      {
+        "term": "Hold",
+        "meaning": "Avslutter den automatiske delen og overlater neste avgjørelse til en person."
+      }
+    ]
+  },
+  "done": {
+    "title": "La arbeidsflyten flytte saken",
+    "text": [
+      "Malene avsluttes når arbeidet er godkjent, og lar saken stå i kolonnen sin. For at arbeidsflyten skal flytte den:"
+    ],
+    "steps": [
+      "Legg til et steg <strong>Klassifiser</strong> etter godkjenningen, og slå på <strong>Bruk de levende kolonnene på tavlen</strong>. Hvis resultatet er uklart, blir saken stående der den er.",
+      "Legg til et steg <strong>Tavlehandling</strong> etter det, og velg <strong>Flytt sak til kolonne</strong>.",
+      "Lagre og publiser den nye versjonen."
+    ],
+    "after": [
+      "Flyttingen til Ferdig blir avvist så lenge saken har uavkryssede kontroller, og kjøringen lister dem opp. Hvis du krysser av for <strong>Tillat Ferdig med uavkryssede kontroller</strong> i steget, må du også fylle inn <strong>Grunn som legges ut på saken</strong>, og grunnen vises som en kommentar. Dette gjelder arbeidsflyter; du kan fortsatt flytte en sak for hånd med vanlige kontroller uavkrysset. Kontroller som sjekker den publiserte siden holder saken tilbake for alle til de består."
+    ]
+  },
+  "computers": {
+    "title": "Velg datamaskinene",
+    "steps": [
+      "Åpne <strong>Dev</strong> → <strong>Maskiner</strong>. <strong>Teammaskiner</strong> er der for teamets saker. En personlig datamaskin tar dem bare så lenge eieren låner den ut.",
+      "Åpne en maskin og sett <strong>Økter samtidig</strong> og timene den kan jobbe. Nessie starter aldri flere økter enn det tallet.",
+      "For å låne ut din egen datamaskin velger du <strong>Lån ut til teamet</strong>. Du kan ta den tilbake når du vil."
+    ],
+    "after": [
+      "Hver kjøring arbeider på sin egen gren i sitt eget worktree. Gjennomganger bruker en egen kopi av nøyaktig den commiten som ble publisert. Sandkasse- og tillatelsesinnstillingene på hver datamaskin gjelder fortsatt, og eieren blir spurt når en økt trenger mer. Se <computers>Datamaskiner</computers>.",
+      "Hvis teamet ditt kjører <strong>Builderella</strong>, kobler du den til under <strong>Bygg</strong> på Maskiner-siden. Bygg og tester kjører da på de maskinene, og resultatene vises på saken. Uten den kjører de på øktens egen datamaskin eller i repositoryets CI."
+    ]
+  },
+  "models": {
+    "title": "Velg modellene",
+    "steps": [
+      "Åpne <strong>Dev</strong> → <strong>Modellpreferanser</strong>. <strong>Tilgjengelige modeller</strong> lister det de tilkoblede datamaskinene tilbyr.",
+      "I prioritetstabellen velger du en modell, en arbeidstype og en innsats for hver rad, med første valg øverst. Arbeidstypene er blant annet Standard koding, Kompleks koding og arkitektur, Små jobber, UI-design og Gjennomgang.",
+      "Bruk <strong>Passer til</strong> for å si når en rad gjelder. Endringer lagres etter hvert som du gjør dem. <strong>Forhåndsvisning av prompt</strong> viser hva agentene får beskjed om."
+    ],
+    "after": [
+      "Listen gjelder for hele teamet. En modell valgt i et arbeidsflytsteg går foran den. Se <models>Modellpreferanser</models>."
+    ]
+  },
+  "run": {
+    "title": "Kjør den første saken",
+    "steps": [
+      "Velg en liten feil med to eller tre kontroller, og tildel den til CTO-en.",
+      "Åpne <strong>Dev</strong> → <strong>Arbeid</strong>. Saken viser stadiet, datamaskinen, øktene og pull requesten.",
+      "Svar på alt som er merket Venter på deg, for eksempel en tillatelsesforespørsel.",
+      "Når arbeidet er klart for deg, kommer forespørselen til samtalen din med assistenten din, med en lenke til kjøringen. Prøv endringen på staging, og velg deretter <strong>Godkjenn</strong> eller <strong>Be om endringer</strong>."
+    ],
+    "after": [
+      "Forespurte endringer går tilbake til den samme skriveren. Etter tre runder uten godkjent resultat stopper kjøringen på <strong>Trenger en avgjørelse</strong>. En ny commit fjerner den tidligere gjennomgangen og godkjenningen, så du blir spurt på nytt."
+    ]
+  },
+  "stop": {
+    "title": "Sett på pause, stopp eller hold",
+    "items": [
+      "<strong>Pause</strong>, <strong>Fortsett</strong> og <strong>Avbryt kjøring</strong> styrer kjøringen for én sak. <strong>Prøv mislykkede steg igjen</strong> prøver på nytt fra der det feilet.",
+      "Hvis du tildeler saken til deg selv, tas den fra CTO-en. Grenen og commitene blir liggende.",
+      "<strong>Sett alt arbeid på pause</strong> på en maskin stopper alle økter på den.",
+      "Kommentaren <strong>Hold merge</strong> holder en sak utenfor Ferdig til noen kommenterer <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "Hva ordene betyr",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "Agenten som leder utviklingsarbeidet. Du oppretter den, og du kan gi den et hvilket som helst navn."
+      },
+      {
+        "term": "Kontroll (Eval)",
+        "meaning": "Et krav på en sak som viser om resultatet er riktig."
+      },
+      {
+        "term": "Arbeidsflyt",
+        "meaning": "Stegene en sak går gjennom, og hvem som avgjør på hvert av dem."
+      },
+      {
+        "term": "Kjøring",
+        "meaning": "Veien én sak tar gjennom en arbeidsflyt. Den beholder versjonen den startet med, selv om du publiserer en ny."
+      },
+      {
+        "term": "Skriver, gjennomgang og tester",
+        "meaning": "Kodeøkter med én jobb hver. Testeren må ikke være økten som skrev endringen."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "En egen arbeidskopi av et repository, slik at flere saker kan jobbes med samtidig på samme datamaskin."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Appen som kobler en av dine egne datamaskiner til Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "En valgfri byggtjeneste som fordeler bygg og tester over dine egne maskiner."
+      }
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "Hvert team har sine egne prosjekter, arbeidsflyter, modellpreferanser og datamaskiner. Ingenting deles mellom team med mindre noen deler det.",
+      "Hvem som kan slå sammen, styres av repositoryets regler og leveranseinstruksene du gir CTO-en. Nessie går ikke utenom grenbeskyttelsen.",
+      "Sjekken i staging sammenligner versjonen staging melder med den som godkjennes. Den krever en staging-adresse i arbeidsområdets leveranseregler; fjern steget hvis du ikke har et staging-miljø.",
+      "Hvis en sjekk i drift mislykkes etter en utgivelse, går saken tilbake til <strong>Pågår</strong> med årsaken. Etter en ny utgivelse velger du <strong>Sjekk igjen</strong>.",
+      "Arbeidsflyter kjører i den skybaserte Nessie-tjenesten. Du installerer bare Nessie Computer-appen på maskinene dine. Å kjøre selve Nessie-plattformen på egen infrastruktur er en egen avtale for bedrifter."
+    ]
+  }
+}

@@ -78,6 +78,21 @@
       "Kysy “mitä olet ajastanut?” tarkistaaksesi tallennetun tekstin ja seuraavan toimituksen. Aikataulut näkyvät myös agentin käynnistimissä. Jos haluat muuttaa tarkan viestin sanamuotoa, pyydä agenttia peruuttamaan se ja tallentamaan korvaavan viestin."
     ]
   },
+  "watches": {
+    "title": "Saa tieto, kun jotain saapuu",
+    "steps": [
+      "Keskustelussa <strong>Personal Assistant</strong>-avustajallesi pyydä sitä ilmoittamaan, kun jotain saapuu. Esimerkiksi: ”Kerro minulle, kun Montage vastaa DDR5-näytteistä, ja käännä se englanniksi.”",
+      "Kerro, keneltä viesti tulee tai mihin ketjuun se vastaa. Avustajasi selvittää osoitteen, koko verkkotunnuksen kuten @montage-tech.cn, sähköpostiketjun tai Slack-kanavan. Jos sinulla on useita tilejä, se kysyy, minkä tilin viestejä seurataan.",
+      "Avustaja vahvistaa seurannan ja linkittää sen. Kun vastaava sähköposti tai Slack-viesti saapuu, avustaja herää samaan keskusteluun, lukee viestin ja tekee pyytämäsi. Jos viesti ei ole se, mitä odotit, avustaja ei sano mitään ja jatkaa seurantaa."
+    ],
+    "items": [
+      "<strong>Mitä se voi seurata</strong> — Gmail-, Outlook- ja IMAP-tilit sekä Slack, jotka yhdistit kohdassa <strong>Yhdistetyt tilit</strong>. Nessien huoneita ja asiakaskanavia ei voi vielä seurata.",
+      "<strong>Muut viestit eivät maksa mitään</strong> — Nessie vertaa tilin, ketjun ja lähettäjän itse. Avustajasi käynnistyy vain, kun vastaava viesti saapuu.",
+      "<strong>Milloin se päättyy</strong> — kun avustajasi on kertonut sinulle odottamastasi viestistä, ellet pyydä kertomaan jokaisesta. Se päättyy myös 30 päivän kuluttua tai antamaasi aikaan asti, enintään 90 päivää. Jos mitään ei saapunut, avustaja kertoo sen.",
+      "<strong>Seurataan</strong>, <strong>Saapunut</strong>, <strong>Päättynyt</strong> — seurannan tila triggerin sivulla ja avustajasi <strong>Triggerit</strong>-välilehdellä. Kysy avustajaltasi, mitä se seuraa, tai pyydä sitä lopettamaan seuranta.",
+      "Jos avustajasi lukee jo tilin postilaatikkoa puolestasi, se kuulee jokaisesta uudesta sähköpostista siellä, joten sille tilille ei aseteta erillistä seurantaa."
+    ]
+  },
   "manage": {
     "title": "Suorita, keskeytä tai korjaa trigger",
     "items": [

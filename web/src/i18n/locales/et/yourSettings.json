@@ -25,7 +25,8 @@
       "items": [
         "Ava <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong>, et valida oma kontole <strong>Theme</strong>.",
         "Valikus <strong>Styles</strong> vali <strong>Text size</strong> või <strong>Navigation style</strong>. <strong>Classic</strong> loetleb agendi vestlused vestluse kõrval. <strong>Tree</strong> loetleb need vasakpoolses menüüs agendi all ja avab dokumendid puuna.",
-        "Kui rakendus seda toetab, muuda jaotises <strong>Styles</strong> <strong>App icon</strong>-i."
+        "Kui rakendus seda toetab, muuda jaotises <strong>Styles</strong> <strong>App icon</strong>-i.",
+        "Nessie keele muutmiseks ava kontomenüü ja vali <strong>Language</strong>."
       ],
       "after": [
         "<strong>Agent portraits</strong> näitab meeskonna portree seadeid. Organisatsiooni omanikud ja administraatorid saavad neid meeskonna jaoks muuta."

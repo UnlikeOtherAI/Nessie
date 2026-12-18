@@ -25,7 +25,7 @@
     "title": "Què és T3 Code",
     "intro": "T3 Code és una aplicació de codi obert que executa agents de programació com Claude Code i Codex a la màquina del mateix desenvolupador. Cada feina s’executa com un fil: una conversa amb un agent de programació en una carpeta de projecte. T3 Code té aplicacions d’escriptori, web i mòbil, de manera que un desenvolupador pot seguir i respondre els seus fils des de qualsevol lloc.",
     "items": [
-      "Si T3 Code demana una resposta en un fil que Nessie ha iniciat per a un tiquet, Nessie avisa l’agent. Respon a T3 Code.",
+      "L’agent CTO revisa la feina quan acaba un torn o després d’almenys 15 minuts d’inactivitat. Pot respondre les preguntes tècniques que resolen les instruccions. Gestiona les aprovacions i introdueix les dades secretes a T3 Code.",
       "<strong>Cada desenvolupador l’instal·la i hi inicia la sessió pel seu compte.</strong> Nessie no instal·la T3 Code, no en conté res ni el substitueix.",
       "<strong>Nessie s’hi connecta des de fora, com a aplicació</strong>, i només quan el desenvolupador ho decideix. El desenvolupador aprova la connexió a T3 Code i la pot revocar allà.",
       "<strong>Un fil que Nessie inicia per a un tiquet és un fil normal de T3 Code.</strong> Apareix a les aplicacions de T3 Code al costat dels altres fils del desenvolupador.",

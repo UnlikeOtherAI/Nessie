@@ -49,7 +49,7 @@
       "Hvis siden sier at Nessie ikke kan bekrefte at du fortsatt eier den, velg <strong>Bekreft at den er min</strong>."
     ],
     "after": [
-      "En datamaskin koblet til før desember 2026 trenger dette én gang. Det samme gjelder enhver datamaskin etter at du har logget ut overalt eller endret passord eller tofaktorinnlogging. Bare du, som eier, ser knappen."
+      "Når du logger på et team eller økten din fornyes, fornyer Nessie automatisk tilgangen til teamets datamaskiner som nylig har vært aktive. Hvis det mislykkes, ser bare eieren knappen."
     ]
   },
   "operations": {

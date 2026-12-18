@@ -129,7 +129,8 @@
     "cloneAgent": "Crear una copia propia",
     "viewAgent": "Ver detalles del agente",
     "you": "tú",
-    "user": "usuario"
+    "user": "usuario",
+    "guest": "invitado"
   },
   "messageActions": {
     "copyLink": "Copiar enlace al mensaje",
@@ -696,6 +697,27 @@
           "review_required": "La respuesta necesita revisión. Pida a un administrador de la cuenta que la revise en la actividad del cliente.",
           "stopped": "La respuesta no se ha enviado. Pida a un administrador de la cuenta que revise la actividad del cliente; su respuesta compartida está guardada."
         }
+      },
+      "nessieSupport": {
+        "agentFallback": "El agente",
+        "reporterFallback": "Alguien",
+        "question": "¿Quieres que informe de esto al equipo de Nessie para que lo arregle?",
+        "yes": "Sí, informar",
+        "notNow": "Ahora no",
+        "writeTitle": "Informe para Nessie Support",
+        "draftLabel": "{{agent}} lo ha escrito por ti. Cambia lo que quieras.",
+        "sentWith": "Se envía con él: tu nombre, correo electrónico, equipo y empresa, el nombre de {{agent}}, y tu dispositivo y versión de Nessie. Nessie Support los guarda para responderte. No pueden ver este chat y nadie más aquí ve este informe.",
+        "send": "Enviar",
+        "dontSend": "No enviar",
+        "sentTitle": "Informado a Nessie Support",
+        "sentPill": "Enviado",
+        "repliedPill": "Han respondido",
+        "open": "Abrir Nessie Support",
+        "readReply": "Leer la respuesta",
+        "replyPromise": "Responderán lo antes posible, en tus mensajes directos.",
+        "declined": "No se ha informado. Pídeselo a {{agent}} si cambias de idea.",
+        "mateAsked": "{{agent}} preguntó a {{reporter}} si informar de esto al equipo de Nessie.",
+        "mateReported": "{{reporter}} informó de esto a Nessie Support."
       }
     },
     "documentTarget": {
@@ -1481,5 +1503,6 @@
       "note": "{{agent}} leerá esto en su siguiente paso · se guarda en su proceso de pensamiento",
       "notRead": "{{agent}} no leyó esto"
     }
-  }
+  },
+  "guestAgentsNotice": "Los agentes todavía no responden a los invitados. Las personas de esta sala ven tus mensajes."
 }

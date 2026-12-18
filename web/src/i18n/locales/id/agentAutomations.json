@@ -78,6 +78,21 @@
       "Tanyakan “apa yang sudah Anda jadwalkan?” untuk memeriksa teks yang tersimpan dan pengiriman berikutnya. Jadwal juga muncul di bagian pemicu agen. Untuk mengubah kata-kata pesan yang tepat, minta agen membatalkannya lalu menyimpan penggantinya."
     ]
   },
+  "watches": {
+    "title": "Dapatkan pemberitahuan saat sesuatu tiba",
+    "steps": [
+      "Dalam percakapan <strong>Asisten Pribadi</strong> Anda, minta agar Anda diberi tahu saat sesuatu tiba. Misalnya: “Beri tahu saya saat Montage membalas tentang sampel DDR5, dan terjemahkan ke bahasa Inggris.”",
+      "Sebutkan dari siapa pesan itu akan datang atau utas mana yang dibalasnya. Asisten Anda akan menentukan alamatnya, seluruh domain seperti @montage-tech.cn, utas email, atau kanal Slack. Jika Anda memiliki lebih dari satu akun, asisten akan bertanya akun mana yang harus dipantau.",
+      "Asisten Anda mengonfirmasi pemantauan dan menautkannya. Saat email atau pesan Slack yang cocok tiba, asisten akan aktif kembali dalam percakapan yang sama, membaca pesan itu, dan melakukan yang Anda minta. Jika pesan itu bukan yang Anda tunggu, asisten tidak akan berkata apa-apa dan tetap memantau."
+    ],
+    "items": [
+      "<strong>Apa yang dapat dipantau</strong> — akun Gmail, Outlook, dan IMAP serta Slack yang Anda hubungkan di <strong>Akun terhubung</strong>. Ruang Nessie dan kanal pelanggan belum dapat dipantau.",
+      "<strong>Pesan lain tidak dikenai biaya</strong> — Nessie sendiri membandingkan akun, utas, dan pengirim. Asisten Anda hanya berjalan saat pesan yang cocok tiba.",
+      "<strong>Kapan berakhir</strong> — setelah asisten Anda memberi tahu Anda tentang pesan yang Anda tunggu, kecuali Anda meminta untuk diberi tahu tentang setiap pesan. Pemantauan juga berakhir setelah 30 hari, atau setelah waktu yang Anda tentukan, hingga 90 hari. Jika tidak ada pesan yang tiba, asisten Anda akan memberi tahu Anda.",
+      "<strong>Menunggu</strong>, <strong>Tiba</strong>, <strong>Selesai</strong> — status pemantauan pada halaman pemicunya dan pada tab <strong>Pemicu</strong> asisten Anda. Tanyakan kepada asisten apa yang sedang dipantau, atau minta asisten menghentikan pemantauan.",
+      "Jika asisten Anda sudah membaca kotak masuk sebuah akun untuk Anda, asisten akan mendengar tentang setiap email baru di sana, sehingga tidak perlu menyiapkan pemantauan terpisah untuk akun tersebut."
+    ]
+  },
   "manage": {
     "title": "Jalankan, jeda, atau perbaiki pemicu",
     "items": [

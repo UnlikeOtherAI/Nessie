@@ -8,6 +8,19 @@ so it never published inventory and repeated claims eventually hit rate limits.
 The historical socket refusal was not logged; registry and source evidence
 establish the conflict without attributing an unobserved response to a host.
 
+## Connection recovery
+
+Before returning a local model host to a signed Computer in a UOA organisation,
+check that the pairing still references a live owner proof. If the proof is
+missing, expired or revoked, return `LOCAL_OWNER_CONFIRMATION_REQUIRED`.
+The owner can choose **Confirm** in Computers. This check precedes the
+challenge exchange. Each publication still requires live authority.
+
+A refused resource report does not invalidate a WebSocket. Retry publication
+on that connection. A transport drop reconnects the same host with backoff.
+Only a rejected host or replaced parent needs a new registration. Challenge
+limits protect connection setup and do not schedule agent work.
+
 ## Authority and storage
 
 Keep every existing physical resource ID, key, admission, fence and capacity.

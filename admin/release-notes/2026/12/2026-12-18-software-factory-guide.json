@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "See what a Software Factory does for your dev team",
+  "changes": [
+    "A new Software Factory page on nessie.works explains how a CTO agent and its team take over most of a development team’s work while your developers decide how to solve problems and teach the agents. It replaces the Software development page, and old links still work.",
+    "A new guide in the documentation walks through the setup step by step: connecting the repository and Sentry, writing Evals, setting up the workflow, and choosing computers and models.",
+    "The Boards guide now explains when a workflow cannot move a ticket to Done because an Eval is still unticked."
+  ]
+}

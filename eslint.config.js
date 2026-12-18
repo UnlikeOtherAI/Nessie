@@ -537,10 +537,11 @@ export default [
     },
   },
   {
-    // Every React tree in the repo: admin's app and its node:test suite, plus
-    // the shared sign-in surface. packages/client-core is deliberately absent —
-    // it is framework-free (no hook, no JSX) and registering the plugin there
-    // would claim a React dependency it does not have.
+    // Every React tree in the repo: admin's app and its node:test suite, the
+    // shared sign-in surface, and the React Native half of the mobile design
+    // system. packages/client-core is deliberately absent — it is
+    // framework-free (no hook, no JSX) and registering the plugin there would
+    // claim a React dependency it does not have.
     files: [
       'admin/src/**/*.ts',
       'admin/src/**/*.tsx',
@@ -548,6 +549,8 @@ export default [
       'admin/test/**/*.tsx',
       'packages/sign-in-surface/src/**/*.ts',
       'packages/sign-in-surface/src/**/*.tsx',
+      'packages/mobile-ui/src/**/*.ts',
+      'packages/mobile-ui/src/**/*.tsx',
     ],
     plugins: {
       'react-hooks': reactHooksPlugin,

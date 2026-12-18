@@ -1,5 +1,5 @@
 import { type Prisma, type DevThreadLink } from '@prisma/client'
-import { isTicketAudienceLineage, ticketAudienceLineage, type DevT3Client } from '@nessie/mcp-manage'
+import { isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
@@ -22,6 +22,7 @@ const actions = z.discriminatedUnion('action', [
   z.object({ ...publicId, action: z.literal('result'), itemId }).strict(),
   z.object({ ...publicId, action: z.literal('release'), itemId }).strict(),
   z.object({ ...publicId, action: z.literal('question'), itemId }).strict(),
+  z.object({ ...publicId, action: z.literal('escalate'), itemId }).strict(),
   z.object({ ...publicId, action: z.literal('decide'), itemId,
     answers: engineeringAnswers, sourceDelegationIds: specialistSourceIds }).strict(),
   z.object({ ...publicId, action: z.literal('model'), requestKey: itemId, selection: writerSelection,
@@ -130,7 +131,7 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
   }
   if (input.action === 'model') {
     const page = await client.read(link.threadId, { limit: 1 }, 50)
-    if (writer.pendingTurn || page.thread.activeRunId || page.thread.pendingRequestCount
+    if (writer.pendingTurn || t3TurnBusy(page.thread)
       || (page.thread.latestRunId ?? null) !== writer.lastRunId) throw new Error('Wait for the current T3 turn.')
     const route = await currentWriter(prisma, writer, link, routes)
     const selected = await verifyChoice(route, client, {
@@ -190,7 +191,8 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     throw new Error('This request is not an eligible engineering question.')
   }
   const page = await client.read(link.threadId, { limit: 1 }, 50)
-  if (page.thread.activeRunId !== item.runId || !page.thread.pendingRequestCount
+  if (page.thread.archived || page.thread.settled || page.thread.latestRunId !== item.runId
+    || page.thread.activeRunId !== item.runId || !page.thread.pendingRequestCount
     || !(await client.pendingQuestions(link.threadId)).includes(item.requestId)) {
     throw new Error('The original question is no longer pending.')
   }
@@ -200,6 +202,20 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     if (!ctx.consumedSources) throw new Error('Ticket writer source tracking is unavailable.')
     ctx.consumedSources.add(writerQuestionScope(item.id))
     return question
+  }
+  const scopeRead = writerQuestionScope(item.id)
+  if (!ctx.consumedSources?.list().some(source =>
+    source.scopeType === scopeRead.scopeType && source.scopeId === scopeRead.scopeId)) {
+    throw new Error('Read the pending question before deciding or escalating it.')
+  }
+  if (input.action === 'escalate') {
+    return transact(async tx => {
+      const updated = await tx.devTicketCoordination.updateMany({ where: { ...scope, id: item.id,
+        status: 'open', verdict: 'engineering', questionDigest: item.questionDigest },
+      data: { status: 'human', verdict: 'scope' } })
+      if (!updated.count) throw new Error('This decision was handled by another turn.')
+      return { status: 'human' }
+    })
   }
   if (Object.keys(input.answers).length !== question.questions.length
     || question.questions.some(q => !input.answers[q.id])) {

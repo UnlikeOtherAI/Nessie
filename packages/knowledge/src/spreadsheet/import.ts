@@ -371,7 +371,7 @@ export const stageFileConversion = async (
     select: {
       id: true, title: true, kind: true, spaceId: true, projectId: true, parentPageId: true,
       taskId: true,
-      versions: { orderBy: { versionNumber: 'desc' }, take: 1, select: { attachmentId: true } },
+      versions: { orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }], take: 1, select: { attachmentId: true } },
     },
   })
   if (!page) throw invalidRequest('Page not found', { pageId: input.pageId })

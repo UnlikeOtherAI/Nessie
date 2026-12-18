@@ -9,6 +9,7 @@ import {
   updateOrganisationMemberRole,
   withUoaOrgRosterSubjectAssertion,
 } from '../src/uoa-org-members.js'
+import { listTeamMembers } from '../src/uoa-org-roster-pages.js'
 import {
   UoaRosterIdentityError,
   UoaRosterRejectedError,
@@ -158,6 +159,37 @@ test('listOrganisationMembers reads the whole org roster with no team in the pat
     // whole point — the team roster is a different function.
     assert.ok(!calls[0]?.url.includes('/teams/'))
     assert.match(calls[0]?.authorization ?? '', /^Bearer [0-9a-f]{64}$/)
+  })
+})
+
+test('a guest of the organisation is left out of its roster unless guests are asked for', async () => {
+  await withUoaEnv(async () => {
+    const roster = { ...orgMembers, data: [
+      ...orgMembers.data.slice(0, 1),
+      { subject: 'usr_alex', identity: { displayName: 'Alex Outside' }, role: 'guest', status: 'ACTIVE' },
+    ] }
+    const members = await listOrganisationMembers(externalOrgId, {}, deps([], () => json(roster)))
+    assert.deepEqual(members.items.map((item) => item.uoaSub), ['usr_ada'])
+    const everyone = await listOrganisationMembers(externalOrgId, { includeGuests: true },
+      deps([], () => json(roster)))
+    assert.deepEqual(everyone.items.map((item) => item.uoaSub), ['usr_ada', 'usr_alex'])
+  })
+})
+
+test('a project guest on a team roster is not one of its members unless guests are asked for', async () => {
+  await withUoaEnv(async () => {
+    const calls: StubCall[] = []
+    const roster = { data: [
+      { subject: 'usr_ada', orgRole: 'owner', teamRole: 'owner', status: 'ACTIVE' },
+      { subject: 'usr_alex', orgRole: 'member', teamRole: 'guest', status: 'ACTIVE' },
+    ], meta: { hasMore: false, nextCursor: null, prevCursor: null } }
+    const team = { externalOrgId, externalTeamId: 'team_design' }
+    const members = await listTeamMembers(team, { status: 'ACTIVE' }, deps(calls, () => json(roster)))
+    assert.deepEqual(members.items.map((item) => item.uoaSub), ['usr_ada'])
+    const everyone = await listTeamMembers(team, { includeGuests: true }, deps(calls, () => json(roster)))
+    assert.deepEqual(everyone.items.map((item) => item.uoaSub), ['usr_ada', 'usr_alex'])
+    // The switch is Nessie's own: UOA is never asked for it.
+    assert.ok(calls.every((call) => !call.url.includes('include')))
   })
 })
 

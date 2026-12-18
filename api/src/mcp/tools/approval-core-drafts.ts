@@ -7,7 +7,7 @@ import { approvalPolicyAllows } from '../../services/paired-approval-decision.js
 import type { McpToolContext } from '../tool-context.js'
 import { documentViewer } from './document-access.js'
 
-/** A draft's immutable version ID is its approval ID. It needs no duplicate request row. */
+/** The active draft's ID identifies the request, and its revision identifies the reviewed bytes. */
 export const coreDraftApprovals = async (
   context: McpToolContext, actor: AuthorizedActionContext, versionId?: string,
 ) => {
@@ -41,9 +41,10 @@ export const coreDraftApprovals = async (
       if (!file.draft || (versionId && file.draft.versionId !== versionId)) continue
       const draft = await prisma.knowledgePageVersion.findUnique({
         where: { id: file.draft.versionId },
-        select: { authorId: true, body: true, sourceContentHash: true, page: { select: { projectId: true } } },
+        select: { draftRevision: true, authorId: true, body: true, sourceContentHash: true,
+          page: { select: { projectId: true } } },
       })
-      if (!draft) continue
+      if (!draft || draft.draftRevision !== (file.draft.draftRevision ?? 0)) continue
       const target = { projectId: draft.page.projectId, agentId: agent.id, channelId: null }
       if (!await approvalPolicyAllows(prisma, actor, target, 'read')) continue
       const documentActor = { ...actor, tenant: { ...actor.tenant, projectId: parseProjectId(target.projectId) },

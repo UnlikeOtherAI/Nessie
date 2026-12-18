@@ -10,7 +10,7 @@ installK08CallSite()
 const root = process.env.K08_RECEIPT_ROOT
 const activeFile = join(root, 'r23-active.json')
 const packets = new WeakMap()
-const memoryHeading = /^(?:Relevant long-term memories:|Procedures that may apply:|How the person asking wants to be treated:|Learned memories:)/u
+const memoryHeading = /^(?:Relevant long-term memories:|Procedures that may apply:|How the person asking wants to be treated:|The person asking told you how they want to be answered\.|Learned memories:)/u
 const write = row => appendFileSync(join(root, 'r23-wire.ndjson'), JSON.stringify({ at: Date.now(), ...row }) + '\n')
 
 subscribe('undici:request:create', ({ request }) => {

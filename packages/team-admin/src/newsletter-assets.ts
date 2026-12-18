@@ -23,7 +23,7 @@ export type NewsletterPictureSource = {
   mime: string
   /** The Documents page a Picture block names. */
   pageId: string
-  /** The page's version the bytes are: a new version of the file is a new copy. */
+  /** Identifies the exact file revision copied for the send. */
   sourceKey: string
 }
 
@@ -52,13 +52,15 @@ const picturesInFolder = async (
     },
     select: {
       id: true,
-      versions: { orderBy: { versionNumber: 'desc' }, select: { attachmentId: true, id: true }, take: 1 },
+      versions: { orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }],
+        select: { attachmentId: true, id: true, draftRevision: true }, take: 1 },
     },
   })
   const current = rows.flatMap((page) => {
     const version = page.versions[0]
     return version?.attachmentId
-      ? [{ attachmentId: version.attachmentId, pageId: page.id, versionId: version.id }]
+      ? [{ attachmentId: version.attachmentId, pageId: page.id,
+        versionId: version.id, draftRevision: version.draftRevision }]
       : []
   })
   const attachments = new Map((await db.attachment.findMany({
@@ -72,7 +74,8 @@ const picturesInFolder = async (
       attachmentId: entry.attachmentId,
       mime,
       pageId: entry.pageId,
-      sourceKey: `page:${entry.pageId}:${entry.versionId}`,
+      sourceKey: `page:${entry.pageId}:${entry.versionId}`
+        + (entry.draftRevision ? `:draft:${entry.draftRevision}` : ''),
     }]
   })
 }

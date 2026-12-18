@@ -94,7 +94,7 @@
       ],
       "items": [
         "A saját ügynököd Dokumentumok részében a szervezeted jóváhagyási szabályai szerint tehetsz közzé hagyományos dokumentumokat. A beszélgetésben nyisd meg a jóváhagyási kártyát, és nézd meg, közzétették-e az átnézett verziót. Ha a dokumentum megváltozott, vagy a hozzáférésed megszűnt, a kártya elmagyarázza, miért állt le a közzététel. Mielőtt új átnézést kérnél, ellenőrizd a dokumentumot és a hozzáférésedet.",
-        "<strong>Piszkozatok.</strong> A <strong>Piszkozat</strong> jelöléssel ellátott dokumentum még nincs közzétéve. A keresés csak közzététel után találja meg.",
+        "<strong>Piszkozatok.</strong> A <strong>Piszkozat</strong> jelöléssel ellátott dokumentum még nincs közzétéve. A keresés csak közzététel után találja meg. A módosítások a közzétételig ugyanabba a piszkozatba kerülnek.",
         "<strong>Címkék.</strong> A szöveg alatt írjon címkéket; vessző vagy szóköz mindegyiket olyan címkévé alakítja, amellyel dokumentumokat lehet keresni.",
         "<strong>Hivatkozások dokumentumok között.</strong> Írja be a <strong>[[</strong> jelet és egy cím kezdetét, hogy másik dokumentumra hivatkozzon. Ha az még nem létezik, a Nessie felajánlja a létrehozását. A dokumentum az <strong>Erre hivatkozik</strong> alatt sorolja fel azokat a dokumentumokat, amelyek hivatkoznak rá.",
         "<strong>Mellékletek.</strong> A dokumentum alján lévő <strong>Melléklet hozzáadása</strong> gomb fájlt csatol hozzá anélkül, hogy a mappába tenné.",
@@ -128,10 +128,11 @@
       "text": [
         "Tölts fel önálló HTML-fájlt, ha már van egy megtervezett oldalad. Válassz drótvázat, ha több, közös komponenseket használó oldalt szeretnél vázolni; ezek oldalai YAML-formátumban készülnek. Egy ügynök mindkettőt szerkesztheti helyetted.",
         "A Dokumentumok beágyazott előnézetben jeleníti meg a HTML-makettet és a drótvázakat. Egy HTML-fájlnak három nézete van: a <strong>Preview</strong> megmutatja az oldalt, a <strong>Code</strong> a HTML-kódját mutatja szerkesztőben, a <strong>Side by side</strong> pedig mindkettőt, és az oldal frissül, ahogy gépel. Válassza a <strong>Phone</strong> lehetőséget, hogy az oldalt telefonos szélességben lássa.",
-        "Ha a szöveget a kód érintése nélkül szeretné megváltoztatni, nyomja meg az <strong>Edit text</strong> gombot a Preview nézetben, és írjon közvetlenül az oldalon. Ami megváltozik, az oldalon vagy a kódban, mentésre kerül, ahogy halad, a fájl bezárása pedig lezárja az adott verziót. A JavaScript kikapcsolva marad, amíg be nem kapcsolja az <strong>Interactive preview</strong> lehetőséget, amely egy önálló HTML-fájlt futtat, így kipróbálhatja a vezérlőelemeit.",
-        "Ha azt szeretnéd, hogy egy ügynök módosítsa az oldalt, írd meg, mit szeretnél, az oldal melletti csevegőben. Széles képernyőn a csevegő balra nyitva van; a <strong>Chat</strong> elrejti vagy megjeleníti. A beszélgetés csak a tiéd. Az ügynök minden módosítást új verzióként ment el, és mindenki, aki meg tudja nyitni a fájlt, látja.",
-        "Ha mások is megnyitották a fájlt, képük megjelenik a fölötte lévő sávban, a nevükkel együtt annak, aki éppen szerkeszti, az ügynököt is beleértve. Változtatásaik mentés közben jelennek meg. Ha ketten egyszerre gépelnek, mindkét változtatás megmarad; ha ugyanazokat a szavakat módosították, a saját változtatás marad érvényben, a másik pedig a verziótörténetben marad meg.",
-        "Meglévő makett frissítéséhez válaszd a fájl menüjében a(z) <strong>Upload new version…</strong> lehetőséget, majd jelöld ki a módosított HTML-fájlt. A hivatkozás és a verzióelőzmények megmaradnak."
+        "Ha a szöveget a kód érintése nélkül szeretné megváltoztatni, nyomja meg az <strong>Edit text</strong> gombot a Preview nézetben, és írjon közvetlenül az oldalon. A JavaScript kikapcsolva marad, amíg be nem kapcsolja az <strong>Interactive preview</strong> lehetőséget, amely egy önálló HTML-fájlt futtat, így kipróbálhatja a vezérlőelemeit.",
+        "Ha azt szeretnéd, hogy egy ügynök módosítsa az oldalt, írd meg, mit szeretnél, az oldal melletti csevegőben. Széles képernyőn a csevegő balra nyitva van; a <strong>Chat</strong> elrejti vagy megjeleníti. A beszélgetés csak a tiéd. A módosítások a közzétételig ugyanabba a piszkozatba kerülnek.",
+        "Ha mások is megnyitották a fájlt, képük megjelenik a fölötte lévő sávban, a nevükkel együtt annak, aki éppen szerkeszti, az ügynököt is beleértve. Változtatásaik mentés közben jelennek meg.",
+        "Meglévő makett frissítéséhez válaszd a fájl menüjében a(z) <strong>Upload new version…</strong> lehetőséget, majd jelöld ki a módosított HTML-fájlt. A hivatkozás és a verzióelőzmények megmaradnak.",
+        "Ha két ember ugyanazt a részt szerkeszti, az automatikus mentés szünetel. Nézd át mindkét módosítást a kódnézetben, majd próbáld meg újra menteni."
       ]
     },
     "wireframes": {
@@ -302,7 +303,7 @@
     "agentsReview": {
       "title": "Nézze át, mit változtatott egy ügynök",
       "text": [
-        "Az ügynök által írt piszkozatot az <strong>Ügynöki piszkozat</strong> jelöli, a mappa eszköztárán pedig a <strong>Felülvizsgálatot igényel</strong> felirat látszik, a várakozó darabszámmal. Nyisson meg egyet, és nyomja meg a <strong>Módosítások átnézése</strong> gombot, hogy lássa, mi változott, a <strong>Módosítások kérése</strong> gombbal megírhatja az ügynöknek egy megjegyzésben, vagy a <strong>Közzététel</strong> gombbal közzéteheti. Minden szerkesztés, amelyet egy ügynök végez, verzió, így bármikor visszaállíthat egy korábbit."
+        "Az ügynök által írt piszkozatot az <strong>Ügynöki piszkozat</strong> jelöli, a mappa eszköztárán pedig a <strong>Felülvizsgálatot igényel</strong> felirat látszik, a várakozó darabszámmal. Nyisson meg egyet, és nyomja meg a <strong>Módosítások átnézése</strong> gombot, hogy lássa, mi változott, a <strong>Módosítások kérése</strong> gombbal megírhatja az ügynöknek egy megjegyzésben, vagy a <strong>Közzététel</strong> gombbal közzéteheti. A módosítások a közzétételig ugyanabba a piszkozatba kerülnek."
       ]
     },
     "agentsLive": {

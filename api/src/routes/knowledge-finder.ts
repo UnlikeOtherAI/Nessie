@@ -84,7 +84,7 @@ export const registerKnowledgeFinderRoutes = (
     accessPageSpace,
   } = createKnowledgeAccess(deps)
 
-  app.get('/api/v1/knowledge/root', async (request, reply) => {
+  app.get('/api/v1/knowledge/root', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // The root is a person's view of their own documents: My Documents, their
@@ -147,7 +147,7 @@ export const registerKnowledgeFinderRoutes = (
     return createApiResponse(KnowledgeRootSchema.parse(root))
   })
 
-  app.get('/api/v1/knowledge/latest', async (request, reply) => {
+  app.get('/api/v1/knowledge/latest', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeLatestQuerySchema, request.query, reply, 'query')
@@ -223,7 +223,7 @@ export const registerKnowledgeFinderRoutes = (
     return { actorContext, page, space, viewer }
   }
 
-  app.get('/api/v1/knowledge/pages/:pageId/info', async (request, reply) => {
+  app.get('/api/v1/knowledge/pages/:pageId/info', { config: { guest: true } }, async (request, reply) => {
     const loaded = await loadPageForInfo(request, reply)
     if (!loaded) return reply
     const info = await getKnowledgePageInfo(prisma, {
@@ -240,7 +240,7 @@ export const registerKnowledgeFinderRoutes = (
     return createApiResponse(KnowledgeItemInfoSchema.parse(info))
   })
 
-  app.get('/api/v1/knowledge/spaces/:spaceId/info', async (request, reply) => {
+  app.get('/api/v1/knowledge/spaces/:spaceId/info', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(SpaceParamsSchema, request.params, reply, 'params')
@@ -433,7 +433,7 @@ export const registerKnowledgeFinderRoutes = (
     return reply.code(202).send(createApiResponse({ indexing: after }))
   })
 
-  app.post('/api/v1/knowledge/projects/:projectId/documents', async (request, reply) => {
+  app.post('/api/v1/knowledge/projects/:projectId/documents', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const params = parseInput(ProjectParamsSchema, request.params, reply, 'params')

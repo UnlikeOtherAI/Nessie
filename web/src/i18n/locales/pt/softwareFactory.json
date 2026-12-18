@@ -1,0 +1,195 @@
+{
+  "intro": [
+    "Uma fábrica de software é uma equipa de desenvolvimento feita de agentes. Você diz o que quer construir. O CTO, um agente que você cria, transforma isso em tickets e entrega-os à sua própria equipa: um agente escreve o código, outro revê e um terceiro testa. Trabalham nos seus computadores e trazem-lhe um resultado para aprovar.",
+    "Em conjunto, assumem cerca de 90 % do que uma equipa de desenvolvimento faz ao longo da semana: escrever tickets, programar, rever, testar, acompanhar as validações falhadas e garantir que a correção chega mesmo ao site em produção. Um ticket deixa de esperar até que um programador tenha tempo."
+  ],
+  "flow": {
+    "label": "De um plano a código revisto",
+    "you": "Você",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plano",
+        "text": "Você descreve o trabalho."
+      },
+      {
+        "title": "Tickets",
+        "text": "O CTO escreve-os no quadro."
+      },
+      {
+        "title": "Sessão",
+        "text": "O Claude Code ou o Codex trabalha no seu computador."
+      },
+      {
+        "title": "Aprovação",
+        "text": "Responde às perguntas dele no T3 Code ou no Dev."
+      },
+      {
+        "title": "Revisão",
+        "text": "Você verifica o resultado."
+      }
+    ]
+  },
+  "people": {
+    "title": "Os seus programadores fazem o trabalho criativo",
+    "text": [
+      "A sua equipa de desenvolvimento mantém a parte que precisa de pessoas: como abordar um problema, qual é a solução certa e o que o produto deve tornar-se. Para além disso, orienta os agentes e ensina-lhes como as coisas se fazem na sua empresa.",
+      "Quando um agente se engana, um programador diz-lho em palavras simples, como diria a um colega novo. O agente retém a correção e passa a trabalhar dessa forma, para que o mesmo erro não volte a acontecer."
+    ]
+  },
+  "build": {
+    "title": "Como tudo se encaixa",
+    "text": [
+      "Seis partes formam um caminho desde uma ideia até uma versão verificada. O resto desta página mostra como as configurar."
+    ]
+  },
+  "figures": {
+    "fit": {
+      "alt": "Diagrama: você, no topo, com uma seta para Tickets. Projeto leva a Tickets, Tickets a Fluxo de trabalho e Fluxo de trabalho a Agentes. Agentes e Modelos levam ambos a Computadores, e uma seta sobe de Computadores de volta a Tickets.",
+      "caption": "As seis partes de uma fábrica de software. Os resultados voltam sempre ao ticket."
+    },
+    "loop": {
+      "alt": "Diagrama: um caminho de oito passos numerados, Ticket, Gatilho, Escrever, Compilação, Revisão, Teste, Aprovar e Verificação em produção, que termina em Concluído. Uma seta separada marcada Corrigir volta de Revisão para Escrever.",
+      "caption": "Um ticket do início ao fim. As validações que falham voltam ao redator."
+    },
+    "control": {
+      "alt": "Diagrama: você decide, depois Computadores, depois Modelos, ligados por setas. Uma linha tracejada com um ponto de interrogação leva de Modelos de volta a Você decide.",
+      "caption": "Você define os limites. Os agentes escolhem um computador e, dentro dele, um modelo, e perguntam-lhe quando uma decisão é sua."
+    },
+    "ticket": {
+      "alt": "Um ticket aberto no Nessie, Acelerar o pagamento para carrinhos grandes. Abaixo da descrição há quatro verificações, a primeira marcada. A prioridade é Alta e o ticket está na coluna Em curso.",
+      "caption": "Um ticket em que a fábrica pode trabalhar: uma alteração, um limite claro e verificações que qualquer pessoa pode confirmar."
+    },
+    "designer": {
+      "alt": "O desenhador de fluxos de trabalho com o modelo de fluxo Fábrica de software do CTO: Atribuído ao CTO leva a uma sessão do redator, depois Revisão, Pull request e CI, e Testador lado a lado, um passo As validações passaram?, uma validação de pré-produção, Revisão humana e Concluído. Linhas tracejadas levam de volta ao redator.",
+      "caption": "O modelo de fluxo Fábrica de software do CTO no desenhador de fluxos de trabalho. As linhas tracejadas são o caminho de volta para as correções."
+    },
+    "work": {
+      "alt": "A página Work do Dev: uma lista de tickets com a respetiva fase, o agente e as sessões que trabalham neles, a máquina e o pull request. Os tickets no topo precisam da sua resposta.",
+      "caption": "Dev → Work. Os tickets à espera da sua resposta aparecem primeiro."
+    },
+    "models": {
+      "alt": "Preferências de modelos no Dev: os modelos disponíveis nos computadores ligados, e uma tabela de prioridades que atribui a cada tipo de trabalho um modelo, um nível de esforço e uma nota.",
+      "caption": "Dev → Preferências de modelos. Cada tipo de trabalho tem o seu próprio modelo e esforço."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projeto.</strong> Os tickets, documentos, conversas e repositório de um produto.",
+    "<strong>Tickets.</strong> O que construir, e as verificações que dizem quando está concluído.",
+    "<strong>Fluxo de trabalho.</strong> A ordem do trabalho: o que o inicia, quem o verifica e onde para à sua espera.",
+    "<strong>Agentes.</strong> O CTO, que conduz o ticket, e as sessões de programação que ele inicia.",
+    "<strong>Modelos.</strong> Que modelo de IA faz cada tipo de trabalho, e quanto esforço gasta.",
+    "<strong>Computadores.</strong> Os Mac, PC e máquinas Linux onde o código é escrito e compilado."
+  ],
+  "what": {
+    "title": "Quem faz o quê",
+    "items": [
+      "<strong>Você</strong> decide o que se constrói, aprova o resultado e responde aos pedidos de permissão. Pode pausar qualquer parte disto.",
+      "<strong>O CTO</strong> é um agente que você cria. Transforma um plano em tickets, escolhe um computador e um modelo para cada um e acompanha o ticket até estar concluído.",
+      "<strong>As sessões de redator, revisor e testador</strong> são agentes de programação, como o Claude Code ou o Codex, iniciados pelo CTO. Cada uma tem uma única tarefa. O revisor trabalha na sua própria cópia do código e pode ser obrigado a usar uma família de modelos diferente da do redator.",
+      "<strong>O fluxo de trabalho</strong> mantém a ordem. Decide o que pode acontecer a seguir a partir de resultados registados, por isso um agente que diga «concluído» não basta."
+    ]
+  },
+  "project": {
+    "title": "1. Configurar o projeto",
+    "text": [
+      "Comece com um produto e um repositório. Um projeto pertence a uma equipa, e as outras equipas não o veem. Tudo o que a fábrica precisa depende dele."
+    ],
+    "steps": [
+      "<strong>Criar o projeto e o respetivo quadro.</strong> Um projeto novo vem com as colunas A fazer, Em curso, Revisão e Concluído. Acrescente uma coluna Bloqueado ou Testes apenas se alguém vai olhar para ela.",
+      "<strong>Ligar o repositório.</strong> Ligue o GitHub ao quadro para trazer as suas issues. Depois configure o webhook de pull request para o GitHub ou o Forgejo, para que novos commits, revisões e validações falhadas cheguem à sessão que escreveu o código.",
+      "<strong>Criar o CTO e acrescentá-lo ao canal do projeto.</strong> Descreva o trabalho em linguagem simples ao Designer de Agentes. A equipa pode então ler o que o CTO está a fazer, e falar com ele ali.",
+      "<strong>Ligar o acompanhamento de erros.</strong> Um webhook do Sentry regista cada nova issue como ticket de erro, sob o épico que escolheu para essa aplicação. Mais eventos da mesma issue não criam outro ticket.",
+      "<strong>Introduzir o endereço do site em produção.</strong> Em Verificação em produção nas definições do projeto, o Nessie fica a saber onde procurar para confirmar que uma alteração foi mesmo publicada."
+    ]
+  },
+  "tickets": {
+    "title": "2. Escrever tickets que se possam concluir",
+    "text": [
+      "Os agentes fazem o que o ticket diz. Um ticket vago dá-lhe uma resposta confiante para a pergunta errada, por isso a qualidade fica decidida sobretudo aqui. Escreva-os você mesmo, ou dê um plano ao CTO e edite o que ele redigir."
+    ],
+    "items": [
+      "<strong>Uma alteração por ticket.</strong> Diga o que deve ser diferente depois, e o que deve ficar como está. «Manter o cesto quando um pagamento for recusado. Não mudar o fornecedor de pagamentos.»",
+      "<strong>Verificações.</strong> São os critérios que decidem se funcionou: «Depois de um pagamento recusado, os artigos e as quantidades continuam lá.» Escreva o que uma pessoa veria, com uma única coisa a confirmar em cada verificação.",
+      "<strong>Prioridade e épico.</strong> Defina a prioridade, e agrupe um trabalho maior sob um épico para o seguir como um todo.",
+      "<strong>Dependências.</strong> Se a API tiver de ser concluída antes da aplicação, diga-o no plano do ticket. O segundo ramo espera até que o primeiro seja concluído, aprovado, integrado ou implementado, conforme escolher.",
+      "<strong>Responsável.</strong> Atribuir o ticket ao CTO é o que inicia o trabalho. Até lá, é apenas um plano."
+    ],
+    "after": [
+      "As verificações têm dois papéis. O testador verifica o trabalho contra elas, e mantêm o ticket aberto: um fluxo de trabalho não pode mover um ticket para Concluído enquanto uma verificação estiver por marcar, a não ser que alguém tenha permitido isso nesse passo e indicado um motivo, que o Nessie publica no ticket. As verificações que confirmam o site em produção mantêm-no aberto para toda a gente."
+    ]
+  },
+  "workflow": {
+    "title": "3. Desenhar o fluxo de trabalho",
+    "text": [
+      "O fluxo de trabalho é um diagrama que pode ler e alterar. Abra-o em <strong>Dev → Work → Fluxos de trabalho</strong> e escolha o modelo <strong>Fábrica de software do CTO</strong>. Isto é o que acontece a um ticket ao longo do percurso."
+    ],
+    "legend": [
+      "<strong>Ticket.</strong> A descrição, as verificações e as dependências são lidas quando o trabalho começa.",
+      "<strong>Gatilho.</strong> Aqui, é um ticket atribuído ao CTO. Outros fluxos podem começar a partir de um ticket novo, de uma coluna, de um evento de pull request, de um alerta de erro, de um agendamento ou de um botão.",
+      "<strong>Escrever.</strong> O CTO inicia uma sessão de programação num computador adequado. Trabalha na sua própria worktree, uma cópia separada do repositório, num ramo próprio, para que dois tickets nunca editem os mesmos ficheiros no disco.",
+      "<strong>Compilação.</strong> A alteração é publicada como pull request e as suas validações são executadas. Se a sua equipa usar o Builderella, as compilações e os testes correm no seu próprio parque de máquinas e os resultados ficam ligados ao ticket.",
+      "<strong>Revisão.</strong> Uma segunda sessão lê exatamente a versão que foi publicada. O modelo de fluxo exige um modelo de uma família diferente da do redator, porque um modelo tende a não ver os próprios erros.",
+      "<strong>Teste.</strong> Uma terceira sessão confirma as verificações na mesma versão.",
+      "<strong>Aprovar.</strong> Quando a pré-produção executa essa versão, é-lhe pedido que a aprove ou que peça alterações. O pedido chega à sua conversa privada com o seu assistente.",
+      "<strong>Verificação em produção.</strong> Depois de publicada, o Nessie compara a versão no site em produção com a que foi integrada, e executa as verificações do site em produção."
+    ],
+    "after": [
+      "Quando uma validação falha, o ticket volta ao mesmo redator com as conclusões, até três vezes. Depois disso, para e pergunta-lhe. Um novo commit anula as aprovações anteriores, porque foram dadas a outra versão.",
+      "As sessões longas também são acompanhadas. O <strong>Gestor de Entregas</strong> do modelo de fluxo observa os últimos passos da sessão do redator de 15 em 15 minutos. Se estiver parada, a andar em círculos ou fora da tarefa, o CTO é avisado. O observador não pode aprovar nem integrar nada.",
+      "Não tem de usar o percurso completo. A <strong>Correção Rápida</strong> deixa de fora o testador e a pré-produção, e a <strong>Triagem de Falhas e Correção Proativa</strong> começa a partir de um alerta de erro e abre o ticket por si."
+    ]
+  },
+  "computers": {
+    "title": "4. Escolher os computadores e os modelos",
+    "text": [
+      "O trabalho corre em máquinas que você controla. Instale o <strong>Nessie Computer</strong>, uma pequena aplicação para Mac, Windows e Linux, em cada uma e ligue-a à sua equipa. Liga-se para fora, para o Nessie, por isso não abre nada na sua rede. Esta aplicação é para o computador de uma pessoa ou de uma equipa. Alojar toda a plataforma Nessie na sua própria infraestrutura é um serviço à parte, para clientes empresariais."
+    ],
+    "legend": [
+      "<strong>Você decide.</strong> Define as horas em que uma máquina trabalha, quantas sessões corre ao mesmo tempo, que pastas e programas pode usar e que agentes a podem usar. <strong>Pause all work</strong> para uma máquina de imediato.",
+      "<strong>Computadores.</strong> Uma máquina da equipa está reservada aos tickets da equipa. O seu computador pessoal fica privado até o partilhar, e só recebe tickets da equipa enquanto o emprestar. Se um ticket precisar de um Mac, pode indicá-lo no ticket.",
+      "<strong>Modelos.</strong> A sua equipa ordena os modelos por tipo de trabalho, por exemplo um modelo forte para arquitetura, um modelo rápido para tarefas pequenas e outro diferente para revisão, cada um com o seu nível de esforço. Os agentes escolhem entre o que os seus computadores ligados oferecem realmente."
+    ],
+    "after": [
+      "As sessões de programação correm no T3 Code, a aplicação de código aberto que muitos programadores já usam, ou no próprio Nessie Computer. Usam as contas de programação com sessão iniciada nessa máquina. Pode acompanhar cada sessão no Dev, e responder-lhe a partir da secretária ou do telemóvel."
+    ]
+  },
+  "example": {
+    "title": "Um ticket, do início ao fim",
+    "text": [
+      "Eis como as partes se juntam num erro típico: voltar a tentar um pagamento recusado esvazia o cesto."
+    ],
+    "steps": [
+      "O Sentry reporta o erro, e ele aparece no quadro como um erro. Você acrescenta três verificações e atribui-o ao CTO.",
+      "O CTO verifica que o Mac do escritório está cheio e que a máquina Linux tem espaço. Inicia lá o redator, num ramo novo.",
+      "O redator corrige o erro e acrescenta um teste. O pull request abre-se e as validações passam.",
+      "O revisor, com outro modelo, verifica que atualizar a página continua a esvaziar o cesto. A conclusão volta ao redator.",
+      "A segunda versão passa a revisão, e o testador confirma nela as verificações. A pré-produção executa essa versão.",
+      "Você abre a pré-produção, experimenta e carrega em <strong>Aprovar</strong>. O pull request é integrado segundo as regras do próprio repositório.",
+      "O site em produção reporta a nova versão e a verificação em produção passa. O ticket passa para Concluído, com todo o histórico."
+    ]
+  },
+  "control": {
+    "title": "Onde continua no controlo",
+    "items": [
+      "<strong>Nada começa por acidente.</strong> Publicar um fluxo de trabalho não inicia nada. As execuções que arrancam sozinhas precisam de uma pessoa que as autorize, usam o acesso dessa pessoa e param se essa autorização for retirada.",
+      "<strong>As permissões chegam a si.</strong> Quando uma sessão quer executar algo que não tem autorização para executar, ou precisa de uma chave, pede ao proprietário do computador. Os agentes não aprovam os seus próprios pedidos.",
+      "<strong>Pode suspender uma integração.</strong> Escreva «Hold merge» num ticket e ele fica fora de Concluído até o libertar.",
+      "<strong>Pode parar o trabalho.</strong> Pause uma execução, pause uma máquina ou reatribua o ticket a si próprio. O código fica no seu ramo."
+    ]
+  },
+  "today": {
+    "title": "O que esperar hoje",
+    "items": [
+      "Você cria e descreve o CTO, e um administrador configura o primeiro fluxo de trabalho. Reserve uma tarde para o primeiro projeto e comece com um único erro pequeno.",
+      "O modelo de fluxo termina quando aprova. Acrescente um passo se o fluxo também deve mover o ticket para outra coluna.",
+      "Uma máquina que fica livre não puxa automaticamente o ticket seguinte que está à espera. O CTO inicia-o quando voltar a olhar.",
+      "Os agentes continuam a cometer erros. Boas verificações, uma revisão independente e a sua aprovação estão lá para os apanhar antes dos seus clientes."
+    ]
+  },
+  "start": {
+    "title": "Construa a sua",
+    "text": "O <guide>guia da fábrica de software</guide> apresenta cada ecrã e cada botão por ordem. Se quiser as partes uma a uma, leia sobre <boards>quadros e verificações</boards>, <dev>Dev</dev>, <automations>gatilhos</automations> e <computers>Nessie Computer</computers>.",
+    "cta": "Pedir um convite"
+  }
+}

@@ -208,7 +208,7 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
   if (!path) return
 
   input.markBooted()
-  if (isAuthGateRoute(message.path)) {
+  if (isAuthGateRoute(path)) {
     input.setTabs?.(TABS)
     input.setIndex(0)
   }

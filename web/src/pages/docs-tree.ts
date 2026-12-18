@@ -5,7 +5,8 @@
 
 import type { CopyGetter } from '../i18n/catalog'
 
-import { DOCS_CATEGORIES, pages, type DocsCategory, type Page } from './registry'
+import { DOCS_CATEGORIES, type DocsCategory, type Page } from './page'
+import { pages } from './registry'
 
 /** A top-level docs page and the pages that sit under it, in registry order. */
 export type DocsNode = { children: Page[]; page: Page }

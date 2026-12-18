@@ -207,10 +207,15 @@
       "title": "Jagatud dokumendid, millega teie agendid saavad töötada",
       "summary": "Üks koht meeskonna dokumentidele, spreadsheetidele ja failidele, kus agendid loevad ja kirjutavad teie kõrval samade juurdepääsureeglite järgi."
     },
-    "development": {
-      "navLabel": "Tarkvaraarendus",
-      "title": "Tarkvaraarendus CTO-agendi ja teie arvutitega",
-      "summary": "Agent kirjutab piletid ja arendab neid sinu masinates T3 Code'i või Nessie Computeri kaudu ning Dev jälgib iga piletit, sind vajavad eespool."
+    "softwareFactory": {
+      "navLabel": "Tarkvaratehas",
+      "title": "Tarkvaratehas",
+      "summary": "CTO-agent ja tema meeskond võtavad enda kanda umbes 90% sinu arendusmeeskonna tööst. Sinu arendajad teevad loova osa ja õpetavad agentidele, kuidas sa soovid, et asju tehtaks."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Tarkvaratehas",
+      "title": "Seadista tarkvaratehas",
+      "summary": "Ühenda projekt, piletid, töövoog, agendid, mudelid ja arvutid nii, et pilet liigub ideest kontrollitud väljalaskeni ja sina kinnitad teekonna käigus."
     },
     "developmentGuide": {
       "navLabel": "Arendus",

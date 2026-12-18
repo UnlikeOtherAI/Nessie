@@ -44,7 +44,8 @@
     "help": {
       "title": "Hulp vinden of feedback sturen",
       "text": [
-        "Zoek in de <docs>Nessie-documentatie</docs> naar stappen voor een taak. Open je accountmenu en kies <strong>Feedback sturen</strong> om een probleem te melden of verbetering voor te stellen. Vind het accountmenu op een telefoon bovenaan <strong>Kanalen</strong>."
+        "Zoek in de <docs>Nessie-documentatie</docs> naar stappen voor een taak. Open je accountmenu en kies <strong>Feedback sturen</strong> om een probleem te melden of verbetering voor te stellen. Vind het accountmenu op een telefoon bovenaan <strong>Kanalen</strong>.",
+        "Je kunt het ook elke agent in je eigen woorden vragen, bijvoorbeeld ‘Hoe voeg ik een collega toe?’. Hij zoekt de stappen op in deze documentatie en linkt naar de pagina. Zeg ‘Breng me erheen’ en hij opent de pagina voor je."
       ]
     }
   }

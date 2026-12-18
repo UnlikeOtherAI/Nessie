@@ -1,5 +1,5 @@
 import { readUoaOrgMe } from '@nessie/runtime'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import { splitUoaTeamsByRole, type UoaSessionIdentity } from '@nessie/schemas'
 
 import {
   toRosterError,
@@ -119,8 +119,12 @@ export const readUoaOrganizationRoleContext = async (
     return teamId && name && text(entry?.orgId) === resolvedOrganizationId ? [[teamId, name]] : []
   }))
   const teams = org?.teams
-  return { organizationId: resolvedOrganizationId, role, teamRoles, teamNames,
-    ...(Array.isArray(teams) && teams.every((team) => typeof team === 'string')
-      ? { teamIds: teams as string[] } : {}),
+  const listed = Array.isArray(teams) && teams.every((team) => typeof team === 'string')
+  // A team is the caller's only when the role in that exact team makes them a
+  // member. A guest's teams, and teams with no role, are never listed here.
+  const { memberTeamIds, memberTeamRoles } = splitUoaTeamsByRole(
+    listed ? teams as string[] : Object.keys(teamRoles), teamRoles)
+  return { organizationId: resolvedOrganizationId, role, teamRoles: memberTeamRoles, teamNames,
+    ...(listed ? { teamIds: memberTeamIds } : {}),
   }
 }

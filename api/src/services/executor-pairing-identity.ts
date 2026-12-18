@@ -6,7 +6,8 @@ import {
 } from '@nessie/runtime'
 import { ExecutorError, EXECUTOR_ERROR_CODES, prepareExecutorAssignmentActor,
   type PairingClaimAuthority } from '@nessie/executor-manage'
-import type { AuthorizedActionContext, ExecutorPairingOptions, UoaSessionIdentity } from '@nessie/schemas'
+import { isFullUoaRole, splitUoaTeamsByRole,
+  type AuthorizedActionContext, type ExecutorPairingOptions, type UoaSessionIdentity } from '@nessie/schemas'
 import { parseUoaTeamDirectoryPayload } from './uoa-team-directory.js'
 
 function refuse(): never {
@@ -15,6 +16,7 @@ function refuse(): never {
 }
 const LiveOrgSchema = z.object({ org: z.object({
   org_id: z.string(), org_role: z.string(), teams: z.array(z.string()),
+  team_roles: z.record(z.string(), z.string()).default({}),
 }) })
 
 /** UOA names are response-only; no directory or profile mirror is written. */
@@ -45,10 +47,13 @@ export const executorPairingAuthority = async (
     const parsed = LiveOrgSchema.safeParse(payload)
     if (!parsed.success || parsed.data.org.org_id !== organization.externalOrgId) refuse()
     const org = parsed.data.org
+    // Pairing a computer is for members: a guest's team is never offered.
+    if (!isFullUoaRole(org.org_role)) refuse()
+    const { memberTeamIds } = splitUoaTeamsByRole(org.teams, org.team_roles)
     manager = org.org_role === 'owner' || org.org_role === 'admin'
     const entries = parseUoaTeamDirectoryPayload(payload, settings.authBaseUrl)?.entries.filter((entry) =>
       entry.organizationId === organization.externalOrgId && entry.teamId === identity.teamId
-      && org.teams.includes(entry.teamId)) ?? []
+      && memberTeamIds.includes(entry.teamId)) ?? []
     organizationName = entries.find((entry) => entry.orgName)?.orgName ?? ''
     if (!organizationName) refuse()
     const references = await prisma.team.findMany({ where: {

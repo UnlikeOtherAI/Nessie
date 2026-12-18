@@ -5,7 +5,7 @@ export const syntheticId = new RegExp(`^${uuid}$`, 'u')
 const packedHeading = 'Relevant long-term memories:\n'
 const blockHeadings = ['Memory: ', 'Relevant long-term memory: ']
 export const thoughtHeading = /^(?:Memory|Relevant long-term memor(?:y|ies)):/u
-const otherMemoryHeading = /^(?:How the person asking wants to be treated:|Procedures? that may apply:|Learned memor(?:y|ies):)/u
+const otherMemoryHeading = /^(?:How the person asking wants to be treated:|The person asking told you how they want to be answered\.|Procedures? that may apply:|Learned memor(?:y|ies):)/u
 const packedLine = new RegExp(`^(.+) \\[memory (${uuid})\\]$`, 'u')
 
 const searchScopes = ['as the person asking', 'within what this conversation may read']

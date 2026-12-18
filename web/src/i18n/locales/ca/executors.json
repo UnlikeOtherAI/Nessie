@@ -49,7 +49,7 @@
       "Si la seva pàgina diu que Nessie no pot confirmar que encara n’ets el propietari, selecciona <strong>Confirma que és meu</strong>."
     ],
     "after": [
-      "Un ordinador connectat abans de desembre de 2026 necessita això una vegada. També qualsevol ordinador després de tancar la sessió a tot arreu o de canviar la contrasenya o la verificació en dos passos. Només tu, com a propietari, veus el botó."
+      "Nessie renova automàticament l’accés als ordinadors actius recentment quan inicieu sessió al seu equip o es renova la sessió. Si no ho pot fer, només el propietari veu el botó."
     ]
   },
   "operations": {

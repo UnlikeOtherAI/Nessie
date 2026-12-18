@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import { CommsContactSummarySchema } from './comms-contacts.js'
 import { CommsEndpointProviderSchema } from './comms-provider.js'
+import { NessieSupportReporterSchema } from './nessie-support.js'
 import {
   CommsContactLanguagePolicySchema,
   CommsConversationTranslationStateSchema,
@@ -295,6 +296,8 @@ export const CommsConversationDetailSchema = z.object({
       replyWindow: CommsReplyWindowSchema.default(commsReplyWindowNone),
       /** Null for email. */
       replyLimit: CommsReplyLimitSchema.nullable().default(null),
+      /** Who wrote to Nessie Support, from which team and company; null on every other channel. */
+      nessieSupport: NessieSupportReporterSchema.nullable().default(null),
     })),
     /** The conversation's contact; null when its stream reached no identity. */
     contact: CommsContactSummarySchema.nullable(),

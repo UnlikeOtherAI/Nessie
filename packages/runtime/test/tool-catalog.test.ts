@@ -7,6 +7,7 @@ import {
   ToolCatalog,
   type CatalogOperation,
 } from '../src/tool-catalog.js'
+import { WATCH_FOR_TOOL_ID } from '../src/builtin-watch-tools.js'
 
 const operation = (id: string, schema: Record<string, unknown> = { type: 'object' }): CatalogOperation => ({
   capabilityId: 'mail', capabilityLabel: 'Mail',
@@ -362,4 +363,16 @@ test('the capability-worker door is always active beside the gateway in a catalo
   assert.doesNotMatch(worker.execute({ action: 'open', capabilityId: 'mail' }).output, /capability_use/)
   catalog.dropOperations([CAPABILITY_USE_TOOL_ID])
   assert.deepEqual(catalog.snapshot().descriptors, worker.snapshot().descriptors)
+})
+
+test('watch_for is always active beside schedule_task in a catalogue that holds it', () => {
+  const catalog = new ToolCatalog([operation('schedule_task'), operation(WATCH_FOR_TOOL_ID), operation('read')])
+  assert.deepEqual(catalog.snapshot().activeIds, ['schedule_task', WATCH_FOR_TOOL_ID])
+  assert.deepEqual(JSON.parse(catalog.execute({ action: 'release', operationIds: [WATCH_FOR_TOOL_ID] }).output)
+    .released, [])
+  catalog.restore([])
+  assert.ok(catalog.isActive(WATCH_FOR_TOOL_ID), 'a resume keeps it')
+  // Every catalogue but a Personal Assistant's lacks it, and pins nothing in its place.
+  assert.deepEqual(new ToolCatalog([operation('schedule_task'), operation('read')]).snapshot().activeIds,
+    ['schedule_task'])
 })

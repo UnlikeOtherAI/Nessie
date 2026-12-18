@@ -55,7 +55,7 @@ export const solutionAreas: readonly SolutionArea[] = [
   {
     key: 'development',
     items: [
-      { href: '/development', key: 'development' },
+      { href: '/software-factory', key: 'softwareFactory' },
       { href: '/project-management', key: 'projectManagement' },
       { href: '/local-ai', key: 'localAi' },
     ],

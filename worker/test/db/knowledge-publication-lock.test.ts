@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { createNativeKnowledgeProvider, KnowledgeConflictError } from '@nessie/knowledge'
+import {
+  createNativeKnowledgeProvider, KnowledgeConflictError, KnowledgePageRevisionConflictError,
+} from '@nessie/knowledge'
 import { emailReplyFixture } from '../../../packages/team-admin/test/email-trigger-reply-fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -20,8 +22,9 @@ const observeWriter = (prisma: PrismaClient, hooks: {
   return (work: (tx: Prisma.TransactionClient) => Promise<unknown>) => target.$transaction(async tx => {
     let read = false
     return work(new Proxy(tx, { get(inner, key) {
-      if (key === '$queryRaw') return async (query: Prisma.Sql) => {
-        const statement = query.sql.replace(/\s+/g, ' ').trim()
+      if (key === '$queryRaw') return async (query: Prisma.Sql | TemplateStringsArray, ...values: unknown[]) => {
+        if (Array.isArray(query)) return tx.$queryRaw(query, ...values)
+        const statement = (query as Prisma.Sql).sql.replace(/\s+/g, ' ').trim()
         const prefix = 'SELECT id FROM knowledge_pages WHERE id = ?::uuid AND organization_id = ?::uuid'
         const suffixes = [' FOR UPDATE', ' FOR NO KEY UPDATE',
           ' AND deleted_at IS NULL FOR UPDATE', ' AND deleted_at IS NULL FOR NO KEY UPDATE']
@@ -68,8 +71,9 @@ for (const first of ['amendment', 'publication'] as const) {
       title: 'Decisions', body: '<p>Published A</p>', authorId: f.owner.id, authorType: 'user', createdBy: f.owner.id })
     const a = page.latestVersion!.id
     await provider.publishPage({ organizationId: f.org.id, pageId: page.id, expectedVersionId: a })
-    const b = (await provider.updatePage(page.id, { organizationId: f.org.id,
-      body: '<p>Reviewed B</p>', authorId: f.owner.id, authorType: 'user' }))!.latestVersion!.id
+    const reviewed = (await provider.updatePage(page.id, { organizationId: f.org.id,
+      body: '<p>Reviewed B</p>', authorId: f.owner.id, authorType: 'user' }))!
+    const b = reviewed.latestVersion!.id
     const entered = deferred<number>()
     const release = deferred<void>()
     const competing = deferred<number>()
@@ -82,14 +86,15 @@ for (const first of ['amendment', 'publication'] as const) {
         competing.resolve(await backendPid(tx))
       } }))
     const amend = (p: typeof provider) => p.updatePage(page.id, { organizationId: f.org.id,
-      baseVersionId: a, body: '<p>Amended A</p>', authorId: f.owner.id, authorType: 'user' })
+      baseVersionId: a, expectedRevision: reviewed.revision, body: '<p>Amended A</p>', authorId: f.owner.id, authorType: 'user' })
     const publish = (p: typeof provider) => p.publishPage({ organizationId: f.org.id,
-      pageId: page.id, expectedVersionId: b })
+      pageId: page.id, expectedVersionId: b, expectedDraftRevision: 0 })
     const winner = first === 'amendment' ? amend(held) : publish(held)
     const holderPid = await entered.promise
     const loser = first === 'amendment' ? publish(waiting) : amend(waiting)
     // Attach the refusal handler before releasing the real blocked transaction.
-    const refused = assert.rejects(loser, KnowledgeConflictError)
+    const refused = assert.rejects(loser,
+      first === 'amendment' ? KnowledgeConflictError : KnowledgePageRevisionConflictError)
     try { await assertBlockedBy(f.prisma, await competing.promise, holderPid) }
     finally { release.resolve() }
     await winner
@@ -97,7 +102,10 @@ for (const first of ['amendment', 'publication'] as const) {
     const current = (await provider.getPage(f.org.id, page.id))!
     const versions = await provider.listVersions(f.org.id, page.id)
     assert.equal(current.publishedVersionId, first === 'amendment' ? a : b)
-    assert.equal(versions.length, first === 'amendment' ? 3 : 2)
+    assert.equal(versions.length, 2)
+    assert.equal(current.latestVersion?.id, b)
+    assert.equal(current.latestVersion?.draftRevision, first === 'amendment' ? 1 : 0)
+    assert.equal(current.latestVersion?.body, first === 'amendment' ? '<p>Amended A</p>' : '<p>Reviewed B</p>')
     assert(versions.some(version => version.id === a) && versions.some(version => version.id === b))
     f.markSuccessful()
   })

@@ -172,4 +172,66 @@ precondition(ChatAvatarSpec(decoding: "/api/v1/messaging/users/user-1/avatar") =
 precondition(ChatAvatarSpec(decoding: "/api/v1/identity/team/members/%2F/avatar") == nil)
 precondition(ChatAvatarSpec(decoding: "/api/v1/identity/users/user-1/avatar?other=1") == nil)
 
+// Disk cache: display-only menu snapshot persists by team scope, strips presence & mutating actions,
+// rejects stale/corrupt snapshots, and clears completely on sign-out.
+let cacheDir = FileManager.default.temporaryDirectory
+  .appendingPathComponent("nessie-channels-cache-test-" + UUID().uuidString, isDirectory: true)
+let suiteName = "works.nessie.channels-cache-test." + UUID().uuidString
+let testDefaults = UserDefaults(suiteName: suiteName)!
+defer {
+  try? FileManager.default.removeItem(at: cacheDir)
+  testDefaults.removePersistentDomain(forName: suiteName)
+}
+let cache = ChannelsHomeCache(directory: cacheDir, defaults: testDefaults)
+let apiOrigin = "https://api.nessie.works"
+var cacheData = home()
+cacheData.presence = [me: json(#"{"userId": "\#(me)", "state": "online"}"#)]
+let liveMenu = cacheData.menu(collapsed: [], now: now)
+let snapshotA = CachedChannelsHome.from(
+  data: cacheData, menu: liveMenu,
+  scope: CachedHomeScope(endpoint: apiOrigin, userID: me, organizationID: "org-1", teamID: "team-a"),
+  now: now
+)
+precondition(snapshotA.menu.entries.allSatisfy { $0.presence == nil }, "cached entries must strip live presence dots")
+precondition(snapshotA.routes["channels#read"] == nil, "mutating mark-read actions must not be cached")
+precondition(snapshotA.routes["channel:" + sharedRoom + "#star"] == nil, "mutating star actions must not be cached")
+precondition(snapshotA.routes["channel:" + sharedRoom + "#open"] == .path("/channels/" + sharedRoom))
+precondition(snapshotA.routes["inbox:mail:connect#open"] == .web("/settings/accounts"))
+precondition(!CachedHomeRoute.path("//evil.example/channels").isValid)
+precondition(!CachedHomeRoute.web("/settings\n/evil").isValid)
+
+cache.saveSync(snapshotA)
+precondition(cache.hasLastActive(endpoint: apiOrigin, now: now))
+precondition(!cache.hasLastActive(endpoint: "https://other.nessie.works", now: now))
+let loadedA = cache.loadLastActive(endpoint: apiOrigin, now: now)
+precondition(loadedA == snapshotA, "cached Channels home must round-trip cleanly")
+let restoredMenu = loadedA!.toChannelsHomeMenu()
+precondition(restoredMenu.context.isEmpty, "cached menu has no mutating context actions until live reload")
+if case .open(.path(let restoredPath))? = restoredMenu.actions["channel:" + sharedRoom + "#open"] {
+  precondition(restoredPath == "/channels/" + sharedRoom)
+} else { preconditionFailure("restored cached menu must preserve channel open route") }
+
+// Switching teams updates last-active to team-b while retaining team-a by explicit scope.
+let snapshotB = CachedChannelsHome.from(
+  data: cacheData, menu: liveMenu,
+  scope: CachedHomeScope(endpoint: apiOrigin, userID: me, organizationID: "org-1", teamID: "team-b"),
+  now: now
+)
+cache.saveSync(snapshotB)
+precondition(cache.loadLastActive(endpoint: apiOrigin, now: now)?.teamID == "team-b")
+precondition(cache.load(endpoint: apiOrigin, userID: me, organizationID: "org-1", teamID: "team-a", now: now)?.teamID == "team-a")
+
+// Expired snapshot is discarded.
+let afterExpiry = now.addingTimeInterval(CachedChannelsHome.maxAge + 10)
+precondition(cache.loadLastActive(endpoint: apiOrigin, now: afterExpiry) == nil)
+
+// Startup chrome helpers persist synchronously and clear on sign-out.
+cache.saveSync(snapshotA)
+cache.saveStartupTheme(##"{"type":"theme","accent":"#0266fa"}"##)
+cache.saveStartupTabs(#"[{"id":"channels","path":"/channels","title":"Channels"}]"#)
+precondition(cache.readStartupTheme() != nil && cache.readStartupTabs() != nil)
+cache.clearAll()
+precondition(!cache.hasLastActive(endpoint: apiOrigin, now: now))
+precondition(cache.readStartupTheme() == nil && cache.readStartupTabs() == nil)
+
 print("channels home checks passed")

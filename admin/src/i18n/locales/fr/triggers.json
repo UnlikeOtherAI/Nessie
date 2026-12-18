@@ -1204,6 +1204,35 @@
     "boardHelp": "Les signalements arrivent sur ce tableau. Le lancement du développement nécessite une autorisation distincte.",
     "example": "Décrivez comment reproduire le problème et ce qui reste à éclaircir."
   },
+  "watch": {
+    "type": "Surveillance d’arrivée",
+    "summary": {
+      "email": "Un e-mail, surveillé jusqu’au {{date}}",
+      "emailFrom": "Un e-mail de {{from}}, surveillé jusqu’au {{date}}",
+      "slack": "Un message Slack, surveillé jusqu’au {{date}}"
+    },
+    "source": {
+      "email": "E-mail",
+      "slack": "Slack"
+    },
+    "where": {
+      "emailThread": "Réponses dans un seul fil d’e-mails",
+      "slackThread": "Réponses dans un seul fil Slack",
+      "slackConversation": "Un canal ou une conversation Slack"
+    },
+    "facts": {
+      "source": "Surveille",
+      "from": "De",
+      "where": "Où",
+      "instructions": "À son arrivée",
+      "until": "Surveillé jusqu’au",
+      "wakes": "Vous prévient"
+    },
+    "wakes": {
+      "first": "Une fois, à son arrivée",
+      "every": "À chaque arrivée"
+    }
+  },
   "circuit": {
     "paused": "En pause après 3 échecs",
     "resumeHelp": "Corrigez l’erreur, puis sélectionnez Reprendre.",

@@ -1,0 +1,195 @@
+{
+  "intro": [
+    "Tarkvaratehas on arendusmeeskond, mis koosneb agentidest. Sa ütled, mida tahad ehitada. CTO, agent, mille sa loood, muudab selle piletiteks ja annab need oma meeskonnale: üks agent kirjutab koodi, teine vaatab selle üle ja kolmas testib seda. Nad töötavad sinu arvutites ja toovad sulle tulemuse, mida kinnitada.",
+    "Koos võtavad nad enda kanda umbes 90% kogu sellest, mida arendusmeeskond nädala jooksul teeb: piletite kirjutamine, kodeerimine, ülevaatamine, testimine, ebaõnnestunud kontrollide järgimine ja veendumine, et parandus jõuab tõesti avaldatud saidile. Pilet ei oota enam, kuni arendajal aega tekib."
+  ],
+  "flow": {
+    "label": "Plaanist üle vaadatud koodini",
+    "you": "Sina",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plaan",
+        "text": "Sa kirjeldad töö."
+      },
+      {
+        "title": "Piletid",
+        "text": "CTO kirjutab need tahvlile."
+      },
+      {
+        "title": "Seanss",
+        "text": "Claude Code või Codex töötab sinu arvutis."
+      },
+      {
+        "title": "Kinnitus",
+        "text": "Vastad tema küsimustele T3 Code'is või Devis."
+      },
+      {
+        "title": "Ülevaatus",
+        "text": "Sa kontrollid tulemust."
+      }
+    ]
+  },
+  "people": {
+    "title": "Sinu arendajad teevad loovat tööd",
+    "text": [
+      "Sinu arendusmeeskond jätab endale osa, mis vajab inimesi: kuidas probleemile läheneda, milline lahendus on õige ja milliseks toode peab saama. Lisaks juhendavad nad agente ja õpetavad neile, kuidas sinu ettevõttes asju tehakse.",
+      "Kui agent midagi valesti teeb, ütleb arendaja talle lihtsate sõnadega, nagu ta ütleks uuele kolleegile. Agent jätab paranduse meelde ja töötab sellest peale nii, et sama viga ei kordu."
+    ]
+  },
+  "build": {
+    "title": "Kuidas see kokku käib",
+    "text": [
+      "Kuus osa moodustavad ühe tee ideest kontrollitud väljalaskeni. Lehe ülejäänud osa näitab, kuidas need seadistada."
+    ]
+  },
+  "figures": {
+    "fit": {
+      "alt": "Skeem: ülal sina, nool alla kohta Piletid. Projekt viib Piletiteni, Piletid Töövoogu ja Töövoog Agentideni. Agendid ja Mudelid viivad mõlemad Arvutiteni ning nool läheb Arvutitest tagasi üles Piletiteni.",
+      "caption": "Tarkvaratehase kuus osa. Tulemused jõuavad alati tagasi pileti juurde."
+    },
+    "loop": {
+      "alt": "Skeem: kaheksast nummerdatud sammust koosnev tee: Pilet, Päästik, Kirjutamine, Ehitamine, Ülevaatus, Testimine, Kinnitamine ja Live-kontroll, lõpus Valmis. Eraldi nool sildiga Paranda käib Ülevaatusest tagasi Kirjutamisse.",
+      "caption": "Üks pilet algusest lõpuni. Ebaõnnestunud kontrollid lähevad tagasi kirjutajale."
+    },
+    "control": {
+      "alt": "Skeem: Sina otsustad, siis Arvutid, siis Mudelid, nooltega ühendatud. Kriipsjoon küsimärgiga läheb Mudelitest tagasi kohta Sina otsustad.",
+      "caption": "Sina sead piirid. Agendid valivad arvuti ja selle sees mudeli ning küsivad sinult, kui otsus on sinu."
+    },
+    "ticket": {
+      "alt": "Avatud pilet Nessies, Kassa kiirendamine suurte ostukorvide jaoks. Kirjelduse all on neli kontrolli, millest esimene on märgitud. Prioriteet on Kõrge ja pilet on veerus Töös.",
+      "caption": "Pilet, millega tehas saab töötada: üks muudatus, selge piir ja kontrollid, mida igaüks saab kontrollida."
+    },
+    "designer": {
+      "alt": "Töövoo disainer malliga CTO Software Factory: Määratud CTO-le viib Kirjutaja seansini, siis kõrvuti Ülevaatus, Pull request ja CI ning Testija, samm Kas kontrollid läbiti? ja lavakeskkonna kontroll, Inimülevaatus ja Valmis. Kriipsjooned viivad tagasi kirjutajani.",
+      "caption": "CTO Software Factory mall töövoo disaineris. Kriipsjooned on parandamise tagasiteed."
+    },
+    "work": {
+      "alt": "Devi lehe Töö: pileteloend nende etapi, neid töötavate agendi ja seansside, masina ja pull requestiga. Ülemised piletid vajavad sind.",
+      "caption": "Dev → Töö. Piletid, mis ootavad sinu vastust, tulevad esimesena."
+    },
+    "models": {
+      "alt": "Mudelieelistused Devis: arvutitel saadaolevad mudelid ja prioriteeditabel, mis annab igale tööliigile mudeli, pingutustaseme ja märkme.",
+      "caption": "Dev → Mudelieelistused. Igal tööliigil on oma mudel ja pingutustase."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projekt.</strong> Ühe toote piletid, dokumendid, vestlused ja repositoorium.",
+    "<strong>Piletid.</strong> Mida ehitada ning kontrollid, mis ütlevad, millal see on valmis.",
+    "<strong>Töövoog.</strong> Töö järjekord: mis selle käivitab, kes seda kontrollib ja kus see sinu jaoks peatub.",
+    "<strong>Agendid.</strong> CTO, mis juhib piletit, ja kodeerimisseansid, mida see käivitab.",
+    "<strong>Mudelid.</strong> Milline tehisintellekti mudel teeb iga tööliiki ja kui palju pingutust see kulutab.",
+    "<strong>Arvutid.</strong> Maci-, Windowsi- ja Linuxi-arvutid, kus kood kirjutatakse ja ehitatakse."
+  ],
+  "what": {
+    "title": "Kes mida teeb",
+    "items": [
+      "<strong>Sina</strong> otsustad, mida ehitatakse, kinnitad tulemuse ja vastad loataotlustele. Võid mis tahes osa töö peatada.",
+      "<strong>CTO</strong> on agent, mille sina loood. See muudab plaani piletiteks, valib igale neist arvuti ja mudeli ning jälgib piletit kuni valmimiseni.",
+      "<strong>Kirjutaja, ülevaataja ja testija seansid</strong> on kodeerimisagendid, nagu Claude Code või Codex, mille käivitab CTO. Igal on üks ülesanne. Ülevaataja töötab oma koodikoopias ja talle võib ette kirjutada, et ta kasutab teist mudeliperekonda kui kirjutaja.",
+      "<strong>Töövoog</strong> hoiab järjekorda. See otsustab salvestatud tulemuste põhjal, mis võib järgmiseks juhtuda, nii et ei piisa sellest, et agent ütleb „valmis“."
+    ]
+  },
+  "project": {
+    "title": "1. Seadista projekt",
+    "text": [
+      "Alusta ühe toote ja ühe repositooriumiga. Projekt kuulub ühele meeskonnale ja teised meeskonnad seda ei näe. Kõik, mida tehas vajab, kuulub selle alla."
+    ],
+    "steps": [
+      "<strong>Loo projekt ja selle tahvel.</strong> Uus projekt tuleb veergudega Teha, Töös, Ülevaatus ja Valmis. Lisa veerg Blokeeritud või Testimine ainult siis, kui keegi seda vaatab.",
+      "<strong>Ühenda repositoorium.</strong> Ühenda GitHub tahvliga, et selle probleemid sisse tuua. Seejärel seadista GitHubi või Forgejo pull requesti webhook, et uued commitid, ülevaatused ja ebaõnnestunud kontrollid jõuaksid koodi kirjutanud seansini.",
+      "<strong>Loo CTO ja lisa see projekti kanalile.</strong> Kirjelda ülesannet lihtsas keeles Agendi disainerile. Meeskond saab siis lugeda, mida CTO teeb, ja sellega seal rääkida.",
+      "<strong>Ühenda vigade jälgimine.</strong> Sentry webhook registreerib iga uue probleemi veapiletina sinu valitud rakenduse epicu alla. Sama probleemi edasised sündmused ei loo uut piletit.",
+      "<strong>Sisesta avaldatud saidi aadress.</strong> Projekti seadetes jaotises Live-kontroll saab Nessie teada, kust kontrollida, et muudatus on tõeliselt avaldatud."
+    ]
+  },
+  "tickets": {
+    "title": "2. Kirjuta piletid, mida saab lõpetada",
+    "text": [
+      "Agendid teevad seda, mida pilet ütleb. Ebamäärane pilet annab kindla vastuse valele küsimusele, seega otsustatakse suur osa kvaliteedist just siin. Kirjuta need ise või anna CTO-le plaan ja muuda selle mustandit."
+    ],
+    "items": [
+      "<strong>Üks muudatus piletis.</strong> Ütle, mis peaks pärast olema teisiti ja mida mitte puudutada. „Hoia ostukorv alles, kui makse tagasi lükatakse. Ära muuda makseteenuse pakkujat.“",
+      "<strong>Kontrollid.</strong> Need otsustavad, kas töö õnnestus: „Pärast tagasilükatud makset on tooted ja kogused ikka alles.“ Kirjuta, mida inimene näeks, ja igasse kontrolli ainult üks väide.",
+      "<strong>Prioriteet ja epic.</strong> Määra prioriteet ja grupeeri suurem töö epicu alla, et seda saaks jälgida ühe tervikuna.",
+      "<strong>Sõltuvused.</strong> Kui API peab enne rakendust valmima, ütle see piletiplaanis. Teine haru ootab, kuni esimene on lõpetatud, kinnitatud, ühendatud või avaldatud, sõltuvalt sinu valikust.",
+      "<strong>Vastutaja.</strong> Pileti määramine CTO-le käivitab töö. Enne seda on pilet plaan."
+    ],
+    "after": [
+      "Kontrollid teevad kaks asja. Testija kontrollib tööd nende vastu ja need hoiavad pileti lahti: töövoog ei saa liigutada piletit veergu Valmis, kui mõni kontroll on märkimata, kui just keegi pole seda selles etapis lubanud ja põhjendanud, mida Nessie piletile postitab. Avaldatud saidi kontrollid hoiavad pileti lahti ilma eranditeta kõigi jaoks."
+    ]
+  },
+  "workflow": {
+    "title": "3. Joonista töövoog",
+    "text": [
+      "Töövoog on diagramm, mida saad lugeda ja muuta. Ava see jaotisest <strong>Dev → Töö → Töövood</strong> ja vali mall <strong>CTO Software Factory</strong>. See näitab, mis piletiga teel juhtub."
+    ],
+    "legend": [
+      "<strong>Pilet.</strong> Kirjeldus, kontrollid ja sõltuvused loetakse töö alguses.",
+      "<strong>Päästik.</strong> Siin on see CTO-le määratud pilet. Teised töövood võivad alata uuest piletist, veerust, pull requesti sündmusest, veahoiatusest, ajakavast või nupust.",
+      "<strong>Kirjutamine.</strong> CTO käivitab kodeerimisseansi sobival arvutil. See töötab oma töökoopias, st repositooriumi eraldi koopias oma harul, nii et kaks piletit ei muuda kettal samu faile.",
+      "<strong>Ehitamine.</strong> Muudatus avaldatakse pull requestina ja selle kontrollid käivitatakse. Kui sinu meeskond kasutab Builderellat, käivitatakse ehitused ja testid sinu enda masinapargil ning tulemused seotakse piletiga.",
+      "<strong>Ülevaatus.</strong> Teine seanss loeb täpselt avaldatud versiooni. Mall nõuab mudelit teisest mudeliperekonnast kui kirjutajal, sest mudel tavaliselt ei märka oma vigu.",
+      "<strong>Testimine.</strong> Kolmas seanss käib samal versioonil kontrollid läbi.",
+      "<strong>Kinnitamine.</strong> Kui lavakeskkond käitab seda versiooni, palutakse sul see kinnitada või nõuda muudatusi. Taotlus saabub sinu isiklikku vestlusse oma assistendiga.",
+      "<strong>Live-kontroll.</strong> Kui versioon on avaldatud, võrdleb Nessie avaldatud saidi versiooni ühendatud versiooniga ja käivitab live-kontrollid."
+    ],
+    "after": [
+      "Kui kontroll ebaõnnestub, läheb pilet koos leidudega samale kirjutajale tagasi, kuni kolm korda. Pärast seda peatub töö ja küsib sinult. Uus commit tühistab varasemad kinnitused, sest need anti teisele versioonile.",
+      "Pikki seansse jälgitakse samuti. Malli <strong>Tarnejuht</strong> vaatab kirjutaja seansi viimaseid samme iga 15 minuti järel. Kui seanss on kinni jäänud, ringi käib või ülesandest kõrvale kaldunud, teavitatakse CTO-d. Jälgija ei saa midagi kinnitada ega ühendada.",
+      "Tervet teed ei pea kasutama. <strong>Kiire veaparandus</strong> jätab testija ja lavakeskkonna välja ning <strong>Krahhide sorteerimine ja ennetav parandus</strong> algab veahoiatusest ja avab pileti ise."
+    ]
+  },
+  "computers": {
+    "title": "4. Vali arvutid ja mudelid",
+    "text": [
+      "Töö käib arvutitel, mida sina kontrollid. Paigalda igale arvutile <strong>Nessie Computer</strong>, väike rakendus Macile, Windowsile või Linuxile, ja ühenda see oma meeskonnaga. See ühendub Nessiega väljapoole, nii et sul pole vaja oma võrgus midagi avada. See rakendus on inimese või meeskonna enda arvuti jaoks. Kogu Nessie platvormi majutamine oma infrastruktuuril on ettevõtetele mõeldud eraldi teenus."
+    ],
+    "legend": [
+      "<strong>Sina otsustad.</strong> Määrad, mis tundidel masin töötab, mitu seanssi ta korraga käitab, milliseid kaustu ja programme ta tohib kasutada ning millised agendid teda kasutada tohivad. <strong>Peata kogu töö</strong> seiskab masina kohe.",
+      "<strong>Arvutid.</strong> Meeskonnamasin on reserveeritud meeskonna piletitele. Sinu isiklik arvuti on privaatne, kuni sa seda jagad, ja võtab meeskonna pileteid ainult siis, kui sa seda laened. Kui pilet vajab Macit, võid selle piletil märkida.",
+      "<strong>Mudelid.</strong> Sinu meeskond järjestab oma mudelid tööliigi järgi, näiteks tugev mudel arhitektuurile, kiire mudel väikestele töödele ja teine mudel ülevaatamiseks, igaühel oma pingutustase. Agendid valivad ainult sellest, mida sinu ühendatud arvutid tegelikult pakuvad."
+    ],
+    "after": [
+      "Kodeerimisseansid käivad T3 Codes, avatud lähtekoodiga rakenduses, mida paljud arendajad juba kasutavad, või Nessie Computeris endas. Need kasutavad sellel arvutil sisselogitud kodeerimiskontosid. Iga seanssi näed jaotises Dev ja saad sellele vastata oma laualt või telefonist."
+    ]
+  },
+  "example": {
+    "title": "Üks pilet algusest lõpuni",
+    "text": [
+      "Nii kohtuvad osad tavalises veaparanduses: makse uuesti proovimine pärast tagasilükkamist tühjendab ostukorvi."
+    ],
+    "steps": [
+      "Sentry teatab veast ja see ilmub tahvlile veana. Lisad kolm kontrolli ja määrad pileti CTO-le.",
+      "CTO leiab, et kontoris asuv Mac on täis ja Linuxi masinas on ruumi. See käivitab kirjutaja seal uuel harul.",
+      "Kirjutaja parandab vea ja lisab testi. Pull request avaneb ja selle kontrollid lähevad läbi.",
+      "Ülevaataja, teisel mudelil, leiab, et lehe värskendamine tühjendab ikka ostukorvi. Leid läheb tagasi kirjutajale.",
+      "Teine versioon läbib ülevaatuse ja testija käib selle versiooni kontrollid läbi. Lavakeskkond käitab seda versiooni.",
+      "Sa avad lavakeskkonna, proovid seda ja vajutad <strong>Kinnita</strong>. Pull request ühendatakse vastavalt sinu repositooriumi reeglitele.",
+      "Avaldatud sait teatab uuest versioonist ja live-kontroll läheb läbi. Pilet liigub veergu Valmis ning kogu ajalugu on piletil."
+    ]
+  },
+  "control": {
+    "title": "Kus sa jääd kontrolli alla",
+    "items": [
+      "<strong>Midagi ei käivitu juhuslikult.</strong> Töövoo avaldamine ei käivita midagi. Iseseisvalt käivituvad jooksud nõuavad inimese luba, kasutavad selle inimese õigusi ja peatuvad, kui luba tagasi võetakse.",
+      "<strong>Load tulevad sinu juurde.</strong> Kui seanss tahab käivitada midagi, mida tal ei ole lubatud, või vajab võtit, küsib see arvuti omanikult. Agendid ei kinnita oma taotlusi ise.",
+      "<strong>Ühendamist saab peatada.</strong> Kirjuta piletile „Hold merge“ ja pilet jääb veerust Valmis välja, kuni sa selle vabastad.",
+      "<strong>Töö saab peatada.</strong> Peata jooks, peata masin või määra pilet uuesti endale. Kood jääb oma harule."
+    ]
+  },
+  "today": {
+    "title": "Mida oodata täna",
+    "items": [
+      "Loot ja kirjeldad CTO ise ning administraator seadistab esimese töövoo. Planeeri esimese projekti jaoks pärastlõuna ja alusta ühe väikese veaga.",
+      "Mall lõpeb, kui kinnitad. Lisa samm, kui töövoog peaks ka piletit teise veergu liigutama.",
+      "Vabanev masin ei tõmba järgmist ootavat piletit ise endale. CTO käivitab selle, kui ta järgmine kord vaatab.",
+      "Agendid teevad ikka vigu. Head kontrollid, sõltumatu ülevaatus ja sinu kinnitus on selleks, et vead avastataks enne sinu kliente."
+    ]
+  },
+  "start": {
+    "title": "Ehita oma",
+    "text": "<guide>Tarkvaratehase juhend</guide> käib läbi iga ekraani ja nupu järjekorras. Kui soovid osi ükshaaval, loe <boards>tahvleid ja kontrolle</boards>, <dev>Devi</dev>, <automations>päästikuid</automations> ja <computers>Nessie Computerit</computers>.",
+    "cta": "Taotle kutset"
+  }
+}

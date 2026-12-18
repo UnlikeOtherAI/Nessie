@@ -25,7 +25,8 @@
       "items": [
         "Otevřete <strong>Vaše nastavení</strong> → <strong>Vzhled</strong> → <strong>Barvy</strong> a vyberte <strong>Motiv</strong> pro svůj účet.",
         "V části <strong>Styly</strong> zvolte <strong>Velikost textu</strong> nebo <strong>Styl navigace</strong>. <strong>Klasické</strong> zobrazuje konverzace agenta vedle chatu. <strong>Strom</strong> je uvádí pod agentem v levé nabídce a dokumenty otevírá jako strom.",
-        "Pokud to aplikace podporuje, změňte v části <strong>Styly</strong> <strong>Ikonu aplikace</strong>."
+        "Pokud to aplikace podporuje, změňte v části <strong>Styly</strong> <strong>Ikonu aplikace</strong>.",
+        "Jazyk Nessie změníte v nabídce účtu, kde zvolte <strong>Jazyk</strong>."
       ],
       "after": [
         "<strong>Portréty agentů</strong> zobrazují nastavení portrétů týmu. Vlastníci a administrátoři organizace je mohou pro tým měnit."

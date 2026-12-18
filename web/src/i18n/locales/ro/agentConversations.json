@@ -224,6 +224,22 @@
       "Majoritatea eșecurilor spun cine le poate remedia. Întrebați din nou după ce au fost rezolvate."
     ]
   },
+  "nessieSupport": {
+    "title": "Raportați o problemă către Nessie Support",
+    "intro": "Atunci când Nessie însuși vă dezamăgește, de exemplu o modificare pierdută sau o lucrare pe care nu o puteți finaliza, agentul o repară mai întâi sau găsește o altă cale. Dacă problema este gravă, poate apoi întreba: <strong>Doriți să raportez aceasta echipei Nessie pentru remediere?</strong> Puteți cere și oricărui agent să raporteze o problemă.",
+    "steps": [
+      "Apăsați <strong>Da, raportează</strong>. Descrierea problemei făcută de agent se deschide într-o casetă de text.",
+      "Citiți-o și modificați ce este greșit sau lipsește.",
+      "Apăsați <strong>Trimiteți</strong>. <strong>Nessie Support</strong> apare sub <strong>Directe</strong> în meniul din stânga.",
+      "Persoanele care fac Nessie vă răspund acolo cât de curând pot. Scrieți înapoi în aceeași conversație ori de câte ori mai aveți ceva de adăugat."
+    ],
+    "notes": [
+      "Doar dvs. vedeți întrebarea și raportul. Ceilalți din conversație văd doar că a fost oferit sau trimis un raport, niciodată textul lui.",
+      "Nessie Support primește raportul cu numele, e-mailul, echipa și compania dvs., numele agentului, dispozitivul dvs. și versiunea Nessie. Nu pot citi conversația din care provine raportul.",
+      "Apăsați <strong>Nu acum</strong> sau <strong>Nu trimiteți</strong> ca să nu trimiteți nimic. Cereți din nou agentului dacă vă răzgândiți.",
+      "Nemulțumirile, dorințele și întrebările nu sunt raportate. Agentul oferă asta doar atunci când Nessie vă dezamăgește serios."
+    ]
+  },
   "words": {
     "title": "Ce înseamnă cuvintele",
     "items": [

@@ -32,10 +32,11 @@ import { MemberDetailsDialog } from './MemberDetailsDialog'
 import { SupervisedConversationsDialog } from '../supervision/SupervisionDialogs'
 import type { SupervisedMember } from '../supervision/SupervisedConversationsReader'
 import { MemberInvitationDetailsDialog } from './MemberInvitationDetailsDialog'
+import { TeamGuestsPanel } from './TeamGuestsPanel'
 
 /** A list of the roster on screen: its members, its invitations, or the people switched off. */
 type RosterList = 'active' | 'pending' | 'deactivated'
-type RosterTab = 'active' | 'pending' | 'automatic' | 'organisation'
+type RosterTab = 'active' | 'pending' | 'automatic' | 'organisation' | 'guests'
 
 // A tab's own list position: its cursor and page mean nothing on another tab.
 const ROSTER_TAB_OWNED_PARAMS = ['cursor', 'direction', 'page'] as const
@@ -58,6 +59,8 @@ const PENDING_TAB = {
 const AUTOMATIC_TAB = {
   label: 'automaticMembership.title', value: 'automatic', compactLabel: 'members.access',
 } as const
+
+const GUESTS_TAB = { label: 'members.guests.title', value: 'guests', compactLabel: 'members.guests.title' } as const
 
 const ORGANISATION_TAB = {
   label: 'members.everyone', value: 'organisation', compactLabel: 'members.everyoneCompact',
@@ -146,6 +149,7 @@ export const MembersRosterPanel = ({
     ...(organisation ? ['organisation' as const] : []),
     'pending',
     'automatic',
+    ...(team ? ['guests' as const] : []),
   ]
   // A different tab is a different list, so its cursor means nothing there —
   // cleared in the same replace rather than left to point at the wrong page.
@@ -175,7 +179,11 @@ export const MembersRosterPanel = ({
   const invitations = useMemberInvitations(scope, list === 'pending', teamId)
   const current = list === null ? null : list === 'pending' ? invitations : roster
   const permissions = (current ?? roster).query.data?.data.permissions
-  const canInvite = permissions?.addMember === true && list !== null
+  const guestsTab = tab === 'guests' && team !== undefined
+  const canInvite = permissions?.addMember === true && (list !== null || guestsTab)
+  // A team's people from outside, with the projects they work in (docs/plans/2026-12-17-project-guests).
+  const canSeeGuests = Boolean(team) && me?.context.teamInterface !== 'family'
+    && (permissions?.addMember === true || tab === 'guests')
 
   // The tab exists only where it can do something: the instance flag is on and
   // this person may administer members — of the organisation, or of the team.
@@ -189,6 +197,7 @@ export const MembersRosterPanel = ({
     ...(team ? [MEMBERS_TAB] : [ORGANISATION_TAB]),
     PENDING_TAB,
     ...(canSeeAutomatic ? [AUTOMATIC_TAB] : []),
+    ...(canSeeGuests ? [GUESTS_TAB] : []),
     ...(team && organisation ? [ORGANISATION_TAB] : []),
   ].map((item) => ({ ...item, compactLabel: t(item.compactLabel), label: t(item.label) }))
   const notLinked = teamNotLinked(roster.query.error)
@@ -211,7 +220,7 @@ export const MembersRosterPanel = ({
             /> : undefined}
       actions={canInvite ? [{
         id: 'invite-member',
-        label: t('members.invitePeople'),
+        label: guestsTab ? t('members.guests.invite') : t('members.invitePeople'),
         onSelect: () => setInviteOpen(true),
         primary: true,
         priority: 1,
@@ -248,7 +257,9 @@ export const MembersRosterPanel = ({
           ) : null}
         </div>
         <section aria-labelledby={`members-tab-${tab}`} id={tabPanelId} role="tabpanel">
-          {list === null ? (
+          {guestsTab && team ? (
+            <TeamGuestsPanel canManage={permissions?.addMember === true} teamId={team.id} />
+          ) : list === null ? (
             <AutomaticMembershipRulesPanel
               highlightedRuleId={searchParams.get('automaticMembershipRule')}
               // The organisation's rules for whoever administers it; the team's own for its administrator.
@@ -349,6 +360,7 @@ export const MembersRosterPanel = ({
         </section>
       </div>
       <MemberInvitationDialog
+        initialMode={guestsTab ? 'guest' : 'existing'}
         onClose={() => setInviteOpen(false)}
         open={inviteOpen}
         scope={scope}

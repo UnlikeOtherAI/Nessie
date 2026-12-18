@@ -18,7 +18,7 @@ import type { RouteDeps } from './types.js'
 export const registerTicketHistoryRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const gate = createTaskActivityGate(deps)
 
-  app.get('/api/v1/tasks/:taskId/activity', async (request, reply) => {
+  app.get('/api/v1/tasks/:taskId/activity', { config: { guest: true } }, async (request, reply) => {
     const { taskId } = routeParams(request.params, 'taskId')
     const query = parseInput(TicketActivityQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply

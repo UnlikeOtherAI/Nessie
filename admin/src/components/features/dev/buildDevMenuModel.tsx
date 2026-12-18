@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next'
 import {
   groupExpansionId, type SidebarMenuGroup, type SidebarMenuItem, type SidebarMenuModel,
 } from '../../shared/sidebar-menu'
+import { DEEP_TEST_PATH } from '../deep-test/deep-test-paths'
 import { devTicketPath } from './work/DevWorkTable'
 import { stageReasonText, ticketKey } from './work/dev-work-words'
 
@@ -66,7 +67,7 @@ const ticketGroups = (input: DevMenuInput): SidebarMenuGroup[] => {
 }
 
 /**
- * Dev's menu: its three pages, then the tickets being developed, the ones
+ * Dev's menu: its pages, then the tickets being developed, the ones
  * waiting on the reader first. The coding sessions on the reader's computers
  * follow, added by the shared session catalog.
  */
@@ -94,6 +95,10 @@ const pages = (input: DevMenuInput): SidebarMenuItem[] => [
   { id: 'dev-failing-ci', kind: 'row', label: input.t('dashboard.ci'), leading: { icon: 'list' },
     testId: 'dev-failing-ci', to: '/dev/failing-ci',
     selection: input.currentPath === '/dev/failing-ci' ? 'current' : undefined },
+  { id: 'dev-deeptest', kind: 'row', label: input.t('nav.deepTest'), leading: { icon: 'shieldAlert' },
+    testId: 'dev-deeptest', to: DEEP_TEST_PATH,
+    selection: input.currentPath === DEEP_TEST_PATH || input.currentPath.startsWith(`${DEEP_TEST_PATH}/`)
+      ? 'current' : undefined },
   { id: 'dev-model-preferences', kind: 'row', label: input.t('modelPreferences.title'),
     leading: { icon: 'listOrdered' }, testId: 'dev-model-preferences', to: '/dev/model-preferences',
     selection: input.currentPath === '/dev/model-preferences' ? 'current' : undefined },

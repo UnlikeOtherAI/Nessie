@@ -17,7 +17,7 @@ test('the first text to arrive is shown', () => {
 test('a version somebody else saved replaces the one on screen', () => {
   const next = adoptHtmlVersion(opened, version(2))
   assert.deepEqual(next.shown, version(2))
-  assert.equal(next.passed.has('v1'), true)
+  assert.equal(adoptHtmlVersion(next, version(1)), next)
 })
 
 test('the same version arriving again changes nothing', () => {
@@ -35,5 +35,24 @@ test('a version saved after the viewer’s own still arrives', () => {
   const saved = ownHtmlVersion(opened, version(2))
   const next = adoptHtmlVersion(saved, version(3))
   assert.deepEqual(next.shown, version(3))
-  assert.deepEqual([...next.passed].sort(), ['v1', 'v2'])
+  assert.equal(adoptHtmlVersion(next, version(1)), next)
+  assert.equal(adoptHtmlVersion(next, version(2)), next)
+})
+
+test('a late save never moves the viewer behind an already displayed revision', () => {
+  const acknowledged = { ...version(1), draftRevision: 1, text: 'Own save' }
+  const remote = { ...acknowledged, draftRevision: 2, text: 'Newer remote save' }
+  const current = adoptHtmlVersion(opened, remote)
+  assert.equal(ownHtmlVersion(current, acknowledged), current)
+  assert.equal(ownHtmlVersion(current, { ...acknowledged, id: 'retained-fork' }), current)
+  assert.equal(ownHtmlVersion(adoptHtmlVersion(current, version(2)), remote).shown?.id, 'v2')
+  assert.ok(!current.passed.has('v1:2'))
+})
+
+test('an in-place edit follows the same version id and refuses stale listing data', () => {
+  const before = { ...version(1), draftRevision: 0 }
+  const after = { ...before, draftRevision: 1, text: 'Changed' }
+  const session = adoptHtmlVersion(adoptHtmlVersion(emptyHtmlSession, before), after)
+  assert.deepEqual(session.shown, after)
+  assert.equal(adoptHtmlVersion(session, before), session)
 })

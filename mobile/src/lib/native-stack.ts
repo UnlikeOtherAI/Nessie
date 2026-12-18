@@ -17,7 +17,8 @@ import type { TabDef } from './tabs'
  * translates what the page and the shell said.
  */
 export type NativeStackMessage =
-  | { t: 'reset' }
+  | { t: 'reset'; clearCached?: boolean }
+  | { t: 'cachedHome'; endpoint: string }
   | { t: 'destination'; kind: 'menu' | 'chat' | 'web'; key: string; address: string
       parent: string | null; depth: number; generation: string; clientsSplit?: boolean }
   | { t: 'list'; section: string | null }

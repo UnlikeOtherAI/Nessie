@@ -88,9 +88,20 @@ export {
   resolveKnowledgeSpaceTeamId,
   resolveOrganizationHomeTeamId,
   selectedTeamIdOf, taskSetInTeamWhere,
+  splitTeamScope,
   taskInTeamWhere,
   teamContentProjectWhere,
+  type TeamScope,
 } from './team-scope.js'
+export {
+  attachGuestReach,
+  guestReachIncludesProject,
+  guestReachOf,
+  reachOf,
+  reachTeamId,
+  type GuestReach,
+  type TeamReach,
+} from './team-reach.js'
 export { CLIENTS_ATTENTION_PAUSE_REASONS } from './user-alert-clients.js'
 export { visibleUserAlertWhere } from './user-alerts.js'
 export { isTriggerVisibleTo, privateTriggerOwnerOf, teamTriggerWhere, triggerVisibilityOf,
@@ -327,3 +338,5 @@ export { captureRunAuthorityOrigin, readRunAuthorityOrigin, validateRunExecution
 export { EXECUTOR_HEARTBEAT_FRESHNESS_MS, executorHeartbeatCutoff, executorLocalMcpObservationIsFresh } from './executor-heartbeat.js'
 export { readGrantedTicketQuestionReport, TICKET_QUESTION_REPORT_STALE } from './ticket-question-machine-report.js'
 export { INITIAL_TRIGGER_LAUNCH_REVISION, lockTriggerLaunchRevision, StaleTriggerLaunchError } from './trigger-launch-revision.js'
+
+export { updateApprovalCardsStatus } from './approval-card-status.js'

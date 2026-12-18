@@ -62,7 +62,7 @@ export const registerKnowledgeBaseRoutes = (
     return ownSpreadsheetContext
   }
 
-  app.patch('/api/v1/knowledge/pages/:pageId', { bodyLimit: 10 * 1024 * 1024 }, async (request, reply) => {
+  app.patch('/api/v1/knowledge/pages/:pageId', { bodyLimit: 10 * 1024 * 1024, config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(UpdateKnowledgePageBodySchema, request.body, reply)
@@ -109,6 +109,7 @@ export const registerKnowledgeBaseRoutes = (
     try {
       page = await provider.updatePage(pageId, {
         ...update,
+        requireObservedDraft: body.body !== undefined || body.bodyRef !== undefined,
         ...(version === undefined ? {} : { versionIntent: version ? 'version' as const : 'autosave' as const }),
         ...(ifMatch.kind === 'revision' ? { expectedRevision: ifMatch.revision } : {}),
         organizationId: actorContext.tenant.organizationId,
@@ -238,6 +239,8 @@ export const registerKnowledgeBaseRoutes = (
     try {
       page = await provider.publishPage({
         expectedVersionId: body.expectedVersionId,
+        expectedDraftRevision: body.expectedDraftRevision ?? (ifMatch.kind === 'revision'
+          || existingPage.publishedVersionId === body.expectedVersionId ? undefined : 0),
         expectedRevision,
         actorUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
         organizationId: actorContext.tenant.organizationId,
@@ -372,6 +375,13 @@ export const registerKnowledgeBaseRoutes = (
       }
     }
 
+    const ifMatch = readIfMatchRevision(request)
+    if (ifMatch.kind === 'malformed') return sendMalformedIfMatch(reply)
+    if (ifMatch.kind === 'absent' && existingPage.latestVersion
+      && existingPage.latestVersion.id !== existingPage.publishedVersionId) {
+      return sendRevisionConflict(reply, 'KNOWLEDGE_PAGE_REVISION_CONFLICT',
+        'Review the active draft before restoring a version', existingPage.revision)
+    }
     let page: KnowledgePageRecord | null
     try {
       page = await provider.restoreVersion({
@@ -381,8 +391,17 @@ export const registerKnowledgeBaseRoutes = (
         authorId: actorContext.actor.actorId,
         authorType: actorAuthorType(actorContext),
         changeComment: body.changeComment,
+        expectedRevision: ifMatch.kind === 'revision' ? ifMatch.revision : existingPage.revision,
+        releaseAttachment: attachmentId => deps.fileService.delete(
+          attachmentId, actorContext.tenant.organizationId, attributionFromActorContext(actorContext),
+          undefined, { onlyUnreferenced: true },
+        ).catch(error => request.log.warn({ err: error, attachmentId }, 'released file bytes stayed')),
       })
     } catch (error) {
+      if (error instanceof KnowledgePageRevisionConflictError) {
+        return sendRevisionConflict(reply, 'KNOWLEDGE_PAGE_REVISION_CONFLICT',
+          'This page changed since you started editing', error.currentRevision)
+      }
       return sendKnowledgeMutationError(request, reply, error, {
         code: 'KNOWLEDGE_VERSION_INVALID',
         message: 'Knowledge version could not be restored',

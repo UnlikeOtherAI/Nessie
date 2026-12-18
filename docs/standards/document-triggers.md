@@ -16,6 +16,12 @@ working, otherwise in the document's own review thread. The wake carries **no
 document text**: the agent reads the change itself, through the same gates as
 any read.
 
+A draft that predates a save trigger is retained when its first in-place edit
+would overwrite the trigger's baseline. The first review compares that exact
+revision with the revision the trigger delivers. Trigger creation and every draft
+save, including a save that forks a pinned draft, share a project lock and use
+the database clock to order the baseline and subsequent saves.
+
 ## What is shipped (T2)
 
 Everything below is enforced in code: the typed configuration and its
@@ -159,14 +165,14 @@ the row badge).
   window of its own is never left unreviewed; its key collapses into any
   window a save already opened.
 - **When the job fires** (`dispatchDocumentChange`,
-  `worker/src/control/document-trigger-dispatch.ts`) it first seals the
-  page's open version — a person's autosaves replace the version they are
-  writing until it is sealed (`packages/knowledge/src/version-collapse.ts`),
-  and sealing under the same page row lock means the version a review reads,
-  and the marker the next one starts from, is never replaced under it — then
-  reads the page's newest version (`fireOn: save`) or its published one
-  (`publish`). The
-  **marker** is the highest `toVersionNumber` among this trigger's deliveries
+  `worker/src/control/document-trigger-dispatch.ts`) it pins the exact draft revision
+  under the page lock for `fireOn: save`, or reads the immutable publication
+  for `fireOn: publish`. A subsequent edit can advance the same draft number
+  while the review keeps reading the pinned bytes. Save eligibility uses each
+  save's journaled actor, version number and draft revision. The journal records
+  the initial save when the document is created. An agent edit
+  later in the same draft cannot hide a person's earlier save. The **marker** is the
+  highest version number and draft revision among this trigger's deliveries
   for the page that moved it — delivered ones, and `agent_edits_only` skips
   (`loadMarker`); a skip for lost access, a narrower page, a
   page out of scope or a stopped ticket leaves the change owed, so the next

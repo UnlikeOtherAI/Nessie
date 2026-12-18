@@ -8,12 +8,15 @@ import {
 
 import { loadUoaSettings, type UoaSettings } from '@nessie/team-admin'
 
-import type { TeamInterface } from '@nessie/schemas'
+import { UOA_GUEST_ROLE, type TeamInterface } from '@nessie/schemas'
 
 import type { SsoTheme } from '../contracts/auth.js'
 import { readTeamHostBaseDomain } from '../lib/team-host-base-domain.js'
 import { familyNativeSignInRedirectUrl, familySignInRedirectUrl } from '../lib/family-origin.js'
 import { SIGN_IN_INTERFACE_PARAM, signInInterfaceOf, uoaUiTheme } from './uoa-sign-in-theme.js'
+
+/** UOA's default roles plus its fixed `guest` role, which a domain opts into by naming it. */
+const UOA_ROLE_VOCABULARY = ['owner', 'admin', 'member', UOA_GUEST_ROLE]
 
 export { UOA_SIGN_IN_THEMES, signInInterfaceOf } from './uoa-sign-in-theme.js'
 
@@ -216,6 +219,11 @@ export const buildConfigJwt = (
       // capability against its live role response (never a local role mirror).
       capabilities: NESSIE_UOA_ORG_CAPABILITIES,
       role_grants: NESSIE_UOA_ROLE_GRANTS,
+      // Project guests (docs/plans/2026-12-17-project-guests): naming the
+      // fixed `guest` role in both vocabularies lets an invitation admit an
+      // outside person to one team, which Nessie narrows to chosen projects.
+      org_roles: UOA_ROLE_VOCABULARY,
+      team_roles: UOA_ROLE_VOCABULARY,
     },
     // Slack-style team login: ask UOA to show the team chooser (and to
     // offer email sign-in codes) so a user picks the team they're entering.

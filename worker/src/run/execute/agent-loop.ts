@@ -35,6 +35,7 @@ import { buildClientsServiceApprovalHook, runMaySuspend } from './clients-servic
 import { buildClientsBatchApprovalHook } from './clients-batch-gate.js'
 import { authorizeToolExecution, type ToolAuthorizationDecision } from './tool-authorization.js'
 import { buildApprovalSuspensionResult, createBuiltinToolExecutor } from './builtin-runtime-context.js'
+import { holdStartupTools } from './startup-tools.js'
 import { createCatalogDispatch } from './catalog-dispatch.js'
 import { gateExplicitGoalDispatch } from './explicit-goal-dispatch.js'
 import { ExplicitGoalIntentAdmissionError } from './explicit-goal-intent.js'
@@ -88,7 +89,7 @@ export const runExecutionAgentLoop = async (
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds, signal: input.runSignal })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
-  catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
+  holdStartupTools(catalog, { liveRequester: input.liveRequester })
   // A schema-budget refusal leaves the launched operations loadable.
   const launched = launchedExecutorOperationIds(catalog, input.executorToolset.descriptors)
   if (launched.length) catalog.execute({ action: 'load', operationIds: launched })

@@ -25,7 +25,7 @@
     "title": "T3 Code nedir",
     "intro": "T3 Code, Claude Code ve Codex gibi kodlama ajanlarını geliştiricinin kendi makinesinde çalıştıran açık kaynaklı bir uygulamadır. Her iş parçası bir thread olarak yürür: tek bir proje klasöründe bir kodlama ajanıyla yapılan sohbet. T3 Code’un masaüstü, web ve telefon uygulamaları vardır; geliştirici thread’lerini her yerden izleyip yanıtlayabilir.",
     "items": [
-      "T3 Code, Nessie’nin bir iş kaydı için başlattığı konuşmada yanıt isterse Nessie aracıyı bilgilendirir. T3 Code’da yanıt verin.",
+      "CTO aracısı her turun sonunda veya en az 15 dakika boyunca etkinlik olmadığında çalışmayı kontrol eder. Yanıtı talimatlarda bulunan teknik soruları yanıtlayabilir. Onayları ve gizli bilgileri T3 Code’da kendiniz girin.",
       "<strong>Her geliştirici onu kendisi kurar ve kendisi oturum açar.</strong> Nessie T3 Code’u kurmaz, hiçbir parçasını içermez ve onun yerini almaz.",
       "<strong>Nessie ona dışarıdan, bir uygulama olarak bağlanır</strong> ve yalnızca geliştirici istediğinde. Geliştirici bağlantıyı T3 Code’da onaylar ve oradan iptal edebilir.",
       "<strong>Nessie’nin bir görev için başlattığı thread, sıradan bir T3 Code thread’idir.</strong> T3 Code’un kendi uygulamalarında geliştiricinin diğer thread’lerinin yanında görünür.",

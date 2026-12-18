@@ -91,6 +91,7 @@ const VERSION_SELECT = {
   basisScopes: { select: { scopeId: true, scopeType: true } },
   body: true,
   disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+  draftRevision: true,
   id: true,
   sourceContentHash: true,
   versionNumber: true,
@@ -122,7 +123,8 @@ export const loadReadableVersion = async (
   if (versionId === readable.page.publishedVersionId) {
     const released = await releasedPublishedPage(context.prisma, readable.page, readable.disclosureViewer)
     if (released?.publishedVersion) return { ...released.publishedVersion,
-      createdAt: new Date(released.publishedVersion.createdAt) }
+      createdAt: new Date(released.publishedVersion.createdAt),
+      draftRevision: released.publishedVersion.draftRevision ?? 0 }
   }
   if (!emailReplyKnowledgeVersionAllowed(context, version, readable.reviewedInstructionAgentIds)) {
     return { refused: ACCESS_DENIED_MESSAGE }

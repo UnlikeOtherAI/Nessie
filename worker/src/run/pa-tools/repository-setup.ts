@@ -103,11 +103,13 @@ const reconcile = async (
     if (action !== 'repair' && (previous.ticketId !== ticketId || previous.pr !== pr || previous.base !== identity.base)) {
       throw new Error('Use repair with a live ticket and pull request in this project.')
     }
+    const interrupted = previous.recoveryIds ?? pending?.interrupted
     const readback = await computer({ setup, attemptId: generation, readback: {
       actor: identity.actor, repositoryId: identity.repositoryId, triggerId: snapshot.id,
-      hookId: previous.hookId, callbackId: previous.callbackId,
+      ...(previous.hookId ? { hookId: previous.hookId } : {}),
+      ...(previous.callbackId ? { callbackId: previous.callbackId } : {}),
       plan: { action, target: pending?.target ?? previous.callbackId ?? generation,
-        interrupted: previous.recoveryIds ?? pending?.interrupted },
+        ...(interrupted ? { interrupted } : {}) },
     } }, signal).catch(() => {
       signal?.throwIfAborted()
       return { kind: 'refused', reason: 'offline' } as const
@@ -212,8 +214,9 @@ export const connectRepository = async (
         Buffer.from(secret)).toString('base64')
       const result = await computer({ setup, attemptId, sender: { triggerId: id, sealed, actor: source.actor,
         generation: source.generation, expiresAt: source.setupUntil!,
-        plan: { action: setup.action, target: source.pendingInstall!.target, interrupted: source.recoveryIds },
-        callbackId: source.callbackId,
+        plan: { action: setup.action, target: source.pendingInstall!.target,
+          ...(source.recoveryIds ? { interrupted: source.recoveryIds } : {}) },
+        ...(source.callbackId ? { callbackId: source.callbackId } : {}),
         repositoryId: source.repositoryId, ...(source.hookId ? { hookId: source.hookId } : {}) } }, signal)
       if (result.kind === 'installed' || result.kind === 'needsRepair'
         || (result.kind === 'refused' && result.reason !== 'offline')) outcome = result

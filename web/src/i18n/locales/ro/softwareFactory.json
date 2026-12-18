@@ -1,0 +1,195 @@
+{
+  "intro": [
+    "O fabrica de software este o echipă de dezvoltare formată din agenți. Spuneți ce doriți să construiți. CTO-ul, un agent pe care îl creați dumneavoastră, îl transformă în tichete și le predă propriei echipe: un agent scrie codul, un altul îl revizuiește, iar un al treilea îl testează. Lucrează pe computerele dumneavoastră și vă aduc un rezultat spre aprobare.",
+    "Împreună preiau aproximativ 90% din ceea ce face o echipă de dezvoltare în fiecare săptămână: scriu tichete, programează, revizuiesc, testează, urmăresc verificările eșuate și se asigură că remedierea ajunge chiar pe site-ul live. Un tichet nu mai așteaptă până când un dezvoltator are timp pentru el."
+  ],
+  "flow": {
+    "label": "De la un plan la cod revizuit",
+    "you": "Dvs.",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Plan",
+        "text": "Descrieți lucrarea."
+      },
+      {
+        "title": "Tichete",
+        "text": "CTO le scrie pe panou."
+      },
+      {
+        "title": "Sesiune",
+        "text": "Claude Code sau Codex lucrează pe computerul dvs."
+      },
+      {
+        "title": "Aprobare",
+        "text": "Răspundeți la întrebările lui în T3 Code sau în Dev."
+      },
+      {
+        "title": "Revizuire",
+        "text": "Verificați rezultatul."
+      }
+    ]
+  },
+  "people": {
+    "title": "Dezvoltatorii dumneavoastră fac munca creativă",
+    "text": [
+      "Echipa dumneavoastră de dezvoltare păstrează partea care cere oameni: cum abordați o problemă, care soluție este cea corectă și ce trebuie să devină produsul. Pe lângă asta, îi ghidează pe agenți și le arată cum se fac lucrurile în compania dumneavoastră.",
+      "Când un agent greșește, un dezvoltator îi spune asta în cuvinte simple, așa cum i-ar spune unui coleg nou. Agentul reține corectura și lucrează de atunci în acel fel, astfel încât aceeași greșeală să nu se mai repete."
+    ]
+  },
+  "build": {
+    "title": "Cum se leagă totul",
+    "text": [
+      "Șase părți formează un drum de la o idee până la o versiune verificată. Restul acestei pagini arată cum le configurați."
+    ]
+  },
+  "figures": {
+    "fit": {
+      "alt": "Diagramă: dumneavoastră, sus, cu o săgeată în jos către Tichete. Proiect duce la Tichete, Tichete la Flux de lucru și Flux de lucru la Agenți. Agenți și Modele duc amândouă la Computere, iar o săgeată merge de la Computere înapoi în sus, către Tichete.",
+      "caption": "Cele șase părți ale unei Fabrici de software. Rezultatele revin întotdeauna la tichet."
+    },
+    "loop": {
+      "alt": "Diagramă: un traseu de opt pași numerotați, Tichet, Trigger, Scriere, Build, Revizuire, Testare, Aprobare și Verificare live, care se termină la Gata. O săgeată separată, marcată Remediere, merge de la Revizuire înapoi la Scriere.",
+      "caption": "Un tichet de la început până la sfârșit. Controalele eșuate se întorc la cel care a scris."
+    },
+    "control": {
+      "alt": "Diagramă: Dumneavoastră decideți, apoi Computere, apoi Modele, legate prin săgeți. O linie punctată cu semnul întrebării duce de la Modele înapoi la Dumneavoastră decideți.",
+      "caption": "Dumneavoastră stabiliți limitele. Agenții aleg un computer și un model în interiorul lor și vă întreabă când o decizie vă aparține."
+    },
+    "ticket": {
+      "alt": "Un tichet deschis în Nessie, Accelerați plata pentru coșuri mari. Sub descriere sunt patru verificări, prima bifată. Prioritatea este Ridicată, iar tichetul se află în coloana În lucru.",
+      "caption": "Un tichet pe care fabrica îl poate lucra: o singură modificare, o limită clară și verificări pe care oricine le poate controla."
+    },
+    "designer": {
+      "alt": "Editorul de fluxuri de lucru cu șablonul Fabrica de software a CTO: Atribuit CTO-ului duce la o sesiune de scriere, apoi Revizuire, Pull request și CI, și Tester una lângă alta, un pas Controalele au trecut?, un control pe staging, Revizuire umană și Gata. Liniile punctate duc înapoi la sesiunea de scriere.",
+      "caption": "Șablonul Fabrica de software a CTO în editorul de fluxuri de lucru. Liniile punctate arată calea de întoarcere pentru reparații."
+    },
+    "work": {
+      "alt": "Pagina Lucru din Dev: o listă de tichete cu etapa lor, agentul și sesiunile care lucrează la ele, mașina și pull requestul. Tichetele de sus au nevoie de dumneavoastră.",
+      "caption": "Dev → Lucru. Tichetele care vă așteaptă răspunsul apar primele."
+    },
+    "models": {
+      "alt": "Preferințe modele în Dev: modelele disponibile pe computerele conectate și un tabel de priorități care dă fiecărui tip de lucru un model, un nivel de efort și o notă.",
+      "caption": "Dev → Preferințe modele. Fiecare tip de lucru are propriul model și propriul efort."
+    }
+  },
+  "fitLegend": [
+    "<strong>Proiect.</strong> Tichetele, documentele, conversațiile și depozitul unui singur produs.",
+    "<strong>Tichete.</strong> Ce trebuie construit și verificările care spun când este gata.",
+    "<strong>Flux de lucru.</strong> Ordinea lucrului: ce îl pornește, cine îl verifică și unde se oprește pentru dumneavoastră.",
+    "<strong>Agenți.</strong> CTO-ul, care conduce tichetul, și sesiunile de programare pe care le pornește.",
+    "<strong>Modele.</strong> Ce model de IA face fiecare tip de lucru și cât efort cheltuiește.",
+    "<strong>Computere.</strong> Mac-urile, PC-urile și mașinile Linux pe care se scrie și se compilează codul."
+  ],
+  "what": {
+    "title": "Cine ce face",
+    "items": [
+      "<strong>Dumneavoastră</strong> decideți ce se construiește, aprobați rezultatul și răspundeți la cererile de permisiune. Puteți pune pe pauză orice parte.",
+      "<strong>CTO-ul</strong> este un agent pe care îl creați. Transformă un plan în tichete, alege un computer și un model pentru fiecare și urmărește tichetul până se termină.",
+      "<strong>Sesiunile de scriere, revizuire și testare</strong> sunt agenți de programare precum Claude Code sau Codex, pornite de CTO. Fiecare are o singură sarcină. Revizorul lucrează în propria copie a codului și poate fi obligat să folosească o altă familie de modele decât scriitorul.",
+      "<strong>Fluxul de lucru</strong> menține ordinea. Hotărăște ce poate urma pe baza rezultatelor înregistrate, deci un agent care spune „gata” nu este suficient."
+    ]
+  },
+  "project": {
+    "title": "1. Configurați proiectul",
+    "text": [
+      "Porniți de la un produs și un depozit. Un proiect aparține unei singure echipe, iar celelalte echipe nu îl pot vedea. Tot ce are nevoie fabrica este legat de el."
+    ],
+    "steps": [
+      "<strong>Creați proiectul și panoul său.</strong> Un proiect nou vine cu coloanele De făcut, În lucru, Revizuire și Gata. Adăugați o coloană Blocat sau Testare doar dacă o va verifica cineva.",
+      "<strong>Conectați depozitul.</strong> Conectați GitHub la panou ca să importați issue-urile lui. Apoi configurați webhookul de pull request pentru GitHub sau Forgejo, ca noile commituri, revizuirile și controalele eșuate să ajungă la sesiunea care a scris codul.",
+      "<strong>Creați CTO-ul și adăugați-l în canalul proiectului.</strong> Descrieți sarcina în cuvinte simple pentru Agent Designer. Echipa poate citi astfel ce face CTO-ul și poate vorbi cu el acolo.",
+      "<strong>Conectați monitorizarea erorilor.</strong> Un webhook Sentry înregistrează fiecare problemă nouă ca tichet de bug, sub epicul ales pentru acea aplicație. Evenimentele suplimentare din aceeași problemă nu creează alt tichet.",
+      "<strong>Introduceți adresa site-ului live.</strong> Sub Verificare live, în setările proiectului, Nessie află unde să verifice că o modificare a fost chiar lansată."
+    ]
+  },
+  "tickets": {
+    "title": "2. Scrieți tichete care pot fi finalizate",
+    "text": [
+      "Agenții fac ce spune tichetul. Un tichet vag vă dă un răspuns sigur la întrebarea greșită, așa că cea mai mare parte a calității se decide aici. Scrieți-le dumneavoastră sau dați CTO-ului un plan și editați ciorna pe care o produce."
+    ],
+    "items": [
+      "<strong>O modificare pe tichet.</strong> Spuneți ce trebuie să fie diferit după aceea și ce trebuie lăsat neatins. „Păstrați coșul când o plată este refuzată. Nu schimbați furnizorul de plăți.”",
+      "<strong>Verificări.</strong> Sunt controalele care decid dacă a funcționat: „După o plată refuzată, produsele și cantitățile sunt încă acolo.” Scrieți ce ar vedea o persoană, câte un singur control pentru fiecare verificare.",
+      "<strong>Prioritate și epic.</strong> Setați prioritatea și grupați o lucrare mai mare sub un epic, ca s-o urmăriți ca pe un tot.",
+      "<strong>Dependențe.</strong> Dacă API-ul trebuie să ajungă înaintea aplicației, spuneți asta în planul tichetului. A doua ramură așteaptă până când prima ajunge la nivelul ales: Finalizată, Aprobată, Merge finalizat sau Implementată.",
+      "<strong>Responsabil.</strong> Atribuirea tichetului CTO-ului pornește lucrul. Până atunci, este doar un plan."
+    ],
+    "after": [
+      "verificările au două roluri. Testerul le folosește ca să verifice lucrarea, iar ele țin tichetul deschis: un flux de lucru nu poate muta un tichet în Gata cât timp o verificare este nebifată, decât dacă cineva a permis asta în acel pas și a dat un motiv, pe care Nessie îl postează pe tichet. verificările care controlează site-ul live țin tichetul deschis pentru toată lumea."
+    ]
+  },
+  "workflow": {
+    "title": "3. Desenați fluxul de lucru",
+    "text": [
+      "Fluxul de lucru este o diagramă pe care o puteți citi și modifica. Deschideți-l din <strong>Dev → Lucru → Fluxuri de lucru</strong> și alegeți șablonul <strong>Fabrica de software a CTO</strong>. Acesta arată ce se întâmplă cu un tichet pe parcursul său."
+    ],
+    "legend": [
+      "<strong>Tichet.</strong> Descrierea, verificările și eventualele dependențe sunt citite la pornirea lucrului.",
+      "<strong>Trigger.</strong> Aici este un tichet atribuit CTO-ului. Alte fluxuri pot porni dintr-un tichet nou, dintr-o coloană, dintr-un eveniment de pull request, dintr-o alertă de eroare, dintr-un program sau dintr-un buton.",
+      "<strong>Scriere.</strong> CTO-ul pornește o sesiune de programare pe un computer potrivit. Lucrează în propriul worktree, o copie separată a depozitului pe propria ramură, astfel încât două tichete să nu modifice niciodată aceleași fișiere de pe disc.",
+      "<strong>Build.</strong> Modificarea este publicată ca pull request, iar verificările ei rulează. Dacă echipa dumneavoastră folosește Builderella, build-urile și testele rulează pe propria flotă de mașini, iar rezultatele sunt legate de tichet.",
+      "<strong>Revizuire.</strong> O a doua sesiune citește exact versiunea publicată. Șablonul cere un model dintr-o altă familie decât cel al scriitorului, pentru că un model tinde să nu observe propriile greșeli.",
+      "<strong>Testare.</strong> O a treia sesiune rulează verificările pe aceeași versiune.",
+      "<strong>Aprobare.</strong> Când staging-ul rulează acea versiune, vi se cere să o aprobați sau să cereți modificări. Cererea ajunge în conversația dumneavoastră privată cu asistentul.",
+      "<strong>Verificare live.</strong> Odată lansată, Nessie compară versiunea de pe site-ul live cu cea îmbinată și rulează verificările live."
+    ],
+    "after": [
+      "Când o verificare eșuează, tichetul revine la același scriitor cu constatările, de până la trei ori. După aceea se oprește și vă întreabă. Un commit nou anulează aprobările anterioare, pentru că fuseseră date unei alte versiuni.",
+      "Sesiunile lungi sunt și ele supravegheate. <strong>Responsabilul de livrare</strong> din șablon verifică ultimii pași ai sesiunii scriitorului la fiecare 15 minute. Dacă s-a blocat, se învârte în cerc sau s-a abătut de la sarcină, CTO-ul este anunțat. Supraveghetorul nu poate aproba sau îmbina nimic.",
+      "Nu trebuie să parcurgeți tot traseul. <strong>Remediere rapidă</strong> lasă afară testerul și staging-ul, iar <strong>Triaj al prăbușirilor și remediere proactivă</strong> pornește de la o alertă de eroare și deschide singur tichetul."
+    ]
+  },
+  "computers": {
+    "title": "4. Alegeți computerele și modelele",
+    "text": [
+      "Lucrul rulează pe mașini pe care le controlați dumneavoastră. Instalați <strong>Nessie Computer</strong>, o aplicație mică pentru Mac, Windows și Linux, pe fiecare și conectați-o la echipă. Se conectează spre exterior, către Nessie, așa că nu trebuie să deschideți nimic în rețeaua dumneavoastră. Aceasta este aplicația pentru computerul unei persoane sau al unei echipe. Găzduirea întregii platforme Nessie pe propria infrastructură este un serviciu separat, pentru clienții enterprise."
+    ],
+    "legend": [
+      "<strong>Dumneavoastră decideți.</strong> Stabiliți orele în care lucrează o mașină, câte sesiuni rulează simultan, ce foldere și programe poate folosi și ce agenți o pot folosi. <strong>Pune pe pauză tot lucrul</strong> oprește imediat o mașină.",
+      "<strong>Computere.</strong> O mașină a echipei este rezervată tichetelor echipei. Computerul dumneavoastră personal rămâne privat până îl partajați și primește tichete ale echipei doar cât timp îl împrumutați. Dacă un tichet are nevoie de un Mac, puteți spune asta în tichet.",
+      "<strong>Modele.</strong> Echipa dumneavoastră își ordonează modelele după tipul lucrului, de exemplu unul puternic pentru arhitectură, unul rapid pentru sarcini mici și altul pentru revizuire, fiecare cu propriul nivel de efort. Agenții aleg dintre ce oferă cu adevărat computerele conectate."
+    ],
+    "after": [
+      "Sesiunile de programare rulează în T3 Code, aplicația open source pe care o folosesc deja mulți dezvoltatori, sau în Nessie Computer în sine. Folosesc conturile de programare conectate pe acea mașină. Puteți urmări fiecare sesiune în Dev și îi puteți răspunde de la birou sau de pe telefon."
+    ]
+  },
+  "example": {
+    "title": "Un tichet, de la început până la sfârșit",
+    "text": [
+      "Iată cum se îmbină părțile într-un bug tipic: reîncercarea unei plăți refuzate golește coșul."
+    ],
+    "steps": [
+      "Sentry raportează eroarea, iar ea apare pe panou ca bug. Adăugați trei verificări și atribuiți tichetul CTO-ului.",
+      "CTO-ul constată că Mac-ul din birou este ocupat și că mașina Linux are loc. Pornește acolo scriitorul, pe o ramură nouă.",
+      "Scriitorul repară bugul și adaugă un test. Pull requestul se deschide, iar verificările lui trec.",
+      "Revizorul, pe alt model, descoperă că reîmprospătarea paginii tot golește coșul. Constatarea se întoarce la scriitor.",
+      "A doua versiune trece revizuirea, iar testerul rulează verificările pe ea. Staging-ul rulează acea versiune.",
+      "Deschideți staging-ul, îl încercați și apăsați <strong>Aprobă</strong>. Pull requestul este îmbinat după regulile proprii ale depozitului dumneavoastră.",
+      "Site-ul live raportează noua versiune, iar verificarea live trece. Tichetul trece în Gata, cu tot istoricul pe el."
+    ]
+  },
+  "control": {
+    "title": "Unde rămâneți la control",
+    "items": [
+      "<strong>Nimic nu pornește din greșeală.</strong> Publicarea unui flux de lucru nu pornește nimic. Rulările care pornesc singure cer ca o persoană să le autorizeze, folosesc accesul acelei persoane și se opresc dacă acesta este retras.",
+      "<strong>Permisiunile ajung la dumneavoastră.</strong> Când o sesiune vrea să ruleze ceva ce nu are voie sau are nevoie de o cheie, îl întreabă pe proprietarul computerului. Agenții nu își aprobă propriile cereri.",
+      "<strong>Puteți reține un merge.</strong> Comentați „Hold merge” pe un tichet și acesta rămâne în afara Gata până îl eliberați.",
+      "<strong>Puteți opri lucrul.</strong> Puneți pe pauză o rulare, puneți pe pauză o mașină sau reatribuiți-vă tichetul. Codul rămâne pe ramura lui."
+    ]
+  },
+  "today": {
+    "title": "Ce să așteptați astăzi",
+    "items": [
+      "Dumneavoastră creați și descrieți CTO-ul, iar un administrator configurează primul flux de lucru. Rezervați o după-amiază pentru primul proiect și începeți cu un bug mic.",
+      "Șablonul se termină când aprobați. Adăugați un pas dacă fluxul trebuie să mute și tichetul pe altă coloană.",
+      "O mașină care devine liberă nu trage singură următorul tichet în așteptare. CTO-ul îl pornește când se uită din nou.",
+      "Agenții încă greșesc. verificările bune, o revizuire independentă și aprobarea dumneavoastră există ca să prindă greșelile înainte de clienții dumneavoastră."
+    ]
+  },
+  "start": {
+    "title": "Construiți-o pe a dumneavoastră",
+    "text": "<guide>Ghidul Fabricii de software</guide> are toate ecranele și butoanele în ordine. Dacă doriți părțile una câte una, citiți despre <boards>panouri și verificări</boards>, <dev>Dev</dev>, <automations>trigger-e</automations> și <computers>Nessie Computer</computers>.",
+    "cta": "Solicitați o invitație"
+  }
+}

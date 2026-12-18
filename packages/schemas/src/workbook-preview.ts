@@ -16,9 +16,11 @@ export const WorkbookPreviewQuerySchema = z.object({
 }).strict()
 
 export const WorkbookProgressLinkSchema = z.object({
-  sourceVersionId: z.string().uuid(), sheet: z.string().min(1).max(512), progressPageId: z.string().uuid(),
+  sourceVersionId: z.string().uuid(), sourceDraftRevision: z.number().int().nonnegative().default(0),
+  sheet: z.string().min(1).max(512), progressPageId: z.string().uuid(),
 }).strict()
 export const WorkbookProgressUpdateSchema = WorkbookProgressLinkSchema.extend({
+  sourceDraftRevision: z.number().int().nonnegative().optional(),
   progressPageId: z.string().uuid().nullable(), expectedRevision: z.number().int().nonnegative(),
 })
 export const WorkbookProgressReferenceSchema = z.discriminatedUnion('state', [

@@ -44,7 +44,8 @@
     "help": {
       "title": "Găsiți ajutor sau trimiteți feedback",
       "text": [
-        "Căutați în documentele <docs>Nessie</docs> pașii unei sarcini. Pentru a raporta o problemă sau a sugera o îmbunătățire, deschideți meniul contului și alegeți <strong>Trimiteți feedback</strong>. Pe un telefon, găsiți meniul contului în partea de sus a <strong>Channels</strong>."
+        "Căutați în documentele <docs>Nessie</docs> pașii unei sarcini. Pentru a raporta o problemă sau a sugera o îmbunătățire, deschideți meniul contului și alegeți <strong>Trimiteți feedback</strong>. Pe un telefon, găsiți meniul contului în partea de sus a <strong>Channels</strong>.",
+        "Puteți întreba și orice agent cu propriile cuvinte, de exemplu „Cum adaug un coleg?”. El caută pașii în această documentație și pune linkul paginii. Spuneți „Du-mă acolo” și vă deschide pagina."
       ]
     }
   }

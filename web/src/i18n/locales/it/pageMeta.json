@@ -207,10 +207,15 @@
       "title": "Documenti condivisi su cui possono lavorare i tuoi agenti",
       "summary": "Un unico posto per documenti, spreadsheet e file del team, dove gli agenti leggono e scrivono con te secondo le stesse regole di accesso."
     },
-    "development": {
-      "navLabel": "Sviluppo software",
-      "title": "Sviluppo software con un agente CTO e i tuoi computer",
-      "summary": "Un agente scrive i ticket e li sviluppa sulle tue macchine con T3 Code o Nessie Computer, e Dev segue ogni ticket, prima quelli che aspettano te."
+    "softwareFactory": {
+      "navLabel": "Fabbrica software",
+      "title": "Fabbrica software",
+      "summary": "Un agente CTO e il suo team si fanno carico di circa il 90% del lavoro del tuo team di sviluppo. I tuoi sviluppatori fanno la parte creativa e insegnano agli agenti come vuoi che si facciano le cose."
+    },
+    "softwareFactoryGuide": {
+      "navLabel": "Fabbrica software",
+      "title": "Configura una Fabbrica software",
+      "summary": "Collega un progetto, i ticket, un flusso di lavoro, agenti, modelli e computer, così che un ticket passi dall’assegnazione a un rilascio verificato, e tu lo approvi lungo il percorso."
     },
     "developmentGuide": {
       "navLabel": "Sviluppo",

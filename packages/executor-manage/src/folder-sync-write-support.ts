@@ -4,6 +4,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type {
   CreatePageInput,
   KnowledgePageRecord,
+  MarkdownProjection,
   NativeKnowledgeProviderOptions,
 } from '@nessie/knowledge'
 import {
@@ -50,6 +51,7 @@ export type CreatePageWithReceiptInTransaction = (
   body: Record<string, unknown>,
   input: CreatePageInput,
   onCreated: (tx: Prisma.TransactionClient, page: KnowledgePageRecord) => Promise<void>,
+  preparedMarkdown?: MarkdownProjection | null,
 ) => Promise<{ receipt: { pageId: string | null }; page: KnowledgePageRecord | null; kind: 'created' | 'replayed' | 'conflict' }>
 
 export type FolderSyncWriteDeps = FolderSyncReadDeps & {
@@ -178,12 +180,13 @@ export const readMirroredPage = async (
   admission: FolderSyncAdmission,
   mirrored: MirroredSpaces,
   pageId: string,
+  kind?: 'file',
 ): Promise<FolderSyncWriteTarget | null> => {
   const { pages } = await readMirroredPages(client, deps, {
     viewer: admission.viewer,
     where: {
       organizationId: admission.executor.organizationId, id: pageId,
-      ...mirroredPageWhere([...mirrored.spaces.keys()]),
+      ...mirroredPageWhere([...mirrored.spaces.keys()]), kind,
     },
   })
   const page = pages[0]
@@ -231,4 +234,32 @@ export const folderSyncConflict = async (
   throw folderSyncError('CONFLICT', 'The page changed since this write was planned.', {
     page: current.described, reason,
   })
+}
+
+
+const normalizeDigest = (digest: string) => digest.startsWith('sha256:') ? digest : `sha256:${digest}`
+
+/** Resolve the bytes that the mirror observed at its page revision. */
+export const readObservedSyncDigest = async (
+  tx: Prisma.TransactionClient,
+  page: { id: string; organizationId: string; revision: number },
+  baseRevision: number,
+  base: { id: string; draftRevision?: number },
+  kind: 'file' | 'document',
+  readRetainedDigest: () => string | null | Promise<string | null>,
+): Promise<string | null> => {
+  const saved = await tx.knowledgeChangeJournal.findFirst({
+    where: { organizationId: page.organizationId, pageId: page.id, revision: { lte: baseRevision },
+      kind: { in: ['page_created', 'version_created'] }, versionId: { not: null } },
+    orderBy: [{ revision: 'desc' }, { seq: 'desc' }],
+    select: { versionId: true, draftRevision: true, fileContentHash: true, documentContentHash: true },
+  })
+  if (saved && saved.versionId !== base.id) return null
+  const recorded = kind === 'file' ? saved?.fileContentHash : saved?.documentContentHash
+  if (recorded) return normalizeDigest(recorded)
+  // Old journal rows have no draft revision. Their base is still readable
+  // when its first revision survives or the requested page revision is current.
+  if (baseRevision !== page.revision && (saved?.draftRevision ?? 0) !== (base.draftRevision ?? 0)) return null
+  const retained = await readRetainedDigest()
+  return retained && normalizeDigest(retained)
 }

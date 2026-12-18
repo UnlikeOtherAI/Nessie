@@ -224,6 +224,22 @@
       "U většiny selhání se dozvíte, kdo je může opravit. Až bude oprava hotová, zeptejte se znovu."
     ]
   },
+  "nessieSupport": {
+    "title": "Nahlaste problém podpoře Nessie",
+    "intro": "Když vás Nessie sama zklame, například ztracenou změnou nebo prací, kterou nelze dokončit, agent to nejdřív opraví nebo najde jiný postup. Jde-li o vážný problém, může se zeptat: <strong>Mám to nahlásit týmu Nessie, aby to opravil?</strong> O nahlášení problému můžete požádat kteréhokoli agenta.",
+    "steps": [
+      "Stiskněte <strong>Ano, nahlásit</strong>. Agentův popis problému se otevře v textovém poli.",
+      "Přečtěte si ho a opravte, co je špatně nebo chybí.",
+      "Stiskněte <strong>Odeslat</strong>. <strong>Nessie Support</strong> se objeví v menu pod <strong>Soukromé zprávy</strong>.",
+      "Lidé, kteří dělají Nessie, vám tam odpoví, jakmile to půjde. Kdykoli budete mít co doplnit, napište do stejné konverzace."
+    ],
+    "notes": [
+      "Otázku i vaše hlášení vidíte jen vy. Ostatní v konverzaci vidí jen to, že bylo nabídnuto nebo odesláno hlášení, nikdy jeho text.",
+      "Nessie Support dostane hlášení s vaším jménem, e-mailem, týmem a firmou, jménem agenta a údaji o vašem zařízení a verzi Nessie. Nemůže číst konverzaci, ze které hlášení vzniklo.",
+      "Pokud nechcete nic odeslat, stiskněte <strong>Teď ne</strong> nebo <strong>Neodesílat</strong>. Změníte-li názor, požádejte agenta znovu.",
+      "Stížnosti, přání a dotazy se nehlásí. Agent nabízí hlášení jen tehdy, když vás Nessie zklame vážným způsobem."
+    ]
+  },
   "words": {
     "title": "Co znamenají pojmy",
     "items": [

@@ -1,3 +1,4 @@
+import { currentVersionOrder } from './version-order.js'
 import { EMPTY_DIGEST } from './markdown-projection.js'
 import { AgentCoreConflictError } from './agent-core-drafts.js'
 import { Readable } from 'node:stream'
@@ -38,7 +39,7 @@ export const recoverEmptyAgentCoreSources = async (
   const missing = []
   for (const source of absent) {
     const latest = await prisma.knowledgePageVersion.findFirst({ where: { pageId: source.document.pageId },
-      orderBy: { versionNumber: 'desc' }, select: { id: true } })
+      orderBy: currentVersionOrder, select: { id: true } })
     if (latest?.id === source.document.versionId) missing.push(source)
   }
   if (missing.length === 0) return

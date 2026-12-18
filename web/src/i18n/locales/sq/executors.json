@@ -49,7 +49,7 @@
       "Nëse faqja e tij thotë se Nessie nuk mund të konfirmojë që ai ende është i juaji, zgjidhni <strong>Konfirmo që është imi</strong>."
     ],
     "after": [
-      "Një kompjuter i lidhur para dhjetorit 2026 e kërkon këtë një herë. Po kështu çdo kompjuter pas daljes nga të gjitha vendet ose ndryshimit të fjalëkalimit ose të hyrjes me dy faktorë. Vetëm ju, si pronar, e shihni butonin."
+      "Kur hyni në ekip ose kur rifreskohet sesioni juaj, Nessie rinovon automatikisht qasjen te kompjuterët e ekipit që kanë qenë aktivë së fundmi. Nëse rinovimi dështon, butonin e sheh vetëm pronari."
     ]
   },
   "operations": {

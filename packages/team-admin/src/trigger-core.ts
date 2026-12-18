@@ -6,9 +6,11 @@ import {
   parseScheduleUntil,
 } from '@nessie/runtime'
 import {
+  arrivalWatchState,
   parseAgentId,
   parseChannelId,
   parseThreadId,
+  readArrivalWatch,
   ScheduledTriggerFailureSchema,
   type AgentTriggerRecord,
   type AgentTriggerType,
@@ -93,6 +95,17 @@ const redactTriggerConfig = (value: unknown): Record<string, unknown> => {
  */
 export type TriggerRecordAudience = Record<string, never>
 
+/**
+ * A watch has arrived once the expiry sweep ends it on an arrival a wake acted
+ * on (`watch.arrivedAt`); it ends at `until` or when it is stopped. Pausing
+ * leaves it watching: `status` says it is paused
+ * (docs/standards/arrival-watches.md).
+ */
+const watchStateOf = (trigger: { config: unknown }): Pick<AgentTriggerRecord, 'watchState'> => {
+  const watch = readArrivalWatch(trigger.config)
+  return watch ? { watchState: arrivalWatchState({ watch }) } : {}
+}
+
 export const mapTriggerRecord = (
   trigger: {
     agentId: string | null
@@ -150,6 +163,7 @@ export const mapTriggerRecord = (
   nextRunAt: toTimestamp(trigger.nextRunAt),
   // Every surface reads the record, so this is where a done one-off is said once.
   ...(isDoneOneOffSchedule(trigger) ? { done: true } : {}),
+  ...watchStateOf(trigger),
   createdAt: trigger.createdAt.toISOString(),
   updatedAt: trigger.updatedAt.toISOString(),
 })

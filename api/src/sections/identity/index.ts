@@ -7,12 +7,14 @@ import { registerHomepageRegionRoutes } from '../../routes/homepage-region.js'
 import { registerMemberAgentHoursRoutes } from '../../routes/member-agent-hours.js'
 import { registerMemberGuidanceRoutes } from '../../routes/member-guidance.js'
 import { registerMemberSupervisionRoutes } from '../../routes/member-supervision.js'
+import { registerNessieHelpRoute } from '../../routes/nessie-help.js'
 import { registerOrganizationMembersRoutes } from '../../routes/organization-members.js'
 import { registerOrganizationOwnershipRoutes } from '../../routes/organization-ownership.js'
 import { registerOrganizationRoutes } from '../../routes/organizations.js'
 import { registerPeopleRoutes } from '../../routes/people.js'
 import { registerPresenceRoutes } from '../../routes/presence.js'
 import { registerProfileAvatarRoutes } from '../../routes/profile-avatar.js'
+import { registerProjectGuestRoutes } from '../../routes/project-guests.js'
 import { registerSafeguardingRoutes } from '../../routes/safeguarding.js'
 import { registerStatusRoutes } from '../../routes/statuses.js'
 import { registerTeamAvatarRoutes } from '../../routes/team-avatar.js'
@@ -47,6 +49,7 @@ export function registerSection(app: FastifyInstance, context: Context): void {
   registerUserBySubjectRoute(app, deps)
   registerLocalUserDirectoryRoute(app, deps)
   registerPeopleRoutes(app, deps)
+  registerNessieHelpRoute(app, deps)
   registerMemberSupervisionRoutes(app, { ...deps, memories })
   registerSafeguardingRoutes(app, deps)
   registerMemberGuidanceRoutes(app, deps)
@@ -55,6 +58,7 @@ export function registerSection(app: FastifyInstance, context: Context): void {
   registerTeamAvatarRoutes(app, deps)
   registerProfileAvatarRoutes(app, deps)
   registerTeamMembersRoutes(app, deps)
+  registerProjectGuestRoutes(app, deps)
   registerTeamSectionAccess(app, deps)
   registerTeamProvisioningRoutes(app, deps)
   registerTeamInvitationAcceptanceRoute(app, deps)

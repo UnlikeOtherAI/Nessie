@@ -220,7 +220,7 @@
       "<strong>Her ekip bağımsızdır.</strong> Bir ekibe bağlı bir bilgisayar, aynı kişi için bile başka bir ekipte asla görünmez.",
       "<strong>Watching does not başlat anything.</strong> Açın session içiçinde check its durum. Eğer computer olur not answering, wait for it içiçinde reconnect before sending input. Kullanın <strong>Close</strong> if session offers it ve siz want içiçinde end session."
     ],
-    "more": "Görevleri, makineleri ve T3 Code’u izlemek için bkz. <dev>Dev</dev>. Nessie Computer’ın bir makineyi nasıl güvende tuttuğu için bkz. <computers>Nessie Computer</computers>. Kurulumu için bkz. <setup>Nessie Computer’ı kurma</setup>. Daha geniş resim için <article>Nessie ile yazılım geliştirme</article> yazısını okuyun."
+    "more": "Görevleri, makineleri ve T3 Code’u izlemek için bkz. <dev>Dev</dev>. Nessie Computer’ın bir makineyi nasıl güvende tuttuğu için bkz. <computers>Nessie Computer</computers>. Kurulumu için bkz. <setup>Nessie Computer’ı kurma</setup>."
   },
   "figures": {
     "session": {

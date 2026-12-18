@@ -220,7 +220,7 @@
       "<strong>كل فريق مستقل بذاته.</strong> لا يظهر الجهاز المربوط بفريق في فريق آخر أبداً، حتى للشخص نفسه.",
       "<strong>لا يبدأ المشاهدة أي شيء.</strong> افتح الجلسة للتحقق من حالتها. إذا كان الكمبيوتر لا يستجيب، فانتظر حتى يعيد الاتصال قبل إرسال الإدخال. استخدم <strong>إغلاق</strong> إذا كانت الجلسة توفر ذلك وأردت إنهاء الجلسة."
     ],
-    "more": "لمتابعة التذاكر والأجهزة وT3 Code، راجع <dev>Dev</dev>. ولمعرفة كيف يحافظ Nessie Computer على أمان الجهاز، راجع <computers>Nessie Computer</computers>. ولتثبيته، راجع <setup>إعداد Nessie Computer</setup>. وللصورة الأوسع، اقرأ <article>تطوير البرمجيات مع Nessie</article>."
+    "more": "لمتابعة التذاكر والأجهزة وT3 Code، راجع <dev>Dev</dev>. ولمعرفة كيف يحافظ Nessie Computer على أمان الجهاز، راجع <computers>Nessie Computer</computers>. ولتثبيته، راجع <setup>إعداد Nessie Computer</setup>."
   },
   "figures": {
     "session": {

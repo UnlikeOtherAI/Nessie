@@ -1,4 +1,5 @@
 import { setAdminFaultRoutes } from './lib/error-reporting-client'
+import { createDevRoutes } from './router-dev-routes'
 import { createFinanceRoutes } from './router-finance-routes'
 import { createClientsRoutes } from './router-clients-routes'
 import { createPublicRoutes } from './router-public-routes'
@@ -65,17 +66,9 @@ import {
   ConnectedMailPage,
   ConnectionsPage,
   ComputerDetailPage,
-  DevComputerPage,
-  DevWorkPage,
-  DevWorkDoorwayPage,
-  DevTicketPage,
-  DevSessionLogPage,
-  DevBuildPage,
-  DevMachinesPage,
-  DevCiPage,
-  DevModelPreferencesPage,
+  SecurityProjectPage,
+  SecurityProjectFindingPage,
   FinanceSettingsPage,
-  DevSessionPage,
   TablePage,
   TableRowPage,
   TablesDeletedPage,
@@ -304,18 +297,7 @@ export const createAppRouter = (basename = '/') => {
       },
       { path: '/projects', element: lazyElement(ProjectsIndexPage, 'list') },
       ...createFinanceRoutes(lazyElement),
-      // DevSidebarNav lists the tickets being developed and the coding sessions behind them.
-      { path: '/dev/computers/:executorId', element: lazyElement(DevComputerPage, 'detail') },
-      { path: '/dev/failing-ci', element: lazyElement(DevCiPage, 'detail') },
-      { path: '/dev/model-preferences', element: lazyElement(DevModelPreferencesPage, 'detail') },
-      { path: '/dev/builds/:buildId', element: lazyElement(DevBuildPage, 'detail') },
-      { path: '/dev/machines', element: lazyElement(DevMachinesPage, 'detail') },
-      { path: '/dev/work', element: lazyElement(DevWorkDoorwayPage, 'detail') },
-      { path: '/dev/work/:taskId', element: lazyElement(DevTicketPage, 'detail') },
-      { path: '/dev/work/:taskId/sessions/:sessionId', element: lazyElement(DevSessionLogPage, 'detail') },
-      { path: '/dev', element: lazyElement(DevWorkPage, 'list') },
-      { path: '/dev/t3/:executorId/:sessionId', element: lazyElement(DevSessionPage, 'detail') },
-      { path: '/dev/:executorId/:sessionId', element: lazyElement(DevSessionPage, 'detail') },
+      ...createDevRoutes(lazyElement),
       // Tables, a page of Docs: the team's at /knowledge-base/tables, a
       // project's in that project's Docs (navigation/tables-surfaces.ts).
       { path: '/knowledge-base/tables', element: lazyElement(TablesPage, 'list') },
@@ -329,6 +311,9 @@ export const createAppRouter = (basename = '/') => {
       { path: '/projects/:projectId/docs/tables/:tableId/rows/:rowId', element: lazyElement(TableRowPage, 'detail') },
       { path: '/projects/shared-boards/:shareId', element: lazyElement(SharedBoardPage, 'detail') },
       { path: '/projects/directory', element: lazyElement(ProjectDirectoryPage, 'list') },
+      // A security project (DeepTest), listed with the other projects.
+      { path: '/projects/security/:projectId', element: lazyElement(SecurityProjectPage, 'detail') },
+      { path: '/projects/security/:projectId/findings/:findingId', element: lazyElement(SecurityProjectFindingPage, 'detail') },
       {
         path: '/projects/:projectId',
         element: lazyElement(ProjectView, 'board'),

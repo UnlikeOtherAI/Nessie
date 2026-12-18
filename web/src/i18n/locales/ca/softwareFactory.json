@@ -1,0 +1,195 @@
+{
+  "intro": [
+    "Una fàbrica de programari és un equip de desenvolupament format per agents. Tu dius què vols construir. El CTO, un agent que crees tu, ho converteix en tiquets i els lliura al seu propi equip: un agent escriu el codi, un altre el revisa i un tercer el prova. Treballen als teus ordinadors i et porten un resultat per aprovar.",
+    "Junts assumeixen aproximadament el 90 % del que fa un equip de desenvolupament durant la setmana: escriure tiquets, programar, revisar, provar, perseguir les comprovacions que fallen i assegurar-se que la correcció arriba de veritat al lloc en viu. Un tiquet ja no espera que un desenvolupador tingui temps."
+  ],
+  "flow": {
+    "label": "Del pla al codi revisat",
+    "you": "Tu",
+    "cto": "CTO",
+    "steps": [
+      {
+        "title": "Pla",
+        "text": "Tu descrius la feina."
+      },
+      {
+        "title": "Tiquets",
+        "text": "El CTO els escriu al tauler."
+      },
+      {
+        "title": "Sessió",
+        "text": "Claude Code o Codex treballa al teu ordinador."
+      },
+      {
+        "title": "Aprovació",
+        "text": "Respons les seves preguntes a T3 Code o a Dev."
+      },
+      {
+        "title": "Revisió",
+        "text": "Tu comproves el resultat."
+      }
+    ]
+  },
+  "people": {
+    "title": "Els teus desenvolupadors fan la feina creativa",
+    "text": [
+      "El teu equip de desenvolupament es queda la part que necessita persones: com abordar un problema, quina solució és la correcta i què ha de ser el producte. A més, guia els agents i els ensenya com es fan les coses a la teva empresa.",
+      "Quan un agent s’equivoca, un desenvolupador li ho diu amb paraules senzilles, com ho diria a un company nou. L’agent recorda la correcció i treballa d’aquesta manera a partir d’aleshores, perquè no es torni a repetir el mateix error."
+    ]
+  },
+  "build": {
+    "title": "Com encaixa tot",
+    "text": [
+      "Sis parts formen un camí des d’una idea fins a una versió verificada. La resta d’aquesta pàgina mostra com configurar-les."
+    ]
+  },
+  "figures": {
+    "fit": {
+      "alt": "Diagrama: a dalt, Tu, amb una fletxa cap avall a Tiquets. Projecte porta a Tiquets, Tiquets a Flux de treball i Flux de treball a Agents. Agents i Models porten tots dos a Ordinadors, i una fletxa va d’Ordinadors cap amunt, de tornada a Tiquets.",
+      "caption": "Les sis parts d’una fàbrica de programari. Els resultats sempre tornen al tiquet."
+    },
+    "loop": {
+      "alt": "Diagrama: un camí de vuit passos numerats, Tiquet, Disparador, Escriure, Compilar, Revisar, Provar, Aprovar i Verificació en viu, que acaba a Fet. Una fletxa apart, marcada com a Corregir, torna de Revisar a Escriure.",
+      "caption": "Un tiquet de principi a fi. Les verificacions fallides tornen a qui ha escrit el canvi."
+    },
+    "control": {
+      "alt": "Diagrama: Tu decideixes, després Ordinadors i després Models, units per fletxes. Una línia discontínua amb un signe d’interrogació porta de Models de tornada a Tu decideixes.",
+      "caption": "Tu fixes els límits. Els agents trien un ordinador i un model dins d’ells, i et pregunten quan una decisió és teva."
+    },
+    "ticket": {
+      "alt": "Un tiquet obert a Nessie, Accelerar el pagament de cistelles grans. Sota la descripció hi ha quatre comprovacions, la primera marcada. La prioritat és Alta i el tiquet és a la columna En curs.",
+      "caption": "Un tiquet en què la fàbrica pot treballar: un sol canvi, un límit clar i comprovacions que qualsevol pot revisar."
+    },
+    "designer": {
+      "alt": "El dissenyador de fluxos de treball amb la plantilla Fàbrica de programari del CTO: Assignat al CTO porta a una sessió d’escriptura, després a Revisió, Pull request i CI, i a Proves en paral·lel; després un pas Han passat les verificacions?, una verificació de preproducció, Aprovació humana i Fet. Les línies discontínues porten de tornada a la sessió d’escriptura.",
+      "caption": "La plantilla Fàbrica de programari del CTO al dissenyador de fluxos de treball. Les línies discontínues són el camí de tornada per a les reparacions."
+    },
+    "work": {
+      "alt": "La pàgina Work de Dev: una llista de tiquets amb la seva etapa, l’agent i les sessions que hi treballen, la màquina i el pull request. Els tiquets de dalt necessiten la teva atenció.",
+      "caption": "Dev → Work. Els tiquets que esperen la teva resposta van primer."
+    },
+    "models": {
+      "alt": "Preferències de models a Dev: els models disponibles als ordinadors connectats, i una taula de prioritats que dona a cada tipus de feina un model, un nivell d’esforç i una nota.",
+      "caption": "Dev → Preferències de models. Cada tipus de feina té el seu propi model i el seu esforç."
+    }
+  },
+  "fitLegend": [
+    "<strong>Projecte.</strong> Els tiquets, els documents, les converses i el repositori d’un producte.",
+    "<strong>Tiquets.</strong> Què s’ha de construir, i les comprovacions que diuen quan és acabat.",
+    "<strong>Flux de treball.</strong> L’ordre de la feina: què la inicia, qui la comprova i on s’atura per a tu.",
+    "<strong>Agents.</strong> El CTO, que porta el tiquet, i les sessions de programació que inicia.",
+    "<strong>Models.</strong> Quin model d’IA fa cada tipus de feina i quant esforç hi dedica.",
+    "<strong>Ordinadors.</strong> Els Mac, els PC i les màquines Linux on s’escriu i es compila el codi."
+  ],
+  "what": {
+    "title": "Qui fa què",
+    "items": [
+      "<strong>Tu</strong> decideixes què es construeix, aproves el resultat i respons les sol·licituds de permís. Pots aturar qualsevol d’aquestes coses.",
+      "<strong>El CTO</strong> és un agent que tu crees. Converteix un pla en tiquets, tria un ordinador i un model per a cadascun i segueix el tiquet fins que és acabat.",
+      "<strong>Les sessions d’escriptura, revisió i proves</strong> són agents de programació com Claude Code o Codex, iniciats pel CTO. Cadascuna té una sola tasca. La sessió de revisió treballa en la seva pròpia còpia del codi i es pot exigir que faci servir una família de models diferent de la de l’escriptura.",
+      "<strong>El flux de treball</strong> manté l’ordre. Decideix què pot passar després a partir dels resultats registrats, de manera que no n’hi ha prou que un agent digui «fet»."
+    ]
+  },
+  "project": {
+    "title": "1. Configura el projecte",
+    "text": [
+      "Comença amb un producte i un repositori. Un projecte pertany a un equip, i altres equips no el poden veure. Tot el que necessita la fàbrica en depèn."
+    ],
+    "steps": [
+      "<strong>Crea el projecte i el seu tauler.</strong> Un projecte nou porta les columnes Per fer, En curs, Revisió i Fet. Afegeix una columna Bloquejat o Proves només si algú la farà servir.",
+      "<strong>Connecta el repositori.</strong> Connecta GitHub al tauler per portar-hi les seves incidències. Després configura el webhook de pull requests de GitHub o Forgejo, perquè els nous commits, les revisions i les comprovacions fallides arribin a la sessió que ha escrit el codi.",
+      "<strong>Crea el CTO i afegeix-lo al canal del projecte.</strong> Descriu la feina amb paraules senzilles al Dissenyador d’agents. Així l’equip pot llegir què fa el CTO i parlar-hi allà.",
+      "<strong>Connecta el seguiment d’errors.</strong> Un webhook de Sentry registra cada incidència nova com a tiquet d’error, dins de l’èpica que has triat per a aquella aplicació. Més esdeveniments de la mateixa incidència no creen un altre tiquet.",
+      "<strong>Escriu l’adreça del lloc en viu.</strong> A Verificació en viu, dins de la configuració del projecte, Nessie aprèn on ha de mirar per comprovar que un canvi s’ha publicat de debò."
+    ]
+  },
+  "tickets": {
+    "title": "2. Escriu tiquets que es puguin acabar",
+    "text": [
+      "Els agents fan el que diu el tiquet. Un tiquet vague et dona una resposta segura a la pregunta equivocada, així que la major part de la qualitat es decideix aquí. Escriu-los tu, o dona al CTO un pla i edita el que redacti."
+    ],
+    "items": [
+      "<strong>Un canvi per tiquet.</strong> Digues què ha de ser diferent després i què s’ha de deixar igual. «Conserva la cistella quan es rebutgi un pagament. No canviïs el proveïdor de pagaments.»",
+      "<strong>Comprovacions.</strong> Són les proves que decideixen si ha funcionat: «Després d’un pagament rebutjat, els articles i les quantitats hi són encara.» Escriu el que veuria una persona, amb una sola cosa a revisar a cada comprovació.",
+      "<strong>Prioritat i èpica.</strong> Fixa la prioritat, i agrupa una feina més gran en una èpica per seguir-la com una sola cosa.",
+      "<strong>Dependències.</strong> Si l’API ha d’estar llesta abans que l’aplicació, digues-ho al pla del tiquet. La segona branca espera que la primera estigui completada, aprovada, fusionada o desplegada, la que triïs.",
+      "<strong>Responsable.</strong> Assignar el tiquet al CTO és el que posa en marxa la feina. Fins llavors és un pla."
+    ],
+    "after": [
+      "Les comprovacions fan dues coses. El provador les fa servir per revisar la feina, i a més mantenen el tiquet obert: un flux de treball no pot passar un tiquet a Fet mentre hi hagi una comprovació sense marcar, tret que algú ho hagi permès en aquell pas i hi hagi donat un motiu, que Nessie publica al tiquet. Les comprovacions que revisen el lloc en viu el mantenen fora de Fet per a tothom."
+    ]
+  },
+  "workflow": {
+    "title": "3. Dibuixa el flux de treball",
+    "text": [
+      "El flux de treball és un diagrama que pots llegir i canviar. Obre’l des de <strong>Dev → Work → Workflows</strong> i tria la plantilla <strong>Fàbrica de programari del CTO</strong>. Això és el que passa amb un tiquet al llarg del seu recorregut."
+    ],
+    "legend": [
+      "<strong>Tiquet.</strong> La descripció, les comprovacions i les dependències es llegeixen quan comença la feina.",
+      "<strong>Disparador.</strong> Aquí és un tiquet assignat al CTO. Altres fluxos de treball poden començar amb un tiquet nou, amb una columna, amb un esdeveniment de pull request, amb una alerta d’error, amb una programació o amb un botó.",
+      "<strong>Escriure.</strong> El CTO inicia una sessió de programació en un ordinador adequat. Treballa al seu propi worktree, una còpia separada del repositori en la seva pròpia branca, de manera que dos tiquets mai no editen els mateixos fitxers al disc.",
+      "<strong>Compilar.</strong> El canvi es publica com a pull request i s’executen les seves verificacions. Si el teu equip fa servir Builderella, les compilacions i les proves s’executen a la teva pròpia flota de màquines i els resultats queden enllaçats al tiquet.",
+      "<strong>Revisar.</strong> Una segona sessió llegeix exactament la versió que es va publicar. La plantilla exigeix un model d’una família diferent de la de la sessió d’escriptura, perquè un model sol passar per alt els seus propis errors.",
+      "<strong>Provar.</strong> Una tercera sessió revisa les comprovacions sobre la mateixa versió.",
+      "<strong>Aprovar.</strong> Quan la preproducció executa aquesta versió, se’t demana que l’aprovis o que sol·licitis canvis. La sol·licitud arriba a la teva conversa privada amb el teu assistent.",
+      "<strong>Verificació en viu.</strong> Un cop publicada, Nessie compara la versió del lloc en viu amb la que es va fusionar i executa les comprovacions en viu."
+    ],
+    "after": [
+      "Quan una verificació falla, el tiquet torna a la mateixa sessió d’escriptura amb les conclusions, fins a tres vegades. Després s’atura i et pregunta. Un commit nou anul·la les aprovacions anteriors, perquè es van donar a una altra versió.",
+      "També es vigilen les sessions llargues. El <strong>Responsable de lliurament</strong> de la plantilla mira els últims passos de la sessió d’escriptura cada 15 minuts. Si s’ha encallat, dona voltes o s’ha allunyat de la tasca, s’avisa el CTO. El vigilant no pot aprovar ni fusionar res.",
+      "No has de seguir tot el camí. <strong>Correcció ràpida</strong> omet el provador i la preproducció, i <strong>Triatge de fallades i correcció proactiva</strong> comença amb una alerta d’error i obre el tiquet per si mateix."
+    ]
+  },
+  "computers": {
+    "title": "4. Tria els ordinadors i els models",
+    "text": [
+      "La feina s’executa en màquines que controles tu. Instal·la <strong>Nessie Computer</strong>, una petita aplicació per a Mac, Windows i Linux, a cadascuna i connecta-la al teu equip. Es connecta cap enfora, cap a Nessie, així que no cal que obris res a la teva xarxa. És l’aplicació per a l’ordinador d’una persona o d’un equip. Allotjar tota la plataforma Nessie a la teva pròpia infraestructura és un servei a part per a clients empresarials."
+    ],
+    "legend": [
+      "<strong>Tu decideixes.</strong> Fixes les hores en què treballa una màquina, quantes sessions executa alhora, quines carpetes i programes pot fer servir i quins agents la poden fer servir. <strong>Pause all work</strong> atura una màquina de seguida.",
+      "<strong>Ordinadors.</strong> Una màquina de l’equip es reserva per als tiquets de l’equip. El teu ordinador és privat fins que el comparteixes, i només accepta tiquets de l’equip mentre el prestes. Si un tiquet necessita un Mac, ho pots indicar al tiquet.",
+      "<strong>Models.</strong> El teu equip ordena els seus models per tipus de feina: per exemple, un de potent per a l’arquitectura, un de ràpid per a les tasques petites i un altre de diferent per a la revisió, cadascun amb el seu nivell d’esforç. Els agents trien entre el que els teus ordinadors connectats ofereixen de debò."
+    ],
+    "after": [
+      "Les sessions de programació s’executen a T3 Code, l’aplicació de codi obert que ja fan servir molts desenvolupadors, o a la mateixa Nessie Computer. Fan servir els comptes de programació que tenen la sessió iniciada en aquella màquina. Pots seguir cada sessió a Dev i respondre-la des de la teva taula o des del mòbil."
+    ]
+  },
+  "example": {
+    "title": "Un tiquet, de principi a fi",
+    "text": [
+      "Així encaixen les peces en un error típic: tornar a intentar un pagament rebutjat buida la cistella."
+    ],
+    "steps": [
+      "Sentry notifica l’error, i apareix al tauler com a error. Hi afegeixes tres comprovacions i l’assignes al CTO.",
+      "El CTO veu que el Mac de l’oficina està ocupat i que la màquina Linux té lloc. Hi inicia la sessió d’escriptura, en una branca nova.",
+      "La sessió d’escriptura corregeix l’error i afegeix una prova. S’obre el pull request i les seves verificacions passen.",
+      "La sessió de revisió, amb un altre model, veu que en tornar a carregar la pàgina la cistella segueix buidant-se. La conclusió torna a la sessió d’escriptura.",
+      "La segona versió passa la revisió, i la sessió de proves comprova les comprovacions sobre ella. La preproducció executa aquella versió.",
+      "Obres la preproducció, la proves i prems <strong>Aprovar</strong>. El pull request es fusiona segons les normes pròpies del teu repositori.",
+      "El lloc en viu informa de la nova versió i la comprovació en viu passa. El tiquet passa a Fet, amb tot el seu historial."
+    ]
+  },
+  "control": {
+    "title": "On mantens el control",
+    "items": [
+      "<strong>Res no comença per accident.</strong> Publicar un flux de treball no inicia res. Les execucions que s’arrenquen soles necessiten que una persona les autoritzi, fan servir l’accés d’aquella persona i s’aturen si es retira.",
+      "<strong>Els permisos arriben a tu.</strong> Quan una sessió vol executar alguna cosa que no té permesa, o necessita una clau, pregunta al propietari de l’ordinador. Els agents no aproven les seves pròpies sol·licituds.",
+      "<strong>Pots retenir una fusió.</strong> Comenta «Hold merge» en un tiquet i es quedarà fora de Fet fins que l’alliberis.",
+      "<strong>Pots aturar-ho.</strong> Atura una execució, atura una màquina o reassigna el tiquet a tu mateix. El codi es queda a la seva branca."
+    ]
+  },
+  "today": {
+    "title": "Què esperar avui",
+    "items": [
+      "Tu crees i descrius el CTO, i un administrador configura el primer flux de treball. Reserva una tarda per al primer projecte i comença amb un error petit.",
+      "La plantilla acaba quan aproves. Afegeix un pas si el flux de treball també ha de moure el tiquet a una altra columna.",
+      "Una màquina que queda lliure no agafa sola el següent tiquet en espera. El CTO inicia la feina la propera vegada que mira.",
+      "Els agents encara cometen errors. Les bones comprovacions, una revisió independent i la teva aprovació hi són per detectar-los abans que ho facin els teus clients."
+    ]
+  },
+  "start": {
+    "title": "Munta la teva",
+    "text": "La <guide>guia de la fàbrica de programari</guide> té totes les pantalles i els botons en ordre. Si vols les peces una a una, llegeix sobre <boards>taulers i comprovacions</boards>, <dev>Dev</dev>, <automations>disparadors</automations> i <computers>Nessie Computer</computers>.",
+    "cta": "Sol·licita una invitació"
+  }
+}

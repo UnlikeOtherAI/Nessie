@@ -94,6 +94,22 @@
         "As pessoas entram como membros das equipes escolhidas. Os membros existentes que corresponderem são adicionados em segundo plano quando você ativa a opção. Pausar a regra impede a adição de novas pessoas. Quem já entrou mantém o acesso."
       ]
     },
+    "guests": {
+      "title": "Convidar um convidado para projetos escolhidos",
+      "text": [
+        "Um convidado é alguém de fora da equipa, como um cliente ou um prestador de serviços, que trabalha consigo apenas nos projetos escolhidos. Nesses projetos é um membro de pleno direito: trabalha nos quadros e tickets, escreve os documentos lá guardados e publica nos canais do projeto. Não vê mais nada da equipa. Um convidado ocupa um lugar pago, como qualquer membro."
+      ],
+      "steps": [
+        "Abra o projeto, depois <strong>Definições</strong> → <strong>Pessoas</strong>, e prima <strong>Convidar um convidado</strong>. Ou, em <strong>Admin</strong> → <strong>Pessoas</strong>, prima <strong>Convidar pessoas</strong> e escolha <strong>Convidar um convidado</strong>.",
+        "Introduza o endereço de email e, se quiser, o nome.",
+        "Assinale os projetos em que vai trabalhar e prima <strong>Enviar convite</strong>."
+      ],
+      "after": [
+        "Um convidado vê os canais abertos do projeto e os privados a que for adicionado. Para lhe esconder algo, torne o canal ou o espaço de documentos privado e não o adicione.",
+        "Para alterar os projetos de um convidado ou removê-lo, abra <strong>Admin</strong> → <strong>Pessoas</strong> → <strong>Convidados</strong>. Remover um convidado termina o acesso de imediato e liberta o lugar.",
+        "Só os proprietários e administradores da equipa podem convidar convidados, e apenas para projetos em que estejam ou para projetos públicos. As equipas familiares não podem ter convidados."
+      ]
+    },
     "organisation": {
       "title": "Gerir todas as pessoas da organização",
       "text": [

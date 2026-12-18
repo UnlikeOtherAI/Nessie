@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority, resolveLiveEntitlementDecision } from '@nessie/runtime'
-import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, type TeamScope } from '@nessie/db'
 import { TeamMembershipSnapshotError } from '@nessie/team-admin'
 
 type Participant = { userId: string; organizationId: string; teamId: string; actorContext?: AuthorizedActionContext }
@@ -26,8 +26,9 @@ export const isCurrentTeamParticipant = async (prisma: PrismaClient, input: Part
 }
 
 // Order participation writes with visibility changes, archiving, and other requests.
+// `teamId` may be a project guest's reach, which finds only a room of their projects.
 export const lockParticipationChannel = async (tx: Prisma.TransactionClient,
-  input: { channelId: string; organizationId: string; teamId: string }, visibility: 'public' | 'protected') => {
+  input: { channelId: string; organizationId: string; teamId: TeamScope }, visibility: 'public' | 'protected') => {
   await tx.$queryRaw`SELECT id FROM channels WHERE id = ${input.channelId}::uuid
     AND organization_id = ${input.organizationId}::uuid FOR UPDATE`
   return tx.channel.findFirst({ where: { id: input.channelId, organizationId: input.organizationId,

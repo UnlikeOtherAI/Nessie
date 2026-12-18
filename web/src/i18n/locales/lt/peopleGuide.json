@@ -94,6 +94,22 @@
         "Žmonės prisijungia kaip pasirinktų komandų nariai. Esami tinkantys nariai įjungiami fone, kai taisyklę įjungiate. Pristabdžius taisyklę nauji žmonės nebepridedami. Jau prisijungę žmonės išlaiko prieigą."
       ]
     },
+    "guests": {
+      "title": "Pakvieskite svečią į pasirinktus projektus",
+      "text": [
+        "Svečias yra žmogus iš už komandos ribų, pavyzdžiui, klientas ar rangovas, kuris dirba su jumis tik pasirinktuose projektuose. Juose jis yra visateisis narys: dirba su lentomis ir užduotimis, rašo ten laikomus dokumentus ir rašo projekto kanaluose. Nieko kito komandoje jis nemato. Svečias užima mokamą vietą, kaip ir bet kuris narys."
+      ],
+      "steps": [
+        "Atidarykite projektą, tada <strong>Nustatymai</strong> → <strong>Žmonės</strong>, ir paspauskite <strong>Kviesti svečią</strong>. Arba skiltyje <strong>Administravimas</strong> → <strong>Žmonės</strong> paspauskite <strong>Kviesti žmones</strong> ir pasirinkite <strong>Kviesti svečią</strong>.",
+        "Įveskite jo el. pašto adresą ir, jei norite, vardą.",
+        "Pažymėkite projektus, kuriuose jis dirbs, ir paspauskite <strong>Siųsti kvietimą</strong>."
+      ],
+      "after": [
+        "Svečias mato atvirus projekto kanalus ir privačius kanalus, į kuriuos jį įtraukiate. Jei norite ką nors nuo jo paslėpti, padarykite kanalą ar dokumentų erdvę privačią ir jo neįtraukite.",
+        "Norėdami pakeisti svečio projektus arba jį pašalinti, atidarykite <strong>Administravimas</strong> → <strong>Žmonės</strong> → <strong>Svečiai</strong>. Pašalinus svečią, jo prieiga baigiasi iš karto ir vieta atsilaisvina.",
+        "Svečius gali kviesti tik komandos savininkai ir administratoriai ir tik į projektus, kuriuose patys dalyvauja, arba į viešus projektus. Šeimos komandos svečių turėti negali."
+      ]
+    },
     "organisation": {
       "title": "Tvarkykite visus organizacijoje",
       "text": [

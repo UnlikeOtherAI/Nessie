@@ -15,7 +15,7 @@ import {
   isJsonRecord,
 } from '@nessie/runtime'
 import {
-  EMAIL_TRIGGER_REPLY_PURPOSE, triggerVisibilityRevision, isUntrustedInput,
+  EMAIL_TRIGGER_REPLY_PURPOSE, SLACK_MESSAGE_RECEIVED_EVENT_TYPE, triggerVisibilityRevision, isUntrustedInput,
   type AgentTriggerType,
   type TriggerFireSkipReason,
 } from '@nessie/schemas'
@@ -33,8 +33,8 @@ import {
   type TriggerRunAdmissionInput,
 } from './trigger-run-admission.js'
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
-import { resolveEmailArrivalRunOwner } from './comms-arrival-access.js'
-import { appendEmailArrivalReceipt } from './comms-arrival-prompt.js'
+import { resolveEmailArrivalRunOwner, resolveSlackArrivalRunOwner } from './comms-arrival-access.js'
+import { arrivalKickoff } from './comms-arrival-prompt.js'
 import type { EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
 import { lockTriggerFireCommit } from './trigger-fire-commit.js'
 import { lockSentryDeliveryLease } from './sentry-delivery-lease.js'
@@ -207,15 +207,19 @@ export const queueTriggerRun = async (
 ): Promise<void | 'scope_changed'> => {
   if (isUntrustedInput(input.trigger.config)) return 'scope_changed'
   // Repeat on delivery retry, which enters here without event dispatch. Refuse
-  // before even recording a failure carrying somebody else's mail metadata.
+  // before even recording a failure carrying somebody else's mail or Slack metadata.
   let mailOwner: string | null = null
-  if (isJsonRecord(input.payload) && input.payload['eventType'] === EMAIL_RECEIVED_EVENT_TYPE) {
+  const arrivalEvent = isJsonRecord(input.payload) ? input.payload['eventType'] : undefined
+  if (isJsonRecord(input.payload) && (arrivalEvent === EMAIL_RECEIVED_EVENT_TYPE
+    || arrivalEvent === SLACK_MESSAGE_RECEIVED_EVENT_TYPE)) {
     let authorityError: unknown
+    const owner = { payload: input.payload, config: input.trigger.config,
+      targetChannelId: input.trigger.targetChannelId, triggerId: input.trigger.id, agentId: input.trigger.agentId }
+    const ownerDeps = { ...input.emailArrivalReadDeps, humanAuthorityAdmission: input.humanAuthorityAdmission }
     try {
-      mailOwner = await resolveEmailArrivalRunOwner(prisma, {
-        payload: input.payload, config: input.trigger.config, targetChannelId: input.trigger.targetChannelId,
-        triggerId: input.trigger.id, agentId: input.trigger.agentId,
-      }, { ...input.emailArrivalReadDeps, humanAuthorityAdmission: input.humanAuthorityAdmission })
+      mailOwner = arrivalEvent === EMAIL_RECEIVED_EVENT_TYPE
+        ? await resolveEmailArrivalRunOwner(prisma, owner, ownerDeps)
+        : await resolveSlackArrivalRunOwner(prisma, owner, ownerDeps)
     } catch (error) {
       if (!input.retry?.reuseDeliveryId) throw error
       authorityError = error
@@ -266,7 +270,7 @@ export const queueTriggerRun = async (
       triggerType: input.trigger.type,
     })
     const content = mailOwner && isJsonRecord(input.payload)
-      ? appendEmailArrivalReceipt(prompt, input.payload) : prompt
+      ? arrivalKickoff(prompt, input.trigger.config, input.payload) : prompt
     const scheduledTodo = prepareScheduledAgentTodoTrigger({
       config: input.trigger.config,
       triggerId: input.trigger.id,

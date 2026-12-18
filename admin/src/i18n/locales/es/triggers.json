@@ -1204,6 +1204,35 @@
     "boardHelp": "Los informes irán a este tablero. El inicio del desarrollo requiere otra aprobación.",
     "example": "Explica cómo reproducir el problema y qué dudas quedan."
   },
+  "watch": {
+    "type": "Aviso de llegada",
+    "summary": {
+      "email": "Un correo, vigilado hasta el {{date}}",
+      "emailFrom": "Un correo de {{from}}, vigilado hasta el {{date}}",
+      "slack": "Un mensaje de Slack, vigilado hasta el {{date}}"
+    },
+    "source": {
+      "email": "Correo",
+      "slack": "Slack"
+    },
+    "where": {
+      "emailThread": "Respuestas en un solo hilo de correo",
+      "slackThread": "Respuestas en un solo hilo de Slack",
+      "slackConversation": "Un canal o una conversación de Slack"
+    },
+    "facts": {
+      "source": "Vigila",
+      "from": "De",
+      "where": "Dónde",
+      "instructions": "Cuando llegue",
+      "until": "Vigilado hasta",
+      "wakes": "Te avisa"
+    },
+    "wakes": {
+      "first": "Una vez, cuando llegue",
+      "every": "Cada vez que llegue algo"
+    }
+  },
   "circuit": {
     "paused": "En pausa tras 3 fallos",
     "resumeHelp": "Corrige el error y selecciona Reanudar.",

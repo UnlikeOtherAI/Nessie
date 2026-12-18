@@ -8,13 +8,14 @@ import {
   followReplyThread,
   notificationPreview,
 } from '@nessie/runtime'
-import { projectCreatedMessageTicketLinks, selectedTeamIdOf } from '@nessie/db'
+import { guestReachOf, projectCreatedMessageTicketLinks, selectedTeamIdOf } from '@nessie/db'
 import {
   PERSON_MESSAGE_AUTHORSHIP,
   TICKET_WORK_STEER_METADATA_KEY,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import {
+  enqueueNessieSupportRelayInTransaction,
   enqueueTicketWorkThreadMessage,
   nameConversationFromMessage,
   type ConversationTitleOrigin,
@@ -196,6 +197,7 @@ export const createThreadMessage = async (
 
   const mentions = await resolveHumanMessageMentions(prisma, {
     channel:thread.channel,content:input.content,teamId:mentionTeamId,
+    guest: Boolean(guestReachOf(input.actorContext?.tenant)),
     channelMentionUserIds: input.directTextRecipientId ? [input.directTextRecipientId] : input.channelMentionUserIds,
     identity:input.actorContext?.actionContext.uoaIdentity,directory:input.identityDirectory,
   })
@@ -364,6 +366,7 @@ export const createThreadMessage = async (
         contentSnippet: notificationPreview(created.content, 140),
         mentionUserIds: mentions.userIds,
       }, `push:${created.id}`)
+      await enqueueNessieSupportRelayInTransaction(tx, thread.channel.systemChannelType, { messageId: created.id })
       await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,
         agentMentions, channelId: thread.channel.id,
         selectedMentionUserIds: input.channelMentionUserIds?.length ? mentions.userIds : undefined })
@@ -473,6 +476,7 @@ export const createThreadMessage = async (
         threadId: input.threadId,
       })
       const answered = await answerWaitingCardInChat(tx, candidate, created.id, input.userId)
+      await enqueueNessieSupportRelayInTransaction(tx, thread.channel.systemChannelType, { messageId: created.id })
       await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,
         agentMentions, channelId: thread.channel.id, answeredCard: Boolean(answered),
         selectedMentionUserIds: input.channelMentionUserIds?.length ? mentions.userIds : undefined })

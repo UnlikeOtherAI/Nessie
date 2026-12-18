@@ -220,7 +220,7 @@
       "<strong>Cada equip és independent.</strong> Un ordinador connectat a un equip mai no apareix en un altre, ni tan sols per a la mateixa persona.",
       "<strong>Mirar no inicia res.</strong> Obre la sessió per comprovar-ne l’estat. Si l’ordinador no respon, espera que es torni a connectar abans d’enviar-hi entrada. Fes servir <strong>Tanca</strong> si la sessió ho ofereix i vols acabar-la."
     ],
-    "more": "Per seguir tiquets, màquines i T3 Code, consulta <dev>Dev</dev>. Per saber com Nessie Computer manté segura una màquina, consulta <computers>Nessie Computer</computers>. Per instal·lar-lo, consulta <setup>Configura Nessie Computer</setup>. Per a la visió més àmplia, llegeix <article>Desenvolupament de programari amb Nessie</article>."
+    "more": "Per seguir tiquets, màquines i T3 Code, consulta <dev>Dev</dev>. Per saber com Nessie Computer manté segura una màquina, consulta <computers>Nessie Computer</computers>. Per instal·lar-lo, consulta <setup>Configura Nessie Computer</setup>."
   },
   "figures": {
     "session": {

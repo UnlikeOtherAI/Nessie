@@ -94,7 +94,7 @@
       ],
       "items": [
         "Du kan udgive almindelige dokumenter fra Dokumenter for en agent, du ejer, efter din organisations godkendelsesregler. I samtalen skal du åbne godkendelseskortet for at se, om den gennemgåede version blev udgivet. Hvis dokumentet er ændret, eller din adgang er ophørt, forklarer kortet, hvorfor udgivelsen blev stoppet. Kontrollér dokumentet og din adgang, før du beder om en ny gennemgang.",
-        "<strong>Kladder.</strong> Et dokument markeret <strong>Kladde</strong> er ikke publiceret endnu. Søgning finder det først, når det er.",
+        "<strong>Kladder.</strong> Et dokument markeret <strong>Kladde</strong> er ikke publiceret endnu. Søgning finder det først, når det er. Ændringer gemmes i den samme kladde, indtil den udgives.",
         "<strong>Etiketter.</strong> Skriv etiketter under teksten; et komma eller mellemrum gør hver til et mærke, du kan finde dokumenter med.",
         "<strong>Links mellem dokumenter.</strong> Skriv <strong>[[</strong> og begyndelsen af en titel for at linke til et andet dokument. Findes det ikke endnu, tilbyder Nessie at oprette det. Et dokument lister de dokumenter, der linker til det, under <strong>Linket fra</strong>.",
         "<strong>Vedhæftninger.</strong> <strong>Tilføj vedhæftning</strong> nederst i et dokument tilføjer en fil til det uden at lægge den i mappen.",
@@ -128,10 +128,11 @@
       "text": [
         "Upload en selvstændig HTML-fil, hvis du allerede har en opsat side. Vælg en redigerbar wireframe for at skitsere flere sider, der deler komponenter; dens sider er skrevet i YAML. En agent kan redigere begge dele for dig.",
         "Dokumenter viser HTML-mockups og wireframes i en indlejret forhåndsvisning. En HTML-fil har tre visninger: <strong>Preview</strong> viser siden, <strong>Code</strong> viser dens HTML i en editor, og <strong>Side by side</strong> viser begge dele, hvor siden opdateres, mens du skriver. Vælg <strong>Phone</strong> for at se siden i telefonbredde.",
-        "Hvis du vil ændre ordlyden uden at røre koden, trykker du på <strong>Edit text</strong> i Preview og skriver direkte på siden. Alt du ændrer, på siden eller i koden, gemmes løbende, og når du forlader filen, lukkes den version. JavaScript er slået fra, indtil du slår <strong>Interactive preview</strong> til; den kører en selvstændig HTML-fil, så du kan prøve dens knapper og funktioner.",
-        "For at få en agent til at ændre siden skal du skrive, hvad du vil have ændret, i chatten ved siden af den. På en bred skærm er chatten åben til venstre; <strong>Chat</strong> skjuler eller viser den. Samtalen er privat for dig. Agenten gemmer hver ændring som en ny version, og alle, der kan åbne filen, ser den.",
-        "Når andre har filen åben, vises deres billeder i linjen over den, sammen med navnet på den, der ændrer den, herunder agenten. Deres ændringer vises, efterhånden som de gemmes. Hvis I begge skriver samtidig, bliver begge ændringer gemt; hvis I har ændret de samme ord, beholdes dine, og deres findes i versionshistorikken.",
-        "Opdater en eksisterende mockup ved at vælge <strong>Upload new version…</strong> i filens menu og vælge den ændrede HTML-fil. Linket og versionshistorikken bevares."
+        "Hvis du vil ændre ordlyden uden at røre koden, trykker du på <strong>Edit text</strong> i Preview og skriver direkte på siden. JavaScript er slået fra, indtil du slår <strong>Interactive preview</strong> til; den kører en selvstændig HTML-fil, så du kan prøve dens knapper og funktioner.",
+        "For at få en agent til at ændre siden skal du skrive, hvad du vil have ændret, i chatten ved siden af den. På en bred skærm er chatten åben til venstre; <strong>Chat</strong> skjuler eller viser den. Samtalen er privat for dig. Ændringer gemmes i den samme kladde, indtil den udgives.",
+        "Når andre har filen åben, vises deres billeder i linjen over den, sammen med navnet på den, der ændrer den, herunder agenten. Deres ændringer vises, efterhånden som de gemmes.",
+        "Opdater en eksisterende mockup ved at vælge <strong>Upload new version…</strong> i filens menu og vælge den ændrede HTML-fil. Linket og versionshistorikken bevares.",
+        "Hvis to personer redigerer det samme afsnit, sættes automatisk lagring på pause. Gennemgå begge ændringer i kodevisningen, og prøv at gemme igen."
       ]
     },
     "wireframes": {
@@ -302,7 +303,7 @@
     "agentsReview": {
       "title": "Gennemgå det, en agent ændrede",
       "text": [
-        "Et dokument, en agent har udkastet, er markeret <strong>Agentudkast</strong>, og mappens værktøjslinje viser <strong>Kræver gennemgang</strong> med antallet, der venter. Åbn et og tryk på <strong>Gennemgå ændringer</strong> for at se, hvad der ændrede sig, <strong>Anmod om ændringer</strong> for at fortælle agenten det i en kommentar, eller <strong>Publicér</strong>. Hver redigering en agent laver er en version, så du altid kan gendanne en tidligere."
+        "Et dokument, en agent har udkastet, er markeret <strong>Agentudkast</strong>, og mappens værktøjslinje viser <strong>Kræver gennemgang</strong> med antallet, der venter. Åbn et og tryk på <strong>Gennemgå ændringer</strong> for at se, hvad der ændrede sig, <strong>Anmod om ændringer</strong> for at fortælle agenten det i en kommentar, eller <strong>Publicér</strong>. Ændringer gemmes i den samme kladde, indtil den udgives."
       ]
     },
     "agentsLive": {

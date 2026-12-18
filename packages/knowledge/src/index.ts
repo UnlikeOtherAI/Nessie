@@ -1,3 +1,5 @@
+export { documentTriggerCreationTime } from './draft-history.js'
+export { currentVersionOrder } from './version-order.js'
 export {
   ensureInitialPlatformSkills, type InitialPlatformSkill,
 } from './platform-skill-seed.js'
@@ -92,6 +94,7 @@ export {
   canReadSpace,
   canWriteSpace,
   isSpaceInViewerTeam,
+  loadGuestSpaceViewer,
   loadSpaceViewer,
   pageSharedWithUser,
   canShareKnowledgePageWithPerson,
@@ -434,3 +437,6 @@ export { getSpace as readNativeKnowledgeSpace } from './native-space-operations.
 export { DOCX_IMPORT_MAX_BYTES, DOCX_IMPORT_BODY_MAX_BYTES, isDocxAttachment } from './docx-import.js'
 
 export { purgeArchiveFileCleanups } from './archive-file-cleanup.js'
+
+export { expireKnowledgePublicationReviews, lockKnowledgePublicationReview,
+  pendingKnowledgePublication } from './publication-review.js'

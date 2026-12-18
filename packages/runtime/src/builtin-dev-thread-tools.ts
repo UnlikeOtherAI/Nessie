@@ -59,10 +59,11 @@ export const DEV_THREAD_TOOLS = [
     + 'Use status and result to review contributions. Use the returned sourceDelegationId when citing that result '
     + 'in a later brief, instruction or answer. Use release to queue approved guidance in order. '
     + 'Use question to read an independently classified engineering request. Use decide with answers when the '
-    + 'answer follows from the existing brief. Protected and unclassified requests stay outside this tool. '
+    + 'answer follows from the existing brief. Otherwise use escalate with the itemId to ask the ticket owner. '
+    + 'Protected and unclassified requests stay outside this tool. '
     + 'Model requests record a live checked preference for a later supported launch.',
     { sessionId,
-      action: { type: 'string', enum: ['assign', 'status', 'result', 'release', 'question', 'decide', 'model'] },
+      action: { type: 'string', enum: ['assign', 'status', 'result', 'release', 'question', 'decide', 'escalate', 'model'] },
       role: { type: 'string', enum: ['design', 'architect', 'tester', 'researcher'] },
       agentId: requestKey, itemId: requestKey, evidence: { type: 'string', maxLength: 6500 },
       answers: { type: 'object', additionalProperties: { type: 'string' } }, sourceDelegationIds,

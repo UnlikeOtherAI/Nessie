@@ -40,7 +40,7 @@ export const registerKnowledgePageCreationRoutes = (
     return parseInput(KnowledgePageCreationKeySchema, raw, reply, 'idempotency-key')
   }
 
-  app.get('/api/v1/knowledge/spaces/:spaceId/page-creations/:key', async (request, reply) => {
+  app.get('/api/v1/knowledge/spaces/:spaceId/page-creations/:key', { config: { guest: true } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const { spaceId, key: rawKey } = routeParams(request.params, 'spaceId', 'key')
@@ -53,7 +53,7 @@ export const registerKnowledgePageCreationRoutes = (
     return sendReceipt(actor, receipt, decision, reply)
   })
 
-  app.post('/api/v1/knowledge/spaces/:spaceId/pages', async (request, reply) => {
+  app.post('/api/v1/knowledge/spaces/:spaceId/pages', { config: { guest: true } }, async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const body = parseInput(CreateKnowledgePageBodySchema, request.body, reply)

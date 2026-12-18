@@ -129,7 +129,8 @@
     "cloneAgent": "Eigene Kopie erstellen",
     "viewAgent": "Agentendetails anzeigen",
     "you": "du",
-    "user": "Person"
+    "user": "Person",
+    "guest": "Gast"
   },
   "messageActions": {
     "copyLink": "Link zur Nachricht kopieren",
@@ -696,6 +697,27 @@
           "review_required": "Die Antwort muss geprüft werden. Bitten Sie einen Kontoverwalter, sie in der Kundenaktivität zu prüfen.",
           "stopped": "Die Antwort wurde nicht gesendet. Bitten Sie einen Kontoverwalter, die Kundenaktivität zu prüfen; Ihre geteilte Antwort ist gespeichert."
         }
+      },
+      "nessieSupport": {
+        "agentFallback": "Der Agent",
+        "reporterFallback": "Jemand",
+        "question": "Soll ich das dem Nessie-Team melden, damit es behoben wird?",
+        "yes": "Ja, melden",
+        "notNow": "Jetzt nicht",
+        "writeTitle": "Meldung an Nessie Support",
+        "draftLabel": "{{agent}} hat das für dich geschrieben. Ändere, was du möchtest.",
+        "sentWith": "Mitgesendet werden: dein Name, deine E-Mail-Adresse, dein Team und dein Unternehmen, der Name von {{agent}} sowie dein Gerät und deine Nessie-Version. Nessie Support bewahrt diese Angaben auf, um dir zu antworten. Nessie Support sieht diesen Chat nicht, und niemand sonst hier sieht diese Meldung.",
+        "send": "Senden",
+        "dontSend": "Nicht senden",
+        "sentTitle": "An Nessie Support gemeldet",
+        "sentPill": "Gesendet",
+        "repliedPill": "Antwort erhalten",
+        "open": "Nessie Support öffnen",
+        "readReply": "Antwort lesen",
+        "replyPromise": "Die Antwort kommt so schnell wie möglich in deine Direktnachrichten.",
+        "declined": "Nicht gemeldet. Frag {{agent}}, falls du es dir anders überlegst.",
+        "mateAsked": "{{agent}} hat {{reporter}} gefragt, ob das dem Nessie-Team gemeldet werden soll.",
+        "mateReported": "{{reporter}} hat das an Nessie Support gemeldet."
       }
     },
     "documentTarget": {
@@ -1481,5 +1503,6 @@
       "note": "{{agent}} liest das beim nächsten Schritt · bleibt im Gedankenprozess",
       "notRead": "{{agent}} hat das nicht gelesen"
     }
-  }
+  },
+  "guestAgentsNotice": "Agenten antworten Gästen noch nicht. Die Personen in diesem Raum sehen Ihre Nachrichten."
 }

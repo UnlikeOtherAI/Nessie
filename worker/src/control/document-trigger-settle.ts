@@ -44,7 +44,7 @@ export const releaseWindow = (prisma: PrismaClient, job: TriggerDocumentDispatch
 export const openNextWindowIfMoved = async (
   prisma: PrismaClient,
   job: TriggerDocumentDispatchJobPayload,
-  read: { fireOn: 'save' | 'publish'; quietSeconds: number; versionNumber: number },
+  read: { fireOn: 'save' | 'publish'; quietSeconds: number; versionNumber: number; draftRevision?: number },
 ): Promise<void> => {
   const trigger = await prisma.agentTrigger.findFirst({
     where: { id: job.triggerId, enabled: true, status: 'active',
@@ -55,14 +55,15 @@ export const openNextWindowIfMoved = async (
   const newest = read.fireOn === 'publish'
     ? (await prisma.knowledgePage.findUnique({
         where: { id: job.pageId },
-        select: { publishedVersion: { select: { versionNumber: true } } },
-      }))?.publishedVersion?.versionNumber
+        select: { publishedVersion: { select: { versionNumber: true, draftRevision: true } } },
+      }))?.publishedVersion
     : (await prisma.knowledgePageVersion.findFirst({
         where: { pageId: job.pageId },
-        orderBy: { versionNumber: 'desc' },
-        select: { versionNumber: true },
-      }))?.versionNumber
-  if (newest === undefined || newest <= read.versionNumber) return
+        orderBy: [{ versionNumber: 'desc' }, { draftRevision: 'desc' }],
+        select: { versionNumber: true, draftRevision: true },
+      }))
+  if (!newest || newest.versionNumber < read.versionNumber
+    || (newest.versionNumber === read.versionNumber && newest.draftRevision <= (read.draftRevision ?? 0))) return
   await enqueueQueueJob(prisma, {
     delayMs: read.quietSeconds * 1_000,
     idempotencyKey: documentTriggerPendingKey(job.triggerId, job.pageId, job.launchRevision),

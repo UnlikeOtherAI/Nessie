@@ -13,6 +13,13 @@ export type LivePersonDisplay = {
 type DisplayPrisma = Pick<PrismaClient, 'organization' | 'team' | 'user'>
 export type LivePersonDisplayInput = {
   organizationId: string; teamId: string; userIds: readonly string[]; identity?: UoaSessionIdentity
+  /**
+   * Read as Nessie's own backend instead of as the viewer. Only for a project
+   * guest (docs/plans/2026-12-17-project-guests): UnlikeOtherAI answers no
+   * roster read made as a guest, and the people asked about are ones Nessie
+   * already let the guest see. Their signed-in identity is still required.
+   */
+  asProduct?: boolean
 }
 export type LivePersonDisplayResolver = {
   resolve(prisma: DisplayPrisma, input: LivePersonDisplayInput): Promise<LivePersonDisplay[]>
@@ -58,15 +65,17 @@ export const createLivePersonDisplayResolver = (deps: UoaRosterDeps = {}): LiveP
     const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, uoaSub: true } })
     if (users.some(user => !user.uoaSub)) throw new UoaRosterIdentityError('A person has an unresolved identity binding.')
     const subjects = users.map(user => user.uoaSub!).sort()
-    const key = liveCacheKey(externalOrgId, identity, team.externalTeamId, ...subjects)
+    const key = liveCacheKey(externalOrgId, identity, team.externalTeamId, input.asProduct ? 'product' : 'viewer',
+      ...subjects)
     return displays.read(key, externalOrgId, async () => {
       const people = new Map<string, TeamMemberRecord>()
-      const subjectDeps = await withUoaRosterSubjectAssertion({ externalOrgId, externalTeamId: team.externalTeamId! },
-        identity, deps)
+      const subjectDeps = input.asProduct ? deps
+        : await withUoaRosterSubjectAssertion({ externalOrgId, externalTeamId: team.externalTeamId! }, identity, deps)
       for (let index = 0; index < subjects.length; index += 100) {
         const selected = subjects.slice(index, index + 100)
         const page = await listTeamMembers({ externalOrgId, externalTeamId: team.externalTeamId! },
-          { subjectIds: selected, status: 'all', limit: 100 }, subjectDeps)
+          // A guest named on something is shown by name, as anyone is.
+          { subjectIds: selected, status: 'all', limit: 100, includeGuests: true }, subjectDeps)
         if (page.meta.hasMore) throw new UoaRosterUnavailableError('The current people response is incomplete.')
         for (const person of page.items) {
           if (!selected.includes(person.uoaSub) || people.has(person.uoaSub)) {

@@ -10,7 +10,8 @@ import { DocFigure } from './doc-media'
 // stopping it, a person's own conversation with a shared agent
 // (docs/standards/disclosure-boundaries/private-conversation-lineage.md),
 // approval cards (docs/approval-gating-spec.md), cards and
-// secure entry, the Files tab, and failed runs.
+// secure entry, the Files tab, failed runs, and reporting a problem to Nessie
+// Support (docs/standards/nessie-support.md).
 
 const tags = linkTags({
   agents: '/docs/agents',
@@ -109,6 +110,11 @@ export const AgentConversationsPage = () => {
 
       <h2 id="failures">{copy.failures.title}</h2>
       <RichItems items={copy.failures.items} />
+
+      <h3 id="report-to-nessie-support">{copy.nessieSupport.title}</h3>
+      <p><Rich text={copy.nessieSupport.intro} /></p>
+      <RichSteps items={copy.nessieSupport.steps} />
+      <RichItems items={copy.nessieSupport.notes} />
 
       <h2 id="words">{copy.words.title}</h2>
       <RichItems items={copy.words.items} />

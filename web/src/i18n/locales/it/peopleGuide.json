@@ -94,6 +94,22 @@
         "Le persone entrano come membri dei team scelti. I membri esistenti che corrispondono vengono aggiunti in background quando lo attivi. Mettere in pausa la regola interrompe l'aggiunta di nuove persone. Le persone che hanno già entrato mantengono il loro accesso."
       ]
     },
+    "guests": {
+      "title": "Invitare un ospite nei progetti scelti",
+      "text": [
+        "Un ospite è una persona esterna al team, per esempio un cliente o un fornitore, che lavora con te solo nei progetti scelti. In quei progetti è un membro a tutti gli effetti: lavora su bacheche e ticket, scrive i documenti archiviati lì e scrive nei canali del progetto. Non vede nient’altro del team. Un ospite occupa un posto a pagamento, come ogni membro."
+      ],
+      "steps": [
+        "Apri il progetto, poi <strong>Impostazioni</strong> → <strong>Persone</strong>, e premi <strong>Invita un ospite</strong>. Oppure, in <strong>Admin</strong> → <strong>Persone</strong>, premi <strong>Invita persone</strong> e scegli <strong>Invita un ospite</strong>.",
+        "Inserisci il suo indirizzo email e, se vuoi, il suo nome.",
+        "Spunta i progetti in cui lavorerà e premi <strong>Invia invito</strong>."
+      ],
+      "after": [
+        "Un ospite vede i canali aperti del progetto e quelli privati a cui viene aggiunto. Per tenergli nascosto qualcosa, rendi privato il canale o lo spazio documenti e non aggiungerlo.",
+        "Per cambiare i progetti di un ospite o rimuoverlo, apri <strong>Admin</strong> → <strong>Persone</strong> → <strong>Ospiti</strong>. Rimuovere un ospite chiude subito il suo accesso e libera il suo posto.",
+        "Solo i proprietari e gli admin del team possono invitare ospiti, e solo nei progetti di cui fanno parte o in quelli pubblici. I team familiari non possono avere ospiti."
+      ]
+    },
     "organisation": {
       "title": "Gestire tutte le persone dell’organizzazione",
       "text": [

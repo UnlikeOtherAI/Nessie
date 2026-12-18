@@ -5,12 +5,13 @@ import { DOCUMENT_SOURCE_MAX_BYTES } from '@nessie/schemas'
 import { classifyUpload, prepareDocumentSections, readDocumentSections } from '@nessie/knowledge'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createKnowledgeAccess, requireKnowledgePolicy, type KnowledgeRouteDeps } from './knowledge-base-access.js'
-import { canReadKnowledgeFileVersion } from './knowledge-base-file-access.js'
+import { readableKnowledgePageVersion } from './knowledge-base-file-access.js'
 import { requireApiKnowledgeInferenceOrigin, withKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
 
 const Query = z.object({ section: z.coerce.number().int().min(0).default(0),
   query: z.string().max(300).optional(), take: z.coerce.number().int().min(1).max(10).default(1),
   skip: z.coerce.number().int().min(0).max(100_000).default(0),
+  draftRevision: z.coerce.number().int().min(0).optional(),
   retry: z.enum(['1']).optional() })
 
 export const registerKnowledgeDocumentContentRoutes = (app: FastifyInstance, deps: KnowledgeRouteDeps): void => {
@@ -28,11 +29,14 @@ export const registerKnowledgeDocumentContentRoutes = (app: FastifyInstance, dep
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await access.buildViewer(actor)
     if (!(await access.accessPageSpace(actor, page, viewer, 'read', reply))) return reply
-    if (!(await canReadKnowledgeFileVersion(access, organizationId, viewer, pageId, versionId))) {
-      return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Document version not found')
+    const version = await readableKnowledgePageVersion(access, organizationId, viewer, pageId, versionId)
+    if (!version) return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Document version not found')
+    const revision = version.draftRevision ?? 0
+    const needsRevision = (query.section > 0 || query.skip > 0)
+      && (revision > 0 || (page.latestVersion?.id === version.id && page.publishedVersionId !== version.id))
+    if (query.draftRevision === undefined ? needsRevision : query.draftRevision !== revision) {
+      return sendApiError(reply, 409, 'KNOWLEDGE_FILE_VERSION_CONFLICT', 'The document changed. Reopen it to continue reading.')
     }
-    const version = await deps.prisma.knowledgePageVersion.findFirst({ where: { id: versionId, pageId },
-      select: { attachmentId: true } })
     const file = version?.attachmentId ? await deps.prisma.attachment.findFirst({
       where: { id: version.attachmentId, organizationId },
     }) : null

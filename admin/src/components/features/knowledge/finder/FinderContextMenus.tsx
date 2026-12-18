@@ -228,18 +228,13 @@ export const useFinderMenus = ({
         spaceId,
       },
       newSharedFolder: onCreateRootFolder,
-      // The menu's Open is the same open as the row's, so it lands in the
-      // same place — a window of its own on the desktop shell. A folder is a
-      // move inside the browser and never becomes a window.
       open: () => {
         openFinderMenuTarget({ first, virtualRow, rootRow, canWrite: Boolean(targetSpace?.canWrite),
           knowledge, onOpenArchive, onOpenRoot, openDocument })
       },
-      openAsSpreadsheet: onConvertToSpreadsheet
-        ? () => {
-          if (first) onConvertToSpreadsheet(first)
-        }
-        : undefined,
+      openAsSpreadsheet: onConvertToSpreadsheet ? () => {
+        if (first) onConvertToSpreadsheet(first)
+      } : undefined,
       unarchive: onUnarchive ? () => {
         const pageTarget = first ?? virtualRow
         if (!pageTarget || pageTarget.kind !== 'file') return
@@ -249,9 +244,7 @@ export const useFinderMenus = ({
         const agentId = rootRow?.kind === 'space' ? rootRow.space.ownerAgentId : null
         if (agentId) void navigate(`/admin/agents/${agentId}`)
       },
-      openEditor: () => {
-        if (first) knowledge.openEdit(first)
-      },
+      openEditor: () => { if (first) knowledge.openEdit(first) },
       openProject: () => {
         const projectId = rootRow?.kind === 'space' ? rootRow.space.projectId : targetSpace?.projectId
         if (projectId) void navigate(`/projects/${projectId}`)
@@ -263,12 +256,8 @@ export const useFinderMenus = ({
           void navigate(`/projects/${projectId}/board?task=${encodeURIComponent(taskId)}`)
         }
       },
-      publish: () => {
-        if (first?.latestVersion) knowledge.publishPage(first.id, first.latestVersion.id)
-      },
+      publish: () => first?.latestVersion && knowledge.publishPage(first.id, first.latestVersion.id, first.revision),
       refresh: () => {
-        // Refresh is never absent: a virtual folder has no other way to be
-        // asked again, so without a host handler it invalidates the reads.
         if (onRefresh) return onRefresh()
         void queryClient.invalidateQueries({ queryKey: knowledgeKeys.root })
         void queryClient.invalidateQueries({ queryKey: knowledgeKeys.latest() })

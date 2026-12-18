@@ -1,5 +1,7 @@
 import { revalidateInvestigation } from './investigation-receipts.js'
-import { judgeMailAutomationOutcome, restoreMailAutomationDeliveryState } from './mail-automation-outcome.js'
+import {
+  isArrivalWatchWake, judgeMailAutomationOutcome, restoreMailAutomationDeliveryState,
+} from './mail-automation-outcome.js'
 import type { DeepWaterHandoffRunLocator, InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
@@ -259,9 +261,10 @@ export const handleRunLoopOutcome = async (
 
   await restoreMailAutomationDeliveryState(deps, context)
   const mailOutcome = context.mailAutomationNeedsAttention ? 'notify'
-    : context.mailAutomation ? await judgeMailAutomationOutcome(input.inference.runUtility, {
-    prompt: input.prompt, responseText, invocations: input.loopResult.invocations,
-  }) : undefined
+    : context.mailAutomation && !await isArrivalWatchWake(deps, context)
+      ? await judgeMailAutomationOutcome(input.inference.runUtility, {
+        prompt: input.prompt, responseText, invocations: input.loopResult.invocations,
+      }) : undefined
   const reactionWasTheAnswer = isContentlessAfterReacting(input.reacted, responseText)
   const concludedQuietly = mailOutcome === 'silent'
     || (!reactionWasTheAnswer && concludesQuietly(payload, responseText, context.run.triggerId))

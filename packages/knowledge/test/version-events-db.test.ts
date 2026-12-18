@@ -85,7 +85,7 @@ dbTest('every writer announces its version, and nothing else does', async (t) =>
   assert.equal(events[0]!.origin, 'user_authored')
 
   await provider.updatePage(page.id, { ...scope, body: '<p>Two</p>' })
-  assert.equal(events.at(-1)?.versionNumber, 2, 'updatePage announces the version it wrote')
+  assert.equal(events.at(-1)?.versionNumber, 1, 'updatePage announces the version it wrote')
   const before = events.length
   await provider.updatePage(page.id, { ...scope, metadata: { pinned: true } })
   assert.equal(events.length, before, 'a metadata-only edit writes no version and announces none')
@@ -94,7 +94,7 @@ dbTest('every writer announces its version, and nothing else does', async (t) =>
     where: { pageId: page.id, versionNumber: 1 },
   })
   await provider.restoreVersion({ ...scope, pageId: page.id, versionId: firstVersion.id })
-  assert.equal(events.at(-1)?.versionNumber, 3, 'restoreVersion announces the version it wrote')
+  assert.equal(events.at(-1)?.versionNumber, 1, 'restoreVersion announces the version it wrote')
 
   const attachment = await prisma.attachment.create({
     data: {
@@ -121,7 +121,7 @@ dbTest('every writer announces its version, and nothing else does', async (t) =>
     },
   })
   await provider.addFileVersion({ ...scope, attachmentId: second.id, pageId: file.id })
-  assert.deepEqual([events.at(-1)?.pageId, events.at(-1)?.versionNumber], [file.id, 2], 'addFileVersion announces its version')
+  assert.deepEqual([events.at(-1)?.pageId, events.at(-1)?.versionNumber], [file.id, 1], 'addFileVersion announces its version')
 
   // A migration's version is not an edit, whichever writer carried it.
   const count = events.length

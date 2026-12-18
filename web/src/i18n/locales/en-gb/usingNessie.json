@@ -44,7 +44,8 @@
     "help": {
       "title": "Find help or send feedback",
       "text": [
-        "Search the <docs>Nessie docs</docs> for steps on a task. To report a problem or suggest an improvement, open your account menu and choose <strong>Send feedback</strong>. On a phone, find the account menu at the top of <strong>Channels</strong>."
+        "Search the <docs>Nessie docs</docs> for steps on a task. To report a problem or suggest an improvement, open your account menu and choose <strong>Send feedback</strong>. On a phone, find the account menu at the top of <strong>Channels</strong>.",
+        "You can also ask any agent in your own words, such as “How do I add a colleague?” It looks up the steps in these docs and links the page. Say “Take me there” and it opens the page for you."
       ]
     }
   }

@@ -94,6 +94,22 @@
         "In-nies jingħaqdu bħala membri tat-timijiet magħżula. Membri eżistenti li jaqblu jiżdiedu fl-isfond meta tixgħelha. Il-pawża tar-regola twaqqaf iż-żieda ta’ nies ġodda. Nies li diġà ngħaqdu jżommu l-aċċess tagħhom."
       ]
     },
+    "guests": {
+      "title": "Stieden mistieden għal proġetti magħżula",
+      "text": [
+        "Mistieden huwa xi ħadd minn barra t-tim, bħal klijent jew kuntrattur, li jaħdem miegħek f’proġetti magħżula biss. F’dawk il-proġetti huwa membru sħiħ: jaħdem fuq il-bordijiet u t-tickets, jikteb id-dokumenti maħżuna hemm u jikteb fil-kanali tal-proġett. Ma jara xejn aktar fit-tim. Mistieden juża siġġu bi ħlas, bħal kull membru."
+      ],
+      "steps": [
+        "Iftaħ il-proġett, imbagħad <strong>Issettjar</strong> → <strong>Persuni</strong>, u agħfas <strong>Stieden mistieden</strong>. Jew, f’<strong>Amministrazzjoni</strong> → <strong>Persuni</strong>, agħfas <strong>Stieden persuni</strong> u agħżel <strong>Stieden mistieden</strong>.",
+        "Daħħal l-indirizz tal-email tiegħu u, jekk trid, ismu.",
+        "Immarka l-proġetti fejn se jaħdem u agħfas <strong>Ibgħat stedina</strong>."
+      ],
+      "after": [
+        "Mistieden jara l-kanali miftuħa tal-proġett u dawk privati li jiżdied fihom. Biex iżżomm xi ħaġa minnu, agħmel il-kanal jew l-ispazju tad-dokumenti privat u tiżdidux.",
+        "Biex tibdel il-proġetti ta’ mistieden jew tneħħih, iftaħ <strong>Amministrazzjoni</strong> → <strong>Persuni</strong> → <strong>Mistednin</strong>. Meta tneħħi mistieden, l-aċċess tiegħu jieqaf minnufih u s-siġġu jinħeles.",
+        "Is-sidien u l-amministraturi tat-tim biss jistgħu jistiednu mistednin, u biss għal proġetti li jinsabu fihom jew proġetti pubbliċi. It-timijiet tal-familja ma jistgħux ikollhom mistednin."
+      ]
+    },
     "organisation": {
       "title": "Immaniġġja lil kulħadd fl-organizzazzjoni",
       "text": [

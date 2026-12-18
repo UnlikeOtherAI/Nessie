@@ -94,6 +94,22 @@
         "kişiler join as members of chosen teams. Existing members who match olur added içinde background when siz turn it üzerinde. Pausing rule stops yeni kişiler olur added. kişiler who already joined keep their erişim."
       ]
     },
+    "guests": {
+      "title": "Seçilen projelere misafir davet edin",
+      "text": [
+        "Misafir, müşteri ya da yüklenici gibi ekip dışından biridir ve sizinle yalnızca seçtiğiniz projelerde çalışır. Bu projelerde tam üyedir: panolarda ve kayıtlarda çalışır, orada saklanan belgeleri yazar ve projenin kanallarında paylaşım yapar. Ekipte başka bir şey göremez. Misafir, her üye gibi ücretli bir koltuk kullanır."
+      ],
+      "steps": [
+        "Projeyi açın, ardından <strong>Ayarlar</strong> → <strong>Kişiler</strong> bölümüne gidin ve <strong>Misafir davet et</strong> düğmesine basın. Ya da <strong>Yönetici</strong> → <strong>Kişiler</strong> bölümünde <strong>Kişi davet et</strong> düğmesine basıp <strong>Misafir davet et</strong> seçeneğini seçin.",
+        "E-posta adresini ve isterseniz adını girin.",
+        "Çalışacağı projeleri işaretleyin ve <strong>Davet gönder</strong> düğmesine basın."
+      ],
+      "after": [
+        "Misafir, projenin açık kanallarını ve eklendiği özel kanalları görür. Bir şeyi ondan gizlemek için kanalı veya belge alanını özel yapın ve onu eklemeyin.",
+        "Bir misafirin projelerini değiştirmek ya da onu çıkarmak için <strong>Yönetici</strong> → <strong>Kişiler</strong> → <strong>Misafirler</strong> bölümünü açın. Misafiri çıkarmak erişimini hemen sona erdirir ve koltuğunu boşaltır.",
+        "Misafirleri yalnızca ekip sahipleri ve yöneticileri davet edebilir; o da yalnızca kendilerinin bulunduğu projelere veya herkese açık projelere. Aile ekiplerinin misafiri olamaz."
+      ]
+    },
     "organisation": {
       "title": "Kuruluştaki herkesi yönetin",
       "text": [

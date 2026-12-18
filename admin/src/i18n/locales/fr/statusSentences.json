@@ -53,6 +53,20 @@
     "done": {
       "label": "Terminé",
       "sentence": "Terminé : il devait s’exécuter une fois et ce moment est passé. Donnez-lui une nouvelle date pour le relancer."
+    },
+    "watch": {
+      "watching": {
+        "label": "Surveillance",
+        "sentence": "Surveillance : votre assistant vous prévient à son arrivée."
+      },
+      "arrived": {
+        "label": "Arrivé",
+        "sentence": "Arrivé : votre assistant vous a prévenu dans votre conversation."
+      },
+      "ended": {
+        "label": "Terminé",
+        "sentence": "Terminé : la surveillance est arrêtée. Demandez à votre assistant de surveiller à nouveau."
+      }
     }
   },
   "delivery": {

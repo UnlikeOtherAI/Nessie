@@ -78,6 +78,21 @@
       "Pitajte „što ste zakazali?” da biste provjerili spremljeni tekst i sljedeću isporuku. Rasporedi se prikazuju i među okidačima agenta. Ako želite promijeniti tekst točne poruke, zatražite od agenta da je otkaže i spremi zamjenu."
     ]
   },
+  "watches": {
+    "title": "Saznajte kad nešto stigne",
+    "steps": [
+      "U razgovoru sa svojim <strong>Personal Assistant</strong>om zamolite ga da vas obavijesti kad nešto stigne. Na primjer: „Javi mi kad Montage odgovori o uzorcima DDR5 i prevedi to na engleski.“",
+      "Recite od koga će stići ili na koju nit odgovara. Vaš asistent sam pronalazi adresu, cijelu domenu poput @montage-tech.cn, e-mail nit ili Slack kanal. Ako imate više računa, pita koji da prati.",
+      "Vaš asistent potvrđuje praćenje i povezuje ga. Kad stigne odgovarajuća e-poruka ili Slack poruka, probudi se u istom razgovoru, pročita poruku i učini ono što ste tražili. Ako poruka nije ona koju čekate, ne kaže ništa i nastavlja pratiti."
+    ],
+    "items": [
+      "<strong>Što može pratiti</strong> — Gmail, Outlook i IMAP račune te Slack koji ste povezali u <strong>Povezani računi</strong>. Nessie sobe i kanali za kupce zasad se ne mogu pratiti.",
+      "<strong>Ostale poruke ne koštaju ništa</strong> — Nessie sam uspoređuje račun, nit i pošiljatelja. Vaš asistent se pokreće samo kad stigne odgovarajuća poruka.",
+      "<strong>Kada završava</strong> — nakon što vas asistent obavijesti o poruci koju ste čekali, osim ako ne želite da vas obavijesti o svakoj. Završava i nakon 30 dana ili u vrijeme koje navedete, do najviše 90 dana. Ako ništa nije stiglo, vaš asistent vas o tome obavijesti.",
+      "<strong>Prati se</strong>, <strong>Stiglo</strong>, <strong>Završeno</strong> — stanje praćenja na stranici okidača i na kartici <strong>Okidači</strong> vašeg asistenta. Pitajte asistenta što prati ili mu recite da zaustavi praćenje.",
+      "Ako vaš asistent već čita sandučić računa umjesto vas, obavijest dobiva o svakoj novoj e-poruci, pa se za taj račun ne postavlja zasebno praćenje."
+    ]
+  },
   "manage": {
     "title": "Pokrenite, pauzirajte ili popravite okidač",
     "items": [

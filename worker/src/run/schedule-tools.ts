@@ -322,6 +322,12 @@ const describeStoredSchedule = (config: unknown): string => {
   return 'custom schedule'
 }
 
+// "What are you watching?" reaches this always-loaded list first; watches live in
+// list_watches (docs/standards/arrival-watches.md).
+const watchesPointer = (context: BuiltinToolRuntimeContext): string =>
+  context.resolvedBuiltinToolIds?.has('list_watches')
+    ? '\nArrival watches ("tell me when it arrives") are not scheduled tasks: list_watches lists them.' : ''
+
 export const runListScheduledTasksTool = async (
   context: BuiltinToolRuntimeContext,
   input: { id?: unknown } = {},
@@ -349,7 +355,7 @@ export const runListScheduledTasksTool = async (
   if (triggers.length === 0) {
     return {
       inputSummary: 'list',
-      outputPreview: 'You have no scheduled tasks.',
+      outputPreview: `You have no scheduled tasks.${watchesPointer(context)}`,
       toolName: 'list_scheduled_tasks',
     }
   }
@@ -372,7 +378,7 @@ export const runListScheduledTasksTool = async (
 
   return {
     inputSummary: 'list',
-    outputPreview: `Your scheduled tasks:\n${lines.join('\n')}`,
+    outputPreview: `Your scheduled tasks:\n${lines.join('\n')}${watchesPointer(context)}`,
     toolName: 'list_scheduled_tasks',
   }
 }

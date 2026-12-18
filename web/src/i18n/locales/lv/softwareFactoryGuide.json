@@ -1,0 +1,271 @@
+{
+  "figures": {
+    "designer": {
+      "alt": "Darbplūsmu redaktors ar atlasītu soli Review (Pārskatīšana). Tā nosaukums, norādījumi, scenāriji, modelis un piepūle ir panelī darba laukuma labajā pusē.",
+      "caption": "Atlasiet soli, lai blakus darba laukumam atvērtu tā iestatījumus."
+    },
+    "approval": {
+      "alt": "Darbplūsmas izpilde, kas gaida. Virs darba laukuma ir Close run (Aizvērt izpildi), Pause (Pauzēt), Resume (Atsākt) un Cancel run (Atcelt izpildi), tad jautājums Approve this revision? (Apstiprināt šo versiju?) ar pogām Approve (Apstiprināt) un Request changes (Pieprasīt izmaiņas).",
+      "caption": "Izpilde, kas gaida jūsu lēmumu."
+    },
+    "dependencies": {
+      "alt": "Cilne Ticket dependencies ar trim darba vienībām. Atlasīta ir admin zara vienība, un labajā panelī redzams, ka tā gaida API zara sapludināšanu.",
+      "caption": "Admin zars gaida, kamēr API zars tiek sapludināts. Trešā vienība neko negaida."
+    }
+  },
+  "purpose": {
+    "title": "Kam tas paredzēts",
+    "text": [
+      "Software Factory ir projekts, kas iestatīts tā, lai uzdevums varētu noiet ceļu no idejas līdz pārbaudītai izlaidei, un nevienam nebūtu jānodod tas tālāk. Darbplūsma sāk darbu, kodēšanas sesijas jūsu datoros to uzraksta, pārskata un pārbauda, bet jūs lemjat tajos punktos, ko esat izvēlējies.",
+      "Šis ceļvedis visu iestata no paša sākuma. Katrai daļai ir arī savs ceļvedis, uz kuru norādīta saite tur, kur tas vajadzīgs. Par to, ko tas dara jūsu komandai, un darba piemēru lasiet <article>Software Factory</article>."
+    ]
+  },
+  "where": {
+    "title": "Kur to atrast",
+    "items": [
+      "<strong>Darbplūsmas:</strong> <strong>Dev</strong> → <strong>Work</strong> (Darbs) → <strong>Workflows</strong> (Darbplūsmas) vai <strong>Workflows</strong> Aģentu lapā. Tajā ir divas cilnes: <strong>Team and decisions</strong> (Komanda un lēmumi) un <strong>Ticket dependencies</strong> (Uzdevumu atkarības).",
+      "<strong>Viena uzdevuma plāns:</strong> atveriet uzdevumu un izvēlieties <strong>Ticket dependencies</strong>.",
+      "<strong>Notiekošais darbs:</strong> <strong>Dev</strong> → <strong>Work</strong>.",
+      "<strong>Datori un modeļi:</strong> <strong>Dev</strong> → <strong>Machines</strong> (Mašīnas) un <strong>Dev</strong> → <strong>Model preferences</strong> (Modeļu preferences).",
+      "<strong>Tiešraides pārbaudes:</strong> projekta <strong>Settings</strong> (Iestatījumi) → <strong>Live verification</strong> (Tiešraides pārbaude)."
+    ]
+  },
+  "before": {
+    "title": "Pirms sākat",
+    "items": [
+      "Lai izveidotu un publicētu darbplūsmas, jums jābūt komandas īpašniekam vai administratoram. Citi komandas dalībnieki var redzēt uzdevuma plānu, bet nevar to mainīt.",
+      "Vajadzīgs vismaz viens Mac, Windows vai Linux dators ar uzstādītu <strong>Nessie Computer</strong>, kas ir savienots ar komandu un gatavs kodēšanas sesijām. Skatiet <setup>Nessie Computer iestatīšana</setup>.",
+      "Repozitorijam jābūt klonētam šajā datorā, un tajā jābūt pierakstītam kodēšanas aģentam, piemēram, Claude Code vai Codex.",
+      "Neatkarīgai pārskatīšanai vajadzīgi modeļi no divām dažādām saimēm, piemēram, Claude un GPT."
+    ]
+  },
+  "project": {
+    "title": "Iestatiet projektu",
+    "steps": [
+      "Sadaļā <strong>Projects</strong> (Projekti) izveidojiet projektu savam produktam. Tas pieder izvēlētajai komandai; citas komandas to neredz. Skatiet <projects>Projekti</projects>.",
+      "Pārbaudiet dēļa kolonnas. Noklusējuma kolonnas Jādara, Procesā, Pārskatīšana un Pabeigts sākumam pietiek. Skatiet <boards>Dēļi un uzdevumi</boards>.",
+      "Izveidojiet aģentu, kas vadīs darbu. Šajā ceļvedī to dēvē par CTO, bet varat dot jebkuru nosaukumu. Aprakstiet darbu Aģentu projektētājam, tad pievienojiet aģentu projektam un tā kanālam. Skatiet <development>Programmatūras izstrāde</development>.",
+      "Ļaujiet CTO izmantot datoru: atveriet <strong>Admin</strong> → <strong>Computers</strong>, izvēlieties datoru un sadaļā <strong>Agents</strong> pievienojiet aģentu."
+    ]
+  },
+  "repository": {
+    "title": "Savienojiet repozitoriju",
+    "text": [
+      "Ar repozitorija webhook jauni commit, pārskatīšanas, komentāri un neizdevušās pull request pārbaudes nonāk pie sesijas, kas to rakstīja. Bez tā CTO tos atrod tikai tad, kad nākamreiz paskatās."
+    ],
+    "steps": [
+      "Atveriet CTO lapu → <strong>Triggers</strong> (Trigeri) → <strong>Add a trigger yourself</strong> (Pievienot trigeri pašam) un izvēlieties <strong>Webhook</strong>.",
+      "Sadaļā <strong>Webhook source</strong> (Webhook avots) izvēlieties <strong>GitHub / Forgejo</strong>, tad projekta kanālu. Nessie Computer, kuram ir piekļuve repozitorijam, palaidiet <strong>Local apps</strong> (Lokālās lietotnes).",
+      "CTO atbild kanālā. Atbildiet ar repozitoriju, vienu atvērtu pull request, ar ko pārbaudīt, un tā uzdevumu. Nessie iestata webhook caur šo datoru un to pārbauda.",
+      "Atveriet trigeri un atsāciet to, kad pārbaude ir izturēta."
+    ],
+    "after": [
+      "Pilni soļi un tas, ko darīt, ja pārbaude neizdodas, ir sadaļā <webhook>GitHub / Forgejo</webhook>. Lai ienestu GitHub jau esošās problēmas (issues), savienojiet repozitoriju arī ar dēli; skatiet <sources>Savienotie dēļa avoti</sources>."
+    ]
+  },
+  "errors": {
+    "title": "Savienojiet kļūdu izsekošanu",
+    "steps": [
+      "Dēlī izveidojiet vienu epiku katrai uzraugāmajai lietotnei, piemēram, „Kļūdas: vietne”.",
+      "Aģentam, kas rūpējas par kļūdām, pievienojiet <strong>Webhook</strong> trigeri un sadaļā <strong>Webhook source</strong> izvēlieties <strong>Sentry</strong>.",
+      "Izvēlieties projektu, dēli un uzdevuma veidu Bug (Kļūda). Sadaļā <strong>Route Sentry projects to epics</strong> (Maršrutēt Sentry projektus uz epikiem) katram Sentry projektam norādiet tā epiku.",
+      "Sentry izveidojiet iekšēju integrāciju, ielīmējiet tās klienta noslēpumu Nessie, nospiediet <strong>Create trigger</strong> (Izveidot trigeri) un nokopējiet <strong>Webhook URL</strong> atpakaļ uz Sentry."
+    ],
+    "after": [
+      "Katra jauna problēma kļūst par vienu kļūdas uzdevumu, un citi notikumi no tās pašas problēmas neveido jaunu uzdevumu. Ja kļūda atgriežas pēc tam, kad tā bija izlabota, aģents to apskata vēlreiz, ne biežāk kā reizi dienā. Pilni soļi ir sadaļā <sentry>Pārvērst Sentry problēmas kļūdu uzdevumos</sentry>."
+    ]
+  },
+  "live": {
+    "title": "Iestatiet tiešraides pārbaudes",
+    "text": [
+      "Tiešraides pārbaudes apstiprina, ka sapludināta izmaiņa darbojas īstajā vietnē. Tās nav obligātas, un tās var pievienot vēlāk."
+    ],
+    "steps": [
+      "Atveriet projekta <strong>Settings</strong> (Iestatījumi) → <strong>Live verification</strong> (Tiešraides pārbaude).",
+      "Sadaļā <strong>Deployed site</strong> (Izvietotā vietne) ievadiet tiešraides vietnes adresi un vietu, kur tā ziņo par savu darbojošos versiju.",
+      "Ja pārbaudei kaut kas jāizveido, izvēlieties testa projektu un dēli, lai tā nekad neskartu īstu darbu."
+    ]
+  },
+  "tickets": {
+    "title": "Uzrakstiet uzdevumu",
+    "steps": [
+      "Izveidojiet uzdevumu ar vienu izmaiņu. Aprakstā pierakstiet, kam jābūt citādam un kam jāpaliek tādam pašam.",
+      "Atveriet uzdevumu un pievienojiet <strong>Pārbaudes</strong>: vienu rezultātu katrā rindā, ko cilvēks var pārbaudīt, piemēram, „Grozs pēc noraidīta maksājuma joprojām satur visas preces”.",
+      "Pārbaudei, kas skar tiešraides vietni, izvēlieties tās veidu: HTTPS atbilde, testa uzdevuma izveide un arhivēšana vai scenārijs, ko testētājs izpilda un ieraksta. <strong>Checklist</strong> (Kontrolsaraksts) ir parasta pārbaude, ko kāds atzīmē.",
+      "Iestatiet prioritāti un, lielākam darbam, epiku.",
+      "Ja der tikai viena veida dators, atveriet uzdevumā sadaļu <strong>Where it runs</strong> (Kur tas darbojas) lapā Dev un izvēlieties platformu vai vienu mašīnu."
+    ]
+  },
+  "dependencies": {
+    "title": "Sadaliet uzdevumu, kura daļām jānonāk noteiktā secībā",
+    "text": [
+      "Izmantojiet to, kad vienam uzdevumam vajadzīgi vairāki zari, piemēram, vispirms API izmaiņa, pēc tam lietotne."
+    ],
+    "steps": [
+      "Atveriet uzdevumu, izvēlieties <strong>Ticket dependencies</strong> (Uzdevumu atkarības), tad <strong>Work units</strong> (Darba vienības).",
+      "Katram zaram pievienojiet <strong>Work unit</strong> (Darba vienība) un aizpildiet tās repozitoriju un zaru.",
+      "Atlasiet vienību, kurai jāgaida. Sadaļā <strong>Waits for</strong> (Gaida) izvēlieties vienību, kas nāk pirmā, un to, cik tālu tai jātiek: <strong>Completed</strong> (Pabeigts), <strong>Approved</strong> (Apstiprināts), <strong>Merged</strong> (Sapludināts) vai <strong>Deployed</strong> (Izvietots).",
+      "Izvēlieties <strong>Save</strong> (Saglabāt)."
+    ]
+  },
+  "workflow": {
+    "title": "Iestatiet darbplūsmu",
+    "steps": [
+      "Atveriet <strong>Dev</strong> → <strong>Work</strong> → <strong>Workflows</strong> un izvēlieties veidni. <strong>CTO Software Factory</strong> ietver visas pārbaudes. <strong>Quick Bugfix</strong> ir īsāka. Varat sākt arī ar <strong>Crash Triage & Proactive Fix</strong>, <strong>Security Audit</strong>, <strong>Mobile Release</strong> vai <strong>Blank</strong> (Tukša).",
+      "Atlasiet pirmo soli un sadaļā <strong>Agent</strong> izvēlieties savu CTO.",
+      "Atlasiet katru kodēšanas sesijas soli un pārbaudiet tā <strong>Model</strong> (Modelis), <strong>Fallback</strong> (Rezerve) un <strong>Effort</strong> (Piepūle). Pārskatīšanas solim atstājiet <strong>Use a different model family from</strong> (Izmantot citu modeļu saimi nekā) iestatītu uz rakstītāju.",
+      "Dodiet darbplūsmai nosaukumu laukā <strong>Workflow name</strong> (Darbplūsmas nosaukums) un izvēlieties <strong>Save</strong>, tad <strong>Publish</strong> (Publicēt). Publicēšana fiksē šo versiju; vēlākās izmaiņas kļūst par jaunu versiju.",
+      "Izvēlieties <strong>Install</strong> (Instalēt).",
+      "Ja izpildēm jāsākas pašām, izvēlieties <strong>Authorise unattended runs as me</strong> (Atļaut izpildes bez uzraudzības manā vārdā). Tad tās darbojas ar jūsu piekļuvi. <strong>Revoke authorisation</strong> (Atsaukt atļauju) to aptur.",
+      "Izvēlieties projektu, dēli un uzdevuma veidu, kam darbplūsma paredzēta, tad <strong>Bind workflow</strong> (Piesaistīt darbplūsmu)."
+    ],
+    "after": [
+      "Saglabāšana vai publicēšana neko nesāk. Izpildi sāk nākamais atbilstošais uzdevums, ko kāds piešķir CTO."
+    ]
+  },
+  "steps": {
+    "title": "Mainiet soļus",
+    "text": [
+      "Pievienojiet, noņemiet un savienojiet soļus darba laukumā. Šie ir visbiežāk izmantotie veidi:"
+    ],
+    "terms": [
+      {
+        "term": "Trigger (trigeris)",
+        "meaning": "Kas sāk izpildi: roku darbs, uzdevuma piešķiršana vai izveide, uzdevuma nonākšana kolonnā, pull request notikums, kļūdas brīdinājums vai grafiks. Grafiki izmanto UTC."
+      },
+      {
+        "term": "T3 session (T3 sesija)",
+        "meaning": "Kodēšanas sesija datorā. Izvēlieties tās scenāriju, piemēram, rakstīšanu, pārskatīšanu vai testēšanu, un modeļus."
+      },
+      {
+        "term": "Gate (vārti)",
+        "meaning": "Ļauj turpināt tikai tad, ja to atļauj reģistrētie rezultāti, piemēram, ja pull request pārbaudes ir izturētas."
+      },
+      {
+        "term": "Human approval (cilvēka apstiprinājums)",
+        "meaning": "Apstājas un jautā cilvēkam."
+      },
+      {
+        "term": "Board action (dēļa darbība)",
+        "meaning": "Maina uzdevumu, piemēram, pārvieto to uz kolonnu."
+      },
+      {
+        "term": "Notify (paziņot)",
+        "meaning": "Nosūta ziņu projekta tērzēšanai vai īpašniekam."
+      },
+      {
+        "term": "Monitor progress (uzraudzīt progresu)",
+        "meaning": "Noteiktos intervālos ieskatās garā sesijā un brīdina atbildīgo aģentu, ja tā apstājas vai novirzās. Tā neko nevar ne apstiprināt, ne apturēt, ne sapludināt."
+      },
+      {
+        "term": "Hold (aizturēt)",
+        "meaning": "Beidz automātisko daļu un nākamo lēmumu atstāj cilvēkam."
+      }
+    ]
+  },
+  "done": {
+    "title": "Ļaujiet darbplūsmai pārvietot uzdevumu",
+    "text": [
+      "Veidnes beidzas, kad darbs ir apstiprināts, un atstāj uzdevumu tā kolonnā. Lai darbplūsma to pārvietotu:"
+    ],
+    "steps": [
+      "Pēc apstiprinājuma pievienojiet soli <strong>Classify</strong> (Klasificēt) un ieslēdziet <strong>Use live board columns</strong> (Izmantot dēļa kolonnas reāllaikā). Ja rezultāts nav skaidrs, uzdevums paliek tur, kur ir.",
+      "Pēc tā pievienojiet soli <strong>Board action</strong> (Dēļa darbība) un izvēlieties <strong>Move ticket to column</strong> (Pārvietot uzdevumu uz kolonnu).",
+      "Saglabājiet un publicējiet jauno versiju."
+    ],
+    "after": [
+      "Pārvietošana uz Pabeigts tiek noraidīta, kamēr uzdevumam ir neatzīmētas pārbaudes, un izpilde tās uzskaita. Ja solī atzīmējat <strong>Atļaut Pabeigts ar neatzīmētām pārbaudēm</strong>, jāaizpilda arī <strong>Reason to post on the ticket</strong> (Iemesls, ko ievietot uzdevumā), un iemesls parādās kā komentārs. Tas attiecas uz darbplūsmām; uzdevumu joprojām varat pārvietot pats, ja parastās pārbaudes nav atzīmētas. Pārbaudes, kas skar tiešraides vietni, uzdevumu notur visiem, līdz tās ir izturētas."
+    ]
+  },
+  "computers": {
+    "title": "Izvēlieties datorus",
+    "steps": [
+      "Atveriet <strong>Dev</strong> → <strong>Machines</strong> (Mašīnas). <strong>Team machines</strong> (Komandas mašīnas) ir paredzētas komandas uzdevumiem. Personīgais dators tos ņem tikai tad, kad tā īpašnieks to aizdod.",
+      "Atveriet mašīnu un iestatiet <strong>Sessions at once</strong> (Sesijas vienlaikus) un stundas, kurās tā drīkst strādāt. Nessie nekad nepalaiž vairāk sesiju par šo skaitu.",
+      "Lai aizdotu savu datoru, izvēlieties <strong>Lend to the team</strong> (Aizdot komandai). To varat atsaukt jebkurā brīdī."
+    ],
+    "after": [
+      "Katra izpilde strādā savā zarā savā Git worktree. Pārskatīšanas izmanto atsevišķu tieši publicētā commit kopiju. Katra datora sandbox un atļauju iestatījumi joprojām ir spēkā, un, kad sesijai vajag vairāk, tiek jautāts tā īpašniekam. Skatiet <computers>Datori</computers>.",
+      "Ja jūsu komanda izmanto <strong>Builderella</strong>, savienojiet to sadaļā <strong>Builds</strong> (Būves) lapā Machines. Būves un testi tad darbojas šajā mašīnu parkā, un to rezultāti redzami uzdevumā. Bez tās tie darbojas sesijas pašas datorā vai jūsu repozitorija CI."
+    ]
+  },
+  "models": {
+    "title": "Izvēlieties modeļus",
+    "steps": [
+      "Atveriet <strong>Dev</strong> → <strong>Model preferences</strong> (Modeļu preferences). <strong>Available models</strong> (Pieejamie modeļi) uzskaita to, ko piedāvā jūsu pieslēgtie datori.",
+      "Prioritāšu tabulā katrai rindai izvēlieties modeli, darba veidu un piepūli, pirmo izvēli liekot augšā. Darba veidi ir, piemēram, Standard coding (Standarta kodēšana), Complex coding and architecture (Sarežģīta kodēšana un arhitektūra), Tiny jobs (Sīki darbi), UI design (UI dizains) un Review (Pārskatīšana).",
+      "Ar <strong>Good for</strong> (Piemērots) norādiet, kad rinda ir spēkā. Izmaiņas tiek saglabātas, kamēr tās veicat. <strong>Prompt preview</strong> (Uzvednes priekšskatījums) parāda, ko aģentiem saka."
+    ],
+    "after": [
+      "Saraksts attiecas uz visu komandu. Darbplūsmas solī izvēlēts modelis ir svarīgāks par to. Skatiet <models>Modeļu preferences</models>."
+    ]
+  },
+  "run": {
+    "title": "Palaidiet pirmo uzdevumu",
+    "steps": [
+      "Izvēlieties nelielu kļūdu ar divām vai trim pārbaudēm un piešķiriet to CTO.",
+      "Atveriet <strong>Dev</strong> → <strong>Work</strong>. Uzdevumā redzams tā posms, dators, sesijas un pull request.",
+      "Atbildiet uz visu, kas atzīmēts kā tāds, kam vajadzīgi jūs, piemēram, uz atļaujas pieprasījumu.",
+      "Kad darbs ir gatavs jums, pieprasījums nonāk jūsu sarunā ar asistentu kopā ar saiti uz izpildi. Izmēģiniet izmaiņu staging vidē, tad izvēlieties <strong>Approve</strong> (Apstiprināt) vai <strong>Request changes</strong> (Pieprasīt izmaiņas)."
+    ],
+    "after": [
+      "Pieprasītās izmaiņas atgriežas pie tā paša rakstītāja. Pēc trim kārtām bez izturētas pārbaudes izpilde apstājas pie <strong>Needs a decision</strong> (Nepieciešams lēmums). Jauns commit atceļ iepriekšējo pārskatīšanu un apstiprinājumu, tāpēc jums jautās vēlreiz."
+    ]
+  },
+  "stop": {
+    "title": "Pauzēt, apturēt vai aizturēt",
+    "items": [
+      "<strong>Pause</strong> (Pauzēt), <strong>Resume</strong> (Atsākt) un <strong>Cancel run</strong> (Atcelt izpildi) izpildes vadībā attiecas uz vienu uzdevumu. <strong>Retry failed steps</strong> (Atkārtot neizdevušos soļus) mēģina vēlreiz no vietas, kur izpilde apstājās.",
+      "Ja uzdevumu pārpiešķirat sev, tas tiek atņemts CTO. Zars un tā commit paliek.",
+      "<strong>Pause all work</strong> (Pauzēt visu darbu) mašīnā aptur visas tajā notiekošās sesijas.",
+      "Komentārs <strong>Hold merge</strong> notur uzdevumu ārpus kolonnas Pabeigts, līdz kāds komentē <strong>Release merge hold</strong>."
+    ]
+  },
+  "words": {
+    "title": "Ko nozīmē vārdi",
+    "terms": [
+      {
+        "term": "CTO",
+        "meaning": "Aģents, kas vada izstrādes darbu. Jūs to izveidojat, un to var nosaukt jebkā."
+      },
+      {
+        "term": "Pārbaude (Eval)",
+        "meaning": "Uzdevuma pārbaude, kas parāda, vai rezultāts ir pareizs."
+      },
+      {
+        "term": "Darbplūsma",
+        "meaning": "Soļi, ko uzdevums iziet, un kas katrā no tiem izlemj."
+      },
+      {
+        "term": "Izpilde",
+        "meaning": "Viena uzdevuma ceļš cauri darbplūsmai. Tā paturē versiju, ar kuru sākās, pat ja publicējat jaunu."
+      },
+      {
+        "term": "Rakstītājs, pārskatītājs un testētājs",
+        "meaning": "Kodēšanas sesijas, katrai ar vienu lomu. Testētājs nedrīkst būt sesija, kas rakstīja izmaiņu."
+      },
+      {
+        "term": "Worktree",
+        "meaning": "Atsevišķa repozitorija darba kopija, lai vienā datorā vienlaikus varētu strādāt pie vairākiem uzdevumiem."
+      },
+      {
+        "term": "Nessie Computer",
+        "meaning": "Lietotne, kas savieno kādu no jūsu pašu datoriem ar Nessie."
+      },
+      {
+        "term": "Builderella",
+        "meaning": "Neobligāts būvēšanas pakalpojums, kas būves un testus sadala pa jūsu pašu mašīnām."
+      }
+    ]
+  },
+  "good": {
+    "title": "Noderīgi zināt",
+    "items": [
+      "Katrai komandai ir savi projekti, darbplūsmas, modeļu preferences un datori. Starp komandām nekas netiek kopīgots, ja vien kāds to nekopīgo.",
+      "To, kas drīkst sapludināt, nosaka jūsu repozitorija noteikumi un piegādes norādījumi, ko dodat CTO. Nessie neapiet zaru aizsardzību.",
+      "Staging pārbaude salīdzina staging ziņoto versiju ar to, ko apstiprina. Tai vajadzīga staging adrese darbvietas piegādes politikā; ja staging vietnes nav, noņemiet šo soli.",
+      "Ja pēc izlaides tiešraides pārbaude neizdodas, uzdevums atgriežas kolonnā <strong>Procesā</strong> kopā ar iemeslu. Pēc jaunas izlaides izvēlieties <strong>Check again</strong> (Pārbaudīt vēlreiz).",
+      "Darbplūsmas darbojas hostētajā Nessie. Savās mašīnās uzstādāt tikai lietotni Nessie Computer. Pašas Nessie platformas darbināšana jūsu infrastruktūrā ir atsevišķa vienošanās uzņēmumiem."
+    ]
+  }
+}

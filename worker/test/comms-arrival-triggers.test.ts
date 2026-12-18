@@ -5,6 +5,7 @@ import { normalizeGmailDeletion, normalizeGmailMessage } from '@nessie/comms-goo
 import { normalizeMicrosoftMessage } from '@nessie/comms-microsoft'
 import { TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { dispatchEmailArrivals } from '../src/control/comms-arrival-triggers.js'
+import { watchSendersMatchKeys } from '../src/control/arrival-watch-keys.js'
 import { loadEmailArrivalOwner } from '../src/control/comms-arrival-access.js'
 import { queueWorkflowTriggerRun } from '../src/control/workflow-trigger-run.js'
 import { mailArrivalRoutingAllowsTrigger } from '../src/control/mail-automation-routing.js'
@@ -50,11 +51,13 @@ const queueRecorder = () => {
   return { prisma, payloads }
 }
 
+const keyRing = () => ({ activeVersion: 'test', keys: { test: 'arrival-watch-test-root-material' } })
+
 test('real Gmail arrivals enqueue only structural owner-attributed references without sender or content', async () => {
   const { prisma, payloads } = queueRecorder()
   const event = gmail('message-1')
   const beforeArrival = Date.now()
-  assert.equal(await dispatchEmailArrivals(prisma, connection, [event]), 1)
+  assert.equal(await dispatchEmailArrivals(prisma, connection, [event], keyRing), 1)
   const afterArrival = Date.now()
   const job = TriggerEventDispatchJobPayloadSchema.parse(payloads[0])
   assert.equal(job.eventType, 'comms.email.received')
@@ -62,12 +65,22 @@ test('real Gmail arrivals enqueue only structural owner-attributed references wi
   assert.equal(typeof job.payload.observedAt, 'string')
   const observedAt = new Date(job.payload.observedAt as string).getTime()
   assert.ok(observedAt >= beforeArrival && observedAt <= afterArrival, 'the receiver stamps current arrival time')
+  assert.equal(typeof job.payload.senderAddressKey, 'string')
+  assert.equal(typeof job.payload.senderDomainKey, 'string')
   assert.deepEqual(job.payload, {
     connectionId: connection.id, provider: 'google', threadId: 'thread-1', messageId: event.messageId,
     receivedAt: event.occurredAt, hasAttachments: false, folderIds: [],
     automationExcluded: false, excludedFolderIds: [],
     observedAt: job.payload.observedAt,
+    senderAddressKey: job.payload.senderAddressKey, senderDomainKey: job.payload.senderDomainKey,
   })
+  // Arrival watches recognise the sender by keyed digest without the address being stored.
+  assert.equal(watchSendersMatchKeys(['Customer@Example.test'], job.payload, keyRing), true)
+  assert.equal(watchSendersMatchKeys(['@example.test'], job.payload, keyRing), true)
+  assert.equal(watchSendersMatchKeys(['someone@example.test', '@elsewhere.test'], job.payload, keyRing), false)
+  const otherRing = () => ({ activeVersion: 'other', keys: { other: 'a-different-deployment-root' } })
+  assert.equal(watchSendersMatchKeys(['customer@example.test'], job.payload, otherRing), false,
+    'a digest is only recognisable with the deployment key that made it')
   for (const content of ['Customer Name', 'customer@example.test', 'Printer question', 'Private customer message']) {
     assert.equal(JSON.stringify(job).includes(content), false, 'durable jobs contain no sender or message content')
   }
@@ -81,8 +94,8 @@ test('repeated Graph arrivals preserve the provider folder and use one delivery 
   const normalized = normalizeMicrosoftMessage('graph-tenant', { id: 'graph-message', conversationId: 'graph-thread',
     parentFolderId: inboxId, receivedDateTime: '2026-10-13T07:00:00Z' })
   const event = { ...normalized, mailFolderIds: [inboxId] }
-  await dispatchEmailArrivals(prisma, microsoft, [event])
-  await dispatchEmailArrivals(prisma, microsoft, [event])
+  await dispatchEmailArrivals(prisma, microsoft, [event], keyRing)
+  await dispatchEmailArrivals(prisma, microsoft, [event], keyRing)
   const jobs = payloads.map(payload => TriggerEventDispatchJobPayloadSchema.parse(payload))
   assert.equal(jobs.length, 2)
   assert.deepEqual(jobs.map(job => job.payload.folderIds), [[inboxId], [inboxId]])
@@ -121,8 +134,8 @@ test('edits, tombstones, own sends and another provider are not mail arrivals', 
     gmail('sent', 'OWNER@example.test'),
     { ...event, provider: 'slack' as const },
   ]
-  assert.equal(await dispatchEmailArrivals(prisma, connection, events), 0)
-  assert.equal(await dispatchEmailArrivals(prisma, { ...connection, provider: 'slack' }, [event]), 0)
+  assert.equal(await dispatchEmailArrivals(prisma, connection, events, keyRing), 0)
+  assert.equal(await dispatchEmailArrivals(prisma, { ...connection, provider: 'slack' }, [event], keyRing), 0)
   assert.deepEqual(payloads, [])
 })
 
@@ -133,16 +146,16 @@ test('Gmail Spam and Trash placement excludes automation without changing explic
       labelIds: [label], payload: { headers: [{ name: 'Subject', value: 'User may inspect this mail' }] } })
     assert.equal(event.subject, 'User may inspect this mail')
     assert.equal(event.automationExcluded, true)
-    assert.equal(await dispatchEmailArrivals(prisma, connection, [event]), 0)
+    assert.equal(await dispatchEmailArrivals(prisma, connection, [event], keyRing), 0)
   }
-  assert.equal(await dispatchEmailArrivals(prisma, connection, [gmail('genuine')]), 1)
+  assert.equal(await dispatchEmailArrivals(prisma, connection, [gmail('genuine')], keyRing), 1)
   assert.equal(payloads.length, 1)
 })
 
 test('every new arrival in a bounded provider page is dispatched', async () => {
   const { prisma, payloads } = queueRecorder()
   const events = Array.from({ length: 40 }, (_, index) => gmail(`message-${index}`))
-  assert.equal(await dispatchEmailArrivals(prisma, connection, events), 40)
+  assert.equal(await dispatchEmailArrivals(prisma, connection, events, keyRing), 40)
   assert.equal(payloads.length, 40)
 })
 
@@ -187,9 +200,9 @@ test('native intake cannot use an Inbox route to bypass an unset Spam action', a
     ...connection, teamId: team,
     mailAutomationSettings: { version: 1, teams: { [team]: { defaultAction, folderActions, routingTriggerIds: {} } } },
   })
-  assert.equal(await dispatchEmailArrivals(prisma, policy({ INBOX: agent }), [event]), 0)
-  assert.equal(await dispatchEmailArrivals(prisma, policy({ SPAM: 'inherit' }, 'inherit'), [event]), 0)
-  assert.equal(await dispatchEmailArrivals(prisma, policy({ SPAM: 'inherit' }), [event]), 1)
+  assert.equal(await dispatchEmailArrivals(prisma, policy({ INBOX: agent }), [event], keyRing), 0)
+  assert.equal(await dispatchEmailArrivals(prisma, policy({ SPAM: 'inherit' }, 'inherit'), [event], keyRing), 0)
+  assert.equal(await dispatchEmailArrivals(prisma, policy({ SPAM: 'inherit' }), [event], keyRing), 1)
   assert.deepEqual(TriggerEventDispatchJobPayloadSchema.parse(payloads[0]).payload.excludedFolderIds, ['SPAM'])
 })
 
@@ -211,12 +224,12 @@ test('native mail routes never admit workflow-only triggers with no agent', () =
 test('Sent arrivals default to no action while an explicit Sent workflow may wake', async () => {
   const { prisma, payloads } = queueRecorder()
   const event = normalizeGmailMessage(connection.externalUserId, { id: 'sent-1', threadId: 'thread-1', labelIds: ['SENT'] })
-  assert.equal(await dispatchEmailArrivals(prisma, connection, [event]), 0)
+  assert.equal(await dispatchEmailArrivals(prisma, connection, [event], keyRing), 0)
   const agent = connection.mailAutomationSettings.teams[connection.teamId]!.defaultAction
   const selected = { ...connection, mailAutomationSettings: { version: 1, teams: { [connection.teamId]: {
     defaultAction: agent, folderActions: { SENT: agent }, routingTriggerIds: {},
   } } } }
-  assert.equal(await dispatchEmailArrivals(prisma, selected, [event]), 1)
+  assert.equal(await dispatchEmailArrivals(prisma, selected, [event], keyRing), 1)
   assert.deepEqual(TriggerEventDispatchJobPayloadSchema.parse(payloads[0]).payload.excludedFolderIds, ['SENT'])
 })
 

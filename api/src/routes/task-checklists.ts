@@ -14,7 +14,7 @@ const ERRORS: Record<string, string> = {
 }
 export const registerTaskChecklistRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const gate = createTaskActivityGate(deps)
-  app.get('/api/v1/tasks/:taskId/checklist', async (request, reply) => {
+  app.get('/api/v1/tasks/:taskId/checklist', { config: { guest: true } }, async (request, reply) => {
     const params = parseInput(Params, request.params, reply)
     if (!params) return reply
     const access = await gate(request, reply, params.taskId)

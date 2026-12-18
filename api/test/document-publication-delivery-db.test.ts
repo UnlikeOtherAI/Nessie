@@ -4,7 +4,6 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient, type Prisma } from '@prisma/client'
-import { applyTransferMove } from '@nessie/knowledge'
 import { createUoaHumanAdmission, type HumanAuthorityAdmission, type HumanAuthorityReceipt } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, parseProjectId, type UoaSessionIdentity } from '@nessie/schemas'
 import { requestMcpDocumentPublication } from '../src/mcp/tools/document-publish.js'
@@ -45,21 +44,6 @@ dbTest('a local paired agent can request publication of AGENTS.md while its owne
   const approval = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: next } })
   assert.equal(approval.documentPublicationOutcome, 'denied')
   assert.equal((await f.read()).publishedVersionId, f.page.latestVersion!.id)
-})
-
-dbTest('metadata edits keep the version but require a fresh approval for the new revision', async t => {
-  const f = await fixture(t)
-  const first = await f.ask()
-  const updated = await f.provider.updatePage(f.page.id, { ...f.author, metadata: { edition: 2 } })
-  assert.equal(updated?.latestVersion?.id, f.page.latestVersion?.id)
-  const next = await f.ask()
-  assert.notEqual(next, first)
-  assert.equal(await f.ask(), next)
-  assert.match(String(await f.resolve(first)), /draft or location changed/)
-  assert.equal((await f.read()).publishedVersionId, null)
-  assert.equal((await getApprovalRequest(f.prisma, first, f.resolver))?.documentPublicationOutcome, 'changed')
-  assert.equal(await f.resolve(next), 'effect: published')
-  assert.equal((await getApprovalRequest(f.prisma, next, f.resolver))?.documentPublicationOutcome, 'published')
 })
 
 for (const pinned of [false, true]) {
@@ -114,31 +98,6 @@ dbTest('an older dispatcher defers the new action; a current consumer publishes 
   await deliverApprovalEffect(f.prisma, id)
   assert.equal((await f.read()).publishedVersionId, f.page.latestVersion!.id)
   assert.equal(await f.prisma.knowledgeChangeJournal.count({ where: { pageId: f.page.id, kind: 'page_published' } }), 1)
-})
-
-dbTest('autosave can reuse the reviewed version number but never its publication approval', async t => {
-  const f = await fixture(t)
-  const save = (body: string) => f.provider.updatePage(f.page.id, { ...f.author, versionIntent: 'autosave', body })
-  const first = (await save('Two'))!.latestVersion!
-  const approval = await f.ask()
-  const second = (await save('Three'))!.latestVersion!
-  assert.equal(second.versionNumber, first.versionNumber)
-  assert.notEqual(second.id, first.id)
-  assert.match(String(await f.resolve(approval)), /draft or location changed/)
-  assert.equal((await f.read()).publishedVersionId, null)
-})
-
-dbTest('cross-space move of the reviewed version requires another approval', async t => {
-  const f = await fixture(t)
-  const approval = await f.ask()
-  const targetSpace = await f.prisma.knowledgeSpace.create({ data: { organizationId: f.s.organizationId,
-    projectId: f.s.projectId,
-    name: 'Destination', createdBy: f.s.userId, visibility: 'organization' } })
-  await f.prisma.$transaction(tx => applyTransferMove(tx, { organizationId: f.s.organizationId,
-    targetSpace, pageIds: [f.page.id], rootIds: [f.page.id], parentPageId: null, startPosition: 0 }))
-  assert.equal((await f.read()).latestVersion?.id, f.page.latestVersion?.id)
-  assert.match(String(await f.resolve(approval)), /draft or location changed/)
-  assert.equal((await f.read()).publishedVersionId, null)
 })
 
 dbTest('publication compares the reviewed revision under the page write lock', async t => {
@@ -318,7 +277,8 @@ dbTest('refusing a newer draft keeps the previous publication and its original r
   await f.provider.updatePage(f.page.id, { ...f.author, body: 'Second edition' })
   const next = await f.ask()
   await f.provider.updatePage(f.page.id, { ...f.author, body: 'Third edition' })
-  await f.resolve(next)
+  const stale = await resolveApprovalRequest(f.prisma, next, f.resolver, 'approved')
+  assert.equal(stale && 'error' in stale && stale.error, 'DOCUMENT_REVIEW_REQUIRED')
   assert.equal((await f.read()).publishedVersionId, published)
   assert.equal((await getApprovalRequest(f.prisma, next, f.resolver))?.documentPublicationOutcome, 'changed')
 

@@ -100,9 +100,9 @@ newly seen native session can create an association. Reports do not stamp the
 current pairing generation onto history. IDs, owner keys, native aliases,
 paths and existing retained rows are not rewritten. Unknown bound sessions
 remain unavailable even to the current pairing UUID. Existing bound executors
-without original owner evidence receive no migration backfill. Their pairing
-owner can explicitly confirm the computer to enroll a new generation for future
-managed starts, provided the captured subject, organisation and team match the
+without original owner evidence receive no migration backfill. Automatic grant
+recovery or explicit owner confirmation can enroll a generation for future
+managed starts when the captured subject, organisation and team match the
 fresh UOA admission. This operation records the current custody and an audit
 entry. It neither associates nor grants access to retained history, and an
 existing or invalidated generation cannot be replaced this way. A missing or
@@ -129,21 +129,20 @@ close that dependency. Genuine unbound local installations retain their existing
 UUID, selected-team and membership semantics; switching an install to bound
 mode cannot use that local branch.
 
-## Explicit renewal and read shares
+## Owner renewal and read shares
 
-Owner confirmation first requires the immutable original evidence and exact
-current UUID/subject/org/team. It admits the caller's live original assurance,
-or a live admitted replacement in the same non-null exact custody family and
-connection, with the same accepted scope and client domain. An unrelated fresh
-same-subject login is insufficient. Confirmation audits the accepted transition
-and updates only the current custody reference; it never changes the generation
-or history. Cross-subject, unknown, invalidated or unproven continuity reports
-the existing verification-required error. A retired proof is never spent.
-A newer current UOA token epoch exposes owner confirmation even while the old
-proof is live; explicit confirmation replaces only the proven current carrier.
-The HTTP endpoint checks this continuity even when the captured proof is still
-live and confirmation would make no change; an unrelated phone cannot receive
-a successful confirmation through that no-op path.
+The original owner generation stays fixed. A fresh live sign-in of the same
+person in the same organisation and team can renew control, including from
+another device. [Automatic grant recovery](uoa-session-assurance.md#computers-hold-their-own-grant)
+uses the session just issued after login, refresh or team selection. A
+legacy private pairing needs the original subject and team on a signed
+connection. Its first generation covers future admissions only. Recovery
+never backfills retained history. A missing owner reference or invalidated
+generation cannot establish continuity.
+
+Manual confirmation remains available to the verified owner when automatic
+recovery cannot proceed. A live proof from the current token epoch remains
+in place on a no-op confirmation. A retired proof is never spent.
 
 Explicit session output shares pin recipient UUID/subject, grantor UUID/subject,
 selected local team and original admitted session generation. Fresh canonical

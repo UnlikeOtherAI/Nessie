@@ -13,7 +13,7 @@ import { currentWriter, readWriter, recordThreadEvidence } from './dev-ticket-wr
 import { publication, publishTicket } from './dev-ticket-pull-request.js'
 import { digest, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { z } from 'zod'
-import { DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog } from '@nessie/mcp-manage'
+import { DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog, t3TurnBusy } from '@nessie/mcp-manage'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { settleDevThreadSend } from './dev-thread-send-receipt.js'
 import { runDevThreadOrganize } from './dev-thread-organize.js'
@@ -91,7 +91,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       if (!writer) throw new Error('No writer reservation for this session.')
       await admission()
       const page = await confirmWorkspace()
-      if (page.thread.activeRunId !== null) throw new Error('Wait for the writer to finish.')
+      if (page.thread.activeRunId === undefined || t3TurnBusy(page.thread)) throw new Error('Wait for the writer to finish.')
       const result = await reviewTicket(prisma, writer, link, input.head, ctx.run.id, readRoutes,
         revalidate, client, undefined, input.workflowRequestId ? { id: input.workflowRequestId, ctx } : undefined)
       ctx.consumedSources!.addHostOutputScope(launchConversationScope(ctx.channel.id))
@@ -102,7 +102,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       if (!writer || writer.pendingTurn) throw new Error('Reconcile the original writer first.')
       await admission()
       const page = await confirmWorkspace()
-      if (page.thread.activeRunId !== null || !page.recentRuns?.some(r => r.startedAt
+      if (page.thread.activeRunId === undefined || t3TurnBusy(page.thread) || !page.recentRuns?.some(r => r.startedAt
         && r.runId === writer.lastRunId && r.status === 'completed')) throw new Error('Wait for the writer to finish.')
       return publishTicket(prisma, writer, link, input, readRoutes, async () => {
         await revalidate()

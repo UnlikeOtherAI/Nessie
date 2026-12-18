@@ -78,6 +78,21 @@
       "Spørg „hvad har du planlagt?“ for at se den gemte tekst og den næste levering. Planerne vises også under agentens triggere. Hvis du vil ændre ordlyden i en nøjagtig besked, skal du bede agenten om at annullere den og gemme erstatningen."
     ]
   },
+  "watches": {
+    "title": "Få besked, når noget ankommer",
+    "steps": [
+      "I din samtale med <strong>Personlige assistent</strong> beder du den om at give dig besked, når noget kommer. For eksempel: „Giv mig besked, når Montage svarer om DDR5-prøverne, og oversæt det til engelsk.“",
+      "Sig, hvem det kommer fra, eller hvilken tråd det svarer på. Din assistent finder ud af adressen, et helt domæne som @montage-tech.cn, mailtråden eller Slack-kanalen. Har du mere end én konto, spørger den, hvilken den skal holde øje med.",
+      "Din assistent bekræfter overvågningen og linker til den. Når en matchende mail eller Slack-besked kommer ind, vågner den i samme samtale, læser beskeden og gør det, du bad om. Viser det sig, at beskeden ikke er det, du ventede på, siger den ingenting og fortsætter overvågningen."
+    ],
+    "items": [
+      "<strong>Hvad den kan overvåge</strong> — Gmail-, Outlook- og IMAP-konti og den Slack, du har forbundet under <strong>Forbundne konti</strong>. Nessie-rum og kundekanaler kan endnu ikke overvåges.",
+      "<strong>Andre beskeder koster intet</strong> — Nessie sammenligner selv konto, tråd og afsender. Din assistent kører kun, når en matchende besked kommer ind.",
+      "<strong>Hvornår den stopper</strong> — efter din assistent har fortalt dig om den besked, du ventede på, medmindre du beder den fortælle dig om hver enkelt. Den stopper også efter 30 dage eller på det tidspunkt, du angiver, dog højst 90 dage. Hvis intet er kommet, fortæller din assistent dig det.",
+      "<strong>Overvåger</strong>, <strong>Ankommet</strong>, <strong>Afsluttet</strong> — en overvågnings status på dens triggerside og i din assistents <strong>Triggere</strong>-fane. Spørg din assistent, hvad den overvåger, eller bed den stoppe en overvågning.",
+      "Hvis din assistent allerede læser en kontos indbakke for dig, hører den om hver ny mail der, så den opretter ikke en separat overvågning af den konto."
+    ]
+  },
   "manage": {
     "title": "Kør, sæt på pause eller ret en trigger",
     "items": [

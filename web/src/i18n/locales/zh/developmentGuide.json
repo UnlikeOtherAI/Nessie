@@ -220,7 +220,7 @@
       "<strong>每个团队彼此独立。</strong>连接到某个团队的电脑，绝不会出现在另一个团队中，即使对同一个人而言也是如此。",
       "<strong>Watching does not start anything.</strong> 打开会话以检查其状态。如果电脑没有响应，在发送输入前等待它重新连接。如果会话提供该选项且你想结束会话，请使用 <strong>Close</strong>。"
     ],
-    "more": "关于跟进工单、机器和 T3 Code，请参阅 <dev>Dev</dev>。关于 Nessie Computer 如何保护机器安全，请参阅 <computers>Nessie Computer</computers>。安装方法见<setup>设置 Nessie Computer</setup>。更完整的介绍请阅读<article>使用 Nessie 进行软件开发</article>。"
+    "more": "关于跟进工单、机器和 T3 Code，请参阅 <dev>Dev</dev>。关于 Nessie Computer 如何保护机器安全，请参阅 <computers>Nessie Computer</computers>。安装方法见<setup>设置 Nessie Computer</setup>。"
   },
   "figures": {
     "session": {

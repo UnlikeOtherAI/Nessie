@@ -6,6 +6,7 @@ import multipart from '@fastify/multipart'
 import type { OutboundEmail } from '@nessie/agent-mail'
 import { Prisma, PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
+import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { createPgSecretStore } from '@nessie/mcp-manage'
 import { collectStream, createFileService, createUoaHumanAdmission, type Storage } from '@nessie/runtime'
 import {
@@ -292,15 +293,16 @@ export const picturesFolder = async (world: NewsletterWorld, input: { visibility
       scope: { projectId: project.id, spaceId: space.id, teamId: seed.teamA },
       uploaderId: seed.manager.id,
     })
-    let versionNumber = 1
     const version = await prisma.knowledgePageVersion.create({ data: {
-      pageId: filePage.id, versionNumber, attachmentId: stored.attachment.id, authorType: 'user', authorId: seed.manager.id,
+      pageId: filePage.id, versionNumber: 1, attachmentId: stored.attachment.id, authorType: 'user', authorId: seed.manager.id,
     } })
+    const provider = createNativeKnowledgeProvider(prisma)
+    let base = { id: version.id, draftRevision: version.draftRevision }
     return {
       attachmentId: stored.attachment.id,
       pageId: filePage.id,
       versionId: version.id,
-      /** A new version of the file, as an upload over it makes. */
+      /** Replaces the draft via the shared upload writer. */
       replace: async (next: Buffer) => {
         const again = await fileService.store({
           attribution: { actorId: seed.manager.id, actorType: 'user', organizationId: seed.organizationId },
@@ -308,11 +310,14 @@ export const picturesFolder = async (world: NewsletterWorld, input: { visibility
           organizationId: seed.organizationId, scope: { projectId: project.id, spaceId: space.id, teamId: seed.teamA },
           uploaderId: seed.manager.id,
         })
-        versionNumber += 1
-        return prisma.knowledgePageVersion.create({ data: {
-          pageId: filePage.id, versionNumber, attachmentId: again.attachment.id, authorType: 'user',
-          authorId: seed.manager.id,
-        } })
+        const updated = await provider.addFileVersion({
+          organizationId: seed.organizationId, pageId: filePage.id, attachmentId: again.attachment.id,
+          authorType: 'user', authorId: seed.manager.id, expectedLatestVersionId: base.id,
+          expectedDraftRevision: base.draftRevision,
+        })
+        if (!updated) throw new Error('Newsletter picture draft did not save')
+        base = { id: updated.id, draftRevision: updated.draftRevision ?? 0 }
+        return updated
       },
     }
   }

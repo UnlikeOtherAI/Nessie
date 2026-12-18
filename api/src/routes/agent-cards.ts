@@ -112,6 +112,8 @@ export const registerAgentCardRoutes = (
       if (!deps.requireUserActor(actorContext, reply)
         || !requireMailMutationRequest(request, reply, deps)) return reply;
     }
+    // A Nessie Support report is the person's own, sent by them, never by a program acting for them.
+    if (card.supportReport && !deps.requireUserActor(actorContext, reply)) return reply;
     if (card.clientsQuestionCard
       && (actorContext.actionContext.agentCredentialId || actorContext.actionContext.agentId)) {
       sendApiError(reply, 403, 'CLIENTS_QUESTION_UNAVAILABLE', 'A colleague must share this answer themselves.');
@@ -126,6 +128,7 @@ export const registerAgentCardRoutes = (
           card,
           ownAnswers: body.ownAnswers,
           secrets: body.secrets,
+          userAgent: request.headers['user-agent'],
           values: body.values,
         },
       );
