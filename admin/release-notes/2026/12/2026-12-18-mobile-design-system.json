@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "One design system for the iPhone and Android apps",
+  "changes": [
+    "A new shared library, packages/mobile-ui, holds the components for native screens: 83 of them, each built for iOS in SwiftUI and for Android in React Native from the same colours, sizes and icon names.",
+    "Both platforms have a gallery that shows every component and nine example screens to copy, including lists that load more, records with a pager, forms, settings and a conversation.",
+    "Nothing changes in the apps yet. Screens move to the library as they are next touched, and every component waits for approval from its pictures before it counts as part of the system."
+  ]
+}

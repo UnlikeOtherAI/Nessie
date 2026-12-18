@@ -21,6 +21,7 @@ description: >-
 
 ## Navigation & native shell
 
+- Native screens and components on iOS and Android are built from the mobile design system: load [`nessie-mobile-ui`](../nessie-mobile-ui/SKILL.md) before adding or changing one.
 - Navigation, overlays, and Back use one framework, including Admin's Agents tabs and Workflows entry — read [navigation overview](../../../docs/navigation/overview.md) first (and [work team section visibility](../../../docs/navigation/overview.md#work-team-section-visibility)).
 - Person actions use `useOpenRoute`; automatic redirects use `useRedirect`. Route composition/action and browser-prerequisite gates run with `pnpm lint:navigation-surfaces`.
 - Screen bars share the `@nessie/screen-bar` descriptor across web and native renderers; read [native shell contract](../../../docs/navigation/native-shell.md) (including [file export](../../../docs/navigation/native-shell.md#file-export)) and [native stack](../../../docs/navigation/native-stack.md) (iPhone/iPad system stack pushing web pages) before changing data, publishers, actions, or layout.
