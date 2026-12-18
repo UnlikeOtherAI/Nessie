@@ -1,0 +1,264 @@
+package works.nessie.chat
+
+import androidx.compose.runtime.*
+import org.json.JSONArray
+import org.json.JSONObject
+import works.nessie.ui.*
+
+internal fun PageSession.contacts(key: String, vararg args: Pair<String, Any?>) =
+    copy.text("ClientsContacts", key, *args)
+
+internal fun contactPath(id: String) = "/comms/customers/" + segment(id)
+internal fun contactApi(id: String) = "$CLIENTS_API/contacts/" + segment(id)
+
+internal fun PageSession.contactRecordPath(key: JSONObject): String? {
+    val provider = segment(key.text("provider"))
+    val record = segment(key.text("recordId"))
+    val team = segment(route.team)
+    if (key.text("teamId") != route.team || listOf(provider, record, team).any { it.isEmpty() }) return null
+    return "/comms/customers/$provider/$team/$record"
+}
+
+@Composable
+internal fun ContactsPage(session: PageSession) {
+    val parts = session.uri.pathSegments
+    if (parts.size == 5 && parts[0] == "comms") {
+        RecordsPage(session)
+        return
+    }
+    val actions = rememberActions()
+    val view = session.clientsParam("view")
+    val title = when {
+        parts.getOrNull(1) == "clients-contacts" -> "add.title"
+        parts.getOrNull(1) == "clients-list" -> "lists.new.title"
+        parts.size == 3 -> "contact.title"
+        view == "unlinked" -> "unlinked.title"
+        view == "suggestions" -> "suggestions.title"
+        else -> "contacts.title"
+    }
+    ClientsScreen(session, session.contacts(title), actions) {
+        if (!session.clientsTeamMatches()) {
+            PageNote(session.contacts("contacts.unavailable"))
+        } else when {
+            parts.getOrNull(1) == "clients-contacts" -> ContactImport(session, actions)
+            parts.getOrNull(1) == "clients-list" -> ContactListEditor(session, actions)
+            parts.size == 3 && segment(parts[2]).isNotEmpty() -> ContactPerson(session, actions, parts[2])
+            parts.size == 2 -> ContactDirectory(session, actions)
+            else -> PageNote(session.contacts("contacts.unavailable"))
+        }
+    }
+}
+
+private data class ContactDirectoryData(
+    val page: JSONObject,
+    val lists: List<JSONObject>,
+    val endpoints: List<JSONObject>,
+    val stages: List<JSONObject>,
+    val authority: JSONObject?,
+)
+
+@Composable
+private fun ContactDirectory(session: PageSession, actions: PageActions) {
+    val view = session.clientsParam("view").takeIf { it in listOf("unlinked", "suggestions") } ?: "people"
+    val list = session.clientsParam("list").takeIf { view == "people" }.orEmpty()
+    val page = (session.clientsParam("page").toIntOrNull() ?: 0).coerceAtLeast(0)
+    val limit = session.clientsParam("limit").takeIf { it in listOf("10", "25", "50", "100") } ?: "25"
+    val query = session.clientsParam("q")
+    var draft by remember(query) { mutableStateOf(query) }
+    val read = readPage(session.route.owner to session.route.address, actions.version) {
+        val authorities = session.get("$CLIENTS_API/crm-authorities")
+        val authority = authorities.rows("authorities").firstOrNull { it.text("teamId") == session.route.team }
+        val lists = session.get("$CLIENTS_API/contact-lists").rows("lists")
+        val endpoints = if (list.isEmpty() && view != "suggestions") {
+            session.get("$CLIENTS_API/endpoints").rows("endpoints").filter { it.text("teamId") == session.route.team }
+        } else emptyList()
+        val stages = if (authority != null && list.isEmpty() && view == "people") {
+            session.get(clientsQuery("$CLIENTS_API/overview/stages", "teamId" to session.route.team)).rows("stages")
+        } else emptyList()
+        val path = if (view == "suggestions") {
+            clientsQuery("$CLIENTS_API/contact-suggestions", "teamId" to session.route.team, "limit" to limit,
+                "status" to if (session.clientsParam("status") == "dismissed") "dismissed" else "open",
+                "page" to (page + 1).toString())
+        } else {
+            clientsQuery("$CLIENTS_API/contacts", "teamId" to session.route.team, "listId" to list,
+                "view" to view, "q" to query, "endpointId" to session.clientsParam("endpoint"),
+                "stage" to session.clientsParam("stage"), "sort" to session.clientsParam("sort"),
+                "limit" to limit, "cursor" to session.clientsParam("cursor"),
+                "direction" to session.clientsParam("direction"))
+        }
+        ContactDirectoryData(session.get(path), lists, endpoints, stages, authority)
+    }
+    fun filter(key: String, value: String) =
+        session.clientsUpdate(key to value, "page" to "", "cursor" to "", "direction" to "")
+    ClientsRead(session, read, actions, session.contacts("contacts.unavailable")) { data ->
+        val menus = listOf("people" to "contacts.title", "unlinked" to "unlinked.title",
+            "suggestions" to "suggestions.title").map { (key, title) -> key to session.contacts(title) }
+        ClientsPicker(session.contacts("contacts.title"), list.ifEmpty { view },
+            menus + data.lists.map { it.id to it.clientsLabel() }) { selected ->
+            session.open(if (selected in menus.map { it.first }) clientsQuery("/comms/customers", "view" to selected)
+                else clientsQuery("/comms/customers", "list" to selected))
+        }
+        if (list.isEmpty() && view != "suggestions") {
+            ClientsField(session.contacts("contacts.search"), draft) { draft = it }
+            PageButton(session.contacts("contacts.search"), draft.trim() != query) { filter("q", draft.trim()) }
+            if (data.stages.isNotEmpty()) ClientsPicker(session.contacts("lifecycle.all"),
+                session.clientsParam("stage"), listOf("" to session.contacts("lifecycle.all")) +
+                    data.stages.map { it.text("key") to it.clientsLabel() }) { filter("stage", it) }
+            if (data.endpoints.isNotEmpty()) ClientsPicker(session.contacts("contacts.columns.channels"),
+                session.clientsParam("endpoint"), listOf("" to session.contacts("contacts.columns.channels")) +
+                    data.endpoints.map { it.id to it.clientsLabel() }) { filter("endpoint", it) }
+        }
+        if (view != "suggestions") {
+            ClientsLink(session.contacts("lists.new.title")) { session.open("/compose/clients-list") }
+            data.authority?.let {
+                ClientsLink(session.contacts("add.title")) {
+                    session.open(clientsQuery("/compose/clients-contacts", "list" to list))
+                }
+                ClientsLink(session.contacts("fields.title")) { session.open("/comms/fields/contacts") }
+            }
+        }
+        if (list.isNotEmpty() && data.lists.any { it.id == list }) {
+            ClientsLink(session.contacts("lists.rename.label")) {
+                session.open(clientsQuery("/compose/clients-list", "edit" to list))
+            }
+            ClientsLink(session.contacts("lists.delete.action")) {
+                session.open(clientsQuery("/compose/clients-list", "delete" to list))
+            }
+            ClientsLink(session.contacts("newsletter.door.sendToList")) {
+                session.open(clientsQuery("/comms/newsletter", "new" to "1", "list" to list))
+            }
+            ClientsLink(session.contacts("outreach.doorways.messageList")) {
+                session.open(clientsQuery("/comms/outreach", "new" to "1", "list" to list))
+            }
+            ClientsLink(session.contacts("newsletter.door.signupForm")) {
+                session.open(clientsQuery("/comms/newsletter", "tab" to "forms", "newForm" to "1", "list" to list))
+            }
+        }
+        val rows = data.page.rows("rows")
+        if (rows.isEmpty()) PageNote(session.contacts(when {
+            view == "suggestions" -> "suggestions.empty"
+            list.isNotEmpty() -> "lists.empty"
+            view == "unlinked" && query.isEmpty() -> "unlinked.empty"
+            else -> "contacts.noMatch"
+        }))
+        rows.forEach { row ->
+            if (view == "suggestions") ContactSuggestion(session, actions, row)
+            else ContactDirectoryRow(session, actions, row, data.lists, list)
+        }
+        ContactPager(session, data.page, view, page)
+        ClientsPicker(session.contacts("common.pagination.itemsPerPage"), limit, listOf("10", "25", "50", "100")
+            .map { it to it }) { filter("limit", it) }
+    }
+}
+
+@Composable
+private fun ContactDirectoryRow(
+    session: PageSession,
+    actions: PageActions,
+    row: JSONObject,
+    lists: List<JSONObject>,
+    list: String,
+) {
+    val record = row.optJSONObject("record")
+    val recordKey = record?.optJSONObject("key") ?: row.obj("recordLink").obj("key")
+    if (row.text("kind") == "missing") {
+        PageNote(session.contacts("contacts.unavailable"))
+        return
+    }
+    val target = session.contactRecordPath(recordKey) ?: contactPath(row.id)
+    val details = listOf(row.text("email"), row.text("phone"), row.text("lifecycle")).filter { it.isNotEmpty() }
+    ClientsLink(record?.clientsLabel() ?: row.clientsLabel(), details.joinToString(" · ").ifEmpty { null }) {
+        session.open(target)
+    }
+    val openCount = row.optInt("openConversations")
+    if (openCount > 0 && row.id.isNotEmpty()) {
+        ClientsLink(session.contacts("contacts.openConversations", "count" to openCount)) {
+            session.open(clientsQuery("/comms/inbox", "view" to "all", "contact" to row.id))
+        }
+    }
+    val recordId = recordKey.text("recordId")
+    fun membership(id: String, add: Boolean) {
+        actions.submit(id, session.contacts("contacts.unavailable")) {
+            session.clientsWrite("$CLIENTS_API/contact-lists/" + segment(id) + "/members",
+                if (add) "POST" else "DELETE", clientsBody("recordIds" to JSONArray(listOf(recordId))))
+            actions.refresh()
+        }
+    }
+    if (session.contactRecordPath(recordKey) != null) {
+        if (list.isNotEmpty()) {
+            PageButton(session.contacts("lists.remove"), actions.busy == null) { membership(list, false) }
+        } else if (lists.isNotEmpty()) {
+            ClientsPicker(session.contacts("lists.addOne.action"), null, lists.map { it.id to it.clientsLabel() }) {
+                membership(it, true)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContactPager(session: PageSession, data: JSONObject, view: String, page: Int) {
+    val metadata = data.optJSONObject("pagination") ?: data
+    val next = metadata.text("nextCursor")
+    val previous = metadata.text("previousCursor")
+    val pages = data.optInt("pageCount")
+    val trail = session.uri.getQueryParameters("trail")
+    val cursor = session.clientsParam("cursor")
+    fun navigate(number: Int, target: String, direction: String, history: List<String>) {
+        val uri = session.uri.buildUpon().clearQuery()
+        session.uri.queryParameterNames.filterNot { it in setOf("page", "cursor", "direction", "trail") }.forEach {
+            uri.appendQueryParameter(it, session.clientsParam(it))
+        }
+        if (number > 0) uri.appendQueryParameter("page", number.toString())
+        if (target.isNotEmpty()) uri.appendQueryParameter("cursor", target)
+        if (direction.isNotEmpty()) uri.appendQueryParameter("direction", direction)
+        history.forEach { uri.appendQueryParameter("trail", it) }
+        session.open(uri.build().toString())
+    }
+    if (page > 0) PageButton(session.copy.text("ClientsWork", "common.pagination.previous")) {
+        when {
+            view == "suggestions" -> navigate(page - 1, "", "", emptyList())
+            previous.isNotEmpty() -> navigate(page - 1, previous, "backward", emptyList())
+            else -> navigate(page - 1, trail.lastOrNull().orEmpty(), "", trail.dropLast(1))
+        }
+    }
+    if (next.isNotEmpty() || (view == "suggestions" && page + 1 < pages)) {
+        PageButton(session.copy.text("ClientsWork", "common.pagination.next")) {
+            navigate(page + 1, next, "", if (cursor.isEmpty()) trail else trail + cursor)
+        }
+    }
+}
+
+@Composable
+private fun ContactListEditor(session: PageSession, actions: PageActions) {
+    val delete = session.clientsParam("delete")
+    val edit = session.clientsParam("edit")
+    val id = delete.ifEmpty { edit }
+    val read = readPage(session.route.owner to id, actions.version) {
+        session.get("$CLIENTS_API/contact-lists").rows("lists")
+    }
+    ClientsRead(session, read, actions, session.contacts("contacts.unavailable")) { lists ->
+        val list = lists.find { it.id == id }
+        if (id.isNotEmpty() && (list == null || segment(id).isEmpty())) {
+            PageNote(session.contacts("contacts.unavailable"))
+        } else {
+            var name by remember(id) { mutableStateOf(list?.clientsLabel().orEmpty()) }
+            if (delete.isNotEmpty()) {
+                PageNote(session.contacts("lists.delete.action") + " · " + list?.clientsLabel().orEmpty())
+            } else ClientsField(session.contacts("lists.rename.label"), name) { name = it }
+            val label = session.contacts(if (delete.isNotEmpty()) "lists.delete.action" else "lists.new.title")
+            PageButton(label, actions.busy == null && (delete.isNotEmpty() || name.trim().isNotEmpty())) {
+                actions.submit("list", session.contacts("contacts.unavailable")) {
+                    val base = "$CLIENTS_API/contact-lists"
+                    val path = if (id.isEmpty()) base else "$base/" + segment(id)
+                    val saved = when {
+                        delete.isNotEmpty() -> session.clientsWrite(path, "DELETE", clientsBody("delete" to true))
+                        edit.isNotEmpty() -> session.clientsWrite(path, "PATCH", clientsBody("name" to name.trim()))
+                        else -> session.post(path, clientsBody("name" to name.trim()))
+                    }
+                    session.open(clientsQuery("/comms/customers", "list" to
+                        if (delete.isNotEmpty()) "" else saved.id.ifEmpty { id }))
+                }
+            }
+        }
+    }
+}
