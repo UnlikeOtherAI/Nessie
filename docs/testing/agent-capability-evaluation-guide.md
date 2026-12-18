@@ -66,8 +66,10 @@ draft. The first table prints the tools each agent chose and the start of its
 reply: a saved preference for the first three and none for the fourth, the guide
 read and People linked, the page opened, the report offered. The second table
 compares an ordinary answer in a later conversation with the same question
-answered for somebody who never asked for short answers. It is evidence for a
-person to read, not a gate, and it never runs in CI. See
+answered for somebody who never asked for short answers. In the third, two of
+them change their mind, and only the new wish should be held afterwards
+([before a memory is saved](../standards/agent-memories.md#before-a-memory-is-saved)).
+It is evidence for a person to read, not a gate, and it never runs in CI. See
 [help and navigation](../standards/help-and-navigation.md) and
 [how a person wants to be answered](../standards/agent-memories.md#how-a-person-wants-to-be-answered).
 
