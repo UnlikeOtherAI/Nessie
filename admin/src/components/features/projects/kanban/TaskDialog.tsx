@@ -400,7 +400,7 @@ const TaskDialogEditor = ({
                 pendingAttachmentIds: [...(current.pendingAttachmentIds ?? []), attachmentId],
               }))
             }
-            onUploadBatchChange={(delta) => setDescriptionUploads((count) => count + delta)}
+            onUploadBatchChange={isEdit ? undefined : (delta) => setDescriptionUploads((count) => count + delta)}
             taskId={task?.id}
             uploadsPending={descriptionUploads > 0}
             value={detail}
