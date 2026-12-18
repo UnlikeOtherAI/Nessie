@@ -486,10 +486,8 @@ and the editor always sends one of them. The record returns where the trigger re
   DM the editor says updates get their own conversation; opened from a conversation's Triggers tab
   it also offers "Post in this conversation".
 - Project conversations have the Tickets tab.
-- Native apps need no source change: they list rows by recency, hide empty folds, draw the started
-  card and filter triggers by `targetThreadId`, which still says where they report. They lose the
-  ticket and document rows from the DM list and reach that work from the card, the ticket and the
-  document. This is checked on a simulator and an emulator.
+- [Mobile conversation lists, navigation and retries](2026-12-18-agent-conversations-mobile.md)
+  use the shared mobile library. The hosted screen keeps a partial move and its explanation together.
 
 **Documentation.** `/docs/agent-conversations` and `/docs/agent-automations` in every website
 locale, seven admin locales, a release note, and the standards this changes (`reply-threads`,
