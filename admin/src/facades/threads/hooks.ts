@@ -16,7 +16,8 @@ export const useGuestThreadRoom = (threadId?: string, channelId?: string) =>
     enabled: Boolean(threadId && channelId),
     queryKey: threadKeys.roomAccess(threadId, channelId),
     queryFn: async api => {
-      const params = new URLSearchParams({ channelId: channelId ?? '', limit: '1' })
+      if (!threadId || !channelId) return false
+      const params = new URLSearchParams({ channelId, limit: '1' })
       await api.get(`/api/v1/messaging/threads/${encodeURIComponent(threadId)}/messages?${params}`)
       return true
     },

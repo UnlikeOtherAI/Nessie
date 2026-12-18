@@ -201,8 +201,8 @@ struct ChatThinkingBubble: View {
   let run: ChatLiveRun
   let identity: ChatIdentity
   let open: () -> Void
-  let pause: () -> Void
-  let stop: () -> Void
+  let pause: (() -> Void)?
+  let stop: (() -> Void)?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
@@ -237,7 +237,7 @@ struct ChatThinkingBubble: View {
           .accessibilityLabel(String(format: L("View %@’s thought process"), identity.name))
         if run.stopping {
           Text(L("Stopping…")).font(.caption).foregroundStyle(palette.textMuted).frame(minHeight: 44)
-        } else {
+        } else if let pause, let stop {
           Button(action: pause) {
             Image(systemName: "pause.circle").font(.title3).foregroundStyle(palette.text)
               .frame(width: 44, height: 44)

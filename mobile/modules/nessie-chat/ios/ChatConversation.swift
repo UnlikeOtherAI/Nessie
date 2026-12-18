@@ -199,7 +199,7 @@ struct ChatConversation: View {
               mentions: scopedMentions, openMention: openMention, openAgentMention: openAgentMention)
           }
           ChatCards(channel: channel, api: api, message: m, plan: plan, navigate: navigate,
-            runChanged: store.requestRefresh)
+            runChanged: store.requestRefresh, activityOnly: activityOnly)
           if m["attachmentCount"] != .number(0) { MessageFiles(api: api, messageID: m.id) }
           if let origin = m.broadcastRoot, root == nil {
             Button(L("from a thread")) { navigate(roomPath + "/replies/" + origin) }

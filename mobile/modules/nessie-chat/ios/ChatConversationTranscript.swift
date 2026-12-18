@@ -60,7 +60,7 @@ extension ChatConversation {
           api: api, run: run, identity: runIdentity(run), open: {
             thought = NamedSheet(id: run.id)
           },
-          pause: { pause(run) }, stop: { stop(run) })
+          pause: activityOnly ? nil : { pause(run) }, stop: activityOnly ? nil : { stop(run) })
       }
       if showsLiveness { ChatLivenessRow() }
       ForEach(live.documents) { ChatDocumentRow(title: $0.title) }

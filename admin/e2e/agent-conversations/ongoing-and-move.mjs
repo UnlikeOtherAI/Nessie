@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 import { openViewportContext } from '../navigation/lib/browser.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
+import { expectQuietMove, moveHistory, watchMoveNotifications } from './move-notifications.mjs'
 import { openThreadSection, shot, VIEWPORT_NAMES } from './viewports.mjs'
 
 /**
@@ -200,35 +201,12 @@ export const exerciseMoveUpdates = async (flow) => {
   }
 }
 
-// Catch even a transient banner that clears before the screenshot or the next navigation.
-const watchMoveNotifications = (page) => page.evaluateHandle(() => {
-  const seen = new Set()
-  const observer = new MutationObserver(() => {
-    for (const toast of document.querySelectorAll('.notification-toast')) seen.add(toast.textContent)
-  })
-  observer.observe(document.body, { childList: true, subtree: true })
-  return () => {
-    observer.disconnect()
-    return [...seen]
-  }
-})
-
-const expectQuietMove = async (watch) => {
-  const banners = await watch.evaluate(async (finish) => {
-    // The default mutation toast is deferred by a tick and painted after stack settlement.
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-    return finish()
-  })
-  await watch.dispose()
-  assert.deepEqual(banners, [], 'the history card and inline move result do not create extra banners')
-}
-
 const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken, prisma, screenshots }, viewport,
   [first, second]) => {
   const page = gallery.pages[viewport]
   const path = (id) => `/channels/${fixture.dmRoom.id}/threads/${id}`
   const open = ({ threadId }) => openConversation({ composer, goto, page, path: path(threadId), threadId })
+  const history = moveHistory(page)
   const snapshot = (step) => shot(page, screenshots, 'move-updates', `${viewport}-${step}`)
 
   // A schedule reading this chat cannot follow a move. Exercise both the
@@ -269,7 +247,7 @@ const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken
     assert.equal(original.repeated, false)
     assert.deepEqual(original.moved.map((source) => source.id), [first.triggerId])
     await snapshot('failed')
-    await expectQuietMove(notifications)
+    await expectQuietMove(notifications, history, original.threadId)
     const [retried] = await Promise.all([
       page.waitForResponse(endpoint),
       failed.getByRole('button', { name: 'Try again' }).click(),
@@ -326,8 +304,9 @@ const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken
   await open(second)
   await expectMoveOffered(page, 'a bound conversation offers the move')
   const concurrent = `**/agents/threads/${second.threadId}/move-updates`
+  let competingMove
   await page.route(concurrent, async (route) => {
-    await apiOk(`/api/v1/agents/threads/${second.threadId}/move-updates`, ownerToken,
+    competingMove = await apiOk(`/api/v1/agents/threads/${second.threadId}/move-updates`, ownerToken,
       { body: JSON.stringify({ to: 'new' }), method: 'POST' })
     return route.continue()
   })
@@ -339,11 +318,12 @@ const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken
     assert.match(await refused.innerText(), /Nothing reports into this conversation now\./)
     assert.equal(await refused.getByRole('button', { name: 'Try again' }).count(), 0, 'a refusal offers no retry')
     await snapshot('refused')
-    await expectQuietMove(notifications)
+    await expectQuietMove(notifications, history, competingMove.threadId)
     await refused.getByRole('button', { name: 'Dismiss' }).click()
     await refused.waitFor({ state: 'detached' })
     assert.equal(new URL(page.url()).pathname, path(second.threadId))
   } finally {
+    history.close()
     await page.unroute(concurrent)
   }
 }
