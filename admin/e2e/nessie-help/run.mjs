@@ -67,24 +67,22 @@ async function say(page, prisma, threadId, text) {
   throw new Error('the composer would not send: ' + text)
 }
 
-/** The browser's own page-tool registry is not in every Chromium: record what the app would publish to it. */
-const recordPageTools = () => {
-  const tools = new Map()
-  Object.defineProperty(document, 'modelContext', { configurable: true, value: {
-    registerTool: async (definition, { signal }) => {
-      tools.set(definition.name, definition)
-      signal.addEventListener('abort', () => tools.delete(definition.name))
-    },
-  } })
-  window.__pageTools = {
-    names: () => [...tools.keys()],
-    run: async (part, input) => {
-      const found = [...tools.values()].findLast((definition) => definition.name.includes(part))
-      if (!found) throw new Error('no page tool ' + part)
-      return JSON.parse(JSON.stringify(await found.execute(input, { signal: new AbortController().signal })))
-    },
-  }
-}
+/**
+ * Runs one of the page's own tools as the page assistant does. They go to the
+ * browser's registry only for a team that has the page assistant, so this asks
+ * the page through the module that publishes them.
+ */
+const pageTool = (page, name, input) => page.evaluate(async ([tool, args]) => {
+  const { createPageTools } = await import('/e2e/agent-triggers/page-tools.ts')
+  const tools = createPageTools({ document, roots: () => [document.body], epoch: () => 'help',
+    showHelp: () => {}, back: () => {} })
+  try {
+    const { value } = await tools.execute('page_inspect', {})
+    const capability = value?.capabilities?.find((item) => item.name === tool)
+    return capability ? await tools.execute('page_tool_execute', {
+      ref: capability.ref, capabilityFingerprint: value.capabilityFingerprint, arguments: args }) : null
+  } finally { tools.dispose() }
+}, [name, input])
 
 async function exercise(prisma, model, browser, seed) {
   const jana = await signIn(seed.jana, seed.home, seed.organizationId)
@@ -92,7 +90,6 @@ async function exercise(prisma, model, browser, seed) {
   const chat = `/channels/${assistant.channel.id}/threads/${assistant.thread.id}`
   const view = await openViewportContext(browser, { name: 'desktop', token: jana })
   const { page, errors } = await view.newPage()
-  await page.addInitScript(recordPageTools)
   const { page: other } = await view.newPage()
   const goto = (target, path) => target.goto(ADMIN_URL + path, { waitUntil: 'domcontentloaded' })
   const pathOf = (target) => new URL(target.url()).pathname
@@ -135,23 +132,17 @@ async function exercise(prisma, model, browser, seed) {
   ])
   await say(page, prisma, assistant.thread.id, 'Take me there please')
   await page.waitForURL('**/admin/people', { timeout: 180_000 })
-  await page.getByRole('button', { name: /invite/i }).first().waitFor({ timeout: 60_000 })
+  await page.getByRole('button', { name: 'Invite people', exact: true }).first().waitFor({ timeout: 60_000 })
   await shot(page, '02-taken-to-people')
   await delay(3_000)
   assert.equal(pathOf(other), chat, 'her other window stays where it was')
 
   // 4. A program on the page has the same two verbs, on every screen.
-  const names = await waitFor('the page tools', async () => {
-    const found = await page.evaluate(() => window.__pageTools?.names() ?? [])
-    return found.some((name) => name.includes('nessie_help')) && found.some((name) => name.includes('nessie_open_page'))
-      && found
-  }, 60_000)
-  assert.ok(names.length > 0)
-  const answer = await page.evaluate(() => window.__pageTools.run('nessie_help', { query: 'dark mode' }))
+  const answer = await waitFor('the page tools', () => pageTool(page, 'nessie_help', { query: 'dark mode' }), 60_000)
   assert.match(JSON.stringify(answer), /\/settings\/appearance/)
-  await page.evaluate(() => window.__pageTools.run('nessie_open_page', { page: '/settings/appearance' }))
+  await pageTool(page, 'nessie_open_page', { page: '/settings/appearance' })
   await page.waitForURL('**/settings/appearance', { timeout: 60_000 })
-  const refused = await page.evaluate(() => window.__pageTools.run('nessie_open_page', { page: '/no/such/page' }))
+  const refused = await waitFor('the page tools', () => pageTool(page, 'nessie_open_page', { page: '/no/such/page' }), 60_000)
   assert.match(JSON.stringify(refused), /unknown_page/)
   assert.equal(pathOf(page), '/settings/appearance')
   await settled(page)
