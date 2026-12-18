@@ -10,7 +10,7 @@ import { runSendMessageTool } from '../../src/run/pa-tools/message-delivery.js'
 import { runDatabaseTest } from './support.js'
 import {
   CHANGED_MEANWHILE, colleagueOf, EDITED, NOT_OWN, READ_UNKNOWN, restartOf, send, setUpRun, startedWork, typedTurn,
-  userRows, WROTE_AGAIN, type Room, type Turn,
+  userRows, waitForCardLockWaiters, WROTE_AGAIN, type Room, type Turn,
 } from './ticket-steer-fixture.js'
 import { drainTicketJobs, seedTicketWork } from './ticket-work-fixture.js'
 
@@ -301,10 +301,14 @@ runDatabaseTest('a card deleted while a steer under it is being written: the ste
   }, { timeout: 20_000 })
   await lockTaken
   const steering = send(turn, work.threadId)
-  await new Promise((resolve) => setTimeout(resolve, 500))
-  assert.equal((await userRows(prisma, work.threadId)).length, 0, 'the steer waits for the card\'s lock')
-  release()
-  await deleting
+  try {
+    // The contention itself: the steer is queued on the card's lock.
+    await waitForCardLockWaiters(prisma, work.id)
+    assert.equal((await userRows(prisma, work.threadId)).length, 0, 'the steer waits for the card\'s lock')
+  } finally {
+    release()
+    await deleting
+  }
   assert.match((await steering).outputPreview, /answered under is gone/)
   assert.equal((await userRows(prisma, work.threadId)).length, 0, 'nothing written under a deleted card')
 })

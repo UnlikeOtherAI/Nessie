@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { recordManualStartDelivery } from '@nessie/db'
 import {
   AuthorizedActionContextSchema, MESSAGE_POSTED_BY_METADATA_KEY, MESSAGE_POSTED_BY_PROGRAM, PERSON_MESSAGE_AUTHORSHIP,
@@ -235,6 +235,26 @@ export const steerInto = async (prisma: PrismaClient, runId: string, messageId: 
   // `RUN_STEERED_EVENT` (`@nessie/db`, thread-run-claim.ts) is not exported from the package.
   await prisma.taskEvent.create({ data: { taskId: task.id, eventType: 'run.steered',
     payload: { runId, messageIds: [messageId] } } })
+}
+
+/**
+ * Waits, a bounded while, until `waiters` sessions are queued on a card's lock
+ * (`lockTicketWorkCard`): the contention itself, read from `pg_locks` on a
+ * pooled connection of its own, never inferred from rows that did not change.
+ */
+export const waitForCardLockWaiters = async (prisma: PrismaClient, workId: string, waiters = 1) => {
+  const deadline = Date.now() + 10_000
+  for (;;) {
+    const [row] = await prisma.$queryRaw<Array<{ waiting: number }>>(Prisma.sql`
+      SELECT count(*)::int AS waiting
+      FROM pg_locks l, (SELECT hashtextextended(${`ticket-work-card:${workId}`}, 0) AS k) h
+      WHERE l.locktype = 'advisory' AND NOT l.granted AND l.objsubid = 1
+        AND l.database = (SELECT oid FROM pg_database WHERE datname = current_database())
+        AND l.classid::bigint = ((h.k >> 32) & 4294967295) AND l.objid::bigint = (h.k & 4294967295)`)
+    if ((row?.waiting ?? 0) >= waiters) return
+    if (Date.now() > deadline) throw new Error(`no ${waiters} session(s) waited for the card's lock`)
+    await new Promise((resolve) => setTimeout(resolve, 25))
+  }
 }
 
 export const NOT_OWN = /Only a message the person typed to you on their own turn/

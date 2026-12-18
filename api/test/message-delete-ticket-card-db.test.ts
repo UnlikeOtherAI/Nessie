@@ -29,6 +29,26 @@ import { softDeleteMessage } from '../src/services/message-edit.js'
  */
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
+/**
+ * Waits, a bounded while, until `waiters` sessions are queued on the card's
+ * lock (`lockTicketWorkCard`): the contention itself, read from `pg_locks` on
+ * a pooled connection of its own, never inferred from rows that did not change.
+ */
+const waitForCardLockWaiters = async (prisma: PrismaClient, workId: string, waiters: number) => {
+  const deadline = Date.now() + 10_000
+  for (;;) {
+    const [row] = await prisma.$queryRaw<Array<{ waiting: number }>>(Prisma.sql`
+      SELECT count(*)::int AS waiting
+      FROM pg_locks l, (SELECT hashtextextended(${`ticket-work-card:${workId}`}, 0) AS k) h
+      WHERE l.locktype = 'advisory' AND NOT l.granted AND l.objsubid = 1
+        AND l.database = (SELECT oid FROM pg_database WHERE datname = current_database())
+        AND l.classid::bigint = ((h.k >> 32) & 4294967295) AND l.objid::bigint = (h.k & 4294967295)`)
+    if ((row?.waiting ?? 0) >= waiters) return
+    if (Date.now() > deadline) throw new Error(`no ${waiters} session(s) waited for the card's lock`)
+    await new Promise((resolve) => setTimeout(resolve, 25))
+  }
+}
+
 databaseTest('the DM\'s person deletes their ticket work card, which mutes its news; nobody else may', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
@@ -192,11 +212,17 @@ databaseTest('the DM\'s person deletes their ticket work card, which mutes its n
   await lockTaken
   const deleting = remove(card.threadId, card.messageId)
   const deletingAgain = remove(card.threadId, card.messageId)
-  await new Promise((resolve) => setTimeout(resolve, 500))
-  assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: card.messageId } })).deletedAt, null,
-    'the deletion waits for the news being written')
-  release()
-  assert.equal(await writing, 'posted')
+  let written: Awaited<typeof writing>
+  try {
+    // The contention itself: both deletions are queued on the card's lock.
+    await waitForCardLockWaiters(prisma, work.id, 2)
+    assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: card.messageId } })).deletedAt, null,
+      'the deletion waits for the news being written')
+  } finally {
+    release()
+    written = await writing
+  }
+  assert.equal(written, 'posted')
   const answers = await Promise.all([deleting, deletingAgain])
   assert.deepEqual(answers.map((answer) => answer.statusCode).sort(), [200, 404],
     `one deletion wins and the other finds the card deleted: ${answers.map((answer) => answer.body).join(' ')}`)
