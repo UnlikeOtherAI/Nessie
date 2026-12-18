@@ -210,15 +210,27 @@ export const withoutUnchangedDestination = <T extends { targetChannelId?: string
 export type TriggerDestinationBefore = {
   config: unknown
   type: AgentTriggerType
+  reportThreadId: string | null
   targetChannelId: string | null
   targetThreadId: string | null
 }
 
 /**
+ * The route a destination edit writes beside its target. A thread the caller
+ * named is not where the trigger reports (`withoutUnchangedDestination` dropped
+ * that one), so the old route goes even when the thread is the stored target,
+ * which the database does not read as a change.
+ */
+export const clearedByNamedThread = (input: { targetThreadId?: string | null | undefined }): { reportThreadId?: null } =>
+  input.targetThreadId ? { reportThreadId: null } : {}
+
+/**
  * After an edit in this transaction: a real destination edit (another room or
- * thread), turning `skipWhenEmpty` off, or making a one-off repeat, opens a
- * fresh conversation when the trigger is a standing one in an agent DM. The database has already cleared
- * the old route (`agent_trigger_report_thread_follows_target`). Any other edit
+ * thread than it reports to), turning `skipWhenEmpty` off, or making a one-off
+ * repeat, opens a fresh conversation when the trigger is a standing one in an
+ * agent DM. The old route is already cleared, by the database
+ * (`agent_trigger_report_thread_follows_target`) or the edit
+ * (`clearedByNamedThread`). Any other edit
  * leaves the route alone, including a trigger that reports at its target
  * because it was set up before conversations existed.
  */
@@ -231,7 +243,8 @@ export const followTriggerDestination = async (
     select: { config: true, reportThreadId: true, targetChannelId: true, targetThreadId: true, type: true },
   })
   if (!after || after.reportThreadId) return null
-  const moved = after.targetChannelId !== input.before.targetChannelId
+  const moved = Boolean(input.before.reportThreadId)
+    || after.targetChannelId !== input.before.targetChannelId
     || after.targetThreadId !== input.before.targetThreadId
   const readsItsThreadNoLonger = triggerSkipsWhenEmpty(input.before.config) && !triggerSkipsWhenEmpty(after.config)
   const nowRepeats = isOneOffSchedule(input.before) && !isOneOffSchedule(after)

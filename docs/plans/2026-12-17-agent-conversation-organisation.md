@@ -86,7 +86,8 @@ first only admits project channels and the second already admits the whole home.
 **Outside the database, `targetThreadId` keeps meaning "where it reports".** The trigger record
 every client reads returns `report_thread_id ?? target_thread_id`, so the trigger page, the
 conversation's Triggers panel, MCP and the installed iOS app stay right without learning a new
-field. An edit that names the thread a trigger already reports to is no change of destination.
+field. An edit that names the thread a trigger already reports to is no change of destination;
+one that names any other thread is, even the target it was approved at.
 `triggerReportThreadId(trigger)` is what everything that starts work or filters by conversation
 uses: `queueTriggerRun`, `scheduled-message.ts`, `trigger-dispatch.ts`, `internal-event-hooks.ts`,
 `trigger-queries.ts`, `schedule-tools.ts`, `email-trigger-setup.ts`.

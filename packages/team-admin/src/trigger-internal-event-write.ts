@@ -7,7 +7,7 @@ import { mergeTriggerConfigPreservingIdentity, stripServerOwnedTriggerConfig } f
 import { TriggerConfigRefusalError } from './trigger-config-refusal.js'
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from './trigger-core.js'
 import {
-  defaultTriggerConversation, followTriggerDestination, placeTriggerConversation, type TriggerConversationChoice,
+  clearedByNamedThread, defaultTriggerConversation, followTriggerDestination, placeTriggerConversation, type TriggerConversationChoice,
 } from './agent-source-conversation.js'
 import {
   internalEventConfigAsInput,
@@ -229,7 +229,7 @@ export const updateInternalEventTrigger = async (
     }),
     write: async (tx, resolution) => {
       const before = await tx.agentTrigger.findUniqueOrThrow({ where: { id: existing.id },
-        select: { config: true, targetChannelId: true, targetThreadId: true, type: true } })
+        select: { config: true, reportThreadId: true, targetChannelId: true, targetThreadId: true, type: true } })
       await tx.agentTrigger.update({
         where: { id: existing.id },
         data: {
@@ -240,6 +240,7 @@ export const updateInternalEventTrigger = async (
             ...(authorizerOrigin ? { authorizerOrigin } : {}),
           } as Prisma.InputJsonValue,
           ...internalEventTriggerColumns(resolution),
+          ...clearedByNamedThread(input),
         },
       })
       // Another room is a real destination edit: a fresh conversation (D1).

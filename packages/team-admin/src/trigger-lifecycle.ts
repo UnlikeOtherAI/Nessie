@@ -9,7 +9,7 @@ import { resolveChannelOwningTeamId } from '@nessie/db'
 import { extractTriggerEffectiveUserId, parseIntervalMinutes, parseScheduledCronConfig } from '@nessie/runtime'
 import { isInternalEventTriggerConfig, isUntrustedInput, readRepositorySource } from '@nessie/schemas'
 import { updateInternalEventTrigger } from './trigger-internal-event-write.js'
-import { followTriggerDestination, withoutUnchangedDestination } from './agent-source-conversation.js'
+import { clearedByNamedThread, followTriggerDestination, withoutUnchangedDestination } from './agent-source-conversation.js'
 import { inTransaction } from './agent-source-transaction.js'
 import { mergeTriggerConfigPreservingIdentity } from './trigger-config-identity.js'
 import { approvesAsCarriedPerson, carriedWorkChanged, stampCarriedAuthority } from './trigger-carried-authority.js'
@@ -197,7 +197,8 @@ export const updateAgentTrigger = async (
         data: { signingSecret: input.webhookSigningSecret, name: input.name, description: input.description,
           enabled: status === 'paused' ? false : input.enabled, status,
           config: configToWrite as Prisma.InputJsonValue | undefined,
-          ...(targetChanged ? { targetChannelId: destination.channelId, targetThreadId: destination.threadId } : {}),
+          ...(targetChanged ? { targetChannelId: destination.channelId, targetThreadId: destination.threadId,
+            ...clearedByNamedThread(input) } : {}),
           nextRunAt },
       })
       // A real destination edit, or `skipWhenEmpty` turned off, opens a fresh conversation (D1).

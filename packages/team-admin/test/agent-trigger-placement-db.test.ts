@@ -152,7 +152,7 @@ runDatabaseTest('a destination edit or skipWhenEmpty turned off opens a fresh co
     const first = await prisma.$transaction((tx) => placeTriggerConversation(tx, { triggerId: trigger.id, conversation: 'own' }))
     const edit = async (data: Record<string, unknown>) => prisma.$transaction(async (tx) => {
       const before = await tx.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id },
-        select: { config: true, targetChannelId: true, targetThreadId: true, type: true } })
+        select: { config: true, reportThreadId: true, targetChannelId: true, targetThreadId: true, type: true } })
       await tx.agentTrigger.update({ where: { id: trigger.id }, data })
       await followTriggerDestination(tx, { triggerId: trigger.id, before })
     })
@@ -169,6 +169,32 @@ runDatabaseTest('a destination edit or skipWhenEmpty turned off opens a fresh co
     await edit({ config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
     const reopened = (await reportThreadOf(prisma, trigger.id)).reportThreadId
     assert.ok(reopened && reopened !== moved, 'turning it off opens one')
+  })
+})
+
+runDatabaseTest('naming the thread it was approved at, while it reports elsewhere, is a change of destination', async () => {
+  await withSourceRoom(async (prisma, seed) => {
+    const scheduled = await createSourceTrigger(prisma, seed, { targetThreadId: seed.chatId })
+    const oneOff = await createSourceTrigger(prisma, seed, { targetThreadId: seed.chatId,
+      config: { mode: 'once', at: new Date(Date.now() + 3_600_000).toISOString(), createdByUserId: seed.personId } })
+    // Moved by the person since: both report into another conversation.
+    await prisma.agentTrigger.updateMany({ where: { id: { in: [scheduled.id, oneOff.id] } },
+      data: { reportThreadId: seed.secondChatId } })
+    const pointBack = async (triggerId: string) => {
+      assert.ok(await updateAgentTrigger(prisma, { organizationId: seed.organizationId, triggerId },
+        { targetChannelId: seed.dmId, targetThreadId: seed.chatId }))
+      return reportThreadOf(prisma, triggerId)
+    }
+    const routine = await pointBack(scheduled.id)
+    assert.equal(routine.targetThreadId, seed.chatId)
+    assert.ok(routine.reportThreadId && routine.reportThreadId !== seed.secondChatId,
+      'a routine gets a fresh conversation, as any other destination edit gives it')
+    assert.equal((await pointBack(oneOff.id)).reportThreadId, null, 'a one-off reports at the thread named')
+
+    // Naming only the room it is already in names no other place.
+    await updateAgentTrigger(prisma, { organizationId: seed.organizationId, triggerId: scheduled.id },
+      { targetChannelId: seed.dmId })
+    assert.equal((await reportThreadOf(prisma, scheduled.id)).reportThreadId, routine.reportThreadId)
   })
 })
 
