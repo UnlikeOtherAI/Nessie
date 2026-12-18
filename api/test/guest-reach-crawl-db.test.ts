@@ -80,7 +80,7 @@ const queries = (half: Half, team: GuestTeam): string[] => ['', 'q=canary', 'que
  * this starts the real API, walks every route a guest may open, with the ids
  * of their own project and with the ids of everything else, and looks for the
  * one word that is written on all the team keeps from them. A colleague makes
- * the same walk first: if their answers did not carry the word, the walk would
+ * the same walk: if their answers did not carry the word, the walk would
  * be proving nothing.
  */
 dbTest('no route a guest can open answers with anything from outside their projects', async t => {
@@ -146,8 +146,10 @@ dbTest('no route a guest can open answers with anything from outside their proje
   for (const token of [colleagueToken, guestToken]) {
     assert.equal((await ask(token, 'GET', '/api/v1/tasks/projects'))?.statusCode, 200, 'the walk is signed in')
   }
-  const colleague = await walk(colleagueToken)
+  // The guest goes first. What a colleague does in the guest's own project is
+  // news there under that colleague's name, and opening things is doing some.
   const guest = await walk(guestToken)
+  const colleague = await walk(colleagueToken)
   t.diagnostic(`${reads.filter(openToGuest).length} open reads; a colleague met the team's word on `
     + `${colleague.secret.size}; a guest met their project's on ${guest.shared.size}; `
     + `streams skipped: ${[...guest.streams].join(', ') || 'none'}`)
