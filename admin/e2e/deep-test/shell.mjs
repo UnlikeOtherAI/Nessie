@@ -32,11 +32,17 @@ const walk = async (browser, seed, name) => {
   const text = (words) => page.getByText(words, { exact: true }).filter({ visible: true }).first()
   // Nothing of DeepTest may reach past the screen's edge: on a phone that cuts the page off at the right.
   const fits = async (frame) => {
-    const past = await page.evaluate(() => {
+    const measure = () => page.evaluate(() => {
       const edge = document.documentElement.clientWidth + 1
       return [...document.querySelectorAll('[data-testid^="deep-test"]')]
         .filter((element) => element.getBoundingClientRect().right > edge)
         .map((element) => element.getAttribute('data-testid'))
+    })
+    // A dev server that meets a new dependency reloads the page once; the measure is then taken on the reloaded page.
+    const past = await measure().catch(async () => {
+      await page.waitForLoadState('load')
+      await page.waitForTimeout(3000)
+      return measure()
     })
     assert.deepEqual(past, [], `${name}: ${frame} fits the screen's width`)
   }
@@ -189,6 +195,10 @@ try {
   const first = await warm.newPage()
   await first.page.goto(`${ADMIN_URL}/dev`, { timeout: 900_000, waitUntil: 'commit' })
   await first.page.locator('[data-testid="dev-deeptest"]').first().waitFor({ timeout: 600_000 })
+  // DeepTest's own pages are loaded on demand, and their first load is where that reload happens.
+  await first.page.goto(`${ADMIN_URL}${HOME}`, { timeout: 900_000, waitUntil: 'commit' })
+  await first.page.locator('[data-testid="deep-test-verify"]').first().waitFor({ timeout: 600_000 })
+  await first.page.waitForTimeout(3000)
   await warm.close()
   // Both widths are walked even when the first one fails, so one run reports on both.
   const failures = []
