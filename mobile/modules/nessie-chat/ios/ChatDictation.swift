@@ -60,7 +60,7 @@ private enum ChatDictationFormat {
   /// The microphone is off for Nessie: the notice offers the system Settings.
   var needsSettings = false
 
-  @ObservationIgnored fileprivate let api: ChatAPI
+  @ObservationIgnored var api: ChatAPI
   @ObservationIgnored fileprivate var route = Route.team
   /// The person chose the team's voice model in this composer, as the web composer remembers while it is mounted.
   @ObservationIgnored private var teamChosen = false

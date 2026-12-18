@@ -132,6 +132,11 @@ enum ChatComposerSheet: String, Identifiable {
           .environment(\.colorScheme, palette.contentScheme)
           .background(NativeChatStatusInkObserver())
       })
+    .onChange(of: ObjectIdentifier(api), initial: true) { _, _ in
+      guard model.api !== api, model.api.drafts === api.drafts else { return }
+      model.api = api
+      dictation.api = api
+    }
     .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
       guard case .success(let urls) = result else { return }
       Task { await model.attach(urls: urls) }

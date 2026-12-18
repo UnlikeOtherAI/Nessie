@@ -50,6 +50,17 @@ enum ChatPath {
   static func pathname(_ path: String) -> String {
     String(path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
   }
+  /// Message, research and section links reuse a conversation. Inbox filters and every
+  /// other route keep their own full identities.
+  static func retainedKey(_ path: String) -> String {
+    let items = parts(path)
+    guard items.first == "channels", items.count >= 2, isUUID(items[1]),
+      items.count == 2 || ((items.count == 4 || (items.count == 6 && items[4] == "replies"))
+        && items[2] == "threads" && isUUID(items[3])),
+      canOpenFromChannels(path) else { return path }
+    return pathname(path)
+  }
+
   static func parts(_ path: String) -> [String] {
     pathname(path).split(separator: "/").map(String.init)
   }

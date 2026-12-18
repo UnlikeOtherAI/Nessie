@@ -13,6 +13,8 @@ final class ChatSeeds: @unchecked Sendable {
     var favorites: [ChatValue] = []
     var transcripts: [String: ChatTranscriptPage] = [:]
     var recent: [String] = []
+    var selected: [String: String] = [:]
+    var arrivals: [ConversationMove.Arrival: ConversationMove.Kept] = [:]
   }
 
   private var entries: [String: Entry] = [:]
@@ -54,20 +56,25 @@ final class ChatSeeds: @unchecked Sendable {
     }
   }
 
+  func select(_ thread: String, in channel: String, generation: String) {
+    write(generation) { $0.selected[channel] = thread }
+  }
+
+  func selected(_ generation: String, in channel: String) -> String? { read { $0[generation]?.selected[channel] } }
+
+  func carry(_ kept: ConversationMove.Kept, to arrival: ConversationMove.Arrival) {
+    write(arrival.generation) { $0.arrivals[arrival] = kept }
+  }
+
+  func take(_ arrival: ConversationMove.Arrival) -> ConversationMove.Kept? {
+    lock.lock()
+    defer { lock.unlock() }
+    return entries[arrival.generation]?.arrivals.removeValue(forKey: arrival)
+  }
+
   func clear(_ generation: String? = nil) {
     lock.lock()
     defer { lock.unlock() }
     if let generation { entries.removeValue(forKey: generation) } else { entries = [:] }
-  }
-}
-
-extension ChatDirectory {
-  /// The Channels home has already read what a conversation's page starts from.
-  init(home: ChannelsHomeData) {
-    var agents = home.agents
-    let assistant = home.assistant["agent"]
-    if !assistant.id.isEmpty && !agents.contains(where: { $0.id == assistant.id }) { agents.append(assistant) }
-    self.init(me: home.me, channels: home.channels, agents: agents, assistant: home.assistant,
-      mentions: ChatMentions(people: home.users, agents: agents))
   }
 }

@@ -15,6 +15,10 @@ extension PhoneStackHost {
   func show(_ next: [UIViewController], animated: Bool, fade: Bool = false) {
     guard !next.isEmpty else { return }
     let previous = screens
+    for case let chat as ChatScreenController in previous where chat !== next.last {
+      chat.setUncovered(false)
+      if !next.contains(where: { $0 === chat }) { chat.dispose() }
+    }
     screens = next
     let top = String(describing: type(of: next[next.count - 1]))
     Self.log.debug("shows \(next.count) screens, top \(top, privacy: .public)")
@@ -103,6 +107,9 @@ extension PhoneStackHost {
     refreshBars()
     showRegions()
     let top = screens.last
+    for case let chat as ChatScreenController in screens {
+      chat.setUncovered(chat === top && !overlayOpen)
+    }
     if let home {
       let onTop = top === home && !overlayOpen
       if home.homeNavigation.isTop != onTop { home.homeNavigation.isTop = onTop }
@@ -214,6 +221,7 @@ extension PhoneStackHost {
   /// The person went back with the system's own gesture or Back control.
   func personPopped(from actual: [UIViewController]) {
     let removed = Array(screens[actual.count...])
+    for case let chat as ChatScreenController in removed { chat.dispose() }
     screens = actual
     let top = actual.last
     // A web screen the person returns to keeps its picture until the page has caught up.

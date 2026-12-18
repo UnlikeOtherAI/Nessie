@@ -5,7 +5,7 @@ import UIKit
 /// the SwiftUI bar a page draws for itself where no stack draws one.
 enum ConversationCommand: String, Hashable {
   case join, favorite, rename, reminders, people, agent, details, call, endCall
-  case search, mute, archive, leave, web
+  case search, mute, archive, leave, web, moveUpdates
 }
 
 struct ConversationBarItem: Hashable, Identifiable {

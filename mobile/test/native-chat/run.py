@@ -13,6 +13,10 @@ def main():
             "ChatWire", "Catalogue.generated", "ChatPath", "ChatIdentityArt",
             "ChannelsHome", "ChannelsHomeCache",
         ],
+        "agent-conversations": [
+            "ChatWire", "ChatPath", "ChatCardCatalogue", "ConversationRules", "ConversationMove",
+            "ChatSeeds", "AgentConversationList",
+        ],
         "chat-conversation-logic": ["ChatWire", "ChatIdentityArt", "ChatConversationLogic"],
         "pad-column-sizing": ["Catalogue.generated", "MenuColumnLanes", "PadColumnSizing"],
         "chat-markdown": ["ChatMarkdownParser"],
