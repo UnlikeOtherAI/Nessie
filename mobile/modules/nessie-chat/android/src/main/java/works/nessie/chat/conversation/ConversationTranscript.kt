@@ -25,6 +25,9 @@ internal class ConversationTranscriptState {
     var parent by mutableStateOf<JSONObject?>(null)
     var cursor by mutableStateOf("")
     var runs by mutableStateOf(emptyMap<String, JSONObject>())
+    var documents by mutableStateOf(emptyMap<String, JSONObject>())
+    private val finishedRuns = mutableSetOf<String>()
+    private val chunks = mutableMapOf<String, MutableSet<String>>()
     var ready by mutableStateOf(false)
     var failed by mutableStateOf(false)
     var older by mutableStateOf(false)
@@ -50,7 +53,7 @@ internal class ConversationTranscriptState {
         } else conversationMerge(batch, rows)
         if (before.isNotEmpty() || !ready || rows.size <= batch.size) {
             val meta = response.obj("meta")
-            cursor = if (meta.optBoolean("hasMore")) meta.text("nextCursor") else ""
+            cursor = if (meta.optBoolean("hasMore")) meta.text("nextCursor").takeUnless { it == before }.orEmpty() else ""
         }
         ready = true
     }
@@ -65,6 +68,22 @@ internal class ConversationTranscriptState {
         finally { older = false }
     }
 
+    suspend fun bootstrap(session: PageSession, route: ConversationRoute) {
+        val active = session.get("${route.threadApi}/thinking").rows("runs")
+        for (run in active) {
+            val id = run.text("runId")
+            if (id.isEmpty() || id in finishedRuns) continue
+            val current = JSONObject((runs[id] ?: run).toString())
+            val seen = chunks.getOrPut(id) { mutableSetOf() }
+            val entries = run.rows("entries").filter { it.id.isEmpty() || seen.add(it.id) }
+            val text = entries.takeLast(40).joinToString("\n") { it.text("content") }
+            if (text.isNotBlank()) current.put("thinking", text)
+            runs = runs + (id to current)
+        }
+        val sessions = session.get("${route.threadApi}/document-streams?active=1").rows("sessions")
+        documents = sessions.filter { it.text("sessionId").isNotEmpty() }.associateBy { it.text("sessionId") }
+    }
+
     fun receive(event: PageEvent, route: ConversationRoute, channelStream: Boolean) {
         val data = runCatching { JSONObject(event.data) }.getOrNull() ?: return
         val name = event.name
@@ -76,15 +95,34 @@ internal class ConversationTranscriptState {
         }
         val run = data.text("runId")
         when (name) {
-            "stream.start" -> if (run.isNotEmpty()) runs = runs + (run to data)
+            "stream.start" -> if (run.isNotEmpty()) {
+                finishedRuns.remove(run)
+                runs = runs + (run to data)
+            }
             "stream.delta", "stream.reasoning", "stream.thinking.status", "stream.thinking.tool" -> {
                 val previous = runs[run] ?: return
+                val chunk = data.id
+                if (chunk.isNotEmpty() && !chunks.getOrPut(run) { mutableSetOf() }.add(chunk)) return
                 val field = if (name == "stream.delta") "content" else "thinking"
                 val delta = data.text("content").ifEmpty { data.obj("preview").text("title") }
                 val next = JSONObject(previous.toString()).put(field, previous.text(field) + delta)
                 runs = runs + (run to next)
             }
-            "stream.done", "stream.error" -> { runs = runs - run; refresh++ }
+            "stream.done", "stream.error" -> {
+                finishedRuns.add(run)
+                if (finishedRuns.size > 200) finishedRuns.remove(finishedRuns.first())
+                chunks.remove(run)
+                runs = runs - run
+                refresh++
+            }
+            "stream.document.start", "stream.document.meta", "stream.document.target" -> {
+                val id = data.text("sessionId")
+                if (id.isNotEmpty() && data.text("title").isNotEmpty()) documents = documents + (id to data)
+            }
+            "stream.document.done", "stream.document.error" -> {
+                documents = documents - data.text("sessionId")
+                refresh++
+            }
             "realtime.gap" -> { runs = emptyMap(); refresh++ }
             else -> if (name.startsWith("message.") || name.startsWith("card.") ||
                 name.startsWith("approval.") || name.startsWith("stream.document.")
@@ -114,6 +152,11 @@ internal fun rememberConversationTranscript(
     LaunchedEffect(enabled, state, revision) {
         if (!enabled) return@LaunchedEffect
         coroutineScope {
+            launch {
+                try { state.bootstrap(session, route) }
+                catch (error: CancellationException) { throw error }
+                catch (_: Exception) { }
+            }
             listOf("${route.threadApi}/stream", "/api/v1/messaging/events/stream").forEachIndexed { index, path ->
                 launch {
                     var cursor = ""
@@ -128,7 +171,14 @@ internal fun rememberConversationTranscript(
                         } catch (error: CancellationException) { throw error }
                         catch (error: PageFailure) { if (error.code == "HTTP_401") break }
                         catch (_: Exception) { }
-                        if (index == 0) state.runs = emptyMap()
+                        if (index == 0) {
+                            state.runs = emptyMap()
+                            launch {
+                                try { state.bootstrap(session, route) }
+                                catch (error: CancellationException) { throw error }
+                                catch (_: Exception) { }
+                            }
+                        }
                         delay(backoff)
                         backoff = (backoff * 2).coerceAtMost(15000L)
                         state.refresh++
@@ -169,8 +219,11 @@ internal fun ConversationTranscript(
     var emoji by remember(state) { mutableStateOf("") }
     val newest = latest?.id.orEmpty()
     val pending = draft.attempt?.takeUnless { attempt ->
-        state.rows.any { it.text("clientMessageId") == attempt.text("clientMessageId") ||
-            it.obj("metadata").text("clientMessageId") == attempt.text("clientMessageId") }
+        attempt.optBoolean("sourcePosted") || state.rows.any { row ->
+            conversationSendArrived(attempt.text("clientMessageId"), row.text("clientMessageId"),
+                row.text("role"), row.text("userId").ifEmpty { row.obj("author").id }, session.route.user,
+                row.optBoolean("restricted") || row.text("deletedAt").isNotEmpty())
+        }
     }
     val runs = state.runs.filterValues { it.text("rootMessageId") == route.root }
     val last = rows.lastOrNull()?.id
@@ -208,7 +261,7 @@ internal fun ConversationTranscript(
     }
     LaunchedEffect(last, pending != null, runs.size) {
         if (positioned && (pending != null || !list.canScrollForward || latest?.text("userId") == session.route.user)) {
-            list.scrollToItem(rows.size + runs.size + if (pending == null) 1 else 2)
+            list.scrollToItem(rows.size + runs.size + state.documents.size + if (pending == null) 1 else 2)
         }
     }
     LaunchedEffect(newest, positioned, state.acknowledgedEnabled, LocalGrantRevision.current) {
@@ -222,7 +275,7 @@ internal fun ConversationTranscript(
         } catch (error: CancellationException) { throw error }
         catch (_: Exception) { }
     }
-    if (!state.ready && !state.failed) NessieSpinner(label = copy("Loading…"))
+    if (!state.ready && !state.failed) NessieSpinner(label = copy("Loadingâ€¦"))
     if (state.failed) NessieErrorState(copy("Could not load this message."), onRetry = { state.refresh++ })
     if (missing) NessieErrorState(copy("This message is no longer available to you."))
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
@@ -282,6 +335,9 @@ internal fun ConversationTranscript(
         }
         runs.forEach { (id, data) ->
             item("run:$id") { ConversationRun(session, data, agents, actions) }
+        }
+        state.documents.forEach { (id, document) ->
+            item("document:$id") { NessieListRow(document.text("title"), subtitle = copy("Thinking…")) }
         }
         item("end") { Spacer(Modifier.height(NessieSpace.s8)) }
     }

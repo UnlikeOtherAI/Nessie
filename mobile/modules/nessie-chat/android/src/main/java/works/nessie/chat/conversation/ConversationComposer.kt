@@ -74,6 +74,7 @@ internal fun ConversationComposer(
     agents: List<JSONObject>,
     draft: ConversationDraft,
     state: ConversationTranscriptState,
+    family: Boolean,
 ) {
     val copy = session.copy
     val context = LocalContext.current
@@ -101,46 +102,42 @@ internal fun ConversationComposer(
             }
         }
     }
+    var audience by remember(route) { mutableStateOf<ConversationAudience?>(null) }
     val send: () -> Unit = {
         if (draft.attempt != null || draft.text.isNotBlank() || draft.files.isNotEmpty()) {
             actions.submit("send", copy("conversation.couldNotSendMessage")) {
-                val request = draft.attempt ?: conversationAttempt(draft, route, channel).also {
-                    draft.attempt = it
-                    draft.save()
-                }
-                draft.sending = true
-                try {
-                    val thread = request.text("targetThreadId").ifEmpty {
-                        if (!agentHome) route.thread else {
-                            conversationCreateThread(session, route.channel, requireNotNull(agent).id).also {
-                                draft.attempt = JSONObject(request.toString()).put("targetThreadId", it)
-                                draft.save()
-                            }
-                        }
+                val pending = draft.attempt
+                if (pending != null) {
+                    conversationDeliver(session, route, agent, agentHome, draft, state, pending)
+                } else {
+                    val request = conversationAttempt(draft, route, channel, session.route.user)
+                    val check = conversationCheckAudience(session, route, request)
+                    if (check != null) audience = check
+                    else {
+                        draft.attempt = request
+                        draft.save()
+                        conversationDeliver(session, route, agent, agentHome, draft, state, request)
                     }
-                    val payload = JSONObject(request.toString()).apply { remove("targetThreadId") }
-                    val result = session.post("/api/v1/messaging/threads/${segment(thread)}/messages", payload)
-                    result.optJSONObject("message")?.let { state.rows = conversationMerge(state.rows, listOf(it)) }
-                    draft.settled()
-                    state.refresh++
-                    if (agentHome) session.open(route.copy(thread = thread).threadPath)
-                } finally { draft.sending = false }
+                }
             }
         }
     }
     val mentionStart = draft.text.lastIndexOf('@')
     val mentionQuery = if (mentionStart >= 0) draft.text.substring(mentionStart + 1) else ""
-    val wantsMention = draft.attempt == null && mentionStart >= 0 && mentionQuery.none { it.isWhitespace() } &&
+    val wantsMention = draft.attempt == null && actions.busy == null && audience == null && mentionStart >= 0 && mentionQuery.none { it.isWhitespace() } &&
         (mentionStart == 0 || draft.text[mentionStart - 1].isWhitespace())
     val roomAgents = agents.filter {
-        it.id == agent?.id || (it.optJSONArray("channelIds")?.let { list ->
-            (0 until list.length()).any { index -> list.optString(index) == route.channel }
-        } == true)
+        (!family || it.text("agentKind") == "personal_assistant" || !it.optBoolean("systemManaged")) &&
+            (it.id == agent?.id || it.conversationServes(route.channel))
     }
-    val candidates = members.value.orEmpty().map {
+    val directory = readPage(route.channel to (wantsMention || audience != null), actions.version) {
+        if (!wantsMention && audience == null) emptyList() else session.page("/api/v1/identity/users").rows("data")
+    }
+    val people = directory.value.orEmpty().map { Triple("user", it.id, it.conversationLabel()) }
+    val candidates = (members.value.orEmpty().map {
         val user = it.optJSONObject("user") ?: it
         Triple("user", it.text("userId").ifEmpty { user.id }, user.conversationLabel())
-    } + roomAgents.map { Triple("agent", it.id, it.conversationLabel()) }
+    } + people + roomAgents.map { Triple("agent", it.id, it.conversationLabel()) }).distinctBy { it.first to it.second }
     val insertMention = { type: String, id: String, name: String ->
         draft.text = draft.text.substring(0, mentionStart) + "@$name "
         draft.mentions = (draft.mentions + JSONObject().put("type", type).put("id", id).put("name", name))
@@ -148,7 +145,12 @@ internal fun ConversationComposer(
         draft.save()
     }
     NessieComposer(
-        draft.text, { if (draft.attempt == null) { draft.text = it; draft.save() } },
+        draft.text, {
+            if (draft.attempt == null && actions.busy == null && audience == null) {
+                draft.text = it
+                draft.save()
+            }
+        },
         copy("Message"), send,
         isBusy = actions.busy != null,
         canSend = draft.attempt != null || draft.text.isNotBlank() || draft.files.isNotEmpty(),
@@ -195,24 +197,52 @@ internal fun ConversationComposer(
                     draft.confirmation = !draft.confirmation; draft.save()
                 })
             }
-            if (agent != null) {
+            if (agent != null && !family) {
                 NessieListRow(copy("conversation.goal"), isSelected = draft.goal, onClick = { draft.goal = !draft.goal; draft.save() })
                 NessieListRow(copy("Research"), onClick = { tools = false; research = true })
+            }
+        }
+    }
+    audience?.let { pending ->
+        val displayNames = candidates.filter { it.first == "user" && it.second in pending.outside }.map { it.third }
+        NessieSheet(copy("Message audience"), true, {
+            if (actions.busy == null) audience = null
+        }, subtitle = displayNames.joinToString().ifEmpty { null }) {
+            actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+            val choices = buildList {
+                if (pending.canInvite) add("invite" to "Add to channel and post")
+                add("channel" to "Post in channel only")
+                if (!pending.request.optBoolean("requiresConfirmation")) {
+                    add("direct" to "Post and send a direct message")
+                }
+            }
+            choices.forEach { (choice, label) ->
+                NessieButton(copy(label), {
+                    actions.submit("audience", copy("conversation.couldNotSendMessage")) {
+                        val resolved = conversationChooseAudience(session, route, pending, choice)
+                        draft.attempt = resolved
+                        draft.save()
+                        audience = null
+                        conversationDeliver(session, route, agent, agentHome, draft, state, resolved)
+                    }
+                }, enabled = actions.busy == null)
             }
         }
     }
     if (research) ConversationResearch(session, route, draft.text, { research = false }, actions)
 }
 
-private fun conversationAttempt(draft: ConversationDraft, route: ConversationRoute, channel: JSONObject): JSONObject {
+private fun conversationAttempt(
+    draft: ConversationDraft, route: ConversationRoute, channel: JSONObject, user: String,
+): JSONObject {
     val body = JSONObject().put("content", draft.text.trim()).put("clientMessageId", UUID.randomUUID().toString())
     if (draft.files.isNotEmpty()) body.put("attachmentIds", JSONArray(draft.files.map { it.id }))
-    val mentions = draft.mentions.filter { draft.text.contains("@${it.text("name")}") }
+    val mentions = draft.mentions.filter { conversationContainsMention(draft.text, it.text("name")) }
     val agents = mentions.filter { it.text("type") == "agent" }
     if (agents.isNotEmpty()) body.put("agentMentions", JSONArray(agents.map {
         JSONObject().put("type", "agent").put("agentId", it.id)
     }))
-    val users = mentions.filter { it.text("type") == "user" }
+    val users = mentions.filter { it.text("type") == "user" && it.id != user }
     if (users.isNotEmpty()) body.put("channelMentionUserIds", JSONArray(users.map { it.id }))
     if (route.root.isNotEmpty()) body.put("rootMessageId", route.root).put("alsoSendToChannel", draft.alsoSend)
     if (draft.goal) body.put("explicitGoalIntent", true)

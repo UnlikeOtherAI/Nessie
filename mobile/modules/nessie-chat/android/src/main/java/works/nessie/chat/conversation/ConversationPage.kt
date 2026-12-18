@@ -83,6 +83,13 @@ internal fun ConversationPage(session: PageSession) {
         else session.get("/api/v1/agents/threads/${segment(route.thread)}/conversation")
     }
     val project = record.value?.obj("source")?.text("projectId").orEmpty()
+    val ticket = readPage(route.thread, actions.version + organisationRevision) {
+        if (route.thread.isEmpty()) JSONObject()
+        else session.page("/api/v1/tasks/threads/${segment(route.thread)}/ticket-work").obj("data")
+    }
+    val ticketWork = ticket.value?.takeIf { it.text("taskId").isNotEmpty() }
+    val viewer = readPage(session.route.owner, actions.version) { session.get("/api/auth/me") }
+    val family = viewer.value?.obj("context")?.text("teamInterface") == "family"
     val voice = readPage(agent?.id.orEmpty(), actions.version) {
         if (agent == null || channel == null) false
         else session.get("/api/v1/messaging/voice/capability").optBoolean("available")
@@ -155,16 +162,18 @@ internal fun ConversationPage(session: PageSession) {
                 )))
         },
         bottomBar = if (channel != null && !info && !search && !files && !tools && tab == "messages" &&
-            (route.thread.isNotEmpty() || agentHome) && !waitingForAgent && channel.optBoolean("viewerCanPost", true)
+            (route.thread.isNotEmpty() || agentHome) && !waitingForAgent && !ticket.loading &&
+            channel.optBoolean("viewerCanPost", true) &&
+            ticketWork?.optBoolean("viewerCanPost", true) != false
         ) {
-            { NessieBottomBar { ConversationComposer(session, route, channel, agent, agentHome, agents, draft, controller) } }
+            { NessieBottomBar { ConversationComposer(session, route, channel, agent, agentHome, agents, draft, controller, family) } }
         } else null,
     ) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         when {
             detail.failed && channel == null -> NessieErrorState(copy("Conversation unavailable"), onRetry = actions::refresh)
             restricted -> ConversationLocked(session, route, detail.value ?: JSONObject(), actions)
-            channel == null || waitingForAgent -> NessieSpinner(label = copy("Loading…"))
+            channel == null || waitingForAgent -> NessieSpinner(label = copy("LoadingÃ¢â‚¬Â¦"))
             info -> ConversationInfo(session, route, channel, agents, actions)
             search || files -> ConversationMedia(session, route, search)
             tools -> ConversationThreads(session, route, channel, agents, false, organisationRevision)
@@ -182,6 +191,20 @@ internal fun ConversationPage(session: PageSession) {
                     NessieText(copy("conversation.updatesKept", it))
                 }
                 if (move?.failed == true) NessieErrorState(copy("Try again"), onRetry = move.send)
+                if (ticketWork != null && (!ticketWork.optBoolean("viewerCanPost", true) ||
+                        ticketWork.text("messageOutcome").isNotEmpty())) {
+                    val message = when (ticketWork.text("messageOutcome")) {
+                        "work_ended" -> "This ticketâ€™s work has ended, so a message here wakes nobody. Move the ticket into a start-work column to start it again."
+                        "not_followed" -> "This ticketâ€™s trigger does not read messages in its work thread, so a message here wakes nobody. Comment on the ticket instead."
+                        "trigger_disabled" -> "This ticketâ€™s trigger is off, so a message here wakes nobody."
+                        "config_invalid" -> "This ticketâ€™s trigger no longer matches its board, so a message here wakes nobody."
+                        else -> "Only people who can edit this ticketâ€™s board can write in its work thread. Comment on the ticket to give the agent more information."
+                    }
+                    NessieListRow(copy(message), subtitle = ticketWork.text("taskTitle"), onClick = {
+                        val board = "/projects/${segment(ticketWork.text("projectId"))}/board"
+                        session.open(conversationQuery(board, "task" to ticketWork.text("taskId")))
+                    })
+                }
                 when {
                     tab == "tickets" && project.isNotEmpty() && agent != null ->
                         ConversationTicketThreads(session, route, agent.id, project, organisationRevision)
