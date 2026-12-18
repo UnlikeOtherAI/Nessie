@@ -201,9 +201,14 @@ const replacedId = (value: unknown): string | null => {
   return id.toLowerCase()
 }
 
-/** The agent heard the person, so whether a wish is meant to last is asked of it and never settled for it. */
-const NOT_SAVED_YET = 'Not saved yet: their message reads as being about this one answer. If they mean it from now on, '
-  + 'send this same memory_save once more. Otherwise act on it in this reply and do not say it was remembered.'
+/**
+ * The agent heard the person, so whether a wish is meant to last is asked of it
+ * and never settled for it. One that would leave it is sent to ask the person:
+ * a model told only "this reads as one answer" dropped wishes meant to last.
+ */
+const NOT_SAVED_YET = 'NOT SAVED. Read their message once more. If they want this from now on, send this same memory_save '
+  + 'again and it is kept. Otherwise do it in this reply, say nothing of having saved it, and ask in a few words whether '
+  + 'they want it from now on.'
 
 type Saved = Exclude<SavedMemory, { kept: 'unconfirmed' }>
 

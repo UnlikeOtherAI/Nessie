@@ -512,7 +512,7 @@ without the memory.
 | --- | --- |
 | `same` | The held one stays and counts as their newest word. An agent whose version says more saves it again with `replaces` |
 | `replaces` | Both are kept, and the agent is given the id of the old one and asked whether it still holds |
-| a wish for this one answer only, and nothing held says the same | Nothing is saved yet, and the agent is asked. Sending the same text again settles it |
+| a wish for this one answer only, and nothing held says the same | Nothing is saved yet. The agent reads the message once more and sends the same text again to keep it, or asks the person whether they want it from now on |
 | anything else, doubt, a timeout (4 s), a failure, a text too long to read whole, no evaluator (a personal plan, a local model, no Ledger) | Saved as before. A duplicate costs a line; a lost wish costs the person |
 
 **The agent names what a new memory replaces** (`replaces`, the id shown beside

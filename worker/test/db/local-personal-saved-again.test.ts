@@ -208,12 +208,12 @@ dbTest('a change Jev alone sees retires nothing until the agent says so', () => 
 dbTest('a wish that reads as being about one answer is asked about, never dropped', () => fixture(async (t) => {
   const reading: Reading = { lasting: ['passing', 0.97] }
   const context = await contextOf(t, await says(t, 'tentokrát to dej do tabulky'), { client: jev(reading) })
-  assert.match(await saves(context, { saved: 'Answer in a table.' }), /^Not saved yet/)
+  assert.match(await saves(context, { saved: 'Answer in a table.' }), /^NOT SAVED/)
   assert.deepEqual(await kept(t), [])
   assert.match(await saves(context, { saved: 'Answer in a table.' }), /^Saved/)
   assert.deepEqual((await history(t, 'Answer in a table.', 'save_checked')).map(({ askedWhetherItLasts, passing }) =>
     [askedWhetherItLasts, passing]), [[true, 0.97]], 'the agent overruled it')
-  assert.match(await saves(context, { saved: 'Krátké odpovědi.' }), /^Not saved yet/, 'settled for that one text only')
+  assert.match(await saves(context, { saved: 'Krátké odpovědi.' }), /^NOT SAVED/, 'settled for that one text only')
   assert.match(await saves(context, { saved: 'Export: nejdřív Docs, pak CSV.', kind: 'procedure' }), /^Saved a procedure/,
     'what the agent found out is not judged by the request it was working on')
 }))

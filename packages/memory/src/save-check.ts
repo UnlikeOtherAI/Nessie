@@ -82,7 +82,8 @@ const LASTING = decisionChoice(
   'Does `proposed` still hold after this one reply? `latest_message` is what the person wrote: '
   + 'go by what they meant, not by how `proposed` puts it.',
   {
-    lasting: 'Yes: it is a fact, a way of working or a wish from now on, or they ask to have it remembered.',
+    lasting: 'Yes: it is a fact, a way of working or a wish from now on, they ask to have it remembered, or their '
+      + 'message only agrees to something they were asked, such as a bare yes.',
     passing: 'No: they mean this one answer, this one time or this moment.',
   },
 )
