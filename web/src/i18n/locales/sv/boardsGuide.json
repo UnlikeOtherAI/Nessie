@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "När en agent börjar på ditt ärende",
     "text": [
-      "När du tilldelar ett ärende till en agent, eller flyttar det till en kolumn som startar agentens arbete, skickar agenten ett kort <strong>Arbete påbörjat</strong> till dig i ditt samtal med agenten."
+      "När du tilldelar ett ärende till en agent, eller flyttar det till en kolumn som startar agentens arbete, visas ett kort <strong>Arbete påbörjat</strong> i projektets samtal under <strong>Pågående</strong>: i dina egna samtal med en delad agent, eller i ägarens vid en privat agent."
     ],
     "items": [
       "Kortet visar ärendet, arbetets status och <strong>Öppna arbetstråden</strong>, där agenten lägger upp sina framsteg. Välj ärendet för att öppna det.",
-      "Fråga agenten om arbetet i samma samtal. Den minns att den skickade kortet.",
+      "Svara under kortet för att fråga om arbetet eller svara agenten.",
       "En privat agent berättar bara för sin ägare.",
       "Agenten äger ärendet tills det är klart. Medan arbetet pågår kontrollerar den det minst en gång i timmen.",
       "Om arbetet behöver en dator och ingen finns tillgänglig för agenten, kommenterar den ärendet med vad som saknas och försöker igen inom en timme.",

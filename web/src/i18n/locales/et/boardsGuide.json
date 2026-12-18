@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Kui agent alustab sinu pileti kallal",
     "text": [
-      "Kui määrad pileti agendile või viid selle veergu, mis alustab agendi töö, saadab agent sulle sinu vestluses temaga kaardi <strong>Töö on alanud</strong>."
+      "Kui määrad pileti agendile või viid selle veergu, mis alustab agendi tööd, ilmub projekti vestlusse jaotises <strong>Käimasolevad</strong> kaart <strong>Töö on alanud</strong>: sinu enda vestlustes jagatud agendiga või omaniku vestluses privaatse agendi puhul."
     ],
     "items": [
       "Kaardil on pilet, töö olek ja <strong>Ava töölõim</strong>, kuhu agent postitab oma edusammud. Pileti avamiseks vali pilet.",
-      "Küsi agendilt töö kohta samas vestluses. Ta mäletab, et saatis kaardi.",
+      "Vasta kaardi all, et küsida töö kohta või vastata agendile.",
       "Privaatne agent räägib ainult oma omanikuga.",
       "Agent omab pileti kuni selle valmimiseni. Kui töö on pooleli, kontrollib agent seda vähemalt kord tunnis.",
       "Kui töö vajab arvutit ja agendi jaoks pole ühtegi saadaval, kommenteerib agent piletit, öeldes, mis puudu on, ja proovib uuesti tunni jooksul.",

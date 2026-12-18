@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Nuair a thosaíonn gníomhaire ar do thicéad",
     "text": [
-      "Nuair a shannann tú ticéad do ghníomhaire, nó nuair a bhogann tú isteach i gcolún a thosaíonn obair an ghníomhaire é, seolann an gníomhaire cárta <strong>Obair thosaithe</strong> chugat i do chomhrá leis."
+      "Nuair a shannann tú ticéad do ghníomhaire, nó nuair a bhogann tú isteach i gcolún a thosaíonn a chuid oibre é, feictear cárta <strong>Obair thosaithe</strong> i gcomhrá an tionscadail faoi <strong>Ar siúl</strong>: i do chomhráite féin le gníomhaire comhroinnte, nó i gcomhrá an úinéara le gníomhaire príobháideach."
     ],
     "items": [
       "Taispeánann an cárta an ticéad, stádas na hoibre agus <strong>Oscail an snáithe oibre</strong>, áit a bhfoilsíonn an gníomhaire a dhul chun cinn. Roghnaigh an ticéad chun é a oscailt.",
-      "Fiafraigh den ghníomhaire faoin obair sa chomhrá céanna. Cuimhníonn sé ar an gcárta a sheoladh.",
+      "Freagair faoin gcárta chun ceist a chur faoin obair nó chun freagra a thabhairt don ghníomhaire.",
       "Ní insíonn gníomhaire príobháideach ach dá úinéir.",
       "Is leis an ngníomhaire an ticéad go dtí go bhfuil sé críochnaithe. Cé go bhfuil an obair beo, seiceálann sé í uair sa uair ar a laghad.",
       "Má theastaíonn ríomhaire don obair agus gan ceann ar fáil don ghníomhaire, déanann sé trácht ar an ticéad ag insint cad atá in easnamh agus triailfidh arís laistigh den uair.",

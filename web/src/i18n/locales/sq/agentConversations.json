@@ -17,7 +17,7 @@
       "Në aplikacionin për celular, prekni <strong>Më shumë</strong> në shiritin e poshtëm të navigimit. Butoni plus fshihet sa kohë që menuja është e hapur.",
       "<strong>Asistenti personal</strong> në menunë e majtë është biseda e asistentit tuaj personal. Kërkojini asistentit të gjejë dikë në listën aktuale të anëtarëve të ekipit.",
       "Çdo agjent me të cilin flisni ka bisedat e veta nën emrin e tij në menu. <strong>Bisedë e re</strong> hap një tjetër.",
-      "Në listën tënde të bisedave me një agjent, <strong>Ongoing</strong> ndodhet mbi <strong>Chats</strong>. Aty janë bisedat ku publikojnë oraret, ngjarjet dhe puna me biletat.",
+      "Në listën tënde të bisedave me një agjent, <strong>Në vazhdim</strong> ndodhet mbi <strong>Chat-et</strong>. Aty janë bisedat ku publikojnë rutinat dhe puna me biletat.",
       "Në faqen e një agjenti, <strong>Hap bisedën</strong>.",
       "Në një kanal, shkruani <strong>@</strong> dhe emrin e agjentit.",
       "Për të telefonuar një agjent, hapni bisedën me të në ekipin e zgjedhur dhe shtypni butonin e telefonatës. Për të ruajtur transkriptin, duhet të keni leje të shkruani në atë bisedë.",
@@ -97,7 +97,7 @@
       "Ajo që shkruan agjenti aty është e juaja derisa ta ndani. Një draft ose raport i bërë nga biseda juaj lexohet nga ju, jo nga pjesa tjetër e ekipit.",
       "Një email që shkruan aty dërgohet vetëm pasi ta miratojë një person.",
       "Nga aty nuk përdor shfletuesin e ekipit.",
-      "Një kujtesë e njëhershme që vendos aty kthehet në atë bisedë. Një orar që përsëritet merr bisedën e vet, nën <strong>Ongoing</strong>.",
+      "Një kujtesë e njëhershme që vendos aty kthehet në atë bisedë. Një orar që përsëritet merr bisedën e vet, nën <strong>Në vazhdim</strong>.",
       "Në një kanal privat ose një bisedë grupi, agjenti punon njësoj për këdo që i kërkon: përdor atë që mund ta lexojë ai person, përfshirë atë që kanë shkruar të tjerët aty. Përjashtim është kërkimi: ai nis vetëm nga ajo që ka shkruar vetë personi që kërkon."
     ]
   },
@@ -107,26 +107,29 @@
   },
   "ongoing": {
     "title": "Përditësime që vazhdojnë të vijnë",
-    "intro": "Në bisedën tënde me një agjent ku je vetëm ti, çdo gjë që raporton vetë herë pas here merr bisedën e vet. Përditësimet e saj qëndrojnë bashkë, ndërsa bisedat e tua mbeten të lira për atë që pyet.",
+    "intro": "Kur në të jeni vetëm ti dhe një agjent, çdo gjë që raporton vetë herë pas here merr bisedën e vet nën <strong>Në vazhdim</strong>. Përditësimet e saj qëndrojnë bashkë, ndërsa chat-et e tua mbeten të lira për atë që kërkon.",
     "items": [
-      "Një rutinë që përsëritet merr bisedën e vet kur konfigurohet: një orar periodik, një interval, një ngjarje, një webhook ose një rregull kutie postare. Çdo përditësim që publikon shkon aty.",
-      "Biseda shfaqet nën <strong>Ongoing</strong> sapo rutina thotë diçka për herë të parë. Një ekzekutim që nuk publikon asgjë nuk e shton dhe nuk e ngre lart.",
-      "<strong>Ongoing</strong> tregon fillimisht pesë më të rejat, secila me një shenjë për atë që publikon aty. <strong>Show more</strong> tregon pjesën tjetër.",
-      "Nëse e konfigurove vetë rutinën, biseda mban emrin e saj. Përndryshe emërtohet sipas llojit të përditësimeve, si <strong>Scheduled updates</strong>. Mund ta riemërtosh.",
-      "Thuaj “publikoje këtu” që një rutinë të mbetet në bisedën ku e kërkove. Një kujtesë e njëhershme kthehet në bisedën ku e kërkove.",
+      "Një rutinë merr bisedën e vet kur konfigurohet: një orar që përsëritet, një interval, një ngjarje, një webhook ose një aktivizues emaili që publikon për ty. Çdo përditësim që publikon shkon aty.",
+      "Disa rutina vazhdojnë të punojnë si më parë: një webhook i vendosur te <strong>Hyrje e pabesuar</strong>, një ngjarje që hap një fije për çdo koment, biletë ose temë tjetër, dhe një orar që publikon vetëm kur biseda e tij ka diçka të re.",
+      "Biseda shfaqet nën <strong>Në vazhdim</strong> sapo rutina thotë diçka për herë të parë. Një ekzekutim që nuk publikon asgjë nuk e shton dhe nuk e ngre lart.",
+      "<strong>Në vazhdim</strong> tregon pesë bisedat me aktivitetin më të fundit, secila me një shenjë për atë që publikon aty, dhe e mban në pah atë që ke hapur. <strong>Shfaq më shumë</strong> tregon bisedat më të vjetra.",
+      "Biseda mban emrin e rutinës kur e konfigurove vetë. Përndryshe, dhe për aktivizuesit e emailit, emërtohet sipas llojit të përditësimeve, si <strong>Përditësime të planifikuara</strong>. Mund ta riemërtosh.",
+      "Thuaj “publikoje këtu” që një rutinë të mbetet në chat-in ku e kërkove. Ai chat renditet pastaj nën <strong>Në vazhdim</strong>. Një kujtesë e njëhershme kthehet në chat-in ku e kërkove.",
       "Rrjedhat e punës, regjistrimet CRM që ndjek dhe njoftimet për abonentët e buletinit funksionojnë njësoj: një bisedë për çdo rrjedhë pune, një për të gjitha regjistrimet që ndjek dhe një për abonentët e buletinit.",
-      "Hap një nga këto biseda dhe zgjidh <strong>Aktivizuesit</strong> për të parë çfarë publikon aty. Nëse nuk je administrator, mund t’i lexosh aktivizuesit që konfigurove vetë, por jo t’i ndryshosh. Çdo gjë tjetër që publikon aty renditet nën <strong>Also posts here</strong>, vetëm sipas llojit kur nuk ke leje ta lexosh."
+      "Hap çdo bisedë me agjentin që nuk është biseda e tij kryesore dhe zgjidh <strong>Aktivizuesit</strong> për të parë çfarë publikon aty. Te Asistenti yt personal mund t’i ndryshosh aktivizuesit e tu. Te agjentët e tjerë, nëse nuk je pronar ose administrator, mund t’i lexosh aktivizuesit që konfigurove vetë, por jo t’i ndryshosh. Çdo gjë tjetër që publikon aty renditet nën <strong>Publikon edhe këtu</strong>, vetëm sipas llojit kur nuk ke leje ta lexosh.",
+      "Në aplikacionet e telefonit këto biseda renditen bashkë me chat-et e tua, më të rejat së pari, dhe skeda <strong>Aktivizuesit</strong> është për pronarët dhe administratorët."
     ]
   },
   "moveUpdates": {
     "title": "Zhvendos përditësimet në një bisedë tjetër",
     "steps": [
       "Hap bisedën ku mbërrijnë përditësimet.",
-      "Në menynë e kokës së bisedës, zgjidh <strong>Move updates to a new conversation</strong>. I njëjti veprim është në skedën e saj <strong>Aktivizuesit</strong>, pranë listës së asaj që publikon aty.",
+      "Në menynë e kokës së bisedës, zgjidh <strong>Zhvendos përditësimet në një bisedë të re</strong>. Ai zhvendos gjithçka që publikon në këtë bisedë. I njëjti veprim është në skedën <strong>Aktivizuesit</strong>, pranë listës së asaj që publikon aty.",
       "Nessie hap bisedën e re. Ajo nis me një shënim që lidhet me të vjetrën, dhe përditësimi i radhës mbërrin aty."
     ],
     "notes": [
-      "Mund t’ia thuash edhe agjentit, për shembull “zhvendosi këto përditësime në një bisedë të re”. Ai mund të zhvendosë një rutinë ose të gjitha, në një bisedë të re ose në një tjetër nga bisedat e tua me të.",
+      "Për të zhvendosur vetëm një rutinë, ose për të zhvendosur përditësimet në një bisedë tjetër që ke tashmë me agjentin, thuaja agjentit: për shembull “zhvendose raportin e së hënës në një chat të ri”. Përditësimet nuk mund të zhvendosen në bisedën kryesore të agjentit as në një fije bilete, dokumenti, emaili ose SMS-i.",
+      "Veprimi i menysë ofrohet në bisedat nën <strong>Në vazhdim</strong>.",
       "Biseda e vjetër ruan historikun e saj. Puna që ka nisur tashmë përfundon aty ku nisi.",
       "Një orar që publikon vetëm kur biseda e vet ka diçka të re mbetet aty ku është, dhe Nessie e thotë këtë.",
       "Vetëm ti mund t’i zhvendosësh përditësimet në bisedën tënde me një agjent, dhe nuk ke nevojë të jesh administrator. Një program i lidhur përmes MCP që publikon në emrin tënd nuk mund t’i zhvendosë."
@@ -134,15 +137,16 @@
   },
   "ticketWork": {
     "title": "Puna me biletat",
-    "intro": "Kur një agjent punon me bileta, biseda jote me të merr një bisedë për çdo projekt, nën <strong>Ongoing</strong>. Çdo biletë ka aty një kartë, dhe lajmet e saj vijnë si përgjigje nën atë kartë.",
+    "intro": "Kur një agjent punon me bileta, merr një bisedë për çdo projekt nën <strong>Në vazhdim</strong>. Sa herë që agjenti fillon punën te një biletë, aty shfaqet një kartë <strong>Puna filloi</strong>, dhe lajmet e asaj pune vijnë si përgjigje nën kartë.",
     "items": [
-      "Te një agjent privat, çdo biletë ku punon merr një kartë në bisedën e pronarit të tij. Te një agjent i përbashkët, karta shkon te personi që nisi punën. Puna që një agjent i përbashkët e merr vetë mbetet në kanalin e projektit dhe te bileta.",
+      "Karta shkon te pronari i agjentit nëse agjenti është privat, dhe te personi që nisi punën nëse agjenti është i përbashkët, për sa kohë që ai person mund ta hapë projektin. Puna që një agjent i përbashkët e merr vetë nuk ka kartë: mbetet në kanalin e projektit dhe te bileta.",
       "Nën kartë, agjenti njofton kur ka bërë një pyetje te bileta, kur puna ka ngecur derisa ta shohë një njeri, dhe kur puna përfundon ose ndalet. Hapat e tij mbeten në fijen e punës së biletës.",
-      "Për t’u përgjigjur, shkruaj nën kartë. Nëse përgjigjja jote është për punën me biletën, agjenti e përcjell me fjalët e tua: një mesazh që e shkrove ti, pa bashkëngjitje. Nëse ke shkruar disa mesazhe, pyet cilin të përcjellë. Të duhet leje për të redaktuar tabelën e biletës. Një program i lidhur përmes MCP që publikon në emrin tënd nuk mund të përcjellë një përgjigje.",
-      "Fshi një kartë që të ndalen lajmet e asaj bilete në bisedën tënde.",
+      "Për t’u përgjigjur, shkruaj një mesazh të vetëm nën kartë. Nëse është për punën e biletës, agjenti e përcjell fjalë për fjalë te fija e punës së biletës, ku e lexojnë personat që mund ta hapin atë fije. Bashkëngjitjet nuk përcillen: shtoji skedarët te bileta.",
+      "Të duhet leje për të redaktuar tabelën e biletës. Nëse ke shkruar disa mesazhe, agjenti pyet cilin të përcjellë. Nëse puna ka mbaruar ose agjenti nuk mund ta përcjellë përgjigjen tënde, shkruaje te bileta. Një program i lidhur përmes MCP që publikon në emrin tënd nuk mund të përcjellë një përgjigje.",
+      "Për të ndaluar lajmet e një bilete në bisedën tënde, fshi kartën e saj në aplikacionin web. Vetë puna vazhdon.",
       "Nëse një biletë kalon në një projekt që nuk mund ta hapësh, titulli i saj nuk shfaqet më. Publikohet vetëm fundi i punës, si biletë që kaloi në një projekt tjetër.",
-      "Një bisedë projekti ka skedën <strong>Tickets</strong> me punën e agjentit në atë projekt. Është në aplikacionin web; aplikacionet e telefonit nuk e kanë ende.",
-      "Pas një zhvendosjeje, puna në vazhdim merr një kartë të re në bisedën e re me lajmin e saj të radhës."
+      "Një bisedë projekti ka skedën <strong>Biletat</strong> me punën e agjentit në atë projekt. Është në aplikacionin web; aplikacionet e telefonit nuk e kanë ende.",
+      "Pasi t’i zhvendosësh përditësimet e një projekti, puna në vazhdim merr një kartë të re në bisedën e re me lajmin e saj të radhës."
     ]
   },
   "unchanged": {
@@ -150,7 +154,9 @@
     "items": [
       "Vetëm bisedat me një agjent ku ka një person të vetëm organizohen kështu. Kanalet dhe bisedat në grup funksionojnë si më parë.",
       "Mesazhet e publikuara tashmë mbeten aty ku janë.",
-      "Një rutinë që tashmë publikon në një nga bisedat e tua vazhdon të publikojë aty derisa ta zhvendosësh."
+      "Një rutinë që tashmë publikon në një nga chat-et e tua vazhdon të publikojë aty derisa ta zhvendosësh. Ai chat tani renditet nën <strong>Në vazhdim</strong>.",
+      "Një rutinë që përsëritet dhe më parë publikonte në bisedën kryesore të agjentit tani publikon në një bisedë të vetën nën <strong>Në vazhdim</strong>. Çfarë ka publikuar tashmë mbetet aty ku ishte.",
+      "Puna me bileta që ka tashmë një kartë <strong>Puna filloi</strong> vazhdon të publikojë lajmet e veta nën atë kartë."
     ]
   },
   "watch": {

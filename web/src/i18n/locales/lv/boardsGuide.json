@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Kad aģents sāk strādāt pie jūsu uzdevuma",
     "text": [
-      "Kad piešķirat uzdevumu aģentam vai pārvietojat to kolonnā, kas sāk aģenta darbu, aģents jūsu sarunā ar to nosūta kartīti <strong>Darbs sākts</strong>."
+      "Kad piešķirat uzdevumu aģentam vai pārvietojat to kolonnā, kas sāk tā darbu, projekta sarunā sadaļā <strong>Notiekošie</strong> parādās kartīte <strong>Darbs sākts</strong>: jūsu pašu sarunās ar koplietotu aģentu vai īpašnieka sarunā, ja aģents ir privāts."
     ],
     "items": [
       "Kartītē redzams uzdevums, darba statuss un <strong>Atvērt darba pavedienu</strong>, kur aģents publicē savu progresu. Lai atvērtu uzdevumu, atlasiet to.",
-      "Jautājiet aģentam par darbu tajā pašā sarunā. Tas atceras, ka nosūtīja kartīti.",
+      "Atbildiet zem kartītes, lai pajautātu par darbu vai atbildētu aģentam.",
       "Privāts aģents stāsta tikai savam īpašniekam.",
       "Aģents ir atbildīgs par uzdevumu līdz tā pabeigšanai. Kamēr darbs ir aktīvs, tas to pārbauda vismaz reizi stundā.",
       "Ja darbam nepieciešams dators un aģentam nav pieejams neviens, tas uzdevumā komentē, kas trūkst, un mēģina vēlreiz stundas laikā.",

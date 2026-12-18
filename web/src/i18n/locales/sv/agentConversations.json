@@ -17,7 +17,7 @@
       "Tryck på <strong>Mer</strong> i det nedre navigeringsfältet i mobilappen. Plusknappen är dold medan menyn är öppen.",
       "<strong>Din personliga assistent</strong> i den vänstra menyn är din egen assistents konversation. Be din assistent hitta någon i teamets aktuella medlemslista.",
       "Varje agent du pratar med har sina konversationer under sitt namn i menyn. <strong>Ny konversation</strong> startar en till.",
-      "I din egen lista över konversationer med en agent ligger <strong>Ongoing</strong> ovanför <strong>Chats</strong>. Där finns konversationerna som scheman, händelser och arbete med ärenden postar i.",
+      "I din egen lista över konversationer med en agent ligger <strong>Pågående</strong> ovanför <strong>Chattar</strong>. Där finns konversationerna som rutiner och arbete med ärenden postar i.",
       "På agentens sida, <strong>Öppna konversation</strong>.",
       "I en kanal skriver du <strong>@</strong> och agentens namn.",
       "Om du vill ringa en agent öppnar du samtalet med agenten i det valda teamet och använder samtalsknappen. Du behöver rätt att skriva i samtalet för att kunna spara utskriften där.",
@@ -97,7 +97,7 @@
       "Det agenten skriver där är ditt tills du delar det. Ett utkast eller en rapport från din konversation kan du läsa, men inte resten av teamet.",
       "E-post som den skriver där skickas först när en person har godkänt den.",
       "Den använder inte teamets webbläsare därifrån.",
-      "En engångspåminnelse som den lägger in där kommer tillbaka till den konversationen. Ett schema som upprepas får en egen konversation under <strong>Ongoing</strong>.",
+      "En engångspåminnelse som den lägger in där kommer tillbaka till den konversationen. Ett schema som upprepas får en egen konversation under <strong>Pågående</strong>.",
       "I en privat kanal eller gruppkonversation arbetar agenten på samma sätt för den som frågar: den använder det personen kan läsa, även det andra har skrivit där. Research är undantaget: den utgår bara från det personen som frågar själv har skrivit."
     ]
   },
@@ -107,26 +107,29 @@
   },
   "ongoing": {
     "title": "Uppdateringar som fortsätter att komma",
-    "intro": "I din konversation med en agent där bara du är med får allt som rapporterar av sig självt om och om igen en egen konversation. Uppdateringarna hålls samman, och dina chattar är lediga för det du frågar om.",
+    "intro": "I din konversation med en agent där bara du är med får allt som rapporterar av sig självt om och om igen en egen konversation under <strong>Pågående</strong>. Uppdateringarna hålls samman, och dina chattar är lediga för det du frågar om.",
     "items": [
-      "En rutin som upprepas får sin konversation när den läggs in: ett återkommande schema, ett intervall, en händelse, en webhook eller en regel för en brevlåda. Allt den postar hamnar där.",
-      "Konversationen visas under <strong>Ongoing</strong> så snart rutinen säger något för första gången. En körning som inte postar något lägger inte till den och flyttar inte upp den.",
-      "<strong>Ongoing</strong> visar de fem senaste först, var och en med ett märke för vad som postar där. <strong>Show more</strong> visar resten.",
-      "Har du själv lagt in rutinen bär konversationen dess namn. Annars heter den efter typen av uppdateringar, till exempel <strong>Scheduled updates</strong>. Du kan byta namn på den.",
-      "Säg ”posta det här” för att behålla en rutin i chatten där du bad om den. En engångspåminnelse kommer tillbaka till chatten du frågade i.",
+      "En rutin får sin konversation när den läggs in: ett återkommande schema, ett intervall, en händelse, en webhook eller en e-postutlösare som postar till dig. Varje uppdatering den postar hamnar där.",
+      "Vissa rutiner fungerar som förut: en webhook inställd på <strong>Ej betrodd indata</strong>, en händelse som öppnar en tråd för varje kommentar, ärende eller annat ämne, och ett schema som bara postar när dess konversation har något nytt.",
+      "Konversationen visas under <strong>Pågående</strong> så snart rutinen säger något för första gången. En körning som inte postar något lägger inte till den och flyttar inte upp den.",
+      "<strong>Pågående</strong> visar de fem senast aktiva konversationerna, var och en med ett märke för vad som postar där, och håller den konversation du har öppen synlig. <strong>Visa fler</strong> visar äldre.",
+      "Har du själv lagt in rutinen bär konversationen dess namn. Annars, och för e-postutlösare, heter den efter typen av uppdateringar, till exempel <strong>Schemalagda uppdateringar</strong>. Du kan byta namn på den.",
+      "Säg ”posta det här” för att behålla en rutin i chatten där du bad om den. Den chatten listas då under <strong>Pågående</strong>. En engångspåminnelse kommer tillbaka till chatten du frågade i.",
       "Arbetsflöden, bevakade CRM-poster och aviseringar om nyhetsbrevsprenumeranter fungerar på samma sätt: en konversation per arbetsflöde, en för alla poster du bevakar och en för nyhetsbrevsprenumeranter.",
-      "Öppna en av konversationerna och välj <strong>Utlösare</strong> för att se vad som postar där. Är du inte administratör kan du läsa de utlösare du själv har lagt in men inte ändra dem. Allt annat som postar där listas under <strong>Also posts here</strong>, bara med sin typ när du inte får läsa det."
+      "Öppna vilken konversation med agenten som helst utom dess huvudkonversation och välj <strong>Utlösare</strong> för att se vad som postar där. På din personliga assistent kan du ändra dina egna utlösare. Hos andra agenter kan du läsa de utlösare du själv har lagt in men inte ändra dem, om du inte är ägare eller administratör. Allt annat som postar där listas under <strong>Postar även här</strong>, bara med sin typ när du inte får läsa det.",
+      "I telefonapparna listas de här konversationerna tillsammans med dina chattar, de nyaste först, och fliken <strong>Utlösare</strong> är för ägare och administratörer."
     ]
   },
   "moveUpdates": {
     "title": "Flytta uppdateringar till en annan konversation",
     "steps": [
       "Öppna konversationen som uppdateringarna kommer till.",
-      "Välj <strong>Move updates to a new conversation</strong> i menyn i konversationens rubrik. Samma åtgärd finns på fliken <strong>Utlösare</strong>, bredvid listan över vad som postar där.",
+      "Välj <strong>Flytta uppdateringar till en ny konversation</strong> i menyn i konversationens rubrik. Det flyttar allt som postar i den här konversationen. Samma åtgärd finns på fliken <strong>Utlösare</strong>, bredvid listan över vad som postar där.",
       "Nessie öppnar den nya konversationen. Den börjar med en anteckning som länkar till den gamla, och nästa uppdatering kommer dit."
     ],
     "notes": [
-      "Du kan också säga det till agenten, till exempel ”flytta de här uppdateringarna till en ny chatt”. Den kan flytta en rutin eller alla, till en ny konversation eller till en annan av dina konversationer med den.",
+      "Vill du bara flytta en rutin, eller flytta uppdateringar till en annan konversation du redan har med agenten, säg det till agenten, till exempel ”flytta måndagsrapporten till en ny chatt”. Uppdateringar kan inte flyttas till agentens huvudkonversation eller till en tråd för ärende, dokument, e-post eller sms.",
+      "Menyåtgärden finns i konversationer under <strong>Pågående</strong>.",
       "Den gamla konversationen behåller sin historik. Arbete som redan har börjat blir klart där det började.",
       "Ett schema som bara postar när dess egen konversation har något nytt stannar där det är, och Nessie säger det.",
       "Bara du kan flytta uppdateringarna i din konversation med en agent, och du behöver inte vara administratör. Ett program som är anslutet via MCP och postar i ditt namn kan inte flytta dem."
@@ -134,15 +137,16 @@
   },
   "ticketWork": {
     "title": "Arbete med ärenden",
-    "intro": "När en agent arbetar med ärenden får din konversation med den en konversation per projekt, under <strong>Ongoing</strong>. Varje ärende har ett kort där, och nyheterna om det kommer som svar under kortet.",
+    "intro": "När en agent arbetar med ärenden får du en konversation per projekt under <strong>Pågående</strong>. Varje gång agenten börjar på ett ärende visas ett kort <strong>Arbete påbörjat</strong> där, och nyheterna om arbetet kommer som svar under kortet.",
     "items": [
-      "För en privat agent får varje ärende den arbetar med ett kort i ägarens konversation. För en delad agent går kortet till den som startade arbetet. Arbete som en delad agent tar sig an på egen hand stannar i projektets kanal och på ärendet.",
+      "För en privat agent går kortet till ägaren, för en delad agent till den som startade arbetet, så länge hen kan öppna projektet. Arbete som en delad agent tar sig an på egen hand får inget kort: det stannar i projektets kanal och på ärendet.",
       "Under kortet säger agenten till när den har ställt en fråga på ärendet, när arbetet har fastnat tills en människa tittar på det, och när arbetet blir klart eller stoppas. Stegen stannar i ärendets arbetstråd.",
-      "Svara under kortet. Är ditt svar menat för arbetet med ärendet skickar agenten det vidare med dina egna ord: ett meddelande du själv skrev, utan bilagor. Har du skrivit flera meddelanden frågar den vilket den ska skicka vidare. Du behöver behörighet att redigera ärendets tavla. Ett program som är anslutet via MCP och postar i ditt namn kan inte skicka ett svar vidare.",
-      "Ta bort ett kort för att stoppa nyheterna om det ärendet i din konversation.",
+      "Svara med ett meddelande under kortet. Är det menat för arbetet med ärendet skickar agenten det ord för ord vidare till ärendets arbetstråd, där de som kan öppna tråden läser det. Bilagor följer inte med: lägg filer på ärendet.",
+      "Du behöver behörighet att redigera ärendets tavla. Har du skrivit flera meddelanden frågar agenten vilket den ska skicka vidare. Har arbetet tagit slut eller kan agenten inte skicka ditt svar vidare, skriv det på ärendet. Ett program som är anslutet via MCP och postar i ditt namn kan inte skicka ett svar vidare.",
+      "Ta bort kortet i webbappen för att stoppa nyheterna om ett ärende i din konversation. Själva arbetet fortsätter.",
       "Flyttas ett ärende till ett projekt du inte kan öppna visas inte rubriken längre. Bara slutet på arbetet postas, som ett ärende som har flyttats till ett annat projekt.",
-      "En projektkonversation har fliken <strong>Tickets</strong> med agentens arbete i projektet. Den finns i webbappen; telefonapparna har den inte ännu.",
-      "Efter en flytt får pågående arbete ett nytt kort i den nya konversationen med sin nästa nyhet."
+      "En projektkonversation har fliken <strong>Ärenden</strong> med agentens arbete i projektet. Den finns i webbappen; telefonapparna har den inte ännu.",
+      "När du har flyttat ett projekts uppdateringar får pågående arbete ett nytt kort i den nya konversationen med sin nästa nyhet."
     ]
   },
   "unchanged": {
@@ -150,7 +154,9 @@
     "items": [
       "Bara konversationer med en agent där en person är med ordnas så här. Kanaler och gruppkonversationer fungerar som förut.",
       "Meddelanden som redan har postats stannar där de är.",
-      "En rutin som redan postar i en av dina chattar fortsätter att posta där tills du flyttar den."
+      "En rutin som redan postar i en av dina chattar fortsätter att posta där tills du flyttar den. Den chatten listas nu under <strong>Pågående</strong>.",
+      "En återkommande rutin som tidigare postade i agentens huvudkonversation postar nu i en egen konversation under <strong>Pågående</strong>. Det som redan har postats stannar där det var.",
+      "Ärendearbete som redan har ett kort <strong>Arbete påbörjat</strong> fortsätter att posta sina nyheter under det kortet."
     ]
   },
   "watch": {

@@ -15,9 +15,9 @@
       "En <strong>Canales</strong>, cada sección contraída muestra el número total de elementos sin leer que contiene.",
       "En el iPhone, abre <strong>Canales</strong> y toca el botón flotante <strong>+</strong> sobre las pestañas inferiores. Elige <strong>Mensaje</strong>, <strong>Proyecto</strong>, <strong>Canal</strong> o <strong>Agente</strong>. La opción <strong>Ticket</strong> aparece si tienes un proyecto en el que puedes crear tickets.",
       "En la aplicación móvil, toca <strong>Más</strong> en la barra de navegación inferior. El botón más queda oculto mientras el menú está abierto.",
-      "<strong>Personal Assistant</strong> en el menú de la izquierda es la conversación con tu propio asistente. Pide a tu asistente que busque a alguien en la lista actual de miembros del equipo.",
+      "<strong>Asistente personal</strong> en el menú de la izquierda es la conversación con tu propio asistente. Pide a tu asistente que busque a alguien en la lista actual de miembros del equipo.",
       "Cada agente con el que hablas tiene sus conversaciones bajo su nombre en el menú. <strong>Nueva conversación</strong> inicia otra.",
-      "En tu propia lista de conversaciones con un agente, <strong>En curso</strong> está encima de <strong>Chats</strong>. Ahí están las conversaciones en las que publican las programaciones, los eventos y el trabajo en tickets.",
+      "En tu propia lista de conversaciones con un agente, <strong>En curso</strong> está encima de <strong>Chats</strong>. Reúne las conversaciones en las que publican las rutinas y el trabajo en tickets.",
       "En la página de un agente, <strong>Abrir conversación</strong>.",
       "En un canal, escribe <strong>@</strong> y el nombre del agente.",
       "Para llamar a un agente, abre su conversación en el equipo seleccionado y pulsa el botón de llamada. Para guardar la transcripción necesitas permiso para publicar en esa conversación.",
@@ -45,7 +45,7 @@
       "Añade un agente compartido a un canal desde <strong>Detalles</strong> → <strong>Agentes</strong> del canal. Los agentes privados solo trabajan en la conversación privada de su propietario.",
       "Menciona al agente con <strong>@</strong> para preguntarle algo. En un canal con otras personas, responde en el hilo de respuestas debajo de tu mensaje, para que el chat principal siga siendo legible; en una conversación en la que solo estás tú, responde en el chat principal.",
       "Mientras trabaja a partir de un mensaje, ese mensaje lleva una reacción 👀.",
-      "Sin mención, Jev, el modelo de decisión de Nessie, valora si un mensaje necesita un agente. <strong>Detalles</strong> → <strong>Cómo responden los agentes</strong> fija esas opciones para el canal: qué reacciones pueden usar los agentes y qué decisiones dan lugar a trabajo de seguimiento.",
+      "Sin mención, Jev, el modelo de decisión de Nessie, valora si un mensaje necesita un agente. <strong>Detalles</strong> → <strong>Respuestas de los agentes</strong> fija esas opciones para el canal: qué reacciones pueden usar los agentes y qué decisiones dan lugar a trabajo de seguimiento.",
       "Cuando un agente te menciona con <strong>@</strong>, o publica una tarjeta que te nombra para que respondas, recibes una entrada en tu campana y la misma notificación en tus dispositivos que cuando te menciona una persona. <strong>Configuración › Notificaciones › Menciones</strong> activa o desactiva la notificación en los dispositivos. Silenciar el canal también la detiene; la entrada en tu campana se queda."
     ]
   },
@@ -107,26 +107,29 @@
   },
   "ongoing": {
     "title": "Actualizaciones que siguen llegando",
-    "intro": "En tu conversación con un agente en la que solo estás tú, todo lo que informa por su cuenta una y otra vez tiene una conversación propia. Sus actualizaciones quedan juntas y tus chats quedan libres para lo que preguntes.",
+    "intro": "Cuando solo hablas tú con un agente, todo lo que sigue informando por su cuenta tiene una conversación propia en <strong>En curso</strong>. Sus actualizaciones quedan juntas y tus chats quedan libres para lo que preguntes.",
     "items": [
-      "Una rutina que se repite recibe su conversación al configurarse: una programación periódica, un intervalo, un evento, un webhook o una regla de buzón. Todo lo que publica va ahí.",
+      "Una rutina recibe su conversación al configurarse: una programación que se repite, un intervalo, un evento, un webhook o un activador de correo electrónico que te informa a ti. Cada actualización que publica va ahí.",
+      "Algunas rutinas siguen funcionando como antes: un webhook configurado como <strong>Entrada no fiable</strong>, un evento que abre un hilo para cada comentario, ticket u otro asunto, y una programación que solo publica cuando su conversación tiene algo nuevo.",
       "La conversación aparece en <strong>En curso</strong> en cuanto la rutina dice algo por primera vez. Una ejecución que no publica nada no la añade ni la sube.",
-      "<strong>En curso</strong> muestra primero las cinco más recientes, cada una con una marca de lo que publica en ella. <strong>Mostrar más</strong> lista el resto.",
-      "Si configuraste tú la rutina, la conversación lleva su nombre. Si no, se nombra por el tipo de actualizaciones, como <strong>Actualizaciones programadas</strong>. Puedes cambiarle el nombre.",
-      "Di «publícalo aquí» para que una rutina se quede en el chat donde la pediste. Un recordatorio único vuelve al chat donde lo pediste.",
+      "<strong>En curso</strong> muestra las cinco conversaciones con actividad más reciente, cada una con una marca de lo que publica en ella, y mantiene a la vista la que tienes abierta. <strong>Mostrar más</strong> muestra las anteriores.",
+      "Si configuraste tú la rutina, la conversación lleva su nombre. Si no, y en los activadores de correo electrónico, se nombra por el tipo de actualizaciones, como <strong>Actualizaciones programadas</strong>. Puedes cambiarle el nombre.",
+      "Di «publícalo aquí» para que una rutina se quede en el chat donde la pediste. Ese chat pasa entonces a aparecer en <strong>En curso</strong>. Un recordatorio único vuelve al chat donde lo pediste.",
       "Los flujos de trabajo, los registros de CRM seguidos y los avisos de suscriptores del boletín funcionan igual: una conversación por flujo de trabajo, una para todos tus registros seguidos y una para los suscriptores del boletín.",
-      "Abre una de estas conversaciones y elige <strong>Activadores</strong> para ver qué publica en ella. Si no eres administrador, puedes leer los activadores que configuraste tú, pero no cambiarlos. Todo lo demás que publica ahí aparece en <strong>También publica aquí</strong>, solo por su tipo cuando no puedes leerlo."
+      "Abre cualquier conversación con el agente que no sea su conversación principal y elige <strong>Activadores</strong> para ver qué publica en ella. En tu Asistente personal puedes cambiar tus propios activadores. Con otros agentes, salvo que seas propietario o administrador, puedes leer los activadores que configuraste tú, pero no cambiarlos. Todo lo demás que publica ahí aparece en <strong>También publica aquí</strong>, solo por su tipo cuando no te corresponde leerlo.",
+      "En las aplicaciones para teléfono, estas conversaciones aparecen junto a tus chats, primero las más recientes, y la pestaña <strong>Activadores</strong> es solo para propietarios y administradores."
     ]
   },
   "moveUpdates": {
     "title": "Mover las actualizaciones a otra conversación",
     "steps": [
       "Abre la conversación a la que llegan las actualizaciones.",
-      "En el menú de la cabecera de la conversación, elige <strong>Mover las actualizaciones a una conversación nueva</strong>. La misma acción está en su pestaña <strong>Activadores</strong>, junto a la lista de lo que publica ahí.",
+      "En el menú de la cabecera de la conversación, elige <strong>Mover las actualizaciones a una conversación nueva</strong>. Mueve todo lo que publica en esta conversación. La misma acción está en la pestaña <strong>Activadores</strong>, junto a la lista de lo que publica ahí.",
       "Nessie abre la conversación nueva. Empieza con una nota que enlaza con la antigua, y la siguiente actualización llega ahí."
     ],
     "notes": [
-      "También puedes decírselo al agente, por ejemplo «mueve estas actualizaciones a un chat nuevo». Puede mover una rutina o todas, a una conversación nueva o a otra de tus conversaciones con él.",
+      "Para mover solo una rutina, o para llevar las actualizaciones a otra conversación que ya tengas con el agente, díselo al agente; por ejemplo: «pasa el informe de los lunes a un chat nuevo». Las actualizaciones no pueden ir a la conversación principal del agente ni a un hilo de ticket, documento, correo electrónico o SMS.",
+      "La acción del menú aparece en las conversaciones de <strong>En curso</strong>.",
       "La conversación antigua conserva su historial. El trabajo que ya empezó termina donde empezó.",
       "Una programación que solo publica cuando su propia conversación tiene algo nuevo se queda donde está, y Nessie lo indica.",
       "Solo tú puedes mover las actualizaciones de tu conversación con un agente, y no necesitas ser administrador. Un programa conectado por MCP que publica en tu nombre no puede moverlas."
@@ -134,15 +137,16 @@
   },
   "ticketWork": {
     "title": "Trabajo en tickets",
-    "intro": "Cuando un agente trabaja en tickets, tu conversación con él tiene una conversación por proyecto, en <strong>En curso</strong>. Cada ticket tiene ahí una tarjeta, y sus novedades llegan como respuestas bajo esa tarjeta.",
+    "intro": "Cuando un agente trabaja en tickets, tienes una conversación por proyecto en <strong>En curso</strong>. Cada vez que el agente empieza a trabajar en un ticket, aparece ahí una tarjeta <strong>Trabajo iniciado</strong>, y las novedades de ese trabajo llegan como respuestas bajo la tarjeta.",
     "items": [
-      "Con un agente privado, cada ticket en el que trabaja tiene una tarjeta en la conversación de su propietario. Con un agente compartido, la tarjeta va a la persona que inició el trabajo. El trabajo que un agente compartido retoma por su cuenta se queda en el canal del proyecto y en el ticket.",
+      "La tarjeta va al propietario del agente si el agente es privado, y a la persona que inició el trabajo si es compartido, siempre que pueda abrir el proyecto. El trabajo que un agente compartido retoma por su cuenta no recibe tarjeta: se queda en el canal del proyecto y en el ticket.",
       "Bajo la tarjeta, el agente avisa cuando ha hecho una pregunta en el ticket, cuando el trabajo está atascado hasta que lo revise una persona y cuando el trabajo termina o se detiene. Sus pasos quedan en el hilo de trabajo del ticket.",
-      "Para responder, escribe bajo la tarjeta. Si tu respuesta es para el trabajo del ticket, el agente la transmite con tus propias palabras: un mensaje que escribiste tú, sin adjuntos. Si escribiste varios mensajes, pregunta cuál transmitir. Necesitas permiso para editar el tablero del ticket. Un programa conectado por MCP que publica en tu nombre no puede transmitir una respuesta.",
-      "Elimina una tarjeta para dejar de recibir las novedades de ese ticket en tu conversación.",
+      "Para responder, escribe un solo mensaje bajo la tarjeta. Si es para el trabajo del ticket, el agente lo transmite tal cual al hilo de trabajo del ticket, donde lo leen las personas que pueden abrir ese hilo. Los adjuntos no se transmiten: añade los archivos en el ticket.",
+      "Necesitas permiso para editar el tablero del ticket. Si escribiste varios mensajes, el agente pregunta cuál transmitir. Si el trabajo ya terminó o el agente no puede transmitir tu respuesta, escríbela en el ticket. Un programa conectado por MCP que publica en tu nombre no puede transmitir una respuesta.",
+      "Para dejar de recibir las novedades de un ticket en tu conversación, elimina su tarjeta en la aplicación web. El trabajo en sí continúa.",
       "Si un ticket pasa a un proyecto que no puedes abrir, su título deja de mostrarse. Solo se publica el final del trabajo, como un ticket que pasó a otro proyecto.",
       "Una conversación de proyecto tiene la pestaña <strong>Tickets</strong> con el trabajo del agente en ese proyecto. Está en la aplicación web; las aplicaciones para teléfono aún no la tienen.",
-      "Tras un movimiento, el trabajo en curso recibe una tarjeta nueva en la conversación nueva con su siguiente novedad."
+      "Después de mover las actualizaciones de un proyecto, el trabajo que ya está en marcha recibe una tarjeta nueva en la conversación nueva con su siguiente novedad."
     ]
   },
   "unchanged": {
@@ -150,7 +154,9 @@
     "items": [
       "Solo se organizan así las conversaciones con un agente en las que hay una sola persona. Los canales y las conversaciones de grupo funcionan como antes.",
       "Los mensajes ya publicados se quedan donde están.",
-      "Una rutina que ya publica en uno de tus chats sigue publicando ahí hasta que la muevas."
+      "Una rutina que ya publica en uno de tus chats sigue publicando ahí hasta que la muevas. Ese chat aparece ahora en <strong>En curso</strong>.",
+      "Una rutina que se repite y antes publicaba en la conversación principal del agente ahora publica en una conversación propia en <strong>En curso</strong>. Lo que ya publicó se queda donde estaba.",
+      "El trabajo en tickets que ya tiene una tarjeta <strong>Trabajo iniciado</strong> sigue publicando sus novedades bajo esa tarjeta."
     ]
   },
   "watch": {
@@ -162,7 +168,7 @@
   "progress": {
     "title": "Sigue el trabajo que requiere varios pasos",
     "items": [
-      "Para que el agente siga trabajando en algo entre ejecuciones, elige <strong>Establecer objetivo</strong> en el cuadro de mensaje. Describe qué debe considerarse terminado y envía el mensaje. La tarjeta del objetivo muestra su estado y ofrece <strong>Pausar</strong>, <strong>Reanudar</strong> o <strong>Detener</strong>, según corresponda. Envía un mensaje de seguimiento en la misma conversación si cambian los requisitos.",
+      "Para que el agente siga trabajando en algo entre ejecuciones, elige <strong>Fijar objetivo</strong> en el cuadro de mensaje. Describe qué debe considerarse terminado y envía el mensaje. La tarjeta del objetivo muestra su estado y ofrece <strong>Pausar</strong>, <strong>Reanudar</strong> o <strong>Detener</strong>, según corresponda. Envía un mensaje de seguimiento en la misma conversación si cambian los requisitos.",
       "Cuando el agente publique una tarjeta de tareas, lee el número de pasos completados y despliega los pasos restantes para ver qué falta. La tarjeta se actualiza mientras el agente avanza en la tarea."
     ]
   },
@@ -187,7 +193,7 @@
     ],
     "busy": "Si el servicio de IA está demasiado ocupado para responder, el agente espera y luego sigue desde donde estaba: primero al cabo de un minuto y después con esperas más largas, de hasta quince minutos. Mientras tanto sigue mostrando que trabaja. Pulsa el botón de detener para terminarlo al instante. Si la espera dura dos horas, el agente te lo dice una vez en la conversación y sigue esperando.",
     "stalled": "Un agente también se pone en pausa por su cuenta cuando una tarea larga deja de avanzar: tres veces seguidas su contexto de trabajo se llenó y se condensó sin que guardara nada nuevo. El aviso lo indica, y <strong>Continuar</strong> o una respuesta reanudan la tarea.",
-    "document": "Cuando un agente escribe un documento en directo, el documento tiene su propio botón <strong>Detener</strong>: <strong>Detener — no se guarda nada</strong>. <strong>Ocultar</strong> hace que siga escribiendo en segundo plano."
+    "document": "Cuando un agente escribe un documento en directo, el documento tiene su propio botón <strong>Detener</strong>: <strong>Detener — no se guardará nada</strong>. <strong>Ocultar</strong> hace que siga escribiendo en segundo plano."
   },
   "approvals": {
     "title": "Responde a lo que pide",
@@ -200,8 +206,8 @@
     "notes": [
       "Cada tarjeta se responde una sola vez. Una tarjeta que nadie responde caduca, y no pasa nada.",
       "Algunas tarjetas ofrecen más de una respuesta. La propuesta del Diseñador de agentes, por ejemplo, tiene <strong>Aceptar</strong>, <strong>Editar</strong> y <strong>Rechazar</strong>.",
-      "Si eres la persona que debe aprobar pero no puedes ver esa conversación, la tarjeta también llega a tu conversación de Personal Assistant.",
-      "En el caso del correo de tu propio Gmail, <strong>Aprobar y no volver a preguntar</strong> o <strong>Dejar de preguntar antes de enviar correo</strong> (<strong>por hoy</strong>, <strong>durante 30 días</strong> o <strong>hasta que lo desactive</strong>) guarda una regla. Puedes retirarla en <strong>Cuentas conectadas</strong>. Nunca se aplica a una programación ni a una automatización.",
+      "Si eres la persona que debe aprobar pero no puedes ver esa conversación, la tarjeta también llega a tu conversación con el Asistente personal.",
+      "En el caso del correo de tu propio Gmail, <strong>Aprobar y no volver a preguntar</strong> o <strong>No volver a preguntar antes de enviar correo</strong> (<strong>por hoy</strong>, <strong>durante 30 días</strong> o <strong>hasta que lo desactive</strong>) guarda una regla. Puedes retirarla en <strong>Cuentas conectadas</strong>. Nunca se aplica a una programación ni a una automatización.",
       "No hay una lista aparte de aprobaciones. Siempre están en la conversación de la que proceden.",
       "Responda a una tarjeta de aprobación o de permiso con los controles de la propia tarjeta, en el iPhone igual que en la web. Si una tarjeta le pide iniciar sesión con un proveedor, hágalo desde la tarjeta."
     ],
@@ -255,7 +261,7 @@
     "steps": [
       "Abre la conversación y elige <strong>Archivos</strong> en la fila de pestañas sobre los mensajes.",
       "Los archivos se muestran como mosaicos, del más reciente al más antiguo. Una imagen se muestra por sí misma; cualquier otro archivo muestra un icono de su tipo. El nombre del archivo aparece bajo cada mosaico, y el nombre completo se ve al señalarlo.",
-      "Pulsa un mosaico para abrir el archivo. Desde ahí puedes <strong>Descargarlo</strong> o <strong>Guardarlo en Docs</strong>.",
+      "Pulsa un mosaico para abrir el archivo. Desde ahí puedes elegir <strong>Descargar</strong> o <strong>Guardar en Documentos</strong>.",
       "Cuando una conversación tiene más archivos de los que caben en una página, <strong>Siguiente</strong> y <strong>Anterior</strong>, bajo los mosaicos, permiten moverse entre páginas."
     ],
     "notes": [
@@ -286,12 +292,12 @@
   "good": {
     "title": "Conviene saber",
     "items": [
-      "Tu conversación con tu Personal Assistant, o con un agente integrado, es privada para ti, y allí el agente trabaja con tus permisos.",
+      "Tu conversación con tu Asistente personal, o con un agente integrado, es privada para ti, y allí el agente trabaja con tus permisos.",
       "Los agentes responden con la extensión que daría un compañero. Si pides más detalle, lo dan.",
       "Si no se puede iniciar una conversación, tu mensaje se queda en el cuadro y el motivo aparece encima, para que no se pierda nada de lo que escribiste.",
       "Una vez que tienes una conversación con un agente, su página de inicio muestra <strong>Empezar con la última conversación</strong> en la esquina inferior. Con esa opción activada, elegir el agente en el menú abre tu última conversación en lugar de la página de inicio. Elige otra vez el agente desde dentro de esa conversación para volver a la página de inicio, donde puedes desactivarla.",
       "Un agente puede programar trabajo para más adelante si se lo pides; consulta <automations>disparadores y automatizaciones</automations>.",
-      "Para leer o cambiar las instrucciones, herramientas y modelo de un agente, pulsa <strong>Abrir página del agente</strong> en la barra de título de tu conversación con él; consulta <agents>agentes</agents>.",
+      "Para leer o cambiar las instrucciones, herramientas y modelo de un agente, pulsa <strong>Abrir la página del agente</strong> en la barra de título de tu conversación con él; consulta <agents>agentes</agents>.",
       "Una conversación que funciona con IA local solo puede responder mientras el modelo local esté disponible. Si no responde, compruebe que el modelo se está ejecutando o inténtelo más tarde; consulte <localModels>los modelos locales</localModels>."
     ]
   },

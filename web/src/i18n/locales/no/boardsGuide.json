@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Når en agent begynner på saken din",
     "text": [
-      "Når du tilordner en sak til en agent, eller flytter den til en kolonne som starter agentens arbeid, sender agenten deg et kort <strong>Arbeid startet</strong> i samtalen din med den."
+      "Når du tilordner en sak til en agent, eller flytter den til en kolonne som starter arbeidet, dukker det opp et kort <strong>Arbeid startet</strong> i prosjektets samtale under <strong>Pågående</strong>: i dine egne samtaler med en delt agent, eller i eierens ved en privat agent."
     ],
     "items": [
       "Kortet viser saken, statusen på arbeidet og <strong>Åpne arbeidstråden</strong>, der agenten legger ut fremdriften. Velg saken for å åpne den.",
-      "Spør agenten om arbeidet i samme samtale. Den husker at den sendte kortet.",
+      "Svar under kortet for å spørre om arbeidet eller svare agenten.",
       "En privat agent forteller bare eieren.",
       "Agenten eier saken til den er ferdig. Mens arbeidet pågår, sjekker den det minst én gang i timen.",
       "Hvis arbeidet krever en datamaskin og ingen er tilgjengelig for agenten, kommenterer den saken med hva som mangler, og prøver igjen innen en time.",

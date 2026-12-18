@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Keď agent začne pracovať na vašom tikete",
     "text": [
-      "Keď tiket priradíte agentovi alebo ho presuniete do stĺpca, ktorý spúšťa prácu agenta, agent vám vo vašej konverzácii s ním pošle kartu <strong>Práca začatá</strong>."
+      "Keď tiket priradíte agentovi alebo ho presuniete do stĺpca, ktorý spúšťa jeho prácu, objaví sa karta <strong>Práca začatá</strong> v konverzácii projektu v sekcii <strong>Prebiehajúce</strong>: vo vašich vlastných konverzáciách so zdieľaným agentom alebo v konverzácii vlastníka pri súkromnom agentovi."
     ],
     "items": [
       "Karta zobrazuje tiket, stav práce a <strong>Otvoriť vlákno práce</strong>, kde agent uverejňuje svoj postup. Tiket otvoríte tak, že ho vyberiete.",
-      "Na prácu agenta sa opýtajte v tej istej konverzácii. Pamätá si, že kartu poslal.",
+      "Odpovedzte pod kartou, ak sa chcete opýtať na prácu alebo odpovedať agentovi.",
       "Súkromný agent hovorí len svojmu vlastníkovi.",
       "Agent vlastní tiket, kým nie je hotový. Kým práca beží, skontroluje ju aspoň raz za hodinu.",
       "Ak práca potrebuje počítač a žiadny nie je agentovi dostupný, agent k tiketu napíše komentár, čo chýba, a do hodiny to skúsi znova.",

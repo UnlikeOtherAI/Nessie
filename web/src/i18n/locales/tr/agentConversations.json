@@ -17,7 +17,7 @@
       "Mobil uygulamanın alt gezinme çubuğunda <strong>Daha fazla</strong> seçeneğine dokunun. Menü açıkken artı düğmesi gizlenir.",
       "Sol menüdeki <strong>Kişisel Asistan</strong>, kendi asistanınızla olan sohbettir. Asistanınızdan ekibin güncel üye listesinde birini bulmasını isteyin.",
       "Konuştuğunuz her ajanın sohbetleri menüde kendi adının altındadır. <strong>Yeni sohbet</strong>, bir tane daha başlatır.",
-      "Bir ajanla konuşmalarınızın listesinde <strong>Ongoing</strong>, <strong>Chats</strong> bölümünün üstündedir. Programların, olayların ve görev çalışmalarının paylaşım yaptığı konuşmalar buradadır.",
+      "Bir ajanla konuşmalarınızın listesinde <strong>Devam edenler</strong>, <strong>Sohbetler</strong> bölümünün üstündedir. Rutinlerin ve görev çalışmalarının paylaşım yaptığı konuşmalar buradadır.",
       "Bir ajanın sayfasında <strong>Sohbeti aç</strong>.",
       "Bir kanalda <strong>@</strong> yazın ve ajanın adını girin.",
       "Bir ajanı aramak için seçili ekipte onunla olan sohbeti açıp arama düğmesine basın. Görüşmenin dökümünü kaydetmek için o sohbete mesaj gönderme izniniz olmalıdır.",
@@ -97,7 +97,7 @@
       "Ajanın orada yazdıkları siz paylaşana kadar sizindir. Görüşmenizden çıkan bir taslağı veya raporu siz okuyabilirsiniz, ekibin geri kalanı okuyamaz.",
       "Orada yazdığı bir e-posta ancak bir kişi onayladıktan sonra gönderilir.",
       "Oradan ekibin tarayıcısını kullanmaz.",
-      "Orada kurduğu tek seferlik hatırlatıcı o konuşmaya geri döner. Tekrarlanan bir program, <strong>Ongoing</strong> altında kendi konuşmasını alır.",
+      "Orada kurduğu tek seferlik hatırlatıcı o konuşmaya geri döner. Tekrarlanan bir program, <strong>Devam edenler</strong> altında kendi konuşmasını alır.",
       "Özel bir kanalda veya grup görüşmesinde ajan, isteyen herkes için aynı şekilde çalışır: o kişinin okuyabildiklerini, başkalarının orada yazdıkları dahil, kullanır. Araştırma bunun istisnasıdır: yalnızca isteyen kişinin kendi yazdıklarından başlar."
     ]
   },
@@ -107,26 +107,29 @@
   },
   "ongoing": {
     "title": "Gelmeye devam eden güncellemeler",
-    "intro": "Bir ajanla yalnızca sizin olduğunuz konuşmada, kendiliğinden tekrar tekrar rapor veren her şey kendi konuşmasını alır. Güncellemeleri bir arada kalır, sohbetleriniz de sizin sorularınıza açık kalır.",
+    "intro": "Konuşmada yalnızca siz ve bir ajan olduğunda, kendiliğinden tekrar tekrar rapor veren her şey <strong>Devam edenler</strong> altında kendi konuşmasını alır. Güncellemeleri bir arada kalır, sohbetleriniz de sizin istedikleriniz için açık kalır.",
     "items": [
-      "Tekrarlanan bir rutin, kurulduğu anda kendi konuşmasını alır: yinelenen bir program, bir aralık, bir olay, bir webhook ya da bir posta kutusu kuralı. Paylaştığı her güncelleme oraya gider.",
-      "Konuşma, rutin ilk kez bir şey söylediğinde <strong>Ongoing</strong> altında görünür. Hiçbir şey paylaşmayan bir çalıştırma onu eklemez ve yukarı taşımaz.",
-      "<strong>Ongoing</strong> önce en yeni beş tanesini gösterir; her birinde orada neyin paylaşım yaptığını gösteren bir işaret vardır. <strong>Show more</strong> geri kalanını gösterir.",
-      "Rutini kendiniz kurduysanız konuşma onun adını taşır. Aksi halde güncellemelerin türüne göre adlandırılır, örneğin <strong>Scheduled updates</strong>. Adını değiştirebilirsiniz.",
-      "Bir rutini istediğiniz sohbette tutmak için “buraya paylaş” deyin. Tek seferlik bir hatırlatıcı, istediğiniz sohbete geri döner.",
+      "Bir rutin, kurulduğu anda kendi konuşmasını alır: yinelenen bir program, bir aralık, bir olay, bir webhook ya da size paylaşım yapan bir e-posta tetikleyicisi. Paylaştığı her güncelleme oraya gider.",
+      "Bazı rutinler eskisi gibi çalışmaya devam eder: <strong>Güvenilmeyen girdi</strong> olarak ayarlanmış bir webhook, her yorum, görev ya da başka bir konu için bir konuşma dizisi açan bir olay ve yalnızca kendi konuşmasında yeni bir şey olduğunda paylaşım yapan bir program.",
+      "Konuşma, rutin ilk kez bir şey söylediğinde <strong>Devam edenler</strong> altında görünür. Hiçbir şey paylaşmayan bir çalıştırma onu eklemez ve yukarı taşımaz.",
+      "<strong>Devam edenler</strong>, en son etkinlik gösteren beş konuşmayı gösterir; her birinde orada neyin paylaşım yaptığını gösteren bir işaret vardır ve açık olan konuşmayı görünür tutar. <strong>Daha fazla göster</strong> daha eski olanları gösterir.",
+      "Rutini kendiniz kurduysanız konuşma rutinin adını taşır. Aksi halde, e-posta tetikleyicilerinde de, güncellemelerin türüne göre adlandırılır; örneğin <strong>Zamanlanmış güncellemeler</strong>. Adını değiştirebilirsiniz.",
+      "Bir rutini istediğiniz sohbette tutmak için “buraya paylaş” deyin. O sohbet bundan sonra <strong>Devam edenler</strong> altında listelenir. Tek seferlik bir hatırlatıcı, istediğiniz sohbete geri döner.",
       "İş akışları, izlenen CRM kayıtları ve bülten abonesi uyarıları da aynı şekilde çalışır: her iş akışı için bir konuşma, izlediğiniz tüm kayıtlar için bir konuşma ve bülten aboneleri için bir konuşma.",
-      "Bu konuşmalardan birini açın ve orada neyin paylaşım yaptığını görmek için <strong>Tetikleyiciler</strong> seçeneğini seçin. Yönetici değilseniz kendi kurduğunuz tetikleyicileri okuyabilir ama değiştiremezsiniz. Orada paylaşım yapan diğer her şey <strong>Also posts here</strong> altında listelenir; okuma izniniz yoksa yalnızca türüyle."
+      "Ajanın ana konuşması dışındaki herhangi bir konuşmayı açın ve orada neyin paylaşım yaptığını görmek için <strong>Tetikleyiciler</strong> seçeneğini seçin. Kişisel Asistan’ınızda kendi tetikleyicilerinizi değiştirebilirsiniz. Diğer ajanlarda, sahip ya da yönetici değilseniz kurduğunuz tetikleyicileri okuyabilir ama değiştiremezsiniz. Orada paylaşım yapan diğer her şey <strong>Burada ayrıca paylaşım yapanlar</strong> altında listelenir; okuma izniniz yoksa yalnızca türüyle.",
+      "Telefon uygulamalarında bu konuşmalar sohbetlerinizle birlikte, en yeniler başta olacak şekilde listelenir; <strong>Tetikleyiciler</strong> sekmesi ise sahipler ve yöneticiler içindir."
     ]
   },
   "moveUpdates": {
     "title": "Güncellemeleri başka bir konuşmaya taşıma",
     "steps": [
       "Güncellemelerin geldiği konuşmayı açın.",
-      "Konuşmanın başlık menüsünde <strong>Move updates to a new conversation</strong> seçeneğini seçin. Aynı işlem, <strong>Tetikleyiciler</strong> sekmesinde, orada paylaşım yapanların listesinin yanında da bulunur.",
+      "Konuşmanın başlık menüsünde <strong>Güncellemeleri yeni bir konuşmaya taşı</strong> seçeneğini seçin. Bu konuşmada paylaşım yapan her şeyi taşır. Aynı işlem, <strong>Tetikleyiciler</strong> sekmesinde, orada paylaşım yapanların listesinin yanında da bulunur.",
       "Nessie yeni konuşmayı açar. Yeni konuşma eskisine bağlantı veren bir notla başlar ve sonraki güncelleme oraya gelir."
     ],
     "notes": [
-      "Ajana da söyleyebilirsiniz, örneğin “bu güncellemeleri yeni bir sohbete taşı”. Ajan bir rutini ya da hepsini yeni bir konuşmaya veya onunla yaptığınız başka bir konuşmaya taşıyabilir.",
+      "Yalnızca bir rutini taşımak ya da güncellemeleri ajanla zaten yaptığınız başka bir konuşmaya taşımak için ajana söyleyin; örneğin “pazartesi raporunu yeni bir sohbete taşı”. Güncellemeler, ajanın ana konuşmasına ya da bir görev, belge, e-posta veya SMS konuşma dizisine taşınamaz.",
+      "Menüdeki bu işlem, <strong>Devam edenler</strong> altındaki konuşmalarda sunulur.",
       "Eski konuşma geçmişini korur. Başlamış olan iş, başladığı yerde biter.",
       "Yalnızca kendi konuşmasında yeni bir şey olduğunda paylaşım yapan bir program olduğu yerde kalır ve Nessie bunu söyler.",
       "Bir ajanla konuşmanızdaki güncellemeleri yalnızca siz taşıyabilirsiniz ve bunun için yönetici olmanız gerekmez. MCP ile bağlanmış ve sizin adınıza paylaşım yapan bir program bunları taşıyamaz."
@@ -134,15 +137,16 @@
   },
   "ticketWork": {
     "title": "Görev çalışmaları",
-    "intro": "Bir ajan görevler üzerinde çalıştığında, onunla konuşmanızda <strong>Ongoing</strong> altında her proje için bir konuşma olur. Her görevin orada bir kartı vardır ve haberleri o kartın altına yanıt olarak gelir.",
+    "intro": "Bir ajan görevler üzerinde çalıştığında <strong>Devam edenler</strong> altında her proje için bir konuşmanız olur. Ajan bir görevde çalışmaya her başladığında orada bir <strong>Çalışma başladı</strong> kartı görünür ve o işin haberleri kartın altına yanıt olarak gelir.",
     "items": [
-      "Özel bir ajanda, üzerinde çalıştığı her görev sahibinin konuşmasında bir kart alır. Paylaşılan bir ajanda kart, işi başlatan kişiye gider. Paylaşılan bir ajanın kendiliğinden üstlendiği iş, projenin kanalında ve görevde kalır.",
+      "Kart, ajan özelse ajanın sahibine, paylaşılan bir ajansa işi başlatan kişiye gider; yeter ki o kişi projeyi açabilsin. Paylaşılan bir ajanın kendiliğinden üstlendiği işin kartı olmaz: iş projenin kanalında ve görevde kalır.",
       "Kartın altında ajan; görevde bir soru sorduğunda, iş bir kişi bakana kadar takıldığında ve iş bittiğinde ya da durduğunda haber verir. Adımları görevin iş konuşmasında kalır.",
-      "Yanıt vermek için kartın altına yazın. Yanıtınız görevdeki iş içinse ajan onu sizin sözlerinizle iletir: sizin yazdığınız tek bir mesaj, ek dosya olmadan. Birden fazla mesaj yazdıysanız hangisini ileteceğini sorar. Görevin panosunu düzenleme izniniz olmalıdır. MCP ile bağlanmış ve sizin adınıza paylaşım yapan bir program yanıt iletemez.",
-      "O görevin haberlerini konuşmanızda durdurmak için kartı silin.",
+      "Yanıt vermek için kartın altına tek bir mesaj yazın. Mesaj görevdeki iş içinse ajan onu kelimesi kelimesine görevin iş konuşma dizisine iletir; o diziyi açabilen kişiler orada okur. Ekler iletilmez: dosyaları görevin kendisine ekleyin.",
+      "Görevin panosunu düzenleme izniniz olmalıdır. Birden fazla mesaj yazdıysanız ajan hangisini ileteceğini sorar. İş bittiyse ya da ajan yanıtınızı iletemiyorsa yanıtı görevin üzerine yazın. MCP ile bağlanmış ve sizin adınıza paylaşım yapan bir program yanıt iletemez.",
+      "Bir görevin haberlerini konuşmanızda durdurmak için kartını web uygulamasında silin. İş devam eder.",
       "Bir görev açamadığınız bir projeye geçerse başlığı artık gösterilmez. Yalnızca işin sonu, başka bir projeye geçen görev olarak paylaşılır.",
-      "Bir proje konuşmasında, ajanın o projedeki işini gösteren <strong>Tickets</strong> sekmesi vardır. Web uygulamasında bulunur; telefon uygulamalarında henüz yoktur.",
-      "Taşımadan sonra süren iş, bir sonraki haberiyle birlikte yeni konuşmada yeni bir kart alır."
+      "Bir proje konuşmasında, ajanın o projedeki işini gösteren <strong>Görevler</strong> sekmesi vardır. Web uygulamasında bulunur; telefon uygulamalarında henüz yoktur.",
+      "Bir projenin güncellemelerini taşıdıktan sonra, süren iş bir sonraki haberiyle birlikte yeni konuşmada yeni bir kart alır."
     ]
   },
   "unchanged": {
@@ -150,7 +154,9 @@
     "items": [
       "Yalnızca bir ajanla tek kişinin olduğu konuşmalar bu şekilde düzenlenir. Kanallar ve grup konuşmaları eskisi gibi çalışır.",
       "Önceden paylaşılmış mesajlar olduğu yerde kalır.",
-      "Sohbetlerinizden birine zaten paylaşım yapan bir rutin, siz taşıyana kadar orada paylaşım yapmaya devam eder."
+      "Sohbetlerinizden birine zaten paylaşım yapan bir rutin, siz taşıyana kadar orada paylaşım yapmaya devam eder. O sohbet artık <strong>Devam edenler</strong> altında listelenir.",
+      "Daha önce ajanın ana konuşmasında paylaşım yapan tekrarlayan bir rutin artık <strong>Devam edenler</strong> altında kendi konuşmasında paylaşım yapar. Daha önce paylaştıkları olduğu yerde kalır.",
+      "Zaten bir <strong>Çalışma başladı</strong> kartı olan görev çalışması, haberlerini o kartın altına paylaşmaya devam eder."
     ]
   },
   "watch": {

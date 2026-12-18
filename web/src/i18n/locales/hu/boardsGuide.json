@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Amikor egy ügynök elkezdi a jegyedet",
     "text": [
-      "Amikor jegyet rendelsz egy ügynökhöz, vagy olyan oszlopba mozgatod, amely elindítja az ügynök munkáját, az ügynök a vele folytatott beszélgetésedben egy <strong>Munka elindult</strong> kártyát küld neked."
+      "Amikor jegyet rendelsz egy ügynökhöz, vagy olyan oszlopba mozgatod, amely elindítja a munkáját, a projekt beszélgetésében a <strong>Folyamatban</strong> alatt megjelenik egy <strong>Munka elindult</strong> kártya: a megosztott ügynökkel folytatott saját beszélgetéseidben, vagy privát ügynöknél a tulajdonos beszélgetésében."
     ],
     "items": [
       "A kártyán látható a jegy, a munka állapota és a <strong>Munkaszál megnyitása</strong>, ahol az ügynök közzéteszi a haladását. A megnyitáshoz válaszd ki a jegyet.",
-      "Kérdezd az ügynököt a munkáról ugyanabban a beszélgetésben. Emlékszik, hogy elküldte a kártyát.",
+      "Válaszolj a kártya alatt, ha kérdezni szeretnél a munkáról, vagy válaszolni az ügynöknek.",
       "A privát ügynök csak a tulajdonosának szól.",
       "Az ügynök addig birtokolja a jegyet, amíg az el nem készül. Amíg a munka folyamatban van, legalább óránként ellenőrzi.",
       "Ha a munkához számítógép kell, és az ügynök számára nincs elérhető, a jegyen megírja, mi hiányzik, és egy órán belül újra próbálkozik.",

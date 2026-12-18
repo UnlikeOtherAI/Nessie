@@ -7,7 +7,7 @@
       "Stránka agenta → <strong>Spúšťače</strong>: všetko, čo tohto agenta prebudí, a jednorazové plány, ktoré už bežali, sú uvedené pod <strong>Hotovo</strong>. <strong>Opýtať sa … na nový plán</strong> otvorí vašu konverzáciu s agentom, ktorý si plán vie nastaviť sám; <strong>Pridať spúšťač sami</strong> otvorí formulár pre ľubovoľný druh spúšťača.",
       "<strong>Admin</strong> → <strong>Automatizácie</strong> → <strong>Plány a spúšťače</strong> — spúšťače, ku ktorým máte prístup, s filtrami podľa agenta, projektu, typu a stavu.",
       "Konverzácia s vaším <strong>Osobným asistentom</strong> → <strong>Spúšťače</strong>: spúšťače, ktoré ste nastavili pre svojho asistenta. Vidíte ich len vy.",
-      "Vo vašej konverzácii s agentom, v ktorej ste len vy, otvorte konverzáciu a zvoľte <strong>Spúšťače</strong>: uvidíte spúšťače, ktoré do nej píšu. Všetko ostatné, čo do nej píše, je v sekcii <strong>Also posts here</strong>.",
+      "Keď ste v konverzácii len vy a agent, otvorte akúkoľvek konverzáciu okrem jeho hlavnej konverzácie a zvoľte <strong>Spúšťače</strong>, aby ste videli spúšťače, ktoré do nej píšu. Všetko ostatné, čo tam píše, je v sekcii <strong>Píše sem aj</strong>.",
       "V kanáli otvorte <strong>Podrobnosti</strong> → <strong>Automatizácie</strong>, aby ste videli, čo je pre tento kanál nastavené.",
       "Nastavenia stĺpca projektovej nástenky, priečinok dokumentov a e-mailové nastavenia schránky ponúkajú spúšťače, ktoré k nim patria: zmena tiketu, zmena dokumentu a prijatý e-mail."
     ]
@@ -26,7 +26,7 @@
       "<strong>Interval</strong> — každých niekoľko minút, od prvého spustenia, ktoré zvolíte, prípadne až do času <strong>Zastaviť po</strong>.",
       "<strong>Udalosť</strong> — keď sa niečo stane v Nessie, napríklad zmena stavu úlohy, dokončenie pracovného postupu, nový komentár na Facebook stránke alebo Instagram účte tímu, alebo keď príjemcovia otvoria newsletter.",
       "<strong>Webhook</strong> — keď iná služba zavolá Nessie s vlastným kľúčom tohto spúšťača. Vyberte nedôveryhodný vstup na triedenie bez spustenia agenta. Podozrivé vstupy počkajú na kontrolu. Uloženie kategórie a identifikátora do DeepCRM môže spustiť vaše automatizácie.",
-      "<strong>Zmena tiketu</strong> — keď človek priradí tiket agentovi alebo ho presunie do stĺpca na začatie práce. Každý tiket dostane vlastné vlákno práce. Jeho karta <strong>Práca začatá</strong> a novinky idú do jednej konverzácie pre každý projekt, v konverzácii s agentom, v ktorej je jeden človek.",
+      "<strong>Zmena tiketu</strong> — keď človek priradí tiket agentovi alebo ho presunie do stĺpca na začatie práce. Každý tiket dostane vlastné vlákno práce. Jeho karta <strong>Práca začatá</strong> a novinky idú do konverzácie projektu: vlastníka pri súkromnom agentovi alebo toho, kto prácu spustil, pri zdieľanom agentovi.",
       "<strong>Zmena dokumentu</strong> — po uložení projektového dokumentu, ktorý agent sleduje. Zmenu preskúma vo vlákne.",
       "<strong>Prijatý e-mail</strong> — keď príde pošta do schránky: <strong>Skontrolovať e-mail</strong>, <strong>Pripraviť odpoveď</strong> alebo <strong>Odpovedať automaticky</strong>.",
       "<strong>Manuálne</strong> — iba keď niekto stlačí <strong>Spustiť teraz</strong>."
@@ -51,10 +51,10 @@
       "Otvorte stránku agenta → <strong>Spúšťače</strong> → <strong>Pridať spúšťač sami</strong>. Ak chcete, aby ho nastavil agent, pozrite nižšie <strong>Naplánujte z konverzácie</strong>.",
       "Zadajte <strong>Názov spúšťača</strong>, napríklad „Kontrola ranného doručenia“, a pri <strong>Typ spúšťača</strong> vyberte <strong>Plán</strong>.",
       "Skontrolujte <strong>Agenta</strong> a vyberte <strong>Kanál</strong>, do ktorého zverejňuje.",
-      "Ak zvolíte svoju konverzáciu s agentom, v ktorej ste len vy, dostane v nej opakovaný plán vlastnú konverzáciu a formulár napíše <strong>Its updates will appear in a conversation of their own.</strong> Keď formulár otvoríte z karty <strong>Spúšťače</strong> v konverzácii, ponúkne aj <strong>Post in this conversation instead</strong>.",
       "Pri <strong>Režim plánu</strong> vyberte <strong>Jednorazovo</strong> a čas pri <strong>Spustiť o</strong>, alebo <strong>Cron</strong> pre opakovaný plán.",
       "Pri opakovanom pláne vyberte jednu možnosť pri <strong>Opakovanie</strong> — <strong>Každú hodinu</strong>, <strong>Denne 9:00</strong>, <strong>Pracovné dni 9:00</strong>, <strong>Týždenne pondelok 9:00</strong> alebo <strong>Mesačne 1. deň 9:00</strong> — a skontrolujte <strong>Časové pásmo</strong>. <strong>Rozšírené</strong> umožňuje akékoľvek iné časovanie. Riadok pod možnosťami hovorí, kedy sa spustí.",
       "Pri kontrole, ktorá zvyčajne nič nenájde, zapnite <strong>Zbaliť tiché behy do jednej stavovej správy</strong>: beh bez nového obsahu upraví jej poslednú správu namiesto pridania novej.",
+      "Ak sa plán opakuje a zvolili ste svoju konverzáciu s agentom, v ktorej ste len vy, dostane tam vlastnú konverzáciu a formulár napíše <strong>Jej správy sa zobrazia vo vlastnej konverzácii.</strong> Keď formulár otvoríte z karty <strong>Spúšťače</strong> v inej konverzácii než hlavnej konverzácii agenta, ponúkne aj <strong>Namiesto toho písať do tejto konverzácie</strong>.",
       "Stlačte <strong>Vytvoriť spúšťač</strong>."
     ],
     "instructions": "Pri každom prebudení agent pracuje podľa svojich vlastných pokynov. Napíšte do nich, čo má naplánovaný beh urobiť, alebo požiadajte agenta v konverzácii, čo uloží úlohu spolu s plánom. Otvorte svoj súkromný týždenný plán a zapnite zverejňovanie počtu udalostí, ktoré sa vo vašom osobnom kalendári začali počas predchádzajúcich 168 hodín. Vypnutím zastavíte ďalšie príspevky. Doterajšie počty zostanú vo vybranom kanáli. Vyberte chránený kanál. Ak Nessie týždenný súčet úplne zmešká a nastane ďalší naplánovaný termín, zmeškaný súčet preskočí. Súčet za každý týždeň zverejní iba raz. Pri opakovaných behoch agenta v pevných časoch Nessie úplne zmeškaný beh preskočí, keď nastane ďalší termín. Práca zaradená do frontu sa môže vykonať, ak má stále potrebný prístup. Ak týždenný súčet vypnete, kým ho Nessie pripravuje, Nessie ho preskočí, ak sa zmena prejaví pred zverejnením. Zverejňovanie týždenného počtu udalostí v kalendári môžete zapnúť alebo vypnúť tu: Stránka agenta → Spúšťače.",
@@ -76,7 +76,7 @@
     "title": "Naplánujte z konverzácie",
     "items": [
       "Požiadajte ľubovoľného agenta, aby niečo urobil neskôr alebo opakovane. Časy číta vo vašom časovom pásme nastavenom v časti <strong>Vaše nastavenia</strong> → <strong>Profil</strong>.",
-      "Vo vašej konverzácii s agentom, v ktorej ste len vy, dostane opakovaný plán vlastnú konverzáciu v sekcii <strong>Ongoing</strong>. Povedzte „píš to sem“ a zostane v chate. Jednorazová pripomienka sa vráti do chatu, kde ste o ňu požiadali.",
+      "Vo vašej konverzácii s agentom, v ktorej ste len vy, dostane opakovaný plán vlastnú konverzáciu v sekcii <strong>Prebiehajúce</strong>. Povedzte „píš to sem“ a zostane v chate, ktorý bude tiež v sekcii <strong>Prebiehajúce</strong>. Jednorazová pripomienka sa vráti do chatu, kde ste o ňu požiadali.",
       "Pri pripomienke alebo tímovej poznámke uveďte presný text, cieľ, čas a časové pásmo. Napríklad požiadajte, aby sem každý piatok o 15:00 v časovom pásme Europe/London odoslal „Pošlite svoje aktualizácie“. Všetci v zdieľanom kanáli dostanú rovnakú správu v rovnakom čase.",
       "Opýtajte sa „čo máte naplánované?“ a skontrolujte uložený text a najbližšie doručenie. Plány sa zobrazujú aj medzi spúšťačmi agenta. Ak chcete zmeniť znenie presnej správy, požiadajte agenta, aby ju zrušil a uložil náhradu."
     ]
@@ -130,8 +130,8 @@
     "items": [
       "Naplánovaný beh hlási výnimky. Keď nie je nič nové, agent môže skončiť bez zverejnenia.",
       "Spúšťače vášho Osobného asistenta sú len vaše a zverejňujú iba vo vašej konverzácii s ním.",
-      "Stránka spúšťača uvádza v poli <strong>Target</strong> konverzáciu, do ktorej píše. Ak chcete jeho správy presunúť, povedzte to agentovi alebo použite <strong>Move updates to a new conversation</strong>; pozrite si <conversations>prácu s agentom</conversations>.",
-      "Vstavaní agenti nemajú vlastné spúšťače; opýtajte sa svojho Osobného asistenta alebo niektorého zo svojich agentov.",
+      "Stránka spúšťača uvádza v poli <strong>Cieľ</strong> konverzáciu, do ktorej píše, ak ju môžete otvoriť. Ak chcete jeho správy presunúť, otvorte tú konverzáciu a použite <strong>Presunúť správy do novej konverzácie</strong> alebo to povedzte agentovi; pozrite si <conversations>prácu s agentom</conversations>.",
+      "Okrem vášho Osobného asistenta nemajú vstavaní agenti spúšťače, ktoré by ste si mohli pridať sami. Dashboard Designer môže aktualizovať dashboard podľa plánu, ak oň požiadate v konverzácii toho dashboardu. Vo všetkých ostatných prípadoch sa opýtajte Osobného asistenta alebo niektorého zo svojich agentov.",
       "Pracovné postupy a dávkové úlohy sú v <strong>Admin</strong> → <strong>Automatizácie</strong> spolu so spúšťačmi. Spustením pracovného postupu v editore obnovíte ukážkové výstupy krokov pre vybraný tím. Dávkovú úlohu otvorte v tíme, v ktorom ste ju vytvorili. Katalóg pracovných postupov počíta inštalácie, ktoré môžete zobraziť vo vybranom tíme.",
       "Keď pracovný postup dosiahne zablokovaný krok, počká. Správca môže otvoriť daný beh a krok odblokovať alebo preskočiť. Po zrušení behu sa čakajúce kroky už nespustia.",
       "Ak udalosť spustí pracovný postup s krokom agenta, ktorý musí spustiť človek, beh zlyhá. Otvorte beh a pozrite si dôvod. Nový beh spustite ručne s vlastnými oprávneniami.",

@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Meta aġent jibda jaħdem fuq il-biljett tiegħek",
     "text": [
-      "Meta tassenja biljett lil aġent, jew tqiegħdu f’kolonna li tibda x-xogħol tal-aġent, l-aġent jibgħatlek kartuna <strong>Ix-xogħol beda</strong> fil-konverżazzjoni tiegħek miegħu."
+      "Meta tassenja biljett lil aġent, jew tqiegħdu f’kolonna li tibda x-xogħol tiegħu, tidher kartuna <strong>Ix-xogħol beda</strong> fil-konverżazzjoni tal-proġett taħt <strong>Għaddej</strong>: fil-konverżazzjonijiet tiegħek stess ma’ aġent kondiviż, jew f’dik tas-sid ma’ aġent privat."
     ],
     "items": [
       "Il-kartuna turi l-biljett, l-istatus tax-xogħol u <strong>Iftaħ it-thread tax-xogħol</strong>, fejn l-aġent jippubblika l-progress tiegħu. Agħżel il-biljett biex tiftaħ.",
-      "Staqsi lill-aġent dwar ix-xogħol fl-istess konverżazzjoni. Jiftakar li bagħat il-kartuna.",
+      "Wieġeb taħt il-kartuna biex tistaqsi dwar ix-xogħol jew biex twieġeb lill-aġent.",
       "Aġent privat jgħid biss lis-sid tiegħu.",
       "L-aġent iżomm il-biljett sakemm jintemm. Waqt li x-xogħol ikun għaddej, jiċċekkjah mill-inqas darba kull siegħa.",
       "Jekk ix-xogħol jeħtieġ kompjuter u l-aġent ma jkollux wieħed disponibbli, jikkummenta fuq il-biljett x’jonqos u jerġa’ jipprova fi żmien siegħa.",

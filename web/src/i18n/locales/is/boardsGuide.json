@@ -219,11 +219,11 @@
   "startedWork": {
     "title": "Þegar umboðsmaður byrjar á verkmiðanum þínum",
     "text": [
-      "Þegar þú úthlutar verkmiða til umboðsmanns, eða færir hann í dálk sem hefur vinnu umboðsmannsins, sendir umboðsmaðurinn þér spjald <strong>Vinna hafin</strong> í samtali ykkar."
+      "Þegar þú úthlutar verkmiða til umboðsmanns, eða færir hann í dálk sem hefur vinnu hans, birtist spjald <strong>Vinna hafin</strong> í samtali verkefnisins undir <strong>Í gangi</strong>: í þínum eigin samtölum við sameiginlegan umboðsmann, eða í samtali eigandans hjá einkaumboðsmanni."
     ],
     "items": [
       "Spjaldið sýnir verkmiðann, stöðu vinnunnar og <strong>Opna vinnuþráðinn</strong>, þar sem umboðsmaðurinn birtir framvindu sína. Veldu verkmiðann til að opna hann.",
-      "Spurðu umboðsmanninn um vinnuna í sama samtali. Hann man að hann sendi spjaldið.",
+      "Svaraðu undir spjaldinu til að spyrja um vinnuna eða svara umboðsmanninum.",
       "Einkaumboðsmaður segir aðeins eiganda sínum frá.",
       "Umboðsmaðurinn ber ábyrgð á verkmiðanum þar til honum er lokið. Meðan vinnan er virk athugar hann stöðu hennar að minnsta kosti einu sinni á klukkustund.",
       "Ef vinnan þarf tölvu og engin er tiltæk fyrir umboðsmanninn skrifar hann athugasemd á verkmiðann um hvað vantar og reynir aftur innan klukkustundar.",
