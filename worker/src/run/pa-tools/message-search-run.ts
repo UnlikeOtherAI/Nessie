@@ -10,7 +10,7 @@ import {
 import type { Prisma } from '@prisma/client'
 import { attributionFromActorContext, getQueryEmbedding } from '@nessie/runtime'
 import { redactDetectedSecrets } from '@nessie/schemas'
-import { admittedTicketWorkspaceOrOtherWhere } from '@nessie/team-admin'
+import { admittedTicketWorkspaceOrOtherWhere } from '@nessie/team-admin/feed-visibility'
 
 import { channelReferenceProjectSelect } from '../channel-reference.js'
 import { toolPersonReader } from '../person-displays.js'

@@ -10,9 +10,8 @@ import {
   listAgentsForUser,
   loadLastMessageAtByThread,
   mapAgentRecord,
-  messageReadStateJoins,
-  unreadMessagePredicate,
 } from '@nessie/team-admin'
+import { messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin/feed-visibility'
 
 import { joinPublicChannel, listChannelsForUser } from '../src/services/channels.js'
 import { listThreadMessages } from '../src/services/message-read-model.js'

@@ -28,6 +28,10 @@
       "types": "./src/agent-source-conversation.ts",
       "default": "./dist/agent-source-conversation.js"
     },
+    "./feed-visibility": {
+      "types": "./src/feed-visibility.ts",
+      "default": "./dist/feed-visibility.js"
+    },
     "./agent-notice-message": {
       "types": "./src/agent-notice-message.ts",
       "default": "./dist/agent-notice-message.js"

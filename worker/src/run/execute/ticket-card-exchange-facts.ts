@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { DisclosureViewer } from '@nessie/runtime'
 import { TICKET_WORK_LIVE_STATUSES, type RunExecuteJobPayload } from '@nessie/schemas'
-import { ticketWorkAccessFor } from '@nessie/team-admin'
+import { ticketWorkAccessFor } from '@nessie/team-admin/feed-visibility'
 import { loadAgentDirectRoom } from '@nessie/team-admin/agent-source-conversation'
 
 import { hearsConversationPlace } from './run-conversation-note.js'

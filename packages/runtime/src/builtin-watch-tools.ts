@@ -54,7 +54,7 @@ export const WATCH_FOR_TOOL_DEFINITION: BuiltinToolDefinition = {
         maximum: ARRIVAL_WATCH_DAYS.max,
         description: `How long to watch; default ${ARRIVAL_WATCH_DAYS.default}.`,
       },
-      repeat: { type: 'boolean', description: 'Wake on every match until it ends, in a conversation of its own that does not see this chat.' },
+      repeat: { type: 'boolean', description: 'Wake on every match until it ends, in its own conversation, which cannot see this chat.' },
     },
     required: ['label', 'instructions', 'source'],
   },

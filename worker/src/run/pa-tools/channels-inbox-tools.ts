@@ -15,12 +15,11 @@ import {
 import {
   buildAccessibleThreadWhere,
   DEFAULT_CONVERSATION_TITLE,
-  loadRoomCountedThreadIds,
   loadUnreadCountsByThread,
-  loadUnreadReplyCounts,
-  messageReadStateJoins,
-  unreadMessagePredicate,
 } from '@nessie/team-admin'
+import {
+  loadRoomCountedThreadIds, loadUnreadReplyCounts, messageReadStateJoins, unreadMessagePredicate,
+} from '@nessie/team-admin/feed-visibility'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 

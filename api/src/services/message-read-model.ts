@@ -19,7 +19,8 @@ import {
   TicketWorkThreadEventSchema,
   type UoaSessionIdentity, type AuthorizedActionContext,
 } from '@nessie/schemas'
-import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions, type LivePersonDisplayResolver } from '@nessie/team-admin'
+import { messageInclude, type MessageWithReactions, type LivePersonDisplayResolver } from '@nessie/team-admin'
+import { loadUnreadReplyCounts } from '@nessie/team-admin/feed-visibility'
 
 import { projectMessageAuthors, type MessageDisplayScope } from './message-author-display.js'
 import type { ThreadMessageRecord } from '../contracts/messaging.js'

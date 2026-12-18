@@ -1,7 +1,9 @@
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import { visibleUserAlertWhere } from '@nessie/db'
-import { messageReadStateJoins, roomCountedThreadSql, unreadMessagePredicate } from '@nessie/team-admin'
+import {
+  messageReadStateJoins, roomCountedThreadSql, unreadMessagePredicate,
+} from '@nessie/team-admin/feed-visibility'
 
 type UnreadMessageRow = { unread_count: bigint | number }
 

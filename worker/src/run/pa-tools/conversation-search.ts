@@ -1,5 +1,6 @@
 import type { Prisma } from '@prisma/client'
-import { afterUpdatedWhere, messageThreadAdmissionWhere, readAdmittedInBatches } from '@nessie/team-admin'
+import { messageThreadAdmissionWhere } from '@nessie/team-admin'
+import { afterUpdatedWhere, readAdmittedInBatches } from '@nessie/team-admin/feed-visibility'
 
 import { channelReferenceProjectSelect } from '../channel-reference.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'

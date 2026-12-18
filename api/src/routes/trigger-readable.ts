@@ -1,5 +1,5 @@
 import { isAdminActor, readArrivalWatch } from '@nessie/schemas'
-import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { Prisma } from '@prisma/client'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'

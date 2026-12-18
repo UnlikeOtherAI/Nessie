@@ -17,7 +17,7 @@ const row = (fields: Partial<Parameters<typeof mapTriggerRecord>[0]> = {}): Para
   agentId: null, config: { events: ['comms.email.received'], filter: { connectionId: 'account' }, watch },
   createdAt: new Date('2026-12-17T00:00:00.000Z'), description: null, enabled: true,
   id: '4f7d1c00-0e64-4d10-a517-0d0b69c1d010', lastFiredAt: null, name: 'Montage DDR5 replies', nextRunAt: null,
-  status: 'active', targetChannelId: null, targetThreadId: null, type: 'event',
+  status: 'active', targetChannelId: null, targetThreadId: null, reportThreadId: null, type: 'event',
   updatedAt: new Date('2026-12-17T00:00:00.000Z'), workflowInstallationId: null, ...fields,
 })
 

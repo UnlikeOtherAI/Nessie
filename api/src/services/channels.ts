@@ -26,7 +26,6 @@ import {
   deleteChannel,
   ensureDefaultThread,
   loadLastMessageAtByThread,
-  loadRoomCountedThreadIds,
   loadUnreadCountsByThread,
   mapChannelRecord,
   isAnnouncementAdministrator,
@@ -36,6 +35,7 @@ import {
   UoaRosterIdentityError,
   type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
+import { loadRoomCountedThreadIds } from '@nessie/team-admin/feed-visibility'
 
 // Channel creation, the manage check, and the writes it gates are shared with
 // the worker (the assistant's `channel_create` / `channel_update` /

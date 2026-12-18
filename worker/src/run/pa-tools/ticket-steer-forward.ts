@@ -6,8 +6,9 @@ import {
   TicketChangedStoredConfigSchema, ticketWorkThreadMessageOutcome, type TicketWorkThreadMessageOutcome,
 } from '@nessie/schemas'
 import {
-  canActorEditProjectBoards, enqueueTicketWorkThreadMessage, findTicketWorkThread, ticketWorkspaceAdmissionWhere,
+  canActorEditProjectBoards, enqueueTicketWorkThreadMessage, findTicketWorkThread,
 } from '@nessie/team-admin'
+import { ticketWorkspaceAdmissionWhere } from '@nessie/team-admin/feed-visibility'
 import { lockTicketWorkCard } from '@nessie/team-admin/ticket-work-conversation'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'

@@ -14,12 +14,12 @@ import { z } from 'zod'
 
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import {
-  loadRoomCountedThreadIds,
   loadUnreadCountsByThread,
-  messageReadStateJoins,
-  unreadMessagePredicate,
   type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
+import {
+  loadRoomCountedThreadIds, messageReadStateJoins, unreadMessagePredicate,
+} from '@nessie/team-admin/feed-visibility'
 
 import { acknowledgeUnreadMessages } from './bulk-message-read.js'
 import { buildChannelListWhere } from './channels.js'
