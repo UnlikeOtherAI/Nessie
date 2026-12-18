@@ -81,11 +81,11 @@ describe('what the header says when the move did not happen', () => {
   })
 
   it('keeps the press for a busy server, a server failure or a lost connection', () => {
-    assert.equal(conversationMoveNotice(new ApiClientError('Slow down', 'RATE_LIMITED', 429), t).kind, 'failed')
-    assert.equal(conversationMoveNotice(new ApiClientError('Down', 'INTERNAL', 503), t).kind, 'failed')
-    assert.equal(conversationMoveNotice(new ApiClientError('Broken', 'INTERNAL', 500), t).kind, 'failed')
-    assert.deepEqual(conversationMoveNotice(new TypeError('fetch failed'), t),
-      { kind: 'failed', message: 'child.move.failed' })
+    const unconfirmed = { kind: 'failed', message: 'child.move.unconfirmed' }
+    for (const status of [408, 429, 500, 503]) {
+      assert.deepEqual(conversationMoveNotice(new ApiClientError('Busy', 'INTERNAL', status), t), unconfirmed)
+    }
+    assert.deepEqual(conversationMoveNotice(new TypeError('fetch failed'), t), unconfirmed)
   })
 })
 
@@ -161,7 +161,7 @@ describe('a press of the move, per conversation', () => {
 
 describe('an answer to a press', () => {
   const ids = () => { let next = 0; return () => `request-${++next}` }
-  const failed = { kind: 'failed' as const, notice: { kind: 'failed' as const, message: 'child.move.failed' } }
+  const failed = { kind: 'failed' as const, notice: { kind: 'failed' as const, message: 'child.move.unconfirmed' } }
   const refused = { kind: 'failed' as const, notice: { kind: 'refused' as const, message: 'child.move.notFound' } }
 
   it('opens the new conversation while its conversation is the layer on screen, else keeps it for coming back', () => {

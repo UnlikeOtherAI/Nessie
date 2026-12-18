@@ -508,6 +508,7 @@
         "waiting_input": "En attente de saisie",
         "completed": "Terminée",
         "failed": "Échec",
+      "unconfirmed": "Nous n’avons pas pu vérifier si les mises à jour ont été déplacées.",
         "cancelled": "Annulée"
       },
       "lastRun": "Dernière exécution : {{status}} {{time}}",

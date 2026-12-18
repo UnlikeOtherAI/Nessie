@@ -112,7 +112,8 @@ export const conversationMoveNotice = (
     const key = error.code ? REFUSAL_KEYS[error.code] : undefined
     return { kind: 'refused', message: key ? t(key) : formErrorMessage(error, t('child.move.failed')) }
   }
-  return { kind: 'failed', message: formErrorMessage(error, t('child.move.failed')) }
+  // The server may have committed the move before the response was lost.
+  return { kind: 'failed', message: t('child.move.unconfirmed') }
 }
 
 /**

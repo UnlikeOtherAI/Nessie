@@ -508,6 +508,7 @@
         "waiting_input": "In attesa di input",
         "completed": "Completata",
         "failed": "Non riuscita",
+      "unconfirmed": "Non è stato possibile verificare se gli aggiornamenti sono stati spostati.",
         "cancelled": "Annullata"
       },
       "lastRun": "Ultima esecuzione: {{status}} {{time}}",

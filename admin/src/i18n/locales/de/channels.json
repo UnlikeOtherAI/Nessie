@@ -508,6 +508,7 @@
         "waiting_input": "Wartet auf Eingabe",
         "completed": "Abgeschlossen",
         "failed": "Fehlgeschlagen",
+      "unconfirmed": "Wir konnten nicht feststellen, ob die Updates verschoben wurden.",
         "cancelled": "Abgebrochen"
       },
       "lastRun": "Letzte Ausführung: {{status}} {{time}}",

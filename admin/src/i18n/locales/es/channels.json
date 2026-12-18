@@ -508,6 +508,7 @@
         "waiting_input": "Esperando entrada",
         "completed": "Completado",
         "failed": "Error",
+      "unconfirmed": "No pudimos confirmar si se movieron las actualizaciones.",
         "cancelled": "Cancelado"
       },
       "lastRun": "Última ejecución: {{status}} {{time}}",

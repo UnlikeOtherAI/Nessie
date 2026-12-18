@@ -510,6 +510,7 @@
         "waiting_input": "Čeká na vstup",
         "completed": "Dokončeno",
         "failed": "Selhalo",
+      "unconfirmed": "Nepodařilo se ověřit, zda se aktualizace přesunuly.",
         "cancelled": "Zrušeno"
       },
       "lastRun": "Poslední běh: {{status}} {{time}}",

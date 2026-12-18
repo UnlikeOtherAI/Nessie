@@ -508,6 +508,7 @@
         "waiting_input": "Waiting for input",
         "completed": "Completed",
         "failed": "Failed",
+      "unconfirmed": "We couldn’t confirm whether the updates moved.",
         "cancelled": "Cancelled"
       },
       "lastRun": "Last run: {{status}} {{time}}",
