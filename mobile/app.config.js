@@ -11,6 +11,7 @@ module.exports = ({ config }) => {
     ...config,
     plugins: [
       ...config.plugins,
+      './plugins/with-nessie-ui',
       './plugins/with-dictation-keyboard',
       './plugins/with-dictation-history',
       './plugins/with-computer-keyboard',

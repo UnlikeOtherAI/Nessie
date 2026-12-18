@@ -1,0 +1,279 @@
+import Foundation
+
+// Only the generation-scoped handoff in ChatSeeds is needed for these model checks.
+struct ChatTranscriptPage { let thread: String; let root: String? }
+struct ChatDirectory {}
+func L(_ key: String) -> String { "translated " + key }
+
+extension ChatValue {
+  func setting(_ key: String, _ value: ChatValue) -> ChatValue {
+    guard case .object(var object) = self else { fatalError("Not an object") }
+    object[key] = value
+    return .object(object)
+  }
+}
+
+let channel = UUID().uuidString
+let agentID = UUID().uuidString
+let thread = UUID().uuidString
+let destination = UUID().uuidString
+let room: ChatValue = .object([
+  "id": .string(channel), "type": .string("dm"), "viewerIsMember": .flag(true),
+  "teamId": .string("hidden-global-home"), "viewerCanPost": .flag(true),
+])
+let agent: ChatValue = .object(["id": .string(agentID), "homeChannelId": .string(channel)])
+let group = room.setting("isGroupDm", .flag(true))
+let personal = agent.setting("agentKind", .string("personal_assistant"))
+let assistant = ChatValue.object(["agent": personal, "channel": room])
+let otherAgent = agent.setting("id", .string(UUID().uuidString))
+let source = ChatValue.object(["kind": .string("project"), "projectId": .string(UUID().uuidString)])
+let record: ChatValue = .object([
+  "id": .string(thread), "channel": room, "agentId": .string(agentID), "source": source,
+  "isGeneral": .flag(false), "title": .string("New conversation"),
+])
+func direct(_ value: ChatValue) -> DirectConversation? {
+  DirectConversation(room: room, thread: thread, agent: agent, record: value)
+}
+guard let origin = direct(record) else { fatalError("missing direct conversation") }
+
+func identityAndTitles() {
+  func resolve(_ value: ChatValue, _ roster: [ChatValue], _ state: ChatValue = .null) -> ChatValue? {
+    ConversationRules.agent(in: value, roster: roster, assistant: state)
+  }
+  precondition(resolve(room, [agent]) == agent)
+  precondition(resolve(room, [agent, otherAgent]) == nil)
+  precondition(resolve(room, [personal], assistant) == personal)
+  precondition(resolve(room, [], assistant) == personal)
+  precondition(resolve(room, [personal]) == nil)
+  precondition(resolve(room, [otherAgent], assistant) == nil)
+  for value in [group, room.setting("type", .string("standard")), room.setting("viewerIsMember", .flag(false)),
+    room.setting("dmUserId", .string("someone"))] {
+    precondition(resolve(value, [agent]) == nil)
+  }
+
+  precondition(ConversationRules.title(record) == "New conversation")
+  precondition(ConversationRules.title(record.setting("titleIsDefault", .flag(true))) == L("New conversation"))
+  precondition(ConversationRules.title(record.setting("titleFrom", .string("projectName"))) == "New conversation")
+  let generated = record.setting("titleFrom", .string("sourceLabel"))
+  for (kind, label) in [
+    "schedule": "Scheduled updates", "event": "Event updates", "project": "Project work",
+    "workflow": "Workflow updates", "crm_watches": "Watched records",
+    "newsletter_subscribers": "Newsletter subscribers", "manual": "Manual trigger",
+  ] {
+    let value = generated.setting("source", source.setting("kind", .string(kind)))
+    precondition(ConversationRules.title(value) == L(label))
+  }
+  let future = generated.setting("source", source.setting("kind", .string("future")))
+  precondition(ConversationRules.title(future) == "New conversation")
+}
+
+func eligibility() {
+  precondition(origin.offersTickets && origin.offersMove)
+  precondition(direct(record.setting("source", .null))?.offersMove == false)
+  precondition(direct(record.setting("source", source.setting("projectId", .null)))?.offersTickets == false)
+  precondition(direct(record.setting("isGeneral", .flag(true))) == nil)
+  precondition(direct(record.setting("agentId", .string("wrong"))) == nil)
+  precondition(direct(record.setting("channel", .null)) == nil)
+  precondition(direct(record.setting("id", .string(destination))) == nil)
+  let path = "/channels/" + channel + "/threads/" + thread
+  let message = path + "?message=" + UUID().uuidString
+  precondition(origin.webPath("tickets", from: message) == path + "?tab=tickets")
+  precondition(origin.webPath("triggers", from: path) == path + "?tab=triggers")
+  precondition(origin.webPath("tickets", from: path + "?message=invalid") == nil)
+  precondition(origin.webPath("tickets", from: path + "?unexpected=true") == nil)
+  precondition(origin.webPath("tickets", from: "/channels/" + channel + "/threads/" + destination) == nil)
+  precondition(ChatPath.retainedKey(message) == path)
+  precondition(ChatPath.retainedKey(path + "?tab=triggers") == path)
+  precondition(ChatPath.retainedKey(path + "/info?section=agents") == path + "/info?section=agents")
+  precondition(!ChatPath.canOpenFromChannels(path + "?tab=tickets"))
+
+  let builtIn = agent.setting("systemManaged", .flag(true))
+  func access(_ value: ChatValue, admin: Bool = false, own: Bool = true) -> ConversationTriggerAccess {
+    ConversationTriggerAccess(agent: value, admin: admin, own: own, dashboard: false)
+  }
+  precondition(access(agent, admin: true).reader == .manager)
+  precondition(access(builtIn, admin: true).reader == nil && access(builtIn, admin: true).sources)
+  precondition(access(builtIn).reader == .dmPerson && access(builtIn).sources)
+  precondition(access(personal).reader == .personal && access(personal).emailSetup)
+  precondition(access(personal, admin: true).reader == .manager)
+  precondition(access(agent, own: false).reader == nil && !access(agent, own: false).sources)
+  precondition(!access(personal, own: false).emailSetup)
+  let trigger = ChatValue.object(["id": .string("live"), "targetThreadId": .string(thread)])
+  let live = ConversationTriggerAccess.live(
+    [trigger, trigger.setting("done", .flag(true)), trigger.setting("targetThreadId", .string(destination))],
+    thread: thread)
+  precondition(live == [trigger])
+  let represented = trigger.setting("threadId", .string(thread))
+  let extra = represented.setting("id", .string("source"))
+  let rows = ConversationTriggerAccess.other(
+    [represented, extra, extra, extra.setting("threadId", .string(destination))], thread: thread, live: live)
+  precondition(rows == [extra])
+}
+
+func ticketCard() {
+  let marker = ChatValue.object([
+    "schemaVersion": .number(1), "workId": .string(UUID().uuidString), "taskId": .string(UUID().uuidString),
+  ])
+  let card = ChatValue.object([
+    "role": .string("assistant"), "agentId": .string(agentID), "metadata": .object(["ticketWorkStarted": marker]),
+  ])
+  func allowed(_ message: ChatValue, in channel: ChatValue = room) -> Bool {
+    ConversationRules.deleteTicketCard(message, room: channel, agentID: agentID)
+  }
+  precondition(allowed(card))
+  precondition(!allowed(card, in: group))
+  precondition(!allowed(card, in: room.setting("viewerCanPost", .flag(false))))
+  precondition(!ConversationRules.deleteTicketCard(card, room: room, agentID: nil))
+  for key in ["rootMessageId", "role", "deletedAt", "agentId"] {
+    precondition(!allowed(card.setting(key, .string("wrong"))))
+  }
+  for invalid in [marker.setting("schemaVersion", .number(2)), marker.setting("extra", .flag(true)),
+    marker.setting("taskId", .string("bad")), marker.setting("workId", .null)] {
+    precondition(!allowed(card.setting("metadata", .object(["ticketWorkStarted": invalid]))))
+  }
+}
+
+func moving() {
+  let press = ConversationMove(origin)
+  precondition(ConversationMove.press(press, eligible: origin) == nil)
+  let failures: [Error] = [URLError(.timedOut), ChatFailure(message: "", status: 408),
+    ChatFailure(message: "", status: 429), ChatFailure(message: "", status: 503)]
+  for failure in failures {
+    var retry = press
+    retry.fail(failure)
+    precondition(retry.status == .failed(L("We couldn’t confirm whether the updates moved.")))
+    precondition(ConversationMove.press(retry, eligible: nil)?.requestID == press.requestID)
+  }
+  var refused = press
+  refused.fail(ChatFailure(message: "server", status: 409, code: "NOTHING_TO_MOVE"))
+  precondition(refused.status == .refused(L("Nothing reports into this conversation now.")))
+  precondition(ConversationMove.press(refused, eligible: nil) == nil)
+  precondition(ConversationMove.press(refused, eligible: origin)?.requestID != press.requestID)
+  refused.fail(ChatFailure(message: "server", status: 403))
+  precondition(refused.status == .refused(L("The updates were not moved.")))
+
+  let item = ChatValue.object([
+    "id": .string(UUID().uuidString), "threadId": .string(thread),
+    "reason": .string("skip_when_empty"), "kind": .string("schedule"),
+  ])
+  let response = ChatValue.object([
+    "channelId": .string(channel), "agentId": .string(agentID), "threadId": .string(destination),
+    "repeated": .flag(false), "keptBehind": .array([item]),
+  ])
+  var first = press
+  first.answer(response)
+  guard case .moved(let answer) = first.status, let kept = answer.kept else { fatalError("missing notice") }
+  precondition(answer.thread == destination && kept.from == thread && kept.items == [item])
+  var again = press
+  again.answer(response.setting("repeated", .flag(true)))
+  precondition(again.status == .moved(.init(thread: destination, kept: nil)))
+  again.answer(response.setting("channelId", .string("wrong")))
+  guard case .failed = again.status else { fatalError("different channel accepted") }
+  let store = ChatSeeds()
+  func key(user: String = "me", team: String = "A", generation: String = "1",
+           room: String = channel, id: String = destination) -> ConversationMove.Arrival {
+    .init(user: user, team: team, generation: generation, channel: room, thread: id)
+  }
+  store.carry(kept, to: key())
+  for address in [key(user: "other"), key(team: "B"), key(generation: "2"), key(room: "other"), key(id: thread)] {
+    precondition(store.take(address) == nil)
+  }
+  precondition(store.take(key()) == kept)
+  precondition(store.take(key()) == nil)
+  store.carry(kept, to: key())
+  store.clear("1")
+  precondition(store.take(key()) == nil)
+}
+
+func realtime() {
+  let event: ChatValue = .object(["threadId": .string(thread)])
+  for name in ["conversation.updated", "message.new", "message.reply", "message.reply.meta",
+    "message.updated", "message.deleted", "message.disclosure.changed", "thread.read"] {
+    precondition(ConversationRules.refresh(name, data: event, channel: channel))
+    precondition(ConversationRules.refresh(name, data: event, channel: channel, thread: thread))
+    precondition(!ConversationRules.refresh(name, data: event, channel: channel, thread: destination))
+    precondition(!ConversationRules.refresh(name, data: event.setting("channelId", .string("other")), channel: channel))
+  }
+  precondition(ConversationRules.refresh("realtime.gap", data: .null, channel: channel))
+}
+
+func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
+  .object(["data": .array(rows), "meta": .object([
+    "nextCursor": next.map(ChatValue.string) ?? .null, "hasMore": .flag(next != nil),
+  ])])
+}
+
+@MainActor func lists() async throws {
+  let bound = (0..<15).map { record.setting("id", .string(String($0))) }
+  let plain = record.setting("source", .null)
+  var pages = ConversationPages()
+  try pages.append(page([plain], next: "ignored"), part: .ongoing, channel: channel, agent: agentID)
+  precondition(pages.settled && pages.rows.isEmpty && pages.cursor == nil)
+  try pages.append(page(bound + [plain, bound[1]], next: "a"), part: .ongoing, channel: channel, agent: agentID)
+  precondition(pages.window(expanded: false, active: nil).count == 5)
+  precondition(pages.window(expanded: false, active: "7").count == 8)
+  precondition(pages.window(expanded: true, active: "7").count == 15)
+  precondition(!pages.fetchOnExpand(expanded: false, shown: 5))
+  precondition(pages.fetchOnExpand(expanded: false, shown: 15))
+  precondition(pages.fetchOnExpand(expanded: true, shown: 15))
+
+  let list = AgentConversationList()
+  let firstOwner = NSObject()
+  let nextOwner = NSObject()
+  func query(_ owner: NSObject, search: String = "a+b & c") -> AgentConversationList.Query {
+    .init(owner: ObjectIdentifier(owner), generation: "1", channel: channel, agent: agentID, search: search, split: true)
+  }
+  var paths: [String] = []
+  var fail = true
+  var cursor = "first"
+  let read: AgentConversationList.Read = { path in
+    paths.append(path)
+    precondition(ChatPath.query(path, "channelId") == channel)
+    precondition(ChatPath.query(path, "q") == "a+b & c")
+    if ChatPath.query(path, "bound") == "only" {
+      precondition(ChatPath.query(path, "limit") == "15")
+      if let after = ChatPath.query(path, "cursor") {
+        precondition(after == cursor)
+        return page([bound.last!, record.setting("id", .string("16"))])
+      }
+      return page(bound, next: cursor)
+    }
+    precondition(ChatPath.query(path, "bound") == "exclude")
+    if fail { throw URLError(.networkConnectionLost) }
+    return page([bound.first!, plain])
+  }
+  await list.start(query(firstOwner), read: read)
+  precondition(list.ongoing.rows == bound && list.chats.failed && !list.empty)
+  fail = false
+  await list.load(.chats, read: read)
+  precondition(list.chatRows == [plain] && !list.chats.failed)
+  list.expanded = true
+  await list.load(.ongoing, append: true, read: read)
+  precondition(list.ongoing.rows.count == 16 && list.ongoing.depth == 2)
+  cursor = "refreshed"
+  paths.removeAll()
+  await list.start(query(nextOwner), read: read)
+  precondition(paths.count == 3 && list.expanded && list.ongoing.rows.count == 16)
+  await list.start(query(nextOwner, search: "")) { _ in page([]) }
+  precondition(!list.expanded && list.empty)
+  await list.start(query(nextOwner, search: "other")) { path in
+    if ChatPath.query(path, "bound") == "only" { throw URLError(.timedOut) }
+    return page([])
+  }
+  precondition(!list.empty && list.ongoing.failed && list.chats.settled)
+  await list.load(.ongoing) { _ in page([]) }
+  precondition(list.empty)
+  list.stop()
+}
+
+identityAndTitles()
+eligibility()
+ticketCard()
+moving()
+realtime()
+Task { @MainActor in
+  do { try await lists() } catch { fatalError(error.localizedDescription) }
+  print("Agent conversations passed")
+  exit(0)
+}
+dispatchMain()

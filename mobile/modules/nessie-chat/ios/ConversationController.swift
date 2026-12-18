@@ -30,7 +30,29 @@ final class ConversationController: ObservableObject {
   @Published var renameDraft = ""
   /// Where a sheet that closes sends the person, once UIKit has finished dismissing it.
   var afterSheet: String?
-  let api: ChatAPI
+  private(set) var api: ChatAPI
+  private(set) var address: String
+  private(set) var disposed = false
+  var visible = false { didSet { if visible && !oldValue { checkArrival() } } }
+  var active = false { didSet { if active && !oldValue { checkArrival() } } }
+
+  // Finish UIKit's transition before a covered move is allowed to push its destination.
+  private func checkArrival() {
+    Task { [weak self] in self?.arrive() }
+  }
+  @Published var kept: ConversationMove.Kept?
+  @Published var move: ConversationMove? {
+    didSet { extras.moving = move?.busy == true }
+  }
+  @Published var revision = 0
+  var refreshDirectory: () -> Void = {}
+  var pendingRefresh: Task<Void, Never>?
+  var pendingDirectory = false
+  var moving: Task<Void, Never>?
+  @Published private(set) var recordResolved = false
+  private var recordSerial = 0
+  private var loadSerial = 0
+  private var initialTitle = ""
   var identity: () -> ChatPageIdentity = { ChatPageIdentity(path: "", directory: nil) }
   var navigate: (String) -> Void = { _ in }
   var openWeb: () -> Void = {}
@@ -38,28 +60,77 @@ final class ConversationController: ObservableObject {
   var channelChanged: (ChatValue) -> Void = { _ in }
   private var loadedKey = ""
 
-  init(api: ChatAPI) { self.api = api }
+  init(api: ChatAPI) {
+    self.api = api
+    address = api.path
+  }
+
+  func bind(_ next: ChatAPI, path: String) {
+    guard !disposed, next !== api || path != address else { return }
+    let changed = next !== api || ChatPath.pathname(address) != ChatPath.pathname(path)
+    api = next
+    address = path
+    loadSerial += 1
+    recordSerial += 1
+    pendingRefresh?.cancel()
+    pendingRefresh = nil
+    pendingDirectory = false
+    if changed {
+      moving?.cancel()
+      move = nil
+      kept = nil
+      extras = ConversationExtras()
+      recordResolved = false
+      prompt = nil
+      sheet = nil
+    }
+  }
+
+  func dispose() {
+    disposed = true
+    visible = false
+    pendingRefresh?.cancel()
+    moving?.cancel()
+    move = nil
+    kept = nil
+    identity = { ChatPageIdentity(path: "", directory: nil) }
+    navigate = { _ in }
+    openWeb = {}
+    toggleStar = {}
+    channelChanged = { _ in }
+    refreshDirectory = {}
+  }
+
+  func current(_ origin: ChatAPI, _ path: String) -> Bool {
+    !disposed && api === origin && api.isActive && address == path && api.path == path && identity().path == path
+  }
 
   private func read(_ path: String) async -> ChatValue? { try? await api.get(path) }
 
   /// Reads what the header needs beyond the directory. Each read stands alone: one that fails
   /// leaves its control out rather than the whole header.
   func load() async {
-    guard let context = identity().conversationContext else { return }
-    let key = context.channel.id + "/" + context.thread
+    guard let context = identity().conversationContext, current(api, address) else { return }
+    let key = context.channel.id + "/" + context.thread + "/" + (context.directAgent?.id ?? "")
+    loadSerial += 1
+    let serial = loadSerial
+    let origin = api
+    let path = address
     if key != loadedKey {
       loadedKey = key
+      dismissMove()
+      kept = nil
+      recordResolved = false
       extras = ConversationExtras()
     }
-    async let record = readConversation(context)
+    async let record: Void = refreshRecord()
     async let people = readMemberCount(context)
     async let reminders = readReminders(context)
     async let voice = readVoice(context)
     async let call = readCall(context)
-    let (nextRecord, nextPeople, nextReminders, nextVoice, nextCall) = await (record, people, reminders, voice, call)
-    guard !Task.isCancelled, key == loadedKey else { return }
+    let (_, nextPeople, nextReminders, nextVoice, nextCall) = await (record, people, reminders, voice, call)
+    guard !Task.isCancelled, serial == loadSerial, current(origin, path) else { return }
     var next = extras
-    next.conversation = nextRecord
     next.memberCount = nextPeople
     next.hasReminders = nextReminders
     next.voiceAvailable = nextVoice
@@ -67,9 +138,24 @@ final class ConversationController: ObservableObject {
     extras = next
   }
 
-  private func readConversation(_ context: ConversationContext) async -> ChatValue? {
-    guard !context.thread.isEmpty, context.thread != context.channel["defaultThreadId"].text else { return nil }
-    return await read("/api/v1/agents/threads/" + context.thread + "/conversation")
+  func refreshRecord() async {
+    guard let context = identity().conversationContext, current(api, address),
+      !context.thread.isEmpty, context.thread != context.channel["defaultThreadId"].text else { return }
+    recordSerial += 1
+    let serial = recordSerial
+    let origin = api
+    let path = address
+    let record = await read("/api/v1/agents/threads/" + context.thread + "/conversation")
+    guard !Task.isCancelled, serial == recordSerial, current(origin, path),
+      identity().conversationContext?.directAgent?.id == context.directAgent?.id else { return }
+    recordResolved = true
+    if let record, record.id == context.thread, record["channel"].id == context.channel.id,
+      context.directAgent.map({ $0.id == record["agentId"].text }) ?? true {
+      extras.conversation = record
+      arrive()
+    } else {
+      extras.conversation = nil
+    }
   }
 
   private func readMemberCount(_ context: ConversationContext) async -> Int? {
@@ -107,9 +193,11 @@ final class ConversationController: ObservableObject {
     case .reminders: sheet = .reminders
     case .people: sheet = .people
     case .agent: sheet = .agent
+    case .moveUpdates: moveUpdates()
     case .rename:
-      let record = extras.conversation
-      renameDraft = record?["titleIsDefault"].yes == true ? "" : record?["title"].text ?? ""
+      guard let record = extras.conversation else { return }
+      initialTitle = ConversationRules.title(record)
+      renameDraft = initialTitle
       prompt = .rename
     case .leave: prompt = .leave
     case .archive:
@@ -181,9 +269,13 @@ final class ConversationController: ObservableObject {
 
   private func rename(_ context: ConversationContext) async throws {
     let title = renameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !title.isEmpty, title.count <= 80, title != extras.conversation?["title"].text else { return }
+    guard !title.isEmpty, title.count <= 80, title != initialTitle.trimmingCharacters(in: .whitespacesAndNewlines),
+      let existing = extras.conversation, title != ConversationRules.title(existing), context.canRename(extras)
+    else { return }
+    let origin = api
+    let path = address
     try await api.get("/api/v1/agents/threads/" + context.thread, "PATCH", ["title": title])
-    if let record = await read("/api/v1/agents/threads/" + context.thread + "/conversation") { extras.conversation = record }
+    if current(origin, path) { await refreshRecord() }
   }
 
   private func call(_ context: ConversationContext) async throws {

@@ -177,7 +177,7 @@ extension PhoneStackHost {
       else { return }
       if let index = screens.lastIndex(where: {
         guard let chat = $0 as? ChatScreenController else { return false }
-        return chat.ledgerKey == route.key || samePage(chat.path, route.address)
+        return chat.api.drafts === api.drafts && samePage(chat.path, route.address)
       }), let chat = screens[index] as? ChatScreenController {
         chat.bind(api, ledgerKey: route.key)
         if phoneClientsColumn != nil, floor { show([chat], animated: false) }
@@ -189,7 +189,8 @@ extension PhoneStackHost {
       ) { [weak self] screen, id, value in self?.conversation(screen, id, value) }
       if floor || screens.isEmpty {
         show([chat], animated: false, fade: true)
-      } else if let top = screens.last as? WebScreenController, samePage(top.address, route.address) {
+      } else if let top = screens.last as? WebScreenController, top.ledgerKey == route.key,
+        samePage(top.address, route.address) {
         // The same conversation, handed from the page to the app: it changes in place.
         show(Array(screens.dropLast()) + [chat], animated: false, fade: true)
       } else {
@@ -208,7 +209,12 @@ extension PhoneStackHost {
       }
       return
     }
-    guard floor else {
+    // A tab opened in the hosted presenter is a new history entry even at iPad floor depth.
+    let pushedSection = ChatPath.query(route.address, "tab") != nil && screens.contains { screen in
+      guard let chat = screen as? ChatScreenController, chat.api.generation == route.generation else { return false }
+      return chat.ledgerKey != route.key && samePage(chat.path, route.address)
+    }
+    guard floor && !pushedSection else {
       // A page that sits deeper goes over what is there, as on an iPhone.
       reconcileWeb(route)
       return
@@ -284,6 +290,7 @@ extension PhoneStackHost {
   /// What a conversation asks of its host. One the page admitted is the page's to answer;
   /// one the home opened stays native until it needs a screen that is not.
   func conversation(_ screen: ChatScreenController?, _ id: String, _ value: String) {
+    if let screen, !screen.api.isActive { return }
     if let screen, !screen.homeOwned {
       send(screen.api.owner, id, value, nil)
       return
