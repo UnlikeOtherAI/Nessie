@@ -62,7 +62,8 @@ type Allowed = Extract<HumanAuthorityDecision, { status: 'allowed' }>
 const copyAllowed = (value: Allowed): Allowed => ({ status: 'allowed',
   recheckBy: value.recheckBy ? new Date(value.recheckBy.getTime()) : null,
   entitlements: value.entitlements.kind === 'uoa' ? { ...value.entitlements,
-    teamIds: [...value.entitlements.teamIds], teamRoles: { ...value.entitlements.teamRoles } }
+    teamIds: [...value.entitlements.teamIds], teamRoles: { ...value.entitlements.teamRoles },
+    ...(value.entitlements.guestStandings ? { guestStandings: { ...value.entitlements.guestStandings } } : {}) }
     : { ...value.entitlements },
 })
 /** Roles that enter a team: `guest` is there only once its memberships are set up (`setUpGuestTeams`). */
@@ -75,10 +76,12 @@ const ADMITTED_ROLES: readonly string[] = ['owner', 'admin', 'member', 'guest']
 const guestStillSetUp = async (
   db: Pick<HumanAuthorityAdmissionDb, 'team'>, scope: HumanAuthorityScope, held: Allowed,
 ): Promise<boolean> => {
-  if (held.entitlements.kind !== 'uoa'
-    || !isUoaGuestRole(held.entitlements.teamRoles[scope.uoaIdentity?.teamId ?? ''])) return true
-  return await db.team.count({ where: { id: scope.teamId,
-    guestSetups: { some: { userId: scope.userId, standingId: { not: null } } } } }) > 0
+  const externalTeamId = scope.uoaIdentity?.teamId
+  if (held.entitlements.kind !== 'uoa' || !externalTeamId
+    || !isUoaGuestRole(held.entitlements.teamRoles[externalTeamId])) return true
+  const standingId = held.entitlements.guestStandings?.[externalTeamId]
+  return Boolean(standingId && await db.team.count({ where: { id: scope.teamId,
+    guestSetups: { some: { userId: scope.userId, standingId } } } }) > 0)
 }
 
 type LockedCustody = { kind: string; allTeams: boolean; id: string; subject: string;

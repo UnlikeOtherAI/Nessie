@@ -24,8 +24,9 @@ export const admitsUoaSelectedTeam = async (
   if (!team?.externalTeamId || !authorization.externalTeamIds.includes(team.externalTeamId)) return false
   const role = authorization.teamRoles?.[team.externalTeamId]
   if (isFullUoaRole(role)) return true
-  return isUoaGuestRole(role) && await prisma.team.count({
+  const standingId = authorization.guest?.standingId
+  return isUoaGuestRole(role) && !!standingId && await prisma.team.count({
     where: { id: input.teamId, guestSetups: { some: { userId: input.userId,
-      standingId: authorization.guest?.standingId ?? { not: null } } } },
+      standingId } } },
   }) > 0
 }

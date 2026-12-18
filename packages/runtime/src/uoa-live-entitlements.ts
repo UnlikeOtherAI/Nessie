@@ -26,6 +26,7 @@ export type LiveEntitlements =
     organizationRole: string
     teamIds: readonly string[]
     teamRoles: Readonly<Record<string, string>>
+    guestStandings?: Readonly<Record<string, string>>
     userId: string
   }
   | { kind: 'denied' }
@@ -160,17 +161,19 @@ const setUpGuestTeams = async (
   externalOrgId: string,
   externalTeamIds: readonly string[],
   payload: unknown,
-): Promise<Array<{ id: string; externalTeamId: string }>> => {
+): Promise<Array<{ id: string; externalTeamId: string; standingId: string }>> => {
   const teams = await Promise.all(externalTeamIds.map(async (externalTeamId) => {
     const guest = readUoaGuestStanding(payload, externalOrgId, externalTeamId)
-    const team = guest && await prisma.team.findFirst({
+    if (!guest) return []
+    const { standingId } = guest.standing
+    const team = await prisma.team.findFirst({
       where: {
         externalOrgId, externalTeamId, project: { organizationId: input.organizationId }, systemManaged: false,
-        guestSetups: { some: { userId: input.userId, standingId: guest.standing.standingId } },
+        guestSetups: { some: { userId: input.userId, standingId } },
       },
       select: { id: true },
     })
-    return team ? [{ id: team.id, externalTeamId }] : []
+    return team ? [{ id: team.id, externalTeamId, standingId }] : []
   }))
   return teams.flat()
 }
@@ -269,6 +272,9 @@ const resolveLiveEntitlementsInternal = async (
         ...(organizationMember ? memberTeamRoles : {}),
         ...Object.fromEntries(guestTeams.map(team => [team.externalTeamId, UOA_GUEST_ROLE])),
       },
+      ...(guestTeams.length > 0
+        ? { guestStandings: Object.fromEntries(guestTeams.map(team => [team.externalTeamId, team.standingId])) }
+        : {}),
       teamIds: [
         ...(organizationMember ? await localTeamIds(
           prisma, input.organizationId, organization.externalOrgId, memberTeamIds,

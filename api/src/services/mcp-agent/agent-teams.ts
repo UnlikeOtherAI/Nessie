@@ -121,7 +121,7 @@ const grantAuthorization = async (
   }
   // The renewal already admitted exactly this team (readDelegatedCredentialAuthority checks it).
   return { status: 'allowed', role: authority.role, teamRoles: authority.teamRoles,
-    externalTeamIds: [input.identity.teamId] }
+    externalTeamIds: [input.identity.teamId], ...(authority.guest ? { guest: authority.guest } : {}) }
 }
 
 export const readAgentTeamState = async (

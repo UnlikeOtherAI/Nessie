@@ -6,5 +6,6 @@
     "Guests can search their projects, work on documents and tables, and use direct messages, calls, alerts and their Personal Assistant.",
     "A Guest label shows beside a guest's name in messages, mentions and the people list.",
     "Team admins can invite a guest from a project's Settings › People."
-  ]
+  ],
+  "pullRequest": 156
 }
