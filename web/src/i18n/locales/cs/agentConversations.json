@@ -113,18 +113,18 @@
       "Některé rutiny fungují dál jako dřív: webhook nastavený na <strong>Nedůvěryhodný vstup</strong>, událost, která otevírá vlákno pro každý příspěvek, úkol nebo jiný předmět, a plán, který píše, jen když má jeho konverzace něco nového.",
       "Konverzace se objeví v oddílu <strong>Probíhající</strong>, jakmile rutina poprvé něco napíše. Běh, který nic nenapíše, ji nepřidá ani neposune výš.",
       "<strong>Probíhající</strong> ukazuje pět naposledy aktivních konverzací, každou se značkou toho, co do ní píše, a konverzaci, kterou máte otevřenou, nechává na očích. <strong>Zobrazit další</strong> ukáže starší.",
-      "Pokud jste rutinu nastavili sami, konverzace nese její název. Jinak, a u e-mailových spouštěčů vždy, je pojmenovaná podle druhu zpráv, například <strong>Plánované zprávy</strong>. Můžete ji přejmenovat.",
-      "Řekněte „piš to sem“ a rutina zůstane v chatu, kde jste o ni požádali; ten chat se pak zobrazí v oddílu <strong>Probíhající</strong>. Když o to požádáte v hlavní konverzaci agenta, rutina zůstane tam. Jednorázová připomínka se vrátí do chatu, kde jste o ni požádali.",
+      "Pokud jste rutinu nastavili sami, konverzace nese její název. Jinak, a u pravidel nastavených v e-mailovém nastavení schránky vždy, je pojmenovaná podle druhu zpráv, například <strong>Plánované zprávy</strong>. Můžete ji přejmenovat.",
+      "Řekněte „piš to sem“ a rutina zůstane v chatu, kde jste o ni požádali; ten chat se pak zobrazí v oddílu <strong>Probíhající</strong>. Když to řeknete v hlavní konverzaci agenta, rutina zůstane tam a hlavní konverzace se v oddílu <strong>Probíhající</strong> nezobrazí. Jednorázová připomínka se vrátí do chatu, kde jste o ni požádali.",
       "Stejně fungují workflow, sledované záznamy v CRM a upozornění na odběratele newsletteru: jedna konverzace pro každé workflow, jedna pro všechny sledované záznamy a jedna pro odběratele newsletteru.",
-      "Otevřete kteroukoli konverzaci s agentem kromě jeho hlavní konverzace a zvolte <strong>Spouštěče</strong>, abyste viděli, co do ní píše. Spouštěče, které jste nastavili, si přečtete; měnit je na této kartě může jen vlastník nebo správce organizace. Chcete-li některý svůj spouštěč změnit nebo zastavit, požádejte o to agenta. Všechno ostatní, co do konverzace píše, je v seznamu <strong>Sem také posílá</strong>; co nesmíte číst, je tam jen podle druhu.",
-      "V aplikacích pro telefon jsou tyto konverzace v seznamu spolu s vašimi chaty, nejnovější nahoře, a kartu <strong>Spouštěče</strong> mají jen vlastníci a správci."
+      "Otevřete kteroukoli konverzaci s agentem kromě jeho hlavní konverzace a zvolte <strong>Spouštěče</strong>, abyste viděli, co do ní píše. Spouštěče, které jste nastavili, si přečtete; měnit je na této kartě může jen vlastník nebo správce organizace. Chcete-li změnit nebo zastavit plán, o který jste agenta požádali, požádejte o to agenta. Všechno ostatní, co do konverzace píše, je v seznamu <strong>Sem také posílá</strong>; co nesmíte číst, je tam jen podle druhu.",
+      "V aplikacích pro telefon jsou tyto konverzace v seznamu spolu s vašimi chaty, nejnovější nahoře, a kartu <strong>Spouštěče</strong> mají jen vlastníci a správci organizace."
     ]
   },
   "moveUpdates": {
     "title": "Přesunout zprávy do jiné konverzace",
     "steps": [
       "Otevřete konverzaci, do které zprávy chodí.",
-      "V nabídce v záhlaví konverzace zvolte <strong>Přesunout aktualizace do nové konverzace</strong>. Přesune se všechno, co do této konverzace píše. Stejná akce je na kartě <strong>Spouštěče</strong> vedle seznamu toho, co do konverzace píše.",
+      "V nabídce v záhlaví konverzace zvolte <strong>Přesunout aktualizace do nové konverzace</strong>. Přesune se všechno, co do této konverzace píše, kromě plánu, který píše jen tehdy, když je v konverzaci něco nového. Stejná akce je na kartě <strong>Spouštěče</strong> vedle seznamu toho, co do konverzace píše.",
       "Nessie otevře novou konverzaci. Začíná poznámkou s odkazem na tu starou a další zpráva už přijde do ní."
     ],
     "notes": [
@@ -144,7 +144,7 @@
       "Chcete-li odpovědět, napište pod kartu jednu zprávu. Pokud je určená pro práci na úkolu, agent ji doslovně předá do vlákna práce na úkolu, kde si ji přečtou lidé, kteří toto vlákno mohou otevřít. Přílohy se nepřenášejí: soubory přidejte k úkolu.",
       "Potřebujete oprávnění upravovat nástěnku úkolu. Pokud jste poslali víc zpráv, agent vás může požádat, abyste odpověď zopakovali v jedné zprávě, nebo abyste ji napsali k úkolu. Pokud práce skončila nebo agent vaši odpověď předat nemůže, napište ji k úkolu. Program připojený přes MCP, který píše vaším jménem, odpověď předat nemůže.",
       "Chcete-li, aby novinky k úkolu přestaly chodit do vaší konverzace, smažte jeho kartu ve webové aplikaci. Samotná práce pokračuje.",
-      "Když se úkol přesune do projektu, který nemůžete otevřít, jeho název se přestane zobrazovat. Napíše se jen konec práce, a to jako „tiket, který se přesunul do jiného projektu“.",
+      "Když se úkol přesune do projektu, který nemůžete otevřít, jeho název se přestane zobrazovat. Napíše se jen konec práce, a to jako úkol, který se přesunul do jiného projektu.",
       "Konverzace projektu má kartu <strong>Tikety</strong> s prací agenta na tomto projektu. Je ve webové aplikaci; aplikace pro telefon ji zatím nemají.",
       "Po přesunu zpráv projektu dostane rozběhnutá práce se svou další novinkou novou kartu v nové konverzaci."
     ]

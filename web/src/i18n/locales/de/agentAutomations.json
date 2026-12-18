@@ -4,9 +4,9 @@
     "title": "So finden Sie ihn",
     "items": [
       "<strong>Fragen Sie in der Unterhaltung.</strong> Sagen Sie einem Agenten, was er wann tun soll – „jeden Montag um 8:00 Uhr die Tickets der letzten Woche zusammenfassen“ –, und er legt den Zeitplan selbst an.",
-      "Seite eines Agenten → <strong>Auslöser</strong>: alles, was diesen Agenten weckt; einmalige Zeitpläne, die bereits gelaufen sind, stehen unter <strong>Erledigt</strong>. <strong>… um einen neuen Zeitplan bitten</strong> öffnet Ihre Unterhaltung mit dem Agenten, der den Zeitplan selbst einrichten kann; <strong>Auslöser selbst hinzufügen</strong> öffnet das Formular für jede Art von Auslöser.",
+      "Seite eines Agenten → <strong>Auslöser</strong>: was diesen Agenten weckt. Ein Organisationsinhaber oder Administrator sieht alles; alle anderen sehen die Auslöser, die sie in ihren eigenen Gesprächen mit ihm eingerichtet haben. Einmalige Zeitpläne, die bereits gelaufen sind, stehen unter <strong>Erledigt</strong>. <strong>… um einen neuen Zeitplan bitten</strong> öffnet Ihre Unterhaltung mit dem Agenten, der den Zeitplan selbst einrichten kann. Ein Organisationsinhaber oder Administrator hat außerdem <strong>Auslöser selbst hinzufügen</strong>, das das Formular für jede Art von Auslöser öffnet.",
       "<strong>Admin</strong> → <strong>Automatisierungen</strong> → <strong>Zeitpläne und Auslöser</strong> — die Auslöser, auf die Sie Zugriff haben, filterbar nach Agent, Projekt, Typ und Status.",
-      "Eine Unterhaltung mit Ihrem Assistenten (<strong>Persönlicher Assistent</strong>) außer seiner Hauptunterhaltung → <strong>Auslöser</strong>: die Auslöser, die Sie für Ihren eigenen Assistenten eingerichtet haben. Nur Sie sehen sie.",
+      "Eine Unterhaltung mit Ihrem Assistenten (<strong>Persönlicher Assistent</strong>) außer seiner Hauptunterhaltung → <strong>Auslöser</strong>: die Auslöser, die Sie eingerichtet haben und die dort posten. Nur Sie sehen sie.",
       "Wenn nur Sie und ein Agent beteiligt sind, öffnen Sie eine beliebige Unterhaltung außer seiner Hauptunterhaltung und wählen Sie <strong>Auslöser</strong>, um die Auslöser zu sehen, die dort posten. Alles andere, was dort postet, steht unter <strong>Postet auch hier</strong>.",
       "Öffnen Sie in einem Kanal <strong>Details</strong> → <strong>Automatisierungen</strong>, um zu sehen, was für diesen Kanal eingerichtet ist.",
       "Die Spalteneinstellungen eines Projekt-Boards, ein Dokumentordner und die E-Mail-Einstellungen eines Postfachs bieten die Auslöser an, die dorthin gehören: Ticketänderung, Dokumentänderung und eingegangene E-Mail."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Einen Agenten planen",
     "steps": [
-      "Öffnen Sie die Seite des Agenten → <strong>Auslöser</strong> → <strong>Auslöser selbst hinzufügen</strong>. Damit der Agent ihn stattdessen einrichtet, siehe unten <strong>Zeitplan aus einer Unterhaltung</strong>.",
+      "Ein Organisationsinhaber oder Administrator öffnet die Seite des Agenten → <strong>Auslöser</strong> → <strong>Auslöser selbst hinzufügen</strong>. Jede Person kann ihn stattdessen vom Agenten einrichten lassen: siehe unten <strong>Zeitplan aus einer Unterhaltung</strong>.",
       "Geben Sie unter <strong>Name des Auslösers</strong> einen Namen ein, etwa „Prüfung der Morgenlieferungen“, und wählen Sie unter <strong>Auslösertyp</strong> den Eintrag <strong>Zeitplan</strong>.",
       "Prüfen Sie den Namen des Agenten oben im Formular und wählen Sie den <strong>Kanal</strong>, in den er schreibt.",
       "Wählen Sie unter <strong>Zeitplanmodus</strong> <strong>Einmalig</strong> und eine Zeit unter <strong>Ausführen um</strong> oder <strong>Cron</strong> für einen wiederkehrenden Plan.",
@@ -129,8 +129,8 @@
     "title": "Gut zu wissen",
     "items": [
       "Ein geplanter Lauf meldet nur Auffälligkeiten. Gibt es nichts Neues, kann der Agent beenden, ohne etwas zu schreiben.",
-      "Auslöser für Ihren Persönlichen Assistenten gehören nur Ihnen und schreiben ausschließlich in Ihre eigene Unterhaltung mit ihm.",
-      "Die Seite eines Auslösers verlinkt unter <strong>Ziel</strong> die Unterhaltung, in die er postet, sofern Sie sie öffnen können. Steht diese Unterhaltung unter <strong>Laufend</strong>, nutzen Sie in ihrem Menü <strong>Updates in eine neue Unterhaltung verschieben</strong>; um eine einzelne Routine oder eine einmalige Erinnerung zu verschieben, sagen Sie es dem Agenten. Siehe <conversations>mit einem Agenten arbeiten</conversations>.",
+      "Auslöser für Ihren Persönlichen Assistenten gehören nur Ihnen. Sie schreiben in Ihre eigene Unterhaltung mit ihm, außer einer wörtlichen Nachricht, die Sie ihn für einen Kanal planen lassen, in dem Sie Mitglied sind.",
+      "Die Seite eines Auslösers verlinkt unter <strong>Ziel</strong> die Unterhaltung, in die er postet, außer es ist die Hauptunterhaltung des Agenten oder eine, die Sie nicht öffnen können. Steht diese Unterhaltung unter <strong>Laufend</strong>, nutzen Sie in ihrem Menü <strong>Updates in eine neue Unterhaltung verschieben</strong>; um eine einzelne Routine oder eine einmalige Erinnerung zu verschieben, sagen Sie es dem Agenten. Siehe <conversations>mit einem Agenten arbeiten</conversations>.",
       "Außer Ihrem Persönlichen Assistenten nehmen eingebaute Agenten keine Auslöser über das Formular an. Sie können einen eingebauten Agenten aber in der Unterhaltung bitten, Arbeit einzuplanen: Bitten Sie zum Beispiel den Dashboard-Designer, ein Dashboard nach Zeitplan zu aktualisieren. Für einen Webhook, ein Ereignis oder eine andere Art von Auslöser nutzen Sie Ihren Persönlichen Assistenten oder einen Ihrer eigenen Agenten.",
       "Workflows und Stapelaufträge stehen neben den Auslösern unter <strong>Admin</strong> → <strong>Automatisierungen</strong>. Führen Sie den Workflow im Editor aus, um die Beispielausgaben der Schritte für das ausgewählte Team zu aktualisieren. Öffnen Sie einen Stapelauftrag in dem Team, in dem Sie ihn erstellt haben. Der Workflow-Katalog zählt die Installationen, die Sie im ausgewählten Team sehen können.",
       "Erreicht ein Workflow einen blockierten Schritt, wartet er. Ein Administrator kann den Lauf öffnen und den Schritt freigeben oder überspringen. Wird der Lauf abgebrochen, starten ausstehende Schritte nicht mehr.",

@@ -113,18 +113,18 @@
       "Néhány rutin úgy működik tovább, mint eddig: a <strong>Nem megbízható bemenet</strong> módra állított webhook, az az esemény, amely minden bejegyzéshez, jegyhez vagy más tárgyhoz külön szálat nyit, és az az ütemezés, amely csak akkor ír, ha a beszélgetésében van valami új.",
       "A beszélgetés akkor jelenik meg az <strong>Folyamatban</strong> alatt, amikor a rutin először mond valamit. Egy futás, amely nem tesz közzé semmit, nem adja hozzá és nem viszi feljebb.",
       "A <strong>Folyamatban</strong> az öt legutóbb aktív beszélgetést mutatja, mindegyiket azzal a jellel, ami oda ír, és szem előtt tartja azt, amelyik meg van nyitva. A <strong>Továbbiak</strong> a régebbieket mutatja.",
-      "Ha a rutint te állítod be, a beszélgetés a nevét viseli. Különben, az e-mail triggereknél is, a frissítések fajtájáról kap nevet, például <strong>Ütemezett frissítések</strong>. Átnevezheted.",
-      "Mondd, hogy „ide írd”, ha azt szeretnéd, hogy egy rutin abban a csevegésben maradjon, ahol kérted; az a csevegés ekkor a <strong>Folyamatban</strong> alatt jelenik meg. Ha az ügynök főbeszélgetésében kéred, a rutin ott marad. Az egyszeri emlékeztető abba a csevegésbe tér vissza, ahol kérted.",
+      "Ha a rutint te állítod be, a beszélgetés a nevét viseli. Különben, és egy postafiók e-mail-beállításaiban megadott szabályoknál is, a frissítések fajtájáról kap nevet, például <strong>Ütemezett frissítések</strong>. Átnevezheted.",
+      "Mondd, hogy „ide írd”, ha azt szeretnéd, hogy egy rutin abban a csevegésben maradjon, ahol kérted; az a csevegés ekkor a <strong>Folyamatban</strong> alatt jelenik meg. Ha az ügynök főbeszélgetésében mondod, a rutin ott marad, és a főbeszélgetés nem jelenik meg a <strong>Folyamatban</strong> alatt. Az egyszeri emlékeztető abba a csevegésbe tér vissza, ahol kérted.",
       "A munkafolyamatok, a követett CRM-rekordok és a hírlevél-feliratkozókról szóló értesítések ugyanígy működnek: munkafolyamatonként egy beszélgetés, egy az összes követett rekordnak és egy a hírlevél-feliratkozóknak.",
-      "Nyisd meg az ügynökkel folytatott bármelyik beszélgetést a főbeszélgetésén kívül, és válaszd a <strong>Triggerek</strong> lapot, hogy lásd, mi ír oda. A magad beállította triggereket olvashatod; ezen a lapon csak a szervezet tulajdonosa vagy adminisztrátora módosíthatja őket. Ha a saját triggereid közül egyet módosítanál vagy leállítanál, kérd meg az ügynököt. Minden más, ami oda ír, az <strong>Ide is ír</strong> alatt szerepel, csak a fajtájával, ha nem olvashatod.",
-      "A telefonos alkalmazásokban ezek a beszélgetések a csevegéseiddel együtt jelennek meg, a legújabb elöl, a <strong>Triggerek</strong> lap pedig csak tulajdonosoknak és adminisztrátoroknak szól."
+      "Nyisd meg az ügynökkel folytatott bármelyik beszélgetést a főbeszélgetésén kívül, és válaszd a <strong>Triggerek</strong> lapot, hogy lásd, mi ír oda. A magad beállította triggereket olvashatod; ezen a lapon csak a szervezet tulajdonosa vagy adminisztrátora módosíthatja őket. Ha egy ütemezést, amelyet az ügynöktől kértél, módosítanál vagy leállítanál, kérd meg az ügynököt. Minden más, ami oda ír, az <strong>Ide is ír</strong> alatt szerepel, csak a fajtájával, ha nem olvashatod.",
+      "A telefonos alkalmazásokban ezek a beszélgetések a csevegéseiddel együtt jelennek meg, a legújabb elöl, a <strong>Triggerek</strong> lap pedig csak a szervezet tulajdonosainak és adminisztrátorainak szól."
     ]
   },
   "moveUpdates": {
     "title": "Frissítések áthelyezése másik beszélgetésbe",
     "steps": [
       "Nyisd meg a beszélgetést, ahová a frissítések érkeznek.",
-      "A beszélgetés fejlécének menüjében válaszd a <strong>Frissítések áthelyezése új beszélgetésbe</strong> lehetőséget. Ez mindent áthelyez, ami ebbe a beszélgetésbe ír. Ugyanez a művelet a <strong>Triggerek</strong> lapon is megvan, a lista mellett, amely megmutatja, mi ír oda.",
+      "A beszélgetés fejlécének menüjében válaszd a <strong>Frissítések áthelyezése új beszélgetésbe</strong> lehetőséget. Ez mindent áthelyez, ami ebbe a beszélgetésbe ír, kivéve azt az ütemezést, amely csak akkor ír, ha a beszélgetésben van valami új. Ugyanez a művelet a <strong>Triggerek</strong> lapon is megvan, a lista mellett, amely megmutatja, mi ír oda.",
       "A Nessie megnyitja az új beszélgetést. Ez egy megjegyzéssel kezdődik, amely a régire mutat, és a következő frissítés már ide érkezik."
     ],
     "notes": [

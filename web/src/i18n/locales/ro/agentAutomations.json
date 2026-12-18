@@ -4,9 +4,9 @@
     "title": "Unde îl găsiți",
     "items": [
       "<strong>Întrebați în conversație.</strong> Spuneți unui agent ce să facă și când — „în fiecare luni la 8:00, rezumă tichetele săptămânii trecute” — iar el salvează singur programul.",
-      "Pagina unui agent → <strong>Declanșatoare</strong>: tot ce îl trezește pe acest agent, cu programările unice care au rulat deja, listate sub <strong>Gata</strong>. <strong>Întreabă … pentru un program nou</strong> deschide conversația dvs. cu agentul, care poate configura singur un program; <strong>Adaugă singur un declanșator</strong> deschide formularul pentru orice tip de declanșator.",
+      "Pagina unui agent → <strong>Declanșatoare</strong>: ce îl trezește pe acest agent. Un proprietar sau administrator al organizației vede tot; oricine altcineva vede declanșatoarele pe care le-a configurat în propriile conversații cu agentul. Programările unice care au rulat deja sunt listate sub <strong>Gata</strong>. <strong>Întreabă … pentru un program nou</strong> deschide conversația dvs. cu agentul, care poate configura singur un program. Un proprietar sau administrator al organizației are și <strong>Adaugă singur un declanșator</strong>, care deschide formularul pentru orice tip de declanșator.",
       "<strong>Admin</strong> → <strong>Automatizări</strong> → <strong>Programe și declanșatoare</strong> — declanșatoarele la care aveți acces, cu filtre după agent, proiect, tip și stare.",
-      "O conversație cu <strong>Asistentul personal</strong>, alta decât cea principală → <strong>Declanșatoare</strong>: declanșatoarele pe care le-ați configurat pentru asistentul dvs. personal. Le vedeți doar dumneavoastră.",
+      "O conversație cu <strong>Asistentul personal</strong>, alta decât cea principală → <strong>Declanșatoare</strong>: declanșatoarele configurate de dvs. care publică acolo. Le vedeți doar dumneavoastră.",
       "Când sunteți doar tu și un agent, deschide orice conversație în afară de cea principală a agentului și alege <strong>Declanșatoare</strong> ca să vezi declanșatoarele care publică acolo. Tot restul care publică acolo apare sub <strong>Publică aici și</strong>.",
       "Într-un canal, deschideți <strong>Detalii</strong> → <strong>Automatizări</strong> pentru a vedea ce este configurat pentru canalul respectiv.",
       "Setările coloanelor unui panou de proiect, ale unui dosar de documente și ale setărilor de e-mail ale unei cutii poștale oferă declanșatoarele care le aparțin: schimbarea unui tichet, schimbarea unui document și e-mailul primit."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Puneți un agent pe un program",
     "steps": [
-      "Deschideți pagina agentului → <strong>Declanșatoare</strong> → <strong>Adaugă singur un declanșator</strong>. Pentru ca agentul să îl configureze el, vedeți mai jos <strong>Programați dintr-o conversație</strong>.",
+      "Un proprietar sau administrator al organizației deschide pagina agentului → <strong>Declanșatoare</strong> → <strong>Adaugă singur un declanșator</strong>. Oricine poate lăsa în schimb agentul să îl configureze: vedeți mai jos <strong>Programați dintr-o conversație</strong>.",
       "Dați-i un <strong>Numele declanșatorului</strong>, de exemplu „Verificarea livrărilor de dimineață”, iar la <strong>Tipul declanșatorului</strong> alegeți <strong>Program</strong>.",
       "Verificați numele agentului din partea de sus a formularului și alegeți <strong>Canal</strong> în care publică.",
       "La <strong>Modul de programare</strong>, alegeți <strong>O singură dată</strong> și o oră la <strong>Rulează la</strong>, sau <strong>Cron</strong> pentru un program care se repetă.",
@@ -129,8 +129,8 @@
     "title": "Bine de știut",
     "items": [
       "O rulare programată raportează doar excepțiile. Când nu există nimic nou, agentul poate termina fără să publice.",
-      "Declanșatoarele asistentului dvs. personal vă aparțin doar dumneavoastră și publică numai în conversația dvs. cu el.",
-      "Pagina unui declanșator leagă, la <strong>Țintă</strong>, conversația în care publică, dacă o poți deschide. Dacă acea conversație apare sub <strong>În curs</strong>, folosește <strong>Mută actualizările într-o conversație nouă</strong> din meniul ei; ca să muți o singură rutină sau un memento unic, spune-i agentului. Vezi <conversations>lucrul cu un agent</conversations>.",
+      "Declanșatoarele asistentului dvs. personal vă aparțin doar dumneavoastră. Ele publică în conversația dvs. cu el, cu excepția unui mesaj exact pe care îi cereți să-l programeze pentru un canal din care faceți parte.",
+      "Pagina unui declanșator leagă, la <strong>Țintă</strong>, conversația în care publică, cu excepția cazului în care aceasta este conversația principală a agentului sau una pe care nu o poți deschide. Dacă acea conversație apare sub <strong>În curs</strong>, folosește <strong>Mută actualizările într-o conversație nouă</strong> din meniul ei; ca să muți o singură rutină sau un memento unic, spune-i agentului. Vezi <conversations>lucrul cu un agent</conversations>.",
       "În afară de asistentul dvs. personal, agenților încorporați nu le puteți adăuga declanșatoare din formular. Puteți totuși să-i cereți unui agent încorporat, într-o conversație, să programeze lucrul: de exemplu, cereți-i lui Dashboard Designer să actualizeze un dashboard după un program. Pentru un webhook, un eveniment sau alt tip de declanșator, folosiți asistentul dvs. personal sau unul dintre propriii dvs. agenți.",
       "Fluxurile de lucru și joburile în lot se află alături de declanșatoare, în <strong>Admin</strong> → <strong>Automatizări</strong>. Rulați fluxul de lucru în editor pentru a actualiza exemplele de rezultate ale pașilor pentru echipa selectată. Deschideți sarcina în lot în echipa în care ați creat-o. Catalogul fluxurilor de lucru numără instalările pe care le puteți vedea în echipa selectată.",
       "Când fluxul de lucru ajunge la un pas blocat, așteaptă. Un administrator poate deschide execuția și poate debloca sau sări peste acel pas. Dacă execuția este anulată, pașii în așteptare nu mai pornesc.",

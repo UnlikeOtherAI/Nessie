@@ -4,9 +4,9 @@
     "title": "Ku e gjeni",
     "items": [
       "<strong>Pyeteni në bisedë.</strong> Thuajini një agjenti çfarë të bëjë dhe kur — “çdo të hënë në orën 8:00, përmblidh biletat e javës së kaluar” — dhe ai vetë e ruan orarin.",
-      "Faqja e një agjenti → <strong>Aktivizuesit</strong>: gjithçka që zgjon këtë agjent, me orarët një herë që kanë ekzekutuar tashmë të listuar nën <strong>E kryer</strong>. <strong>Pyet … për një orar të ri</strong> hap bisedën tuaj me agjentin, i cili mund të vendosë vetë një orar; <strong>Shto vetë një aktivizues</strong> hap formularin për çdo lloj aktivizuesi.",
+      "Faqja e një agjenti → <strong>Aktivizuesit</strong>: çfarë e zgjon këtë agjent. Një pronar ose administrator i organizatës i sheh të gjitha; çdokush tjetër sheh aktivizuesit që ka vendosur në bisedat e veta me të. Orarët një herë që kanë ekzekutuar tashmë listohen nën <strong>E kryer</strong>. <strong>Pyet … për një orar të ri</strong> hap bisedën tuaj me agjentin, i cili mund të vendosë vetë një orar. Një pronar ose administrator i organizatës ka edhe <strong>Shto vetë një aktivizues</strong>, që hap formularin për çdo lloj aktivizuesi.",
       "<strong>Admin</strong> → <strong>Automatizimet</strong> → <strong>Orarët dhe aktivizuesit</strong> — aktivizuesit ku keni qasje, me filtra sipas agjentit, projektit, llojit dhe gjendjes.",
-      "Një bisedë me <strong>Asistentin personal</strong> që nuk është biseda e tij kryesore → <strong>Aktivizuesit</strong>: aktivizuesit që keni vendosur për asistentin tuaj. Vetëm ju i shihni.",
+      "Një bisedë me <strong>Asistentin personal</strong> që nuk është biseda e tij kryesore → <strong>Aktivizuesit</strong>: aktivizuesit që keni vendosur e që publikojnë aty. Vetëm ju i shihni.",
       "Kur jeni vetëm ti dhe një agjent, hap çdo bisedë që nuk është biseda kryesore e tij dhe zgjidh <strong>Aktivizuesit</strong> për të parë aktivizuesit që publikojnë aty. Çdo gjë tjetër që publikon aty renditet nën <strong>Publikon edhe këtu</strong>.",
       "Në një kanal, hapni <strong>Detajet</strong> → <strong>Automatizimet</strong> për të parë çfarë është konfiguruar për atë kanal.",
       "Cilësimet e kolonave të një tabele projekti, një dosje dokumentesh dhe cilësimet e emailit të një kutie postare ofrojnë aktivizuesit që u përkasin: ndryshim biletë, ndryshim dokumenti dhe email i marrë."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Vendoseni një agjent në orar",
     "steps": [
-      "Hapni faqen e agjentit → <strong>Aktivizuesit</strong> → <strong>Shto vetë një aktivizues</strong>. Për ta lënë agjentin ta konfigurojë në vend të kësaj, shihni më poshtë <strong>Programoni nga një bisedë</strong>.",
+      "Një pronar ose administrator i organizatës hap faqen e agjentit → <strong>Aktivizuesit</strong> → <strong>Shto vetë një aktivizues</strong>. Në vend të kësaj, çdokush mund ta lërë agjentin ta konfigurojë: shihni më poshtë <strong>Programoni nga një bisedë</strong>.",
       "Jepini një <strong>Emër aktivizuesi</strong>, si “Kontroll i dorëzimit të mëngjesit”, dhe te <strong>Lloji i aktivizuesit</strong> zgjidhni <strong>Orar</strong>.",
       "Kontrolloni emrin e agjentit në krye të formularit dhe zgjidhni <strong>Kanalin</strong> ku publikon.",
       "Te <strong>Mënyra e orarit</strong>, zgjidhni <strong>Një herë</strong> dhe një orë te <strong>Ekzekuto në</strong>, ose <strong>Cron</strong> për një orar të përsëritur.",
@@ -129,8 +129,8 @@
     "title": "Dobi për të ditur",
     "items": [
       "Një ekzekutim i programuar raporton vetëm kur ka diçka për të thënë. Kur nuk ka asgjë të re, agjenti mund të mbarojë pa publikuar.",
-      "Aktivizuesit te Asistenti juaj personal janë vetëm të juajt dhe publikojnë vetëm në bisedën tuaj me të.",
-      "Faqja e një aktivizuesi lidh nën <strong>Destinacioni</strong> bisedën ku publikon, kur mund ta hapësh. Nëse ajo bisedë renditet nën <strong>Në vazhdim</strong>, përdor <strong>Zhvendos përditësimet në një bisedë të re</strong> në menynë e saj; për të zhvendosur një rutinë të vetme ose një kujtesë të njëhershme, thuaja agjentit. Shih <conversations>punën me një agjent</conversations>.",
+      "Aktivizuesit te Asistenti juaj personal janë vetëm të juajt. Ata publikojnë në bisedën tuaj me të, përveç një mesazhi të saktë që i kërkoni ta programojë për një kanal ku jeni anëtar.",
+      "Faqja e një aktivizuesi lidh nën <strong>Destinacioni</strong> bisedën ku publikon, përveç rastit kur ajo është biseda kryesore e agjentit ose një bisedë që nuk mund ta hapësh. Nëse ajo bisedë renditet nën <strong>Në vazhdim</strong>, përdor <strong>Zhvendos përditësimet në një bisedë të re</strong> në menynë e saj; për të zhvendosur një rutinë të vetme ose një kujtesë të njëhershme, thuaja agjentit. Shih <conversations>punën me një agjent</conversations>.",
       "Përveç Asistentit tënd personal, agjentëve të integruar nuk mund t’u shtosh aktivizues nga formulari. Megjithatë, mund t’i kërkosh një agjenti të integruar në bisedë të planifikojë punë: për shembull, kërkoji Dashboard Designer të përditësojë një panel sipas një orari. Për një webhook, një ngjarje ose një lloj tjetër aktivizuesi, përdor Asistentin tënd personal ose një nga agjentët e tu.",
       "Rrjedhat e punës dhe punët me grup qëndrojnë pranë aktivizuesve te <strong>Admin</strong> → <strong>Automatizimet</strong>. Ekzekutoni rrjedhën e punës në redaktues për të përditësuar shembujt e rezultateve të hapave për ekipin e zgjedhur. Hapeni detyrën në grup në ekipin ku e krijuat. Katalogu i rrjedhave të punës numëron instalimet që mund të shihni në ekipin e zgjedhur.",
       "Kur rrjedha e punës arrin te një hap i bllokuar, ajo pret. Një administrator mund të hapë ekzekutimin dhe ta zhbllokojë ose ta kapërcejë atë hap. Nëse ekzekutimi anulohet, hapat në pritje nuk nisin.",

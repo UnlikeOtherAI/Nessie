@@ -11,7 +11,7 @@
       "Auf dem iPhone sind die Bereiche einer Unterhaltung, etwa <strong>Dateien</strong>, in der Unterhaltung selbst zu sehen. Wählen Sie einen aus, um ihn zu öffnen. Zurück gelangen Sie mit der Zurück-Taste oder mit einer Wischgeste vom linken Bildschirmrand.",
       "Auf dem iPhone nutzen Sie die Werkzeuge des Nachrichtenfelds, zum Beispiel um Dateien anzuhängen, ein Ziel zu setzen oder eine Tiefenrecherche zu starten. Welche Werkzeuge erscheinen, hängt vom Agenten, Ihrem Team und Ihren Berechtigungen ab.",
       "Im Menü einer Nachricht können Sie ihren Link kopieren, um sie im richtigen Team und Gespräch zu öffnen, oder sie für sich als ungelesen markieren.",
-      "Öffnen Sie den <strong>Posteingang</strong> oben in <strong>Kanäle</strong>, um Ungelesenes nach Projekt, <strong>Direkt</strong> und <strong>Gemeinsam</strong> zu sehen. Tippen Sie auf eine Nachricht, um sie in der Unterhaltung zu öffnen. Nur Kanäle, denen Sie angehören, zählen als ungelesen. Bei jedem Beitritt beginnt der Zähler eines Kanals bei null.",
+      "Öffnen Sie den <strong>Posteingang</strong> oben in <strong>Kanäle</strong>, um Ungelesenes nach Projekt, <strong>Direkt</strong> und <strong>Geteilt</strong> zu sehen. Tippen Sie auf eine Nachricht, um sie in der Unterhaltung zu öffnen. Nur Kanäle, denen Sie angehören, zählen als ungelesen. Bei jedem Beitritt beginnt der Zähler eines Kanals bei null.",
       "Unter <strong>Kanäle</strong> zeigt jeder eingeklappte Bereich die Gesamtzahl seiner ungelesenen Einträge.",
       "Öffnen Sie auf dem iPhone <strong>Kanäle</strong> und tippen Sie auf die schwebende <strong>+</strong>-Schaltfläche über der unteren Tab-Leiste. Wählen Sie <strong>Nachricht</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> oder <strong>Agent</strong>. <strong>Ticket</strong> erscheint, wenn Sie in einem Projekt Tickets erstellen können.",
       "Tippen Sie in der mobilen App in der unteren Navigationsleiste auf <strong>Mehr</strong>. Solange das Menü geöffnet ist, bleibt die Plus-Schaltfläche ausgeblendet.",
@@ -42,7 +42,7 @@
     "title": "Agenten in einem Kanal",
     "items": [
       "Wenn ein Kanal leer aussieht, öffne dort <strong>Ungelesene Nachrichten</strong>, um die Unterhaltungen mit ungelesenen Nachrichten zu finden.",
-      "Fügen Sie einen gemeinsam genutzten Agenten über <strong>Details</strong> → <strong>Agenten</strong> des Kanals hinzu. Private Agenten arbeiten nur in der privaten Unterhaltung ihres Besitzers.",
+      "Fügen Sie einen gemeinsam genutzten Agenten über <strong>Details</strong> → <strong>Agents</strong> des Kanals hinzu. Private Agenten arbeiten nur in der privaten Unterhaltung ihres Besitzers.",
       "Erwähnen Sie den Agenten mit <strong>@</strong>, um ihm eine Frage zu stellen. In einem Kanal mit anderen Personen antwortet er im Antwortfaden unter Ihrer Nachricht, damit der Hauptverlauf lesbar bleibt; in einer Unterhaltung nur mit Ihnen antwortet er im Hauptverlauf.",
       "Solange er an einer Nachricht arbeitet, trägt diese Nachricht eine 👀-Reaktion.",
       "Ohne Erwähnung prüft Jev, das Entscheidungsmodell von Nessie, ob eine Nachricht überhaupt einen Agenten braucht. Unter <strong>Details</strong> → <strong>Antworten der Agents</strong> legen Sie das für den Kanal fest: welche Reaktionen Agenten verwenden dürfen und welche Entscheidungen Folgearbeit auslösen.",
@@ -113,18 +113,18 @@
       "Einige Routinen arbeiten weiter wie bisher: ein Webhook mit der Einstellung <strong>Nicht vertrauenswürdige Eingaben</strong>, ein Ereignis, das für jeden Beitrag, jedes Ticket oder jedes andere Thema einen eigenen Thread öffnet, und ein Zeitplan, der nur postet, wenn seine Unterhaltung etwas Neues hat.",
       "Die Unterhaltung erscheint unter <strong>Laufend</strong>, sobald die Routine zum ersten Mal etwas sagt. Ein Lauf, der nichts postet, fügt sie nicht hinzu und schiebt sie nicht nach oben.",
       "<strong>Laufend</strong> zeigt die fünf zuletzt aktiven Unterhaltungen, jede mit einem Zeichen dafür, was dort postet, und behält die gerade geöffnete im Blick. <strong>Mehr anzeigen</strong> zeigt ältere.",
-      "Haben Sie die Routine selbst eingerichtet, trägt die Unterhaltung ihren Namen. Andernfalls, und bei E-Mail-Auslösern, ist sie nach der Art der Updates benannt, etwa <strong>Geplante Updates</strong>. Sie können sie umbenennen.",
-      "Sagen Sie „poste es hier“, damit eine Routine in dem Chat bleibt, in dem Sie sie angefragt haben; dieser Chat steht dann unter <strong>Laufend</strong>. Fragen Sie in der Hauptunterhaltung des Agenten, bleibt die Routine dort. Eine einmalige Erinnerung kommt in den Chat zurück, in dem Sie gefragt haben.",
+      "Haben Sie die Routine selbst eingerichtet, trägt die Unterhaltung ihren Namen. Andernfalls, und bei Regeln aus den E-Mail-Einstellungen eines Postfachs, ist sie nach der Art der Updates benannt, etwa <strong>Geplante Updates</strong>. Sie können sie umbenennen.",
+      "Sagen Sie „poste es hier“, damit eine Routine in dem Chat bleibt, in dem Sie sie angefragt haben; dieser Chat steht dann unter <strong>Laufend</strong>. Sagen Sie es in der Hauptunterhaltung des Agenten, bleibt die Routine dort, und die Hauptunterhaltung steht nicht unter <strong>Laufend</strong>. Eine einmalige Erinnerung kommt in den Chat zurück, in dem Sie gefragt haben.",
       "Workflows, beobachtete CRM-Einträge und Hinweise zu Newsletter-Abonnenten funktionieren genauso: eine Unterhaltung pro Workflow, eine für alle beobachteten Einträge und eine für Newsletter-Abonnenten.",
-      "Öffnen Sie eine beliebige Unterhaltung mit dem Agenten außer seiner Hauptunterhaltung und wählen Sie <strong>Auslöser</strong>, um zu sehen, was dort postet. Die Auslöser, die Sie eingerichtet haben, können Sie lesen; ändern kann sie auf diesem Tab nur ein Inhaber oder Admin der Organisation. Um einen Ihrer Auslöser zu ändern oder zu stoppen, bitten Sie den Agenten darum. Alles andere, was dort postet, steht unter <strong>Postet auch hier</strong>, nur mit seiner Art, wenn Sie es nicht lesen dürfen.",
-      "In den Smartphone-Apps stehen diese Unterhaltungen zusammen mit Ihren Chats in der Liste, die neuesten zuerst, und den Tab <strong>Auslöser</strong> sehen nur Besitzer und Admins."
+      "Öffnen Sie eine beliebige Unterhaltung mit dem Agenten außer seiner Hauptunterhaltung und wählen Sie <strong>Auslöser</strong>, um zu sehen, was dort postet. Die Auslöser, die Sie eingerichtet haben, können Sie lesen; ändern kann sie auf diesem Tab nur ein Inhaber oder Admin der Organisation. Um einen Zeitplan zu ändern oder zu stoppen, um den Sie den Agenten gebeten haben, bitten Sie den Agenten darum. Alles andere, was dort postet, steht unter <strong>Postet auch hier</strong>, nur mit seiner Art, wenn Sie es nicht lesen dürfen.",
+      "In den Smartphone-Apps stehen diese Unterhaltungen zusammen mit Ihren Chats in der Liste, die neuesten zuerst, und den Tab <strong>Auslöser</strong> sehen nur Inhaber und Admins der Organisation."
     ]
   },
   "moveUpdates": {
     "title": "Updates in eine andere Unterhaltung verschieben",
     "steps": [
       "Öffnen Sie die Unterhaltung, in der die Updates ankommen.",
-      "Wählen Sie im Menü der Kopfzeile <strong>Updates in eine neue Unterhaltung verschieben</strong>. Damit wird alles verschoben, was in diese Unterhaltung postet. Dieselbe Aktion steht auf dem Tab <strong>Auslöser</strong> neben der Liste dessen, was dort postet.",
+      "Wählen Sie im Menü der Kopfzeile <strong>Updates in eine neue Unterhaltung verschieben</strong>. Damit wird alles verschoben, was in diese Unterhaltung postet, außer einem Zeitplan, der nur postet, wenn es in der Unterhaltung etwas Neues gibt. Dieselbe Aktion steht auf dem Tab <strong>Auslöser</strong> neben der Liste dessen, was dort postet.",
       "Nessie öffnet die neue Unterhaltung. Sie beginnt mit einem Hinweis, der auf die alte verlinkt, und das nächste Update kommt dort an."
     ],
     "notes": [
@@ -144,7 +144,7 @@
       "Um zu antworten, schreiben Sie eine Nachricht unter die Karte. Ist sie für die Arbeit am Ticket gedacht, gibt der Agent sie wörtlich in den Arbeits-Thread des Tickets weiter, wo die Personen sie lesen, die diesen Thread öffnen können. Anhänge werden nicht übernommen: Fügen Sie Dateien am Ticket hinzu.",
       "Sie brauchen das Recht, das Board des Tickets zu bearbeiten. Haben Sie mehrere Nachrichten geschickt, bittet der Agent Sie unter Umständen, die Antwort in einer einzigen Nachricht zu wiederholen oder sie ans Ticket zu schreiben. Ist die Arbeit beendet oder kann der Agent Ihre Antwort nicht weitergeben, schreiben Sie sie ans Ticket. Ein über MCP verbundenes Programm, das in Ihrem Namen postet, kann keine Antwort weitergeben.",
       "Um die Neuigkeiten eines Tickets in Ihrer Unterhaltung abzustellen, löschen Sie seine Karte in der Web-App. Die Arbeit selbst geht weiter.",
-      "Wandert ein Ticket in ein Projekt, das Sie nicht öffnen können, wird sein Titel nicht mehr gezeigt. Gepostet wird nur noch das Ende der Arbeit, als „ein Ticket, das in ein anderes Projekt verschoben wurde“.",
+      "Wandert ein Ticket in ein Projekt, das Sie nicht öffnen können, wird sein Titel nicht mehr gezeigt. Gepostet wird nur noch das Ende der Arbeit, als Ticket, das in ein anderes Projekt verschoben wurde.",
       "Eine Projektunterhaltung hat den Tab <strong>Tickets</strong> mit der Arbeit des Agenten an diesem Projekt. Er ist in der Web-App; die Smartphone-Apps haben ihn noch nicht.",
       "Nachdem Sie die Updates eines Projekts verschoben haben, bekommt laufende Arbeit mit ihrer nächsten Neuigkeit eine neue Karte in der neuen Unterhaltung."
     ]

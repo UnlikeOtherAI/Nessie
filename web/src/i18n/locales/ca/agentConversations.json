@@ -113,18 +113,18 @@
       "Algunes rutines continuen funcionant com abans: un webhook amb <strong>Entrada no fiable</strong>, un esdeveniment que obre un fil per a cada publicació, tiquet o altre tema, i una programació que només publica quan la seva conversa té alguna cosa nova.",
       "La conversa apareix a <strong>En curs</strong> tan bon punt la rutina diu alguna cosa per primera vegada. Una execució que no publica res no l’afegeix ni la fa pujar.",
       "<strong>En curs</strong> mostra les cinc converses amb activitat més recent, cadascuna amb una marca del que hi publica, i hi manté a la vista la que tens oberta. <strong>Mostra’n més</strong> mostra les més antigues.",
-      "La conversa porta el nom de la rutina si l’has configurada tu. Si no, i en els disparadors de correu, porta el nom del tipus d’actualitzacions, com ara <strong>Actualitzacions programades</strong>. Li pots canviar el nom.",
-      "Digues «publica-ho aquí» perquè una rutina es quedi al xat on la vas demanar; aquest xat apareix aleshores a <strong>En curs</strong>. Si la demanes a la conversa principal de l’agent, la rutina s’hi queda. Un recordatori únic torna al xat on el vas demanar.",
+      "La conversa porta el nom de la rutina si l’has configurada tu. Si no, i en les regles definides a la configuració de correu d’una bústia, porta el nom del tipus d’actualitzacions, com ara <strong>Actualitzacions programades</strong>. Li pots canviar el nom.",
+      "Digues «publica-ho aquí» perquè una rutina es quedi al xat on la vas demanar; aquest xat apareix aleshores a <strong>En curs</strong>. Si ho dius a la conversa principal de l’agent, la rutina s’hi queda, i la conversa principal no apareix a <strong>En curs</strong>. Un recordatori únic torna al xat on el vas demanar.",
       "Els fluxos de treball, els registres de CRM seguits i els avisos de subscriptors del butlletí funcionen igual: una conversa per flux de treball, una per a tots els registres que segueixes i una per als subscriptors del butlletí.",
-      "Obre qualsevol conversa amb l’agent que no sigui la seva conversa principal i tria <strong>Disparadors</strong> per veure què hi publica. Pots llegir els disparadors que has configurat tu; només un propietari o administrador de l’organització els pot canviar en aquesta pestanya. Per canviar o aturar algun dels teus, demana-ho a l’agent. Tota la resta que hi publica apareix a <strong>També publica aquí</strong>, només pel tipus quan no el pots llegir.",
-      "A les aplicacions per a telèfon, aquestes converses apareixen amb els teus xats, les més noves primer, i la pestanya <strong>Disparadors</strong> és per a propietaris i administradors."
+      "Obre qualsevol conversa amb l’agent que no sigui la seva conversa principal i tria <strong>Disparadors</strong> per veure què hi publica. Pots llegir els disparadors que has configurat tu; només un propietari o administrador de l’organització els pot canviar en aquesta pestanya. Per canviar o aturar una programació que has demanat a l’agent, demana-ho a l’agent. Tota la resta que hi publica apareix a <strong>També publica aquí</strong>, només pel tipus quan no el pots llegir.",
+      "A les aplicacions per a telèfon, aquestes converses apareixen amb els teus xats, les més noves primer, i la pestanya <strong>Disparadors</strong> és per a propietaris i administradors de l’organització."
     ]
   },
   "moveUpdates": {
     "title": "Moure les actualitzacions a una altra conversa",
     "steps": [
       "Obre la conversa on arriben les actualitzacions.",
-      "Al menú de la capçalera de la conversa, tria <strong>Mou les actualitzacions a una conversa nova</strong>. Mou tot el que publica en aquesta conversa. La mateixa acció és a la pestanya <strong>Disparadors</strong>, al costat de la llista del que hi publica.",
+      "Al menú de la capçalera de la conversa, tria <strong>Mou les actualitzacions a una conversa nova</strong>. Mou tot el que publica en aquesta conversa, excepte una programació que només publica quan la conversa té alguna cosa nova. La mateixa acció és a la pestanya <strong>Disparadors</strong>, al costat de la llista del que hi publica.",
       "Nessie obre la conversa nova. Comença amb una nota que enllaça amb l’antiga, i la següent actualització hi arriba."
     ],
     "notes": [

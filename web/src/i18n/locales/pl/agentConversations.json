@@ -113,18 +113,18 @@
       "Niektóre rutyny działają po staremu: webhook ustawiony na <strong>Niezaufane dane wejściowe</strong>, zdarzenie, które otwiera wątek dla każdego posta, zgłoszenia lub innego tematu, oraz harmonogram, który publikuje tylko wtedy, gdy w jego rozmowie jest coś nowego.",
       "Rozmowa pojawia się w sekcji <strong>Bieżące</strong>, gdy rutyna po raz pierwszy coś napisze. Uruchomienie, które nic nie publikuje, nie dodaje jej ani nie przesuwa wyżej.",
       "<strong>Bieżące</strong> pokazuje pięć ostatnio aktywnych rozmów, każdą ze znakiem tego, co do niej pisze, i trzyma w widoku tę, którą masz otwartą. <strong>Pokaż więcej</strong> pokazuje starsze.",
-      "Jeśli to Ty ustawiasz rutynę, rozmowa ma jej nazwę. W przeciwnym razie, także przy wyzwalaczach poczty, nazywa się od rodzaju aktualizacji, na przykład <strong>Zaplanowane aktualizacje</strong>. Możesz zmienić jej nazwę.",
-      "Powiedz „publikuj to tutaj”, aby rutyna została w czacie, w którym o nią prosisz; ten czat jest wtedy na liście <strong>Bieżące</strong>. Jeśli poprosisz o to w głównej rozmowie agenta, rutyna zostaje właśnie tam. Jednorazowe przypomnienie wraca do czatu, w którym o nie prosisz.",
+      "Jeśli to Ty ustawiasz rutynę, rozmowa ma jej nazwę. W przeciwnym razie, także przy regułach ustawionych w ustawieniach poczty skrzynki, nazywa się od rodzaju aktualizacji, na przykład <strong>Zaplanowane aktualizacje</strong>. Możesz zmienić jej nazwę.",
+      "Powiedz „publikuj to tutaj”, aby rutyna została w czacie, w którym o nią prosisz; ten czat jest wtedy na liście <strong>Bieżące</strong>. Jeśli powiesz to w głównej rozmowie agenta, rutyna zostaje właśnie tam, a główna rozmowa nie pojawia się na liście <strong>Bieżące</strong>. Jednorazowe przypomnienie wraca do czatu, w którym o nie prosisz.",
       "Przepływy pracy, obserwowane rekordy CRM i powiadomienia o subskrybentach newslettera działają tak samo: jedna rozmowa na każdy przepływ pracy, jedna na wszystkie obserwowane rekordy i jedna na subskrybentów newslettera.",
-      "Otwórz dowolną rozmowę z agentem inną niż jego główna rozmowa i wybierz <strong>Wyzwalacze</strong>, aby zobaczyć, co do niej pisze. Możesz czytać wyzwalacze, które ustawiasz; zmieniać je na tej karcie może tylko właściciel lub administrator organizacji. Aby zmienić albo zatrzymać któryś ze swoich wyzwalaczy, poproś o to agenta. Wszystko inne, co tam pisze, jest w sekcji <strong>Tu także publikuje</strong>, tylko z rodzajem, gdy nie możesz tego czytać.",
-      "W aplikacjach na telefon te rozmowy są na liście razem z czatami, od najnowszej, a karta <strong>Wyzwalacze</strong> jest tylko dla właścicieli i administratorów."
+      "Otwórz dowolną rozmowę z agentem inną niż jego główna rozmowa i wybierz <strong>Wyzwalacze</strong>, aby zobaczyć, co do niej pisze. Możesz czytać wyzwalacze, które ustawiasz; zmieniać je na tej karcie może tylko właściciel lub administrator organizacji. Aby zmienić albo zatrzymać harmonogram, o który prosisz agenta, poproś o to agenta. Wszystko inne, co tam pisze, jest w sekcji <strong>Tu także publikuje</strong>, tylko z rodzajem, gdy nie możesz tego czytać.",
+      "W aplikacjach na telefon te rozmowy są na liście razem z czatami, od najnowszej, a karta <strong>Wyzwalacze</strong> jest tylko dla właścicieli i administratorów organizacji."
     ]
   },
   "moveUpdates": {
     "title": "Przenoszenie aktualizacji do innej rozmowy",
     "steps": [
       "Otwórz rozmowę, do której przychodzą aktualizacje.",
-      "W menu w nagłówku rozmowy wybierz <strong>Przenieś aktualizacje do nowej rozmowy</strong>. Przenosi wszystko, co pisze do tej rozmowy. Ta sama akcja jest na karcie <strong>Wyzwalacze</strong>, obok listy tego, co tam pisze.",
+      "W menu w nagłówku rozmowy wybierz <strong>Przenieś aktualizacje do nowej rozmowy</strong>. Przenosi wszystko, co pisze do tej rozmowy, z wyjątkiem harmonogramu, który pisze tylko wtedy, gdy w rozmowie jest coś nowego. Ta sama akcja jest na karcie <strong>Wyzwalacze</strong>, obok listy tego, co tam pisze.",
       "Nessie otwiera nową rozmowę. Zaczyna się ona notatką z linkiem do starej, a następna aktualizacja trafia już tam."
     ],
     "notes": [

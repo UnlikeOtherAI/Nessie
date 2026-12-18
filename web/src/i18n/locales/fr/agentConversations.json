@@ -113,18 +113,18 @@
       "Certaines routines fonctionnent toujours comme avant : un webhook réglé sur <strong>Entrée non fiable</strong>, un événement qui ouvre un fil pour chaque publication, ticket ou autre sujet, et une planification qui ne publie que lorsque sa conversation a du nouveau.",
       "La conversation apparaît sous <strong>En cours</strong> dès que la routine dit quelque chose pour la première fois. Une exécution qui ne publie rien ne l’ajoute pas et ne la fait pas remonter.",
       "<strong>En cours</strong> affiche les cinq conversations les plus récemment actives, chacune avec un repère indiquant ce qui y publie, et garde visible celle que vous avez ouverte. <strong>Afficher plus</strong> montre les plus anciennes.",
-      "La conversation porte le nom de la routine si vous l’avez créée vous-même. Sinon, et pour les déclencheurs d’e-mail, elle porte le nom du type de mises à jour, par exemple <strong>Mises à jour planifiées</strong>. Vous pouvez la renommer.",
-      "Dites « publie-le ici » pour qu’une routine reste dans la discussion où vous l’avez demandée ; cette discussion figure alors sous <strong>En cours</strong>. Si vous le demandez dans la conversation principale de l’agent, la routine y reste. Un rappel ponctuel revient dans la discussion où vous l’avez demandé.",
+      "La conversation porte le nom de la routine si vous l’avez créée vous-même. Sinon, et pour les règles définies dans les paramètres e-mail d’une boîte aux lettres, elle porte le nom du type de mises à jour, par exemple <strong>Mises à jour planifiées</strong>. Vous pouvez la renommer.",
+      "Dites « publie-le ici » pour qu’une routine reste dans la discussion où vous l’avez demandée ; cette discussion figure alors sous <strong>En cours</strong>. Si vous le dites dans la conversation principale de l’agent, la routine y reste, et la conversation principale ne figure pas sous <strong>En cours</strong>. Un rappel ponctuel revient dans la discussion où vous l’avez demandé.",
       "Les workflows, les fiches CRM suivies et les alertes sur les abonnés à la newsletter fonctionnent de la même façon : une conversation par workflow, une pour toutes vos fiches suivies et une pour les abonnés à la newsletter.",
-      "Ouvrez n’importe quelle conversation avec l’agent autre que sa conversation principale et choisissez <strong>Déclencheurs</strong> pour voir ce qui y publie. Vous pouvez lire les déclencheurs que vous avez créés ; seul un propriétaire ou un administrateur de l’organisation peut les modifier dans cet onglet. Pour modifier ou arrêter l’un des vôtres, demandez-le à l’agent. Tout le reste de ce qui y publie figure sous <strong>Publie aussi ici</strong>, seulement par son type lorsqu’il ne vous revient pas de le lire.",
-      "Dans les applications pour téléphone, ces conversations figurent parmi vos discussions, les plus récentes en premier, et l’onglet <strong>Déclencheurs</strong> est réservé aux propriétaires et aux administrateurs."
+      "Ouvrez n’importe quelle conversation avec l’agent autre que sa conversation principale et choisissez <strong>Déclencheurs</strong> pour voir ce qui y publie. Vous pouvez lire les déclencheurs que vous avez créés ; seul un propriétaire ou un administrateur de l’organisation peut les modifier dans cet onglet. Pour modifier ou arrêter une planification que vous avez demandée à l’agent, demandez-le à l’agent. Tout le reste de ce qui y publie figure sous <strong>Publie aussi ici</strong>, seulement par son type lorsqu’il ne vous revient pas de le lire.",
+      "Dans les applications pour téléphone, ces conversations figurent parmi vos discussions, les plus récentes en premier, et l’onglet <strong>Déclencheurs</strong> est réservé aux propriétaires et aux administrateurs de l’organisation."
     ]
   },
   "moveUpdates": {
     "title": "Déplacer les mises à jour vers une autre conversation",
     "steps": [
       "Ouvrez la conversation où arrivent les mises à jour.",
-      "Dans le menu de l’en-tête de la conversation, choisissez <strong>Déplacer les mises à jour vers une nouvelle conversation</strong>. Tout ce qui publie dans cette conversation est déplacé. La même action se trouve dans l’onglet <strong>Déclencheurs</strong>, à côté de la liste de ce qui y publie.",
+      "Dans le menu de l’en-tête de la conversation, choisissez <strong>Déplacer les mises à jour vers une nouvelle conversation</strong>. Tout ce qui publie dans cette conversation est déplacé, sauf une planification qui ne publie que lorsque la conversation a du nouveau. La même action se trouve dans l’onglet <strong>Déclencheurs</strong>, à côté de la liste de ce qui y publie.",
       "Nessie ouvre la nouvelle conversation. Elle commence par une note qui renvoie à l’ancienne, et la mise à jour suivante y arrive."
     ],
     "notes": [
@@ -144,7 +144,7 @@
       "Pour répondre, écrivez un seul message sous la carte. S’il est destiné au travail sur le ticket, l’agent le transmet mot pour mot dans le fil de travail du ticket, où le lisent les personnes qui peuvent ouvrir ce fil. Les pièces jointes ne sont pas transmises : ajoutez les fichiers sur le ticket.",
       "Il vous faut le droit de modifier le tableau du ticket. Si vous avez envoyé plusieurs messages, l’agent peut vous demander de répéter la réponse en un seul message ou de l’écrire sur le ticket. Si le travail est terminé ou si l’agent ne peut pas transmettre votre réponse, écrivez-la sur le ticket. Un programme connecté par MCP qui publie en votre nom ne peut pas transmettre de réponse.",
       "Pour ne plus recevoir les nouvelles d’un ticket dans votre conversation, supprimez sa carte dans l’application web. Le travail lui-même continue.",
-      "Si un ticket passe dans un projet que vous ne pouvez pas ouvrir, son titre n’est plus affiché. Seule la fin du travail est publiée, comme « un ticket déplacé vers un autre projet ».",
+      "Si un ticket passe dans un projet que vous ne pouvez pas ouvrir, son titre n’est plus affiché. Seule la fin du travail est publiée, comme un ticket déplacé vers un autre projet.",
       "Une conversation de projet a un onglet <strong>Tickets</strong> avec le travail de l’agent sur ce projet. Il existe dans l’application web ; les applications pour téléphone ne l’ont pas encore.",
       "Après le déplacement des mises à jour d’un projet, le travail déjà en cours reçoit une nouvelle carte dans la nouvelle conversation, avec sa prochaine nouvelle."
     ]

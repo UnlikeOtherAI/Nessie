@@ -4,9 +4,9 @@
     "title": "Kur tai rasti",
     "items": [
       "<strong>Paklauskite pokalbyje.</strong> Pasakykite agentui, ką daryti ir kada — „kiekvieną pirmadienį 8:00 apibendrink praėjusios savaitės užduotis“ — ir jis pats įrašys tvarkaraštį.",
-      "Agento puslapis → <strong>Paleidikliai</strong>: viskas, kas pažadina šį agentą; vienkartiniai tvarkaraščiai, kurie jau įvykdyti, rodomi skiltyje <strong>Atlikta</strong>. <strong>Paprašyti … naujo tvarkaraščio</strong> atveria jūsų pokalbį su agentu, kuris pats gali nustatyti tvarkaraštį; <strong>Pridėti paleidiklį pačiam</strong> atveria formą bet kokiam paleidikliui.",
+      "Agento puslapis → <strong>Paleidikliai</strong>: kas pažadina šį agentą. Organizacijos savininkas ar administratorius mato viską; visi kiti mato paleidiklius, kuriuos nustatė savo pokalbiuose su agentu. Vienkartiniai tvarkaraščiai, kurie jau įvykdyti, rodomi skiltyje <strong>Atlikta</strong>. <strong>Paprašyti … naujo tvarkaraščio</strong> atveria jūsų pokalbį su agentu, kuris pats gali nustatyti tvarkaraštį. Organizacijos savininkas ar administratorius taip pat turi <strong>Pridėti paleidiklį pačiam</strong>, kuris atveria formą bet kokiam paleidikliui.",
       "<strong>Administravimas</strong> → <strong>Automatizavimas</strong> → <strong>Tvarkaraščiai ir paleidikliai</strong> — paleidikliai, prie kurių turite prieigą, su filtrais pagal agentą, projektą, tipą ir būseną.",
-      "Pokalbis su jūsų <strong>Asmeniniu asistentu</strong>, išskyrus pagrindinį → <strong>Paleidikliai</strong>: paleidikliai, kuriuos nustatėte savo asistentui. Juos mato tik jūs.",
+      "Pokalbis su jūsų <strong>Asmeniniu asistentu</strong>, išskyrus pagrindinį → <strong>Paleidikliai</strong>: jūsų nustatyti paleidikliai, kurie ten rašo. Juos mato tik jūs.",
       "Kai esate tik jūs ir agentas, atidarykite bet kurį pokalbį, išskyrus agento pagrindinį pokalbį, ir pasirinkite <strong>Paleidikliai</strong>, kad pamatytumėte ten rašančius paleidiklius. Visa kita, kas ten rašo, nurodyta skiltyje <strong>Čia taip pat rašo</strong>.",
       "Atidarykite kanale <strong>Išsami informacija</strong> → <strong>Automatizavimas</strong>, kad pamatytumėte, kas nustatyta šiam kanalui.",
       "Projekto lentos stulpelių nustatymuose, dokumentų aplanke ir pašto dėžutės el. pašto nustatymuose siūlomi paleidikliai, kurie čia priklauso: užduoties pokytis, dokumento pokytis ir gauto laiško paleidiklis."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Nustatykite agentui tvarkaraštį",
     "steps": [
-      "Atidarykite agento puslapį → <strong>Paleidikliai</strong> → <strong>Pridėti paleidiklį pačiam</strong>. Jei norite, kad tvarkaraštį nustatytų pats agentas, žr. toliau esantį skyrių <strong>Planuokite iš pokalbio</strong>.",
+      "Organizacijos savininkas ar administratorius atidaro agento puslapį → <strong>Paleidikliai</strong> → <strong>Pridėti paleidiklį pačiam</strong>. Bet kas gali vietoj to paprašyti, kad jį nustatytų agentas: žr. toliau esantį skyrių <strong>Planuokite iš pokalbio</strong>.",
       "Suteikite jam <strong>Paleidiklio pavadinimą</strong>, pavyzdžiui „Rytinio pristatymo patikra“, ir <strong>Paleidiklio tipe</strong> pasirinkite <strong>Tvarkaraštis</strong>.",
       "Patikrinkite agento vardą formos viršuje ir pasirinkite <strong>Kanalą</strong>, į kurį jis skelbia.",
       "<strong>Tvarkaraščio režime</strong> pasirinkite <strong>Vienkartinis</strong> ir laiką lauke <strong>Paleisti</strong>, arba <strong>Cron</strong> kartojamam tvarkaraščiui.",
@@ -129,8 +129,8 @@
     "title": "Verta žinoti",
     "items": [
       "Suplanuotas paleidimas praneša tik apie išimtis. Kai naujienų nėra, agentas gali baigti darbą nieko neskelbdamas.",
-      "Jūsų Asmeninio asistento paleidikliai priklauso tik jums ir skelbia tik jūsų pokalbyje su juo.",
-      "Paleidiklio puslapyje laukelyje <strong>Paskirties vieta</strong> pateikiama nuoroda į pokalbį, į kurį jis rašo, jei galite jį atidaryti. Jei tas pokalbis pateikiamas skiltyje <strong>Vykstantys</strong>, jo meniu naudokite <strong>Perkelti naujienas į naują pokalbį</strong>; norėdami perkelti vieną rutiną ar vienkartinį priminimą, pasakykite agentui. Žr. <conversations>darbas su agentu</conversations>.",
+      "Jūsų Asmeninio asistento paleidikliai priklauso tik jums. Jie skelbia jūsų pokalbyje su juo, išskyrus tikslią žinutę, kurią paprašote suplanuoti kanalui, kurio narys esate.",
+      "Paleidiklio puslapyje laukelyje <strong>Paskirties vieta</strong> pateikiama nuoroda į pokalbį, į kurį jis rašo, nebent tai agento pagrindinis pokalbis arba pokalbis, kurio negalite atidaryti. Jei tas pokalbis pateikiamas skiltyje <strong>Vykstantys</strong>, jo meniu naudokite <strong>Perkelti naujienas į naują pokalbį</strong>; norėdami perkelti vieną rutiną ar vienkartinį priminimą, pasakykite agentui. Žr. <conversations>darbas su agentu</conversations>.",
       "Be jūsų Asmeninio asistento, įmontuoti agentai nepriima paleidiklių iš formos. Vis tiek galite pokalbyje paprašyti įmontuoto agento suplanuoti darbą: pavyzdžiui, paprašykite Skydelių kūrėjo pagal tvarkaraštį atnaujinti skydelį. Webhook, įvykiui ar kitos rūšies paleidikliui naudokite savo Asmeninį asistentą ar vieną iš savo agentų.",
       "Darbo eigos ir paketinės užduotys gyvena šalia paleidiklių <strong>Administravimas</strong> → <strong>Automatizavimas</strong> skiltyje. Paleiskite darbo eigą rengyklėje, kad atnaujintumėte pasirinktos komandos veiksmų rezultatų pavyzdžius. Paketinę užduotį atverkite komandoje, kurioje ją sukūrėte. Darbo eigų kataloge skaičiuojami diegimai, kuriuos galite matyti pasirinktoje komandoje.",
       "Pasiekusi užblokuotą žingsnį, darbo eiga laukia. Administratorius gali atverti vykdymo informaciją ir žingsnį atblokuoti arba praleisti. Atšaukus vykdymą, laukiantys žingsniai nebepaleidžiami.",

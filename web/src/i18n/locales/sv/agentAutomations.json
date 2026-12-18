@@ -4,9 +4,9 @@
     "title": "Så hittar du det",
     "items": [
       "<strong>Fråga i konversationen.</strong> Berätta för en agent vad den ska göra och när, till exempel ”varje måndag kl. 8.00, sammanfatta förra veckans ärenden”, så sparar den schemat själv.",
-      "Agentens sida → <strong>Utlösare</strong>: allt som väcker den här agenten, med engångsscheman som redan körts under <strong>Klara</strong>. <strong>Fråga … om ett nytt schema</strong> öppnar din konversation med agenten, som kan ställa in ett schema själv; <strong>Lägg till en utlösare själv</strong> öppnar formuläret för alla slags utlösare.",
+      "Agentens sida → <strong>Utlösare</strong>: vad som väcker den här agenten. En ägare eller administratör i organisationen ser allt; alla andra ser de utlösare de har lagt in i sina egna konversationer med agenten. Engångsscheman som redan körts listas under <strong>Klara</strong>. <strong>Fråga … om ett nytt schema</strong> öppnar din konversation med agenten, som kan ställa in ett schema själv. En ägare eller administratör i organisationen får också <strong>Lägg till en utlösare själv</strong>, som öppnar formuläret för alla slags utlösare.",
       "<strong>Admin</strong> → <strong>Automatiseringar</strong> → <strong>Scheman och utlösare</strong> — utlösare som du har åtkomst till, med filter för agent, projekt, typ och status.",
-      "En annan konversation med <strong>Din personliga assistent</strong> än huvudkonversationen → <strong>Utlösare</strong>: de utlösare du har satt upp för din egen assistent. Bara du ser dem.",
+      "En annan konversation med <strong>Din personliga assistent</strong> än huvudkonversationen → <strong>Utlösare</strong>: de utlösare du har satt upp som postar där. Bara du ser dem.",
       "När det bara är du och en agent kan du öppna vilken konversation som helst utom huvudkonversationen och välja <strong>Utlösare</strong> för att se utlösarna som postar där. Allt annat som postar där listas under <strong>Postar även här</strong>.",
       "I en kanal öppnar du <strong>Detaljer</strong> → <strong>Automatiseringar</strong> för att se vad som har ställts in för kanalen.",
       "En projekttavlas kolumninställningar, en dokumentmapp och en postlådas e-postinställningar erbjuder de utlösare som hör dit: ärendeändring, dokumentändring och e-post mottagen."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Lägg en agent på ett schema",
     "steps": [
-      "Öppna agentens sida → <strong>Utlösare</strong> → <strong>Lägg till en utlösare själv</strong>. För att agenten ska ställa in den i stället, se <strong>Schemalägg från en konversation</strong> nedan.",
+      "En ägare eller administratör i organisationen öppnar agentens sida → <strong>Utlösare</strong> → <strong>Lägg till en utlösare själv</strong>. Vem som helst kan i stället låta agenten ställa in den: se <strong>Schemalägg från en konversation</strong> nedan.",
       "Ge den ett <strong>Utlösarnamn</strong>, till exempel ”Kontroll av morgonleveranser”, och välj <strong>Utlösartyp</strong> <strong>Schema</strong>.",
       "Kontrollera agentens namn högst upp i formuläret och välj <strong>Kanal</strong> som den postar i.",
       "Under <strong>Schematyp</strong> väljer du <strong>Engångskörning</strong> och en tid under <strong>Kör vid</strong>, eller <strong>Cron</strong> för ett återkommande schema.",
@@ -129,8 +129,8 @@
     "title": "Bra att veta",
     "items": [
       "En schemalagd körning rapporterar bara avvikelser. När det inte finns något nytt kan agenten avsluta utan att posta något.",
-      "Utlösare på din personliga assistent är bara dina och postar bara i din egen konversation med assistenten.",
-      "En utlösares sida länkar under <strong>Destination</strong> till konversationen den postar i, när du kan öppna den. Om den konversationen listas under <strong>Pågående</strong>, använd <strong>Flytta uppdateringar till en ny konversation</strong> i dess meny; vill du flytta en enskild rutin eller en engångspåminnelse, säg det till agenten. Se <conversations>arbeta med en agent</conversations>.",
+      "Utlösare på din personliga assistent är bara dina. De postar i din egen konversation med assistenten, utom ett ordagrant meddelande som du ber den schemalägga för en kanal du är med i.",
+      "En utlösares sida länkar under <strong>Destination</strong> till konversationen den postar i, utom när det är agentens huvudkonversation eller en konversation du inte kan öppna. Om den konversationen listas under <strong>Pågående</strong>, använd <strong>Flytta uppdateringar till en ny konversation</strong> i dess meny; vill du flytta en enskild rutin eller en engångspåminnelse, säg det till agenten. Se <conversations>arbeta med en agent</conversations>.",
       "Förutom din personliga assistent tar inbyggda agenter inte emot utlösare från formuläret. Du kan ändå be en inbyggd agent i en konversation att schemalägga arbete: be till exempel Dashboard Designer att uppdatera en instrumentpanel enligt schema. För en webhook, en händelse eller en annan sorts utlösare, använd din personliga assistent eller en av dina egna agenter.",
       "Arbetsflöden och batchjobb finns bredvid utlösare under <strong>Admin</strong> → <strong>Automatiseringar</strong>. Kör arbetsflödet i redigeraren för att uppdatera exemplen på stegens resultat för det valda teamet. Öppna batchjobbet i det team där du skapade det. Arbetsflödeskatalogen räknar de installationer som du kan se i det valda teamet.",
       "När ett arbetsflöde når ett blockerat steg väntar det. En administratör kan öppna körningen och häva blockeringen eller hoppa över steget. Om körningen avbryts startar inte de väntande stegen.",

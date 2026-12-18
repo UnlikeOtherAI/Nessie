@@ -113,18 +113,18 @@
       "Xi rutini jibqgħu jaħdmu kif kienu: webhook issettjat fuq <strong>Input mhux affidabbli</strong>, avveniment li jiftaħ thread għal kull pubblikazzjoni, biljett jew suġġett ieħor, u skeda li tippostja biss meta l-konverżazzjoni tagħha jkollha xi ħaġa ġdida.",
       "Il-konverżazzjoni tidher taħt <strong>Għaddej</strong> malli r-rutina tgħid xi ħaġa għall-ewwel darba. Run li ma jippostja xejn la jżidha u lanqas jgħollieha.",
       "<strong>Għaddej</strong> juri l-ħames konverżazzjonijiet l-aktar attivi dan l-aħħar, kull waħda b’marka ta’ x’jippostja fiha, u jżomm quddiemek il-konverżazzjoni li jkollok miftuħa. <strong>Uri aktar</strong> juri dawk eqdem.",
-      "Jekk issettjajt ir-rutina int stess, il-konverżazzjoni ġġib isimha. Inkella, u għat-triggers tal-email, tissejjaħ għat-tip ta’ aġġornamenti, bħal <strong>Aġġornamenti skedati</strong>. Tista’ tibdilha isimha.",
-      "Għid “ippostjaha hawn” biex rutina tibqa’ fiċ-chat fejn tlabtha; dak iċ-chat jidher imbagħad taħt <strong>Għaddej</strong>. Jekk titlobha fil-konverżazzjoni prinċipali tal-aġent, ir-rutina tibqa’ hemm. Tfakkira ta’ darba terġa’ lura fiċ-chat fejn tlabtha.",
+      "Jekk issettjajt ir-rutina int stess, il-konverżazzjoni ġġib isimha. Inkella, u għar-regoli stabbiliti fis-settings tal-email ta’ mailbox, tissejjaħ għat-tip ta’ aġġornamenti, bħal <strong>Aġġornamenti skedati</strong>. Tista’ tibdilha isimha.",
+      "Għid “ippostjaha hawn” biex rutina tibqa’ fiċ-chat fejn tlabtha; dak iċ-chat jidher imbagħad taħt <strong>Għaddej</strong>. Jekk tgħidha fil-konverżazzjoni prinċipali tal-aġent, ir-rutina tibqa’ hemm, u l-konverżazzjoni prinċipali ma tidhirx taħt <strong>Għaddej</strong>. Tfakkira ta’ darba terġa’ lura fiċ-chat fejn tlabtha.",
       "Il-workflows, ir-rekords tas-CRM segwiti u l-avviżi dwar l-abbonati tan-newsletter jaħdmu bl-istess mod: konverżazzjoni waħda għal kull workflow, waħda għar-rekords kollha li ssegwi u waħda għall-abbonati tan-newsletter.",
-      "Iftaħ kwalunkwe konverżazzjoni mal-aġent minbarra l-konverżazzjoni prinċipali tiegħu u agħżel <strong>Triggers</strong> biex tara x’jippostja fiha. Tista’ taqra t-triggers li ssettjajt int; f’dik it-tab, sid jew amministratur tal-organizzazzjoni biss jista’ jibdilhom. Biex tibdel jew twaqqaf wieħed mit-triggers tiegħek, staqsi lill-aġent. Kull ħaġa oħra li tippostja hemm tidher taħt <strong>Jippostjaw ukoll hawn</strong>, bit-tip tagħha biss meta ma tistax taqraha.",
-      "Fl-apps tat-telefon, dawn il-konverżazzjonijiet jidhru mal-chats tiegħek, l-aktar ġodda l-ewwel, u t-tab <strong>Triggers</strong> hu għas-sidien u l-amministraturi."
+      "Iftaħ kwalunkwe konverżazzjoni mal-aġent minbarra l-konverżazzjoni prinċipali tiegħu u agħżel <strong>Triggers</strong> biex tara x’jippostja fiha. Tista’ taqra t-triggers li ssettjajt int; f’dik it-tab, sid jew amministratur tal-organizzazzjoni biss jista’ jibdilhom. Biex tibdel jew twaqqaf skeda li tlabt lill-aġent, staqsi lill-aġent. Kull ħaġa oħra li tippostja hemm tidher taħt <strong>Jippostjaw ukoll hawn</strong>, bit-tip tagħha biss meta ma tistax taqraha.",
+      "Fl-apps tat-telefon, dawn il-konverżazzjonijiet jidhru mal-chats tiegħek, l-aktar ġodda l-ewwel, u t-tab <strong>Triggers</strong> hu għas-sidien u l-amministraturi tal-organizzazzjoni."
     ]
   },
   "moveUpdates": {
     "title": "Ċaqlaq l-aġġornamenti għal konverżazzjoni oħra",
     "steps": [
       "Iftaħ il-konverżazzjoni fejn jaslu l-aġġornamenti.",
-      "Fil-menu tal-intestatura tal-konverżazzjoni, agħżel <strong>Ċaqlaq l-aġġornamenti għal konverżazzjoni ġdida</strong>. Din iċċaqlaq kull ħaġa li tippostja f’din il-konverżazzjoni. L-istess azzjoni tinsab fit-tab <strong>Triggers</strong>, ħdejn il-lista ta’ x’jippostja hemm.",
+      "Fil-menu tal-intestatura tal-konverżazzjoni, agħżel <strong>Ċaqlaq l-aġġornamenti għal konverżazzjoni ġdida</strong>. Din iċċaqlaq kull ħaġa li tippostja f’din il-konverżazzjoni, ħlief skeda li tippostja biss meta l-konverżazzjoni jkollha xi ħaġa ġdida. L-istess azzjoni tinsab fit-tab <strong>Triggers</strong>, ħdejn il-lista ta’ x’jippostja hemm.",
       "Nessie tiftaħ il-konverżazzjoni l-ġdida. Tibda b’nota li torbot mal-qadima, u l-aġġornament li jmiss jasal hemm."
     ],
     "notes": [

@@ -4,9 +4,9 @@
     "title": "Dónde encontrarlo",
     "items": [
       "<strong>Pídeselo en la conversación.</strong> Dile a un agente qué hacer y cuándo —«cada lunes a las 8:00, resume los tickets de la semana pasada»— y él mismo guarda la programación.",
-      "En la página de un agente → <strong>Activadores</strong>: todo lo que despierta a este agente, con las programaciones de una sola vez que ya se han ejecutado en <strong>Finalizadas</strong>. <strong>Pedir a … una nueva programación</strong> abre tu conversación con el agente, que puede configurar una programación por sí mismo; <strong>Añadir un activador manualmente</strong> abre el formulario para cualquier tipo de activador.",
+      "En la página de un agente → <strong>Activadores</strong>: lo que despierta a este agente. El propietario o un administrador de la organización lo ve todo; cualquier otra persona ve los activadores que configuró en sus propias conversaciones con él. Las programaciones de una sola vez que ya se han ejecutado aparecen en <strong>Finalizadas</strong>. <strong>Pedir a … una nueva programación</strong> abre tu conversación con el agente, que puede configurar una programación por sí mismo. El propietario o un administrador de la organización también tiene <strong>Añadir un activador manualmente</strong>, que abre el formulario para cualquier tipo de activador.",
       "<strong>Admin</strong> → <strong>Automatizaciones</strong> → <strong>Programaciones y activadores</strong> — los activadores a los que tienes acceso, con filtros por agente, proyecto, tipo y estado.",
-      "Una conversación con tu <strong>Asistente personal</strong> que no sea la principal → <strong>Activadores</strong>: los activadores que configuras para tu propio asistente. Solo tú los ves.",
+      "Una conversación con tu <strong>Asistente personal</strong> que no sea la principal → <strong>Activadores</strong>: los activadores que configuraste que publican ahí. Solo tú los ves.",
       "Cuando solo hablas tú con un agente, abre cualquier conversación que no sea su conversación principal y elige <strong>Activadores</strong> para ver los activadores que publican ahí. Todo lo demás que publica ahí aparece en <strong>También publica aquí</strong>.",
       "En un canal, abre <strong>Detalles</strong> → <strong>Automatizaciones</strong> para ver qué está configurado para ese canal.",
       "La configuración de columnas del tablero de un proyecto, una carpeta de documentos y los ajustes de correo de un buzón ofrecen los activadores que les corresponden: cambio de ticket, cambio de documento y correo recibido."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Poner un agente en una programación",
     "steps": [
-      "Abre la página del agente → <strong>Activadores</strong> → <strong>Añadir un activador manualmente</strong>. Para que lo configure el agente en su lugar, consulta más abajo <strong>Programar desde una conversación</strong>.",
+      "El propietario o un administrador de la organización abre la página del agente → <strong>Activadores</strong> → <strong>Añadir un activador manualmente</strong>. Cualquier persona puede hacer que lo configure el agente en su lugar: consulta más abajo <strong>Programar desde una conversación</strong>.",
       "Ponle un <strong>Nombre del activador</strong>, como «Revisión de entregas de la mañana», y en <strong>Tipo de activador</strong> elige <strong>Programación</strong>.",
       "Comprueba el nombre del agente en la parte superior del formulario y elige el <strong>Canal</strong> donde publica.",
       "En <strong>Modo de programación</strong>, elige <strong>Una sola vez</strong> y una hora en <strong>Ejecutar el</strong>, o <strong>Cron</strong> para una programación periódica.",
@@ -85,7 +85,7 @@
     "title": "Ejecutar, pausar o corregir un activador",
     "items": [
       "<strong>Ejecutar ahora</strong> lo inicia de inmediato. Pulsa el nombre del activador para abrir su página, donde la ejecución aparece en <strong>Entregas recientes</strong>.",
-      "<strong>Pausar</strong> lo detiene hasta que pulses <strong>Reanudar</strong>. <strong>Editar</strong> lo modifica. Si pausas un desencadenador de documentos, las revisiones pendientes no se inician. Cuando una programación llega a su fin previsto, la última ejecución programada aún puede realizarse.",
+      "<strong>Pausar</strong> lo detiene hasta que pulses <strong>Reanudar</strong>. <strong>Editar</strong> lo modifica. Si pausas un activador de documentos, las revisiones pendientes no se inician. Cuando una programación llega a su fin previsto, la última ejecución programada aún puede realizarse.",
       "Una programación configurada para ejecutarse una vez pasa a <strong>Finalizadas</strong> cuando su hora ha pasado: una línea con cuándo se ejecutó y cómo terminó. Pulsa la línea para abrirla. Para volver a ejecutarla, pulsa <strong>Editar</strong> en su página y pon una hora nueva; volverá a aparecer entre las programaciones activas.",
       "En la pestaña <strong>Activadores</strong> de un agente siempre se muestran todos los activadores activos, por encima de los terminados. La lista de terminados está paginada; cambia de página en la parte inferior. En <strong>Automatizaciones</strong>, usa <strong>Finalizados</strong> para filtrar los activadores terminados a los que tienes acceso.",
       "Eliminar un activador de tareas detiene la automatización y conserva el historial de trabajo. Usa <strong>Pausar</strong> en los demás activadores que tengan historial de entregas. Tras reanudar el activador, abre una tarea ya asignada y selecciona <strong>Ejecutar ahora</strong> junto al activador. Las asignaciones hechas durante la pausa no inician el trabajo automáticamente.",
@@ -129,12 +129,12 @@
     "title": "Conviene saber",
     "items": [
       "Una ejecución programada informa solo de las excepciones. Cuando no hay nada nuevo, el agente puede terminar sin publicar nada.",
-      "Los activadores de tu Asistente personal son solo tuyos y publican únicamente en tu conversación con él.",
-      "La página de un activador enlaza en <strong>Destino</strong> la conversación en la que publica, si puedes abrirla. Si esa conversación aparece en <strong>En curso</strong>, usa <strong>Mover las actualizaciones a una conversación nueva</strong> en su menú; para mover una sola rutina, o un recordatorio único, díselo al agente. Consulta <conversations>trabajar con un agente</conversations>.",
+      "Los activadores de tu Asistente personal son solo tuyos. Publican en tu conversación con él, salvo un mensaje exacto que le pidas programar para un canal del que eres miembro.",
+      "La página de un activador enlaza en <strong>Destino</strong> la conversación en la que publica, salvo que sea la conversación principal del agente o una que no puedas abrir. Si esa conversación aparece en <strong>En curso</strong>, usa <strong>Mover las actualizaciones a una conversación nueva</strong> en su menú; para mover una sola rutina, o un recordatorio único, díselo al agente. Consulta <conversations>trabajar con un agente</conversations>.",
       "Aparte de tu Asistente personal, los agentes integrados no aceptan activadores desde el formulario. Aun así, puedes pedirle a un agente integrado en la conversación que programe trabajo: por ejemplo, pídele al Diseñador de paneles que actualice un panel según una programación. Para un webhook, un evento u otro tipo de activador, usa tu Asistente personal o uno de tus propios agentes.",
       "Los flujos de trabajo y los trabajos por lotes conviven con los activadores en <strong>Admin</strong> → <strong>Automatizaciones</strong>. Ejecuta el flujo de trabajo en el editor para actualizar los ejemplos de resultados de los pasos del equipo seleccionado. Abre el trabajo por lotes en el equipo donde lo creaste. El catálogo de flujos de trabajo cuenta las instalaciones que puedes ver en el equipo seleccionado.",
       "El flujo de trabajo espera cuando llega a un paso bloqueado. Un administrador puede abrir la ejecución y desbloquear u omitir ese paso. Si se cancela la ejecución, los pasos pendientes ya no se inician.",
-      "Si un evento inicia un flujo de trabajo con un paso de agente que debe iniciar una persona, la ejecución falla. Abra la ejecución para ver el motivo. Inicie una ejecución nueva manualmente con sus propios permisos.",
+      "Si un evento inicia un flujo de trabajo con un paso de agente que debe iniciar una persona, la ejecución falla. Abre la ejecución para ver el motivo. Inicia una ejecución nueva manualmente con tus propios permisos.",
       "Para conversaciones, aprobaciones y detener una ejecución, consulta <conversations>trabajar con un agente</conversations>."
     ]
   },

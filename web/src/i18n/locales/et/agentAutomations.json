@@ -4,9 +4,9 @@
     "title": "Kust seda leida",
     "items": [
       "<strong>Küsi vestluses.</strong> Ütle agendile, mida ja millal teha — „igal esmaspäeval kell 8.00 võta kokku eelmise nädala piletid“ — ning ta salvestab ajastuse ise.",
-      "Agendi lehel → <strong>Päästikud</strong>: kõik, mis seda agenti äratab, ja ühekordsed ajastused, mis on juba käivitunud, on loetletud jaotises <strong>Lõpetatud</strong>. <strong>Küsi … uut ajastust</strong> avab vestluse agendiga, kes saab ajastuse ise seadistada; <strong>Lisa päästik ise</strong> avab vormi igat tüüpi päästiku jaoks.",
+      "Agendi lehel → <strong>Päästikud</strong>: mis seda agenti äratab. Organisatsiooni omanik või administraator näeb kõike; kõik teised näevad päästikuid, mille nad on agendiga oma vestlustes seadistanud. Ühekordsed ajastused, mis on juba käivitunud, on loetletud jaotises <strong>Lõpetatud</strong>. <strong>Küsi … uut ajastust</strong> avab vestluse agendiga, kes saab ajastuse ise seadistada. Organisatsiooni omanik või administraator näeb ka nuppu <strong>Lisa päästik ise</strong>, mis avab vormi igat tüüpi päästiku jaoks.",
       "<strong>Admin</strong> → <strong>Automaatika</strong> → <strong>Ajastused ja päästikud</strong> — päästikud, millele sul on ligipääs, mida saab filtreerida agendi, projekti, tüübi ja oleku järgi.",
-      "Mõni muu vestlus sinu <strong>isikliku assistendiga</strong> peale selle põhivestluse → <strong>Päästikud</strong>: sinu assistendi jaoks seadistatud päästikud. Neid näed ainult sina.",
+      "Mõni muu vestlus sinu <strong>isikliku assistendiga</strong> peale selle põhivestluse → <strong>Päästikud</strong>: sinu seadistatud päästikud, mis sinna postitavad. Neid näed ainult sina.",
       "Kui oled agendiga kahekesi, ava mis tahes vestlus peale tema põhivestluse ja vali <strong>Päästikud</strong>, et näha sinna postitavaid päästikuid. Kõik muu, mis sinna postitab, on loendis <strong>Siia postitab ka</strong>.",
       "Kanalis ava <strong>Details</strong> → <strong>Automations</strong>, et näha, mis on selle kanali jaoks seadistatud.",
       "Projektitahvli veergude seadistused, dokumendikaust ja postkasti e-posti seaded pakuvad päästikuid, mis neisse kuuluvad: pileti muutus, dokumendi muutus ja saabunud e-kiri."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Pane agent ajastusele",
     "steps": [
-      "Ava agendi leht → <strong>Päästikud</strong> → <strong>Lisa päästik ise</strong>. Kui tahad, et agent selle seadistaks, vaata allpool jaotist <strong>Ajasta vestlusest</strong>.",
+      "Organisatsiooni omanik või administraator avab agendi lehe → <strong>Päästikud</strong> → <strong>Lisa päästik ise</strong>. Igaüks võib selle asemel lasta agendil selle seadistada: vaata allpool jaotist <strong>Ajasta vestlusest</strong>.",
       "Anna sellele <strong>Päästiku nimi</strong>, näiteks „Hommikune tarnekontroll“, ja vali jaotises <strong>Päästiku tüüp</strong> <strong>Ajastus</strong>.",
       "Kontrolli vormi ülaosas agendi nime ja vali <strong>Kanal</strong>, kuhu ta postitab.",
       "Jaotises <strong>Ajastuse režiim</strong> vali <strong>Ühekordne</strong> ja aeg jaotises <strong>Käivitamise aeg</strong>, või <strong>Cron</strong> korduva ajastuse jaoks.",
@@ -77,8 +77,8 @@
     "items": [
       "Palu mis tahes agendil teha midagi hiljem või korduvalt. Ta loeb kellaaegu sinu ajavööndis, mille määrad jaotises <strong>Sinu seaded</strong> → <strong>Profiil</strong>.",
       "Kui oled agendiga kahekesi, saab korduv ajakava oma vestluse, mis on loendis <strong>Käimasolevad</strong>. Ütle „postita see siia“, et see jääks sinna, kus seda palusid. Ühekordne meeldetuletus tuleb tagasi tšatti, kus seda palud.",
-      "Meeldetuletuse või meeskonna märgukirja jaoks anna täpne tekst, sihtkoht, aeg ja ajavöönd. Näiteks, anna talle käsk postitada “Please send your updates” siinkohal igal reedel 15:00 Europe/London. Jagatud kanalis saavad kõik sama postituse samal ajal.",
-      "Küsi “what have you scheduled?”, et kontrollida salvestatud teksti ja järgmist ülekannet. Kellendused ilmuvad ka agenti triggers all. Täpse sõnumi sõnastuse muutmiseks anna agentile käsk tühistada see ja salvestada asendus."
+      "Meeldetuletuse või meeskonna märgukirja jaoks anna täpne tekst, sihtkoht, aeg ja ajavöönd. Näiteks, anna talle käsk postitada „Palun saatke oma uuendused“ siinkohal igal reedel 15:00 Europe/London. Jagatud kanalis saavad kõik sama postituse samal ajal.",
+      "Küsi „Mida sa oled ajastanud?“, et kontrollida salvestatud teksti ja järgmist ülekannet. Kellendused ilmuvad ka agenti triggers all. Täpse sõnumi sõnastuse muutmiseks anna agentile käsk tühistada see ja salvestada asendus."
     ]
   },
   "manage": {
@@ -129,8 +129,8 @@
     "title": "Hea teada",
     "items": [
       "Ajastatud käivitus annab aru erandi korral. Kui uut pole, võib agent lõpetada ilma sõnumit postitamata.",
-      "Sinu isikliku assistendi päästikud on ainult sinu omad ja postitavad ainult sinu enda vestlusse assistendiga.",
-      "Päästiku leht lingib väljal <strong>Siht</strong> vestluse, kuhu see postitab, kui saad selle avada. Kui see vestlus on loendis <strong>Käimasolevad</strong>, kasuta selle menüüs valikut <strong>Teisalda uuendused uude vestlusesse</strong>; ühe rutiini või ühekordse meeldetuletuse teisaldamiseks ütle seda agendile. Vaata <conversations>agendiga töötamist</conversations>.",
+      "Sinu isikliku assistendi päästikud on ainult sinu omad. Need postitavad sinu enda vestlusse assistendiga, välja arvatud täpne sõnum, mille palud tal ajastada kanalisse, mille liige oled.",
+      "Päästiku leht lingib väljal <strong>Siht</strong> vestluse, kuhu see postitab, välja arvatud juhul, kui see on agendi põhivestlus või vestlus, mida sa avada ei saa. Kui see vestlus on loendis <strong>Käimasolevad</strong>, kasuta selle menüüs valikut <strong>Teisalda uuendused uude vestlusesse</strong>; ühe rutiini või ühekordse meeldetuletuse teisaldamiseks ütle seda agendile. Vaata <conversations>agendiga töötamist</conversations>.",
       "Peale sinu isikliku assistendi ei saa sisseehitatud agentidele vormi kaudu päästikuid lisada. Sisseehitatud agendilt saad siiski vestluses paluda töö ajastamist: näiteks palu armatuurlaua kujundajal armatuurlauda ajakava järgi uuendada. Veebihaagi, sündmuse või muud liiki päästiku jaoks kasuta oma isiklikku assistenti või mõnda oma agenti.",
       "Töövood ja partiitööd asuvad päästikute kõrval jaotises <strong>Admin</strong> → <strong>Automaatika</strong>. Käivita töövoog redaktoris, et värskendada valitud tiimi töövoosammude näidisväljundeid. Ava pakktöö meeskonnas, kus selle lõid. Töövoogude kataloog loendab installid, mida valitud meeskonnas näed.",
       "Kui töövoog jõuab blokeeritud sammuni, jääb see ootele. Administraator saab avada käivituse ja sammu blokeeringu eemaldada või sammu vahele jätta. Käivituse tühistamisel ei alustata ootel samme.",

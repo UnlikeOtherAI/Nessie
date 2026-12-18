@@ -4,9 +4,9 @@
     "title": "Waar je het vindt",
     "items": [
       "<strong>Vraag het in het gesprek.</strong> Vertel een agent wat hij moet doen en wanneer — „elke maandag om 8:00, vat de tickets van vorige week samen” — en hij slaat de planning zelf op.",
-      "Pagina van de agent → <strong>Triggers</strong>: alles wat deze agent wekt, met eenmalige planningen die al zijn uitgevoerd onder <strong>Klaar</strong>. <strong>Vraag … om een nieuwe planning</strong> opent je gesprek met de agent, die zelf een planning kan instellen; <strong>Zelf een trigger toevoegen</strong> opent het formulier voor elk type trigger.",
+      "Pagina van de agent → <strong>Triggers</strong>: wat deze agent wekt. Een eigenaar of beheerder van de organisatie ziet alles; ieder ander ziet de triggers die hij in zijn eigen gesprekken met de agent heeft ingesteld. Eenmalige planningen die al zijn uitgevoerd, staan onder <strong>Klaar</strong>. <strong>Vraag … om een nieuwe planning</strong> opent je gesprek met de agent, die zelf een planning kan instellen. Een eigenaar of beheerder van de organisatie krijgt ook <strong>Zelf een trigger toevoegen</strong>, dat het formulier opent voor elk type trigger.",
       "<strong>Admin</strong> → <strong>Automatiseringen</strong> → <strong>Planningen en triggers</strong> — de triggers waartoe je toegang hebt, met filters op agent, project, type en status.",
-      "Een ander gesprek met je <strong>Personal Assistant</strong> dan het hoofdgesprek → <strong>Triggers</strong>: de triggers die je voor je eigen assistent hebt ingesteld. Alleen jij ziet ze.",
+      "Een ander gesprek met je <strong>Personal Assistant</strong> dan het hoofdgesprek → <strong>Triggers</strong>: de triggers die je hebt ingesteld en die daar posten. Alleen jij ziet ze.",
       "Wanneer het alleen jij en een agent zijn, open je een willekeurig gesprek, behalve het hoofdgesprek van de agent, en kies je <strong>Triggers</strong> om de triggers te zien die daar posten. Al het andere dat daar post, staat onder <strong>Plaatst hier ook</strong>.",
       "In een kanaal open je <strong>Details</strong> → <strong>Automatiseringen</strong> om te zien wat voor dat kanaal is ingesteld.",
       "De kolominstellingen van een projectbord, een documentmap en de e-mailinstellingen van een postbus bieden de triggers die daarbij horen: ticketwijziging, documentwijziging en e-mail ontvangen."
@@ -48,7 +48,7 @@
   "schedule": {
     "title": "Zet een agent op een schema",
     "steps": [
-      "Open de pagina van de agent → <strong>Triggers</strong> → <strong>Zelf een trigger toevoegen</strong>. Wil je dat de agent het zelf instelt, zie <strong>Plannen vanuit een gesprek</strong> hieronder.",
+      "Een eigenaar of beheerder van de organisatie opent de pagina van de agent → <strong>Triggers</strong> → <strong>Zelf een trigger toevoegen</strong>. Iedereen kan het in plaats daarvan door de agent laten instellen: zie <strong>Plannen vanuit een gesprek</strong> hieronder.",
       "Geef de trigger een <strong>Naam van de trigger</strong>, zoals „Controle leveringen ’s ochtends”, en kies onder <strong>Type trigger</strong> de optie <strong>Planning</strong>.",
       "Controleer de naam van de agent bovenaan het formulier en kies het <strong>Kanaal</strong> waarin hij post.",
       "Kies onder <strong>Planningsmodus</strong> <strong>Eenmalig</strong> en een tijd onder <strong>Uitvoeren op</strong>, of <strong>Cron</strong> voor een herhalend schema.",
@@ -77,7 +77,7 @@
     "items": [
       "Vraag elke agent iets later of herhaaldelijk te doen. Hij leest tijden in je tijdzone, ingesteld onder <strong>Jouw instellingen</strong> → <strong>Profiel</strong>.",
       "Wanneer het alleen jij en een agent zijn, krijgt een schema dat zich herhaalt een eigen gesprek onder <strong>Doorlopend</strong>. Zeg „post het hier” om het te houden waar je erom vroeg. Een eenmalige herinnering komt terug in de chat waarin je erom vroeg.",
-      "Geef voor een herinnering of teamnotitie de exacte tekst, bestemming, tijd en tijdzone op. Vraag bijvoorbeeld om hier elke vrijdag om 15:00 Europe/London “Please send your updates” te plaatsen. Iedereen in een gedeeld kanaal krijgt hetzelfde bericht op hetzelfde moment.",
+      "Geef voor een herinnering of teamnotitie de exacte tekst, bestemming, tijd en tijdzone op. Vraag bijvoorbeeld om hier elke vrijdag om 15:00 Europe/London “Stuur jullie updates alsjeblieft” te plaatsen. Iedereen in een gedeeld kanaal krijgt hetzelfde bericht op hetzelfde moment.",
       "Vraag “wat heb je gepland?” om de opgeslagen tekst en de volgende bezorging te controleren. De planningen staan ook onder de triggers van de agent. Wil je de tekst van een exact bericht wijzigen, vraag de agent dan om het te annuleren en de vervanging op te slaan."
     ]
   },
@@ -129,8 +129,8 @@
     "title": "Goed om te weten",
     "items": [
       "Een geplande run meldt alleen uitzonderingen. Als er niets nieuws is, kan de agent eindigen zonder iets te posten.",
-      "Triggers op je Personal Assistant zijn alleen van jou en posten alleen in je eigen gesprek met die assistent.",
-      "De pagina van een trigger linkt onder <strong>Bestemming</strong> naar het gesprek waarin hij post, als je dat kunt openen. Staat dat gesprek onder <strong>Doorlopend</strong>, gebruik dan <strong>Updates naar een nieuw gesprek verplaatsen</strong> in het menu ervan; wil je één routine of een eenmalige herinnering verplaatsen, zeg het dan tegen de agent. Zie <conversations>werken met een agent</conversations>.",
+      "Triggers op je Personal Assistant zijn alleen van jou. Ze posten in je eigen gesprek met die assistent, behalve een letterlijk bericht dat je hem vraagt in te plannen voor een kanaal waarvan je lid bent.",
+      "De pagina van een trigger linkt onder <strong>Bestemming</strong> naar het gesprek waarin hij post, tenzij dat het hoofdgesprek van de agent is of een gesprek dat je niet kunt openen. Staat dat gesprek onder <strong>Doorlopend</strong>, gebruik dan <strong>Updates naar een nieuw gesprek verplaatsen</strong> in het menu ervan; wil je één routine of een eenmalige herinnering verplaatsen, zeg het dan tegen de agent. Zie <conversations>werken met een agent</conversations>.",
       "Behalve je Personal Assistant nemen ingebouwde agents geen triggers aan via het formulier. Je kunt een ingebouwde agent in een gesprek nog steeds vragen werk in te plannen: vraag bijvoorbeeld Dashboard Designer een dashboard volgens schema bij te werken. Gebruik voor een webhook, een gebeurtenis of een ander soort trigger je Personal Assistant of een van je eigen agents.",
       "Workflows en batchtaken staan naast triggers, onder <strong>Admin</strong> → <strong>Automatiseringen</strong>. Voer de workflow uit in de editor om de voorbeelduitvoer van de stappen voor het geselecteerde team te vernieuwen. Open een batchtaak in het team waarin je deze hebt gemaakt. De workflowcatalogus telt de installaties die je in het geselecteerde team kunt zien.",
       "Wanneer een workflow een geblokkeerde stap bereikt, wacht hij. Een beheerder kan de uitvoering openen en de stap deblokkeren of overslaan. Na het annuleren van de uitvoering starten wachtende stappen niet meer.",
