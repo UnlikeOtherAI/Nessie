@@ -38,7 +38,7 @@ internal class ClientDraftStore(context: Context, scope: String) {
     }
 
     suspend fun clear() = withContext(Dispatchers.IO) {
-        synchronized(lock) { file.delete(); check(!file.exists()) }
+        synchronized(lock) { file.delete(); check(!file.baseFile.exists()) }
     }
 }
 

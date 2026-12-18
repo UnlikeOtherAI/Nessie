@@ -22,7 +22,7 @@ class PagesProbe : ComponentActivity() {
         val launch = PageCopy.read(this, language, true)
         getSharedPreferences("nessie-launch", MODE_PRIVATE).edit().putString("origin", "https://example.invalid").apply()
         if (intent.getBooleanExtra("clearMenu", false)) ChannelsLaunchCache.clear(this)
-        val responses = ExampleTeam()
+        val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE)))
         setContent {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: "/launch")) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }
@@ -71,8 +71,7 @@ class PagesProbe : ComponentActivity() {
     }
 }
 
-private class ExampleTeam {
-    private val clients = ExampleClients()
+private class ExampleTeam(private val clients: ExampleClients) {
     private val room = """{"id":"room","name":"print-studio","scope":"standalone","type":"public",
         "defaultThreadId":"proof","viewerIsMember":true,"viewerCanPost":true}"""
     private val parent = JSONObject("""{"id":"one","role":"user","content":"Are the proofs ready?",

@@ -5,7 +5,7 @@ import org.json.JSONObject
 import java.util.Calendar
 
 /** The first client reply deliberately loses its response after committing. */
-internal class ExampleClients {
+internal class ExampleClients(private val server: android.content.SharedPreferences) {
     private val mailbox = "/api/v1/comms/mail/accounts/mailbox/box"
     private val conversation = JSONObject("""{"id":"client","revision":3,"sendFenceRevision":2,"state":"open",
         "customerLabel":"Rowan Studio","topic":"Colour proof","provider":"email",
@@ -13,7 +13,7 @@ internal class ExampleClients {
         "customerDisplayName":"Alex Morgan","outboxReplyAnchorId":"incoming","replyWindow":{"state":"open"}}]}""")
     private val messages = JSONArray("""[{"id":"incoming","kind":"inbound","body":"Can we approve this today?",
         "streamId":"stream","senderLabel":"Alex Morgan","occurredAt":"2026-12-18T12:00:00Z"}]""")
-    private var sendKey = ""
+    init { server.getString("reply", null)?.let { messages.put(JSONObject(it)) } }
     private var held = false
 
     fun response(path: String, body: JSONObject?): String = when (path) {
@@ -57,13 +57,16 @@ internal class ExampleClients {
         "$CLIENT_CONVERSATIONS/client/crm-suggestions" -> "{}"
         "$CLIENT_CONVERSATIONS/client/replies" -> {
             val key = requireNotNull(body).getString("idempotencyKey")
-            if (sendKey.isEmpty()) {
-                sendKey = key
-                messages.put(JSONObject().put("id", "reply").put("kind", "outbound").put("authorLabel", "Jamie")
-                    .put("body", body.getString("body")).put("deliveryState", "sent"))
+            val pending = server.getString("pending", null)
+            if (pending == null) {
+                val reply = JSONObject().put("id", "reply").put("kind", "outbound").put("authorLabel", "Jamie")
+                    .put("body", body.getString("body")).put("deliveryState", "sent")
+                check(server.edit().putString("pending", key).putString("reply", reply.toString()).commit())
+                messages.put(reply)
                 throw PageFailure("HTTP_503")
             }
-            require(key == sendKey)
+            require(key == pending)
+            check(server.edit().remove("pending").commit())
             """{"messageId":"reply","deliveryState":"sent"}"""
         }
         "/api/v1/comms/outreach/templates" -> """{"templates":[{"name":"Follow up","defaultLanguage":"en",
