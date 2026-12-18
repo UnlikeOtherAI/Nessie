@@ -15,7 +15,9 @@ function read(encryption: EncryptionKeyRingInput, ciphertext: string) {
   catch { return undefined }
 }
 
-export const clearT3Organize = { organizeId: null, organizeExpiresAt: null, organizeRequest: null, organizeResult: null }
+export const clearT3Organize = {
+  organizeId: null, organizeExpiresAt: null, organizeRequest: null, organizeResult: null,
+}
 
 export async function prepareT3OrganizeDelivery(prisma: PrismaClient, machine: Machine, now: Date,
   encryption?: EncryptionKeyRingInput, admission?: HumanAuthorityAdmission) {

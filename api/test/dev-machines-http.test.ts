@@ -54,8 +54,10 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
     assert.equal(await setT3SessionList(prisma, actor, world.executorId, true), true)
     const feed = await prisma.executorT3SessionFeed.findUniqueOrThrow({ where: { executorId: world.executorId } })
     const at = new Date()
-    const snapshot = { environmentId: randomUUID(), more: false,
-      rows: [{ id: 'local-thread', title: 'Checkout', running: false, updatedAt: at.toISOString() }] }
+    const snapshot = { environmentId: randomUUID(), more: false, rows: [
+      { id: 'local-thread', title: 'Checkout', running: false, updatedAt: at.toISOString() },
+      { id: 'other-local-thread', title: 'Payment', running: false, updatedAt: at.toISOString() },
+    ] }
     await prisma.executor.update({ where: { id: world.executorId }, data: { t3ConnectObservedAt: at } })
     await prisma.executorT3SessionFeed.update({ where: { executorId: world.executorId }, data: {
       digest: executorCommandDigest(snapshot),
@@ -87,12 +89,15 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
     }
     const pending = app.inject({ url: url + '/t3-sessions/local-thread/organize', method: 'POST',
       payload: { action: 'pin' } }).then(response => response.json().data)
+    const pinOther = () => app.inject({ url: url + '/t3-sessions/other-local-thread/organize', method: 'POST',
+      payload: { action: 'pin' } }).then(response => response.json().data)
+    const previous = { key: feed.key, digest: executorCommandDigest(withoutGroups) }
     try {
       await waitForOrganize(prisma, world.executorId)
-      const previous = { key: feed.key, digest: executorCommandDigest(withoutGroups) }
       const command = (await heartbeat(previous)).t3SessionsRequest?.organize
       assert.equal(command?.threadId, 'local-thread')
       assert.deepEqual(command?.input, { action: 'pin' })
+      assert.deepEqual(await pinOther(), { ok: false, code: 'busy' })
       const observedAt = new Date().toISOString()
       const row = { ...snapshot.rows[0]!, pinned: true, pinnedAt: observedAt }
       await heartbeat({ ...previous, organized: { id: command!.id, result: { ok: true, observedAt, row } } }, true)
@@ -105,6 +110,17 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
     assert.equal(consumed.organizeRequest, null)
     assert.equal(consumed.organizeResult, null)
     assert.equal(consumed.organizeExpiresAt, null)
+
+    const next = pinOther()
+    try {
+      await waitForOrganize(prisma, world.executorId)
+      const command = (await heartbeat(previous)).t3SessionsRequest?.organize
+      assert.equal(command?.threadId, 'other-local-thread')
+      const observedAt = new Date().toISOString()
+      const row = { ...snapshot.rows[1]!, pinned: true, pinnedAt: observedAt }
+      await heartbeat({ ...previous, organized: { id: command!.id, result: { ok: true, observedAt, row } } })
+      assert.equal((await next).row.id, 'other-local-thread')
+    } finally { await next }
 
     const needsGroups = { ...withoutGroups, groupsAvailability: 'disabled' }
     await prisma.executorT3SessionFeed.update({ where: { executorId: world.executorId }, data: {

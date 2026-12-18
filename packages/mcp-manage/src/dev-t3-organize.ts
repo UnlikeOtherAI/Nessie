@@ -35,8 +35,10 @@ export async function applyDevT3Organize(client: DevT3Client, input: T3ThreadOrg
   catch (error) { return devT3OrganizeError(error, true) }
 }
 
-export async function readBackDevT3Organize(db: Prisma.TransactionClient, client: DevT3Client, input: T3ThreadOrganize,
-  link: DevThreadLink, failure: T3ThreadOrganizeError | null, previous?: T3SessionRow): Promise<T3ThreadOrganizeResult> {
+export async function readBackDevT3Organize(
+  db: Prisma.TransactionClient, client: DevT3Client, input: T3ThreadOrganize,
+  link: DevThreadLink, failure: T3ThreadOrganizeError | null, previous?: T3SessionRow,
+): Promise<T3ThreadOrganizeResult> {
   const threadId = link.threadId
   if (!threadId) return { ok: false, code: 'gone' }
   try {

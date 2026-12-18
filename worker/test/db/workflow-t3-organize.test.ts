@@ -41,8 +41,9 @@ runDatabaseTest('workflow organization groups each work unit once and records lo
   const run = await db.workflowRunV2.create({ data: { delegatedActorId: userId, event: 'manual',
     taskId, installationId: installation.id, cursor: {}, revisionId: revision.id, status: 'running' } })
   const task = await db.task.update({ where: { id: taskId }, data: { status: 'review' } })
+  const repository = 'forge.example/' + organizationId
   const units = await Promise.all(['first', 'second'].map(branch => db.workUnit.create({ data: {
-    workflowRunId: run.id, repository: 'forge.example/987', workspace: 'demo', branch,
+    workflowRunId: run.id, repository, workspace: 'demo', branch,
   } })))
   const links = await Promise.all(units.map(async unit => {
     const threadId = randomUUID()

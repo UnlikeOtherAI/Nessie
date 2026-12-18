@@ -114,7 +114,9 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
       if (!body) return reply
       try {
         // The connection, and the coding sessions the daemon must close.
-        const heartbeat = await reportExecutorHeartbeat(prisma, body, new Date(), deps.encryptionKeyRing, deps.humanAuthority)
+        const heartbeat = await reportExecutorHeartbeat(
+          prisma, body, new Date(), deps.encryptionKeyRing, deps.humanAuthority,
+        )
         await notifyExecutorStatus(deps, request.log, body.executorId)
         return createApiResponse(ExecutorDaemonHeartbeatSchema.parse(heartbeat))
       } catch (error) {

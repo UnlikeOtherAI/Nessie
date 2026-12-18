@@ -35,7 +35,8 @@ export function createOrganizeAnswers(scenario: string) {
     snapshot.groupsAvailability = scenario === 'groups-disabled' ? 'disabled' : 'unsupported'
     snapshot.supportsGroups = false
     snapshot.rows = snapshot.rows.filter(row => !row.archived).map(row => ({
-      ...row, supportsArchive: snapshot.supportsArchive, supportsGroups: false, groupsAvailability: snapshot.groupsAvailability,
+      ...row, supportsArchive: snapshot.supportsArchive, supportsGroups: false,
+      groupsAvailability: snapshot.groupsAvailability,
     }))
   }
   const ticket = structuredClone(devWorkDetails[ticketId]!)

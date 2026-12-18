@@ -65,7 +65,9 @@ export async function checkT3Organize(prisma: PrismaClient, seed: Awaited<Return
     await assert.rejects(runDevThread('dev_thread_organize', change, context, connect), /retire to true/)
     await runDevThread('dev_thread_organize', { ...change, retire: true }, context, connect)
     assert.equal(writes, 1)
-    await prisma.devTicketWriter.update({ where: { id: link.id }, data: { assignmentRevision: baseline.assignmentRevision } })
+    await prisma.devTicketWriter.update({
+      where: { id: link.id }, data: { assignmentRevision: baseline.assignmentRevision },
+    })
     await prisma.task.update({ where: { id: currentTask.id }, data: { status: 'done' } })
     await runDevThread('dev_thread_organize', change, context, connect)
     assert.equal(writes, 2)

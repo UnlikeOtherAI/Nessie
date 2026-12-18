@@ -157,7 +157,8 @@ test('daemon claim consumes exactly one stored challenge before advancing its fe
     { connectionEpoch: '5', status: 'online' },
   )
   assert.deepEqual(clearedFeed, [{
-    digest: null, ciphertext: null, organizeId: null, organizeExpiresAt: null, organizeRequest: null, organizeResult: null,
+    digest: null, ciphertext: null, organizeId: null, organizeExpiresAt: null,
+    organizeRequest: null, organizeResult: null,
   }])
   assert.equal(updateManyCalls.length, 1)
   assert.equal((updateManyCalls[0].where as { consumedAt: null }).consumedAt, null)

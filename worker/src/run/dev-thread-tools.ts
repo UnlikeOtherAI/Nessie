@@ -214,7 +214,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
           if (input.retire) {
             const env = await tx.devEnvironment.findUnique({ where: { id: link.environmentId } })
             const policy = await physicalT3OrganizePolicy(tx, { threadId,
-              executorId: auth.env.machineId, registrationId: link.environmentId, environmentId: env?.remoteEnvironmentId,
+              executorId: auth.env.machineId, registrationId: link.environmentId,
+              environmentId: env?.remoteEnvironmentId,
             }, { lock: true, retiringWriterId: writer.id })
             if (policy.holds.length) throw new Error('No access to retire this ticket session.')
           }
