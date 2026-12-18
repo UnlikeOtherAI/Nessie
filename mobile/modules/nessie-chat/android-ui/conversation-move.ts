@@ -48,13 +48,23 @@ function destination(value: unknown, from: ConversationPlace): Destination {
   return { ...from, threadId, kept: items.length ? { from: from.threadId, items } : undefined }
 }
 
-/** A press belongs to the original mounted room, independently of its refreshed source. */
+/** Keep only the intent across a route retirement. A new owner always uses its own transport. */
+export type MoveAttempts = Map<string, { key: string }>
+
+/** The map belongs to one admitted account and team generation. */
+
 export class ConversationMove {
-  private key = ''
+  private readonly address: string
+  private attempt?: { key: string }
   private state: MoveState = { kind: 'idle' }
   private listeners = new Set<() => void>()
   constructor(private from: ConversationPlace, private newId: () => string,
-    private post: (path: string, body: { to: 'new'; clientRequestId: string }) => Promise<unknown>) {}
+    private post: (path: string, body: { to: 'new'; clientRequestId: string }) => Promise<unknown>,
+    private attempts: MoveAttempts = new Map()) {
+    this.address = JSON.stringify([from.channelId, from.threadId, from.agentId])
+    this.attempt = attempts.get(this.address)
+    if (this.attempt) this.state = { kind: 'failed', message: unconfirmed }
+  }
 
   snapshot = () => this.state
   subscribe = (notify: () => void) => {
@@ -65,27 +75,32 @@ export class ConversationMove {
     this.state = state
     this.listeners.forEach(notify => notify())
   }
+  private forget() {
+    if (this.attempt === this.attempts.get(this.address)) this.attempts.delete(this.address)
+    this.attempt = undefined
+  }
   dismiss = () => {
-    this.key = ''
+    this.forget()
     this.publish({ kind: 'idle' })
   }
   press = async () => {
     if (this.state.kind === 'pending' || this.state.kind === 'moved') return
-    const key = this.key || this.newId()
+    const key = this.attempts.get(this.address)?.key || this.newId()
     if (!key) { this.publish({ kind: 'failed', message: failed }); return }
-    this.key = key
+    const attempt = { key }
+    this.attempts.set(this.address, attempt)
+    this.attempt = attempt
     this.publish({ kind: 'pending' })
     try {
       const path = '/api/v1/agents/threads/' + encodeURIComponent(this.from.threadId) + '/move-updates'
       const value = await this.post(path, { to: 'new', clientRequestId: key })
-      if (key !== this.key) return
+      if (attempt !== this.attempts.get(this.address)) return
       const to = destination(value, this.from)
-      this.key = ''
       this.publish({ kind: 'moved', destination: to })
     } catch (error) {
-      if (key !== this.key) return
+      if (attempt !== this.attempts.get(this.address)) return
       const notice = moveFailure(error)
-      if (notice.kind === 'refused') this.key = ''
+      if (notice.kind === 'refused') this.forget()
       this.publish(notice)
     }
   }

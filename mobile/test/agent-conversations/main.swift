@@ -88,6 +88,8 @@ func eligibility() {
   precondition(origin.webPath("tickets", from: "/channels/" + channel + "/threads/" + destination) == nil)
   precondition(ConversationRules.pushesThread(from: message, to: "/channels/" + channel + "/threads/" + destination))
   precondition(!ConversationRules.pushesThread(from: path, to: path + "?tab=triggers"))
+  precondition(ConversationRules.pushesThread(
+    from: path + "?tab=triggers", to: "/channels/" + channel + "/threads/" + destination))
   precondition(!ConversationRules.pushesThread(from: path, to: "/channels/other/threads/" + destination))
   precondition(ChatPath.retainedKey(message) == path)
   precondition(ChatPath.retainedKey(path + "?tab=triggers") == path)
@@ -114,6 +116,13 @@ func eligibility() {
     [trigger, trigger.setting("done", .flag(true)), trigger.setting("targetThreadId", .string(destination))],
     thread: thread)
   precondition(live == [trigger])
+  let done = trigger.setting("done", .flag(true))
+  let history = ConversationTriggerAccess.completed([
+    .object(["trigger": trigger]), .object(["trigger": done]), .object(["trigger": done]),
+    .object(["trigger": done.setting("targetThreadId", .string(destination)).setting("id", .string("other"))]),
+  ], thread: thread, after: [])
+  precondition(history == [done])
+  precondition(ConversationTriggerAccess.completed([.object(["trigger": done])], thread: thread, after: history) == history)
   let represented = trigger.setting("threadId", .string(thread))
   let extra = represented.setting("id", .string("source"))
   let rows = ConversationTriggerAccess.other(

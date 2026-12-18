@@ -3,7 +3,7 @@ import { requireOptionalNativeModule } from 'expo-modules-core'
 import { nativeChatApiOrigin } from '../../../src/lib/native-chat-origin'
 import { sectionModel } from './conversation-sections'
 import { chatHttpError } from './chat-http-error'
-import { MoveArrival } from './conversation-move'
+import { MoveArrival, type MoveAttempts } from './conversation-move'
 
 type Grant = Record<string, string>
 type Row = Record<string, unknown>
@@ -21,6 +21,7 @@ const sessions = new Map<string, ChatSession>()
 let sessionTokens = new WeakMap<ChatSession, string>()
 let drafts = new Map<string, unknown>()
 let arrival = new MoveArrival()
+let moveAttempts: MoveAttempts = new Map()
 let currentScope = ''
 let nextCall = 0
 let revision = 0
@@ -45,6 +46,7 @@ export class ChatSession {
   readonly teams: Row[]
   readonly drafts: Map<string, unknown>
   readonly moveArrival = arrival
+  readonly moveAttempts = moveAttempts
   readonly origin: string
   readonly messageLinkEntry?: string
   private avatars = new Map<string, string>()
@@ -218,6 +220,8 @@ function retire(owner: string) {
   transport?.retire(owner)
   if (!owner) {
     sessions.forEach(s => s.clearAvatars())
+    moveAttempts.clear()
+    moveAttempts = new Map()
     arrival.clear()
     arrival = new MoveArrival()
     sessions.clear(); sessionTokens = new WeakMap(); drafts.clear(); drafts = new Map(); currentScope = ''

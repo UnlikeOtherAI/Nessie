@@ -129,3 +129,25 @@ test('the first destination alone takes a partial answer across a source-owner r
     assert.equal(team.take('destination', to), undefined)
   }
 })
+
+test('a hosted visit replaces the transport but keeps the original press for this room and generation', async () => {
+  const attempts = new Map<string, { key: string }>()
+  let answerOld!: (answer: unknown) => void
+  const original = new ConversationMove(from, () => 'same', () => new Promise(resolve => { answerOld = resolve }),
+    attempts)
+  const old = original.press()
+  const returning = new ConversationMove(from, () => 'wrong', async (_, body) => {
+    assert.equal(body.clientRequestId, 'same')
+    return { ...answer, repeated: true }
+  }, attempts)
+  assert.equal(returning.snapshot().kind, 'failed')
+  const other = new ConversationMove({ ...from, channelId: 'other' }, () => '', async () => null, attempts)
+  assert.equal(other.snapshot().kind, 'idle')
+  assert.equal(new ConversationMove(from, () => '', async () => null, new Map()).snapshot().kind, 'idle')
+  const retry = returning.press()
+  answerOld(answer)
+  await Promise.all([retry, old])
+  assert.equal(original.takeSuccess(true), undefined)
+  assert.deepEqual(returning.takeSuccess(true)?.kept, { from: from.threadId, items: [item] })
+  assert.equal(attempts.size, 0)
+})

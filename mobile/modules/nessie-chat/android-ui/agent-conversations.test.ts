@@ -191,3 +191,22 @@ test('ordinary client activity, disclosure, reconnect and gap invalidate the ope
   for (const name of ['connected', 'realtime.gap']) assert.equal(refresh(name, {}), true)
   assert.equal(refresh('unrelated', { channelId: 'room' }), false)
 })
+
+test('a definitive denial clears previews and cursors while an outage preserves the previous page', async () => {
+  let code = ''
+  const list = new ConversationPages(async () => {
+    if (code) throw Object.assign(new Error(), { code })
+    return page([row('1')], 'next')
+  }, 'agent', 'room', '', true)
+  await list.refresh()
+  code = 'HTTP_503'
+  await list.refresh()
+  assert.equal(list.snapshot().cursor, 'next')
+  assert.equal(list.snapshot().rows.length, 1)
+  code = 'HTTP_404'
+  await list.more()
+  assert.deepEqual(list.snapshot(), { rows: [], depth: 0, cursor: '', failed: 'refresh' })
+  code = ''
+  await list.retry()
+  assert.equal(list.snapshot().rows.length, 1)
+})

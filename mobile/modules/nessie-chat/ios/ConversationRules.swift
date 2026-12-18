@@ -154,6 +154,16 @@ struct ConversationTriggerAccess: Hashable {
     rows.filter { !$0["done"].yes && (thread.isEmpty || $0["targetThreadId"].text == thread) }
   }
 
+  static func completed(_ entries: [ChatValue], thread: String, after earlier: [ChatValue]) -> [ChatValue] {
+    var ids = Set(earlier.map(\.id))
+    return earlier + entries.compactMap { entry in
+      let trigger = entry["trigger"]
+      guard trigger["done"].yes, !trigger.id.isEmpty, thread.isEmpty || trigger["targetThreadId"].text == thread,
+        ids.insert(trigger.id).inserted else { return nil }
+      return trigger
+    }
+  }
+
   static func other(_ rows: [ChatValue], thread: String, live: [ChatValue]) -> [ChatValue] {
     var shown = Set(live.map(\.id))
     return rows.filter { $0["threadId"].text == thread && !$0.id.isEmpty && shown.insert($0.id).inserted }

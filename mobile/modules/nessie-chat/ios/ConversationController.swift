@@ -117,7 +117,10 @@ final class ConversationController: ObservableObject {
   /// Reads what the header needs beyond the directory. Each read stands alone: one that fails
   /// leaves its control out rather than the whole header.
   func load() async {
-    guard let context = identity().conversationContext, current(api, address) else { return }
+    guard let context = identity().conversationContext, current(api, address) else {
+      if identity().transcriptContext?.directAgent != nil { await refreshRecord() }
+      return
+    }
     let key = context.channel.id + "/" + context.thread + "/" + (context.directAgent?.id ?? "")
     loadSerial += 1
     let serial = loadSerial
@@ -130,7 +133,13 @@ final class ConversationController: ObservableObject {
       recordResolved = false
       extras = ConversationExtras()
     }
-    async let record: Void = refreshRecord()
+    let verify = context.directAgent != nil && !context.thread.isEmpty
+      && context.thread != context.channel["defaultThreadId"].text
+    if verify {
+      await refreshRecord()
+      guard serial == loadSerial, current(origin, path), context.direct(extras) != nil else { return }
+    }
+    async let record: Void = verify ? () : refreshRecord()
     async let people = readMemberCount(context)
     async let reminders = readReminders(context)
     async let voice = readVoice(context)
@@ -146,15 +155,24 @@ final class ConversationController: ObservableObject {
   }
 
   func refreshRecord() async {
-    guard let context = identity().conversationContext, current(api, address),
+    guard let context = identity().transcriptContext, current(api, address),
       !context.thread.isEmpty, context.thread != context.channel["defaultThreadId"].text else { return }
     recordSerial += 1
     let serial = recordSerial
     let origin = api
     let path = address
-    let record = await read("/api/v1/agents/threads/" + context.thread + "/conversation")
+    let record: ChatValue?
+    do {
+      record = try await origin.get("/api/v1/agents/threads/" + context.thread + "/conversation")
+    } catch {
+      // A transient refresh failure must not unmount a verified transcript and lose its scroll.
+      if let previous = extras.conversation, context.direct(extras) != nil,
+        (error as? ChatFailure)?.refusedDefinitively != true {
+        record = previous
+      } else { record = nil }
+    }
     guard !Task.isCancelled, serial == recordSerial, current(origin, path),
-      identity().conversationContext?.directAgent?.id == context.directAgent?.id else { return }
+      identity().transcriptContext?.directAgent?.id == context.directAgent?.id else { return }
     recordResolved = true
     if let record, record.id == context.thread, record["channel"].id == context.channel.id,
       context.directAgent.map({ $0.id == record["agentId"].text }) ?? true {

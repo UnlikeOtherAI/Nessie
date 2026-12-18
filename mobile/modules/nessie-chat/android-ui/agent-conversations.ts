@@ -1,6 +1,7 @@
 import type { IconName } from '@nessie/mobile-ui'
 import { ConversationSummaryBindings, type ConversationSummaryModel } from '../catalogue.generated'
 import { number, recentTime, record, records, string, type ChatRecord } from './conversation-model'
+import { definitiveChatRefusal } from './chat-http-error'
 import { chatText } from './strings'
 
 type Palette = Record<string, string>
@@ -135,8 +136,11 @@ export class ConversationPages {
         depth++
       } while (cursor && depth < target)
       this.publish({ rows: [...rows.values()], cursor, depth })
-    } catch {
-      if (id === this.request) this.publish({ ...before, loading: undefined, failed: mode })
+    } catch (error) {
+      if (id !== this.request) return
+      this.publish(definitiveChatRefusal(error)
+        ? { rows: [], depth: 0, cursor: '', failed: 'refresh' }
+        : { ...before, loading: undefined, failed: mode })
     }
   }
 }

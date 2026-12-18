@@ -170,6 +170,13 @@ extension PhoneStackHost {
       || differentChannelFloor
       || (screens.first is ChannelsEmptyFloorController)
       || (screens.first is PadInboxPlaceholderController)
+    // A move from a hosted tab can land on another hosted surface (partial
+    // move) or a native conversation. Both retain the tab as Back's target.
+    let hostedThreadPush: Bool = {
+      guard let web = screens.last as? WebScreenController, web.ledgerKey != route.key,
+        let from = web.address else { return false }
+      return ConversationRules.pushesThread(from: from, to: route.address)
+    }()
     if route.kind == "chat" {
       guard let owner = admissions.first(where: {
         $0.value.routeKey == route.key && $0.value.generation == route.generation
@@ -191,7 +198,7 @@ extension PhoneStackHost {
         source.ledgerKey != route.key && source.api.drafts.scope == api.drafts.scope
           && ConversationRules.pushesThread(from: source.path, to: route.address)
       } ?? false
-      if (floor && !pushesThread) || screens.isEmpty {
+      if (floor && !pushesThread && !hostedThreadPush) || screens.isEmpty {
         show([chat], animated: false, fade: true)
       } else if let top = screens.last as? WebScreenController, top.ledgerKey == route.key,
         samePage(top.address, route.address) {
@@ -218,7 +225,7 @@ extension PhoneStackHost {
       guard let chat = screen as? ChatScreenController, chat.api.generation == route.generation else { return false }
       return chat.ledgerKey != route.key && samePage(chat.path, route.address)
     }
-    guard floor && !pushedSection else {
+    guard floor && !pushedSection && !hostedThreadPush else {
       // A page that sits deeper goes over what is there, as on an iPhone.
       reconcileWeb(route)
       return

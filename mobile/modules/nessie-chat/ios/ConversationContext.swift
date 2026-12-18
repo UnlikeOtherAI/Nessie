@@ -97,6 +97,12 @@ struct ConversationContext {
 
 extension ChatPageIdentity {
   /// Nil unless this page is a room's or an agent's conversation, where the full header applies.
+  /// Reply routes do not show the tab strip but still need the parent thread verified.
+  var transcriptContext: ConversationContext? {
+    guard let directory, let channel, root != nil else { return conversationContext }
+    return ConversationContext(channel: channel, directory: directory, thread: thread)
+  }
+
   var conversationContext: ConversationContext? {
     guard let directory, let channel, root == nil,
       parts.count == 2 || (parts.count == 4 && parts[2] == "threads")

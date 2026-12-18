@@ -4,7 +4,7 @@ import { channelConversationPath } from '../../../lib/channel-route'
 import { useRedirect } from '../../../navigation/redirect'
 import { useTranslation } from 'react-i18next'
 import { useChannelPlaceableAgents } from '../../../facades/agents/hooks'
-import { useIsOrganizationAdmin, useNavigationStyle } from '../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useChannelById, useChannels } from '../../../facades/channels/hooks'
 import { isPersonalAssistantChannel, usePersonalAssistant } from '../../../facades/personal-assistant/hooks'
 import type { ChannelPanel } from '../../../lib/interface/catalogue.generated'
@@ -39,10 +39,9 @@ export function NativeConversationSections({ path, expanded, publish }: {
     ? assistant.data?.agent : null
   // The native menu has no conversation children. Keep the list accessible
   // from the transcript even when the web sidebar uses Tree.
-  const style = useNavigationStyle()
   const tabs = useChannelTab({
     activeChannel, boundAgents, isPersonalAssistantConversation: personal, isConversationSurface: directConversation,
-    navigationStyle: expanded ? 'classic' : style, conversationsColumnFits: false, threadId: threadId || null,
+    navigationStyle: 'classic', conversationsColumnFits: false, threadId: threadId || null,
     isOrganizationAdmin: useIsOrganizationAdmin(),
     personalAssistantAgent: personalAgent ?? (boundAgents.length === 1 ? boundAgents[0] ?? null : null),
     participantsSettled: areConversationParticipantsSettled({ agentsPending: agents.isPending,

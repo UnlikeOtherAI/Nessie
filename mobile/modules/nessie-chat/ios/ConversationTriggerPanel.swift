@@ -18,6 +18,12 @@ struct AgentTriggersPanel: View {
   let emailSetup: () -> Void
   let navigate: (String) -> Void
   @State private var triggers: [ChatValue] = []
+  @State private var completed: [ChatValue] = []
+  @State private var completedCursor = ""
+  @State private var completedRead = UUID()
+  @State private var completedError: String?
+  @State private var completedLoading = false
+  @State private var completedReady = false
   @State private var sources: [ChatValue] = []
   @State private var triggerError: String?
   @State private var sourceError: String?
@@ -25,7 +31,9 @@ struct AgentTriggersPanel: View {
   @State private var sourceRead = UUID()
   @State private var triggersReady = false
   @State private var sourcesReady = false
-  private var settled: Bool { (rights.reader == nil || triggersReady) && (!rights.sources || sourcesReady) }
+  private var settled: Bool {
+    (rights.reader == nil || (triggersReady && completedReady)) && (!rights.sources || sourcesReady)
+  }
   @State private var problem: String?
   @State private var busy: Set<String> = []
 
@@ -34,7 +42,7 @@ struct AgentTriggersPanel: View {
   }
 
   private var other: [ChatValue] {
-    ConversationTriggerAccess.other(sources, thread: thread, live: shown)
+    ConversationTriggerAccess.other(sources, thread: thread, live: shown + completed)
   }
 
   private func page(_ trigger: ChatValue) -> String {
@@ -95,6 +103,34 @@ struct AgentTriggersPanel: View {
     } catch {}
   }
 
+  @MainActor private func readCompleted(more: Bool = false) async {
+    guard let reader = rights.reader, !more || (!completedLoading && !completedCursor.isEmpty) else { return }
+    let token = UUID()
+    completedRead = token
+    completedLoading = true
+    completedError = nil
+    var path = "/api/v1/workflows/agents/" + agent.id + "/triggers/done?limit=15"
+    if !thread.isEmpty { path += "&threadId=" + thread }
+    if more { path += "&cursor=" + completedCursor }
+    do {
+      let page = try await api.page(path)
+      guard api.isActive, !Task.isCancelled, token == completedRead else { return }
+      completed = ConversationTriggerAccess.completed(
+        page["data"].items, thread: thread, after: more ? completed : [])
+      completedCursor = page["meta"]["hasMore"].yes ? page["meta"]["nextCursor"].text : ""
+    } catch {
+      guard api.isActive, !Task.isCancelled, token == completedRead else { return }
+      let status = (error as? ChatFailure)?.status
+      if status == 403 || status == 404 {
+        completed = []
+        completedCursor = ""
+        if reader != .dmPerson { completedError = error.localizedDescription }
+      } else { completedError = error.localizedDescription }
+    }
+    completedReady = true
+    completedLoading = false
+  }
+
   @MainActor private func readSources() async {
     guard rights.sources else { return }
     let token = UUID()
@@ -115,8 +151,9 @@ struct AgentTriggersPanel: View {
 
   @MainActor private func load() async {
     async let first: Void = readTriggers()
+    async let history: Void = readCompleted()
     await readSources()
-    await first
+    _ = await (first, history)
   }
 
   @MainActor private func act(_ trigger: ChatValue, _ path: String, _ body: [String: Any] = [:]) {
@@ -178,12 +215,30 @@ struct AgentTriggersPanel: View {
   var body: some View {
     NessieList {
       NessieListSection {
-        ForEach(shown, id: \.id) { trigger in row(trigger) }
+        ForEach(shown, id: \.id) { trigger in VStack(spacing: 0) { row(trigger) } }
         if let triggerError {
           NessieErrorState(triggerError, layout: .inline) { Task { await readTriggers() } }
         }
         if let problem {
           NessieNotice(problem, tone: .danger, onDismiss: { self.problem = nil })
+        }
+      }
+      if !completed.isEmpty || completedError != nil {
+        NessieListSection(L("Completed")) {
+          ForEach(completed, id: \.id) { trigger in
+            let opens = rights.opensPage(trigger)
+            NessieListRow(title(trigger), subtitle: times(trigger), accessory: opens ? .chevron : .none,
+              action: opens ? { navigate(page(trigger)) } : nil)
+          }
+          if let completedError {
+            NessieErrorState(completedError, layout: .inline) {
+              Task { await readCompleted(more: !completedCursor.isEmpty) }
+            }
+          } else if completedLoading {
+            NessieLoadMore(.loading) {}
+          } else if !completedCursor.isEmpty {
+            NessieLoadMore(.more, title: L("Load more")) { Task { await readCompleted(more: true) } }
+          }
         }
       }
       NessieListSection(other.isEmpty ? nil : L("Also posts here")) {
@@ -193,7 +248,8 @@ struct AgentTriggersPanel: View {
         }
         if !settled {
           NessieSpinner(L("Loading…"))
-        } else if shown.isEmpty && other.isEmpty && triggerError == nil && sourceError == nil {
+        } else if shown.isEmpty && other.isEmpty && completed.isEmpty,
+          triggerError == nil, sourceError == nil, completedError == nil {
           NessieEmptyState(String(format: L("%@ has no triggers in this conversation yet."), agent["name"].text))
         }
         if offersMove {
@@ -212,6 +268,7 @@ struct AgentTriggersPanel: View {
     .onDisappear {
       triggerRead = UUID()
       sourceRead = UUID()
+      completedRead = UUID()
     }
   }
 }

@@ -320,6 +320,14 @@ struct NativeChatPage: View {
         onChannelUpdated: updateChannel)
     } else if let channel, parts.count == 3 {
       ChannelDetails(api: api, channel: channel, section: parts[2], navigate: go)
+    } else if let context = identity.transcriptContext, context.directAgent != nil,
+      !context.thread.isEmpty, context.thread != context.channel["defaultThreadId"].text,
+      context.direct(conversation.extras) == nil {
+      if conversation.recordResolved {
+        NessieErrorState(L("Conversation unavailable")) { Task { await conversation.load() } }
+      } else {
+        NessieSpinner(L("Loading…"))
+      }
     } else if let directory, let context = identity.conversationContext, hasConversation {
       // The section strip and the panels it opens stand around the conversation itself.
       ConversationChrome(
