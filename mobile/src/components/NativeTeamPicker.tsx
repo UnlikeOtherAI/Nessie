@@ -81,7 +81,9 @@ export function useNativeTeamPicker(runScript: (script: string) => void) {
     if (hasAndroidPages && snapshot) return (
       <AndroidPage key={snapshot.owner} owner="team-picker" column={JSON.stringify(snapshot)}
         palette={nativeChatPalette(theme, 0, language)} onAction={({ nativeEvent }) => {
-          if (nativeEvent.revision === snapshot.revision) send({ nativeEvent: { ...nativeEvent, owner: snapshot.owner } })
+          if (nativeEvent.revision === snapshot.revision) {
+            send({ nativeEvent: { ...nativeEvent, owner: snapshot.owner } })
+          }
         }} />
     )
     if (androidPicker && snapshot) return (

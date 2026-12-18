@@ -208,7 +208,7 @@ private fun ConversationTriggers(
 }
 
 @Composable
-private fun ConversationAutomations(session: PageSession, route: ConversationRoute, actions: PageActions) {
+internal fun ConversationAutomations(session: PageSession, route: ConversationRoute, actions: PageActions) {
     val t = session.copy
     val base = "/api/v1/workflows/workflow-installations"
     val read = readPage(base to route.channel, actions.version) {

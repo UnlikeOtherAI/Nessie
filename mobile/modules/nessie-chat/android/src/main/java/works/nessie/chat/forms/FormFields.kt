@@ -40,52 +40,53 @@ internal fun FormFields(
             val isConsent = kind == "consent"
             var expanded by remember { mutableStateOf(false) }
             ClientMarketingLink(row.text("label")) { expanded = !expanded }
-            if (!expanded) return@key
-            ClientMarketingField(label(if (isConsent) "fields.sentence" else "fields.label"), row.text("label"), {
-                replace(index, JSONObject(row.toString()).put("label", it.take(if (signup) 60 else 200)))
-            })
-            if (!isEmail && !isConsent) {
-                if (signup) {
-                    ClientMarketingChoice(session.copy.text("ClientsNewsletter", "forms.fields.property"),
-                        row.text("propertyKey"), signupProperties.map { it.text("key") to it.clientMarketingLabel() }) { key ->
-                        signupProperties.firstOrNull { it.text("key") == key }?.let {
-                            replace(index, mapSignupProperty(row, it))
-                        }
-                    }
-                } else {
-                    ClientMarketingChoice(label("fields.kind"), kind, contactFieldKinds.map {
-                        it to label("fields.kinds.$it")
-                    }) {
-                        val next = JSONObject(row.toString()).put("kind", it)
-                        if (it !in choiceFieldKinds) next.put("options", JSONArray())
-                        replace(index, next)
-                    }
-                    ClientMarketingChoice(label("fields.savedTo"), row.text("propertyKey"),
-                        listOf("" to label("fields.keptOnly")) + available.map { it.text("key") to it.clientMarketingLabel() }) {
-                        replace(index, JSONObject(row.toString()).put("propertyKey", it.ifEmpty { null } ?: JSONObject.NULL))
-                    }
-                }
-                if (!signup && kind in choiceFieldKinds) {
-                    val options = row.rows("options")
-                    ClientMarketingField(label("fields.options"), options.joinToString("\n") { it.text("label") }, {
-                        replace(index, JSONObject(row.toString()).put("options", JSONArray(formChoiceOptions(options, it))))
-                    }, true)
-                }
-                NessieSwitchRow(label("fields.required"), row.optBoolean("required"), {
-                    replace(index, JSONObject(row.toString()).put("required", it))
+            if (expanded) {
+                ClientMarketingField(label(if (isConsent) "fields.sentence" else "fields.label"), row.text("label"), {
+                    replace(index, JSONObject(row.toString()).put("label", it.take(if (signup) 60 else 200)))
                 })
-            } else PageNote(label(if (isEmail) "fields.emailFixed" else "fields.consentNeverRequired"))
-            for ((offset, translation) in listOf(-1 to "fields.moveUp", 1 to "fields.moveDown")) {
-                if (index + offset in fields.indices) {
-                    PageButton(session.copy.text("ClientsForms", translation, "label" to row.text("label"))) {
-                        fields = fields.toMutableList().apply {
-                            java.util.Collections.swap(this, index, index + offset)
+                if (!isEmail && !isConsent) {
+                    if (signup) {
+                        ClientMarketingChoice(session.copy.text("ClientsNewsletter", "forms.fields.property"),
+                            row.text("propertyKey"), signupProperties.map { it.text("key") to it.clientMarketingLabel() }) { key ->
+                            signupProperties.firstOrNull { it.text("key") == key }?.let {
+                                replace(index, mapSignupProperty(row, it))
+                            }
+                        }
+                    } else {
+                        ClientMarketingChoice(label("fields.kind"), kind, contactFieldKinds.map {
+                            it to label("fields.kinds.$it")
+                        }) {
+                            val next = JSONObject(row.toString()).put("kind", it)
+                            if (it !in choiceFieldKinds) next.put("options", JSONArray())
+                            replace(index, next)
+                        }
+                        ClientMarketingChoice(label("fields.savedTo"), row.text("propertyKey"),
+                            listOf("" to label("fields.keptOnly")) + available.map { it.text("key") to it.clientMarketingLabel() }) {
+                            replace(index, JSONObject(row.toString()).put("propertyKey", it.ifEmpty { null } ?: JSONObject.NULL))
+                        }
+                    }
+                    if (!signup && kind in choiceFieldKinds) {
+                        val options = row.rows("options")
+                        ClientMarketingField(label("fields.options"), options.joinToString("\n") { it.text("label") }, {
+                            replace(index, JSONObject(row.toString()).put("options", JSONArray(formChoiceOptions(options, it))))
+                        }, true)
+                    }
+                    NessieSwitchRow(label("fields.required"), row.optBoolean("required"), {
+                        replace(index, JSONObject(row.toString()).put("required", it))
+                    })
+                } else PageNote(label(if (isEmail) "fields.emailFixed" else "fields.consentNeverRequired"))
+                for ((offset, translation) in listOf(-1 to "fields.moveUp", 1 to "fields.moveDown")) {
+                    if (index + offset in fields.indices) {
+                        PageButton(session.copy.text("ClientsForms", translation, "label" to row.text("label"))) {
+                            fields = fields.toMutableList().apply {
+                                java.util.Collections.swap(this, index, index + offset)
+                            }
                         }
                     }
                 }
-            }
-            if (!isEmail) PageButton(session.copy.text("ClientsForms", "fields.remove", "label" to row.text("label"))) {
-                fields = fields.toMutableList().apply { removeAt(index) }
+                if (!isEmail) PageButton(session.copy.text("ClientsForms", "fields.remove", "label" to row.text("label"))) {
+                    fields = fields.toMutableList().apply { removeAt(index) }
+                }
             }
         }
 

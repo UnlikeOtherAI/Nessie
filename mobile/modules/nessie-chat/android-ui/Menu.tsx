@@ -22,6 +22,7 @@ type Rect = { x: number; y: number; width: number; height: number }
 type Move = (source: MenuEntry, target: string, revision: number) => void
 
 const symbols: Readonly<Record<string, Glyph>> = {
+  pin: 'push-pin', pinOff: 'push-pin',
   channel: 'tag', hash: 'tag', lock: 'lock-outline', computer: 'computer', code: 'code',
   plus: 'add', document: 'description', archive: 'archive', calendar: 'calendar-today',
   clock: 'schedule', mail: 'mail-outline', list: 'format-list-bulleted', bank: 'account-balance',

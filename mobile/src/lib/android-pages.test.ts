@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { AndroidAdmissions, isAndroidPage, isComposePage, launchDestination, launchPaths } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
 
 test('version two admits every Swift Clients pattern and Dev destination', () => {
-  const source = readFileSync(new URL('../../modules/nessie-chat/ios/Clients/ClientsRoute.swift', import.meta.url), 'utf8')
+  const file = new URL('../../modules/nessie-chat/ios/Clients/ClientsRoute.swift', import.meta.url)
+  const source = readFileSync(fileURLToPath(file.href), 'utf8')
   const routes = [...source.matchAll(/\(\.\w+, "(\/[^"]+)"\)/g)].map(match => match[1]!.replace(/:\w+/g, 'one'))
   assert.ok(routes.length >= 45, 'read the Swift route list')
   for (const path of [...routes, '/dev/work', '/dev/work/one', '/dev/work/one/sessions/two',

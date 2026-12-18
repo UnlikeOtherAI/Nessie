@@ -1,7 +1,6 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
-import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -22,7 +21,8 @@ internal fun ConversationInfo(
     val room = channel.text("type") != "dm"
     val startSection = if (route.addPeople || session.uri.pathSegments.contains("members")) "People"
     else session.uri.getQueryParameter("section")?.let {
-        mapOf("people" to "People", "agents" to "Agents", "decision-policy" to "conversation.decisionPolicy",
+        mapOf("responses" to "conversation.decisionPolicy", "notifications" to "conversation.reminders",
+            "automations" to "Automations", "people" to "People", "agents" to "Agents", "decision-policy" to "conversation.decisionPolicy",
             "webhooks" to "Webhooks")[it]
     } ?: "General"
     var section by remember(route, startSection) { mutableStateOf(startSection) }
@@ -38,9 +38,9 @@ internal fun ConversationInfo(
             actions.refresh()
         }
     }
-    listOf("General", "People", "Agents", "conversation.decisionPolicy", "conversation.reminders", "Webhooks").filter {
+    listOf("General", "People", "Agents", "Automations", "conversation.decisionPolicy", "conversation.reminders", "Webhooks").filter {
         when (it) {
-            "conversation.decisionPolicy" -> room
+            "Automations", "conversation.decisionPolicy" -> room
             "conversation.reminders" -> route.thread.isNotEmpty()
             "Webhooks" -> room && canManage
             else -> true
@@ -50,10 +50,11 @@ internal fun ConversationInfo(
     }
     when (section) {
         "People" -> ConversationPeople(session, route, canManage, actions)
+        "Automations" -> ConversationAutomations(session, route, actions)
         "Agents" -> ConversationAgents(session, route, channel, agents, canManage, actions)
         "conversation.reminders" -> ConversationReminders(session, route)
         "Webhooks" -> if (canManage) ConversationWebhooks(session, route)
-        "conversation.decisionPolicy" -> ConversationPolicy(session, channel, canManage, actions, patch)
+        "conversation.decisionPolicy" -> ConversationPolicy(session, channel, agents.filter { it.conversationServes(route.channel) }, canManage, actions, patch)
         else -> {
             NessieSection {
                 NessieListRow(copy("Name"), subtitle = channel.conversationLabel(), onClick = if (!canManage) null else {
@@ -168,40 +169,4 @@ private fun ConversationPeople(session: PageSession, route: ConversationRoute, m
             actions.refresh()
         }
     }, onDismiss = { removing = "" })
-}
-
-@Composable
-private fun ConversationPolicy(
-    session: PageSession,
-    channel: JSONObject,
-    manage: Boolean,
-    actions: PageActions,
-    patch: (String, Any) -> Unit,
-) {
-    val copy = session.copy
-    val stored = channel.obj("decisionPolicy")
-    var instructions by remember(stored.toString()) { mutableStateOf(stored.text("instructions")) }
-    var threshold by remember(stored.toString()) {
-        mutableStateOf((stored.optDouble("minimumProbability", 0.7) * 100).toInt().toString())
-    }
-    var enabled by remember(stored.toString()) { mutableStateOf(stored.optBoolean("enabled")) }
-    NessieListRow(copy("conversation.decisionPolicy"), isSelected = enabled, onClick = if (manage) ({ enabled = !enabled }) else null)
-    NessieFormField(copy("conversation.instructions")) {
-        if (manage) NessieTextField(instructions, { instructions = it }, copy("conversation.instructions")) else NessieText(instructions)
-    }
-    NessieFormField(copy("conversation.minimumProbability")) {
-        if (manage) NessieTextField(threshold, { threshold = it }, copy("conversation.minimumProbability")) else NessieText(threshold)
-    }
-    stored.rows("reactions").forEach { NessieListRow(it.text("emoji"), subtitle = it.text("description")) }
-    stored.rows("questions").forEach { question ->
-        NessieListRow(question.text("instructions"), subtitle = question.rows("options").joinToString { it.text("description") })
-    }
-    val percent = threshold.toIntOrNull()?.takeIf { it in 0..100 }
-    if (manage && percent != null) NessieButton(copy("Save"), {
-        val next = JSONObject().put("version", 1).put("enabled", enabled).put("instructions", instructions.trim())
-            .put("minimumProbability", percent / 100.0)
-            .put("reactions", stored.optJSONArray("reactions") ?: JSONArray())
-            .put("questions", stored.optJSONArray("questions") ?: JSONArray())
-        patch("decisionPolicy", next)
-    }, enabled = actions.busy == null, variant = NessieButtonVariant.Primary)
 }

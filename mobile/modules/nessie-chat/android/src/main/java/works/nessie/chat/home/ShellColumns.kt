@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import org.json.JSONObject
 import works.nessie.ui.*
 
-private val menuIcons = NessieIconName.entries.associateBy { it.name.lowercase() }
+private val menuIcons = NessieIconName.entries.associateBy { it.name.lowercase() } + ("pinoff" to NessieIconName.Pin)
 internal fun menuIcon(raw: String) = menuIcons[raw.replace("-", "").replace("_", "").lowercase()]
 
 /** Commands are meaningful only during the revision that drew these controls. */
