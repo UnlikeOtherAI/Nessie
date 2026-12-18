@@ -48,6 +48,13 @@ runDatabaseTest('a second create cannot correct a DM schedule by duplicating the
   const threads = await prisma.thread.count({ where: { channelId: s.dmId } })
   await assert.rejects(runScheduleTaskTool(context, { ...task, id: first.id, conversation: 'own' }),
     /agent_conversation_move/)
+  const unattended = { ...context, run: { ...context.run, interactive: false } }
+  await assert.rejects(runScheduleTaskTool(unattended, { ...task, id: first.id, conversation: 'own' }),
+    (error: Error) => {
+      assert.match(error.message, /keeps where the task reports/)
+      assert.doesNotMatch(error.message, /agent_conversation_move/)
+      return true
+    })
   const restart = await turn(context.run.messageId)
   await assert.rejects(runScheduleTaskTool(restart, { ...task, conversation: 'own' }), (error: Error) => {
     assert.ok(error.message.includes(first.id))

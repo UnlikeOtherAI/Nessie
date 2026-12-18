@@ -15,7 +15,7 @@ import {
 } from '../control/scheduled-task-disclosure.js'
 import { isDelegatingPersonalAssistant } from './pa-tools.js'
 import { describeScheduleDestination, resolveScheduleTarget } from './schedule-target.js'
-import { guardScheduleCreation, scheduleMoveGuidance } from './schedule-request.js'
+import { amendmentMoveGuidance, guardScheduleCreation } from './schedule-request.js'
 import { asRecord, parseSchedule, parseScheduleConversation, requireString } from './schedule-input.js'
 import { resolveToolPostBasis } from './pa-tools/tool-message-basis.js'
 import type { ScheduledMessage } from '../control/scheduled-message.js'
@@ -373,7 +373,7 @@ const amendScheduledTask = async (
   if (conversation && !(parsed && isOneOffSchedule(trigger) && !isOneOffSchedule({ type: parsed.type, config }))) {
     throw new Error('An amendment keeps where the task reports. Omit conversation unless a one-off becomes '
       + 'repeating. Do not create a second task.' + (isOneOffSchedule(trigger) || config['skipWhenEmpty']
-        ? '' : await scheduleMoveGuidance(context.prisma, context, trigger, conversation)))
+        ? '' : await amendmentMoveGuidance(context, userId, trigger, conversation)))
   }
   config['prompt'] = instructions
   if (config['scheduledMessage']) {
