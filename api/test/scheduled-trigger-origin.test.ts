@@ -151,7 +151,7 @@ const createHarness = (
       findFirst: async (args: { where: Record<string, unknown> }) => {
         assert.deepEqual(args.where, {
           id: PROJECT_ID, organizationId: ORGANIZATION_ID, deletedAt: null,
-          ...projectInTeamWhere(TEAM_ID),
+          ...projectInTeamWhere(TEAM_ID, USER_ID),
         })
         return { id: PROJECT_ID }
       },

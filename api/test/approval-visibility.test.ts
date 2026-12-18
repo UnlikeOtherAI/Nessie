@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createRealtimeDeliveryEntitlements } from '../src/realtime/delivery-entitlements.js'
-import { makeScopeChannel, matchesVisibilityWhere, type ScopeChannel } from './visibility-scope.fixture.js'
+import { makeScopeChannel, matchesVisibilityWhere, teamWithoutGuests, type ScopeChannel } from './visibility-scope.fixture.js'
 
 import {
   approvalVisibilityWhere,
@@ -58,6 +58,7 @@ type Row = {
   action: string
   projectId: string | null
   teamId: string | null
+  team: typeof teamWithoutGuests
   runId: string | null
   updatedAt: Date
 }
@@ -85,6 +86,7 @@ const makeRow = (overrides: Partial<Row> = {}): Row => ({
   action: 'send_email',
   projectId: null,
   teamId: null,
+  team: teamWithoutGuests,
   runId: null,
   updatedAt: overrides.updatedAt ?? new Date('2026-01-01T00:00:00Z'),
   ...overrides,
@@ -114,6 +116,18 @@ test('a request raised in another team’s channel is invisible, to an owner and
   const where = approvalVisibilityWhere(actorCtx(ownerId, ['owner']))
   assert.equal(matchesVisibilityWhere(sibling, where), false)
   assert.equal(matchesVisibilityWhere({ ...sibling, channel: makeChannel() }, where), true)
+})
+
+test('a guest sees the approvals of their projects’ rooms and no others', () => {
+  const guestTeam = { guestSetups: [{ userId: memberId }] }
+  const project = makeChannel().project!
+  const where = approvalVisibilityWhere(actorCtx(memberId))
+  const raisedIn = (members: Array<{ userId: string }>) => makeRow({ requesterId: memberId,
+    channel: makeChannel({ visibility: 'public', team: guestTeam, project: { ...project, team: guestTeam, members } }) })
+  assert.equal(matchesVisibilityWhere(raisedIn([{ userId: memberId }]), where), true)
+  assert.equal(matchesVisibilityWhere(raisedIn([]), where), false)
+  // One raised outside a room belongs to the whole team.
+  assert.equal(matchesVisibilityWhere(makeRow({ requesterId: memberId, teamId, team: guestTeam }), where), false)
 })
 
 test('a member does not see a private-channel approval they are not part of', async () => {

@@ -38,7 +38,7 @@ test('event triggers match only rooms and installations in the event’s team', 
   } as unknown as TriggerEventDispatchJobPayload)
   assert.ok(where)
   assert.deepEqual(where.OR[0], {
-    targetChannel: { is: { organizationId, ...channelInTeamWhere(teamId) } },
+    targetChannel: { is: { organizationId, ...channelInTeamWhere(teamId, null) } },
   })
   assert.deepEqual(where.OR[1], {
     workflowInstallation: { organizationId, ...workflowInstallationInTeamWhere(teamId) },

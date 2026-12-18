@@ -41,7 +41,7 @@ type Standing = Awaited<ReturnType<typeof readSecretVaultAuthority>>
  */
 const projectSecretManagerWhere = (standing: Standing): Prisma.ProjectWhereInput => ({
   organizationId: standing.organizationId, deletedAt: null,
-    AND: [projectInTeamWhere(standing.teamId, standing.actorId)],
+  AND: [projectInTeamWhere(standing.teamId, standing.actorId)],
   ...(standing.isOrganizationAdmin ? {} : {
     visibility: 'protected', members: { some: { userId: standing.actorId } },
   }),
@@ -72,7 +72,7 @@ export const canManageSecretScope = async (input: ScopedInput & {
 
 /** The selected team is the boundary, including for administrators and explicit grants. */
 export const secretInTeamWhere = async (input: ScopedInput): Promise<Prisma.SecretWhereInput> => {
-  const { organizationId, teamId } = await readSecretVaultAuthority(input.prisma, input.authority)
+  const { actorId, organizationId, teamId } = await readSecretVaultAuthority(input.prisma, input.authority)
   const projects = await input.prisma.project.findMany({ where: {
     organizationId, deletedAt: null, AND: [projectInTeamWhere(teamId, actorId)],
   }, select: { id: true } })

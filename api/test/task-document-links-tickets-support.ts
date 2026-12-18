@@ -99,7 +99,7 @@ export const readerFor = async (
   const teamId = world.teams[team]
   const admin = person === 'owen'
   const teamProjectIds = (await prisma.project.findMany({
-    where: { organizationId, deletedAt: null, ...projectInTeamWhere(teamId) }, select: { id: true },
+    where: { organizationId, deletedAt: null, ...projectInTeamWhere(teamId, userId) }, select: { id: true },
   })).map((row) => row.id)
   const memberProjectIds = admin ? teamProjectIds : (await prisma.projectMember.findMany({
     where: { userId, projectId: { in: teamProjectIds } }, select: { projectId: true },

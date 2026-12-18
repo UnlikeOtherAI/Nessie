@@ -16,7 +16,8 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('a guest reads and writes the documents of their projects, and their own', async t => {
   const team = await guestTeam(t)
   const { prisma, organizationId, teamId, guest, inside, outside } = team
-  const viewerOf = (userId: string) => loadSpaceViewer(prisma, organizationId, { actorType: 'user', actorId: userId }, { teamId })
+  const viewerOf = (userId: string) => loadSpaceViewer(prisma, organizationId, { actorType: 'user', actorId: userId },
+    { teamId, liveEntitlements: { kind: 'local', organizationId, userId } })
   const readable = async (userId: string) => {
     const rows = await prisma.knowledgeSpace.findMany({
       where: readableKnowledgeSpaceWhere(organizationId, await viewerOf(userId)) ?? { id: { in: [] } },

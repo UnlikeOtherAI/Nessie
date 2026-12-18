@@ -1,5 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { agentWorkingInTeamWhere, channelInTeamWhere, selectedTeamIdOf, teamViewerOf, notGuestWhere } from '@nessie/db'
+import {
+  agentWorkingInTeamWhere, channelInTeamWhere, notGuestWhere, selectedTeamIdOf, teamViewerOf, type TeamViewer,
+} from '@nessie/db'
 import {
   parseAgentId,
   parseChannelId,

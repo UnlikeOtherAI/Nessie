@@ -74,7 +74,7 @@ test('the API knowledge adapter carries finite admission scope and reuses live p
       projectMember: { findMany: async () => [] },
       team: { findMany: async () => [] },
       project: { findMany: async ({ where }: { where: unknown }) => {
-        assert.deepEqual(where, { organizationId, ...teamContentProjectWhere(teamId) })
+        assert.deepEqual(where, { organizationId, ...teamContentProjectWhere(teamId, userId) })
         return [{ id: projectId }]
       } },
     },

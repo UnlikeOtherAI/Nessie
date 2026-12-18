@@ -22,6 +22,9 @@ const siblingTeamChannelId = '00000000-0000-4000-8000-00000000000d'
 const clientsChannelId = '00000000-0000-4000-8000-00000000000e'
 const legacyClientsChannelId = '00000000-0000-4000-8000-00000000000f'
 const siblingPrivateChannelId = '00000000-0000-4000-8000-000000000010'
+const guestId = '00000000-0000-4000-8000-000000000011'
+const guestProjectId = '00000000-0000-4000-8000-000000000012'
+const guestChannelId = '00000000-0000-4000-8000-000000000013'
 
 // Every audience below is in the member's selected team except the foreign
 // ones, which belong to a sibling team of the same organisation.
@@ -36,10 +39,19 @@ const projects = [
   { id: foreignProjectId, organizationId, teamId: memberTeamId, members: [] as string[], teams: [] as string[] },
   { id: siblingTeamProjectId, organizationId, teamId: foreignTeamId, members: [memberId], teams: [] as string[] },
 ]
+projects.push({ id: guestProjectId, organizationId, teamId: memberTeamId, members: [guestId, memberId], teams: [] })
+const teamGuests = [{ teamId: memberTeamId, userId: guestId }]
+/** The people the filter asks a team not to have as guests. */
+const askedGuest = (value: unknown): string =>
+  (value as { guestSetups: { none: { userId: string } } }).guestSetups.none.userId
+const withoutGuest = (teamId: string | null, value: unknown): boolean =>
+  !teamGuests.some((guest) => guest.teamId === teamId && guest.userId === askedGuest(value))
+
 const ordinaryChannels = [
   { id: memberChannelId, projectId: memberProjectId, visibility: 'private', members: [memberId] },
   { id: privateChannelId, projectId: memberProjectId, visibility: 'private', members: [strangerId] },
   { id: publicChannelId, projectId: memberProjectId, visibility: 'public', members: [] },
+  { id: guestChannelId, projectId: guestProjectId, visibility: 'public', members: [] },
   { id: siblingTeamChannelId, projectId: siblingTeamProjectId, visibility: 'public', members: [memberId] },
   { id: siblingPrivateChannelId, projectId: siblingTeamProjectId, visibility: 'private', members: [memberId] },
 ].map((channel) => ({ ...channel, organizationId, teamId: null, systemChannelType: null }))
@@ -70,6 +82,7 @@ const matchesProject = (project: ProjectFixture, where: Prisma.ProjectWhereInput
       case 'deletedAt': return value === null
       case 'members': return project.members.includes((value as { some: { userId: string } }).some.userId)
       case 'teams': return project.teams.includes((value as { some: { id: string } }).some.id)
+      case 'team': return withoutGuest(project.teamId, (value as { is: unknown }).is)
       default: throw new Error(`Unmodelled project predicate: ${key}`)
     }
   })
@@ -83,6 +96,8 @@ const matchesChannel = (channel: ChannelFixture, where: Prisma.ChannelWhereInput
       case 'organizationId': return channel.organizationId === value
       case 'projectId': return channel.projectId === value
       case 'teamId': return channel.teamId === value
+      case 'team': return withoutGuest(channel.teamId, (value as { is: unknown }).is)
+      case 'type': return value === 'standard'
       case 'visibility': return channel.visibility === value
       case 'members': return channel.members.includes((value as { some: { userId: string } }).some.userId)
       case 'systemChannelType': {
@@ -156,6 +171,14 @@ test('another team’s channel is no memory audience, though public and joined',
   assert.equal(await check(memberId, 'channel', siblingPrivateChannelId), 'AUDIENCE_FORBIDDEN')
   assert.equal(await check(ownerId, 'channel', siblingPrivateChannelId, ['owner']), 'AUDIENCE_FORBIDDEN')
   assert.equal(await check(ownerId, 'channel', siblingTeamChannelId, ['owner']), 'AUDIENCE_FORBIDDEN')
+})
+
+test('a guest files memories in their own projects and nowhere else in the team', async () => {
+  assert.equal(await check(guestId, 'channel', guestChannelId), null)
+  assert.equal(await check(guestId, 'project', guestProjectId), null)
+  assert.equal(await check(guestId, 'channel', publicChannelId), 'AUDIENCE_FORBIDDEN')
+  assert.equal(await check(guestId, 'project', memberProjectId), 'AUDIENCE_FORBIDDEN')
+  assert.equal(await check(guestId, 'team', memberTeamId), 'AUDIENCE_FORBIDDEN')
 })
 
 test('a private memory can only be filed against the actor themselves', async () => {

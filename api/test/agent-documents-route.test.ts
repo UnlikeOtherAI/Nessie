@@ -4,14 +4,14 @@ import { Readable } from 'node:stream'
 import test from 'node:test'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { channelInTeamWhere } from '@nessie/db'
+import { agentInTeamWhere, channelInTeamWhere } from '@nessie/db'
 import type { KnowledgeProvider, KnowledgeSpaceRecord } from '@nessie/knowledge'
 import { isAgentAccessibleToActor } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
 
 import { registerAgentDocumentRoutes } from '../src/routes/agent-documents.js'
-import { matchesVisibilityWhere } from './visibility-scope.fixture.js'
+import { makeScopeProject, matchesVisibilityWhere, teamWithoutGuests } from './visibility-scope.fixture.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -34,7 +34,7 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
   deletedAt: null,
   siteAgentInstallation: { isNot: { conversationEnabled: false } },
   AND: [
-    { teamId },
+    agentInTeamWhere(teamId, viewerId),
     {
       OR: [
         {
@@ -42,7 +42,7 @@ const privateVisibleAgentWhere = (viewerId: string) => ({
             some: {
               channel: {
                 organizationId,
-                ...channelInTeamWhere(teamId),
+                ...channelInTeamWhere(teamId, viewerId),
                 OR: [
                   { visibility: 'public' },
                   { members: { some: { userId: viewerId } } },
@@ -200,8 +200,10 @@ const makeApp = (input: {
     deletedAt: null, siteAgentInstallation: input.installationOwned
       ? { id: 'installation-1', conversationEnabled: false } : null,
     visibility: 'team', ownerUserId: userId, ownerMembership: { deactivatedAt: null }, parentAgentId: null,
-    bindings: [{ channel: { organizationId, projectId, teamId, visibility: 'public', systemChannelType: null,
-      project: { id: projectId, teamId, organizationId, teams: [] }, members: [] } }],
+    organization: { projects: [makeScopeProject({ organizationId, teamId }, { id: projectId })] },
+    bindings: [{ channel: { organizationId, projectId, teamId, team: teamWithoutGuests, type: 'standard',
+      visibility: 'public', systemChannelType: null, members: [],
+      project: makeScopeProject({ organizationId, teamId }, { id: projectId }) } }],
   }
   const publishedAttachmentIds = ['attachment-identity', 'attachment-working_rules']
   const prisma = {

@@ -8,6 +8,7 @@ import { guestMayUseRoute } from '../src/lib/guest-api-access.js'
 import { createServerContext } from '../src/lib/server-context.js'
 import { sectionForApiRoute } from '../src/lib/team-section-hook.js'
 import { buildApp } from '../src/server.js'
+import { issueRefreshToken } from '../src/services/refresh-token-issuance.js'
 import { guestTeam, type GuestTeam } from './guest-team-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -27,7 +28,10 @@ after(() => { setTimeout(() => process.exit(), 10_000).unref() })
 
 /** Sections a guest has, next to what `guestMayUseRoute` opens outside every section. */
 const guestSections = new Set(['projects', 'search'])
+/** Signs a local developer in as the owner, whoever asks, so what it answers is the owner's. */
+const developerSignIn = '/api/auth/dev-login'
 const openToGuest = ({ method, url }: Route) => {
+  if (url === developerSignIn) return false
   const section = sectionForApiRoute(url, method)
   return section ? guestSections.has(section) : guestMayUseRoute(url, method)
 }
@@ -81,10 +85,14 @@ dbTest('no route a guest can open answers with anything from outside their proje
   const { app } = await buildApp({ serverContext: context })
   t.after(async () => { await app.close() })
   await app.ready()
-  const signIn = async (userId: string, role: string) => (await context.buildSessionForUser({
-    organizationId: team.organizationId, projectId: team.inside.projectId, teamId: team.teamId, userId,
-    providerId: 'local', providerType: context.DEFAULT_LOCAL_PROVIDER_TYPE, roles: [role],
-  })).token
+  app.log.level = 'fatal'
+  const signIn = async (userId: string, role: string) => {
+    const person = { organizationId: team.organizationId, projectId: team.inside.projectId, teamId: team.teamId, userId,
+      providerId: 'local', providerType: context.DEFAULT_LOCAL_PROVIDER_TYPE }
+    const { sessionId, token } = await context.buildSessionForUser({ ...person, roles: [role] })
+    await issueRefreshToken(team.prisma, { ...person, sessionId, ttlSeconds: 3600 })
+    return token
+  }
 
   const ask = async (token: string, method: string, url: string, payload?: object) => {
     let stuck: NodeJS.Timeout | undefined
@@ -126,8 +134,12 @@ dbTest('no route a guest can open answers with anything from outside their proje
     return { secret, shared, streams }
   }
 
-  const colleague = await walk(await signIn(team.colleague, 'member'))
+  const colleagueToken = await signIn(team.colleague, 'member')
   const guestToken = await signIn(team.guest, 'member')
+  for (const token of [colleagueToken, guestToken]) {
+    assert.equal((await ask(token, 'GET', '/api/v1/projects'))?.statusCode, 200, 'the walk is signed in')
+  }
+  const colleague = await walk(colleagueToken)
   const guest = await walk(guestToken)
   t.diagnostic(`${reads.filter(openToGuest).length} open reads; a colleague met the team's word on `
     + `${colleague.secret.size}; a guest met their project's on ${guest.shared.size}; `
