@@ -94,7 +94,7 @@ private fun NewsletterCreate(session: PageSession, campaigns: List<JSONObject>, 
     }
     var title by remember { mutableStateOf("") }
     var list by remember { mutableStateOf("") }
-    var start by remember { mutableStateOf("") }
+    var start by remember { mutableStateOf(NewsletterStart()) }
     ClientMarketingField(newsletterCopy(session, "new.name"), title, { title = it.take(120) })
     val (lists, templates) = options.value ?: run {
         if (options.failed) NessieErrorState(newsletterCopy(session, "campaign.notFound"), onRetry = actions::refresh)
@@ -103,21 +103,30 @@ private fun NewsletterCreate(session: PageSession, campaigns: List<JSONObject>, 
     }
     ClientMarketingChoice(newsletterCopy(session, "new.list"), list, listOf("" to newsletterCopy(session, "new.listLater"))
         + lists.clientMarketingOptions()) { list = it }
-    ClientMarketingChoice(newsletterCopy(session, "new.startFrom"), start,
-        listOf("" to newsletterCopy(session, "new.blank")) +
-            templates.map { "t/${it.id}" to it.clientMarketingLabel() } +
-            campaigns.map { "c/${it.id}" to it.clientMarketingLabel() }) { start = it }
+    NewsletterStartPicker(session, actions, templates, campaigns, start) { start = it }
     PageButton(newsletterCopy(session, "new.create"), title.isNotBlank() && actions.busy == null) {
-        val source = when {
-            start.startsWith("t/") -> clientMarketingBody("kind" to "template", "templateId" to start.drop(2))
-            start.startsWith("c/") -> clientMarketingBody("kind" to "campaign", "campaignId" to start.drop(2))
-            else -> clientMarketingBody("kind" to "blank")
-        }
+        val selected = start
+        val name = title.trim()
+        val listId = list.ifEmpty { null }
         actions.submit("create", newsletterCopy(session, "errors.notSaved")) {
+            val rendered = selected.materialize(session)
+            val source = if (rendered.has("document"))
+                clientMarketingBody("kind" to "content", "content" to rendered.getJSONObject("document")) else rendered
             val result = session.post("$newsletterApi/campaigns", clientMarketingBody(
-                "name" to title.trim(), "listId" to list.ifEmpty { null }, "start" to source,
+                "name" to name, "listId" to listId, "start" to source,
             ))
             require(result.id.isNotEmpty())
+            if (rendered.has("subject")) {
+                try {
+                    session.exchange("$newsletterApi/campaigns/${segment(result.id)}", "PATCH",
+                        JSONObject(rendered, arrayOf("subject", "previewText")))
+                } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                catch (_: Exception) {
+                    // The campaign exists. Open it so retrying the edit cannot create another one.
+                    session.open("$newsletterHome/campaigns/${segment(result.id)}/content")
+                    return@submit
+                }
+            }
             session.open("$newsletterHome/campaigns/${segment(result.id)}")
         }
     }

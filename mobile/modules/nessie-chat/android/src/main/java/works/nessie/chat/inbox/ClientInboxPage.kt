@@ -24,7 +24,7 @@ internal fun ClientInboxPage(session: PageSession) {
     }
     val id = if (parts.getOrNull(1) == "conversations") parts.getOrNull(2)?.takeIf { segment(it).isNotEmpty() }
         else null
-    if (id != null) ClientInboxReader(session, id, parts.last() == "client", actions)
+    if (id != null) ClientInboxReader(session, id, parts.getOrNull(3) == "client", actions)
     else InboxQueue(session, actions)
 }
 

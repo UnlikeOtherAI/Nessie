@@ -40,13 +40,16 @@ class NessieChatModule : Module() {
     internal val dictation = PageDictation { id, command ->
         sendEvent("onDictation", mapOf("id" to id, "command" to command))
     }
+    private val renderer = ClientRenderer { sendEvent("onClientRender", it) }
     private val client by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
     private val streaming by lazy { client.newBuilder().dispatcher(okhttp3.Dispatcher()).readTimeout(0, TimeUnit.MILLISECONDS).build() }
     private val context get() = requireNotNull(appContext.reactContext)
 
     override fun definition() = ModuleDefinition {
         Name("NessieAndroidChat")
-        Events("onChatStream", "onDictation")
+        Events("onChatStream", "onDictation", "onClientRender")
+        Function("clientBlockId") { UUID.randomUUID().toString() }
+        Function("clientRenderReply") { id: String, json: String -> renderer.reply(id, json) }
         Constant("dictationVersion") { 1 }
         Function("dictationConnected") { connected: Boolean -> dictation.connect(connected) }
         Function("dictationReply") { id: String, json: String -> dictation.reply(id, json) }
@@ -105,6 +108,7 @@ class NessieChatModule : Module() {
 
     private fun retire(owner: String) {
         val grant = grants.remove(owner) ?: return
+        renderer.retire(owner)
         dictation.retire(owner)
         PageConsent.retire(owner)
         routes.value -= owner
@@ -114,7 +118,8 @@ class NessieChatModule : Module() {
     }
 
     internal suspend fun request(route: PageRoute, options: Map<String, String>, receive: ((PageEvent) -> Unit)?): String =
-        suspendCancellableCoroutine { continuation ->
+        if (options["kind"] == "render") renderer.render(route.owner, options) { route.owner in routes.value }
+        else suspendCancellableCoroutine { continuation ->
             val id = "page-" + UUID.randomUUID()
             synchronized(grants) {
                 if (!routes.value.containsKey(route.owner)) {

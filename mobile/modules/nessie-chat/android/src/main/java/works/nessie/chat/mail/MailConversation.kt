@@ -195,6 +195,7 @@ internal fun MailCompose(
     var createKey by remember(address) { mutableStateOf(UUID.randomUUID().toString()) }
     var sendKey by remember(address) { mutableStateOf(UUID.randomUUID().toString()) }
     var sendId by remember(address) { mutableStateOf("") }
+    var undoUntil by remember(address) { mutableLongStateOf(0L) }
     var sendingStatus by remember(address) { mutableStateOf("") }
     var pendingSend by remember(address) { mutableStateOf<JSONObject?>(null) }
     var savedSnapshot by remember(address) { mutableStateOf<String?>(null) }
@@ -261,32 +262,46 @@ internal fun MailCompose(
     if (sendId.isNotEmpty()) {
         if (sendingStatus == "failed" || sendingStatus == "delivery_unknown") {
             NessieErrorState(session.copy("Delivery failed"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
-        } else PageNote(session.copy(if (sendingStatus == "held") "Undo" else "Sending…"))
+        } else if (sendingStatus == "checking") {
+            NessieErrorState(session.mail("compose.deliveryCheck"), onRetry = actions::refresh)
+        } else PageNote(session.mail("compose.queued"))
         val expected = sendId
         LaunchedEffect(expected, actions.version) {
             while (sendId == expected) {
                 val status = try {
-                    session.get("$MAIL_API/send-actions/" + segment(expected)).text("state")
+                    val result = session.get("$MAIL_API/send-actions/" + segment(expected))
+                    check(result.id == expected && result.text("source") == account.source &&
+                        result.text("connectionId") == account.id)
+                    if (sendId != expected) break
+                    undoUntil = parseTime(result.text("sendAfter"))?.time ?: 0L
+                    result.text("state")
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    ""
+                    sendingStatus = "checking"
+                    break
                 }
-                if (status.isNotEmpty()) sendingStatus = status
+                sendingStatus = status
                 when (status) {
                     "sent" -> { session.emit("back"); break }
-                    "cancelled", "draft", "undone" -> { releaseSend(); break }
+                    "cancelled", "draft", "undone", "ready" -> { releaseSend(); break }
                     "failed", "delivery_unknown" -> break
+                    "sending", "dispatching", "held", "updating" -> Unit
+                    else -> { sendingStatus = "checking"; break }
                 }
                 delay(2_000)
             }
         }
-        if (sendingStatus == "held") PageButton(session.copy("Undo"), actions.busy == null) {
-            actions.submit("undo", session.mail("mail.draftUnavailable")) {
-                session.post("$MAIL_API/send-actions/" + segment(sendId) + "/undo", JSONObject())
-                releaseSend()
+        if (sendingStatus in setOf("held", "sending") && undoUntil > System.currentTimeMillis())
+            PageButton(session.mail("compose.undoSend"), actions.busy == null) {
+                actions.submit("undo", session.mail("compose.undoFailed")) {
+                    session.post("$MAIL_API/send-actions/" + segment(expected) + "/undo", JSONObject())
+                    if (sendId == expected) releaseSend()
+                }
             }
-        }
+        NessieListRow(subject, subtitle = to)
+        PageNote(body)
+        return
     }
     MailRecipientField(session, "To", to, enabled) { to = it }
     MailRecipientField(session, "Cc", cc, enabled) { cc = it }
@@ -352,6 +367,7 @@ internal fun MailCompose(
                 throw error
             }
             pendingSend = null
+            undoUntil = parseTime(result.text("sendAfter"))?.time ?: 0L
             sendingStatus = result.text("status")
             when (sendingStatus) {
                 "held", "sending" -> {

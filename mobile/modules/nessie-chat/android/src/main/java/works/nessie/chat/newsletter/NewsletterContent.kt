@@ -1,7 +1,6 @@
 package works.nessie.chat
 
 import android.text.Html
-import android.text.TextUtils
 import androidx.compose.runtime.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -30,17 +29,24 @@ internal fun NewsletterContent(
     var savedIntro by remember(path) { mutableStateOf(campaign.text("previewText")) }
     var subject by remember(path) { mutableStateOf(savedSubject) }
     var intro by remember(path) { mutableStateOf(savedIntro) }
-    var history by remember(path) { mutableStateOf(emptyList<JSONObject>()) }
-    var future by remember(path) { mutableStateOf(emptyList<JSONObject>()) }
+    var history by remember(path) { mutableStateOf(emptyList<NewsletterDraft>()) }
+    var future by remember(path) { mutableStateOf(emptyList<NewsletterDraft>()) }
     var preview by remember(path) { mutableStateOf(readOnly) }
     var template by remember(path) { mutableStateOf("") }
     fun label(key: String) = newsletterCopy(session, key)
+    fun draft() = NewsletterDraft(document, subject, intro)
+    fun restore(next: NewsletterDraft) {
+        document = next.document
+        subject = next.subject
+        intro = next.intro
+    }
+    fun replace(next: NewsletterDraft) {
+        history = (history + draft()).takeLast(40)
+        future = emptyList()
+        restore(next)
+    }
     fun edit(next: JSONObject) {
-        if (actions.busy == null) {
-            history = (history + document).takeLast(40)
-            future = emptyList()
-            document = next
-        }
+        if (actions.busy == null) replace(draft().copy(document = next))
     }
     val dirty = savedDocument != document.toString() || savedSubject != subject || savedIntro != intro
     fun save(done: Boolean, asTemplate: Boolean = false) {
@@ -75,6 +81,8 @@ internal fun NewsletterContent(
             if (done) session.open("$newsletterHome/campaigns/$id")
         }
     }
+    val assets = if (!readOnly) NewsletterContentAssets(session, actions) else emptyList()
+    if (!readOnly && NewsletterDesigner(session, draft(), assets, actions.busy == null, ::replace)) return
     if (!readOnly) NessieSwitchRow(label("actions.preview"), preview, { preview = it })
     if (preview) {
         NessiePageHeader(subject, subtitle = intro)
@@ -82,23 +90,28 @@ internal fun NewsletterContent(
     }
     if (readOnly) return
     if (!preview) {
+        NewsletterReplaceContent(session, actions) { replace(draft().applying(it)) }
         ClientMarketingField(label("setup.subjectLine"), subject, { subject = it.take(200) })
         ClientMarketingField(label("setup.previewText"), intro, { intro = it.take(200) })
         PageButton(label("builder.undo"), history.isNotEmpty() && actions.busy == null) {
-            future = future + document
-            document = history.last()
+            future = future + draft()
+            restore(history.last())
             history = history.dropLast(1)
         }
         PageButton(label("builder.redo"), future.isNotEmpty() && actions.busy == null) {
-            history = history + document
-            document = future.last()
+            history = history + draft()
+            restore(future.last())
             future = future.dropLast(1)
         }
-        NewsletterContentStyle(session, document.obj("root").obj("props")) { style ->
+        val rendered = readPage("newsletter-catalogue", actions.version) {
+            session.render("catalogue", session.newsletterWords()) as JSONObject
+        }
+        if (rendered.failed) NessieErrorState(label("errors.notSaved"), onRetry = actions::refresh)
+        val catalogue = rendered.value ?: return
+        NewsletterContentStyle(session, catalogue, document.obj("root").obj("props")) { style ->
             edit(JSONObject(document.toString()).put("root", clientMarketingBody("props" to style)))
         }
-        val assets = NewsletterContentAssets(session, actions)
-        NewsletterContentBlocks(session, document.rows("content"), assets) {
+        NewsletterContentBlocks(session, document.rows("content"), assets, catalogue, "Root") {
             edit(JSONObject(document.toString()).put("content", JSONArray(it)))
         }
     }
@@ -109,14 +122,20 @@ internal fun NewsletterContent(
 }
 
 @Composable
-private fun NewsletterContentStyle(session: PageSession, style: JSONObject, change: (JSONObject) -> Unit) {
+private fun NewsletterContentStyle(session: PageSession, catalogue: JSONObject, style: JSONObject, change: (JSONObject) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     PageButton(newsletterCopy(session, "builder.style.title")) { expanded = !expanded }
     if (!expanded) return
     for ((key, label) in listOf("fontFamily" to "font", "headingFontFamily" to "headingFont",
         "accentColor" to "accentColor", "backgroundColor" to "backgroundColor",
         "cardColor" to "cardColor", "textColor" to "textColor")) {
-        ClientMarketingField(newsletterCopy(session, "builder.style.$label"), style.text(key), { value ->
+        if (key == "headingFontFamily" || key == "fontFamily") {
+            val same = if (key == "headingFontFamily") listOf("" to newsletterCopy(session, "builder.style.sameFont")) else emptyList()
+            ClientMarketingChoice(newsletterCopy(session, "builder.style.$label"), style.text(key),
+                same + catalogue.newsletterItems("fonts").map { it.toString() to it.toString() }) { font ->
+                change(JSONObject(style.toString()).apply { if (font.isBlank()) remove(key) else put(key, font) })
+            }
+        } else ClientMarketingField(newsletterCopy(session, "builder.style.$label"), style.text(key), { value ->
             val next = JSONObject(style.toString())
             if (value.isEmpty() && key in listOf("headingFontFamily", "cardColor")) next.remove(key)
             else next.put(key, value)
@@ -143,51 +162,31 @@ private fun newsletterChildren(type: String, props: JSONObject): List<String> = 
     else -> emptyList()
 }
 
-private val newsletterTextProps = mapOf(
-    "text" to "text", "html" to "text", "heading" to "heading", "title" to "title", "label" to "label",
-    "url" to "link", "link" to "link", "alt" to "alt", "caption" to "caption", "color" to "color",
-    "eyebrow" to "eyebrow", "name" to "name", "role" to "role", "code" to "code", "month" to "month",
-    "description" to "description", "quote" to "quotation", "buttonLabel" to "buttonLabel",
-    "buttonUrl" to "buttonUrl", "note" to "note", "price" to "price", "period" to "period",
-)
-
 @Composable
 private fun NewsletterContentBlocks(
     session: PageSession,
     blocks: List<JSONObject>,
     pictures: List<JSONObject>,
+    catalogue: JSONObject,
+    parent: String,
     change: (List<JSONObject>) -> Unit,
 ) {
     for ((index, block) in blocks.withIndex()) key(block.obj("props").text("id")) {
         val type = block.text("type")
         val props = block.obj("props")
-        fun update(name: String, value: Any) {
-            val next = JSONObject(block.toString()).put("props", JSONObject(props.toString()).put(name, value))
+        fun update(nextProps: JSONObject) {
+            val next = JSONObject(block.toString()).put("props", nextProps)
             change(blocks.toMutableList().apply { set(index, next) })
         }
         var open by remember { mutableStateOf(false) }
         ClientMarketingLink(newsletterBlockName(session, type)) { open = !open }
         if (open) {
-            for ((name, label) in newsletterTextProps) if (props.has(name)) {
-                if (name == "html") {
-                    val html = props.text(name)
-                    var draft by remember { mutableStateOf(newsletterPlain(html)) }
-                    ClientMarketingField(newsletterCopy(session, "builder.fields.$label"), draft, { draft = it }, true)
-                    if (draft != newsletterPlain(html)) PageButton(newsletterCopy(session, "native.save")) {
-                        update(name, draft.lineSequence().joinToString("") { "<p>${TextUtils.htmlEncode(it)}</p>" })
-                    }
-                } else ClientMarketingField(newsletterCopy(session, "builder.fields.$label"), props.text(name), {
-                    update(name, it)
-                })
-            }
-            if (type == "Picture") ClientMarketingChoice(newsletterCopy(session, "builder.settings.choosePicture"),
-                props.text("pictureId"), pictures.clientMarketingOptions()) { update("pictureId", it) }
-            if (props.has("align")) ClientMarketingChoice(newsletterCopy(session, "builder.fields.align"),
-                props.text("align"), listOf("left", "center", "right").map {
-                    it to newsletterCopy(session, "builder.choices.align.$it")
-                }) { update("align", it) }
-            for (slot in newsletterChildren(type, props)) key(slot) {
-                NewsletterContentBlocks(session, props.rows(slot), pictures) { update(slot, JSONArray(it)) }
+            NewsletterProperties(session, props, catalogue.obj("settings").rows(type), catalogue, pictures, ::update)
+            for ((number, slot) in newsletterChildren(type, props).withIndex()) key(slot) {
+                if (type == "Columns") PageNote(newsletterCopy(session, "builder.fields.item", "index" to number + 1))
+                NewsletterContentBlocks(session, props.rows(slot), pictures, catalogue, type) {
+                    update(JSONObject(props.toString()).put(slot, JSONArray(it)))
+                }
             }
             if (index > 0) PageButton(newsletterCopy(session, "builder.moveUp")) {
                 change(blocks.toMutableList().apply { add(index - 1, removeAt(index)) })
@@ -203,22 +202,13 @@ private fun NewsletterContentBlocks(
             }
         }
     }
-    val types = listOf("Heading", "Text", "Button", "Divider", "Spacer") +
-        if (pictures.isEmpty()) emptyList() else listOf("Picture")
+    val types = catalogue.obj("settings").keys().asSequence().filter { type ->
+        parent == "Root" || parent == "Section" && type == "Columns" ||
+            parent != "Card" && type == "Card" || type !in setOf("Columns", "Section", "Card")
+    }.sorted().toList()
     ClientMarketingChoice(newsletterCopy(session, "builder.addBlock"), "",
         types.map { it to newsletterBlockName(session, it) }) { type ->
-        val props = clientMarketingBody("id" to UUID.randomUUID().toString())
-        when (type) {
-            "Heading" -> props.put("align", "left").put("level", "h2")
-                .put("text", newsletterCopy(session, "builder.placeholders.heading"))
-            "Text" -> props.put("html", "<p>${TextUtils.htmlEncode(newsletterCopy(session, "builder.placeholders.text"))}</p>")
-            "Button" -> props.put("align", "left").put("label", newsletterCopy(session, "builder.placeholders.button"))
-                .put("url", "")
-            "Spacer" -> props.put("height", "md")
-            "Picture" -> props.put("align", "center").put("width", "full").put("alt", "")
-                .put("link", "").put("pictureId", pictures.first().id)
-        }
-        change(blocks + clientMarketingBody("type" to type, "props" to props))
+        change(blocks + newsletterCopyBlock(catalogue.getJSONObject("fresh").getJSONObject(type)))
     }
 }
 

@@ -15,6 +15,7 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
         "streamId":"stream","senderLabel":"Alex Morgan","occurredAt":"2026-12-18T12:00:00Z"}]""")
     init { server.getString("reply", null)?.let { messages.put(JSONObject(it)) } }
     private var held = false
+    private var sendAfter = ""
 
     fun response(path: String, body: JSONObject?): String = when (path) {
         "/api/v1/comms/mail/accounts" -> """[{"id":"box","source":"mailbox","label":"Print desk",
@@ -38,9 +39,11 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
             if (body.has("forwardedAttachments") && body.getJSONArray("forwardedAttachments").length() > 0)
                 check(body.rows("forwardedAttachments").first().text("messageId") == "m1")
             held = true
-            """{"status":"held","actionId":"held"}"""
+            sendAfter = wireTime(java.util.Date(System.currentTimeMillis() + 15_000))
+            """{"status":"held","actionId":"held","sendAfter":"$sendAfter"}"""
         }
-        "/api/v1/comms/mail/send-actions/held" -> if (held) """{"state":"held"}""" else """{"state":"undone"}"""
+        "/api/v1/comms/mail/send-actions/held" -> """{"id":"held","source":"mailbox","connectionId":"box",
+            "state":"${if (held) "held" else "undone"}","sendAfter":"$sendAfter"}"""
         "/api/v1/comms/mail/send-actions/held/undo" -> { held = false; "{}" }
         "/api/v1/knowledge/spaces" -> """[{"id":"shared","name":"Studio","teamId":"team","canWrite":true,"visibility":"team"}]"""
         "/api/v1/knowledge/spaces/shared/page-summaries" -> """[{"id":"brief","title":"Print brief","kind":"document"}]"""

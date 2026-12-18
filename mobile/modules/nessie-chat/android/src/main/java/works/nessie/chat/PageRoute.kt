@@ -141,8 +141,18 @@ internal class PageSession(
     suspend fun avatar(path: String) =
         perform(mapOf("kind" to "avatar", "path" to path, "method" to "GET"))
 
-    fun events(path: String, after: String = ""): Flow<PageEvent> = channelFlow {
-        perform(mapOf("kind" to "stream", "path" to path, "method" to "GET", "after" to after)) {
+    suspend fun render(action: String, vararg args: Any): Any = withContext(Dispatchers.Default) {
+        val result = perform(mapOf("kind" to "render", "action" to action, "args" to JSONArray(args.toList()).toString()))
+        JSONObject(result).opt("value") ?: throw PageFailure("RENDER_FAILED")
+    }
+
+    fun events(path: String, after: String = "", body: JSONObject? = null): Flow<PageEvent> = channelFlow {
+        val options = mutableMapOf("kind" to "stream", "path" to path, "method" to "GET", "after" to after)
+        if (body != null) {
+            options["method"] = "POST"
+            options["body"] = body.toString()
+        }
+        perform(options) {
             if (active()) trySendBlocking(it)
         }
     }.takeWhile { active() }

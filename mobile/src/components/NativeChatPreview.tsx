@@ -110,6 +110,12 @@ export function useNativeChatPreview(
     return () => subscription?.remove()
   }, [refreshStatusInk])
   // The message box dictates through the app's own on-device dictation, never a second engine.
+  useEffect(() => {
+    if (!androidPages) return
+    const { installClientRenderer } = require('../lib/android-client-renderer.android') as typeof import('../lib/android-client-renderer.android')
+    return installClientRenderer(requireOptionalNativeModule('NessieAndroidChat'))
+  }, [])
+
   useEffect(() => installNativeChatDictation(androidPages
     ? requireOptionalNativeModule<ChatDictationModule>('NessieAndroidChat') : chatPreviewEnabled ? chatModule : null), [])
   useEffect(() => {
