@@ -71,16 +71,21 @@ try {
   stub = await startCardModel()
   stack = await startSupportStack(prisma, { ...modelEnv, NESSIE_EMBEDDING_BASE_URL: stub.url + '/v1' })
   const { seed } = stack
-  const owner = await signIn(seed.petra, seed.home, seed.organizationId)
+  // A local model answers slower than a session lasts, so everybody signs in again for each request.
+  const signedIn = (account) => signIn(account, seed.home, seed.organizationId)
   let members = 0
   const member = async () => {
-    const person = await addMember(owner, `case-${members += 1}@example.test`, `Case ${members}`)
-    const token = await signIn(person, seed.home, seed.organizationId)
-    return { token, assistant: await personalAssistant(token) }
+    const account = await addMember(await signedIn(seed.petra), `case-${members += 1}@example.test`, `Case ${members}`)
+    return { account, assistant: await personalAssistant(await signedIn(account)) }
   }
-  const startNew = async ({ token, assistant }, label, text) => {
-    const { conversation, message } = await post(`/api/v1/agents/${assistant.agent.id}/conversations`, token,
-      { channelId: assistant.channel.id, message: text })
+  const say = async ({ account, assistant }, label, text) => {
+    const { message } = await post(`/api/v1/messaging/threads/${assistant.thread.id}/messages`, await signedIn(account),
+      { content: text })
+    return answered(label, message.id, assistant.thread.id)
+  }
+  const startNew = async ({ account, assistant }, label, text) => {
+    const { conversation, message } = await post(`/api/v1/agents/${assistant.agent.id}/conversations`,
+      await signedIn(account), { channelId: assistant.channel.id, message: text })
     return answered(label, message.id, conversation.id)
   }
   const rows = []
@@ -88,9 +93,7 @@ try {
   const changes = []
   for (const entry of CASES.filter((candidate) => !wanted || wanted.includes(candidate.id))) {
     const person = await member()
-    const threadId = person.assistant.thread.id
-    const { message } = await post(`/api/v1/messaging/threads/${threadId}/messages`, person.token, { content: entry.text })
-    const result = await answered(entry.id, message.id, threadId)
+    const result = await say(person, entry.id, entry.text)
     const used = result.calls.map((call) => call.name)
     const kept = result.calls.filter((call) => call.name === 'memory_save').map((call) => call.text.slice(0, 600))
     const asWished = entry.saves === undefined
@@ -108,8 +111,7 @@ try {
     console.log(JSON.stringify({ ...lengths.at(-1), reply: after.reply.slice(0, 1_200) }))
     if (!entry.change) continue
     const before = await wishesKept(person.assistant)
-    const { message: turn } = await post(`/api/v1/messaging/threads/${threadId}/messages`, person.token, { content: entry.change })
-    const changed = await answered(entry.id + ' change', turn.id, threadId)
+    const changed = await say(person, entry.id + ' change', entry.change)
     const now = await wishesKept(person.assistant)
     changes.push({ case: entry.id, before: before.join(' | '), after: now.join(' | '), run: changed.status,
       replaced: before.length === 1 && now.length === 1 && now[0] !== before[0] ? 'yes' : 'NO' })
