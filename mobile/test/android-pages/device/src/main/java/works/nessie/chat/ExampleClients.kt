@@ -11,7 +11,7 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
         "customerLabel":"Rowan Studio","topic":"Colour proof","provider":"email",
         "permissions":{"canReply":true,"canNote":true},"streams":[{"id":"stream","endpointId":"box","provider":"email",
         "customerDisplayName":"Alex Morgan","outboxReplyAnchorId":"incoming","replyWindow":{"state":"open"}}]}""")
-    private val messages = JSONArray("""[{"id":"incoming","kind":"inbound","body":"Can we approve this today?",
+    private val messages = JSONArray("""[{"id":"incoming","conversationId":"client","kind":"inbound","body":"Can we approve this today?",
         "streamId":"stream","senderLabel":"Alex Morgan","occurredAt":"2026-12-18T12:00:00Z"}]""")
     init {
         // Exercise the device's ICU regex engine, which differs from the JDK.
@@ -30,7 +30,9 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
             "accountRef":{"source":"mailbox","accountId":"box"},"unread":true}]}"""
         "$mailbox/threads/thread" -> """{"subject":"Colour proof","messages":[{"id":"m1","from":"Alex <alex@example.invalid>",
             "subject":"Colour proof","to":["desk@example.invalid"],"receivedAt":"2026-12-18T12:00:00Z",
-            "body":"Please see the proof.","attachments":[{"filename":"proof.pdf"}]}]}"""
+            "bodyFormat":"html","blockedRemoteContent":true,
+            "body":"<html><head><style>p{color:red}</style></head><body><h2>Studio</h2><p>Please see the proof.</p><a href='https://example.invalid/proof'>Open proof</a><img src='https://example.invalid/tracker'></body></html>",
+            "attachments":[{"filename":"proof.pdf"}]}]}"""
         "$mailbox/threads/thread/read" -> "{}"
         "$mailbox/threads/thread/messages/m1/attachments/0/save-to-docs" -> {
             if (body?.optBoolean("confirmSharedSpace") != true) throw PageFailure("HTTP_409",
@@ -98,7 +100,7 @@ internal class ExampleClients(private val server: android.content.SharedPreferen
             val key = requireNotNull(body).getString("idempotencyKey")
             val pending = server.getString("pending", null)
             if (pending == null) {
-                val reply = JSONObject().put("id", "reply").put("kind", "outbound").put("authorLabel", "Jamie")
+                val reply = JSONObject().put("id", "reply").put("kind", "outbound").put("conversationId", "client").put("authorLabel", "Jamie")
                     .put("body", body.getString("body")).put("deliveryState", "sent")
                 check(server.edit().putString("pending", key).putString("reply", reply.toString()).commit())
                 messages.put(reply)

@@ -58,7 +58,8 @@ internal fun MailThread(
                 PageNote(session.copy("Remote images were blocked to protect your privacy."))
             }
             val raw = message.text("body")
-            PageNote(if (message.text("bodyFormat") == "html") Html.fromHtml(raw, Html.FROM_HTML_MODE_LEGACY).toString() else raw)
+            if (message.text("bodyFormat") == "html") MailReading(session, raw)
+            else NessieText(raw, selectable = true)
             val zip = message.text("downloadZipPath")
             if (zip.startsWith("$endpoint/messages/")) PageButton(session.copy("Download All (.zip)"), actions.busy == null) {
                 saveFile(zip, "attachments.zip")
@@ -189,7 +190,7 @@ internal fun MailCompose(
     var body by remember(address) {
         val initialText = if (message != null && mode == "forward") {
             val source = message.text("body")
-            val text = if (message.text("bodyFormat") == "html") Html.fromHtml(source, Html.FROM_HTML_MODE_LEGACY).toString() else source
+            val text = if (message.text("bodyFormat") == "html") Html.fromHtml(mailBodyMarkup(source), Html.FROM_HTML_MODE_LEGACY).toString() else source
             "\n\n---------- ${session.copy("Forward")} ----------\n" +
                 "${session.copy("From")}: ${message.text("from")}\n${session.copy("Subject")}: ${message.text("subject")}\n\n$text"
         } else if (message == null) seed.text("body") else ""

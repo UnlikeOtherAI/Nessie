@@ -133,10 +133,9 @@ private fun ApprovalMail(
             if (addresses.isNotEmpty()) NessieListRow(card.t(label), subtitle = addresses.joinToString(", "))
         }
         val html = draft.text("html")
-        val body = if (html.isNotBlank()) {
-            android.text.Html.fromHtml(html, android.text.Html.FROM_HTML_MODE_LEGACY).toString()
-        } else draft.text("text")
-        SelectionContainer { CardText(body) }
+        val body = draft.text("text")
+        if (html.isNotBlank()) MailReading(card.session, html, allowNavigation = false)
+        else SelectionContainer { CardText(body) }
         draft.rows("attachments").forEach { CardText(it.text("filename")) }
         draft.rows("coveredEmails").forEach {
             NessieListRow(it.text("subject"), subtitle = card.t.date(it.text("occurredAt")))

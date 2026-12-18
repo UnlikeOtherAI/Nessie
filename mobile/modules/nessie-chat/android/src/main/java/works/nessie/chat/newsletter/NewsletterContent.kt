@@ -85,8 +85,7 @@ internal fun NewsletterContent(
     if (!readOnly && NewsletterDesigner(session, draft(), assets, actions.busy == null, ::replace)) return
     if (!readOnly) NessieSwitchRow(label("actions.preview"), preview, { preview = it })
     if (preview) {
-        NessiePageHeader(subject, subtitle = intro)
-        NewsletterBlockPreview(document.rows("content"))
+        NewsletterPreview(session, campaign, document, subject, intro, actions)
     }
     if (readOnly) return
     if (!preview) {
@@ -218,6 +217,35 @@ private fun newsletterCopyBlock(block: JSONObject): JSONObject {
         props.put(slot, JSONArray(props.rows(slot).map(::newsletterCopyBlock)))
     }
     return clientMarketingBody("type" to block.text("type"), "props" to props)
+}
+
+@Composable
+private fun NewsletterPreview(
+    session: PageSession, campaign: JSONObject, document: JSONObject, subject: String, intro: String, actions: PageActions,
+) {
+    val sender = listOf(campaign.text("fromName"), campaign.obj("sender").text("address"))
+        .filter(String::isNotBlank).joinToString(" ")
+    if (sender.isNotEmpty()) NessieValueRow(newsletterCopy(session, "preview.from"), sender)
+    NessiePageHeader(subject, subtitle = intro)
+    val sent = campaign.optJSONObject("sendContext")
+    val language = sent?.text("language") ?: newsletterCopy(session, "native.languageCode")
+    val team = session.route.teams.firstOrNull { it.id == session.route.team }
+    val preview = readPage(listOf(document, subject, intro, sent, language), actions.version) {
+        val postal = sent?.text("postalAddress") ?: session.get("$newsletterApi/settings").text("postalAddress")
+        val context = JSONObject().put("language", language).put("subject", subject).put("previewText", intro)
+            .put("logoUrl", JSONObject.NULL).put("teamName", sent?.text("teamName") ?: team?.conversationLabel().orEmpty())
+            .put("postalAddress", postal).put("pictures", JSONObject()).put("stock", JSONObject())
+        (session.render("email", document, context) as String).also { require(it.isNotBlank()) }
+    }
+    val html = preview.value
+    when {
+        preview.failed -> {
+            NessieErrorState(session.copy("Try again"), onRetry = actions::refresh, layout = NessieStateLayout.Inline)
+            NewsletterBlockPreview(document.rows("content"))
+        }
+        html == null -> NessieSpinner(label = session.copy("Loading…"))
+        else -> MailReading(session, html, allowNavigation = false)
+    }
 }
 
 private fun newsletterPlain(html: String) = Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY).toString().trimEnd()
