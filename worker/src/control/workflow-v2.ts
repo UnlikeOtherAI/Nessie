@@ -8,7 +8,8 @@ import type { Prisma } from '@prisma/client'
 import { executeWorkflowBuiltinTool } from '../run/workflow-builtin-tools.js'
 import type { ClassifierModelClient, LedgerIdentityService } from '@nessie/runtime'
 import {
-  waitingForEvidence, workflowSteps, buildWorkflowClassifierQuestion, projectWorkflowSource, resolveWorkflowClassifierOutcome,
+  isWorkflowT3Tool, waitingForEvidence, workflowSteps, buildWorkflowClassifierQuestion, projectWorkflowSource,
+  resolveWorkflowClassifierOutcome,
   workflowClassifierForColumns, WorkflowGraphV2Schema, type AuthorizedActionContext, type WorkflowCursor, type WorkflowTriggerV2,
 } from '@nessie/schemas'
 import { workflowCommitFailure, workflowFailure, readWorkflowEffect, saveWorkflowEffect, workflowDeployments, refreshWorkflowReceipts, workflowAuthority, executeWorkflowAttempt, workflowNotificationAllowed, sanitizeWorkflowData, readWorkflowTicket, workflowViewer, isWorkflowAdmin,
@@ -21,6 +22,7 @@ import { buildWorkflowClassifierUsage } from './workflow-classify.js'
 type Dispatch = WorkerHumanAuthorityDeps & {
   ledgerIdentity: LedgerIdentityService | null
   classifier?: ClassifierModelClient
+  encryption?: import('@nessie/runtime').EncryptionKeyRingInput
   workflowRunId: string
   dispatchVersion?: number
   actorContext: AuthorizedActionContext
@@ -140,11 +142,12 @@ export async function executeWorkflowV2(input: Dispatch) {
           })
           return typeof value === 'string' ? value : JSON.stringify(value)
         }
-        if (node.type === 't3_session' || node.type === 'tool' && node.tool === 'dev_thread_publish') {
+        if (node.type === 't3_session' || node.type === 'tool' && isWorkflowT3Tool(node.tool)) {
           if (!ticketId) return { state: 'failed', outcome: 'ticket_required' }
           const result = await dispatchWorkflowT3({
             db: prisma, actor: actorContext, admission: input.humanAuthorityAdmission, id, version,
-            ticketId, node, cursor: frame.cursor, plan: cursor.plan, document, documents: frame.documents,
+            ticketId, node, render, encryption: input.encryption, cursor: frame.cursor, plan: cursor.plan,
+            document, documents: frame.documents,
             request: delivery('ticket'), path: frame.path,
             prompts: new Map(await Promise.all([...frame.documents].map(async ([key, doc]) =>
               [key, node.type === 't3_session' ? await render(node.prompt, doc) : ''] as const))),

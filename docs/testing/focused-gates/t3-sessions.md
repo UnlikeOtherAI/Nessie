@@ -759,3 +759,27 @@ The `test:session-local-pairing` public executor gate covers all real bridge and
 terminal fixtures sharing the explicit unbound-local enrollment helper. Run it
 through Turbo after the public build when that helper or reserved metadata
 changes; bound authority and missing-source refusals remain separate checks.
+
+
+## Dev session organization and groups
+
+The Nessie Computer source and protocol gates cover old snapshot parsing,
+the closed action set, the T3 Code MCP arguments and archived reader rows.
+The local sampler test covers duplicate delivery and an opt-in fence around
+a pending action, including compatibility with a strict older server. The
+Nessie API and worker gates cover selected-team and ticket binding, unsupported
+groups, FIFO delivery of five actions, cancellation before delivery, and the
+writer hold when retirement overlaps a send or reconciliation.
+
+Run the local Dev fixture with `node admin/e2e/dev-work/organize.mjs`.
+It checks the session actions at 1440 and 390 pixels in daylight and midnight.
+The mock answers distinguish a confirmed write, a refusal and a missing reply.
+They also cover a stale list arriving after unpin, and pending changes on five rows.
+Use a real paired Nessie Computer and a readable ticket in the same selected
+team to verify the signed heartbeat action and the linked T3 Connect action.
+
+Check the strict pre-organize heartbeat schema with an updated Nessie Computer.
+The computer waits for the server capability before sending new fields,
+archived rows or action receipts. On Windows, exercise the local bridge with
+`T3_CLI_PATH` unset on isolated T3 Code 0.1.15 and 0.1.16 servers. Use a
+full-access test thread and enable Thread Groups on the 0.1.16 server.

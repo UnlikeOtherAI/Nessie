@@ -33,6 +33,10 @@ export async function presentEnvironment(prisma: PrismaClient, resolver: SecretR
   try {
     const { client } = await devT3Connection(prisma, resolver, viewer.organizationId, instance.id, null)
     const environment = await client.environment()
+    if (viewerOwns && row.remoteEnvironmentId !== environment.environmentId) {
+      await prisma.devEnvironment.updateMany({ where: { id: row.id, instanceId: instance.id,
+        remoteEnvironmentId: row.remoteEnvironmentId }, data: { remoteEnvironmentId: environment.environmentId } })
+    }
     label = environment.label.slice(0, 200)
   } catch (error) {
     if (!(error instanceof DevT3Error)) throw error

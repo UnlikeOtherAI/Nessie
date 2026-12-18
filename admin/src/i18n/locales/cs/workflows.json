@@ -500,6 +500,8 @@
     "schedule": "Plán",
     "tool_web_search": "Vyhledávání na webu",
     "tool_web_fetch": "Načíst webovou stránku",
-    "tool_dev_thread_publish": "Publikovat pull request"
+    "tool_dev_thread_publish": "Publikovat pull request",
+    "tool_dev_thread_organize": "Uspořádat relaci T3",
+    "tool_dev_thread_group": "Zařadit relaci T3 do skupiny"
   }
 }

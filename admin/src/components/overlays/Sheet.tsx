@@ -100,6 +100,7 @@ type SheetProps = {
   initialFocusRef?: RefObject<HTMLElement | null>
   onClose: () => void
   open: boolean
+  privateContent?: boolean
   side: SheetSide
   size?: SheetSize
   /** The sheet's accessible name. Drawers render their own visible headers. */
@@ -180,6 +181,7 @@ export const Sheet = ({
   initialFocusRef,
   onClose,
   open,
+  privateContent = false,
   side,
   size = 'auto',
   title,
@@ -214,6 +216,7 @@ export const Sheet = ({
         <div
           aria-labelledby={titleId}
           aria-modal="true"
+          data-nessie-private={privateContent ? 'overlay' : undefined}
           ref={overlay.panelRef}
           role="dialog"
           style={{

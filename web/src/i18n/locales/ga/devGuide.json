@@ -266,5 +266,10 @@
       "Féach ar <strong>Réamhamharc an leide</strong> ag an mbun chun an tábla Markdown cruinn a fhaigheann gníomhairí forbartha na foirne a sheiceáil."
     ],
     "rules": "Baineann roghanna go docht leis an bhfoireann roghnaithe. Féadfaidh gach ball den fhoireann an tábla a léamh; ní féidir ach le bainisteoirí na foirne é a athrú. Cuirtear téacs saincheaptha i gcomharthaí cúl-ascaoine mar shonraí amháin, riamh mar threoracha ná mar shárú ar cheadanna."
+  },
+  "organize": {
+    "title": "Seisiúin T3 Code a eagrú",
+    "text": "In Dev → Work → Gach seisiún códaithe, oscail ⋯ chun seisiún a phionnáil, a chur ar athló, a chríochnú nó a chur sa chartlann. Is féidir le grúpa seisiúin ó roinnt ríomhairí a choinneáil. Cuir seisiún ar ais ón gcartlann. Tá an roghchlár ar an seisiún, ar an ticéad agus sa loga freisin. Fanann an príomhsheisiún ar oscailt fad atá an ticéad ar siúl nó faoi athbhreithniú.",
+    "availability": "Sa roghchlár ar an ticéad agus sa loga is féidir seisiún a chríochnú, a chur ar ais sa liosta gníomhach, a ghrúpáil, a chur sa chartlann nó a aischur. Cumasaigh Thread Groups in T3 Code faoi Socruithe → Labs."
   }
 }

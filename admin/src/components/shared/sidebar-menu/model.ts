@@ -260,6 +260,8 @@ export type SidebarMenuGroup = {
   }
   id: string
   items: SidebarMenuChildren
+  /** Personal rows can stay visible without being included in the page-tool catalogue. */
+  privateContent?: boolean
   /** A rule above the group: Admin's Full refresh. */
   separated?: boolean
   /** Starred already names the state; keep star actions in each row’s menu. */

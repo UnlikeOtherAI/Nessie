@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { listWorkflowClassifierOutcomes, WorkflowClassifierConfigSchema } from './workflow-classifier.js'
+import { hasWorkflowT3OrganizeArgs, isWorkflowT3Organize, workflowT3OrganizeArgs } from './workflow-t3-organize.js'
+export { workflowT3OrganizeArgs } from './workflow-t3-organize.js'
 
 const id = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/)
   .refine(value => value !== 'prototype' && !Object.hasOwn(Object.prototype, value))
@@ -63,6 +65,11 @@ const base = z.object({
   joinMode: z.enum(['all_active', 'all', 'any', 'quorum', 'settled']).optional(),
   quorum: z.number().int().positive().optional(),
 }).strict()
+const workflowT3Tools: ReadonlySet<string> = new Set(['dev_thread_publish', 'dev_thread_organize', 'dev_thread_group'])
+export const isWorkflowT3Tool = (tool: string) => workflowT3Tools.has(tool)
+export const WorkflowToolV2Schema = name.refine(tool => ['web_search', 'web_fetch'].includes(tool) || isWorkflowT3Tool(tool),
+  'Unsupported workflow tool')
+
 const role = { prompt: z.string().max(16000), modelPlan: ScenarioModelPlanSchema.optional() }
 export const WorkflowNodeV2Schema = z.discriminatedUnion('type', [
   base.extend({ type: z.literal('trigger'), trigger: WorkflowTriggerV2Schema }),
@@ -74,7 +81,7 @@ export const WorkflowNodeV2Schema = z.discriminatedUnion('type', [
   ]) }),
   base.extend({ type: z.literal('agent'), ...role, agentId: id.optional() }),
   base.extend({ type: z.literal('t3_session'), ...role, access: z.enum(['writer', 'read_only']) }),
-  base.extend({ type: z.literal('tool'), tool: name.refine(tool => ['web_search', 'web_fetch', 'dev_thread_publish'].includes(tool), 'Unsupported workflow tool'), args: z.record(z.unknown()) }),
+  base.extend({ type: z.literal('tool'), tool: WorkflowToolV2Schema, args: z.record(z.unknown()) }),
   base.extend({ type: z.literal('human_approval'), question: name }),
   base.extend({ type: z.literal('board_action'), action: z.enum(['move_to_column', 'create_ticket']),
     overruleUncheckedEvals: z.boolean().optional(), overruleReason: z.string().max(4000).optional(),
@@ -175,6 +182,14 @@ export const WorkflowGraphV2Schema = z.object({
   if (!unique(loops.map(l => l.returnFromNodeId + ':' + l.outcome))) fail('Ambiguous loop return')
 }).describe('Executable team workflow. Connections form a DAG. Only bounded loops can return to an earlier step.')
 export type WorkflowGraphV2 = z.infer<typeof WorkflowGraphV2Schema>
+export const WorkflowGraphV2SaveSchema = WorkflowGraphV2Schema.superRefine(({ nodes }, ctx) => {
+  nodes.forEach((node, index) => {
+    if (node.type === 'tool' && (isWorkflowT3Organize(node.tool)
+      ? !workflowT3OrganizeArgs(node.tool, node.args, 0) : hasWorkflowT3OrganizeArgs(node.args))) {
+      ctx.addIssue({ code: 'custom', path: ['nodes', index, 'args'], message: 'Invalid session action arguments' })
+    }
+  })
+})
 
 /** A short local branch, never a refspec, option, HEAD, or remote-tracking ref. */
 export function isWorkflowBranch(branch: string) {

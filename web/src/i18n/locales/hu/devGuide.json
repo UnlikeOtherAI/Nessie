@@ -266,5 +266,10 @@
       "Alul a <strong>Prompt előnézet</strong> mutatja a pontos Markdown táblázatot, amelyet a csapat fejlesztői ügynökei megkapnak."
     ],
     "rules": "A beállítások szigorúan az adott csapatra vonatkoznak. Minden csapattag olvashatja a táblázatot, de csak a csapatkezelők szerkeszthetik. A csapat által írt szövegek fordított aposztrófok között, kizárólag adatként szerepelnek, soha nem utasításként vagy jogosultság-felülírásként."
+  },
+  "organize": {
+    "title": "A T3 Code-munkamenetek rendezése",
+    "text": "A Dev → Work → Összes kódolási munkamenet alatt nyisd meg a ⋯ menüt a munkamenet rögzítéséhez, elhalasztásához, lezárásához vagy archiválásához. Egy csoportban több számítógép munkamenetei is lehetnek. Az archivált munkamenet visszaállítható. A menü a munkamenetnél, a feladatnál és a naplóban is elérhető. A fő munkamenet nyitva marad, amíg a feladat folyamatban vagy felülvizsgálat alatt van.",
+    "availability": "A jegy és a napló menüjében lezárhatod, újranyithatod, csoportosíthatod, archiválhatod vagy visszaállíthatod a munkamenetet. A Thread Groups beállítást a T3 Code Beállítások → Labs menüjében kapcsold be."
   }
 }

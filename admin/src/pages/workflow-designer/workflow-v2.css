@@ -7,7 +7,7 @@
 .workflow-v2 .wf-bar button:is([aria-pressed=true],.admin-button-primary) { background:var(--accent); color:var(--on-accent) }
 .workflow-v2 :is(.wf-bar,.wf-inspector) button:hover:not(:disabled) { background:var(--main-hover); color:var(--tx) }
 .workflow-v2 .wf-inspector { min-width:0; color:var(--tx); flex:0 0 336px; border-left:1px solid var(--line); overflow:auto; overscroll-behavior:contain; padding:0 16px 24px; background:var(--panel) }
-.workflow-v2 .wf-inspector header { position:sticky; top:0; background:var(--panel); z-index:1; padding:12px 0; border-bottom:1px solid var(--line) }
+.workflow-v2 .wf-inspector header { position:sticky; top:0; background:var(--panel); z-index:var(--layer-stack); padding:12px 0; border-bottom:1px solid var(--line) }
 .workflow-v2 .wf-inspector :is(label,fieldset,details,summary) { display:block; margin:10px 0; min-width:0 }
 .workflow-v2 .wf-inspector :is(input:not([type=checkbox]),select,textarea,meter) { width:100%; margin-top:5px }
 .workflow-v2 .wf-inspector summary { cursor:pointer; font-weight:600 }

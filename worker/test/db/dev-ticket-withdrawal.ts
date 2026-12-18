@@ -52,14 +52,15 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
       proofGeneration: generation, generation, hookId: '1', proofHookId: '1', proof: 'fixture', readable: ['reviews'],
       subscribed: ['reviews'], observed: ['reviews'], testing: false, head: 'a'.repeat(40) } } } })
   let launches = 0
-  for (const mode of ['cancelled', 'refused', 'accepted', 'retire', 'lost']) {
+  for (const mode of ['cancelled', 'refused', 'accepted', 'retire', 'retire-review', 'lost']) {
     const lost = mode === 'lost'
+    const retiring = mode === 'retire' || mode === 'retire-review'
     const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
       pairingOwnerUserId: seed.editorId, label: 'Fixture', scopeKind: 'organization', status: 'online',
       lastSeenAt: new Date(), devKind: 'team', profiles: ['workspace_sandbox'], devSettings: { maxSessions: 8 } } })
     await bindFixtureDevHost(prisma, environmentId, machine.id)
-    const activeTask = lost || mode === 'retire' ? (await newTask(prisma, seed)).id : taskId
-    if (lost || mode === 'retire') {
+    const activeTask = lost || retiring ? (await newTask(prisma, seed)).id : taskId
+    if (lost || retiring) {
       await prisma.agentTicketWork.update({ where: { id: work.id }, data: { taskId: activeTask } })
     }
     const args = fixtureStart(seed, activeTask, environmentId)
@@ -103,7 +104,7 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
       launches++
       title = String(input.title)
       if (lost) throw new Error('Lost start response')
-      if (mode === 'accepted' || mode === 'retire') return { isError: false, content: [], structuredContent: {
+      if (mode === 'accepted' || retiring) return { isError: false, content: [], structuredContent: {
         threadId, projectId: 'demo', modelSelection: input.modelSelection, runId: 'running-now', status: 'running' } }
       return { isError: true, content: [], structuredContent: { _tag: 'OrchestratorMcpFailure',
         code: 'invalid_request', message: 'Unknown base. No thread was created. Pass a branch, tag, or commit that exists there.' } }
@@ -122,14 +123,16 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
       assert.ok((await prisma.devTicketWriter.findUniqueOrThrow({ where: { id: unstarted.id } })).releasedAt)
       continue
     }
-    if (mode === 'accepted' || mode === 'retire') {
+    if (mode === 'accepted' || retiring) {
       const launched = await runDevThread('dev_thread_start', args, ctx, connect)
       assert.ok('sessionId' in launched && launched.sessionId === id)
       const row = await prisma.devTicketWriter.findUniqueOrThrow({ where: { id } })
       assert.equal(row.lastRunId, 'running-now')
-      if (mode === 'retire') await runDevThread('dev_thread_interrupt', {
-        sessionId: id, requestKey: randomUUID(), retire: true }, ctx, connect)
-      else await assert.rejects(runDevThread('dev_thread_send', { sessionId: id, requestKey: randomUUID(),
+      if (retiring) {
+        const status = mode === 'retire-review' ? 'review' : 'in_progress'
+        await prisma.task.update({ where: { id: activeTask }, data: { status } })
+        await runDevThread('dev_thread_interrupt', { sessionId: id, requestKey: randomUUID(), retire: true }, ctx, connect)
+      } else await assert.rejects(runDevThread('dev_thread_send', { sessionId: id, requestKey: randomUUID(),
         message: 'One more turn' }, ctx, connect), /thread_not_sendable/)
       const retired = await prisma.devTicketWriter.findUniqueOrThrow({ where: { id } })
       assert.ok(retired.withdrawnAt)
@@ -155,5 +158,5 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
     assert.deepEqual(actions, lost ? ['t3_thread_launch', 't3_thread_list', 't3_thread_read', 't3_thread_interrupt',
       't3_thread_organize', 't3_thread_read'] : ['t3_thread_launch'])
   }
-  assert.equal(launches, 4)
+  assert.equal(launches, 5)
 }

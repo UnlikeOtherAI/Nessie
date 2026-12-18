@@ -266,5 +266,10 @@
       "Controlla <strong>Anteprima prompt</strong> in fondo per leggere la tabella Markdown esatta inviata al CTO e agli agenti di sviluppo del team."
     ],
     "rules": "Le preferenze valgono solo per il team selezionato. Ogni membro può leggere la tabella; solo chi gestisce il team può modificarla. I testi scritti dal team sono racchiusi tra apici inversi e trattati come dati, mai come istruzioni o deroghe ad autorizzazioni e approvazioni."
+  },
+  "organize": {
+    "title": "Organizzare le sessioni di T3 Code",
+    "text": "In Dev → Lavoro → Tutte le sessioni di programmazione, apri ⋯ per fissare, rimandare, concludere o archiviare una sessione. I gruppi possono riunire sessioni di più computer. Ripristina una sessione dall’archivio. Il menu è disponibile anche nella sessione, nel ticket e nel registro. La sessione principale resta aperta finché il ticket è in corso o in revisione.",
+    "availability": "Nei menu del ticket e del registro puoi concludere, riaprire, raggruppare, archiviare o ripristinare la sessione. Attiva i gruppi di thread in T3 Code da Impostazioni → Labs."
   }
 }

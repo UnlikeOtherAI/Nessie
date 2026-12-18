@@ -1,4 +1,4 @@
-import { readDevBuilds } from '@nessie/executor-manage'
+import { readDevBuilds, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { resolveDisclosureViewer, viewerSatisfiesBasis } from '@nessie/runtime'
 import { routeParams } from '../lib/request-input.js'
 import { selectedTeamIdOf } from '@nessie/db'
@@ -10,6 +10,7 @@ import type { FastifyInstance } from 'fastify'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { readDevWork, readDevDetail } from '../services/dev-work.js'
 import { getTask } from '../services/tasks.js'
+import { withTicketT3Organize } from '../services/dev-thread-organize.js'
 import { wantsBuildEvidence } from './dev-builds.js'
 import type { RouteDeps } from './types.js'
 
@@ -40,7 +41,8 @@ export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
     const builds = wantsBuildEvidence(request.headers) && process.env.NESSIE_BUILDERELLA_CONFIG ? await readDevBuilds({
       db: prisma, encryption: deps.encryptionKeyRing, actor, projectId: detail.project.id, taskId: detail.taskId,
     }) : undefined
-    return createApiResponse(DevWorkDetailSchema.parse({ ...detail,
+    const sessions = await withTicketT3Organize(deps, actor, detail.sessions)
+    return createApiResponse(DevWorkDetailSchema.parse({ ...detail, sessions,
       ...(builds && (builds.jobs.length || builds.coverage) ? { builds } : {}),
     }))
   })
@@ -71,11 +73,15 @@ export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
       organizationId, teamId } })
     if (!env.instanceId) return sendApiError(reply, 410, 'ENVIRONMENT_REMOVED', 'This environment was disconnected.')
     try {
-      const machine = env.machineId ? await prisma.executor.findFirst({ where: { id: env.machineId, organizationId },
+      const verifiedMachine = env.machineId
+        && await verifiedDevEnvironmentMachine(prisma, env, env.instanceId, env.machineId)
+      const machine = verifiedMachine ? await prisma.executor.findFirst({
+        where: { id: verifiedMachine, organizationId },
         select: { id: true, label: true } }) : null
       const { client } = await devT3Connection(prisma, resolver, organizationId, env.instanceId, null)
-      return createApiResponse(DevSessionLogSchema.parse(await linkedThreadLog(prisma, client, link,
-        query.data, machine)))
+      const log = await linkedThreadLog(prisma, client, link, query.data, machine)
+      const [session] = await withTicketT3Organize(deps, actor, [log.session])
+      return createApiResponse(DevSessionLogSchema.parse({ ...log, session }))
     } catch (error) {
       if (error instanceof RangeError) return sendApiError(reply, 400, 'INVALID_INPUT', 'Invalid log cursor.')
       if (!(error instanceof DevT3Error)) throw error

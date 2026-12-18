@@ -23,6 +23,7 @@ import { clientsPhoneSkill } from './skills/clients-phone.js'
 import { clientsSignaturesSkill } from './skills/clients-signatures.js'
 import { buildsSkill } from './skills/builds.js'
 import { workflowV2Tools } from './tools/workflow-v2.js'
+import { devThreadOrganizeTools } from './tools/dev-thread-organize.js'
 import { devBuildTools } from './tools/dev-builds.js'
 import { devModelPreferencesTools } from './tools/dev-model-preferences.js'
 import { codingSessionsSkill } from './skills/coding-sessions.js'
@@ -228,6 +229,7 @@ export const nessieMcpToolSections = (
     skill: codingSessionsSkill, workflows: [],
     tools: [
       ...codingSessionTools(codingSessions),
+      ...devThreadOrganizeTools(),
       ...t3CatalogTools(catalogServices),
       ...retainedImportTools(),
       ...devModelPreferencesTools(),

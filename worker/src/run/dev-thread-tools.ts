@@ -6,7 +6,8 @@ import { launchConversationScope } from './executor-host-output.js'
 import type { Prisma } from '@prisma/client'
 import { recoverTicketThread } from './dev-ticket-recovery.js'
 import { provisionDecision } from './dev-ticket-provision.js'
-import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads } from '@nessie/executor-manage'
+import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, lockT3PhysicalThread,
+  physicalT3OrganizePolicy } from '@nessie/executor-manage'
 import { launchTicketThread } from './dev-ticket-launch.js'
 import { currentWriter, readWriter, recordThreadEvidence } from './dev-ticket-writer.js'
 import { publication, publishTicket } from './dev-ticket-pull-request.js'
@@ -15,6 +16,7 @@ import { z } from 'zod'
 import { DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog, t3TurnBusy } from '@nessie/mcp-manage'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { settleDevThreadSend } from './dev-thread-send-receipt.js'
+import { runDevThreadOrganize } from './dev-thread-organize.js'
 import { authorizeDevThread } from './dev-thread-authority.js'
 
 const id = z.string().uuid()
@@ -27,6 +29,7 @@ const requestScope = (auth: Awaited<ReturnType<typeof authorizeDevThread>>) => (
 
 export async function runDevThread(name: string, args: unknown, ctx: BuiltinToolRuntimeContext,
   connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces(ctx.prisma)) {
+  if (name === 'dev_thread_organize' || name === 'dev_thread_group') return runDevThreadOrganize(name, args, ctx, connect)
   const { prisma, mcpSecrets } = ctx
   if (name === 'dev_thread_provision') return provisionDecision(ctx, args)
   if (!mcpSecrets) throw new Error('T3 Code connections are unavailable.')
@@ -153,6 +156,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       await admission()
       await confirmWorkspace()
       const claimed = await prisma.$transaction(async tx => {
+        await lockT3PhysicalThread(tx, link.threadId!)
         await checkAdmission(tx)
         await currentWriter(tx, writer, link, readRoutes, true)
         const stored = await replay(tx)
@@ -203,9 +207,19 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     }
     case 'dev_thread_interrupt': {
       const input = linkArgs.extend({ requestKey: id, retire: z.boolean().optional() }).parse(args)
+      const threadId = link.threadId
+      const requestKey = link.id + '/' + input.requestKey
       if (input.retire || coordinated) {
         if (!writer) throw new Error('No writer reservation for this session.')
-        await prisma.$transaction(async tx => {
+        const retirement = await prisma.$transaction(async tx => {
+          if (input.retire) {
+            const env = await tx.devEnvironment.findUnique({ where: { id: link.environmentId } })
+            const policy = await physicalT3OrganizePolicy(tx, { threadId,
+              executorId: auth.env.machineId, registrationId: link.environmentId,
+              environmentId: env?.remoteEnvironmentId,
+            }, { lock: true, retiringWriterId: writer.id })
+            if (policy.holds.length) throw new Error('No access to retire this ticket session.')
+          }
           await currentWriter(tx, writer, link, readRoutes, true)
           if (coordinated) await stopCoordination(tx, writer, input.requestKey)
           if (coordinated && !input.retire) await tx.devTicketWriter.update({ where: { id: sessionId },
@@ -214,10 +228,18 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
             withdrawnAt: new Date(), checkedAt: null,
             ...(!coordinated ? { pendingTurn: null, pendingDigest: null } : {}),
           } })
-        })
+          if (!input.retire) return null
+          return client.interrupt(threadId, requestKey, 5000).then(
+            result => ({ result }), (error: unknown) => ({ error }),
+          )
+        }, { timeout: 9000 })
         // The sweep retries retirement and confirms archival before release.
+        if (retirement) {
+          if ('error' in retirement) throw retirement.error
+          return retirement.result
+        }
       }
-      return client.interrupt(link.threadId, link.id + '/' + input.requestKey)
+      return client.interrupt(threadId, requestKey)
     }
     default: throw new Error('Unknown Dev tool.')
   }

@@ -17,6 +17,7 @@
     "inactive": "Zugriff oder Auslöser geändert",
     "crmCreated": "CRM-Eintrag erstellt",
     "crmUnconfirmed": "CRM-Eintrag unbestätigt. Prüfen Sie DeepCRM vor einem erneuten Versuch.",
+    "record": "DeepCRM · {{id}}",
     "original": "Original anzeigen · 7 Tage gespeichert",
     "expired": "Original nicht verfügbar"
   },

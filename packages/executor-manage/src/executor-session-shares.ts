@@ -42,7 +42,7 @@ export const listExecutorHostSessions = async (
   const page = buildPage({ rows: rows.map((row) => ({ ...row,
     createdAt: row.reportedAt, id: `${row.executorId}:${row.sessionId}`,
   })), total, limit, direction: query.direction, hasCursor })
-  return { meta: page.meta, data: page.data.map((row) => ({
+  return { meta: page.meta, data: page.data.map(row => ({
     ...sessionSummary(row), executorId: row.executorId, executorLabel: row.executor.label,
     shared: row.executor.pairingOwnerUserId !== actor.actor.actorId,
   })) }

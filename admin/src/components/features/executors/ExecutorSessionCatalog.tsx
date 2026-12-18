@@ -15,11 +15,10 @@ import { QueryState } from '../../shared/QueryState'
 import { Section } from '../../shared/PageBody'
 import {
   localT3SessionPath,
-  T3PartitionedSessionList,
-  UnifiedChronologicalSessionList,
   toUnifiedT3Row,
   type UnifiedSessionRow,
 } from '../dev/T3SessionRow'
+import { T3PartitionedSessionList, UnifiedChronologicalSessionList } from '../dev/T3SessionList'
 import { SessionCatalogSidebar, toUnifiedNativeRow, type SessionCatalogSidebarHost } from './SessionCatalogSidebar'
 import { LocalT3Sessions } from './LocalT3Sessions'
 import { RetainedImportDoorway } from './RetainedImportDoorway'
@@ -76,6 +75,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
     const rows: UnifiedSessionRow[] = []
     if (source === 'all' || source === 't3') {
       for (const session of t3All) {
+        if (!['active', 'pinned', 'working'].includes(session.section)) continue
         rows.push(toUnifiedT3Row(session, {
           sourceLabel: hasMultipleSources ? t('catalog.sources.t3') : undefined,
           untitled,
@@ -152,6 +152,9 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
             ) : (
               <p className="text-sm text-[color:var(--tx2)]">{dev('home.nothing')}</p>
             )
+          ) : source === 'all' && t3Partition && hasT3 ? (
+            <T3PartitionedSessionList partition={t3Partition} now={now} untitled={untitled} mixedRows={unifiedRows}
+              onOpenSession={item => void navigate(localT3SessionPath(item.executorId, item.id))} />
           ) : unifiedRows.length > 0 ? (
             <UnifiedChronologicalSessionList rows={unifiedRows} now={now} />
           ) : list.query.isPending || localT3.isPending ? (

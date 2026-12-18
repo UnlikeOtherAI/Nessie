@@ -1052,6 +1052,19 @@
       "readOnlyInfo": "Viewing local T3 session on {{machine}}. Link this computer as a Dev environment to stream history and steer from Nessie, or open it in T3 Code.",
       "steerTag": "↪ Steer ·",
       "notified": "· {{agent}} notified"
+    },
+    "status": {
+      "approval": "Approval",
+      "input": "Input",
+      "action": "Needs you",
+      "request": "Request",
+      "preparing": "Setting up",
+      "working": "Working",
+      "waiting": "Waiting",
+      "failed": "Failed",
+      "limited": "Limited",
+      "done": "Done",
+      "woke": "Woke"
     }
   },
   "modelPreferences": {
@@ -1263,5 +1276,83 @@
         "invalid_row": "Row failed validation."
       }
     }
+  },
+  "t3Organize": {
+    "menu": "Actions for {{title}}",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "snooze": "Snooze",
+    "changeTime": "Change time",
+    "wake": "Wake now",
+    "settle": "Settle",
+    "settleDetail": "Done for now. Moves to Settled.",
+    "unsettle": "Move back to active",
+    "archive": "Archive",
+    "restore": "Restore",
+    "group": "Group",
+    "noGroup": "No group",
+    "newGroup": "New group…",
+    "snoozeIn3Hours": "In 3 hours",
+    "snoozeTomorrow": "Tomorrow, {{time}}",
+    "snoozeMonday": "Next Monday, {{time}}",
+    "snoozePick": "Pick a time…",
+    "snoozeDialog": {
+      "title": "Snooze this session",
+      "lead": "“{{title}}” moves to Snoozed and comes back at the time you pick.",
+      "when": "Comes back",
+      "help": "Your time zone: {{zone}}",
+      "past": "Pick a time in the future.",
+      "confirm": "Snooze"
+    },
+    "groupDialog": {
+      "title": "New group",
+      "lead": "A group can hold sessions from several computers.",
+      "name": "Name",
+      "required": "Enter a name.",
+      "confirm": "Create group"
+    },
+    "cancel": "Cancel",
+    "pinned": "Pinned",
+    "until": "Until {{when}}",
+    "needsYou_one": "{{count}} needs you",
+    "needsYou_other": "{{count}} need you",
+    "count_one": "{{count}} session",
+    "count_other": "{{count}} sessions",
+    "archived": "Archived",
+    "settled": "Settled",
+    "saving": "Saving…",
+    "blocked": {
+      "ticket": "{{ticket}} still uses it",
+      "working": "Still working",
+      "version": "Update T3 Code on {{computer}}"
+    },
+    "error": {
+      "title": "“{{title}}” was not changed",
+      "groupsUnsupported": "The T3 Code version on {{computer}} has no groups. Update T3 Code there, then try again.",
+      "organizeUnsupported": "Nessie Computer or T3 Code on {{computer}} is too old for this. Update both, then try again.",
+      "offline": "{{computer}} is offline. Try again when it is back online.",
+      "denied": "You can no longer change this session.",
+      "gone": "This session is no longer on {{computer}}.",
+      "other": "T3 Code on {{computer}} refused the change.",
+      "ticketHold": "It is the main session for {{ticket}}, which is still in progress or in review. Finish the ticket first.",
+      "openTicket": "Open ticket",
+      "groupsDisabled": "Thread Groups are turned off on {{computer}}. In T3 Code, go to Settings → Labs and turn on Thread Groups.",
+      "accessTooLow": "The access granted to Nessie is too low for this session.",
+      "busy": "{{computer}} is saving another session change. Try again shortly.",
+      "approval": "The session is waiting for approval.",
+      "alreadyArchived": "Restore the archived session first.",
+      "groupChanged": "The group changed. Review the session and try again.",
+      "notSent": "The change was not sent to the computer."
+    },
+    "unknown": {
+      "title": "No answer from {{computer}}",
+      "body": "The change may still have gone through. The list shows the latest state we have."
+    },
+    "action": "Action",
+    "clearGroup": "Clear group",
+    "currentSession": "Current session",
+    "snoozeMinutes": "Snooze for (minutes)",
+    "targetSession": "Target session",
+    "supersededSessions": "Superseded sessions of this work unit"
   }
 }

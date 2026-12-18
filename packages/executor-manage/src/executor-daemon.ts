@@ -3,6 +3,8 @@ import { lockExecutorConnection, requireDaemonExecutor, verifyExecutorDaemonSign
 export { verifyExecutorDaemonSignature, verifyExecutorDescriptorSignature } from './executor-daemon-proof.js'
 export type { ExecutorDaemonControlType } from './executor-daemon-proof.js'
 import { receiveT3SessionList } from './t3-local-sessions.js'
+import { cancelT3OrganizeTurns, clearT3Organize, prepareT3OrganizeDelivery } from './t3-organize-queue.js'
+import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { prepareExecutorMonitorHeartbeat } from './executor-monitor.js'
 import { retireT3DevSlots } from './dev-session-slots.js'
 import { expireUnstartedT3Commands } from './executor-command-results.js'
@@ -107,9 +109,10 @@ export const claimExecutorConnection = async (
       'Executor challenge is invalid or has already been used.',
     )
   }
-  if (executor.t3SessionFeed?.digest) {
+  if (executor.t3SessionFeed) {
+    await cancelT3OrganizeTurns(tx, executor.id)
     await tx.executorT3SessionFeed.update({
-      where: { executorId: executor.id }, data: { digest: null, ciphertext: null },
+      where: { executorId: executor.id }, data: { digest: null, ciphertext: null, ...clearT3Organize },
     })
   }
   const claimedAt = new Date()
@@ -166,11 +169,13 @@ export const reportExecutorHeartbeat = async (
   },
   now = new Date(),
   monitorEncryption?: import('@nessie/runtime').EncryptionKeyRingInput,
+  humanAuthority?: HumanAuthorityAdmission,
 ): Promise<{
   existingSessionsAllowed: boolean
   t3Discovery?: true
   t3SessionsRequest?: T3SessionsRequest
   t3SessionsSupported?: true
+  t3ThreadOrganizeSupported?: true
   monitorRequest?: { expiresAt: string } | null
   devMonitorSupported?: true
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
@@ -184,42 +189,57 @@ export const reportExecutorHeartbeat = async (
   ) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.HEARTBEAT_STALE, 'Executor heartbeat is stale.')
   }
+  const verified = (executor: { id: string; machinePublicKey: string }) => verifyExecutorDaemonSignature(
+    executor.machinePublicKey,
+    'heartbeat',
+    {
+      connectionEpoch: input.connectionEpoch,
+      executorId: executor.id,
+      ...(input.folderSync === undefined ? {} : { folderSync: input.folderSync }),
+      // The field joins the signed payload exactly when the daemon sent it.
+      // Canonical JSON distinguishes an absent key from a present one, so a
+      // daemon too old to report still verifies the payload it always sent.
+      ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }),
+      observedAt: input.observedAt,
+      ...(input.monitor === undefined ? {} : { monitor: input.monitor }),
+      ...(input.t3Sessions === undefined ? {} : { t3Sessions: input.t3Sessions }),
+      ...(input.t3SessionsServiceOnly ? { t3SessionsServiceOnly: true } : {}),
+      ...(input.t3ConnectHost === undefined ? {} : { t3ConnectHost: input.t3ConnectHost }),
+      ...(input.monitorVersion === undefined ? {} : { monitorVersion: input.monitorVersion }),
+      // Absent while not paused, so an unpaused daemon signs what an older one did.
+      ...(input.ownerPaused === undefined ? {} : { ownerPaused: input.ownerPaused }),
+      ...(input.software === undefined ? {} : { software: input.software }),
+    },
+    input.signature,
+  )
+
+  const received = performance.now()
+  const pending = monitorEncryption && await prisma.executorT3SessionFeed.count({ where: {
+    executorId: input.executorId, organizeRequest: { not: null }, organizeExpiresAt: { gt: now },
+  } })
+  const source = pending ? await requireDaemonExecutor(prisma, input.executorId, true) : undefined
+  const delivery = source && source.activeConnectionEpoch.toString() === input.connectionEpoch && verified(source)
+    ? await prepareT3OrganizeDelivery(prisma, source, now, monitorEncryption, humanAuthority) : undefined
   const heartbeat = await prisma.$transaction(async (tx) => {
     await lockExecutorConnection(tx, input.executorId)
     const executor = await requireDaemonExecutor(tx, input.executorId, true)
     if (executor.activeConnectionEpoch.toString() !== input.connectionEpoch) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.CONNECTION_FENCED, 'Executor connection is fenced.')
     }
-    if (!verifyExecutorDaemonSignature(
-      executor.machinePublicKey,
-      'heartbeat',
-      {
-        connectionEpoch: input.connectionEpoch,
-        executorId: executor.id,
-        ...(input.folderSync === undefined ? {} : { folderSync: input.folderSync }),
-        // The field joins the signed payload exactly when the daemon sent it.
-        // Canonical JSON distinguishes an absent key from a present one, so a
-        // daemon too old to report still verifies the payload it always sent.
-        ...(input.localMcp === undefined ? {} : { localMcp: input.localMcp }),
-        observedAt: input.observedAt,
-        ...(input.monitor === undefined ? {} : { monitor: input.monitor }),
-        ...(input.t3Sessions === undefined ? {} : { t3Sessions: input.t3Sessions }),
-        ...(input.t3SessionsServiceOnly ? { t3SessionsServiceOnly: true } : {}),
-        ...(input.t3ConnectHost === undefined ? {} : { t3ConnectHost: input.t3ConnectHost }),
-        ...(input.monitorVersion === undefined ? {} : { monitorVersion: input.monitorVersion }),
-        // Absent while not paused, so an unpaused daemon signs what an older one did.
-        ...(input.ownerPaused === undefined ? {} : { ownerPaused: input.ownerPaused }),
-        ...(input.software === undefined ? {} : { software: input.software }),
-      },
-      input.signature,
-    )) {
+    if (!verified(executor)) {
       throw new ExecutorError(EXECUTOR_ERROR_CODES.DAEMON_PROOF_INVALID, 'Executor proof is invalid.')
     }
     const privatePairing = executor.scopeKind === 'private'
     const discovery = privatePairing && !input.ownerPaused && (executor.status === 'online' || executor.status === 'offline')
-    const t3SessionsRequest = executor.t3SessionFeed
+    if (input.ownerPaused && executor.t3SessionFeed) {
+      await cancelT3OrganizeTurns(tx, executor.id)
+      await tx.executorT3SessionFeed.update({
+        where: { executorId: executor.id }, data: { ...clearT3Organize, digest: null, ciphertext: null },
+      })
+    }
+    const t3SessionsRequest = executor.t3SessionFeed && !input.ownerPaused
       ? await receiveT3SessionList(tx, executor, discovery && !input.t3SessionsServiceOnly,
-        input.t3Sessions, observedAt, now, monitorEncryption)
+        input.t3Sessions, observedAt, new Date(+now + performance.now() - received), monitorEncryption, delivery)
       : undefined
     const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)
     const dev = input.monitor?.dev
@@ -302,7 +322,8 @@ export const reportExecutorHeartbeat = async (
     return {
       existingSessionsAllowed: privatePairing,
       ...(t3SessionsRequest ? { t3SessionsRequest } : {}),
-      ...(discovery ? { t3Discovery: true as const, t3SessionsSupported: true as const } : {}),
+      ...(discovery ? { t3Discovery: true as const, t3SessionsSupported: true as const,
+        t3ThreadOrganizeSupported: true as const } : {}),
       ...monitor.response,
       ...(codingSessionClose.length > 0 ? { codingSessionClose } : {}),
       connectionEpoch: updated.activeConnectionEpoch.toString(),

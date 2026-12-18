@@ -62,7 +62,7 @@
   },
   "sections": {
     "working": "Probíhá",
-    "settled": "Ustálené",
+    "settled": "Uzavřeno",
     "computers": "Počítače",
     "active": "Aktivní relace",
     "idle": "Nečinné relace",
@@ -1027,7 +1027,7 @@
     "shelves": {
       "working": "Probíhá",
       "snoozed": "Odloženo",
-      "settled": "Vyřízeno",
+      "settled": "Uzavřeno",
       "showMore": "Zobrazit další ({{count}})"
     },
     "drawers": {
@@ -1058,6 +1058,19 @@
       "readOnlyInfo": "Zobrazujete místní relaci T3 na {{machine}}. Pro streamování historie a řízení z Nessie propojte tento počítač jako prostředí Dev, nebo jej otevřete v T3 Code.",
       "steerTag": "↪ Řízení ·",
       "notified": "· {{agent}} informován"
+    },
+    "status": {
+      "approval": "Schválení",
+      "input": "Vstup",
+      "action": "Potřebuje vás",
+      "request": "Požadavek",
+      "preparing": "Příprava",
+      "working": "Pracuje",
+      "waiting": "Čeká",
+      "failed": "Selhalo",
+      "limited": "Omezeno",
+      "done": "Hotovo",
+      "woke": "Probuzeno"
     }
   },
   "modelPreferences": {
@@ -1278,5 +1291,87 @@
         "invalid_row": "Řádek neprošel ověřením."
       }
     }
+  },
+  "t3Organize": {
+    "menu": "Akce pro {{title}}",
+    "pin": "Připnout",
+    "unpin": "Odepnout",
+    "snooze": "Odložit",
+    "changeTime": "Změnit čas",
+    "wake": "Probudit teď",
+    "settle": "Uzavřít",
+    "settleDetail": "Prozatím hotovo. Přesune se mezi uzavřené relace.",
+    "unsettle": "Vrátit mezi aktivní",
+    "archive": "Archivovat",
+    "restore": "Obnovit",
+    "group": "Skupina",
+    "noGroup": "Bez skupiny",
+    "newGroup": "Nová skupina…",
+    "snoozeIn3Hours": "Za 3 hodiny",
+    "snoozeTomorrow": "Zítra v {{time}}",
+    "snoozeMonday": "Příští pondělí v {{time}}",
+    "snoozePick": "Vybrat čas…",
+    "snoozeDialog": {
+      "title": "Odložit tuto relaci",
+      "lead": "Relace „{{title}}“ se přesune mezi odložené a vrátí se ve zvolený čas.",
+      "when": "Vrátí se",
+      "help": "Vaše časové pásmo: {{zone}}",
+      "past": "Vyberte čas v budoucnosti.",
+      "confirm": "Odložit"
+    },
+    "groupDialog": {
+      "title": "Nová skupina",
+      "lead": "Skupina může obsahovat relace z více počítačů.",
+      "name": "Název",
+      "required": "Zadejte název.",
+      "confirm": "Vytvořit skupinu"
+    },
+    "cancel": "Zrušit",
+    "pinned": "Připnuto",
+    "until": "Do {{when}}",
+    "needsYou_one": "{{count}} potřebuje vaši pozornost",
+    "needsYou_other": "{{count}} potřebuje vaši pozornost",
+    "count_one": "{{count}} relace",
+    "count_other": "{{count}} relací",
+    "archived": "Archivováno",
+    "settled": "Uzavřeno",
+    "saving": "Ukládání…",
+    "blocked": {
+      "ticket": "Úkol {{ticket}} relaci stále používá",
+      "working": "Práce stále běží",
+      "version": "Aktualizujte T3 Code na počítači {{computer}}"
+    },
+    "error": {
+      "title": "Relace „{{title}}“ se nezměnila",
+      "groupsUnsupported": "Verze T3 Code na počítači {{computer}} nemá skupiny. Aktualizujte ji a zkuste to znovu.",
+      "organizeUnsupported": "Verze Nessie Computer nebo T3 Code na počítači {{computer}} je příliš stará. Aktualizujte obě aplikace a zkuste to znovu.",
+      "offline": "Počítač {{computer}} je offline. Zkuste to znovu, až bude online.",
+      "denied": "Tuto relaci už nemůžete změnit.",
+      "gone": "Tato relace už na počítači {{computer}} není.",
+      "other": "T3 Code na počítači {{computer}} změnu odmítl.",
+      "ticketHold": "Jde o hlavní relaci úkolu {{ticket}}, který je stále rozpracovaný nebo v kontrole. Nejprve dokončete úkol.",
+      "openTicket": "Otevřít úkol",
+      "groupsDisabled": "Skupiny vláken jsou na počítači {{computer}} vypnuté. V T3 Code otevřete Nastavení → Labs a zapněte Skupiny vláken.",
+      "accessTooLow": "Oprávnění udělené Nessie pro tuto relaci nestačí.",
+      "busy": "Počítač {{computer}} ukládá jinou změnu relace. Zkuste to za chvíli.",
+      "approval": "Relace čeká na schválení.",
+      "alreadyArchived": "Nejprve obnovte archivovanou relaci.",
+      "groupChanged": "Skupina se změnila. Zkontrolujte relaci a zkuste to znovu.",
+      "notSent": "Změna nebyla odeslána do počítače."
+    },
+    "unknown": {
+      "title": "Počítač {{computer}} neodpověděl",
+      "body": "Změna se mohla přesto provést. Seznam ukazuje poslední známý stav."
+    },
+    "count_few": "{{count}} relace",
+    "count_many": "{{count}} relace",
+    "needsYou_few": "{{count}} potřebují vaši pozornost",
+    "needsYou_many": "{{count}} potřebuje vaši pozornost",
+    "action": "Akce",
+    "clearGroup": "Odebrat ze skupiny",
+    "currentSession": "Aktuální relace",
+    "snoozeMinutes": "Odložit o (minuty)",
+    "targetSession": "Cílová relace",
+    "supersededSessions": "Nahrazené relace této jednotky práce"
   }
 }
