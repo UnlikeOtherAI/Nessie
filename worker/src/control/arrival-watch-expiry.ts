@@ -16,9 +16,10 @@ import { persistScheduledAgentMessage } from './scheduled-message.js'
  * flight, because changing a trigger invalidates the run it started. A wake
  * that ended quietly leaves a one-shot watch watching. A watch that reached
  * its date with nothing told tells its person so, in a line the platform
- * writes without a model. A paused watch ends at its date too, saying nothing:
- * its person stopped it. The conversation an ended watch reported into is
- * announced after the commit, as `stop_watch` does.
+ * writes without a model. A watch that is not running ends at its date too,
+ * saying nothing: its person paused it, or it stopped on a problem they were
+ * already told of. The conversation an ended watch reported into is announced
+ * after the commit, as `stop_watch` does.
  */
 
 const COPY: Record<UiLanguage, { nothing: (label: string, date: string) => string;
@@ -74,10 +75,9 @@ export const endArrivalWatchIfDue = async (
   { prisma, realtimeTransport }: ArrivalWatchExpiryDeps, id: string, now: Date,
 ): Promise<boolean> => {
   const ended = await prisma.$transaction(async (tx) => {
-    const [locked] = await tx.$queryRaw<Array<Candidate & { paused: boolean }>>(Prisma.sql`
-      SELECT id, status = 'paused' AS "paused" FROM agent_triggers
-      WHERE id = ${id}::uuid AND type = 'event' AND retired_at IS NULL
-        AND ((enabled AND status = 'active') OR status = 'paused')
+    const [locked] = await tx.$queryRaw<Array<Candidate & { live: boolean }>>(Prisma.sql`
+      SELECT id, status = 'active' AS "live" FROM agent_triggers
+      WHERE id = ${id}::uuid AND type = 'event' AND retired_at IS NULL AND (enabled OR status <> 'active')
       FOR UPDATE SKIP LOCKED`)
     if (!locked) return null
     const trigger = await tx.agentTrigger.findUniqueOrThrow({ where: { id },
@@ -89,14 +89,14 @@ export const endArrivalWatchIfDue = async (
     if (wakes.inFlight) return null
     const arrived = wakes.acted
     const expired = new Date(watch.until).getTime() <= now.getTime()
-    if (!expired && (locked.paused || !arrived || watch.repeat)) return null
+    if (!expired && (!locked.live || !arrived || watch.repeat)) return null
     const ownerUserId = extractTriggerEffectiveUserId(trigger.config)
     const { agentId, targetChannelId } = trigger
     // Where the watch reports now, so a watch the person moved says so there.
     const threadId = triggerReportThreadId(trigger)
     const organizationId = trigger.targetChannel?.organizationId
     // A watch that was answered says nothing more; one that ran out says so once.
-    if (expired && !locked.paused && !(arrived && !watch.repeat) && ownerUserId && agentId && targetChannelId
+    if (expired && locked.live && !(arrived && !watch.repeat) && ownerUserId && agentId && targetChannelId
       && threadId && organizationId) {
       const language = await personNoticeLanguage(tx, ownerUserId)
       await persistScheduledAgentMessage(tx, {
@@ -120,9 +120,10 @@ export const endArrivalWatchIfDue = async (
 }
 
 /**
- * The scheduler tick's half: a live or paused watch past its date, or a live
- * one-shot one whose wake acted. A watch whose wakes all ended quietly is not
- * a candidate, so it never crowds out the ones that are due.
+ * The scheduler tick's half: a watch past its date, live, paused or stopped on
+ * a problem, or a live one-shot one whose wake acted. A watch with a wake in
+ * flight cannot end yet, and one whose wakes all ended quietly is not due;
+ * neither is a candidate, so neither crowds out the ones that are.
  */
 export const sweepArrivalWatches = async (
   deps: ArrivalWatchExpiryDeps, input: { limit: number; now?: Date },
@@ -131,10 +132,11 @@ export const sweepArrivalWatches = async (
   const wake = arrivalWakeSql(Prisma.sql`agent_triggers.id`)
   const candidates = await deps.prisma.$queryRaw<Candidate[]>(Prisma.sql`
     SELECT id FROM agent_triggers
-    WHERE type = 'event' AND ((enabled AND status = 'active') OR status = 'paused') AND retired_at IS NULL
+    WHERE type = 'event' AND (enabled OR status <> 'active') AND retired_at IS NULL
       AND config ? 'watch' AND NOT (config->'watch' ? 'endedAt')
       AND (config->'watch'->>'until' <= ${now.toISOString()}
         OR (status = 'active' AND NOT COALESCE((config->'watch'->>'repeat')::boolean, false) AND ${wake.acted}))
+      AND NOT ${wake.inFlight}
     ORDER BY updated_at ASC
     LIMIT ${input.limit}`)
   for (const candidate of candidates) {

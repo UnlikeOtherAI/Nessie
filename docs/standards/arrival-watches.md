@@ -136,7 +136,9 @@ The state a person sees is read from the watch alone (`arrivalWatchState`):
 (`arrivedAt`), `ended` when it has `endedAt` or has passed `until`, and
 `watching` otherwise, including while a wake is still deciding. Pausing is not
 ending: until its date a paused watch stays `watching`, its trigger status says
-Paused, and Resume brings it back. `stop_watch` ends a watch whether or not it is paused.
+Paused, and Resume brings it back. A wake the pause overtook, waiting behind a
+busy conversation or not yet started, is discarded by Resume and its delivery
+marked `skipped`, so it does not count as one that acted. `stop_watch` ends a watch whether or not it is paused.
 The trigger record carries the state as `watchState` (`trigger-core.ts`), just
 as it carries `done`.
 
@@ -144,9 +146,11 @@ as it carries `done`.
 
 `sweepArrivalWatches` (`arrival-watch-expiry.ts`) runs on the 15-second trigger
 tick. It ends a one-shot watch whose wake acted, and any watch past `until`. It
-waits while a wake is in flight. A paused watch ends only at `until`, and
-without a notice, because the person paused it. A watch whose wakes all ended quietly is not a
-candidate, so it never crowds out watches that are due. Ending sets
+waits while a wake is in flight. A watch that is not running ends only at
+`until`, and without a notice: the person paused it, or it stopped on a problem
+(`error`, `needs_reauthorization`) they were already told of. A watch with a wake
+in flight and one whose wakes all ended quietly are not candidates, so neither
+crowds out watches that are due. Ending sets
 `enabled: false` and `watch.endedAt`, plus `watch.arrivedAt` for a one-shot
 watch that ended on its arrival. After the commit the conversation it reported
 into is announced (`conversation.updated`), as when `stop_watch` ends one.
