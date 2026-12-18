@@ -14,6 +14,7 @@ import {
   customerProviderForAuthority,
   evaluateSuggestionsForRecord,
   normaliseCrmEmail,
+  readNessieSupportReporter,
   withCustomerAuthorityLock,
   type CustomerSecretResolver,
 } from '@nessie/team-admin'
@@ -107,8 +108,6 @@ export const captureNessieSupportReporter = async (
   })
   if (!link) return { outcome: 'skipped', reason: 'link_missing' }
   if (link.crmCapturedAt) return { outcome: 'skipped', reason: 'already_captured' }
-  const email = normaliseCrmEmail(link.email)
-  if (!email) return { outcome: 'skipped', reason: 'no_email' }
   if (!link.crmIdentityUserId) return { outcome: 'skipped', reason: 'no_crm_identity' }
   const { organizationId, teamId } = link.endpoint
   const authority = await prisma.commsCrmAuthority.findUnique({
@@ -131,6 +130,9 @@ export const captureNessieSupportReporter = async (
     step = 'standing'
     const person = await requireCrmCapturePerson(prisma, { organizationId, teamId, userId: link.crmIdentityUserId,
       uoaIdentity: link.crmIdentityUoaIdentity }, deps.resolveEntitlements, deps.humanAuthorityAdmission)
+    const reporter = await readNessieSupportReporter(prisma, teamId, link)
+    const email = normaliseCrmEmail(reporter.email)
+    if (!email) return { outcome: 'skipped', reason: 'no_email' }
     step = 'person'
     if (authority.provider === 'deepcrm' && !authority.emailAttribute) throw new CrmCaptureRefusal('email_unmapped')
     const provider = await customerProviderForAuthority({
@@ -145,21 +147,21 @@ export const captureNessieSupportReporter = async (
       throw error
     })
     const { record, created } = await findOrCreateCrmPerson(provider, {
-      email, displayName: link.name?.trim() || email.split('@')[0] || email, source: 'internal',
+      email, displayName: reporter.name?.trim() || email.split('@')[0] || email, source: 'internal',
       reason: 'A Nessie customer wrote to Nessie Support', idempotencyKey: `nessie-support:${link.id}:person`,
     }, person.assertCurrent)
     const recordId = record.key.recordId
     step = 'note'
     await person.assertCurrent?.()
     await provider.addNote?.({
-      recordId, ...companyNote(link),
+      recordId, ...companyNote({ ...link, ...reporter }),
       reason: 'Where a Nessie Support reporter works', idempotencyKey: `nessie-support:${link.id}:company`,
     })
     step = 'activity'
     await person.assertCurrent?.()
     await provider.logActivity?.({
       recordId, kind: 'message', direction: 'inbound',
-      subject: link.teamName ? `Nessie Support report from ${link.teamName}` : 'Nessie Support report',
+      subject: reporter.teamName ? `Nessie Support report from ${reporter.teamName}` : 'Nessie Support report',
       occurredAt: link.createdAt.toISOString(), externalRef: `nessie-support:${link.id}`,
       reason: 'A Nessie Support report', idempotencyKey: `nessie-support:${link.id}:activity`,
     })

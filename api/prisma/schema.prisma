@@ -15805,10 +15805,6 @@ model CommsNessieSupportLink {
   sourceUserId         String    @map("source_user_id") @db.Uuid
   supportChannelId     String    @unique @map("support_channel_id") @db.Uuid
   uoaSubject           String?   @map("uoa_subject")
-  name                 String?
-  email                String?
-  teamName             String?   @map("team_name")
-  organizationName     String?   @map("organization_name")
   /// What came with the newest report: agent, Nessie version, device.
   provenance           Json?
   /// The support person the reporter is written to the CRM as: whoever first
@@ -17175,7 +17171,7 @@ model CommsContactIdentity {
   senderKey      String                @map("sender_key")
   senderLabel    String?               @map("sender_label")
   nameKey        String?               @map("name_key") // folded senderLabel, suggestions.md §1.1
-  handle         String? // instagram username, or a Nessie customer's email; lower-cased
+  handle         String? // Provider handle, such as an Instagram username.
   firstSeenAt    DateTime              @map("first_seen_at")
   lastSeenAt     DateTime              @map("last_seen_at")
   judgedAt       DateTime?             @map("judged_at") // shortlist walked, suggestions.md §6.4

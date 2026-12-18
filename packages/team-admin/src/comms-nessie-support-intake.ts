@@ -72,10 +72,6 @@ export type NessieSupportReporterFacts = {
   /** The reporter's Nessie Support direct message, where replies go. */
   supportChannelId: string
   uoaSubject: string | null
-  name: string | null
-  email: string | null
-  teamName: string | null
-  organizationName: string | null
 }
 
 export type NessieSupportIntakeInput = {
@@ -98,27 +94,23 @@ export type NessieSupportIntakeResult =
 
 const openStream = async (tx: Tx, endpoint: NessieSupportEndpoint, reporter: NessieSupportReporterFacts, now: Date) => {
   const identity = await resolveContactIdentity(tx, endpoint, {
-    provider: 'nessie', personKey: reporter.uoaSubject ?? `user:${reporter.userId}`, name: reporter.name,
-    email: reporter.email,
+    provider: 'nessie', personKey: reporter.uoaSubject ?? `user:${reporter.userId}`,
   }, now)
   const externalStreamId = `${reporter.organizationId}:${reporter.teamId}:${reporter.userId}`
-  const customerAddress = reporter.email ?? `nessie:${reporter.userId}`
-  const select = { id: true, identityId: true, customerAddress: true, customerDisplayName: true } as const
+  const customerAddress = `nessie:${reporter.userId}`
+  const select = { id: true, identityId: true } as const
   const stream = await tx.commsStream.findUnique({
     where: { endpointId_externalStreamId: { endpointId: endpoint.id, externalStreamId } }, select,
   }) ?? await tx.commsStream.create({
     data: {
-      endpointId: endpoint.id, externalStreamId, customerAddress, customerDisplayName: reporter.name,
+      endpointId: endpoint.id, externalStreamId, customerAddress,
       identityId: identity?.id ?? null, subject: null,
     },
     select,
   })
-  const changes = {
-    ...(!stream.identityId && identity ? { identityId: identity.id } : {}),
-    ...(stream.customerAddress !== customerAddress ? { customerAddress } : {}),
-    ...(reporter.name && stream.customerDisplayName !== reporter.name ? { customerDisplayName: reporter.name } : {}),
+  if (!stream.identityId && identity) {
+    await tx.commsStream.update({ where: { id: stream.id }, data: { identityId: identity.id } })
   }
-  if (Object.keys(changes).length > 0) await tx.commsStream.update({ where: { id: stream.id }, data: changes })
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.id}))`
   return stream.id
 }
@@ -131,10 +123,6 @@ const saveLink = async (tx: Tx, endpointId: string, streamId: string, input: Nes
     supportChannelId: reporter.supportChannelId,
     sourceOrganizationId: reporter.organizationId,
     ...(reporter.uoaSubject ? { uoaSubject: reporter.uoaSubject } : {}),
-    ...(reporter.name ? { name: reporter.name } : {}),
-    ...(reporter.email ? { email: reporter.email } : {}),
-    ...(reporter.teamName ? { teamName: reporter.teamName } : {}),
-    ...(reporter.organizationName ? { organizationName: reporter.organizationName } : {}),
     ...(input.provenance ? { provenance: input.provenance } : {}),
   }
   return tx.commsNessieSupportLink.upsert({
@@ -208,7 +196,7 @@ export const intakeNessieSupportMessage = async (
   const conversationId = await openConversation(tx, endpoint.organizationId, streamId)
   const { messageId } = await storeInboundCommsMessage(tx, endpoint, {
     conversationId, streamId, providerMessageId: input.sourceMessageId, text: input.text,
-    authorLabel: input.reporter.name, now: input.occurredAt,
+    authorLabel: null, now: input.occurredAt,
   })
   await enqueueNessieSupportCrmCapture(tx, link, messageId)
   // A report from an agent's card rings whoever answers the channel; a reporter's

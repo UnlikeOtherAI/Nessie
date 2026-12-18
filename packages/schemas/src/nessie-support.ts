@@ -91,18 +91,11 @@ export type NessieSupportProvenance = z.infer<typeof NessieSupportProvenanceSche
 
 /**
  * A message in a reporter's Nessie Support direct message, to file with Nessie
- * Support. A report sent from a card carries the reporter's current
- * UnlikeOtherAuthenticator name and email, read with their session at Send,
- * and what came with it; a later message in the direct message carries neither
- * and is filed under what the first one recorded.
+ * Support. A report sent from a card may carry diagnostic context.
  */
 export const NESSIE_SUPPORT_RELAY_TOPIC = 'nessie_support.relay'
 export const NessieSupportRelayJobPayloadSchema = z.object({
   messageId: z.string().uuid(),
-  reporter: z.object({
-    name: z.string().max(200).nullable(),
-    email: z.string().max(320).nullable(),
-  }).strict().optional(),
   provenance: NessieSupportProvenanceSchema.optional(),
 }).strict()
 export type NessieSupportRelayJobPayload = z.infer<typeof NessieSupportRelayJobPayloadSchema>
