@@ -21,6 +21,7 @@ internal fun MailThread(
     var moving by remember(path) { mutableStateOf(false) }
     val data = read.value
     val messages = data?.rows("messages").orEmpty()
+    val saveFile = rememberMailFileSaver(session, actions)
     LaunchedEffect(path, data) {
         if (!marked && messages.isNotEmpty()) {
             marked = true
@@ -54,15 +55,12 @@ internal fun MailThread(
                 val url = file.text("downloadPath")
                 if (url.startsWith("$endpoint/messages/") && name.isNotEmpty()) {
                     PageButton(name, actions.busy == null) {
-                        actions.submit("download", session.mail("mail.loadConversationError")) {
-                            val local = session.download(url, name)
-                            session.emit("open-file", local)
-                        }
+                        saveFile(url, name)
                     }
                 }
             }
             if (grant.optBoolean("canCompose") && message.id.isNotEmpty()) {
-                listOf("Reply" to "reply", "Reply all" to "replyAll", "Forward" to "forward").forEach { (label, mode) ->
+                listOf("Reply" to "reply", "Reply All" to "replyAll", "Forward" to "forward").forEach { (label, mode) ->
                     PageButton(session.copy(label)) {
                         session.open(clientsQuery(account.path + "/compose",
                             mapOf("threadId" to thread, "reply" to message.id, "mode" to mode, "folder" to folder)))
@@ -78,7 +76,7 @@ internal fun MailThread(
             if (action in setOf("archive", "trash", "move")) session.emit("back") else actions.refresh()
         }
     }
-    if (grant.optBoolean("canOrganise")) {
+    if (grant.text("status") != "revoked") {
         PageButton(session.copy("Mark unread"), actions.busy == null) { organise("mark_unread") }
         PageButton(session.copy("Archive"), actions.busy == null) { organise("archive") }
         PageButton(session.copy("Trash"), actions.busy == null) { organise("trash") }
@@ -88,12 +86,20 @@ internal fun MailThread(
 }
 
 @Composable
-internal fun MailCompose(session: PageSession, account: AndroidMailAccount, folder: String?, actions: PageActions) {
+internal fun MailCompose(
+    session: PageSession, account: AndroidMailAccount, canSend: Boolean, folder: String?, actions: PageActions,
+) {
     val address = session.route.address
     val draftRoute = session.uri.getQueryParameter("draftId").orEmpty()
     val thread = session.uri.getQueryParameter("threadId").orEmpty()
-    val reply = session.uri.getQueryParameter("reply").orEmpty()
-    val mode = session.uri.getQueryParameter("mode").orEmpty()
+    val forward = session.uri.getQueryParameter("forward")
+    val reply = session.uri.getQueryParameter("reply") ?: forward.orEmpty()
+    val rawMode = session.uri.getQueryParameter("mode")
+    val mode = when {
+        rawMode == "reply_all" || session.uri.getQueryParameter("replyAll") == "1" -> "replyAll"
+        forward != null -> "forward"
+        else -> rawMode
+    }
     val initial = readPage(address, actions.version) {
         when {
             segment(draftRoute).isNotEmpty() -> session.get(account.endpoint + "/drafts/" + segment(draftRoute))
@@ -110,7 +116,7 @@ internal fun MailCompose(session: PageSession, account: AndroidMailAccount, fold
     val message = seed.rows("messages").firstOrNull { it.id == reply }
     var to by remember(address) {
         mutableStateOf(if (message != null && mode != "forward") message.text("replyTo").ifEmpty { message.text("from") }
-        else seed.optJSONArray("to").mailRecipients())
+        else session.uri.getQueryParameter("to") ?: seed.optJSONArray("to").mailRecipients())
     }
     var cc by remember(address) {
         mutableStateOf(if (mode == "replyAll") message?.optJSONArray("cc").mailRecipients()
@@ -118,7 +124,7 @@ internal fun MailCompose(session: PageSession, account: AndroidMailAccount, fold
     }
     var bcc by remember(address) { mutableStateOf(seed.optJSONArray("bcc").mailRecipients()) }
     var subject by remember(address) {
-        mutableStateOf(seed.text("subject").let {
+        mutableStateOf(session.uri.getQueryParameter("subject") ?: seed.text("subject").let {
             when {
                 message == null || it.isEmpty() -> it
                 mode == "forward" -> "Fwd: $it"
@@ -126,19 +132,24 @@ internal fun MailCompose(session: PageSession, account: AndroidMailAccount, fold
             }
         })
     }
-    var body by remember(address) { mutableStateOf(if (message == null) seed.text("body") else "") }
+    var body by remember(address) { mutableStateOf(session.uri.getQueryParameter("body") ?: if (message == null) seed.text("body") else "") }
     var draftId by remember(address) { mutableStateOf(seed.id.takeIf { draftRoute.isNotEmpty() }.orEmpty()) }
     val createKey = remember(address) { UUID.randomUUID().toString() }
     val sendKey = remember(address) { UUID.randomUUID().toString() }
     var sendId by remember(address) { mutableStateOf("") }
     var sendingStatus by remember(address) { mutableStateOf("") }
     val providerDraft = account.source in setOf("gmail", "microsoft")
+    var attachments by remember(address) { mutableStateOf(seed.rows("attachments")) }
+    val pickFile = rememberMailFilePicker(session, actions) { file ->
+        if (file.id.isNotEmpty()) attachments = attachments + file
+    }
     val enabled = actions.busy == null && sendId.isEmpty()
     val ready = enabled && recipients(to).isNotEmpty() && body.isNotBlank()
 
     fun payload(): JSONObject = JSONObject().put("to", JSONArray(recipients(to)))
         .put("cc", JSONArray(recipients(cc))).put("bcc", JSONArray(recipients(bcc)))
-        .put("subject", subject).put("body", body.trim()).put("format", "text").put("includeSignature", true)
+        .put("subject", subject).put("body", body.trim()).put("format", "plain").put("includeSignature", true)
+        .put("attachmentIds", JSONArray(attachments.map { it.id }.filter(String::isNotEmpty)))
         .apply {
             if (message != null && mode != "forward") {
                 put("providerThreadId", seed.text("providerThreadId").ifEmpty { thread })
@@ -157,12 +168,12 @@ internal fun MailCompose(session: PageSession, account: AndroidMailAccount, fold
     }
 
     if (sendId.isNotEmpty()) {
-        PageNote(session.copy(if (sendingStatus == "held") "Undo send" else "Sending…"))
+        PageNote(session.copy(if (sendingStatus == "held") "Undo" else "Sending…"))
         val expected = sendId
         LaunchedEffect(expected, actions.version) {
             while (sendId == expected) {
                 val status = try {
-                    session.get("$MAIL_API/send-actions/" + segment(expected)).text("status")
+                    session.get("$MAIL_API/send-actions/" + segment(expected)).text("state")
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
@@ -176,7 +187,7 @@ internal fun MailCompose(session: PageSession, account: AndroidMailAccount, fold
                 delay(2_000)
             }
         }
-        if (sendingStatus == "held") PageButton(session.copy("Undo send"), actions.busy == null) {
+        if (sendingStatus == "held") PageButton(session.copy("Undo"), actions.busy == null) {
             actions.submit("undo", session.mail("mail.draftUnavailable")) {
                 session.post("$MAIL_API/send-actions/" + segment(sendId) + "/undo", JSONObject())
                 sendId = ""
@@ -188,10 +199,16 @@ internal fun MailCompose(session: PageSession, account: AndroidMailAccount, fold
     NessieTextField(bcc, { bcc = it }, session.copy("Bcc"), enabled = enabled)
     NessieTextField(subject, { subject = it }, session.copy("Subject"), enabled = enabled)
     NessieTextArea(body, { body = it }, session.copy("Message"), enabled = enabled)
-    if (providerDraft) PageButton(session.copy("Save draft"), ready) {
+    attachments.forEach { file ->
+        NessieListRow(file.text("filename").ifEmpty { file.text("name") }, onClick = {
+            if (enabled) attachments = attachments.filter { it.id != file.id }
+        })
+    }
+    PageButton(session.mail("addAttachment"), enabled, pickFile)
+    if (providerDraft) PageButton(session.copy("Save"), ready) {
         actions.submit("draft", session.mail("mail.draftUnavailable")) { save() }
     }
-    PageButton(session.copy("Send"), ready) {
+    PageButton(session.copy("Send"), ready && canSend) {
         actions.submit("send", session.mail("mail.draftUnavailable")) {
             val outgoing = if (providerDraft) {
                 val saved = save()

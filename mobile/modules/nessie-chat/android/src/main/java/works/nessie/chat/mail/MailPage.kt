@@ -42,7 +42,7 @@ internal const val MAIL_API = "/api/v1/comms/mail"
 internal fun PageSession.mail(key: String) = copy.text("ClientsMail", key)
 
 internal data class AndroidMailAccount(val source: String, val id: String) {
-    val valid get() = source in setOf("gmail", "microsoft", "mailbox", "agent") && segment(id).isNotEmpty()
+    val valid get() = source in setOf("gmail", "microsoft", "mailbox") && segment(id).isNotEmpty()
     val endpoint get() = "$MAIL_API/accounts/$source/${segment(id)}"
     val path get() = "/channels/inbox/mail/$source/${segment(id)}"
 }
@@ -52,7 +52,11 @@ internal fun JSONObject.androidMailAccount() = AndroidMailAccount(text("source")
 @Composable
 internal fun MailPage(session: PageSession) {
     val parts = session.uri.pathSegments
-    val tail = if (parts.firstOrNull() == "mail") parts.drop(1) else parts.drop(3)
+    val tail = when {
+        parts.firstOrNull() == "mail" -> parts.drop(1)
+        parts == listOf("channels", "inbox", "compose") -> listOf("compose")
+        else -> parts.drop(3)
+    }
     val account = AndroidMailAccount(tail.getOrElse(0) { "" }, tail.getOrElse(1) { "" })
     val query = session.clientsQueryValues()
     val folder = query["folder"]
@@ -74,11 +78,13 @@ internal fun MailPage(session: PageSession) {
                 PageButton(session.mail("mail.chooseAccount")) { session.open("/channels/inbox/all") }
             }
             selected != null && tail.getOrNull(2) == "compose" -> {
-                if (selected.optBoolean("canCompose")) MailCompose(session, account, folder, actions)
+                if (selected.optBoolean("canCompose")) MailCompose(session, account, selected.optBoolean("canSend"), folder, actions)
                 else PageNote(session.mail("mail.accessOff"))
             }
-            selected != null && tail.getOrNull(2) == "threads" && segment(tail.getOrElse(3) { "" }).isNotEmpty() ->
+            selected != null && tail.size == 4 && tail[2] == "threads" && segment(tail[3]).isNotEmpty() ->
                 MailThread(session, account, selected, tail[3], folder, actions)
+            selected != null && tail.size == 3 && segment(tail[2]).isNotEmpty() ->
+                MailThread(session, account, selected, tail[2], folder, actions)
             else -> MailList(session, selected, accounts, folder, actions)
         }
         PageButton(session.mail("mail.refresh")) { actions.refresh() }

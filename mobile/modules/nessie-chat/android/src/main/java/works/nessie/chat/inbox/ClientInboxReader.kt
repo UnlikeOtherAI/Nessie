@@ -24,10 +24,24 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
     val grant = LocalGrantRevision.current
     var earlier by remember(path, grant) { mutableStateOf<List<JSONObject>>(emptyList()) }
     var cursor by remember(path, value, grant) {
-        mutableStateOf(value?.text("nextCursor").orEmpty().ifEmpty { value?.text("before").orEmpty() })
+        mutableStateOf(value?.text("nextCursor").orEmpty().ifEmpty { value?.text("nextMessagesCursor").orEmpty() })
     }
     val messages = (earlier + value?.rows("messages").orEmpty()).distinctBy { it.id }
         .sortedBy { it.text("occurredAt") }
+    val newestInbound = value?.rows("messages")?.lastOrNull { it.text("kind") == "inbound" }?.id.orEmpty()
+    var seen by remember(base, grant) { mutableStateOf("") }
+    LaunchedEffect(base, newestInbound, grant) {
+        if (!client && !senderMode && newestInbound.isNotEmpty() && seen != newestInbound) {
+            try {
+                session.post("$base/seen", JSONObject().put("messageId", newestInbound))
+                seen = newestInbound
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Read receipts are best effort and do not block the reader.
+            }
+        }
+    }
 
     ClientsNativeScreen(session, conversation.text("topic").ifEmpty { session.inbox("views.label") },
         actions, read, session.inbox("tickets.retry")) {
@@ -54,8 +68,11 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
                 cursor = page.text("nextCursor").ifEmpty { page.text("before") }.takeUnless { it == cursor }.orEmpty()
             }
         }
+        val annotations = if (senderMode) null else readInboxAnnotations(session, base, actions)
+        val saveFile = rememberMailFileSaver(session, actions)
         messages.forEach { message ->
-            InboxMessage(session, message, conversation, base, actions, permissions)
+            InboxMessage(session, message, conversation, base, actions, permissions, saveFile)
+            if (annotations != null) InboxReaderAnnotations(session, message.id, actions, annotations)
         }
         if (senderMode) InboxSenderRequest(session, base, args, value, actions)
         else InboxReply(session, base, conversation, messages, actions)
@@ -108,6 +125,9 @@ private fun InboxReaderActions(
     if (automation.optBoolean("canResume")) PageButton(session.inbox("agentLine.resume"), actions.busy == null) {
         write("$base/automation/resume", "POST")
     }
+    if (automation.text("state") == "awaiting_approval" && conversation.text("provider") == "email") {
+        InboxDraftApproval(session, base, actions)
+    }
     PageButton(session.inbox("reader.customerDetails")) { session.open("$route/client") }
 }
 
@@ -123,7 +143,7 @@ private fun InboxClientDetails(session: PageSession, conversation: JSONObject) {
 @Composable
 private fun InboxMessage(
     session: PageSession, message: JSONObject, conversation: JSONObject,
-    base: String, actions: PageActions, permissions: JSONObject,
+    base: String, actions: PageActions, permissions: JSONObject, saveFile: (String, String) -> Unit,
 ) {
     NessieSection {
         val sender = message.text("authorLabel").ifEmpty { message.text("senderLabel") }
@@ -136,9 +156,7 @@ private fun InboxMessage(
             val path = file.text("url").ifEmpty { file.text("downloadPath") }
             if (path.startsWith("/api/attachments/") || path.startsWith("$base/")) {
                 PageButton(name, actions.busy == null) {
-                    actions.submit("attachment", session.inbox("attachments.failed")) {
-                        session.emit("open-file", session.download(path, name))
-                    }
+                    saveFile(path, name)
                 }
             } else PageNote(name)
         }

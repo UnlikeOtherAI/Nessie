@@ -50,7 +50,9 @@ internal fun CalendarPage(session: PageSession) {
         val edit = draft
         val event = detail
         when {
-            edit != null -> CalendarEditor(session, edit, query["guest"].orEmpty(), actions) {
+            edit != null -> CalendarEditor(
+                session, edit, query["guest"].orEmpty(), read.value?.rows("roster").orEmpty(), actions,
+            ) {
                 draft = null
                 if (query["schedule"] == "1") change("schedule" to null, "guest" to null)
             }
@@ -124,7 +126,9 @@ internal fun CalendarPage(session: PageSession) {
                 }
                 PageButton(session.cal("schedule.openAccounts")) { session.open("/settings/accounts?tab=mail") }
                 CalendarAvailability(session, actions)
-                CalendarManagement(session, calendars, actions) { change("calendar" to it, "view" to "week") }
+                CalendarManagement(session, calendars, directory.value?.rows("accounts").orEmpty().isNotEmpty(), actions) {
+                    change("calendar" to it, "view" to "week")
+                }
                 PageButton(session.cal("tryAgain")) { actions.refresh() }
             }
         }
@@ -139,7 +143,8 @@ private fun calendarEventOverlaps(event: JSONObject, start: Date, end: Date): Bo
 
 @Composable
 private fun CalendarEditor(
-    session: PageSession, draft: AndroidCalendarDraft, guest: String, actions: PageActions, done: () -> Unit,
+    session: PageSession, draft: AndroidCalendarDraft, guest: String, roster: List<JSONObject>,
+    actions: PageActions, done: () -> Unit,
 ) {
     key(draft) {
         val event = draft.event
@@ -154,6 +159,11 @@ private fun CalendarEditor(
         var allDay by remember { mutableStateOf(event?.optBoolean("allDay") == true) }
         var away by remember { mutableStateOf(event?.optBoolean("away") == true) }
         var deleting by remember { mutableStateOf(false) }
+        var everyone by remember { mutableStateOf(event?.optBoolean("everyone") == true) }
+        var attendees by remember {
+            val ids = event?.optJSONArray("attendees")
+            mutableStateOf((0 until (ids?.length() ?: 0)).mapNotNull { ids?.optString(it) }.toSet())
+        }
         val meeting = draft.calendar == null
         val enabled = actions.busy == null
         NessieTextField(title, { title = it }, session.cal("nessie.event.title"), enabled = enabled)
@@ -166,7 +176,19 @@ private fun CalendarEditor(
             NessieTextArea(notes, { notes = it }, session.cal("nessie.event.notes"), enabled = enabled)
             NessieListRow(session.cal("nessie.event.allDay"), isSelected = allDay, onClick = { if (enabled) allDay = !allDay })
             if (draft.calendar?.text("kind") != "person") {
-                NessieListRow(session.cal("nessie.event.away"), isSelected = away, onClick = { if (enabled) away = !away })
+                NessieListRow(session.cal("nessie.event.away"), isSelected = away, onClick = {
+                    if (enabled) away = !away
+                })
+                NessieListRow(session.cal("nessie.event.everyone"), isSelected = everyone, onClick = {
+                    if (enabled) everyone = !everyone
+                })
+                if (!everyone) roster.forEach { person ->
+                    val user = person.text("userId")
+                    val name = person.text("label").ifEmpty { person.text("name") }
+                    if (user.isNotEmpty() && name.isNotEmpty()) NessieListRow(name, isSelected = user in attendees, onClick = {
+                        if (enabled) attendees = if (user in attendees) attendees - user else attendees + user
+                    })
+                }
             }
         }
         val first = parseTime(from)
@@ -181,8 +203,9 @@ private fun CalendarEditor(
                     session.post("/api/v1/comms/calendar/meetings", body)
                 } else {
                     body.put("allDay", allDay).put("away", away).put("notes", notes)
-                    body.put("everyone", event?.optBoolean("everyone") == true)
-                    body.put("attendees", event?.optJSONArray("attendees") ?: JSONArray())
+                    val personal = draft.calendar?.text("kind") == "person"
+                    body.put("everyone", everyone && !personal)
+                    body.put("attendees", JSONArray(if (personal || everyone) emptyList<String>() else attendees.sorted()))
                     if (event != null) session.exchange("$CALENDARS/events/${segment(event.id)}", "PUT", body)
                     else session.post("$CALENDARS/${segment(draft.calendar?.id.orEmpty())}/events", body)
                 }
@@ -202,13 +225,50 @@ private fun CalendarEditor(
 }
 
 @Composable
-private fun CalendarManagement(session: PageSession, calendars: List<JSONObject>, actions: PageActions, focus: (String) -> Unit) {
+private fun CalendarManagement(
+    session: PageSession, calendars: List<JSONObject>, hasProvider: Boolean, actions: PageActions, focus: (String) -> Unit,
+) {
     var name by remember { mutableStateOf("") }
+    var project by remember { mutableStateOf("") }
+    var rename by remember { mutableStateOf<JSONObject?>(null) }
+    var replacement by remember { mutableStateOf("") }
+    var remove by remember { mutableStateOf<JSONObject?>(null) }
+    val projects = readPage("calendar-projects", actions.version) {
+        session.page("/api/v1/tasks/projects").rows("data").filter { it.isNull("archivedAt") }
+    }
     NessieSection(title = session.cal("nessie.title")) {
         calendars.forEach { row ->
             NessieListRow(row.text("name"), onClick = { focus(row.id) })
+            if (row.optBoolean("canChange") && row.text("kind") != "person") {
+                NessieMenu(listOf(listOf(
+                    NessieMenuItem(session.cal("nessie.rename")) { rename = row; replacement = row.text("name") },
+                    NessieMenuItem(session.cal("nessie.remove"), destructive = true) { remove = row },
+                )), row.text("name")) { PageNote(session.cal("nessie.title")) }
+            }
         }
-        if (calendars.none { it.text("kind") == "person" }) {
+        rename?.let { row ->
+            NessieTextField(replacement, { replacement = it }, session.cal("nessie.name"))
+            PageButton(session.cal("nessie.save"), replacement.trim().length in 1..80 && actions.busy == null) {
+                actions.submit("rename", session.cal("tryAgain")) {
+                    session.exchange("$CALENDARS/${segment(row.id)}", "PATCH", JSONObject().put("name", replacement.trim()))
+                    rename = null
+                    actions.refresh()
+                }
+            }
+            PageButton(session.cal("nessie.cancel")) { rename = null }
+        }
+        remove?.let { row ->
+            PageNote(session.copy.text("ClientsCalendar", "nessie.removeAsk", "name" to row.text("name")))
+            PageButton(session.cal("nessie.removeConfirm"), actions.busy == null) {
+                actions.submit("remove", session.cal("tryAgain")) {
+                    session.exchange("$CALENDARS/${segment(row.id)}", "DELETE")
+                    remove = null
+                    actions.refresh()
+                }
+            }
+            PageButton(session.cal("nessie.cancel")) { remove = null }
+        }
+        if (!hasProvider && calendars.none { it.optBoolean("mine") }) {
             PageButton(session.cal("nessie.keepOwn"), actions.busy == null) {
                 actions.submit("calendar", session.cal("tryAgain")) {
                     session.post(CALENDARS, JSONObject().put("kind", "person"))
@@ -217,9 +277,21 @@ private fun CalendarManagement(session: PageSession, calendars: List<JSONObject>
             }
         }
         NessieTextField(name, { name = it }, session.cal("nessie.name"))
-        PageButton(session.cal("nessie.create"), name.isNotBlank() && actions.busy == null) {
+        if (projects.failed) NessieErrorState(session.cal("tryAgain"), onRetry = actions::refresh)
+        val available = projects.value.orEmpty()
+        if (available.isNotEmpty()) {
+            val selected = available.firstOrNull { it.id == project }
+            NessieMenu(listOf(listOf(NessieMenuItem(session.cal("nessie.forTeam")) { project = "" }) +
+                available.map { row -> NessieMenuItem(row.text("label").ifEmpty { row.text("name") }) { project = row.id } }),
+                session.cal("nessie.for")) {
+                PageNote(selected?.text("label")?.ifEmpty { selected.text("name") } ?: session.cal("nessie.forTeam"))
+            }
+        }
+        PageButton(session.cal("nessie.create"), name.trim().length in 1..80 && actions.busy == null) {
             actions.submit("calendar", session.cal("tryAgain")) {
-                session.post(CALENDARS, JSONObject().put("kind", "team").put("name", name.trim()))
+                val payload = JSONObject().put("kind", if (project.isEmpty()) "team" else "project").put("name", name.trim())
+                if (project.isNotEmpty()) payload.put("projectId", project)
+                session.post(CALENDARS, payload)
                 name = ""
                 actions.refresh()
             }

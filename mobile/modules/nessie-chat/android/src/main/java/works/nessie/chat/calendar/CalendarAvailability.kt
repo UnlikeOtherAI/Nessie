@@ -101,7 +101,7 @@ internal fun CalendarAvailability(session: PageSession, actions: PageActions) {
         NessieTextField(to, { to = it }, t("timeOff.until"))
         val start = parseTime(from)
         val end = parseTime(to)
-        val valid = start != null && end != null && end.time - start.time in 1..31_622_400_000L
+        val valid = start != null && end != null && end.time - start.time in 1L..31_622_400_000L
         PageButton(t("timeOff.add"), valid && entries.size < 50 && actions.busy == null) {
             val next = entries + JSONObject().put("id", UUID.randomUUID().toString()).put("start", from).put("end", to)
             saveEntries(next.sortedBy { it.text("start") })
