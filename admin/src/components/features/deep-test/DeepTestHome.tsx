@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Button } from '../../primitives/Button'
 import { Icon } from '../../primitives/icons'
 import { TabBar } from '../../primitives/TabBar'
+import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { EmptyState } from '../../shared/EmptyState'
 import { HelpRailLayout, useHelpRail } from '../../shared/HelpRail'
@@ -32,8 +34,8 @@ export type DeepTestHomeProps = {
 /**
  * Dev › DeepTest once the reader may use it. Two jobs, so two tabs: Projects
  * — what is waiting in each security project — and Access — who may see any
- * of it and under which agreement. "New security project" is the page's one
- * action.
+ * of it and under which agreement. "New project" is the page's one action: in
+ * the header, and again in the empty list, where it is the only thing to do.
  */
 export const DeepTestHome = ({
   access, banner, document, initialHelpOpen, onNewProject, onOpenAgreement, onOpenProject, people, projects,
@@ -41,11 +43,19 @@ export const DeepTestHome = ({
   const { t } = useTranslation('deepTest')
   const help = useHelpRail('deep-test', initialHelpOpen)
   const [tab, setTab] = useTabParam('tab', DEEP_TEST_HOME_TABS, 'projects')
-  const actions: PageHeaderAction[] = [
-    // The short name: under the DeepTest title it can only mean a security project,
-    // and on a phone the title needs the room.
-    { icon: 'plus', id: 'new-security-project', label: t('newProjectShort'), onSelect: onNewProject, primary: true, priority: 100 },
-  ]
+  // A phone's header also holds Back, the team and Help. A primary action never moves into More,
+  // so there it is the plus alone, named for a screen reader, and the title keeps its room.
+  const phone = useNavigationLayout() === 'single'
+  const actions: PageHeaderAction[] = [{
+    compact: phone, icon: 'plus', id: 'new-security-project', label: t('newProjectShort'),
+    onSelect: onNewProject, primary: true, priority: 100,
+  }]
+  const empty = (
+    <EmptyState action={<Button onClick={onNewProject}>{t('newProjectShort')}</Button>}
+      title={t('projects.empty.title')}>
+      {t('projects.empty.text')}
+    </EmptyState>
+  )
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} onOpen={() => help.setOpen(true)} open={help.open}
       rail={<DeepTestHelpRail onClose={() => help.setOpen(false)} topic="start" />} wide={help.wide}>
@@ -60,11 +70,7 @@ export const DeepTestHome = ({
           ]} onChange={setTab} value={tab} />
         </div>
         {tab === 'projects' ? (
-          <SecurityProjectsTable
-            empty={<EmptyState title={t('projects.empty.title')}>{t('projects.empty.text')}</EmptyState>}
-            onOpen={onOpenProject}
-            projects={projects}
-          />
+          <SecurityProjectsTable empty={empty} onOpen={onOpenProject} projects={projects} />
         ) : (
           <DeepTestAccessTab access={access} document={document} onOpenAgreement={onOpenAgreement} people={people} />
         )}

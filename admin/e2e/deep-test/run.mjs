@@ -140,7 +140,7 @@ try {
   await main.getByRole('tab', { name: /Projects/ }).click()
 
   // Step 3: a repository on another Git server, the declaration, a name, and the project exists.
-  await page.getByRole('button', { name: 'New project' }).click()
+  await page.getByRole('button', { name: 'New project' }).first().click()
   await dialog.getByLabel('Another Git server').check()
   const next = dialog.getByRole('button', { name: 'Continue' })
   assert.equal(await next.isDisabled(), true)

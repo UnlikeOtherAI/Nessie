@@ -29,9 +29,21 @@ const walk = async (browser, seed, name) => {
   // An earlier page can stay mounted under the one on top, so a control is the visible one that was drawn last.
   const seen = (testId) => page.locator(`[data-testid="${testId}"]`).filter({ visible: true }).last()
   const at = (path) => page.waitForURL((url) => url.pathname === path, { timeout: 60_000 })
+  const text = (words) => page.getByText(words, { exact: true }).filter({ visible: true }).first()
+  // Nothing of DeepTest may reach past the screen's edge: on a phone that cuts the page off at the right.
+  const fits = async (frame) => {
+    const past = await page.evaluate(() => {
+      const edge = document.documentElement.clientWidth + 1
+      return [...document.querySelectorAll('[data-testid^="deep-test"]')]
+        .filter((element) => element.getBoundingClientRect().right > edge)
+        .map((element) => element.getAttribute('data-testid'))
+    })
+    assert.deepEqual(past, [], `${name}: ${frame} fits the screen's width`)
+  }
   const picture = async (frame) => {
     await page.waitForTimeout(500)
     await page.screenshot({ animations: 'disabled', path: resolve(output, `${frame}-${name}.png`) })
+    await fits(frame)
   }
   const show = (scene) => seen('deep-test-preview-scene').selectOption(scene)
   const absent = async (testId, message) => assert.equal(await seen(testId).count(), 0, `${name}: ${message}`)
@@ -77,7 +89,8 @@ const walk = async (browser, seed, name) => {
     await picture('04-home-empty')
 
     // Step 3: a repository on another Git server becomes a project, and its page opens among the projects.
-    await page.getByRole('button', { name: 'New project' }).filter({ visible: true }).last().click()
+    // The header's button: on a phone it is the plus alone and keeps its name.
+    await page.getByRole('button', { name: 'New project' }).filter({ visible: true }).first().click()
     const dialog = page.getByRole('dialog')
     await dialog.getByLabel('Another Git server').check()
     await dialog.getByLabel('Repository address').fill('https://git.northwind.example/platform/ledger-core.git')
@@ -105,9 +118,9 @@ const walk = async (browser, seed, name) => {
     // The reader's own project already counts as "with projects"; passing through another state loads the example ones.
     await gotoPath(page, HOME)
     await show('ready')
-    await seen('deep-test-home').getByText('Ledger core', { exact: true }).waitFor({ state: 'detached' })
+    await text('No security projects yet').waitFor()
     await show('working')
-    await seen('deep-test-home').getByText('Checkout API', { exact: true }).first().waitFor()
+    await text('Checkout API').waitFor()
     await picture('07-home-projects')
     await gotoPath(page, '/projects')
     await seen('security-project-payments').waitFor({ timeout: 120_000 })
@@ -115,11 +128,12 @@ const walk = async (browser, seed, name) => {
     await picture('08-projects-menu')
     await seen('security-project-payments').click()
     await at(PAYMENTS)
-    await seen('deep-test-review').getByText(FINDING).first().waitFor()
+    const finding = page.getByRole('button', { name: `Open ${FINDING}` }).filter({ visible: true }).last()
+    await finding.waitFor({ timeout: 120_000 })
     await picture('09-project')
 
     // A finding opens on its own page; its ticket is where the preview stops, and Back returns to the project.
-    await page.getByRole('button', { name: `Open ${FINDING}` }).filter({ visible: true }).last().click()
+    await finding.click()
     await at(`${PAYMENTS}/findings/order-lookup`)
     await seen('deep-test-finding').waitFor()
     await picture('10-finding')
