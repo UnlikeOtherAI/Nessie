@@ -50,12 +50,31 @@ internal fun MailThread(
             PageNote(session.copy.date(message.text("receivedAt")))
             val raw = message.text("body")
             PageNote(if (message.text("bodyFormat") == "html") Html.fromHtml(raw, Html.FROM_HTML_MODE_LEGACY).toString() else raw)
-            message.rows("attachments").forEach { file ->
+            message.rows("attachments").forEachIndexed { index, file ->
                 val name = file.text("filename").ifEmpty { file.text("name") }
-                val url = file.text("downloadPath")
+                val url = file.text("downloadPath").ifEmpty {
+                    val id = segment(message.id)
+                    if (id.isEmpty()) "" else clientsQuery("$endpoint/messages/$id/attachments/$index",
+                        mapOf("folder" to folder))
+                }
                 if (url.startsWith("$endpoint/messages/") && name.isNotEmpty()) {
                     PageButton(name, actions.busy == null) {
                         saveFile(url, name)
+                    }
+                }
+            }
+            val invite = message.optJSONObject("calendarInvite")
+            if (invite != null && grant.optBoolean("canSend")) {
+                PageNote(invite.text("summary").ifEmpty { invite.text("title") })
+                listOf("Accept" to "accept", "Tentative" to "tentative", "Decline" to "decline").forEach { (key, value) ->
+                    PageButton(session.copy(key), actions.busy == null) {
+                        actions.submit("calendar-rsvp", session.mail("mail.loadConversationError")) {
+                            val body = JSONObject().put("messageId", message.id).put("response", value)
+                                .put("folder", folder)
+                            invite.text("uid").takeIf(String::isNotEmpty)?.let { body.put("inviteUid", it) }
+                            session.post("$endpoint/calendar-rsvp", body)
+                            actions.refresh()
+                        }
                     }
                 }
             }
@@ -78,6 +97,10 @@ internal fun MailThread(
     }
     if (grant.text("status") != "revoked") {
         PageButton(session.copy("Mark unread"), actions.busy == null) { organise("mark_unread") }
+        val flagged = data.optBoolean("flagged") || messages.any { it.optBoolean("flagged") }
+        PageButton(session.copy(if (flagged) "Unflag" else "Flag"), actions.busy == null) {
+            organise(if (flagged) "unflag" else "flag")
+        }
         PageButton(session.copy("Archive"), actions.busy == null) { organise("archive") }
         PageButton(session.copy("Trash"), actions.busy == null) { organise("trash") }
         PageButton(session.copy("Move"), actions.busy == null) { moving = !moving }
@@ -87,7 +110,7 @@ internal fun MailThread(
 
 @Composable
 internal fun MailCompose(
-    session: PageSession, account: AndroidMailAccount, canSend: Boolean, folder: String?, actions: PageActions,
+    session: PageSession, account: AndroidMailAccount, grant: JSONObject, folder: String?, actions: PageActions,
 ) {
     val address = session.route.address
     val draftRoute = session.uri.getQueryParameter("draftId").orEmpty()
@@ -113,13 +136,23 @@ internal fun MailCompose(
         return
     }
     val seed = initial.value ?: return
-    val message = seed.rows("messages").firstOrNull { it.id == reply }
+    val messages = seed.rows("messages")
+    val message = messages.firstOrNull { it.id == reply } ?: messages.lastOrNull()
+    val self = grant.text("address")
+    val originalTo = recipients(message?.optJSONArray("to").mailRecipients()).filterNot { it.equals(self, true) }
+    val from = message?.let { recipients(it.text("replyTo").ifEmpty { it.text("from") }).firstOrNull() }.orEmpty()
+    val primary = from.takeIf { it.isNotBlank() && !it.equals(self, true) }
+    val replyTo = if (mode == "replyAll") (listOfNotNull(primary) + originalTo).distinctBy { it.lowercase() }
+        else listOfNotNull(primary ?: originalTo.firstOrNull())
     var to by remember(address) {
-        mutableStateOf(if (message != null && mode != "forward") message.text("replyTo").ifEmpty { message.text("from") }
-        else session.uri.getQueryParameter("to") ?: seed.optJSONArray("to").mailRecipients())
+        mutableStateOf(session.uri.getQueryParameter("to") ?: if (message != null && mode != "forward") {
+            replyTo.joinToString(", ")
+        } else seed.optJSONArray("to").mailRecipients())
     }
     var cc by remember(address) {
-        mutableStateOf(if (mode == "replyAll") message?.optJSONArray("cc").mailRecipients()
+        val replyCc = recipients(message?.optJSONArray("cc").mailRecipients())
+            .filterNot { candidate -> candidate.equals(self, true) || replyTo.any { it.equals(candidate, true) } }
+        mutableStateOf(if (mode == "replyAll") replyCc.distinctBy { it.lowercase() }.joinToString(", ")
         else seed.optJSONArray("cc").mailRecipients())
     }
     var bcc by remember(address) { mutableStateOf(seed.optJSONArray("bcc").mailRecipients()) }
@@ -127,8 +160,8 @@ internal fun MailCompose(
         mutableStateOf(session.uri.getQueryParameter("subject") ?: seed.text("subject").let {
             when {
                 message == null || it.isEmpty() -> it
-                mode == "forward" -> "Fwd: $it"
-                else -> "Re: $it"
+                mode == "forward" -> if (it.startsWith("Fwd:", true)) it else "Fwd: $it"
+                else -> if (it.startsWith("Re:", true)) it else "Re: $it"
             }
         })
     }
@@ -138,12 +171,13 @@ internal fun MailCompose(
     val sendKey = remember(address) { UUID.randomUUID().toString() }
     var sendId by remember(address) { mutableStateOf("") }
     var sendingStatus by remember(address) { mutableStateOf("") }
+    var pendingSend by remember(address) { mutableStateOf<JSONObject?>(null) }
     val providerDraft = account.source in setOf("gmail", "microsoft")
     var attachments by remember(address) { mutableStateOf(seed.rows("attachments")) }
     val pickFile = rememberMailFilePicker(session, actions) { file ->
         if (file.id.isNotEmpty()) attachments = attachments + file
     }
-    val enabled = actions.busy == null && sendId.isEmpty()
+    val enabled = actions.busy == null && sendId.isEmpty() && pendingSend == null
     val ready = enabled && recipients(to).isNotEmpty() && body.isNotBlank()
 
     fun payload(): JSONObject = JSONObject().put("to", JSONArray(recipients(to)))
@@ -152,8 +186,8 @@ internal fun MailCompose(
         .put("attachmentIds", JSONArray(attachments.map { it.id }.filter(String::isNotEmpty)))
         .apply {
             if (message != null && mode != "forward") {
-                put("providerThreadId", seed.text("providerThreadId").ifEmpty { thread })
-                put("inReplyTo", message.text("messageIdHeader").ifEmpty { message.id })
+                put("providerThreadId", thread)
+                message.text("messageId").takeIf(String::isNotEmpty)?.let { put("inReplyTo", it) }
             }
         }
 
@@ -208,15 +242,26 @@ internal fun MailCompose(
     if (providerDraft) PageButton(session.copy("Save"), ready) {
         actions.submit("draft", session.mail("mail.draftUnavailable")) { save() }
     }
-    PageButton(session.copy("Send"), ready && canSend) {
+    val canSubmit = ready || pendingSend != null && actions.busy == null && sendId.isEmpty()
+    PageButton(session.copy("Send"), canSubmit && grant.optBoolean("canSend")) {
         actions.submit("send", session.mail("mail.draftUnavailable")) {
-            val outgoing = if (providerDraft) {
+            val retrying = pendingSend != null
+            val outgoing = pendingSend ?: if (providerDraft) {
                 val saved = save()
                 val fingerprint = saved.text("contentFingerprint")
                 check(draftId.isNotEmpty() && fingerprint.isNotEmpty())
                 JSONObject().put("draftId", draftId).put("expectedFingerprint", fingerprint)
             } else payload().put("folder", folder).put("idempotencyKey", sendKey)
-            val result = session.post(account.endpoint + "/send", outgoing.put("holdMs", 15_000))
+            pendingSend = outgoing.put("holdMs", 15_000)
+            val result = try {
+                session.post(account.endpoint + "/send", outgoing)
+            } catch (error: PageFailure) {
+                val status = error.code.removePrefix("HTTP_").toIntOrNull()
+                if (!retrying && status != null && status in 400..499 &&
+                    error.detail?.text("code") !in setOf("DELIVERY_UNKNOWN", "SEND_KEY_REUSED")) pendingSend = null
+                throw error
+            }
+            pendingSend = null
             sendingStatus = result.text("status")
             when (sendingStatus) {
                 "held", "sending" -> {

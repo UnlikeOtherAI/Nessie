@@ -57,8 +57,9 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
         args[when (key) { "team" -> "teamId"; "endpoint" -> "endpointId"; else -> key }] = query[key]
     }
     val path = clientsQuery(CLIENT_CONVERSATIONS, args)
-    val read = readPage(path, actions.version) { session.get(path) }
-    val endpoints = readPage(CLIENT_ENDPOINTS, actions.version) { session.get(CLIENT_ENDPOINTS) }
+    val read = readPage(path to grant, actions.version) { session.get(path) }
+    val endpoints = readPage(CLIENT_ENDPOINTS to grant, actions.version) { session.get(CLIENT_ENDPOINTS) }
+    var composing by remember(query, grant) { mutableStateOf(false) }
 
     fun filter(key: String, value: String?) = session.open(clientsQuery("/comms/inbox", query + (key to value)))
     fun label(value: String) = session.inbox(when (value) {
@@ -69,6 +70,17 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
 
     ClientsNativeScreen(session, session.inbox("views.label"), actions,
         if (previous.isEmpty()) read else Read(value = previous, loading = false), session.inbox("tickets.retry")) {
+        val accounts = endpoints.value?.rows("endpoints").orEmpty()
+        val selected = accounts.firstOrNull { it.id == query["endpoint"] }
+        val senders = accounts.filter {
+            it.optBoolean("canReply") && it.text("provider") in setOf("email", "sms") &&
+                (selected == null || selected.id == it.id)
+        }
+        if (composing && senders.isNotEmpty()) {
+            InboxNewMessage(session, senders, actions) { composing = false }
+            return@ClientsNativeScreen
+        }
+        if (senders.isNotEmpty()) PageButton(session.inbox("newMessage")) { composing = true }
         NessieTextField(search, { search = it }, session.inbox("search.placeholder"), onSubmit = {
             filter("search", search.trim())
         })
@@ -78,8 +90,6 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
         NessieListRow(session.inbox("filters.unreplied"), isSelected = query["unreplied"] == "true", onClick = {
             filter("unreplied", "true".takeUnless { query["unreplied"] == "true" })
         })
-        val accounts = endpoints.value?.rows("endpoints").orEmpty()
-        val selected = accounts.firstOrNull { it.id == query["endpoint"] }
         if (accounts.isNotEmpty()) InboxChoice(selected?.text("label") ?: session.inbox("reader.replyAccount"),
             listOf(session.inbox("views.all") to { filter("endpoint", null) }) +
                 accounts.map { account -> account.text("label") to { filter("endpoint", account.id) } })

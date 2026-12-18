@@ -2,6 +2,9 @@ package works.nessie.chat
 
 import android.net.Uri
 import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
@@ -61,7 +64,36 @@ internal fun MailPage(session: PageSession) {
     val query = session.clientsQueryValues()
     val folder = query["folder"]
     val actions = rememberActions()
-    val directory = readPage("mail-accounts", actions.version) { session.page("$MAIL_API/accounts").rows("data") }
+    val grantRevision = LocalGrantRevision.current
+    var accessEpoch by remember(session.route.owner) { mutableIntStateOf(0) }
+    val directory = readPage(grantRevision to accessEpoch, actions.version) {
+        session.page("$MAIL_API/accounts").rows("data")
+    }
+    val latestSession by rememberUpdatedState(session)
+    LaunchedEffect(session.route.owner, grantRevision, account) {
+        var cursor = ""
+        while (latestSession.active()) {
+            try {
+                latestSession.events("/api/v1/messaging/events/stream", cursor).collect { event ->
+                    if (event.cursor.isNotEmpty()) cursor = event.cursor
+                    if (event.name == "mail.changed") {
+                        val change = runCatching { JSONObject(event.data) }.getOrNull()
+                        if (change != null && (!account.valid ||
+                                change.text("accountId") == account.id && change.text("source") == account.source)) {
+                            if (change.optBoolean("accessEnded")) accessEpoch++
+                            actions.refresh()
+                        }
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Authoritative reads remain available during stream interruptions.
+            }
+            delay(3_000)
+            if (latestSession.active()) actions.refresh()
+        }
+    }
     ClientsNativeScreen(session, session.mail("mail.mail"), actions, directory, session.mail("mail.accountsError")) {
         val accounts = directory.value.orEmpty()
         val selected = accounts.firstOrNull { it.androidMailAccount() == account }
@@ -78,9 +110,10 @@ internal fun MailPage(session: PageSession) {
                 PageButton(session.mail("mail.chooseAccount")) { session.open("/channels/inbox/all") }
             }
             selected != null && tail.getOrNull(2) == "compose" -> {
-                if (selected.optBoolean("canCompose")) MailCompose(session, account, selected.optBoolean("canSend"), folder, actions)
+                if (selected.optBoolean("canCompose")) MailCompose(session, account, selected, folder, actions)
                 else PageNote(session.mail("mail.accessOff"))
             }
+            selected != null && !selected.optBoolean("canRead") -> PageNote(session.mail("mail.accessOff"))
             selected != null && tail.size == 4 && tail[2] == "threads" && segment(tail[3]).isNotEmpty() ->
                 MailThread(session, account, selected, tail[3], folder, actions)
             selected != null && tail.size == 3 && segment(tail[2]).isNotEmpty() ->
@@ -121,7 +154,7 @@ private fun MailList(
         PageNote(session.mail("mail.noAccounts"))
         PageButton(session.mail("mail.connectOwn")) { session.open("/settings/accounts?tab=mail") }
     }
-    if (accounts.any { it.optBoolean("canCompose") }) {
+    if (selected?.optBoolean("canCompose") ?: accounts.any { it.optBoolean("canCompose") }) {
         PageButton(session.mail("mail.newEmail")) {
             session.open(clientsQuery((account?.path ?: "/channels/inbox/mail") + "/compose",
                 mapOf("folder" to folder)))
@@ -181,7 +214,7 @@ internal fun MailFolders(session: PageSession, account: AndroidMailAccount, acti
     val route = account.endpoint + "/folders"
     val result = readPage(route, actions.version) { session.get(route) }
     if (result.failed) NessieErrorState(session.mail("mail.loadMailboxError"), onRetry = actions::refresh)
-    result.value?.rows("folders")?.forEach { row ->
+    result.value?.rows("folders")?.filter { it.optBoolean("selectable", true) }?.forEach { row ->
         val id = row.id.ifEmpty { row.text("folderId") }
         if (id.isNotBlank()) NessieListRow(row.text("name").ifEmpty { row.text("label") }, onClick = { pick(id) })
     }

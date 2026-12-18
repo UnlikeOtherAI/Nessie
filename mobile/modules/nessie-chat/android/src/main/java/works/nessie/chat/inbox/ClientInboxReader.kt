@@ -17,11 +17,11 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
     val senderMode = sender.isNotEmpty() && !client
     val args = mapOf("identityId" to sender, "endpointId" to query["endpoint"])
     val path = if (senderMode) clientsQuery("$base/sender", args) else base
-    val read = readPage(path, actions.version) { session.get(path) }
+    val grant = LocalGrantRevision.current
+    val read = readPage(path to grant, actions.version) { session.get(path) }
     val value = read.value
     val conversation = value?.obj("conversation") ?: JSONObject()
     val permissions = conversation.obj("permissions")
-    val grant = LocalGrantRevision.current
     var earlier by remember(path, grant) { mutableStateOf<List<JSONObject>>(emptyList()) }
     var cursor by remember(path, value, grant) {
         mutableStateOf(value?.text("nextCursor").orEmpty().ifEmpty { value?.text("nextMessagesCursor").orEmpty() })
@@ -199,7 +199,7 @@ private fun InboxReply(
     val anchor = messages.lastOrNull { it.text("kind") == "inbound" && it.text("streamId") == stream?.id }
     val writingNote = pending == null && canNote && (note || stream == null || !canReply)
     if (pending == null && canNote && canReply && stream != null) {
-        NessieListRow(session.inbox("composer.note"), isSelected = writingNote, onClick = { note = !note })
+        NessieListRow(session.inbox("reader.internalNote"), isSelected = writingNote, onClick = { note = !note })
     }
     if (pending == null && !writingNote && targets.size > 1) {
         InboxChoice(session.inbox("reader.replyAccount"), targets.map { target ->
@@ -208,7 +208,7 @@ private fun InboxReply(
     }
     if (status.isNotEmpty()) PageNote(session.inbox("reader.delivery.$status"))
     if (writingNote || pending != null || canReply && stream != null && anchor != null) {
-        NessieTextArea(draft, { draft = it }, session.inbox(if (writingNote) "composer.note" else "reader.reply"),
+        NessieTextArea(draft, { draft = it }, session.inbox(if (writingNote) "reader.notePlaceholder" else "reader.replyPlaceholder"),
             enabled = pending == null && actions.busy == null)
         PageButton(session.copy("Send"), actions.busy == null && draft.isNotBlank()) {
             actions.submit("reply", session.inbox("tickets.retry")) {

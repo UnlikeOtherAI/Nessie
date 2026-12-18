@@ -13,6 +13,9 @@ private const val CALENDARS = "/api/v1/comms/calendars"
 private fun PageSession.cal(key: String) = copy.text("ClientsCalendar", key)
 private fun dayFormat() = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false }
 
+internal fun calendarWireDate(raw: String): Date? =
+    if (raw.length == 10) runCatching { dayFormat().parse(raw) }.getOrNull() else parseTime(raw)
+
 private fun calendarDay(raw: String?): Calendar = Calendar.getInstance().apply {
     raw?.let { runCatching { dayFormat().parse(it) }.getOrNull() }?.let { time = it }
     set(Calendar.HOUR_OF_DAY, 0)
@@ -23,7 +26,9 @@ private fun calendarDay(raw: String?): Calendar = Calendar.getInstance().apply {
 
 private fun Calendar.shiftDays(days: Int): Calendar = (clone() as Calendar).apply { add(Calendar.DATE, days) }
 
-private data class AndroidCalendarDraft(val calendar: JSONObject?, val date: Date, val event: JSONObject? = null)
+private data class AndroidCalendarDraft(
+    val calendar: JSONObject?, val date: Date, val event: JSONObject? = null, val start: Date? = null,
+)
 
 @Composable
 internal fun CalendarPage(session: PageSession) {
@@ -39,6 +44,14 @@ internal fun CalendarPage(session: PageSession) {
     ))
     val read = readPage(path, actions.version) { session.get(path) }
     val directory = readPage(CALENDARS, actions.version) { session.get(CALENDARS) }
+    val hoursPath = "/api/v1/workflows/settings/scoped?scope=user&keys=person.workingHours"
+    val hours = readPage(hoursPath, actions.version) {
+        session.get(hoursPath).rows("settings").firstOrNull()?.optJSONObject("value") ?: JSONObject()
+    }
+    val minutes = query["length"]?.toIntOrNull()?.takeIf { it in setOf(30, 60, 120) } ?: 60
+    val people = read.value?.rows("people").orEmpty()
+    val slots = calendarFreeTime(people, hours.value?.takeUnless { it.length() == 0 },
+        CalendarInterval(first.time, first.shiftDays(count).time), minutes)
     var draft by remember(session.route.address) {
         mutableStateOf<AndroidCalendarDraft?>(if (query["schedule"] == "1") AndroidCalendarDraft(null, day.time) else null)
     }
@@ -51,7 +64,7 @@ internal fun CalendarPage(session: PageSession) {
         val event = detail
         when {
             edit != null -> CalendarEditor(
-                session, edit, query["guest"].orEmpty(), read.value?.rows("roster").orEmpty(), actions,
+                session, edit, query["guest"].orEmpty(), read.value?.rows("roster").orEmpty(), minutes, actions,
             ) {
                 draft = null
                 if (query["schedule"] == "1") change("schedule" to null, "guest" to null)
@@ -74,7 +87,14 @@ internal fun CalendarPage(session: PageSession) {
                 PageButton(session.cal(if (week) "nextWeek" else "nextDay")) {
                     change("day" to dayFormat().format(day.shiftDays(count).time))
                 }
-                PageButton(session.cal("schedule.open")) { draft = AndroidCalendarDraft(null, day.time) }
+                NessieMenu(listOf(listOf(30, 60, 120).map { length ->
+                    NessieMenuItem(session.cal("freeTime.minutes.$length"), isSelected = length == minutes) {
+                        change("length" to length.toString().takeUnless { length == 60 })
+                    }
+                }), session.cal("freeTime.length")) { PageNote(session.cal("freeTime.minutes.$minutes")) }
+                PageButton(session.cal("schedule.open")) {
+                    draft = AndroidCalendarDraft(null, day.time, start = slots.firstOrNull()?.start)
+                }
                 val data = read.value ?: return@ClientsNativeScreen
                 val calendars = data.rows("calendars")
                 val focus = query["calendar"]
@@ -88,6 +108,21 @@ internal fun CalendarPage(session: PageSession) {
                     val end = first.shiftDays(offset + 1).time
                     NessieSection(title = java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL,
                         session.copy.locale).format(start)) {
+                        if (focus == null) {
+                            val connected = people.count { it.text("calendar") == "connected" }
+                            PageNote(session.copy.text("ClientsCalendar",
+                                if (connected == 0) "freeTime.nobody" else "freeTime.checked",
+                                "checked" to connected, "total" to people.size))
+                            val dayRange = CalendarInterval(start, end)
+                            slots.mapNotNull { it.intersect(dayRange) }.filter {
+                                it.end.time - it.start.time >= minutes * 60_000L
+                            }.forEach { available ->
+                                PageButton(session.copy.date(wireTime(available.start)) + " · " +
+                                    session.copy.date(wireTime(available.end))) {
+                                    draft = AndroidCalendarDraft(null, start, start = available.start)
+                                }
+                            }
+                        }
                         calendars.filter { focus == null || it.id == focus }.forEach { calendar ->
                             val name = calendar.text("name")
                             if (name.isNotBlank()) PageNote(name)
@@ -136,20 +171,21 @@ internal fun CalendarPage(session: PageSession) {
 }
 
 private fun calendarEventOverlaps(event: JSONObject, start: Date, end: Date): Boolean {
-    val from = parseTime(event.text("start")) ?: return false
-    val to = parseTime(event.text("end")) ?: return false
-    return from < end && to > start
+    return calendarEventInterval(event)?.intersect(CalendarInterval(start, end)) != null
 }
 
 @Composable
 private fun CalendarEditor(
     session: PageSession, draft: AndroidCalendarDraft, guest: String, roster: List<JSONObject>,
-    actions: PageActions, done: () -> Unit,
+    minutes: Int, actions: PageActions, done: () -> Unit,
 ) {
     key(draft) {
         val event = draft.event
-        val start = calendarDay(dayFormat().format(draft.date)).apply { set(Calendar.HOUR_OF_DAY, 9) }
-        val end = (start.clone() as Calendar).apply { add(Calendar.HOUR_OF_DAY, 1) }
+        val start = calendarDay(dayFormat().format(draft.date)).apply {
+            set(Calendar.HOUR_OF_DAY, 9)
+            draft.start?.let { time = it }
+        }
+        val end = (start.clone() as Calendar).apply { add(Calendar.MINUTE, minutes) }
         var title by remember { mutableStateOf(event?.text("title").orEmpty()) }
         var from by remember { mutableStateOf(event?.text("start") ?: wireTime(start.time)) }
         var until by remember { mutableStateOf(event?.text("end") ?: wireTime(end.time)) }
@@ -191,8 +227,8 @@ private fun CalendarEditor(
                 }
             }
         }
-        val first = parseTime(from)
-        val last = parseTime(until)
+        val first = calendarWireDate(from)
+        val last = calendarWireDate(until)
         PageButton(session.cal(if (meeting) "schedule.create" else "nessie.event.save"),
             enabled && title.isNotBlank() && first != null && last != null && first < last) {
             actions.submit("event", session.cal("schedule.failed")) {
