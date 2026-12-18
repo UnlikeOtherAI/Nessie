@@ -227,10 +227,15 @@ re-approved, cancelled, replayed or made to wait.
   they are talking to" is one rule shared with D2's steer (`personsOwnChatTurn`): its lineage
   leads to chat ingress's delivery of their message, through Restarts they pressed and Continues;
   a replay names them as the presser; and every message of the turn — its own, batched, drained
-  and steered — is their own composer message. A program connected over MCP posts as the person,
-  so it is never the person: a run with its credential (`agentCredentialId`) is refused, and so is
-  a turn holding any message the MCP send tool wrote, which it marks `postedBy: 'program'`. Nothing
-  else reads that mark.
+  and steered — is their own composer message. A message a connected app (ChatGPT, Claude or
+  another program connected over MCP) sends for the person counts as theirs here, as it does
+  everywhere else: it carries the person's authorship, the run it starts acts as the person, and
+  the person granted the app the right to write in their conversations (`channels_write`). The
+  move and the steer then ask what they ask of the person (their own DM; for a steer, the
+  right to edit the ticket's board) and nothing about the app. Nothing extra is posted when an
+  app asked: no notice names it. (Ruling of 2026-12-18: what an agent is permitted to do, it
+  does, quietly. An earlier draft refused such turns and marked the message
+  `postedBy: 'program'`; that mark and both refusals are gone.)
 - **What.** By default everything that reports into the conversation, whoever set it up, including
   a pending one-off set to report there; or named sources, from any conversation of that DM, so
   "move that check" works in the chat where it was just scheduled. A source the person may not
@@ -385,9 +390,8 @@ each arm, before the candidate limit, so pages are whole.
   something reports into the chat, and a refused `schedule_task` amendment names it.
   A retry of the same message and arguments finds the first attempt's receipt and writes
   nothing new; the updates named are keyed sorted, so their order does not matter. `sources` and
-  `conversation` together are refused with a sentence. A program connected over MCP posting as the
-  person is not the person (D3 "Who"), and every message of the turn — batched, drained or steered
-  — must be the person's own.
+  `conversation` together are refused with a sentence. Every message of the turn — batched,
+  drained or steered — must be the person's own; one a connected app sent for them is (D3 "Who").
 - `agent_conversation_send` into a ticket work thread, as D2 says. Without a live requester it
   stays refused.
 - `agent_conversations_list` labels each row with its source or its ticket.
