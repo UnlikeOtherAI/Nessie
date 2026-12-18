@@ -1,5 +1,6 @@
 // The real app, with only its HTTP boundary controlled to expose loading states.
 import { TeamDirectoryRecordSchema } from '@nessie/schemas'
+import { shellRead } from './shell-reads.mjs'
 const uuid = (n) => `11111111-1111-4111-8111-${String(n).padStart(12, '0')}`
 export const ids = { org: uuid(1), project: uuid(2), team: uuid(3), user: uuid(4), board: uuid(5) }
 const timestamp = '2026-09-26T08:00:00.000Z'
@@ -176,6 +177,8 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     ])
     if (path.endsWith('/heartbeat') || path.endsWith('/read') || path.endsWith('/clear')) return json({})
     if (path.endsWith('/avatar')) return route.fulfill({ status: 204 })
+    const shell = shellRead(path)
+    if (shell !== undefined) return json(shell)
     if (onUnhandled) return onUnhandled(route)
     return json([])
   }

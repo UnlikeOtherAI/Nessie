@@ -1,6 +1,9 @@
-import { AgentConversationRecordSchema, AgentDocumentsResponseSchema, AgentRecordSchema,
-  AgentStatusResponseSchema, AgentStorePublicationSchema, ModelTierOffersSchema } from '@nessie/schemas'
+import {
+  AgentConversationRecordSchema, AgentDocumentsResponseSchema, AgentRecordSchema, AgentRunFailuresResponseSchema,
+  AgentStatusResponseSchema, AgentStorePublicationSchema, ModelTierOffersSchema, NessieRecruitSetupSchema,
+} from '@nessie/schemas'
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
+import { shellRead } from '../read-cache/shell-reads.mjs'
 import { progressTodo, todoAgentId, todoId } from '../../test/todo-progress-fixture.ts'
 
 /** Only the authorized API/socket boundaries are doubled; the production card runs unchanged. */
@@ -42,13 +45,16 @@ export const installTodoProgressFixture = async (context, { privateHome = false 
     }
   })
   await context.route('**/api/**', async (route, request) => {
-    const path = new URL(request.url()).pathname
+    const url = new URL(request.url())
+    const path = url.pathname
     const json = data => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
     const channel = privateHome ? { ...shell.channel, type: 'dm', isGroupDm: false, dmUserId: null } : shell.channel
     if (path === '/api/v1/messaging/channels') return json([channel])
     // The phone stack mounts the agent's owning page beneath its detail.
     if (path === '/api/v1/integrations/tools' || path === '/api/v1/integrations/mcp/tools' || path === '/api/v1/agents/models') return json([])
-    if (path === '/api/v1/inference/tiers') return json(ModelTierOffersSchema.parse({ referenceCredits: null, residency: 'global', tiers: [] }))
+    if (path === '/api/v1/inference/tiers') return json(ModelTierOffersSchema.parse({
+      referenceCredits: null, residency: 'global', residencySource: 'team', surchargePercent: 0, tiers: [],
+    }))
     if (path === `/api/v1/agents/${todoAgentId}/communications`) return json({ items: [] })
     if (path === `/api/v1/agents/${todoAgentId}/conversation-suggestions`) {
       return json({ questions: [], generatedAt: null })
@@ -60,7 +66,18 @@ export const installTodoProgressFixture = async (context, { privateHome = false 
       status: 200, contentType: 'application/json', body: JSON.stringify({ data: [{ kind: 'todo', todo: record }],
         meta: { total: 1, hasMore: false, nextCursor: null, prevCursor: null } }),
     })
-    if (path === '/api/v1/workflows/settings/scoped') return json({ settings: [] })
+    if (path === `/api/v1/agents/${todoAgentId}/run-failures`) {
+      return json(AgentRunFailuresResponseSchema.parse({ failures: [] }))
+    }
+    if (path === `/api/v1/agents/recruits/agents/${todoAgentId}/setup`) {
+      return json(NessieRecruitSetupSchema.parse({ recruitKey: null, items: [] }))
+    }
+    if (path === '/api/v1/agents/voice/telephone/models') {
+      return json({ protocolVersion: 'fixture', models: [], unavailable: [] })
+    }
+    if (path === `/api/v1/agents/${todoAgentId}/telephone-voice`) {
+      return json({ enabled: false, provider: null, model: null, voice: null })
+    }
     if (path === `/api/v1/agents/${todoAgentId}/status`) return json(AgentStatusResponseSchema.parse({
       agentId: todoAgentId, status: 'idle', since: record.updatedAt,
       activeSubAgents: [], lastActivityAt: record.updatedAt,
@@ -75,7 +92,12 @@ export const installTodoProgressFixture = async (context, { privateHome = false 
     if (path === '/api/v1/agents' || path === '/api/v1/agents/all') return json([agent])
     if (path === `/api/v1/agents/${todoAgentId}`) return json(agent)
     if (path === `/api/v1/workflows/agents/${todoAgentId}/triggers`) return json([])
-    if (path === `/api/v1/agents/${todoAgentId}/conversations`) return json([conversation])
+    if (path === `/api/v1/agents/${todoAgentId}/conversations`) {
+      // An ordinary chat: nothing reports into it, and no ticket, document or
+      // event keeps it, so only the list of chats holds it.
+      const elsewhere = url.searchParams.get('bound') === 'only' || url.searchParams.has('work')
+      return json(elsewhere ? [] : [conversation])
+    }
     if (path === '/api/v1/executors/executor-leases') return json([])
     if (path === `/api/v1/messaging/channels/${shell.ids.channel}`) return json(channel)
     if (path === `/api/v1/agents/threads/${shell.ids.thread}/conversation`) return conversationDenied
@@ -88,7 +110,8 @@ export const installTodoProgressFixture = async (context, { privateHome = false 
       content: 'Here is the current hotel operations checklist.', createdAt: record.createdAt,
       metadata: { todoRef: { todoId } },
     }])
-    return shell.respond(route, request)
+    const shared = request.method() === 'GET' ? shellRead(path) : undefined
+    return shared === undefined ? shell.respond(route, request) : json(shared)
   })
   return { ...shell, reads: () => reads, set: next => { record = next }, todoAgentId, todoId,
     denyConversation: () => { conversationDenied = true },

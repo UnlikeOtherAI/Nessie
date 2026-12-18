@@ -40,7 +40,7 @@ export const channelMenuFixture = ({ includeEmptyAssistant = false, ...options }
   const base = createReadCacheFixtures(options)
   let release
   let held = new Promise((done) => { release = done })
-  let failed = false
+  const failed = new Set()
   let revision = 0
   const requests = []
   let releaseAvailability
@@ -77,7 +77,9 @@ export const channelMenuFixture = ({ includeEmptyAssistant = false, ...options }
       requests.push(record)
       if (held) await held
       record.settled = true
-      if (failed) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Try again' } } })
+      if (failed.has(record.agentId)) {
+        return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Try again' } } })
+      }
       const agent = agents.find((row) => row.id === summary[1])
       const offset = Number(url.searchParams.get('cursor') ?? 0)
       const limit = Number(url.searchParams.get('limit') ?? 25)
@@ -112,7 +114,8 @@ export const channelMenuFixture = ({ includeEmptyAssistant = false, ...options }
     availabilityRequests, requests, respond,
     releaseAvailability: () => { const open = releaseAvailability; availabilityHeld = null; open?.() },
     release: () => { const open = release; held = null; open?.() },
-    fail: () => { failed = true }, recover: () => { failed = false },
+    fail: () => { for (const agent of agents) failed.add(agent.id) },
+    recover: (id) => { if (id) failed.delete(id); else failed.clear() },
     refresh: () => { revision += 1; held = new Promise((done) => { release = done }) },
   }
 }

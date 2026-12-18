@@ -46,12 +46,16 @@ const settledCount = async (page, scope, expected, label) => {
   return titles
 }
 
-/** Type a search and wait for the server's answer to it, not the previous one. */
+/**
+ * Type a search and wait for the server's answer to it, not the previous one:
+ * one for Ongoing and one for the chats, the two reads the list is made of.
+ */
 const searchFor = async (page, scope, text) => {
-  const answered = page.waitForResponse((response) => {
+  const answered = Promise.all(['only', 'exclude'].map((half) => page.waitForResponse((response) => {
     const url = new URL(response.url())
     return url.pathname.endsWith('/conversations') && url.searchParams.get('q') === text.trim()
-  }, { timeout: 30_000 })
+      && url.searchParams.get('bound') === half
+  }, { timeout: 30_000 })))
   await page.locator(`${scope} [data-testid="agent-conversations-browser-search"]`).fill(text)
   await answered
 }

@@ -1,9 +1,9 @@
 import { agents, channelMenuFixture, conversation } from '../channel-menu-loading/fixtures.mjs'
 import { board, channels, ids, sidebar, task } from './fixtures.mjs'
-import { ChannelDirectoryEntrySchema, ChannelRecordSchema, ConversationReminderListSchema,
-  DocumentStreamListResponseSchema,
-  TaskAttachmentListSchema, TaskCommentListSchema, TaskTicketWorkRecordSchema, ThemeSettingsSchema,
-  UoaBillingCapabilitySchema } from '@nessie/schemas'
+import { AgentConversationSummarySchema, ChannelDirectoryEntrySchema, ChannelRecordSchema,
+  ConversationReminderListSchema, DocumentStreamListResponseSchema, EntityRelatedResponseSchema,
+  TaskAttachmentListSchema, TaskCommentListSchema, TaskEvalsRecordSchema, TaskTicketWorkRecordSchema,
+  ThemeSettingsSchema, UoaBillingCapabilitySchema } from '@nessie/schemas'
 
 export { agents, board, channels, ids, task }
 export const profileName = 'Avery Morgan'
@@ -73,11 +73,29 @@ export const menuSavedReadFixture = () => {
       user: { id: user, displayName: 'Another reader', email: 'another@example.test',
         roleIds: ['owner'], superAdmin: false, preferences: { navigationStyle: 'tree' } },
     } } })
-    const auth = path.startsWith('/api/auth/') || path.endsWith('/stream')
-    if (barrier && !auth && (!summariesOnly || path.endsWith('/conversation-summaries'))) {
+    // ThemeProvider gates the entire signed-in tree on these two appearance
+    // reads. Let it mount while the menu, directory and board reads stay held.
+    const startup = path.startsWith('/api/auth/') || path.endsWith('/stream')
+      || path === '/api/v1/identity/organizations/current' || path === '/api/v1/identity/themes'
+    if (barrier && !startup && (!summariesOnly || path.endsWith('/conversation-summaries'))) {
       pending.push(path); await barrier
     }
     const json = (data) => route.fulfill({ json: { data } })
+    if (path === '/api/v1/tasks/shared-boards' && route.request().method() === 'GET') return json([])
+    if (route.request().method() === 'GET') {
+      if (path === `/api/v1/tasks/${task.id}/live-verification`) return json(null)
+      if (path === `/api/v1/tasks/${task.id}/evals`) {
+        return json(TaskEvalsRecordSchema.parse({ taskId: task.id, evals: [], progress: null }))
+      }
+      if (path === `/api/v1/knowledge/tasks/${task.id}/links`) return json([])
+      if (path === '/api/v1/messaging/related' && url.searchParams.get('id') === task.id) {
+        const group = url.searchParams.get('links')
+        return json(EntityRelatedResponseSchema.parse({
+          seed: { kind: url.searchParams.get('kind'), id: task.id },
+          groups: [{ group, state: 'empty', labelKey: `groups.${group}` }],
+        }))
+      }
+    }
     if (path === '/api/v1/messaging/favorites') return json(favorites)
     if (path === `/api/v1/messaging/dm/${sidebar.personId}` && route.request().method() === 'POST') {
       return json(ChannelRecordSchema.parse(navigationChannels.find((channel) => channel.id === sidebar.personDmId)))
@@ -119,13 +137,19 @@ export const menuSavedReadFixture = () => {
       const agent = agents.find((row) => row.id === summary[1])
       const offset = Number(url.searchParams.get('cursor') ?? 0)
       const limit = Number(url.searchParams.get('limit') ?? 25)
-      const data = !agent ? [] : Array.from({ length: 20 }, (_, index) => ({
-        ...conversation(agent, index), ticket: null, document: null,
-        lastActivityAt: new Date(Date.now() - (index < 5 ? index * 60_000 : (index + 3) * 86_400_000)).toISOString(),
-      // Bound rows answer `bound=only` (Ongoing); this fixture has none.
-      })).filter(() => url.searchParams.get('bound') !== 'only').slice(offset, offset + limit)
-      return route.fulfill({ json: { data, meta: {
-        hasMore: offset + limit < 20, nextCursor: offset + limit < 20 ? String(offset + limit) : null, prevCursor: null,
+      // Distinct data for the two cached keys. An Ongoing read must never
+      // replace the first page of Chats, even on a reload with both held.
+      const rows = !agent ? [] : url.searchParams.get('bound') === 'only'
+        ? [AgentConversationSummarySchema.parse({
+          ...conversation(agent, 20), title: `${agent.name} weekly report`, source: { kind: 'schedule' },
+        })] : Array.from({ length: 20 }, (_, index) =>
+        AgentConversationSummarySchema.parse({
+          ...conversation(agent, index), source: null, ticket: null, document: null,
+          lastActivityAt: new Date(Date.now() - (index < 5 ? index * 60_000 : (index + 3) * 86_400_000)).toISOString(),
+        }))
+      const more = rows.length > offset + limit
+      return route.fulfill({ json: { data: rows.slice(offset, offset + limit), meta: {
+        hasMore: more, nextCursor: more ? String(offset + limit) : null, prevCursor: null,
       } } })
     }
     if (path === '/api/v1/tasks/projects') return json(projects)

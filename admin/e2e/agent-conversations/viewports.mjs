@@ -17,6 +17,24 @@ import { openViewportContext } from '../navigation/lib/browser.mjs'
 /** The lib's own three bands (`navigation/lib/config.mjs`): 1280×800, 768×1024, 390×844. */
 export const VIEWPORT_NAMES = ['desktop', 'tablet', 'phone']
 
+// The phone keeps the DM home mounted under the active thread. Each has its
+// own section picker, and only the active one can open this thread's tabs.
+export const openThreadSection = async (page, section) => {
+  const current = page.locator('[data-phone-navigation-layer="current"]')
+  const id = `channel-tab-${section}`
+  const tab = current.getByTestId(id)
+  const picker = current.locator('button.tabbar-trigger[aria-label="Channel sections"]')
+  await tab.or(picker).waitFor()
+  if (await tab.isVisible()) {
+    await tab.click()
+    return
+  }
+  await picker.click()
+  const options = page.getByRole('listbox', { name: 'Channel sections' })
+  await options.getByTestId(id).click()
+  await options.waitFor({ state: 'hidden' })
+}
+
 export const openGallery = async (browser, { screenshots, token }) => {
   const entries = []
   for (const name of VIEWPORT_NAMES) {
@@ -29,7 +47,10 @@ export const openGallery = async (browser, { screenshots, token }) => {
     // pressing a doorway always opens something.
     await page.page.addInitScript(() => {
       for (const key of Object.keys(window.localStorage)) {
-        if (key.startsWith('nessie.chatTool.')) window.localStorage.removeItem(key)
+        // Team content keys start with the encoded account and team context.
+        if (key.startsWith('nessie.content.v1:') && key.includes(':nessie.chatTool.')) {
+          window.localStorage.removeItem(key)
+        }
       }
     })
     entries.push({ context, name, page })

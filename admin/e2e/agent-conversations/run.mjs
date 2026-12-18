@@ -43,10 +43,7 @@ import {
 import { exerciseHomeColumn } from './home-column.mjs'
 import { exerciseMessageRef } from './message-ref.mjs'
 import { startMockModelServer } from './mock-server.mjs'
-import {
-  exerciseConversationTickets, exerciseMemberTriggersTab, exerciseMoveUpdates, exerciseOngoing,
-  exerciseTriggerTarget, seedOngoingConversations,
-} from './ongoing-and-move.mjs'
+import { exerciseOrganisation } from './organisation.mjs'
 import { exercisePhoneColumn } from './phone-column.mjs'
 import { openGallery, shot } from './viewports.mjs'
 import { exerciseTreeMenuReturn } from './tree-menu-return.mjs'
@@ -475,8 +472,8 @@ const main = async () => {
   // the DM's own column is walked as Classic again by `home-column`. The
   // runner writes the account's choice through the real preferences route.
   /** Where the owner wants an agent's conversations, written as the account's own choice. */
-  const setNavigationStyle = async (navigationStyle) => {
-    const saved = await apiOk('/api/auth/me/preferences', ownerToken, {
+  const setNavigationStyle = async (navigationStyle, token = ownerToken) => {
+    const saved = await apiOk('/api/auth/me/preferences', token, {
       body: JSON.stringify({ navigationStyle }),
       method: 'PATCH',
     })
@@ -544,6 +541,11 @@ const main = async () => {
       console.log('[agent-conversations e2e] PASS: persisted communication browser and direct history')
       return
     }
+    await exerciseOrganisation({
+      apiOk, browser, cleanupScope, composer, goto, issueSessionToken, pipeline, screenshots: SCREENSHOTS,
+      seedScope, setNavigationStyle,
+    })
+
     // Agent X's own room with A: one agent, so the rail names it without a
     // strip. The ordinary rooms get their own cases at the end.
     const room = `/channels/${fixture.dmRoom.id}`
@@ -1068,12 +1070,11 @@ const main = async () => {
     }
     await gallery.capture('visibility', async (page, viewport) => {
       await goto(page, `${room}/threads/${alphaThreadId}`)
-      await page.waitForFunction((needle) => document.body.innerText.includes(needle),
-        ALPHA_QUESTION, { timeout: 60_000 })
-      const body = await page.locator('body').innerText()
-      // The owner's own three widths carry the positive half of the claim; the
-      // negative half is the outsider's page, photographed once below.
-      assert.ok(body.includes(RENAMED_TITLE), `the member can read it (${viewport})`)
+      // The feed and the header resolve independently. A title in the sidebar
+      // cannot stand in for the conversation's own heading.
+      await page.getByTestId('channel-content-scroll').last().getByText(ALPHA_QUESTION).first()
+        .waitFor({ timeout: 60_000 })
+      await expectTopHeading(page, RENAMED_TITLE, `the member can read it (${viewport})`)
     })
     await goto(outsiderPage, `${room}/threads/${alphaThreadId}`)
     await outsiderPage.waitForTimeout(2_500)
@@ -1287,13 +1288,7 @@ const main = async () => {
     // agent's list, closed until asked for or until one is on screen
     // (docs/standards/ticket-work.md → "The work thread"). Seeded now, not with
     // the fixture, so every count asserted above is the one it always was.
-    const { ensureTicketWorkThread, ticketWorkThreadTitle } =
-      await import('../../../packages/team-admin/src/ticket-work-thread.ts')
-    const { writeTicketWorkThreadRow } = await import('../../../worker/src/control/ticket-work-run.ts')
-    const { cancelTicketWorkReminder } = await import('../../../packages/team-admin/src/agent-reminders.ts')
-    const ticketSeed = await seedTicketThreads(pipeline.prisma, fixture, {
-      cancelTicketWorkReminder, ensureTicketWorkThread, ticketWorkThreadTitle, writeTicketWorkThreadRow,
-    })
+    const ticketSeed = await seedTicketThreads(pipeline.prisma, fixture)
     visitorId = ticketSeed.visitor.id
     const ticketTitles = ticketSeed.tickets.map((ticket) => ticket.title)
     await gallery.capture('tickets-fold', async (page, viewport) => {
@@ -1359,6 +1354,7 @@ const main = async () => {
     // A document trigger's review threads fold under Documents, as ticket work
     // threads fold under Tickets. Seeded last, so every count above stands.
     const { ensureDocumentReviewThread } = await import('../../../worker/src/control/document-trigger-run.ts')
+    const { writeTicketWorkThreadRow } = await import('../../../worker/src/control/ticket-work-run.ts')
     await exerciseDocumentsFold({
       conversationsPanel,
       desktop,
@@ -1431,23 +1427,6 @@ const main = async () => {
 
     await exerciseCommunications()
 
-    // ---- ongoing, move, trigger target, tickets tab, a member's triggers ---
-    // What reports into an agent DM (docs/plans/2026-12-17-agent-conversation-organisation.md
-    // → Doors). Last: every conversation it opens would move a count above.
-    const { ensureBoundConversation, openTriggerConversation } =
-      await import('../../../packages/team-admin/src/agent-source-conversation.ts')
-    const seeded = await seedOngoingConversations({ apiOk, fixture, ownerToken, prisma: pipeline.prisma })
-    const flow = {
-      apiOk, browser, composer, desktop, ensureBoundConversation, fixture, gallery, goto, issueSessionToken,
-      openTriggerConversation, ownerToken, prisma: pipeline.prisma, screenshots: SCREENSHOTS, seeded,
-      setNavigationStyle, ticketTitles, tokenFor,
-    }
-    await exerciseOngoing(flow)
-    await exerciseMoveUpdates(flow)
-    await exerciseTriggerTarget(flow)
-    await exerciseConversationTickets(flow)
-    await exerciseMemberTriggersTab(flow)
-
     console.log(
       '[agent-conversations e2e] PASS: rail → two isolated conversations, named by their'
       + ' first message → one empty conversation at a time → rename → concurrent runs'
@@ -1473,10 +1452,10 @@ const main = async () => {
     if (browser) await browser.close().catch(() => {})
     if (adminServer) await stopProcess(adminServer)
     if (apiServer) await stopProcess(apiServer)
+    await cleanupScope(pipeline.prisma, pipeline.pool, fixture.scope, runIds).catch(() => {})
     await pipeline.prisma.user.deleteMany({
       where: { id: { in: [fixture.outsider.id, ...(visitorId ? [visitorId] : [])] } },
     }).catch(() => {})
-    await cleanupScope(pipeline.prisma, pipeline.pool, fixture.scope, runIds).catch(() => {})
     await pipeline.stop().catch(() => {})
     await model.close().catch(() => {})
   }
