@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 import { openViewportContext } from '../navigation/lib/browser.mjs'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
-import { openThreadSection, shot } from './viewports.mjs'
+import { openThreadSection, shot, VIEWPORT_NAMES } from './viewports.mjs'
 
 /**
  * What reports into an agent DM, as the admin draws it
@@ -106,14 +106,15 @@ const openConversation = async ({ composer, goto, page, path, threadId }) => {
   const record = page.waitForResponse((response) =>
     new URL(response.url()).pathname === `/api/v1/agents/threads/${threadId}/conversation`
     && response.request().method() === 'GET', { timeout: 60_000 })
-  await goto(page, path)
-  await composer(page).waitFor({ timeout: 60_000 })
-  assert.equal((await record).status(), 200)
+  const [response] = await Promise.all([
+    record, goto(page, path).then(() => composer(page).waitFor({ timeout: 60_000 })),
+  ])
+  assert.equal(response.status(), 200)
   await waitForStackSettled(page)
 }
 
 // Each width moves different sources. The trigger editor still uses the third one.
-const widths = ['desktop', 'phone']
+const moveStart = { desktop: 0, tablet: 5, phone: 3 }
 
 /** The list of chats must stay independent when Ongoing expands. */
 const expandOngoing = async ({ chats, more, rows, seeded, snapshot }) => {
@@ -138,7 +139,8 @@ export const exerciseOngoing = async ({ fixture, gallery, goto, screenshots, see
   await setNavigationStyle('classic')
   await gallery.capture('ongoing-classic', async (page, viewport) => {
     await goto(page, `/channels/${fixture.dmRoom.id}`)
-    const list = page.getByTestId(viewport === 'desktop' ? 'agent-conversations-column' : 'agent-conversations-tab').last()
+    const listId = viewport === 'desktop' ? 'agent-conversations-column' : 'agent-conversations-tab'
+    const list = page.getByTestId(listId).last()
     const section = list.getByRole('region', { name: 'Ongoing' })
     const chats = list.getByRole('list', { name: 'Chats' }).getByTestId('agent-conversation-column-row')
     await list.getByTestId('agent-conversation-list-more').waitFor({ timeout: 60_000 })
@@ -159,7 +161,7 @@ export const exerciseOngoing = async ({ fixture, gallery, goto, screenshots, see
   })
 
   await setNavigationStyle('tree')
-  for (const viewport of widths) {
+  for (const viewport of VIEWPORT_NAMES) {
     const page = gallery.pages[viewport]
     await goto(page, '/channels')
     const branchId = `sidebar-agent-sessions-${fixture.agent.id}`
@@ -183,18 +185,26 @@ export const exerciseOngoing = async ({ fixture, gallery, goto, screenshots, see
 }
 
 export const exerciseMoveUpdates = async (flow) => {
-  for (const viewport of widths) {
-    const pair = viewport === 'desktop' ? flow.seeded.slice(0, 2) : flow.seeded.slice(3, 5)
-    await moveAtWidth(flow, viewport, pair)
+  for (const viewport of VIEWPORT_NAMES) {
+    const at = moveStart[viewport]
+    await moveAtWidth(flow, viewport, flow.seeded.slice(at, at + 2))
   }
 }
 
-const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken, screenshots }, viewport,
+const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken, prisma, screenshots }, viewport,
   [first, second]) => {
   const page = gallery.pages[viewport]
   const path = (id) => `/channels/${fixture.dmRoom.id}/threads/${id}`
   const open = ({ threadId }) => openConversation({ composer, goto, page, path: path(threadId), threadId })
   const snapshot = (step) => shot(page, screenshots, 'move-updates', `${viewport}-${step}`)
+
+  // A schedule reading this chat cannot follow a move. Exercise both the
+  // empty and nonempty receipt on a retry whose first response was lost.
+  const stays = viewport === 'desktop' ? null : await prisma.agentTrigger.create({ data: {
+    agentId: fixture.agent.id, type: 'scheduled', name: 'Morning recap', enabled: false,
+    config: { cron: '0 9 * * *', skipWhenEmpty: true, createdByUserId: fixture.owner.id },
+    targetChannelId: fixture.dmRoom.id, targetThreadId: first.threadId,
+  } })
 
   // Commit the first move on the real server, but lose its answer. Release the
   // request only after the pending state is captured, even on a slow worker.
@@ -220,6 +230,7 @@ const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken
     release()
     const failed = page.getByTestId('conversation-move-failed')
     await failed.waitFor({ timeout: 30_000 })
+    assert.match(await failed.innerText(), /We couldn’t confirm whether the updates moved\./)
     assert.equal(original.created, true)
     assert.equal(original.repeated, false)
     assert.deepEqual(original.moved.map((source) => source.id), [first.triggerId])
@@ -231,6 +242,8 @@ const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken
     assert.equal(retried.status(), 200)
     const receipt = (await retried.json()).data
     assert.equal(receipt.repeated, true)
+    assert.deepEqual(receipt.keptBehind.map(({ id, reason }) => [id, reason]),
+      stays ? [[stays.id, 'skip_when_empty']] : [])
     assert.equal(receipt.threadId, original.threadId)
     await page.waitForURL((url) => url.pathname === path(original.threadId))
   } finally {
@@ -241,19 +254,38 @@ const moveAtWidth = async ({ apiOk, composer, fixture, gallery, goto, ownerToken
   assert.equal(sent[0].to, 'new')
   assert.ok(sent[0].clientRequestId, 'the press names itself')
   assert.deepEqual(sent[1], sent[0], 'the retry repeats the press')
+  const receipts = await prisma.agentConversationMoveReceipt.findMany({
+    where: { userId: fixture.owner.id, key: `rest:${sent[0].clientRequestId}` }, select: { threadId: true },
+  })
+  assert.deepEqual(receipts, [{ threadId: original.threadId }])
   const moved = await apiOk(`/api/v1/workflows/triggers/${first.triggerId}`, ownerToken)
   assert.equal(moved.targetThreadId, original.threadId)
   const back = page.getByTestId('conversation-card').locator(`a[href="${path(first.threadId)}"]`)
   await back.waitFor({ timeout: 30_000 })
   await waitForStackSettled(page)
   await snapshot('opened')
-  assert.equal(await page.getByTestId('conversation-move-kept').count(), 0, 'nothing stayed behind')
+  const kept = page.getByTestId('conversation-move-kept')
+  if (stays) {
+    await settleCount(kept, 1, 'the first received result explains the partial move once')
+    assert.match(await kept.innerText(), /Morning recap: Stays in the old conversation/)
+    const unchanged = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: stays.id } })
+    assert.equal(unchanged.targetThreadId, first.threadId)
+    await kept.getByRole('button', { name: 'Dismiss' }).click()
+    await kept.waitFor({ state: 'detached' })
+  } else assert.equal(await kept.count(), 0, 'nothing stayed behind')
   await back.click()
   await page.waitForURL((url) => url.pathname === path(first.threadId))
   await page.getByText(`${first.title}: all clear.`, { exact: true }).last().waitFor()
   await waitForStackSettled(page)
   assert.equal(await moveOffered(page), false, 'the old conversation keeps history but no move')
   await snapshot('history')
+  if (stays) {
+    await page.goBack()
+    await page.waitForURL((url) => url.pathname === path(original.threadId))
+    await back.waitFor()
+    await waitForStackSettled(page)
+    assert.equal(await kept.count(), 0, 'Back never reopens the dismissed notice')
+  }
 
   // Refused: the updates moved elsewhere between reading the page and pressing.
   await open(second)
