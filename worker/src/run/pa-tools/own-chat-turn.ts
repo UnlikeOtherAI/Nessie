@@ -173,6 +173,32 @@ export type OwnChatTurn =
 
 const NOT_OWN: OwnChatTurn = { kind: 'not_own' }
 
+/** Startup and dispatch check the same receipt chain and every contributing message's authorship. */
+export const readOwnTurnMessages = async (
+  prisma: PrismaClient,
+  job: { id: string; threadId: string; messageId: string; batchMessageIds?: readonly string[] | undefined
+    resumedByUserId?: string | undefined },
+  agentId: string,
+  userId: string,
+) => {
+  const chain = await readTurnChain(prisma, job.id)
+  if (!turnLeadsToOwnMessage(chain, { userId, messageId: job.messageId, threadId: job.threadId,
+    agentId })) return null
+
+  const run = chain[0]!
+  // Everything the person put into this turn, on this run and every earlier run of it.
+  const runIds = chain.map((row) => row.id)
+  const steered = await Promise.all(runIds.map((runId) => steeredMessageIdsOfRun(prisma, runId)))
+  const messageIds = [...new Set([job.messageId, ...(job.batchMessageIds ?? []),
+    ...chain.flatMap((row) => row.drainedMessageIds), ...steered.flat()])]
+  const messages = await loadTurnMessages(prisma, messageIds)
+  if (!isPersonsOwnTurn({ actorId: userId, messageId: job.messageId, threadId: job.threadId,
+    batchMessageIds: messageIds, run, resumedByUserId: job.resumedByUserId ?? null, messages })) return null
+  if (messages.some(({ metadata }) => isJsonRecord(metadata) && 'clientsEmailRequest' in metadata)) return null
+
+  return { runIds, messageIds, chain }
+}
+
 /** Whether this run is `userId`'s own live chat turn, and what they put into it. */
 export const personsOwnChatTurn = async (
   context: BuiltinToolRuntimeContext,
@@ -196,20 +222,9 @@ export const personsOwnChatTurn = async (
     select: { triggerMessageId: true, replyRootMessageId: true, continuationOfRunId: true, restartOfRunId: true },
   })
   if (!run) return NOT_OWN
-  const chain = await readTurnChain(prisma, job.id)
-  if (!turnLeadsToOwnMessage(chain, { userId, messageId: job.messageId, threadId: job.threadId,
-    agentId: context.agentId })) return NOT_OWN
-
-  // Everything the person put into this turn, on this run and every earlier run of it.
-  const runIds = chain.map((row) => row.id)
-  const steered = await Promise.all(runIds.map((runId) => steeredMessageIdsOfRun(prisma, runId)))
-  const messageIds = [...new Set([job.messageId, ...(job.batchMessageIds ?? []),
-    ...chain.flatMap((row) => row.drainedMessageIds), ...steered.flat()])]
-  const messages = await loadTurnMessages(prisma, messageIds)
-  if (!isPersonsOwnTurn({ actorId: userId, messageId: job.messageId, threadId: job.threadId,
-    batchMessageIds: messageIds, run, resumedByUserId: job.resumedByUserId ?? null, messages })) return NOT_OWN
-  if (messages.some(({ metadata }) => isJsonRecord(metadata) && 'clientsEmailRequest' in metadata)) return NOT_OWN
-
+  const turn = await readOwnTurnMessages(prisma, job, context.agentId, userId)
+  if (!turn) return NOT_OWN
+  const { runIds, messageIds, chain } = turn
   const thoughtsTaken = await prisma.runSteeringInput.count({
     where: { runId: { in: runIds }, takenAt: { not: null } },
   })

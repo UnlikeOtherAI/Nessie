@@ -59,8 +59,7 @@ const schedulesOf = (entry: OrganisationCase): string => [
 ].join('\n')
 
 /** What each admitted call answers here: the catalogue for real, a listing as a fixture, anything else as a stub. */
-const answer = (catalog: ToolCatalog, entry: OrganisationCase, call: Call): string => {
-  if (call.name === TOOL_CATALOG_NAME) return catalog.execute(call.arguments).output
+const answer = (entry: OrganisationCase, call: Call): string => {
   if (call.name === 'agent_conversations_list') return CONVERSATIONS
   if (call.name === 'list_scheduled_tasks') return schedulesOf(entry)
   return `${call.name} was recorded by the evaluation and not run. Treat it as done and answer the person.`
@@ -88,10 +87,14 @@ export const evaluationDispatch = (catalog: ToolCatalog, entry: OrganisationCase
     executeAuthorized: async (name, args) => {
       const call = { name, arguments: args }
       calls.push(call)
+      if (name === TOOL_CATALOG_NAME) {
+        const { output, success } = catalog.execute(args)
+        return { inputSummary: name, output, success }
+      }
       if (name === 'agent_conversation_move' && entry.refusal) {
         return { inputSummary: name, output: entry.refusal, success: false }
       }
-      return { inputSummary: name, output: answer(catalog, entry, call), success: true }
+      return { inputSummary: name, output: answer(entry, call), success: true }
     },
     normalizeToolName: (name) => name,
   })

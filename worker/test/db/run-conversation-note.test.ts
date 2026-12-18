@@ -200,7 +200,7 @@ runDatabaseTest('the move is offered only on a turn its tool would admit', async
     await createSourceTrigger(prisma, seed, { name: 'Weekly review', reportThreadId: own.id,
       config: { cron: '0 9 * * 1', createdByUserId: seed.personId } })
     const message = await prisma.message.create({ data: { threadId: own.id, role: 'user', userId: seed.personId,
-      content: 'Hello' } })
+      content: 'Hello', metadata: { authorship: 'person' } } })
     const start = async (kind: string, parent?: string) => {
       const trigger = await prisma.agentTrigger.create({ data: {
         agentId: seed.agentId, type: 'manual', enabled: false, status: 'paused',
@@ -247,5 +247,7 @@ runDatabaseTest('the move is offered only on a turn its tool would admit', async
       assert.match(text, /Weekly review/, 'it still hears what reports here')
       assert.doesNotMatch(text, /agent_conversation_move/, JSON.stringify(refused))
     }
+    await prisma.message.update({ where: { id: message.id }, data: { metadata: {} } })
+    assert.doesNotMatch(await note({}), /agent_conversation_move/, 'a receipt alone does not establish authorship')
   })
 })

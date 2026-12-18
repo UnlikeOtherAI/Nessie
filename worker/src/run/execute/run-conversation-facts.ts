@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { AGENT_CONVERSATION_MOVE_TOOL_ID, type DisclosureViewer } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
-import { readTurnChain, turnLeadsToOwnMessage } from '../pa-tools/own-chat-turn.js'
+import { readOwnTurnMessages } from '../pa-tools/own-chat-turn.js'
 import { conversationPlaceFacts } from './run-conversation-note.js'
 import { ticketCardExchangeFacts } from './ticket-card-exchange-facts.js'
 import type { RunContext } from './types.js'
@@ -42,9 +42,10 @@ export const runConversationFacts = async (
     requesterUserId: liveRequester ? actor.actorId : null,
     readerUserId: viewer.kind === 'user' ? viewer.userId : null,
     hasMoveTool: own && mayMove && selected && resolvedToolIds.has(AGENT_CONVERSATION_MOVE_TOOL_ID),
-    ownsTurn: async () => turnLeadsToOwnMessage(await readTurnChain(prisma, context.run.id), {
-      userId: actor.actorId, messageId: payload.messageId, threadId: context.run.threadId, agentId: context.agent.id,
-    }),
+    ownsTurn: async () => Boolean(await readOwnTurnMessages(prisma, {
+      id: context.run.id, threadId: context.run.threadId, messageId: payload.messageId,
+      batchMessageIds: payload.batchMessageIds, resumedByUserId: payload.resumedByUserId,
+    }, context.agent.id, actor.actorId)),
     run: { isHandoffTurn, clientsReply: admission.clientsReply, confined: admission.confined },
   })
   const card = await ticketCardExchangeFacts(prisma, context, {

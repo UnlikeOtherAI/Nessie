@@ -36,7 +36,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
           cron: {
             type: 'string',
             description:
-              '5-field cron.',
+              '5-field cron. For a frequency without specific days or times, choose reasonable ones and say when.',
           },
           every_minutes: {
             type: 'integer',
@@ -52,7 +52,8 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
       target: {
         type: 'string',
         description:
-          'Channel ID or project/channel slug. Default here; resolve names with channel_find.',
+          'Omit in this chat, including for reminders to the requester. Only for another room, pass its '
+          + 'channel ID or project/channel slug from channel_find.',
       },
       name: {
         type: 'string',

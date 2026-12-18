@@ -61,6 +61,8 @@ test('a refused move is a failed call even when the operation is active', async 
   const result = await dispatch.executeTool('agent_conversation_move', { to: 'new' }, 'move')
   assert.equal(result.success, false)
   assert.equal(result.output, entry.refusal)
+  const rejected = await dispatch.executeTool('tool_catalog', { action: 'load', operationIds: ['unknown'] }, 'list')
+  assert.equal(rejected.success, false, 'the judge sees rejected catalogue operations as failures')
 })
 
 test('the grade reads every call of the turn, by its structured arguments', () => {
