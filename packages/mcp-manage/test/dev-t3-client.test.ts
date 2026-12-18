@@ -124,9 +124,26 @@ test('ticket coordination queues guidance and answers only the addressed user-in
 })
 
 test('T3 group discovery gives a typed refusal on older servers', async () => {
-  const client = new DevT3Client(async () => { throw new Error('unexpected call') }, async () => {},
+  const client = new DevT3Client(async tool => {
+    assert.equal(tool, 't3_environment_read')
+    return { isError: false, content: [], structuredContent: {
+      environmentId: 'env', label: 'Old computer', serverVersion: '0.1.15',
+    } }
+  }, async () => {},
     async () => [{ name: 't3_thread_organize' }])
   await assert.rejects(client.prepareOrganize({ action: 'ungroup' }), { code: 'groups_unsupported' })
+})
+
+test('T3 Connect distinguishes disabled groups from a connection without organization access', async () => {
+  const client = (tools: { name: string }[]) => new DevT3Client(async tool => {
+    assert.equal(tool, 't3_environment_read')
+    return { isError: false, content: [], structuredContent: {
+      environmentId: 'env', label: 'Computer', serverVersion: '0.1.16',
+    } }
+  }, async () => {}, async () => tools)
+  await assert.rejects(client([{ name: 't3_thread_organize' }]).prepareOrganize({ action: 'ungroup' }),
+    { code: 'groups_disabled' })
+  await assert.rejects(client([]).prepareOrganize({ action: 'ungroup' }), { code: 'access_too_low' })
 })
 
 test('a group move clears the old group then assigns the exact T3 group', async () => {

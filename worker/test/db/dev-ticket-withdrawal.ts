@@ -158,5 +158,5 @@ export async function checkWithdrawnLaunch(parent: ReturnType<typeof ticketWorkT
     assert.deepEqual(actions, lost ? ['t3_thread_launch', 't3_thread_list', 't3_thread_read', 't3_thread_interrupt',
       't3_thread_organize', 't3_thread_read'] : ['t3_thread_launch'])
   }
-  assert.equal(launches, 4)
+  assert.equal(launches, 5)
 }
