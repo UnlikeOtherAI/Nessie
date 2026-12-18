@@ -75,6 +75,7 @@ export const openGallery = async (browser, { screenshots, token }) => {
         await each(entry.page.page, entry.name)
         await entry.page.page.screenshot({ path: resolve(directory, `${entry.name}.png`) })
       }
+      console.log(`[agent-conversations] captured ${caseName} at all three widths`)
     },
   }
 }
@@ -84,4 +85,5 @@ export const shot = async (page, screenshots, caseName, step) => {
   const directory = resolve(screenshots, caseName)
   await mkdir(directory, { recursive: true })
   await page.screenshot({ path: resolve(directory, `${step}.png`) })
+  console.log(`[agent-conversations] captured ${caseName}/${step}`)
 }

@@ -178,7 +178,11 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     if (path.endsWith('/heartbeat') || path.endsWith('/read') || path.endsWith('/clear')) return json({})
     if (path.endsWith('/avatar')) return route.fulfill({ status: 204 })
     const shell = shellRead(path)
-    if (shell !== undefined) return json(shell)
+    if (shell !== undefined) {
+      if (route.request().method() === 'GET') return json(shell)
+      if (onUnhandled) return onUnhandled(route)
+      return route.fulfill({ status: 405, headers: { Allow: 'GET' } })
+    }
     if (onUnhandled) return onUnhandled(route)
     return json([])
   }

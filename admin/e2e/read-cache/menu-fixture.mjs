@@ -20,13 +20,14 @@ const projects = Array.from({ length: 31 }, (_, index) => ({
 /** Real components, synthetic HTTP data, with explicit held-response boundaries. */
 export const menuSavedReadFixture = () => {
   const unexpected = []
-  const source = channelMenuFixture({ onUnhandled: (route) => {
+  const onUnhandled = (route) => {
     const request = route.request()
     const key = `${request.method()} ${new URL(request.url()).pathname}`
     unexpected.push(key)
     console.error('Unexpected saved-read fixture route', key)
     return route.fulfill({ status: 501, json: { error: { code: 'UNEXPECTED_FIXTURE_ROUTE', message: key } } })
-  } })
+  }
+  const source = channelMenuFixture({ onUnhandled })
   source.release()
   let barrier = null
   let release
@@ -66,6 +67,42 @@ export const menuSavedReadFixture = () => {
     const url = new URL(route.request().url())
     const path = url.pathname
     calls.push(path)
+    const json = (data) => route.fulfill({ json: { data } })
+    const method = route.request().method()
+    // Writes must have an explicit contract. Never let one fall through to a
+    // matching read in this fixture, the channel menu or the shared app shell.
+    if (method === 'POST' && (path === '/api/v1/identity/presence/heartbeat'
+      || path === '/api/v1/identity/push-surfaces/heartbeat')) return json({ ok: true })
+    // /channels opens General. It can acknowledge that feed, never mark a
+    // different thread, a reply or an unread message in this scenario.
+    if (method === 'POST' && path === `/api/v1/messaging/threads/${channels[0].defaultThreadId}/read`) {
+      const body = route.request().postDataJSON()
+      if (body && Object.keys(body).every((key) => key === 'preserveUnreadMarks' && body[key] === true)) {
+        return json({ ok: true })
+      }
+      return onUnhandled(route)
+    }
+    if (path === `/api/v1/messaging/dm/${sidebar.personId}` && method === 'POST') {
+      return json(ChannelRecordSchema.parse(navigationChannels.find((channel) => channel.id === sidebar.personDmId)))
+    }
+    if (path === `/api/v1/tasks/${task.id}/transition` && method === 'POST') {
+      pending.push(path)
+      if (transitionBarrier) await transitionBarrier
+      return route.fulfill({ status: 503,
+        json: { error: { code: 'TRANSITION_REJECTED', message: 'Transition rejected' } } })
+    }
+    if (path === `/api/v1/tasks/${task.id}` && method === 'PATCH') {
+      const patch = route.request().postDataJSON()
+      if (Object.keys(patch).length !== 1 || typeof patch.title !== 'string') {
+        unexpected.push(`PATCH ${path} unsupported payload`)
+        return route.fulfill({ status: 501, json: { error: { code: 'UNEXPECTED_FIXTURE_PATCH' } } })
+      }
+      if (patchBarrier) await patchBarrier
+      detailTitle = patch.title
+      detailRevision += 1
+      return json(currentTask())
+    }
+    if (method !== 'GET') return onUnhandled(route)
     if (user && path === '/api/auth/me') return route.fulfill({ json: { data: {
       auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
       context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.project, teamId: ids.team },
@@ -80,26 +117,20 @@ export const menuSavedReadFixture = () => {
     if (barrier && !startup && (!summariesOnly || path.endsWith('/conversation-summaries'))) {
       pending.push(path); await barrier
     }
-    const json = (data) => route.fulfill({ json: { data } })
-    if (path === '/api/v1/tasks/shared-boards' && route.request().method() === 'GET') return json([])
-    if (route.request().method() === 'GET') {
-      if (path === `/api/v1/tasks/${task.id}/live-verification`) return json(null)
-      if (path === `/api/v1/tasks/${task.id}/evals`) {
-        return json(TaskEvalsRecordSchema.parse({ taskId: task.id, evals: [], progress: null }))
-      }
-      if (path === `/api/v1/knowledge/tasks/${task.id}/links`) return json([])
-      if (path === '/api/v1/messaging/related' && url.searchParams.get('id') === task.id) {
-        const group = url.searchParams.get('links')
-        return json(EntityRelatedResponseSchema.parse({
-          seed: { kind: url.searchParams.get('kind'), id: task.id },
-          groups: [{ group, state: 'empty', labelKey: `groups.${group}` }],
-        }))
-      }
+    if (path === '/api/v1/tasks/shared-boards') return json([])
+    if (path === `/api/v1/tasks/${task.id}/live-verification`) return json(null)
+    if (path === `/api/v1/tasks/${task.id}/evals`) {
+      return json(TaskEvalsRecordSchema.parse({ taskId: task.id, evals: [], progress: null }))
+    }
+    if (path === `/api/v1/knowledge/tasks/${task.id}/links`) return json([])
+    if (path === '/api/v1/messaging/related' && url.searchParams.get('id') === task.id) {
+      const group = url.searchParams.get('links')
+      return json(EntityRelatedResponseSchema.parse({
+        seed: { kind: url.searchParams.get('kind'), id: task.id },
+        groups: [{ group, state: 'empty', labelKey: `groups.${group}` }],
+      }))
     }
     if (path === '/api/v1/messaging/favorites') return json(favorites)
-    if (path === `/api/v1/messaging/dm/${sidebar.personId}` && route.request().method() === 'POST') {
-      return json(ChannelRecordSchema.parse(navigationChannels.find((channel) => channel.id === sidebar.personDmId)))
-    }
     if (path === '/api/v1/identity/users' && userStatus !== 200) return route.fulfill({ status: userStatus,
       json: { error: { code: 'FORBIDDEN', message: 'Directory access refused' } } })
     for (const channel of navigationChannels) {
@@ -177,24 +208,7 @@ export const menuSavedReadFixture = () => {
         json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
       return json({ tasks: [currentTask()], truncated: false, epics: [epic] })
     }
-    if (path === `/api/v1/tasks/${task.id}/transition` && route.request().method() === 'POST') {
-      pending.push(path)
-      if (transitionBarrier) await transitionBarrier
-      return route.fulfill({ status: 503,
-        json: { error: { code: 'TRANSITION_REJECTED', message: 'Transition rejected' } } })
-    }
-    if (path === `/api/v1/tasks/${task.id}` && route.request().method() === 'PATCH') {
-      const patch = route.request().postDataJSON()
-      if (Object.keys(patch).length !== 1 || typeof patch.title !== 'string') {
-        unexpected.push(`PATCH ${path} unsupported payload`)
-        return route.fulfill({ status: 501, json: { error: { code: 'UNEXPECTED_FIXTURE_PATCH' } } })
-      }
-      if (patchBarrier) await patchBarrier
-      detailTitle = patch.title
-      detailRevision += 1
-      return json(currentTask())
-    }
-    if (path === `/api/v1/tasks/${task.id}` && route.request().method() === 'GET') return json({ ...currentTask(),
+    if (path === `/api/v1/tasks/${task.id}`) return json({ ...currentTask(),
       boardPlacement: { boardId: board.id, columnId: board.columns[0].id, position: 0 }, parent: null, progress: null })
     if (path === `/api/v1/tasks/${task.id}/work`) return json(TaskTicketWorkRecordSchema.parse({
       records: [], lastSkip: null, history: [], viewerCanEditBoard: true,

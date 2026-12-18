@@ -9,10 +9,33 @@ import { agents, assistantThreadId, channelMenuFixture, conversation, emptyAssis
 const output = process.env.CHANNEL_MENU_EVIDENCE_DIR
   ?? resolve(REPO_ROOT, 'e2e/screenshots/channel-menu-loading')
 const results = []
+// Vite can reload its first signed-in Channels page when it discovers a lazy
+// dependency. Compile that page in a separate context before measuring cold
+// reads. Nothing from this visit is saved into either reader's browser.
+const warmChannels = async (browser) => {
+  const fixture = channelMenuFixture()
+  fixture.release()
+  fixture.releaseAvailability()
+  const context = await openViewportContext(browser, {
+    name: 'desktop', route: fixture.respond, token: 'channel-menu-fixture',
+  })
+  try {
+    const { page, errors } = await context.newPage()
+    await page.routeWebSocket('**/api/v1/messaging/activity*', (ws) => ws.onMessage(() => {}))
+    await page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
+    await page.getByText('General saved message', { exact: true }).last().waitFor()
+    // Only this throwaway context has every HTTP request released and the
+    // activity socket stubbed. The measured contexts deliberately hold reads.
+    await page.waitForLoadState('networkidle')
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   await mkdir(output, { recursive: true })
+  await warmChannels(browser)
   for (const name of ['desktop', 'phone']) {
     const fixture = channelMenuFixture({ includeEmptyAssistant: true })
     const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'channel-menu-fixture' })
@@ -62,7 +85,9 @@ try {
         // recovery must not let a background refresh remove a later button.
         for (const [index, branch] of branches.entries()) {
           const retry = branch.getByRole('button', { name: 'Try again', exact: true })
-          await retry.scrollIntoViewIfNeeded()
+          // Keep this agent unavailable while the preceding branch expands
+          // and moves the button. Let Playwright check the real hit target.
+          await retry.click({ trial: true })
           const id = agents[index].id
           fixture.recover(id)
           const responseFor = (half) => page.waitForResponse((response) => {
