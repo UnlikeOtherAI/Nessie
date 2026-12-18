@@ -80,7 +80,7 @@ test('what the person said about how to answer them comes first, in full, and as
 test('many wishes leave room for the rest, and take what is left at the end', () => {
   const wishes = (length: number, text: string) => Array.from({ length }, (_, index) =>
     ({ id: `w${index}`, reference: `[memory w${index}]`, text: `${index}. ${text}` }))
-  const { preferences: _none, ...rest } = section()
+  const rest = section()
   const long = packMemorySection({ ...rest, budgetTokens: 480, preferences: wishes(12, 'ž'.repeat(190)) })
   assert.deepEqual(long.selected.preferences?.slice(0, LEADING_PREFERENCES).map(({ id }) => id), ['w0', 'w1', 'w2', 'w3', 'w4'])
   assert.ok(long.selected.preferences!.length < 12)

@@ -23,9 +23,9 @@ export const SAME_SUBJECT_SQL = (table: string, subject: string): string => `(${
   OR ${table}.audience_type = 'user' OR ${table}.metadata->>'memory_origin' = 'agent_memory_save'
   OR COALESCE(${table}.metadata->>'subject_user_id', '') = ${subject}::text)`
 
-/** What a person told one agent is that agent's to follow, and it is read back through the conversation it was said in. */
-export const TOLD_HERE_SQL = (table: string, agent: string, channel: string): string => `(${table}.audience_type <> 'user'
-  OR ${table}.metadata->>'memory_origin' IS DISTINCT FROM 'agent_memory_save'
+/** What a person told one agent is that agent's to follow, and is read back through the conversation it was said in. */
+export const TOLD_HERE_SQL = (table: string, agent: string, channel: string): string => `(
+  ${table}.audience_type <> 'user' OR ${table}.metadata->>'memory_origin' IS DISTINCT FROM 'agent_memory_save'
   OR (${table}.metadata->>'source_channel_id' = ${channel}::text
     AND EXISTS (SELECT 1 FROM runs saving_run WHERE saving_run.id::text = ${table}.metadata->>'source_run_id'
       AND saving_run.agent_id::text = ${agent}::text)))`
