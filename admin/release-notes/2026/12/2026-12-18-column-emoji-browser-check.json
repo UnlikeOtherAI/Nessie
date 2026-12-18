@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Restore the phone browser check for board column emoji",
+  "changes": [
+    "The browser test verifies column emoji edits on desktop and in the compact phone layout."
+  ]
+}
