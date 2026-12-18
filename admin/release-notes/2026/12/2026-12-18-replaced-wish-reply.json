@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Agents finish their reply after you change your mind",
+  "changes": [
+    "Tell an agent that you now want something else, such as longer answers again, and it replaces the old wish and finishes its reply. Until now that reply could stop with an error.",
+    "What an agent saved for you in a direct message now shows under its Memories, where you can correct or forget it."
+  ]
+}
