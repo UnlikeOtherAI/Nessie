@@ -27,6 +27,7 @@ import {
   getNativeWebviewFrameInsets, isAuthGateRoute, isFullScreenTaskRoute,
   shouldShowNativeScreenBar, shouldShowNativePhoneCreationControl, type LastKnownScreen,
 } from '../lib/native-shell-layout'
+import { hasAndroidPages } from './AndroidPages'
 import { AndroidTabletTabBar } from './AndroidTabletTabBar'
 import { DUO_TAB_RAIL_GAP, DUO_TAB_RAIL_WIDTH, DuoNativeTabRail } from './DuoNativeTabRail'
 import { IpadNativeChrome } from './IpadNativeChrome'
@@ -313,7 +314,7 @@ export const NativeShellFrame = ({
       {/* After the WebView layer, not before it: the dock floats over a frame
           that now reaches the bottom of the window, and a later sibling is
           what puts it there on Android without relying on `zIndex` alone. */}
-      {showBar && IS_ANDROID && !tablet ? (
+      {showBar && IS_ANDROID && !tabsOnSide && !androidKeyboardOpen && (!tablet || hostedHidden) ? (
         <AndroidTabletTabBar
           tabs={navigationTabs}
           navigationState={navigationState}
@@ -322,7 +323,7 @@ export const NativeShellFrame = ({
           badgeCounts={attentionBadges}
           blurTarget={blurTargetRef}
           activeTintColor={accent}
-          bottom={insets.bottom + androidDockGeometry(androidLandscape).bottomGap}
+          bottom={insets.bottom + (hasAndroidPages ? 0 : androidDockGeometry(androidLandscape).bottomGap)}
           dark={isDark(ipadChromeSurface)}
           inactiveTintColor={inactive}
           landscape={androidLandscape}

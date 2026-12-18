@@ -54,7 +54,7 @@ internal fun ChannelsPage(session: PageSession) {
     // the navigation handler from the launch menu to this owner.
     val presented = LocalPagePresented.current
     LaunchedEffect(data, presented, ChannelsLaunchCache.queued, actions.busy) {
-        if (data != null && presented && actions.busy == null) {
+        if (session.uri.path == "/channels" && data != null && presented && actions.busy == null) {
             ChannelsLaunchCache.take(session.route, data)?.let(::open)
         }
     }

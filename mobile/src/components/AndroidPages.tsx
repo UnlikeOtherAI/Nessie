@@ -1,7 +1,7 @@
 import { requireNativeViewManager, requireOptionalNativeModule } from 'expo-modules-core'
-import { Platform, StyleSheet } from 'react-native'
+import { Platform, StyleSheet, useWindowDimensions } from 'react-native'
 import type { NativeChatAction, NativeChatViewProps } from '../../modules/nessie-chat'
-import type { AndroidAdmissions } from '../lib/android-pages'
+import { type AndroidAdmissions, androidPageColumns } from '../lib/android-pages'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
 import { nativeChatApiOrigin } from '../lib/native-chat-origin'
 import { runPageConsent } from '../lib/android-consent'
@@ -46,10 +46,11 @@ type Column = {
 }
 
 /** The hosted list keeps its command handlers. Its native sibling draws only the current revision. */
-export function AndroidPageLayers({ page, palette, tablet, columns, hidden, painted, admissions, send, onReady }: {
+export function AndroidPageLayers({ page, palette, tablet, listRight, columns, hidden, painted, admissions, send, onReady }: {
   page?: Parameters<AndroidAdmissions['admits']>[0]
   palette: Record<string, string>
   tablet: boolean
+  listRight?: number
   columns: Column[]
   hidden: boolean
   painted: string | null
@@ -57,20 +58,23 @@ export function AndroidPageLayers({ page, palette, tablet, columns, hidden, pain
   send: NativeChatViewProps['onAction']
   onReady: (event: NativeChatAction) => void
 }) {
+  const { width } = useWindowDimensions()
   const current = columns.filter(column => admissions.matches(column))
-  const list = tablet ? current.find(column => column.kind === 'menu' && column.bounds.left < 2) : undefined
+  const list = tablet ? current.find(column => column.kind === 'menu') : undefined
   const visible = !hidden && page?.owner === painted
-  const left = list ? list.bounds.left + list.bounds.width : 0
-  const regions = page ? (list ? [list] : []) : current
+  const { menuWidth: left, channelsWidth } = androidPageColumns(page?.path, tablet ? width : 0, listRight, list?.bounds)
+  const regions = page ? (visible && left && list ? [list] : []) : current
   return <>
     {!hidden && regions.map(column => {
       const owner = column.kind + '/' + column.owner
+      const bounds = page ? { left: 0, top: 0, bottom: Number(palette.clearance) || 0, width: left } : column.bounds
       return <AndroidPage key={owner} owner={owner} column={column.json} palette={palette}
-        style={{ position: 'absolute', ...column.bounds }} onAction={({ nativeEvent }) => {
+        style={{ position: 'absolute', ...bounds }} onAction={({ nativeEvent }) => {
           if (nativeEvent.owner === owner && admissions.matches(column)) send({ nativeEvent })
         }} />
     })}
-    {page && <AndroidPage key={page.owner} owner={page.owner} palette={palette} presented={visible}
+    {page && <AndroidPage key={page.owner} owner={page.owner} presented={visible}
+      palette={{ ...palette, channelsWidth: String(channelsWidth) }}
       style={[StyleSheet.absoluteFill, { left, opacity: visible ? 1 : 0 }]}
       importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
       accessibilityElementsHidden={!visible} pointerEvents={visible ? 'auto' : 'none'} onAction={event => {

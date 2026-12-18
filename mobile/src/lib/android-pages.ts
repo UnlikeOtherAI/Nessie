@@ -28,6 +28,22 @@ export function androidPageTab(
   return next === -1 ? index : next
 }
 
+// A hosted menu starts after the web rail. A native detail uses the bottom
+// navigation instead, so the list can occupy that rail's share of the width.
+export function androidPageColumns(
+  address: string | undefined, available: number, listRight?: number, menu?: { left: number; width: number },
+) {
+  const single = { channelsWidth: 0, menuWidth: 0 }
+  if (!address || available < 720) return single
+  const path = address.split('?')[0].replace(/\/$/, '')
+  const clamp = (width: number) => Math.round(Math.min(available * 0.4, Math.max(280, width)))
+  if (path.startsWith('/channels/') || ['/threads', '/alerts', '/unread-messages'].includes(path)) {
+    return { ...single, channelsWidth: clamp(listRight || available / 3) }
+  }
+  if (path === '/channels' || !menu || menu.width <= 0) return single
+  return { ...single, menuWidth: clamp(menu.left + menu.width) }
+}
+
 type Target = { kind: string; key: string; address: string; generation: string }
 type Owner = { owner: string; routeKey?: string; path: string; generation: string; sheetFor?: string }
 

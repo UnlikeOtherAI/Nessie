@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import android.content.Context
 import android.view.ViewGroup
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -18,6 +19,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
+import works.nessie.ui.NessieTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
@@ -93,7 +95,8 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                 // The dock is removed for the keyboard. Consume the complete
                 // keyboard inset before the shell's navigation-bar allowance.
                 val keyboard = if (column == null) Modifier.imePadding() else Modifier
-                Box(Modifier.fillMaxSize().then(keyboard).consumeWindowInsets(WindowInsets.systemBars)
+                Box(Modifier.fillMaxSize().background(NessieTheme.palette.surface)
+                    .then(keyboard).consumeWindowInsets(WindowInsets.systemBars)
                     .padding(bottom = (if (column == null) palette["clearance"]?.toFloatOrNull() ?: 0f else 0f).dp)) {
                     val snapshot = remember(column) { column?.let { runCatching { JSONObject(it) }.getOrNull() } }
                     if (snapshot != null) {

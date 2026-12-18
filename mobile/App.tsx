@@ -40,7 +40,7 @@ import {
 } from './src/components/native-shell-presentation'
 import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
 import { nativeTeamPickerAvailable, useNativeTeamPicker } from './src/components/NativeTeamPicker'
-import { androidDockGeometry } from './src/lib/android-tablet-dock'
+import { androidComposeClearance } from './src/lib/android-tablet-dock'
 import {
   chatApiOrigin, chatPreviewEnabled, nativeChatCapabilities, sendNativeStack, useNativeChatPreview,
 } from './src/components/NativeChatPreview'
@@ -791,7 +791,7 @@ const Shell = (): React.JSX.Element => {
       ) : undefined}
       renderNativeHome={showAndroidLaunch ? theme => (
         <AndroidPage owner="" palette={nativeChatPalette(theme,
-          display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance, nativeLocale)}
+          androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale)}
           onAction={({ nativeEvent }) => {
             if (nativeEvent.id === 'ready') setMenuPainted(true)
             if (nativeEvent.id === 'wake-web') { launchChoice.current = undefined; wakeWebView() }
@@ -818,7 +818,7 @@ const Shell = (): React.JSX.Element => {
       creationOverlayOpen={nativeMoreOpen || teamPicker.open || chatPreview.overlayOpen}
       renderNativeChat={(theme, stack, header) => chatPreview.render(
         display.keyboardOpen || display.androidKeyboardOpen ? 0 : Platform.OS === 'android'
-          ? display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance
+          ? androidComposeClearance(display.insets.bottom, sideTabs)
           : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header,
       )}
       renderNativeSheets={chatPreview.renderSheets}

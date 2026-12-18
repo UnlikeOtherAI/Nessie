@@ -5,7 +5,7 @@ import { Image, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View
 
 import { compactNativeTabNavigationState, NATIVE_MORE_TAB_INDEX } from '../lib/compact-native-tab-navigation'
 import type { NativeTabNavigationState } from '../lib/native-shell-layout'
-import { androidDockGeometry } from '../lib/android-tablet-dock'
+import { ANDROID_COMPOSE_DOCK_HEIGHT, androidDockGeometry } from '../lib/android-tablet-dock'
 import { withOpacity } from '../lib/ipad-native-chrome'
 import type { NativeAttentionBadges } from '../lib/native-shell-layout'
 import { nativeTabTitles, TABS, type TabDef } from '../lib/tabs'
@@ -69,7 +69,7 @@ export const AndroidTabletTabBar = ({
     const model = compact ?? navigationState
     return <AndroidPage owner="dock" column={JSON.stringify({ model })}
       palette={{ rail: surfaceColor, railInk: inactiveTintColor, accent: activeTintColor, onAccent: onAccentColor }}
-      style={{ position: 'absolute', left: 0, right: 0, bottom, height: 65 }}
+      style={{ position: 'absolute', left: 0, right: 0, bottom, height: ANDROID_COMPOSE_DOCK_HEIGHT }}
       onAction={({ nativeEvent }) => {
         const next = model.routes.findIndex(route => route.key === nativeEvent.value)
         if (nativeEvent.id === 'select' && next >= 0) select(next)

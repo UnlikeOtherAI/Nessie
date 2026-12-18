@@ -2,8 +2,22 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { AndroidAdmissions, androidLaunchTimeout, androidPageTab, isAndroidPage, isComposePage, launchDestination, launchPaths } from './android-pages'
+import {
+  AndroidAdmissions, androidLaunchTimeout, androidPageColumns, androidPageTab,
+  isAndroidPage, isComposePage, launchDestination, launchPaths,
+} from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
+
+test('tablet navigation replaces the hosted rail and keeps the directory out of its own detail', () => {
+  const menu = { left: 65, width: 260 }
+  const single = { channelsWidth: 0, menuWidth: 0 }
+  assert.deepEqual(androidPageColumns('/channels/room', 405, 325, menu), single)
+  assert.deepEqual(androidPageColumns('/channels/?team=one', 1280, 325, menu), single)
+  assert.deepEqual(androidPageColumns(undefined, 1280, 325, menu), single)
+  assert.deepEqual(androidPageColumns('/channels/room', 1280, 325, menu), { channelsWidth: 325, menuWidth: 0 })
+  assert.deepEqual(androidPageColumns('/comms/inbox', 1280, undefined, menu), { channelsWidth: 0, menuWidth: 325 })
+  assert.equal(androidPageColumns('/threads', 800, 630).channelsWidth, 320)
+})
 
 test('Compose follows the owning tab even if a delayed screen message still names Channels', () => {
   const tabs = [{ key: 'comms' }, { key: 'channels' }, { key: 'dev' }]

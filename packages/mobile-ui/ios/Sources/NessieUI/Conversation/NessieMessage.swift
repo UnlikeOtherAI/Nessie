@@ -46,11 +46,12 @@ public struct NessieReactionChip: View {
       .overlay {
         if reaction.isMine { Capsule().strokeBorder(palette.link, lineWidth: NessieSize.borderWidth) }
       }
-      .frame(minHeight: NessieSize.controlCompact)
+      .frame(minHeight: NessieSize.controlRegular)
       .contentShape(Rectangle())
     }
     .buttonStyle(.nessieFade)
     .disabled(isDisabled)
+    .opacity(isDisabled ? NessieOpacity.disabled : 1)
     .accessibilityLabel(label ?? "\(reaction.emoji) \(reaction.count)")
     .accessibilityAddTraits(reaction.isMine ? [.isSelected] : [])
   }
@@ -109,21 +110,33 @@ public struct NessieMessageRow<Content: View>: View {
     self.content = content()
   }
 
-  private var authorName: some View {
-    Text(author).nessieText(.labelStrong, .ink).lineLimit(1)
+  @ViewBuilder private var authorName: some View {
+    let name = Text(author).nessieText(.labelStrong, .ink).fixedSize(horizontal: false, vertical: true)
+    if let onAuthor {
+      Button(action: onAuthor) { name }.buttonStyle(.nessieFade)
+    } else {
+      name
+    }
+  }
+
+  private var metadata: some View {
+    HStack(alignment: .firstTextBaseline, spacing: NessieSpace.s6) {
+      if let tag, !tag.isEmpty { NessiePill(tag, outlined: true) }
+      Text(time).nessieText(.caption, .inkSubtle)
+      if let note, !note.isEmpty { Text(note).nessieText(.caption, .inkSubtle) }
+    }
   }
 
   private var header: some View {
-    HStack(alignment: .firstTextBaseline, spacing: NessieSpace.s6) {
-      if let onAuthor {
-        Button(action: onAuthor) { authorName }.buttonStyle(.nessieFade)
-      } else {
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .firstTextBaseline, spacing: NessieSpace.s6) {
         authorName
+        metadata
       }
-      if let tag, !tag.isEmpty { NessiePill(tag, outlined: true) }
-      Text(time).nessieText(.caption, .inkSubtle).lineLimit(1)
-      if let note, !note.isEmpty { Text(note).nessieText(.caption, .inkSubtle).lineLimit(1) }
-      Spacer(minLength: NessieSpace.s0)
+      VStack(alignment: .leading, spacing: NessieSpace.s2) {
+        authorName
+        metadata
+      }
     }
   }
 
@@ -256,7 +269,7 @@ public struct NessieReplySummary: View {
         if let detail, !detail.isEmpty { Text(detail).nessieText(.caption, .inkSubtle).lineLimit(1) }
         Spacer(minLength: NessieSpace.s0)
       }
-      .frame(minHeight: NessieSize.controlCompact)
+      .frame(minHeight: NessieSize.controlRegular)
       .contentShape(Rectangle())
     }
     .buttonStyle(.nessieFade)

@@ -7,6 +7,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -15,10 +16,6 @@ import works.nessie.ui.*
 
 @Composable
 internal fun AndroidDestination(session: PageSession) {
-    val parts = session.uri.pathSegments
-    val root = parts.firstOrNull()
-    val area = parts.getOrNull(1)
-    val child = parts.getOrNull(2)
     val wrongTeam = listOf("team", "teamId").any { key ->
         session.uri.getQueryParameters(key).any { it.isNotEmpty() && it != session.route.team }
     }
@@ -28,6 +25,19 @@ internal fun AndroidDestination(session: PageSession) {
         }) { PageButton(session.copy("Switch team")) { session.emit("team-picker") } }
         return
     }
+    val channelsWidth = LocalPagePalette.current["channelsWidth"]?.toFloatOrNull() ?: 0f
+    Row(Modifier.fillMaxSize()) {
+        if (channelsWidth > 0f) Box(Modifier.width(channelsWidth.dp)) { ChannelsPage(session) }
+        Box(Modifier.weight(1f)) { PageContent(session) }
+    }
+}
+
+@Composable
+private fun PageContent(session: PageSession) {
+    val parts = session.uri.pathSegments
+    val root = parts.firstOrNull()
+    val area = parts.getOrNull(1)
+    val child = parts.getOrNull(2)
     // AndroidAdmissions has already validated the complete address against the shared registry.
     when {
         root == "account-menu" -> AccountPage(session)
