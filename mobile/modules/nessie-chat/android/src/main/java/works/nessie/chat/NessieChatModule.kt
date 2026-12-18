@@ -37,13 +37,20 @@ class NessieChatModule : Module() {
     private val grants = mutableMapOf<String, Grant>()
     // Only a route identity is observable. The credential never becomes Compose state.
     internal val routes = MutableStateFlow<Map<String, PageRoute>>(emptyMap())
+    internal val dictation = PageDictation { id, command ->
+        sendEvent("onDictation", mapOf("id" to id, "command" to command))
+    }
     private val client by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
     private val streaming by lazy { client.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build() }
     private val context get() = requireNotNull(appContext.reactContext)
 
     override fun definition() = ModuleDefinition {
         Name("NessieAndroidChat")
-        Events("onChatStream")
+        Events("onChatStream", "onDictation")
+        Constant("dictationVersion") { 1 }
+        Function("dictationConnected") { connected: Boolean -> dictation.connect(connected) }
+        Function("dictationReply") { id: String, json: String -> dictation.reply(id, json) }
+        Function("dictationEvent") { json: String -> dictation.event(json) }
         Function("admit") { data: Map<String, String>, origin: String ->
             val url = origin.toHttpUrl()
             require(url.encodedPath == "/" && url.query == null && url.fragment == null
@@ -62,12 +69,14 @@ class NessieChatModule : Module() {
                 val previous = routes.value[owner]
                 val revision = (previous?.revision ?: 0) + if (existing?.token == token) 0 else 1
                 if (existing != null) existing.token = token
-                routes.value += owner to PageRoute(owner, data.getValue("path"), data.getValue("teamId"),
+                val route = PageRoute(owner, data.getValue("path"), data.getValue("teamId"),
                     data.getValue("userId"), data.getValue("organizationId"), revision, data.getValue("generation"),
                     origin, data["messageLinkEntry"].orEmpty(),
                     runCatching { JSONArray(data["teams"] ?: "[]").rows() }.getOrDefault(emptyList()),
                     data["sections"]?.let { runCatching { JSONObject(it) }.getOrNull() }
                         ?.takeIf { it.id == data["path"] }, previous?.accounts.orEmpty())
+                ChannelsLaunchCache.enter(context, route)
+                routes.value += owner to route
             }
         }
         Function("accounts") { owner: String, wire: String ->
@@ -95,6 +104,7 @@ class NessieChatModule : Module() {
 
     private fun retire(owner: String) {
         val grant = grants.remove(owner) ?: return
+        dictation.retire(owner)
         routes.value -= owner
         grant.token = ""
         grant.calls.values.forEach(Call::cancel)

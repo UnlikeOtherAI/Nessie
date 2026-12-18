@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, StyleSheet } from 'react-native'
-import { AndroidPage, hasAndroidPages } from './AndroidPages'
-import { AndroidAdmissions, isAndroidPage } from '../lib/android-pages'
+import { AndroidPage, AndroidPageLayers, hasAndroidPages } from './AndroidPages'
+import { AndroidAdmissions, isComposePage } from '../lib/android-pages'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { type NativeChatAction } from '../../modules/nessie-chat'
 import { getChatModule, getChatScreen } from '../../modules/nessie-chat/platform'
 import type { NativeLocale } from '../i18n/native'
 import { isNativeFileExportSource } from '../lib/native-file-export'
-import { installNativeChatDictation } from '../lib/native-chat-dictation-install'
+import { installNativeChatDictation, type ChatDictationModule } from '../lib/native-chat-dictation-install'
 import type { NativeShellPresentation } from './native-shell-presentation'
 import { nativeChatApiOrigin, nativeChatGrant } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
@@ -24,7 +24,7 @@ type Destination = {
   generation: string; key: string; address: string; parent: string | null; kind: 'chat' | 'menu' | 'web'
   depth?: number; clientsStack?: boolean; apiOrigin?: string
 }
-type Admission = { owner: string; path: string; generation: string; routeKey?: string }
+type Admission = { owner: string; path: string; generation: string; routeKey?: string; sheetFor?: string }
 type Column = {
   generation?: string; routeKey?: string; kind: 'panel' | 'menu'; owner: string; epoch: number
   revision: number; json: string; bounds: ColumnBounds
@@ -36,7 +36,7 @@ type Grant = {
 }
 export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
 const installedChat = APP_VARIANT.id === 'nessie' && chatApiOrigin ? getChatModule() : null
-export const chatPreviewEnabled = Boolean(installedChat
+export const chatPreviewEnabled = Boolean(installedChat && !hasAndroidPages
   && (__DEV__ || process.env.EXPO_PUBLIC_RELEASE_CHANNEL === 'direct')
   && process.env.EXPO_PUBLIC_NATIVE_CHAT_PREVIEW === '1')
 /**
@@ -63,7 +63,7 @@ const nativeDevSections = nativeClientsSections.length || (Platform.OS === 'andr
 const androidPages = Boolean(hasAndroidPages && installedChat)
 const chatModule = chatPreviewEnabled || nativeClientsSections.length || androidPages ? installedChat : null
 export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']) => ({
-  androidPages: androidPages && formFactor === 'phone',
+  androidPages: androidPages && formFactor !== 'ipad' ? 2 as const : false,
   ...nativeChatShellCapabilities({
     formFactor, chatPreview: chatPreviewEnabled, hasNativeStack,
     hasClientsLandscape: installedChat?.clientsLandscapeVersion === 1 && typeof installedChat.admitClients === 'function',
@@ -110,7 +110,8 @@ export function useNativeChatPreview(
     return () => subscription?.remove()
   }, [refreshStatusInk])
   // The message box dictates through the app's own on-device dictation, never a second engine.
-  useEffect(() => installNativeChatDictation(chatPreviewEnabled ? chatModule : null), [])
+  useEffect(() => installNativeChatDictation(androidPages
+    ? requireOptionalNativeModule<ChatDictationModule>('NessieAndroidChat') : chatPreviewEnabled ? chatModule : null), [])
   useEffect(() => {
     if (chatPreviewEnabled) {
       type Preferences = { setPreferencesAsync(v: object): Promise<void> }
@@ -197,7 +198,7 @@ export function useNativeChatPreview(
     setWebMenuOpen(false)
   }, [nativePages])
   const receiveColumn = (raw: unknown, source: string) => {
-    if (!chatModule || (!chatPreviewEnabled && !stackActive())
+    if (!chatModule || (!nativePages && !chatPreviewEnabled && !stackActive())
       || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
     const { type, owner, epoch: sourceEpoch, retire: remove, bounds, model, revision,
       generation, routeKey, departing, ownColumn } = raw as {
@@ -207,7 +208,7 @@ export function useNativeChatPreview(
     }
     const kind = type === 'nessie:channel-panel' ? 'panel' : 'menu'
     const scopedClients = !capabilities.nativeStack && clientsStackActive()
-    if (kind === 'panel' && (!chatPreviewEnabled || scopedClients)) return
+    if (kind === 'panel' && ((!chatPreviewEnabled && !nativePages) || scopedClients)) return
     if (scopedClients && (generation !== clientsStackGeneration.current || typeof routeKey !== 'string')) return
     if (typeof owner !== 'string' || !/^[a-f0-9-]{36}$/i.test(owner)) return
     if (!epoch.current || sourceEpoch !== epoch.current || !Number.isSafeInteger(revision)
@@ -239,7 +240,7 @@ export function useNativeChatPreview(
   const receive = (raw: unknown, source: string) => {
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
     const data = raw as Grant & {
-      epoch?: number; destination?: Destination; routeKey?: string
+      epoch?: number; destination?: Destination; routeKey?: string; sheetFor?: string
       routeBase?: string; teamGoogleReviewURL?: string
       retireScope?: string; retire?: boolean; denied?: boolean; accounts?: unknown[]
     }
@@ -258,7 +259,7 @@ export function useNativeChatPreview(
             chatModule.retire(page.owner)
           }
           if (stale.length) {
-            setPainted(null)
+            setPainted(owner => stale.some(page => page.owner === owner) ? null : owner)
             setScreens(prev => prev.filter(page => androidRoute.current.admits(page)))
           }
           return
@@ -301,7 +302,8 @@ export function useNativeChatPreview(
     }
     if (typeof data.owner !== 'string' || !/^[a-fA-F0-9-]{36}$/.test(data.owner)) return
     if (Array.isArray(data.accounts)) {
-      if (chatPreviewEnabled) chatModule.accounts(data.owner, JSON.stringify(data.accounts))
+      if (chatPreviewEnabled || (nativePages && liveAdmissions.current.some(page => page.owner === data.owner
+          && androidRoute.current.admits(page)))) chatModule.accounts(data.owner, JSON.stringify(data.accounts))
       return
     }
     if (data.retire) {
@@ -317,7 +319,7 @@ export function useNativeChatPreview(
       const previewGrant = chatPreviewEnabled && (capabilities.nativeStack
         || !clientsStackActive() || data.path === '/account-menu')
       if (nativePages) {
-        if (!isAndroidPage(grant.path ?? '') || !androidRoute.current.admits(data)) return
+        if (!isComposePage(grant.path ?? '', formFactor === 'tablet') || !androidRoute.current.admits(data)) return
         chatModule.admit(grant, chatApiOrigin)
       } else if (!previewGrant) {
         if (clientsStackGeneration.current !== data.generation
@@ -333,20 +335,21 @@ export function useNativeChatPreview(
             routeKey: typeof data.routeKey === 'string' ? data.routeKey : null, generation: data.generation })
         }
       }
-      const screen = { owner: data.owner, path: data.path, routeKey: data.routeKey, generation: data.generation }
+      const screen = { owner: data.owner, path: data.path, routeKey: data.routeKey, generation: data.generation,
+        sheetFor: data.sheetFor }
       setScreens(prev => [...prev.filter(item => item.owner !== data.owner), screen])
     }
   }
   const home = admissions.find(item => item.path === '/channels-home' && item.generation === destination?.generation)
   const screens = admissions.filter(item => item.path !== '/channels-home')
-  const sheets = screens.filter(item => presentsSheet(item.path))
+  const sheets = screens.filter(item => nativePages ? item.sheetFor !== undefined : presentsSheet(item.path))
   const nativeSheetOpen = sheets.length > 0
   const overlayOpen = webMenuOpen || nativeSheetOpen
   const homeShowing = Boolean(home && destination?.kind === 'menu' && destination.address === '/channels'
     && !webMenuOpen)
   const nativeChannelsRoot = Boolean(home && creationOwner === home.owner)
   const active = destination ? destination.kind === 'chat'
-    : screens.some(screen => !presentsSheet(screen.path)
+    : screens.some(screen => (nativePages ? !screen.sheetFor : !presentsSheet(screen.path))
       && (!androidPages || chatPreviewEnabled || (nativePages && painted === screen.owner)))
   const menu = destination?.kind === 'menu' ? columns.find(column => column.kind === 'menu'
       && column.generation === destination.generation && column.routeKey === destination.key) : undefined
@@ -356,6 +359,13 @@ export function useNativeChatPreview(
   const renderSheets = (theme: NativeShellPresentation) => {
     if (!Screen) return null
     const palette = nativeChatPalette(theme, 0, locale)
+    if (nativePages) {
+      const sheet = sheets.at(-1)
+      return sheet && androidRoute.current.admits(sheet) ? <AndroidPage key={sheet.owner} owner={sheet.owner}
+        palette={{ ...palette, sheet: 'true' }} onAction={({ nativeEvent }) => {
+          if (sheet.owner === nativeEvent.owner && androidRoute.current.admits(sheet)) sendAction(nativeEvent)
+        }} /> : null
+    }
     // Keep sheet owners mounted across content changes, so their dismissal can
     // reach the web handler even when a transient menu or the native home shows.
     return sheets.map(({ owner, path }) => hasCreationPresenter && presentsCreation(path)
@@ -367,6 +377,7 @@ export function useNativeChatPreview(
   /** What the Channels home asks of the shell; anything else is the page's to answer. */
   const homeAction = (nativeEvent: NativeChatAction, owner: string) => {
     if (nativeEvent.id === 'team-picker') runScript('window.__nessieToggleTeamMenu?.(16)')
+    else if (nativeEvent.id === 'account') runScript('window.__nessieToggleAccountMenu?.()')
     else if (nativeEvent.id === 'create' && nativeEvent.value.startsWith('channel:')) {
       const projectId = nativeEvent.value.slice('channel:'.length)
       runScript(`window.__nessieCreateChannelForProject?.(${JSON.stringify(projectId)})`)
@@ -389,7 +400,9 @@ export function useNativeChatPreview(
       runScript(`window.dispatchEvent(new CustomEvent('${name}',{detail:${JSON.stringify(detail)}}))`)
     } else if (liveAdmissions.current.some(screen => screen.owner === nativeEvent.owner
       && screen.path !== '/channels-home')) {
-      sendAction(nativeEvent)
+      const owner = liveAdmissions.current.find(item => item.owner === nativeEvent.owner)
+      if (nativePages && owner?.path === '/channels') homeAction(nativeEvent, owner.owner)
+      else sendAction(nativeEvent)
     }
   }
   const renderHome = (theme: NativeShellPresentation, bottom: number, creationClearance: number) => {
@@ -427,19 +440,12 @@ export function useNativeChatPreview(
   }
   const render = (bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number) => {
     if (nativePages) {
-      const page = screens.find(screen => androidRoute.current.admits(screen))
-      if (stackLayer || !page || !isAndroidPage(page.path)) return null
-      const hidden = webMenuOpen || painted !== page.owner
-      return <AndroidPage key={page.owner} owner={page.owner} palette={nativeChatPalette(theme, bottom, locale)}
-        style={[StyleSheet.absoluteFill, hidden && styles.covered]}
-        importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
-        accessibilityElementsHidden={hidden} pointerEvents={hidden ? 'none' : 'auto'} onAction={event => {
-          if (event.nativeEvent.owner !== page.owner || !androidRoute.current.admits(page)) return
-          if (event.nativeEvent.id === 'ready') {
-            setPainted(page.owner)
-            sendAction(event.nativeEvent)
-          } else send(event)
-        }} />
+      if (stackLayer) return null
+      const page = screens.find(screen => !screen.sheetFor && androidRoute.current.admits(screen))
+      return <AndroidPageLayers page={page} palette={nativeChatPalette(theme, bottom, locale)}
+        tablet={formFactor === 'tablet' || formFactor === 'large-phone-landscape'} columns={columns}
+        hidden={webMenuOpen || nativeSheetOpen} painted={painted} admissions={androidRoute.current}
+        send={send} onReady={event => { setPainted(event.owner); sendAction(event) }} />
     }
     if (!Screen || !chatPreviewEnabled) return null
     const palette = nativeChatPalette(theme, bottom, locale)

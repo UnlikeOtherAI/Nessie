@@ -1,4 +1,8 @@
-/** Version 1 of the standalone Android page handoff. Both ends check the exact same addresses. */
+import { nativeClientsSectionOf } from './clients'
+import { devSectionForLayout } from './dev'
+import { hasAllowedNativeQuery, isNativeInboxPath, NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './chat-location'
+
+/** Keep the original registry for installed version 1 clients. */
 export function isAndroidPage(address: string): boolean {
   if (address.includes('#') || address.includes('\\') || /[\u0000-\u001f]/.test(address)) return false
   const [path, query] = address.split(/\?(.*)/s, 2)
@@ -7,4 +11,33 @@ export function isAndroidPage(address: string): boolean {
   if (path === '/channels/inbox/unread') return !query || /^section=(all|projects|direct|shared)$/.test(query)
   if (/^\/channels\/inbox\/(threads|direct|shared|projects\/[a-zA-Z0-9_-]+)$/.test(path ?? '')) return !query
   return /^\/comms\/tasks(?:\/(?:new|[\da-fA-F]{8}-(?:[\da-fA-F]{4}-){3}[\da-fA-F]{12}))?\/?$/.test(path ?? '')
+}
+
+/** A sheet has its own owner while the screen behind it keeps its navigation key. */
+export function isComposeSheet(address: string): boolean {
+  const [path, query] = address.split(/\?(.*)/s, 2)
+  if (!path || address.includes('#') || /[\\\u0000-\u001f]/.test(address)) return false
+  if (path === '/compose/channel') return !query || /^projectId=[^&]+$/.test(query)
+  return /^(?:\/account-menu|\/compose\/(project|ticket|clients-(?:list|contacts|channel|intro)))$/.test(path)
+}
+
+/** Version 2 shares the SwiftUI shell's route and query decisions. */
+export function isComposePage(address: string, besideList = false): boolean {
+  if (!address.startsWith('/') || /[#\\\u0000-\u001f]/.test(address)) return false
+  const [path, query = ''] = address.split(/\?(.*)/s, 2)
+  if (!path || path.includes('//')) return false
+  try {
+    if (path.split('/').some(part => {
+      const decoded = decodeURIComponent(part)
+      return decoded === '.' || decoded === '..' || /[\\\u0000-\u001f]/.test(decoded)
+    })) return false
+  } catch { return false }
+  if (isComposeSheet(address)) return true
+  if (!hasAllowedNativeQuery(path, query, besideList)) return false
+  if (nativeClientsSectionOf(path) || devSectionForLayout(path, besideList)) return true
+  if (['/channels', '/channels/new', '/threads', '/unread-messages', '/alerts'].includes(path)) return true
+  if (isNativeInboxPath(path) || NATIVE_INFO_RE.test(path) || NATIVE_ROOM_RE.test(path)) return true
+  const [, root, id] = path.split('/')
+  return root === 'channels' && NATIVE_UUID_RE.test(id ?? '')
+    && /^\/channels\/[^/]+\/(?:files|search|tools\/conversations)\/?$/.test(path)
 }

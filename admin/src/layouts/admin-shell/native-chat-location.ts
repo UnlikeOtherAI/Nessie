@@ -1,70 +1,13 @@
-import { NATIVE_CONNECTED_MAIL_RE, nativeClientsSectionOf } from '../../navigation/native-clients-routes'
-import { nativeDevQueryAllowed, nativeDevSectionOf } from '../../navigation/native-dev-routes'
-
-const UUID = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
-export const NATIVE_UUID_RE = new RegExp(`^${UUID}$`, 'i')
-export const NATIVE_ROOM_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID}(?:/replies/${UUID})?)?/?$`, 'i')
-export const NATIVE_INFO_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID})?/info(?:/members(?:/add)?)?/?$`, 'i')
-const CHANNELS_INBOX_RE = /^\/channels\/inbox(?:\/(?:direct|shared|threads|unread|compose|projects\/[^/]+))?\/?$/i
-export const isNativeInboxPath = (path: string): boolean =>
-  CHANNELS_INBOX_RE.test(path) || NATIVE_CONNECTED_MAIL_RE.test(path)
-
-const MAIL_NATIVE_QUERY = /^(?:filter|folder|mode|reply|replyAll|forward|threadId|draftId|new|compose)$/
-
-function hasAllowedNativeQuery(path: string, search: string): boolean {
-  // A Dev screen is the app's only on the tabs it draws; a computer's page with no tab named is its monitor.
-  if (path === '/dev' || path.startsWith('/dev/')) {
-    const dev = nativeDevSectionOf(path)
-    return dev !== null && nativeDevQueryAllowed(dev, search)
-  }
-  if (!search) return true
-  // A native Clients screen reads its own query and ignores what it does not know.
-  const clients = nativeClientsSectionOf(path)
-  if (clients && clients !== 'connectedMail') return true
-  const alerts = path === '/alerts'
-  const info = !alerts && NATIVE_INFO_RE.test(path)
-  const room = !alerts && !info && NATIVE_ROOM_RE.test(path)
-  const inbox = !alerts && !info && !room && isNativeInboxPath(path)
-  const tabs = /^(?:conversations|messages|files|to-dos|triggers|automations|agents)$/
-  for (const [k, v] of new URLSearchParams(search)) {
-    if (k === 'agentCard') return false
-    if (alerts) {
-      if (!/^(?:unread|cursor|page|direction|limit)$/.test(k)) return false
-    } else if (path === '/threads' || path === '/channels/inbox/threads') {
-      if (k !== 'research' || (v !== 'new' && !NATIVE_UUID_RE.test(v))) return false
-    } else if (path === '/unread-messages') {
-      if (k !== 'channelId' || !NATIVE_UUID_RE.test(v)) return false
-    } else if (path === '/channels/inbox/unread') {
-      if (k === 'channelId') return false
-      if (k !== 'section' || !/^(?:all|projects|direct|shared)$/.test(v)) return false
-    } else if (inbox) {
-      if (!MAIL_NATIVE_QUERY.test(k)) return false
-    } else if (info) {
-      if (k === 'section') {
-        if (!/^(?:general|agents|notifications|responses|automations|webhooks)$/.test(v)) return false
-      } else if (k !== 'tab' || !tabs.test(v)) {
-        return false
-      }
-    } else if (room) {
-      if (k === 'research') {
-        if (v !== 'new' && !NATIVE_UUID_RE.test(v)) return false
-      } else if (k === 'tab') {
-        if (path.includes('/replies/') || !tabs.test(v)) return false
-      } else if ((k !== 'message' && k !== 'messageId') || !NATIVE_UUID_RE.test(v)) {
-        return false
-      }
-    } else {
-      return false
-    }
-  }
-  return true
-}
+import { hasAllowedNativeQuery, NATIVE_UUID_RE } from '@nessie/screen-bar'
+import { nativeStackForm, readNativeShellInfo } from '../../lib/native-shell'
+export { NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE, isNativeInboxPath } from '@nessie/screen-bar'
 
 /** The preview understands chat routes, compose, alerts, info, research and message jumps natively. */
 export function canPresentNativeChatLocation(path: string, location: {
   pathname: string; search: string; hash: string; state?: unknown
 }, navigationType: string, previousWebPath: string | null): boolean {
-  if (location.hash || !hasAllowedNativeQuery(path, location.search)) return false
+  if (location.hash || !hasAllowedNativeQuery(path, location.search,
+    nativeStackForm(undefined, 'dev') === 'pad' || readNativeShellInfo()?.formFactor === 'tablet')) return false
   if (navigationType === 'REPLACE' && previousWebPath === location.pathname) return false
   if (typeof location.state !== 'object' || location.state === null) return true
   const s = location.state as Record<string, unknown>

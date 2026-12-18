@@ -30,7 +30,7 @@ import {
   setNativeVoiceCallMuted,
   startNativeVoiceCall,
 } from './modules/nessie-voice-call'
-import { AndroidPage, hasAndroidPages, rememberAndroidLaunch, returningToAndroid } from './src/components/AndroidPages'
+import { AndroidPage, cancelAndroidLaunch, hasAndroidPages, rememberAndroidLaunch, returningToAndroid } from './src/components/AndroidPages'
 import { launchDestination } from './src/lib/android-pages'
 import { NativeConnectionRecovery } from './src/components/NativeConnectionRecovery'
 import {
@@ -215,7 +215,7 @@ const Shell = (): React.JSX.Element => {
   const [hasInitialCachedHome] = useState(() =>
     Boolean(nativeStack && nativeChannelsHomeEnabled && chatApiOrigin && hasCachedNativeHome()),
   )
-  const [androidLaunch, setAndroidLaunch] = useState(() => nativeFormFactor === 'phone' && returningToAndroid())
+  const [androidLaunch, setAndroidLaunch] = useState(returningToAndroid)
   const [menuPainted, setMenuPainted] = useState(false)
   const launchChoice = useRef<string | undefined>(undefined)
   // Defer mounting the underlying WKWebView when a cached native menu is on disk
@@ -328,6 +328,8 @@ const Shell = (): React.JSX.Element => {
   // immediately and hand control back to the routed screen.
   useEffect(() => {
     if (!pendingPushPath) return
+    cancelAndroidLaunch()
+    setAndroidLaunch(false)
     launchChoice.current = undefined
     wakeWebView()
     if (nativeStackRef.current && currentPathRef.current === null) {
@@ -339,7 +341,7 @@ const Shell = (): React.JSX.Element => {
   useEffect(() => {
     if (webViewMounted) return undefined
     const timer = setTimeout(() => {
-      if (androidLaunch && !menuPainted) setAndroidLaunch(false)
+      if (androidLaunch && !menuPainted) { cancelAndroidLaunch(); setAndroidLaunch(false) }
       wakeWebView()
     }, androidLaunch ? (menuPainted ? 1500 : 4000) : 700)
     return () => clearTimeout(timer)
@@ -626,6 +628,7 @@ const Shell = (): React.JSX.Element => {
       screenActiveRef,
       setCurrentPath: (path) => {
         setCurrentPath(path)
+        if (path && path !== '/channels') { cancelAndroidLaunch(); setAndroidLaunch(false) }
         if (path === '/channels' || isAuthGateRoute(path)) rememberAndroidLaunch(!isAuthGateRoute(path))
         const launchTarget = launchDestination(path, pendingPushPath, launchChoice.current)
         launchChoice.current = undefined
@@ -682,6 +685,8 @@ const Shell = (): React.JSX.Element => {
   }), [])
 
   const onIndexChange = (next: number): void => {
+    cancelAndroidLaunch()
+    setAndroidLaunch(false)
     if (currentPathRef.current === null) {
       launchChoice.current = undefined
       wakeWebView()
@@ -735,8 +740,15 @@ const Shell = (): React.JSX.Element => {
       nativeActions.createFromNativeMenu(value)
     }
   }
-  const showAndroidLaunch = androidLaunch && nativeFormFactor === 'phone' && !currentPath
-    && !pendingPushPath && !connectionRecoveryVisible && !bootRecovery.entryReady
+  const showAndroidLaunch = androidLaunch && (!currentPath || currentPath === '/channels')
+    && !pendingPushPath && !connectionRecoveryVisible && !chatPreview.active
+  useEffect(() => {
+    if (!androidLaunch) return
+    if (chatPreview.active) { setAndroidLaunch(false); return }
+    if (!bootRecovery.entryReady && !currentPath) return
+    const timeout = setTimeout(() => { cancelAndroidLaunch(); setAndroidLaunch(false) }, 4500)
+    return () => clearTimeout(timeout)
+  }, [androidLaunch, chatPreview.active, bootRecovery.entryReady, currentPath])
   return (
     <>
     <NativeShellFrame nativeChatActive={chatPreview.active} stableChatFrame={chatPreview.stableFrame}
@@ -750,7 +762,7 @@ const Shell = (): React.JSX.Element => {
         <NativeConnectionRecovery copy={nativeCopy.connection} onRetry={bootRecovery.fullRefreshWebView}
           presentation={presentation} retrying={bootRecovery.loadState === 'retrying'} />
       ) : null}
-      onMore={nativeMoreEnabled ? () => presentNativeMore(
+      onMore={hasAndroidPages ? () => setNativeMoreOpen(true) : nativeMoreEnabled ? () => presentNativeMore(
         navigationTabs, index, NATIVE_MORE_TAB_INDEX, morePalette,
       ) : undefined}
       renderNativeHome={showAndroidLaunch ? theme => (
@@ -758,6 +770,7 @@ const Shell = (): React.JSX.Element => {
           display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance, nativeLocale)}
           onAction={({ nativeEvent }) => {
             if (nativeEvent.id === 'ready') setMenuPainted(true)
+            if (nativeEvent.id === 'wake-web') { launchChoice.current = undefined; wakeWebView() }
             if (nativeEvent.id === 'unavailable') { setAndroidLaunch(false); wakeWebView() }
             if (nativeEvent.id !== 'navigate' || currentPathRef.current !== null) return
             pendingTabIndexRef.current = null
@@ -855,6 +868,20 @@ const Shell = (): React.JSX.Element => {
         />
         ) : null}
     </NativeShellFrame>
+    {hasAndroidPages && nativeMoreOpen && <AndroidPage owner="more"
+      palette={nativeChatPalette(presentation, 0, nativeLocale)} column={JSON.stringify({ model: {
+        routes: navigationTabs.map(({ key, title }) => ({ key, title })), barCount: NATIVE_MORE_TAB_INDEX, index,
+      } })} onAction={({ nativeEvent }) => {
+        if (nativeEvent.id === 'order') {
+          const order: string[] = JSON.parse(nativeEvent.value)
+          if (order.length === navigationTabs.length && navigationTabs.every(tab => order.includes(tab.key))) {
+            moreActions.current?.order(order)
+          }
+        } else {
+          setNativeMoreOpen(false)
+          if (nativeEvent.id === 'select') moreActions.current?.select(nativeEvent.value)
+        }
+      }} />}
     {teamPicker.render(presentation, nativeLocale)}
     <DictationPaletteProvider palette={presentation.chatColors}>
       <NativeDictation />

@@ -20,15 +20,16 @@ import expo.modules.kotlin.views.ExpoView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
+import org.json.JSONObject
 
-/** Only a last-visit time and the installed API origin survive process death. */
+/** A returning launch can paint a display snapshot before the document starts. */
 class AndroidPagesModule : Module() {
     private val preferences get() = requireNotNull(appContext.reactContext)
         .getSharedPreferences("nessie-launch", Context.MODE_PRIVATE)
 
     override fun definition() = ModuleDefinition {
         Name("NessieAndroidPages")
-        Constant("version") { 1 }
+        Constant("version") { 2 }
         Function("returning") { origin: String ->
             preferences.getString("origin", null) == origin &&
                 System.currentTimeMillis() - preferences.getLong("visited", 0) in 0L until 7 * 86_400_000L
@@ -36,11 +37,14 @@ class AndroidPagesModule : Module() {
         Function("remember") { origin: String, signedIn: Boolean ->
             val update = preferences.edit().clear()
             if (signedIn) update.putString("origin", origin).putLong("visited", System.currentTimeMillis())
+            else ChannelsLaunchCache.clear(requireNotNull(appContext.reactContext))
             update.apply()
         }
+        Function("cancelLaunch") { ChannelsLaunchCache.cancel() }
         View(AndroidPageView::class) {
             Events("onAction")
             Prop("owner") { view: AndroidPageView, value: String -> view.owner = value }
+            Prop("column") { view: AndroidPageView, value: String? -> view.column = value }
             Prop("palette") { view: AndroidPageView, value: Map<String, String> -> view.palette = value }
         }
     }
@@ -49,6 +53,7 @@ class AndroidPagesModule : Module() {
 class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
     override val shouldUseAndroidLayout = true
     var owner by mutableStateOf<String?>(null)
+    var column by mutableStateOf<String?>(null)
     var palette by mutableStateOf<Map<String, String>>(emptyMap())
     private val onAction by EventDispatcher()
 
@@ -58,7 +63,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
         page.setContent {
             val id = owner ?: return@setContent
             val language = palette["language"]
-            val launch = id.isEmpty()
+            val launch = id.isEmpty() || id == "dock"
             val send: (String, String) -> Unit = { name, value ->
                 onAction(mapOf("owner" to id, "id" to name, "value" to value))
             }
@@ -68,16 +73,27 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                 } catch (cancelled: CancellationException) { throw cancelled }
                 catch (_: Exception) { send(if (launch) "unavailable" else "present-web", "") }
             }
-            val words = copy ?: return@setContent
+            val words = copy?.takeIf { it.launch == launch } ?: return@setContent
             PagesTheme(words, palette) {
                 Box(Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.systemBars)
-                    .padding(bottom = (palette["clearance"]?.toFloatOrNull() ?: 0f).dp)) {
-                    if (launch) {
-                        ChannelsLaunch(words) { send("navigate", it) }
-                        LaunchedEffect(Unit) {
-                            withFrameNanos { }
-                            send("ready", "")
+                    .padding(bottom = (if (column == null) palette["clearance"]?.toFloatOrNull() ?: 0f else 0f).dp)) {
+                    val snapshot = remember(column) { column?.let { runCatching { JSONObject(it) }.getOrNull() } }
+                    if (snapshot != null) {
+                        val revision = snapshot.optInt("revision")
+                        val model = snapshot.obj("model")
+                        fun respond(name: String, value: String = "") = onAction(mapOf("owner" to id,
+                            "id" to name, "value" to value, "revision" to revision, "columnRevision" to revision))
+                        when (id) {
+                            "team-picker" -> TeamChooser(model) { respond(it) }
+                            "dock" -> ShellDock(model, ::respond)
+                            "more" -> MoreSections(model, words, ::respond)
+                            else -> {
+                                ShellColumn(model, id.startsWith("panel/"), words, palette["focus"] == "true", ::respond)
+                                LaunchedEffect(id, revision) { withFrameNanos { }; respond("presented") }
+                            }
                         }
+                    } else if (id.isEmpty()) {
+                        ReturningHome(words, send)
                     } else {
                         val transport = appContext.registry.getModule("NessieAndroidChat") as NessieChatModule
                         val routes by transport.routes.collectAsState()
@@ -89,7 +105,8 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                 PageSession(route, words, { transport.routes.value.containsKey(id) },
                                     { options, receive -> transport.request(route, options, receive) }, send)
                             }
-                            CompositionLocalProvider(LocalGrantRevision provides route.revision) {
+                            CompositionLocalProvider(LocalGrantRevision provides route.revision,
+                                LocalPageDictation provides transport.dictation) {
                                 AndroidDestination(session)
                             }
                             LaunchedEffect(id) {

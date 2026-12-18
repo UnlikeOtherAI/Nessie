@@ -92,7 +92,7 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
     }
   }, [scope, location.key, address, depth, kind, parent, preview, clientsAvailable, clientsStack, apiOrigin, stackForm, androidPages])
   useLayoutEffect(() => () => {
-    if (supportsNativeChat() || supportsNativeClientsStack()) post({ retireScope: scope.generation })
+    if (supportsNativeChat() || supportsNativeClientsStack() || supportsAndroidPages()) post({ retireScope: scope.generation })
   }, [scope])
   return null
 }
@@ -112,6 +112,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   const home = path === '/channels-home'
   const cleanPath = path.split('?')[0] ?? ''
   const isRoute = location.pathname === cleanPath
+  const sheetFor = !isRoute && isAndroidNativePage(path) ? location.key : undefined
   // A sheet opened over the current route keeps its grant across changes to
   // the underlying location. Its own close handler still owns dismissal.
   const routeKey = !home && isRoute ? location.key : cleanPath
@@ -187,6 +188,11 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
       }
       if (info.id === 'confirm') {
         ;(onConfirm ?? close)?.()
+        return
+      }
+      if ((info.id === 'back' || info.id === 'present-web') && sheetFor) {
+        if (info.id === 'present-web' && openAccountInWeb) openAccountInWeb()
+        else close?.()
         return
       }
       if (info.id === 'back' && isRoute && navigation) {
@@ -279,8 +285,8 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     scope.signal.addEventListener('abort', retire, { once: true })
     sendToken.current = credential => {
       if (isCurrentOwner()) post({ owner, path, routeKey, generation: scope.generation, token: credential,
-        userId, organizationId, teamId, apiOrigin, sections: current.current.sections,
-        ...(clients ? {
+        userId, organizationId, teamId, apiOrigin, sections: current.current.sections, sheetFor,
+        ...(clients || isAndroidNativePage(path) ? {
           routeBase: currentTeamPath(),
           teamGoogleReviewURL: new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href,
         } : {}),
@@ -304,7 +310,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     }
   }, [
     path, cleanPath, routeKey, isRoute, signedIn, userId, teamId, organizationId,
-    sessionMode, home, scope, highlightMessageId, onAndroidPage,
+    sessionMode, home, scope, highlightMessageId, onAndroidPage, sheetFor,
   ])
   useEffect(() => {
     if (token) sendToken.current?.(token)

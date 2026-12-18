@@ -7,6 +7,9 @@ import { isNativeFileExportSource } from '../lib/native-file-export'
 import { readTeamPickerModel } from '../lib/native-team-picker-model'
 import type { TeamPicker } from '../../modules/nessie-chat/catalogue.generated'
 import { AndroidTeamPicker } from './AndroidTeamPicker'
+import { AndroidPage, hasAndroidPages } from './AndroidPages'
+import { nativeChatPalette } from './native-chat-palette'
+import type { NativeLocale } from '../i18n/native'
 import { applyNativeFocusChrome } from './native-focus-chrome'
 import type { NativeShellPresentation } from './native-shell-presentation'
 
@@ -73,8 +76,14 @@ export function useNativeTeamPicker(runScript: (script: string) => void) {
     const detail = { id: nativeEvent.id, owner: snapshot.owner, epoch: document.current, revision: snapshot.revision }
     runScript("window.dispatchEvent(new CustomEvent('nessie:team-picker-command',{detail:" + JSON.stringify(detail) + '}))')
   }
-  const render = (presentation: NativeShellPresentation, language: string) => {
+  const render = (presentation: NativeShellPresentation, language: NativeLocale) => {
     const theme = applyNativeFocusChrome(presentation)
+    if (hasAndroidPages && snapshot) return (
+      <AndroidPage key={snapshot.owner} owner="team-picker" column={JSON.stringify(snapshot)}
+        palette={nativeChatPalette(theme, 0, language)} onAction={({ nativeEvent }) => {
+          if (nativeEvent.revision === snapshot.revision) send({ nativeEvent: { ...nativeEvent, owner: snapshot.owner } })
+        }} />
+    )
     if (androidPicker && snapshot) return (
       <AndroidTeamPicker key={snapshot.owner} model={snapshot.model} presentation={theme}
         send={id => send({ nativeEvent: { id, owner: snapshot.owner, revision: snapshot.revision, value: '' } })} />

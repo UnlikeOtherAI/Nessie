@@ -1,0 +1,174 @@
+package works.nessie.chat
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import org.json.JSONArray
+import org.json.JSONObject
+import works.nessie.ui.*
+
+@Composable
+internal fun CreationPage(session: PageSession) {
+    when (session.uri.path) {
+        "/channels/new" -> NewMessage(session)
+        "/compose/ticket" -> NewTicket(session)
+        else -> ProjectOrChannel(session, session.uri.path == "/compose/channel")
+    }
+}
+
+internal fun channelInput(value: String): String = value.lowercase()
+    .filter { it in 'a'..'z' || it in '0'..'9' || it == '-' || it.isWhitespace() }
+    .replace(Regex("[\\s-]+"), "-").trimStart('-')
+
+@Composable
+private fun ProjectOrChannel(session: PageSession, channel: Boolean) {
+    val t = session.copy
+    val actions = rememberActions()
+    val busy = actions.busy != null
+    val failure = t("Could not complete this action. Check the details and try again.")
+    var name by rememberSaveable { mutableStateOf("") }
+    var project by rememberSaveable { mutableStateOf(session.uri.getQueryParameter("projectId").orEmpty()) }
+    var visibility by rememberSaveable { mutableStateOf("public") }
+    val projects = readPage(session.route.owner, actions.version) {
+        if (channel) session.page("/api/v1/tasks/projects").rows("data") else emptyList()
+    }
+    val title = t(if (channel) "New channel" else "New project")
+    val label = if (channel) channelInput(name).trimEnd('-') else name.trim()
+    val valid = !channel || project.isEmpty() || projects.value?.any { it.id == project } == true
+    NessieSheet(title, true, { session.emit("close") },
+        confirm = NessieSheetAction(t("Create"), enabled = !busy && label.isNotBlank() && valid, isLoading = busy) {
+            actions.submit("create", failure) {
+                val body = JSONObject().put("teamId", session.route.team).put("visibility", visibility)
+                    .put(if (channel) "label" else "name", label)
+                if (channel) {
+                    if (project.isEmpty()) body.put("scope", "standalone") else body.put("projectId", project)
+                }
+                val result = session.post(if (channel) "/api/v1/messaging/channels" else "/api/v1/tasks/projects", body)
+                check(result.id.isNotBlank())
+                session.open((if (channel) "/channels/" else "/projects/") + segment(result.id))
+            }
+        }) {
+        val field = t("Name")
+        NessieFormField(field, isRequired = true) {
+            NessieTextField(name, { name = if (channel) channelInput(it) else it }, field,
+                Modifier.semantics { contentDescription = field }, enabled = !busy)
+        }
+        if (channel) {
+            if (projects.failed) NessieErrorState(failure, onRetry = actions::refresh)
+            NessieFormField(t("Project")) {
+                NessieSelect(t("Project"), project, { project = it },
+                    listOf(NessieOption("", t("Shared Channels"))) +
+                        projects.value.orEmpty().map { NessieOption(it.id, it.directoryName) }, enabled = !busy)
+            }
+        }
+        NessieSegmentedControl(t("Visibility"), visibility, { if (!busy) visibility = it },
+            listOf(NessieOption("public", t("Public")), NessieOption("protected", t("Protected"))))
+        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+    }
+}
+
+private data class Recipient(val id: String, val title: String, val detail: String, val agent: Boolean,
+                             val exclusive: Boolean, val record: JSONObject)
+
+private suspend fun PageSession.recipients() = coroutineScope {
+    val me = async { get("/api/auth/me").obj("user") }
+    val people = async { page("/api/v1/identity/users").rows("data") }
+    val agents = async { page("/api/v1/agents?scope=all").rows("data") }
+    val roles = me.await().optJSONArray("roleIds") ?: JSONArray()
+    val admin = (0 until roles.length()).any { roles.optString(it) in setOf("owner", "admin") }
+    people.await().filter { it.isNull("deactivatedAt") }.sortedBy { it.id != route.user }.map {
+        Recipient(it.id, it.directoryName, it.text("email"), false, false, it)
+    } + agents.await().filter {
+        it.optBoolean("dmAddressable") || (admin && !it.optBoolean("systemManaged"))
+    }.map {
+        Recipient(it.id, it.directoryName, it.text("role"), true, it.text("agentKind") == "personal_assistant" ||
+            it.optBoolean("systemManaged") || it.text("visibility") == "private", it)
+    }
+}
+
+private suspend fun PageSession.startConversation(people: List<Recipient>): JSONObject {
+    val body = JSONObject().put("agentIds", JSONArray(people.filter { it.agent }.map { it.id }))
+        .put("userIds", JSONArray(people.filterNot { it.agent }.map { it.id }))
+    val room = post("/api/v1/messaging/channels/conversations", body)
+    check(room.id.isNotEmpty())
+    return room
+}
+
+@Composable
+private fun NewMessage(session: PageSession) {
+    val t = session.copy
+    var query by rememberSaveable { mutableStateOf("") }
+    var selected by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val actions = rememberActions()
+    val contacts = readPage(session.route.owner, actions.version) { session.recipients() }
+    val chosen = contacts.value.orEmpty().filter { it.id in selected }
+    val failure = t("Could not start a conversation. Please try again.")
+    val search = contacts.value.orEmpty().filter {
+        it.title.contains(query.trim(), true) || it.detail.contains(query.trim(), true)
+    }
+    val draftRoute = ConversationRoute("new", "", "", "", false)
+    val draft = rememberConversationDraft(session, draftRoute)
+    val busy = actions.busy != null || draft.sending || draft.attempt != null
+    val state = remember { ConversationTranscriptState() }
+    NessieScreen(scrolls = false, spacing = NessieSpace.s8, topBar = {
+        NessieTopBar(t("New message"), leading = NessieBarLeading.Close { session.emit("back") },
+            actions = listOf(NessieBarAction(NessieIconName.ArrowRight, t("Open conversation"),
+                enabled = !busy && chosen.isNotEmpty()) {
+                actions.submit("open", failure) {
+                    session.open("/channels/" + segment(session.startConversation(chosen).id))
+                }
+            }))
+    }, bottomBar = {
+        if (chosen.isNotEmpty() || draft.attempt != null) ConversationComposer(session, draftRoute, JSONObject(),
+            null, false, chosen.filter { it.agent }.map { it.record }, draft, state,
+            recipients = chosen.filterNot { it.agent }.map { it.record },
+            resolveNew = {
+                val room = session.startConversation(chosen)
+                val singleAgent = chosen.singleOrNull()?.takeIf { it.agent }
+                val thread = singleAgent?.let { homeOptional { conversationCreateThread(session, room.id, it.id) } }
+                    ?: room.text("defaultThreadId")
+                check(thread.isNotBlank())
+                room.id to thread
+            })
+    }) {
+        if (chosen.isNotEmpty()) NessieChipStrip {
+            chosen.forEach { item ->
+                NessieChip(item.title, isSelected = true, onClick = { if (!busy) selected -= item.id },
+                    onRemove = { if (!busy) selected -= item.id })
+            }
+        }
+        NessieSearchField(query, { query = it }, Modifier.padding(horizontal = NessieSpace.s16))
+        if (contacts.loading) NessieSpinner(label = t("Loading…"))
+        if (contacts.failed) NessieErrorState(failure, onRetry = actions::refresh)
+        if (contacts.value != null && search.isEmpty()) PageNote(t("No matching people or agents."))
+        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+        if (chosen.any { it.exclusive }) PageNote(t("Private and system assistants use dedicated 1:1 conversations."))
+        LazyColumn(Modifier.fillMaxSize()) {
+            for (agent in listOf(false, true)) {
+                val matches = search.filter { it.agent == agent }
+                if (matches.isEmpty()) continue
+                item { NessieSectionHeader(t(if (agent) "Agents" else "People")) }
+                items(matches, key = { it.agent.toString() + it.id }) { person ->
+                    val picked = person.id in selected
+                    NessieListRow(person.title, subtitle = person.detail.ifEmpty { null },
+                        leading = NessieRowLeading.Avatar(person.title, icon = if (agent) NessieIconName.Bot else null),
+                        isSelected = picked, accessory = if (picked) NessieRowAccessory.Check else null,
+                        onClick = if (busy) null else ({
+                            selected = when {
+                                picked -> selected - person.id
+                                person.exclusive || chosen.any { it.exclusive } -> listOf(person.id)
+                                else -> selected + person.id
+                            }
+                        }))
+                }
+            }
+        }
+    }
+}

@@ -285,8 +285,8 @@ export const NativeShellFrame = ({
           {children}
           {nativeStack ? null : recovery}
         </View>
+        {!nativeStack && (!nativeHome || IS_ANDROID) && !connectionRecoveryVisible && renderNativeChat(focusedPresentation, false, 0)}
         {renderNativeHome?.(focusedPresentation, showNativePhoneCreationActions ? NATIVE_CREATION_LANE_CLEARANCE : 0)}
-        {!nativeStack && !nativeHome && !connectionRecoveryVisible && renderNativeChat(focusedPresentation, false, 0)}
       </BlurTargetView>
 
       {nativeStack ? (

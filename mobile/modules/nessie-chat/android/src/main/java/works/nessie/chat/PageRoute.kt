@@ -42,7 +42,7 @@ internal fun parseTime(raw: String): Date? = runCatching {
 internal fun wireTime(date: Date): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT)
     .apply { timeZone = TimeZone.getTimeZone("UTC") }.format(date)
 
-internal class PageCopy private constructor(val locale: Locale, private val data: JSONObject) {
+internal class PageCopy private constructor(val locale: Locale, private val data: JSONObject, val launch: Boolean) {
     fun text(table: String, key: String, vararg values: Pair<String, Any?>): String {
         val label = data.text(if (table == "NativeChat") key else "$table:$key").ifEmpty { key }
         if (values.isEmpty()) return label
@@ -70,11 +70,16 @@ internal class PageCopy private constructor(val locale: Locale, private val data
     companion object {
         private val substitution = Regex("""\{\{\s*([\w.-]+)\s*(?:,\s*number\s*)?}}""")
         private val token = Regex("""%%|%(?:(\d+)\$)?(?:lld|@)""")
+        @Volatile private var last: PageCopy? = null
+        @Volatile private var lastLaunch: PageCopy? = null
         fun read(context: Context, language: String?, launch: Boolean): PageCopy {
             val tag = language?.takeIf { it in setOf("en-GB", "en-US", "cs", "de", "es", "fr", "it") } ?: "en-GB"
             val file = if (launch) "launch-$tag" else tag
+            (if (launch) lastLaunch else last)?.takeIf { it.locale.toLanguageTag() == tag }?.let { return it }
             val data = context.assets.open("pages/$file.json").bufferedReader().use { JSONObject(it.readText()) }
-            return PageCopy(Locale.forLanguageTag(tag), data)
+            return PageCopy(Locale.forLanguageTag(tag), data, launch).also {
+                if (launch) lastLaunch = it else last = it
+            }
         }
     }
 }
