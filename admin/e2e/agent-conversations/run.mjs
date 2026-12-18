@@ -1332,28 +1332,6 @@ const main = async () => {
       'a board editor writes in the work thread')
     await desktop.screenshot({ path: resolve(SCREENSHOTS, 'tickets-fold', 'desktop-thread.png') })
 
-    // Someone in the room who cannot edit the board reads it, and is pointed at the ticket.
-    const visitorToken = await tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope)
-    const gate = await apiOk(`/api/v1/tasks/threads/${ticketSeed.tickets[0].threadId}/ticket-work`, visitorToken)
-    assert.equal(gate?.viewerCanPost, false, 'the visitor can read the work thread but cannot steer the ticket')
-    const visitorContext = await openViewportContext(browser, { name: 'desktop', token: visitorToken })
-    const visitorPage = (await visitorContext.newPage()).page
-    try {
-      await goto(visitorPage, ticketThread)
-      const readOnly = visitorPage.locator('[data-testid="work-thread-read-only"]:visible')
-      await readOnly.waitFor({ timeout: 60_000 })
-      assert.match(await readOnly.innerText(), /Comment on the ticket to give the agent more information\./)
-      assert.equal(await visitorPage.locator('form.admin-compose:visible').count(), 0, 'and has no composer there')
-      assert.equal(await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').count(), 3,
-        'the wake rows are the room’s to read')
-      await visitorPage.screenshot({ path: resolve(SCREENSHOTS, 'tickets-fold', 'visitor-read-only.png') })
-    } catch (error) {
-      await saveFailureEvidence({ error, pages: { visitor: visitorPage }, screenshots: SCREENSHOTS })
-      throw error
-    } finally {
-      await visitorContext.close().catch(() => {})
-    }
-
     // ---- documents-fold ---------------------------------------------------
     // A document trigger's review threads fold under Documents, as ticket work
     // threads fold under Tickets. Seeded last, so every count above stands.
@@ -1430,6 +1408,35 @@ const main = async () => {
     })
 
     await exerciseCommunications()
+
+    // Someone in the room who cannot edit the board reads it, and is pointed at the ticket.
+    assert.equal(await pipeline.prisma.projectMember.count({
+      where: { projectId: fixture.scope.projectId, userId: ticketSeed.visitor.id },
+    }), 0, 'the visitor belongs to the room and team but not the project')
+    const visitorToken = await tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope)
+    const record = await api(`/api/v1/agents/threads/${ticketSeed.tickets[0].threadId}/conversation`, visitorToken)
+    assert.equal(record.status, 404, 'a room member outside the project cannot read its ticket conversation record')
+    const gate = await apiOk(`/api/v1/tasks/threads/${ticketSeed.tickets[0].threadId}/ticket-work`, visitorToken)
+    assert.equal(gate?.viewerCanPost, false, 'the visitor can read the work thread but cannot steer the ticket')
+    const visitorContext = await openViewportContext(browser, { name: 'desktop', token: visitorToken })
+    let visitorPage
+    try {
+      visitorPage = (await visitorContext.newPage()).page
+      await goto(visitorPage, ticketThread)
+      await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').nth(2).waitFor({ timeout: 60_000 })
+      const readOnly = visitorPage.locator('[data-testid="work-thread-read-only"]:visible')
+      await readOnly.waitFor({ timeout: 60_000 })
+      assert.match(await readOnly.innerText(), /Comment on the ticket to give the agent more information\./)
+      assert.equal(await visitorPage.locator('form.admin-compose:visible').count(), 0, 'and has no composer there')
+      assert.equal(await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').count(), 3,
+        'the wake rows are the room’s to read')
+      await visitorPage.screenshot({ path: resolve(SCREENSHOTS, 'tickets-fold', 'visitor-read-only.png') })
+    } catch (error) {
+      await saveFailureEvidence({ error, pages: { visitor: visitorPage }, screenshots: SCREENSHOTS })
+      throw error
+    } finally {
+      await visitorContext.close().catch(() => {})
+    }
 
     console.log(
       '[agent-conversations e2e] PASS: rail → two isolated conversations, named by their'
