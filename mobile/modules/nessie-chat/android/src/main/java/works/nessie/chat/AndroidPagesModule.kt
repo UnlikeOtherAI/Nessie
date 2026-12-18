@@ -19,7 +19,7 @@ import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import works.nessie.ui.NessieTheme
+import kotlinx.coroutines.CancellationException
 
 /** Only a last-visit time and the installed API origin survive process death. */
 class AndroidPagesModule : Module() {
@@ -59,14 +59,17 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
             val id = owner ?: return@setContent
             val language = palette["language"]
             val launch = id.isEmpty()
-            val copy by produceState<PageCopy?>(null, language, launch) {
-                value = withContext(Dispatchers.IO) { PageCopy.read(context, language, launch) }
-            }
-            val words = copy ?: return@setContent
             val send: (String, String) -> Unit = { name, value ->
                 onAction(mapOf("owner" to id, "id" to name, "value" to value))
             }
-            NessieTheme {
+            val copy by produceState<PageCopy?>(null, language, launch) {
+                try {
+                    value = withContext(Dispatchers.IO) { PageCopy.read(context, language, launch) }
+                } catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { send(if (launch) "unavailable" else "present-web", "") }
+            }
+            val words = copy ?: return@setContent
+            PagesTheme(words, palette) {
                 Box(Modifier.fillMaxSize().consumeWindowInsets(WindowInsets.systemBars)
                     .padding(bottom = (palette["clearance"]?.toFloatOrNull() ?: 0f).dp)) {
                     if (launch) {
@@ -83,11 +86,15 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                             // A fresh credential should restart reads, without discarding a task draft
                             // or automatically repeating a write that may already have reached the server.
                             val session = remember(route, words) {
-                                PageSession(route, words, { transport.routes.value[id] == route },
+                                PageSession(route, words, { transport.routes.value.containsKey(id) },
                                     { path, body -> transport.request(route, path, body) }, send)
                             }
                             CompositionLocalProvider(LocalGrantRevision provides route.revision) {
                                 AndroidDestination(session)
+                            }
+                            LaunchedEffect(id) {
+                                withFrameNanos { }
+                                session.emit("ready")
                             }
                         }
                     }

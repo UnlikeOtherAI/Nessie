@@ -4,10 +4,12 @@ import groovy.json.JsonSlurper
 // Keep one translation source. Package the Compose pages' plain strings one language at
 // a time so the launcher never has to evaluate the whole conversation catalogue.
 def source = new File(buildscript.sourceFile.parentFile, '../ios')
+def additional = new File(buildscript.sourceFile.parentFile, 'page-strings.json')
 def tables = ['NativeChat', 'ClientsWork']
 def output = layout.buildDirectory.dir('generated/pageCopy')
 def generatePageCopy = tasks.register('generatePageCopy') {
     inputs.files(tables.collect { new File(source, "${it}.xcstrings") })
+    inputs.file(additional)
     outputs.dir(output)
     doLast {
         def dir = new File(output.get().asFile, 'pages')
@@ -22,8 +24,9 @@ def generatePageCopy = tasks.register('generatePageCopy') {
                 }
             }
         }
+        def android = new JsonSlurper().parse(additional, 'UTF-8')
         languages.each { language ->
-            def copy = [:]
+            def copy = new LinkedHashMap(android[language])
             strings.each { key, translations ->
                 def text = translations?.get(language)?.stringUnit?.value
                 if (text) copy[key] = text

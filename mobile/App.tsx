@@ -214,7 +214,7 @@ const Shell = (): React.JSX.Element => {
   const [hasInitialCachedHome] = useState(() =>
     Boolean(nativeStack && nativeChannelsHomeEnabled && chatApiOrigin && hasCachedNativeHome()),
   )
-  const [androidLaunch] = useState(() => nativeFormFactor === 'phone' && returningToAndroid())
+  const [androidLaunch, setAndroidLaunch] = useState(() => nativeFormFactor === 'phone' && returningToAndroid())
   const [menuPainted, setMenuPainted] = useState(false)
   const launchChoice = useRef<string | undefined>(undefined)
   // Defer mounting the underlying WKWebView when a cached native menu is on disk
@@ -334,13 +334,15 @@ const Shell = (): React.JSX.Element => {
     }
   }, [pendingPushPath, wakeWebView])
 
-  // Safety fallback: ensure the background WebView always mounts shortly after
-  // first paint even if the splash hide callback is delayed.
+  // A broken native mount must relinquish the launch surface before falling back.
   useEffect(() => {
     if (webViewMounted) return undefined
-    const timer = setTimeout(wakeWebView, 700)
+    const timer = setTimeout(() => {
+      if (androidLaunch && !menuPainted) setAndroidLaunch(false)
+      wakeWebView()
+    }, androidLaunch ? (menuPainted ? 1500 : 4000) : 700)
     return () => clearTimeout(timer)
-  }, [webViewMounted, wakeWebView])
+  }, [webViewMounted, wakeWebView, androidLaunch, menuPainted])
 
   // Orientation changes keep the WebView mounted. Re-publish the shell shape
   // so the hosted admin switches between the phone stack and fixed two-column
@@ -755,6 +757,7 @@ const Shell = (): React.JSX.Element => {
           display.insets.bottom + androidDockGeometry(display.androidLandscape).contentClearance, nativeLocale)}
           onAction={({ nativeEvent }) => {
             if (nativeEvent.id === 'ready') setMenuPainted(true)
+            if (nativeEvent.id === 'unavailable') { setAndroidLaunch(false); wakeWebView() }
             if (nativeEvent.id !== 'navigate' || currentPathRef.current !== null) return
             pendingTabIndexRef.current = null
             launchChoice.current = nativeEvent.value

@@ -1,6 +1,5 @@
 package works.nessie.chat
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -76,16 +75,21 @@ internal fun <T> readPage(key: Any, version: Int, load: suspend () -> T): Read<T
 internal fun ChannelsLaunch(copy: PageCopy, open: (String) -> Unit) {
     var selected by remember { mutableStateOf<String?>(null) }
     val shortcuts = listOf(
-        "Unread messages" to "/unread-messages", "Threads" to "/threads", "Alerts" to "/alerts",
-        "Channels" to "/channels", "tasks.title" to "/comms/tasks",
+        Triple("Unread messages", "/unread-messages", NessieIconName.Inbox),
+        Triple("Threads", "/threads", NessieIconName.Conversations),
+        Triple("Alerts", "/alerts", NessieIconName.Notifications),
+        Triple("Channels", "/channels", NessieIconName.Channel),
+        Triple("tasks.title", "/comms/tasks", NessieIconName.Checklist),
     )
     NessieScope(NessieScopeKind.Navigation) {
-        Column(Modifier.fillMaxSize().background(LocalNessiePalette.current.surface)) {
-            NessieTopBar(title = copy("Channels"))
-            shortcuts.forEach { (name, path) ->
-                NessieListRow(title = copy(name), isSelected = path == selected,
-                    meta = if (path == selected) copy("Loading…") else null,
-                    accessory = NessieRowAccessory.Chevron, onClick = { selected = path; open(path) })
+        NessieScreen(topBar = { NessieTopBar(title = copy("Channels")) }) {
+            NessieSection {
+                shortcuts.forEach { (name, path, icon) ->
+                    NessieListRow(title = copy(name), isSelected = path == selected,
+                        leading = NessieRowLeading.Icon(icon),
+                        meta = if (path == selected) copy("Loading…") else null,
+                        accessory = NessieRowAccessory.Chevron, onClick = { selected = path; open(path) })
+                }
             }
         }
     }
@@ -103,16 +107,17 @@ internal fun PageList(
     content: LazyListScope.() -> Unit,
 ) {
     val t = session.copy
-    Column(Modifier.fillMaxSize().background(LocalNessiePalette.current.surface)) {
+    NessieScreen(scrolls = false, topBar = {
         NessieTopBar(title = title, leading = NessieBarLeading.Back { session.emit("back") })
+    }) {
         controls()
+        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         PullToRefreshBox(isRefreshing = read.loading && read.value != null, onRefresh = actions::refresh) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = NessieSpace.s24)) {
                 if (read.failed) item {
-                    NessieListRow(title = failure, subtitle = t("Try again"), onClick = actions::refresh)
+                    NessieErrorState(failure, onRetry = actions::refresh)
                 }
-                if (read.loading && read.value == null) item { PageNote(t("Loading…")) }
-                actions.error?.let { item { PageNote(it) } }
+                if (read.loading && read.value == null) item { NessieSpinner(label = t("Loading…")) }
                 content()
                 item {
                     PageButton(t("Open in web")) { session.emit("present-web") }
@@ -142,12 +147,12 @@ internal class FeedState {
 
 @Composable
 internal fun pagedFeed(filter: Boolean, actions: PageActions, load: suspend (String?) -> Feed): Pair<Read<Feed>, FeedState> {
-    val state = remember(filter, actions.version) { FeedState() }
+    val state = remember(filter, actions.version, LocalGrantRevision.current) { FeedState() }
     val cursor = state.cursor
     val read = readPage(filter to cursor, actions.version) {
         val result = load(cursor)
         val items = if (cursor == null) result.items else state.page.items + result.items
-        result.copy(items = items.distinctBy { it.id.ifEmpty { it.text("rootMessageId").ifEmpty { it.text("threadId") } } })
+        result.copy(items = items.associateBy { it.id.ifEmpty { it.text("rootMessageId").ifEmpty { it.text("threadId") } } }.values.toList())
             .also { state.page = it }
     }
     return read to state

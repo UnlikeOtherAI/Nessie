@@ -36,8 +36,8 @@ class NessieChatModule : Module() {
     private val grants = mutableMapOf<String, Grant>()
     // Only a route identity is observable. The credential never becomes Compose state.
     internal val routes = MutableStateFlow<Map<String, PageRoute>>(emptyMap())
-    private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build()
-    private val streaming = client.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build()
+    private val client by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
+    private val streaming by lazy { client.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build() }
     private val context get() = requireNotNull(appContext.reactContext)
 
     override fun definition() = ModuleDefinition {
@@ -95,7 +95,7 @@ class NessieChatModule : Module() {
             val options = mutableMapOf("kind" to "json", "path" to path, "method" to if (body == null) "GET" else "POST")
             if (body != null) options["body"] = body.toString()
             synchronized(grants) {
-                check(routes.value[route.owner] == route)
+                check(routes.value.containsKey(route.owner))
                 perform(route.owner, id, options, { continuation.resume(it) }, { code, _, _ ->
                     continuation.resumeWithException(PageFailure(code))
                 })

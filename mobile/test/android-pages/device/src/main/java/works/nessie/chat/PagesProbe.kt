@@ -9,20 +9,20 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.delay
 import org.json.JSONObject
-import works.nessie.ui.NessieTheme
 
 /** No network permission, Expo runtime or sign-in. Only the route grant and its responses are fixtures. */
 class PagesProbe : ComponentActivity() {
-    override fun onCreate(state: Bundle?) {
-        super.onCreate(state)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         val language = intent.getStringExtra("language")
         val launch = PageCopy.read(this, language, true)
+        val words = PageCopy.read(this, language, false)
         val responses = ExampleTeam()
         setContent {
             var history by remember { mutableStateOf(listOf("/channels")) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }
             BackHandler(history.size > 1) { back() }
-            NessieTheme {
+            PagesTheme(words, emptyMap()) {
                 Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                     val path = history.last()
                     key(path) {
@@ -31,8 +31,11 @@ class PagesProbe : ComponentActivity() {
                         } else {
                             val session = remember {
                                 PageSession(PageRoute("test", path, "team", "me", "org", 1),
-                                    PageCopy.read(this@PagesProbe, language, false), { true }, responses::request) { id, target ->
-                                    if (id == "navigate" && target.startsWith("/comms/tasks")) history += target
+                                    words, { true }, responses::request) { id, target ->
+                                    if (id == "navigate" && target.startsWith("/comms/tasks")) {
+                                        history = if (path.substringBefore('?') == target.substringBefore('?'))
+                                            history.dropLast(1) + target else history + target
+                                    }
                                     else back()
                                 }
                             }

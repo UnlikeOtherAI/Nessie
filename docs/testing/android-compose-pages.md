@@ -14,7 +14,8 @@ mismatch or an explicit web presentation stay with the existing presenter.
    It expires after seven days. No team names, messages, permissions or credentials are in it.
 3. Tap a shortcut during startup. The page must first report the signed-in Channels route.
    A later tab tap replaces a queued shortcut. Push links, a different first route and login
-   take priority. Sign-out clears the marker.
+   take priority. Sign-out clears the marker. If the native menu cannot mount within
+   four seconds, the shell abandons that launch surface and starts the document.
 4. Exercise retry after a failed document load. Rotate the phone and check that no stale page
    occludes the web screen. Check the same steps in dark mode and with large text.
 5. When recording launch performance, distinguish the first frame, an actionable menu, and
@@ -34,6 +35,8 @@ mismatch or an explicit web presentation stay with the existing presenter.
   cancellation confirmation and completion. A failed write keeps the editable form.
 - Switch team during a read. No retired owner may display a late response, navigate or
   reuse a cursor in the new team. A renewed grant retries reads without replaying writes.
+  A failed grant or a missing first-frame acknowledgement leaves the hosted page available.
+  On renewal during a write, the same owner can still receive the write result.
 
 ## Isolated device fixture
 

@@ -1,13 +1,12 @@
 package works.nessie.chat
 
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import android.net.Uri
-import android.text.format.DateFormat
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import org.json.JSONObject
 import works.nessie.ui.*
 import java.util.Calendar
@@ -43,17 +42,29 @@ internal fun TasksPage(session: PageSession) {
     val t = session.copy
     val actions = rememberActions()
     val uri = session.uri
-    var who by remember { mutableStateOf(uri.getQueryParameter("assignee")?.takeIf { it == "all" || uuid.matches(it) } ?: "me") }
-    var state by remember { mutableStateOf(uri.getQueryParameter("state")?.takeIf { it in taskStates } ?: "open") }
-    var size by remember { mutableStateOf(uri.getQueryParameter("limit")?.takeIf { it in pageSizes } ?: "25") }
+    val who = uri.getQueryParameter("assignee")?.takeIf { it == "all" || uuid.matches(it) } ?: "me"
+    val state = uri.getQueryParameter("state")?.takeIf { it in taskStates } ?: "open"
+    val size = uri.getQueryParameter("limit")?.takeIf { it in pageSizes } ?: "25"
     val filters = listOf(who, state, size) + referenceKeys.map { uri.getQueryParameter(it).orEmpty() }
     val scope = (listOf(session.route.user, session.route.organization, session.route.team) + filters)
         .joinToString(":") { segment(it) }
-    var trail by remember(scope) {
-        val cursor = uri.getQueryParameter("cursor").orEmpty()
-        val initial = if (uri.getQueryParameter("scope") == scope && cursor.isNotBlank())
-            uri.getQueryParameters("trail").takeLast(100) + cursor else emptyList()
-        mutableStateOf(initial)
+    val cursor = uri.getQueryParameter("cursor").orEmpty()
+    val trail = if (uri.getQueryParameter("scope") == scope && cursor.isNotBlank())
+        uri.getQueryParameters("trail").takeLast(100) + cursor else emptyList()
+
+    // The host replaces this history entry. Back from a record and Open in web keep the same queue.
+    fun show(assignee: String = who, status: String = state, limit: String = size, cursors: List<String> = emptyList()) {
+        val address = uri.buildUpon().clearQuery().appendQueryParameter("assignee", assignee)
+            .appendQueryParameter("state", status).appendQueryParameter("limit", limit)
+        referenceKeys.forEach { name ->
+            uri.getQueryParameter(name)?.let { address.appendQueryParameter(name, it) }
+        }
+        if (cursors.isNotEmpty()) {
+            address.appendQueryParameter("cursor", cursors.last()).appendQueryParameter("scope", scope)
+                .appendQueryParameter("page", cursors.size.toString())
+            cursors.dropLast(1).forEach { address.appendQueryParameter("trail", it) }
+        }
+        session.open(address.toString())
     }
     val query = Uri.parse(tasks).buildUpon().appendQueryParameter("state", state)
         .appendQueryParameter("assignee", who).appendQueryParameter("limit", size)
@@ -65,14 +76,14 @@ internal fun TasksPage(session: PageSession) {
     val read = readPage(path, actions.version) { session.get(path) }
     PageList(session, t("tasks.title"), actions, read, t("tasks.loadFailed"), controls = {
         NessieChipStrip {
-            taskStates.forEach { value -> NessieChip(t("tasks.$value"), isSelected = state == value, onClick = { state = value }) }
+            taskStates.forEach { value -> NessieChip(t("tasks.$value"), isSelected = state == value, onClick = { if (state != value) show(status = value) }) }
         }
     }) {
-        item { People(session, who, true) { who = it } }
+        item { People(session, who, true) { if (who != it) show(assignee = it) } }
         val response = read.value
         if (response != null) {
             val rows = response.rows("items")
-            if (rows.isEmpty()) item { PageNote(t("tasks.empty")) }
+            if (rows.isEmpty()) item { NessieEmptyState(t("tasks.empty")) }
             items(rows) { row ->
                 val task = row.obj("task")
                 val title = task.text("title")
@@ -85,11 +96,11 @@ internal fun TasksPage(session: PageSession) {
             val next = response.obj("meta").text("nextCursor")
             item {
                 NessieChipStrip {
-                    if (trail.isNotEmpty()) NessieChip(t("common.pagination.previous"), isSelected = false, onClick = { trail = trail.dropLast(1) })
-                    if (next.isNotEmpty()) NessieChip(t("common.pagination.next"), isSelected = false, onClick = { trail = trail + next })
+                    if (trail.isNotEmpty()) NessieChip(t("common.pagination.previous"), isSelected = false, onClick = { show(cursors = trail.dropLast(1)) })
+                    if (next.isNotEmpty()) NessieChip(t("common.pagination.next"), isSelected = false, onClick = { show(cursors = trail + next) })
                 }
                 PageNote(t("common.pagination.itemsPerPage"))
-                NessieChipStrip { pageSizes.forEach { n -> NessieChip(n, isSelected = size == n, onClick = { size = n }) } }
+                NessieChipStrip { pageSizes.forEach { n -> NessieChip(n, isSelected = size == n, onClick = { if (size != n) show(limit = n) }) } }
                 PageNote(t("tasks.createHint"))
             }
         }
@@ -113,6 +124,7 @@ internal fun TaskDetailPage(session: PageSession) {
     val valid = ref.text("provider") in setOf("deepcrm", "hubspot") && ref.text("teamId") == session.route.team &&
         referenceKeys.all { ref.text(it).length in 1..200 && ref.text(it) !in setOf(".", "..") }
     val title = if (creating) t("tasks.add") else task.text("title").ifEmpty { t("tasks.title") }
+    val draft = remember(session.route.owner, id, item != null) { TaskDraft(session, creating, task) }
     PageList(session, title, actions, read, t("tasks.loadFailed")) {
         if (item == null) return@PageList
         if (!valid) {
@@ -130,9 +142,7 @@ internal fun TaskDetailPage(session: PageSession) {
                 NessieListRow(title = t("tasks.reminder"), subtitle = t.date(task.text("remindAt")).ifEmpty { t("tasks.none") })
             }
             PageNote(t("tasks.timezone").replace("{{timezone}}", TimeZone.getDefault().id))
-            key(task.id, task.text("status"), task.text("dueDate")) {
-                TaskForm(session, task, creating, ref, actions) { saved = it }
-            }
+            TaskForm(session, task, creating, ref, actions, draft) { saved = it }
         }
         val history = item.rows("history").filter { it.text("eventType") in setOf("created", "schedule_changed", "status_changed") }
         if (history.isNotEmpty()) item { PageNote(t("tasks.history")) }
@@ -149,24 +159,36 @@ internal fun TaskDetailPage(session: PageSession) {
     }
 }
 
+// The owner outlives lazy list items and credential changes. Never share a draft between teams.
+private class TaskDraft(session: PageSession, creating: Boolean, task: JSONObject) {
+    var action by mutableStateOf(if (creating) "create" else
+        session.uri.getQueryParameter("action")?.takeIf { it == "reschedule" || it == "cancel" }.orEmpty())
+    var title by mutableStateOf("")
+    var assignee by mutableStateOf(session.route.user)
+    var reason by mutableStateOf("")
+    var due by mutableStateOf(parseTime(task.text("dueDate")) ?: Date())
+    var reminder by mutableStateOf(parseTime(task.text("remindAt")))
+    var remind by mutableStateOf(creating || reminder != null)
+
+    fun edit(change: String, current: JSONObject) {
+        action = change
+        reason = ""
+        due = parseTime(current.text("dueDate")) ?: Date()
+        reminder = parseTime(current.text("remindAt"))
+        remind = reminder != null
+    }
+}
+
 @Composable
 private fun TaskForm(
     session: PageSession, task: JSONObject, creating: Boolean, reference: JSONObject, actions: PageActions,
-    save: (JSONObject) -> Unit,
-) {
+    draft: TaskDraft, save: (JSONObject) -> Unit,
+): Unit = with(draft) {
     val t = session.copy
     if (task.text("status") in setOf("done", "cancelled", "failed")) {
         PageNote(t("tasks.status." + task.text("status")))
-        return
+        return@with
     }
-    var action by rememberSaveable { mutableStateOf(if (creating) "create" else
-        session.uri.getQueryParameter("action")?.takeIf { it == "reschedule" || it == "cancel" }.orEmpty()) }
-    var title by rememberSaveable { mutableStateOf("") }
-    var assignee by rememberSaveable { mutableStateOf(session.route.user) }
-    var reason by rememberSaveable(action) { mutableStateOf("") }
-    var due by rememberSaveable(action) { mutableStateOf(parseTime(task.text("dueDate")) ?: Date()) }
-    var reminder by rememberSaveable(action) { mutableStateOf(parseTime(task.text("remindAt"))) }
-    var remind by rememberSaveable(action) { mutableStateOf(creating || reminder != null) }
     val enabled = actions.busy == null
 
     fun submit(change: String) {
@@ -185,9 +207,14 @@ private fun TaskForm(
             else { action = ""; save(result) }
         }
     }
+    if (!enabled) {
+        NessieSpinner(label = t("Loading…"))
+        return@with
+    }
     if (creating) {
-        NessieFormField(label = t("tasks.nextStep"), isRequired = true) {
-            NessieTextField(value = title, onValueChange = { title = it }, placeholder = "", maxLength = 500, enabled = enabled)
+        NessieFormField(modifier = Modifier.padding(horizontal = NessieSpace.s16), label = t("tasks.nextStep"), isRequired = true) {
+            NessieTextField(modifier = Modifier.semantics { contentDescription = t("tasks.nextStep") },
+                value = title, onValueChange = { title = it }, placeholder = "", maxLength = 500, enabled = enabled)
         }
         People(session, assignee, false) { assignee = it }
     }
@@ -197,8 +224,9 @@ private fun TaskForm(
         if (remind) LocalDateTimeRow(t("tasks.reminderTime"), t, reminder ?: due) { reminder = it }
     }
     if (!creating && action in setOf("cancel", "reschedule")) {
-        NessieFormField(label = t("tasks.reason")) {
-            NessieTextField(value = reason, onValueChange = { reason = it }, placeholder = "", maxLength = 2000, enabled = enabled)
+        NessieFormField(modifier = Modifier.padding(horizontal = NessieSpace.s16), label = t("tasks.reason")) {
+            NessieTextField(modifier = Modifier.semantics { contentDescription = t("tasks.reason") },
+                value = reason, onValueChange = { reason = it }, placeholder = "", maxLength = 2000, enabled = enabled)
         }
     }
     when (action) {
@@ -208,24 +236,16 @@ private fun TaskForm(
         "cancel" -> PageButton(t("tasks.confirmCancel"), enabled && reason.length <= 2000) { submit("cancel") }
         else -> {
             PageButton(t("tasks.done"), enabled) { submit("complete") }
-            PageButton(t("tasks.reschedule"), enabled) { action = "reschedule" }
-            PageButton(t("tasks.cancel"), enabled) { action = "cancel" }
+            PageButton(t("tasks.reschedule"), enabled) { edit("reschedule", task) }
+            PageButton(t("tasks.cancel"), enabled) { edit("cancel", task) }
         }
     }
-    if (!creating && action in setOf("cancel", "reschedule")) PageButton(t("common.back"), enabled) { action = "" }
+    if (!creating && action in setOf("cancel", "reschedule")) PageButton(t("common.back"), enabled) { edit("", task) }
 }
 
 @Composable
 private fun LocalDateTimeRow(label: String, copy: PageCopy, value: Date, update: (Date) -> Unit) {
-    val context = LocalContext.current
-    var dialog by remember { mutableStateOf<android.app.Dialog?>(null) }
-    DisposableEffect(Unit) { onDispose { dialog?.dismiss() } }
-    NessieListRow(title = label, subtitle = copy.date(wireTime(value)), onClick = {
-        val initial = Calendar.getInstance().apply { time = value }
-        dialog = DatePickerDialog(context, { _, year, month, day ->
-            dialog = TimePickerDialog(context, { _, hour, minute ->
-                update(Calendar.getInstance().apply { clear(); set(year, month, day, hour, minute) }.time)
-            }, initial[Calendar.HOUR_OF_DAY], initial[Calendar.MINUTE], DateFormat.is24HourFormat(context)).also { it.show() }
-        }, initial[Calendar.YEAR], initial[Calendar.MONTH], initial[Calendar.DAY_OF_MONTH]).also { it.show() }
-    })
+    NessieDateField(label, value, update, mode = NessieDateMode.DateTime, locale = copy.locale,
+        weekStartsOn = Calendar.getInstance(copy.locale).firstDayOfWeek - Calendar.SUNDAY,
+        hourLabel = copy("hour"), minuteLabel = copy("minute"))
 }

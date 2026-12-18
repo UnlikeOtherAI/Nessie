@@ -30,7 +30,7 @@ internal fun AlertsPage(session: PageSession) {
             val meta = result.obj("meta")
             val items = result.rows("data")
             Feed(items, meta.text("nextCursor").takeIf { it.isNotEmpty() && meta.optBoolean("hasMore") },
-                summary.await() ?: items.count { it.isNull("readAt") })
+                summary.await() ?: -1)
         }
     }
     val feed = state.page
@@ -39,7 +39,7 @@ internal fun AlertsPage(session: PageSession) {
         NessieChipStrip {
             NessieChip(if (unread) t("Show all") else if (feed.count > 0) t("Unread only (%lld)", feed.count)
                 else t("Unread only"), isSelected = unread, onClick = { unread = !unread })
-            if (feed.count > 0) NessieChip(t("Mark all read"), isSelected = false, onClick = {
+            if (feed.count > 0 || feed.items.any { it.isNull("readAt") }) NessieChip(t("Mark all read"), isSelected = false, onClick = {
                 actions.submit("all", markFailed) {
                     session.post("$alerts/read", JSONObject().put("all", true))
                     actions.refresh()
@@ -47,18 +47,17 @@ internal fun AlertsPage(session: PageSession) {
             })
         }
     }) {
-        if (read.value != null && feed.items.isEmpty()) item { PageNote(t("All caught up")) }
+        if (read.value != null && feed.items.isEmpty()) item { NessieEmptyState(t("All caught up")) }
         items(feed.items, key = { it.id }) { alert ->
             val new = alert.isNull("readAt")
             val target = alertDestination(alert)
             NessieListRow(title = alertTitle(alert, t), titleLines = Int.MAX_VALUE, meta = t.date(alert.text("createdAt")),
                 isEmphasized = new, onClick = if (!new && target == null) null else ({
-                    if (!new) target?.let(session::open)
-                    else actions.submit(alert.id, markFailed) {
+                    if (new) actions.submit(alert.id, markFailed) {
                         session.post("$alerts/read", JSONObject().put("ids", JSONArray().put(alert.id)))
                         actions.refresh()
-                        target?.let(session::open)
                     }
+                    target?.let(session::open)
                 }))
             val invitation = alert.obj("metadata")
             val invite = segment(invitation.text("inviteId"))
@@ -69,6 +68,7 @@ internal fun AlertsPage(session: PageSession) {
                         session.post("/api/v1/identity/team/invitations/$invite/accept",
                             JSONObject().put("teamId", invitation.text("teamId"))
                                 .put("organizationId", invitation.text("organizationId")))
+                        session.emit("membership-changed")
                         actions.refresh()
                     }
                 }
@@ -111,7 +111,7 @@ internal fun ThreadsPage(session: PageSession) {
         }
     }) {
         if (read.value != null && feed.items.isEmpty()) item {
-            PageNote(t(if (unread) "No unread threads" else "No thread activity yet"))
+            NessieEmptyState(t(if (unread) "No unread threads" else "No thread activity yet"))
         }
         items(feed.items) { row ->
             val latest = row.obj("latestReply")
@@ -123,22 +123,19 @@ internal fun ThreadsPage(session: PageSession) {
             val target = "/channels/$channel/threads/$thread" +
                 if (title.isEmpty() && rootId.isNotEmpty()) "/replies/$rootId" else ""
             val new = row.optBoolean("unread")
-            fun mark(open: Boolean) {
+            fun mark() {
                 actions.submit(rootId, t("Try again")) {
                     val body = JSONObject().put("rootMessageId", row.text("rootMessageId"))
                     if (latest.id.isNotEmpty()) body.put("lastReadMessageId", latest.id)
                     session.post("/api/v1/messaging/threads/$thread/read", body)
                     actions.refresh()
-                    if (open) session.open(target)
                 }
             }
             NessieListRow(title = title.ifEmpty { row.text("channelLabel") },
                 subtitle = latest.preview(t).ifEmpty { root.preview(t) },
                 meta = t.date(latest.text("createdAt").ifEmpty { root.text("createdAt") }),
-                isEmphasized = new, onClick = {
-                    if (new && rootId.isNotEmpty()) mark(true) else session.open(target)
-                })
-            if (new && rootId.isNotEmpty()) PageButton(t("Mark read"), actions.busy == null) { mark(false) }
+                isEmphasized = new, onClick = { session.open(target) })
+            if (new && rootId.isNotEmpty()) PageButton(t("Mark read"), actions.busy == null) { mark() }
             NessieDivider()
         }
         feed.next?.let { next -> item { PageButton(t("Load more"), !read.loading) { state.cursor = next } } }
@@ -183,7 +180,7 @@ internal fun UnreadPage(session: PageSession) {
                 .forEach { (key, label) -> NessieChip(t(label), isSelected = filter == key, onClick = { filter = key }) }
         }
     }) {
-        if (read.value != null && groups.isEmpty()) item { PageNote(t("No unread messages")) }
+        if (read.value != null && groups.isEmpty()) item { NessieEmptyState(t("No unread messages")) }
         groups.forEach { group ->
             item {
                 PageNote(group.name)

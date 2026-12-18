@@ -1,7 +1,27 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isAndroidPage, launchDestination, launchPaths } from './android-pages'
+import { AndroidAdmissions, isAndroidPage, launchDestination, launchPaths } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
+
+test('only the current Android route and live team can admit or renew an owner', () => {
+  const admission = new AndroidAdmissions()
+  const page = { owner: 'a', path: '/alerts', routeKey: '1', generation: 'team-one' }
+  const target = { kind: 'chat', key: '1', address: '/alerts', generation: 'team-one' }
+  assert.equal(admission.admits(page), false)
+  admission.move(target)
+  assert.equal(admission.admits(page), true)
+  for (const other of [{ path: '/threads' }, { generation: 'team-two' }, { routeKey: '2' }]) {
+    assert.equal(admission.admits({ ...page, ...other }), false)
+  }
+  admission.move({ ...target, kind: 'web' })
+  assert.equal(admission.admits(page), false)
+  admission.move(target)
+  admission.retire(page.owner)
+  assert.equal(admission.admits(page), false)
+  admission.retireScope('team-one')
+  admission.move(target)
+  assert.equal(admission.admits({ ...page, owner: 'b' }), false)
+})
 
 test('each shortcut has an owner and a cold start can never replay a private destination', () => {
   for (const path of launchPaths) {

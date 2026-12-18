@@ -54,7 +54,7 @@ function PageContent({
   }, [addressStack.length, foreground])
 
   const action = useCallback((id: string, value = '') => {
-    if (id === 'navigate' && value && !isAndroidPage(value) && parseInboxRoute(value)) {
+    if (id === 'navigate' && value && !(hasAndroidPages && isAndroidPage(value)) && parseInboxRoute(value)) {
       const next = canonicalizeInboxAddress(value)
       setAddressStack(prev => {
         const top = prev[prev.length - 1]
