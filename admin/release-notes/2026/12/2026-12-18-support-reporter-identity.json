@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Nessie Support reads current reporter details",
+  "changes": [
+    "The support Inbox reads the reporter’s current name, email, team and organisation when a support person opens their conversation. Reports and replies still work when those details are unavailable."
+  ]
+}

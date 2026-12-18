@@ -1,9 +1,4 @@
 import {
-  readCurrentUoaSelfProfile,
-  UoaOrgRequestRejectedError,
-  UoaOrgRequestUnavailableError,
-} from '@nessie/runtime'
-import {
   NESSIE_SUPPORT_CARD_DECLINE,
   NESSIE_SUPPORT_CARD_FIELD,
   NESSIE_SUPPORT_CARD_SEND,
@@ -29,7 +24,6 @@ import { claimOpenAgentCard } from './agent-card-claim.js'
 import type { LoadedAgentCard } from './agent-cards.js'
 import { emitAuditEvent } from './audit.js'
 import { publishMessageNew } from './message-delivery.js'
-import { requestUoaReadOf } from './request-uoa-read.js'
 
 /*
  * A press on a Nessie Support report card (docs/standards/nessie-support.md).
@@ -39,7 +33,7 @@ import { requestUoaReadOf } from './request-uoa-read.js'
  * support team's Inbox. Neither press wakes the agent that offered the card.
  */
 
-type Deps = Pick<RouteDeps, 'prisma' | 'realtimeHub' | 'buildChannelRealtimeScopes' | 'uoaAssuranceResolver'>
+type Deps = Pick<RouteDeps, 'prisma' | 'realtimeHub' | 'buildChannelRealtimeScopes'>
 
 export class NessieSupportCardError extends Error {
   constructor(readonly code: 'CARD_NOT_OPEN' | 'SUPPORT_UNAVAILABLE', message: string) {
@@ -88,27 +82,6 @@ const feedbackTitle = (report: string): string => {
   if (line.length <= TITLE_CHARS) return line
   const cut = line.slice(0, TITLE_CHARS)
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), TITLE_CHARS - 20)).trimEnd()}…`
-}
-
-/** The reporter's current name and email, from UnlikeOtherAuthenticator; their user row where no UOA session is. */
-const readReporter = async (deps: Deps, actor: AuthorizedActionContext) => {
-  const person = await deps.prisma.user.findUnique({
-    where: { id: actor.actor.actorId },
-    select: { displayName: true, email: true, uoaSub: true },
-  })
-  const identity = actor.actionContext.uoaIdentity
-  if (identity && identity.subject === person?.uoaSub) {
-    try {
-      const profile = await readCurrentUoaSelfProfile(identity, {
-        assuranceResolver: deps.uoaAssuranceResolver, uoaReadScope: requestUoaReadOf(actor),
-      })
-      return { name: profile.displayName, email: profile.email }
-    } catch (error) {
-      // The report still goes: Nessie Support answers in Nessie, never by email.
-      if (!(error instanceof UoaOrgRequestRejectedError || error instanceof UoaOrgRequestUnavailableError)) throw error
-    }
-  }
-  return { name: person?.displayName ?? null, email: person?.email ?? null }
 }
 
 const provenanceOf = (request: NessieSupportCardRequest, userAgent: string | undefined): NessieSupportProvenance => {
@@ -161,7 +134,6 @@ const send = async (
     throw new NessieSupportCardError('SUPPORT_UNAVAILABLE', 'Reporting to Nessie Support is not available here.')
   }
   const userId = input.actor.actor.actorId
-  const reporter = await readReporter(deps, input.actor)
   const provenance = provenanceOf(request, input.userAgent)
   const delivered = await deps.prisma.$transaction(async (tx) => {
     const home = await ensureNessieSupportHomeInTransaction(tx, {
@@ -193,7 +165,7 @@ const send = async (
     // A lost race rolls the direct message and the feedback row back with it.
     if (!won) throw new NessieSupportCardError('CARD_NOT_OPEN', 'This card has already been answered.')
     await tx.thread.update({ where: { id: home.threadId }, data: { updatedAt: new Date() } })
-    await enqueueNessieSupportRelayInTransaction(tx, 'nessie_support', { messageId: message.id, reporter, provenance })
+    await enqueueNessieSupportRelayInTransaction(tx, 'nessie_support', { messageId: message.id, provenance })
     await emitAuditEvent(tx, {
       action: 'nessie_support.report_sent', actorContext: input.actor, outcome: 'success',
       resourceType: 'feedback', resourceId: feedback.id, metadata: { cardId: card.id },

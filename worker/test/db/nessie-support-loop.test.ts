@@ -12,6 +12,7 @@ import {
 import {
   ensureNessieSupportHomeInTransaction,
   findEntitledAgent,
+  readNessieSupportReporter,
   resetUoaFeatureFlagCache,
   sendCommsNessieSupportReply,
 } from '@nessie/team-admin'
@@ -148,7 +149,7 @@ runDatabaseTest('a report travels from an agent’s card to Nessie Support and t
 
     const provenance = { agentName: 'Scout', appVersion: 'abc123def456', device: 'Mozilla/5.0 (test)' }
     const filed = await relayNessieSupportMessage({ prisma }, {
-      messageId: sent.id, reporter: { name: 'Jana Nováková', email: 'jana@harbour.example' }, provenance,
+      messageId: sent.id, provenance,
     })
     assert.equal(filed.outcome, 'stored')
     assert.ok('conversationId' in filed)
@@ -162,16 +163,21 @@ runDatabaseTest('a report travels from an agent’s card to Nessie Support and t
     const link = await prisma.commsNessieSupportLink.findUniqueOrThrow({ where: { id: filed.linkId } })
     assert.equal(link.sourceUserId, customer.person.id)
     assert.equal(link.sourceTeamId, customer.team.id)
-    assert.equal(link.name, 'Jana Nováková')
-    assert.equal(link.email, 'jana@harbour.example')
-    assert.equal(link.teamName, 'Harbour Books team')
-    assert.equal(link.organizationName, 'Harbour Books')
-    assert.deepEqual(link.provenance, provenance)
-    // The support team reads the contact by its email; the UOA subject is only the key.
-    const stream = await prisma.commsStream.findFirstOrThrow({
-      where: { endpointId: filed.endpointId }, select: { identity: { select: { handle: true, senderLabel: true } } },
+    assert.deepEqual(await readNessieSupportReporter(prisma, support.team.id, link), {
+      name: customer.person.displayName, email: customer.person.email,
+      teamName: 'Harbour Books team', organizationName: 'Harbour Books',
     })
-    assert.deepEqual(stream.identity, { handle: 'jana@harbour.example', senderLabel: 'Jana Nováková' })
+    assert.deepEqual(await readNessieSupportReporter(prisma, customer.team.id, link), {
+      name: null, email: null, teamName: null, organizationName: null,
+    })
+    assert.deepEqual(link.provenance, provenance)
+    const stream = await prisma.commsStream.findFirstOrThrow({
+      where: { endpointId: filed.endpointId }, select: { customerAddress: true, customerDisplayName: true,
+        identity: { select: { handle: true, senderLabel: true } } },
+    })
+    assert.equal(stream.customerAddress, `nessie:${customer.person.id}`)
+    assert.equal(stream.customerDisplayName, null)
+    assert.deepEqual(stream.identity, { handle: null, senderLabel: null })
     // A report rings whoever answers the channel; nobody has answered, so there is no CRM identity to write as.
     const alerts = await prisma.queueJob.findMany({ where: { topic: COMMS_ATTENTION_ALERT_TOPIC,
       idempotencyKey: `clients-attention:nessie-support-report:${filed.messageId}` } })
