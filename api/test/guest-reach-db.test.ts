@@ -1,8 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
-import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 import {
   listProjectsForUser,
   projectTaskVisibilityFor,
@@ -12,97 +9,66 @@ import {
 } from '@nessie/team-admin'
 
 import { endGuestAccess, setGuestProjects } from '../src/services/project-guest-access.js'
+import { guestTeam } from './guest-team-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 /**
- * A project guest's reach against a real database
- * (docs/standards/project-guests.md): only the projects they are in, even
- * where every member of the team reads more (a public project, projectless
- * tickets); and an owner changing or ending that reach.
+ * A guest's reach against a real database (docs/standards/project-guests.md):
+ * the projects they are in, even where every member of the team reads more (a
+ * public project, tickets in no project), in which they are a member like any
+ * other; and an owner changing or ending that reach.
  */
-dbTest('a guest reads only their projects, and an owner changes or ends them', async t => {
-  const prisma = new PrismaClient()
-  const organization = await prisma.organization.create({ data: { name: `guest-reach-${randomUUID()}` } })
-  const users: string[] = []
-  t.after(async () => {
-    try {
-      await prisma.task.deleteMany({ where: { organizationId: organization.id } })
-      await prisma.channel.deleteMany({ where: { organizationId: organization.id } })
-      await prisma.project.updateMany({ where: { organizationId: organization.id }, data: { teamId: null } })
-      await prisma.organization.delete({ where: { id: organization.id } })
-      await prisma.user.deleteMany({ where: { id: { in: users } } })
-    } finally { await prisma.$disconnect() }
-  })
-  const user = async (name: string) => {
-    const created = await prisma.user.create({ data: { displayName: name, email: `${randomUUID()}@example.test` } })
-    users.push(created.id)
-    return created.id
-  }
-  const owner = await user('Owner')
-  const guest = await user('Guest')
-  const anchor = await prisma.project.create({ data: { organizationId: organization.id, name: 'Team' } })
-  const team = await prisma.team.create({ data: { projectId: anchor.id, name: 'Team' } })
-  await prisma.project.update({ where: { id: anchor.id }, data: { teamId: team.id } })
-  const project = (name: string, visibility: 'public' | 'protected') => prisma.project.create({
-    data: { organizationId: organization.id, teamId: team.id, name, visibility },
-  }).then((row) => row.id)
-  const shared = await project('Shared', 'protected')
-  const open = await project('Open to the team', 'public')
-  const second = await project('Second', 'protected')
-  for (const projectId of [shared, open, second]) {
-    await prisma.projectMember.create({ data: { projectId, userId: owner, role: 'owner' } })
-  }
-  await prisma.projectMember.create({ data: { projectId: shared, userId: guest } })
-  await prisma.guestSetup.create({ data: { teamId: team.id, userId: guest, standingId: 'invite-1' } })
+dbTest('a guest has the projects they are in, fully, and no other', async t => {
+  const team = await guestTeam(t)
+  const { prisma, organizationId, teamId, guest, inside, outside } = team
+  const viewer = (userId: string): ProjectViewer => ({ isOrganizationAdmin: false, organizationId, teamId, userId })
+  const projects = async (userId: string) => (await listProjectsForUser(prisma, viewer(userId))).map((row) => row.id)
+  assert.deepEqual(await projects(guest), [inside.projectId], 'a public project of the team is not theirs')
+  assert.ok((await projects(team.colleague)).includes(outside.projectId))
+  assert.equal(await resolveProjectAccess(prisma, viewer(guest), inside.projectId), 'full')
+  assert.equal(await resolveProjectAccess(prisma, viewer(guest), outside.projectId), 'none')
 
-  const guestViewer = (projectIds: string[]): ProjectViewer => ({
-    isOrganizationAdmin: false, organizationId: organization.id, teamId: NO_SELECTED_TEAM_ID, userId: guest,
-    reach: { kind: 'projects', teamId: team.id, projectIds },
-  })
-  const listed = await listProjectsForUser(prisma, guestViewer([shared]))
-  assert.deepEqual(listed.map((row) => row.id), [shared], 'a public project of the team is not theirs')
-  assert.equal(await resolveProjectAccess(prisma, guestViewer([shared]), shared), 'full')
-  assert.equal(await resolveProjectAccess(prisma, guestViewer([shared]), open), 'none')
+  const tickets = async (userId: string) => {
+    const visibility = await projectTaskVisibilityFor(prisma, viewer(userId))
+    const rows = await prisma.task.findMany({
+      where: { organizationId, AND: [projectTaskVisibilityWhere({ ...visibility, includePublicProjects: true })] },
+      select: { id: true },
+    })
+    return rows.map((row) => row.id).sort()
+  }
+  assert.deepEqual(await tickets(guest), [inside.taskId, team.ownTaskId].sort(),
+    'their project and what they made themselves, not the team’s loose tickets')
+})
 
-  const ticket = (projectId: string | null) => prisma.task.create({ data: {
-    organizationId: organization.id, title: 'Ticket', status: 'inbox',
-    ...(projectId ? { projectId } : { teamId: team.id }), ownerUserId: guest,
+dbTest('an owner changes a guest’s projects or ends their access, and both take effect at once', async t => {
+  const team = await guestTeam(t)
+  const { prisma, organizationId, teamId, owner, guest, inside } = team
+  const second = await prisma.project.create({ data: {
+    organizationId, teamId, name: 'Second', visibility: 'protected', members: { create: { userId: owner, role: 'owner' } },
   } }).then((row) => row.id)
-  const inShared = await ticket(shared)
-  await ticket(open)
-  await ticket(null)
-  const visibility = await projectTaskVisibilityFor(prisma, guestViewer([shared]))
-  const readable = await prisma.task.findMany({
-    where: { organizationId: organization.id,
-      AND: [projectTaskVisibilityWhere({ ...visibility, includePublicProjects: true })] },
-    select: { id: true },
-  })
-  assert.deepEqual(readable.map((row) => row.id), [inShared], 'not even the tickets they own outside their projects')
-
   const actor = { requestId: 'req-guest-reach', userId: owner }
   const set = (projectIds: string[], by = owner) => setGuestProjects(prisma, {
-    organizationId: organization.id, teamId: team.id, guestUserId: guest,
-    actor: { ...actor, userId: by }, projectIds,
+    organizationId, teamId, guestUserId: guest, actor: { ...actor, userId: by }, projectIds,
   })
-  const room = await prisma.channel.create({ data: {
-    organizationId: organization.id, projectId: shared, teamId: team.id, type: 'standard', visibility: 'private',
-    label: 'Room', slug: `room-${randomUUID().slice(0, 8)}`,
-  } })
-  await prisma.channelMember.create({ data: { channelId: room.id, userId: guest } })
+  const viewer: ProjectViewer = { isOrganizationAdmin: false, organizationId, teamId, userId: guest }
+  const projects = async () => (await listProjectsForUser(prisma, viewer)).map((row) => row.id)
 
-  assert.deepEqual(await set([shared, second], guest), { ok: false, reason: 'project_not_shareable' })
+  assert.deepEqual(await set([inside.projectId, second], guest), { ok: false, reason: 'project_not_shareable' },
+    'a guest cannot give themselves a project')
   const changed = await set([second])
   assert.ok(changed.ok)
   assert.deepEqual(changed.projects.map((row) => row.id), [second])
-  assert.equal(await prisma.channelMember.count({ where: { userId: guest, channelId: room.id } }), 0,
+  assert.deepEqual(await projects(), [second])
+  assert.equal(await prisma.channelMember.count({ where: { userId: guest, channelId: inside.channelId } }), 0,
     'their rooms go with the project')
 
-  assert.equal(await endGuestAccess(prisma, { organizationId: organization.id, teamId: team.id, userId: owner, actor }),
-    false, 'a member is not a guest to end')
-  assert.equal(await endGuestAccess(prisma, { organizationId: organization.id, teamId: team.id, userId: guest, actor }),
-    true)
-  assert.equal(await prisma.guestSetup.count({ where: { teamId: team.id, userId: guest } }), 0)
+  const end = (userId: string) => endGuestAccess(prisma, { organizationId, teamId, userId, actor })
+  assert.equal(await end(owner), false, 'a member is not a guest to end')
+  assert.equal(await end(guest), true)
+  assert.deepEqual(await prisma.guestSetup.findMany({ where: { teamId }, select: { userId: true, standingId: true } }),
+    [{ userId: guest, standingId: null }], 'they stay known as a guest, so nothing reads them as a member meanwhile')
   assert.equal(await prisma.projectMember.count({ where: { userId: guest } }), 0)
-  assert.deepEqual(await set([shared]), { ok: false, reason: 'not_a_guest' })
+  assert.deepEqual(await projects(), [])
+  assert.deepEqual(await set([inside.projectId]), { ok: false, reason: 'not_a_guest' })
 })

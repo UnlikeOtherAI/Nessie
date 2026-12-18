@@ -18,6 +18,7 @@ test('Dev is checked once for cited team material, never for ordinary reads or a
   let allowed = true
   const calls: unknown[] = []
   Object.assign(prisma, {
+    guestSetup: { count: async () => 0 },
     teamSectionRule: { findMany: async ({ where }: { where: unknown }) => {
       calls.push(where)
       return [{ subject: '', section: 'dev', allowed: false }, { subject: userId, section: 'dev', allowed }]

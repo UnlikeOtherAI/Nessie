@@ -88,7 +88,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
   const { t: common } = useTranslation('common');
   const { t: conversations } = useTranslation('agentConversations');
   const { pathname } = useLocation();
-  const { token } = useAuthSession();
+  const { me, token } = useAuthSession();
   const navigationStyle = useNavigationStyle();
   const navigation = usePhoneNavigation();
   const getPresence = usePresenceLookup();
@@ -152,6 +152,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
     openFromMenu: (to, state) => navigation?.openFromMenu(to, state),
     collapsedProjectIds,
     getPresence,
+    guest: me?.context.standing === 'guest',
     navigationStyle,
     pathname,
     // A picture fills the box the menu keeps for it: 20px, 22px under a finger.

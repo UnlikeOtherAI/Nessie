@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { isSelectedTeam } from '@nessie/db'
+import { isSelectedTeam, isTeamGuest } from '@nessie/db'
 import type { ChannelRecord } from '@nessie/schemas'
 
 import { isAdminRole } from '@nessie/schemas'
@@ -263,6 +263,10 @@ export const createChannelForUser = async (
   // A team named in the request never replaces the selected one: another
   // team's id answers exactly as a missing team does.
   if (input.scope !== 'standalone' && input.teamId !== input.selectedTeamId) return null
+  // A guest has their projects and not the team's shared rooms, so one made there would vanish from them.
+  if (input.scope === 'standalone' && await isTeamGuest(prisma, { teamId: input.selectedTeamId, userId: input.userId })) {
+    throw new ChannelProjectAccessError('Choose one of your projects for this channel.')
+  }
   const teamProject = input.scope === 'standalone'
     ? await ensureStandaloneChannelTeam(prisma, {
       organizationId: input.organizationId, teamId: input.selectedTeamId,

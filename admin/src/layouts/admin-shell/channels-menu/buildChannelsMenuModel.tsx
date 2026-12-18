@@ -191,7 +191,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
       items: { items: directMessages, status: 'ready' },
     },
   }
-  const groups = SectionList.flatMap(slot => sections[slot] ?? [])
+  const groups = SectionList.flatMap(slot => slot === 'channels' && input.guest ? [] : sections[slot] ?? [])
 
   return {
     frame: 'aside',

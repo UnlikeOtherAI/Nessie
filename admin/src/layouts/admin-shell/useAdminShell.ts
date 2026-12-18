@@ -222,9 +222,15 @@ export const useAdminShell = () => {
     [currentChannelId, currentChannelsProjectId, standardChannels],
   );
 
+  // A guest's rooms are all in their projects: one made from no project lands in the project on screen, or the first.
+  const guestProject = me?.context.standing === 'guest'
+    ? sidebarProjects.find((project) => project.id === currentProjectId) ?? sidebarProjects[0] : undefined;
   const openCreateChannel = useCallback((target?: CreateChannelTarget) => {
-    setCreateChannelTarget(target ?? { scope: 'standalone' });
-  }, []);
+    const placed = target?.projectId ? target : guestProject && {
+      projectId: guestProject.id, projectName: guestProject.name, teamId: teamIdByProjectId.get(guestProject.id),
+    };
+    setCreateChannelTarget(placed ?? target ?? { scope: 'standalone' });
+  }, [guestProject, teamIdByProjectId]);
   const closeCreateChannel = useCallback(() => setCreateChannelTarget(null), []);
   // A channel nobody can see is not a channel that was created. The dialog
   // navigates to it, which is what makes it the active row; this opens whatever
