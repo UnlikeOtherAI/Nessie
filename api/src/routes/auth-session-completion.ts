@@ -17,11 +17,12 @@ import {
   type UoaLocalSessionContext,
 } from '../services/uoa-session-context.js'
 import type { RouteDeps } from './types.js'
+import { onComputerOwnerSession, type OwnerRecoveryDeps } from '../services/executor-owner-recovery.js'
 import { UoaSessionAdmissionError } from '../services/uoa-session-admission.js'
 import type { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 
 type ConsumedSession = Extract<ConsumeRefreshTokenResult, { ok: true }>
-type AuthSessionCompletionDeps = Pick<RouteDeps, 'buildLocalSession' | 'buildSessionForUser' | 'config' | 'prisma' | 'uoaAssuranceResolver'>
+type AuthSessionCompletionDeps = OwnerRecoveryDeps & Pick<RouteDeps, 'buildLocalSession' | 'buildSessionForUser'>
 
 /** Issue the common token/me/cookie response after refresh or UOA rescoping. */
 export const completeConsumedAuthSession = async (
@@ -172,6 +173,7 @@ export const completeConsumedAuthSession = async (
         tokenVersion: session.claims.tv ?? 0, userId: consumed.userId,
       })
     : null
+  onComputerOwnerSession(deps, session.claims)
   return createApiResponse({
     token: session.token,
     ...(input.frameSession ? { frameRefreshToken: consumed.rawToken } : {}),

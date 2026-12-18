@@ -49,7 +49,7 @@
       "Si sa page indique que Nessie ne peut pas confirmer que vous en êtes toujours le propriétaire, sélectionnez <strong>Confirmer qu’il est à moi</strong>."
     ],
     "after": [
-      "Un ordinateur connecté avant décembre 2026 a besoin de cette étape une seule fois. Il en va de même pour tout ordinateur après une déconnexion partout ou un changement de mot de passe ou de connexion en deux étapes. Seul vous, en tant que propriétaire, voyez ce bouton."
+      "Quand vous vous connectez à une équipe ou que votre session se renouvelle, Nessie rétablit automatiquement l’accès aux ordinateurs récemment actifs de cette équipe. En cas d’échec, seul le propriétaire voit le bouton."
     ]
   },
   "operations": {

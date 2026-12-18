@@ -49,7 +49,7 @@
       "Jeśli jego strona mówi, że Nessie nie może potwierdzić, że nadal jest twój, wybierz <strong>Potwierdź, że jest mój</strong>."
     ],
     "after": [
-      "Komputer podłączony przed grudniem 2026 potrzebuje tego raz. Tak samo każdy komputer po wylogowaniu się wszędzie albo zmianie hasła lub logowania dwuetapowego. Przycisk widzisz tylko ty jako jego właściciel."
+      "Gdy logujesz się do zespołu lub odświeża się Twoja sesja, Nessie automatycznie odnawia dostęp do ostatnio aktywnych komputerów tego zespołu. Jeśli to się nie uda, przycisk zobaczy tylko właściciel."
     ]
   },
   "operations": {

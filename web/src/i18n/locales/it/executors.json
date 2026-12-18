@@ -49,7 +49,7 @@
       "Se la sua pagina dice che Nessie non riesce a confermare che è ancora tuo, seleziona <strong>Conferma che è mio</strong>."
     ],
     "after": [
-      "Un computer collegato prima di dicembre 2026 richiede questo passaggio una sola volta. Lo richiede anche qualunque computer dopo che esci ovunque o cambi la password o l’accesso in due passaggi. Solo tu, come proprietario, vedi il pulsante."
+      "Quando accedi a un team o la tua sessione si aggiorna, Nessie rinnova automaticamente l’accesso ai computer del team attivi di recente. Se il rinnovo non riesce, solo il proprietario vede il pulsante."
     ]
   },
   "operations": {

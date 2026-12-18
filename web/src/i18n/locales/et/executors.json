@@ -49,7 +49,7 @@
       "Kui selle lehel öeldakse, et Nessie ei saa kinnitada, et see on sinu, vali <strong>Kinnita, et see on minu</strong>."
     ],
     "after": [
-      "Enne detsembrit 2026 ühendatud arvuti vajab seda üks kord. Sama vajab iga arvuti pärast välja logimist kõikjalt või parooli või kahe teguri sisselogimise muutmist. Nuppu näed ainult sina kui omanik."
+      "Kui logid tiimi sisse või sinu seanss uueneb, uuendab Nessie automaatselt ligipääsu tiimi hiljuti aktiivsetele arvutitele. Kui see ei õnnestu, näeb nuppu ainult omanik."
     ]
   },
   "operations": {

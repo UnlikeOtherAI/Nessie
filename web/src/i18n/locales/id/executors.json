@@ -49,7 +49,7 @@
       "Jika halamannya menyatakan Nessie tidak dapat memastikan Anda masih memilikinya, pilih <strong>Pastikan ini milik saya</strong>."
     ],
     "after": [
-      "Komputer yang terhubung sebelum Desember 2026 memerlukan langkah ini sekali. Begitu pula komputer mana pun setelah Anda keluar dari semua perangkat atau mengubah kata sandi atau tanda masuk dua faktor. Hanya Anda, sebagai pemiliknya, yang melihat tombol ini."
+      "Saat Anda masuk ke tim atau sesi Anda diperbarui, Nessie otomatis memperbarui akses ke komputer tim yang baru-baru ini aktif. Jika pembaruan gagal, hanya pemilik yang melihat tombol tersebut."
     ]
   },
   "operations": {

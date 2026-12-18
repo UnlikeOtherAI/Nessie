@@ -49,7 +49,7 @@
       "Als de pagina zegt dat Nessie niet kan bevestigen dat je hem nog bezit, selecteer je <strong>Bevestigen dat hij van mij is</strong>."
     ],
     "after": [
-      "Een computer die vóór december 2026 is verbonden, heeft dit eenmalig nodig. Dat geldt ook voor elke computer nadat je overal bent uitgelogd of je wachtwoord of tweestapsaanmelding hebt gewijzigd. Alleen jij als eigenaar ziet de knop."
+      "Wanneer je je aanmeldt bij een team of je sessie wordt vernieuwd, vernieuwt Nessie automatisch de toegang tot de computers van dat team die onlangs actief waren. Als dit mislukt, ziet alleen de eigenaar de knop."
     ]
   },
   "operations": {
