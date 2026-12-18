@@ -78,6 +78,21 @@
       "Zapytaj „co masz zaplanowane?”, aby sprawdzić zapisany tekst i następne dostarczenie. Harmonogramy są też widoczne w sekcji wyzwalaczy agenta. Aby zmienić treść dokładnej wiadomości, poproś agenta o jej anulowanie i zapisanie zastępczej wersji."
     ]
   },
+  "watches": {
+    "title": "Dowiedz się, gdy coś nadejdzie",
+    "steps": [
+      "W rozmowie z <strong>Osobistym asystentem</strong> poproś go, by powiadomił cię, gdy coś nadejdzie. Na przykład: „Powiedz mi, kiedy Montage odpowie w sprawie próbek DDR5, i przetłumacz to na angielski.”",
+      "Powiedz, od kogo to przyjdzie albo na który wątek odpowiada. Twój asystent ustali adres, całą domenę, na przykład @montage-tech.cn, wątek e-mailowy albo kanał Slack. Jeśli masz więcej niż jedno konto, zapyta, które ma obserwować.",
+      "Asystent potwierdzi obserwowanie i poda link do niego. Gdy przyjdzie pasujący e-mail lub wiadomość Slack, obudzi się w tej samej rozmowie, przeczyta wiadomość i zrobi to, o co prosiłeś. Jeśli okaże się, że to nie to, na co czekałeś, nic nie powie i będzie dalej obserwować."
+    ],
+    "items": [
+      "<strong>Co może obserwować</strong> — konta Gmail, Outlook i IMAP oraz Slacka, które połączyłeś w sekcji <strong>Połączone konta</strong>. Pokoi Nessie i kanałów klientów nie można jeszcze obserwować.",
+      "<strong>Inne wiadomości nic nie kosztują</strong> — Nessie sam porównuje konto, wątek i nadawcę. Asystent uruchamia się tylko wtedy, gdy nadejdzie pasująca wiadomość.",
+      "<strong>Kiedy się kończy</strong> — gdy asystent poinformuje cię o wiadomości, na którą czekałeś, chyba że poprosisz, by informował o każdej. Kończy się też po 30 dniach albo o podanej przez ciebie porze, najdłużej po 90 dniach. Jeśli nic nie przyszło, asystent ci o tym powie.",
+      "<strong>Obserwowanie</strong>, <strong>Dotarło</strong>, <strong>Zakończone</strong> — stan obserwowania na stronie wyzwalacza i na karcie <strong>Wyzwalacze</strong> twojego asystenta. Zapytaj asystenta, czego pilnuje, albo poleć mu zatrzymać obserwowanie.",
+      "Jeśli twój asystent już czyta dla ciebie skrzynkę konta, słyszy o każdym nowym e-mailu w niej, więc nie zakłada osobnego obserwowania tego konta."
+    ]
+  },
   "manage": {
     "title": "Uruchamianie, wstrzymywanie i naprawa wyzwalacza",
     "items": [

@@ -11,6 +11,7 @@ import { decodeMicrosoftMailNotifications, microsoftClientStateMatches } from '@
 import { createHash } from 'node:crypto'
 
 import { persistNormalizedEvents } from './comms-persistence.js'
+import { dispatchSlackArrivals } from './slack-arrival-triggers.js'
 import { enqueueCommsIncrementalSync, enqueueCommsSubscriptionsRenew } from '../queue.js'
 
 /**
@@ -145,7 +146,7 @@ export const processCommsWebhookJob = async (
         externalTenantId,
         status: { not: 'disconnected' },
       },
-      select: { id: true, organizationId: true },
+      select: { id: true, organizationId: true, ownerUserId: true, teamId: true, externalUserId: true },
     })
     if (connections.length === 0) {
       continue
@@ -153,11 +154,18 @@ export const processCommsWebhookJob = async (
 
     const sole = connections.length === 1 ? connections[0] : undefined
     if (sole) {
-      await persistNormalizedEvents(
-        prisma,
-        { connectionId: sole.id, organizationId: sole.organizationId },
-        tenantEvents,
-      )
+      // The import and its arrival watches commit together: a delivery the
+      // incremental sync finds again is a duplicate and never dispatches.
+      await prisma.$transaction(async (tx) => {
+        const persisted = await persistNormalizedEvents(
+          tx,
+          { connectionId: sole.id, organizationId: sole.organizationId },
+          tenantEvents,
+        )
+        if (payload.provider === 'slack' && persisted.inserted > 0) {
+          await dispatchSlackArrivals(tx, sole, persisted.insertedEvents)
+        }
+      })
     }
 
     for (const connection of connections) {

@@ -23,6 +23,7 @@ import {
   resolveActingMember,
 } from './access.js'
 import { recordChannelDirectoryRead, recordMessageChannelRead } from './message-search-basis.js'
+import { slackLookupPointer } from './slack-tools.js'
 import { requireConsumedSources, resolveToolPostBasis } from './tool-message-basis.js'
 import { clampLimit, formatChannelRef, formatSection, truncate } from './tool-output.js'
 
@@ -163,7 +164,7 @@ export const runChannelFindTool = async (
     inputSummary: `query="${query}"`,
     outputPreview:
       formatSection(`Matches (${lines.length})`, lines) ||
-      `No channels matched "${query}".`,
+      `No channels matched "${query}".${await slackLookupPointer(context, 'channels')}`,
     toolName: 'channel_find',
   }
 }

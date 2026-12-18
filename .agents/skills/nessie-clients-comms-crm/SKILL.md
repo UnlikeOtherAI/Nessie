@@ -37,6 +37,7 @@ description: >-
   - Reply all & compose-card continuity: [Reply all](../../../docs/testing/mail-reply-all.md).
   - Owner-scoped private PA auto-replies (`email_trigger_reply`): [email trigger replies](../../../docs/standards/email-trigger-replies.md).
   - Common Email received triggers: [email triggers](../../../docs/standards/email-triggers.md).
+  - Email and Slack arrival watches (keyed sender digests, Slack arrival events): [arrival watches](../../../docs/standards/arrival-watches.md).
   - Outbound signatures, composer & media: [email signatures](../../../docs/standards/email-signatures.md), [email composer](../../../docs/standards/email-composer.md), [email media](../../../docs/standards/email-media.md).
 - **Individual Communications Connector:** Per-user OAuth into `CommsEvent` via `@nessie/comms-connect` (no reasoning logic in connector): read [comms connector](../../../docs/standards/comms-connector.md).
 

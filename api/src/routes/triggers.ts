@@ -1,4 +1,4 @@
-import { isUntrustedInput } from '@nessie/schemas'
+import { isUntrustedInput, readArrivalWatch } from '@nessie/schemas'
 import { routeParams } from '../lib/request-input.js'
 import { registerWeeklyProjection } from './trigger-weekly-projection.js'
 import { registerTriggerReadRoutes } from './trigger-reads.js'
@@ -222,6 +222,10 @@ export const registerTriggerRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
     if (trigger.config.managedMailSource) {
       sendApiError(reply, 409, 'TRIGGER_UNAVAILABLE', 'This trigger fires on its mailbox or Clients channel.')
+      return reply
+    }
+    if (readArrivalWatch(trigger.config)) {
+      sendApiError(reply, 409, 'TRIGGER_UNAVAILABLE', 'A watch wakes its assistant when what it watches for arrives.')
       return reply
     }
     if (trigger.type === 'webhook' && trigger.config.repositorySource) {

@@ -7,7 +7,8 @@ import { DocFigure } from './doc-media'
 // /docs/agent-automations: what wakes an agent without anybody asking — the
 // trigger types in the editor (admin triggers catalog), scheduling from a
 // conversation (docs/standards/personal-assistant-tools.md → "Exact scheduled
-// messages for every agent"), and running, pausing and reauthorising.
+// messages for every agent"), arrival watches (docs/standards/arrival-watches.md),
+// and running, pausing and reauthorising.
 
 const tags = linkTags({ conversations: '/docs/agent-conversations' })
 
@@ -50,6 +51,10 @@ export const AgentAutomationsPage = () => {
 
       <h2 id="from-a-conversation">{copy.chat.title}</h2>
       <RichItems items={copy.chat.items} />
+
+      <h2 id="arrival-watches">{copy.watches.title}</h2>
+      <RichSteps items={copy.watches.steps} />
+      <RichItems items={copy.watches.items} />
 
       <h2 id="repository">GitHub / Forgejo</h2>
       <p>{copy.repository}</p>

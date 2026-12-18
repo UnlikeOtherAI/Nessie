@@ -78,6 +78,21 @@
       "Vraag “wat heb je gepland?” om de opgeslagen tekst en de volgende bezorging te controleren. De planningen staan ook onder de triggers van de agent. Wil je de tekst van een exact bericht wijzigen, vraag de agent dan om het te annuleren en de vervanging op te slaan."
     ]
   },
+  "watches": {
+    "title": "Krijg te horen wanneer er iets binnenkomt",
+    "steps": [
+      "Vraag in je gesprek met je <strong>Personal Assistant</strong> om een melding wanneer er iets binnenkomt. Bijvoorbeeld: „Laat het me weten wanneer Montage antwoordt over de DDR5-samples, en vertaal het naar het Engels.”",
+      "Zeg van wie het komt of welke thread het beantwoordt. Je assistent zoekt het adres, een heel domein zoals @montage-tech.cn, de e-mailthread of het Slack-kanaal uit. Heb je meer dan één account, dan vraagt hij welke hij moet volgen.",
+      "Je assistent bevestigt de volging en verwijst ernaar. Wanneer een passende e-mail of Slack-bericht binnenkomt, wordt hij wakker in hetzelfde gesprek, leest het bericht en doet wat je vroeg. Blijkt het bericht niet het bericht te zijn waar je op wachtte, dan zegt hij niets en blijft hij volgen."
+    ],
+    "items": [
+      "<strong>Wat hij kan volgen</strong> — de Gmail-, Outlook- en IMAP-accounts en de Slack die je hebt verbonden onder <strong>Gekoppelde accounts</strong>. Nessie-kamers en klantkanalen kunnen nog niet worden gevolgd.",
+      "<strong>Andere berichten kosten niets</strong> — Nessie vergelijkt zelf het account, de thread en de afzender. Je assistent draait alleen wanneer een passend bericht binnenkomt.",
+      "<strong>Wanneer het stopt</strong> — nadat je assistent je over het bericht waar je op wachtte heeft verteld, tenzij je vraagt om over elk bericht te horen. Het stopt ook na 30 dagen, of na de tijd die je opgeeft, tot maximaal 90 dagen. Is er niets binnengekomen, dan meldt je assistent dat.",
+      "<strong>Volgt</strong>, <strong>Binnengekomen</strong>, <strong>Beëindigd</strong> — de status van een volging op de triggerpagina en op het tabblad <strong>Triggers</strong> van je assistent. Vraag je assistent waar hij op let, of zeg dat hij een volging moet stoppen.",
+      "Als je assistent al de inbox van een account voor je leest, hoort hij over elke nieuwe e-mail daar, dus zet hij geen aparte volging op dat account."
+    ]
+  },
   "manage": {
     "title": "Een trigger uitvoeren, pauzeren of herstellen",
     "items": [

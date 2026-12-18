@@ -78,6 +78,21 @@
       "Kaydedilen metni ve bir sonraki teslimatı kontrol etmek için “neyi planladın?” diye sorun. Planlar, ajanın tetikleyicileri altında da görünür. Tam bir mesajın ifadesini değiştirmek için ajandan bunu iptal etmesini ve yenisini kaydetmesini isteyin."
     ]
   },
+  "watches": {
+    "title": "Bir şey geldiğinde haber alın",
+    "steps": [
+      "<strong>Kişisel Asistan</strong> sohbetinizde, bir şey geldiğinde size haber vermesini isteyin. Örneğin: “Montage DDR5 örnekleriyle ilgili yanıt verdiğinde bana haber ver ve İngilizceye çevir.”",
+      "Mesajın kimden geleceğini ya da hangi konuya yanıt verdiğini belirtin. Asistanınız adresi bulur; @montage-tech.cn gibi bir alan adının tamamını, e-posta konusunu ya da Slack kanalını. Birden fazla hesabınız varsa hangisinin izleneceğini sorar.",
+      "Asistanınız izlemeyi onaylar ve size bağlantısını verir. Eşleşen bir e-posta ya da Slack mesajı geldiğinde aynı sohbette uyanır, mesajı okur ve istediğinizi yapar. Mesajın beklediğiniz şey olmadığı anlaşılırsa sessiz kalır ve izlemeye devam eder."
+    ],
+    "items": [
+      "<strong>İzleyebildikleri</strong> — <strong>Bağlı hesaplar</strong> bölümünde bağladığınız Gmail, Outlook ve IMAP hesapları ile Slack. Nessie odaları ve müşteri kanalları henüz izlenemez.",
+      "<strong>Diğer mesajların maliyeti yoktur</strong> — Nessie hesabı, konuyu ve göndereni kendisi karşılaştırır. Asistanınız yalnızca eşleşen bir mesaj geldiğinde çalışır.",
+      "<strong>Ne zaman sona erer</strong> — asistanınız beklediğiniz mesaj hakkında sizi bilgilendirdikten sonra, siz her biri hakkında haber almak istemediğiniz sürece. Ayrıca 30 gün sonra ya da verdiğiniz zamanda sona erer; en fazla 90 gün. Hiçbir şey gelmediyse asistanınız bunu size bildirir.",
+      "<strong>İzleniyor</strong>, <strong>Geldi</strong>, <strong>Sona erdi</strong> — izlemenin durumu, tetikleyici sayfasında ve asistanınızın <strong>Tetikleyiciler</strong> sekmesinde görünür. Asistanınıza neyi izlediğini sorun ya da bir izlemeyi durdurmasını söyleyin.",
+      "Asistanınız bir hesabın gelen kutusunu zaten sizin için okuyorsa, oradaki her yeni e-postadan haberdar olur; bu yüzden o hesap için ayrı bir izleme kurmaz."
+    ]
+  },
   "manage": {
     "title": "Bir tetikleyiciyi çalıştırın, duraklatın ya da düzeltin",
     "items": [

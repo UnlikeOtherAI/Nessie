@@ -1203,6 +1203,35 @@
     "boardHelp": "Le segnalazioni arrivano in questa bacheca. L’avvio dello sviluppo richiede un’autorizzazione separata.",
     "example": "Descrivi come riprodurre il problema e cosa resta da chiarire."
   },
+  "watch": {
+    "type": "Controllo arrivi",
+    "summary": {
+      "email": "Un’e-mail, controllata fino al {{date}}",
+      "emailFrom": "Un’e-mail da {{from}}, controllata fino al {{date}}",
+      "slack": "Un messaggio Slack, controllato fino al {{date}}"
+    },
+    "source": {
+      "email": "E-mail",
+      "slack": "Slack"
+    },
+    "where": {
+      "emailThread": "Risposte in un solo thread e-mail",
+      "slackThread": "Risposte in un solo thread Slack",
+      "slackConversation": "Un canale o una conversazione Slack"
+    },
+    "facts": {
+      "source": "Controlla",
+      "from": "Da",
+      "where": "Dove",
+      "instructions": "Quando arriva",
+      "until": "Controllo fino al",
+      "wakes": "Ti avvisa"
+    },
+    "wakes": {
+      "first": "Una volta, quando arriva",
+      "every": "A ogni arrivo"
+    }
+  },
   "circuit": {
     "paused": "In pausa dopo 3 errori",
     "resumeHelp": "Correggi l’errore, poi seleziona Riprendi.",

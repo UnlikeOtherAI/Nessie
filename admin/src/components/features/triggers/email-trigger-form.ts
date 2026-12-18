@@ -23,7 +23,8 @@ export const isEmailReceivedTrigger = (
 
 /** Presentation only: interpreting an existing legacy scope never stamps sending authority. */
 export const emailStateFromTrigger = (trigger: Pick<AgentTriggerRecord, 'type' | 'config'>): EmailTriggerFormState | null => {
-  if (!isEmailReceivedTrigger(trigger)) return null
+  // An arrival watch is its own presentation (`ArrivalWatchPresentation.tsx`), never a legacy email trigger.
+  if (!isEmailReceivedTrigger(trigger) || trigger.config?.watch !== undefined) return null
   const config = trigger.config ?? {}
   const source = EmailTriggerSourceSchema.safeParse(config.emailSource)
   if (source.success) {

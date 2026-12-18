@@ -8,7 +8,7 @@ import type {
 } from '../../../lib/api-client'
 import type { IconName } from '../../primitives/icons'
 import type { PillTone } from '../../primitives/Pill'
-import { isInternalEventTriggerConfig, TicketChangedStoredConfigSchema } from '@nessie/schemas'
+import { isInternalEventTriggerConfig, readArrivalWatch, TicketChangedStoredConfigSchema } from '@nessie/schemas'
 import { describeRepeatingSchedule } from '../../../lib/schedule-words'
 import { deliveryStatusSentence, triggerStateSentence } from '../../../lib/status-sentences'
 import { getDocumentTriggerSummary } from './document-trigger-presentation'
@@ -71,8 +71,7 @@ export const formatRelativeTime = (value?: string): string | undefined => {
   return triggerText(deltaMs >= 0 ? 'relative.inDays' : 'relative.daysAgo', { count: absDays })
 }
 
-/** A trigger's state as shown: its stored status, unless it is a done one-off. */
-type TriggerState = Pick<AgentTriggerRecord, 'done' | 'status' | 'scheduledFailures'>
+type TriggerState = Pick<AgentTriggerRecord, 'done' | 'status' | 'scheduledFailures' | 'watchState'>
 
 /** The status pill's tone, from the same reading that words it (lib/status-sentences.ts). */
 export const getTriggerTone = (trigger: TriggerState): PillTone =>
@@ -132,6 +131,7 @@ export const managedTriggerNameKey = (trigger: AgentTriggerRecord) => {
 }
 
 export const getTriggerTypeLabel = (trigger: AgentTriggerRecord): string => {
+  if (trigger.watchState) return triggerText('watch.type')
   if (trigger.type === 'manual') return 'Manual start'
   if (trigger.type === 'interval') return 'Repeating interval'
   if (trigger.type === 'webhook') return 'Webhook'
@@ -173,9 +173,10 @@ export const isSentryTrigger = (
  * button would work for some and be refused for others.
  */
 export const canRunTriggerNow = (
-  trigger: Pick<AgentTriggerRecord, 'done' | 'status' | 'type'> & { config?: AgentTriggerRecord['config'] },
+  trigger: Pick<AgentTriggerRecord, 'done' | 'status' | 'type'> & Partial<Pick<AgentTriggerRecord, 'watchState'>>
+    & { config?: AgentTriggerRecord['config'] },
 ): boolean =>
-  !trigger.done
+  !trigger.done && !trigger.watchState
   && trigger.status === 'active' && trigger.type !== 'ticket_changed' && trigger.type !== 'document_changed'
   && !(trigger.type === 'event' && isInternalEventTriggerConfig(trigger.config))
   && !isEmailReceivedTrigger({ type: trigger.type, config: trigger.config })
@@ -186,6 +187,8 @@ export const canRunTriggerNow = (
  */
 export const getScheduleSummary = (trigger: AgentTriggerRecord): string => {
   const config = trigger.config ?? {}
+  const watch = trigger.watchState ? readArrivalWatch(config) : null
+  if (watch) return getArrivalWatchSummary(watch)
   if (isEmailReceivedTrigger(trigger)) return triggerText('emailReceived.label')
 
   if (trigger.type === 'manual') return triggerText('summary.manual')
@@ -229,6 +232,26 @@ export const getScheduleSummary = (trigger: AgentTriggerRecord): string => {
     ? triggerText('summary.once', { time: relative ?? formatTimestamp(trigger.nextRunAt) })
     : triggerText('summary.oneOffUnscheduled')
 }
+
+/**
+ * An arrival watch in one line: what it waits for and until when. Its state
+ * is the status pill's; this line stays true whichever state it is in.
+ */
+export const getArrivalWatchSummary = (watch: NonNullable<ReturnType<typeof readArrivalWatch>>): string => {
+  const date = new Date(watch.until).toLocaleDateString(i18n.resolvedLanguage || 'en-GB', { dateStyle: 'medium' })
+  if (watch.source === 'slack') return triggerText('watch.summary.slack', { date })
+  return watch.from?.length
+    ? triggerText('watch.summary.emailFrom', { date, from: watch.from.join(', ') })
+    : triggerText('watch.summary.email', { date })
+}
+
+/** A watch is set up and changed by talking to the assistant; the trigger editor has no form for it. */
+export const isArrivalWatch = (trigger: Pick<AgentTriggerRecord, 'watchState'>): boolean =>
+  trigger.watchState !== undefined
+
+/** Whether a watch has finished: arrived, ran out of time, or was stopped. Nothing is left to pause. */
+export const isSettledArrivalWatch = (trigger: Pick<AgentTriggerRecord, 'watchState'>): boolean =>
+  trigger.watchState === 'arrived' || trigger.watchState === 'ended'
 
 export const getWorkflowInstallationLabel = (
   installation: WorkflowInstallationRecord,

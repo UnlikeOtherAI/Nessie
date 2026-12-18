@@ -78,6 +78,21 @@
       "Fråga ”vad har du schemalagt?” för att kontrollera den sparade texten och nästa leverans. Scheman visas också under agentens utlösare. Om du vill ändra ordalydelsen i ett exakt meddelande ber du agenten att avbryta det och spara ersättningen."
     ]
   },
+  "watches": {
+    "title": "Få veta när något kommer",
+    "steps": [
+      "I konversationen med <strong>Din personliga assistent</strong> ber du den säga till när något kommer. Till exempel: ”Säg till när Montage svarar om DDR5-proverna och översätt det till engelska.”",
+      "Säg vem det kommer från eller vilken tråd det svarar på. Din assistent tar reda på adressen, en hel domän som @montage-tech.cn, e-posttråden eller Slack-kanalen. Om du har fler än ett konto frågar den vilket som ska bevakas.",
+      "Din assistent bekräftar bevakningen och länkar till den. När ett matchande e-postmeddelande eller Slack-meddelande kommer väcks den i samma konversation, läser meddelandet och gör det du bad om. Visar det sig att meddelandet inte är det du väntade på förblir den tyst och fortsätter bevaka."
+    ],
+    "items": [
+      "<strong>Vad den kan bevaka</strong> — Gmail-, Outlook- och IMAP-konton och Slack som du anslutit under <strong>Anslutna konton</strong>. Nessie-rum och kundkanaler kan ännu inte bevakas.",
+      "<strong>Andra meddelanden kostar ingenting</strong> — Nessie jämför kontot, tråden och avsändaren själv. Din assistent körs bara när ett matchande meddelande kommer.",
+      "<strong>När den slutar</strong> — när din assistent har berättat om meddelandet du väntade på, om du inte ber den säga till om varje. Den slutar också efter 30 dagar, eller vid den tid du anger, upp till 90 dagar. Om inget kom säger din assistent till om det.",
+      "<strong>Bevakas</strong>, <strong>Kom in</strong>, <strong>Avslutad</strong> — en bevaknings status på dess utlösarsida och på din assistents flik <strong>Utlösare</strong>. Fråga din assistent vad den bevakar, eller säg åt den att sluta med en bevakning.",
+      "Om din assistent redan läser ett kontos inkorg åt dig får den besked om varje nytt e-postmeddelande där, så den ställer inte upp en separat bevakning för det kontot."
+    ]
+  },
   "manage": {
     "title": "Kör, pausa eller rätta en utlösare",
     "items": [

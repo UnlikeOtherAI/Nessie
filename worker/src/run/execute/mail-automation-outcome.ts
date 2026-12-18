@@ -1,5 +1,5 @@
 import type { InvocationRecord } from '@nessie/runtime'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { readArrivalWatch, type RunExecuteJobPayload } from '@nessie/schemas'
 import { resolveRunTriggerDelivery } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -37,6 +37,24 @@ export const isUnattendedMailAutomation = async (
   const receipt = delivery?.payload
   return Boolean(receipt && typeof receipt === 'object' && !Array.isArray(receipt)
     && receipt.eventType === 'comms.email.received')
+}
+
+/**
+ * A wake of the person's arrival watch (docs/standards/arrival-watches.md).
+ * It keeps the unattended mail confinement, but its own instructions decide
+ * whether anything is said: telling the person is what it is for, and a wake
+ * that says nothing keeps the watch watching. The judgement below would
+ * otherwise read a delivered alert as a routine instruction completed.
+ */
+export const isArrivalWatchWake = async (
+  deps: Pick<ExecutionDependencies, 'prisma'>,
+  context: Pick<RunContext, 'agent' | 'run'>,
+): Promise<boolean> => {
+  if (!context.run.triggerId) return false
+  const trigger = await deps.prisma.agentTrigger.findFirst({
+    where: { id: context.run.triggerId, agentId: context.agent.id }, select: { config: true },
+  })
+  return trigger !== null && readArrivalWatch(trigger.config) !== null
 }
 
 const OutcomeSchema = z.object({ outcome: z.enum(['notify', 'silent']) }).strict()

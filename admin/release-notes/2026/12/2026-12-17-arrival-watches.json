@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Ask your assistant to tell you when something arrives",
+  "changes": [
+    "Tell your Personal Assistant to let you know when a reply or message comes. It watches your Gmail, Outlook, IMAP or Slack for the sender or thread you mean, and wakes in your conversation when it arrives, doing what you asked, such as translating it. A message that turns out not to be the one you wait for is left unsaid, and the watch keeps watching.",
+    "Unrelated mail and messages cost nothing: matching uses the account, thread and sender, so the assistant only runs when the awaited message arrives.",
+    "A watch ends once your assistant has told you, or after up to 90 days. If nothing arrived, your assistant tells you. See each watch, its state and its end date on its trigger page."
+  ]
+}

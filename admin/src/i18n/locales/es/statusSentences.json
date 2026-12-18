@@ -53,6 +53,20 @@
     "done": {
       "label": "Finalizado",
       "sentence": "Finalizado: debía ejecutarse una vez y esa hora ya pasó. Ponle una nueva hora para ejecutarlo de nuevo."
+    },
+    "watch": {
+      "watching": {
+        "label": "Vigilando",
+        "sentence": "Vigilando: tu asistente te avisa cuando llegue."
+      },
+      "arrived": {
+        "label": "Llegó",
+        "sentence": "Llegó: tu asistente te lo dijo en tu conversación."
+      },
+      "ended": {
+        "label": "Finalizado",
+        "sentence": "Finalizado: ya no vigila. Pide a tu asistente que vuelva a vigilar."
+      }
     }
   },
   "delivery": {
