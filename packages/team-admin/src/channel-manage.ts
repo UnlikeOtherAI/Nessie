@@ -72,7 +72,8 @@ export const updateChannel = async (
     || input.decisionPolicy !== undefined
   const manage = await canModifyChannel(prisma, input)
   const channel = manage?.channel ?? (changingAnnouncements
-    ? await prisma.channel.findFirst({ where: { id: input.channelId, ...channelInTeamWhere(input.teamId, input.userId) } })
+    ? await prisma.channel.findFirst({ where: { id: input.channelId,
+      ...channelInTeamWhere(input.teamId, input.userId) } })
     : null)
   if (!channel || !channel.projectId || channel.organizationId !== input.organizationId || channel.deletedAt
     || (changingOrdinaryFields && !manage)) {

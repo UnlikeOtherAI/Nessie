@@ -117,7 +117,8 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
     if (actorContext.actor.actorType !== 'user' || author?.userId !== actorContext.actor.actorId) return null
     const board = await deps.prisma.board.findFirst({
       where: { id: author.boardId, organizationId: scope.organizationId,
-        project: { is: projectInTeamWhere(selectedTeamIdOf(actorContext.tenant), teamViewerOf(actorContext)) } }, select: { projectId: true },
+        project: { is: projectInTeamWhere(selectedTeamIdOf(actorContext.tenant), teamViewerOf(actorContext)) } },
+          select: { projectId: true },
     })
     if (!board?.projectId || !await canActorEditProjectBoards(deps.prisma, actorContext, board.projectId)) return null
     return readCurrent()

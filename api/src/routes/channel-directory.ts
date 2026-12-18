@@ -43,7 +43,8 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const rooms = await prisma.channel.findMany({ where: {
-      organizationId: actor.tenant.organizationId, AND: [channelInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor))],
+      organizationId: actor.tenant.organizationId,
+        AND: [channelInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor))],
       dashboardId: null, systemChannelType: null, type: 'standard', visibility: 'protected',
       deletedAt: null, archivedAt: null, project: { archivedAt: null },
       members: { none: { userId: actor.actor.actorId } },

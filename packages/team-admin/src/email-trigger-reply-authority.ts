@@ -184,7 +184,8 @@ export const resolveEmailReplyScope = async (
   if (sender.address === receiving.address) throw new EmailTriggerReplyError()
   if (input.projectId && !await canModifyProject(prisma, owner, input.projectId)) throw new EmailTriggerReplyError()
   const project = input.projectId ? await prisma.project.findFirst({ where: {
-    id: input.projectId, organizationId: owner.organizationId, ...projectInTeamWhere(owner.teamId, owner.userId), deletedAt: null,
+    id: input.projectId, organizationId: owner.organizationId, ...projectInTeamWhere(owner.teamId, owner.userId),
+      deletedAt: null,
   }, select: { name: true } }) : null
   if (input.projectId && !project) throw new EmailTriggerReplyError()
   return { accountName: receiving.name, senderName: sender.name, projectName: project?.name ?? null,

@@ -40,7 +40,8 @@ type Standing = Awaited<ReturnType<typeof readSecretVaultAuthority>>
  * so a project made public takes its members' standing with it at once.
  */
 const projectSecretManagerWhere = (standing: Standing): Prisma.ProjectWhereInput => ({
-  organizationId: standing.organizationId, deletedAt: null, AND: [projectInTeamWhere(standing.teamId, standing.actorId)],
+  organizationId: standing.organizationId, deletedAt: null,
+    AND: [projectInTeamWhere(standing.teamId, standing.actorId)],
   ...(standing.isOrganizationAdmin ? {} : {
     visibility: 'protected', members: { some: { userId: standing.actorId } },
   }),

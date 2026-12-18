@@ -38,7 +38,8 @@ export const saveMemberBoardShare = async (
         AND t.external_team_id = ${identity.teamId} AND NOT t.system_managed AND NOT p.channel_root
         AND p.deleted_at IS NULL AND p.archived_at IS NULL AND b.archived_at IS NULL
         AND ((p.visibility = 'public' AND NOT EXISTS (SELECT 1 FROM guest_setups g
-          WHERE g.team_id = t.id AND g.user_id = ${actor.actor.actorId}::uuid)) OR EXISTS (SELECT 1 FROM project_members pm
+          WHERE g.team_id = t.id AND g.user_id = ${actor.actor.actorId}::uuid))
+            OR EXISTS (SELECT 1 FROM project_members pm
           WHERE pm.project_id = p.id AND pm.user_id = ${actor.actor.actorId}::uuid) OR ${canEdit})
       FOR UPDATE OF b FOR SHARE OF p, t
     `)

@@ -64,13 +64,13 @@ test('agent_list gives a member the agents they may see, with the ids bind and t
   }])
   assert.equal(where.OR.length, 1)
   // The run's team comes first, before every reach arm.
-  assert.deepEqual(where.OR[0]?.AND?.[0], agentInTeamWhere(TEAM_ID))
+  assert.deepEqual(where.OR[0]?.AND?.[0], agentInTeamWhere(TEAM_ID, USER_ID))
   const reachability = where.OR[0]?.AND?.[1]?.OR ?? []
   assert.deepEqual(
     (reachability[0] as { bindings: { some: { channel: unknown } } }).bindings.some.channel,
     {
       organizationId: ORG_ID,
-      ...channelInTeamWhere(TEAM_ID),
+      ...channelInTeamWhere(TEAM_ID, USER_ID),
       OR: [{ visibility: 'public' }, { members: { some: { userId: USER_ID } } }],
     },
   )
@@ -133,7 +133,7 @@ test('agent_list gives an owner unbound agents too, and narrows on a named one',
   // one additional route: every agent of the run's team, bound or not.
   assert.ok(
     where.OR.some(
-      (branch) => JSON.stringify(branch) === JSON.stringify({ systemManaged: false, AND: [agentInTeamWhere(TEAM_ID)] }),
+      (branch) => JSON.stringify(branch) === JSON.stringify({ systemManaged: false, AND: [agentInTeamWhere(TEAM_ID, USER_ID)] }),
     ),
     'an owner still reaches unbound agents of the team',
   )

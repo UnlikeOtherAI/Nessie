@@ -132,7 +132,8 @@ async function readSetupTurn(ctx: BuiltinToolRuntimeContext, signal: AbortSignal
   }
   signal.throwIfAborted()
   if (projectId) {
-    if (!await prisma.project.count({ where: { id: projectId, organizationId, ...projectInTeamWhere(teamId, member.userId),
+    if (!await prisma.project.count({ where: { id: projectId, organizationId,
+      ...projectInTeamWhere(teamId, member.userId),
         channelRoot: false, archivedAt: null, deletedAt: null } })) throw setupDenied('project_access')
     signal.throwIfAborted()
     if (await resolveProjectAccess(prisma, member, projectId) !== 'full') throw setupDenied('project_access')

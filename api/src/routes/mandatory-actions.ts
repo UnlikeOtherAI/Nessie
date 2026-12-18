@@ -41,7 +41,8 @@ export function registerMandatoryActionsRoutes(app: FastifyInstance, { prisma, r
     // Only project members are assignees. Administrators may manage additional projects.
     const projects = await prisma.projectMember.findMany({
       where: { userId: actor.actor.actorId,
-        project: { organizationId: org(actor), deletedAt: null, ...projectInTeamWhere(who.teamId, teamViewerOf(actor)) } },
+        project: { organizationId: org(actor), deletedAt: null,
+          ...projectInTeamWhere(who.teamId, teamViewerOf(actor)) } },
       select: { projectId: true },
     })
     const rules = await prisma.mandatoryActionRequirement.findMany({

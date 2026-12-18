@@ -90,7 +90,8 @@ const resolveContext = async (
   }
 
   if (input.projectId && !await prisma.project.findFirst({
-    where: { id: input.projectId, organizationId, AND: [projectInTeamWhere(teamId, actorUserId)] }, select: { id: true },
+    where: { id: input.projectId, organizationId, AND: [projectInTeamWhere(teamId, actorUserId)] },
+      select: { id: true },
   })) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
       'The requested executor availability target is not available.')

@@ -59,7 +59,8 @@ export const resolvePrivateTicketBoardAuthority = async (
   }
   const board = await prisma.board.findFirst({
     where: { id: input.boardId, organizationId: input.organizationId, archivedAt: null,
-      project: { deletedAt: null, organizationId: input.organizationId, AND: [projectInTeamWhere(agent.teamId, ownerUserId)],
+      project: { deletedAt: null, organizationId: input.organizationId,
+        AND: [projectInTeamWhere(agent.teamId, ownerUserId)],
         ...(!organizationAdmin ? { members: { some: { userId: ownerUserId } } } : {}) } },
     select: { projectId: true },
   })

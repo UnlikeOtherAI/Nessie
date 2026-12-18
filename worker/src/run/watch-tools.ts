@@ -139,7 +139,8 @@ export const runWatchForTool = async (
 
 const ownWatchesWhere = (context: BuiltinToolRuntimeContext, member: { userId: string; teamId: string }) => ({
   agentId: context.agentId, type: 'event' as const,
-  targetChannel: { organizationId: context.channel.organizationId, ...channelInTeamWhere(member.teamId, member.userId) },
+  targetChannel: { organizationId: context.channel.organizationId,
+    ...channelInTeamWhere(member.teamId, member.userId) },
   AND: [
     { config: { path: ['watch', 'version'], equals: 1 } },
     { config: { path: ['createdByUserId'], equals: member.userId } },

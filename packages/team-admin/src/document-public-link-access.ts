@@ -2,7 +2,8 @@ import type { Prisma } from '@prisma/client'
 import { knowledgeSpaceInTeamWhere } from '@nessie/db'
 import {
   canReadSpace, canShareKnowledgePageWithPerson, canWriteSpace, isPersonalKnowledgeSpace, loadSpaceViewer,
-  mapPage, mapSpace, pageSharedWithUser, projectReadableKnowledgePage, readableKnowledgePageVersionsWhere, sharesReachProject,
+  mapPage, mapSpace, pageSharedWithUser, projectReadableKnowledgePage, readableKnowledgePageVersionsWhere,
+    sharesReachProject,
 } from '@nessie/knowledge'
 import {
   consumeActorHumanAuthority, liveEntitlementsMatchReader, resolveDisclosureViewer,

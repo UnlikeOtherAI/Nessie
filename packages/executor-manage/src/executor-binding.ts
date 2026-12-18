@@ -267,7 +267,8 @@ export const bindExecutorCandidateInTransaction = async (
     }),
     tx.run.findUnique({
       where: { id: input.runId, ...(input.actorContext?.tenant.teamId
-        ? { thread: { channel: { AND: [channelInTeamWhere(input.actorContext.tenant.teamId, teamViewerOf(input.actorContext))] } } } : {}) },
+        ? { thread: { channel: { AND: [channelInTeamWhere(input.actorContext.tenant.teamId,
+          teamViewerOf(input.actorContext))] } } } : {}) },
       select: {
         agentId: true,
         triggerMessage: { select: { id: true, role: true, userId: true } },

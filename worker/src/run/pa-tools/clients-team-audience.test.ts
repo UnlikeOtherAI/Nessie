@@ -117,7 +117,7 @@ test('a public project of the team is the team’s to read; a protected or unkno
   await assertOutboxSourcesShareable(open.context, 'clients_message_prepare')
   // The question asked of the store is bounded by the run's organisation and team, and skips deleted projects.
   assert.deepEqual(open.projectQueries.map((query) => query.where), [{ id: { in: ['project-1'] },
-    organizationId: ORG, deletedAt: null, AND: [projectInTeamWhere(TEAM)] }])
+    organizationId: ORG, deletedAt: null, AND: [projectInTeamWhere(TEAM, null)] }])
 
   const closed = context({ sources: sales, projects: [{ id: 'project-1', visibility: 'protected' }] })
   await assert.rejects(assertOutboxSourcesShareable(closed.context, 'clients_message_prepare'),
@@ -148,7 +148,7 @@ test('a run in a public room as a team-readable agent may prepare; a closed room
   // Both questions are bounded by the run's organisation and team; the agent one is the canonical predicate.
   assert.deepEqual(open.channelQueries.map((query) => query.where), [{ id: { in: ['sales-room'] },
     organizationId: ORG, deletedAt: null, type: 'standard', systemChannelType: null, dashboardId: null,
-    visibility: 'public', AND: [channelInTeamWhere(TEAM)] }])
+    visibility: 'public', AND: [channelInTeamWhere(TEAM, null)] }])
   assert.deepEqual(open.agentQueries.map((query) => query.where), [{ AND: [
     buildTeamReadableAgentWhere({ organizationId: ORG, teamId: TEAM }), { id: { in: [AGENT] } }] }])
 

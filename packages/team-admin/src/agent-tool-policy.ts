@@ -130,7 +130,8 @@ export const mutateAgentToolPolicyInTransaction = async (
           {
             agentKind: 'shared',
             systemManaged: false,
-            ...(input.actorUserId !== undefined ? { AND: [agentInTeamWhere(input.actorTeamId, input.actorUserId)] } : {}),
+            ...(input.actorUserId !== undefined ? { AND: [agentInTeamWhere(input.actorTeamId,
+              input.actorUserId)] } : {}),
           },
         ],
       },

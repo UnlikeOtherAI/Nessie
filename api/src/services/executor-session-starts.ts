@@ -57,7 +57,8 @@ const findStart = async (prisma: PrismaClient, actor: AuthorizedActionContext, e
     where: {
       id, role: 'user', userId: actor.actor.actorId,
       thread: { channel: {
-        organizationId: actor.tenant.organizationId, ...channelInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)),
+        organizationId: actor.tenant.organizationId,
+          ...channelInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)),
       } },
     },
     select: { metadata: true, thread: { select: { channelId: true } } },

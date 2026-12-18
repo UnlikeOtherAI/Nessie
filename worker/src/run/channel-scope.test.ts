@@ -6,7 +6,7 @@ import { matchesScopeWhere } from './channel-scope.test-support.js'
 test('scope fake composes team relations with independent audience and Clients clauses', () => {
   const row = { organizationId: 'org', projectId: 'project', project: { teamId: 'team', teams: [] },
     teamId: 'team', visibility: 'private', members: [{ userId: 'person' }], systemChannelType: null }
-  const where = { organizationId: 'org', AND: [channelInTeamWhere('team'), { OR: [
+  const where = { organizationId: 'org', AND: [channelInTeamWhere('team', null), { OR: [
     { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
   ] }], OR: [{ visibility: 'public' }, { members: { some: { userId: 'person' } } }] }
   assert.equal(matchesScopeWhere(row, where), true)

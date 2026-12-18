@@ -22,7 +22,8 @@ export async function customAudienceFields(prisma: PrismaClient, actor: Authoriz
   const [users, projects] = await Promise.all([
     userIds.length ? listLiveTeamPeople(prisma, { organizationId, teamId,
       uoaIdentity: actor.actionContext.uoaIdentity }) : [],
-    projectIds.length ? prisma.project.findMany({ where: { organizationId, ...projectInTeamWhere(teamId, teamViewerOf(actor)),
+    projectIds.length ? prisma.project.findMany({ where: { organizationId,
+      ...projectInTeamWhere(teamId, teamViewerOf(actor)),
       deletedAt: null, id: { in: projectIds } }, select: { id: true } }) : [],
   ])
   if (userIds.some(id => !users.some(user => user.userId === id))

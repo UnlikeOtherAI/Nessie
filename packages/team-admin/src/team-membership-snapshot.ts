@@ -47,7 +47,8 @@ export const prepareTeamMembershipSnapshot = async (
   let authorActive = false
   try {
     let total: number | undefined
-    for await (const page of teamPeoplePages(prisma, { teamId, team: target, identity: actor.actionContext.uoaIdentity },
+    for await (const page of teamPeoplePages(prisma,
+      { teamId, team: target, identity: actor.actionContext.uoaIdentity },
       { ...transport, assuranceResolver: resolver ?? actorHumanAssuranceResolver(actor) }, requireCompleteRoster)) {
       total = page.meta.total
       for (const member of page.items) {

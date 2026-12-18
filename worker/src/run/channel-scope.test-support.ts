@@ -12,6 +12,7 @@ const matchesField = (value: unknown, condition: unknown): boolean => {
     switch (operator) {
       case 'is': return operand === null ? value === null : matchesScopeWhere(value, operand)
       case 'some': return Array.isArray(value) && value.some(row => matchesScopeWhere(row, operand))
+      case 'none': return Array.isArray(value) && !value.some(row => matchesScopeWhere(row, operand))
       case 'equals': return value === operand
       // Prisma's SQL `<>` does not admit a NULL scalar. The caller must include its explicit NULL arm.
       case 'not': return value !== null && value !== undefined && !matchesField(value, operand)
@@ -52,20 +53,29 @@ export const matchesScopeWhere = (value: unknown, where: unknown): boolean => {
 export const assertDirectoryScope = (where: unknown, scope: {
   organizationId: string; teamId: string; userId: string
 }): void => {
-  const base = { organizationId: scope.organizationId, projectId: 'project', teamId: scope.teamId,
-    project: { teamId: scope.teamId, teams: [] }, visibility: 'public', members: [],
+  const team = { guestSetups: [{ userId: 'another-person' }] }
+  const guestTeam = { guestSetups: [{ userId: scope.userId }] }
+  const project = { teamId: scope.teamId, team, teams: [], members: [] }
+  const base = { organizationId: scope.organizationId, projectId: 'project', teamId: scope.teamId, team,
+    project, type: 'standard', visibility: 'public', members: [],
     systemChannelType: null, deletedAt: null }
   const cases = [
     ['selected public', base, true],
     ['selected private member', { ...base, visibility: 'private', members: [{ userId: scope.userId }] }, true],
     ['selected private nonmember', { ...base, visibility: 'private', members: [{ userId: 'another-person' }] }, false],
-    ['sibling project despite ambient team', { ...base, project: { teamId: 'sibling-team', teams: [] } }, false],
+    ['sibling project despite ambient team', { ...base, project: { ...project, teamId: 'sibling-team' } }, false],
     ['foreign organization', { ...base, organizationId: 'foreign-organization' }, false],
     ['selected Clients room', { ...base, projectId: null, project: null, systemChannelType: 'client_channel' }, false],
     ['private Clients member', { ...base, projectId: null, project: null, systemChannelType: 'client_channel',
       visibility: 'private', members: [{ userId: scope.userId }] }, false],
     ['project-free ordinary room', { ...base, projectId: null, project: null }, false],
-    ['legacy team anchor', { ...base, project: { teamId: null, teams: [{ id: scope.teamId }] } }, true],
+    ['legacy team anchor',
+      { ...base, project: { ...project, teamId: null, team: null, teams: [{ id: scope.teamId, ...team }] } }, true],
+    ['a guest outside their projects', { ...base, project: { ...project, team: guestTeam } }, false],
+    ['a guest in their project',
+      { ...base, project: { ...project, team: guestTeam, members: [{ userId: scope.userId }] } }, true],
+    ['a guest in their direct message', { ...base, type: 'dm', visibility: 'private',
+      members: [{ userId: scope.userId }], project: { ...project, team: guestTeam } }, true],
   ] as const
   for (const [name, row, expected] of cases) assert.equal(matchesScopeWhere(row, where), expected, name)
 }

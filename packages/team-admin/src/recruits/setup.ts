@@ -163,7 +163,8 @@ export const readNessieRecruitSetup = async (
   const agent = await prisma.agent.findFirst({
     select: { agentKind: true, id: true, ownerUserId: true, recruitKey: true, toolPolicy: true },
     where: {
-      AND: [agentInTeamWhere(teamId, teamViewerOf(actor)), { deletedAt: null, id: agentId, organizationId, systemManaged: false }],
+      AND: [agentInTeamWhere(teamId, teamViewerOf(actor)),
+        { deletedAt: null, id: agentId, organizationId, systemManaged: false }],
     },
   })
   if (!agent || !(await isAgentAccessibleToActor(prisma, actor, agent.id))) throw AGENT_NOT_FOUND()

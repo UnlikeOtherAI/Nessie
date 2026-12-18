@@ -15,7 +15,8 @@ Prisma.AgentTriggerWhereInput => {
     agent: { organizationId, visibility: 'team' },
     targetChannel: { organizationId, deletedAt: null, ...(projectId ? { projectId } : {}),
       AND: [channelInTeamWhere(teamId, teamViewerOf(actor))],
-      project: { organizationId, deletedAt: null, channelRoot: false, AND: [projectInTeamWhere(teamId, teamViewerOf(actor))],
+      project: { organizationId, deletedAt: null, channelRoot: false,
+        AND: [projectInTeamWhere(teamId, teamViewerOf(actor))],
         ...(isAdminActor(actor) ? {} : { members: { some: { userId: actor.actor.actorId } } }) } },
   }
 }

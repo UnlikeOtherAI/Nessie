@@ -92,7 +92,8 @@ export const readTeamRoster = async (
   const members = options.listUoaMembers
     ? await options.listUoaMembers(rosterTeam, identity,
       await guestRosterSubjects(prisma, { teamId: viewer.teamId, subject: identity.subject }))
-    : await listActiveTeamPeople(prisma, { teamId: viewer.teamId, team: rosterTeam, identity }, options.rosterDeps ?? {})
+    : await listActiveTeamPeople(prisma, { teamId: viewer.teamId, team: rosterTeam, identity },
+      options.rosterDeps ?? {})
   const current = new Map<string, TeamMemberRecord>()
   for (const member of members) {
     // An incomplete identity, or one no longer active, is not offered.

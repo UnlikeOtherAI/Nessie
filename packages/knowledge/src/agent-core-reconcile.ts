@@ -52,7 +52,8 @@ const inspect = async (db: Prisma.TransactionClient, input: Request) => {
   const { agentId, organizationId, actor, pageId, role, action,
     expectedPublishedVersionId, expectedLatestVersionId } = input
   const agent = await db.agent.findFirst({ where: { id: agentId, organizationId, deletedAt: null,
-    ...(input.admitPairedDecision ? agentInTeamWhere(selectedTeamIdOf(actor.sourceActor.tenant), teamViewerOf(actor.sourceActor)) : {}),
+    ...(input.admitPairedDecision ? agentInTeamWhere(selectedTeamIdOf(actor.sourceActor.tenant),
+      teamViewerOf(actor.sourceActor)) : {}),
     systemManaged: false, siteAgentInstallation: conversableSiteAgentFilter() } })
   if (!agent) throw stale()
   await assertAgentFieldAuthority(db, actor, agent, {})

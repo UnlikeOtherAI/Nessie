@@ -81,7 +81,8 @@ export const assignProjectTask = async (
   const teamId = input.actorContext.tenant.teamId
   if (!teamId || input.actorContext.tenant.organizationId !== input.organizationId) return { error: 'NOT_FOUND' }
   const readTask = () => prisma.task.findFirst({
-    where: { id: input.taskId, organizationId: input.organizationId, AND: [taskInTeamWhere(teamId, teamViewerOf(input.actorContext))] },
+    where: { id: input.taskId, organizationId: input.organizationId,
+      AND: [taskInTeamWhere(teamId, teamViewerOf(input.actorContext))] },
     select: { id: true, status: true, assigneeAgentId: true, assigneeUserId: true, projectId: true, archivedAt: true },
   })
   const readLink = () => prisma.taskExternalLink.findUnique({

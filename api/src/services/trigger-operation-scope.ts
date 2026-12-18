@@ -77,7 +77,8 @@ export const triggerOperationWhere = (
   ...predicates: Prisma.AgentTriggerWhereInput[]
 ): Prisma.AgentTriggerWhereInput => ({
   id: scope.triggerId,
-  AND: [triggerViewerWhere(scope), ...(scope.teamId ? [triggerInTeamWhere(scope.teamId, scope.viewerUserId)] : []), ...predicates],
+  AND: [triggerViewerWhere(scope), ...(scope.teamId ? [triggerInTeamWhere(scope.teamId, scope.viewerUserId)] : []),
+    ...predicates],
 })
 
 /** Abort the transaction when the admitted definition changed before the write. */

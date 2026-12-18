@@ -64,7 +64,8 @@ const ensureMailboxRoom = async (
     const home = input.principalUserId ? await tx.channel.findFirst({ where: {
       organizationId: input.organizationId, deletedAt: null, archivedAt: null,
       systemChannelType: 'external_agent', type: 'dm', visibility: 'private',
-      ...channelInTeamWhere(input.teamId, input.principalUserId ?? null), members: { some: { userId: input.principalUserId } },
+      ...channelInTeamWhere(input.teamId, input.principalUserId ?? null),
+        members: { some: { userId: input.principalUserId } },
       agentBindings: { some: { agentId: agent.id } },
     }, select: { id: true } }) : null
     if (!home) throw new AgentMailboxError('agent_ineligible_external',

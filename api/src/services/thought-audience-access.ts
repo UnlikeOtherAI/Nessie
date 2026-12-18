@@ -35,7 +35,8 @@ export const checkThoughtAudienceAccess = async (
   if (!isSelectedTeam(teamId)) return 'AUDIENCE_FORBIDDEN'
   if (placement.projectId) {
     const filed = await prisma.project.count({
-      where: { id: placement.projectId, organizationId, deletedAt: null, AND: [projectInTeamWhere(teamId, teamViewerOf(actorContext))] },
+      where: { id: placement.projectId, organizationId, deletedAt: null,
+        AND: [projectInTeamWhere(teamId, teamViewerOf(actorContext))] },
     })
     if (filed === 0) return 'AUDIENCE_FORBIDDEN'
   }

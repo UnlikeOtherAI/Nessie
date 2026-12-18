@@ -70,7 +70,8 @@ export const agentTriggerHolderWhere = (
           { agent: agentInTeamWhere(holder.teamId, holder.viewerUserId ?? null) },
           { agent: { teamId: null }, OR: [
             { targetChannel: { is: channelInTeamWhere(holder.teamId, holder.viewerUserId ?? null) } },
-            { targetChannelId: null, targetThread: { is: { channel: channelInTeamWhere(holder.teamId, holder.viewerUserId ?? null) } } },
+            { targetChannelId: null,
+              targetThread: { is: { channel: channelInTeamWhere(holder.teamId, holder.viewerUserId ?? null) } } },
           ] },
         ] }] : []),
       ] }
