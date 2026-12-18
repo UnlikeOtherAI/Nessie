@@ -98,8 +98,8 @@ type Props = PropsWithChildren<{
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
   nativeStack, recovery,
-  nativeChatActive, hideHostedAccessibility, stableChatFrame, renderNativeChat, renderNativeHome, renderNativeSheets, nativeChannelsRoot,
-  creationOverlayOpen,
+  nativeChatActive, hideHostedAccessibility, stableChatFrame, renderNativeChat, renderNativeHome, renderNativeSheets,
+  nativeChannelsRoot, creationOverlayOpen,
   onMore, blurTargetRef, children, currentPath,
   dismissCreationMenuVersion, display, index,
   entryReady = false,

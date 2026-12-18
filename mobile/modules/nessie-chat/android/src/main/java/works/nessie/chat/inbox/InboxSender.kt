@@ -36,21 +36,23 @@ internal fun InboxSenderRequest(
         message.text("kind") == "inbound" && !message.optBoolean("deletedByCustomer") &&
             source?.obj("permissions")?.optBoolean("canNote") == true
     }.map { it.id }.toSet()
-    for (message in messages) key(message.id) {
-        val source = sources[message.text("conversationId")] ?: return@key
-        val stream = source.rows("streams").firstOrNull { it.id == message.text("streamId") }
-        val subject = stream?.text("subject").orEmpty().ifEmpty { source.text("topic") }.ifEmpty { source.text("customerLabel") }
-        val checked = message.id in selected
-        if (message.id in allowed && editable && target != null && (checked || selected.size < 200)) {
-            NessieSwitchRow(subject, checked, { include ->
-                selected = if (include) selected + message.id else selected - message.id
-            })
-        } else if (subject.isNotEmpty()) PageNote(subject)
-        InboxMessage(session, message, source, "$CLIENT_CONVERSATIONS/${segment(source.id)}", actions,
-            JSONObject(), JSONObject(), saveFile)
-        PageButton(session.inbox("sender.openConversation")) {
-            session.open(clientsQuery("/comms/conversations/" + segment(source.id),
-                session.clientsQueryValues() - "sender"))
+    for (message in messages) {
+        val source = sources[message.text("conversationId")] ?: continue
+        key(message.id) {
+            val stream = source.rows("streams").firstOrNull { it.id == message.text("streamId") }
+            val subject = stream?.text("subject").orEmpty().ifEmpty { source.text("topic") }.ifEmpty { source.text("customerLabel") }
+            val checked = message.id in selected
+            if (message.id in allowed && editable && target != null && (checked || selected.size < 200)) {
+                NessieSwitchRow(subject, checked, { include ->
+                    selected = if (include) selected + message.id else selected - message.id
+                })
+            } else if (subject.isNotEmpty()) PageNote(subject)
+            InboxMessage(session, message, source, "$CLIENT_CONVERSATIONS/${segment(source.id)}", actions,
+                JSONObject(), JSONObject(), saveFile)
+            PageButton(session.inbox("sender.openConversation")) {
+                session.open(clientsQuery("/comms/conversations/" + segment(source.id),
+                    session.clientsQueryValues() - "sender"))
+            }
         }
     }
     for (activity in data.rows("activities")) key(activity.text("threadId")) {
