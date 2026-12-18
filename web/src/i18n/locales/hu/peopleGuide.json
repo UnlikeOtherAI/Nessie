@@ -94,6 +94,22 @@
         "A személyek a kiválasztott csapatok tagjaiként csatlakoznak. A bekapcsoláskor egyező meglévő tagokat a háttérben adja hozzá a rendszer. A szabály szüneteltetése megakadályozza új személyek hozzáadását. A már csatlakozott személyek megtartják hozzáférésüket."
       ]
     },
+    "guests": {
+      "title": "Vendég meghívása kiválasztott projektekbe",
+      "text": [
+        "A vendég a csapaton kívüli személy, például ügyfél vagy alvállalkozó, aki csak a kiválasztott projektekben dolgozik önökkel. Ezekben teljes jogú tag: dolgozik a táblákon és jegyeken, írja az ott tárolt dokumentumokat, és ír a projekt csatornáiba. Mást nem lát a csapatból. A vendég fizetős helyet foglal, mint bármely tag."
+      ],
+      "steps": [
+        "Nyissa meg a projektet, majd <strong>Beállítások</strong> → <strong>Személyek</strong>, és nyomja meg: <strong>Vendég meghívása</strong>. Vagy a(z) <strong>Admin</strong> → <strong>Személyek</strong> oldalon nyomja meg: <strong>Személyek meghívása</strong>, és válassza: <strong>Vendég meghívása</strong>.",
+        "Adja meg az e-mail-címét és, ha szeretné, a nevét.",
+        "Jelölje be a projekteket, amelyekben dolgozni fog, és nyomja meg: <strong>Meghívó küldése</strong>."
+      ],
+      "after": [
+        "A vendég látja a projekt nyitott csatornáit és azokat a privát csatornákat, amelyekhez hozzáadják. Ha valamit el szeretne rejteni előle, tegye privátra a csatornát vagy a dokumentumteret, és ne adja hozzá.",
+        "A vendég projektjeit a(z) <strong>Admin</strong> → <strong>Személyek</strong> → <strong>Vendégek</strong> oldalon módosíthatja, és ott is távolíthatja el. Az eltávolítás azonnal megszünteti a hozzáférését, és felszabadítja a helyét.",
+        "Vendéget csak a csapat tulajdonosai és adminisztrátorai hívhatnak meg, és csak olyan projektekbe, amelyekben maguk is benne vannak, vagy nyilvános projektekbe. Családi csapatoknak nem lehetnek vendégeik."
+      ]
+    },
     "organisation": {
       "title": "Kezelje a szervezet összes személyét",
       "text": [

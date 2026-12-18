@@ -1,12 +1,13 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  agentBoundProjectWhere, channelInTeamWhere, listCustomConnectorScopes, listVisibleAgentIdsForUser,
+  agentBoundProjectWhere, channelInTeamWhere, guestReachOf, listCustomConnectorScopes, listVisibleAgentIdsForUser,
   memberCanUseTeamSection, projectInTeamWhere, teamContentProjectWhere, visibleKnowledgeSpaceWhere,
 } from '@nessie/db'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from './actor-human-authority.js'
 import { projectContentReadLevel } from './project-read-policy.js'
 import { DEV_SECTION_SCOPE, type BasisScopeRow, type DisclosureViewer } from './disclosure-predicate.js'
+import { guestDisclosureScopes } from './guest-disclosure-scopes.js'
 import { resolveMailboxDisclosureScopes } from './mailbox-disclosure-scopes.js'
 import {
   resolveLiveEntitlements,
@@ -293,6 +294,11 @@ export const resolveDisclosureViewer = async (
       ? agentScopes(prisma, organizationId, authority.agentId, authority.teamId)
       : { kind: 'autonomous' }
   }
+  const reader = authority.sourceActor
+  // A project guest's own request: their admission is the live check, their projects the reach.
+  const guest = reader?.actor.actorType === 'user' && reader.actor.actorId === userId
+    && reader.tenant.organizationId === organizationId ? guestReachOf(reader.tenant) : null
+  if (guest) return guestDisclosureScopes(prisma, organizationId, userId, guest)
   const carried = authority.sourceActor ? await consumeActorHumanAuthority(
     prisma as PrismaClient, authority.sourceActor) : null
   const carriedEntitlements = carried?.status === 'allowed' ? carried.entitlements : undefined
@@ -309,7 +315,6 @@ export const resolveDisclosureViewer = async (
       uoaIdentity: authority.uoaIdentity,
       userId,
     }))
-  const reader = authority.sourceActor
   const signedThreadRead = authority.signedThreadRead && reader?.actor.actorType === 'user'
     && reader.actor.actorId === userId && !reader.actionContext.agentCredentialId
     && reader.tenant.organizationId === organizationId && reader.tenant.teamId === authority.teamId

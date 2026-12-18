@@ -4,6 +4,8 @@ import {
   type ConfigurableTeamSection, type TeamSectionPolicy,
 } from '@nessie/schemas'
 
+import { guestReachOf } from './team-reach.js'
+
 // The empty key holds the defaults. Personal rules name the stable Nessie principal reference.
 
 type SectionReader = Pick<PrismaClient, 'teamSectionRule'>
@@ -34,6 +36,8 @@ export async function memberCanUseTeamSection(
 export async function canUseTeamSection(
   prisma: SectionReader, actor: AuthorizedActionContext, section: ConfigurableTeamSection,
   teamId: string | undefined | null = actor.tenant.teamId ?? actor.actionContext.teamId) {
+  // A project guest's tenant names no team (team-reach.ts): of the configurable sections they have Projects.
+  if (guestReachOf(actor.tenant)) return section === 'projects'
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
   if (!userId || !teamId) return true
   return memberCanUseTeamSection(prisma, teamId, userId, section)

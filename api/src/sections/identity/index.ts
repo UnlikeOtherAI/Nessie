@@ -13,6 +13,7 @@ import { registerOrganizationRoutes } from '../../routes/organizations.js'
 import { registerPeopleRoutes } from '../../routes/people.js'
 import { registerPresenceRoutes } from '../../routes/presence.js'
 import { registerProfileAvatarRoutes } from '../../routes/profile-avatar.js'
+import { registerProjectGuestRoutes } from '../../routes/project-guests.js'
 import { registerSafeguardingRoutes } from '../../routes/safeguarding.js'
 import { registerStatusRoutes } from '../../routes/statuses.js'
 import { registerTeamAvatarRoutes } from '../../routes/team-avatar.js'
@@ -55,6 +56,7 @@ export function registerSection(app: FastifyInstance, context: Context): void {
   registerTeamAvatarRoutes(app, deps)
   registerProfileAvatarRoutes(app, deps)
   registerTeamMembersRoutes(app, deps)
+  registerProjectGuestRoutes(app, deps)
   registerTeamSectionAccess(app, deps)
   registerTeamProvisioningRoutes(app, deps)
   registerTeamInvitationAcceptanceRoute(app, deps)

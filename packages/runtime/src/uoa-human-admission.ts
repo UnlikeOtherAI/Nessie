@@ -3,8 +3,8 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { loadUoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import { assuranceReportedByOrgMe, UOA_DECISION_MAX_AGE_MS, validateUoaAssurance } from './uoa-assurance-validation.js'
-import { resolveUoaAssuranceReference, type UoaAssuranceResolver } from './uoa-assurance-custody.js'
-import { UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from './uoa-org-request.js'
+import { checkUoaCustody, type UoaAssuranceResolver } from './uoa-assurance-custody.js'
+import { UoaOrgRequestRejectedError } from './uoa-org-request.js'
 import { resolveLiveEntitlementDecision, type LiveEntitlements,
   type ResolveLiveEntitlementsDeps, type UoaLiveEntitlementsPrisma } from './uoa-live-entitlements.js'
 import { registerUoaLiveCache } from './uoa-live-cache.js'
@@ -141,15 +141,10 @@ export const createUoaHumanAdmission = (
     const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
     if (!settings) return { status: 'unavailable' }
     const resolver = deps.assuranceResolver ?? settings.assuranceResolver
-    let reference: string | undefined
-    try {
-      reference = await resolveUoaAssuranceReference({ ...identity, tokenVersion: identity.tokenVersion,
-        clientDomain: settings.sourceDomain }, resolver)
-    } catch (error) {
-      if (error instanceof UoaOrgRequestRejectedError) return { status: 'denied', interactionRequired: true }
-      if (error instanceof UoaOrgRequestUnavailableError) return { status: 'unavailable' }
-      throw error
-    }
+    const custody = await checkUoaCustody({ ...identity, tokenVersion: identity.tokenVersion,
+      clientDomain: settings.sourceDomain }, resolver)
+    if (!custody.ok) return custody.decision
+    const reference = custody.reference
     const key = scopeKey(scope)
     // A read admitted on a held decision renders from the answer that decision was read from.
     const shareAnswer = (held: { orgMe?: unknown } | undefined): void => {
@@ -219,14 +214,9 @@ export const createUoaHumanAdmission = (
         expiresAt.getTime(), startedAt + UOA_DECISION_MAX_AGE_MS))
       if (recheckBy.getTime() <= clock()) return { status: 'unavailable' }
       // The remote read can race a locally consumed revocation; custody wins.
-      try {
-        await resolveUoaAssuranceReference({ ...identity, tokenVersion: identity.tokenVersion!,
-          clientDomain: settings.sourceDomain }, resolver)
-      } catch (error) {
-        if (error instanceof UoaOrgRequestRejectedError) return { status: 'denied', interactionRequired: true }
-        if (error instanceof UoaOrgRequestUnavailableError) return { status: 'unavailable' }
-        throw error
-      }
+      const recheck = await checkUoaCustody({ ...identity, tokenVersion: identity.tokenVersion!,
+        clientDomain: settings.sourceDomain }, resolver)
+      if (!recheck.ok) return recheck.decision
       const result: Allowed = { ...live, recheckBy }
       if (!pending.invalidated) {
         if (decisions.allowed.size >= 256) decisions.allowed.delete(decisions.allowed.keys().next().value!)
@@ -310,14 +300,9 @@ export const createUoaHumanAdmission = (
       || custody.expiresAt.getTime() <= clock()) {
       return { status: 'denied', interactionRequired: true }
     }
-    try {
-      await resolveUoaAssuranceReference({ ...identity, tokenVersion: identity.tokenVersion,
-        clientDomain: settings.sourceDomain }, deps.assuranceResolver ?? settings.assuranceResolver, db)
-    } catch (error) {
-      if (error instanceof UoaOrgRequestRejectedError) return { status: 'denied', interactionRequired: true }
-      if (error instanceof UoaOrgRequestUnavailableError) return { status: 'unavailable' }
-      throw error
-    }
+    const held = await checkUoaCustody({ ...identity, tokenVersion: identity.tokenVersion,
+      clientDomain: settings.sourceDomain }, deps.assuranceResolver ?? settings.assuranceResolver, db)
+    if (!held.ok) return held.decision
     if (prepared.deadline === null || prepared.deadline <= clock()) return { status: 'expired' }
     return copyAllowed({ ...prepared.result, recheckBy: new Date(prepared.deadline) })
   }

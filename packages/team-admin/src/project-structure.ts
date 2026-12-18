@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { projectContentReadLevel, type LiveEntitlements } from '@nessie/runtime'
-import { projectInTeamWhere } from '@nessie/db'
+import { projectInTeamWhere, type GuestReach, type TeamScope } from '@nessie/db'
 import {
   isAdminRole,
   parseOrganizationId,
@@ -100,13 +100,23 @@ export type ProjectViewer = {
   organizationId: string
   teamId: string
   userId: string
+  /**
+   * A project guest's projects (docs/plans/2026-12-17-project-guests). Their
+   * `teamId` is the no-team id, so a check that ignores this finds nothing;
+   * the project predicates here filter by these projects instead.
+   */
+  reach?: GuestReach
 }
+
+/** What a viewer's project predicates filter by: a guest's projects, otherwise the team. */
+export const projectViewerScope = (viewer: Pick<ProjectViewer, 'teamId' | 'reach'>): TeamScope =>
+  viewer.reach ?? viewer.teamId
 
 /** A live project of the viewer's organisation, in the viewer's selected team. */
 const projectInViewerTeamWhere = (viewer: ProjectViewer): Prisma.ProjectWhereInput => ({
   organizationId: viewer.organizationId,
   deletedAt: null,
-  AND: [projectInTeamWhere(viewer.teamId)],
+  AND: [projectInTeamWhere(projectViewerScope(viewer))],
 })
 
 /** The team a project is in; one implementation, in `@nessie/db`. */
@@ -158,7 +168,7 @@ export const isProjectAccessibleToUser = async (
       deletedAt: null,
       ...(options.activeOnly ? { archivedAt: null } : {}),
       ...(viewer.isOrganizationAdmin ? {} : { members: { some: { userId: viewer.userId } } }),
-      AND: [projectInTeamWhere(viewer.teamId)],
+      AND: [projectInTeamWhere(projectViewerScope(viewer))],
     },
   })
   return project > 0
@@ -200,7 +210,7 @@ export const resolveProjectAccess = async (
       id: projectId,
       organizationId: viewer.organizationId,
       deletedAt: null,
-      AND: [projectInTeamWhere(viewer.teamId)],
+      AND: [projectInTeamWhere(projectViewerScope(viewer))],
     },
     select: {
       visibility: true,

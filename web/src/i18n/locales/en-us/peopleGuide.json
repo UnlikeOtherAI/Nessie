@@ -94,6 +94,22 @@
         "People join as members of the chosen teams. Existing members who match are added in the background when you turn it on. Pausing the rule stops new people being added. People who already joined keep their access."
       ]
     },
+    "guests": {
+      "title": "Invite a guest to chosen projects",
+      "text": [
+        "A guest is someone from outside the team, such as a client or a contractor, who works with you in chosen projects only. In those projects they are a full member: they work on the boards and tickets, write the documents filed there and post in the project's channels. They see nothing else in the team. A guest uses a paid seat, like any member."
+      ],
+      "steps": [
+        "Open the project, then <strong>Settings</strong> → <strong>People</strong>, and press <strong>Invite a guest</strong>. Or, in <strong>Admin</strong> → <strong>People</strong>, press <strong>Invite people</strong> and choose <strong>Invite a guest</strong>.",
+        "Enter their email address and, if you like, their name.",
+        "Tick the projects they will work in and press <strong>Send invitation</strong>."
+      ],
+      "after": [
+        "A guest sees the project's open channels and the private ones they are added to. To keep something from them, make the channel or document space private and leave them out.",
+        "To change a guest's projects or remove them, open <strong>Admin</strong> → <strong>People</strong> → <strong>Guests</strong>. Removing a guest ends their access at once and frees their seat.",
+        "Only team owners and admins can invite guests, and only to projects they are in or public ones. Family teams cannot have guests."
+      ]
+    },
     "organisation": {
       "title": "Manage everyone in the organization",
       "text": [

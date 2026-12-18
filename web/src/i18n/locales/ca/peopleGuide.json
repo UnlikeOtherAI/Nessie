@@ -94,6 +94,22 @@
         "Les persones s’uneixen com a membres dels equips triats. Els membres existents que coincideixin s’hi afegeixen en segon pla quan ho actives. Posar la regla en pausa impedeix afegir persones noves. Les persones que ja s’hi han unit conserven l’accés."
       ]
     },
+    "guests": {
+      "title": "Convidar un convidat a projectes triats",
+      "text": [
+        "Un convidat és algú de fora de l’equip, com ara un client o un proveïdor, que treballa amb tu només en els projectes que triïs. En aquests projectes és un membre de ple dret: treballa als taulers i tiquets, escriu els documents que s’hi guarden i publica als canals del projecte. No veu res més de l’equip. Un convidat ocupa una plaça de pagament, com qualsevol membre."
+      ],
+      "steps": [
+        "Obre el projecte, després <strong>Configuració</strong> → <strong>Persones</strong>, i prem <strong>Convida un convidat</strong>. O bé, a <strong>Admin</strong> → <strong>Persones</strong>, prem <strong>Convida persones</strong> i tria <strong>Convida un convidat</strong>.",
+        "Escriu la seva adreça electrònica i, si vols, el seu nom.",
+        "Marca els projectes on treballarà i prem <strong>Envia la invitació</strong>."
+      ],
+      "after": [
+        "Un convidat veu els canals oberts del projecte i els privats on l’afegeixis. Per amagar-li alguna cosa, fes privat el canal o l’espai de documents i no l’hi afegeixis.",
+        "Per canviar els projectes d’un convidat o treure’l, obre <strong>Admin</strong> → <strong>Persones</strong> → <strong>Convidats</strong>. Treure un convidat li tanca l’accés a l’instant i allibera la plaça.",
+        "Només els propietaris i administradors de l’equip poden convidar convidats, i només a projectes on són o a projectes públics. Els equips familiars no poden tenir convidats."
+      ]
+    },
     "organisation": {
       "title": "Gestionar totes les persones de l’organització",
       "text": [

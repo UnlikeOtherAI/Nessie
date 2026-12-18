@@ -94,6 +94,22 @@
         "Lidé se připojí jako členové vybraných týmů. Stávající členové, kteří odpovídají, se po zapnutí přidají na pozadí. Pozastavení pravidla zastaví přidávání nových lidí. Lidé, kteří se připojili dříve, si přístup ponechají."
       ]
     },
+    "guests": {
+      "title": "Pozvat hosta do vybraných projektů",
+      "text": [
+        "Host je někdo mimo tým, třeba klient nebo dodavatel, kdo s vámi pracuje jen ve vybraných projektech. V nich je plnohodnotným členem: pracuje na nástěnkách a úkolech, píše dokumenty, které tam patří, a píše do kanálů projektu. Nic dalšího v týmu nevidí. Host zabírá placené místo jako každý člen."
+      ],
+      "steps": [
+        "Otevřete projekt, pak <strong>Nastavení</strong> → <strong>Lidé</strong> a stiskněte <strong>Pozvat hosta</strong>. Nebo v <strong>Admin</strong> → <strong>Lidé</strong> stiskněte <strong>Pozvat lidi</strong> a zvolte <strong>Pozvat hosta</strong>.",
+        "Zadejte jeho e-mailovou adresu a případně jméno.",
+        "Zaškrtněte projekty, ve kterých bude pracovat, a stiskněte <strong>Odeslat pozvání</strong>."
+      ],
+      "after": [
+        "Host vidí otevřené kanály projektu a soukromé kanály, do kterých ho přidáte. Chcete-li před ním něco skrýt, nastavte kanál nebo prostor dokumentů jako soukromý a hosta do něj nepřidávejte.",
+        "Projekty hosta změníte nebo hosta odeberete v <strong>Admin</strong> → <strong>Lidé</strong> → <strong>Hosté</strong>. Odebrání hosta okamžitě ukončí jeho přístup a uvolní místo.",
+        "Hosty mohou zvát jen vlastníci a správci týmu, a to jen do projektů, ve kterých sami jsou, nebo do veřejných. Rodinné týmy hosty mít nemohou."
+      ]
+    },
     "organisation": {
       "title": "Spravujte všechny v organizaci",
       "text": [

@@ -143,6 +143,7 @@ export const parseUoaInvitations = (payload: unknown, key = 'data'): TeamInvitat
         ['lastSentAt', trimString(row.lastSentAt)],
         ['expiresAt', trimString(row.expiresAt)],
         ['acceptedUoaSub', trimString(row.acceptedUserId)],
+        ['clientReference', trimString(row.clientReference)],
       ]),
       ...(teamId
         ? {

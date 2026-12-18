@@ -1,10 +1,12 @@
 import {
   allKnowledgePageVersionsReadable, canReadKnowledgePageVersion, canReadSpace, canWriteSpace,
-  createNativeKnowledgeProvider, filterReadableKnowledgePages, isSpaceInViewerTeam, loadSpaceViewer,
+  createNativeKnowledgeProvider, filterReadableKnowledgePages, isSpaceInViewerTeam,
+  loadGuestSpaceViewer, loadSpaceViewer,
   pageAncestorPaths, readableKnowledgePage, readablePageTree, viewerHoldsPageShare,
   type KnowledgePageRecord, type KnowledgePageVersionRecord, type KnowledgeProvider, type KnowledgeSpaceRecord,
   type SpaceViewer, type SpaceViewerPrincipal,
 } from '@nessie/knowledge'
+import { guestReachOf } from '@nessie/db'
 import { resolveDisclosureViewer, resolveLiveEntitlements, type LiveEntitlements, type DisclosureViewer } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { ServerContext } from '../lib/server-context.js'
@@ -45,6 +47,16 @@ export const createKnowledgeReader = (deps: KnowledgeReaderDeps) => {
     const teamId = actorContext.tenant.teamId ?? null
     if (actorType === 'service') {
       return loadSpaceViewer(prisma, actorContext.tenant.organizationId, principal, { teamId })
+    }
+    // A project guest reads as themself, inside the projects shared with them.
+    const guest = actorType === 'user' ? guestReachOf(actorContext.tenant) : null
+    if (guest) {
+      const organizationId = actorContext.tenant.organizationId
+      const [disclosureViewer, viewer] = await Promise.all([
+        resolveViewer(prisma, organizationId, actorId, { sourceActor: actorContext, teamId: null }),
+        loadGuestSpaceViewer(prisma, organizationId, actorId, guest),
+      ])
+      return { ...viewer, disclosureViewer }
     }
     const userId = actorContext.actionContext.effectiveUserId
       ?? (actorType === 'user' ? actorId : null)

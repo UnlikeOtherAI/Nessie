@@ -756,7 +756,9 @@
       "membershipManaged": "El proveedor de inicio de sesión gestiona la pertenencia al proyecto.",
       "generic": "No se han podido guardar los cambios del proyecto. Inténtalo de nuevo."
     },
-    "nameRequired": "Un proyecto necesita un nombre. Hasta entonces conserva el anterior."
+    "nameRequired": "Un proyecto necesita un nombre. Hasta entonces conserva el anterior.",
+    "inviteGuest": "Invitar a un invitado",
+    "inviteGuestHelp": "Alguien de fuera del equipo que trabaja solo en este proyecto."
   },
   "sourceSettings": {
     "signInError": "No se pudo iniciar el inicio de sesión",

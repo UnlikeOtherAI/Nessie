@@ -1,7 +1,9 @@
 import { loadRootEnvFile } from './api-environment.js'
 import { requireSuperAdmin as requirePlatformSuperAdmin } from './super-admin.js'
 import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
-import { createDatabaseOperationObserver, createUoaAssuranceResolver, createUoaHumanAdmission } from '@nessie/runtime'
+import {
+  createDatabaseOperationObserver, createUoaAssuranceResolver, createUoaGuestAdmission, createUoaHumanAdmission,
+} from '@nessie/runtime'
 import { isAdminActor } from '@nessie/schemas'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 
@@ -339,6 +341,8 @@ export const createServerContext = (options: { prisma?: PrismaClient } = {}) => 
     isSessionRevokedById,
     authorizeUoaRequest: authorizeUoa,
     humanAuthority,
+    // Project guests (docs/plans/2026-12-17-project-guests): a separate admission no member path returns.
+    guestAuthority: createUoaGuestAdmission(prisma, { assuranceResolver: uoaAssuranceResolver }),
     prisma,
   })
 

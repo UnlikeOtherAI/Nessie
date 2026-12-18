@@ -2,7 +2,7 @@ import { isCurrentTeamParticipant, lockParticipationChannel } from './channel-pa
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, splitTeamScope, type TeamScope } from '@nessie/db'
 import {
   ChannelDecisionPolicySchema,
   isAdminRole,
@@ -54,15 +54,16 @@ export {
  * The rooms the sidebar lists for a person, as one `where`.
  *
  * `selectedTeamId` is the session's team and bounds the list: a public
- * channel is public within its own team. `teamId` is the caller's optional
- * `?teamId` narrowing inside that, never a replacement for it. The channel
- * list and the unread direct-message inbox both read through this, so the
- * inbox can never show a DM the list would not.
+ * channel is public within its own team. For a project guest it is their reach
+ * (`reachOf(tenant)`), which lists only ordinary rooms of their projects. `teamId`
+ * is the caller's optional `?teamId` narrowing inside that, never a
+ * replacement for it. The channel list and the unread direct-message inbox
+ * both read through this, so the inbox can never show a DM the list would not.
  */
 export const buildChannelListWhere = (
   userId: string,
   organizationId: string,
-  scope: { selectedTeamId: string; teamId?: string },
+  scope: { selectedTeamId: TeamScope; teamId?: string },
   includeArchived = false,
 ): Prisma.ChannelWhereInput => {
   const where: Prisma.ChannelWhereInput = {
@@ -70,9 +71,9 @@ export const buildChannelListWhere = (
     // Soft-deleted channels never list, not even with `includeArchived`.
     deletedAt: null,
     dashboardId: null,
-    AND: [channelInTeamWhere(scope.selectedTeamId), { OR: [
-      { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
-    ] }],
+    AND: [channelInTeamWhere(scope.selectedTeamId), splitTeamScope(scope.selectedTeamId).reach
+      ? { type: 'standard', systemChannelType: null }
+      : { OR: [{ systemChannelType: null }, { systemChannelType: { not: 'client_channel' } }] }],
     OR: [
       { visibility: 'public' },
       { members: { some: { userId } } },
@@ -92,7 +93,7 @@ export const listChannelsForUser = async (
   userId: string,
   organizationId: string,
   /** See `buildChannelListWhere`. */
-  scope: { selectedTeamId: string; teamId?: string },
+  scope: { selectedTeamId: TeamScope; teamId?: string },
   includeArchived = false,
   /**
    * The caller's verified organisation owner/admin standing
@@ -102,6 +103,7 @@ export const listChannelsForUser = async (
   viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext;
     personDisplays?:LivePersonDisplayResolver;uoaAssuranceResolver?:UoaAssuranceResolver } = {},
 ): Promise<ChannelRecord[]> => {
+  const { teamId, reach } = splitTeamScope(scope.selectedTeamId)
   const channels = await prisma.channel.findMany({
     where: buildChannelListWhere(userId, organizationId, scope, includeArchived),
     orderBy: { createdAt: 'asc' },
@@ -230,9 +232,10 @@ export const listChannelsForUser = async (
     principalUserIds.length > 0 && viewer.personDisplays
       ? viewer.personDisplays.resolve(prisma, {
         organizationId,
-        teamId: scope.selectedTeamId,
         userIds: principalUserIds,
         identity: viewer.actorContext?.actionContext.uoaIdentity,
+        // A guest's names are read for their projects' team as Nessie (`personDisplayScopeOf`).
+        ...(reach ? { teamId: reach.teamId, asProduct: true } : { teamId }),
       })
       : Promise.resolve([]),
     viewer.actorContext?.actionContext.uoaIdentity
@@ -382,14 +385,20 @@ export const joinPublicChannel = async (
   input: {
     userId: string
     organizationId: string
-    /** The selected team: another team's public channel is not joinable from here. */
-    teamId: string
+    /**
+     * The selected team: another team's public channel is not joinable from
+     * here. For a project guest, their reach (`reachOf(tenant)`): the request's
+     * admission has just asked UnlikeOtherAI about them, and only a public room
+     * of their projects is found.
+     */
+    teamId: TeamScope
     channelId: string
     actorContext?: AuthorizedActionContext
     isOrganizationAdmin?: boolean
   },
 ): Promise<ChannelRecord | null> => {
-  if (!await isCurrentTeamParticipant(prisma, input)) return null
+  const { teamId, reach } = splitTeamScope(input.teamId)
+  if (!reach && !await isCurrentTeamParticipant(prisma, { ...input, teamId })) return null
   const added = await prisma.$transaction(async tx => {
     if (!await lockParticipationChannel(tx, input, 'public')) return false
     await tx.channelMember.upsert({

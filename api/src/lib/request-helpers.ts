@@ -26,6 +26,7 @@ import {
   type ProjectTaskVisibility,
 } from '@nessie/team-admin'
 import { buildChannelRealtimeScopes, withSessionTeamScope } from '../services/realtime-events.js'
+import { projectViewerOf } from './viewer-scope.js'
 
 /**
  * Request-scoped authorization + visibility helpers. These all close over the
@@ -192,12 +193,8 @@ export const createRequestHelpers = (prisma: PrismaClient, humanAuthority?: Huma
   // `project_list` tool asks exactly this question; these wrappers only unpack
   // the actor context. `actor.roles` is re-resolved from the live membership
   // row on every request, so a demoted admin loses the reach on the next call.
-  const projectViewer = (actorContext: AuthorizedActionContext) => ({
-    isOrganizationAdmin: isAdminActor(actorContext),
-    organizationId: actorContext.tenant.organizationId,
-    teamId: selectedTeamIdOf(actorContext.tenant),
-    userId: actorContext.actor.actorId,
-  })
+  // A project guest's viewer carries their projects (`projectViewerOf`).
+  const projectViewer = projectViewerOf
 
   const isProjectAccessibleToActor = async (
     actorContext: AuthorizedActionContext,

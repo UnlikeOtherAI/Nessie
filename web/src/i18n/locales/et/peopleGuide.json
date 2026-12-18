@@ -94,6 +94,22 @@
         "Inimesed liituvad valitud meeskondade liikmetena. Sobivad olemasolevad liikmed lisatakse taustal, kui selle sisse lülitad. Reegli peatamine peatab uute inimeste lisamise. Juba liitunud inimesed säilitavad juurdepääsu."
       ]
     },
+    "guests": {
+      "title": "Kutsu külaline valitud projektidesse",
+      "text": [
+        "Külaline on keegi väljastpoolt meeskonda, näiteks klient või alltöövõtja, kes töötab teiega ainult valitud projektides. Neis on ta täieõiguslik liige: töötab tahvlite ja piletitega, kirjutab sinna salvestatud dokumente ja postitab projekti kanalitesse. Muud meeskonnas ta ei näe. Külaline võtab tasulise koha nagu iga liige."
+      ],
+      "steps": [
+        "Ava projekt, siis <strong>Seaded</strong> → <strong>Inimesed</strong>, ja vajuta <strong>Kutsu külaline</strong>. Või vajuta lehel <strong>Admin</strong> → <strong>Inimesed</strong> nuppu <strong>Kutsu inimesi</strong> ja vali <strong>Kutsu külaline</strong>.",
+        "Sisesta tema e-posti aadress ja soovi korral nimi.",
+        "Märgi projektid, kus ta töötama hakkab, ja vajuta <strong>Saada kutse</strong>."
+      ],
+      "after": [
+        "Külaline näeb projekti avatud kanaleid ja privaatseid kanaleid, kuhu ta lisatakse. Kui soovid midagi tema eest varjata, tee kanal või dokumendiruum privaatseks ja ära teda lisa.",
+        "Külalise projektide muutmiseks või tema eemaldamiseks ava <strong>Admin</strong> → <strong>Inimesed</strong> → <strong>Külalised</strong>. Eemaldamine lõpetab tema juurdepääsu kohe ja vabastab koha.",
+        "Külalisi saavad kutsuda ainult meeskonna omanikud ja administraatorid ning ainult projektidesse, kus nad ise on, või avalikesse projektidesse. Pereliikmete meeskondadel külalisi olla ei saa."
+      ]
+    },
     "organisation": {
       "title": "Halda kõiki organisatsioonis",
       "text": [

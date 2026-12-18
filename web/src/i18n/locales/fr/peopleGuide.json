@@ -94,6 +94,22 @@
         "Les personnes rejoignent en tant que membres des équipes choisies. Les membres existants qui correspondent sont ajoutés en arrière-plan lorsque vous l'activez. La pause de la règle arrête l'ajout de nouvelles personnes. Les personnes qui ont déjà rejoint conservent leur accès."
       ]
     },
+    "guests": {
+      "title": "Inviter un invité dans des projets choisis",
+      "text": [
+        "Un invité est une personne extérieure à l’équipe, par exemple un client ou un prestataire, qui travaille avec vous uniquement dans les projets choisis. Dans ces projets, c’est un membre à part entière : il travaille sur les tableaux et les tickets, rédige les documents qui y sont rangés et publie dans les canaux du projet. Il ne voit rien d’autre de l’équipe. Un invité occupe une place payante, comme tout membre."
+      ],
+      "steps": [
+        "Ouvrez le projet, puis <strong>Paramètres</strong> → <strong>Personnes</strong>, et appuyez sur <strong>Inviter un invité</strong>. Ou, dans <strong>Admin</strong> → <strong>Personnes</strong>, appuyez sur <strong>Inviter des personnes</strong> et choisissez <strong>Inviter un invité</strong>.",
+        "Saisissez son adresse e-mail et, si vous le souhaitez, son nom.",
+        "Cochez les projets dans lesquels il travaillera et appuyez sur <strong>Envoyer l’invitation</strong>."
+      ],
+      "after": [
+        "Un invité voit les canaux ouverts du projet et les canaux privés auxquels il est ajouté. Pour lui cacher quelque chose, rendez le canal ou l’espace de documents privé et ne l’y ajoutez pas.",
+        "Pour modifier les projets d’un invité ou le retirer, ouvrez <strong>Admin</strong> → <strong>Personnes</strong> → <strong>Invités</strong>. Retirer un invité met fin à son accès immédiatement et libère sa place.",
+        "Seuls les propriétaires et les admins de l’équipe peuvent inviter des invités, et uniquement dans les projets dont ils sont membres ou dans les projets publics. Les équipes familiales ne peuvent pas avoir d’invités."
+      ]
+    },
     "organisation": {
       "title": "Gérer toutes les personnes de l’organisation",
       "text": [

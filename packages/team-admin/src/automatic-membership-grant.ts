@@ -25,6 +25,7 @@
 
 import type { PrismaClient } from '@prisma/client'
 import { createUoaSubjectAssertion, UoaOrgRequestRejectedError } from '@nessie/runtime'
+import { isUoaGuestRole } from '@nessie/schemas'
 
 import { addTeamMember } from './uoa-org-roster-pages.js'
 import { listOrganisationMemberTeamAccess } from './uoa-org-members.js'
@@ -62,6 +63,8 @@ export type AutomaticGrantOutcome =
   | 'granted'
   | 'skipped_existing'
   | 'skipped_no_such_team'
+  /** A project guest: a full team membership would end their guest standing. */
+  | 'skipped_guest'
   | 'in_flight'
   | 'failed'
   | 'unauthorized'
@@ -268,6 +271,16 @@ export const grantAutomaticMembership = async (
       uoaSub,
       assertionDeps,
     )
+    if (isUoaGuestRole(access.orgRole)) {
+      // Invited to chosen projects only: joining them to a team on a rule would make them a full member.
+      // Not terminal: once they are a full member of the organisation, the rule applies to them.
+      await prisma.automaticMembershipGrant.update({
+        where: { ruleId_uoaSub: { ruleId: rule.id, uoaSub } },
+        data: { failureReason: 'A project guest is not added to teams automatically.', leaseExpiresAt: null,
+          outcome: 'attempted' },
+      })
+      return { outcome: 'skipped_guest' }
+    }
     const target = access.items.find((team) => team.id === rule.externalTeamId)
 
     if (!target) {

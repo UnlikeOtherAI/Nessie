@@ -94,6 +94,22 @@
         "Personen treten den ausgewählten Teams als Mitglieder bei. Bereits vorhandene Mitglieder, die die Kriterien erfüllen, werden beim Aktivieren im Hintergrund hinzugefügt. Wenn Sie die Regel pausieren, werden keine neuen Personen hinzugefügt. Bereits beigetretene Personen behalten ihren Zugriff."
       ]
     },
+    "guests": {
+      "title": "Einen Gast zu ausgewählten Projekten einladen",
+      "text": [
+        "Ein Gast ist jemand außerhalb des Teams, etwa ein Kunde oder ein Dienstleister, der nur in ausgewählten Projekten mit Ihnen arbeitet. Dort ist er vollwertiges Mitglied: Er arbeitet an Boards und Tickets, schreibt die dort abgelegten Dokumente und schreibt in den Kanälen des Projekts. Sonst sieht er nichts im Team. Ein Gast belegt wie jedes Mitglied einen bezahlten Platz."
+      ],
+      "steps": [
+        "Öffnen Sie das Projekt, dann <strong>Einstellungen</strong> → <strong>Personen</strong>, und drücken Sie <strong>Gast einladen</strong>. Oder drücken Sie unter <strong>Admin</strong> → <strong>Personen</strong> auf <strong>Personen einladen</strong> und wählen Sie <strong>Gast einladen</strong>.",
+        "Geben Sie die E-Mail-Adresse ein und, wenn Sie möchten, den Namen.",
+        "Haken Sie die Projekte an, in denen der Gast arbeiten soll, und drücken Sie <strong>Einladung senden</strong>."
+      ],
+      "after": [
+        "Ein Gast sieht die offenen Kanäle des Projekts und die privaten, zu denen er hinzugefügt wurde. Um etwas vor ihm zu verbergen, machen Sie den Kanal oder Dokumentbereich privat und fügen Sie ihn nicht hinzu.",
+        "Die Projekte eines Gasts ändern oder ihn entfernen Sie unter <strong>Admin</strong> → <strong>Personen</strong> → <strong>Gäste</strong>. Wenn Sie einen Gast entfernen, endet sein Zugriff sofort und sein Platz wird frei.",
+        "Nur Eigentümer und Admins des Teams können Gäste einladen, und nur zu Projekten, in denen sie selbst sind, oder zu öffentlichen. Familienteams können keine Gäste haben."
+      ]
+    },
     "organisation": {
       "title": "Alle in der Organisation verwalten",
       "text": [

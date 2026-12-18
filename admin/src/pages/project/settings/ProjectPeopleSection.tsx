@@ -17,6 +17,8 @@ import {
 import { useUsers } from '../../../facades/users/hooks'
 import type { ProjectRecord } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { MemberInvitationDialog } from '../../../components/features/settings/MemberInvitationDialog'
 import { projectChangeRefusal } from './project-settings-presentation'
 
 type ProjectPeopleSectionProps = {
@@ -44,6 +46,10 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
   const addMember = useAddProjectMember()
   const removeMember = useRemoveProjectMember()
   const [search, setSearch] = useState('')
+  // Someone from outside, to this project only (docs/plans/2026-12-17-project-guests):
+  // the doorway where the question comes up. Team owners and admins invite guests.
+  const canInviteGuest = useIsOrganizationAdmin() && me?.context.teamInterface !== 'family'
+  const [guestOpen, setGuestOpen] = useState(false)
   // A refused add or remove (a team-mirrored project, a person who is no
   // longer in the organisation) is said here, in the page's words.
   const [refusal, setRefusal] = useState<string | null>(null)
@@ -55,8 +61,9 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
     displayName: member.displayName,
     email: member.email,
     id: member.userId,
+    ...(member.guest ? { guest: true } : {}),
   }))
-  const { availableUsers, filteredUsers } = useUserMemberFilters({
+  const { availableUsers, filteredUsers } = useUserMemberFilters<MemberUser>({
     allUsers: users,
     members: memberUsers,
     search,
@@ -105,6 +112,17 @@ export const ProjectPeopleSection = ({ canModify, project }: ProjectPeopleSectio
           ))}
         </div>
       ) : null}
+
+      {canInviteGuest ? (
+        <div className="border-t border-[color:var(--sep)] pt-3">
+          <button className="admin-button admin-button-secondary" onClick={() => setGuestOpen(true)} type="button">
+            {t('projectSettings.inviteGuest')}
+          </button>
+          <p className="mt-2 text-xs text-[color:var(--tx3)]">{t('projectSettings.inviteGuestHelp')}</p>
+        </div>
+      ) : null}
+      <MemberInvitationDialog initialMode="guest" onClose={() => setGuestOpen(false)} open={guestOpen}
+        projectId={project.id} scope="team" />
     </Section>
   )
 }

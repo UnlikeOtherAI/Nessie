@@ -36,7 +36,7 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
     if (teamId) await publishTaskActivity(realtimeHub, { organizationId, taskId, projectId, teamId, changes: ['files'] })
   }
 
-  app.get('/api/v1/tasks/:taskId/attachments', async (request, reply) => {
+  app.get('/api/v1/tasks/:taskId/attachments', { config: { guest: true } }, async (request, reply) => {
     const { taskId } = routeParams(request.params, 'taskId')
     const access = await gate(request, reply, taskId)
     if (!access) return reply
@@ -49,7 +49,7 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
       await projectTicketAttachments(prisma, result.attachments, display(access)) }))
   })
 
-  app.post('/api/v1/tasks/:taskId/attachments', async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/attachments', { config: { guest: true } }, async (request, reply) => {
     const { taskId } = routeParams(request.params, 'taskId')
     const body = parseInput(LinkTaskAttachmentsBodySchema, request.body, reply)
     if (!body) return reply
@@ -67,7 +67,7 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
       await projectTicketAttachments(prisma, result.attachments, display(access)) }))
   })
 
-  app.delete('/api/v1/tasks/:taskId/attachments/:attachmentId', async (request, reply) => {
+  app.delete('/api/v1/tasks/:taskId/attachments/:attachmentId', { config: { guest: true } }, async (request, reply) => {
     const { taskId, attachmentId } = routeParams(request.params, 'taskId', 'attachmentId')
     // The body is optional: a bare DELETE (no content type) is a removal without a reason.
     const body = parseInput(RemoveTaskAttachmentBodySchema, request.body ?? {}, reply)

@@ -20,6 +20,9 @@ export const teamKeys = {
   fullRoster: (teamId: string | null, status: 'ACTIVE' | 'all') =>
     [...teamMembersKey, 'full', teamId, status] as const,
   members: teamMembersKey,
+  // A team's project guests and the projects its caller may share. Nested
+  // under `members`, so every roster write reads them again.
+  guests: (teamId: string | null) => [...teamMembersKey, 'guests', teamId] as const,
   sectionPolicies: (teamId: string) => ['teams', 'section-access', teamId] as const,
   sectionPolicy: (teamId: string, subject?: string) => ['teams', 'section-access', teamId, subject ?? null] as const,
   // Admin › Teams' member counts. Nested under `members` so every roster write,

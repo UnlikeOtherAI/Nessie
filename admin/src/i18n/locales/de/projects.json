@@ -756,7 +756,9 @@
       "membershipManaged": "Die Projektmitgliedschaft wird von deinem Anmeldeanbieter verwaltet.",
       "generic": "Projektänderungen konnten nicht gespeichert werden. Versuche es erneut."
     },
-    "nameRequired": "Ein Projekt braucht einen Namen. Bis dahin behält es den bisherigen."
+    "nameRequired": "Ein Projekt braucht einen Namen. Bis dahin behält es den bisherigen.",
+    "inviteGuest": "Gast einladen",
+    "inviteGuestHelp": "Jemand von außerhalb des Teams, der nur in diesem Projekt arbeitet."
   },
   "sourceSettings": {
     "signInError": "Anmeldung konnte nicht gestartet werden",

@@ -3,7 +3,7 @@ import { admitTicketReference, TicketReferenceUnavailable } from './ticket-refer
 import { admitInvestigation, InvestigationRefused } from './message-investigation.js'
 import { admitWireframeMessageContext } from './wireframe-message-context.js'
 import type { FastifyInstance } from 'fastify'
-import { selectedTeamIdOf } from '@nessie/db'
+import { reachOf, selectedTeamIdOf } from '@nessie/db'
 import { KelpieError, listKelpieDevices, resolveKelpieOwner } from '@nessie/runtime/kelpie'
 
 import {
@@ -27,6 +27,7 @@ import {
 import { CreateThreadMessageBodySchema, ThreadMessageRecordSchema } from '../contracts/messaging.js'
 import { projectMessageAuthors } from '../services/message-author-display.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { messageDisplayScopeOf } from '../lib/viewer-scope.js'
 import { canSendDirectText } from '../services/direct-text-recipient.js'
 import { createThreadMessage, messageEmbeddingForSender } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
@@ -57,7 +58,7 @@ export const registerCreateThreadMessageRoute = (
     sharedModelClient,
   } = deps
 
-  app.post('/api/v1/messaging/threads/:threadId/messages', async (request, reply) => {
+  app.post('/api/v1/messaging/threads/:threadId/messages', { config: { guest: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -97,7 +98,7 @@ export const registerCreateThreadMessageRoute = (
       threadId,
       actorContext.actor.actorId,
       actorContext.tenant.organizationId,
-      selectedTeamIdOf(actorContext.tenant),
+      reachOf(actorContext.tenant),
       actorContext.actionContext.uoaIdentity,
       actorContext.actionContext.uoaTeamRoles,
       actorContext,
@@ -343,6 +344,7 @@ export const registerCreateThreadMessageRoute = (
               sourceActor: actorContext,
               personDisplays: deps.personDisplays, channelId: thread.channel.id,
               organizationId: actorContext.tenant.organizationId,teamId: selectedTeamIdOf(actorContext.tenant),
+              displayScope: messageDisplayScopeOf(actorContext),
               uoaIdentity: actorContext.actionContext.uoaIdentity,userId:actorContext.actor.actorId,
             }),
           ),
@@ -372,10 +374,8 @@ export const registerCreateThreadMessageRoute = (
     return reply.code(201).send(
       createApiResponse({
         message: ThreadMessageRecordSchema.parse(
-          (await projectMessageAuthors(prisma, [mapMessageRecord(result.message, result.linkedAttachmentCount)], {
-            organizationId:actorContext.tenant.organizationId,teamId:selectedTeamIdOf(actorContext.tenant),
-            uoaIdentity:actorContext.actionContext.uoaIdentity,
-          },deps.personDisplays))[0],
+          (await projectMessageAuthors(prisma, [mapMessageRecord(result.message, result.linkedAttachmentCount)],
+            messageDisplayScopeOf(actorContext), deps.personDisplays))[0],
         ),
         pendingAgentInvites: result.pendingAgentInvites,
         // Present only when this message named its conversation (the first

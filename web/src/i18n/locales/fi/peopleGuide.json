@@ -94,6 +94,22 @@
         "Ihmiset liittyvät valittujen ryhmien jäseniksi. Vastaavat jäsenet lisätään taustalle, kun otat sen käyttöön. Säännön keskeyttäminen estää uusien ihmisten lisäämisen. Ihmiset, jotka ovat jo liittyneet, säilyttävät pääsynsä."
       ]
     },
+    "guests": {
+      "title": "Kutsu vieras valittuihin projekteihin",
+      "text": [
+        "Vieras on tiimin ulkopuolinen henkilö, esimerkiksi asiakas tai alihankkija, joka työskentelee kanssanne vain valituissa projekteissa. Niissä hän on täysivaltainen jäsen: hän työskentelee tauluilla ja tiketeissä, kirjoittaa sinne tallennettuja asiakirjoja ja kirjoittaa projektin kanaville. Muuta tiimistä hän ei näe. Vieras vie maksullisen paikan kuten kuka tahansa jäsen."
+      ],
+      "steps": [
+        "Avaa projekti, sitten <strong>Asetukset</strong> → <strong>Ihmiset</strong>, ja paina <strong>Kutsu vieras</strong>. Tai paina kohdassa <strong>Admin</strong> → <strong>Ihmiset</strong> painiketta <strong>Kutsu ihmisiä</strong> ja valitse <strong>Kutsu vieras</strong>.",
+        "Kirjoita hänen sähköpostiosoitteensa ja halutessasi nimensä.",
+        "Valitse projektit, joissa hän työskentelee, ja paina <strong>Lähetä kutsu</strong>."
+      ],
+      "after": [
+        "Vieras näkee projektin avoimet kanavat ja ne yksityiset kanavat, joihin hänet lisätään. Jos haluat pitää jotain häneltä piilossa, tee kanavasta tai asiakirjatilasta yksityinen äläkä lisää häntä.",
+        "Vieraan projekteja voi muuttaa tai vieraan poistaa kohdassa <strong>Admin</strong> → <strong>Ihmiset</strong> → <strong>Vieraat</strong>. Poistaminen päättää käyttöoikeuden heti ja vapauttaa paikan.",
+        "Vain tiimin omistajat ja ylläpitäjät voivat kutsua vieraita, ja vain projekteihin, joissa he itse ovat, tai julkisiin projekteihin. Perhetiimeillä ei voi olla vieraita."
+      ]
+    },
     "organisation": {
       "title": "Hallitse kaikkia organisaatiossa",
       "text": [

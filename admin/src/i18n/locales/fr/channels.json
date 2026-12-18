@@ -129,7 +129,8 @@
     "cloneAgent": "Créer une copie à vous",
     "viewAgent": "Voir les détails de l’agent",
     "you": "vous",
-    "user": "personne"
+    "user": "personne",
+    "guest": "invité"
   },
   "messageActions": {
     "copyLink": "Copier le lien vers le message",
@@ -1502,5 +1503,6 @@
       "note": "{{agent}} lira ceci à la prochaine étape · conservé dans son raisonnement",
       "notRead": "{{agent}} n’a pas lu ceci"
     }
-  }
+  },
+  "guestAgentsNotice": "Les agents ne répondent pas encore aux invités. Les personnes de ce salon voient vos messages."
 }
