@@ -21,7 +21,8 @@ export async function runPickupProofs({ browser, calls, open, routeBytes }) {
         const assign = assignButton(page)
         await assign.waitFor()
         assert.deepEqual(await writes(page), [], 'opening the ticket must not assign it')
-        await assign.click()
+        await assign.focus()
+        await assign.press('Enter')
         if (retry) {
           const retryButton = page.getByRole('button', { name: 'Retry', exact: true })
           await retryButton.waitFor()

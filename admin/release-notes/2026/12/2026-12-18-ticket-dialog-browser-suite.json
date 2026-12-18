@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Restore the ticket dialog browser checks",
+  "changes": [
+    "Verify that a new ticket opens with an editable description and shows the draft text after choosing Done.",
+    "Update the browser checks for board settings, attachment previews, ticket types, epics, and eval autosave to match the current UI."
+  ]
+}
