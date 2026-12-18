@@ -542,8 +542,8 @@ const main = async () => {
       return
     }
     await exerciseOrganisation({
-      apiOk, browser, cleanupScope, composer, goto, issueSessionToken, pipeline, screenshots: SCREENSHOTS,
-      seedScope, setNavigationStyle,
+      apiOk, browser, cleanupScope, composer, expectTopHeading, goto, issueSessionToken, pipeline,
+      screenshots: SCREENSHOTS, seedScope, setNavigationStyle,
     })
 
     // Agent X's own room with A: one agent, so the rail names it without a
@@ -1333,11 +1333,12 @@ const main = async () => {
     await desktop.screenshot({ path: resolve(SCREENSHOTS, 'tickets-fold', 'desktop-thread.png') })
 
     // Someone in the room who cannot edit the board reads it, and is pointed at the ticket.
-    const visitorContext = await openViewportContext(browser, {
-      name: 'desktop', token: await tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope),
-    })
+    const visitorToken = await tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope)
+    const gate = await apiOk(`/api/v1/tasks/threads/${ticketSeed.tickets[0].threadId}/ticket-work`, visitorToken)
+    assert.equal(gate?.viewerCanPost, false, 'the visitor can read the work thread but cannot steer the ticket')
+    const visitorContext = await openViewportContext(browser, { name: 'desktop', token: visitorToken })
+    const visitorPage = (await visitorContext.newPage()).page
     try {
-      const visitorPage = (await visitorContext.newPage()).page
       await goto(visitorPage, ticketThread)
       const readOnly = visitorPage.locator('[data-testid="work-thread-read-only"]:visible')
       await readOnly.waitFor({ timeout: 60_000 })
@@ -1346,6 +1347,9 @@ const main = async () => {
       assert.equal(await visitorPage.locator('[data-testid="ticket-work-event-row"]:visible').count(), 3,
         'the wake rows are the room’s to read')
       await visitorPage.screenshot({ path: resolve(SCREENSHOTS, 'tickets-fold', 'visitor-read-only.png') })
+    } catch (error) {
+      await saveFailureEvidence({ error, pages: { visitor: visitorPage }, screenshots: SCREENSHOTS })
+      throw error
     } finally {
       await visitorContext.close().catch(() => {})
     }

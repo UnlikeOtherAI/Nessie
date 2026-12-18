@@ -335,8 +335,8 @@ export const seedTicketThreads = async (prisma, fixture) => {
     taskId: tickets[0].task.id, reminderId: reminder.id, byUserId: fixture.owner.id,
   })
 
-  // Reads the public room and is in it, so the room's composer is theirs —
-  // but is not a member of the project, so its boards are not theirs to edit.
+  // Reads the room as a member of its team and channel. Keep the visitor off
+  // the project so they can read the work thread without editing its board.
   const visitor = await prisma.user.create({
     data: { displayName: 'Cleo Visitor', email: `agent-conversations-visitor-${Date.now()}@example.test` },
   })
@@ -352,6 +352,9 @@ export const seedTicketThreads = async (prisma, fixture) => {
     }),
     prisma.organizationMember.create({
       data: { organizationId: scope.organizationId, role: MemberRole.member, userId: visitor.id },
+    }),
+    prisma.teamMember.create({
+      data: { teamId: scope.teamId, role: MemberRole.member, userId: visitor.id },
     }),
     prisma.channelMember.create({
       data: { channelId: fixture.publicRoom.id, role: MemberRole.member, userId: visitor.id },
