@@ -13,7 +13,7 @@ import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 import { canReceiveEmailArrival, canReceivePersonalArrival, loadEmailArrivalOwner } from './comms-arrival-access.js'
 import { readScopedEmailWatch, emailArrivalSenderFacts, emailReceiptPayloads,
   type EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
-import { arrivalWatchNeedsSenderFacts, arrivalWatchReceipts, claimArrivalWatch,
+import { arrivalWatchClaim, arrivalWatchNeedsSenderFacts, arrivalWatchReceipts,
   openArrivalWatch } from './arrival-watch-gate.js'
 import { loadSlackArrivalOwner, SLACK_ARRIVAL_SOURCE } from './slack-arrival-triggers.js'
 
@@ -234,10 +234,10 @@ export const dispatchEventTriggers = async (
         ? fact.normal && fact.from === watch.address
         : !fact.normal || !fact.from || !watchedAddresses.get(trigger.agentId ?? '')?.has(fact.from)) : [input.payload]
     // A one-shot watch wakes once: its claim commits with the delivery and run.
-    const claim = arrivalWatch && !arrivalWatch.watch.repeat
-      ? (tx: Parameters<typeof claimArrivalWatch>[0]) => claimArrivalWatch(tx, trigger.id) : undefined
+    const claim = arrivalWatchClaim(trigger)
     for (const receiptPayload of receiptPayloads) {
-      const suffix = receiptPayload['source'] === 'mailbox' && facts ? `:uid:${String(receiptPayload['uidFrom'])}` : ''
+      // One mailbox receipt split into its messages: each is an occurrence of its own.
+      const suffix = receiptPayload === input.payload ? '' : `:uid:${String(receiptPayload['uidFrom'])}`
       const dedupeKey = occurrence ? `${occurrence}:${trigger.id}`
         : input.dedupeKey ? `event:${trigger.id}:${input.dedupeKey}${suffix}`
         : queueJobId ? `event-job:${trigger.id}:${queueJobId}${suffix}` : undefined

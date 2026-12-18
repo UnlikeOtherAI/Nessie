@@ -57,6 +57,7 @@ test('a one-shot watch closes while a wake runs or after one acted, and stays op
   assert.match(sql, /'run-reply:' \|\| r\.id::text/, 'an answer is the run\'s own reply')
   assert.match(sql, /agent_cards/, 'or a card it posted')
   assert.match(sql, /drained_trigger_delivery_ids @> ARRAY\[d\.id\]/, 'a wake drained into a busy run counts')
+  assert.match(sql, /run_thread_pending_messages/, 'a wake waiting behind another turn counts as in flight')
   assert.equal(quiet.asked[0]!.values.every((value) => value === 'trigger'), true)
   assert.equal(await openArrivalWatch(wakes({ inFlight: true }).db, watchOf(), now), 'closed')
   assert.equal(await openArrivalWatch(wakes({ acted: true }).db, watchOf(), now), 'closed')

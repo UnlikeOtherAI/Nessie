@@ -27,12 +27,18 @@ const replyOf = (run: Prisma.Sql) => Prisma.sql`(EXISTS (SELECT 1 FROM messages 
 /**
  * A wake is a delivery and the run it started, or the run it was drained into
  * when the conversation was busy; a budget continuation keeps the trigger.
- * Each part is a correlated probe on `trigger` (a SQL expression for its id).
+ * Behind a busy turn the delivery is already `delivered` and its kickoff waits
+ * as a `run_thread_pending_messages` row, with no run yet: that wake is still
+ * to come. Each part is a correlated probe on `trigger` (a SQL expression for
+ * its id).
  */
 export const arrivalWakeSql = (trigger: Prisma.Sql) => ({
-  /** A wake that is queued or still running. */
+  /** A wake that is queued, waiting behind another turn, or still running. */
   inFlight: Prisma.sql`(
     EXISTS (SELECT 1 FROM agent_trigger_deliveries d WHERE d.trigger_id = ${trigger} AND d.status = 'pending')
+    OR EXISTS (SELECT 1 FROM agent_trigger_deliveries d
+      JOIN run_thread_pending_messages p ON p.trigger_delivery_id = d.id
+      WHERE d.trigger_id = ${trigger})
     OR EXISTS (SELECT 1 FROM runs r WHERE r.trigger_id = ${trigger} AND r.status IN ${LIVE_RUN_STATUSES})
     OR EXISTS (SELECT 1 FROM agent_trigger_deliveries d
       JOIN runs r ON r.drained_trigger_delivery_ids @> ARRAY[d.id]
@@ -49,6 +55,7 @@ export const arrivalWakeSql = (trigger: Prisma.Sql) => ({
       WHERE d.trigger_id = ${trigger} AND d.status = 'delivered' AND ${replyOf(Prisma.sql`r`)})
     OR EXISTS (SELECT 1 FROM agent_trigger_deliveries d
       WHERE d.trigger_id = ${trigger} AND d.status = 'delivered'
+        AND NOT EXISTS (SELECT 1 FROM run_thread_pending_messages p WHERE p.trigger_delivery_id = d.id)
         AND NOT EXISTS (SELECT 1 FROM runs r
           WHERE r.trigger_delivery_id = d.id AND r.status IN ${UNFINISHED_OR_COMPLETED})
         AND NOT EXISTS (SELECT 1 FROM runs r
@@ -126,4 +133,20 @@ export const arrivalWatchNeedsSenderFacts = (watch: ArrivalWatch, payload: Recor
 export const claimArrivalWatch = async (tx: Prisma.TransactionClient, triggerId: string): Promise<boolean> => {
   await tx.$queryRaw(Prisma.sql`SELECT id FROM agent_triggers WHERE id = ${triggerId}::uuid FOR NO KEY UPDATE`)
   return !(await oneShotSpent(tx, triggerId))
+}
+
+/**
+ * `queueTriggerRun`'s `canCommit` for a trigger that is a one-shot watch; a
+ * repeating watch and every other trigger claim nothing. A retried delivery
+ * claims like a first one: it is still `failed` here, which counts neither as
+ * in flight nor as acted, so it never stands in its own way. Refused, it keeps
+ * its retry lease and the poller asks again: a wake that ended quietly lets it
+ * through, and one that acted has the sweep end the watch, whose retries stop
+ * with it.
+ */
+export const arrivalWatchClaim = (
+  trigger: { id: string; config: unknown },
+): ((tx: Prisma.TransactionClient) => Promise<boolean>) | undefined => {
+  const watch = readArrivalWatch(trigger.config)
+  return watch && !watch.repeat ? (tx) => claimArrivalWatch(tx, trigger.id) : undefined
 }
