@@ -80,7 +80,7 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
                 "status" to if (session.clientsParam("status") == "dismissed") "dismissed" else "open",
                 "page" to (page + 1).toString())
         } else {
-            clientsQuery("$CLIENTS_API/contacts", "teamId" to session.route.team, "listId" to list,
+            clientsQuery("$CLIENTS_API/contacts", "teamId" to (if (list.isEmpty()) session.route.team else ""), "listId" to list,
                 "view" to view, "q" to query, "endpointId" to session.clientsParam("endpoint"),
                 "stage" to session.clientsParam("stage"), "sort" to session.clientsParam("sort"),
                 "limit" to limit, "cursor" to session.clientsParam("cursor"),
@@ -197,9 +197,9 @@ private fun ContactDirectoryRow(
 
 @Composable
 private fun ContactPager(session: PageSession, data: JSONObject, view: String, page: Int) {
-    val metadata = data.optJSONObject("pagination") ?: data
+    val metadata = data.optJSONObject("meta") ?: data
     val next = metadata.text("nextCursor")
-    val previous = metadata.text("previousCursor")
+    val previous = metadata.text("prevCursor")
     val pages = data.optInt("pageCount")
     val trail = session.uri.getQueryParameters("trail")
     val cursor = session.clientsParam("cursor")
@@ -262,3 +262,4 @@ private fun ContactListEditor(session: PageSession, actions: PageActions) {
         }
     }
 }
+

@@ -202,7 +202,9 @@ private fun RecordDetails(session: PageSession, actions: PageActions, scope: Cli
         }
         RecordLifecycleActions(session, actions, bound, record, schema, deleted)
         if (!deleted) {
+            RecordJournal(session, actions, bound, schema, id, role)
             RecordRelations(session, actions, bound, record, schema, catalog)
+            if (scope.provider == "deepcrm") RecordWatch(session, actions, bound, schema, id)
             RecordFinance(session, actions, bound, schema, id, role)
         }
         NessieSheet(title = session.records("editRecord"), isPresented = editor,
@@ -211,5 +213,6 @@ private fun RecordDetails(session: PageSession, actions: PageActions, scope: Cli
         }
     }
 }
+
 
 

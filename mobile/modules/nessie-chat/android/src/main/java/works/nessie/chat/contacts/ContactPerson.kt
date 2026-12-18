@@ -1,7 +1,9 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Locale
 import works.nessie.ui.*
 
 @Composable
@@ -222,3 +224,45 @@ internal fun ContactRecovery(session: PageSession, actions: PageActions, contact
     }
 }
 
+
+
+@Composable
+private fun ContactLanguagePolicy(
+    session: PageSession, actions: PageActions, contact: JSONObject, close: () -> Unit,
+) {
+    val policy = contact.obj("languagePolicy")
+    val existing = policy.optJSONArray("languages")
+    var languages by remember { mutableStateOf((0 until (existing?.length() ?: 0))
+        .mapNotNull { existing?.optString(it) }) }
+    var preferred by remember { mutableStateOf(policy.text("preferredLanguage")) }
+    var shared by remember { mutableStateOf(policy.text("handling") == "shared_language_required") }
+    fun name(code: String) = Locale.forLanguageTag(code).getDisplayLanguage(session.copy.locale).ifEmpty { code }
+    if (languages.size < 16) {
+        val choices = Locale.getISOLanguages().filterNot { it in languages }.map { it to name(it) }.sortedBy { it.second }
+        ClientsPicker(session.contacts("comms.translation.clientLanguages"), null, choices) { languages = languages + it }
+    }
+    languages.forEach { code ->
+        NessieListRow(title = name(code))
+        PageButton(session.contacts("lists.remove"), actions.busy == null) {
+            languages = languages - code
+            if (preferred == code) preferred = ""
+        }
+    }
+    if (languages.isNotEmpty()) {
+        ClientsPicker(session.contacts("comms.translation.replyIn"), preferred,
+            listOf("" to session.contacts("comms.translation.replyIn")) + languages.map { it to name(it) }) {
+            preferred = it
+        }
+        NessieSwitchRow(session.contacts("comms.translation.sharedLanguageOnly"), shared, { shared = it })
+    }
+    PageButton(session.contacts("fields.save"), actions.busy == null) {
+        actions.submit("contact-languages", session.contacts("contacts.unavailable")) {
+            session.clientsWrite(contactApi(contact.id) + "/language-policy", "PUT",
+                clientsBody("languages" to JSONArray(languages), "preferredLanguage" to preferred.ifEmpty { null },
+                    "handling" to if (shared) "shared_language_required" else "translation_allowed",
+                    "revision" to policy.optInt("revision")))
+            close()
+            actions.refresh()
+        }
+    }
+}

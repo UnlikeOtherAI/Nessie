@@ -90,7 +90,8 @@ internal fun ClientsPicker(
 ) {
     NessiePageMargin {
         NessieFormField(label) {
-            NessieSelect(label, value, { if (it != null) onChange(it) }, options.map { NessieOption(it.first, it.second) })
+            NessieSelect(label, value, onChange, options.map { NessieOption(it.first, it.second) })
         }
     }
 }
+
